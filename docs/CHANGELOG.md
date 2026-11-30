@@ -1,3 +1,7 @@
+# November 30 — clearing blade and second-touch field controls
+
+The review adds a short-range clearing blade for residents who file their first Pumpworks survey. The equipped blade appears in hand and trains Bladework. Lower Pumpworks combat buttons also respond to a second touch while the first steers. [Field gear handoff](idle-hands-2/handoffs/2026-11-30-clearing-blade.md)
+
 # November 30 — the Flooded Archive and expedition tools
 
 The connected review adds the optional valve crawler and Archive chest, a two-floor Route card, and confirmed chest progress in Journal. Existing weapon skill applies below, first clears give bounded practice, and the carried oatcake can heal an injured resident during a descent. [Playtest handoff](idle-hands-2/handoffs/2026-11-30-pumpworks-expedition.md)

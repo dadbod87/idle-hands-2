@@ -1,3 +1,7 @@
+# November 30 — clearing blade
+
+Use `feat/pumpworks-clearing-blade` and the [field gear handoff](handoffs/2026-11-30-clearing-blade.md). A completed survey earns an optional close-range blade, its own Bladework practice and a handheld sprite. The earlier Flooded Archive review and hosted acceptance queue remain open.
+
 # November 30 — Flooded Archive, dungeon routes and field rations
 
 Start with `feat/pumpworks-route-journal` and the [expedition handoff](handoffs/2026-11-30-pumpworks-expedition.md). The connected review adds a guarded salvage detour, a two-floor Route card, durable Journal progress, first-clear weapon practice, distinct ranged impacts and use of the existing field ration. The saved previews and databases stay stopped. The exact hosted gate remains pending with the earlier acceptance queue.

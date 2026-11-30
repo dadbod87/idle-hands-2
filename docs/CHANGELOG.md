@@ -1,3 +1,7 @@
+# November 30 — the Flooded Archive and expedition tools
+
+The connected review adds the optional valve crawler and Archive chest, a two-floor Route card, and confirmed chest progress in Journal. Existing weapon skill applies below, first clears give bounded practice, and the carried oatcake can heal an injured resident during a descent. [Playtest handoff](idle-hands-2/handoffs/2026-11-30-pumpworks-expedition.md)
+
 # November 25 — playable Lower Pumpworks
 
 The local review opens the two floors of Lower Pumpworks in connected practice. Dodge the filter mite, collect the side chests or take on the optional Collector for a brass gauge you can display at home. [Handoff](idle-hands-2/handoffs/2026-11-25-lower-pumpworks.md).

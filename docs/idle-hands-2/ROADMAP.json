@@ -3904,7 +3904,7 @@
       "id": "IH2-202",
       "title": "Turn the Lower Pumpworks side route into a playable dungeon outing",
       "status": "queued",
-      "owner_branch": "feat/lower-pumpworks-outing",
+      "owner_branch": "feat/pumpworks-route-journal",
       "goal": "Give residents an optional two-floor expedition with side discoveries, different enemy tells, a boss with visibly better loot, and a meaningful return shortcut.",
       "depends_on": [
         "IH2-201"
@@ -3921,9 +3921,10 @@
       "evidence": [
         "docs/idle-hands-2/design/WORLD_AND_SYSTEMS_DESIGN.md",
         "tools/lower-pumpworks-study/index.html",
-        "docs/idle-hands-2/handoffs/2026-11-25-lower-pumpworks.md"
+        "docs/idle-hands-2/handoffs/2026-11-25-lower-pumpworks.md",
+        "docs/idle-hands-2/handoffs/2026-11-30-pumpworks-expedition.md"
       ],
-      "progress_note": "Playable local candidate has the filter mite, three owner-scoped chests, optional Collector, freight lift, and visitor-visible Overdue Gauge. Exact hosted checks and first-time player acceptance remain pending."
+      "progress_note": "Playable local candidate has the filter mite and valve crawler, four owner-scoped chests, optional Collector, freight lift, and visitor-visible Overdue Gauge. The Route card, Journal, first-clear practice and field ration complete the next review batch. Exact hosted checks and first-time player acceptance remain pending."
     }
   ],
   "source_status_note": "PR #107 accepted on main. This separate compatibility review composes the checked headwear and shared-town branch with the local overnight candidate."

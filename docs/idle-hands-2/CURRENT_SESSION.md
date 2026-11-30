@@ -1,3 +1,7 @@
+# November 30 — Flooded Archive, dungeon routes and field rations
+
+Start with `feat/pumpworks-route-journal` and the [expedition handoff](handoffs/2026-11-30-pumpworks-expedition.md). The connected review adds a guarded salvage detour, a two-floor Route card, durable Journal progress, first-clear weapon practice, distinct ranged impacts and use of the existing field ration. The saved previews and databases stay stopped. The exact hosted gate remains pending with the earlier acceptance queue.
+
 # November 25 — playable Lower Pumpworks
 
 Use `feat/lower-pumpworks-outing` and the [Lower Pumpworks handoff](handoffs/2026-11-25-lower-pumpworks.md). The local review adds the two-floor outing, filter mite, Collector, one-time chests, lift, and a gauge you can display at home. Keep saved previews and databases stopped. Apply this review after the earlier batch and verify the exact candidate before merging.

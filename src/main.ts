@@ -425,7 +425,10 @@ const depths=setupDepths({
   if(!town)throw Error('Choose a resident first.');
   await flushMovement(true);
   const reply=await town.sendDepths(input);
-  if(reply.ok&&reply.stockChanged&&!reply.replayed)music.cue('craft');
+  if(reply.ok&&!reply.replayed){
+   if(input.kind==='ring-collector-bell')music.cue('bell');
+   else if(reply.stockChanged)music.cue('craft');
+  }
   return reply;
  },
  message:message=>feedback.textContent=message,

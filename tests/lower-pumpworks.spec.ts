@@ -120,6 +120,16 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
   test.setTimeout(165000);
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
   const page=await context.newPage();
+  await page.addInitScript(()=>{
+    const effects:number[]=[];
+    Object.assign(window,{__collectorEffects:effects});
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+      if(!this.loop&&this.buffer)effects.push(this.buffer.length);
+      start.apply(this,args);
+    };
+  });
+  const effectFrames=()=>page.evaluate(()=>(window as Window&{__collectorEffects:number[]}).__collectorEffects);
   const errors:string[]=[];
   page.on('pageerror',error=>errors.push(error.message));
   const button=(label:string)=>page.getByRole('button',{name:label,exact:true});
@@ -265,8 +275,14 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await tap('Close panel');
     await go('depths-collector-bell');
     await expect(button('Ring for rematch')).toBeEnabled();
+    expect(await effectFrames()).toEqual([]);
+    await tap('Sound settings');
+    await tap('Turn on effects');
+    await expect(button('Turn off effects')).toBeVisible();
+    await tap('Close panel');
     await shot('collector-rematch-bell');
     await tap('Ring for rematch');
+    await expect.poll(effectFrames).toEqual([3859]);
     await expect(page.locator('#depths-controls [role=status]')).toHaveText('Enter the chamber');
     expect((await view(page))?.enemy).toBeNull();
     await walk({x:34.6,y:14});

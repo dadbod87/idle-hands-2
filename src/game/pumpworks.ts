@@ -309,7 +309,7 @@ export function readPumpworks(storage:Pick<StorageAccess,'getItem'>):Read{
  }catch{/* A corrupt or inaccessible save remains untouched. */}
  return {ok:false,message:'The Pumpworks save could not be read. It has been kept unchanged.'};
 }
-export function savePumpworks(storage:StorageAccess,expected:string|null,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),earnedTraining=0):Result{
+export function savePumpworks(storage:StorageAccess,expected:string|null,action:PumpworksAction,place:PumpworksPlace,now=Date.now()):Result{
  const current=readPumpworks(storage);
  if(!current.ok)return current;
  if(current.raw!==expected)return {ok:false,message:'This outing changed in another tab. Review the refreshed record.'};

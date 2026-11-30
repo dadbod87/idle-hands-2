@@ -383,13 +383,14 @@ function restorePanelFocus() {
   else focusWorld();
 }
 let refreshPlaces:ReturnType<typeof renderPlaces>|undefined;
+let refreshTraining:ReturnType<typeof mountFieldTraining>|undefined;
 const waveAnnouncement=document.querySelector<HTMLElement>('.town-wave-announcement')!;
 const heardWaves=new Map<string,number>();
-function closePanel() { refreshPlaces=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed(); if(panel.open)pendingExplicitPanelCloses++;panel.close();resumeMenuRender();unlockWorld(); restorePanelFocus(); }
+function closePanel() { refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed(); if(panel.open)pendingExplicitPanelCloses++;panel.close();resumeMenuRender();unlockWorld(); restorePanelFocus(); }
 panel.addEventListener('submit', event => { event.preventDefault(); closePanel(); });
-panel.addEventListener('close', () => {const explicit=pendingExplicitPanelCloses>0;if(explicit)pendingExplicitPanelCloses--;if(panel.open)return; refreshPlaces=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close();gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();resumeMenuRender();unlockWorld(); if(!explicit)restorePanelFocus(); });
+panel.addEventListener('close', () => {const explicit=pendingExplicitPanelCloses>0;if(explicit)pendingExplicitPanelCloses--;if(panel.open)return; refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close();gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();resumeMenuRender();unlockWorld(); if(!explicit)restorePanelFocus(); });
 panel.addEventListener('cancel', event => {event.preventDefault();closePanel();});
-function openPanel(heading: string) { refreshPlaces=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); namedWalk=null;placeWalk=null;gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();body.classList.remove('outing-panel','garden-panel','carpentry-panel','commission-panel','home-arrangement-panel');body.removeAttribute('aria-busy');pendingHomePlotId=undefined;pendingDistrictId=undefined;portalIntent++; session.lock(true); title.textContent = heading; body.replaceChildren(); panel.showModal();panel.scrollTop=0;pauseMenuRender(); }
+function openPanel(heading: string) { refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); namedWalk=null;placeWalk=null;gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();body.classList.remove('outing-panel','garden-panel','carpentry-panel','commission-panel','home-arrangement-panel');body.removeAttribute('aria-busy');pendingHomePlotId=undefined;pendingDistrictId=undefined;portalIntent++; session.lock(true); title.textContent = heading; body.replaceChildren(); panel.showModal();panel.scrollTop=0;pauseMenuRender(); }
 function paragraph(text: string) { const p = document.createElement('p'); p.textContent = text; return p; }
 let townUI:TownUI|undefined;
 let pendingHomePlotId:string|undefined,pendingDistrictId:string|undefined;
@@ -438,6 +439,7 @@ const depths=setupDepths({
 const town=townMode?new TownClient({
  onField:view=>{
   pumpworks?.syncRemote();
+  refreshTraining?.();
   if(view.playerId!==town?.snapshot?.playerId)return;
   if(session.room==='pumpworks'&&view.state.fight&&panel.open){
    closePanel();
@@ -498,6 +500,7 @@ const town=townMode?new TownClient({
    feedback.textContent='The Glasshouse is open. The vines have filed a complaint.';
   glasshouseUI?.refresh();
   if(town)refreshSewingJournal(body,town);
+  refreshTraining?.();
   const cloth=snapshot.tailoring?.worn??'none',tie=cloth==='none'?'knot':snapshot.tailoring?.tie??'knot';
   const goldEdge=cloth!=='none'&&snapshot.tailoring?.goldEdge===true;
   if(scene.sharedKerchief!==cloth||scene.sharedKerchiefTie!==tie||scene.sharedKerchiefGoldEdge!==goldEdge){
@@ -700,14 +703,16 @@ const workshop=new WorkshopUI({fieldGear:()=>{
  return [...field,...clothing];
 },fieldJournal:body=>{
  if(town?.snapshot?.sharedPumpworks){
-  mountFieldTraining({
+  const directTrainingRoute=session.room==='square'||session.room==='workshop';
+  refreshTraining=mountFieldTraining({
    body,read:()=>town.fieldView?.state,load:()=>town.loadField(),
    pipCompleted:()=>town.snapshot?.workshop.commission.completedAt!=null,
    atBench:()=>session.room==='workshop'&&session.nearby()?.id==='bench'&&!needResync&&!transitionBusy,
-   walk:()=>goNamedDestination('workshop','bench',()=>{
+   walkLabel:directTrainingRoute?'Walk to the training bench':'Open Places',
+   walk:()=>directTrainingRoute?goNamedDestination('workshop','bench',()=>{
     workshop.showJournal();
     body.querySelector<HTMLElement>('[data-field-training] h3')?.focus();
-   }),
+   }):showPlaces(),
    change:async(action,revision)=>{
     await flushMovement(true);
     return town.sendField({kind:'station',action,revision,id:crypto.randomUUID()});

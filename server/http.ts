@@ -1,3 +1,4 @@
+import {isTrainingAction} from '../src/game/adventurer-attributes.ts';
 import {LowerWorksOuting, LowerWorksDenied} from './lower-pumpworks-outing.ts';
 import {LowerWorksStore} from './lower-pumpworks-store.ts';
 import {lowerInputSchema, type LowerView} from '../src/game/lower-pumpworks.ts';
@@ -268,7 +269,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        if(isLowerRoom(current.value.room))return json(res,409,{message:'Change field equipment near the survey locker upstairs.'});
        const result=await field.input(id,current.value,intent,at,fieldConnected(id));
        const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
-       if(result.view.inRoom||relocated||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
+       const confirmedTraining=result.ok&&!result.replayed&&intent.kind==='station'&&isTrainingAction(intent.action);
+       if(result.view.inRoom||relocated||confirmedTraining||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
        return json(res,200,result);
       }catch(error){fieldFailure(id);throw error;}
      },false);

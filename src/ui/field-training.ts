@@ -7,6 +7,7 @@ type TrainingHost={
   load:()=>Promise<unknown>;
   pipCompleted:()=>boolean;
   atBench:()=>boolean;
+  walkLabel:string;
   walk:()=>void;
   change:(action:TrainingAction,revision:number)=>Promise<{ok:boolean;message:string}>;
 };
@@ -40,7 +41,7 @@ export function mountFieldTraining(host:TrainingHost){
     ['Return Strength point','untrain-strength'],
     ['Return Dexterity point','untrain-dexterity'],
   ] as const).map(([label,action])=>({action,control:button(label,()=>void change(action))}));
-  const walk=button('Walk to the training bench',host.walk);
+  const walk=button(host.walkLabel,host.walk);
   section.append(title,points,stats,nextPoint,walk,...controls.map(({control})=>control),status);
 
   function paint(){
@@ -92,6 +93,9 @@ export function mountFieldTraining(host:TrainingHost){
     }
   }
 
-  if(host.read())paint();
-  else void host.load().then(()=>{if(marker.isConnected)paint();}).catch(()=>{});
+  const refresh=()=>{if(marker.isConnected)paint();};
+  const known=host.read();
+  if(known)refresh();
+  if(!known||known.training||known.reported||host.pipCompleted())void host.load().then(refresh).catch(()=>{});
+  return refresh;
 }

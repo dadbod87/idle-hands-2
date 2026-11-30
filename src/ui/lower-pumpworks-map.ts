@@ -32,12 +32,15 @@ export function lowerPumpworksMap(
   map.setAttribute('aria-hidden','true');
   const caption=document.createElement('figcaption');
   caption.textContent='◆ Your position · Numbers match the routes below';
-  if(room===LOWER_ROOMS[1])caption.append(' · Bronze path joins the Kiln and Spillway.');
+  if(room===LOWER_ROOMS[1])caption.append(' · Dashed path joins the Kiln and Spillway.');
   figure.append(map,caption);
   for(const [x,y,width,height] of passages)paint(map,'rect',{x,y,width,height,fill:'#89886b'});
   for(const {kind,bounds:[x,y,width,height]} of spaces)paint(map,'rect',{x,y,width,height,fill:floorInk[kind]});
-  if(room===LOWER_ROOMS[1])for(const [x,y,width,height] of WHEELHOUSE_CATWALK)
-    paint(map,'rect',{x,y,width,height,fill:'#c89260'});
+  if(room===LOWER_ROOMS[1]){
+    for(const [x,y,width,height] of WHEELHOUSE_CATWALK)paint(map,'rect',{x,y,width,height,fill:'#c89260'});
+    paint(map,'path',{d:'M30.5 15.5 V22.5 H35.5 V25.5',fill:'none',
+      stroke:'#412b21','stroke-width':.4,'stroke-dasharray':'.8 .55'});
+  }
   const pins=document.createElement('div');
   pins.className='depths-route-list';
   const updateList:Array<(next:LowerProgress|null)=>void>=[];

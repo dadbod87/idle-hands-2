@@ -101,7 +101,7 @@ export class LowerWorksArt {
     ink.fillStyle(outline,1).fillCircle(x,y,9);
     ink.fillStyle(0xeace89,1).fillCircle(x,y,4);
     this.drawSign({x:29.8,y:16.8},'Wheelhouse ↓');
-    this.drawSign({x:35.8,y:24.7},'Spillway via wheelhouse ↑');
+    this.drawSign({x:37.2,y:24.55},'Spillway ↑');
   }
   private label(x:number,y:number,text:string){
     return this.scene.add.text(x,y,text,{

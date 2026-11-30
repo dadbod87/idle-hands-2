@@ -167,8 +167,20 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     expect((await view(page))?.enemy).toBeNull();
 
     await page.setViewportSize({width:320,height:640});
+    const labelsStayWhole=()=>page.locator('#depths-controls .pump-action-row button').evaluateAll(buttons=>
+      buttons.every(button=>{
+        const label=button.firstChild!;
+        const text=document.createRange();text.selectNodeContents(label);
+        const rects=text.getClientRects();
+        const box=button.getBoundingClientRect(),glyphs=text.getBoundingClientRect();
+        return rects.length===1&&glyphs.left>=box.left&&glyphs.right<=box.right&&box.height>=44;
+      }));
+    await expect.poll(labelsStayWhole).toBe(true);
+    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    await expect.poll(labelsStayWhole).toBe(true);
+    await page.evaluate(()=>document.documentElement.style.fontSize='100%');
     await tap('Places');
-    await expect(page.getByRole('region',{name:'Lower sluice routes'})).toContainText('Bronze path joins the Kiln and Spillway.');
+    await expect(page.getByRole('region',{name:'Lower sluice routes'})).toContainText('Dashed path joins the Kiln and Spillway.');
     await shot('wheelhouse-route');
     await tap('Close panel');
     for(const x of [43,39,35.5])await walk({x,y:29});

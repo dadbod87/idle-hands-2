@@ -171,6 +171,8 @@
 .depths-journal-report dd { margin:0; text-align:right; }
 
 @media(max-width:650px) {
- #depths-controls .pump-action-row { flex-basis:48%; }
- #depths-controls .pump-action-row button { padding-inline:4px; overflow-wrap:anywhere; }
+ .game-controls #depths-controls { flex-wrap:wrap; }
+ #depths-controls .pump-readout { flex:1 1 6em; }
+ #depths-controls .pump-action-row { flex:1 1 max(54%,9.8rem); grid-template-columns:repeat(3,minmax(min-content,1fr)); }
+ #depths-controls .pump-action-row button { padding-inline:3px; overflow-wrap:normal; }
 }

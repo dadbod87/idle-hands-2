@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LANDING_BENCH, LOWER_ROOMS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LANDING_BENCH, LOWER_ROOMS, SALVAGE_TRAY_ART, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import {clearedField, distance, enemiesIn, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, SWEEP_HALF_ANGLE, SWEEP_RADIUS,
   sweepHeading, type LowerClaim, type LowerEnemyId, type LowerView} from '../game/lower-pumpworks.ts';
 import {TILE, type Point} from '../game/world.ts';
@@ -81,10 +81,10 @@ export class LowerWorksArt {
       this.floor.fillStyle(0xd4a456,1).fillCircle(x,y-17,7).fillRect(x-9,y-16,18,5);
       this.floor.fillStyle(0x563b2b,1).fillCircle(x,y-9,2.5);
       this.bellLabel=this.label(x,y+12,COLLECTOR_BELL.name).setVisible(false);
-      const trayX=pixel(COLLECTOR_SALVAGE_TRAY.point.x),trayY=pixel(COLLECTOR_SALVAGE_TRAY.point.y);
+      const trayX=pixel(SALVAGE_TRAY_ART.x),trayY=pixel(SALVAGE_TRAY_ART.y);
       hardware(this.floor,trayX-16,trayY-23,32,21,0x78684d);
       this.floor.fillStyle(0x534d3c,1).fillRect(trayX-13,trayY-20,26,10);
-      this.floor.fillStyle(0xc2a577,1).fillRect(trayX-4,trayY-7,8,3);
+      this.floor.fillStyle(0xcfb17f,1).fillRect(trayX-13,trayY-4,26,3).fillRect(trayX-5,trayY-8,10,2);
       const part=scene.add.graphics().setDepth(trayY).setVisible(false);
       part.fillStyle(outline,1).fillCircle(trayX,trayY-16,7);
       part.fillStyle(0xe4c581,1).fillCircle(trayX,trayY-16,5);
@@ -251,11 +251,11 @@ export class LowerWorksArt {
     this.drawChests(current,feet);
     if(this.bellLabel)this.positionLandmarkLabel(this.bellLabel,COLLECTOR_BELL.point,feet,12);
     if(this.tray){
-      const ready=current?.progress.rematchSalvage?.ready===true;
+      const ready=current?.progress.rematchSalvage?.ready===true||current?.collectorChallenge?.salvagePending===true;
       if(this.tray.part.visible!==ready)this.tray.part.setVisible(ready);
       const label=ready?'Salvage tray · 1 Scrap':COLLECTOR_SALVAGE_TRAY.name;
       if(this.tray.label.text!==label)this.tray.label.setText(label);
-      this.positionLandmarkLabel(this.tray.label,COLLECTOR_SALVAGE_TRAY.point,feet,12);
+      this.positionLandmarkLabel(this.tray.label,SALVAGE_TRAY_ART,feet,12);
     }
     if(current===this.lastView)return;
     this.lastView=current;

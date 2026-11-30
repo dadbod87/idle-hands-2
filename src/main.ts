@@ -454,6 +454,12 @@ let fieldRecoveryHandled='';
 let depthsRecoveryHandled='';
 let depthsDrawHandled='';
 const lowerClaimByStop=new Map<string,LowerClaim>(Object.entries(LOWER_LOOT).map(([key,loot])=>[loot.stop,key as LowerClaim] as const));
+function salvageWaitLabel(wait:number){
+ const isHour=wait>=60*60_000;
+ const count=Math.ceil(wait/(isHour?60*60_000:60_000));
+ const unit=isHour?'hour':'minute';
+ return {short:count+(isHour?'h':'m'),spoken:count+' '+unit+(count===1?'':'s')};
+}
 function salvageTrayText(){
  const view=town?.depthsView;
  if(view?.room!=='pumpworks-sluice')return 'Checking the salvage tray…';
@@ -462,8 +468,7 @@ function salvageTrayText(){
  if(view.progress.rematchSalvage?.ready)return '1 Scrap is ready in the salvage tray.';
  const wait=collectorSalvageRemaining(view.progress,view.serverAt);
  if(wait===0)return 'Win a Collector rematch to leave 1 Scrap in the tray.';
- const time=wait>60*60_000?Math.ceil(wait/(60*60_000))+' hr':Math.max(1,Math.ceil(wait/60_000))+' min';
- return 'Next salvage in about '+time+'. You can still ring the bell for practice.';
+ return 'Next salvage in about '+salvageWaitLabel(wait).spoken+'. You can still ring the bell for practice.';
 }
 const depthsAtControl=()=>isLowerRoom(session.room)&&!panel.open&&!session.locked&&scene.roomReady&&!document.hidden;
 const depths=setupDepths({
@@ -1652,10 +1657,15 @@ scene.onFrame = () => {
   const recoveringInBed=sharedBedResting();
   const challenge=town?.depthsView?.collectorChallenge?.status;
   const bellAction=stop?.id===COLLECTOR_BELL.id?(challenge==='available'||challenge==='won'||challenge==='ended'?'Ring for rematch':'Inspect bell'):undefined;
-  const trayChecking=stop?.id===COLLECTOR_SALVAGE_TRAY.id&&town?.depthsView?.room!=='pumpworks-sluice';
-  const trayAction=stop?.id===COLLECTOR_SALVAGE_TRAY.id?
-   (trayChecking?'Checking salvage tray…':town?.depthsView?.progress.rematchSalvage?.ready||town?.depthsView?.collectorChallenge?.salvagePending?
-    'Collect 1 Scrap':'Inspect salvage tray'):undefined;
+  const trayNearby=stop?.id===COLLECTOR_SALVAGE_TRAY.id;
+  const trayView=trayNearby&&town?.depthsView?.room==='pumpworks-sluice'?town.depthsView:null;
+  const trayChecking=trayNearby&&!trayView;
+  const reserved=trayView?.progress.rematchSalvage?.ready||trayView?.collectorChallenge?.salvagePending;
+  const trayWait=trayView&&!reserved?collectorSalvageRemaining(trayView.progress,trayView.serverAt):0;
+  const trayClock=trayWait?salvageWaitLabel(trayWait):null;
+  const trayAction=trayNearby?
+   (trayChecking?'Checking salvage tray…':reserved?'Collect 1 Scrap':trayClock?'Salvage in '+trayClock.short:'Inspect salvage tray'):undefined;
+  const trayActionLabel=trayClock?'Inspect salvage tray. Next salvage in about '+trayClock.spoken:trayAction;
   const state = (district?.name??'')+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'');
   if (state !== lastContext) {
     lastContext = state;
@@ -1681,7 +1691,7 @@ scene.onFrame = () => {
     if(stop&&orchardAvailable()&&orchardBranchFromStop(stop.id))interactLabel.textContent='Inspect branch';
     if(stop?.id==='trail-gate'&&!scene.bridgeRestored)interactLabel.textContent='Inspect bridge';
 
-    interactButton.setAttribute('aria-label',recoveringInBed?'Get up at the first-aid bed':depthsAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby'));
+    interactButton.setAttribute('aria-label',recoveringInBed?'Get up at the first-aid bed':trayActionLabel??depthsAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby'));
   }
   // A named stop can be visible while its restored shared position is still syncing.
   // Keep Inspect unavailable until the same input guard would accept its click.

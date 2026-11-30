@@ -600,7 +600,7 @@ test('A pending rematch salvage part has a direct touch pickup and a saved coold
   const errors:string[]=[];
   const button=(tab:Page,name:string)=>tab.getByRole('button',{name,exact:true});
   const collect=button(page,'Collect 1 Scrap');
-  const inspect=button(page,'Inspect salvage tray');
+  const inspect=page.getByRole('button',{name:/^Inspect salvage tray/});
   const status=page.locator('#feedback');
   const near=()=>expect.poll(async()=>(await read(page))?.nearby).toBe(COLLECTOR_SALVAGE_TRAY.id);
   for(const tab of [page,other])tab.on('pageerror',error=>errors.push(error.message));
@@ -621,20 +621,26 @@ test('A pending rematch salvage part has a direct touch pickup and a saved coold
     await other.screenshot({path:info.outputPath('desktop-salvage-ready.png')});
 
     const settled=page.waitForResponse(response=>response.request().method()==='POST'&&response.url().endsWith('/api/town/depths'));
+    const refreshed=(tab:Page)=>tab.waitForResponse(response=>response.ok()&&response.url().endsWith('/api/town/snapshot'));
+    const actorBag=refreshed(page),observerBag=refreshed(other);
     await collect.tap();
     const result=await (await settled).json();
     expect(result).toMatchObject({ok:true,stockChanged:true,view:{progress:{rematchSalvage:{ready:false}}}});
     await expect(status).toContainText('1 Scrap in your Bag');
-    await expect(button(other,'Inspect salvage tray')).toBeEnabled();
+    const stock=await Promise.all([actorBag,observerBag].map(async update=>(await (await update).json()).snapshot.workshop.inventory.scrap));
+    expect(stock).toEqual([1,1]);
+    await expect(other.getByRole('button',{name:/^Inspect salvage tray/})).toBeEnabled();
     await expect.poll(async()=>(await view(other))?.progress.rematchSalvage?.ready).toBe(false);
     await inspect.tap();
-    await expect(status).toContainText('Next salvage in about 24 hr');
+    await expect(status).toContainText('Next salvage in about 24 hours');
     await page.reload();
     await page.setViewportSize({width:844,height:390});
     await page.evaluate(()=>document.documentElement.style.fontSize='200%');
     await near();
     await expect(inspect).toBeEnabled();
     await expect(inspect).toBeInViewport({ratio:1});
+    await expect(inspect).toHaveText('Salvage in 24h');
+    await expect(inspect).toHaveAccessibleName('Inspect salvage tray. Next salvage in about 24 hours');
     await inspect.press('Enter');
     await expect(status).toContainText('You can still ring the bell for practice.');
     await page.screenshot({path:info.outputPath('short-salvage-cooldown.png')});

@@ -298,9 +298,13 @@ export class TownUI {
   const plot=snapshot?.plots.find(item=>item.id===plotId);
   this.start('Guestbook',false);
   this.panel='guestbook';
-  this.bookVersion=JSON.stringify(book??null);
+  this.bookVersion=this.guestbookVersion(snapshot);
+  const page=document.createElement('section');
+  page.className='home-guestbook';
+  page.dataset.bookPlot=plotId;
   if(!snapshot||!plot||book?.plotId!==plotId){
-   this.host.body.append(this.p('Enter this home to use its guestbook.'));
+   page.append(this.p('Enter this home to use its guestbook.'));
+   this.host.body.append(page);
    this.notice();
    return;
   }
@@ -311,9 +315,6 @@ export class TownUI {
   const save=(action:HomeGuestbookAction)=>void this.action({
    kind:'home-guestbook',plotId,action,expectedPlayerId:snapshot.playerId,expectedRevision:snapshot.workshop.revision,
   },()=>this.showGuestbook(plotId));
-  const page=document.createElement('section');
-  page.className='home-guestbook';
-  page.dataset.bookPlot=plotId;
   const header=document.createElement('div');
   header.className='guestbook-cover';
   const title=document.createElement('h3');
@@ -386,7 +387,28 @@ export class TownUI {
   this.host.body.append(page,back);
   this.notice();
  }
+ private guestbookVersion(snapshot:TownSnapshot|null){
+  return JSON.stringify([snapshot?.homeGuestbook??null,snapshot?.workshop.revision]);
+ }
+ revokeGuestbook(message='Checking guestbook access…'){
+  this.bookStamp='';
+  const panel=this.host.body.querySelector<HTMLElement>('[data-book-plot]');
+  if(this.panel==='guestbook'&&panel){
+   if(panel.textContent!==message)panel.replaceChildren(this.p(message));
+   this.bookVersion='';
+  }
+  const button=this.host.body.querySelector<HTMLButtonElement>('.home-guestbook-link');
+  if(button)button.hidden=true;
+ }
  private refreshGuestbook(snapshot:TownSnapshot){
+  if(this.panel==='guestbook'&&this.client.retryAvailable){
+   const plotId=this.host.body.querySelector<HTMLElement>('[data-book-plot]')?.dataset.bookPlot;
+   const book=snapshot.homeGuestbook,owner=snapshot.plots.find(item=>item.id===plotId)?.ownerId===snapshot.playerId;
+   if(plotId&&(!book||book.plotId!==plotId||!book.open&&!owner)){
+    this.revokeGuestbook(book?.plotId===plotId?'The guestbook is closed.':'Enter this home to use its guestbook.');
+   }
+   return;
+  }
   if(this.busy)return;
   if(this.panel==='plots'){
    const link=this.host.body.querySelector<HTMLButtonElement>('.home-guestbook-link');
@@ -395,7 +417,7 @@ export class TownUI {
    return;
   }
   const plotId=this.host.body.querySelector<HTMLElement>('[data-book-plot]')?.dataset.bookPlot;
-  if(this.panel!=='guestbook'||!plotId||this.bookVersion===JSON.stringify(snapshot.homeGuestbook??null))return;
+  if(this.panel!=='guestbook'||!plotId||this.bookVersion===this.guestbookVersion(snapshot))return;
   const key=this.focusKey(document.activeElement);
   const scroll=this.host.body.closest('dialog')?.scrollTop??0;
   this.showGuestbook(plotId);

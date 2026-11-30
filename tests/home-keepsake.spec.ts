@@ -444,8 +444,20 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   await expect(ownerNotes).toContainText('Visitor');
   await expect(ownerNotes).toContainText(HOME_NOTE_STAMPS.clipboard);
   await owner.screenshot({path:info.outputPath('desktop-guestbook-note.png')});
+  const editIds:string[]=[];
+  await guest.route('**/api/town/command',async route=>{
+   const data=route.request().postDataJSON();
+   if(data.kind!=='home-guestbook'||data.action?.stamp!=='tea')return route.continue();
+   editIds.push(data.id);
+   if(editIds.length!==1)return route.continue();
+   const actual=await route.fetch();
+   expect((await actual.json()).ok).toBe(true);
+   await route.abort();
+  });
   await guest.getByRole('combobox',{name:'Change your note'}).selectOption('tea');
   await action(guest,'Save your new note').tap();
+  const retry=action(guest,'Retry the same request');
+  await expect(retry).toBeVisible();
   await expect(ownerNotes).toContainText(HOME_NOTE_STAMPS.tea);
   await expect(ownerNotes.locator('li')).toHaveCount(1);
 
@@ -460,18 +472,35 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   await expect(toggle).toBeEnabled();
 
   await expect(guestNotes).toHaveCount(0);
-  await expect(guest.locator('.guestbook-cover')).toContainText('The guestbook is closed.');
+  await expect(guest.locator('.home-guestbook')).toContainText('The guestbook is closed.');
+  await expect(retry).toBeVisible();
   await expect(ownerNotes).toContainText(HOME_NOTE_STAMPS.tea);
+  expect(editIds).toHaveLength(1);
+  await retry.tap();
+  await expect(action(guest,'Remove my note')).toBeEnabled();
+  expect(editIds).toHaveLength(2);
+  expect(new Set(editIds).size).toBe(1);
   await action(guest,'Remove my note').tap();
   await expect(ownerNotes.locator('li')).toHaveCount(0);
   await action(guest,'Back to house').tap();
   await expect(book(guest)).toBeHidden();
-  await action(guest,'Close panel').tap();
-  await action(guest,'Places').tap();
-  await guest.locator('[data-destination=home-door]').tap();
-  await expect.poll(()=>guest.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('home-door');
-  await action(guest,'Enter town square').tap();
-  await expect(guest.locator('#location')).toHaveAttribute('data-room','square',{timeout:20000});
+
+  await toggle.press('Enter');
+  await expect(book(guest)).toBeVisible();
+  await book(guest).tap();
+  await chooser.selectOption('decor');
+  await sign.tap();
+  await expect(guestNotes).toContainText(HOME_NOTE_STAMPS.decor);
+  const otherTab=await phone.newPage();
+  await otherTab.goto(game+'/?town=1&sky-study=1&phase=day');
+  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','home-expanded');
+  await action(otherTab,'Places').tap();
+  await otherTab.locator('[data-destination=home-door]').tap();
+  await expect.poll(()=>otherTab.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('home-door');
+  await action(otherTab,'Enter town square').tap();
+  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','square',{timeout:20000});
+  await expect(guestNotes).toHaveCount(0);
+  await expect(guest.locator('.home-guestbook')).toContainText('Enter this home');
   const response=await guest.request.get(game+'/api/town/snapshot',{headers:{'X-IH2-Schema':TOWN_SCHEMA}});
   expect(response.ok()).toBe(true);
   expect((await response.json()).snapshot.homeGuestbook).toBeUndefined();

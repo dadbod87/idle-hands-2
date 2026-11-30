@@ -489,6 +489,7 @@ const depths=setupDepths({
  message:message=>feedback.textContent=message,
 });
 const town=townMode?new TownClient({
+ onGuestbookScope:()=>townUI?.revokeGuestbook(),
  onField:view=>{
   pumpworks?.syncRemote();
   refreshTraining?.();

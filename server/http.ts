@@ -115,6 +115,13 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    if(item.id!==except&&(!homePlotId||residents.get(item.id)?.value.homePlotId===homePlotId))send(item,'invalidate',{});
  }
  function invalidateResident(id:string){for(const item of connections)if(item.id===id)send(item,'invalidate',{});}
+ function revokeGuestbook(plotId:string,scope:{resident:string}|{except:string}){
+  for(const item of connections){
+   const applies='resident' in scope?item.id===scope.resident:
+    item.id!==scope.except&&residents.get(item.id)?.value.homePlotId===plotId;
+   if(applies)send(item,'guestbook-scope',{plotId});
+  }
+ }
  function presence(){
   for(const item of connections)item.stream.check();
   if(!dirty)return;
@@ -446,6 +453,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      const run=await field.get(id,next,now());sendField(id,field.view(id,run,now()));
     }
     if(next.room!==previous.room&&!gatedEntry){await store.savePosition(id,next);metrics.positionCheckpoints++;}
+    if(previous.homePlotId&&previous.homePlotId!==next.homePlotId)revokeGuestbook(previous.homePlotId,{resident:id});
     return json(res,200,{ok:true,position:next});
     });
     },false);
@@ -469,11 +477,14 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      for(const item of connections)if(residents.get(item.id)?.value.room==='hidden-valley')send(item,'invalidate',{});
     }
     if(result.ok&&!result.replayed&&['valley-graft','valley-press'].includes(String((command as {kind?:unknown})?.kind)))invalidateResident(id);
-    if(result.ok&&!result.replayed&&result.publicChanged&&current.value.homePlotId
-       &&command&&typeof command==='object'&&['display-home-keepsake','home-guestbook','glasshouse-display-plant','glasshouse-inkmint'].includes(String((command as {kind?:unknown}).kind)))
+    const roomWrite=command as {kind?:unknown;slot?:unknown;action?:{kind?:unknown;open?:unknown}}|undefined;
+    if(result.ok&&!result.replayed&&result.publicChanged&&current.value.homePlotId&&roomWrite){
+     if(roomWrite.kind==='home-guestbook'&&roomWrite.action?.kind==='set-open'&&roomWrite.action.open===false)
+      revokeGuestbook(current.value.homePlotId,{except:id});
+     else if(['display-home-keepsake','home-guestbook','glasshouse-display-plant','glasshouse-inkmint'].includes(String(roomWrite.kind)))
       invalidate(id,current.value.homePlotId);
+    }
     if(result.ok&&!result.replayed&&command&&typeof command==='object'&&(['contribute','claim-plot','upgrade-plot','edit-plot','housing-confirm','housing-finish','housing-arrange','redeem-lesson'].includes(String((command as {kind?:unknown}).kind))||((command as {kind?:unknown}).kind==='stamp-trail'&&result.snapshot.trail.pennantOwned)||(['garden','carpentry','commission','cafe-serve','glasshouse-confirm'].includes(String((command as {kind?:unknown}).kind))&&result.publicChanged)))invalidate(id);
-    const roomWrite=command as {kind?:unknown;slot?:unknown}|undefined;
     if(result.ok&&!result.replayed&&(roomWrite?.kind==='home-guestbook'||
        roomWrite?.kind==='display-home-keepsake'&&roomWrite.slot!==undefined))invalidateResident(id);
     const {favorPeerId,favorStockChanged,...reply}=result;

@@ -9,3 +9,7 @@ export async function inspectBagItem(page:Page,name:string,touch=false){
  }
  await expect(tile).toHaveAttribute('aria-expanded','true');
 }
+
+export function bagPocket(page:Page,pocket:'furniture'|'materials'|'garden'|'equipment'){
+ return page.locator('[data-bag-pocket="'+pocket+'"]');
+}

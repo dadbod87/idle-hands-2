@@ -1,4 +1,5 @@
-import {inspectBagItem} from './bag-ui.ts';
+import AxeBuilder from '@axe-core/playwright';
+import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {applyPumpworks,freshPumpworks} from '../src/game/pumpworks.ts';
 import{test,expect,type Page}from'@playwright/test';import{mkdirSync,writeFileSync}from'node:fs';import{createWorkshop,applyWorkshop,isCurrentWorkshop,type WorkshopCommand}from'../src/game/live-workshop.ts';
 const out='test-results/browser',stack=(p:Page,id:string)=>p.locator('[data-bag-item="'+id+'"]'),count=(p:Page,id:string)=>stack(p,id).locator('.bag-stack-count');
@@ -234,7 +235,7 @@ test('bag: move stacks by drag, tap and keyboard, with counts and workshop state
    await target.getByRole('button',{name:/Swap with/}).press('Enter');
    expect(await order()).toEqual(before);
    await source.press('Enter');
-   await page.getByRole('button',{name:'Materials',exact:true}).click();
+   await bagPocket(page,'materials').click();
    await expect(page.getByRole('button',{name:'Move Scrap',exact:true})).toBeVisible();
    expect(await playerState()).toEqual(unchanged);
   }finally{await context.close();}
@@ -261,7 +262,7 @@ test('Bag Equipment keeps an earned saw through equip, pine work, put away and r
    const state=()=>page.evaluate(()=>(window as any).__pilot.workshop());
    const feet=()=>page.evaluate(()=>(window as any).__pilot.snapshot().position);
    const startFeet=await feet();
-   const pocket=page.getByRole('button',{name:'Equipment',exact:true});
+   const pocket=bagPocket(page,'equipment');
    if(touch){
     await page.locator('#interact').tap();
     await page.getByRole('button',{name:'Open Bag · Equipment',exact:true}).tap();
@@ -374,7 +375,7 @@ test('shared earned headwear switches a single slot and renders on a visible nei
    await page.goto('/?town=1&sky-study=1&phase=day');
    await page.getByRole('button',{name:'Aster',exact:true}).click();
    await ready(page);
-   const bag=page.locator('#bag'),equipment=page.getByRole('button',{name:'Equipment',exact:true});
+   const bag=page.locator('#bag'),equipment=bagPocket(page,'equipment');
    const card=page.locator('[data-earned-headwear=inkwood]');
    const cap=page.locator('[data-earned-headwear=clerk]');
    const wear=page.getByRole('button',{name:'Wear Inkwood hood',exact:true});
@@ -613,7 +614,7 @@ test('bag loadout: move the real hand saw between the bag and Tool slot',async({
    await page.goto('/');
    await ready(page);
    await page.locator('#bag').click();
-   await page.getByRole('button',{name:'Equipment',exact:true}).click();
+   await bagPocket(page,'equipment').click();
 
    const packed=page.getByRole('group',{name:'Packed items'});
    const rack=page.locator('[data-bag-gear-slot=tool]');
@@ -653,6 +654,10 @@ test('bag loadout: move the real hand saw between the bag and Tool slot',async({
    else await moveItem(tile,rack,device+'-drop-saw-on-tool.png');
    await expect(rack.getByRole('button',{name:'Inspect Bound hand saw'})).toBeVisible();
    await expect.poll(async()=>(await read()).carpentry.saw.equipped).toBe(true);
+   if(!touch){
+    const audit=await new AxeBuilder({page}).include('.bag-gear-tray').analyze();
+    expect(audit.violations).toEqual([]);
+   }
    await page.screenshot({path:info.outputPath(device+'-saw-equipped.png')});
    if(touch&&!cdp)await page.getByRole('button',{name:'Put away',exact:true}).tap();
    else await moveItem(tile,packed,device+'-drop-saw-in-bag.png');
@@ -690,7 +695,7 @@ test('bag packed gear: keyboard and direct drag rearrangement persist without ch
  await page.goto('/');
  await ready(page);
  await page.locator('#bag').click();
- await page.getByRole('button',{name:'Equipment',exact:true}).click();
+ await bagPocket(page,'equipment').click();
  const packed=page.getByRole('group',{name:'Packed items'});
  const worn=page.getByRole('group',{name:'Equipped items'});
  const source=packed.getByRole('button',{name:'Inspect Field bow',exact:true});
@@ -714,7 +719,7 @@ test('bag packed gear: keyboard and direct drag rearrangement persist without ch
  await page.reload();
  await ready(page);
  await page.locator('#bag').click();
- await page.getByRole('button',{name:'Equipment',exact:true}).click();
+ await bagPocket(page,'equipment').click();
  expect(await order()).toEqual(after);
  await expect(worn.getByRole('button',{name:'Inspect Sounding rod',exact:true})).toBeVisible();
  await source.scrollIntoViewIfNeeded();

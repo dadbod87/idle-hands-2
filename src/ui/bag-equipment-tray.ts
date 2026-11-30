@@ -233,6 +233,7 @@ export class BagEquipmentTray {
     item.lastArt=key;
     const art=picture.cloneNode(true) as HTMLElement;
     art.setAttribute('aria-hidden','true');
+    art.querySelector('.bag-stack-count')?.remove();
     for(const child of art.querySelectorAll('[id]'))child.removeAttribute('id');
     for(const image of art.querySelectorAll('img'))image.draggable=false;
     tileName.textContent=title.textContent;

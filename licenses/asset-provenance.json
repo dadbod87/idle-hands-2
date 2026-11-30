@@ -453,6 +453,16 @@
       "modifications": "Hand-authored vector illustration; no imported image source."
     },
     {
+      "id": "pumpworks-clearing-blade",
+      "path": "public/art/pumpworks/clearing-blade.svg",
+      "sha256": "a84435d41bc90cac032e8c04834f008b586a2bc1cab7626ca6623a91ecd4fd73",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/clearing-blade.svg",
+      "date": "2026-11-30",
+      "modifications": "Hand-authored clearing blade for the Bag and held field sprite. No imported media."
+    },
+    {
       "id": "bench",
       "path": "public/art/original/bench.svg",
       "sha256": "b47a00f02175e4b2b8cb985fd42446d5fd8078b357f6e27d7d04eb6e70d5887e",

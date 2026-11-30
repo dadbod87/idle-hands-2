@@ -15,7 +15,7 @@ const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;place:PumpworksPlace}>>={
  issue:{id:'pumpworks-locker',place:'locker'},'borrow-bow':{id:'pumpworks-locker',place:'locker'},
  oatcake:{id:'pumpworks-locker',place:'locker'},
- 'borrow-staff':{id:'pumpworks-locker',place:'locker'},'borrow-vest':{id:'pumpworks-locker',place:'locker'},
+ 'borrow-staff':{id:'pumpworks-locker',place:'locker'},'borrow-blade':{id:'pumpworks-locker',place:'locker'},'borrow-vest':{id:'pumpworks-locker',place:'locker'},
  rest:{id:'pumpworks-bench',place:'bench'},rematch:{id:'pumpworks-bench',place:'bench'},
  wake:{id:'pumpworks-bench',place:'bed'},recover:{id:'pumpworks-cache',place:'cache'},
  report:{id:'pumpworks-report',place:'desk'},
@@ -170,7 +170,7 @@ export class SharedField {
    run.hopper=weapon==='staff'&&swing.hit==='counter'&&run.record.state.fight
     ?pushHopper(swing.motion,point):swing.motion;
   }
-  if(weapon==='rod')run.sweep={from:point,to,until:now+ROD_SWEEP_MS};
+  if(weapon==='rod'||weapon==='blade')run.sweep={from:point,to,until:now+ROD_SWEEP_MS};
   else if(weapon==='bow')run.shot={from:point,to,until:now+BOW_TRACE_MS};
   else run.pulse={from:point,to,until:now+STAFF_PULSE_MS};
   return true;

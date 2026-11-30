@@ -16,6 +16,7 @@ import {
 } from '../game/pumpworks-chase.ts';
 import {PRACTICE_BELL} from '../game/pumpworks-room.ts';
 import type {Point} from '../game/world.ts';
+import {allowSecondaryTouch} from './secondary-touch.ts';
 import './pumpworks.css';
 
 const EQUIPMENT={
@@ -25,6 +26,8 @@ const EQUIPMENT={
   description:FIELD_WEAPONS.bow.damage+' damage · Long reach. Stand still to draw.',equip:'equip-bow',pack:'pack-bow'},
  staff:{name:FIELD_WEAPONS.staff.name,art:'/art/pumpworks/breeze-staff.svg',
   description:FIELD_WEAPONS.staff.damage+' damage · An opening pulse pushes back.',equip:'equip-staff',pack:'pack-staff'},
+ blade:{name:FIELD_WEAPONS.blade.name,art:'/art/pumpworks/clearing-blade.svg',
+  description:FIELD_WEAPONS.blade.damage+' damage · Short reach. Quick strokes.',equip:'equip-blade',pack:'pack-blade'},
  vest:{name:'Padded vest',art:'/art/pumpworks/padded-vest.svg',
   description:PADDED_VEST_ARMOR+' Armor · Reduces unbraced hits.',equip:'equip-vest',pack:'pack-vest'},
  riveted:{name:'Riveted vest',art:'/art/pumpworks/riveted-vest.svg',
@@ -105,22 +108,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  oatcakeButton.setAttribute('aria-label','Eat oatcake · +'+OATCAKE_HEAL+' health');
  for(const [action,label,key] of [[strikeButton,'Strike','Space'],[braceButton,'Brace','Shift'],[oatcakeButton,'Eat oatcake · +'+OATCAKE_HEAL+' health','F']] as const){
   action.setAttribute('aria-label',label);
-  // Browsers may omit a click for a secondary touch. Keep the other thumb
-  // free to steer while the player uses an action.
-  let secondaryPointer:number|null=null;
-  action.addEventListener('pointerdown',event=>{
-   secondaryPointer=null;
-   if(event.pointerType!=='touch'||event.isPrimary||action.disabled)return;
-   event.preventDefault();
-   secondaryPointer=event.pointerId;
-   action.click();
-  });
-  action.addEventListener('click',event=>{
-   if(secondaryPointer!==null&&event instanceof PointerEvent&&event.pointerId===secondaryPointer){
-    event.stopImmediatePropagation();
-    secondaryPointer=null;
-   }
-  },true);
+  allowSecondaryTouch(action);
   const hint=document.createElement('kbd');hint.setAttribute('aria-hidden','true');hint.textContent=key;
   action.append(hint);
  }
@@ -304,7 +292,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const profile=FIELD_WEAPONS[weapon];
   const target=practice?PRACTICE_BELL:hopper.feet;
   const marks=practice?0:current()?.weaponPractice?.[weapon]??0;
-  if(weapon==='rod'){
+  if(weapon==='rod'||weapon==='blade'){
    sweep={from:{...position},to:{...target},until:now+ROD_SWEEP_MS};
   }else{
    const range=Math.hypot(target.x-position.x,target.y-position.y);
@@ -329,7 +317,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(!attack)return;
   const previous=hopper;
   hopper=attack.motion;
-  if(weapon==='rod')host.cue('swing');
+  if(weapon==='rod'||weapon==='blade')host.cue('swing');
   if(attack.hit)void combatAction(attack.hit,previous);
   else if(attack.deflected){
    impact={kind:'shell',point:{...hopper.feet},until:now+FIELD_IMPACT_MS};
@@ -494,11 +482,14 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const weapon=equippedFieldWeapon(state);
      panel.append(paragraph(weapon==='bow'?'Stand still to draw the bow. The practice bell makes a good target.':
       weapon==='staff'?'Pulse at the practice bell. Catch the hopper open to push it back.':
+      weapon==='blade'?'Move close for quick strokes. The practice bell is just outside.':
       weapon==='rod'?'Try a swing at the practice bell, then cross the footbridge.':'Equip field gear in Bag before crossing the footbridge.'));
      panel.append(paragraph('Hits on the hopper train the weapon you use. Check Bag for progress.'));
      if(!state.fight){
       if(state.bow==='unissued')add('Try a field bow','borrow-bow');
       if(state.staff==='unissued')add('Try a breeze staff','borrow-staff');
+      if(state.blade==='unissued'&&state.reported)add('Borrow clearing blade','borrow-blade');
+      else if(state.blade==='unissued')panel.append(paragraph('File your first survey to unlock the clearing blade.'));
       if(state.vest==='unissued')add('Borrow padded vest','borrow-vest');
      }
      panel.append(button('Open Bag',host.equipment));
@@ -598,7 +589,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   let shownRaw=token();
   const repaints:((message?:string)=>void)[]=[];
   const receiptUpdates:(()=>void)[]=[];
-  const available=(['rod','bow','staff','vest','riveted'] as const)
+  const available=(['rod','bow','staff','blade','vest','riveted'] as const)
    .filter(item=>item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':state[item]!=='unissued');
   const cards=available.map(item=>{
    const profile=EQUIPMENT[item],name=profile.name.toLowerCase();

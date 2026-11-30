@@ -241,7 +241,8 @@ export class LowerWorksArt {
           cue.lineStyle(2,0xd8f9e4,1).lineBetween(startX,startY,x,y).strokeCircle(x,y,15);
         }else{
           const reach=Math.max(11,Math.hypot(dx,dy));
-          cue.lineStyle(3,0xffdc86,1).beginPath().arc(startX,startY,reach,angle-.48,angle+.48).strokePath();
+          cue.lineStyle(3,impact.weapon==='blade'?0xf3f4df:0xffdc86,1).beginPath()
+            .arc(startX,startY,reach,angle-.48,angle+.48).strokePath();
         }
       }
       const radius=impact.kind==='clear'?25:17;

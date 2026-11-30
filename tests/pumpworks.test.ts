@@ -18,6 +18,26 @@ function play(state:PumpworksState,action:PumpworksAction,at:PumpworksPlace){
 function prepared(){
  return play(freshPumpworks(),'issue','locker');
 }
+test('The first inspection earns the short blade and its practice stays separate from Rodwork',()=>{
+ const first=prepared();
+ assert.equal(applyPumpworks(first,'borrow-blade','locker').ok,false);
+ let state=play(first,'begin','arena');
+ for(let hit=0;hit<3;hit++)state=play(state,'counter','arena');
+ assert.equal(applyPumpworks(state,'borrow-blade','locker').ok,false);
+ state=play(state,'report','desk');
+ assert.equal(applyPumpworks(state,'borrow-blade','elsewhere').ok,false);
+ state=play(state,'borrow-blade','locker');
+ assert.equal(state.blade,'equipped');
+ assert.equal(state.rod,'packed');
+ assert.equal(applyPumpworks(state,'borrow-blade','locker').ok,false);
+ const trained=play(play(play(state,'rematch','bench'),'begin','arena'),'strike','arena');
+ assert.deepEqual(trained.fight,{health:7});
+ assert.deepEqual(trained.weaponPractice,{rod:6,blade:1});
+ assert.equal(applyPumpworks(trained,'pack-blade','elsewhere').ok,false);
+ const packed=play(play(trained,'retreat','arena'),'pack-blade','elsewhere');
+ assert.equal(packed.blade,'packed');
+ assert.equal(play(packed,'equip-blade','elsewhere').blade,'equipped');
+});
 test('The hopper can chase an unarmed resident, and only equipped strikes damage it',()=>{
  const initial=freshPumpworks();
  assert.equal(applyPumpworks(initial,'issue','arena').ok,false);

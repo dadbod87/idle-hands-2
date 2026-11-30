@@ -19,6 +19,7 @@ export const pumpworksRecordSchema=z.object({
  rod:z.enum(['unissued','packed','equipped']),
  bow:z.enum(['unissued','packed','equipped']).default('unissued'),
  staff:z.enum(['unissued','packed','equipped']).default('unissued'),
+ blade:z.enum(['unissued','packed','equipped']).default('unissued'),
  vest:z.enum(['unissued','packed','equipped']).default('unissued'),
  kerchief:z.enum(FIELD_KERCHIEFS).default('none'),
  kerchiefDye:z.enum(FIELD_KERCHIEFS).optional(),
@@ -26,7 +27,7 @@ export const pumpworksRecordSchema=z.object({
  forge:forgeOrderSchema.optional(),
  stamp:finishingOrderSchema.optional(),
  armorFinishes:z.object({padded:z.enum(VEST_FINISHES).optional(),riveted:z.enum(VEST_FINISHES).optional()}).strict().optional(),
- weaponPractice:z.object({rod:practiceMarks.optional(),bow:practiceMarks.optional(),staff:practiceMarks.optional()}).strict().optional(),
+ weaponPractice:z.object({rod:practiceMarks.optional(),bow:practiceMarks.optional(),staff:practiceMarks.optional(),blade:practiceMarks.optional()}).strict().optional(),
  oatcake:z.enum(['unissued','packed','used']).default('unissued'),
  satchel:z.enum(['none','carried','at-pump']),
  fight:z.object({
@@ -54,17 +55,18 @@ export const pumpworksRecordSchema=z.object({
     ||state.rod==='unissued'&&state.forge!==undefined
     ||state.rod==='unissued'&&state.kerchiefDye!==undefined&&state.kerchiefDye!=='none'
     ||state.rod==='unissued'&&(state.oatcake!=='unissued'||state.bow!=='unissued'||state.staff!=='unissued'||state.vest!=='unissued'||state.kerchief!=='none')
+    ||state.blade!=='unissued'&&(!state.reported||state.rod==='unissued')
     ||(state.rod==='unissued')!==(state.satchel==='none')){
   ctx.addIssue({code:'custom',message:'The survey record is inconsistent.'});
  }
 });
 export type PumpworksState=z.infer<typeof pumpworksRecordSchema>;
-export type PumpworksAction=ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'report';
+export type PumpworksAction=ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
 export const freshPumpworks=():PumpworksState=>({
- version:1,revision:0,health:FIELD_HEALTH,rod:'unissued',bow:'unissued',staff:'unissued',vest:'unissued',kerchief:'none',oatcake:'unissued',satchel:'none',fight:null,recovering:false,cleared:false,reported:false,rematch:false,
+ version:1,revision:0,health:FIELD_HEALTH,rod:'unissued',bow:'unissued',staff:'unissued',blade:'unissued',vest:'unissued',kerchief:'none',oatcake:'unissued',satchel:'none',fight:null,recovering:false,cleared:false,reported:false,rematch:false,
 });
 
 export type {FieldArmor} from './field-appearance.ts';
@@ -127,6 +129,10 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   case 'borrow-staff':
    if(place!=='locker'||state.rod==='unissued'||state.staff!=='unissued'||state.fight)return refuse('The breeze staff is on loan from the survey locker.');
    return accept(wieldWeapon(state,'staff'),'Breeze staff equipped.');
+  case 'borrow-blade':
+   if(!state.reported)return refuse('File your first completed survey to unlock the clearing blade.');
+   if(place!=='locker'||state.blade!=='unissued'||state.fight)return refuse('The clearing blade is on loan from the survey locker.');
+   return accept(wieldWeapon(state,'blade'),'Clearing blade equipped. Get close to make each short stroke count.');
   case 'borrow-vest':
    if(place!=='locker'||state.rod==='unissued'||state.vest!=='unissued'||state.fight)return refuse('The padded vest is on loan from the survey locker.');
    const forge=state.forge?.phase==='equipped'?{...state.forge,phase:'packed' as const}:state.forge;
@@ -198,6 +204,12 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    if(action==='equip-staff'&&state.staff==='packed')return accept(wieldWeapon(state,'staff'),'Breeze staff equipped.');
    if(action==='pack-staff'&&state.staff==='equipped')return accept({staff:'packed'},'Breeze staff packed.');
    return refuse('Check your current outing gear.');
+  case 'equip-blade':
+  case 'pack-blade':
+   if(state.fight)return refuse('End the encounter before changing gear.');
+   if(action==='equip-blade'&&state.blade==='packed')return accept(wieldWeapon(state,'blade'),'Clearing blade equipped.');
+   if(action==='pack-blade'&&state.blade==='equipped')return accept({blade:'packed'},'Clearing blade packed.');
+   return refuse('Check your current outing gear.');
   case 'begin':
    if(place!=='arena'||state.cleared||state.fight)return refuse('There is no new encounter here.');
    return accept({fight:{health:HOPPER_HEALTH}},equippedFieldWeapon(state)?'The hopper spotted you.':'The hopper spotted you. The survey locker has a rod.');
@@ -218,7 +230,8 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
     :'The hopper slipped into the grate. The inspection desk is clear.')+advance);
    const contact=action==='counter'?
     (weapon==='staff'?'The pulse pushes the hopper back.':'Good timing. The hopper was open.'):
-    weapon==='staff'?'The pulse clips the hopper.':weapon==='bow'?'The shot clips the hopper.':'The rod clips the hopper.';
+    weapon==='staff'?'The pulse clips the hopper.':weapon==='bow'?'The shot clips the hopper.':
+    weapon==='blade'?'The blade clips the hopper.':'The rod clips the hopper.';
    return accept({...progress,fight:{health:remaining}},contact+advance);
   }
   case 'hit':

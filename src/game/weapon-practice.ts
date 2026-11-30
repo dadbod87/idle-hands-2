@@ -4,7 +4,7 @@ export const WEAPON_RANK_MARKS=[0,4,11,22,38,62,95,141,204,289,405] as const;
 export const MAX_WEAPON_RANK=WEAPON_RANK_MARKS.length-1;
 export const PUMPWORKS_TRAINING_RANK=4;
 export const PUMPWORKS_TRAINING_MARKS=WEAPON_RANK_MARKS[PUMPWORKS_TRAINING_RANK];
-export const WEAPON_SKILL_NAMES={rod:'Rodwork',bow:'Archery',staff:'Staffcraft'} as const;
+export const WEAPON_SKILL_NAMES={rod:'Rodwork',bow:'Archery',staff:'Staffcraft',blade:'Bladework'} as const;
 
 export function weaponRank(marks:number){
  let rank=0;

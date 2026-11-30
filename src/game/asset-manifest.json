@@ -175,6 +175,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "pumpworks-clearing-blade",
+      "path": "art/pumpworks/clearing-blade.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "bench",
       "path": "art/original/bench.svg",
       "kind": "original-svg"

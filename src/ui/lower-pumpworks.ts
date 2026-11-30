@@ -1,5 +1,6 @@
 import {LOWER_ENEMIES, type LowerClaim, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
 import {FIELD_HEALTH, OATCAKE_HEAL} from '../game/pumpworks.ts';
+import {allowSecondaryTouch} from './secondary-touch.ts';
 
 type DepthsUI={
   root:HTMLElement;
@@ -28,6 +29,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   const meter=root.querySelector<HTMLProgressElement>('.pump-health progress')!;
   const enemyMeter=root.querySelector<HTMLProgressElement>('.pump-enemy-meter')!;
   const [strike,brace,oatcake]=root.querySelectorAll<HTMLButtonElement>('button');
+  for(const action of [strike,brace,oatcake])allowSecondaryTouch(action);
   let working=false;
   let painted:LowerView|null|undefined;
   let paintedPending=false,paintedAllowed=false;

@@ -380,3 +380,77 @@ test('Bow and staff register distinct visible ranged hits in the lower works',as
     }finally{await context.close();}
   }
 });
+
+test('The clearing blade unlocks at the survey locker and teaches its own short-range skill',async({browser,baseURL},info)=>{
+  test.setTimeout(60000);
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  const page=await context.newPage();
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  const tap=(name:string)=>button(name).tap();
+  const go=async(id:string)=>{
+    await tap('Places');
+    await page.locator('[data-destination="'+id+'"]').tap();
+    await expect.poll(async()=>{
+      const current=await read(page);
+      return !current?.walking&&current?.nearby===id;
+    },{timeout:24000}).toBe(true);
+  };
+  try{
+    await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+    await tap('Sedge');
+    await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+    await tap('Inspect Survey locker');
+    await tap('Borrow clearing blade');
+    await expect(page.locator('#feedback')).toContainText('Clearing blade equipped');
+    await tap('Close panel');
+    await tap('Bag');
+    await tap('Equipment');
+    const blade=page.locator('[data-pump-bag=blade]');
+    await expect(blade.locator('img')).toHaveAttribute('src','/art/pumpworks/clearing-blade.svg');
+    await expect(blade).toContainText('Short reach. Quick strokes.');
+    await expect(blade.getByRole('button',{name:'Pack clearing blade'})).toBeVisible();
+    await blade.scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('clearing-blade-bag.png')});
+    await tap('Close panel');
+    await go('depths-hatch');
+    await tap('Enter Lower Pumpworks');
+    await expect.poll(async()=>(await view(page))?.weapon).toBe('blade');
+    await go('depths-gallery');
+    const toward={x:miteOrigin.x-3.1,y:miteOrigin.y+.25};
+    const position=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),toward);
+    await page.locator('canvas').tap({position});
+    await expect.poll(async()=>(await view(page))?.enemy?.phase,{intervals:[45]}).toBe('windup');
+    await expect.poll(async()=>{
+      const current=await view(page);
+      return current?.enemy?.phase==='windup'&&current.enemy.until-current.serverAt<1000;
+    },{intervals:[45]}).toBe(true);
+    await tap('Brace');
+    await expect.poll(async()=>(await view(page))?.enemy?.phase,{intervals:[45]}).toBe('opening');
+    let strikes=0;
+    page.on('request',request=>{
+      if(request.method()==='POST'&&request.url().endsWith('/api/town/depths')&&request.postDataJSON()?.action==='strike')strikes++;
+    });
+    await button('Strike').evaluate(control=>{
+      const options={bubbles:true,cancelable:true,pointerId:11,pointerType:'touch',isPrimary:false};
+      control.dispatchEvent(new PointerEvent('pointerdown',options));
+      control.dispatchEvent(new PointerEvent('click',options));
+    });
+    await expect.poll(async()=>(await view(page))?.enemy?.health,{intervals:[30]}).toBe(2);
+    expect(strikes).toBe(1);
+    await expect.poll(async()=>(await view(page))?.impact,{intervals:[25]}).toMatchObject({kind:'strike',weapon:'blade'});
+    await page.screenshot({path:info.outputPath('clearing-blade-counter.png')});
+    await page.waitForTimeout(450);
+    await tap('Strike');
+    await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);
+    await expect(page.locator('#feedback')).toContainText('Bladework +2');
+    await page.reload();
+    await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);
+    await tap('Bag');
+    await tap('Equipment');
+    await expect(blade.getByRole('progressbar',{name:'Bladework practice toward rank 1'})).toHaveAttribute('value','2');
+    await expect(page.getByRole('progressbar',{name:'Rodwork practice toward rank 1'})).toHaveAttribute('value','0');
+    expect(errors).toEqual([]);
+  }finally{await context.close();}
+});

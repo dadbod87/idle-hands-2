@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-11-19",
+  "updated": "2026-11-30",
   "authority": "docs/idle-hands-2/README.md",
   "tasks": [
     {
@@ -3925,7 +3925,27 @@
         "docs/idle-hands-2/handoffs/2026-11-30-pumpworks-expedition.md"
       ],
       "progress_note": "Playable local candidate has the filter mite and valve crawler, four owner-scoped chests, optional Collector, freight lift, and visitor-visible Overdue Gauge. The Route card, Journal, first-clear practice and field ration complete the next review batch. Exact hosted checks and first-time player acceptance remain pending."
+    },
+    {
+      "id": "IH2-203",
+      "title": "Improve Pumpworks recovery, combat reads and the lower-floor return",
+      "status": "queued",
+      "owner_branch": "review/nov30-pumpworks-playtest",
+      "goal": "Make a second trip easier to plan, give the different weapons readable openings, and make the return loop discoverable on a phone.",
+      "depends_on": ["IH2-202"],
+      "acceptance": [
+        "Clear the first survey and borrow the blade. Confirm the earned weapon, recovery timing and scoped outfit inspection.",
+        "Walk the Wheelhouse in both directions using touch and keyboard. Keep the Collector reward gated by its encounter.",
+        "Check real desktop and narrow phone framing, then run the complete database and three browser groups on the exact review head."
+      ],
+      "exclusions": [
+        "No persistent gear loss, party loot or public release."
+      ],
+      "evidence": [
+        "docs/idle-hands-2/handoffs/2026-11-30-wheelhouse.md"
+      ],
+      "progress_note": "Connected local playtests cover the Wheelhouse, strike cue, gear inspection and satchel recovery. Exact hosted checks and a first-player outing remain open."
     }
   ],
-  "source_status_note": "PR #107 accepted on main. This separate compatibility review composes the checked headwear and shared-town branch with the local overnight candidate."
+  "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."
 }

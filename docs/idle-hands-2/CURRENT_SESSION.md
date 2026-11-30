@@ -1,3 +1,7 @@
+# November 30 — combined Pumpworks review
+
+Use `review/nov30-pumpworks-playtest` and the [Wheelhouse handoff](handoffs/2026-11-30-wheelhouse.md). The earlier expedition, blade, recovery and nearby gear reviews are included. The route and fight cues have connected fixture coverage. Preserve the saved previews and databases, and finish exact checks through the existing acceptance queue.
+
 # November 30 — nearby field gear
 
 Use `feat/nearby-field-gear` and the [nearby field gear handoff](handoffs/2026-11-30-nearby-field-gear.md). Nearby outfits show confirmed equipped weapons and refresh when they are packed. Saved previews and databases stay stopped. Exact hosted checking remains pending.

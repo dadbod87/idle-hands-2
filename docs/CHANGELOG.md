@@ -1,3 +1,7 @@
+# November 30 — Wheelhouse cut-through and combat reads
+
+A railed passage between the Kiln and Spillway opens a walking loop through the Lower Pumpworks. The fight HUD shows when the weapon is in reach, phone buttons keep their full labels, and visible chest names stay in the camera. [Review handoff](idle-hands-2/handoffs/2026-11-30-wheelhouse.md)
+
 # November 30 — nearby field equipment
 
 The Nearby outfits panel can show a resident’s equipped field weapon. It updates when the weapon is switched or packed, with the rest of the outfit still visible. [Field gear handoff](idle-hands-2/handoffs/2026-11-30-nearby-field-gear.md)

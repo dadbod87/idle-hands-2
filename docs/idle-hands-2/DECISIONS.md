@@ -334,3 +334,8 @@ Agent-selected reversible next step:129original eight-bar town/woodland/home-caf
 The local shared town adjudicates private Pumpworks encounters from its own clock, confirmed feet, and ordered player inputs. Permanent field state and completed action receipts share the same write. The dry bench is the first defeat recovery site.
 
 Finished original items and distinct follow-up techniques teach the first two ranks of each trade. Optional styling stays reusable and preserves rank. Trade progression should reward a broader repertoire of useful things as the catalog grows. Only confirmed worn clothing is visible in the shared town. [Shared combat and trade handoff](handoffs/2026-11-25-shared-combat-and-trades.md).
+
+
+## November 30 — Wheelhouse and readable field combat
+
+The Wheelhouse joins two existing lower-floor branches using additive geometry. A fixed path, in-world signs and the Route card teach the shortcut without another switch, resource, timer or save field. The close-range blade provides a different choice alongside the rod, bow and staff. Keep combat cues tied to server-confirmed readiness. The timed satchel candidate applies a thirty-minute loss window to its ration while preserving earned gear and skill. The balance choice remains open for playtesting. [Review handoff](handoffs/2026-11-30-wheelhouse.md)

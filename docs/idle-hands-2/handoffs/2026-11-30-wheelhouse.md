@@ -1,0 +1,21 @@
+# November 30 — Wheelhouse and field playability
+
+Use `review/nov30-pumpworks-playtest` above the [expedition](2026-11-30-pumpworks-expedition.md), [clearing blade](2026-11-30-clearing-blade.md), [lost property](2026-11-30-lost-property.md) and [nearby field gear](2026-11-30-nearby-field-gear.md) reviews.
+
+After opening the Kiln chest, look for the **Spillway ↑** sign at the Wheelhouse. Follow the railed walk past the wooden waterwheel and come out near the Spillway. Places shows the same route as a dashed path. It leaves the original stairs and freight lift open. A wall separates the catwalk from the Collector chamber. The shorter Kiln-to-Spillway route measures about 33 drawn tiles compared with 35 before. The existing direct return to the stairs is still about 29 tiles.
+
+During a recovery opening, the Lower Pumpworks HUD tells you if the weapon is in reach. It cues the Strike button and keeps the warning about an incoming attack above the reach hint. Its source is the same server geometry, weapon and practice used to resolve the strike. The phone HUD uses full button labels at 320 pixels and doubled text. Chest names adjust at the camera edge while the chest is visible. Protocol 21 tells older connected clients to reload before using the updated geometry. Existing coordinates, loot, health and weapon rules carry forward.
+
+## Local verification
+
+- The Wheelhouse touch journey passed in Chromium and WebKit on `48c4f92`. It collected the Kiln chest, walked through both turns at 320 × 640, and earned the separate Collector reward. The same case checked full Strike, Brace and Eat labels with standard and doubled text.
+- On `5545d77`, both engines passed the phone Archive outing and the 2560 × 1440 keyboard Wheelhouse run. The keyboard fixture placed a fictional resident at the Kiln mouth and observed real confirmed movement responses through each turn. The 320 × 640 Archive capture checked text bounds against the real camera. The connected Archive test intentionally delays one GET to test stale Bag updates. Its movement, combat and claims used the disposable PostgreSQL service.
+- Native PostgreSQL checked both route directions, the wall between the shortcut and the Collector, the preexisting gated chest, and the saved claims. The cue test checked the confirmed ready and resetting states and the absence of a cue for another player's encounter.
+- A paired loopback profile ran 20 synthetic protocol clients and 140 settled ordinary commands per revision. It observed 2,540 database queries on `c16af16` and 2,560 on `5545d77`, consistent with one equipment read per cold resident. Both recorded zero database queries and zero unchanged presence events during ten seconds of idle. Command p95 was 46 ms and 90 ms respectively in these single samples with other local browser checks running. The timing samples include local contention and do not establish a throughput change or a device result.
+- Earlier exact runtime `c16af16` passed 92 and 90 cases in the first two official browser groups. Its third group stopped on a hard-coded Places count for the old map. The review now compares the complete destination IDs against the authored world. Keep the exact local and hosted gate results with the assembled candidate.
+
+Terra reviewed the phone and short outfit captures and the Journal timer. Astra reviewed strike authority, scoped gear, and the shortcut geometry. These were disposable synthetic exercises. Saved previews and databases stay stopped. Physical-device play and human first-trip feedback remain open.
+
+## Next review
+
+Use the existing #108 and #109 acceptance order before advancing this branch. Verify the exact review head and current Actions status. Keep database and all three browser groups together for the next hosted gate. In a fresh playtest, ask a player to find the Kiln chest and return without a map hint. Observe whether they spot the painted walk, read the Collector warning and switch between the rod and blade deliberately. Keep one-time chest and trophy ownership as the limits for this batch. A later shared recovery-room change should prove an atomic defeat checkpoint, a safe owner-only wake action, and a true door exit before replacing the existing shared first-aid landing.

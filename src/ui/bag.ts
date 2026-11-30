@@ -397,12 +397,15 @@ export class BagView {
  }
 
  arrange(selector='select[aria-label="Furniture to place"]'){const dialog=this.root.closest('dialog'),target=dialog?.querySelector<HTMLElement>(selector),header=dialog?.querySelector('header');if(dialog&&target&&header){const details=target.closest('details');if(details)details.open=true;target.focus({preventScroll:true});dialog.scrollTop+=target.getBoundingClientRect().top-header.getBoundingClientRect().bottom-12;}}
- focusFurniture(id:PropId){
+ focusReceived(id:PropId|'bridge-kit'){
+  const group=this.items.get(id)?.group;
   const slot=this.slots.get(id);
-  if(slot?.choose&&!slot.choose.hidden){
-   this.inspect(id);
-   this.focusCardAction(slot.card,slot.choose);
-  }
+  const tile=slot?.card.querySelector<HTMLButtonElement>('.bag-item-handle');
+  if(!group||!slot||!tile)return;
+  this.openPocket(group);
+  this.inspect(id);
+  const action=slot.choose&&!slot.choose.hidden?slot.choose:tile;
+  this.focusCardAction(slot.card,action);
  }
  focusFieldGear(){
   const first=this.fieldGear?.[0];

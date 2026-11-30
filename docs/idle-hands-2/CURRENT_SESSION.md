@@ -1,3 +1,7 @@
+# November 30 — item receipts and combined checks
+
+Use `feat/crafted-bag-focus` for the combined candidate after the [Bag](handoffs/2026-11-30-tactile-bag.md) and [room artwork](handoffs/2026-11-30-room-art.md) passes. The ordinary bench opens the item just collected, including bridge kits in Materials. The finishing rack opens the easel in Furniture. The oatcake is inspectable in Gear with a read-only healing and satchel status. Keep the saved previews and databases stopped. Retain the exact final source and all three local browser groups before any hosted acceptance.
+
 # November 30 — room artwork follow-up
 
 The [room artwork handoff](handoffs/2026-11-30-room-art.md) records the first-load comparison, the held doorway test and the remaining connected checks. Keep the source changes separate while finishing the Bag check and batch the integrated validation.

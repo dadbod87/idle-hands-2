@@ -1,3 +1,7 @@
+# November 30 — follow finished work into the Bag
+
+Open the Bag from a collection receipt to see the kit, easel or planter you just picked up. The item is already selected and furniture has its existing placement action within reach.
+
 # November 30 — illustrated Bag loadout candidate
 
 Move items by their pictures and equip gear by dropping it into a compatible slot. Packed items stay together, and tapping an illustration opens its existing actions and details. A packed field oatcake has its own tile and shows its healing and satchel status. Keep the original keyboard controls and ownership rules. [Tactile Bag handoff](idle-hands-2/handoffs/2026-11-30-tactile-bag.md)

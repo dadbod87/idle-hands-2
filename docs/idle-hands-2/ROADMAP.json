@@ -4150,6 +4150,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-collector-training.md"],
       "progress_note": "The connected prototype accepts a third allocated point from the original trophy while keeping each attribute capped at two tiers."
+    },
+    {
+      "id": "IH2-216",
+      "title": "Let neighbors offer a workshop material from the café",
+      "status": "queued",
+      "owner_branch": "feat/supply-favors",
+      "goal": "Make a small act of help possible with a private invitation and a clear choice to accept.",
+      "depends_on": ["IH2-215"],
+      "acceptance": [
+        "A private offer holds no material out of circulation. Acceptance conserves stock and checks capacity and location.",
+        "A recipient sees a private notification, reads the offer off-site, and can walk to the shelf to respond.",
+        "Verify a dropped response, expiry and rollback, then run all exact browser groups and hosted gates."
+      ],
+      "exclusions": [
+        "No public market, sell orders, currency trade, real inventory changes or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-supply-favors.md"],
+      "progress_note": "The connected prototype has a café shelf, private Journal notices and a confirmed transfer between fictional residents."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

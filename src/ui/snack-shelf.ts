@@ -3,7 +3,7 @@ import type {SnackAction,SnackShelf,SnackParcel} from '../game/snack-shelf.ts';
 import type {TownClient} from './town-client.ts';
 import './snack-shelf.css';
 
-type Host = {open:(title:string)=>void;body:HTMLElement;canUse:()=>boolean;counter:()=>void};
+type Host = {open:(title:string)=>void;body:HTMLElement;canUse:()=>boolean;counter:()=>void;materials?:()=>void};
 function element<K extends keyof HTMLElementTagNameMap>(tag:K,text='') {
  const node=document.createElement(tag);
  node.textContent=text;
@@ -62,7 +62,10 @@ export class SnackShelfUI {
   this.status=status;
   this.contents=element('div');
   this.contents.className='snack-shelf';
-  root.append(status,this.contents,button('Back to café counter',this.host.counter));
+  root.append(status);
+  if(this.host.materials&&this.town.snapshot?.supplyFavors)
+   root.append(button('Supply favors',this.host.materials));
+  root.append(this.contents,button('Back to café counter',this.host.counter));
   this.host.body.append(root);
   if(this.town.snackRetryAvailable){
    this.showRetry(root,'A previous parcel request is still waiting for confirmation.');

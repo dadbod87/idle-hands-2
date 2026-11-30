@@ -1,3 +1,7 @@
+# November 30 — private supply favors
+
+Use `feat/supply-favors` and the [supply favor handoff](handoffs/2026-11-30-supply-favors.md). Residents can offer a single workshop material from the café parcel shelf. The Journal shows offers away from the café and can guide the recipient there. Keep saved previews and databases stopped, and batch exact checks with the existing acceptance queue.
+
 # November 30 — Collector training milestone
 
 Use `feat/collector-training-milestone` and the [training handoff](handoffs/2026-11-30-collector-training.md). The Collector’s original trophy opens one more training allocation. Keep the two-tier attribute effects, the saved preview boundary and the exact combined-check queue.

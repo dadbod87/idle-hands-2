@@ -1,3 +1,5 @@
+import {supplyFavorCommandSchema} from '../src/game/supply-favors.ts';
+import {applySupplyFavor,lockFavor,readFavorSender,readSupplyFavors} from './supply-favors.ts';
 import {CANOPY_KIT_COST,addCourtKit,valleyCourtStateSchema,type ValleyCourtState} from '../src/game/valley-court.ts';
 import {VALLEY_PRESS_AWARD,VALLEY_PRINT_STOP_ID} from '../src/game/valley-print.ts';
 import {GRAFT_IDS,VALLEY_GRAFT_STOP_ID,VALLEY_GRAFTS,newValleyGraft,graftReady,valleyGraftSchema,type ValleyGraft} from '../src/game/valley-graft.ts';
@@ -73,7 +75,7 @@ export type TownSnapshot = {
   lesson:MaintenanceLesson; lessonQuote:{route:'construction'|'upkeep';expectedBridgeContributed:number};
   seasonKey: string; scores: { playerId: string; name: string; points: number }[]; serverTime: number;
 };
-export type TownResult = { ok: boolean; message: string; replayed: boolean; revision: number; snapshot: TownSnapshot; publicChanged?:boolean;collection?:CollectionGrant;teapotAwarded?:boolean };
+export type TownResult = { ok: boolean; message: string; replayed: boolean; revision: number; snapshot: TownSnapshot; publicChanged?:boolean;favorPeerId?:string;favorStockChanged?:true;collection?:CollectionGrant;teapotAwarded?:boolean };
 type Receipt = Omit<TownResult, 'snapshot' | 'replayed'>;
 type PlayerRow = { id: string; name: string; workshop: WorkshopState; position: TownPosition; quest_content_version: number; orchard:unknown; worn_headwear:unknown;valley_graft:unknown };
 const idSchema = z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/);
@@ -240,6 +242,7 @@ export class TownStore {
     finally { client.release(); }
   }
   snackShelf(id:string) { return readSnackShelf(this.pool,id,this.clock(),this.roster?[...this.roster]:undefined); }
+  supplyFavors(id:string) { return readSupplyFavors(this.pool,id,this.clock(),this.roster?[...this.roster]:undefined); }
   private readCafe(row:Record<string,unknown>):CafeProject{return cafeProjectSchema.parse({version:1,credits:row.credits,observedAt:Number(row.observed_at),fundedAt:row.funded_at===null?null:Number(row.funded_at),readyAt:row.ready_at===null?null:Number(row.ready_at),openedAt:row.opened_at===null?null:Number(row.opened_at)});}
   async execute(id: string, raw: unknown, position: TownPosition): Promise<TownResult> {
     const envelope = envelopeSchema.safeParse(raw);
@@ -252,14 +255,23 @@ export class TownStore {
       const request=cmd.kind==='snack-parcel'?snackCommandSchema.safeParse(raw):null;
       const snack=request?.success && request.data.expectedPlayerId===id && atParcelShelf(position)?request.data.action:null;
       const recipient=snack?.kind==='leave' && snack.recipientId!==id && (!this.roster||this.roster.has(snack.recipientId))?snack.recipientId:null;
-      // Only sending needs the recipient's foreign-key target. Match lock order
-      // for crossed sends. Accept, decline and return lock the actor and parcel.
-      const lockedPlayers=recipient===null
+      const favorRequest=cmd.kind==='supply-favor'?supplyFavorCommandSchema.safeParse(raw):null;
+      const favor=favorRequest?.success&&favorRequest.data.expectedPlayerId===id&&atParcelShelf(position)?
+       favorRequest.data.action:null;
+      const namedPeer=favor?.kind==='offer'?favor.recipientId:
+       favor?.kind==='accept'?await readFavorSender(client,id,favor.offerId):null;
+      const favorPeer=namedPeer&&namedPeer!==id&&(!this.roster||this.roster.has(namedPeer))?namedPeer:null;
+      // Resource acceptance updates both Bags. Match the same lock order as
+      // crossed parcel sends, then lock the exact offer from the actor's side.
+      const partner=recipient??favorPeer;
+      const lockedPlayers=partner===null
        ?await client.query<PlayerRow>('select * from ih2.players where id=$1 for update',[id])
-       :await client.query<PlayerRow>('select * from ih2.players where id in ($1,$2) order by id for update',[id,recipient]);
+       :await client.query<PlayerRow>('select * from ih2.players where id in ($1,$2) order by id for update',[id,partner]);
+
       const player=lockedPlayers.rows.find(row=>row.id===id);
       if (!player) throw new Error('Unknown synthetic player.');
       const parcel=snack && 'parcelId' in snack?await lockSnackParcel(client,id,snack):null;
+      const offer=favor&&'offerId' in favor?await lockFavor(client,id,favor):null;
       let now = this.clock();
       let cafeRow:Record<string,unknown>|undefined,clockWentBack=false;
       if(cmd.kind==='cafe-serve'){
@@ -456,6 +468,25 @@ export class TownStore {
           now=action.now;
           state=action.state;
           result={ok:true,message:action.message,revision:state.revision,publicChanged:action.publicChanged};
+        }
+      }
+      else if(cmd.kind==='supply-favor'){
+        if(!favorRequest?.success)reject('That supply favor request is invalid.');
+        else if(favorRequest.data.expectedPlayerId!==id)reject('The active resident changed. No material was moved.');
+        else if(!favor)reject('Walk to the café shelf first.');
+        else{
+          const peer=lockedPlayers.rows.find(row=>row.id===favorPeer);
+          const outcome=await applySupplyFavor(client,id,state,favor,offer,peer?
+            {id:peer.id,...(favor.kind==='accept'?{workshop:this.readState(peer,now)}:{})}:null,now);
+          if(!outcome.ok)reject(outcome.message);
+          else{
+            if(outcome.senderUpdate)await client.query('update ih2.players set workshop=$2,updated_at=now() where id=$1',
+              [outcome.peerId,outcome.senderUpdate]);
+            state={...state,inventory:outcome.inventory??state.inventory,revision:state.revision+1,
+              observedAt:now,lastMessage:outcome.message};
+            result={ok:true,message:outcome.message,revision:state.revision,favorPeerId:outcome.peerId,
+              ...(outcome.senderUpdate?{favorStockChanged:true}:{})};
+          }
         }
       }
       else if(cmd.kind==='snack-parcel') {

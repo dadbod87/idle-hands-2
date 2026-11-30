@@ -46,7 +46,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  const homes=new Map<string,TownPlot>();let bridgeOpen=false;let cafeOpened=false;
  function cacheHomes(snapshot:Pick<TownSnapshot,'plots'|'bridge'>&{cafe?:TownSnapshot['cafe']}){if(snapshot.cafe?.phase==='open'&&!cafeOpened){cafeOpened=true;invalidate('');}bridgeOpen=bridgeOpen||snapshot.bridge.phase==='open';for(const plot of snapshot.plots){const previous=homes.get(plot.id);if(!previous||plot.level>=previous.level&&(plot.housingRevision??0)>=(previous.housingRevision??0)){if(plot.keepsake!==undefined||plot.windowsillPlant!==undefined||plot.wallDisplay!==undefined){const publicPlot={...plot};delete publicPlot.keepsake;delete publicPlot.windowsillPlant;delete publicPlot.windowsillStriped;delete publicPlot.wallDisplay;homes.set(plot.id,publicPlot);}else homes.set(plot.id,plot);}}for(const entry of residents.values()){const normalized=canonicalHomePosition(entry.value,[...homes.values()],{allowFirstAidRoom:true});if(JSON.stringify(normalized)!==JSON.stringify(entry.value)){entry.value=normalized;entry.credit=1;entry.at=now();dirty=true;}}}
  function clientSnapshot(snapshot:TownSnapshot){
-  return {...snapshot,serverInstance,homeKeepsakes:true,homeKeepsakeChoices:true,sharedPumpworks:true,nearbyChat:true};
+  return {...snapshot,serverInstance,homeKeepsakes:true,homeKeepsakeChoices:true,sharedPumpworks:true,nearbyChat:true,supplyFavors:true};
  }
  function alignSnapshotPosition(snapshot:TownSnapshot,position:TownPosition){
   snapshot.position=position;
@@ -284,6 +284,15 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      },false);
     }finally{release();}
    }
+   if(path==='/api/town/supply-favors'&&req.method==='GET'){
+    if(!admission.rate('shelf',id))return throttled(res);
+    const release=admission.acquire('shelf',id);if(!release)return throttled(res);
+    try{
+     const favors=await store.supplyFavors(id);
+     if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
+     return json(res,200,{favors,playerId:id,serverInstance});
+    }finally{release();}
+   }
    if(path==='/api/town/snack-shelf'&&req.method==='GET'){
     if(!admission.rate('shelf',id))return throttled(res);
     const release=admission.acquire('shelf',id);
@@ -451,7 +460,14 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        &&command&&typeof command==='object'&&['display-home-keepsake','glasshouse-display-plant','glasshouse-inkmint'].includes(String((command as {kind?:unknown}).kind)))
       invalidate(id,current.value.homePlotId);
     if(result.ok&&!result.replayed&&command&&typeof command==='object'&&(['contribute','claim-plot','upgrade-plot','edit-plot','housing-confirm','housing-finish','housing-arrange','redeem-lesson'].includes(String((command as {kind?:unknown}).kind))||((command as {kind?:unknown}).kind==='stamp-trail'&&result.snapshot.trail.pennantOwned)||(['garden','carpentry','commission','cafe-serve','glasshouse-confirm'].includes(String((command as {kind?:unknown}).kind))&&result.publicChanged)))invalidate(id);
-    return json(res,200,{...result,snapshot:clientSnapshot(result.snapshot)});
+    const {favorPeerId,favorStockChanged,...reply}=result;
+    if(result.ok&&!result.replayed&&favorPeerId){
+     const offered=(command as {action?:{kind?:unknown}})?.action?.kind==='offer';
+     for(const item of connections)if(item.id===id||item.id===favorPeerId)
+      send(item,'supply-favors',{offered:offered&&item.id===favorPeerId});
+     if(favorStockChanged){invalidateResident(id);invalidateResident(favorPeerId);}
+    }
+    return json(res,200,{...reply,snapshot:clientSnapshot(reply.snapshot)});
     },protectPresence);
     }finally{const remaining=(pendingBodies.get(id)??1)-1;if(remaining)pendingBodies.set(id,remaining);else pendingBodies.delete(id);}
    }

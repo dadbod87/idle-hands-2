@@ -1,3 +1,4 @@
+import {SUPPLY_FAVOR_MS} from '../src/game/supply-favors.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {SURVEY_IDS,SURVEYS} from '../src/game/fieldwork.ts';
 import {STAKE_IDS,STAKE_STUDIES} from '../src/game/garden.ts';
@@ -146,6 +147,101 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
    clock+=30*60_000;
    assert.deepEqual(await history(listener.cookie),[]);
   }finally{for(const stream of [a,b,c])stream.abort.abort();}
+ });
+ await t.test('Supply favors transfer only on consent and survive failed, repeated and expired requests',async()=>{
+  const onShelf={room:'square',position:{x:30,y:22}} as const;
+  await Promise.all(['aster','bea','casey'].map(async id=>{
+   const current=await app.store.ensurePlayer(id,id);
+   current.workshop.inventory.timber=id==='aster'?2:0;
+   await pool.query('update ih2.players set workshop=$2 where id=$1',[id,current.workshop]);
+   await app.store.savePosition(id,onShelf);
+  }));
+  const [a,b,c]=await Promise.all([login(),login('bea'),login('casey')]);
+  const read=async(cookie:string)=>{
+   const reply=await fetch(base+'/api/town/supply-favors',{headers:{Cookie:cookie}});
+   assert.equal(reply.status,200);
+   return (await reply.json()).favors;
+  };
+  const command=async(actor:{cookie:string;snapshot:{playerId:string}},action:Record<string,unknown>)=>({
+   kind:'supply-favor',id:crypto.randomUUID(),expectedPlayerId:actor.snapshot.playerId,
+   expectedRevision:(await read(actor.cookie)).revision,action,
+  });
+  const ready={kind:'offer',recipientId:'bea',resource:'timber'};
+  const offered=await command(a,ready);
+  const posted=await(await post('command',offered,a.cookie)).json();
+  assert.equal(posted.ok,true);
+  const waiting=await read(b.cookie);
+  assert.equal(waiting.incoming.length,1);
+  assert.equal(waiting.incoming[0].expiresAt-waiting.incoming[0].placedAt,SUPPLY_FAVOR_MS);
+  const id=waiting.incoming[0].id;
+  assert.equal((await read(a.cookie)).outgoing.id,id);
+  assert.deepEqual((await read(c.cookie)).incoming,[]);
+  assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,2);
+  assert.equal((await snapshot(b.cookie)).workshop.inventory.timber,0);
+  const accept={kind:'accept',offerId:id};
+  const intrusion=await command(c,accept);
+  assert.equal((await(await post('command',intrusion,c.cookie)).json()).ok,false);
+  await move(b.cookie,{room:'square',position:{x:30,y:25}});
+  assert.equal((await read(b.cookie)).incoming[0].id,id);
+  const tooFar=await(await post('command',await command(b,accept),b.cookie)).json();
+  assert.equal(tooFar.ok,false);
+  assert.match(tooFar.message,/Walk to the café shelf/);
+  await move(b.cookie,onShelf);
+  const [fromBag,toBag]=await Promise.all([snapshot(a.cookie),snapshot(b.cookie)]);
+  const setBag=(id:string,state:unknown)=>pool.query('update ih2.players set workshop=$2 where id=$1',[id,state]);
+  await setBag('aster',{...fromBag.workshop,inventory:{...fromBag.workshop.inventory,timber:0}});
+  const spent=await(await post('command',await command(b,accept),b.cookie)).json();
+  assert.equal(spent.ok,false);
+  assert.match(spent.message,/sender used/);
+  await setBag('aster',fromBag.workshop);
+  await setBag('bea',{...toBag.workshop,inventory:{scrap:60,timber:0,supplies:0}});
+  const full=await(await post('command',await command(b,accept),b.cookie)).json();
+  assert.equal(full.ok,false);
+  assert.match(full.message,/Make room/);
+  assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,2);
+  await setBag('bea',toBag.workshop);
+  const own=await command(b,accept);
+  const abortFunction="ih2.favor_receipt_failure";
+  await pool.query(`create function ${abortFunction}() returns trigger language plpgsql as
+   $$begin raise exception 'isolated favor receipt failure';end$$;
+   create trigger favor_receipt_failure before insert on ih2.command_receipts
+   for each row when (new.player_id='bea') execute function ${abortFunction}()`);
+  try{
+   assert.equal((await post('command',own,b.cookie)).status,500);
+   assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,2);
+   assert.equal((await snapshot(b.cookie)).workshop.inventory.timber,0);
+   assert.equal((await read(b.cookie)).incoming[0].id,id);
+  }finally{await pool.query(`drop function ${abortFunction}() cascade`);}
+  const accepted=await(await post('command',own,b.cookie)).json();
+  assert.equal(accepted.ok,true);
+  assert.equal(accepted.snapshot.workshop.inventory.timber,1);
+  assert.equal(accepted.favorPeerId,undefined);
+  assert.equal(accepted.favorStockChanged,undefined);
+  assert.equal((await(await post('command',own,b.cookie)).json()).replayed,true);
+  assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,1);
+  assert.equal((await snapshot(b.cookie)).workshop.inventory.timber,1);
+  assert.deepEqual((await read(b.cookie)).incoming,[]);
+  assert.equal((await read(a.cookie)).outgoing,null);
+  assert.equal((await(await post('command',await command(a,ready),a.cookie)).json()).ok,true);
+  const second=(await read(b.cookie)).incoming[0];
+  clock+=SUPPLY_FAVOR_MS;
+  assert.deepEqual((await read(b.cookie)).incoming,[]);
+  const expired=await command(b,{kind:'accept',offerId:second.id});
+  assert.equal((await(await post('command',expired,b.cookie)).json()).ok,false);
+  assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,1);
+  assert.equal((await snapshot(b.cookie)).workshop.inventory.timber,1);
+  assert.equal((await(await post('command',await command(a,ready),a.cookie)).json()).ok,true);
+  const finalOffer=(await read(b.cookie)).incoming[0];
+  assert.ok(finalOffer);
+  const [decline,withdraw]=await Promise.all([
+   command(b,{kind:'decline',offerId:finalOffer.id}),
+   command(a,{kind:'withdraw',offerId:finalOffer.id}),
+  ]);
+  const race=await Promise.all([post('command',decline,b.cookie),post('command',withdraw,a.cookie)]);
+  assert.equal((await Promise.all(race.map(reply=>reply.json()))).filter(result=>result.ok).length,1);
+  assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,1);
+  assert.equal((await snapshot(b.cookie)).workshop.inventory.timber,1);
+  assert.equal((await pool.query("select relrowsecurity from pg_class where oid='ih2.supply_favors'::regclass")).rows[0].relrowsecurity,true);
  });
  await t.test('movement and command rate limits bound repeated input without changing progress',async()=>{
   const a=await login(),before=await snapshot(a.cookie);for(let n=0;n<10;n++)assert.equal((await post('movement',before.position,a.cookie)).status,200);assert.equal((await post('movement',before.position,a.cookie)).status,429);

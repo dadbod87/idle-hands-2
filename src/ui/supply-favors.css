@@ -1,0 +1,13 @@
+.supply-favors,.supply-favor-content { display:grid;gap:.55rem;min-width:0; }
+#panel-body .supply-favors :is(p,h3) { margin:0; }
+.supply-favor-status:empty { display:none; }
+.supply-favor-status { background:#e3ead3;border-inline-start:3px solid #688369;padding:.4rem .55rem; }
+.supply-favor-card,.supply-favor-compose { display:grid;gap:.45rem;min-width:0; }
+.supply-favor-card { border:1px solid #aca082;border-radius:5px;background:#fff6de;padding:.55rem;overflow-wrap:anywhere; }
+.supply-favor-card time { font-size:.83rem; }
+.supply-favors button { margin:0;min-height:44px; }
+.supply-favor-compose select { margin-top:.2rem; }
+#panel:has(.supply-favors) { overflow:hidden; }
+#panel:has(.supply-favors)>form { display:flex;flex-direction:column;max-block-size:calc(100dvh - 32px); }
+#panel:has(.supply-favors) .dialog-head { position:static;flex:none; }
+#panel:has(.supply-favors) #panel-body { min-block-size:0;overflow-y:auto;overscroll-behavior:contain; }

@@ -1,13 +1,13 @@
-import {database,migrate} from '../server/db.ts';
+import {migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
-import {browserEnvironmentTarget} from './browser-target.ts';
+import {openBrowserDatabase} from './browser-target.ts';
 import {ORCHARD_STOPS,newOrchard} from '../src/game/orchard.ts';
 import {PUMPWORKS_DOOR,PUMPWORKS_ROOM} from '../src/game/pumpworks-room.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
 import {wieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {prepareTradeBrowserFixture,TRADE_BROWSER_RESIDENTS} from './trade-browser-fixture.ts';
-const url=browserEnvironmentTarget();
-const pool=database(url);await pool.query('drop schema if exists ih2 cascade; drop schema if exists ih2_meta cascade');await migrate(pool);
+const {pool}=await openBrowserDatabase();
+await pool.query('drop schema if exists ih2 cascade; drop schema if exists ih2_meta cascade');await migrate(pool);
 const orchardResidents=[{id:'orchard-sorrel',name:'Sorrel'},{id:'orchard-flint',name:'Flint'}];
 const parcelResidents=[{id:'parcel-fern',name:'Fern'},{id:'parcel-cedar',name:'Cedar'}];
 const archiveResidents=[

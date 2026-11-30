@@ -14,6 +14,10 @@ test('browser reset target accepts only explicit disposable local and CI identit
   const ci = base.replace('55434', '5432');
   assert.equal(browserTarget(ci, {ci: 'true', container: 'abcdef123456'}), ci);
   assert.equal(new URL(browserTarget(base.replace('/ih2_browser', '/ih2_neighborhood_browser'), local, 'ih2_neighborhood_browser')).pathname, '/ih2_neighborhood_browser');
+  const native='postgres://ih2:private-sentinel@127.0.0.1:56373/ih2_browser';
+  const nativeData='/tmp/ih2-browser-db.abcd123/data';
+  assert.equal(browserTarget(native,{nativeData}),native);
+  assert.equal(new URL(browserTarget(native,{nativeData},'ih2_housing_browser')).pathname,'/ih2_housing_browser');
 });
 
 test('browser reset target refuses protected, implicit, redirected and mismatched targets without URL disclosure', () => {
@@ -24,6 +28,10 @@ test('browser reset target refuses protected, implicit, redirected and mismatche
     [base + '?host=remote.example', local], [base + '#private-sentinel', local],
     [base.replace('/ih2_browser', '/ih2_preview'), local], [base.replace('postgres:', 'https:'), local],
     [base.replace(':55434', ''), local],
+    [base.replace(':55434', ':56373'), {nativeData:'/tmp/ih2-browser-db.abcd123/data'}],
+    ['postgres://ih2@127.0.0.1:56373/ih2_browser',{nativeData:'/tmp/ih2-browser-db.abcd123/data/..'}],
+    ['postgres://ih2@127.0.0.1:56373/ih2_browser',{nativeData:'/Users/fixture/saved/data'}],
+    ['postgres://ih2@127.0.0.1:56373/ih2_browser',{}],
   ];
   for (const [value, options] of cases) assert.throws(() => browserTarget(value, options), error => {
     assert.match((error as Error).message, /explicit matching disposable/);

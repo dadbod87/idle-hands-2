@@ -1,13 +1,22 @@
 import{test,expect,type Page,type Locator}from'@playwright/test';import{mkdirSync,writeFileSync}from'node:fs';import{revealPlace}from'./helpers/places.ts';
+import {worlds} from '../src/game/world.ts';
+import {LODGING_DOOR} from '../src/game/lodging.ts';
+import {MOSSBANK_ROAD} from '../src/game/mossbank-room.ts';
+import {ORCHARD_STOPS} from '../src/game/orchard.ts';
+import {POND_WATCH_STOPS} from '../src/game/pond-watch.ts';
+import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
+
+const expectedPlaces=[...worlds.square.stops,LODGING_DOOR,...ORCHARD_STOPS,...POND_WATCH_STOPS,PUMPWORKS_DOOR,MOSSBANK_ROAD]
+ .map(stop=>stop.id).sort();
+
 const out='test-results/browser',state=(p:Page)=>p.evaluate(()=>(window as any).__pilot.workshop()),scene=(p:Page)=>p.evaluate(()=>(window as any).__pilot.snapshot());
 for(const shape of[{name:'desktop',width:1440,height:900,touch:false},{name:'phone',width:360,height:640,touch:true}])test('crafting clarity '+shape.name+': native grouped travel, exact first output, stable real readiness and visible claimed Bag handoff',async({browser})=>{
  mkdirSync(out,{recursive:true});const c=await browser.newContext({viewport:{width:shape.width,height:shape.height},hasTouch:shape.touch}),p=await c.newPage(),errors:string[]=[],api:string[]=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url());});const press=async(l:Locator)=>shape.touch?l.tap():l.click();
  async function close(){await press(p.getByRole('button',{name:'Close panel'}));}
  async function visit(id:string){await press(p.locator('#places'));await press(await revealPlace(p,'[data-destination="'+id+'"]'));await expect.poll(async()=>(await scene(p)).walking,{timeout:process.env.CI?30000:12000}).toBe(false);await expect.poll(async()=>(await scene(p)).nearby).toBe(id);await press(p.locator('#interact'));}
  try{
-  await p.goto('/');await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);const initial=await state(p);await press(p.locator('#places'));await expect(p.locator('[data-destination]')).toHaveCount(40);
+  await p.goto('/');await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);const initial=await state(p);await press(p.locator('#places'));await expect.poll(()=>p.locator('[data-destination]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-destination')).sort())).toEqual(expectedPlaces);
   await expect(p.locator('[data-places-group=town] [data-destination=lodging-door]')).toHaveCount(1);
-  await expect(p.locator('[data-destination]:not([data-destination^=outing-],[data-destination^=orchard-branch-],[data-destination=lodging-door])')).toHaveCount(32);
   for(const id of ['low-branch','two-forks','over-the-path'])await expect(p.locator('[data-destination="orchard-branch-'+id+'"]')).toHaveCount(1);for(const id of['outing-desk','outing-crossing','outing-detour','outing-post'])await expect(p.locator('[data-destination="'+id+'"]')).toHaveCount(1);await expect(p.locator('[data-destination]:visible')).toHaveCount(3);await expect(p.locator('.places-primary')).toContainText('Scrap depot');await expect(p.locator('.places-primary')).toContainText('Timber depot');await expect(p.locator('.places-primary')).toContainText('Supply depot');await p.screenshot({path:out+'/craft-'+shape.name+'-places.png'});const group=p.locator('[data-places-group=work]');await group.locator('summary').focus();await p.keyboard.press('Enter');await expect(group).toHaveAttribute('open','');expect((await state(p)).inventory).toEqual(initial.inventory);await close();
   await visit('workshop');await expect.poll(async()=>(await scene(p)).room).toBe('workshop');await visit('bench');await expect(p.locator('[data-claim]')).toBeHidden();await expect(p.locator('[data-craft=planter]')).toBeDisabled();await expect(p.locator('[data-recipe-reason=planter]')).toContainText('Need 2 scrap + 2 timber + 1 supplies');await expect(p.locator('[data-recipe-card=planter]')).toContainText('1 Optimistic planter');await expect(p.locator('[data-recipe-card=planter]')).toContainText('Bag · Furniture');await expect(p.locator('[data-recipe-time=planter]')).toHaveText('5 seconds · first planter');await p.screenshot({path:out+'/craft-'+shape.name+'-empty.png'});await close();await visit('door');await expect.poll(async()=>(await scene(p)).room).toBe('square');
   for(const id of['scrap','timber','supplies']){await visit(id);await press(p.locator('[data-collect]'));await expect.poll(async()=>(await state(p)).inventory[id]).toBe(6);await close();}

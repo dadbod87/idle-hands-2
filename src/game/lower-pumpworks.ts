@@ -95,6 +95,7 @@ export const lowerViewSchema=z.object({
   }).strict().nullable(),
   collectorCounterUsed:z.boolean(),
   drawUntil:z.number().int().nonnegative().nullable(),braced:z.boolean(),
+  drawResult:z.object({id:z.uuid(),message:z.string().max(300)}).strict().nullable(),
   impact:z.discriminatedUnion('kind',[
     z.object({kind:z.enum(['strike','clear']),point,from:point,weapon:z.enum(FIELD_WEAPON_IDS),until:z.number().int().nonnegative()}).strict(),
     z.object({kind:z.enum(['damage','blocked','heal']),point,until:z.number().int().nonnegative()}).strict(),

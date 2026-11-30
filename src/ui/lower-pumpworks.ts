@@ -35,7 +35,10 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   async function perform(input:LowerInput){
     if(working||!canAct())return;
     working=true;paint(!root.hidden);
-    try{const reply=await send(input);message(reply.message);}
+    try{
+      const reply=await send(input);
+      message(reply.view.drawResult?.id===input.id?reply.view.drawResult.message:reply.message);
+    }
     catch(error){message(error instanceof Error?error.message:'The action was interrupted.');}
     finally{working=false;paint(!root.hidden);}
   }

@@ -243,6 +243,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }finally{busy=false;host.wakeFrame();}
  }
  let remoteRevision='';
+ let refreshFieldGear:(()=>void)|undefined;
  let recentImpact:number|null=null;
  let recentProp:number|null=null;
  let remoteMessage='';
@@ -251,7 +252,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const view=remote.view();
   if(!view)return;
   const key=view.playerId+':'+view.serverInstance+':'+view.state.revision;
-  if(key!==remoteRevision){remoteRevision=key;updateForgeReminder();}
+  if(key!==remoteRevision){remoteRevision=key;updateForgeReminder();refreshFieldGear?.();}
   if(!view.inRoom)return;
   if(hopper.phase!=='windup'&&view.hopper.phase==='windup'&&host.combat().inRoom)host.cue(view.hopper.pattern);
   hopper=view.hopper;
@@ -596,6 +597,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(!state||state.rod==='unissued')return;
   let shownRaw=token();
   const repaints:((message?:string)=>void)[]=[];
+  const receiptUpdates:(()=>void)[]=[];
   const available=(['rod','bow','staff','vest','riveted'] as const)
    .filter(item=>item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':state[item]!=='unissued');
   const cards=available.map(item=>{
@@ -618,13 +620,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const control=button('',()=>{});
    control.className='bag-equip-action';
    card.append(artwork,title,detail,...(item==='vest'?[]:[skill]),control,status);
-   const paint=(message='')=>{
+   let shownMarks:number|undefined;
+   const paintPractice=()=>{
     const live=current();
-    if(!live)return;
-    const worn=equipped(live);
-    detail.textContent=(worn?'Equipped':'Packed')+' · '+profile.description;
-    if(item!=='vest'&&item!=='riveted'){
+    if(live&&item!=='vest'&&item!=='riveted'){
      const marks=live.weaponPractice?.[item]??0,rank=weaponRank(marks),name=WEAPON_SKILL_NAMES[item];
+     if(shownMarks===marks)return;
+     shownMarks=marks;
      skill.replaceChildren(paragraph(name+' · Rank '+rank+' of '+MAX_WEAPON_RANK));
      if(rank<PUMPWORKS_TRAINING_RANK){
       const progress=document.createElement('progress');
@@ -637,6 +639,14 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const benefits=[counterBonus?'+'+counterBonus+' counter damage':'',learnedReach(marks)?'Slightly longer reach':''].filter(Boolean);
      if(benefits.length)skill.append(paragraph(benefits.join(' · ')));
     }
+   };
+   receiptUpdates.push(paintPractice);
+   const paint=(message='')=>{
+    const live=current();
+    if(!live)return;
+    const worn=equipped(live);
+    detail.textContent=(worn?'Equipped':'Packed')+' · '+profile.description;
+    paintPractice();
     control.textContent=(worn?'Pack ':'Equip ')+name;
     control.disabled=busy||!!live.fight||live.recovering;
     status.textContent=message;
@@ -690,16 +700,33 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     control.after(finishRow);
     paintFinish();
    }
-   if(item==='rod'&&state.oatcake!=='unissued'){
-    const snack=paragraph(state.oatcake==='used'?'Oatcake used':state.satchel==='at-pump'?'Oatcake in the lost satchel':'Oatcake ×1 · restores up to '+OATCAKE_HEAL+' health during the encounter');
+   if(item==='rod'){
+    const snack=paragraph('');
     snack.className='pump-oatcake';
     const icon=document.createElement('img');icon.src='/art/pumpworks/oatcake.svg';icon.alt='';
-    snack.prepend(icon);
+    const text=document.createElement('span');
+    const paintSnack=()=>{
+     const live=current();
+     snack.hidden=!live||live.oatcake==='unissued';
+     if(snack.hidden||!live)return;
+     const label=live.oatcake==='used'?'Oatcake used':live.satchel==='at-pump'?
+      'Oatcake in the lost satchel':'Oatcake ×1 · restores up to '+OATCAKE_HEAL+' health';
+     if(text.textContent!==label)text.textContent=label;
+    };
+    snack.append(icon,text);
+    receiptUpdates.push(paintSnack);
+    paintSnack();
     card.append(snack);
    }
    return card;
   });
-  if(remote)return cards;
+  if(remote){
+   refreshFieldGear=()=>{
+    if(!cards.some(card=>card.isConnected)){refreshFieldGear=undefined;return;}
+    for(const update of receiptUpdates)update();
+   };
+   return cards;
+  }
   const dye=document.createElement('li');dye.className='bag-slot field-kerchief';dye.dataset.fieldKerchief='';
   const title=document.createElement('h4');title.textContent='Trail kerchief';
   const detail=paragraph('');detail.className='bag-slot-detail';

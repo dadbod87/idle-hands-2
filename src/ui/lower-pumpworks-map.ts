@@ -37,6 +37,7 @@ export function lowerPumpworksMap(
   for(const {kind,bounds:[x,y,width,height]} of spaces)paint(map,'rect',{x,y,width,height,fill:floorInk[kind]});
   const pins=document.createElement('div');
   pins.className='depths-route-list';
+  const updateList:Array<(next:LowerProgress|null)=>void>=[];
   const ordered=routeOrder[room].flatMap(id=>stops.filter(stop=>stop.id===id));
   for(const [index,stop] of ordered.entries()){
     const x=stop.point.x+.5,y=stop.point.y+.5;
@@ -54,23 +55,27 @@ export function lowerPumpworksMap(
     const label=document.createElement('span');
     label.textContent=stop.name;
     const award=Object.values(LOWER_LOOT).find(loot=>loot.stop===stop.id);
-    let status='';
-    if(stop.id===LIFT_TOP_ID)status=progress?.liftOpen?'Shortcut open':progress?'Opens from below':'Checking latch…';
-    else if(stop.id===LIFT_BOTTOM_ID)status=progress?.liftOpen?'Return to the landing':'Unlatch from here';
-    else if(stop.id==='depths-exit')status='Exit to the survey locker';
-    else if(stop.id==='depths-bench')status='Rest and restore health';
-    else if(stop.id==='depths-archive')status='Pass west for the stairs';
-    else if(award)status=progress?.[award.field]?'Collected':award.guard&&!progress?.[award.guard]?
-      (award.guard==='crawlerCleared'?'Guarded by the valve crawler':'Guarded by the Collector'):'Optional salvage';
-    else if(stop.id==='depths-gallery'&&!progress?.miteCleared)status='Filter mite territory';
-    if(status){
-      const detail=document.createElement('small');
-      detail.id='depths-route-detail-'+stop.id;
-      detail.textContent=status;
-      label.append(detail);
-      button.setAttribute('aria-describedby',detail.id);
-    }
-    if(award?.guard&&!progress?.[award.guard])button.disabled=true;
+    const detail=document.createElement('small');
+    detail.id='depths-route-detail-'+stop.id;
+    label.append(detail);
+    updateList.push(next=>{
+      let status='';
+      if(stop.id===LIFT_TOP_ID)status=next?.liftOpen?'Shortcut open':next?'Opens from below':'Checking latch…';
+      else if(stop.id===LIFT_BOTTOM_ID)status=next?.liftOpen?'Return to the landing':'Unlatch from here';
+      else if(stop.id==='depths-exit')status='Exit to the survey locker';
+      else if(stop.id==='depths-bench')status='Rest and restore health';
+      else if(stop.id==='depths-archive')status='Pass west for the stairs';
+      else if(award)status=!next?'Checking chest…':next[award.field]?'Collected':award.guard&&!next[award.guard]?
+        (award.guard==='crawlerCleared'?'Guarded by the valve crawler':'Guarded by the Collector'):'Optional salvage';
+      else if(stop.id==='depths-gallery'&&next&&!next.miteCleared)status='Filter mite territory';
+      if(detail.textContent!==status){
+        detail.textContent=status;
+        if(status)button.setAttribute('aria-describedby',detail.id);
+        else button.removeAttribute('aria-describedby');
+      }
+      detail.hidden=!status;
+      button.disabled=!!(award?.guard&&!next?.[award.guard]);
+    });
     button.append(number,label);
     button.onclick=()=>walk(stop);
     pins.append(button);
@@ -79,5 +84,12 @@ export function lowerPumpworksMap(
   paint(map,'path',{d:`M ${x},${y-1.65} L ${x+1.65},${y} ${x},${y+1.65} ${x-1.65},${y} Z`,
     fill:'#ffda77',stroke:'#253831','stroke-width':.35});
   section.append(heading,figure,pins);
-  return section;
+  let current:LowerProgress|null|undefined;
+  const updateProgress=(next:LowerProgress|null)=>{
+    if(current!==undefined&&current?.revision===next?.revision)return;
+    current=next;
+    for(const update of updateList)update(next);
+  };
+  updateProgress(progress);
+  return {element:section,updateProgress};
 }

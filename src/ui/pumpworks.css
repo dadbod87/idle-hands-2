@@ -28,7 +28,7 @@
 .pump-controls[data-phase=windup] { background:#f5d9a6;border-color:#8a6445; }
 .pump-controls[data-phase=recover] { background:#e0ead4;border-color:#587250; }
 .pump-control-status { font-weight:bold; }
-#panel-body .pump-oatcake { grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:0;font-size:.78rem; }
+#panel-body .pump-oatcake:not([hidden]) { grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:0;font-size:.78rem; }
 .pump-oatcake img { width:32px;height:32px; }
 .pump-armor-finish { grid-column:1/-1;display:grid;gap:6px;min-width:0; }
 .pump-armor-finish label { display:grid;gap:4px;font-size:.82rem; }

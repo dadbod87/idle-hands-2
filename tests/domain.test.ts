@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {isLowerRoom, LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
-import {LOWER_ENEMIES, resolveLowerStrike, SWEEP_RADIUS, warningHits, type LowerEnemy} from '../src/game/lower-pumpworks.ts';
+import {LOWER_ENEMIES, lowerProgressSchema, resolveLowerStrike, SWEEP_RADIUS, warningHits, type LowerEnemy} from '../src/game/lower-pumpworks.ts';
 import {WEAPON_RANK_MARKS} from '../src/game/weapon-practice.ts';
 import { Session } from '../src/game/session.ts';
 import { worlds, practiceRoom, walkable, pathTo, canStand, clearSegment, routeTo, type Room } from '../src/game/world.ts';
@@ -24,6 +24,11 @@ test('every named destination has a walkable route and never crosses blocked cel
 test('the Lower Pumpworks geometry is reserved for the connected session',()=>{
  const local=new Session(undefined,undefined,true);
  for(const room of LOWER_ROOMS)assert.throws(()=>local.enter(room));
+});
+test('a prior Pumpworks record preserves its health, rewards and shortcut with new features unset',()=>{
+ const old={version:1,revision:14,health:5,miteCleared:true,liftOpen:true,
+  toolClaim:'12345678-1234-4123-8234-123456789abc',kilnClaim:null,collectorCleared:false,collectorClaim:null};
+ assert.deepEqual(lowerProgressSchema.parse(old),{...old,crawlerCleared:false,archiveClaim:null,oatcakeReceipt:null});
 });
 test('the crawler sweep has a safe flank and confirmed weapon ranks affect dungeon reach',()=>{
  const {origin,room}=LOWER_ENEMIES.crawler;

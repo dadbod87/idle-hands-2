@@ -124,7 +124,10 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
   const go=async(id:string)=>{
     await tap('Places');
     await page.locator('[data-destination="'+id+'"]').tap();
-    await expect.poll(async()=>(await read(page))?.nearby,{timeout:26000}).toBe(id);
+    await expect.poll(async()=>{
+      const current=await read(page);
+      return !current?.walking&&current?.nearby===id;
+    },{timeout:26000}).toBe(true);
   };
   const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
   const walk=async(to:Point)=>{
@@ -248,6 +251,18 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await page.locator('canvas').tap({position});
   };
   const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
+  let holdFieldRead=false;
+  let sampledField:()=>void,releaseField:()=>void;
+  const sampled=new Promise<void>(resolve=>{sampledField=resolve;});
+  const release=new Promise<void>(resolve=>{releaseField=resolve;});
+  await page.route('**/api/town/field',async route=>{
+    if(!holdFieldRead||route.request().method()!=='GET')return route.continue();
+    holdFieldRead=false;
+    const beforePractice=await route.fetch();
+    sampledField();
+    await release;
+    await route.fulfill({response:beforePractice});
+  });
   try{
     await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
     await button('Juniper').tap();
@@ -268,9 +283,11 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await page.setViewportSize({width:844,height:390});
     for(const label of ['Strike','Brace','Eat oatcake'])await expect(button(label)).toBeInViewport({ratio:1});
     await shot('archive-ration-short');
+    holdFieldRead=true;
     await button('Eat oatcake').tap();
     await expect.poll(async()=>(await view(page))?.progress.health).toBe(before);
     await expect.poll(async()=>(await view(page))?.impact?.kind,{intervals:[35]}).toBe('heal');
+    await sampled;
     await expect(button('Eat oatcake')).toBeDisabled();
     await page.setViewportSize({width:390,height:844});
     await expect(page.locator('#depths-controls')).toContainText('Sweep · move out of the fan');
@@ -287,7 +304,12 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect(page.locator('#feedback')).toContainText('Rodwork +2');
     await button('Bag').tap();
     await button('Equipment').tap();
-    await expect(page.getByRole('progressbar',{name:'Rodwork practice toward rank 1'})).toHaveAttribute('value','2');
+    const practice=page.getByRole('progressbar',{name:'Rodwork practice toward rank 1'});
+    await expect(practice).toHaveAttribute('value','0');
+    await expect(page.locator('.pump-oatcake')).toContainText('Oatcake ×1');
+    releaseField!();
+    await expect(practice).toHaveAttribute('value','2');
+    await expect(page.locator('.pump-oatcake')).toContainText('Oatcake used');
     await button('Close panel').tap();
 
     await button('Places').tap();
@@ -319,7 +341,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await button('Journal').tap();
     await expect(report.getByText('Lower Pumpworks · 1/4 chests',{exact:true})).toBeVisible();
     expect(errors).toEqual([]);
-  }finally{await context.close();}
+  }finally{releaseField!();await context.close();}
 });
 
 test('Bow and staff register distinct visible ranged hits in the lower works',async({browser,baseURL},info)=>{
@@ -352,6 +374,7 @@ test('Bow and staff register distinct visible ranged hits in the lower works',as
       const impact=async()=>(await view(page))?.impact;
       await expect.poll(impact,{intervals:[25]}).toMatchObject({kind:'strike',weapon});
       await page.screenshot({path:info.outputPath('archive-'+weapon+'-hit.png')});
+      if(weapon==='bow')await expect(page.locator('#feedback')).toContainText('Counter landed');
       await expect.poll(async()=>(await view(page))?.enemy?.health).toBe(weapon==='bow'?5:6);
       expect(errors).toEqual([]);
     }finally{await context.close();}

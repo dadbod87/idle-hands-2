@@ -7,15 +7,17 @@ import {regionalMap} from './mossbank-map.ts';
 import {isLowerRoom} from '../game/lower-pumpworks-room.ts';
 import type {LowerProgress} from '../game/lower-pumpworks.ts';
 import {lowerPumpworksMap} from './lower-pumpworks-map.ts';
+type PlacesRefresh=(peers:readonly MapResident[]|null,lowerProgress?:LowerProgress)=>void;
 
 export function renderPlaces(body: HTMLElement, options: {
  room: Room; position: Point; stops: Stop[]; state: WorkshopState; goal: {id: string; destination?: string};
  now: number; wave?:()=>Promise<void>; peers?:readonly MapResident[]|null; neighborhood?: {districtId: string; ownerPlotId?: string}; walk: (stop: Stop) => void; inspectOutfit?:(id:string)=>void; outfitScope?:OutfitScope;
  lowerProgress?:LowerProgress;
-}) {
+}):PlacesRefresh {
  if(isLowerRoom(options.room)){
-  body.append(lowerPumpworksMap(options.room,options.position,options.stops,options.lowerProgress??null,options.walk));
-  return (_peers:readonly MapResident[]|null)=>{};
+  const chart=lowerPumpworksMap(options.room,options.position,options.stops,options.lowerProgress??null,options.walk);
+  body.append(chart.element);
+  return (_peers,progress)=>{if(progress)chart.updateProgress(progress);};
  }
  const view = placesView(options.room, options.stops, options.state, options.goal, options.now, options.neighborhood);
  const regionalRoom=options.room==='mossbank'||options.room==='hidden-valley'?options.room:null;

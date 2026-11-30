@@ -412,6 +412,7 @@ function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
 }
 let fieldRecoveryHandled='';
 let depthsRecoveryHandled='';
+let depthsDrawHandled='';
 const lowerClaimByStop=new Map<string,LowerClaim>(Object.entries(LOWER_LOOT).map(([key,loot])=>[loot.stop,key as LowerClaim] as const));
 const depthsAtControl=()=>isLowerRoom(session.room)&&!panel.open&&!session.locked&&scene.roomReady&&!document.hidden;
 const depths=setupDepths({
@@ -445,6 +446,14 @@ const town=townMode?new TownClient({
  },
  onDepths:view=>{
   if(!isLowerRoom(session.room))return;
+  if(view.room===session.room&&panel.open)refreshPlaces?.(scene.residents,view.progress);
+  if(view.room===session.room&&view.drawResult){
+   const key=view.playerId+':'+view.serverInstance+':'+view.drawResult.id;
+   if(key!==depthsDrawHandled){
+    depthsDrawHandled=key;
+    feedback.textContent=view.drawResult.message;
+   }
+  }
   if(view.room===session.room&&view.enemy&&panel.open){
    closePanel();feedback.textContent='Step away from the fight to use menus.';
   }

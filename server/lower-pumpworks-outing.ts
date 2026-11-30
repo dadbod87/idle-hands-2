@@ -16,7 +16,8 @@ type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
   weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean;
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number;
-  draw:{from:Point;until:number}|null; impact:LowerView['impact']; returnTo:Point|null; last?:Attempt;
+  draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
+  impact:LowerView['impact']; returnTo:Point|null; last?:Attempt;
 };
 export class LowerWorksDenied extends Error {}
 
@@ -45,7 +46,7 @@ export class LowerWorksOuting {
       progress:previous?.progress??await this.store.load(playerId),room,at:now,sentAt:-Infinity,
       weapon,armor:equippedArmor(gear)?1:0,marks:weapon?gear.weaponPractice?.[weapon]??0:0,
       oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
-      enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,draw:null,impact:null,returnTo:null,
+      enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,draw:null,drawResult:null,impact:null,returnTo:null,
     };
     if(room)this.outings.set(playerId,outing);
     return outing;
@@ -55,7 +56,7 @@ export class LowerWorksOuting {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
       room:outing.room,progress:outing.progress,weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
       encounter:outing.encounter,turn:outing.turn,collectorCounterUsed:outing.enemy?.id==='collector'&&outing.counterUsed,drawUntil:outing.draw?.until??null,
-      braced:outing.braceUntil>now,impact:outing.impact&&outing.impact.until>now?outing.impact:null,returnTo:outing.returnTo,
+      drawResult:outing.drawResult,braced:outing.braceUntil>now,impact:outing.impact&&outing.impact.until>now?outing.impact:null,returnTo:outing.returnTo,
     };
   }
   due(outing:Outing,now:number){
@@ -152,11 +153,14 @@ export class LowerWorksOuting {
       outing.enemy=advanceLowerEnemy(enemy,feet,now,dt,outing.beat);
     }
     if(outing.draw){
-      if(!validDraw(outing.draw.from,feet)){
+      const draw=outing.draw;
+      const still=validDraw(draw.from,feet);
+      if(!still||now>=draw.until){
         outing.draw=null;
-      }else if(now>=outing.draw.until){
-        outing.draw=null;
-        await this.strike(playerId,outing,feet,'bow',now);
+        const result=still?await this.strike(playerId,outing,feet,'bow',now):
+          {ok:false,message:'Bow draw canceled · stand still to shoot.'};
+        outing.drawResult={id:draw.id,message:result.message};
+        if(outing.last?.id===draw.id)outing.last={...outing.last,...result};
       }
     }
     return outing;
@@ -214,7 +218,8 @@ export class LowerWorksOuting {
     if(now<outing.strikeAt||outing.draw)return finish(false,'Your weapon is still recovering.');
     outing.strikeAt=now+Math.ceil(FIELD_WEAPONS[weapon].cooldown*1000);
     if(weapon==='bow'){
-      outing.draw={from:position.position,until:now+Math.round(BOW_DRAW_SECONDS*1000)};
+      outing.drawResult=null;
+      outing.draw={id:input.id,from:position.position,until:now+Math.round(BOW_DRAW_SECONDS*1000)};
       return finish(true,'Hold still to draw your bow.');
     }
     const result=await this.strike(playerId,outing,position.position,weapon,now);

@@ -19,7 +19,7 @@
   text-align:left;
   overflow-wrap:anywhere;
 }
-.depths-route-stop small { display:block; margin-top:.15rem; font-size:.8em; font-weight:normal; }
+.depths-route-stop small:not([hidden]) { display:block; margin-top:.15rem; font-size:.8em; font-weight:normal; }
 .depths-route-number {
   flex:none;
   min-width:1.4em;

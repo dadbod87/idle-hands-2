@@ -219,7 +219,14 @@ export class TownClient {
   if(previous&&(!previous.miteCleared&&view.progress.miteCleared||
     !previous.crawlerCleared&&view.progress.crawlerCleared||
     !previous.collectorCleared&&view.progress.collectorCleared||
-    !previous.oatcakeReceipt&&view.progress.oatcakeReceipt))void this.loadField().catch(()=>{});
+    !previous.oatcakeReceipt&&view.progress.oatcakeReceipt)){
+   const refresh=()=>{
+    if(!this.closed&&this.snapshot?.playerId===view.playerId&&marker(this.snapshot)===view.serverInstance)
+     void this.loadField().catch(()=>{});
+   };
+   if(this.fieldLoading)void this.fieldLoading.then(refresh,refresh);
+   else refresh();
+  }
   this.hooks.onDepths?.(view);
   return view;
  }

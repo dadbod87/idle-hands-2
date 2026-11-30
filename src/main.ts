@@ -6,8 +6,8 @@ import {valleyCourtPhase} from './game/valley-court.ts';
 import {showValleyCourt} from './ui/valley-court.ts';
 import {trainingHealth} from './game/adventurer-attributes.ts';
 import {mountFieldTraining} from './ui/field-training.ts';
-import {LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
-import {isFieldRoute, isLowerRoom, lowerTransitionLabel, COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
+import {collectorSalvageRemaining, LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
+import {isFieldRoute, isLowerRoom, lowerTransitionLabel, COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
 import {setupDepths} from './ui/lower-pumpworks.ts';
 import {graftReady,readValleyGraft,startValleyGraft,VALLEY_GRAFT_KEY,VALLEY_GRAFT_STOP_ID,type GraftId} from './game/valley-graft.ts';
 import {showFirstPressing,showValleyGraft,valleyGraftJournal} from './ui/valley-graft.ts';
@@ -454,6 +454,17 @@ let fieldRecoveryHandled='';
 let depthsRecoveryHandled='';
 let depthsDrawHandled='';
 const lowerClaimByStop=new Map<string,LowerClaim>(Object.entries(LOWER_LOOT).map(([key,loot])=>[loot.stop,key as LowerClaim] as const));
+function salvageTrayText(){
+ const view=town?.depthsView;
+ if(view?.room!=='pumpworks-sluice')return 'Checking the salvage tray…';
+ if(!view.progress.collectorClaim)return 'Collect the Collector’s trophy to unlock practice salvage.';
+ if(view.collectorChallenge?.salvagePending)return '1 Scrap is waiting. Confirm pickup before leaving the floor.';
+ if(view.progress.rematchSalvage?.ready)return '1 Scrap is ready in the salvage tray.';
+ const wait=collectorSalvageRemaining(view.progress,view.serverAt);
+ if(wait===0)return 'Win a Collector rematch to leave 1 Scrap in the tray.';
+ const time=wait>60*60_000?Math.ceil(wait/(60*60_000))+' hr':Math.max(1,Math.ceil(wait/60_000))+' min';
+ return 'Next salvage in about '+time+'. You can still ring the bell for practice.';
+}
 const depthsAtControl=()=>isLowerRoom(session.room)&&!panel.open&&!session.locked&&scene.roomReady&&!document.hidden;
 const depths=setupDepths({
  root:document.querySelector<HTMLElement>('#depths-controls')!,
@@ -930,6 +941,7 @@ function placeArrival(stop:Stop){
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
  if(stop.id==='pumpworks-exit'){feedback.textContent='You’re at the exit to Willow meadow.';return;}
  const depthsAction=lowerTransitionLabel(stop);
+ if(stop.id===COLLECTOR_SALVAGE_TRAY.id){feedback.textContent=salvageTrayText();return;}
  if(stop.id===COLLECTOR_BELL.id||depthsAction){feedback.textContent=stop.text;return;}
  const next=stop.id==='trail-gate'&&!scene.bridgeRestored?'Inspect the bridge committee':stop.transition?'Enter':'Inspect';
  feedback.textContent='At '+stop.name+'. Choose '+next+'.';
@@ -1381,6 +1393,11 @@ function activate(stop: Stop) {
   if(isLowerRoom(session.room)){
   if(stop.id===LANDING_BENCH.id){void depths.rest();return;}
   if(stop.id===COLLECTOR_BELL.id){void depths.ringCollector();return;}
+  if(stop.id===COLLECTOR_SALVAGE_TRAY.id){
+   if(town?.depthsView?.progress.rematchSalvage?.ready||town?.depthsView?.collectorChallenge?.salvagePending)void depths.collectSalvage();
+   else feedback.textContent=salvageTrayText();
+   return;
+  }
   const claim=lowerClaimByStop.get(stop.id);
   if(claim){
    if(town?.depthsView?.progress[LOWER_LOOT[claim].field])feedback.textContent='You already collected this chest.';
@@ -1635,7 +1652,11 @@ scene.onFrame = () => {
   const recoveringInBed=sharedBedResting();
   const challenge=town?.depthsView?.collectorChallenge?.status;
   const bellAction=stop?.id===COLLECTOR_BELL.id?(challenge==='available'||challenge==='won'||challenge==='ended'?'Ring for rematch':'Inspect bell'):undefined;
-  const state = (district?.name??'')+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'');
+  const trayChecking=stop?.id===COLLECTOR_SALVAGE_TRAY.id&&town?.depthsView?.room!=='pumpworks-sluice';
+  const trayAction=stop?.id===COLLECTOR_SALVAGE_TRAY.id?
+   (trayChecking?'Checking salvage tray…':town?.depthsView?.progress.rematchSalvage?.ready||town?.depthsView?.collectorChallenge?.salvagePending?
+    'Collect 1 Scrap':'Inspect salvage tray'):undefined;
+  const state = (district?.name??'')+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'');
   if (state !== lastContext) {
     lastContext = state;
     const roomName=isLowerRoom(session.room)?(session.room==='pumpworks-depths'?'Lower Pumpworks':'Lower sluice'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
@@ -1649,7 +1670,7 @@ scene.onFrame = () => {
       if (practiceLabel.textContent !== label) practiceLabel.textContent = label;
     }
     const claimLabel=claim?(chestClaimed?LOWER_LOOT[claim].name+' collected':'Open '+LOWER_LOOT[claim].name):undefined;
-    const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
+    const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
     interactLabel.textContent = depthsAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';
     if(recoveringInBed)interactLabel.textContent='Get up';
@@ -1664,7 +1685,7 @@ scene.onFrame = () => {
   }
   // A named stop can be visible while its restored shared position is still syncing.
   // Keep Inspect unavailable until the same input guard would accept its click.
-  const disabled = !stop || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
+  const disabled = !stop || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
   if (interactButton.disabled !== disabled) interactButton.disabled = disabled;
   const climate = scene.climateState();
   if (climate) {

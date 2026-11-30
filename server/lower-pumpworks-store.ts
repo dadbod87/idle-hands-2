@@ -2,12 +2,14 @@ import {WARD_PREVENTION} from '../src/game/adventurer-attributes.ts';
 import type {Pool,PoolClient} from 'pg';
 import {RESOURCE_IDS, STORAGE_LIMIT, isCurrentWorkshop, loadWorkshop} from '../src/game/live-workshop.ts';
 import {orchardAction} from '../src/game/orchard.ts';
-import {freshLowerProgress, lowerProgressSchema, LOWER_LOOT, type LowerClaim, type LowerProgress} from '../src/game/lower-pumpworks.ts';
+import {COLLECTOR_SALVAGE, freshLowerProgress, lowerProgressSchema, LOWER_LOOT, type LowerClaim, type LowerProgress} from '../src/game/lower-pumpworks.ts';
 import type {FieldWeapon} from '../src/game/field-weapons.ts';
 import {applyDungeonArmorHit,consumeDungeonOatcake,recordDungeonPractice} from './field-store.ts';
 import type {LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import type {TownPosition} from './live-store.ts';
 import {orchardSnapshot} from './orchard-command.ts';
+
+export class LowerSalvageBlocked extends Error {}
 
 export class LowerWorksStore {
   private readonly pool:Pool;
@@ -98,6 +100,7 @@ export class LowerWorksStore {
   async advance(playerId:string, before:LowerProgress, patch:Partial<LowerProgress>, options:{
     position?:TownPosition;
     claim?:{kind:LowerClaim;at:number};
+    salvage?:{at:number};
     training?:{weapon:FieldWeapon;action:'strike'|'counter'};
     eat?:true;
   }={}){
@@ -106,16 +109,22 @@ export class LowerWorksStore {
     try{
       await client.query('begin');
       // Town commands also lock the player first. Stock and a claim commit together.
-      if(options.claim){
-        const loot=LOWER_LOOT[options.claim.kind];
-        const row=(await client.query('select workshop from ih2.players where id=$1 for update',[playerId])).rows[0];
+      const award=options.claim??options.salvage;
+      if(award){
+        const loot=options.claim?LOWER_LOOT[options.claim.kind]:COLLECTOR_SALVAGE;
+        const row=(await client.query('select workshop,position from ih2.players where id=$1 for update',[playerId])).rows[0];
+        if(options.salvage&&row?.position?.room!=='pumpworks-sluice')
+          throw new LowerSalvageBlocked('Return to the salvage tray before collecting.');
+
         if(!row)throw new Error('Missing resident for the Stores claim.');
-        const loaded=loadWorkshop(row.workshop,options.claim.at);
+        const loaded=loadWorkshop(row.workshop,award.at);
         if(loaded.recovered)throw new Error('Workshop stock could not be verified.');
         const state=loaded.state;
-        if(options.claim.at<state.observedAt)throw new Error('The clock could not confirm this chest. Try again.');
+        if(award.at<state.observedAt)throw new Error('The clock could not confirm this chest. Try again.');
         const free=STORAGE_LIMIT-RESOURCE_IDS.reduce((total,id)=>total+state.inventory[id],0);
         const stock=RESOURCE_IDS.reduce((total,id)=>total+loot.stock[id],0);
+        if(options.salvage&&state.revision>=1_000_000)
+          throw new LowerSalvageBlocked('The town cannot add to this Bag right now. Your Scrap will wait.');
         if(free<stock || state.revision>=1_000_000){
           await client.query('rollback');
           return null;

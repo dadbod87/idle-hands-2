@@ -157,5 +157,11 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(challenge.status==='armed'||challenge.status==='fighting'){message('The Collector is already waiting.');return;}
     return perform({id:crypto.randomUUID(),kind:'ring-collector-bell',token:challenge.token});
   }
-  return {paint,attack,eat,ringCollector,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
+  function collectSalvage(){
+    const active=view();
+    if(!active||!active.progress.rematchSalvage?.ready&&!active.collectorChallenge?.salvagePending)return;
+    return perform({id:crypto.randomUUID(),kind:'collect-rematch-salvage',
+      expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
+  }
+  return {paint,attack,eat,ringCollector,collectSalvage,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
 }

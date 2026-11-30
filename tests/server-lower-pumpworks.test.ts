@@ -8,8 +8,8 @@ import {createTownServer} from '../server/http.ts';
 import {TownStore, type TownPosition} from '../server/live-store.ts';
 import {FieldStore} from '../server/field-store.ts';
 import {LowerWorksStore} from '../server/lower-pumpworks-store.ts';
-import {COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, LOWER_ROOMS, LOWER_START, START, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
-import {freshLowerProgress, LOWER_ENEMIES, LOWER_LOOT, ORCHARD_SNACK_RECOVERY_MS, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
+import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LOWER_ROOMS, LOWER_START, START, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
+import {COLLECTOR_SALVAGE, collectorSalvageRemaining, freshLowerProgress, LOWER_ENEMIES, LOWER_LOOT, ORCHARD_SNACK_RECOVERY_MS, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {freshPumpworks, MAX_FIELD_REVISION} from '../src/game/pumpworks.ts';
 import {newOrchard} from '../src/game/orchard.ts';
 import type {SnackAction} from '../src/game/snack-shelf.ts';
@@ -370,7 +370,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
       await openCollector();
       const result=await act(hazel,strike(await view(hazel)));
       assert.equal(result.ok,true,result.message);
-      if(openingIndex===3)assert.equal(result.message,'Rematch won.');
+      if(openingIndex===3)assert.match(result.message,/Rematch won · 1 Scrap is ready/);
     }
     const won=await view(hazel);
     assert.equal(won.collectorChallenge?.status,'won');
@@ -379,6 +379,67 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.deepEqual((await fieldStore.read(hazel)).state.weaponPractice,originalPractice);
     assert.deepEqual((await store.snapshot(hazel)).workshop.inventory,afterPrize.workshop.inventory);
     assert.equal((await store.snapshot(hazel)).collectorGaugeOwned,true);
+    assert.deepEqual(won.progress.rematchSalvage,{ready:true,lastClaim:null});
+    assert.equal((await view(birch)).progress.rematchSalvage,undefined);
+    const stockAfterWin=(await store.snapshot(hazel)).workshop;
+    const collect={kind:'collect-rematch-salvage',id:randomUUID(),expectedPlayerId:hazel,expectedRevision:won.progress.revision} as const;
+    assert.match((await act(hazel,collect)).message,/Walk to the salvage tray/);
+    const mismatched=await send(hazel,'depths',{...collect,expectedPlayerId:birch});
+    assert.equal(mismatched.status,409);
+    await mismatched.text();
+    await walk(hazel,COLLECTOR_SALVAGE_TRAY.point);
+    await pool.query('update ih2.players set workshop=$2 where id=$1',[hazel,{...stockAfterWin,inventory:{scrap:STORAGE_LIMIT,timber:0,supplies:0}}]);
+    const trayFull=await act(hazel,collect);
+    assert.equal(trayFull.ok,false);
+    assert.match(trayFull.message,/Free one material space/);
+    assert.equal(trayFull.view.progress.rematchSalvage?.ready,true);
+    await pool.query('update ih2.players set workshop=$2 where id=$1',[hazel,{...stockAfterWin,revision:1_000_000,
+      inventory:{scrap:0,timber:0,supplies:0}}]);
+    const cappedBag=await act(hazel,collect);
+    assert.equal(cappedBag.ok,false);
+    assert.match(cappedBag.message,/cannot add to this Bag/);
+    assert.equal(cappedBag.view.progress.rematchSalvage?.ready,true);
+    await pool.query('update ih2.players set workshop=$2 where id=$1',[hazel,stockAfterWin]);
+    await pool.query(`create function ih2.test_salvage_receipt_failure() returns trigger language plpgsql as
+      $$begin raise exception 'isolated salvage receipt failure';end$$;
+      create trigger test_salvage_receipt_failure before update on ih2.lower_pumpworks_outings
+      for each row when(new.progress->'rematchSalvage'->'lastClaim'->>'id' is not null)
+      execute function ih2.test_salvage_receipt_failure()`);
+    try{
+      const failed=await send(hazel,'depths',collect);
+      assert.equal(failed.status,500);
+      await failed.text();
+      assert.deepEqual((await store.snapshot(hazel)).workshop,stockAfterWin);
+      assert.equal((await view(hazel)).progress.rematchSalvage?.ready,true);
+    }finally{
+      await pool.query('drop function ih2.test_salvage_receipt_failure() cascade');
+    }
+    const [salvage,salvageReplay]=await Promise.all([act(hazel,collect),act(hazel,collect)]);
+    assert.ok(salvage.ok&&salvageReplay.ok);
+    assert.equal([salvage,salvageReplay].filter(result=>result.replayed).length,1);
+    assert.equal((await store.snapshot(hazel)).workshop.inventory.scrap,stockAfterWin.inventory.scrap+1);
+    assert.equal((await view(hazel)).progress.rematchSalvage?.ready,false);
+    const firstSalvageAt=salvage.view.progress.rematchSalvage!.lastClaim!.at;
+    assert.equal(collectorSalvageRemaining(salvage.view.progress,firstSalvageAt+COLLECTOR_SALVAGE.recovery-1),1);
+    assert.equal(collectorSalvageRemaining(salvage.view.progress,firstSalvageAt+COLLECTOR_SALVAGE.recovery),0);
+    await walk(hazel,freight.point);
+    assert.equal((await move(hazel,{room:upper,position:freight.arrival!})).status,200);
+    await walk(hazel,LANDING_BENCH.point);
+    assert.equal((await act(hazel,{kind:'rest',id:randomUUID()})).ok,true);
+    await walk(hazel,liftTop.point);
+    assert.equal((await move(hazel,{room:lower,position:liftTop.arrival!})).status,200);
+    await walk(hazel,COLLECTOR_BELL.point);
+    assert.equal((await act(hazel,{...nextBell,id:randomUUID(),token:(await view(hazel)).collectorChallenge!.token})).ok,true);
+    await walk(hazel,bossChest.point);
+    for(let openingIndex=0;openingIndex<4;openingIndex++){
+      await openCollector();
+      const result=await act(hazel,strike(await view(hazel)));
+      assert.equal(result.ok,true,result.message);
+      if(openingIndex===3)assert.equal(result.message,'Rematch won.');
+    }
+    assert.equal((await view(hazel)).progress.rematchSalvage?.ready,false);
+    assert.deepEqual((await fieldStore.read(hazel)).state.weaponPractice,originalPractice);
+    await walk(hazel,COLLECTOR_SALVAGE_TRAY.point);
 
     await walk(birch,stair.point);
     assert.equal((await move(birch,{room:lower,position:LOWER_START})).status,200);
@@ -423,8 +484,59 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal(reloaded.collectorChallenge?.status,'available');
     assert.equal(reloaded.enemy,null);
     assert.equal((await act(hazel,prize)).replayed,true);
-    assert.equal((await store.snapshot(hazel)).workshop.inventory.scrap,TOOL_LOOT.scrap+LOWER_LOOT['collector-reward'].stock.scrap);
+    assert.equal((await store.snapshot(hazel)).workshop.inventory.scrap,TOOL_LOOT.scrap+LOWER_LOOT['collector-reward'].stock.scrap+1);
+    assert.equal(reloaded.progress.rematchSalvage?.lastClaim?.id,collect.id);
+    assert.equal((await act(hazel,collect)).replayed,true);
+    assert.equal((await store.snapshot(hazel)).workshop.inventory.scrap,stockAfterWin.inventory.scrap+1);
     assert.equal(app.metrics.depthsErrors,0);
+
+    now=firstSalvageAt+COLLECTOR_SALVAGE.recovery;
+    await connect(hazel);
+    positions.set(hazel,(await store.snapshot(hazel)).position);
+    await walk(hazel,freight.point);
+    assert.equal((await move(hazel,{room:upper,position:freight.arrival!})).status,200);
+    await walk(hazel,LANDING_BENCH.point);
+    assert.equal((await act(hazel,{kind:'rest',id:randomUUID()})).ok,true);
+    await walk(hazel,liftTop.point);
+    assert.equal((await move(hazel,{room:lower,position:liftTop.arrival!})).status,200);
+    await walk(hazel,COLLECTOR_BELL.point);
+    const afterCooling=(await view(hazel)).collectorChallenge!;
+    assert.ok((await act(hazel,{...nextBell,id:randomUUID(),token:afterCooling.token})).ok);
+    await walk(hazel,bossChest.point);
+    await pool.query(`create function ih2.test_salvage_stage_failure() returns trigger language plpgsql as
+      $$begin raise exception 'isolated salvage stage failure';end$$;
+      create trigger test_salvage_stage_failure before update on ih2.lower_pumpworks_outings
+      for each row when(new.progress->'rematchSalvage' is distinct from old.progress->'rematchSalvage')
+      execute function ih2.test_salvage_stage_failure()`);
+    const tryPickup={...collect,id:randomUUID(),expectedRevision:0};
+    try{
+      for(let openingIndex=0;openingIndex<4;openingIndex++){
+        await openCollector();
+        const hit=strike(await view(hazel));
+        const result=await act(hazel,hit);
+        assert.ok(result.ok,result.message);
+        if(openingIndex===3){
+          assert.match(result.message,/Rematch won · confirm salvage/);
+          assert.equal(result.view.collectorChallenge?.salvagePending,true);
+          assert.equal(result.view.collectorChallenge?.status,'won');
+          assert.equal((await act(hazel,hit)).replayed,true);
+        }
+      }
+      await walk(hazel,COLLECTOR_SALVAGE_TRAY.point);
+      tryPickup.expectedRevision=(await view(hazel)).progress.revision;
+      const failedPickup=await act(hazel,tryPickup);
+      assert.equal(failedPickup.ok,false);
+      assert.match(failedPickup.message,/Try the tray again/);
+      assert.equal(failedPickup.view.collectorChallenge?.salvagePending,true);
+      assert.equal((await store.snapshot(hazel)).workshop.inventory.scrap,stockAfterWin.inventory.scrap+1);
+    }finally{
+      await pool.query('drop function ih2.test_salvage_stage_failure() cascade');
+    }
+    const recovered=await act(hazel,tryPickup);
+    assert.ok(recovered.ok,recovered.message);
+    assert.equal(recovered.view.collectorChallenge?.salvagePending,undefined);
+    assert.equal((await store.snapshot(hazel)).workshop.inventory.scrap,stockAfterWin.inventory.scrap+2);
+    assert.equal((await act(hazel,tryPickup)).replayed,true);
 
     const plotId=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2) returning id::text',
       [hazel,(await store.snapshot(hazel)).workshop.placements])).rows[0].id;

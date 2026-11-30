@@ -4240,6 +4240,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-expanded-home-display.md"],
       "progress_note": "The connected expansion has a wall mount near the workroom approach. Putting a keepsake into an occupied frame returns the previous keepsake to the owner's collection."
+    },
+    {
+      "id": "IH2-221",
+      "title": "Give optional Collector rematches one repeatable forge material",
+      "status": "queued",
+      "owner_branch": "feat/collector-salvage",
+      "goal": "Give players a reason to revisit the Collector and a modest second route to repair a vest.",
+      "depends_on": ["IH2-220"],
+      "acceptance": [
+        "Stage one Scrap after a confirmed rematch win and credit the stock and receipt atomically at the tray.",
+        "Cap the tray at one piece and require one day after pickup before another win pays. Leave unpaid practice available.",
+        "Keep won fights and salvage recoverable during transient write failure. Check the route and direct interaction on phone and short screens."
+      ],
+      "exclusions": [
+        "No repeated trophy or training credit, paid reward, modification of saved services or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-collector-salvage.md"],
+      "progress_note": "A guarded native extension covers failed staging and pickup, a full Bag, maximum record revision, replay, cooldown and another eligible win. Connected browser checks use a synthetic resident with pending salvage."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

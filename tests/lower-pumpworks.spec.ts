@@ -1,5 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
 import type {LowerView} from '../src/game/lower-pumpworks.ts';
+import {COLLECTOR_SALVAGE_TRAY} from '../src/game/lower-pumpworks-room.ts';
 import {miteOrigin} from '../src/game/lower-pumpworks.ts';
 import type {Point} from '../src/game/world.ts';
 
@@ -589,4 +590,57 @@ test('An orchard snack restores Lower Pumpworks Health and keeps its cooldown on
     finally{await page.keyboard.up('ArrowRight');}
     await expect(cooling).toBeInViewport({ratio:1});
   }finally{await context.close();}
+});
+
+test('A pending rematch salvage part has a direct touch pickup and a saved cooldown',async({browser},info)=>{
+  const touch=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+  const page=await touch.newPage(),other=await desktop.newPage();
+  const game=process.env.IH2_SALVAGE_TEST_GAME_URL??'http://127.0.0.1:4208';
+  const errors:string[]=[];
+  const button=(tab:Page,name:string)=>tab.getByRole('button',{name,exact:true});
+  const collect=button(page,'Collect 1 Scrap');
+  const inspect=button(page,'Inspect salvage tray');
+  const status=page.locator('#feedback');
+  const near=()=>expect.poll(async()=>(await read(page))?.nearby).toBe(COLLECTOR_SALVAGE_TRAY.id);
+  for(const tab of [page,other])tab.on('pageerror',error=>errors.push(error.message));
+  try{
+    await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
+    await button(page,'Bram').tap();
+    await expect.poll(async()=>(await view(page))?.progress.rematchSalvage?.ready).toBe(true);
+    await button(page,'Places').tap();
+    await page.locator('[data-destination="'+COLLECTOR_SALVAGE_TRAY.id+'"]').tap();
+    await near();
+    await expect(collect).toBeEnabled();
+    await expect(status).toContainText('1 Scrap is ready');
+    await page.screenshot({path:info.outputPath('phone-salvage-ready.png')});
+    await other.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
+    await button(other,'Bram').click();
+    await expect.poll(async()=>(await view(other))?.progress.rematchSalvage?.ready).toBe(true);
+    await expect(button(other,'Collect 1 Scrap')).toBeEnabled();
+    await other.screenshot({path:info.outputPath('desktop-salvage-ready.png')});
+
+    const settled=page.waitForResponse(response=>response.request().method()==='POST'&&response.url().endsWith('/api/town/depths'));
+    await collect.tap();
+    const result=await (await settled).json();
+    expect(result).toMatchObject({ok:true,stockChanged:true,view:{progress:{rematchSalvage:{ready:false}}}});
+    await expect(status).toContainText('1 Scrap in your Bag');
+    await expect(button(other,'Inspect salvage tray')).toBeEnabled();
+    await expect.poll(async()=>(await view(other))?.progress.rematchSalvage?.ready).toBe(false);
+    await inspect.tap();
+    await expect(status).toContainText('Next salvage in about 24 hr');
+    await page.reload();
+    await page.setViewportSize({width:844,height:390});
+    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    await near();
+    await expect(inspect).toBeEnabled();
+    await expect(inspect).toBeInViewport({ratio:1});
+    await inspect.press('Enter');
+    await expect(status).toContainText('You can still ring the bell for practice.');
+    await page.screenshot({path:info.outputPath('short-salvage-cooldown.png')});
+    expect(errors).toEqual([]);
+  }finally{
+    await touch.close();
+    await desktop.close();
+  }
 });

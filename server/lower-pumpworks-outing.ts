@@ -3,15 +3,15 @@ import {trainingHealth,trainingMana,weaponRecovery,WARD_WINDOW_MS,type TrainingA
 import {randomUUID} from 'node:crypto';
 import {equippedArmor, fieldArmor, OATCAKE_HEAL} from '../src/game/pumpworks.ts';
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
-import {COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
-import {advanceLowerEnemy, clearedField, distance, enemiesIn, insideTerritory, LOWER_ENEMIES, LOWER_LOOT,
+import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
+import {advanceLowerEnemy, collectorSalvageRemaining, clearedField, distance, enemiesIn, insideTerritory, LOWER_ENEMIES, LOWER_LOOT,
   lowerStrikeContact, resolveLowerStrike, orchardSnackRemaining, ORCHARD_SNACK_HEAL, validDraw, warningHits, type LowerClaim, type LowerEnemy, type LowerEnemyId,
   type LowerInput, type LowerProgress, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {clearSegment, type Point, type Stop} from '../src/game/world.ts';
 import {WEAPON_SKILL_NAMES, weaponRank} from '../src/game/weapon-practice.ts';
 import type {TownPosition} from './live-store.ts';
 import type {FieldStore} from './field-store.ts';
-import type {LowerWorksStore} from './lower-pumpworks-store.ts';
+import {LowerSalvageBlocked,type LowerWorksStore} from './lower-pumpworks-store.ts';
 
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
@@ -22,6 +22,7 @@ type Outing = {
   impact:LowerView['impact']; returnTo:Point|null; last?:Attempt;
   challenge:NonNullable<LowerView['collectorChallenge']>;
   bellReceipt?:{id:string;token:string};
+  salvagePending?:true;
 };
 export class LowerWorksDenied extends Error {}
 
@@ -68,7 +69,7 @@ export class LowerWorksOuting {
       ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
       ...(outing.armorCondition?{armorCondition:outing.armorCondition}:{}),
       ...(strikeCue?{strikeCue}:{}),
-      ...(outing.room===LOWER_ROOMS[1]&&outing.progress.collectorClaim?{collectorChallenge:{...outing.challenge}}:{}),
+      ...(outing.room===LOWER_ROOMS[1]&&outing.progress.collectorClaim?{collectorChallenge:{...outing.challenge,...(outing.salvagePending?{salvagePending:true as const}:{})}}:{}),
       encounter:outing.encounter,turn:outing.turn,collectorCounterUsed:outing.enemy?.id==='collector'&&outing.counterUsed,drawUntil:outing.draw?.until??null,
       drawResult:outing.drawResult,braced:outing.braceUntil>now,impact:outing.impact&&outing.impact.until>now?outing.impact:null,returnTo:outing.returnTo,
     };
@@ -117,10 +118,22 @@ export class LowerWorksOuting {
     if(enemy.id==='collector')outing.counterUsed=true;
     if(damage>=enemy.health){
       if(outing.challenge.status==='fighting'){
+        const stocked=outing.progress.rematchSalvage?.ready===true;
+        if(!stocked&&!outing.salvagePending&&collectorSalvageRemaining(outing.progress,now)===0){
+          const rematchSalvage={ready:true,lastClaim:outing.progress.rematchSalvage?.lastClaim??null};
+          try{
+            outing.progress=(await this.store.advance(playerId,outing.progress,{rematchSalvage}))!.progress;
+          }catch{
+            // Keep the win on this floor if storage is interrupted. The tray can settle it directly.
+            outing.salvagePending=true;
+          }
+        }
         outing.challenge.status='won';
         this.end(outing);
         outing.impact={kind:'clear',point:enemy.position,from:feet,weapon,until:now+570};
-        return {ok:true,message:'Rematch won.'};
+        const message=outing.salvagePending?'Rematch won · confirm salvage at the tray before leaving.':
+          outing.progress.rematchSalvage?.ready?'Rematch won · 1 Scrap is ready at the salvage tray.':'Rematch won.';
+        return {ok:true,message};
       }
       const action=enemy.phase==='opening'?'counter':'strike';
       const saved=(await this.store.advance(playerId,outing.progress,{[clearedField(enemy.id)]:true},{training:{weapon,action}}))!;
@@ -205,6 +218,43 @@ export class LowerWorksOuting {
     const reply=(ok:boolean,message:string,details:Pick<LowerReply,'replayed'|'stockChanged'>={}):LowerReply=>
       ({ok,message,view:this.view(playerId,outing,position.position,now),...details});
     const snackReceipt=outing.progress.orchardSnackReceipt;
+    const salvage=outing.progress.rematchSalvage;
+    if(input.kind==='collect-rematch-salvage'){
+      const room=LOWER_ROOMS[1],tray=COLLECTOR_SALVAGE_TRAY.point;
+      if(input.expectedPlayerId!==playerId)return reply(false,'The active resident changed.');
+      if(salvage?.lastClaim?.id===input.id)return reply(true,'Salvage already collected.',{replayed:true,stockChanged:true});
+      if(!connected||position.room!==room||distance(position.position,tray)>1.4||
+         !clearSegment(room,position.position,tray,LOWER_WORLDS[room]))
+        return reply(false,'Walk to the salvage tray before collecting.');
+      if(snackReceipt?.id===input.id||outing.progress.oatcakeReceipt===input.id||outing.progress.wardReceipt?.id===input.id||
+        Object.values(LOWER_LOOT).some(award=>outing.progress[award.field]===input.id))
+        return reply(false,'That request belongs to another action.');
+      if(input.expectedRevision!==outing.progress.revision)return reply(false,'The salvage tray changed. Check it again.');
+      if(!salvage?.ready&&!outing.salvagePending)return reply(false,'There is no Scrap waiting in the tray.');
+      if(collectorSalvageRemaining(outing.progress,now)>0)return reply(false,'The town clock could not confirm this salvage yet.');
+      if(outing.enemy)return reply(false,'Step away from the fight before collecting.');
+      try{
+        const saved=await this.store.advance(playerId,outing.progress,{
+          rematchSalvage:{ready:false,lastClaim:{id:input.id,at:now}},
+        },{salvage:{at:now}});
+        if(!saved)return reply(false,'Free one material space in your Bag. The Scrap will wait.');
+        outing.progress=saved.progress;
+      }catch(error){
+        if(error instanceof LowerSalvageBlocked)return reply(false,error.message);
+        if(!outing.salvagePending)throw error;
+        const recovered=await this.store.load(playerId).catch(()=>null);
+        if(recovered&&recovered.revision>=outing.progress.revision){
+          outing.progress=recovered;
+          const current=recovered.rematchSalvage;
+          if(current?.ready||collectorSalvageRemaining(recovered,now)>0)outing.salvagePending=undefined;
+          if(current?.lastClaim?.id===input.id)return reply(true,'Salvage already collected.',{replayed:true,stockChanged:true});
+        }
+        return reply(false,'Salvage pickup was interrupted. Try the tray again before leaving.');
+      }
+      outing.salvagePending=undefined;
+      return reply(true,'Salvage collected · 1 Scrap in your Bag.',{stockChanged:true});
+    }
+    if(salvage?.lastClaim?.id===input.id)return reply(false,'That request belongs to the salvage tray.');
     if(input.kind==='eat-orchard-snack'){
       if(!connected||!outing.room)return reply(false,'Enter the lower works to eat your orchard snack.');
       const restored=(points:number)=>'Orchard snack eaten · '+points+' Health restored.';

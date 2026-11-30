@@ -87,6 +87,12 @@ export const COLLECTOR_BELL={
   text:'After collecting the trophy, ring here to call the Collector back for a practice fight.',
 } as const satisfies Stop;
 
+export const COLLECTOR_SALVAGE_TRAY={
+  id:'depths-salvage-tray',name:'Salvage tray',point:{x:28.45,y:14.85},
+  doorArea:[27.9,14.04,1.12,1] as [number,number,number,number],
+  text:'Win a Collector rematch to earn one Scrap here. After collecting it, allow a day for another usable part.',
+} as const satisfies Stop;
+
 export const LIFT_TOP_ID = 'depths-lift-top';
 export const LIFT_BOTTOM_ID = 'depths-lift-bottom';
 
@@ -123,6 +129,7 @@ export const LOWER_WORLDS: Record<LowerRoom, World> = {
   ]},
   [lower]: {...DUNGEON.lower.world, stops: [
     COLLECTOR_BELL,
+    COLLECTOR_SALVAGE_TRAY,
     {id:'depths-spillway',name:'Spillway',point:{x:21,y:14},text:'Follow the painted stripe to the Collector chamber.'},
     landmark(lower,'kiln-chest',{
       id:'depths-kiln-chest',text:'The kiln chest holds supplies someone sensibly stored far from the Collector.',

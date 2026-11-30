@@ -1,4 +1,5 @@
 /** Browser-only current-café fixtures. Never targets protected practice/tour. */
+import {randomUUID} from 'node:crypto';
 import {migrate} from '../server/db.ts';import {createTownServer} from '../server/http.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {LANDING_BENCH} from '../src/game/lower-pumpworks-room.ts';
@@ -20,8 +21,9 @@ const coatStarter={id:'coat-hem',name:'Hem'};
 const coatViewer={id:'coat-button',name:'Button'};
 const galleryOwner={id:'gallery-frame',name:'Frame'};
 const galleryVisitor={id:'gallery-guest',name:'Visitor'};
+const salvageResident={id:'salvage-bram',name:'Bram'};
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor,salvageResident],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -80,6 +82,15 @@ const galleryPlot=await pool.query('insert into ih2.plots(owner_id,level,placeme
 const galleryHome={room:'home-expanded',homePlotId:galleryPlot.rows[0].id,position:{x:18.5,y:7.5}} as const;
 await app.store.savePosition(galleryOwner.id,galleryHome);
 await app.store.savePosition(galleryVisitor.id,galleryHome);
+await app.store.ensurePlayer(salvageResident.id,salvageResident.name);
+await app.store.savePosition(salvageResident.id,{room:'pumpworks-sluice',position:{x:25.5,y:14.85}});
+await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+ salvageResident.id,{...freshPumpworks(),revision:1,rod:'equipped',oatcake:'used',satchel:'carried'},
+]);
+await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) values($1,$2)',[
+ salvageResident.id,{...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID(),
+  rematchSalvage:{ready:true,lastClaim:null}},
+]);
 await app.listen();
 console.log('Dedicated café and nearby chat browser fixture API4207 with fictional residents.');
 for(const s of ['SIGINT','SIGTERM'] as const)process.once(s,()=>{void app.close().then(()=>pool.end()).then(()=>process.exit(0));});

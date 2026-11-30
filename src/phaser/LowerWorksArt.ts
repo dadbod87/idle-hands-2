@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import {COLLECTOR_BELL, levelFor, LANDING_BENCH, LOWER_ROOMS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LANDING_BENCH, LOWER_ROOMS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import {clearedField, distance, enemiesIn, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, SWEEP_HALF_ANGLE, SWEEP_RADIUS,
   sweepHeading, type LowerClaim, type LowerEnemyId, type LowerView} from '../game/lower-pumpworks.ts';
 import {TILE, type Point} from '../game/world.ts';
@@ -22,6 +22,7 @@ export class LowerWorksArt {
   private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;claimed:boolean|null}>=[];
   private lastView:LowerView|null=null;
   private bellLabel?:Phaser.GameObjects.Text;
+  private tray?:{label:Phaser.GameObjects.Text;part:Phaser.GameObjects.Graphics};
   constructor(private readonly scene:Phaser.Scene, private readonly room:LowerRoom){
     this.floor=scene.add.graphics().setDepth(-1000);
     this.cue=scene.add.graphics().setDepth(0);
@@ -80,6 +81,15 @@ export class LowerWorksArt {
       this.floor.fillStyle(0xd4a456,1).fillCircle(x,y-17,7).fillRect(x-9,y-16,18,5);
       this.floor.fillStyle(0x563b2b,1).fillCircle(x,y-9,2.5);
       this.bellLabel=this.label(x,y+12,COLLECTOR_BELL.name).setVisible(false);
+      const trayX=pixel(COLLECTOR_SALVAGE_TRAY.point.x),trayY=pixel(COLLECTOR_SALVAGE_TRAY.point.y);
+      hardware(this.floor,trayX-16,trayY-23,32,21,0x78684d);
+      this.floor.fillStyle(0x534d3c,1).fillRect(trayX-13,trayY-20,26,10);
+      this.floor.fillStyle(0xc2a577,1).fillRect(trayX-4,trayY-7,8,3);
+      const part=scene.add.graphics().setDepth(trayY).setVisible(false);
+      part.fillStyle(outline,1).fillCircle(trayX,trayY-16,7);
+      part.fillStyle(0xe4c581,1).fillCircle(trayX,trayY-16,5);
+      part.fillStyle(outline,1).fillCircle(trayX,trayY-16,2);
+      this.tray={part,label:this.label(trayX,trayY+12,COLLECTOR_SALVAGE_TRAY.name).setVisible(false)};
     }
   }
   private drawWheelhouse(){
@@ -240,6 +250,13 @@ export class LowerWorksArt {
     if(warded)this.ward.setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+1);
     this.drawChests(current,feet);
     if(this.bellLabel)this.positionLandmarkLabel(this.bellLabel,COLLECTOR_BELL.point,feet,12);
+    if(this.tray){
+      const ready=current?.progress.rematchSalvage?.ready===true;
+      if(this.tray.part.visible!==ready)this.tray.part.setVisible(ready);
+      const label=ready?'Salvage tray · 1 Scrap':COLLECTOR_SALVAGE_TRAY.name;
+      if(this.tray.label.text!==label)this.tray.label.setText(label);
+      this.positionLandmarkLabel(this.tray.label,COLLECTOR_SALVAGE_TRAY.point,feet,12);
+    }
     if(current===this.lastView)return;
     this.lastView=current;
     const cue=this.cue.clear();

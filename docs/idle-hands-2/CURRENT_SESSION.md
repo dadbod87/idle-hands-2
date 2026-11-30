@@ -1,3 +1,7 @@
+# November 30 — spare parts from Collector rematches
+
+Use `feat/collector-salvage` and the [salvage tray handoff](handoffs/2026-11-30-collector-salvage.md). The one-part tray gives a modest repeatable source for the Dry-side Forge. Keep saved previews and databases stopped and preserve exact integrated validation.
+
 # November 30 — a second display for expanded homes
 
 Use `feat/expanded-home-gallery` and the [home display handoff](handoffs/2026-11-30-expanded-home-display.md). The owner can share two distinct earned keepsakes, preview either frame and move an item between them. Keep saved previews and databases stopped and preserve the integrated exact-source checks.

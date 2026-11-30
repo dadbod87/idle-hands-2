@@ -1,11 +1,11 @@
 import {LOWER_LOOT, type LowerProgress} from '../game/lower-pumpworks.ts';
-import {COLLECTOR_BELL, levelFor, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import type {Point, Stop} from '../game/world.ts';
 import './lower-pumpworks-map.css';
 
 const routeOrder={
   'pumpworks-depths':['depths-exit','depths-bench',LIFT_TOP_ID,'depths-tool-chest','depths-gallery','depths-stairs-down','depths-archive','depths-archive-chest'],
-  'pumpworks-sluice':['depths-stairs-up',LIFT_BOTTOM_ID,'depths-kiln-chest','depths-spillway',COLLECTOR_BELL.id,'depths-collector-chest'],
+  'pumpworks-sluice':['depths-stairs-up',LIFT_BOTTOM_ID,'depths-kiln-chest','depths-spillway',COLLECTOR_SALVAGE_TRAY.id,COLLECTOR_BELL.id,'depths-collector-chest'],
 } satisfies Record<LowerRoom,readonly string[]>;
 const floorInk={safe:'#d7bc7c',work:'#aaa274',water:'#72978b',danger:'#b57d62'};
 const svgNamespace='http://www.w3.org/2000/svg';
@@ -72,6 +72,7 @@ export function lowerPumpworksMap(
       else if(stop.id==='depths-bench')status='Restore Health and Mana';
       else if(stop.id==='depths-archive')status='Pass west for the stairs';
       else if(stop.id===COLLECTOR_BELL.id)status=next?.collectorClaim?'Optional rematch':'Unlocks after your trophy';
+      else if(stop.id===COLLECTOR_SALVAGE_TRAY.id)status=next?.rematchSalvage?.ready?'1 Scrap ready':next?.collectorClaim?'Earned in rematches':'Unlocks after your trophy';
       else if(award)status=!next?'Checking chest…':next[award.field]?'Collected':award.guard&&!next[award.guard]?
         (award.guard==='crawlerCleared'?'Guarded by the valve crawler':'Guarded by the Collector'):'Optional salvage';
       else if(stop.id==='depths-gallery'&&next&&!next.miteCleared)status='Filter mite territory';

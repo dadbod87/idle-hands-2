@@ -5,7 +5,7 @@ import './mossbank.css';
 type Host={
  body:HTMLElement;open:(title:string)=>void;place:()=>string|undefined;
  walk:(place:SurveyPlace|'mossbank-road')=>void;feedback:(message:string)=>void;
- saved:()=>void;preview?:()=>void;inMossbank:()=>boolean;observationCue:()=>void;
+ saved:()=>void;valley:()=>void;preview?:()=>void;inMossbank:()=>boolean;observationCue:()=>void;
 };
 
 type SurveyRecord=NonNullable<ReturnType<typeof readMossbank>>;
@@ -91,6 +91,7 @@ export function createMossbank(host:Host,storage:Pick<Storage,'getItem'|'setItem
      action('Take the route card','join');
     }else if(state.finished){
      section.append(sample(),line('Your route card is complete. The sample is in your Journal.'));
+     button('Follow the road to Hidden Valley',host.valley);
      next('Visit the sapling beds','mossbank-nursery');
     }else{
      section.append(line(state.windrow||state.flume?'One observation remains.':'Choose either stop first.'));
@@ -144,6 +145,12 @@ export function createMossbank(host:Host,storage:Pick<Storage,'getItem'|'setItem
    reward.prepend(sample());
    entry.append(reward);
   }else entry.append(mark(state));
+  if(state.finished){
+   const valley=document.createElement('button');
+   valley.type='button';valley.className='destination';
+   valley.textContent='Follow the road to Hidden Valley';valley.onclick=host.valley;
+   entry.append(valley);
+  }
   if(state.finished&&host.preview){
    const preview=document.createElement('button');
    preview.type='button';preview.className='destination';

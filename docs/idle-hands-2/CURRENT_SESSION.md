@@ -1,3 +1,7 @@
+# November 30 — connected Hidden Valley road
+
+Use `feat/connected-hidden-valley` and the [ridge road handoff](handoffs/2026-11-30-connected-hidden-valley.md). The earned ridge road out of Mossbank now reaches the illustrated terraces in shared practice. Keep it downstream of the field progression review. The next contained step is a server-owned first graft. Saved previews and databases stay stopped.
+
 # November 30 — staff Ward and Intelligence playtest
 
 Use `feat/staff-ward-pilot` and the [Ward handoff](handoffs/2026-11-30-staff-ward.md). The connected prototype adds the first optional spell and Mana to Lower Pumpworks. Keep it downstream of the expedition, training and armor variants while those checks finish. Saved previews and databases stay stopped.

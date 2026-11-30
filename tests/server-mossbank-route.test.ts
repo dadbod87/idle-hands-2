@@ -5,6 +5,7 @@ import {database,migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
 import {TownStore} from '../server/live-store.ts';
 import {MOSSBANK_ENTRY,MOSSBANK_FRONT,MOSSBANK_INKWOOD_FRONT,MOSSBANK_STOPS} from '../src/game/mossbank-room.ts';
+import {MOSSBANK_VALLEY_FRONT,VALLEY_ENTRY} from '../src/game/hidden-valley-room.ts';
 import {PUMPWORKS_ENTRY} from '../src/game/pumpworks-room.ts';
 import {MOSSBANK_AWARDS,mossbankFromAwards} from '../src/game/mossbank.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
@@ -168,4 +169,120 @@ test('The shared survey grants one private swatch with revision, station and rep
   assert.equal((await store.snapshot('bea')).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
   assert.equal(mossbankFromAwards(removed.snapshot.quest.awarded)?.finished,true);
  }finally{await pool.end();}
+});
+
+test('The shared ridge road uses resident survey rights and fixed checkpoints in both directions',
+ {skip:!target,timeout:18000},async()=>{
+ const pool=await disposablePool();
+ let app:ReturnType<typeof createTownServer>|undefined;
+ const streams:AbortController[]=[];
+ const residents=[{id:'valley-aster',name:'Aster'},{id:'valley-bea',name:'Bea'},{id:'valley-casey',name:'Casey'}];
+ const [aster,bea,casey]=residents.map(person=>person.id) as [string,string,string];
+ let now=Date.UTC(2026,10,30,18),transportAt=0,origin='';
+ const store=new TownStore(pool,{now:()=>now});
+ const road={room:'mossbank',position:MOSSBANK_VALLEY_FRONT} as const;
+ const valley={room:'hidden-valley',position:VALLEY_ENTRY} as const;
+ const cookies=new Map<string,string>();
+ async function post(id:string,path:string,body:unknown){
+  return fetch(origin+'/api/town/'+path,{method:'POST',headers:{
+   Origin:origin,'X-IH2-Schema':TOWN_SCHEMA,'Content-Type':'application/json',Cookie:cookies.get(id)??'',
+  },body:JSON.stringify(body)});
+ }
+ async function start(){
+  app=createTownServer({pool,secret:'isolated-hidden-valley-checkpoint-fixture-key',now:()=>now,
+   transportNow:()=>transportAt+=150,port:0,fixtureResidents:residents});
+  origin='http://127.0.0.1:'+await app.listen();
+  for(const {id} of residents){
+   const reply=await post(id,'login',{fixtureId:id});
+   assert.equal(reply.status,200);
+   cookies.set(id,reply.headers.get('set-cookie')!.split(';',1)[0]!);
+  }
+  return app;
+ }
+ async function connect(id:string){
+  const stream=new AbortController();streams.push(stream);
+  const response=await fetch(origin+'/api/town/events?schema='+TOWN_SCHEMA,{
+   headers:{Cookie:cookies.get(id)!},signal:stream.signal,
+  });
+  assert.equal(response.status,200);
+  const seen:string[][]=[];
+  void (async()=>{
+   const decoder=new TextDecoder();
+   let pending='';
+   for await(const part of response.body!){
+    pending+=decoder.decode(part,{stream:true});
+    let edge:number;
+    while((edge=pending.indexOf('\n\n'))!==-1){
+     const frame=pending.slice(0,edge);
+     pending=pending.slice(edge+2);
+     if(frame.startsWith('event: presence\n'))seen.push(JSON.parse(frame.split('\ndata: ')[1]!).map((peer:{id:string})=>peer.id));
+    }
+   }
+  })().catch(()=>{});
+  return seen;
+ }
+ try{
+  await migrate(pool);
+  await pool.query("update ih2.bridge set contributed=3,phase='open',grandfathered=true where id=1");
+  for(const person of residents){
+   const {workshop}=await store.ensurePlayer(person.id,person.name);
+   if(person.id!==bea){
+    let revision=workshop.revision;
+    for(const [action,stopId] of [
+     ['join','mossbank-mill'],['windrow','mossbank-windrow'],['flume','mossbank-flume'],['finish','mossbank-mill'],
+    ] as const){
+     const feet=MOSSBANK_STOPS.find(stop=>stop.id===stopId)!.point;
+     const result=await store.execute(person.id,{id:person.id+'-'+action,kind:'mossbank-survey',action,expectedRevision:revision},
+      {room:'mossbank',position:feet});
+     assert.equal(result.ok,true,result.message);
+     revision=result.revision;
+    }
+   }
+   await store.savePosition(person.id,road);
+  }
+  const beforeAster=(await store.snapshot(aster)).workshop;
+  const firstApp=await start();
+  const refused=await post(bea,'movement',valley);
+  assert.equal(refused.status,409);
+  assert.match((await refused.json()).message,/Finish Wren’s Mossbank survey/);
+  assert.deepEqual((await store.snapshot(bea)).position,road);
+  const wrong={...valley,position:{x:VALLEY_ENTRY.x+.5,y:VALLEY_ENTRY.y}};
+  assert.equal((await post(aster,'movement',wrong)).status,409);
+  const entry=await post(aster,'movement',valley);
+  assert.equal(entry.status,200);
+  assert.deepEqual((await entry.json()).position,valley);
+  assert.deepEqual((await store.snapshot(aster)).position,valley);
+  const asterPresence=await connect(aster);
+  await connect(bea);
+  const alone=await post(aster,'wave',{});
+  assert.equal(alone.status,409);
+  assert.match((await alone.json()).message,/another resident in Hidden Valley/);
+  assert.equal((await post(casey,'movement',valley)).status,200);
+  const caseyPresence=await connect(casey);
+  assert.equal((await post(aster,'wave',{})).status,200);
+  for(let i=0;i<20&&!asterPresence.some(state=>state.length);i++)
+   await new Promise(resolve=>setTimeout(resolve,30));
+  assert.deepEqual(asterPresence.at(-1),[casey]);
+
+  for(const controller of streams)controller.abort();
+  await firstApp.close();
+  app=undefined;
+  await start();
+  assert.deepEqual((await store.snapshot(aster)).position,valley);
+  assert.deepEqual((await store.snapshot(casey)).position,valley);
+  assert.equal((await post(aster,'movement',road)).status,409);
+  now+=250;
+  const nearExit={room:'hidden-valley',position:{x:4.05,y:35.5}};
+  assert.equal((await post(aster,'movement',nearExit)).status,200);
+  const returnTrip=await post(aster,'movement',road);
+  assert.equal(returnTrip.status,200);
+  assert.deepEqual((await returnTrip.json()).position,road);
+  assert.deepEqual((await store.snapshot(aster)).position,road);
+  assert.deepEqual((await store.snapshot(aster)).workshop,beforeAster);
+  assert.ok(caseyPresence.every(names=>!names.includes(bea)));
+ }finally{
+  for(const controller of streams)controller.abort();
+  await app?.close();
+  await pool.end();
+ }
 });

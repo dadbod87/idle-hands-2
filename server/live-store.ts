@@ -106,9 +106,10 @@ function canonical(value: unknown): string {
 }
 function hash(value: unknown): string { return createHash('sha256').update(canonical(value)).digest('hex'); }
 export function isHome(room:Room):boolean{return room==='home'||room==='home-expanded';}
-function validPosition(value:TownPosition):boolean{return !!worlds[value.room]&&canStand(value.room,value.position,(isFieldRoute(value.room)||value.room==='lodging')?worlds[value.room]:undefined)&&positionContextValid(value);}
+function validPosition(value:TownPosition):boolean{return !!worlds[value.room]&&canStand(value.room,value.position,(isFieldRoute(value.room)||value.room==='lodging'||value.room==='hidden-valley')?worlds[value.room]:undefined)&&positionContextValid(value);}
 export function canonicalHomePosition(value:TownPosition,plots:TownPlot[],options?:{allowFirstAidRoom:boolean}):TownPosition{
- if(!positionContextValid(value)||value.room==='lodging'&&(!options?.allowFirstAidRoom||!validPosition(value)))throw new Error('Invalid durable room context.');
+ if(!positionContextValid(value)||value.room==='lodging'&&!options?.allowFirstAidRoom||
+   (value.room==='lodging'||value.room==='hidden-valley')&&!validPosition(value))throw new Error('Invalid durable room context.');
  if(value.room==='neighborhood'&&!districtExists(value.districtId!,plots))throw new Error('Unknown durable neighborhood.');
  if(!isHome(value.room))return value;
  const plot=plots.find(p=>p.id===value.homePlotId);
@@ -133,6 +134,7 @@ export function seasonKey(now: number): string {
 /** Trusted server boundary only. Caller authenticates synthetic identity and validates movement/rate before execute. */
 export class GlasshouseClosed extends Error {}
 export class MossbankClosed extends Error {}
+export class HiddenValleyClosed extends Error {}
 
 export class TownStore {
   readonly pool: Pool;
@@ -161,6 +163,12 @@ export class TownStore {
     if((position.room==='trail'||position.room==='mossbank')&&(await this.snapshot(id)).bridge.phase!=='open'){
       if(position.room==='mossbank')throw new MossbankClosed('The restored Inkwood bridge leads to Mossbank.');
       throw new Error('The trail is not open.');
+    }
+    if(position.room==='hidden-valley'){
+      const {rows}=await this.pool.query(`select phase='open' and exists(
+        select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2
+      ) as allowed from ih2.bridge where id=1`,[id,MOSSBANK_AWARDS.finish]);
+      if(rows[0]?.allowed!==true)throw new HiddenValleyClosed('Finish Wren’s Mossbank survey before taking the ridge road.');
     }
     if(position.room==='glasshouse'&&!(await this.glasshouseOpen()))throw new GlasshouseClosed('The Glasshouse is still closed.');
     if(isHome(position.room)){const plot=(await this.pool.query('select level from ih2.plots where id=$1',[position.homePlotId])).rows[0];if(!plot||(plot.level===2?'home-expanded':'home')!==position.room)throw new Error('Home instance is not valid.');}

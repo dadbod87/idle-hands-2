@@ -33,10 +33,11 @@ export class Session {
   private readonly squareLayout?: World;
   readonly recoveredLodgingFootprint: boolean = false;
   private extraSquareStops?:readonly Stop[];
-  private mossbankLocalStops:readonly Stop[]=MOSSBANK_STOPS;
+  private mossbankValleyStops:readonly Stop[]|undefined;
   sharedPumpworks=false;
   private readonly sharedFieldStops = [...worlds.pumpworks.stops,DEPTHS_HATCH];
   private permitsPracticeRoom(room:Room){
+    if(room==='hidden-valley')return this.hasLodging||!!this.mossbankValleyStops;
     return isLowerRoom(room) ? this.sharedPumpworks : this.hasLodging || (room==='pumpworks'||room==='lodging')&&this.sharedPumpworks;
   }
   get hasLodging(): boolean { return !!this.squareLayout; }
@@ -64,7 +65,7 @@ export class Session {
   get stops(): readonly Stop[] {
     if(this.room==='square')return this.squareStops;
     if(this.room==='workshop')return this.workshopStops;
-    if(this.room==='mossbank'&&this.hasLodging)return this.mossbankLocalStops;
+    if(this.room==='mossbank')return this.mossbankValleyStops??(this.hasLodging?MOSSBANK_STOPS:worlds.mossbank.stops);
     if(this.room==='home'||this.room==='home-expanded')return this.homeStops[this.room];
     if(this.room==='lodging'&&!this.hasLodging&&this.sharedPumpworks)return SHARED_FIRST_AID_STOPS;
     if(this.room==='pumpworks'&&this.sharedPumpworks)return this.sharedFieldStops;
@@ -77,8 +78,9 @@ export class Session {
     if(!shown&&this.pendingStop===WORKSHOP_PRINT_STOP.id)this.stop();
   }
   setHiddenValleyRoad(open:boolean){
-    if(!this.hasLodging||open===(this.mossbankLocalStops!==MOSSBANK_STOPS))return;
-    this.mossbankLocalStops=open?[...MOSSBANK_STOPS,MOSSBANK_VALLEY_ROAD]:MOSSBANK_STOPS;
+    if(open===!!this.mossbankValleyStops)return;
+    const stops=this.hasLodging?MOSSBANK_STOPS:worlds.mossbank.stops;
+    this.mossbankValleyStops=open?[...stops,MOSSBANK_VALLEY_ROAD]:undefined;
     if(!open&&this.pendingStop===MOSSBANK_VALLEY_ROAD.id)this.stop();
   }
   setSquareStops(extra?:readonly Stop[]){

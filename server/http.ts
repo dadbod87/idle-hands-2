@@ -55,6 +55,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
   for(const plot of snapshot.plots)if(plot.id!==visiblePlotId){
    if(plot.keepsake!==undefined)delete plot.keepsake;
    if(plot.wallDisplay!==undefined)delete plot.wallDisplay;
+   if(plot.workroomDisplay!==undefined)delete plot.workroomDisplay;
    if(plot.windowsillPlant!==undefined)delete plot.windowsillPlant;
    if(plot.windowsillStriped!==undefined)delete plot.windowsillStriped;
   }

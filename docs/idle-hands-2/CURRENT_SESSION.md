@@ -1,3 +1,7 @@
+# November 30 — nearby field gear
+
+Use `feat/nearby-field-gear` and the [nearby field gear handoff](handoffs/2026-11-30-nearby-field-gear.md). Nearby outfits show confirmed equipped weapons and refresh when they are packed. Saved previews and databases stay stopped. Exact hosted checking remains pending.
+
 # November 30 — Pumpworks lost property
 
 Use `feat/pumpworks-lost-property` and the [lost-property handoff](handoffs/2026-11-30-lost-property.md). A dropped Upper Pumpworks satchel has a thirty-minute recovery window. The dry bench can replace it once that window ends. Saved previews and databases stay stopped. Hosted acceptance is pending.

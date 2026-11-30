@@ -283,6 +283,7 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await shot('collector-rematch-bell');
     await tap('Ring for rematch');
     await expect.poll(effectFrames).toEqual([3859]);
+    await expect(button('Inspect bell')).toBeEnabled();
     await expect(page.locator('#depths-controls [role=status]')).toHaveText('Enter the chamber');
     expect((await view(page))?.enemy).toBeNull();
     await walk({x:34.6,y:14});

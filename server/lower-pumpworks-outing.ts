@@ -78,8 +78,8 @@ export class LowerWorksOuting {
     const {room,enemy,weapon}=outing;
     if(!room||!enemy||outing.draw)return;
     if(!weapon)return 'unarmed';
-    if(enemy.id==='collector'&&(enemy.phase!=='opening'||outing.counterUsed))return 'closed';
     if(now<outing.strikeAt)return 'resetting';
+    if(enemy.id==='collector'&&(enemy.phase!=='opening'||outing.counterUsed))return 'closed';
     return lowerStrikeContact(room,enemy,feet,weapon,outing.marks);
   }
   due(outing:Outing,now:number){

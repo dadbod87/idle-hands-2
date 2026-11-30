@@ -1,3 +1,7 @@
+# November 30 — show when a weapon is ready again
+
+The Lower Pumpworks attack button shows attack recovery without shifting the combat controls. The next available strike follows the existing server timing.
+
 # November 30 — make outfit items recognizable
 
 The Trail kerchief has a cloth icon that follows its saved dye, tie and trim. Wear or pack a saved kerchief without reopening its dye controls. Café and post rewards open their item directly in the Bag.

@@ -65,7 +65,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   }
   function attack(action:'strike'|'brace'|'ward'){
     const active=view();
-    if(!active?.encounter||action==='strike'&&!active.weapon)return;
+    if(!active?.encounter||action==='strike'&&(!active.weapon||active.drawUntil||active.strikeCue==='resetting'))return;
     if(action==='ward'&&(active.weapon!=='staff'||ward.disabled))return;
     return perform({id:crypto.randomUUID(),kind:'combat',encounter:active.encounter,turn:active.turn,action});
   }
@@ -129,7 +129,11 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       ready?(active.room==='pumpworks-sluice'?'Collector defeated':'Filter mite down'):'Explore the passage');
     const label=active?.weapon==='bow'?'Shoot':active?.weapon==='staff'?'Cast':'Strike';
     if(strike.firstChild?.textContent!==label&&strike.firstChild)strike.firstChild.textContent=label;
-    strike.disabled=working||!allowed||!phase||!active?.weapon||!!active.drawUntil;
+    const resetting=strikeCue==='resetting';
+    strike.toggleAttribute('data-weapon-resetting',resetting);
+    if(resetting)strike.setAttribute('aria-description','Weapon recovering');
+    else strike.removeAttribute('aria-description');
+    strike.disabled=working||!allowed||!phase||!active?.weapon||!!active.drawUntil||resetting;
     brace.disabled=working||!allowed||!phase;
     const hasOrchardSnack=!active?.oatcake&&(active?.orchardSnacks??0)>0;
     const wait=active&&hasOrchardSnack?orchardSnackRemaining(active.progress,active.serverAt):0;

@@ -531,18 +531,31 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     page.on('request',request=>{
       if(request.method()==='POST'&&request.url().endsWith('/api/town/depths')&&request.postDataJSON()?.action==='strike')strikes++;
     });
+    const resetProbe=await button('Strike').evaluateHandle(control=>({seen:new Promise<void>(resolve=>{
+      const watch=new MutationObserver(()=>{
+        if(!control.hasAttribute('data-weapon-resetting'))return;
+        watch.disconnect();
+        control.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true,cancelable:true}));
+        resolve();
+      });
+      watch.observe(control,{attributes:true,attributeFilter:['data-weapon-resetting']});
+    })}));
     await button('Strike').evaluate(control=>{
       const options={bubbles:true,cancelable:true,pointerId:11,pointerType:'touch',isPrimary:false};
       control.dispatchEvent(new PointerEvent('pointerdown',options));
       control.dispatchEvent(new PointerEvent('click',options));
     });
     await expect.poll(async()=>(await view(page))?.enemy?.health,{intervals:[30]}).toBe(2);
-    expect(strikes).toBe(1);
+    await resetProbe.evaluate(result=>result.seen);
+    await resetProbe.dispose();
     await expect.poll(async()=>(await view(page))?.impact,{intervals:[25]}).toMatchObject({kind:'strike',weapon:'blade'});
     await page.screenshot({path:info.outputPath('clearing-blade-counter.png')});
-    await page.waitForTimeout(450);
+    await expect(button('Strike')).toBeEnabled();
+    expect(strikes).toBe(1);
     await tap('Strike');
     await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);
+    expect(strikes).toBe(2);
     await expect(page.locator('#feedback')).toContainText('Bladework +2');
     await page.reload();
     await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);

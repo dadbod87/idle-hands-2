@@ -59,7 +59,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   }
   function eat(){
     const active=view();
-    if(!active?.oatcake||active.progress.health>=FIELD_HEALTH)return;
+    if(!active?.oatcake||active.progress.health>=(active.maxHealth??FIELD_HEALTH))return;
     return perform({id:crypto.randomUUID(),kind:'eat'});
   }
   function paint(show:boolean){
@@ -68,8 +68,9 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const active=view(),allowed=canAct(),phase=active?.enemy?.phase;
     if(painted===active&&paintedPending===working&&paintedAllowed===allowed)return;
     painted=active;paintedPending=working;paintedAllowed=allowed;
-    const current=active?.progress.health;
-    say(health,current==null?'Health —':'Health '+current+' / '+FIELD_HEALTH);
+    const current=active?.progress.health,maxHealth=active?.maxHealth??FIELD_HEALTH;
+    say(health,current==null?'Health —':'Health '+current+' / '+maxHealth);
+    if(meter.max!==maxHealth)meter.max=maxHealth;
     if(current==null)meter.removeAttribute('value');else if(meter.value!==current)meter.value=current;
     if(root.dataset.phase!==(phase??'safe'))root.dataset.phase=phase??'safe';
     const enemy=active?.enemy;
@@ -101,8 +102,8 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(strike.firstChild?.textContent!==label&&strike.firstChild)strike.firstChild.textContent=label;
     strike.disabled=working||!allowed||!phase||!active?.weapon||!!active.drawUntil;
     brace.disabled=working||!allowed||!phase;
-    oatcake.disabled=working||!allowed||!active?.oatcake||active.progress.health>=FIELD_HEALTH;
-    const note=!active?.oatcake?'No oatcake in the field satchel':active.progress.health>=FIELD_HEALTH?
+    oatcake.disabled=working||!allowed||!active?.oatcake||active.progress.health>=(active.maxHealth??FIELD_HEALTH);
+    const note=!active?.oatcake?'No oatcake in the field satchel':active.progress.health>=(active.maxHealth??FIELD_HEALTH)?
       'Available when injured':'Restore up to '+OATCAKE_HEAL+' health';
     if(oatcake.title!==note)oatcake.title=note;
   }

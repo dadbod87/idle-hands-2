@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {TRAINING_ACTIONS} from './adventurer-attributes.ts';
 import {VEST_FINISHES} from './field-appearance.ts';
 import type {BowDraw,BowTrace,RodSweep,StaffPulse} from './field-weapons.ts';
 import type {FieldImpact,HopperMotion} from './pumpworks-chase.ts';
@@ -10,7 +11,7 @@ const id=z.uuid();
 const stationAction=z.union([
  z.enum(['issue','borrow-bow','borrow-staff','borrow-vest','equip','pack','equip-bow','pack-bow',
   'equip-staff','pack-staff','borrow-blade','equip-blade','pack-blade','equip-vest','pack-vest','oatcake','rest','rematch','wake','recover','replace-satchel','report',
-  'start-forge','collect-forge','start-stamp','collect-stamp','equip-riveted','pack-riveted']),
+  'start-forge','collect-forge','start-stamp','collect-stamp','equip-riveted','pack-riveted',...TRAINING_ACTIONS]),
  z.object({armor:z.enum(['padded','riveted']),finish:z.enum(VEST_FINISHES)}).strict(),
 ]);
 const actionBase={id,revision:z.number().int().min(0).max(100000)};

@@ -223,3 +223,5 @@
 .bag-nursery-keepsake img { width:48px; height:48px; object-fit:contain; }
 #panel-body .bag-nursery-keepsake p { margin:0; font-size:.84em; }
 .bag-nursery-keepsake .destination { grid-column:1 / -1; margin:0; min-height:44px; }
+
+[data-field-training] > [hidden] { display: none; }

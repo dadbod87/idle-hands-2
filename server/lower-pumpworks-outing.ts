@@ -1,5 +1,6 @@
+import {trainingHealth,weaponRecovery,type TrainingAllocation} from '../src/game/adventurer-attributes.ts';
 import {randomUUID} from 'node:crypto';
-import {equippedArmor, FIELD_HEALTH, OATCAKE_HEAL} from '../src/game/pumpworks.ts';
+import {equippedArmor, OATCAKE_HEAL} from '../src/game/pumpworks.ts';
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
 import {COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import {advanceLowerEnemy, clearedField, distance, enemiesIn, insideTerritory, LOWER_ENEMIES, LOWER_LOOT,
@@ -14,7 +15,7 @@ import type {LowerWorksStore} from './lower-pumpworks-store.ts';
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
-  weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean;
+  weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean; training?:TrainingAllocation;
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
   impact:LowerView['impact']; returnTo:Point|null; last?:Attempt;
@@ -46,11 +47,12 @@ export class LowerWorksOuting {
     const weapon=equippedFieldWeapon(gear);
     const outing:Outing={
       progress:previous?.progress??await this.store.load(playerId),room,at:now,sentAt:-Infinity,
-      weapon,armor:equippedArmor(gear)?1:0,marks:weapon?gear.weaponPractice?.[weapon]??0:0,
+      weapon,armor:equippedArmor(gear)?1:0,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
       oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
       enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,draw:null,drawResult:null,impact:null,returnTo:null,
       challenge:{token:randomUUID(),status:'available'},
     };
+    if(outing.progress.health>trainingHealth(outing.training))throw Error('Saved dungeon Health exceeds the confirmed allocation.');
     if(room)this.outings.set(playerId,outing);
     return outing;
   }
@@ -58,7 +60,7 @@ export class LowerWorksOuting {
     const strikeCue=this.strikeCue(outing,feet,now);
     return {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
-      room:outing.room,progress:outing.progress,weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
+      room:outing.room,progress:outing.progress,maxHealth:trainingHealth(outing.training),weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
       ...(strikeCue?{strikeCue}:{}),
       ...(outing.room===LOWER_ROOMS[1]&&outing.progress.collectorClaim?{collectorChallenge:{...outing.challenge}}:{}),
       encounter:outing.encounter,turn:outing.turn,collectorCounterUsed:outing.enemy?.id==='collector'&&outing.counterUsed,drawUntil:outing.draw?.until??null,
@@ -160,7 +162,7 @@ export class LowerWorksOuting {
         outing.draw=null;
         if(left<=0){
           const wake={room:LOWER_ROOMS[0],position:START};
-          outing.progress=(await this.store.advance(playerId,outing.progress,{health:FIELD_HEALTH},{position:wake}))!.progress;
+          outing.progress=(await this.store.advance(playerId,outing.progress,{health:trainingHealth(outing.training)},{position:wake}))!.progress;
           this.end(outing);outing.room=LOWER_ROOMS[0];outing.returnTo=START;
           return outing;
         }
@@ -196,8 +198,8 @@ export class LowerWorksOuting {
       if(position.room!==LOWER_ROOMS[0]||distance(position.position,LANDING_BENCH.point)>1.4||
         !clearSegment(LOWER_ROOMS[0],position.position,LANDING_BENCH.point,LOWER_WORLDS[LOWER_ROOMS[0]]))
         return reply(false,'Walk to the lamplit bench before resting.');
-      if(outing.progress.health===FIELD_HEALTH)return reply(true,'Your health is already full.');
-      outing.progress=(await this.store.advance(playerId,outing.progress,{health:FIELD_HEALTH}))!.progress;
+      if(outing.progress.health===trainingHealth(outing.training))return reply(true,'Your health is already full.');
+      outing.progress=(await this.store.advance(playerId,outing.progress,{health:trainingHealth(outing.training)}))!.progress;
       return reply(true,'Rested · health restored.');
     }
     if(input.kind==='ring-collector-bell'){
@@ -223,9 +225,9 @@ export class LowerWorksOuting {
         return reply(false,'That request belongs to a chest.');
       if(!connected||!outing.room)return reply(false,'Enter the lower works to use this field ration.');
       const before=outing.progress.health;
-      if(before===FIELD_HEALTH)return reply(false,'Your health is already full.');
+      if(before===trainingHealth(outing.training))return reply(false,'Your health is already full.');
       if(!outing.oatcake)return reply(false,'There is no oatcake in your field satchel.');
-      const health=Math.min(FIELD_HEALTH,before+OATCAKE_HEAL);
+      const health=Math.min(trainingHealth(outing.training),before+OATCAKE_HEAL);
       const saved=await this.store.advance(playerId,outing.progress,{health,oatcakeReceipt:input.id},{eat:true});
       if(!saved)return reply(false,'There is no oatcake left in your field satchel.');
       outing.progress=saved.progress;
@@ -256,7 +258,7 @@ export class LowerWorksOuting {
     const weapon=outing.weapon;
     if(!weapon)return finish(false,'Equip a field weapon at the survey locker before heading down.');
     if(now<outing.strikeAt||outing.draw)return finish(false,'Your weapon is still recovering.');
-    outing.strikeAt=now+Math.ceil(FIELD_WEAPONS[weapon].cooldown*1000);
+    outing.strikeAt=now+weaponRecovery(FIELD_WEAPONS[weapon].cooldown,outing.training);
     if(weapon==='bow'){
       outing.drawResult=null;
       outing.draw={id:input.id,from:position.position,until:now+Math.round(BOW_DRAW_SECONDS*1000)};

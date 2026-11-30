@@ -1,5 +1,8 @@
 import type {Pool,PoolClient} from 'pg';
 import {z} from 'zod';
+import {isTrainingAction,trainingHealth,trainingPoints} from '../src/game/adventurer-attributes.ts';
+import {loadWorkshop} from '../src/game/live-workshop.ts';
+import {lowerProgressSchema} from '../src/game/lower-pumpworks.ts';
 import {applyPumpworks,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
 import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
 import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
@@ -60,26 +63,62 @@ export class FieldStore {
  }
 
  async apply(id:string,current:FieldRecord,action:PumpworksAction,place:PumpworksPlace,now:number,receipt?:Omit<FieldReceipt,'message'>){
-  const applied=applyPumpworks(current.state,action,place,now);
-  if(!applied.ok)return applied;
-  const {state,message}=applied;
-  const receipts=receipt?[...current.receipts,{...receipt,message}].slice(-24):current.receipts;
-  const encoded=JSON.stringify(pumpworksRecordSchema.parse(state));
-  const save=current.saved
-   ?'update ih2.field_outings set state=$2,receipts=$3 where player_id=$1 and (state->>\'revision\')::int=$4'
-   :'insert into ih2.field_outings(player_id,state,receipts) values($1,$2,$3) on conflict do nothing';
-  const values=[id,encoded,JSON.stringify(receipts),...(current.saved?[current.state.revision]:[])];
-  if(applied.returnToBed){
-   const db=await this.pool.connect();
-   try{
-    await db.query('begin');
-    if(!(await db.query(save,values)).rowCount)throw new FieldWriteConflict();
-    if(!(await db.query("update ih2.players set position=$2,updated_at=now() where id=$1 and position->>'room'='pumpworks'",
-      [id,FIRST_AID_CHECKPOINT])).rowCount)throw new FieldWriteConflict();
-    await db.query('commit');
-   }catch(error){await db.query('rollback');throw error;}finally{db.release();}
-  }else if(!(await this.pool.query(save,values)).rowCount)throw new FieldWriteConflict();
-  return {...applied,record:{state,receipts,saved:true}};
+  const training=isTrainingAction(action);
+  const initial=training?null:applyPumpworks(current.state,action,place,now);
+  if(initial&&!initial.ok)return initial;
+  const client=training||initial?.returnToBed?await this.pool.connect():null;
+  const db=client??this.pool;
+  try{
+   let earnedTraining=0;
+   if(client){
+    await client.query('begin');
+    // All mutations which also need the resident row take that lock first.
+    const {rows}=await client.query('select position,workshop from ih2.players where id=$1 for update',[id]);
+    const resident=rows[0];
+    const requiredRoom=training?'workshop':'pumpworks';
+    if(resident?.position?.room!==requiredRoom)throw new FieldWriteConflict();
+    if(training){
+     const workshop=loadWorkshop(resident.workshop,now);
+     if(workshop.recovered)throw new FieldWriteConflict();
+     earnedTraining=trainingPoints(current.state.reported,workshop.state.commission.completedAt!==null);
+    }
+   }
+   const applied=initial??applyPumpworks(current.state,action,place,now,earnedTraining);
+   if(!applied.ok){
+    if(client)await client.query('rollback');
+    return applied;
+   }
+   const {state,message}=applied;
+   const receipts=receipt?[...current.receipts,{...receipt,message}].slice(-24):current.receipts;
+   const encoded=JSON.stringify(pumpworksRecordSchema.parse(state));
+   const save=current.saved
+    ?'update ih2.field_outings set state=$2,receipts=$3 where player_id=$1 and (state->>\'revision\')::int=$4'
+    :'insert into ih2.field_outings(player_id,state,receipts) values($1,$2,$3) on conflict do nothing';
+   const values=[id,encoded,JSON.stringify(receipts),...(current.saved?[current.state.revision]:[])];
+   if(!(await db.query(save,values)).rowCount)throw new FieldWriteConflict();
+   if(client&&applied.returnToBed){
+    if(!(await client.query('update ih2.players set position=$2,updated_at=now() where id=$1',[id,FIRST_AID_CHECKPOINT])).rowCount)
+     throw new FieldWriteConflict();
+   }
+   if(client&&trainingHealth(state.training)<trainingHealth(current.state.training)){
+    const progressRow=(await client.query(
+     'select progress from ih2.lower_pumpworks_outings where player_id=$1 for update',[id],
+    )).rows[0];
+    const maxHealth=trainingHealth(state.training);
+    if(progressRow){
+     const previous=lowerProgressSchema.parse(progressRow.progress);
+     if(previous.health>maxHealth){
+      const next=lowerProgressSchema.parse({...previous,health:maxHealth,revision:previous.revision+1});
+      await client.query('update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1',[id,next]);
+     }
+    }
+   }
+   if(client)await client.query('commit');
+   return {...applied,record:{state,receipts,saved:true}};
+  }catch(error){
+   if(client)await client.query('rollback');
+   throw error;
+  }finally{client?.release();}
  }
 }
 

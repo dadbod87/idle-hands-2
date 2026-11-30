@@ -1,3 +1,4 @@
+import {trainingHealth} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
 import {learnedCounter,learnedReach,MAX_WEAPON_RANK,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
@@ -7,7 +8,7 @@ import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_F
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
- fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,FIELD_HEALTH,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
+ fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
  type PumpworksAction,type PumpworksPlace,
 } from '../game/pumpworks.ts';
 import {
@@ -363,7 +364,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    if(!next)return;
    draw=null;
    hopper=next;
-  }else if(state.fight&&action==='eat'&&state.oatcake==='packed'&&state.satchel==='carried'&&state.health<FIELD_HEALTH&&hopperLeash(context.position)){
+  }else if(state.fight&&action==='eat'&&state.oatcake==='packed'&&state.satchel==='carried'&&state.health<trainingHealth(state.training)&&hopperLeash(context.position)){
    draw=null;
    void combatAction('eat');
   }
@@ -444,7 +445,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const practice=!!state&&!state.fight&&!state.recovering&&!!weapon&&inPracticeReach(position,weapon);
   const strikeDisabled=unavailable||!!draw||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
   const braceDisabled=disabled||hopper.braceCooldown>0;
-  const eatDisabled=disabled||state?.oatcake!=='packed'||state?.satchel!=='carried'||state.health===FIELD_HEALTH;
+  const eatDisabled=disabled||state?.oatcake!=='packed'||state?.satchel!=='carried'||state.health===trainingHealth(state.training);
   const text=state?.cleared?'Cleared':hopper.phase==='windup'?(hopper.pattern==='splash'?'Splash coming':'Lunge coming'):
    hopper.phase==='charge'?(hopper.pattern==='splash'?'Splashing':'Lunging'):
    hopper.phase==='recover'?(hopperOpen(hopper)?'Open to strike':'Recovering'):hopper.phase==='chase'?'Chasing':'Cross the bridge';
@@ -594,14 +595,14 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      panel.append(button('Open Bag',host.equipment));
     }
    }else if(place==='bench'||place==='bed'){
-    panel.append(meter('Your health',state.health,FIELD_HEALTH));
+    panel.append(meter('Your health',state.health,trainingHealth(state.training)));
     if(state.recovering){
      panel.append(paragraph(remote?(place==='bed'?'You’re in the workshop’s spare room. Get up when you’re ready.':'First aid brought you to the dry bench. Recover here before walking back.'):'You’re back in Ledgerwick. Get up when you’re ready.'));
      add('Get up and recover','wake');
     }else if(place==='bench'&&state.reported&&state.cleared){
      panel.append(paragraph('Start at full health. Your inspection seal stays earned.'));
      add('Start a rematch','rematch');
-    }else if(state.health<FIELD_HEALTH||state.fight){
+    }else if(state.health<trainingHealth(state.training)||state.fight){
      panel.append(paragraph('Rest here to restore health and reset an unfinished encounter.'));
      add('Rest and restore health','rest');
     }else panel.append(paragraph('You’re rested.'));
@@ -875,11 +876,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   host.hud.hidden=!visible||!state;
   if(host.hud.hidden||!state)return;
   const armor=field?fieldArmor(state):0;
-  const key=state.health+':'+armor;
+  const key=state.health+':'+trainingHealth(state.training)+':'+armor;
   if(host.hud.dataset.readout!==key){
    host.hud.dataset.readout=key;
    host.hud.dataset.health=String(state.health);
-   host.hud.replaceChildren(meter('Health',state.health,FIELD_HEALTH));
+   host.hud.replaceChildren(meter('Health',state.health,trainingHealth(state.training)));
    if(armor){
     const text=document.createElement('span');
     text.className='pump-armor';text.textContent='Armor '+armor;

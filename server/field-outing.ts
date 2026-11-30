@@ -1,15 +1,16 @@
+import {isTrainingAction,trainingHealth,weaponRecovery} from '../src/game/adventurer-attributes.ts';
 import {LODGING_BEDSIDE,LODGING_ROOM} from '../src/game/lodging.ts';
 import {randomUUID} from 'node:crypto';
 import {FieldStore,type FieldRecord,type FieldReceipt} from './field-store.ts';
 import type {TownPosition} from './live-store.ts';
 import {FIRST_AID_CHECKPOINT,type FieldRecoveryCheckpoint,type SharedFieldAction,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../src/game/shared-field.ts';
-import {applyPumpworks,FIELD_HEALTH,type PumpworksAction,type PumpworksPlace} from '../src/game/pumpworks.ts';
+import {type PumpworksAction,type PumpworksPlace} from '../src/game/pumpworks.ts';
 import {FORGE_STOP,PRACTICE_BELL,PUMPWORKS_ROOM,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
 import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,equippedFieldWeapon,FIELD_WEAPONS,ROD_SWEEP_MS,STAFF_PULSE_MS,
  type BowDraw,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {braceForHopper,FIELD_IMPACT_MS,freshHopper,hopperLeash,hopperNotices,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingFieldWeapon} from '../src/game/pumpworks-chase.ts';
 import {learnedReach} from '../src/game/weapon-practice.ts';
-import {clearSegment,type Point} from '../src/game/world.ts';
+import {clearSegment,worlds,type Point} from '../src/game/world.ts';
 
 const sharedTiming={windupSeconds:1.3,restSeconds:1.3};
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -31,8 +32,11 @@ type Run={
  shot:SharedFieldView['shot'];sweep:SharedFieldView['sweep'];pulse:SharedFieldView['pulse'];
  practiceAt:number;message:string;
 };
+const trainingBench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
 const where=(input:SharedFieldAction,position:TownPosition):PumpworksPlace|null=>{
  if(typeof input==='object')return 'elsewhere';
+ if(isTrainingAction(input))return position.room==='workshop'&&distance(position.position,trainingBench.point)<=1.4&&
+  clearSegment('workshop',position.position,trainingBench.point,worlds.workshop)?'training':null;
  if(input==='wake'&&position.room==='lodging'){
   return distance(position.position,LODGING_BEDSIDE)<=1.4&&
    clearSegment('lodging',position.position,LODGING_BEDSIDE,LODGING_ROOM)?'bed':null;
@@ -166,10 +170,10 @@ export class SharedField {
   const to={x:point.x+(target.x-point.x)*scale,y:point.y+(target.y-point.y)*scale};
   if(practice){
    run.message='The practice bell rang.';
-   run.practiceAt=now+Math.ceil(profile.cooldown*1000);
+   run.practiceAt=now+weaponRecovery(profile.cooldown,run.record.state.training);
    run.impact={kind:'bell',point:target,until:now+FIELD_IMPACT_MS};
   }else{
-   const swing=swingFieldWeapon(run.hopper,point,weapon,marks);
+   const swing=swingFieldWeapon(run.hopper,point,weapon,marks,run.record.state.training);
    if(!swing)return false;
    if(swing.hit){
     const result=await this.commit(id,run,swing.hit,'arena',now,receipt);
@@ -219,7 +223,7 @@ export class SharedField {
    run.draw=null;run.hopper=motion;return remember(true,'Braced.');
   }
   if(input.action==='eat'){
-   if(!state.fight||!hopperLeash(point)||state.health>=FIELD_HEALTH)return remember(false,'Save your oatcake for a hurt resident in the chamber.');
+   if(!state.fight||!hopperLeash(point)||state.health>=trainingHealth(state.training))return remember(false,'Save your oatcake for a hurt resident in the chamber.');
    const healed=await this.commit(id,run,'eat','arena',now,receipt);
    if(healed.ok){run.draw=null;run.impact={kind:'heal',point,until:now+FIELD_IMPACT_MS};}
    return remember(healed.ok,healed.message);

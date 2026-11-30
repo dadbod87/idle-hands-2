@@ -1,3 +1,4 @@
+import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,trainingAllocationSchema,trainingHealth,untrained,type TrainingAction} from './adventurer-attributes.ts';
 import {beginFinishing,finishingOrderSchema,finishingReady,tradeRank} from './trade-practice.ts';
 import {FORGE_ORDER_MS,forgeOrderSchema,forgeReady} from './forge-order.ts';
 import {z} from 'zod';
@@ -7,7 +8,7 @@ import {equippedFieldWeapon,FIELD_WEAPON_IDS,FIELD_WEAPONS,wieldWeapon} from './
 import {learnedCounter,MAX_WEAPON_RANK,practiceGain,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from './weapon-practice.ts';
 
 const practiceMarks=z.number().int().min(0).max(WEAPON_RANK_MARKS[MAX_WEAPON_RANK]!);
-export const FIELD_HEALTH=8;
+export const FIELD_HEALTH=BASE_FIELD_HEALTH;
 export const OATCAKE_HEAL=3;
 export const SATCHEL_RECOVERY_MS=30*60_000;
 export const PADDED_VEST_ARMOR=1;
@@ -16,7 +17,8 @@ export const PUMPWORKS_KEY='ih2:pumpworks:v1';
 export const pumpworksRecordSchema=z.object({
  version:z.literal(1),
  revision:z.number().int().min(0).max(100000),
- health:z.number().int().min(0).max(FIELD_HEALTH),
+ health:z.number().int().min(0).max(MAX_FIELD_HEALTH),
+ training:trainingAllocationSchema.optional(),
  rod:z.enum(['unissued','packed','equipped']),
  bow:z.enum(['unissued','packed','equipped']).default('unissued'),
  staff:z.enum(['unissued','packed','equipped']).default('unissued'),
@@ -41,7 +43,7 @@ export const pumpworksRecordSchema=z.object({
  reported:z.boolean(),
  rematch:z.boolean().default(false),
 }).strict().superRefine((state,ctx)=>{
- if(state.recovering!==(state.health===0)
+ if(state.health>trainingHealth(state.training)||state.recovering!==(state.health===0)
     ||state.rematch!==(state.reported&&!state.cleared)
     ||state.fight&&(state.recovering||state.cleared)
     ||state.stamp!==undefined&&(!state.forge||state.forge.phase==='working'||state.stamp.startedAt<state.forge.readyAt)
@@ -64,8 +66,8 @@ export const pumpworksRecordSchema=z.object({
  }
 });
 export type PumpworksState=z.infer<typeof pumpworksRecordSchema>;
-export type PumpworksAction=ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
-export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'elsewhere';
+export type PumpworksAction=TrainingAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
 export const freshPumpworks=():PumpworksState=>({
@@ -90,13 +92,20 @@ export function satchelExpired(state:PumpworksState,now:number){
  return state.satchel==='at-pump'&&state.satchelRecoverBy!==undefined&&now>=state.satchelRecoverBy;
 }
 
-export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now()):Result{
+export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),earnedTraining=0):Result{
  const refuse=(message:string):Result=>({ok:false,message});
  const accept=(changes:Partial<PumpworksState>,message:string,returnToBed?:true):Result=>({
   ok:true,state:{...state,...changes,revision:state.revision+1},message,...(returnToBed?{returnToBed}:{}),
  });
  if(state.revision>=100000)return refuse('The survey record cannot hold another entry.');
  if(state.recovering&&action!=='wake')return refuse('Recover at the boarding house first.');
+ const maxHealth=trainingHealth(state.training);
+ if(isTrainingAction(action)){
+  if(place!=='training'||state.fight)return refuse('Use the workshop bench to train while safe.');
+  const allocation=reviseTraining(state.training??untrained,action,earnedTraining);
+  if(!allocation)return refuse('Choose an available training point.');
+  return accept({training:allocation,health:Math.min(state.health,trainingHealth(allocation))},'Training saved.');
+ }
  const fitKerchief=(dye:FieldKerchief,kerchief:FieldKerchief,tie=state.kerchiefTie??'knot')=>{
   if(place!=='elsewhere'||state.rod==='unissued'||state.fight)return refuse('Change your look outside the encounter.');
   if(state.kerchief===kerchief&&(state.kerchiefDye??state.kerchief)===dye&&(state.kerchiefTie??'knot')===tie)return refuse('This look is already saved.');
@@ -189,8 +198,8 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    return accept({oatcake:'packed'},'The survey locker still had your oatcake.');
   case 'eat': {
    if(place!=='arena'||!state.fight||state.oatcake!=='packed'||state.satchel!=='carried')return refuse('You need the oatcake in your field satchel during an encounter.');
-   if(state.health===FIELD_HEALTH)return refuse('Your health is already full. Save the oatcake.');
-   const health=Math.min(FIELD_HEALTH,state.health+OATCAKE_HEAL);
+   if(state.health===maxHealth)return refuse('Your health is already full. Save the oatcake.');
+   const health=Math.min(maxHealth,state.health+OATCAKE_HEAL);
    return accept({oatcake:'used',health},'Oatcake eaten. You regain '+(health-state.health)+' health. The hopper is still preparing the same move.');
   }
   case 'equip':
@@ -262,14 +271,14 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    return accept({fight:null},'You got away. Rest at the dry bench if you need it.');
   case 'rest':
    if(place!=='bench'&&place!=='bed')return refuse('Find the dry bench or your boarding-house bed.');
-   if(state.health===FIELD_HEALTH&&!state.fight)return refuse('Your health is already full.');
-   return accept({health:FIELD_HEALTH,fight:null},'Health restored.');
+   if(state.health===maxHealth&&!state.fight)return refuse('Your health is already full.');
+   return accept({health:maxHealth,fight:null},'Health restored.');
   case 'rematch':
    if(place!=='bench'||!state.reported||!state.cleared)return refuse('Finish the inspection and return to the dry bench first.');
-   return accept({cleared:false,rematch:true,health:FIELD_HEALTH},'The hopper is patrolling again. Your inspection seal is still earned.');
+   return accept({cleared:false,rematch:true,health:maxHealth},'The hopper is patrolling again. Your inspection seal is still earned.');
   case 'wake':
    if(place!=='bed'||!state.recovering)return refuse('There is no recovery to confirm here.');
-   return accept({health:FIELD_HEALTH,recovering:false},satchelExpired(state,now)?
+   return accept({health:maxHealth,recovering:false},satchelExpired(state,now)?
     'Health restored. A replacement satchel is available at the dry bench.':
     state.satchel==='at-pump'?'Health restored. Your field satchel can be picked up without another fight.':'Health restored.');
   case 'recover':
@@ -300,7 +309,7 @@ export function readPumpworks(storage:Pick<StorageAccess,'getItem'>):Read{
  }catch{/* A corrupt or inaccessible save remains untouched. */}
  return {ok:false,message:'The Pumpworks save could not be read. It has been kept unchanged.'};
 }
-export function savePumpworks(storage:StorageAccess,expected:string|null,action:PumpworksAction,place:PumpworksPlace,now=Date.now()):Result{
+export function savePumpworks(storage:StorageAccess,expected:string|null,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),earnedTraining=0):Result{
  const current=readPumpworks(storage);
  if(!current.ok)return current;
  if(current.raw!==expected)return {ok:false,message:'This outing changed in another tab. Review the refreshed record.'};

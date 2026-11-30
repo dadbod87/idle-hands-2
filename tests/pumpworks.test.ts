@@ -3,7 +3,7 @@ import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FIELD_CUES,renderFieldCue} from '../src/audio/combat-cues.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {applyPumpworks,fieldArmor,equippedArmor,FIELD_HEALTH,freshPumpworks,PUMPWORKS_KEY,SATCHEL_RECOVERY_MS,readPumpworks,satchelExpired,savePumpworks,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
+import {applyPumpworks,fieldArmor,equippedArmor,FIELD_HEALTH,freshPumpworks,pumpworksRecordSchema,PUMPWORKS_KEY,SATCHEL_RECOVERY_MS,readPumpworks,satchelExpired,savePumpworks,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
 import {HOPPER_FEET,PRACTICE_BELL,PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_ROOM} from '../src/game/pumpworks-room.ts';
 import {braceForHopper,freshHopper,hopperLeash,hopperNotices,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingAtHopper,swingFieldWeapon,type HopperMotion} from '../src/game/pumpworks-chase.ts';
 import {Session} from '../src/game/session.ts';
@@ -521,4 +521,23 @@ test('Vest finishes follow the individual owned piece and leave protection and c
  assert.equal(applyPumpworks(custom,{armor:'riveted',finish:'dusk'},'elsewhere').ok,false);
  const fighting=play(custom,'begin','arena');
  assert.equal(applyPumpworks(fighting,{armor:'padded',finish:'dusk'},'elsewhere').ok,false);
+});
+
+test('earned Strength changes rest and ration capacity, and Dexterity changes only weapon recovery',()=>{
+ const first=applyPumpworks(prepared(),'train-strength','training',0,2);
+ if(!first.ok)assert.fail(first.message);
+ const second=applyPumpworks(first.state,'train-strength','training',0,2);
+ if(!second.ok)assert.fail(second.message);
+ assert.equal(second.state.health,FIELD_HEALTH);
+ const rested=play(second.state,'rest','bench');
+ assert.equal(rested.health,10);
+ assert.equal(pumpworksRecordSchema.safeParse({...rested,training:undefined}).success,false);
+ const fight=play({...rested,health:9},'begin','arena');
+ assert.equal(play(fight,'eat','arena').health,10);
+ const motion={...freshHopper(),phase:'chase' as const};
+ const base=swingFieldWeapon(motion,HOPPER_FEET,'rod',0)!;
+ const quick=swingFieldWeapon(motion,HOPPER_FEET,'rod',0,{strength:0,dexterity:2})!;
+ assert.equal(base.motion.strikeCooldown,.460);
+ assert.equal(quick.motion.strikeCooldown,.414);
+ assert.deepEqual({...quick,motion:{...quick.motion,strikeCooldown:.460}},base);
 });

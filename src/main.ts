@@ -1,3 +1,5 @@
+import {trainingHealth} from './game/adventurer-attributes.ts';
+import {mountFieldTraining} from './ui/field-training.ts';
 import {LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
 import {isFieldRoute, isLowerRoom, lowerTransitionLabel, COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
 import {setupDepths} from './ui/lower-pumpworks.ts';
@@ -12,7 +14,7 @@ import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD} from './game/mossbank-room.ts';
 import {MOSSBANK_KEY,mossbankFromAwards,readMossbank,type SurveyPlace} from './game/mossbank.ts';
 import {createMossbank} from './ui/mossbank.ts';
 import {FORGE_STOP,LOST_PROPERTY_BRIDGE_APPROACH,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
-import {equippedArmor,FIELD_HEALTH,readPumpworks,satchelExpired,type PumpworksPlace} from './game/pumpworks.ts';
+import {equippedArmor,readPumpworks,satchelExpired,type PumpworksPlace} from './game/pumpworks.ts';
 import {LODGING_BEDSIDE} from './game/lodging.ts';
 import {createPumpworks} from './ui/pumpworks.ts';
 import {INKMINT_STATIONS} from './game/nursery-inkmint.ts';
@@ -233,7 +235,7 @@ const worldResize=new ResizeObserver(entries=>{
 worldResize.observe(worldContainer);
 let glasshouseUI:GlasshouseBoard|undefined;
 let cafeUI:CafeUI|undefined;let snackShelfUI:SnackShelfUI|undefined;let gardenUI:GardenUI|undefined;let carpentryUI:CarpentryUI|undefined;let commissionUI:CommissionUI|undefined;
-let namedWalk:{room:Room;stopId:string;startedRoom:string;owner:string}|null=null;
+let namedWalk:{room:Room;stopId:string;startedRoom:string;owner:string;arrive?:()=>void}|null=null;
 let placeWalk:{room:Room;stopId:string;owner:string}|null=null;
 let ready = false;
 let riverSurvey:RiverSurvey|null=null;
@@ -698,6 +700,19 @@ const workshop=new WorkshopUI({fieldGear:()=>{
  return [...field,...clothing];
 },fieldJournal:body=>{
  if(town?.snapshot?.sharedPumpworks){
+  mountFieldTraining({
+   body,read:()=>town.fieldView?.state,load:()=>town.loadField(),
+   pipCompleted:()=>town.snapshot?.workshop.commission.completedAt!=null,
+   atBench:()=>session.room==='workshop'&&session.nearby()?.id==='bench'&&!needResync&&!transitionBusy,
+   walk:()=>goNamedDestination('workshop','bench',()=>{
+    workshop.showJournal();
+    body.querySelector<HTMLElement>('[data-field-training] h3')?.focus();
+   }),
+   change:async(action,revision)=>{
+    await flushMovement(true);
+    return town.sendField({kind:'station',action,revision,id:crypto.randomUUID()});
+   },
+  });
   const inside=isLowerRoom(session.room);
   const atHatch=session.room==='pumpworks';
   const report=lowerPumpworksJournal({
@@ -780,9 +795,9 @@ function routeAvailable(){
  if(gardenUI?.isSaving||carpentryUI?.isSaving||commissionUI?.isSaving){feedback.textContent='Finish confirming the current change before walking.';return false;}
  return true;
 }
-function goNamedDestination(room:Room,stopId:string){
+function goNamedDestination(room:Room,stopId:string,arrive?:()=>void){
  if(!routeAvailable())return;closePanel();placeWalk=null;
- namedWalk={room,stopId,startedRoom:'',owner:town?.snapshot?.playerId??'local'};followNamedWalk();
+ namedWalk={room,stopId,startedRoom:'',owner:town?.snapshot?.playerId??'local',arrive};followNamedWalk();
 }
 function followNamedWalk(){
  if(!namedWalk||!ready||!scene.roomReady||panel.open||session.locked||transitionBusy||townMode&&(!town?.snapshot||needResync||contextKey(session.room,homePlotId)!==confirmedContext))return;
@@ -802,11 +817,18 @@ function followNamedWalk(){
   :session.stops.find(s=>s.transition===(fromInkwoodSide?'trail':session.room==='hidden-valley'?'mossbank':'square'));
  if(!stop){namedWalk=null;feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
  if(Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.25){
-  if(session.room===target.room&&stop.id===target.stopId)namedWalk=null;
-  activate(stop);return;
+  finishNamedArrival(stop);return;
  }
  if(!session.approach(stop.id)){namedWalk=null;feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
  target.startedRoom=session.room;feedback.textContent='Walking to '+stop.name+'.';
+}
+function finishNamedArrival(stop:Stop){
+ if(namedWalk?.room===session.room&&namedWalk.stopId===stop.id){
+  const arrive=namedWalk.arrive;
+  namedWalk=null;
+  if(arrive){arrive();return;}
+ }
+ activate(stop);
 }
 const pumpworksExitLabel='Return to Willow meadow';
 function placeArrival(stop:Stop){
@@ -1349,7 +1371,7 @@ function activate(stop: Stop) {
   }
   if (stop.id==='lodging-note') {
     const field=pumpworks?.current();
-    if(!resting()&&field&&field.health<FIELD_HEALTH){pumpworks?.show('bed');return;}
+    if(!resting()&&field&&field.health<trainingHealth(field.training)){pumpworks?.show('bed');return;}
     openPanel(stop.name);
     const note=document.createElement('div');
     note.className='lodging-note';
@@ -1424,7 +1446,7 @@ scene.onFrame = () => {
     }
   }
   const arrival = session.takeArrival();
-  if(arrival){if(namedWalk?.room===session.room&&namedWalk.stopId===arrival.id)namedWalk=null;activate(arrival);}
+  if(arrival)finishNamedArrival(arrival);
   followNamedWalk();paintPlaceArrival();
   const hideStopWalk = !canStopAssistedWalk();
   if (stopWalkButton.hidden !== hideStopWalk) {

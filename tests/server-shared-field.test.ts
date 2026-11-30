@@ -8,9 +8,11 @@ import {createTownServer} from '../server/http.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
+import {RECIPIENT_IDS} from '../src/game/commission.ts';
+import {LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
 import {freshPumpworks,smithingRank} from '../src/game/pumpworks.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
-import {PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
+import {PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_SAFE_BENCH,PRACTICE_BELL} from '../src/game/pumpworks-room.ts';
 import {FIRST_AID_CHECKPOINT,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../src/game/shared-field.ts';
 import {routeTo,worlds,WORKSHOP_FRONT,SHARED_FIRST_AID_STOPS,type Point,type Room} from '../src/game/world.ts';
 
@@ -473,4 +475,141 @@ test('A legacy dry-bench recovery remains in Pumpworks through wake and reload',
   assert.equal(result.view.state.satchelRecoverBy,undefined);
   assert.deepEqual((await app.store.snapshot(id)).position,before);
  }finally{await app.close();await pool.end();}
+});
+
+test('Training earns one point per saved milestone and changes both field health caps atomically',
+ {skip:!target,timeout:45000},async()=>{
+ const pool=database(target);
+ const resident={id:'field-training-fox',name:'Fox'};
+ const now=Date.UTC(2026,10,30,20);
+ const store=new TownStore(pool,{now:()=>now});
+ const bench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
+ const workshopBench={room:'workshop',position:bench.point} as const;
+ let transportAt=0;
+ let app:ReturnType<typeof createTownServer>|undefined,base='',cookie='';
+ const send=async(path:string,body?:unknown)=>fetch(base+'/api/town/'+path,{
+  method:body===undefined?'GET':'POST',
+  headers:{'X-IH2-Schema':TOWN_SCHEMA,Cookie:cookie,
+   ...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'})},
+  body:body===undefined?undefined:JSON.stringify(body),
+ });
+ async function stop(){
+  const previous=app;
+  app=undefined;
+  await previous?.close();
+ }
+ async function start(position?:TownPosition){
+  await stop();
+  if(position)await store.savePosition(resident.id,position);
+  app=createTownServer({pool,secret:'isolated-synthetic-field-training-test-key',now:()=>now,transportNow:()=>transportAt+=150,
+   port:0,fixtureResidents:[resident]});
+  base='http://127.0.0.1:'+await app.listen();
+  const login=await send('login',{fixtureId:resident.id});
+  assert.equal(login.status,200);
+  cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+ }
+ const field=async()=>((await (await send('field')).json()).view as SharedFieldView).state;
+ const intent=(action:Extract<SharedFieldInput,{kind:'station'}>['action'],revision:number)=>
+  ({kind:'station',id:randomUUID(),action,revision} as const);
+ async function request(action:SharedFieldInput){
+  const response=await send('field',action);
+  assert.equal(response.status,200,await response.clone().text());
+  return await response.json() as SharedFieldReply;
+ }
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  await pool.query('delete from ih2.players where id=$1',[resident.id]);
+  const existing=(await store.ensurePlayer(resident.id,resident.name)).workshop;
+  await start();
+  assert.match((await request(intent('train-strength',(await field()).revision))).message,/marked station/);
+  await start(workshopBench);
+  const baseline=await field();
+  assert.equal(baseline.training,undefined);
+  assert.equal(baseline.health,8);
+  assert.equal((await request(intent('train-strength',baseline.revision))).ok,false);
+
+  // Seed an existing, valid solo delivery record without any combat history.
+  await stop();
+  existing.commission={...existing.commission,acceptedAt:now-5000,order:[...RECIPIENT_IDS],completedAt:now-2500};
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[resident.id,existing]);
+  await start(workshopBench);
+  const dex=intent('train-dexterity',(await field()).revision);
+  const first=await request(dex);
+  assert.equal(first.ok,true);
+  assert.deepEqual(first.view.state.training,{strength:0,dexterity:1});
+  assert.equal((await request(dex)).replayed,true);
+  assert.equal((await request(intent('train-strength',first.view.state.revision))).ok,false);
+
+  // The other milestone represents a filed survey from an older session.
+  await stop();
+  await pool.query('update ih2.field_outings set state=$2 where player_id=$1',[resident.id,{
+   ...first.view.state,revision:first.view.state.revision+1,reported:true,cleared:true,rod:'equipped',satchel:'carried',
+  }]);
+  await start(workshopBench);
+  assert.equal((await request(intent('untrain-dexterity',(await field()).revision))).ok,true);
+  const firstStrength=await request(intent('train-strength',(await field()).revision));
+  const sameRevision=intent('train-strength',firstStrength.view.state.revision);
+  const rival=intent('train-dexterity',firstStrength.view.state.revision);
+  const outcomes=await Promise.all([request(sameRevision),request(rival)]);
+  assert.equal(outcomes.filter(result=>result.ok).length,1);
+  if((await field()).training?.dexterity){
+   assert.equal((await request(intent('untrain-dexterity',(await field()).revision))).ok,true);
+   assert.equal((await request(intent('train-strength',(await field()).revision))).ok,true);
+  }
+  const trained=await field();
+  assert.deepEqual(trained.training,{strength:2,dexterity:0});
+  assert.equal(trained.health,8,'Raising the cap does not itself heal');
+  assert.equal((await request(intent('train-dexterity',trained.revision))).ok,false);
+  await start({room:'pumpworks',position:PUMPWORKS_SAFE_BENCH});
+  assert.equal((await request(intent('rest',(await field()).revision))).view.state.health,10);
+  await start({room:LOWER_ROOMS[0],position:LANDING_BENCH.point});
+  const lower=await (await send('depths',{id:randomUUID(),kind:'rest'})).json();
+  assert.equal(lower.ok,true);
+  assert.equal(lower.view.maxHealth,10);
+  assert.equal(lower.view.progress.health,10);
+
+  await start(workshopBench);
+  const before=await field();
+  const returnPoint=intent('untrain-strength',before.revision);
+  await pool.query(`create function ih2.qa_training_clamp_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated training fixture failure';end$$;
+   create trigger qa_training_clamp_failure before update on ih2.lower_pumpworks_outings
+   for each row when (old.player_id='field-training-fox') execute function ih2.qa_training_clamp_failure()`);
+  try{
+   const failed=await send('field',returnPoint);
+   assert.equal(failed.status,500);
+   await failed.text();
+   assert.deepEqual(await field(),before);
+  }finally{
+   await pool.query('drop trigger qa_training_clamp_failure on ih2.lower_pumpworks_outings; drop function ih2.qa_training_clamp_failure()');
+  }
+  const settled=await request(returnPoint);
+  assert.equal(settled.view.state.health,9);
+  assert.deepEqual(settled.view.state.training,{strength:1,dexterity:0});
+  assert.equal((await request(returnPoint)).replayed,true);
+  await start({room:LOWER_ROOMS[0],position:LANDING_BENCH.point});
+  const recovered=await (await send('depths')).json();
+  assert.equal(recovered.view.maxHealth,9);
+  assert.equal(recovered.view.progress.health,9);
+  await start(workshopBench);
+  const dexterity=await request(intent('train-dexterity',(await field()).revision));
+  assert.equal(dexterity.ok,true);
+  await start({room:'pumpworks',position:PRACTICE_BELL});
+  const stream=new AbortController();
+  try{
+   const events=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:stream.signal});
+   assert.equal(events.status,200);
+   const practice=(await (await send('field')).json()).view as SharedFieldView;
+   const rung=await request({kind:'combat',id:randomUUID(),action:'attack',encounter:practice.encounter!,
+    turn:practice.nextTurn,revision:practice.state.revision});
+   assert.equal(rung.ok,true,rung.message);
+   assert.equal(rung.view.practiceReadyAt-rung.view.serverAt,437);
+   assert.deepEqual(rung.view.state.weaponPractice,undefined,'The safe bell gives no practice marks');
+  }finally{stream.abort();}
+  assert.deepEqual((await store.snapshot(resident.id)).workshop,existing);
+ }finally{
+  await stop();
+  await pool.end();
+ }
 });

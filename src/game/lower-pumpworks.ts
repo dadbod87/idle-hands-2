@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {MAX_FIELD_HEALTH} from './adventurer-attributes.ts';
 import {FIELD_HEALTH} from './pumpworks.ts';
 import {FIELD_WEAPON_IDS, FIELD_WEAPONS, BOW_STILL_RADIUS} from './field-weapons.ts';
 import {LOWER_ROOMS, lowerMarker, LOWER_WORLDS, type LowerRoom} from './lower-pumpworks-room.ts';
@@ -10,7 +11,7 @@ const claimId=z.uuid().nullable();
 export const lowerProgressSchema=z.object({
   version:z.literal(1),
   revision:z.number().int().min(0).max(1_000_000),
-  health:z.number().int().min(1).max(FIELD_HEALTH),
+  health:z.number().int().min(1).max(MAX_FIELD_HEALTH),
   miteCleared:z.boolean(),
   toolClaim:claimId,
   liftOpen:z.boolean(),
@@ -87,7 +88,7 @@ const warning=z.discriminatedUnion('kind',[
 export const lowerViewSchema=z.object({
   playerId:z.string(),serverInstance:z.uuid(),sequence:z.number().int().positive(),serverAt:z.number().int().nonnegative(),
   room:z.enum(LOWER_ROOMS).nullable(),encounter:z.uuid().nullable(),turn:z.number().int().positive(),
-  progress:lowerProgressSchema,weapon:z.enum(FIELD_WEAPON_IDS).nullable(),armor:z.number().int().min(0).max(8),
+  progress:lowerProgressSchema,maxHealth:z.number().int().min(FIELD_HEALTH).max(MAX_FIELD_HEALTH).optional(),weapon:z.enum(FIELD_WEAPON_IDS).nullable(),armor:z.number().int().min(0).max(8),
   oatcake:z.boolean(),
   enemy:z.object({
     id:enemyId,position:point,phase:z.enum(['chase','windup','opening']),
@@ -106,7 +107,7 @@ export const lowerViewSchema=z.object({
     z.object({kind:z.enum(['damage','blocked','heal']),point,until:z.number().int().nonnegative()}).strict(),
   ]).nullable(),
   returnTo:point.nullable(),
-}).strict();
+}).strict().refine(view=>view.progress.health<=(view.maxHealth??FIELD_HEALTH));
 export type LowerView=z.infer<typeof lowerViewSchema>;
 export type LowerEnemy=NonNullable<LowerView['enemy']>;
 export type LowerWarning=NonNullable<LowerEnemy['warning']>;

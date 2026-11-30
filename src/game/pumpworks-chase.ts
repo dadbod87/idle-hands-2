@@ -1,3 +1,4 @@
+import {weaponRecovery,type TrainingAllocation} from './adventurer-attributes.ts';
 import {learnedReach} from './weapon-practice.ts';
 import {FIELD_WEAPONS,STAFF_PUSH,type FieldWeapon} from './field-weapons.ts';
 import {HOPPER_FEET,PRACTICE_BELL} from './pumpworks-room.ts';
@@ -92,13 +93,13 @@ export const hopperOpen=(state:HopperMotion)=>state.phase==='recover'&&!state.co
 export function swingAtHopper(state:HopperMotion,player:Point,wielding:boolean){
  return wielding?swingFieldWeapon(state,player,'rod'):null;
 }
-export function swingFieldWeapon(state:HopperMotion,player:Point,weapon:FieldWeapon,marks=0){
+export function swingFieldWeapon(state:HopperMotion,player:Point,weapon:FieldWeapon,marks=0,training?:TrainingAllocation){
  if(state.phase==='idle'||state.strikeCooldown>0||!inside(player))return null;
  const profile=FIELD_WEAPONS[weapon];
  const withinReach=distance(player,state.feet)<=profile.reach+learnedReach(marks);
  const deflected=withinReach&&(state.phase==='windup'||state.phase==='charge');
  const counter=withinReach&&hopperOpen(state);
- const motion={...state,counterUsed:counter||state.counterUsed,strikeCooldown:profile.cooldown};
+ const motion={...state,counterUsed:counter||state.counterUsed,strikeCooldown:weaponRecovery(profile.cooldown,training)/1000};
  const hit=withinReach&&!deflected?(counter?'counter' as const:'strike' as const):null;
  return {motion,hit,deflected};
 }

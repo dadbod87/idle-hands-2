@@ -6,7 +6,7 @@ import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
 import {learnedCounter,learnedReach,MAX_WEAPON_RANK,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
 import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
-import {kerchiefDyePicker,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
+import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type VestFinish} from '../game/field-appearance.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
@@ -896,12 +896,17 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    return cards;
   }
   const dye=document.createElement('li');dye.className='bag-slot field-kerchief';dye.dataset.fieldKerchief='';
+  dye.dataset.bagEquipSlot='kerchief';
   const title=document.createElement('h4');title.textContent='Trail kerchief';
   const detail=paragraph('');detail.className='bag-slot-detail';
   const appearance=document.createElement('div');appearance.className='bag-slot-art';
+  const icon=kerchiefIcon();
+  appearance.append(icon.element);
   const preview=kerchiefPreview(host.look());
-  appearance.append(preview.element);
   const picker=kerchiefDyePicker(state.kerchiefDye??state.kerchief,state.kerchief!=='none',state.kerchiefTie);
+  const pack=button('',()=>{});
+  pack.className='bag-equip-action';
+  pack.dataset.bagEquipToggle='';
   const saveLook=button('Save kerchief',()=>{});
   saveLook.className='bag-equip-action';
   const status=paragraph('');status.className='bag-equip-notice';status.role='status';
@@ -914,25 +919,40 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const tie=live.kerchiefTie??'knot';
    const armor=equippedArmor(live);
    const finish:VestFinish=armor?live.armorFinishes?.[armor]??'original':'original';
+   icon.paint(saved,tie);
+   showEquippedGear(dye,worn);
+   dye.dataset.bagEquipOwned=String(saved!=='none');
+   pack.hidden=saved==='none';
+   pack.textContent=worn?'Pack trail kerchief':'Wear trail kerchief';
    preview.paint(selected??'none',armor,picker.tie(),finish);
    const detailText=saved==='none'?'Undyed · Packed':worn?KERCHIEF_COLORS[saved].label+' kerchief worn':KERCHIEF_COLORS[saved].label+' · Packed';
    detail.textContent=saved==='none'?detailText:detailText+' · '+KERCHIEF_TIE_NAMES[tie];
-   picker.select.disabled=picker.wear.disabled=picker.style.disabled=busy||!!live.fight||live.recovering;
+   pack.disabled=picker.select.disabled=picker.wear.disabled=picker.style.disabled=busy||!!live.fight||live.recovering;
    saveLook.disabled=picker.select.disabled||!selected||selected===saved&&picker.wear.checked===worn&&picker.tie()===tie;
    status.textContent=message;
   };
   repaints.push(paintLook);
   picker.select.onchange=picker.wear.onchange=picker.style.onchange=()=>paintLook();
-  saveLook.onclick=async()=>{
-   const dyeChoice=picker.dye();
-   if(saveLook.disabled||!dyeChoice)return;
-   const action={dye:dyeChoice,wear:picker.wear.checked,tie:picker.tie()};
-   saveLook.disabled=true;
+  const applyLook=async(action:PumpworksAction,updateWear=false)=>{
+   pack.disabled=saveLook.disabled=true;
    const message=await change(action,'elsewhere',()=>dye.isConnected,shownRaw);
    shownRaw=token();
-   if(dye.isConnected)for(const repaint of repaints)repaint(repaint===paintLook?message:'');
+   if(!dye.isConnected)return;
+   if(updateWear){const live=current();if(live)picker.wear.checked=live.kerchief!=='none';}
+   for(const repaint of repaints)repaint(repaint===paintLook?message:'');
   };
-  dye.append(appearance,title,detail,picker.row,picker.wearLabel,saveLook,status);
+  saveLook.onclick=()=>{
+   const dyeChoice=picker.dye();
+   if(saveLook.disabled||!dyeChoice)return;
+   void applyLook({dye:dyeChoice,wear:picker.wear.checked,tie:picker.tie()});
+  };
+  pack.onclick=()=>{
+   const live=current();
+   if(!live||pack.disabled||pack.hidden)return;
+   const saved=live.kerchiefDye??live.kerchief;
+   if(saved!=='none')void applyLook({dye:saved,wear:live.kerchief==='none',tie:live.kerchiefTie??'knot'},true);
+  };
+  dye.append(appearance,title,detail,pack,preview.element,picker.row,picker.wearLabel,saveLook,status);
   paintLook();
   return [...cards,dye];
  }

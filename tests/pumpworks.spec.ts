@@ -482,6 +482,9 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    await expect(vest).toContainText('Equipped');
    await inspectBagItem(page,'Trail kerchief',shape.touch);
    const kerchief=page.locator('[data-field-kerchief]');
+   const kerchiefTile=button('Inspect Trail kerchief');
+   const icon=kerchiefTile.locator('[data-kerchief-icon]');
+   await expect(icon).toHaveAttribute('data-dye','none');
    const color=kerchief.getByLabel('Kerchief color');
    await color.selectOption('fern');
    await expect(kerchief.getByRole('img',{name:'Fern kerchief preview'})).toBeVisible();
@@ -493,8 +496,14 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    await expect(kerchief.locator('.outfit-preview')).toHaveAttribute('data-tie','wrap');
    await expect(kerchief.locator('[data-outfit-layer=armor]')).toBeVisible();
    expect((await read(page))!.state).toEqual(packedLook);
+   await expect(icon).toHaveAttribute('data-dye','none');
    await activate(button('Save kerchief'));
    await expect(kerchief).toContainText('Indigo kerchief worn');
+   const slot=page.locator('[data-bag-gear-slot=kerchief]');
+   const packed=page.getByRole('group',{name:'Packed items'});
+   await expect(slot.getByRole('button',{name:'Inspect Trail kerchief',exact:true})).toBeVisible();
+   await expect(icon).toHaveAttribute('data-dye','indigo');
+   await expect(icon).toHaveAttribute('data-tie','wrap');
    await expect(button('Save kerchief')).toBeDisabled();
    const wear=kerchief.getByLabel('Wear kerchief');
    await wear.uncheck();
@@ -506,6 +515,11 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    await wear.check();
    await activate(button('Save kerchief'));
    await expect(kerchief).toContainText('Indigo kerchief worn');
+   await activate(button('Pack trail kerchief'));
+   await expect(packed.getByRole('button',{name:'Inspect Trail kerchief',exact:true})).toBeVisible();
+   expect((await read(page))!.state).toMatchObject({kerchief:'none',kerchiefDye:'indigo',kerchiefTie:'wrap'});
+   await activate(button('Wear trail kerchief'));
+   await expect(slot.getByRole('button',{name:'Inspect Trail kerchief',exact:true})).toBeVisible();
    await kerchief.locator('.outfit-preview').scrollIntoViewIfNeeded();
    await page.screenshot({path:output+'/field-kerchief-'+shape.name+'-bag.png'});
    await activate(close(page));

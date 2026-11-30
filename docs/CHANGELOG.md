@@ -1,3 +1,7 @@
+# November 30 — make outfit items recognizable
+
+The Trail kerchief has a cloth icon that follows its saved dye, tie and trim. Wear or pack a saved kerchief without reopening its dye controls. Café and post rewards open their item directly in the Bag.
+
 # November 30 — follow finished work into the Bag
 
 Open the Bag from a collection receipt to see the kit, easel or planter you just picked up. The item is already selected and furniture has its existing placement action within reach.

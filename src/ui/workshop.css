@@ -258,7 +258,7 @@
 .bag-drag-cue{font-size:.75rem;color:#fff8e9;background:#394b3d;border-radius:4px;padding:3px 6px}
 .bag-drag-cue[hidden]{display:none}
 .bag-gear-tile[data-bag-dragging]{opacity:.6}
-.bag-drag-ghost img{width:100%;height:100%;object-fit:contain}
+.bag-drag-ghost img,.bag-drag-ghost svg{width:100%;height:100%;object-fit:contain}
 .bag-drag-notice{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 #panel-body .bag-slot:has(.bag-item-handle) .bag-slot-detail{height:auto;overflow:visible}
 

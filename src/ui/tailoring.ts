@@ -1,7 +1,7 @@
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {NOTICE_HANGING} from '../game/home-keepsake.ts';
 import {WORKSHOP_COAT_COST,WORKSHOP_COAT_DYES,WORKSHOP_COAT_MS,WORKSHOP_COAT_PALETTES,wornWorkshopCoat,validWorkshopCoatDye,type WorkshopCoatDye} from '../game/workshop-coat.ts';
-import {kerchiefDyePicker,kerchiefPreview,workshopCoatIcon,type OutfitLook} from './kerchief-preview.ts';
+import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,workshopCoatIcon,type OutfitLook} from './kerchief-preview.ts';
 import {NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_LABELS,ownsNoticeHanging,EDGING_COST,TAILOR_COST,TAILOR_MS,savedKerchiefDye,sewingJob,sewingReady,tailoringRank,type Tailoring,type TailoringAction} from '../game/tailoring.ts';
 import {FINISHING_MS} from '../game/trade-practice.ts';
 import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,type KerchiefDye,type KerchiefTie,type WornArmor} from '../game/field-appearance.ts';
@@ -226,9 +226,8 @@ export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>voi
  if(!state||state.collectedAt===null)return;
  const card=document.createElement('li');card.className='bag-slot tailoring-bag';card.dataset.tailoringBag='';card.dataset.bagEquipSlot='kerchief';
  const icon=document.createElement('div');icon.className='bag-slot-art';
- const preview=kerchiefPreview();preview.element.classList.add('sewing-preview');
- preview.element.setAttribute('aria-hidden','true');
- icon.append(preview.element);
+ const artwork=kerchiefIcon();
+ icon.append(artwork.element);
  const title=document.createElement('h4');title.textContent='Trail kerchief';
  const status=document.createElement('p');status.className='bag-slot-detail';
  const button=document.createElement('button');button.type='button';button.className='bag-equip-action';button.textContent='Style kerchief';button.onclick=open;
@@ -243,7 +242,7 @@ export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>voi
   const key=[dye,live.worn,live.tie,live.goldEdge].join(':');
   if(key===displayed)return;
   displayed=key;
-  preview.paint(dye==='none'?'fern':dye,null,live.tie,'original',live.goldEdge===true);
+  artwork.paint(dye,live.tie,live.goldEdge===true);
   status.textContent=(dye==='none'?'Undyed · Packed':KERCHIEF_COLORS[dye].label+(live.worn==='none'?' · Packed':' · Worn'))+(live.goldEdge?' · Gold edge':'');
  };
  paintKerchief();

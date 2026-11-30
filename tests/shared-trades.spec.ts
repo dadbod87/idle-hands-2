@@ -114,6 +114,10 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
 
   await button(owner,'Bag').click();
   await bagPocket(owner,'equipment').click();
+  const kerchiefIcon=owner.locator('[data-bag-gear-slot=kerchief] [data-kerchief-icon]');
+  await expect(kerchiefIcon).toHaveAttribute('data-dye','indigo');
+  await expect(kerchiefIcon).toHaveAttribute('data-tie','wrap');
+  await expect(kerchiefIcon).toHaveAttribute('data-gold-edge','');
   await inspectBagItem(owner,'Sounding rod');
   await button(owner,'Pack sounding rod').click();
   await expect(outfit.locator('.resident-field-weapon')).toHaveCount(0);

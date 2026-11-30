@@ -4,6 +4,8 @@ Pull an item by its illustration to rearrange its pocket. The item follows the p
 
 Equipment has an illustrated set of worn slots and a separate packed area. Pick up a weapon, vest, saw, lantern, earned hat, or saved outfit piece to move it between the two. A compatible slot highlights and shows a short pickup, packing or swapping cue before a drop. A confirmed weapon change returns the previous weapon to the Bag. Drag a worn item back into the packed area to put it away. Tab to a tile and open it to reach the ordinary equip or pack button. Color and fit still have their original previews. An undyed kerchief offers its style action first.
 
+The Trail kerchief tile shows the folded fabric itself, together with its saved dye and cut. The oversized outfit view stays in the style details. Local practice also lets a resident wear or pack the saved kerchief from the slot without redoing the dye. Café and letterbox receipts select their earned item in the Bag. Neither selection changes the saved reward or its placement.
+
 The field oatcake has its own illustrated tile under Gear. Inspect it for its healing amount and current satchel status. The existing Eat control still handles the actual action. A delayed receipt keeps the last confirmed quantity visible until it arrives. Used rations are absent on the next Bag visit.
 
 Arrangement is a browser preference keyed to the resident. Dragging over an incompatible slot or releasing outside cancels. The existing gear requests still confirm ownership, timing, combat restrictions and saved changes. A pending or unavailable action keeps gear where the last confirmed state puts it. Current item art, counts, workshop placement and any equipped piece keep using their existing records.

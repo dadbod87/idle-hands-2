@@ -14,9 +14,16 @@ async function walkVisible(page:Page,x:number,y:number){
  throw Error('Target never became visible');
 }
 for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:360,height:640},{name:'short',width:844,height:390}]){
- test.describe(shape.name,()=>{test.use({hasTouch:shape.name==='narrow'});test(`${shape.name}: direct gather, craft, place, reload and queued job`,async({page})=>{
+ test.describe(shape.name,()=>{test.use({hasTouch:shape.name==='narrow'});test(`${shape.name}: direct gather, craft, place, reload and queued job`,async({page,baseURL})=>{
   await page.setViewportSize(shape);const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1'||u.protocol==='data:')return route.continue();external.push(u.origin);return route.abort();});
+  const localOrigin=new URL(baseURL!).origin;
+  await page.route('**/*',route=>{
+   const url=new URL(route.request().url());
+   // WebKit reports generated same-origin canvas blobs in this route.
+   if(url.origin===localOrigin||url.protocol==='data:')return route.continue();
+   external.push(url.origin);
+   return route.abort();
+  });
   await page.goto('/');await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
   const depotViews=await page.evaluate(()=>(window as any).__pilot.metrics().visual.depots);
   expect(depotViews.map((d:any)=>d.key)).toEqual(['depot-scrap','depot-timber','depot-supplies']);

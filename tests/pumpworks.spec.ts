@@ -14,7 +14,7 @@ type Pilot={
  pumpworks():PumpworksState;
  pumpworksMotion():{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null};
  screenPoint(x:number,y:number):Point;
- metrics():{visual:{facing:string;fieldArmorArt?:string|null;fieldArmorFrame?:{name:string|number;width:number}|null;workshopPrint:string|null;fieldEquipment:{vest:boolean;kerchief:string|null}}};
+ metrics():{visual:{facing:string;fieldArmorArt?:string|null;fieldArmorFrame?:{name:string|number;width:number}|null;workshopPrint:string|null;fieldEquipment:{vest:boolean;kerchief:string|null;blade:boolean}}};
 };
 const read=(page:Page)=>page.evaluate(()=>{
  const pilot=(window as Window&{__pilot?:Pilot}).__pilot;
@@ -480,7 +480,7 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    await activate(close(page));
    await expect(button('Shoot')).toBeInViewport({ratio:1});
    const layers=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.fieldEquipment);
-   await expect.poll(layers).toEqual({vest:true,kerchief:expect.stringMatching(/:wrap:indigo$/)});
+   await expect.poll(layers).toEqual({vest:true,kerchief:expect.stringMatching(/:wrap:indigo$/),blade:false});
    await expect(page.locator('.pump-armor')).toHaveText('Armor 1');
    await expect(page.locator('.pump-armor')).toBeInViewport({ratio:1});
 
@@ -539,7 +539,7 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    await expect(page.locator('.pump-armor')).toHaveText('Armor 1');
    expect((await read(page))!.state.vest).toBe('equipped');
    expect((await read(page))!.state.kerchief).toBe('indigo');
-   await expect.poll(layers).toEqual({vest:true,kerchief:expect.stringMatching(/:wrap:indigo$/)});
+   await expect.poll(layers).toEqual({vest:true,kerchief:expect.stringMatching(/:wrap:indigo$/),blade:false});
   }finally{await context.close();}
  });
 }

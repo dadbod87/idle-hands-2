@@ -1,5 +1,4 @@
 import {MOSSBANK_VALLEY_ROAD} from '../src/game/hidden-valley-room.ts';
-import {armorMaterialCost} from '../src/game/armor-condition.ts';
 import {isTrainingAction} from '../src/game/adventurer-attributes.ts';
 import {LowerWorksOuting, LowerWorksDenied} from './lower-pumpworks-outing.ts';
 import {LowerWorksStore} from './lower-pumpworks-store.ts';
@@ -20,7 +19,7 @@ import {z} from 'zod';
 import {TransportAdmission,BoundedStream} from './transport.ts';
 import {SharedField} from './field-outing.ts';
 import {FieldStore} from './field-store.ts';
-import {equippedArmor,type PumpworksState} from '../src/game/pumpworks.ts';
+import {fieldMaterialCost,equippedArmor,type PumpworksState} from '../src/game/pumpworks.ts';
 import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
 import {sharedFieldInputSchema,type FieldRecoveryCheckpoint,type SharedFieldView} from '../src/game/shared-field.ts';
@@ -278,7 +277,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
        const confirmedTraining=result.ok&&!result.replayed&&intent.kind==='station'&&isTrainingAction(intent.action);
        if(result.view.inRoom||relocated||confirmedTraining||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
-       if(result.ok&&!result.replayed&&intent.kind==='station'&&armorMaterialCost(intent.action))invalidateResident(id);
+       if(result.ok&&!result.replayed&&intent.kind==='station'&&fieldMaterialCost(intent.action))invalidateResident(id);
        return json(res,200,result);
       }catch(error){fieldFailure(id);throw error;}
      },false);

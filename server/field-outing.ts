@@ -25,6 +25,7 @@ const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;pla
  'repair-riveted':{id:FORGE_STOP.id,place:'forge'},'replace-riveted':{id:FORGE_STOP.id,place:'forge'},
  'start-forge':{id:FORGE_STOP.id,place:'forge'},'collect-forge':{id:FORGE_STOP.id,place:'forge'},
  'start-stamp':{id:FORGE_STOP.id,place:'forge'},'collect-stamp':{id:FORGE_STOP.id,place:'forge'},
+ 'start-lantern':{id:FORGE_STOP.id,place:'forge'},'collect-lantern':{id:FORGE_STOP.id,place:'forge'},
 };
 type Draw={view:BowDraw;receipt:Omit<FieldReceipt,'message'>};
 type Run={

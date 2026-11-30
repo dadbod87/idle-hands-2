@@ -1,8 +1,7 @@
 import {valleyCourtStateSchema,type ValleyCourtState} from '../game/valley-court.ts';
 import {valleyGraftSchema,type GraftId,type ValleyGraft} from '../game/valley-graft.ts';
-import {armorMaterialCost} from '../game/armor-condition.ts';
 import {lowerViewSchema, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
-import {pumpworksRecordSchema} from '../game/pumpworks.ts';
+import {fieldMaterialCost,pumpworksRecordSchema} from '../game/pumpworks.ts';
 import type {SharedFieldInput,SharedFieldReply,SharedFieldView} from '../game/shared-field.ts';
 import {sewingJob,tailoringSchema,type Tailoring,type TailoringAction} from '../game/tailoring.ts';
 import type {SurveyAction} from '../game/mossbank.ts';
@@ -234,7 +233,7 @@ export class TownClient {
    data=(await this.request('field',input,generation)).data;
   }
   const view=this.acceptField(data.view);
-  if(data.ok&&input.kind==='station'&&armorMaterialCost(input.action))this.refreshFromEvent();
+  if(data.ok&&input.kind==='station'&&fieldMaterialCost(input.action))this.refreshFromEvent();
   return {...data,view};
  }
  private acceptDepths(raw:unknown){

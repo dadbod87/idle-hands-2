@@ -705,6 +705,8 @@ const pumpworks=createPumpworks({
 },morningStorage,town?{
  view:()=>town.fieldView,
  now:town.serverNow,
+ materials:()=>town.snapshot?.workshop.inventory??{scrap:0,supplies:0},
+ downstairs:()=>isLowerRoom(session.room),
  ready:()=>!!town.snapshot?.sharedPumpworks&&!needResync&&!transitionBusy&&!town.retryAvailable&&!town.isSaving,
  beforeInput:async()=>{await flushMovement(true);},
  send:input=>town.sendField(input),

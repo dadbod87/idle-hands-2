@@ -4114,6 +4114,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-field-condition-readability.md"],
       "progress_note": "The review combines the latest source and fixes two regressions in the earlier required browser checks. Full exact integrated acceptance is pending."
+    },
+    {
+      "id": "IH2-214",
+      "title": "Forge an optional inspection lantern",
+      "status": "queued",
+      "owner_branch": "feat/field-lantern",
+      "goal": "Give advanced smithing a tangible accessory that changes the look of field exploration.",
+      "depends_on": ["IH2-213"],
+      "acceptance": [
+        "Verify the earlier technique, proximity, one debit, exact fixed deadline, and receipt replay.",
+        "Collect and pack in the real game, compare the lit and packed frames, and confirm a lower-floor reload.",
+        "Retain exact full integrated checks and the unlit playable route."
+      ],
+      "exclusions": [
+        "No combat bonus, fuel economy, mandatory darkness gate, public deployment or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-inspection-lantern.md"],
+      "progress_note": "Connected practice renders a belt lantern and world glow. First-player pacing and complete integration gates remain due."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

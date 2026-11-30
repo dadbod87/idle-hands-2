@@ -584,6 +584,30 @@ export class WorldScene extends Phaser.Scene {
   constructor(public session: Session) { super('world'); }
   private bridgeTexture(){return this.bridgeRestored||this.bridgePhase==='open'?TRAIL_ART.bridge.open:this.bridgePhase==='building'?(this.bridgeReadyAt!==null&&this.skyNow()>=this.bridgeReadyAt?TRAIL_ART.bridge.ready:TRAIL_ART.bridge.building):TRAIL_ART.bridge.collecting;}
   depthsView?:()=>LowerView|null;
+  private lantern?:Phaser.GameObjects.Image;
+  private lanternGlow?:Phaser.GameObjects.Image;
+  private paintFieldLantern(state:PumpworksState|null|undefined,x:number,y:number){
+    const display=(this.room==='pumpworks'||isLowerRoom(this.room))&&state?.lantern?.phase==='equipped';
+    if(!display){
+      if(this.lantern?.visible)this.lantern.setVisible(false);
+      if(this.lanternGlow?.visible)this.lanternGlow.setVisible(false);
+      return;
+    }
+    if(!this.textures.exists('pumpworks-inspection-lantern')||
+       !this.textures.exists('pumpworks-inspection-lantern-glow'))return;
+    this.lantern??=this.add.image(0,0,'pumpworks-inspection-lantern').setDisplaySize(16,19);
+    this.lanternGlow??=this.add.image(0,0,'pumpworks-inspection-lantern-glow');
+    const beltX=x+(this.facing==='west'?-12:12),beltY=y-11;
+    const lanternDepth=y+(this.facing==='north'?-.4:2);
+    if(!this.lantern.visible)this.lantern.setVisible(true);
+    if(!this.lanternGlow.visible)this.lanternGlow.setVisible(true);
+    if(this.lantern.x!==beltX||this.lantern.y!==beltY){
+      this.lantern.setPosition(beltX,beltY);
+      this.lanternGlow.setPosition(beltX,beltY+12);
+    }
+    if(this.lantern.depth!==lanternDepth)this.lantern.setDepth(lanternDepth);
+    if(this.lanternGlow.depth!==y-8)this.lanternGlow.setDepth(y-8);
+  }
   private depthsArt?:LowerWorksArt;
   pumpworksState?:()=>PumpworksState|null;
   pumpworksEncounter?:()=>{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null;recovering:boolean};
@@ -852,6 +876,8 @@ export class WorldScene extends Phaser.Scene {
     }
     const fieldGearArt=['sounding-rod','field-bow','breeze-staff','clearing-blade'];
     const fieldArt=this.loadingRoom&&isLowerRoom(this.loadingRoom)?fieldGearArt:this.loadingRoom==='pumpworks'?['floor','silt-hopper','practice-bell','dry-forge',...fieldGearArt]:this.loadingRoom==='square'&&(this.session.hasLodging||this.session.sharedPumpworks)?['hatch']:[];
+    if(this.loadingRoom==='pumpworks'||isLowerRoom(this.loadingRoom))
+      fieldArt.push('inspection-lantern','inspection-lantern-glow');
     const practiceGear=this.pumpworksState?.();
     if(this.loadingRoom==='pumpworks'||practiceGear&&practiceGear.rod!=='unissued'){
       fieldArt.push(...FIELD_VEST_ATLASES);
@@ -954,7 +980,7 @@ export class WorldScene extends Phaser.Scene {
     this.mossbankMarks=undefined;
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
-    this.depthsArt=undefined;
+    this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;
     this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;
     this.decorationKey='';
@@ -1519,6 +1545,7 @@ export class WorldScene extends Phaser.Scene {
     valleyGraft:this.graftTree?.visible?this.graftTree.texture.key:null,
     valleyCanopy:!!this.valleyCanopy?.visible,
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
+    fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
     fieldArmorArt:this.fieldVest?.visible===true?this.fieldVest.texture.key:null,
     peerArmor:[...this.residentViews].flatMap(([id,view])=>view.armor?.visible?[{id,texture:view.armor.texture.key}]:[]),
@@ -1651,6 +1678,7 @@ export class WorldScene extends Phaser.Scene {
     this.fieldStaff?.setPosition(handX,y-1).setDepth(propDepth).setFlipX(leftHand);
     this.fieldBlade?.setPosition(handX,y-3).setDepth(propDepth).setFlipX(leftHand);
     const practiceGear=this.pumpworksState?.();
+    this.paintFieldLantern(practiceGear,x,y);
     const actionFacing=available?(orchard?.facing??motion?.facing??gardenMotion?.facing):undefined;
     const armor=!this.resting&&practiceGear?equippedArmor(practiceGear):null;
     this.fieldVest=this.drawFieldArmor(this.fieldVest,armor,armor?practiceGear?.armorFinishes?.[armor]:undefined,

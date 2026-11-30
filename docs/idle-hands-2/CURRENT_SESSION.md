@@ -1,3 +1,7 @@
+# November 30 — an earned inspection lantern
+
+Use `feat/field-lantern` and the [lantern handoff](handoffs/2026-11-30-inspection-lantern.md). It adds the first practical Smithing rank 3 project and preserves the existing armor and weapon slots. The combined review and its local browser run are on `fix/readable-field-condition`. Keep saved previews and databases stopped.
+
 # November 30 — readable field condition and combined visual follow-up
 
 Use `fix/readable-field-condition` and the [readability handoff](handoffs/2026-11-30-field-condition-readability.md). This candidate includes the connected field, orchard, chat and tailoring lineage. Batch exact current-source checks and keep the saved previews and databases stopped.

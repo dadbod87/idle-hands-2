@@ -1,10 +1,10 @@
 import type {Pool,PoolClient} from 'pg';
 import {z} from 'zod';
-import {armorCondition,armorMaterialCost} from '../src/game/armor-condition.ts';
+import {armorCondition} from '../src/game/armor-condition.ts';
 import {isTrainingAction,trainingHealth,trainingMana,trainingPoints} from '../src/game/adventurer-attributes.ts';
 import {isCurrentWorkshop,loadWorkshop,type WorkshopState} from '../src/game/live-workshop.ts';
 import {lowerProgressSchema} from '../src/game/lower-pumpworks.ts';
-import {applyPumpworks,MAX_FIELD_REVISION,equippedArmor,fieldArmor,resolveArmorContact,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
+import {applyPumpworks,fieldMaterialCost,MAX_FIELD_REVISION,equippedArmor,fieldArmor,resolveArmorContact,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
 import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
 import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {practiceGain} from '../src/game/weapon-practice.ts';
@@ -79,8 +79,8 @@ export class FieldStore {
 
  async apply(id:string,current:FieldRecord,action:PumpworksAction,place:PumpworksPlace,now:number,receipt?:Omit<FieldReceipt,'message'>){
   const training=isTrainingAction(action);
-  const cost=armorMaterialCost(action);
-  const initial=training?null:applyPumpworks(current.state,action,place,now,{wear:true});
+  const cost=fieldMaterialCost(action);
+  const initial=training?null:applyPumpworks(current.state,action,place,now,{wear:true,connected:true});
   if(initial&&!initial.ok)return initial;
   const client=training||cost||initial?.returnToBed?await this.pool.connect():null;
   const db=client??this.pool;
@@ -115,7 +115,7 @@ export class FieldStore {
      }
     }
    }
-   const applied=initial??applyPumpworks(current.state,action,place,now,{earnedTraining,wear:true});
+   const applied=initial??applyPumpworks(current.state,action,place,now,{earnedTraining,wear:true,connected:true});
    if(!applied.ok){
     if(client)await client.query('rollback');
     return applied;

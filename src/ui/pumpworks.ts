@@ -1,3 +1,4 @@
+import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
 import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
 import {trainingHealth} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
@@ -79,6 +80,7 @@ function meter(label:string,value:number,max:number){
 type RemoteField={
  view:()=>SharedFieldView|null; now:()=>number;
  ready:()=>boolean; beforeInput:()=>Promise<void>;
+ materials:()=>{scrap:number;supplies:number}; downstairs:()=>boolean;
  send:(input:SharedFieldInput)=>Promise<SharedFieldReply>;
 };
 export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setItem'>,remote?:RemoteField){
@@ -243,7 +245,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    await remote.beforeInput();
    if(!present()||!remote.ready())return 'The field position changed. Try again.';
    const result=await remote.send(parsed.data);
-   if(parsed.data.kind==='station'&&result.ok&&!result.replayed&&['collect-forge','collect-stamp'].includes(String(parsed.data.action)))host.reward();
+   if(parsed.data.kind==='station'&&result.ok&&!result.replayed&&['collect-forge','collect-stamp','collect-lantern'].includes(String(parsed.data.action)))host.reward();
    if(result.message)host.feedback(result.message);
    return result.message;
   }catch(error){
@@ -607,7 +609,41 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        forgeTimer=window.setTimeout(tick,500);
       };
       tick();
-     }else panel.append(paragraph('Brass plate is available as a finish on your riveted vest.'));
+     }else{
+      panel.append(paragraph('Brass plate is available as a finish on your riveted vest.'));
+      if(remote){
+       const card=document.createElement('div');card.className='forge-profile forge-lantern';
+       const image=document.createElement('img');image.src=LANTERN_ICON;image.alt='';
+       image.width=64;image.height=64;
+       const heading=document.createElement('h3');heading.textContent=LANTERN_NAME;
+       card.append(image,heading,paragraph('Lights the floor around you in the Pumpworks. Clips to the belt.'));
+       panel.append(card);
+       if(!state.lantern){
+        const {scrap,supplies}=remote.materials(),cost=LANTERN_MATERIALS;
+        const enough=scrap>=cost.scrap&&supplies>=cost.supplies;
+        card.append(paragraph(cost.scrap+' Scrap + '+cost.supplies+' supply · '+LANTERN_MS/60_000+' min'));
+        const start=add('Make inspection lantern','start-lantern');
+        if(start)start.disabled ||= !enough;
+        if(!enough)panel.append(paragraph('In your bag · '+scrap+' Scrap, '+supplies+' Supplies.'));
+       }else if(state.lantern.phase==='working'){
+        const order=state.lantern,timing=paragraph('');
+        panel.append(timing);
+        const tick=()=>{
+         if(!present()||!timing.isConnected)return;
+         if(lanternReady(order,wallNow())){
+          if(timing.textContent===''){
+           timing.textContent='Your lantern is ready.';
+           add('Collect and clip on lantern','collect-lantern');
+          }else render();
+          return;
+         }
+         timing.textContent='Lantern ready in '+shortCountdown(order.readyAt-Math.max(wallNow(),order.startedAt));
+         forgeTimer=window.setTimeout(tick,500);
+        };
+        tick();
+       }else panel.append(paragraph(state.lantern.phase==='equipped'?'Lantern clipped on.':'Lantern packed. Change it in Bag → Equipment.'));
+      }
+     }
      panel.append(button('Open Bag',host.equipment));
     }
    }else if(place==='bench'||place==='bed'){
@@ -784,6 +820,36 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    }
    return card;
   });
+  if(remote&&state.lantern&&state.lantern.phase!=='working'){
+   const card=document.createElement('li');card.className='bag-slot';card.dataset.pumpBag='lantern';
+   const art=document.createElement('div');art.className='bag-slot-art';
+   const image=document.createElement('img');image.src=LANTERN_ICON;image.alt='';
+   image.width=64;image.height=64;art.append(image);
+   const title=document.createElement('h4');title.textContent=LANTERN_NAME;
+   const detail=paragraph('');detail.className='bag-slot-detail';
+   const status=paragraph('');status.className='bag-equip-notice';status.role='status';
+   const control=button('',()=>{});control.className='bag-equip-action';
+   const paint=(message?:string)=>{
+    const live=current();
+    if(!live)return;
+    const equipped=live.lantern?.phase==='equipped',downstairs=remote.downstairs();
+    control.textContent=equipped?'Pack lantern':'Clip on lantern';
+    control.disabled=downstairs||busy||!remote.ready()||!!live.fight||live.recovering;
+    detail.textContent=(equipped?'Clipped on':'Packed')+(downstairs?' · Change at the upper landing.':' · Lights the Pumpworks floor.');
+    if(message!==undefined)status.textContent=message;
+   };
+   control.onclick=async()=>{
+    const live=current();
+    if(!live||control.disabled)return;
+    control.disabled=true;
+    const message=await change(live.lantern?.phase==='equipped'?'pack-lantern':'equip-lantern','elsewhere',()=>card.isConnected,shownRaw);
+    if(card.isConnected){shownRaw=token();paint(message);}
+   };
+   card.append(art,title,detail,control,status);
+   repaints.push(paint);receiptUpdates.push(paint);
+   paint();
+   cards.push(card);
+  }
   if(remote){
    refreshFieldGear=()=>{
     if(!cards.some(card=>card.isConnected)){refreshFieldGear=undefined;return;}
@@ -884,7 +950,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const pending=pendingForgeWork(state);
   if(pending){
    const order=document.createElement('section');order.className='journal-ready-return';order.dataset.forgeJournal='';
-   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':'Brass plate';
+   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':LANTERN_NAME;
    forgeJournalStatus=paragraph(wallNow()>=pending.readyAt?'Ready to collect.':'At the forge.');
    forgeJournalStatus.setAttribute('role','status');
    order.append(title,forgeJournalStatus,button('Walk to the forge',walkToForge));

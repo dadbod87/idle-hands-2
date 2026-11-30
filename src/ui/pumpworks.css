@@ -230,3 +230,8 @@
   min-height:44px;
  }
 }
+@media(max-height:480px) and (min-width:651px) {
+ .shell:has(#depths-controls:not([hidden])) #location {
+  font-size:min(.76rem,22px);max-width:38%;
+ }
+}

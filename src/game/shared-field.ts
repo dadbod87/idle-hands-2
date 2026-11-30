@@ -1,3 +1,4 @@
+import {LANTERN_ACTIONS} from './field-lantern.ts';
 import {z} from 'zod';
 import {ARMOR_MAINTENANCE_ACTIONS} from './armor-condition.ts';
 import {TRAINING_ACTIONS} from './adventurer-attributes.ts';
@@ -12,7 +13,7 @@ const id=z.uuid();
 const stationAction=z.union([
  z.enum(['issue','borrow-bow','borrow-staff','borrow-vest','equip','pack','equip-bow','pack-bow',
   'equip-staff','pack-staff','borrow-blade','equip-blade','pack-blade','equip-vest','pack-vest','oatcake','rest','rematch','wake','recover','replace-satchel','report',
-  'start-forge','collect-forge','start-stamp','collect-stamp','equip-riveted','pack-riveted',...TRAINING_ACTIONS,...ARMOR_MAINTENANCE_ACTIONS]),
+  'start-forge','collect-forge','start-stamp','collect-stamp','equip-riveted','pack-riveted',...TRAINING_ACTIONS,...ARMOR_MAINTENANCE_ACTIONS,...LANTERN_ACTIONS]),
  z.object({armor:z.enum(['padded','riveted']),finish:z.enum(VEST_FINISHES)}).strict(),
 ]);
 const actionBase={id,revision:z.number().int().min(0).max(MAX_FIELD_REVISION)};

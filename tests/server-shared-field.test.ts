@@ -1,3 +1,4 @@
+import {LANTERN_MATERIALS,LANTERN_MS} from '../src/game/field-lantern.ts';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {realpathSync} from 'node:fs';
@@ -741,5 +742,76 @@ test('Field forge charges only committed repairs and a replacement keeps earned 
   assert.equal(second.inventory.supplies,1);
   assert.equal((await (await send(replace)).json()).replayed,true);
   assert.deepEqual(await snapshot(),second);
+ }finally{await app?.close();await pool.end();}
+});
+
+test('The inspection lantern uses one paid order, one real timer and an independent belt slot',
+ {skip:!target,timeout:15000},async()=>{
+ const pool=database(target);
+ const resident={id:'forge-lantern-ash',name:'Ash'};
+ let now=Date.UTC(2026,10,30,20);
+ const store=new TownStore(pool,{now:()=>now});
+ const forge=worlds.pumpworks.stops.find(stop=>stop.id==='pumpworks-forge')!;
+ let app:ReturnType<typeof createTownServer>|undefined;
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  await pool.query('delete from ih2.players where id=$1',[resident.id]);
+  const {workshop}=await store.ensurePlayer(resident.id,resident.name);
+  workshop.inventory.scrap=5;
+  workshop.inventory.supplies=2;
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[resident.id,workshop]);
+  await store.savePosition(resident.id,{room:'pumpworks',position:forge.point});
+  const gear={
+   ...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',
+   forge:{startedAt:now-2*FORGE_ORDER_MS,readyAt:now-FORGE_ORDER_MS,phase:'equipped'},
+   stamp:{startedAt:now-FINISHING_MS,readyAt:now,collectedAt:now},
+  };
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[resident.id,gear]);
+  app=createTownServer({pool,secret:'isolated-synthetic-lantern-proof-key',now:()=>now,port:0,fixtureResidents:[resident]});
+  const base='http://127.0.0.1:'+await app.listen();
+  const headers={'X-IH2-Schema':TOWN_SCHEMA,Origin:base,'Content-Type':'application/json'};
+  const login=await fetch(base+'/api/town/login',{method:'POST',headers,body:JSON.stringify({fixtureId:resident.id})});
+  assert.equal(login.status,200);
+  const Cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+  const send=(action:SharedFieldInput)=>fetch(base+'/api/town/field',{method:'POST',
+   headers:{...headers,Cookie},body:JSON.stringify(action)});
+  const snapshot=()=>store.snapshot(resident.id).then(view=>view.workshop);
+  const start={kind:'station',id:randomUUID(),revision:1,action:'start-lantern'} as const;
+  await pool.query(`create function ih2.qa_lantern_charge_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated lantern charge fixture failure';end$$;
+   create trigger qa_lantern_charge_failure before update of workshop on ih2.players
+   for each row when (old.id='forge-lantern-ash') execute function ih2.qa_lantern_charge_failure()`);
+  try{
+   assert.equal((await send(start)).status,500);
+   assert.equal((await snapshot()).inventory.scrap,5);
+   const row=await pool.query("select state->'lantern' as lantern from ih2.field_outings where player_id=$1",[resident.id]);
+   assert.equal(row.rows[0].lantern,null);
+  }finally{
+   await pool.query('drop trigger qa_lantern_charge_failure on ih2.players; drop function ih2.qa_lantern_charge_failure()');
+  }
+  const pending=await(await send(start)).json() as SharedFieldReply;
+  assert.ok(pending.ok,pending.message);
+  assert.equal(pending.view.state.lantern?.readyAt,now+LANTERN_MS);
+  assert.equal((await(await send(start)).json()).replayed,true);
+  const paid=await snapshot();
+  assert.equal(paid.inventory.scrap,5-LANTERN_MATERIALS.scrap);
+  assert.equal(paid.inventory.supplies,2-LANTERN_MATERIALS.supplies);
+  assert.equal(smithingRank(pending.view.state),2);
+  now+=LANTERN_MS-1;
+  const collect={kind:'station',id:randomUUID(),revision:pending.view.state.revision,action:'collect-lantern'} as const;
+  assert.equal((await(await send({...collect,id:randomUUID()})).json()).ok,false);
+  now++;
+  const earned=await(await send(collect)).json() as SharedFieldReply;
+  assert.ok(earned.ok,earned.message);
+  assert.equal(smithingRank(earned.view.state),3);
+  assert.equal(earned.view.state.lantern?.phase,'equipped');
+  assert.equal(earned.view.state.forge?.phase,'equipped');
+  assert.equal(earned.view.state.rod,'equipped');
+  const packed=await(await send({kind:'station',id:randomUUID(),revision:earned.view.state.revision,action:'pack-lantern'})).json() as SharedFieldReply;
+  assert.ok(packed.ok,packed.message);
+  assert.equal(packed.view.state.lantern?.phase,'packed');
+  assert.equal(smithingRank(packed.view.state),3);
+  assert.deepEqual(await snapshot(),paid);
  }finally{await app?.close();await pool.end();}
 });

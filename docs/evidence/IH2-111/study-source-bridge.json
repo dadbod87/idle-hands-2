@@ -21,8 +21,8 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "430e90949535252ec6f2698cd5550ce79e1038f7f0acccda5bead4f5d421b759",
-    "src/main.ts": "291eb1f149188315ba9c8bba18d727829ca4fc5236dc3f79dc9f3f64587bed17",
-    "src/phaser/WorldScene.ts": "819c8a21ad3259e7b7586a0cd0c043e5e99118861cf94523cec8895652924bf8",
+    "src/main.ts": "81658c5a4cea7a23a5722428af52f1c576393357bcee3844642c6913fd3e031a",
+    "src/phaser/WorldScene.ts": "742d2740496625358f993143344cdffc45ad469ca7d3dce4bd4a9ebb11aa6024",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
   "currentTask": "Reviewed the connected first-aid room and confirmed doorstep exit. The solo boarding-house geometry, archived study source and generated evidence retain their original inputs."

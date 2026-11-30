@@ -1,3 +1,7 @@
+# November 30 — earned attributes prototype
+
+Use `feat/earned-training-pilot` and the [training handoff](handoffs/2026-11-30-earned-training.md) after the expedition review. Connected Strength and Dexterity can be earned and reassigned at the workshop bench. Intelligence, Mana and armor condition stay in design. Keep the saved previews and databases stopped, and batch validation through the existing acceptance queue.
+
 # November 30 — playable Pumpworks expedition
 
 Use `review/nov30-playable-expedition` and the [combined handoff](handoffs/2026-11-30-playable-expedition.md). It contains the Wheelhouse, Archive Chart, first-aid bed, satchel route and optional Collector rematch. The [attributes](design/ADVENTURER_ATTRIBUTES.md) and [armor condition](design/FIELD_ARMOR_CONDITION.md) designs are queued separately from runtime. Keep saved previews and databases stopped and finish the exact candidate checks through the existing acceptance queue.

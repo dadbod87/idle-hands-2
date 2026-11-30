@@ -8,8 +8,9 @@ import {createTownServer} from '../server/http.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
+import type {LowerView} from '../src/game/lower-pumpworks.ts';
 import {RECIPIENT_IDS} from '../src/game/commission.ts';
-import {LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
+import {LANDING_BENCH,LOWER_ROOMS,START} from '../src/game/lower-pumpworks-room.ts';
 import {freshPumpworks,smithingRank} from '../src/game/pumpworks.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_SAFE_BENCH,PRACTICE_BELL} from '../src/game/pumpworks-room.ts';
@@ -481,7 +482,7 @@ test('Training earns one point per saved milestone and changes both field health
  {skip:!target,timeout:45000},async()=>{
  const pool=database(target);
  const resident={id:'field-training-fox',name:'Fox'};
- const now=Date.UTC(2026,10,30,20);
+ let now=Date.UTC(2026,10,30,20);
  const store=new TownStore(pool,{now:()=>now});
  const bench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
  const workshopBench={room:'workshop',position:bench.point} as const;
@@ -607,6 +608,41 @@ test('Training earns one point per saved milestone and changes both field health
    assert.equal(rung.view.practiceReadyAt-rung.view.serverAt,437);
    assert.deepEqual(rung.view.state.weaponPractice,undefined,'The safe bell gives no practice marks');
   }finally{stream.abort();}
+  await stop();
+  // Start both exercises one hit from defeat; each hit and recovery runs through ordinary HTTP.
+  await pool.query('update ih2.field_outings set state=state||$2::jsonb where player_id=$1',[resident.id,{health:1,cleared:false,rematch:true}]);
+  await pool.query('update ih2.lower_pumpworks_outings set progress=progress||$2::jsonb where player_id=$1',[resident.id,{health:1}]);
+  await start({room:'pumpworks',position:{x:15.7,y:9.1}});
+  const upperFight=new AbortController();
+  try{
+   const events=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:upperFight.signal});
+   assert.equal(events.status,200);
+   let wounded=await field();
+   for(let i=0;i<110&&!wounded.recovering;i++){
+    now+=100;
+    await delay(55);
+    wounded=await field();
+   }
+   assert.equal(wounded.health,0);
+   assert.equal(wounded.recovering,true);
+   assert.deepEqual((await store.snapshot(resident.id)).position,FIRST_AID_CHECKPOINT);
+   assert.equal((await request(intent('wake',wounded.revision))).view.state.health,9);
+  }finally{upperFight.abort();}
+  await start({room:LOWER_ROOMS[1],position:{x:43,y:11}});
+  const descent=new AbortController();
+  try{
+   const events=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:descent.signal});
+   assert.equal(events.status,200);
+   const state=async()=>((await (await send('depths')).json()).view as LowerView);
+   let lowerFight=await state();
+   for(let i=0;i<110&&lowerFight.room!==LOWER_ROOMS[0];i++){
+    now+=100;
+    lowerFight=await state();
+   }
+   assert.equal(lowerFight.room,LOWER_ROOMS[0]);
+   assert.deepEqual((await store.snapshot(resident.id)).position,{room:LOWER_ROOMS[0],position:START});
+   assert.equal(lowerFight.progress.health,9);
+  }finally{descent.abort();}
   assert.deepEqual((await store.snapshot(resident.id)).workshop,existing);
  }finally{
   await stop();

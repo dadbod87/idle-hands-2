@@ -5,32 +5,42 @@ import type {Stop} from './world.ts';
 
 export const TAILOR_COST=1;
 export const EDGING_COST=1;
+export const NOTICE_HANGING_COST=2;
+export const NOTICE_HANGING_MS=30*60_000;
+export const SEWING_LABELS={'kerchief':'Trail kerchief','gold-edging':'Gold edging','notice-hanging':'Definitely Up to Code'} as const;
 export const TAILOR_MS=10*60*1000;
 export const SEWING_TABLE={
  id:'sewing-table',name:'Sewing table',point:{x:15.2,y:10.35},doorArea:[14.1,8.7,2.4,1.65],
  text:'Make a trail kerchief while the main bench works.',
 } satisfies Stop;
 const time=z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+const hangingOrderSchema=z.object({startedAt:time,readyAt:time,collectedAt:time.nullable()}).strict()
+ .refine(order=>order.readyAt-order.startedAt===NOTICE_HANGING_MS&&
+  (order.collectedAt===null||order.collectedAt>=order.readyAt));
 export const tailoringSchema=z.object({
  startedAt:time,readyAt:time,collectedAt:time.nullable(),worn:z.enum(FIELD_KERCHIEFS),dye:z.enum(FIELD_KERCHIEFS).optional(),tie:z.enum(KERCHIEF_TIES).optional(),
  edging:finishingOrderSchema.optional(),goldEdge:z.literal(true).optional(),
+ hanging:hangingOrderSchema.optional(),
 }).strict().refine(row=>row.readyAt===row.startedAt+TAILOR_MS
  &&(row.collectedAt===null?row.worn==='none'&&savedKerchiefDye(row)==='none':row.collectedAt>=row.readyAt)
  &&(row.tie!=='wrap'||savedKerchiefDye(row)!=='none')
  &&(row.worn==='none'||row.worn===savedKerchiefDye(row))
  &&(!row.edging||row.collectedAt!==null&&row.edging.startedAt>=row.collectedAt)
- &&(!row.goldEdge||row.edging?.collectedAt!=null));
+ &&(!row.goldEdge||row.edging?.collectedAt!=null)
+ &&(!row.hanging||row.edging?.collectedAt!=null&&row.hanging.startedAt>=row.edging.collectedAt));
 export type Tailoring=z.infer<typeof tailoringSchema>;
 export function savedKerchiefDye(order:{worn:FieldKerchief;dye?:FieldKerchief}){
  return order.dye??order.worn;
 }
-export type TailoringAction={kind:'start'}|{kind:'collect'}|{kind:'start-edging'}|{kind:'collect-edging'}|{kind:'wear';color:FieldKerchief}
+export type TailoringAction={kind:'start'}|{kind:'collect'}|{kind:'start-edging'}|{kind:'collect-edging'}|{kind:'start-hanging'}|{kind:'collect-hanging'}|{kind:'wear';color:FieldKerchief}
  |({kind:'style';goldEdge?:boolean}&Omit<KerchiefFit,'tie'>&Partial<Pick<KerchiefFit,'tie'>>);
 export const tailoringActionSchema=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('start')}).strict(),
  z.object({kind:z.literal('collect')}).strict(),
  z.object({kind:z.literal('start-edging')}).strict(),
  z.object({kind:z.literal('collect-edging')}).strict(),
+ z.object({kind:z.literal('start-hanging')}).strict(),
+ z.object({kind:z.literal('collect-hanging')}).strict(),
  z.object({kind:z.literal('wear'),color:z.enum(FIELD_KERCHIEFS)}).strict(),
  z.object({kind:z.literal('style'),dye:z.enum(KERCHIEF_DYES),wear:z.boolean(),tie:z.enum(KERCHIEF_TIES).optional(),goldEdge:z.boolean().optional()}).strict(),
 ]);
@@ -38,7 +48,7 @@ export const tailoringActionSchema=z.discriminatedUnion('kind',[
 type Decision={ok:true;state:Tailoring;cost:number;message:string}|{ok:false;message:string};
 export function tailor(current:Tailoring|null,action:TailoringAction,atTable:boolean,supplies:number,now:number):Decision{
  const refuse=(message:string):Decision=>({ok:false,message});
- if(!time.safeParse(now).success||current&&now<Math.max(current.startedAt,current.collectedAt??0,current.edging?.startedAt??0,current.edging?.collectedAt??0))return refuse('The sewing clock has changed. Try again.');
+ if(!time.safeParse(now).success||current&&now<Math.max(current.startedAt,current.collectedAt??0,current.edging?.startedAt??0,current.edging?.collectedAt??0,current.hanging?.startedAt??0,current.hanging?.collectedAt??0))return refuse('The sewing clock has changed. Try again.');
  if(action.kind!=='wear'&&action.kind!=='style'&&!atTable)return refuse('Walk to the sewing table first.');
  switch(action.kind){
   case 'start':
@@ -62,6 +72,18 @@ export function tailor(current:Tailoring|null,action:TailoringAction,atTable:boo
    if(!current?.edging||!finishingReady(current.edging,now))return refuse('There is no finished gold edging to collect.');
    return {ok:true,state:{...current,edging:{...current.edging,collectedAt:now}},cost:0,
     message:'Gold edging unlocked. Tailoring rank 2.'};
+  case 'start-hanging': {
+   if(current?.edging?.collectedAt==null)return refuse('Finish gold edging before sewing a wall hanging.');
+   if(current.hanging)return refuse('You already have a wall hanging order.');
+   if(supplies<NOTICE_HANGING_COST)return refuse('Bring '+NOTICE_HANGING_COST+' Supplies.');
+   const hanging=hangingOrderSchema.safeParse({startedAt:now,readyAt:now+NOTICE_HANGING_MS,collectedAt:null});
+   if(!hanging.success)return refuse('The sewing clock is out of range.');
+   return {ok:true,state:{...current,hanging:hanging.data},cost:NOTICE_HANGING_COST,message:'Wall hanging started.'};
+  }
+  case 'collect-hanging':
+   if(!current?.hanging||!finishingReady(current.hanging,now))return refuse('There is no finished wall hanging to collect.');
+   return {ok:true,state:{...current,hanging:{...current.hanging,collectedAt:now}},cost:0,
+    message:'Definitely Up to Code collected. Tailoring rank 3. Hang it at home.'};
   case 'wear':
   case 'style': {
    if(!current||current.collectedAt===null)return refuse('Make and collect a trail kerchief first.');
@@ -80,12 +102,15 @@ export function tailor(current:Tailoring|null,action:TailoringAction,atTable:boo
 }
 
 export function tailoringRank(order:Tailoring|null|undefined){
- return tradeRank(order?.collectedAt!=null,order?.edging?.collectedAt!=null);
+ return ownsNoticeHanging(order)?3:tradeRank(order?.collectedAt!=null,order?.edging?.collectedAt!=null);
 }
+export function ownsNoticeHanging(order:Tailoring|null|undefined){return order?.hanging?.collectedAt!=null;}
 export function sewingJob(order:Tailoring|null|undefined){
  if(!order)return null;
  if(order.collectedAt===null)return {kind:'kerchief' as const,startedAt:order.startedAt,readyAt:order.readyAt};
- return order.edging?.collectedAt===null?{kind:'gold-edging' as const,startedAt:order.edging.startedAt,readyAt:order.edging.readyAt}:null;
+ if(order.edging?.collectedAt===null)return {kind:'gold-edging' as const,startedAt:order.edging.startedAt,readyAt:order.edging.readyAt};
+ if(order.hanging?.collectedAt===null)return {kind:'notice-hanging' as const,startedAt:order.hanging.startedAt,readyAt:order.hanging.readyAt};
+ return null;
 }
 export function sewingReady(order:Tailoring|null|undefined,now:number){
  const job=sewingJob(order);

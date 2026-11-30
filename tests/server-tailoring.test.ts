@@ -6,7 +6,7 @@ import {randomUUID} from 'node:crypto';
 import {database,migrate} from '../server/db.ts';
 import {TownStore} from '../server/live-store.ts';
 import {tailoringFromRow} from '../server/tailoring.ts';
-import {EDGING_COST,SEWING_TABLE,TAILOR_MS,tailoringRank,type TailoringAction} from '../src/game/tailoring.ts';
+import {EDGING_COST,NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_TABLE,TAILOR_MS,tailoringRank,type TailoringAction} from '../src/game/tailoring.ts';
 
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
 
@@ -80,7 +80,7 @@ test('Connected sewing keeps one paid order, preserves a busy bench, then settle
   const legacy=await pool.connect();
   try{
    await legacy.query('begin');
-   await legacy.query(`alter table ih2.tailored_kerchiefs drop constraint tailored_gold_edging_lifecycle,
+   await legacy.query(`alter table ih2.tailored_kerchiefs drop constraint tailored_notice_hanging_check, drop constraint tailored_gold_edging_lifecycle,
     drop column edging_started_at,drop column edging_ready_at,drop column edging_collected_at,drop column gold_edge`);
    await legacy.query(await readFile(new URL('../supabase/migrations/20261125202042_tailored_gold_edging.sql',import.meta.url),'utf8'));
    const after=(await legacy.query('select * from ih2.tailored_kerchiefs where player_id=$1',[owner])).rows[0];
@@ -137,5 +137,86 @@ test('Connected sewing keeps one paid order, preserves a busy bench, then settle
   assert.equal(restarted.workshop.inventory.supplies,0);
   const sql=await pool.query('select count(*)::int as count from ih2.tailored_kerchiefs where player_id=$1',[owner]);
   assert.equal(sql.rows[0].count,1);
+ }finally{await pool.end();}
+});
+
+test('An earned sewn hanging can be displayed privately by default and shared with the exact home',{skip:!target,timeout:20000},async()=>{
+ const pool=database(target);
+ let now=Date.UTC(2026,10,30,19);
+ const run=randomUUID().slice(0,8),owner='tailor-'+run,visitor='visitor-'+run;
+ const store=new TownStore(pool,{now:()=>now});
+ const table={room:'workshop',position:SEWING_TABLE.point} as const;
+ const elsewhere={room:'square',position:{x:24,y:25}} as const;
+ try{
+  if(disposable&&new URL(target!).port==='56371'){
+   const result=await pool.query("select current_setting('data_directory') as directory, current_database() as name");
+   assert.equal(result.rows[0].name,'ih2_test');
+   assert.equal(realpathSync(result.rows[0].directory),realpathSync(disposable));
+  }
+  await migrate(pool);
+  const first=await store.ensurePlayer(owner,'Fictional wall tailor');
+  await store.ensurePlayer(visitor,'Fictional visitor');
+  const current={...first.workshop,inventory:{...first.workshop.inventory,supplies:4}};
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[owner,current]);
+  const grant=await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2) returning id::text',[owner,first.workshop.placements]);
+  const plotId=grant.rows[0].id;
+  const home={room:'home',homePlotId:plotId,position:{x:9,y:11}} as const;
+  const craft=(kind:TailoringAction['kind'],expectedRevision:number,position:Parameters<TownStore['execute']>[2]=table,id:string=randomUUID())=>
+   store.execute(owner,{kind:'tailoring',action:{kind},expectedRevision,id},position);
+  const hang=(keepsake:'notice-hanging'|null,expectedRevision:number)=>store.execute(owner,
+   {kind:'display-home-keepsake',id:randomUUID(),keepsake,plotId,expectedRevision},home);
+  assert.equal((await craft('start-hanging',0)).ok,false);
+  assert.equal((await hang('notice-hanging',0)).ok,false);
+  const firstOrder=await craft('start',0);
+  assert.ok(firstOrder.ok);
+  now+=TAILOR_MS;
+  const firstCollect=await craft('collect',firstOrder.revision);
+  assert.ok(firstCollect.ok);
+  const secondOrder=await craft('start-edging',firstCollect.revision);
+  assert.ok(secondOrder.ok);
+  now+=FINISHING_MS;
+  const secondCollect=await craft('collect-edging',secondOrder.revision);
+  assert.ok(secondCollect.ok);
+  assert.equal(tailoringRank(secondCollect.snapshot.tailoring),2);
+  assert.equal((await craft('start-hanging',secondCollect.revision,elsewhere)).ok,false);
+  await pool.query(`create function ih2.test_hanging_receipt_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated wall hanging receipt failure';end$$;
+   create trigger test_hanging_receipt_failure before insert on ih2.command_receipts
+   for each row when (new.command_id='hanging-start') execute function ih2.test_hanging_receipt_failure()`);
+  try{
+   await assert.rejects(craft('start-hanging',secondCollect.revision,table,'hanging-start'),/isolated wall hanging receipt failure/);
+   const stored=await store.snapshot(owner);
+   assert.equal(stored.workshop.inventory.supplies,2);
+   assert.equal(stored.tailoring?.hanging,undefined);
+  }finally{await pool.query('drop function ih2.test_hanging_receipt_failure() cascade');}
+  const pending=await craft('start-hanging',secondCollect.revision,table,'hanging-start');
+  assert.ok(pending.ok);
+  assert.equal((await craft('start-hanging',secondCollect.revision,table,'hanging-start')).replayed,true);
+  assert.equal(pending.snapshot.workshop.inventory.supplies,4-2-NOTICE_HANGING_COST);
+  assert.equal(pending.snapshot.tailoring?.hanging?.readyAt,now+NOTICE_HANGING_MS);
+  assert.equal((await hang('notice-hanging',pending.revision)).ok,false);
+  now+=NOTICE_HANGING_MS-1;
+  assert.equal((await craft('collect-hanging',pending.revision)).ok,false);
+  now++;
+  const earned=await craft('collect-hanging',pending.revision,table,'collect-wall-hanging');
+  assert.ok(earned.ok);
+  assert.equal((await craft('collect-hanging',pending.revision,table,'collect-wall-hanging')).replayed,true);
+  assert.equal((await craft('collect-hanging',earned.revision)).ok,false);
+  assert.equal(tailoringRank(earned.snapshot.tailoring),3);
+  assert.equal(earned.snapshot.tailoring?.hanging?.collectedAt,now);
+  assert.equal(earned.snapshot.tailoring?.worn,'none');
+
+  await store.savePosition(visitor,home);
+  const seen=()=>store.snapshot(visitor);
+  assert.equal((await seen()).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
+  assert.equal((await seen()).tailoring,null);
+  const shown=await hang('notice-hanging',earned.revision);
+  assert.ok(shown.ok);
+  assert.equal((await seen()).plots.find(plot=>plot.id===plotId)?.wallDisplay,'notice-hanging');
+  assert.equal((await seen()).tailoring,null);
+  const hidden=await hang(null,shown.revision);
+  assert.ok(hidden.ok);
+  assert.equal((await seen()).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
+  assert.equal(tailoringRank((await store.snapshot(owner)).tailoring),3);
  }finally{await pool.end();}
 });

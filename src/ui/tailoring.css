@@ -31,3 +31,16 @@
 .sewing-controls:empty { display:none; }
 
 #panel:has(.sewing-order) { scroll-padding-top:4.5rem; }
+
+.sewing-hanging {
+ display:grid;
+ grid-template-columns:64px minmax(0,1fr);
+ gap:.35rem .65rem;
+ align-items:center;
+ padding:.65rem;
+ border:1px solid #8f9a7b;
+ border-radius:5px;
+ background:#e7e8d1;
+}
+.sewing-hanging img { grid-row:span 2; width:100%; }
+.sewing-hanging > button, .sewing-hanging > .sewing-controls { grid-column:1/-1; }

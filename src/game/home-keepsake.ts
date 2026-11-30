@@ -45,6 +45,13 @@ export const CIDER_PRINT={
  alt:'Illustrated apple and cider press on an orchard-colored print',
  story:'Your first Hidden Valley pressing. The committee stamped it before anyone could suggest a subcommittee.',
 } as const;
+export const NOTICE_HANGING={
+ id:'notice-hanging',
+ name:'Definitely Up to Code',
+ art:'/art/tailoring/notice-hanging.svg',
+ alt:'An embroidered striped wall hanging with three town rooftops and a copper-colored fringe',
+ story:'A stitched view of Ledgerwick. Artistic license covers the planning permission.',
+} as const;
 export const HOME_KEEPSAKES = {
  naturalist: NATURALIST_KEEPSAKE,
  'woodland-certificate': WOODLAND_KEEPSAKE,
@@ -52,8 +59,9 @@ export const HOME_KEEPSAKES = {
  'collector-gauge':COLLECTOR_GAUGE,
  'archive-chart':ARCHIVE_CHART,
  'cider-print':CIDER_PRINT,
+ 'notice-hanging':NOTICE_HANGING,
 } as const;
-const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','archive-chart','cider-print'] as const;
+const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','archive-chart','cider-print','notice-hanging'] as const;
 type WallDisplay=typeof WALL_DISPLAY_IDS[number];
 export const HOME_KEEPSAKE_IDS=['naturalist',...WALL_DISPLAY_IDS] as const;
 export type HomeKeepsake=typeof HOME_KEEPSAKE_IDS[number];

@@ -562,20 +562,23 @@ export class TownStore {
             else if(action.keepsake==='cider-print'&&!(await client.query(
               'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,VALLEY_PRESS_AWARD],
             )).rowCount)reject('Pull your First Pressing print at the Cider court first.');
+            else if(action.keepsake==='notice-hanging'&&!(await client.query(
+              'select 1 from ih2.tailored_kerchiefs where player_id=$1 and hanging_collected_at is not null',[id],
+            )).rowCount)reject('Collect the wall hanging at the sewing table first.');
             else if((action.keepsake==='collector-gauge'||action.keepsake==='archive-chart')&&!(await client.query(
               "select 1 from ih2.lower_pumpworks_outings where player_id=$1 and (progress->>($2::text)) is not null",
               [id,action.keepsake==='collector-gauge'?'collectorClaim':'archiveClaim'],
             )).rowCount)reject(action.keepsake==='collector-gauge'?'Collect the Overdue Gauge in Lower Pumpworks first.':
               'Open the Flooded Archive chest to earn the Waterline Chart.');
             else if(action.keepsake===ownPlot.keepsake)
-              reject(action.keepsake==='cider-print'?'The First Pressing print is already displayed.':action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
+              reject(action.keepsake==='notice-hanging'?'The wall hanging is already displayed.':action.keepsake==='cider-print'?'The First Pressing print is already displayed.':action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
             else {
               await client.query('update ih2.plots set keepsake=$2 where owner_id=$1',[id,action.keepsake]);
               state.revision++;
               state.observedAt=now;
-              state.lastMessage=action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
+              state.lastMessage=action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
                 action.keepsake?'Certificate displayed for visitors.':
-                ownPlot.keepsake==='cider-print'?'Print taken down. It stays in your Journal.':ownPlot.keepsake==='collector-gauge'?'Gauge taken down. It stays in your Journal.':ownPlot.keepsake==='archive-chart'?'Chart taken down. It stays in your Journal.':ownPlot.keepsake==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
+                ownPlot.keepsake==='notice-hanging'?'Wall hanging taken down. You still own it.':ownPlot.keepsake==='cider-print'?'Print taken down. It stays in your Journal.':ownPlot.keepsake==='collector-gauge'?'Gauge taken down. It stays in your Journal.':ownPlot.keepsake==='archive-chart'?'Chart taken down. It stays in your Journal.':ownPlot.keepsake==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
               result={ok:true,message:state.lastMessage,revision:state.revision,publicChanged:true};
             }
           }else if(action.kind==='start-lesson'||action.kind==='complete-lesson'||action.kind==='redeem-lesson'){

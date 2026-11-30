@@ -1,3 +1,7 @@
+# November 30 — a wall hanging for Tailoring rank 3
+
+Use `feat/tailored-notice-hanging` and the [tailoring handoff](handoffs/2026-11-30-tailored-notice-hanging.md). The sewing table offers a higher-rank project and its earned art can be shown to visitors. Keep the saved previews and databases stopped while validating the combined lineage locally.
+
 # November 30 — Nearby chat
 
 Use `feat/nearby-town-chat` and the [chat handoff](handoffs/2026-11-30-nearby-chat.md). Fictional connected residents within earshot have optional world speech and a separate timestamped chat journal. Work remains in the review branches. Keep the saved previews and databases stopped.

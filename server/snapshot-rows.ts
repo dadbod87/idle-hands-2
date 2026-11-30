@@ -67,6 +67,9 @@ const query = `select /* coherent-town-snapshot */
             when p.keepsake='cider-print' and exists(
               select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$5
             ) then p.keepsake
+            when p.keepsake='notice-hanging' and exists(
+              select 1 from ih2.tailored_kerchiefs t where t.player_id=p.owner_id and t.hanging_collected_at is not null
+            ) then p.keepsake
             when p.keepsake in ('collector-gauge','archive-chart') and exists(
               select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id
                 and d.progress->>(case when p.keepsake='collector-gauge' then 'collectorClaim' else 'archiveClaim' end) is not null
@@ -134,7 +137,8 @@ const query = `select /* coherent-town-snapshot */
     from ih2.glasshouse_plants v where v.player_id=$1 and v.project_revision=1) as inkmint,
  (select jsonb_build_object('started_at',t.started_at,'ready_at',t.ready_at,'collected_at',t.collected_at,'worn',t.worn,'dye',t.dye,'tie',t.tie,
      'edging_started_at',t.edging_started_at,'edging_ready_at',t.edging_ready_at,
-     'edging_collected_at',t.edging_collected_at,'gold_edge',t.gold_edge)
+     'edging_collected_at',t.edging_collected_at,'gold_edge',t.gold_edge,'hanging_started_at',t.hanging_started_at,
+     'hanging_ready_at',t.hanging_ready_at,'hanging_collected_at',t.hanging_collected_at)
     from ih2.tailored_kerchiefs t where t.player_id=$1) as tailoring
  from ih2.players resident
  left join ih2.lower_pumpworks_outings expedition on expedition.player_id=resident.id

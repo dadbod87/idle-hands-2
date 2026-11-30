@@ -1,3 +1,4 @@
+import {ownsNoticeHanging} from '../game/tailoring.ts';
 import {ownsFirstPressing} from '../game/valley-print.ts';
 import {mossbankFromAwards} from '../game/mossbank.ts';
 import { HOME_KEEPSAKES, NATURALIST_KEEPSAKE, displayedHomeKeepsake, earnedNaturalist, type HomeKeepsake } from '../game/home-keepsake.ts';
@@ -158,7 +159,8 @@ export class TownUI {
   if(snapshot.collectorGaugeOwned&&current!=='collector-gauge')choices.push('collector-gauge');
   if(snapshot.archiveChartOwned&&current!=='archive-chart')choices.push('archive-chart');
   if(ownsFirstPressing(snapshot.quest.awarded)&&current!=='cider-print')choices.push('cider-print');
-  const hasKeepsake=choices.some(choice=>choice==='alder-swatch'||choice==='collector-gauge'||choice==='archive-chart'||choice==='cider-print');
+  if(ownsNoticeHanging(snapshot.tailoring)&&current!=='notice-hanging')choices.push('notice-hanging');
+  const hasKeepsake=choices.some(choice=>choice==='alder-swatch'||choice==='collector-gauge'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging');
   if(!choices.length){
    if(!current)fold.append(this.p(snapshot.homeKeepsakeChoices===true?'Finish three tree studies or both woodland repairs to earn a certificate.':'Record three tree studies to earn the Neighborhood Naturalist certificate.'));
    return fold;

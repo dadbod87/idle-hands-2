@@ -1,5 +1,6 @@
+import {NOTICE_HANGING} from '../game/home-keepsake.ts';
 import {kerchiefDyePicker,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
-import {EDGING_COST,TAILOR_COST,TAILOR_MS,savedKerchiefDye,sewingJob,sewingReady,tailoringRank,type TailoringAction} from '../game/tailoring.ts';
+import {NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_LABELS,ownsNoticeHanging,EDGING_COST,TAILOR_COST,TAILOR_MS,savedKerchiefDye,sewingJob,sewingReady,tailoringRank,type TailoringAction} from '../game/tailoring.ts';
 import {FINISHING_MS} from '../game/trade-practice.ts';
 import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,type KerchiefDye,type KerchiefTie,type WornArmor} from '../game/field-appearance.ts';
 import type {TownClient} from './town-client.ts';
@@ -50,11 +51,11 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
   const ready=sewingReady(state,town.serverNow());
   const stage=!state?'start':state.collectedAt===null?(ready?'collect':'wait'):'dye';
   if(job&&!ready&&!fromBag){
-   const label=(job.kind==='gold-edging'?'Gold edging':'Trail kerchief')+' ready in '+displayTime(job.readyAt-Math.max(job.startedAt,town.serverNow()));
+   const label=SEWING_LABELS[job.kind]+' ready in '+displayTime(job.readyAt-Math.max(job.startedAt,town.serverNow()));
    if(clock.textContent!==label)clock.textContent=label;
   }else if(clock.textContent)clock.textContent='';
 
-  const newWorkKey=[fromBag,stage,ready,state?.edging?.collectedAt,snapshot.workshop.revision,town.retryAvailable,town.isSaving,busy].join(':');
+  const newWorkKey=[fromBag,stage,ready,job?.kind,state?.edging?.collectedAt,state?.hanging?.collectedAt,snapshot.workshop.revision,town.retryAvailable,town.isSaving,busy].join(':');
   if(newWorkKey!==workKey){
    workKey=newWorkKey;
    work.replaceChildren();
@@ -64,9 +65,26 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
     work.append(practice);
     if(snapshot.workshop.inventory.supplies<EDGING_COST)work.append(suppliesLink(EDGING_COST));
    }else if(!fromBag&&stage==='dye'&&ready){
-    const collect=button('Collect gold edging',{kind:'collect-edging'});
+    const isHanging=job?.kind==='notice-hanging';
+    const collect=button(isHanging?'Collect wall hanging':'Collect gold edging',
+      isHanging?{kind:'collect-hanging'}:{kind:'collect-edging'});
     collect.disabled ||= town.retryAvailable;
     work.append(collect);
+   }else if(!fromBag&&state?.edging?.collectedAt!=null){
+    const card=document.createElement('div');card.className='sewing-hanging';
+    const art=document.createElement('img');art.src=NOTICE_HANGING.art;art.alt='';
+    const name=document.createElement('strong');name.textContent=NOTICE_HANGING.name;
+    const note=document.createElement('p');
+    card.append(art,name,note);
+    if(ownsNoticeHanging(state))note.textContent='Yours to hang at home. Look for Keepsake display.';
+    else if(!state.hanging){
+     note.textContent=NOTICE_HANGING_COST+' Supplies · '+NOTICE_HANGING_MS/60000+' min';
+     const start=button('Sew the wall hanging',{kind:'start-hanging'});
+     start.disabled ||= snapshot.workshop.inventory.supplies<NOTICE_HANGING_COST||town.retryAvailable;
+     card.append(start);
+     if(snapshot.workshop.inventory.supplies<NOTICE_HANGING_COST)card.append(suppliesLink(NOTICE_HANGING_COST));
+    }else note.textContent='Sewing in progress.';
+    work.append(card);
    }
    if(town.tailoringRetryAvailable)work.append(button('Retry sewing request',null));
   }
@@ -164,7 +182,7 @@ export function refreshSewingJournal(body:HTMLElement,town:TownClient){
  const job=sewingJob(order);
  if(!job){section.remove();return;}
  const title=section.querySelector('h3')!,note=section.querySelector('p')!;
- const label=job.kind==='gold-edging'?'Gold edging':'Trail kerchief';
+ const label=SEWING_LABELS[job.kind];
  const message=sewingReady(order,town.serverNow())?'Ready to collect at the sewing table.':'Sewing in progress.';
  if(title.textContent!==label)title.textContent=label;
  if(note.textContent!==message)note.textContent=message;

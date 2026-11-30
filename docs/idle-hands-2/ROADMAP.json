@@ -4078,6 +4078,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-nearby-chat.md"],
       "progress_note": "The bounded local practice candidate delivers literal public speech nearby and preserves only recent entries each recipient heard. Device review and real social operations remain open."
+    },
+    {
+      "id": "IH2-212",
+      "title": "Give Tailoring a third technique and a displayable hanging",
+      "status": "queued",
+      "owner_branch": "feat/tailored-notice-hanging",
+      "goal": "Let a resident practice edging, sew an original decoration and optionally show it to visitors.",
+      "depends_on": ["IH2-211"],
+      "acceptance": [
+        "Verify prior technique, fitting station, 30-minute deadline, one material debit and idempotent collection.",
+        "Preview and collect in the real sewing panel; a visitor can inspect only an explicitly displayed home item.",
+        "Finish the exact integrated acceptance with the ordinary server and browser groups."
+      ],
+      "exclusions": [
+        "No item trade, reset, local save import, hosting or actual player inventory changes."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-tailored-notice-hanging.md"],
+      "progress_note": "The connected candidate adds original visual art, a third technique and a reusable home display. Assumptions on pacing and first-device play remain open."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

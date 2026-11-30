@@ -4005,7 +4005,25 @@
         "No orchard rewards, town projects, housing allocation, saved practice restart or deployment from this travel slice."
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-connected-hidden-valley.md"],
-      "progress_note": "The connected road is playable with a completed route card. Mabel’s saved orchard order is the next step."
+      "progress_note": "The connected road is playable with a completed route card. The saved graft follows on its own candidate."
+    },
+    {
+      "id": "IH2-207",
+      "title": "Give the shared orchard its first timed graft",
+      "status": "queued",
+      "owner_branch": "feat/shared-valley-graft",
+      "goal": "Let Mabel teach one meaningful choice that grows into the resident’s own illustrated result on a later visit.",
+      "depends_on": ["IH2-206"],
+      "acceptance": [
+        "Verify a real phone selection, exact server deadline and a return to the established tree. Keep current work and materials intact during the wait.",
+        "Verify two tabs, concurrent choices, a lost reply, a failed saved-state write and owner privacy.",
+        "Run exact integrated database and browser release checks before connecting more nursery rewards."
+      ],
+      "exclusions": [
+        "No personal fruit economy, second home grant, trading, public deployment or saved-preview restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-shared-valley-graft.md"],
+      "progress_note": "Connected practice has three graft varieties and a private Journal record. A keepsake from the first pressing is planned separately."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

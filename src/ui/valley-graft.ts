@@ -2,7 +2,7 @@ import {GRAFT_IDS,GRAFT_MINUTES,VALLEY_GRAFTS,graftReady,type GraftId,type Valle
 import './valley-graft.css';
 
 type View={ok:true;order:ValleyGraft|null}|{ok:false;message:string};
-type Host={read:()=>View;start:(id:GraftId,present:()=>boolean)=>Promise<View>};
+type Host={read:()=>View;now?:()=>number;start:(id:GraftId,present:()=>boolean)=>Promise<View>};
 
 function paragraph(value:string){
  const text=document.createElement('p');text.textContent=value;return text;
@@ -28,9 +28,10 @@ export function showValleyGraft(body:HTMLElement,host:Host){
    badge.src='/art/hidden-valley/graft-'+order.variety+'.svg';badge.width=110;badge.height=110;badge.alt='';
    const title=document.createElement('h3');title.textContent=variety.name;
    const timer=paragraph('');
+   timer.setAttribute('role','timer');
    const tick=()=>{
     if(!timer.isConnected)return;
-    const now=Date.now();
+    const now=Math.floor(host.now?.()??Date.now());
     if(graftReady(order,now)){
      timer.textContent='Established. Look for your tree beside the grafting house.';
      return;
@@ -53,9 +54,10 @@ export function showValleyGraft(body:HTMLElement,host:Host){
     option.onchange=()=>{selected=id;start.disabled=busy;};
     const label=document.createElement('label');
     const image=document.createElement('img');image.src='/art/hidden-valley/graft-'+id+'.svg';image.alt='';image.width=44;image.height=44;
-    const name=document.createElement('span');name.textContent=VALLEY_GRAFTS[id].name;
-    label.title=VALLEY_GRAFTS[id].hint;
-    label.append(option,image,name);choices.append(label);
+    const copy=document.createElement('span');copy.textContent=VALLEY_GRAFTS[id].name;
+    const hint=document.createElement('small');hint.textContent=VALLEY_GRAFTS[id].hint;
+    copy.append(hint);
+    label.append(option,image,copy);choices.append(label);
    }
    area.append(choices,start);
   }
@@ -75,12 +77,27 @@ export function showValleyGraft(body:HTMLElement,host:Host){
   finally{busy=false;render(true);}
  }
  render();
+ return ()=>{if(!busy)render();};
 }
-export function valleyGraftJournal(body:HTMLElement,order:ValleyGraft|null,walk:()=>void){
- if(!order)return;
+export function valleyGraftJournal(body:HTMLElement,read:()=>ValleyGraft|null,walk:()=>void,
+  now:()=>number=Date.now,walkLabel='Walk to the grafting house'){
+ const marker=document.createComment('Valley graft');
+ body.append(marker);
  const section=document.createElement('section');
  section.className='journal-ready-return';section.dataset.valleyGraftJournal='';
- const title=document.createElement('h3');title.textContent=VALLEY_GRAFTS[order.variety].name+' graft';
- section.append(title,paragraph(graftReady(order,Date.now())?'Established at the grafting house.':'Growing beside the grafting house.'),action('Walk to the grafting house',walk));
- body.append(section);
+ const title=document.createElement('h3');
+ const status=paragraph('');
+ section.append(title,status,action(walkLabel,walk));
+ const render=()=>{
+  if(!marker.isConnected)return;
+  const order=read();
+  if(!order){section.remove();return;}
+  const heading=VALLEY_GRAFTS[order.variety].name+' graft';
+  const detail=graftReady(order,Math.floor(now()))?'Established at the grafting house.':'Growing beside the grafting house.';
+  if(title.textContent!==heading)title.textContent=heading;
+  if(status.textContent!==detail)status.textContent=detail;
+  if(!section.isConnected)marker.before(section);
+ };
+ render();
+ return render;
 }

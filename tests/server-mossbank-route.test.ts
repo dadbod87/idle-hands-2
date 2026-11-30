@@ -5,9 +5,10 @@ import {database,migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
 import {TownStore} from '../server/live-store.ts';
 import {MOSSBANK_ENTRY,MOSSBANK_FRONT,MOSSBANK_INKWOOD_FRONT,MOSSBANK_STOPS} from '../src/game/mossbank-room.ts';
-import {MOSSBANK_VALLEY_FRONT,VALLEY_ENTRY} from '../src/game/hidden-valley-room.ts';
+import {MOSSBANK_VALLEY_FRONT,VALLEY_ENTRY,VALLEY_STOPS} from '../src/game/hidden-valley-room.ts';
 import {PUMPWORKS_ENTRY} from '../src/game/pumpworks-room.ts';
 import {MOSSBANK_AWARDS,mossbankFromAwards} from '../src/game/mossbank.ts';
+import {GRAFT_MS,VALLEY_GRAFT_STOP_ID,graftReady} from '../src/game/valley-graft.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 
 const target=process.env.IH2_TEST_DATABASE_URL;
@@ -285,4 +286,84 @@ test('The shared ridge road uses resident survey rights and fixed checkpoints in
   await app?.close();
   await pool.end();
  }
+});
+
+test('A saved graft has one private choice, a fixed deadline and an atomic receipt',
+ {skip:!target,timeout:12000},async()=>{
+ const pool=await disposablePool();
+ const aster='orchard-aster',bea='orchard-bea';
+ let now=Date.UTC(2026,10,30,18);
+ const store=new TownStore(pool,{now:()=>now});
+ const stop=VALLEY_STOPS.find(site=>site.id===VALLEY_GRAFT_STOP_ID)!;
+ const house={room:'hidden-valley',position:stop.point} as const;
+ const draft=(id:string,expectedRevision:number,variety:string)=>({id,kind:'valley-graft',expectedRevision,variety});
+ const survey=async(id:string)=>{
+  let revision=(await store.snapshot(id)).workshop.revision;
+  for(const [action,site] of [
+   ['join','mossbank-mill'],['windrow','mossbank-windrow'],['flume','mossbank-flume'],['finish','mossbank-mill'],
+  ] as const){
+   const position=MOSSBANK_STOPS.find(stop=>stop.id===site)!.point;
+   const outcome=await store.execute(id,{id:id+'-'+action,expectedRevision:revision,kind:'mossbank-survey',action},
+    {room:'mossbank',position});
+   assert.equal(outcome.ok,true,outcome.message);
+   revision=outcome.revision;
+  }
+  return revision;
+ };
+ try{
+  await migrate(pool);
+  await pool.query("update ih2.bridge set contributed=3,phase='open',grandfathered=true where id=1");
+  await store.ensurePlayer(aster,'Aster');
+  await store.ensurePlayer(bea,'Bea');
+  const unfinished=await store.execute(bea,draft('no-survey-graft',0,'candlewick'),house);
+  assert.equal(unfinished.ok,false);
+  assert.match(unfinished.message,/Finish Wren’s Mossbank survey/);
+  const rev=await survey(aster);
+  const away={room:'hidden-valley',position:VALLEY_ENTRY} as const;
+  const tooFar=await store.execute(aster,draft('far-graft',rev,'candlewick'),away);
+  assert.equal(tooFar.ok,false);
+  const invalid=await store.execute(aster,draft('bad-graft',rev,'unknown'),house);
+  assert.equal(invalid.ok,false);
+  await store.savePosition(aster,house);
+  const previous=(await store.snapshot(aster)).workshop;
+  const first=draft('graft-candlewick',rev,'candlewick'),second=draft('graft-rivergreen',rev,'rivergreen');
+  await pool.query(`create function ih2.qa_graft_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated graft receipt failure';end$$;
+   create trigger qa_graft_failure before update of workshop on ih2.players
+   for each row when (old.id='orchard-aster') execute function ih2.qa_graft_failure()`);
+  try{
+   await assert.rejects(store.execute(aster,first,house),/isolated graft receipt failure/);
+   const unchanged=await store.snapshot(aster);
+   assert.equal(unchanged.valleyGraft,undefined);
+   assert.deepEqual(unchanged.workshop,previous);
+  }finally{
+   await pool.query('drop trigger qa_graft_failure on ih2.players; drop function ih2.qa_graft_failure()');
+  }
+  const attempts=await Promise.all([store.execute(aster,first,house),store.execute(aster,second,house)]);
+  assert.equal(attempts.filter(attempt=>attempt.ok).length,1);
+  const winner=attempts[0].ok?first:second;
+  const saved=await store.snapshot(aster);
+  const graft=saved.valleyGraft;
+  assert.ok(graft);
+  assert.equal(graft.variety,winner.variety);
+  assert.equal(graft.readyAt,now+GRAFT_MS);
+  assert.equal(saved.workshop.revision,rev+1);
+  assert.deepEqual(saved.workshop.inventory,previous.inventory);
+  assert.deepEqual(saved.workshop.owned,previous.owned);
+  assert.equal((await store.execute(aster,winner,away)).replayed,true);
+  assert.equal((await store.execute(aster,{...winner,variety:'inkspotted'},house)).ok,false);
+  assert.equal((await store.execute(aster,draft('another-graft',saved.workshop.revision,'inkspotted'),house)).ok,false);
+  await survey(bea);
+  await store.savePosition(bea,house);
+  assert.equal((await store.snapshot(bea)).valleyGraft,undefined);
+  now=graft.readyAt-1;
+  let after=await new TownStore(pool,{now:()=>now}).snapshot(aster);
+  assert.deepEqual(after.valleyGraft,graft);
+  assert.equal(graftReady(after.valleyGraft!,after.serverTime),false);
+  now++;
+  after=await new TownStore(pool,{now:()=>now}).snapshot(aster);
+  assert.deepEqual(after.valleyGraft,graft);
+  assert.equal(graftReady(after.valleyGraft!,after.serverTime),true);
+  assert.deepEqual(after.workshop,saved.workshop);
+ }finally{await pool.end();}
 });

@@ -1,3 +1,4 @@
+import {GRAFT_IDS,VALLEY_GRAFT_STOP_ID,VALLEY_GRAFTS,newValleyGraft,valleyGraftSchema,type ValleyGraft} from '../src/game/valley-graft.ts';
 import {isFieldRoute} from '../src/game/lower-pumpworks-room.ts';
 import {SEWING_TABLE,type Tailoring} from '../src/game/tailoring.ts';
 import {tailoringFromRow,writeTailoring} from './tailoring.ts';
@@ -38,7 +39,7 @@ import { createHash } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import { applyWorkshop, createWorkshop, loadWorkshop, questStep, PROP_IDS, PLACEMENT_SLOTS, type WorkshopState } from '../src/game/live-workshop.ts';
-import { canStand, worlds, INKWOOD_GLASSHOUSE, TRAIL_LANDMARK_IDS, type Point, type Room } from '../src/game/world.ts';
+import {clearSegment, canStand, worlds, INKWOOD_GLASSHOUSE, TRAIL_LANDMARK_IDS, type Point, type Room } from '../src/game/world.ts';
 import { PLOT_CLAIM_KITS, PLOT_UPGRADE_KITS, MAINTENANCE_MS, MAINTENANCE_COST, BRIDGE_BUILD_MS, TRAIL_PENNANT_AWARD } from '../src/game/town-rules.ts';
 
 export type TownPosition = { room: Room; position: Point; homePlotId?: string; districtId?:string };
@@ -47,6 +48,7 @@ export type MaintenanceLesson={startedAt:number|null;readyAt:number|null;complet
 export type TownSnapshot = {
   collectorGaugeOwned?:true;
   archiveChartOwned?:true;
+  valleyGraft?:ValleyGraft;
   glasshouse?:GlasshouseSnapshot;
   glasshousePlant?:GlasshousePlant;
   inkmint?:Inkmint;
@@ -70,10 +72,11 @@ export type TownSnapshot = {
 };
 export type TownResult = { ok: boolean; message: string; replayed: boolean; revision: number; snapshot: TownSnapshot; publicChanged?:boolean;collection?:CollectionGrant;teapotAwarded?:boolean };
 type Receipt = Omit<TownResult, 'snapshot' | 'replayed'>;
-type PlayerRow = { id: string; name: string; workshop: WorkshopState; position: TownPosition; quest_content_version: number; orchard:unknown; worn_headwear:unknown };
+type PlayerRow = { id: string; name: string; workshop: WorkshopState; position: TownPosition; quest_content_version: number; orchard:unknown; worn_headwear:unknown;valley_graft:unknown };
 const idSchema = z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/);
 const base = { id: idSchema, expectedRevision: z.number().int().min(0).max(1_000_000) };
 const slotSchema = z.enum(HOME_SLOTS.map(s => s.id) as [string, ...string[]]);
+const valleyGraftCommandSchema=z.object({...base,kind:z.literal('valley-graft'),variety:z.enum(GRAFT_IDS)}).strict();
 const mossbankCommandSchema=z.object({
  ...base,
  kind:z.literal('mossbank-survey'),action:z.enum(SURVEY_ACTIONS),
@@ -210,6 +213,7 @@ export class TownStore {
     const gardenTown:TownSnapshot['gardenTown']={credits:bridgeRow.welcome_credits,target:6,markers:displayRows.filter(row=>(MARKER_IDS as readonly unknown[]).includes(row.marker)).map(row=>({ownerId:row.id,ownerName:row.name,marker:row.marker as MarkerId}))};
     const commissionTown:TownSnapshot['commissionTown']={styles:displayRows.filter(row=>(MOTIFS as readonly unknown[]).includes(row.motif)).map(row=>({ownerId:row.id,ownerName:row.name,motif:row.motif as LetterboxMotif}))};
     const awarded = data.awards.map(r => r.quest_id);
+    const valleyGraft=player.valley_graft==null?null:valleyGraftSchema.parse(player.valley_graft);
     const lessonRow=data.lesson;
     const lesson:MaintenanceLesson={startedAt:lessonRow?.started_at===null||!lessonRow?null:Number(lessonRow.started_at),readyAt:lessonRow?.ready_at===null||!lessonRow?null:Number(lessonRow.ready_at),completed:!!lessonRow?.completed,redeemed:!!lessonRow?.redeemed,route:lessonRow?.route??null,legacySatisfied:!!lessonRow?.legacy_satisfied};
     const stamps=data.stamps.map(row=>row.landmark_id);
@@ -221,7 +225,7 @@ export class TownStore {
     const keptPlant=glasshousePlantSchema.safeParse(data.glasshouse_plant);
     const inkmint=inkmintSchema.safeParse(data.inkmint);
     const glasshouse=glasshouseSnapshot(data.glasshouse,near(position,'trail',INKWOOD_GLASSHOUSE.id)?data.glasshouse_review:null,id,now);
-    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),outing:data.outing?outingSchema.parse(data.outing.state):createOuting(),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
+    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(valleyGraft?{valleyGraft}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),outing:data.outing?outingSchema.parse(data.outing.state):createOuting(),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
     const client = await this.pool.connect();
@@ -292,6 +296,26 @@ export class TownStore {
           state={...state,inventory:{...state.inventory,supplies:state.inventory.supplies-decision.cost},
             revision:state.revision+1,observedAt:now,lastMessage:decision.message};
           result={ok:true,message:decision.message,revision:state.revision};
+        }
+      }
+      else if(cmd.kind==='valley-graft'){
+        const submitted=valleyGraftCommandSchema.safeParse(raw);
+        const stop=worlds['hidden-valley'].stops.find(site=>site.id===VALLEY_GRAFT_STOP_ID)!;
+        if(!submitted.success)reject('Choose one of Mabel’s grafts.');
+        else if(!near(position,'hidden-valley',stop.id)||
+          !clearSegment('hidden-valley',position.position,stop.point,worlds['hidden-valley']))reject('Walk to the grafting house first.');
+        else if(player.valley_graft!==null)reject('Mabel is already looking after your graft.');
+        else if(!(await client.query('select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',
+          [id,MOSSBANK_AWARDS.finish])).rowCount)reject('Finish Wren’s Mossbank survey before visiting the grafting house.');
+        else{
+          const order=newValleyGraft(submitted.data.variety,now);
+          if(!order.success)reject('The orchard clock needs to settle.');
+          else{
+            await client.query('update ih2.players set valley_graft=$2 where id=$1',[id,order.data]);
+            const message=VALLEY_GRAFTS[order.data.variety].name+' graft saved. Mabel has optimistically filed the inspection.';
+            state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+            result={ok:true,message,revision:state.revision};
+          }
         }
       }
       else if(cmd.kind==='mossbank-survey'){

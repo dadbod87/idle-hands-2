@@ -27,7 +27,7 @@ test('Hidden Valley reaches each distinct stop and both bridges with continuous 
  assert.ok(valleyFollow({x:VALLEY_ENTRY.x+1,y:VALLEY_ENTRY.y},320,380).x<0);
 });
 
-test('The new road appears only in browser practice after a completed survey',()=>{
+test('Browser and shared residents use the ridge only after the appropriate survey',()=>{
  const player=new Session(undefined,undefined,true);
  player.enter('mossbank',MOSSBANK_VALLEY_FRONT);
  assert.equal(player.stops.some(stop=>stop.id===MOSSBANK_VALLEY_ROAD.id),false);
@@ -39,9 +39,16 @@ test('The new road appears only in browser practice after a completed survey',()
  const connected=new Session(saved);
  assert.equal(connected.room,'square');
  connected.enter('mossbank',MOSSBANK_VALLEY_FRONT);
- connected.setHiddenValleyRoad(true);
  assert.equal(connected.stops.some(stop=>stop.id===MOSSBANK_VALLEY_ROAD.id),false);
  assert.throws(()=>connected.enter('hidden-valley',VALLEY_ENTRY));
+ connected.setHiddenValleyRoad(true);
+ assert.equal(connected.nearby()?.id,MOSSBANK_VALLEY_ROAD.id);
+ assert.equal(connected.stops.find(stop=>stop.id==='mossbank-return')?.transition,'trail');
+ connected.enter('hidden-valley',VALLEY_ENTRY);
+ assert.deepEqual(connected.position,VALLEY_ENTRY);
+ connected.enter('mossbank',MOSSBANK_VALLEY_FRONT);
+ connected.setHiddenValleyRoad(false);
+ assert.equal(connected.stops.some(stop=>stop.id===MOSSBANK_VALLEY_ROAD.id),false);
 });
 
 

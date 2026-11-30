@@ -1,3 +1,7 @@
+# November 30 — Mabel’s first shared graft
+
+Use `feat/shared-valley-graft` and the [orchard handoff](handoffs/2026-11-30-shared-valley-graft.md). This follows the shared ridge road and adds a saved choice among three varieties. Review first-person route length and the wait before adding another orchard economy. Saved practice services remain stopped. The source review branches preserve the existing acceptance queue.
+
 # November 30 — connected Hidden Valley road
 
 Use `feat/connected-hidden-valley` and the [ridge road handoff](handoffs/2026-11-30-connected-hidden-valley.md). The earned ridge road out of Mossbank now reaches the illustrated terraces in shared practice. Keep it downstream of the field progression review. The next contained step is a server-owned first graft. Saved previews and databases stay stopped.

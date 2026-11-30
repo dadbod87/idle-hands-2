@@ -258,11 +258,14 @@ function canPullValleyPrint(stop:Stop|undefined){
  return !townMode&&session.room==='hidden-valley'&&stop?.id===VALLEY_PRINT_STOP_ID&&mossbankSurvey?.finished===true&&!printRights.valley;
 }
 let graftWake=0;
+let refreshValleyPanel:(()=>void)|undefined;
+let refreshValleyJournal:(()=>void)|undefined;
 const localGraft=()=>{const saved=readValleyGraft(morningStorage);return saved.ok?saved.order:null;};
 function paintGraft(){
  window.clearTimeout(graftWake);
- if(townMode)return;
- const order=localGraft(),now=Date.now();
+ refreshValleyJournal?.();
+ const order=townMode?town?.snapshot?.valleyGraft??null:localGraft();
+ const now=Math.floor(townMode?town?.serverNow()??Date.now():Date.now());
  const art=order?(graftReady(order,now)?order.variety:'sapling'):null;
  if(scene.setValleyGraft(art)&&ready&&session.room==='hidden-valley')refreshMenuFrame(2);
  if(order&&art==='sapling'){
@@ -494,6 +497,12 @@ const town=townMode?new TownClient({
  mossbankSurvey=mossbankFromAwards(snapshot.quest.awarded);
  session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
  scene.paintMossbankSurvey();
+ const readyAt=snapshot.valleyGraft?.readyAt;
+ if(previous?.valleyGraft?.startedAt!==snapshot.valleyGraft?.startedAt||previous?.playerId!==snapshot.playerId||
+  readyAt!==undefined&&(previous?.serverTime??0)<readyAt&&snapshot.serverTime>=readyAt){
+  paintGraft();
+  refreshValleyPanel?.();
+ }
  const headwear=snapshot.headwear,worn=headwear?.worn;
  scene.headwear=headwear&&(worn===INKWOOD_HOOD||worn===CLERK_CAP)&&ownsHeadwear(headwear,worn)?worn:null;
  fieldNoteOwner=snapshot.playerId;fieldNotes.read(fieldNoteOwner);
@@ -774,7 +783,10 @@ const workshop=new WorkshopUI({fieldGear:()=>{
   body.append(reward);
  }
  if(town)sewingJournal(body,town,()=>goNamedDestination('workshop',SEWING_TABLE.id));
- else valleyGraftJournal(body,localGraft(),()=>goNamedDestination('hidden-valley',VALLEY_GRAFT_STOP_ID));
+ const inDepths=isLowerRoom(session.room);
+ refreshValleyJournal=valleyGraftJournal(body,()=>town?town.snapshot?.valleyGraft??null:localGraft(),
+  inDepths?showPlaces:()=>goNamedDestination('hidden-valley',VALLEY_GRAFT_STOP_ID),
+  town?.serverNow,inDepths?'Open Places':'Walk to the grafting house');
 },inkmint:inkmintForJournal,nurseryPlant:nurseryPlantForBag,townHeadwear:()=>town?.snapshot?.headwear,recentFieldNotes:()=>fieldNotes.read(townMode?town?.snapshot?.playerId??null:fieldNoteOwner),river:!town?{read:()=>riverSurvey,walk:()=>goNamedDestination('square','commons-riverwalk')}:undefined,
  savedMarigold:!town?(earned)=>{
   if(earned===printRights.marigold)return;
@@ -1192,14 +1204,34 @@ async function savePondObservation(id:PondWatchId,choice:string,active:()=>boole
 function activate(stop: Stop) {
   if(session.room==='hidden-valley'&&!stop.transition){
     if(stop.id===VALLEY_GRAFT_STOP_ID){
-      if(townMode){
-       openPanel(stop.name);
-       body.append(paragraph(stop.text),paragraph('Mabel is showing visitors the orchard. Graft orders are still in preparation.'));
-       return;
-      }
       const eligible=()=>session.room==='hidden-valley'&&session.nearby()?.id===VALLEY_GRAFT_STOP_ID&&mossbankSurvey?.finished===true;
       if(!eligible())return;
       openPanel('Grafting house');
+      if(town){
+       const resident=town.snapshot?.playerId;
+       refreshValleyPanel=showValleyGraft(body,{read:()=>({ok:true,order:town.snapshot?.valleyGraft??null}),now:town.serverNow,
+        start:async(variety,present)=>{
+         if(!present()||!eligible()||!resident||town.snapshot?.playerId!==resident)
+          return {ok:false,message:'Return to Mabel before setting the graft.'};
+         if(town.retryAvailable){
+          showPendingRequest();
+          return {ok:false,message:'Confirm the previous request before setting a graft.'};
+         }
+         try{
+          const confirmed=await town.saveValleyGraft(variety,present);
+          const order=confirmed.snapshot.valleyGraft;
+          if(confirmed.ok&&order&&confirmed.playerId===resident&&order.variety===variety){
+           if(!confirmed.replayed)music.cue('craft');
+           return {ok:true,order};
+          }
+          return {ok:false,message:confirmed.message||'This graft could not be confirmed.'};
+         }catch(error){
+          if(town.snapshot?.playerId===resident&&town.retryAvailable)showPendingRequest();
+          return {ok:false,message:(error as Error).message};
+         }
+        }});
+       return;
+      }
       showValleyGraft(body,{read:()=>readValleyGraft(morningStorage),start:async(id:GraftId,present)=>{
         if(!navigator.locks)return {ok:false,message:'This browser cannot safely save the graft across tabs.'};
         return navigator.locks.request(VALLEY_GRAFT_KEY,()=>{

@@ -13,9 +13,9 @@ export const VALLEY_GRAFTS={
  rivergreen:{name:'Rivergreen',hint:'Green apples, a narrow crown.'},
 } as const;
 const timestamp=z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
-const graftSchema=z.object({version:z.literal(1),variety:z.enum(GRAFT_IDS),startedAt:timestamp,readyAt:timestamp})
+export const valleyGraftSchema=z.object({version:z.literal(1),variety:z.enum(GRAFT_IDS),startedAt:timestamp,readyAt:timestamp})
  .strict().refine(order=>order.readyAt===order.startedAt+GRAFT_MS);
-export type ValleyGraft=z.infer<typeof graftSchema>;
+export type ValleyGraft=z.infer<typeof valleyGraftSchema>;
 type StorageAccess=Pick<Storage,'getItem'|'setItem'>;
 type GraftRecord={ok:true;order:ValleyGraft|null}|{ok:false;message:string};
 
@@ -24,11 +24,15 @@ export function readValleyGraft(storage:Pick<StorageAccess,'getItem'>):GraftReco
   const raw=storage.getItem(VALLEY_GRAFT_KEY);
   if(raw===null)return {ok:true,order:null};
   if(raw.length<=400){
-   const parsed=graftSchema.safeParse(JSON.parse(raw));
+   const parsed=valleyGraftSchema.safeParse(JSON.parse(raw));
    if(parsed.success)return {ok:true,order:parsed.data};
   }
  }catch{/* Keep an unreadable graft record unchanged. */}
  return {ok:false,message:'The orchard record could not be read. Its existing graft is safe.'};
+}
+
+export function newValleyGraft(variety:GraftId,now:number){
+ return valleyGraftSchema.safeParse({version:1,variety,startedAt:now,readyAt:now+GRAFT_MS});
 }
 
 export function startValleyGraft(storage:StorageAccess,variety:GraftId,atHouse:boolean,now:number):GraftRecord{
@@ -36,7 +40,7 @@ export function startValleyGraft(storage:StorageAccess,variety:GraftId,atHouse:b
  const existing=readValleyGraft(storage);
  if(!existing.ok)return existing;
  if(existing.order)return {ok:false,message:'The orchard already has your graft.'};
- const order=graftSchema.safeParse({version:1,variety,startedAt:now,readyAt:now+GRAFT_MS});
+ const order=newValleyGraft(variety,now);
  if(!order.success)return {ok:false,message:'The orchard clock needs to settle.'};
  const raw=JSON.stringify(order.data);
  try{storage.setItem(VALLEY_GRAFT_KEY,raw);}

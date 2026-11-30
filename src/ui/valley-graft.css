@@ -21,6 +21,7 @@
  font-weight:bold;
  overflow-wrap:anywhere;
 }
+.graft-choices small { display:block; font-size:.8em; font-weight:normal; }
 .graft-choices label:has(input:checked) { background:#e1e9ce; }
 .graft-choices input { accent-color:#496353; width:18px; height:18px; }
 .valley-graft .destination { margin:0; }

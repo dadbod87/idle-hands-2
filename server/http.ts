@@ -108,6 +108,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
   for(const item of connections)
    if(item.id!==except&&(!homePlotId||residents.get(item.id)?.value.homePlotId===homePlotId))send(item,'invalidate',{});
  }
+ function invalidateResident(id:string){for(const item of connections)if(item.id===id)send(item,'invalidate',{});}
  function presence(){
   for(const item of connections)item.stream.check();
   if(!dirty)return;
@@ -273,9 +274,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
        const confirmedTraining=result.ok&&!result.replayed&&intent.kind==='station'&&isTrainingAction(intent.action);
        if(result.view.inRoom||relocated||confirmedTraining||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
-       if(result.ok&&!result.replayed&&intent.kind==='station'&&armorMaterialCost(intent.action)){
-        for(const item of connections)if(item.id===id)send(item,'invalidate',{});
-       }
+       if(result.ok&&!result.replayed&&intent.kind==='station'&&armorMaterialCost(intent.action))invalidateResident(id);
        return json(res,200,result);
       }catch(error){fieldFailure(id);throw error;}
      },false);
@@ -411,6 +410,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const tie=cloth==='none'?'knot':result.snapshot.tailoring?.tie??'knot';
     const goldEdge=cloth!=='none'&&result.snapshot.tailoring?.goldEdge===true;
     if(current.kerchief!==cloth||current.kerchiefTie!==tie||current.kerchiefGoldEdge!==goldEdge){current.kerchief=cloth;current.kerchiefTie=tie;current.kerchiefGoldEdge=goldEdge;dirty=true;}if(result.ok&&!result.replayed&&command&&typeof command==='object'&&['enter-home','enter-neighborhood'].includes(String((command as {kind?:unknown}).kind))){waves.delete(id);current.value=result.snapshot.position;current.credit=1;current.at=now();dirty=true;metrics.positionCheckpoints++;}alignSnapshotPosition(result.snapshot,current.value);
+    if(result.ok&&!result.replayed&&(command as {kind?:unknown})?.kind==='valley-graft')invalidateResident(id);
     if(result.ok&&!result.replayed&&result.publicChanged&&current.value.homePlotId
        &&command&&typeof command==='object'&&['display-home-keepsake','glasshouse-display-plant','glasshouse-inkmint'].includes(String((command as {kind?:unknown}).kind)))
       invalidate(id,current.value.homePlotId);

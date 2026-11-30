@@ -17,7 +17,7 @@ if [[ $# -gt 1 ]]; then
 fi
 
 command -v lsof >/dev/null
-if lsof -nP -a -iTCP:"$port",4196,4197,4198,4199,4207,4208,4230,4231,4232 -sTCP:LISTEN >/dev/null; then
+if lsof -nP -a -iTCP:"$port",4196,4197,4198,4199,4207,4208,4230,4231,4232,4251 -sTCP:LISTEN >/dev/null; then
   printf 'A disposable fixture port is already in use. Browser fixtures were skipped.\n' >&2
   exit 1
 fi

@@ -7,8 +7,9 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {database, migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
+import {confirmNativeBrowserTarget} from './browser-target.ts';
 import {LoadProfile} from './load-profile.ts';
-import {sessionTarget, safeDiagnosticError} from './session-target.ts';
+import {publicRefreshTarget, sessionTarget, safeDiagnosticError} from './session-target.ts';
 import {preparePublicRefresh,verifyPublicRefresh} from './public-refresh-fixture.ts';
 import {SessionResources} from './session-resources.ts';
 
@@ -29,11 +30,11 @@ function sendMessage(message: unknown) {
 
 export async function sessionChild() {
   if (!process.send || process.env.IH2_SESSION_CHILD !== '1') throw Error('Private IPC child required.');
-  const target = sessionTarget(process.env.IH2_LOAD_DATABASE_URL, process.env.IH2_LOAD_RESET,
-    {ci: process.env.CI, container: process.env.IH2_PG_CONTAINER});
   const publicWorkload = process.env.IH2_SESSION_WORKLOAD === 'public';
   if (process.env.IH2_SESSION_WORKLOAD && !publicWorkload) throw Error('Unknown diagnostic workload.');
-  assert.ok(!publicWorkload || process.env.CI==='true'&&new URL(target.url).port==='5432','Public study child requires the explicit CI service.');
+  const nativeBrowserData=publicWorkload?process.env.IH2_PUBLIC_NATIVE_BROWSER_DATA:undefined;
+  const options={ci:process.env.CI,container:process.env.IH2_PG_CONTAINER,nativeBrowserData};
+  const target=(publicWorkload?publicRefreshTarget:sessionTarget)(process.env.IH2_LOAD_DATABASE_URL,process.env.IH2_LOAD_RESET,options);
   const output = resolve(process.env.IH2_SESSION_OUT ?? 'test-results/server/session');
   mkdirSync(output, {recursive: true});
   let phase: Phase = 'setup', closing = false, verified = false;
@@ -65,7 +66,12 @@ export async function sessionChild() {
 
   async function tables() {
     const names = (await pool.query("select tablename from pg_tables where schemaname='ih2' order by tablename")).rows.map(r => String(r.tablename));
-    assert.equal(names.length, 18);
+    assert.deepEqual(names,[
+      'bridge','bridge_contributions','cafe_project','command_receipts','field_outings','garden_welcome',
+      'glasshouse_plants','glasshouse_project','glasshouse_reviews','housing_builds','housing_quotes',
+      'lower_pumpworks_outings','maintenance_events','maintenance_lessons','noticeboard','outings',
+      'players','plots','project_events','quest_awards','season_scores','snack_parcels','tailored_kerchiefs','trail_stamps',
+    ]);
     const result: Record<string, {rows: number; sha256: string}> = {};
     for (const name of names) {
       assert.match(name, /^[a-z_]+$/);
@@ -100,7 +106,7 @@ export async function sessionChild() {
     assert.equal(settings.length, 3); assert.ok(settings.every(r => r.setting === 'on'));
     return {residents: 20, uniqueReceipts: 140, revisionEach: 7,
       inventoryEach: {scrap: 1, timber: 2, supplies: 4}, ownedPlanters: 20,
-      outputKits: 0, queuedKitHours: 12, all9MetadataChecksumsExact: true, durability: settings};
+      outputKits: 0, queuedKitHours: 12, migrationChecksumsExact: true, durability: settings};
   }
 
   async function stop(completed: boolean) {
@@ -125,6 +131,7 @@ export async function sessionChild() {
   }
 
   try {
+    if(nativeBrowserData)await confirmNativeBrowserTarget(pool,new URL(target.url),nativeBrowserData);
     await profile.startObserver();
     // These writes are reachable only after both parent and child target guards.
     await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');
@@ -150,7 +157,7 @@ export async function sessionChild() {
             const conserved = await conservation(), current = await tables();
             if (message.kind === 'checkpoint') { assert.ok(!golden); golden = current; }
             else { assert.ok(golden); assert.deepEqual(current, golden); verified = true; }
-            result = {...conserved, all17TablesEveryFieldMatchCheckpoint: message.kind === 'verify', tables: current};
+            result = {...conserved, allTablesMatchCheckpoint: message.kind === 'verify', tables: current};
           } finally { setPhase(prior); }
         } else if (message.kind === 'stop') {
           assert.equal(typeof message.completed, 'boolean');

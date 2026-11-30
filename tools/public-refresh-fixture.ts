@@ -59,5 +59,5 @@ export async function verifyPublicRefresh(pool: Pool, ids: string[]) {
   assert.equal(settings.length, 3); assert.ok(settings.every(r => r.setting === 'on'));
   return {residents: 20, uniqueReceipts: 15, publicChanges: 15, consumedKits: 3, consumedRadishes: 12,
     remainingRadishes: 8, bridgeTarget: 3, cafeTarget: 12, originalDeadlinesExact: true,
-    all9MetadataChecksumsExact: true, durability: settings};
+    migrationChecksumsExact: true, durability: settings};
 }

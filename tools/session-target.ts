@@ -1,3 +1,4 @@
+import {isNativeBrowserTarget} from './browser-target.ts';
 import {profileTarget} from './load-profile.ts';
 
 /** No socket, Pool, Docker command or child may exist before this returns. */
@@ -13,6 +14,19 @@ export function sessionTarget(value: string | undefined, reset: string | undefin
   const ci = options.ci === 'true' && url.port === '5432' && /^[a-f0-9]{12,64}$/.test(container ?? '');
   if (!local && !ci) throw Error('Session diagnostic accepts only the matching disposable55434 or explicit CI5432 container.');
   return {url: url.href, container: container!};
+}
+
+export function publicRefreshTarget(value:string|undefined,reset:string|undefined,
+  options:{ci?:string;container?:string;nativeBrowserData?:string}){
+  if(reset!=='1'||!value)throw Error('Public refresh requires an explicit disposable reset target.');
+  if(options.nativeBrowserData){
+    const url=new URL(profileTarget(value));
+    if(!isNativeBrowserTarget(url,options.nativeBrowserData))throw Error('Public refresh requires the disposable native browser cluster.');
+    return {url:url.href,container:'',nativeBrowserData:options.nativeBrowserData};
+  }
+  const target=sessionTarget(value,reset,options);
+  if(options.ci!=='true'||new URL(target.url).port!=='5432')throw Error('Public refresh requires the explicit CI service.');
+  return {...target,nativeBrowserData:undefined};
 }
 
 export function safeDiagnosticError(error: unknown) {

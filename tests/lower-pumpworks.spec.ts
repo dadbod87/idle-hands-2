@@ -263,6 +263,7 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await tap('Open Collector’s chest');
     expect((await (await reward).json()).stockChanged).toBe(true);
     await expect(page.locator('#feedback')).toContainText('Overdue Gauge');
+    await expect(page.locator('#feedback')).toContainText('Training point earned');
     await expect(button('Collector’s chest collected')).toBeDisabled();
     await shot('collector-claim');
     await page.reload();
@@ -285,7 +286,7 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await tap('Ring for rematch');
     await expect.poll(effectFrames).toEqual([3859]);
     await expect(button('Inspect bell')).toBeEnabled();
-    await expect(page.locator('#depths-controls [role=status]')).toHaveText('Enter the chamber');
+    await expect(page.locator('#depths-controls .pump-control-status')).toHaveText('Enter the chamber');
     expect((await view(page))?.enemy).toBeNull();
     await walk({x:34.6,y:14});
     await walk({x:37.5,y:13.6});

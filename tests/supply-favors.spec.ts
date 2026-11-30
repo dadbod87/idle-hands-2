@@ -3,6 +3,7 @@ test.use({baseURL:process.env.IH2_FAVOR_TEST_GAME_URL??'http://127.0.0.1:4208'})
 
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
 const use=(page:Page,name:string,touch=false)=>touch?button(page,name).tap():button(page,name).click();
+const revision=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.town().workshop.revision);
 const material=(page:Page,id:string)=>page.evaluate(resource=>(window as any).__pilot?.town().workshop.inventory[resource],id);
 async function shelf(page:Page,name:string,baseURL:string|undefined,touch=false){
  await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
@@ -19,10 +20,15 @@ async function shelf(page:Page,name:string,baseURL:string|undefined,touch=false)
 test('Two connected residents transfer one supply on confirmed acceptance, with a safe retry',async({browser,baseURL},info)=>{
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const mobile=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
- const a=await desktop.newPage(),b=await mobile.newPage();
+ const a=await desktop.newPage(),b=await mobile.newPage(),observe=await desktop.newPage();
  try{
   const sender=await shelf(a,'Clove',baseURL);
   const receiver=await shelf(b,'Rae',baseURL,true);
+  await observe.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+  await observe.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await expect(observe.locator('#feedback')).toContainText('Connected · practice town');
+  await expect.poll(()=>revision(observe)).toBe(await revision(a));
+  const beforePost=await revision(observe);
   await expect(receiver).toContainText('No offers for you right now.');
   await a.getByLabel('Neighbor',{exact:true}).selectOption('favor-rae');
   await a.getByLabel('Material',{exact:true}).selectOption('timber');
@@ -30,6 +36,7 @@ test('Two connected residents transfer one supply on confirmed acceptance, with 
   await a.screenshot({path:info.outputPath('desktop-supply-offer.png')});
   await use(a,'Post offer');
   await expect(sender).toContainText('Offer posted.');
+  await expect.poll(()=>revision(observe)).toBe(beforePost+1);
   await expect(receiver).toContainText('1 Timber from Clove');
   expect(await material(a,'timber')).toBe(3);
   expect(await material(b,'timber')).toBe(0);
@@ -70,6 +77,7 @@ test('Two connected residents transfer one supply on confirmed acceptance, with 
   await b.evaluate(()=>document.documentElement.style.fontSize='200%');
   await decline.scrollIntoViewIfNeeded();
   await expect(decline).toBeInViewport({ratio:1});
+  await expect(receiver.getByText('1 Supply from Clove',{exact:true})).toBeInViewport({ratio:1});
   await b.screenshot({path:info.outputPath('short-supply-decline.png')});
   await decline.tap();
   await expect(receiver).toContainText('Offer declined.');
@@ -100,6 +108,15 @@ test('A recipient away from the shelf sees the private notice and can walk there
   await expect(b.locator('.supply-favors')).toContainText('1 Supply from Clove');
   await expect(button(b,'Accept Supply from Clove')).toHaveCount(0);
   expect(await b.evaluate(()=>(window as any).__pilot.snapshot().position)).toEqual(before);
+  await expect(b.locator('.supply-favors')).toContainText('Visit the café shelf to accept or decline.');
+  await b.route('**/api/town/supply-favors',route=>route.abort(),{times:1});
+  await use(a,'Withdraw offer');
+  await expect(b.locator('.supply-favors')).toContainText('Could not read the shelf.');
+  await use(b,'Refresh shelf',true);
+  await expect(b.locator('.supply-favors')).toContainText('No offers for you right now.');
+  await expect(b.locator('.supply-favors')).not.toContainText('Could not read the shelf.');
+  await use(a,'Post offer');
+  await expect(b.locator('.supply-favors')).toContainText('1 Supply from Clove');
   await b.screenshot({path:info.outputPath('phone-supply-journal-route.png')});
   await use(b,'Walk to café shelf',true);
   await expect(button(b,'Accept Supply from Clove')).toBeVisible();

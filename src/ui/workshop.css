@@ -225,3 +225,15 @@
 .bag-nursery-keepsake .destination { grid-column:1 / -1; margin:0; min-height:44px; }
 
 [data-field-training] > [hidden] { display: none; }
+#panel:has([data-field-training]){scroll-padding-block-start:4rem}
+.training-attributes{list-style:none;margin:.5rem 0;padding:0}
+.training-attributes li{
+ display:flex;flex-wrap:wrap;align-items:baseline;
+ column-gap:.6rem;border-block-start:1px solid #a5b196;padding:.48rem 0;
+}
+.training-attributes h4{font-size:.94rem;margin:0;flex:1 0 auto}
+.training-attributes small{font-size:.75rem;white-space:nowrap}
+#panel-body .training-attributes p{flex-basis:100%;margin:.12rem 0 0;font-size:.82rem}
+.training-actions{flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 .4rem}
+.training-actions[hidden],.training-actions [hidden]{display:none}
+#panel-body .training-actions .destination{flex:1 1 6.3rem;width:auto;max-width:100%;white-space:normal}

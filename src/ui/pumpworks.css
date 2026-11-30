@@ -34,7 +34,8 @@
 .pump-control-status { font-weight:bold; }
 #panel-body .pump-oatcake:not([hidden]) { grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:0;font-size:.78rem; }
 .pump-oatcake img { width:32px;height:32px; }
-.pump-armor-condition { grid-column:1/-1; }
+#panel-body .bag-slots .pump-armor-condition { grid-column:1/-1;font-size:.82rem; }
+.pump-armor-condition strong { display:block; }
 .pump-armor-finish { grid-column:1/-1;display:grid;gap:6px;min-width:0; }
 .pump-armor-finish label { display:grid;gap:4px;font-size:.82rem; }
 .pump-armor-finish :is(select,button) { min-height:44px;min-width:0;font:inherit; }

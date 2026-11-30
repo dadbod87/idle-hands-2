@@ -1,4 +1,4 @@
-import {TRAINING_TIER_CAP,allocatedPoints,attackRecoveryReduction,trainingAttribute,trainingHealth,trainingMana,trainingPoints,untrained,type TrainingAction} from '../game/adventurer-attributes.ts';
+import {TRAINING_TIER_CAP,allocatedPoints,attackRecoveryReduction,trainingHealth,trainingMana,trainingPoints,untrained,type TrainingAction} from '../game/adventurer-attributes.ts';
 import type {PumpworksState} from '../game/pumpworks.ts';
 
 type TrainingHost={
@@ -23,7 +23,8 @@ export function mountFieldTraining(host:TrainingHost){
   title.textContent='Training';
   title.tabIndex=-1;
   const points=document.createElement('p');
-  const stats=document.createElement('p');
+  const stats=document.createElement('ul');
+  stats.className='training-attributes';
   const nextPoint=document.createElement('p');
   const status=document.createElement('p');
   status.setAttribute('role','status');
@@ -36,16 +37,30 @@ export function mountFieldTraining(host:TrainingHost){
     return control;
   };
   let pending=false;
-  const controls=([
-    ['Train Strength','train-strength'],
-    ['Train Dexterity','train-dexterity'],
-    ['Train Intelligence','train-intelligence'],
-    ['Return Strength point','untrain-strength'],
-    ['Return Dexterity point','untrain-dexterity'],
-    ['Return Intelligence point','untrain-intelligence'],
-  ] as const).map(([label,action])=>({action,control:button(label,()=>void change(action))}));
+  const rows=([
+    ['strength','Strength'],
+    ['dexterity','Dexterity'],
+    ['intelligence','Intelligence'],
+  ] as const).map(([attribute,label])=>{
+    const row=document.createElement('li');
+    row.dataset.attribute=attribute;
+    const heading=document.createElement('h4');
+    heading.textContent=label;
+    const tier=document.createElement('small');
+    const effect=document.createElement('p');
+    const action=button('Train',()=>void change(`train-${attribute}`));
+    const refund=button('Return point',()=>void change(`untrain-${attribute}`));
+    action.setAttribute('aria-label','Train '+label);
+    refund.setAttribute('aria-label','Return '+label+' point');
+    const actions=document.createElement('div');
+    actions.className='training-actions';
+    actions.append(action,refund);
+    row.append(heading,tier,effect,actions);
+    stats.append(row);
+    return {attribute,actions,tier,effect,action,refund};
+  });
   const walk=button(host.walkLabel,host.walk);
-  section.append(title,points,stats,nextPoint,walk,...controls.map(({control})=>control),status);
+  section.append(title,points,stats,nextPoint,walk,status);
 
   function paint(){
     const state=host.read();
@@ -58,7 +73,11 @@ export function mountFieldTraining(host:TrainingHost){
     if(!earned&&!state.training){section.remove();return;}
     if(!section.isConnected)marker.before(section);
     points.textContent=free===1?'1 training point available':free+' training points available';
-    stats.textContent='STR '+allocation.strength+' · '+trainingHealth(allocation)+' max Health. DEX '+allocation.dexterity+' · '+attackRecoveryReduction(allocation)+'% shorter attack recovery. INT '+(allocation.intelligence??0)+' · '+trainingMana(allocation)+' max Mana for staff Ward in Lower Pumpworks.';
+    const effects={
+      strength:trainingHealth(allocation)+' max Health · +1 per point',
+      dexterity:attackRecoveryReduction(allocation)+'% shorter attack recovery · 5% per point',
+      intelligence:trainingMana(allocation)+' max Mana for staff Ward · +1 per point',
+    };
     const next=!state.reported?'File the Pumpworks survey to earn a point.':
       !pipCompleted?'Finish Pip’s deliveries to earn a point.':
       !gaugeClaimed?'Recover the Collector’s Overdue Gauge in Lower Pumpworks to earn a point.':'';
@@ -66,13 +85,14 @@ export function mountFieldTraining(host:TrainingHost){
     nextPoint.textContent=next;
     const atBench=host.atBench();
     walk.hidden=atBench;
-    for(const {action,control} of controls){
-      const removing=action.startsWith('untrain-');
-      const attribute=trainingAttribute(action);
-      control.hidden=!atBench||removing&&!allocation[attribute];
-      const maxed=!removing&&(allocation[attribute]??0)>=TRAINING_TIER_CAP;
-      control.disabled=pending||!removing&&(free<=0||maxed);
-      control.title=maxed?'This attribute is at tier '+TRAINING_TIER_CAP+'.':'';
+    for(const {attribute,actions,tier,effect,action,refund} of rows){
+      const allocated=allocation[attribute]??0;
+      tier.textContent='Tier '+allocated+' of '+TRAINING_TIER_CAP;
+      effect.textContent=effects[attribute];
+      actions.hidden=!atBench;
+      refund.hidden=!allocated;
+      refund.disabled=pending;
+      action.disabled=pending||free<=0||allocated>=TRAINING_TIER_CAP;
     }
     status.hidden=!status.textContent;
   }
@@ -96,7 +116,9 @@ export function mountFieldTraining(host:TrainingHost){
         if(focused&&section.contains(focused)&&
           (document.activeElement===focused||document.activeElement===document.body)&&
           (focused.hidden||focused.matches(':disabled'))){
-          (controls.find(({control})=>!control.hidden&&!control.disabled)?.control??title).focus();
+          const enabledButton='.training-actions:not([hidden]) button:not([hidden]):not(:disabled)';
+          const alternate=focused.closest('li')?.querySelector<HTMLButtonElement>(enabledButton);
+          (alternate??section.querySelector<HTMLButtonElement>(enabledButton)??title).focus();
         }
       }
     }

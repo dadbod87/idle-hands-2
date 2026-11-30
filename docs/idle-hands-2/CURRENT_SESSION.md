@@ -1,3 +1,7 @@
+# November 30 — expedition preparation and supply shelf follow-up
+
+Use `fix/expedition-readiness` and the [expedition and shelf handoff](handoffs/2026-11-30-expedition-readiness.md). This combines the field progression, town additions and supply favors. Keep saved previews and databases stopped. Finish exact integrated checks through the existing acceptance queue.
+
 # November 30 — private supply favors
 
 Use `feat/supply-favors` and the [supply favor handoff](handoffs/2026-11-30-supply-favors.md). Residents can offer a single workshop material from the café parcel shelf. The Journal shows offers away from the café and can guide the recipient there. Keep saved previews and databases stopped, and batch exact checks with the existing acceptance queue.

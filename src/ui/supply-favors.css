@@ -11,3 +11,14 @@
 #panel:has(.supply-favors)>form { display:flex;flex-direction:column;max-block-size:calc(100dvh - 32px); }
 #panel:has(.supply-favors) .dialog-head { position:static;flex:none; }
 #panel:has(.supply-favors) #panel-body { min-block-size:0;overflow-y:auto;overscroll-behavior:contain; }
+
+.supply-favor-details,.supply-favor-actions { display:grid;gap:.35rem;min-width:0; }
+.supply-favor-content h3:not(:first-child) { padding-top:.3rem; }
+@media (min-width:651px) and (max-height:500px) {
+ #panel:has(.supply-favors) { width:min(710px,calc(100vw - 24px)); }
+ .supply-favor-card:has(.supply-favor-actions) {
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  align-items:center;
+  gap:.65rem;
+ }
+}

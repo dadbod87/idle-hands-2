@@ -465,7 +465,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      const offered=(command as {action?:{kind?:unknown}})?.action?.kind==='offer';
      for(const item of connections)if(item.id===id||item.id===favorPeerId)
       send(item,'supply-favors',{offered:offered&&item.id===favorPeerId});
-     if(favorStockChanged){invalidateResident(id);invalidateResident(favorPeerId);}
+     invalidateResident(id);
+     if(favorStockChanged)invalidateResident(favorPeerId);
     }
     return json(res,200,{...reply,snapshot:clientSnapshot(reply.snapshot)});
     },protectPresence);

@@ -4168,6 +4168,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-supply-favors.md"],
       "progress_note": "The connected prototype has a café shelf, private Journal notices and a confirmed transfer between fictional residents."
+    },
+    {
+      "id": "IH2-217",
+      "title": "Make expedition readiness and neighbor offers easier to read",
+      "status": "queued",
+      "owner_branch": "fix/expedition-readiness",
+      "goal": "Explain vest life and training choices before the next outing and make the shelf dependable across tabs.",
+      "depends_on": ["IH2-216"],
+      "acceptance": [
+        "Confirm the last protected hit, Forge and Bag estimates, and the first saved Collector claim cue.",
+        "Check the three attributes with keyboard, touch and enlarged text and keep offer context with the response controls.",
+        "Verify second-tab revision refresh and recover from an interrupted shelf read, then finish all exact integrated gates."
+      ],
+      "exclusions": [
+        "No new stat effects, wear rules, prices, hosted check costs, saved-service startup or real player changes."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-expedition-readiness.md"],
+      "progress_note": "The review candidate combines the field and town changes with clearer readiness and a shelf failure recovery path."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

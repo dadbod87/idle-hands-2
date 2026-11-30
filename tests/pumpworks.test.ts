@@ -1,5 +1,5 @@
 import {trainingPoints,trainingAllocationSchema,reviseTraining} from '../src/game/adventurer-attributes.ts';
-import {fieldConditionReadout,fieldConditionWarning} from '../src/game/armor-condition.ts';
+import {armorWearHint,fieldConditionReadout,fieldConditionWarning} from '../src/game/armor-condition.ts';
 import {MAX_WEAPON_RANK,PUMPWORKS_TRAINING_MARKS,WEAPON_RANK_MARKS,weaponRank} from '../src/game/weapon-practice.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FIELD_CUES,renderFieldCue} from '../src/audio/combat-cues.ts';
@@ -561,6 +561,10 @@ test('Combat condition warns only on a change to worn or broken',()=>{
  const broken=fieldConditionReadout({current:0,ceiling:40},0);
  assert.equal(usable.text,'Vest 11/40');
  assert.equal(worn.text,'Vest 10/40 · Worn');
+ assert.match(worn.label,/Cushions 5 more hits/);
+ assert.equal(armorWearHint({current:1,ceiling:40}),'Cushions one more hit.');
+ assert.equal(armorWearHint({current:2,ceiling:40}),'Cushions one more hit.');
+ assert.equal(armorWearHint({current:3,ceiling:40}),'Cushions 2 more hits.');
  assert.equal(broken.label,'Vest broken. Armor 0.');
  assert.equal(fieldConditionWarning('none',worn.stage),'');
  assert.match(fieldConditionWarning(usable.stage,worn.stage),/Vest worn/);

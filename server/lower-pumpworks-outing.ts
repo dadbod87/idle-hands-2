@@ -317,7 +317,8 @@ export class LowerWorksOuting {
     }
     outing.progress=next.progress;
     const message=kind==='tool-chest'?'Stores chest opened · 2 Scrap added to Bag.':loot.name+' opened · '+loot.reward+' collected.';
-    return reply(true,message,{stockChanged:true});
+    const training=kind==='collector-reward'?' Training point earned. Open your Journal for Training.':'';
+    return reply(true,message+training,{stockChanged:true});
   }
 
 }

@@ -333,7 +333,10 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     }
     const award=await act(hazel,prize);
     assert.equal(award.ok,true,award.message);
-    assert.equal((await act(hazel,prize)).replayed,true);
+    assert.match(award.message,/Training point earned/);
+    const awardReplay=await act(hazel,prize);
+    assert.equal(awardReplay.replayed,true);
+    assert.doesNotMatch(awardReplay.message,/Training point earned/);
     const afterPrize=await store.snapshot(hazel);
     assert.equal(afterPrize.collectorGaugeOwned,true);
     assert.equal(afterPrize.workshop.inventory.scrap,beforePrize.inventory.scrap+LOWER_LOOT['collector-reward'].stock.scrap);

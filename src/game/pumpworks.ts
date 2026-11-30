@@ -1,5 +1,5 @@
 import {beginLantern,fieldLanternSchema,lanternReady,LANTERN_MATERIALS,type LanternAction} from './field-lantern.ts';
-import {armorCondition,armorMaterialCost,armorConditionLabel,armorConditionSchema,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorConditions,type ArmorMaintenanceAction} from './armor-condition.ts';
+import {armorCondition,armorMaterialCost,armorConditionLabel,armorConditionSchema,canReplaceArmor,nextRepair,ARMOR_WEAR_PER_HIT,LOAN_CONDITION,RIVETED_CONDITION,type ArmorConditions,type ArmorMaintenanceAction} from './armor-condition.ts';
 import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,trainingAllocationSchema,trainingHealth,untrained,type TrainingAction} from './adventurer-attributes.ts';
 import {beginFinishing,finishingOrderSchema,finishingReady,tradeRank} from './trade-practice.ts';
 import {FORGE_ORDER_MS,forgeOrderSchema,forgeReady} from './forge-order.ts';
@@ -108,7 +108,7 @@ export function resolveArmorContact(state:PumpworksState,baseDamage:number){
  const damage=Math.max(1,baseDamage-fieldArmor(state));
  if(!armor||damage>=baseDamage)return {damage,conditions:state.armorCondition,note:''};
  const before=armorCondition(state.armorCondition,armor);
- const changed={...before,current:Math.max(0,before.current-2)};
+ const changed={...before,current:Math.max(0,before.current-ARMOR_WEAR_PER_HIT)};
  const conditions:ArmorConditions={...state.armorCondition,[armor]:changed};
  const kind=armorConditionLabel(changed);
  const note=kind!==armorConditionLabel(before)?kind==='Broken'?' Your vest broke.':' Your vest is worn.':'';

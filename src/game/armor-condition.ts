@@ -3,6 +3,7 @@ import type {FieldArmor} from './field-appearance.ts';
 
 export const LOAN_CONDITION=24;
 export const RIVETED_CONDITION=100;
+export const ARMOR_WEAR_PER_HIT=2;
 const rivetedCeilings=[100,80,60,40] as const;
 const points=z.number().int().min(0);
 
@@ -27,6 +28,15 @@ export function armorConditionLabel(condition:ArmorCondition){
  return condition.current<=Math.floor(condition.ceiling/4)?'Worn':'Serviceable';
 }
 
+export function remainingProtectedHits(condition:ArmorCondition){
+ return Math.ceil(condition.current/ARMOR_WEAR_PER_HIT);
+}
+
+export function armorWearHint(condition:ArmorCondition){
+ const hits=remainingProtectedHits(condition);
+ return hits===1?'Cushions one more hit.':'Cushions '+hits+' more hits.';
+}
+
 /** Short enough for the combat strip. The full numbers stay in its label. */
 export function fieldConditionReadout(condition:ArmorCondition|undefined,armor:number){
  if(!condition)return {text:'No vest',label:'No vest equipped.',stage:'none'} as const;
@@ -34,7 +44,7 @@ export function fieldConditionReadout(condition:ArmorCondition|undefined,armor:n
  if(stage==='Broken')return {text:'Vest broken',label:'Vest broken. Armor 0.',stage} as const;
  return {
   text:'Vest '+condition.current+'/'+condition.ceiling+(stage==='Worn'?' · Worn':''),
-  label:'Vest condition '+condition.current+' of '+condition.ceiling+'. Armor '+armor+'.'+(stage==='Worn'?' Worn.':''),
+  label:'Vest condition '+condition.current+' of '+condition.ceiling+'. Armor '+armor+'.'+(stage==='Worn'?' Worn. '+armorWearHint(condition):''),
   stage,
  };
 }

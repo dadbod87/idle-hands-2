@@ -139,8 +139,19 @@ test('place music controls fit narrow touch and enlarged landscape layouts', asy
       const box = (await sound.boundingBox())!;
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
-      const label = (await sound.locator('.sound-label').boundingBox())!;
-      expect(label.y + label.height).toBeLessThan(box.y + box.height);
+      const word = sound.locator('.sound-label');
+      if (layout.name === 'landscape') {
+        await expect(word).toBeHidden();
+      } else {
+        await expect(word).toBeVisible();
+        const label = (await word.boundingBox())!;
+        expect(label.y + label.height).toBeLessThan(box.y + box.height);
+      }
+      const icon = sound.locator('svg');
+      await expect(icon).toBeVisible();
+      const glyph = (await icon.boundingBox())!;
+      expect(glyph.y).toBeGreaterThanOrEqual(box.y);
+      expect(glyph.y + glyph.height).toBeLessThanOrEqual(box.y + box.height);
       const location = await page.locator('#location').boundingBox();
       if (location) expect(location.x + location.width).toBeLessThan(box.x);
       await page.screenshot({ path: output + '/' + layout.name + '-world.png' });

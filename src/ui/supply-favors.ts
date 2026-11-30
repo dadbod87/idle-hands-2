@@ -32,12 +32,13 @@ export function showSupplyFavors(host:Host,client:TownClient){
  const status=element('p','Checking the shelf…','supply-favor-status');
  status.role='status';
  status.tabIndex=-1;
+ root.tabIndex=-1;
  root.append(element('p','Offer one material. It stays in your Bag until the other resident accepts.'),status,contents,
   button(host.backLabel,host.back));
  host.body.append(root);
 
  let view:SupplyFavors|undefined,recipient='',resource:ResourceId|'',timer:number|undefined;
- let reading=false,requested=false,saving=false;
+ let reading=false,requested=false,saving=false,readFailed=false;
  const current=()=>root.isConnected&&client.snapshot?.playerId===player&&client.snapshot?.serverInstance===service;
  function refresh(){
   if(!current())return;
@@ -50,10 +51,15 @@ export function showSupplyFavors(host:Host,client:TownClient){
    const next=await client.supplyFavors();
    if(!current())return;
    view=next;
+   readFailed=false;
    if(status.textContent==='Checking the shelf…')status.textContent='';
    render();
   }catch{
-   if(current()){status.textContent='Could not read the shelf. Try refreshing it.';render();}
+   if(current()){
+    readFailed=true;
+    if(status.textContent==='Checking the shelf…')status.textContent='';
+    render();
+   }
   }finally{
    reading=false;
    if(current()&&requested&&!saving)void load();
@@ -64,7 +70,7 @@ export function showSupplyFavors(host:Host,client:TownClient){
   if(timer!==undefined)window.clearTimeout(timer);
   const now=client.serverNow();
   const atShelf=host.atShelf();
-  const enabled=!saving&&!client.retryAvailable&&!client.isSaving&&atShelf;
+  const enabled=!readFailed&&!saving&&!client.retryAvailable&&!client.isSaving&&atShelf;
   const incoming=view?.incoming.filter(offer=>offer.expiresAt>now)??[];
   const outgoing=view?.outgoing&&view.outgoing.expiresAt>now?view.outgoing:null;
   const reads=[...incoming,...(outgoing?[outgoing]:[])];
@@ -76,12 +82,18 @@ export function showSupplyFavors(host:Host,client:TownClient){
    contents.append(button('Retry the same favor',()=>void submit(null),true));
    return;
   }
-  if(!view){
-   contents.append(button('Refresh shelf',refresh));
-   return;
+  if(readFailed){
+   const error=element('p','Could not read the shelf. Refresh it to see current offers.');
+   error.setAttribute('role','status');
+   const retry=button('Refresh shelf',refresh,true);
+   retry.dataset.favorFocus='refresh';
+   contents.append(error,retry);
   }
+  if(!view)return;
 
-  if(!atShelf)contents.append(button(host.walkLabel,host.walk,true));
+  if(!atShelf){
+   contents.append(element('p','Visit the café shelf to accept or decline.'),button(host.walkLabel,host.walk,true));
+  }
   if(incoming.length){
    contents.append(element('h3','Offered to you'));
    for(const offer of incoming){
@@ -95,8 +107,14 @@ export function showSupplyFavors(host:Host,client:TownClient){
     accept.disabled=refuse.disabled=!enabled;
     accept.dataset.favorFocus=offer.id+':accept';
     refuse.dataset.favorFocus=offer.id+':decline';
-    card.append(name,expires(offer.expiresAt));
-    if(atShelf)card.append(accept,refuse);
+    const details=element('div',undefined,'supply-favor-details');
+    details.append(name,expires(offer.expiresAt));
+    card.append(details);
+    if(atShelf){
+     const actions=element('div',undefined,'supply-favor-actions');
+     actions.append(accept,refuse);
+     card.append(actions);
+    }
     contents.append(card);
    }
   }else contents.append(element('p','No offers for you right now.'));
@@ -141,10 +159,13 @@ export function showSupplyFavors(host:Host,client:TownClient){
    card.append(first,neighbor,second,materials,stock,send);
    contents.append(element('h3','Offer a material'),card);
   }
-  if(focus)Array.from(contents.querySelectorAll<HTMLElement>('[data-favor-focus]')).find(node=>node.dataset.favorFocus===focus)?.focus({preventScroll:true});
+  if(focus){
+   const next=Array.from(contents.querySelectorAll<HTMLElement>('[data-favor-focus]')).find(node=>node.dataset.favorFocus===focus);
+   if(next||focus==='refresh')(next??root).focus({preventScroll:true});
+  }
  }
  async function submit(action:SupplyFavorAction|null){
-  if(saving||!current()||!host.atShelf()||action&&!view)return;
+  if(saving||!current()||!host.atShelf()||action&&(!view||readFailed))return;
   saving=true;
   status.textContent='Confirming the favor…';
   render();

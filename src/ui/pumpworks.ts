@@ -1,5 +1,5 @@
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
-import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
+import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
 import {trainingHealth} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
@@ -583,6 +583,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }else{
      if(remote){
       panel.append(paragraph('Condition '+condition.current+'/'+condition.ceiling+' · '+armorConditionLabel(condition)));
+      panel.append(paragraph(condition.current>0?armorWearHint(condition):'No protection until serviced.'));
       const repair=nextRepair(condition);
       const repairs=armorRepairsRemaining(condition);
       if(repairs>0)panel.append(paragraph(repairs+' '+(repairs===1?'repair':'repairs')+' left. Each repair lowers the maximum condition by 20.'));
@@ -704,6 +705,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const detail=paragraph('');detail.className='bag-slot-detail';
    const status=paragraph('');status.className='bag-equip-notice';status.role='status';
    const conditionDetail=paragraph('');conditionDetail.className='bag-slot-detail pump-armor-condition';conditionDetail.hidden=true;
+   const conditionNumber=document.createElement('span');
+   const conditionHelp=document.createElement('strong');
+   conditionDetail.append(conditionNumber,conditionHelp);
    const skill=document.createElement('div');skill.className='pump-weapon-skill';
    const armor=item==='vest'?'padded':item==='riveted'?'riveted':null;
    if(item==='riveted'){
@@ -740,8 +744,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     detail.textContent=(worn?'Equipped':'Packed')+' · '+(condition?.current===0?'0 Armor':profile.description);
     conditionDetail.hidden=!condition;
     if(condition){
-     const service=condition.current===0?(armor==='padded'?' · Exchange at the survey locker.':' · Take it to the Dry-side Forge.'):'';
-     conditionDetail.textContent='Condition '+condition.current+'/'+condition.ceiling+' · '+armorConditionLabel(condition)+service;
+     conditionNumber.textContent='Condition '+condition.current+'/'+condition.ceiling+' · '+armorConditionLabel(condition);
+     conditionHelp.textContent=condition.current>0?armorWearHint(condition)
+      :armor==='padded'?'Exchange at the survey locker.':'Take it to the Dry-side Forge.';
     }
     paintPractice();
     control.textContent=(worn?'Pack ':'Equip ')+name;

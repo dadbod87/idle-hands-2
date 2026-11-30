@@ -28,6 +28,7 @@ export const WHEELHOUSE_CATWALK:Rect[]=[
   [29,21,8,3],
   [34,22,3,4],
 ];
+export const WHEELHOUSE_GUIDE=[[30.5,15.5],[30.5,22.5],[35.5,22.5],[35.5,25.5]] as const;
 
 export const DUNGEON:Record<Floor,Level>={
  upper:level(58,34,[

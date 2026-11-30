@@ -1,5 +1,5 @@
 import {LOWER_LOOT, type LowerProgress} from '../game/lower-pumpworks.ts';
-import {levelFor, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, WHEELHOUSE_CATWALK, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {levelFor, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import type {Point, Stop} from '../game/world.ts';
 import './lower-pumpworks-map.css';
 
@@ -38,7 +38,7 @@ export function lowerPumpworksMap(
   for(const {kind,bounds:[x,y,width,height]} of spaces)paint(map,'rect',{x,y,width,height,fill:floorInk[kind]});
   if(room===LOWER_ROOMS[1]){
     for(const [x,y,width,height] of WHEELHOUSE_CATWALK)paint(map,'rect',{x,y,width,height,fill:'#c89260'});
-    paint(map,'path',{d:'M30.5 15.5 V22.5 H35.5 V25.5',fill:'none',
+    paint(map,'path',{d:'M'+WHEELHOUSE_GUIDE.map(([x,y])=>x+' '+y).join(' L'),fill:'none',
       stroke:'#412b21','stroke-width':.4,'stroke-dasharray':'.8 .55'});
   }
   const pins=document.createElement('div');

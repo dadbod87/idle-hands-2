@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import {levelFor, LANDING_BENCH, LOWER_ROOMS, WHEELHOUSE_CATWALK, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {levelFor, LANDING_BENCH, LOWER_ROOMS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import {clearedField, distance, enemiesIn, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, SWEEP_HALF_ANGLE, SWEEP_RADIUS,
   sweepHeading, type LowerClaim, type LowerEnemyId, type LowerView} from '../game/lower-pumpworks.ts';
 import {TILE, type Point} from '../game/world.ts';
@@ -100,6 +100,7 @@ export class LowerWorksArt {
     }
     ink.fillStyle(outline,1).fillCircle(x,y,9);
     ink.fillStyle(0xeace89,1).fillCircle(x,y,4);
+    this.paintRoute(WHEELHOUSE_GUIDE,0xf4d19e);
     this.drawSign({x:29.8,y:16.8},'Wheelhouse ↓');
     this.drawSign({x:37.2,y:24.55},'Spillway ↑');
   }
@@ -120,10 +121,20 @@ export class LowerWorksArt {
     this.floor.fillStyle(0xe7cb89,1).fillCircle(x+9,y-10,3);
   }
   private paintStripes(){
-    const route=this.room===LOWER_ROOMS[0]?
+    const route:Array<[number,number]>=this.room===LOWER_ROOMS[0]?
       [[6.5,28.5],[12.5,28.5],[12.5,10.5],[49.5,10.5],[49.5,8.5]]:
       [[18.5,29.5],[18.5,14.5],[35.5,14.5]];
-    this.floor.fillStyle(0xf4d58a,.95);
+    this.paintRoute(route,0xf4d58a);
+    const lamps=this.room===LOWER_ROOMS[0]?[[8,26],[12,19],[12,11],[24,9],[39,9],[49,10]]:[[18,33],[19,27],[18,21],[18,14],[30,13]];
+    for(const [x,y] of lamps){
+      const cx=pixel(x!),cy=pixel(y!);
+      this.floor.fillStyle(0xffdd97,.13).fillCircle(cx,cy,19).fillCircle(cx,cy,11);
+      this.floor.fillStyle(outline,1).fillCircle(cx,cy,5);
+      this.floor.fillStyle(0xf8d683,1).fillCircle(cx,cy,3);
+    }
+  }
+  private paintRoute(route:readonly (readonly [number,number])[],ink:number){
+    this.floor.fillStyle(ink,.95);
     for(let index=1;index<route.length;index++){
       const [a,b]=route[index-1]!,[x,y]=route[index]!;
       const length=Math.hypot(x-a,y-b)*TILE;
@@ -132,13 +143,6 @@ export class LowerWorksArt {
         const sign=horizontal?Math.sign(x-a):Math.sign(y-b);
         this.floor.fillRect(a*TILE+(horizontal?step*sign:-1.5),b*TILE+(horizontal?-1.5:step*sign),horizontal?10:3,horizontal?3:10);
       }
-    }
-    const lamps=this.room===LOWER_ROOMS[0]?[[8,26],[12,19],[12,11],[24,9],[39,9],[49,10]]:[[18,33],[19,27],[18,21],[18,14],[30,13]];
-    for(const [x,y] of lamps){
-      const cx=pixel(x!),cy=pixel(y!);
-      this.floor.fillStyle(0xffdd97,.13).fillCircle(cx,cy,19).fillCircle(cx,cy,11);
-      this.floor.fillStyle(outline,1).fillCircle(cx,cy,5);
-      this.floor.fillStyle(0xf8d683,1).fillCircle(cx,cy,3);
     }
   }
   chestLabels(){

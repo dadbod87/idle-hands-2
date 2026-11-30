@@ -494,7 +494,8 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     await tap('Equipment');
     const blade=page.locator('[data-pump-bag=blade]');
     await expect(blade.locator('img')).toHaveAttribute('src','/art/pumpworks/clearing-blade.svg');
-    await expect(blade).toContainText('Short reach. Quick strokes.');
+    await expect(blade.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
+    await expect(blade.locator('.weapon-facts dd')).toHaveText(['2','3','1.35 tiles','0.4 s']);
     await expect(blade.getByRole('button',{name:'Pack clearing blade'})).toBeVisible();
     await blade.scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath('clearing-blade-bag.png')});

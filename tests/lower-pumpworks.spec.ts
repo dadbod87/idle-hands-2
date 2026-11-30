@@ -385,12 +385,19 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect(page.locator('#feedback')).toContainText('Rodwork +2');
     await button('Bag').tap();
     await bagPocket(page,'equipment').tap();
+    await inspectBagItem(page,'Sounding rod',true);
     const practice=page.getByRole('progressbar',{name:'Rodwork practice toward rank 1'});
     await expect(practice).toHaveAttribute('value','0');
-    await expect(page.locator('.pump-oatcake')).toContainText('Oatcake ×1');
+    const ration=button('Inspect Oatcake');
+    await expect(ration).toHaveAttribute('data-bag-gear-drag','');
+    await inspectBagItem(page,'Oatcake',true);
+    const oatcake=page.locator('.pump-oatcake');
+    await expect(oatcake).toHaveText(/Oatcake ×1 · restores up to/);
     releaseField!();
+    await expect(oatcake).toHaveText('Oatcake used');
+    await expect(ration).not.toHaveAttribute('data-bag-gear-drag');
+    await inspectBagItem(page,'Sounding rod',true);
     await expect(practice).toHaveAttribute('value','2');
-    await expect(page.locator('.pump-oatcake')).toContainText('Oatcake used');
     await button('Close panel').tap();
 
     await button('Places').tap();
@@ -406,6 +413,10 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await page.reload();
     await expect.poll(async()=>(await view(page))?.progress.archiveClaim).toEqual(expect.any(String));
     expect((await view(page))?.oatcake).toBe(false);
+    await button('Bag').tap();
+    await bagPocket(page,'equipment').tap();
+    await expect(button('Inspect Oatcake')).toHaveCount(0);
+    await button('Close panel').tap();
     await button('Journal').tap();
     const keepsake=page.locator('[data-archive-keepsake]');
     await expect(keepsake).toContainText('Archive Waterline Chart');
@@ -492,7 +503,7 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     await expect(page.locator('#feedback')).toContainText('Clearing blade equipped');
     await tap('Close panel');
     await tap('Bag');
-    await tap('Equipment');
+    await bagPocket(page,'equipment').tap();
     await inspectBagItem(page,'Clearing blade',true);
     const blade=page.locator('[data-pump-bag=blade]');
     await expect(blade.locator('img')).toHaveAttribute('src','/art/pumpworks/clearing-blade.svg');
@@ -536,8 +547,10 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     await page.reload();
     await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);
     await tap('Bag');
-    await tap('Equipment');
+    await bagPocket(page,'equipment').tap();
+    await inspectBagItem(page,'Clearing blade',true);
     await expect(blade.getByRole('progressbar',{name:'Bladework practice toward rank 1'})).toHaveAttribute('value','2');
+    await inspectBagItem(page,'Sounding rod',true);
     await expect(page.getByRole('progressbar',{name:'Rodwork practice toward rank 1'})).toHaveAttribute('value','0');
     expect(errors).toEqual([]);
   }finally{await context.close();}

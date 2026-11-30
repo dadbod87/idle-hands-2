@@ -1,6 +1,6 @@
 # November 30 — illustrated Bag loadout candidate
 
-Move items by their pictures and equip gear by dropping it into a compatible slot. Packed items stay together, and tapping an illustration opens its existing actions and details. Keep the original keyboard controls and ownership rules. [Tactile Bag handoff](idle-hands-2/handoffs/2026-11-30-tactile-bag.md)
+Move items by their pictures and equip gear by dropping it into a compatible slot. Packed items stay together, and tapping an illustration opens its existing actions and details. A packed field oatcake has its own tile and shows its healing and satchel status. Keep the original keyboard controls and ownership rules. [Tactile Bag handoff](idle-hands-2/handoffs/2026-11-30-tactile-bag.md)
 
 # November 30 — ring the Collector bell
 

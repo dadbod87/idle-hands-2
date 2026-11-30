@@ -822,28 +822,39 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     control.after(finishRow);
     paintFinish();
    }
-   if(item==='rod'){
-    const snack=paragraph('');
-    snack.className='pump-oatcake';
-    const icon=document.createElement('img');icon.src='/art/pumpworks/oatcake.svg';icon.alt='';
-    const text=document.createElement('span');
-    const paintSnack=()=>{
-     const live=current();
-     snack.hidden=!live||live.oatcake==='unissued';
-     if(snack.hidden||!live)return;
-     const label=live.oatcake==='used'?'Oatcake used':satchelExpired(live,wallNow())?
-      'Oatcake expired with the lost satchel':live.satchel==='at-pump'?'Oatcake in the lost satchel':
-      'Oatcake ×1 · restores up to '+OATCAKE_HEAL+' health';
-     if(text.textContent!==label)text.textContent=label;
-    };
-    snack.append(icon,text);
-    receiptUpdates.push(paintSnack);
-    paintSnack();
-    watchSatchelDeadline(snack,state.satchelRecoverBy,paintSnack);
-    card.append(snack);
-   }
    return card;
   });
+  if(state.oatcake==='packed'){
+   const snack=document.createElement('li');snack.className='bag-slot';snack.dataset.pumpBag='oatcake';
+   const artwork=document.createElement('div');artwork.className='bag-slot-art';
+   const icon=document.createElement('img');icon.src='/art/pumpworks/oatcake.svg';icon.alt='';icon.width=64;icon.height=64;
+   artwork.append(icon);
+   const title=document.createElement('h4');title.textContent='Oatcake';
+   const detail=paragraph('');detail.className='bag-slot-detail pump-oatcake';
+   snack.append(artwork,title,detail);
+   const paintSnack=()=>{
+    const live=current();
+    if(!live)return;
+    const lost=live.satchel==='at-pump',expired=lost&&satchelExpired(live,wallNow());
+    const carried=live.oatcake==='packed'&&!lost;
+    if(snack.dataset.bagInventoryOwned!==String(carried))snack.dataset.bagInventoryOwned=String(carried);
+    const label=live.oatcake==='used'?'Oatcake used':expired?'Oatcake expired with the lost satchel':
+     lost?'Oatcake in the lost satchel':'Oatcake ×1 · restores up to '+OATCAKE_HEAL+' health. Use Eat during a fight.';
+    if(detail.textContent!==label)detail.textContent=label;
+   };
+   const updateSnack=()=>{
+    paintSnack();
+    const deadline=current()?.satchelRecoverBy;
+    if(deadline===watchedDeadline)return;
+    watchedDeadline=deadline;
+    watchSatchelDeadline(snack,deadline,paintSnack);
+   };
+   let watchedDeadline:number|undefined;
+   receiptUpdates.push(updateSnack);
+   repaints.push(updateSnack);
+   updateSnack();
+   cards.push(snack);
+  }
   if(remote){
    const card=document.createElement('li');card.className='bag-slot';card.dataset.pumpBag='lantern';card.dataset.bagEquipSlot='lantern';
    const art=document.createElement('div');art.className='bag-slot-art';

@@ -152,9 +152,18 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
    if(shape.name==='desktop'){
     await press('Open Bag');
     await expect(page.locator('[data-bag-pocket=equipment]')).toHaveAttribute('aria-pressed','true');
-    const gear=page.getByRole('list',{name:'Equipment'}).locator('[data-pump-bag]');
+    const gear=page.getByRole('list',{name:'Equipment'}).locator('[data-pump-bag=rod]');
     await expect(gear.locator('.bag-stack-count')).toHaveText('1');
     await expect(gear).toContainText('Equipped');
+    const ration=button('Inspect Oatcake');
+    const beforeInspection=(await read(page))!.state;
+    await ration.hover();
+    await expect(page.getByRole('tooltip')).toContainText(/Oatcake ×1 · restores up to/);
+    await inspectBagItem(page,'Oatcake');
+    await expect(page.locator('.pump-oatcake')).toBeVisible();
+    expect((await read(page))!.state).toEqual(beforeInspection);
+    await capture('bag-ration');
+    await inspectBagItem(page,'Sounding rod');
     await press('Pack sounding rod');
     await expect(gear).toContainText('Packed');
     await press('Equip sounding rod');

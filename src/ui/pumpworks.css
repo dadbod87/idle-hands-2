@@ -32,8 +32,6 @@
  border-color:#3c6446;background:#d2e6a6;box-shadow:inset 0 0 0 1px #3c6446;
 }
 .pump-control-status { font-weight:bold; }
-#panel-body .pump-oatcake:not([hidden]) { grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:0;font-size:.78rem; }
-.pump-oatcake img { width:32px;height:32px; }
 #panel-body .bag-slots .pump-armor-condition { grid-column:1/-1;font-size:.82rem; }
 .pump-armor-condition strong { display:block; }
 .pump-armor-finish { grid-column:1/-1;display:grid;gap:6px;min-width:0; }

@@ -1414,7 +1414,9 @@ scene.onFrame = () => {
   pumpworks?.paintHealth(session.room==='pumpworks'||(session.room==='lodging'&&!!pumpworks.current()?.recovering),session.room==='pumpworks');
   if(openRecovery&&scene.roomReady&&!panel.open){
     if(session.room==='lodging'||townMode&&session.room==='pumpworks'){
-     openRecovery=false;pumpworks.show(session.room==='lodging'?'bed':'bench');
+     openRecovery=false;
+     if(session.room==='lodging'&&townMode)feedback.textContent='Back at the workshop. Get up when you’re ready.';
+     pumpworks.show(session.room==='lodging'?'bed':'bench');
     }
   }
   const arrival = session.takeArrival();

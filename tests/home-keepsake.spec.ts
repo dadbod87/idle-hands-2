@@ -255,7 +255,13 @@ test('the owner can show one earned plant to a current visitor and make it priva
    return route.fulfill({status:404});
   });
   await page.goto('/?town=1&sky-study=1&phase=day');
+  const connected=page.waitForResponse(response=>response.ok()&&response.url().endsWith('/api/town/snapshot'));
   await page.getByRole('button',{name:identity.name,exact:true}).click();
+  await (await connected).finished();
+  await expect.poll(()=>page.evaluate(()=>{
+   const pilot=(window as any).__pilot;
+   return pilot?.metrics().ready&&pilot.snapshot().room==='home'&&!pilot.snapshot().locked;
+  })).toBe(true);
   return page;
  }
  const visual=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.home.windowsillPlant);

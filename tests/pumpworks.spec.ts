@@ -415,6 +415,14 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    if(shape.touch)await canvas.tap({position});else await canvas.click({position});
   };
   const shoot=()=>shape.touch?activate(button('Shoot')):page.keyboard.press('Space');
+  const arriveAtBell=async()=>{
+   await go('pumpworks-bell');
+   await expect.poll(async()=>{
+    const current=await read(page);
+    return current?.nearby==='pumpworks-bell'&&!current.walking;
+   }).toBe(true);
+   await expect(button('Shoot')).toBeEnabled();
+  };
   try{
    await page.addInitScript(()=>{
     if(localStorage.getItem('ih2:pilot-position:v1'))return;
@@ -484,8 +492,7 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    await expect(page.locator('.pump-armor')).toHaveText('Armor 1');
    await expect(page.locator('.pump-armor')).toBeInViewport({ratio:1});
 
-   await go('pumpworks-bell');
-   await expect(button('Shoot')).toBeEnabled();
+   await arriveAtBell();
    const practice=(await read(page))!.state;
    await shoot();
    await expect.poll(async()=>(await read(page))?.combat.draw?.practice,{intervals:[15]}).toBe(true);
@@ -494,7 +501,7 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    expect((await read(page))!.combat.shot).toBeNull();
    expect((await read(page))!.state).toEqual(practice);
 
-   await go('pumpworks-bell');
+   await arriveAtBell();
    await shoot();
    await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[20]}).toBe('bell');
    await page.screenshot({path:output+'/field-bow-'+shape.name+'-practice.png'});

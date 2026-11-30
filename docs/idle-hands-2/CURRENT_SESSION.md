@@ -1,3 +1,7 @@
+# November 30 — staff Ward and Intelligence playtest
+
+Use `feat/staff-ward-pilot` and the [Ward handoff](handoffs/2026-11-30-staff-ward.md). The connected prototype adds the first optional spell and Mana to Lower Pumpworks. Keep it downstream of the expedition, training and armor variants while those checks finish. Saved previews and databases stay stopped.
+
 # November 30 — field armor condition prototype
 
 Use `feat/field-armor-repair-pilot` and the [armor handoff](handoffs/2026-11-30-field-armor-pilot.md). Connected practice has per-vest condition, forge repair and replacement, and a free loan exchange. Keep it separate while the exact expedition checks run. First-player pricing and lifetime balance, full connected validation, and hosted acceptance remain open. Saved previews and databases stay stopped.

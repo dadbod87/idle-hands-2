@@ -1,3 +1,4 @@
+import {WARD_PREVENTION} from '../src/game/adventurer-attributes.ts';
 import type {Pool,PoolClient} from 'pg';
 import {RESOURCE_IDS, STORAGE_LIMIT, isCurrentWorkshop, loadWorkshop} from '../src/game/live-workshop.ts';
 import {freshLowerProgress, lowerProgressSchema, LOWER_LOOT, type LowerClaim, type LowerProgress} from '../src/game/lower-pumpworks.ts';
@@ -19,7 +20,7 @@ export class LowerWorksStore {
     if(result.rowCount!==1)throw new Error('The saved dungeon progress changed. Retry with the current view.');
   }
 
-  async takeDamage(playerId:string,before:LowerProgress,baseDamage:number,maxHealth:number,position:TownPosition,landing:TownPosition){
+  async takeDamage(playerId:string,before:LowerProgress,baseDamage:number,maxHealth:number,position:TownPosition,landing:TownPosition,warded=false){
     const client=await this.pool.connect();
     try{
       await client.query('begin');
@@ -29,8 +30,9 @@ export class LowerWorksStore {
         if(rows[0]?.position?.room!==position.room)throw new Error('The resident already left the dungeon room.');
       }
       const protection=await applyDungeonArmorHit(client,playerId,baseDamage);
-      const defeated=before.health<=protection.damage;
-      const health=defeated?maxHealth:before.health-protection.damage;
+      const damage=Math.max(0,protection.damage-(warded?WARD_PREVENTION:0));
+      const defeated=before.health<=damage;
+      const health=defeated?maxHealth:before.health-damage;
       const progress=lowerProgressSchema.parse({...before,health,revision:before.revision+1});
       await this.saveProgress(client,playerId,before,progress);
       if(defeated){
@@ -38,7 +40,7 @@ export class LowerWorksStore {
         if(moved.rowCount!==1)throw new Error('Missing resident checkpoint.');
       }
       await client.query('commit');
-      return {progress,defeated,...protection};
+      return {progress,defeated,...protection,damage};
     }catch(error){
       await client.query('rollback');
       throw error;

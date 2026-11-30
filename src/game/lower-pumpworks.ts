@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {armorConditionSchema} from './armor-condition.ts';
-import {MAX_FIELD_HEALTH} from './adventurer-attributes.ts';
+import {MAX_FIELD_HEALTH,MAX_FIELD_MANA} from './adventurer-attributes.ts';
 import {FIELD_HEALTH} from './pumpworks.ts';
 import {FIELD_WEAPON_IDS, FIELD_WEAPONS, BOW_STILL_RADIUS} from './field-weapons.ts';
 import {LOWER_ROOMS, lowerMarker, LOWER_WORLDS, type LowerRoom} from './lower-pumpworks-room.ts';
@@ -13,6 +13,8 @@ export const lowerProgressSchema=z.object({
   version:z.literal(1),
   revision:z.number().int().min(0).max(1_000_000),
   health:z.number().int().min(1).max(MAX_FIELD_HEALTH),
+  mana:z.number().int().min(0).max(MAX_FIELD_MANA).optional(),
+  wardReceipt:z.object({id:z.uuid(),encounter:z.uuid(),turn:z.number().int().positive().max(1_000_000)}).strict().optional(),
   miteCleared:z.boolean(),
   toolClaim:claimId,
   liftOpen:z.boolean(),
@@ -23,7 +25,7 @@ export const lowerProgressSchema=z.object({
   collectorCleared:z.boolean().default(false),
   collectorClaim:claimId.default(null),
 }).strict().refine(progress=>{
-  const claims=[progress.toolClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt].filter(Boolean);
+  const claims=[progress.toolClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id].filter(Boolean);
   return (!progress.collectorClaim||progress.collectorCleared)&&(!progress.archiveClaim||progress.crawlerCleared)
     &&new Set(claims).size===claims.length;
 });
@@ -78,7 +80,7 @@ export const lowerInputSchema=z.discriminatedUnion('kind',[
   z.object({...frameBase,kind:z.literal('ring-collector-bell'),token:z.uuid()}).strict(),
   z.object({...frameBase,kind:z.literal('eat')}).strict(),
   z.object({...frameBase,kind:z.literal('combat'),encounter:z.uuid(),turn:z.number().int().min(1).max(1_000_000),
-    action:z.enum(['strike','brace'])}).strict(),
+    action:z.enum(['strike','brace','ward'])}).strict(),
 ]);
 export type LowerInput=z.infer<typeof lowerInputSchema>;
 const warning=z.discriminatedUnion('kind',[
@@ -91,6 +93,8 @@ export const lowerViewSchema=z.object({
   room:z.enum(LOWER_ROOMS).nullable(),encounter:z.uuid().nullable(),turn:z.number().int().positive(),
   progress:lowerProgressSchema,maxHealth:z.number().int().min(FIELD_HEALTH).max(MAX_FIELD_HEALTH).optional(),weapon:z.enum(FIELD_WEAPON_IDS).nullable(),armor:z.number().int().min(0).max(8),
   oatcake:z.boolean(),
+  maxMana:z.number().int().min(1).max(MAX_FIELD_MANA).optional(),
+  wardUntil:z.number().int().nonnegative().optional(),
   armorCondition:armorConditionSchema.shape.padded.unwrap().or(armorConditionSchema.shape.riveted.unwrap()).optional(),
   enemy:z.object({
     id:enemyId,position:point,phase:z.enum(['chase','windup','opening']),
@@ -106,10 +110,11 @@ export const lowerViewSchema=z.object({
   drawResult:z.object({id:z.uuid(),message:z.string().max(300)}).strict().nullable(),
   impact:z.discriminatedUnion('kind',[
     z.object({kind:z.enum(['strike','clear']),point,from:point,weapon:z.enum(FIELD_WEAPON_IDS),until:z.number().int().nonnegative()}).strict(),
-    z.object({kind:z.enum(['damage','blocked','heal']),point,until:z.number().int().nonnegative()}).strict(),
+    z.object({kind:z.enum(['damage','blocked','heal','ward']),point,until:z.number().int().nonnegative()}).strict(),
   ]).nullable(),
   returnTo:point.nullable(),
-}).strict().refine(view=>view.progress.health<=(view.maxHealth??FIELD_HEALTH));
+}).strict().refine(view=>view.progress.health<=(view.maxHealth??FIELD_HEALTH)&&
+  (view.maxMana===undefined||view.progress.mana===undefined||view.progress.mana<=view.maxMana));
 export type LowerView=z.infer<typeof lowerViewSchema>;
 export type LowerEnemy=NonNullable<LowerView['enemy']>;
 export type LowerWarning=NonNullable<LowerEnemy['warning']>;

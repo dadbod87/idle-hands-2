@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | **Strength (STR)** | Maximum Health | Try one additional Health per raised tier, on top of the current eight. The second tier is the first that changes the number of unarmored Collector hits a fully healed player can survive. |
 | **Dexterity (DEX)** | Time between attacks | Try 5% less weapon recovery per tier, with a 10% ceiling in the first two-tier playtest. The warning, bow draw, telegraph and one-counter-per-opening rule keep their original timing. |
-| **Intelligence (INT)** | Maximum Mana for spells | Bank a point until Mana has a real use. Introduce Intelligence alongside the first spell, a staff Ward that protects a player from one hit. The current staff pulse keeps working without Mana. |
+| **Intelligence (INT)** | Maximum Mana for spells | One Mana at baseline and one more per tier. The first spell is a staff Ward that absorbs one damage from a hit within 2.2 seconds. The regular staff pulse keeps working without Mana. |
 
 ## Earning a choice
 
@@ -22,7 +22,7 @@ The first study should allow two total training points. Spend both in one attrib
 
 The server owns total earned, allocated and unspent points. Apply a point with one confirmed action and one revision. An existing character opens at the current baseline. If an eligible old receipt exists, migration or first read may recognize its milestone once, with no duplicate grant on retry, restart or parallel login. A maximum-Health increase during later designs must not act as a free heal during combat. Reassignment at a safe station clamps current Health to the new maximum and preserves current Health when the maximum rises. No attribute resets on disconnect or defeat. Use one permanent allocation for both Pumpworks floors while keeping the current Health rules for each floor. When Strength drops, clamp both saved Health values in one write. Preserve an unconscious resident at zero until the normal wake action.
 
-Accept the first slice only after new and old saves earn once, the same receipt cannot pay two paths, speed cannot bypass a counter window, and all existing encounters remain finishable at baseline. Compare actual players' gear and training choices and whether they can explain the effect after using it. Timing and damage simulations help select starting numbers. The live game has no attribute changes from this design.
+Accept the first slice only after new and old saves earn once, the same receipt cannot pay two paths, speed cannot bypass a counter window, and all existing encounters remain finishable at baseline. Compare actual players' gear and training choices and whether they can explain the effect after using it. Timing and damage simulations help select starting numbers. The [training](../handoffs/2026-11-30-earned-training.md) and [staff Ward](../handoffs/2026-11-30-staff-ward.md) playtests are separate connected candidates. Player balance and release acceptance remain open.
 
 ## Initial balance calculation
 

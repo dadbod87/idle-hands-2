@@ -544,6 +544,7 @@ document.addEventListener('keydown',event=>{
  if(event.code==='Space'){event.preventDefault();void depths.attack('strike');}
  if(event.key==='Shift')void depths.attack('brace');
  if(event.code==='KeyF')void depths.eat();
+ if(event.code==='KeyG')void depths.attack('ward');
 });
 
 async function flushMovement(force=false):Promise<void>{
@@ -1484,6 +1485,7 @@ scene.onFrame = () => {
     const bellAction=stop?.id===COLLECTOR_BELL.id?(challenge==='available'||challenge==='won'||challenge==='ended'?'Ring for rematch':'Inspect bell'):undefined;
     const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
     interactLabel.textContent = depthsAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
+    if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';
     if(recoveringInBed)interactLabel.textContent='Get up';
     if(pullValleyPrint)interactLabel.textContent='Pull a cider print';
     if(stop?.id==='lodging-door')interactLabel.textContent='Enter lodging';

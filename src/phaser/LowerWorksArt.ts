@@ -16,6 +16,7 @@ function hardware(brush:Phaser.GameObjects.Graphics,x:number,y:number,w:number,h
 
 export class LowerWorksArt {
   private readonly floor:Phaser.GameObjects.Graphics;
+  private readonly ward:Phaser.GameObjects.Graphics;
   private readonly cue:Phaser.GameObjects.Graphics;
   private readonly foes=new Map<LowerEnemyId,FoeArt>();
   private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;claimed:boolean|null}>=[];
@@ -24,6 +25,10 @@ export class LowerWorksArt {
   constructor(private readonly scene:Phaser.Scene, private readonly room:LowerRoom){
     this.floor=scene.add.graphics().setDepth(-1000);
     this.cue=scene.add.graphics().setDepth(0);
+    this.ward=scene.add.graphics().setVisible(false);
+    this.ward.lineStyle(5,outline,.95).strokeEllipse(0,-24,47,55);
+    this.ward.lineStyle(2,0xd8ede2,1).strokeEllipse(0,-24,47,55);
+    this.ward.lineBetween(-5,-49,5,-49).lineBetween(0,-54,0,-44);
     for(const id of enemiesIn(room)){
       const enemy=LOWER_ENEMIES[id],{x,y}=enemy.origin;
       this.foes.set(id,{ink:scene.add.graphics(),label:this.label(pixel(x),pixel(y)+16,enemy.name).setVisible(false)});
@@ -230,6 +235,9 @@ export class LowerWorksArt {
   }
   paint(view:LowerView|null,feet:Point){
     const current=view?.room===this.room?view:null;
+    const warded=!!current?.wardUntil&&current.wardUntil>current.serverAt;
+    this.ward.setVisible(warded);
+    if(warded)this.ward.setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+1);
     this.drawChests(current,feet);
     if(this.bellLabel)this.positionLandmarkLabel(this.bellLabel,COLLECTOR_BELL.point,feet,12);
     if(current===this.lastView)return;
@@ -308,7 +316,7 @@ export class LowerWorksArt {
         }
       }
       const radius=impact.kind==='clear'?25:17;
-      cue.lineStyle(3,impact.kind==='heal'?0xd7f3bf:impact.kind==='damage'?0xf3a786:0xffdc86,1).strokeCircle(x,y,radius);
+      cue.lineStyle(3,impact.kind==='heal'?0xd7f3bf:impact.kind==='damage'?0xf3a786:impact.kind==='ward'?0xd8ede2:0xffdc86,1).strokeCircle(x,y,radius);
       if(impact.kind==='heal')cue.lineBetween(x-5,y,x+5,y).lineBetween(x,y-5,x,y+5);
     }
   }

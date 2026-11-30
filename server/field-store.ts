@@ -1,7 +1,7 @@
 import type {Pool,PoolClient} from 'pg';
 import {z} from 'zod';
 import {armorCondition,armorMaterialCost} from '../src/game/armor-condition.ts';
-import {isTrainingAction,trainingHealth,trainingPoints} from '../src/game/adventurer-attributes.ts';
+import {isTrainingAction,trainingHealth,trainingMana,trainingPoints} from '../src/game/adventurer-attributes.ts';
 import {isCurrentWorkshop,loadWorkshop,type WorkshopState} from '../src/game/live-workshop.ts';
 import {lowerProgressSchema} from '../src/game/lower-pumpworks.ts';
 import {applyPumpworks,MAX_FIELD_REVISION,equippedArmor,fieldArmor,resolveArmorContact,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
@@ -136,15 +136,18 @@ export class FieldStore {
     if(!(await client.query('update ih2.players set position=$2,updated_at=now() where id=$1',[id,FIRST_AID_CHECKPOINT])).rowCount)
      throw new FieldWriteConflict();
    }
-   if(client&&trainingHealth(state.training)<trainingHealth(current.state.training)){
+   const healthCap=trainingHealth(state.training);
+   const manaCap=trainingMana(state.training);
+   if(client&&training&&(healthCap<trainingHealth(current.state.training)||manaCap<trainingMana(current.state.training))){
     const progressRow=(await client.query(
      'select progress from ih2.lower_pumpworks_outings where player_id=$1 for update',[id],
     )).rows[0];
-    const maxHealth=trainingHealth(state.training);
     if(progressRow){
      const previous=lowerProgressSchema.parse(progressRow.progress);
-     if(previous.health>maxHealth){
-      const next=lowerProgressSchema.parse({...previous,health:maxHealth,revision:previous.revision+1});
+     const health=Math.min(previous.health,healthCap);
+     const mana=previous.mana===undefined?undefined:Math.min(previous.mana,manaCap);
+     if(health!==previous.health||mana!==previous.mana){
+      const next=lowerProgressSchema.parse({...previous,health,mana,revision:previous.revision+1});
       await client.query('update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1',[id,next]);
      }
     }

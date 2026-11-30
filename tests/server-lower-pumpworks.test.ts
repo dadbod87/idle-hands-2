@@ -538,3 +538,104 @@ test('A Lower Pumpworks hit commits Health, armor condition and a defeat checkpo
   assert.equal((await field.read(id)).state.revision,MAX_FIELD_REVISION);
  }finally{await pool.end();}
 });
+
+test('A staff Ward spends saved Mana once, absorbs one hit and refills at the landing',
+ {skip:!target,timeout:17000},async()=>{
+ const pool=database(target);
+ const resident={id:'staff-ward-lark',name:'Lark'};
+ const upper=LOWER_ROOMS[0];
+ let now=Date.UTC(2026,10,30,20),transportAt=0;
+ const town=new TownStore(pool,{now:()=>now});
+ let app:ReturnType<typeof createTownServer>|undefined,base='',cookie='',stream:AbortController|undefined;
+ const send=(path:string,body?:unknown)=>fetch(base+'/api/town/'+path,{method:body===undefined?'GET':'POST',
+  headers:{'X-IH2-Schema':TOWN_SCHEMA,Cookie:cookie,...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'})},
+  body:body===undefined?undefined:JSON.stringify(body)});
+ async function stop(){
+  stream?.abort();
+  stream=undefined;
+  const current=app;
+  app=undefined;
+  await current?.close();
+ }
+ async function start(position:Point){
+  await stop();
+  await town.savePosition(resident.id,{room:upper,position});
+  app=createTownServer({pool,secret:randomUUID()+randomUUID(),now:()=>now,transportNow:()=>transportAt+=150,port:0,
+   fixtureResidents:[resident]});
+  base='http://127.0.0.1:'+await app.listen();
+  const login=await send('login',{fixtureId:resident.id});
+  assert.equal(login.status,200);
+  cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+  stream=new AbortController();
+  const response=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:stream.signal});
+  assert.equal(response.status,200);
+ }
+ async function advance(check:(view:LowerView)=>boolean){
+  for(let i=0;i<160;i++){
+   now+=72;
+   const response=await send('depths');
+   assert.equal(response.status,200);
+   const {view}=await response.json() as {view:LowerView};
+   if(check(view))return view;
+  }
+  throw Error('Expected dungeon condition was not reached.');
+ }
+ async function submit(input:LowerInput){
+  const response=await send('depths',input);
+  assert.equal(response.status,200,await response.clone().text());
+  return await response.json() as LowerReply;
+ }
+ const ward=(state:LowerView):LowerInput=>({kind:'combat',id:randomUUID(),encounter:state.encounter!,turn:state.turn,action:'ward'});
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  await pool.query('delete from ih2.players where id=$1',[resident.id]);
+  await town.ensurePlayer(resident.id,resident.name);
+  const gear={
+   ...freshPumpworks(),revision:1,rod:'packed',staff:'equipped',satchel:'carried',reported:true,cleared:true,
+   training:{strength:0,dexterity:0,intelligence:1},
+  };
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[resident.id,gear]);
+  const center=LOWER_ENEMIES.mite.origin;
+  await start({x:center.x-1.5,y:center.y});
+  const warning=await advance(view=>view.enemy?.phase==='windup');
+  assert.equal(warning.maxMana,2);
+  assert.equal(warning.progress.mana,undefined);
+  const first=ward(warning);
+  const cast=await submit(first);
+  assert.equal(cast.ok,true);
+  assert.equal(cast.view.progress.mana,1);
+  assert.ok(cast.view.wardUntil);
+  const repeated=await submit(first);
+  assert.equal(repeated.replayed,true);
+  assert.equal(repeated.view.progress.mana,1);
+  assert.equal((await submit(ward(repeated.view))).ok,false);
+  assert.ok(warning.enemy!.until<cast.view.wardUntil);
+  // Settle a scheduled hit after a stall passes the Ward's visible duration.
+  now=cast.view.wardUntil+50;
+  const guarded=await advance(view=>view.enemy?.phase==='opening'&&view.progress.health<8);
+  assert.equal(guarded.progress.health,7);
+  assert.equal(guarded.impact?.kind,'ward');
+  assert.equal(guarded.wardUntil,undefined);
+  const second=ward(guarded);
+  const early=await submit(second);
+  assert.equal(early.ok,true);
+  assert.equal(early.view.progress.mana,0);
+  assert.equal((await submit({kind:'rest',id:randomUUID()})).ok,false);
+  const expired=await advance(view=>view.progress.health<7);
+  assert.equal(expired.progress.health,5);
+  assert.equal(expired.impact?.kind,'damage');
+  assert.equal(expired.wardUntil,undefined);
+
+  await start(LANDING_BENCH.point);
+  const settled=await advance(()=>true);
+  assert.equal(settled.progress.mana,0);
+  assert.equal(settled.wardUntil,undefined);
+  assert.equal((await submit(second)).replayed,true);
+  const rest=await submit({kind:'rest',id:randomUUID()});
+  assert.equal(rest.ok,true);
+  assert.equal(rest.view.progress.health,8);
+  assert.equal(rest.view.progress.mana,2);
+  assert.equal((await submit(second)).view.progress.mana,2);
+ }finally{await stop();await pool.end();}
+});

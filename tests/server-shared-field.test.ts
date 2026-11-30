@@ -643,6 +643,19 @@ test('Training earns one point per saved milestone and changes both field health
    assert.deepEqual((await store.snapshot(resident.id)).position,{room:LOWER_ROOMS[0],position:START});
    assert.equal(lowerFight.progress.health,9);
   }finally{descent.abort();}
+  await start(workshopBench);
+  assert.equal((await request(intent('untrain-dexterity',(await field()).revision))).ok,true);
+  const intelligent=await request(intent('train-intelligence',(await field()).revision));
+  assert.equal(intelligent.ok,true);
+  assert.equal(intelligent.view.state.training?.intelligence,1);
+  assert.equal((await request(intent('train-intelligence',intelligent.view.state.revision))).ok,false);
+  await stop();
+  await pool.query('update ih2.lower_pumpworks_outings set progress=progress||$2::jsonb where player_id=$1',[resident.id,{mana:2}]);
+  await start(workshopBench);
+  assert.equal((await request(intent('untrain-intelligence',(await field()).revision))).ok,true);
+  const {rows}=await pool.query('select progress from ih2.lower_pumpworks_outings where player_id=$1',[resident.id]);
+  assert.equal(rows[0].progress.mana,1);
+  assert.equal(rows[0].progress.health,9);
   assert.deepEqual((await store.snapshot(resident.id)).workshop,existing);
  }finally{
   await stop();

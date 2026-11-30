@@ -3962,8 +3962,11 @@
       "exclusions": [
         "No repeatable-rematch or payment grants, forced build choices, combat respec, or production rollout in the design slice."
       ],
-      "evidence": ["docs/idle-hands-2/design/ADVENTURER_ATTRIBUTES.md"],
-      "progress_note": "The connected training pilot implements earned Strength and Dexterity. Intelligence and the first spell remain a design candidate while the first builds await player balance feedback."
+      "evidence": [
+        "docs/idle-hands-2/design/ADVENTURER_ATTRIBUTES.md",
+        "docs/idle-hands-2/handoffs/2026-11-30-staff-ward.md"
+      ],
+      "progress_note": "Separate connected candidates implement Strength, Dexterity and Intelligence with a Lower Pumpworks staff Ward. Player balance and exact integrated release validation remain open."
     },
     {
       "id": "IH2-205",

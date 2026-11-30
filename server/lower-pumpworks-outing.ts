@@ -1,5 +1,5 @@
 import {armorCondition,type ArmorCondition} from '../src/game/armor-condition.ts';
-import {trainingHealth,weaponRecovery,type TrainingAllocation} from '../src/game/adventurer-attributes.ts';
+import {trainingHealth,trainingMana,weaponRecovery,WARD_WINDOW_MS,type TrainingAllocation} from '../src/game/adventurer-attributes.ts';
 import {randomUUID} from 'node:crypto';
 import {equippedArmor, fieldArmor, OATCAKE_HEAL} from '../src/game/pumpworks.ts';
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
@@ -17,7 +17,7 @@ type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
   weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean; armorCondition?:ArmorCondition; training?:TrainingAllocation;
-  enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number;
+  enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
   impact:LowerView['impact']; returnTo:Point|null; last?:Attempt;
   challenge:NonNullable<LowerView['collectorChallenge']>;
@@ -50,7 +50,7 @@ export class LowerWorksOuting {
       progress:previous?.progress??await this.store.load(playerId),room,at:now,sentAt:-Infinity,
       weapon,armor:fieldArmor(gear),armorCondition:armor?armorCondition(gear.armorCondition,armor):undefined,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
       oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
-      enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,draw:null,drawResult:null,impact:null,returnTo:null,
+      enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,wardUntil:0,draw:null,drawResult:null,impact:null,returnTo:null,
       challenge:{token:randomUUID(),status:'available'},
     };
     if(outing.progress.health>trainingHealth(outing.training))throw Error('Saved dungeon Health exceeds the confirmed allocation.');
@@ -62,6 +62,8 @@ export class LowerWorksOuting {
     return {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
       room:outing.room,progress:outing.progress,maxHealth:trainingHealth(outing.training),weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
+      ...(outing.weapon==='staff'?{maxMana:trainingMana(outing.training)}:{}),
+      ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
       ...(outing.armorCondition?{armorCondition:outing.armorCondition}:{}),
       ...(strikeCue?{strikeCue}:{}),
       ...(outing.room===LOWER_ROOMS[1]&&outing.progress.collectorClaim?{collectorChallenge:{...outing.challenge}}:{}),
@@ -96,11 +98,11 @@ export class LowerWorksOuting {
     const config=LOWER_ENEMIES[id];
     outing.enemy={id,position:config.origin,phase:'chase',health:config.health,maxHealth:config.health,until:0,warning:null};
     outing.encounter=randomUUID();outing.turn=1;outing.beat=0;outing.counterUsed=false;
-    outing.strikeAt=0;outing.braceAt=0;outing.braceUntil=0;outing.last=undefined;
+    outing.strikeAt=0;outing.braceAt=0;outing.braceUntil=0;outing.wardUntil=0;outing.last=undefined;
     if(id==='collector'&&outing.challenge.status==='armed')outing.challenge.status='fighting';
   }
   private end(outing:Outing){
-    outing.enemy=null;outing.encounter=null;outing.draw=null;outing.braceUntil=0;
+    outing.enemy=null;outing.encounter=null;outing.draw=null;outing.braceUntil=0;outing.wardUntil=0;
     if(outing.challenge.status==='fighting')outing.challenge.status='ended';
   }
   private async strike(playerId:string,outing:Outing,feet:Point,weapon:FieldWeapon,now:number){
@@ -161,7 +163,9 @@ export class LowerWorksOuting {
       // A brace absorbs a charge. The pressure ring rewards actually leaving its radius.
       if(hit&&(outing.braceUntil<=now||warning.kind==='pressure')){
         const wake={room:LOWER_ROOMS[0],position:START};
-        const hit=await this.store.takeDamage(playerId,outing.progress,config.damage,trainingHealth(outing.training),position,wake);
+        const warded=outing.wardUntil>enemy.until;
+        const hit=await this.store.takeDamage(playerId,outing.progress,config.damage,trainingHealth(outing.training),position,wake,warded);
+        if(warded)outing.wardUntil=0;
         outing.draw=null;
         outing.progress=hit.progress;
         outing.armor=hit.armor;
@@ -171,7 +175,7 @@ export class LowerWorksOuting {
           this.end(outing);outing.room=LOWER_ROOMS[0];outing.returnTo=START;
           return outing;
         }
-        outing.impact={kind:'damage',point:feet,until:now+430};
+        outing.impact={kind:warded?'ward':'damage',point:feet,until:now+430};
       }else if(hit){
         outing.impact={kind:'blocked',point:feet,until:now+430};
       }
@@ -202,9 +206,11 @@ export class LowerWorksOuting {
       if(position.room!==LOWER_ROOMS[0]||distance(position.position,LANDING_BENCH.point)>1.4||
         !clearSegment(LOWER_ROOMS[0],position.position,LANDING_BENCH.point,LOWER_WORLDS[LOWER_ROOMS[0]]))
         return reply(false,'Walk to the lamplit bench before resting.');
-      if(outing.progress.health===trainingHealth(outing.training))return reply(true,'Your health is already full.');
-      outing.progress=(await this.store.advance(playerId,outing.progress,{health:trainingHealth(outing.training)}))!.progress;
-      return reply(true,'Rested · health restored.');
+      const health=trainingHealth(outing.training),mana=trainingMana(outing.training);
+      const needsMana=outing.progress.mana!==undefined&&outing.progress.mana<mana;
+      if(outing.progress.health===health&&!needsMana)return reply(true,'Your health is already full.');
+      outing.progress=(await this.store.advance(playerId,outing.progress,{health,...(needsMana?{mana}:{})}))!.progress;
+      return reply(true,needsMana?'Rested · Health and Mana restored.':'Rested · health restored.');
     }
     if(input.kind==='ring-collector-bell'){
       const room=LOWER_ROOMS[1],bell=COLLECTOR_BELL.point;
@@ -225,7 +231,7 @@ export class LowerWorksOuting {
     }
     if(input.kind==='eat'){
       if(outing.progress.oatcakeReceipt===input.id)return reply(true,'Oatcake already eaten.',{replayed:true});
-      if(Object.values(LOWER_LOOT).some(chest=>outing.progress[chest.field]===input.id))
+      if(outing.progress.wardReceipt?.id===input.id||Object.values(LOWER_LOOT).some(chest=>outing.progress[chest.field]===input.id))
         return reply(false,'That request belongs to a chest.');
       if(!connected||!outing.room)return reply(false,'Enter the lower works to use this field ration.');
       const before=outing.progress.health;
@@ -242,6 +248,12 @@ export class LowerWorksOuting {
       return reply(true,'Oatcake eaten · '+(health-before)+' health restored.');
     }
     if(input.kind!=='combat')return this.claim(playerId,position,outing,input.kind,input.id,now,reply);
+    const wardReceipt=outing.progress.wardReceipt;
+    if(wardReceipt?.id===input.id){
+      if(input.action==='ward'&&input.encounter===wardReceipt.encounter&&input.turn===wardReceipt.turn)
+        return reply(true,'That Ward already counted.',{replayed:true});
+      return reply(false,'That request belongs to another action.');
+    }
     const request=JSON.stringify(input),last=outing.last;
     if(last?.id===input.id){
       if(last.request!==request)return reply(false,'That request belongs to another action.');
@@ -254,6 +266,19 @@ export class LowerWorksOuting {
       outing.last={id:input.id,request,ok,message};
       return reply(ok,message);
     };
+    if(input.action==='ward'){
+      if(outing.weapon!=='staff')return finish(false,'Equip a breeze staff to cast Ward.');
+      if(outing.wardUntil>now)return finish(false,'Your Ward is already active.');
+      const mana=outing.progress.mana??trainingMana(outing.training);
+      if(mana===0)return finish(false,'Rest at the lamplit bench to restore Mana.');
+      if(outing.progress.oatcakeReceipt===input.id||Object.values(LOWER_LOOT).some(chest=>outing.progress[chest.field]===input.id))
+        return finish(false,'That request belongs to another action.');
+      outing.progress=(await this.store.advance(playerId,outing.progress,{
+        mana:mana-1,wardReceipt:{id:input.id,encounter:input.encounter,turn:input.turn},
+      }))!.progress;
+      outing.wardUntil=now+WARD_WINDOW_MS;
+      return finish(true,'Ward active for '+WARD_WINDOW_MS/1000+' seconds · absorbs 1 damage from the next hit.');
+    }
     if(input.action==='brace'){
       if(now<outing.braceAt)return finish(false,'Brace is still recovering.');
       outing.braceUntil=now+1500;outing.braceAt=now+2200;outing.draw=null;
@@ -276,7 +301,7 @@ export class LowerWorksOuting {
     const loot=LOWER_LOOT[kind],field=loot.field;
     if(outing.progress[field]===id)return reply(true,loot.name+' already collected.',{replayed:true,stockChanged:true});
     if(outing.progress[field])return reply(false,'You already collected this chest.');
-    if(outing.progress.oatcakeReceipt===id||Object.values(LOWER_LOOT).some(award=>outing.progress[award.field]===id))
+    if(outing.progress.wardReceipt?.id===id||outing.progress.oatcakeReceipt===id||Object.values(LOWER_LOOT).some(award=>outing.progress[award.field]===id))
       return reply(false,'That request belongs to another action.');
     const world=LOWER_WORLDS[loot.room],chest=world.stops.find(stop=>stop.id===loot.stop)!;
     if(position.room!==loot.room||distance(position.position,chest.point)>1.4||!clearSegment(loot.room,position.position,chest.point,world))

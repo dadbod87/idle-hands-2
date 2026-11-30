@@ -182,3 +182,25 @@
 
 .pump-condition { margin-top:2px; font-size:.75rem; }
 .pump-condition[hidden] { display:none; }
+
+.pump-mana { display:block; margin-top:2px; font-size:.75rem; }
+.pump-mana[hidden], #depths-controls button[hidden] { display:none; }
+#depths-controls[data-ward-equipped] .pump-action-row {
+ grid-template-columns:repeat(4,minmax(0,1fr));
+}
+@media(max-width:430px) {
+ #depths-controls[data-ward-equipped] .pump-action-row { flex-basis:100%; }
+}
+@media(max-height:480px) and (min-width:651px) {
+ .shell:has(#depths-controls[data-ward-equipped]:not([hidden])) .game-controls > button {
+  min-height:44px; padding:4px 6px; font-size:.72rem; line-height:1.15;
+ }
+ #depths-controls[data-ward-equipped] .pump-readout {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:8px;
+ }
+ #depths-controls[data-ward-equipped] :is(.pump-control-status,.pump-condition) { grid-column:1/-1; }
+ #depths-controls[data-ward-equipped] .pump-mana { margin:0; }
+ #depths-controls[data-ward-equipped] .pump-action-row button { font-size:.78rem; }
+ .shell:has(#depths-controls[data-ward-equipped]:not([hidden])) #location { font-size:.64rem; }
+ .shell:has(#depths-controls[data-ward-equipped]:not([hidden])) #feedback { font-size:.72rem; height:3em; }
+}

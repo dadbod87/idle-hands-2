@@ -26,12 +26,14 @@ export function lowerPumpworksJournal(options:{
     }
     const note=document.createElement('p');
     note.textContent=progress.liftOpen?'Freight lift shortcut open.':'The freight lift opens from the lower sluice.';
+    const restore=document.createElement('p');
+    restore.textContent='Rest at the lamplit bench to restore Health and Mana.';
     const route=document.createElement('button');
     route.type='button';
     route.className='destination';
     route.textContent=options.returnLabel;
     route.onclick=options.go;
-    card.append(summary,list,note,route);
+    card.append(summary,list,note,restore,route);
     card.hidden=false;
   }
 

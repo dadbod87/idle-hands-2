@@ -69,7 +69,7 @@ export function lowerPumpworksMap(
       if(stop.id===LIFT_TOP_ID)status=next?.liftOpen?'Shortcut open':next?'Opens from below':'Checking latch…';
       else if(stop.id===LIFT_BOTTOM_ID)status=next?.liftOpen?'Return to the landing':'Unlatch from here';
       else if(stop.id==='depths-exit')status='Exit to the survey locker';
-      else if(stop.id==='depths-bench')status='Rest and restore health';
+      else if(stop.id==='depths-bench')status='Restore Health and Mana';
       else if(stop.id==='depths-archive')status='Pass west for the stairs';
       else if(stop.id===COLLECTOR_BELL.id)status=next?.collectorClaim?'Optional rematch':'Unlocks after your trophy';
       else if(award)status=!next?'Checking chest…':next[award.field]?'Collected':award.guard&&!next[award.guard]?

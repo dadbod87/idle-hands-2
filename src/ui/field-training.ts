@@ -1,4 +1,4 @@
-import {allocatedPoints,attackRecoveryReduction,trainingHealth,trainingPoints,untrained,type TrainingAction} from '../game/adventurer-attributes.ts';
+import {allocatedPoints,attackRecoveryReduction,trainingAttribute,trainingHealth,trainingMana,trainingPoints,untrained,type TrainingAction} from '../game/adventurer-attributes.ts';
 import type {PumpworksState} from '../game/pumpworks.ts';
 
 type TrainingHost={
@@ -38,8 +38,10 @@ export function mountFieldTraining(host:TrainingHost){
   const controls=([
     ['Train Strength','train-strength'],
     ['Train Dexterity','train-dexterity'],
+    ['Train Intelligence','train-intelligence'],
     ['Return Strength point','untrain-strength'],
     ['Return Dexterity point','untrain-dexterity'],
+    ['Return Intelligence point','untrain-intelligence'],
   ] as const).map(([label,action])=>({action,control:button(label,()=>void change(action))}));
   const walk=button(host.walkLabel,host.walk);
   section.append(title,points,stats,nextPoint,walk,...controls.map(({control})=>control),status);
@@ -54,14 +56,14 @@ export function mountFieldTraining(host:TrainingHost){
     if(!earned&&!state.training){section.remove();return;}
     if(!section.isConnected)marker.before(section);
     points.textContent=free===1?'1 training point available':free+' training points available';
-    stats.textContent='STR '+allocation.strength+' · '+trainingHealth(allocation)+' max Health. DEX '+allocation.dexterity+' · '+attackRecoveryReduction(allocation)+'% shorter attack recovery.';
+    stats.textContent='STR '+allocation.strength+' · '+trainingHealth(allocation)+' max Health. DEX '+allocation.dexterity+' · '+attackRecoveryReduction(allocation)+'% shorter attack recovery. INT '+(allocation.intelligence??0)+' · '+trainingMana(allocation)+' max Mana for staff Ward in Lower Pumpworks.';
     nextPoint.hidden=state.reported&&pipCompleted;
     nextPoint.textContent=state.reported?'Finish Pip’s deliveries to earn your second point.':'File the Pumpworks survey to earn your second point.';
     const atBench=host.atBench();
     walk.hidden=atBench;
     for(const {action,control} of controls){
       const removing=action.startsWith('untrain-');
-      const attribute=action.endsWith('strength')?'strength':'dexterity';
+      const attribute=trainingAttribute(action);
       control.hidden=!atBench||removing&&!allocation[attribute];
       control.disabled=pending||!removing&&free<=0;
     }

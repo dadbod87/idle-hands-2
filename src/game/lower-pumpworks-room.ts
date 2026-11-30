@@ -79,7 +79,7 @@ export const DEPTHS_HATCH: Stop = {
 
 export const LANDING_BENCH={
   id:'depths-bench',name:'Lamplit bench',point:{x:7.25,y:23.8},
-  text:'Restore your health here before another descent.',
+  text:'Restore Health and Mana before another descent.',
 } as const satisfies Stop;
 
 export const COLLECTOR_BELL={

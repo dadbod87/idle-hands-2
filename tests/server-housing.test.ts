@@ -81,7 +81,7 @@ test('isolated PostgreSQL housing quote, ownership, allocation and construction 
    await assert.rejects(pool.query("update ih2_housing_candidate.builds set record=jsonb_set(record,'{readyAt}',to_jsonb((record->>'readyAt')::bigint+1))"),/rewritten/);
    const rows=(await pool.query("select relname,relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='ih2_housing_candidate' and c.relkind='r'")).rows;assert.equal(rows.length,4);assert.ok(rows.every(r=>r.relrowsecurity));assert.equal((await pool.query("select * from pg_policies where schemaname='ih2_housing_candidate'")).rowCount,0);
   });
-  await t.test('fresh child process and pg_dump/restore keep raw paid state, quotes, receipts and seven old checksums exact',async()=>{
+  await t.test('fresh child process and pg_dump/restore keep raw paid state, quotes, receipts and the migration ledger exact',async()=>{
    const {cmd}=await confirm(),expected=await fingerprint(),hashes=await migrations();
    const child=spawnSync(process.execPath,['--experimental-strip-types','tools/prove-housing-process.ts'],{cwd:process.cwd(),env:{...process.env,IH2_HOUSING_TEST_DATABASE_URL:url},encoding:'utf8'});assert.equal(child.status,0,child.stderr);assert.deepEqual(await fingerprint(),expected);
    const restore=new URL(url);restore.pathname='/ih2_housing_restore';
@@ -104,10 +104,11 @@ test('isolated PostgreSQL housing quote, ownership, allocation and construction 
     assert.ok(dumpText.includes('CREATE TABLE ih2_housing_candidate.builds'));
     const restoredStore=new HousingContractCandidate(p,{now:()=>now});
     assert.deepEqual(await restoredStore.snapshot('aster'),await store.snapshot('aster'));
-    assert.ok((await restoredStore.command('aster',cmd)).replayed);
+    const replay=await restoredStore.command('aster',cmd);
+    assert.ok(replay.ok&&replay.replayed);
     assert.deepEqual((await p.query('select version,checksum from ih2_meta.migrations order by version')).rows,hashes);
    }finally{await p.end();}
-   await mkdir('test-results/server',{recursive:true});await writeFile('test-results/server/housing-candidate.sql',dumpText);await writeFile('test-results/server/housing-candidate.json',JSON.stringify({classification:'Isolated housing candidate, synthetic preexisting48kits and home only; no active migration/HTTP/auth registration.',database:'ih2_housing_test',restoreDatabase:'ih2_housing_restore',freshProcessPreserved:true,dumpRestoreAndReceiptReplayPreserved:true,all7MigrationChecksumsExact:true,fingerprint:createHash('sha256').update(JSON.stringify(expected)).digest('hex')},null,2)+'\n');
+   await mkdir('test-results/server',{recursive:true});await writeFile('test-results/server/housing-candidate.sql',dumpText);await writeFile('test-results/server/housing-candidate.json',JSON.stringify({classification:'Isolated housing candidate, synthetic preexisting48kits and home only; no active migration/HTTP/auth registration.',database:'ih2_housing_test',restoreDatabase:'ih2_housing_restore',freshProcessPreserved:true,dumpRestoreAndReceiptReplayPreserved:true,migrationLedgerExact:true,fingerprint:createHash('sha256').update(JSON.stringify(expected)).digest('hex')},null,2)+'\n');
   });
  }finally{await pool.end();}
 });

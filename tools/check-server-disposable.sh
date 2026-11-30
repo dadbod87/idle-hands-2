@@ -63,7 +63,9 @@ export IH2_TEST_DATABASE_URL="$base/ih2_test"
 export IH2_HTTP_TEST_DATABASE_URL="$base/ih2_http_test"
 export IH2_GLASSHOUSE_TEMP_DATA="$data"
 export IH2_PG_BIN="$client_bin"
-unset IH2_PG_DOCKER IH2_PG_CONTAINER
+# The older candidate suites may otherwise prefer inherited connection settings.
+unset IH2_PG_DOCKER IH2_PG_CONTAINER IH2_CAFE_PG_CONTAINER
+unset IH2_CAFE_TEST_DATABASE_URL IH2_HOUSING_TEST_DATABASE_URL IH2_BROWSER_DATABASE_URL
 
 node --experimental-strip-types tools/prepare-test-dbs.ts
 npm test > "$evidence/tests.log" 2>&1 &

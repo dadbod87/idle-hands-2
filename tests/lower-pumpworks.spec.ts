@@ -7,7 +7,10 @@ type Pilot={
   sharedDepths():LowerView|null;
   snapshot():{room:string;position:Point;nearby:string|null;walking:boolean};
   screenPoint(x:number,y:number):Point;
-  metrics():{visual:{camera:{zoom:number}}};
+  metrics():{visual:{
+    camera:{zoom:number;worldView:{x:number;y:number;width:number;height:number}};
+    depthsChestLabels:{text:string;bounds:{x:number;y:number;width:number;height:number}}[];
+  }};
 };
 const read=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.snapshot());
 const view=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths());
@@ -296,6 +299,17 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await button('Juniper').tap();
     await expect.poll(async()=>(await view(page))?.weapon).toBe('rod');
     expect((await view(page))?.enemy).toBeNull();
+    await page.setViewportSize({width:320,height:640});
+    await expect.poll(async()=>page.evaluate(()=>{
+      const visual=(window as Window&{__pilot?:Pilot}).__pilot!.metrics().visual;
+      const frame=visual.camera.worldView;
+      const name=visual.depthsChestLabels.find(label=>label.text==='Archive chest · locked');
+      if(!name)return false;
+      const {x,y,width,height}=name.bounds;
+      return x>=frame.x&&y>=frame.y&&x+width<=frame.x+frame.width&&y+height<=frame.y+frame.height;
+    })).toBe(true);
+    await shot('archive-label-narrow');
+    await page.setViewportSize({width:390,height:844});
     await button('Places').tap();
     const archive=button('Walk to Archive chest');
     await expect(archive).toHaveAccessibleDescription('Guarded by the valve crawler');

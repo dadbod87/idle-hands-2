@@ -141,17 +141,32 @@ export class LowerWorksArt {
       this.floor.fillStyle(0xf8d683,1).fillCircle(cx,cy,3);
     }
   }
+  chestLabels(){
+    return this.chests.flatMap(({label})=>label.visible?[{text:label.text,bounds:label.getBounds()}]:[]);
+  }
   private drawChests(view:LowerView|null,feet:Point){
+    const camera=this.scene.cameras.main,frame=camera.worldView,margin=6/camera.zoom;
     for(const chest of this.chests){
       const loot=LOWER_LOOT[chest.kind];
       const claimed=!!view?.progress[loot.field];
       const locked=loot.guard&&!view?.progress[loot.guard];
       const x=pixel(chest.point.x),y=pixel(chest.point.y);
-      chest.label.setVisible(distance(feet,chest.point)<6);
       const label=loot.name+(locked?' · locked':'');
-      if(chest.claimed===claimed&&chest.label.text===label)continue;
+      const textChanged=chest.label.text!==label;
+      if(textChanged)chest.label.setText(label);
+      const widthNeeded=chest.label.width+margin*2;
+      const visible=distance(feet,chest.point)<6&&frame.contains(x,y-12)&&widthNeeded<=frame.width;
+      if(chest.label.visible!==visible)chest.label.setVisible(visible);
+      if(visible){
+        const inset=widthNeeded/2;
+        const textX=Math.min(frame.right-inset,Math.max(x,frame.left+inset));
+        const below=y+17,above=y-30-chest.label.height;
+        const bottom=frame.bottom-margin-chest.label.height;
+        const textY=Math.max(frame.top+margin,below<=bottom?below:above);
+        if(chest.label.x!==textX||chest.label.y!==textY)chest.label.setPosition(textX,textY);
+      }
+      if(chest.claimed===claimed&&!textChanged)continue;
       chest.claimed=claimed;
-      chest.label.setText(label);
       const ink=chest.ink.clear().setDepth(y);
       const width=chest.kind==='collector-reward'?54:44;
       hardware(ink,x-width/2,y-25,width,26,claimed?0x786952:chest.kind==='collector-reward'?0x996448:0xb28350);

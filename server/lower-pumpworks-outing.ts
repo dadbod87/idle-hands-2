@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {equippedArmor, FIELD_HEALTH} from '../src/game/pumpworks.ts';
+import {equippedArmor, FIELD_HEALTH, OATCAKE_HEAL} from '../src/game/pumpworks.ts';
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
 import {DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import {advanceLowerEnemy, clearedField, distance, enemiesIn, insideTerritory, LOWER_ENEMIES, LOWER_LOOT,
@@ -14,7 +14,7 @@ import type {LowerWorksStore} from './lower-pumpworks-store.ts';
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
-  weapon:FieldWeapon|null; armor:number; marks:number;
+  weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean;
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number;
   draw:{from:Point;until:number}|null; impact:LowerView['impact']; returnTo:Point|null; last?:Attempt;
 };
@@ -26,9 +26,9 @@ export class LowerWorksOuting {
   private readonly store:LowerWorksStore;
   private readonly gear:FieldStore;
   private readonly instance:string;
-  private readonly practiceChanged:(playerId:string)=>void;
-  constructor(store:LowerWorksStore,gear:FieldStore,instance:string,practiceChanged:(playerId:string)=>void){
-    this.store=store;this.gear=gear;this.instance=instance;this.practiceChanged=practiceChanged;
+  private readonly fieldChanged:(playerId:string)=>void;
+  constructor(store:LowerWorksStore,gear:FieldStore,instance:string,fieldChanged:(playerId:string)=>void){
+    this.store=store;this.gear=gear;this.instance=instance;this.fieldChanged=fieldChanged;
   }
   leave(playerId:string){this.outings.delete(playerId);}
   confirmLanding(playerId:string){
@@ -44,6 +44,7 @@ export class LowerWorksOuting {
     const outing:Outing={
       progress:previous?.progress??await this.store.load(playerId),room,at:now,sentAt:-Infinity,
       weapon,armor:equippedArmor(gear)?1:0,marks:weapon?gear.weaponPractice?.[weapon]??0:0,
+      oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
       enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,draw:null,impact:null,returnTo:null,
     };
     if(room)this.outings.set(playerId,outing);
@@ -52,7 +53,7 @@ export class LowerWorksOuting {
   view(playerId:string,outing:Outing,now:number):LowerView{
     return {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
-      room:outing.room,progress:outing.progress,weapon:outing.weapon,armor:outing.armor,enemy:outing.enemy,
+      room:outing.room,progress:outing.progress,weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
       encounter:outing.encounter,turn:outing.turn,collectorCounterUsed:outing.enemy?.id==='collector'&&outing.counterUsed,drawUntil:outing.draw?.until??null,
       braced:outing.braceUntil>now,impact:outing.impact&&outing.impact.until>now?outing.impact:null,returnTo:outing.returnTo,
     };
@@ -97,7 +98,7 @@ export class LowerWorksOuting {
       const advance=skill&&skill.gained?(' '+WEAPON_SKILL_NAMES[weapon]+' +'+skill.gained+
         (weaponRank(skill.marks)>weaponRank(outing.marks)?' · Rank '+weaponRank(skill.marks)+'.':'.')):'';
       if(skill)outing.marks=skill.marks;
-      if(skill?.gained)this.practiceChanged(playerId);
+      if(skill?.gained)this.fieldChanged(playerId);
       this.end(outing);
       outing.impact={kind:'clear',point:enemy.position,from:feet,weapon,until:now+570};
       const cleared=enemy.id==='collector'?'The Collector is quiet. Its chest is unlocked.':
@@ -172,6 +173,24 @@ export class LowerWorksOuting {
       outing.progress=(await this.store.advance(playerId,outing.progress,{health:FIELD_HEALTH}))!.progress;
       return reply(true,'Rested · health restored.');
     }
+    if(input.kind==='eat'){
+      if(outing.progress.oatcakeReceipt===input.id)return reply(true,'Oatcake already eaten.',{replayed:true});
+      if(Object.values(LOWER_LOOT).some(chest=>outing.progress[chest.field]===input.id))
+        return reply(false,'That request belongs to a chest.');
+      if(!connected||!outing.room)return reply(false,'Enter the lower works to use this field ration.');
+      const before=outing.progress.health;
+      if(before===FIELD_HEALTH)return reply(false,'Your health is already full.');
+      if(!outing.oatcake)return reply(false,'There is no oatcake in your field satchel.');
+      const health=Math.min(FIELD_HEALTH,before+OATCAKE_HEAL);
+      const saved=await this.store.advance(playerId,outing.progress,{health,oatcakeReceipt:input.id},{eat:true});
+      if(!saved)return reply(false,'There is no oatcake left in your field satchel.');
+      outing.progress=saved.progress;
+      outing.oatcake=false;
+      outing.draw=null;
+      outing.impact={kind:'heal',point:position.position,until:now+520};
+      this.fieldChanged(playerId);
+      return reply(true,'Oatcake eaten · '+(health-before)+' health restored.');
+    }
     if(input.kind!=='combat')return this.claim(playerId,position,outing,input.kind,input.id,now,reply);
     const request=JSON.stringify(input),last=outing.last;
     if(last?.id===input.id){
@@ -206,8 +225,8 @@ export class LowerWorksOuting {
     const loot=LOWER_LOOT[kind],field=loot.field;
     if(outing.progress[field]===id)return reply(true,loot.name+' already collected.',{replayed:true,stockChanged:true});
     if(outing.progress[field])return reply(false,'You already collected this chest.');
-    if(Object.values(LOWER_LOOT).some(award=>outing.progress[award.field]===id))
-      return reply(false,'That request belongs to another chest.');
+    if(outing.progress.oatcakeReceipt===id||Object.values(LOWER_LOOT).some(award=>outing.progress[award.field]===id))
+      return reply(false,'That request belongs to another action.');
     const world=LOWER_WORLDS[loot.room],chest=world.stops.find(stop=>stop.id===loot.stop)!;
     if(position.room!==loot.room||distance(position.position,chest.point)>1.4||!clearSegment(loot.room,position.position,chest.point,world))
       return reply(false,'Walk to the chest before opening it.');

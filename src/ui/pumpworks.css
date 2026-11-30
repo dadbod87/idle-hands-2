@@ -143,7 +143,6 @@
  }
 }
 
-#depths-controls .pump-action-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
 @media(max-width:650px),(max-height:480px) {
  #location:is([data-room=pumpworks-depths],[data-room=pumpworks-sluice]) { padding:5px 8px; max-width:52%; }
  #location:is([data-room=pumpworks-depths],[data-room=pumpworks-sluice]) > :is(span,small) { display:none; }

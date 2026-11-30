@@ -16,18 +16,19 @@ export const lowerProgressSchema=z.object({
   liftOpen:z.boolean(),
   crawlerCleared:z.boolean().default(false),
   archiveClaim:claimId.default(null),
+  oatcakeReceipt:claimId.default(null),
   kilnClaim:claimId.default(null),
   collectorCleared:z.boolean().default(false),
   collectorClaim:claimId.default(null),
 }).strict().refine(progress=>{
-  const claims=[progress.toolClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim].filter(Boolean);
+  const claims=[progress.toolClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt].filter(Boolean);
   return (!progress.collectorClaim||progress.collectorCleared)&&(!progress.archiveClaim||progress.crawlerCleared)
     &&new Set(claims).size===claims.length;
 });
 export type LowerProgress=z.infer<typeof lowerProgressSchema>;
 export const freshLowerProgress=():LowerProgress=>({
   version:1,revision:0,health:FIELD_HEALTH,miteCleared:false,toolClaim:null,liftOpen:false,
-  crawlerCleared:false,archiveClaim:null,kilnClaim:null,collectorCleared:false,collectorClaim:null,
+  crawlerCleared:false,archiveClaim:null,oatcakeReceipt:null,kilnClaim:null,collectorCleared:false,collectorClaim:null,
 });
 
 export const LOWER_LOOT={
@@ -72,6 +73,7 @@ const frameBase={id:z.uuid()};
 export const lowerInputSchema=z.discriminatedUnion('kind',[
   z.object({...frameBase,kind:z.enum(['tool-chest','archive-chest','kiln-chest','collector-reward'])}).strict(),
   z.object({...frameBase,kind:z.literal('rest')}).strict(),
+  z.object({...frameBase,kind:z.literal('eat')}).strict(),
   z.object({...frameBase,kind:z.literal('combat'),encounter:z.uuid(),turn:z.number().int().min(1).max(1_000_000),
     action:z.enum(['strike','brace'])}).strict(),
 ]);
@@ -85,6 +87,7 @@ export const lowerViewSchema=z.object({
   playerId:z.string(),serverInstance:z.uuid(),sequence:z.number().int().positive(),serverAt:z.number().int().nonnegative(),
   room:z.enum(LOWER_ROOMS).nullable(),encounter:z.uuid().nullable(),turn:z.number().int().positive(),
   progress:lowerProgressSchema,weapon:z.enum(FIELD_WEAPON_IDS).nullable(),armor:z.number().int().min(0).max(8),
+  oatcake:z.boolean(),
   enemy:z.object({
     id:enemyId,position:point,phase:z.enum(['chase','windup','opening']),
     health:z.number().int().min(1).max(COLLECTOR_HEALTH),maxHealth:z.number().int().min(1).max(COLLECTOR_HEALTH),
@@ -94,7 +97,7 @@ export const lowerViewSchema=z.object({
   drawUntil:z.number().int().nonnegative().nullable(),braced:z.boolean(),
   impact:z.discriminatedUnion('kind',[
     z.object({kind:z.enum(['strike','clear']),point,from:point,weapon:z.enum(FIELD_WEAPON_IDS),until:z.number().int().nonnegative()}).strict(),
-    z.object({kind:z.enum(['damage','blocked']),point,until:z.number().int().nonnegative()}).strict(),
+    z.object({kind:z.enum(['damage','blocked','heal']),point,until:z.number().int().nonnegative()}).strict(),
   ]).nullable(),
   returnTo:point.nullable(),
 }).strict();

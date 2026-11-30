@@ -263,6 +263,17 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect.poll(async()=>(await view(page))?.enemy?.warning?.kind,{intervals:[35]}).toBe('sweep');
     const before=(await view(page))!.progress.health;
     await expect(page.locator('#depths-controls')).toContainText('Sweep · move out of the fan');
+    await expect(button('Eat oatcake')).toBeDisabled();
+    await expect.poll(async()=>(await view(page))?.progress.health,{intervals:[45]}).toBe(before-2);
+    await page.setViewportSize({width:844,height:390});
+    for(const label of ['Strike','Brace','Eat oatcake'])await expect(button(label)).toBeInViewport({ratio:1});
+    await shot('archive-ration-short');
+    await button('Eat oatcake').tap();
+    await expect.poll(async()=>(await view(page))?.progress.health).toBe(before);
+    await expect.poll(async()=>(await view(page))?.impact?.kind,{intervals:[35]}).toBe('heal');
+    await expect(button('Eat oatcake')).toBeDisabled();
+    await page.setViewportSize({width:390,height:844});
+    await expect(page.locator('#depths-controls')).toContainText('Sweep · move out of the fan');
     // Take the north edge of the sweep, then close during the recovery.
     await tap({x:49.1,y:22.55});
     await shot('archive-sweep');
@@ -290,6 +301,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await shot('archive-claim');
     await page.reload();
     await expect.poll(async()=>(await view(page))?.progress.archiveClaim).toEqual(expect.any(String));
+    expect((await view(page))?.oatcake).toBe(false);
     await button('Journal').tap();
     const report=page.locator('.depths-journal-report');
     await report.getByText('Lower Pumpworks · 1/4 chests',{exact:true}).tap();

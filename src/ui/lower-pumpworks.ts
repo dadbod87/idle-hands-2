@@ -1,5 +1,5 @@
 import {LOWER_ENEMIES, type LowerClaim, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
-import {FIELD_HEALTH} from '../game/pumpworks.ts';
+import {FIELD_HEALTH, OATCAKE_HEAL} from '../game/pumpworks.ts';
 
 type DepthsUI={
   root:HTMLElement;
@@ -21,12 +21,13 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     <div class="pump-action-row">
       <button type="button" aria-keyshortcuts="Space">Strike<kbd aria-hidden="true">Space</kbd></button>
       <button type="button" aria-keyshortcuts="Shift">Brace<kbd aria-hidden="true">Shift</kbd></button>
+      <button type="button" aria-label="Eat oatcake" aria-keyshortcuts="F">Eat<kbd aria-hidden="true">F</kbd></button>
     </div>`;
   const status=root.querySelector<HTMLElement>('.pump-control-status')!;
   const health=root.querySelector<HTMLElement>('.pump-health span')!;
   const meter=root.querySelector<HTMLProgressElement>('.pump-health progress')!;
   const enemyMeter=root.querySelector<HTMLProgressElement>('.pump-enemy-meter')!;
-  const [strike,brace]=root.querySelectorAll<HTMLButtonElement>('button');
+  const [strike,brace,oatcake]=root.querySelectorAll<HTMLButtonElement>('button');
   let working=false;
   let painted:LowerView|null|undefined;
   let paintedPending=false,paintedAllowed=false;
@@ -42,6 +43,11 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const active=view();
     if(!active?.encounter||action==='strike'&&!active.weapon)return;
     return perform({id:crypto.randomUUID(),kind:'combat',encounter:active.encounter,turn:active.turn,action});
+  }
+  function eat(){
+    const active=view();
+    if(!active?.oatcake||active.progress.health>=FIELD_HEALTH)return;
+    return perform({id:crypto.randomUUID(),kind:'eat'});
   }
   function paint(show:boolean){
     if(root.hidden===show)root.hidden=!show;
@@ -72,8 +78,13 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(strike.firstChild?.textContent!==label&&strike.firstChild)strike.firstChild.textContent=label;
     strike.disabled=working||!allowed||!phase||!active?.weapon||!!active.drawUntil;
     brace.disabled=working||!allowed||!phase;
+    oatcake.disabled=working||!allowed||!active?.oatcake||active.progress.health>=FIELD_HEALTH;
+    const note=!active?.oatcake?'No oatcake in the field satchel':active.progress.health>=FIELD_HEALTH?
+      'Available when injured':'Restore up to '+OATCAKE_HEAL+' health';
+    if(oatcake.title!==note)oatcake.title=note;
   }
   strike.onclick=()=>{void attack('strike');};
   brace.onclick=()=>{void attack('brace');};
-  return {paint,attack,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
+  oatcake.onclick=()=>{void eat();};
+  return {paint,attack,eat,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
 }

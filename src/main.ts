@@ -513,6 +513,7 @@ document.addEventListener('keydown',event=>{
  if(event.target instanceof HTMLElement&&event.target.closest('button,input,select,textarea'))return;
  if(event.code==='Space'){event.preventDefault();void depths.attack('strike');}
  if(event.key==='Shift')void depths.attack('brace');
+ if(event.code==='KeyF')void depths.eat();
 });
 
 async function flushMovement(force=false):Promise<void>{

@@ -245,7 +245,8 @@ export class LowerWorksArt {
         }
       }
       const radius=impact.kind==='clear'?25:17;
-      cue.lineStyle(3,impact.kind==='damage'?0xf3a786:0xffdc86,1).strokeCircle(x,y,radius);
+      cue.lineStyle(3,impact.kind==='heal'?0xd7f3bf:impact.kind==='damage'?0xf3a786:0xffdc86,1).strokeCircle(x,y,radius);
+      if(impact.kind==='heal')cue.lineBetween(x-5,y,x+5,y).lineBetween(x,y-5,x,y+5);
     }
   }
 }

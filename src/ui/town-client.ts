@@ -218,7 +218,8 @@ export class TownClient {
   this.depthsView=view;
   if(previous&&(!previous.miteCleared&&view.progress.miteCleared||
     !previous.crawlerCleared&&view.progress.crawlerCleared||
-    !previous.collectorCleared&&view.progress.collectorCleared))void this.loadField().catch(()=>{});
+    !previous.collectorCleared&&view.progress.collectorCleared||
+    !previous.oatcakeReceipt&&view.progress.oatcakeReceipt))void this.loadField().catch(()=>{});
   this.hooks.onDepths?.(view);
   return view;
  }

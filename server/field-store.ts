@@ -9,14 +9,17 @@ const receiptSchema=z.object({id:z.uuid(),request:z.string().max(350),message:z.
 export type FieldReceipt=z.infer<typeof receiptSchema>;
 export type FieldRecord={state:PumpworksState;receipts:FieldReceipt[];saved:boolean};
 
+async function lockedFieldState(db:PoolClient,id:string){
+ const {rows}=await db.query('select state from ih2.field_outings where player_id=$1 for update',[id]);
+ return rows[0]?pumpworksRecordSchema.parse(rows[0].state):null;
+}
+
 /** Lower Pumpworks awards practice in the same transaction as a first clear. */
 export async function recordDungeonPractice(
  db:PoolClient,id:string,weapon:FieldWeapon,action:'strike'|'counter',
 ){
- const {rows}=await db.query('select state from ih2.field_outings where player_id=$1 for update',[id]);
- if(!rows[0])throw new FieldWriteConflict();
- const state=pumpworksRecordSchema.parse(rows[0].state);
- if(equippedFieldWeapon(state)!==weapon)throw new FieldWriteConflict();
+ const state=await lockedFieldState(db,id);
+ if(!state||equippedFieldWeapon(state)!==weapon)throw new FieldWriteConflict();
  const before=state.weaponPractice?.[weapon]??0;
  const marks=state.revision>=100_000?before:practiceGain(before,action);
  if(marks>before){
@@ -26,6 +29,14 @@ export async function recordDungeonPractice(
   await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,next]);
  }
  return {marks,gained:marks-before};
+}
+
+export async function consumeDungeonOatcake(db:PoolClient,id:string){
+ const state=await lockedFieldState(db,id);
+ if(!state||state.satchel!=='carried'||state.oatcake!=='packed'||state.revision>=100_000)return false;
+ const next=pumpworksRecordSchema.parse({...state,revision:state.revision+1,oatcake:'used'});
+ await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,next]);
+ return true;
 }
 
 // A confirmed result and its receipt occupy the same row. Ordinary town inventory

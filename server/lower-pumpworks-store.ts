@@ -2,7 +2,7 @@ import type {Pool} from 'pg';
 import {RESOURCE_IDS, STORAGE_LIMIT, isCurrentWorkshop, loadWorkshop} from '../src/game/live-workshop.ts';
 import {freshLowerProgress, lowerProgressSchema, LOWER_LOOT, type LowerClaim, type LowerProgress} from '../src/game/lower-pumpworks.ts';
 import type {FieldWeapon} from '../src/game/field-weapons.ts';
-import {recordDungeonPractice} from './field-store.ts';
+import {consumeDungeonOatcake,recordDungeonPractice} from './field-store.ts';
 import type {TownPosition} from './live-store.ts';
 
 export class LowerWorksStore {
@@ -16,6 +16,7 @@ export class LowerWorksStore {
     position?:TownPosition;
     claim?:{kind:LowerClaim;at:number};
     training?:{weapon:FieldWeapon;action:'strike'|'counter'};
+    eat?:true;
   }={}){
     const next=lowerProgressSchema.parse({...before,...patch,revision:before.revision+1});
     const client=await this.pool.connect();
@@ -49,6 +50,10 @@ export class LowerWorksStore {
       const practice=options.training
         ?await recordDungeonPractice(client,playerId,options.training.weapon,options.training.action)
         :null;
+      if(options.eat&&!await consumeDungeonOatcake(client,playerId)){
+        await client.query('rollback');
+        return null;
+      }
       const result=before.revision===0
         ? await client.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2) on conflict do nothing',[playerId,next])
         : await client.query("update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1 and (progress->>'revision')::int=$3",[playerId,next,before.revision]);

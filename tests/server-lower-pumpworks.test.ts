@@ -136,6 +136,9 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     const birchFrames=await connect(birch);
     const [upper,lower]=LOWER_ROOMS;
     await Promise.all([hazel,birch].map(async id=>assert.equal((await move(id,{room:upper,position:START})).status,200)));
+    const ration:LowerInput={id:randomUUID(),kind:'eat'};
+    assert.equal((await act(hazel,ration)).ok,false);
+    assert.equal((await fieldStore.read(hazel)).state.oatcake,'packed');
     assert.equal((await act(hazel,claim())).ok,false,'Door-level presence alone cannot claim the chest');
     assert.equal((await move(hazel,{room:upper,position:{x:33,y:28}})).status,409,'Movement credit forbids a remote teleport');
     await walk(hazel,portal(upper,'depths-lift-top').point);
@@ -189,6 +192,15 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     const clearedApproach=await view(hazel);
     assert.equal(clearedApproach.enemy,null,'The west passage bypasses the crawler');
     await walk(hazel,{x:47.55,y:24.1});
+    const firstSweep=await waitFor(hazel,current=>current.enemy?.warning?.kind==='sweep');
+    now=firstSweep.enemy!.until+1;
+    const hitBySweep=await view(hazel);
+    assert.equal(hitBySweep.progress.health,clearedApproach.progress.health-2);
+    const snacks=await Promise.all([act(hazel,ration),act(hazel,ration)]);
+    assert.equal(snacks.filter(reply=>reply.replayed).length,1);
+    assert.ok(snacks.every(reply=>reply.ok&&reply.view.progress.health===clearedApproach.progress.health));
+    assert.equal((await fieldStore.read(hazel)).state.oatcake,'used');
+    assert.equal((await fieldStore.read(birch)).state.oatcake,'packed');
     const sweep=await waitFor(hazel,current=>current.enemy?.warning?.kind==='sweep');
     assert.equal(sweep.enemy?.id,'crawler');
     assert.equal((await view(birch)).progress.crawlerCleared,false);
@@ -335,6 +347,8 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal(reloaded.progress.miteCleared,true);
     assert.equal(reloaded.progress.crawlerCleared,true);
     assert.equal(reloaded.progress.archiveClaim,archiveClaim.id);
+    assert.equal(reloaded.progress.oatcakeReceipt,ration.id);
+    assert.equal((await act(hazel,ration)).replayed,true);
     assert.equal((await fieldStore.read(hazel)).state.weaponPractice?.rod,6);
     assert.equal(reloaded.progress.liftOpen,true);
     assert.equal((await act(hazel,replyId)).replayed,true);

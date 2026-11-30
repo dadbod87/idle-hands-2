@@ -58,7 +58,7 @@ export class BagEquipmentTray {
   this.packed.role='group';
   this.packed.setAttribute('aria-label','Packed items');
 
-  const packedHeading=document.createElement('h4');
+  const packedHeading=document.createElement('h3');
   packedHeading.textContent='In the bag';
   const packedTop=document.createElement('div');
   packedTop.className='bag-gear-packed-top';

@@ -22,6 +22,7 @@ export function mountFieldTraining(host:TrainingHost){
   title.tabIndex=-1;
   const points=document.createElement('p');
   const stats=document.createElement('p');
+  const nextPoint=document.createElement('p');
   const status=document.createElement('p');
   status.setAttribute('role','status');
   const button=(label:string,activate:()=>void)=>{
@@ -40,18 +41,21 @@ export function mountFieldTraining(host:TrainingHost){
     ['Return Dexterity point','untrain-dexterity'],
   ] as const).map(([label,action])=>({action,control:button(label,()=>void change(action))}));
   const walk=button('Walk to the training bench',host.walk);
-  section.append(title,points,stats,walk,...controls.map(({control})=>control),status);
+  section.append(title,points,stats,nextPoint,walk,...controls.map(({control})=>control),status);
 
   function paint(){
     const state=host.read();
     if(!state)return;
     const allocation=state.training??untrained;
-    const earned=trainingPoints(state.reported,host.pipCompleted());
+    const pipCompleted=host.pipCompleted();
+    const earned=trainingPoints(state.reported,pipCompleted);
     const free=Math.max(0,earned-allocatedPoints(allocation));
     if(!earned&&!state.training){section.remove();return;}
     if(!section.isConnected)marker.before(section);
     points.textContent=free===1?'1 training point available':free+' training points available';
     stats.textContent='STR '+allocation.strength+' · '+trainingHealth(allocation)+' max Health. DEX '+allocation.dexterity+' · '+attackRecoveryReduction(allocation)+'% shorter attack recovery.';
+    nextPoint.hidden=state.reported&&pipCompleted;
+    nextPoint.textContent=state.reported?'Finish Pip’s deliveries to earn your second point.':'File the Pumpworks survey to earn your second point.';
     const atBench=host.atBench();
     walk.hidden=atBench;
     for(const {action,control} of controls){

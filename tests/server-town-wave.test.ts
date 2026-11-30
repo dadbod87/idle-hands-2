@@ -10,13 +10,19 @@ import {worlds} from '../src/game/world.ts';
 
 test('the local HTTP wave is room-scoped, expires, and bypasses stored progression', {timeout:8000}, async()=>{
  const workshop=worlds.square.stops.find(stop=>stop.id==='workshop')!;
- let clock=Date.UTC(2026,10,23),reads=0,checkpoints=0;
+ let clock=Date.UTC(2026,10,23),reads=0,outfitReads=0,checkpoints=0;
  const positions=new Map<string,TownPosition>([
   ['aster',{room:'square',position:workshop.point}],
   ['bea',{room:'square',position:{x:24,y:25}}],
   ['casey',{room:'workshop',position:workshop.arrival!}],
  ]);
- const app=createTownServer({pool:{} as Pool,secret:'fictional-town-wave-isolated-test-key',now:()=>clock,transportNow:()=>clock,port:0});
+ const fixturePool={query:async(sql:string,parameters:unknown[])=>{
+  assert.equal(sql,'select state from ih2.field_outings where player_id=$1');
+  assert.ok(parameters.length===1&&positions.has(String(parameters[0])));
+  outfitReads++;
+  return {rows:[]};
+ }} as unknown as Pool;
+ const app=createTownServer({pool:fixturePool,secret:'fictional-town-wave-isolated-test-key',now:()=>clock,transportNow:()=>clock,port:0});
  const snapshot=async(id:string)=>{
   reads++;
   // The loopback transport consumes only position, plots and the current bridge phase.
@@ -76,6 +82,7 @@ test('the local HTTP wave is room-scoped, expires, and bypasses stored progressi
   const bStream=await watch(b);
   await until(()=>bStream.frames.at(-1)?.some(w=>w.id==='aster')??false);
   const readsBefore=reads;
+  assert.equal(outfitReads,3,'One appearance read per cold resident.');
   await sendWave(a,{name:'A different resident'},400);
   const wave=await sendWave(a,{},200);
   assert.equal(wave.waveUntil,clock+WAVE_VISIBLE_MS);
@@ -86,6 +93,7 @@ test('the local HTTP wave is room-scoped, expires, and bypasses stored progressi
   assert.equal(app.metrics.commands,0);
   assert.equal(app.metrics.positionCheckpoints,0);
   assert.equal(reads,readsBefore);
+  assert.equal(outfitReads,3,'Waving does not reread appearance.');
 
   clock+=WAVE_VISIBLE_MS;
   const newcomer=await watch(b);

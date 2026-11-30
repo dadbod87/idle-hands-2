@@ -1,3 +1,4 @@
+import {VALLEY_PRESS_AWARD} from '../src/game/valley-print.ts';
 import type {tailoringFromRow} from './tailoring.ts';
 import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
 /** One statement, with the caller's transaction and clock. No cache or writes. */
@@ -61,6 +62,9 @@ const query = `select /* coherent-town-snapshot */
             ) then p.keepsake
             when p.keepsake='alder-swatch' and exists(
               select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$4
+            ) then p.keepsake
+            when p.keepsake='cider-print' and exists(
+              select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$5
             ) then p.keepsake
             when p.keepsake in ('collector-gauge','archive-chart') and exists(
               select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id
@@ -132,6 +136,6 @@ const query = `select /* coherent-town-snapshot */
  where resident.id=$1`;
 
 export async function readSnapshotRows(client:PoolClient,id:string,now:number,key:string):Promise<SnapshotRows|undefined>{
- const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish]);
+ const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD]);
  return rows[0];
 }

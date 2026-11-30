@@ -8,7 +8,8 @@ import {MOSSBANK_ENTRY,MOSSBANK_FRONT,MOSSBANK_INKWOOD_FRONT,MOSSBANK_STOPS} fro
 import {MOSSBANK_VALLEY_FRONT,VALLEY_ENTRY,VALLEY_STOPS} from '../src/game/hidden-valley-room.ts';
 import {PUMPWORKS_ENTRY} from '../src/game/pumpworks-room.ts';
 import {MOSSBANK_AWARDS,mossbankFromAwards} from '../src/game/mossbank.ts';
-import {GRAFT_MS,VALLEY_GRAFT_STOP_ID,graftReady} from '../src/game/valley-graft.ts';
+import {GRAFT_MS,VALLEY_GRAFT_STOP_ID,graftReady,newValleyGraft} from '../src/game/valley-graft.ts';
+import {VALLEY_PRESS_AWARD,VALLEY_PRINT_STOP_ID,ownsFirstPressing} from '../src/game/valley-print.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 
 const target=process.env.IH2_TEST_DATABASE_URL;
@@ -365,5 +366,70 @@ test('A saved graft has one private choice, a fixed deadline and an atomic recei
   assert.deepEqual(after.valleyGraft,graft);
   assert.equal(graftReady(after.valleyGraft!,after.serverTime),true);
   assert.deepEqual(after.workshop,saved.workshop);
+ }finally{await pool.end();}
+});
+
+test('The First Pressing pays one cosmetic after the deadline and only a chosen display is visible',
+ {skip:!target,timeout:10000},async()=>{
+ const pool=await disposablePool();
+ const owner='pressing-aster',visitor='pressing-bea';
+ let now=Date.UTC(2026,10,30,18);
+ const store=new TownStore(pool,{now:()=>now});
+ const stop=VALLEY_STOPS.find(site=>site.id===VALLEY_PRINT_STOP_ID)!;
+ const press={room:'hidden-valley',position:stop.point} as const;
+ try{
+  await migrate(pool);
+  const fresh=await store.ensurePlayer(owner,'Aster');
+  await store.ensurePlayer(visitor,'Bea');
+  const plotId:string=(await pool.query(
+   'insert into ih2.plots(owner_id,level,placements) values($1,1,$2) returning id::text',[owner,fresh.workshop.placements],
+  )).rows[0].id;
+  const home={room:'home',homePlotId:plotId,position:{x:9,y:11}} as const;
+  const display={id:'display-pressing',kind:'display-home-keepsake',plotId,keepsake:'cider-print'};
+  assert.equal((await store.execute(owner,{...display,id:'display-before-pressing',expectedRevision:0},home)).ok,false);
+  const graft=newValleyGraft('inkspotted',now);
+  assert.ok(graft.success);
+  await pool.query('update ih2.players set valley_graft=$2 where id=$1',[owner,graft.data]);
+  now=graft.data.readyAt-1;
+  const command={id:'first-pressing',kind:'valley-press',expectedRevision:0};
+  const early=await store.execute(owner,{...command,id:'early-pressing'},press);
+  assert.equal(early.ok,false);
+  assert.match(early.message,/graft establish/);
+  now++;
+  assert.equal((await store.execute(owner,{...command,id:'remote-pressing'},home)).ok,false);
+  await pool.query(`create function ih2.qa_press_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated pressing receipt failure';end$$;
+   create trigger qa_press_failure before update of workshop on ih2.players
+   for each row when (old.id='pressing-aster') execute function ih2.qa_press_failure()`);
+  try{
+   await assert.rejects(store.execute(owner,command,press),/isolated pressing receipt failure/);
+   const before=await store.snapshot(owner);
+   assert.equal(ownsFirstPressing(before.quest.awarded),false);
+   assert.equal(before.workshop.revision,0);
+  }finally{
+   await pool.query('drop trigger qa_press_failure on ih2.players; drop function ih2.qa_press_failure()');
+  }
+  const claimed=await store.execute(owner,command,press);
+  assert.equal(claimed.ok,true);
+  assert.equal(ownsFirstPressing(claimed.snapshot.quest.awarded),true);
+  assert.deepEqual(claimed.snapshot.workshop.inventory,fresh.workshop.inventory);
+  assert.deepEqual(claimed.snapshot.workshop.owned,fresh.workshop.owned);
+  assert.equal((await store.execute(owner,command,press)).replayed,true);
+  assert.equal((await store.execute(owner,{...command,id:'extra-pressing',expectedRevision:claimed.revision},press)).ok,false);
+  const count=await pool.query('select count(*)::int as total from ih2.quest_awards where player_id=$1 and quest_id=$2',[owner,VALLEY_PRESS_AWARD]);
+  assert.equal(count.rows[0].total,1);
+  const canDisplay=await store.execute(owner,{...display,expectedRevision:claimed.revision},home);
+  assert.equal(canDisplay.ok,true);
+  assert.equal(canDisplay.snapshot.plot?.wallDisplay,'cider-print');
+  assert.equal((await store.snapshot(visitor)).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
+  await store.savePosition(visitor,home);
+  const inside=await store.snapshot(visitor);
+  assert.equal(inside.plots.find(plot=>plot.id===plotId)?.wallDisplay,'cider-print');
+  assert.equal(inside.valleyGraft,undefined);
+  assert.equal(ownsFirstPressing(inside.quest.awarded),false);
+  assert.equal((await store.execute(visitor,{...display,id:'guest-removal',keepsake:null,expectedRevision:0},home)).ok,false);
+  assert.equal((await store.execute(owner,{...display,id:'take-down-pressing',keepsake:null,expectedRevision:canDisplay.revision},home)).ok,true);
+  assert.equal((await store.snapshot(visitor)).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
+  assert.equal(ownsFirstPressing((await store.snapshot(owner)).quest.awarded),true);
  }finally{await pool.end();}
 });

@@ -1,3 +1,7 @@
+# November 30 — Hidden Valley’s First Pressing
+
+Use `feat/valley-first-pressing` and the [pressing handoff](handoffs/2026-11-30-valley-first-pressing.md). The connected nursery now leads to a timed return to the Cider court and a print residents can show at home. Keep the existing acceptance queue and saved practice services undisturbed.
+
 # November 30 — Mabel’s first shared graft
 
 Use `feat/shared-valley-graft` and the [orchard handoff](handoffs/2026-11-30-shared-valley-graft.md). This follows the shared ridge road and adds a saved choice among three varieties. Review first-person route length and the wait before adding another orchard economy. Saved practice services remain stopped. The source review branches preserve the existing acceptance queue.

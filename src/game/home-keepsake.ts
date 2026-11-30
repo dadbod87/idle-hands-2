@@ -38,14 +38,22 @@ export const ARCHIVE_CHART={
  alt:'Framed teal waterline chart with a red survey seal',
  story:'The high-water mark was correct. The committee filed it as an opinion.',
 } as const;
+export const CIDER_PRINT={
+ id:'cider-print',
+ name:'First Pressing print',
+ art:'/art/hidden-valley/cider-print.svg',
+ alt:'Illustrated apple and cider press on an orchard-colored print',
+ story:'Your first Hidden Valley pressing. The committee stamped it before anyone could suggest a subcommittee.',
+} as const;
 export const HOME_KEEPSAKES = {
  naturalist: NATURALIST_KEEPSAKE,
  'woodland-certificate': WOODLAND_KEEPSAKE,
  'alder-swatch':ALDER_KEEPSAKE,
  'collector-gauge':COLLECTOR_GAUGE,
  'archive-chart':ARCHIVE_CHART,
+ 'cider-print':CIDER_PRINT,
 } as const;
-const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','archive-chart'] as const;
+const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','archive-chart','cider-print'] as const;
 type WallDisplay=typeof WALL_DISPLAY_IDS[number];
 export const HOME_KEEPSAKE_IDS=['naturalist',...WALL_DISPLAY_IDS] as const;
 export type HomeKeepsake=typeof HOME_KEEPSAKE_IDS[number];

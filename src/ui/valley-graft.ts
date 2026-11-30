@@ -1,3 +1,4 @@
+import {CIDER_PRINT} from '../game/home-keepsake.ts';
 import {GRAFT_IDS,GRAFT_MINUTES,VALLEY_GRAFTS,graftReady,type GraftId,type ValleyGraft} from '../game/valley-graft.ts';
 import './valley-graft.css';
 
@@ -80,7 +81,7 @@ export function showValleyGraft(body:HTMLElement,host:Host){
  return ()=>{if(!busy)render();};
 }
 export function valleyGraftJournal(body:HTMLElement,read:()=>ValleyGraft|null,walk:()=>void,
-  now:()=>number=Date.now,walkLabel='Walk to the grafting house'){
+  now:()=>number=Date.now,walkLabel='Walk to the grafting house',pressing:()=>boolean=()=>false){
  const marker=document.createComment('Valley graft');
  body.append(marker);
  const section=document.createElement('section');
@@ -88,8 +89,16 @@ export function valleyGraftJournal(body:HTMLElement,read:()=>ValleyGraft|null,wa
  const title=document.createElement('h3');
  const status=paragraph('');
  section.append(title,status,action(walkLabel,walk));
+ const keepsake=document.createElement('section');
+ keepsake.className='depths-journal';keepsake.dataset.ciderKeepsake='';
+ const art=document.createElement('img');art.src=CIDER_PRINT.art;art.alt=CIDER_PRINT.alt;
+ const printTitle=document.createElement('h3');printTitle.textContent=CIDER_PRINT.name;
+ keepsake.append(art,printTitle,paragraph('Display it using Keepsake display inside your home.'));
  const render=()=>{
   if(!marker.isConnected)return;
+  if(pressing()){
+   if(!keepsake.isConnected)marker.before(keepsake);
+  }else keepsake.remove();
   const order=read();
   if(!order){section.remove();return;}
   const heading=VALLEY_GRAFTS[order.variety].name+' graft';
@@ -100,4 +109,51 @@ export function valleyGraftJournal(body:HTMLElement,read:()=>ValleyGraft|null,wa
  };
  render();
  return render;
+}
+
+
+type PressHost={
+ read:()=>{order:ValleyGraft|null;owned:boolean};
+ now:()=>number;
+ walk:()=>void;
+ pull:(present:()=>boolean)=>Promise<{ok:boolean;message:string}>;
+};
+
+export function showFirstPressing(body:HTMLElement,host:PressHost){
+ const area=document.createElement('section');area.className='valley-graft';
+ body.append(area);
+ let busy=false,message='';
+ const present=()=>area.isConnected;
+ function paint(focus=false){
+  if(!present()||busy)return;
+  const {order,owned}=host.read();
+  area.replaceChildren();
+  if(owned){
+   const print=document.createElement('img');
+   print.src=CIDER_PRINT.art;print.alt=CIDER_PRINT.alt;print.width=120;print.height=96;
+   const title=document.createElement('h3');title.textContent=CIDER_PRINT.name;
+   area.append(print,title,paragraph('Keep it in the Journal or display it inside your home.'));
+  }else if(!order){
+   area.append(paragraph('Establish a graft at Mabel’s house before your first pressing.'),action('Walk to the grafting house',host.walk));
+  }else if(!graftReady(order,Math.floor(host.now()))){
+   area.append(paragraph(VALLEY_GRAFTS[order.variety].name+' is still growing. Come back when it has established.'));
+  }else{
+   const pull=action('Pull a First Pressing print',()=>void press(pull));pull.classList.add('primary');
+   area.append(paragraph(VALLEY_GRAFTS[order.variety].name+' is ready. Pull one illustrated print for your collection.'),pull);
+  }
+  if(message){
+   const status=paragraph(message);status.role='status';status.tabIndex=-1;
+   area.append(status);
+   if(focus)status.focus({preventScroll:true});
+  }
+ }
+ async function press(control:HTMLButtonElement){
+  if(busy||!present())return;
+  busy=true;control.disabled=true;
+  try{message=(await host.pull(present)).message;}
+  catch{message='The press did not confirm the print. Check the current record.';}
+  finally{busy=false;paint(true);}
+ }
+ paint();
+ return paint;
 }

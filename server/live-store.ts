@@ -1,4 +1,5 @@
-import {GRAFT_IDS,VALLEY_GRAFT_STOP_ID,VALLEY_GRAFTS,newValleyGraft,valleyGraftSchema,type ValleyGraft} from '../src/game/valley-graft.ts';
+import {VALLEY_PRESS_AWARD,VALLEY_PRINT_STOP_ID} from '../src/game/valley-print.ts';
+import {GRAFT_IDS,VALLEY_GRAFT_STOP_ID,VALLEY_GRAFTS,newValleyGraft,graftReady,valleyGraftSchema,type ValleyGraft} from '../src/game/valley-graft.ts';
 import {isFieldRoute} from '../src/game/lower-pumpworks-room.ts';
 import {SEWING_TABLE,type Tailoring} from '../src/game/tailoring.ts';
 import {tailoringFromRow,writeTailoring} from './tailoring.ts';
@@ -76,6 +77,7 @@ type PlayerRow = { id: string; name: string; workshop: WorkshopState; position: 
 const idSchema = z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/);
 const base = { id: idSchema, expectedRevision: z.number().int().min(0).max(1_000_000) };
 const slotSchema = z.enum(HOME_SLOTS.map(s => s.id) as [string, ...string[]]);
+const valleyPressCommandSchema=z.object({...base,kind:z.literal('valley-press')}).strict();
 const valleyGraftCommandSchema=z.object({...base,kind:z.literal('valley-graft'),variety:z.enum(GRAFT_IDS)}).strict();
 const mossbankCommandSchema=z.object({
  ...base,
@@ -298,6 +300,28 @@ export class TownStore {
           result={ok:true,message:decision.message,revision:state.revision};
         }
       }
+      else if(cmd.kind==='valley-press'){
+        const submitted=valleyPressCommandSchema.safeParse(raw);
+        const stop=worlds['hidden-valley'].stops.find(site=>site.id===VALLEY_PRINT_STOP_ID)!;
+        const graft=valleyGraftSchema.safeParse(player.valley_graft);
+        if(!submitted.success)reject('That pressing request was not recognized.');
+        else if(!near(position,'hidden-valley',stop.id)||
+          !clearSegment('hidden-valley',position.position,stop.point,worlds['hidden-valley']))reject('Walk to the Cider court first.');
+        else if(!graft.success)reject('Set your first graft at Mabel’s nursery.');
+        else if(!graftReady(graft.data,now))reject('Let your graft establish before pulling a print.');
+        else{
+          const recorded=await client.query(
+            'insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing returning quest_id',
+            [id,VALLEY_PRESS_AWARD],
+          );
+          if(!recorded.rowCount)reject('Your First Pressing print is already in the Journal.');
+          else{
+            const message='First Pressing print saved. The ink is still marginally fresher than the permit.';
+            state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+            result={ok:true,message,revision:state.revision};
+          }
+        }
+      }
       else if(cmd.kind==='valley-graft'){
         const submitted=valleyGraftCommandSchema.safeParse(raw);
         const stop=worlds['hidden-valley'].stops.find(site=>site.id===VALLEY_GRAFT_STOP_ID)!;
@@ -495,20 +519,23 @@ export class TownStore {
             else if(action.keepsake==='alder-swatch'&&!(await client.query(
               'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,MOSSBANK_AWARDS.finish],
             )).rowCount)reject('Finish Wren’s survey to earn the alder swatch.');
+            else if(action.keepsake==='cider-print'&&!(await client.query(
+              'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,VALLEY_PRESS_AWARD],
+            )).rowCount)reject('Pull your First Pressing print at the Cider court first.');
             else if((action.keepsake==='collector-gauge'||action.keepsake==='archive-chart')&&!(await client.query(
               "select 1 from ih2.lower_pumpworks_outings where player_id=$1 and (progress->>($2::text)) is not null",
               [id,action.keepsake==='collector-gauge'?'collectorClaim':'archiveClaim'],
             )).rowCount)reject(action.keepsake==='collector-gauge'?'Collect the Overdue Gauge in Lower Pumpworks first.':
               'Open the Flooded Archive chest to earn the Waterline Chart.');
             else if(action.keepsake===ownPlot.keepsake)
-              reject(action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
+              reject(action.keepsake==='cider-print'?'The First Pressing print is already displayed.':action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
             else {
               await client.query('update ih2.plots set keepsake=$2 where owner_id=$1',[id,action.keepsake]);
               state.revision++;
               state.observedAt=now;
-              state.lastMessage=action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
+              state.lastMessage=action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
                 action.keepsake?'Certificate displayed for visitors.':
-                ownPlot.keepsake==='collector-gauge'?'Gauge taken down. It stays in your Journal.':ownPlot.keepsake==='archive-chart'?'Chart taken down. It stays in your Journal.':ownPlot.keepsake==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
+                ownPlot.keepsake==='cider-print'?'Print taken down. It stays in your Journal.':ownPlot.keepsake==='collector-gauge'?'Gauge taken down. It stays in your Journal.':ownPlot.keepsake==='archive-chart'?'Chart taken down. It stays in your Journal.':ownPlot.keepsake==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
               result={ok:true,message:state.lastMessage,revision:state.revision,publicChanged:true};
             }
           }else if(action.kind==='start-lesson'||action.kind==='complete-lesson'||action.kind==='redeem-lesson'){

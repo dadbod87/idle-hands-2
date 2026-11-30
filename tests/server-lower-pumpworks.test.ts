@@ -569,6 +569,7 @@ test('A staff Ward spends saved Mana once, absorbs one hit and refills at the la
   stream=new AbortController();
   const response=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:stream.signal});
   assert.equal(response.status,200);
+  void response.body?.pipeTo(new WritableStream()).catch(()=>{});
  }
  async function advance(check:(view:LowerView)=>boolean){
   for(let i=0;i<160;i++){

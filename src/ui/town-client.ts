@@ -344,12 +344,12 @@ export class TownClient {
   if(!action&&!this.tailoringRetryAvailable)throw new Error('There is no sewing request to retry.');
   return this.workshopOutcome(action?this.command({kind:'tailoring',action,expectedRevision},present):this.retry(present));
  }
- async saveValleyGraft(variety:GraftId,present:()=>boolean){
-  if(!this.snapshot||this.inFlight||this.pending)throw new Error('Confirm the current town request before setting a graft.');
-  const run=this.command({kind:'valley-graft',variety},present);
+ async valleyCommand(input:{kind:'valley-graft';variety:GraftId}|{kind:'valley-press'},present:()=>boolean){
+  if(!this.snapshot||this.inFlight||this.pending)throw new Error('Confirm the current town request before using this station.');
+  const run=this.command(input,present);
   await run;
   const result=await this.outcomes.get(run);
-  if(!result||result.command.kind!=='valley-graft')throw new Error('The town did not confirm the graft request.');
+  if(!result||result.command.kind!==input.kind)throw new Error('The town did not confirm the orchard request.');
   return result;
  }
 

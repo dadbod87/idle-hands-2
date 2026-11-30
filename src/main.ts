@@ -4,9 +4,9 @@ import {LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
 import {isFieldRoute, isLowerRoom, lowerTransitionLabel, COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
 import {setupDepths} from './ui/lower-pumpworks.ts';
 import {graftReady,readValleyGraft,startValleyGraft,VALLEY_GRAFT_KEY,VALLEY_GRAFT_STOP_ID,type GraftId} from './game/valley-graft.ts';
-import {showValleyGraft,valleyGraftJournal} from './ui/valley-graft.ts';
+import {showFirstPressing,showValleyGraft,valleyGraftJournal} from './ui/valley-graft.ts';
 import {nearbyOutfits,residentOutfit} from './ui/nearby-outfits.ts';
-import {earnedValleyPrint,takeValleyPrint,VALLEY_PRINT_KEY,VALLEY_PRINT_STOP_ID} from './game/valley-print.ts';
+import {ownsFirstPressing,earnedValleyPrint,takeValleyPrint,VALLEY_PRINT_KEY,VALLEY_PRINT_STOP_ID} from './game/valley-print.ts';
 import {MOSSBANK_VALLEY_ROAD,VALLEY_STOPS} from './game/hidden-valley-room.ts';
 import {SEWING_TABLE,sewingReady} from './game/tailoring.ts';
 import {refreshSewingJournal,sewingJournal,showTailoring,tailoringBagCards} from './ui/tailoring.ts';
@@ -260,10 +260,12 @@ function canPullValleyPrint(stop:Stop|undefined){
 let graftWake=0;
 let refreshValleyPanel:(()=>void)|undefined;
 let refreshValleyJournal:(()=>void)|undefined;
+let refreshFirstPressing:(()=>void)|undefined;
 const localGraft=()=>{const saved=readValleyGraft(morningStorage);return saved.ok?saved.order:null;};
 function paintGraft(){
  window.clearTimeout(graftWake);
  refreshValleyJournal?.();
+ refreshFirstPressing?.();
  const order=townMode?town?.snapshot?.valleyGraft??null:localGraft();
  const now=Math.floor(townMode?town?.serverNow()??Date.now():Date.now());
  const art=order?(graftReady(order,now)?order.variety:'sapling'):null;
@@ -502,6 +504,10 @@ const town=townMode?new TownClient({
   readyAt!==undefined&&(previous?.serverTime??0)<readyAt&&snapshot.serverTime>=readyAt){
   paintGraft();
   refreshValleyPanel?.();
+ }
+ if(ownsFirstPressing(previous?.quest.awarded)!==ownsFirstPressing(snapshot.quest.awarded)){
+  refreshFirstPressing?.();
+  refreshValleyJournal?.();
  }
  const headwear=snapshot.headwear,worn=headwear?.worn;
  scene.headwear=headwear&&(worn===INKWOOD_HOOD||worn===CLERK_CAP)&&ownsHeadwear(headwear,worn)?worn:null;
@@ -786,7 +792,8 @@ const workshop=new WorkshopUI({fieldGear:()=>{
  const inDepths=isLowerRoom(session.room);
  refreshValleyJournal=valleyGraftJournal(body,()=>town?town.snapshot?.valleyGraft??null:localGraft(),
   inDepths?showPlaces:()=>goNamedDestination('hidden-valley',VALLEY_GRAFT_STOP_ID),
-  town?.serverNow,inDepths?'Open Places':'Walk to the grafting house');
+  town?.serverNow,inDepths?'Open Places':'Walk to the grafting house',
+  ()=>ownsFirstPressing(town?.snapshot?.quest.awarded));
 },inkmint:inkmintForJournal,nurseryPlant:nurseryPlantForBag,townHeadwear:()=>town?.snapshot?.headwear,recentFieldNotes:()=>fieldNotes.read(townMode?town?.snapshot?.playerId??null:fieldNoteOwner),river:!town?{read:()=>riverSurvey,walk:()=>goNamedDestination('square','commons-riverwalk')}:undefined,
  savedMarigold:!town?(earned)=>{
   if(earned===printRights.marigold)return;
@@ -1218,7 +1225,7 @@ function activate(stop: Stop) {
           return {ok:false,message:'Confirm the previous request before setting a graft.'};
          }
          try{
-          const confirmed=await town.saveValleyGraft(variety,present);
+          const confirmed=await town.valleyCommand({kind:'valley-graft',variety},present);
           const order=confirmed.snapshot.valleyGraft;
           if(confirmed.ok&&order&&confirmed.playerId===resident&&order.variety===variety){
            if(!confirmed.replayed)music.cue('craft');
@@ -1240,6 +1247,31 @@ function activate(stop: Stop) {
           return result;
         });
       }});
+      return;
+    }
+    if(town&&stop.id===VALLEY_PRINT_STOP_ID){
+      const owner=town.snapshot?.playerId;
+      openPanel(stop.name);
+      refreshFirstPressing=showFirstPressing(body,{
+       read:()=>({order:town.snapshot?.valleyGraft??null,owned:ownsFirstPressing(town.snapshot?.quest.awarded)}),
+       now:town.serverNow,walk:()=>goNamedDestination('hidden-valley',VALLEY_GRAFT_STOP_ID),
+       pull:async present=>{
+        if(!present()||!owner||town.snapshot?.playerId!==owner||session.room!=='hidden-valley'||session.nearby()?.id!==stop.id)
+         return {ok:false,message:'Walk to the Cider court first.'};
+        if(town.retryAvailable){
+         showPendingRequest();
+         return {ok:false,message:'Confirm the previous request before using the press.'};
+        }
+        try{
+         const result=await town.valleyCommand({kind:'valley-press'},present);
+         if(result.ok&&!result.replayed&&ownsFirstPressing(result.snapshot.quest.awarded))music.cue('craft');
+         return {ok:result.ok,message:result.message};
+        }catch(error){
+         if(town.snapshot?.playerId===owner&&town.retryAvailable)showPendingRequest();
+         return {ok:false,message:(error as Error).message};
+        }
+       },
+      });
       return;
     }
     if(canPullValleyPrint(stop)){

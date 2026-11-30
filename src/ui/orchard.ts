@@ -87,6 +87,7 @@ export class OrchardUI {
   const details=document.createElement('p');
   details.textContent=branch?'Branches ripen in eight real hours. Pack two apples at Orchard walk.':'Two apples make one snack. Packing takes 30 real minutes.';
   details.className='orchard-note';
+  if(shared&&!branch)details.textContent+=' Bring a packed snack to Lower Pumpworks to restore Health after your oatcake is gone.';
 
   let ready = this.current;
   let saving = false;

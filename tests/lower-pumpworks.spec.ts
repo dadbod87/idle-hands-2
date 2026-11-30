@@ -538,3 +538,55 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     expect(errors).toEqual([]);
   }finally{await context.close();}
 });
+
+test('An orchard snack restores Lower Pumpworks Health and keeps its cooldown on a short phone',async({browser},info)=>{
+  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+  const page=await context.newPage();
+  const control=(name:string)=>page.getByRole('button',{name,exact:true});
+  const button=control('Eat orchard snack');
+  const status=page.locator('#feedback');
+  try{
+    await page.goto((process.env.IH2_FOOD_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear');
+    await control('Quince').tap();
+    await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks-depths');
+    await expect(status).toContainText('Connected · practice town');
+    await expect(button).toBeEnabled();
+    await expect(button).toBeInViewport({ratio:1});
+    await expect(page.locator('#depths-controls .pump-health')).toContainText('Health 5 / 8');
+    await page.screenshot({path:info.outputPath('phone-orchard-snack-ready.png')});
+    const requests:string[]=[];
+    await page.route('**/api/town/depths',async route=>{
+      const request=route.request().postDataJSON();
+      if(request?.kind!=='eat-orchard-snack'){await route.continue();return;}
+      requests.push(request.id);
+      if(requests.length===1){
+        const response=await route.fetch();
+        expect((await response.json()).ok).toBe(true);
+        await route.abort();
+      }else await route.continue();
+    });
+    await button.tap();
+    await expect(status).toContainText('2 Health restored.');
+    await expect(page.locator('#depths-controls .pump-health')).toContainText('Health 7 / 8');
+    expect(requests).toHaveLength(2);
+    expect(new Set(requests).size).toBe(1);
+    expect((await view(page))?.orchardSnacks).toBe(1);
+    await expect(page.getByRole('button',{name:/Orchard snack ready in/})).toBeDisabled();
+    await page.reload();
+    await page.setViewportSize({width:844,height:390});
+    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    const cooling=page.getByRole('button',{name:/Orchard snack ready in/});
+    await expect(cooling).toBeDisabled();
+    await expect(cooling).toBeInViewport({ratio:1});
+    await expect(page.locator('#depths-controls .pump-health')).toContainText('Health 7 / 8');
+    const canvas=(await page.locator('canvas').boundingBox())!;
+    expect(canvas.height).toBeGreaterThanOrEqual(160);
+    await page.screenshot({path:info.outputPath('short-orchard-snack-cooling.png')});
+    const start=(await read(page))!.position.x;
+    await page.locator('canvas').focus();
+    await page.keyboard.down('ArrowRight');
+    try{await expect.poll(async()=>(await read(page))!.position.x).toBeGreaterThan(start+.4);}
+    finally{await page.keyboard.up('ArrowRight');}
+    await expect(cooling).toBeInViewport({ratio:1});
+  }finally{await context.close();}
+});

@@ -9,8 +9,10 @@ import {TownStore, type TownPosition} from '../server/live-store.ts';
 import {FieldStore} from '../server/field-store.ts';
 import {LowerWorksStore} from '../server/lower-pumpworks-store.ts';
 import {COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, LOWER_ROOMS, LOWER_START, START, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
-import {freshLowerProgress, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
+import {freshLowerProgress, LOWER_ENEMIES, LOWER_LOOT, ORCHARD_SNACK_RECOVERY_MS, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {freshPumpworks, MAX_FIELD_REVISION} from '../src/game/pumpworks.ts';
+import {newOrchard} from '../src/game/orchard.ts';
+import type {SnackAction} from '../src/game/snack-shelf.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {STORAGE_LIMIT} from '../src/game/live-workshop.ts';
 import {routeTo, worlds, type Point} from '../src/game/world.ts';
@@ -642,4 +644,126 @@ test('A staff Ward spends saved Mana once, absorbs one hit and refills at the la
   assert.equal(rest.view.progress.mana,2);
   assert.equal((await submit(second)).view.progress.mana,2);
  }finally{await stop();await pool.end();}
+});
+
+test('An orchard snack heals once, conserves the pouch, and keeps its cooldown through restart',
+ {skip:!target,timeout:15000},async()=>{
+ const pool=database(target);
+ const traveler={id:'lower-snack-ash',name:'Ash'};
+ const visitor={id:'lower-snack-lime',name:'Lime'};
+ let now=Date.UTC(2026,10,30,20),transportAt=1;
+ const launch=()=>createTownServer({pool,secret:randomUUID()+randomUUID(),now:()=>now,transportNow:()=>transportAt,
+  port:0,fixtureResidents:[traveler,visitor]});
+ let app=launch(),base='';
+ const cookies=new Map<string,string>(),streams:AbortController[]=[];
+ async function send(id:string,path:string,payload?:unknown){
+  transportAt+=200;
+  return fetch(base+'/api/town/'+path,{method:payload===undefined?'GET':'POST',
+   headers:{'X-IH2-Schema':TOWN_SCHEMA,Cookie:cookies.get(id)??'',
+    ...(payload===undefined?{}:{Origin:base,'Content-Type':'application/json'})},
+   body:payload===undefined?undefined:JSON.stringify(payload)});
+ }
+ async function connect(id:string){
+  const logged=await send(id,'login',{fixtureId:id});
+  assert.equal(logged.status,200);
+  cookies.set(id,logged.headers.get('set-cookie')!.split(';')[0]!);
+  const stream=new AbortController();streams.push(stream);
+  const events=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookies.get(id)!},signal:stream.signal});
+  assert.equal(events.status,200);
+  void events.body?.pipeTo(new WritableStream()).catch(()=>{});
+ }
+ const dungeon=new LowerWorksStore(pool),town=new TownStore(pool,{now:()=>now});
+ const progress={...freshLowerProgress(),revision:1,health:5};
+ const order=(expectedRevision:number,expectedPlayerId=traveler.id)=>({
+  kind:'eat-orchard-snack' as const,id:randomUUID(),expectedRevision,expectedPlayerId,
+ });
+ async function act(id:string,input:LowerInput):Promise<LowerReply>{
+  const response=await send(id,'depths',input);
+  assert.equal(response.status,200);
+  return response.json();
+ }
+ async function peek(id:string):Promise<LowerView>{return (await(await send(id,'depths')).json()).view;}
+ const portion={...newOrchard(),picked:4,packed:2,snacks:2};
+ const readPantry=async(id:string)=>(await pool.query('select orchard from ih2.players where id=$1',[id])).rows[0].orchard;
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  await pool.query('delete from ih2.players where id=any($1)',[[traveler.id,visitor.id]]);
+  const atCafe={room:'square',position:{x:30,y:22}} as const;
+  for(const resident of [traveler,visitor]){
+   await town.ensurePlayer(resident.id,resident.name);
+   await town.savePosition(resident.id,atCafe);
+   const pantry=resident===traveler?{...portion,picked:2,packed:1,snacks:1}:portion;
+   await pool.query('update ih2.players set orchard=$2 where id=$1',[resident.id,pantry]);
+  }
+  const cabinParcel=(id:string,action:SnackAction)=>town.execute(id,{
+   id:randomUUID(),expectedPlayerId:id,expectedRevision:0,kind:'snack-parcel',action,
+  },atCafe);
+  const gift=await cabinParcel(visitor.id,{kind:'leave',recipientId:traveler.id});
+  assert.ok(gift.ok,gift.message);
+  const parcel=(await town.snackShelf(traveler.id)).incoming[0];
+  assert.ok(parcel);
+  const collected=await cabinParcel(traveler.id,{kind:'accept',parcelId:parcel.id});
+  assert.ok(collected.ok,collected.message);
+  const donated=await readPantry(visitor.id);
+  const packed=await readPantry(traveler.id);
+  assert.equal(donated.snacks+packed.snacks,3);
+  assert.equal(packed.gifts.received,1);
+  await town.savePosition(traveler.id,{room:LOWER_ROOMS[0],position:LANDING_BENCH.point});
+  await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[traveler.id,progress]);
+  base='http://127.0.0.1:'+await app.listen();
+  await Promise.all([connect(traveler.id),connect(visitor.id)]);
+  assert.equal((await peek(traveler.id)).orchardSnacks,2);
+  assert.equal((await peek(visitor.id)).orchardSnacks,undefined);
+  assert.equal((await act(visitor.id,order(0,visitor.id))).ok,false);
+  assert.deepEqual(await readPantry(visitor.id),donated);
+  assert.equal((await send(traveler.id,'depths',order(progress.revision,visitor.id))).status,409);
+  assert.deepEqual(await readPantry(traveler.id),packed);
+  assert.deepEqual(await dungeon.load(traveler.id),progress);
+  assert.match((await act(traveler.id,order(0))).message,/Health changed/);
+  const request=order(progress.revision);
+  await pool.query(`create function ih2.qa_snack_receipt_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated orchard snack receipt failure';end$$;
+   create trigger qa_snack_receipt_failure before update on ih2.lower_pumpworks_outings
+   for each row when (old.player_id='lower-snack-ash') execute function ih2.qa_snack_receipt_failure()`);
+  try{
+   const failed=await send(traveler.id,'depths',request);
+   assert.equal(failed.status,500);
+   await failed.text();
+   assert.deepEqual(await readPantry(traveler.id),packed);
+   assert.deepEqual(await dungeon.load(traveler.id),progress);
+  }finally{await pool.query('drop trigger qa_snack_receipt_failure on ih2.lower_pumpworks_outings; drop function ih2.qa_snack_receipt_failure()');}
+  const [first,second]=await Promise.all([act(traveler.id,request),act(traveler.id,request)]);
+  for(const result of [first,second]){
+   assert.equal(result.ok,true,result.message);
+   assert.match(result.message,/2 Health restored/);
+   assert.equal(result.view.progress.health,7);
+  }
+  assert.equal([first,second].filter(result=>result.replayed).length,1);
+  assert.equal((await readPantry(traveler.id)).snacks,1);
+  assert.equal((await readPantry(traveler.id)).tasted,1);
+  const seen=await town.snapshot(traveler.id);
+  assert.equal(seen.workshop.revision,2);
+  assert.equal((await act(traveler.id,order(2))).ok,false);
+  for(const stream of streams)stream.abort();
+  await app.close();
+  app=launch();base='http://127.0.0.1:'+await app.listen();
+  await connect(traveler.id);
+  assert.equal((await act(traveler.id,request)).replayed,true);
+  now+=ORCHARD_SNACK_RECOVERY_MS-1;
+  assert.match((await act(traveler.id,order(2))).message,/time to settle/);
+  now++;
+  const last=await act(traveler.id,order(2));
+  assert.equal(last.ok,true,last.message);
+  assert.match(last.message,/1 Health restored/);
+  assert.equal(last.view.progress.health,8);
+  assert.deepEqual(await readPantry(traveler.id),{...packed,observedAt:now,snacks:0,tasted:2});
+  assert.equal((await act(traveler.id,request)).ok,false);
+  assert.equal((await act(traveler.id,order(3))).ok,false);
+  assert.deepEqual(await readPantry(visitor.id),donated);
+ }finally{
+  for(const stream of streams)stream.abort();
+  await app.close();
+  await pool.end();
+ }
 });

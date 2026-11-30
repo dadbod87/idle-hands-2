@@ -235,6 +235,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const release=admission.acquire('depths',id);if(!release)return throttled(res);
     try{
      const intent=payload?lowerInputSchema.parse(await payload):null;
+     if(intent?.kind==='eat-orchard-snack'&&intent.expectedPlayerId!==id)
+      return json(res,409,{message:'The active resident changed. No snack was used.'});
      const current=await resident(id);
      return await serial(id,res,async()=>{
       if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
@@ -251,6 +253,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
       if(!intent)return json(res,200,{view});
       const result=await depths.input(id,current.value,intent,at,connected);
       if(result.view.room)sendDepths(id,result.view);
+      if(result.stockChanged&&!result.replayed&&intent.kind==='eat-orchard-snack')invalidateResident(id);
       return json(res,200,result);
       }catch(error){depths.leave(id);metrics.depthsErrors++;throw error;}
      },false);

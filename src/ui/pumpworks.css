@@ -186,6 +186,11 @@
 
 .pump-mana { display:block; margin-top:2px; font-size:.75rem; }
 .pump-mana[hidden], #depths-controls button[hidden] { display:none; }
+.pump-food-clock { display:block;font:700 .65em/1.1 'Courier New',monospace; }
+.pump-food-clock[hidden], .pump-action-row [data-snack-wait] kbd { display:none; }
+.game-controls #depths-controls [data-snack-wait] {
+ flex-direction:column;gap:1px;padding-block:3px;line-height:1.08;
+}
 #depths-controls[data-ward-equipped] .pump-action-row {
  grid-template-columns:repeat(4,minmax(0,1fr));
 }
@@ -193,15 +198,10 @@
  #depths-controls[data-ward-equipped] .pump-action-row { flex-basis:100%; }
 }
 @media(max-height:480px) and (min-width:651px) {
- .shell:has(#depths-controls[data-ward-equipped]:not([hidden])) .game-controls > button {
+ .shell:has(#depths-controls:not([hidden])) .game-controls > button {
   min-height:44px; padding:4px 6px; font-size:.72rem; line-height:1.15;
  }
- #depths-controls[data-ward-equipped] .pump-readout {
-  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:8px;
- }
- #depths-controls[data-ward-equipped] :is(.pump-control-status,.pump-condition) { grid-column:1/-1; }
- #depths-controls[data-ward-equipped] .pump-mana { margin:0; }
- #depths-controls[data-ward-equipped] .pump-action-row button { font-size:.78rem; }
+ #depths-controls .pump-action-row button { font-size:.78rem; }
  .shell:has(#depths-controls[data-ward-equipped]:not([hidden])) #location { font-size:.64rem; }
  .shell:has(#depths-controls[data-ward-equipped]:not([hidden])) #feedback { font-size:.72rem; height:3em; }
 }
@@ -232,8 +232,30 @@
  }
 }
 @media(max-height:480px) and (min-width:651px) {
+ .shell:has(#depths-controls:not([hidden])) > footer {
+  grid-template-columns:minmax(100px,.16fr) minmax(0,1fr);
+ }
+ .shell:has(#depths-controls:not([hidden])) .game-controls {
+  grid-template-columns:repeat(3,minmax(0,1fr)) minmax(160px,1.25fr);
+ }
+ .shell:has(#depths-controls:not([hidden])) #interact::before { content:none; }
+ .shell:has(#depths-controls:not([hidden])) #feedback {
+  font-size:.75rem;height:3.6em;line-height:1.17;
+ }
+ #depths-controls .pump-action-row { flex-basis:47%; }
+ #depths-controls[data-ward-equipped] .pump-action-row { flex-basis:53%; }
+ #depths-controls[data-ward-equipped] .pump-action-row button { padding-inline:4px;font-size:.75rem; }
+ #depths-controls .pump-readout {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;
+  font-size:.77rem;line-height:1.12;
+ }
+ #depths-controls .pump-control-status { grid-column:1/-1; }
+ #depths-controls .pump-condition { grid-column:2;grid-row:2; }
+ #depths-controls[data-ward-equipped] .pump-control-status { grid-column:1; }
+ #depths-controls[data-ward-equipped] .pump-mana { grid-column:2;grid-row:1;margin:0; }
+ .shell:has(#depths-controls:not([hidden])) #places span[aria-hidden] { font-size:.9em;line-height:1; }
  .shell:has(#depths-controls:not([hidden])) #location {
-  font-size:min(.76rem,22px);max-width:38%;
+  font-size:min(.76rem,19px);max-width:38%;
  }
 }
 

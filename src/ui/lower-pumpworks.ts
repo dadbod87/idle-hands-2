@@ -1,6 +1,6 @@
 import {WARD_WINDOW_MS} from '../game/adventurer-attributes.ts';
 import {fieldConditionReadout,fieldConditionWarning} from '../game/armor-condition.ts';
-import {LOWER_ENEMIES, type LowerClaim, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
+import {LOWER_ENEMIES,orchardSnackRemaining,ORCHARD_SNACK_HEAL, type LowerClaim, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
 import {FIELD_HEALTH, OATCAKE_HEAL} from '../game/pumpworks.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
 
@@ -36,7 +36,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       <button type="button" aria-keyshortcuts="Space">Strike<kbd aria-hidden="true">Space</kbd></button>
       <button type="button" aria-keyshortcuts="Shift">Brace<kbd aria-hidden="true">Shift</kbd></button>
       <button type="button" aria-keyshortcuts="G" hidden>Ward<kbd aria-hidden="true">G</kbd></button>
-      <button type="button" aria-label="Eat oatcake" aria-keyshortcuts="F">Eat<kbd aria-hidden="true">F</kbd></button>
+      <button type="button" aria-label="Eat oatcake" aria-keyshortcuts="F">Eat<kbd aria-hidden="true">F</kbd><small class="pump-food-clock" aria-hidden="true" hidden></small></button>
     </div>`;
   const status=root.querySelector<HTMLElement>('.pump-control-status')!;
   const health=root.querySelector<HTMLElement>('.pump-health span')!;
@@ -45,8 +45,9 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   const conditionAlert=root.querySelector<HTMLElement>('.pump-condition-alert')!;
   const manaLabel=root.querySelector<HTMLElement>('.pump-mana')!;
   const enemyMeter=root.querySelector<HTMLProgressElement>('.pump-enemy-meter')!;
-  const [strike,brace,ward,oatcake]=root.querySelectorAll<HTMLButtonElement>('button');
-  for(const action of [strike,brace,ward,oatcake])allowSecondaryTouch(action);
+  const [strike,brace,ward,ration]=root.querySelectorAll<HTMLButtonElement>('button');
+  const foodClock=ration.querySelector<HTMLElement>('.pump-food-clock')!;
+  for(const action of [strike,brace,ward,ration])allowSecondaryTouch(action);
   let working=false;
   let painted:LowerView|null|undefined;
   let previousArmorStage='none';
@@ -70,8 +71,10 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   }
   function eat(){
     const active=view();
-    if(!active?.oatcake||active.progress.health>=(active.maxHealth??FIELD_HEALTH))return;
-    return perform({id:crypto.randomUUID(),kind:'eat'});
+    if(!active||ration.disabled)return;
+    const id=crypto.randomUUID();
+    if(active.oatcake)return perform({id,kind:'eat'});
+    return perform({id,kind:'eat-orchard-snack',expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
   }
   function paint(show:boolean){
     if(root.hidden===show)root.hidden=!show;
@@ -128,15 +131,26 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(strike.firstChild?.textContent!==label&&strike.firstChild)strike.firstChild.textContent=label;
     strike.disabled=working||!allowed||!phase||!active?.weapon||!!active.drawUntil;
     brace.disabled=working||!allowed||!phase;
-    oatcake.disabled=working||!allowed||!active?.oatcake||active.progress.health>=(active.maxHealth??FIELD_HEALTH);
-    const note=!active?.oatcake?'No oatcake in the field satchel':active.progress.health>=(active.maxHealth??FIELD_HEALTH)?
-      'Available when injured':'Restore up to '+OATCAKE_HEAL+' health';
-    if(oatcake.title!==note)oatcake.title=note;
+    const hasOrchardSnack=!active?.oatcake&&(active?.orchardSnacks??0)>0;
+    const wait=active&&hasOrchardSnack?orchardSnackRemaining(active.progress,active.serverAt):0;
+    const minutes=Math.ceil(wait/60_000);
+    const foodLabel=hasOrchardSnack?'Snack':'Eat';
+    foodClock.hidden=!wait;
+    ration.toggleAttribute('data-snack-wait',wait>0);
+    if(wait)say(foodClock,minutes+'m');
+    if(ration.firstChild?.textContent!==foodLabel&&ration.firstChild)ration.firstChild.textContent=foodLabel;
+    const accessible=hasOrchardSnack?(wait?'Orchard snack ready in '+minutes+(minutes===1?' minute':' minutes'):'Eat orchard snack'):'Eat oatcake';
+    if(ration.getAttribute('aria-label')!==accessible)ration.setAttribute('aria-label',accessible);
+    ration.disabled=working||!allowed||!(active?.oatcake||hasOrchardSnack)||wait>0||(current??maxHealth)>=maxHealth;
+    const note=wait?accessible+' · '+active?.orchardSnacks+' in Bag':
+      hasOrchardSnack?'Orchard snack · restores up to '+ORCHARD_SNACK_HEAL+' Health · '+active?.orchardSnacks+' in Bag':
+      active?.oatcake?'Oatcake · restores up to '+OATCAKE_HEAL+' Health':'No field food in your Bag';
+    if(ration.title!==note)ration.title=note;
   }
   strike.onclick=()=>{void attack('strike');};
   brace.onclick=()=>{void attack('brace');};
   ward.onclick=()=>{void attack('ward');};
-  oatcake.onclick=()=>{void eat();};
+  ration.onclick=()=>{void eat();};
   function ringCollector(){
     const active=view(),challenge=active?.collectorChallenge;
     if(!challenge){message('Collect the trophy before ringing for a rematch.');return;}

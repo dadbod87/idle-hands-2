@@ -1,3 +1,7 @@
+# November 30 — packed orchard snacks in the lower works
+
+Use `feat/orchard-field-snack` and the [field snack handoff](handoffs/2026-11-30-orchard-field-snack.md) after the expedition readiness review. Residents can eat their orchard snacks after using their starter oatcake. Keep saved previews and databases stopped and preserve exact integrated acceptance.
+
 # November 30 — expedition preparation and supply shelf follow-up
 
 Use `fix/expedition-readiness` and the [expedition and shelf handoff](handoffs/2026-11-30-expedition-readiness.md). This combines the field progression, town additions and supply favors. Keep saved previews and databases stopped. Finish exact integrated checks through the existing acceptance queue.

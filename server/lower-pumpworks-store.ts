@@ -1,10 +1,13 @@
 import {WARD_PREVENTION} from '../src/game/adventurer-attributes.ts';
 import type {Pool,PoolClient} from 'pg';
 import {RESOURCE_IDS, STORAGE_LIMIT, isCurrentWorkshop, loadWorkshop} from '../src/game/live-workshop.ts';
+import {orchardAction} from '../src/game/orchard.ts';
 import {freshLowerProgress, lowerProgressSchema, LOWER_LOOT, type LowerClaim, type LowerProgress} from '../src/game/lower-pumpworks.ts';
 import type {FieldWeapon} from '../src/game/field-weapons.ts';
 import {applyDungeonArmorHit,consumeDungeonOatcake,recordDungeonPractice} from './field-store.ts';
+import type {LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import type {TownPosition} from './live-store.ts';
+import {orchardSnapshot} from './orchard-command.ts';
 
 export class LowerWorksStore {
   private readonly pool:Pool;
@@ -13,6 +16,20 @@ export class LowerWorksStore {
     const result=await this.pool.query('select progress from ih2.lower_pumpworks_outings where player_id=$1',[playerId]);
     return result.rowCount?lowerProgressSchema.parse(result.rows[0].progress):freshLowerProgress();
   }
+  async loadOuting(playerId:string){
+    const {rows}=await this.pool.query(
+      'select p.orchard,d.progress from ih2.players p left join ih2.lower_pumpworks_outings d on d.player_id=p.id where p.id=$1',
+      [playerId],
+    );
+    const row=rows[0];
+    if(!row)throw new Error('Missing resident for the lower works.');
+    const pantry=orchardSnapshot(row.orchard);
+    return {
+      progress:row.progress?lowerProgressSchema.parse(row.progress):freshLowerProgress(),
+      orchardSnacks:pantry&&pantry!=='unavailable'?pantry.snacks:0,
+    };
+  }
+
   private async saveProgress(client:PoolClient,playerId:string,before:LowerProgress,next:LowerProgress){
     const result=before.revision===0
       ?await client.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2) on conflict do nothing',[playerId,next])
@@ -41,6 +58,37 @@ export class LowerWorksStore {
       }
       await client.query('commit');
       return {progress,defeated,...protection,damage};
+    }catch(error){
+      await client.query('rollback');
+      throw error;
+    }finally{client.release();}
+  }
+
+  async eatOrchardSnack(playerId:string,before:LowerProgress,room:LowerRoom,health:number,
+    receipt:NonNullable<LowerProgress['orchardSnackReceipt']>){
+    const next=lowerProgressSchema.parse({...before,health,orchardSnackReceipt:receipt,revision:before.revision+1});
+    const client=await this.pool.connect();
+    try{
+      await client.query('begin');
+      // The same resident lock used by pantry, workshop and parcel commands.
+      const {rows}=await client.query('select orchard,workshop,position from ih2.players where id=$1 for update',[playerId]);
+      const row=rows[0];
+      const pantry=row?orchardSnapshot(row.orchard):null;
+      const workshop=row?loadWorkshop(row.workshop,receipt.at):null;
+      if(row?.position?.room!==room||!pantry||pantry==='unavailable'||!workshop||workshop.recovered||
+          workshop.state.revision>=1_000_000||receipt.at<workshop.state.observedAt){
+        await client.query('rollback');
+        return null;
+      }
+      const action=orchardAction(pantry,{kind:'taste'},receipt.at);
+      if(!action.ok){await client.query('rollback');return null;}
+      const state={...workshop.state,revision:workshop.state.revision+1,observedAt:receipt.at,
+        lastMessage:'A packed orchard snack was eaten in Lower Pumpworks.'};
+      if(!isCurrentWorkshop(state))throw new Error('The pantry debit failed workshop validation.');
+      await client.query('update ih2.players set orchard=$2,workshop=$3,updated_at=now() where id=$1',[playerId,action.state,state]);
+      await this.saveProgress(client,playerId,before,next);
+      await client.query('commit');
+      return {progress:next,orchardSnacks:action.state.snacks};
     }catch(error){
       await client.query('rollback');
       throw error;

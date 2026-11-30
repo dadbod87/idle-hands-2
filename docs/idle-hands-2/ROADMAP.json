@@ -4186,6 +4186,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-expedition-readiness.md"],
       "progress_note": "The review candidate combines the field and town changes with clearer readiness and a shelf failure recovery path."
+    },
+    {
+      "id": "IH2-218",
+      "title": "Eat a packed orchard snack during a lower outing",
+      "status": "queued",
+      "owner_branch": "feat/orchard-field-snack",
+      "goal": "Give cooking and café kindness a practical use after the starter ration is gone.",
+      "depends_on": ["IH2-217"],
+      "acceptance": [
+        "Accept a real café parcel and debit the established pantry only with a successful health and receipt write.",
+        "Refuse full Health and repeated eating during the server cooldown. Preserve health, stock and exact count across retries and restart.",
+        "Use the existing Eat slot and keep short controls readable and walkable. Complete exact integrated gates."
+      ],
+      "exclusions": [
+        "No hunger decay, multiple active bonuses, new material, real inventory change, hosting or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-orchard-field-snack.md"],
+      "progress_note": "The connected candidate accepts home-packed and gifted food through the existing pantry. It keeps the starter oatcake as the first option."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

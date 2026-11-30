@@ -150,7 +150,7 @@ export class SnackShelfUI {
   const neighbor=lastChoice?.value??'';
   const focusId=(document.activeElement===lastChoice||document.activeElement?.id==='leave-parcel')
    ?document.activeElement?.id:'';
-  contents.replaceChildren(summary);
+  contents.replaceChildren(summary,element('p','Keep a snack for Lower Pumpworks or leave one for a neighbor.'));
   const command=(label:string,action:SnackAction,primary=false)=>
    button(label,()=>void this.act(root,action,view.revision),primary);
   const incoming=view.incoming.filter(parcel=>parcel.expiresAt>now);

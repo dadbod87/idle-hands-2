@@ -5,7 +5,7 @@ import {equippedArmor, fieldArmor, OATCAKE_HEAL} from '../src/game/pumpworks.ts'
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
 import {COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import {advanceLowerEnemy, clearedField, distance, enemiesIn, insideTerritory, LOWER_ENEMIES, LOWER_LOOT,
-  lowerStrikeContact, resolveLowerStrike, validDraw, warningHits, type LowerClaim, type LowerEnemy, type LowerEnemyId,
+  lowerStrikeContact, resolveLowerStrike, orchardSnackRemaining, ORCHARD_SNACK_HEAL, validDraw, warningHits, type LowerClaim, type LowerEnemy, type LowerEnemyId,
   type LowerInput, type LowerProgress, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {clearSegment, type Point, type Stop} from '../src/game/world.ts';
 import {WEAPON_SKILL_NAMES, weaponRank} from '../src/game/weapon-practice.ts';
@@ -16,7 +16,7 @@ import type {LowerWorksStore} from './lower-pumpworks-store.ts';
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
-  weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean; armorCondition?:ArmorCondition; training?:TrainingAllocation;
+  weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation;
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
   impact:LowerView['impact']; returnTo:Point|null; last?:Attempt;
@@ -46,8 +46,9 @@ export class LowerWorksOuting {
     if(previous?.room===room)return previous;
     const gear=(await this.gear.read(playerId)).state;
     const weapon=equippedFieldWeapon(gear),armor=equippedArmor(gear);
+    const saved=previous??(room?await this.store.loadOuting(playerId):{progress:await this.store.load(playerId),orchardSnacks:0});
     const outing:Outing={
-      progress:previous?.progress??await this.store.load(playerId),room,at:now,sentAt:-Infinity,
+      progress:saved.progress,orchardSnacks:saved.orchardSnacks,room,at:now,sentAt:-Infinity,
       weapon,armor:fieldArmor(gear),armorCondition:armor?armorCondition(gear.armorCondition,armor):undefined,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
       oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
       enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,wardUntil:0,draw:null,drawResult:null,impact:null,returnTo:null,
@@ -62,6 +63,7 @@ export class LowerWorksOuting {
     return {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
       room:outing.room,progress:outing.progress,maxHealth:trainingHealth(outing.training),weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
+      ...(outing.orchardSnacks>0?{orchardSnacks:outing.orchardSnacks}:{}),
       ...(outing.weapon==='staff'?{maxMana:trainingMana(outing.training)}:{}),
       ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
       ...(outing.armorCondition?{armorCondition:outing.armorCondition}:{}),
@@ -202,6 +204,32 @@ export class LowerWorksOuting {
     const outing=await this.get(playerId,position,now);
     const reply=(ok:boolean,message:string,details:Pick<LowerReply,'replayed'|'stockChanged'>={}):LowerReply=>
       ({ok,message,view:this.view(playerId,outing,position.position,now),...details});
+    const snackReceipt=outing.progress.orchardSnackReceipt;
+    if(input.kind==='eat-orchard-snack'){
+      if(!connected||!outing.room)return reply(false,'Enter the lower works to eat your orchard snack.');
+      const restored=(points:number)=>'Orchard snack eaten · '+points+' Health restored.';
+      if(snackReceipt?.id===input.id)return reply(true,restored(snackReceipt.healed),{replayed:true,stockChanged:true});
+      if(outing.progress.oatcakeReceipt===input.id||outing.progress.wardReceipt?.id===input.id||
+          Object.values(LOWER_LOOT).some(chest=>outing.progress[chest.field]===input.id)){
+        return reply(false,'That request belongs to another action.');
+      }
+      if(input.expectedRevision!==outing.progress.revision)return reply(false,'Your Health changed. Check before eating.');
+      if(outing.oatcake)return reply(false,'Use the oatcake in your satchel first.');
+      if(orchardSnackRemaining(outing.progress,now)>0)return reply(false,'Give the last snack time to settle.');
+      const before=outing.progress.health;
+      const health=Math.min(trainingHealth(outing.training),before+ORCHARD_SNACK_HEAL);
+      if(health===before)return reply(false,'Your Health is already full. Save the snack.');
+      if(!outing.orchardSnacks)return reply(false,'There is no packed orchard snack in your Bag.');
+      const saved=await this.store.eatOrchardSnack(playerId,outing.progress,outing.room,health,
+        {id:input.id,at:now,healed:health-before});
+      if(!saved)return reply(false,'The orchard snack could not be confirmed. Your Bag is unchanged.');
+      outing.progress=saved.progress;
+      outing.orchardSnacks=saved.orchardSnacks;
+      outing.draw=null;
+      outing.impact={kind:'heal',point:position.position,until:now+520};
+      return reply(true,restored(health-before),{stockChanged:true});
+    }
+    if(snackReceipt?.id===input.id)return reply(false,'That request belongs to the orchard snack.');
     if(input.kind==='rest'){
       if(position.room!==LOWER_ROOMS[0]||distance(position.position,LANDING_BENCH.point)>1.4||
         !clearSegment(LOWER_ROOMS[0],position.position,LANDING_BENCH.point,LOWER_WORLDS[LOWER_ROOMS[0]]))

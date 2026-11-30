@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {SNACK_CAP} from './orchard.ts';
 import {armorConditionSchema} from './armor-condition.ts';
 import {MAX_FIELD_HEALTH,MAX_FIELD_MANA} from './adventurer-attributes.ts';
 import {FIELD_HEALTH} from './pumpworks.ts';
@@ -9,6 +10,8 @@ import {clearSegment, type Point} from './world.ts';
 
 const point=z.object({x:z.number().finite(),y:z.number().finite()}).strict();
 const claimId=z.uuid().nullable();
+export const ORCHARD_SNACK_HEAL=2;
+export const ORCHARD_SNACK_RECOVERY_MS=5*60_000;
 export const lowerProgressSchema=z.object({
   version:z.literal(1),
   revision:z.number().int().min(0).max(1_000_000),
@@ -21,15 +24,23 @@ export const lowerProgressSchema=z.object({
   crawlerCleared:z.boolean().default(false),
   archiveClaim:claimId.default(null),
   oatcakeReceipt:claimId.default(null),
+  orchardSnackReceipt:z.object({
+    id:z.uuid(),at:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER-ORCHARD_SNACK_RECOVERY_MS),
+    healed:z.number().int().min(1).max(ORCHARD_SNACK_HEAL),
+  }).strict().optional(),
   kilnClaim:claimId.default(null),
   collectorCleared:z.boolean().default(false),
   collectorClaim:claimId.default(null),
 }).strict().refine(progress=>{
-  const claims=[progress.toolClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id].filter(Boolean);
+  const claims=[progress.toolClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id,progress.orchardSnackReceipt?.id].filter(Boolean);
   return (!progress.collectorClaim||progress.collectorCleared)&&(!progress.archiveClaim||progress.crawlerCleared)
     &&new Set(claims).size===claims.length;
 });
 export type LowerProgress=z.infer<typeof lowerProgressSchema>;
+export function orchardSnackRemaining(progress:LowerProgress,now:number){
+  const receipt=progress.orchardSnackReceipt;
+  return receipt?Math.max(0,receipt.at+ORCHARD_SNACK_RECOVERY_MS-now):0;
+}
 export const freshLowerProgress=():LowerProgress=>({
   version:1,revision:0,health:FIELD_HEALTH,miteCleared:false,toolClaim:null,liftOpen:false,
   crawlerCleared:false,archiveClaim:null,oatcakeReceipt:null,kilnClaim:null,collectorCleared:false,collectorClaim:null,
@@ -79,6 +90,8 @@ export const lowerInputSchema=z.discriminatedUnion('kind',[
   z.object({...frameBase,kind:z.literal('rest')}).strict(),
   z.object({...frameBase,kind:z.literal('ring-collector-bell'),token:z.uuid()}).strict(),
   z.object({...frameBase,kind:z.literal('eat')}).strict(),
+  z.object({...frameBase,kind:z.literal('eat-orchard-snack'),expectedPlayerId:z.string().min(1).max(32),
+    expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
   z.object({...frameBase,kind:z.literal('combat'),encounter:z.uuid(),turn:z.number().int().min(1).max(1_000_000),
     action:z.enum(['strike','brace','ward'])}).strict(),
 ]);
@@ -93,6 +106,7 @@ export const lowerViewSchema=z.object({
   room:z.enum(LOWER_ROOMS).nullable(),encounter:z.uuid().nullable(),turn:z.number().int().positive(),
   progress:lowerProgressSchema,maxHealth:z.number().int().min(FIELD_HEALTH).max(MAX_FIELD_HEALTH).optional(),weapon:z.enum(FIELD_WEAPON_IDS).nullable(),armor:z.number().int().min(0).max(8),
   oatcake:z.boolean(),
+  orchardSnacks:z.number().int().min(0).max(SNACK_CAP).optional(),
   maxMana:z.number().int().min(1).max(MAX_FIELD_MANA).optional(),
   wardUntil:z.number().int().nonnegative().optional(),
   armorCondition:armorConditionSchema.shape.padded.unwrap().or(armorConditionSchema.shape.riveted.unwrap()).optional(),

@@ -124,3 +124,5 @@ November11 owner refinement: [ACTIVITY_DEPTH](../ACTIVITY_DEPTH.md) audits long-
 [Original place-music audition study](../../evidence/IH2-129/REPORT.md), IH2-129: three independent original scores/six accents and a file-openable quiet-by-default listening page. Candidate source acceptance is tracked in129evidence; no UO assets or game audio integration is implied.
 
 [Earned adventurer attributes](ADVENTURER_ATTRIBUTES.md) tracks the proposed Strength, Dexterity and Intelligence system and the order for testing it.
+
+[Field armor condition](FIELD_ARMOR_CONDITION.md) tracks wear, declining repair ceilings, and replacements as a proposed crafting loop.

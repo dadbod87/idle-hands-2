@@ -1,7 +1,7 @@
 import type {Pool,PoolClient} from 'pg';
 import {z} from 'zod';
 import {applyPumpworks,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
-import {PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
+import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
 import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {practiceGain} from '../src/game/weapon-practice.ts';
 
@@ -75,7 +75,7 @@ export class FieldStore {
     await db.query('begin');
     if(!(await db.query(save,values)).rowCount)throw new FieldWriteConflict();
     if(!(await db.query("update ih2.players set position=$2,updated_at=now() where id=$1 and position->>'room'='pumpworks'",
-      [id,{room:'pumpworks',position:PUMPWORKS_SAFE_BENCH}])).rowCount)throw new FieldWriteConflict();
+      [id,FIRST_AID_CHECKPOINT])).rowCount)throw new FieldWriteConflict();
     await db.query('commit');
    }catch(error){await db.query('rollback');throw error;}finally{db.release();}
   }else if(!(await this.pool.query(save,values)).rowCount)throw new FieldWriteConflict();

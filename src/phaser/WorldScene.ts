@@ -821,10 +821,8 @@ export class WorldScene extends Phaser.Scene {
     // Peer sprites use the four ordinary rigs. Activity/equipment sheets belong
     // only to self; avoid rasterizing nine unused sheets on every fresh visit.
     const rig=residentArt(this.residentId);
-    if(this.session.hasLodging){
-      if(this.session.room==='square')this.load.svg('lodging-boarding-front','/art/lodging/boarding-front.svg');
-      if(this.session.room==='lodging')this.load.svg('lodging-rented-room','/art/lodging/rented-room.svg');
-    }
+    if(this.session.hasLodging&&this.session.room==='square')this.load.svg('lodging-boarding-front','/art/lodging/boarding-front.svg');
+    if(this.session.room==='lodging')this.load.svg('lodging-rented-room','/art/lodging/rented-room.svg');
     if(this.orchardState)this.load.svg('orchard-packing-table','/art/orchard/packing-table.svg');
     if(this.closeToOrchard()){
       this.activityLoading.add('orchard-picking-'+rig);

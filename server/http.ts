@@ -18,11 +18,11 @@ import {FieldStore} from './field-store.ts';
 import {equippedArmor,type PumpworksState} from '../src/game/pumpworks.ts';
 import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
-import {sharedFieldInputSchema,type SharedFieldView} from '../src/game/shared-field.ts';
+import {sharedFieldInputSchema,type FieldRecoveryCheckpoint,type SharedFieldView} from '../src/game/shared-field.ts';
 import {GlasshouseClosed,MossbankClosed,TownStore,isHome,canonicalHomePosition,type TownPlot,type TownSnapshot,type TownPosition} from './live-store.ts';
-import {canStand,clearSegment,routeTo,worlds} from '../src/game/world.ts';
+import {canStand,clearSegment,routeTo,SHARED_FIRST_AID_STOPS,worlds} from '../src/game/world.ts';
 const DEFAULT_FIXTURES=[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'}];
-const positionSchema=z.object({room:z.enum(['square','workshop','home','home-expanded','trail','garden','neighborhood','glasshouse','mossbank','pumpworks',...LOWER_ROOMS]),districtId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),homePlotId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),position:z.object({x:z.number().finite(),y:z.number().finite()}).strict()}).strict().refine(positionContextValid);
+const positionSchema=z.object({room:z.enum(['square','workshop','home','home-expanded','trail','garden','neighborhood','glasshouse','mossbank','pumpworks','lodging',...LOWER_ROOMS]),districtId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),homePlotId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),position:z.object({x:z.number().finite(),y:z.number().finite()}).strict()}).strict().refine(positionContextValid);
 const COOKIE='ih2_fixture';
 const waveSchema=z.object({}).strict();
 function json(res:ServerResponse,status:number,data:unknown){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
@@ -130,10 +130,12 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  function fieldConnected(id:string){
   return [...connections].some(connection=>connection.id===id&&connection.stream.expires>now());
  }
- function fieldPosition(current:Resident,view:SharedFieldView){
-  const point=view.returnTo;
-  if(!point||current.value.room!=='pumpworks'||Math.hypot(point.x-current.value.position.x,point.y-current.value.position.y)<.001)return;
-  current.value={room:'pumpworks',position:point};current.credit=1;current.at=now();dirty=true;metrics.positionCheckpoints++;
+ function fieldPosition(current:Resident,checkpoint:FieldRecoveryCheckpoint|null){
+  if(!checkpoint||current.value.room!=='pumpworks'&&current.value.room!=='lodging')return false;
+  const {room,position}=checkpoint;
+  if(room===current.value.room&&Math.hypot(position.x-current.value.position.x,position.y-current.value.position.y)<.001)return false;
+  current.value={room,position};current.credit=1;current.at=now();dirty=true;metrics.positionCheckpoints++;
+  return true;
  }
  function publishFieldOutfit(current:Resident,state:PumpworksState){
   const armor=equippedArmor(state)??undefined;
@@ -193,9 +195,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     await settleFieldInterruption(id);
     if(!fieldConnected(id)){await field.leave(id,now());return;}
     const at=now(),run=await field.tick(id,current.value,at);
-    if(field.due(run,at)){
-     const view=field.view(id,run,at);fieldPosition(current,view);sendField(id,view);
-    }
+    const relocated=fieldPosition(current,run.recovery);
+    if(relocated||field.due(run,at))sendField(id,field.view(id,run,at));
    }).catch(()=>fieldFailure(id));
   }
  },50);fieldTicker.unref();
@@ -262,12 +263,12 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const at=now();
        if(!intent){
         const run=await field.get(id,current.value,at);
-        const view=field.view(id,run,at);fieldPosition(current,view);publishFieldOutfit(current,view.state);return json(res,200,{view});
+        const view=field.view(id,run,at);fieldPosition(current,view.returnTo);publishFieldOutfit(current,view.state);return json(res,200,{view});
        }
        if(isLowerRoom(current.value.room))return json(res,409,{message:'Change field equipment near the survey locker upstairs.'});
        const result=await field.input(id,current.value,intent,at,fieldConnected(id));
-       fieldPosition(current,result.view);publishFieldOutfit(current,result.view.state);
-       if(result.view.inRoom)sendField(id,result.view);
+       const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
+       if(result.view.inRoom||relocated||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
        return json(res,200,result);
       }catch(error){fieldFailure(id);throw error;}
      },false);
@@ -320,15 +321,15 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     // Keep this actor's order while reading; other residents must not wait for its network body.
     const rawPosition=await payload;if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
     const next=positionSchema.parse(rawPosition);
-    if(current.value.room==='pumpworks'){
+    if(current.value.room==='pumpworks'||current.value.room==='lodging'){
      try{
       await settleFieldInterruption(id);
       const at=now(),run=fieldConnected(id)?await field.tick(id,current.value,at):await field.get(id,current.value,at);
       const view=field.view(id,run,at);
       if(view.state.recovering){
-       fieldPosition(current,view);sendField(id,view);
+       fieldPosition(current,view.returnTo);sendField(id,view);
        metrics.movementRejected++;
-       return json(res,409,{message:'Recover at the dry bench first.',position:current.value});
+       return json(res,409,{message:'Get up and recover before walking.',position:current.value});
       }
      }catch(error){fieldFailure(id);throw error;}
     }
@@ -342,15 +343,15 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     }
     return await withPresence(async()=>{
     if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
-    const previous=current.value,elapsed=Math.max(0,(now()-current.at)/1000);const credit=Math.min(2,current.credit+elapsed*5);const geometry=next.room==='neighborhood'?housingWorld([...homes.values()],next.districtId!):isFieldRoute(next.room)?worlds[next.room]:undefined;let spent=0,valid=canStand(next.room,next.position,geometry)&&((next.room!=='trail'&&next.room!=='mossbank')||bridgeOpen)&&(!isHome(next.room)||next.homePlotId===previous.homePlotId&&!!homes.get(next.homePlotId!)&&next.room===(homes.get(next.homePlotId!)!.level===2?'home-expanded':'home'));
+    const previous=current.value,elapsed=Math.max(0,(now()-current.at)/1000);const credit=Math.min(2,current.credit+elapsed*5);const geometry=next.room==='neighborhood'?housingWorld([...homes.values()],next.districtId!):(isFieldRoute(next.room)||next.room==='lodging')?worlds[next.room]:undefined;let spent=0,valid=canStand(next.room,next.position,geometry)&&((next.room!=='trail'&&next.room!=='mossbank')||bridgeOpen)&&(!isHome(next.room)||next.homePlotId===previous.homePlotId&&!!homes.get(next.homePlotId!)&&next.room===(homes.get(next.homePlotId!)!.level===2?'home-expanded':'home'));
     let crossingPortal:typeof DEPTHS_HATCH|undefined;
     if(next.room===previous.room){valid=valid&&next.homePlotId===previous.homePlotId&&next.districtId===previous.districtId;const distance=Math.hypot(next.position.x-previous.position.x,next.position.y-previous.position.y),route=distance<.0001?[]:routeTo(next.room,previous.position,next.position,geometry);let prior=previous.position;const travelled=route.reduce((total,p)=>{const step=Math.hypot(p.x-prior.x,p.y-prior.y);prior=p;return total+step;},0);valid=valid&&(distance<.0001||route.length>0)&&travelled<=credit+.001;spent=travelled;}
     else{
      if(isHome(next.room)||next.room==='neighborhood'&&!isHome(previous.room))valid=false;
-     const portals=previous.room==='square'&&next.room==='pumpworks'?[PUMPWORKS_DOOR]:previous.room==='pumpworks'?[...worlds.pumpworks.stops,DEPTHS_HATCH]:worlds[previous.room].stops;
+     const portals=previous.room==='square'&&next.room==='pumpworks'?[PUMPWORKS_DOOR]:previous.room==='pumpworks'?[...worlds.pumpworks.stops,DEPTHS_HATCH]:previous.room==='lodging'?SHARED_FIRST_AID_STOPS:worlds[previous.room].stops;
      const portal=portals.find(s=>(isHome(previous.room)?s.id==='home-door':s.transition===next.room)&&Math.hypot(previous.position.x-s.point.x,previous.position.y-s.point.y)<=1.9);
      crossingPortal=portal;
-     if(portal&&(isLowerRoom(previous.room)||isLowerRoom(next.room))&&
+     if(portal&&(isLowerRoom(previous.room)||isLowerRoom(next.room)||previous.room==='lodging')&&
        !clearSegment(previous.room,previous.position,portal.point,worlds[previous.room]))valid=false;
      const expected=isHome(previous.room)?exitForHome(previous):portal?.arrival?{room:portal.transition,position:portal.arrival,districtId:undefined}:null;
      valid=valid&&!!portal&&!!expected&&expected.room===next.room&&expected.districtId===next.districtId&&Math.hypot(next.position.x-expected.position.x,next.position.y-expected.position.y)<.05;
@@ -361,7 +362,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const crossing=next.room!==previous.room;
     const fieldExit=crossing&&previous.room==='pumpworks';
     const usesDepths=crossing&&(isLowerRoom(previous.room)||isLowerRoom(next.room));
-    const gatedEntry=crossing&&(next.room==='glasshouse'||next.room==='mossbank'||next.room==='pumpworks'||fieldExit||usesDepths);
+    const gatedEntry=crossing&&(next.room==='glasshouse'||next.room==='mossbank'||next.room==='pumpworks'||fieldExit||usesDepths||previous.room==='lodging');
     if(fieldExit){
      try{await field.leave(id,now());}catch(error){fieldFailure(id);throw error;}
     }

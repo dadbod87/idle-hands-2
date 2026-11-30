@@ -11,8 +11,8 @@ import {FINISHING_MS} from '../src/game/trade-practice.ts';
 import {freshPumpworks,smithingRank} from '../src/game/pumpworks.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
-import type {SharedFieldInput,SharedFieldReply,SharedFieldView} from '../src/game/shared-field.ts';
-import {routeTo,worlds,type Point} from '../src/game/world.ts';
+import {FIRST_AID_CHECKPOINT,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../src/game/shared-field.ts';
+import {routeTo,worlds,WORKSHOP_FRONT,SHARED_FIRST_AID_STOPS,type Point,type Room} from '../src/game/world.ts';
 
 const target=process.env.IH2_TEST_DATABASE_URL;
 const nativeData=process.env.IH2_GLASSHOUSE_TEMP_DATA;
@@ -90,16 +90,16 @@ test('Shared Pumpworks verifies hits from its own room, feet, clock and encounte
   now+=145;
   const response=await request(member,'movement',next);
   const result=await response.json();
-  if(response.ok&&next.room==='pumpworks')feet[member]=next.position;
+  if(response.ok)feet[member]=next.position;
   return {status:response.status,result};
  }
- async function walk(member:Member,to:Point){
-  const route=routeTo('pumpworks',feet[member],to,worlds.pumpworks);
+ async function walk(member:Member,to:Point,room:Room='pumpworks'){
+  const route=routeTo(room,feet[member],to,worlds[room]);
   assert.ok(route.length);
   for(const point of route){
    const prior=feet[member],count=Math.ceil(Math.hypot(point.x-prior.x,point.y-prior.y)/.64);
    for(let i=1;i<=count;i++){
-    const placed=await move(member,{room:'pumpworks',position:{x:prior.x+(point.x-prior.x)*i/count,y:prior.y+(point.y-prior.y)*i/count}});
+    const placed=await move(member,{room,position:{x:prior.x+(point.x-prior.x)*i/count,y:prior.y+(point.y-prior.y)*i/count}});
     assert.equal(placed.status,200,JSON.stringify(placed.result));
    }
   }
@@ -190,17 +190,49 @@ test('Shared Pumpworks verifies hits from its own room, feet, clock and encounte
   await stream('aster');
   assert.equal((await send('aster',{...strike,id:randomUUID(),revision:retired.state.revision})).ok,false);
   const defeated=await advance('aster',entry=>entry.state.recovering);
-  assert.deepEqual(defeated.returnTo,PUMPWORKS_SAFE_BENCH);
-  assert.deepEqual((await store.snapshot('aster')).position,{room:'pumpworks',position:PUMPWORKS_SAFE_BENCH});
-  assert.equal((await station('aster','wake',defeated)).ok,true);
-  assert.equal((await view('aster')).state.health,8);
+  assert.deepEqual(defeated.returnTo,FIRST_AID_CHECKPOINT);
+  assert.equal(defeated.encounter,null);
+  assert.deepEqual((await store.snapshot('aster')).position,FIRST_AID_CHECKPOINT);
+  assert.deepEqual((await (await request('aster','snapshot')).json()).snapshot.position,FIRST_AID_CHECKPOINT);
+  assert.equal((await move('aster',{room:'square',position:WORKSHOP_FRONT})).status,409);
   for(const s of streams)s.abort();
   await app.close();
   app=start();base='http://127.0.0.1:'+await app.listen();
   await login('aster');
+  const asleep=await view('aster');
+  assert.deepEqual(asleep.returnTo,FIRST_AID_CHECKPOINT);
+  assert.equal(asleep.inRoom,false);
+  assert.equal(asleep.state.recovering,true);
+  const wake={id:randomUUID(),kind:'station',action:'wake',revision:asleep.state.revision} as const;
+  const waking=await send('aster',wake);
+  assert.equal(waking.ok,true);
+  assert.equal(waking.view.inRoom,false);
+  assert.equal(waking.view.state.health,8);
+  assert.equal((await send('aster',wake)).replayed,true);
   const restored=await view('aster');
+  assert.equal(restored.returnTo,null);
   assert.equal(restored.state.weaponPractice?.rod,2);
   assert.equal(restored.state.satchel,'at-pump');
+  assert.equal(restored.state.satchelRecoverBy,defeated.state.satchelRecoverBy);
+  assert.deepEqual((await (await request('aster','snapshot')).json()).snapshot.position,FIRST_AID_CHECKPOINT);
+  feet.aster={...FIRST_AID_CHECKPOINT.position};
+  await walk('aster',SHARED_FIRST_AID_STOPS.find(stop=>stop.id==='lodging-exit')!.point,'lodging');
+  const exit={room:'square',position:WORKSHOP_FRONT} as const;
+  const savePosition=app.store.savePosition.bind(app.store);
+  app.store.savePosition=async(id,next)=>{
+   if(id==='aster'&&next.room==='square')throw Error('Synthetic checkpoint failure');
+   await savePosition(id,next);
+  };
+  try{
+   assert.equal((await move('aster',exit)).status,500);
+   assert.equal((await store.snapshot('aster')).position.room,'lodging');
+   assert.equal((await (await request('aster','snapshot')).json()).snapshot.position.room,'lodging');
+  }finally{app.store.savePosition=savePosition;}
+  assert.equal((await move('aster',exit)).status,200);
+  assert.deepEqual((await store.snapshot('aster')).position,exit);
+  assert.equal((await move('aster',FIRST_AID_CHECKPOINT)).status,409);
+  await walk('aster',PUMPWORKS_DOOR.point,'square');
+  assert.equal((await move('aster',{room:'pumpworks',position:PUMPWORKS_ENTRY})).status,200);
   const replay=await send('aster',strike);
   assert.equal(replay.ok,true);assert.equal(replay.replayed,true);
   assert.equal(replay.view.state.weaponPractice?.rod,2);
@@ -208,7 +240,6 @@ test('Shared Pumpworks verifies hits from its own room, feet, clock and encounte
   assert.equal(app.metrics.fieldErrors,0);
   const previousWorkshop=(await store.snapshot('aster')).workshop;
   await stream('aster');
-  feet.aster={...PUMPWORKS_SAFE_BENCH};
   assert.equal((await station('aster','start-forge')).ok,false);
   const forge=worlds.pumpworks.stops.find(stop=>stop.id==='pumpworks-forge')!;
   await walk('aster',forge.point);
@@ -407,4 +438,39 @@ test('Nearby inspection publishes only the equipped weapon across the distance b
   const packed=await until(observer.observed,frame=>wearing(frame));
   assert.deepEqual(packed.find(peer=>peer.id===owner)?.wornArmor,look.wornArmor);
  }finally{for(const controller of controllers)controller.abort();await app.close();await pool.end();}
+});
+
+test('A legacy dry-bench recovery remains in Pumpworks through wake and reload',
+ {skip:!target,timeout:12000},async()=>{
+ const pool=database(target),id='legacy-first-aid-fixture';
+ const app=createTownServer({pool,port:0,secret:'isolated-legacy-dry-bench-recovery-key',
+  fixtureResidents:[{id,name:'Legacy recovery'}]});
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  await pool.query('delete from ih2.players where id=$1',[id]);
+  await app.store.ensurePlayer(id,'Legacy recovery');
+  const before={room:'pumpworks',position:PUMPWORKS_SAFE_BENCH} as const;
+  await app.store.savePosition(id,before);
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,
+   {...freshPumpworks(),rod:'equipped',oatcake:'packed',satchel:'at-pump',health:0,recovering:true},
+  ]);
+  const base='http://127.0.0.1:'+await app.listen();
+  const headers={'X-IH2-Schema':TOWN_SCHEMA,Origin:base,'Content-Type':'application/json'};
+  const login=await fetch(base+'/api/town/login',{method:'POST',headers,body:JSON.stringify({fixtureId:id})});
+  assert.equal(login.status,200);
+  const Cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+  const field=await fetch(base+'/api/town/field',{headers:{...headers,Cookie}});
+  const observed=(await field.json()).view as SharedFieldView;
+  assert.deepEqual(observed.returnTo,before);
+  const woke=await fetch(base+'/api/town/field',{method:'POST',headers:{...headers,Cookie},body:JSON.stringify({
+   id:randomUUID(),kind:'station',action:'wake',revision:observed.state.revision,
+  })});
+  const result=await woke.json() as SharedFieldReply;
+  assert.equal(result.ok,true);
+  assert.equal(result.view.state.health,8);
+  assert.equal(result.view.returnTo,null);
+  assert.equal(result.view.state.satchelRecoverBy,undefined);
+  assert.deepEqual((await app.store.snapshot(id)).position,before);
+ }finally{await app.close();await pool.end();}
 });

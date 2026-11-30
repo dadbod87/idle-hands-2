@@ -31,7 +31,7 @@ export type TownSnapshot={sharedPumpworks?:true;collectorGaugeOwned?:true;archiv
 export type TownCommand=Record<string,unknown>&{kind:string;id?:string;expectedRevision?:number};
 export type TownHooks={onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onField?:(view:SharedFieldView)=>void;onDepths?:(view:LowerView)=>void;onConnection?:(state:string)=>void};
 type CommandOutcome={snapshot:TownSnapshot;message:string;ok:boolean;replayed:boolean;command:TownCommand;playerId:string;collection?:CollectionGrant};
-type Provenance={generation:number;epoch:number;playerId?:string};
+type Provenance={generation:number;epoch:number;playerId?:string;positionEpoch?:number};
 type TownRequestError=Error&{definite?:boolean;staleBoot?:boolean};
 const marker=(snapshot:TownSnapshot|null|undefined)=>typeof snapshot?.serverInstance==='string'&&snapshot.serverInstance.length>0?snapshot.serverInstance:null;
 export const PUBLIC_REFRESH_WINDOW_MS = 75;
@@ -53,6 +53,7 @@ export class TownClient {
  private offset=0;
  private generation=0;
  private bootEpoch=0;
+ private positionEpoch=0;
  private retiredBoots=new Set<string>();
  private recovery='';
  get recoveryNotice(){return this.recovery;}
@@ -107,9 +108,9 @@ export class TownClient {
   return result;
  }
  private obsolete(){return new DOMException('The practice resident changed; the old request was discarded.','AbortError');}
- private changeIdentity(){this.fieldView=null;this.fieldLoading=null;this.depthsView=null;this.generation++;this.identityAbort.abort();this.identityAbort=new AbortController();this.loading=null;this.refreshDirty=false;this.refreshRecovery=false;this.cancelPublicRefresh();this.cancelClock();this.cancelStreamRetry(true);this.events?.close();this.events=null;this.bootEpoch++;this.retiredBoots.clear();this.recovery='';}
+ private changeIdentity(){this.fieldView=null;this.fieldLoading=null;this.depthsView=null;this.generation++;this.identityAbort.abort();this.identityAbort=new AbortController();this.loading=null;this.refreshDirty=false;this.refreshRecovery=false;this.cancelPublicRefresh();this.cancelClock();this.cancelStreamRetry(true);this.events?.close();this.events=null;this.bootEpoch++;this.positionEpoch=0;this.retiredBoots.clear();this.recovery='';}
  private staleBoot():TownRequestError{return Object.assign(new Error('The service changed before this reply could be confirmed. Retry the same request to confirm it.'),{staleBoot:true});}
- private provenance(generation=this.generation,playerId=this.snapshot?.playerId):Provenance{return{generation,epoch:this.bootEpoch,playerId};}
+ private provenance(generation=this.generation,playerId=this.snapshot?.playerId):Provenance{return{generation,epoch:this.bootEpoch,playerId,positionEpoch:this.positionEpoch};}
  private validateReply(context:Provenance,snapshot?:TownSnapshot){
   if(context.generation!==this.generation)throw this.obsolete();
   if(snapshot&&context.playerId&&snapshot.playerId!==context.playerId)throw new Error('The town returned a different resident. Refresh before continuing.');
@@ -120,6 +121,15 @@ export class TownClient {
   // An old request cannot introduce a new process, even after its retired ID
   // leaves the bounded set. An explicit current-process reply is still useful.
   if(context.epoch!==this.bootEpoch&&(!incoming||incoming!==current))throw this.staleBoot();
+ }
+ private withPosition(snapshot:TownSnapshot,position:TownPosition):TownSnapshot{
+  const outside=(plot:TownPlot)=>{
+   if(plot.id===position.homePlotId)return plot;
+   const plate={...plot};
+   delete plate.keepsake;delete plate.wallDisplay;delete plate.windowsillPlant;delete plate.windowsillStriped;
+   return plate;
+  };
+  return {...snapshot,position,plot:snapshot.plot?outside(snapshot.plot):null,plots:snapshot.plots.map(outside)};
  }
  private accept(snapshot:TownSnapshot,context=this.provenance()){
   this.validateReply(context,snapshot);
@@ -145,12 +155,14 @@ export class TownClient {
   if(snapshot.housing&&!validPrivateHousing(snapshot.playerId,snapshot.workshop,snapshot.plot,snapshot.housing))throw Error('The housing record could not be confirmed. Reload; progress has not been replaced.');
   const previous=this.snapshot,incoming=marker(snapshot),old=marker(previous),changed=!!incoming&&incoming!==old;
   if(!changed&&previous?.playerId===snapshot.playerId&&(snapshot.serverTime<previous.serverTime||snapshot.workshop.revision<previous.workshop.revision))return previous;
+  if(!changed&&previous?.playerId===snapshot.playerId&&context.positionEpoch!==undefined&&context.positionEpoch!==this.positionEpoch)
+   snapshot=this.withPosition(snapshot,previous.position);
   if(!changed&&previous?.playerId===snapshot.playerId){const prior=previous.bridge,next=snapshot.bridge;if(prior.restored||prior.phase==='building'&&next.phase==='collecting'||next.contributed<prior.contributed)snapshot={...snapshot,bridge:prior,...(prior.restored?{projectJournal:previous.projectJournal}: {})};}
   if(!changed&&previous?.playerId===snapshot.playerId&&previous.noticeboard&&snapshot.noticeboard){const prior=previous.noticeboard,next=snapshot.noticeboard;if(prior.phase==='open'||next.credits<prior.credits||prior.phase==='installing'&&next.phase==='collecting')snapshot={...snapshot,noticeboard:prior};}
   if(!changed&&previous?.playerId===snapshot.playerId&&previous.cafe&&snapshot.cafe){const prior=previous.cafe,next=snapshot.cafe;if(next.credits<prior.credits||prior.readyAt!==null&&next.readyAt!==prior.readyAt||prior.phase==='open'&&next.phase!=='open')snapshot={...snapshot,cafe:prior};}
   let reconnect=false;
   if(changed){
-   this.fieldView=null;this.fieldLoading=null;this.depthsView=null;
+   this.fieldView=null;this.fieldLoading=null;this.depthsView=null;this.positionEpoch=0;
    if(old){this.retiredBoots.add(old);if(this.retiredBoots.size>16)this.retiredBoots.delete(this.retiredBoots.values().next().value!);}
    this.bootEpoch++;
    if(previous?.playerId===snapshot.playerId&&(snapshot.workshop.revision<previous.workshop.revision||snapshot.serverTime<previous.serverTime))this.recovery='The service recovered an earlier saved state. The confirmed town below may have older progress.';
@@ -184,6 +196,16 @@ export class TownClient {
   if(!this.fieldView||view.state?.revision!==this.fieldView.state.revision){
    if(!pumpworksRecordSchema.safeParse(view.state).success)throw new Error('The saved field record could not be confirmed.');
   }else view.state=this.fieldView.state;
+  if(view.returnTo){
+   const {room,position}=view.returnTo;
+   if(!view.state.recovering||(room!=='lodging'&&room!=='pumpworks')||
+      !Number.isFinite(position?.x)||!Number.isFinite(position?.y))throw Error('The field recovery position could not be confirmed.');
+   const previous=this.snapshot!.position;
+   if(previous.room!==room||previous.position.x!==position.x||previous.position.y!==position.y){
+    this.positionEpoch++;
+    this.snapshot=this.withPosition(this.snapshot!,view.returnTo);
+   }
+  }
   this.fieldView=view;
   this.hooks.onField?.(view);
   return view;
@@ -320,7 +342,17 @@ export class TownClient {
  saveMossbankSurvey(action:SurveyAction,expectedRevision:number,present:()=>boolean){
   return this.workshopOutcome(this.command({kind:'mossbank-survey',action,expectedRevision},present));
  }
- async movement(position:TownPosition){const generation=this.generation;const {data,context}=await this.request('movement',position,generation);if(data.snapshot)this.accept(data.snapshot,context);return data;}
+ async movement(position:TownPosition){
+  const generation=this.generation,fromFirstAid=this.snapshot?.position.room==='lodging';
+  const {data,context}=await this.request('movement',position,generation);
+  if(data.snapshot)this.accept(data.snapshot,context);
+  if(fromFirstAid&&context.positionEpoch===this.positionEpoch&&this.snapshot&&data.ok===true&&
+     position.room==='square'&&data.position?.room==='square'){
+   this.positionEpoch++;
+   this.snapshot=this.withPosition(this.snapshot,data.position);
+  }
+  return data;
+ }
  async wave(){const {data}=await this.request('wave',{});if(!activeWave(data.waveUntil,this.serverNow()))throw new Error('The wave has already passed.');return data.waveUntil;}
  async logout(){this.changeIdentity();await this.request('logout',{});this.close();this.snapshot=null;this.pending=null;}
  close(){this.closed=true;this.changeIdentity();}

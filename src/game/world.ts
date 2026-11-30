@@ -16,6 +16,9 @@ export type Point = { x: number; y: number };
 export type Stop = { id: string; name: string; point: Point; text: string; transition?: Room; arrival?: Point; doorArea?: [number, number, number, number] };
 export type World = { width: number; height: number; blocked: [number, number, number, number][]; stops: Stop[] };
 export const TILE = 32;
+export const WORKSHOP_FRONT={x:20,y:22} as const satisfies Point;
+export const SHARED_FIRST_AID_STOPS:readonly Stop[]=LODGING_ROOM.stops.map(stop=>
+ stop.id==='lodging-exit'?{...stop,arrival:WORKSHOP_FRONT,text:'Step out below the first-aid room.'}:stop);
 export const TRAIL_LANDMARK_IDS=['trailhead','old-sign','lookout'] as const;
 export const INKWOOD_GLASSHOUSE:Stop={
  id:'inkwood-glasshouse',name:'Inkwood Glasshouse',point:GLASSHOUSE_FRONT,transition:'glasshouse',arrival:GLASSHOUSE_ENTRY,doorArea:[12.75,2.3,4.5,3.7],
@@ -38,7 +41,7 @@ export const worlds: Record<Room, World> = {
       { id: 'scrap', name: 'Scrap depot', point: {x:21,y:30}, doorArea:[20.5,27.5,2,2], text: 'Rescued metal. Someone has already filed it under miscellaneous.' },
       { id: 'timber', name: 'Timber depot', point: {x:23,y:30}, doorArea:[22.5,27.5,2,2], text: 'Locally sourced. The source was a badly assembled shelf.' },
       { id: 'supplies', name: 'Supply depot', point: {x:25,y:30}, doorArea:[24.5,27.5,2,2], text: 'The essentials. In a box marked non-essential.' },
-      { id: 'workshop', name: 'Workshop', point: { x: 20, y: 22 }, transition: 'workshop', arrival: { x: 9, y: 11 }, doorArea: [19.25, 20, 1.5, 2.25], text: 'Your workshop. The desk is temporary. The paperwork is structural.' },
+      { id: 'workshop', name: 'Workshop', point: WORKSHOP_FRONT, transition: 'workshop', arrival: { x: 9, y: 11 }, doorArea: [19.25, 20, 1.5, 2.25], text: 'Your workshop. The desk is temporary. The paperwork is structural.' },
       { id: 'cafe', name: 'Café tasting counter', point: { x: 30, y: 22 }, doorArea:[30.25,20,1.5,2.25], text: 'An outside tasting counter. Offer one harvested radish; three tastings earn a teapot. The paperwork is on a four-hour schedule.' },
       {id:'home-front',name:'Housing Registry entrance',point:{x:30,y:35.5},doorArea:[29.25,34.75,1.5,2],text:'An earned home. Knock once; the paperwork stays outside.'},
       { id: 'plot', name: 'Housing Registry', point: { x: 30, y: 29 }, text: 'Claim a plot, upgrade a house and arrange its furnishings in shared practice. Your browser-only workshop stays saved separately.' },

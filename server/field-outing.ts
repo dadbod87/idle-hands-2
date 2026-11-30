@@ -1,7 +1,8 @@
+import {LODGING_BEDSIDE,LODGING_ROOM} from '../src/game/lodging.ts';
 import {randomUUID} from 'node:crypto';
 import {FieldStore,type FieldRecord,type FieldReceipt} from './field-store.ts';
 import type {TownPosition} from './live-store.ts';
-import type {SharedFieldAction,SharedFieldInput,SharedFieldReply,SharedFieldView} from '../src/game/shared-field.ts';
+import {FIRST_AID_CHECKPOINT,type FieldRecoveryCheckpoint,type SharedFieldAction,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../src/game/shared-field.ts';
 import {applyPumpworks,FIELD_HEALTH,type PumpworksAction,type PumpworksPlace} from '../src/game/pumpworks.ts';
 import {FORGE_STOP,PRACTICE_BELL,PUMPWORKS_ROOM,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
 import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,equippedFieldWeapon,FIELD_WEAPONS,ROD_SWEEP_MS,STAFF_PULSE_MS,
@@ -24,7 +25,7 @@ const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;pla
 };
 type Draw={view:BowDraw;receipt:Omit<FieldReceipt,'message'>};
 type Run={
- record:FieldRecord;inRoom:boolean;sequence:number;at:number;sentAt:number;
+ record:FieldRecord;inRoom:boolean;sequence:number;at:number;sentAt:number;recovery:FieldRecoveryCheckpoint|null;
  encounter:string|null;nextTurn:number;lastIntent?:{id:string;request:string;ok:boolean;message:string};
  hopper:SharedFieldView['hopper'];draw:Draw|null;impact:SharedFieldView['impact'];
  shot:SharedFieldView['shot'];sweep:SharedFieldView['sweep'];pulse:SharedFieldView['pulse'];
@@ -32,6 +33,10 @@ type Run={
 };
 const where=(input:SharedFieldAction,position:TownPosition):PumpworksPlace|null=>{
  if(typeof input==='object')return 'elsewhere';
+ if(input==='wake'&&position.room==='lodging'){
+  return distance(position.position,LODGING_BEDSIDE)<=1.4&&
+   clearSegment('lodging',position.position,LODGING_BEDSIDE,LODGING_ROOM)?'bed':null;
+ }
  const station=stationFor[input];
  if(!station)return 'elsewhere';
  const stop=PUMPWORKS_ROOM.stops.find(site=>site.id===station.id)!;
@@ -51,14 +56,16 @@ export class SharedField {
   let run=this.runs.get(id);
   if(!run){
    const record=await this.store.read(id);
-   run={record,inRoom:false,sequence:0,at:now,sentAt:0,encounter:null,nextTurn:1,hopper:freshHopper(),
+   const recovery=!record.state.recovering?null:position.room==='lodging'?FIRST_AID_CHECKPOINT:
+    position.room==='pumpworks'?{room:'pumpworks' as const,position:PUMPWORKS_SAFE_BENCH}:null;
+   run={record,recovery,inRoom:false,sequence:0,at:now,sentAt:0,encounter:null,nextTurn:1,hopper:freshHopper(),
     draw:null,impact:null,shot:null,sweep:null,pulse:null,practiceAt:0,message:''};
    // A restart can load the last confirmed health and marks. The old motion
    // and any unconfirmed shot belonged to the retired process.
    if(record.state.fight)await this.commit(id,run,'retreat','arena',now);
    this.runs.set(id,run);
   }
-  if(position.room==='pumpworks'&&!run.inRoom){
+  if(position.room==='pumpworks'&&!run.inRoom&&!run.record.state.recovering){
    run.inRoom=true;run.encounter=randomUUID();run.at=now;run.nextTurn=1;this.nextSequence(run);
   }
   return run;
@@ -76,7 +83,7 @@ export class SharedField {
    draw:run.draw?.view??null,impact:run.impact&&run.impact.until>now?run.impact:null,
    shot:run.shot&&run.shot.until>now?run.shot:null,sweep:run.sweep&&run.sweep.until>now?run.sweep:null,
    pulse:run.pulse&&run.pulse.until>now?run.pulse:null,
-   returnTo:run.inRoom&&run.record.state.recovering?PUMPWORKS_SAFE_BENCH:null,practiceReadyAt:run.practiceAt,message:run.message,
+   returnTo:run.recovery,practiceReadyAt:run.practiceAt,message:run.message,
   };
  }
  due(run:Run,now:number){
@@ -95,7 +102,12 @@ export class SharedField {
  }
  private async commit(id:string,run:Run,action:PumpworksAction,place:PumpworksPlace,now:number,receipt?:Omit<FieldReceipt,'message'>){
   const changed=await this.store.apply(id,run.record,action,place,now,receipt);
-  if(changed.ok){run.record=changed.record;run.message=changed.returnToBed?'First aid returned you to the dry bench. Recover there when ready.':changed.message;}
+  if(changed.ok){
+   run.record=changed.record;
+   run.message=changed.returnToBed?'First aid brought you to the workshop’s spare room. Get up when ready.':changed.message;
+   if(changed.returnToBed)run.recovery=FIRST_AID_CHECKPOINT;
+   else if(!run.record.state.recovering)run.recovery=null;
+  }
   return changed;
  }
  async tick(id:string,position:TownPosition,now:number){
@@ -123,7 +135,7 @@ export class SharedField {
       run.impact={kind:contact==='guard'?'blocked':'damage',point,until:now+FIELD_IMPACT_MS};
       run.draw=null;
      }
-     if(decided.ok&&decided.returnToBed){this.reset(run,now,true);return run;}
+     if(decided.ok&&decided.returnToBed){this.reset(run,now,false);return run;}
     }
     run.hopper=next.motion;
    }
@@ -187,10 +199,10 @@ export class SharedField {
   if(input.kind==='station'){
    const place=where(input.action,position);
    if(!place)return reply(false,'Walk to the marked station first.');
-   if(input.action==='wake'&&position.room!=='pumpworks')return reply(false,'Return to the first-aid bench.');
+   if(run.record.state.recovering&&input.action!=='wake')return reply(false,'Get up before using another station.');
    const result=await this.commit(id,run,input.action,place,now,receipt);
    if(result.ok&&(input.action==='wake'||input.action==='rest'||input.action==='rematch')){
-    const message=run.message;this.reset(run,now,true);run.message=message;
+    const message=run.message;this.reset(run,now,position.room==='pumpworks');run.message=message;
    }
    return reply(result.ok,result.message);
   }

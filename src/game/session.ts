@@ -2,13 +2,12 @@ import {DEPTHS_HATCH, START, LOWER_START, isLowerRoom} from './lower-pumpworks-r
 import {MOSSBANK_VALLEY_ROAD,VALLEY_ENTRY} from './hidden-valley-room.ts';
 import {SEWING_TABLE} from './tailoring.ts';
 import {MOSSBANK_ENTRY,MOSSBANK_STOPS} from './mossbank-room.ts';
-import {practiceRoom} from './world.ts';
 import {PUMPWORKS_ENTRY} from './pumpworks-room.ts';
 import {WINDOWSILL_STOP} from './home-windowsill.ts';
 import {GLASSHOUSE_ENTRY} from './glasshouse-room.ts';
 import { HOME_KEEPSAKES, NATURALIST_KEEPSAKE, type HomeKeepsake } from './home-keepsake.ts';
 import { WORKSHOP_PRINT_STOP } from './workshop-print.ts';
-import { TILE, worlds, canStand, clearSegment, routeTo, type Room, type Point, type Stop,type World } from './world.ts';
+import { SHARED_FIRST_AID_STOPS,TILE,practiceRoom,worlds, canStand, clearSegment, routeTo, type Room, type Point, type Stop,type World } from './world.ts';
 import { LODGING_BEDSIDE, LODGING_FRONT, squareWithLodging } from './lodging.ts';
 
 export type SavedPosition = { version: 1; room: Room; position: Point };
@@ -38,7 +37,7 @@ export class Session {
   sharedPumpworks=false;
   private readonly sharedFieldStops = [...worlds.pumpworks.stops,DEPTHS_HATCH];
   private permitsPracticeRoom(room:Room){
-    return isLowerRoom(room) ? this.sharedPumpworks : this.hasLodging || room==='pumpworks'&&this.sharedPumpworks;
+    return isLowerRoom(room) ? this.sharedPumpworks : this.hasLodging || (room==='pumpworks'||room==='lodging')&&this.sharedPumpworks;
   }
   get hasLodging(): boolean { return !!this.squareLayout; }
   private roomGeometry(room: Room = this.room): World | undefined {
@@ -67,6 +66,7 @@ export class Session {
     if(this.room==='workshop')return this.workshopStops;
     if(this.room==='mossbank'&&this.hasLodging)return this.mossbankLocalStops;
     if(this.room==='home'||this.room==='home-expanded')return this.homeStops[this.room];
+    if(this.room==='lodging'&&!this.hasLodging&&this.sharedPumpworks)return SHARED_FIRST_AID_STOPS;
     if(this.room==='pumpworks'&&this.sharedPumpworks)return this.sharedFieldStops;
     return worlds[this.room].stops;
   }

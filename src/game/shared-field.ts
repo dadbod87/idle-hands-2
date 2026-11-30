@@ -3,6 +3,7 @@ import {VEST_FINISHES} from './field-appearance.ts';
 import type {BowDraw,BowTrace,RodSweep,StaffPulse} from './field-weapons.ts';
 import type {FieldImpact,HopperMotion} from './pumpworks-chase.ts';
 import type {PumpworksState} from './pumpworks.ts';
+import {LODGING_BEDSIDE} from './lodging.ts';
 import type {Point} from './world.ts';
 
 const id=z.uuid();
@@ -20,11 +21,13 @@ export const sharedFieldInputSchema=z.discriminatedUnion('kind',[
 ]);
 export type SharedFieldInput=z.infer<typeof sharedFieldInputSchema>;
 export type SharedFieldAction=Extract<SharedFieldInput,{kind:'station'}>['action'];
+export type FieldRecoveryCheckpoint={room:'lodging'|'pumpworks';position:Point};
+export const FIRST_AID_CHECKPOINT={room:'lodging',position:LODGING_BEDSIDE} as const satisfies FieldRecoveryCheckpoint;
 export type SharedFieldView={
  playerId:string; serverInstance:string; sequence:number; serverAt:number;
  inRoom:boolean; state:PumpworksState; encounter:string|null; nextTurn:number;
  hopper:HopperMotion; draw:BowDraw|null; impact:FieldImpact|null;
  shot:BowTrace|null; sweep:RodSweep|null; pulse:StaffPulse|null;
- returnTo:Point|null; practiceReadyAt:number; message:string;
+ returnTo:FieldRecoveryCheckpoint|null; practiceReadyAt:number; message:string;
 };
 export type SharedFieldReply={ok:boolean;replayed?:true;message:string;view:SharedFieldView};

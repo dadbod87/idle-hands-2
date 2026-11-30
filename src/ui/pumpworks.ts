@@ -468,7 +468,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  }
 
  function show(place:PumpworksPlace){
-  const title=titles[place];
+  const title=place==='bed'&&remote?'First-aid bed':titles[place];
   if(!title||!host.atStation(place))return;
   host.open(title);
   const panel=document.createElement('section');
@@ -596,7 +596,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    }else if(place==='bench'||place==='bed'){
     panel.append(meter('Your health',state.health,FIELD_HEALTH));
     if(state.recovering){
-     panel.append(paragraph(remote?'First aid brought you to the dry bench. Recover here before walking back.':'You’re back in Ledgerwick. Get up when you’re ready.'));
+     panel.append(paragraph(remote?(place==='bed'?'You’re in the workshop’s spare room. Get up when you’re ready.':'First aid brought you to the dry bench. Recover here before walking back.'):'You’re back in Ledgerwick. Get up when you’re ready.'));
      add('Get up and recover','wake');
     }else if(place==='bench'&&state.reported&&state.cleared){
      panel.append(paragraph('Start at full health. Your inspection seal stays earned.'));

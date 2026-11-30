@@ -531,15 +531,21 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     page.on('request',request=>{
       if(request.method()==='POST'&&request.url().endsWith('/api/town/depths')&&request.postDataJSON()?.action==='strike')strikes++;
     });
-    const resetProbe=await button('Strike').evaluateHandle(control=>({seen:new Promise<void>(resolve=>{
+    const resetProbe=await button('Strike').evaluateHandle(control=>({seen:new Promise<LowerView['impact']|undefined>(resolve=>{
+      const section=control.closest('#depths-controls')!;
+      const brace=section.querySelector<HTMLButtonElement>('button[aria-keyshortcuts=Shift]')!;
       const watch=new MutationObserver(()=>{
-        if(!control.hasAttribute('data-weapon-resetting'))return;
+        // A live frame can arrive before the original reply. Wait until Brace
+        // is usable, so the normal pending guard alone cannot pass the check.
+        if(!control.hasAttribute('data-weapon-resetting')||brace.disabled)return;
         watch.disconnect();
+        if(!(control as HTMLButtonElement).disabled){resolve(undefined);return;}
+        const impact=(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths()?.impact;
         control.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
         document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true,cancelable:true}));
-        resolve();
+        resolve(impact);
       });
-      watch.observe(control,{attributes:true,attributeFilter:['data-weapon-resetting']});
+      watch.observe(section,{subtree:true,attributes:true,attributeFilter:['data-weapon-resetting','disabled']});
     })}));
     await button('Strike').evaluate(control=>{
       const options={bubbles:true,cancelable:true,pointerId:11,pointerType:'touch',isPrimary:false};
@@ -547,9 +553,9 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
       control.dispatchEvent(new PointerEvent('click',options));
     });
     await expect.poll(async()=>(await view(page))?.enemy?.health,{intervals:[30]}).toBe(2);
-    await resetProbe.evaluate(result=>result.seen);
+    const impact=await resetProbe.evaluate(result=>result.seen);
     await resetProbe.dispose();
-    await expect.poll(async()=>(await view(page))?.impact,{intervals:[25]}).toMatchObject({kind:'strike',weapon:'blade'});
+    expect(impact).toMatchObject({kind:'strike',weapon:'blade'});
     await page.screenshot({path:info.outputPath('clearing-blade-counter.png')});
     await expect(button('Strike')).toBeEnabled();
     expect(strikes).toBe(1);

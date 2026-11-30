@@ -1,3 +1,4 @@
+import {inspectBagItem} from './bag-ui.ts';
 import {test,expect,type Page} from '@playwright/test';
 
 type Pilot={
@@ -75,6 +76,7 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   try{
    await button(owner,'Open Bag').click();
    await expect(owner.locator('#panel-body')).toHaveAttribute('aria-busy','true');
+   await inspectBagItem(owner,'Riveted vest');
    await owner.getByRole('combobox',{name:'Riveted vest finish'}).selectOption('brass');
    await expect(saveFinish).toBeDisabled();
   }finally{release();await owner.unrouteAll({behavior:'wait'});}
@@ -112,9 +114,11 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
 
   await button(owner,'Bag').click();
   await button(owner,'Equipment').click();
+  await inspectBagItem(owner,'Sounding rod');
   await button(owner,'Pack sounding rod').click();
   await expect(outfit.locator('.resident-field-weapon')).toHaveCount(0);
   await expect(outfit).toContainText('Riveted survey vest · Brass plate');
+  await inspectBagItem(owner,'Riveted vest');
   await button(owner,'Pack riveted vest').click();
   await expect(outfit).not.toContainText('Riveted survey vest');
   await expect(outfit).toContainText('Gold edge');
@@ -147,6 +151,7 @@ test('The workshop coat is collected, styled under armor and shown to nearby res
   await own('Collect workshop coat').tap();
   await expect(owner.locator('.sewing-order')).toContainText('Tailoring · Rank 4');
   await expect(coatCard).toContainText('Reed · Packed');
+  await inspectBagItem(otherTab,'Workshop coat',true);
   await button(otherTab,'Style workshop coat').tap();
   const otherColor=otherTab.getByRole('combobox',{name:'Coat color',exact:true});
   await otherColor.selectOption('oxide');
@@ -188,6 +193,7 @@ test('The workshop coat is collected, styled under armor and shown to nearby res
   await expect.poll(()=>coat(owner)).toMatchObject({own:expect.stringMatching(/:plum$/)});
   await own('Bag').tap();
   await own('Equipment').tap();
+  await inspectBagItem(owner,'Workshop coat',true);
   await own('Style workshop coat').tap();
   await owner.setViewportSize({width:844,height:390});
   await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
@@ -198,8 +204,66 @@ test('The workshop coat is collected, styled under armor and shown to nearby res
   await owner.screenshot({path:info.outputPath('short-workshop-coat-fitting.png')});
   await own('Save coat').tap();
   await expect(owner.locator('.coat-fitting')).toContainText('Workshop coat packed.');
-  await expect(peer.locator('.resident-outfit')).not.toContainText('Workshop coat');
-  await expect(peer.locator('.resident-outfit')).toContainText('Padded vest');
+  const peerOutfit=peer.locator('.resident-outfit');
+  await expect(peerOutfit).not.toContainText('Workshop coat');
+  await expect(peerOutfit).toContainText('Padded vest');
+
+  await owner.setViewportSize({width:844,height:700});
+  await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  await own('Close panel').tap();
+  await own('Bag').tap();
+  await own('Equipment').tap();
+  await expect(owner.locator('#panel-body')).toHaveAttribute('aria-busy','false');
+  const packed=owner.getByRole('group',{name:'Packed items'});
+  const coatTile=own('Inspect Workshop coat');
+  const coatSlot=owner.locator('[data-bag-gear-slot=coat]');
+  const armorSlot=owner.locator('[data-bag-gear-slot=armor]');
+  const commands:unknown[]=[];
+  owner.on('request',request=>{
+   if(request.url().endsWith('/api/town/command')){
+    const command=request.postDataJSON();
+    if(command.kind==='tailoring')commands.push(command.action);
+   }
+  });
+  async function dropCoat(destination:typeof coatSlot,valid:boolean){
+   await coatTile.scrollIntoViewIfNeeded();
+   await destination.scrollIntoViewIfNeeded();
+   const from=(await coatTile.boundingBox())!,to=(await destination.boundingBox())!;
+   await owner.mouse.move(from.x+from.width/2,from.y+from.height/2);
+   await owner.mouse.down();
+   await owner.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:8});
+   if(valid)await expect(destination).toHaveAttribute('data-bag-drop-over','');
+   else await expect(destination).not.toHaveAttribute('data-bag-drop-over','');
+   await owner.mouse.up();
+  }
+  await dropCoat(armorSlot,false);
+  await expect(packed.getByRole('button',{name:'Inspect Workshop coat'})).toBeVisible();
+  expect(commands).toEqual([]);
+  let releaseFit!:()=>void;
+  const fittingSave=new Promise<void>(resolve=>{releaseFit=resolve;});
+  const commandPath='**/api/town/command';
+  await owner.route(commandPath,async route=>{
+   const input=route.request().postDataJSON();
+   if(input.kind==='tailoring'&&input.action?.kind==='style-coat'&&input.action.wear)await fittingSave;
+   await route.continue();
+  });
+  try{
+   await dropCoat(coatSlot,true);
+   await expect(packed.getByRole('button',{name:'Inspect Workshop coat'})).toBeVisible();
+   await expect(owner.locator('[data-workshop-coat-bag] .bag-equip-notice')).toHaveText('Saving outfit…');
+   await expect(peerOutfit).not.toContainText('Workshop coat');
+  }finally{releaseFit();await owner.unrouteAll({behavior:'wait'});}
+  await expect(coatSlot.getByRole('button',{name:'Inspect Workshop coat'})).toBeVisible();
+  await expect(peerOutfit).toContainText('Workshop coat · Ink plum');
+  await owner.screenshot({path:info.outputPath('connected-coat-slot.png')});
+  await inspectBagItem(owner,'Workshop coat',true);
+  await own('Pack workshop coat').press('Enter');
+  await expect(packed.getByRole('button',{name:'Inspect Workshop coat'})).toBeVisible();
+  await expect(peerOutfit).not.toContainText('Workshop coat');
+  expect(commands).toEqual([
+   {kind:'style-coat',dye:'plum',wear:true},
+   {kind:'style-coat',dye:'plum',wear:false},
+  ]);
  }finally{await ownerContext.close();await peerContext.close();}
 });
 

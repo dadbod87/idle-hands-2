@@ -1,3 +1,4 @@
+import {inspectBagItem} from './bag-ui.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
@@ -294,6 +295,7 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
    expect(earned?.staff).toBeUndefined();
    await press('Bag');
    await press('Equipment');
+   await inspectBagItem(page,'Sounding rod',shape.touch);
    const practiceCard=page.locator('[data-pump-bag=rod] .pump-weapon-skill');
    await expect(practiceCard).toContainText('Rodwork');
    await practiceCard.scrollIntoViewIfNeeded();
@@ -441,6 +443,7 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    const bow=page.locator('[data-pump-bag=bow]'),rod=page.locator('[data-pump-bag=rod]');
    const vest=page.locator('[data-pump-bag=vest]');
    await expect(vest).toContainText('Equipped · 1 Armor');
+   await inspectBagItem(page,'Padded vest',shape.touch);
    await activate(button('Pack padded vest'));
    await expect(vest).toContainText('Packed');
    await activate(button('Equip padded vest'));
@@ -451,13 +454,16 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
     await expect.poll(()=>item.locator('.bag-slot-art img').evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
    }
    await page.screenshot({path:output+'/field-bow-'+shape.name+'-bag.png'});
+   await inspectBagItem(page,'Sounding rod',shape.touch);
    await activate(button('Equip sounding rod'));
    await expect(bow).toContainText('Packed');
    await expect(rod).toContainText('Equipped');
+   await inspectBagItem(page,'Field bow',shape.touch);
    await activate(button('Equip field bow'));
    await expect(bow).toContainText('Equipped');
    await expect(rod).toContainText('Packed');
    await expect(vest).toContainText('Equipped');
+   await inspectBagItem(page,'Trail kerchief',shape.touch);
    const kerchief=page.locator('[data-field-kerchief]');
    const color=kerchief.getByLabel('Kerchief color');
    await color.selectOption('fern');
@@ -671,12 +677,14 @@ test('Dry-side forge finishes one independent order and the armor shows outside 
   await button('Bag').tap();
   await button('Equipment').tap();
   const padded=page.locator('[data-pump-bag=vest]'),riveted=page.locator('[data-pump-bag=riveted]');
+  await inspectBagItem(page,'Padded vest',true);
   await page.getByRole('combobox',{name:'Padded vest finish'}).selectOption('blackberry');
   await expect(padded.locator('img')).toHaveAttribute('src','/art/pumpworks/padded-vest-blackberry.svg');
   expect((await read(page))!.state.armorFinishes).toBeUndefined();
   await button('Save padded vest finish').tap();
   await expect(padded).toContainText('Armor finish saved.');
   await expect.poll(artwork).toBe('pumpworks-riveted-vest-poses');
+  await inspectBagItem(page,'Riveted vest',true);
   await page.getByRole('combobox',{name:'Riveted vest finish'}).selectOption('dusk');
   await button('Save riveted vest finish').tap();
   await expect(riveted).toContainText('Armor finish saved.');
@@ -684,6 +692,7 @@ test('Dry-side forge finishes one independent order and the armor shows outside 
   const armorFrame=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.fieldArmorFrame);
   await expect.poll(armorFrame).toMatchObject({width:64});
   expect(String((await armorFrame())?.name)).toMatch(/^[0-3]$/);
+  await inspectBagItem(page,'Trail kerchief',true);
   await page.getByLabel('Kerchief color').selectOption('fern');
   await page.getByLabel('Kerchief tie').selectOption('wrap');
   await button('Save kerchief').tap();
@@ -692,8 +701,10 @@ test('Dry-side forge finishes one independent order and the armor shows outside 
   await expect(outfit).toHaveAttribute('data-tie','wrap');
   await outfit.scrollIntoViewIfNeeded();
   await page.screenshot({path:output+'/vest-finish-outfit-short200.png'});
+  await inspectBagItem(page,'Padded vest',true);
   await button('Equip padded vest').tap();
   await expect.poll(artwork).toBe('pumpworks-padded-vest-blackberry-poses');
+  await inspectBagItem(page,'Riveted vest',true);
   await button('Equip riveted vest').tap();
   await expect.poll(artwork).toBe('pumpworks-riveted-vest-dusk-poses');
   await close(page).tap();
@@ -768,6 +779,7 @@ test('Condition marks distinguish a worn vest and clear after an actual loan exc
   await action(worn,'Bag').tap();
   await action(worn,'Equipment').tap();
   await expect(worn.locator('[data-pump-bag=vest]')).toContainText('Cushions one more hit.');
+  await inspectBagItem(worn,'Padded vest',true);
   await action(worn,'Pack padded vest').tap();
   await expect(worn.locator('[data-pump-bag=vest]')).toContainText('Packed');
   await close(worn).tap();
@@ -798,9 +810,8 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
  const errors:string[]=[];
  page.on('pageerror',error=>errors.push(error.message));
  const action=(name:string)=>page.getByRole('button',{name,exact:true});
- const weapons=page.locator('[data-pump-bag]');
- const first=weapons.filter({has:page.getByRole('heading',{name:'Sounding rod',exact:true})});
- const blade=weapons.filter({has:page.getByRole('heading',{name:'Clearing blade',exact:true})});
+ const first=page.locator('[data-pump-bag=rod]');
+ const blade=page.locator('[data-pump-bag=blade]');
  const values=(card:typeof first)=>card.locator('.weapon-facts dd');
  try{
   await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
@@ -809,6 +820,7 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await expect.poll(async()=>(await read(page))?.state?.training?.dexterity).toBe(2);
   await action('Bag').tap();
   await action('Equipment').tap();
+  await inspectBagItem(page,'Sounding rod',true);
   await expect(first.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
   await expect(values(first)).toHaveText(['1','5','1.95 tiles','0.41 s']);
   await expect(values(page.locator('[data-pump-bag=bow]'))).toHaveText(['1','4','3.6 tiles','0.74 s']);
@@ -819,6 +831,7 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await page.screenshot({path:info.outputPath('phone-weapon-stats.png')});
 
   await page.setViewportSize({width:1440,height:900});
+  await inspectBagItem(page,'Clearing blade',true);
   await blade.locator('.weapon-facts').scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('desktop-weapon-stats.png')});
   await page.setViewportSize({width:844,height:390});
@@ -830,6 +843,7 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await equip.press('Enter');
   await expect(action('Pack clearing blade')).toBeVisible();
   await expect(values(blade)).toHaveText(['2','3','1.35 tiles','0.36 s']);
+  await inspectBagItem(page,'Sounding rod',true);
   await expect(action('Equip sounding rod')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);

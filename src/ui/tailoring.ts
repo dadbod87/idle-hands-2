@@ -1,7 +1,8 @@
+import {showEquippedGear} from './bag-equipment-tray.ts';
 import {NOTICE_HANGING} from '../game/home-keepsake.ts';
 import {WORKSHOP_COAT_COST,WORKSHOP_COAT_DYES,WORKSHOP_COAT_MS,WORKSHOP_COAT_PALETTES,wornWorkshopCoat,validWorkshopCoatDye,type WorkshopCoatDye} from '../game/workshop-coat.ts';
 import {kerchiefDyePicker,kerchiefPreview,workshopCoatIcon,type OutfitLook} from './kerchief-preview.ts';
-import {NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_LABELS,ownsNoticeHanging,EDGING_COST,TAILOR_COST,TAILOR_MS,savedKerchiefDye,sewingJob,sewingReady,tailoringRank,type TailoringAction} from '../game/tailoring.ts';
+import {NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_LABELS,ownsNoticeHanging,EDGING_COST,TAILOR_COST,TAILOR_MS,savedKerchiefDye,sewingJob,sewingReady,tailoringRank,type Tailoring,type TailoringAction} from '../game/tailoring.ts';
 import {FINISHING_MS} from '../game/trade-practice.ts';
 import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,type KerchiefDye,type KerchiefTie,type WornArmor} from '../game/field-appearance.ts';
 import type {TownClient} from './town-client.ts';
@@ -175,25 +176,89 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
  tick();
 }
 
+function bindBagClothing(
+ card:HTMLElement,town:TownClient,name:string,
+ fit:(order:Tailoring|undefined|null)=>{worn:boolean;toggle:TailoringAction}|null,
+){
+ const player=town.snapshot?.playerId;
+ const toggle=document.createElement('button');
+ const status=document.createElement('p');
+ toggle.type='button';
+ toggle.className='bag-equip-action';
+ toggle.dataset.bagEquipToggle='';
+ status.className='bag-equip-notice';
+ status.role='status';
+ card.append(toggle,status);
+ const present=()=>card.isConnected&&town.snapshot?.playerId===player;
+ let busy=false;
+ const render=()=>{
+  const current=town.snapshot?.playerId===player?fit(town.snapshot?.tailoring):null;
+  showEquippedGear(card,current?.worn===true);
+  if(card.dataset.bagEquipOwned!==String(!!current))card.dataset.bagEquipOwned=String(!!current);
+  toggle.hidden=!current;
+  toggle.disabled=busy||town.isSaving||town.retryAvailable||!current;
+  toggle.textContent=(current?.worn?'Pack ':'Wear ')+name;
+ };
+ toggle.onclick=async()=>{
+  const snapshot=town.snapshot;
+  if(!present()||!snapshot||busy||town.isSaving||town.retryAvailable)return;
+  const current=fit(snapshot.tailoring);
+  if(!current)return;
+  busy=true;
+  status.textContent='Saving outfit…';
+  render();
+  try{
+   const result=await town.saveTailoring(current.toggle,snapshot.workshop.revision,present);
+   if(present())status.textContent=result.message;
+  }catch(error){
+   if(present())status.textContent=error instanceof Error?error.message:'The outfit could not be confirmed.';
+  }finally{
+   busy=false;
+   if(present())render();
+  }
+ };
+ card.addEventListener('confirmed-bag-clothing',render);
+ render();
+}
+
 export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>void){
  const state=town.snapshot?.tailoring;
  if(!state||state.collectedAt===null)return;
- const card=document.createElement('li');card.className='bag-slot tailoring-bag';card.dataset.tailoringBag='';
+ const card=document.createElement('li');card.className='bag-slot tailoring-bag';card.dataset.tailoringBag='';card.dataset.bagEquipSlot='kerchief';
  const icon=document.createElement('div');icon.className='bag-slot-art';
  const preview=kerchiefPreview();preview.element.classList.add('sewing-preview');
- const dye=savedKerchiefDye(state);
- preview.paint(dye==='none'?'fern':dye,null,state.tie,'original',state.goldEdge===true);
  preview.element.setAttribute('aria-hidden','true');
  icon.append(preview.element);
  const title=document.createElement('h4');title.textContent='Trail kerchief';
  const status=document.createElement('p');status.className='bag-slot-detail';
- status.textContent=dye==='none'?'Undyed · Packed':KERCHIEF_COLORS[dye].label+(state.worn==='none'?' · Packed':' · Worn');
- if(state.goldEdge)status.textContent+=' · Gold edge';
  const button=document.createElement('button');button.type='button';button.className='bag-equip-action';button.textContent='Style kerchief';button.onclick=open;
  card.append(icon,title,status,button);
+ const owner=town.snapshot?.playerId;
+ let displayed='';
+ const paintKerchief=()=>{
+  const live=town.snapshot?.tailoring;
+  card.hidden=town.snapshot?.playerId!==owner||live?.collectedAt==null;
+  if(card.hidden||!live)return;
+  const dye=savedKerchiefDye(live);
+  const key=[dye,live.worn,live.tie,live.goldEdge].join(':');
+  if(key===displayed)return;
+  displayed=key;
+  preview.paint(dye==='none'?'fern':dye,null,live.tie,'original',live.goldEdge===true);
+  status.textContent=(dye==='none'?'Undyed · Packed':KERCHIEF_COLORS[dye].label+(live.worn==='none'?' · Packed':' · Worn'))+(live.goldEdge?' · Gold edge':'');
+ };
+ paintKerchief();
+ card.addEventListener('confirmed-bag-clothing',paintKerchief);
+ bindBagClothing(card,town,'trail kerchief',confirmed=>{
+  if(confirmed?.collectedAt==null)return null;
+  const dye=savedKerchiefDye(confirmed);
+  if(dye==='none')return null;
+  const worn=confirmed.worn!=='none';
+  return {worn,toggle:{kind:'wear',color:worn?'none':dye}};
+ });
  if(state.hanging?.collectedAt==null)return [card];
  const coatCard=document.createElement('li');
  coatCard.className='bag-slot tailoring-bag';
+ coatCard.dataset.bagEquipSlot='coat';
  coatCard.dataset.workshopCoatBag=town.snapshot?.playerId??'';
  const coatIcon=document.createElement('div');coatIcon.className='bag-slot-art';
  const coatTitle=document.createElement('h4');coatTitle.textContent='Workshop coat';
@@ -203,6 +268,10 @@ export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>voi
  coatButton.onclick=openCoat;
  coatCard.append(coatIcon,coatTitle,coatState,coatButton);
  paintWorkshopCoatBag(coatCard,town);
+ bindBagClothing(coatCard,town,'workshop coat',confirmed=>{
+  const coat=confirmed?.coat;
+  return coat?.collectedAt==null?null:{worn:coat.wear,toggle:{kind:'style-coat',dye:coat.dye,wear:!coat.wear}};
+ });
  return [card,coatCard];
 }
 
@@ -219,6 +288,7 @@ function paintWorkshopCoatBag(card:HTMLElement,town:TownClient){
 export function refreshWorkshopCoat(body:HTMLElement,town:TownClient){
  const card=body.querySelector<HTMLElement>('[data-workshop-coat-bag]');
  if(card)paintWorkshopCoatBag(card,town);
+ for(const clothing of body.querySelectorAll('[data-workshop-coat-bag],[data-tailoring-bag]'))clothing.dispatchEvent(new Event('confirmed-bag-clothing'));
  body.querySelector('.coat-fitting')?.dispatchEvent(new Event('confirmed-coat'));
 }
 

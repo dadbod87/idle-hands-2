@@ -1,3 +1,4 @@
+import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
 import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
 import {trainingHealth,weaponRecovery} from '../game/adventurer-attributes.ts';
@@ -696,6 +697,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const profile=EQUIPMENT[item],name=profile.name.toLowerCase();
    const equipped=(live:typeof state)=>item==='riveted'?live.forge?.phase==='equipped':live[item]==='equipped';
    const card=document.createElement('li');card.className='bag-slot';card.dataset.pumpBag=item;
+   card.dataset.bagEquipSlot=item==='vest'||item==='riveted'?'armor':'weapon';
    const artwork=document.createElement('div');artwork.className='bag-slot-art';
    const art=document.createElement('img');art.src=profile.art;art.alt='';art.width=64;art.height=64;
    const count=document.createElement('span');count.className='bag-stack-count';count.textContent='1';
@@ -715,6 +717,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    }
    const control=button('',()=>{});
    control.className='bag-equip-action';
+   control.dataset.bagEquipToggle='';
    card.append(artwork,title,detail,conditionDetail,...(item==='vest'?[]:[skill]),control,status);
    let shownPractice='';
    const paintPractice=()=>{
@@ -755,6 +758,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const live=current();
     if(!live)return;
     const worn=equipped(live);
+    showEquippedGear(card,worn);
     const condition=remote&&armor?(worn?host.lowerArmorCondition?.():undefined)??armorCondition(live.armorCondition,armor):null;
     detail.textContent=(worn?'Equipped':'Packed')+' · '+(condition?.current===0?'0 Armor':profile.description);
     conditionDetail.hidden=!condition;
@@ -841,20 +845,21 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    return card;
   });
   if(remote){
-   const card=document.createElement('li');card.className='bag-slot';card.dataset.pumpBag='lantern';
+   const card=document.createElement('li');card.className='bag-slot';card.dataset.pumpBag='lantern';card.dataset.bagEquipSlot='lantern';
    const art=document.createElement('div');art.className='bag-slot-art';
    const image=document.createElement('img');image.src=LANTERN_ICON;image.alt='';
    image.width=64;image.height=64;art.append(image);
    const title=document.createElement('h4');title.textContent=LANTERN_NAME;
    const detail=paragraph('');detail.className='bag-slot-detail';
    const status=paragraph('');status.className='bag-equip-notice';status.role='status';
-   const control=button('',()=>{});control.className='bag-equip-action';
+   const control=button('',()=>{});control.className='bag-equip-action';control.dataset.bagEquipToggle='';
    const paint=(message?:string)=>{
     const live=current();
     if(!live)return;
     card.hidden=!live.lantern||live.lantern.phase==='working';
     if(card.hidden)return;
     const equipped=live.lantern?.phase==='equipped',downstairs=remote.downstairs();
+    showEquippedGear(card,equipped);
     control.textContent=equipped?'Pack lantern':'Clip on lantern';
     control.disabled=downstairs||busy||!remote.ready()||!!live.fight||live.recovering;
     detail.textContent=(equipped?'Clipped on':'Packed')+(downstairs?' · Change at the upper landing.':' · Lights the Pumpworks floor.');

@@ -1,0 +1,262 @@
+import {bindBagDrag} from './bag-drag.ts';
+import type {BagItemPreview} from './bag-item-preview.ts';
+
+const GEAR_SLOTS={
+ weapon:'Weapon',
+ armor:'Armor',
+ headwear:'Headwear',
+ coat:'Coat',
+ kerchief:'Kerchief',
+ tool:'Tool',
+ lantern:'Lantern',
+} as const;
+type GearSlot=keyof typeof GEAR_SLOTS;
+
+type GearItem={
+ id:string;
+ card:HTMLElement;
+ picture:HTMLElement;
+ title:HTMLElement;
+ tile:HTMLButtonElement;
+ thumbnail:HTMLElement;
+ tileName:HTMLElement;
+ slot:GearSlot|undefined;
+ lastArt:string;
+};
+
+export function showEquippedGear(card:HTMLElement,worn:boolean){
+ const value=String(worn);
+ if(card.dataset.bagEquipped!==value)card.dataset.bagEquipped=value;
+}
+
+/** Display the confirmed loadout, while invoking the item’s existing equip control. */
+export class BagEquipmentTray {
+ readonly root=document.createElement('section');
+ private readonly packed=document.createElement('div');
+ private readonly rack=document.createElement('div');
+ private readonly packedGrid=document.createElement('div');
+ private readonly slots=new Map<GearSlot,HTMLElement>();
+ private readonly items:GearItem[]=[];
+ private readonly unbind:(()=>void)[]=[];
+ private readonly observer:MutationObserver;
+ private readonly reorderButton=document.createElement('button');
+ private readonly reorderStatus=document.createElement('p');
+ private readonly layoutKey:string;
+ private reorder=false;
+ private held:GearItem|null=null;
+ private inspected:GearItem|null=null;
+ private active=false;
+
+ constructor(bag:HTMLElement,cards:HTMLElement[],owner:string,private readonly previews:BagItemPreview){
+  this.layoutKey='ih2:gear-layout:v1:'+owner;
+  this.root.className='bag-gear-tray';
+  this.root.hidden=true;
+  this.rack.className='bag-gear-rack';
+  this.rack.role='group';
+  this.rack.setAttribute('aria-label','Equipped items');
+  this.packed.className='bag-gear-packed';
+  this.packed.role='group';
+  this.packed.setAttribute('aria-label','Packed items');
+
+  const packedHeading=document.createElement('h4');
+  packedHeading.textContent='In the bag';
+  const packedTop=document.createElement('div');
+  packedTop.className='bag-gear-packed-top';
+  this.reorderButton.type='button';
+  this.reorderButton.className='bag-gear-reorder';
+  this.reorderButton.onclick=()=>this.setReorder(!this.reorder);
+  this.reorderStatus.className='bag-gear-reorder-status';
+  this.reorderStatus.setAttribute('role','status');
+  packedTop.append(packedHeading,this.reorderButton);
+  this.packedGrid.className='bag-gear-grid';
+  this.packed.append(packedTop,this.reorderStatus,this.packedGrid);
+  this.root.append(this.rack,this.packed);
+
+  this.observer=new MutationObserver(()=>{if(this.active)this.paint();});
+  for(const card of cards){
+   const picture=card.querySelector<HTMLElement>('.bag-slot-art');
+   const title=card.querySelector<HTMLElement>('h4');
+   if(!picture||!title)continue;
+   const slot=card.dataset.bagEquipSlot as GearSlot|undefined;
+   const id=card.dataset.pumpBag?'field:'+card.dataset.pumpBag:
+    card.dataset.earnedHeadwear?'hat:'+card.dataset.earnedHeadwear:
+    card.dataset.bagItem?'tool:'+card.dataset.bagItem:
+    card.hasAttribute('data-workshop-coat-bag')?'coat':'kerchief';
+   const tile=document.createElement('button');
+   tile.type='button';
+   tile.className='bag-gear-tile';
+   tile.setAttribute('aria-expanded','false');
+   const thumbnail=document.createElement('div'),tileName=document.createElement('span');
+   thumbnail.className='bag-slot-art';
+   thumbnail.setAttribute('aria-hidden','true');
+   tile.append(thumbnail,tileName);
+   const item:GearItem={id,card,picture,title,tile,thumbnail,tileName,slot,lastArt:''};
+   previews.bind(tile,()=>{
+    const condition=card.querySelector('.pump-armor-condition:not([hidden]) span')?.textContent;
+    const summary=card.querySelector('.bag-slot-detail,p')?.textContent;
+    return {name:title.textContent??'',detail:condition??summary??''};
+   });
+   tile.onclick=()=>{
+    if(this.reorder&&this.isPacked(item)){
+     if(this.held&&this.held!==item)this.swap(this.held,item);
+     else this.selectMove(this.held===item?null:item);
+    }else this.inspect(this.inspected===item?null:item);
+   };
+   this.items.push(item);
+   this.packedGrid.append(tile);
+   if(slot)this.addRackSlot(slot);
+   this.unbind.push(bindBagDrag(bag,tile,thumbnail,(x,y)=>{
+    const destination=document.elementFromPoint(x,y);
+    const worn=card.dataset.bagEquipped==='true';
+    const over=destination?.closest('.bag-gear-tile');
+    const neighbor=!worn&&this.items.find(other=>other!==item&&other.tile===over&&this.isPacked(other));
+    if(neighbor)return {element:neighbor.tile,hint:'Drop to swap',accept:()=>this.swap(item,neighbor)};
+    const control=card.querySelector<HTMLButtonElement>('[data-bag-equip-toggle]');
+    if(this.reorder||bag.hasAttribute('data-bag-gear-blocked')||!control||control.disabled||control.hidden||card.hidden)return null;
+    const element=worn&&destination&&this.packed.contains(destination)?this.packed:
+     slot&&!worn&&destination?.closest('[data-bag-gear-slot="'+slot+'"]')===this.slots.get(slot)?this.slots.get(slot):null;
+    return element?{element,hint:worn?'Drop to pack':'Drop to equip',accept:()=>{
+     control.click();
+     this.inspect(item,false);
+    }}:null;
+   },()=>this.active&&this.owned(item)&&(!item.card.hidden)&&(this.isPacked(item)||!!card.querySelector('button[data-bag-equip-toggle]:enabled:not([hidden])'))));
+   this.observer.observe(card,{attributeFilter:['data-bag-equipped','data-bag-equip-owned','data-bag-inventory-owned','hidden']});
+   this.observer.observe(picture,{attributeFilter:['src','fill','style'],childList:true,subtree:true});
+   this.observer.observe(title,{childList:true});
+  }
+  this.restore();
+  this.setReorder(false);
+ }
+
+ open(active:boolean){
+  this.active=active;
+  this.root.hidden=!active;
+  if(!active){this.setReorder(false);return;}
+  this.paint();
+  const visible=this.items.filter(item=>!item.card.hidden);
+  if(!this.inspected&&visible.length===1)this.inspect(visible[0]!,false);
+ }
+
+ inspectCard(card:HTMLElement){
+  const item=this.items.find(entry=>entry.card===card);
+  if(item)this.inspect(item,false);
+ }
+
+ destroy(){
+  this.observer.disconnect();
+  for(const cancel of this.unbind)cancel();
+ }
+
+ private owned(item:GearItem){return item.card.dataset.bagInventoryOwned!=='false';}
+
+ private isPacked(item:GearItem){
+  return this.owned(item)&&!item.card.hidden&&item.card.dataset.bagEquipped!=='true';
+ }
+
+ private restore(){
+  try{
+   const saved:unknown=JSON.parse(localStorage.getItem(this.layoutKey)??'null');
+   if(!Array.isArray(saved))return;
+   const index=new Map(saved.filter((id):id is string=>typeof id==='string').map((id,order)=>[id,order]));
+   this.items.sort((left,right)=>(index.get(left.id)??Number.MAX_SAFE_INTEGER)-(index.get(right.id)??Number.MAX_SAFE_INTEGER));
+  }catch{/* Browser preference unavailable. */}
+ }
+
+ private setReorder(value:boolean){
+  this.reorder=value;
+  this.reorderButton.setAttribute('aria-pressed',String(value));
+  this.reorderButton.textContent=value?'Done moving gear':'Reorder gear';
+  this.reorderStatus.toggleAttribute('data-bag-order-instructions',value);
+  this.selectMove(null);
+ }
+
+ private selectMove(item:GearItem|null,message?:string){
+  this.held=item;
+  for(const entry of this.items)entry.tile.toggleAttribute('data-bag-gear-picked',entry===item);
+  this.reorderStatus.textContent=message??(item?'Pick where to put '+item.title.textContent+'.':'Pick an item, then its new spot.');
+ }
+
+ private swap(source:GearItem,target:GearItem){
+  if(!this.isPacked(source)||!this.isPacked(target))return;
+  const from=this.items.indexOf(source),to=this.items.indexOf(target);
+  [this.items[from],this.items[to]]=[target,source];
+  let message=source.title.textContent+' moved.';
+  try{localStorage.setItem(this.layoutKey,JSON.stringify(this.items.map(item=>item.id)));}
+  catch{message+=' This browser could not save the arrangement.';}
+  this.paint();
+  this.selectMove(null,message);
+  source.tile.focus({preventScroll:true});
+ }
+
+ private addRackSlot(slot:GearSlot){
+  if(this.slots.has(slot))return;
+  const socket=document.createElement('div');
+  const label=document.createElement('span');
+  label.className='bag-gear-kind';
+  label.textContent=GEAR_SLOTS[slot];
+  socket.className='bag-gear-socket';
+  socket.dataset.bagGearSlot=slot;
+  socket.append(label);
+  this.slots.set(slot,socket);
+  for(const kind of Object.keys(GEAR_SLOTS) as GearSlot[]){
+   const entry=this.slots.get(kind);
+   if(entry)this.rack.append(entry);
+  }
+ }
+
+ private inspect(item:GearItem|null, reveal=true){
+  this.previews.hide();
+  this.inspected=item;
+  for(const entry of this.items){
+   const open=entry===item;
+   entry.card.toggleAttribute('data-bag-gear-inspected',open);
+   entry.tile.setAttribute('aria-expanded',String(open));
+  }
+  if(item&&reveal)item.card.scrollIntoView({block:'nearest'});
+ }
+
+ private paint(){
+  for(const item of this.items){
+   const {card,picture,title,tile,thumbnail,tileName,slot}=item;
+   const worn=card.dataset.bagEquipped==='true'&&!card.hidden;
+   const host=worn&&slot?this.slots.get(slot):this.packedGrid;
+   if(host&&tile.parentElement!==host){
+    const focused=document.activeElement===tile;
+    host.append(tile);
+    if(focused)tile.focus({preventScroll:true});
+   }
+   if(tile.hidden!==card.hidden)tile.hidden=card.hidden;
+   tile.toggleAttribute('data-bag-gear-drag',this.owned(item)&&!card.hidden);
+   tile.toggleAttribute('data-bag-gear-unowned',!this.owned(item));
+   const key=picture.innerHTML+'\n'+title.textContent;
+   if(item.lastArt!==key){
+    item.lastArt=key;
+    const art=picture.cloneNode(true) as HTMLElement;
+    art.setAttribute('aria-hidden','true');
+    for(const child of art.querySelectorAll('[id]'))child.removeAttribute('id');
+    for(const image of art.querySelectorAll('img'))image.draggable=false;
+    tileName.textContent=title.textContent;
+    tile.setAttribute('aria-label','Inspect '+title.textContent);
+    thumbnail.replaceChildren(...art.childNodes);
+   }
+  }
+  const focused=document.activeElement;
+  let next=this.packedGrid.firstChild;
+  for(const {tile} of this.items){
+   if(tile.parentElement!==this.packedGrid)continue;
+   if(tile!==next)this.packedGrid.insertBefore(tile,next);
+   next=tile.nextSibling;
+  }
+  if(focused instanceof HTMLElement&&document.activeElement!==focused&&this.packedGrid.contains(focused))focused.focus({preventScroll:true});
+  const canReorder=this.items.filter(item=>this.isPacked(item)).length>=2;
+  this.reorderButton.hidden=!canReorder;
+  if(!canReorder&&this.reorder)this.setReorder(false);
+  else if(this.held&&!this.isPacked(this.held))this.selectMove(null);
+  for(const [slot,socket] of this.slots){
+   socket.hidden=!this.items.some(item=>item.slot===slot&&!item.card.hidden&&item.card.dataset.bagEquipOwned!=='false');
+   socket.toggleAttribute('data-slot-filled',!!socket.querySelector('button:not([hidden])'));
+  }
+  this.rack.hidden=![...this.slots.values()].some(socket=>!socket.hidden);
+  if(this.inspected?.card.hidden)this.inspect(null,false);
+ }
+}

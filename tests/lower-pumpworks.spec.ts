@@ -1,3 +1,4 @@
+import {inspectBagItem} from './bag-ui.ts';
 import {expect, test, type Page} from '@playwright/test';
 import type {LowerView} from '../src/game/lower-pumpworks.ts';
 import {COLLECTOR_SALVAGE_TRAY} from '../src/game/lower-pumpworks-room.ts';
@@ -492,6 +493,7 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     await tap('Close panel');
     await tap('Bag');
     await tap('Equipment');
+    await inspectBagItem(page,'Clearing blade',true);
     const blade=page.locator('[data-pump-bag=blade]');
     await expect(blade.locator('img')).toHaveAttribute('src','/art/pumpworks/clearing-blade.svg');
     await expect(blade.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);

@@ -1,3 +1,7 @@
+# November 30 — illustrated Bag loadout candidate
+
+Move items by their pictures and equip gear by dropping it into a compatible slot. Packed items stay together, and tapping an illustration opens its existing actions and details. Keep the original keyboard controls and ownership rules. [Tactile Bag handoff](idle-hands-2/handoffs/2026-11-30-tactile-bag.md)
+
 # November 30 — ring the Collector bell
 
 After claiming the Overdue Gauge, ring the bell near the Spillway for another private fight. Enter the chamber when ready. The original reward and weapon practice stay yours, and the rematch awards no duplicate prize. [Combined handoff](idle-hands-2/handoffs/2026-11-30-playable-expedition.md)

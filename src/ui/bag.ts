@@ -1,3 +1,6 @@
+import {bindBagDrag} from './bag-drag.ts';
+import {BagItemPreview} from './bag-item-preview.ts';
+import {BagEquipmentTray,showEquippedGear} from './bag-equipment-tray.ts';
 import {headwearName} from '../art/headwear.ts';
 import {INKWOOD_HOOD,CLERK_CAP,EARNED_HEADWEAR,ownsHeadwear,type EarnedHeadwear,type TownHeadwear} from '../game/earned-headwear.ts';
 import type {OrchardPantry} from '../game/orchard.ts';
@@ -16,7 +19,8 @@ type BagEquipmentActions={
 };
 
 const POCKET_LABELS:Record<BagGroup,string>={furniture:'Furniture',materials:'Materials',garden:'Garden',equipment:'Equipment'};
-const COUNT_KEYS:Record<BagGroup,string>={furniture:'Numbers show copies available to place.',materials:'Numbers show carried materials.',garden:'Numbers show kept items.',equipment:'Hand tool'};
+const SHORT_POCKETS:Record<BagGroup,string>={furniture:'Decor',materials:'Stock',garden:'Garden',equipment:'Gear'};
+const COUNT_KEYS:Record<BagGroup,string>={furniture:'Unplaced copies',materials:'Carried materials',garden:'Kept items',equipment:'Drag to equip. Tap for actions.'};
 
 /** Stable inventory slots. Arrangement is a browser preference, independent of carried items. */
 export class BagView {
@@ -27,6 +31,8 @@ export class BagView {
  private countKey=document.createElement('p');
  private appearance:HTMLElement|null=null;
  private readonly fieldGear?:HTMLElement[];
+ private readonly gearTray:BagEquipmentTray;
+ private readonly previews:BagItemPreview;
  private pocket:BagGroup='furniture';
  private headwearCards=new Map<EarnedHeadwear,{card:HTMLElement;title:HTMLElement;state:HTMLElement;wear:HTMLButtonElement;find:HTMLButtonElement;notice:HTMLElement}>();
  private townHeadwear?:TownHeadwear;
@@ -42,17 +48,36 @@ export class BagView {
  private editing=false;
  private selected:string|null=null;
  private dragged:string|null=null;
+ private readonly dragBindings:(()=>void)[]=[];
+ private readonly dragNotice=document.createElement('p');
+ private inspected:string|null=null;
 
  constructor(state:WorkshopState,private orchard?:()=>OrchardPantry|null,chooseFurniture?:(id:PropId)=>void,owner='local',equipment?:BagEquipmentActions){
   this.layoutKey='ih2:bag-layout:v1:'+owner;
   const stacks=bagStacks(state,{},this.orchard?.());
   this.items=new Map(stacks.map(stack=>[stack.id,stack]));
-  this.root.className='canvas-bag';this.root.setAttribute('aria-label','Your bag');
-  const heading=document.createElement('h3');heading.textContent='Your bag';
+  this.previews=new BagItemPreview(this.root);
+  this.root.className='canvas-bag';this.root.dataset.bagPocketView='furniture';this.root.setAttribute('aria-label','Your bag');
   this.countKey.className='bag-intro bag-count-key';this.countKey.id='bag-count-key';this.countKey.textContent=COUNT_KEYS.furniture;
   const filters=document.createElement('div');filters.className='bag-pockets';filters.setAttribute('role','group');filters.setAttribute('aria-label','Bag pockets');
-  for(const group of BAG_GROUPS){const button=document.createElement('button');button.type='button';button.textContent=POCKET_LABELS[group];button.dataset.bagPocket=group;button.setAttribute('aria-pressed',String(group==='furniture'));button.onclick=()=>this.openPocket(group);this.pockets.set(group,button);filters.append(button);}
+  for(const group of BAG_GROUPS){
+   const button=document.createElement('button');
+   button.type='button';
+   button.dataset.bagPocket=group;
+   button.setAttribute('aria-label',POCKET_LABELS[group]);
+   const wide=document.createElement('span'),short=document.createElement('span');
+   wide.className='bag-pocket-wide';
+   wide.textContent=POCKET_LABELS[group];
+   short.className='bag-pocket-short';
+   short.textContent=SHORT_POCKETS[group];
+   button.append(wide,short);
+   button.setAttribute('aria-pressed',String(group==='furniture'));
+   button.onclick=()=>this.openPocket(group);
+   this.pockets.set(group,button);
+   filters.append(button);
+  }
   this.status.className='bag-status';
+  this.status.setAttribute('role','status');
   const shortcuts=document.createElement('div');shortcuts.className='bag-shortcuts';for(const [label,selector]of [['Arrange furniture','select[aria-label="Furniture to place"]']]){const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.bagArrange='';button.onclick=()=>this.arrange();shortcuts.append(button);}
   this.orderButton.type='button';
   this.orderButton.textContent='Move stacks';
@@ -68,11 +93,40 @@ export class BagView {
   done.textContent='Done moving';
   done.onclick=()=>{this.setEditing(false);this.orderButton.focus();};
   this.orderBar.append(this.orderStatus,done);
-  this.root.append(heading,shortcuts,filters,this.countKey,this.status);
+  this.dragNotice.className='bag-drag-notice';
+  this.dragNotice.setAttribute('role','status');
+  this.root.append(filters,shortcuts,this.countKey,this.status,this.dragNotice);
   for(const group of BAG_GROUPS){const list=document.createElement('ul');list.className='bag-slots';list.setAttribute('aria-describedby',this.countKey.id);list.setAttribute('aria-label',POCKET_LABELS[group]);list.hidden=group!=='furniture';this.groups.set(group,list);this.root.append(list);}
   for(const stack of stacks){const card=document.createElement('li');card.className='bag-slot';card.dataset.bagItem=stack.id;
    const art=document.createElement('div');art.className='bag-slot-art';const image=document.createElement('img');image.alt='';image.width=64;image.height=64;image.loading='lazy';const fallback=document.createElement('span');fallback.className='bag-art-fallback';fallback.textContent='Item';fallback.hidden=true;image.onerror=()=>{image.hidden=true;fallback.hidden=false;};image.onload=()=>{image.hidden=false;fallback.hidden=true;};art.append(image,fallback);
    const name=document.createElement('h4');name.textContent=stack.name;const count=document.createElement('span');count.className='bag-stack-count';count.setAttribute('role','img');art.append(count);const detail=document.createElement('p');detail.className='bag-slot-detail';card.append(art,name,detail);
+   if(stack.group!=='equipment'){
+    const inspect=document.createElement('button');
+    inspect.type='button';
+    inspect.className='bag-item-handle';
+    inspect.setAttribute('aria-label','Inspect '+stack.name);
+    inspect.setAttribute('aria-expanded','false');
+    detail.id='bag-detail-'+stack.id;
+    detail.hidden=true;
+    inspect.setAttribute('aria-controls',detail.id);
+    count.id='bag-count-'+stack.id;
+    inspect.setAttribute('aria-describedby',count.id);
+    inspect.onclick=()=>this.inspect(this.inspected===stack.id?null:stack.id);
+    this.previews.bind(inspect,()=>{
+     const quantity=count.textContent??'';
+     const meaning=stack.group==='furniture'?'ready to place':stack.group==='materials'?'carried':'kept';
+     return {name:stack.name,detail:quantity==='?'?'Count pending':quantity+' '+meaning};
+    });
+    image.draggable=false;
+    art.replaceWith(inspect);
+    inspect.append(art);
+    this.dragBindings.push(bindBagDrag(this.root,inspect,art,(x,y)=>{
+     const target=document.elementFromPoint(x,y)?.closest<HTMLElement>('[data-bag-item]');
+     const to=target?.dataset.bagItem;
+     return target&&to&&this.root.contains(target)&&this.canSwap(stack.id,to)
+      ?{element:target,hint:'Drop to swap',accept:()=>this.swap(stack.id,to,inspect)}:null;
+    },()=>this.pocket===stack.group&&card.dataset.canDrag==='true'&&!this.editing));
+   }
    let choose:HTMLButtonElement|undefined;
    if(chooseFurniture&&stack.group==='furniture'){
     choose=document.createElement('button');
@@ -116,7 +170,9 @@ export class BagView {
    if(stack.group!=='equipment')card.append(move);
    if(stack.id==='saw'){
     detail.setAttribute('role','status');
+    card.dataset.bagEquipSlot='tool';
     this.equipAction.type='button';
+    this.equipAction.dataset.bagEquipToggle='';
     this.equipAction.className='bag-equip-action';
     this.equipAction.hidden=true;
     this.equipAction.onclick=()=>equipment?.equipSaw();
@@ -160,29 +216,44 @@ export class BagView {
    const action=document.createElement('button'),find=document.createElement('button'),notice=document.createElement('p');
    card.className='bag-appearance bag-earned-headwear';
    card.dataset.earnedHeadwear=item;
+   card.dataset.bagEquipSlot='headwear';
+   card.dataset.bagSingleInspector='';
+   const picture=document.createElement('div');
+   picture.className='bag-slot-art bag-headwear-art';
    icon.className='bag-headwear-icon';
+   icon.style.backgroundImage='url(/art/headwear/'+item+'.svg)';
    icon.setAttribute('aria-hidden','true');
+   picture.append(icon);
    card.hidden=true;
    title.textContent=headwearName[item];
    title.tabIndex=-1;
    state.setAttribute('role','status');
    action.type=find.type='button';
    action.className=find.className='bag-headwear-action';
+   action.dataset.bagEquipToggle='';
    action.onclick=()=>wear(action.dataset.worn==='true'?null:item);
    find.textContent=item===INKWOOD_HOOD?'Open trail journal':'Open Nella’s workshop';
    find.onclick=()=>{if(item===INKWOOD_HOOD)trail?.();else carpentry?.();};
    notice.setAttribute('role','status');
-   card.append(icon,title,state,action,find,notice);
+   card.append(picture,title,state,action,find,notice);
    this.root.append(card);
    this.headwearCards.set(item,{card,title,state,wear:action,find,notice});
   }
   this.restoreOrder();
   this.fieldGear=equipment?.fieldGear;
-  if(this.fieldGear)this.groups.get('equipment')!.prepend(...this.fieldGear);
+  const equipmentList=this.groups.get('equipment')!;
+  if(this.fieldGear)equipmentList.prepend(...this.fieldGear);
+  equipmentList.dataset.bagGearDetails='';
+  const movableGear=[...Array.from(equipmentList.children) as HTMLElement[],...Array.from(this.headwearCards.values(),entry=>entry.card)];
+  this.gearTray=new BagEquipmentTray(this.root,movableGear,owner,this.previews);
+  equipmentList.before(this.gearTray.root);
   const note=document.createElement('p');note.className='bag-note';note.textContent='Collect finished crafts to put them here. Inspecting never uses an item.';this.root.append(note,this.orderBar);this.root.addEventListener('focusin',this.focused);
  }
  openPocket(group:BagGroup,focus=false){
   this.pocket=group;
+  this.previews.hide();
+  this.root.dataset.bagPocketView=group;
+  this.inspect(null);
   for(const [item,{card}] of this.headwearCards)card.hidden=!this.showHeadwear(item);
   if(group==='equipment'&&this.editing)this.setEditing(false);
   else this.select(null);
@@ -190,6 +261,7 @@ export class BagView {
   this.countKey.textContent=COUNT_KEYS[group];
   for(const [id,list] of this.groups)list.hidden=id!==group;
   if(this.appearance)this.appearance.hidden=group!=='equipment';
+  this.gearTray.open(group==='equipment');
   for(const [id,button] of this.pockets)button.setAttribute('aria-pressed',String(id===group));
   if(focus)this.pockets.get(group)?.focus();
  }
@@ -199,6 +271,12 @@ export class BagView {
  }
 
  updateEquipment(saw:WorkshopState['carpentry']['saw'],blocked:boolean){
+  const card=this.slots.get('saw')!.card;
+  showEquippedGear(card,saw.equipped);
+  if(card.dataset.bagEquipOwned!==String(saw.owned)){
+   card.dataset.bagEquipOwned=String(saw.owned);
+   card.dataset.bagInventoryOwned=String(saw.owned);
+  }
   const label=saw.equipped?'Put away':'Equip saw';
   if(this.equipAction.textContent!==label)this.equipAction.textContent=label;
   if(this.equipAction.hidden===saw.owned)this.equipAction.hidden=!saw.owned;
@@ -218,6 +296,11 @@ export class BagView {
    if(card.hidden!==hidden)card.hidden=hidden;
    const owned=!!headwear&&ownsHeadwear(headwear,item);
    const worn=owned&&headwear?.worn===item;
+   showEquippedGear(card,worn);
+   if(card.dataset.bagEquipOwned!==String(owned)){
+    card.dataset.bagEquipOwned=String(owned);
+    card.dataset.bagInventoryOwned=String(owned);
+   }
    const unlock=item===INKWOOD_HOOD?'Record all three Inkwood discoveries to earn it.':'Record your first completed easel with Nella to earn it.';
    const text=worn?'Wearing · visible to nearby residents':owned?'Earned · put away':unlock;
    if(state.textContent!==text)state.textContent=text;
@@ -250,6 +333,7 @@ export class BagView {
 
  private setEditing(editing:boolean){
   this.editing=editing;
+  if(editing)this.inspect(null);
   this.dragged=null;
   this.orderButton.setAttribute('aria-pressed',String(editing));
   this.root.classList.toggle('bag-order-editing',editing);
@@ -272,11 +356,24 @@ export class BagView {
   }
  }
 
- private canSwap(from:string|null,to:string){
-  return this.editing&&from!==null&&from!==to&&this.items.get(from)?.group===this.items.get(to)?.group;
+ private inspect(id:string|null){
+  this.previews.hide();
+  this.inspected=id;
+  for(const [item,{card,detail}] of this.slots){
+   const handle=card.querySelector<HTMLButtonElement>('.bag-item-handle');
+   if(!handle)continue;
+   const open=id===item;
+   card.toggleAttribute('data-bag-item-inspected',open);
+   detail.hidden=!open;
+   handle.setAttribute('aria-expanded',String(open));
+  }
  }
 
- private swap(from:string,to:string){
+ private canSwap(from:string|null,to:string){
+  return from!==null&&from!==to&&this.items.get(from)?.group===this.items.get(to)?.group;
+ }
+
+ private swap(from:string,to:string,handle?:HTMLButtonElement){
   if(!this.canSwap(from,to))return;
   const source=this.slots.get(from)!;
   const target=this.slots.get(to)!;
@@ -292,22 +389,32 @@ export class BagView {
   try{localStorage.setItem(this.layoutKey,JSON.stringify(ids));}
   catch{message+=' This browser could not save the arrangement.';}
   this.select(null,message);
-  source.move.focus();
+  if(this.editing)source.move.focus();
+  else{
+   this.dragNotice.textContent=message;
+   handle?.focus({preventScroll:true});
+  }
  }
 
  arrange(selector='select[aria-label="Furniture to place"]'){const dialog=this.root.closest('dialog'),target=dialog?.querySelector<HTMLElement>(selector),header=dialog?.querySelector('header');if(dialog&&target&&header){const details=target.closest('details');if(details)details.open=true;target.focus({preventScroll:true});dialog.scrollTop+=target.getBoundingClientRect().top-header.getBoundingClientRect().bottom-12;}}
  focusFurniture(id:PropId){
   const slot=this.slots.get(id);
-  if(slot?.choose&&!slot.choose.hidden)this.focusCardAction(slot.card,slot.choose);
+  if(slot?.choose&&!slot.choose.hidden){
+   this.inspect(id);
+   this.focusCardAction(slot.card,slot.choose);
+  }
  }
  focusFieldGear(){
   const first=this.fieldGear?.[0];
   const action=first?.querySelector('button');
-  if(first&&action&&!action.disabled)this.focusCardAction(first,action);
+  if(first&&action&&!action.disabled){this.gearTray.inspectCard(first);this.focusCardAction(first,action);}
  }
  focusHeadwear(item:EarnedHeadwear){
   const entry=this.headwearCards.get(item);
-  if(entry&&!entry.card.hidden)this.focusCardAction(entry.card,entry.title);
+  if(entry&&!entry.card.hidden){
+   this.gearTray.inspectCard(entry.card);
+   this.focusCardAction(entry.card,entry.title);
+  }
  }
  private focusCardAction(card:HTMLElement,action:HTMLElement){
   const dialog=this.root.closest('dialog'),header=dialog?.querySelector('header');
@@ -318,8 +425,10 @@ export class BagView {
   dialog.scrollTop+=target.getBoundingClientRect().top-header.getBoundingClientRect().bottom-12;
  }
  private focused=(event:FocusEvent)=>{const t=event.target;if(!(t instanceof HTMLElement)||!t.matches(':focus-visible'))return;const dialog=this.root.closest('dialog'),header=dialog?.querySelector('header');if(!dialog||!header)return;const b=t.getBoundingClientRect(),h=header.getBoundingClientRect(),d=dialog.getBoundingClientRect();if(b.top<h.bottom+8||b.bottom>d.bottom-8)dialog.scrollTop+=b.top-h.bottom-8;};
- update(state:WorkshopState,elsewhere:Partial<Record<PropId,number>>,confirmation:string){
+ update(state:WorkshopState,elsewhere:Partial<Record<PropId,number>>,confirmation:string,needsAttention:boolean){
   if(this.status.textContent!==confirmation)this.status.textContent=confirmation;
+  if(this.status.dataset.bagAttention!==String(needsAttention))this.status.dataset.bagAttention=String(needsAttention);
+  this.root.toggleAttribute('data-bag-gear-blocked',needsAttention);
   for(const item of bagStacks(state,elsewhere,this.orchard?.())){
    const slot=this.slots.get(item.id)!;
    const count=item.quantity===null?'?':String(item.quantity);
@@ -331,6 +440,8 @@ export class BagView {
    if(slot.count.textContent!==count)slot.count.textContent=count;
    if(slot.count.getAttribute('aria-label')!==label)slot.count.setAttribute('aria-label',label);
    if(slot.card.dataset.empty!==empty)slot.card.dataset.empty=empty;
+   const canDrag=String((item.quantity??0)>0);
+   if(slot.card.dataset.canDrag!==canDrag)slot.card.dataset.canDrag=canDrag;
    if(slot.choose){
     const hidden=!item.quantity;
     if(slot.choose.hidden!==hidden)slot.choose.hidden=hidden;
@@ -338,6 +449,12 @@ export class BagView {
    if(slot.detail.textContent!==item.detail)slot.detail.textContent=item.detail;
    if(slot.image.getAttribute('src')!==item.icon)slot.image.src=item.icon;
   }
+  this.previews.refresh();
  }
- destroy(){this.root.removeEventListener('focusin',this.focused);}
+ destroy(){
+  this.root.removeEventListener('focusin',this.focused);
+  for(const unbind of this.dragBindings)unbind();
+  this.gearTray.destroy();
+  this.previews.destroy();
+ }
 }

@@ -254,13 +254,22 @@ export class WorkshopUI {
   activities.append(this.button('While work runs · town sketchbook',()=>this.showSketchbook(),'destination'));if(this.host.carpentry)activities.append(this.button('Pine workshop · tools, easels & hampers',()=>this.host.carpentry!()));if(this.host.garden)activities.append(this.button('While work runs · your allotment',()=>this.host.garden?.(),'destination'));b.append(activities);
   const rules=document.createElement('details'),rulesTitle=document.createElement('summary');rules.className='bench-rules';rulesTitle.textContent='How crafting works';rules.append(rulesTitle,this.p('Materials are spent when a job starts. Time is real, even while you are away. Finished work waits for you to collect it into your bag. Jobs never repeat automatically. Your first planter takes five seconds; later ones take eight hours.'),this.p('This bench is extremely optimistic.'));b.append(rules);this.notice();b.append(this.disclosure());this.updateClocks();
  };this.begin('Your work bench',render);}
- private toolSwitch(label:string,open:()=>void){const row=document.createElement('div');row.className='personal-tool-switch';const copy=this.p(label);row.append(copy,this.button(label==='Belongings'?'Open journal':'Open bag',()=>{open();this.host.body.closest('dialog')?.querySelector<HTMLButtonElement>('[aria-label="Close panel"]')?.focus({preventScroll:true});}));return row;}
+ private switchPersonalTool(open:()=>void){
+  open();
+  this.host.body.closest('dialog')?.querySelector<HTMLButtonElement>('[aria-label="Close panel"]')?.focus({preventScroll:true});
+ }
+ private toolSwitch(){
+  const row=document.createElement('div');
+  row.className='personal-tool-switch';
+  row.append(this.p('Notes & progress'),this.button('Open bag',()=>this.switchPersonalTool(()=>this.showInventory())));
+  return row;
+ }
  get clerkCapOwned(){return this.host.townHeadwear?.()?.clerkOwned===true;}
  showEquipment(backToWork?:()=>void){this.showInventory(false,undefined,{backToWork});}
  showFieldGear(){this.showInventory(false,undefined,{field:true});}
  showHeadwear(item:EarnedHeadwear){this.showInventory(false,undefined,{item});}
  showInventory(arrange=false,received?:PropId,equipment?:{backToWork?:()=>void;item?:EarnedHeadwear;field?:boolean}){const render=()=>{
-  const b=this.host.body;b.replaceChildren();b.closest('dialog')?.classList.add('notebook-dialog');b.append(this.toolSwitch('Belongings',()=>this.showJournal()));
+  const b=this.host.body;b.replaceChildren();b.closest('dialog')?.classList.add('notebook-dialog');
   const chooseFurniture=this.host.inside()?(id:PropId)=>{
    this.selected=id;
    select.value=id;
@@ -317,7 +326,7 @@ export class WorkshopUI {
   if(!this.host.inside())arrangement.append(this.p('Enter your workshop to arrange furniture.'));
   const select=document.createElement('select');select.setAttribute('aria-label','Furniture to place');
   for(const id of PROP_IDS){const opt=document.createElement('option');opt.value=id;opt.textContent=names[id];select.append(opt);}select.value=this.selected;select.onchange=()=>{this.selected=select.value;this.preview=null;this.renderPlacement();};arrangement.append(select);
-  const placement=document.createElement('div');placement.id='placement';arrangement.append(placement);b.append(arrangement);this.renderPlacement();this.notice();b.append(this.disclosure());this.updateClocks();
+  const placement=document.createElement('div');placement.id='placement';arrangement.append(placement);b.append(arrangement,this.button('Open journal',()=>this.switchPersonalTool(()=>this.showJournal())));this.renderPlacement();this.notice();b.append(this.disclosure());this.updateClocks();
  };this.begin('Bag',render);if(arrange)this.bag?.arrange();else if(received)this.bag?.focusFurniture(received);else if(equipment){this.bag?.openPocket('equipment',true);if(equipment.item)this.bag?.focusHeadwear(equipment.item);if(equipment.field)this.bag?.focusFieldGear();}}
  private prints?:WorkshopPrintControls;
  private firstRiverwalk(river:RiverSurvey|null|undefined){
@@ -325,7 +334,7 @@ export class WorkshopUI {
    &&this.state.stats.bridgeJobsStarted===0&&!!river&&!river.cast&&!river.recorded.length;
  }
  showJournal(print?:WorkshopPrint){const render=()=>{
-  const b=this.host.body;b.replaceChildren();b.closest('dialog')?.classList.add('notebook-dialog');b.append(this.toolSwitch('Notes & progress',()=>this.showInventory()));
+  const b=this.host.body;b.replaceChildren();b.closest('dialog')?.classList.add('notebook-dialog');b.append(this.toolSwitch());
   const chat=this.host.nearbyChat?.();
   if(chat)b.append(this.button('Nearby chat',chat,'destination'));
   const favors=this.host.supplyFavors?.();
@@ -553,7 +562,12 @@ export class WorkshopUI {
  private updateClocks(){
   if(this.host.readyWork)this.host.readyWork(this.hasReadyActivity(this.gardenClock()));
   const allocations=Object.fromEntries(PROP_IDS.map(id=>[id,this.remote?.allocatedElsewhere?.(id)??0]));
-  this.bag?.update(this.state,allocations,this.remote?(this.remoteBusy?'Checking town contents…':this.remoteError||this.remote.canRetry()?'Last confirmed contents · request unresolved.':'Confirmed town contents.'):this.localReadOnlyReason?'Kept save · read-only.':!this.saved?'Unsaved contents · keep this tab open.':!this.ownsSave?'Read-only contents · another tab may update them.':'Local contents · saved in this browser.');
+  if(this.bag){
+   const needsAttention=this.remote?!!(this.remoteBusy||this.remoteError||this.remote.canRetry()):!!this.localReadOnlyReason||!this.saved||!this.ownsSave;
+   const confirmation=this.remote?(this.remoteBusy?'Checking town contents…':needsAttention?'Last confirmed contents · request unresolved.':'Confirmed town contents.')
+    :this.localReadOnlyReason?'Kept save · read-only.':!this.saved?'Unsaved contents · keep this tab open.':!this.ownsSave?'Read-only contents · another tab may update them.':'Local contents · saved in this browser.';
+   this.bag.update(this.state,allocations,confirmation,needsAttention);
+  }
   this.notebook?.update(this.state,this.gardenClock());this.updateRecentNotes();if(!this.active)return;
   const placement=this.host.body.querySelector('#placement');
   if(placement)this.refreshPlacementControls(placement);
@@ -563,7 +577,7 @@ export class WorkshopUI {
    // a read refreshes; spending/placement panels still use the ordinary guards.
    const confirmedNotes=this.remote.hasSnapshot?.()===true&&!!this.notebook&&this.host.body.contains(this.notebook.root);
    this.host.body.setAttribute('aria-busy',String(this.remoteBusy&&!confirmedNotes));
-   this.host.body.querySelectorAll<HTMLButtonElement>('button:not(.remote-retry):not(.collection-control):not(.bag-equip-action):not(.bag-headwear-action)').forEach(button=>{if(blocked&&!confirmedNotes){if(button.dataset.remoteDisabled===undefined)button.dataset.remoteDisabled=String(button.disabled);button.disabled=true;}else if(button.dataset.remoteDisabled!==undefined){button.disabled=button.dataset.remoteDisabled==='true';delete button.dataset.remoteDisabled;}});
+   this.host.body.querySelectorAll<HTMLButtonElement>('button:not(.remote-retry):not(.collection-control):not(.bag-equip-action):not(.bag-headwear-action):not(.bag-gear-tile):not(.bag-item-handle)').forEach(button=>{if(blocked&&!confirmedNotes){if(button.dataset.remoteDisabled===undefined)button.dataset.remoteDisabled=String(button.disabled);button.disabled=true;}else if(button.dataset.remoteDisabled!==undefined){button.disabled=button.dataset.remoteDisabled==='true';delete button.dataset.remoteDisabled;}});
    if(confirmedNotes&&this.status&&!this.remoteError&&!this.remote.canRetry()){const message=pending?'Last confirmed work · update pending.':'Confirmed work notes.';if(this.status.textContent!==message)this.status.textContent=message;const retry=this.host.body.querySelector<HTMLButtonElement>('.remote-retry');if(retry){retry.hidden=true;retry.disabled=pending;}}else this.remoteNotice();
   }
   if(this.bag){

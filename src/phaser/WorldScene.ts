@@ -7,6 +7,7 @@ import type {LowerView} from '../game/lower-pumpworks.ts';
 import {GRAFT_IDS,type GraftId} from '../game/valley-graft.ts';
 import {orchardKeeperPose,ORCHARD_KEEPER_NAME} from '../game/valley-keeper.ts';
 import {equippedArmor} from '../game/pumpworks.ts';
+import {armorConditionLabel,type ArmorCondition} from '../game/armor-condition.ts';
 import {GRAFT_TREE_FEET,MOSSBANK_VALLEY_ROAD,VALLEY_STOPS,VALLEY_TREES,valleyFollow} from '../game/hidden-valley-room.ts';
 import {KERCHIEF_COLORS,validKerchief,type FieldKerchief,type KerchiefTie} from '../game/field-appearance.ts';
 import {SEWING_TABLE} from '../game/tailoring.ts';
@@ -642,6 +643,39 @@ export class WorldScene extends Phaser.Scene {
   private fieldStaff?:Phaser.GameObjects.Image;
   private fieldBlade?:Phaser.GameObjects.Image;
   private fieldVest?:Phaser.GameObjects.Image;
+  private vestWear?:Phaser.GameObjects.Graphics;
+  private vestWearKey='';
+  fieldArmorCondition?: (armor:FieldArmor)=>ArmorCondition|undefined;
+
+  private paintVestWear(facing:Facing,condition:ArmorCondition|undefined){
+    const vest=this.fieldVest;
+    const damage=condition?armorConditionLabel(condition):undefined;
+    if(!vest?.visible||(damage!=='Worn'&&damage!=='Broken')){
+      if(this.vestWear?.visible)this.vestWear.setVisible(false);
+      return;
+    }
+    const marks=this.vestWear??=this.add.graphics().setVisible(false);
+    const key=damage+':'+facing;
+    if(this.vestWearKey!==key){
+      this.vestWearKey=key;
+      marks.clear();
+      // Coordinates use the same 64 × 80 pose cell and anchor as the vest.
+      const side=facing==='east'||facing==='west';
+      const start=side?27:24;
+      const sign=facing==='west'?-1:1;
+      const coords=(u:number,v:number)=>new Phaser.Math.Vector2((sign===1?u:64-u)-vest.displayOriginX,v-vest.displayOriginY);
+      const main=damage==='Broken'
+        ?[coords(start,42),coords(start+7,47),coords(start+5,50),coords(start+12,54)]
+        :[coords(start+2,43),coords(start+8,47)];
+      const nick=[coords(start+3,50),coords(start+6,52)];
+      marks.lineStyle(damage==='Broken'?4:3,0x33392d,1).strokePoints(main).strokePoints(nick);
+      marks.lineStyle(1.35,0xf3e4b7,1).strokePoints(main).strokePoints(nick);
+    }
+    if(marks.x!==vest.x||marks.y!==vest.y)marks.setPosition(vest.x,vest.y);
+    if(marks.scaleX!==vest.scaleX||marks.scaleY!==vest.scaleY)marks.setScale(vest.scaleX,vest.scaleY);
+    if(marks.depth!==vest.depth+.025)marks.setDepth(vest.depth+.025);
+    if(!marks.visible)marks.setVisible(true);
+  }
   private requestedVestArt=new Set<string>();
 
   private drawFieldArmor(layer:Phaser.GameObjects.Image|undefined,armor:FieldArmor|null,finish:VestFinish|undefined,
@@ -1033,7 +1067,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;
-    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;
+    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.furnitureOccluders=[];
@@ -1595,6 +1629,7 @@ export class WorldScene extends Phaser.Scene {
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
     fieldArmorArt:this.fieldVest?.visible===true?this.fieldVest.texture.key:null,
+    fieldArmorWearArt:this.vestWear?.visible===true?this.vestWearKey:null,
     peerArmor:[...this.residentViews].flatMap(([id,view])=>view.armor?.visible?[{id,texture:view.armor.texture.key}]:[]),
     fieldArmorFrame:this.fieldVest?.visible===true?{name:this.fieldVest.frame.name,width:this.fieldVest.frame.width}:null,
     fieldEquipment:{vest:this.fieldVest?.visible===true,blade:this.fieldBlade?.visible===true,kerchief:this.fieldKerchief?.ink.visible===true?this.fieldKerchief.key:null},
@@ -1732,8 +1767,10 @@ export class WorldScene extends Phaser.Scene {
     this.localWorkshopCoat=this.drawWorkshopCoat(this.localWorkshopCoat,this.resting?undefined:this.workshopCoat,
       actionFacing??this.facing,x,y,rig,actionFacing?0:this.frame);
     const armor=!this.resting&&practiceGear?equippedArmor(practiceGear):null;
+    const armorFacing=actionFacing??this.facing;
     this.fieldVest=this.drawFieldArmor(this.fieldVest,armor,armor?practiceGear?.armorFinishes?.[armor]:undefined,
-      actionFacing??this.facing,x,y,rig,actionFacing?0:this.frame);
+      armorFacing,x,y,rig,actionFacing?0:this.frame);
+    this.paintVestWear(armorFacing,armor?this.fieldArmorCondition?.(armor):undefined);
     if(practiceGear){
       this.fieldKerchief=this.drawKerchief(this.fieldKerchief,this.resting?'none':practiceGear.kerchief,this.facing,x,y,rig,this.frame,practiceGear.kerchiefTie);
     }

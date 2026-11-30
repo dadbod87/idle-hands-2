@@ -1,3 +1,7 @@
+# November 30 — visible wear on field vests
+
+Use `feat/vest-wear-art` and the [vest wear handoff](handoffs/2026-11-30-vest-wear-art.md). This is the integrated expedition, coat, expanded-home, salvage and armor candidate. Keep saved previews and databases stopped and complete exact validation before acceptance.
+
 # November 30 — spare parts from Collector rematches
 
 Use `feat/collector-salvage` and the [salvage tray handoff](handoffs/2026-11-30-collector-salvage.md). The one-part tray gives a modest repeatable source for the Dry-side Forge. Keep saved previews and databases stopped and preserve exact integrated validation.

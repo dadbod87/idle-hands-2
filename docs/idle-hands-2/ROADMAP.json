@@ -4258,6 +4258,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-collector-salvage.md"],
       "progress_note": "A guarded native extension covers failed staging and pickup, a full Bag, maximum record revision, replay, cooldown and another eligible win. Connected browser checks use a synthetic resident with pending salvage."
+    },
+    {
+      "id": "IH2-222",
+      "title": "Show physical vest wear during connected play",
+      "status": "queued",
+      "owner_branch": "feat/vest-wear-art",
+      "goal": "Let a resident see their vest becoming worn or broken in the world.",
+      "depends_on": ["IH2-221"],
+      "acceptance": [
+        "Place distinct original wear and break marks on the four existing vest poses, including while walking.",
+        "Drive the art from the confirmed active condition. Remove damage marks after repair, exchange or packing.",
+        "Retain conspicuous textual condition information and confirm it in connected touch and desktop play."
+      ],
+      "exclusions": [
+        "No armor rules, purchases, other resident disclosures, saved-service restart or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-vest-wear-art.md"],
+      "progress_note": "The connected build draws a small owner-only broken tear or two worn scuffs. A narrow HUD and Equipment still show readable labels and exact remaining protection."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

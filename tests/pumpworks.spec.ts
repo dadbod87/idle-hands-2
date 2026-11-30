@@ -14,7 +14,7 @@ type Pilot={
  pumpworks():PumpworksState;
  pumpworksMotion():{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null};
  screenPoint(x:number,y:number):Point;
- metrics():{visual:{facing:string;fieldArmorArt?:string|null;fieldArmorFrame?:{name:string|number;width:number}|null;workshopPrint:string|null;fieldEquipment:{vest:boolean;kerchief:string|null;blade:boolean}}};
+ metrics():{visual:{facing:string;fieldArmorArt?:string|null;fieldArmorWearArt?:string|null;fieldArmorFrame?:{name:string|number;width:number}|null;workshopPrint:string|null;fieldEquipment:{vest:boolean;kerchief:string|null;blade:boolean}}};
 };
 const read=(page:Page)=>page.evaluate(()=>{
  const pilot=(window as Window&{__pilot?:Pilot}).__pilot;
@@ -744,4 +744,49 @@ test('Forge readiness lights Journal and updates its open entry without moving o
  await close(page).click();
  await button('Journal').click();
  await expect(journal).toHaveCount(0);
+});
+
+test('Condition marks distinguish a worn vest and clear after an actual loan exchange',async({browser},info)=>{
+ const phone=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const worn=await phone.newPage(),broken=await desktop.newPage();
+ const game=process.env.IH2_WEAR_TEST_GAME_URL??'http://127.0.0.1:4208';
+ const errors:string[]=[];
+ const action=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+ const mark=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.fieldArmorWearArt);
+ async function join(page:Page,resident:string){
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await action(page,resident).click();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+ }
+ try{
+  await join(worn,'Thread');
+  await expect.poll(()=>mark(worn)).toMatch(/^Worn:/);
+  await expect(worn.locator('#pump-controls .pump-condition')).toContainText('Worn');
+  await worn.screenshot({path:info.outputPath('phone-worn-vest.png')});
+  await action(worn,'Bag').tap();
+  await action(worn,'Equipment').tap();
+  await expect(worn.locator('[data-pump-bag=vest]')).toContainText('Cushions one more hit.');
+  await action(worn,'Pack padded vest').tap();
+  await expect(worn.locator('[data-pump-bag=vest]')).toContainText('Packed');
+  await close(worn).tap();
+  await expect.poll(()=>mark(worn)).toBeNull();
+
+  await join(broken,'Snap');
+  await expect.poll(()=>mark(broken)).toMatch(/^Broken:/);
+  await expect(broken.locator('#pump-controls .pump-condition')).toHaveText('Vest broken');
+  await broken.screenshot({path:info.outputPath('desktop-broken-vest.png')});
+  await action(broken,'Inspect Survey locker').click();
+  await action(broken,'Exchange broken loan vest').click();
+  await expect(broken.getByRole('dialog')).toContainText('Loan vest exchanged.');
+  await close(broken).click();
+  await expect.poll(()=>mark(broken)).toBeNull();
+  await expect(broken.locator('#pump-controls .pump-condition')).toHaveText('Vest 24/24');
+  await broken.screenshot({path:info.outputPath('desktop-restored-vest.png')});
+  expect(errors).toEqual([]);
+ }finally{
+  await phone.close();
+  await desktop.close();
+ }
 });

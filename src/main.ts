@@ -6,6 +6,7 @@ import {valleyCourtPhase} from './game/valley-court.ts';
 import {showValleyCourt} from './ui/valley-court.ts';
 import {trainingHealth} from './game/adventurer-attributes.ts';
 import {mountFieldTraining} from './ui/field-training.ts';
+import {armorCondition} from './game/armor-condition.ts';
 import {collectorSalvageRemaining, LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
 import {isFieldRoute, isLowerRoom, lowerTransitionLabel, COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
 import {setupDepths} from './ui/lower-pumpworks.ts';
@@ -741,6 +742,11 @@ const pumpworks=createPumpworks({
 }:undefined);
 scene.pumpworksState=pumpworks.current;
 scene.pumpworksEncounter=pumpworks.encounter;
+scene.fieldArmorCondition=armor=>{
+ if(!town)return;
+ if(isLowerRoom(session.room))return town.depthsView?.room===session.room?town.depthsView.armorCondition:undefined;
+ return town.fieldView?armorCondition(town.fieldView.state.armorCondition,armor):undefined;
+};
 window.addEventListener('keydown',event=>{
  if(!pumpworks||session.room!=='pumpworks'||!scene.roomReady||panel.open||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
  if(event.target instanceof HTMLElement&&event.target.closest('input,textarea,select,summary,[contenteditable]'))return;

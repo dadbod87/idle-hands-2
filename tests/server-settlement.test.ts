@@ -1,3 +1,5 @@
+import {MIGRATED_TOWN_TABLES} from '../tools/migrated-town-tables.ts';
+import {isDisposableNative,verifyDisposableNative} from './helpers/native-sql-scope.ts';
 import { expectedMigrationLedger } from './pg-fixture-tools.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +17,7 @@ if(target){
   const local=u.port==='55434'&&container==='idle-hands-2-cafe-candidate-pg';
   const ci=process.env.CI==='true'&&u.port==='5432'&&/^[a-f0-9]{12,64}$/.test(container);
   if(!['postgres:','postgresql:'].includes(u.protocol)||!['127.0.0.1','localhost'].includes(u.hostname)||
-    u.pathname!=='/ih2_test'||u.search||u.hash||(!local&&!ci)){
+    u.pathname!=='/ih2_test'||u.search||u.hash||(!local&&!ci&&!isDisposableNative(u))){
     throw Error('Opening tests require the explicit disposable ih2_test; protected55432 is refused.');
   }
 }
@@ -31,6 +33,7 @@ async function fixture(work:(f:Awaited<ReturnType<typeof setup>>)=>Promise<void>
 }
 async function setup(){
   const pool=database(target);let clock=Date.UTC(2026,10,18,12);
+  await verifyDisposableNative(pool,target,'ih2_test');
   await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
   const store=new TownStore(pool,{now:()=>clock});await store.ensurePlayer('aster','Aster');await store.ensurePlayer('bea','Bea');
   const ready=clock+24*3600_000,funded=ready-4*3600_000;
@@ -42,7 +45,7 @@ async function setup(){
   clock=ready-1;
   async function raw(){
     const names=(await pool.query("select tablename from pg_tables where schemaname='ih2' order by tablename")).rows.map(r=>String(r.tablename));
-    assert.equal(names.length,18);assert.ok(names.every(n=>/^[a-z_]+$/.test(n)));
+    assert.deepEqual(names,MIGRATED_TOWN_TABLES);
     const pairs=names.flatMap(n=>["'"+n+"'",`(select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text),'[]'::jsonb) from ih2."${n}" t)`]);
     pairs.push("'$migrations'","(select jsonb_agg(to_jsonb(m) order by version) from ih2_meta.migrations m)");
     const value=(await pool.query('select jsonb_build_object('+pairs.join(',')+') value')).rows[0].value as Record<string,any[]>;
@@ -69,7 +72,7 @@ test('current settlement: all three projects open at the exact deadline once acr
     for(const view of views)opened(view,f.ready);
     const after=await f.raw();assert.deepEqual(f.personal(after),f.personal(before));
     assert.equal(after.project_events.length,1);assert.equal(Number(after.cafe_project[0].opened_at),f.ready);
-    record({case:'exact-deadline-concurrency',snapshots:12,independentStores:2,noEarlyOpening:true,allThreeOpenedAtReady:true,oneHistoryEvent:true,allPersonalTablesAnd9MetadataExact:true});
+    record({case:'exact-deadline-concurrency',snapshots:12,independentStores:2,noEarlyOpening:true,allThreeOpenedAtReady:true,oneHistoryEvent:true,allPersonalTablesAndMigrationLedgerExact:true});
   });
 });
 

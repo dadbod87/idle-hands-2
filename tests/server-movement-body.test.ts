@@ -1,3 +1,4 @@
+import {isDisposableNative,verifyDisposableNative} from './helpers/native-sql-scope.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -15,7 +16,7 @@ if (target) {
   const local = u.port === '55434' && container === 'idle-hands-2-cafe-candidate-pg';
   const ci = process.env.CI === 'true' && u.port === '5432' && /^[a-f0-9]{12,64}$/.test(container);
   if (!['postgres:', 'postgresql:'].includes(u.protocol) || !['127.0.0.1', 'localhost'].includes(u.hostname) ||
-    u.pathname !== '/ih2_http_test' || u.search || u.hash || (!local && !ci)) {
+    u.pathname !== '/ih2_http_test' || u.search || u.hash || (!local && !ci && !isDisposableNative(u))) {
     throw Error('Movement body tests require the explicit dedicated HTTP fixture, never protected55432.');
   }
 }
@@ -38,6 +39,7 @@ async function fixture(work: (f: Awaited<ReturnType<typeof setup>>) => Promise<v
 }
 async function setup() {
   const pool = database(target); let clock = Date.UTC(2026, 10, 18, 12);
+  await verifyDisposableNative(pool,target,'ih2_http_test');
   await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade'); await migrate(pool);
   const app = createTownServer({pool, secret: 'isolated-movement-body-proof-key-124', now: () => clock, transportNow: () => clock, port: 0});
   const base = 'http://127.0.0.1:' + await app.listen();

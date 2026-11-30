@@ -4312,6 +4312,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-weapon-readout.md"],
       "progress_note": "The Bag compares each owned weapon and keeps the existing skill meter, equip action and one-weapon rule."
+    },
+    {
+      "id": "IH2-225",
+      "title": "Run more database checks locally on a disposable native fixture",
+      "status": "queued",
+      "owner_branch": "feat/disposable-server-checks",
+      "goal": "Keep effective local validation available with the saved services and Docker stopped.",
+      "depends_on": ["IH2-224"],
+      "acceptance": [
+        "Create and verify a dedicated PostgreSQL 16 fixture, run the supported suites once and keep exact source evidence.",
+        "Check every shipped durable table during both settlement and the browser conservation exercise.",
+        "Leave required hosted checks and their Docker-specific recovery coverage in place."
+      ],
+      "exclusions": [
+        "No changes to paid usage, billing, branch protection, repository visibility or saved services."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-disposable-server-checks.md"],
+      "progress_note": "The native runner covers the original supported suites plus current guestbook, keepsake authority, movement admission and settlement tests."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

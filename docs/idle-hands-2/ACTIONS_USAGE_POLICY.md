@@ -75,3 +75,7 @@ After main6cc2f96 group1cancelled twice at the unchanged20minute cap (second att
 ## November18 delayed PR event registration
 
 PR62was created19:49:37UTC, but its automatic workflow registered only19:51:01UTC. An inspected-empty-run manual dispatch raced that delayed event; cancel the duplicate promptly and retain its consumed26public job-minutes/partial evidence. For a newly created PR with no run visible, allow up to three minutes for registration with bounded spaced inspections before considering a manual exact-head full gate. Inspect again immediately before dispatch, record the reason, and check for a late duplicate. Never use an empty commit, repeated dispatch or premature rerun to probe registration. Existing exact-source/full-coverage/cap and paid-resource gates remain unchanged.
+
+## Native database checks with saved services stopped
+
+Use `bash tools/check-server-disposable.sh` for the supported connected database suites when PostgreSQL 16 tools are available locally. Set `IH2_NATIVE_PG_BIN` to the server binaries, with `IH2_NATIVE_PG_CLIENT_BIN` and `IH2_NATIVE_CREATEDB` when the client tools are installed separately. The script creates a private temporary fixture, rejects an occupied disposable port, uses a fresh password, verifies the guarded database boundary and shuts down its own process. It records the source commit and whether tracked files were clean. The native browser runner separately covers all three groups. The complete hosted database job, its container recovery proof and exact final PR and main gates remain required.

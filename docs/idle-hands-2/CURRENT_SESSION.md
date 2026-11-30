@@ -1,3 +1,7 @@
+# November 30 — consolidated candidate and local database checks
+
+Use `feat/disposable-server-checks` and the [local verification handoff](handoffs/2026-11-30-disposable-server-checks.md) for the newest integrated candidate. Keep saved previews and databases stopped and retain all exact hosted requirements through the existing PR queue.
+
 # November 30 — weapon comparisons in the Equipment Bag
 
 Use `feat/weapon-readout` and the [weapon readout handoff](handoffs/2026-11-30-weapon-readout.md). This combines the day's connected gameplay candidates, including the guestbook scope fixes. Keep saved previews and databases stopped and preserve exact integrated validation.

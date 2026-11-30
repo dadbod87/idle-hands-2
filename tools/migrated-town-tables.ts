@@ -1,0 +1,8 @@
+/** Shipped durable tables checked by settlement and conservation fixtures. */
+export const MIGRATED_TOWN_TABLES=[
+  'bridge','bridge_contributions','cafe_project','command_receipts','field_outings','garden_welcome',
+  'glasshouse_plants','glasshouse_project','glasshouse_reviews','housing_builds','housing_quotes',
+  'lower_pumpworks_outings','maintenance_events','maintenance_lessons','noticeboard','outings',
+  'players','plots','project_events','quest_awards','season_scores','snack_parcels',
+  'supply_favors','tailored_kerchiefs','trail_stamps','valley_court',
+] as const;

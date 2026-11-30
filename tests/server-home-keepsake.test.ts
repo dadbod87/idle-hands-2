@@ -1,3 +1,4 @@
+import {isDisposableNative,verifyDisposableNative} from './helpers/native-sql-scope.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { database, migrate } from '../server/db.ts';
@@ -14,13 +15,14 @@ if (target) {
  const isolatedCI = process.env.CI === 'true' && url.port === '5432'
   && /^[a-f0-9]{12,64}$/.test(process.env.IH2_PG_CONTAINER ?? '');
  const isolatedLocal = url.port === '55434' && process.env.IH2_PG_CONTAINER === 'idle-hands-2-cafe-candidate-pg';
- assert.ok(url.pathname === '/ih2_test' && (isolatedCI || isolatedLocal), 'Use the isolated disposable town database.');
+ assert.ok(url.pathname === '/ih2_test' && (isolatedCI || isolatedLocal || isDisposableNative(url)), 'Use the isolated disposable town database.');
 }
 
 for(const [variant,key] of [['naturalist','keepsake'],['woodland-certificate','wallDisplay']] as const)
 test('shared home '+variant+' requires earned ownership and projects only to its current visitors', { skip: !target, timeout: 25000 }, async () => {
  const pool = database(target);
  try {
+  await verifyDisposableNative(pool,target,'ih2_test');
   await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');
   await migrate(pool);
   const now = Date.UTC(2026, 10, 19, 22);

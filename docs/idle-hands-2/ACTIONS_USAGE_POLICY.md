@@ -47,6 +47,8 @@ As inspected November 13, sequel-ci.yml triggers on PRs targeting main, main pus
 
 Prioritize local-first batching and avoiding duplicate/transient reruns now. Browser-download caching, selective documentation checks and a narrower post-merge job are future optimizations to measure and review. They are NOT implemented or exemptions from today's required gates. Documentation path filters must not strand required checks or bypass code validation; any future change needs an explicit always-reported gate design and validation before adoption. Do not cache mutable test databases, credentials, sessions or signing keys.
 
+The November 23 [PR 109 gate](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583) used 51 aggregate job-minutes. Assigned browser cases occupied 43m 58s. Chromium and Ubuntu setup took 20–36 seconds per shard, and the four builds consumed 12 seconds total. Profile the longest browser files with the local summary before proposing changes. Those timings favor batching and investigating slow journey cases before adding a shared build or browser cache. The exact three groups and database gate still run on the standard hosted runner.
+
 The historical audit estimated 1,969 job-minutes across117 latest-attempt runs from November9–13. It is not an invoice or a current balance, and excludes reconciliation of other repositories, prior attempts and billing dates. See [usage audit](handoffs/2026-11-13-actions-usage.md). Emails, local tests and Codex usage are separate from hosted Actions minutes.
 
 ## Owner billing reference

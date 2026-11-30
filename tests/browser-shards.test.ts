@@ -1,8 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,mkdirSync,rmSync,symlinkSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {summarizeBrowserEvidence} from '../tools/summarize-browser-evidence.mjs';
 import {browserShards,nativeShardOutput} from '../tools/run-browser-shard.mjs';
 
 test('browser groups cover all files exactly once and retain the ordered real-town journey',()=>{
@@ -29,5 +30,35 @@ test('native shards reserve fresh output paths and refuse directories Playwright
   const alias=join(root,'run.cornerB');
   symlinkSync(run,alias);
   assert.throws(()=>nativeShardOutput('3',join(alias,'shard-3')),/fresh shard directory/);
+ }finally{rmSync(root,{force:true,recursive:true});}
+});
+
+
+test('evidence summaries account for duplicates, missing shards and retry time',()=>{
+ const root=mkdtempSync(join(tmpdir(),'ih2-browser-summary.'));
+ const groups={'1':['first.spec.ts'],'2':['second.spec.ts'],'3':['third.spec.ts']};
+ function write(shard:number,file:string,id:string,status='expected'){
+  writeFileSync(join(root,'shard-'+shard+'.json'),JSON.stringify({
+   stats:{duration:100,expected:status==='expected'?1:0,unexpected:0,flaky:status==='flaky'?1:0,skipped:0},
+   errors:[],suites:[{suites:[{specs:[{file,id,tests:[{
+    projectId:'chromium',status,results:[{duration:30},{duration:20}],
+   }]}]}]}],
+  }));
+ }
+ try{
+  write(1,'first.spec.ts','first');
+  const partial=summarizeBrowserEvidence(root,groups);
+  assert.equal(partial.complete,false);
+  assert.deepEqual(partial.errors,['Shard 2 has no finished report.','Shard 3 has no finished report.']);
+  write(2,'second.spec.ts','first','flaky');
+  write(3,'third.spec.ts','third');
+  const duplicate=summarizeBrowserEvidence(root,groups);
+  assert.equal(duplicate.uniqueCases,2);
+  assert.deepEqual(duplicate.errors,['Duplicate browser case in second.spec.ts.','Shard 2 has unsuccessful cases or runner errors.']);
+  write(2,'second.spec.ts','second');
+  const finished=summarizeBrowserEvidence(root,groups);
+  assert.equal(finished.complete,true);
+  assert.equal(finished.uniqueCases,3);
+  assert.ok(finished.slowestFiles.every(file=>file.durationMs===50));
  }finally{rmSync(root,{force:true,recursive:true});}
 });

@@ -27,6 +27,10 @@ cd -- "$repo"
 evidence_root=${IH2_NATIVE_BROWSER_OUTPUT:-"$repo/.local/native-browser"}
 mkdir -p -- "$evidence_root"
 evidence=$(mktemp -d "$evidence_root/run.XXXXXX")
+checkout=$(git rev-parse --verify HEAD)
+tracked_clean=false
+if git diff HEAD --quiet --; then tracked_clean=true; fi
+printf '{"commit":"%s","trackedClean":%s}\n' "$checkout" "$tracked_clean" > "$evidence/checkout.json"
 work=$(mktemp -d /tmp/ih2-browser-db.XXXXXX)
 data="$work/data"
 runner_pid=''

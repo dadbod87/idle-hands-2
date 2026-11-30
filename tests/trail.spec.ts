@@ -157,8 +157,12 @@ test('real isolated town: timed opening, personal trail journal and permanent ho
   expect((await town(newcomer)).trail.stamps).toEqual(['trailhead']);expect(economy(await town(newcomer))).toEqual(newcomerEconomy);
   await newcomer.screenshot({path:evidence+'/trail-phone-night-outdoor.png'});
   await newcomer.setViewportSize({width:844,height:390});await newcomer.evaluate(()=>document.documentElement.style.fontSize='200%');
-  await expect.poll(async()=>{const canvas=(await newcomer.locator('canvas').boundingBox())!,wrap=(await newcomer.locator('.world-wrap').boundingBox())!;return Math.max(Math.abs(canvas.height-wrap.height),Math.abs(canvas.width-wrap.width));}).toBeLessThan(2);
-  const shortWorld=(await newcomer.locator('.world-wrap').boundingBox())!;expect(shortWorld.height).toBeGreaterThanOrEqual(195);
+  await expect.poll(()=>newcomer.evaluate(()=>{
+    const canvas=document.querySelector('canvas')!.getBoundingClientRect();
+    const world=document.querySelector('.world-wrap')!.getBoundingClientRect();
+    return world.height>=195&&Math.max(Math.abs(canvas.height-world.height),Math.abs(canvas.width-world.width))<2;
+  }),{message:'The enlarged layout and the canvas settle together'}).toBe(true);
+  const shortWorld=(await newcomer.locator('.world-wrap').boundingBox())!;
   expect(await newcomer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   // Deliberate short200 page scrolling keeps a useful world; each control must
   // still fit fully in the actual viewport after scrolling it into view.

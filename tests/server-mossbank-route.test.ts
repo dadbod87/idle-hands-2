@@ -10,6 +10,7 @@ import {PUMPWORKS_ENTRY} from '../src/game/pumpworks-room.ts';
 import {MOSSBANK_AWARDS,mossbankFromAwards} from '../src/game/mossbank.ts';
 import {GRAFT_MS,VALLEY_GRAFT_STOP_ID,graftReady,newValleyGraft} from '../src/game/valley-graft.ts';
 import {VALLEY_PRESS_AWARD,VALLEY_PRINT_STOP_ID,ownsFirstPressing} from '../src/game/valley-print.ts';
+import {CANOPY_BUILD_MS,CANOPY_KITS,valleyCourtPhase} from '../src/game/valley-court.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 
 const target=process.env.IH2_TEST_DATABASE_URL;
@@ -431,5 +432,90 @@ test('The First Pressing pays one cosmetic after the deadline and only a chosen 
   assert.equal((await store.execute(owner,{...display,id:'take-down-pressing',keepsake:null,expectedRevision:canDisplay.revision},home)).ok,true);
   assert.equal((await store.snapshot(visitor)).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
   assert.equal(ownsFirstPressing((await store.snapshot(owner)).quest.awarded),true);
+ }finally{await pool.end();}
+});
+
+test('Residents fund one court canopy with conserved kits, a fair final race and a fixed opening',
+ {skip:!target,timeout:12000},async()=>{
+ const pool=await disposablePool();
+ const aster='canopy-aster',bea='canopy-bea',visitor='canopy-visitor';
+ let now=Date.UTC(2026,10,30,20);
+ const store=new TownStore(pool,{now:()=>now});
+ const stop=VALLEY_STOPS.find(site=>site.id===VALLEY_PRINT_STOP_ID)!;
+ const court={room:'hidden-valley',position:stop.point} as const;
+ const payload=(id:string,expectedRevision:number)=>({id,expectedRevision,kind:'valley-court'});
+ const submit=async(id:string,label:string)=>{
+  const before=await store.snapshot(id);
+  return store.execute(id,payload(label,before.workshop.revision),court);
+ };
+ try{
+  await migrate(pool);
+  await pool.query("update ih2.bridge set contributed=3,phase='open',grandfathered=true where id=1");
+  await store.ensurePlayer(visitor,'Visitor');
+  for(const [id,name] of [[aster,'Aster'],[bea,'Bea']] as const){
+   const {workshop}=await store.ensurePlayer(id,name);
+   workshop.inventory.timber=6;
+   workshop.inventory.supplies=6;
+   await pool.query('update ih2.players set workshop=$2 where id=$1',[id,workshop]);
+   let revision=workshop.revision;
+   for(const [action,site] of [
+    ['join','mossbank-mill'],['windrow','mossbank-windrow'],['flume','mossbank-flume'],['finish','mossbank-mill'],
+   ] as const){
+    const position=MOSSBANK_STOPS.find(stop=>stop.id===site)!.point;
+    const saved=await store.execute(id,{id:id+'-'+action,expectedRevision:revision,kind:'mossbank-survey',action},
+     {room:'mossbank',position});
+    assert.equal(saved.ok,true,saved.message);
+    revision=saved.revision;
+   }
+   await store.savePosition(id,court);
+  }
+  assert.equal((await submit(visitor,'unearned-kit')).ok,false);
+  assert.equal((await store.snapshot(visitor)).valleyCourt,undefined);
+  const initial=await store.snapshot(aster);
+  assert.deepEqual(initial.valleyCourt,{credits:0,startedAt:null,readyAt:null});
+  const ordinary=initial.workshop.inventory;
+  await pool.query(`create function ih2.qa_canopy_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated canopy receipt failure';end$$;
+   create trigger qa_canopy_failure before update of workshop on ih2.players
+   for each row when (old.id='canopy-aster') execute function ih2.qa_canopy_failure()`);
+  try{
+   await assert.rejects(submit(aster,'first-kit'),/isolated canopy receipt failure/);
+   assert.deepEqual((await store.snapshot(aster)).valleyCourt,initial.valleyCourt);
+   assert.deepEqual((await store.snapshot(aster)).workshop,initial.workshop);
+  }finally{
+   await pool.query('drop trigger qa_canopy_failure on ih2.players; drop function ih2.qa_canopy_failure()');
+  }
+  const first=payload('first-kit',initial.workshop.revision);
+  assert.equal((await store.execute(aster,first,court)).ok,true);
+  const replay=await store.execute(aster,first,court);
+  assert.equal(replay.replayed,true);
+  assert.equal(replay.snapshot.valleyCourt?.credits,1);
+  assert.equal(replay.snapshot.workshop.inventory.timber,ordinary.timber-1);
+  for(let kit=1;kit<CANOPY_KITS-1;kit++){
+   now+=1000;
+   assert.equal((await submit(kit%2?bea:aster,'kit-'+kit)).ok,true);
+  }
+  assert.equal((await store.snapshot(aster)).valleyCourt?.credits,CANOPY_KITS-1);
+  const before=await Promise.all([store.snapshot(aster),store.snapshot(bea)]);
+  now+=1000;
+  const final=await Promise.all([submit(aster,'last-aster'),submit(bea,'last-bea')]);
+  assert.equal(final.filter(result=>result.ok).length,1);
+  const installed=(await store.snapshot(aster)).valleyCourt!;
+  assert.deepEqual(installed,{credits:CANOPY_KITS,startedAt:now,readyAt:now+CANOPY_BUILD_MS});
+  for(const [index,id] of [aster,bea].entries()){
+   const actual=(await store.snapshot(id)).workshop;
+   const debit=final[index].ok?1:0;
+   assert.equal(actual.inventory.timber,before[index].workshop.inventory.timber-debit);
+   assert.equal(actual.inventory.supplies,before[index].workshop.inventory.supplies-debit);
+   assert.equal(actual.inventory.scrap,before[index].workshop.inventory.scrap);
+  }
+  assert.equal((await submit(bea,'already-funded')).ok,false);
+  now=installed.readyAt!-1;
+  const restart=new TownStore(pool,{now:()=>now});
+  assert.equal(valleyCourtPhase((await restart.snapshot(aster)).valleyCourt!,now),'installing');
+  now++;
+  assert.equal(valleyCourtPhase((await restart.snapshot(aster)).valleyCourt!,now),'open');
+  assert.deepEqual((await restart.snapshot(aster)).valleyCourt,installed);
+  assert.equal((await pool.query("select relrowsecurity from pg_class where oid='ih2.valley_court'::regclass")).rows[0].relrowsecurity,true);
  }finally{await pool.end();}
 });

@@ -273,7 +273,10 @@ test('the owner can show one earned plant to a current visitor and make it priva
   await expect(inspect(guest)).toHaveCount(0);
   await owner.locator('#bag').click();
   await expect(owner.locator('.bag-nursery-keepsake')).toContainText('Very patient sundew');
-  await owner.getByRole('button',{name:'Walk to your windowsill',exact:true}).press('Enter');
+  const walk=owner.getByRole('button',{name:'Walk to your windowsill',exact:true});
+  // Opening the Bag can briefly disable routes while movement is confirmed.
+  await expect(walk).toBeEnabled();
+  await walk.press('Enter');
   await expect(owner.getByRole('dialog')).toContainText('Private in your collection');
   await expect.poll(()=>visual(owner)).toBe(null);
   expect(calls).toHaveLength(0);

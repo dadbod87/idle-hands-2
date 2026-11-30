@@ -30,6 +30,7 @@ export type SnapshotRows={
  awards:Array<{quest_id:string}>;
  collector_gauge_owned:boolean;
  archive_chart_owned:boolean;
+ valley_court:unknown;
  lesson:{started_at:StoredTime;ready_at:StoredTime;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacy_satisfied:boolean}|null;
  stamps:Array<{landmark_id:string}>;
  project_events:Array<{id:string;kind:'opened'|'grandfathered';effective_at:StoredTime;recorded_at:number|string}>;
@@ -102,6 +103,10 @@ const query = `select /* coherent-town-snapshot */
  ) v),'[]'::jsonb) as awards,
  (expedition.progress->>'collectorClaim') is not null as collector_gauge_owned,
  (expedition.progress->>'archiveClaim') is not null as archive_chart_owned,
+ case when resident.position->>'room'='hidden-valley' then (
+   select jsonb_build_object('credits',v.credits,'startedAt',v.started_at,'readyAt',v.ready_at)
+   from ih2.valley_court v where v.id=1
+ ) end as valley_court,
  (select to_jsonb(v) from ih2.maintenance_lessons v where v.player_id=$1) as lesson,
  coalesce((select jsonb_agg(to_jsonb(v) order by v.landmark_id) from (
    select landmark_id from ih2.trail_stamps where player_id=$1

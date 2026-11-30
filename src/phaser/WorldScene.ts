@@ -577,9 +577,25 @@ export class WorldScene extends Phaser.Scene {
     return image;
   }
   private forgeGlow?:Phaser.GameObjects.Ellipse;
+  private valleyCanopy?:Phaser.GameObjects.Graphics;
+  private valleyCanopyOpen=false;
   private graftTree?:Phaser.GameObjects.Image;
   private graftStake?:Phaser.GameObjects.Graphics;
   private graftArt:GraftId|'sapling'|null=null;
+  setValleyCanopy(open:boolean,unfold=false){
+    if(open===this.valleyCanopyOpen)return false;
+    this.valleyCanopyOpen=open;
+    const canopy=this.valleyCanopy;
+    if(canopy){
+      this.tweens.killTweensOf(canopy);
+      canopy.setVisible(open).setScale(1).setAlpha(1);
+      if(open&&unfold&&!this.reducedMotion.matches&&!document.hidden){
+        canopy.setScale(1,.45).setAlpha(.55);
+        this.tweens.add({targets:canopy,scaleY:1,alpha:1,duration:620,ease:'Quad.easeOut'});
+      }
+    }
+    return true;
+  }
   setValleyGraft(art:GraftId|'sapling'|null){
     if(art===this.graftArt)return false;
     this.graftArt=art;
@@ -875,7 +891,7 @@ export class WorldScene extends Phaser.Scene {
     this.movementReset=true;
     this.room = this.session.room;this.loadedHomePlotId=this.homePlotId;this.loadedDistrictId=this.districtId;this.streetViews=[];this.streetDirty=true;this.residentialLife=undefined;this.houseView=undefined;this.pennantView=undefined;
     this.canopyTransformWrites=0;
-    this.canopies=[];this.townfolk=[];this.steam=undefined;this.orchardKeeper=undefined;this.graftTree=undefined;this.graftStake=undefined;this.ambientMs=0;
+    this.canopies=[];this.townfolk=[];this.steam=undefined;this.orchardKeeper=undefined;this.graftTree=undefined;this.graftStake=undefined;this.valleyCanopy=undefined;this.ambientMs=0;
     for(const id of RESIDENT_IDS){const texture=this.textures.get('variety-resident-'+id);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
     for(const id of RESIDENT_IDS)for(const prefix of this.activityPrefixes)this.parseActivityTexture(prefix+id);
     const activityLoaded=(key:string)=>{this.activityLoading.delete(key);this.parseActivityTexture(key);};
@@ -1094,6 +1110,19 @@ export class WorldScene extends Phaser.Scene {
       const cider=stations.get('valley-cider-court')!.point;
       const cx=(cider.x+.5)*TILE,cy=29.3*TILE;
       this.add.image(cx,cy,'valley-cider-press').setOrigin(.5,.96).setDepth(cy);
+      const canopy=this.add.graphics().setPosition(cx+1,cy-39).setDepth(cy+1).setVisible(this.valleyCanopyOpen);
+      const hem=0x4c3d30;
+      canopy.fillStyle(hem,.2).fillEllipse(0,42,156,17);
+      canopy.lineStyle(8,hem,1).lineBetween(-61,3,-61,42).lineBetween(61,3,61,42);
+      canopy.lineStyle(3,0xb28d61,1).lineBetween(-61,5,-61,40).lineBetween(61,5,61,40);
+      canopy.fillStyle(hem,1).fillRoundedRect(-76,-21,152,29,4);
+      for(let stripe=0;stripe<7;stripe++){
+        const x=-72+stripe*20.5,fill=stripe%2?0xd9bb78:0x587c75;
+        canopy.fillStyle(fill,1).fillRect(x,-18,20.5,19);
+        canopy.fillStyle(fill,1).fillRoundedRect(x,0,20.5,9,3);
+      }
+      canopy.lineStyle(2,hem,1).lineBetween(-76,-20,76,-20);
+      this.valleyCanopy=canopy;
       litWindows.push({x:cx-74,y:cy-62,width:24,height:25},{x:cx+45,y:cy-71,width:24,height:28});
       this.steamBaseY=cy-168;
       this.steam=this.add.graphics().setPosition(cx+78,this.steamBaseY).setDepth(cy+1);
@@ -1436,6 +1465,7 @@ export class WorldScene extends Phaser.Scene {
       ripples:this.mossbankRipples.filter(ripple=>ripple.image.visible).map(ripple=>({x:ripple.image.x,y:ripple.image.y})),
     },
     valleyGraft:this.graftTree?.visible?this.graftTree.texture.key:null,
+    valleyCanopy:!!this.valleyCanopy?.visible,
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
     fieldArmorArt:this.fieldVest?.visible===true?this.fieldVest.texture.key:null,

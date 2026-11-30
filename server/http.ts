@@ -410,6 +410,9 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const tie=cloth==='none'?'knot':result.snapshot.tailoring?.tie??'knot';
     const goldEdge=cloth!=='none'&&result.snapshot.tailoring?.goldEdge===true;
     if(current.kerchief!==cloth||current.kerchiefTie!==tie||current.kerchiefGoldEdge!==goldEdge){current.kerchief=cloth;current.kerchiefTie=tie;current.kerchiefGoldEdge=goldEdge;dirty=true;}if(result.ok&&!result.replayed&&command&&typeof command==='object'&&['enter-home','enter-neighborhood'].includes(String((command as {kind?:unknown}).kind))){waves.delete(id);current.value=result.snapshot.position;current.credit=1;current.at=now();dirty=true;metrics.positionCheckpoints++;}alignSnapshotPosition(result.snapshot,current.value);
+    if(result.ok&&!result.replayed&&(command as {kind?:unknown})?.kind==='valley-court'){
+     for(const item of connections)if(residents.get(item.id)?.value.room==='hidden-valley')send(item,'invalidate',{});
+    }
     if(result.ok&&!result.replayed&&['valley-graft','valley-press'].includes(String((command as {kind?:unknown})?.kind)))invalidateResident(id);
     if(result.ok&&!result.replayed&&result.publicChanged&&current.value.homePlotId
        &&command&&typeof command==='object'&&['display-home-keepsake','glasshouse-display-plant','glasshouse-inkmint'].includes(String((command as {kind?:unknown}).kind)))

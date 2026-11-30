@@ -1,3 +1,7 @@
+# November 30 — Cider court canopy
+
+Use `feat/valley-court-canopy` and the [canopy handoff](handoffs/2026-11-30-valley-court-canopy.md). This adds a shared orchard improvement and a direct Journal route back to an established graft. Keep it downstream of the field and orchard review and batch validation with the existing acceptance queue. Saved practice services stay stopped.
+
 # November 30 — Hidden Valley’s First Pressing
 
 Use `feat/valley-first-pressing` and the [pressing handoff](handoffs/2026-11-30-valley-first-pressing.md). The connected nursery now leads to a timed return to the Cider court and a print residents can show at home. Keep the existing acceptance queue and saved practice services undisturbed.

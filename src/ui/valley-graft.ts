@@ -81,14 +81,17 @@ export function showValleyGraft(body:HTMLElement,host:Host){
  return ()=>{if(!busy)render();};
 }
 export function valleyGraftJournal(body:HTMLElement,read:()=>ValleyGraft|null,walk:()=>void,
-  now:()=>number=Date.now,walkLabel='Walk to the grafting house',pressing:()=>boolean=()=>false){
+  now:()=>number=Date.now,walkLabel='Walk to the grafting house',pressing:()=>boolean=()=>false,
+ walkToPress?:()=>void){
  const marker=document.createComment('Valley graft');
  body.append(marker);
  const section=document.createElement('section');
  section.className='journal-ready-return';section.dataset.valleyGraftJournal='';
  const title=document.createElement('h3');
  const status=paragraph('');
- section.append(title,status,action(walkLabel,walk));
+ let pressReady=false;
+ const route=action(walkLabel,()=>{if(pressReady&&walkToPress)walkToPress();else walk();});
+ section.append(title,status,route);
  const keepsake=document.createElement('section');
  keepsake.className='depths-journal';keepsake.dataset.ciderKeepsake='';
  const art=document.createElement('img');art.src=CIDER_PRINT.art;art.alt=CIDER_PRINT.alt;
@@ -102,7 +105,12 @@ export function valleyGraftJournal(body:HTMLElement,read:()=>ValleyGraft|null,wa
   const order=read();
   if(!order){section.remove();return;}
   const heading=VALLEY_GRAFTS[order.variety].name+' graft';
-  const detail=graftReady(order,Math.floor(now()))?'Established at the grafting house.':'Growing beside the grafting house.';
+  const established=graftReady(order,Math.floor(now()));
+  pressReady=established&&!!walkToPress&&!pressing();
+  const detail=pressReady?'First Pressing ready at the Cider court.':
+   established?'Established at the grafting house.':'Growing beside the grafting house.';
+  const destination=pressReady?'Walk to the Cider court':walkLabel;
+  if(route.textContent!==destination)route.textContent=destination;
   if(title.textContent!==heading)title.textContent=heading;
   if(status.textContent!==detail)status.textContent=detail;
   if(!section.isConnected)marker.before(section);

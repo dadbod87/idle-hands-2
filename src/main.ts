@@ -1,3 +1,5 @@
+import {valleyCourtPhase} from './game/valley-court.ts';
+import {showValleyCourt} from './ui/valley-court.ts';
 import {trainingHealth} from './game/adventurer-attributes.ts';
 import {mountFieldTraining} from './ui/field-training.ts';
 import {LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
@@ -116,10 +118,10 @@ const title = document.querySelector<HTMLElement>('#panel-title')!;
 const body = document.querySelector<HTMLDivElement>('#panel-body')!;
 const journalButton=document.querySelector<HTMLButtonElement>('#journal')!;
 const journalReadyMark=document.querySelector<HTMLElement>('#journal-ready-mark')!;
-let ordinaryJournalReady=false,forgeJournalReady=false;
+let ordinaryJournalReady=false,forgeJournalReady=false,valleyJournalReady=false;
 function paintJournalReady(ready=ordinaryJournalReady){
  ordinaryJournalReady=ready;
- const lit=ready||forgeJournalReady||!!town&&sewingReady(town.snapshot?.tailoring,town.serverNow());
+ const lit=ready||forgeJournalReady||valleyJournalReady||!!town&&sewingReady(town.snapshot?.tailoring,town.serverNow());
  if(journalReadyMark.hidden===!lit)return;
  journalReadyMark.hidden=!lit;
  if(lit)journalButton.setAttribute('aria-describedby','journal-ready-description');
@@ -261,6 +263,8 @@ let graftWake=0;
 let refreshValleyPanel:(()=>void)|undefined;
 let refreshValleyJournal:(()=>void)|undefined;
 let refreshFirstPressing:(()=>void)|undefined;
+let refreshValleyCourt:(()=>void)|undefined;
+let canopyWake:number|undefined;
 const localGraft=()=>{const saved=readValleyGraft(morningStorage);return saved.ok?saved.order:null;};
 function paintGraft(){
  window.clearTimeout(graftWake);
@@ -268,6 +272,11 @@ function paintGraft(){
  refreshFirstPressing?.();
  const order=townMode?town?.snapshot?.valleyGraft??null:localGraft();
  const now=Math.floor(townMode?town?.serverNow()??Date.now():Date.now());
+ const readyForPress=!!townMode&&!!order&&graftReady(order,now)&&!ownsFirstPressing(town?.snapshot?.quest.awarded);
+ if(valleyJournalReady!==readyForPress){
+  valleyJournalReady=readyForPress;
+  paintJournalReady();
+ }
  const art=order?(graftReady(order,now)?order.variety:'sapling'):null;
  if(scene.setValleyGraft(art)&&ready&&session.room==='hidden-valley')refreshMenuFrame(2);
  if(order&&art==='sapling'){
@@ -275,6 +284,18 @@ function paintGraft(){
  }
 }
 if(!townMode)paintGraft();
+function paintValleyCanopy(){
+ if(canopyWake!==undefined)window.clearTimeout(canopyWake);
+ const court=session.room==='hidden-valley'?town?.snapshot?.valleyCourt:undefined;
+ const now=town?.serverNow()??Date.now();
+ const installed=!!court&&valleyCourtPhase(court,now)==='open';
+ const timely=installed&&court?.readyAt!=null&&now-court.readyAt<2000;
+ if(scene.setValleyCanopy(installed,timely)&&ready&&session.room==='hidden-valley')wakeRender();
+ refreshValleyCourt?.();
+ if(court?.readyAt!=null&&court.readyAt>now){
+  canopyWake=window.setTimeout(paintValleyCanopy,Math.max(50,court.readyAt-now+5));
+ }
+}
 function refreshMossbankPrint(){
  mossbankSurvey=readMossbankSurvey();
  session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
@@ -507,7 +528,7 @@ const town=townMode?new TownClient({
  }
  if(ownsFirstPressing(previous?.quest.awarded)!==ownsFirstPressing(snapshot.quest.awarded)){
   refreshFirstPressing?.();
-  refreshValleyJournal?.();
+  paintGraft();
  }
  const headwear=snapshot.headwear,worn=headwear?.worn;
  scene.headwear=headwear&&(worn===INKWOOD_HOOD||worn===CLERK_CAP)&&ownsHeadwear(headwear,worn)?worn:null;
@@ -535,7 +556,7 @@ const town=townMode?new TownClient({
  skyOffset=snapshot.serverTime-Date.now();const identityChanged=residentId!==snapshot.playerId;const expandedInPlace=session.room==='home'&&snapshot.position.room==='home-expanded'&&snapshot.position.homePlotId===homePlotId;
  // Ordinary snapshots can race acknowledged movement. Only explicit entry/resume or an in-place forward expansion adopts feet.
  if(identityChanged||needResync||expandedInPlace||(snapshot.serverInstance&&snapshot.serverInstance!==serverInstance))adoptTownPosition(snapshot);
- scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
+ scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();paintValleyCanopy();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
  onPresence:presence=>{
   scene.residents=Array.isArray(presence)?presence:[];
   refreshPlaces?.(scene.residents);
@@ -793,7 +814,8 @@ const workshop=new WorkshopUI({fieldGear:()=>{
  refreshValleyJournal=valleyGraftJournal(body,()=>town?town.snapshot?.valleyGraft??null:localGraft(),
   inDepths?showPlaces:()=>goNamedDestination('hidden-valley',VALLEY_GRAFT_STOP_ID),
   town?.serverNow,inDepths?'Open Places':'Walk to the grafting house',
-  ()=>ownsFirstPressing(town?.snapshot?.quest.awarded));
+  ()=>ownsFirstPressing(town?.snapshot?.quest.awarded),
+  town&&!inDepths?()=>goNamedDestination('hidden-valley',VALLEY_PRINT_STOP_ID):undefined);
 },inkmint:inkmintForJournal,nurseryPlant:nurseryPlantForBag,townHeadwear:()=>town?.snapshot?.headwear,recentFieldNotes:()=>fieldNotes.read(townMode?town?.snapshot?.playerId??null:fieldNoteOwner),river:!town?{read:()=>riverSurvey,walk:()=>goNamedDestination('square','commons-riverwalk')}:undefined,
  savedMarigold:!town?(earned)=>{
   if(earned===printRights.marigold)return;
@@ -1077,6 +1099,8 @@ async function enterRemotePortal(stop:Stop){
    }
    feedback.textContent=isLowerRoom(sourceRoom)?'Back upstairs by the survey locker.':targetRoom==='pumpworks'?'Pick up a survey kit at the locker. Your hopper encounter is private.':sourceRoom==='pumpworks'?'Back in Willow meadow.':sourceRoom==='lodging'?'Back at the workshop doorstep.':targetRoom==='hidden-valley'?'Hidden Valley. Follow the ridge path to the terraces.':sourceRoom==='hidden-valley'?'Back above the Mossbank sawmill.':targetRoom==='mossbank'?'Mossbank outskirts. The sawmill is up the road.':'Back on the Inkwood trail.';
    if(targetRoom==='pumpworks')void town.loadField().then(()=>pumpworks.syncRemote()).catch(()=>{});
+   if(targetRoom==='hidden-valley')town.refreshAfterRoomChange();
+   else if(sourceRoom==='hidden-valley')paintValleyCanopy();
    return;
   }
   session.enter(targetRoom,stop.arrival);districtId=targetRoom==='neighborhood'?districtId:undefined;scene.districtId=districtId;if(!targetRoom.startsWith('home')){homePlotId=undefined;scene.homePlotId=undefined;}save();focusWorld();
@@ -1269,6 +1293,27 @@ function activate(stop: Stop) {
         }catch(error){
          if(town.snapshot?.playerId===owner&&town.retryAvailable)showPendingRequest();
          return {ok:false,message:(error as Error).message};
+        }
+       },
+      });
+      refreshValleyCourt=showValleyCourt(body,{
+       read:()=>({state:town.snapshot?.valleyCourt,timber:town.snapshot?.workshop.inventory.timber??0,
+        supplies:town.snapshot?.workshop.inventory.supplies??0}),
+       now:town.serverNow,
+       lend:async present=>{
+        if(!present()||town.snapshot?.playerId!==owner||session.room!=='hidden-valley'||session.nearby()?.id!==stop.id)
+         return 'Walk to the Cider court first.';
+        if(town.retryAvailable){
+         showPendingRequest();
+         return 'Confirm the previous request before contributing.';
+        }
+        try{
+         const result=await town.valleyCommand({kind:'valley-court'},present);
+         if(result.ok&&!result.replayed)music.cue('craft');
+         return result.message;
+        }catch(error){
+         if(town.snapshot?.playerId===owner&&town.retryAvailable)showPendingRequest();
+         return (error as Error).message;
         }
        },
       });

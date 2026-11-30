@@ -286,7 +286,7 @@
 .bag-gear-tile .bag-stack-count{font-size:.65rem}
 [data-bag-gear-drag]{cursor:grab;touch-action:none}
 .bag-gear-packed{padding:6px;border:1px dashed #9e835a;border-radius:6px}
-#panel-body .bag-gear-packed h4{font-size:.85rem;margin:0}
+#panel-body .bag-gear-packed h3{font-size:.85rem;margin:0}
 .bag-gear-socket[data-bag-drop-over],.bag-gear-packed[data-bag-drop-over]{outline:3px solid #405a49;outline-offset:-2px}
 .bag-slots[data-bag-gear-details]>.bag-slot:not([data-bag-gear-inspected]),.bag-slots[data-bag-gear-details]>.bag-slot[hidden]{display:none}
 .bag-drag-ghost>.bag-slot-art{width:56px;height:52px}
@@ -324,12 +324,12 @@
 .bag-slots:not([data-bag-gear-details]){grid-template-columns:repeat(auto-fill,minmax(min(100%,4.45rem),1fr))}
 .bag-order-editing .bag-slots:not([data-bag-gear-details]){grid-template-columns:repeat(auto-fill,minmax(min(100%,6rem),1fr))}
 .bag-slot:has(.bag-item-handle){padding:4px}
-.bag-slot:not([data-bag-item-inspected]):has(.bag-item-handle) :is(h4,.bag-choose-spot){display:none}
+.bag-slot:not([data-bag-item-inspected]):has(.bag-item-handle) :is(h3,.bag-choose-spot){display:none}
 .bag-slot[data-bag-item-inspected]{
  grid-column:1/-1;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 8px;padding:8px;
 }
 .bag-slot[data-bag-item-inspected] .bag-item-handle{grid-row:span 2}
-.bag-slot[data-bag-item-inspected] h4{margin:0;min-height:0;align-self:end}
+#panel-body .bag-slot[data-bag-item-inspected] h3{font-size:.85rem;line-height:1.35;margin:0;min-height:0;align-self:end;overflow-wrap:anywhere}
 .bag-slot[data-bag-item-inspected] .bag-choose-spot{grid-column:1/-1}
 .bag-slot[data-bag-item-inspected] .bag-choose-spot[hidden]{display:none}
 

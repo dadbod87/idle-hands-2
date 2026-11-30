@@ -521,6 +521,10 @@ test('bag artwork: direct mouse and touch drag, safe cancel, inspection and pers
    await expect(peek).toBeHidden();
    await expect(source).toHaveAttribute('aria-expanded','true');
    await expect(stack(page,'planter').locator('.bag-slot-detail')).toContainText('1 owned');
+   if(!touch){
+    const accessibility=await new AxeBuilder({page}).include('.canvas-bag').analyze();
+    expect(accessibility.violations).toEqual([]);
+   }
    if(touch)await source.tap();else await source.press('Enter');
    await expect(source).toHaveAttribute('aria-expanded','false');
    await target.scrollIntoViewIfNeeded();

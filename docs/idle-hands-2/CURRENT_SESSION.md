@@ -1,6 +1,6 @@
 # November 30 — combined Pumpworks review
 
-Use `review/nov30-pumpworks-playtest` and the [Wheelhouse handoff](handoffs/2026-11-30-wheelhouse.md). The earlier expedition, blade, recovery and nearby gear reviews are included. The route and fight cues have connected fixture coverage. Preserve the saved previews and databases, and finish exact checks through the existing acceptance queue.
+Use `review/nov30-pumpworks-playtest` and the [Wheelhouse handoff](handoffs/2026-11-30-wheelhouse.md). The earlier expedition, blade, recovery and nearby gear reviews are included. The [Archive Waterline Chart](handoffs/2026-11-30-archive-waterline-chart.md) is earned through the existing Archive receipt and has connected owner and visitor coverage. The route and fight cues have connected fixture coverage. Preserve the saved previews and databases, and finish exact checks through the existing acceptance queue.
 
 # November 30 — nearby field gear
 

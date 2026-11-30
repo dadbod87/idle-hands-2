@@ -1,3 +1,7 @@
+# November 30 — Archive Waterline Chart
+
+The Flooded Archive chest earns an original chart for the Journal and your wall at home. Visitors inside can see it on display. [Reward handoff](idle-hands-2/handoffs/2026-11-30-archive-waterline-chart.md)
+
 # November 30 — Wheelhouse cut-through and combat reads
 
 A railed passage between the Kiln and Spillway opens a walking loop through the Lower Pumpworks. The fight HUD shows when the weapon is in reach, phone buttons keep their full labels, and visible chest names stay in the camera. [Review handoff](idle-hands-2/handoffs/2026-11-30-wheelhouse.md)

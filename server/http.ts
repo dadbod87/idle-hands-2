@@ -461,7 +461,12 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    if(path==='/api/town/command'&&req.method==='POST'){
     if(!rate(id,'command',30,60000))return json(res,429,{message:'Please give the clerk a moment before more requests.'});
     if((pendingBodies.get(id)??0)>=4)return json(res,429,{message:'The town is confirming your previous requests. Try again shortly.'});pendingBodies.set(id,(pendingBodies.get(id)??0)+1);try{
-    const command=await payload;if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});const protectPresence=!!command&&typeof command==='object'&&['housing-finish','enter-home','enter-neighborhood'].includes(String((command as {kind?:unknown}).kind));
+    const command=await payload;
+    if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
+    const roomWrite=command as {kind?:unknown;slot?:unknown;action?:{kind?:unknown;open?:unknown}}|undefined;
+    const closingGuestbook=roomWrite?.kind==='home-guestbook'&&roomWrite.action?.kind==='set-open'&&roomWrite.action.open===false;
+    // Closing and entry share the presence gate so a just-entered visitor receives the revocation.
+    const protectPresence=closingGuestbook||['housing-finish','enter-home','enter-neighborhood'].includes(String(roomWrite?.kind));
     return await serial(id,res,async()=>{
     if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
     metrics.commands++;const result=await store.execute(id,command,current.value);cacheHomes(result.snapshot);const worn=result.snapshot.headwear?.worn??null;if(current.headwear!==worn){current.headwear=worn;dirty=true;}const cloth=result.snapshot.tailoring?.worn??'none';
@@ -477,9 +482,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      for(const item of connections)if(residents.get(item.id)?.value.room==='hidden-valley')send(item,'invalidate',{});
     }
     if(result.ok&&!result.replayed&&['valley-graft','valley-press'].includes(String((command as {kind?:unknown})?.kind)))invalidateResident(id);
-    const roomWrite=command as {kind?:unknown;slot?:unknown;action?:{kind?:unknown;open?:unknown}}|undefined;
     if(result.ok&&!result.replayed&&result.publicChanged&&current.value.homePlotId&&roomWrite){
-     if(roomWrite.kind==='home-guestbook'&&roomWrite.action?.kind==='set-open'&&roomWrite.action.open===false)
+     if(closingGuestbook)
       revokeGuestbook(current.value.homePlotId,{except:id});
      else if(['display-home-keepsake','home-guestbook','glasshouse-display-plant','glasshouse-inkmint'].includes(String(roomWrite.kind)))
       invalidate(id,current.value.homePlotId);

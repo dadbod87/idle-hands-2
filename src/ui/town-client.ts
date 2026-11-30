@@ -60,6 +60,7 @@ export class TownClient {
  private bootEpoch=0;
  private positionEpoch=0;
  private guestbookEpoch=0;
+ private guestbookStream=false;
  private retiredBoots=new Set<string>();
  private recovery='';
  get recoveryNotice(){return this.recovery;}
@@ -71,7 +72,7 @@ export class TownClient {
  private streamRetryTimer:number|null=null;
  private streamRetryDelay=5_000;
  private hooks:TownHooks;
- constructor(hooks:TownHooks={}){this.hooks=hooks;document.addEventListener('visibilitychange',()=>{if(document.hidden){this.revokeGuestbook();this.events?.close();this.events=null;this.cancelClock();this.cancelStreamRetry();this.cancelPublicRefresh();}else if(this.snapshot&&!this.closed){this.connect();}});}
+ constructor(hooks:TownHooks={}){this.hooks=hooks;document.addEventListener('visibilitychange',()=>{if(document.hidden){this.guestbookStream=false;this.revokeGuestbook();this.events?.close();this.events=null;this.cancelClock();this.cancelStreamRetry();this.cancelPublicRefresh();}else if(this.snapshot&&!this.closed){this.connect();}});}
  serverNow=()=>Date.now()+this.offset;
  private cancelClock(){if(this.clockTimer!==null)window.clearTimeout(this.clockTimer);this.clockTimer=null;}
  private cancelStreamRetry(reset=false){if(this.streamRetryTimer!==null)window.clearTimeout(this.streamRetryTimer);this.streamRetryTimer=null;if(reset)this.streamRetryDelay=5_000;}
@@ -134,8 +135,8 @@ export class TownClient {
  }
  private revokeGuestbook(plotId?:string){
   const snapshot=this.snapshot;
-  if(!snapshot?.position.homePlotId||plotId!==undefined&&snapshot.position.homePlotId!==plotId)return false;
   this.guestbookEpoch++;
+  if(!snapshot?.position.homePlotId||plotId!==undefined&&snapshot.position.homePlotId!==plotId)return plotId!==undefined;
   if(snapshot.homeGuestbook){
    this.snapshot={...snapshot};
    delete this.snapshot.homeGuestbook;
@@ -144,7 +145,7 @@ export class TownClient {
   return true;
  }
  private obsolete(){return new DOMException('The practice resident changed; the old request was discarded.','AbortError');}
- private changeIdentity(){this.fieldView=null;this.fieldLoading=null;this.depthsView=null;this.generation++;this.identityAbort.abort();this.identityAbort=new AbortController();this.loading=null;this.refreshDirty=false;this.refreshRecovery=false;this.cancelPublicRefresh();this.cancelClock();this.cancelStreamRetry(true);this.events?.close();this.events=null;this.bootEpoch++;this.positionEpoch=0;this.guestbookEpoch=0;this.retiredBoots.clear();this.recovery='';}
+ private changeIdentity(){this.fieldView=null;this.fieldLoading=null;this.depthsView=null;this.generation++;this.identityAbort.abort();this.identityAbort=new AbortController();this.loading=null;this.refreshDirty=false;this.refreshRecovery=false;this.cancelPublicRefresh();this.cancelClock();this.cancelStreamRetry(true);this.events?.close();this.events=null;this.bootEpoch++;this.positionEpoch=0;this.guestbookEpoch=0;this.guestbookStream=false;this.retiredBoots.clear();this.recovery='';}
  private staleBoot():TownRequestError{return Object.assign(new Error('The service changed before this reply could be confirmed. Retry the same request to confirm it.'),{staleBoot:true});}
  private provenance(generation=this.generation,playerId=this.snapshot?.playerId):Provenance{return{generation,epoch:this.bootEpoch,playerId,positionEpoch:this.positionEpoch,guestbookEpoch:this.guestbookEpoch};}
  private validateReply(context:Provenance,snapshot?:TownSnapshot){
@@ -204,9 +205,12 @@ export class TownClient {
   if(snapshot.plot&&!homeAllocationValid(snapshot.workshop,snapshot.plot))throw new Error('The town returned an invalid furniture allocation. Saved progress was not replaced.');
   if(snapshot.housing&&!validPrivateHousing(snapshot.playerId,snapshot.workshop,snapshot.plot,snapshot.housing))throw Error('The housing record could not be confirmed. Reload; progress has not been replaced.');
   const previous=this.snapshot,incoming=marker(snapshot),old=marker(previous),changed=!!incoming&&incoming!==old;
-  if(snapshot.homeGuestbook&&context.guestbookEpoch!==this.guestbookEpoch){
-   snapshot={...snapshot};
-   delete snapshot.homeGuestbook;
+  if(snapshot.homeGuestbook){
+   const ownBook=snapshot.plot?.id===snapshot.homeGuestbook.plotId&&snapshot.plot.ownerId===snapshot.playerId;
+   if(context.guestbookEpoch!==this.guestbookEpoch||!ownBook&&(!this.guestbookStream||changed)){
+    snapshot={...snapshot};
+    delete snapshot.homeGuestbook;
+   }
   }
   if(!changed&&previous?.playerId===snapshot.playerId&&(snapshot.serverTime<previous.serverTime||snapshot.workshop.revision<previous.workshop.revision))return previous;
   if(!changed&&previous?.playerId===snapshot.playerId&&context.positionEpoch!==undefined&&context.positionEpoch!==this.positionEpoch)
@@ -452,7 +456,7 @@ export class TownClient {
  async wave(){const {data}=await this.request('wave',{});if(!activeWave(data.waveUntil,this.serverNow()))throw new Error('The wave has already passed.');return data.waveUntil;}
  async logout(){this.changeIdentity();await this.request('logout',{});this.close();this.snapshot=null;this.pending=null;}
  close(){this.closed=true;this.changeIdentity();}
- connect(){this.cancelPublicRefresh();this.cancelStreamRetry();this.events?.close();this.events=null;if(this.closed||document.hidden)return;const generation=this.generation,epoch=this.bootEpoch;const source=new EventSource('/api/town/events?schema='+TOWN_SCHEMA,{withCredentials:true});this.events=source;const current=()=>generation===this.generation&&epoch===this.bootEpoch&&this.events===source;const reload=()=>{if(current())this.refreshFromEvent();};source.onopen=()=>{if(!current())return;this.cancelStreamRetry(true);if(!this.pending)this.notify('Connected · practice town');this.refreshFromEvent(true);this.hooks.onChatReconnect?.();this.hooks.onSupplyFavors?.();};source.onerror=()=>{if(!current())return;this.revokeGuestbook();if(!this.pending)this.notify('Connection interrupted. Reconnecting; changes require server confirmation.');if(source.readyState===2){this.cancelPublicRefresh();source.close();this.events=null;this.retryClosedStream(generation,epoch);}};source.addEventListener('invalidate',reload);
+ connect(){if(this.guestbookStream)this.revokeGuestbook();this.guestbookStream=false;this.cancelPublicRefresh();this.cancelStreamRetry();this.events?.close();this.events=null;if(this.closed||document.hidden)return;const generation=this.generation,epoch=this.bootEpoch;const source=new EventSource('/api/town/events?schema='+TOWN_SCHEMA,{withCredentials:true});this.events=source;const current=()=>generation===this.generation&&epoch===this.bootEpoch&&this.events===source;const reload=()=>{if(current())this.refreshFromEvent();};source.onopen=()=>{if(!current())return;this.guestbookStream=true;this.cancelStreamRetry(true);if(!this.pending)this.notify('Connected · practice town');this.refreshFromEvent(true);this.hooks.onChatReconnect?.();this.hooks.onSupplyFavors?.();};source.onerror=()=>{if(!current())return;this.guestbookStream=false;this.revokeGuestbook();if(!this.pending)this.notify('Connection interrupted. Reconnecting; changes require server confirmation.');if(source.readyState===2){this.cancelPublicRefresh();source.close();this.events=null;this.retryClosedStream(generation,epoch);}};source.addEventListener('invalidate',reload);
  source.addEventListener('guestbook-scope',event=>{
   if(!current())return;
   try{

@@ -1,3 +1,5 @@
+import {addressForPlot,HOME_SITE_PREFIX} from '../src/game/neighborhood.ts';
+import {revealPlace} from './helpers/places.ts';
 import {HOME_NOTE_STAMPS} from '../src/game/home-guestbook.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {WINDOWSILL_STOP} from '../src/game/home-windowsill.ts';
@@ -413,6 +415,11 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
  const book=(page:Page)=>action(page,'Open guestbook');
  const ownerNotes=owner.getByRole('list',{name:'Recent guestbook notes'});
  const guestNotes=guest.getByRole('list',{name:'Recent guestbook notes'});
+ let resumeEntry!:()=>void,resumeRead!:()=>void,entryDone!:()=>void,readReady!:()=>void;
+ const holdEntry=new Promise<void>(resolve=>resumeEntry=resolve);
+ const holdRead=new Promise<void>(resolve=>resumeRead=resolve);
+ const entryCommitted=new Promise<void>(resolve=>entryDone=resolve);
+ const readIntercepted=new Promise<void>(resolve=>readReady=resolve);
  async function join(page:Page,name:string){
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(game+'/?town=1&sky-study=1&phase=day');
@@ -504,8 +511,59 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   const response=await guest.request.get(game+'/api/town/snapshot',{headers:{'X-IH2-Schema':TOWN_SCHEMA}});
   expect(response.ok()).toBe(true);
   expect((await response.json()).snapshot.homeGuestbook).toBeUndefined();
+
+  const homeId=await owner.evaluate(()=>(window as any).__pilot.town()?.plot.id as string);
+  let delayRead=false;
+  await otherTab.route('**/api/town/snapshot',async route=>{
+   if(!delayRead)return route.continue();
+   readReady();
+   await holdRead;
+   await route.continue();
+  });
+  await otherTab.route('**/api/town/command',async route=>{
+   const data=route.request().postDataJSON();
+   if(data.kind!=='enter-home')return route.continue();
+   const accepted=await route.fetch();
+   expect((await accepted.json()).snapshot.homeGuestbook).toMatchObject({open:true,notes:[{stamp:'decor'}]});
+   entryDone();
+   await holdEntry;
+   await route.fulfill({response:accepted});
+  });
+  await action(otherTab,'Places').tap();
+  await (await revealPlace(otherTab,'[data-destination=residential-gate]')).tap();
+  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','neighborhood');
+  await action(otherTab,'Places').tap();
+  const site=HOME_SITE_PREFIX+addressForPlot(homeId).slot;
+  await (await revealPlace(otherTab,'[data-destination="'+site+'"]')).tap();
+  await entryCommitted;
+  delayRead=true;
+  await closeBook.press('Enter');
+  await expect(toggle).toBeEnabled();
+  await readIntercepted;
+  resumeEntry();
+  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','home-expanded');
+  expect(await otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook)).toBeUndefined();
+  delayRead=false;
+  resumeRead();
+  await expect.poll(()=>otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook)).toMatchObject({open:false,notes:[]});
+
+  await toggle.press('Enter');
+  await expect.poll(()=>otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook?.open)).toBe(true);
+  const events='**/api/town/events?*';
+  await otherTab.route(events,route=>route.abort());
+  const rawSnapshot=otherTab.waitForResponse(result=>result.ok()&&result.url().endsWith('/api/town/snapshot'));
+  await otherTab.reload();
+  expect((await (await rawSnapshot).json()).snapshot.homeGuestbook).toMatchObject({open:true,notes:[{stamp:'decor'}]});
+  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','home-expanded');
+  expect(await otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook)).toBeUndefined();
+  await closeBook.press('Enter');
+  await expect(toggle).toBeEnabled();
+  await otherTab.unroute(events);
+  await expect.poll(()=>otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook),{timeout:16000}).toMatchObject({open:false,notes:[]});
   expect(errors).toEqual([]);
  }finally{
+  resumeEntry();
+  resumeRead();
   await wide.close();
   await phone.close();
  }

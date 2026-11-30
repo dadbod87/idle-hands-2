@@ -243,11 +243,13 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
     await station('lodging-exit');
     await ready('square');
     await page.locator('#journal').click();
-    await expect(button('Walk to the Pumpworks')).toBeVisible();
-    await press('Walk to the Pumpworks');
+    await expect(button('Find the lost satchel')).toBeVisible();
+    await press('Find the lost satchel');
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks',{timeout:45000});
     await ready('pumpworks');
-    await station('pumpworks-cache');
+    await page.locator('#journal').click();
+    await press('Find the lost satchel');
+    await expect(page.locator('[data-pumpworks=cache]')).toBeVisible({timeout:23000});
     await press('Recover your field satchel');
     await expect(page.locator('[data-pumpworks=cache]')).toContainText('Field satchel recovered');
     await close(page).click();

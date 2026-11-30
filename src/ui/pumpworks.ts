@@ -809,7 +809,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   return [...cards,dye];
  }
 
- function journal(body:HTMLElement,walkToDoor:()=>void,previewSeal:()=>void,walkToForge:()=>void){
+ function journal(body:HTMLElement,walkToDoor:()=>void,previewSeal:()=>void,walkToForge:()=>void,showBridge:boolean){
   const state=current();
   if(!state||state.rod==='unissued')return;
   const entry=document.createElement('section');entry.className='journal-ready-return';entry.dataset.pumpJournal='';
@@ -832,14 +832,15 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    art.width=58;art.height=46;
    description.prepend(art);
   }
-  entry.append(title,description,...(state.reported?(remote?[]:[button('Preview field seal',previewSeal)]):[button('Walk to the Pumpworks',walkToDoor)]));
-  const satchelButton=state.reported&&state.satchel==='at-pump'?button('Find the lost satchel',walkToDoor):null;
-  if(satchelButton)entry.append(satchelButton);
+  entry.append(title,description);
+  if(state.reported&&!remote)entry.append(button('Preview field seal',previewSeal));
+  const returnButton=button('Walk to the Pumpworks',walkToDoor);
+  entry.append(returnButton);
   const paintSatchel=()=>{
    const stateNow=current()??state;
    const now=wallNow(),expired=satchelExpired(stateNow,now);
    const label=expired?'An empty replacement satchel is available at the dry bench.':
-    stateNow.satchel==='at-pump'?'Your field satchel is on the lost property shelf.':note;
+    stateNow.satchel==='at-pump'?'Your field satchel is on the shelf across the footbridge.':note;
    if(descriptionText.textContent!==label)descriptionText.textContent=label;
    const left=(stateNow.satchelRecoverBy??now)-now;
    satchelClock.hidden=left<=0;
@@ -847,10 +848,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const time='Shelf clears in '+shortCountdown(left);
     if(satchelClock.textContent!==time)satchelClock.textContent=time;
    }
-   if(satchelButton){
-    const action=expired?'Find a replacement satchel':'Find the lost satchel';
-    if(satchelButton.textContent!==action)satchelButton.textContent=action;
-   }
+   const lostSatchel=stateNow.satchel==='at-pump';
+   returnButton.hidden=stateNow.reported&&!lostSatchel;
+   const action=stateNow.recovering?'Return to recovery':
+    lostSatchel?(expired?'Find a replacement satchel':showBridge?'Walk to the footbridge':'Find the lost satchel'):'Walk to the Pumpworks';
+   if(returnButton.textContent!==action)returnButton.textContent=action;
   };
   paintSatchel();
   watchSatchelDeadline(entry,state.satchelRecoverBy,paintSatchel,true);

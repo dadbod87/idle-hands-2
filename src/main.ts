@@ -11,7 +11,7 @@ import {refreshSewingJournal,sewingJournal,showTailoring,tailoringBagCards} from
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD} from './game/mossbank-room.ts';
 import {MOSSBANK_KEY,mossbankFromAwards,readMossbank,type SurveyPlace} from './game/mossbank.ts';
 import {createMossbank} from './ui/mossbank.ts';
-import {FORGE_STOP,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
+import {FORGE_STOP,LOST_PROPERTY_BRIDGE_APPROACH,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
 import {equippedArmor,FIELD_HEALTH,readPumpworks,satchelExpired,type PumpworksPlace} from './game/pumpworks.ts';
 import {LODGING_BEDSIDE} from './game/lodging.ts';
 import {createPumpworks} from './ui/pumpworks.ts';
@@ -707,13 +707,30 @@ const workshop=new WorkshopUI({fieldGear:()=>{
  }
  pumpworks.journal(body,()=>{
   const state=pumpworks.current();
+  if(state?.recovering){
+   pumpworks.show(session.room==='lodging'?'bed':'bench');
+   return;
+  }
   if(isLowerRoom(session.room)){showPlaces();return;}
   if(session.room==='pumpworks'){
-   const station=state?.satchel==='at-pump'?(satchelExpired(state,town?.serverNow()??Date.now())?'pumpworks-bench':'pumpworks-cache'):
+   const lost=state?.satchel==='at-pump';
+   const expired=lost&&satchelExpired(state,town?.serverNow()??Date.now());
+   if(town&&lost&&!expired){
+    if(!routeAvailable())return;
+    closePanel();placeWalk=null;namedWalk=null;
+    if(session.position.x>LOST_PROPERTY_BRIDGE_APPROACH.x+.25){
+     feedback.textContent='Follow the lower edge of the footbridge and turn right toward the shelf.';
+     return;
+    }
+    session.walk(LOST_PROPERTY_BRIDGE_APPROACH);
+    feedback.textContent='Cross along the lower edge, then turn right toward the shelf.';
+    return;
+   }
+   const station=lost?(expired?'pumpworks-bench':'pumpworks-cache'):
     state?.cleared?'pumpworks-report':state?.rod==='unissued'?'pumpworks-locker':'pumpworks-hopper';
    goNamedDestination('pumpworks',station);
   }else goNamedDestination('square',PUMPWORKS_DOOR.id);
- },()=>workshop.showJournal('pumpworks-seal'),()=>goNamedDestination('pumpworks',FORGE_STOP.id));
+ },()=>workshop.showJournal('pumpworks-seal'),()=>goNamedDestination('pumpworks',FORGE_STOP.id),!!town&&session.room==='pumpworks');
  mossbank.journal(body);
  for(const {owned,item,marker,note} of [
   {owned:town?.snapshot?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},

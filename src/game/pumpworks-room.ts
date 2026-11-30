@@ -7,6 +7,7 @@ export const PUMPWORKS_DOOR={
  transition:'pumpworks',arrival:PUMPWORKS_ENTRY,
  text:'The old flood station. A copper sign says to borrow a sounding rod before crossing the water.',
 } satisfies Stop;
+export const LOST_PROPERTY_BRIDGE_APPROACH={x:7.05,y:11.85} as const satisfies Point;
 export const PUMPWORKS_SAFE_BENCH={x:4.7,y:5.1} as const satisfies Point;
 export const PRACTICE_BELL={x:5.55,y:7.35} as const satisfies Point;
 export const FORGE_STOP={

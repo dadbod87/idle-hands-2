@@ -176,3 +176,5 @@
  #depths-controls .pump-action-row { flex:1 1 max(54%,9.8rem); grid-template-columns:repeat(3,minmax(min-content,1fr)); }
  #depths-controls .pump-action-row button { padding-inline:3px; overflow-wrap:normal; }
 }
+
+[data-pump-journal] > .destination[hidden] { display: none; }

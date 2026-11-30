@@ -8,7 +8,7 @@ import {createTownServer} from '../server/http.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
-import {smithingRank} from '../src/game/pumpworks.ts';
+import {freshPumpworks,smithingRank} from '../src/game/pumpworks.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
 import type {SharedFieldInput,SharedFieldReply,SharedFieldView} from '../src/game/shared-field.ts';
@@ -269,4 +269,47 @@ test('Shared Pumpworks verifies hits from its own room, feet, clock and encounte
   await delay(150);
   assert.equal(app.metrics.fieldUpdates,retiredUpdates);
  }finally{for(const s of streams)s.abort();await app.close();await pool.end();}
+});
+
+test('The dry bench confirms the exact lost-property deadline and replays a replacement once',
+ {skip:!target,timeout:12000},async()=>{
+ const pool=database(target),id='field-lost-property';
+ const until=Date.UTC(2026,10,30,16,8);
+ let now=until-1;
+ const app=createTownServer({pool,secret:'isolated-lost-property-fixture-key',port:0,now:()=>now,
+  fixtureResidents:[{id,name:'Lost property tester'}]});
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  await pool.query('delete from ih2.players where id=$1',[id]);
+  await app.store.ensurePlayer(id,'Lost property tester');
+  await app.store.savePosition(id,{room:'pumpworks',position:PUMPWORKS_SAFE_BENCH});
+  await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+   id,{...freshPumpworks(),rod:'equipped',oatcake:'packed',satchel:'at-pump',satchelRecoverBy:until},
+  ]);
+  const base='http://127.0.0.1:'+await app.listen();
+  const headers={'X-IH2-Schema':TOWN_SCHEMA,Origin:base,'Content-Type':'application/json'};
+  const login=await fetch(base+'/api/town/login',{method:'POST',headers,body:JSON.stringify({fixtureId:id})});
+  assert.equal(login.status,200);
+  const cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+  const input:SharedFieldInput={id:randomUUID(),kind:'station',revision:0,action:'replace-satchel'};
+  const send=async():Promise<SharedFieldReply>=>{
+   const confirmed=await fetch(base+'/api/town/field',{method:'POST',headers:{...headers,Cookie:cookie},body:JSON.stringify(input)});
+   assert.equal(confirmed.status,200);
+   return confirmed.json();
+  };
+  const early=await send();
+  assert.equal(early.ok,false);
+  assert.equal(early.view.state.oatcake,'packed');
+  now=until;
+  const ready=await send();
+  assert.equal(ready.ok,true);
+  assert.equal(ready.view.state.oatcake,'used');
+  assert.equal(ready.view.state.rod,'equipped');
+  assert.equal(ready.view.state.satchel,'carried');
+  assert.equal((await send()).replayed,true);
+  const saved=(await pool.query('select state from ih2.field_outings where player_id=$1',[id])).rows[0].state;
+  assert.equal(saved.revision,1);
+  assert.equal(saved.satchelRecoverBy,undefined);
+ }finally{await app.close();await pool.end();}
 });

@@ -3,7 +3,7 @@ import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FIELD_CUES,renderFieldCue} from '../src/audio/combat-cues.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {applyPumpworks,fieldArmor,equippedArmor,FIELD_HEALTH,freshPumpworks,PUMPWORKS_KEY,readPumpworks,savePumpworks,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
+import {applyPumpworks,fieldArmor,equippedArmor,FIELD_HEALTH,freshPumpworks,PUMPWORKS_KEY,SATCHEL_RECOVERY_MS,readPumpworks,satchelExpired,savePumpworks,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
 import {HOPPER_FEET,PRACTICE_BELL,PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_ROOM} from '../src/game/pumpworks-room.ts';
 import {braceForHopper,freshHopper,hopperLeash,hopperNotices,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingAtHopper,swingFieldWeapon,type HopperMotion} from '../src/game/pumpworks-chase.ts';
 import {Session} from '../src/game/session.ts';
@@ -18,6 +18,41 @@ function play(state:PumpworksState,action:PumpworksAction,at:PumpworksPlace){
 function prepared(){
  return play(freshPumpworks(),'issue','locker');
 }
+test('Lost property offers one fixed recovery window and an empty replacement at the deadline',()=>{
+ const now=Date.UTC(2026,10,30,16);
+ const preparedFight=play(prepared(),'begin','arena');
+ const defeated=applyPumpworks({...preparedFight,health:1},'hit','arena',now);
+ if(!defeated.ok)assert.fail(defeated.message);
+ const due=now+SATCHEL_RECOVERY_MS;
+ assert.equal(defeated.state.satchelRecoverBy,due);
+ const awake=play(defeated.state,'wake','bed');
+ assert.equal(satchelExpired(awake,due-1),false);
+ assert.equal(satchelExpired(awake,due),true);
+ const recovered=applyPumpworks(awake,'recover','cache',due-1);
+ if(!recovered.ok)assert.fail(recovered.message);
+ assert.equal(recovered.state.oatcake,'packed');
+ assert.equal(recovered.state.satchelRecoverBy,undefined);
+ assert.equal(applyPumpworks(awake,'recover','cache',due).ok,false);
+ assert.equal(applyPumpworks(awake,'replace-satchel','cache',due).ok,false);
+ assert.equal(applyPumpworks(awake,'replace-satchel','bench',due-1).ok,false);
+ const replacement=applyPumpworks(awake,'replace-satchel','bench',due);
+ if(!replacement.ok)assert.fail(replacement.message);
+ assert.equal(replacement.state.oatcake,'used');
+ assert.equal(replacement.state.rod,'equipped');
+ assert.equal(replacement.state.satchelRecoverBy,undefined);
+ assert.equal(applyPumpworks(replacement.state,'replace-satchel','bench',due).ok,false);
+ const legacy={...awake,satchelRecoverBy:undefined};
+ assert.equal(applyPumpworks(legacy,'recover','cache',due+100_000).ok,true);
+ const unissued={...awake,oatcake:'unissued' as const};
+ assert.equal(applyPumpworks(unissued,'oatcake','locker',due).ok,false);
+ const empty=applyPumpworks(unissued,'replace-satchel','bench',due);
+ if(!empty.ok)assert.fail(empty.message);
+ assert.equal(empty.state.oatcake,'unissued');
+ assert.equal(play(empty.state,'oatcake','locker').oatcake,'packed');
+ const secondFall=applyPumpworks({...awake,health:1,fight:{health:5}},'hit','arena',now+5000);
+ assert.ok(secondFall.ok);
+ assert.equal(secondFall.state.satchelRecoverBy,due);
+});
 test('The first inspection earns the short blade and its practice stays separate from Rodwork',()=>{
  const first=prepared();
  assert.equal(applyPumpworks(first,'borrow-blade','locker').ok,false);

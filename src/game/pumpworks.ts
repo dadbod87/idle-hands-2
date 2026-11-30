@@ -9,6 +9,7 @@ import {learnedCounter,MAX_WEAPON_RANK,practiceGain,WEAPON_RANK_MARKS,WEAPON_SKI
 const practiceMarks=z.number().int().min(0).max(WEAPON_RANK_MARKS[MAX_WEAPON_RANK]!);
 export const FIELD_HEALTH=8;
 export const OATCAKE_HEAL=3;
+export const SATCHEL_RECOVERY_MS=30*60_000;
 export const PADDED_VEST_ARMOR=1;
 export const HOPPER_HEALTH=9;
 export const PUMPWORKS_KEY='ih2:pumpworks:v1';
@@ -30,6 +31,7 @@ export const pumpworksRecordSchema=z.object({
  weaponPractice:z.object({rod:practiceMarks.optional(),bow:practiceMarks.optional(),staff:practiceMarks.optional(),blade:practiceMarks.optional()}).strict().optional(),
  oatcake:z.enum(['unissued','packed','used']).default('unissued'),
  satchel:z.enum(['none','carried','at-pump']),
+ satchelRecoverBy:z.number().int().nonnegative().optional(),
  fight:z.object({
   health:z.number().int().min(1).max(HOPPER_HEALTH),
   tell:z.enum(['probe','rush','exposed']).optional(),
@@ -56,12 +58,13 @@ export const pumpworksRecordSchema=z.object({
     ||state.rod==='unissued'&&state.kerchiefDye!==undefined&&state.kerchiefDye!=='none'
     ||state.rod==='unissued'&&(state.oatcake!=='unissued'||state.bow!=='unissued'||state.staff!=='unissued'||state.vest!=='unissued'||state.kerchief!=='none')
     ||state.blade!=='unissued'&&(!state.reported||state.rod==='unissued')
+    ||state.satchelRecoverBy!==undefined&&state.satchel!=='at-pump'
     ||(state.rod==='unissued')!==(state.satchel==='none')){
   ctx.addIssue({code:'custom',message:'The survey record is inconsistent.'});
  }
 });
 export type PumpworksState=z.infer<typeof pumpworksRecordSchema>;
-export type PumpworksAction=ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'report';
+export type PumpworksAction=ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -82,6 +85,9 @@ export function pendingForgeWork(state:PumpworksState|null|undefined){
 }
 export function fieldArmor(state:PumpworksState){
  return equippedArmor(state)?PADDED_VEST_ARMOR:0;
+}
+export function satchelExpired(state:PumpworksState,now:number){
+ return state.satchel==='at-pump'&&state.satchelRecoverBy!==undefined&&now>=state.satchelRecoverBy;
 }
 
 export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now()):Result{
@@ -179,6 +185,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   }
   case 'oatcake':
    if(place!=='locker'||state.rod==='unissued'||state.oatcake!=='unissued')return refuse('There is no new oatcake in the survey locker.');
+   if(state.satchel!=='carried')return refuse('Bring your field satchel back to pack the oatcake.');
    return accept({oatcake:'packed'},'The survey locker still had your oatcake.');
   case 'eat': {
    if(place!=='arena'||!state.fight||state.oatcake!=='packed'||state.satchel!=='carried')return refuse('You need the oatcake in your field satchel during an encounter.');
@@ -244,6 +251,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    const health=Math.max(0,state.health-damage);
    if(health===0)return accept({
     health:0,recovering:true,fight:null,satchel:state.satchel==='carried'?'at-pump':state.satchel,
+    ...(state.satchel==='carried'?{satchelRecoverBy:Math.min(Number.MAX_SAFE_INTEGER,now+SATCHEL_RECOVERY_MS)}:{}),
    },state.satchel==='none'?'You wake at the boarding house.':
     'You wake at the boarding house. Your field satchel is on the Pumpworks shelf.',true);
    const contact=action==='guard'?'Braced':action==='splash-hit'?'Caught by the splash':'Hit by the lunge';
@@ -261,11 +269,18 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    return accept({cleared:false,rematch:true,health:FIELD_HEALTH},'The hopper is patrolling again. Your inspection seal is still earned.');
   case 'wake':
    if(place!=='bed'||!state.recovering)return refuse('There is no recovery to confirm here.');
-   return accept({health:FIELD_HEALTH,recovering:false},state.satchel==='at-pump'
-    ?'Health restored. Your field satchel can be picked up without another fight.':'Health restored.');
+   return accept({health:FIELD_HEALTH,recovering:false},satchelExpired(state,now)?
+    'Health restored. A replacement satchel is available at the dry bench.':
+    state.satchel==='at-pump'?'Health restored. Your field satchel can be picked up without another fight.':'Health restored.');
   case 'recover':
-   if(place!=='cache'||state.satchel!=='at-pump')return refuse('There is no field satchel to collect here.');
-   return accept({satchel:'carried'},'Field satchel recovered.');
+   if(place!=='cache'||state.satchel!=='at-pump'||state.recovering)return refuse('There is no field satchel you can collect here.');
+   if(satchelExpired(state,now))return refuse('Lost property cleared the shelf. Get a replacement satchel at the dry bench.');
+   return accept({satchel:'carried',satchelRecoverBy:undefined},'Field satchel recovered.');
+  case 'replace-satchel':
+   if(place!=='bench'||state.recovering||state.fight||!satchelExpired(state,now))
+    return refuse('The dry bench issues replacements after lost property clears the shelf.');
+   return accept({satchel:'carried',satchelRecoverBy:undefined,oatcake:state.oatcake==='packed'?'used':state.oatcake},
+    'Replacement satchel collected. Retained tools stay in Bag.');
   case 'report':
    if(place!=='desk'||!state.cleared||state.reported)return refuse('A completed survey is required for a field seal.');
    return accept({reported:true},'Pumpworks field seal added to your Journal.');

@@ -8,7 +8,7 @@ import type {Point} from './world.ts';
 const id=z.uuid();
 const stationAction=z.union([
  z.enum(['issue','borrow-bow','borrow-staff','borrow-vest','equip','pack','equip-bow','pack-bow',
-  'equip-staff','pack-staff','borrow-blade','equip-blade','pack-blade','equip-vest','pack-vest','oatcake','rest','rematch','wake','recover','report',
+  'equip-staff','pack-staff','borrow-blade','equip-blade','pack-blade','equip-vest','pack-vest','oatcake','rest','rematch','wake','recover','replace-satchel','report',
   'start-forge','collect-forge','start-stamp','collect-stamp','equip-riveted','pack-riveted']),
  z.object({armor:z.enum(['padded','riveted']),finish:z.enum(VEST_FINISHES)}).strict(),
 ]);

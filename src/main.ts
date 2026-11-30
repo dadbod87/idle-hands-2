@@ -12,7 +12,7 @@ import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD} from './game/mossbank-room.ts';
 import {MOSSBANK_KEY,mossbankFromAwards,readMossbank,type SurveyPlace} from './game/mossbank.ts';
 import {createMossbank} from './ui/mossbank.ts';
 import {FORGE_STOP,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
-import {equippedArmor,FIELD_HEALTH,readPumpworks,type PumpworksPlace} from './game/pumpworks.ts';
+import {equippedArmor,FIELD_HEALTH,readPumpworks,satchelExpired,type PumpworksPlace} from './game/pumpworks.ts';
 import {LODGING_BEDSIDE} from './game/lodging.ts';
 import {createPumpworks} from './ui/pumpworks.ts';
 import {INKMINT_STATIONS} from './game/nursery-inkmint.ts';
@@ -694,8 +694,11 @@ const workshop=new WorkshopUI({fieldGear:()=>{
  }
  pumpworks.journal(body,()=>{
   const state=pumpworks.current();
+  if(isLowerRoom(session.room)){showPlaces();return;}
   if(session.room==='pumpworks'){
-   goNamedDestination('pumpworks',state?.satchel==='at-pump'?'pumpworks-cache':state?.cleared?'pumpworks-report':state?.rod==='unissued'?'pumpworks-locker':'pumpworks-hopper');
+   const station=state?.satchel==='at-pump'?(satchelExpired(state,town?.serverNow()??Date.now())?'pumpworks-bench':'pumpworks-cache'):
+    state?.cleared?'pumpworks-report':state?.rod==='unissued'?'pumpworks-locker':'pumpworks-hopper';
+   goNamedDestination('pumpworks',station);
   }else goNamedDestination('square',PUMPWORKS_DOOR.id);
  },()=>workshop.showJournal('pumpworks-seal'),()=>goNamedDestination('pumpworks',FORGE_STOP.id));
  mossbank.journal(body);

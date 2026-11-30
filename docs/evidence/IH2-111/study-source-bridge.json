@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "8e09d42e2dd4045d00ef5ba4b54d4118d5216220816650547e624727a725dafa",
-    "src/main.ts": "91291b956fcdab29e2c097c08854866bc2d5d2fbb7ba3cbf7df6621586eeb6c9",
+    "src/main.ts": "9d577eb4eb91e17a0918c4036fad51ca51314fda2c98486af07f295f9b943325",
     "src/phaser/WorldScene.ts": "533d236d9bf093bee12864c5cfad6b7eaee801d6f762a77fcea88934f7d404f5",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "Reviewed the clearing blade sprite with the Lower Pumpworks route and receipt changes. Garden geometry, archived study inputs and generated study output remain frozen."
+  "currentTask": "Reviewed the Lower Pumpworks route, receipt feedback, clearing blade art and lost property return. Garden geometry, archived study inputs and generated study output remain frozen."
 }

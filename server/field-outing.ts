@@ -17,7 +17,7 @@ const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;pla
  oatcake:{id:'pumpworks-locker',place:'locker'},
  'borrow-staff':{id:'pumpworks-locker',place:'locker'},'borrow-blade':{id:'pumpworks-locker',place:'locker'},'borrow-vest':{id:'pumpworks-locker',place:'locker'},
  rest:{id:'pumpworks-bench',place:'bench'},rematch:{id:'pumpworks-bench',place:'bench'},
- wake:{id:'pumpworks-bench',place:'bed'},recover:{id:'pumpworks-cache',place:'cache'},
+ wake:{id:'pumpworks-bench',place:'bed'},recover:{id:'pumpworks-cache',place:'cache'},'replace-satchel':{id:'pumpworks-bench',place:'bench'},
  report:{id:'pumpworks-report',place:'desk'},
  'start-forge':{id:FORGE_STOP.id,place:'forge'},'collect-forge':{id:FORGE_STOP.id,place:'forge'},
  'start-stamp':{id:FORGE_STOP.id,place:'forge'},'collect-stamp':{id:FORGE_STOP.id,place:'forge'},

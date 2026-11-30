@@ -7,7 +7,7 @@ import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_F
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
- fieldArmor,equippedArmor,pendingForgeWork,smithingRank,FIELD_HEALTH,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
+ fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,FIELD_HEALTH,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
  type PumpworksAction,type PumpworksPlace,
 } from '../game/pumpworks.ts';
 import {
@@ -77,6 +77,16 @@ type RemoteField={
 export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setItem'>,remote?:RemoteField){
  let record=readPumpworks(remote?{getItem:()=>null}:storage);
  const wallNow=remote?.now??Date.now;
+ function refreshAtSatchelDeadline(element:HTMLElement,deadline:number|undefined,update:()=>void){
+  if(deadline===undefined||deadline<=wallNow())return;
+  const check=()=>{
+   if(!element.isConnected||current()?.satchelRecoverBy!==deadline)return;
+   const left=deadline-wallNow();
+   if(left<=0)update();
+   else window.setTimeout(check,Math.min(30*60_000,Math.max(1,Math.ceil(left))));
+  };
+  window.setTimeout(check,Math.min(30*60_000,Math.max(1,Math.ceil(deadline-wallNow()))));
+ }
  let busy=false;
  let hopper=freshHopper();
  let impact:FieldImpact|null=null;
@@ -472,7 +482,33 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    shownRaw=token();
    if(!state){panel.append(paragraph('The outing record is unavailable. Your workshop is still available.'));return;}
    const add=(label:string,action:PumpworksAction)=>{
-    panel.append(button(label,()=>void submit(action)));
+    const control=button(label,()=>void submit(action));
+    panel.append(control);
+    return control;
+   };
+   const lostProperty=(atShelf:boolean,atBench=false)=>{
+    const timing=paragraph('');
+    timing.setAttribute('role','timer');
+    panel.append(timing);
+    const control=atShelf?add('Recover your field satchel','recover'):
+      atBench&&!state.recovering?add('Take replacement satchel','replace-satchel'):null;
+    const update=()=>{
+     if(!present()||!timing.isConnected)return;
+     const now=wallNow(),expired=satchelExpired(state,now);
+     const seconds=state.satchelRecoverBy===undefined?null:Math.ceil((state.satchelRecoverBy-now)/1000);
+     const label=expired?(!atBench?'Lost property cleared the shelf. Replacements are at the dry bench.':
+       'Lost property cleared the shelf. Pick up an empty replacement here.'):seconds===null?
+       'Your field satchel is on the lost property shelf.':
+       (state.oatcake==='packed'?'Satchel with oatcake':'Field satchel')+' at the shelf · '+
+       Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' left';
+     if(timing.textContent!==label)timing.textContent=label;
+     if(control){
+      control.hidden=!atShelf&&!expired;
+      control.disabled=busy||(atShelf?expired:!expired);
+     }
+     if(!expired&&seconds!==null)forgeTimer=window.setTimeout(update,Math.min(1000,Math.max(1,state.satchelRecoverBy!-now)));
+    };
+    update();
    };
    if(place==='locker'){
     if(state.rod==='unissued'){
@@ -493,7 +529,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       if(state.vest==='unissued')add('Borrow padded vest','borrow-vest');
      }
      panel.append(button('Open Bag',host.equipment));
-     if(state.oatcake==='unissued')add('Pack your oatcake','oatcake');
+     if(state.oatcake==='unissued'){
+      if(state.satchel==='carried')add('Pack your oatcake','oatcake');
+      else panel.append(paragraph('Bring your field satchel back to pack the oatcake.'));
+     }
     }
    }else if(place==='forge'){
     const order=state.forge;
@@ -548,7 +587,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    }else if(place==='bench'||place==='bed'){
     panel.append(meter('Your health',state.health,FIELD_HEALTH));
     if(state.recovering){
-     panel.append(paragraph(remote?'First aid brought you to the dry bench. Recover here before walking back.':state.satchel==='at-pump'?'You’re back in Ledgerwick. The field satchel is on the lost property shelf in the Pumpworks.':'You’re back in Ledgerwick. Get up when you’re ready.'));
+     panel.append(paragraph(remote?'First aid brought you to the dry bench. Recover here before walking back.':'You’re back in Ledgerwick. Get up when you’re ready.'));
      add('Get up and recover','wake');
     }else if(place==='bench'&&state.reported&&state.cleared){
      panel.append(paragraph('Start at full health. Your inspection seal stays earned.'));
@@ -557,11 +596,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      panel.append(paragraph('Rest here to restore health and reset an unfinished encounter.'));
      add('Rest and restore health','rest');
     }else panel.append(paragraph('You’re rested.'));
+    if(state.satchel==='at-pump')lostProperty(false,place==='bench');
    }else if(place==='cache'){
-    if(state.satchel==='at-pump'){
-     panel.append(paragraph('Your field satchel hangs on the dry side of the railing.'));
-     add('Recover your field satchel','recover');
-    }else panel.append(paragraph('The shelf is empty.'));
+    if(state.satchel==='at-pump')lostProperty(true);
+    else panel.append(paragraph('The shelf is empty.'));
    }else if(place==='desk'){
     panel.append(paragraph(state.reported?'The inspection seal is in your Journal. The desk has been officially vacated.':state.cleared?'The pump turns freely. Stamp the inspection record to finish the outing.':'The inspection can wait until the hopper leaves the machinery alone.'));
     if(state.cleared&&!state.reported)add('Take the field seal','report');
@@ -700,13 +738,15 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const live=current();
      snack.hidden=!live||live.oatcake==='unissued';
      if(snack.hidden||!live)return;
-     const label=live.oatcake==='used'?'Oatcake used':live.satchel==='at-pump'?
-      'Oatcake in the lost satchel':'Oatcake ×1 · restores up to '+OATCAKE_HEAL+' health';
+     const label=live.oatcake==='used'?'Oatcake used':satchelExpired(live,wallNow())?
+      'Oatcake expired with the lost satchel':live.satchel==='at-pump'?'Oatcake in the lost satchel':
+      'Oatcake ×1 · restores up to '+OATCAKE_HEAL+' health';
      if(text.textContent!==label)text.textContent=label;
     };
     snack.append(icon,text);
     receiptUpdates.push(paintSnack);
     paintSnack();
+    refreshAtSatchelDeadline(snack,state.satchelRecoverBy,paintSnack);
     card.append(snack);
    }
    return card;
@@ -765,11 +805,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(!state||state.rod==='unissued')return;
   const entry=document.createElement('section');entry.className='journal-ready-return';entry.dataset.pumpJournal='';
   const title=document.createElement('h3');title.textContent='The Pumpworks';
-  const note=state.satchel==='at-pump'?'Your field satchel is on the lost property shelf.':
-   state.reported?'Field seal':
+  const note=state.reported?'Field seal':
    state.cleared?'The inspection desk is clear. Collect the field seal.':
    !equippedFieldWeapon(state)?'Equip a weapon in Bag before entering the chamber.':'Your survey gear is ready for the pump chamber.';
-  const description=paragraph(note);
+  const description=paragraph('');
+  const descriptionText=document.createElement('span');
+  description.append(descriptionText);
   if(state.reported){
    description.className='field-keepsake-summary';
    const art=document.createElement('img');
@@ -778,6 +819,17 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    description.prepend(art);
   }
   entry.append(title,description,...(state.reported?(remote?[]:[button('Preview field seal',previewSeal)]):[button('Walk to the Pumpworks',walkToDoor)]));
+  const satchelButton=state.reported&&state.satchel==='at-pump'?button('Find the lost satchel',walkToDoor):null;
+  if(satchelButton)entry.append(satchelButton);
+  const paintSatchel=()=>{
+   const stateNow=current()??state;
+   const expired=satchelExpired(stateNow,wallNow());
+   descriptionText.textContent=expired?'An empty replacement satchel is available at the dry bench.':
+    stateNow.satchel==='at-pump'?'Your field satchel is on the lost property shelf.':note;
+   if(satchelButton)satchelButton.textContent=expired?'Find a replacement satchel':'Find the lost satchel';
+  };
+  paintSatchel();
+  refreshAtSatchelDeadline(entry,state.satchelRecoverBy,paintSatchel);
   body.append(entry);
   const pending=pendingForgeWork(state);
   if(pending){

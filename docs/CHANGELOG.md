@@ -1,3 +1,7 @@
+# November 30 — ring the Collector bell
+
+After claiming the Overdue Gauge, ring the bell near the Spillway for another private fight. Enter the chamber when ready. The original reward and weapon practice stay yours, and the rematch awards no duplicate prize. [Combined handoff](idle-hands-2/handoffs/2026-11-30-playable-expedition.md)
+
 # November 30 — workshop first aid
 
 In the connected Upper Pumpworks, a defeat sends the resident to a private bed. Wake there and step back out at the workshop door. The existing lost-property deadline, gear and practice carry through the trip. The Journal gives first-time surveyors a way back to the entrance and the dry side of the footbridge. [First-aid handoff](idle-hands-2/handoffs/2026-11-30-first-aid.md)

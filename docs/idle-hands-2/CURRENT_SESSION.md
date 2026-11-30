@@ -1,3 +1,7 @@
+# November 30 — playable Pumpworks expedition
+
+Use `review/nov30-playable-expedition` and the [combined handoff](handoffs/2026-11-30-playable-expedition.md). It contains the Wheelhouse, Archive Chart, first-aid bed, satchel route and optional Collector rematch. The [attributes design](design/ADVENTURER_ATTRIBUTES.md) is queued separately from runtime. Keep saved previews and databases stopped and finish the exact candidate checks through the existing acceptance queue.
+
 # November 30 — workshop first-aid room
 
 Use `feat/shared-bed-recovery` and the [first-aid handoff](handoffs/2026-11-30-first-aid.md) after the combined Pumpworks review. Connected Upper Pumpworks defeats end in a private bed with a confirmed exit at the workshop doorstep. Older dry-bench saves remain supported. Keep the saved previews and databases stopped. Exact hosted acceptance is pending.

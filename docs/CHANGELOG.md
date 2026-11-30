@@ -1,3 +1,7 @@
+# November 30 — workshop first aid
+
+In the connected Upper Pumpworks, a defeat sends the resident to a private bed. Wake there and step back out at the workshop door. The existing lost-property deadline, gear and practice carry through the trip. [First-aid handoff](idle-hands-2/handoffs/2026-11-30-first-aid.md)
+
 # November 30 — Archive Waterline Chart
 
 The Flooded Archive chest earns an original chart for the Journal and your wall at home. Visitors inside can see it on display. [Reward handoff](idle-hands-2/handoffs/2026-11-30-archive-waterline-chart.md)

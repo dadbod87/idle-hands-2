@@ -107,8 +107,8 @@ function canonical(value: unknown): string {
 function hash(value: unknown): string { return createHash('sha256').update(canonical(value)).digest('hex'); }
 export function isHome(room:Room):boolean{return room==='home'||room==='home-expanded';}
 function validPosition(value:TownPosition):boolean{return !!worlds[value.room]&&canStand(value.room,value.position,(isFieldRoute(value.room)||value.room==='lodging')?worlds[value.room]:undefined)&&positionContextValid(value);}
-export function canonicalHomePosition(value:TownPosition,plots:TownPlot[]):TownPosition{
- if(!positionContextValid(value))throw new Error('Invalid durable room context.');
+export function canonicalHomePosition(value:TownPosition,plots:TownPlot[],options?:{allowFirstAidRoom:boolean}):TownPosition{
+ if(!positionContextValid(value)||value.room==='lodging'&&(!options?.allowFirstAidRoom||!validPosition(value)))throw new Error('Invalid durable room context.');
  if(value.room==='neighborhood'&&!districtExists(value.districtId!,plots))throw new Error('Unknown durable neighborhood.');
  if(!isHome(value.room))return value;
  const plot=plots.find(p=>p.id===value.homePlotId);
@@ -184,7 +184,7 @@ export class TownStore {
     if(!data)throw new Error('Unknown synthetic player.');
     const player=data.player;
     const plots:TownPlot[] = data.plots.map(p => ({ id:p.id,ownerId:p.owner_id,ownerName:p.name,level:p.level as 1|2,placements:p.placements,workroomPlacements:p.workroom_placements,pennantOwned:p.pennant_owned,planId:p.plan_id,yard:p.yard,housingRevision:p.housing_revision,letterboxMotif:(MOTIFS as readonly unknown[]).includes(p.letterbox_motif)?p.letterbox_motif as LetterboxMotif:null }));
-    const position=canonicalHomePosition(confirmedPosition?.()??player.position,plots);
+    const position=canonicalHomePosition(confirmedPosition?.()??player.position,plots,{allowFirstAidRoom:true});
     const visited=isHome(position.room)?plots.find(p=>p.id===position.homePlotId):undefined;
     const displayed=data.plots.find(p=>p.id===visited?.id)?.keepsake;
     if(visited&&displayed==='naturalist')visited.keepsake=displayed;

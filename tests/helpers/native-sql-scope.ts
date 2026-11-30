@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import {realpathSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {join} from 'node:path';
 import type {Pool} from 'pg';
 
-export function isDisposableNative(url:URL){
+export function isDisposableNative(url:URL,data=process.env.IH2_GLASSHOUSE_TEMP_DATA){
  return url.hostname==='127.0.0.1'&&url.port==='56371'&&
-   /^\/(?:private\/)?tmp\/ih2-new-db\.[A-Za-z0-9]+\/data$/.test(process.env.IH2_GLASSHOUSE_TEMP_DATA??'');
+   /^\/(?:private\/)?tmp\/ih2-new-db\.[A-Za-z0-9]+\/data$/.test(data??'');
 }
 
 export async function verifyDisposableNative(pool:Pool,target:string|undefined,name:string){
@@ -16,4 +18,24 @@ export async function verifyDisposableNative(pool:Pool,target:string|undefined,n
  );
  assert.equal(scope.name,name);
  assert.equal(realpathSync(scope.directory),realpathSync(process.env.IH2_GLASSHOUSE_TEMP_DATA!));
+}
+
+/** Round-trip already verified databases against the local archive tools. */
+export function nativeSqlRoundTrip(source:string,destination:string,schemas?:readonly string[]){
+ const input=new URL(source),output=new URL(destination);
+ assert.ok(isDisposableNative(input)&&isDisposableNative(output)&&input.host===output.host&&
+   input.pathname!==output.pathname&&!input.search&&!output.search&&!input.hash&&!output.hash);
+ const tools=process.env.IH2_PG_BIN;
+ assert.ok(tools,'Point IH2_PG_BIN at the matching PostgreSQL 16 archive tools.');
+ const execute=(tool:'pg_dump'|'pg_restore',args:string[],archive?:Buffer)=>{
+  try{
+   return execFileSync(join(tools,tool),args,{input:archive,maxBuffer:10*1024*1024,stdio:['pipe','pipe','pipe']});
+  }catch{
+   throw new Error('The disposable PostgreSQL archive round-trip failed.');
+  }
+ };
+ const flags=['--no-owner','--no-acl'];
+ const archive=execute('pg_dump',['--dbname',source,'--format=custom',...flags,...(schemas??[]).flatMap(schema=>['--schema',schema])]);
+ execute('pg_restore',['--dbname',destination,'--exit-on-error',...flags],archive);
+ return execute('pg_restore',['--file=-',...flags],archive).toString('utf8');
 }

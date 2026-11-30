@@ -6,7 +6,7 @@ import {publicRefreshTarget,sessionTarget} from './session-target.ts';
 import type {SessionMessage} from './session-child.ts';
 
 export async function startSessionServer(options: {
-  url: string | undefined; reset: string | undefined; container?: string; ci?: string; nativeBrowserData?:string; output: string; workload?: 'public';
+  url: string | undefined; reset: string | undefined; container?: string; ci?: string; nativeBrowserData?:string; nativeTestData?:string; output: string; workload?: 'public';
 }) {
   // Must precede fork and any file/socket/database work.
   const target = options.workload==='public'?publicRefreshTarget(options.url,options.reset,options):sessionTarget(options.url,options.reset,options);
@@ -15,7 +15,8 @@ export async function startSessionServer(options: {
     stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
     env: {PATH: process.env.PATH ?? '', TMPDIR: process.env.TMPDIR ?? '',
       IH2_SESSION_CHILD: '1', IH2_SESSION_WORKLOAD: options.workload ?? '', IH2_LOAD_DATABASE_URL: target.url, IH2_LOAD_RESET: '1',
-      IH2_PG_CONTAINER: target.container, IH2_PUBLIC_NATIVE_BROWSER_DATA: options.workload==='public'?(options.nativeBrowserData??''):'', IH2_SESSION_OUT: resolve(options.output), CI: options.ci ?? ''},
+      IH2_PG_CONTAINER: target.container, IH2_PUBLIC_NATIVE_BROWSER_DATA: options.workload==='public'?(options.nativeBrowserData??''):'',
+      IH2_GLASSHOUSE_TEMP_DATA: options.workload==='public'?'':(options.nativeTestData??''), IH2_SESSION_OUT: resolve(options.output), CI: options.ci ?? ''},
   });
   let stderrBytes = 0, sequence = 0, stopped = false, forceTerminated = false;
   const stderrHash = createHash('sha256');

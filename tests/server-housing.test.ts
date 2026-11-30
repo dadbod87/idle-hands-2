@@ -1,3 +1,4 @@
+import {isDisposableNative,nativeSqlRoundTrip,verifyDisposableNative} from './helpers/native-sql-scope.ts';
 import { expectedMigrationLedger } from './pg-fixture-tools.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,9 +25,13 @@ test('housing candidate guards fail closed for protected/remote/override pools a
 });
 
 test('isolated PostgreSQL housing quote, ownership, allocation and construction durability',{skip:!candidateUrl},async t=>{
- const url=HousingContractCandidate.databaseUrl(candidateUrl!),u=new URL(url);u.pathname='/ih2_test';const admin=new Pool({connectionString:u.href,max:1});
+ const url=HousingContractCandidate.databaseUrl(candidateUrl!),u=new URL(url);u.pathname='/ih2_test';
+ const native=isDisposableNative(new URL(url));
+ const admin=new Pool({connectionString:u.href,max:1});
+ await verifyDisposableNative(admin,u.href,'ih2_test');
  for(const name of ['ih2_housing_test','ih2_housing_restore'])if(!(await admin.query('select 1 from pg_database where datname=$1',[name])).rowCount)await admin.query('create database '+name);await admin.end();
  const pool=new Pool({connectionString:url,max:8,connectionTimeoutMillis:5000,statement_timeout:7000});let now=start,store=new HousingContractCandidate(pool,{now:()=>now});
+ await verifyDisposableNative(pool,url,'ih2_housing_test');
  const fingerprint=async()=> (await pool.query("select (select jsonb_agg(to_jsonb(a) order by owner_id) from ih2_housing_candidate.accounts a) as accounts,(select jsonb_agg(to_jsonb(q) order by id) from ih2_housing_candidate.quotes q) as quotes,(select jsonb_agg(to_jsonb(b) order by id) from ih2_housing_candidate.builds b) as builds,(select jsonb_agg(to_jsonb(r) order by owner_id,id) from ih2_housing_candidate.receipts r) as receipts")).rows[0];
  const migrations=async()=> (await pool.query('select version,checksum from ih2_meta.migrations order by version')).rows;
  async function quote(id='aster',target='pocket-cottage-2',plotId?:string){const a=await store.snapshot(id);return store.quote(id,choice(a,target,plotId??a.home?.plotId??'1'));}
@@ -79,12 +84,30 @@ test('isolated PostgreSQL housing quote, ownership, allocation and construction 
   await t.test('fresh child process and pg_dump/restore keep raw paid state, quotes, receipts and seven old checksums exact',async()=>{
    const {cmd}=await confirm(),expected=await fingerprint(),hashes=await migrations();
    const child=spawnSync(process.execPath,['--experimental-strip-types','tools/prove-housing-process.ts'],{cwd:process.cwd(),env:{...process.env,IH2_HOUSING_TEST_DATABASE_URL:url},encoding:'utf8'});assert.equal(child.status,0,child.stderr);assert.deepEqual(await fingerprint(),expected);
-   const container=process.env.IH2_PG_CONTAINER??'idle-hands-2-pg';if(!/^[a-zA-Z0-9_-]+$/.test(container))throw Error('Invalid fixture container');
-   const inspect=JSON.parse(spawnSync('docker',['inspect',container],{encoding:'utf8'}).stdout)[0];assert.equal(inspect.NetworkSettings.Ports['5432/tcp'][0].HostPort,new URL(url).port);assert.equal(new URL(url).pathname,'/ih2_housing_test');
-   const dump=spawnSync('docker',['exec',container,'pg_dump','-U','ih2','--no-owner','--no-acl','ih2_housing_test'],{encoding:'utf8'});assert.equal(dump.status,0,dump.stderr);assert.ok(dump.stdout.includes('CREATE TABLE ih2_housing_candidate.builds'));
-   const restore=new URL(url);restore.pathname='/ih2_housing_restore';const p=new Pool({connectionString:restore.href});await p.query('drop schema if exists ih2_housing_candidate cascade;drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');const restored=spawnSync('docker',['exec','-i',container,'psql','-X','-v','ON_ERROR_STOP=1','-U','ih2','-d','ih2_housing_restore'],{input:dump.stdout,encoding:'utf8'});assert.equal(restored.status,0,restored.stderr);
-   const restoredStore=new HousingContractCandidate(p,{now:()=>now});assert.deepEqual(await restoredStore.snapshot('aster'),await store.snapshot('aster'));const replay=await restoredStore.command('aster',cmd);assert.ok(replay.ok&&replay.replayed);assert.deepEqual((await p.query('select version,checksum from ih2_meta.migrations order by version')).rows,hashes);await p.end();
-   await mkdir('test-results/server',{recursive:true});await writeFile('test-results/server/housing-candidate.sql',dump.stdout);await writeFile('test-results/server/housing-candidate.json',JSON.stringify({classification:'Isolated housing candidate, synthetic preexisting48kits and home only; no active migration/HTTP/auth registration.',database:'ih2_housing_test',restoreDatabase:'ih2_housing_restore',freshProcessPreserved:true,dumpRestoreAndReceiptReplayPreserved:true,all7MigrationChecksumsExact:true,fingerprint:createHash('sha256').update(JSON.stringify(expected)).digest('hex')},null,2)+'\n');
+   const restore=new URL(url);restore.pathname='/ih2_housing_restore';
+   const p=new Pool({connectionString:restore.href});
+   let dumpText:string;
+   try{
+    await verifyDisposableNative(p,restore.href,'ih2_housing_restore');
+    if(!native){
+     const container=process.env.IH2_PG_CONTAINER??'idle-hands-2-pg';if(!/^[a-zA-Z0-9_-]+$/.test(container))throw Error('Invalid fixture container');
+     const inspect=JSON.parse(spawnSync('docker',['inspect',container],{encoding:'utf8'}).stdout)[0];assert.equal(inspect.NetworkSettings.Ports['5432/tcp'][0].HostPort,new URL(url).port);assert.equal(new URL(url).pathname,'/ih2_housing_test');
+    }
+    await p.query('drop schema if exists ih2_housing_candidate cascade;drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');
+    if(native)dumpText=nativeSqlRoundTrip(url,restore.href);
+    else{
+     const container=process.env.IH2_PG_CONTAINER??'idle-hands-2-pg';
+     const dump=spawnSync('docker',['exec',container,'pg_dump','-U','ih2','--no-owner','--no-acl','ih2_housing_test'],{encoding:'utf8'});assert.equal(dump.status,0,dump.stderr);
+     dumpText=dump.stdout;
+     const restored=spawnSync('docker',['exec','-i',container,'psql','-X','-v','ON_ERROR_STOP=1','-U','ih2','-d','ih2_housing_restore'],{input:dumpText,encoding:'utf8'});assert.equal(restored.status,0,restored.stderr);
+    }
+    assert.ok(dumpText.includes('CREATE TABLE ih2_housing_candidate.builds'));
+    const restoredStore=new HousingContractCandidate(p,{now:()=>now});
+    assert.deepEqual(await restoredStore.snapshot('aster'),await store.snapshot('aster'));
+    assert.ok((await restoredStore.command('aster',cmd)).replayed);
+    assert.deepEqual((await p.query('select version,checksum from ih2_meta.migrations order by version')).rows,hashes);
+   }finally{await p.end();}
+   await mkdir('test-results/server',{recursive:true});await writeFile('test-results/server/housing-candidate.sql',dumpText);await writeFile('test-results/server/housing-candidate.json',JSON.stringify({classification:'Isolated housing candidate, synthetic preexisting48kits and home only; no active migration/HTTP/auth registration.',database:'ih2_housing_test',restoreDatabase:'ih2_housing_restore',freshProcessPreserved:true,dumpRestoreAndReceiptReplayPreserved:true,all7MigrationChecksumsExact:true,fingerprint:createHash('sha256').update(JSON.stringify(expected)).digest('hex')},null,2)+'\n');
   });
  }finally{await pool.end();}
 });

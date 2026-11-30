@@ -1,3 +1,4 @@
+import {isDisposableNative,nativeSqlRoundTrip,verifyDisposableNative} from './helpers/native-sql-scope.ts';
 import { expectedMigrationLedger } from './pg-fixture-tools.ts';
 import {test} from 'node:test';
 import {preCommissionWorkshop} from './legacy-workshop.ts';
@@ -31,9 +32,13 @@ test('candidate database guards reject protected/remote/override URLs and existi
 
 test('isolated PostgreSQL cafe atomic authority and recovery',{skip:!candidateUrl},async t=>{
  const url=CafeTransactionCandidate.databaseUrl(candidateUrl!);assert.equal(new URL(url).pathname,'/ih2_cafe_test');
- const adminUrl=new URL(url);adminUrl.pathname='/ih2_test';const admin=new Pool({connectionString:adminUrl.href,max:1});
+ const adminUrl=new URL(url);adminUrl.pathname='/ih2_test';
+ const native=isDisposableNative(new URL(url));
+ const admin=new Pool({connectionString:adminUrl.href,max:1});
+ await verifyDisposableNative(admin,adminUrl.href,'ih2_test');
  for(const name of ['ih2_cafe_test','ih2_cafe_restore'])if(!(await admin.query('select 1 from pg_database where datname=$1',[name])).rowCount)await admin.query('create database '+name);
  await admin.end();const pool=new Pool({connectionString:url,max:12,connectionTimeoutMillis:5000,statement_timeout:7000});
+ await verifyDisposableNative(pool,url,'ih2_cafe_test');
  let now=start,store:CafeTransactionCandidate;
  const recordedLegacy=JSON.parse(await readFile('docs/evidence/IH2-111/old-migrations.json','utf8')).checksums;
  const allClocks=async(source=pool)=> (await source.query('select version,checksum from ih2_meta.migrations order by version')).rows;
@@ -143,9 +148,13 @@ test('isolated PostgreSQL cafe atomic authority and recovery',{skip:!candidateUr
    const ready=await fill();now=ready;await store.settleOpening();const before=await store.snapshot('aster'),checksums=await clocks(),allChecksums=await allClocks();
    const restoredUrl=new URL(url);restoredUrl.pathname='/ih2_cafe_restore';const restore=new Pool({connectionString:restoredUrl.href,max:2});
    try{
+    await verifyDisposableNative(restore,restoredUrl.href,'ih2_cafe_restore');
     await restore.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');
+    if(native)nativeSqlRoundTrip(url,restoredUrl.href,['ih2','ih2_meta']);
+    else{
     const dump=spawnSync('docker',['exec',container,'pg_dump','-U','ih2','-d','ih2_cafe_test','--schema=ih2','--schema=ih2_meta','--no-owner','--no-acl'],{encoding:'utf8',maxBuffer:8*1024*1024});assert.equal(dump.status,0,dump.stderr);
     const imported=spawnSync('docker',['exec','-i',container,'psql','-v','ON_ERROR_STOP=1','-U','ih2','-d','ih2_cafe_restore'],{encoding:'utf8',input:dump.stdout,maxBuffer:8*1024*1024});assert.equal(imported.status,0,imported.stderr);
+    }
     const recovered=new CafeTransactionCandidate(restore,{now:()=>now});assert.deepEqual(await recovered.snapshot('aster'),before);const replay=await recovered.serve('aster',original);assert.ok(replay.replayed&&replay.ok&&replay.teapotAwarded);assert.equal(replay.snapshot.workshop.garden.consumed.cafe.radish,3);assert.equal(replay.snapshot.workshop.owned.teapot,1);assert.deepEqual(replay.snapshot.workshop.job,old.job);
     assert.deepEqual(await allClocks(restore),allChecksums);
     assert.deepEqual(await clocks(restore),checksums);

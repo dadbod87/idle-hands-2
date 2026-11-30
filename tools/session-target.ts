@@ -1,9 +1,10 @@
 import {isNativeBrowserTarget} from './browser-target.ts';
 import {profileTarget} from './load-profile.ts';
+import {isDisposableNative} from '../tests/helpers/native-sql-scope.ts';
 
 /** No socket, Pool, Docker command or child may exist before this returns. */
 export function sessionTarget(value: string | undefined, reset: string | undefined,
-  options: {ci?: string; container?: string}) {
+  options: {ci?: string; container?: string; nativeTestData?:string}) {
   if (reset !== '1') throw Error('Session diagnostic requires explicit disposable reset opt-in.');
   if (!value) throw Error('Session diagnostic requires an explicit isolated load target.');
   let url: URL;
@@ -12,8 +13,9 @@ export function sessionTarget(value: string | undefined, reset: string | undefin
   const container = options.container;
   const local = url.port === '55434' && container === 'idle-hands-2-cafe-candidate-pg';
   const ci = options.ci === 'true' && url.port === '5432' && /^[a-f0-9]{12,64}$/.test(container ?? '');
-  if (!local && !ci) throw Error('Session diagnostic accepts only the matching disposable55434 or explicit CI5432 container.');
-  return {url: url.href, container: container!};
+  const native=!!options.nativeTestData&&isDisposableNative(url,options.nativeTestData);
+  if (!local && !ci && !native) throw Error('Session diagnostic accepts only a verified disposable database or explicit CI5432 container.');
+  return {url:url.href,container:container??''};
 }
 
 export function publicRefreshTarget(value:string|undefined,reset:string|undefined,

@@ -54,7 +54,7 @@ test('private diagnostic child has distinct resources and drains an actual isola
   const url = new URL(testUrl!); assert.equal(url.pathname, '/ih2_test'); url.pathname = '/ih2_load';
   const output = 'test-results/server/session-child-smoke';
   const child = await startSessionServer({url: url.href, reset: '1',
-    container: process.env.IH2_PG_CONTAINER, ci: process.env.CI, output});
+    container: process.env.IH2_PG_CONTAINER, ci: process.env.CI, nativeTestData:process.env.IH2_GLASSHOUSE_TEMP_DATA, output});
   const abort = new AbortController();
   let pump: Promise<void> | undefined, stopped = false;
   try {

@@ -13,6 +13,7 @@ import {publicRefreshTarget, sessionTarget, safeDiagnosticError} from './session
 import {preparePublicRefresh,verifyPublicRefresh} from './public-refresh-fixture.ts';
 import {SessionResources} from './session-resources.ts';
 import {MIGRATED_TOWN_TABLES} from './migrated-town-tables.ts';
+import {verifyDisposableNative} from '../tests/helpers/native-sql-scope.ts';
 
 type Phase = 'setup' | 'load' | 'idle' | 'verification' | 'cleanup';
 export const SESSION_ROSTER = Array.from({length: 20}, (_, n) => ({
@@ -34,7 +35,8 @@ export async function sessionChild() {
   const publicWorkload = process.env.IH2_SESSION_WORKLOAD === 'public';
   if (process.env.IH2_SESSION_WORKLOAD && !publicWorkload) throw Error('Unknown diagnostic workload.');
   const nativeBrowserData=publicWorkload?process.env.IH2_PUBLIC_NATIVE_BROWSER_DATA:undefined;
-  const options={ci:process.env.CI,container:process.env.IH2_PG_CONTAINER,nativeBrowserData};
+  const nativeTestData=publicWorkload?undefined:process.env.IH2_GLASSHOUSE_TEMP_DATA;
+  const options={ci:process.env.CI,container:process.env.IH2_PG_CONTAINER,nativeBrowserData,nativeTestData};
   const target=(publicWorkload?publicRefreshTarget:sessionTarget)(process.env.IH2_LOAD_DATABASE_URL,process.env.IH2_LOAD_RESET,options);
   const output = resolve(process.env.IH2_SESSION_OUT ?? 'test-results/server/session');
   mkdirSync(output, {recursive: true});
@@ -129,6 +131,7 @@ export async function sessionChild() {
 
   try {
     if(nativeBrowserData)await confirmNativeBrowserTarget(pool,new URL(target.url),nativeBrowserData);
+    if(nativeTestData)await verifyDisposableNative(pool,target.url,'ih2_load');
     await profile.startObserver();
     // These writes are reachable only after both parent and child target guards.
     await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');

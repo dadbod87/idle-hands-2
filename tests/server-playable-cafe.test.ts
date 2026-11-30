@@ -1,3 +1,4 @@
+import {isDisposableNative,nativeSqlRoundTrip,verifyDisposableNative} from './helpers/native-sql-scope.ts';
 import { expectedMigrationLedger } from './pg-fixture-tools.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import{spawnSync}from'node:child_process';
@@ -10,6 +11,8 @@ test('current café counter is a reachable real stop, not the candidate spawn bi
 
 test('registered café current PostgreSQL authority',{skip:!url},async t=>{
  const parsed=new URL(localDatabaseUrl(url));assert.equal(parsed.pathname,'/ih2_test');const pool=new Pool({connectionString:url,max:12});let now=start,store:TownStore;
+ const native=isDisposableNative(parsed);
+ await verifyDisposableNative(pool,url,'ih2_test');
  async function seed(id:string,count=0){await store.ensurePlayer(id,id);const f=tastingFixture(now,count);await pool.query('update ih2.players set workshop=$2,position=$3 where id=$1',[id,f.state,counter]);return f;}
  async function act(id:string,body:Record<string,unknown>,position=counter){const s=await store.snapshot(id);return store.execute(id,{id:randomUUID(),expectedRevision:s.workshop.revision,...body},position);}
  async function construct(id:string,target:string){let r=await act(id,{kind:'housing-quote',target,plotId:(await store.snapshot(id)).plot?.id??(await store.snapshot(id)).housing.nextPlotId},housing);assert.ok(r.ok,r.message);r=await act(id,{kind:'housing-confirm',quoteId:r.snapshot.housing.quote.id},housing);assert.ok(r.ok,r.message);now+=6*H;r=await act(id,{kind:'housing-finish'},housing);assert.ok(r.ok,r.message);return r;}
@@ -90,15 +93,19 @@ test('registered café current PostgreSQL authority',{skip:!url},async t=>{
    }finally{await app.close();}
   });
   await t.test('current populated cafe dump and restore preserve the paid UUID, fixed opening, queued work and placed teapot',async()=>{
-   const container=process.env.IH2_PG_CONTAINER;if(!container)throw Error('Current recovery proof requires the isolated PostgreSQL container.');assert.match(container,/^[a-zA-Z0-9_-]+$/);
+   const container=process.env.IH2_PG_CONTAINER;if(!native){if(!container)throw Error('Current recovery proof requires the isolated PostgreSQL container.');assert.match(container,/^[a-zA-Z0-9_-]+$/);}
    await seed('aster',2);let state=await raw();state.observedAt=now;state.job={recipe:'bridge-kit',startedAt:now,readyAt:now+12*H};await pool.query('update ih2.players set workshop=$2 where id=$1',['aster',state]);
    for(let i=0;i<11;i++)await pool.query('update ih2.cafe_project set credits=credits+1 where id=1');const body={id:randomUUID(),expectedRevision:state.revision,kind:'cafe-serve',presentation:'slices'};assert.ok((await store.execute('aster',body,counter)).teapotAwarded);assert.ok((await act('aster',{kind:'place',prop:'teapot',slot:'north-west'},{room:'workshop',position:{x:9,y:11}})).ok);
    const before=await store.snapshot('aster'),stored=await raw(),checks=(await pool.query('select * from ih2_meta.migrations order by version')).rows;
    const name='ih2_cafe_live_restore';if(!(await pool.query('select 1 from pg_database where datname=$1',[name])).rowCount)await pool.query('create database '+name);
    const target=new URL(url!);target.pathname='/'+name;const restored=new Pool({connectionString:target.href});try{
+    await verifyDisposableNative(restored,target.href,name);
     await restored.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');
-    const dump=spawnSync('docker',['exec',container,'pg_dump','-U','ih2','-d','ih2_test','--schema=ih2','--schema=ih2_meta','--no-owner','--no-acl'],{encoding:'utf8',maxBuffer:8*1024*1024});assert.equal(dump.status,0,dump.stderr);
-    const load=spawnSync('docker',['exec','-i',container,'psql','-v','ON_ERROR_STOP=1','-U','ih2','-d',name],{encoding:'utf8',input:dump.stdout,maxBuffer:8*1024*1024});assert.equal(load.status,0,load.stderr);
+    if(native)nativeSqlRoundTrip(url!,target.href,['ih2','ih2_meta']);
+    else{
+    const dump=spawnSync('docker',['exec',container!,'pg_dump','-U','ih2','-d','ih2_test','--schema=ih2','--schema=ih2_meta','--no-owner','--no-acl'],{encoding:'utf8',maxBuffer:8*1024*1024});assert.equal(dump.status,0,dump.stderr);
+    const load=spawnSync('docker',['exec','-i',container!,'psql','-v','ON_ERROR_STOP=1','-U','ih2','-d',name],{encoding:'utf8',input:dump.stdout,maxBuffer:8*1024*1024});assert.equal(load.status,0,load.stderr);
+    }
     const recovered=new TownStore(restored,{now:()=>now});assert.deepEqual((await restored.query("select workshop from ih2.players where id='aster'")).rows[0].workshop,stored);assert.deepEqual((await restored.query('select * from ih2_meta.migrations order by version')).rows,checks);assert.deepEqual((await recovered.snapshot('aster')).cafe,before.cafe);assert.equal((await recovered.snapshot('aster')).workshop.placements['north-west'],'teapot');assert.ok((await recovered.execute('aster',body,counter)).replayed);now+=4*H;assert.equal((await recovered.snapshot('aster')).cafe.phase,'open');assert.equal((await recovered.snapshot('aster')).workshop.job!.readyAt,stored.job.readyAt);
    }finally{await restored.end();}
   });

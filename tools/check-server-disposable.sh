@@ -7,7 +7,7 @@ client_bin=${IH2_NATIVE_PG_CLIENT_BIN:-"$pg_bin"}
 createdb_bin=${IH2_NATIVE_CREATEDB:-createdb}
 port=56371
 if [[ $# -ne 0 ]]; then
-  printf 'The runner takes no arguments. It executes the listed database suites.\n' >&2
+  printf 'The runner takes no arguments. It executes the full test suite and database restart proof.\n' >&2
   exit 2
 fi
 
@@ -66,13 +66,20 @@ export IH2_PG_BIN="$client_bin"
 unset IH2_PG_DOCKER IH2_PG_CONTAINER
 
 node --experimental-strip-types tools/prepare-test-dbs.ts
-node --experimental-strip-types --test --test-concurrency=1 \
-  tests/{carpentry-store,collection-grant,commission-store,garden-store}.test.ts \
-  tests/server-{glasshouse-funding,home-guestbook,home-keepsake,http,lower-pumpworks,mossbank-route,movement-body,neighborhood,orchard,outing,playable-housing,settlement,shared-field,snack-shelf,snapshot,store,tailoring}.test.ts \
-  > "$evidence/tests.log" 2>&1 &
+npm test > "$evidence/tests.log" 2>&1 &
 runner_pid=$!
 result=0
 wait "$runner_pid" || result=$?
 runner_pid=''
 tail -n 12 "$evidence/tests.log"
+if [[ "$result" -eq 0 ]]; then
+  node --experimental-strip-types tools/prove-database-restart.ts > "$evidence/restart.log" 2>&1 &
+  runner_pid=$!
+  wait "$runner_pid" || result=$?
+  runner_pid=''
+  if [[ "$result" -eq 0 ]]; then
+    cp -- test-results/server/database-restart.json "$evidence/database-restart.json"
+  fi
+  tail -n 9 "$evidence/restart.log"
+fi
 exit "$result"

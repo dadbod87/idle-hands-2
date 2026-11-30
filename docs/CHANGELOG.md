@@ -1,3 +1,7 @@
+# November 30 — nearby field equipment
+
+The Nearby outfits panel can show a resident’s equipped field weapon. It updates when the weapon is switched or packed, with the rest of the outfit still visible. [Field gear handoff](idle-hands-2/handoffs/2026-11-30-nearby-field-gear.md)
+
 # November 30 — timed satchel recovery
 
 A fall in Upper Pumpworks adds a thirty-minute timer to the lost satchel. Return before expiry to rescue its ration or get an empty replacement from the dry bench afterward. Bag and Journal update while open, and earned gear and skills stay with the resident. [Lost-property handoff](idle-hands-2/handoffs/2026-11-30-lost-property.md)

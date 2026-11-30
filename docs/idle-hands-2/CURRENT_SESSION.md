@@ -1,3 +1,7 @@
+# November 30 — guestbooks for home visits
+
+Use `feat/home-guestbook` and the [guestbook handoff](handoffs/2026-11-30-home-guestbook.md). This retains the expedition, tailoring, gallery and armor work. Keep saved previews and databases stopped and finish exact validation before acceptance.
+
 # November 30 — visible wear on field vests
 
 Use `feat/vest-wear-art` and the [vest wear handoff](handoffs/2026-11-30-vest-wear-art.md). This is the integrated expedition, coat, expanded-home, salvage and armor candidate. Keep saved previews and databases stopped and complete exact validation before acceptance.

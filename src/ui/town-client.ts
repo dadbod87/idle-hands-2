@@ -1,3 +1,4 @@
+import {homeGuestbookSchema,type HomeGuestbook} from '../game/home-guestbook.ts';
 import {supplyFavorsSchema,type SupplyFavorAction} from '../game/supply-favors.ts';
 import {valleyCourtStateSchema,type ValleyCourtState} from '../game/valley-court.ts';
 import {valleyGraftSchema,type GraftId,type ValleyGraft} from '../game/valley-graft.ts';
@@ -31,7 +32,7 @@ import type {RemoteWorkshopAdapter} from './workshop.ts';
 export type TownPosition={room:Room;position:Point;homePlotId?:string;districtId?:string};
 export type TownPlot={id:string;ownerId:string|null;ownerName?:string;tier?:number;level:1|2;placements:HomeLayout['placements'];workroomPlacements:HomeLayout['workroomPlacements'];pennantOwned?:boolean;letterboxMotif?:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true};
 export type TownLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
-export type TownSnapshot={supplyFavors?:true;nearbyChat?:true;sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
+export type TownSnapshot={homeGuestbook?:HomeGuestbook;supplyFavors?:true;nearbyChat?:true;sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
 export type TownCommand=Record<string,unknown>&{kind:string;id?:string;expectedRevision?:number};
 export type TownHooks={onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView)=>void;onDepths?:(view:LowerView)=>void;onConnection?:(state:string)=>void};
 type CommandOutcome={snapshot:TownSnapshot;message:string;ok:boolean;replayed:boolean;command:TownCommand;playerId:string;collection?:CollectionGrant};
@@ -152,7 +153,9 @@ export class TownClient {
    delete plate.keepsake;delete plate.wallDisplay;delete plate.workroomDisplay;delete plate.windowsillPlant;delete plate.windowsillStriped;
    return plate;
   };
-  return {...snapshot,position,plot:snapshot.plot?outside(snapshot.plot):null,plots:snapshot.plots.map(outside)};
+  const next={...snapshot,position,plot:snapshot.plot?outside(snapshot.plot):null,plots:snapshot.plots.map(outside)};
+  if(next.homeGuestbook&&next.homeGuestbook.plotId!==position.homePlotId)delete next.homeGuestbook;
+  return next;
  }
  private accept(snapshot:TownSnapshot,context=this.provenance()){
   this.validateReply(context,snapshot);
@@ -167,6 +170,14 @@ export class TownClient {
   if(snapshot.noticeboard&&!noticeboardSchema.safeParse(snapshot.noticeboard).success)throw new Error('The town returned an unreadable noticeboard. Refresh before continuing.');
   const windowsillLocal=(p:TownPlot)=>p.windowsillPlant===undefined||(snapshot.plantWindowsill===true&&
    snapshot.position?.homePlotId===p.id&&['home','home-expanded'].includes(snapshot.position.room)&&glasshousePlantSchema.safeParse(p.windowsillPlant).success);
+  if(snapshot.homeGuestbook!==undefined){
+   const book=homeGuestbookSchema.safeParse(snapshot.homeGuestbook);
+   const visited=book.success&&snapshot.plots.find(plot=>plot.id===book.data.plotId);
+   if(!book.success||!visited||snapshot.position?.homePlotId!==book.data.plotId||
+      !['home','home-expanded'].includes(snapshot.position.room)||
+      !book.data.open&&visited.ownerId!==snapshot.playerId&&book.data.notes.length)
+    throw new Error('The home guestbook could not be verified.');
+  }
   const validPlot=(p:TownPlot)=>{
    if(!validPublicHouse(p)||!windowsillLocal(p)||(p.windowsillStriped!==undefined&&(p.windowsillStriped!==true||!p.windowsillPlant)))return false;
    const inside=snapshot.position?.homePlotId===p.id&&['home','home-expanded'].includes(snapshot.position.room);

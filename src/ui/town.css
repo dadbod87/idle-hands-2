@@ -125,3 +125,24 @@
 .keepsake-confirm { display:grid; gap:.25rem; }
 .keepsake-confirm p { margin:.25rem 0 .5rem; }
 .keepsake-card-location { display:block; margin-bottom:.15rem; }
+
+.home-guestbook-link[hidden] { display:none; }
+.home-guestbook { display:grid; min-width:0; gap:.6rem; }
+.guestbook-cover { padding:.7rem .85rem; border:1px solid var(--line); background:#e8ddbf; border-radius:5px; }
+.guestbook-cover h3,.guestbook-cover p,.guestbook-notes p { margin:0; }
+.guestbook-cover p { margin-top:.25rem; }
+.home-guestbook label { display:grid; gap:.3rem; min-width:0; font-weight:bold; }
+.home-guestbook select { box-sizing:border-box; width:100%; min-width:0; min-height:44px; font:inherit; color:inherit; background:#fff8e8; }
+.home-guestbook button { min-height:44px; white-space:normal; }
+.guestbook-notes { list-style:none; margin:0; padding:0; }
+.guestbook-notes li { display:grid; gap:.3rem; padding:.55rem .1rem; border-bottom:1px dotted var(--line); }
+.guestbook-notes strong,.guestbook-notes p { overflow-wrap:anywhere; }
+.guestbook-notes .destination { width:fit-content; max-width:100%; }
+
+.guestbook-draft { margin:0; font-style:italic; }
+.guestbook-draft[hidden] { display:none; }
+@media(max-height:500px) and (min-width:651px) {
+ #panel:has(.home-guestbook) { width:min(650px, calc(100vw - 24px)); }
+ #panel:has(.home-guestbook) .dialog-head { padding:8px 12px; }
+ #panel:has(.home-guestbook) .dialog-head h2 { font-size:1.05rem; }
+}

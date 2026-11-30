@@ -52,6 +52,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  function alignSnapshotPosition(snapshot:TownSnapshot,position:TownPosition){
   snapshot.position=position;
   const visiblePlotId=isHome(position.room)?position.homePlotId:undefined;
+  if(snapshot.homeGuestbook&&snapshot.homeGuestbook.plotId!==visiblePlotId)delete snapshot.homeGuestbook;
   for(const plot of snapshot.plots)if(plot.id!==visiblePlotId){
    if(plot.keepsake!==undefined)delete plot.keepsake;
    if(plot.wallDisplay!==undefined)delete plot.wallDisplay;
@@ -469,11 +470,12 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     }
     if(result.ok&&!result.replayed&&['valley-graft','valley-press'].includes(String((command as {kind?:unknown})?.kind)))invalidateResident(id);
     if(result.ok&&!result.replayed&&result.publicChanged&&current.value.homePlotId
-       &&command&&typeof command==='object'&&['display-home-keepsake','glasshouse-display-plant','glasshouse-inkmint'].includes(String((command as {kind?:unknown}).kind)))
+       &&command&&typeof command==='object'&&['display-home-keepsake','home-guestbook','glasshouse-display-plant','glasshouse-inkmint'].includes(String((command as {kind?:unknown}).kind)))
       invalidate(id,current.value.homePlotId);
     if(result.ok&&!result.replayed&&command&&typeof command==='object'&&(['contribute','claim-plot','upgrade-plot','edit-plot','housing-confirm','housing-finish','housing-arrange','redeem-lesson'].includes(String((command as {kind?:unknown}).kind))||((command as {kind?:unknown}).kind==='stamp-trail'&&result.snapshot.trail.pennantOwned)||(['garden','carpentry','commission','cafe-serve','glasshouse-confirm'].includes(String((command as {kind?:unknown}).kind))&&result.publicChanged)))invalidate(id);
-    if(result.ok&&!result.replayed&&(command as {kind?:unknown;slot?:unknown})?.kind==='display-home-keepsake'&&
-       (command as {slot?:unknown}).slot!==undefined)invalidateResident(id);
+    const roomWrite=command as {kind?:unknown;slot?:unknown}|undefined;
+    if(result.ok&&!result.replayed&&(roomWrite?.kind==='home-guestbook'||
+       roomWrite?.kind==='display-home-keepsake'&&roomWrite.slot!==undefined))invalidateResident(id);
     const {favorPeerId,favorStockChanged,...reply}=result;
     if(result.ok&&!result.replayed&&favorPeerId){
      const offered=(command as {action?:{kind?:unknown}})?.action?.kind==='offer';

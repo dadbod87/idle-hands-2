@@ -1,3 +1,4 @@
+import {HOME_NOTE_IDS,HOME_NOTE_LABELS,HOME_NOTE_LIMIT,HOME_NOTE_STAMPS,type HomeGuestbookAction} from '../game/home-guestbook.ts';
 import {ownsNoticeHanging} from '../game/tailoring.ts';
 import {ownsFirstPressing} from '../game/valley-print.ts';
 import {mossbankFromAwards} from '../game/mossbank.ts';
@@ -25,12 +26,15 @@ export class TownUI {
  private housingView:HousingViewState={target:'pocket-cottage-1',review:false,yard:false,browse:false};
  private status:HTMLElement|null=null;
  private busy=false;
- private panel:''|'bridge'|'plots'|'lesson'|'trail'='';
+ private panel:''|'bridge'|'plots'|'lesson'|'trail'|'guestbook'='';
  private landmark:string|undefined;
  private plotVersion='';
  private choiceOwner='';private registryOpen=false;
  private homeChoices=new Map<string,HomeChoices>();
  private homeKeyboard=false;
+ private bookScope='';
+ private bookVersion='';
+ private bookStamp:typeof HOME_NOTE_IDS[number]|''='';
  private purchaseUpdates:Array<()=>void>=[];
  constructor(private host:TownHost,private client:TownClient){const dialog=this.host.body.closest('dialog');dialog?.addEventListener('keydown',event=>{if(event.key==='Tab')this.homeKeyboard=true;});dialog?.addEventListener('pointerdown',()=>this.homeKeyboard=false);window.setInterval(()=>{if(!document.hidden&&this.status?.isConnected)this.refresh();},1000);}
  private p(text:string){const p=document.createElement('p');p.textContent=text;return p;}
@@ -277,6 +281,128 @@ export class TownUI {
   contents.append(preview,options);
   return contents;
  }
+ private guestbookButton(snapshot:TownSnapshot,plot:TownPlot){
+  const button=this.button('Open guestbook',()=>this.showGuestbook(plot.id));
+  button.classList.add('home-guestbook-link');
+  button.dataset.townFocus='guestbook';
+  button.hidden=!this.guestbookAvailable(snapshot,plot);
+  return button;
+ }
+ private guestbookAvailable(snapshot:TownSnapshot,plot:TownPlot){
+  const book=snapshot.homeGuestbook;
+  return !!book&&book.plotId===plot.id&&(plot.ownerId===snapshot.playerId||book.open||book.mine);
+ }
+ private showGuestbook(plotId:string){
+  const snapshot=this.client.snapshot;
+  const book=snapshot?.homeGuestbook;
+  const plot=snapshot?.plots.find(item=>item.id===plotId);
+  this.start('Guestbook',false);
+  this.panel='guestbook';
+  this.bookVersion=JSON.stringify(book??null);
+  if(!snapshot||!plot||book?.plotId!==plotId){
+   this.host.body.append(this.p('Enter this home to use its guestbook.'));
+   this.notice();
+   return;
+  }
+  const scope=snapshot.playerId+':'+plotId;
+  if(this.bookScope!==scope){this.bookScope=scope;this.bookStamp='';}
+  const owner=plot.ownerId===snapshot.playerId;
+  const current=book.notes.find(note=>note.guestId===snapshot.playerId);
+  const save=(action:HomeGuestbookAction)=>void this.action({
+   kind:'home-guestbook',plotId,action,expectedPlayerId:snapshot.playerId,expectedRevision:snapshot.workshop.revision,
+  },()=>this.showGuestbook(plotId));
+  const page=document.createElement('section');
+  page.className='home-guestbook';
+  page.dataset.bookPlot=plotId;
+  const header=document.createElement('div');
+  header.className='guestbook-cover';
+  const title=document.createElement('h3');
+  title.textContent=owner?'Your guestbook':plot.ownerName+'’s guestbook';
+  const subtitle=owner?
+   (book.open?'Open · visitors can read and sign here.':'Closed · past notes stay private.'):
+   (book.open?'Your name appears with your note.':'The guestbook is closed.');
+  header.append(title,this.p(subtitle));
+  page.append(header);
+  if(owner){
+   const toggle=this.button(book.open?'Close guestbook to visitors':'Open guestbook to visitors',()=>save({kind:'set-open',open:!book.open}));
+   toggle.dataset.townFocus='toggle-guestbook';
+   page.append(toggle);
+  }else if(book.open){
+   const field=document.createElement('label');
+   field.textContent=current?'Change your note':'Choose a note';
+   const selector=document.createElement('select');
+   selector.dataset.townFocus='note-choice';
+   selector.add(new Option('Choose a note',''));
+   for(const id of HOME_NOTE_IDS)selector.add(new Option(HOME_NOTE_LABELS[id],id));
+   selector.value=this.bookStamp||current?.stamp||'';
+   const sign=this.button(current?'Save your new note':'Sign guestbook',()=>{
+    const stamp=HOME_NOTE_IDS.find(id=>id===selector.value);
+    if(stamp&&stamp!==current?.stamp)save({kind:'sign',stamp});
+   });
+   sign.dataset.townFocus='sign-guestbook';
+   const draft=this.p('');
+   draft.className='guestbook-draft';
+   draft.id='guestbook-draft';
+   sign.setAttribute('aria-describedby',draft.id);
+   const changed=()=>{
+    this.bookStamp=HOME_NOTE_IDS.find(id=>id===selector.value)??'';
+    sign.disabled=!selector.value||selector.value===current?.stamp;
+    draft.textContent=this.bookStamp?HOME_NOTE_STAMPS[this.bookStamp]:'';
+    draft.hidden=sign.disabled;
+   };
+   selector.addEventListener('change',changed);
+   changed();
+   field.append(selector);
+   page.append(field,draft,sign);
+  }
+  if(!owner&&book.mine&&!book.open){
+   const remove=this.button('Remove my note',()=>save({kind:'remove',guestId:snapshot.playerId}));
+   remove.dataset.townFocus='note-remove-self';
+   page.append(remove);
+  }
+  if(owner||book.open){
+   const notes=document.createElement('ul');
+   notes.className='guestbook-notes';
+   notes.setAttribute('aria-label','Recent guestbook notes');
+   for(const note of book.notes){
+    const row=document.createElement('li');
+    row.dataset.bookNote=note.guestId;
+    const name=document.createElement('strong');
+    name.textContent=note.name;
+    row.append(name,this.p(HOME_NOTE_STAMPS[note.stamp]));
+    if(owner||note.guestId===snapshot.playerId){
+     const remove=this.button(owner?'Remove note from '+note.name:'Remove my note',()=>save({kind:'remove',guestId:note.guestId}));
+     remove.dataset.townFocus='note-remove-'+note.guestId;
+     row.append(remove);
+    }
+    notes.append(row);
+   }
+   page.append(notes);
+   if(!book.notes.length)page.append(this.p('No notes yet.'));
+   if(book.notes.length===HOME_NOTE_LIMIT)page.append(this.p('Showing the latest '+HOME_NOTE_LIMIT+' notes.'));
+  }
+  const back=this.button('Back to house',()=>this.showPlots(plotId));
+  back.dataset.townFocus='guestbook-back';
+  this.host.body.append(page,back);
+  this.notice();
+ }
+ private refreshGuestbook(snapshot:TownSnapshot){
+  if(this.busy)return;
+  if(this.panel==='plots'){
+   const link=this.host.body.querySelector<HTMLButtonElement>('.home-guestbook-link');
+   const plot=snapshot.plots.find(item=>item.id===snapshot.position.homePlotId);
+   if(link)link.hidden=!plot||!this.guestbookAvailable(snapshot,plot);
+   return;
+  }
+  const plotId=this.host.body.querySelector<HTMLElement>('[data-book-plot]')?.dataset.bookPlot;
+  if(this.panel!=='guestbook'||!plotId||this.bookVersion===JSON.stringify(snapshot.homeGuestbook??null))return;
+  const key=this.focusKey(document.activeElement);
+  const scroll=this.host.body.closest('dialog')?.scrollTop??0;
+  this.showGuestbook(plotId);
+  if(key)this.host.body.querySelector<HTMLElement>(key)?.focus({preventScroll:true});
+  const dialog=this.host.body.closest('dialog');
+  if(dialog)dialog.scrollTop=scroll;
+ }
  showPlots(plotId?:string){
   const s=this.client.snapshot;if(!s){void this.showLogin();return;}
   if(s.housing&&!plotId){this.showHousing();return;}
@@ -326,6 +452,7 @@ export class TownUI {
     section.addEventListener('pointerdown',()=>this.homeKeyboard=false);
     section.addEventListener('focusin',event=>{if(this.homeKeyboard&&event.target instanceof HTMLElement)requestAnimationFrame(()=>this.revealHomeFocus(event.target as HTMLElement));});
     if(inThisHome){
+     section.append(this.guestbookButton(s,plot));
      const keepsakes=s.homeKeepsakes===true?this.keepsakeControl(s,plot,saved,rerender):null;
      if(keepsakes&&plot.level===2)section.append(keepsakes);
      section.append(controls);
@@ -378,7 +505,7 @@ export class TownUI {
      }
      const details=document.createElement('details');details.className='home-secondary';
      const summary=document.createElement('summary');summary.textContent='Address & house details';details.append(summary,info);
-     section.append(display,details);
+     section.append(display,this.guestbookButton(s,plot),details);
     }else section.append(visiting,info);
    }
    (records&&!owner?records:this.host.body).append(section);
@@ -474,7 +601,7 @@ export class TownUI {
    if(missing){const label='Walk to '+worldLandmarkName(missing);if(next.textContent!==label)next.textContent=label;}
   }
  }
- refresh(){this.housingTick?.();if(!this.status?.isConnected||!this.client.snapshot)return;const s=this.client.snapshot;if(this.panel==='plots'){for(const update of this.purchaseUpdates)update();this.refreshGuestKeepsake(s);this.refreshOwnerKeepsake(s);}if(this.panel==='lesson'){const lesson=s.lesson;const timer=this.host.body.querySelector<HTMLElement>('[data-lesson-clock]');const remaining=lesson?.readyAt?Math.max(0,Math.ceil((lesson.readyAt-this.client.serverNow())/1000)):0;if(timer)timer.textContent=lesson?.legacySatisfied?'Earlier bridge participation already satisfies this step.':lesson?.redeemed?'Participation recorded. Ordinary production and housing continue.':lesson?.completed?'Credit ready. Bring it to the bridge committee.':lesson?.startedAt!==null&&lesson?.startedAt!==undefined?(remaining?'Preparation ready in '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+'.':'Preparation finished. Collect your credit.'):'Make and place your first planter, then prepare this small task at your bench.';const start=this.host.body.querySelector<HTMLButtonElement>('[data-lesson-start]');if(start)start.disabled=this.busy||lesson?.startedAt!=null||!!lesson?.legacySatisfied||!!lesson?.redeemed||!s.workshop.stats.planterPlacedAfterCraft||Object.values(s.workshop.inventory).some(n=>n<1);const complete=this.host.body.querySelector<HTMLButtonElement>('[data-lesson-complete]');if(complete)complete.disabled=this.busy||lesson?.startedAt==null||remaining>0||!!lesson.completed||!!lesson.legacySatisfied;}else if(this.panel==='bridge'){const counter=this.host.body.querySelector<HTMLElement>('[data-town-bridge]');if(counter)counter.textContent=this.bridgeText(s);const clock=this.host.body.querySelector<HTMLElement>('[data-bridge-clock]');if(clock)clock.textContent=s.bridge.phase==='building'&&s.bridge.readyAt?(s.bridge.readyAt>this.client.serverNow()?'Inspection ready in '+duration(s.bridge.readyAt-this.client.serverNow())+'.':'Inspection deadline reached. Confirm opening with the committee.'):(s.bridge.restored?'Access saved. The trail stays open.':'The construction clock starts only when all materials are funded.');const kits=this.host.body.querySelector<HTMLElement>('[data-town-kits]');if(kits)kits.textContent=`Your bridge kits: ${s.workshop.bridgeKits}. Keep ordinary stock for housing once repairs are funded.`;const donate=this.host.body.querySelector<HTMLButtonElement>('[data-town-donate]');if(donate)donate.disabled=this.busy||s.bridge.contributed>=s.bridge.target||s.bridge.restored||s.workshop.bridgeKits<1;const enter=this.host.body.querySelector<HTMLButtonElement>('[data-enter-trail]');if(enter)enter.disabled=this.busy||!s.bridge.restored;const check=this.host.body.querySelector<HTMLButtonElement>('[data-bridge-check]');if(check)check.disabled=this.busy;this.paintJournal(s);}else if(this.panel==='trail')this.refreshTrail(s);else if(this.panel==='plots'&&this.plotVersion!==JSON.stringify([s.plots,s.workshop.owned,s.workshop.bridgeKits])){const reload=this.host.body.querySelector<HTMLButtonElement>('[data-town-plot-refresh]');if(reload){reload.hidden=false;reload.style.visibility='visible';}}}
+ refresh(){this.housingTick?.();if(!this.status?.isConnected||!this.client.snapshot)return;const s=this.client.snapshot;if(this.panel==='plots'){for(const update of this.purchaseUpdates)update();this.refreshGuestKeepsake(s);this.refreshOwnerKeepsake(s);}this.refreshGuestbook(s);if(this.panel==='lesson'){const lesson=s.lesson;const timer=this.host.body.querySelector<HTMLElement>('[data-lesson-clock]');const remaining=lesson?.readyAt?Math.max(0,Math.ceil((lesson.readyAt-this.client.serverNow())/1000)):0;if(timer)timer.textContent=lesson?.legacySatisfied?'Earlier bridge participation already satisfies this step.':lesson?.redeemed?'Participation recorded. Ordinary production and housing continue.':lesson?.completed?'Credit ready. Bring it to the bridge committee.':lesson?.startedAt!==null&&lesson?.startedAt!==undefined?(remaining?'Preparation ready in '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+'.':'Preparation finished. Collect your credit.'):'Make and place your first planter, then prepare this small task at your bench.';const start=this.host.body.querySelector<HTMLButtonElement>('[data-lesson-start]');if(start)start.disabled=this.busy||lesson?.startedAt!=null||!!lesson?.legacySatisfied||!!lesson?.redeemed||!s.workshop.stats.planterPlacedAfterCraft||Object.values(s.workshop.inventory).some(n=>n<1);const complete=this.host.body.querySelector<HTMLButtonElement>('[data-lesson-complete]');if(complete)complete.disabled=this.busy||lesson?.startedAt==null||remaining>0||!!lesson.completed||!!lesson.legacySatisfied;}else if(this.panel==='bridge'){const counter=this.host.body.querySelector<HTMLElement>('[data-town-bridge]');if(counter)counter.textContent=this.bridgeText(s);const clock=this.host.body.querySelector<HTMLElement>('[data-bridge-clock]');if(clock)clock.textContent=s.bridge.phase==='building'&&s.bridge.readyAt?(s.bridge.readyAt>this.client.serverNow()?'Inspection ready in '+duration(s.bridge.readyAt-this.client.serverNow())+'.':'Inspection deadline reached. Confirm opening with the committee.'):(s.bridge.restored?'Access saved. The trail stays open.':'The construction clock starts only when all materials are funded.');const kits=this.host.body.querySelector<HTMLElement>('[data-town-kits]');if(kits)kits.textContent=`Your bridge kits: ${s.workshop.bridgeKits}. Keep ordinary stock for housing once repairs are funded.`;const donate=this.host.body.querySelector<HTMLButtonElement>('[data-town-donate]');if(donate)donate.disabled=this.busy||s.bridge.contributed>=s.bridge.target||s.bridge.restored||s.workshop.bridgeKits<1;const enter=this.host.body.querySelector<HTMLButtonElement>('[data-enter-trail]');if(enter)enter.disabled=this.busy||!s.bridge.restored;const check=this.host.body.querySelector<HTMLButtonElement>('[data-bridge-check]');if(check)check.disabled=this.busy;this.paintJournal(s);}else if(this.panel==='trail')this.refreshTrail(s);else if(this.panel==='plots'&&this.plotVersion!==JSON.stringify([s.plots,s.workshop.owned,s.workshop.bridgeKits])){const reload=this.host.body.querySelector<HTMLButtonElement>('[data-town-plot-refresh]');if(reload){reload.hidden=false;reload.style.visibility='visible';}}}
 }
 
 function worldLandmarkName(id:string){return id==='trailhead'?'Inspection stump':id==='old-sign'?'Retired wayfinding post':'Municipal birdwatching sign';}

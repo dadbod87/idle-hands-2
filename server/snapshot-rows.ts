@@ -31,6 +31,7 @@ export type SnapshotRows={
  collector_gauge_owned:boolean;
  archive_chart_owned:boolean;
  valley_court:unknown;
+ home_guestbook:unknown;
  lesson:{started_at:StoredTime;ready_at:StoredTime;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacy_satisfied:boolean}|null;
  stamps:Array<{landmark_id:string}>;
  project_events:Array<{id:string;kind:'opened'|'grandfathered';effective_at:StoredTime;recorded_at:number|string}>;
@@ -114,6 +115,17 @@ const query = `select /* coherent-town-snapshot */
    select jsonb_build_object('credits',v.credits,'startedAt',v.started_at,'readyAt',v.ready_at)
    from ih2.valley_court v where v.id=1
  ) end as valley_court,
+ case when resident.position->>'room' in ('home','home-expanded') then (
+   select jsonb_build_object('plotId',g.id::text,'open',g.guestbook_open,
+     'mine',g.guestbook_notes @> jsonb_build_array(jsonb_build_object('guestId',resident.id)),
+     'notes',case when g.guestbook_open or g.owner_id=resident.id then coalesce((
+       select jsonb_agg(stamp.note||jsonb_build_object('name',u.name) order by stamp.ordinal)
+       from jsonb_array_elements(g.guestbook_notes) with ordinality as stamp(note,ordinal)
+       join ih2.players u on u.id=stamp.note->>'guestId'
+     ),'[]'::jsonb) else '[]'::jsonb end)
+   from ih2.plots g where g.id=case when resident.position->>'homePlotId' ~ '^[1-9][0-9]{0,17}$'
+     then (resident.position->>'homePlotId')::bigint end
+ ) end as home_guestbook,
  (select to_jsonb(v) from ih2.maintenance_lessons v where v.player_id=$1) as lesson,
  coalesce((select jsonb_agg(to_jsonb(v) order by v.landmark_id) from (
    select landmark_id from ih2.trail_stamps where player_id=$1

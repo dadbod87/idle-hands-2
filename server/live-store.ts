@@ -1,3 +1,5 @@
+import {homeGuestbookActionSchema,homeGuestbookSchema,type HomeGuestbook} from '../src/game/home-guestbook.ts';
+import {updateHomeGuestbook} from './home-guestbook.ts';
 import {supplyFavorCommandSchema} from '../src/game/supply-favors.ts';
 import {applySupplyFavor,lockFavor,readFavorSender,readSupplyFavors} from './supply-favors.ts';
 import {CANOPY_KIT_COST,addCourtKit,valleyCourtStateSchema,type ValleyCourtState} from '../src/game/valley-court.ts';
@@ -54,6 +56,7 @@ export type TownSnapshot = {
   archiveChartOwned?:true;
   valleyGraft?:ValleyGraft;
   valleyCourt?:ValleyCourtState;
+  homeGuestbook?:HomeGuestbook;
   glasshouse?:GlasshouseSnapshot;
   glasshousePlant?:GlasshousePlant;
   inkmint?:Inkmint;
@@ -106,6 +109,10 @@ const specialSchema = z.discriminatedUnion('kind', [
   z.object({ ...base, kind: z.literal('edit-plot'), plotId: z.string().regex(/^[1-9][0-9]{0,17}$/), action: z.enum(['place', 'remove']), slot: slotSchema, prop: z.enum(PROP_IDS).optional(), fromSlot: slotSchema.optional() }).strict()
 ]);
 const orchardCommandSchema = z.object({...base,kind:z.literal('orchard'),expectedPlayerId:idSchema,action:orchardActionSchema}).strict();
+const homeGuestbookCommandSchema=z.object({
+ ...base,kind:z.literal('home-guestbook'),plotId:z.string().regex(/^[1-9][0-9]{0,17}$/),
+ expectedPlayerId:z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),action:homeGuestbookActionSchema,
+}).strict();
 const envelopeSchema = z.object({ ...base, kind: z.string().max(30) }).passthrough();
 const initialPosition: TownPosition = { room: 'square', position: { x: 24, y: 25 } };
 function emptyPlacements(): WorkshopState['placements'] { return Object.fromEntries(PLACEMENT_SLOTS.map(s => [s.id, null])) as WorkshopState['placements']; }
@@ -216,6 +223,8 @@ export class TownStore {
       if(visiblePlant.data.striped)visited.windowsillStriped=true;
     }
     if(plots.some(p=>!validPublicHouse(p)))throw new Error('Stored home layout failed validation. Progress was not replaced.');
+    const guestbook=homeGuestbookSchema.safeParse(data.home_guestbook);
+    const homeGuestbook=guestbook.success&&guestbook.data.plotId===visited?.id?guestbook.data:undefined;
     const bridgeRow = data.bridge;
     // Explicit projection only: never select other residents' private garden JSON.
     const displayRows=data.display_rows;
@@ -235,7 +244,7 @@ export class TownStore {
     const keptPlant=glasshousePlantSchema.safeParse(data.glasshouse_plant);
     const inkmint=inkmintSchema.safeParse(data.inkmint);
     const glasshouse=glasshouseSnapshot(data.glasshouse,near(position,'trail',INKWOOD_GLASSHOUSE.id)?data.glasshouse_review:null,id,now);
-    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),outing:data.outing?outingSchema.parse(data.outing.state):createOuting(),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
+    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),outing:data.outing?outingSchema.parse(data.outing.state):createOuting(),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
     const client = await this.pool.connect();
@@ -297,7 +306,9 @@ export class TownStore {
       }
       let result: Receipt = { ok: false, message: '', revision: state.revision };
       const plotColumn = cmd.kind==='display-home-keepsake'?',keepsake,workroom_keepsake':cmd.kind==='glasshouse-inkmint'?',glasshouse_plant_visible':'';
-      const ownPlot = (await client.query('select id::text,owner_id,level,placements,workroom_placements,plan_id,yard'+plotColumn+' from ih2.plots where owner_id=$1 for update', [id])).rows[0];
+      // Guestbook updates lock the visited plot only, even when both visitors are homeowners.
+      const plotLock=cmd.kind==='home-guestbook'?'':' for update';
+      const ownPlot = (await client.query('select id::text,owner_id,level,placements,workroom_placements,plan_id,yard'+plotColumn+' from ih2.plots where owner_id=$1'+plotLock, [id])).rows[0];
       const ownLayout:(HomeLayout&{yard?:ReturnType<typeof emptyYard>})|null=ownPlot?{level:ownPlot.level,placements:ownPlot.placements,workroomPlacements:ownPlot.workroom_placements,yard:ownPlot.yard}:null;
       if(ownLayout&&(!isCurrentHomeLayout(ownLayout)||!homeAllocationValid(state,ownLayout)))throw new Error('Stored home layout failed validation. Nothing was replaced.');
       const special = specialSchema.safeParse(raw);
@@ -309,6 +320,20 @@ export class TownStore {
       else if (!(position.room==='neighborhood'?canStand(position.room,position.position,housingWorld((await client.query('select id::text,plan_id as "planId" from ih2.plots')).rows,position.districtId!)):validPosition(position))||!validContext) reject('A valid server position is required.');
       else if (clockWentBack || now < state.observedAt) reject('The server clock moved backwards. Your progress is unchanged.');
       else if (state.revision >= 1_000_000) reject('Prototype command limit reached. Your progress is unchanged.');
+      else if(cmd.kind==='home-guestbook'){
+        const request=homeGuestbookCommandSchema.safeParse(raw);
+        if(!request.success)reject('Choose a preset guestbook note.');
+        else if(request.data.expectedPlayerId!==id)reject('The active resident changed.');
+        else if(!contextPlot||position.homePlotId!==request.data.plotId)reject('Enter that home before using its guestbook.');
+        else{
+          const decision=await updateHomeGuestbook(client,request.data.plotId,id,request.data.action,now);
+          if(!decision.ok)reject(decision.message);
+          else{
+            state={...state,revision:state.revision+1,observedAt:now,lastMessage:decision.message};
+            result={ok:true,message:decision.message,revision:state.revision,publicChanged:true};
+          }
+        }
+      }
       else if(cmd.kind==='tailoring'){
         const decision=await writeTailoring(client,id,raw,near(position,'workshop',SEWING_TABLE.id),state.inventory.supplies,now);
         if(!decision.ok)reject(decision.message);

@@ -4276,6 +4276,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-vest-wear-art.md"],
       "progress_note": "The connected build draws a small owner-only broken tear or two worn scuffs. A narrow HUD and Equipment still show readable labels and exact remaining protection."
+    },
+    {
+      "id": "IH2-223",
+      "title": "Leave an optional preset note when visiting a home",
+      "status": "queued",
+      "owner_branch": "feat/home-guestbook",
+      "goal": "Give visits a warm and low-friction social gesture alongside displays.",
+      "depends_on": ["IH2-222"],
+      "acceptance": [
+        "Start closed. Let homeowners open or close their own book, read saved stamps privately and moderate them.",
+        "Preview the full preset before signing. Save one note per visitor and allow that visitor to withdraw it.",
+        "Keep notes inside the visited home. Conserve existing stock, support exact receipts and check real desktop and narrow touch interaction."
+      ],
+      "exclusions": [
+        "No free-form writing, external message, currency or skill reward, saved-service restart or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-home-guestbook.md"],
+      "progress_note": "The candidate keeps up to twelve notes per home and uses the existing visit and room-scoped invalidation channels."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

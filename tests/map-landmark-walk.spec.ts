@@ -208,7 +208,7 @@ test('Riverwalk practice lets a resident leave a line out and return to record t
     await expect.poll(float).toMatchObject({...anchor,motion:false,offset:0});
    }
    await page.locator('#bag').click();
-   await expect(page.getByRole('heading',{name:'Your bag'})).toBeVisible();
+   await expect(page.getByRole('dialog',{name:'Bag'}).getByRole('region',{name:'Your bag'})).toBeVisible();
    await page.getByRole('button',{name:'Close panel'}).click();
    await page.locator('#journal').click();
    const riverEntry=page.locator('[data-river-entry]');

@@ -94,7 +94,10 @@ export class BagView {
   this.orderBar.append(this.orderStatus,done);
   this.dragNotice.className='bag-drag-notice';
   this.dragNotice.setAttribute('role','status');
-  this.root.append(filters,shortcuts,this.countKey,this.status,this.dragNotice);
+  const statusSlot=document.createElement('div');
+  statusSlot.className='bag-status-slot';
+  statusSlot.append(this.status);
+  this.root.append(filters,shortcuts,this.countKey,statusSlot,this.dragNotice);
   for(const group of BAG_GROUPS){const list=document.createElement('ul');list.className='bag-slots';list.setAttribute('aria-describedby',this.countKey.id);list.setAttribute('aria-label',POCKET_LABELS[group]);list.hidden=group!=='furniture';this.groups.set(group,list);this.root.append(list);}
   for(const stack of stacks){const card=document.createElement('li');card.className='bag-slot';card.dataset.bagItem=stack.id;
    const art=document.createElement('div');art.className='bag-slot-art';const image=document.createElement('img');image.alt='';image.width=64;image.height=64;image.loading='lazy';const fallback=document.createElement('span');fallback.className='bag-art-fallback';fallback.setAttribute('aria-hidden','true');fallback.hidden=true;image.onerror=()=>{image.hidden=true;fallback.hidden=false;};image.onload=()=>{image.hidden=false;fallback.hidden=true;};art.append(image,fallback);

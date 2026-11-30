@@ -8,7 +8,7 @@ The Trail kerchief tile shows the folded fabric itself, together with its saved 
 
 The field oatcake has its own illustrated tile under Gear. Inspect it for its healing amount and current satchel status. The existing Eat control still handles the actual action. A delayed receipt keeps the last confirmed quantity visible until it arrives. Used rations are absent on the next Bag visit.
 
-Arrangement is a browser preference keyed to the resident. Dragging over an incompatible slot or releasing outside cancels. The existing gear requests still confirm ownership, timing, combat restrictions and saved changes. A pending or unavailable action keeps gear where the last confirmed state puts it. Current item art, counts, workshop placement and any equipped piece keep using their existing records.
+Arrangement is a browser preference keyed to the resident. Dragging over an incompatible slot or releasing outside cancels. The existing gear requests still confirm ownership, timing, combat restrictions and saved changes. The Bag reserves the same small area for its pending notice and typical confirmed state so a refresh does not move the item tiles or Close button. A pending or unavailable action keeps gear where the last confirmed state puts it. Current item art, counts, workshop placement and any equipped piece keep using their existing records.
 
 ## Acceptance in progress
 

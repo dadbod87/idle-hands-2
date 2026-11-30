@@ -1,3 +1,7 @@
+# November 30 — appearance, combat cues and stable Bag status
+
+Use `feat/readable-strike-recovery` for the successor to the combined Bag, room loading and recipe receipt revision. This branch adds the kerchief cloth icon, direct café and post reward links, and a visible Lower Pumpworks attack reset cue. The Bag reserves room for an in-progress confirmation without moving its close button. The earlier browser run exposed this shift and a stale Riverwalk heading assertion. Preserve the completed evidence, finish the local exact-source coverage and keep saved services stopped. The [Bag handoff](handoffs/2026-11-30-tactile-bag.md) and [expedition handoff](handoffs/2026-11-30-pumpworks-expedition.md) record the planned player checks.
+
 # November 30 — item receipts and combined checks
 
 Use `feat/crafted-bag-focus` for the combined candidate after the [Bag](handoffs/2026-11-30-tactile-bag.md) and [room artwork](handoffs/2026-11-30-room-art.md) passes. The ordinary bench opens the item just collected, including bridge kits in Materials. The finishing rack opens the easel in Furniture. The oatcake is inspectable in Gear with a read-only healing and satchel status. Keep the saved previews and databases stopped. Retain the exact final source and all three local browser groups before any hosted acceptance.

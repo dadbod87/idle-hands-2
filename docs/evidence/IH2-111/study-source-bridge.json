@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "430e90949535252ec6f2698cd5550ce79e1038f7f0acccda5bead4f5d421b759",
-    "src/main.ts": "f1f6cd143c3110040e496dac3a8adf80aa9927e0e874fc497f7c40c5d3567e9d",
+    "src/main.ts": "b74549392437c7be64fcefef468fea35350c1d990dc5f43a60e54d28b4662279",
     "src/phaser/WorldScene.ts": "b4ad1dd2a5b5e9ddbb3f8b42ef9866261ca3a13fe5821bd482eb814d2482a53c",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "Reviewed room-scoped texture loading and the painted transition frame. Existing caf\u00e9 and allotment study geometry and archived inputs retain their original evidence."
+  "currentTask": "Reviewed room-scoped texture loading, the painted transition frame and the earned teapot Bag link. Existing caf\u00e9 and allotment study geometry and archived inputs retain their original evidence."
 }

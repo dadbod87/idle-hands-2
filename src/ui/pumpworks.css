@@ -43,6 +43,14 @@
 .pump-weapon-skill { grid-column:1/-1;display:grid;gap:3px;min-width:0;font-size:.82rem;color:#344e41; }
 .pump-weapon-skill progress { display:block;width:100%;height:.65rem;accent-color:#637f63; }
 #panel-body .pump-weapon-skill p { margin:0; }
+.weapon-facts {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+ margin:2px 0 5px;
+}
+.weapon-facts > div { background:#ede4c9;border:1px solid #b1a382;border-radius:3px;padding:4px 7px; }
+.weapon-facts dt,.weapon-facts dd { margin:0;overflow-wrap:anywhere; }
+.weapon-facts dd { font-weight:bold;font-variant-numeric:tabular-nums;color:#24372d;font-size:.9rem; }
+
 
 @media(max-width:650px), (max-height:480px) {
  #location[data-room=pumpworks] { padding:5px 8px; }

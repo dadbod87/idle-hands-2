@@ -790,3 +790,48 @@ test('Condition marks distinguish a worn vest and clear after an actual loan exc
   await desktop.close();
  }
 });
+
+test('The Equipment Bag compares learned counter, reach and Dexterity on a phone',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const page=await context.newPage();
+ const game=process.env.IH2_WEAPON_STATS_TEST_GAME_URL??'http://127.0.0.1:4208';
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ const action=(name:string)=>page.getByRole('button',{name,exact:true});
+ const weapons=page.locator('[data-pump-bag]');
+ const first=weapons.filter({has:page.getByRole('heading',{name:'Sounding rod',exact:true})});
+ const blade=weapons.filter({has:page.getByRole('heading',{name:'Clearing blade',exact:true})});
+ const values=(card:typeof first)=>card.locator('.weapon-facts dd');
+ try{
+  await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await action('Tilly').tap();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+  await expect.poll(async()=>(await read(page))?.state?.training?.dexterity).toBe(2);
+  await action('Bag').tap();
+  await action('Equipment').tap();
+  await expect(first.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
+  await expect(values(first)).toHaveText(['1','5','1.95 tiles','0.41 s']);
+  await expect(values(page.locator('[data-pump-bag=bow]'))).toHaveText(['1','4','3.6 tiles','0.74 s']);
+  await expect(values(page.locator('[data-pump-bag=staff]'))).toHaveText(['1','2','2.65 tiles','0.7 s']);
+  await expect(values(blade)).toHaveText(['2','3','1.35 tiles','0.36 s']);
+  await first.locator('.weapon-facts').scrollIntoViewIfNeeded();
+  await expect(first.locator('.weapon-facts')).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('phone-weapon-stats.png')});
+
+  await page.setViewportSize({width:1440,height:900});
+  await blade.locator('.weapon-facts').scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('desktop-weapon-stats.png')});
+  await page.setViewportSize({width:844,height:390});
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const equip=action('Equip clearing blade');
+  await equip.scrollIntoViewIfNeeded();
+  await expect(equip).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('short-weapon-equip.png')});
+  await equip.press('Enter');
+  await expect(action('Pack clearing blade')).toBeVisible();
+  await expect(values(blade)).toHaveText(['2','3','1.35 tiles','0.36 s']);
+  await expect(action('Equip sounding rod')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+ }finally{await context.close();}
+});

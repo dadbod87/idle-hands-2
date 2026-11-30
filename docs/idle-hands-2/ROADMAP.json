@@ -4294,6 +4294,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-home-guestbook.md"],
       "progress_note": "The candidate keeps up to twelve notes per home and uses the existing visit and room-scoped invalidation channels."
+    },
+    {
+      "id": "IH2-224",
+      "title": "Compare practical weapon statistics in Equipment",
+      "status": "queued",
+      "owner_branch": "feat/weapon-readout",
+      "goal": "Help players pick a weapon before an expedition with simple facts and readable phone controls.",
+      "depends_on": ["IH2-223"],
+      "acceptance": [
+        "Show normal damage, counter damage, reach and attack recovery alongside each owned weapon.",
+        "Use current confirmed practice and Dexterity from the same calculations as combat.",
+        "Verify the numbers and an actual equip action on desktop, narrow touch and short enlarged text."
+      ],
+      "exclusions": [
+        "No new combat rules, equipment attributes, training award, saved-service restart or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-weapon-readout.md"],
+      "progress_note": "The Bag compares each owned weapon and keeps the existing skill meter, equip action and one-weapon rule."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

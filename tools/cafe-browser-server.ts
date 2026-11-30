@@ -22,9 +22,10 @@ const coatViewer={id:'coat-button',name:'Button'};
 const galleryOwner={id:'gallery-frame',name:'Frame'};
 const galleryVisitor={id:'gallery-guest',name:'Visitor'};
 const salvageResident={id:'salvage-bram',name:'Bram'};
+const statsResident={id:'weapon-tilly',name:'Tilly'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor,salvageResident,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor,salvageResident,statsResident,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -100,6 +101,13 @@ for(const resident of wearResidents){
    armorCondition:{padded:{current:resident.condition,ceiling:24}}},
  ]);
 }
+await app.store.ensurePlayer(statsResident.id,statsResident.name);
+await app.store.savePosition(statsResident.id,{room:'pumpworks',position:{x:4.4,y:9.2}});
+await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+ statsResident.id,{...freshPumpworks(),revision:1,rod:'equipped',bow:'packed',staff:'packed',blade:'packed',satchel:'carried',
+  cleared:true,reported:true,
+  training:{strength:0,dexterity:2},weaponPractice:{rod:22,bow:11}},
+]);
 await app.listen();
 console.log('Dedicated café and nearby chat browser fixture API4207 with fictional residents.');
 for(const s of ['SIGINT','SIGTERM'] as const)process.once(s,()=>{void app.close().then(()=>pool.end()).then(()=>process.exit(0));});

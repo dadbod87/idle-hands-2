@@ -1,6 +1,6 @@
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
 import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
-import {trainingHealth} from '../game/adventurer-attributes.ts';
+import {trainingHealth,weaponRecovery} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
 import {learnedCounter,learnedReach,MAX_WEAPON_RANK,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
@@ -24,19 +24,19 @@ import './pumpworks.css';
 
 const EQUIPMENT={
  rod:{name:FIELD_WEAPONS.rod.name,art:FIELD_WEAPONS.rod.art,
-  description:FIELD_WEAPONS.rod.damage+' damage · Close reach. Strong counter.',equip:'equip',pack:'pack'},
+  description:'Strong counter.',equip:'equip',pack:'pack'},
  bow:{name:FIELD_WEAPONS.bow.name,art:FIELD_WEAPONS.bow.art,
-  description:FIELD_WEAPONS.bow.damage+' damage · Long reach. Stand still to draw.',equip:'equip-bow',pack:'pack-bow'},
+  description:'Stand still to draw.',equip:'equip-bow',pack:'pack-bow'},
  staff:{name:FIELD_WEAPONS.staff.name,art:FIELD_WEAPONS.staff.art,
-  description:FIELD_WEAPONS.staff.damage+' damage · An opening pulse pushes back.',equip:'equip-staff',pack:'pack-staff'},
+  description:'Cast a pulse from midrange.',equip:'equip-staff',pack:'pack-staff'},
  blade:{name:FIELD_WEAPONS.blade.name,art:FIELD_WEAPONS.blade.art,
-  description:FIELD_WEAPONS.blade.damage+' damage · Short reach. Quick strokes.',equip:'equip-blade',pack:'pack-blade'},
+  description:'Quick, close strokes.',equip:'equip-blade',pack:'pack-blade'},
  vest:{name:'Padded vest',art:'/art/pumpworks/padded-vest.svg',
   description:PADDED_VEST_ARMOR+' Armor · Reduces unbraced hits.',equip:'equip-vest',pack:'pack-vest'},
  riveted:{name:'Riveted vest',art:'/art/pumpworks/riveted-vest.svg',
   description:'Armor '+PADDED_VEST_ARMOR+' · Riveted finish.',equip:'equip-riveted',pack:'pack-riveted'},
 } as const;
-
+const attackUnits=new Intl.NumberFormat('en',{maximumFractionDigits:2});
 
 type Host={
  body:HTMLElement;
@@ -716,14 +716,32 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const control=button('',()=>{});
    control.className='bag-equip-action';
    card.append(artwork,title,detail,conditionDetail,...(item==='vest'?[]:[skill]),control,status);
-   let shownMarks:number|undefined;
+   let shownPractice='';
    const paintPractice=()=>{
     const live=current();
     if(live&&item!=='vest'&&item!=='riveted'){
-     const marks=live.weaponPractice?.[item]??0,rank=weaponRank(marks),name=WEAPON_SKILL_NAMES[item];
-     if(shownMarks===marks)return;
-     shownMarks=marks;
-     skill.replaceChildren(paragraph(name+' · Rank '+rank+' of '+MAX_WEAPON_RANK));
+     const marks=live.weaponPractice?.[item]??0;
+     const key=marks+':'+(live.training?.dexterity??0);
+     if(shownPractice===key)return;
+     shownPractice=key;
+     const rank=weaponRank(marks),name=WEAPON_SKILL_NAMES[item],weapon=FIELD_WEAPONS[item];
+     const facts=document.createElement('dl');
+     facts.className='weapon-facts';
+     facts.setAttribute('aria-label',weapon.name+' combat stats');
+     for(const [label,value] of [
+      ['Damage',String(weapon.damage)],
+      ['Counter damage',String(weapon.counter+learnedCounter(marks))],
+      ['Reach',attackUnits.format(weapon.reach+learnedReach(marks))+' tiles'],
+      ['Attack recovery',attackUnits.format(weaponRecovery(weapon.cooldown,live.training)/1000)+' s'],
+     ]){
+      const row=document.createElement('div');
+      const term=document.createElement('dt'),number=document.createElement('dd');
+      term.textContent=label;
+      number.textContent=value;
+      row.append(term,number);
+      facts.append(row);
+     }
+     skill.replaceChildren(facts,paragraph(name+' · Rank '+rank+' of '+MAX_WEAPON_RANK));
      if(rank<PUMPWORKS_TRAINING_RANK){
       const progress=document.createElement('progress');
       progress.max=WEAPON_RANK_MARKS[rank+1]!-WEAPON_RANK_MARKS[rank]!;
@@ -731,9 +749,6 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       progress.setAttribute('aria-label',name+' practice toward rank '+(rank+1));
       skill.append(progress);
      }else skill.append(paragraph('Pumpworks training complete'));
-     const counterBonus=learnedCounter(marks);
-     const benefits=[counterBonus?'+'+counterBonus+' counter damage':'',learnedReach(marks)?'Slightly longer reach':''].filter(Boolean);
-     if(benefits.length)skill.append(paragraph(benefits.join(' · ')));
     }
    };
    const paint=(message='')=>{

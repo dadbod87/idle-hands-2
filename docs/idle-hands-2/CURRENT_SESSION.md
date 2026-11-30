@@ -1,3 +1,7 @@
+# November 30 — weapon comparisons in the Equipment Bag
+
+Use `feat/weapon-readout` and the [weapon readout handoff](handoffs/2026-11-30-weapon-readout.md). This combines the day's connected gameplay candidates, including the guestbook scope fixes. Keep saved previews and databases stopped and preserve exact integrated validation.
+
 # November 30 — guestbooks for home visits
 
 Use `feat/home-guestbook` and the [guestbook handoff](handoffs/2026-11-30-home-guestbook.md). This retains the expedition, tailoring, gallery and armor work. Keep saved previews and databases stopped and finish exact validation before acceptance.

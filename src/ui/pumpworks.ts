@@ -60,6 +60,10 @@ const titles:Partial<Record<PumpworksPlace,string>>={
 function paragraph(text:string){
  const p=document.createElement('p');p.textContent=text;return p;
 }
+function shortCountdown(milliseconds:number){
+ const seconds=Math.ceil(milliseconds/1000);
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
 function meter(label:string,value:number,max:number){
  const line=document.createElement('label');
  const title=document.createElement('span');title.textContent=label+' '+value+' / '+max;
@@ -77,15 +81,16 @@ type RemoteField={
 export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setItem'>,remote?:RemoteField){
  let record=readPumpworks(remote?{getItem:()=>null}:storage);
  const wallNow=remote?.now??Date.now;
- function refreshAtSatchelDeadline(element:HTMLElement,deadline:number|undefined,update:()=>void){
+ function watchSatchelDeadline(element:HTMLElement,deadline:number|undefined,update:()=>void,live=false){
   if(deadline===undefined||deadline<=wallNow())return;
+  const delay=(left:number)=>Math.min(live?1000:30*60_000,Math.max(1,Math.ceil(left)));
   const check=()=>{
    if(!element.isConnected||current()?.satchelRecoverBy!==deadline)return;
    const left=deadline-wallNow();
-   if(left<=0)update();
-   else window.setTimeout(check,Math.min(30*60_000,Math.max(1,Math.ceil(left))));
+   if(live||left<=0)update();
+   if(left>0)window.setTimeout(check,delay(left));
   };
-  window.setTimeout(check,Math.min(30*60_000,Math.max(1,Math.ceil(deadline-wallNow()))));
+  window.setTimeout(check,delay(deadline-wallNow()));
  }
  let busy=false;
  let hopper=freshHopper();
@@ -490,23 +495,27 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const timing=paragraph('');
     timing.setAttribute('role','timer');
     panel.append(timing);
+    const reminder=paragraph('Collect it before lost property clears the shelf.');
+    reminder.hidden=state.satchelRecoverBy===undefined;
+    panel.append(reminder);
     const control=atShelf?add('Recover your field satchel','recover'):
       atBench&&!state.recovering?add('Take replacement satchel','replace-satchel'):null;
     const update=()=>{
      if(!present()||!timing.isConnected)return;
      const now=wallNow(),expired=satchelExpired(state,now);
-     const seconds=state.satchelRecoverBy===undefined?null:Math.ceil((state.satchelRecoverBy-now)/1000);
+     const left=state.satchelRecoverBy===undefined?null:state.satchelRecoverBy-now;
      const label=expired?(!atBench?'Lost property cleared the shelf. Replacements are at the dry bench.':
-       'Lost property cleared the shelf. Pick up an empty replacement here.'):seconds===null?
+       'Lost property cleared the shelf. Pick up an empty replacement here.'):left===null?
        'Your field satchel is on the lost property shelf.':
        (state.oatcake==='packed'?'Satchel with oatcake':'Field satchel')+' at the shelf · '+
-       Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' left';
+       shortCountdown(left)+' left';
      if(timing.textContent!==label)timing.textContent=label;
+     reminder.hidden=expired||left===null;
      if(control){
       control.hidden=!atShelf&&!expired;
       control.disabled=busy||(atShelf?expired:!expired);
      }
-     if(!expired&&seconds!==null)forgeTimer=window.setTimeout(update,Math.min(1000,Math.max(1,state.satchelRecoverBy!-now)));
+     if(!expired&&left!==null)forgeTimer=window.setTimeout(update,Math.min(1000,Math.max(1,left)));
     };
     update();
    };
@@ -746,7 +755,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     snack.append(icon,text);
     receiptUpdates.push(paintSnack);
     paintSnack();
-    refreshAtSatchelDeadline(snack,state.satchelRecoverBy,paintSnack);
+    watchSatchelDeadline(snack,state.satchelRecoverBy,paintSnack);
     card.append(snack);
    }
    return card;
@@ -810,7 +819,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    !equippedFieldWeapon(state)?'Equip a weapon in Bag before entering the chamber.':'Your survey gear is ready for the pump chamber.';
   const description=paragraph('');
   const descriptionText=document.createElement('span');
-  description.append(descriptionText);
+  const satchelClock=document.createElement('span');
+  satchelClock.setAttribute('role','timer');
+  satchelClock.hidden=true;
+  const summary=document.createElement('span');
+  summary.append(descriptionText,' ',satchelClock);
+  description.append(summary);
   if(state.reported){
    description.className='field-keepsake-summary';
    const art=document.createElement('img');
@@ -823,13 +837,23 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(satchelButton)entry.append(satchelButton);
   const paintSatchel=()=>{
    const stateNow=current()??state;
-   const expired=satchelExpired(stateNow,wallNow());
-   descriptionText.textContent=expired?'An empty replacement satchel is available at the dry bench.':
+   const now=wallNow(),expired=satchelExpired(stateNow,now);
+   const label=expired?'An empty replacement satchel is available at the dry bench.':
     stateNow.satchel==='at-pump'?'Your field satchel is on the lost property shelf.':note;
-   if(satchelButton)satchelButton.textContent=expired?'Find a replacement satchel':'Find the lost satchel';
+   if(descriptionText.textContent!==label)descriptionText.textContent=label;
+   const left=(stateNow.satchelRecoverBy??now)-now;
+   satchelClock.hidden=left<=0;
+   if(!satchelClock.hidden){
+    const time='Shelf clears in '+shortCountdown(left);
+    if(satchelClock.textContent!==time)satchelClock.textContent=time;
+   }
+   if(satchelButton){
+    const action=expired?'Find a replacement satchel':'Find the lost satchel';
+    if(satchelButton.textContent!==action)satchelButton.textContent=action;
+   }
   };
   paintSatchel();
-  refreshAtSatchelDeadline(entry,state.satchelRecoverBy,paintSatchel);
+  watchSatchelDeadline(entry,state.satchelRecoverBy,paintSatchel,true);
   body.append(entry);
   const pending=pendingForgeWork(state);
   if(pending){

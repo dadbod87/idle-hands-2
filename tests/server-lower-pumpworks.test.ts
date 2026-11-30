@@ -7,7 +7,7 @@ import {database, migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
 import {TownStore, type TownPosition} from '../server/live-store.ts';
 import {FieldStore} from '../server/field-store.ts';
-import {DEPTHS_HATCH, LANDING_BENCH, LOWER_ROOMS, LOWER_START, START, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
+import {COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, LOWER_ROOMS, LOWER_START, START, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
 import {LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
@@ -267,12 +267,12 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     const prize={kind:'collector-reward',id:randomUUID()} as const;
     assert.match((await act(hazel,prize)).message,/guarding/);
     assert.equal((await store.snapshot(hazel)).collectorGaugeOwned,undefined);
-    let sawPressure=false;
-    for(let openingIndex=0;openingIndex<4;openingIndex++){
+    async function openCollector(){
+      let noticedPressure=false;
       const windup=await waitFor(hazel,value=>value.enemy?.phase==='windup');
       const attack=windup.enemy!.warning!;
       if(attack.kind==='pressure'){
-        sawPressure=true;
+        noticedPressure=true;
         const away={x:attack.from.x>42?attack.from.x-3.55:attack.from.x+3.55,y:attack.from.y};
         assert.ok(distance(away,attack.from)>PRESSURE_RADIUS);
         await walk(hazel,away);
@@ -284,6 +284,11 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
       now=Math.max(now,windup.enemy!.until+1);
       const opening=await waitFor(hazel,value=>value.enemy?.phase==='opening');
       await walk(hazel,opening.enemy!.position);
+      return noticedPressure;
+    }
+    let sawPressure=false;
+    for(let openingIndex=0;openingIndex<4;openingIndex++){
+      sawPressure=(await openCollector())||sawPressure;
       const counter=await act(hazel,strike(await view(hazel)));
       assert.equal(counter.ok,true,counter.message);
       if(openingIndex===0){
@@ -296,6 +301,9 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal(sawPressure,true);
     assert.equal((await view(hazel)).progress.collectorCleared,true);
     assert.equal((await view(birch)).progress.collectorCleared,false);
+    assert.equal((await view(hazel)).collectorChallenge,undefined,'The first clear alone does not award a rematch');
+    await walk(hazel,COLLECTOR_BELL.point);
+    assert.match((await act(hazel,{kind:'ring-collector-bell',id:randomUUID(),token:randomUUID()})).message,/Collect the trophy/);
     await walk(hazel,bossChest.point);
     const beforePrize=(await store.snapshot(hazel)).workshop;
     const full={...beforePrize,inventory:{scrap:STORAGE_LIMIT,timber:0,supplies:0}};
@@ -330,6 +338,41 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal(afterPrize.workshop.inventory.scrap,beforePrize.inventory.scrap+LOWER_LOOT['collector-reward'].stock.scrap);
     assert.equal(afterPrize.workshop.inventory.supplies,beforePrize.inventory.supplies+LOWER_LOOT['collector-reward'].stock.supplies);
     assert.equal((await store.snapshot(birch)).collectorGaugeOwned,undefined);
+
+    const originalPractice=(await fieldStore.read(hazel)).state.weaponPractice;
+    const bell={kind:'ring-collector-bell',id:randomUUID(),token:(await view(hazel)).collectorChallenge!.token} as const;
+    assert.equal((await act(hazel,bell)).ok,false,'A remote bell input cannot arm a fight');
+    await walk(hazel,COLLECTOR_BELL.point);
+    assert.equal((await act(hazel,bell)).view.collectorChallenge?.status,'armed');
+    assert.equal((await act(hazel,bell)).replayed,true,'Repeating the same accepted ring retains its attempt');
+    await walk(hazel,bossChest.point);
+    const firstMatch=await view(hazel);
+    assert.equal(firstMatch.collectorChallenge?.status,'fighting');
+    await walk(hazel,COLLECTOR_BELL.point);
+    const retired=await view(hazel);
+    assert.equal(retired.collectorChallenge?.status,'ended');
+    assert.equal(retired.enemy,null);
+    assert.equal((await act(hazel,strike(firstMatch))).ok,false,'A strike from the retired encounter is refused');
+    assert.equal((await act(hazel,bell)).replayed,true);
+    assert.equal((await view(hazel)).collectorChallenge?.status,'ended','Replaying a ring does not start a new encounter');
+    const nextBell={kind:'ring-collector-bell',id:randomUUID(),token:retired.collectorChallenge!.token} as const;
+    assert.equal((await act(hazel,nextBell)).view.collectorChallenge?.status,'armed');
+    await walk(hazel,bossChest.point);
+    const rematch=await view(hazel);
+    assert.notEqual(rematch.encounter,firstMatch.encounter);
+    for(let openingIndex=0;openingIndex<4;openingIndex++){
+      await openCollector();
+      const result=await act(hazel,strike(await view(hazel)));
+      assert.equal(result.ok,true,result.message);
+      if(openingIndex===3)assert.equal(result.message,'Rematch won.');
+    }
+    const won=await view(hazel);
+    assert.equal(won.collectorChallenge?.status,'won');
+    assert.equal(won.progress.collectorClaim,prize.id);
+    assert.equal(won.progress.collectorCleared,true);
+    assert.deepEqual((await fieldStore.read(hazel)).state.weaponPractice,originalPractice);
+    assert.deepEqual((await store.snapshot(hazel)).workshop.inventory,afterPrize.workshop.inventory);
+    assert.equal((await store.snapshot(hazel)).collectorGaugeOwned,true);
 
     await walk(birch,stair.point);
     assert.equal((await move(birch,{room:lower,position:LOWER_START})).status,200);
@@ -371,6 +414,8 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal(reloaded.progress.liftOpen,true);
     assert.equal((await act(hazel,replyId)).replayed,true);
     assert.equal(reloaded.progress.collectorClaim,prize.id);
+    assert.equal(reloaded.collectorChallenge?.status,'available');
+    assert.equal(reloaded.enemy,null);
     assert.equal((await act(hazel,prize)).replayed,true);
     assert.equal((await store.snapshot(hazel)).workshop.inventory.scrap,TOOL_LOOT.scrap+LOWER_LOOT['collector-reward'].stock.scrap);
     assert.equal(app.metrics.depthsErrors,0);

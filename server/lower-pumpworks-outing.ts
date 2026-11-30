@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {equippedArmor, FIELD_HEALTH, OATCAKE_HEAL} from '../src/game/pumpworks.ts';
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
-import {DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
+import {COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import {advanceLowerEnemy, clearedField, distance, enemiesIn, insideTerritory, LOWER_ENEMIES, LOWER_LOOT,
   lowerStrikeContact, resolveLowerStrike, validDraw, warningHits, type LowerClaim, type LowerEnemy, type LowerEnemyId,
   type LowerInput, type LowerProgress, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
@@ -18,6 +18,8 @@ type Outing = {
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
   impact:LowerView['impact']; returnTo:Point|null; last?:Attempt;
+  challenge:NonNullable<LowerView['collectorChallenge']>;
+  bellReceipt?:{id:string;token:string};
 };
 export class LowerWorksDenied extends Error {}
 
@@ -47,6 +49,7 @@ export class LowerWorksOuting {
       weapon,armor:equippedArmor(gear)?1:0,marks:weapon?gear.weaponPractice?.[weapon]??0:0,
       oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
       enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,draw:null,drawResult:null,impact:null,returnTo:null,
+      challenge:{token:randomUUID(),status:'available'},
     };
     if(room)this.outings.set(playerId,outing);
     return outing;
@@ -57,6 +60,7 @@ export class LowerWorksOuting {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
       room:outing.room,progress:outing.progress,weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
       ...(strikeCue?{strikeCue}:{}),
+      ...(outing.room===LOWER_ROOMS[1]&&outing.progress.collectorClaim?{collectorChallenge:{...outing.challenge}}:{}),
       encounter:outing.encounter,turn:outing.turn,collectorCounterUsed:outing.enemy?.id==='collector'&&outing.counterUsed,drawUntil:outing.draw?.until??null,
       drawResult:outing.drawResult,braced:outing.braceUntil>now,impact:outing.impact&&outing.impact.until>now?outing.impact:null,returnTo:outing.returnTo,
     };
@@ -89,9 +93,11 @@ export class LowerWorksOuting {
     outing.enemy={id,position:config.origin,phase:'chase',health:config.health,maxHealth:config.health,until:0,warning:null};
     outing.encounter=randomUUID();outing.turn=1;outing.beat=0;outing.counterUsed=false;
     outing.strikeAt=0;outing.braceAt=0;outing.braceUntil=0;outing.last=undefined;
+    if(id==='collector'&&outing.challenge.status==='armed')outing.challenge.status='fighting';
   }
   private end(outing:Outing){
     outing.enemy=null;outing.encounter=null;outing.draw=null;outing.braceUntil=0;
+    if(outing.challenge.status==='fighting')outing.challenge.status='ended';
   }
   private async strike(playerId:string,outing:Outing,feet:Point,weapon:FieldWeapon,now:number){
     const enemy=outing.enemy,room=outing.room;
@@ -102,6 +108,12 @@ export class LowerWorksOuting {
     if(!damage)return {ok:false,message:'Out of reach. Let it get closer.'};
     if(enemy.id==='collector')outing.counterUsed=true;
     if(damage>=enemy.health){
+      if(outing.challenge.status==='fighting'){
+        outing.challenge.status='won';
+        this.end(outing);
+        outing.impact={kind:'clear',point:enemy.position,from:feet,weapon,until:now+570};
+        return {ok:true,message:'Rematch won.'};
+      }
       const action=enemy.phase==='opening'?'counter':'strike';
       const saved=(await this.store.advance(playerId,outing.progress,{[clearedField(enemy.id)]:true},{training:{weapon,action}}))!;
       outing.progress=saved.progress;
@@ -130,7 +142,8 @@ export class LowerWorksOuting {
     if(!outing.enemy){
       const id=enemiesIn(room).find(candidate=>{
         const {origin,notice}=LOWER_ENEMIES[candidate];
-        return !outing.progress[clearedField(candidate)]&&insideTerritory(candidate,feet)&&
+        const eligible=!outing.progress[clearedField(candidate)]||candidate==='collector'&&outing.challenge.status==='armed';
+        return eligible&&insideTerritory(candidate,feet)&&
           distance(feet,origin)<=notice&&clearSegment(room,feet,origin,LOWER_WORLDS[room]);
       });
       if(!id)return outing;
@@ -186,6 +199,23 @@ export class LowerWorksOuting {
       if(outing.progress.health===FIELD_HEALTH)return reply(true,'Your health is already full.');
       outing.progress=(await this.store.advance(playerId,outing.progress,{health:FIELD_HEALTH}))!.progress;
       return reply(true,'Rested · health restored.');
+    }
+    if(input.kind==='ring-collector-bell'){
+      const room=LOWER_ROOMS[1],bell=COLLECTOR_BELL.point;
+      if(!connected||position.room!==room||distance(position.position,bell)>1.4||
+        !clearSegment(room,position.position,bell,LOWER_WORLDS[room]))
+        return reply(false,'Walk to the Collector bell before ringing.');
+      if(!outing.progress.collectorClaim)return reply(false,'Collect the trophy before ringing for a rematch.');
+      if(outing.bellReceipt?.id===input.id&&outing.bellReceipt.token===input.token)
+        return reply(true,'That ring already counted.',{replayed:true});
+      if(outing.challenge.token!==input.token||outing.bellReceipt?.id===input.id)
+        return reply(false,'That bell request has expired. Inspect the bell again.');
+      if(outing.challenge.status==='armed'||outing.challenge.status==='fighting'||outing.enemy)
+        return reply(false,'The Collector is already waiting.');
+      if(!outing.weapon)return reply(false,'Equip a field weapon before calling the Collector.');
+      outing.challenge={token:randomUUID(),status:'armed'};
+      outing.bellReceipt={id:input.id,token:input.token};
+      return reply(true,'The Collector is awake. Enter the chamber when ready.');
     }
     if(input.kind==='eat'){
       if(outing.progress.oatcakeReceipt===input.id)return reply(true,'Oatcake already eaten.',{replayed:true});

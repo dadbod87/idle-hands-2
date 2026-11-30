@@ -1,5 +1,5 @@
 import {LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
-import {isFieldRoute, isLowerRoom, lowerTransitionLabel, DEPTHS_HATCH, LANDING_BENCH, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
+import {isFieldRoute, isLowerRoom, lowerTransitionLabel, COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
 import {setupDepths} from './ui/lower-pumpworks.ts';
 import {graftReady,readValleyGraft,startValleyGraft,VALLEY_GRAFT_KEY,VALLEY_GRAFT_STOP_ID,type GraftId} from './game/valley-graft.ts';
 import {showValleyGraft,valleyGraftJournal} from './ui/valley-graft.ts';
@@ -782,7 +782,7 @@ function placeArrival(stop:Stop){
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
  if(stop.id==='pumpworks-exit'){feedback.textContent='You’re at the exit to Willow meadow.';return;}
  const depthsAction=lowerTransitionLabel(stop);
- if(depthsAction){feedback.textContent=stop.text;return;}
+ if(stop.id===COLLECTOR_BELL.id||depthsAction){feedback.textContent=stop.text;return;}
  const next=stop.id==='trail-gate'&&!scene.bridgeRestored?'Inspect the bridge committee':stop.transition?'Enter':'Inspect';
  feedback.textContent='At '+stop.name+'. Choose '+next+'.';
 }
@@ -1154,6 +1154,7 @@ function activate(stop: Stop) {
   }
   if(isLowerRoom(session.room)){
   if(stop.id===LANDING_BENCH.id){void depths.rest();return;}
+  if(stop.id===COLLECTOR_BELL.id){void depths.ringCollector();return;}
   const claim=lowerClaimByStop.get(stop.id);
   if(claim){
    if(town?.depthsView?.progress[LOWER_LOOT[claim].field])feedback.textContent='You already collected this chest.';
@@ -1414,7 +1415,9 @@ scene.onFrame = () => {
       if (practiceLabel.textContent !== label) practiceLabel.textContent = label;
     }
     const claimLabel=claim?(chestClaimed?LOWER_LOOT[claim].name+' collected':'Open '+LOWER_LOOT[claim].name):undefined;
-    const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
+    const challenge=town?.depthsView?.collectorChallenge?.status;
+    const bellAction=stop?.id===COLLECTOR_BELL.id?(challenge==='available'||challenge==='won'||challenge==='ended'?'Ring for rematch':'Inspect bell'):undefined;
+    const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
     interactLabel.textContent = depthsAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(pullValleyPrint)interactLabel.textContent='Pull a cider print';
     if(stop?.id==='lodging-door')interactLabel.textContent='Enter lodging';

@@ -80,6 +80,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       const label=LOWER_ENEMIES[enemy.id].name+' health';
       if(enemyMeter.getAttribute('aria-label')!==label)enemyMeter.setAttribute('aria-label',label);
     }
+    const challenge=active?.collectorChallenge?.status;
     const strikeCue=active?.strikeCue;
     const inReach=phase==='opening'&&strikeCue==='ready';
     root.toggleAttribute('data-opening-in-reach',inReach);
@@ -92,6 +93,9 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
         (strikeCue&&openingGuidance[strikeCue])||'Open to strike'):
       strikeCue==='unarmed'?'Equip a field weapon':
       enemy?LOWER_ENEMIES[enemy.id].name+' chasing':
+      challenge==='armed'?'Enter the chamber':
+      challenge==='won'?'Rematch won':
+      challenge==='ended'?'Rematch ended':
       ready?(active.room==='pumpworks-sluice'?'Collector defeated':'Filter mite down'):'Explore the passage');
     const label=active?.weapon==='bow'?'Shoot':active?.weapon==='staff'?'Cast':'Strike';
     if(strike.firstChild?.textContent!==label&&strike.firstChild)strike.firstChild.textContent=label;
@@ -105,5 +109,11 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   strike.onclick=()=>{void attack('strike');};
   brace.onclick=()=>{void attack('brace');};
   oatcake.onclick=()=>{void eat();};
-  return {paint,attack,eat,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
+  function ringCollector(){
+    const active=view(),challenge=active?.collectorChallenge;
+    if(!challenge){message('Collect the trophy before ringing for a rematch.');return;}
+    if(challenge.status==='armed'||challenge.status==='fighting'){message('The Collector is already waiting.');return;}
+    return perform({id:crypto.randomUUID(),kind:'ring-collector-bell',token:challenge.token});
+  }
+  return {paint,attack,eat,ringCollector,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
 }

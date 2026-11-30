@@ -82,6 +82,11 @@ export const LANDING_BENCH={
   text:'Restore your health here before another descent.',
 } as const satisfies Stop;
 
+export const COLLECTOR_BELL={
+  id:'depths-collector-bell',name:'Collector bell',point:{x:32,y:14},
+  text:'After collecting the trophy, ring here to call the Collector back for a practice fight.',
+} as const satisfies Stop;
+
 export const LIFT_TOP_ID = 'depths-lift-top';
 export const LIFT_BOTTOM_ID = 'depths-lift-bottom';
 
@@ -117,6 +122,7 @@ export const LOWER_WORLDS: Record<LowerRoom, World> = {
     }),
   ]},
   [lower]: {...DUNGEON.lower.world, stops: [
+    COLLECTOR_BELL,
     {id:'depths-spillway',name:'Spillway',point:{x:21,y:14},text:'Follow the painted stripe to the Collector chamber.'},
     landmark(lower,'kiln-chest',{
       id:'depths-kiln-chest',text:'The kiln chest holds supplies someone sensibly stored far from the Collector.',

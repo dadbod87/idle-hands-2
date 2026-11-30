@@ -73,6 +73,7 @@ const frameBase={id:z.uuid()};
 export const lowerInputSchema=z.discriminatedUnion('kind',[
   z.object({...frameBase,kind:z.enum(['tool-chest','archive-chest','kiln-chest','collector-reward'])}).strict(),
   z.object({...frameBase,kind:z.literal('rest')}).strict(),
+  z.object({...frameBase,kind:z.literal('ring-collector-bell'),token:z.uuid()}).strict(),
   z.object({...frameBase,kind:z.literal('eat')}).strict(),
   z.object({...frameBase,kind:z.literal('combat'),encounter:z.uuid(),turn:z.number().int().min(1).max(1_000_000),
     action:z.enum(['strike','brace'])}).strict(),
@@ -95,6 +96,9 @@ export const lowerViewSchema=z.object({
   }).strict().nullable(),
   strikeCue:z.enum(['ready','out-of-range','blocked','closed','resetting','unarmed']).optional(),
   collectorCounterUsed:z.boolean(),
+  collectorChallenge:z.object({
+    token:z.uuid(),status:z.enum(['available','armed','fighting','won','ended']),
+  }).strict().optional(),
   drawUntil:z.number().int().nonnegative().nullable(),braced:z.boolean(),
   drawResult:z.object({id:z.uuid(),message:z.string().max(300)}).strict().nullable(),
   impact:z.discriminatedUnion('kind',[

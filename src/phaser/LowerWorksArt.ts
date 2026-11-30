@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import {levelFor, LANDING_BENCH, LOWER_ROOMS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {COLLECTOR_BELL, levelFor, LANDING_BENCH, LOWER_ROOMS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import {clearedField, distance, enemiesIn, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, SWEEP_HALF_ANGLE, SWEEP_RADIUS,
   sweepHeading, type LowerClaim, type LowerEnemyId, type LowerView} from '../game/lower-pumpworks.ts';
 import {TILE, type Point} from '../game/world.ts';
@@ -69,6 +69,11 @@ export class LowerWorksArt {
       this.drawSign({x:23.8,y:28.2},'Kiln →');
       this.drawSign({x:17.4,y:23.2},'Spillway ↑');
       this.drawWheelhouse();
+      const x=pixel(COLLECTOR_BELL.point.x),y=pixel(COLLECTOR_BELL.point.y);
+      hardware(this.floor,x-12,y-27,24,28,0x77634d);
+      this.floor.fillStyle(0xd4a456,1).fillCircle(x,y-17,7).fillRect(x-9,y-16,18,5);
+      this.floor.fillStyle(0x563b2b,1).fillCircle(x,y-9,2.5);
+      this.label(x,y+12,COLLECTOR_BELL.name);
     }
   }
   private drawWheelhouse(){
@@ -228,7 +233,8 @@ export class LowerWorksArt {
     const cue=this.cue.clear();
     const engaged=current?.enemy;
     for(const [id,art] of this.foes){
-      const show=!!current&&!current.progress[clearedField(id)];
+      const challenge=current?.collectorChallenge?.status;
+      const show=!!current&&(!current.progress[clearedField(id)]||id==='collector'&&(challenge==='armed'||challenge==='fighting'));
       art.ink.setVisible(show);
       if(!show){art.label.setVisible(false);continue;}
       const active=engaged?.id===id?engaged:null;

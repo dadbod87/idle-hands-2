@@ -420,6 +420,11 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
  const holdRead=new Promise<void>(resolve=>resumeRead=resolve);
  const entryCommitted=new Promise<void>(resolve=>entryDone=resolve);
  const readIntercepted=new Promise<void>(resolve=>readReady=resolve);
+ let releaseOffline!:()=>void,offlineReadReady!:()=>void,releaseRecovery!:()=>void,recoveryReady!:()=>void;
+ const offlineGate=new Promise<void>(resolve=>releaseOffline=resolve);
+ const offlineRead=new Promise<void>(resolve=>offlineReadReady=resolve);
+ const recoveryGate=new Promise<void>(resolve=>releaseRecovery=resolve);
+ const recoveryRead=new Promise<void>(resolve=>recoveryReady=resolve);
  async function join(page:Page,name:string){
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(game+'/?town=1&sky-study=1&phase=day');
@@ -556,14 +561,40 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   expect((await (await rawSnapshot).json()).snapshot.homeGuestbook).toMatchObject({open:true,notes:[{stamp:'decor'}]});
   await expect(otherTab.locator('#location')).toHaveAttribute('data-room','home-expanded');
   expect(await otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook)).toBeUndefined();
+  let holdingOffline=true;
+  await otherTab.route('**/api/town/snapshot',async route=>{
+   if(holdingOffline){
+    holdingOffline=false;
+    const openSnapshot=await route.fetch();
+    expect((await openSnapshot.json()).snapshot.homeGuestbook.open).toBe(true);
+    offlineReadReady();
+    await offlineGate;
+    await route.fulfill({response:openSnapshot});
+   }else{
+    recoveryReady();
+    await recoveryGate;
+    await route.continue();
+   }
+  });
+  const resume=()=>otherTab.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await resume();
+  await offlineRead;
   await closeBook.press('Enter');
   await expect(toggle).toBeEnabled();
   await otherTab.unroute(events);
+  await resume();
+  await expect(otherTab.locator('#feedback')).toContainText('Connected · practice town',{timeout:16000});
+  releaseOffline();
+  await recoveryRead;
+  expect(await otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook)).toBeUndefined();
+  releaseRecovery();
   await expect.poll(()=>otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook),{timeout:16000}).toMatchObject({open:false,notes:[]});
   expect(errors).toEqual([]);
  }finally{
   resumeEntry();
   resumeRead();
+  releaseOffline();
+  releaseRecovery();
   await wide.close();
   await phone.close();
  }

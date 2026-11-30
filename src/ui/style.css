@@ -242,3 +242,12 @@
 }
 
 #world > [data-room-frame] { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+
+#panel:has(.nearby-chat,.sewing-hanging) { overflow:hidden; }
+#panel:has(.nearby-chat,.sewing-hanging)>form {
+ display:flex;flex-direction:column;max-block-size:calc(100dvh - 32px);
+}
+#panel:has(.nearby-chat,.sewing-hanging) .dialog-head { position:static;flex:none; }
+#panel:has(.nearby-chat,.sewing-hanging) #panel-body {
+ min-block-size:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:12px;
+}

@@ -12,12 +12,13 @@ export function showValleyCourt(body:HTMLElement,host:CourtHost){
  const progress=document.createElement('progress');progress.max=CANOPY_KITS;
  progress.setAttribute('aria-label','Canopy kits funded');
  const detail=document.createElement('p');
+ const materials=document.createElement('p');materials.className='valley-kit-materials';
  const contribute=document.createElement('button');
  contribute.type='button';contribute.className='destination';
  const price=CANOPY_KIT_COST;
  contribute.textContent='Contribute '+price.timber+' Timber + '+price.supplies+' supply';
  const status=document.createElement('p');status.role='status';status.hidden=true;status.tabIndex=-1;
- area.append(heading,progress,detail,contribute,status);
+ area.append(heading,progress,detail,materials,contribute,status);
  body.append(area);
  let active=false,timer:number|undefined;
  const present=()=>area.isConnected;
@@ -28,14 +29,16 @@ export function showValleyCourt(body:HTMLElement,host:CourtHost){
   const phase=state&&valleyCourtPhase(state,now);
   let text='Checking the shared project…';
   progress.hidden=!state;
-  contribute.hidden=phase!=='collecting';
+  contribute.hidden=materials.hidden=phase!=='collecting';
   const enough=timber>=price.timber&&supplies>=price.supplies;
   contribute.disabled=active||!enough;
   if(state){
    progress.value=state.credits;
    if(phase==='collecting'){
     text=state.credits+' / '+CANOPY_KITS+' kits · '+CANOPY_BUILD_MS/60_000+' minutes to install once funded.';
-    if(!enough)text+=' Bring one Timber and one supply to help.';
+    const stock='In your bag · '+timber+' Timber, '+supplies+' '+(supplies===1?'supply':'Supplies')+
+     (enough?'.':' · Each kit needs 1 of each.');
+    if(materials.textContent!==stock)materials.textContent=stock;
    }else if(phase==='installing'){
     const minutes=Math.max(1,Math.ceil((state.readyAt!-now)/60_000));
     text='Installing · '+minutes+' min left.';

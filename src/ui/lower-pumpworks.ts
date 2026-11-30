@@ -1,5 +1,5 @@
 import {WARD_WINDOW_MS} from '../game/adventurer-attributes.ts';
-import {armorConditionLabel} from '../game/armor-condition.ts';
+import {fieldConditionReadout,fieldConditionWarning} from '../game/armor-condition.ts';
 import {LOWER_ENEMIES, type LowerClaim, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
 import {FIELD_HEALTH, OATCAKE_HEAL} from '../game/pumpworks.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
@@ -27,7 +27,8 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       <div class="pump-health">
         <label><span></span><progress max="${FIELD_HEALTH}" value="${FIELD_HEALTH}"></progress></label>
       </div>
-      <span class="pump-condition" hidden></span>
+      <span class="pump-condition"></span>
+      <span class="pump-condition-alert" role="status"></span>
       <span class="pump-mana" hidden></span>
       <progress class="pump-enemy-meter" hidden></progress>
     </div>
@@ -41,12 +42,14 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   const health=root.querySelector<HTMLElement>('.pump-health span')!;
   const meter=root.querySelector<HTMLProgressElement>('.pump-health progress')!;
   const conditionLabel=root.querySelector<HTMLElement>('.pump-condition')!;
+  const conditionAlert=root.querySelector<HTMLElement>('.pump-condition-alert')!;
   const manaLabel=root.querySelector<HTMLElement>('.pump-mana')!;
   const enemyMeter=root.querySelector<HTMLProgressElement>('.pump-enemy-meter')!;
   const [strike,brace,ward,oatcake]=root.querySelectorAll<HTMLButtonElement>('button');
   for(const action of [strike,brace,ward,oatcake])allowSecondaryTouch(action);
   let working=false;
   let painted:LowerView|null|undefined;
+  let previousArmorStage='none';
   let paintedPending=false,paintedAllowed=false;
   const say=(part:HTMLElement,text:string)=>{if(part.textContent!==text)part.textContent=text;};
   async function perform(input:LowerInput){
@@ -72,16 +75,19 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   }
   function paint(show:boolean){
     if(root.hidden===show)root.hidden=!show;
-    if(!show){painted=undefined;return;}
+    if(!show){painted=undefined;previousArmorStage='none';say(conditionAlert,'');return;}
     const active=view(),allowed=canAct(),phase=active?.enemy?.phase;
     if(painted===active&&paintedPending===working&&paintedAllowed===allowed)return;
     painted=active;paintedPending=working;paintedAllowed=allowed;
     const current=active?.progress.health,maxHealth=active?.maxHealth??FIELD_HEALTH;
     say(health,current==null?'Health —':'Health '+current+' / '+maxHealth);
     if(meter.max!==maxHealth)meter.max=maxHealth;
-    const condition=active?.armorCondition?armorConditionLabel(active.armorCondition):null;
-    const armorNote=condition==='Broken'?'Vest broken · Armor 0':condition==='Worn'?'Armor '+active!.armor+' · Worn':'';
-    conditionLabel.hidden=!armorNote;
+    const condition=fieldConditionReadout(active?.armorCondition,active?.armor??0);
+    if(conditionLabel.title!==condition.label)conditionLabel.title=condition.label;
+    if(conditionLabel.dataset.stage!==condition.stage)conditionLabel.dataset.stage=condition.stage;
+    const warning=fieldConditionWarning(previousArmorStage,condition.stage);
+    if(warning||condition.stage==='none'||condition.stage==='Serviceable')say(conditionAlert,warning);
+    previousArmorStage=condition.stage;
     const staff=active?.weapon==='staff',mana=staff?active.progress.mana??active.maxMana??0:0;
     const protectedNow=!!active?.wardUntil&&active.wardUntil>active.serverAt;
     ward.hidden=manaLabel.hidden=!staff;
@@ -90,7 +96,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     ward.disabled=working||!allowed||!phase||!mana||protectedNow;
     const wardHelp=protectedNow?'Ward active for the next hit.':!mana?'Restore Mana at the lamplit bench.':'Use 1 Mana. Absorb 1 damage from a hit within '+WARD_WINDOW_MS/1000+' seconds.';
     if(ward.title!==wardHelp)ward.title=wardHelp;
-    say(conditionLabel,armorNote);
+    say(conditionLabel,condition.text);
     if(current==null)meter.removeAttribute('value');else if(meter.value!==current)meter.value=current;
     if(root.dataset.phase!==(phase??'safe'))root.dataset.phase=phase??'safe';
     const enemy=active?.enemy;

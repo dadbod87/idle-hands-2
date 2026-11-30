@@ -1,3 +1,4 @@
+import {fieldConditionReadout,fieldConditionWarning} from '../src/game/armor-condition.ts';
 import {MAX_WEAPON_RANK,PUMPWORKS_TRAINING_MARKS,WEAPON_RANK_MARKS,weaponRank} from '../src/game/weapon-practice.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FIELD_CUES,renderFieldCue} from '../src/audio/combat-cues.ts';
@@ -540,6 +541,21 @@ test('earned Strength changes rest and ration capacity, and Dexterity changes on
  assert.equal(base.motion.strikeCooldown,.460);
  assert.equal(quick.motion.strikeCooldown,.414);
  assert.deepEqual({...quick,motion:{...quick.motion,strikeCooldown:.460}},base);
+});
+
+test('Combat condition warns only on a change to worn or broken',()=>{
+ assert.equal(fieldConditionReadout(undefined,0).text,'No vest');
+ const usable=fieldConditionReadout({current:11,ceiling:40},1);
+ const worn=fieldConditionReadout({current:10,ceiling:40},1);
+ const broken=fieldConditionReadout({current:0,ceiling:40},0);
+ assert.equal(usable.text,'Vest 11/40');
+ assert.equal(worn.text,'Vest 10/40 · Worn');
+ assert.equal(broken.label,'Vest broken. Armor 0.');
+ assert.equal(fieldConditionWarning('none',worn.stage),'');
+ assert.match(fieldConditionWarning(usable.stage,worn.stage),/Vest worn/);
+ assert.equal(fieldConditionWarning(worn.stage,worn.stage),'');
+ assert.match(fieldConditionWarning(worn.stage,broken.stage),/no longer protects/);
+ assert.equal(fieldConditionWarning(broken.stage,usable.stage),'');
 });
 
 test('Armor condition preserves the last protected hit and ignores damage it cannot absorb',()=>{

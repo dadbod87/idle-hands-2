@@ -20,3 +20,16 @@
  .town-mode header:has(#nearby-chat-toggle:not([hidden])){gap:6px;padding-inline:8px}
  #nearby-chat-toggle{min-height:44px;padding-inline:8px}
 }
+
+.header-actions{display:flex;align-items:center;gap:inherit;flex:none}
+@media(max-width:400px){
+ .town-mode > header{flex-wrap:wrap;row-gap:5px}
+ .town-mode > header .brand{
+  flex:1 0 max-content;min-inline-size:0;max-inline-size:100%;
+ }
+ .town-mode > header .brand h1{white-space:nowrap;overflow-wrap:normal}
+ .town-mode > header .header-actions{max-inline-size:100%;gap:6px}
+ .town-mode > header #resident{
+  max-inline-size:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ }
+}

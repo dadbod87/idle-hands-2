@@ -21,7 +21,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
  const controls=document.createElement('div');controls.className='sewing-controls';
  const work=document.createElement('div');work.className='sewing-controls';
  const status=document.createElement('p');status.role='status';status.className='sewing-note';
- section.append(rank,image.element,detail,controls,work,clock,status);
+ section.append(rank,work,clock,status,image.element,detail,controls);
  let busy=false,shownRevision=-1,shownStage='',workKey='',timer=0;
  let draft:{dye:KerchiefDye;tie:KerchiefTie;wear:boolean;goldEdge:boolean}|undefined;
  const present=()=>section.isConnected&&town.snapshot?.tailoring!==undefined&&town.snapshot.playerId===player&&(fromBag||host.atTable());
@@ -143,7 +143,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
    if(!present())return;
    status.textContent=result.message;
    if(result.ok&&action?.kind==='style')draft=undefined;
-   if(result.ok&&(action?.kind==='collect'||action?.kind==='collect-edging'))host.cue();
+   if(result.ok&&(action?.kind==='collect'||action?.kind==='collect-edging'||action?.kind==='collect-hanging'))host.cue();
   }catch(error){if(present())status.textContent=error instanceof Error?error.message:'The last sewing request is unresolved.';}
   finally{busy=false;shownStage='';workKey='';render();}
  }

@@ -5,7 +5,7 @@ import {MOSSBANK_ENTRY,MOSSBANK_STOPS} from './mossbank-room.ts';
 import {PUMPWORKS_ENTRY} from './pumpworks-room.ts';
 import {WINDOWSILL_STOP} from './home-windowsill.ts';
 import {GLASSHOUSE_ENTRY} from './glasshouse-room.ts';
-import { HOME_KEEPSAKES, NATURALIST_KEEPSAKE, type HomeKeepsake } from './home-keepsake.ts';
+import { HOME_KEEPSAKES, NATURALIST_KEEPSAKE, NOTICE_HANGING, type HomeKeepsake } from './home-keepsake.ts';
 import { WORKSHOP_PRINT_STOP } from './workshop-print.ts';
 import { SHARED_FIRST_AID_STOPS,TILE,practiceRoom,worlds, canStand, clearSegment, routeTo, type Room, type Point, type Stop,type World } from './world.ts';
 import { LODGING_BEDSIDE, LODGING_FRONT, squareWithLodging } from './lodging.ts';
@@ -55,7 +55,10 @@ export class Session {
     this.keepsakeShown=keepsake;
     this.roomNote=note;
     this.windowsillShown=windowsill;
-    const common=[...(keepsake?[{...keepsakeStop,name:HOME_KEEPSAKES[keepsake].name,text:HOME_KEEPSAKES[keepsake].story}]:[]),...(windowsill?[WINDOWSILL_STOP]:[])];
+    const point=keepsake==='notice-hanging'?
+      {x:(frame.x+NOTICE_HANGING.approach.xOffset)/TILE-.5,y:(frame.y+NOTICE_HANGING.approach.yOffset)/TILE-.5}:
+      keepsakeStop.point;
+    const common=[...(keepsake?[{...keepsakeStop,point,name:HOME_KEEPSAKES[keepsake].name,text:HOME_KEEPSAKES[keepsake].story}]:[]),...(windowsill?[WINDOWSILL_STOP]:[])];
     this.homeStops={
       home:[...worlds.home.stops,...common],
       'home-expanded':[...worlds['home-expanded'].stops,...common,...(note?[note]:[])],

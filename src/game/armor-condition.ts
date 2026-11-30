@@ -27,6 +27,25 @@ export function armorConditionLabel(condition:ArmorCondition){
  return condition.current<=Math.floor(condition.ceiling/4)?'Worn':'Serviceable';
 }
 
+/** Short enough for the combat strip. The full numbers stay in its label. */
+export function fieldConditionReadout(condition:ArmorCondition|undefined,armor:number){
+ if(!condition)return {text:'No vest',label:'No vest equipped.',stage:'none'} as const;
+ const stage=armorConditionLabel(condition);
+ if(stage==='Broken')return {text:'Vest broken',label:'Vest broken. Armor 0.',stage} as const;
+ return {
+  text:'Vest '+condition.current+'/'+condition.ceiling+(stage==='Worn'?' · Worn':''),
+  label:'Vest condition '+condition.current+' of '+condition.ceiling+'. Armor '+armor+'.'+(stage==='Worn'?' Worn.':''),
+  stage,
+ };
+}
+
+export function fieldConditionWarning(before:string,after:string){
+ if(before==='none'||before===after)return '';
+ if(after==='Broken')return 'Vest broken. It no longer protects you.';
+ if(after==='Worn')return 'Vest worn. Check its remaining condition before the next fight.';
+ return '';
+}
+
 export function nextRepair(condition:NonNullable<ArmorConditions['riveted']>){
  const ceiling=rivetedCeilings[rivetedCeilings.indexOf(condition.ceiling)+1];
  return ceiling!==undefined&&condition.current<ceiling?{current:ceiling,ceiling}:null;

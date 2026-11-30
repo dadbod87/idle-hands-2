@@ -204,3 +204,29 @@
  .shell:has(#depths-controls[data-ward-equipped]:not([hidden])) #location { font-size:.64rem; }
  .shell:has(#depths-controls[data-ward-equipped]:not([hidden])) #feedback { font-size:.72rem; height:3em; }
 }
+
+.pump-condition-alert {
+ position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;
+}
+.pump-armor-line { display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .45em;min-width:0; }
+.pump-condition {
+ display:block;min-block-size:1.2em;font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+.pump-condition[data-stage=Worn], .pump-condition[data-stage=Broken] { color:#813323;font-weight:700; }
+@media(max-width:650px),(max-height:480px) {
+ .pump-armor-line .pump-condition, #depths-controls .pump-condition {
+  font-size:clamp(10px,.68rem,13px);
+ }
+}
+@media(max-width:400px) {
+ .shell:has(#depths-controls:not([hidden])) > footer #feedback {
+  height:min(2em,42px);min-height:0;margin:0;overflow:auto;
+ }
+ .shell:has(#depths-controls:not([hidden])) .game-controls > button :is(svg,[aria-hidden=true]) {
+  display:none;
+ }
+ .shell:has(#depths-controls:not([hidden])) .game-controls > button {
+  min-height:44px;
+ }
+}

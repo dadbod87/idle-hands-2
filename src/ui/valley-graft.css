@@ -36,3 +36,5 @@
 .valley-court h3, #panel-body .valley-court p, .valley-court .destination { margin:0; }
 .valley-court progress { width:100%; height:.65rem; accent-color:#587c75; }
 .valley-court [hidden] { display:none; }
+.valley-kit-materials { font-size:.88em; }
+.valley-kit-materials[hidden] { display:none; }

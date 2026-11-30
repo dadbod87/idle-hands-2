@@ -4096,6 +4096,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-tailored-notice-hanging.md"],
       "progress_note": "The connected candidate adds original visual art, a third technique and a reusable home display. Assumptions on pacing and first-device play remain open."
+    },
+    {
+      "id": "IH2-213",
+      "title": "Show wear in the combat readout and refine recently added panels",
+      "status": "queued",
+      "owner_branch": "fix/readable-field-condition",
+      "goal": "Give residents a clear wear warning during combat and keep unfamiliar new controls usable at enlarged text.",
+      "depends_on": ["IH2-212"],
+      "acceptance": [
+        "Check three- and four-action combat layouts, condition warnings and the existing Collector journey.",
+        "Verify the chat composer, sewing project and canopy detail remain usable on narrow and short viewports.",
+        "Run the complete current browser groups and exact hosted gates before acceptance."
+      ],
+      "exclusions": [
+        "No combat-rule, repair-price, live player, hosted billable usage or saved-service changes."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-field-condition-readability.md"],
+      "progress_note": "The review combines the latest source and fixes two regressions in the earlier required browser checks. Full exact integrated acceptance is pending."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

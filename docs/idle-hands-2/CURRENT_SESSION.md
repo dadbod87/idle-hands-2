@@ -1,3 +1,7 @@
+# November 30 — readable field condition and combined visual follow-up
+
+Use `fix/readable-field-condition` and the [readability handoff](handoffs/2026-11-30-field-condition-readability.md). This candidate includes the connected field, orchard, chat and tailoring lineage. Batch exact current-source checks and keep the saved previews and databases stopped.
+
 # November 30 — a wall hanging for Tailoring rank 3
 
 Use `feat/tailored-notice-hanging` and the [tailoring handoff](handoffs/2026-11-30-tailored-notice-hanging.md). The sewing table offers a higher-rank project and its earned art can be shown to visitors. Keep the saved previews and databases stopped while validating the combined lineage locally.

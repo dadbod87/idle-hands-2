@@ -1,4 +1,4 @@
-import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,armorRepairsRemaining,canReplaceArmor,nextRepair,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
+import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
 import {trainingHealth} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
@@ -115,7 +115,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  enemyMeter.max=HOPPER_HEALTH;enemyMeter.hidden=true;
  enemyMeter.setAttribute('aria-label','Silt hopper health');
  const fieldReadout=document.createElement('div');fieldReadout.className='pump-readout';
- fieldReadout.append(fieldStatus,enemyMeter);
+ const armorAlert=document.createElement('span');
+ armorAlert.className='pump-condition-alert';armorAlert.setAttribute('role','status');
+ let priorArmorStage='none';
+ fieldReadout.append(fieldStatus,enemyMeter,armorAlert);
  const worldHud=host.hud.parentElement!;
  const strikeButton=button('Strike',()=>strike());
  const braceButton=button('Brace',()=>brace());
@@ -894,20 +897,33 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(host.hud.parentElement!==home)home.append(host.hud);
   const state=current();
   host.hud.hidden=!visible||!state;
+  if(host.hud.hidden||!state||!field){priorArmorStage='none';armorAlert.textContent='';}
   if(host.hud.hidden||!state)return;
   const armor=field?fieldArmor(state):0;
   const worn=field&&remote?equippedArmor(state):null;
-  const condition=worn?armorConditionLabel(armorCondition(state.armorCondition,worn)):'';
-  const note=condition==='Broken'?'Vest broken · Armor 0':condition==='Worn'?'Armor '+armor+' · Worn':armor?'Armor '+armor:'';
-  const key=state.health+':'+trainingHealth(state.training)+':'+note;
+  const condition=fieldConditionReadout(worn?armorCondition(state.armorCondition,worn):undefined,armor);
+  const warning=fieldConditionWarning(priorArmorStage,condition.stage);
+  if(warning||condition.stage==='none'||condition.stage==='Serviceable'){
+   if(armorAlert.textContent!==warning)armorAlert.textContent=warning;
+  }
+  priorArmorStage=condition.stage;
+  const key=[state.health,trainingHealth(state.training),armor,field&&!!remote?condition.text:''].join(':');
   if(host.hud.dataset.readout!==key){
    host.hud.dataset.readout=key;
    host.hud.dataset.health=String(state.health);
    host.hud.replaceChildren(meter('Health',state.health,trainingHealth(state.training)));
-   if(note){
+   if(armor||field&&remote){
+    const info=document.createElement('div');info.className='pump-armor-line';
     const text=document.createElement('span');
-    text.className='pump-armor';text.textContent=note;
-    host.hud.append(text);
+    text.className='pump-armor';text.textContent='Armor '+armor;
+    info.append(text);
+    if(field&&remote){
+     const vest=document.createElement('span');
+     vest.className='pump-condition';vest.textContent=condition.text;vest.dataset.stage=condition.stage;
+     vest.title=condition.label;
+     info.append(vest);
+    }
+    host.hud.append(info);
    }
   }
  }

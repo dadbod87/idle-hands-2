@@ -50,6 +50,7 @@ export const NOTICE_HANGING={
  name:'Definitely Up to Code',
  art:'/art/tailoring/notice-hanging.svg',
  alt:'An embroidered striped wall hanging with three town rooftops and a copper-colored fringe',
+ approach:{xOffset:-77,yOffset:70},
  story:'A stitched view of Ledgerwick. Artistic license covers the planning permission.',
 } as const;
 export const HOME_KEEPSAKES = {

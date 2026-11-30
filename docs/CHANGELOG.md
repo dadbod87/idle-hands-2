@@ -1,3 +1,7 @@
+# November 30 — make the Bag easier to scroll on touch screens
+
+Swipe over item tiles to scroll a long Bag. Hold briefly to pick up an item before dragging it to another row or a gear slot.
+
 # November 30 — show when a weapon is ready again
 
 The Lower Pumpworks attack button shows attack recovery without shifting the combat controls. The next available strike follows the existing server timing.

@@ -1,3 +1,7 @@
+# November 30 — touch scrolling and exact integrated candidate
+
+Use `feat/bag-touch-scroll` as the latest combined candidate. It separates a quick vertical swipe from a touch drag, and retains the loadout, direct award links, deferred room artwork, stable Bag notice and indicated attack recovery. Keep the saved previews and databases stopped. Finish all three exact-source browser groups and record the connected cooldown and wardrobe cases before requesting hosted checks. The emulated touch checks do not replace the first handset playtest.
+
 # November 30 — appearance, combat cues and stable Bag status
 
 Use `feat/readable-strike-recovery` for the successor to the combined Bag, room loading and recipe receipt revision. This branch adds the kerchief cloth icon, direct café and post reward links, and a visible Lower Pumpworks attack reset cue. The Bag reserves room for an in-progress confirmation without moving its close button. The earlier browser run exposed this shift and a stale Riverwalk heading assertion. Preserve the completed evidence, finish the local exact-source coverage and keep saved services stopped. The [Bag handoff](handoffs/2026-11-30-tactile-bag.md) and [expedition handoff](handoffs/2026-11-30-pumpworks-expedition.md) record the planned player checks.

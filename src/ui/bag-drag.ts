@@ -4,9 +4,23 @@ type DragTarget = {
  accept: () => void;
 };
 
+const START_DRAG_DISTANCE=8;
+const TOUCH_DRAG_HOLD_MS=230;
+type BagGesture={
+ pointer:number;
+ x:number;
+ y:number;
+ startedAt:number;
+ touch:boolean;
+ pan?:{dialog:HTMLDialogElement;initialScroll:number};
+ ghost?:HTMLElement;
+ cue?:HTMLElement;
+ target?:DragTarget;
+};
+
 /** Direct mouse, pen and touch movement. Changing an item stays with its owning view. */
 export function bindBagDrag(root:HTMLElement,handle:HTMLElement,art:HTMLElement,targetAt:(x:number,y:number)=>DragTarget|null,available:()=>boolean){
- let gesture:{pointer:number;x:number;y:number;ghost?:HTMLElement;cue?:HTMLElement;target?:DragTarget} | null=null;
+ let gesture:BagGesture|null=null;
  let preventClick=false;
  let scrollFrame=0;
  let at={x:0,y:0};
@@ -60,14 +74,30 @@ export function bindBagDrag(root:HTMLElement,handle:HTMLElement,art:HTMLElement,
   if(gesture||!event.isPrimary||event.button!==0)return;
   preventClick=false;
   if(!available())return;
-  gesture={pointer:event.pointerId,x:event.clientX,y:event.clientY};
+  gesture={pointer:event.pointerId,x:event.clientX,y:event.clientY,startedAt:performance.now(),touch:event.pointerType==='touch'};
   handle.setPointerCapture(event.pointerId);
  };
  const move=(event:PointerEvent)=>{
   const current=gesture;
   if(!current||current.pointer!==event.pointerId)return;
+  const dx=event.clientX-current.x,dy=event.clientY-current.y;
+  if(current.pan){
+   event.preventDefault();
+   current.pan.dialog.scrollTop=current.pan.initialScroll-dy;
+   return;
+  }
   if(!current.ghost){
-   if(Math.hypot(event.clientX-current.x,event.clientY-current.y)<8)return;
+   if(Math.hypot(dx,dy)<START_DRAG_DISTANCE)return;
+   if(current.touch&&Math.abs(dy)>Math.abs(dx)&&performance.now()-current.startedAt<TOUCH_DRAG_HOLD_MS){
+    const dialog=root.closest('dialog');
+    if(dialog&&dialog.scrollHeight>dialog.clientHeight){
+     preventClick=true;
+     current.pan={dialog,initialScroll:dialog.scrollTop};
+     event.preventDefault();
+     dialog.scrollTop=current.pan.initialScroll-dy;
+     return;
+    }
+   }
    const ghost=document.createElement('div');
    ghost.className='bag-drag-ghost';
    ghost.setAttribute('aria-hidden','true');

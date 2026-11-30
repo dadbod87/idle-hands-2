@@ -261,7 +261,8 @@ export class BagView {
   if(group==='equipment'&&this.editing)this.setEditing(false);
   else this.select(null);
   this.orderButton.disabled=group==='equipment';
-  this.countKey.textContent=COUNT_KEYS[group];
+  this.countKey.textContent=group==='equipment'&&matchMedia('(pointer:coarse)').matches
+   ?'Hold to drag. Tap for actions.':COUNT_KEYS[group];
   for(const [id,list] of this.groups)list.hidden=id!==group;
   if(this.appearance)this.appearance.hidden=group!=='equipment';
   this.gearTray.open(group==='equipment');

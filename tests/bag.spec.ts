@@ -592,7 +592,18 @@ test('bag artwork: direct mouse and touch drag, safe cancel, inspection and pers
     const sx=start.x+start.width/2,sy=start.y+start.height/2;
     const scroll=()=>dialog.evaluate(panel=>panel.scrollTop);
     const initial=await scroll();
+    // A quick vertical swipe starting on the tile scrolls instead of grabbing it.
     await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger(sx,sy)]});
+    await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[finger(sx,sy-78)]});
+    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await expect.poll(scroll).toBeGreaterThan(initial+35);
+    await expect(page.locator('.bag-drag-ghost')).toHaveCount(0);
+    await expect(source).toHaveAttribute('aria-expanded','false');
+    expect(await order()).toEqual(after);
+
+    await dialog.evaluate((panel,initial)=>{panel.scrollTop=initial;},initial);
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger(sx,sy)]});
+    await page.waitForTimeout(260);
     await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[finger(sx,inset.y+inset.height-9)]});
     await expect.poll(scroll).toBeGreaterThan(initial+100);
     await expect(lower).toBeInViewport({ratio:.65});
@@ -642,6 +653,7 @@ test('bag loadout: move the real hand saw between the bag and Tool slot',async({
     if(cdp){
      const point=(x:number,y:number)=>({x,y,radiusX:4,radiusY:4,force:.5,id:1});
      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(x,y)]});
+     await page.waitForTimeout(260);
      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(toX,toY)]});
      await expect(drop).toHaveAttribute('data-bag-drop-over','');
      await expect(page.locator('.bag-drag-cue')).toHaveText(screenshot.includes('on-tool')?'Drop to equip':'Drop to pack');

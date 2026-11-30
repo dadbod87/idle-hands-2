@@ -1,3 +1,7 @@
+# November 30 — timed satchel recovery
+
+A fall in Upper Pumpworks adds a thirty-minute timer to the lost satchel. Return before expiry to rescue its ration or get an empty replacement from the dry bench afterward. Bag and Journal update while open, and earned gear and skills stay with the resident. [Lost-property handoff](idle-hands-2/handoffs/2026-11-30-lost-property.md)
+
 # November 30 — clearing blade and second-touch field controls
 
 The review adds a short-range clearing blade for residents who file their first Pumpworks survey. The equipped blade appears in hand and trains Bladework. Lower Pumpworks combat buttons also respond to a second touch while the first steers. [Field gear handoff](idle-hands-2/handoffs/2026-11-30-clearing-blade.md)

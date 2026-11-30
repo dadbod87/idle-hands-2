@@ -1,3 +1,7 @@
+# November 30 — Pumpworks lost property
+
+Use `feat/pumpworks-lost-property` and the [lost-property handoff](handoffs/2026-11-30-lost-property.md). A dropped Upper Pumpworks satchel has a thirty-minute recovery window. The dry bench can replace it once that window ends. Saved previews and databases stay stopped. Hosted acceptance is pending.
+
 # November 30 — clearing blade
 
 Use `feat/pumpworks-clearing-blade` and the [field gear handoff](handoffs/2026-11-30-clearing-blade.md). A completed survey earns an optional close-range blade, its own Bladework practice and a handheld sprite. The earlier Flooded Archive review and hosted acceptance queue remain open.

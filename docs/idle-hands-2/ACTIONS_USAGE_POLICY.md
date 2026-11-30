@@ -49,6 +49,9 @@ Prioritize local-first batching and avoiding duplicate/transient reruns now. Bro
 
 The November 23 [PR 109 gate](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583) used 51 aggregate job-minutes. Assigned browser cases occupied 43m 58s. Chromium and Ubuntu setup took 20–36 seconds per shard, and the four builds consumed 12 seconds total. Profile the longest browser files with the local summary before proposing changes. Those timings favor batching and investigating slow journey cases before adding a shared build or browser cache. The exact three groups and database gate still run on the standard hosted runner.
 
+The November 30 local third-group diagnostic took 22.2 minutes, including five failures. The independent local journeys for Mossbank, landmarks and Places search accounted for about 156, 140 and 19 seconds. The earlier first and second groups took 13.3 and 12.8 minutes. Move landmarks and Places search to group 1 and Mossbank to group 2. Keep the ordered shared-town fixture together. The redistribution is intended to give the busiest group room under the existing 20-minute cap. It preserves every test and does not claim a verified hosted timing or lower total runner minutes.
+
+
 The historical audit estimated 1,969 job-minutes across117 latest-attempt runs from November9–13. It is not an invoice or a current balance, and excludes reconciliation of other repositories, prior attempts and billing dates. See [usage audit](handoffs/2026-11-13-actions-usage.md). Emails, local tests and Codex usage are separate from hosted Actions minutes.
 
 ## Owner billing reference

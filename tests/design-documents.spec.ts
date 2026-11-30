@@ -13,7 +13,9 @@ test('design documents: candidate map and phone storyboards are labelled, legibl
   await page.setViewportSize({width,height});await page.setContent('<style>html,body{margin:0;padding:0}</style>'+svg);
   await expect(page.locator(`[${group}]`)).toHaveCount(ids.length);
   expect(await page.locator(`[${group}]`).evaluateAll((elements,attribute)=>elements.map(element=>element.getAttribute(attribute)),group)).toEqual(ids);
-  const disclosure=await page.locator('svg').textContent();expect(disclosure?.toLowerCase()).toContain('concept');expect(disclosure?.toLowerCase()).toContain('unimplemented');
+  const disclosure=(await page.locator('svg text').allTextContents()).join(' ').toLowerCase();
+  expect(disclosure).toContain('concept');
+  expect(disclosure).toContain(group==='data-region-id'?'hidden valley and the quay are future towns':'unimplemented');
   const clipped=await page.locator('svg text').evaluateAll((elements,{width,height})=>elements.map(el=>{const b=el.getBoundingClientRect();return{text:el.textContent,x:b.x,y:b.y,right:b.right,bottom:b.bottom};}).filter(b=>b.x<-.5||b.y<-.5||b.right>width+.5||b.bottom>height+.5),{width,height});
   expect(clipped,'all diagram labels remain inside the exported artboard').toEqual([]);
   let targets=0;

@@ -1,3 +1,7 @@
+# November 30 — room artwork follow-up
+
+The [room artwork handoff](handoffs/2026-11-30-room-art.md) records the first-load comparison, the held doorway test and the remaining connected checks. Keep the source changes separate while finishing the Bag check and batch the integrated validation.
+
 # November 30 — tactile Bag follow-up
 
 Continue on feat/tactile-bag for the [item handling and loadout handoff](handoffs/2026-11-30-tactile-bag.md). Keep the saved game and databases stopped. Use disposable fixtures for the integrated connected and browser checks. The review gate on the consolidated parent remains separate from accepting the Bag.

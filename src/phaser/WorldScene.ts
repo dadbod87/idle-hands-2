@@ -50,8 +50,8 @@ import {gardenStage,type GardenState} from '../game/live-garden.ts';
 import {gardenWorldAssets} from '../art/garden-world-assets.ts';
 import {gardenArt,gardenActionFrame,type GardenAnimation} from '../art/garden.ts';
 import Phaser from 'phaser';
-import {TRAIL_ASSETS,TRAIL_ART} from '../art/trail.ts';
-import {HOME_ASSETS,HOME_ART,HOME_CATALOG} from '../art/home.ts';
+import {TRAIL_ART} from '../art/trail.ts';
+import {HOME_ART,HOME_CATALOG} from '../art/home.ts';
 import {TownSky} from './TownSky.ts';
 import {type TownClimate} from '../game/town-climate.ts';
 import {TOWN_PEOPLE} from '../game/town-people.ts';
@@ -71,7 +71,6 @@ type GlasshousePhase = GlasshouseSnapshot['project']['phase'];
 type ArtAsset={id:string;width:number;height:number;foot?:{x:number;y:number};occlusion?:{x:number;y:number;width:number;height:number};lightingWindows?:Array<{x:number;y:number;width:number;height:number}>};
 const assets=catalog.assets as ArtAsset[];
 const art=(id:string)=>{const asset=assets.find(a=>a.id===id);if(!asset)throw new Error('Missing authored art: '+id);return asset;};
-const regionalRoom=(room:string)=>room==='mossbank'||room==='pumpworks'||room==='hidden-valley'||isLowerRoom(room);
 type ClothLayer={ink:Phaser.GameObjects.Graphics;key:string};
 
 export class WorldScene extends Phaser.Scene {
@@ -541,21 +540,26 @@ export class WorldScene extends Phaser.Scene {
   private fieldSteering:Point|null=null;
   private room = '';
   private loadingRoom:Room='square';
-  private regionalRestartQueued=false;
-  private regionalFrame?:HTMLElement;
-  private startRegionalRoom(){
-    if(this.regionalRestartQueued)return;
-    this.regionalRestartQueued=true;
+  private roomRestartQueued=false;
+  private roomFrame?:HTMLElement;
+  private needsRoomReload(){
+    return this.room!==this.session.room
+      ||this.room==='neighborhood'&&this.loadedDistrictId!==this.districtId
+      ||this.room.startsWith('home')&&(this.loadedHomePlotId!==this.homePlotId||this.loadedInteriorKey!==this.interiorKey());
+  }
+  private startNextRoom(){
+    if(this.roomRestartQueued)return;
+    this.roomRestartQueued=true;
     // Capture after rendering the departing room, before its textures are
     // replaced. WebGL can clear its drawing buffer after browser composition.
     this.game.events.once(Phaser.Core.Events.POST_RENDER,()=>{
-      this.regionalRestartQueued=false;
-      if(this.room===this.session.room)return;
-      if(!this.regionalFrame)this.keepRegionalFrame();
+      this.roomRestartQueued=false;
+      if(!this.needsRoomReload())return;
+      if(!this.roomFrame)this.keepRoomFrame();
       this.scene.restart();
     });
   }
-  private keepRegionalFrame(){
+  private keepRoomFrame(){
     const canvas=this.game.canvas,world=canvas.parentElement;
     if(!world||!canvas.width||!canvas.height)return;
     const ratio=Math.min(1,1280/canvas.width,720/canvas.height);
@@ -573,15 +577,15 @@ export class WorldScene extends Phaser.Scene {
     // surface and out of direct canvas discovery used by the renderer.
     frame.attachShadow({mode:'closed'}).append(copy);
     world.append(frame);
-    this.regionalFrame=frame;
+    this.roomFrame=frame;
   }
-  private revealRegionalRoom(){
-    const frame=this.regionalFrame;
+  private revealRoom(){
+    const frame=this.roomFrame;
     if(!frame)return;
     this.game.events.once(Phaser.Core.Events.POST_RENDER,()=>{
-      if(!this.roomReady||this.regionalFrame!==frame)return;
+      if(!this.roomReady||this.roomFrame!==frame)return;
       frame.remove();
-      this.regionalFrame=undefined;
+      this.roomFrame=undefined;
     });
   }
   get roomReady(){
@@ -947,7 +951,12 @@ export class WorldScene extends Phaser.Scene {
     }
   }
   preload() {
-    this.loadingRoom=this.session.room;
+    const room=this.loadingRoom=this.session.room;
+    const isHome=room.startsWith('home');
+    const furnished=isHome||room==='workshop';
+    const loadRoomArt=(key:string,url:string)=>{
+      if(!this.textures.exists(key))this.load.svg(key,url);
+    };
     const regionalArt=this.loadingRoom==='mossbank'?['ground','sawmill','alder','fir','wren','ripple',this.session.hasLodging?'road-west':'road-inkwood']
             :this.loadingRoom==='hidden-valley'?['fir','ripple']
       :this.loadingRoom==='square'&&this.session.hasLodging||this.loadingRoom==='trail'&&!this.session.hasLodging?['road-sign']:[];
@@ -971,11 +980,12 @@ export class WorldScene extends Phaser.Scene {
     for(const id of fieldArt){
       if(!this.textures.exists('pumpworks-'+id))this.load.svg('pumpworks-'+id,'/art/pumpworks/'+id+'.svg');
     }
-    this.loadingInteriorKey=this.loadingRoom.startsWith('home')?this.interiorKey():'';
-    if((this.loadingInteriorKey==='garden-studio-interior'||this.loadingInteriorKey==='workshop-lodge-interior')&&!this.textures.exists(this.loadingInteriorKey)){
-      this.load.svg(this.loadingInteriorKey,homeInteriorPath(this.loadingInteriorKey));
-    }
-    if(this.loadingRoom.startsWith('home')){
+    this.loadingInteriorKey=isHome?this.interiorKey():'';
+    if(isHome){
+      const fallback=homeInterior(room==='home-expanded'?2:1);
+      for(const key of new Set([this.loadingInteriorKey,fallback]))loadRoomArt(key,homeInteriorPath(key));
+      const pennant=TRAIL_ART.pennant.world;
+      loadRoomArt(pennant,'/art/trail/'+pennant+'.svg');
       for(const [id,keepsake] of Object.entries(HOME_KEEPSAKES)){
         const key='home-'+id;
         if(!this.textures.exists(key))this.load.svg(key,keepsake.art);
@@ -986,12 +996,29 @@ export class WorldScene extends Phaser.Scene {
         if(!this.textures.exists(finish))this.load.svg(finish,glasshousePlantArt(plant,true));
       }
     }
-    for(const id of ['desk','wind','soft-bank','detour','post-broken','post-aligned','post-pinned','post-repaired'])this.load.svg('outing-'+id,'/art/outing/'+id+'.svg');
-    for(const tier of ['starter','expanded'])this.load.svg('cottage-'+tier+'-interior','/art/interiors/cottage-'+tier+'-interior.svg');
-    this.load.svg('home-teapot-world','/art/cafe/teapot-world.svg');
-    this.load.svg('home-teapot-icon','/art/cafe/teapot-icon.svg');
-    for(const key of DEPOT_ASSETS)this.load.svg(key,`/art/depots/${key}.svg`);
-    for(const motif of ['leaf','sun','moth'])this.load.svg('letterbox-'+motif+'-closed','/art/commission/letterbox-'+motif+'-closed.svg');
+    if(room==='square'){
+      for(const id of ['desk','wind','soft-bank','detour','post-broken','post-aligned','post-pinned','post-repaired'])loadRoomArt('outing-'+id,'/art/outing/'+id+'.svg');
+      for(const key of DEPOT_ASSETS)loadRoomArt(key,'/art/depots/'+key+'.svg');
+      const bridge=TRAIL_ART.bridge;
+      for(const key of [bridge.collecting,bridge.building,bridge.ready,bridge.open])loadRoomArt(key,'/art/trail/'+key+'.svg');
+    }
+    if(room==='trail'){
+      const keys=[TRAIL_ART.ground,...Object.values(TRAIL_ART.landmarks).map(landmark=>landmark.key)];
+      for(const key of keys)loadRoomArt(key,'/art/trail/'+key+'.svg');
+    }
+    if(furnished||room==='neighborhood'){
+      for(const motif of ['leaf','sun','moth'])loadRoomArt('letterbox-'+motif+'-closed','/art/commission/letterbox-'+motif+'-closed.svg');
+    }
+    if(furnished){
+      for(const [id,{world}] of Object.entries(HOME_ART.furniture)){
+        if(id==='letterbox')continue;
+        loadRoomArt(world,id==='teapot'?'/art/cafe/teapot-world.svg':'/art/homes/'+world+'.svg');
+      }
+    }
+    if(room==='workshop'){
+      const timber=HOME_ART.materials.timber;
+      loadRoomArt(timber,'/art/homes/'+timber+'.svg');
+    }
     if(this.loadingRoom==='workshop'){
       if(this.workshopPrintEnabled)for(const [id,print] of Object.entries(WORKSHOP_PRINTS)){
         const key='workshop-print-'+id;
@@ -1020,11 +1047,18 @@ export class WorldScene extends Phaser.Scene {
         if(!this.textures.exists(texture))this.load.svg(texture,'/art/glasshouse/'+texture.slice('glasshouse-'.length)+'.svg');
       }
     }
-    for(const key of TRAIL_ASSETS)this.load.svg(key,'/art/trail/'+key+'.svg');
-    for(const key of HOME_ASSETS)this.load.svg(key,'/art/homes/'+key+'.svg');
-    for(const asset of HOUSING_ASSETS)this.load.svg(asset.id,'/art/housing/'+asset.file);
-    for(const asset of RESIDENTIAL_ASSETS)this.load.svg(asset.id,(asset.id.startsWith('housing-')?'/art/housing/':'/art/residential/')+asset.file);
-    for(const asset of NEIGHBORHOOD_ASSETS)this.load.svg(asset.id,'/art/neighborhood/'+asset.file);
+    if(room==='neighborhood'){
+      const homeStreet=[HOME_ART.starterExterior,HOME_ART.expandedExterior,HOME_ART.furniture.planter.world];
+      for(const key of homeStreet)loadRoomArt(key,'/art/homes/'+key+'.svg');
+      for(const asset of HOUSING_ASSETS)loadRoomArt(asset.id,'/art/housing/'+asset.file);
+      for(const asset of RESIDENTIAL_ASSETS)loadRoomArt(asset.id,(asset.id.startsWith('housing-')?'/art/housing/':'/art/residential/')+asset.file);
+    }
+    if(room==='square'||room==='neighborhood'){
+      for(const asset of NEIGHBORHOOD_ASSETS){
+        const registry=asset.id==='housing-registry';
+        if(registry===(room==='square'))loadRoomArt(asset.id,'/art/neighborhood/'+asset.file);
+      }
+    }
     for (const key of ORIGINAL_STATIC) if(!['ground-square','workshop','cafe','tree'].includes(key))this.load.svg(key, `/art/original/${key}.svg`);
     const keys=['ground-square',...BUILDING_KINDS.map(k=>'building-'+k),...TREE_KINDS.flatMap(k=>['tree-'+k+'-trunk','tree-'+k+'-canopy']),...RESIDENT_IDS.map(k=>'resident-'+k)];
     for(const key of keys)this.load.svg('variety-'+key,`/art/variety/${key}.svg`);
@@ -1591,7 +1625,7 @@ export class WorldScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE,cancelTouch);
       cancelTouch();touchRing?.remove();
     });
-    this.revealRegionalRoom();
+    this.revealRoom();
     this.events.once('shutdown', () => { this.reducedMotion.removeEventListener('change',motionChanged);document.removeEventListener('focusin',readingFocus);document.removeEventListener('keydown', onDown); document.removeEventListener('keyup', onUp); window.removeEventListener('blur', clear); document.removeEventListener('visibilitychange', clear);document.removeEventListener('freeze', clear);window.removeEventListener('pagehide', clear); });
   }
   private gardenLabelHit(text:Phaser.GameObjects.Text){
@@ -1699,10 +1733,8 @@ export class WorldScene extends Phaser.Scene {
     for(const [index,person] of this.townfolk.entries()){const p=ambientPose(this.ambientMs,this.ambientEnabled&&visible(person.image.x,person.image.y),index*1.7);person.image.setScale(ART.actorScale,ART.actorScale+p.gesture*.004);const d=Math.hypot(person.image.x-this.actor.x,person.image.y-this.actor.y);person.label.setVisible(d<(person.id==='clerk'?255:100));}
   }
   update(time: number, delta: number) {
-    if (this.room !== this.session.room||(this.room==='neighborhood'&&this.loadedDistrictId!==this.districtId)||(this.room.startsWith('home')&&(this.loadedHomePlotId!==this.homePlotId||this.loadedInteriorKey!==this.interiorKey()))) {
-      if(regionalRoom(this.room)||regionalRoom(this.session.room)){
-        this.startRegionalRoom();
-      }else this.scene.restart();
+    if(this.needsRoomReload()){
+      this.startNextRoom();
       return;
     }
     const pressed = (...keys: string[]) => keys.some(key => this.keys.has(key));

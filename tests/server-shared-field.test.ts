@@ -313,3 +313,98 @@ test('The dry bench confirms the exact lost-property deadline and replays a repl
   assert.equal(saved.satchelRecoverBy,undefined);
  }finally{await app.close();await pool.end();}
 });
+
+test('Nearby inspection publishes only the equipped weapon across the distance boundary and after a weapon change',
+ {skip:!target,timeout:14000},async()=>{
+ const pool=database(target);
+ const owner='outfit-weapon-wren',near='outfit-weapon-hazel',away='outfit-weapon-fennel';
+ const roster=[{id:owner,name:'Wren'},{id:near,name:'Hazel'},{id:away,name:'Fennel'}] as const;
+ const app=createTownServer({pool,secret:'isolated-public-field-look-fixture',port:0,fixtureResidents:roster});
+ const controllers:AbortController[]=[];
+ type PublicPeer={id:string;name:string;room:string;position:Point;wornWeapon?:string;wornArmor?:{armor:string;finish:string}};
+ const positions={
+  [owner]:{room:'square',position:{x:21,y:24}},
+  [near]:{room:'square',position:{x:28,y:24}},
+  [away]:{room:'workshop',position:{x:9,y:11}},
+ } as const;
+ const confirmed={...freshPumpworks(),rod:'equipped',bow:'packed',vest:'equipped',
+  health:4,satchel:'carried',oatcake:'packed',weaponPractice:{rod:2}};
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  for(const {id,name} of roster){
+   await pool.query('delete from ih2.players where id=$1',[id]);
+   await app.store.ensurePlayer(id,name);
+   await app.store.savePosition(id,positions[id]!);
+  }
+  await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2),($3,$4)',[owner,confirmed,away,{legacy:'unrecognized'}]);
+  const base='http://127.0.0.1:'+await app.listen();
+  async function signIn(id:string){
+   const postHeaders={'X-IH2-Schema':TOWN_SCHEMA,Origin:base,'Content-Type':'application/json'};
+   const login=await fetch(base+'/api/town/login',{method:'POST',headers:postHeaders,body:JSON.stringify({fixtureId:id})});
+   assert.equal(login.status,200);
+   const Cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+   const controller=new AbortController();
+   controllers.push(controller);
+   const response=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie},signal:controller.signal});
+   assert.equal(response.status,200);
+   const reader=response.body!.getReader(),decoder=new TextDecoder();
+   const observed:PublicPeer[][]=[];
+   void (async()=>{
+    let pending='';
+    while(true){
+     const result=await reader.read();
+     if(result.done)return;
+     pending+=decoder.decode(result.value,{stream:true});
+     let edge:number;
+     while((edge=pending.indexOf('\n\n'))!==-1){
+      const frame=pending.slice(0,edge);pending=pending.slice(edge+2);
+      if(frame.startsWith('event: presence\n'))observed.push(JSON.parse(frame.split('\ndata: ')[1]!));
+     }
+    }
+   })().catch(()=>{});
+   const post=(path:string,value:unknown)=>fetch(base+'/api/town/'+path,{
+    method:'POST',headers:{...postHeaders,Cookie},body:JSON.stringify(value),
+   });
+   return {post,observed};
+  }
+  async function until(view:PublicPeer[][],matches:(frame:PublicPeer[])=>boolean){
+   for(let retry=0;retry<50;retry++){
+    const frame=view.at(-1);
+    if(frame&&matches(frame))return frame;
+    await delay(55);
+   }
+   assert.fail('No matching scoped presence update.');
+  }
+  const actor=await signIn(owner),observer=await signIn(near),remote=await signIn(away);
+  const wearing=(frame:PublicPeer[],weapon?:string)=>frame.some(peer=>peer.id===owner&&peer.wornWeapon===weapon);
+  const [visible,elsewhere]=await Promise.all([
+   until(observer.observed,frame=>wearing(frame,'rod')),
+   until(remote.observed,frame=>frame.every(peer=>peer.id!==owner)),
+  ]);
+  assert.deepEqual(elsewhere,[]);
+  const look=visible.find(peer=>peer.id===owner)!;
+  assert.deepEqual(look,{id:owner,name:'Wren',...positions[owner],wornArmor:{armor:'padded',finish:'original'},wornWeapon:'rod'});
+  assert.deepEqual((await pool.query('select state from ih2.field_outings where player_id=$1',[owner])).rows[0].state,confirmed);
+  assert.deepEqual((await pool.query('select state from ih2.field_outings where player_id=$1',[away])).rows[0].state,{legacy:'unrecognized'});
+
+  const changeWeapon=async(action:'equip-bow'|'pack-bow',revision:number)=>{
+   const reply=await actor.post('field',{id:randomUUID(),kind:'station',action,revision});
+   assert.equal(reply.status,200);
+   assert.equal((await reply.json()).ok,true);
+  };
+  await changeWeapon('equip-bow',0);
+  await until(observer.observed,frame=>wearing(frame,'bow'));
+  const mover=async(x:number)=>{
+   const reply=await observer.post('movement',{room:'square',position:{x,y:24}});
+   assert.equal(reply.status,200,await reply.text());
+  };
+  await mover(28.2);
+  await until(observer.observed,frame=>wearing(frame));
+  await mover(28);
+  await until(observer.observed,frame=>wearing(frame,'bow'));
+  await changeWeapon('pack-bow',1);
+  const packed=await until(observer.observed,frame=>wearing(frame));
+  assert.deepEqual(packed.find(peer=>peer.id===owner)?.wornArmor,look.wornArmor);
+ }finally{for(const controller of controllers)controller.abort();await app.close();await pool.end();}
+});

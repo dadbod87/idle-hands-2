@@ -45,6 +45,14 @@ export class FieldStore {
  private pool:Pool;
  constructor(pool:Pool){this.pool=pool;}
 
+ // Appearance should still work when there is no field record or a legacy
+ // record cannot load. It never reads action receipts or starts an encounter.
+ async readOutfitState(id:string):Promise<PumpworksState|undefined>{
+  const {rows}=await this.pool.query('select state from ih2.field_outings where player_id=$1',[id]);
+  const parsed=pumpworksRecordSchema.safeParse(rows[0]?.state);
+  return parsed.success?parsed.data:undefined;
+ }
+
  async read(id:string):Promise<FieldRecord>{
   const {rows}=await this.pool.query('select state, receipts from ih2.field_outings where player_id=$1',[id]);
   if(!rows[0])return {state:freshPumpworks(),receipts:[],saved:false};

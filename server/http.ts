@@ -2,7 +2,7 @@ import {LowerWorksOuting, LowerWorksDenied} from './lower-pumpworks-outing.ts';
 import {LowerWorksStore} from './lower-pumpworks-store.ts';
 import {lowerInputSchema, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {DEPTHS_HATCH, LOWER_ROOMS, isFieldRoute, isLowerRoom} from '../src/game/lower-pumpworks-room.ts';
-import type {FieldKerchief,KerchiefTie,WornArmor} from '../src/game/field-appearance.ts';
+import {OUTFIT_INSPECTION_RADIUS,type FieldKerchief,type KerchiefTie,type WornArmor} from '../src/game/field-appearance.ts';
 import type {EarnedHeadwear} from '../src/game/earned-headwear.ts';
 import{housingWorld}from'../src/game/housing-world.ts';
 import{positionContextValid,exitForHome}from'../src/game/neighborhood.ts';
@@ -15,7 +15,8 @@ import {z} from 'zod';
 import {TransportAdmission,BoundedStream} from './transport.ts';
 import {SharedField} from './field-outing.ts';
 import {FieldStore} from './field-store.ts';
-import {equippedArmor} from '../src/game/pumpworks.ts';
+import {equippedArmor,type PumpworksState} from '../src/game/pumpworks.ts';
+import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
 import {sharedFieldInputSchema,type SharedFieldView} from '../src/game/shared-field.ts';
 import {GlasshouseClosed,MossbankClosed,TownStore,isHome,canonicalHomePosition,type TownPlot,type TownSnapshot,type TownPosition} from './live-store.ts';
@@ -52,7 +53,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    if(plot.windowsillStriped!==undefined)delete plot.windowsillStriped;
   }
  }
- type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;wornArmor?:WornArmor};
+ type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
  const residents=new Map<string,Resident>();
  const residentLoads=new Map<string,Promise<Resident>>();
  const connections=new Set<{id:string;res:ServerResponse;stream:BoundedStream}>();
@@ -81,7 +82,23 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  function cookie(id:string){const payload=Buffer.from(JSON.stringify({id,expires:now()+24*3600_000})).toString('base64url');return payload+'.'+sign(payload);}
  function identity(req:IncomingMessage){try{const token=req.headers.cookie?.split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);if(!token)return null;const[payload,mac]=token.split('.');if(!payload||!mac)return null;const expected=Buffer.from(sign(payload)),actual=Buffer.from(mac);if(expected.length!==actual.length||!timingSafeEqual(expected,actual))return null;const data=JSON.parse(Buffer.from(payload,'base64url').toString());return fixtures.some(f=>f.id===data.id)&&Number.isSafeInteger(data.expires)&&data.expires>now()?{id:data.id as string,expires:data.expires as number}:null;}catch{return null;}}
  function rate(id:string,kind:string,max:number,window:number){const key=id+':'+kind,t=now(),recent=(limits.get(key)??[]).filter(v=>t-v<window);if(recent.length>=max)return false;recent.push(t);limits.set(key,recent);return true;}
- async function resident(id:string){const existing=residents.get(id);if(existing)return existing;let pending=residentLoads.get(id);if(!pending){pending=store.snapshot(id).then(snapshot=>{cacheHomes(snapshot);const entry:Resident={value:snapshot.position,at:now(),credit:1,headwear:snapshot.headwear?.worn??null,kerchief:snapshot.tailoring?.worn??'none',kerchiefTie:snapshot.tailoring?.tie??'knot',kerchiefGoldEdge:snapshot.tailoring?.goldEdge===true};residents.set(id,entry);return entry;}).finally(()=>residentLoads.delete(id));residentLoads.set(id,pending);}return pending;}
+ async function resident(id:string){
+  const existing=residents.get(id);
+  if(existing)return existing;
+  let pending=residentLoads.get(id);
+  if(!pending){
+   pending=Promise.all([store.snapshot(id),fieldStore.readOutfitState(id)]).then(([snapshot,fieldState])=>{
+    cacheHomes(snapshot);
+    const entry:Resident={value:snapshot.position,at:now(),credit:1,headwear:snapshot.headwear?.worn??null,
+     kerchief:snapshot.tailoring?.worn??'none',kerchiefTie:snapshot.tailoring?.tie??'knot',kerchiefGoldEdge:snapshot.tailoring?.goldEdge===true};
+    if(fieldState)publishFieldOutfit(entry,fieldState);
+    residents.set(id,entry);
+    return entry;
+   }).finally(()=>residentLoads.delete(id));
+   residentLoads.set(id,pending);
+  }
+  return pending;
+ }
  function throttled(res:ServerResponse){res.setHeader('Retry-After','1');return json(res,429,{message:'The local town is busy. Please retry shortly.'});}
  function send(item:{stream:BoundedStream},name:string,data:unknown){const before={...item.stream.metrics};const ok=name==='presence'?item.stream.presence(data):name==='heartbeat'?item.stream.heartbeat():item.stream.event(name,data);metrics.sseSubmittedBytes+=item.stream.metrics.submittedBytes-before.submittedBytes;metrics.sseSubmittedFrames+=item.stream.metrics.submittedFrames-before.submittedFrames;metrics.sseSuppressedPresence+=item.stream.metrics.suppressedPresence-before.suppressedPresence;return ok;}
  function invalidate(except:string,homePlotId?:string){
@@ -101,7 +118,9 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      isHome(entry.value.room)&&entry.value.room===own.value.room&&entry.value.homePlotId===own.value.homePlotId))
     .map(([id,entry])=>{
      const waveUntil=waveRoom(entry.value.room)?waves.get(id):undefined;
+     const near=Math.hypot(entry.value.position.x-own.value.position.x,entry.value.position.y-own.value.position.y)<=OUTFIT_INSPECTION_RADIUS;
      return {id,name:fixtures.find(f=>f.id===id)!.name,...entry.value,
+      ...(near&&entry.wornWeapon?{wornWeapon:entry.wornWeapon}:{}),
       ...(entry.headwear?{headwear:entry.headwear}:{}),...(entry.wornArmor?{wornArmor:entry.wornArmor}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
     });
    if(send(item,'presence',others))metrics.presenceEvents++;
@@ -116,11 +135,14 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
   if(!point||current.value.room!=='pumpworks'||Math.hypot(point.x-current.value.position.x,point.y-current.value.position.y)<.001)return;
   current.value={room:'pumpworks',position:point};current.credit=1;current.at=now();dirty=true;metrics.positionCheckpoints++;
  }
- function publishFieldOutfit(current:Resident,view:SharedFieldView){
-  const armor=equippedArmor(view.state);
-  const finish=armor?view.state.armorFinishes?.[armor]??'original':undefined;
-  if(current.wornArmor?.armor===(armor??undefined)&&current.wornArmor?.finish===finish)return;
-  current.wornArmor=armor&&finish?{armor,finish}:undefined;dirty=true;
+ function publishFieldOutfit(current:Resident,state:PumpworksState){
+  const armor=equippedArmor(state)??undefined;
+  const finish=armor?state.armorFinishes?.[armor]??'original':undefined;
+  const weapon=equippedFieldWeapon(state)??undefined;
+  if(current.wornArmor?.armor===armor&&current.wornArmor?.finish===finish&&current.wornWeapon===weapon)return;
+  current.wornArmor=armor&&finish?{armor,finish}:undefined;
+  current.wornWeapon=weapon;
+  dirty=true;
  }
  function sendField(id:string,view:SharedFieldView){
   for(const connection of connections){
@@ -240,11 +262,11 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const at=now();
        if(!intent){
         const run=await field.get(id,current.value,at);
-        const view=field.view(id,run,at);fieldPosition(current,view);publishFieldOutfit(current,view);return json(res,200,{view});
+        const view=field.view(id,run,at);fieldPosition(current,view);publishFieldOutfit(current,view.state);return json(res,200,{view});
        }
        if(isLowerRoom(current.value.room))return json(res,409,{message:'Change field equipment near the survey locker upstairs.'});
        const result=await field.input(id,current.value,intent,at,fieldConnected(id));
-       fieldPosition(current,result.view);publishFieldOutfit(current,result.view);
+       fieldPosition(current,result.view);publishFieldOutfit(current,result.view.state);
        if(result.view.inRoom)sendField(id,result.view);
        return json(res,200,result);
       }catch(error){fieldFailure(id);throw error;}

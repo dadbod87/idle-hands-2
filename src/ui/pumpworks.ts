@@ -20,13 +20,13 @@ import {allowSecondaryTouch} from './secondary-touch.ts';
 import './pumpworks.css';
 
 const EQUIPMENT={
- rod:{name:FIELD_WEAPONS.rod.name,art:'/art/pumpworks/sounding-rod.svg',
+ rod:{name:FIELD_WEAPONS.rod.name,art:FIELD_WEAPONS.rod.art,
   description:FIELD_WEAPONS.rod.damage+' damage · Close reach. Strong counter.',equip:'equip',pack:'pack'},
- bow:{name:FIELD_WEAPONS.bow.name,art:'/art/pumpworks/field-bow.svg',
+ bow:{name:FIELD_WEAPONS.bow.name,art:FIELD_WEAPONS.bow.art,
   description:FIELD_WEAPONS.bow.damage+' damage · Long reach. Stand still to draw.',equip:'equip-bow',pack:'pack-bow'},
- staff:{name:FIELD_WEAPONS.staff.name,art:'/art/pumpworks/breeze-staff.svg',
+ staff:{name:FIELD_WEAPONS.staff.name,art:FIELD_WEAPONS.staff.art,
   description:FIELD_WEAPONS.staff.damage+' damage · An opening pulse pushes back.',equip:'equip-staff',pack:'pack-staff'},
- blade:{name:FIELD_WEAPONS.blade.name,art:'/art/pumpworks/clearing-blade.svg',
+ blade:{name:FIELD_WEAPONS.blade.name,art:FIELD_WEAPONS.blade.art,
   description:FIELD_WEAPONS.blade.damage+' damage · Short reach. Quick strokes.',equip:'equip-blade',pack:'pack-blade'},
  vest:{name:'Padded vest',art:'/art/pumpworks/padded-vest.svg',
   description:PADDED_VEST_ARMOR+' Armor · Reduces unbraced hits.',equip:'equip-vest',pack:'pack-vest'},

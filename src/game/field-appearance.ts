@@ -1,3 +1,5 @@
+export const OUTFIT_INSPECTION_RADIUS=7;
+
 export const FIELD_KERCHIEFS=['none','clay','fern','indigo'] as const;
 export type FieldKerchief=typeof FIELD_KERCHIEFS[number];
 export const KERCHIEF_DYES=['clay','fern','indigo'] as const;

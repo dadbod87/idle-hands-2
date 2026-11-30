@@ -1,11 +1,11 @@
 import {headwearName,isHeadwear} from '../art/headwear.ts';
-import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,validKerchief,validWornArmor} from '../game/field-appearance.ts';
+import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,OUTFIT_INSPECTION_RADIUS,validKerchief,validWornArmor} from '../game/field-appearance.ts';
+import {FIELD_WEAPONS,isFieldWeapon} from '../game/field-weapons.ts';
 import type {Point} from '../game/world.ts';
 import {kerchiefPreview} from './kerchief-preview.ts';
 import type {MapResident} from './town-map.ts';
 import './nearby-outfits.css';
 
-const radius=7;
 export type OutfitScope={homePlotId?:string;districtId?:string};
 export function nearbyOutfits(
  peers:readonly MapResident[]|null|undefined,room:string,feet:Point,scope:OutfitScope,
@@ -13,8 +13,8 @@ export function nearbyOutfits(
  return (peers??[]).filter(peer=>!!peer.id&&peer.room===room
   &&(!room.startsWith('home')||!!scope.homePlotId&&peer.homePlotId===scope.homePlotId)
   &&(room!=='neighborhood'||!!scope.districtId&&peer.districtId===scope.districtId)
-  &&Math.hypot(peer.position?.x-feet.x,peer.position?.y-feet.y)<=radius
-  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
+  &&Math.hypot(peer.position?.x-feet.x,peer.position?.y-feet.y)<=OUTFIT_INSPECTION_RADIUS
+  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
 }
 
 export function nearbyOutfitList(room:string,position:Point,scope:OutfitScope,inspect:(id:string)=>void){
@@ -61,8 +61,9 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   const color=validKerchief(peer?.kerchief)?peer.kerchief:'none';
   const tie=peer?.kerchiefTie==='wrap'?'wrap':'knot';
   const vest=validWornArmor(peer?.wornArmor)?peer.wornArmor:null;
+  const weapon=isFieldWeapon(peer?.wornWeapon)?FIELD_WEAPONS[peer.wornWeapon]:null;
   const goldEdge=color!=='none'&&peer?.kerchiefGoldEdge===true;
-  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge]):'away';
+  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge,weapon?.name]):'away';
   if(state===section.dataset.outfit)return;
   section.dataset.outfit=state;
   appearance.replaceChildren();itemList.replaceChildren();
@@ -78,6 +79,15 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
    ...(color!=='none'?[KERCHIEF_COLORS[color].label+' · '+KERCHIEF_TIE_NAMES[tie]+(goldEdge?' · Gold edge':'')]:[]),
   ]){
    const item=document.createElement('li');item.textContent=name;itemList.append(item);
+  }
+  if(weapon){
+   const item=document.createElement('li');
+   item.className='resident-field-weapon';
+   const icon=document.createElement('img');
+   icon.src=weapon.art;
+   icon.alt='';
+   item.append(icon,weapon.name);
+   itemList.append(item);
   }
  };
 }

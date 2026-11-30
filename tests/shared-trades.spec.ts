@@ -99,6 +99,8 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   const outfit=peer.locator('.resident-outfit');
   await expect(outfit).toContainText('Riveted survey vest · Brass plate');
   await expect(outfit).toContainText('Indigo · Shoulder wrap · Gold edge');
+  await expect(outfit.locator('.resident-field-weapon')).toHaveText('Sounding rod');
+  await expect(outfit.locator('.resident-field-weapon img')).toHaveAttribute('src','/art/pumpworks/sounding-rod.svg');
   await expect(outfit.locator('[data-gold-edge]')).toBeInViewport();
   await peer.screenshot({path:info.outputPath('phone-layered-nearby-outfit.png')});
   await peer.setViewportSize({width:844,height:390});
@@ -110,6 +112,9 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
 
   await button(owner,'Bag').click();
   await button(owner,'Equipment').click();
+  await button(owner,'Pack Sounding rod').click();
+  await expect(outfit.locator('.resident-field-weapon')).toHaveCount(0);
+  await expect(outfit).toContainText('Riveted survey vest · Brass plate');
   await button(owner,'Pack riveted vest').click();
   await expect(outfit).not.toContainText('Riveted survey vest');
   await expect(outfit).toContainText('Gold edge');

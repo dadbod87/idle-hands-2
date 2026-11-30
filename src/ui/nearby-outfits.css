@@ -26,3 +26,14 @@
 @media(max-height:440px) {
  .resident-outfit .outfit-preview { width:70px; height:92px; }
 }
+.resident-field-weapon {
+ display:flex;
+ align-items:center;
+ gap:6px;
+ margin-block-start:4px;
+}
+.resident-field-weapon img {
+ width:28px;
+ height:28px;
+ flex:none;
+}

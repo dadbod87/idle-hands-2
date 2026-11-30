@@ -524,9 +524,9 @@ test('Vest finishes follow the individual owned piece and leave protection and c
 });
 
 test('earned Strength changes rest and ration capacity, and Dexterity changes only weapon recovery',()=>{
- const first=applyPumpworks(prepared(),'train-strength','training',0,2);
+ const first=applyPumpworks(prepared(),'train-strength','training',0,{earnedTraining:2});
  if(!first.ok)assert.fail(first.message);
- const second=applyPumpworks(first.state,'train-strength','training',0,2);
+ const second=applyPumpworks(first.state,'train-strength','training',0,{earnedTraining:2});
  if(!second.ok)assert.fail(second.message);
  assert.equal(second.state.health,FIELD_HEALTH);
  const rested=play(second.state,'rest','bench');
@@ -540,4 +540,55 @@ test('earned Strength changes rest and ration capacity, and Dexterity changes on
  assert.equal(base.motion.strikeCooldown,.460);
  assert.equal(quick.motion.strikeCooldown,.414);
  assert.deepEqual({...quick,motion:{...quick.motion,strikeCooldown:.460}},base);
+});
+
+test('Armor condition preserves the last protected hit and ignores damage it cannot absorb',()=>{
+ const now=Date.UTC(2026,10,30,18);
+ const equipped=play(prepared(),'borrow-vest','locker');
+ assert.equal(fieldArmor(pumpworksRecordSchema.parse(equipped)),1);
+ const fight=play(equipped,'begin','arena');
+ const last={...fight,armorCondition:{padded:{current:2,ceiling:24 as const}}};
+ const guard=applyPumpworks(last,'guard','arena',now,{wear:true});
+ assert.ok(guard.ok);
+ assert.equal(guard.state.health,7);
+ assert.deepEqual(guard.state.armorCondition,last.armorCondition);
+ const hit=applyPumpworks(guard.state,'hit','arena',now,{wear:true});
+ assert.ok(hit.ok);
+ assert.equal(hit.state.health,5);
+ assert.match(hit.message,/vest broke/);
+ assert.equal(fieldArmor(hit.state),0);
+ const unprotected=applyPumpworks(hit.state,'hit','arena',now,{wear:true});
+ assert.ok(unprotected.ok);
+ assert.equal(unprotected.state.health,2);
+ const safe=play(unprotected.state,'retreat','arena');
+ assert.equal(applyPumpworks(safe,'exchange-padded','forge',now,{wear:true}).ok,false);
+ const exchanged=applyPumpworks(safe,'exchange-padded','locker',now,{wear:true});
+ assert.ok(exchanged.ok);
+ assert.equal(exchanged.state.armorCondition?.padded?.current,24);
+ assert.equal(applyPumpworks(exchanged.state,'exchange-padded','locker',now,{wear:true}).ok,false);
+});
+
+test('A riveted vest has three repairs and a new body keeps its earned finish',()=>{
+ const now=Date.UTC(2026,10,30,18);
+ const loan=play(prepared(),'borrow-vest','locker');
+ const forge={startedAt:now-FORGE_ORDER_MS,readyAt:now,phase:'equipped' as const};
+ let current:PumpworksState={...loan,vest:'packed',forge,armorFinishes:{riveted:'dusk'}};
+ assert.equal(applyPumpworks(current,'repair-riveted','forge',now,{wear:true}).ok,false);
+ for(const ceiling of [80,60,40] as const){
+  const worn={...current,armorCondition:{riveted:{current:0,ceiling:current.armorCondition?.riveted?.ceiling??100}}};
+  assert.equal(applyPumpworks(worn,'replace-riveted','forge',now,{wear:true}).ok,false);
+  const repair=applyPumpworks(worn,'repair-riveted','forge',now,{wear:true});
+  assert.ok(repair.ok);
+  assert.deepEqual(repair.state.armorCondition?.riveted,{current:ceiling,ceiling});
+  current=repair.state;
+ }
+ const broken:PumpworksState={...current,armorCondition:{riveted:{current:0,ceiling:40}}};
+ assert.equal(applyPumpworks(broken,'repair-riveted','forge',now,{wear:true}).ok,false);
+ const replace=applyPumpworks(broken,'replace-riveted','forge',now,{wear:true});
+ assert.ok(replace.ok);
+ const restored=pumpworksRecordSchema.parse(replace.state);
+ assert.deepEqual(restored.armorCondition?.riveted,{current:100,ceiling:100});
+ assert.deepEqual(restored.armorFinishes,current.armorFinishes);
+ assert.deepEqual(restored.forge,current.forge);
+ assert.equal(fieldArmor(restored),1);
 });

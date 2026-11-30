@@ -1,3 +1,4 @@
+import {armorMaterialCost} from '../game/armor-condition.ts';
 import {lowerViewSchema, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
 import {pumpworksRecordSchema} from '../game/pumpworks.ts';
 import type {SharedFieldInput,SharedFieldReply,SharedFieldView} from '../game/shared-field.ts';
@@ -228,6 +229,7 @@ export class TownClient {
    data=(await this.request('field',input,generation)).data;
   }
   const view=this.acceptField(data.view);
+  if(data.ok&&input.kind==='station'&&armorMaterialCost(input.action))this.refreshFromEvent();
   return {...data,view};
  }
  private acceptDepths(raw:unknown){
@@ -236,12 +238,13 @@ export class TownClient {
    throw Error('The Lower Pumpworks view could not be confirmed.');
   const view=checked.data;
   if(this.depthsView&&view.sequence<=this.depthsView.sequence)return this.depthsView;
-  const previous=this.depthsView?.progress;
+  const previousView=this.depthsView,previous=previousView?.progress;
   this.depthsView=view;
   if(previous&&(!previous.miteCleared&&view.progress.miteCleared||
     !previous.crawlerCleared&&view.progress.crawlerCleared||
     !previous.collectorCleared&&view.progress.collectorCleared||
-    !previous.oatcakeReceipt&&view.progress.oatcakeReceipt)){
+    !previous.oatcakeReceipt&&view.progress.oatcakeReceipt||
+    previousView?.armorCondition?.current!==view.armorCondition?.current)){
    const refresh=()=>{
     if(!this.closed&&this.snapshot?.playerId===view.playerId&&marker(this.snapshot)===view.serverInstance)
      void this.loadField().catch(()=>{});

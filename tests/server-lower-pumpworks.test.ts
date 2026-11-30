@@ -7,9 +7,10 @@ import {database, migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
 import {TownStore, type TownPosition} from '../server/live-store.ts';
 import {FieldStore} from '../server/field-store.ts';
+import {LowerWorksStore} from '../server/lower-pumpworks-store.ts';
 import {COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, LOWER_ROOMS, LOWER_START, START, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
-import {LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
-import {freshPumpworks} from '../src/game/pumpworks.ts';
+import {freshLowerProgress, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
+import {freshPumpworks, MAX_FIELD_REVISION} from '../src/game/pumpworks.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {STORAGE_LIMIT} from '../src/game/live-workshop.ts';
 import {routeTo, worlds, type Point} from '../src/game/world.ts';
@@ -456,4 +457,84 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     await app.close();
     await pool.end();
   }
+});
+
+test('A Lower Pumpworks hit commits Health, armor condition and a defeat checkpoint together',
+ {skip:!target,timeout:10000},async()=>{
+ const pool=database(target);
+ const id='lower-armor-lark';
+ const now=Date.UTC(2026,10,30,20);
+ const town=new TownStore(pool,{now:()=>now});
+ const field=new FieldStore(pool);
+ const dungeon=new LowerWorksStore(pool);
+ const upper={room:LOWER_ROOMS[0],position:START} as const;
+ const lower={room:LOWER_ROOMS[1],position:LOWER_START} as const;
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  await pool.query('delete from ih2.players where id=$1',[id]);
+  await town.ensurePlayer(id,'Lark');
+  await town.savePosition(id,lower);
+  const condition={padded:{current:2,ceiling:24}};
+  const gear={...freshPumpworks(),revision:1,vest:'equipped',rod:'equipped',satchel:'carried',armorCondition:condition};
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,gear]);
+  const before={...freshLowerProgress(),revision:1,health:3};
+  await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[id,before]);
+  await pool.query(`create function ih2.qa_armor_contact_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated armor contact fixture failure';end$$;
+   create trigger qa_armor_contact_failure before update on ih2.lower_pumpworks_outings
+   for each row when (old.player_id='lower-armor-lark') execute function ih2.qa_armor_contact_failure()`);
+  try{
+   await assert.rejects(dungeon.takeDamage(id,before,3,8,lower,upper),/isolated armor contact fixture failure/);
+   assert.deepEqual(await dungeon.load(id),before);
+   assert.deepEqual((await field.read(id)).state.armorCondition,condition);
+   assert.deepEqual((await town.snapshot(id)).position,lower);
+  }finally{
+   await pool.query('drop trigger qa_armor_contact_failure on ih2.lower_pumpworks_outings; drop function ih2.qa_armor_contact_failure()');
+  }
+  const finalProtection=await dungeon.takeDamage(id,before,3,8,lower,upper);
+  assert.equal(finalProtection.damage,2);
+  assert.equal(finalProtection.progress.health,1);
+  assert.equal(finalProtection.condition?.current,0);
+  assert.equal(finalProtection.armor,0);
+  assert.equal(finalProtection.defeated,false);
+  assert.deepEqual((await town.snapshot(id)).position,lower);
+  const defeated=await dungeon.takeDamage(id,finalProtection.progress,3,8,lower,upper);
+  assert.equal(defeated.damage,3);
+  assert.equal(defeated.changed,false);
+  assert.equal(defeated.progress.health,8);
+  assert.equal(defeated.defeated,true);
+  assert.deepEqual((await town.snapshot(id)).position,upper);
+  assert.equal((await field.read(id)).state.revision,2);
+
+  const lethal={...before,revision:defeated.progress.revision,health:2};
+  await town.savePosition(id,lower);
+  await pool.query('update ih2.field_outings set state=$2 where player_id=$1',[id,{...gear,revision:3}]);
+  await pool.query('update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1',[id,lethal]);
+  await pool.query(`create function ih2.qa_armor_wake_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated armor checkpoint fixture failure';end$$;
+   create trigger qa_armor_wake_failure before update of position on ih2.players
+   for each row when (old.id='lower-armor-lark') execute function ih2.qa_armor_wake_failure()`);
+  try{
+   await assert.rejects(dungeon.takeDamage(id,lethal,3,8,lower,upper),/isolated armor checkpoint fixture failure/);
+   assert.deepEqual(await dungeon.load(id),lethal);
+   assert.deepEqual((await field.read(id)).state.armorCondition,condition);
+   assert.deepEqual((await town.snapshot(id)).position,lower);
+  }finally{
+   await pool.query('drop trigger qa_armor_wake_failure on ih2.players; drop function ih2.qa_armor_wake_failure()');
+  }
+  const recovered=await dungeon.takeDamage(id,lethal,3,8,lower,upper);
+  assert.equal(recovered.damage,2);
+  assert.equal(recovered.condition?.current,0);
+  assert.equal(recovered.defeated,true);
+  assert.equal(recovered.progress.health,8);
+  assert.deepEqual((await town.snapshot(id)).position,upper);
+
+  await pool.query('update ih2.field_outings set state=$2 where player_id=$1',[id,{...gear,revision:MAX_FIELD_REVISION}]);
+  const capped=await dungeon.takeDamage(id,recovered.progress,3,8,upper,upper);
+  assert.equal(capped.damage,2);
+  assert.equal(capped.progress.health,6);
+  assert.equal(capped.changed,false);
+  assert.equal((await field.read(id)).state.revision,MAX_FIELD_REVISION);
+ }finally{await pool.end();}
 });

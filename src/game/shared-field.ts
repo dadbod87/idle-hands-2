@@ -1,9 +1,10 @@
 import {z} from 'zod';
+import {ARMOR_MAINTENANCE_ACTIONS} from './armor-condition.ts';
 import {TRAINING_ACTIONS} from './adventurer-attributes.ts';
 import {VEST_FINISHES} from './field-appearance.ts';
 import type {BowDraw,BowTrace,RodSweep,StaffPulse} from './field-weapons.ts';
 import type {FieldImpact,HopperMotion} from './pumpworks-chase.ts';
-import type {PumpworksState} from './pumpworks.ts';
+import {MAX_FIELD_REVISION,type PumpworksState} from './pumpworks.ts';
 import {LODGING_BEDSIDE} from './lodging.ts';
 import type {Point} from './world.ts';
 
@@ -11,10 +12,10 @@ const id=z.uuid();
 const stationAction=z.union([
  z.enum(['issue','borrow-bow','borrow-staff','borrow-vest','equip','pack','equip-bow','pack-bow',
   'equip-staff','pack-staff','borrow-blade','equip-blade','pack-blade','equip-vest','pack-vest','oatcake','rest','rematch','wake','recover','replace-satchel','report',
-  'start-forge','collect-forge','start-stamp','collect-stamp','equip-riveted','pack-riveted',...TRAINING_ACTIONS]),
+  'start-forge','collect-forge','start-stamp','collect-stamp','equip-riveted','pack-riveted',...TRAINING_ACTIONS,...ARMOR_MAINTENANCE_ACTIONS]),
  z.object({armor:z.enum(['padded','riveted']),finish:z.enum(VEST_FINISHES)}).strict(),
 ]);
-const actionBase={id,revision:z.number().int().min(0).max(100000)};
+const actionBase={id,revision:z.number().int().min(0).max(MAX_FIELD_REVISION)};
 export const sharedFieldInputSchema=z.discriminatedUnion('kind',[
  z.object({...actionBase,kind:z.literal('station'),action:stationAction}).strict(),
  z.object({...actionBase,kind:z.literal('combat'),encounter:id,turn:z.number().int().min(1).max(1_000_000),

@@ -1,3 +1,4 @@
+import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,armorRepairsRemaining,canReplaceArmor,nextRepair,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
 import {trainingHealth} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
@@ -46,6 +47,7 @@ type Host={
  open:(title:string)=>void;
  atStation:(place:PumpworksPlace)=>boolean;
  equipment:()=>void;
+ lowerArmorCondition?:()=>ArmorCondition|undefined;
  look:()=>OutfitLook;
  reward:()=>void;
  forgeReminder:(ready:boolean)=>void;
@@ -537,6 +539,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       if(state.blade==='unissued'&&state.reported)add('Borrow clearing blade','borrow-blade');
       else if(state.blade==='unissued')panel.append(paragraph('File your first survey to unlock the clearing blade.'));
       if(state.vest==='unissued')add('Borrow padded vest','borrow-vest');
+      else if(remote&&armorCondition(state.armorCondition,'padded').current===0)add('Exchange broken loan vest','exchange-padded');
      }
      panel.append(button('Open Bag',host.equipment));
      if(state.oatcake==='unissued'){
@@ -550,7 +553,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const image=document.createElement('img');image.src='/art/pumpworks/riveted-vest.svg';image.alt='';
     image.width=64;image.height=64;
     const title=document.createElement('h3');title.textContent='Riveted survey vest';
-    preview.append(image,title,paragraph('Armor '+PADDED_VEST_ARMOR));
+    const condition=state.armorCondition?.riveted??{current:RIVETED_CONDITION,ceiling:RIVETED_CONDITION};
+    preview.append(image,title,paragraph('Armor '+(condition.current>0?PADDED_VEST_ARMOR:0)));
     panel.append(preview,paragraph('Smithing · Rank '+smithingRank(state)));
     if(state.rod==='unissued'){
      panel.append(paragraph('Take a survey kit at the locker. The forge has one practice blank for each kit.'));
@@ -572,6 +576,15 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      };
      tick();
     }else{
+     if(remote){
+      panel.append(paragraph('Condition '+condition.current+'/'+condition.ceiling+' · '+armorConditionLabel(condition)));
+      const repair=nextRepair(condition);
+      const repairs=armorRepairsRemaining(condition);
+      if(repairs>0)panel.append(paragraph(repairs+' '+(repairs===1?'repair':'repairs')+' left. Each repair lowers the maximum condition by 20.'));
+      if(repair)add('Repair to '+repair.current+'/'+repair.ceiling+' · '+ARMOR_MATERIAL_COST.repair.scrap+' Scrap','repair-riveted');
+      else if(canReplaceArmor(condition))add('Replace vest · '+ARMOR_MATERIAL_COST.replacement.scrap+' Scrap + '+ARMOR_MATERIAL_COST.replacement.supplies+' supply','replace-riveted');
+      else if(condition.ceiling===40)panel.append(paragraph('Final service life. Replace it after it breaks.'));
+     }
      if(!state.stamp){
       panel.append(paragraph('Brass plate finish · One supplied plate · '+FINISHING_MS/60000+' minutes'));
       add('Start brass plate','start-stamp');
@@ -651,6 +664,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const title=document.createElement('h4');title.textContent=profile.name;
    const detail=paragraph('');detail.className='bag-slot-detail';
    const status=paragraph('');status.className='bag-equip-notice';status.role='status';
+   const conditionDetail=paragraph('');conditionDetail.className='bag-slot-detail pump-armor-condition';conditionDetail.hidden=true;
    const skill=document.createElement('div');skill.className='pump-weapon-skill';
    const armor=item==='vest'?'padded':item==='riveted'?'riveted':null;
    if(item==='riveted'){
@@ -658,7 +672,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    }
    const control=button('',()=>{});
    control.className='bag-equip-action';
-   card.append(artwork,title,detail,...(item==='vest'?[]:[skill]),control,status);
+   card.append(artwork,title,detail,conditionDetail,...(item==='vest'?[]:[skill]),control,status);
    let shownMarks:number|undefined;
    const paintPractice=()=>{
     const live=current();
@@ -679,17 +693,23 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      if(benefits.length)skill.append(paragraph(benefits.join(' · ')));
     }
    };
-   receiptUpdates.push(paintPractice);
    const paint=(message='')=>{
     const live=current();
     if(!live)return;
     const worn=equipped(live);
-    detail.textContent=(worn?'Equipped':'Packed')+' · '+profile.description;
+    const condition=remote&&armor?(worn?host.lowerArmorCondition?.():undefined)??armorCondition(live.armorCondition,armor):null;
+    detail.textContent=(worn?'Equipped':'Packed')+' · '+(condition?.current===0?'0 Armor':profile.description);
+    conditionDetail.hidden=!condition;
+    if(condition){
+     const service=condition.current===0?(armor==='padded'?' · Exchange at the survey locker.':' · Take it to the Dry-side Forge.'):'';
+     conditionDetail.textContent='Condition '+condition.current+'/'+condition.ceiling+' · '+armorConditionLabel(condition)+service;
+    }
     paintPractice();
     control.textContent=(worn?'Pack ':'Equip ')+name;
     control.disabled=busy||!!live.fight||live.recovering;
     status.textContent=message;
    };
+   receiptUpdates.push(()=>paint(status.textContent??''));
    repaints.push(paint);
    paint();
    control.onclick=async()=>{
@@ -876,14 +896,17 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   host.hud.hidden=!visible||!state;
   if(host.hud.hidden||!state)return;
   const armor=field?fieldArmor(state):0;
-  const key=state.health+':'+trainingHealth(state.training)+':'+armor;
+  const worn=field&&remote?equippedArmor(state):null;
+  const condition=worn?armorConditionLabel(armorCondition(state.armorCondition,worn)):'';
+  const note=condition==='Broken'?'Vest broken · Armor 0':condition==='Worn'?'Armor '+armor+' · Worn':armor?'Armor '+armor:'';
+  const key=state.health+':'+trainingHealth(state.training)+':'+note;
   if(host.hud.dataset.readout!==key){
    host.hud.dataset.readout=key;
    host.hud.dataset.health=String(state.health);
    host.hud.replaceChildren(meter('Health',state.health,trainingHealth(state.training)));
-   if(armor){
+   if(note){
     const text=document.createElement('span');
-    text.className='pump-armor';text.textContent='Armor '+armor;
+    text.className='pump-armor';text.textContent=note;
     host.hud.append(text);
    }
   }

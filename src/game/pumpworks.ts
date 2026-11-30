@@ -1,3 +1,4 @@
+import {armorCondition,armorConditionLabel,armorConditionSchema,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorConditions,type ArmorMaintenanceAction} from './armor-condition.ts';
 import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,trainingAllocationSchema,trainingHealth,untrained,type TrainingAction} from './adventurer-attributes.ts';
 import {beginFinishing,finishingOrderSchema,finishingReady,tradeRank} from './trade-practice.ts';
 import {FORGE_ORDER_MS,forgeOrderSchema,forgeReady} from './forge-order.ts';
@@ -14,9 +15,10 @@ export const SATCHEL_RECOVERY_MS=30*60_000;
 export const PADDED_VEST_ARMOR=1;
 export const HOPPER_HEALTH=9;
 export const PUMPWORKS_KEY='ih2:pumpworks:v1';
+export const MAX_FIELD_REVISION=100_000;
 export const pumpworksRecordSchema=z.object({
  version:z.literal(1),
- revision:z.number().int().min(0).max(100000),
+ revision:z.number().int().min(0).max(MAX_FIELD_REVISION),
  health:z.number().int().min(0).max(MAX_FIELD_HEALTH),
  training:trainingAllocationSchema.optional(),
  rod:z.enum(['unissued','packed','equipped']),
@@ -29,6 +31,7 @@ export const pumpworksRecordSchema=z.object({
  kerchiefTie:z.enum(KERCHIEF_TIES).optional(),
  forge:forgeOrderSchema.optional(),
  stamp:finishingOrderSchema.optional(),
+ armorCondition:armorConditionSchema.optional(),
  armorFinishes:z.object({padded:z.enum(VEST_FINISHES).optional(),riveted:z.enum(VEST_FINISHES).optional()}).strict().optional(),
  weaponPractice:z.object({rod:practiceMarks.optional(),bow:practiceMarks.optional(),staff:practiceMarks.optional(),blade:practiceMarks.optional()}).strict().optional(),
  oatcake:z.enum(['unissued','packed','used']).default('unissued'),
@@ -47,6 +50,8 @@ export const pumpworksRecordSchema=z.object({
     ||state.rematch!==(state.reported&&!state.cleared)
     ||state.fight&&(state.recovering||state.cleared)
     ||state.stamp!==undefined&&(!state.forge||state.forge.phase==='working'||state.stamp.startedAt<state.forge.readyAt)
+    ||state.armorCondition?.padded!==undefined&&state.vest==='unissued'
+    ||state.armorCondition?.riveted!==undefined&&(!state.forge||state.forge.phase==='working')
     ||state.armorFinishes?.padded==='brass'
     ||state.armorFinishes?.riveted==='brass'&&state.stamp?.collectedAt==null
     ||state.armorFinishes?.padded!==undefined&&state.vest==='unissued'
@@ -66,7 +71,7 @@ export const pumpworksRecordSchema=z.object({
  }
 });
 export type PumpworksState=z.infer<typeof pumpworksRecordSchema>;
-export type PumpworksAction=TrainingAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksAction=TrainingAction|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -86,23 +91,35 @@ export function pendingForgeWork(state:PumpworksState|null|undefined){
  return state?.stamp?.collectedAt===null?{item:'brass' as const,readyAt:state.stamp.readyAt}:null;
 }
 export function fieldArmor(state:PumpworksState){
- return equippedArmor(state)?PADDED_VEST_ARMOR:0;
+ const armor=equippedArmor(state);
+ return armor&&armorCondition(state.armorCondition,armor).current>0?PADDED_VEST_ARMOR:0;
+}
+export function resolveArmorContact(state:PumpworksState,baseDamage:number){
+ const armor=equippedArmor(state);
+ const damage=Math.max(1,baseDamage-fieldArmor(state));
+ if(!armor||damage>=baseDamage)return {damage,conditions:state.armorCondition,note:''};
+ const before=armorCondition(state.armorCondition,armor);
+ const changed={...before,current:Math.max(0,before.current-2)};
+ const conditions:ArmorConditions={...state.armorCondition,[armor]:changed};
+ const kind=armorConditionLabel(changed);
+ const note=kind!==armorConditionLabel(before)?kind==='Broken'?' Your vest broke.':' Your vest is worn.':'';
+ return {damage,conditions,note};
 }
 export function satchelExpired(state:PumpworksState,now:number){
  return state.satchel==='at-pump'&&state.satchelRecoverBy!==undefined&&now>=state.satchelRecoverBy;
 }
 
-export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),earnedTraining=0):Result{
+export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),options:{earnedTraining?:number;wear?:true}={}):Result{
  const refuse=(message:string):Result=>({ok:false,message});
  const accept=(changes:Partial<PumpworksState>,message:string,returnToBed?:true):Result=>({
   ok:true,state:{...state,...changes,revision:state.revision+1},message,...(returnToBed?{returnToBed}:{}),
  });
- if(state.revision>=100000)return refuse('The survey record cannot hold another entry.');
+ if(state.revision>=MAX_FIELD_REVISION)return refuse('The survey record cannot hold another entry.');
  if(state.recovering&&action!=='wake')return refuse('Recover at the boarding house first.');
  const maxHealth=trainingHealth(state.training);
  if(isTrainingAction(action)){
   if(place!=='training'||state.fight)return refuse('Use the workshop bench to train while safe.');
-  const allocation=reviseTraining(state.training??untrained,action,earnedTraining);
+  const allocation=reviseTraining(state.training??untrained,action,options.earnedTraining??0);
   if(!allocation)return refuse('Choose an available training point.');
   return accept({training:allocation,health:Math.min(state.health,trainingHealth(allocation))},'Training saved.');
  }
@@ -250,21 +267,39 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
     weapon==='blade'?'The blade clips the hopper.':'The rod clips the hopper.';
    return accept({...progress,fight:{health:remaining}},contact+advance);
   }
+  case 'exchange-padded': {
+   if(!options.wear)return refuse('Condition is available in connected practice.');
+   if(place!=='locker'||state.fight||state.vest==='unissued')return refuse('Take the broken loan vest to the survey locker.');
+   if(armorCondition(state.armorCondition,'padded').current>0)return refuse('Your loan vest is still serviceable.');
+   return accept({armorCondition:{...state.armorCondition,padded:{current:LOAN_CONDITION,ceiling:LOAN_CONDITION}}},'Loan vest exchanged.');
+  }
+  case 'repair-riveted':
+  case 'replace-riveted': {
+   if(!options.wear)return refuse('Condition is available in connected practice.');
+   if(place!=='forge'||state.fight||!state.forge||state.forge.phase==='working')return refuse('Bring your riveted vest to the forge.');
+   const before=state.armorCondition?.riveted??{current:RIVETED_CONDITION,ceiling:RIVETED_CONDITION};
+   const after=action==='repair-riveted'?nextRepair(before):
+    canReplaceArmor(before)?{current:RIVETED_CONDITION,ceiling:RIVETED_CONDITION} as const:null;
+   if(!after)return refuse(action==='repair-riveted'?'A repair cannot improve this vest’s condition.':'Use the current vest until it is beyond repair.');
+   return accept({armorCondition:{...state.armorCondition,riveted:after}},
+    action==='repair-riveted'?'Vest repaired to '+after.current+'/'+after.ceiling+'.':'New riveted vest made. Your finish stays.');
+  }
   case 'hit':
   case 'splash-hit':
   case 'guard': {
    if(place!=='arena'||!state.fight)return refuse('There is no encounter here.');
    const baseDamage=action==='guard'?1:action==='splash-hit'?2:3;
-   const armor=fieldArmor(state);
-   const damage=Math.max(1,baseDamage-armor);
+   const {damage,conditions,note}=options.wear?resolveArmorContact(state,baseDamage):
+    {damage:Math.max(1,baseDamage-fieldArmor(state)),conditions:state.armorCondition,note:''};
+   const wear=conditions!==state.armorCondition?{armorCondition:conditions}:{};
    const health=Math.max(0,state.health-damage);
    if(health===0)return accept({
-    health:0,recovering:true,fight:null,satchel:state.satchel==='carried'?'at-pump':state.satchel,
+    ...wear,health:0,recovering:true,fight:null,satchel:state.satchel==='carried'?'at-pump':state.satchel,
     ...(state.satchel==='carried'?{satchelRecoverBy:Math.min(Number.MAX_SAFE_INTEGER,now+SATCHEL_RECOVERY_MS)}:{}),
    },state.satchel==='none'?'You wake at the boarding house.':
-    'You wake at the boarding house. Your field satchel is on the Pumpworks shelf.',true);
+    'You wake at the boarding house. Your field satchel is on the Pumpworks shelf.'+note,true);
    const contact=action==='guard'?'Braced':action==='splash-hit'?'Caught by the splash':'Hit by the lunge';
-   return accept({health},contact+' · lost '+damage+' health.');
+   return accept({...wear,health},contact+' · lost '+damage+' health.'+note);
   }
   case 'retreat':
    if(place!=='arena'||!state.fight)return refuse('There is no active encounter to leave.');

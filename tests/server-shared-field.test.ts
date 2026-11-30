@@ -649,3 +649,84 @@ test('Training earns one point per saved milestone and changes both field health
   await pool.end();
  }
 });
+
+test('Field forge charges only committed repairs and a replacement keeps earned work',
+ {skip:!target,timeout:15000},async()=>{
+ const pool=database(target);
+ const resident={id:'field-repair-lark',name:'Lark'};
+ const now=Date.UTC(2026,10,30,20);
+ const store=new TownStore(pool,{now:()=>now});
+ const forge=worlds.pumpworks.stops.find(stop=>stop.id==='pumpworks-forge')!;
+ let app:ReturnType<typeof createTownServer>|undefined;
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  await pool.query('delete from ih2.players where id=$1',[resident.id]);
+  const {workshop}=await store.ensurePlayer(resident.id,resident.name);
+  workshop.inventory.scrap=5;
+  workshop.inventory.supplies=2;
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[resident.id,workshop]);
+  await store.savePosition(resident.id,{room:'pumpworks',position:forge.point});
+  const gear={
+   ...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',
+   forge:{startedAt:now-FORGE_ORDER_MS*2,readyAt:now-FORGE_ORDER_MS,phase:'equipped'},
+   armorCondition:{riveted:{current:12,ceiling:100}},armorFinishes:{riveted:'dusk'},
+  };
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[resident.id,gear]);
+  let transportAt=0;
+  app=createTownServer({pool,secret:'isolated-synthetic-field-maintenance-key',now:()=>now,transportNow:()=>transportAt+=150,
+   port:0,fixtureResidents:[resident]});
+  const base='http://127.0.0.1:'+await app.listen();
+  const login=await fetch(base+'/api/town/login',{method:'POST',headers:{'X-IH2-Schema':TOWN_SCHEMA,
+   Origin:base,'Content-Type':'application/json'},body:JSON.stringify({fixtureId:resident.id})});
+  assert.equal(login.status,200);
+  const cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+  const send=(action:SharedFieldInput)=>fetch(base+'/api/town/field',{method:'POST',
+   headers:{'X-IH2-Schema':TOWN_SCHEMA,Origin:base,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(action)});
+  const snapshot=()=>store.snapshot(resident.id).then(view=>view.workshop);
+  const read=async()=> (await pool.query('select state from ih2.field_outings where player_id=$1',[resident.id])).rows[0].state;
+  const repair={kind:'station',id:randomUUID(),revision:1,action:'repair-riveted'} as const;
+  await pool.query(`create function ih2.qa_armor_charge_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated armor charge fixture failure';end$$;
+   create trigger qa_armor_charge_failure before update of workshop on ih2.players
+   for each row when (old.id='field-repair-lark') execute function ih2.qa_armor_charge_failure()`);
+  try{
+   assert.equal((await send(repair)).status,500);
+   assert.deepEqual((await read()).armorCondition,gear.armorCondition);
+   assert.equal((await snapshot()).inventory.scrap,5);
+  }finally{
+   await pool.query('drop trigger qa_armor_charge_failure on ih2.players; drop function ih2.qa_armor_charge_failure()');
+  }
+  const repaired=await (await send(repair)).json() as SharedFieldReply;
+  assert.equal(repaired.ok,true);
+  assert.deepEqual(repaired.view.state.armorCondition?.riveted,{current:80,ceiling:80});
+  const first=await snapshot();
+  assert.equal(first.inventory.scrap,4);
+  assert.equal(first.inventory.supplies,2);
+  assert.equal((await (await send(repair)).json()).replayed,true);
+  assert.deepEqual(await snapshot(),first);
+  assert.equal((await (await send({kind:'station',id:randomUUID(),revision:repaired.view.state.revision,
+   action:'replace-riveted'})).json()).ok,false);
+  assert.deepEqual(await snapshot(),first);
+  await app.close();
+  app=undefined;
+  const equipped=await read();
+  await pool.query('update ih2.field_outings set state=$2 where player_id=$1',[resident.id,{
+   ...equipped,revision:equipped.revision+1,armorCondition:{riveted:{current:0,ceiling:40}},
+  }]);
+  app=createTownServer({pool,secret:'isolated-synthetic-field-maintenance-key',now:()=>now,transportNow:()=>transportAt+=150,
+   port:+new URL(base).port,fixtureResidents:[resident]});
+  await app.listen();
+  const replace={kind:'station',id:randomUUID(),revision:equipped.revision+1,action:'replace-riveted'} as const;
+  const replaced=await (await send(replace)).json() as SharedFieldReply;
+  assert.equal(replaced.ok,true);
+  assert.deepEqual(replaced.view.state.armorCondition?.riveted,{current:100,ceiling:100});
+  assert.equal(replaced.view.state.armorFinishes?.riveted,'dusk');
+  assert.equal(smithingRank(replaced.view.state),1);
+  const second=await snapshot();
+  assert.equal(second.inventory.scrap,2);
+  assert.equal(second.inventory.supplies,1);
+  assert.equal((await (await send(replace)).json()).replayed,true);
+  assert.deepEqual(await snapshot(),second);
+ }finally{await app?.close();await pool.end();}
+});

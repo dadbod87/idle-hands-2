@@ -1,3 +1,4 @@
+import {armorMaterialCost} from '../src/game/armor-condition.ts';
 import {isTrainingAction} from '../src/game/adventurer-attributes.ts';
 import {LowerWorksOuting, LowerWorksDenied} from './lower-pumpworks-outing.ts';
 import {LowerWorksStore} from './lower-pumpworks-store.ts';
@@ -271,6 +272,9 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
        const confirmedTraining=result.ok&&!result.replayed&&intent.kind==='station'&&isTrainingAction(intent.action);
        if(result.view.inRoom||relocated||confirmedTraining||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
+       if(result.ok&&!result.replayed&&intent.kind==='station'&&armorMaterialCost(intent.action)){
+        for(const item of connections)if(item.id===id)send(item,'invalidate',{});
+       }
        return json(res,200,result);
       }catch(error){fieldFailure(id);throw error;}
      },false);

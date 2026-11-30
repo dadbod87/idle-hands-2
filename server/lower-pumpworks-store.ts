@@ -1,8 +1,8 @@
-import type {Pool} from 'pg';
+import type {Pool,PoolClient} from 'pg';
 import {RESOURCE_IDS, STORAGE_LIMIT, isCurrentWorkshop, loadWorkshop} from '../src/game/live-workshop.ts';
 import {freshLowerProgress, lowerProgressSchema, LOWER_LOOT, type LowerClaim, type LowerProgress} from '../src/game/lower-pumpworks.ts';
 import type {FieldWeapon} from '../src/game/field-weapons.ts';
-import {consumeDungeonOatcake,recordDungeonPractice} from './field-store.ts';
+import {applyDungeonArmorHit,consumeDungeonOatcake,recordDungeonPractice} from './field-store.ts';
 import type {TownPosition} from './live-store.ts';
 
 export class LowerWorksStore {
@@ -12,6 +12,39 @@ export class LowerWorksStore {
     const result=await this.pool.query('select progress from ih2.lower_pumpworks_outings where player_id=$1',[playerId]);
     return result.rowCount?lowerProgressSchema.parse(result.rows[0].progress):freshLowerProgress();
   }
+  private async saveProgress(client:PoolClient,playerId:string,before:LowerProgress,next:LowerProgress){
+    const result=before.revision===0
+      ?await client.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2) on conflict do nothing',[playerId,next])
+      :await client.query("update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1 and (progress->>'revision')::int=$3",[playerId,next,before.revision]);
+    if(result.rowCount!==1)throw new Error('The saved dungeon progress changed. Retry with the current view.');
+  }
+
+  async takeDamage(playerId:string,before:LowerProgress,baseDamage:number,maxHealth:number,position:TownPosition,landing:TownPosition){
+    const client=await this.pool.connect();
+    try{
+      await client.query('begin');
+      // Potential defeat needs the resident row first, before the gear and dungeon rows.
+      if(before.revision===0||before.health<=baseDamage){
+        const {rows}=await client.query('select position from ih2.players where id=$1 for update',[playerId]);
+        if(rows[0]?.position?.room!==position.room)throw new Error('The resident already left the dungeon room.');
+      }
+      const protection=await applyDungeonArmorHit(client,playerId,baseDamage);
+      const defeated=before.health<=protection.damage;
+      const health=defeated?maxHealth:before.health-protection.damage;
+      const progress=lowerProgressSchema.parse({...before,health,revision:before.revision+1});
+      await this.saveProgress(client,playerId,before,progress);
+      if(defeated){
+        const moved=await client.query('update ih2.players set position=$2,updated_at=now() where id=$1',[playerId,landing]);
+        if(moved.rowCount!==1)throw new Error('Missing resident checkpoint.');
+      }
+      await client.query('commit');
+      return {progress,defeated,...protection};
+    }catch(error){
+      await client.query('rollback');
+      throw error;
+    }finally{client.release();}
+  }
+
   async advance(playerId:string, before:LowerProgress, patch:Partial<LowerProgress>, options:{
     position?:TownPosition;
     claim?:{kind:LowerClaim;at:number};
@@ -54,10 +87,7 @@ export class LowerWorksStore {
         await client.query('rollback');
         return null;
       }
-      const result=before.revision===0
-        ? await client.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2) on conflict do nothing',[playerId,next])
-        : await client.query("update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1 and (progress->>'revision')::int=$3",[playerId,next,before.revision]);
-      if(result.rowCount!==1)throw new Error('The saved dungeon progress changed. Retry with the current view.');
+      await this.saveProgress(client,playerId,before,next);
       await client.query('commit');
       return {progress:next,practice};
     }catch(error){

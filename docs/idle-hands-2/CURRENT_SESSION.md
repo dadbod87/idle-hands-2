@@ -1,3 +1,7 @@
+# November 30 — field armor condition prototype
+
+Use `feat/field-armor-repair-pilot` and the [armor handoff](handoffs/2026-11-30-field-armor-pilot.md). Connected practice has per-vest condition, forge repair and replacement, and a free loan exchange. Keep it separate while the exact expedition checks run. First-player pricing and lifetime balance, full connected validation, and hosted acceptance remain open. Saved previews and databases stay stopped.
+
 # November 30 — earned attributes prototype
 
 Use `feat/earned-training-pilot` and the [training handoff](handoffs/2026-11-30-earned-training.md) after the expedition review. Connected Strength and Dexterity can be earned and reassigned at the workshop bench. Intelligence, Mana and armor condition stay in design. Keep the saved previews and databases stopped, and batch validation through the existing acceptance queue.

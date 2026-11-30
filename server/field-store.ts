@@ -1,9 +1,10 @@
 import type {Pool,PoolClient} from 'pg';
 import {z} from 'zod';
+import {armorCondition,armorMaterialCost} from '../src/game/armor-condition.ts';
 import {isTrainingAction,trainingHealth,trainingPoints} from '../src/game/adventurer-attributes.ts';
-import {loadWorkshop} from '../src/game/live-workshop.ts';
+import {isCurrentWorkshop,loadWorkshop,type WorkshopState} from '../src/game/live-workshop.ts';
 import {lowerProgressSchema} from '../src/game/lower-pumpworks.ts';
-import {applyPumpworks,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
+import {applyPumpworks,MAX_FIELD_REVISION,equippedArmor,fieldArmor,resolveArmorContact,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
 import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
 import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {practiceGain} from '../src/game/weapon-practice.ts';
@@ -24,7 +25,7 @@ export async function recordDungeonPractice(
  const state=await lockedFieldState(db,id);
  if(!state||equippedFieldWeapon(state)!==weapon)throw new FieldWriteConflict();
  const before=state.weaponPractice?.[weapon]??0;
- const marks=state.revision>=100_000?before:practiceGain(before,action);
+ const marks=state.revision>=MAX_FIELD_REVISION?before:practiceGain(before,action);
  if(marks>before){
   const next=pumpworksRecordSchema.parse({
    ...state,revision:state.revision+1,weaponPractice:{...state.weaponPractice,[weapon]:marks},
@@ -36,10 +37,24 @@ export async function recordDungeonPractice(
 
 export async function consumeDungeonOatcake(db:PoolClient,id:string){
  const state=await lockedFieldState(db,id);
- if(!state||state.satchel!=='carried'||state.oatcake!=='packed'||state.revision>=100_000)return false;
+ if(!state||state.satchel!=='carried'||state.oatcake!=='packed'||state.revision>=MAX_FIELD_REVISION)return false;
  const next=pumpworksRecordSchema.parse({...state,revision:state.revision+1,oatcake:'used'});
  await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,next]);
  return true;
+}
+
+export async function applyDungeonArmorHit(db:PoolClient,id:string,baseDamage:number){
+ const before=await lockedFieldState(db,id);
+ if(!before)return {damage:baseDamage,armor:0,condition:null,changed:false};
+ const contact=resolveArmorContact(before,baseDamage);
+ // At the existing field-save ceiling, damage still settles even though gear cannot take another revision.
+ const changed=before.revision<MAX_FIELD_REVISION&&contact.conditions!==before.armorCondition;
+ const after=changed?pumpworksRecordSchema.parse({
+  ...before,revision:before.revision+1,armorCondition:contact.conditions,
+ }):before;
+ if(changed)await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,after]);
+ const equipped=equippedArmor(after);
+ return {damage:contact.damage,armor:fieldArmor(after),condition:equipped?armorCondition(after.armorCondition,equipped):null,changed};
 }
 
 // A confirmed result and its receipt occupy the same row. Ordinary town inventory
@@ -64,12 +79,14 @@ export class FieldStore {
 
  async apply(id:string,current:FieldRecord,action:PumpworksAction,place:PumpworksPlace,now:number,receipt?:Omit<FieldReceipt,'message'>){
   const training=isTrainingAction(action);
-  const initial=training?null:applyPumpworks(current.state,action,place,now);
+  const cost=armorMaterialCost(action);
+  const initial=training?null:applyPumpworks(current.state,action,place,now,{wear:true});
   if(initial&&!initial.ok)return initial;
-  const client=training||initial?.returnToBed?await this.pool.connect():null;
+  const client=training||cost||initial?.returnToBed?await this.pool.connect():null;
   const db=client??this.pool;
   try{
    let earnedTraining=0;
+   let paidWorkshop:WorkshopState|undefined;
    if(client){
     await client.query('begin');
     // All mutations which also need the resident row take that lock first.
@@ -77,13 +94,28 @@ export class FieldStore {
     const resident=rows[0];
     const requiredRoom=training?'workshop':'pumpworks';
     if(resident?.position?.room!==requiredRoom)throw new FieldWriteConflict();
-    if(training){
+    if(training||cost){
      const workshop=loadWorkshop(resident.workshop,now);
      if(workshop.recovered)throw new FieldWriteConflict();
-     earnedTraining=trainingPoints(current.state.reported,workshop.state.commission.completedAt!==null);
+     if(training)earnedTraining=trainingPoints(current.state.reported,workshop.state.commission.completedAt!==null);
+     if(cost){
+      const state=workshop.state;
+      if(state.inventory.scrap<cost.scrap||state.inventory.supplies<cost.supplies||
+        state.revision>=1_000_000||now<state.observedAt){
+       await client.query('rollback');
+       return {ok:false as const,message:'Check that you have the quoted materials.'};
+      }
+      state.inventory.scrap-=cost.scrap;
+      state.inventory.supplies-=cost.supplies;
+      state.revision++;
+      state.observedAt=now;
+      state.lastMessage='Materials used at the field forge.';
+      if(!isCurrentWorkshop(state))throw new FieldWriteConflict();
+      paidWorkshop=state;
+     }
     }
    }
-   const applied=initial??applyPumpworks(current.state,action,place,now,earnedTraining);
+   const applied=initial??applyPumpworks(current.state,action,place,now,{earnedTraining,wear:true});
    if(!applied.ok){
     if(client)await client.query('rollback');
     return applied;
@@ -96,6 +128,10 @@ export class FieldStore {
     :'insert into ih2.field_outings(player_id,state,receipts) values($1,$2,$3) on conflict do nothing';
    const values=[id,encoded,JSON.stringify(receipts),...(current.saved?[current.state.revision]:[])];
    if(!(await db.query(save,values)).rowCount)throw new FieldWriteConflict();
+   if(client&&paidWorkshop){
+    if(!(await client.query('update ih2.players set workshop=$2,updated_at=now() where id=$1',[id,paidWorkshop])).rowCount)
+     throw new FieldWriteConflict();
+   }
    if(client&&applied.returnToBed){
     if(!(await client.query('update ih2.players set position=$2,updated_at=now() where id=$1',[id,FIRST_AID_CHECKPOINT])).rowCount)
      throw new FieldWriteConflict();

@@ -630,6 +630,7 @@ const pumpworks=createPumpworks({
   position:session.position,
  }),
  equipment:()=>workshop.showFieldGear(),
+ lowerArmorCondition:()=>isLowerRoom(session.room)&&town?.depthsView?.room===session.room?town.depthsView.armorCondition:undefined,
  look:()=>({rig:scene.residentId,headwear:scene.headwear}),
  reward:()=>music.cue('craft'),
  forgeReminder:ready=>{forgeJournalReady=ready;paintJournalReady();},

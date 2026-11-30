@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {armorConditionSchema} from './armor-condition.ts';
 import {MAX_FIELD_HEALTH} from './adventurer-attributes.ts';
 import {FIELD_HEALTH} from './pumpworks.ts';
 import {FIELD_WEAPON_IDS, FIELD_WEAPONS, BOW_STILL_RADIUS} from './field-weapons.ts';
@@ -90,6 +91,7 @@ export const lowerViewSchema=z.object({
   room:z.enum(LOWER_ROOMS).nullable(),encounter:z.uuid().nullable(),turn:z.number().int().positive(),
   progress:lowerProgressSchema,maxHealth:z.number().int().min(FIELD_HEALTH).max(MAX_FIELD_HEALTH).optional(),weapon:z.enum(FIELD_WEAPON_IDS).nullable(),armor:z.number().int().min(0).max(8),
   oatcake:z.boolean(),
+  armorCondition:armorConditionSchema.shape.padded.unwrap().or(armorConditionSchema.shape.riveted.unwrap()).optional(),
   enemy:z.object({
     id:enemyId,position:point,phase:z.enum(['chase','windup','opening']),
     health:z.number().int().min(1).max(COLLECTOR_HEALTH),maxHealth:z.number().int().min(1).max(COLLECTOR_HEALTH),

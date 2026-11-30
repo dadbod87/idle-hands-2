@@ -21,6 +21,8 @@ const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;pla
  rest:{id:'pumpworks-bench',place:'bench'},rematch:{id:'pumpworks-bench',place:'bench'},
  wake:{id:'pumpworks-bench',place:'bed'},recover:{id:'pumpworks-cache',place:'cache'},'replace-satchel':{id:'pumpworks-bench',place:'bench'},
  report:{id:'pumpworks-report',place:'desk'},
+ 'exchange-padded':{id:'pumpworks-locker',place:'locker'},
+ 'repair-riveted':{id:FORGE_STOP.id,place:'forge'},'replace-riveted':{id:FORGE_STOP.id,place:'forge'},
  'start-forge':{id:FORGE_STOP.id,place:'forge'},'collect-forge':{id:FORGE_STOP.id,place:'forge'},
  'start-stamp':{id:FORGE_STOP.id,place:'forge'},'collect-stamp':{id:FORGE_STOP.id,place:'forge'},
 };

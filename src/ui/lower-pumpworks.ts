@@ -1,3 +1,4 @@
+import {armorConditionLabel} from '../game/armor-condition.ts';
 import {LOWER_ENEMIES, type LowerClaim, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
 import {FIELD_HEALTH, OATCAKE_HEAL} from '../game/pumpworks.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
@@ -25,6 +26,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       <div class="pump-health">
         <label><span></span><progress max="${FIELD_HEALTH}" value="${FIELD_HEALTH}"></progress></label>
       </div>
+      <span class="pump-condition" hidden></span>
       <progress class="pump-enemy-meter" hidden></progress>
     </div>
     <div class="pump-action-row">
@@ -35,6 +37,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   const status=root.querySelector<HTMLElement>('.pump-control-status')!;
   const health=root.querySelector<HTMLElement>('.pump-health span')!;
   const meter=root.querySelector<HTMLProgressElement>('.pump-health progress')!;
+  const conditionLabel=root.querySelector<HTMLElement>('.pump-condition')!;
   const enemyMeter=root.querySelector<HTMLProgressElement>('.pump-enemy-meter')!;
   const [strike,brace,oatcake]=root.querySelectorAll<HTMLButtonElement>('button');
   for(const action of [strike,brace,oatcake])allowSecondaryTouch(action);
@@ -71,6 +74,10 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const current=active?.progress.health,maxHealth=active?.maxHealth??FIELD_HEALTH;
     say(health,current==null?'Health —':'Health '+current+' / '+maxHealth);
     if(meter.max!==maxHealth)meter.max=maxHealth;
+    const condition=active?.armorCondition?armorConditionLabel(active.armorCondition):null;
+    const armorNote=condition==='Broken'?'Vest broken · Armor 0':condition==='Worn'?'Armor '+active!.armor+' · Worn':'';
+    conditionLabel.hidden=!armorNote;
+    say(conditionLabel,armorNote);
     if(current==null)meter.removeAttribute('value');else if(meter.value!==current)meter.value=current;
     if(root.dataset.phase!==(phase??'safe'))root.dataset.phase=phase??'safe';
     const enemy=active?.enemy;

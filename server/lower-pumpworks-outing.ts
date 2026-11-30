@@ -1,6 +1,7 @@
+import {armorCondition,type ArmorCondition} from '../src/game/armor-condition.ts';
 import {trainingHealth,weaponRecovery,type TrainingAllocation} from '../src/game/adventurer-attributes.ts';
 import {randomUUID} from 'node:crypto';
-import {equippedArmor, OATCAKE_HEAL} from '../src/game/pumpworks.ts';
+import {equippedArmor, fieldArmor, OATCAKE_HEAL} from '../src/game/pumpworks.ts';
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
 import {COLLECTOR_BELL, DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import {advanceLowerEnemy, clearedField, distance, enemiesIn, insideTerritory, LOWER_ENEMIES, LOWER_LOOT,
@@ -15,7 +16,7 @@ import type {LowerWorksStore} from './lower-pumpworks-store.ts';
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
-  weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean; training?:TrainingAllocation;
+  weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean; armorCondition?:ArmorCondition; training?:TrainingAllocation;
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
   impact:LowerView['impact']; returnTo:Point|null; last?:Attempt;
@@ -44,10 +45,10 @@ export class LowerWorksOuting {
     const previous=this.outings.get(playerId);
     if(previous?.room===room)return previous;
     const gear=(await this.gear.read(playerId)).state;
-    const weapon=equippedFieldWeapon(gear);
+    const weapon=equippedFieldWeapon(gear),armor=equippedArmor(gear);
     const outing:Outing={
       progress:previous?.progress??await this.store.load(playerId),room,at:now,sentAt:-Infinity,
-      weapon,armor:equippedArmor(gear)?1:0,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
+      weapon,armor:fieldArmor(gear),armorCondition:armor?armorCondition(gear.armorCondition,armor):undefined,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
       oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
       enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,draw:null,drawResult:null,impact:null,returnTo:null,
       challenge:{token:randomUUID(),status:'available'},
@@ -61,6 +62,7 @@ export class LowerWorksOuting {
     return {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
       room:outing.room,progress:outing.progress,maxHealth:trainingHealth(outing.training),weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
+      ...(outing.armorCondition?{armorCondition:outing.armorCondition}:{}),
       ...(strikeCue?{strikeCue}:{}),
       ...(outing.room===LOWER_ROOMS[1]&&outing.progress.collectorClaim?{collectorChallenge:{...outing.challenge}}:{}),
       encounter:outing.encounter,turn:outing.turn,collectorCounterUsed:outing.enemy?.id==='collector'&&outing.counterUsed,drawUntil:outing.draw?.until??null,
@@ -158,15 +160,17 @@ export class LowerWorksOuting {
       const hit=warningHits(feet,warning,config.radius)&&clearSegment(room,warning.from,feet,LOWER_WORLDS[room]);
       // A brace absorbs a charge. The pressure ring rewards actually leaving its radius.
       if(hit&&(outing.braceUntil<=now||warning.kind==='pressure')){
-        const left=outing.progress.health-Math.max(1,config.damage-outing.armor);
+        const wake={room:LOWER_ROOMS[0],position:START};
+        const hit=await this.store.takeDamage(playerId,outing.progress,config.damage,trainingHealth(outing.training),position,wake);
         outing.draw=null;
-        if(left<=0){
-          const wake={room:LOWER_ROOMS[0],position:START};
-          outing.progress=(await this.store.advance(playerId,outing.progress,{health:trainingHealth(outing.training)},{position:wake}))!.progress;
+        outing.progress=hit.progress;
+        outing.armor=hit.armor;
+        outing.armorCondition=hit.condition??undefined;
+        if(hit.changed)this.fieldChanged(playerId);
+        if(hit.defeated){
           this.end(outing);outing.room=LOWER_ROOMS[0];outing.returnTo=START;
           return outing;
         }
-        outing.progress=(await this.store.advance(playerId,outing.progress,{health:left}))!.progress;
         outing.impact={kind:'damage',point:feet,until:now+430};
       }else if(hit){
         outing.impact={kind:'blocked',point:feet,until:now+430};

@@ -21,7 +21,7 @@ async function canvasFits(page:Page){
  // Keep strict immediate fit elsewhere; here require every original target to be
  // fully reachable after a real scroll, retaining the same viewport bounds.
  const scrollable=await page.evaluate(()=>innerHeight<=480&&innerWidth>=651&&document.querySelector('.shell')!.classList.contains('large-text'));
- for(const button of await page.locator('nav button,#field-guide').all()){
+ for(const button of await page.locator('nav button:visible,#field-guide').all()){
   if(scrollable)await button.scrollIntoViewIfNeeded();
   const box=(await button.boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(44);

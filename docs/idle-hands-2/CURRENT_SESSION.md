@@ -1,3 +1,7 @@
+# November 30 — Nearby chat
+
+Use `feat/nearby-town-chat` and the [chat handoff](handoffs/2026-11-30-nearby-chat.md). Fictional connected residents within earshot have optional world speech and a separate timestamped chat journal. Work remains in the review branches. Keep the saved previews and databases stopped.
+
 # November 30 — Cider court canopy
 
 Use `feat/valley-court-canopy` and the [canopy handoff](handoffs/2026-11-30-valley-court-canopy.md). This adds a shared orchard improvement and a direct Journal route back to an established graft. Keep it downstream of the field and orchard review and batch validation with the existing acceptance queue. Saved practice services stay stopped.

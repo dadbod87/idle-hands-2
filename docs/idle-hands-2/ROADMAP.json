@@ -4060,6 +4060,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-valley-court-canopy.md"],
       "progress_note": "The source candidate adds the shared canopy, scoped updates, and Journal shortcut. First-player pacing and exact hosted acceptance remain due."
+    },
+    {
+      "id": "IH2-211",
+      "title": "Playtest nearby speech and a timestamped chat journal",
+      "status": "queued",
+      "owner_branch": "feat/nearby-town-chat",
+      "depends_on": ["IH2-210"],
+      "goal": "Let nearby fictional residents talk while exploring the square, Mossbank or Hidden Valley.",
+      "acceptance": [
+        "Resolve sender and nearby audience on the service and keep other rooms and disconnected residents outside the delivery.",
+        "Show typed speech and a separate timestamped journal on a phone, retry a dropped response once and verify the original audience after refresh.",
+        "Retain standard browser groups and obtain complete exact source acceptance before release."
+      ],
+      "exclusions": [
+        "No hosted chat, real accounts, private messages, party scopes or message monitoring."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-nearby-chat.md"],
+      "progress_note": "The bounded local practice candidate delivers literal public speech nearby and preserves only recent entries each recipient heard. Device review and real social operations remain open."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

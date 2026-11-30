@@ -7,6 +7,7 @@ import type {SharedFieldInput,SharedFieldReply,SharedFieldView} from '../game/sh
 import {sewingJob,tailoringSchema,type Tailoring,type TailoringAction} from '../game/tailoring.ts';
 import type {SurveyAction} from '../game/mossbank.ts';
 import {inkmintSchema,type Inkmint} from '../game/nursery-inkmint.ts';
+import {CHAT_HISTORY_LIMIT,nearbyChatMessageSchema,type ChatInput,type NearbyMessage} from '../game/nearby-chat.ts';
 import {activeWave} from '../game/town-wave.ts';
 import type {TownHeadwear} from '../game/earned-headwear.ts';
 import {glasshousePlantSchema,type GlasshousePlant} from '../game/glasshouse-plants.ts';
@@ -30,9 +31,9 @@ import type {RemoteWorkshopAdapter} from './workshop.ts';
 export type TownPosition={room:Room;position:Point;homePlotId?:string;districtId?:string};
 export type TownPlot={id:string;ownerId:string|null;ownerName?:string;tier?:number;level:1|2;placements:HomeLayout['placements'];workroomPlacements:HomeLayout['workroomPlacements'];pennantOwned?:boolean;letterboxMotif?:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true};
 export type TownLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
-export type TownSnapshot={sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
+export type TownSnapshot={nearbyChat?:true;sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
 export type TownCommand=Record<string,unknown>&{kind:string;id?:string;expectedRevision?:number};
-export type TownHooks={onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onField?:(view:SharedFieldView)=>void;onDepths?:(view:LowerView)=>void;onConnection?:(state:string)=>void};
+export type TownHooks={onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onField?:(view:SharedFieldView)=>void;onDepths?:(view:LowerView)=>void;onConnection?:(state:string)=>void};
 type CommandOutcome={snapshot:TownSnapshot;message:string;ok:boolean;replayed:boolean;command:TownCommand;playerId:string;collection?:CollectionGrant};
 type Provenance={generation:number;epoch:number;playerId?:string;positionEpoch?:number};
 type TownRequestError=Error&{definite?:boolean;staleBoot?:boolean};
@@ -370,15 +371,51 @@ export class TownClient {
   }
   return data;
  }
+ private chatIdentity(data:{playerId?:string;serverInstance?:string},playerId:string,service:string){
+  if(data.playerId!==playerId||data.serverInstance!==service||
+     this.snapshot?.playerId!==playerId||marker(this.snapshot)!==service)throw this.staleBoot();
+ }
+ async nearbyHistory(){
+  const snapshot=this.snapshot,service=marker(snapshot);
+  if(!snapshot?.nearbyChat||!service)return [];
+  const {data}=await this.request('chat');
+  this.chatIdentity(data,snapshot.playerId,service);
+  if(!Array.isArray(data.messages)||data.messages.length>CHAT_HISTORY_LIMIT)
+   throw new Error('Nearby chat history could not be read.');
+  return data.messages.map((message:unknown)=>nearbyChatMessageSchema.parse(message)) as NearbyMessage[];
+ }
+ async sendNearby(input:ChatInput){
+  const snapshot=this.snapshot,service=marker(snapshot),generation=this.generation;
+  if(!snapshot?.nearbyChat||!service||input.serverInstance!==service)
+   throw Object.assign(new Error('The town changed. This draft was left unsent.'),{definite:true});
+  const send=()=>this.request('chat',input,generation).then(({data})=>{
+   this.chatIdentity(data,snapshot.playerId,service);
+   const accepted=nearbyChatMessageSchema.parse(data.entry);
+   if(accepted.senderId!==snapshot.playerId||accepted.id!==input.id||accepted.room!==input.room||accepted.text!==input.text)
+    throw new Error('That chat reply could not be confirmed.');
+   return accepted;
+  });
+  try{return await send();}
+  catch(error){
+   if((error as TownRequestError).definite||generation!==this.generation||marker(this.snapshot)!==service)throw error;
+   return send();
+  }
+ }
  async wave(){const {data}=await this.request('wave',{});if(!activeWave(data.waveUntil,this.serverNow()))throw new Error('The wave has already passed.');return data.waveUntil;}
  async logout(){this.changeIdentity();await this.request('logout',{});this.close();this.snapshot=null;this.pending=null;}
  close(){this.closed=true;this.changeIdentity();}
- connect(){this.cancelPublicRefresh();this.cancelStreamRetry();this.events?.close();this.events=null;if(this.closed||document.hidden)return;const generation=this.generation,epoch=this.bootEpoch;const source=new EventSource('/api/town/events?schema='+TOWN_SCHEMA,{withCredentials:true});this.events=source;const current=()=>generation===this.generation&&epoch===this.bootEpoch&&this.events===source;const reload=()=>{if(current())this.refreshFromEvent();};source.onopen=()=>{if(!current())return;this.cancelStreamRetry(true);if(!this.pending)this.notify('Connected · practice town');this.refreshFromEvent(true);};source.onerror=()=>{if(!current())return;if(!this.pending)this.notify('Connection interrupted. Reconnecting; changes require server confirmation.');if(source.readyState===2){this.cancelPublicRefresh();source.close();this.events=null;this.retryClosedStream(generation,epoch);}};source.addEventListener('invalidate',reload);source.addEventListener('snapshot',event=>{if(!current())return;try{const data=JSON.parse((event as MessageEvent).data);this.accept(data.snapshot??data,{generation,epoch,playerId:this.snapshot?.playerId});}catch{reload();}});source.addEventListener('field',event=>{
+ connect(){this.cancelPublicRefresh();this.cancelStreamRetry();this.events?.close();this.events=null;if(this.closed||document.hidden)return;const generation=this.generation,epoch=this.bootEpoch;const source=new EventSource('/api/town/events?schema='+TOWN_SCHEMA,{withCredentials:true});this.events=source;const current=()=>generation===this.generation&&epoch===this.bootEpoch&&this.events===source;const reload=()=>{if(current())this.refreshFromEvent();};source.onopen=()=>{if(!current())return;this.cancelStreamRetry(true);if(!this.pending)this.notify('Connected · practice town');this.refreshFromEvent(true);this.hooks.onChatReconnect?.();};source.onerror=()=>{if(!current())return;if(!this.pending)this.notify('Connection interrupted. Reconnecting; changes require server confirmation.');if(source.readyState===2){this.cancelPublicRefresh();source.close();this.events=null;this.retryClosedStream(generation,epoch);}};source.addEventListener('invalidate',reload);source.addEventListener('snapshot',event=>{if(!current())return;try{const data=JSON.parse((event as MessageEvent).data);this.accept(data.snapshot??data,{generation,epoch,playerId:this.snapshot?.playerId});}catch{reload();}});source.addEventListener('field',event=>{
   if(!current()||!this.snapshot?.sharedPumpworks)return;
   try{this.acceptField(JSON.parse((event as MessageEvent).data));}catch{/* A later authoritative view will replace it. */}
  });source.addEventListener('depths',event=>{
   if(!current()||!this.snapshot?.sharedPumpworks)return;
   try{this.acceptDepths(JSON.parse((event as MessageEvent).data));}catch{/* A later authoritative view will replace it. */}
+ });source.addEventListener('nearby-chat',event=>{
+  if(!current()||!this.snapshot?.nearbyChat)return;
+  try{
+   const parsed=nearbyChatMessageSchema.safeParse(JSON.parse((event as MessageEvent).data));
+   if(parsed.success)this.hooks.onNearbyChat?.(parsed.data);
+  }catch{/* The chat panel can fetch the bounded journal when opened. */}
  });source.addEventListener('presence',event=>{if(!current())return;try{this.hooks.onPresence?.(JSON.parse((event as MessageEvent).data));}catch{/* Next presence update replaces this one. */}});}
  subscribe(listener:(snapshot:TownSnapshot)=>void){
   this.listeners.add(listener);

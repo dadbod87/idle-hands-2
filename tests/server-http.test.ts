@@ -97,6 +97,56 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
   assert.equal((await post('movement',{room:'workshop',position:{x:9,y:11}},a.cookie)).status,409);
   await move(a.cookie,{room:'square',position:{x:20,y:22}});await move(a.cookie,{room:'workshop',position:{x:9,y:11}});assert.equal((await snapshot(a.cookie)).position.room,'workshop');assert.equal(app.metrics.positionCheckpoints,1);
  });
+ await t.test('Nearby chat delivers and recovers a receipt only for the original authenticated audience',async()=>{
+  const subscribe=async(cookie:string)=>{
+   const abort=new AbortController(),frames:string[]=[];
+   const response=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:abort.signal});
+   assert.equal(response.status,200);
+   void response.body?.pipeTo(new WritableStream({write(bytes){frames.push(new TextDecoder().decode(bytes));}})).catch(()=>{});
+   return {abort,frames};
+  };
+  // Casey starts in the workshop even though all three have valid sessions.
+  await app.store.ensurePlayer('casey','Casey');
+  await app.store.savePosition('casey',{room:'workshop',position:{x:9,y:11}});
+  const [author,listener,away]=await Promise.all([login(),login('bea'),login('casey')]);
+  const [a,b,c]=await Promise.all([author,listener,away].map(actor=>subscribe(actor.cookie)));
+  const history=async(cookie:string)=>{
+   const response=await fetch(base+'/api/town/chat',{headers:{Cookie:cookie}});
+   assert.equal(response.status,200);
+   return (await response.json()).messages;
+  };
+  try{
+   const input={id:crypto.randomUUID(),room:'square',text:'Bring a spare clipboard <please>.',serverInstance:author.snapshot.serverInstance};
+   assert.equal((await post('chat',input)).status,401);
+   assert.equal((await post('chat',{...input,senderName:'A different resident'},author.cookie)).status,400);
+   assert.equal((await post('chat',{...input,serverInstance:crypto.randomUUID()},author.cookie)).status,409);
+   assert.equal((await post('chat',input,away.cookie)).status,409);
+   const before=app.metrics.snapshots;
+   const sent=await post('chat',input,author.cookie);
+   assert.equal(sent.status,200);
+   const {entry}=await sent.json();
+   assert.equal(entry.senderName,'Aster');
+   assert.equal(entry.text,input.text);
+   const repeat=await post('chat',input,author.cookie);
+   assert.deepEqual((await repeat.json()).entry,entry);
+   assert.equal((await post('chat',{...input,text:'Different words'},author.cookie)).status,409);
+   assert.deepEqual(await history(author.cookie),[entry]);
+   assert.deepEqual(await history(listener.cookie),[entry]);
+   assert.deepEqual(await history(away.cookie),[]);
+   assert.equal(app.metrics.snapshots,before);
+   for(let count=0;count<20&&!b.frames.join('').includes('event: nearby-chat');count++)
+    await new Promise(resolve=>setTimeout(resolve,20));
+   assert.equal(b.frames.join('').split('event: nearby-chat').length,2);
+   assert.equal(c.frames.join('').includes('event: nearby-chat'),false);
+   assert.ok((await post('logout',{},listener.cookie)).ok);
+   b.abort.abort();
+   clock+=3000;
+   assert.ok((await post('chat',{...input,id:crypto.randomUUID(),text:'While Bea is away'},author.cookie)).ok);
+   assert.deepEqual(await history(listener.cookie),[entry]);
+   clock+=30*60_000;
+   assert.deepEqual(await history(listener.cookie),[]);
+  }finally{for(const stream of [a,b,c])stream.abort.abort();}
+ });
  await t.test('movement and command rate limits bound repeated input without changing progress',async()=>{
   const a=await login(),before=await snapshot(a.cookie);for(let n=0;n<10;n++)assert.equal((await post('movement',before.position,a.cookie)).status,200);assert.equal((await post('movement',before.position,a.cookie)).status,429);
   for(let n=0;n<30;n++)assert.equal((await post('command',{kind:'claim',id:'rate-'+n,expectedRevision:0},a.cookie)).status,200);assert.equal((await post('command',{kind:'claim',id:'rate-over',expectedRevision:0},a.cookie)).status,429);assert.deepEqual((await snapshot(a.cookie)).workshop,before.workshop);clock+=61000;assert.equal((await post('movement',before.position,a.cookie)).status,200);

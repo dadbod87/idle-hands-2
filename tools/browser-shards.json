@@ -84,6 +84,7 @@
     "housing-plan-preview.spec.ts",
     "housing-study.spec.ts",
     "movement-backpressure.spec.ts",
+    "nearby-chat.spec.ts",
     "orchard-picking-study.spec.ts",
     "personal-tools.spec.ts",
     "place-music.spec.ts",

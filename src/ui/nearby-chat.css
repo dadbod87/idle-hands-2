@@ -1,0 +1,22 @@
+#nearby-chat-toggle[hidden]{display:none}
+#nearby-chat-toggle{flex:none;white-space:nowrap}
+.nearby-chat{display:grid;gap:.6rem;min-width:0}
+.nearby-chat p{margin:0}
+.chat-audience{font-size:.94rem}
+.chat-history{margin:0;padding:.4rem .7rem;list-style:none;min-block-size:4rem;max-block-size:min(14rem,33dvh);overflow:auto;overscroll-behavior:contain;border:1px solid #a89e83;border-radius:4px;background:#fff8e8}
+.chat-history li{padding:.46rem 0;overflow-wrap:anywhere}
+.chat-history li+li{border-top:1px solid #ddd1b7}
+.chat-meta{display:flex;align-items:baseline;gap:.15rem .55rem;flex-wrap:wrap;color:#35493d;font-size:.78rem}
+.chat-meta strong{color:#28362e;font-size:.92rem}
+.chat-settings{display:flex;align-items:center;gap:.35rem;min-height:2.3rem}
+.chat-settings input{width:1.2rem;height:1.2rem;accent-color:#45624e}
+.chat-composer{display:flex;flex-wrap:wrap;gap:.45rem}
+.chat-composer input{flex:3 1 11rem;min-width:0;max-width:100%;min-height:44px;padding:.5rem;color:#23342b;background:#fffaf0;border:1px solid #506050;border-radius:4px;font:inherit}
+.chat-composer button{flex:1 0 auto;min-height:44px}
+.chat-status{min-block-size:1.4em;font-size:.9rem;overflow-wrap:anywhere}
+.chat-activity{justify-self:start;min-height:44px}
+@media(max-width:400px){
+ .town-mode header:has(#nearby-chat-toggle:not([hidden])) .brand-mark{display:none}
+ .town-mode header:has(#nearby-chat-toggle:not([hidden])){gap:6px;padding-inline:8px}
+ #nearby-chat-toggle{min-height:44px;padding-inline:8px}
+}

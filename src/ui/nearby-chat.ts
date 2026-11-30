@@ -1,0 +1,213 @@
+import {
+ CHAT_BUBBLE_MS,CHAT_HISTORY_LIMIT,CHAT_HISTORY_MS,CHAT_MAX_LENGTH,chatInputSchema,chatRoom,
+ type ChatInput,type NearbyMessage,
+} from '../game/nearby-chat.ts';
+import type {TownClient} from './town-client.ts';
+
+type ChatHost={
+ open:()=>void;
+ body:HTMLElement;
+ room:()=>string;
+ ready:()=>boolean;
+ activity:()=>void;
+};
+const ROOM_NAMES={square:'Town square',mossbank:'Mossbank', 'hidden-valley':'Hidden Valley'};
+const dateFormat=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',second:'2-digit'});
+function element<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string,className?:string){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ if(className)node.className=className;
+ return node;
+}
+
+export class NearbyChatView {
+ private identity='';
+ private entries:NearbyMessage[]=[];
+ private bubbles=new Map<string,NearbyMessage>();
+ private view?:{root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
+ private hiddenSpeech=false;
+ private draft='';
+ private retry?:{input:ChatInput;until:number};
+ private loading?:Promise<void>;
+ private sending=false;
+ constructor(private client:TownClient,private host:ChatHost){}
+
+ sync(){
+  const snapshot=this.client.snapshot;
+  const current=snapshot?.nearbyChat&&snapshot.serverInstance?snapshot.playerId+':'+snapshot.serverInstance:'';
+  if(current!==this.identity){
+   if(this.view?.root.isConnected)this.view.root.replaceChildren(element('p','The practice session changed. Reopen Chat.'));
+   this.identity=current;
+   this.entries=[];
+   this.bubbles.clear();
+   this.draft='';
+   this.retry=undefined;
+   this.view=undefined;
+   this.loading=undefined;
+   this.sending=false;
+   this.hiddenSpeech=false;
+  }
+ }
+ enabled(){this.sync();return !!this.identity;}
+ liveSpeech(){
+  this.sync();
+  const room=this.host.room(),now=this.client.serverNow();
+  if(this.hiddenSpeech||!this.bubbles.size||!chatRoom(room))return [];
+  for(const [id,entry] of this.bubbles)if(entry.room!==room||entry.sentAt+CHAT_BUBBLE_MS<=now)this.bubbles.delete(id);
+  return [...this.bubbles.values()].sort((a,b)=>b.sequence-a.sequence).slice(0,3);
+ }
+ receive(entry:NearbyMessage){
+  this.sync();
+  if(!this.identity||this.entries.some(candidate=>candidate.sequence===entry.sequence))return;
+  this.merge([entry]);
+  this.confirm(entry);
+  if(entry.room===this.host.room()&&entry.sentAt+CHAT_BUBBLE_MS>this.client.serverNow())this.bubbles.set(entry.senderId,entry);
+  this.paint();
+ }
+ private merge(messages:NearbyMessage[]){
+  const history=new Map(this.entries.map(entry=>[entry.sequence,entry]));
+  for(const entry of messages)history.set(entry.sequence,entry);
+  const cutoff=this.client.serverNow()-CHAT_HISTORY_MS;
+  this.entries=[...history.values()].filter(entry=>entry.sentAt>cutoff)
+   .sort((a,b)=>a.sequence-b.sequence).slice(-CHAT_HISTORY_LIMIT);
+ }
+ private confirm(entry:NearbyMessage){
+  if(entry.senderId!==this.client.snapshot?.playerId||entry.id!==this.retry?.input.id)return;
+  this.retry=undefined;
+  this.draft='';
+  if(this.view?.root.isConnected){
+   this.view.input.value='';
+   this.view.status.textContent='Posted in nearby chat.';
+  }
+ }
+ refresh(){
+  if(!this.enabled()||!this.view?.root.isConnected||this.loading)return;
+  const identity=this.identity;
+  const work=this.client.nearbyHistory().then(entries=>{
+   if(identity!==this.identity)return;
+   this.merge(entries);
+   for(const entry of entries)this.confirm(entry);
+   this.paint();
+  }).catch(()=>{
+   if(identity===this.identity&&this.view?.root.isConnected)
+    this.view.status.textContent='Couldn’t refresh the chat journal. Reopen Chat to try again.';
+  }).finally(()=>{if(this.loading===work)this.loading=undefined;});
+  this.loading=work;
+ }
+ show(){
+  if(!this.enabled())return;
+  this.host.open();
+  const root=element('section',undefined,'nearby-chat');
+  const audience=element('p',undefined,'chat-audience');
+  const list=element('ol',undefined,'chat-history');
+  list.setAttribute('aria-label','Recent nearby messages');
+  list.tabIndex=0;
+  const settings=element('label',undefined,'chat-settings');
+  const checkbox=element('input');
+  checkbox.type='checkbox';
+  checkbox.checked=this.hiddenSpeech;
+  checkbox.onchange=()=>{
+   this.hiddenSpeech=checkbox.checked;
+   this.bubbles.clear();
+  };
+  settings.append(checkbox,document.createTextNode(' Hide speech bubbles'));
+  const label=element('label','Say something nearby');
+  label.htmlFor='nearby-message';
+  const composer=element('div',undefined,'chat-composer');
+  const input=element('input');
+  input.id=label.htmlFor;
+  input.type='text';
+  input.maxLength=CHAT_MAX_LENGTH;
+  input.dir='auto';
+  input.value=this.draft;
+  input.placeholder='Message';
+  input.oninput=()=>{
+   this.draft=input.value;
+   if(this.retry&&this.retry.input.text!==this.draft.trim())this.retry=undefined;
+   this.paintControls();
+  };
+  input.onkeydown=event=>{
+   if(event.key!=='Enter'||event.isComposing)return;
+   event.preventDefault();
+   event.stopPropagation();
+   void this.post();
+  };
+  const send=element('button','Send','primary');
+  send.type='button';
+  send.onclick=()=>void this.post();
+  const status=element('p','', 'chat-status');
+  status.setAttribute('role','status');
+  composer.append(input,send);
+  const activity=element('button','Activity journal','chat-activity');
+  activity.type='button';
+  activity.onclick=this.host.activity;
+  root.append(audience,list,settings,label,composer,status,activity);
+  this.view={root,list,input,send,status,audience};
+  this.host.body.append(root);
+  this.paint();
+  this.refresh();
+ }
+ private paintControls(){
+  const view=this.view;
+  if(!view?.root.isConnected)return;
+  const room=this.host.room(),allowed=chatRoom(room);
+  view.audience.textContent=allowed?ROOM_NAMES[room]+' · Residents within earshot.':'You can talk in the town square, Mossbank or Hidden Valley.';
+  view.input.readOnly=this.sending;
+  view.send.disabled=this.sending||!allowed||!this.draft.trim()||!this.host.ready();
+  view.send.textContent=this.sending?'Sending…':this.retry?'Retry':'Send';
+ }
+ private paint(){
+  const view=this.view;
+  if(!view?.root.isConnected)return;
+  const pinned=view.list.scrollHeight-view.list.clientHeight-view.list.scrollTop<22;
+  const rows=this.entries.map(entry=>{
+   const row=element('li');
+   const label=element('div',undefined,'chat-meta');
+   const name=element('strong',entry.senderName);
+   name.dir='auto';
+   const stamp=element('time',dateFormat.format(entry.sentAt));
+   stamp.dateTime=new Date(entry.sentAt).toISOString();
+   const message=element('p',entry.text);
+   message.dir='auto';
+   label.append(name,stamp,element('span',ROOM_NAMES[entry.room]));
+   row.append(label,message);
+   return row;
+  });
+  view.list.replaceChildren(...(rows.length?rows:[element('li','No nearby messages yet.')]));
+  if(pinned)view.list.scrollTop=view.list.scrollHeight;
+  this.paintControls();
+ }
+ private async post(){
+  const view=this.view,room=this.host.room(),snapshot=this.client.snapshot;
+  if(this.sending||!view?.root.isConnected||!chatRoom(room)||!snapshot?.serverInstance||!this.host.ready())return;
+  const identity=this.identity,now=this.client.serverNow();
+  const raw=this.draft.trim();
+  if(!raw)return;
+  if(this.retry&&(this.retry.until<=now||this.retry.input.room!==room)){
+   const stillRecent=this.retry.until>now;
+   if(!stillRecent)this.retry=undefined;
+   view.status.textContent=stillRecent?'Return to the original room to retry that message.':'That retry expired. Read the journal before sending it again.';
+   this.paintControls();
+   this.refresh();
+   return;
+  }
+  const parsed=chatInputSchema.safeParse(this.retry?.input??{
+   id:crypto.randomUUID(),room,text:raw,serverInstance:snapshot.serverInstance,
+  });
+  if(!parsed.success){view.status.textContent='Write one line of up to '+CHAT_MAX_LENGTH+' characters.';return;}
+  this.retry??={input:parsed.data,until:now+60_000};
+  this.sending=true;
+  this.paintControls();
+  try{
+   const entry=await this.client.sendNearby(parsed.data);
+   if(identity===this.identity)this.receive(entry);
+  }catch(error){
+   if(identity!==this.identity||!this.retry)return;
+   const failure=error as Error&{definite?:boolean};
+   if(failure.definite)this.retry=undefined;
+   if(this.view?.root.isConnected)this.view.status.textContent=failure.definite?failure.message:'Delivery is uncertain. Retry this same message.';
+  }finally{
+   if(identity===this.identity){this.sending=false;this.paintControls();}
+  }
+ }
+}

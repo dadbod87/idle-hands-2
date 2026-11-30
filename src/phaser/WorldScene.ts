@@ -1,3 +1,4 @@
+import type {NearbyMessage} from '../game/nearby-chat.ts';
 import {LowerWorksArt} from './LowerWorksArt.ts';
 import {DEPTHS_HATCH, isFieldRoute, isLowerRoom} from '../game/lower-pumpworks-room.ts';
 import type {LowerView} from '../game/lower-pumpworks.ts';
@@ -214,6 +215,57 @@ export class WorldScene extends Phaser.Scene {
   private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:KerchiefLayer}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
+  nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
+  private speechLabels=new Map<string,{label:Phaser.GameObjects.Text;tail:Phaser.GameObjects.Triangle;sequence:number}>();
+  private drawNearbySpeech(x:number,y:number){
+    const messages=this.nearbySpeech?.();
+    if(!messages||!messages.length&&!this.speechLabels.size)return;
+    const camera=this.cameras.main,view=camera.worldView;
+    const active=new Set<string>();
+    const occupied:Phaser.Geom.Rectangle[]=[];
+    for(const {senderId,sequence,text} of messages){
+      const actor=senderId===this.residentId?{x,y}:this.residentViews.get(senderId)?.image;
+      if(!actor||!view.contains(actor.x,actor.y-24))continue;
+      let speech=this.speechLabels.get(senderId);
+      if(!speech){
+        const label=this.add.text(0,0,'',{fontFamily:'Georgia, serif',fontSize:'13px',
+          color:'#25372e',backgroundColor:'#fff0be',padding:{x:8,y:5}})
+          .setOrigin(.5,1).setDepth(100_000);
+        const tail=this.add.triangle(0,0,0,0,13,0,6.5,9,0xfff0be).setOrigin(.5,0).setDepth(99_999);
+        speech={label,tail,sequence:0};
+        this.speechLabels.set(senderId,speech);
+      }
+      const {label,tail}=speech;
+      if(speech.sequence!==sequence){
+        const characters=Array.from(text);
+        const short=characters.length>66?characters.slice(0,65).join('')+'…':text;
+        label.setText(short);
+        speech.sequence=sequence;
+      }
+      const wrap=Math.min(170,Math.floor(view.width-48/camera.zoom));
+      if(label.style.wordWrapWidth!==wrap)label.setWordWrapWidth(wrap,true);
+      const half=label.width/2,margin=10/camera.zoom;
+      if(view.width<2*(half+margin))continue;
+      const top=view.top+Math.min(90/camera.zoom,view.height*.27);
+      const bottom=view.bottom-margin;
+      const center=Phaser.Math.Clamp(actor.x,view.left+margin+half,view.right-margin-half);
+      const above=actor.y-84,below=actor.y+label.height+8;
+      const over=above-label.height>=top,base=over?above:below;
+      const rect=new Phaser.Geom.Rectangle(center-half,base-label.height,label.width,label.height);
+      if(rect.top<top||rect.bottom>bottom||occupied.some(other=>Phaser.Geom.Intersects.RectangleToRectangle(other,rect)))continue;
+      if(label.x!==center||label.y!==base)label.setPosition(center,base);
+      const tailX=Phaser.Math.Clamp(actor.x,rect.left+10,rect.right-10);
+      const tailY=over?base:rect.top;
+      if(tail.x!==tailX||tail.y!==tailY)tail.setPosition(tailX,tailY);
+      if(tail.scaleY!==(over?1:-1))tail.setScale(1,over?1:-1);
+      active.add(senderId);
+      occupied.push(rect);
+    }
+    for(const [id,{label,tail}] of this.speechLabels)if(!active.has(id)){
+      label.destroy();tail.destroy();
+      this.speechLabels.delete(id);
+    }
+  }
   waveTime=Date.now;
   private localWaveLabel?:Phaser.GameObjects.Text;
   private clearPeerStep=(from:{x:number;y:number},to:{x:number;y:number})=>clearSegment(this.session.room,from,to,this.session.room==='neighborhood'?this.session.geometry:undefined);
@@ -909,7 +961,7 @@ export class WorldScene extends Phaser.Scene {
     this.decorationViews=[];
     this.furnitureOccluders=[];
     this.decorationsDirty=true;
-    this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;
+    this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.speechLabels.clear();
     this.bridgeView=undefined;
     this.occluders = [];this.commonsLife=undefined;this.commonsSigns=[];
     this.frame = 0; this.facing = 'south'; this.travelled = 0;
@@ -1474,6 +1526,7 @@ export class WorldScene extends Phaser.Scene {
     fieldEquipment:{vest:this.fieldVest?.visible===true,blade:this.fieldBlade?.visible===true,kerchief:this.fieldKerchief?.ink.visible===true?this.fieldKerchief.key:null},
     wornCloth:{own:this.peerLocalKerchief?.ink.visible?this.peerLocalKerchief.key:null,
       peers:[...this.residentViews].filter(([,view])=>view.kerchief?.ink.visible).map(([id,view])=>({id,appearance:view.kerchief!.key}))},
+    nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     steering:!!this.fieldSteering,waving:this.localWaveLabel?.visible===true,peerWaves:[...this.residentViews].filter(([,view])=>view.label.text.startsWith('Waves hello!\n')).map(([id])=>id),peerMotion:[...this.residentViews].map(([id,{motion,headwear}])=>({id,position:{...motion.position},facing:motion.facing,frame:motion.frame,hat:headwear?.visible?Number(headwear.frame.name):null,walking:motion.walking})),peerHeadwear:[...this.residentViews].filter(([,view])=>view.headwear?.visible).map(([id,view])=>({id,texture:view.headwear!.texture.key})),resting:!!this.bedPose?.visible,headwear:this.headwearLayer?.visible?{texture:this.headwearLayer.texture.key,frame:this.headwearLayer.frame.name,x:this.headwearLayer.x,y:this.headwearLayer.y}:null,canopyTransformWrites:this.canopyTransformWrites,glasshouse:this.glasshouseView?.texture.key??null,glasshouseOpening:{active:this.glasshouseGlint?.visible??false,count:this.glasshouseOpeningCount},workshopPrint:this.workshopPrintFrame?.visible?this.workshopPrint:null,ordinaryBench:{phase:this.benchPhase,recipe:this.benchRecipe,piece:this.benchPiece?.visible?this.benchPiece.texture.key:null},walkTarget:this.walkMark?.visible?{x:this.walkMark.x/TILE-.5,y:this.walkMark.y/TILE-.5}:null,commons:{signs:this.commonsSigns,life:this.commonsLife?.snapshot()??null,framing:this.room==='square'?commonsFrame(this.session.position,camera.width,camera.height):null,shelters:this.occluders.filter(o=>o.image instanceof Phaser.GameObjects.Graphics).map(o=>({alpha:o.image.alpha,x:o.x,y:o.y,width:o.width,height:o.height}))},camera:{zoom:camera.zoom,scrollX:camera.scrollX,scrollY:camera.scrollY,worldView:{x:camera.worldView.x,y:camera.worldView.y,width:camera.worldView.width,height:camera.worldView.height},matrix:Array.from(camera.matrixCombined.matrix).slice(0,6)},neighborhood:{yardItems:this.yardViews.map(v=>({texture:v.texture.key,depth:v.depth,bounds:v.getBounds()})),districtId:this.districtId??null,life:this.residentialLife?.snapshot()??null,windows:this.streetWindows.map(w=>({...w})),sites:this.streetViews.map(v=>({slot:v.slot,plotId:v.plotId,texture:v.image.texture.key,label:v.label.text,bounds:v.image.getBounds(),labelBounds:v.label.getBounds()}))},depots:this.depotViews.map(d=>({resource:d.resource,key:d.image.texture.key,depth:d.image.depth,bounds:d.image.getBounds(),labelBounds:d.label.getBounds(),label:d.label.text})),letterboxes:this.decorationViews.filter((v):v is Phaser.GameObjects.Image=>v instanceof Phaser.GameObjects.Image&&v.texture.key.startsWith('letterbox-')).map(v=>v.texture.key),carpentry:{pineTextures:this.pineViews.map(v=>v.image.texture.key),rackTexture:this.rackView?.texture.key??null,noticeboardTexture:this.noticeboardView?.texture.key??null,equipped:this.carpentryState?.()?.saw.equipped??false,lastAction:this.lastCarpentryAction,action:this.carpentryMotion?.action??null},garden:{room:this.room,lastAction:this.lastGardenAction,bedTextures:this.gardenViews.map(v=>v.texture.key),bedFeet:this.gardenViews.map(v=>({x:v.x,y:v.y})),labels:this.gardenLabels.map((v,i)=>({text:v.text,target:this.gardenLabelTargets[i],bounds:v.getBounds(),hitBounds:this.gardenLabelHit(v)})),action:this.gardenMotion?.action??null,actorTexture:this.actor?.texture.key??null,welcomeTexture:this.gardenWelcomeView?.texture.key??null},bridge:{ceremony:!!this.bridgeRibbon?.visible,phase:this.bridgePhase??(this.bridgeRestored?'open':'collecting'),texture:this.bridgeView?.texture.key??null,readyAt:this.bridgeReadyAt},home:{windowsillPlant:this.windowsillView?.visible?this.windowsillPlant:null,windowsillStriped:this.windowsillView?.visible&&this.windowsillStriped,keepsakeVisible:!!this.keepsakeView?.visible,keepsakeTexture:this.keepsakeView?.visible?this.keepsakeArt?.texture.key??null:null,pennantVisible:this.pennantView?.visible??false,pennantTexture:this.pennantView?.texture.key??null,pennantPosition:this.pennantView?{x:this.pennantView.x,y:this.pennantView.y}:null,room:this.room,plotId:this.loadedHomePlotId??null,ownerName:this.homeOwnerName,level:this.homeLevel,decorations:this.room.startsWith('home')&&this.decorations?this.decorations():null,interiorTexture:this.room.startsWith('home')?this.loadedInteriorKey:null,furniture:this.decorationViews.map(view=>({texture:view.texture.key,x:view.x,y:view.y,alpha:view.alpha}))},facing:this.facing,frame:this.frame,anchor:ART.actorAnchor,scale:ART.actorScale,variety:{actorId:residentArt(this.residentId),actorTexture:this.actor?.texture?.key??null,actorFrame:this.actor?.frame?.name??null,actorSize:{width:this.actor?.width??0,height:this.actor?.height??0},residentFramesReady:!!this.actor&&RESIDENT_IDS.every(id=>this.textures.get('variety-resident-'+id).has('27')),treeKinds:(this.room==='square'||this.room==='neighborhood')?[...TREE_KINDS]:[],buildingKinds:this.room==='square'?[...BUILDING_KINDS]:[],ambient:{enabled:this.ambientEnabled,canopies:this.canopies.map(c=>({key:c.key,rotation:c.image.rotation,offsetX:c.image.x-c.baseX})),steam:{alpha:this.steam?.alpha??0,y:this.steam?this.steam.y-this.steamBaseY:0},gestureOffset:this.gestureOffset}}};}
   private paintOrchardKeeper(){
     const keeper=this.orchardKeeper;
@@ -1680,6 +1733,7 @@ export class WorldScene extends Phaser.Scene {
         view.motion.facing,px,py,peer.id,frame%7,peer.kerchiefTie==='wrap'?'wrap':'knot',peer.kerchiefGoldEdge===true);
       view.headwear=this.paintHeadwear(peer.headwear===INKWOOD_HOOD||peer.headwear===CLERK_CAP?peer.headwear:null,view.headwear,px,py,frame);
     }
+    this.drawNearbySpeech(x,y);
     this.onFrame?.();
     if(this.room==='pumpworks')this.paintPumpworks();
     if(this.depthsArt){

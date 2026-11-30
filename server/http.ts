@@ -10,6 +10,8 @@ import type {EarnedHeadwear} from '../src/game/earned-headwear.ts';
 import{housingWorld}from'../src/game/housing-world.ts';
 import{positionContextValid,exitForHome}from'../src/game/neighborhood.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
+import {NearbyChat} from './nearby-chat.ts';
+import {canHearChat,chatInputSchema} from '../src/game/nearby-chat.ts';
 import {WAVE_VISIBLE_MS,WAVE_COOLDOWN_MS,waveRoom} from '../src/game/town-wave.ts';
 import {createServer,type IncomingMessage,type ServerResponse} from 'node:http';
 import {createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
@@ -37,6 +39,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  const admission=new TransportAdmission(fixtures.map(f=>f.id),options.transportNow);
  const serverInstance=randomUUID();
  const now=options.now??Date.now;
+ const chat=new NearbyChat();
  const fieldStore=new FieldStore(options.pool);
  const field=new SharedField(fieldStore,serverInstance);
  const depths=new LowerWorksOuting(new LowerWorksStore(options.pool),fieldStore,serverInstance,id=>field.invalidate(id));
@@ -44,7 +47,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  const homes=new Map<string,TownPlot>();let bridgeOpen=false;let cafeOpened=false;
  function cacheHomes(snapshot:Pick<TownSnapshot,'plots'|'bridge'>&{cafe?:TownSnapshot['cafe']}){if(snapshot.cafe?.phase==='open'&&!cafeOpened){cafeOpened=true;invalidate('');}bridgeOpen=bridgeOpen||snapshot.bridge.phase==='open';for(const plot of snapshot.plots){const previous=homes.get(plot.id);if(!previous||plot.level>=previous.level&&(plot.housingRevision??0)>=(previous.housingRevision??0)){if(plot.keepsake!==undefined||plot.windowsillPlant!==undefined||plot.wallDisplay!==undefined){const publicPlot={...plot};delete publicPlot.keepsake;delete publicPlot.windowsillPlant;delete publicPlot.windowsillStriped;delete publicPlot.wallDisplay;homes.set(plot.id,publicPlot);}else homes.set(plot.id,plot);}}for(const entry of residents.values()){const normalized=canonicalHomePosition(entry.value,[...homes.values()],{allowFirstAidRoom:true});if(JSON.stringify(normalized)!==JSON.stringify(entry.value)){entry.value=normalized;entry.credit=1;entry.at=now();dirty=true;}}}
  function clientSnapshot(snapshot:TownSnapshot){
-  return {...snapshot,serverInstance,homeKeepsakes:true,homeKeepsakeChoices:true,sharedPumpworks:true};
+  return {...snapshot,serverInstance,homeKeepsakes:true,homeKeepsakeChoices:true,sharedPumpworks:true,nearbyChat:true};
  }
  function alignSnapshotPosition(snapshot:TownSnapshot,position:TownPosition){
   snapshot.position=position;
@@ -59,7 +62,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
  const residents=new Map<string,Resident>();
  const residentLoads=new Map<string,Promise<Resident>>();
- const connections=new Set<{id:string;res:ServerResponse;stream:BoundedStream}>();
+ type Connection={id:string;res:ServerResponse;stream:BoundedStream};
+ const connections=new Set<Connection>();
  const interruptedFields=new Set<string>();
  const limits=new Map<string,number[]>(),waves=new Map<string,number>();let dirty=false;
  let presenceGate=Promise.resolve();
@@ -204,7 +208,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    }).catch(()=>fieldFailure(id));
   }
  },50);fieldTicker.unref();
- const ticker=setInterval(presence,200);ticker.unref();const heartbeat=setInterval(()=>{for(const item of connections)send(item,'heartbeat',null);},15000);heartbeat.unref();
+ const ticker=setInterval(presence,200);ticker.unref();const heartbeat=setInterval(()=>{chat.expire(now());for(const item of connections)send(item,'heartbeat',null);},15000);heartbeat.unref();
  const server=createServer(async(req,res)=>{
   try{
    const host=req.headers.host??'';if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host))return json(res,403,{message:'Loopback host required.'});
@@ -300,6 +304,35 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      if(isLowerRoom(room))depths.leave(id);
     }
     if(reason==='expired')metrics.sseExpired++;if(reason==='backpressure')metrics.sseBackpressure++;if(reason==='oversize')metrics.sseOversize++;});connections.add(connection);dirty=true;req.on('close',()=>connection.stream.close());res.on('error',()=>connection.stream.close());send(connection,'ready',{synthetic:true});return;
+   }
+   if(path==='/api/town/chat'&&(req.method==='POST'||req.method==='GET')){
+    if(!admission.rate('chat',id))return throttled(res);
+    const release=admission.acquire('chat',id);if(!release)return throttled(res);
+    try{
+     if(req.method==='GET')return json(res,200,{messages:chat.history(id,now()),serverInstance,playerId:id});
+     const parsed=chatInputSchema.safeParse(await payload);
+     if(!parsed.success)return json(res,400,{message:'Write one line of up to 180 characters.'});
+     const input=parsed.data;
+     if(input.serverInstance!==serverInstance)return json(res,409,{message:'The town restarted. This draft was left unsent.'});
+     const sender=fixtures.find(item=>item.id===id)!;
+     return await serial(id,res,async()=>{
+      const at=now();
+      if(session.expires<=at)return json(res,401,{message:'Your practice session expired.'});
+      const recipients:Connection[]=[];
+      const result=chat.submit(sender,input,at,()=>{
+       const position=residents.get(id)?.value;
+       if(position?.room!==input.room)return new Set();
+       for(const item of connections){
+        const listener=residents.get(item.id)?.value;
+        if(listener&&canHearChat(position,listener)&&item.stream.check())recipients.push(item);
+       }
+       return new Set(recipients.map(item=>item.id));
+      });
+      if(!result.ok){if(result.status===429)res.setHeader('Retry-After','2');return json(res,result.status,{message:result.message});}
+      if(!result.replayed)for(const item of recipients)send(item,'nearby-chat',result.entry);
+      return json(res,200,{entry:result.entry,serverInstance,playerId:id});
+     },false);
+    }finally{release();}
    }
    if(path==='/api/town/wave'&&req.method==='POST'){
     if(!admission.rate('wave',id))return throttled(res);

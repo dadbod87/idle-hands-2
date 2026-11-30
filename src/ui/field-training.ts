@@ -1,4 +1,4 @@
-import {allocatedPoints,attackRecoveryReduction,trainingAttribute,trainingHealth,trainingMana,trainingPoints,untrained,type TrainingAction} from '../game/adventurer-attributes.ts';
+import {TRAINING_TIER_CAP,allocatedPoints,attackRecoveryReduction,trainingAttribute,trainingHealth,trainingMana,trainingPoints,untrained,type TrainingAction} from '../game/adventurer-attributes.ts';
 import type {PumpworksState} from '../game/pumpworks.ts';
 
 type TrainingHost={
@@ -6,6 +6,7 @@ type TrainingHost={
   read:()=>PumpworksState|undefined;
   load:()=>Promise<unknown>;
   pipCompleted:()=>boolean;
+  gaugeClaimed:()=>boolean;
   atBench:()=>boolean;
   walkLabel:string;
   walk:()=>void;
@@ -51,21 +52,27 @@ export function mountFieldTraining(host:TrainingHost){
     if(!state)return;
     const allocation=state.training??untrained;
     const pipCompleted=host.pipCompleted();
-    const earned=trainingPoints(state.reported,pipCompleted);
+    const gaugeClaimed=host.gaugeClaimed();
+    const earned=trainingPoints(state.reported,pipCompleted,gaugeClaimed);
     const free=Math.max(0,earned-allocatedPoints(allocation));
     if(!earned&&!state.training){section.remove();return;}
     if(!section.isConnected)marker.before(section);
     points.textContent=free===1?'1 training point available':free+' training points available';
     stats.textContent='STR '+allocation.strength+' · '+trainingHealth(allocation)+' max Health. DEX '+allocation.dexterity+' · '+attackRecoveryReduction(allocation)+'% shorter attack recovery. INT '+(allocation.intelligence??0)+' · '+trainingMana(allocation)+' max Mana for staff Ward in Lower Pumpworks.';
-    nextPoint.hidden=state.reported&&pipCompleted;
-    nextPoint.textContent=state.reported?'Finish Pip’s deliveries to earn your second point.':'File the Pumpworks survey to earn your second point.';
+    const next=!state.reported?'File the Pumpworks survey to earn a point.':
+      !pipCompleted?'Finish Pip’s deliveries to earn a point.':
+      !gaugeClaimed?'Recover the Collector’s Overdue Gauge in Lower Pumpworks to earn a point.':'';
+    nextPoint.hidden=!next;
+    nextPoint.textContent=next;
     const atBench=host.atBench();
     walk.hidden=atBench;
     for(const {action,control} of controls){
       const removing=action.startsWith('untrain-');
       const attribute=trainingAttribute(action);
       control.hidden=!atBench||removing&&!allocation[attribute];
-      control.disabled=pending||!removing&&free<=0;
+      const maxed=!removing&&(allocation[attribute]??0)>=TRAINING_TIER_CAP;
+      control.disabled=pending||!removing&&(free<=0||maxed);
+      control.title=maxed?'This attribute is at tier '+TRAINING_TIER_CAP+'.':'';
     }
     status.hidden=!status.textContent;
   }
@@ -98,6 +105,6 @@ export function mountFieldTraining(host:TrainingHost){
   const refresh=()=>{if(marker.isConnected)paint();};
   const known=host.read();
   if(known)refresh();
-  if(!known||known.training||known.reported||host.pipCompleted())void host.load().then(refresh).catch(()=>{});
+  if(!known||known.training||known.reported||host.pipCompleted()||host.gaugeClaimed())void host.load().then(refresh).catch(()=>{});
   return refresh;
 }

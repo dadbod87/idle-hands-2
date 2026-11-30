@@ -275,9 +275,10 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        if(isLowerRoom(current.value.room))return json(res,409,{message:'Change field equipment near the survey locker upstairs.'});
        const result=await field.input(id,current.value,intent,at,fieldConnected(id));
        const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
-       const confirmedTraining=result.ok&&!result.replayed&&intent.kind==='station'&&isTrainingAction(intent.action);
-       if(result.view.inRoom||relocated||confirmedTraining||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
-       if(result.ok&&!result.replayed&&intent.kind==='station'&&fieldMaterialCost(intent.action))invalidateResident(id);
+       const confirmedStation=result.ok&&!result.replayed&&intent.kind==='station'?intent.action:null;
+       const privateGearChanged=isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern';
+       if(result.view.inRoom||relocated||privateGearChanged||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
+       if(fieldMaterialCost(confirmedStation))invalidateResident(id);
        return json(res,200,result);
       }catch(error){fieldFailure(id);throw error;}
      },false);

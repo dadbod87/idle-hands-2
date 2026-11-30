@@ -97,7 +97,12 @@ export class FieldStore {
     if(training||cost){
      const workshop=loadWorkshop(resident.workshop,now);
      if(workshop.recovered)throw new FieldWriteConflict();
-     if(training)earnedTraining=trainingPoints(current.state.reported,workshop.state.commission.completedAt!==null);
+     if(training){
+      const {rows}=await client.query(
+       "select (progress->>'collectorClaim') is not null as earned from ih2.lower_pumpworks_outings where player_id=$1",[id],
+      );
+      earnedTraining=trainingPoints(current.state.reported,workshop.state.commission.completedAt!==null,rows[0]?.earned===true);
+     }
      if(cost){
       const state=workshop.state;
       if(state.inventory.scrap<cost.scrap||state.inventory.supplies<cost.supplies||

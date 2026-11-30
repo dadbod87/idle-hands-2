@@ -496,6 +496,7 @@ const town=townMode?new TownClient({
   openRecovery=true;
  },
  onDepths:view=>{
+  refreshTraining?.();
   if(!isLowerRoom(session.room))return;
   if(view.room===session.room&&panel.open)refreshPlaces?.(scene.residents,view.progress);
   if(view.room===session.room&&view.drawResult){
@@ -764,6 +765,7 @@ const workshop=new WorkshopUI({nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyCh
   refreshTraining=mountFieldTraining({
    body,read:()=>town.fieldView?.state,load:()=>town.loadField(),
    pipCompleted:()=>town.snapshot?.workshop.commission.completedAt!=null,
+   gaugeClaimed:()=>town.snapshot?.collectorGaugeOwned===true||town.depthsView?.progress.collectorClaim!=null,
    atBench:()=>session.room==='workshop'&&session.nearby()?.id==='bench'&&!needResync&&!transitionBusy,
    walkLabel:directTrainingRoute?'Walk to the training bench':'Open Places',
    walk:()=>directTrainingRoute?goNamedDestination('workshop','bench',()=>{
@@ -810,7 +812,9 @@ const workshop=new WorkshopUI({nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyCh
     state?.cleared?'pumpworks-report':state?.rod==='unissued'?'pumpworks-locker':'pumpworks-hopper';
    goNamedDestination('pumpworks',station);
   }else goNamedDestination('square',PUMPWORKS_DOOR.id);
- },()=>workshop.showJournal('pumpworks-seal'),()=>goNamedDestination('pumpworks',FORGE_STOP.id),!!town&&session.room==='pumpworks');
+ },()=>workshop.showJournal('pumpworks-seal'),
+  ()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('pumpworks',FORGE_STOP.id),
+  !!town&&session.room==='pumpworks',isLowerRoom(session.room)?'Open Places':'Walk to the forge');
  mossbank.journal(body);
  for(const {owned,item,marker,note} of [
   {owned:town?.snapshot?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},

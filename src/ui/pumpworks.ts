@@ -820,7 +820,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    }
    return card;
   });
-  if(remote&&state.lantern&&state.lantern.phase!=='working'){
+  if(remote){
    const card=document.createElement('li');card.className='bag-slot';card.dataset.pumpBag='lantern';
    const art=document.createElement('div');art.className='bag-slot-art';
    const image=document.createElement('img');image.src=LANTERN_ICON;image.alt='';
@@ -832,6 +832,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const paint=(message?:string)=>{
     const live=current();
     if(!live)return;
+    card.hidden=!live.lantern||live.lantern.phase==='working';
+    if(card.hidden)return;
     const equipped=live.lantern?.phase==='equipped',downstairs=remote.downstairs();
     control.textContent=equipped?'Pack lantern':'Clip on lantern';
     control.disabled=downstairs||busy||!remote.ready()||!!live.fight||live.recovering;
@@ -842,7 +844,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const live=current();
     if(!live||control.disabled)return;
     control.disabled=true;
-    const message=await change(live.lantern?.phase==='equipped'?'pack-lantern':'equip-lantern','elsewhere',()=>card.isConnected,shownRaw);
+    const message=await change(live.lantern?.phase==='equipped'?'pack-lantern':'equip-lantern','elsewhere',()=>card.isConnected,token());
     if(card.isConnected){shownRaw=token();paint(message);}
    };
    card.append(art,title,detail,control,status);
@@ -899,7 +901,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   return [...cards,dye];
  }
 
- function journal(body:HTMLElement,walkToDoor:()=>void,previewSeal:()=>void,walkToForge:()=>void,showBridge:boolean){
+ function journal(body:HTMLElement,walkToDoor:()=>void,previewSeal:()=>void,walkToForge:()=>void,showBridge:boolean,forgeWalkLabel='Walk to the forge'){
   const state=current();
   if(!state||state.rod==='unissued')return;
   const entry=document.createElement('section');entry.className='journal-ready-return';entry.dataset.pumpJournal='';
@@ -953,7 +955,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':LANTERN_NAME;
    forgeJournalStatus=paragraph(wallNow()>=pending.readyAt?'Ready to collect.':'At the forge.');
    forgeJournalStatus.setAttribute('role','status');
-   order.append(title,forgeJournalStatus,button('Walk to the forge',walkToForge));
+   order.append(title,forgeJournalStatus,button(forgeWalkLabel,walkToForge));
    body.append(order);
   }
  }

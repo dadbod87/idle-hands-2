@@ -1,14 +1,15 @@
 import {z} from 'zod';
 
 export const BASE_FIELD_HEALTH=8;
-export const TRAINING_POINT_CAP=2;
-export const MAX_FIELD_HEALTH=BASE_FIELD_HEALTH+TRAINING_POINT_CAP;
+export const TRAINING_POINT_CAP=3;
+export const TRAINING_TIER_CAP=2;
+export const MAX_FIELD_HEALTH=BASE_FIELD_HEALTH+TRAINING_TIER_CAP;
 export const BASE_MANA=1;
-export const MAX_FIELD_MANA=BASE_MANA+TRAINING_POINT_CAP;
+export const MAX_FIELD_MANA=BASE_MANA+TRAINING_TIER_CAP;
 export const WARD_WINDOW_MS=2200;
 export const WARD_PREVENTION=1;
 
-const tier=z.number().int().min(0).max(TRAINING_POINT_CAP);
+const tier=z.number().int().min(0).max(TRAINING_TIER_CAP);
 export const trainingAllocationSchema=z.object({strength:tier,dexterity:tier,intelligence:tier.optional()}).strict()
   .refine(value=>value.strength+value.dexterity+(value.intelligence??0)<=TRAINING_POINT_CAP);
 export type TrainingAllocation=z.infer<typeof trainingAllocationSchema>;
@@ -20,7 +21,8 @@ export function isTrainingAction(value:unknown):value is TrainingAction{
 }
 
 export const untrained:Readonly<TrainingAllocation>={strength:0,dexterity:0};
-export const trainingPoints=(surveyFiled:boolean,pipCompleted:boolean)=>Number(surveyFiled)+Number(pipCompleted);
+export const trainingPoints=(surveyFiled:boolean,pipCompleted:boolean,gaugeClaimed=false)=>
+ Number(surveyFiled)+Number(pipCompleted)+Number(gaugeClaimed);
 export const allocatedPoints=(allocation:TrainingAllocation=untrained)=>allocation.strength+allocation.dexterity+(allocation.intelligence??0);
 export const trainingHealth=(allocation:TrainingAllocation=untrained)=>BASE_FIELD_HEALTH+allocation.strength;
 export const trainingMana=(allocation:TrainingAllocation=untrained)=>BASE_MANA+(allocation.intelligence??0);

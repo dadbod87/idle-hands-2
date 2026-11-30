@@ -4132,6 +4132,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-inspection-lantern.md"],
       "progress_note": "Connected practice renders a belt lantern and world glow. First-player pacing and complete integration gates remain due."
+    },
+    {
+      "id": "IH2-215",
+      "title": "Earn an additional training point from the Collector’s original trophy",
+      "status": "queued",
+      "owner_branch": "feat/collector-training-milestone",
+      "goal": "Make the optional dungeon milestone useful across several character builds.",
+      "depends_on": ["IH2-214"],
+      "acceptance": [
+        "One saved Collector claim adds one point while an unclaimed victory and a rematch add none.",
+        "Check allocation, individual tier limits, keyboard and touch controls, and persisted state.",
+        "Complete exact combined checks before release."
+      ],
+      "exclusions": [
+        "No healing grant, new per-stat effect or threshold, paid service, saved-service restart or live player mutation."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-collector-training.md"],
+      "progress_note": "The connected prototype accepts a third allocated point from the original trophy while keeping each attribute capped at two tiers."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

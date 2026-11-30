@@ -235,3 +235,5 @@
   font-size:min(.76rem,22px);max-width:38%;
  }
 }
+
+.bag-slots .bag-slot[data-pump-bag=lantern][hidden] { display:none; }

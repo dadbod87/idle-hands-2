@@ -1,3 +1,4 @@
+import {trainingPoints,trainingAllocationSchema,reviseTraining} from '../src/game/adventurer-attributes.ts';
 import {fieldConditionReadout,fieldConditionWarning} from '../src/game/armor-condition.ts';
 import {MAX_WEAPON_RANK,PUMPWORKS_TRAINING_MARKS,WEAPON_RANK_MARKS,weaponRank} from '../src/game/weapon-practice.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
@@ -541,6 +542,16 @@ test('earned Strength changes rest and ration capacity, and Dexterity changes on
  assert.equal(base.motion.strikeCooldown,.460);
  assert.equal(quick.motion.strikeCooldown,.414);
  assert.deepEqual({...quick,motion:{...quick.motion,strikeCooldown:.460}},base);
+});
+
+test('A collected Collector gauge opens one more allocation while attributes retain two tiers',()=>{
+ assert.equal(trainingPoints(true,true),2);
+ const earned=trainingPoints(true,true,true);
+ assert.equal(earned,3);
+ const allocation={strength:2,dexterity:0,intelligence:0};
+ assert.equal(reviseTraining(allocation,'train-strength',earned),null);
+ assert.deepEqual(reviseTraining(allocation,'train-intelligence',earned),{...allocation,intelligence:1});
+ assert.equal(trainingAllocationSchema.safeParse({strength:2,dexterity:2,intelligence:0}).success,false);
 });
 
 test('Combat condition warns only on a change to worn or broken',()=>{

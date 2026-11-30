@@ -1,3 +1,7 @@
+# November 30 — Collector training milestone
+
+Use `feat/collector-training-milestone` and the [training handoff](handoffs/2026-11-30-collector-training.md). The Collector’s original trophy opens one more training allocation. Keep the two-tier attribute effects, the saved preview boundary and the exact combined-check queue.
+
 # November 30 — an earned inspection lantern
 
 Use `feat/field-lantern` and the [lantern handoff](handoffs/2026-11-30-inspection-lantern.md). It adds the first practical Smithing rank 3 project and preserves the existing armor and weapon slots. The combined review and its local browser run are on `fix/readable-field-condition`. Keep saved previews and databases stopped.

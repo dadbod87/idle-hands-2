@@ -658,6 +658,27 @@ test('Training earns one point per saved milestone and changes both field health
   assert.equal(rows[0].progress.mana,1);
   assert.equal(rows[0].progress.health,9);
   assert.deepEqual((await store.snapshot(resident.id)).workshop,existing);
+  const realloc=intent('train-intelligence',(await field()).revision);
+  assert.equal((await request(realloc)).ok,true);
+  await stop();
+  await pool.query('update ih2.lower_pumpworks_outings set progress=progress||$2::jsonb where player_id=$1',
+   [resident.id,{collectorCleared:true}]);
+  await start(workshopBench);
+  assert.equal((await request(intent('train-dexterity',(await field()).revision))).ok,false,
+   'The win alone does not earn a point before the trophy is collected');
+  await stop();
+  await pool.query('update ih2.lower_pumpworks_outings set progress=progress||$2::jsonb where player_id=$1',
+   [resident.id,{collectorClaim:randomUUID()}]);
+  await start(workshopBench);
+  const third=intent('train-dexterity',(await field()).revision);
+  const withTrophy=await request(third);
+  assert.equal(withTrophy.ok,true);
+  assert.deepEqual(withTrophy.view.state.training,{strength:1,dexterity:1,intelligence:1});
+  assert.equal((await request(third)).replayed,true);
+  assert.equal((await request(intent('train-intelligence',withTrophy.view.state.revision))).ok,false);
+  await start(workshopBench);
+  assert.deepEqual((await field()).training,withTrophy.view.state.training);
+  assert.deepEqual((await store.snapshot(resident.id)).workshop,existing);
  }finally{
   await stop();
   await pool.end();

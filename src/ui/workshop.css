@@ -293,7 +293,7 @@
 .bag-drag-ghost>.bag-slot-art .bag-stack-count{font-size:.7rem}
 
 .canvas-bag[data-bag-pocket-view=equipment] .bag-shortcuts,
-.canvas-bag:not([data-bag-pocket-view=furniture]) [data-bag-arrange]{display:none}
+.canvas-bag:not([data-bag-pocket-view=furniture]) ~ [data-bag-arrange]{display:none}
 .bag-gear-socket{min-height:68px}
 
 .bag-gear-packed-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;margin-block-end:5px}

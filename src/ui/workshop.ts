@@ -321,8 +321,13 @@ export class WorkshopUI {
    b.append(card);
   }
   b.append(bag.root);
-  if(this.host.home&&this.host.homeAvailable?.())b.append(this.button('Inspect or arrange a house',()=>this.host.home?.(),'destination'));
-  const arrangement=document.createElement('details');arrangement.className='bag-arrangement';const summary=document.createElement('summary');summary.textContent='Arrange workshop furniture';arrangement.append(summary);
+  if(this.host.home&&this.host.homeAvailable?.()){
+   const home=this.button('Inspect or arrange a house',()=>this.host.home?.(),'destination');
+   home.dataset.bagArrange='';
+   b.append(home);
+  }
+  const arrangement=document.createElement('details');arrangement.className='bag-arrangement';arrangement.dataset.bagArrange='';
+  const summary=document.createElement('summary');summary.textContent='Arrange workshop furniture';arrangement.append(summary);
   if(!this.host.inside())arrangement.append(this.p('Enter your workshop to arrange furniture.'));
   const select=document.createElement('select');select.setAttribute('aria-label','Furniture to place');
   for(const id of PROP_IDS){const opt=document.createElement('option');opt.value=id;opt.textContent=names[id];select.append(opt);}select.value=this.selected;select.onchange=()=>{this.selected=select.value;this.preview=null;this.renderPlacement();};arrangement.append(select);

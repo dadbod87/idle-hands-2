@@ -156,6 +156,12 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
     await expect(gear.locator('.bag-stack-count')).toHaveText('1');
     await expect(gear).toContainText('Equipped');
     const ration=button('Inspect Oatcake');
+    const furniture=page.locator('.bag-arrangement');
+    await expect(furniture).toBeHidden();
+    await bagPocket(page,'furniture').click();
+    await expect(furniture).toBeVisible();
+    await bagPocket(page,'equipment').click();
+    await expect(furniture).toBeHidden();
     const beforeInspection=(await read(page))!.state;
     await ration.hover();
     await expect(page.getByRole('tooltip')).toContainText(/Oatcake ×1 · restores up to/);

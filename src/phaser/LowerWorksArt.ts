@@ -20,6 +20,7 @@ export class LowerWorksArt {
   private readonly foes=new Map<LowerEnemyId,FoeArt>();
   private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;claimed:boolean|null}>=[];
   private lastView:LowerView|null=null;
+  private bellLabel?:Phaser.GameObjects.Text;
   constructor(private readonly scene:Phaser.Scene, private readonly room:LowerRoom){
     this.floor=scene.add.graphics().setDepth(-1000);
     this.cue=scene.add.graphics().setDepth(0);
@@ -73,7 +74,7 @@ export class LowerWorksArt {
       hardware(this.floor,x-12,y-27,24,28,0x77634d);
       this.floor.fillStyle(0xd4a456,1).fillCircle(x,y-17,7).fillRect(x-9,y-16,18,5);
       this.floor.fillStyle(0x563b2b,1).fillCircle(x,y-9,2.5);
-      this.label(x,y+12,COLLECTOR_BELL.name);
+      this.bellLabel=this.label(x,y+12,COLLECTOR_BELL.name).setVisible(false);
     }
   }
   private drawWheelhouse(){
@@ -153,8 +154,20 @@ export class LowerWorksArt {
   chestLabels(){
     return this.chests.flatMap(({label})=>label.visible?[{text:label.text,bounds:label.getBounds()}]:[]);
   }
-  private drawChests(view:LowerView|null,feet:Point){
+  private positionLandmarkLabel(label:Phaser.GameObjects.Text,point:Point,feet:Point,belowOffset:number){
     const camera=this.scene.cameras.main,frame=camera.worldView,margin=6/camera.zoom;
+    const x=pixel(point.x),y=pixel(point.y),widthNeeded=label.width+margin*2;
+    const visible=distance(feet,point)<6&&frame.contains(x,y-12)&&widthNeeded<=frame.width;
+    if(label.visible!==visible)label.setVisible(visible);
+    if(!visible)return;
+    const inset=widthNeeded/2;
+    const textX=Math.min(frame.right-inset,Math.max(x,frame.left+inset));
+    const below=y+belowOffset,above=y-30-label.height;
+    const bottom=frame.bottom-margin-label.height;
+    const textY=Math.max(frame.top+margin,below<=bottom?below:above);
+    if(label.x!==textX||label.y!==textY)label.setPosition(textX,textY);
+  }
+  private drawChests(view:LowerView|null,feet:Point){
     for(const chest of this.chests){
       const loot=LOWER_LOOT[chest.kind];
       const claimed=!!view?.progress[loot.field];
@@ -163,17 +176,7 @@ export class LowerWorksArt {
       const label=loot.name+(locked?' · locked':'');
       const textChanged=chest.label.text!==label;
       if(textChanged)chest.label.setText(label);
-      const widthNeeded=chest.label.width+margin*2;
-      const visible=distance(feet,chest.point)<6&&frame.contains(x,y-12)&&widthNeeded<=frame.width;
-      if(chest.label.visible!==visible)chest.label.setVisible(visible);
-      if(visible){
-        const inset=widthNeeded/2;
-        const textX=Math.min(frame.right-inset,Math.max(x,frame.left+inset));
-        const below=y+17,above=y-30-chest.label.height;
-        const bottom=frame.bottom-margin-chest.label.height;
-        const textY=Math.max(frame.top+margin,below<=bottom?below:above);
-        if(chest.label.x!==textX||chest.label.y!==textY)chest.label.setPosition(textX,textY);
-      }
+      this.positionLandmarkLabel(chest.label,chest.point,feet,17);
       if(chest.claimed===claimed&&!textChanged)continue;
       chest.claimed=claimed;
       const ink=chest.ink.clear().setDepth(y);
@@ -228,6 +231,7 @@ export class LowerWorksArt {
   paint(view:LowerView|null,feet:Point){
     const current=view?.room===this.room?view:null;
     this.drawChests(current,feet);
+    if(this.bellLabel)this.positionLandmarkLabel(this.bellLabel,COLLECTOR_BELL.point,feet,12);
     if(current===this.lastView)return;
     this.lastView=current;
     const cue=this.cue.clear();

@@ -1,4 +1,4 @@
-import {inspectBagItem} from './bag-ui.ts';
+import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {expect, test, type Page} from '@playwright/test';
 import type {LowerView} from '../src/game/lower-pumpworks.ts';
 import {COLLECTOR_SALVAGE_TRAY} from '../src/game/lower-pumpworks-room.ts';
@@ -384,7 +384,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect.poll(async()=>(await view(page))?.progress.crawlerCleared).toBe(true);
     await expect(page.locator('#feedback')).toContainText('Rodwork +2');
     await button('Bag').tap();
-    await button('Equipment').tap();
+    await bagPocket(page,'equipment').tap();
     const practice=page.getByRole('progressbar',{name:'Rodwork practice toward rank 1'});
     await expect(practice).toHaveAttribute('value','0');
     await expect(page.locator('.pump-oatcake')).toContainText('Oatcake ×1');

@@ -1,4 +1,4 @@
-import {inspectBagItem} from './bag-ui.ts';
+import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
@@ -294,7 +294,7 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
    expect(earned?.bow).toBeUndefined();
    expect(earned?.staff).toBeUndefined();
    await press('Bag');
-   await press('Equipment');
+   if(shape.touch)await bagPocket(page,'equipment').tap();else await bagPocket(page,'equipment').click();
    await inspectBagItem(page,'Sounding rod',shape.touch);
    const practiceCard=page.locator('[data-pump-bag=rod] .pump-weapon-skill');
    await expect(practiceCard).toContainText('Rodwork');
@@ -675,7 +675,7 @@ test('Dry-side forge finishes one independent order and the armor shows outside 
   await expect.poll(artwork).toBe('pumpworks-riveted-vest-poses');
   await expect(page.locator('.pump-armor')).toHaveText('Armor 1');
   await button('Bag').tap();
-  await button('Equipment').tap();
+  await bagPocket(page,'equipment').tap();
   const padded=page.locator('[data-pump-bag=vest]'),riveted=page.locator('[data-pump-bag=riveted]');
   await inspectBagItem(page,'Padded vest',true);
   await page.getByRole('combobox',{name:'Padded vest finish'}).selectOption('blackberry');
@@ -777,7 +777,7 @@ test('Condition marks distinguish a worn vest and clear after an actual loan exc
   await expect(worn.locator('#pump-controls .pump-condition')).toContainText('Worn');
   await worn.screenshot({path:info.outputPath('phone-worn-vest.png')});
   await action(worn,'Bag').tap();
-  await action(worn,'Equipment').tap();
+  await bagPocket(worn,'equipment').tap();
   await expect(worn.locator('[data-pump-bag=vest]')).toContainText('Cushions one more hit.');
   await inspectBagItem(worn,'Padded vest',true);
   await action(worn,'Pack padded vest').tap();
@@ -819,7 +819,7 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
   await expect.poll(async()=>(await read(page))?.state?.training?.dexterity).toBe(2);
   await action('Bag').tap();
-  await action('Equipment').tap();
+  await bagPocket(page,'equipment').tap();
   await inspectBagItem(page,'Sounding rod',true);
   await expect(first.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
   await expect(values(first)).toHaveText(['1','5','1.95 tiles','0.41 s']);

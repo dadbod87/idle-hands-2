@@ -1,4 +1,4 @@
-import {inspectBagItem} from './bag-ui.ts';
+import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {test,expect,type Page} from '@playwright/test';
 
 type Pilot={
@@ -113,7 +113,7 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   await peer.screenshot({path:info.outputPath('landscape-outfit-200pct.png')});
 
   await button(owner,'Bag').click();
-  await button(owner,'Equipment').click();
+  await bagPocket(owner,'equipment').click();
   await inspectBagItem(owner,'Sounding rod');
   await button(owner,'Pack sounding rod').click();
   await expect(outfit.locator('.resident-field-weapon')).toHaveCount(0);
@@ -144,7 +144,7 @@ test('The workshop coat is collected, styled under armor and shown to nearby res
   await otherTab.goto(preview);
   await expect(otherTab.locator('#feedback')).toContainText('Connected · practice town');
   await button(otherTab,'Bag').tap();
-  await button(otherTab,'Equipment').tap();
+  await bagPocket(otherTab,'equipment').tap();
   await expect(coatCard).toBeHidden();
 
   await own('Inspect Sewing table').tap();
@@ -192,7 +192,7 @@ test('The workshop coat is collected, styled under armor and shown to nearby res
   await owner.reload();
   await expect.poll(()=>coat(owner)).toMatchObject({own:expect.stringMatching(/:plum$/)});
   await own('Bag').tap();
-  await own('Equipment').tap();
+  await bagPocket(owner,'equipment').tap();
   await inspectBagItem(owner,'Workshop coat',true);
   await own('Style workshop coat').tap();
   await owner.setViewportSize({width:844,height:390});
@@ -212,7 +212,7 @@ test('The workshop coat is collected, styled under armor and shown to nearby res
   await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
   await own('Close panel').tap();
   await own('Bag').tap();
-  await own('Equipment').tap();
+  await bagPocket(owner,'equipment').tap();
   await expect(owner.locator('#panel-body')).toHaveAttribute('aria-busy','false');
   const packed=owner.getByRole('group',{name:'Packed items'});
   const coatTile=own('Inspect Workshop coat');

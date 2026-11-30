@@ -64,7 +64,6 @@ export class BagView {
    const button=document.createElement('button');
    button.type='button';
    button.dataset.bagPocket=group;
-   button.setAttribute('aria-label',POCKET_LABELS[group]);
    const wide=document.createElement('span'),short=document.createElement('span');
    wide.className='bag-pocket-wide';
    wide.textContent=POCKET_LABELS[group];
@@ -98,7 +97,7 @@ export class BagView {
   this.root.append(filters,shortcuts,this.countKey,this.status,this.dragNotice);
   for(const group of BAG_GROUPS){const list=document.createElement('ul');list.className='bag-slots';list.setAttribute('aria-describedby',this.countKey.id);list.setAttribute('aria-label',POCKET_LABELS[group]);list.hidden=group!=='furniture';this.groups.set(group,list);this.root.append(list);}
   for(const stack of stacks){const card=document.createElement('li');card.className='bag-slot';card.dataset.bagItem=stack.id;
-   const art=document.createElement('div');art.className='bag-slot-art';const image=document.createElement('img');image.alt='';image.width=64;image.height=64;image.loading='lazy';const fallback=document.createElement('span');fallback.className='bag-art-fallback';fallback.textContent='Item';fallback.hidden=true;image.onerror=()=>{image.hidden=true;fallback.hidden=false;};image.onload=()=>{image.hidden=false;fallback.hidden=true;};art.append(image,fallback);
+   const art=document.createElement('div');art.className='bag-slot-art';const image=document.createElement('img');image.alt='';image.width=64;image.height=64;image.loading='lazy';const fallback=document.createElement('span');fallback.className='bag-art-fallback';fallback.setAttribute('aria-hidden','true');fallback.hidden=true;image.onerror=()=>{image.hidden=true;fallback.hidden=false;};image.onload=()=>{image.hidden=false;fallback.hidden=true;};art.append(image,fallback);
    const name=document.createElement('h4');name.textContent=stack.name;const count=document.createElement('span');count.className='bag-stack-count';count.setAttribute('role','img');art.append(count);const detail=document.createElement('p');detail.className='bag-slot-detail';card.append(art,name,detail);
    if(stack.group!=='equipment'){
     const inspect=document.createElement('button');
@@ -120,6 +119,7 @@ export class BagView {
     image.draggable=false;
     art.replaceWith(inspect);
     inspect.append(art);
+    inspect.after(count);
     this.dragBindings.push(bindBagDrag(this.root,inspect,art,(x,y)=>{
      const target=document.elementFromPoint(x,y)?.closest<HTMLElement>('[data-bag-item]');
      const to=target?.dataset.bagItem;

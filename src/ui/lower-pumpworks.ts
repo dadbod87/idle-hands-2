@@ -10,6 +10,14 @@ type DepthsUI={
   message:(message:string)=>void;
 };
 
+const openingGuidance:Partial<Record<NonNullable<LowerView['strikeCue']>,string>>={
+  ready:'In reach · strike now',
+  'out-of-range':'Opening · get closer',
+  blocked:'Opening · move around',
+  resetting:'Weapon resetting',
+  unarmed:'Equip a field weapon',
+};
+
 export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   root.innerHTML=`
     <div class="pump-readout">
@@ -72,12 +80,18 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       const label=LOWER_ENEMIES[enemy.id].name+' health';
       if(enemyMeter.getAttribute('aria-label')!==label)enemyMeter.setAttribute('aria-label',label);
     }
+    const strikeCue=active?.strikeCue;
+    const inReach=phase==='opening'&&strikeCue==='ready';
+    root.toggleAttribute('data-opening-in-reach',inReach);
     const ready=active?.room==='pumpworks-sluice'?active.progress.collectorCleared:active?.progress.miteCleared;
     say(status,!active?'Checking the passage…':phase==='windup'?
       (enemy?.warning?.kind==='pressure'?'Pressure burst · step out':
         enemy?.warning?.kind==='sweep'?'Sweep · move out of the fan':'Lunge · move aside'):
       active.drawUntil?'Drawing bow · hold still':
-      phase==='opening'?(active.collectorCounterUsed?'Shell recovering':'Open to strike'):enemy?LOWER_ENEMIES[enemy.id].name+' chasing':
+      phase==='opening'?(active.collectorCounterUsed?'Shell recovering':
+        (strikeCue&&openingGuidance[strikeCue])||'Open to strike'):
+      strikeCue==='unarmed'?'Equip a field weapon':
+      enemy?LOWER_ENEMIES[enemy.id].name+' chasing':
       ready?(active.room==='pumpworks-sluice'?'Collector defeated':'Filter mite down'):'Explore the passage');
     const label=active?.weapon==='bow'?'Shoot':active?.weapon==='staff'?'Cast':'Strike';
     if(strike.firstChild?.textContent!==label&&strike.firstChild)strike.firstChild.textContent=label;

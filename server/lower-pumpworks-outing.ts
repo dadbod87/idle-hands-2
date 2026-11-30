@@ -3,7 +3,7 @@ import {equippedArmor, FIELD_HEALTH, OATCAKE_HEAL} from '../src/game/pumpworks.t
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
 import {DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import {advanceLowerEnemy, clearedField, distance, enemiesIn, insideTerritory, LOWER_ENEMIES, LOWER_LOOT,
-  resolveLowerStrike, validDraw, warningHits, type LowerClaim, type LowerEnemy, type LowerEnemyId,
+  lowerStrikeContact, resolveLowerStrike, validDraw, warningHits, type LowerClaim, type LowerEnemy, type LowerEnemyId,
   type LowerInput, type LowerProgress, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {clearSegment, type Point, type Stop} from '../src/game/world.ts';
 import {WEAPON_SKILL_NAMES, weaponRank} from '../src/game/weapon-practice.ts';
@@ -51,13 +51,23 @@ export class LowerWorksOuting {
     if(room)this.outings.set(playerId,outing);
     return outing;
   }
-  view(playerId:string,outing:Outing,now:number):LowerView{
+  view(playerId:string,outing:Outing,feet:Point,now:number):LowerView{
+    const strikeCue=this.strikeCue(outing,feet,now);
     return {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
       room:outing.room,progress:outing.progress,weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
+      ...(strikeCue?{strikeCue}:{}),
       encounter:outing.encounter,turn:outing.turn,collectorCounterUsed:outing.enemy?.id==='collector'&&outing.counterUsed,drawUntil:outing.draw?.until??null,
       drawResult:outing.drawResult,braced:outing.braceUntil>now,impact:outing.impact&&outing.impact.until>now?outing.impact:null,returnTo:outing.returnTo,
     };
+  }
+  private strikeCue(outing:Outing,feet:Point,now:number):LowerView['strikeCue']{
+    const {room,enemy,weapon}=outing;
+    if(!room||!enemy||outing.draw)return;
+    if(!weapon)return 'unarmed';
+    if(enemy.id==='collector'&&(enemy.phase!=='opening'||outing.counterUsed))return 'closed';
+    if(now<outing.strikeAt)return 'resetting';
+    return lowerStrikeContact(room,enemy,feet,weapon,outing.marks);
   }
   due(outing:Outing,now:number){
     if(now-outing.sentAt<(outing.enemy || outing.impact && outing.impact.until>now?100:900))return false;
@@ -168,7 +178,7 @@ export class LowerWorksOuting {
   async input(playerId:string,position:TownPosition,input:LowerInput,now:number,connected:boolean):Promise<LowerReply>{
     const outing=await this.get(playerId,position,now);
     const reply=(ok:boolean,message:string,details:Pick<LowerReply,'replayed'|'stockChanged'>={}):LowerReply=>
-      ({ok,message,view:this.view(playerId,outing,now),...details});
+      ({ok,message,view:this.view(playerId,outing,position.position,now),...details});
     if(input.kind==='rest'){
       if(position.room!==LOWER_ROOMS[0]||distance(position.position,LANDING_BENCH.point)>1.4||
         !clearSegment(LOWER_ROOMS[0],position.position,LANDING_BENCH.point,LOWER_WORLDS[LOWER_ROOMS[0]]))

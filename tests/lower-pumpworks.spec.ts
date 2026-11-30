@@ -296,6 +296,9 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await shot('archive-sweep');
     await expect.poll(async()=>(await view(page))?.enemy?.phase,{intervals:[35]}).toBe('opening');
     expect((await view(page))?.progress.health).toBe(before);
+    const inReach=page.locator('#depths-controls[data-opening-in-reach]');
+    await expect(inReach).toContainText('In reach · strike now');
+    await shot('archive-strike-cue');
     await button('Strike').tap();
     await expect.poll(async()=>(await view(page))?.enemy?.health,{intervals:[45]}).toBe(4);
     await page.waitForTimeout(490);

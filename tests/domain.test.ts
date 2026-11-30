@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {isLowerRoom, LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
-import {LOWER_ENEMIES, lowerProgressSchema, resolveLowerStrike, SWEEP_RADIUS, warningHits, type LowerEnemy} from '../src/game/lower-pumpworks.ts';
+import {LOWER_ENEMIES, lowerProgressSchema, lowerStrikeContact, resolveLowerStrike, SWEEP_RADIUS, warningHits, type LowerEnemy} from '../src/game/lower-pumpworks.ts';
 import {WEAPON_RANK_MARKS} from '../src/game/weapon-practice.ts';
 import { Session } from '../src/game/session.ts';
 import { worlds, practiceRoom, walkable, pathTo, canStand, clearSegment, routeTo, type Room } from '../src/game/world.ts';
@@ -39,6 +39,8 @@ test('the crawler sweep has a safe flank and confirmed weapon ranks affect dunge
  assert.ok(!warningHits({x:origin.x-SWEEP_RADIUS-.01,y:origin.y},sweep,0));
  const enemy:LowerEnemy={id:'crawler',position:origin,phase:'opening',health:8,maxHealth:8,until:1000,warning:null};
  const reach={x:origin.x-1.88,y:origin.y};
+ assert.equal(lowerStrikeContact(room,enemy,reach,'rod',WEAPON_RANK_MARKS[2]),'out-of-range');
+ assert.equal(lowerStrikeContact(room,enemy,reach,'rod',WEAPON_RANK_MARKS[3]),'ready');
  assert.equal(resolveLowerStrike(room,enemy,reach,'rod',WEAPON_RANK_MARKS[2]),0);
  assert.equal(resolveLowerStrike(room,enemy,reach,'rod',WEAPON_RANK_MARKS[3]),5);
  assert.equal(resolveLowerStrike(room,enemy,west,'rod',0),4);

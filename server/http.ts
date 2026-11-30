@@ -179,7 +179,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      if(!fieldConnected(id))return;
      const at=now(),outing=await depths.tick(id,current.value,at);
      if(depths.due(outing,at)){
-      const view=depths.view(id,outing,at);
+      const view=depths.view(id,outing,current.value.position,at);
       moveToDepthsLanding(id,current,view);
       sendDepths(id,view);
      }
@@ -235,7 +235,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
       const connected=fieldConnected(id);
       const outing=connected&&isLowerRoom(current.value.room)
        ?await depths.tick(id,current.value,at):await depths.get(id,current.value,at);
-      const view=depths.view(id,outing,at);
+      const view=depths.view(id,outing,current.value.position,at);
       if(moveToDepthsLanding(id,current,view)){
        sendDepths(id,view);
        if(intent)return json(res,200,{ok:false,message:'Back at the landing. Take a breath before heading down again.',view});
@@ -334,7 +334,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     }
     if(isLowerRoom(current.value.room)&&fieldConnected(id)){
      const at=now(),outing=await depths.tick(id,current.value,at);
-     const view=depths.view(id,outing,at);
+     const view=depths.view(id,outing,current.value.position,at);
      if(moveToDepthsLanding(id,current,view)){
       sendDepths(id,view);metrics.movementRejected++;
       return json(res,409,{message:'Back at the landing.',position:current.value});
@@ -381,7 +381,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     if(crossing)waves.delete(id);
     if(usesDepths){
      depths.leave(id);
-     if(isLowerRoom(next.room)){const entered=await depths.get(id,next,now());sendDepths(id,depths.view(id,entered,now()));}
+     if(isLowerRoom(next.room)){const entered=await depths.get(id,next,now());sendDepths(id,depths.view(id,entered,next.position,now()));}
     }
     if(fieldExit){
      const run=await field.get(id,next,now());sendField(id,field.view(id,run,now()));

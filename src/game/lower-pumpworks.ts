@@ -93,6 +93,7 @@ export const lowerViewSchema=z.object({
     health:z.number().int().min(1).max(COLLECTOR_HEALTH),maxHealth:z.number().int().min(1).max(COLLECTOR_HEALTH),
     until:z.number().int().nonnegative(),warning:warning.nullable(),
   }).strict().nullable(),
+  strikeCue:z.enum(['ready','out-of-range','blocked','closed','resetting','unarmed']).optional(),
   collectorCounterUsed:z.boolean(),
   drawUntil:z.number().int().nonnegative().nullable(),braced:z.boolean(),
   drawResult:z.object({id:z.uuid(),message:z.string().max(300)}).strict().nullable(),
@@ -154,9 +155,14 @@ export function advanceLowerEnemy(enemy:LowerEnemy,feet:Point,now:number,dt:numb
   return {...enemy,position,phase:'chase',until:0,warning:null};
 }
 
+export function lowerStrikeContact(room:LowerRoom,enemy:LowerEnemy,feet:Point,weapon:NonNullable<LowerView['weapon']>,marks:number){
+  if(distance(feet,enemy.position)>FIELD_WEAPONS[weapon].reach+learnedReach(marks))return 'out-of-range';
+  return clearSegment(room,feet,enemy.position,LOWER_WORLDS[room])?'ready':'blocked';
+}
+
 export function resolveLowerStrike(room:LowerRoom,enemy:LowerEnemy,feet:Point,weapon:NonNullable<LowerView['weapon']>,marks:number){
+  if(lowerStrikeContact(room,enemy,feet,weapon,marks)!=='ready')return 0;
   const equipped=FIELD_WEAPONS[weapon];
-  if(distance(feet,enemy.position)>equipped.reach+learnedReach(marks)||!clearSegment(room,feet,enemy.position,LOWER_WORLDS[room]))return 0;
   return enemy.phase==='opening'?equipped.counter+learnedCounter(marks):enemy.id==='collector'?0:equipped.damage;
 }
 export const validDraw=(from:Point,feet:Point)=>distance(from,feet)<=BOW_STILL_RADIUS;

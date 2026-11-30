@@ -147,7 +147,9 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     await walk(hazel,{x:14,y:10});
     let active=await view(hazel);
     assert.ok(active.encounter,'The mite reacts to confirmed nearby movement');
-    assert.strictEqual((await view(birch)).enemy,null);
+    const other=await view(birch);
+    assert.equal(other.enemy,null);
+    assert.equal(other.strikeCue,undefined);
     const wrong={...strike(active),encounter:randomUUID()} as LowerInput;
     assert.equal((await act(hazel,wrong)).ok,false);
     for(let attempt=0;attempt<42&&active.enemy?.phase!=='windup';attempt++){
@@ -162,10 +164,12 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     active=await view(hazel);
     assert.equal(active.progress.health,8);
     assert.equal(active.enemy?.phase,'opening');
+    assert.equal(active.strikeCue,'ready');
     const proper=strike(active);
     const hit=await act(hazel,proper);
     assert.equal(hit.ok,true,hit.message);
     assert.equal(hit.view.enemy?.health,1);
+    assert.equal(hit.view.strikeCue,'resetting');
     assert.equal((await act(hazel,proper)).replayed,true);
     now+=520;
     assert.equal((await act(hazel,strike(await view(hazel)))).view.progress.miteCleared,true);

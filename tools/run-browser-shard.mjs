@@ -45,8 +45,9 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
  let shutdown;
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{
   if(shutdown)return;
-  signalGroup('SIGTERM');
-  shutdown=setTimeout(()=>signalGroup('SIGKILL'),5000);
+  // Let Playwright shut down the web servers it launched in their own groups.
+  child.kill('SIGINT');
+  shutdown=setTimeout(()=>signalGroup('SIGKILL'),10000);
   shutdown.unref();
  });
  child.on('error',error=>{console.error(error.message);process.exitCode=1;});

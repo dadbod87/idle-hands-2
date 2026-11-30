@@ -19,6 +19,7 @@ export class BagItemPreview {
   this.bubble.append(this.title,this.detail);
   root.append(this.bubble);
   root.addEventListener('pointerover',this.hover);
+  root.addEventListener('pointermove',this.hover);
   root.addEventListener('pointerout',this.leave);
   root.addEventListener('pointerdown',this.hide,true);
   root.addEventListener('focusin',this.focus);
@@ -48,6 +49,7 @@ export class BagItemPreview {
  destroy(){
   this.hide();
   this.root.removeEventListener('pointerover',this.hover);
+  this.root.removeEventListener('pointermove',this.hover);
   this.root.removeEventListener('pointerout',this.leave);
   this.root.removeEventListener('pointerdown',this.hide,true);
   this.root.removeEventListener('focusin',this.focus);

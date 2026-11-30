@@ -163,6 +163,8 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
     await bagPocket(page,'equipment').click();
     await expect(furniture).toBeHidden();
     const beforeInspection=(await read(page))!.state;
+    await ration.scrollIntoViewIfNeeded();
+    await page.mouse.move(3,3);
     await ration.hover();
     await expect(page.getByRole('tooltip')).toContainText(/Oatcake ×1 · restores up to/);
     await inspectBagItem(page,'Oatcake');

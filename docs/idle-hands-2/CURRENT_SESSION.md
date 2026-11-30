@@ -1,3 +1,7 @@
+# November 30 — engine caching and combined acceptance
+
+Use `perf/engine-cache-study` for the current integrated source. It includes the touch Bag, collection and wardrobe links, refresh and resize fixes, field recovery cue and verified browser fixture targets. The [room artwork handoff](handoffs/2026-11-30-room-art.md) includes the same-origin engine caching measurements. Run the full local browser groups on this exact revision with saved services stopped. Retain every database, browser and exact hosted check for any later merge.
+
 # November 30 — touch scrolling and exact integrated candidate
 
 Use `feat/bag-touch-scroll` as the latest combined candidate. It separates a quick vertical swipe from a touch drag, and retains the loadout, direct award links, deferred room artwork, stable Bag notice and indicated attack recovery. Keep the saved previews and databases stopped. Finish all three exact-source browser groups and record the connected cooldown and wardrobe cases before requesting hosted checks. The emulated touch checks do not replace the first handset playtest.

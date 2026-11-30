@@ -1,3 +1,7 @@
+# November 30 — reuse the engine after updates
+
+Ordinary game updates can reuse the unchanged Phaser engine in the browser cache. Room artwork still loads as players reach it.
+
 # November 30 — make the Bag easier to scroll on touch screens
 
 Swipe over item tiles to scroll a long Bag. Hold briefly to pick up an item before dragging it to another row or a gear slot.

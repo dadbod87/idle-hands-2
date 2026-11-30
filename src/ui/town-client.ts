@@ -365,7 +365,7 @@ export class TownClient {
  get tailoringRetryAvailable(){return this.retryAvailable&&this.pending?.kind==='tailoring';}
  saveTailoring(action:TailoringAction|null,expectedRevision:number,present:()=>boolean){
   if(!action&&!this.tailoringRetryAvailable)throw new Error('There is no sewing request to retry.');
-  return this.workshopOutcome(action?this.command({kind:'tailoring',action,expectedRevision},present):this.retry(present));
+  return this.workshopOutcome(action?this.command({kind:'tailoring',action,expectedRevision,expectedPlayerId:this.snapshot?.playerId},present):this.retry(present));
  }
  async valleyCommand(input:{kind:'valley-graft';variety:GraftId}|{kind:'valley-press'|'valley-court'},present:()=>boolean){
   if(!this.snapshot||this.inFlight||this.pending)throw new Error('Confirm the current town request before using this station.');

@@ -1,3 +1,4 @@
+import {wornWorkshopCoat} from './game/workshop-coat.ts';
 import {showSupplyFavors} from './ui/supply-favors.ts';
 import {NearbyChatView} from './ui/nearby-chat.ts';
 import './ui/nearby-chat.css';
@@ -14,7 +15,7 @@ import {nearbyOutfits,residentOutfit} from './ui/nearby-outfits.ts';
 import {ownsFirstPressing,earnedValleyPrint,takeValleyPrint,VALLEY_PRINT_KEY,VALLEY_PRINT_STOP_ID} from './game/valley-print.ts';
 import {MOSSBANK_VALLEY_ROAD,VALLEY_STOPS} from './game/hidden-valley-room.ts';
 import {SEWING_TABLE,sewingReady} from './game/tailoring.ts';
-import {refreshSewingJournal,sewingJournal,showTailoring,tailoringBagCards} from './ui/tailoring.ts';
+import {refreshSewingJournal,refreshWorkshopCoat,sewingJournal,showTailoring,showWorkshopCoat,tailoringBagCards} from './ui/tailoring.ts';
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD} from './game/mossbank-room.ts';
 import {MOSSBANK_KEY,mossbankFromAwards,readMossbank,type SurveyPlace} from './game/mossbank.ts';
 import {createMossbank} from './ui/mossbank.ts';
@@ -546,10 +547,13 @@ const town=townMode?new TownClient({
   if(!needResync&&!panel.open&&freshGlasshouseOpening(previous,snapshot)&&scene.playGlasshouseOpening())
    feedback.textContent='The Glasshouse is open. The vines have filed a complaint.';
   glasshouseUI?.refresh();
-  if(town)refreshSewingJournal(body,town);
+  if(town){refreshSewingJournal(body,town);refreshWorkshopCoat(body,town);}
   refreshTraining?.();
   const cloth=snapshot.tailoring?.worn??'none',tie=cloth==='none'?'knot':snapshot.tailoring?.tie??'knot';
   const goldEdge=cloth!=='none'&&snapshot.tailoring?.goldEdge===true;
+  const coat=wornWorkshopCoat(snapshot.tailoring?.coat);
+  if(scene.workshopCoat!==coat){scene.workshopCoat=coat;refreshMenuFrame(2);}
+
   if(scene.sharedKerchief!==cloth||scene.sharedKerchiefTie!==tie||scene.sharedKerchiefGoldEdge!==goldEdge){
    scene.sharedKerchief=cloth;
    scene.sharedKerchiefTie=tie;
@@ -764,7 +768,7 @@ const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:s
 },walkToSupplies:()=>goNamedDestination('square','supplies'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
 const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?openSupplyFavorPanel:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
  const field=pumpworks.gear()??[];
- const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true))??[]:[];
+ const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town))??[]:[];
  return [...field,...clothing];
 },fieldJournal:body=>{
  if(town?.snapshot?.sharedPumpworks){
@@ -836,8 +840,9 @@ const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?ope
   reward.append(art,heading,paragraph(note+' Display it using Keepsake display inside your home.'));
   body.append(reward);
  }
- if(town)sewingJournal(body,town,()=>goNamedDestination('workshop',SEWING_TABLE.id));
  const inDepths=isLowerRoom(session.room);
+ if(town)sewingJournal(body,town,inDepths?showPlaces:()=>goNamedDestination('workshop',SEWING_TABLE.id),
+  inDepths?'Open Places':'Walk to sewing table');
  refreshValleyJournal=valleyGraftJournal(body,()=>town?town.snapshot?.valleyGraft??null:localGraft(),
   inDepths?showPlaces:()=>goNamedDestination('hidden-valley',VALLEY_GRAFT_STOP_ID),
   town?.serverNow,inDepths?'Open Places':'Walk to the grafting house',

@@ -1,3 +1,5 @@
+import {WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
+import {WORKSHOP_COAT_PALETTES,type WorkshopCoatDye} from '../game/workshop-coat.ts';
 import {residentArt} from '../art/variety.ts';
 import type {Headwear} from '../art/headwear.ts';
 import {KERCHIEF_RIG_WIDTH,KERCHIEF_INK,KERCHIEF_OUTLINES,KERCHIEF_TRIM,KERCHIEF_GOLD_TRIM} from '../art/field-kerchief.ts';
@@ -25,11 +27,14 @@ export function kerchiefPreview(look?:OutfitLook){
  }
  const vest=rig?sheet('/art/pumpworks/padded-vest-poses.svg',256,80):sheet('/art/pumpworks/padded-vest.svg',34,34,15,28);
  vest.dataset.outfitLayer='armor';
+ const coatLayer=document.createElementNS(svg,'g');
+ coatLayer.dataset.outfitLayer='workshop-coat';
  const clothes=document.createElementNS(svg,'g');
  clothes.dataset.outfitLayer='clothing';
  if(rig){
   const transform='translate(32 0) scale('+KERCHIEF_RIG_WIDTH[rig]+' 1) translate(-32 0)';
   vest.setAttribute('transform',transform);
+  coatLayer.setAttribute('transform',transform);
   clothes.setAttribute('transform',transform);
  }
  const cloth=document.createElementNS(svg,'polygon'),trim=document.createElementNS(svg,'polyline');
@@ -46,7 +51,9 @@ export function kerchiefPreview(look?:OutfitLook){
  }
  return {
   element:preview,
-  paint(color:FieldKerchief,armor:FieldArmor|null=null,tie:KerchiefTie='knot',finish:VestFinish='original',goldEdge=false){
+  paint(color:FieldKerchief,armor:FieldArmor|null=null,tie:KerchiefTie='knot',finish:VestFinish='original',goldEdge=false,coat?:WorkshopCoatDye){
+   if(coat){drawCoatShape(coatLayer,coat);preview.insertBefore(coatLayer,vest);}
+   else coatLayer.remove();
    vest.style.display=armor?'':'none';
    if(armor)vest.setAttribute('href','/art/pumpworks/'+armorArtName(armor,finish,!!rig)+'.svg');
    const wearing=color!=='none';
@@ -61,7 +68,7 @@ export function kerchiefPreview(look?:OutfitLook){
    }
    preview.dataset.tie=tie;
    preview.toggleAttribute('data-gold-edge',wearing&&goldEdge);
-   preview.setAttribute('aria-label',wearing?KERCHIEF_COLORS[color].label+' kerchief preview'+(goldEdge?' with gold edge':''):'No kerchief');
+   preview.setAttribute('aria-label',wearing?KERCHIEF_COLORS[color].label+' kerchief preview'+(goldEdge?' with gold edge':''):(coat?WORKSHOP_COAT_PALETTES[coat].label+' workshop coat':'No kerchief'));
   },
  };
 }
@@ -85,4 +92,32 @@ export function kerchiefDyePicker(color:FieldKerchief,worn:boolean,initialTie:Ke
  const wear=document.createElement('input');wear.type='checkbox';wear.checked=color==='none'||worn;
  wearLabel.append(wear,' Wear kerchief');
  return {row,select,style,wearLabel,wear,tie:()=>KERCHIEF_TIES.find(tie=>tie===style.value)??'knot',dye:()=>KERCHIEF_DYES.find(dye=>dye===select.value)};
+}
+
+const svgNS='http://www.w3.org/2000/svg';
+function drawCoatShape(parent:SVGElement,dye:WorkshopCoatDye){
+ const palette=WORKSHOP_COAT_PALETTES[dye],shape=WORKSHOP_COAT_SHAPES.south;
+ const hex=(value:number)=>'#'+value.toString(16).padStart(6,'0');
+ const part=(tag:'polygon'|'polyline',vertices:Point[],fill:string,stroke:number,width:string)=>{
+  const item=document.createElementNS(svgNS,tag);
+  item.setAttribute('points',vertices.map(({x,y})=>x+','+y).join(' '));
+  item.setAttribute('fill',fill);
+  item.setAttribute('stroke',hex(stroke));
+  item.setAttribute('stroke-width',width);
+  item.setAttribute('stroke-linejoin','round');
+  return item;
+ };
+ parent.replaceChildren(part('polygon',shape.cloth,hex(palette.cloth),WORKSHOP_COAT_INK,'1.45'),
+  part('polygon',shape.lapel,hex(palette.lapel),palette.seam,'0.9'),
+  ...shape.seams.map(seam=>part('polyline',seam,'none',palette.seam,'1.2')));
+}
+
+export function workshopCoatIcon(dye:WorkshopCoatDye){
+ const icon=document.createElementNS(svgNS,'svg');
+ icon.setAttribute('viewBox','13 26 38 42');
+ icon.setAttribute('aria-hidden','true');
+ icon.setAttribute('width','62');
+ icon.setAttribute('height','59');
+ drawCoatShape(icon,dye);
+ return icon;
 }

@@ -1,8 +1,9 @@
+import {WORKSHOP_COAT_PALETTES,validWorkshopCoatDye} from '../game/workshop-coat.ts';
 import {headwearName,isHeadwear} from '../art/headwear.ts';
 import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,OUTFIT_INSPECTION_RADIUS,validKerchief,validWornArmor} from '../game/field-appearance.ts';
 import {FIELD_WEAPONS,isFieldWeapon} from '../game/field-weapons.ts';
 import type {Point} from '../game/world.ts';
-import {kerchiefPreview} from './kerchief-preview.ts';
+import {kerchiefPreview,workshopCoatIcon} from './kerchief-preview.ts';
 import type {MapResident} from './town-map.ts';
 import './nearby-outfits.css';
 
@@ -14,7 +15,7 @@ export function nearbyOutfits(
   &&(!room.startsWith('home')||!!scope.homePlotId&&peer.homePlotId===scope.homePlotId)
   &&(room!=='neighborhood'||!!scope.districtId&&peer.districtId===scope.districtId)
   &&Math.hypot(peer.position?.x-feet.x,peer.position?.y-feet.y)<=OUTFIT_INSPECTION_RADIUS
-  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
+  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||validWorkshopCoatDye(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
 }
 
 export function nearbyOutfitList(room:string,position:Point,scope:OutfitScope,inspect:(id:string)=>void){
@@ -61,18 +62,25 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   const color=validKerchief(peer?.kerchief)?peer.kerchief:'none';
   const tie=peer?.kerchiefTie==='wrap'?'wrap':'knot';
   const vest=validWornArmor(peer?.wornArmor)?peer.wornArmor:null;
+  const coat=validWorkshopCoatDye(peer?.workshopCoat)?peer.workshopCoat:undefined;
   const weapon=isFieldWeapon(peer?.wornWeapon)?FIELD_WEAPONS[peer.wornWeapon]:null;
   const goldEdge=color!=='none'&&peer?.kerchiefGoldEdge===true;
-  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge,weapon?.name]):'away';
+  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge,coat,weapon?.name]):'away';
   if(state===section.dataset.outfit)return;
   section.dataset.outfit=state;
   appearance.replaceChildren();itemList.replaceChildren();
   status.textContent=peer?'':'This resident has moved away or packed their outfit.';
   if(!peer)return;
   const preview=kerchiefPreview({rig:peer.id!,headwear:hat});
-  preview.paint(color,vest?.armor??null,tie,vest?.finish,goldEdge);
+  preview.paint(color,vest?.armor??null,tie,vest?.finish,goldEdge,coat);
   preview.element.setAttribute('aria-label',peer.name+'’s outfit');
   appearance.append(preview.element);
+  if(coat){
+   const item=document.createElement('li');
+   item.className='resident-coat-detail';
+   item.append(workshopCoatIcon(coat),'Workshop coat · '+WORKSHOP_COAT_PALETTES[coat].label);
+   itemList.append(item);
+  }
   for(const name of [
    ...(hat?[headwearName[hat]]:[]),
    ...(vest?[(vest.armor==='riveted'?'Riveted survey vest':'Padded vest')+(vest.finish==='original'?'':' · '+VEST_FINISH_NAMES[vest.finish])]:[]),

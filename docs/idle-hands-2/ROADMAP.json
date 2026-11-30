@@ -4204,6 +4204,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-orchard-field-snack.md"],
       "progress_note": "The connected candidate accepts home-packed and gifted food through the existing pantry. It keeps the starter oatcake as the first option."
+    },
+    {
+      "id": "IH2-219",
+      "title": "Sew a dyeable workshop coat and show the layered outfit",
+      "status": "queued",
+      "owner_branch": "feat/workshop-coat",
+      "goal": "Give tailors another wearable with a distinct shape, a saved dye and room for the resident's existing gear.",
+      "depends_on": ["IH2-218"],
+      "acceptance": [
+        "Spend supplies once after the hanging, honor the exact deadline, and preserve earlier layers and display rights.",
+        "Preview the coat with existing layers before committing. Only the worn dye reaches current nearby residents.",
+        "Keep an already-open Bag, fitting panel and Journal current across tabs. Finish exact integrated local and hosted gates."
+      ],
+      "exclusions": [
+        "No weather or armor stat change, new wearable trading, real inventory change, saved-service restart or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-workshop-coat.md"],
+      "progress_note": "The connected prototype uses an original four-facing coat and three fabric colors. Open fit drafts refresh before saving over another tab."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

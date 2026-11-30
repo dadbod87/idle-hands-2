@@ -26,13 +26,13 @@
 @media(max-height:440px) {
  .resident-outfit .outfit-preview { width:70px; height:92px; }
 }
-.resident-field-weapon {
+:is(.resident-field-weapon,.resident-coat-detail) {
  display:flex;
  align-items:center;
  gap:6px;
  margin-block-start:4px;
 }
-.resident-field-weapon img {
+:is(.resident-field-weapon img,.resident-coat-detail svg) {
  width:28px;
  height:28px;
  flex:none;

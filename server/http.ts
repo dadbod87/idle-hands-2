@@ -1,3 +1,4 @@
+import {wornWorkshopCoat,type WorkshopCoatDye} from '../src/game/workshop-coat.ts';
 import {MOSSBANK_VALLEY_ROAD} from '../src/game/hidden-valley-room.ts';
 import {isTrainingAction} from '../src/game/adventurer-attributes.ts';
 import {LowerWorksOuting, LowerWorksDenied} from './lower-pumpworks-outing.ts';
@@ -58,7 +59,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    if(plot.windowsillStriped!==undefined)delete plot.windowsillStriped;
   }
  }
- type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
+ type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;workshopCoat?:WorkshopCoatDye;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
  const residents=new Map<string,Resident>();
  const residentLoads=new Map<string,Promise<Resident>>();
  type Connection={id:string;res:ServerResponse;stream:BoundedStream};
@@ -96,7 +97,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    pending=Promise.all([store.snapshot(id),fieldStore.readOutfitState(id)]).then(([snapshot,fieldState])=>{
     cacheHomes(snapshot);
     const entry:Resident={value:snapshot.position,at:now(),credit:1,headwear:snapshot.headwear?.worn??null,
-     kerchief:snapshot.tailoring?.worn??'none',kerchiefTie:snapshot.tailoring?.tie??'knot',kerchiefGoldEdge:snapshot.tailoring?.goldEdge===true};
+     kerchief:snapshot.tailoring?.worn??'none',kerchiefTie:snapshot.tailoring?.tie??'knot',kerchiefGoldEdge:snapshot.tailoring?.goldEdge===true,workshopCoat:wornWorkshopCoat(snapshot.tailoring?.coat)};
     if(fieldState)publishFieldOutfit(entry,fieldState);
     residents.set(id,entry);
     return entry;
@@ -128,7 +129,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      const near=Math.hypot(entry.value.position.x-own.value.position.x,entry.value.position.y-own.value.position.y)<=OUTFIT_INSPECTION_RADIUS;
      return {id,name:fixtures.find(f=>f.id===id)!.name,...entry.value,
       ...(near&&entry.wornWeapon?{wornWeapon:entry.wornWeapon}:{}),
-      ...(entry.headwear?{headwear:entry.headwear}:{}),...(entry.wornArmor?{wornArmor:entry.wornArmor}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
+      ...(entry.headwear?{headwear:entry.headwear}:{}),...(entry.wornArmor?{wornArmor:entry.wornArmor}:{}),
+      ...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
     });
    if(send(item,'presence',others))metrics.presenceEvents++;
   }
@@ -454,6 +456,11 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     metrics.commands++;const result=await store.execute(id,command,current.value);cacheHomes(result.snapshot);const worn=result.snapshot.headwear?.worn??null;if(current.headwear!==worn){current.headwear=worn;dirty=true;}const cloth=result.snapshot.tailoring?.worn??'none';
     const tie=cloth==='none'?'knot':result.snapshot.tailoring?.tie??'knot';
     const goldEdge=cloth!=='none'&&result.snapshot.tailoring?.goldEdge===true;
+    const coat=wornWorkshopCoat(result.snapshot.tailoring?.coat);
+    if(current.workshopCoat!==coat){current.workshopCoat=coat;dirty=true;}
+    if(result.ok&&!result.replayed&&['start-coat','collect-coat','style-coat'].includes(String((command as {action?:{kind?:unknown}})?.action?.kind)))
+      invalidateResident(id);
+
     if(current.kerchief!==cloth||current.kerchiefTie!==tie||current.kerchiefGoldEdge!==goldEdge){current.kerchief=cloth;current.kerchiefTie=tie;current.kerchiefGoldEdge=goldEdge;dirty=true;}if(result.ok&&!result.replayed&&command&&typeof command==='object'&&['enter-home','enter-neighborhood'].includes(String((command as {kind?:unknown}).kind))){waves.delete(id);current.value=result.snapshot.position;current.credit=1;current.at=now();dirty=true;metrics.positionCheckpoints++;}alignSnapshotPosition(result.snapshot,current.value);
     if(result.ok&&!result.replayed&&(command as {kind?:unknown})?.kind==='valley-court'){
      for(const item of connections)if(residents.get(item.id)?.value.room==='hidden-valley')send(item,'invalidate',{});

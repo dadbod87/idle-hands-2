@@ -3,6 +3,9 @@ import {migrate} from '../server/db.ts';import {createTownServer} from '../serve
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {LANDING_BENCH} from '../src/game/lower-pumpworks-room.ts';
 import {newOrchard} from '../src/game/orchard.ts';
+import {NOTICE_HANGING_MS,SEWING_TABLE,TAILOR_MS} from '../src/game/tailoring.ts';
+import {FINISHING_MS} from '../src/game/trade-practice.ts';
+import {WORKSHOP_COAT_MS} from '../src/game/workshop-coat.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
 import {openBrowserDatabase} from './browser-target.ts';
 const {pool}=await openBrowserDatabase('ih2_cafe_browser');
@@ -11,8 +14,11 @@ await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_me
 const neighbors=[{id:'nearby-nell',name:'Nell'},{id:'nearby-box',name:'Box'},{id:'nearby-fern',name:'Fern'}] as const;
 const favorResidents=[{id:'favor-clove',name:'Clove'},{id:'favor-rae',name:'Rae'},{id:'favor-finch',name:'Finch'}] as const;
 const snackResident={id:'snack-quince',name:'Quince'};
+const coatTailor={id:'coat-twill',name:'Twill'};
+const coatStarter={id:'coat-hem',name:'Hem'};
+const coatViewer={id:'coat-button',name:'Button'};
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -36,6 +42,28 @@ await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)'
 await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) values($1,$2)',[
  snackResident.id,{...freshLowerProgress(),revision:1,health:5},
 ]);
+await app.store.ensurePlayer(coatTailor.id,coatTailor.name);
+await app.store.savePosition(coatTailor.id,{room:'workshop',position:SEWING_TABLE.point});
+await app.store.ensurePlayer(coatViewer.id,coatViewer.name);
+await app.store.savePosition(coatViewer.id,{room:'square',position:{x:21,y:23}});
+const sewingStarted=Date.now()-TAILOR_MS-FINISHING_MS-NOTICE_HANGING_MS-WORKSHOP_COAT_MS-1000;
+const kerchiefReady=sewingStarted+TAILOR_MS,edgingReady=kerchiefReady+FINISHING_MS,hangingReady=edgingReady+NOTICE_HANGING_MS;
+await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_at,collected_at,worn,dye,tie,edging_started_at,
+ edging_ready_at,edging_collected_at,gold_edge,hanging_started_at,hanging_ready_at,hanging_collected_at,workshop_coat)
+ values($1,$2,$3,$3,'fern','fern','wrap',$3,$4,$4,true,$4,$5,$5,$6)`,[
+ coatTailor.id,sewingStarted,kerchiefReady,edgingReady,hangingReady,
+ {startedAt:hangingReady,readyAt:hangingReady+WORKSHOP_COAT_MS,collectedAt:null,dye:'reed',wear:false},
+]);
+await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+ coatTailor.id,{...freshPumpworks(),revision:1,rod:'packed',vest:'equipped',satchel:'carried'},
+]);
+const newOrder=await app.store.ensurePlayer(coatStarter.id,coatStarter.name);
+await app.store.savePosition(coatStarter.id,{room:'workshop',position:SEWING_TABLE.point});
+newOrder.workshop.inventory.supplies=2;
+await pool.query('update ih2.players set workshop=$2 where id=$1',[coatStarter.id,newOrder.workshop]);
+await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_at,collected_at,edging_started_at,edging_ready_at,
+ edging_collected_at,hanging_started_at,hanging_ready_at,hanging_collected_at)
+ values($1,$2,$3,$3,$3,$4,$4,$4,$5,$5)`,[coatStarter.id,sewingStarted,kerchiefReady,edgingReady,hangingReady]);
 await app.listen();
 console.log('Dedicated café and nearby chat browser fixture API4207 with fictional residents.');
 for(const s of ['SIGINT','SIGTERM'] as const)process.once(s,()=>{void app.close().then(()=>pool.end()).then(()=>process.exit(0));});

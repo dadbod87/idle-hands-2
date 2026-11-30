@@ -122,3 +122,107 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   expect(errors).toEqual([]);
  }finally{await Promise.all([desktop.close(),mobile.close()]);}
 });
+
+test('The workshop coat is collected, styled under armor and shown to nearby residents',async({browser},info)=>{
+ test.setTimeout(60000);
+ const ownerContext=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const peerContext=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,otherTab,peer]=await Promise.all([ownerContext.newPage(),ownerContext.newPage(),peerContext.newPage()]);
+ const preview=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const live=()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});
+ const own=(name:string)=>button(owner,name);
+ const coatCard=otherTab.locator('[data-workshop-coat-bag]');
+ try{
+  await Promise.all([owner,otherTab,peer].map(page=>page.addInitScript(live)));
+  await owner.goto(preview);
+  await own('Twill').tap();
+  await expect(owner.locator('#feedback')).toContainText('Connected · practice town');
+  await otherTab.goto(preview);
+  await expect(otherTab.locator('#feedback')).toContainText('Connected · practice town');
+  await button(otherTab,'Bag').tap();
+  await button(otherTab,'Equipment').tap();
+  await expect(coatCard).toBeHidden();
+
+  await own('Inspect Sewing table').tap();
+  await own('Collect workshop coat').tap();
+  await expect(owner.locator('.sewing-order')).toContainText('Tailoring · Rank 4');
+  await expect(coatCard).toContainText('Reed · Packed');
+  await button(otherTab,'Style workshop coat').tap();
+  const otherColor=otherTab.getByRole('combobox',{name:'Coat color',exact:true});
+  await otherColor.selectOption('oxide');
+
+  await own('Style workshop coat').tap();
+  const fitting=owner.locator('.coat-fitting');
+  const layers=fitting.locator('svg [data-outfit-layer]');
+  expect(await layers.evaluateAll(nodes=>nodes.map(node=>(node as SVGElement).dataset.outfitLayer))).toEqual(['base','workshop-coat','armor','clothing']);
+  await owner.getByRole('combobox',{name:'Coat color',exact:true}).selectOption('plum');
+  await owner.getByRole('checkbox',{name:'Wear workshop coat',exact:true}).check();
+  await own('Save coat').scrollIntoViewIfNeeded();
+  await expect(own('Save coat')).toBeInViewport({ratio:1});
+  await owner.screenshot({path:info.outputPath('phone-workshop-coat-fitting.png')});
+  await own('Save coat').tap();
+  await expect(fitting).toContainText('Workshop coat worn.');
+  await expect(otherColor).toHaveValue('plum');
+  await expect(otherTab.getByRole('checkbox',{name:'Wear workshop coat'})).toBeChecked();
+  await expect(otherTab.locator('.coat-fitting')).toContainText('The coat changed in another tab.');
+
+  await peer.goto(preview);
+  await button(peer,'Button').click();
+  await expect(peer.locator('#feedback')).toContainText('Connected · practice town');
+  await own('Close panel').tap();
+  await own('Places').tap();
+  await owner.locator('[data-destination="door"]').tap();
+  await expect(own('Enter town square')).toBeEnabled();
+  await own('Enter town square').tap();
+  await expect(owner.locator('#location')).toHaveAttribute('data-room','square');
+  const coat=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornCoats);
+  await expect.poll(()=>coat(peer)).toMatchObject({peers:[{id:'coat-twill',appearance:expect.stringMatching(/:plum$/)}]});
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Twill’s outfit').click();
+  await expect(peer.locator('.resident-outfit')).toContainText('Workshop coat · Ink plum');
+  await expect(peer.locator('.resident-outfit')).toContainText('Padded vest');
+  await peer.screenshot({path:info.outputPath('desktop-nearby-workshop-coat.png')});
+
+  await owner.reload();
+  await expect.poll(()=>coat(owner)).toMatchObject({own:expect.stringMatching(/:plum$/)});
+  await own('Bag').tap();
+  await own('Equipment').tap();
+  await own('Style workshop coat').tap();
+  await owner.setViewportSize({width:844,height:390});
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await owner.getByRole('checkbox',{name:'Wear workshop coat',exact:true}).uncheck();
+  await own('Save coat').scrollIntoViewIfNeeded();
+  await expect(own('Save coat')).toBeInViewport({ratio:1});
+  await expect(owner.locator('.coat-examples .outfit-preview')).toBeInViewport({ratio:1});
+  await owner.screenshot({path:info.outputPath('short-workshop-coat-fitting.png')});
+  await own('Save coat').tap();
+  await expect(owner.locator('.coat-fitting')).toContainText('Workshop coat packed.');
+  await expect(peer.locator('.resident-outfit')).not.toContainText('Workshop coat');
+  await expect(peer.locator('.resident-outfit')).toContainText('Padded vest');
+ }finally{await ownerContext.close();await peerContext.close();}
+});
+
+test('An already open Journal shows a new coat order from the same resident’s other tab',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900}});
+ const [maker,reader]=await Promise.all([context.newPage(),context.newPage()]);
+ const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
+ try{
+  for(const page of [maker,reader])await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+  await maker.goto(url);
+  await button(maker,'Hem').click();
+  await reader.goto(url);
+  await expect(reader.locator('#feedback')).toContainText('Connected · practice town');
+  await button(reader,'Journal').click();
+  const entry=reader.locator('[data-sewing-journal]');
+  await expect(entry).toHaveCount(1);
+  await expect(entry).toBeHidden();
+  await expect(button(maker,'Inspect Sewing table')).toBeEnabled();
+  await button(maker,'Inspect Sewing table').click();
+  await button(maker,'Sew workshop coat').click();
+  await expect(maker.locator('.sewing-order')).toContainText('Workshop coat ready in');
+  await expect(entry).toContainText('Workshop coat');
+  await expect(entry).toContainText('Sewing in progress.');
+  await expect(button(reader,'Walk to sewing table')).toBeVisible();
+ }finally{await context.close();}
+});

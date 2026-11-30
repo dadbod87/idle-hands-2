@@ -1,3 +1,7 @@
+# November 30 — a fourth Tailoring project and a wearable coat
+
+Use `feat/workshop-coat` and the [coat handoff](handoffs/2026-11-30-workshop-coat.md). The workshop coat layers under armor and kerchiefs, keeps its own dye, and appears on nearby residents only while worn. Keep saved previews and databases stopped, and run the integrated acceptance queue on exact source.
+
 # November 30 — packed orchard snacks in the lower works
 
 Use `feat/orchard-field-snack` and the [field snack handoff](handoffs/2026-11-30-orchard-field-snack.md) after the expedition readiness review. Residents can eat their orchard snacks after using their starter oatcake. Keep saved previews and databases stopped and preserve exact integrated acceptance.

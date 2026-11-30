@@ -1,3 +1,5 @@
+import {WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
+import {WORKSHOP_COAT_PALETTES,validWorkshopCoatDye,type WorkshopCoatDye} from '../game/workshop-coat.ts';
 import type {NearbyMessage} from '../game/nearby-chat.ts';
 import {LowerWorksArt} from './LowerWorksArt.ts';
 import {DEPTHS_HATCH, isFieldRoute, isLowerRoom} from '../game/lower-pumpworks-room.ts';
@@ -69,7 +71,7 @@ type ArtAsset={id:string;width:number;height:number;foot?:{x:number;y:number};oc
 const assets=catalog.assets as ArtAsset[];
 const art=(id:string)=>{const asset=assets.find(a=>a.id===id);if(!asset)throw new Error('Missing authored art: '+id);return asset;};
 const regionalRoom=(room:string)=>room==='mossbank'||room==='pumpworks'||room==='hidden-valley'||isLowerRoom(room);
-type KerchiefLayer={ink:Phaser.GameObjects.Graphics;key:string};
+type ClothLayer={ink:Phaser.GameObjects.Graphics;key:string};
 
 export class WorldScene extends Phaser.Scene {
   outingState?:()=>OutingState;private outingPost?:Phaser.GameObjects.Image;private outingCrossing?:Phaser.GameObjects.Image;private outingKey='';
@@ -211,8 +213,8 @@ export class WorldScene extends Phaser.Scene {
   private ambientEnabled=false;
   private gestureOffset=0;
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
-  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:KerchiefLayer}>();
+  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
+  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
   nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
@@ -685,13 +687,15 @@ export class WorldScene extends Phaser.Scene {
     if(this.graftArt)this.graftTree.setTexture('valley-graft-'+this.graftArt);
   }
   private orchardKeeper?:{actor:Phaser.GameObjects.Image;basket:Phaser.GameObjects.Image;tag:Phaser.GameObjects.Text};
-  private fieldKerchief?:KerchiefLayer;
-  private peerLocalKerchief?:KerchiefLayer;
+  private fieldKerchief?:ClothLayer;
+  private peerLocalKerchief?:ClothLayer;
+  private localWorkshopCoat?:ClothLayer;
+  workshopCoat?:WorkshopCoatDye;
   sharedKerchief:FieldKerchief='none';
   sharedKerchiefTie:KerchiefTie='knot';
   sharedKerchiefGoldEdge=false;
 
-  private drawKerchief(layer:KerchiefLayer|undefined,color:FieldKerchief,facing:Facing,x:number,y:number,rig:string,frame:number,tie:KerchiefTie='knot',goldEdge=false){
+  private drawKerchief(layer:ClothLayer|undefined,color:FieldKerchief,facing:Facing,x:number,y:number,rig:string,frame:number,tie:KerchiefTie='knot',goldEdge=false){
     if(color==='none'){
       if(layer?.ink.visible)layer.ink.setVisible(false);
       return layer;
@@ -714,6 +718,34 @@ export class WorldScene extends Phaser.Scene {
     const left=x-32*sx,top=y-(72+bob)*sy;
     if(ink.x!==left||ink.y!==top)ink.setPosition(left,top);
     if(ink.depth!==y+.75)ink.setDepth(y+.75);
+    if(ink.scaleX!==sx||ink.scaleY!==sy)ink.setScale(sx,sy);
+    return view;
+  }
+  private drawWorkshopCoat(layer:ClothLayer|undefined,dye:WorkshopCoatDye|undefined,facing:Facing,x:number,y:number,rig:string,frame:number){
+    if(!dye){
+      if(layer?.ink.visible)layer.ink.setVisible(false);
+      return layer;
+    }
+    const view=layer??{ink:this.add.graphics(),key:''},ink=view.ink;
+    if(!ink.visible)ink.setVisible(true);
+    const key=facing+':'+dye;
+    if(key!==view.key){
+      view.key=key;
+      const shape=WORKSHOP_COAT_SHAPES[facing],palette=WORKSHOP_COAT_PALETTES[dye];
+      const vector=({x,y}:Point)=>new Phaser.Math.Vector2(x,y);
+      const cloth=shape.cloth.map(vector);
+      ink.clear();
+      ink.fillStyle(palette.cloth).fillPoints(cloth,true);
+      ink.lineStyle(1.45,WORKSHOP_COAT_INK).strokePoints(cloth,true);
+      ink.fillStyle(palette.lapel).fillPoints(shape.lapel.map(vector),true);
+      ink.lineStyle(1.2,palette.seam);
+      for(const seam of shape.seams)ink.strokePoints(seam.map(vector));
+    }
+    const sx=ART.actorScale*KERCHIEF_RIG_WIDTH[residentArt(rig)],sy=ART.actorScale;
+    const bob=frame>0?.8*Math.abs(Math.sin((frame-1)*Math.PI/3)):0;
+    const left=x-32*sx,top=y-(72+bob)*sy;
+    if(ink.x!==left||ink.y!==top)ink.setPosition(left,top);
+    if(ink.depth!==y+.25)ink.setDepth(y+.25);
     if(ink.scaleX!==sx||ink.scaleY!==sy)ink.setScale(sx,sy);
     return view;
   }
@@ -982,7 +1014,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;
-    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;
+    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.furnitureOccluders=[];
@@ -1551,6 +1583,8 @@ export class WorldScene extends Phaser.Scene {
     peerArmor:[...this.residentViews].flatMap(([id,view])=>view.armor?.visible?[{id,texture:view.armor.texture.key}]:[]),
     fieldArmorFrame:this.fieldVest?.visible===true?{name:this.fieldVest.frame.name,width:this.fieldVest.frame.width}:null,
     fieldEquipment:{vest:this.fieldVest?.visible===true,blade:this.fieldBlade?.visible===true,kerchief:this.fieldKerchief?.ink.visible===true?this.fieldKerchief.key:null},
+    wornCoats:{own:this.localWorkshopCoat?.ink.visible?this.localWorkshopCoat.key:null,
+      peers:[...this.residentViews].filter(([,view])=>view.coat?.ink.visible).map(([id,view])=>({id,appearance:view.coat!.key}))},
     wornCloth:{own:this.peerLocalKerchief?.ink.visible?this.peerLocalKerchief.key:null,
       peers:[...this.residentViews].filter(([,view])=>view.kerchief?.ink.visible).map(([id,view])=>({id,appearance:view.kerchief!.key}))},
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
@@ -1680,6 +1714,8 @@ export class WorldScene extends Phaser.Scene {
     const practiceGear=this.pumpworksState?.();
     this.paintFieldLantern(practiceGear,x,y);
     const actionFacing=available?(orchard?.facing??motion?.facing??gardenMotion?.facing):undefined;
+    this.localWorkshopCoat=this.drawWorkshopCoat(this.localWorkshopCoat,this.resting?undefined:this.workshopCoat,
+      actionFacing??this.facing,x,y,rig,actionFacing?0:this.frame);
     const armor=!this.resting&&practiceGear?equippedArmor(practiceGear):null;
     this.fieldVest=this.drawFieldArmor(this.fieldVest,armor,armor?practiceGear?.armorFinishes?.[armor]:undefined,
       actionFacing??this.facing,x,y,rig,actionFacing?0:this.frame);
@@ -1722,7 +1758,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const nearPeers=new Set(peers.map(peer=>peer.id));
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
-      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();this.residentViews.delete(id);
+      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();this.residentViews.delete(id);
     }
     const waveNow=this.waveTime();
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
@@ -1755,6 +1791,8 @@ export class WorldScene extends Phaser.Scene {
       const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow);
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df');
+      view.coat=this.drawWorkshopCoat(view.coat,validWorkshopCoatDye(peer.workshopCoat)?peer.workshopCoat:undefined,
+        view.motion.facing,px,py,peer.id,frame%7);
       const vest=validWornArmor(peer.wornArmor)?peer.wornArmor:null;
       view.armor=this.drawFieldArmor(view.armor,vest?.armor??null,vest?.finish,view.motion.facing,px,py,peer.id,frame%7);
       view.kerchief=this.drawKerchief(view.kerchief,validKerchief(peer.kerchief)?peer.kerchief:'none',

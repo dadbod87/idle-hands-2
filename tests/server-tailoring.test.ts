@@ -8,6 +8,7 @@ import {TownStore} from '../server/live-store.ts';
 import {tailoringFromRow} from '../server/tailoring.ts';
 import {EDGING_COST,NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_TABLE,TAILOR_MS,tailoringRank,type TailoringAction} from '../src/game/tailoring.ts';
 
+import {WORKSHOP_COAT_COST,WORKSHOP_COAT_MS} from '../src/game/workshop-coat.ts';
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
 
 const target=process.env.IH2_TEST_DATABASE_URL;
@@ -140,7 +141,7 @@ test('Connected sewing keeps one paid order, preserves a busy bench, then settle
  }finally{await pool.end();}
 });
 
-test('An earned sewn hanging can be displayed privately by default and shared with the exact home',{skip:!target,timeout:20000},async()=>{
+test('An earned sewn hanging can be shared at home and opens an independent workshop coat',{skip:!target,timeout:20000},async()=>{
  const pool=database(target);
  let now=Date.UTC(2026,10,30,19);
  const run=randomUUID().slice(0,8),owner='tailor-'+run,visitor='visitor-'+run;
@@ -156,13 +157,13 @@ test('An earned sewn hanging can be displayed privately by default and shared wi
   await migrate(pool);
   const first=await store.ensurePlayer(owner,'Fictional wall tailor');
   await store.ensurePlayer(visitor,'Fictional visitor');
-  const current={...first.workshop,inventory:{...first.workshop.inventory,supplies:4}};
+  const current={...first.workshop,inventory:{...first.workshop.inventory,supplies:6}};
   await pool.query('update ih2.players set workshop=$2 where id=$1',[owner,current]);
   const grant=await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2) returning id::text',[owner,first.workshop.placements]);
   const plotId=grant.rows[0].id;
   const home={room:'home',homePlotId:plotId,position:{x:9,y:11}} as const;
   const craft=(kind:TailoringAction['kind'],expectedRevision:number,position:Parameters<TownStore['execute']>[2]=table,id:string=randomUUID())=>
-   store.execute(owner,{kind:'tailoring',action:{kind},expectedRevision,id},position);
+   store.execute(owner,{kind:'tailoring',action:{kind},expectedRevision,id,expectedPlayerId:owner},position);
   const hang=(keepsake:'notice-hanging'|null,expectedRevision:number)=>store.execute(owner,
    {kind:'display-home-keepsake',id:randomUUID(),keepsake,plotId,expectedRevision},home);
   assert.equal((await craft('start-hanging',0)).ok,false);
@@ -186,13 +187,13 @@ test('An earned sewn hanging can be displayed privately by default and shared wi
   try{
    await assert.rejects(craft('start-hanging',secondCollect.revision,table,'hanging-start'),/isolated wall hanging receipt failure/);
    const stored=await store.snapshot(owner);
-   assert.equal(stored.workshop.inventory.supplies,2);
+   assert.equal(stored.workshop.inventory.supplies,4);
    assert.equal(stored.tailoring?.hanging,undefined);
   }finally{await pool.query('drop function ih2.test_hanging_receipt_failure() cascade');}
   const pending=await craft('start-hanging',secondCollect.revision,table,'hanging-start');
   assert.ok(pending.ok);
   assert.equal((await craft('start-hanging',secondCollect.revision,table,'hanging-start')).replayed,true);
-  assert.equal(pending.snapshot.workshop.inventory.supplies,4-2-NOTICE_HANGING_COST);
+  assert.equal(pending.snapshot.workshop.inventory.supplies,6-2-NOTICE_HANGING_COST);
   assert.equal(pending.snapshot.tailoring?.hanging?.readyAt,now+NOTICE_HANGING_MS);
   assert.equal((await hang('notice-hanging',pending.revision)).ok,false);
   now+=NOTICE_HANGING_MS-1;
@@ -218,5 +219,47 @@ test('An earned sewn hanging can be displayed privately by default and shared wi
   assert.ok(hidden.ok);
   assert.equal((await seen()).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
   assert.equal(tailoringRank((await store.snapshot(owner)).tailoring),3);
+  assert.equal((await craft('start-coat',hidden.revision,elsewhere)).ok,false);
+  const wrongOwner=await store.execute(owner,{kind:'tailoring',id:randomUUID(),expectedRevision:hidden.revision,
+    expectedPlayerId:visitor,action:{kind:'start-coat'}},table);
+  assert.match(wrongOwner.message,/active resident changed/);
+  assert.equal((await store.snapshot(owner)).workshop.inventory.supplies,WORKSHOP_COAT_COST);
+  await pool.query(`create function ih2.test_coat_receipt_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated coat receipt failure';end$$;
+   create trigger test_coat_receipt_failure before insert on ih2.command_receipts
+   for each row when (new.command_id='coat-start') execute function ih2.test_coat_receipt_failure()`);
+  try{
+   await assert.rejects(craft('start-coat',hidden.revision,table,'coat-start'),/isolated coat receipt failure/);
+   const stored=await store.snapshot(owner);
+   assert.equal(stored.workshop.inventory.supplies,WORKSHOP_COAT_COST);
+   assert.equal(stored.tailoring?.coat,undefined);
+  }finally{await pool.query('drop function ih2.test_coat_receipt_failure() cascade');}
+  const coat=await craft('start-coat',hidden.revision,table,'coat-start');
+  assert.ok(coat.ok,coat.message);
+  assert.equal(coat.snapshot.workshop.inventory.supplies,0);
+  assert.equal(coat.snapshot.tailoring?.coat?.readyAt,now+WORKSHOP_COAT_MS);
+  assert.equal((await craft('start-coat',hidden.revision,table,'coat-start')).replayed,true);
+  now+=WORKSHOP_COAT_MS-1;
+  assert.equal((await craft('collect-coat',coat.revision)).ok,false);
+  now++;
+  const sewn=await craft('collect-coat',coat.revision,table,'coat-collect');
+  assert.ok(sewn.ok,sewn.message);
+  assert.equal((await craft('collect-coat',coat.revision,table,'coat-collect')).replayed,true);
+  assert.equal(tailoringRank(sewn.snapshot.tailoring),4);
+  assert.equal(sewn.snapshot.tailoring?.coat?.wear,false);
+  const style=(expectedRevision:number,dye:'reed'|'plum',wear:boolean)=>store.execute(owner,{
+   kind:'tailoring',id:randomUUID(),expectedRevision,expectedPlayerId:owner,action:{kind:'style-coat',dye,wear},
+  },elsewhere);
+  const styled=await style(sewn.revision,'plum',true);
+  assert.ok(styled.ok,styled.message);
+  assert.equal(styled.snapshot.tailoring?.coat?.dye,'plum');
+  assert.equal(styled.snapshot.tailoring?.coat?.wear,true);
+  assert.equal(styled.snapshot.tailoring?.worn,'none');
+  const packed=await style(styled.revision,'plum',false);
+  assert.ok(packed.ok);
+  assert.equal((await store.snapshot(owner)).tailoring?.coat?.dye,'plum');
+  assert.equal((await store.snapshot(owner)).tailoring?.coat?.wear,false);
+  assert.equal((await seen()).tailoring,null);
+
  }finally{await pool.end();}
 });

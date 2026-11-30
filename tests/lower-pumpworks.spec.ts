@@ -365,11 +365,16 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await button('Open Archive chest').tap();
     expect((await (await receipt).json()).stockChanged).toBe(true);
     await expect(button('Archive chest collected')).toBeDisabled();
+    await expect(page.locator('#feedback')).toContainText('Archive Waterline Chart');
     await shot('archive-claim');
     await page.reload();
     await expect.poll(async()=>(await view(page))?.progress.archiveClaim).toEqual(expect.any(String));
     expect((await view(page))?.oatcake).toBe(false);
     await button('Journal').tap();
+    const keepsake=page.locator('[data-archive-keepsake]');
+    await expect(keepsake).toContainText('Archive Waterline Chart');
+    await keepsake.scrollIntoViewIfNeeded();
+    await shot('archive-waterline-chart');
     const report=page.locator('.depths-journal-report');
     await report.getByText('Lower Pumpworks · 1/4 chests',{exact:true}).tap();
     await expect(report.locator('dt').filter({hasText:'Archive chest'})).toBeVisible();

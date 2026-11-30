@@ -35,7 +35,7 @@ import {headwearName} from './art/headwear.ts';
 import { WORKSHOP_LODGE_BOARD } from './game/home-lodge.ts';
 import { benchWork } from './game/crafting-view.ts';
 import { SUNROOM_NOTEBOOK } from './game/home-sunroom.ts';
-import { displayedHomeKeepsake, HOME_KEEPSAKES, COLLECTOR_GAUGE } from './game/home-keepsake.ts';
+import { displayedHomeKeepsake, HOME_KEEPSAKES, COLLECTOR_GAUGE, ARCHIVE_CHART } from './game/home-keepsake.ts';
 import {FIRST_MORNING_KEY,readFirstMorning,saveFirstMorning,type MorningRead} from './game/first-morning.ts';
 import {mountDoorLight} from './ui/door-light.ts';
 import {ARRIVAL_STORIES} from './game/arrival-stories.ts';
@@ -702,13 +702,17 @@ const workshop=new WorkshopUI({fieldGear:()=>{
   }else goNamedDestination('square',PUMPWORKS_DOOR.id);
  },()=>workshop.showJournal('pumpworks-seal'),()=>goNamedDestination('pumpworks',FORGE_STOP.id));
  mossbank.journal(body);
- if(town?.snapshot?.collectorGaugeOwned){
+ for(const {owned,item,marker,note} of [
+  {owned:town?.snapshot?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},
+  {owned:town?.snapshot?.archiveChartOwned,item:ARCHIVE_CHART,marker:'archiveKeepsake',note:'Recovered from the Flooded Archive.'},
+ ]){
+  if(!owned)continue;
   const reward=document.createElement('section');
   reward.className='depths-journal';
-  reward.dataset.collectorKeepsake='';
-  const heading=document.createElement('h3');heading.textContent=COLLECTOR_GAUGE.name;
-  const art=document.createElement('img');art.src=COLLECTOR_GAUGE.art;art.alt=COLLECTOR_GAUGE.alt;
-  reward.append(art,heading,paragraph('Lower Pumpworks cleared. Display it using Keepsake display inside your home.'));
+  reward.dataset[marker]='';
+  const heading=document.createElement('h3');heading.textContent=item.name;
+  const art=document.createElement('img');art.src=item.art;art.alt=item.alt;
+  reward.append(art,heading,paragraph(note+' Display it using Keepsake display inside your home.'));
   body.append(reward);
  }
  if(town)sewingJournal(body,town,()=>goNamedDestination('workshop',SEWING_TABLE.id));

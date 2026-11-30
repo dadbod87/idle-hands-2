@@ -31,13 +31,21 @@ export const COLLECTOR_GAUGE={
  alt:'Brass pressure gauge on a warm wooden plaque',
  story:'Recovered from Lower Pumpworks. The needle has been stuck on “Inspection pending” for years.',
 } as const;
+export const ARCHIVE_CHART={
+ id:'archive-chart',
+ name:'Archive Waterline Chart',
+ art:'/art/pumpworks/archive-waterline-chart.svg',
+ alt:'Framed teal waterline chart with a red survey seal',
+ story:'The high-water mark was correct. The committee filed it as an opinion.',
+} as const;
 export const HOME_KEEPSAKES = {
  naturalist: NATURALIST_KEEPSAKE,
  'woodland-certificate': WOODLAND_KEEPSAKE,
  'alder-swatch':ALDER_KEEPSAKE,
  'collector-gauge':COLLECTOR_GAUGE,
+ 'archive-chart':ARCHIVE_CHART,
 } as const;
-const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge'] as const;
+const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','archive-chart'] as const;
 type WallDisplay=typeof WALL_DISPLAY_IDS[number];
 export const HOME_KEEPSAKE_IDS=['naturalist',...WALL_DISPLAY_IDS] as const;
 export type HomeKeepsake=typeof HOME_KEEPSAKE_IDS[number];

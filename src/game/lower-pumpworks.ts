@@ -35,7 +35,7 @@ export const LOWER_LOOT={
   'tool-chest':{field:'toolClaim',room:LOWER_ROOMS[0],stop:'depths-tool-chest',name:'Stores chest',
     stock:{scrap:2,timber:0,supplies:0},reward:'2 Scrap',guard:null},
   'archive-chest':{field:'archiveClaim',room:LOWER_ROOMS[0],stop:'depths-archive-chest',name:'Archive chest',
-    stock:{scrap:0,timber:0,supplies:1},reward:'1 Supplies',guard:'crawlerCleared'},
+    stock:{scrap:0,timber:0,supplies:1},reward:'1 Supplies and the Archive Waterline Chart',guard:'crawlerCleared'},
   'kiln-chest':{field:'kilnClaim',room:LOWER_ROOMS[1],stop:'depths-kiln-chest',name:'Kiln chest',
     stock:{scrap:0,timber:1,supplies:1},reward:'1 Timber and 1 Supplies',guard:null},
   'collector-reward':{field:'collectorClaim',room:LOWER_ROOMS[1],stop:'depths-collector-chest',name:'Collector’s chest',

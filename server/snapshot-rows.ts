@@ -28,6 +28,7 @@ export type SnapshotRows={
  display_rows:Array<{id:string;name:string;marker:unknown;motif:unknown}>;
  awards:Array<{quest_id:string}>;
  collector_gauge_owned:boolean;
+ archive_chart_owned:boolean;
  lesson:{started_at:StoredTime;ready_at:StoredTime;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacy_satisfied:boolean}|null;
  stamps:Array<{landmark_id:string}>;
  project_events:Array<{id:string;kind:'opened'|'grandfathered';effective_at:StoredTime;recorded_at:number|string}>;
@@ -61,9 +62,9 @@ const query = `select /* coherent-town-snapshot */
             when p.keepsake='alder-swatch' and exists(
               select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$4
             ) then p.keepsake
-            when p.keepsake='collector-gauge' and exists(
+            when p.keepsake in ('collector-gauge','archive-chart') and exists(
               select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id
-                and d.progress->>'collectorClaim' is not null
+                and d.progress->>(case when p.keepsake='collector-gauge' then 'collectorClaim' else 'archiveClaim' end) is not null
             ) then p.keepsake else null end
        else null end as keepsake,
      case when p.glasshouse_plant_visible and resident.position->>'homePlotId'=p.id::text
@@ -95,8 +96,8 @@ const query = `select /* coherent-town-snapshot */
  coalesce((select jsonb_agg(to_jsonb(v) order by v.quest_id) from (
    select quest_id from ih2.quest_awards where player_id=$1
  ) v),'[]'::jsonb) as awards,
- exists(select 1 from ih2.lower_pumpworks_outings d where d.player_id=$1 and d.progress->>'collectorClaim' is not null)
-   as collector_gauge_owned,
+ (expedition.progress->>'collectorClaim') is not null as collector_gauge_owned,
+ (expedition.progress->>'archiveClaim') is not null as archive_chart_owned,
  (select to_jsonb(v) from ih2.maintenance_lessons v where v.player_id=$1) as lesson,
  coalesce((select jsonb_agg(to_jsonb(v) order by v.landmark_id) from (
    select landmark_id from ih2.trail_stamps where player_id=$1
@@ -126,7 +127,9 @@ const query = `select /* coherent-town-snapshot */
      'edging_started_at',t.edging_started_at,'edging_ready_at',t.edging_ready_at,
      'edging_collected_at',t.edging_collected_at,'gold_edge',t.gold_edge)
     from ih2.tailored_kerchiefs t where t.player_id=$1) as tailoring
- from ih2.players resident where resident.id=$1`;
+ from ih2.players resident
+ left join ih2.lower_pumpworks_outings expedition on expedition.player_id=resident.id
+ where resident.id=$1`;
 
 export async function readSnapshotRows(client:PoolClient,id:string,now:number,key:string):Promise<SnapshotRows|undefined>{
  const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish]);

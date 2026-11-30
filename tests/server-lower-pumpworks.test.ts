@@ -192,6 +192,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     const archive=portal(upper,'depths-archive-chest'), archiveClaim:LowerInput={kind:'archive-chest',id:randomUUID()};
     await walk(hazel,archive.point);
     assert.match((await act(hazel,archiveClaim)).message,/crawler is guarding/);
+    assert.equal((await store.snapshot(hazel)).archiveChartOwned,undefined);
     await walk(hazel,{x:46.4,y:24.1});
     const clearedApproach=await view(hazel);
     assert.equal(clearedApproach.enemy,null,'The west passage bypasses the crawler');
@@ -224,7 +225,11 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal((await (await send(hazel,'field')).json()).view.state.weaponPractice.rod,4);
     assert.equal((await fieldStore.read(birch)).state.weaponPractice,undefined);
     await walk(hazel,archive.point);
-    assert.equal((await act(hazel,archiveClaim)).stockChanged,true);
+    const openedArchive=await act(hazel,archiveClaim);
+    assert.equal(openedArchive.stockChanged,true);
+    assert.match(openedArchive.message,/Archive Waterline Chart/);
+    assert.equal((await store.snapshot(hazel)).archiveChartOwned,true);
+    assert.equal((await store.snapshot(birch)).archiveChartOwned,undefined);
     assert.equal((await act(hazel,archiveClaim)).replayed,true);
     assert.equal((await act(hazel,{...archiveClaim,id:randomUUID()})).ok,false);
     assert.equal((await store.snapshot(hazel)).workshop.inventory.supplies,1);
@@ -386,6 +391,21 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     const cannotRemove=await store.execute(birch,{...hang,keepsake:null,id:'guest-cannot-remove',expectedRevision:visitor.workshop.revision},inside);
     assert.equal(cannotRemove.ok,false);
     assert.equal((await store.snapshot(birch)).plots.find(plot=>plot.id===plotId)?.wallDisplay,'collector-gauge');
+
+    const displayChart={...hang,keepsake:'archive-chart',id:'hang-waterline-chart',expectedRevision:hung.revision};
+    const chart=await store.execute(hazel,displayChart,inside);
+    assert.equal(chart.ok,true,chart.message);
+    assert.equal((await store.execute(hazel,displayChart,inside)).replayed,true);
+    const chartVisitor=await store.snapshot(birch);
+    assert.equal(chartVisitor.plots.find(plot=>plot.id===plotId)?.wallDisplay,'archive-chart');
+    assert.equal(chartVisitor.archiveChartOwned,undefined);
+    assert.equal(chartVisitor.collectorGaugeOwned,undefined);
+    await store.savePosition(birch,{room:'square',position:{x:21,y:24}});
+    assert.equal((await store.snapshot(birch)).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
+    const beforeRemoval=await store.snapshot(hazel);
+    const removed=await store.execute(hazel,{...displayChart,keepsake:null,id:'remove-chart',expectedRevision:beforeRemoval.workshop.revision},inside);
+    assert.equal(removed.ok,true,removed.message);
+    assert.equal((await store.snapshot(hazel)).archiveChartOwned,true);
   }finally{
     for(const stream of streams)stream.abort();
     await app.close();

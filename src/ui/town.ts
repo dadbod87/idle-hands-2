@@ -155,7 +155,8 @@ export class TownUI {
   if(snapshot.homeKeepsakeChoices===true&&snapshot.outing&&earnedFieldCertificate(snapshot.outing.journal)&&current!=='woodland-certificate')choices.push('woodland-certificate');
   if(snapshot.homeKeepsakeChoices===true&&mossbankFromAwards(snapshot.quest.awarded)?.finished&&current!=='alder-swatch')choices.push('alder-swatch');
   if(snapshot.collectorGaugeOwned&&current!=='collector-gauge')choices.push('collector-gauge');
-  const hasKeepsake=choices.includes('alder-swatch')||choices.includes('collector-gauge');
+  if(snapshot.archiveChartOwned&&current!=='archive-chart')choices.push('archive-chart');
+  const hasKeepsake=choices.some(choice=>choice==='alder-swatch'||choice==='collector-gauge'||choice==='archive-chart');
   if(!choices.length){
    if(!current)fold.append(this.p(snapshot.homeKeepsakeChoices===true?'Finish three tree studies or both woodland repairs to earn a certificate.':'Record three tree studies to earn the Neighborhood Naturalist certificate.'));
    return fold;

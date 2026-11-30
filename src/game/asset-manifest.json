@@ -180,6 +180,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "pumpworks-archive-waterline-chart",
+      "path": "art/pumpworks/archive-waterline-chart.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "bench",
       "path": "art/original/bench.svg",
       "kind": "original-svg"

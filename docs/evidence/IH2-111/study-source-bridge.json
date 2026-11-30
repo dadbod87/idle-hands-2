@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "8e09d42e2dd4045d00ef5ba4b54d4118d5216220816650547e624727a725dafa",
-    "src/main.ts": "d1552744bde3e9f38479b30269ae55aaeb70968e503b2f8288bce406bdcdb909",
+    "src/main.ts": "340b4df2909908b0506f87ead24ef32c1c15cc0265a7a2c0374d4f0434330518",
     "src/phaser/WorldScene.ts": "fd89d53975eb8716fa9636ee8342ada29893239abf4844aee0f8cee9af169b85",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "Reviewed the shared Pumpworks route and wearable layers against current source. Garden geometry, archived study inputs and generated study output remain frozen."
+  "currentTask": "Reviewed the Lower Pumpworks Places and Journal entry points against the dated study. Garden geometry, archived study inputs and generated study output remain frozen."
 }

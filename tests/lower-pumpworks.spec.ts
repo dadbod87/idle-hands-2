@@ -59,9 +59,17 @@ for(const device of [
         await expect.poll(zoom).toBe(1);
       }
 
-      // The mobile outing uses the same tap navigation as the rest of the town.
-      // The direct route stays on the Stores branch, outside the mite's territory.
-      await go('depths-tool-chest');
+      await act('Places');
+      const routes=page.getByRole('region',{name:'Lower Pumpworks routes'});
+      await expect(routes).toBeVisible();
+      await expect(routes.getByRole('button',{name:'Walk to Freight lift'})).toHaveAccessibleDescription('Opens from below');
+      const stores=routes.getByRole('button',{name:'Walk to Stores chest'});
+      await expect(stores).toHaveAccessibleDescription('Optional salvage');
+      if(device.touch)await page.waitForTimeout(230);
+      await screenshot('route-card');
+      if(device.touch)await stores.tap();
+      else{await stores.focus();await page.keyboard.press('Enter');}
+      await expect.poll(async()=>(await read(page))?.nearby,{timeout:24000}).toBe('depths-tool-chest');
       await screenshot('stores');
       const claimed=page.waitForResponse(response=>response.url().endsWith('/api/town/depths')&&response.request().method()==='POST');
       await act('Open Stores chest');
@@ -98,6 +106,8 @@ for(const device of [
       await page.reload();
       await expect.poll(async()=>(await view(page))?.progress.miteCleared,{timeout:15000}).toBe(true);
       expect((await view(page))?.progress.toolClaim).toBeTruthy();
+      await act('Places');
+      await expect(stores).toHaveAccessibleDescription('Collected');
       expect(errors).toEqual([]);
     }finally{await context.close();}
   });
@@ -225,4 +235,113 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await expect.poll(async()=>(await view(page))?.progress.liftOpen).toBe(true);
     expect(errors).toEqual([]);
   }finally{await context.close();}
+});
+
+test('The archive has a distinct sweep, a safe bypass and a one-time salvage chest',async({browser,baseURL},info)=>{
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  const page=await context.newPage();
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  const tap=async(point:Point)=>{
+    const position=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),point);
+    await page.locator('canvas').tap({position});
+  };
+  const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
+  try{
+    await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+    await button('Juniper').tap();
+    await expect.poll(async()=>(await view(page))?.weapon).toBe('rod');
+    expect((await view(page))?.enemy).toBeNull();
+    await button('Places').tap();
+    const archive=button('Walk to Archive chest');
+    await expect(archive).toHaveAccessibleDescription('Guarded by the valve crawler');
+    await expect(archive).toBeDisabled();
+    await button('Close panel').tap();
+
+    await tap({x:47.55,y:24.1});
+    await expect.poll(async()=>(await view(page))?.enemy?.warning?.kind,{intervals:[35]}).toBe('sweep');
+    const before=(await view(page))!.progress.health;
+    await expect(page.locator('#depths-controls')).toContainText('Sweep · move out of the fan');
+    // Take the north edge of the sweep, then close during the recovery.
+    await tap({x:49.1,y:22.55});
+    await shot('archive-sweep');
+    await expect.poll(async()=>(await view(page))?.enemy?.phase,{intervals:[35]}).toBe('opening');
+    expect((await view(page))?.progress.health).toBe(before);
+    await button('Strike').tap();
+    await expect.poll(async()=>(await view(page))?.enemy?.health,{intervals:[45]}).toBe(4);
+    await page.waitForTimeout(490);
+    await button('Strike').tap();
+    await expect.poll(async()=>(await view(page))?.progress.crawlerCleared).toBe(true);
+    await expect(page.locator('#feedback')).toContainText('Rodwork +2');
+    await button('Bag').tap();
+    await button('Equipment').tap();
+    await expect(page.getByRole('progressbar',{name:'Rodwork practice toward rank 1'})).toHaveAttribute('value','2');
+    await button('Close panel').tap();
+
+    await button('Places').tap();
+    await expect(archive).toHaveAccessibleDescription('Optional salvage');
+    await archive.tap();
+    await expect.poll(async()=>(await read(page))?.nearby).toBe('depths-archive-chest');
+    const receipt=page.waitForResponse(response=>response.url().endsWith('/api/town/depths')&&response.request().method()==='POST');
+    await button('Open Archive chest').tap();
+    expect((await (await receipt).json()).stockChanged).toBe(true);
+    await expect(button('Archive chest collected')).toBeDisabled();
+    await shot('archive-claim');
+    await page.reload();
+    await expect.poll(async()=>(await view(page))?.progress.archiveClaim).toEqual(expect.any(String));
+    await button('Journal').tap();
+    const report=page.locator('.depths-journal-report');
+    await report.getByText('Lower Pumpworks · 1/4 chests',{exact:true}).tap();
+    await expect(report.locator('dt').filter({hasText:'Archive chest'})).toBeVisible();
+    await expect(report.locator('dd').filter({hasText:/^Collected$/})).toHaveCount(1);
+    await shot('archive-journal');
+    await button('Open route card').tap();
+    await expect(archive).toHaveAccessibleDescription('Collected');
+    await button('Walk to Upper Pumpworks').tap();
+    await expect.poll(async()=>(await read(page))?.nearby,{timeout:20000}).toBe('depths-exit');
+    await button('Return to Upper Pumpworks').tap();
+    await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+    await page.reload();
+    await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+    await button('Journal').tap();
+    await expect(report.getByText('Lower Pumpworks · 1/4 chests',{exact:true})).toBeVisible();
+    expect(errors).toEqual([]);
+  }finally{await context.close();}
+});
+
+test('Bow and staff register distinct visible ranged hits in the lower works',async({browser,baseURL},info)=>{
+  for(const {resident,weapon,action,touch} of [
+    {resident:'Fir',weapon:'bow',action:'Shoot',touch:false},
+    {resident:'Hemlock',weapon:'staff',action:'Cast',touch:true},
+  ]){
+    const context=await browser.newContext({viewport:touch?{width:390,height:844}:{width:1440,height:900},hasTouch:touch});
+    const page=await context.newPage();
+    const errors:string[]=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    const act=(label:string)=>{
+      const button=page.getByRole('button',{name:label,exact:true});
+      return touch?button.tap():button.click();
+    };
+    try{
+      await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+      await act(resident);
+      await expect.poll(async()=>(await view(page))?.weapon).toBe(weapon);
+      const tapFloor=async(point:Point)=>{
+        const position=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),point);
+        const canvas=page.locator('canvas');
+        if(touch)await canvas.tap({position});else await canvas.click({position});
+      };
+      await tapFloor({x:47.55,y:24.1});
+      await expect.poll(async()=>(await view(page))?.enemy?.warning?.kind,{intervals:[35]}).toBe('sweep');
+      await tapFloor({x:47.9,y:22.5});
+      await expect.poll(async()=>(await view(page))?.enemy?.phase,{intervals:[35]}).toBe('opening');
+      await act(action);
+      const impact=async()=>(await view(page))?.impact;
+      await expect.poll(impact,{intervals:[25]}).toMatchObject({kind:'strike',weapon});
+      await page.screenshot({path:info.outputPath('archive-'+weapon+'-hit.png')});
+      await expect.poll(async()=>(await view(page))?.enemy?.health).toBe(weapon==='bow'?5:6);
+      expect(errors).toEqual([]);
+    }finally{await context.close();}
+  }
 });

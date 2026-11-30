@@ -6,6 +6,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {database, migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
 import {TownStore, type TownPosition} from '../server/live-store.ts';
+import {FieldStore} from '../server/field-store.ts';
 import {DEPTHS_HATCH, LANDING_BENCH, LOWER_ROOMS, LOWER_START, START, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
 import {LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
@@ -31,6 +32,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
   const launch=()=>createTownServer({pool,secret:'isolated-lower-pumpworks-fixture-key',now:()=>now,transportNow:()=>transportAt,port:0,fixtureResidents:residents});
   let app=launch(),base='';
   const store=new TownStore(pool,{now:()=>now});
+  const fieldStore=new FieldStore(pool);
   const streams:AbortController[]=[];
   const cookies=new Map<string,string>();
   const positions=new Map<string,TownPosition>();
@@ -164,6 +166,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal((await act(hazel,proper)).replayed,true);
     now+=520;
     assert.equal((await act(hazel,strike(await view(hazel)))).view.progress.miteCleared,true);
+    assert.equal((await fieldStore.read(hazel)).state.weaponPractice?.rod,2);
 
     const chest=portal(upper,'depths-tool-chest');
     await walk(hazel,chest.point);
@@ -178,6 +181,37 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.match((await act(birch,claim())).message,/Make room/);
     assert.equal((await view(birch)).progress.toolClaim,null);
     assert.equal((await store.snapshot(birch)).workshop.inventory.scrap,STORAGE_LIMIT);
+
+    const archive=portal(upper,'depths-archive-chest'), archiveClaim:LowerInput={kind:'archive-chest',id:randomUUID()};
+    await walk(hazel,archive.point);
+    assert.match((await act(hazel,archiveClaim)).message,/crawler is guarding/);
+    await walk(hazel,{x:46.4,y:24.1});
+    const clearedApproach=await view(hazel);
+    assert.equal(clearedApproach.enemy,null,'The west passage bypasses the crawler');
+    await walk(hazel,{x:47.55,y:24.1});
+    const sweep=await waitFor(hazel,current=>current.enemy?.warning?.kind==='sweep');
+    assert.equal(sweep.enemy?.id,'crawler');
+    assert.equal((await view(birch)).progress.crawlerCleared,false);
+    await walk(hazel,{x:49.1,y:22.55});
+    now=sweep.enemy!.until+1;
+    const dodged=await view(hazel);
+    assert.equal(dodged.progress.health,clearedApproach.progress.health);
+    assert.equal(dodged.enemy?.phase,'opening');
+    assert.equal((await act(hazel,strike(dodged))).view.enemy?.health,4);
+    now+=520;
+    const finishingStrike=strike(await view(hazel));
+    const studied=await act(hazel,finishingStrike);
+    assert.ok(studied.view.progress.crawlerCleared);
+    assert.match(studied.message,/Rodwork \+2 · Rank 1/);
+    assert.equal((await act(hazel,finishingStrike)).replayed,true);
+    assert.equal((await fieldStore.read(hazel)).state.weaponPractice?.rod,4);
+    assert.equal((await (await send(hazel,'field')).json()).view.state.weaponPractice.rod,4);
+    assert.equal((await fieldStore.read(birch)).state.weaponPractice,undefined);
+    await walk(hazel,archive.point);
+    assert.equal((await act(hazel,archiveClaim)).stockChanged,true);
+    assert.equal((await act(hazel,archiveClaim)).replayed,true);
+    assert.equal((await act(hazel,{...archiveClaim,id:randomUUID()})).ok,false);
+    assert.equal((await store.snapshot(hazel)).workshop.inventory.supplies,1);
 
     const stair=portal(upper,'depths-stairs-down');
     await walk(hazel,stair.point);
@@ -299,6 +333,9 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     const reloaded=await view(hazel);
     assert.equal(reloaded.progress.toolClaim,replyId.id);
     assert.equal(reloaded.progress.miteCleared,true);
+    assert.equal(reloaded.progress.crawlerCleared,true);
+    assert.equal(reloaded.progress.archiveClaim,archiveClaim.id);
+    assert.equal((await fieldStore.read(hazel)).state.weaponPractice?.rod,6);
     assert.equal(reloaded.progress.liftOpen,true);
     assert.equal((await act(hazel,replyId)).replayed,true);
     assert.equal(reloaded.progress.collectorClaim,prize.id);

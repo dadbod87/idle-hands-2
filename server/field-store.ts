@@ -1,11 +1,32 @@
-import type {Pool} from 'pg';
+import type {Pool,PoolClient} from 'pg';
 import {z} from 'zod';
 import {applyPumpworks,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
 import {PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
+import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
+import {practiceGain} from '../src/game/weapon-practice.ts';
 
 const receiptSchema=z.object({id:z.uuid(),request:z.string().max(350),message:z.string().max(500)}).strict();
 export type FieldReceipt=z.infer<typeof receiptSchema>;
 export type FieldRecord={state:PumpworksState;receipts:FieldReceipt[];saved:boolean};
+
+/** Lower Pumpworks awards practice in the same transaction as a first clear. */
+export async function recordDungeonPractice(
+ db:PoolClient,id:string,weapon:FieldWeapon,action:'strike'|'counter',
+){
+ const {rows}=await db.query('select state from ih2.field_outings where player_id=$1 for update',[id]);
+ if(!rows[0])throw new FieldWriteConflict();
+ const state=pumpworksRecordSchema.parse(rows[0].state);
+ if(equippedFieldWeapon(state)!==weapon)throw new FieldWriteConflict();
+ const before=state.weaponPractice?.[weapon]??0;
+ const marks=state.revision>=100_000?before:practiceGain(before,action);
+ if(marks>before){
+  const next=pumpworksRecordSchema.parse({
+   ...state,revision:state.revision+1,weaponPractice:{...state.weaponPractice,[weapon]:marks},
+  });
+  await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,next]);
+ }
+ return {marks,gained:marks-before};
+}
 
 // A confirmed result and its receipt occupy the same row. Ordinary town inventory
 // and workshop revisions are independent of field contact.

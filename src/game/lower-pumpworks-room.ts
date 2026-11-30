@@ -36,7 +36,8 @@ export const DUNGEON:Record<Floor,Level>={
   {id:'lift-top',name:'Freight lift',point:{x:14,y:28},kind:'door'},
   {id:'mite',name:'Filter mite',point:{x:18,y:8},kind:'foe'},
   {id:'store-chest',name:'Tool chest',point:{x:33,y:28},kind:'chest'},
-  {id:'crawler',name:'Valve crawler',point:{x:51,y:27},kind:'foe'},
+  {id:'crawler',name:'Valve crawler',point:{x:49.1,y:24.1},kind:'foe'},
+  {id:'archive-chest',name:'Archive chest',point:{x:50.3,y:27},kind:'chest'},
   {id:'stairs-down',name:'Stairs down',point:{x:49,y:8},kind:'door'},
  ]),
  lower:level(58,38,[
@@ -47,7 +48,6 @@ export const DUNGEON:Record<Floor,Level>={
  ],[[16,20,5,6],[22,25,14,5],[22,12,14,5]],[
   {id:'stairs-up',name:'Stairs up',point:{x:18,y:29},kind:'door'},
   {id:'lift-bottom',name:'Freight lift',point:{x:8,y:27},kind:'door'},
-  {id:'kiln-mites',name:'Two filter mites',point:{x:41,y:26},kind:'foe'},
   {id:'kiln-chest',name:'Kiln chest',point:{x:47,y:30},kind:'chest'},
   {id:'collector',name:'The Collector',point:{x:44,y:11},kind:'boss'},
   {id:'collector-chest',name:'Collector’s chest',point:{x:49,y:9},kind:'chest'},
@@ -99,6 +99,11 @@ export const LOWER_WORLDS: Record<LowerRoom, World> = {
     }),
     landmark(upper, 'store-chest', {
       id: 'depths-tool-chest', name: 'Stores chest', text: 'The Stores chest. Its inventory has been filed under miscellaneous.',
+    }),
+    {id:'depths-archive',name:'Flooded archive',point:{x:43.4,y:25.6},
+      text:'The west passage leads to the stairs. The valve crawler guards the east alcove.'},
+    landmark(upper, 'archive-chest', {
+      id:'depths-archive-chest',text:'A salvage chest at the back of the Flooded archive.',
     }),
     landmark(upper, 'stairs-down', {
       id: 'depths-stairs-down', name: 'Lower sluice', transition: lower, arrival: LOWER_START,

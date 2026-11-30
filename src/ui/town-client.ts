@@ -214,7 +214,11 @@ export class TownClient {
    throw Error('The Lower Pumpworks view could not be confirmed.');
   const view=checked.data;
   if(this.depthsView&&view.sequence<=this.depthsView.sequence)return this.depthsView;
+  const previous=this.depthsView?.progress;
   this.depthsView=view;
+  if(previous&&(!previous.miteCleared&&view.progress.miteCleared||
+    !previous.crawlerCleared&&view.progress.crawlerCleared||
+    !previous.collectorCleared&&view.progress.collectorCleared))void this.loadField().catch(()=>{});
   this.hooks.onDepths?.(view);
   return view;
  }

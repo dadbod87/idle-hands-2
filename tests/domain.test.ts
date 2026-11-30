@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {isLowerRoom, LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
+import {LOWER_ENEMIES, resolveLowerStrike, SWEEP_RADIUS, warningHits, type LowerEnemy} from '../src/game/lower-pumpworks.ts';
+import {WEAPON_RANK_MARKS} from '../src/game/weapon-practice.ts';
 import { Session } from '../src/game/session.ts';
 import { worlds, practiceRoom, walkable, pathTo, canStand, clearSegment, routeTo, type Room } from '../src/game/world.ts';
 
@@ -22,6 +24,19 @@ test('every named destination has a walkable route and never crosses blocked cel
 test('the Lower Pumpworks geometry is reserved for the connected session',()=>{
  const local=new Session(undefined,undefined,true);
  for(const room of LOWER_ROOMS)assert.throws(()=>local.enter(room));
+});
+test('the crawler sweep has a safe flank and confirmed weapon ranks affect dungeon reach',()=>{
+ const {origin,room}=LOWER_ENEMIES.crawler;
+ const west={x:origin.x-1,y:origin.y};
+ const sweep={kind:'sweep',from:origin,target:west} as const;
+ assert.ok(warningHits(west,sweep,0));
+ assert.ok(!warningHits({x:origin.x,y:origin.y-1.55},sweep,0));
+ assert.ok(!warningHits({x:origin.x-SWEEP_RADIUS-.01,y:origin.y},sweep,0));
+ const enemy:LowerEnemy={id:'crawler',position:origin,phase:'opening',health:8,maxHealth:8,until:1000,warning:null};
+ const reach={x:origin.x-1.88,y:origin.y};
+ assert.equal(resolveLowerStrike(room,enemy,reach,'rod',WEAPON_RANK_MARKS[2]),0);
+ assert.equal(resolveLowerStrike(room,enemy,reach,'rod',WEAPON_RANK_MARKS[3]),5);
+ assert.equal(resolveLowerStrike(room,enemy,west,'rod',0),4);
 });
 test('blocked and out-of-world taps cannot create a movement route', () => {
  assert.deepEqual(pathTo('square',{x:24,y:25},{x:20,y:18}),[]);

@@ -1,0 +1,83 @@
+import {LOWER_LOOT, type LowerProgress} from '../game/lower-pumpworks.ts';
+import {levelFor, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import type {Point, Stop} from '../game/world.ts';
+import './lower-pumpworks-map.css';
+
+const routeOrder={
+  'pumpworks-depths':['depths-exit','depths-bench',LIFT_TOP_ID,'depths-tool-chest','depths-gallery','depths-stairs-down','depths-archive','depths-archive-chest'],
+  'pumpworks-sluice':['depths-stairs-up',LIFT_BOTTOM_ID,'depths-kiln-chest','depths-spillway','depths-collector-chest'],
+} satisfies Record<LowerRoom,readonly string[]>;
+const floorInk={safe:'#d7bc7c',work:'#aaa274',water:'#72978b',danger:'#b57d62'};
+const svgNamespace='http://www.w3.org/2000/svg';
+
+function paint(parent:SVGElement,name:string,attributes:Record<string,string|number>,label?:string){
+  const part=document.createElementNS(svgNamespace,name);
+  for(const [key,value] of Object.entries(attributes))part.setAttribute(key,String(value));
+  if(label)part.textContent=label;
+  parent.append(part);
+}
+
+export function lowerPumpworksMap(
+  room:LowerRoom,feet:Point,stops:readonly Stop[],progress:LowerProgress|null,walk:(stop:Stop)=>void,
+){
+  const section=document.createElement('section');
+  section.className='depths-route';
+  const heading=document.createElement('h3');
+  heading.textContent=room===LOWER_ROOMS[0]?'Lower Pumpworks routes':'Lower sluice routes';
+  section.setAttribute('aria-label',heading.textContent);
+  const figure=document.createElement('figure');
+  const map=document.createElementNS(svgNamespace,'svg');
+  const {world,spaces,passages}=levelFor(room);
+  map.setAttribute('viewBox','2 1 '+(world.width-4)+' '+(world.height-2));
+  map.setAttribute('aria-hidden','true');
+  const caption=document.createElement('figcaption');
+  caption.textContent='◆ Your position · Numbers match the routes below';
+  figure.append(map,caption);
+  for(const [x,y,width,height] of passages)paint(map,'rect',{x,y,width,height,fill:'#89886b'});
+  for(const {kind,bounds:[x,y,width,height]} of spaces)paint(map,'rect',{x,y,width,height,fill:floorInk[kind]});
+  const pins=document.createElement('div');
+  pins.className='depths-route-list';
+  const ordered=routeOrder[room].flatMap(id=>stops.filter(stop=>stop.id===id));
+  for(const [index,stop] of ordered.entries()){
+    const x=stop.point.x+.5,y=stop.point.y+.5;
+    paint(map,'circle',{cx:x,cy:y,r:1.5,fill:'#faf0cf',stroke:'#253831','stroke-width':.26});
+    paint(map,'text',{x,y:y+.55,'text-anchor':'middle',fill:'#253831','font-size':1.76,'font-weight':'bold'},String(index+1));
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='destination depths-route-stop';
+    button.dataset.destination=stop.id;
+    button.setAttribute('aria-label','Walk to '+stop.name);
+    const number=document.createElement('span');
+    number.className='depths-route-number';
+    number.setAttribute('aria-hidden','true');
+    number.textContent=String(index+1);
+    const label=document.createElement('span');
+    label.textContent=stop.name;
+    const award=Object.values(LOWER_LOOT).find(loot=>loot.stop===stop.id);
+    let status='';
+    if(stop.id===LIFT_TOP_ID)status=progress?.liftOpen?'Shortcut open':progress?'Opens from below':'Checking latch…';
+    else if(stop.id===LIFT_BOTTOM_ID)status=progress?.liftOpen?'Return to the landing':'Unlatch from here';
+    else if(stop.id==='depths-exit')status='Exit to the survey locker';
+    else if(stop.id==='depths-bench')status='Rest and restore health';
+    else if(stop.id==='depths-archive')status='Pass west for the stairs';
+    else if(award)status=progress?.[award.field]?'Collected':award.guard&&!progress?.[award.guard]?
+      (award.guard==='crawlerCleared'?'Guarded by the valve crawler':'Guarded by the Collector'):'Optional salvage';
+    else if(stop.id==='depths-gallery'&&!progress?.miteCleared)status='Filter mite territory';
+    if(status){
+      const detail=document.createElement('small');
+      detail.id='depths-route-detail-'+stop.id;
+      detail.textContent=status;
+      label.append(detail);
+      button.setAttribute('aria-describedby',detail.id);
+    }
+    if(award?.guard&&!progress?.[award.guard])button.disabled=true;
+    button.append(number,label);
+    button.onclick=()=>walk(stop);
+    pins.append(button);
+  }
+  const x=feet.x+.5,y=feet.y+.5;
+  paint(map,'path',{d:`M ${x},${y-1.65} L ${x+1.65},${y} ${x},${y+1.65} ${x-1.65},${y} Z`,
+    fill:'#ffda77',stroke:'#253831','stroke-width':.35});
+  section.append(heading,figure,pins);
+  return section;
+}

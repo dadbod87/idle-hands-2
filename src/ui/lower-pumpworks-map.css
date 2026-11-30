@@ -1,0 +1,33 @@
+.depths-route h3 { margin:0 0 .55rem; }
+.depths-route figure { margin:0 0 .75rem; }
+.depths-route svg {
+  display:block;
+  width:100%;
+  max-height:clamp(8rem,35dvh,16rem);
+  background:#334542;
+  border:1px solid var(--line);
+}
+.depths-route figcaption { margin-top:.35rem; font-size:.8rem; }
+.depths-route-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }
+.depths-route-list .depths-route-stop {
+  display:flex;
+  gap:.55rem;
+  align-items:center;
+  min-width:0;
+  min-height:44px;
+  margin:0;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+.depths-route-stop small { display:block; margin-top:.15rem; font-size:.8em; font-weight:normal; }
+.depths-route-number {
+  flex:none;
+  min-width:1.4em;
+  border:1px solid currentColor;
+  border-radius:50%;
+  text-align:center;
+  font:700 .85em/1.35 Georgia,serif;
+}
+@media (max-width:480px) {
+  .depths-route-list { grid-template-columns:minmax(0,1fr); }
+}

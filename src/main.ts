@@ -1,5 +1,5 @@
 import {LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
-import {isFieldRoute, isLowerRoom, lowerTransitionLabel, LANDING_BENCH, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
+import {isFieldRoute, isLowerRoom, lowerTransitionLabel, DEPTHS_HATCH, LANDING_BENCH, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
 import {setupDepths} from './ui/lower-pumpworks.ts';
 import {graftReady,readValleyGraft,startValleyGraft,VALLEY_GRAFT_KEY,VALLEY_GRAFT_STOP_ID,type GraftId} from './game/valley-graft.ts';
 import {showValleyGraft,valleyGraftJournal} from './ui/valley-graft.ts';
@@ -52,6 +52,7 @@ import {townDistrict} from './game/town-expansion.ts';
 import {CafeUI} from './ui/cafe.ts';
 import{addressForPlot,plotAtAddress,frontForPlot,exitForHome,HOME_SITE_PREFIX}from'./game/neighborhood.ts';
 import {renderPlaces} from './ui/places.ts';
+import {lowerPumpworksJournal} from './ui/lower-pumpworks-journal.ts';
 import {freshBridgeOpening} from './game/bridge-ceremony.ts';
 import {mountBrowserResident} from './ui/browser-resident.ts';
 import {OrchardUI} from './ui/orchard.ts';
@@ -670,6 +671,17 @@ const workshop=new WorkshopUI({fieldGear:()=>{
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true))??[]:[];
  return [...field,...clothing];
 },fieldJournal:body=>{
+ if(town?.snapshot?.sharedPumpworks){
+  const inside=isLowerRoom(session.room);
+  const atHatch=session.room==='pumpworks';
+  const report=lowerPumpworksJournal({
+   progress:town.depthsView?.progress??null,load:()=>town.loadDepths(),inside,
+   returnLabel:inside?'Open route card':atHatch?'Walk to the lower hatch':'Return to the Pumpworks',
+   go:()=>inside?showPlaces():atHatch?walkToPlace(DEPTHS_HATCH):
+    goNamedDestination('square',PUMPWORKS_DOOR.id),
+  });
+  body.append(report);
+ }
  pumpworks.journal(body,()=>{
   const state=pumpworks.current();
   if(session.room==='pumpworks'){
@@ -893,8 +905,9 @@ async function waveHere(){
  feedback.textContent='You waved hello. Informally, no paperwork required.';
 }
 function showPlaces(){
-  openPanel('Places to go');
-  refreshPlaces=renderPlaces(body,{room:session.room,position:session.position,wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:{homePlotId,districtId}});
+  openPanel(isLowerRoom(session.room)?'Route card':'Places to go');
+  const lowerProgress=town?.depthsView?.room===session.room?town.depthsView.progress:undefined;
+  refreshPlaces=renderPlaces(body,{room:session.room,position:session.position,lowerProgress,wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:{homePlotId,districtId}});
 }
 document.querySelector('#places')!.addEventListener('click',showPlaces);
 function showPeerOutfit(id:string){

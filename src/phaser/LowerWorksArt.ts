@@ -1,11 +1,13 @@
 import type Phaser from 'phaser';
 import {levelFor, LANDING_BENCH, LOWER_ROOMS, type LowerRoom} from '../game/lower-pumpworks-room.ts';
-import {clearedField, distance, enemyFor, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, type LowerClaim, type LowerView} from '../game/lower-pumpworks.ts';
+import {clearedField, distance, enemiesIn, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, SWEEP_HALF_ANGLE, SWEEP_RADIUS,
+  sweepHeading, type LowerClaim, type LowerEnemyId, type LowerView} from '../game/lower-pumpworks.ts';
 import {TILE, type Point} from '../game/world.ts';
 
 const outline=0x2e3b33;
 const stone={safe:0x998668,work:0xa38a62,water:0x56807a,danger:0x906d5a};
 const pixel=(n:number)=>(n+.5)*TILE;
+type FoeArt={ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;appearance?:string};
 
 function hardware(brush:Phaser.GameObjects.Graphics,x:number,y:number,w:number,h:number,fill:number){
   brush.fillStyle(outline,1).fillRoundedRect(x-3,y-3,w+6,h+6,3);
@@ -15,18 +17,16 @@ function hardware(brush:Phaser.GameObjects.Graphics,x:number,y:number,w:number,h
 export class LowerWorksArt {
   private readonly floor:Phaser.GameObjects.Graphics;
   private readonly cue:Phaser.GameObjects.Graphics;
-  private readonly foe:Phaser.GameObjects.Graphics;
-  private readonly foeLabel:Phaser.GameObjects.Text;
+  private readonly foes=new Map<LowerEnemyId,FoeArt>();
   private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;claimed:boolean|null}>=[];
-  private readonly enemyId:ReturnType<typeof enemyFor>;
   private lastView:LowerView|null=null;
   constructor(private readonly scene:Phaser.Scene, private readonly room:LowerRoom){
     this.floor=scene.add.graphics().setDepth(-1000);
     this.cue=scene.add.graphics().setDepth(0);
-    this.foe=scene.add.graphics();
-    this.enemyId=enemyFor(room);
-    const enemy=LOWER_ENEMIES[this.enemyId];
-    this.foeLabel=this.label(pixel(enemy.origin.x),pixel(enemy.origin.y)+16,enemy.name).setVisible(false);
+    for(const id of enemiesIn(room)){
+      const enemy=LOWER_ENEMIES[id],{x,y}=enemy.origin;
+      this.foes.set(id,{ink:scene.add.graphics(),label:this.label(pixel(x),pixel(y)+16,enemy.name).setVisible(false)});
+    }
     const {world,spaces,passages,markers}=levelFor(room);
     this.floor.fillStyle(0x20312f,1).fillRect(0,0,world.width*TILE,world.height*TILE);
     for(const {kind,bounds:[x,y,w,h]} of spaces){
@@ -50,7 +50,8 @@ export class LowerWorksArt {
         const name=marker.id==='exit'?'Upper Pumpworks':marker.name;
         this.label(x,y+19,name);
       }
-      const claim=marker.id==='store-chest'?'tool-chest':marker.id==='kiln-chest'?'kiln-chest':marker.id==='collector-chest'?'collector-reward':null;
+      const claim=marker.id==='store-chest'?'tool-chest':marker.id==='collector-chest'?'collector-reward':
+        marker.id==='kiln-chest'||marker.id==='archive-chest'?marker.id:null;
       if(claim)this.chests.push({
         kind:claim,point:marker.point,ink:scene.add.graphics(),label:this.label(x,y+17,LOWER_LOOT[claim].name).setVisible(false),
         claimed:null,
@@ -63,6 +64,7 @@ export class LowerWorksArt {
       this.label(x,y+8,LANDING_BENCH.name);
       this.drawSign({x:15.1,y:25.4},'Stores →');
       this.drawSign({x:11.4,y:20.2},'Gallery ↑');
+      this.drawSign({x:42.2,y:25.1},'Archive →');
     }else{
       this.drawSign({x:23.8,y:28.2},'Kiln →');
       this.drawSign({x:17.4,y:23.2},'Spillway ↑');
@@ -108,13 +110,15 @@ export class LowerWorksArt {
   }
   private drawChests(view:LowerView|null,feet:Point){
     for(const chest of this.chests){
-      const claimed=!!view?.progress[LOWER_LOOT[chest.kind].field];
-      const locked=chest.kind==='collector-reward'&&!view?.progress.collectorCleared;
+      const loot=LOWER_LOOT[chest.kind];
+      const claimed=!!view?.progress[loot.field];
+      const locked=loot.guard&&!view?.progress[loot.guard];
       const x=pixel(chest.point.x),y=pixel(chest.point.y);
       chest.label.setVisible(distance(feet,chest.point)<6);
-      if(chest.claimed===claimed&&chest.label.text===(locked?'Collector’s chest · locked':LOWER_LOOT[chest.kind].name))continue;
+      const label=loot.name+(locked?' · locked':'');
+      if(chest.claimed===claimed&&chest.label.text===label)continue;
       chest.claimed=claimed;
-      chest.label.setText(locked?'Collector’s chest · locked':LOWER_LOOT[chest.kind].name);
+      chest.label.setText(label);
       const ink=chest.ink.clear().setDepth(y);
       const width=chest.kind==='collector-reward'?54:44;
       hardware(ink,x-width/2,y-25,width,26,claimed?0x786952:chest.kind==='collector-reward'?0x996448:0xb28350);
@@ -123,9 +127,9 @@ export class LowerWorksArt {
       ink.fillStyle(locked?0xbcaa89:0xf4cc83,1).fillRect(x-4,y-17,8,9);
     }
   }
-  private drawMite(feet:Point,engaged:boolean,opening:boolean){
+  private drawMite(art:FoeArt,feet:Point,engaged:boolean,opening:boolean){
     const x=pixel(feet.x),y=pixel(feet.y);
-    const ink=this.foe.clear().setDepth(y);
+    const ink=art.ink.clear().setDepth(y);
     ink.fillStyle(outline,.30).fillEllipse(x,y+1,44,14);
     ink.lineStyle(4,outline,1);
     for(const side of [-1,1])for(let leg=0;leg<3;leg++)ink.lineBetween(x+side*12,y-12+leg*4,x+side*(23-leg),y-9+leg*5);
@@ -133,11 +137,24 @@ export class LowerWorksArt {
     ink.fillStyle(opening?0xd4ae66:0x738e64,1).fillEllipse(x,y-15,32,18);
     ink.fillStyle(0xe5d894,1).fillCircle(x-6,y-11,4).fillCircle(x+6,y-11,4);
     ink.fillStyle(outline,1).fillCircle(x-6,y-10,1.6).fillCircle(x+6,y-10,1.6);
-    this.foeLabel.setPosition(x,y+9).setDepth(y+10).setVisible(!engaged);
+    art.label.setPosition(x,y+9).setDepth(y+10).setVisible(!engaged);
   }
-  private drawCollector(feet:Point,engaged:boolean,opening:boolean){
+  private drawCrawler(art:FoeArt,feet:Point,engaged:boolean,opening:boolean){
     const x=pixel(feet.x),y=pixel(feet.y);
-    const ink=this.foe.clear().setDepth(y);
+    const ink=art.ink.clear().setDepth(y);
+    ink.fillStyle(outline,.35).fillEllipse(x,y+1,54,16);
+    hardware(ink,x-24,y-14,15,14,0x536760);
+    hardware(ink,x+9,y-14,15,14,0x536760);
+    hardware(ink,x-17,y-28,34,19,0x7e9d91);
+    ink.fillStyle(outline,1).fillCircle(x,y-27,13).fillRect(x-2,y-46,4,21);
+    ink.fillStyle(opening?0xf7dd8c:0xbb7b54,1).fillCircle(x,y-27,9);
+    ink.lineStyle(2,outline,1).lineBetween(x-7,y-27,x+7,y-27).lineBetween(x,y-34,x,y-20);
+    ink.fillStyle(0xe8d6a7,1).fillCircle(x,y-27,3).fillRect(x-12,y-13,24,3);
+    art.label.setPosition(x,y+9).setDepth(y+10).setVisible(!engaged);
+  }
+  private drawCollector(art:FoeArt,feet:Point,engaged:boolean,opening:boolean){
+    const x=pixel(feet.x),y=pixel(feet.y);
+    const ink=art.ink.clear().setDepth(y);
     ink.fillStyle(outline,.40).fillEllipse(x,y+2,88,23);
     hardware(ink,x-33,y-62,66,55,0xa65c43);
     hardware(ink,x-39,y-31,18,28,0x555b4c);
@@ -149,7 +166,7 @@ export class LowerWorksArt {
     ink.lineStyle(7,outline,1).lineBetween(x-16,y-66,x-16,y-80).lineBetween(x-16,y-80,x+7,y-80);
     ink.lineStyle(3,0xc3875e,1).lineBetween(x-16,y-66,x-16,y-80).lineBetween(x-16,y-80,x+7,y-80);
     ink.fillStyle(0xedd18e,1).fillCircle(x+9,y-80,3);
-    this.foeLabel.setPosition(x,y+11).setDepth(y+13).setVisible(!engaged);
+    art.label.setPosition(x,y+11).setDepth(y+13).setVisible(!engaged);
   }
   paint(view:LowerView|null,feet:Point){
     const current=view?.room===this.room?view:null;
@@ -158,21 +175,37 @@ export class LowerWorksArt {
     this.lastView=current;
     const cue=this.cue.clear();
     const engaged=current?.enemy;
-    const config=LOWER_ENEMIES[this.enemyId];
-    const show=!!current&&!current.progress[clearedField(this.enemyId)];
-    this.foe.setVisible(show);
-    if(show){
-      const origin=engaged?.position??config.origin,opening=engaged?.phase==='opening'&&!current?.collectorCounterUsed;
-      if(this.enemyId==='mite')this.drawMite(origin,!!engaged,opening);
-      else this.drawCollector(origin,!!engaged,opening);
-    }else this.foeLabel.setVisible(false);
+    for(const [id,art] of this.foes){
+      const show=!!current&&!current.progress[clearedField(id)];
+      art.ink.setVisible(show);
+      if(!show){art.label.setVisible(false);continue;}
+      const active=engaged?.id===id?engaged:null;
+      const origin=active?.position??LOWER_ENEMIES[id].origin;
+      const opening=active?.phase==='opening'&&!current?.collectorCounterUsed;
+      const appearance=[origin.x,origin.y,!!active,opening].join(':');
+      if(art.appearance===appearance){art.label.setVisible(!active);continue;}
+      art.appearance=appearance;
+      if(id==='mite')this.drawMite(art,origin,!!active,opening);
+      else if(id==='crawler')this.drawCrawler(art,origin,!!active,opening);
+      else this.drawCollector(art,origin,!!active,opening);
+    }
     const warning=engaged?.warning;
-    if(warning?.kind==='lunge'){
+    if(engaged&&warning?.kind==='lunge'){
       const {from,target}=warning;
-      const x=pixel(target.x),y=pixel(target.y),radius=config.radius*TILE;
+      const x=pixel(target.x),y=pixel(target.y),radius=LOWER_ENEMIES[engaged.id].radius*TILE;
       cue.lineStyle(radius*2,0xd79453,.55).lineBetween(pixel(from.x),pixel(from.y),x,y);
       cue.lineStyle(3,0x6e3928,1).strokeCircle(x,y,radius);
       cue.lineBetween(x-10,y,x+10,y).lineBetween(x,y-10,x,y+10);
+    }else if(warning?.kind==='sweep'){
+      const x=pixel(warning.from.x),y=pixel(warning.from.y);
+      const start=sweepHeading(warning.from,warning.target)-SWEEP_HALF_ANGLE;
+      cue.beginPath().moveTo(x,y);
+      for(let step=0;step<=18;step++){
+        const angle=start+step*SWEEP_HALF_ANGLE/9;
+        cue.lineTo(x+Math.cos(angle)*SWEEP_RADIUS*TILE,y+Math.sin(angle)*SWEEP_RADIUS*TILE);
+      }
+      cue.closePath().fillStyle(0xeaad51,.51).fillPath();
+      cue.lineStyle(3,0x6e3928,1).strokePath();
     }else if(warning?.kind==='pressure'){
       const x=pixel(warning.from.x),y=pixel(warning.from.y),radius=PRESSURE_RADIUS*TILE;
       cue.fillStyle(0xe6a458,.40).fillCircle(x,y,radius);
@@ -181,18 +214,38 @@ export class LowerWorksArt {
     }
     if(engaged){
       const x=pixel(engaged.position.x),y=pixel(engaged.position.y),collector=engaged.id==='collector';
-      const meter=collector?68:36,meterY=y-(collector?94:40);
+      const crawler=engaged.id==='crawler';
+      const meter=collector?68:crawler?44:36,meterY=y-(collector?94:crawler?55:40);
       cue.fillStyle(outline,1).fillRoundedRect(x-meter/2-2,meterY,meter+4,7,3);
       cue.fillStyle(0xf2dda3,1).fillRect(x-meter/2,meterY+2,meter*engaged.health/engaged.maxHealth,3);
       if(engaged.phase==='opening'&&!current?.collectorCounterUsed){
-        const w=collector?84:52,h=collector?83:34;
+        const w=collector?84:crawler?58:52,h=collector?83:crawler?48:34;
         cue.lineStyle(2,0xffe5a4,1).strokeRoundedRect(x-w/2,y-h+3,w,h,6);
       }
     }
     if(current?.impact){
-      const x=pixel(current.impact.point.x),y=pixel(current.impact.point.y)-14;
-      const radius=current.impact.kind==='clear'?25:17;
-      cue.lineStyle(3,current.impact.kind==='damage'?0xf3a786:0xffdc86,1).strokeCircle(x,y,radius);
+      const impact=current.impact;
+      const x=pixel(impact.point.x),y=pixel(impact.point.y)-14;
+      if('weapon' in impact){
+        const startX=pixel(impact.from.x),startY=pixel(impact.from.y)-14;
+        const dx=x-startX,dy=y-startY,angle=Math.atan2(dy,dx);
+        if(impact.weapon==='bow'){
+          cue.lineStyle(5,0x354038,1).lineBetween(startX,startY,x,y);
+          cue.lineStyle(2,0xffe6ad,1).lineBetween(startX,startY,x,y);
+          for(const side of [-1,1]){
+            const tip=angle+side*.48;
+            cue.lineBetween(x,y,x-11*Math.cos(tip),y-11*Math.sin(tip));
+          }
+        }else if(impact.weapon==='staff'){
+          cue.lineStyle(12,0x88ccc1,.45).lineBetween(startX,startY,x,y);
+          cue.lineStyle(2,0xd8f9e4,1).lineBetween(startX,startY,x,y).strokeCircle(x,y,15);
+        }else{
+          const reach=Math.max(11,Math.hypot(dx,dy));
+          cue.lineStyle(3,0xffdc86,1).beginPath().arc(startX,startY,reach,angle-.48,angle+.48).strokePath();
+        }
+      }
+      const radius=impact.kind==='clear'?25:17;
+      cue.lineStyle(3,impact.kind==='damage'?0xf3a786:0xffdc86,1).strokeCircle(x,y,radius);
     }
   }
 }

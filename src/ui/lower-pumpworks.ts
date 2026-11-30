@@ -63,7 +63,9 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     }
     const ready=active?.room==='pumpworks-sluice'?active.progress.collectorCleared:active?.progress.miteCleared;
     say(status,!active?'Checking the passage…':phase==='windup'?
-      (enemy?.warning?.kind==='pressure'?'Pressure burst · step out':'Lunge · move aside'):
+      (enemy?.warning?.kind==='pressure'?'Pressure burst · step out':
+        enemy?.warning?.kind==='sweep'?'Sweep · move out of the fan':'Lunge · move aside'):
+      active.drawUntil?'Drawing bow · hold still':
       phase==='opening'?(active.collectorCounterUsed?'Shell recovering':'Open to strike'):enemy?LOWER_ENEMIES[enemy.id].name+' chasing':
       ready?(active.room==='pumpworks-sluice'?'Collector defeated':'Filter mite down'):'Explore the passage');
     const label=active?.weapon==='bow'?'Shoot':active?.weapon==='staff'?'Cast':'Strike';

@@ -155,6 +155,17 @@
 }
 .depths-journal img { grid-row:1/3;width:100%; }
 #panel-body .depths-journal :is(h3,p) { margin:0; }
+.depths-journal-report dl {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ gap:.35rem .6rem;
+ margin:0;
+ padding:.7rem;
+ border:1px solid #94805f;
+ background:#f4ead2;
+ font-size:.9rem;
+}
+.depths-journal-report dd { margin:0; text-align:right; }
 
 @media(max-width:650px) {
  #depths-controls .pump-action-row { flex-basis:48%; }

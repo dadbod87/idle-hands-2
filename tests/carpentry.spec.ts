@@ -34,7 +34,7 @@ test('elapsed pure-command fixture: kept easel, explicit recording, goal-flower 
  const easel=p.getByRole('button',{name:'Inspect Garden study easel',exact:true});
  await expect(easel).toHaveAttribute('aria-expanded','true');
  await expect(easel).toHaveAccessibleDescription('Garden study easel: 1 available to place');
- await expect(p.getByRole('button',{name:'Place Garden study easel',exact:true})).toBeFocused();
+ await expect(p.getByRole('button',{name:'Choose a spot for Garden study easel',exact:true})).toBeFocused();
  expect(await state(p)).toEqual(kept);
  await close(p);
  await p.getByRole('button',{name:'Inspect Pine finishing rack',exact:true}).click();

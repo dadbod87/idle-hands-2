@@ -4,9 +4,9 @@ Start with `review/nov30-playable-expedition`. It combines the [Wheelhouse and f
 
 After claiming the Collector’s trophy, go to the bell on the Spillway approach. Ring once, then walk into the chamber to start another fight. Leaving the encounter, changing floors, disconnecting or being defeated ends the attempt. A rematch uses the original attack timings with real injury risk. Winning pays no second prize or training marks. The first reward, inventory and lift stay recorded. The server validates the owner’s trophy, connection, room, feet, sight and current bell offer before arming a match. The settled encounter ID prevents an old strike from hitting a new Collector.
 
-The native fixture covered an unclaimed trophy, out-of-range ring, duplicate ring, retreat, a stale attack, a genuine second fight, stock and practice conservation, and reload. The Chromium touch journey collected the original prize, walked to the bell, rang it, saw the Collector’s warning, and retreated. The fixture used a fictional resident who began at the Pumpworks entrance and earned the gear and trophy through ordinary gameplay. The first-aid fixture used wounded fictional residents and held one real pre-defeat response on desktop. Physical-device acceptance remains open.
+The native fixture covered an unclaimed trophy, out-of-range ring, duplicate ring, retreat, a stale attack, a genuine second fight, stock and practice conservation, and reload. The Chromium and WebKit touch journeys collected the original prize, walked to the bell, rang it, saw the Collector’s warning, and retreated. The fixture used a fictional resident who began at the Pumpworks entrance and earned the gear and trophy through ordinary gameplay. The first-aid fixture used wounded fictional residents and held one real pre-defeat response on desktop. Physical-device acceptance remains open.
 
-[The earned attributes design](../design/ADVENTURER_ATTRIBUTES.md) describes Strength, Dexterity and Intelligence. It adds no runtime stat changes in this batch.
+[Earned attributes](../design/ADVENTURER_ATTRIBUTES.md) and [armor condition](../design/FIELD_ARMOR_CONDITION.md) are design candidates. Strength, Dexterity, Intelligence, and armor wear have no runtime changes in this batch.
 
 ## Acceptance order
 

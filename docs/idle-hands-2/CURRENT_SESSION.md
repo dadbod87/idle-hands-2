@@ -1,6 +1,6 @@
 # November 30 — playable Pumpworks expedition
 
-Use `review/nov30-playable-expedition` and the [combined handoff](handoffs/2026-11-30-playable-expedition.md). It contains the Wheelhouse, Archive Chart, first-aid bed, satchel route and optional Collector rematch. The [attributes design](design/ADVENTURER_ATTRIBUTES.md) is queued separately from runtime. Keep saved previews and databases stopped and finish the exact candidate checks through the existing acceptance queue.
+Use `review/nov30-playable-expedition` and the [combined handoff](handoffs/2026-11-30-playable-expedition.md). It contains the Wheelhouse, Archive Chart, first-aid bed, satchel route and optional Collector rematch. The [attributes](design/ADVENTURER_ATTRIBUTES.md) and [armor condition](design/FIELD_ARMOR_CONDITION.md) designs are queued separately from runtime. Keep saved previews and databases stopped and finish the exact candidate checks through the existing acceptance queue.
 
 # November 30 — workshop first-aid room
 

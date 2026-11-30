@@ -1,4 +1,5 @@
-import{test,expect,type Page}from'@playwright/test';import{Pool}from'pg';import{tastingFixture}from'./helpers/playable-cafe.ts';
+import {openBrowserDatabase} from '../tools/browser-target.ts';
+import{test,expect,type Page}from'@playwright/test';import{tastingFixture}from'./helpers/playable-cafe.ts';
 test.use({baseURL:process.env.IH2_PLAYABLE_CAFE_TEST_GAME_URL??'http://127.0.0.1:4208'});const out='test-results/browser';
 async function ready(p:Page){await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);}
 async function inject(p:Page,count:number){const f=tastingFixture(Date.now(),count);await p.addInitScript(s=>{if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:30,y:22}}));},f.state);return f;}
@@ -23,7 +24,7 @@ test('native quota fault cannot confirm a tasting or animate a teapot; exact int
 });
 
 test('real shared commit with a lost response retries the same paid UUID once and uses current counter proximity',async({page})=>{
- const u=new URL(process.env.IH2_BROWSER_DATABASE_URL??'postgres://ih2:local-synthetic-only@127.0.0.1:55434/ih2_browser');expect(['localhost','127.0.0.1']).toContain(u.hostname);expect(u.search).toBe('');u.pathname='/ih2_cafe_browser';const pool=new Pool({connectionString:u.href,max:2});const f=tastingFixture(Date.now(),2);
+ const {pool}=await openBrowserDatabase('ih2_cafe_browser');const f=tastingFixture(Date.now(),2);
  try{
   expect((await pool.query('select current_database() as name')).rows[0].name).toBe('ih2_cafe_browser');await pool.query("insert into ih2.players(id,name,workshop,position) values('casey','Casey',$1,$2) on conflict(id) do update set workshop=excluded.workshop,position=excluded.position",[f.state,{room:'square',position:{x:30,y:22}}]);await pool.query('truncate ih2.cafe_project');await pool.query('insert into ih2.cafe_project(id,credits,observed_at,funded_at,ready_at,opened_at) values(1,$1,$2,null,null,null)',[f.project.credits,f.project.observedAt]);
   await page.setViewportSize({width:360,height:640});await page.goto('/?town=1');await ready(page);await page.getByRole('button',{name:'Casey',exact:true}).click();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.town()?.playerId)).toBe('casey');await open(page);const requests:unknown[]=[];let dropped=false;

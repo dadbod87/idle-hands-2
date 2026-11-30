@@ -1,17 +1,16 @@
+import {openBrowserDatabase} from '../tools/browser-target.ts';
 import{revealPlace}from'./helpers/places.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {test,expect,type Page} from '@playwright/test';
 import {mkdirSync,writeFileSync} from 'node:fs';
-import {Pool} from 'pg';
 import {createWorkshop,applyWorkshop} from '../src/game/live-workshop.ts';
-import {localDatabaseUrl} from '../server/db.ts';
 import {randomUUID} from 'node:crypto';
 const dir=process.env.QA_EVIDENCE_DIR??'test-results/browser';
 const saved=(page:Page)=>page.evaluate(()=>(window as any).__pilot.workshop());
 const feet=(page:Page)=>page.evaluate(()=>(window as any).__pilot.snapshot());
 test('pending garden save: lost committed planting is recovered once before a requested Places walk',async({browser})=>{
  test.setTimeout(process.env.CI?120000:60000);mkdirSync(dir,{recursive:true});
- const url=localDatabaseUrl(process.env.IH2_BROWSER_DATABASE_URL??'postgres://ih2:local-synthetic-only@127.0.0.1:55432/ih2_browser');expect(new URL(url).pathname).toBe('/ih2_browser');
+ const {pool}=await openBrowserDatabase();
  const context=await browser.newContext({viewport:{width:360,height:640},hasTouch:true}),page=await context.newPage(),commands:Array<{id:string;body:string}>=[],errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  try{
   await page.goto('/?town=1');await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
@@ -31,12 +30,12 @@ test('pending garden save: lost committed planting is recovered once before a re
   await page.waitForTimeout(1000);expect((await feet(page)).room).toBe('garden');expect((await feet(page)).position).toEqual(position);expect((await feet(page)).walking).toBe(false);
   for(const key of ['inventory','owned','placements','job','stats','skills','bridgeKits'])expect(after[key]).toEqual(before[key]);expect(errors).toEqual([]);
   writeFileSync(dir+'/clarity-garden-pending.json',JSON.stringify({disclosure:'Actual UI/HTTP/isolated ih2_browser PostgreSQL with a dedicated ordinary-zero-progress fictional Rowan. First successful committed planting response deliberately aborted. Same exact command body/UUID retried; one seed debit, no position/time/inventory grants, no queued exit. Emulated touch, not a physical phone or hosted test.',commands,position,planted:after.garden.planted,seeds:after.garden.seeds,errors},null,2));
- }finally{await context.close();const pool=new Pool({connectionString:url});try{await pool.query("delete from ih2.players where id='clarity-gardener'");}finally{await pool.end();}}
+ }finally{await context.close();try{await pool.query("delete from ih2.players where id='clarity-gardener'");}finally{await pool.end();}}
 });
 
 test('a definite failed planting retry cannot become a paid receipt after a later free bed swap',async({browser})=>{
  test.setTimeout(process.env.CI?120000:60000);mkdirSync(dir,{recursive:true});
- const url=localDatabaseUrl(process.env.IH2_BROWSER_DATABASE_URL??'postgres://ih2:local-synthetic-only@127.0.0.1:55432/ih2_browser');expect(new URL(url).pathname).toBe('/ih2_browser');
+ const {pool}=await openBrowserDatabase();
  const context=await browser.newContext({viewport:{width:360,height:640},hasTouch:true}),page=await context.newPage(),commands:unknown[]=[],errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
  try{
@@ -74,7 +73,7 @@ test('a definite failed planting retry cannot become a paid receipt after a late
   for(const key of ['inventory','owned','placements','job','stats','skills','bridgeKits'])expect(final[key]).toEqual(before[key]);
   expect(errors).toEqual([]);
   writeFileSync(dir+'/garden-rejected-retry-receipt.json',JSON.stringify({classification:'Actual isolated ih2_browser HTTP/SQL plus explicit uncommitted-request interception',disclosure:'Fictional ordinary Rowan. First planting request aborted before server; another legal same-resident API planting advances revision. Identical retry is definitively stale, then actual free UI swap must not fabricate a receipt. No practice/real accounts or grants.',commands,planted:final.garden.planted,seeds:final.garden.seeds,receiptHidden:true,errors},null,2));
- }finally{await context.close();const pool=new Pool({connectionString:url});try{await pool.query("delete from ih2.players where id='clarity-gardener'");}finally{await pool.end();}}
+ }finally{await context.close();try{await pool.query("delete from ih2.players where id='clarity-gardener'");}finally{await pool.end();}}
 });
 
 test('elapsed garden fixture: readiness does not steal bed focus, goal-flower confirmation stays fixed and old work survives',async({page})=>{

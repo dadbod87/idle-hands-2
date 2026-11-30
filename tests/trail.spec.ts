@@ -1,10 +1,10 @@
+import {openBrowserDatabase} from '../tools/browser-target.ts';
 import{exitHomeToSquare}from'./helpers/home-journey.ts';
 import{addressForPlot,HOME_SITE_PREFIX}from'../src/game/neighborhood.ts';
 import{revealPlace}from'./helpers/places.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {test,expect,type Page} from '@playwright/test';
 import {mkdirSync,writeFileSync} from 'node:fs';
-import {database} from '../server/db.ts';
 import {TRAIL_LANDMARK_IDS} from '../src/game/world.ts';
 
 const evidence=process.env.QA_EVIDENCE_DIR??'test-results/browser';
@@ -58,9 +58,7 @@ test('real isolated town: timed opening, personal trail journal and permanent ho
  test.setTimeout(process.env.CI?300_000:120_000);
  // This suite continues the actual shared-town + starter-homes fixtures. They
  // earn the three contributions and Casey's house through UI, never this test.
- const url=process.env.IH2_BROWSER_DATABASE_URL??'postgres://ih2:local-synthetic-only@127.0.0.1:55432/ih2_browser';
- const parsed=new URL(url);if(parsed.pathname!=='/ih2_browser'||!['127.0.0.1','localhost'].includes(parsed.hostname))throw new Error('Trail time fixture is restricted to the disposable loopback ih2_browser database.');
- const pool=database(url),desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const {pool}=await openBrowserDatabase(),desktop=await browser.newContext({viewport:{width:1440,height:900}});
  let phone:Awaited<ReturnType<typeof browser.newContext>>|undefined;
  const owner=await desktop.newPage(),errors:string[]=[],stampCommands:Record<string,unknown>[]=[];
  const observe=(page:Page)=>{page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(new URL(request.url()).pathname==='/api/town/command'){const command=request.postDataJSON();if(command.kind==='stamp-trail')stampCommands.push(command);}});};observe(owner);

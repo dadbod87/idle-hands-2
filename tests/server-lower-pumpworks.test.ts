@@ -247,6 +247,15 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal((await act(hazel,{kind:'kiln-chest',id:randomUUID()})).ok,true);
     assert.equal((await store.snapshot(hazel)).workshop.inventory.timber,1);
 
+    const catwalk=[
+      {x:35.15,y:24.5},{x:35.2,y:22.1},{x:30.1,y:22.1},{x:30.1,y:15.5},{x:25.5,y:14.5},
+    ];
+    for(const point of [...catwalk,...catwalk.slice(0,-1).reverse()]){
+      await walk(hazel,point);
+      assert.ok(distance(positions.get(hazel)!.position,point)<.001);
+      assert.equal((await view(hazel)).enemy,null,'The wheelhouse stays outside the boss encounter.');
+    }
+
     const boss=LOWER_ENEMIES.collector;
     const bossChest=portal(lower,'depths-collector-chest');
     await walk(hazel,bossChest.point);

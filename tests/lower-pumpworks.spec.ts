@@ -166,6 +166,22 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await expect(page.locator('#feedback')).toContainText('1 Timber and 1 Supplies');
     expect((await view(page))?.enemy).toBeNull();
 
+    await page.setViewportSize({width:320,height:640});
+    await tap('Places');
+    await expect(page.getByRole('region',{name:'Lower sluice routes'})).toContainText('Bronze path joins the Kiln and Spillway.');
+    await shot('wheelhouse-route');
+    await tap('Close panel');
+    for(const x of [43,39,35.5])await walk({x,y:29});
+    await walk({x:35.35,y:24.5});
+    await shot('wheelhouse-kiln-mouth');
+    await walk({x:35.25,y:22.1});
+    await walk({x:31.1,y:22.1});
+    await shot('wheelhouse-turn');
+    await walk({x:30.6,y:18.2});
+    await walk({x:30.5,y:15.5});
+    expect((await view(page))?.enemy).toBeNull();
+    await shot('wheelhouse-spillway-mouth');
+    await page.setViewportSize({width:390,height:844});
     await go('depths-spillway');
     for(const x of [25.5,30,34.5,39])await walk({x,y:14});
     expect((await view(page))?.progress.collectorClaim).toBeNull();

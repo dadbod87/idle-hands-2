@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {isLowerRoom, LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
-import {LOWER_ENEMIES, lowerProgressSchema, lowerStrikeContact, resolveLowerStrike, SWEEP_RADIUS, warningHits, type LowerEnemy} from '../src/game/lower-pumpworks.ts';
+import {isLowerRoom, lowerMarker, LOWER_ROOMS, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
+import {insideTerritory, LOWER_ENEMIES, lowerProgressSchema, lowerStrikeContact, resolveLowerStrike, SWEEP_RADIUS, warningHits, type LowerEnemy} from '../src/game/lower-pumpworks.ts';
 import {WEAPON_RANK_MARKS} from '../src/game/weapon-practice.ts';
 import { Session } from '../src/game/session.ts';
 import { worlds, practiceRoom, walkable, pathTo, canStand, clearSegment, routeTo, type Room } from '../src/game/world.ts';
@@ -24,6 +24,27 @@ test('every named destination has a walkable route and never crosses blocked cel
 test('the Lower Pumpworks geometry is reserved for the connected session',()=>{
  const local=new Session(undefined,undefined,true);
  for(const room of LOWER_ROOMS)assert.throws(()=>local.enter(room));
+});
+test('the Wheelhouse links the Kiln to the Spillway without opening a wall into the Collector',()=>{
+ const room=LOWER_ROOMS[1],world=LOWER_WORLDS[room];
+ const kiln=lowerMarker(room,'kiln-chest')!.point,spillway={x:21,y:14};
+ for(const [from,to] of [[kiln,spillway],[spillway,kiln]] as const){
+  const route=routeTo(room,from,to,world);
+  assert.ok(route.some(point=>point.x>=29&&point.x<32&&point.y>=17&&point.y<23),'The route cuts through the Wheelhouse.');
+  let previous=from;
+  for(const point of route){
+   assert.ok(clearSegment(room,previous,point,world));
+   for(let step=0;step<=40;step++){
+    const fraction=step/40;
+    assert.ok(!insideTerritory('collector',{
+     x:previous.x+(point.x-previous.x)*fraction,y:previous.y+(point.y-previous.y)*fraction,
+    }));
+   }
+   previous=point;
+  }
+  assert.deepEqual(previous,to);
+ }
+ assert.equal(clearSegment(room,{x:35,y:17.8},{x:35,y:22.1},world),false);
 });
 test('a prior Pumpworks record preserves its health, rewards and shortcut with new features unset',()=>{
  const old={version:1,revision:14,health:5,miteCleared:true,liftOpen:true,

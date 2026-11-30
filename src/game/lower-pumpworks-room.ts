@@ -23,6 +23,11 @@ function level(width:number,height:number,spaces:Space[],passages:Rect[],markers
 export const START={x:8.4,y:26.6};
 export const LOWER_START={x:17.2,y:28};
 export const LANDING_RETURN={x:13,y:28};
+export const WHEELHOUSE_CATWALK:Rect[]=[
+  [29,15,3,8],
+  [29,21,8,3],
+  [34,22,3,4],
+];
 
 export const DUNGEON:Record<Floor,Level>={
  upper:level(58,34,[
@@ -45,7 +50,7 @@ export const DUNGEON:Record<Floor,Level>={
   {name:'Spillway',bounds:[10,8,15,15],kind:'water'},
   {name:'Silt kiln',bounds:[34,23,17,11],kind:'work'},
   {name:'Collector chamber',bounds:[33,5,20,15],kind:'danger'},
- ],[[16,20,5,6],[22,25,14,5],[22,12,14,5]],[
+ ],[[16,20,5,6],[22,25,14,5],[22,12,14,5],...WHEELHOUSE_CATWALK],[
   {id:'stairs-up',name:'Stairs up',point:{x:18,y:29},kind:'door'},
   {id:'lift-bottom',name:'Freight lift',point:{x:8,y:27},kind:'door'},
   {id:'kiln-chest',name:'Kiln chest',point:{x:47,y:30},kind:'chest'},

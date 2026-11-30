@@ -1,5 +1,5 @@
 import {LOWER_LOOT, type LowerProgress} from '../game/lower-pumpworks.ts';
-import {levelFor, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {levelFor, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, WHEELHOUSE_CATWALK, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import type {Point, Stop} from '../game/world.ts';
 import './lower-pumpworks-map.css';
 
@@ -32,9 +32,12 @@ export function lowerPumpworksMap(
   map.setAttribute('aria-hidden','true');
   const caption=document.createElement('figcaption');
   caption.textContent='◆ Your position · Numbers match the routes below';
+  if(room===LOWER_ROOMS[1])caption.append(' · Bronze path joins the Kiln and Spillway.');
   figure.append(map,caption);
   for(const [x,y,width,height] of passages)paint(map,'rect',{x,y,width,height,fill:'#89886b'});
   for(const {kind,bounds:[x,y,width,height]} of spaces)paint(map,'rect',{x,y,width,height,fill:floorInk[kind]});
+  if(room===LOWER_ROOMS[1])for(const [x,y,width,height] of WHEELHOUSE_CATWALK)
+    paint(map,'rect',{x,y,width,height,fill:'#c89260'});
   const pins=document.createElement('div');
   pins.className='depths-route-list';
   const updateList:Array<(next:LowerProgress|null)=>void>=[];

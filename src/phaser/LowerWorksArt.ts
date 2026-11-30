@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import {levelFor, LANDING_BENCH, LOWER_ROOMS, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {levelFor, LANDING_BENCH, LOWER_ROOMS, WHEELHOUSE_CATWALK, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import {clearedField, distance, enemiesIn, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, SWEEP_HALF_ANGLE, SWEEP_RADIUS,
   sweepHeading, type LowerClaim, type LowerEnemyId, type LowerView} from '../game/lower-pumpworks.ts';
 import {TILE, type Point} from '../game/world.ts';
@@ -68,7 +68,40 @@ export class LowerWorksArt {
     }else{
       this.drawSign({x:23.8,y:28.2},'Kiln →');
       this.drawSign({x:17.4,y:23.2},'Spillway ↑');
+      this.drawWheelhouse();
     }
+  }
+  private drawWheelhouse(){
+    const ink=this.floor;
+    for(const [x,y,w,h] of WHEELHOUSE_CATWALK){
+      ink.fillStyle(0x8b7755,1).fillRect(x*TILE,y*TILE,w*TILE,h*TILE);
+      for(let row=0;row<h;row++)ink.lineStyle(1.5,outline,.38)
+        .lineBetween(x*TILE,(y+row+.18)*TILE,(x+w)*TILE,(y+row+.18)*TILE);
+    }
+    // Leave the inside of each turn and each mouth open at the rail.
+    const rails=[
+      [29.12,16.6,29.12,22.88],[31.88,16.6,31.88,20.88],
+      [31.88,20.88,36.88,20.88],[29.12,23.88,33.88,23.88],
+      [33.88,23.88,33.88,24.85],[36.88,20.88,36.88,24.85],
+    ] as const;
+    for(const [x,y,toX,toY] of rails){
+      ink.lineStyle(6,outline,1).lineBetween(x*TILE,y*TILE,toX*TILE,toY*TILE);
+      ink.lineStyle(2,0xc59a68,1).lineBetween(x*TILE,y*TILE,toX*TILE,toY*TILE);
+      ink.fillStyle(0xddb88a,1).fillCircle(x*TILE,y*TILE,3).fillCircle(toX*TILE,toY*TILE,3);
+    }
+    const x=pixel(33.1),y=pixel(19.35);
+    ink.fillStyle(0x396763,.75).fillEllipse(x,y+14,98,32);
+    ink.fillStyle(outline,1).fillCircle(x,y,43);
+    ink.fillStyle(0xb07d4f,1).fillCircle(x,y,38);
+    ink.fillStyle(0x3f625d,1).fillCircle(x,y,30);
+    for(let spoke=0;spoke<8;spoke++){
+      const angle=spoke*Math.PI/4;
+      ink.lineStyle(4,0xcd9d66,1).lineBetween(x,y,x+Math.cos(angle)*38,y+Math.sin(angle)*38);
+    }
+    ink.fillStyle(outline,1).fillCircle(x,y,9);
+    ink.fillStyle(0xeace89,1).fillCircle(x,y,4);
+    this.drawSign({x:29.8,y:16.8},'Wheelhouse ↓');
+    this.drawSign({x:35.8,y:24.7},'Spillway via wheelhouse ↑');
   }
   private label(x:number,y:number,text:string){
     return this.scene.add.text(x,y,text,{

@@ -23,3 +23,11 @@ The first study should allow two total training points. Spend both in one attrib
 The server owns total earned, allocated and unspent points. Apply a point with one confirmed action and one revision. An existing character opens at the current baseline. If an eligible old receipt exists, migration or first read may recognize its milestone once, with no duplicate grant on retry, restart or parallel login. A maximum-Health increase during later designs must not act as a free heal during combat. Reassignment at a safe station clamps current Health to the new maximum and preserves current Health when the maximum rises. No attribute resets on disconnect or defeat.
 
 Accept the first slice only after new and old saves earn once, the same receipt cannot pay two paths, speed cannot bypass a counter window, and all existing encounters remain finishable at baseline. Compare actual players' gear and training choices and whether they can explain the effect after using it. Timing and damage simulations help select starting numbers. The live game has no attribute changes from this design.
+
+## Initial balance calculation
+
+Using today's Collector damage, eight or nine Health takes three unarmored hits to fall. Ten Health takes four. With Armor 1, nine Health increases the threshold from four hits to five. These are reasons to keep the first Strength increments small and playtest the interaction with borrowed armor.
+
+The Collector needs four rod counters, six bow or blade counters, or eight staff counters before weapon practice. Reducing attack recovery by 10% keeps those counts and the opening rule intact. Against an ordinary foe in uninterrupted reach, the same change saves roughly 80–328 ms across a full Filter mite fight. Dexterity may matter more across several weaker enemies than in a boss duel, and the first trial should measure whether players actually feel that effect. Use a dense but readable small-enemy pocket for that comparison. Keep the existing tell and dodge times.
+
+Run `node --experimental-strip-types tools/study-adventurer-attributes.ts` to regenerate the calculation from current constants. It assumes every attack lands and ignores movement, defensive play, practice marks and network timing. It does not estimate a real clear time or predict which choice players will prefer.

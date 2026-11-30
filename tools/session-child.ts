@@ -66,11 +66,13 @@ export async function sessionChild() {
 
   async function tables() {
     const names = (await pool.query("select tablename from pg_tables where schemaname='ih2' order by tablename")).rows.map(r => String(r.tablename));
+    // Every shipped durable table participates in the idle conservation check.
     assert.deepEqual(names,[
       'bridge','bridge_contributions','cafe_project','command_receipts','field_outings','garden_welcome',
       'glasshouse_plants','glasshouse_project','glasshouse_reviews','housing_builds','housing_quotes',
       'lower_pumpworks_outings','maintenance_events','maintenance_lessons','noticeboard','outings',
-      'players','plots','project_events','quest_awards','season_scores','snack_parcels','tailored_kerchiefs','trail_stamps',
+      'players','plots','project_events','quest_awards','season_scores','snack_parcels',
+      'supply_favors','tailored_kerchiefs','trail_stamps','valley_court',
     ]);
     const result: Record<string, {rows: number; sha256: string}> = {};
     for (const name of names) {

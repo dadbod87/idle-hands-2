@@ -3946,6 +3946,24 @@
         "docs/idle-hands-2/handoffs/2026-11-30-archive-waterline-chart.md"
       ],
       "progress_note": "Connected local playtests cover the Wheelhouse, strike cue, gear inspection and satchel recovery. Exact hosted checks and a first-player outing remain open."
+    },
+    {
+      "id": "IH2-204",
+      "title": "Playtest earned Strength, Dexterity and Intelligence",
+      "status": "queued",
+      "owner_branch": "design/earned-attributes",
+      "goal": "Earn long-term build choices through distinct milestones and preserve weapon-specific practice.",
+      "depends_on": ["IH2-203"],
+      "acceptance": [
+        "Compare baseline and trained Health and recovery across real encounters on desktop and touch.",
+        "Prove one-time attribute progression on both old and new saves, and conserve allocated and unspent points through retries.",
+        "Introduce Intelligence with a usable spell and readable Mana once the Health and Dexterity playtest is complete."
+      ],
+      "exclusions": [
+        "No repeatable-rematch or payment grants, forced build choices, combat respec, or production rollout in the design slice."
+      ],
+      "evidence": ["docs/idle-hands-2/design/ADVENTURER_ATTRIBUTES.md"],
+      "progress_note": "November 30 design is recorded. Thresholds and first training milestones remain playtest defaults. Runtime, balance and owner acceptance are pending."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

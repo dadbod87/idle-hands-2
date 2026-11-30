@@ -118,6 +118,10 @@ For the first connected trial, scope one encounter to its room and validate feet
 
 A scripted latency sensitivity check used the same hopper rules across 72 combinations per strategy. A fixed 250 ms added delivery allowance preserved all scripted movement wins. At 400 ms the default 1.18-second windows fell to 48 of 72 movement wins. A study with a 1.30-second windup and 1.30-second recovery restored 72 of 72 under that modeled allowance. Those numbers describe the script and its reaction choices. A real shared-browser playtest with measured latency, jitter and room changes is still needed to choose timing. The browser-practice tuning stays at its current values.
 
+### Resident attributes
+
+The [earned attributes design](ADVENTURER_ATTRIBUTES.md) adds Strength for maximum Health, Dexterity for weapon recovery, and Intelligence for Mana once spells use it. Distinct milestones award a bounded pool of training points alongside the existing use-based weapon skills.
+
 ### Weapons, layers and maker specialties
 
 Keep the basic comparison to **Health, Armor, and Damage**. Show the actual difference in a short equipment card. The verb, reach and windup of a weapon are as important as the number. Keep damage legible on the floor and keep essential exploration safe for a player who never fights.

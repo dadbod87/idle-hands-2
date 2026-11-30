@@ -112,7 +112,7 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
 
   await button(owner,'Bag').click();
   await button(owner,'Equipment').click();
-  await button(owner,'Pack Sounding rod').click();
+  await button(owner,'Pack sounding rod').click();
   await expect(outfit.locator('.resident-field-weapon')).toHaveCount(0);
   await expect(outfit).toContainText('Riveted survey vest · Brass plate');
   await button(owner,'Pack riveted vest').click();

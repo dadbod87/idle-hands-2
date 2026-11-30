@@ -7,6 +7,7 @@ import {NOTICE_HANGING_MS,SEWING_TABLE,TAILOR_MS} from '../src/game/tailoring.ts
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
 import {WORKSHOP_COAT_MS} from '../src/game/workshop-coat.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
+import {SURVEY_IDS} from '../src/game/fieldwork.ts';
 import {openBrowserDatabase} from './browser-target.ts';
 const {pool}=await openBrowserDatabase('ih2_cafe_browser');
 if((await pool.query('select current_database() as name')).rows[0].name!=='ih2_cafe_browser')throw new Error('Wrong café fixture database.');
@@ -17,8 +18,10 @@ const snackResident={id:'snack-quince',name:'Quince'};
 const coatTailor={id:'coat-twill',name:'Twill'};
 const coatStarter={id:'coat-hem',name:'Hem'};
 const coatViewer={id:'coat-button',name:'Button'};
+const galleryOwner={id:'gallery-frame',name:'Frame'};
+const galleryVisitor={id:'gallery-guest',name:'Visitor'};
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -64,6 +67,19 @@ await pool.query('update ih2.players set workshop=$2 where id=$1',[coatStarter.i
 await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_at,collected_at,edging_started_at,edging_ready_at,
  edging_collected_at,hanging_started_at,hanging_ready_at,hanging_collected_at)
  values($1,$2,$3,$3,$3,$4,$4,$4,$5,$5)`,[coatStarter.id,sewingStarted,kerchiefReady,edgingReady,hangingReady]);
+const gallery=await app.store.ensurePlayer(galleryOwner.id,galleryOwner.name);
+await app.store.ensurePlayer(galleryVisitor.id,galleryVisitor.name);
+await pool.query('update ih2.players set workshop=$2 where id=$1',[
+ galleryOwner.id,{...gallery.workshop,sketches:SURVEY_IDS},
+]);
+await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_at,collected_at,edging_started_at,edging_ready_at,
+ edging_collected_at,hanging_started_at,hanging_ready_at,hanging_collected_at)
+ values($1,$2,$3,$3,$3,$4,$4,$4,$5,$5)`,[galleryOwner.id,sewingStarted,kerchiefReady,edgingReady,hangingReady]);
+const galleryPlot=await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
+ [galleryOwner.id,gallery.workshop.placements]);
+const galleryHome={room:'home-expanded',homePlotId:galleryPlot.rows[0].id,position:{x:18.5,y:7.5}} as const;
+await app.store.savePosition(galleryOwner.id,galleryHome);
+await app.store.savePosition(galleryVisitor.id,galleryHome);
 await app.listen();
 console.log('Dedicated café and nearby chat browser fixture API4207 with fictional residents.');
 for(const s of ['SIGINT','SIGTERM'] as const)process.once(s,()=>{void app.close().then(()=>pool.end()).then(()=>process.exit(0));});

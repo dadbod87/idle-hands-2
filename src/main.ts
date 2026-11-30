@@ -43,7 +43,7 @@ import {headwearName} from './art/headwear.ts';
 import { WORKSHOP_LODGE_BOARD } from './game/home-lodge.ts';
 import { benchWork } from './game/crafting-view.ts';
 import { SUNROOM_NOTEBOOK } from './game/home-sunroom.ts';
-import { displayedHomeKeepsake, HOME_KEEPSAKES, COLLECTOR_GAUGE, ARCHIVE_CHART } from './game/home-keepsake.ts';
+import { displayedHomeKeepsake, HOME_DISPLAY_STOP_IDS, type HomeDisplaySlot, HOME_KEEPSAKES, COLLECTOR_GAUGE, ARCHIVE_CHART } from './game/home-keepsake.ts';
 import {FIRST_MORNING_KEY,readFirstMorning,saveFirstMorning,type MorningRead} from './game/first-morning.ts';
 import {mountDoorLight} from './ui/door-light.ts';
 import {ARRIVAL_STORIES} from './game/arrival-stories.ts';
@@ -1183,15 +1183,16 @@ function paintLodgeWork(target:HTMLElement,snapshot:TownSnapshot){
 
 function syncHomeStops(plot:TownPlot|undefined,snapshot:TownSnapshot){
  const keepsake=displayedHomeKeepsake(plot);
+ const workroom=displayedHomeKeepsake(plot,'workroom');
  const note=noteForHome(plot);
  const windowsill=snapshot.plantWindowsill===true&&!!plot&&(!!plot.windowsillPlant||plot.ownerId===snapshot.playerId&&!!snapshot.glasshousePlant);
- session.setHomeStops(keepsake,note,windowsill);
+ session.setHomeStops(keepsake,note,windowsill,workroom);
  if(scene.setWindowsillPlant(windowsill?plot?.windowsillPlant:undefined,windowsill&&plot?.windowsillStriped===true))refreshMenuFrame(2);
- if(scene.setHomeKeepsake(keepsake))refreshMenuFrame(2);
+ if(scene.setHomeKeepsake(keepsake,workroom))refreshMenuFrame(2);
  if(!panel.open)return;
  const notebook=body.querySelector<HTMLElement>('[data-home-plan-note]');
  const certificate=body.querySelector<HTMLElement>('[data-reading-keepsake]');
- const changedCertificate=certificate&&certificate.dataset.readingKeepsake!==keepsake;
+ const changedCertificate=certificate&&certificate.dataset.readingKeepsake!==(certificate.dataset.readingDisplay==='workroom'?workroom:keepsake);
  const changedNotebook=notebook&&(notebook.dataset.homePlanNote!==note?.id||notebook.dataset.plot!==plot?.id||notebook.dataset.owner!==String(plot?.ownerId===snapshot.playerId));
  const sillPanel=body.querySelector<HTMLElement>('[data-home-windowsill]');
  const changedSill=sillPanel&&(!windowsill||sillPanel.dataset.homeWindowsill!==plot?.id);
@@ -1239,14 +1240,15 @@ function readHomePlanNote(note:Stop){
  body.append(view);
 }
 
-function readHomeKeepsake(){
- const choice=displayedHomeKeepsake(town?.snapshot?.plots.find(plot=>plot.id===homePlotId));
- if(!choice||!session.stops.some(stop=>stop.id==='home-keepsake'))return;
+function readHomeKeepsake(slot:HomeDisplaySlot){
+ const choice=displayedHomeKeepsake(town?.snapshot?.plots.find(plot=>plot.id===homePlotId),slot);
+ if(!choice||!session.stops.some(stop=>stop.id===HOME_DISPLAY_STOP_IDS[slot]))return;
  const keepsake=HOME_KEEPSAKES[choice];
  openPanel(keepsake.name);
  const card=document.createElement('figure');
  card.className='reading-keepsake';
  card.dataset.readingKeepsake=choice;
+ card.dataset.readingDisplay=slot;
  const art=document.createElement('img');
  art.src=keepsake.art;
  art.alt=keepsake.alt;
@@ -1431,7 +1433,9 @@ function activate(stop: Stop) {
     cleanupWindowsill=showHomeWindowsill(body,town,plotId,()=>plotId===homePlotId&&session.nearby()?.id===stop.id);
     return;
   }
-  if(stop.id==='home-keepsake'){readHomeKeepsake();return;}
+  if(stop.id===HOME_DISPLAY_STOP_IDS.entry||stop.id===HOME_DISPLAY_STOP_IDS.workroom){
+    readHomeKeepsake(stop.id===HOME_DISPLAY_STOP_IDS.workroom?'workroom':'entry');return;
+  }
   if(orchardAvailable()){
    if(stop.id===orchardTable.id){orchardUI.showTable();return;}
    const branch=orchardBranchFromStop(stop.id);

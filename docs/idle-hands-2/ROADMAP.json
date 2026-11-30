@@ -4222,6 +4222,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-workshop-coat.md"],
       "progress_note": "The connected prototype uses an original four-facing coat and three fabric colors. Open fit drafts refresh before saving over another tab."
+    },
+    {
+      "id": "IH2-220",
+      "title": "Share two earned keepsakes in an expanded home",
+      "status": "queued",
+      "owner_branch": "feat/expanded-home-gallery",
+      "goal": "Give residents another visible reason to expand and decorate their home.",
+      "depends_on": ["IH2-219"],
+      "acceptance": [
+        "Let the owner privately preview each frame, place two different earned items and move one item without duplicating it.",
+        "Show both confirmed keepsakes and their stories to current visitors only. Keep the workroom display reachable on a narrow phone.",
+        "Preserve existing entry displays and ownership. Complete exact integrated validation."
+      ],
+      "exclusions": [
+        "No extra charge, new purchase or entitlement, saved-service restart or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-expanded-home-display.md"],
+      "progress_note": "The connected expansion has a wall mount near the workroom approach. Putting a keepsake into an occupied frame returns the previous keepsake to the owner's collection."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

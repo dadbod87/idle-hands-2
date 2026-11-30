@@ -1,3 +1,7 @@
+# November 30 — a second display for expanded homes
+
+Use `feat/expanded-home-gallery` and the [home display handoff](handoffs/2026-11-30-expanded-home-display.md). The owner can share two distinct earned keepsakes, preview either frame and move an item between them. Keep saved previews and databases stopped and preserve the integrated exact-source checks.
+
 # November 30 — a fourth Tailoring project and a wearable coat
 
 Use `feat/workshop-coat` and the [coat handoff](handoffs/2026-11-30-workshop-coat.md). The workshop coat layers under armor and kerchiefs, keeps its own dye, and appears on nearby residents only while worn. Keep saved previews and databases stopped, and run the integrated acceptance queue on exact source.

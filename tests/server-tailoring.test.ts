@@ -10,6 +10,7 @@ import {EDGING_COST,NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_TABLE,TAILOR_MS
 
 import {WORKSHOP_COAT_COST,WORKSHOP_COAT_MS} from '../src/game/workshop-coat.ts';
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
+import {SURVEY_IDS} from '../src/game/fieldwork.ts';
 
 const target=process.env.IH2_TEST_DATABASE_URL;
 const disposable=process.env.IH2_GLASSHOUSE_TEMP_DATA;
@@ -157,7 +158,7 @@ test('An earned sewn hanging can be shared at home and opens an independent work
   await migrate(pool);
   const first=await store.ensurePlayer(owner,'Fictional wall tailor');
   await store.ensurePlayer(visitor,'Fictional visitor');
-  const current={...first.workshop,inventory:{...first.workshop.inventory,supplies:6}};
+  const current={...first.workshop,inventory:{...first.workshop.inventory,supplies:6},sketches:[...SURVEY_IDS]};
   await pool.query('update ih2.players set workshop=$2 where id=$1',[owner,current]);
   const grant=await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2) returning id::text',[owner,first.workshop.placements]);
   const plotId=grant.rows[0].id;
@@ -260,6 +261,46 @@ test('An earned sewn hanging can be shared at home and opens an independent work
   assert.equal((await store.snapshot(owner)).tailoring?.coat?.dye,'plum');
   assert.equal((await store.snapshot(owner)).tailoring?.coat?.wear,false);
   assert.equal((await seen()).tailoring,null);
+
+  const display=(keepsake:'naturalist'|'notice-hanging'|null,slot:'entry'|'workroom',expectedRevision:number,id:string=randomUUID(),player=owner,
+   location:Parameters<TownStore['execute']>[2]=home)=>store.execute(player,{kind:'display-home-keepsake',id,keepsake,slot,plotId,expectedRevision},location);
+  const locked=await display('naturalist','workroom',packed.revision);
+  assert.equal(locked.ok,false);
+  assert.match(locked.message,/Expand this home/);
+  await pool.query('update ih2.plots set level=2 where id=$1',[plotId]);
+  const expanded={...home,room:'home-expanded'} as const;
+  await store.savePosition(owner,expanded);
+  await store.savePosition(visitor,expanded);
+  const walls=async(player:string)=>{
+   const {plots}=await store.snapshot(player);
+   const plot=plots.find(item=>item.id===plotId);
+   return [plot?.wallDisplay??plot?.keepsake,plot?.workroomDisplay];
+  };
+  const entry=await display('naturalist','entry',packed.revision,'gallery-entry',owner,expanded);
+  assert.ok(entry.ok,entry.message);
+  const second=await display('notice-hanging','workroom',entry.revision,'gallery-workroom',owner,expanded);
+  assert.ok(second.ok,second.message);
+  assert.equal((await display('notice-hanging','workroom',entry.revision,'gallery-workroom',owner,expanded)).replayed,true);
+  assert.deepEqual(await walls(owner),['naturalist','notice-hanging']);
+  assert.deepEqual(await walls(visitor),['naturalist','notice-hanging']);
+  const denied=await display(null,'workroom',(await seen()).workshop.revision,'gallery-denied',visitor,expanded);
+  assert.equal(denied.ok,false);
+  assert.match(denied.message,/Only the owner/);
+  await assert.rejects(pool.query('update ih2.plots set workroom_keepsake=keepsake where id=$1',[plotId]),/expanded_home_display_pair/);
+  const moved=await display('notice-hanging','entry',second.revision,'gallery-move',owner,expanded);
+  assert.ok(moved.ok,moved.message);
+  assert.match(moved.message,/moved to the entry display/);
+  assert.deepEqual(await walls(visitor),['notice-hanging',undefined]);
+  assert.equal((await display('naturalist','workroom',second.revision,'gallery-stale',owner,expanded)).ok,false);
+  const restored=await display('naturalist','workroom',moved.revision,'gallery-restored',owner,expanded);
+  assert.ok(restored.ok,restored.message);
+  await store.savePosition(visitor,elsewhere);
+  assert.deepEqual(await walls(visitor),[undefined,undefined]);
+  const other=await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
+   [visitor,(await seen()).workshop.placements]);
+  await store.savePosition(visitor,{...expanded,homePlotId:other.rows[0].id});
+  assert.deepEqual(await walls(visitor),[undefined,undefined]);
+  assert.deepEqual(await walls(owner),['notice-hanging','naturalist']);
 
  }finally{await pool.end();}
 });

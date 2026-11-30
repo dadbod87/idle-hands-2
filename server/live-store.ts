@@ -16,7 +16,7 @@ import {glasshousePlantSchema,type GlasshousePlant} from '../src/game/glasshouse
 import {displayGlasshousePlant,keepGlasshousePlant} from './glasshouse-plants.ts';
 import {fundGlasshouse} from './glasshouse.ts';
 import {glasshouseView,glasshouseSnapshot,type GlasshouseSnapshot} from '../src/game/glasshouse.ts';
-import { earnedNaturalist, HOME_KEEPSAKE_IDS, type HomeKeepsakeProjection } from '../src/game/home-keepsake.ts';
+import { earnedNaturalist, HOME_DISPLAY_SLOTS, HOME_KEEPSAKES, HOME_KEEPSAKE_IDS, type HomeKeepsakeProjection } from '../src/game/home-keepsake.ts';
 import { earnedFieldCertificate } from '../src/game/outing.ts';
 import { privateOuting } from './outing.ts';
 import {atParcelShelf,lockSnackParcel,readSnackShelf,snackCommandSchema,snackSlotHeld,writeSnackParcel} from './snack-shelf.ts';
@@ -47,7 +47,7 @@ import {clearSegment, canStand, worlds, INKWOOD_GLASSHOUSE, TRAIL_LANDMARK_IDS, 
 import { PLOT_CLAIM_KITS, PLOT_UPGRADE_KITS, MAINTENANCE_MS, MAINTENANCE_COST, BRIDGE_BUILD_MS, TRAIL_PENNANT_AWARD } from '../src/game/town-rules.ts';
 
 export type TownPosition = { room: Room; position: Point; homePlotId?: string; districtId?:string };
-export type TownPlot = { id: string; ownerId: string; ownerName: string; level: 1 | 2; placements: WorkshopState['placements'];workroomPlacements:HomeLayout['workroomPlacements']; pennantOwned:boolean;letterboxMotif:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;construction?:string|null;housingRevision?:number;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true };
+export type TownPlot = { id: string; ownerId: string; ownerName: string; level: 1 | 2; placements: WorkshopState['placements'];workroomPlacements:HomeLayout['workroomPlacements']; pennantOwned:boolean;letterboxMotif:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;construction?:string|null;housingRevision?:number;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true };
 export type MaintenanceLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
 export type TownSnapshot = {
   collectorGaugeOwned?:true;
@@ -102,7 +102,7 @@ const specialSchema = z.discriminatedUnion('kind', [
   z.object({ ...base, kind:z.literal('redeem-lesson'),route:z.enum(['construction','upkeep']),expectedBridgeContributed:z.number().int().min(0).max(3) }).strict(),
   z.object({ ...base, kind: z.literal('claim-plot') }).strict(),
   z.object({ ...base, kind: z.literal('upgrade-plot'), plotId: z.string().regex(/^[1-9][0-9]{0,17}$/) }).strict(),
-  z.object({...base,kind:z.literal('display-home-keepsake'),plotId:z.string().regex(/^[1-9][0-9]{0,17}$/),keepsake:z.enum(HOME_KEEPSAKE_IDS).nullable()}).strict(),
+  z.object({...base,kind:z.literal('display-home-keepsake'),plotId:z.string().regex(/^[1-9][0-9]{0,17}$/),keepsake:z.enum(HOME_KEEPSAKE_IDS).nullable(),slot:z.enum(HOME_DISPLAY_SLOTS).optional()}).strict(),
   z.object({ ...base, kind: z.literal('edit-plot'), plotId: z.string().regex(/^[1-9][0-9]{0,17}$/), action: z.enum(['place', 'remove']), slot: slotSchema, prop: z.enum(PROP_IDS).optional(), fromSlot: slotSchema.optional() }).strict()
 ]);
 const orchardCommandSchema = z.object({...base,kind:z.literal('orchard'),expectedPlayerId:idSchema,action:orchardActionSchema}).strict();
@@ -204,11 +204,13 @@ export class TownStore {
     const plots:TownPlot[] = data.plots.map(p => ({ id:p.id,ownerId:p.owner_id,ownerName:p.name,level:p.level as 1|2,placements:p.placements,workroomPlacements:p.workroom_placements,pennantOwned:p.pennant_owned,planId:p.plan_id,yard:p.yard,housingRevision:p.housing_revision,letterboxMotif:(MOTIFS as readonly unknown[]).includes(p.letterbox_motif)?p.letterbox_motif as LetterboxMotif:null }));
     const position=canonicalHomePosition(confirmedPosition?.()??player.position,plots,{allowFirstAidRoom:true});
     const visited=isHome(position.room)?plots.find(p=>p.id===position.homePlotId):undefined;
-    const displayed=data.plots.find(p=>p.id===visited?.id)?.keepsake;
+    const projection=data.plots.find(p=>p.id===visited?.id);
+    const displayed=projection?.keepsake;
     if(visited&&displayed==='naturalist')visited.keepsake=displayed;
     if(visited&&displayed&&displayed!=='naturalist')visited.wallDisplay=displayed;
+    if(visited?.level===2&&projection?.workroom_keepsake)visited.workroomDisplay=projection.workroom_keepsake;
 
-    const visiblePlant=z.object({plant:glasshousePlantSchema,striped:z.boolean()}).safeParse(data.plots.find(p=>p.id===visited?.id)?.windowsill_plant);
+    const visiblePlant=z.object({plant:glasshousePlantSchema,striped:z.boolean()}).safeParse(projection?.windowsill_plant);
     if(visited&&visiblePlant.success){
       visited.windowsillPlant=visiblePlant.data.plant;
       if(visiblePlant.data.striped)visited.windowsillStriped=true;
@@ -294,7 +296,7 @@ export class TownStore {
         return { ...result, replayed: prior.payload_hash === hash(raw), snapshot };
       }
       let result: Receipt = { ok: false, message: '', revision: state.revision };
-      const plotColumn = cmd.kind==='display-home-keepsake'?',keepsake':cmd.kind==='glasshouse-inkmint'?',glasshouse_plant_visible':'';
+      const plotColumn = cmd.kind==='display-home-keepsake'?',keepsake,workroom_keepsake':cmd.kind==='glasshouse-inkmint'?',glasshouse_plant_visible':'';
       const ownPlot = (await client.query('select id::text,owner_id,level,placements,workroom_placements,plan_id,yard'+plotColumn+' from ih2.plots where owner_id=$1 for update', [id])).rows[0];
       const ownLayout:(HomeLayout&{yard?:ReturnType<typeof emptyYard>})|null=ownPlot?{level:ownPlot.level,placements:ownPlot.placements,workroomPlacements:ownPlot.workroom_placements,yard:ownPlot.yard}:null;
       if(ownLayout&&(!isCurrentHomeLayout(ownLayout)||!homeAllocationValid(state,ownLayout)))throw new Error('Stored home layout failed validation. Nothing was replaced.');
@@ -581,8 +583,11 @@ export class TownStore {
             else if(!target)reject('That home does not exist.');
             else{authoritativePosition={room:target.level===2?'home-expanded':'home',homePlotId:target.id,...(streetDoor?{districtId:address.block}:{}),position:{x:9,y:11}};state.revision++;state.observedAt=now;state.lastMessage='Entered home '+target.id+'. Visitors may look; only the owner may arrange it.';result={ok:true,message:state.lastMessage,revision:state.revision};}
           }else if(action.kind==='display-home-keepsake'){
+            const workroom=action.slot==='workroom';
+            const current=workroom?ownPlot?.workroom_keepsake:ownPlot?.keepsake;
             if(!ownPlot||ownPlot.id!==action.plotId||!isHome(position.room)||position.homePlotId!==ownPlot.id)
               reject('Only the owner can change the keepsake from inside this home.');
+            else if(workroom&&ownPlot.level!==2)reject('Expand this home to open the workroom display.');
             else if(action.keepsake==='naturalist'&&!earnedNaturalist(state.sketches))
               reject('Record all three tree studies to earn the certificate.');
             else if(action.keepsake==='woodland-certificate'&&!earnedFieldCertificate((await privateOuting(client,id)).journal))
@@ -601,15 +606,21 @@ export class TownStore {
               [id,action.keepsake==='collector-gauge'?'collectorClaim':'archiveClaim'],
             )).rowCount)reject(action.keepsake==='collector-gauge'?'Collect the Overdue Gauge in Lower Pumpworks first.':
               'Open the Flooded Archive chest to earn the Waterline Chart.');
-            else if(action.keepsake===ownPlot.keepsake)
+            else if(action.keepsake===current)
               reject(action.keepsake==='notice-hanging'?'The wall hanging is already displayed.':action.keepsake==='cider-print'?'The First Pressing print is already displayed.':action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
             else {
-              await client.query('update ih2.plots set keepsake=$2 where owner_id=$1',[id,action.keepsake]);
+              const other=workroom?ownPlot.keepsake:ownPlot.workroom_keepsake;
+              const moved=action.keepsake!==null&&action.keepsake===other;
+              const remaining=moved?null:other;
+              const entry=workroom?remaining:action.keepsake,second=workroom?action.keepsake:remaining;
+              await client.query('update ih2.plots set keepsake=$2,workroom_keepsake=$3 where owner_id=$1',[id,entry,second]);
               state.revision++;
               state.observedAt=now;
               state.lastMessage=action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
                 action.keepsake?'Certificate displayed for visitors.':
-                ownPlot.keepsake==='notice-hanging'?'Wall hanging taken down. You still own it.':ownPlot.keepsake==='cider-print'?'Print taken down. It stays in your Journal.':ownPlot.keepsake==='collector-gauge'?'Gauge taken down. It stays in your Journal.':ownPlot.keepsake==='archive-chart'?'Chart taken down. It stays in your Journal.':ownPlot.keepsake==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
+                current==='notice-hanging'?'Wall hanging taken down. You still own it.':current==='cider-print'?'Print taken down. It stays in your Journal.':current==='collector-gauge'?'Gauge taken down. It stays in your Journal.':current==='archive-chart'?'Chart taken down. It stays in your Journal.':current==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
+              if(moved&&action.keepsake)state.lastMessage=HOME_KEEPSAKES[action.keepsake].name+
+                ' moved to the '+(workroom?'workroom':'entry')+' display.';
               result={ok:true,message:state.lastMessage,revision:state.revision,publicChanged:true};
             }
           }else if(action.kind==='start-lesson'||action.kind==='complete-lesson'||action.kind==='redeem-lesson'){

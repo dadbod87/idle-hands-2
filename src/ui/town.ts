@@ -1,7 +1,7 @@
 import {ownsNoticeHanging} from '../game/tailoring.ts';
 import {ownsFirstPressing} from '../game/valley-print.ts';
 import {mossbankFromAwards} from '../game/mossbank.ts';
-import { HOME_KEEPSAKES, NATURALIST_KEEPSAKE, displayedHomeKeepsake, earnedNaturalist, type HomeKeepsake } from '../game/home-keepsake.ts';
+import { HOME_KEEPSAKES, HOME_DISPLAY_FRAMES, HOME_DISPLAY_NAMES, HOME_DISPLAY_SLOTS, displayedHomeKeepsake, earnedNaturalist, type HomeDisplaySlot, type HomeKeepsake } from '../game/home-keepsake.ts';
 import { earnedFieldCertificate } from '../game/outing.ts';
 import {returnStops,returnSummary,type VisitBaseline} from '../game/return-summary.ts';
 import{housingPanel,type HousingViewState}from'./housing.ts';
@@ -18,6 +18,8 @@ export {TownClient} from './town-client.ts';
 export type {TownPosition,TownPlot,TownLesson,TownSnapshot,TownCommand,TownHooks} from './town-client.ts';
 import './town.css';
 type TownHost={open:(title:string)=>void;body:HTMLElement;feedback:(message:string)=>void;changed?:()=>void;enterHome?:(plotId:string)=>Promise<void>;enterNeighborhood?:(districtId:string)=>Promise<void>;enterTrail?:()=>void;showEquipment?:()=>void;room?:()=>Room;go?:(room:Room,stop:string)=>void};
+type HomeChoices={prop:string;slot:string;details:boolean;keepsakeOpen:boolean;keepsakeSlot?:HomeDisplaySlot};
+
 export class TownUI {
  private housingTick?:()=>void;
  private housingView:HousingViewState={target:'pocket-cottage-1',review:false,yard:false,browse:false};
@@ -27,7 +29,7 @@ export class TownUI {
  private landmark:string|undefined;
  private plotVersion='';
  private choiceOwner='';private registryOpen=false;
- private homeChoices=new Map<string,{prop:string;slot:string;details:boolean;keepsakeOpen:boolean}>();
+ private homeChoices=new Map<string,HomeChoices>();
  private homeKeyboard=false;
  private purchaseUpdates:Array<()=>void>=[];
  constructor(private host:TownHost,private client:TownClient){const dialog=this.host.body.closest('dialog');dialog?.addEventListener('keydown',event=>{if(event.key==='Tab')this.homeKeyboard=true;});dialog?.addEventListener('pointerdown',()=>this.homeKeyboard=false);window.setInterval(()=>{if(!document.hidden&&this.status?.isConnected)this.refresh();},1000);}
@@ -137,7 +139,7 @@ export class TownUI {
   art.alt=alt;
   return art;
  }
- private keepsakeControl(snapshot:TownSnapshot,plot:TownPlot,saved:{keepsakeOpen:boolean},refresh:()=>void){
+ private keepsakeControl(snapshot:TownSnapshot,plot:TownPlot,saved:HomeChoices,refresh:()=>void){
   const fold=document.createElement('details');
   fold.className='home-keepsake';
   fold.open=saved.keepsakeOpen;
@@ -146,11 +148,39 @@ export class TownUI {
   label.dataset.townFocus='wall-keepsake';
   label.textContent='Keepsake display';
   fold.append(label);
-  const current=displayedHomeKeepsake(plot);
+  fold.dataset.displayRecord=this.displayRecord(plot);
+  const contents=document.createElement('div');
+  const repaint=()=>contents.replaceChildren(this.keepsakeSlotControl(snapshot,plot,saved.keepsakeSlot??'entry',refresh));
+  if(plot.level===2){
+   const label=document.createElement('label');label.className='keepsake-location';label.textContent='Display location';
+   const slot=document.createElement('select');slot.id='keepsake-location-'+plot.id;label.htmlFor=slot.id;
+   slot.dataset.townFocus='keepsake-location';
+   for(const id of HOME_DISPLAY_SLOTS){
+    const shown=displayedHomeKeepsake(plot,id);
+    slot.add(new Option(HOME_DISPLAY_NAMES[id]+' · '+(shown?HOME_KEEPSAKES[shown].name:'Empty'),id));
+   }
+   slot.value=saved.keepsakeSlot??'entry';
+   slot.onchange=()=>{saved.keepsakeSlot=slot.value==='workroom'?'workroom':'entry';repaint();};
+   fold.append(label,slot);
+  }else saved.keepsakeSlot='entry';
+  fold.append(contents);repaint();
+  return fold;
+ }
+ private displayRecord(plot:TownPlot){
+  return JSON.stringify([plot.level,displayedHomeKeepsake(plot),displayedHomeKeepsake(plot,'workroom')]);
+ }
+ private keepsakeSlotControl(snapshot:TownSnapshot,plot:TownPlot,slot:HomeDisplaySlot,refresh:()=>void){
+  const contents=document.createElement('div');
+  const current=displayedHomeKeepsake(plot,slot);
+  const otherSlot=slot==='entry'?'workroom':'entry';
+  const other=displayedHomeKeepsake(plot,otherSlot);
+  const save=(keepsake:HomeKeepsake|null)=>void this.action({
+   kind:'display-home-keepsake',plotId:plot.id,keepsake,slot,expectedRevision:snapshot.workshop.revision,
+  },refresh);
   if(current){
-   const take=this.button('Take down frame',()=>void this.action({kind:'display-home-keepsake',plotId:plot.id,keepsake:null},refresh));
+   const take=this.button('Take down frame',()=>save(null));
    take.dataset.townFocus='take-down-keepsake';
-   fold.append(this.p('On display · '+HOME_KEEPSAKES[current].name),take);
+   contents.append(this.p('On display · '+HOME_KEEPSAKES[current].name),take);
   }
   const choices:HomeKeepsake[]=[];
   if(earnedNaturalist(snapshot.workshop.sketches)&&current!=='naturalist')choices.push('naturalist');
@@ -162,8 +192,8 @@ export class TownUI {
   if(ownsNoticeHanging(snapshot.tailoring)&&current!=='notice-hanging')choices.push('notice-hanging');
   const hasKeepsake=choices.some(choice=>choice==='alder-swatch'||choice==='collector-gauge'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging');
   if(!choices.length){
-   if(!current)fold.append(this.p(snapshot.homeKeepsakeChoices===true?'Finish three tree studies or both woodland repairs to earn a certificate.':'Record three tree studies to earn the Neighborhood Naturalist certificate.'));
-   return fold;
+   if(!current)contents.append(this.p(snapshot.homeKeepsakeChoices===true?'Finish three tree studies or both woodland repairs to earn a certificate.':'Record three tree studies to earn the Neighborhood Naturalist certificate.'));
+   return contents;
   }
   let choice=choices[0];
   const room=document.createElement('img'),interior=homeInterior(plot.level,plot.planId);
@@ -173,12 +203,24 @@ export class TownUI {
   const artwork=this.keepsakeImage(choice,HOME_KEEPSAKES[choice].name+' preview');
   frame.append(artwork);
   layout.className='keepsake-room-preview';
-  const {x,y,width}=NATURALIST_KEEPSAKE.frame,roomWidth=plot.level===2?768:576;
-  frame.style.left=(100*x/roomWidth)+'%';
-  frame.style.top=(100*y/512)+'%';
-  frame.style.width=(100*width/roomWidth)+'%';
-  frame.className='keepsake-frame-preview';
+  const roomWidth=plot.level===2?768:576;
+  const position=(node:HTMLElement,display:HomeDisplaySlot)=>{
+   const {x,y,width}=HOME_DISPLAY_FRAMES[display];
+   node.style.left=(100*x/roomWidth)+'%';
+   node.style.top=(100*y/512)+'%';
+   node.style.width=(100*width/roomWidth)+'%';
+   node.className='keepsake-frame-preview';
+   node.dataset.displaySlot=display;
+  };
+  position(frame,slot);
   layout.append(room,frame);
+  const existing=document.createElement('div');
+  if(other){
+   position(existing,otherSlot);
+   existing.dataset.existingDisplay='';
+   existing.append(this.keepsakeImage(other));
+   layout.append(existing);
+  }
   const options=document.createElement('div');
   options.className='keepsake-preview-options';
   options.hidden=true;
@@ -189,7 +231,19 @@ export class TownUI {
    (picker??hang).focus();
   });
   preview.dataset.townFocus='preview-keepsake';
-  const hang=this.button('Display for visitors',()=>void this.action({kind:'display-home-keepsake',plotId:plot.id,keepsake:choice},refresh));
+  const hang=this.button('Display for visitors',()=>save(choice));
+  const description=this.p('');
+  description.id='keepsake-change-'+plot.id;
+  hang.setAttribute('aria-describedby',description.id);
+  const explain=()=>{
+   const moving=!!other&&choice===other;
+   existing.hidden=moving;
+   hang.textContent=moving?'Move to '+HOME_DISPLAY_NAMES[slot].toLowerCase():'Display for visitors';
+   const name=HOME_KEEPSAKES[choice].name;
+   description.textContent=moving?name+' moves from the '+HOME_DISPLAY_NAMES[otherSlot].toLowerCase()+'.':
+    name+' stays private until you display it.';
+   if(current)description.textContent+=' '+HOME_KEEPSAKES[current].name+' returns to your collection.';
+  };
   hang.dataset.townFocus='hang-keepsake';
   const cancel=this.button('Cancel preview',()=>{
    options.hidden=true;
@@ -201,20 +255,27 @@ export class TownUI {
    picker=select;
    label.textContent=hasKeepsake?'Choose a keepsake':'Choose a certificate';
    select.dataset.townFocus='choose-keepsake';
-   select.replaceChildren(...choices.map(id=>new Option(HOME_KEEPSAKES[id].name,id)));
+   select.replaceChildren(...choices.map(id=>new Option(HOME_KEEPSAKES[id].name+(id===other?' · on the other display':''),id)));
    select.onchange=()=>{
     const selected=choices.find(id=>id===select.value);
     if(!selected)return;
     choice=selected;
     artwork.src=HOME_KEEPSAKES[choice].art;
     artwork.alt=HOME_KEEPSAKES[choice].name+' preview';
+    explain();
    };
    label.append(select);
    options.append(label);
   }
-  options.append(layout,this.p('Private until you display it.'),hang,cancel);
-  fold.append(preview,options);
-  return fold;
+  explain();
+  if(plot.level===2){
+   const confirm=document.createElement('div');
+   confirm.className='keepsake-confirm';
+   confirm.append(hang,description);
+   options.append(layout,confirm,cancel);
+  }else options.append(layout,description,hang,cancel);
+  contents.append(preview,options);
+  return contents;
  }
  showPlots(plotId?:string){
   const s=this.client.snapshot;if(!s){void this.showLogin();return;}
@@ -265,8 +326,10 @@ export class TownUI {
     section.addEventListener('pointerdown',()=>this.homeKeyboard=false);
     section.addEventListener('focusin',event=>{if(this.homeKeyboard&&event.target instanceof HTMLElement)requestAnimationFrame(()=>this.revealHomeFocus(event.target as HTMLElement));});
     if(inThisHome){
+     const keepsakes=s.homeKeepsakes===true?this.keepsakeControl(s,plot,saved,rerender):null;
+     if(keepsakes&&plot.level===2)section.append(keepsakes);
      section.append(controls);
-     if(s.homeKeepsakes===true)section.append(this.keepsakeControl(s,plot,saved,rerender));
+     if(keepsakes&&plot.level!==2)section.append(keepsakes);
      const details=document.createElement('details');details.className='home-secondary';details.dataset.homeSecondary='';details.open=saved.details;
      const summary=document.createElement('summary');summary.dataset.townFocus='home-expansion';summary.textContent='House & expansion';details.append(summary,info);details.ontoggle=()=>{if(details.isConnected)saved.details=details.open;};
      section.append(details);
@@ -284,11 +347,11 @@ export class TownUI {
       const description=document.createElement('div'),name=document.createElement('strong');name.textContent=item.name;description.append(name,this.p(item.story));card.append(art,description);display.append(card);
      }
      if(plot.pennantOwned)display.append(this.p('Inkwood discovery pennant · all three trail landmarks explored.'));
-     if(s.homeKeepsakes===true){
+     if(s.homeKeepsakes===true)for(const slot of (plot.level===2?HOME_DISPLAY_SLOTS:['entry'] as const)){
       const card=document.createElement('article');
       card.className='home-display';
-      const shown=displayedHomeKeepsake(plot);
-      card.dataset.keepsakeCard='';
+      const shown=displayedHomeKeepsake(plot,slot);
+      card.dataset.keepsakeCard=slot;
       card.dataset.homeDisplay=shown??'naturalist';
       card.hidden=!shown;
       const art=this.keepsakeImage(shown??'naturalist');
@@ -296,6 +359,12 @@ export class TownUI {
       const description=document.createElement('div'),name=document.createElement('strong');
       const keepsake=HOME_KEEPSAKES[shown??'naturalist'];
       name.textContent=keepsake.name;
+      if(plot.level===2){
+       const location=document.createElement('small');
+       location.className='keepsake-card-location';
+       location.textContent=HOME_DISPLAY_NAMES[slot];
+       description.append(location);
+      }
       description.append(name,this.p(keepsake.story));
       card.append(art,description);
       display.append(card);
@@ -304,7 +373,7 @@ export class TownUI {
      if(!homeDisplays(plot).length&&!plot.pennantOwned){
       const blank=this.p('A fresh start. The owner’s finds and furnishings will appear here when displayed.');
       blank.dataset.homeDisplayEmpty='';
-      blank.hidden=!!displayedHomeKeepsake(plot);
+      blank.hidden=!!(displayedHomeKeepsake(plot)||displayedHomeKeepsake(plot,'workroom'));
       display.append(blank);
      }
      const details=document.createElement('details');details.className='home-secondary';
@@ -320,26 +389,42 @@ export class TownUI {
   this.host.body.append(reload);this.notice();if(inside)this.status?.classList.add('home-status');
  }
  private refreshGuestKeepsake(snapshot:TownSnapshot){
-  const card=this.host.body.querySelector<HTMLElement>('[data-keepsake-card]');
-  const plotId=card?.closest<HTMLElement>('[data-home-plot]')?.dataset.homePlot;
-  if(!card||!plotId)return;
-  const plot=snapshot.position.homePlotId===plotId?snapshot.plots.find(plot=>plot.id===plotId):undefined;
-  const shown=displayedHomeKeepsake(plot);
-  if(shown&&card.dataset.homeDisplay!==shown){
-   const keepsake=HOME_KEEPSAKES[shown];
-   card.dataset.homeDisplay=shown;
-   card.querySelector('img')!.src=keepsake.art;
-   card.querySelector('strong')!.textContent=keepsake.name;
-   card.querySelector('p')!.textContent=keepsake.story;
+  const cards=this.host.body.querySelectorAll<HTMLElement>('[data-keepsake-card]');
+  for(const card of cards){
+   const plotId=card.closest<HTMLElement>('[data-home-plot]')?.dataset.homePlot;
+   const plot=plotId&&snapshot.position.homePlotId===plotId?snapshot.plots.find(plot=>plot.id===plotId):undefined;
+   const slot=card.dataset.keepsakeCard==='workroom'?'workroom':'entry';
+   const shown=displayedHomeKeepsake(plot,slot);
+   if(shown&&card.dataset.homeDisplay!==shown){
+    const keepsake=HOME_KEEPSAKES[shown];
+    card.dataset.homeDisplay=shown;
+    card.querySelector('img')!.src=keepsake.art;
+    card.querySelector('strong')!.textContent=keepsake.name;
+    card.querySelector('p')!.textContent=keepsake.story;
+   }
+   card.hidden=!shown;
   }
-  if(card.hidden===!shown)return;
-  card.hidden=!shown;
   const blank=this.host.body.querySelector<HTMLElement>('[data-home-display-empty]');
-  if(blank)blank.hidden=!!shown;
+  if(blank)blank.hidden=[...cards].some(card=>!card.hidden);
+ }
+ private refreshOwnerKeepsake(snapshot:TownSnapshot){
+  if(this.busy)return;
+  const current=this.host.body.querySelector<HTMLDetailsElement>('.home-keepsake');
+  const id=current?.closest<HTMLElement>('[data-home-plot]')?.dataset.homePlot;
+  const plot=id&&snapshot.position.homePlotId===id?snapshot.plots.find(plot=>plot.id===id):undefined;
+  const saved=id?this.homeChoices.get(id):undefined;
+  if(!current||!plot||!saved||plot.ownerId!==snapshot.playerId||current.dataset.displayRecord===this.displayRecord(plot))return;
+  saved.keepsakeOpen=current.open;
+  const key=this.focusKey(document.activeElement);
+  const focused=current.contains(document.activeElement);
+  const paint=()=>this.showPlots(plot.id);
+  const replacement=this.keepsakeControl(snapshot,plot,saved,paint);
+  current.replaceWith(replacement);
+  if(focused)(key?this.host.body.querySelector<HTMLElement>(key):null)?.focus({preventScroll:true});
  }
  private revealHomeFocus(target:HTMLElement){
   if(!target.isConnected||!this.host.body.contains(target))return;
-  const dialog=this.host.body.closest('dialog');if(!dialog)return;const rect=target.getBoundingClientRect(),head=dialog.querySelector('.dialog-head')?.getBoundingClientRect().bottom??dialog.getBoundingClientRect().top,bottom=dialog.getBoundingClientRect().bottom-8;
+  const dialog=this.host.body.closest('dialog');if(!dialog)return;const rect=(target.closest('.keepsake-confirm')??target).getBoundingClientRect(),head=dialog.querySelector('.dialog-head')?.getBoundingClientRect().bottom??dialog.getBoundingClientRect().top,bottom=dialog.getBoundingClientRect().bottom-8;
   if(rect.top<head+8)dialog.scrollTop-=head+8-rect.top;else if(rect.bottom>bottom)dialog.scrollTop+=rect.bottom-bottom;
  }
  showReturns(baseline:VisitBaseline|null){
@@ -389,7 +474,7 @@ export class TownUI {
    if(missing){const label='Walk to '+worldLandmarkName(missing);if(next.textContent!==label)next.textContent=label;}
   }
  }
- refresh(){this.housingTick?.();if(!this.status?.isConnected||!this.client.snapshot)return;const s=this.client.snapshot;if(this.panel==='plots'){for(const update of this.purchaseUpdates)update();this.refreshGuestKeepsake(s);}if(this.panel==='lesson'){const lesson=s.lesson;const timer=this.host.body.querySelector<HTMLElement>('[data-lesson-clock]');const remaining=lesson?.readyAt?Math.max(0,Math.ceil((lesson.readyAt-this.client.serverNow())/1000)):0;if(timer)timer.textContent=lesson?.legacySatisfied?'Earlier bridge participation already satisfies this step.':lesson?.redeemed?'Participation recorded. Ordinary production and housing continue.':lesson?.completed?'Credit ready. Bring it to the bridge committee.':lesson?.startedAt!==null&&lesson?.startedAt!==undefined?(remaining?'Preparation ready in '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+'.':'Preparation finished. Collect your credit.'):'Make and place your first planter, then prepare this small task at your bench.';const start=this.host.body.querySelector<HTMLButtonElement>('[data-lesson-start]');if(start)start.disabled=this.busy||lesson?.startedAt!=null||!!lesson?.legacySatisfied||!!lesson?.redeemed||!s.workshop.stats.planterPlacedAfterCraft||Object.values(s.workshop.inventory).some(n=>n<1);const complete=this.host.body.querySelector<HTMLButtonElement>('[data-lesson-complete]');if(complete)complete.disabled=this.busy||lesson?.startedAt==null||remaining>0||!!lesson.completed||!!lesson.legacySatisfied;}else if(this.panel==='bridge'){const counter=this.host.body.querySelector<HTMLElement>('[data-town-bridge]');if(counter)counter.textContent=this.bridgeText(s);const clock=this.host.body.querySelector<HTMLElement>('[data-bridge-clock]');if(clock)clock.textContent=s.bridge.phase==='building'&&s.bridge.readyAt?(s.bridge.readyAt>this.client.serverNow()?'Inspection ready in '+duration(s.bridge.readyAt-this.client.serverNow())+'.':'Inspection deadline reached. Confirm opening with the committee.'):(s.bridge.restored?'Access saved. The trail stays open.':'The construction clock starts only when all materials are funded.');const kits=this.host.body.querySelector<HTMLElement>('[data-town-kits]');if(kits)kits.textContent=`Your bridge kits: ${s.workshop.bridgeKits}. Keep ordinary stock for housing once repairs are funded.`;const donate=this.host.body.querySelector<HTMLButtonElement>('[data-town-donate]');if(donate)donate.disabled=this.busy||s.bridge.contributed>=s.bridge.target||s.bridge.restored||s.workshop.bridgeKits<1;const enter=this.host.body.querySelector<HTMLButtonElement>('[data-enter-trail]');if(enter)enter.disabled=this.busy||!s.bridge.restored;const check=this.host.body.querySelector<HTMLButtonElement>('[data-bridge-check]');if(check)check.disabled=this.busy;this.paintJournal(s);}else if(this.panel==='trail')this.refreshTrail(s);else if(this.panel==='plots'&&this.plotVersion!==JSON.stringify([s.plots,s.workshop.owned,s.workshop.bridgeKits])){const reload=this.host.body.querySelector<HTMLButtonElement>('[data-town-plot-refresh]');if(reload){reload.hidden=false;reload.style.visibility='visible';}}}
+ refresh(){this.housingTick?.();if(!this.status?.isConnected||!this.client.snapshot)return;const s=this.client.snapshot;if(this.panel==='plots'){for(const update of this.purchaseUpdates)update();this.refreshGuestKeepsake(s);this.refreshOwnerKeepsake(s);}if(this.panel==='lesson'){const lesson=s.lesson;const timer=this.host.body.querySelector<HTMLElement>('[data-lesson-clock]');const remaining=lesson?.readyAt?Math.max(0,Math.ceil((lesson.readyAt-this.client.serverNow())/1000)):0;if(timer)timer.textContent=lesson?.legacySatisfied?'Earlier bridge participation already satisfies this step.':lesson?.redeemed?'Participation recorded. Ordinary production and housing continue.':lesson?.completed?'Credit ready. Bring it to the bridge committee.':lesson?.startedAt!==null&&lesson?.startedAt!==undefined?(remaining?'Preparation ready in '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+'.':'Preparation finished. Collect your credit.'):'Make and place your first planter, then prepare this small task at your bench.';const start=this.host.body.querySelector<HTMLButtonElement>('[data-lesson-start]');if(start)start.disabled=this.busy||lesson?.startedAt!=null||!!lesson?.legacySatisfied||!!lesson?.redeemed||!s.workshop.stats.planterPlacedAfterCraft||Object.values(s.workshop.inventory).some(n=>n<1);const complete=this.host.body.querySelector<HTMLButtonElement>('[data-lesson-complete]');if(complete)complete.disabled=this.busy||lesson?.startedAt==null||remaining>0||!!lesson.completed||!!lesson.legacySatisfied;}else if(this.panel==='bridge'){const counter=this.host.body.querySelector<HTMLElement>('[data-town-bridge]');if(counter)counter.textContent=this.bridgeText(s);const clock=this.host.body.querySelector<HTMLElement>('[data-bridge-clock]');if(clock)clock.textContent=s.bridge.phase==='building'&&s.bridge.readyAt?(s.bridge.readyAt>this.client.serverNow()?'Inspection ready in '+duration(s.bridge.readyAt-this.client.serverNow())+'.':'Inspection deadline reached. Confirm opening with the committee.'):(s.bridge.restored?'Access saved. The trail stays open.':'The construction clock starts only when all materials are funded.');const kits=this.host.body.querySelector<HTMLElement>('[data-town-kits]');if(kits)kits.textContent=`Your bridge kits: ${s.workshop.bridgeKits}. Keep ordinary stock for housing once repairs are funded.`;const donate=this.host.body.querySelector<HTMLButtonElement>('[data-town-donate]');if(donate)donate.disabled=this.busy||s.bridge.contributed>=s.bridge.target||s.bridge.restored||s.workshop.bridgeKits<1;const enter=this.host.body.querySelector<HTMLButtonElement>('[data-enter-trail]');if(enter)enter.disabled=this.busy||!s.bridge.restored;const check=this.host.body.querySelector<HTMLButtonElement>('[data-bridge-check]');if(check)check.disabled=this.busy;this.paintJournal(s);}else if(this.panel==='trail')this.refreshTrail(s);else if(this.panel==='plots'&&this.plotVersion!==JSON.stringify([s.plots,s.workshop.owned,s.workshop.bridgeKits])){const reload=this.host.body.querySelector<HTMLButtonElement>('[data-town-plot-refresh]');if(reload){reload.hidden=false;reload.style.visibility='visible';}}}
 }
 
 function worldLandmarkName(id:string){return id==='trailhead'?'Inspection stump':id==='old-sign'?'Retired wayfinding post':'Municipal birdwatching sign';}

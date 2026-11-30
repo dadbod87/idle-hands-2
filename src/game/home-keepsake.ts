@@ -69,12 +69,22 @@ export type HomeKeepsake=typeof HOME_KEEPSAKE_IDS[number];
 export function isWallKeepsake(value:unknown):value is WallDisplay{
  return (WALL_DISPLAY_IDS as readonly unknown[]).includes(value);
 }
+export const HOME_DISPLAY_SLOTS=['entry','workroom'] as const;
+export type HomeDisplaySlot=typeof HOME_DISPLAY_SLOTS[number];
+export const HOME_DISPLAY_NAMES={entry:'Entry display',workroom:'Workroom display'} as const;
+export const HOME_DISPLAY_STOP_IDS={entry:'home-keepsake',workroom:'home-workroom-keepsake'} as const;
+export const HOME_DISPLAY_FRAMES={
+ entry:NATURALIST_KEEPSAKE.frame,
+ workroom:{x:692,y:164,width:80,height:56},
+} as const;
+
 export type HomeKeepsakeProjection = {
  keepsake?: typeof NATURALIST_KEEPSAKE.id;
  wallDisplay?: WallDisplay;
+ workroomDisplay?: HomeKeepsake;
 };
-export function displayedHomeKeepsake(plot?:HomeKeepsakeProjection):HomeKeepsake|null{
- return plot?.wallDisplay??plot?.keepsake??null;
+export function displayedHomeKeepsake(plot?:HomeKeepsakeProjection,slot:HomeDisplaySlot='entry'):HomeKeepsake|null{
+ return slot==='workroom'?plot?.workroomDisplay??null:plot?.wallDisplay??plot?.keepsake??null;
 }
 
 export function earnedNaturalist(sketches: readonly SurveyId[]) {

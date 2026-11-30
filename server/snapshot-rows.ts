@@ -15,7 +15,7 @@ type PlotRow={
  id:string;owner_id:string;name:string;level:1|2;
  placements:WorkshopState['placements'];workroom_placements:HomeLayout['workroomPlacements'];
  plan_id:string|null;yard:ReturnType<typeof emptyYard>;housing_revision:number;
- pennant_owned:boolean;letterbox_motif:unknown;keepsake:HomeKeepsake|null;windowsill_plant:unknown;
+ pennant_owned:boolean;letterbox_motif:unknown;keepsake:HomeKeepsake|null;workroom_keepsake:HomeKeepsake|null;windowsill_plant:unknown;
 };
 type BridgeRow={
  contributed:number;target:number;phase:TownSnapshot['bridge']['phase'];grandfathered:boolean;
@@ -54,27 +54,7 @@ const query = `select /* coherent-town-snapshot */
  coalesce((select jsonb_agg(to_jsonb(v)-'plot_order' order by v.plot_order) from (
    select p.id as plot_order,p.id::text as id,p.owner_id,p.level,p.placements,p.workroom_placements,
      p.plan_id,p.yard,p.housing_revision,u.name,
-     case when resident.position->>'homePlotId'=p.id::text
-       and resident.position->>'room' in ('home','home-expanded') then
-       case when p.keepsake='naturalist' and (u.workshop->'sketches') ?& array['oak','birch','fruit'] then p.keepsake
-            when p.keepsake='woodland-certificate' and exists(
-              select 1 from ih2.outings o where o.player_id=p.owner_id
-                and o.state @> '{"journal":[{"variant":"wind"},{"variant":"soft-bank"}]}'::jsonb
-            ) then p.keepsake
-            when p.keepsake='alder-swatch' and exists(
-              select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$4
-            ) then p.keepsake
-            when p.keepsake='cider-print' and exists(
-              select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$5
-            ) then p.keepsake
-            when p.keepsake='notice-hanging' and exists(
-              select 1 from ih2.tailored_kerchiefs t where t.player_id=p.owner_id and t.hanging_collected_at is not null
-            ) then p.keepsake
-            when p.keepsake in ('collector-gauge','archive-chart') and exists(
-              select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id
-                and d.progress->>(case when p.keepsake='collector-gauge' then 'collectorClaim' else 'archiveClaim' end) is not null
-            ) then p.keepsake else null end
-       else null end as keepsake,
+     display.keepsake,display.workroom_keepsake,
      case when p.glasshouse_plant_visible and resident.position->>'homePlotId'=p.id::text
        and resident.position->>'room' in ('home','home-expanded')
        then (select jsonb_build_object('plant',plant,'striped',inkmint_phase='applied')
@@ -87,6 +67,30 @@ const query = `select /* coherent-town-snapshot */
         exists(select 1 from jsonb_each_text(p.yard) s where s.value='letterbox'))
        then u.workshop->'commission'->>'motif' else null end as letterbox_motif
    from ih2.plots p join ih2.players u on u.id=p.owner_id
+   left join lateral (
+     select max(item.id) filter(where item.slot='entry') as keepsake,
+       max(item.id) filter(where item.slot='workroom') as workroom_keepsake
+     from (values ('entry',p.keepsake),('workroom',p.workroom_keepsake)) as item(slot,id)
+     where resident.position->>'homePlotId'=p.id::text
+       and resident.position->>'room' in ('home','home-expanded')
+       and (item.slot='entry' or p.level=2)
+       and case item.id
+         when 'naturalist' then (u.workshop->'sketches') ?& array['oak','birch','fruit']
+         when 'woodland-certificate' then exists(
+           select 1 from ih2.outings o where o.player_id=p.owner_id
+             and o.state @> '{"journal":[{"variant":"wind"},{"variant":"soft-bank"}]}'::jsonb)
+         when 'alder-swatch' then exists(
+           select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$4)
+         when 'cider-print' then exists(
+           select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$5)
+         when 'notice-hanging' then exists(
+           select 1 from ih2.tailored_kerchiefs t where t.player_id=p.owner_id and t.hanging_collected_at is not null)
+         when 'collector-gauge' then exists(
+           select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id and d.progress->>'collectorClaim' is not null)
+         when 'archive-chart' then exists(
+           select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id and d.progress->>'archiveClaim' is not null)
+         else false end
+   ) display on true
  ) v),'[]'::jsonb) as plots,
  (select to_jsonb(v) from (
    select b.*,g.credits as welcome_credits,n.credits as notice_credits,n.phase as notice_phase,

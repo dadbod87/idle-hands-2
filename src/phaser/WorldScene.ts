@@ -24,7 +24,7 @@ import {glasshousePlantArt,type GlasshousePlant} from '../game/glasshouse-plants
 import {WINDOWSILL_ART} from '../game/home-windowsill.ts';
 import type {GlasshouseSnapshot} from '../game/glasshouse.ts';
 import type {RiverSurvey} from '../game/river-survey.ts';
-import { HOME_KEEPSAKES, NATURALIST_KEEPSAKE, type HomeKeepsake } from '../game/home-keepsake.ts';
+import { HOME_KEEPSAKES, HOME_DISPLAY_FRAMES, type HomeDisplaySlot, type HomeKeepsake } from '../game/home-keepsake.ts';
 import {LODGING_FOOTPRINT,LODGING_FRONT} from '../game/lodging.ts';
 import type {Headwear} from '../art/headwear.ts';
 import{OUTING_STOPS,type OutingState}from'../game/outing.ts';
@@ -117,7 +117,7 @@ export class WorldScene extends Phaser.Scene {
   actor!: Phaser.GameObjects.Image;
   bridgeRestored=false;bridgePhase?:'collecting'|'building'|'open';bridgeReadyAt:number|null=null;homePennantOwned=false;
   private pennantView?:Phaser.GameObjects.Image;
-  private keepsakeView?: Phaser.GameObjects.Container;
+  private keepsakeFrames:Partial<Record<HomeDisplaySlot,{root:Phaser.GameObjects.Container;art:Phaser.GameObjects.Image}>>={};
   private windowsillPlant?:GlasshousePlant;
   private windowsillStriped=false;
   private windowsillView?: Phaser.GameObjects.Image;
@@ -136,19 +136,39 @@ export class WorldScene extends Phaser.Scene {
     this.windowsillView?.setVisible(!!texture&&this.textures.exists(texture));
     this.windowsillShelf?.setVisible(!!plant);
   }
-  private keepsakeArt?: Phaser.GameObjects.Image;
-  private homeKeepsake: HomeKeepsake|null = null;
-  setHomeKeepsake(keepsake: HomeKeepsake|null) {
-    if (keepsake === this.homeKeepsake) return false;
-    this.homeKeepsake = keepsake;
+  private homeKeepsake: HomeKeepsake|null=null;
+  private workroomKeepsake: HomeKeepsake|null=null;
+  setHomeKeepsake(keepsake:HomeKeepsake|null,workroom:HomeKeepsake|null=null){
+    if(keepsake===this.homeKeepsake&&workroom===this.workroomKeepsake)return false;
+    this.homeKeepsake=keepsake;
+    this.workroomKeepsake=workroom;
     this.paintHomeKeepsake();
     return true;
   }
   private paintHomeKeepsake(){
-    const {width,height}=NATURALIST_KEEPSAKE.frame;
-    this.keepsakeView?.setVisible(!!this.homeKeepsake);
-    if(this.homeKeepsake&&this.keepsakeArt)
-      this.keepsakeArt.setTexture('home-'+this.homeKeepsake).setDisplaySize(width-8,height-8);
+    const current={entry:this.homeKeepsake,workroom:this.workroomKeepsake};
+    for(const slot of ['entry','workroom'] as const){
+      const view=this.keepsakeFrames[slot],item=current[slot];
+      if(!view)continue;
+      view.root.setVisible(!!item);
+      if(item){
+        const {width,height}=HOME_DISPLAY_FRAMES[slot];
+        view.art.setTexture('home-'+item).setDisplaySize(width-8,height-8);
+      }
+    }
+  }
+  private createKeepsakeFrame(slot:HomeDisplaySlot){
+    const frame=HOME_DISPLAY_FRAMES[slot];
+    const backing=this.add.rectangle(0,0,frame.width,frame.height,0x795840).setStrokeStyle(2,0x303930);
+    const art=this.add.image(0,0,'home-naturalist').setDisplaySize(frame.width-8,frame.height-8);
+    const support=slot==='entry'?
+      [this.add.ellipse(0,36,76,14,0x3b3228,.2),
+       ...[-27,27].map(x=>this.add.rectangle(x,30,8,14,0x795840).setStrokeStyle(2,0x303930))]:
+      [this.add.rectangle(2,3,frame.width+3,frame.height+4,0x3b3228,.25)];
+    this.keepsakeFrames[slot]={
+      root:this.add.container(frame.x,frame.y,[...support,backing,art]).setDepth(slot==='entry'?frame.y+36:frame.y+8),
+      art,
+    };
   }
 
   workshopPrintEnabled = false;
@@ -982,7 +1002,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     this.headwearLayer=undefined;
-    this.keepsakeView=undefined;
+    this.keepsakeFrames={};
     this.windowsillView=undefined;
     this.windowsillShelf=undefined;
     this.glasshouseView=undefined;
@@ -990,7 +1010,6 @@ export class WorldScene extends Phaser.Scene {
     this.glasshouseRevealAt=null;
     this.workshopPrintFrame=undefined;
     this.workshopPrintArt=undefined;
-    this.keepsakeArt=undefined;
     this.bedPose=undefined;this.bedQuilt=undefined;this.lodgingLabels=[];
     this.orchardMotion=null;this.orchardLabels=[];this.orchardLabelTick=0;this.orchardTable=undefined;this.orchardTableLabel=undefined;
     this.outingPost=undefined;this.outingCrossing=undefined;this.outingKey='';this.depotViews=[];this.surveyLabels=[];
@@ -1343,16 +1362,12 @@ export class WorldScene extends Phaser.Scene {
       label(9.5,14,this.districtId?'Street ↓':'Square ↓');
       if(this.loadedInteriorKey==='garden-studio-interior')label(20.7,3.6,'Open notebook').setFontSize(11).setPadding(5,2,5,2);
       if(this.loadedInteriorKey==='workshop-lodge-interior')label(20.7,3.6,'Read board').setFontSize(11).setPadding(5,2,5,2);
-      const frame=NATURALIST_KEEPSAKE.frame;
-      const shadow=this.add.ellipse(0,36,76,14,0x3b3228,.2);
-      const feet=[-27,27].map(x=>this.add.rectangle(x,30,8,14,0x795840).setStrokeStyle(2,0x303930));
-      const backing=this.add.rectangle(0,0,frame.width,frame.height,0x795840).setStrokeStyle(2,0x303930);
+      this.createKeepsakeFrame('entry');
+      if(this.room==='home-expanded')this.createKeepsakeFrame('workroom');
       const sill=WINDOWSILL_ART;
       this.windowsillShelf=this.add.rectangle(sill.x,sill.y,sill.width,7,0x967655).setStrokeStyle(2,0x343c36).setDepth(sill.y);
       this.windowsillView=this.add.image(sill.x,sill.y,'committee-fern').setOrigin(.5,.93).setDepth(sill.y+1);
       this.paintWindowsill();
-      this.keepsakeArt=this.add.image(0,0,'home-naturalist').setDisplaySize(frame.width-8,frame.height-8);
-      this.keepsakeView=this.add.container(frame.x,frame.y,[shadow,...feet,backing,this.keepsakeArt]).setDepth(frame.y+36);
       this.paintHomeKeepsake();
       this.pennantView=this.add.image(15*TILE,5.5*TILE,TRAIL_ART.pennant.world).setOrigin(TRAIL_ART.pennant.foot.x/TRAIL_ART.pennant.width,TRAIL_ART.pennant.foot.y/TRAIL_ART.pennant.height).setDepth(2*TILE).setVisible(this.homePennantOwned);
     } else {
@@ -1588,7 +1603,7 @@ export class WorldScene extends Phaser.Scene {
     wornCloth:{own:this.peerLocalKerchief?.ink.visible?this.peerLocalKerchief.key:null,
       peers:[...this.residentViews].filter(([,view])=>view.kerchief?.ink.visible).map(([id,view])=>({id,appearance:view.kerchief!.key}))},
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
-    steering:!!this.fieldSteering,waving:this.localWaveLabel?.visible===true,peerWaves:[...this.residentViews].filter(([,view])=>view.label.text.startsWith('Waves hello!\n')).map(([id])=>id),peerMotion:[...this.residentViews].map(([id,{motion,headwear}])=>({id,position:{...motion.position},facing:motion.facing,frame:motion.frame,hat:headwear?.visible?Number(headwear.frame.name):null,walking:motion.walking})),peerHeadwear:[...this.residentViews].filter(([,view])=>view.headwear?.visible).map(([id,view])=>({id,texture:view.headwear!.texture.key})),resting:!!this.bedPose?.visible,headwear:this.headwearLayer?.visible?{texture:this.headwearLayer.texture.key,frame:this.headwearLayer.frame.name,x:this.headwearLayer.x,y:this.headwearLayer.y}:null,canopyTransformWrites:this.canopyTransformWrites,glasshouse:this.glasshouseView?.texture.key??null,glasshouseOpening:{active:this.glasshouseGlint?.visible??false,count:this.glasshouseOpeningCount},workshopPrint:this.workshopPrintFrame?.visible?this.workshopPrint:null,ordinaryBench:{phase:this.benchPhase,recipe:this.benchRecipe,piece:this.benchPiece?.visible?this.benchPiece.texture.key:null},walkTarget:this.walkMark?.visible?{x:this.walkMark.x/TILE-.5,y:this.walkMark.y/TILE-.5}:null,commons:{signs:this.commonsSigns,life:this.commonsLife?.snapshot()??null,framing:this.room==='square'?commonsFrame(this.session.position,camera.width,camera.height):null,shelters:this.occluders.filter(o=>o.image instanceof Phaser.GameObjects.Graphics).map(o=>({alpha:o.image.alpha,x:o.x,y:o.y,width:o.width,height:o.height}))},camera:{zoom:camera.zoom,scrollX:camera.scrollX,scrollY:camera.scrollY,worldView:{x:camera.worldView.x,y:camera.worldView.y,width:camera.worldView.width,height:camera.worldView.height},matrix:Array.from(camera.matrixCombined.matrix).slice(0,6)},neighborhood:{yardItems:this.yardViews.map(v=>({texture:v.texture.key,depth:v.depth,bounds:v.getBounds()})),districtId:this.districtId??null,life:this.residentialLife?.snapshot()??null,windows:this.streetWindows.map(w=>({...w})),sites:this.streetViews.map(v=>({slot:v.slot,plotId:v.plotId,texture:v.image.texture.key,label:v.label.text,bounds:v.image.getBounds(),labelBounds:v.label.getBounds()}))},depots:this.depotViews.map(d=>({resource:d.resource,key:d.image.texture.key,depth:d.image.depth,bounds:d.image.getBounds(),labelBounds:d.label.getBounds(),label:d.label.text})),letterboxes:this.decorationViews.filter((v):v is Phaser.GameObjects.Image=>v instanceof Phaser.GameObjects.Image&&v.texture.key.startsWith('letterbox-')).map(v=>v.texture.key),carpentry:{pineTextures:this.pineViews.map(v=>v.image.texture.key),rackTexture:this.rackView?.texture.key??null,noticeboardTexture:this.noticeboardView?.texture.key??null,equipped:this.carpentryState?.()?.saw.equipped??false,lastAction:this.lastCarpentryAction,action:this.carpentryMotion?.action??null},garden:{room:this.room,lastAction:this.lastGardenAction,bedTextures:this.gardenViews.map(v=>v.texture.key),bedFeet:this.gardenViews.map(v=>({x:v.x,y:v.y})),labels:this.gardenLabels.map((v,i)=>({text:v.text,target:this.gardenLabelTargets[i],bounds:v.getBounds(),hitBounds:this.gardenLabelHit(v)})),action:this.gardenMotion?.action??null,actorTexture:this.actor?.texture.key??null,welcomeTexture:this.gardenWelcomeView?.texture.key??null},bridge:{ceremony:!!this.bridgeRibbon?.visible,phase:this.bridgePhase??(this.bridgeRestored?'open':'collecting'),texture:this.bridgeView?.texture.key??null,readyAt:this.bridgeReadyAt},home:{windowsillPlant:this.windowsillView?.visible?this.windowsillPlant:null,windowsillStriped:this.windowsillView?.visible&&this.windowsillStriped,keepsakeVisible:!!this.keepsakeView?.visible,keepsakeTexture:this.keepsakeView?.visible?this.keepsakeArt?.texture.key??null:null,pennantVisible:this.pennantView?.visible??false,pennantTexture:this.pennantView?.texture.key??null,pennantPosition:this.pennantView?{x:this.pennantView.x,y:this.pennantView.y}:null,room:this.room,plotId:this.loadedHomePlotId??null,ownerName:this.homeOwnerName,level:this.homeLevel,decorations:this.room.startsWith('home')&&this.decorations?this.decorations():null,interiorTexture:this.room.startsWith('home')?this.loadedInteriorKey:null,furniture:this.decorationViews.map(view=>({texture:view.texture.key,x:view.x,y:view.y,alpha:view.alpha}))},facing:this.facing,frame:this.frame,anchor:ART.actorAnchor,scale:ART.actorScale,variety:{actorId:residentArt(this.residentId),actorTexture:this.actor?.texture?.key??null,actorFrame:this.actor?.frame?.name??null,actorSize:{width:this.actor?.width??0,height:this.actor?.height??0},residentFramesReady:!!this.actor&&RESIDENT_IDS.every(id=>this.textures.get('variety-resident-'+id).has('27')),treeKinds:(this.room==='square'||this.room==='neighborhood')?[...TREE_KINDS]:[],buildingKinds:this.room==='square'?[...BUILDING_KINDS]:[],ambient:{enabled:this.ambientEnabled,canopies:this.canopies.map(c=>({key:c.key,rotation:c.image.rotation,offsetX:c.image.x-c.baseX})),steam:{alpha:this.steam?.alpha??0,y:this.steam?this.steam.y-this.steamBaseY:0},gestureOffset:this.gestureOffset}}};}
+    steering:!!this.fieldSteering,waving:this.localWaveLabel?.visible===true,peerWaves:[...this.residentViews].filter(([,view])=>view.label.text.startsWith('Waves hello!\n')).map(([id])=>id),peerMotion:[...this.residentViews].map(([id,{motion,headwear}])=>({id,position:{...motion.position},facing:motion.facing,frame:motion.frame,hat:headwear?.visible?Number(headwear.frame.name):null,walking:motion.walking})),peerHeadwear:[...this.residentViews].filter(([,view])=>view.headwear?.visible).map(([id,view])=>({id,texture:view.headwear!.texture.key})),resting:!!this.bedPose?.visible,headwear:this.headwearLayer?.visible?{texture:this.headwearLayer.texture.key,frame:this.headwearLayer.frame.name,x:this.headwearLayer.x,y:this.headwearLayer.y}:null,canopyTransformWrites:this.canopyTransformWrites,glasshouse:this.glasshouseView?.texture.key??null,glasshouseOpening:{active:this.glasshouseGlint?.visible??false,count:this.glasshouseOpeningCount},workshopPrint:this.workshopPrintFrame?.visible?this.workshopPrint:null,ordinaryBench:{phase:this.benchPhase,recipe:this.benchRecipe,piece:this.benchPiece?.visible?this.benchPiece.texture.key:null},walkTarget:this.walkMark?.visible?{x:this.walkMark.x/TILE-.5,y:this.walkMark.y/TILE-.5}:null,commons:{signs:this.commonsSigns,life:this.commonsLife?.snapshot()??null,framing:this.room==='square'?commonsFrame(this.session.position,camera.width,camera.height):null,shelters:this.occluders.filter(o=>o.image instanceof Phaser.GameObjects.Graphics).map(o=>({alpha:o.image.alpha,x:o.x,y:o.y,width:o.width,height:o.height}))},camera:{zoom:camera.zoom,scrollX:camera.scrollX,scrollY:camera.scrollY,worldView:{x:camera.worldView.x,y:camera.worldView.y,width:camera.worldView.width,height:camera.worldView.height},matrix:Array.from(camera.matrixCombined.matrix).slice(0,6)},neighborhood:{yardItems:this.yardViews.map(v=>({texture:v.texture.key,depth:v.depth,bounds:v.getBounds()})),districtId:this.districtId??null,life:this.residentialLife?.snapshot()??null,windows:this.streetWindows.map(w=>({...w})),sites:this.streetViews.map(v=>({slot:v.slot,plotId:v.plotId,texture:v.image.texture.key,label:v.label.text,bounds:v.image.getBounds(),labelBounds:v.label.getBounds()}))},depots:this.depotViews.map(d=>({resource:d.resource,key:d.image.texture.key,depth:d.image.depth,bounds:d.image.getBounds(),labelBounds:d.label.getBounds(),label:d.label.text})),letterboxes:this.decorationViews.filter((v):v is Phaser.GameObjects.Image=>v instanceof Phaser.GameObjects.Image&&v.texture.key.startsWith('letterbox-')).map(v=>v.texture.key),carpentry:{pineTextures:this.pineViews.map(v=>v.image.texture.key),rackTexture:this.rackView?.texture.key??null,noticeboardTexture:this.noticeboardView?.texture.key??null,equipped:this.carpentryState?.()?.saw.equipped??false,lastAction:this.lastCarpentryAction,action:this.carpentryMotion?.action??null},garden:{room:this.room,lastAction:this.lastGardenAction,bedTextures:this.gardenViews.map(v=>v.texture.key),bedFeet:this.gardenViews.map(v=>({x:v.x,y:v.y})),labels:this.gardenLabels.map((v,i)=>({text:v.text,target:this.gardenLabelTargets[i],bounds:v.getBounds(),hitBounds:this.gardenLabelHit(v)})),action:this.gardenMotion?.action??null,actorTexture:this.actor?.texture.key??null,welcomeTexture:this.gardenWelcomeView?.texture.key??null},bridge:{ceremony:!!this.bridgeRibbon?.visible,phase:this.bridgePhase??(this.bridgeRestored?'open':'collecting'),texture:this.bridgeView?.texture.key??null,readyAt:this.bridgeReadyAt},home:{windowsillPlant:this.windowsillView?.visible?this.windowsillPlant:null,windowsillStriped:this.windowsillView?.visible&&this.windowsillStriped,keepsakeVisible:!!this.keepsakeFrames.entry?.root.visible,keepsakeTexture:this.keepsakeFrames.entry?.root.visible?this.keepsakeFrames.entry.art.texture.key:null,workroomKeepsakeTexture:this.keepsakeFrames.workroom?.root.visible?this.keepsakeFrames.workroom.art.texture.key:null,pennantVisible:this.pennantView?.visible??false,pennantTexture:this.pennantView?.texture.key??null,pennantPosition:this.pennantView?{x:this.pennantView.x,y:this.pennantView.y}:null,room:this.room,plotId:this.loadedHomePlotId??null,ownerName:this.homeOwnerName,level:this.homeLevel,decorations:this.room.startsWith('home')&&this.decorations?this.decorations():null,interiorTexture:this.room.startsWith('home')?this.loadedInteriorKey:null,furniture:this.decorationViews.map(view=>({texture:view.texture.key,x:view.x,y:view.y,alpha:view.alpha}))},facing:this.facing,frame:this.frame,anchor:ART.actorAnchor,scale:ART.actorScale,variety:{actorId:residentArt(this.residentId),actorTexture:this.actor?.texture?.key??null,actorFrame:this.actor?.frame?.name??null,actorSize:{width:this.actor?.width??0,height:this.actor?.height??0},residentFramesReady:!!this.actor&&RESIDENT_IDS.every(id=>this.textures.get('variety-resident-'+id).has('27')),treeKinds:(this.room==='square'||this.room==='neighborhood')?[...TREE_KINDS]:[],buildingKinds:this.room==='square'?[...BUILDING_KINDS]:[],ambient:{enabled:this.ambientEnabled,canopies:this.canopies.map(c=>({key:c.key,rotation:c.image.rotation,offsetX:c.image.x-c.baseX})),steam:{alpha:this.steam?.alpha??0,y:this.steam?this.steam.y-this.steamBaseY:0},gestureOffset:this.gestureOffset}}};}
   private paintOrchardKeeper(){
     const keeper=this.orchardKeeper;
     if(!keeper)return;

@@ -12,7 +12,7 @@ import {activeWave} from '../game/town-wave.ts';
 import type {TownHeadwear} from '../game/earned-headwear.ts';
 import {glasshousePlantSchema,type GlasshousePlant} from '../game/glasshouse-plants.ts';
 import {glasshouseSnapshotSchema,type GlasshouseSnapshot} from '../game/glasshouse.ts';
-import {isWallKeepsake, type HomeKeepsakeProjection} from '../game/home-keepsake.ts';
+import {displayedHomeKeepsake,HOME_KEEPSAKE_IDS,isWallKeepsake, type HomeKeepsakeProjection} from '../game/home-keepsake.ts';
 import {snackShelfSchema,type SnackAction,type SnackShelf} from '../game/snack-shelf.ts';
 import {sharedPantrySchema,type OrchardPantry,type OrchardAction} from '../game/orchard.ts';
 import{outingSchema,type OutingState}from'../game/outing.ts';
@@ -29,7 +29,7 @@ import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import type {Room,Point} from '../game/world.ts';
 import type {RemoteWorkshopAdapter} from './workshop.ts';
 export type TownPosition={room:Room;position:Point;homePlotId?:string;districtId?:string};
-export type TownPlot={id:string;ownerId:string|null;ownerName?:string;tier?:number;level:1|2;placements:HomeLayout['placements'];workroomPlacements:HomeLayout['workroomPlacements'];pennantOwned?:boolean;letterboxMotif?:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true};
+export type TownPlot={id:string;ownerId:string|null;ownerName?:string;tier?:number;level:1|2;placements:HomeLayout['placements'];workroomPlacements:HomeLayout['workroomPlacements'];pennantOwned?:boolean;letterboxMotif?:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true};
 export type TownLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
 export type TownSnapshot={supplyFavors?:true;nearbyChat?:true;sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
 export type TownCommand=Record<string,unknown>&{kind:string;id?:string;expectedRevision?:number};
@@ -149,7 +149,7 @@ export class TownClient {
   const outside=(plot:TownPlot)=>{
    if(plot.id===position.homePlotId)return plot;
    const plate={...plot};
-   delete plate.keepsake;delete plate.wallDisplay;delete plate.windowsillPlant;delete plate.windowsillStriped;
+   delete plate.keepsake;delete plate.wallDisplay;delete plate.workroomDisplay;delete plate.windowsillPlant;delete plate.windowsillStriped;
    return plate;
   };
   return {...snapshot,position,plot:snapshot.plot?outside(snapshot.plot):null,plots:snapshot.plots.map(outside)};
@@ -169,8 +169,10 @@ export class TownClient {
    snapshot.position?.homePlotId===p.id&&['home','home-expanded'].includes(snapshot.position.room)&&glasshousePlantSchema.safeParse(p.windowsillPlant).success);
   const validPlot=(p:TownPlot)=>{
    if(!validPublicHouse(p)||!windowsillLocal(p)||(p.windowsillStriped!==undefined&&(p.windowsillStriped!==true||!p.windowsillPlant)))return false;
-   if(p.keepsake==null&&p.wallDisplay==null)return true;
    const inside=snapshot.position?.homePlotId===p.id&&['home','home-expanded'].includes(snapshot.position.room);
+   if(p.workroomDisplay!==undefined&&(!inside||p.level!==2||snapshot.homeKeepsakes!==true||snapshot.homeKeepsakeChoices!==true||
+     !HOME_KEEPSAKE_IDS.includes(p.workroomDisplay)||p.workroomDisplay===displayedHomeKeepsake(p)))return false;
+   if(p.keepsake==null&&p.wallDisplay==null)return true;
    if(!inside||snapshot.homeKeepsakes!==true)return false;
    return p.wallDisplay==null?p.keepsake==='naturalist'
     :p.keepsake==null&&isWallKeepsake(p.wallDisplay)&&snapshot.homeKeepsakeChoices===true;

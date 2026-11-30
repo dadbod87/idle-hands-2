@@ -5,7 +5,7 @@ import {MOSSBANK_ENTRY,MOSSBANK_STOPS} from './mossbank-room.ts';
 import {PUMPWORKS_ENTRY} from './pumpworks-room.ts';
 import {WINDOWSILL_STOP} from './home-windowsill.ts';
 import {GLASSHOUSE_ENTRY} from './glasshouse-room.ts';
-import { HOME_KEEPSAKES, NATURALIST_KEEPSAKE, NOTICE_HANGING, type HomeKeepsake } from './home-keepsake.ts';
+import { HOME_KEEPSAKES, HOME_DISPLAY_FRAMES, HOME_DISPLAY_STOP_IDS, NATURALIST_KEEPSAKE, NOTICE_HANGING, type HomeKeepsake } from './home-keepsake.ts';
 import { WORKSHOP_PRINT_STOP } from './workshop-print.ts';
 import { SHARED_FIRST_AID_STOPS,TILE,practiceRoom,worlds, canStand, clearSegment, routeTo, type Room, type Point, type Stop,type World } from './world.ts';
 import { LODGING_BEDSIDE, LODGING_FRONT, squareWithLodging } from './lodging.ts';
@@ -17,6 +17,13 @@ const keepsakeStop:Stop={
  id:'home-keepsake',name:NATURALIST_KEEPSAKE.name,text:NATURALIST_KEEPSAKE.story,
  point:{x:frame.x/TILE-.5,y:(frame.y+42)/TILE-.5},
  doorArea:[(frame.x-frame.width/2)/TILE,(frame.y-frame.height/2)/TILE,frame.width/TILE,(frame.height+13)/TILE],
+};
+const workroomFrame=HOME_DISPLAY_FRAMES.workroom;
+const workroomDisplayStop:Stop={
+ id:HOME_DISPLAY_STOP_IDS.workroom,name:NATURALIST_KEEPSAKE.name,text:NATURALIST_KEEPSAKE.story,
+ point:{x:workroomFrame.x/TILE-.5,y:(workroomFrame.y+42)/TILE-.5},
+ doorArea:[(workroomFrame.x-workroomFrame.width/2)/TILE,(workroomFrame.y-workroomFrame.height/2)/TILE,
+  workroomFrame.width/TILE,(workroomFrame.height+13)/TILE],
 };
 export const WALK_SPEED = 5; // World tiles per second; the actor is never snapped to them.
 export class Session {
@@ -48,20 +55,24 @@ export class Session {
   }
   private homeStops={home:worlds.home.stops,'home-expanded':worlds['home-expanded'].stops};
   private keepsakeShown:HomeKeepsake|null=null;
+  private workroomKeepsakeShown:HomeKeepsake|null=null;
   private roomNote:Stop|null=null;
   private windowsillShown=false;
-  setHomeStops(keepsake:HomeKeepsake|null,note:Stop|null,windowsill=false){
-    if(keepsake===this.keepsakeShown&&note===this.roomNote&&windowsill===this.windowsillShown)return;
+  setHomeStops(keepsake:HomeKeepsake|null,note:Stop|null,windowsill=false,workroomKeepsake:HomeKeepsake|null=null){
+    if(keepsake===this.keepsakeShown&&workroomKeepsake===this.workroomKeepsakeShown&&note===this.roomNote&&windowsill===this.windowsillShown)return;
     this.keepsakeShown=keepsake;
+    this.workroomKeepsakeShown=workroomKeepsake;
     this.roomNote=note;
     this.windowsillShown=windowsill;
     const point=keepsake==='notice-hanging'?
       {x:(frame.x+NOTICE_HANGING.approach.xOffset)/TILE-.5,y:(frame.y+NOTICE_HANGING.approach.yOffset)/TILE-.5}:
       keepsakeStop.point;
     const common=[...(keepsake?[{...keepsakeStop,point,name:HOME_KEEPSAKES[keepsake].name,text:HOME_KEEPSAKES[keepsake].story}]:[]),...(windowsill?[WINDOWSILL_STOP]:[])];
+    const second=workroomKeepsake
+      ?[{...workroomDisplayStop,name:HOME_KEEPSAKES[workroomKeepsake].name,text:HOME_KEEPSAKES[workroomKeepsake].story}]:[];
     this.homeStops={
       home:[...worlds.home.stops,...common],
-      'home-expanded':[...worlds['home-expanded'].stops,...common,...(note?[note]:[])],
+      'home-expanded':[...worlds['home-expanded'].stops,...common,...second,...(note?[note]:[])],
     };
     if(this.pendingStop&&!this.stops.some(stop=>stop.id===this.pendingStop))this.stop();
   }

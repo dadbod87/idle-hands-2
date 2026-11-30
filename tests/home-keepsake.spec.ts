@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { emptyWorkroom } from '../src/game/live-home-layout.ts';
 import { applyWorkshop, createWorkshop } from '../src/game/live-workshop.ts';
 import { SURVEY_IDS, SURVEYS } from '../src/game/fieldwork.ts';
-import { HOME_KEEPSAKES, NATURALIST_KEEPSAKE, type HomeKeepsake } from '../src/game/home-keepsake.ts';
+import { HOME_DISPLAY_FRAMES, HOME_KEEPSAKES, NATURALIST_KEEPSAKE, type HomeKeepsake } from '../src/game/home-keepsake.ts';
 import { TILE } from '../src/game/world.ts';
 
 import { woodlandRepairs } from './helpers/woodland-keepsake.ts';
@@ -310,5 +310,93 @@ test('the owner can show one earned plant to a current visitor and make it priva
  }finally{
   await ownerContext.close();
   await guestContext.close();
+ }
+});
+
+test('an expanded home can share two distinct keepsakes and move the original on either screen',async({browser})=>{
+ const output=(process.env.QA_EVIDENCE_DIR??'test-results/browser/home-keepsake')+'/expanded-gallery';
+ const game=process.env.IH2_GALLERY_TEST_GAME_URL??'http://127.0.0.1:4208';
+ const wide=await browser.newContext({viewport:{width:1440,height:900}});
+ const phone=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const owner=await wide.newPage(),guest=await phone.newPage();
+ const errors:string[]=[];
+ const hanging=HOME_KEEPSAKES['notice-hanging'];
+ const close=(page:Page)=>page.getByRole('button',{name:'Close panel'}).click();
+ const arrange=async(page:Page)=>{
+  await page.locator('#bag').click();
+  await page.getByRole('button',{name:'Inspect or arrange a house'}).click();
+ };
+ async function join(page:Page,name:string){
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(game+'/?town=1&sky-study=1&phase=day');
+  await page.getByRole('button',{name,exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>{
+   const pilot=(window as any).__pilot;
+   return pilot?.metrics().ready&&pilot.snapshot().room==='home-expanded'&&!pilot.snapshot().locked;
+  })).toBe(true);
+ }
+ const art=(page:Page)=>page.evaluate(()=>{
+  const home=(window as any).__pilot?.metrics().visual.home;
+  return [home?.keepsakeTexture??null,home?.workroomKeepsakeTexture??null];
+ });
+ try{
+  mkdirSync(output,{recursive:true});
+  await join(owner,'Frame');
+  await join(guest,'Visitor');
+  await arrange(owner);
+  await owner.locator('.home-keepsake summary').click();
+  const location=owner.getByRole('combobox',{name:'Display location'});
+  await expect(location.locator('option')).toHaveText(['Entry display · Empty','Workroom display · Empty']);
+  await owner.getByRole('button',{name:'Preview a keepsake',exact:true}).click();
+  await owner.getByRole('button',{name:'Display for visitors',exact:true}).click();
+  await expect(location.locator('option').first()).toHaveText('Entry display · Neighborhood Naturalist');
+  await location.selectOption('workroom');
+  await owner.getByRole('button',{name:'Preview a keepsake',exact:true}).click();
+  await owner.getByRole('combobox',{name:'Choose a keepsake',exact:true}).selectOption('notice-hanging');
+  await expect(owner.locator('[data-display-slot=entry]')).toBeVisible();
+  await owner.screenshot({path:output+'/desktop-preview.png'});
+  await owner.getByRole('button',{name:'Display for visitors',exact:true}).click();
+  await expect(location.locator('option').last()).toContainText(hanging.name);
+  await close(owner);
+  await expect.poll(()=>art(guest)).toEqual(['home-naturalist','home-notice-hanging']);
+  await owner.screenshot({path:output+'/desktop-displays.png'});
+  const frame=HOME_DISPLAY_FRAMES.workroom;
+  const hit=await guest.evaluate(point=>(window as any).__pilot.screenPoint(point.x,point.y),{x:frame.x/TILE-.5,y:frame.y/TILE-.5});
+  await guest.locator('canvas').tap({position:hit});
+  await expect(guest.locator('[data-reading-display=workroom]')).toContainText(hanging.story);
+  await guest.screenshot({path:output+'/phone-reading.png'});
+  await close(guest);
+  await arrange(guest);
+  await expect(guest.locator('[data-keepsake-card=entry]')).toContainText('Neighborhood Naturalist');
+  await expect(guest.locator('[data-keepsake-card=workroom]')).toContainText(hanging.name);
+  await expect(guest.getByRole('combobox',{name:'Display location'})).toHaveCount(0);
+  await guest.screenshot({path:output+'/phone-displays.png'});
+
+  await owner.setViewportSize({width:844,height:390});
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await arrange(owner);
+  const details=owner.locator('.home-keepsake');
+  if(await details.getAttribute('open')===null)await details.locator('summary').click();
+  await location.selectOption('entry');
+  await owner.getByRole('button',{name:'Preview a keepsake',exact:true}).click();
+  const move=owner.getByRole('button',{name:'Move to entry display',exact:true});
+  await move.focus();
+  await expect(move).toBeInViewport();
+  const explanation=owner.locator('.keepsake-confirm p');
+  await expect(explanation).toContainText(hanging.name+' moves from the workroom display.');
+  await expect(explanation).toContainText('Neighborhood Naturalist returns to your collection.');
+  await expect(owner.locator('[data-existing-display]')).toBeHidden();
+  await explanation.scrollIntoViewIfNeeded();
+  await expect(move).toBeInViewport();
+  expect(await owner.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await owner.screenshot({path:output+'/short-move.png'});
+  await move.press('Enter');
+  await expect.poll(()=>art(guest)).toEqual(['home-notice-hanging',null]);
+  await expect(guest.locator('[data-keepsake-card=workroom]')).toBeHidden();
+  await expect(guest.locator('[data-keepsake-card=entry]')).toContainText(hanging.name);
+  expect(errors).toEqual([]);
+ }finally{
+  await wide.close();
+  await phone.close();
  }
 });

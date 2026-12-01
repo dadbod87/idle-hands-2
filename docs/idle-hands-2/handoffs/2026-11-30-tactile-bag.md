@@ -21,3 +21,7 @@ Next, have a player place a newly collected craft, switch weapons, and pack a to
 ## Hover follow-up
 
 A pointer can enter the preview and stay there to read it. A short allowance covers the gap from the item. Leaving both dismisses the preview, and Escape still closes the preview first. Tap opens the item’s full controls. The compiled browser test passed in Chromium and WebKit using a fictional workshop snapshot, including pointer travel onto the tooltip, keyboard dismissal, and compact phone inspection. Chromium additionally exercises the native emulated touch drag. This focused proof follows the separate combined candidate. Keep the next complete exact check batched.
+
+## Short Equipment inspection
+
+Opening a gear tile now keeps the item's heading below the sticky Bag header. Keyboard activation focuses the heading so Tab can continue into the item actions. A short 844 × 390 window at double text size verifies the heading is in view and focused. The combined six Chromium and WebKit cases also cover preview dismissal, touch inspection, placing a saw in its Tool slot and packed gear persistence. These checks use original local practice rules with fictional starting equipment.

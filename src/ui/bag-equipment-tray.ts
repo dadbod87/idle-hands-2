@@ -86,6 +86,9 @@ export class BagEquipmentTray {
    tile.type='button';
    tile.className='bag-gear-tile';
    tile.setAttribute('aria-expanded','false');
+   card.id ||= 'bag-gear-details-'+id;
+   tile.setAttribute('aria-controls',card.id);
+   title.tabIndex=-1;
    const thumbnail=document.createElement('div'),tileName=document.createElement('span');
    thumbnail.className='bag-slot-art';
    thumbnail.setAttribute('aria-hidden','true');
@@ -96,11 +99,11 @@ export class BagEquipmentTray {
     const summary=card.querySelector('.bag-slot-detail,p')?.textContent;
     return {name:title.textContent??'',detail:condition??summary??''};
    });
-   tile.onclick=()=>{
+   tile.onclick=event=>{
     if(this.reorder&&this.isPacked(item)){
      if(this.held&&this.held!==item)this.swap(this.held,item);
      else this.selectMove(this.held===item?null:item);
-    }else this.inspect(this.inspected===item?null:item);
+    }else this.inspect(this.inspected===item?null:item,true,event.detail===0);
    };
    this.items.push(item);
    this.packedGrid.append(tile);
@@ -204,7 +207,7 @@ export class BagEquipmentTray {
   }
  }
 
- private inspect(item:GearItem|null, reveal=true){
+ private inspect(item:GearItem|null,reveal=true,fromKeyboard=false){
   this.previews.hide();
   this.inspected=item;
   for(const entry of this.items){
@@ -212,7 +215,16 @@ export class BagEquipmentTray {
    entry.card.toggleAttribute('data-bag-gear-inspected',open);
    entry.tile.setAttribute('aria-expanded',String(open));
   }
-  if(item&&reveal)item.card.scrollIntoView({block:'nearest'});
+  if(item&&reveal){
+   item.card.scrollIntoView({block:'nearest'});
+   const dialog=item.card.closest('dialog');
+   const header=dialog?.querySelector('.dialog-head');
+   if(dialog&&header){
+    const hiddenByHeader=header.getBoundingClientRect().bottom+4-item.title.getBoundingClientRect().top;
+    if(hiddenByHeader>0)dialog.scrollTop-=Math.ceil(hiddenByHeader);
+   }
+   if(fromKeyboard)item.title.focus({preventScroll:true});
+  }
  }
 
  private paint(){

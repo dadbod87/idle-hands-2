@@ -733,6 +733,21 @@ test('bag packed gear: keyboard and direct drag rearrangement persist without ch
  const before=await order();
  const fieldSave=await page.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
  await expect(worn.getByRole('button',{name:'Inspect Sounding rod',exact:true})).toBeVisible();
+ await page.setViewportSize({width:844,height:390});
+ await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+ await source.press('Enter');
+ const heading=page.getByRole('heading',{name:'Field bow',exact:true});
+ await expect(heading).toBeFocused();
+ await expect.poll(()=>heading.evaluate(title=>{
+  const header=title.closest('dialog')!.querySelector('.dialog-head')!.getBoundingClientRect();
+  const line=title.getBoundingClientRect();
+  return line.top>=header.bottom&&line.bottom<=innerHeight;
+ })).toBe(true);
+ await page.screenshot({path:info.outputPath('short-bag-field-bow-heading.png')});
+ await source.press('Enter');
+ await expect(heading).toBeHidden();
+ await page.setViewportSize({width:1280,height:720});
+ await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
  await packed.getByRole('button',{name:'Reorder gear',exact:true}).press('Enter');
  await source.press('Enter');
  await expect(source).toHaveAttribute('data-bag-gear-picked','');

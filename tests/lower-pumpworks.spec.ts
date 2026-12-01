@@ -745,6 +745,7 @@ test('Dungeon first aid persists across reload and returns the resident through 
   await visible(resumed,true);
   await expect.poll(async()=>(await resumedField())?.state.recovering).toBe(false);
   await expect(resumedRecover).toBeHidden();
+  await expect(resumed.locator('[data-pumpworks=bed]')).toContainText('You’re rested.');
   await button('Close panel').tap();
   await button('Places').tap();
   await (await revealPlace(page,'[data-destination=lodging-exit]')).tap();

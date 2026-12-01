@@ -1,3 +1,7 @@
+# November 30 — open first-aid panel refresh
+
+Use `fix/first-aid-panel-sync` for the current source and final exact local checks. On return to an already open bed panel, the confirmed state reaches the controls as well as the player record. Keep saved previews and databases stopped. Exact browser coverage and the usual hosted gates remain required before acceptance.
+
 # November 30 — first aid across tabs
 
 Use `fix/first-aid-reconnect` for the exact integrated candidate. The updated first-aid stream and Get up request handle returning tabs and protect two residents at the same saved revision. The [first-aid handoff](handoffs/2026-11-30-dungeon-first-aid.md) records the changed protocol and test boundary. Keep saved previews and databases stopped. Collect the focused recovery case before all three final local browser groups and retain every hosted check.

@@ -257,6 +257,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  }
  let remoteRevision='';
  let refreshFieldGear:(()=>void)|undefined;
+ let refreshRecoveryPanel:(()=>void)|undefined;
  let recentImpact:number|null=null;
  let recentProp:number|null=null;
  let remoteMessage='';
@@ -265,7 +266,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const view=remote.view();
   if(!view)return;
   const key=view.playerId+':'+view.serverInstance+':'+view.state.revision;
-  if(key!==remoteRevision){remoteRevision=key;updateForgeReminder();refreshFieldGear?.();}
+  if(key!==remoteRevision){
+   remoteRevision=key;
+   updateForgeReminder();
+   refreshFieldGear?.();
+   refreshRecoveryPanel?.();
+  }
   if(!view.inRoom)return;
   if(hopper.phase!=='windup'&&view.hopper.phase==='windup'&&host.combat().inRoom)host.cue(view.hopper.pattern);
   hopper=view.hopper;
@@ -684,6 +690,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }
   refresh();
   render();
+  if(remote&&place==='bed')refreshRecoveryPanel=()=>{
+   if(!present()){refreshRecoveryPanel=undefined;return;}
+   if(!busy&&shownRaw!==token())render();
+  };
  }
 
  function gear(){

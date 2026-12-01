@@ -697,6 +697,7 @@ test('Dungeon first aid persists across reload and returns the resident through 
  test.setTimeout(65000);
  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
  const page=await context.newPage();
+ const practice='http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear';
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const resumed=await context.newPage();
  const visible=(target:Page,visible:boolean)=>target.evaluate(hidden=>{
@@ -706,12 +707,12 @@ test('Dungeon first aid persists across reload and returns the resident through 
  const resumedField=()=>resumed.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedField());
  const resumedRecover=resumed.getByRole('button',{name:'Get up and recover',exact:true});
  try{
-  await page.goto('/?town=1&sky-study=1&phase=day&weather=clear');
+  await page.goto(practice);
   await button('Tern').tap();
   const location=page.locator('#location');
   await expect(location).toHaveAttribute('data-room','pumpworks-depths');
   await expect.poll(async()=>(await view(page))?.progress.health).toBe(1);
-  await resumed.goto('/?town=1&sky-study=1&phase=day&weather=clear');
+  await resumed.goto(practice);
   await expect(resumed.locator('#location')).toHaveAttribute('data-room','pumpworks-depths');
   await expect.poll(async()=>(await resumedField())?.state.recovering).toBe(false);
   await visible(resumed,false);

@@ -1,3 +1,7 @@
+# November 30 — focused connected checks
+
+Use `tools/focused-browser-fixtures` for the latest combined source and the local focused runner. Run individual connected cases with the [disposable browser instructions](ACTIONS_USAGE_POLICY.md#focus-one-connected-browser-check-locally). Review the dungeon first-aid case, then run all three local groups on the exact final candidate. Keep saved previews and databases stopped and retain the exact hosted gates for acceptance.
+
 # November 30 — dungeon first aid
 
 Use `feat/dungeon-first-aid` for the new [Lower Pumpworks recovery loop](handoffs/2026-11-30-dungeon-first-aid.md). The previous complete browser candidate runs on `feat/readable-dungeon-chests`. Keep the saved previews and databases stopped. The first-aid branch needs both its focused connected checks and the exact integrated local and hosted gates.

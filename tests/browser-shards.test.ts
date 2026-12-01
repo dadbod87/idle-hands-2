@@ -4,7 +4,7 @@ import {mkdtempSync,mkdirSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {summarizeBrowserEvidence} from '../tools/summarize-browser-evidence.mjs';
-import {browserShards,nativeShardOutput} from '../tools/run-browser-shard.mjs';
+import {browserFocus,browserShards,nativeShardOutput} from '../tools/run-browser-shard.mjs';
 
 test('browser groups cover all files exactly once and retain the ordered real-town journey',()=>{
  const groups=browserShards();
@@ -33,6 +33,17 @@ test('native shards reserve fresh output paths and refuse directories Playwright
  }finally{rmSync(root,{force:true,recursive:true});}
 });
 
+
+test('focused mode only selects an assigned spec and treats test titles literally',()=>{
+ const [file,title]=browserFocus('tests/bag.spec.ts','case (a+b)?');
+ assert.ok(new RegExp(file).test('tests/bag.spec.ts'));
+ assert.ok(!new RegExp(file).test('tests/bagXspecXts'));
+ assert.ok(new RegExp(title.slice('--grep='.length)).test('case (a+b)?'));
+ assert.ok(!new RegExp(title.slice('--grep='.length)).test('case aaa'));
+ assert.deepEqual(browserFocus('tests/bag.spec.ts'),[file]);
+ assert.throws(()=>browserFocus('../tests/bag.spec.ts','case'),/exact tests/);
+ assert.throws(()=>browserFocus('tests/bag.spec.ts','  '),/literal test-title/);
+});
 
 test('evidence summaries account for duplicates, missing shards and retry time',()=>{
  const root=mkdtempSync(join(tmpdir(),'ih2-browser-summary.'));

@@ -9,10 +9,18 @@ selection=${1:-all}
 case "$selection" in
   all) shards=(1 2 3) ;;
   1|2|3) shards=("$selection") ;;
-  *) printf 'Choose all or a browser shard number from 1 to 3.\n' >&2; exit 2 ;;
+  focus)
+    file=${2:-}
+    if [[ $# -lt 2 || $# -gt 3 || ! "$file" =~ ^tests/[a-z0-9-]+\.spec\.ts$ || ! -f "$repo/$file" ]]; then
+      printf 'Pass focus, one exact browser spec path and an optional test-title fragment.\n' >&2
+      exit 2
+    fi
+    focus_args=("${@:2}")
+    ;;
+  *) printf 'Choose all, a browser shard number from 1 to 3, or focus.\n' >&2; exit 2 ;;
 esac
-if [[ $# -gt 1 ]]; then
-  printf 'Pass only all or a shard number. This runner executes the full selected shard.\n' >&2
+if [[ "$selection" != focus && $# -gt 1 ]]; then
+  printf 'Pass only all or a shard number for a complete suite.\n' >&2
   exit 2
 fi
 
@@ -70,6 +78,17 @@ unset IH2_HOUSING_REVIEW
 
 npm run build
 result=0
+if [[ "$selection" == focus ]]; then
+  printf 'Running focused browser checks in %s\n' "$file"
+  IH2_NATIVE_BROWSER_CASES="$evidence/shard-focus" PLAYWRIGHT_JSON_OUTPUT_FILE="$evidence/focus.json" \
+    node tools/run-browser-shard.mjs focus "${focus_args[@]}" >"$evidence/focus.log" 2>&1 &
+  runner_pid=$!
+  wait "$runner_pid" || result=$?
+  runner_pid=''
+  tail -n 8 "$evidence/focus.log"
+  exit "$result"
+fi
+
 for shard in "${shards[@]}"; do
   printf 'Running complete browser shard %s\n' "$shard"
   IH2_NATIVE_BROWSER_CASES="$evidence/shard-$shard" PLAYWRIGHT_JSON_OUTPUT_FILE="$evidence/shard-$shard.json" \

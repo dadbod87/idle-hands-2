@@ -79,3 +79,8 @@ PR62was created19:49:37UTC, but its automatic workflow registered only19:51:01UT
 ## Native database checks with saved services stopped
 
 Use `bash tools/check-server-disposable.sh` for the full local test suite and the disposable PostgreSQL process restart when PostgreSQL 16 tools are available locally. Set `IH2_NATIVE_PG_BIN` to the server binaries, with `IH2_NATIVE_PG_CLIENT_BIN` and `IH2_NATIVE_CREATEDB` when the client tools are installed separately. The script creates a private temporary fixture, rejects an occupied disposable port, uses a fresh password, verifies the guarded database boundary and shuts down its own process. It records the source commit and whether tracked files were clean. The native browser runner separately covers all three groups. The complete hosted database job, its container recovery proof and exact final PR and main gates remain required. Browser specs that write SQL must use the verified disposable browser target. They require explicit fixture configuration, even when run individually. Never fall back to a saved preview database.
+
+
+## Focus one connected browser check locally
+
+With the normal native browser environment configured, use `bash tools/check-browser-disposable.sh focus tests/lower-pumpworks.spec.ts 'Dungeon first aid'` to verify one behavior. The final argument is a literal title fragment. Omit it for the selected file. The command builds from the current checkout, starts its own verified disposable fixture, and saves a focus report next to the source commit record. The report belongs to focused iteration. Run the complete three-group suite at the integrated boundary and preserve the required current PR and main checks.

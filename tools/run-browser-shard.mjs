@@ -15,6 +15,16 @@ export function browserShards(root=resolve(fileURLToPath(new URL('..',import.met
  return groups;
 }
 
+const escapePattern=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+export function browserFocus(file,title,groups=browserShards()){
+ if(typeof file!=='string'||!Object.values(groups).flat().some(name=>file==='tests/'+name))
+  throw Error('Choose one assigned browser spec by its exact tests/ path.');
+ if(title!==undefined&&(typeof title!=='string'||!title.trim()||title.length>180))
+  throw Error('Choose a short literal test-title fragment.');
+ return [escapePattern(file)+'$',...(title?['--grep='+escapePattern(title)]:[])];
+}
+
 export function nativeShardOutput(shard,value){
  if(!value)return [];
  const output=resolve(value),parent=dirname(output);
@@ -26,11 +36,15 @@ export function nativeShardOutput(shard,value){
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
  const [shard,...flags]=process.argv.slice(2);
- if(!['1','2','3'].includes(shard)||flags.some(f=>!['--list','--reporter=json'].includes(f)))throw Error('Use shard1,2 or3; optional collection-only flags.');
  const groups=browserShards();
- const patterns=groups[shard].map(f=>`tests/${f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}$`);
+ const focus=shard==='focus';
+ if(focus?flags.length<1||flags.length>2||!process.env.IH2_NATIVE_BROWSER_CASES:
+    !['1','2','3'].includes(shard)||flags.some(f=>!['--list','--reporter=json'].includes(f)))
+  throw Error('Use shard 1, 2 or 3. Focused mode is for the disposable local runner.');
+ const patterns=focus?browserFocus(flags[0],flags[1],groups):groups[shard].map(f=>'tests/'+escapePattern(f)+'$');
  const output=nativeShardOutput(shard,process.env.IH2_NATIVE_BROWSER_CASES);
- const args=['node_modules/@playwright/test/cli.js','test',...patterns,...flags,...output];
+ const reporter=focus?['--reporter=json']:flags;
+ const args=['node_modules/@playwright/test/cli.js','test',...patterns,...reporter,...output];
  if(!output.length){
   const result=spawnSync(process.execPath,args,{stdio:'inherit'});
   if(result.error)throw result.error;

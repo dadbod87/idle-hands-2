@@ -849,7 +849,7 @@ test('A stale wake request cannot change another resident in a bed at the same r
  const store=new FieldStore(pool);
  const residents=[{id:'first-aid-rook',name:'Rook'},{id:'first-aid-finch',name:'Finch'}];
  const [rook,finch]=residents;
- const app=createTownServer({pool,port:0,secret:'isolated-first-aid-identity-key',fixtureResidents:residents});
+ const app=createTownServer({pool,port:0,secret:randomUUID(),fixtureResidents:residents});
  try{
   if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
   await migrate(pool);

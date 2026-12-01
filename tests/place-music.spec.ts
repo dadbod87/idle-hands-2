@@ -127,7 +127,7 @@ test('place music loads once on a gesture, pauses from Bag, and stays silent aft
   expect(errors).toEqual([]);
 });
 
-test('place music controls fit narrow touch and enlarged landscape layouts', async ({ browser }) => {
+test('place music controls fit narrow touch and enlarged landscape layouts', async ({ browser,browserName }) => {
   for (const layout of [{ name: 'phone', width: 320, height: 640, text: '100%' },
     { name: 'landscape', width: 844, height: 390, text: '200%' }]) {
     const context = await browser.newContext({ viewport: layout, hasTouch: true });
@@ -136,23 +136,22 @@ test('place music controls fit narrow touch and enlarged landscape layouts', asy
       await ready(page);
       await page.evaluate(size => document.documentElement.style.fontSize = size, layout.text);
       const sound = page.getByRole('button', { name: 'Sound settings', exact: true });
-      const box = (await sound.boundingBox())!;
+      const word = sound.locator('.sound-label');
+      if (layout.name === 'landscape') await expect(word).toBeHidden();
+      else await expect(word).toBeVisible();
+      await expect(sound.locator('svg')).toBeVisible();
+      // Text zoom can move the header between separate browser calls.
+      const {box,glyph,label,location} = await sound.evaluate(button=>({
+        box:button.getBoundingClientRect().toJSON(),
+        glyph:button.querySelector('svg')!.getBoundingClientRect().toJSON(),
+        label:button.querySelector('.sound-label')!.getBoundingClientRect().toJSON(),
+        location:document.getElementById('location')?.getBoundingClientRect().toJSON(),
+      }));
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
-      const word = sound.locator('.sound-label');
-      if (layout.name === 'landscape') {
-        await expect(word).toBeHidden();
-      } else {
-        await expect(word).toBeVisible();
-        const label = (await word.boundingBox())!;
-        expect(label.y + label.height).toBeLessThan(box.y + box.height);
-      }
-      const icon = sound.locator('svg');
-      await expect(icon).toBeVisible();
-      const glyph = (await icon.boundingBox())!;
+      if (layout.name === 'phone') expect(label.y + label.height).toBeLessThan(box.y + box.height);
       expect(glyph.y).toBeGreaterThanOrEqual(box.y);
       expect(glyph.y + glyph.height).toBeLessThanOrEqual(box.y + box.height);
-      const location = await page.locator('#location').boundingBox();
       if (location) expect(location.x + location.width).toBeLessThan(box.x);
       await page.screenshot({ path: output + '/' + layout.name + '-world.png' });
       await sound.tap();
@@ -161,16 +160,16 @@ test('place music controls fit narrow touch and enlarged landscape layouts', asy
       await expect(sheet.getByRole('status')).toContainText('Playing');
       const volume = page.locator('#place-music-volume');
       await sheet.getByRole('button', { name: 'Pause music' }).focus();
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');
       await expect(volume).toBeFocused();
       const slider = (await volume.boundingBox())!;
       expect(slider.y + slider.height).toBeLessThanOrEqual(layout.height);
       await page.keyboard.press('Home');
       await expect(volume).toHaveValue('0');
       await page.screenshot({ path: output + '/' + layout.name + '-settings.png' });
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');
       await expect(page.locator('#toggle-effects')).toBeFocused();
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');
       const effectsVolume = page.getByRole('slider', { name: 'Effects volume' });
       await expect(effectsVolume).toBeFocused();
       await expect(effectsVolume).toBeInViewport();

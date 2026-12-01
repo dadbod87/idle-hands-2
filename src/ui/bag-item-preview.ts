@@ -143,10 +143,19 @@ export class BagItemPreview {
   const leftSide=anchor.left-box.width-7;
   const rightSide=anchor.right+7;
   const side=rightSide+box.width<=end?rightSide:leftSide>=start?leftSide:null;
-  const centered=anchor.left+(anchor.width-box.width)/2;
-  const left=side??Math.max(start,Math.min(end-box.width,centered));
-  const above=anchor.top-box.height-7;
-  const top=side!==null?anchor.top:above>=Math.max(8,bag.top+6)?above:anchor.bottom+7;
+  const centered=Math.max(start,Math.min(end-box.width,anchor.left+(anchor.width-box.width)/2));
+  const above=anchor.top-box.height-4;
+  const pocket=button.closest('.bag-slots:not([data-bag-gear-details])');
+  const pocketTop=pocket?.getBoundingClientRect().top??-Infinity;
+  const caption=this.root.querySelector('.bag-count-key');
+  const notice=this.root.querySelector('[data-bag-attention="true"]');
+  const header=this.root.closest('dialog')?.querySelector('.dialog-head');
+  const clearStrip=anchor.top-pocketTop<=12&&above>=Math.max(
+   8,bag.top+6,(caption?.getBoundingClientRect().bottom??0)+2,
+   (notice?.getBoundingClientRect().bottom??0)+2,(header?.getBoundingClientRect().bottom??0)+2,
+  );
+  const left=clearStrip?centered:side??centered;
+  const top=clearStrip?above:side!==null?anchor.top:above>=Math.max(8,bag.top+6)?above:anchor.bottom+7;
   this.bubble.style.left=left+'px';
   this.bubble.style.top=Math.max(8,Math.min(window.innerHeight-box.height-8,top))+'px';
  }

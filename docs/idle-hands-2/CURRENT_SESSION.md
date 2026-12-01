@@ -1,3 +1,7 @@
+# November 30 — keep Bag icons visible while inspecting
+
+Use `fix/bag-preview-clearance` for the current integrated source, including the focused and full fixture safeguards. The first row of items can use clear space above the grid for previews. First-aid server behavior is locally verified through the parent, with its connected browser and the exact three-group run still to collect. Keep saved previews and databases stopped.
+
 # November 30 — explicit test fixture targets
 
 Use `tools/explicit-test-targets` for the combined candidate. The focused browser launcher and the older server and restart commands use the [disposable fixture rules](ACTIONS_USAGE_POLICY.md#focus-one-connected-browser-check-locally). Keep saved previews and databases stopped. Verify the exact integrated candidate locally and leave the complete hosted gates in the existing queue.

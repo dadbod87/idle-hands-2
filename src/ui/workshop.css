@@ -304,6 +304,10 @@
 #panel-body .bag-gear-tile[data-bag-gear-picked],#panel-body .bag-gear-tile[data-bag-drop-over]{outline:3px solid #405a49;outline-offset:-3px}
 #panel-body .bag-gear-reorder-status:not([data-bag-order-instructions]){position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;margin:0}
 
+.canvas-bag [data-bag-gear-inspected] h4:focus-visible{
+ outline:2px solid #b8653e;outline-offset:2px;border-radius:2px;
+}
+
 .bag-gear-tile[data-bag-gear-unowned] .bag-slot-art{opacity:.55}
 
 .bag-pocket-short{display:none}
@@ -315,7 +319,7 @@
 }
 
 .bag-item-preview{
- position:fixed;z-index:10;display:grid;gap:2px;max-width:min(18rem,calc(100vw - 16px));padding:7px 10px;
+ position:fixed;z-index:10;display:grid;gap:2px;max-width:min(18rem,calc(100vw - 16px));padding:5px 10px;
  border:1px solid #54432d;border-radius:6px;background:#fffae8;color:#263d31;
  box-shadow:0 3px 8px #33291c45;font-size:.85rem;line-height:1.25;overflow-wrap:anywhere;
 }

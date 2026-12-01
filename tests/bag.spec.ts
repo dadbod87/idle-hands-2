@@ -507,6 +507,7 @@ test('bag artwork: direct mouse and touch drag, safe cancel, inspection and pers
     const bubble=(await peek.boundingBox())!,bag=(await page.locator('.canvas-bag').boundingBox())!;
     expect(bubble.x).toBeGreaterThanOrEqual(bag.x);
     expect(bubble.x+bubble.width).toBeLessThanOrEqual(bag.x+bag.width);
+    expect(bubble.y+bubble.height).toBeLessThanOrEqual(previous!.y-2);
     await page.screenshot({path:info.outputPath('desktop-item-preview.png')});
     await peek.hover();
     await expect.poll(()=>peek.evaluate(element=>element.matches(':hover'))).toBe(true);
@@ -707,7 +708,7 @@ test('bag loadout: move the real hand saw between the bag and Tool slot',async({
  }
 });
 
-test('bag packed gear: keyboard and direct drag rearrangement persist without changing a loadout',async({page},info)=>{
+test('bag packed gear: keyboard and direct drag rearrangement persist without changing a loadout',async({page,browserName},info)=>{
  const now=Date.now();
  let field=freshPumpworks();
  for(const action of ['issue','borrow-bow','borrow-staff','equip'] as const){
@@ -744,6 +745,10 @@ test('bag packed gear: keyboard and direct drag rearrangement persist without ch
   return line.top>=header.bottom&&line.bottom<=innerHeight;
  })).toBe(true);
  await page.screenshot({path:info.outputPath('short-bag-field-bow-heading.png')});
+ await page.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');
+ const equip=page.getByRole('button',{name:'Equip field bow',exact:true});
+ await expect(equip).toBeFocused();
+ await expect(equip).toBeInViewport({ratio:1});
  await source.press('Enter');
  await expect(heading).toBeHidden();
  await page.setViewportSize({width:1280,height:720});

@@ -25,3 +25,5 @@ A pointer can enter the preview and stay there to read it. A short allowance cov
 ## Short Equipment inspection
 
 Opening a gear tile now keeps the item's heading below the sticky Bag header. Keyboard activation focuses the heading so Tab can continue into the item actions. A short 844 × 390 window at double text size verifies the heading is in view and focused. The combined six Chromium and WebKit cases also cover preview dismissal, touch inspection, placing a saw in its Tool slot and packed gear persistence. These checks use original local practice rules with fictional starting equipment.
+
+Terra’s saved-capture review found the original tooltip readable but covering the adjacent icons. The updated first-row preview uses the blank strip when it fits below the pocket caption, message and header. At short double-size text the gear heading has a visible focus outline and Tab reaches the Equip action. Six Chromium and WebKit practice checks passed on this presentation change. The browser report uses emulated touch and fictional saves.

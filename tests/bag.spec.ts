@@ -508,6 +508,14 @@ test('bag artwork: direct mouse and touch drag, safe cancel, inspection and pers
     expect(bubble.x).toBeGreaterThanOrEqual(bag.x);
     expect(bubble.x+bubble.width).toBeLessThanOrEqual(bag.x+bag.width);
     await page.screenshot({path:info.outputPath('desktop-item-preview.png')});
+    await peek.hover();
+    await expect.poll(()=>peek.evaluate(element=>element.matches(':hover'))).toBe(true);
+    await page.waitForTimeout(220);
+    await expect(peek).toHaveText(/Optimistic planter.*1 ready to place/);
+    await page.mouse.move(1,1);
+    await expect(peek).toBeHidden();
+    await source.hover();
+    await expect(peek).toBeVisible();
     // A resize hides the old bubble. Movement within the same tile can reopen it.
     await page.locator('.canvas-bag').evaluate(()=>window.dispatchEvent(new Event('resize')));
     await expect(peek).toBeHidden();

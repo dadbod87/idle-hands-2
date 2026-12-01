@@ -317,7 +317,7 @@
 .bag-item-preview{
  position:fixed;z-index:10;display:grid;gap:2px;max-width:min(18rem,calc(100vw - 16px));padding:7px 10px;
  border:1px solid #54432d;border-radius:6px;background:#fffae8;color:#263d31;
- box-shadow:0 3px 8px #33291c45;font-size:.85rem;line-height:1.25;overflow-wrap:anywhere;pointer-events:none;
+ box-shadow:0 3px 8px #33291c45;font-size:.85rem;line-height:1.25;overflow-wrap:anywhere;
 }
 .bag-item-preview[hidden]{display:none}
 .bag-item-preview span{font-size:.82rem}

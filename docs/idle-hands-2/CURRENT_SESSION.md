@@ -1,3 +1,7 @@
+# November 30 — readable Bag previews
+
+Use `fix/bag-preview-hover` for the focused Bag follow-up to the combined dungeon chest candidate. The player can move the pointer from an item onto its preview, leave to dismiss it, and use the same tap and keyboard paths. Batch this branch with the next exact local and hosted validation after the chest candidate’s full checks. See the [Bag handoff](handoffs/2026-11-30-tactile-bag.md).
+
 # November 30 — readable dungeon chest states
 
 Use `feat/readable-dungeon-chests` for the combined local candidate after the [dungeon chest art follow-up](handoffs/2026-11-30-dungeon-chests.md). Keep the saved previews and databases stopped. Record the exact integrated local browser and database results before choosing the next hosted validation batch.

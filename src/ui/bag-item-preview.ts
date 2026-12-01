@@ -1,6 +1,6 @@
 type Preview = {name:string; detail:string};
 
-/** Keep one noninteractive preview above the active item, without reflowing the bag. */
+/** Keep one readable preview next to the active item, without reflowing the bag. */
 export class BagItemPreview {
  private readonly bubble=document.createElement('div');
  private readonly title=document.createElement('strong');
@@ -10,6 +10,7 @@ export class BagItemPreview {
  private lookingAt:HTMLButtonElement|null=null;
  private description:string|null=null;
  private timer=0;
+ private dismissTimer=0;
 
  constructor(private readonly root:HTMLElement){
   this.bubble.className='bag-item-preview';
@@ -62,6 +63,7 @@ export class BagItemPreview {
  hide=()=>{
   window.clearTimeout(this.timer);
   this.timer=0;
+  this.cancelDismissal();
   this.lookingAt=null;
   const button=this.current;
   if(button){
@@ -76,10 +78,27 @@ export class BagItemPreview {
   return target instanceof Element?target.closest<HTMLButtonElement>('button[data-bag-preview]'):null;
  }
 
+ private overPreview(target:EventTarget|null){
+  return target instanceof Node&&this.bubble.contains(target);
+ }
+
+ private cancelDismissal(){
+  window.clearTimeout(this.dismissTimer);
+  this.dismissTimer=0;
+ }
+
  private hover=(event:PointerEvent)=>{
   if(event.pointerType==='touch'||event.buttons!==0)return;
+  if(this.overPreview(event.target)){
+   this.cancelDismissal();
+   return;
+  }
   const button=this.item(event.target);
-  if(!button||button===this.lookingAt||button===this.current)return;
+  if(!button||button===this.lookingAt)return;
+  if(button===this.current){
+   this.cancelDismissal();
+   return;
+  }
   this.hide();
   this.lookingAt=button;
   this.timer=window.setTimeout(()=>this.show(button),200);
@@ -87,7 +106,13 @@ export class BagItemPreview {
 
  private leave=(event:PointerEvent)=>{
   const button=this.item(event.target);
-  if(button&&this.item(event.relatedTarget)!==button&&!button.matches(':focus-visible'))this.hide();
+  const next=this.item(event.relatedTarget);
+  if(button&&button===this.lookingAt&&next!==button)this.hide();
+  if(!this.current||button!==this.current&&!this.overPreview(event.target))return;
+  if(next===this.current||this.overPreview(event.relatedTarget)||this.current.matches(':focus-visible'))return;
+  this.cancelDismissal();
+  // Allow the pointer to cross the small gap between the item and its preview.
+  this.dismissTimer=window.setTimeout(this.hide,180);
  };
 
  private focus=(event:FocusEvent)=>{

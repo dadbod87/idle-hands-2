@@ -207,7 +207,7 @@ test('Shared Pumpworks verifies hits from its own room, feet, clock and encounte
   assert.deepEqual(asleep.returnTo,FIRST_AID_CHECKPOINT);
   assert.equal(asleep.inRoom,false);
   assert.equal(asleep.state.recovering,true);
-  const wake={id:randomUUID(),kind:'station',action:'wake',revision:asleep.state.revision} as const;
+  const wake={id:randomUUID(),kind:'station',action:'wake',revision:asleep.state.revision,expectedPlayerId:'aster'} as const;
   const waking=await send('aster',wake);
   assert.equal(waking.ok,true);
   assert.equal(waking.view.inRoom,false);
@@ -468,7 +468,7 @@ test('A legacy dry-bench recovery remains in Pumpworks through wake and reload',
   const observed=(await field.json()).view as SharedFieldView;
   assert.deepEqual(observed.returnTo,before);
   const woke=await fetch(base+'/api/town/field',{method:'POST',headers:{...headers,Cookie},body:JSON.stringify({
-   id:randomUUID(),kind:'station',action:'wake',revision:observed.state.revision,
+   id:randomUUID(),kind:'station',action:'wake',revision:observed.state.revision,expectedPlayerId:id,
   })});
   const result=await woke.json() as SharedFieldReply;
   assert.equal(result.ok,true);
@@ -512,7 +512,7 @@ test('Training earns one point per saved milestone and changes both field health
  }
  const field=async()=>((await (await send('field')).json()).view as SharedFieldView).state;
  const intent=(action:Extract<SharedFieldInput,{kind:'station'}>['action'],revision:number)=>
-  ({kind:'station',id:randomUUID(),action,revision} as const);
+  ({kind:'station',id:randomUUID(),action,revision,...(action==='wake'?{expectedPlayerId:resident.id}:{})} as const);
  async function request(action:SharedFieldInput){
   const response=await send('field',action);
   assert.equal(response.status,200,await response.clone().text());
@@ -839,4 +839,55 @@ test('The inspection lantern uses one paid order, one real timer and an independ
   assert.equal(smithingRank(packed.view.state),3);
   assert.deepEqual(await snapshot(),paid);
  }finally{await app?.close();await pool.end();}
+});
+
+
+test('A stale wake request cannot change another resident in a bed at the same revision',
+ {skip:!target,timeout:10000},async()=>{
+ const pool=database(target);
+ const residents=[{id:'first-aid-rook',name:'Rook'},{id:'first-aid-finch',name:'Finch'}];
+ const [rook,finch]=residents;
+ const app=createTownServer({pool,port:0,secret:'isolated-first-aid-identity-key',fixtureResidents:residents});
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  await pool.query('delete from ih2.players where id=any($1)',[residents.map(resident=>resident.id)]);
+  const revision=2,asleep={...freshPumpworks(),revision,health:0,recovering:true};
+  const base='http://127.0.0.1:'+await app.listen();
+  const headers={'X-IH2-Schema':TOWN_SCHEMA,Origin:base,'Content-Type':'application/json'};
+  const cookies=new Map<string,string>();
+  for(const resident of residents){
+   await app.store.ensurePlayer(resident.id,resident.name);
+   await pool.query('update ih2.players set position=$2 where id=$1',[resident.id,FIRST_AID_CHECKPOINT]);
+   await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[resident.id,asleep]);
+   const login=await fetch(base+'/api/town/login',{method:'POST',headers,body:JSON.stringify({fixtureId:resident.id})});
+   assert.equal(login.status,200);
+   cookies.set(resident.id,login.headers.get('set-cookie')!.split(';')[0]!);
+   await login.json();
+  }
+  const legacy={id:randomUUID(),revision,kind:'station',action:'wake'};
+  const intent={...legacy,expectedPlayerId:rook.id};
+  const wake=(id:string,input:unknown)=>fetch(base+'/api/town/field',{
+   method:'POST',headers:{...headers,Cookie:cookies.get(id)!},body:JSON.stringify(input),
+  });
+  const stale=await wake(finch.id,intent);
+  assert.equal(stale.status,409);
+  assert.match((await stale.json()).message,/active resident changed/);
+  const unbound=await wake(rook.id,legacy);
+  assert.equal(unbound.status,409);
+  await unbound.json();
+  for(const resident of residents){
+   const fields=await new FieldStore(pool).read(resident.id);
+   assert.equal(fields.state.recovering,true);
+   assert.deepEqual(fields.receipts,[]);
+  }
+  const accepted=await wake(rook.id,intent);
+  assert.equal(accepted.status,200);
+  assert.equal((await accepted.json()).view.state.recovering,false);
+  const saved=await new FieldStore(pool).read(rook.id);
+  assert.equal(saved.receipts[0]?.request,JSON.stringify(legacy),'The receipt remains compatible with earlier stored wake requests.');
+  const replay=await wake(rook.id,intent);
+  assert.equal((await replay.json()).replayed,true);
+  assert.equal((await new FieldStore(pool).read(finch.id)).state.recovering,true);
+ }finally{await app.close();await pool.end();}
 });

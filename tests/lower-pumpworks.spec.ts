@@ -4,11 +4,12 @@ import type {LowerView} from '../src/game/lower-pumpworks.ts';
 import {COLLECTOR_SALVAGE_TRAY} from '../src/game/lower-pumpworks-room.ts';
 import {miteOrigin} from '../src/game/lower-pumpworks.ts';
 import {WORKSHOP_FRONT,type Point} from '../src/game/world.ts';
-import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
+import {FIRST_AID_CHECKPOINT,type SharedFieldView} from '../src/game/shared-field.ts';
 import {revealPlace} from './helpers/places.ts';
 
 type Pilot={
   sharedDepths():LowerView|null;
+  sharedField():SharedFieldView|null;
   snapshot():{room:string;position:Point;nearby:string|null;walking:boolean};
   screenPoint(x:number,y:number):Point;
   metrics():{visual:{
@@ -693,15 +694,28 @@ test('A pending rematch salvage part has a direct touch pickup and a saved coold
 });
 
 test('Dungeon first aid persists across reload and returns the resident through the real door',async({browser},info)=>{
+ test.setTimeout(65000);
  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
  const page=await context.newPage();
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const resumed=await context.newPage();
+ const visible=(target:Page,visible:boolean)=>target.evaluate(hidden=>{
+  Object.defineProperty(document,'hidden',{configurable:true,value:hidden});
+  document.dispatchEvent(new Event('visibilitychange'));
+ },!visible);
+ const resumedField=()=>resumed.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedField());
+ const resumedRecover=resumed.getByRole('button',{name:'Get up and recover',exact:true});
  try{
   await page.goto('/?town=1&sky-study=1&phase=day&weather=clear');
   await button('Tern').tap();
   const location=page.locator('#location');
   await expect(location).toHaveAttribute('data-room','pumpworks-depths');
   await expect.poll(async()=>(await view(page))?.progress.health).toBe(1);
+  await resumed.goto('/?town=1&sky-study=1&phase=day&weather=clear');
+  await expect(resumed.locator('#location')).toHaveAttribute('data-room','pumpworks-depths');
+  await expect.poll(async()=>(await resumedField())?.state.recovering).toBe(false);
+  await visible(resumed,false);
+
   await button('Places').tap();
   await (await revealPlace(page,'[data-destination=depths-gallery]')).tap();
   await expect.poll(async()=>(await read(page))?.nearby,{timeout:25000}).toBe('depths-gallery');
@@ -720,8 +734,16 @@ test('Dungeon first aid persists across reload and returns the resident through 
   await page.setViewportSize({width:1440,height:900});
   await expect(recover).toBeInViewport({ratio:1});
   await page.screenshot({path:info.outputPath('desktop-dungeon-first-aid.png')});
+
+  await visible(resumed,true);
+  await expect(resumed.locator('#location')).toHaveAttribute('data-room','lodging');
+  await expect(resumedRecover).toBeEnabled();
+  await visible(resumed,false);
   await recover.tap();
   await expect(page.locator('[data-pumpworks=bed]')).toContainText('Health restored');
+  await visible(resumed,true);
+  await expect.poll(async()=>(await resumedField())?.state.recovering).toBe(false);
+  await expect(resumedRecover).toBeHidden();
   await button('Close panel').tap();
   await button('Places').tap();
   await (await revealPlace(page,'[data-destination=lodging-exit]')).tap();

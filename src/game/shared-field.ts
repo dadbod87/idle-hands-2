@@ -18,7 +18,8 @@ const stationAction=z.union([
 ]);
 const actionBase={id,revision:z.number().int().min(0).max(MAX_FIELD_REVISION)};
 export const sharedFieldInputSchema=z.discriminatedUnion('kind',[
- z.object({...actionBase,kind:z.literal('station'),action:stationAction}).strict(),
+ z.object({...actionBase,kind:z.literal('station'),action:stationAction,
+  expectedPlayerId:z.string().regex(/^[a-z][a-z0-9-]{0,31}$/).optional()}).strict(),
  z.object({...actionBase,kind:z.literal('combat'),encounter:id,turn:z.number().int().min(1).max(1_000_000),
   action:z.enum(['attack','brace','eat'])}).strict(),
 ]);

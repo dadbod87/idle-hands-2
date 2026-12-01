@@ -466,7 +466,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal(fieldRecovery.state.satchel,'carried');
     assert.ok(firstAidFrames.get(birch)!.some(frame=>frame.playerId===birch&&frame.returnTo?.room==='lodging'));
     assert.ok(firstAidFrames.get(hazel)!.every(frame=>frame.playerId===hazel));
-    const getUp={id:randomUUID(),kind:'station',action:'wake',revision:fieldRecovery.state.revision};
+    const getUp={id:randomUUID(),kind:'station',action:'wake',revision:fieldRecovery.state.revision,expectedPlayerId:birch};
     assert.equal((await send(hazel,'field',getUp)).status,409);
     assert.equal((await move(birch,{room:'lodging',position:FIRST_AID_CHECKPOINT.position})).status,409);
     assert.deepEqual((await store.snapshot(birch)).position,FIRST_AID_CHECKPOINT);

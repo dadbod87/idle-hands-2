@@ -165,13 +165,13 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
   current.wornWeapon=weapon;
   dirty=true;
  }
+ function sendFieldView(connection:Connection,view:SharedFieldView){
+  const before=connection.stream.metrics.submittedBytes;
+  if(send(connection,'field',view))metrics.fieldFrames++;
+  metrics.fieldBytes+=connection.stream.metrics.submittedBytes-before;
+ }
  function sendField(id:string,view:SharedFieldView){
-  for(const connection of connections){
-   if(connection.id!==id)continue;
-   const before=connection.stream.metrics.submittedBytes;
-   if(send(connection,'field',view))metrics.fieldFrames++;
-   metrics.fieldBytes+=connection.stream.metrics.submittedBytes-before;
-  }
+  for(const connection of connections)if(connection.id===id)sendFieldView(connection,view);
  }
  function sendDepths(id:string,view:LowerView){
   for(const connection of connections)if(connection.id===id&&send(connection,'depths',view))metrics.depthsFrames++;
@@ -285,6 +285,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const release=admission.acquire('field',id);if(!release)return throttled(res);
     try{
      const intent=payload?sharedFieldInputSchema.parse(await payload):null;
+     if(intent?.kind==='station'&&intent.action==='wake'&&intent.expectedPlayerId!==id)
+      return json(res,409,{message:'The active resident changed. Reopen first aid for the current resident.'});
      if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
      const current=await resident(id);
      return await serial(id,res,async()=>{
@@ -328,7 +330,9 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     }finally{release();}
    }
    if(path==='/api/town/events'&&req.method==='GET'){
-    if(!admission.rate('events',id))return throttled(res);const release=admission.acquire('events',id);if(!release)return throttled(res);try{await resident(id);}catch(error){release();throw error;}if(session.expires<=now()){release();return json(res,401,{message:'Your practice session expired.'});}
+    if(!admission.rate('events',id))return throttled(res);const release=admission.acquire('events',id);if(!release)return throttled(res);
+    const current=await resident(id).catch(error=>{release();throw error;});
+    if(session.expires<=now()){release();return json(res,401,{message:'Your practice session expired.'});}
     res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache,no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});res.flushHeaders();
     const connection={id,res,stream:null as unknown as BoundedStream};connection.stream=new BoundedStream(res,session.expires,now,reason=>{release();connections.delete(connection);dirty=true;
     const room=residents.get(id)?.value.room;
@@ -336,7 +340,14 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      if(room==='pumpworks')interruptedFields.add(id);
      if(isLowerRoom(room))depths.leave(id);
     }
-    if(reason==='expired')metrics.sseExpired++;if(reason==='backpressure')metrics.sseBackpressure++;if(reason==='oversize')metrics.sseOversize++;});connections.add(connection);dirty=true;req.on('close',()=>connection.stream.close());res.on('error',()=>connection.stream.close());send(connection,'ready',{synthetic:true});return;
+    if(reason==='expired')metrics.sseExpired++;if(reason==='backpressure')metrics.sseBackpressure++;if(reason==='oversize')metrics.sseOversize++;});connections.add(connection);dirty=true;req.on('close',()=>connection.stream.close());res.on('error',()=>connection.stream.close());send(connection,'ready',{synthetic:true});
+    // The first-aid room has no combat tick. A reconnect starts with its current private field view.
+    if(current.value.room==='lodging')void actorWork(id,async()=>{
+     if(current.value.room!=='lodging'||!connection.stream.check())return;
+     const at=now(),run=await field.get(id,current.value,at);
+     sendFieldView(connection,field.view(id,run,at));
+    }).catch(()=>fieldFailure(id));
+    return;
    }
    if(path==='/api/town/chat'&&(req.method==='POST'||req.method==='GET')){
     if(!admission.rate('chat',id))return throttled(res);

@@ -1,3 +1,7 @@
+# November 30 — first aid across tabs
+
+Use `fix/first-aid-reconnect` for the exact integrated candidate. The updated first-aid stream and Get up request handle returning tabs and protect two residents at the same saved revision. The [first-aid handoff](handoffs/2026-11-30-dungeon-first-aid.md) records the changed protocol and test boundary. Keep saved previews and databases stopped. Collect the focused recovery case before all three final local browser groups and retain every hosted check.
+
 # November 30 — keep Bag icons visible while inspecting
 
 Use `fix/bag-preview-clearance` for the current integrated source, including the focused and full fixture safeguards. The first row of items can use clear space above the grid for previews. First-aid server behavior is locally verified through the parent, with its connected browser and the exact three-group run still to collect. Keep saved previews and databases stopped.

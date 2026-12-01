@@ -197,7 +197,10 @@ export class SharedField {
  async input(id:string,position:TownPosition,input:SharedFieldInput,now:number,connected:boolean):Promise<SharedFieldReply>{
   const run=connected&&position.room==='pumpworks'?await this.tick(id,position,now):await this.get(id,position,now);
   const reply=(ok:boolean,message:string,replayed?:true):SharedFieldReply=>({ok,message,...(replayed?{replayed}:{}),view:this.view(id,run,now)});
-  const receipt={id:input.id,request:JSON.stringify(input)};
+  // Wake receipts are already scoped to the owner. Keep their original stored shape.
+  const requestBody=input.kind==='station'&&input.action==='wake'?
+   {id:input.id,revision:input.revision,kind:input.kind,action:input.action}:input;
+  const receipt={id:input.id,request:JSON.stringify(requestBody)};
   const known=run.record.receipts.find(saved=>saved.id===receipt.id);
   if(known)return known.request===receipt.request?reply(true,known.message,true):reply(false,'That request ID belongs to another field action.');
   const last=run.lastIntent;

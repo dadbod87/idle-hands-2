@@ -192,7 +192,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(remote){
    const view=remote.view();
    if(!view||!remote.ready()||token()!==expected)return 'Check the confirmed field record and try again.';
-   return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action},present);
+   return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action,
+    ...(action==='wake'?{expectedPlayerId:view.playerId}:{})},present);
   }
   record=readPumpworks(storage);
   if(!record.ok){host.feedback(record.message);return record.message;}

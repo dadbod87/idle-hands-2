@@ -11,7 +11,7 @@ import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
 import type {LowerView} from '../src/game/lower-pumpworks.ts';
 import {RECIPIENT_IDS} from '../src/game/commission.ts';
-import {LANDING_BENCH,LOWER_ROOMS,START} from '../src/game/lower-pumpworks-room.ts';
+import {LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
 import {freshPumpworks,smithingRank} from '../src/game/pumpworks.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_SAFE_BENCH,PRACTICE_BELL} from '../src/game/pumpworks-room.ts';
@@ -636,13 +636,17 @@ test('Training earns one point per saved milestone and changes both field health
    assert.equal(events.status,200);
    const state=async()=>((await (await send('depths')).json()).view as LowerView);
    let lowerFight=await state();
-   for(let i=0;i<110&&lowerFight.room!==LOWER_ROOMS[0];i++){
+   for(let i=0;i<110&&lowerFight.room!==null;i++){
     now+=100;
     lowerFight=await state();
    }
-   assert.equal(lowerFight.room,LOWER_ROOMS[0]);
-   assert.deepEqual((await store.snapshot(resident.id)).position,{room:LOWER_ROOMS[0],position:START});
+   assert.equal(lowerFight.room,null);
+   assert.deepEqual((await store.snapshot(resident.id)).position,FIRST_AID_CHECKPOINT);
    assert.equal(lowerFight.progress.health,9);
+   const awaitingWake=await field();
+   assert.equal(awaitingWake.health,0);
+   assert.equal(awaitingWake.recovering,true);
+   assert.equal((await request(intent('wake',awaitingWake.revision))).view.state.health,9);
   }finally{descent.abort();}
   await start(workshopBench);
   assert.equal((await request(intent('untrain-dexterity',(await field()).revision))).ok,true);

@@ -7,6 +7,7 @@ import {TILE, type Point} from '../game/world.ts';
 const outline=0x2e3b33;
 const stone={safe:0x998668,work:0xa38a62,water:0x56807a,danger:0x906d5a};
 const pixel=(n:number)=>(n+.5)*TILE;
+type ChestAppearance='closed'|'locked'|'open';
 type FoeArt={ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;appearance?:string};
 
 function hardware(brush:Phaser.GameObjects.Graphics,x:number,y:number,w:number,h:number,fill:number){
@@ -19,7 +20,7 @@ export class LowerWorksArt {
   private readonly ward:Phaser.GameObjects.Graphics;
   private readonly cue:Phaser.GameObjects.Graphics;
   private readonly foes=new Map<LowerEnemyId,FoeArt>();
-  private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;claimed:boolean|null}>=[];
+  private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;appearance:ChestAppearance|null}>=[];
   private lastView:LowerView|null=null;
   private bellLabel?:Phaser.GameObjects.Text;
   private tray?:{label:Phaser.GameObjects.Text;part:Phaser.GameObjects.Graphics};
@@ -61,7 +62,7 @@ export class LowerWorksArt {
         marker.id==='kiln-chest'||marker.id==='archive-chest'?marker.id:null;
       if(claim)this.chests.push({
         kind:claim,point:marker.point,ink:scene.add.graphics(),label:this.label(x,y+17,LOWER_LOOT[claim].name).setVisible(false),
-        claimed:null,
+        appearance:null,
       });
     }
     if(room===LOWER_ROOMS[0]){
@@ -167,7 +168,7 @@ export class LowerWorksArt {
     }
   }
   chestLabels(){
-    return this.chests.flatMap(({label})=>label.visible?[{text:label.text,bounds:label.getBounds()}]:[]);
+    return this.chests.flatMap(({label,appearance})=>label.visible?[{text:label.text,appearance,bounds:label.getBounds()}]:[]);
   }
   private positionLandmarkLabel(label:Phaser.GameObjects.Text,point:Point,feet:Point,belowOffset:number){
     const camera=this.scene.cameras.main,frame=camera.worldView,margin=6/camera.zoom;
@@ -185,21 +186,45 @@ export class LowerWorksArt {
   private drawChests(view:LowerView|null,feet:Point){
     for(const chest of this.chests){
       const loot=LOWER_LOOT[chest.kind];
-      const claimed=!!view?.progress[loot.field];
-      const locked=loot.guard&&!view?.progress[loot.guard];
-      const x=pixel(chest.point.x),y=pixel(chest.point.y);
-      const label=loot.name+(locked?' · locked':'');
-      const textChanged=chest.label.text!==label;
-      if(textChanged)chest.label.setText(label);
+      const appearance=view?.progress[loot.field]?'open':loot.guard&&!view?.progress[loot.guard]?'locked':'closed';
+      const suffix=appearance==='open'?' · empty':appearance==='locked'?' · locked':'';
+      const label=loot.name+suffix;
+      if(chest.label.text!==label)chest.label.setText(label);
       this.positionLandmarkLabel(chest.label,chest.point,feet,17);
-      if(chest.claimed===claimed&&!textChanged)continue;
-      chest.claimed=claimed;
-      const ink=chest.ink.clear().setDepth(y);
+      if(chest.appearance===appearance)continue;
+      chest.appearance=appearance;
+      const x=pixel(chest.point.x),y=pixel(chest.point.y);
       const width=chest.kind==='collector-reward'?54:44;
-      hardware(ink,x-width/2,y-25,width,26,claimed?0x786952:chest.kind==='collector-reward'?0x996448:0xb28350);
-      ink.fillStyle(outline,1).fillRect(x-width/2,y-15,width,4);
-      if(claimed)ink.fillStyle(0x524936,1).fillRect(x-width/2+5,y-26,width-10,11);
-      ink.fillStyle(locked?0xbcaa89:0xf4cc83,1).fillRect(x-4,y-17,8,9);
+      const wood=chest.kind==='collector-reward'?0x996448:0xb28350;
+      const edge=x-width/2;
+      const ink=chest.ink.clear().setDepth(y);
+      ink.fillStyle(outline,.26).fillEllipse(x,y+3,width+16,13);
+      if(appearance==='open'){
+        // The raised lid, visible interior and lowered front make the empty shape distinct.
+        hardware(ink,edge+2,y-45,width-4,19,wood);
+        ink.fillStyle(0x604835,1).fillRoundedRect(edge+6,y-42,width-12,12,2);
+        ink.fillStyle(0xd2a276,1).fillRect(edge+8,y-40,width-16,2);
+        hardware(ink,edge,y-26,width,26,wood);
+        ink.fillStyle(0x3e352b,1).fillRoundedRect(edge+3,y-24,width-6,11,2);
+        ink.fillStyle(0xd2a276,1).fillRect(edge+2,y-13,width-4,3);
+        ink.fillStyle(outline,1).fillRect(x-4,y-12,8,7);
+        ink.fillStyle(0xbda16d,1).fillRect(x-3,y-11,6,4);
+        continue;
+      }
+      hardware(ink,edge,y-25,width,26,wood);
+      ink.fillStyle(0xd1a579,1).fillRect(edge+4,y-22,width-8,4);
+      ink.fillStyle(outline,1).fillRect(edge,y-15,width,3);
+      ink.fillStyle(0x654c39,1).fillRect(edge+4,y-25,3,26).fillRect(edge+width-7,y-25,3,26);
+      if(appearance==='locked'){
+        ink.lineStyle(5,outline,1).strokeCircle(x,y-19,5);
+        ink.lineStyle(2,0xc4c7b4,1).strokeCircle(x,y-19,5);
+        ink.fillStyle(outline,1).fillRoundedRect(x-7,y-17,14,13,2);
+        ink.fillStyle(0xc4c7b4,1).fillRoundedRect(x-5,y-15,10,9,2);
+        ink.fillStyle(outline,1).fillCircle(x,y-11,1.5);
+      }else{
+        ink.fillStyle(outline,1).fillRoundedRect(x-5,y-18,10,11,2);
+        ink.fillStyle(0xf4cc83,1).fillRoundedRect(x-3,y-17,6,8,1);
+      }
     }
   }
   private drawMite(art:FoeArt,feet:Point,engaged:boolean,opening:boolean){

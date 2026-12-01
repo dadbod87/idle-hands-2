@@ -11,11 +11,12 @@ type Pilot={
   screenPoint(x:number,y:number):Point;
   metrics():{visual:{
     camera:{zoom:number;worldView:{x:number;y:number;width:number;height:number}};
-    depthsChestLabels:{text:string;bounds:{x:number;y:number;width:number;height:number}}[];
+    depthsChestLabels:{text:string;appearance:'closed'|'locked'|'open'|null;bounds:{x:number;y:number;width:number;height:number}}[];
   }};
 };
 const read=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.snapshot());
 const view=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths());
+const chestLabels=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsChestLabels);
 
 for(const device of [
   {name:'desktop',width:1440,height:900,touch:false,resident:'Hazel'},
@@ -75,6 +76,7 @@ for(const device of [
       if(device.touch)await stores.tap();
       else{await stores.focus();await page.keyboard.press('Enter');}
       await expect.poll(async()=>(await read(page))?.nearby,{timeout:24000}).toBe('depths-tool-chest');
+      await expect.poll(()=>chestLabels(page)).toContainEqual(expect.objectContaining({text:'Stores chest',appearance:'closed'}));
       await screenshot('stores');
       const claimed=page.waitForResponse(response=>response.url().endsWith('/api/town/depths')&&response.request().method()==='POST');
       await act('Open Stores chest');
@@ -82,6 +84,8 @@ for(const device of [
       await expect(page.locator('#feedback')).toContainText('2 Scrap added to Bag');
       await expect(button('Stores chest collected')).toBeDisabled();
       await expect.poll(async()=>(await view(page))?.progress.toolClaim).toEqual(expect.any(String));
+      await expect.poll(()=>chestLabels(page)).toContainEqual(expect.objectContaining({text:'Stores chest · empty',appearance:'open'}));
+      await screenshot('stores-collected');
 
       // Use Places to get near the gallery and use ordinary world tap for the encounter.
       await go('depths-gallery');
@@ -339,7 +343,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect.poll(async()=>page.evaluate(()=>{
       const visual=(window as Window&{__pilot?:Pilot}).__pilot!.metrics().visual;
       const frame=visual.camera.worldView;
-      const name=visual.depthsChestLabels.find(label=>label.text==='Archive chest · locked');
+      const name=visual.depthsChestLabels.find(label=>label.text==='Archive chest · locked'&&label.appearance==='locked');
       if(!name)return false;
       const {x,y,width,height}=name.bounds;
       return x>=frame.x&&y>=frame.y&&x+width<=frame.x+frame.width&&y+height<=frame.y+frame.height;

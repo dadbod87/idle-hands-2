@@ -1,3 +1,7 @@
+# November 30 — Hidden Valley music
+
+Use `feat/hidden-valley-score` for the combined Bag follow-ups and the [original Hidden Valley score](handoffs/2026-11-30-hidden-valley-score.md). The regional browser check passed in Chromium and WebKit against a fictional local practice resident. Preserve the full exact local and hosted gates. Keep saved previews and databases stopped.
+
 # November 30 — readable Bag previews
 
 Use `fix/bag-preview-hover` for the focused Bag follow-up to the combined dungeon chest candidate. The player can move the pointer from an item onto its preview, leave to dismiss it, and use the same tap and keyboard paths. Batch this branch with the next exact local and hosted validation after the chest candidate’s full checks. See the [Bag handoff](handoffs/2026-11-30-tactile-bag.md).

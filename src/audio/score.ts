@@ -1,7 +1,7 @@
 import type { Point, Room } from '../game/world.ts';
 
 export const SCORE_RATE = 22050;
-export const SCORE_FRAMES = { town: 569230, woodland: 667915, home: 649049, orchard: 480060, lodging: 593460, mossbank: 481091, pumpworks: 588000 } as const;
+export const SCORE_FRAMES = { town: 569230, woodland: 667915, home: 649049, orchard: 480060, lodging: 593460, mossbank: 481091, pumpworks: 588000, 'hidden-valley': 423360 } as const;
 export type PlaceScore = keyof typeof SCORE_FRAMES;
 export const SCORE_NAMES: Record<PlaceScore, string> = {
   town: 'Business as unusual',
@@ -11,12 +11,13 @@ export const SCORE_NAMES: Record<PlaceScore, string> = {
   lodging: 'The second blanket',
   mossbank: 'The grain runs downstream',
   pumpworks: 'Pressure within reason',
+  'hidden-valley': 'Minutes from the orchard',
 };
 
 export function scoreForRoom(room: Room): PlaceScore {
   if (room === 'lodging') return 'lodging';
   if (room === 'pumpworks-depths' || room === 'pumpworks-sluice') return 'pumpworks';
-  if (room === 'mossbank' || room === 'pumpworks') return room;
+  if (room === 'mossbank' || room === 'pumpworks' || room === 'hidden-valley') return room;
   if (room === 'trail' || room === 'glasshouse') return 'woodland';
   if (room === 'home' || room === 'home-expanded') return 'home';
   return 'town';

@@ -4,8 +4,8 @@ import {renderRegionalScore} from '../src/audio/regional-score.ts';
 import {SCORE_FRAMES,scoreForRoom} from '../src/audio/score.ts';
 import {audioMetrics} from '../src/design/audio-sketch.ts';
 
-test('Mossbank and the Pumpworks have distinct, quiet original loops',()=>{
- for(const place of ['mossbank','pumpworks'] as const){
+test('Regional scores are distinct, quiet original loops',()=>{
+ for(const place of ['mossbank','pumpworks','hidden-valley'] as const){
   const samples=renderRegionalScore(place);
   const metrics=audioMetrics(samples);
   assert.equal(scoreForRoom(place),place);

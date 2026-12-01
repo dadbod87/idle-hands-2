@@ -1,4 +1,4 @@
-import {renderRegionalScore} from './regional-score.ts';
+import {isRegionalScore,renderRegionalScore} from './regional-score.ts';
 import { renderLodgingScore } from './lodging-score.ts';
 import {renderOrchardScore} from './orchard-score.ts';
 import { AUDIO_RATE, audioMetrics, renderTheme } from '../design/audio-sketch.ts';
@@ -18,7 +18,7 @@ worker.onmessage = ({ data }) => {
   try {
     const samples = data === 'orchard' ? renderOrchardScore()
       : data === 'lodging' ? renderLodgingScore()
-      : data === 'mossbank' || data === 'pumpworks' ? renderRegionalScore(data)
+      : isRegionalScore(data) ? renderRegionalScore(data)
       : renderTheme(data);
     audioMetrics(samples);
     if (AUDIO_RATE !== SCORE_RATE || samples.length !== SCORE_FRAMES[data]) {

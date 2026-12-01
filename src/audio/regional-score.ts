@@ -2,8 +2,6 @@ import {renderAccent} from '../design/audio-sketch.ts';
 import {addPluck} from './pluck.ts';
 import {SCORE_FRAMES,SCORE_RATE} from './score.ts';
 
-type RegionalScore='mossbank'|'pumpworks';
-
 const mossbank=[
  {root:50,notes:[[69,.35],[72,1.15],[74,2]]},
  {root:48,notes:[[67,0],[69,1.6]]},
@@ -26,14 +24,34 @@ const pumpworks=[
  {root:45,notes:[[57,1.4]]},
 ] as const;
 
+// An original 6/8 phrase with space between the two pulses of each bar.
+const hiddenValley=[
+ {root:50,notes:[[74,.6],[78,2.1],[81,3.3]]},
+ {root:45,notes:[[76,.6],[81,2.1],[83,3.6],[81,4.9]]},
+ {root:47,notes:[[78,.6],[74,2.2],[76,3.4]]},
+ {root:43,notes:[[74,1],[71,3.2]]},
+ {root:50,notes:[[74,.6],[78,2.1],[86,3.3]]},
+ {root:43,notes:[[83,.6],[81,2.1],[79,3.4]]},
+ {root:45,notes:[[76,.6],[74,2.2],[73,3.6],[76,4.8]]},
+ {root:50,notes:[[78,.6],[76,2.1],[74,3.3]]},
+] as const;
+
+const regions={
+ mossbank:{bars:mossbank,beats:3,bpm:66,accent:'gather',pitch:74,voiceSeconds:.145,gain:[.54,.25,.62]},
+ pumpworks:{bars:pumpworks,beats:4,bpm:72,accent:'return',pitch:67,voiceSeconds:.11,gain:[.49,.21,.42]},
+ 'hidden-valley':{bars:hiddenValley,beats:6,bpm:150,accent:'gather',pitch:74,voiceSeconds:.17,gain:[.48,.22,.43]},
+} as const;
+type RegionalScore=keyof typeof regions;
+
+export function isRegionalScore(score:string):score is RegionalScore {
+ return Object.hasOwn(regions,score);
+}
+
 export function renderRegionalScore(score:RegionalScore){
- const sawmill=score==='mossbank';
- const bars=sawmill?mossbank:pumpworks;
- const beats=sawmill?3:4;
- const beat=60/(sawmill?66:72);
- const source=renderAccent(sawmill?'gather':'return');
- const samplePitch=sawmill?74:67;
- const voice=source.subarray(0,Math.floor(SCORE_RATE*(sawmill?.145:.11)));
+ const {bars,beats,bpm,accent,pitch:samplePitch,voiceSeconds,gain:[rootGain,octaveGain,melodyGain]}=regions[score];
+ const beat=60/bpm;
+ const source=renderAccent(accent);
+ const voice=source.subarray(0,Math.floor(SCORE_RATE*voiceSeconds));
  const release=Math.ceil(SCORE_RATE*.035);
  const phrase=new Float32Array(SCORE_FRAMES[score]);
  const add=(pitch:number,at:number,gain:number)=>{
@@ -41,9 +59,9 @@ export function renderRegionalScore(score:RegionalScore){
  };
  for(const [index,bar] of bars.entries()){
   const start=index*beats;
-  add(bar.root,start,sawmill?.54:.49);
-  add(bar.root+12,start+beats/2,sawmill?.25:.21);
-  for(const [pitch,time] of bar.notes)add(pitch,start+time,sawmill?.62:.42);
+  add(bar.root,start,rootGain);
+  add(bar.root+12,start+beats/2,octaveGain);
+  for(const [pitch,time] of bar.notes)add(pitch,start+time,melodyGain);
  }
  return phrase;
 }

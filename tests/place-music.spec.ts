@@ -1,5 +1,7 @@
-import {SCORE_FRAMES,SCORE_NAMES} from '../src/audio/score.ts';
+import {SCORE_FRAMES,SCORE_NAMES,scoreForRoom} from '../src/audio/score.ts';
 import {MOSSBANK_FRONT} from '../src/game/mossbank-room.ts';
+import {MOSSBANK_VALLEY_FRONT} from '../src/game/hidden-valley-room.ts';
+import {MOSSBANK_KEY} from '../src/game/mossbank.ts';
 import {PUMPWORKS_FRONT} from '../src/game/pumpworks-room.ts';
 import {createWorkshop} from '../src/game/live-workshop.ts';
 import { test, expect, type Page } from '@playwright/test';
@@ -648,11 +650,12 @@ test('short landscape puts the same Sound control beside the field guide and cle
 });
 
 
-test('regional music is opt-in, follows real entries, and restores the cached town theme',async({browser})=>{
+test('regional music is opt-in, follows real entries, and restores the cached previous theme',async({browser})=>{
  test.setTimeout(80000);
  const places=[
-  {room:'mossbank',front:MOSSBANK_FRONT,enter:'Enter Mossbank',exit:'mossbank-return'},
-  {room:'pumpworks',front:PUMPWORKS_FRONT,enter:'Enter the Pumpworks',exit:'pumpworks-exit'},
+  {room:'mossbank',from:'square',front:MOSSBANK_FRONT,enter:'Enter Mossbank',exit:'mossbank-return'},
+  {room:'pumpworks',from:'square',front:PUMPWORKS_FRONT,enter:'Enter the Pumpworks',exit:'pumpworks-exit'},
+  {room:'hidden-valley',from:'mossbank',front:MOSSBANK_VALLEY_FRONT,enter:'Enter Hidden Valley',exit:'valley-mossbank-road'},
  ] as const;
  for(const place of places){
   const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
@@ -661,11 +664,13 @@ test('regional music is opt-in, follows real entries, and restores the cached to
   page.on('pageerror',error=>errors.push(error.message));
   try{
    await instrument(page);
-   await page.addInitScript(front=>{
+   const previousScore=scoreForRoom(place.from);
+   await page.addInitScript(({from,front,key})=>{
     if(!localStorage.getItem('ih2:pilot-position:v1')){
-     localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:front}));
+     localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:from,position:front}));
+     if(from==='mossbank')localStorage.setItem(key,JSON.stringify({version:1,joined:true,windrow:true,flume:true,finished:true}));
     }
-   },place.front);
+   },{from:place.from,front:place.front,key:MOSSBANK_KEY});
    await ready(page);
    const button=(name:string)=>page.getByRole('button',{name,exact:true});
    const sound=button('Sound settings'),status=page.locator('.place-music-controls').getByRole('status');
@@ -673,7 +678,7 @@ test('regional music is opt-in, follows real entries, and restores the cached to
    await expect(status).toHaveText('Music is off.');
    expect(await evidence(page)).toMatchObject({contexts:0,workers:0,starts:0});
    await button('Play music').tap();
-   await expect(status).toHaveText('Playing · '+SCORE_NAMES.town);
+   await expect(status).toHaveText('Playing · '+SCORE_NAMES[previousScore]);
    await button('Close panel').tap();
    await button(place.enter).tap();
    await expect(page.locator('#location')).toHaveAttribute('data-room',place.room);
@@ -684,11 +689,11 @@ test('regional music is opt-in, follows real entries, and restores the cached to
    await page.screenshot({path:output+'/'+place.room+'-regional-phone.png'});
    await button('Close panel').tap();
    await button('Places').tap();
-   await page.locator('[data-destination="'+place.exit+'"]').tap();
+   await (await revealPlace(page,'[data-destination="'+place.exit+'"]')).tap();
    await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe(place.exit);
    await page.locator('#interact').tap();
-   await expect(page.locator('#location')).toHaveAttribute('data-room','square');
-   await expect.poll(async()=>(await evidence(page)).frames).toBe(SCORE_FRAMES.town+176400);
+   await expect(page.locator('#location')).toHaveAttribute('data-room',place.from);
+   await expect.poll(async()=>(await evidence(page)).frames).toBe(SCORE_FRAMES[previousScore]+176400);
    expect(await evidence(page)).toMatchObject({contexts:1,workers:2,starts:3,effects:[]});
    expect(errors).toEqual([]);
   }finally{await context.close();}

@@ -23,7 +23,7 @@ import {FieldStore} from './field-store.ts';
 import {fieldMaterialCost,equippedArmor,type PumpworksState} from '../src/game/pumpworks.ts';
 import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
-import {sharedFieldInputSchema,type FieldRecoveryCheckpoint,type SharedFieldView} from '../src/game/shared-field.ts';
+import {FIRST_AID_CHECKPOINT,sharedFieldInputSchema,type FieldRecoveryCheckpoint,type SharedFieldView} from '../src/game/shared-field.ts';
 import {GlasshouseClosed,MossbankClosed,HiddenValleyClosed,TownStore,isHome,canonicalHomePosition,type TownPlot,type TownSnapshot,type TownPosition} from './live-store.ts';
 import {canStand,clearSegment,routeTo,SHARED_FIRST_AID_STOPS,worlds} from '../src/game/world.ts';
 const DEFAULT_FIXTURES=[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'}];
@@ -148,12 +148,13 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  function fieldConnected(id:string){
   return [...connections].some(connection=>connection.id===id&&connection.stream.expires>now());
  }
- function fieldPosition(current:Resident,checkpoint:FieldRecoveryCheckpoint|null){
-  if(!checkpoint||current.value.room!=='pumpworks'&&current.value.room!=='lodging')return false;
-  const {room,position}=checkpoint;
+ function applyPositionCheckpoint(current:Resident,{room,position}:TownPosition){
   if(room===current.value.room&&Math.hypot(position.x-current.value.position.x,position.y-current.value.position.y)<.001)return false;
   current.value={room,position};current.credit=1;current.at=now();dirty=true;metrics.positionCheckpoints++;
   return true;
+ }
+ function fieldPosition(current:Resident,checkpoint:FieldRecoveryCheckpoint|null){
+  return !!checkpoint&&(current.value.room==='pumpworks'||current.value.room==='lodging')&&applyPositionCheckpoint(current,checkpoint);
  }
  function publishFieldOutfit(current:Resident,state:PumpworksState){
   const armor=equippedArmor(state)??undefined;
@@ -177,11 +178,14 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  }
  function moveToDepthsLanding(id:string,current:Resident,view:LowerView){
   if(!view.returnTo||!view.room||!isLowerRoom(current.value.room))return false;
-  const point=view.returnTo;
   depths.confirmLanding(id);
-  if(current.value.room===view.room&&Math.hypot(point.x-current.value.position.x,point.y-current.value.position.y)<.001)return false;
-  current.value={room:view.room,position:point};current.credit=1;current.at=now();dirty=true;metrics.positionCheckpoints++;
-  return true;
+  return applyPositionCheckpoint(current,{room:view.room,position:view.returnTo});
+ }
+ async function moveToDepthsFirstAid(id:string,current:Resident,at:number){
+  applyPositionCheckpoint(current,FIRST_AID_CHECKPOINT);
+  depths.leave(id);
+  const recovering=await field.get(id,current.value,at);
+  sendField(id,field.view(id,recovering,at));
  }
  function fieldFailure(id:string){field.invalidate(id);metrics.fieldErrors++;}
  async function settleFieldInterruption(id:string){
@@ -198,6 +202,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     void actorWork(id,async()=>{
      if(!fieldConnected(id))return;
      const at=now(),outing=await depths.tick(id,current.value,at);
+     if(outing.firstAid){await moveToDepthsFirstAid(id,current,at);return;}
      if(depths.due(outing,at)){
       const view=depths.view(id,outing,current.value.position,at);
       moveToDepthsLanding(id,current,view);
@@ -258,6 +263,10 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
       const outing=connected&&isLowerRoom(current.value.room)
        ?await depths.tick(id,current.value,at):await depths.get(id,current.value,at);
       const view=depths.view(id,outing,current.value.position,at);
+      if(outing.firstAid){
+       await moveToDepthsFirstAid(id,current,at);
+       if(intent)return json(res,200,{ok:false,message:'First aid brought you to town. Get up when ready.',view});
+      }
       if(moveToDepthsLanding(id,current,view)){
        sendDepths(id,view);
        if(intent)return json(res,200,{ok:false,message:'Back at the landing. Take a breath before heading down again.',view});
@@ -399,6 +408,11 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     if(isLowerRoom(current.value.room)&&fieldConnected(id)){
      const at=now(),outing=await depths.tick(id,current.value,at);
      const view=depths.view(id,outing,current.value.position,at);
+     if(outing.firstAid){
+      await moveToDepthsFirstAid(id,current,at);
+      metrics.movementRejected++;
+      return json(res,409,{message:'Get up and recover before walking.',position:current.value});
+     }
      if(moveToDepthsLanding(id,current,view)){
       sendDepths(id,view);metrics.movementRejected++;
       return json(res,409,{message:'Back at the landing.',position:current.value});

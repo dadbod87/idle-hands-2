@@ -1,10 +1,10 @@
-import {WARD_PREVENTION} from '../src/game/adventurer-attributes.ts';
+import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
 import type {Pool,PoolClient} from 'pg';
 import {RESOURCE_IDS, STORAGE_LIMIT, isCurrentWorkshop, loadWorkshop} from '../src/game/live-workshop.ts';
 import {orchardAction} from '../src/game/orchard.ts';
 import {COLLECTOR_SALVAGE, freshLowerProgress, lowerProgressSchema, LOWER_LOOT, type LowerClaim, type LowerProgress} from '../src/game/lower-pumpworks.ts';
 import type {FieldWeapon} from '../src/game/field-weapons.ts';
-import {applyDungeonArmorHit,consumeDungeonOatcake,recordDungeonPractice} from './field-store.ts';
+import {applyDungeonContact,consumeDungeonOatcake,recordDungeonPractice} from './field-store.ts';
 import type {LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import type {TownPosition} from './live-store.ts';
 import {orchardSnapshot} from './orchard-command.ts';
@@ -48,18 +48,17 @@ export class LowerWorksStore {
         const {rows}=await client.query('select position from ih2.players where id=$1 for update',[playerId]);
         if(rows[0]?.position?.room!==position.room)throw new Error('The resident already left the dungeon room.');
       }
-      const protection=await applyDungeonArmorHit(client,playerId,baseDamage);
-      const damage=Math.max(0,protection.damage-(warded?WARD_PREVENTION:0));
-      const defeated=before.health<=damage;
-      const health=defeated?maxHealth:before.health-damage;
+      const contact=await applyDungeonContact(client,playerId,baseDamage,before.health,warded);
+      const defeated=before.health<=contact.damage;
+      const health=defeated?maxHealth:before.health-contact.damage;
       const progress=lowerProgressSchema.parse({...before,health,revision:before.revision+1});
       await this.saveProgress(client,playerId,before,progress);
       if(defeated){
-        const moved=await client.query('update ih2.players set position=$2,updated_at=now() where id=$1',[playerId,landing]);
+        const moved=await client.query('update ih2.players set position=$2,updated_at=now() where id=$1',[playerId,contact.firstAid?FIRST_AID_CHECKPOINT:landing]);
         if(moved.rowCount!==1)throw new Error('Missing resident checkpoint.');
       }
       await client.query('commit');
-      return {progress,defeated,...protection,damage};
+      return {progress,defeated,...contact};
     }catch(error){
       await client.query('rollback');
       throw error;

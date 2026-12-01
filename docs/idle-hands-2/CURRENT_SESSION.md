@@ -1,3 +1,7 @@
+# November 30 — dungeon first aid
+
+Use `feat/dungeon-first-aid` for the new [Lower Pumpworks recovery loop](handoffs/2026-11-30-dungeon-first-aid.md). The previous complete browser candidate runs on `feat/readable-dungeon-chests`. Keep the saved previews and databases stopped. The first-aid branch needs both its focused connected checks and the exact integrated local and hosted gates.
+
 # November 30 — Hidden Valley music
 
 Use `feat/hidden-valley-score` for the combined Bag follow-ups and the [original Hidden Valley score](handoffs/2026-11-30-hidden-valley-score.md). The regional browser check passed in Chromium and WebKit against a fictional local practice resident. Preserve the full exact local and hosted gates. Keep saved previews and databases stopped.

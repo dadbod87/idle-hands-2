@@ -11,11 +11,12 @@ import {LowerWorksStore} from '../server/lower-pumpworks-store.ts';
 import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LOWER_ROOMS, LOWER_START, START, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
 import {COLLECTOR_SALVAGE, collectorSalvageRemaining, freshLowerProgress, LOWER_ENEMIES, LOWER_LOOT, ORCHARD_SNACK_RECOVERY_MS, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {freshPumpworks, MAX_FIELD_REVISION} from '../src/game/pumpworks.ts';
+import {FIRST_AID_CHECKPOINT,type SharedFieldView} from '../src/game/shared-field.ts';
 import {newOrchard} from '../src/game/orchard.ts';
 import type {SnackAction} from '../src/game/snack-shelf.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {STORAGE_LIMIT} from '../src/game/live-workshop.ts';
-import {routeTo, worlds, type Point} from '../src/game/world.ts';
+import {routeTo, SHARED_FIRST_AID_STOPS, worlds, type Point} from '../src/game/world.ts';
 
 const target=process.env.IH2_TEST_DATABASE_URL;
 const nativeData=process.env.IH2_GLASSHOUSE_TEMP_DATA;
@@ -38,6 +39,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
   const fieldStore=new FieldStore(pool);
   const streams:AbortController[]=[];
   const cookies=new Map<string,string>();
+  const firstAidFrames=new Map<string,SharedFieldView[]>();
   const positions=new Map<string,TownPosition>();
   const hazel=residents[0]!.id,birch=residents[1]!.id;
 
@@ -57,6 +59,8 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     const response=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookies.get(id)!},signal:stream.signal});
     assert.equal(response.status,200);
     const inbox:LowerView[]=[];
+    const fieldInbox:SharedFieldView[]=[];
+    firstAidFrames.set(id,fieldInbox);
     void (async()=>{
       const decoder=new TextDecoder();
       let pending='';
@@ -67,6 +71,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
           const frame=pending.slice(0,edge);
           pending=pending.slice(edge+2);
           if(frame.startsWith('event: depths\n'))inbox.push(JSON.parse(frame.split('\ndata: ')[1]!));
+          if(frame.startsWith('event: field\n'))fieldInbox.push(JSON.parse(frame.split('\ndata: ')[1]!));
         }
       }
     })().catch(()=>{});
@@ -446,19 +451,25 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     await walk(birch,bossChest.point);
     assert.equal((await act(birch,{kind:'rest',id:randomUUID()})).ok,false,'The resting action requires the landing bench');
     let knockedOut=await view(birch);
-    for(let attempt=0;attempt<360&&knockedOut.room!==upper;attempt++){
+    for(let attempt=0;attempt<360&&knockedOut.room!==null;attempt++){
       now+=125;
       knockedOut=await view(birch);
     }
-    assert.equal(knockedOut.room,upper,JSON.stringify(knockedOut));
-    assert.ok((knockedOut.returnTo&&distance(knockedOut.returnTo,START)<.01)||birchFrames.some(frame=>frame.room===upper&&frame.returnTo!==null));
+    assert.equal(knockedOut.room,null,JSON.stringify(knockedOut));
     assert.equal(knockedOut.progress.health,8);
     assert.equal(knockedOut.progress.collectorCleared,false);
-    assert.deepEqual((await store.snapshot(birch)).position,{room:upper,position:START});
-    positions.set(birch,{room:upper,position:START});
-    await walk(birch,LANDING_BENCH.point);
-    assert.match((await act(birch,{kind:'rest',id:randomUUID()})).message,/already full/);
-    assert.equal((await store.snapshot(birch)).workshop.inventory.scrap,STORAGE_LIMIT);
+    assert.deepEqual((await store.snapshot(birch)).position,FIRST_AID_CHECKPOINT);
+    const fieldRecovery:SharedFieldView=(await (await send(birch,'field')).json()).view;
+    assert.deepEqual(fieldRecovery.returnTo,FIRST_AID_CHECKPOINT);
+    assert.equal(fieldRecovery.state.health,0);
+    assert.equal(fieldRecovery.state.oatcake,'packed');
+    assert.equal(fieldRecovery.state.satchel,'carried');
+    assert.ok(firstAidFrames.get(birch)!.some(frame=>frame.playerId===birch&&frame.returnTo?.room==='lodging'));
+    assert.ok(firstAidFrames.get(hazel)!.every(frame=>frame.playerId===hazel));
+    const getUp={id:randomUUID(),kind:'station',action:'wake',revision:fieldRecovery.state.revision};
+    assert.equal((await send(hazel,'field',getUp)).status,409);
+    assert.equal((await move(birch,{room:'lodging',position:FIRST_AID_CHECKPOINT.position})).status,409);
+    assert.deepEqual((await store.snapshot(birch)).position,FIRST_AID_CHECKPOINT);
 
     assert.ok(hazelFrames.length>0&&hazelFrames.every(frame=>frame.playerId===hazel));
     assert.ok(birchFrames.length>0&&birchFrames.every(frame=>frame.playerId===birch));
@@ -470,6 +481,24 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal(app.metrics.depthsUpdates,quiet,'Disconnected residents get no background fight updates');
     await app.close();app=launch();base='http://127.0.0.1:'+await app.listen();
     await connect(hazel);
+    await connect(birch);
+    const resumedRecovery:SharedFieldView=(await (await send(birch,'field')).json()).view;
+    assert.notEqual(resumedRecovery.serverInstance,fieldRecovery.serverInstance);
+    assert.deepEqual(resumedRecovery.returnTo,FIRST_AID_CHECKPOINT);
+    assert.equal(resumedRecovery.state.recovering,true);
+    const wake=await send(birch,'field',getUp);
+    assert.equal(wake.status,200);
+    assert.equal((await wake.json()).view.state.recovering,false);
+    const replay=await send(birch,'field',getUp);
+    assert.equal(replay.status,200);
+    assert.equal((await replay.json()).replayed,true);
+    const exit=SHARED_FIRST_AID_STOPS.find(stop=>stop.id==='lodging-exit')!;
+    positions.set(birch,FIRST_AID_CHECKPOINT);
+    await walk(birch,exit.point);
+    const outside={room:'square',position:exit.arrival!} as const;
+    assert.equal((await move(birch,outside)).status,200);
+    assert.deepEqual((await store.snapshot(birch)).position,outside);
+    assert.equal((await store.snapshot(birch)).workshop.inventory.scrap,STORAGE_LIMIT);
     const reloaded=await view(hazel);
     assert.equal(reloaded.progress.toolClaim,replyId.id);
     assert.equal(reloaded.progress.miteCleared,true);
@@ -618,11 +647,16 @@ test('A Lower Pumpworks hit commits Health, armor condition and a defeat checkpo
   assert.deepEqual((await town.snapshot(id)).position,lower);
   const defeated=await dungeon.takeDamage(id,finalProtection.progress,3,8,lower,upper);
   assert.equal(defeated.damage,3);
-  assert.equal(defeated.changed,false);
+  assert.equal(defeated.firstAid,true);
+  assert.equal(defeated.changed,true);
   assert.equal(defeated.progress.health,8);
   assert.equal(defeated.defeated,true);
-  assert.deepEqual((await town.snapshot(id)).position,upper);
-  assert.equal((await field.read(id)).state.revision,2);
+  assert.deepEqual((await town.snapshot(id)).position,FIRST_AID_CHECKPOINT);
+  const recovery=await field.read(id);
+  assert.equal(recovery.state.revision,3);
+  assert.equal(recovery.state.health,0);
+  assert.equal(recovery.state.recovering,true);
+  assert.equal(recovery.state.satchel,'carried');
 
   const lethal={...before,revision:defeated.progress.revision,health:2};
   await town.savePosition(id,lower);
@@ -635,7 +669,10 @@ test('A Lower Pumpworks hit commits Health, armor condition and a defeat checkpo
   try{
    await assert.rejects(dungeon.takeDamage(id,lethal,3,8,lower,upper),/isolated armor checkpoint fixture failure/);
    assert.deepEqual(await dungeon.load(id),lethal);
-   assert.deepEqual((await field.read(id)).state.armorCondition,condition);
+   const unchanged=await field.read(id);
+   assert.deepEqual(unchanged.state.armorCondition,condition);
+   assert.equal(unchanged.state.recovering,false);
+   assert.equal(unchanged.state.health,8);
    assert.deepEqual((await town.snapshot(id)).position,lower);
   }finally{
    await pool.query('drop trigger qa_armor_wake_failure on ih2.players; drop function ih2.qa_armor_wake_failure()');
@@ -645,14 +682,22 @@ test('A Lower Pumpworks hit commits Health, armor condition and a defeat checkpo
   assert.equal(recovered.condition?.current,0);
   assert.equal(recovered.defeated,true);
   assert.equal(recovered.progress.health,8);
-  assert.deepEqual((await town.snapshot(id)).position,upper);
+  assert.deepEqual((await town.snapshot(id)).position,FIRST_AID_CHECKPOINT);
 
+  await town.savePosition(id,lower);
   await pool.query('update ih2.field_outings set state=$2 where player_id=$1',[id,{...gear,revision:MAX_FIELD_REVISION}]);
-  const capped=await dungeon.takeDamage(id,recovered.progress,3,8,upper,upper);
+  const capped=await dungeon.takeDamage(id,recovered.progress,3,8,lower,upper);
   assert.equal(capped.damage,2);
   assert.equal(capped.progress.health,6);
   assert.equal(capped.changed,false);
   assert.equal((await field.read(id)).state.revision,MAX_FIELD_REVISION);
+  const cappedHealth={...capped.progress,health:1};
+  await pool.query('update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1',[id,cappedHealth]);
+  const cappedDefeat=await dungeon.takeDamage(id,cappedHealth,3,8,lower,upper);
+  assert.equal(cappedDefeat.defeated,true);
+  assert.equal(cappedDefeat.firstAid,false);
+  assert.equal((await field.read(id)).state.recovering,false);
+  assert.deepEqual((await town.snapshot(id)).position,upper);
  }finally{await pool.end();}
 });
 

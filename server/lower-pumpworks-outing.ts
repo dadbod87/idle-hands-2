@@ -19,7 +19,7 @@ type Outing = {
   weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation;
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
-  impact:LowerView['impact']; returnTo:Point|null; last?:Attempt;
+  impact:LowerView['impact']; returnTo:Point|null; firstAid?:true; last?:Attempt;
   challenge:NonNullable<LowerView['collectorChallenge']>;
   bellReceipt?:{id:string;token:string};
   salvagePending?:true;
@@ -187,7 +187,10 @@ export class LowerWorksOuting {
         outing.armorCondition=hit.condition??undefined;
         if(hit.changed)this.fieldChanged(playerId);
         if(hit.defeated){
-          this.end(outing);outing.room=LOWER_ROOMS[0];outing.returnTo=START;
+          this.end(outing);
+          outing.sentAt=-Infinity;
+          if(hit.firstAid){outing.room=null;outing.firstAid=true;}
+          else{outing.room=LOWER_ROOMS[0];outing.returnTo=START;}
           return outing;
         }
         outing.impact={kind:warded?'ward':'damage',point:feet,until:now+430};

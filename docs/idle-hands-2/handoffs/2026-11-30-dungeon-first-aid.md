@@ -1,0 +1,7 @@
+# Get back up after a Lower Pumpworks defeat
+
+The fatal hit sends the resident to the workshop’s spare room. The resident gets up there and uses the usual door to return to the square outside the workshop. The prior Lower Pumpworks rules already restored Health after defeat. The same Health reset, earned claims, inventory, unspent provisions, armor wear and weapon progress persist across the move. The first-aid bed requires an explicit Get up action before walking. A failed checkpoint rolls back the hit, field record and position together. Someone else’s session cannot clear the resident’s recovery.
+
+The settlement holds the resident row before the field and lower outing rows, with one change to the field record for armor and first aid. The existing recovery message, durable bed position and owner-only field events handle the client. Older records retain their shape. An exhausted field record falls back to the existing lamplit landing so it can leave without a further field write. No migration or paid service is needed.
+
+Verify the exact branch locally, including a server restart before getting up, duplicate Get up, a second resident, a forced transaction rollback and the two browser layouts. The browser uses a fictional resident positioned at the entrance with one Health to shorten the repeatable test. The mite still deals the hit through the normal encounter. The next live playtest should observe how players find the workshop door and plan a return trip after seeing the safer route.

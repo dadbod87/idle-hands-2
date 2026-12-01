@@ -4,6 +4,8 @@ import {openBrowserDatabase} from './browser-target.ts';
 import {ORCHARD_STOPS,newOrchard} from '../src/game/orchard.ts';
 import {PUMPWORKS_DOOR,PUMPWORKS_ROOM} from '../src/game/pumpworks-room.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
+import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
+import {LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
 import {wieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {prepareTradeBrowserFixture,TRADE_BROWSER_RESIDENTS} from './trade-browser-fixture.ts';
 const {pool}=await openBrowserDatabase();
@@ -16,8 +18,9 @@ const archiveResidents=[
  {id:'depth-fixture-hemlock',name:'Hemlock',weapon:'staff'},
 ] satisfies Array<{id:string;name:string;weapon:FieldWeapon}>;
 const bladeResident={id:'depth-fixture-sedge',name:'Sedge'};
+const recoveryResident={id:'depth-fixture-tern',name:'Tern'};
 const depthResidents=[{id:'depth-fixture-hazel',name:'Hazel'},{id:'depth-fixture-birch',name:'Birch'},{id:'depth-fixture-cypress',name:'Cypress'},
- ...archiveResidents.map(({id,name})=>({id,name})),bladeResident];
+ ...archiveResidents.map(({id,name})=>({id,name})),bladeResident,recoveryResident];
 const fieldResidents=[{id:'field-tamsin',name:'Tamsin'},{id:'field-milo',name:'Milo'}];
 const app=createTownServer({pool,secret:'isolated-browser-fixture-signing-key-040',port:4197,fixtureResidents:[...depthResidents,...TRADE_BROWSER_RESIDENTS,...fieldResidents,...orchardResidents,...parcelResidents,{id:'outing-walker',name:'Wren'},{id:'craft-maker',name:'Ivy'},{id:'receipt-maker',name:'Mira'},{id:'receipt-other',name:'Sol'},{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},{id:'pine-maker',name:'Ember'},{id:'pine-visitor',name:'Finch'},{id:'clarity-gardener',name:'Rowan'},{id:'post-maker',name:'Jules'},{id:'post-visitor',name:'Kit'},{id:'box-owner',name:'Robin'},{id:'box-visitor',name:'Vale'},{id:'workroom-owner',name:'Lark'},{id:'workroom-visitor',name:'Moss'}]});
 for(const[id,name]of [['aster','Aster'],['bea','Bea'],['casey','Casey']]){const snapshot=await app.store.ensurePlayer(id,name);const state=snapshot.workshop;state.bridgeKits=48;state.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,state]);}
@@ -45,6 +48,10 @@ const surveyLocker=PUMPWORKS_ROOM.stops.find(stop=>stop.id==='pumpworks-locker')
 await app.store.savePosition(bladeResident.id,{room:'pumpworks',position:surveyLocker.point});
 await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
  bladeResident.id,{...freshPumpworks(),rod:'equipped',oatcake:'packed',satchel:'carried',cleared:true,reported:true},
+]);
+await app.store.savePosition(recoveryResident.id,{room:LOWER_ROOMS[0],position:LANDING_BENCH.point});
+await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[
+ recoveryResident.id,{...freshLowerProgress(),revision:1,health:1},
 ]);
 await prepareTradeBrowserFixture(pool,app.store,Date.now());
 await app.listen();console.log('Browser-only synthetic fixtures ready: Aster/Bea/Casey start with48 bridge kits and2 planters; Drew is created on login with ordinary zero-progress defaults. Not a live economy.');

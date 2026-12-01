@@ -3,7 +3,9 @@ import {expect, test, type Page} from '@playwright/test';
 import type {LowerView} from '../src/game/lower-pumpworks.ts';
 import {COLLECTOR_SALVAGE_TRAY} from '../src/game/lower-pumpworks-room.ts';
 import {miteOrigin} from '../src/game/lower-pumpworks.ts';
-import type {Point} from '../src/game/world.ts';
+import {WORKSHOP_FRONT,type Point} from '../src/game/world.ts';
+import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
+import {revealPlace} from './helpers/places.ts';
 
 type Pilot={
   sharedDepths():LowerView|null;
@@ -688,4 +690,44 @@ test('A pending rematch salvage part has a direct touch pickup and a saved coold
     await touch.close();
     await desktop.close();
   }
+});
+
+test('Dungeon first aid persists across reload and returns the resident through the real door',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const page=await context.newPage();
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ try{
+  await page.goto('/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Tern').tap();
+  const location=page.locator('#location');
+  await expect(location).toHaveAttribute('data-room','pumpworks-depths');
+  await expect.poll(async()=>(await view(page))?.progress.health).toBe(1);
+  await button('Places').tap();
+  await (await revealPlace(page,'[data-destination=depths-gallery]')).tap();
+  await expect.poll(async()=>(await read(page))?.nearby,{timeout:25000}).toBe('depths-gallery');
+  const point=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),
+   {x:miteOrigin.x-3.1,y:miteOrigin.y+.25});
+  await page.locator('canvas').tap({position:point});
+  await expect(location).toHaveAttribute('data-room','lodging',{timeout:15000});
+  const recover=button('Get up and recover');
+  await expect(recover).toBeEnabled();
+  expect((await read(page))?.position).toEqual(FIRST_AID_CHECKPOINT.position);
+  await page.reload();
+  await expect(location).toHaveAttribute('data-room','lodging');
+  await expect(recover).toBeInViewport({ratio:1});
+  await expect(page.locator('#pump-health')).toContainText('Health 0 / 8');
+  await page.screenshot({path:info.outputPath('phone-dungeon-first-aid.png')});
+  await page.setViewportSize({width:1440,height:900});
+  await expect(recover).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('desktop-dungeon-first-aid.png')});
+  await recover.tap();
+  await expect(page.locator('[data-pumpworks=bed]')).toContainText('Health restored');
+  await button('Close panel').tap();
+  await button('Places').tap();
+  await (await revealPlace(page,'[data-destination=lodging-exit]')).tap();
+  await expect.poll(async()=>(await read(page))?.nearby,{timeout:20000}).toBe('lodging-exit');
+  await button('Step outside to the square').tap();
+  await expect(location).toHaveAttribute('data-room','square');
+  await expect.poll(async()=>(await read(page))?.position).toEqual(WORKSHOP_FRONT);
+ }finally{await context.close();}
 });

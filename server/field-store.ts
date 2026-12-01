@@ -1,7 +1,7 @@
 import type {Pool,PoolClient} from 'pg';
 import {z} from 'zod';
 import {armorCondition} from '../src/game/armor-condition.ts';
-import {isTrainingAction,trainingHealth,trainingMana,trainingPoints} from '../src/game/adventurer-attributes.ts';
+import {isTrainingAction,trainingHealth,trainingMana,trainingPoints,WARD_PREVENTION} from '../src/game/adventurer-attributes.ts';
 import {isCurrentWorkshop,loadWorkshop,type WorkshopState} from '../src/game/live-workshop.ts';
 import {lowerProgressSchema} from '../src/game/lower-pumpworks.ts';
 import {applyPumpworks,fieldMaterialCost,MAX_FIELD_REVISION,equippedArmor,fieldArmor,resolveArmorContact,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
@@ -43,18 +43,25 @@ export async function consumeDungeonOatcake(db:PoolClient,id:string){
  return true;
 }
 
-export async function applyDungeonArmorHit(db:PoolClient,id:string,baseDamage:number){
- const before=await lockedFieldState(db,id);
- if(!before)return {damage:baseDamage,armor:0,condition:null,changed:false};
+export async function applyDungeonContact(db:PoolClient,id:string,baseDamage:number,health:number,warded:boolean){
+ const stored=await lockedFieldState(db,id);
+ const before=stored??freshPumpworks();
  const contact=resolveArmorContact(before,baseDamage);
- // At the existing field-save ceiling, damage still settles even though gear cannot take another revision.
- const changed=before.revision<MAX_FIELD_REVISION&&contact.conditions!==before.armorCondition;
+ const damage=Math.max(0,contact.damage-(warded?WARD_PREVENTION:0));
+ // Reserve the final field revision for getting up from the bed.
+ const firstAid=damage>=health&&before.revision<MAX_FIELD_REVISION-1;
+ const worn=before.revision<MAX_FIELD_REVISION&&contact.conditions!==before.armorCondition;
+ const changed=worn||firstAid;
  const after=changed?pumpworksRecordSchema.parse({
-  ...before,revision:before.revision+1,armorCondition:contact.conditions,
+  ...before,revision:before.revision+1,armorCondition:worn?contact.conditions:before.armorCondition,
+  ...(firstAid?{health:0,recovering:true,fight:null}:{}),
  }):before;
- if(changed)await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,after]);
+ if(changed){
+  if(stored)await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,after]);
+  else await db.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,after]);
+ }
  const equipped=equippedArmor(after);
- return {damage:contact.damage,armor:fieldArmor(after),condition:equipped?armorCondition(after.armorCondition,equipped):null,changed};
+ return {damage,armor:fieldArmor(after),condition:equipped?armorCondition(after.armorCondition,equipped):null,changed,firstAid};
 }
 
 // A confirmed result and its receipt occupy the same row. Ordinary town inventory

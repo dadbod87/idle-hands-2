@@ -6,6 +6,7 @@ import {test} from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
 import {database,migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
+import {FieldStore} from '../server/field-store.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
@@ -845,6 +846,7 @@ test('The inspection lantern uses one paid order, one real timer and an independ
 test('A stale wake request cannot change another resident in a bed at the same revision',
  {skip:!target,timeout:10000},async()=>{
  const pool=database(target);
+ const store=new FieldStore(pool);
  const residents=[{id:'first-aid-rook',name:'Rook'},{id:'first-aid-finch',name:'Finch'}];
  const [rook,finch]=residents;
  const app=createTownServer({pool,port:0,secret:'isolated-first-aid-identity-key',fixtureResidents:residents});
@@ -877,17 +879,17 @@ test('A stale wake request cannot change another resident in a bed at the same r
   assert.equal(unbound.status,409);
   await unbound.json();
   for(const resident of residents){
-   const fields=await new FieldStore(pool).read(resident.id);
+   const fields=await store.read(resident.id);
    assert.equal(fields.state.recovering,true);
    assert.deepEqual(fields.receipts,[]);
   }
   const accepted=await wake(rook.id,intent);
   assert.equal(accepted.status,200);
   assert.equal((await accepted.json()).view.state.recovering,false);
-  const saved=await new FieldStore(pool).read(rook.id);
+  const saved=await store.read(rook.id);
   assert.equal(saved.receipts[0]?.request,JSON.stringify(legacy),'The receipt remains compatible with earlier stored wake requests.');
   const replay=await wake(rook.id,intent);
   assert.equal((await replay.json()).replayed,true);
-  assert.equal((await new FieldStore(pool).read(finch.id)).state.recovering,true);
+  assert.equal((await store.read(finch.id)).state.recovering,true);
  }finally{await app.close();await pool.end();}
 });

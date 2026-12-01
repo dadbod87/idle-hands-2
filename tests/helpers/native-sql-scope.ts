@@ -4,6 +4,16 @@ import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import type {Pool} from 'pg';
 
+export function explicitTestFixture(target:string|undefined,name:'ih2_test'|'ih2_http_test'){
+ let url:URL;
+ try{url=new URL(target??'');}
+ catch{throw new Error('Set an explicit disposable '+name+' database target.');}
+ if(!['postgres:','postgresql:'].includes(url.protocol)||!['127.0.0.1','localhost'].includes(url.hostname)||
+   !url.port||url.port==='55432'||url.pathname!=='/'+name||url.search||url.hash)
+  throw new Error('The '+name+' database target must be an explicit disposable loopback fixture.');
+ return url;
+}
+
 export function isDisposableNative(url:URL,data=process.env.IH2_GLASSHOUSE_TEMP_DATA){
  return url.hostname==='127.0.0.1'&&url.port==='56371'&&
    /^\/(?:private\/)?tmp\/ih2-new-db\.[A-Za-z0-9]+\/data$/.test(data??'');

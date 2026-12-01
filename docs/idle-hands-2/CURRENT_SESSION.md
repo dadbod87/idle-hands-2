@@ -1,3 +1,7 @@
+# November 30 — explicit test fixture targets
+
+Use `tools/explicit-test-targets` for the combined candidate. The focused browser launcher and the older server and restart commands use the [disposable fixture rules](ACTIONS_USAGE_POLICY.md#focus-one-connected-browser-check-locally). Keep saved previews and databases stopped. Verify the exact integrated candidate locally and leave the complete hosted gates in the existing queue.
+
 # November 30 — focused connected checks
 
 Use `tools/focused-browser-fixtures` for the latest combined source and the local focused runner. Run individual connected cases with the [disposable browser instructions](ACTIONS_USAGE_POLICY.md#focus-one-connected-browser-check-locally). Review the dungeon first-aid case, then run all three local groups on the exact final candidate. Keep saved previews and databases stopped and retain the exact hosted gates for acceptance.

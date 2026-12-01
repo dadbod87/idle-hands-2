@@ -10,24 +10,21 @@ import {promisify} from 'node:util';
 const runFile=promisify(execFile);
 import {database} from '../server/db.ts';
 import {dirname,join} from 'node:path';
-import {isDisposableNative,verifyDisposableNative} from '../tests/helpers/native-sql-scope.ts';
+import {explicitTestFixture,isDisposableNative,verifyDisposableNative} from '../tests/helpers/native-sql-scope.ts';
 import {createTownServer} from '../server/http.ts';
-const url=new URL(process.env.IH2_HTTP_TEST_DATABASE_URL??'postgres://ih2:local-synthetic-only@127.0.0.1:55432/ih2_http_test');if(url.pathname!=='/ih2_http_test')throw new Error('Restart proof requires the dedicated HTTP fixture cluster.');url.pathname='/ih2_restore';
+const url=explicitTestFixture(process.env.IH2_HTTP_TEST_DATABASE_URL,'ih2_http_test');
+url.pathname='/ih2_restore';
 const native=isDisposableNative(url);
 const nativeBin=process.env.IH2_NATIVE_PG_BIN;
 const nativeData=process.env.IH2_GLASSHOUSE_TEMP_DATA;
-const container=process.env.IH2_PG_CONTAINER??'idle-hands-2-pg';
+const container=process.env.IH2_PG_CONTAINER??'';
 if(url.port==='56371'){
  if(!native||!nativeBin||!nativeData)throw new Error('Restart requires a verified native disposable database.');
  const guard=database(url.href);
  try{await verifyDisposableNative(guard,url.href,'ih2_restore');}
  finally{await guard.end();}
-}else{
- if(!/^[a-zA-Z0-9_-]+$/.test(container))throw new Error('Invalid fixture container.');
- if(!process.env.IH2_PG_CONTAINER){
-  const info=JSON.parse(execFileSync('docker',['inspect',container],{encoding:'utf8'}))[0];
-  if(info.Config?.Labels?.app!=='idle-hands-2-synthetic')throw new Error('Refusing to restart an unrelated container.');
- }
+}else if(!/^[a-zA-Z0-9_-]+$/.test(container)||container==='idle-hands-2-pg'){
+ throw new Error('Restart requires an explicit disposable PostgreSQL container.');
 }
 const housing=await housingRestartProof(url.toString());const outing=await outingRestartProof(url.toString());
 const recoveryClock=Date.now(),pool=database(url.toString()),app=createTownServer({pool,secret:'isolated-database-restart-synthetic-proof',port:0,now:()=>recoveryClock});let livePool:ReturnType<typeof database>|undefined;let interrupted=false;pool.on('error',()=>interrupted=true);

@@ -1,0 +1,561 @@
+{
+  "fixture": "Fictional fixed Collector pressure state. Escape targets are 3.55 tiles from its fixed origin, entered by native canvas tap. Eight bearings, two viewports, two browsers per build. Projection measured after the canvas settled.",
+  "baseline": "265edbc7f53387d8d65f8c4c4e6ba3d8a184fd5a",
+  "revised": "679e7a96deedf0e78b6b8b4064fa601b8af73ef3",
+  "portrait": [
+    320,
+    640
+  ],
+  "landscape": [
+    844,
+    390
+  ],
+  "textScale": 2,
+  "weapon": "staff",
+  "comparison": [
+    {
+      "device": "phone",
+      "browser": "chrome",
+      "baseline": [
+        {
+          "name": "east",
+          "pressureSpan": 0.7018442622950826,
+          "clickMargin": 68.4921875,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "north",
+          "pressureSpan": 0.44104604252049173,
+          "clickMargin": 34.907812500000006,
+          "clearOfFoe": false,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northeast",
+          "pressureSpan": 0.5610842470262872,
+          "clickMargin": 44.74902463767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northwest",
+          "pressureSpan": 0.5610842470262872,
+          "clickMargin": 44.74902463767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "south",
+          "pressureSpan": 0.4411260886270491,
+          "clickMargin": 34.89218749999998,
+          "clearOfFoe": false,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southeast",
+          "pressureSpan": 0.5611642931328445,
+          "clickMargin": 44.73339963767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southwest",
+          "pressureSpan": 0.5611642931328445,
+          "clickMargin": 44.73339963767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "west",
+          "pressureSpan": 0.7018442622950826,
+          "clickMargin": 68.4921875,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        }
+      ],
+      "settled": [
+        {
+          "name": "east",
+          "pressureSpan": 0.8614601231066976,
+          "clickMargin": 52.21219253540039,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "north",
+          "pressureSpan": 0.45162397830655043,
+          "clickMargin": 59.923818588256836,
+          "clearOfFoe": false,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northeast",
+          "pressureSpan": 0.5716621854907613,
+          "clickMargin": 67.20631527709912,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northwest",
+          "pressureSpan": 0.5716621854907613,
+          "clickMargin": 67.20631527709912,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "south",
+          "pressureSpan": 0.6771420177959872,
+          "clickMargin": 27.348188400268555,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southeast",
+          "pressureSpan": 0.797180224980198,
+          "clickMargin": 34.63068508911084,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southwest",
+          "pressureSpan": 0.797180224980198,
+          "clickMargin": 34.63068508911084,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "west",
+          "pressureSpan": 0.8614601231066976,
+          "clickMargin": 52.21219253540039,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        }
+      ]
+    },
+    {
+      "device": "phone",
+      "browser": "webkit",
+      "baseline": [
+        {
+          "name": "east",
+          "pressureSpan": 0.6659836065573776,
+          "clickMargin": 64.796875,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "north",
+          "pressureSpan": 0.42211513831967207,
+          "clickMargin": 31.603125000000006,
+          "clearOfFoe": false,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northeast",
+          "pressureSpan": 0.5421533428254675,
+          "clickMargin": 41.44433713767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northwest",
+          "pressureSpan": 0.5421533428254675,
+          "clickMargin": 41.44433713767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "south",
+          "pressureSpan": 0.42419633709016386,
+          "clickMargin": 31.196874999999977,
+          "clearOfFoe": false,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southeast",
+          "pressureSpan": 0.5442345415959593,
+          "clickMargin": 41.03808713767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southwest",
+          "pressureSpan": 0.5442345415959593,
+          "clickMargin": 41.03808713767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "west",
+          "pressureSpan": 0.6659836065573776,
+          "clickMargin": 64.796875,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        }
+      ],
+      "settled": [
+        {
+          "name": "east",
+          "pressureSpan": 0.8358778204623086,
+          "clickMargin": 48.51688003540039,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "north",
+          "pressureSpan": 0.4260416756621615,
+          "clickMargin": 56.619131088256836,
+          "clearOfFoe": false,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northeast",
+          "pressureSpan": 0.5460798828463723,
+          "clickMargin": 63.90162777709912,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northwest",
+          "pressureSpan": 0.5460798828463723,
+          "clickMargin": 63.90162777709912,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "south",
+          "pressureSpan": 0.6542639754734152,
+          "clickMargin": 23.652875900268555,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southeast",
+          "pressureSpan": 0.7743021826576261,
+          "clickMargin": 30.93537258911084,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southwest",
+          "pressureSpan": 0.7743021826576261,
+          "clickMargin": 30.93537258911084,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "west",
+          "pressureSpan": 0.8358778204623086,
+          "clickMargin": 48.51688003540039,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        }
+      ]
+    },
+    {
+      "device": "landscape",
+      "browser": "chrome",
+      "baseline": [
+        {
+          "name": "east",
+          "pressureSpan": 0.8760245901639352,
+          "clickMargin": 85.0078125,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "north",
+          "pressureSpan": 0.5256547771516393,
+          "clickMargin": 52.392187500000006,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northeast",
+          "pressureSpan": 0.6456929816574348,
+          "clickMargin": 62.23339963767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northwest",
+          "pressureSpan": 0.6456929816574348,
+          "clickMargin": 62.23339963767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "south",
+          "pressureSpan": 0.5306976818647541,
+          "clickMargin": 51.40781249999998,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southeast",
+          "pressureSpan": 0.6507358863705496,
+          "clickMargin": 61.24902463767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southwest",
+          "pressureSpan": 0.6507358863705496,
+          "clickMargin": 61.24902463767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "west",
+          "pressureSpan": 0.8760245901639352,
+          "clickMargin": 85.0078125,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        }
+      ],
+      "settled": [
+        {
+          "name": "east",
+          "pressureSpan": 0.9757962495131209,
+          "clickMargin": 68.72781753540039,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "north",
+          "pressureSpan": 0.5659601575305582,
+          "clickMargin": 77.4081859588623,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northeast",
+          "pressureSpan": 0.6859983118971846,
+          "clickMargin": 84.69069027709912,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northwest",
+          "pressureSpan": 0.6859983118971846,
+          "clickMargin": 84.69069027709912,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "south",
+          "pressureSpan": 0.7981847098005167,
+          "clickMargin": 43.863813400268555,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southeast",
+          "pressureSpan": 0.9182229169847276,
+          "clickMargin": 51.14631008911084,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southwest",
+          "pressureSpan": 0.9182229169847276,
+          "clickMargin": 51.14631008911084,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "west",
+          "pressureSpan": 0.9757962495131209,
+          "clickMargin": 68.72781753540039,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        }
+      ]
+    },
+    {
+      "device": "landscape",
+      "browser": "webkit",
+      "baseline": [
+        {
+          "name": "east",
+          "pressureSpan": 0.8555327868852467,
+          "clickMargin": 83.5,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "north",
+          "pressureSpan": 0.5179303278688525,
+          "clickMargin": 49.900000000000006,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northeast",
+          "pressureSpan": 0.6379685323746479,
+          "clickMargin": 59.74121213767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northwest",
+          "pressureSpan": 0.6379685323746479,
+          "clickMargin": 59.74121213767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "south",
+          "pressureSpan": 0.5179303278688525,
+          "clickMargin": 49.89999999999998,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southeast",
+          "pressureSpan": 0.6379685323746479,
+          "clickMargin": 59.74121213767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southwest",
+          "pressureSpan": 0.6379685323746479,
+          "clickMargin": 59.74121213767694,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "west",
+          "pressureSpan": 0.8555327868852467,
+          "clickMargin": 83.5,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        }
+      ],
+      "settled": [
+        {
+          "name": "east",
+          "pressureSpan": 0.9653578046709073,
+          "clickMargin": 67.22000503540039,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "north",
+          "pressureSpan": 0.5555217126883445,
+          "clickMargin": 74.9159984588623,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northeast",
+          "pressureSpan": 0.675559867054971,
+          "clickMargin": 82.19850277709912,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "northwest",
+          "pressureSpan": 0.675559867054971,
+          "clickMargin": 82.19850277709912,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        },
+        {
+          "name": "south",
+          "pressureSpan": 0.7809315289473242,
+          "clickMargin": 42.356000900268555,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southeast",
+          "pressureSpan": 0.900969736131535,
+          "clickMargin": 49.63849758911084,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "southwest",
+          "pressureSpan": 0.900969736131535,
+          "clickMargin": 49.63849758911084,
+          "clearOfFoe": true,
+          "foeHealthVisible": false,
+          "tapPassed": true
+        },
+        {
+          "name": "west",
+          "pressureSpan": 0.9653578046709073,
+          "clickMargin": 67.22000503540039,
+          "clearOfFoe": true,
+          "foeHealthVisible": true,
+          "tapPassed": true
+        }
+      ]
+    }
+  ]
+}

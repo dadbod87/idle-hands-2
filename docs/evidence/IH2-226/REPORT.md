@@ -20,7 +20,7 @@ The preceding integrated browser checkpoint, `55302f4`, exposed an obsolete expe
 
 | Validation | Local result |
 | --- | --- |
-| Build, roadmap, design and pinned skills | Passed on the latest source |
+| Build, roadmap, design and pinned skills | Passed on the combined source |
 | Earlier combined checkpoint | 321 browser cases passed on `fa80eba`; 690 domain/database checks and an actual restart passed |
 | Targeted earlier Pumpworks candidate | All nine native journeys passed on `55302f4` |
 | Bag, named home actions, resident notes and Sound | Passing focused Chrome and WebKit runs on the respective checkpoints |
@@ -57,6 +57,41 @@ In the narrow phone combat fixture, the older warning changed the playfield by 1
 - [Lodge visit action and arrival note](home-lodge-phone-fixture.png)
 
 The first-depot, Registry and 2K captures use ordinary local browser practice. The standalone Route card, Stores, Archive, Collector and enlarged combat samples intercept fictional positions or encounter phases to make the artwork and layout comparable. The images labeled connected use the real disposable service and scripted ordinary game actions. The Bag samples seed fictional carried items in browser practice. The home captures use intercepted authorized fictional visitor snapshots. The final narrow Sunroom capture shows the household name, room sign, and notebook action together at doubled text. Terra 6.1 reviewed desktop, narrow phone and short landscape frames. The [physical-device player review](PLAYTEST.md) is pending.
+
+## Follow-up for the smallest dungeon views
+
+The [compact camera source](https://github.com/dadbod87/idle-hands-2/commit/14236eea77100d587e13857aaea1d7a2f3627fad) and [staff control follow-up](https://github.com/dadbod87/idle-hands-2/commit/63f0e14df99aa9deed8b395a5f2db68ba20d3d03) are separate local review checkpoints above the fully verified source. At a short playfield height the game pulls the view back and gives tall figures headroom while retaining the size of floor labels. The camera scale is fixed through a combat phase. A four-button Staff row sizes all action captions to their tap targets.
+
+| Matched visible vertical span of the warning in Chrome | Prior | Compact |
+| --- | --- | --- |
+| 320 × 640 at double text | 71% | 97% |
+| 320 × 640 at double text with Staff | 64% | 87% |
+| 844 × 390 at double text | 80% | 100% |
+
+These measurements project the same authored pressure ring at the same fictional encounter and player positions into the canvas. They measure a vertical span, not the circle’s area or every possible camera approach. The player and foe are smaller in the widened view. The tightest Staff view can still crop the ring’s upper edge. A real physical-phone check remains pending.
+
+The fixture cases all passed in Chrome and WebKit with 14 total layout cases, seven in each browser. They include checks for stable action positions, stable zoom across cues, and the four Staff captions inside 44-pixel-high touch targets. On the exact camera checkpoint, all nine connected Pumpworks cases passed. The Collector journey tapped to the intended walkway at doubled text, then returned to ordinary scale for the encounter. All 691 domain and database cases and a disposable restart passed on each exact checkpoint. Two supplemental Chrome and WebKit cases use an intercepted resident, position and lower-floor response to verify touch destinations after rotating portrait to landscape and back. Places opens and closes without changing the camera. The three-group runs are in progress. The camera checkpoint’s first browser group recorded 102 passes and a phone workshop walk timeout. That case began at 11:36:47 Pacific and macOS entered a 44-second clamshell sleep at 11:36:52. The exact case passed on an isolated replay with the original timeout, navigation and assertions. The complete group still retains its failure record.
+
+An additional comparison approaches the pressure ring from eight directions with Staff equipped at double text. In narrow portrait Chrome, the visible vertical span ranged from 44–70% before and 45–86% after. In short landscape it ranged from 53–88% before and 57–98% after. WebKit showed comparable ranges. The widened view included the Collector’s health-bar position from five of the eight directions per layout and browser, up from three. Every sampled radial safe destination stayed onscreen and all 32 actual taps per revision reached their mark after the canvas settled. The synthetic warnings stayed fixed. This checks the geometry of an escape route and leaves real reaction time to physical playtesting. [Approach measurements](compact-approach-geometry.json)
+
+- [Prior 320px portrait at doubled text](compact-phone-before-fixture.png)
+- [Widened 320px portrait at doubled text](compact-phone-after-fixture.png)
+- [Staff Ward and four actions at doubled text](compact-phone-staff-fixture.png)
+- [Widened short landscape at doubled text](compact-landscape-fixture.png)
+- [Connected Wheelhouse view after a compact tap](compact-wheelhouse-connected.png)
+
+## Readable foe poses
+
+The [foe-art checkpoint](https://github.com/dadbod87/idle-hands-2/commit/679e7a96deedf0e78b6b8b4064fa601b8af73ef3) gives the Valve crawler a bronze sweep rake. The Collector dips and leans before a lunge, shows open side vents before a pressure burst and exposes a brass valve during its opening. Stationary directional poses also appear with reduced motion. No collision, attack footprint, enemy timer or award changed.
+
+The matched browser comparison intercepts fictional starting positions and confirmed phases. The cases use the actual allowed sequences for each foe. The Crawler sweeps, and the Collector lunges or builds pressure. Desktop, 320 × 640 double text and 844 × 390 double text with reduced motion each passed in Chrome and WebKit. Camera and enemy positions held through each comparison. Terra found the Collector cues recognizable, and a raised rake clearer in the narrow views without crossing the crawler’s health bar. The rake remains small at that size and the marked fan is the strongest guide. The screenshots hold the stages still. The separate connected tests use normal timing. The exact artwork checkpoint also passed all 691 domain and database checks and a disposable PostgreSQL restart.
+
+- [Crawler sweep before artwork on a narrow phone](crawler-sweep-before-fixture.png)
+- [Bronze rake on a narrow phone](crawler-sweep-phone-fixture.png)
+- [Crawler sweep in short landscape with reduced motion](crawler-sweep-landscape-fixture.png)
+- [Collector lunge on a narrow phone](collector-lunge-phone-fixture.png)
+- [Collector pressure vents on a narrow phone](collector-pressure-phone-fixture.png)
+- [Collector’s exposed valve on desktop](collector-opening-desktop-fixture.png)
 
 ## Hosted acceptance and costs
 

@@ -47,6 +47,8 @@ Keep the same approach on the paper doll, world avatar and visitor appearance. D
 - **House visits.** A home can mix functional-looking furniture, textile accents, lamps, papers and a small number of selected trophies. Furniture only affects storage or production when a real mechanic exists and is stated. Finish families retain material grain, pattern identity and silhouette. Trade or a gift needs an explicit transfer and a receipt. Homes and placed objects persist outside weekly scoring.
 - **Readable builds.** Keep Health, Armor, Damage and equipped handling prominent. Reach, speed and a special behavior fit on inspection. Use-based practice slowly advances a family. Cosmetic rarity and dye do not alter these calculations. Shared armor needs service over time, with existing costs and conditions visible before a spend.
 
+[First-arc item routes](FIRST_ARC_ITEM_ROUTES.md) maps the item choices to different ways to play and records what each needs to prove.
+
 ## Build order and acceptance
 
 1. **Next clothing slice.** Introduce one original **Rain Clerk’s Cape** as a tailor-made item. Give it a short viable source path, a visible style and separately previewable colors. Prove coat, vest, kerchief and cape layer order on all existing rigs and four facings, plus idle, walking and a tool-use pose. The robe/helmet/off-hand system can wait until the same pattern works on a phone and a visiting client.

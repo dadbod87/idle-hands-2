@@ -106,6 +106,14 @@ export function renderPlaces(body: HTMLElement, options: {
  results.addEventListener('focusin', keepFocusInView);
  browse.addEventListener('focusin', keepFocusInView);
 
+ // This field belongs to a dialog form. Its Search key should stay within
+ // the results, with walking still a separate action.
+ input.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.isComposing) return;
+  event.preventDefault();
+  if (!results.hidden) results.querySelector('button')?.focus();
+ });
+
  const searchKey = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
  const searchable = options.stops.map(stop => ({stop, name: searchKey(stop.name)}));
  input.addEventListener('input', () => {

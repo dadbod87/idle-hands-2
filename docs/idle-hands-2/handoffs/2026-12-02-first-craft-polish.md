@@ -11,3 +11,7 @@ The browser journeys start with ordinary progress and use direct world input, co
 ## Returning residents
 
 The first Field Note uses the saved room and confirmed workshop state. A ready job points at Journal, an active bench job points at the bench, a saved planter points at Bag, and returning in the dungeon points at the Route card. The note is set on an ordinary browser load or a shared resident selection. It does not repeatedly overwrite action results as the resident plays. A fresh square with missing materials still lists the three depots.
+
+## Places search
+
+Pressing Search or Enter in the Places field keeps the dialog open. When matches exist, focus moves to the first result. Walking still requires activating a chosen destination. Empty and unmatched queries stay in the field.

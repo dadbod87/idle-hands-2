@@ -38,7 +38,12 @@ test('Places title search uses current room stops and preserves native travel', 
    await search.fill('definitely nowhere');
    await expect(page.locator('.places-search-status')).toHaveText('No matching places here.');
    await expect(results.getByRole('button')).toHaveCount(0);
+   await search.press('Enter');
+   await expect(page.getByRole('dialog',{name:'Places to go'})).toBeVisible();
+   await expect(search).toBeFocused();
    await search.fill('');
+   await search.press('Enter');
+   await expect(page.getByRole('dialog',{name:'Places to go'})).toBeVisible();
    await expect(townGroup).toHaveAttribute('open', '');
    await expect(page.locator('.places-primary')).toBeVisible();
    await search.fill('workshop');
@@ -54,6 +59,11 @@ test('Places title search uses current room stops and preserves native travel', 
    expect(button.y + button.height).toBeLessThanOrEqual(size.height);
    if (!size.touch) {
     await search.focus();
+    await page.keyboard.press('Enter');
+    await expect(workshop).toBeFocused();
+    await expect(page.getByRole('dialog',{name:'Places to go'})).toBeVisible();
+    await page.keyboard.press('Shift+Tab');
+    await expect(search).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(workshop).toBeFocused();
    }

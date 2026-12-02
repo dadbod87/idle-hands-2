@@ -1,3 +1,4 @@
+import {BENCH_ID} from '../game/two-person-bench.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
 import {INKMINT_FINISH,type Inkmint} from '../game/nursery-inkmint.ts';
 import {GLASSHOUSE_PLANTS,glasshousePlantArt,type GlasshousePlant} from '../game/glasshouse-plants.ts';
@@ -22,7 +23,7 @@ import type {CommissionAction} from '../game/commission.ts';
 import type {CarpentryAction} from '../game/carpentry.ts';
 import type {GardenAction} from '../game/garden.ts';
 import {SURVEY_IDS,SURVEYS,SURVEY_CHOICES,CHOICE_LABELS,type SurveyId} from '../game/fieldwork.ts';
-import { createWorkshop, loadWorkshop, settleWorkshop, applyWorkshop, questStep, RECIPES, RESOURCE_IDS, PROP_IDS, PROPS, PLACEMENT_SLOTS, type WorkshopState, type WorkshopCommand, type PropId, type SlotId, skillLevel } from '../game/live-workshop.ts';
+import { createWorkshop, loadWorkshop, settleWorkshop, applyWorkshop, questStep, RECIPES, RECIPE_IDS, type RecipeId, RESOURCE_IDS, PROP_IDS, PROPS, PLACEMENT_SLOTS, type WorkshopState, type WorkshopCommand, type PropId, type SlotId, skillLevel } from '../game/live-workshop.ts';
 import './workshop.css';
 export const WORKSHOP_SAVE_KEY='ih2:workshop:v2';
 const SAVE_KEY=WORKSHOP_SAVE_KEY,LEGACY_SAVE_KEY='ih2:workshop:v1';
@@ -239,7 +240,7 @@ export class WorkshopUI {
   const title=document.createElement('h3');title.dataset.benchTitle='';const job=this.p('','bench-clock');job.dataset.job='';job.tabIndex=0;const detail=this.p('','bench-output');detail.dataset.benchWorkDetail='';
   const claim=this.button('Collect finished work',()=>this.dispatch({kind:'claim'}),'destination');claim.dataset.claim='';claim.setAttribute('aria-describedby','bench-work-detail');detail.id='bench-work-detail';detail.tabIndex=0;const bag=this.button('Open bag',()=>{
    const recipe=work.dataset.recipe;
-   this.showInventory(false,recipe==='planter'||recipe==='bridge-kit'?recipe:undefined);
+   this.showInventory(false,RECIPE_IDS.includes(recipe as RecipeId)?recipe as RecipeId:undefined);
   },'destination');const collected=document.createElement('span');collected.textContent='✓ Collected';collected.setAttribute('aria-hidden','true');collected.className='bench-bag-confirmation';bag.prepend(collected);bag.dataset.benchBag='';bag.setAttribute('aria-describedby','bench-work-detail');bag.hidden=true;work.append(title,job,detail,claim,bag);b.append(work);
   const outing=document.createElement('section');
   outing.className='bench-outing';
@@ -247,8 +248,10 @@ export class WorkshopUI {
   outing.hidden=true;
   b.append(outing);
   const recipeHeading=document.createElement('h3');recipeHeading.textContent='Choose a recipe';b.append(recipeHeading);
-  for(const id of ['planter','bridge-kit']as const){const view=recipeView(this.state,id),section=document.createElement('section');section.className='recipe recipe-card';section.dataset.recipeCard=id;
-   const header=document.createElement('div');header.className='recipe-heading';const icon=document.createElement('img');icon.src='/art/homes/home-'+(id==='planter'?'planter':'crate')+'-icon.svg';icon.alt='';icon.width=40;icon.height=40;const name=document.createElement('h4');name.textContent='1 '+view.name;header.append(icon,name);
+  for(const id of RECIPE_IDS){
+   if(id===BENCH_ID&&!this.state.stats.planterPlacedAfterCraft)continue;
+   const view=recipeView(this.state,id),section=document.createElement('section');section.className='recipe recipe-card';section.dataset.recipeCard=id;
+   const header=document.createElement('div');header.className='recipe-heading';const icon=document.createElement('img');icon.src='/art/homes/home-'+(id==='bridge-kit'?'crate':id)+'-icon.svg';icon.alt='';icon.width=40;icon.height=40;const name=document.createElement('h4');name.textContent='1 '+view.name;header.append(icon,name);
    const output=this.p('Bag · '+view.pocket+' pocket','recipe-output'),time=this.p('','recipe-time');time.dataset.recipeTime=id;const cost=this.p('Cost: '+RESOURCE_IDS.map(key=>view.cost[key]+' '+key).join(' · '),'recipe-cost'),reason=this.p('','recipe-reason');reason.dataset.recipeReason=id;reason.id='recipe-reason-'+id;reason.tabIndex=0;
    const craft=this.button('Make '+view.name,()=>this.dispatch({kind:'craft',recipe:id}),'destination');craft.dataset.craft=id;craft.setAttribute('aria-describedby',reason.id);section.append(header,output,time,cost,craft,reason);b.append(section);
   }
@@ -489,9 +492,9 @@ export class WorkshopUI {
   const apply=this.button('Place here',()=>{
    if(!this.preview||!this.host.inside()||this.state.placements[this.preview])return;
    const placed=Object.entries(this.state.placements).filter(([,prop])=>prop===this.selected);
-   const available=this.state.owned[this.selected as PropId]-(this.remote?.allocatedElsewhere?.(this.selected)??0);
+   const available=(this.state.owned[this.selected as PropId]??0)-(this.remote?.allocatedElsewhere?.(this.selected)??0);
    if(this.remote&&available<=0){
-    const message=this.state.owned[this.selected as PropId]===0?'Make or acquire this furniture before placing it.':'All copies are in your house plot. Return one to the bag there before placing it here.';
+    const message=(this.state.owned[this.selected as PropId]??0)===0?'Make or acquire this furniture before placing it.':'All copies are in your house plot. Return one to the bag there before placing it here.';
     this.host.feedback(message);
     this.remoteMessage=message;
     if(this.status)this.status.textContent=message;
@@ -670,7 +673,7 @@ export class WorkshopUI {
   if(this.collectionView)this.collectionView.blocked(!!this.remote&&(this.remoteBusy||!!this.remote.busy?.()||!!this.remoteError||this.remote.canRetry())||!this.collectionView.usable||this.state.nodes[this.collectionView.resource].stock===0||Object.values(this.state.inventory).reduce((a,v)=>a+v,0)>=60,!this.remote||this.remoteBusy||!!this.remote?.busy?.()||(!this.remoteError&&!this.remote?.canRetry()));
   const workCard=b.querySelector<HTMLElement>('[data-bench-work]'),work=benchWork(this.state,now),pending=!!this.remote&&(this.remoteBusy||!!this.remote.busy?.()||!!this.remoteError||this.remote.canRetry());
   const claim=b.querySelector<HTMLButtonElement>('[data-claim]'),claimFocused=document.activeElement===claim;
-  if(workCard){if(this.state.job){workCard.dataset.seen='1';workCard.dataset.recipe=this.state.job.recipe;workCard.dataset.output=recipeView(this.state,this.state.job.recipe).name;workCard.dataset.beforeCrafted=String(this.state.stats.crafted);workCard.dataset.collected='0';}else if(this.state.stats.crafted>Number(workCard.dataset.beforeCrafted??Infinity))workCard.dataset.collected='1';workCard.hidden=workCard.dataset.seen!=='1';workCard.dataset.phase=work.phase;const collected=work.phase==='idle'&&workCard.dataset.collected==='1';workCard.querySelector('[data-bench-title]')!.textContent=collected?'1 '+workCard.dataset.output:work.title;workCard.querySelector('[data-bench-work-detail]')!.textContent=!this.remote&&!this.saved?'Local save failed. Keep this tab open; reloading will lose this work.':collected?(workCard.dataset.recipe==='planter'?'Collected. Open your bag to inspect or place it.':'Collected. Open your bag to inspect the kit.'):work.detail;const bag=workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!;bag.hidden=work.phase!=='idle';if(claim)claim.hidden=work.phase==='idle';}
+  if(workCard){if(this.state.job){workCard.dataset.seen='1';workCard.dataset.recipe=this.state.job.recipe;workCard.dataset.output=recipeView(this.state,this.state.job.recipe).name;workCard.dataset.beforeCrafted=String(this.state.stats.crafted);workCard.dataset.collected='0';}else if(this.state.stats.crafted>Number(workCard.dataset.beforeCrafted??Infinity))workCard.dataset.collected='1';workCard.hidden=workCard.dataset.seen!=='1';workCard.dataset.phase=work.phase;const collected=work.phase==='idle'&&workCard.dataset.collected==='1';workCard.querySelector('[data-bench-title]')!.textContent=collected?'1 '+workCard.dataset.output:work.title;workCard.querySelector('[data-bench-work-detail]')!.textContent=!this.remote&&!this.saved?'Local save failed. Keep this tab open; reloading will lose this work.':collected?(workCard.dataset.recipe==='bridge-kit'?'Collected. Open your bag to inspect the kit.':'Collected. Open your bag to inspect or place it.'):work.detail;const bag=workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!;bag.hidden=work.phase!=='idle';if(claim)claim.hidden=work.phase==='idle';}
   const outing=b.querySelector<HTMLElement>('[data-bench-outing]');
   if(outing?.hidden&&!pending&&this.confirmedBenchJob()&&this.saved&&work.phase==='running'&&work.readyAt-now>=3600_000){
    const study=SURVEY_IDS.find(id=>!this.state.sketches.includes(id));
@@ -714,8 +717,8 @@ export class WorkshopUI {
   }
   if(claim)claim.disabled=pending||!work.canClaim;
   if(claimFocused&&workCard&&work.phase==='idle')workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!.focus({preventScroll:true});
-  for(const button of b.querySelectorAll<HTMLButtonElement>('[data-craft]')){const id=button.dataset.craft as 'planter'|'bridge-kit',view=recipeView(this.state,id);button.disabled=pending||!!view.reason;button.textContent='Make '+view.name;const reason=b.querySelector<HTMLElement>('[data-recipe-reason="'+id+'"]');if(reason)reason.textContent=this.remoteError?'Connection needs attention. Retry below.':this.remote?.canRetry()?'Confirm the previous request below.':pending?'Waiting for server confirmation.':view.reason??'Ready to make.';const time=b.querySelector<HTMLElement>('[data-recipe-time="'+id+'"]');if(time)time.textContent=craftDuration(view.durationMs)+(id==='planter'&&!this.state.stats.plantersCrafted?' · first planter':'');}
-  const job=b.querySelector('[data-job]');if(job)job.textContent=workCard?pending?'Confirming saved work…':work.phase==='running'?duration(work.readyAt!-now)+' remaining':work.phase==='ready'?'✓ Ready to collect':work.phase==='blocked'?'! Collection is waiting':workCard.dataset.collected==='1'?(!this.remote&&!this.saved?'! Collected · unsaved':'✓ Collected'):'No job is queued.':this.state.job?`${this.state.job.recipe==='planter'?'Optimistic planter':'Bridge repair kit'} · ${this.state.job.readyAt<=now?'ready to collect':duration(this.state.job.readyAt-now)+' remaining'}`:'Bench is free. Choose a recipe.';
+  for(const button of b.querySelectorAll<HTMLButtonElement>('[data-craft]')){const id=button.dataset.craft as RecipeId,view=recipeView(this.state,id);button.disabled=pending||!!view.reason;button.textContent='Make '+view.name;const reason=b.querySelector<HTMLElement>('[data-recipe-reason="'+id+'"]');if(reason)reason.textContent=this.remoteError?'Connection needs attention. Retry below.':this.remote?.canRetry()?'Confirm the previous request below.':pending?'Waiting for server confirmation.':view.reason??'Ready to make.';const time=b.querySelector<HTMLElement>('[data-recipe-time="'+id+'"]');if(time)time.textContent=craftDuration(view.durationMs)+(id==='planter'&&!this.state.stats.plantersCrafted?' · first planter':'');}
+  const job=b.querySelector('[data-job]');if(job)job.textContent=workCard?pending?'Confirming saved work…':work.phase==='running'?duration(work.readyAt!-now)+' remaining':work.phase==='ready'?'✓ Ready to collect':work.phase==='blocked'?'! Collection is waiting':workCard.dataset.collected==='1'?(!this.remote&&!this.saved?'! Collected · unsaved':'✓ Collected'):'No job is queued.':this.state.job?`${RECIPES[this.state.job.recipe].name} · ${this.state.job.readyAt<=now?'ready to collect':duration(this.state.job.readyAt-now)+' remaining'}`:'Bench is free. Choose a recipe.';
   const quest=b.querySelector('[data-quest]');if(quest){const objective=this.host.objective?.()??questStep(this.state);quest.textContent='Orientation: '+objective.title+' — '+objective.detail;
    const guidance=b.querySelector<HTMLElement>('[data-journal-guidance]'),completed=b.querySelector<HTMLDetailsElement>('[data-completed-orientation]');
    if(guidance&&completed){const done=objective.complete===true,target=done?completed:guidance;if(quest.parentElement!==target)target.append(quest);guidance.hidden=done;completed.hidden=!done;}

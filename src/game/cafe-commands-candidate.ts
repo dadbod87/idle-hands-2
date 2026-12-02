@@ -1,15 +1,15 @@
+import {BENCH_ID,BENCH_PROP} from './two-person-bench.ts';
 import {createGardenRules} from './garden.ts';
-import {createWorkshopRules,createWorkshopCommandSchema,PROP_IDS,PROPS} from './workshop.ts';
-import {cafeWorkshopSchema,type CafeWorkshopCandidate} from './cafe-candidate.ts';
+import {createWorkshopRules,createWorkshopCommandSchema,PROPS} from './workshop.ts';
+import {cafeWorkshopSchema,CAFE_PROPS,CAFE_RECIPE_IDS,CAFE_RECIPES,type CafeWorkshopCandidate} from './cafe-candidate.ts';
 
 /** Candidate-only command context. No version conversion, missing-field defaults,
  * restored produce or hidden café ledger projection is used to run old rules. */
-const candidatePropIds=[...PROP_IDS,'teapot'] as const;
-export const cafeOrdinaryCommandSchema=createWorkshopCommandSchema(candidatePropIds);
+export const cafeOrdinaryCommandSchema=createWorkshopCommandSchema(CAFE_PROPS,CAFE_RECIPE_IDS);
 export const cafeGardenRules=createGardenRules(cafeWorkshopSchema.shape.garden);
 const rules=createWorkshopRules<CafeWorkshopCandidate['garden'],CafeWorkshopCandidate>({
   schema:cafeWorkshopSchema,commands:cafeOrdinaryCommandSchema,garden:cafeGardenRules,
-  propIds:candidatePropIds,props:{...PROPS,teapot:{name:'Brave teapot'}}
+  propIds:CAFE_PROPS,props:{...PROPS,teapot:{name:'Brave teapot'},[BENCH_ID]:BENCH_PROP},recipes:CAFE_RECIPES
 });
 export const applyCafeOrdinaryCommand=rules.applyWorkshop;
 export const settleCafeWorkshopCandidate=rules.settleWorkshop;

@@ -28,12 +28,12 @@
     }
   },
   "currentRefactors": {
-    "src/game/workshop.ts": "ae2fbf2dff8b8ed779e2959a8313476669d83dd06e51beade7f02aa1f50f3436",
+    "src/game/workshop.ts": "8ff09bcdcfb4a2a281c4bc31aea65a9a5cf797df7b3d29d01f46920c82dd5a62",
     "src/game/garden.ts": "7ba870682d15f40ef83f21302a25fc736e2a19a5f6b73b2e8cca20cbfe6ca5da",
     "src/game/carpentry.ts": "81b7c035f7159828d6c554345593ccb3f43055c9a00d578b5f97507a4ae8d68e",
     "src/game/commission.ts": "6dcbd71b803cdb04715ca8a238fbe46993692165835d17ebb56526baccac5044"
   },
-  "method": "Same original099six snapshots; current107four factories independently fingerprinted. Executable rule bodies compared against actual pre-refactor source; strict live default schemas unchanged.",
+  "method": "Same original099six snapshots; current107four factories independently fingerprinted. Executable rule bodies compared against actual pre-refactor source; strict live default schemas unchanged. The current workshop adds an opt-in furnishing recipe. The historical workshop body stays verified from its archived source and the active reducer uses old-command golden histories and furnishing regression coverage.",
   "previousCurrentRefactors": {
     "src/game/workshop.ts": "0f1ab6d6f46ba1ece0116abb9d9b3ed06d516381a751b196f18c8b9b215f3f01",
     "src/game/garden.ts": "0fe25dd282848c93d09e659ae37a8540d6bb3b8a56c9448dba0710fca53bf9ba",

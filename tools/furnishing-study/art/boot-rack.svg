@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<title>Damp-Boot Rack</title>
+<ellipse cx="51" cy="91" rx="45" ry="6" fill="#47574335"/>
+<g stroke="#373e35" stroke-width="2.5" stroke-linejoin="round">
+ <path fill="#a97751" d="M9 22L18 11h64l9 11v66H9z"/>
+ <path fill="#d0a475" d="M9 22h82l-4 7H12zM9 60h82v7H9z"/>
+ <path fill="#6d4b3a" d="M19 30h62v29H19zm0 38h62v16H19z"/>
+ <path fill="#c29558" d="M27 34h10l1 13 10 3 1 7H26zm29 0h10l2 13 9 3 1 7H55z"/>
+ <path d="M27 39h10m19 0h11M26 54h22m8 0h21" fill="none" stroke="#f2cf8a" stroke-width="1.5"/>
+ <path fill="#727f68" d="M31 70h12l3 5h19l3 8H27z"/>
+ <path d="M68 77h-8m-21 1h-6" fill="none" stroke="#afb991" stroke-width="1.5"/>
+</g>
+</svg>

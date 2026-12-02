@@ -7,7 +7,7 @@ import{migrate,localDatabaseUrl}from'../server/db.ts';import{TownStore,type Town
 import{createWorkshop as legacyWorkshop}from'../src/game/workshop.ts';import{createWorkshop,PROP_IDS}from'../src/game/live-workshop.ts';import{tastingFixture}from'./helpers/playable-cafe.ts';import{canStand,routeTo}from'../src/game/world.ts';
 const url=process.env.IH2_TEST_DATABASE_URL,H=3600_000,start=Date.UTC(2026,10,13,18),counter:TownPosition={room:'square',position:{x:30,y:22}},housing:TownPosition={room:'square',position:{x:30,y:29}};
 
-test('current café counter is a reachable real stop, not the candidate spawn binding',()=>{assert.ok(canStand('square',counter.position));const r=routeTo('square',{x:24,y:25},counter.position);assert.ok(r.length>0);assert.notDeepEqual(counter.position,{x:24,y:25});assert.equal(PROP_IDS.length,9);});
+test('current café counter is a reachable real stop, not the candidate spawn binding',()=>{assert.ok(canStand('square',counter.position));const r=routeTo('square',{x:24,y:25},counter.position);assert.ok(r.length>0);assert.notDeepEqual(counter.position,{x:24,y:25});assert.deepEqual(PROP_IDS.slice(0,9),['planter','stool','rug','lamp','crate','shelf','easel','letterbox','teapot']);});
 
 test('registered café current PostgreSQL authority',{skip:!url},async t=>{
  const parsed=new URL(localDatabaseUrl(url));assert.equal(parsed.pathname,'/ih2_test');const pool=new Pool({connectionString:url,max:12});let now=start,store:TownStore;

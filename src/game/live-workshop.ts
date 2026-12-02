@@ -1,13 +1,17 @@
+import {BENCH_ID,BENCH_PROP} from './two-person-bench.ts';
 /** Registered café-era rules. Legacy reducers remain frozen compatibility inputs;
  * this boundary never projects a new save into an old reducer or restores sinks. */
 import * as legacy from './workshop.ts';
-import {cafeWorkshopSchema,migrateCafeCandidate,type CafeWorkshopCandidate} from './cafe-candidate.ts';
+import {cafeWorkshopSchema,CAFE_PROPS,CAFE_RECIPE_IDS,CAFE_RECIPES,migrateCafeCandidate,type CafeWorkshopCandidate} from './cafe-candidate.ts';
 import {applyCafeOrdinaryCommand,settleCafeWorkshopCandidate,cafeOrdinaryCommandSchema} from './cafe-commands-candidate.ts';
 import {z} from 'zod';
 export * from './workshop.ts';
-export const PROP_IDS=[...legacy.PROP_IDS,'teapot'] as const;
+export const PROP_IDS=CAFE_PROPS;
+export const RECIPE_IDS=CAFE_RECIPE_IDS;
+export const RECIPES=CAFE_RECIPES;
+export type RecipeId=typeof RECIPE_IDS[number];
 export type PropId=typeof PROP_IDS[number];
-export const PROPS={...legacy.PROPS,teapot:{name:'Brave teapot',art:'home-teapot-world'}};
+export const PROPS={...legacy.PROPS,teapot:{name:'Brave teapot',art:'home-teapot-world'},[BENCH_ID]:BENCH_PROP};
 export type WorkshopState=CafeWorkshopCandidate;
 export type WorkshopCommand=z.infer<typeof cafeOrdinaryCommandSchema>;
 export const isCurrentWorkshop=(raw:unknown):raw is WorkshopState=>cafeWorkshopSchema.safeParse(raw).success;

@@ -1,3 +1,7 @@
+# December 2 — orchard walks between shared work sessions
+
+A long confirmed bench job can suggest an orchard branch with a ripe apple in shared town. Choose the route to walk there and pick when you arrive.
+
 # December 2 — a character paper doll in Gear
 
 Equipment shows the character’s layered outfit beside the named gear sockets. Character stats and the training shortcut sit between the outfit and packed items. The usual drop targets and equip actions still use the existing saved loadout.

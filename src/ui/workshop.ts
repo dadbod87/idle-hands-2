@@ -686,12 +686,11 @@ export class WorkshopUI {
    if(this.host.river&&riverState&&riverState.recorded.length<RIVER_SPOT_IDS.length){
     trips.push({text:'Try the float survey or check your line. Your bench keeps its deadline.',label:'Walk to the Riverwalk',walk:this.host.river.walk});
    }
-   if(this.host.river){
-    const orchard=this.host.orchard?.(),walkToBranch=this.host.walkToOrchardBranch;
-    const ripe=orchard&&orchard.apples<APPLE_CAP?ORCHARD_BRANCHES.find(branch=>orchard.ripeAt[branch.id]<=now):undefined;
-    if(ripe&&walkToBranch){
-     trips.push({text:'An apple is ready to pick in the orchard.',label:'Walk to the '+ripe.name.toLowerCase(),walk:()=>walkToBranch(ripe.id)});
-    }
+   const orchard=this.host.orchard?.(),walkToBranch=this.host.walkToOrchardBranch;
+   const ripe=orchard&&orchard.observedAt<=now&&orchard.apples<APPLE_CAP
+    ?ORCHARD_BRANCHES.find(branch=>orchard.ripeAt[branch.id]<=now):undefined;
+   if(ripe&&walkToBranch){
+    trips.push({text:'An apple is ready to pick in the orchard.',label:'Walk to the '+ripe.name.toLowerCase(),walk:()=>walkToBranch(ripe.id)});
    }
    if(trips.length<2){
     const woodland=this.host.woodlandTrip?.();

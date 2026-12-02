@@ -4525,6 +4525,17 @@
       ],
       "exclusions": ["No new slots, skill rules, equipment authority, portrait asset licenses or currency."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-gear-paper-doll.md"]
+    },
+    {
+      "id": "IH2-238",
+      "title": "Suggest a shared orchard walk during a long bench job",
+      "status": "queued",
+      "owner_branch": "feat/shared-bench-orchard",
+      "goal": "Give a shared resident one actionable thing to do with a long confirmed job still running.",
+      "depends_on": ["IH2-218"],
+      "acceptance": ["Use the confirmed orchard state.", "Walk to the ready branch and keep picking explicit."],
+      "exclusions": ["No gathering, inventory, job or timing rule changes."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-shared-bench-orchard.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

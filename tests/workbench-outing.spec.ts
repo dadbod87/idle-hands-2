@@ -218,3 +218,79 @@ test('a completed sketchbook offers a ripe crop, an unfinished river survey or a
   }
  }
 });
+
+test('a shared bench suggests a reachable orchard branch only when an apple is available',async({browser},info)=>{
+ let now=Date.now()-4*hour-15_000,sequence=0,state=createWorkshop(now);
+ function apply(action:Record<string,unknown>){
+  const result=applyWorkshop(state,{...action,id:'shared-bench-'+ ++sequence,expectedRevision:state.revision},now);
+  expect(result.ok,result.message).toBe(true);
+  state=result.state;
+ }
+ for(const resource of RESOURCE_IDS)apply({kind:'gather',resource});
+ apply({kind:'craft',recipe:'planter'});
+ now+=5000;
+ apply({kind:'claim'});
+ for(const station of SURVEY_IDS)apply({kind:'survey',station,choice:SURVEYS[station].answer});
+ now+=4*hour;
+ for(const resource of RESOURCE_IDS)apply({kind:'gather',resource});
+ apply({kind:'craft',recipe:'planter'});
+ expect(state.job).toBeTruthy();
+
+ for(const sample of ['ripe','picked','unavailable'] as const){
+  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+  const page=await context.newPage();
+  const identity={id:'fictional-bench-walker',name:'Testing resident'};
+  let signed=false,lastPosition={room:'square',position:{x:93.8,y:50}};
+  let orchard=newOrchard();
+  if(sample==='picked')for(const branch of ORCHARD_BRANCHES){
+   const picked=orchardAction(orchard,{kind:'pick',branch:branch.id},now);
+   expect(picked.ok).toBe(true);
+   if(picked.ok)orchard=picked.state;
+  }
+  const snapshot=()=>({playerId:identity.id,name:identity.name,workshop:state,
+   orchard:sample==='unavailable'?'unavailable':orchard,position:lastPosition,plot:null,plots:[],
+   quest:{contentVersion:1,awarded:[]},bridge:{contributed:0,target:3,restored:false},
+   seasonKey:'2026-12-02',scores:[],serverTime:Date.now()});
+  const requests:unknown[]=[];
+  await page.addInitScript(()=>{
+   Object.defineProperty(window,'EventSource',{value:class extends EventTarget{
+    readyState=1;
+    close(){this.readyState=2;}
+   }});
+  });
+  await page.route('**/api/town/**',async route=>{
+   const endpoint=new URL(route.request().url()).pathname.split('/').at(-1);
+   if(endpoint==='fixtures')return route.fulfill({json:{fixtures:[identity]}});
+   if(endpoint==='login'){signed=true;return route.fulfill({json:{snapshot:snapshot()}});}
+   if(endpoint==='snapshot')return signed?route.fulfill({json:{snapshot:snapshot()}}):route.fulfill({status:401});
+   if(endpoint==='movement'){
+    lastPosition=route.request().postDataJSON();
+    return route.fulfill({json:{ok:true,position:lastPosition}});
+   }
+   if(route.request().method()==='POST')requests.push(route.request().postDataJSON());
+   return route.fulfill({status:404});
+  });
+  try{
+   await page.goto('/?town=1');
+   const button=(name:string)=>page.getByRole('button',{name,exact:true});
+   await button(identity.name).tap();
+   await expect(page.locator('#location')).toHaveAttribute('data-room','square');
+   await button('Journal').tap();
+   await page.locator('[data-activity-open=bench]').tap();
+   const trip=page.locator('[data-bench-outing]');
+   const walk=trip.getByRole('button',{name:'Walk to the low branch',exact:true});
+   if(sample==='ripe'){
+    await expect(walk).toBeVisible();
+    await walk.scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('shared-bench-orchard-phone.png')});
+    await walk.tap();
+    await expect(page.getByRole('heading',{name:'Low branch',exact:true})).toBeVisible({timeout:17000});
+    const pick=button('Pick an apple');
+    await expect(pick).toBeEnabled();
+    const confirmed=await page.evaluate(()=>(window as any).__pilot.town().workshop.job);
+    expect(confirmed).toEqual(state.job);
+   }else await expect(walk).toHaveCount(0);
+   expect(requests).toEqual([]);
+  }finally{await context.close();}
+ }
+});

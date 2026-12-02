@@ -369,6 +369,7 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await find.tap();
     const route=button('Walk to Collector’s chest');
     await expect(route).toBeFocused();
+    await expect(page.locator('[data-route-target]')).toContainText('Collector’s chest');
     await expect(route).toHaveAccessibleDescription('Ready to open');
     await expect(route).toBeInViewport({ratio:1});
     expect((await read(page))?.position).toEqual(beforeRoute?.position);

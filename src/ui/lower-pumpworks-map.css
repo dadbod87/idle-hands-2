@@ -42,6 +42,12 @@
   font-size:.8rem;
   overflow-wrap:anywhere;
 }
+.depths-route-entry[data-route-target] {
+  background:#e5ead6;
+  border-color:#55705d;
+}
+.depths-route-entry[data-route-target] .depths-route-number { border-width:2px; }
+.depths-route-entry[data-route-target] small { padding-top:.45rem; }
 .depths-route-number {
   min-width:1.4em;
   border:1px solid currentColor;

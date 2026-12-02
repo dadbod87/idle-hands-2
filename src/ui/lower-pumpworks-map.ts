@@ -137,6 +137,7 @@ export function lowerPumpworksMap(
   const focusStop=(id:string)=>{
     const target=pins.querySelector<HTMLButtonElement>('button[data-destination="'+CSS.escape(id)+'"]:enabled');
     if(!target)return;
+    target.closest('.depths-route-entry')?.setAttribute('data-route-target','');
     target.focus({preventScroll:true});
     revealStop(target);
   };

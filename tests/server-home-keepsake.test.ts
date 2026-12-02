@@ -247,6 +247,7 @@ test('Only an earned Blue Enamel Dial can move between authorized home displays'
   assert.equal(removed.snapshot.plot?.workroomDisplay,undefined);
   assert.deepEqual(removed.snapshot.collectorDial,{status:'owned',route:'drop'});
  }finally{
+  await pool.query('delete from ih2.plots where owner_id=$1',[owner]);
   await pool.query('delete from ih2.players where id=any($1)',[ids]);
   await pool.end();
  }

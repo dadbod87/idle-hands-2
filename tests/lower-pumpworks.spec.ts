@@ -786,6 +786,8 @@ test('Dungeon first aid persists across reload and guides the resident back to t
   await sluice.tap();
   const descend=button('Descend to the lower sluice');
   await expect(descend).toBeEnabled({timeout:28000});
+  await expect.poll(async()=>(await read(page))?.walking).toBe(false);
+  await expect(page.locator('#feedback')).toContainText('Descend toward the spillway and kiln.');
   const restored=(await view(page))!;
   expect(restored.progress.health).toBe(8);
   expect(restored.progress.miteCleared).toBe(false);

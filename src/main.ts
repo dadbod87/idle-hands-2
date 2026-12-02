@@ -125,15 +125,24 @@ const title = document.querySelector<HTMLElement>('#panel-title')!;
 const body = document.querySelector<HTMLDivElement>('#panel-body')!;
 const journalButton=document.querySelector<HTMLButtonElement>('#journal')!;
 const journalReadyMark=document.querySelector<HTMLElement>('#journal-ready-mark')!;
+const journalReadyDescription=document.querySelector<HTMLElement>('#journal-ready-description')!;
 const nearbyChatToggle=document.querySelector<HTMLButtonElement>('#nearby-chat-toggle');
 let nearbyChat:NearbyChatView|undefined;
 let ordinaryJournalReady=false,forgeJournalReady=false,valleyJournalReady=false;
 function paintJournalReady(ready=ordinaryJournalReady){
  ordinaryJournalReady=ready;
- const lit=ready||forgeJournalReady||valleyJournalReady||!!town&&sewingReady(town.snapshot?.tailoring,town.serverNow());
- if(journalReadyMark.hidden===!lit)return;
- journalReadyMark.hidden=!lit;
- if(lit)journalButton.setAttribute('aria-describedby','journal-ready-description');
+ const workReady=ready||forgeJournalReady||valleyJournalReady||!!town&&sewingReady(town.snapshot?.tailoring,town.serverNow());
+ const field=town?.fieldView;
+ const lost=field?.state.satchel==='at-pump'&&!field.state.recovering&&field.playerId===town?.snapshot?.playerId;
+ const kind=lost?(satchelExpired(field.state,town?.serverNow()??Date.now())?'replacement':'satchel'):workReady?'work':'';
+ const description=kind==='satchel'?'Lost property has your field satchel. Check its timer in the Journal.':
+  kind==='replacement'?'Find a replacement satchel in the Journal.':'Work is ready to check in the Journal.';
+ const accessible=lost&&workReady?description+' Work is also ready.':description;
+ if(journalReadyDescription.textContent!==accessible)journalReadyDescription.textContent=accessible;
+ if((journalReadyMark.dataset.kind??'')===kind)return;
+ journalReadyMark.dataset.kind=kind;
+ journalReadyMark.hidden=!kind;
+ if(kind)journalButton.setAttribute('aria-describedby','journal-ready-description');
  else journalButton.removeAttribute('aria-describedby');
 }
 
@@ -848,7 +857,7 @@ const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?ope
   }else goNamedDestination('square',PUMPWORKS_DOOR.id);
  },()=>workshop.showJournal('pumpworks-seal'),
   ()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('pumpworks',FORGE_STOP.id),
-  isLowerRoom(session.room)?'Open Places':'Walk to the forge');
+  isLowerRoom(session.room));
  mossbank.journal(body);
  for(const {owned,item,marker,note} of [
   {owned:town?.snapshot?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},

@@ -1,3 +1,7 @@
+# December 2 — lost-property cue and expedition review
+
+Use `feat/pumpworks-journal-cue` for the follow-up to the packaged safe-route candidate. The [Journal handoff](handoffs/2026-12-02-journal-lost-property.md) records the personal notice, expired replacement, evidence boundary and reviewed Actions timings. Complete its exact focused and integrated checks and preserve the existing hosted acceptance queue. Keep saved previews and databases stopped.
+
 # December 2 — safe stair route and field recovery
 
 Use `feat/pumpworks-sluice-route` for the combined recovery, shelf signs and lower-stairs candidate. See the [sluice handoff](handoffs/2026-12-02-lower-sluice.md) for the planned walk around active encounters. Use the full local suite on the exact revision. Keep both saved previews and databases stopped, preserve the existing PR queue and batch future hosted checks.

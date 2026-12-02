@@ -120,6 +120,9 @@ test('One satchel route reaches the upper shelf without waking the hopper',async
   await button('Cattail').tap();
   await expect(page.locator('#location')).toHaveAttribute('data-room','square');
   await expect.poll(async()=>(await view(page))?.state.satchel).toBe('at-pump');
+  const mark=page.locator('#journal-ready-mark');
+  await expect(mark).toHaveAttribute('data-kind','satchel');
+  await expect(button('Journal')).toHaveAccessibleDescription('Lost property has your field satchel. Check its timer in the Journal.');
 
   const walk=async()=>{
    await button('Journal').tap();
@@ -151,7 +154,31 @@ test('One satchel route reaches the upper shelf without waking the hopper',async
   await button('Recover your field satchel').tap();
   await expect.poll(async()=>(await view(page))?.state.satchel).toBe('carried');
   expect((await view(page))?.state.oatcake).toBe('packed');
+  await expect(mark).toBeHidden();
   await page.reload();
   await expect.poll(async()=>(await view(page))?.state.satchel).toBe('carried');
+ }finally{await context.close();}
+});
+
+test('An expired lost-property cue leads to an empty replacement without adding a ration',async({browser})=>{
+ test.setTimeout(45000);
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const page=await context.newPage();
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ try{
+  await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Rill').tap();
+  const mark=page.locator('#journal-ready-mark');
+  await expect(mark).toHaveAttribute('data-kind','replacement');
+  await expect(button('Journal')).toHaveAccessibleDescription('Find a replacement satchel in the Journal.');
+  await button('Journal').tap();
+  const report=page.locator('[data-pump-journal]');
+  await expect(report.getByRole('timer')).toBeHidden();
+  await button('Find a replacement satchel').tap();
+  await expect(page.locator('[data-pumpworks=bench]')).toBeVisible({timeout:18000});
+  await button('Take replacement satchel').tap();
+  await expect.poll(async()=>(await view(page))?.state.satchel).toBe('carried');
+  expect((await view(page))?.state.oatcake).toBe('used');
+  await expect(mark).toBeHidden();
  }finally{await context.close();}
 });

@@ -1,3 +1,7 @@
+# December 2 — readable windup poses in Lower Pumpworks
+
+Use `feat/collector-warning-poses` for the original crawler and Collector artwork after the compact framing and staff controls. The [compact dungeon handoff](handoffs/2026-12-02-compact-dungeon-framing.md#foe-poses) describes the poses and how to compare them. Keep the separate verified checkpoints available and retain the hosted acceptance queue.
+
 # December 2 — readable staff actions on the smallest phone
 
 Use `fix/staff-phone-controls` for the final compact-framing follow-up. At enlarged text the four existing staff actions now fit in their separate targets. Use the [compact camera handoff](handoffs/2026-12-02-compact-dungeon-framing.md) for matched screenshots, staff labels and the exact local suites. Preserve the source acceptance queue.

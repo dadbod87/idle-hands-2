@@ -4390,6 +4390,7 @@
         "Compare the visible pressure ring, player and Collector at enlarged portrait and landscape sizes.",
         "Verify the camera holds its scale across encounter phases, ordinary sizes keep their framing, labels stay readable, and a real tap reaches the intended location after resize.",
         "Keep each real staff action within its own touch target at enlarged text.",
+        "Give the crawler and Collector readable poses derived from their existing confirmed warnings and opening, including with reduced motion.",
         "Keep the original game positions, collision, combat timing and full acceptance checks."
       ],
       "exclusions": [

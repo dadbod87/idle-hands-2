@@ -1,3 +1,7 @@
+# December 2 — read the machinery before it swings
+
+The Valve crawler raises a bronze rake toward the marked sweep. The Collector leans before a lunge, opens its side vents during a pressure warning and exposes a brass valve during a counter window. The shapes follow the same confirmed fight phases as the floor markers, with still poses in reduced-motion mode.
+
 # December 2 — fit every staff action on a narrow phone
 
 Cast, Brace, Ward and Eat fit in four distinct tap areas, including at enlarged text. The small-screen staff row sizes its labels to the space available.

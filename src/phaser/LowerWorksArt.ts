@@ -21,6 +21,7 @@ const waterLights={
   'pumpworks-sluice':[{x:11.8,y:11.5},{x:14.7,y:16.2},{x:21.5,y:9.4},{x:23,y:18.5}],
 } satisfies Record<LowerRoom,readonly Point[]>;
 type MitePose='still'|'scuttle-left'|'scuttle-right'|'coiled'|'open';
+type CollectorPose='still'|'lunge'|'pressure'|'open';
 type ChestAppearance='closed'|'locked'|'open';
 type FoeArt={ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;appearance?:string};
 
@@ -363,33 +364,64 @@ export class LowerWorksArt {
     ink.fillStyle(outline,1).fillCircle(x-6,y-10+carry,1.6).fillCircle(x+6,y-10+carry,1.6);
     art.label.setPosition(x,y+9).setDepth(y+10).setVisible(!engaged);
   }
-  private drawCrawler(art:FoeArt,feet:Point,engaged:boolean,opening:boolean){
+  private drawCrawler(art:FoeArt,feet:Point,engaged:boolean,opening:boolean,sweepAngle:number|null){
     const x=pixel(feet.x),y=pixel(feet.y);
     const ink=art.ink.clear().setDepth(y);
     ink.fillStyle(outline,.35).fillEllipse(x,y+1,54,16);
+    if(sweepAngle!==null){
+      // The bronze rake turns into the same lane as the marked fan.
+      const dx=Math.cos(sweepAngle),dy=Math.sin(sweepAngle);
+      const hubY=y-25,tipX=x+dx*39,tipY=y-43+dy*27;
+      ink.lineStyle(9,outline,1).lineBetween(x,hubY,tipX,tipY);
+      ink.lineStyle(5,0x899889,1).lineBetween(x,hubY,tipX,tipY);
+      ink.lineStyle(9,outline,1).lineBetween(tipX+dy*12,tipY-dx*12,tipX-dy*12,tipY+dx*12);
+      ink.lineStyle(5,0xe2ab71,1).lineBetween(tipX+dy*12,tipY-dx*12,tipX-dy*12,tipY+dx*12);
+    }
     hardware(ink,x-24,y-14,15,14,0x536760);
     hardware(ink,x+9,y-14,15,14,0x536760);
     hardware(ink,x-17,y-28,34,19,0x7e9d91);
     ink.fillStyle(outline,1).fillCircle(x,y-27,13).fillRect(x-2,y-46,4,21);
-    ink.fillStyle(opening?0xf7dd8c:0xbb7b54,1).fillCircle(x,y-27,9);
+    ink.fillStyle(opening||sweepAngle!==null?0xf7dd8c:0xbb7b54,1).fillCircle(x,y-27,9);
     ink.lineStyle(2,outline,1).lineBetween(x-7,y-27,x+7,y-27).lineBetween(x,y-34,x,y-20);
     ink.fillStyle(0xe8d6a7,1).fillCircle(x,y-27,3).fillRect(x-12,y-13,24,3);
     art.label.setPosition(x,y+9).setDepth(y+10).setVisible(!engaged);
   }
-  private drawCollector(art:FoeArt,feet:Point,engaged:boolean,opening:boolean){
+  private drawCollector(art:FoeArt,feet:Point,engaged:boolean,pose:CollectorPose,side:number){
     const x=pixel(feet.x),y=pixel(feet.y);
     const ink=art.ink.clear().setDepth(y);
+    const open=pose==='open',pressure=pose==='pressure';
+    const lean=pose==='lunge'?side*7:0;
+    const bodyX=x+lean,bodyY=y+(pose==='lunge'?8:open?4:0);
     ink.fillStyle(outline,.40).fillEllipse(x,y+2,88,23);
-    hardware(ink,x-33,y-62,66,55,0xa65c43);
-    hardware(ink,x-39,y-31,18,28,0x555b4c);
-    hardware(ink,x+21,y-31,18,28,0x555b4c);
-    ink.fillStyle(outline,1).fillRoundedRect(x-22,y-56,44,24,4);
-    ink.fillStyle(opening?0xf7e69a:0xe19a60,1).fillRect(x-15,y-50,30,9);
-    if(opening)ink.fillStyle(0xf4d383,1).fillCircle(x,y-20,12);
-    else ink.fillStyle(0x6a3d30,1).fillRoundedRect(x-17,y-29,34,16,4);
-    ink.lineStyle(7,outline,1).lineBetween(x-16,y-66,x-16,y-80).lineBetween(x-16,y-80,x+7,y-80);
-    ink.lineStyle(3,0xc3875e,1).lineBetween(x-16,y-66,x-16,y-80).lineBetween(x-16,y-80,x+7,y-80);
-    ink.fillStyle(0xedd18e,1).fillCircle(x+9,y-80,3);
+    if(pressure){
+      for(const direction of [-1,1]){
+        const vent=x+direction*43;
+        hardware(ink,vent-9,y-49,18,14,0xbd825c);
+        ink.lineStyle(2,outline,1).lineBetween(vent-5,y-42,vent+5,y-42);
+        diamond(ink,x+direction*58,y-42,6,0xffdf9b,1);
+      }
+    }
+    hardware(ink,bodyX-33,bodyY-62,66,55,0xa65c43);
+    if(lean)ink.fillStyle(0xe9ad73,1).beginPath().moveTo(bodyX+lean*2,bodyY-58)
+      .lineTo(bodyX+lean*4,bodyY-54).lineTo(bodyX+lean*2,bodyY-51).closePath().fillPath();
+    hardware(ink,x-39-(pressure?5:0),y-31,18,28,0x555b4c);
+    hardware(ink,x+21+(pressure?5:0),y-31,18,28,0x555b4c);
+    ink.fillStyle(outline,1).fillRoundedRect(bodyX-22,bodyY-56,44,24,4);
+    ink.fillStyle(pressure?0xf7e69a:0xe19a60,1).fillRect(bodyX-15,bodyY-50,30,pose==='lunge'?5:9);
+    if(open){
+      hardware(ink,x-28,y-28,13,16,0x6a3d30);
+      hardware(ink,x+15,y-28,13,16,0x6a3d30);
+      ink.fillStyle(outline,1).fillCircle(x,y-21,13);
+      ink.fillStyle(0xf4d383,1).fillCircle(x,y-21,9);
+      ink.lineStyle(2,0x80583a,1).lineBetween(x-6,y-21,x+6,y-21).lineBetween(x,y-27,x,y-15);
+    }else{
+      ink.fillStyle(0x6a3d30,1).fillRoundedRect(bodyX-17,bodyY-29,34,16,4);
+      if(pressure)ink.lineStyle(2,0xf7e69a,1).lineBetween(x-10,y-21,x+10,y-21);
+    }
+    const neckX=bodyX-16,neckY=bodyY-66,tipX=bodyX+7,tipY=bodyY-80;
+    ink.lineStyle(7,outline,1).lineBetween(neckX,neckY,neckX,tipY).lineBetween(neckX,tipY,tipX,tipY);
+    ink.lineStyle(3,0xc3875e,1).lineBetween(neckX,neckY,neckX,tipY).lineBetween(neckX,tipY,tipX,tipY);
+    ink.fillStyle(0xedd18e,1).fillCircle(tipX+2,tipY,3);
     art.label.setPosition(x,y+11).setDepth(y+13).setVisible(!engaged);
   }
   paint(view:LowerView|null,feet:Point,reduced:boolean){
@@ -434,12 +466,19 @@ export class LowerWorksArt {
       const mitePose:MitePose=active?.phase==='windup'?'coiled':opening?'open':
         chasingMite&&this.miteDistance>0?(Math.floor(this.miteDistance/.21)%2?'scuttle-right':'scuttle-left'):'still';
       if(id==='mite')this.mitePose=mitePose;
-      const appearance=[origin.x,origin.y,!!active,id==='mite'?mitePose:opening].join(':');
+      const warning=active?.phase==='windup'?active.warning:null;
+      const sweepAngle=id==='crawler'&&warning?.kind==='sweep'?sweepHeading(warning.from,warning.target):null;
+      const collectorPose:CollectorPose=warning?.kind==='pressure'||warning?.kind==='lunge'?
+        warning.kind:opening?'open':'still';
+      const leanSide=warning?.kind==='lunge'&&warning.target.x<warning.from.x?-1:1;
+      const pose=id==='mite'?mitePose:id==='collector'?collectorPose:opening;
+      const cueOrientation=id==='collector'&&collectorPose==='lunge'?leanSide:sweepAngle;
+      const appearance=[origin.x,origin.y,!!active,pose,cueOrientation].join(':');
       if(art.appearance===appearance){art.label.setVisible(!active);continue;}
       art.appearance=appearance;
       if(id==='mite')this.drawMite(art,origin,!!active,mitePose);
-      else if(id==='crawler')this.drawCrawler(art,origin,!!active,opening);
-      else this.drawCollector(art,origin,!!active,opening);
+      else if(id==='crawler')this.drawCrawler(art,origin,!!active,opening,sweepAngle);
+      else this.drawCollector(art,origin,!!active,collectorPose,leanSide);
     }
     const warning=engaged?.warning;
     if(engaged&&warning?.kind==='lunge'){

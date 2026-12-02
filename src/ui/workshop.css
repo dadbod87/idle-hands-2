@@ -358,7 +358,8 @@
 }
 .bag-item-preview :is(img,span,small,dl)[hidden] { display:none; }
 .bag-preview-lead span,.bag-item-preview small { color:#4f5f45;font-size:.75rem; }
-.bag-item-preview:has(dl:not([hidden])) { max-height:calc(100dvh - 16px);overflow:auto; }
+.bag-item-preview:has(dl:not([hidden])) { max-height:calc(100dvh - 16px);overflow:auto; font-size:.95rem; }
+.bag-item-preview:has(dl:not([hidden])) :is(.bag-preview-lead span,small,dl) { font-size:.88rem; }
 .bag-item-preview dl {
  display:grid;gap:2px;border-top:1px solid #927d52;
  padding-top:4px;margin:3px 0 0;font-size:.79rem;

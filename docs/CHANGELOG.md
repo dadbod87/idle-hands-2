@@ -1,3 +1,7 @@
+# December 2 — a clearer next step in quiet dungeon rooms
+
+The quiet combat strip points out uncollected salvage, a newly unlocked chest, a useful rest or the lower stairs where each is relevant. An active enemy or rematch keeps its own cues.
+
 # December 2 — field gear actions closer at hand
 
 The Bag shows Equip or Pack directly beneath the field item’s name and short description. Short landscape gives Equipment more width. Enlarged drag cues use the open side of the pointer so the full instruction stays visible.

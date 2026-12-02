@@ -127,6 +127,7 @@ for(const device of [
       await expect(page.locator('#location')).toContainText('Stores');
       await screenshot('stores');
       if(device.touch)await page.emulateMedia({reducedMotion:'reduce'});
+      await expect(page.locator('#depths-controls .pump-control-status')).toHaveText('Stores chest · optional salvage');
       const claimed=page.waitForResponse(response=>response.url().endsWith('/api/town/depths')&&response.request().method()==='POST');
       await act('Open Stores chest');
       expect((await (await claimed).json()).stockChanged).toBe(true);
@@ -474,6 +475,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await page.waitForTimeout(490);
     await button('Strike').tap();
     await expect.poll(async()=>(await view(page))?.progress.crawlerCleared).toBe(true);
+    await expect(page.locator('#depths-controls .pump-control-status')).toHaveText('Archive chest unlocked');
     await expect(page.locator('#feedback')).toContainText('Rodwork +4');
     await button('Bag').tap();
     await bagPocket(page,'equipment').tap();
@@ -501,6 +503,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     expect((await (await receipt).json()).stockChanged).toBe(true);
     await expect(button('Archive chest collected')).toBeDisabled();
     await expect(page.locator('#feedback')).toContainText('Archive Waterline Chart');
+    await expect(page.locator('#depths-controls .pump-control-status')).toHaveText('West passage leads to the stairs');
     await shot('archive-claim');
     await page.reload();
     await expect.poll(async()=>(await view(page))?.progress.archiveClaim).toEqual(expect.any(String));

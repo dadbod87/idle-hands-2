@@ -20,6 +20,33 @@ const openingGuidance:Partial<Record<NonNullable<LowerView['strikeCue']>,string>
   unarmed:'Equip a field weapon',
 };
 
+function quietGuidance(view:LowerView,area:string|null){
+  const {progress}=view;
+  switch(area){
+    case 'Lamplit landing':
+      if(progress.health<(view.maxHealth??FIELD_HEALTH)||
+        (progress.mana??view.maxMana??0)<(view.maxMana??0))return 'Rest at the lamplit bench';
+      return 'Follow the marked stairs trail';
+    case 'Valve gallery':
+      return progress.miteCleared?'Filter mite down':'Watch for the filter mite';
+    case 'Stores':
+      if(!progress.toolClaim)return 'Stores chest · optional salvage';
+      break;
+    case 'Flooded archive':
+      return progress.crawlerCleared&&!progress.archiveClaim?
+        'Archive chest unlocked':'West passage leads to the stairs';
+    case 'Sluice bend':
+      return 'Stairs to the lower sluice';
+    case 'Silt kiln':
+      if(!progress.kilnClaim)return 'Kiln chest · optional salvage';
+      break;
+    case 'Collector chamber':
+      return progress.collectorClaim?'Collector defeated':
+        progress.collectorCleared?'Collector’s chest unlocked':'Watch for the Collector';
+  }
+  return 'Explore the passage';
+}
+
 export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   root.innerHTML=`
     <div class="pump-readout">
@@ -51,6 +78,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   let working=false;
   let painted:LowerView|null|undefined;
   let previousArmorStage='none';
+  let paintedArea:string|null=null;
   let paintedPending=false,paintedAllowed=false;
   const say=(part:HTMLElement,text:string)=>{if(part.textContent!==text)part.textContent=text;};
   async function perform(input:LowerInput){
@@ -76,12 +104,12 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(active.oatcake)return perform({id,kind:'eat'});
     return perform({id,kind:'eat-orchard-snack',expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
   }
-  function paint(show:boolean){
+  function paint(show:boolean,area=paintedArea){
     if(root.hidden===show)root.hidden=!show;
     if(!show){painted=undefined;previousArmorStage='none';say(conditionAlert,'');return;}
     const active=view(),allowed=canAct(),phase=active?.enemy?.phase;
-    if(painted===active&&paintedPending===working&&paintedAllowed===allowed)return;
-    painted=active;paintedPending=working;paintedAllowed=allowed;
+    if(painted===active&&paintedPending===working&&paintedAllowed===allowed&&paintedArea===area)return;
+    painted=active;paintedPending=working;paintedAllowed=allowed;paintedArea=area;
     const current=active?.progress.health,maxHealth=active?.maxHealth??FIELD_HEALTH;
     say(health,current==null?'Health —':'Health '+current+' / '+maxHealth);
     if(meter.max!==maxHealth)meter.max=maxHealth;
@@ -114,7 +142,6 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const strikeCue=active?.strikeCue;
     const inReach=phase==='opening'&&strikeCue==='ready';
     root.toggleAttribute('data-opening-in-reach',inReach);
-    const ready=active?.room==='pumpworks-sluice'?active.progress.collectorCleared:active?.progress.miteCleared;
     say(status,!active?'Checking the passage…':phase==='windup'?
       (enemy?.warning?.kind==='pressure'?'Pressure burst · step out':
         enemy?.warning?.kind==='sweep'?'Sweep · move out of the fan':'Lunge · move aside'):
@@ -126,7 +153,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       challenge==='armed'?'Enter the chamber':
       challenge==='won'?'Rematch won':
       challenge==='ended'?'Rematch ended':
-      ready?(active.room==='pumpworks-sluice'?'Collector defeated':'Filter mite down'):'Explore the passage');
+      quietGuidance(active,area));
     const label=active?.weapon==='bow'?'Shoot':active?.weapon==='staff'?'Cast':'Strike';
     if(strike.firstChild?.textContent!==label&&strike.firstChild)strike.firstChild.textContent=label;
     const resetting=strikeCue==='resetting';

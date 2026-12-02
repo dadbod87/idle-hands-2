@@ -1679,7 +1679,6 @@ document.addEventListener('keydown', e => {
 scene.onFrame = () => {
   const now=performance.now();
   pumpworks?.tick(now);
-  depths.paint(isLowerRoom(session.room));
   if(town)paintJournalReady();
   frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
   if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();}}
@@ -1716,6 +1715,7 @@ scene.onFrame = () => {
   const district=session.room==='square'?townDistrict(session.position):null;
   const lowerFloor=isLowerRoom(session.room)?(session.room==='pumpworks-depths'?'Lower Pumpworks':'Lower sluice'):null;
   const lowerArea=isLowerRoom(session.room)?lowerAreaAt(session.room,session.position)?.name:null;
+  depths.paint(lowerFloor!==null,lowerArea??null);
   const pullValleyPrint=canPullValleyPrint(stop);
   const claim=stop?lowerClaimByStop.get(stop.id):undefined;
   const chestClaimed=claim&&!!town?.depthsView?.progress[LOWER_LOOT[claim].field];

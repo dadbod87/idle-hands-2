@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "430e90949535252ec6f2698cd5550ce79e1038f7f0acccda5bead4f5d421b759",
-    "src/main.ts": "6b4bbd563f08a1bd9952c9463cc81e345e970a7350cb7e05d531b653d4369fcf",
+    "src/main.ts": "487e3726de548c7b45bebd144e9492182dc1dbaa22b8065cd5bf236491ddf9be",
     "src/phaser/WorldScene.ts": "77f381bf811a46efd60b1de2f5d2f90fd7ac412730ab99f31e59ff2dd0a4d34c",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "Reviewed room-scoped texture loading, the painted transition frame and the earned teapot Bag link. Existing caf\u00e9 and allotment study geometry and archived inputs retain their original evidence. The first-aid return reuses the existing workshop exit and named walking routes. The satchel shortcut uses only the upper Pumpworks geometry. The shelf sign and floor stencils are drawn only in the upper Pumpworks. Guided stair travel only uses the Lower Pumpworks layout. The Journal cue uses the confirmed field record without changing the study inputs. Chest glints use fresh Lower Pumpworks receipts only."
+  "currentTask": "Reviewed room-scoped texture loading, the painted transition frame and the earned teapot Bag link. Existing caf\u00e9 and allotment study geometry and archived inputs retain their original evidence. The first-aid return reuses the existing workshop exit and named walking routes. The satchel shortcut uses only the upper Pumpworks geometry. The shelf sign and floor stencils are drawn only in the upper Pumpworks. Guided stair travel only uses the Lower Pumpworks layout. The Journal cue uses the confirmed field record without changing the study inputs. Chest glints use fresh Lower Pumpworks receipts only. Quiet-room guidance reuses the confirmed chamber plaque and lower-floor progress."
 }

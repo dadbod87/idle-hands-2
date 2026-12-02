@@ -1,3 +1,7 @@
+# December 2 — smaller, clearer dungeon guidance
+
+Use `fix/pumpworks-chamber-guidance` for the local dungeon HUD follow-up above the Bag checkpoint. The [chamber guidance handoff](handoffs/2026-12-02-pumpworks-chamber-guidance.md) records the verified progress, combat priority and local fixture review boundary.
+
 # December 2 — shorter Bag equipment inspection
 
 Use `fix/bag-gear-action-visibility` for the local follow-up to the exact combined candidate. The [Bag handoff](handoffs/2026-12-02-bag-field-gear.md) records the short Gear layout, oversized drag cue and focused Chrome and WebKit cases. Keep the previous candidate’s check isolated from this work.

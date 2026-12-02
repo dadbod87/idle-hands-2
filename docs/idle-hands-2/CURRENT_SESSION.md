@@ -1,3 +1,7 @@
+# December 2 — guide the satchel pickup
+
+Use `feat/pumpworks-satchel-route` for the combined return candidate. The [satchel handoff](handoffs/2026-12-02-satchel-route.md) records the upper safe path and fixture boundary. Run the full local gate at the combined revision before considering any hosted batch. Keep saved previews and databases stopped.
+
 # December 2 — return to Lower Pumpworks
 
 Use `feat/lower-pumpworks-return` for the recovery navigation candidate. The [return route handoff](handoffs/2026-12-02-lower-return.md) records the bed exit, the route across town and the explicit hatch action. Keep saved previews and databases stopped. Preserve the complete local and exact hosted checks for acceptance.

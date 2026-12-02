@@ -970,7 +970,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   return [...cards,dye];
  }
 
- function journal(body:HTMLElement,walkToDoor:()=>void,previewSeal:()=>void,walkToForge:()=>void,showBridge:boolean,forgeWalkLabel='Walk to the forge'){
+ function journal(body:HTMLElement,walkToDoor:()=>void,previewSeal:()=>void,walkToForge:()=>void,forgeWalkLabel='Walk to the forge'){
   const state=current();
   if(!state||state.rod==='unissued')return;
   const entry=document.createElement('section');entry.className='journal-ready-return';entry.dataset.pumpJournal='';
@@ -1012,7 +1012,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const lostSatchel=stateNow.satchel==='at-pump';
    returnButton.hidden=stateNow.reported&&!lostSatchel;
    const action=stateNow.recovering?'Return to recovery':
-    lostSatchel?(expired?'Find a replacement satchel':showBridge?'Walk to the footbridge':'Find the lost satchel'):'Walk to the Pumpworks';
+    lostSatchel?(expired?'Find a replacement satchel':remote?'Walk to the lost property shelf':'Find the lost satchel'):'Walk to the Pumpworks';
    if(returnButton.textContent!==action)returnButton.textContent=action;
   };
   paintSatchel();

@@ -130,6 +130,14 @@ export class Session {
     this.stop(); this.path = routeTo(this.room, this.position, to,this.roomGeometry());
     return this.path.length > 0;
   }
+  walkPath(path: readonly Point[]): boolean {
+    if (this.locked || !path.length) return false;
+    const geometry = this.roomGeometry();
+    if (!path.every((point, index) => clearSegment(this.room, path[index - 1] ?? this.position, point, geometry))) return false;
+    this.stop();
+    this.path = path.map(point => ({ ...point }));
+    return true;
+  }
   point(to: Point): boolean {
     if (this.locked) return false;
     const target = this.stops.find(stop => {

@@ -20,7 +20,8 @@ import {refreshSewingJournal,refreshWorkshopCoat,sewingJournal,showTailoring,sho
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD} from './game/mossbank-room.ts';
 import {MOSSBANK_KEY,mossbankFromAwards,readMossbank,type SurveyPlace} from './game/mossbank.ts';
 import {createMossbank} from './ui/mossbank.ts';
-import {FORGE_STOP,LOST_PROPERTY_BRIDGE_APPROACH,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
+import {FORGE_STOP,LOST_PROPERTY_SHELF,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
+import {satchelShelfPath} from './game/pumpworks-satchel-route.ts';
 import {equippedArmor,readPumpworks,satchelExpired,type PumpworksPlace} from './game/pumpworks.ts';
 import {LODGING_BEDSIDE} from './game/lodging.ts';
 import {createPumpworks} from './ui/pumpworks.ts';
@@ -77,7 +78,7 @@ import {gardenActionLocations,STAKE_IDS,type StakeId} from './game/garden.ts';
 import {surveyId,SURVEYS,type SurveyId} from './game/fieldwork.ts';
 import Phaser from 'phaser';
 import { Session } from './game/session.ts';
-import { worlds,INKWOOD_GLASSHOUSE,TRAIL_LANDMARK_IDS,type Stop,type Room } from './game/world.ts';
+import { worlds,INKWOOD_GLASSHOUSE,TRAIL_LANDMARK_IDS,type Point,type Stop,type Room } from './game/world.ts';
 import { WorldScene } from './phaser/WorldScene.ts';
 import './ui/style.css';
 import {questStep} from './game/live-workshop.ts';
@@ -831,27 +832,22 @@ const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?ope
    return;
   }
   if(isLowerRoom(session.room)){showPlaces();return;}
+  const lost=state?.satchel==='at-pump';
+  const expired=lost&&satchelExpired(state,town?.serverNow()??Date.now());
+  if(town&&lost){
+   if(expired){goNamedDestination('pumpworks','pumpworks-bench');return;}
+   if(session.room==='pumpworks')walkToSatchelShelf();
+   else goNamedDestination('pumpworks','pumpworks-exit',walkToSatchelShelf);
+   return;
+  }
   if(session.room==='pumpworks'){
-   const lost=state?.satchel==='at-pump';
-   const expired=lost&&satchelExpired(state,town?.serverNow()??Date.now());
-   if(town&&lost&&!expired){
-    if(!routeAvailable())return;
-    closePanel();placeWalk=null;namedWalk=null;
-    if(session.position.x>LOST_PROPERTY_BRIDGE_APPROACH.x+.25){
-     feedback.textContent='Follow the lower edge of the footbridge and turn right toward the shelf.';
-     return;
-    }
-    session.walk(LOST_PROPERTY_BRIDGE_APPROACH);
-    feedback.textContent='Cross along the lower edge, then turn right toward the shelf.';
-    return;
-   }
-   const station=lost?(expired?'pumpworks-bench':'pumpworks-cache'):
+   const station=lost?(expired?'pumpworks-bench':LOST_PROPERTY_SHELF.id):
     state?.cleared?'pumpworks-report':state?.rod==='unissued'?'pumpworks-locker':'pumpworks-hopper';
    goNamedDestination('pumpworks',station);
   }else goNamedDestination('square',PUMPWORKS_DOOR.id);
  },()=>workshop.showJournal('pumpworks-seal'),
   ()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('pumpworks',FORGE_STOP.id),
-  !!town&&session.room==='pumpworks',isLowerRoom(session.room)?'Open Places':'Walk to the forge');
+  isLowerRoom(session.room)?'Open Places':'Walk to the forge');
  mossbank.journal(body);
  for(const {owned,item,marker,note} of [
   {owned:town?.snapshot?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},
@@ -961,7 +957,16 @@ function placeArrival(stop:Stop){
  const next=stop.id==='trail-gate'&&!scene.bridgeRestored?'Inspect the bridge committee':stop.transition?'Enter':'Inspect';
  feedback.textContent='At '+stop.name+'. Choose '+next+'.';
 }
-function walkToPlace(stop:Stop){
+function walkToSatchelShelf(){
+ if(!routeAvailable())return;
+ const state=pumpworks.current();
+ if(state?.satchel!=='at-pump')return;
+ if(satchelExpired(state,town?.serverNow()??Date.now())){goNamedDestination('pumpworks','pumpworks-bench');return;}
+ const path=satchelShelfPath(session.position);
+ if(!path){feedback.textContent='Move back to the footbridge or down to the lower walkway to reach the shelf.';closePanel();return;}
+ walkToPlace(LOST_PROPERTY_SHELF,path);
+}
+function walkToPlace(stop:Stop,path?:readonly Point[]){
  if(!routeAvailable())return;
  if(stop.id==='residential-gate'&&town){void enterNeighborhood(town.snapshot?.plot?addressForPlot(town.snapshot.plot.id).block:'1');return;}
  if(session.room==='neighborhood'&&districtId&&stop.id.startsWith(HOME_SITE_PREFIX)&&town){const id=plotAtAddress(districtId,Number(stop.id.slice(HOME_SITE_PREFIX.length)));if(town.snapshot?.plots.some(p=>p.id===id)){void enterHome(id);return;}}
@@ -969,7 +974,7 @@ function walkToPlace(stop:Stop){
  const owner=town?.snapshot?.playerId??'local',room=session.room;
  // Interaction ranges overlap: arrival must agree with the Inspect target.
  if(session.nearby()?.id===stop.id&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.25){placeArrival(stop);return;}
- if(!session.walk(stop.point)){feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
+ if(!(path?session.walkPath(path):session.walk(stop.point))){feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
  placeWalk={room,stopId:stop.id,owner};feedback.textContent='Walking to '+stop.name+'.';
 }
 function canStopAssistedWalk() {

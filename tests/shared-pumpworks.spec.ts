@@ -109,3 +109,43 @@ for(const shape of [
   }finally{await context.close();}
  });
 }
+
+test('One satchel route reaches the upper shelf without waking the hopper',async({browser},info)=>{
+ test.setTimeout(75000);
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const page=await context.newPage();
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ try{
+  await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Cattail').tap();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','square');
+  await expect.poll(async()=>(await view(page))?.state.satchel).toBe('at-pump');
+
+  const walk=async()=>{
+   await button('Journal').tap();
+   await expect(page.locator('[data-pump-journal]').getByRole('timer')).toContainText('Shelf clears in');
+   await button('Walk to the lost property shelf').tap();
+  };
+  await walk();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+  await expect(button('Stop walking')).toBeVisible();
+  await button('Stop walking').tap();
+  await expect.poll(async()=>(await snapshot(page))?.walking).toBe(false);
+  expect((await snapshot(page))?.nearby).not.toBe('pumpworks-cache');
+
+  await walk();
+  const inspect=button('Inspect Lost property shelf');
+  await expect(inspect).toBeEnabled({timeout:20000});
+  const arrived=await view(page);
+  expect(arrived?.state.health).toBe(8);
+  expect(arrived?.state.fight).toBeNull();
+  expect(arrived?.state.satchel).toBe('at-pump');
+  await page.screenshot({path:info.outputPath('phone-satchel-shelf-arrival.png')});
+  await inspect.tap();
+  await button('Recover your field satchel').tap();
+  await expect.poll(async()=>(await view(page))?.state.satchel).toBe('carried');
+  expect((await view(page))?.state.oatcake).toBe('packed');
+  await page.reload();
+  await expect.poll(async()=>(await view(page))?.state.satchel).toBe('carried');
+ }finally{await context.close();}
+});

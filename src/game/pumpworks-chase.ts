@@ -26,8 +26,9 @@ export const freshHopper=():HopperMotion=>({
 
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
-const inside=(p:Point)=>p.x>=12.75&&p.x<=19.15&&p.y>=4.35&&p.y<=12.6;
-const bounded=(p:Point):Point=>({x:clamp(p.x,12.75,19.15),y:clamp(p.y,4.35,12.6)});
+export const HOPPER_LEASH={west:12.75,east:19.15,north:4.35,south:12.6} as const;
+const inside=(p:Point)=>p.x>=HOPPER_LEASH.west&&p.x<=HOPPER_LEASH.east&&p.y>=HOPPER_LEASH.north&&p.y<=HOPPER_LEASH.south;
+const bounded=(p:Point):Point=>({x:clamp(p.x,HOPPER_LEASH.west,HOPPER_LEASH.east),y:clamp(p.y,HOPPER_LEASH.north,HOPPER_LEASH.south)});
 const mix=(a:Point,b:Point,t:number):Point=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 
 export const hopperLeash=inside;

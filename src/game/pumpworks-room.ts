@@ -8,6 +8,10 @@ export const PUMPWORKS_DOOR={
  text:'The old flood station. A copper sign says to borrow a sounding rod before crossing the water.',
 } satisfies Stop;
 export const LOST_PROPERTY_BRIDGE_APPROACH={x:7.05,y:11.85} as const satisfies Point;
+export const LOST_PROPERTY_SHELF={
+ id:'pumpworks-cache',name:'Lost property shelf',point:{x:16.6,y:13.8},doorArea:[15.8,12.55,2.5,1.5],
+ text:'A hook for the things the Pumpworks coughs back up.',
+} as const satisfies Stop;
 export const PUMPWORKS_SAFE_BENCH={x:4.7,y:5.1} as const satisfies Point;
 export const PRACTICE_BELL={x:5.55,y:7.35} as const satisfies Point;
 export const FORGE_STOP={
@@ -30,8 +34,7 @@ export const PUMPWORKS_ROOM:World={
   FORGE_STOP,
   {id:'pumpworks-hopper',name:'Hopper chamber',point:{x:16.2,y:9.5},
    text:'The hopper notices movement on the far side of the footbridge.'},
-  {id:'pumpworks-cache',name:'Lost property shelf',point:{x:16.6,y:13.8},doorArea:[15.8,12.55,2.5,1.5],
-   text:'A hook for the things the Pumpworks coughs back up.'},
+  LOST_PROPERTY_SHELF,
   {id:'pumpworks-report',name:'Inspection desk',point:{x:21.7,y:6.8},doorArea:[20.5,5.25,2.8,1.65],
    text:'A signed survey can finally go in the Journal.'},
  ],

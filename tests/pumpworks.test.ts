@@ -6,9 +6,10 @@ import {FIELD_CUES,renderFieldCue} from '../src/audio/combat-cues.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {applyPumpworks,fieldArmor,equippedArmor,FIELD_HEALTH,freshPumpworks,pumpworksRecordSchema,PUMPWORKS_KEY,SATCHEL_RECOVERY_MS,readPumpworks,satchelExpired,savePumpworks,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
-import {HOPPER_FEET,PRACTICE_BELL,PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_ROOM} from '../src/game/pumpworks-room.ts';
+import {HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_ROOM} from '../src/game/pumpworks-room.ts';
 import {braceForHopper,freshHopper,hopperLeash,hopperNotices,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingAtHopper,swingFieldWeapon,type HopperMotion} from '../src/game/pumpworks-chase.ts';
 import {Session} from '../src/game/session.ts';
+import {satchelShelfPath} from '../src/game/pumpworks-satchel-route.ts';
 import {earnedWorkshopPrints,selectedWorkshopPrint} from '../src/game/workshop-print.ts';
 import {canStand,clearSegment,routeTo} from '../src/game/world.ts';
 
@@ -20,6 +21,25 @@ function play(state:PumpworksState,action:PumpworksAction,at:PumpworksPlace){
 function prepared(){
  return play(freshPumpworks(),'issue','locker');
 }
+test('The guided satchel path follows the bridge and lower walkway outside the hopper’s chamber',()=>{
+ for(const start of [PUMPWORKS_ENTRY,{x:11.2,y:11.75},{x:14.8,y:14.4}]){
+  const route=satchelShelfPath(start);
+  assert.ok(route?.length);
+  assert.deepEqual(route.at(-1),LOST_PROPERTY_SHELF.point);
+  const session=new Session(undefined,undefined,true);
+  session.enter('pumpworks',start);
+  assert.equal(session.walkPath(route),true);
+  for(let i=0;i<200&&session.path.length;i++){
+   session.tick(50);
+   assert.equal(hopperLeash(session.position),false);
+  }
+  assert.deepEqual(session.position,LOST_PROPERTY_SHELF.point);
+  assert.equal(session.nearby()?.id,LOST_PROPERTY_SHELF.id);
+  assert.equal(session.takeArrival(),undefined);
+ }
+ assert.equal(satchelShelfPath(HOPPER_FEET),null);
+ assert.equal(satchelShelfPath({x:8,y:6}),null);
+});
 test('Lost property offers one fixed recovery window and an empty replacement at the deadline',()=>{
  const now=Date.UTC(2026,10,30,16);
  const preparedFight=play(prepared(),'begin','arena');

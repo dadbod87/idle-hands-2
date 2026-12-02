@@ -1,5 +1,6 @@
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {NOTICE_HANGING} from '../game/home-keepsake.ts';
+import {itemOrigin,originLabel} from './item-origin.ts';
 import {WORKSHOP_COAT_COST,WORKSHOP_COAT_DYES,WORKSHOP_COAT_MS,WORKSHOP_COAT_PALETTES,wornWorkshopCoat,validWorkshopCoatDye,type WorkshopCoatDye} from '../game/workshop-coat.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,workshopCoatIcon,type OutfitLook} from './kerchief-preview.ts';
 import {NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_LABELS,ownsNoticeHanging,EDGING_COST,TAILOR_COST,TAILOR_MS,savedKerchiefDye,sewingJob,sewingReady,tailoringRank,type Tailoring,type TailoringAction} from '../game/tailoring.ts';
@@ -97,6 +98,8 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
     const name=document.createElement('strong');name.textContent=NOTICE_HANGING.name;
     const note=document.createElement('p');
     card.append(art,name,note);
+    const origin=itemOrigin(NOTICE_HANGING.id);
+    if(origin)card.append(originLabel(origin));
     if(ownsNoticeHanging(state))note.textContent='Yours to hang at home. Look for Keepsake display.';
     else if(!state.hanging){
      note.textContent=NOTICE_HANGING_COST+' Supplies · '+NOTICE_HANGING_MS/60000+' min';

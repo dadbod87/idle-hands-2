@@ -19,6 +19,11 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'hat:inkwood':{quality:'uncommon',source:'Inkwood trail reward'},
  'hat:clerk':{quality:'uncommon',source:'Pine workshop reward'},
  coat:{quality:'uncommon',source:'Crafted at the sewing table'},
+ naturalist:{quality:'common',source:'Neighborhood tree studies'},
+ 'woodland-certificate':{quality:'uncommon',source:'Woodland repair quest'},
+ 'alder-swatch':{quality:'uncommon',source:'Wren’s Mossbank survey'},
+ 'cider-print':{quality:'rare',source:'Hidden Valley’s first pressing'},
+ 'notice-hanging':{quality:'rare',source:'Crafted at the sewing table'},
  'archive-chart':{quality:'uncommon',source:'Flooded Archive chest'},
  'collector-gauge':{quality:'rare',source:'Collector’s chest'},
 };

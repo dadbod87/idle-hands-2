@@ -175,8 +175,12 @@ for(const [variant,name] of [
    if(earnedGauge){
     await picker.selectOption('naturalist');
     await expect(owner.getByText('Neighborhood Naturalist · private preview.',{exact:true})).toBeVisible();
+    await expect(owner.locator('.home-keepsake [data-quality=common]')).toContainText('Neighborhood tree studies');
    }
    await picker.selectOption(variant);
+   const tier=earnedGauge?'rare':'uncommon';
+   const source=earnedGauge?'Collector’s chest':'Woodland repair quest';
+   await expect(owner.locator('.home-keepsake [data-quality='+tier+']')).toContainText(source);
    await expect(owner.getByRole('img',{name:shown.name+' preview'})).toHaveAttribute('src',shown.art);
   }else{
    await expect(picker).toHaveCount(0);
@@ -418,6 +422,7 @@ test('an expanded home can share two distinct keepsakes and move the original on
   await location.selectOption('workroom');
   await owner.getByRole('button',{name:'Preview a keepsake',exact:true}).click();
   await owner.getByRole('combobox',{name:'Choose a keepsake',exact:true}).selectOption('notice-hanging');
+  await expect(owner.locator('.home-keepsake [data-quality=rare]')).toContainText('Crafted at the sewing table');
   await expect(owner.locator('[data-display-slot=entry]')).toBeVisible();
   await owner.screenshot({path:output+'/desktop-preview.png'});
   await owner.getByRole('button',{name:'Display for visitors',exact:true}).click();

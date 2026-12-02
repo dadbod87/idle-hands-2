@@ -1,6 +1,6 @@
 import {trainingPoints,trainingAllocationSchema,reviseTraining} from '../src/game/adventurer-attributes.ts';
 import {armorWearHint,fieldConditionReadout,fieldConditionWarning} from '../src/game/armor-condition.ts';
-import {MAX_WEAPON_RANK,PUMPWORKS_TRAINING_MARKS,WEAPON_RANK_MARKS,weaponRank} from '../src/game/weapon-practice.ts';
+import {advanceWeaponPractice,lowerContactPractice,LOWER_FIRST_CLEAR_PRACTICE_CAP,MAX_WEAPON_RANK,PUMPWORKS_TRAINING_MARKS,WEAPON_RANK_MARKS,weaponRank} from '../src/game/weapon-practice.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FIELD_CUES,renderFieldCue} from '../src/audio/combat-cues.ts';
 import assert from 'node:assert/strict';
@@ -642,4 +642,13 @@ test('A riveted vest has three repairs and a new body keeps its earned finish',(
  assert.deepEqual(restored.armorFinishes,current.armorFinishes);
  assert.deepEqual(restored.forge,current.forge);
  assert.equal(fieldArmor(restored),1);
+});
+
+test('lower practice counts a mix of contacts and stays bounded per first clear',()=>{
+ const opening=lowerContactPractice(lowerContactPractice(0,'strike'),'counter');
+ assert.equal(opening,3);
+ const longFight=Array.from({length:10}).reduce<number>(marks=>lowerContactPractice(marks,'counter'),0);
+ assert.equal(longFight,LOWER_FIRST_CLEAR_PRACTICE_CAP);
+ assert.equal(advanceWeaponPractice(PUMPWORKS_TRAINING_MARKS-1,longFight),PUMPWORKS_TRAINING_MARKS);
+ assert.equal(advanceWeaponPractice(PUMPWORKS_TRAINING_MARKS+1,longFight),PUMPWORKS_TRAINING_MARKS+1);
 });

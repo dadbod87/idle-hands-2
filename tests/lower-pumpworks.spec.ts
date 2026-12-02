@@ -454,7 +454,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await page.waitForTimeout(490);
     await button('Strike').tap();
     await expect.poll(async()=>(await view(page))?.progress.crawlerCleared).toBe(true);
-    await expect(page.locator('#feedback')).toContainText('Rodwork +2');
+    await expect(page.locator('#feedback')).toContainText('Rodwork +4');
     await button('Bag').tap();
     await bagPocket(page,'equipment').tap();
     await inspectBagItem(page,'Sounding rod',true);
@@ -469,7 +469,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect(oatcake).toHaveText('Oatcake used');
     await expect(ration).not.toHaveAttribute('data-bag-gear-drag');
     await inspectBagItem(page,'Sounding rod',true);
-    await expect(practice).toHaveAttribute('value','2');
+    await expect(page.getByRole('progressbar',{name:'Rodwork practice toward rank 2'})).toHaveAttribute('value','0');
     await button('Close panel').tap();
 
     await button('Places').tap();
@@ -634,13 +634,13 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     await tap('Strike');
     await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);
     expect(strikes).toBe(2);
-    await expect(page.locator('#feedback')).toContainText('Bladework +2');
+    await expect(page.locator('#feedback')).toContainText('Bladework +4');
     await page.reload();
     await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);
     await tap('Bag');
     await bagPocket(page,'equipment').tap();
     await inspectBagItem(page,'Clearing blade',true);
-    await expect(blade.getByRole('progressbar',{name:'Bladework practice toward rank 1'})).toHaveAttribute('value','2');
+    await expect(blade.getByRole('progressbar',{name:'Bladework practice toward rank 2'})).toHaveAttribute('value','0');
     await inspectBagItem(page,'Sounding rod',true);
     await expect(page.getByRole('progressbar',{name:'Rodwork practice toward rank 1'})).toHaveAttribute('value','0');
     expect(errors).toEqual([]);

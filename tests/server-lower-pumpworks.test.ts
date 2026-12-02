@@ -174,14 +174,26 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal(active.enemy?.phase,'opening');
     assert.equal(active.strikeCue,'ready');
     const proper=strike(active);
+    const practiceBefore=(await fieldStore.read(hazel)).state;
     const hit=await act(hazel,proper);
     assert.equal(hit.ok,true,hit.message);
     assert.equal(hit.view.enemy?.health,1);
     assert.equal(hit.view.strikeCue,'resetting');
     assert.equal((await act(hazel,proper)).replayed,true);
+    assert.deepEqual((await fieldStore.read(hazel)).state,practiceBefore,'A landed hit and its replay do not each write the field record.');
     now+=520;
-    assert.equal((await act(hazel,strike(await view(hazel)))).view.progress.miteCleared,true);
-    assert.equal((await fieldStore.read(hazel)).state.weaponPractice?.rod,2);
+    const miteClear=await act(hazel,strike(await view(hazel)));
+    assert.equal(miteClear.view.progress.miteCleared,true);
+    assert.match(miteClear.message,/Rodwork \+4 · Rank 1/);
+    const learned=(await fieldStore.read(hazel)).state;
+    assert.equal(learned.weaponPractice?.rod,4);
+    assert.equal(learned.revision,practiceBefore.revision+1);
+    // The stale clear attempts a practice write first. Losing the dungeon
+    // revision must roll that field change back within the same transaction.
+    await assert.rejects(new LowerWorksStore(pool).advance(hazel,active.progress,{miteCleared:true},{
+      training:{weapon:'rod',earned:4},
+    }),/dungeon progress changed/);
+    assert.deepEqual((await fieldStore.read(hazel)).state,learned);
 
     const chest=portal(upper,'depths-tool-chest');
     await walk(hazel,chest.point);
@@ -227,10 +239,10 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     const finishingStrike=strike(await view(hazel));
     const studied=await act(hazel,finishingStrike);
     assert.ok(studied.view.progress.crawlerCleared);
-    assert.match(studied.message,/Rodwork \+2 · Rank 1/);
+    assert.match(studied.message,/Rodwork \+4/);
     assert.equal((await act(hazel,finishingStrike)).replayed,true);
-    assert.equal((await fieldStore.read(hazel)).state.weaponPractice?.rod,4);
-    assert.equal((await (await send(hazel,'field')).json()).view.state.weaponPractice.rod,4);
+    assert.equal((await fieldStore.read(hazel)).state.weaponPractice?.rod,8);
+    assert.equal((await (await send(hazel,'field')).json()).view.state.weaponPractice.rod,8);
     assert.equal((await fieldStore.read(birch)).state.weaponPractice,undefined);
     await walk(hazel,archive.point);
     const openedArchive=await act(hazel,archiveClaim);
@@ -351,6 +363,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal((await store.snapshot(birch)).collectorGaugeOwned,undefined);
 
     const originalPractice=(await fieldStore.read(hazel)).state.weaponPractice;
+    assert.equal(originalPractice?.rod,16);
     const bell={kind:'ring-collector-bell',id:randomUUID(),token:(await view(hazel)).collectorChallenge!.token} as const;
     assert.equal((await act(hazel,bell)).ok,false,'A remote bell input cannot arm a fight');
     await walk(hazel,COLLECTOR_BELL.point);
@@ -506,7 +519,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal(reloaded.progress.archiveClaim,archiveClaim.id);
     assert.equal(reloaded.progress.oatcakeReceipt,ration.id);
     assert.equal((await act(hazel,ration)).replayed,true);
-    assert.equal((await fieldStore.read(hazel)).state.weaponPractice?.rod,6);
+    assert.equal((await fieldStore.read(hazel)).state.weaponPractice?.rod,16);
     assert.equal(reloaded.progress.liftOpen,true);
     assert.equal((await act(hazel,replyId)).replayed,true);
     assert.equal(reloaded.progress.collectorClaim,prize.id);

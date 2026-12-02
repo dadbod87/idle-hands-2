@@ -3,6 +3,7 @@
 export const WEAPON_RANK_MARKS=[0,4,11,22,38,62,95,141,204,289,405] as const;
 export const MAX_WEAPON_RANK=WEAPON_RANK_MARKS.length-1;
 export const PUMPWORKS_TRAINING_RANK=4;
+export const LOWER_FIRST_CLEAR_PRACTICE_CAP=8;
 export const PUMPWORKS_TRAINING_MARKS=WEAPON_RANK_MARKS[PUMPWORKS_TRAINING_RANK];
 export const WEAPON_SKILL_NAMES={rod:'Rodwork',bow:'Archery',staff:'Staffcraft',blade:'Bladework'} as const;
 
@@ -12,9 +13,18 @@ export function weaponRank(marks:number){
  return rank;
 }
 
-export function practiceGain(marks:number,action:'strike'|'counter'){
+export const contactPracticeMarks=(action:'strike'|'counter')=>action==='counter'?2:1;
+
+export const lowerContactPractice=(earned:number,action:'strike'|'counter')=>
+ Math.min(LOWER_FIRST_CLEAR_PRACTICE_CAP,earned+contactPracticeMarks(action));
+
+export function advanceWeaponPractice(marks:number,earned:number){
  if(marks>=PUMPWORKS_TRAINING_MARKS)return marks;
- return Math.min(PUMPWORKS_TRAINING_MARKS,marks+(action==='counter'?2:1));
+ return Math.min(PUMPWORKS_TRAINING_MARKS,marks+earned);
+}
+
+export function practiceGain(marks:number,action:'strike'|'counter'){
+ return advanceWeaponPractice(marks,contactPracticeMarks(action));
 }
 
 export function learnedCounter(marks:number){

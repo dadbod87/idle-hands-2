@@ -7,7 +7,7 @@ import {lowerProgressSchema} from '../src/game/lower-pumpworks.ts';
 import {applyPumpworks,fieldMaterialCost,MAX_FIELD_REVISION,equippedArmor,fieldArmor,resolveArmorContact,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
 import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
 import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
-import {practiceGain} from '../src/game/weapon-practice.ts';
+import {advanceWeaponPractice} from '../src/game/weapon-practice.ts';
 
 const receiptSchema=z.object({id:z.uuid(),request:z.string().max(350),message:z.string().max(500)}).strict();
 export type FieldReceipt=z.infer<typeof receiptSchema>;
@@ -20,12 +20,12 @@ async function lockedFieldState(db:PoolClient,id:string){
 
 /** Lower Pumpworks awards practice in the same transaction as a first clear. */
 export async function recordDungeonPractice(
- db:PoolClient,id:string,weapon:FieldWeapon,action:'strike'|'counter',
+ db:PoolClient,id:string,weapon:FieldWeapon,earned:number,
 ){
  const state=await lockedFieldState(db,id);
  if(!state||equippedFieldWeapon(state)!==weapon)throw new FieldWriteConflict();
  const before=state.weaponPractice?.[weapon]??0;
- const marks=state.revision>=MAX_FIELD_REVISION?before:practiceGain(before,action);
+ const marks=state.revision>=MAX_FIELD_REVISION?before:advanceWeaponPractice(before,earned);
  if(marks>before){
   const next=pumpworksRecordSchema.parse({
    ...state,revision:state.revision+1,weaponPractice:{...state.weaponPractice,[weapon]:marks},

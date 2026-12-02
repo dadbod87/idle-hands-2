@@ -8,7 +8,7 @@ import {advanceLowerEnemy, collectorSalvageRemaining, clearedField, distance, en
   lowerStrikeContact, resolveLowerStrike, orchardSnackRemaining, ORCHARD_SNACK_HEAL, validDraw, warningHits, type LowerClaim, type LowerEnemy, type LowerEnemyId,
   type LowerInput, type LowerProgress, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {clearSegment, type Point, type Stop} from '../src/game/world.ts';
-import {WEAPON_SKILL_NAMES, weaponRank} from '../src/game/weapon-practice.ts';
+import {lowerContactPractice, WEAPON_SKILL_NAMES, weaponRank} from '../src/game/weapon-practice.ts';
 import type {TownPosition} from './live-store.ts';
 import type {FieldStore} from './field-store.ts';
 import {LowerSalvageBlocked,type LowerWorksStore} from './lower-pumpworks-store.ts';
@@ -16,7 +16,7 @@ import {LowerSalvageBlocked,type LowerWorksStore} from './lower-pumpworks-store.
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
-  weapon:FieldWeapon|null; armor:number; marks:number; oatcake:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation;
+  weapon:FieldWeapon|null; armor:number; marks:number; fightPractice:number; oatcake:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation;
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
   impact:LowerView['impact']; returnTo:Point|null; firstAid?:true; last?:Attempt;
@@ -51,6 +51,7 @@ export class LowerWorksOuting {
     const outing:Outing={
       progress:saved.progress,orchardSnacks:saved.orchardSnacks,room,at:now,sentAt:-Infinity,
       weapon,armor:fieldArmor(gear),armorCondition:armor?armorCondition(gear.armorCondition,armor):undefined,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
+      fightPractice:0,
       oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
       enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,wardUntil:0,draw:null,drawResult:null,impact:null,returnTo:null,
       challenge:{token:randomUUID(),status:'available'},
@@ -101,11 +102,12 @@ export class LowerWorksOuting {
     const config=LOWER_ENEMIES[id];
     outing.enemy={id,position:config.origin,phase:'chase',health:config.health,maxHealth:config.health,until:0,warning:null};
     outing.encounter=randomUUID();outing.turn=1;outing.beat=0;outing.counterUsed=false;
+    outing.fightPractice=0;
     outing.strikeAt=0;outing.braceAt=0;outing.braceUntil=0;outing.wardUntil=0;outing.last=undefined;
     if(id==='collector'&&outing.challenge.status==='armed')outing.challenge.status='fighting';
   }
   private end(outing:Outing){
-    outing.enemy=null;outing.encounter=null;outing.draw=null;outing.braceUntil=0;outing.wardUntil=0;
+    outing.enemy=null;outing.encounter=null;outing.draw=null;outing.fightPractice=0;outing.braceUntil=0;outing.wardUntil=0;
     if(outing.challenge.status==='fighting')outing.challenge.status='ended';
   }
   private async strike(playerId:string,outing:Outing,feet:Point,weapon:FieldWeapon,now:number){
@@ -115,7 +117,8 @@ export class LowerWorksOuting {
     if(enemy.id==='collector'&&(enemy.phase!=='opening'||outing.counterUsed))
       return {ok:false,message:'The Collector’s shell is closed. Wait for its next opening.'};
     if(!damage)return {ok:false,message:'Out of reach. Let it get closer.'};
-    if(enemy.id==='collector')outing.counterUsed=true;
+    const action=enemy.phase==='opening'?'counter':'strike';
+    const earned=lowerContactPractice(outing.fightPractice,action);
     if(damage>=enemy.health){
       if(outing.challenge.status==='fighting'){
         const stocked=outing.progress.rematchSalvage?.ready===true;
@@ -135,8 +138,7 @@ export class LowerWorksOuting {
           outing.progress.rematchSalvage?.ready?'Rematch won · 1 Scrap is ready at the salvage tray.':'Rematch won.';
         return {ok:true,message};
       }
-      const action=enemy.phase==='opening'?'counter':'strike';
-      const saved=(await this.store.advance(playerId,outing.progress,{[clearedField(enemy.id)]:true},{training:{weapon,action}}))!;
+      const saved=(await this.store.advance(playerId,outing.progress,{[clearedField(enemy.id)]:true},{training:{weapon,earned}}))!;
       outing.progress=saved.progress;
       const skill=saved.practice;
       const advance=skill&&skill.gained?(' '+WEAPON_SKILL_NAMES[weapon]+' +'+skill.gained+
@@ -149,6 +151,8 @@ export class LowerWorksOuting {
         enemy.id==='crawler'?'Valve crawler down. The Archive chest is unlocked.':'Filter mite down.';
       return {ok:true,message:cleared+advance};
     }
+    if(enemy.id==='collector')outing.counterUsed=true;
+    if(outing.challenge.status!=='fighting')outing.fightPractice=earned;
     outing.enemy={...enemy,health:enemy.health-damage};
     outing.impact={kind:'strike',point:enemy.position,from:feet,weapon,until:now+360};
     return {ok:true,message:enemy.phase==='opening'?'Counter landed.':'Strike landed.'};

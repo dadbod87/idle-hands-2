@@ -4338,6 +4338,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-disposable-server-checks.md"],
       "progress_note": "The native runner adds full local domain and connected checks, the café and housing archives, both twenty-resident load suites, and a real disposable database restart."
+    },
+    {
+      "id": "IH2-226",
+      "title": "Count useful attacks across the first lower-floor fight",
+      "status": "queued",
+      "owner_branch": "feat/lower-fight-weapon-practice",
+      "goal": "Make players learn from fighting well throughout a first outing, with a bounded single save.",
+      "depends_on": ["IH2-203"],
+      "acceptance": [
+        "Give practice for each confirmed qualifying contact on first clear, with a per-enemy and per-weapon cap.",
+        "Verify nonlethal contacts, replay, stale-clear rollback, private ownership, and no practice on rematches.",
+        "Inspect a real rod or blade receipt and its Bag progress on touch and desktop. Complete exact local and hosted gates."
+      ],
+      "exclusions": [
+        "No repeated skill farming, new permanent rank cap, hosted game, real player changes or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-lower-weapon-practice.md"],
+      "progress_note": "The combined local review accumulates confirmed hits during a first fight and settles their credit with the clear. Acceptance and player balance review are pending."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

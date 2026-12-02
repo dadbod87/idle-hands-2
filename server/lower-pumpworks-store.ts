@@ -100,7 +100,7 @@ export class LowerWorksStore {
     position?:TownPosition;
     claim?:{kind:LowerClaim;at:number};
     salvage?:{at:number};
-    training?:{weapon:FieldWeapon;action:'strike'|'counter'};
+    training?:{weapon:FieldWeapon;earned:number};
     eat?:true;
   }={}){
     const next=lowerProgressSchema.parse({...before,...patch,revision:before.revision+1});
@@ -139,7 +139,7 @@ export class LowerWorksStore {
         if(moved.rowCount!==1)throw new Error('Missing resident checkpoint.');
       }
       const practice=options.training
-        ?await recordDungeonPractice(client,playerId,options.training.weapon,options.training.action)
+        ?await recordDungeonPractice(client,playerId,options.training.weapon,options.training.earned)
         :null;
       if(options.eat&&!await consumeDungeonOatcake(client,playerId)){
         await client.query('rollback');

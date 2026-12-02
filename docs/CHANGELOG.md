@@ -1,3 +1,7 @@
+# December 2 — learn from the whole first fight
+
+A first clear in Lower Pumpworks records one weapon practice mark for each landed hit or two for each counter, up to eight per enemy. The server saves the fight’s practice and the first clear together. Misses and rematches add no marks.
+
 # December 2 — more distinct rooms in the Pumpworks
 
 Stores and the lower walking bridge use timber, the Silt kiln has warm masonry, and the Valve gallery and Collector chamber are laid in metal plates. Quiet floor detail leaves the route markings and warnings readable.

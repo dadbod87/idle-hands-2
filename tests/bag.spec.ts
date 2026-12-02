@@ -855,8 +855,14 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
    await ready(page);
    const storage=()=>page.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
    const before=await storage();
-   await page.locator('#bag').click();
-   await bagPocket(page,'equipment').click();
+   if(shape.touch){
+    await page.locator('#bag').tap();
+    await bagPocket(page,'equipment').tap();
+   }else{
+    await page.locator('canvas').focus();
+    await page.keyboard.press('c');
+    await expect(bagPocket(page,'equipment')).toHaveAttribute('aria-pressed','true');
+   }
    const bow=page.getByRole('button',{name:'Inspect Field bow',exact:true});
    const tooltip=page.getByRole('tooltip');
    const gear=page.locator('[data-pump-bag=bow]');
@@ -869,6 +875,7 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await gear.locator('.weapon-facts').scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath('phone-bow-inspect.png')});
    }else{
+    await page.getByRole('button',{name:'Close panel',exact:true}).focus();
     await bow.hover();
     await expect(tooltip).toContainText('Equipped: Sounding rod');
     await expect(tooltip.locator('dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
@@ -877,6 +884,12 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await expect(page.locator('[data-bag-gear-slot=weapon]')).toHaveAttribute('data-bag-preview-target','');
     await expect(bow).toHaveAttribute('aria-expanded','false');
     await page.screenshot({path:info.outputPath('desktop-bow-preview.png')});
+    await page.keyboard.press('Escape');
+    const bounds=(await bow.boundingBox())!;
+    await page.mouse.move(bounds.x+6,bounds.y+6);
+    await page.waitForTimeout(250);
+    await expect(tooltip).toBeHidden();
+    await expect(page.getByRole('dialog')).toBeVisible();
     await page.mouse.move(5,5);
     await expect(tooltip).toBeHidden();
     await page.keyboard.press('Tab');

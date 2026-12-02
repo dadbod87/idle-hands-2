@@ -19,6 +19,7 @@ export class BagItemPreview {
  private readonly facts=document.createElement('dl');
  private readonly reads=new WeakMap<HTMLButtonElement,()=>Preview>();
  private current:HTMLButtonElement|null=null;
+ private dismissed:HTMLButtonElement|null=null;
  private socket:HTMLElement|null=null;
  private lookingAt:HTMLButtonElement|null=null;
  private description:string|null=null;
@@ -46,7 +47,7 @@ export class BagItemPreview {
   root.addEventListener('pointerdown',this.hide,true);
   root.addEventListener('focusin',this.focus);
   root.addEventListener('focusout',this.hide);
-  root.addEventListener('keydown',this.escape);
+  document.addEventListener('keydown',this.escape,true);
   window.addEventListener('scroll',this.hide,true);
   window.addEventListener('resize',this.hide);
  }
@@ -96,7 +97,7 @@ export class BagItemPreview {
   this.root.removeEventListener('pointerdown',this.hide,true);
   this.root.removeEventListener('focusin',this.focus);
   this.root.removeEventListener('focusout',this.hide);
-  this.root.removeEventListener('keydown',this.escape);
+  document.removeEventListener('keydown',this.escape,true);
   window.removeEventListener('scroll',this.hide,true);
   window.removeEventListener('resize',this.hide);
  }
@@ -137,7 +138,7 @@ export class BagItemPreview {
    return;
   }
   const button=this.item(event.target);
-  if(!button||button===this.lookingAt)return;
+  if(!button||button===this.lookingAt||button===this.dismissed)return;
   if(button===this.current){
    this.cancelDismissal();
    return;
@@ -150,6 +151,7 @@ export class BagItemPreview {
  private leave=(event:PointerEvent)=>{
   const button=this.item(event.target);
   const next=this.item(event.relatedTarget);
+  if(button===this.dismissed&&next!==button)this.dismissed=null;
   if(button&&button===this.lookingAt&&next!==button)this.hide();
   if(!this.current||button!==this.current&&!this.overPreview(event.target))return;
   if(next===this.current||this.overPreview(event.relatedTarget)||this.current.matches(':focus-visible'))return;
@@ -160,12 +162,14 @@ export class BagItemPreview {
 
  private focus=(event:FocusEvent)=>{
   const button=this.item(event.target);
+  this.dismissed=null;
   if(button?.matches(':focus-visible'))this.show(button);
  };
 
  private escape=(event:KeyboardEvent)=>{
-  if(event.key!=='Escape'||!this.current)return;
+  if(event.key!=='Escape'||!this.current||!this.root.isConnected)return;
   event.preventDefault();
+  this.dismissed=this.current;
   this.hide();
  };
 

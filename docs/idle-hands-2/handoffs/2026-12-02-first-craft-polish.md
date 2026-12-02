@@ -7,3 +7,7 @@ The opening note now names the three barrels or crates the player can interact w
 The art removes the placeholder from the playable square. A narrow path and low foundation make the Registry entrance read as a building on the lane. The original study art remains in the art comparison. Existing stops, collision geometry, awards and crafting recipes apply. Normal gameplay no longer loads the obsolete fence texture.
 
 The browser journeys start with ordinary progress and use direct world input, collection, crafting and reload. They also take the optional receipt route by keyboard and by touch. Check the next action and confirmation together, then verify the scrap-to-timber route and first planter remain easy to follow. The next player check is an unguided first craft on a physical phone. Do not advance the acceptance queue just from browser emulation.
+
+## Returning residents
+
+The first Field Note uses the saved room and confirmed workshop state. A ready job points at Journal, an active bench job points at the bench, a saved planter points at Bag, and returning in the dungeon points at the Route card. The note is set on an ordinary browser load or a shared resident selection. It does not repeatedly overwrite action results as the resident plays. A fresh square with missing materials still lists the three depots.

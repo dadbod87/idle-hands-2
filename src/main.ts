@@ -82,7 +82,7 @@ import { Session } from './game/session.ts';
 import { worlds,INKWOOD_GLASSHOUSE,TRAIL_LANDMARK_IDS,type Point,type Stop,type Room } from './game/world.ts';
 import { WorldScene } from './phaser/WorldScene.ts';
 import './ui/style.css';
-import {questStep} from './game/live-workshop.ts';
+import {questStep,type WorkshopState} from './game/live-workshop.ts';
 import {sharedObjective} from './game/shared-guidance.ts';
 import {PLOT_CLAIM_KITS,PLOT_UPGRADE_KITS} from './game/town-rules.ts';
 import {climateFixture} from './game/town-climate.ts';
@@ -455,12 +455,14 @@ scene.movementBudget=()=>!townMode?Infinity:!town?.snapshot||town.retryAvailable
 scene.onSteer=()=>{namedWalk=null;placeWalk=null;pendingHomePlotId=undefined;pendingDistrictId=undefined;};
 scene.onMovement=distance=>{if(townMode)walkedDistance+=distance;};
 function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
+ const choosingResident=residentId!==snapshot.playerId;
  const entered=throughDoor&&contextKey(snapshot.position.room,snapshot.position.homePlotId,snapshot.position.districtId)!==confirmedContext;
  if (residentId !== snapshot.playerId) music.pause();
  music.setLocation(snapshot.position.room,snapshot.position.position);
  scene.resting=resting()||snapshot.position.room==='lodging'&&town?.fieldView?.state.recovering===true;
  namedWalk=null;placeWalk=null;
  portalIntent++;scene.residents=[];scene.localWaveUntil=0;heardWaves.clear();refreshPlaces?.(scene.residents);homePlotId=snapshot.position.homePlotId;districtId=snapshot.position.districtId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??'1');session.enter(snapshot.position.room,snapshot.position.position);walkedDistance=0;confirmedDistance=0;confirmedContext=contextKey(snapshot.position.room,homePlotId);movementEpoch++;residentId=snapshot.playerId;lastContext='';serverInstance=snapshot.serverInstance??serverInstance;needResync=false;lastSent=JSON.stringify(snapshot.position);scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);unlockWorld();
+ if(choosingResident)feedback.textContent=openingFieldNote(snapshot.workshop,snapshot.serverTime);
  if(entered)confirmedDoor();
 }
 let fieldRecoveryHandled='';
@@ -1028,11 +1030,28 @@ document.querySelector('#bag')!.addEventListener('click',()=>personalTool('bag')
 journalButton.addEventListener('click',()=>personalTool('journal'));
 window.addEventListener('keydown',event=>{if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey||panel.open||transitionBusy||!!town&&needResync)return;const target=event.target;if(target instanceof HTMLElement&&target.closest('input,textarea,select,button,summary,[contenteditable]'))return;const key=event.key.toLowerCase();if(key==='b'||key==='j'){event.preventDefault();personalTool(key==='b'?'bag':'journal');}});
 function currentObjective(){return town?.snapshot?sharedObjective(town.snapshot,town.serverNow()):questStep(workshop.state);}
-function workshopArrivalNote():string {
-  const {job,stats}=workshop.state;
+function workshopArrivalNote(state=workshop.state):string {
+  const {job,stats}=state;
   if(job)return 'Your workshop. Open the bench to check your work.';
   if(stats.plantersCrafted>0)return 'Your workshop. Open the bench to see what you can make.';
   return 'Your workshop. Tap the bench to make your first planter.';
+}
+function openingFieldNote(state:WorkshopState,now:number):string{
+  const {room,position}=session;
+  if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
+  if(isLowerRoom(room))return 'Open Places for the Route card.';
+  if(room==='pumpworks')return 'Check your field gear in Bag.';
+  if(room!=='square'&&room!=='workshop')return 'Open Places to find nearby stops.';
+  if(state.job&&state.job.readyAt<=now)return 'Work ready. Open Journal.';
+  if(room==='workshop')return workshopArrivalNote(state);
+  const district=townDistrict(position);
+  if(district.name!=='Town square')return district.hint;
+  if(state.job)return 'Your bench is working. Check Journal.';
+  const step=questStep(state);
+  if(step.id==='gather')return FIRST_DEPOT_HINT;
+  if(step.id==='craft')return 'Make a planter at the workshop bench.';
+  if(step.id==='place')return 'Open Bag to place your planter.';
+  return 'Check Journal for your next outing.';
 }
 function paintGuideObjective(){
   const title=body.querySelector<HTMLElement>('[data-guide-title]');
@@ -1658,6 +1677,7 @@ scene.onFrame = () => {
   else if(!town)music.setLocation(session.room,session.position);
   if (!ready) {
     ready = true; document.querySelector('#boot')?.remove();
+    if(!town&&feedback.textContent===FIRST_DEPOT_HINT)feedback.textContent=openingFieldNote(workshop.state,Date.now());
     const canvas = document.querySelector('canvas')!; canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Walkable neighborhood. Use Places for named destinations.'); canvas.setAttribute('aria-describedby', 'instructions'); focusWorld();
     if(town){needResync=true;session.lock(true);void town.load().then(()=>{
       // A coalesced load may already have delivered its snapshot before this first frame.

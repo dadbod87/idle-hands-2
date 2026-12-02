@@ -21,7 +21,7 @@ The preceding integrated browser checkpoint, `55302f4`, exposed an obsolete expe
 | Validation | Local result |
 | --- | --- |
 | Build, roadmap, design and pinned skills | Passed on the combined source |
-| Earlier combined checkpoint | 321 browser cases passed on `fa80eba`; 690 domain/database checks and an actual restart passed |
+| Earlier combined checkpoint | 321 browser cases passed on `fa80eba`. All 690 domain/database checks and an actual restart passed |
 | Targeted earlier Pumpworks candidate | All nine native journeys passed on `55302f4` |
 | Bag, named home actions, resident notes and Sound | Passing focused Chrome and WebKit runs on the respective checkpoints |
 | Narrow combat layout | 14 Chrome and WebKit cases passed using declared fictional authority frames |
@@ -99,7 +99,7 @@ The [integrated road and combat source](https://github.com/dadbod87/idle-hands-2
 
 Terra 6.1 compared the actual wide, narrow and short landscape captures. The paving reads clearly, with more subtle gravel and dirt differences along their edges and in the grain. The welcome bed stays outside the path. The existing Field Notes can require scrolling at large text on a very short display. The terrain images come from fresh offline browser profiles, with seeded starting positions for specific Junction and Registry views and cosmetic daylight forced. The 4K captures are resized for this gallery.
 
-Ten focused Chrome and WebKit cases passed on the current artwork, covering the 4K overview, main crossing, market turn, orchard and Registry. Direct taps and clicks in four layouts reached their intended positions and survived reload, with no API calls or workshop progress changes. In the sampled main junction, the old border filled 50 of 50 rows in a single dark column. The revised peak was seven rows in both engines. The added regular 4K regression passed on the new artwork and failed on the previous build at that exact seam before travel. The first implementation replaced a dated background used by archived studies, which failed their byte-exact checks. The playable scene now loads its own terrain plate, and the archived background and generator retain their original bytes. All 31 tests in the affected study files passed. The final scene also passed a held-terrain startup test with a fictional intercepted resident, plus the 4K junction and travel check. The exact integrated source passed 691 domain and database checks with zero skips and an actual disposable PostgreSQL restart. The full browser gate is batched on the same source.
+Ten focused Chrome and WebKit cases passed on the current artwork, covering the 4K overview, main crossing, market turn, orchard and Registry. Direct taps and clicks in four layouts reached their intended positions and survived reload, with no API calls or workshop progress changes. In the sampled main junction, the old border filled 50 of 50 rows in a single dark column. The revised peak was seven rows in both engines. The added regular 4K regression passed on the new artwork and failed on the previous build at that exact seam before travel. The first implementation replaced a dated background used by archived studies, which failed their byte-exact checks. The playable scene now loads its own terrain plate, and the archived background and generator retain their original bytes. All 31 tests in the affected study files passed. The final scene also passed a held-terrain startup test with a fictional intercepted resident, plus the 4K junction and travel check. The exact integrated source passed 691 domain and database checks with zero skips and an actual disposable PostgreSQL restart. The full browser gate is batched on the later water source.
 
 - [Wide town before](town-roads-wide-before.png)
 - [Wide town with joined roads and varied surfaces](town-roads-wide-after.png)
@@ -108,6 +108,24 @@ Ten focused Chrome and WebKit cases passed on the current artwork, covering the 
 - [Market turn in short landscape at doubled text](town-roads-market-short.png)
 - [Orchard dirt crossing](town-roads-orchard.png)
 - [Registry and the path past the welcome bed](town-roads-registry.png)
+
+## Living town water
+
+The [final integrated source](https://github.com/dadbod87/idle-hands-2/commit/3a7df8512a854fdeed5734a613992cf70614df2b) adds the new Ledgerwick river and pond artwork above the roads and dungeon changes. The river has layered banks, a clay shelf and narrow highlights that move downstream against the fixed world, with the original bridge in place. Shallow and deep regions give each pond a different composition. The orchard pond is clearer and blue-green. Founders’ pond has denser reeds, lilies and slower ripples. Its shallow water was made more blue-green after Terra found it blended with grass at phone scale. Town obstacles and fishing controls keep their existing rules.
+
+The focused water comparison passed twelve Chrome and WebKit cases. It covered wide town, each pond at phone scale, the riverbank and reduced-motion night in short landscape. Safe bank taps restored their points after reload, and deliberate northbound movement stopped at the old river barrier. The checks observed moving current when enabled and a static night scene with reduced motion. These images use seeded offline viewpoints and cosmetic time only. The wide images are resized from 4K. The tests made no API calls or progress changes.
+
+Four regular town-life cases passed, including native journeys from the ordinary starting square and the reduced-motion and hidden-page checks. The Riverwalk survey passed across desktop, phone and short landscape while checking the float, return and unchanged progress. The exact integrated source passed all 691 domain and database tests and a real disposable PostgreSQL restart with zero skips. Build and plan checks also passed. The complete three-group browser suite is next for this revision.
+
+Both the road-only and the integrated water builds kept the canvas and navigation inside the viewport in matched cold Chrome views at 2560 × 1440, 3840 × 2160, 320 × 640 and 844 × 390. There were no callbacks over 50 ms during four seconds of walking per layout, and p95 browser callback intervals were 16.7–16.8 ms. The integrated sample transferred 729,923 static bytes per context versus 729,284 with roads alone. These are local browser callback and transfer observations. Frame presentation and physical-phone performance remain separate checks.
+
+- [Wide water before](town-water-wide-before.png)
+- [Wide water after](town-water-wide-after.png)
+- [Riverbank and original bridge on a phone](town-water-river-phone.png)
+- [Orchard pond on a phone](town-water-orchard-phone.png)
+- [Founders’ pond on desktop](town-water-founders.png)
+- [Founders’ pond on a narrow phone](town-water-founders-phone.png)
+- [Short night view with reduced motion](town-water-river-night.png)
 
 ## Hosted acceptance and costs
 

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {expect, test, type Page} from '@playwright/test';
 import type {LowerView} from '../src/game/lower-pumpworks.ts';
@@ -98,6 +99,16 @@ for(const device of [
         expect(stairsBounds.x).toBeGreaterThanOrEqual(mapBounds.x+mapBounds.width);
         expect(stairsBounds.y).toBeLessThan(mapBounds.y+mapBounds.height);
         await screenshot('short-route-card');
+        await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+        const panel=page.getByRole('dialog',{name:'Route card'});
+        expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+        await page.keyboard.press('Tab');
+        await stairs.focus();
+        await expect(stairs).toBeInViewport({ratio:1});
+        const routeAudit=await new AxeBuilder({page}).include('#panel').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+        expect(routeAudit.violations.map(({id})=>id)).toEqual([]);
+        await screenshot('short-route-card-large');
+        await page.evaluate(()=>document.documentElement.style.fontSize='');
         await page.setViewportSize({width:device.width,height:device.height});
       }
       if(device.touch)await stores.tap();

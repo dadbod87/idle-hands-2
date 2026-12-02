@@ -60,12 +60,23 @@ export function lowerPumpworksMap(
   }
   const pins=document.createElement('div');
   pins.className='depths-route-list';
+  pins.addEventListener('focusin',event=>{
+    const target=event.target;
+    const panel=pins.closest('dialog'),header=panel?.querySelector('.dialog-head');
+    if(!(target instanceof HTMLButtonElement)||!target.matches(':focus-visible')||!panel||!header)return;
+    const region=target.getBoundingClientRect();
+    const top=header.getBoundingClientRect().bottom+8,bottom=panel.getBoundingClientRect().bottom-8;
+    if(region.top<top)panel.scrollTop+=region.top-top;
+    else if(region.bottom>bottom)panel.scrollTop+=region.bottom-bottom;
+  });
   const updateList:Array<(next:LowerProgress|null)=>void>=[];
   const ordered=routeOrder[room].flatMap(id=>stops.filter(stop=>stop.id===id));
   for(const [index,stop] of ordered.entries()){
     const x=stop.point.x+.5,y=stop.point.y+.5;
     paint(map,'circle',{cx:x,cy:y,r:1.5,fill:'#faf0cf',stroke:'#253831','stroke-width':.26});
     paint(map,'text',{x,y:y+.55,'text-anchor':'middle',fill:'#253831','font-size':1.76,'font-weight':'bold'},String(index+1));
+    const entry=document.createElement('div');
+    entry.className='depths-route-entry';
     const button=document.createElement('button');
     button.type='button';
     button.className='destination depths-route-stop';
@@ -80,7 +91,6 @@ export function lowerPumpworksMap(
     const award=Object.values(LOWER_LOOT).find(loot=>loot.stop===stop.id);
     const detail=document.createElement('small');
     detail.id='depths-route-detail-'+stop.id;
-    label.append(detail);
     updateList.push(next=>{
       let status='';
       if(stop.id===LIFT_TOP_ID)status=next?.liftOpen?'Shortcut open':next?'Opens from below':'Checking latch…';
@@ -102,9 +112,10 @@ export function lowerPumpworksMap(
       detail.hidden=!status;
       button.disabled=!!(award?.guard&&!next?.[award.guard]);
     });
-    button.append(number,label);
+    button.append(label);
     button.onclick=()=>walk(stop);
-    pins.append(button);
+    entry.append(number,button,detail);
+    pins.append(entry);
   }
   const x=feet.x+.5,y=feet.y+.5;
   paint(map,'path',{d:`M ${x},${y-1.65} L ${x+1.65},${y} ${x},${y+1.65} ${x-1.65},${y} Z`,

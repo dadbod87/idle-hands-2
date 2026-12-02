@@ -1,4 +1,5 @@
-.depths-route h3 { margin:0 0 .55rem; }
+#panel:has(.depths-route) { max-width:calc(100% - 24px); overflow-x:hidden; }
+.depths-route h3 { margin:0 0 .55rem; overflow-wrap:anywhere; }
 .depths-route figure { margin:0 0 .75rem; }
 .depths-route svg {
   display:block;
@@ -9,19 +10,39 @@
 }
 .depths-route figcaption { margin-top:.35rem; font-size:.8rem; }
 .depths-route-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }
-.depths-route-list .depths-route-stop {
-  display:flex;
-  gap:.55rem;
+.depths-route-entry {
+  position:relative;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  column-gap:.4rem;
   align-items:center;
+  align-content:start;
+  min-width:0;
+  padding:0 .35rem .12rem;
+  border:1px solid var(--line);
+  border-radius:.2rem;
+}
+.depths-route-list .depths-route-stop {
   min-width:0;
   min-height:44px;
   margin:0;
+  padding:.3rem .35rem;
   text-align:left;
   overflow-wrap:anywhere;
+  border:0;
+  box-shadow:none;
+  background:transparent;
 }
-.depths-route-stop small:not([hidden]) { display:block; margin-top:.15rem; font-size:.8em; font-weight:normal; }
+.depths-route-list .depths-route-stop::after { content:""; position:absolute; inset:0; }
+.depths-route-list .depths-route-stop:enabled:hover { background:#eae0c8; }
+.depths-route-entry small:not([hidden]) {
+  display:block;
+  grid-column:2;
+  padding:0 .35rem .25rem;
+  font-size:.8rem;
+  overflow-wrap:anywhere;
+}
 .depths-route-number {
-  flex:none;
   min-width:1.4em;
   border:1px solid currentColor;
   border-radius:50%;
@@ -44,5 +65,4 @@
   .depths-route h3 { grid-column:1/-1; margin:0; }
   .depths-route figure { margin:0; }
   .depths-route svg { max-height:min(42dvh,11rem); }
-  .depths-route-list .depths-route-stop { padding:.4rem .5rem; }
 }

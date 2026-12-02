@@ -27,3 +27,7 @@ The filter mite’s legs alternate by distance actually moved. The upper body co
 Check the walk, windup, Brace and open shell in the same desktop and phone fight. After a deliberate first-player outing, use the same approach for the crawler's distinct warning only if it improves recognition.
 
 The chamber finishes give players a second way to remember a route. Look for timber in Stores, muted iron in the Valve gallery, weathered boards in the lower walking bridge, brick courses in the Silt kiln and heavier plates in the Collector room. Sluice stone still reflects the water light. These details use each existing room footprint. They draw once per room and sit below the warnings, floor trails, chests and characters.
+
+## Route card at larger text
+
+The destination control speaks its visible name and references its separate status text as a description. The numbered card is still a single tap target. The Route card uses the available width at double text size and scrolls the focused action past the sticky title when needed. This fixes the horizontal overflow at 320 pixels and the accessible-name mismatch on the 844 × 390 view.

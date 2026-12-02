@@ -166,7 +166,7 @@ export class TownUI {
     slot.add(new Option(HOME_DISPLAY_NAMES[id]+' · '+(shown?HOME_KEEPSAKES[shown].name:'Empty'),id));
    }
    slot.value=saved.keepsakeSlot??'entry';
-   slot.onchange=()=>{saved.keepsakeSlot=slot.value==='workroom'?'workroom':'entry';repaint();};
+   slot.onchange=()=>{saved.keepsakeSlot=slot.value==='workroom'?'workroom':'entry';repaint(requested);};
    fold.append(label,slot);
   }else saved.keepsakeSlot='entry';
   fold.append(contents);repaint(requested);
@@ -242,6 +242,10 @@ export class TownUI {
   const hang=this.button('Display for visitors',()=>save(choice));
   const description=this.p('');
   description.id='keepsake-change-'+plot.id;
+  if(requestedChoice){
+   description.tabIndex=-1;
+   description.dataset.townFocus='preview-keepsake-details';
+  }
   hang.setAttribute('aria-describedby',description.id);
   const explain=()=>{
    const moving=!!other&&choice===other;
@@ -249,7 +253,7 @@ export class TownUI {
    hang.textContent=moving?'Move to '+HOME_DISPLAY_NAMES[slot].toLowerCase():'Display for visitors';
    const name=HOME_KEEPSAKES[choice].name;
    description.textContent=moving?name+' moves from the '+HOME_DISPLAY_NAMES[otherSlot].toLowerCase()+'.':
-    name+' stays private until you display it.';
+    requestedChoice?name+' · private preview.':name+' stays private until you display it.';
    if(current)description.textContent+=' '+HOME_KEEPSAKES[current].name+' returns to your collection.';
   };
   hang.dataset.townFocus='hang-keepsake';
@@ -277,7 +281,9 @@ export class TownUI {
    options.append(label);
   }
   explain();
-  if(plot.level===2){
+  if(requestedChoice){
+   options.append(description,layout,hang,cancel);
+  }else if(plot.level===2){
    const confirm=document.createElement('div');
    confirm.className='keepsake-confirm';
    confirm.append(hang,description);
@@ -495,9 +501,7 @@ export class TownUI {
      const summary=document.createElement('summary');summary.dataset.townFocus='home-expansion';summary.textContent='House & expansion';details.append(summary,info);details.ontoggle=()=>{if(details.isConnected)saved.details=details.open;};
      section.append(details);
      if(requested&&keepsakes){
-      const target=keepsakes.querySelector<HTMLElement>('.keepsake-preview-options:not([hidden]) [data-town-focus="choose-keepsake"]')??
-       keepsakes.querySelector<HTMLElement>('.keepsake-preview-options:not([hidden]) [data-town-focus="hang-keepsake"]')??
-       keepsakes.querySelector('summary');
+      const target=keepsakes.querySelector<HTMLElement>('[data-town-focus="preview-keepsake-details"]')??keepsakes.querySelector('summary');
       if(target)requestAnimationFrame(()=>{
        if(!target.isConnected)return;
        target.focus({preventScroll:true});

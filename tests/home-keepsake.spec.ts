@@ -124,6 +124,7 @@ for(const [variant,name] of [
   await expect.poll(()=>visual(guest)).toBe(false);
   const openJournalPreview=async(touch=false)=>{
    await owner.locator('#journal').click();
+   await expect(owner.locator('[data-journal-guidance] + [data-collector-keepsake]')).toBeVisible();
    const preview=owner.getByRole('button',{name:'Preview '+shown.name+' on the wall'});
    if(touch)await preview.tap();
    else{await preview.focus();await owner.keyboard.press('Enter');}
@@ -131,7 +132,8 @@ for(const [variant,name] of [
   if(earnedGauge){
    await openJournalPreview();
    const choice=owner.getByRole('combobox',{name:'Choose a keepsake'});
-   await expect(choice).toBeFocused();
+   const details=owner.getByText(shown.name+' · private preview.',{exact:true});
+   await expect(details).toBeFocused();
    await expect(choice).toHaveValue(variant);
    await expect(owner.getByRole('img',{name:shown.name+' preview'})).toHaveAttribute('src',shown.art);
    await owner.getByRole('button',{name:'Cancel preview'}).click();
@@ -141,12 +143,18 @@ for(const [variant,name] of [
    await owner.setViewportSize({width:320,height:640});
    await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
    await openJournalPreview(true);
-   await expect(choice).toBeFocused();
-   await expect(choice).toBeInViewport();
+   await expect(details).toBeFocused();
+   await expect(details).toBeInViewport();
    await expect(choice).toHaveValue(variant);
    expect(await owner.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
    mkdirSync(output,{recursive:true});
    await owner.screenshot({path:output+'/journal-preview-phone.png'});
+   await owner.keyboard.press('Tab');
+   const phoneConfirm=owner.getByRole('button',{name:'Display for visitors'});
+   await expect(phoneConfirm).toBeFocused();
+   await expect(phoneConfirm).toBeInViewport();
+   await owner.screenshot({path:output+'/journal-confirm-phone.png'});
+   expect(commands).toEqual([]);
    await owner.setViewportSize({width:1440,height:900});
    await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
   }else{
@@ -156,7 +164,7 @@ for(const [variant,name] of [
   }
   const picker=owner.getByRole('combobox',{name:earnedGauge?'Choose a keepsake':'Choose a certificate'});
   if(earnedWoodland||earnedGauge){
-   await expect(picker).toBeFocused();
+   if(earnedWoodland)await expect(picker).toBeFocused();
    await expect(picker.locator('option')).toHaveText(['Neighborhood Naturalist',shown.name]);
    await picker.selectOption(variant);
    await expect(owner.getByRole('img',{name:shown.name+' preview'})).toHaveAttribute('src',shown.art);

@@ -878,6 +878,7 @@ const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?ope
  const awardOwner=town?.snapshot;
  const atOwnDisplay=!!awardOwner?.plot&&awardOwner.plot.ownerId===awardOwner.playerId&&
   awardOwner.homeKeepsakes===true&&session.room.startsWith('home')&&homePlotId===awardOwner.plot.id;
+ const rewardBefore=atOwnDisplay?body.querySelector('[data-journal-guidance]')?.nextSibling??null:null;
  for(const {id,owned,item,marker,note} of [
   {id:'collector-gauge',owned:awardOwner?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},
   {id:'archive-chart',owned:awardOwner?.archiveChartOwned,item:ARCHIVE_CHART,marker:'archiveKeepsake',note:'Recovered from the Flooded Archive.'},
@@ -902,7 +903,7 @@ const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?ope
    };
    reward.append(preview);
   }
-  body.append(reward);
+  body.insertBefore(reward,rewardBefore);
  }
  const inDepths=isLowerRoom(session.room);
  if(town)sewingJournal(body,town,inDepths?showPlaces:()=>goNamedDestination('workshop',SEWING_TABLE.id),

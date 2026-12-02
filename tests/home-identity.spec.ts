@@ -196,7 +196,7 @@ test('the Sunroom notebook opens by touch and keeps the owner’s allotment priv
     const walk = page.getByRole('button', {name: /Walk to Sunroom notebook/});
     await walk.focus();
     await page.keyboard.press('Enter');
-    const inspect = page.getByRole('button', {name:'Inspect Sunroom notebook',exact:true});
+    const inspect = page.getByRole('button', {name:'Read sunroom notebook',exact:true});
     await expect(inspect).toBeEnabled();
     await inspect.focus();
     await page.keyboard.press('Enter');
@@ -210,6 +210,20 @@ test('the Sunroom notebook opens by touch and keeps the owner’s allotment priv
    await page.screenshot({path:'test-results/browser/sunroom-notebook-'+(visitor?'visitor':'owner')+'.png'});
    if (visitor) {
     await expect(open).toHaveCount(0);
+    await expect(notebook).toContainText('garden notes are private');
+    await page.getByRole('button',{name:'Close panel'}).tap();
+    const read=page.getByRole('button',{name:'Read sunroom notebook',exact:true});
+    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    await expect(read).toHaveText('Read sunroom notebook');
+    await expect(read).toBeInViewport({ratio:1});
+    expect(await read.evaluate(button=>button.scrollWidth<=button.clientWidth)).toBe(true);
+    const sound=page.locator('.header-actions #place-sound');
+    await expect(sound).toBeVisible();
+    expect(await sound.evaluate(button=>button.getBoundingClientRect().bottom<=
+      document.querySelector('#world')!.getBoundingClientRect().top)).toBe(true);
+    await page.screenshot({path:'test-results/browser/sunroom-visitor-action-large.png'});
+    await read.tap();
+    await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
     await expect(notebook).toContainText('garden notes are private');
     await control.setPlan('porch-house-2');
     await expect(notebook).toBeHidden();
@@ -286,10 +300,16 @@ test('the Lodge drafting board previews the owner’s confirmed work and guides 
    await expect.poll(() => page.evaluate(() => (window as any).__pilot.metrics().visual.home.interiorTexture)).toBe('workshop-lodge-interior');
    await page.locator('#places').click();
    await page.getByRole('button',{name:/Walk to Drafting board/}).click();
-   const inspect=page.getByRole('button',{name:'Inspect Drafting board',exact:true});
+   const inspect=page.getByRole('button',{name:'Read drafting board',exact:true});
    await expect(inspect).toBeEnabled({timeout:process.env.CI?40000:15000});
-   if(visitor)await inspect.tap();
-   else{
+   await expect(inspect).toHaveText('Read drafting board');
+   await expect(page.locator('#feedback')).toHaveText('At the drafting board.');
+   await expect(inspect).toBeInViewport({ratio:1});
+   if(visitor){
+    mkdirSync('test-results/browser',{recursive:true});
+    await page.screenshot({path:'test-results/browser/lodge-visitor-action.png'});
+    await inspect.tap();
+   } else{
     await inspect.focus();
     await page.keyboard.press('Enter');
    }

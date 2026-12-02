@@ -1,3 +1,7 @@
+# December 2 — know what you’re about to read in a home
+
+The action button says “Read sunroom notebook” or “Read drafting board” when you’re close enough. Both match the familiar furniture in the room, and each opens the same owner or visitor view. The room’s signs have room to breathe on phones with Sound alongside the field guide.
+
 # December 2 — a clear combat view on narrow phones
 
 Sound moves next to the field guide when you enter Lower Pumpworks on a narrow phone. The playfield is clear of the control while you watch enemies and move.

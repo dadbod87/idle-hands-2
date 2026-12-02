@@ -206,8 +206,10 @@ test('recent field notes do not move between shared practice residents',async({p
  await page.getByRole('button',{name:'Bea',exact:true}).click();
  await expect(page.getByRole('button',{name:'Choose practice resident'})).toHaveText('Bea');
  await expect(page.getByRole('dialog')).toBeHidden();
- await expect(feedback).toContainText('Connected');
+ await expect(page.getByRole('status',{name:'Town connection'})).toHaveText('Connected · practice town');
+ await expect(feedback).toHaveText('Gather Scrap, Timber and Supplies.');
  await page.locator('#journal').click();await summary.click();
  await expect(log).not.toContainText(old);
- await expect(log).toContainText('Connected');
+ await expect(log).toContainText('Gather Scrap, Timber and Supplies.');
+ await expect(log).not.toContainText('Connected');
 });

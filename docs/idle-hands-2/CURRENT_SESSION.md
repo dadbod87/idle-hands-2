@@ -1,3 +1,7 @@
+# December 2 — label the nearby home action
+
+Use `fix/home-readable-actions` for the follow-up to the combined combat candidate. The existing action button names the drafting board or sunroom notebook so a visitor can match the control to the room. The [home actions handoff](handoffs/2026-12-02-home-actions.md) records the existing stop and privacy behavior. This is separately reviewable from the combat checkpoint.
+
 # December 2 — unobstructed phone combat view
 
 Use `fix/pumpworks-phone-clear-view` for the combined local review. In portrait combat the Sound control moves beside the field guide, so neither covers the pressure ring or opponent. The [phone combat handoff](handoffs/2026-12-02-pumpworks-phone-combat.md) records the cue stability and large-text review.

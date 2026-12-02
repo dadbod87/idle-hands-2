@@ -972,11 +972,16 @@ function finishNamedArrival(stop:Stop){
  activate(stop);
 }
 const pumpworksExitLabel='Return to Willow meadow';
+function homeReadingAction(stop?:Stop){
+ return stop?.id===SUNROOM_NOTEBOOK.id?'Read sunroom notebook':
+  stop?.id===WORKSHOP_LODGE_BOARD.id?'Read drafting board':undefined;
+}
 function placeArrival(stop:Stop){
  stop=resolvedStop(stop);if(stop.id==='home-door'&&stop.transition==='neighborhood'){feedback.textContent='At the front door. Choose Enter street.';return;}
  if(stop.id==='lodging-door'){feedback.textContent='At the boarding house. Choose Enter lodging.';return;}
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
  if(stop.id==='pumpworks-exit'){feedback.textContent='You’re at the exit to Willow meadow.';return;}
+ if(homeReadingAction(stop)){feedback.textContent='At the '+stop.name.toLowerCase()+'.';return;}
  const depthsAction=lowerTransitionLabel(stop);
  if(stop.id===COLLECTOR_SALVAGE_TRAY.id){feedback.textContent=salvageTrayText();return;}
  if(stop.id===COLLECTOR_BELL.id||depthsAction){feedback.textContent=stop.text;return;}
@@ -1746,7 +1751,8 @@ scene.onFrame = () => {
     }
     const claimLabel=claim?(chestClaimed?LOWER_LOOT[claim].name+' collected':'Open '+LOWER_LOOT[claim].name):undefined;
     const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
-    interactLabel.textContent = depthsAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
+    const homeAction=homeReadingAction(stop);
+    interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';
     if(recoveringInBed)interactLabel.textContent='Get up';
     if(pullValleyPrint)interactLabel.textContent='Pull a cider print';
@@ -1756,7 +1762,7 @@ scene.onFrame = () => {
     if(stop&&orchardAvailable()&&orchardBranchFromStop(stop.id))interactLabel.textContent='Inspect branch';
     if(stop?.id==='trail-gate'&&!scene.bridgeRestored)interactLabel.textContent='Inspect bridge';
 
-    interactButton.setAttribute('aria-label',recoveringInBed?'Get up at the first-aid bed':trayActionLabel??depthsAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby'));
+    interactButton.setAttribute('aria-label',recoveringInBed?'Get up at the first-aid bed':trayActionLabel??depthsAction??homeAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby'));
   }
   // A named stop can be visible while its restored shared position is still syncing.
   // Keep Inspect unavailable until the same input guard would accept its click.

@@ -1471,7 +1471,7 @@ export class WorldScene extends Phaser.Scene {
       const key=this.room==='home'?HOME_ART.starterInterior:HOME_ART.expandedInterior;const meta=HOME_CATALOG.assets.find(asset=>asset.id===key);for(const box of meta?.lightingWindows??[])litWindows.push(box);
       label(9,1.4,this.homeOwnerName+'’s '+(this.loadedInteriorKey==='garden-studio-interior'?'garden studio':this.loadedInteriorKey==='workshop-lodge-interior'?'workshop lodge':this.room==='home'?'home':'home · workroom added'));
       label(9.5,14,this.districtId?'Street ↓':'Square ↓');
-      if(this.loadedInteriorKey==='garden-studio-interior')label(20.7,3.6,'Open notebook').setFontSize(11).setPadding(5,2,5,2);
+      if(this.loadedInteriorKey==='garden-studio-interior')label(20.7,3.6,'Read notebook').setFontSize(11).setPadding(5,2,5,2);
       if(this.loadedInteriorKey==='workshop-lodge-interior')label(20.7,3.6,'Read board').setFontSize(11).setPadding(5,2,5,2);
       this.createKeepsakeFrame('entry');
       if(this.room==='home-expanded')this.createKeepsakeFrame('workroom');

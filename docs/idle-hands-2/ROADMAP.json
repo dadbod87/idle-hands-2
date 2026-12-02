@@ -4359,6 +4359,24 @@
         "docs/idle-hands-2/handoffs/2026-12-02-bag-field-gear.md"
       ],
       "progress_note": "The combined local review accumulates confirmed hits during a first fight and settles their credit with the clear. Acceptance and player balance review are pending."
+    },
+    {
+      "id": "IH2-227",
+      "title": "Name the nearby reading action in a home",
+      "status": "queued",
+      "owner_branch": "fix/home-readable-actions",
+      "goal": "Help a visitor connect the main button to the notebook or drafting board they just approached.",
+      "depends_on": ["IH2-180", "IH2-182"],
+      "acceptance": [
+        "Show matching visible labels and accessible names beside each existing stop.",
+        "Verify actual desktop keyboard use and narrow touch use with enlarged text and the existing owner and visitor views.",
+        "Keep navigation, reach, ownership, private work and saved layouts intact. Apply the ordinary exact acceptance checks."
+      ],
+      "exclusions": [
+        "No new rooms, rewards, navigation commands, hosted changes or real player data."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-home-actions.md"],
+      "progress_note": "Follow-up developed separately while the combined combat checkpoint runs its exact local gate."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

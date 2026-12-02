@@ -32,7 +32,7 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
   let visibleRoom = room;
   const worldNext = settings.nextElementSibling!;
   const moveSoundControl = () => {
-    const compact = landscape.matches || (narrow.matches && isLowerRoom(visibleRoom));
+    const compact = landscape.matches || (narrow.matches && (isLowerRoom(visibleRoom) || visibleRoom.startsWith('home')));
     const anchor = compact ? compactBefore : worldNext;
     if (settings.parentElement === anchor.parentElement) return;
     const hadFocus = document.activeElement === settings;

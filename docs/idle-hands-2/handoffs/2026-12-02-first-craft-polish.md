@@ -23,3 +23,5 @@ The local offline frame sample on the combined design measured 16.7–16.8 ms p9
 A separate direct-input check walked all three compiled viewport layouts from the original spawn to the Registry entrance. It followed the outside edge of the foundation and clicked or tapped the door to open Home visits. No destination directory, seed stock, saved player request or obsolete fence-texture request was used.
 
 The town’s connection success has a separate announcement. Routine connection no longer replaces the resident’s first note or a combat result. An interruption still appears in Field Notes, and reconnect replaces that warning when the stream opens.
+
+The earlier integrated browser run caught the old resident-switch expectation that routine connection also appeared in Field Notes and the Journal. The updated case checks the connection announcement independently, checks Bea’s fresh opening note in both places, and asserts that Aster’s note and the connection message are absent from Bea’s recent notes.

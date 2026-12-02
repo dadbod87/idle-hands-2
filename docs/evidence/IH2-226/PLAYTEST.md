@@ -8,6 +8,7 @@ Use a fresh fictional resident in an isolated build on a physical phone. Repeat 
 2. Watch the narrow collection panel after the Scrap pickup. The saved amount and the Timber walk should be readable together. A deliberate tap starts walking. Note any accidental movement, mis-taps or need to scroll simply to find the next action.
 3. Let the resident finish and collect the planter, then place it from Bag. Close and return while an ordinary longer job is queued. Ask what they expect to happen next and look for a useful room or Journal note.
 4. From the square, walk to the Housing Registry, then open the Town map and pick a distant landmark. The corner around the Registry should be readable on foot, and choosing a landmark should start a walk without silently opening a door.
+5. Without opening the map, follow the paved street to the gravel junction, turn toward the river, then look for the orchard dirt path. Ask whether the different surfaces helped the player choose a direction. Repeat near the welcome bed and record any object that appears to block a clear-looking path.
 
 ## First expedition
 

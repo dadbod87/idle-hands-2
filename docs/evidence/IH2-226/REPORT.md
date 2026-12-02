@@ -70,7 +70,7 @@ The [compact camera source](https://github.com/dadbod87/idle-hands-2/commit/1423
 
 These measurements project the same authored pressure ring at the same fictional encounter and player positions into the canvas. They measure a vertical span, not the circle’s area or every possible camera approach. The player and foe are smaller in the widened view. The tightest Staff view can still crop the ring’s upper edge. A real physical-phone check remains pending.
 
-The fixture cases all passed in Chrome and WebKit with 14 total layout cases, seven in each browser. They include checks for stable action positions, stable zoom across cues, and the four Staff captions inside 44-pixel-high touch targets. On the exact camera checkpoint, all nine connected Pumpworks cases passed. The Collector journey tapped to the intended walkway at doubled text, then returned to ordinary scale for the encounter. All 691 domain and database cases and a disposable restart passed on each exact checkpoint. Two supplemental Chrome and WebKit cases use an intercepted resident, position and lower-floor response to verify touch destinations after rotating portrait to landscape and back. Places opens and closes without changing the camera. The three-group runs are in progress. The camera checkpoint’s first browser group recorded 102 passes and a phone workshop walk timeout. That case began at 11:36:47 Pacific and macOS entered a 44-second clamshell sleep at 11:36:52. The exact case passed on an isolated replay with the original timeout, navigation and assertions. The complete group still retains its failure record.
+The fixture cases all passed in Chrome and WebKit with 14 total layout cases, seven in each browser. They include checks for stable action positions, stable zoom across cues, and the four Staff captions inside 44-pixel-high touch targets. On the exact camera checkpoint, all nine connected Pumpworks cases passed. The Collector journey tapped to the intended walkway at doubled text, then returned to ordinary scale for the encounter. All 691 domain and database cases and a disposable restart passed on each exact checkpoint. Two supplemental Chrome and WebKit cases use an intercepted resident, position and lower-floor response to verify touch destinations after rotating portrait to landscape and back. Places opens and closes without changing the camera. The camera checkpoint recorded 321 passes across its three groups, with 102, 104 and 115 passes and a phone workshop walk timeout in group one. That case began at 11:36:47 Pacific and macOS entered a 44-second clamshell sleep at 11:36:52. The exact case passed on an isolated replay with the original timeout, navigation and assertions. The first group retains its failure record. The exact Staff checkpoint passed nine connected journeys and is running its three full browser groups.
 
 An additional comparison approaches the pressure ring from eight directions with Staff equipped at double text. In narrow portrait Chrome, the visible vertical span ranged from 44–70% before and 45–86% after. In short landscape it ranged from 53–88% before and 57–98% after. WebKit showed comparable ranges. The widened view included the Collector’s health-bar position from five of the eight directions per layout and browser, up from three. Every sampled radial safe destination stayed onscreen and all 32 actual taps per revision reached their mark after the canvas settled. The synthetic warnings stayed fixed. This checks the geometry of an escape route and leaves real reaction time to physical playtesting. [Approach measurements](compact-approach-geometry.json)
 
@@ -92,6 +92,22 @@ The matched browser comparison intercepts fictional starting positions and confi
 - [Collector lunge on a narrow phone](collector-lunge-phone-fixture.png)
 - [Collector pressure vents on a narrow phone](collector-pressure-phone-fixture.png)
 - [Collector’s exposed valve on desktop](collector-opening-desktop-fixture.png)
+
+## Connected town roads
+
+The [integrated road and combat source](https://github.com/dadbod87/idle-hands-2/commit/1d007f1068687a1ad608248d7ee5ff03f16f9902) draws the verges for the whole road network, then paints the road surfaces over the join. The old internal outlines are gone. The square and the main street have worn stone setts. The north lanes use gravel, and the orchard and meadow are quieter dirt paths with bends. The Registry trail leads around the welcome bed. The new surfaces leave movement, destinations and the river bounds intact.
+
+Terra 6.1 compared the actual wide, narrow and short landscape captures. The paving reads clearly, with more subtle gravel and dirt differences along their edges and in the grain. The welcome bed stays outside the path. The existing Field Notes can require scrolling at large text on a very short display. The terrain images come from fresh offline browser profiles, with seeded starting positions for specific Junction and Registry views and cosmetic daylight forced. The 4K captures are resized for this gallery.
+
+Ten focused Chrome and WebKit cases passed on the current artwork, covering the 4K overview, main crossing, market turn, orchard and Registry. Direct taps and clicks in four layouts reached their intended positions and survived reload, with no API calls or workshop progress changes. In the sampled main junction, the old border filled 50 of 50 rows in a single dark column. The revised peak was seven rows in both engines. The added regular 4K regression passed on the new artwork and failed on the previous build at that exact seam before travel. The full browser gate is batched on the integrated source above.
+
+- [Wide town before](town-roads-wide-before.png)
+- [Wide town with joined roads and varied surfaces](town-roads-wide-after.png)
+- [Phone intersection before](town-roads-junction-before.png)
+- [Phone intersection after](town-roads-junction-after.png)
+- [Market turn in short landscape at doubled text](town-roads-market-short.png)
+- [Orchard dirt crossing](town-roads-orchard.png)
+- [Registry and the path past the welcome bed](town-roads-registry.png)
 
 ## Hosted acceptance and costs
 

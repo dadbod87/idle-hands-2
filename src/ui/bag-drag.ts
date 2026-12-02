@@ -114,12 +114,12 @@ export function bindBagDrag(root:HTMLElement,handle:HTMLElement,art:HTMLElement,
    preventClick=true;
   }
   event.preventDefault();
-  const right=event.clientX+96<window.innerWidth;
+  const right=event.clientX<window.innerWidth/2;
   const x=event.clientX+(right?10:-10);
   current.ghost.style.left=x+'px';
   current.ghost.style.top=event.clientY+'px';
   current.ghost.toggleAttribute('data-bag-ghost-left',!right);
-  current.ghost.toggleAttribute('data-bag-ghost-below',event.clientY<104);
+  current.ghost.toggleAttribute('data-bag-ghost-below',event.clientY<window.innerHeight/2);
   at={x:event.clientX,y:event.clientY};
   aim(at.x,at.y);
   if(!scrollFrame)scrollFrame=requestAnimationFrame(scrollEdge);

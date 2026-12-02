@@ -1,3 +1,7 @@
+# December 2 — shorter Bag equipment inspection
+
+Use `fix/bag-gear-action-visibility` for the local follow-up to the exact combined candidate. The [Bag handoff](handoffs/2026-12-02-bag-field-gear.md) records the short Gear layout, oversized drag cue and focused Chrome and WebKit cases. Keep the previous candidate’s check isolated from this work.
+
 # December 2 — practice across a first fight
 
 Use `feat/lower-fight-weapon-practice` for the combined local review candidate. It includes the [first-fight practice change](handoffs/2026-12-02-lower-weapon-practice.md), original room treatments and monster cues, and the [town and first-craft polish](handoffs/2026-12-02-first-craft-polish.md). Finish exact local checks and retain the existing hosted acceptance queue. Continue to keep the saved previews and databases stopped.

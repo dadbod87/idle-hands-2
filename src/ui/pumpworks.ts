@@ -731,7 +731,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const control=button('',()=>{});
    control.className='bag-equip-action';
    control.dataset.bagEquipToggle='';
-   card.append(artwork,title,detail,conditionDetail,...(item==='vest'?[]:[skill]),control,status);
+   card.append(artwork,title,detail,control,status,conditionDetail,...(item==='vest'?[]:[skill]));
    let shownPractice='';
    const paintPractice=()=>{
     const live=current();

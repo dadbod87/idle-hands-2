@@ -628,6 +628,48 @@ test('bag artwork: direct mouse and touch drag, safe cancel, inspection and pers
  }
 });
 
+test('bag artwork: a swap cue stays in view at doubled text size',async({browser,browserName},info)=>{
+ const nativeTouch=browserName==='chromium';
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:nativeTouch});
+ try{
+  const page=await context.newPage();
+  await page.addInitScript(state=>{
+   if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(state));
+  },queuedSecond());
+  await page.goto('/');
+  await ready(page);
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await page.locator('#bag').click();
+  const source=page.getByRole('button',{name:'Inspect Optimistic planter',exact:true});
+  const target=page.getByRole('button',{name:'Inspect Committee stool',exact:true});
+  await target.scrollIntoViewIfNeeded();
+  const from=(await source.boundingBox())!,to=(await target.boundingBox())!;
+  const touch=nativeTouch?await context.newCDPSession(page):null;
+  const x=from.x+from.width/2,y=from.y+from.height/2;
+  const targetX=to.x+to.width/2,targetY=to.y+to.height/2;
+  if(touch){
+   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   // At enlarged text the two tiles can be in different rows. Hold to grab before moving vertically.
+   await page.waitForTimeout(260);
+   await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:targetX,y:targetY}]});
+  }else{
+   await page.mouse.move(x,y);
+   await page.mouse.down();
+   await page.mouse.move(targetX,targetY,{steps:4});
+  }
+  const cue=page.locator('.bag-drag-cue');
+  await expect(cue).toHaveText('Drop to swap');
+  expect(await cue.evaluate(label=>{
+   const box=label.getBoundingClientRect();
+   return box.left>=4&&box.right<=innerWidth-4&&box.top>=4&&box.bottom<=innerHeight-4;
+  })).toBe(true);
+  await page.screenshot({path:info.outputPath('phone-drag-cue-enlarged.png')});
+  if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  else await page.mouse.up();
+  await expect(page.locator('.bag-drag-notice')).toHaveText('Optimistic planter moved.');
+ }finally{await context.close();}
+});
+
 test('bag loadout: move the real hand saw between the bag and Tool slot',async({browser,browserName},info)=>{
  for(const [device,width,height] of [['desktop',1440,900],['phone',320,640]] as const){
   const touch=device==='phone';
@@ -744,9 +786,14 @@ test('bag packed gear: keyboard and direct drag rearrangement persist without ch
   const line=title.getBoundingClientRect();
   return line.top>=header.bottom&&line.bottom<=innerHeight;
  })).toBe(true);
+ const equip=page.getByRole('button',{name:'Equip field bow',exact:true});
+ await expect(equip).toBeInViewport({ratio:1});
+ expect(await equip.evaluate(action=>{
+  const header=action.closest('dialog')!.querySelector('.dialog-head')!.getBoundingClientRect();
+  return action.getBoundingClientRect().top>=header.bottom;
+ })).toBe(true);
  await page.screenshot({path:info.outputPath('short-bag-field-bow-heading.png')});
  await page.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');
- const equip=page.getByRole('button',{name:'Equip field bow',exact:true});
  await expect(equip).toBeFocused();
  await expect(equip).toBeInViewport({ratio:1});
  await source.press('Enter');

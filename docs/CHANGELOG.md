@@ -1,3 +1,7 @@
+# December 2 — field gear actions closer at hand
+
+The Bag shows Equip or Pack directly beneath the field item’s name and short description. Short landscape gives Equipment more width. Enlarged drag cues use the open side of the pointer so the full instruction stays visible.
+
 # December 2 — learn from the whole first fight
 
 A first clear in Lower Pumpworks records one weapon practice mark for each landed hit or two for each counter, up to eight per enemy. The server saves the fight’s practice and the first clear together. Misses and rematches add no marks.

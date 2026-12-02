@@ -4354,7 +4354,10 @@
       "exclusions": [
         "No repeated skill farming, new permanent rank cap, hosted game, real player changes or saved-service restart."
       ],
-      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-lower-weapon-practice.md"],
+      "evidence": [
+        "docs/idle-hands-2/handoffs/2026-12-02-lower-weapon-practice.md",
+        "docs/idle-hands-2/handoffs/2026-12-02-bag-field-gear.md"
+      ],
       "progress_note": "The combined local review accumulates confirmed hits during a first fight and settles their credit with the clear. Acceptance and player balance review are pending."
     }
   ],

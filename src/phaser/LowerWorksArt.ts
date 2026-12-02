@@ -6,6 +6,13 @@ import {TILE, type Point} from '../game/world.ts';
 
 const outline=0x2e3b33;
 const stone={safe:0x998668,work:0xa38a62,water:0x56807a,danger:0x906d5a};
+const chamberFinishes:Partial<Record<string,{surface:'wood'|'brick'|'plates';tone:number}>>={
+  Stores:{surface:'wood',tone:0xa88a64},
+  'Lower walking bridge':{surface:'wood',tone:0x97886a},
+  'Silt kiln':{surface:'brick',tone:0xa77458},
+  'Valve gallery':{surface:'plates',tone:0x7c8c81},
+  'Collector chamber':{surface:'plates',tone:0x8a786a},
+};
 const pixel=(n:number)=>(n+.5)*TILE;
 const CHEST_REVEAL_MS=600;
 // Damp light on the paving, kept off the gold path and behind every warning.
@@ -68,15 +75,7 @@ export class LowerWorksArt {
     }
     const {world,spaces,passages,markers}=levelFor(room);
     this.floor.fillStyle(0x20312f,1).fillRect(0,0,world.width*TILE,world.height*TILE);
-    for(const {kind,bounds:[x,y,w,h]} of spaces){
-      this.floor.fillStyle(outline,1).fillRoundedRect(x*TILE-5,y*TILE-5,w*TILE+10,h*TILE+10,6);
-      this.floor.fillStyle(stone[kind],1).fillRect(x*TILE,y*TILE,w*TILE,h*TILE);
-      for(let row=0;row<h;row++)for(let column=0;column<w;column++){
-        const tx=(x+column)*TILE,ty=(y+row)*TILE;
-        this.floor.fillStyle((row+column)%2?0xefdfb1:0x352f27,.10).fillRect(tx+1,ty+1,TILE-2,TILE-2);
-        if((row*13+column*7)%11===0)this.floor.fillStyle(outline,.30).fillRect(tx+10,ty+8,8,2);
-      }
-    }
+    for(const space of spaces)this.paintChamber(space);
     for(const [x,y,w,h] of passages){
       this.floor.fillStyle(0x7b795f,1).fillRect(x*TILE,y*TILE,w*TILE,h*TILE);
       for(let t=1;t<w;t++)this.floor.lineStyle(1,0x3a473b,.36).lineBetween((x+t)*TILE,y*TILE,(x+t)*TILE,(y+h)*TILE);
@@ -122,6 +121,35 @@ export class LowerWorksArt {
       part.fillStyle(0xe4c581,1).fillCircle(trayX,trayY-16,5);
       part.fillStyle(outline,1).fillCircle(trayX,trayY-16,2);
       this.tray={part,label:this.label(trayX,trayY+12,COLLECTOR_SALVAGE_TRAY.name).setVisible(false)};
+    }
+  }
+  private paintChamber({name,kind,bounds:[left,top,width,height]}:ReturnType<typeof levelFor>['spaces'][number]){
+    const x=left*TILE,y=top*TILE,w=width*TILE,h=height*TILE,ink=this.floor;
+    const finish=chamberFinishes[name];
+    const wood=finish?.surface==='wood';
+    const brick=finish?.surface==='brick';
+    const plates=finish?.surface==='plates';
+    ink.fillStyle(outline,1).fillRoundedRect(x-5,y-5,w+10,h+10,6);
+    ink.fillStyle(finish?.tone??stone[kind],1).fillRect(x,y,w,h);
+    if(wood||brick){
+      const course=wood?16:12,length=wood?113:46;
+      for(let row=0;row*course<h;row++){
+        const from=y+row*course,depth=Math.min(course,y+h-from);
+        ink.fillStyle(row%2?0x392f24:0xf8dcab,.07).fillRect(x,from,w,depth);
+        ink.lineStyle(1,0x4c4134,.38).lineBetween(x,from,x+w,from);
+        for(let joint=x+length-(row%2?length*.5:0);joint<x+w;joint+=length){
+          ink.lineBetween(joint,from,joint,from+depth);
+        }
+      }
+      return;
+    }
+    for(let row=0;row<height;row++)for(let column=0;column<width;column++){
+      const tx=x+column*TILE,ty=y+row*TILE;
+      ink.fillStyle((row+column)%2?0xefdfb1:0x352f27,plates ? .055 : .10).fillRect(tx+1,ty+1,TILE-2,TILE-2);
+      if(plates){
+        ink.lineStyle(1,outline,.24).strokeRect(tx+.5,ty+.5,TILE-1,TILE-1);
+        if((row+column)%2===0)ink.fillStyle(outline,.38).fillCircle(tx+5,ty+5,1.5).fillCircle(tx+TILE-5,ty+TILE-5,1.5);
+      }else if((row*13+column*7)%11===0)ink.fillStyle(outline,.30).fillRect(tx+10,ty+8,8,2);
     }
   }
   private drawWheelhouse(){

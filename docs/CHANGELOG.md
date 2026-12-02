@@ -1,3 +1,7 @@
+# December 2 — more distinct rooms in the Pumpworks
+
+Stores and the lower walking bridge use timber, the Silt kiln has warm masonry, and the Valve gallery and Collector chamber are laid in metal plates. Quiet floor detail leaves the route markings and warnings readable.
+
 # December 2 — a more readable filter mite
 
 The filter mite scuttles as it closes in, crouches before its lunge and opens its shell in recovery. The poses follow the confirmed encounter. Reduced motion keeps the chase pose still.

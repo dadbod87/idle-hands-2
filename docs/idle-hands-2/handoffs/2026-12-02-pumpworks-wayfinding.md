@@ -25,3 +25,5 @@ The archive case checks that the reflection varies at narrow size and settles to
 The filter mite’s legs alternate by distance actually moved. The upper body compresses in the windup, and the shell lifts during the counter window. The silhouette and floor warning carry the timing together. Reduced motion holds the moving pose still while keeping the discrete windup and recovery shapes. A resident anticipates an attack by watching the creature. The visible tell does not affect actual reach, collision, timing or loot.
 
 Check the walk, windup, Brace and open shell in the same desktop and phone fight. After a deliberate first-player outing, use the same approach for the crawler's distinct warning only if it improves recognition.
+
+The chamber finishes give players a second way to remember a route. Look for timber in Stores, muted iron in the Valve gallery, weathered boards in the lower walking bridge, brick courses in the Silt kiln and heavier plates in the Collector room. Sluice stone still reflects the water light. These details use each existing room footprint. They draw once per room and sit below the warnings, floor trails, chests and characters.

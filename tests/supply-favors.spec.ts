@@ -26,7 +26,7 @@ test('Two connected residents transfer one supply on confirmed acceptance, with 
   const receiver=await shelf(b,'Rae',baseURL,true);
   await observe.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
   await observe.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
-  await expect(observe.locator('#feedback')).toContainText('Connected · practice town');
+  await expect(observe.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   await expect.poll(()=>revision(observe)).toBe(await revision(a));
   const beforePost=await revision(observe);
   await expect(receiver).toContainText('No offers for you right now.');
@@ -97,7 +97,7 @@ test('A recipient away from the shelf sees the private notice and can walk there
   await b.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
   await use(b,'Finch',true);
   await expect(b.locator('#location')).toHaveAttribute('data-room','square');
-  await expect(b.locator('#feedback')).toContainText('Connected · practice town');
+  await expect(b.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   const before=await b.evaluate(()=>(window as any).__pilot.snapshot().position);
   await a.getByLabel('Neighbor',{exact:true}).selectOption('favor-finch');
   await a.getByLabel('Material',{exact:true}).selectOption('supplies');

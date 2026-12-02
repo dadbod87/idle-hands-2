@@ -251,3 +251,5 @@
 #panel:has(.nearby-chat,.sewing-hanging) #panel-body {
  min-block-size:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:12px;
 }
+
+.visually-hidden { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

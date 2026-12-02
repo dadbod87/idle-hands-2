@@ -659,7 +659,8 @@ test('An orchard snack restores Lower Pumpworks Health and keeps its cooldown on
     await page.goto((process.env.IH2_FOOD_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear');
     await control('Quince').tap();
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks-depths');
-    await expect(status).toContainText('Connected · practice town');
+    await expect(page.getByRole('status',{name:'Town connection'})).toHaveText('Connected · practice town');
+    await expect(status).toHaveText('Open Places for the Route card.');
     await expect(button).toBeEnabled();
     await expect(button).toBeInViewport({ratio:1});
     await expect(page.locator('#depths-controls .pump-health')).toContainText('Health 5 / 8');

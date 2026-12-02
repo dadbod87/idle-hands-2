@@ -144,9 +144,9 @@ test('The workshop coat is collected, styled under armor and shown to nearby res
   await Promise.all([owner,otherTab,peer].map(page=>page.addInitScript(live)));
   await owner.goto(preview);
   await own('Twill').tap();
-  await expect(owner.locator('#feedback')).toContainText('Connected · practice town');
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   await otherTab.goto(preview);
-  await expect(otherTab.locator('#feedback')).toContainText('Connected · practice town');
+  await expect(otherTab.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   await button(otherTab,'Bag').tap();
   await bagPocket(otherTab,'equipment').tap();
   await expect(coatCard).toBeHidden();
@@ -177,7 +177,7 @@ test('The workshop coat is collected, styled under armor and shown to nearby res
 
   await peer.goto(preview);
   await button(peer,'Button').click();
-  await expect(peer.locator('#feedback')).toContainText('Connected · practice town');
+  await expect(peer.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   await own('Close panel').tap();
   await own('Places').tap();
   await owner.locator('[data-destination="door"]').tap();
@@ -280,7 +280,7 @@ test('An already open Journal shows a new coat order from the same resident’s 
   await maker.goto(url);
   await button(maker,'Hem').click();
   await reader.goto(url);
-  await expect(reader.locator('#feedback')).toContainText('Connected · practice town');
+  await expect(reader.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   await button(reader,'Journal').click();
   const entry=reader.locator('[data-sewing-journal]');
   await expect(entry).toHaveCount(1);

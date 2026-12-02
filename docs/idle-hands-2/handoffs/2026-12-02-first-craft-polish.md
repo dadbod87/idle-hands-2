@@ -21,3 +21,5 @@ The screenshot of the first saved receipt shows both the amount and the action a
 The local offline frame sample on the combined design measured 16.7–16.8 ms p95 browser callback gaps in four seconds of keyboard movement at 2560×1440, 3840×2160 and emulated 360×640. Each cold context reported about 710 KiB transferred and no application errors or API requests. This is a desktop Chrome measurement of requestAnimationFrame callbacks with concurrent local suite activity. It does not measure displayed frames, a physical phone, network latency or multiplayer load.
 
 A separate direct-input check walked all three compiled viewport layouts from the original spawn to the Registry entrance. It followed the outside edge of the foundation and clicked or tapped the door to open Home visits. No destination directory, seed stock, saved player request or obsolete fence-texture request was used.
+
+The town’s connection success has a separate announcement. Routine connection no longer replaces the resident’s first note or a combat result. An interruption still appears in Field Notes, and reconnect replaces that warning when the stream opens.

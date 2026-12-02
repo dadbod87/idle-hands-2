@@ -583,7 +583,7 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   await expect(toggle).toBeEnabled();
   await otherTab.unroute(events);
   await resume();
-  await expect(otherTab.locator('#feedback')).toContainText('Connected · practice town',{timeout:16000});
+  await expect(otherTab.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town',{timeout:16000});
   releaseOffline();
   await recoveryRead;
   expect(await otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook)).toBeUndefined();

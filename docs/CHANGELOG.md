@@ -12,7 +12,7 @@ The filter mite scuttles as it closes in, crouches before its lunge and opens it
 
 # December 2 — a clearer first trip through town
 
-The opening note names the three depots for a new resident and shows a useful action when returning. After a saved starter collection, the next walk comes into view with its receipt. The Registry has its own path into the square and clears the obsolete housing study sign.
+The opening note names the three depots for a new resident and shows a useful action when returning. Routine connection no longer replaces that note. After a saved starter collection, the next walk comes into view with its receipt. The Registry has its own path into the square and clears the obsolete housing study sign.
 
 # December 2 — light on the wet stone
 

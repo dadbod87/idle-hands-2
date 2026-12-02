@@ -534,6 +534,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect.poll(async()=>(await read(page))?.nearby,{timeout:20000}).toBe('depths-exit');
     await button('Return to Upper Pumpworks').tap();
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+    await expect(page.locator('.world-wrap > #place-sound')).toBeVisible();
     await page.reload();
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
     await button('Journal').tap();
@@ -690,6 +691,10 @@ test('An orchard snack restores Lower Pumpworks Health and keeps its cooldown on
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks-depths');
     await expect(page.getByRole('status',{name:'Town connection'})).toHaveText('Connected · practice town');
     await expect(status).toHaveText('Map in Places.');
+    const sound=page.locator('.header-actions #place-sound');
+    await expect(sound).toBeVisible();
+    expect(await sound.evaluate(control=>control.getBoundingClientRect().bottom<=
+      document.querySelector('#world')!.getBoundingClientRect().top)).toBe(true);
     await page.evaluate(()=>document.documentElement.style.fontSize='200%');
     await expect.poll(()=>status.evaluate(note=>note.scrollHeight<=note.clientHeight)).toBe(true);
     await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));

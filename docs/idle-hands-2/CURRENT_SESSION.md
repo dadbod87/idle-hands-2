@@ -1,3 +1,7 @@
+# December 2 — unobstructed phone combat view
+
+Use `fix/pumpworks-phone-clear-view` for the combined local review. In portrait combat the Sound control moves beside the field guide, so neither covers the pressure ring or opponent. The [phone combat handoff](handoffs/2026-12-02-pumpworks-phone-combat.md) records the cue stability and large-text review.
+
 # December 2 — steady combat controls on a phone
 
 Use `fix/pumpworks-stable-phone-combat` for the local follow-up above the chamber guidance. The [phone combat handoff](handoffs/2026-12-02-pumpworks-phone-combat.md) records the measured movement and the narrow layout changes. Collect the exact batched checks and keep the hosted acceptance queue.

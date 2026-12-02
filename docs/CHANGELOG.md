@@ -1,3 +1,7 @@
+# December 2 — a clear combat view on narrow phones
+
+Sound moves next to the field guide when you enter Lower Pumpworks on a narrow phone. The playfield is clear of the control while you watch enemies and move.
+
 # December 2 — steady combat controls on narrow phones
 
 The combat readout holds room for longer warnings. Strike and Brace stay in place when a short cue changes to a wrapped one. The dungeon’s first map hint fits the narrow feedback strip at doubled text.

@@ -1,6 +1,7 @@
 import { WorldSounds } from '../audio/world-sounds.ts';
 import { PlaceMusic, type MusicStatus } from '../audio/place-music.ts';
 import { SCORE_NAMES, scoreForLocation } from '../audio/score.ts';
+import { isLowerRoom } from '../game/lower-pumpworks-room.ts';
 import type { Point, Room } from '../game/world.ts';
 import './place-music.css';
 
@@ -27,17 +28,23 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
   let effectsControls: { button: HTMLButtonElement; level: HTMLOutputElement } | undefined;
   settings.innerHTML = speaker + '<span class="sound-label">Sound</span>';
   const landscape = matchMedia('(min-width: 651px) and (max-height: 480px)');
+  const narrow = matchMedia('(max-width: 430px)');
+  let visibleRoom = room;
   const worldNext = settings.nextElementSibling!;
   const moveSoundControl = () => {
-    const anchor = landscape.matches ? compactBefore : worldNext;
+    const compact = landscape.matches || (narrow.matches && isLowerRoom(visibleRoom));
+    const anchor = compact ? compactBefore : worldNext;
     if (settings.parentElement === anchor.parentElement) return;
     const hadFocus = document.activeElement === settings;
     anchor.before(settings);
     if (hadFocus) settings.focus({ preventScroll: true });
   };
-  landscape.addEventListener('change', moveSoundControl);
+  const layouts = [landscape, narrow];
+  for (const layout of layouts) layout.addEventListener('change', moveSoundControl);
   window.addEventListener('pagehide', event => {
-    if (!event.persisted) landscape.removeEventListener('change', moveSoundControl);
+    if (!event.persisted) {
+      for (const layout of layouts) layout.removeEventListener('change', moveSoundControl);
+    }
   });
   moveSoundControl();
   quick.innerHTML = speaker;
@@ -117,7 +124,13 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
   paint();
 
   return {
-    setLocation: (nextRoom:Room,nextPosition?:Point) => music.setPlace(scoreForLocation(nextRoom,nextPosition,music.score)),
+    setLocation: (nextRoom:Room,nextPosition?:Point) => {
+      if (visibleRoom !== nextRoom) {
+        visibleRoom = nextRoom;
+        moveSoundControl();
+      }
+      music.setPlace(scoreForLocation(nextRoom,nextPosition,music.score));
+    },
     pause,
     cue: (cue: Parameters<WorldSounds['play']>[0]) => effects.play(cue),
   };

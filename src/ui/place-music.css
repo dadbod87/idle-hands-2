@@ -14,10 +14,12 @@
 .shell > header .header-actions > #place-sound {
   flex: none;
   min-width: 44px;
-  width: auto;
-  height: auto;
-  padding: 2px 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
 }
+
+.header-actions > #place-sound .sound-label { display: none; }
 
 .sound-icon,
 .dialog-head .sound-icon {
@@ -51,10 +53,4 @@
   #panel:has(.place-music-controls) .dialog-head h2 { font-size: 1rem; }
   #panel-body:has(.place-music-controls) { padding: 12px; }
   .place-music-controls { gap: 8px; }
-}
-
-/* The short-view header moves Sound next to the other top controls. */
-@media (min-width:651px) and (max-height:480px) {
- .header-actions > #place-sound.sound-icon { width:44px;height:44px;padding:0; }
- .header-actions > #place-sound .sound-label { display:none; }
 }

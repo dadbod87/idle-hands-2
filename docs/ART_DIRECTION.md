@@ -173,3 +173,7 @@ Six original code-authored256×336house SVGs match frozen v1body sizes and share
 ## December 2 — Upper Pumpworks lost property
 
 The lost-property shelf has three brass hooks, a sign fixed to the wall above the resident’s head and two small painted arrows on the lower route. These use the existing location and illustrated material palette. The sign stays with the shelf as the camera follows the resident. The floor marks are visual guidance and do not change navigation geometry or hand the player a reward. Compiled browser captures keep the label clear at 320 × 640, 844 × 390 and 1440 × 900. The narrow camera crops some of the bridge and hopper while the shelf, arrows and Inspect action remain visible.
+
+## Connected Ledgerwick roads
+
+Treat the square and its surroundings as one road network. Lay the verges first and the interiors over them, so the grassy perimeter stays outlined and crossings stay continuous. Use scattered worn setts in the civic area, gravel along the river and a quieter grain with gentler bends for dirt tracks near gardens and meadow. Fade material density as lanes branch. Paths indicate plausible routes around existing scenery and carry no walking-speed or movement rule. Original procedural artwork and the distinct grass and river plate use the same world coordinates. Review the wide town composition and the junction from foot level on a narrow phone.

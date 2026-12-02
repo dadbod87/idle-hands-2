@@ -6,6 +6,34 @@ test('2K and 4K: authored ground covers the native viewport; direct eastbound tr
  test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:2560,height:1440});await page.goto('/?sky-study=1&phase=day&weather=clear');await ready(page);await coverage(page);
  const original=await page.evaluate(()=>(window as any).__pilot.workshop());await page.screenshot({path:dir+'/town-2k-square.png'});
  await page.setViewportSize({width:3840,height:2160});await coverage(page);await page.screenshot({path:dir+'/town-4k-square.png'});
+ // The former north/south road border ran through the east road at this point.
+ // Isolated dark setts can remain, but an interior stripe must not cross the junction.
+ const junction=await page.evaluate(()=>{
+  const pilot=(window as any).__pilot;
+  return {start:pilot.screenPoint(67.4,26.1),end:pilot.screenPoint(68.25,27.65)};
+ });
+ const field=(await page.locator('canvas').boundingBox())!;
+ const band=await page.screenshot({clip:{
+  x:Math.ceil(field.x+junction.start.x),y:Math.ceil(field.y+junction.start.y),
+  width:Math.round(junction.end.x-junction.start.x),height:Math.round(junction.end.y-junction.start.y),
+ }});
+ const stripe=await page.evaluate(async encoded=>{
+  const bitmap=await fetch('data:image/png;base64,'+encoded).then(res=>res.blob()).then(createImageBitmap);
+  const sample=document.createElement('canvas');sample.width=bitmap.width;sample.height=bitmap.height;
+  const context=sample.getContext('2d')!;context.drawImage(bitmap,0,0);bitmap.close();
+  const {width,height}=sample,data=context.getImageData(0,0,width,height).data;
+  let longest=0;
+  for(let x=0;x<width;x++){
+   let dark=0;
+   for(let y=0;y<height;y++){
+    const i=(y*width+x)*4;
+    if(data[i]<207&&data[i+1]<191&&data[i+2]<151)dark++;
+   }
+   longest=Math.max(longest,dark);
+  }
+  return longest/height;
+ },band.toString('base64'));
+ expect(stripe,'the road verge never bisects the junction').toBeLessThan(.6);
  const b=(await page.locator('canvas').boundingBox())!,target=await page.evaluate(()=>(window as any).__pilot.screenPoint(65,29));await page.mouse.click(b.x+target.x,b.y+target.y);
  await expect(page.locator('#panel-title')).toHaveText('East Commons',{timeout:30000});const arrived=await state(page);expect(arrived.position.x).toBeCloseTo(65,1);await page.keyboard.down('ArrowRight');await page.waitForTimeout(250);await page.keyboard.up('ArrowRight');expect((await state(page)).position).toEqual(arrived.position);await page.getByRole('button',{name:'Close panel'}).click();
  await page.locator('#places').click();await(await revealPlace(page,'[data-destination="commons-pond"]')).click();await expect.poll(async()=>(await state(page)).nearby,{timeout:30000}).toBe('commons-pond');await page.locator('#interact').click();await expect(page.locator('#panel-title')).toHaveText('Founders’ pond');await page.getByRole('button',{name:'Close panel'}).click();await coverage(page);await page.screenshot({path:dir+'/town-4k-pond.png'});

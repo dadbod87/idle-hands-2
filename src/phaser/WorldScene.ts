@@ -26,7 +26,7 @@ import {WINDOWSILL_ART} from '../game/home-windowsill.ts';
 import type {GlasshouseSnapshot} from '../game/glasshouse.ts';
 import type {RiverSurvey} from '../game/river-survey.ts';
 import { HOME_KEEPSAKES, HOME_DISPLAY_FRAMES, type HomeDisplaySlot, type HomeKeepsake } from '../game/home-keepsake.ts';
-import {LODGING_FOOTPRINT,LODGING_FRONT} from '../game/lodging.ts';
+import {LODGING_FOOTPRINT} from '../game/lodging.ts';
 import type {Headwear} from '../art/headwear.ts';
 import{OUTING_STOPS,type OutingState}from'../game/outing.ts';
 import {homeInterior,homeInteriorPath} from '../game/home-identity.ts';
@@ -1139,18 +1139,6 @@ export class WorldScene extends Phaser.Scene {
       const notice=carpentryArt('noticeboard-collecting');this.noticeboardView=this.add.image(dx+96,dy,notice.id).setOrigin(notice.foot!.x/notice.width,notice.foot!.y/notice.height).setDepth(dy);label(desk.point.x+3.5,desk.point.y+1.1,'Noticeboard');
       const welcome=gardenArt('garden-welcome-collecting');this.gardenWelcomeView=this.add.image(24.5*TILE,36.5*TILE,welcome.id).setOrigin(welcome.foot!.x/welcome.width,welcome.foot!.y/welcome.height).setDepth(36.5*TILE);label(24.5,37.1,'Welcome bed');
       for(const stop of OUTING_STOPS){const texture=stop.id==='outing-desk'?'desk':stop.id==='outing-crossing'?'wind':stop.id==='outing-detour'?'detour':'post-broken';const image=this.add.image((stop.point.x+.5)*TILE,(stop.point.y+.5)*TILE,'outing-'+texture).setOrigin(.5,.92).setScale(.8).setDepth((stop.point.y+.5)*TILE);if(stop.id==='outing-post')this.outingPost=image;if(stop.id==='outing-crossing')this.outingCrossing=image;label(stop.point.x+.5,stop.point.y+1.1,stop.name);}
-      {
-        // A quiet, continuous walking line from the front step to Marlow and the plaza.
-        const clerk=TOWN_PEOPLE[0].point;
-        const path=[LODGING_FRONT,{x:11.3,y:23.15},{x:14.2,y:24},clerk,{x:19.3,y:24}]
-          .map(({x,y})=>new Phaser.Math.Vector2((x+.5)*TILE,(y+.5)*TILE));
-        const lane=this.add.graphics().setDepth(-950);
-        for(const [width,color] of [[61,0xb3a982],[53,0xdac59b]]){
-          lane.lineStyle(width,color).strokePoints(path);
-          lane.fillStyle(color);
-          for(const point of path)lane.fillCircle(point.x,point.y,width/2);
-        }
-      }
       if(this.session.hasLodging){
         const [x,y,width,height]=LODGING_FOOTPRINT;
         const left=x*TILE-4,footY=(y+height)*TILE,top=footY-188;
@@ -1172,16 +1160,6 @@ export class WorldScene extends Phaser.Scene {
         this.depotViews.push({resource,image:prop,label:plate});
       }
       const gateArt=gardenArt('garden-gate');this.add.image(42.5*TILE,32*TILE,gateArt.id).setOrigin(gateArt.foot!.x/gateArt.width,gateArt.foot!.y/gateArt.height).setDepth(32*TILE);label(42.5,33,'Homes & neighbors');
-      // The registry occupies the old housing-study site. Lay the approach outside its footprint.
-      const registryPath=this.add.graphics().setDepth(-949);
-      const registryWalk=[
-        [25.4,31.4],[26.4,32.4],[26.4,35.4],[27.4,36.5],[30.5,36.5],[30.5,35.8],
-      ].map(([x,y])=>new Phaser.Math.Vector2(x*TILE,y*TILE));
-      for(const [width,color] of [[34,0xb9ae89],[29,0xe0cca4]]){
-        registryPath.lineStyle(width,color).strokePoints(registryWalk);
-        registryPath.fillStyle(color);
-        for(const p of registryWalk)registryPath.fillCircle(p.x,p.y,width/2);
-      }
       // A low foundation wall shows the width of the existing solid frontage.
       const foundation=this.add.graphics().setDepth(35*TILE);
       for(const [left,right] of [[27.05,29.2],[31.9,34.95]]){

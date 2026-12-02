@@ -1,3 +1,7 @@
+# December 2 — connect the town’s roads
+
+Use `feat/connected-town-roads` for the main-town junction and surface review. The [road handoff](handoffs/2026-12-02-connected-town-roads.md) describes the original road art and exact local checks. This branch includes the visual and accessibility work already prepared for Lower Pumpworks. Keep the saved services stopped and preserve the hosted acceptance queue.
+
 # December 2 — readable windup poses in Lower Pumpworks
 
 Use `feat/collector-warning-poses` for the original crawler and Collector artwork after the compact framing and staff controls. The [compact dungeon handoff](handoffs/2026-12-02-compact-dungeon-framing.md#foe-poses) describes the poses and how to compare them. Keep the separate verified checkpoints available and retain the hosted acceptance queue.

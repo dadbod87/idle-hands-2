@@ -895,7 +895,7 @@
     {
       "id": "variety-ground-square",
       "path": "public/art/variety/ground-square.svg",
-      "sha256": "5284f5948b425cbe391f83b93c5a7c88713251d3b2c602474109e91d1ed77064",
+      "sha256": "e33afef1a2a75b8a5d927a8c8d4b3c07d738a06cc2b06f9af3e08d7b229dfdee",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-town-variety.py",

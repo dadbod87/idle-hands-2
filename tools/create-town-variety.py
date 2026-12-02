@@ -258,8 +258,8 @@ def residents():
 
 
 def ground():
-    # Exactly the original path and river boundaries, while planting quieter,
-    # irregular brush patches instead of imposing a visible square texture grid.
+    # Quiet grass clumps and the original river bounds. The playable square
+    # paints connected roads over this art in src/phaser/TownRoads.ts.
     b = rect(0, 0, 1536, 1536, '#aebc92', stroke='none')
     for i in range(86):
         x=30+(i*173)%1470; y=40+(i*251)%1460
@@ -267,15 +267,6 @@ def ground():
     for i in range(185):
         x=14+(i*137)%1508; y=13+(i*211)%1508
         b += path(f'M{x} {y}l3-4 3 4', stroke='#97aa7e', sw=1.2)
-    b += rect(448,704,736,224,'#c6b78f',22,'none') + rect(736,384,96,704,'#c6b78f',20,'none')
-    b += rect(452,708,728,216,'#ded0ac',20,'none') + rect(740,384,88,700,'#ded0ac',18,'none')
-    for i in range(68):
-        x=462+(i*137)%700; y=714+(i*59)%206
-        b += path(f'M{x} {y}l{4+i%5}-1',stroke='#c4b48c',sw=1.2)
-    # Sparse gravel by existing paths; these marks do not create new walk routes.
-    for i in range(32):
-        x=753+(i*17)%65; y=414+(i*73)%632
-        b += ellipse(x,y,2,1,'#b9aa89')
     b += rect(0,318,1536,68,'#719b99',stroke='none') + rect(0,324,1536,54,'#85b3ad',stroke='none')
     for x in range(0,1536,67):
         b += path(f'M{x} 342q9-4 18 0t18 0M{x+23} 365h19',stroke='#b2d1c4',sw=2)

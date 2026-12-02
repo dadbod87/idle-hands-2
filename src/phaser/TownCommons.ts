@@ -1,8 +1,9 @@
 import {POND_WATCH_STOPS} from '../game/pond-watch.ts';
 import {COMMONS_MEADOWS,COMMONS_UNDERSTORY,brushContour,commonsEdgeMarks,commonsShoreContour,commonsSignLayout,type CommonsSign} from '../art/commons-life.ts';
 import type Phaser from 'phaser';
-import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_STOPS,COMMONS_SHELTERS,TOWN_SIZE} from '../game/town-expansion.ts';
+import {COMMONS_PONDS,COMMONS_STOPS,COMMONS_SHELTERS,TOWN_SIZE} from '../game/town-expansion.ts';
 import {TILE} from '../game/world.ts';
+import {drawTownRoads} from './TownRoads.ts';
 /** Original world-space scenery; no scaled-up town bitmap or viewport wash. */
 export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWatch=false){
  const polygon=(g:Phaser.GameObjects.Graphics,points:Array<{x:number;y:number}>)=>{g.beginPath().moveTo(points[0].x,points[0].y);for(const p of points.slice(1))g.lineTo(p.x,p.y);g.closePath().fillPath();};
@@ -22,7 +23,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  for(const p of COMMONS_UNDERSTORY){base.fillStyle(p.color,.72);brush(base,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,p.seed);for(let i=0;i<7;i++)base.lineStyle(1,0x84936e,.55).lineBetween((p.x-.8+(i*17%47)/29)*TILE,(p.y-.25+(i%3)*.17)*TILE,(p.x-.8+(i*17%47)/29)*TILE+4,(p.y-.25+(i%3)*.17)*TILE-2);}
  const ground=scene.add.graphics().setDepth(-990);
  for(const [i,p]of commonsEdgeMarks().entries()){ground.fillStyle(p.kind==='bank'?0x98a87f:i%3?0xb5bc8e:0xa4b48a,.8);brush(ground,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,i);}
- for(const [x,y,w,h]of COMMONS_PATHS){ground.fillStyle(0xc6b78f).fillRoundedRect(x*TILE,y*TILE,w*TILE,h*TILE,24);ground.fillStyle(0xded0ac).fillRoundedRect(x*TILE+4,y*TILE+4,w*TILE-8,h*TILE-8,20);}
+ drawTownRoads(ground);
  ground.fillStyle(0x719b99).fillRect(1536,318,width-1536,68);ground.fillStyle(0x85b3ad).fillRect(1536,324,width-1536,54);
  for(let x=1541;x<width;x+=67){ground.lineStyle(2,0xb2d1c4).lineBetween(x,342,x+28,342).lineBetween(x+23,365,x+42,365);}
  for(const [x,y,w,h]of COMMONS_PONDS){ground.fillStyle(0x8d9c76);polygon(ground,commonsShoreContour(x*TILE-12,y*TILE-12,w*TILE+24,h*TILE+24));ground.fillStyle(0x719b99);polygon(ground,commonsShoreContour(x*TILE,y*TILE,w*TILE,h*TILE));ground.fillStyle(0x85b3ad);polygon(ground,commonsShoreContour(x*TILE,y*TILE,w*TILE,h*TILE,9));for(let i=1;i<w-1;i+=2)ground.lineStyle(2,0xb2d1c4).lineBetween((x+i)*TILE,(y+2)*TILE,(x+i)*TILE+22,(y+2)*TILE);}
@@ -36,8 +37,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  }
  // Riverbank grasses and stones remain outside the unchanged channel.
  for(let i=0;i<70;i++){const px=1550+i*36,py=i%2?315:390;if(px>width-12)break;ground.fillStyle(i%3?0x9daa7c:0xb5b895,.85).fillEllipse(px,py,30+i%17,9);ground.lineStyle(1.5,0x748b68,.7).lineBetween(px-4,py,px-7,py-13).lineBetween(px+2,py,px+7,py-10);}
- // Hand-laid gravel, flower verges and civic shelters break up long lanes.
- for(const [x,y,w,h]of COMMONS_PATHS)for(let i=0;i<Math.ceil(w*h*2);i++){const px=(x+.2+((i*137)%997)/997*(w-.4))*TILE,py=(y+.2+((i*59)%991)/991*(h-.4))*TILE;ground.lineStyle(1,0xc4b48c,.8).lineBetween(px,py,px+3+i%4,py-1);}
+ // Flower verges and civic shelters break up long lanes.
  for(const [x,y]of [[54,24],[77,24],[92,30],[96,42],[72,53],[43,65],[75,76],[100,73],[31,68]]){
   ground.fillStyle(0x87986e).fillRoundedRect(x*TILE,y*TILE,112,40,15);
   for(let i=0;i<14;i++){const px=x*TILE+9+(i*23)%94,py=y*TILE+7+(i*13)%25;ground.fillStyle([0xe4c473,0xc08b91,0xa8a0bb][i%3]).fillCircle(px,py,3);}

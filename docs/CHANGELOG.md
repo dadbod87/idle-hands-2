@@ -1,3 +1,7 @@
+# December 2 — connected town roads
+
+Town Square and the main street use worn stone setts. A gravel lane reaches the river, and the orchard and meadow have less formal dirt paths. The street and its turnoffs share a continuous edge at each junction. The path to the meadow bends around the welcome bed.
+
 # December 2 — read the machinery before it swings
 
 The Valve crawler raises a bronze rake toward the marked sweep. The Collector leans before a lunge, opens its side vents during a pressure warning and exposes a brass valve during a counter window. The shapes follow the same confirmed fight phases as the floor markers, with still poses in reduced-motion mode.

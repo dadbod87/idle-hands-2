@@ -4398,6 +4398,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-compact-dungeon-framing.md"],
       "progress_note": "A separate follow-up to the fully verified December 2 polish candidate. The compact view is ready for exact local and physical-phone checks."
+    },
+    {
+      "id": "IH2-229",
+      "title": "Draw continuous roads with distinct surfaces in Ledgerwick",
+      "status": "queued",
+      "owner_branch": "feat/connected-town-roads",
+      "goal": "Distinguish the civic street, river lane and country paths while removing internal borders at crossings.",
+      "depends_on": ["IH2-228"],
+      "acceptance": [
+        "Compare the old and new main crossing at phone and 4K sizes, including a real crossing tap and position reload.",
+        "Give the orchard and meadow visibly less formal dirt lanes that skirt existing scenery.",
+        "Preserve authored destinations, geometry, saves and the exact local and hosted checks."
+      ],
+      "exclusions": [
+        "No road-speed bonuses, collision or map-coordinate edits, paid assets, hosted game, real data or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-connected-town-roads.md"],
+      "progress_note": "Original art follow-up to the owner's road screenshot, with responsive crossing and seam evidence."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

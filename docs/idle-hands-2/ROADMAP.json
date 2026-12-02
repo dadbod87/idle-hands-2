@@ -4510,6 +4510,21 @@
       ],
       "exclusions": ["No changes to timers, parcels, deeds, payments, ownership or collision."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-housing-construction-stage.md"]
+    },
+    {
+      "id": "IH2-237",
+      "title": "Rehearse Mossbank’s first timed sawmill order",
+      "status": "queued",
+      "owner_branch": "design/mossbank-mill-order",
+      "goal": "Give a finished survey one optional reason to return and a keepsake with recognizable alder grain.",
+      "depends_on": ["IH2-232"],
+      "acceptance": [
+        "Preview both finishes before placing an order at the declared terms.",
+        "Rehearse affordability, exact deadline, local pickup and a single collection.",
+        "Label the full study as fictional and leave game runtime unchanged."
+      ],
+      "exclusions": ["No live orders, real costs, inventory grants or persistent saves."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-mossbank-mill-order.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

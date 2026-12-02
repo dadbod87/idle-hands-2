@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1" />
+ <meta name="color-scheme" content="light" />
+ <title>Mossbank mill order · Idle Hands 2 design study</title>
+ <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+ <main>
+  <header><h1>Mossbank sawmill</h1><p>Design rehearsal with fictional stock.</p></header>
+  <section aria-labelledby="tray">
+   <h2 id="tray">Alder letter tray</h2>
+   <canvas width="280" height="136" role="img" aria-label="A honey alder letter tray"></canvas>
+   <div id="options">
+    <fieldset><legend>Finish</legend>
+     <label><input type="radio" name="finish" value="honey" checked /> Honey alder</label>
+     <label><input type="radio" name="finish" value="smoked" /> Smoked alder</label>
+    </fieldset>
+    <p id="terms"></p>
+    <button id="order" type="button">Place order</button>
+   </div>
+   <p id="progress" role="status" tabindex="-1"></p>
+   <button id="collect" type="button" hidden>Collect letter tray</button>
+  </section>
+  <details>
+   <summary>Rehearsal controls</summary>
+   <p>Use these controls to try returning to a finished order.</p>
+   <button id="advance" type="button">Advance six minutes</button>
+   <button id="leave" type="button">Step away from Wren</button>
+   <button id="reset" type="button">Reset rehearsal</button>
+  </details>
+ </main>
+ <script type="module" src="./main.ts"></script>
+</body>
+</html>

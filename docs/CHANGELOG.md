@@ -1,3 +1,7 @@
+# December 2 — see whose home you’re visiting at larger text
+
+Narrow home visits keep the household name on a short location plaque when text is enlarged. The weather details stay in the field guide.
+
 # December 2 — know what you’re about to read in a home
 
 The action button says “Read sunroom notebook” or “Read drafting board” when you’re close enough. Both match the familiar furniture in the room, and each opens the same owner or visitor view. The room’s signs have room to breathe on phones with Sound alongside the field guide.

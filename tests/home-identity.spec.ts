@@ -221,6 +221,10 @@ test('the Sunroom notebook opens by touch and keeps the owner’s allotment priv
     await expect(sound).toBeVisible();
     expect(await sound.evaluate(button=>button.getBoundingClientRect().bottom<=
       document.querySelector('#world')!.getBoundingClientRect().top)).toBe(true);
+    const plaque=page.locator('#location');
+    await expect(plaque).toContainText('Aster’s home');
+    await expect(plaque).toBeInViewport({ratio:1});
+    await expect(plaque.locator('#town-sky')).toBeHidden();
     await page.screenshot({path:'test-results/browser/sunroom-visitor-action-large.png'});
     await read.tap();
     await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));

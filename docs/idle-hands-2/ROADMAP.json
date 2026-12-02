@@ -4370,6 +4370,7 @@
       "acceptance": [
         "Show matching visible labels and accessible names beside each existing stop.",
         "Verify actual desktop keyboard use and narrow touch use with enlarged text and the existing owner and visitor views.",
+        "Keep the household name readable in the narrow enlarged home without crowding the visit action.",
         "Keep navigation, reach, ownership, private work and saved layouts intact. Apply the ordinary exact acceptance checks."
       ],
       "exclusions": [

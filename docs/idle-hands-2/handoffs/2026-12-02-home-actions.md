@@ -5,3 +5,5 @@ Terra reviewed the wide and narrow screens from the earlier compiled home tests.
 The touch and keyboard checks travel to the original room and follow the same stop. The visitor still sees public room flavor and the privacy note. The owner can still see the saved work or use the original passage to the allotment. Tests exercise fictional scoped home snapshots, native input and narrow geometry. Use the exact local and hosted acceptance record before closeout.
 
 This branch is a separately reviewable follow-up to the combined combat candidate. Physical phone playtesting remains useful for choosing the next legibility improvement. Keep saved previews and databases stopped.
+
+The separate `fix/home-large-text-identity` follow-up keeps the household name in narrow homes at doubled text. It uses the existing title and hides secondary weather and practice text. The 320 × 640 visitor capture checks the visible changed action and household name together.

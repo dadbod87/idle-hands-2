@@ -1,3 +1,7 @@
+# December 2 — keep the home name in sight
+
+Use `fix/home-large-text-identity` for the separate home plaque follow-up. In enlarged narrow home views, the location keeps just the household name so a visitor knows where they arrived. Collect focused screenshots and integrity checks without interrupting the combined source’s complete local validation.
+
 # December 2 — label the nearby home action
 
 Use `fix/home-readable-actions` for the follow-up to the combined combat candidate. The existing action button names the drafting board or sunroom notebook so a visitor can match the control to the room. The [home actions handoff](handoffs/2026-12-02-home-actions.md) records the existing stop and privacy behavior. This is separately reviewable from the combat checkpoint.

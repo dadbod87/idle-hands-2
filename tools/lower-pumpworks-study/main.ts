@@ -1,4 +1,5 @@
 import './style.css';
+import {DRILL_ITEMS,pickUpPouch,pouchSite,startRecoveryDrill,type PouchSite} from './recovery-drill.ts';
 import {canStand,clearSegment,routeTo,type Point} from '../../src/game/world.ts';
 import {DUNGEON,LANDING_RETURN,LOWER_START,START,type Floor,type Marker} from './plan.ts';
 
@@ -12,34 +13,94 @@ const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 const palette={safe:'#9d9574',work:'#aa9167',water:'#5a7b74',danger:'#886b59'};
 let floor:Floor='upper',feet={...START},path:Point[]=[],selected:Marker|undefined;
 let lift=false,exited=false,place='Lamplit landing',scale=1,width=0,height=0,tile=30,left=0,top=0;
+const drillEnabled=new URLSearchParams(location.search).get('pouch-study')==='1';
+let drill=drillEnabled?startRecoveryDrill(Date.now()):null,clockOffset=0,drillDestination:PouchSite|null=null;
+const pouchStops:Record<PouchSite,Marker>={
+ stores:{id:'field-pouch',kind:'chest',name:'Field pouch',point:{x:29.5,y:26.5}},
+ shelf:{id:'return-shelf',kind:'chest',name:'Practice lost property',point:{x:10.6,y:26.9}},
+};
+const drillClock=$('pouch-clock');
+const drillWalk=$<HTMLButtonElement>('pouch-walk'),drillExpire=$<HTMLButtonElement>('pouch-expire');
+const drillNow=()=>Date.now()+clockOffset;
+const activePouch=()=>drill?pouchSite(drill,drillNow()):null;
+function paintDrill(){
+ if(!drill)return;
+ const site=activePouch();
+ const wholeMinutes=Math.floor(Math.max(0,drill.deadline-drillNow())/60_000);
+ const seconds=Math.floor(Math.max(0,drill.deadline-drillNow())/1000)%60;
+ const label=site==='stores'?'Stores · '+wholeMinutes+':'+String(seconds).padStart(2,'0')+' left':
+  site==='shelf'?'Moved to lost property':DRILL_ITEMS+' practice supplies recovered';
+ if(drillClock.textContent!==label)drillClock.textContent=label;
+ const action=site==='shelf'?'Walk to lost property':'Walk to pouch';
+ if(drillWalk.textContent!==action)drillWalk.textContent=action;
+ const walkDisabled=!site||exited||floor!=='upper'||selected===pouchStops[site];
+ if(drillWalk.disabled!==walkDisabled)drillWalk.disabled=walkDisabled;
+ const expireDisabled=site!=='stores';
+ if(drillExpire.disabled!==expireDisabled)drillExpire.disabled=expireDisabled;
+}
+if(drillEnabled){
+ document.querySelector('header p')!.textContent='Fictional recovery drill · no game save';
+ document.querySelector<HTMLElement>('.drill-tools')!.hidden=false;
+ $('restart').textContent='Restart drill';
+ note('You’re back at the landing. The Stores still has your pouch.');
+ drillWalk.onclick=()=>{
+  const site=activePouch();
+  if(!site||floor!=='upper'||exited)return;
+  const target=pouchStops[site];
+  const route=routeTo('pumpworks',feet,target.point,DUNGEON.upper.world);
+  if(!route.length)return;
+  path=route;drillDestination=site;keys.clear();note('Walking to '+target.name.toLowerCase()+'.');canvas.focus({preventScroll:true});
+ };
+ drillExpire.onclick=()=>{
+  if(!drill||activePouch()!=='stores')return;
+  clockOffset=drill.deadline-Date.now()+1;
+  path=[];drillDestination=null;keys.clear();updateContext();paintDrill();
+  note('The deadline passed. Your practice supplies are at lost property.');
+ };
+}
+function markersOnFloor(){
+ const site=activePouch();
+ const markers=DUNGEON[floor].markers;
+ return site&&floor==='upper'?[...markers,pouchStops[site]]:markers;
+}
 const input:Record<string,[number,number]>={
  arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1],
 };
-const note=(message:string)=>{$('status').textContent=message;};
+function note(message:string){$('status').textContent=message;}
 function arrive(next:Floor,point:Point,message:string){
- floor=next;feet={...point};path=[];keys.clear();
+ floor=next;feet={...point};path=[];drillDestination=null;keys.clear();
  $('floor').textContent=floor==='upper'?'Upper works':'Lower works';
- note(message);updateContext();draw();canvas.focus({preventScroll:true});
+ note(message);updateContext();paintDrill();draw();canvas.focus({preventScroll:true});
 }
 function restart(){
  lift=false;exited=false;found.clear();
- arrive('upper',START,'Tap the floor or use arrow keys. Follow the lamps down.');
+ if(drill){clockOffset=0;drill=startRecoveryDrill(Date.now());}
+ arrive('upper',START,drill?'You’re back at the landing. The Stores still has your pouch.':'Tap the floor or use arrow keys. Follow the lamps down.');
 }
 function updateContext(){
  const level=DUNGEON[floor],x=feet.x+.5,y=feet.y+.5;
  const room=level.spaces.find(({bounds:[left,top,w,h]})=>x>=left&&x<=left+w&&y>=top&&y<=top+h);
  const name=exited?'Willow meadow':room?.name??'Connecting passage';
  if(place!==name){$('place').textContent=name;place=name;}
- const near=exited?undefined:level.markers.find(marker=>distance(marker.point,feet)<=1.45);
+ const near=exited?undefined:markersOnFloor().find(marker=>distance(marker.point,feet)<=1.45&&
+  !(drillDestination&&path.length&&marker===pouchStops[drillDestination]));
  if(near?.id===selected?.id)return;
  selected=near;
  interact.disabled=!near;
- interact.textContent=near?(near.kind==='chest'?'Open ':near.kind==='door'?'Use ':'Inspect ')+near.name:'Nothing nearby';
+ interact.textContent=near?.id==='field-pouch'?'Pick up field pouch':near?.id==='return-shelf'?'Collect from lost property':
+  near?(near.kind==='chest'?'Open ':near.kind==='door'?'Use ':'Inspect ')+near.name:'Nothing nearby';
 }
 function use(){
  if(!selected)return;
  const {id,name,kind}=selected;
  switch(id){
+  case 'field-pouch':
+  case 'return-shelf':{
+   if(!drill)break;
+   const next=pickUpPouch(drill,id==='field-pouch'?'stores':'shelf',drillNow());
+   note(next!==drill?DRILL_ITEMS+' practice supplies recovered.':'The pouch has moved to lost property.');
+   drill=next;break;
+  }
   case 'exit':
    exited=true;path=[];keys.clear();note('Back at Willow meadow. Restart the walk to try another route.');break;
   case 'stairs-down':arrive('lower',LOWER_START,'Follow the spillway toward the Collector, or look for the kiln.');return;
@@ -55,14 +116,14 @@ function use(){
     note(wasFound?'You already found this chest.':name+' found. The reward is a placeholder.');
    }else note(id==='collector'?'Boss arena. Leave room to escape the rush and pressure burst.':name+' habitat. This marker shows where a weaker encounter can go.');
  }
- updateContext();canvas.focus({preventScroll:true});
+ updateContext();paintDrill();canvas.focus({preventScroll:true});
 }
 interact.onclick=use;
 $<HTMLButtonElement>('restart').onclick=restart;
 canvas.addEventListener('keydown',event=>{
  const key=event.key.toLowerCase();
  if(key==='e'){event.preventDefault();if(!event.repeat)use();}
- if(input[key]){event.preventDefault();keys.add(key);path=[];}
+ if(input[key]){event.preventDefault();keys.add(key);path=[];drillDestination=null;}
 });
 canvas.addEventListener('keyup',event=>keys.delete(event.key.toLowerCase()));
 canvas.addEventListener('blur',()=>keys.clear());
@@ -71,7 +132,7 @@ canvas.addEventListener('click',event=>{
  const bounds=canvas.getBoundingClientRect();
  const target={x:(event.clientX-bounds.left+left)/tile-.5,y:(event.clientY-bounds.top+top)/tile-.5};
  const next=routeTo('pumpworks',feet,target,DUNGEON[floor].world);
- if(next.length){path=next;keys.clear();canvas.focus({preventScroll:true});}
+ if(next.length){path=next;drillDestination=null;keys.clear();canvas.focus({preventScroll:true});}
 });
 new ResizeObserver(()=>{
  const rect=canvas.getBoundingClientRect();
@@ -145,12 +206,17 @@ function draw(){
  ink.translate(-left,-top);
  ink.drawImage(mapArt(),0,0);
  const markerInk={door:'#e6ce8e',chest:'#ecb75e',foe:'#bb7958',boss:'#cf776a'};
- for(const marker of level.markers){
+ for(const marker of markersOnFloor()){
   if(distance(marker.point,feet)>12)continue;
   const x=(marker.point.x+.5)*tile,y=(marker.point.y+.5)*tile;
   const open=found.has(marker.id);
   const fill=open?'#c5bda2':markerInk[marker.kind];
-  if(marker.kind==='boss'){
+  if(marker.id==='field-pouch'||marker.id==='return-shelf'){
+   const pouchX=x+13,pouchY=y-12;
+   ink.fillStyle='#453743';ink.beginPath();ink.ellipse(pouchX,pouchY,13,10,0,0,Math.PI*2);ink.fill();
+   ink.fillStyle='#9f849e';ink.beginPath();ink.ellipse(pouchX,pouchY-1,10,8,0,0,Math.PI*2);ink.fill();
+   ink.fillStyle='#e8c989';ink.fillRect(pouchX-9,pouchY-4,18,3);ink.fillRect(pouchX-1,pouchY-3,2,7);
+  }else if(marker.kind==='boss'){
    ink.fillStyle='#352e27';ink.fillRect(x-23,y-32,46,38);
    ink.fillStyle=fill;ink.fillRect(x-18,y-27,36,27);
    ink.fillStyle='#392d28';
@@ -187,6 +253,22 @@ function draw(){
  ink.beginPath();ink.arc(px,py-2,7,0,Math.PI*2);ink.fill();ink.stroke();
 }
 let last=performance.now();
-function frame(now:number){walk(Math.min(.041,(now-last)/1000));draw();last=now;requestAnimationFrame(frame);}
-Object.assign(window,{__lowerPumpworksStudy:{snapshot:()=>({floor,feet:{...feet},walking:!!path.length,place,lift,exited,found:[...found],near:selected?.id??null}),screenPoint:(point:Point)=>({x:(point.x+.5)*tile-left,y:(point.y+.5)*tile-top})}});
+function frame(now:number){
+ walk(Math.min(.041,(now-last)/1000));
+ if(drill){
+  const site=activePouch();
+  if(drillDestination&&site!==drillDestination){
+   path=[];drillDestination=null;
+   if(site==='shelf')note('The deadline passed. Your practice supplies are at lost property.');
+  }else if(site&&drillDestination&&!path.length){
+   if(distance(feet,pouchStops[site].point)<=1.45){
+    note(site==='stores'?'The pouch is here. Pick it up when you’re ready.':'Your pouch is at lost property.');
+   }
+   drillDestination=null;
+  }
+  updateContext();paintDrill();
+ }
+ draw();last=now;requestAnimationFrame(frame);
+}
+Object.assign(window,{__lowerPumpworksStudy:{snapshot:()=>({floor,feet:{...feet},walking:!!path.length,place,lift,exited,found:[...found],near:selected?.id??null,recovery:drill?{site:activePouch(),recoveredAt:drill.recoveredAt}:undefined}),screenPoint:(point:Point)=>({x:(point.x+.5)*tile-left,y:(point.y+.5)*tile-top})}});
 requestAnimationFrame(frame);

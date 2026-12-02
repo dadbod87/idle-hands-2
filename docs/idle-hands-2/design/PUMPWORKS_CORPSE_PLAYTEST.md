@@ -34,3 +34,9 @@ Ask the player to find the item unaided, then repeat with a different route and 
 - Use the private field channel for read updates. Avoid revealing a resident’s stash, position or gear through public presence. Check identity changes, two tabs, outages, a real disposable restart and a closed route. Reuse the existing shelf controls where appropriate.
 
 Compare the pilot to the existing upper satchel before deciding whether ordinary gathered goods should enter the system. A real equipped item stays out of the first trial. The study uses no saved practice, real players, new payment or public deployment.
+
+## Walking prototype
+
+The isolated [layout study](../../../tools/lower-pumpworks-study/index.html?pouch-study=1) includes a fictional pouch drill. In the local Vite server use `/tools/lower-pumpworks-study/?pouch-study=1`. The original study without the parameter keeps its original actions. The drill starts on the landing, guides a normal walk to the Stores pouch, and asks the player to pick it up. **Simulate missed deadline** moves the same unclaimed pouch to the practice lost-property shelf, where another deliberate pickup completes the drill. The prototype keeps its three practice supplies in memory and makes no API calls. Reload or restart begins a fresh fictional run.
+
+Focused Chromium checks exercised both pickups with keyboard at 1440 × 900 and touch at 320 × 640 and 844 × 390. All visible study controls and the canvas remained within the viewport. The narrow footer now stays in one column. The pouch silhouette sits beside the resident at pickup. A domain check verifies that the pouch stays in the Stores at the exact deadline, moves after it, and can only be recovered once. The study does not test real inventory, partial capacity, ownership, deaths or a connected dungeon.

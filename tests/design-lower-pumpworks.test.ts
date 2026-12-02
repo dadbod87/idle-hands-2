@@ -4,6 +4,7 @@ import {canStand,clearSegment,routeTo,type Point} from '../src/game/world.ts';
 import {LOWER_ENEMIES,insideTerritory} from '../src/game/lower-pumpworks.ts';
 import {LOWER_ROOMS,LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
 import {routeToLowerSluice} from '../src/game/lower-sluice-route.ts';
+import {DRILL_WINDOW_MS,pickUpPouch,pouchSite,startRecoveryDrill} from '../tools/lower-pumpworks-study/recovery-drill.ts';
 import {DUNGEON,LANDING_RETURN,LOWER_START,START,type Floor} from '../tools/lower-pumpworks-study/plan.ts';
 
 function distance(floor:Floor,...stops:Point[]){
@@ -66,4 +67,18 @@ test('The guided stairs route passes south of both active upper-floor encounters
  assert.deepEqual(routeToLowerSluice(LOWER_ENEMIES.mite.origin,stairs,undefined),[]);
  const bothCleared={miteCleared:true,crawlerCleared:true};
  assert.deepEqual(routeToLowerSluice(START,stairs,bothCleared),routeTo(room,START,stairs,world));
+});
+
+test('The fictional recovery drill moves an unclaimed pouch once and keeps the pickup explicit',()=>{
+ const now=12_000,held=startRecoveryDrill(now),deadline=now+DRILL_WINDOW_MS;
+ assert.equal(held.deadline,deadline);
+ assert.equal(pouchSite(held,deadline),'stores');
+ assert.equal(pouchSite(held,deadline+1),'shelf');
+ assert.equal(pickUpPouch(held,'stores',deadline+1),held);
+ assert.equal(pickUpPouch(held,'shelf',deadline),held);
+ const recovered=pickUpPouch(held,'shelf',deadline+1);
+ assert.equal(recovered.recoveredAt,'shelf');
+ assert.equal(pouchSite(recovered,deadline+8),null);
+ assert.equal(pickUpPouch(recovered,'shelf',deadline+8),recovered);
+ assert.equal(pouchSite(startRecoveryDrill(deadline+5),deadline+6),'stores');
 });

@@ -29,3 +29,17 @@ button:focus-visible { outline:3px solid #9b4d2e; outline-offset:2px; }
  header,footer { padding:5px 10px; }
  h1 { font-size:1rem; }
 }
+main:has(.drill-tools:not([hidden])) footer { flex-wrap:wrap; }
+.drill-tools:not([hidden]) { display:flex; flex:1 1 100%; flex-wrap:wrap; align-items:center; gap:7px; border-top:1px solid #b7a889; padding-top:7px; }
+.drill-tools p { margin-right:auto; min-width:0; overflow-wrap:anywhere; }
+.drill-tools .secondary { color:#354d42; background:#efe6cf; }
+.drill-tools .secondary:disabled { opacity:.6; }
+@media(max-width:580px) {
+ .drill-tools p { flex:1 1 100%; font-size:.9rem; }
+ .drill-tools button { flex:1 1 40%; padding-inline:6px; font-size:.86rem; }
+}
+main:has(.drill-tools:not([hidden])) { grid-template-columns:minmax(0,1fr); }
+@media(max-width:580px) {
+ main:has(.drill-tools:not([hidden])) footer { flex-wrap:nowrap; }
+ .drill-tools:not([hidden]) { flex:0 1 auto; width:100%; }
+}

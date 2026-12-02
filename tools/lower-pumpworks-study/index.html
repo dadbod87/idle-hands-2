@@ -15,6 +15,11 @@
   <footer>
    <p id="status" role="status">Tap the floor or use arrow keys. Follow the lamps down.</p>
    <div class="actions"><button id="interact" type="button" disabled>Nothing nearby</button><button id="restart" type="button">Restart walk</button></div>
+   <div class="drill-tools" hidden>
+    <p id="pouch-clock" role="timer"></p>
+    <button id="pouch-walk" type="button">Walk to pouch</button>
+    <button id="pouch-expire" class="secondary" type="button">Simulate missed deadline</button>
+   </div>
   </footer>
  </main>
  <script type="module" src="./main.ts"></script>

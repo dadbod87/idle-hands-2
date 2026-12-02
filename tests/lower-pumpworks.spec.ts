@@ -105,6 +105,13 @@ for(const device of [
         await page.keyboard.press('Tab');
         await stairs.focus();
         await expect(stairs).toBeInViewport({ratio:1});
+        const lowerWordLines=await stairs.locator('span').evaluate(label=>{
+          const word=document.createRange();
+          word.setStart(label.firstChild!,0);
+          word.setEnd(label.firstChild!,5);
+          return word.getClientRects().length;
+        });
+        expect(lowerWordLines).toBe(1);
         const routeAudit=await new AxeBuilder({page}).include('#panel').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
         expect(routeAudit.violations.map(({id})=>id)).toEqual([]);
         await screenshot('short-route-card-large');

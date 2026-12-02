@@ -62,12 +62,16 @@ export function lowerPumpworksMap(
   pins.className='depths-route-list';
   pins.addEventListener('focusin',event=>{
     const target=event.target;
-    const panel=pins.closest('dialog'),header=panel?.querySelector('.dialog-head');
-    if(!(target instanceof HTMLButtonElement)||!target.matches(':focus-visible')||!panel||!header)return;
-    const region=target.getBoundingClientRect();
-    const top=header.getBoundingClientRect().bottom+8,bottom=panel.getBoundingClientRect().bottom-8;
-    if(region.top<top)panel.scrollTop+=region.top-top;
-    else if(region.bottom>bottom)panel.scrollTop+=region.bottom-bottom;
+    if(!(target instanceof HTMLButtonElement)||!target.matches(':focus-visible'))return;
+    requestAnimationFrame(()=>{
+      const panel=pins.closest('dialog'),header=panel?.querySelector('.dialog-head');
+      if(!panel?.open||!header||document.activeElement!==target)return;
+      const top=header.getBoundingClientRect().bottom+8,bottom=panel.getBoundingClientRect().bottom-8;
+      const entry=target.closest('.depths-route-entry')!.getBoundingClientRect();
+      const region=entry.height<=bottom-top?entry:target.getBoundingClientRect();
+      if(region.top<top)panel.scrollTop+=region.top-top;
+      else if(region.bottom>bottom)panel.scrollTop+=region.bottom-bottom;
+    });
   });
   const updateList:Array<(next:LowerProgress|null)=>void>=[];
   const ordered=routeOrder[room].flatMap(id=>stops.filter(stop=>stop.id===id));

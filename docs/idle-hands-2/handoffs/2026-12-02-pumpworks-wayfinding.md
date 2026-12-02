@@ -30,4 +30,4 @@ The chamber finishes give players a second way to remember a route. Look for tim
 
 ## Route card at larger text
 
-The destination control speaks its visible name and references its separate status text as a description. The numbered card is still a single tap target. The Route card uses the available width at double text size and uses one column when large text needs the room, and scrolls the focused action past the title when needed. This fixes the horizontal overflow at 320 pixels and the accessible-name mismatch on the 844 × 390 view.
+The destination control speaks its visible name and references its separate status text as a description. The numbered card is still a single tap target. The Route card uses the available width at double text size and uses one column when large text needs the room, and scrolls the focused action and its status past the title when they fit together. This fixes the horizontal overflow at 320 pixels and the accessible-name mismatch on the 844 × 390 view.

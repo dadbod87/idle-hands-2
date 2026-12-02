@@ -38,7 +38,7 @@
 .depths-route-entry small:not([hidden]) {
   display:block;
   grid-column:2;
-  padding:0 .35rem .25rem;
+  padding:.22rem .35rem .25rem;
   font-size:.8rem;
   overflow-wrap:anywhere;
 }

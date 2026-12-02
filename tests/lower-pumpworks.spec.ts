@@ -105,6 +105,8 @@ for(const device of [
         await page.keyboard.press('Tab');
         await stairs.focus();
         await expect(stairs).toBeInViewport({ratio:1});
+        const stairsDetail=panel.getByText('Walk around uncleared chambers',{exact:true});
+        await expect(stairsDetail).toBeInViewport({ratio:1});
         const lowerWordLines=await stairs.locator('span').evaluate(label=>{
           const word=document.createRange();
           word.setStart(label.firstChild!,0);

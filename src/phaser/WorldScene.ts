@@ -1687,6 +1687,7 @@ export class WorldScene extends Phaser.Scene {
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
     depthsChestReward:this.depthsArt?.chestReward()??null,
+    depthsBraceActive:this.depthsArt?.braceActive()??false,
     lostPropertySign:this.lostPropertySign&&this.actor?{
       sign:this.lostPropertySign.getBounds(),resident:this.actor.getBounds(),
     }:null,

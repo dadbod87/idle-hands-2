@@ -16,11 +16,13 @@ type Pilot={
     camera:{zoom:number;worldView:{x:number;y:number;width:number;height:number}};
     depthsChestLabels:{text:string;appearance:'closed'|'locked'|'open'|null;bounds:{x:number;y:number;width:number;height:number}}[];
     depthsChestReward:{kind:string|null;visible:boolean}|null;
+    depthsBraceActive:boolean;
   }};
 };
 const read=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.snapshot());
 const view=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths());
 const chestLabels=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsChestLabels);
+const braceActive=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsBraceActive);
 const chestReward=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsChestReward);
 
 for(const device of [
@@ -61,6 +63,7 @@ for(const device of [
       await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks-depths');
       await expect.poll(async()=>(await view(page))?.weapon).toBe('rod');
       await expect(page.locator('#location')).toContainText('Lamplit landing');
+      await expect(page.locator('#feedback')).toHaveText('Follow the floor trail to the stairs.');
       await screenshot('landing');
       if(!device.touch){
         const zoom=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.camera.zoom);
@@ -83,7 +86,14 @@ for(const device of [
       await screenshot('route-card');
       if(device.touch){
         await page.setViewportSize({width:844,height:390});
-        await expect(routes.locator('svg')).toBeInViewport();
+        const map = routes.locator('svg');
+        const stairs = routes.getByRole('button',{name:'Walk to Lower sluice'});
+        await expect(map).toBeInViewport({ratio:1});
+        await expect(stairs).toBeInViewport({ratio:1});
+        const mapBounds = (await map.boundingBox())!;
+        const stairsBounds = (await stairs.boundingBox())!;
+        expect(stairsBounds.x).toBeGreaterThanOrEqual(mapBounds.x+mapBounds.width);
+        expect(stairsBounds.y).toBeLessThan(mapBounds.y+mapBounds.height);
         await screenshot('short-route-card');
         await page.setViewportSize({width:device.width,height:device.height});
       }
@@ -123,17 +133,28 @@ for(const device of [
         for(const name of ['Strike','Brace'])await expect(controls.getByRole('button',{name,exact:true})).toBeInViewport({ratio:1});
         await screenshot('short-combat');
       }
+      // Watch for the server-confirmed brace before the lunge resolves.
+      await expect(button('Brace')).toHaveAttribute('aria-pressed','false');
+      expect(await braceActive(page)).toBe(false);
       const started=performance.now();
+      let sawBrace=false;
       while(!(await view(page))?.progress.miteCleared&&performance.now()-started<17000){
         const next=await view(page);
         if(next?.enemy?.phase==='windup'&&!next.braced){
           if(device.touch)await act('Brace');else await page.keyboard.press('Shift');
+        }
+        if(!sawBrace&&await button('Brace').getAttribute('aria-pressed')==='true'&&await braceActive(page)===true){
+          sawBrace=true;
+          await screenshot('brace');
         }
         if(next?.enemy?.phase==='opening'&&await button('Strike').isEnabled()){
           if(device.touch)await act('Strike');else await page.keyboard.press('Space');
         }
         await page.waitForTimeout(70);
       }
+      expect(sawBrace).toBe(true);
+      await expect(button('Brace')).toHaveAttribute('aria-pressed','false');
+      await expect.poll(()=>braceActive(page)).toBe(false);
       expect(warning.warning?.kind).toBe('lunge');
       expect((await view(page))?.progress.miteCleared).toBe(true);
       await page.reload();

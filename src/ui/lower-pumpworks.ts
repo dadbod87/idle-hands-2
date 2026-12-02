@@ -34,7 +34,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     </div>
     <div class="pump-action-row">
       <button type="button" aria-keyshortcuts="Space">Strike<kbd aria-hidden="true">Space</kbd></button>
-      <button type="button" aria-keyshortcuts="Shift">Brace<kbd aria-hidden="true">Shift</kbd></button>
+      <button type="button" aria-keyshortcuts="Shift" aria-pressed="false" title="Brace against lunges and sweeps. Step out of pressure bursts.">Brace<kbd aria-hidden="true">Shift</kbd></button>
       <button type="button" aria-keyshortcuts="G" hidden>Ward<kbd aria-hidden="true">G</kbd></button>
       <button type="button" aria-label="Eat oatcake" aria-keyshortcuts="F">Eat<kbd aria-hidden="true">F</kbd><small class="pump-food-clock" aria-hidden="true" hidden></small></button>
     </div>`;
@@ -134,6 +134,8 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(resetting)strike.setAttribute('aria-description','Weapon recovering');
     else strike.removeAttribute('aria-description');
     strike.disabled=working||!allowed||!phase||!active?.weapon||!!active.drawUntil||resetting;
+    const braced=String(active?.braced===true);
+    if(brace.getAttribute('aria-pressed')!==braced)brace.setAttribute('aria-pressed',braced);
     brace.disabled=working||!allowed||!phase;
     const hasOrchardSnack=!active?.oatcake&&(active?.orchardSnacks??0)>0;
     const wait=active&&hasOrchardSnack?orchardSnackRemaining(active.progress,active.serverAt):0;

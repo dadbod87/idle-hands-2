@@ -24,6 +24,7 @@ function diamond(ink:Phaser.GameObjects.Graphics,x:number,y:number,radius:number
 export class LowerWorksArt {
   private readonly floor:Phaser.GameObjects.Graphics;
   private readonly ward:Phaser.GameObjects.Graphics;
+  private readonly brace:Phaser.GameObjects.Graphics;
   private readonly cue:Phaser.GameObjects.Graphics;
   private readonly chestGlint:Phaser.GameObjects.Graphics;
   private chestReveal:{kind:LowerClaim;point:Point;startedAt:number}|null=null;
@@ -38,6 +39,13 @@ export class LowerWorksArt {
     this.cue=scene.add.graphics().setDepth(0);
     this.chestGlint=scene.add.graphics().setVisible(false);
     this.ward=scene.add.graphics().setVisible(false);
+    this.brace=scene.add.graphics().setVisible(false);
+    // The low shield marker leaves the resident, the Ward ring and the enemy warning readable.
+    this.brace.fillStyle(outline,1).beginPath().moveTo(-10,3).lineTo(0,1)
+      .lineTo(10,3).lineTo(9,13).lineTo(0,20).lineTo(-9,13).closePath().fillPath();
+    this.brace.fillStyle(0xc5dfc3,1).beginPath().moveTo(-7,5).lineTo(0,4)
+      .lineTo(7,5).lineTo(6,12).lineTo(0,16).lineTo(-6,12).closePath().fillPath();
+    this.brace.lineStyle(1.5,outline,1).lineBetween(0,6,0,13);
     this.ward.lineStyle(5,outline,.95).strokeEllipse(0,-24,47,55);
     this.ward.lineStyle(2,0xd8ede2,1).strokeEllipse(0,-24,47,55);
     this.ward.lineBetween(-5,-49,5,-49).lineBetween(0,-54,0,-44);
@@ -183,6 +191,7 @@ export class LowerWorksArt {
     this.lastRevealedChest=chest.kind;
     return true;
   }
+  braceActive(){return this.brace.visible;}
   chestReward(){return {kind:this.lastRevealedChest,visible:this.chestGlint.visible};}
   paintChestReward(reduced:boolean){
     const reveal=this.chestReveal;
@@ -310,6 +319,9 @@ export class LowerWorksArt {
     const warded=!!current?.wardUntil&&current.wardUntil>current.serverAt;
     this.ward.setVisible(warded);
     if(warded)this.ward.setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+1);
+    const braced=current?.braced===true;
+    if(this.brace.visible!==braced)this.brace.setVisible(braced);
+    if(braced)this.brace.setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+2);
     this.drawChests(current,feet);
     if(this.bellLabel)this.positionLandmarkLabel(this.bellLabel,COLLECTOR_BELL.point,feet,12);
     if(this.tray){

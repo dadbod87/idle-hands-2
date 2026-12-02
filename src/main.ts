@@ -1184,7 +1184,7 @@ async function enterRemotePortal(stop:Stop){
    lastSent=JSON.stringify(destination);confirmedContext=contextKey(targetRoom);
    scene.residents=[];music.setLocation(targetRoom,receipt.position.position);confirmedDoor();focusWorld();
    if(isLowerRoom(targetRoom)){
-    feedback.textContent=targetRoom==='pumpworks-depths'?'Follow the lamps to the next room, or look for the Stores.':'Head toward the spillway or take the lift back up.';
+    feedback.textContent=targetRoom==='pumpworks-depths'?'Follow the floor trail to the stairs.':'Head toward the spillway or take the lift back up.';
     void town.loadDepths().catch(()=>{});
     return;
    }

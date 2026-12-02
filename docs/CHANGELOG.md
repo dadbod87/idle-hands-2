@@ -1,3 +1,7 @@
+# December 2 — maps at hand and a visible brace
+
+Places puts the Town map directly below the suggested destinations. In short landscape, the Pumpworks Route card shows the map beside the destination list. A confirmed brace lights the action and draws a shield mark at your feet.
+
 # December 2 — follow the stairs trail
 
 The stairs trail crosses Stores and the west passage. The Route card shows the same trail and identifies the current chamber. [Wayfinding handoff](idle-hands-2/handoffs/2026-12-02-pumpworks-wayfinding.md)

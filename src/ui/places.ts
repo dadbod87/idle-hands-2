@@ -59,6 +59,8 @@ export function renderPlaces(body: HTMLElement, options: {
   appendStops(primary, view.primary);
   browse.append(heading, primary);
  }
+ const map = options.room==='square'?townMap(options.position,options.stops,options.walk,options.peers,options.wave):undefined;
+ if (map) browse.append(map.element);
  for (const group of view.groups) {
   const detail = document.createElement('details');
   const summary = document.createElement('summary');
@@ -69,8 +71,6 @@ export function renderPlaces(body: HTMLElement, options: {
   appendStops(detail, group.stops);
   browse.append(detail);
  }
- const map = options.room==='square'?townMap(options.position,options.stops,options.walk,options.peers,options.wave):undefined;
- if (map) browse.append(map.element);
  body.append(browse);
 
  if (!view.groups.length) return updateResidents;

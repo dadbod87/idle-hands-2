@@ -5,3 +5,11 @@ The painted stairs trail now leads out of Lamplit landing, through Stores and up
 At the landing, the painted points match the guided stair route with both enemies uncleared. The domain case compares those points against the planner and samples each route for collision and enemy-zone clearance. The connected browser case checks the landing and Stores labels, the map legend and normal loot pickup on desktop and narrow touch. Terrain, encounters and rewards continue to use their existing rules.
 
 The next player check is an unguided phone outing. Watch whether the resident notices the eastward route at the landing, can choose the optional gallery deliberately and finds the archive turn. Save desktop and narrow browser captures. A physical handset remains a separate acceptance check.
+
+## Small-screen and combat follow-up
+
+Terra found the lower landing sentence clipped on the narrow phone and the first destination row cut off in landscape. The landing now uses a short direction tied to the floor. Short landscape places the map next to the destinations and leaves the standard dialog scroll available for enlarged type. Places uses the Town map before the category list, below the suggested stops and search.
+
+A successful Brace moves the button into a pressed state and draws a shield sign by the resident's feet. The mark follows the confirmed server view and goes away when the window closes. The button's note distinguishes lunges and sweeps from pressure, which still requires moving out of the ring. The marker holds still with reduced motion. Timing, damage, collision and inventory follow the current rules.
+
+For local review, check the paper map from Places by keyboard and touch, select Riverwalk from the map itself, then check the stairs and a timed Brace in the actual dungeon fixture. Watch the warning and the actor as a player, with the Field Notes as optional confirmation. Next, validate unguided movement on a physical phone and check whether residents can read the difference between an attack to brace against and a pressure burst to avoid.

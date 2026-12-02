@@ -1,3 +1,7 @@
+# December 2 — town map, short Route card and brace feedback
+
+Use `feat/pumpworks-route-polish` for the follow-up to the [stairs trail](handoffs/2026-12-02-pumpworks-wayfinding.md). This starts the Town map higher in Places, keeps the stairs button next to the map on short screens, and makes the server-confirmed brace visible without leaving the fight. The handoff holds the local check boundary and preserves the hosted queue.
+
 # December 2 — Pumpworks map and trail wayfinding
 
 Use `feat/pumpworks-wayfinding` for the next expedition candidate after the [verified recovery and chest checkpoint](../evidence/IH2-203/REPORT.md). The [wayfinding handoff](handoffs/2026-12-02-pumpworks-wayfinding.md) identifies what to check at the map and on foot. Keep the hosted review order and saved services stopped.

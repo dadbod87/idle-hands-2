@@ -28,6 +28,7 @@ test('the optional paper map shows the current town position and preserves norma
    const openMap=async()=>{
     await p.locator('#places').click();
     const summary=p.locator('.places-map > summary');
+    if(size.name!=='short')await expect(summary).toBeInViewport({ratio:1});
     if(size.touch)await summary.tap();
     else {await summary.focus();await p.keyboard.press('Enter');}
    };
@@ -63,9 +64,11 @@ test('the optional paper map shows the current town position and preserves norma
    await close();
 
    if(size.name==='desktop'){
-    await p.locator('#places').click();
-    await p.getByRole('searchbox',{name:'Find a place'}).fill('riverwalk');
-    await p.getByRole('region',{name:'Matching places'}).getByRole('button',{name:/Walk to Riverwalk/}).click();
+    await openMap();
+    const route=p.getByRole('combobox',{name:'Map destination'});
+    await route.selectOption('commons-riverwalk');
+    await expect(map.locator('[data-landmark="commons-riverwalk"]')).toHaveClass(/map-destination/);
+    await p.getByRole('button',{name:'Walk to Riverwalk',exact:true}).click();
     await expect.poll(async()=>(await feet()).nearby,{timeout:30000}).toBe('commons-riverwalk');
     await expect.poll(async()=>(await feet()).walking).toBe(false);
     await openMap();

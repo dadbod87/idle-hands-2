@@ -156,6 +156,27 @@ test('craft and place a two-person bench with its own art at phone size',async({
    .toContain('home-two-person-bench-world');
   await page.setViewportSize({width:1440,height:900});
   await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  const pixels=async()=>{
+   const snapshot=await page.locator('canvas').screenshot();
+   return page.evaluate(async encoded=>{
+    const source=new Image();
+    source.src='data:image/png;base64,'+encoded;
+    await source.decode();
+    const raster=document.createElement('canvas');raster.width=20;raster.height=14;
+    const renderer=raster.getContext('2d')!;renderer.drawImage(source,0,0,20,14);
+    const data=renderer.getImageData(0,0,20,14).data;
+    let painted=0;
+    for(let i=0;i<data.length;i+=4)if(data[i]>30&&data[i+1]>30)painted++;
+    return painted/(20*14);
+   },snapshot.toString('base64'));
+  };
+  const resizeStarted=Date.now(),samples:Array<{elapsedMs:number;visible:number}>=[];
+  await expect.poll(async()=>{
+   const visible=await pixels();
+   samples.push({elapsedMs:Date.now()-resizeStarted,visible});
+   return visible;
+  }).toBeGreaterThan(.85);
+  fs.writeFileSync(info.outputPath('bench-resize-samples.json'),JSON.stringify(samples,null,2)+'\n');
   await page.screenshot({path:info.outputPath('desktop-two-person-bench.png')});
   await page.reload();
   await expect.poll(()=>page.evaluate(()=>!!(window as any).__pilot?.metrics().ready)).toBe(true);

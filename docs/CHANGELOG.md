@@ -1,3 +1,7 @@
+# December 2 — find an unlocked dungeon chest
+
+After a guard falls, the Journal puts its unclaimed chest near the top and opens the Route card at its destination. The player still chooses to walk and then open it. The ordinary report and map distinguish guarded, ready and collected chests.
+
 # December 2 — different currents in Mossbank and Hidden Valley
 
 The Mossbank millrace runs blue-green with brighter riffles below each bridge. Hidden Valley has a shallower-looking irrigation stream with softer reflections and visible shelf plants. Places shows the same shoreline as the playable region. Both keep the existing crossings and reduced-motion behavior.

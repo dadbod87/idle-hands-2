@@ -4465,6 +4465,21 @@
       ],
       "exclusions": ["No new crossings, physical changes, resources or paid assets."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-regional-waterways.md"]
+    },
+    {
+      "id": "IH2-233",
+      "title": "Help players find the dungeon loot they unlocked",
+      "status": "queued",
+      "owner_branch": "feat/pumpworks-ready-rewards",
+      "goal": "Let a successful fight lead to an obvious next action without moving or collecting on the player's behalf.",
+      "depends_on": ["IH2-226", "IH2-231"],
+      "acceptance": [
+        "Show a current-floor guarded chest when the guard is down and the chest is unclaimed.",
+        "Focus the existing route destination for keyboard and touch; keep movement and claiming separate.",
+        "Verify guarded, ready and collected states and unchanged loot across reload."
+      ],
+      "exclusions": ["No changes to combat, progression, currency, rewards or routing permissions."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-pumpworks-ready-rewards.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

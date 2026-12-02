@@ -1,3 +1,7 @@
+# December 2 — find the chest you unlocked
+
+Use `feat/pumpworks-ready-rewards` for the Journal’s private route to guarded loot. The [dungeon reward handoff](handoffs/2026-12-02-pumpworks-ready-rewards.md) records the conditions and browser acceptance path.
+
 # December 2 — regional waterways
 
 Use `feat/regional-waterways` for the Mossbank millrace and Hidden Valley irrigation art. The [regional waterways handoff](handoffs/2026-12-02-regional-waterways.md) records the visual choices, source, and checks to resume.

@@ -13,10 +13,12 @@ export function renderPlaces(body: HTMLElement, options: {
  room: Room; position: Point; stops: Stop[]; state: WorkshopState; goal: {id: string; destination?: string};
  now: number; wave?:()=>Promise<void>; peers?:readonly MapResident[]|null; neighborhood?: {districtId: string; ownerPlotId?: string}; walk: (stop: Stop) => void; inspectOutfit?:(id:string)=>void; outfitScope?:OutfitScope;
  lowerProgress?:LowerProgress;
+ focusDestination?:string;
 }):PlacesRefresh {
  if(isLowerRoom(options.room)){
   const chart=lowerPumpworksMap(options.room,options.position,options.stops,options.lowerProgress??null,options.walk);
   body.append(chart.element);
+  if(options.focusDestination)chart.focusStop(options.focusDestination);
   return (_peers,progress)=>{if(progress)chart.updateProgress(progress);};
  }
  const view = placesView(options.room, options.stops, options.state, options.goal, options.now, options.neighborhood);

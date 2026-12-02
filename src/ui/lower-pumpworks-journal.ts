@@ -1,9 +1,18 @@
 import {LOWER_LOOT, type LowerProgress, type LowerView} from '../game/lower-pumpworks.ts';
+import {isLowerRoom} from '../game/lower-pumpworks-room.ts';
+import type {Room} from '../game/world.ts';
+
+export function readyGuardedChest(room:Room,progress:LowerProgress|null){
+  if(!progress||!isLowerRoom(room))return;
+  return Object.values(LOWER_LOOT).find(chest=>
+    chest.room===room&&chest.guard&&progress[chest.guard]&&!progress[chest.field]);
+}
 
 export function lowerPumpworksJournal(options:{
   progress:LowerProgress|null;
   load:()=>Promise<LowerView>;
-  inside:boolean;
+  room:Room;
+  focusReward:(stop:string)=>void;
   returnLabel:string;
   go:()=>void;
 }){
@@ -11,8 +20,24 @@ export function lowerPumpworksJournal(options:{
   card.className='places-group depths-journal-report';
   card.hidden=true;
 
+  const ready=document.createElement('section');
+  ready.className='journal-ready-return depths-ready-chest';
+  ready.hidden=true;
+
   function render(progress:LowerProgress){
-    if(!options.inside&&progress.revision===0)return;
+    if(!isLowerRoom(options.room)&&progress.revision===0)return;
+    const chest=readyGuardedChest(options.room,progress);
+    if(chest){
+      const heading=document.createElement('h3');
+      heading.textContent=chest.name+' unlocked';
+      const find=document.createElement('button');
+      find.type='button';
+      find.className='destination';
+      find.textContent='Find '+chest.name+' on the route card';
+      find.onclick=()=>options.focusReward(chest.stop);
+      ready.append(heading,find);
+      ready.hidden=false;
+    }
     const chests=Object.values(LOWER_LOOT);
     const collected=chests.filter(chest=>progress[chest.field]).length;
     const summary=document.createElement('summary');
@@ -21,7 +46,7 @@ export function lowerPumpworksJournal(options:{
     for(const chest of chests){
       const name=document.createElement('dt'),status=document.createElement('dd');
       name.textContent=chest.name;
-      status.textContent=progress[chest.field]?'Collected':chest.guard&&!progress[chest.guard]?'Guarded':'Uncollected';
+      status.textContent=progress[chest.field]?'Collected':chest.guard&&!progress[chest.guard]?'Guarded':'Ready to open';
       list.append(name,status);
     }
     const note=document.createElement('p');
@@ -39,5 +64,5 @@ export function lowerPumpworksJournal(options:{
 
   if(options.progress)render(options.progress);
   else void options.load().then(view=>{if(card.isConnected)render(view.progress);}).catch(()=>{});
-  return card;
+  return {card,ready};
 }

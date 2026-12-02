@@ -60,9 +60,7 @@ export function lowerPumpworksMap(
   }
   const pins=document.createElement('div');
   pins.className='depths-route-list';
-  pins.addEventListener('focusin',event=>{
-    const target=event.target;
-    if(!(target instanceof HTMLButtonElement)||!target.matches(':focus-visible'))return;
+  const revealStop=(target:HTMLButtonElement)=>{
     requestAnimationFrame(()=>{
       const panel=pins.closest('dialog'),header=panel?.querySelector('.dialog-head');
       if(!panel?.open||!header||document.activeElement!==target)return;
@@ -72,6 +70,10 @@ export function lowerPumpworksMap(
       if(region.top<top)panel.scrollTop+=region.top-top;
       else if(region.bottom>bottom)panel.scrollTop+=region.bottom-bottom;
     });
+  };
+  pins.addEventListener('focusin',event=>{
+    const target=event.target;
+    if(target instanceof HTMLButtonElement&&target.matches(':focus-visible'))revealStop(target);
   });
   const updateList:Array<(next:LowerProgress|null)=>void>=[];
   const ordered=routeOrder[room].flatMap(id=>stops.filter(stop=>stop.id===id));
@@ -106,7 +108,7 @@ export function lowerPumpworksMap(
       else if(stop.id===COLLECTOR_BELL.id)status=next?.collectorClaim?'Optional rematch':'Unlocks after your trophy';
       else if(stop.id===COLLECTOR_SALVAGE_TRAY.id)status=next?.rematchSalvage?.ready?'1 Scrap ready':next?.collectorClaim?'Earned in rematches':'Unlocks after your trophy';
       else if(award)status=!next?'Checking chest…':next[award.field]?'Collected':award.guard&&!next[award.guard]?
-        (award.guard==='crawlerCleared'?'Guarded by the valve crawler':'Guarded by the Collector'):'Optional salvage';
+        (award.guard==='crawlerCleared'?'Guarded by the valve crawler':'Guarded by the Collector'):award.guard?'Ready to open':'Optional salvage';
       else if(stop.id==='depths-gallery'&&next&&!next.miteCleared)status='Filter mite territory';
       if(detail.textContent!==status){
         detail.textContent=status;
@@ -132,5 +134,11 @@ export function lowerPumpworksMap(
     for(const update of updateList)update(next);
   };
   updateProgress(progress);
-  return {element:section,updateProgress};
+  const focusStop=(id:string)=>{
+    const target=pins.querySelector<HTMLButtonElement>('button[data-destination="'+CSS.escape(id)+'"]:enabled');
+    if(!target)return;
+    target.focus({preventScroll:true});
+    revealStop(target);
+  };
+  return {element:section,updateProgress,focusStop};
 }

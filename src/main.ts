@@ -63,7 +63,7 @@ import {townDistrict} from './game/town-expansion.ts';
 import {CafeUI} from './ui/cafe.ts';
 import{addressForPlot,plotAtAddress,frontForPlot,exitForHome,HOME_SITE_PREFIX}from'./game/neighborhood.ts';
 import {renderPlaces} from './ui/places.ts';
-import {lowerPumpworksJournal} from './ui/lower-pumpworks-journal.ts';
+import {lowerPumpworksJournal,readyGuardedChest} from './ui/lower-pumpworks-journal.ts';
 import {freshBridgeOpening} from './game/bridge-ceremony.ts';
 import {mountBrowserResident} from './ui/browser-resident.ts';
 import {OrchardUI} from './ui/orchard.ts';
@@ -841,7 +841,11 @@ const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?ope
   });
   const inside=isLowerRoom(session.room);
   const report=lowerPumpworksJournal({
-   progress:town.depthsView?.progress??null,load:()=>town.loadDepths(),inside,
+   progress:town.depthsView?.progress??null,load:()=>town.loadDepths(),room:session.room,
+   focusReward:stop=>{
+    const progress=town.depthsView?.room===session.room?town.depthsView.progress:null;
+    showPlaces(readyGuardedChest(session.room,progress)?.stop===stop?stop:undefined);
+   },
    returnLabel:inside?'Open route card':'Walk to the lower hatch',
    go:()=>{
     if(inside){showPlaces();return;}
@@ -849,7 +853,8 @@ const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?ope
     goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
    },
   });
-  body.append(report);
+  body.insertBefore(report.ready,body.querySelector('[data-journal-guidance]'));
+  body.append(report.card);
  }
  pumpworks.journal(body,()=>{
   const state=pumpworks.current();
@@ -1170,12 +1175,12 @@ async function waveHere(){
  wakeRender();
  feedback.textContent='You waved hello. Informally, no paperwork required.';
 }
-function showPlaces(){
+function showPlaces(focusDestination?:string){
   openPanel(isLowerRoom(session.room)?'Route card':'Places to go');
   const lowerProgress=town?.depthsView?.room===session.room?town.depthsView.progress:undefined;
-  refreshPlaces=renderPlaces(body,{room:session.room,position:session.position,lowerProgress,wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:{homePlotId,districtId}});
+  refreshPlaces=renderPlaces(body,{room:session.room,position:session.position,lowerProgress,focusDestination,wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:{homePlotId,districtId}});
 }
-document.querySelector('#places')!.addEventListener('click',showPlaces);
+document.querySelector('#places')!.addEventListener('click',()=>showPlaces());
 function showPeerOutfit(id:string){
  const context=contextKey(session.room,homePlotId),owner=town?.snapshot?.playerId;
  if(!owner||needResync)return;

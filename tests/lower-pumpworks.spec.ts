@@ -760,8 +760,12 @@ test('Dungeon first aid persists across reload and guides the resident back to t
   const report=page.locator('.depths-journal-report');
   await report.getByText('Lower Pumpworks · 0/4 chests',{exact:true}).tap();
   const walk=report.getByRole('button',{name:'Walk to the lower hatch',exact:true});
+  await walk.scrollIntoViewIfNeeded();
   await expect(walk).toBeInViewport({ratio:1});
-  await expect(report.locator('summary')).toBeInViewport({ratio:1});
+  const heading=report.locator('summary');
+  await expect(heading).toBeInViewport({ratio:1});
+  const headerBounds=await page.locator('#panel .dialog-head').boundingBox();
+  expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(headerBounds!.y+headerBounds!.height);
   await page.screenshot({path:info.outputPath('phone-dungeon-return-journal.png')});
   await walk.tap();
   const enter=button('Enter Lower Pumpworks');

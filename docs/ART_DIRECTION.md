@@ -181,3 +181,7 @@ Treat the square and its surroundings as one road network. Lay the verges first 
 ## Ledgerwick water
 
 Give moving water direction. The river uses a long clay and reed bank, layers of shallow and deeper water and uneven streaks that travel with the current. Standing water should respond to its setting. The orchard has clearer, deeper water and a stonier shore. Founders’ pond is sheltered and reedier, with clusters of small lily pads. Keep the original blocked water areas readable and let bank detail taper into the ground. Draw motion in world space, limit it to ten updates a second and keep the static depth and reflection cues with reduced motion. The surfaces carry no swimming or traversal rules.
+
+## Mossbank and Hidden Valley water
+
+Mossbank’s millrace uses cool teal, submerged stones and short bright riffles downstream of the bridge decks. Hidden Valley’s irrigation water uses warmer shallow edges, scattered shelf plants and longer pauses between moving reflections. Keep current and bank details inside the authored shoreline and preserve clear bridge decks and bank silhouettes. Use the same scenery on the map card and in the world.

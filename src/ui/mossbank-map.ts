@@ -1,3 +1,4 @@
+import {regionalGroundArt} from '../art/regional-water.ts';
 import {HIDDEN_VALLEY_ROOM} from '../game/hidden-valley-room.ts';
 import {MOSSBANK_ROOM} from '../game/mossbank-room.ts';
 import type {Point,Stop} from '../game/world.ts';
@@ -52,7 +53,7 @@ export function regionalMap(
   sketch.setAttribute('aria-label',name+' map destinations');
   sketch.style.aspectRatio=geometry.width+' / '+geometry.height;
   const floor=document.createElement('img');
-  floor.src='/art/'+room+'/ground.svg';
+  floor.src=regionalGroundArt(room);
   floor.alt='';
   floor.width=geometry.width*32;
   floor.height=geometry.height*32;

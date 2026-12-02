@@ -1,3 +1,4 @@
+import {regionalGroundArt} from '../art/regional-water.ts';
 import {WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
 import {WORKSHOP_COAT_PALETTES,validWorkshopCoatDye,type WorkshopCoatDye} from '../game/workshop-coat.ts';
 import type {NearbyMessage} from '../game/nearby-chat.ts';
@@ -945,7 +946,7 @@ export class WorldScene extends Phaser.Scene {
   private mossbankMarks?:{windrow:Phaser.GameObjects.Text;flume:Phaser.GameObjects.Text};
   private mossbankWren?:Phaser.GameObjects.Image;
   private mossbankValleySign?:Phaser.GameObjects.Container;
-  private mossbankRipples:{image:Phaser.GameObjects.Image;y:number;offset:number}[]=[];
+  private mossbankRipples:{image:Phaser.GameObjects.Image;y:number;offset:number;period:number;travel:number;strength:number}[]=[];
   paintMossbankSurvey(){
     const survey=this.mossbankSurvey?.(),marks=this.mossbankMarks;
     if(this.mossbankValleySign?.active)this.mossbankValleySign.setVisible(survey?.finished===true);
@@ -965,12 +966,12 @@ export class WorldScene extends Phaser.Scene {
             :this.loadingRoom==='hidden-valley'?['fir','ripple']
       :this.loadingRoom==='square'&&this.session.hasLodging||this.loadingRoom==='trail'&&!this.session.hasLodging?['road-sign']:[];
     for(const id of regionalArt){
-      if(!this.textures.exists('mossbank-'+id))this.load.svg('mossbank-'+id,'/art/mossbank/'+id+'.svg');
+      if(!this.textures.exists('mossbank-'+id))this.load.svg('mossbank-'+id,id==='ground'?regionalGroundArt('mossbank'):'/art/mossbank/'+id+'.svg');
     }
     if(this.loadingRoom==='hidden-valley'){
       const grafts=['sapling',...GRAFT_IDS].map(id=>'graft-'+id);
       for(const id of ['ground','cider-press','grafting-house','terrace-roofs','grafting-basket',...grafts]){
-        if(!this.textures.exists('valley-'+id))this.load.svg('valley-'+id,'/art/hidden-valley/'+id+'.svg');
+        if(!this.textures.exists('valley-'+id))this.load.svg('valley-'+id,id==='ground'?regionalGroundArt('hidden-valley'):'/art/hidden-valley/'+id+'.svg');
       }
     }
     const fieldGearArt=['sounding-rod','field-bow','breeze-staff','clearing-blade'];
@@ -1253,7 +1254,7 @@ export class WorldScene extends Phaser.Scene {
       const rippleStarts=[[838,146],[889,249],[855,344],[906,401],[833,588],[884,633],[852,676],[889,852],[835,942],[903,1014]];
       this.mossbankRipples=rippleStarts.map(([x,y],index)=>({
         image:this.add.image(x,y,'mossbank-ripple').setDepth(-999).setVisible(false),
-        y,offset:index*.37,
+        y,offset:index*.37,period:2350,travel:39,strength:.67,
       }));
       label(wren.x+2.15,wren.y+.82,'Wren · sawmill').setDepth(wrenY+14);
       const windrow=point('mossbank-windrow');
@@ -1373,7 +1374,7 @@ export class WorldScene extends Phaser.Scene {
       for(const stop of VALLEY_STOPS)label(stop.point.x+.5,stop.point.y+.8,stop.id==='valley-mossbank-road'?'← Mossbank road':stop.name);
       const starts=[[1260,140],[1307,262],[1269,395],[1308,697],[1259,819],[1302,1073],[1249,1182],[1312,1292]];
       this.mossbankRipples=starts.map(([x,y],index)=>({
-        image:this.add.image(x,y,'mossbank-ripple').setDepth(-999).setVisible(false),y,offset:index*.39,
+        image:this.add.image(x,y,'mossbank-ripple').setDepth(-999).setVisible(false),y,offset:index*.39,period:4400,travel:18,strength:.48,
       }));
     } else if(isLowerRoom(this.room)) {
       this.depthsArt=new LowerWorksArt(this,this.room);
@@ -1747,8 +1748,8 @@ export class WorldScene extends Phaser.Scene {
       const active=this.ambientEnabled&&visible(ripple.image.x,ripple.y);
       if(ripple.image.visible!==active)ripple.image.setVisible(active);
       if(active){
-        const phase=(this.ambientMs/3100+ripple.offset)%1;
-        ripple.image.setY(ripple.y+phase*29).setAlpha(Math.sin(Math.PI*phase)*.55);
+        const phase=(this.ambientMs/ripple.period+ripple.offset)%1;
+        ripple.image.setY(ripple.y+phase*ripple.travel).setAlpha(Math.sin(Math.PI*phase)*ripple.strength);
       }
     }
     // Keep canopy quads axis-aligned: software rendering clipped rotated SVG quads in CI.

@@ -4451,6 +4451,20 @@
         "No new awards, purchases, automatic placement, travel or paid usage."
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-journal-keepsake-preview.md"]
+    },
+    {
+      "id": "IH2-232",
+      "title": "Give Mossbank and Hidden Valley distinct waterways",
+      "status": "queued",
+      "owner_branch": "feat/regional-waterways",
+      "goal": "Use the current and shoreline to distinguish a working millrace from a quiet irrigation stream.",
+      "depends_on": ["IH2-230"],
+      "acceptance": [
+        "Retain original regional banks, terrain and bridge art while varying the visible water and its pace.",
+        "Confirm native regional routes, resting and moving water, and the Places map on desktop and phone."
+      ],
+      "exclusions": ["No new crossings, physical changes, resources or paid assets."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-regional-waterways.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

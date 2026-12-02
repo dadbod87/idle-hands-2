@@ -1,3 +1,7 @@
+# December 2 — regional waterways
+
+Use `feat/regional-waterways` for the Mossbank millrace and Hidden Valley irrigation art. The [regional waterways handoff](handoffs/2026-12-02-regional-waterways.md) records the visual choices, source, and checks to resume.
+
 # December 2 — preview expedition keepsakes from the Journal
 
 The [Journal-to-home handoff](handoffs/2026-12-02-journal-keepsake-preview.md) records the new owner preview and the separate public confirmation. Start from `feat/journal-keepsake-preview`. The previously verified water build and hosted acceptance queue remain available.

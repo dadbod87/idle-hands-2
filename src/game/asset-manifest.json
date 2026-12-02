@@ -5,6 +5,16 @@
   "provenance": "licenses/asset-provenance.json",
   "assets": [
     {
+      "id": "hidden-valley-ground-water",
+      "path": "art/hidden-valley/ground-water.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "mossbank-ground-water",
+      "path": "art/mossbank/ground-water.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "valley-graft-sapling",
       "path": "art/hidden-valley/graft-sapling.svg",
       "kind": "original-svg"

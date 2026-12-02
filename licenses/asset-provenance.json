@@ -3,6 +3,26 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "hidden-valley-ground-water",
+      "path": "public/art/hidden-valley/ground-water.svg",
+      "sha256": "bfa103a6cdb9c6fa7293efb6c784e7df8c7e8527276140339e23e3c73b854463",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-regional-water.py",
+      "date": "2026-12-02",
+      "modifications": "Original regional ground with new clipped river detail. Land and crossings are retained."
+    },
+    {
+      "id": "mossbank-ground-water",
+      "path": "public/art/mossbank/ground-water.svg",
+      "sha256": "000574b0d0b4de61c9057d1b1fa4e501a285a5f8963cb3db5b5593aa8b14a0c2",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-regional-water.py",
+      "date": "2026-12-02",
+      "modifications": "Original regional ground with new clipped river detail. Land and crossings are retained."
+    },
+    {
       "id": "collector-overdue-gauge",
       "path": "public/art/pumpworks/collector-overdue-gauge.svg",
       "sha256": "ede237e0c631083c6ac347f3e7b0431cc1a4545593952644c0f953cd204a5dc1",

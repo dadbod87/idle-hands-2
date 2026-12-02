@@ -1,3 +1,7 @@
+# December 2 — different currents in Mossbank and Hidden Valley
+
+The Mossbank millrace runs blue-green with brighter riffles below each bridge. Hidden Valley has a shallower-looking irrigation stream with softer reflections and visible shelf plants. Places shows the same shoreline as the playable region. Both keep the existing crossings and reduced-motion behavior.
+
 # December 2 — preview an expedition keepsake on your wall
 
 The Collector’s gauge and Flooded Archive chart open the existing wall preview from their Journal cards inside your own home. Displaying a keepsake for visitors still requires confirmation.

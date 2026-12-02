@@ -72,6 +72,7 @@ for(const shape of [{name:'desktop',width:1440,height:900,touch:false},{name:'ph
    const playerPin=map.locator('.mossbank-map-player');
    await expect(playerPin).toBeVisible();
    const floor=map.locator('img');
+   await expect(floor).toHaveAttribute('src','/art/mossbank/ground-water.svg');
    await expect.poll(()=>floor.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
    const view=(await map.boundingBox())!,art=(await floor.boundingBox())!;
    expect(Math.abs(view.width-art.width-4)).toBeLessThan(1);
@@ -170,7 +171,7 @@ test('Mossbank uses a painted frame while its first regional art is still loadin
  mkdirSync(output,{recursive:true});
  const {promise:waiting,resolve:begin}=Promise.withResolvers<void>();
  const {promise:released,resolve:release}=Promise.withResolvers<void>();
- await page.route('**/art/mossbank/ground.svg',async route=>{
+ await page.route('**/art/mossbank/ground-water.svg',async route=>{
   begin();
   await released;
   await route.continue();
@@ -233,7 +234,7 @@ for(const shape of [{name:'2k',width:2560,height:1440,touch:false},{name:'phone'
    const map=page.getByRole('navigation',{name:'Hidden Valley map destinations'});
    const control=map.getByRole('button',{name:'Walk to '+name,exact:true});
    const img=map.locator('img');
-   await expect(img).toHaveAttribute('src','/art/hidden-valley/ground.svg');
+   await expect(img).toHaveAttribute('src','/art/hidden-valley/ground-water.svg');
    await expect.poll(()=>img.evaluate((photo:HTMLImageElement)=>photo.complete&&photo.naturalWidth>0)).toBe(true);
    await expect(control).toBeInViewport({ratio:1});
    if(shape.touch)await control.tap();else await control.press('Enter');
@@ -297,6 +298,19 @@ for(const shape of [{name:'2k',width:2560,height:1440,touch:false},{name:'phone'
    await capture('print');
    await press('Close panel');
    await route('Terrace lane','valley-terrace-lane');
+   if(!shape.touch){
+    const ripples=()=>page.evaluate(()=>(window as Window&{
+     __pilot?:{metrics():{visual:MossbankVisual}};
+    }).__pilot?.metrics().visual.ripples??[]);
+    await expect.poll(async()=>(await ripples()).length).toBeGreaterThan(0);
+    const moving=await ripples();
+    expect(moving.every(({x})=>x>1230&&x<1365)).toBe(true);
+    await expect.poll(ripples).not.toEqual(moving);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect.poll(ripples).toEqual([]);
+    await capture('terrace-still');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+   }
    await capture('terrace');
    await page.reload();
    await room('hidden-valley');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {createHmac,randomUUID} from 'node:crypto';
 import {realpathSync} from 'node:fs';
 import {test} from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -8,6 +8,9 @@ import {createTownServer} from '../server/http.ts';
 import {TownStore, type TownPosition} from '../server/live-store.ts';
 import {FieldStore} from '../server/field-store.ts';
 import {LowerWorksStore} from '../server/lower-pumpworks-store.ts';
+import {CollectorDialCandidate} from '../server/collector-dial-candidate.ts';
+import {DIAL_INTERVAL_MS} from '../src/design/collector-award-contract.ts';
+import {DIAL_DROP_CHANCE} from '../src/design/collector-reward-routes.ts';
 import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LOWER_ROOMS, LOWER_START, START, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
 import {COLLECTOR_SALVAGE, collectorSalvageRemaining, freshLowerProgress, LOWER_ENEMIES, LOWER_LOOT, ORCHARD_SNACK_RECOVERY_MS, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {freshPumpworks, MAX_FIELD_REVISION} from '../src/game/pumpworks.ts';
@@ -935,5 +938,89 @@ test('An orchard snack heals once, conserves the pouch, and keeps its cooldown t
   for(const stream of streams)stream.abort();
   await app.close();
   await pool.end();
+ }
+});
+
+test('Collector dial candidate stores one outcome and one independently recoverable award in PostgreSQL',
+ {skip:!target,timeout:15000},async()=>{
+ const pool=database(target);
+ const otherConnection=database(target);
+ const key='fictional-collector-qualification-key';
+ const at=10_000;
+ const ids=['dial-recovery-practice','dial-drop-practice','dial-peer-practice'];
+ const [recoveryId,dropId,peer]=ids;
+ const town=new TownStore(pool,{now:()=>at});
+ const store=new LowerWorksStore(pool);
+ const candidate=new CollectorDialCandidate(pool,key);
+ const later=new CollectorDialCandidate(otherConnection,key);
+ const proof=(id:string,at:number,drop:boolean)=>{
+  let encounter:string;
+  do{encounter=randomUUID();}
+  while((createHmac('sha256',key).update(JSON.stringify(['collector-blue-enamel-dial-v1',id,encounter]))
+   .digest()[0]/256<DIAL_DROP_CHANCE)!==drop);
+  return {encounter,at,kind:'rematch' as const,won:true};
+ };
+ try{
+  await migrate(pool);
+  for(const id of ids)await town.ensurePlayer(id,'Trial resident');
+  assert.equal((await candidate.record(peer,proof(peer,at,true))).status,'not-earned');
+  for(const id of [recoveryId,dropId]){
+   const chest={...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID()};
+   await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[id,chest]);
+  }
+  const before=await store.load(dropId);
+  const stock=(await town.snapshot(dropId)).workshop;
+  const drop=proof(dropId,at,true);
+  await pool.query(`create function ih2.test_collector_dial_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated dial write failure';end$$;
+   create trigger test_collector_dial_failure before update on ih2.lower_pumpworks_outings
+   for each row when(new.player_id='dial-drop-practice')
+   execute function ih2.test_collector_dial_failure()`);
+  try{
+   await assert.rejects(candidate.record(dropId,drop),/isolated dial write failure/);
+   assert.deepEqual(await store.load(dropId),before);
+  }finally{
+   await pool.query('drop function ih2.test_collector_dial_failure() cascade');
+  }
+  const outcomes=await Promise.all([candidate.record(dropId,drop),later.record(dropId,drop)]);
+  for(const result of outcomes){
+   assert.equal(result.status,'recorded');
+   assert.equal(result.receipt?.outcome,'drop');
+  }
+  assert.deepEqual(outcomes.map(result=>result.status==='recorded'&&result.replayed).sort(),[false,true]);
+  const settled=await store.load(dropId);
+  assert.equal(settled.revision,before.revision+1);
+  assert.equal(settled.collectorDial?.wins.length,1);
+  assert.deepEqual((await town.snapshot(dropId)).workshop,stock);
+
+  for(let n=0;n<5;n++){
+   const now=at+n*DIAL_INTERVAL_MS;
+   const victory=proof(recoveryId,now,false);
+   const result=await candidate.record(recoveryId,victory);
+   assert.equal(result.status,'recorded');
+   if(n<4){
+    assert.equal((await later.record(recoveryId,proof(recoveryId,now+DIAL_INTERVAL_MS-1,true))).status,'waiting');
+   }
+  }
+  const last=at+4*DIAL_INTERVAL_MS;
+  assert.equal((await candidate.recover(recoveryId,randomUUID(),last)).status,'unavailable');
+  await pool.query('update ih2.players set position=$2 where id=$1',[
+   recoveryId,{room:LOWER_ROOMS[1],position:COLLECTOR_SALVAGE_TRAY.point},
+  ]);
+  const first=randomUUID(),second=randomUUID();
+  const attempts=await Promise.all([
+   candidate.recover(recoveryId,first,last),later.recover(recoveryId,second,last),
+  ]);
+  assert.deepEqual(attempts.map(result=>result.status).sort(),['claimed','unavailable']);
+  const acceptedId=attempts[0].status==='claimed'?first:second;
+  const confirmed=await later.recover(recoveryId,acceptedId,last);
+  assert.equal(confirmed.status,'claimed');
+  assert.equal(confirmed.replayed,true);
+  assert.deepEqual(confirmed.progress,{status:'owned',route:'recovery'});
+  assert.equal((await store.load(peer)).collectorDial,undefined);
+  assert.equal((await store.load(recoveryId)).rematchSalvage,undefined);
+ }finally{
+  await pool.query('delete from ih2.players where id=any($1)',[ids]);
+  await Promise.all([pool.end(),otherConnection.end()]);
  }
 });

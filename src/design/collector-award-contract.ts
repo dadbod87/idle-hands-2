@@ -10,7 +10,7 @@ const win=z.object({
 }).strict();
 const recovery=z.object({request:z.uuid(),at:townTime}).strict();
 
-const dialLedger=z.object({
+export const dialLedger=z.object({
  version:z.literal(1),
  wins:z.array(win).max(GUARANTEED_WIN),
  recovery:recovery.optional(),
@@ -25,7 +25,7 @@ const dialLedger=z.object({
  if(ids.size!==wins.length||!validOrder||!validClaim)
   ctx.addIssue({code:'custom',message:'Inconsistent Collector reward ledger.'});
 });
-type DialLedger=z.infer<typeof dialLedger>;
+export type DialLedger=z.infer<typeof dialLedger>;
 
 export function readDialLedger(stored:unknown):DialLedger|null{
  if(stored===undefined)return {version:1,wins:[]};
@@ -33,7 +33,7 @@ export function readDialLedger(stored:unknown):DialLedger|null{
  return result.success?result.data:null;
 }
 
-type ObservedFight={encounter:string;at:number;kind:'first-clear'|'rematch';won:boolean};
+export type ObservedFight={encounter:string;at:number;kind:'first-clear'|'rematch';won:boolean};
 
 export function dialProgress(state:DialLedger){
  const last=state.wins.at(-1);

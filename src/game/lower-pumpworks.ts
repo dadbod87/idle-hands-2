@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {dialLedger} from '../design/collector-award-contract.ts';
 import {SNACK_CAP} from './orchard.ts';
 import {armorConditionSchema} from './armor-condition.ts';
 import {MAX_FIELD_HEALTH,MAX_FIELD_MANA} from './adventurer-attributes.ts';
@@ -34,6 +35,7 @@ export const lowerProgressSchema=z.object({
   kilnClaim:claimId.default(null),
   collectorCleared:z.boolean().default(false),
   collectorClaim:claimId.default(null),
+  collectorDial:dialLedger.optional(),
   rematchSalvage:z.object({
     ready:z.boolean(),
     lastClaim:z.object({
@@ -43,6 +45,7 @@ export const lowerProgressSchema=z.object({
 }).strict().refine(progress=>{
   const claims=[progress.toolClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id,progress.orchardSnackReceipt?.id,progress.rematchSalvage?.lastClaim?.id].filter(Boolean);
   return (!progress.collectorClaim||progress.collectorCleared)&&(!progress.archiveClaim||progress.crawlerCleared)
+    &&(!progress.collectorDial||!!progress.collectorClaim)
     &&(!progress.rematchSalvage||!!progress.collectorClaim&&(progress.rematchSalvage.ready||!!progress.rematchSalvage.lastClaim))
     &&new Set(claims).size===claims.length;
 });

@@ -23,6 +23,16 @@
       "modifications": "Original regional ground with new clipped river detail. Land and crossings are retained."
     },
     {
+      "id": "collector-blue-enamel-dial",
+      "path": "public/art/pumpworks/collector-blue-enamel-dial.svg",
+      "sha256": "88a746851f992b48c9fecca2831c010895b650e86b4575ef35ad75ab462cc1c5",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "Original vector artwork",
+      "date": "2026-12-02",
+      "modifications": "Original dial on a brass wall plate. No external art or production registration."
+    },
+    {
       "id": "collector-overdue-gauge",
       "path": "public/art/pumpworks/collector-overdue-gauge.svg",
       "sha256": "ede237e0c631083c6ac347f3e7b0431cc1a4545593952644c0f953cd204a5dc1",

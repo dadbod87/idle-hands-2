@@ -489,7 +489,7 @@ export class WorldScene extends Phaser.Scene {
     this.benchCard.setText(phase==='finished'?'Finished':'In progress');
     if(phase==='working')this.benchPiece.setTexture(HOME_ART.materials.timber).setOrigin(.5,.75).setScale(.54);
     else{
-      const art=recipe==='planter'?HOME_ART.furniture.planter:HOME_ART.furniture.crate;
+      const art=recipe==='planter'?HOME_ART.furniture.planter:recipe==='two-person-bench'?HOME_ART.furniture[recipe]:HOME_ART.furniture.crate;
       this.benchPiece.setTexture(art.world).setOrigin(art.foot.x/art.width,art.foot.y/art.height).setScale(.54);
     }
   }

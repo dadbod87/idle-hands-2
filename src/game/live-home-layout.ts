@@ -18,7 +18,7 @@ export function isCurrentHomeLayout(value:unknown):value is HomeLayout{
 export const homeSlots=(level:number)=>level===2?HOME_SLOTS:PLACEMENT_SLOTS;
 export const homeDisplay=(layout:HomeLayout):Partial<Record<HomeSlotId,PropId|null>>=>layout.level===2?{...layout.placements,...layout.workroomPlacements}:{...layout.placements};
 export const homeAllocation=(layout:HomeLayout&{yard?:Record<string,PropId|null>},prop:string)=>Object.values(layout.placements).filter(p=>p===prop).length+Object.values(layout.workroomPlacements).filter(p=>p===prop).length+Object.values(layout.yard??{}).filter(p=>p===prop).length;
-export const homeAllocationValid=(state:WorkshopState,layout:HomeLayout)=>PROP_IDS.every(p=>homeAllocation(layout,p)+Object.values(state.placements).filter(v=>v===p).length<=state.owned[p]);
+export const homeAllocationValid=(state:WorkshopState,layout:HomeLayout)=>PROP_IDS.every(p=>homeAllocation(layout,p)+Object.values(state.placements).filter(v=>v===p).length<=(state.owned[p]??0));
 const slot=z.enum(HOME_SLOTS.map(s=>s.id) as [HomeSlotId,...HomeSlotId[]]);
 const actionSchema=z.object({id:z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/),expectedRevision:z.number().int().min(0).max(1_000_000),action:z.enum(['place','remove']),slot,prop:z.enum(PROP_IDS).optional(),fromSlot:slot.optional()}).strict();
 export type HomeArrangement=z.infer<typeof actionSchema>;
@@ -37,7 +37,7 @@ export function applyHomeArrangement(input:WorkshopState,layout:HomeLayout,raw:u
   if(placements[a.slot])return fail('That nook is occupied. Choose an empty nook or remove its furniture first.');
   if(a.fromSlot&&placements[a.fromSlot]!==a.prop)return fail('The furniture to move is no longer there.');
   const used=homeAllocation(layout,a.prop)+Object.values(input.placements).filter(v=>v===a.prop).length;
-  if(!a.fromSlot&&used>=input.owned[a.prop])return fail('You do not own an unplaced copy of this furnishing.');
+  if(!a.fromSlot&&used>=(input.owned[a.prop]??0))return fail('You do not own an unplaced copy of this furnishing.');
   if(input.stats.placed>=1_000_000)return fail('The prototype placement counter is full. Nothing was moved.');
   if(a.fromSlot)placements[a.fromSlot]=null;placements[a.slot]=a.prop;message=PROPS[a.prop].name+(a.fromSlot?' moved.':' placed.')+' No materials spent.';
  }else{

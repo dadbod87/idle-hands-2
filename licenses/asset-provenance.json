@@ -2911,6 +2911,26 @@
       "source": "public/art/pond/water-clue.svg",
       "date": "2026-11-24",
       "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media."
+    },
+    {
+      "id": "home-two-person-bench-world",
+      "path": "public/art/homes/home-two-person-bench-world.svg",
+      "sha256": "c6ad402cafe4b1b4bb349c6d739cd2fae7e4215c82c811813e5dfa549d0b9210",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/settle.svg",
+      "date": "2026-12-02",
+      "modifications": "Adapted the original paired-cushion bench for the room sprite and Bag icon."
+    },
+    {
+      "id": "home-two-person-bench-icon",
+      "path": "public/art/homes/home-two-person-bench-icon.svg",
+      "sha256": "d71d8e5cefdaa398bd1acc2cd32f2ef3b72540fed3fdd5683fee0269cd7b5f81",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/settle.svg",
+      "date": "2026-12-02",
+      "modifications": "Adapted the original paired-cushion bench for the room sprite and Bag icon."
     }
   ],
   "comparison": {

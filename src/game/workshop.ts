@@ -20,6 +20,9 @@ export const RECIPES = {
   'bridge-kit': { name: 'Bridge repair kit', cost: { scrap: 3, timber: 2, supplies: 1 }, durationMs: 12 * 60 * 60 * 1000 }
 } as const;
 export type RecipeId = keyof typeof RECIPES;
+export const RECIPE_IDS=['planter','bridge-kit'] as const;
+type Recipe={name:string;cost:Record<ResourceId,number>;durationMs:number};
+type Job={recipe:string;startedAt:number;readyAt:number};
 export const PROPS: Record<PropId, { name: string; art: string }> = {
   planter: { name: 'Optimistic planter', art: 'home-planter-world' }, stool: { name: 'Committee stool', art: 'home-stool-world' },
   rug: { name: 'Welcome-ish rug', art: 'home-rug-world' }, lamp: { name: 'Bright idea lamp', art: 'home-lamp-world' },
@@ -49,15 +52,15 @@ export const workshopBaseSchema = z.object({
   garden:gardenSchema,carpentry:carpentrySchema,
   inventory: materialSchema, owned: ownedSchema, placements: placementSchema,
   nodes: z.object({ scrap: nodeSchema, timber: nodeSchema, supplies: nodeSchema }).strict(),
-  job: z.object({ recipe: z.enum(['planter', 'bridge-kit']), startedAt: timestamp, readyAt: timestamp }).strict().nullable(),
+  job: z.object({ recipe: z.enum(RECIPE_IDS), startedAt: timestamp, readyAt: timestamp }).strict().nullable(),
   bridgeKits: count.max(ITEM_LIMIT),
   stats: z.object({ gathered: count, crafted: count, plantersCrafted: count, placed: count, planterPlacedAfterCraft: z.boolean(), bridgeJobsStarted: count }).strict(),
   skills: z.object({ gathering: count, making: count }).strict(),
   receipts: z.array(receiptSchema).max(64), lastMessage: z.string().max(240)
 }).strict();
-export type WorkshopLedgerInput=Omit<z.infer<typeof workshopBaseSchema>,'version'|'garden'|'placements'> & {garden:GardenLedgerInput;placements:Record<SlotId,string|null>};
+export type WorkshopLedgerInput=Omit<z.infer<typeof workshopBaseSchema>,'version'|'garden'|'placements'|'job'> & {garden:GardenLedgerInput;placements:Record<SlotId,string|null>;job:Job|null};
 /** Existing cross-ledger checks, shared without introducing live prop IDs. */
-export function refineWorkshopLedger(s:WorkshopLedgerInput,ctx:z.RefinementCtx){
+export function refineWorkshopLedger(s:WorkshopLedgerInput,ctx:z.RefinementCtx,recipes:Readonly<Record<string,Recipe>>=RECIPES){
   const issue = (message: string) => ctx.addIssue({ code: 'custom', message });
   if(s.garden.observedAt>s.observedAt||s.carpentry.observedAt>s.observedAt)issue('Activity clock is ahead of the save.');
   if(!commissionLedgerMatches(s.commission,s.carpentry,s.garden)||s.owned.letterbox!==s.commission.madeCount)issue('Commission costs and single letterbox ownership do not agree.');
@@ -68,7 +71,7 @@ export function refineWorkshopLedger(s:WorkshopLedgerInput,ctx:z.RefinementCtx){
   for (const prop of PROP_IDS) if (Object.values(s.placements).filter(p => p === prop).length > s.owned[prop]) issue('Placed item is not owned.');
   if (s.job) {
     const elapsed = s.job.readyAt - s.job.startedAt;
-    const allowed = s.job.recipe === 'planter' ? [RECIPES.planter.durationMs, RECIPES.planter.tutorialDurationMs] : [RECIPES['bridge-kit'].durationMs];
+    const allowed = s.job.recipe === 'planter' ? [RECIPES.planter.durationMs, RECIPES.planter.tutorialDurationMs] : [recipes[s.job.recipe]?.durationMs];
     if (!allowed.includes(elapsed as never) || s.job.startedAt > s.observedAt) issue('Invalid production timestamps.');
     if (s.job.recipe === 'planter' && elapsed === RECIPES.planter.tutorialDurationMs && s.stats.plantersCrafted > 0) issue('Tutorial production has already been used.');
   }
@@ -78,20 +81,20 @@ const stateSchema=workshopBaseSchema.superRefine(refineWorkshopLedger);
 export const isCurrentWorkshop=(value:unknown):value is WorkshopState=>stateSchema.safeParse(value).success;
 export type WorkshopState = z.infer<typeof stateSchema>;
 const baseCommand = { id: receiptSchema.shape.id, expectedRevision: count };
-export function createWorkshopCommandSchema<P extends readonly [string,...string[]]>(propIds:P){
+export function createWorkshopCommandSchema<P extends readonly [string,...string[]],R extends readonly [string,...string[]]>(propIds:P,recipeIds:R){
  return z.discriminatedUnion('kind', [
   z.object({...baseCommand,kind:z.literal('commission'),commissionAction:commissionActionSchema}).strict(),
   z.object({...baseCommand,kind:z.literal('carpentry'),carpentryAction:carpentryActionSchema}).strict(),
   z.object({...baseCommand,kind:z.literal('garden'),gardenAction:gardenActionSchema}).strict(),
   z.object({...baseCommand,kind:z.literal('survey'),station:z.enum(SURVEY_IDS),choice:z.enum(SURVEY_CHOICES)}).strict(),
   z.object({ ...baseCommand, kind: z.literal('gather'), resource: z.enum(RESOURCE_IDS) }).strict(),
-  z.object({ ...baseCommand, kind: z.literal('craft'), recipe: z.enum(['planter', 'bridge-kit']) }).strict(),
+  z.object({ ...baseCommand, kind: z.literal('craft'), recipe: z.enum(recipeIds) }).strict(),
   z.object({ ...baseCommand, kind: z.literal('claim') }).strict(),
   z.object({ ...baseCommand, kind: z.literal('place'), prop: z.enum(propIds), slot: z.enum(slotIds), fromSlot: z.enum(slotIds).optional() }).strict(),
   z.object({ ...baseCommand, kind: z.literal('remove'), slot: z.enum(slotIds) }).strict()
 ]);
 }
-export const workshopCommandSchema=createWorkshopCommandSchema(PROP_IDS);
+export const workshopCommandSchema=createWorkshopCommandSchema(PROP_IDS,RECIPE_IDS);
 const commandSchema=workshopCommandSchema;
 export type WorkshopCommand = z.infer<typeof commandSchema>;
 export type WorkshopResult = { state: WorkshopState; ok: boolean; message: string; replayed: boolean };
@@ -146,7 +149,7 @@ export function recipeDuration(state: Pick<WorkshopState,'stats'>, recipe: Recip
   return recipe === 'planter' && state.stats.plantersCrafted === 0 ? RECIPES.planter.tutorialDurationMs : RECIPES[recipe].durationMs;
 }
 export function skillLevel(xp: number): number { return Math.min(5, 1 + Math.floor(Math.max(0, xp) / 30)); }
-export function questStep(state: Pick<WorkshopState,'stats'|'job'|'inventory'>): { id: string; title: string; detail: string; complete: boolean } {
+export function questStep(state: Pick<WorkshopState,'stats'|'inventory'> & {job:Job|null}): { id: string; title: string; detail: string; complete: boolean } {
   if (!state.stats.plantersCrafted && !state.job && RESOURCE_IDS.some(id=>state.inventory[id]<RECIPES.planter.cost[id])) return { id: 'gather', title: 'Something from almost nothing', detail: 'Tap a material bin in the square. Gather scrap, timber and supplies for your first planter.', complete: false };
   if (!state.stats.plantersCrafted) return { id: 'craft', title: 'A remarkably short apprenticeship', detail: 'At the workshop bench, make and collect your first planter. This first lesson takes five seconds; later planters take eight hours.', complete: false };
   if (!state.stats.planterPlacedAfterCraft) return { id: 'place', title: 'Put down a very small root', detail: 'Open your bag and place your new planter in a workshop nook. Previewing and moving furniture are free.', complete: false };
@@ -154,12 +157,13 @@ export function questStep(state: Pick<WorkshopState,'stats'|'job'|'inventory'>):
   return { id: 'complete', title: 'Orientation postponed. Again.', detail: 'First lesson complete. Your queued job and furnishings stay saved. Bridge donations and plot ownership are available in shared practice, which keeps a separate save.', complete: true };
 }
 
-export type WorkshopRuleCommand=Exclude<WorkshopCommand,{kind:'place'}> | (Omit<Extract<WorkshopCommand,{kind:'place'}>,'prop'> & {prop:string});
-export type WorkshopRuleState<G extends GardenLike>=Omit<WorkshopState,'version'|'garden'|'owned'|'placements'> & {version:number;garden:G;owned:Record<string,number>;placements:Record<SlotId,string|null>};
+export type WorkshopRuleCommand=Exclude<WorkshopCommand,{kind:'place'|'craft'}> | (Omit<Extract<WorkshopCommand,{kind:'place'}>,'prop'> & {prop:string}) | (Omit<Extract<WorkshopCommand,{kind:'craft'}>,'recipe'> & {recipe:string});
+export type WorkshopRuleState<G extends GardenLike>=Omit<WorkshopState,'version'|'garden'|'owned'|'placements'|'job'> & {version:number;garden:G;owned:WorkshopState['owned']&Record<string,number|undefined>;placements:Record<SlotId,string|null>;job:Job|null};
 export type WorkshopRuleResult<S>={state:S;ok:boolean;message:string;replayed:boolean};
 /** Rule contexts are trusted source, not request-controlled validator overrides. */
-export function createWorkshopRules<G extends GardenLike,S extends WorkshopRuleState<G>>(config:{schema:RuleSchema<S>;commands:RuleSchema<WorkshopRuleCommand>;garden:GardenRules<G>;propIds:readonly string[];props:Record<string,{name:string}>}){
+export function createWorkshopRules<G extends GardenLike,S extends WorkshopRuleState<G>>(config:{schema:RuleSchema<S>;commands:RuleSchema<WorkshopRuleCommand>;garden:GardenRules<G>;propIds:readonly string[];props:Record<string,{name:string}>;recipes?:Readonly<Record<string,Recipe>>}){
  const stateSchema=config.schema,commandSchema=config.commands,PROP_IDS=config.propIds,PROPS=config.props;
+ const recipes:Readonly<Record<string,Recipe>>=config.recipes??RECIPES;
  const {applyGarden}=config.garden;
  const {applyCarpentry}=createCarpentryRules(config.garden);
  const {applyCommission}=createCommissionRules(config.garden);
@@ -182,7 +186,7 @@ function settleWorkshop(input: S, now: number): S {
 function applyWorkshop(input: S, raw: unknown, now: number, allocatedElsewhere:Partial<Record<string,number>>={}): WorkshopRuleResult<S> {
   const fail = (message: string): WorkshopRuleResult<S> => ({ state: input, ok: false, message, replayed: false });
   if(!stateSchema.safeParse(input).success)return fail('The saved workshop could not be validated. Nothing was changed.');
-  if(Object.keys(allocatedElsewhere).some(id=>!PROP_IDS.includes(id as string))||PROP_IDS.some(id=>{const n=allocatedElsewhere[id]??0;return !Number.isInteger(n)||n<0||n>ITEM_LIMIT||n+Object.values(input.placements).filter(p=>p===id).length>input.owned[id];}))return fail('Furniture allocation could not be confirmed. Nothing was moved.');
+  if(Object.keys(allocatedElsewhere).some(id=>!PROP_IDS.includes(id as string))||PROP_IDS.some(id=>{const n=allocatedElsewhere[id]??0;return !Number.isInteger(n)||n<0||n>ITEM_LIMIT||n+Object.values(input.placements).filter(p=>p===id).length>(input.owned[id]??0);}))return fail('Furniture allocation could not be confirmed. Nothing was moved.');
   const parsed = commandSchema.safeParse(raw);
   if (!parsed.success) return fail('That request is not valid. Nothing was changed.');
   if (!validTime(now) || now < input.observedAt) return fail('The local clock moved backwards. Try again when it catches up.');
@@ -224,13 +228,15 @@ function applyWorkshop(input: S, raw: unknown, now: number, allocatedElsewhere:P
   } else if (cmd.kind === 'craft') {
     if (next.job) return fail('The bench already has a job. Collect it before starting another.');
     if (cmd.recipe === 'bridge-kit' && !next.stats.planterPlacedAfterCraft) return fail('Make and place your first planter before taking committee work.');
-    const recipe = RECIPES[cmd.recipe];
+    const recipe = recipes[cmd.recipe];
+    if(!recipe)return fail('That recipe is unavailable.');
+    if(cmd.recipe!=='planter'&&cmd.recipe!=='bridge-kit'&&!next.stats.planterPlacedAfterCraft)return fail('Make and place your first planter to unlock this furnishing.');
     if (RESOURCE_IDS.some(id => next.inventory[id] < recipe.cost[id])) return fail('Not enough materials. The recipe lists exactly what you need.');
-    const output = cmd.recipe === 'planter' ? next.owned.planter : next.bridgeKits;
+    const output = cmd.recipe === 'bridge-kit' ? next.bridgeKits : next.owned[cmd.recipe]??0;
     if (output >= ITEM_LIMIT) return fail('Output storage is full (99). No materials were spent.');
     if (cmd.recipe === 'bridge-kit' && next.stats.bridgeJobsStarted >= 1_000_000) return fail('The prototype counter is full. No materials were spent.');
     for (const id of RESOURCE_IDS) next.inventory[id] -= recipe.cost[id];
-    next.job = { recipe: cmd.recipe, startedAt: now, readyAt: now + recipeDuration(next, cmd.recipe) };
+    next.job = { recipe: cmd.recipe, startedAt: now, readyAt: now + (cmd.recipe==='planter'?recipeDuration(next,'planter'):recipe.durationMs) };
     if (cmd.recipe === 'bridge-kit') next.stats.bridgeJobsStarted++;
     message = `${recipe.name} started. Materials spent: ${recipe.cost.scrap} scrap, ${recipe.cost.timber} timber, ${recipe.cost.supplies} supplies.`;
   } else if (cmd.kind === 'claim') {
@@ -238,14 +244,19 @@ function applyWorkshop(input: S, raw: unknown, now: number, allocatedElsewhere:P
     if (now < next.job.readyAt) return fail('The job is still working. Its remaining time is shown at the bench.');
     if (next.stats.crafted >= 1_000_000 || next.skills.making >= 1_000_000) return fail('The prototype skill counter is full. Your job is waiting safely.');
     if (next.job.recipe === 'planter') { if (next.owned.planter >= ITEM_LIMIT || next.stats.plantersCrafted >= 1_000_000) return fail('Planter storage is full. Your finished job is waiting.'); next.owned.planter++; next.stats.plantersCrafted++; }
-    else { if (next.bridgeKits >= ITEM_LIMIT) return fail('Kit storage is full. Your finished job is waiting.'); next.bridgeKits++; }
-    message = `Collected one ${RECIPES[next.job.recipe].name.toLowerCase()}. +1 Making experience.`;
+    else if(next.job.recipe==='bridge-kit') { if (next.bridgeKits >= ITEM_LIMIT) return fail('Kit storage is full. Your finished job is waiting.'); next.bridgeKits++; }
+    else {
+      const copies=next.owned[next.job.recipe]??0;
+      if(copies>=ITEM_LIMIT)return fail('Furniture storage is full. Your finished job is waiting.');
+      next.owned[next.job.recipe]=copies+1;
+    }
+    message = `Collected one ${recipes[next.job.recipe].name.toLowerCase()}. +1 Making experience.`;
     next.job = null; next.stats.crafted++; next.skills.making++;
   } else if (cmd.kind === 'place') {
     if (next.placements[cmd.slot]) return fail('That nook is occupied. Choose an empty nook or remove its furniture first.');
     if (cmd.fromSlot && next.placements[cmd.fromSlot] !== cmd.prop) return fail('The furniture to move is no longer there.');
     const used = Object.values(next.placements).filter(prop => prop === cmd.prop).length+(allocatedElsewhere[cmd.prop]??0);
-    if (!cmd.fromSlot && used >= next.owned[cmd.prop]) return fail('You do not own an unplaced copy of this furnishing.');
+    if (!cmd.fromSlot && used >= (next.owned[cmd.prop]??0)) return fail('You do not own an unplaced copy of this furnishing.');
     if (next.stats.placed >= 1_000_000) return fail('The prototype placement counter is full. Nothing was moved.');
     if (cmd.fromSlot) next.placements[cmd.fromSlot] = null;
     next.placements[cmd.slot] = cmd.prop; next.stats.placed++;

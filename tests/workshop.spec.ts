@@ -105,3 +105,60 @@ test('page cache lifecycle keeps job timer and single-writer ownership usable',a
  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));await page.waitForTimeout(100);await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
  await expect(page.getByRole('button',{name:'Collect finished work'})).toBeEnabled({timeout:8000});await page.getByRole('button',{name:'Collect finished work'}).click();expect((await state(page)).owned.planter).toBe(1);
 });
+
+test('craft and place a two-person bench with its own art at phone size',async({browser},info)=>{
+ const {createWorkshop,applyWorkshop}=await import('../src/game/live-workshop.ts');
+ const {BENCH_ID,BENCH_RECIPE}=await import('../src/game/two-person-bench.ts');
+ const now=Date.now();
+ let save=createWorkshop(now-6000);
+ const apply=(id:string,body:object,at=save.observedAt)=>{
+  const result=applyWorkshop(save,{id,expectedRevision:save.revision,...body},at);
+  expect(result.ok,result.message).toBe(true);save=result.state;
+ };
+ for(const resource of ['scrap','timber','supplies'])apply('load-'+resource,{kind:'gather',resource});
+ apply('orient-start',{kind:'craft',recipe:'planter'});
+ apply('orient-claim',{kind:'claim'},save.job!.readyAt);
+ apply('orient-place',{kind:'place',prop:'planter',slot:'north-east'});
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const page=await context.newPage();
+ const control=(name:string)=>page.getByRole('button',{name,exact:true});
+ try{
+  await page.addInitScript(workshop=>{
+   if(localStorage.getItem('ih2:workshop:v2'))return;
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(workshop));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));
+  },save);
+  await page.clock.setFixedTime(now);
+  await page.goto('/');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await control('Inspect Work bench').tap();
+  const recipe=page.locator('[data-recipe-card='+BENCH_ID+']');
+  await expect(recipe).toContainText('1 real hour');
+  await expect(recipe).toContainText('1 scrap · 3 timber · 2 supplies');
+  await control('Make Two-Person Bench').tap();
+  await expect(control('Collect finished work')).toBeDisabled();
+  await page.clock.setFixedTime(now+BENCH_RECIPE.durationMs+1000);
+  await expect(control('Collect finished work')).toBeEnabled();
+  await control('Collect finished work').tap();
+  await expect(page.locator('[data-bench-title]')).toContainText('Two-Person Bench');
+  await page.locator('[data-bench-bag]').tap();
+  const bag=control('Inspect Two-Person Bench');
+  await expect(bag).toBeVisible();
+  await page.screenshot({path:info.outputPath('phone-finished-two-person-bench.png')});
+  await control('Arrange furniture').tap();
+  await page.getByRole('combobox',{name:'Furniture to place'}).selectOption(BENCH_ID);
+  await page.locator('[data-slot=south-middle]').tap();
+  await control('Place here').tap();
+  await expect.poll(async()=>(await state(page)).placements['south-middle']).toBe(BENCH_ID);
+  await control('Close panel').tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+   .toContain('home-two-person-bench-world');
+  await page.setViewportSize({width:1440,height:900});
+  await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  await page.screenshot({path:info.outputPath('desktop-two-person-bench.png')});
+  await page.reload();
+  await expect.poll(async()=>(await state(page))?.owned[BENCH_ID]).toBe(1);
+  await expect.poll(async()=>(await state(page))?.placements['south-middle']).toBe(BENCH_ID);
+ }finally{await context.close();}
+});

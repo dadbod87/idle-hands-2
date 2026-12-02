@@ -49,7 +49,7 @@ export const housingAccountSchema=accountBase.superRefine((a,ctx)=>{
   const allowed=yardAnchors(p.id).map(p=>p.slot);
   for(const s of YARD_SLOTS)if(a.home.yard[s]!==null&&(!allowed.includes(s)||!YARD_PROPS.includes(a.home.yard[s] as typeof YARD_PROPS[number])))issue('Unsupported yard placement.');
  }
- for(const p of PROP_IDS)if(Object.values(a.workshop.placements).filter(v=>v===p).length+(a.home?homeAllocation(a.home.layout,p)+Object.values(a.home.yard).filter(v=>v===p).length:0)>a.workshop.owned[p])issue('A furnishing cannot be allocated twice.');
+ for(const p of PROP_IDS)if(Object.values(a.workshop.placements).filter(v=>v===p).length+(a.home?homeAllocation(a.home.layout,p)+Object.values(a.home.yard).filter(v=>v===p).length:0)>(a.workshop.owned[p]??0))issue('A furnishing cannot be allocated twice.');
  if(a.build){
   const b=a.build,target=contractPlan(b.target),tier=a.home?.layout.level??0;
   if(target.legacy||b.startedAt>a.workshop.observedAt||b.readyAt!==b.startedAt+PROPOSED_BUILD_MS||b.readyAt>Number.MAX_SAFE_INTEGER-86_400_000)issue('Construction history or fixed deadline is invalid.');
@@ -141,7 +141,7 @@ export function arrangeHousing(input:HousingAccount,raw:unknown,now:number):Hous
   }else{
    if(!r.prop||to[r.to.slot]||r.to.area==='yard'&&!YARD_PROPS.includes(r.prop as typeof YARD_PROPS[number]))return refusal(input,'Choose an empty position and an appropriate owned furnishing.');
    if(r.from){const from=getMap(next,r.from);if(from[r.from.slot]!==r.prop)return refusal(input,'That item is no longer there.');from[r.from.slot]=null;}
-   else if(allocatedCopies(a,r.prop)>=a.workshop.owned[r.prop])return refusal(input,'All owned copies are already placed. Move one or return it to the bag.');
+   else if(allocatedCopies(a,r.prop)>=(a.workshop.owned[r.prop]??0))return refusal(input,'All owned copies are already placed. Move one or return it to the bag.');
    to[r.to.slot]=r.prop;next.workshop.stats.placed++;if(r.prop==='planter'&&next.workshop.stats.plantersCrafted>0&&(r.to.area==='rental'||r.to.area==='yard'))next.workshop.stats.planterPlacedAfterCraft=true;message='Placed. No materials spent.';
   }
  }catch(e){return refusal(input,(e as Error).message);}

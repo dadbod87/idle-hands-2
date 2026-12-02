@@ -27,6 +27,7 @@ const stories:Record<PropId,string>={
  shelf:'A display for excellent intentions. It does not add inventory capacity.',
  easel:'A pressed-flower picture made with pine and a garden harvest.',
  letterbox:'A personal motif from Pip’s neighborhood commission. Player mail is not connected.',
+ 'two-person-bench':'A pine seat with paired cushions, crafted at the workbench.',
  teapot:'The café tasting keepsake. It does not make food or speed up work.'
 };
 export function homeDisplays(layout:HomeLayout){
@@ -41,7 +42,7 @@ export function furnishingCopies(state:WorkshopState, home:HomeLayout&{yard?:Rec
  const indoor=Object.entries(homeDisplay(home)).filter(([,v])=>v===prop);
  const yard=Object.entries(home.yard??{}).filter(([,v])=>v===prop);
  const rental=Object.entries(state.placements).filter(([,v])=>v===prop);
- const available=Math.max(0,state.owned[prop]-indoor.length-yard.length-rental.length);
+ const available=Math.max(0,(state.owned[prop]??0)-indoor.length-yard.length-rental.length);
  const source=indoor.length?'another home nook':yard.length?'your yard':rental.length?'your rental workshop':null;
  return {available,indoor:indoor.length,yard:yard.length,rental:rental.length,
   text:`${available} in Bag · ${indoor.length} indoors · ${yard.length} in yard · ${rental.length} in rental.`+

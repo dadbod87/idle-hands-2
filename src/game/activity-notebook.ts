@@ -1,6 +1,7 @@
 import type {WorkshopState as CurrentWorkshopState} from './live-workshop.ts';
 type WorkshopState=LegacyWorkshopState|CurrentWorkshopState;
-import {RECIPES,type WorkshopState as LegacyWorkshopState} from './workshop.ts';
+import type {WorkshopState as LegacyWorkshopState} from './workshop.ts';
+import {RECIPES} from './live-workshop.ts';
 import {GARDEN_RULES} from './garden.ts';
 import {CARPENTRY_RULES} from './carpentry.ts';
 import {benchWork} from './crafting-view.ts';

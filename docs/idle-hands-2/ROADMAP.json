@@ -4434,6 +4434,23 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-living-town-water.md"],
       "progress_note": "Original main-town scenery with matched native view and bank checks."
+    },
+    {
+      "id": "IH2-231",
+      "title": "Preview an earned expedition keepsake from the Journal",
+      "status": "queued",
+      "owner_branch": "feat/journal-keepsake-preview",
+      "goal": "Make the connection between bringing a trophy home and showing it to a visitor easy to find.",
+      "depends_on": ["IH2-220", "IH2-230"],
+      "acceptance": [
+        "Open the existing keepsake preview with the earned item selected from a confirmed personal home.",
+        "Check desktop keyboard and narrow touch focus, free cancel, explicit confirmation, retry and the visitor view.",
+        "Preserve identity, ownership, arrival, display slots and server-side validation."
+      ],
+      "exclusions": [
+        "No new awards, purchases, automatic placement, travel or paid usage."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-journal-keepsake-preview.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

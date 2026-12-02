@@ -37,7 +37,7 @@ for(const [variant,name] of [
  const commands: Array<Record<string,unknown>> = [];
  let release!:()=>void;
  const held = new Promise<void>(resolve=>release=resolve);
- const desktop = await browser.newContext({viewport:{width:1440,height:900}});
+ const desktop = await browser.newContext({viewport:{width:1440,height:900},hasTouch:earnedGauge});
  const phone = await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
  const owner = await desktop.newPage(), guest = await phone.newPage();
  const errors:string[]= [];
@@ -52,7 +52,7 @@ for(const [variant,name] of [
    const plot = {id:'1',ownerId:'keepsake-owner',ownerName:'Rowan',level:1,placements:ownerState.placements,
     workroomPlacements:emptyWorkroom(),...(keepsake==='naturalist'?{keepsake}:keepsake?{wallDisplay:keepsake}:{})};
    return {
-    homeKeepsakes:true,...(earnedGauge?{homeKeepsakeChoices:true,...(isOwner?{collectorGaugeOwned:true}:{})}:{}),...(earnedWoodland?{homeKeepsakeChoices:true,...(isOwner?{outing:earnedWoodland}:{})}:{}),playerId:identity.id,name:identity.name,workshop:isOwner?ownerState:guestState,position,
+    homeKeepsakes:true,...(earnedGauge?{homeKeepsakeChoices:true,collectorGaugeOwned:true}:{}),...(earnedWoodland?{homeKeepsakeChoices:true,...(isOwner?{outing:earnedWoodland}:{})}:{}),playerId:identity.id,name:identity.name,workshop:isOwner?ownerState:guestState,position,
     plot:isOwner?plot:null,plots:[plot],quest:{contentVersion:1,awarded:[]},
     bridge:{contributed:0,target:3,restored:false},seasonKey:'2026-11-13',scores:[],serverTime:Date.now(),
    };
@@ -122,9 +122,38 @@ for(const [variant,name] of [
   await fixture(guest,false);
   await expect.poll(()=>visual(owner)).toBe(false);
   await expect.poll(()=>visual(guest)).toBe(false);
-  await arrange(owner);
-  await openFrame();
-  await owner.getByRole('button',{name:previewLabel}).click();
+  const openJournalPreview=async(touch=false)=>{
+   await owner.locator('#journal').click();
+   const preview=owner.getByRole('button',{name:'Preview '+shown.name+' on the wall'});
+   if(touch)await preview.tap();
+   else{await preview.focus();await owner.keyboard.press('Enter');}
+  };
+  if(earnedGauge){
+   await openJournalPreview();
+   const choice=owner.getByRole('combobox',{name:'Choose a keepsake'});
+   await expect(choice).toBeFocused();
+   await expect(choice).toHaveValue(variant);
+   await expect(owner.getByRole('img',{name:shown.name+' preview'})).toHaveAttribute('src',shown.art);
+   await owner.getByRole('button',{name:'Cancel preview'}).click();
+   await expect(owner.getByRole('button',{name:previewLabel})).toBeFocused();
+   expect(commands).toEqual([]);
+   await close(owner);
+   await owner.setViewportSize({width:320,height:640});
+   await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+   await openJournalPreview(true);
+   await expect(choice).toBeFocused();
+   await expect(choice).toBeInViewport();
+   await expect(choice).toHaveValue(variant);
+   expect(await owner.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+   mkdirSync(output,{recursive:true});
+   await owner.screenshot({path:output+'/journal-preview-phone.png'});
+   await owner.setViewportSize({width:1440,height:900});
+   await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  }else{
+   await arrange(owner);
+   await openFrame();
+   await owner.getByRole('button',{name:previewLabel}).click();
+  }
   const picker=owner.getByRole('combobox',{name:earnedGauge?'Choose a keepsake':'Choose a certificate'});
   if(earnedWoodland||earnedGauge){
    await expect(picker).toBeFocused();
@@ -136,6 +165,12 @@ for(const [variant,name] of [
    await expect(owner.getByRole('button',{name:'Display for visitors'})).toBeFocused();
   }
   expect(commands).toEqual([]);
+  if(earnedGauge){
+   await guest.locator('#journal').tap();
+   await expect(guest.locator('[data-collector-keepsake]')).toContainText('inside your own home');
+   await expect(guest.getByRole('button',{name:'Preview '+shown.name+' on the wall'})).toHaveCount(0);
+   await close(guest);
+  }
   await arrange(guest);
   await expect(guest.locator('[data-home-display=naturalist]')).toHaveCount(1);
   await expect(guest.locator('[data-home-display=naturalist]')).toBeHidden();
@@ -156,6 +191,14 @@ for(const [variant,name] of [
   await close(owner);
   await expect.poll(()=>visual(owner)).toBe(true);
   await owner.screenshot({path:output+'/desktop-hung.png'});
+  if(earnedGauge){
+   await openJournalPreview();
+   await expect(owner.locator('.home-keepsake summary')).toBeFocused();
+   await expect(owner.getByText('On display · '+shown.name)).toBeVisible();
+   await expect(owner.getByRole('button',{name:'Display for visitors'})).toBeHidden();
+   expect(commands).toHaveLength(2);
+   await close(owner);
+  }
 
   await guest.evaluate(()=>(window as any).__homeKeepsakeRefresh());
   await expect.poll(()=>visual(guest)).toBe(true);

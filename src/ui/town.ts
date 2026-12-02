@@ -143,10 +143,10 @@ export class TownUI {
   art.alt=alt;
   return art;
  }
- private keepsakeControl(snapshot:TownSnapshot,plot:TownPlot,saved:HomeChoices,refresh:()=>void){
+ private keepsakeControl(snapshot:TownSnapshot,plot:TownPlot,saved:HomeChoices,refresh:()=>void,requested?:HomeKeepsake){
   const fold=document.createElement('details');
   fold.className='home-keepsake';
-  fold.open=saved.keepsakeOpen;
+  fold.open=saved.keepsakeOpen||!!requested;
   fold.ontoggle=()=>{if(fold.isConnected)saved.keepsakeOpen=fold.open;};
   const label=document.createElement('summary');
   label.dataset.townFocus='wall-keepsake';
@@ -154,7 +154,9 @@ export class TownUI {
   fold.append(label);
   fold.dataset.displayRecord=this.displayRecord(plot);
   const contents=document.createElement('div');
-  const repaint=()=>contents.replaceChildren(this.keepsakeSlotControl(snapshot,plot,saved.keepsakeSlot??'entry',refresh));
+  const requestedSlot=requested&&HOME_DISPLAY_SLOTS.find(slot=>displayedHomeKeepsake(plot,slot)===requested);
+  if(requestedSlot)saved.keepsakeSlot=requestedSlot;
+  const repaint=(choice?:HomeKeepsake)=>contents.replaceChildren(this.keepsakeSlotControl(snapshot,plot,saved.keepsakeSlot??'entry',refresh,choice));
   if(plot.level===2){
    const label=document.createElement('label');label.className='keepsake-location';label.textContent='Display location';
    const slot=document.createElement('select');slot.id='keepsake-location-'+plot.id;label.htmlFor=slot.id;
@@ -167,13 +169,13 @@ export class TownUI {
    slot.onchange=()=>{saved.keepsakeSlot=slot.value==='workroom'?'workroom':'entry';repaint();};
    fold.append(label,slot);
   }else saved.keepsakeSlot='entry';
-  fold.append(contents);repaint();
+  fold.append(contents);repaint(requested);
   return fold;
  }
  private displayRecord(plot:TownPlot){
   return JSON.stringify([plot.level,displayedHomeKeepsake(plot),displayedHomeKeepsake(plot,'workroom')]);
  }
- private keepsakeSlotControl(snapshot:TownSnapshot,plot:TownPlot,slot:HomeDisplaySlot,refresh:()=>void){
+ private keepsakeSlotControl(snapshot:TownSnapshot,plot:TownPlot,slot:HomeDisplaySlot,refresh:()=>void,requested?:HomeKeepsake){
   const contents=document.createElement('div');
   const current=displayedHomeKeepsake(plot,slot);
   const otherSlot=slot==='entry'?'workroom':'entry';
@@ -199,7 +201,8 @@ export class TownUI {
    if(!current)contents.append(this.p(snapshot.homeKeepsakeChoices===true?'Finish three tree studies or both woodland repairs to earn a certificate.':'Record three tree studies to earn the Neighborhood Naturalist certificate.'));
    return contents;
   }
-  let choice=choices[0];
+  const requestedChoice=requested&&choices.includes(requested)?requested:undefined;
+  let choice=requestedChoice??choices[0];
   const room=document.createElement('img'),interior=homeInterior(plot.level,plot.planId);
   room.alt='';
   room.src=homeInteriorPath(interior);
@@ -227,7 +230,7 @@ export class TownUI {
   }
   const options=document.createElement('div');
   options.className='keepsake-preview-options';
-  options.hidden=true;
+  options.hidden=!requestedChoice;
   let picker:HTMLSelectElement|null=null;
   const preview=this.button(hasKeepsake?'Preview a keepsake':'Preview your certificate',()=>{
    preview.hidden=true;
@@ -235,6 +238,7 @@ export class TownUI {
    (picker??hang).focus();
   });
   preview.dataset.townFocus='preview-keepsake';
+  preview.hidden=!!requestedChoice;
   const hang=this.button('Display for visitors',()=>save(choice));
   const description=this.p('');
   description.id='keepsake-change-'+plot.id;
@@ -260,6 +264,7 @@ export class TownUI {
    label.textContent=hasKeepsake?'Choose a keepsake':'Choose a certificate';
    select.dataset.townFocus='choose-keepsake';
    select.replaceChildren(...choices.map(id=>new Option(HOME_KEEPSAKES[id].name+(id===other?' · on the other display':''),id)));
+   select.value=choice;
    select.onchange=()=>{
     const selected=choices.find(id=>id===select.value);
     if(!selected)return;
@@ -425,7 +430,14 @@ export class TownUI {
   const dialog=this.host.body.closest('dialog');
   if(dialog)dialog.scrollTop=scroll;
  }
- showPlots(plotId?:string){
+ previewOwnKeepsake(item:'collector-gauge'|'archive-chart'){
+  const snapshot=this.client.snapshot,plot=snapshot?.plot;
+  if(!snapshot||!plot||plot.ownerId!==snapshot.playerId||snapshot.homeKeepsakes!==true||
+     !snapshot.position.room.startsWith('home')||snapshot.position.homePlotId!==plot.id)return;
+  const earned=item==='collector-gauge'?snapshot.collectorGaugeOwned:snapshot.archiveChartOwned;
+  if(earned)this.showPlots(plot.id,item);
+ }
+ showPlots(plotId?:string,requested?:HomeKeepsake){
   const s=this.client.snapshot;if(!s){void this.showLogin();return;}
   if(s.housing&&!plotId){this.showHousing();return;}
   const selected=s.plots.find(p=>p.id===plotId),inside=!!selected&&s.position.room.startsWith('home')&&s.position.homePlotId===selected.id;
@@ -475,13 +487,23 @@ export class TownUI {
     section.addEventListener('focusin',event=>{if(this.homeKeyboard&&event.target instanceof HTMLElement)requestAnimationFrame(()=>this.revealHomeFocus(event.target as HTMLElement));});
     if(inThisHome){
      section.append(this.guestbookButton(s,plot));
-     const keepsakes=s.homeKeepsakes===true?this.keepsakeControl(s,plot,saved,rerender):null;
+     const keepsakes=s.homeKeepsakes===true?this.keepsakeControl(s,plot,saved,rerender,requested):null;
      if(keepsakes&&plot.level===2)section.append(keepsakes);
      section.append(controls);
      if(keepsakes&&plot.level!==2)section.append(keepsakes);
      const details=document.createElement('details');details.className='home-secondary';details.dataset.homeSecondary='';details.open=saved.details;
      const summary=document.createElement('summary');summary.dataset.townFocus='home-expansion';summary.textContent='House & expansion';details.append(summary,info);details.ontoggle=()=>{if(details.isConnected)saved.details=details.open;};
      section.append(details);
+     if(requested&&keepsakes){
+      const target=keepsakes.querySelector<HTMLElement>('.keepsake-preview-options:not([hidden]) [data-town-focus="choose-keepsake"]')??
+       keepsakes.querySelector<HTMLElement>('.keepsake-preview-options:not([hidden]) [data-town-focus="hang-keepsake"]')??
+       keepsakes.querySelector('summary');
+      if(target)requestAnimationFrame(()=>{
+       if(!target.isConnected)return;
+       target.focus({preventScroll:true});
+       this.revealHomeFocus(target);
+      });
+     }
     }else section.append(info,controls);
    }else if(!plot.ownerId){
     section.append(info);const claim=this.button(`Claim plot · ${PLOT_CLAIM_KITS} bridge kits`,()=>void this.action({kind:'claim-plot'},()=>this.showPlots(plotId)));claim.dataset.townClaim='new';claim.disabled=!!s.plot||s.workshop.bridgeKits<PLOT_CLAIM_KITS;section.append(this.purchaseFacts('claim',claim),claim);

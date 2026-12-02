@@ -1,3 +1,7 @@
+# December 2 — preview expedition keepsakes from the Journal
+
+The [Journal-to-home handoff](handoffs/2026-12-02-journal-keepsake-preview.md) records the new owner preview and the separate public confirmation. Start from `feat/journal-keepsake-preview`. The previously verified water build and hosted acceptance queue remain available.
+
 # December 2 — give the river and ponds distinct views
 
 Use `feat/living-town-water` for the integrated road, water and Lower Pumpworks review. The [water handoff](handoffs/2026-12-02-living-town-water.md) describes how to check the main river and both ponds. Keep the saved previews and databases stopped and accept hosted checks in their existing order.

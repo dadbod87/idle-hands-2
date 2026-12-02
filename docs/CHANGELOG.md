@@ -1,3 +1,7 @@
+# December 2 — preview an expedition keepsake on your wall
+
+The Collector’s gauge and Flooded Archive chart open the existing wall preview from their Journal cards inside your own home. Displaying a keepsake for visitors still requires confirmation.
+
 # December 2 — a river and two distinct ponds
 
 The Ledgerwick river has uneven banks, shallow edges and a current that runs downstream. The orchard pond has a clearer blue-green basin. Founders’ pond is a sheltered reed pool with lily pads and slower ripples. The water keeps its existing boundaries and can be viewed with reduced motion.

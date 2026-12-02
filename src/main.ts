@@ -875,17 +875,33 @@ const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?ope
   ()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('pumpworks',FORGE_STOP.id),
   isLowerRoom(session.room));
  mossbank.journal(body);
- for(const {owned,item,marker,note} of [
-  {owned:town?.snapshot?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},
-  {owned:town?.snapshot?.archiveChartOwned,item:ARCHIVE_CHART,marker:'archiveKeepsake',note:'Recovered from the Flooded Archive.'},
- ]){
+ const awardOwner=town?.snapshot;
+ const atOwnDisplay=!!awardOwner?.plot&&awardOwner.plot.ownerId===awardOwner.playerId&&
+  awardOwner.homeKeepsakes===true&&session.room.startsWith('home')&&homePlotId===awardOwner.plot.id;
+ for(const {id,owned,item,marker,note} of [
+  {id:'collector-gauge',owned:awardOwner?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},
+  {id:'archive-chart',owned:awardOwner?.archiveChartOwned,item:ARCHIVE_CHART,marker:'archiveKeepsake',note:'Recovered from the Flooded Archive.'},
+ ] as const){
   if(!owned)continue;
   const reward=document.createElement('section');
   reward.className='depths-journal';
   reward.dataset[marker]='';
   const heading=document.createElement('h3');heading.textContent=item.name;
   const art=document.createElement('img');art.src=item.art;art.alt=item.alt;
-  reward.append(art,heading,paragraph(note+' Display it using Keepsake display inside your home.'));
+  reward.append(art,heading,paragraph(atOwnDisplay?note:note+' Display it from the Journal inside your own home.'));
+  if(atOwnDisplay){
+   const preview=document.createElement('button');
+   preview.type='button';
+   preview.className='destination';
+   preview.textContent='Preview on the wall';
+   preview.setAttribute('aria-label','Preview '+item.name+' on the wall');
+   preview.onclick=()=>{
+    if(town?.snapshot?.playerId!==awardOwner.playerId||homePlotId!==awardOwner.plot?.id||!session.room.startsWith('home'))return;
+    if(town?.retryAvailable){showPendingRequest();return;}
+    townUI?.previewOwnKeepsake(id);
+   };
+   reward.append(preview);
+  }
   body.append(reward);
  }
  const inDepths=isLowerRoom(session.room);

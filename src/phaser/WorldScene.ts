@@ -17,7 +17,7 @@ import {BOW_DRAW_SECONDS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,type BowDraw,t
 import type {MossbankSurvey} from '../game/mossbank.ts';
 import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperOpen,type FieldImpact,type HopperMotion} from '../game/pumpworks-chase.ts';
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD,MOSSBANK_STOPS,MOSSBANK_TREES} from '../game/mossbank-room.ts';
-import {FORGE_STOP,HOPPER_FEET,PRACTICE_BELL,PUMPWORKS_DOOR} from '../game/pumpworks-room.ts';
+import {FORGE_STOP,HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR} from '../game/pumpworks-room.ts';
 import {HOPPER_HEALTH,type PumpworksState} from '../game/pumpworks.ts';
 import {activeWave,waveRoom} from '../game/town-wave.ts';
 import {INKWOOD_HOOD,CLERK_CAP,type EarnedHeadwear} from '../game/earned-headwear.ts';
@@ -642,6 +642,7 @@ export class WorldScene extends Phaser.Scene {
   private hopperWarning?:Phaser.GameObjects.Graphics;
   private combatInk?:Phaser.GameObjects.Graphics;
   private hopperName?:Phaser.GameObjects.Text;
+  private lostPropertySign?:Phaser.GameObjects.Text;
   private soundingRod?:Phaser.GameObjects.Image;
   private fieldBow?:Phaser.GameObjects.Image;
   private fieldStaff?:Phaser.GameObjects.Image;
@@ -1100,7 +1101,7 @@ export class WorldScene extends Phaser.Scene {
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
-    this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;
+    this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
     this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;
     this.decorationKey='';
     this.decorationViews=[];
@@ -1406,7 +1407,27 @@ export class WorldScene extends Phaser.Scene {
       const bellX=(PRACTICE_BELL.x+.5)*TILE,bellY=(PRACTICE_BELL.y+.5)*TILE;
       this.add.image(bellX,bellY,'pumpworks-practice-bell').setOrigin(.5,.95).setDepth(bellY);
       label(PRACTICE_BELL.x+.5,PRACTICE_BELL.y+.9,'Practice bell').setDepth(bellY+1);
-      station(16.6,13.1,68,37,0x806e51,'Lost property');
+      // Mark the turn on the floor, then mount the sign above the shelf so
+      // the resident and the sign stay readable together at inspection range.
+      const shelfX=(LOST_PROPERTY_SHELF.point.x+.5)*TILE,shelfY=(LOST_PROPERTY_SHELF.point.y-.2)*TILE;
+      const shelf=this.add.graphics().setPosition(shelfX,shelfY).setDepth(shelfY);
+      shelf.fillStyle(0x35453a,.24).fillEllipse(0,0,77,10);
+      shelf.fillStyle(0x494e41).fillRoundedRect(-36,-42,72,42,3);
+      shelf.fillStyle(0x8b7353).fillRect(-31,-37,62,32);
+      shelf.fillStyle(0xb69663).fillRect(-31,-37,62,5).fillRect(-32,-8,64,6);
+      for(const x of [-18,0,18]){
+        shelf.lineStyle(3,0xc8a968).lineBetween(x,-27,x,-17).lineBetween(x,-17,x+4,-14);
+        shelf.fillStyle(0xe2c07b).fillCircle(x,-27,2);
+      }
+      this.lostPropertySign=label(shelfX/TILE,(shelfY-62)/TILE,'Lost property').setFontSize(12).setDepth(shelfY+1);
+      const arrows=this.add.graphics().setDepth(1);
+      for(const [x,y,dx,dy] of [[413,425,0,1],[462,456,1,0]]){
+        for(const [width,color] of [[6,0x64563f],[2,0xefd5a1]]){
+          arrows.lineStyle(width,color,.84).lineBetween(x-dx*8,y-dy*8,x+dx*8,y+dy*8)
+            .lineBetween(x+dx*8,y+dy*8,x+dx*2-dy*5,y+dy*2+dx*5)
+            .lineBetween(x+dx*8,y+dy*8,x+dx*2+dy*5,y+dy*2-dx*5);
+        }
+      }
       station(21.7,5.95,83,36,0x9a7959,'Inspection desk');
       label(4.25,17.05,'Willow meadow ↓');
       const hx=(HOPPER_FEET.x+.5)*TILE,hy=(HOPPER_FEET.y+.5)*TILE;
@@ -1662,6 +1683,9 @@ export class WorldScene extends Phaser.Scene {
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
+    lostPropertySign:this.lostPropertySign&&this.actor?{
+      sign:this.lostPropertySign.getBounds(),resident:this.actor.getBounds(),
+    }:null,
     fieldArmorArt:this.fieldVest?.visible===true?this.fieldVest.texture.key:null,
     fieldArmorWearArt:this.vestWear?.visible===true?this.vestWearKey:null,
     peerArmor:[...this.residentViews].flatMap(([id,view])=>view.armor?.visible?[{id,texture:view.armor.texture.key}]:[]),

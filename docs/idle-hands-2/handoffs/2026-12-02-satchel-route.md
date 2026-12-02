@@ -11,3 +11,7 @@ Recovery should let a player get back to exploring without guessing which side o
 ## Verification
 
 The domain exercise follows the planned path from the dry entrance, mid-bridge and lower walkway. Each simulated position stays outside the hopper’s chamber, and an unsafe or blocked starting position yields no route. The connected phone-browser case uses a fictional resident with a lost satchel. It stops and resumes a walk, checks that arrival kept Health and the packed oatcake, then picks the satchel up through the normal server command and verifies it after reload. The extended fixture deadline only accommodates other browser cases advancing the fixture’s clock. Saved previews and databases stay stopped.
+
+## Shelf art and wayfinding
+
+Terra 6.1 reviewed the original connected phone capture and found that the resident covered part of the shelf’s name. The field-sign candidate puts the name above the rack, adds brass hooks and paints two small arrows where the route turns south and east. The resident’s illustrated bounds clear the label by 7.9 world pixels at the shelf. Terra reviewed compiled desktop, narrow and short captures with a fictional browser-only local save. The visible arrows, shelf, sign and Inspect action read together. A physical handset playtest remains open.

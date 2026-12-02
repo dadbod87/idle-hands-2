@@ -4,7 +4,7 @@ import type {Point} from '../src/game/world.ts';
 
 type Pilot={
  sharedField():SharedFieldView|null;
- metrics():{visual:{camera:{zoom:number}}};
+ metrics():{visual:{camera:{zoom:number};lostPropertySign:{sign:{y:number;height:number};resident:{y:number}}|null}};
  snapshot():{room:string;nearby:string|null;position:Point;walking:boolean};
 };
 const view=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedField());
@@ -140,7 +140,13 @@ test('One satchel route reaches the upper shelf without waking the hopper',async
   expect(arrived?.state.health).toBe(8);
   expect(arrived?.state.fight).toBeNull();
   expect(arrived?.state.satchel).toBe('at-pump');
+  const sign=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.lostPropertySign);
+  await expect.poll(async()=>{const marks=await sign();return marks?marks.resident.y-marks.sign.y-marks.sign.height:0;}).toBeGreaterThan(3);
   await page.screenshot({path:info.outputPath('phone-satchel-shelf-arrival.png')});
+  await page.setViewportSize({width:1440,height:900});
+  await expect(inspect).toBeInViewport({ratio:.99});
+  await page.screenshot({path:info.outputPath('desktop-satchel-shelf-arrival.png')});
+  await page.setViewportSize({width:320,height:640});
   await inspect.tap();
   await button('Recover your field satchel').tap();
   await expect.poll(async()=>(await view(page))?.state.satchel).toBe('carried');

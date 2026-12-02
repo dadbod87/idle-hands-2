@@ -169,3 +169,7 @@ Reuses all18original112silhouette SVGs and6exact existinglegacyfacades without c
 ## IH2-116 matched housing candidate
 
 Six original code-authored256×336house SVGs match frozen v1body sizes and shared128,304door feet, preserve the194accepted originals exactly and add bounded window lighting/chimney anchors. Do not replace or redraw legacy facades. Yard items remain0.6tile/nonblocking and render above boundary fences; street construction markers add no collision or authority. Expanded choices currently share one connected eight-nook room; future interior themes/conveniences must be honestly labelled. Terra V3actual-game native captures show no sampled visual blocker; source/CI/actual preview acceptance remains separate in116report.
+
+## December 2 — Upper Pumpworks lost property
+
+The lost-property shelf has three brass hooks, a sign fixed to the wall above the resident’s head and two small painted arrows on the lower route. These use the existing location and illustrated material palette. The sign stays with the shelf as the camera follows the resident. The floor marks are visual guidance and do not change navigation geometry or hand the player a reward. Compiled browser captures keep the label clear at 320 × 640, 844 × 390 and 1440 × 900. The narrow camera crops some of the bridge and hopper while the shelf, arrows and Inspect action remain visible.

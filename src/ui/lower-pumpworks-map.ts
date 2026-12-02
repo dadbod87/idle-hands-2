@@ -71,6 +71,7 @@ export function lowerPumpworksMap(
       else if(stop.id==='depths-exit')status='Exit to the survey locker';
       else if(stop.id==='depths-bench')status='Restore Health and Mana';
       else if(stop.id==='depths-archive')status='Pass west for the stairs';
+      else if(stop.id==='depths-stairs-down')status='Walk around uncleared chambers';
       else if(stop.id===COLLECTOR_BELL.id)status=next?.collectorClaim?'Optional rematch':'Unlocks after your trophy';
       else if(stop.id===COLLECTOR_SALVAGE_TRAY.id)status=next?.rematchSalvage?.ready?'1 Scrap ready':next?.collectorClaim?'Earned in rematches':'Unlocks after your trophy';
       else if(award)status=!next?'Checking chest…':next[award.field]?'Collected':award.guard&&!next[award.guard]?

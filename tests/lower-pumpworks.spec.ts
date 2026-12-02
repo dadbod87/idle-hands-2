@@ -694,7 +694,7 @@ test('A pending rematch salvage part has a direct touch pickup and a saved coold
 });
 
 test('Dungeon first aid persists across reload and guides the resident back to the hatch',async({browser},info)=>{
- test.setTimeout(105000);
+ test.setTimeout(135000);
  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
  const page=await context.newPage();
  const practice='http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear';
@@ -779,5 +779,20 @@ test('Dungeon first aid persists across reload and guides the resident back to t
   await enter.press('Enter');
   await expect(location).toHaveAttribute('data-room','pumpworks-depths');
   await expect.poll(async()=>(await view(page))?.progress.health).toBe(8);
+  await page.setViewportSize({width:320,height:640});
+  await button('Places').tap();
+  const sluice=button('Walk to Lower sluice');
+  await expect(sluice).toHaveAccessibleDescription('Walk around uncleared chambers');
+  await sluice.tap();
+  const descend=button('Descend to the lower sluice');
+  await expect(descend).toBeEnabled({timeout:28000});
+  const restored=(await view(page))!;
+  expect(restored.progress.health).toBe(8);
+  expect(restored.progress.miteCleared).toBe(false);
+  expect(restored.progress.crawlerCleared).toBe(false);
+  expect(restored.enemy).toBeNull();
+  await page.screenshot({path:info.outputPath('phone-guided-sluice-stairs.png')});
+  await descend.tap();
+  await expect(location).toHaveAttribute('data-room','pumpworks-sluice');
  }finally{await context.close();}
 });

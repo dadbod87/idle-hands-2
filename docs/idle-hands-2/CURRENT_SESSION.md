@@ -1,3 +1,7 @@
+# December 2 — safe stair route and field recovery
+
+Use `feat/pumpworks-sluice-route` for the combined recovery, shelf signs and lower-stairs candidate. See the [sluice handoff](handoffs/2026-12-02-lower-sluice.md) for the planned walk around active encounters. Use the full local suite on the exact revision. Keep both saved previews and databases stopped, preserve the existing PR queue and batch future hosted checks.
+
 # December 2 — shelf signs and lower bridge turn
 
 Use `feat/pumpworks-field-signs` for the combined recovery and wayfinding candidate. The [satchel handoff](handoffs/2026-12-02-satchel-route.md) records the route, raised sign and original arrows. Check the exact connected result after the preceding integrated local run. Preserve the required hosted gates and keep saved services stopped.

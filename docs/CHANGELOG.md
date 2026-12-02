@@ -1,3 +1,7 @@
+# December 2 — clearer routes through the Pumpworks
+
+After recovering, walk to the workshop door from the first-aid panel. The Journal leads to the lower hatch or to lost property when your field satchel is waiting. The shelf has a raised label and painted turn arrows. Follow the Route card to the lower stairs without waking an uncleared encounter. Inspect, pick up or descend when you arrive. [Expedition handoff](idle-hands-2/handoffs/2026-12-02-lower-sluice.md)
+
 # November 30 — reuse the engine after updates
 
 Ordinary game updates can reuse the unchanged Phaser engine in the browser cache. Room artwork still loads as players reach it.

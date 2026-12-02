@@ -22,6 +22,7 @@ import {MOSSBANK_KEY,mossbankFromAwards,readMossbank,type SurveyPlace} from './g
 import {createMossbank} from './ui/mossbank.ts';
 import {FORGE_STOP,LOST_PROPERTY_SHELF,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
 import {satchelShelfPath} from './game/pumpworks-satchel-route.ts';
+import {routeToLowerSluice} from './game/lower-sluice-route.ts';
 import {equippedArmor,readPumpworks,satchelExpired,type PumpworksPlace} from './game/pumpworks.ts';
 import {LODGING_BEDSIDE} from './game/lodging.ts';
 import {createPumpworks} from './ui/pumpworks.ts';
@@ -974,6 +975,10 @@ function walkToPlace(stop:Stop,path?:readonly Point[]){
  const owner=town?.snapshot?.playerId??'local',room=session.room;
  // Interaction ranges overlap: arrival must agree with the Inspect target.
  if(session.nearby()?.id===stop.id&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.25){placeArrival(stop);return;}
+ if(session.room==='pumpworks-depths'&&stop.id==='depths-stairs-down'){
+  path=routeToLowerSluice(session.position,stop.point,town?.depthsView?.progress);
+  if(!path.length){feedback.textContent='Move out of the chamber to find a clear route to the lower stairs.';return;}
+ }
  if(!(path?session.walkPath(path):session.walk(stop.point))){feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
  placeWalk={room,stopId:stop.id,owner};feedback.textContent='Walking to '+stop.name+'.';
 }

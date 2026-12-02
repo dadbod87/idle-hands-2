@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Field Collection · Idle Hands 2</title>
+ <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+ <header>
+  <p class="stamp">Idle Hands 2 · Collection study</p>
+  <h1>Worth bringing home</h1>
+  <p>Try three ways to earn something you’d put on the mantel.</p>
+ </header>
+ <p class="fixture">Playtest only. Rewards in this page reset when you leave.</p>
+ <div class="routes">
+  <article>
+   <div class="object dial" aria-hidden="true"><i></i></div>
+   <p class="sticker rare">Rare</p>
+   <h2>Blue Enamel Dial</h2>
+   <p>Beat the Collector again. The dial may drop on a win. Every eligible win also makes progress toward claiming one.</p>
+   <p id="mark-label">Recovery notes <strong id="mark-total">0 of 5</strong></p>
+   <progress id="marks" value="0" max="5" aria-labelledby="mark-label"></progress>
+   <div class="controls"><button id="win">Try an eligible win</button><button id="recover" hidden>Claim recovered dial</button></div>
+   <p class="receipt" id="battle-receipt" role="status"></p>
+  </article>
+  <article>
+   <div class="object lantern" aria-hidden="true"><i></i></div>
+   <p class="sticker rare">Rare</p>
+   <h2>Night Shift Lantern</h2>
+   <p>Complete a Forge order for a midnight-blue lantern. For once, the night shift comes with its own light.</p>
+   <div class="controls"><button id="craft">Complete sample Forge order</button></div>
+   <p class="receipt" id="forge-receipt" role="status"></p>
+  </article>
+  <article>
+   <div class="object pin" aria-hidden="true"><i></i></div>
+   <p class="sticker uncommon">Uncommon</p>
+   <h2>Waterline Pin</h2>
+   <p>Finish the Riverwalk survey. The town insists the pin is waterproof, which feels like bait.</p>
+   <div class="controls"><button id="quest">Complete sample survey</button></div>
+   <p class="receipt" id="quest-receipt" role="status"></p>
+  </article>
+ </div>
+ <aside aria-labelledby="collection-title"><h2 id="collection-title">Collected</h2><ul id="collection"><li>Your finds will appear here.</li></ul></aside>
+</main>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

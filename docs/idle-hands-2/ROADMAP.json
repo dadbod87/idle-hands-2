@@ -4554,6 +4554,27 @@
       ],
       "exclusions": ["No new drop rates, grants, required items, transactions or changes to combat stats."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-item-rarity.md"]
+    },
+    {
+      "id": "IH2-241",
+      "title": "Rehearse monster, quest and crafted collection rewards",
+      "status": "queued",
+      "owner_branch": "design/collector-reward-routes",
+      "goal": "Make lucky drops exciting while keeping useful solo and crafting routes predictable.",
+      "depends_on": [
+        "IH2-240"
+      ],
+      "acceptance": [
+        "Play through a lucky dial drop and a full recovery streak on desktop and phone.",
+        "Show that a Forge order can be Rare and that the Riverwalk quest has its own item.",
+        "Confirm repeated claims and retries neither duplicate nor replace awards."
+      ],
+      "exclusions": [
+        "Study only. No shared state, production timers, drop rate changes or live item grants."
+      ],
+      "evidence": [
+        "docs/idle-hands-2/handoffs/2026-12-02-collector-reward-routes.md"
+      ]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

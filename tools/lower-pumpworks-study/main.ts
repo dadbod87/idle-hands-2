@@ -60,7 +60,8 @@ if(drillEnabled){
   }
   const route=routeTo('pumpworks',feet,target.point,DUNGEON.upper.world);
   if(!route.length)return;
-  path=route;drillDestination=site;keys.clear();note('Walking to '+target.name.toLowerCase()+'.');canvas.focus({preventScroll:true});
+  path=route;drillDestination=site;keys.clear();note('Walking to '+target.name.toLowerCase()+'.');
+  canvas.focus({preventScroll:true});canvas.scrollIntoView({block:'nearest'});
  };
  drillExpire.onclick=()=>{
   if(!drill||activePouch()!=='stores')return;

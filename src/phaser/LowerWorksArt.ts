@@ -13,6 +13,7 @@ const waterLights={
   'pumpworks-depths':[{x:41.3,y:21.8},{x:46.8,y:27.6},{x:48.9,y:20.1},{x:50.9,y:25.8},{x:48.5,y:12.2}],
   'pumpworks-sluice':[{x:11.8,y:11.5},{x:14.7,y:16.2},{x:21.5,y:9.4},{x:23,y:18.5}],
 } satisfies Record<LowerRoom,readonly Point[]>;
+type MitePose='still'|'scuttle-left'|'scuttle-right'|'coiled'|'open';
 type ChestAppearance='closed'|'locked'|'open';
 type FoeArt={ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;appearance?:string};
 
@@ -39,6 +40,10 @@ export class LowerWorksArt {
   private readonly foes=new Map<LowerEnemyId,FoeArt>();
   private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;appearance:ChestAppearance|null}>=[];
   private lastView:LowerView|null=null;
+  private lastReducedMotion=false;
+  private mitePose:MitePose|null=null;
+  private miteFoot:Point|null=null;
+  private miteDistance=0;
   private bellLabel?:Phaser.GameObjects.Text;
   private tray?:{label:Phaser.GameObjects.Text;part:Phaser.GameObjects.Graphics};
   constructor(private readonly scene:Phaser.Scene, private readonly room:LowerRoom){
@@ -302,16 +307,25 @@ export class LowerWorksArt {
       }
     }
   }
-  private drawMite(art:FoeArt,feet:Point,engaged:boolean,opening:boolean){
+  miteAppearance(){return this.mitePose;}
+  private drawMite(art:FoeArt,feet:Point,engaged:boolean,pose:MitePose){
     const x=pixel(feet.x),y=pixel(feet.y);
     const ink=art.ink.clear().setDepth(y);
-    ink.fillStyle(outline,.30).fillEllipse(x,y+1,44,14);
+    const crouch=pose==='coiled',open=pose==='open';
+    const carry=crouch?4:open?-3:0;
+    const gait=pose==='scuttle-left'?-1:pose==='scuttle-right'?1:0;
+    ink.fillStyle(outline,.30).fillEllipse(x,y+1,crouch?47:44,14);
     ink.lineStyle(4,outline,1);
-    for(const side of [-1,1])for(let leg=0;leg<3;leg++)ink.lineBetween(x+side*12,y-12+leg*4,x+side*(23-leg),y-9+leg*5);
-    ink.fillStyle(outline,1).fillEllipse(x,y-14,39,24);
-    ink.fillStyle(opening?0xd4ae66:0x738e64,1).fillEllipse(x,y-15,32,18);
-    ink.fillStyle(0xe5d894,1).fillCircle(x-6,y-11,4).fillCircle(x+6,y-11,4);
-    ink.fillStyle(outline,1).fillCircle(x-6,y-10,1.6).fillCircle(x+6,y-10,1.6);
+    for(const side of [-1,1])for(let leg=0;leg<3;leg++){
+      const lift=gait*(leg===1?-1:1)*side;
+      const reach=23-leg+(crouch&&leg===0?5:0)+(open?2:0);
+      ink.lineBetween(x+side*12,y-12+leg*4+carry,x+side*reach,y-9+leg*5+lift*3);
+    }
+    ink.fillStyle(outline,1).fillEllipse(x,y-14+carry,crouch?43:39,crouch?20:24);
+    ink.fillStyle(open?0xe5bb78:0x738e64,1).fillEllipse(x,y-15+carry,crouch?35:32,crouch?15:18);
+    if(open)ink.lineStyle(1.5,0x805e3c,1).lineBetween(x-8,y-22,x+8,y-22);
+    ink.fillStyle(0xe5d894,1).fillCircle(x-6,y-11+carry,4).fillCircle(x+6,y-11+carry,4);
+    ink.fillStyle(outline,1).fillCircle(x-6,y-10+carry,1.6).fillCircle(x+6,y-10+carry,1.6);
     art.label.setPosition(x,y+9).setDepth(y+10).setVisible(!engaged);
   }
   private drawCrawler(art:FoeArt,feet:Point,engaged:boolean,opening:boolean){
@@ -343,7 +357,7 @@ export class LowerWorksArt {
     ink.fillStyle(0xedd18e,1).fillCircle(x+9,y-80,3);
     art.label.setPosition(x,y+11).setDepth(y+13).setVisible(!engaged);
   }
-  paint(view:LowerView|null,feet:Point){
+  paint(view:LowerView|null,feet:Point,reduced:boolean){
     const current=view?.room===this.room?view:null;
     const warded=!!current?.wardUntil&&current.wardUntil>current.serverAt;
     this.ward.setVisible(warded);
@@ -360,10 +374,20 @@ export class LowerWorksArt {
       if(this.tray.label.text!==label)this.tray.label.setText(label);
       this.positionLandmarkLabel(this.tray.label,SALVAGE_TRAY_ART,feet,12);
     }
-    if(current===this.lastView)return;
+    if(current===this.lastView&&reduced===this.lastReducedMotion)return;
     this.lastView=current;
+    this.lastReducedMotion=reduced;
     const cue=this.cue.clear();
     const engaged=current?.enemy;
+    const chasingMite=engaged?.id==='mite'&&engaged.phase==='chase'&&!reduced;
+    if(chasingMite){
+      if(this.miteFoot)this.miteDistance+=distance(this.miteFoot,engaged.position);
+      this.miteFoot=engaged.position;
+    }else{
+      this.miteFoot=null;
+      this.miteDistance=0;
+    }
+    this.mitePose=null;
     for(const [id,art] of this.foes){
       const challenge=current?.collectorChallenge?.status;
       const show=!!current&&(!current.progress[clearedField(id)]||id==='collector'&&(challenge==='armed'||challenge==='fighting'));
@@ -372,10 +396,13 @@ export class LowerWorksArt {
       const active=engaged?.id===id?engaged:null;
       const origin=active?.position??LOWER_ENEMIES[id].origin;
       const opening=active?.phase==='opening'&&!current?.collectorCounterUsed;
-      const appearance=[origin.x,origin.y,!!active,opening].join(':');
+      const mitePose:MitePose=active?.phase==='windup'?'coiled':opening?'open':
+        chasingMite&&this.miteDistance>0?(Math.floor(this.miteDistance/.21)%2?'scuttle-right':'scuttle-left'):'still';
+      if(id==='mite')this.mitePose=mitePose;
+      const appearance=[origin.x,origin.y,!!active,id==='mite'?mitePose:opening].join(':');
       if(art.appearance===appearance){art.label.setVisible(!active);continue;}
       art.appearance=appearance;
-      if(id==='mite')this.drawMite(art,origin,!!active,opening);
+      if(id==='mite')this.drawMite(art,origin,!!active,mitePose);
       else if(id==='crawler')this.drawCrawler(art,origin,!!active,opening);
       else this.drawCollector(art,origin,!!active,opening);
     }

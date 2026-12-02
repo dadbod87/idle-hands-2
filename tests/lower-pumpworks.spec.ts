@@ -17,12 +17,14 @@ type Pilot={
     depthsChestLabels:{text:string;appearance:'closed'|'locked'|'open'|null;bounds:{x:number;y:number;width:number;height:number}}[];
     depthsChestReward:{kind:string|null;visible:boolean}|null;
     depthsBraceActive:boolean;
+    depthsMitePose:string|null;
     depthsWaterLight:number|null;
   }};
 };
 const read=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.snapshot());
 const view=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths());
 const chestLabels=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsChestLabels);
+const mitePose=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsMitePose);
 const braceActive=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsBraceActive);
 const chestReward=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsChestReward);
 
@@ -124,9 +126,12 @@ for(const device of [
 
       // Use Places to get near the gallery and use ordinary world tap for the encounter.
       await go('depths-gallery');
-      await move({x:miteOrigin.x-3.1,y:miteOrigin.y+.25});
+      await move({x:miteOrigin.x-4.4,y:miteOrigin.y+.25});
+      await expect.poll(()=>mitePose(page),{timeout:8000,intervals:[25]}).toMatch(/^scuttle-/);
+      await screenshot('mite-chase');
       await expect.poll(async()=>(await view(page))?.enemy?.phase,{timeout:16000,intervals:[40]}).toBe('windup');
       const warning=(await view(page))!.enemy!;
+      await expect.poll(()=>mitePose(page),{intervals:[25]}).toBe('coiled');
       await screenshot('mite-warning');
       if(device.touch){
         await page.setViewportSize({width:844,height:390});
@@ -138,7 +143,7 @@ for(const device of [
       await expect(button('Brace')).toHaveAttribute('aria-pressed','false');
       expect(await braceActive(page)).toBe(false);
       const started=performance.now();
-      let sawBrace=false;
+      let sawBrace=false,sawOpening=false;
       while(!(await view(page))?.progress.miteCleared&&performance.now()-started<17000){
         const next=await view(page);
         if(next?.enemy?.phase==='windup'&&!next.braced){
@@ -149,11 +154,16 @@ for(const device of [
           await screenshot('brace');
         }
         if(next?.enemy?.phase==='opening'&&await button('Strike').isEnabled()){
+          if(!sawOpening&&await mitePose(page)==='open'){
+            sawOpening=true;
+            await screenshot('mite-opening');
+          }
           if(device.touch)await act('Strike');else await page.keyboard.press('Space');
         }
         await page.waitForTimeout(70);
       }
       expect(sawBrace).toBe(true);
+      expect(sawOpening).toBe(true);
       await expect(button('Brace')).toHaveAttribute('aria-pressed','false');
       await expect.poll(()=>braceActive(page)).toBe(false);
       expect(warning.warning?.kind).toBe('lunge');

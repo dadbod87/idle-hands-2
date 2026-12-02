@@ -1707,6 +1707,7 @@ export class WorldScene extends Phaser.Scene {
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
     depthsChestReward:this.depthsArt?.chestReward()??null,
     depthsBraceActive:this.depthsArt?.braceActive()??false,
+    depthsMitePose:this.depthsArt?.miteAppearance()??null,
     depthsWaterLight:this.depthsArt?.waterLightState()??null,
     lostPropertySign:this.lostPropertySign&&this.actor?{
       sign:this.lostPropertySign.getBounds(),resident:this.actor.getBounds(),
@@ -1937,7 +1938,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.room==='pumpworks')this.paintPumpworks();
     if(this.depthsArt){
       const view=this.depthsView?.()??null;
-      this.depthsArt.paint(view,this.session.position);
+      this.depthsArt.paint(view,this.session.position,this.reducedMotion.matches);
       this.depthsArt.paintChestReward(this.reducedMotion.matches);
       this.depthsArt.paintWaterLight(time,this.reducedMotion.matches);
       this.soundingRod?.setVisible(view?.weapon==='rod');

@@ -158,7 +158,8 @@ test('craft and place a two-person bench with its own art at phone size',async({
   await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
   await page.screenshot({path:info.outputPath('desktop-two-person-bench.png')});
   await page.reload();
-  await expect.poll(async()=>(await state(page))?.owned[BENCH_ID]).toBe(1);
+  await expect.poll(()=>page.evaluate(()=>!!(window as any).__pilot?.metrics().ready)).toBe(true);
+  await expect.poll(async()=>(await state(page)).owned[BENCH_ID]).toBe(1);
   await expect.poll(async()=>(await state(page))?.placements['south-middle']).toBe(BENCH_ID);
  }finally{await context.close();}
 });

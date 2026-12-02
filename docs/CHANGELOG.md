@@ -1,3 +1,7 @@
+# December 2 — follow the stairs trail
+
+The stairs trail crosses Stores and the west passage. The Route card shows the same trail and identifies the current chamber. [Wayfinding handoff](idle-hands-2/handoffs/2026-12-02-pumpworks-wayfinding.md)
+
 # December 2 — see a chest open
 
 A freshly claimed Lower Pumpworks chest gives a brief glint above its raised lid. Previously opened chests stay empty, and reduced motion keeps the same still result.

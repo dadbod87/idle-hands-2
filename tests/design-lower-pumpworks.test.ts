@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {canStand,clearSegment,routeTo,type Point} from '../src/game/world.ts';
 import {LOWER_ENEMIES,insideTerritory} from '../src/game/lower-pumpworks.ts';
-import {LOWER_ROOMS,LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
+import {LOWER_ROOMS,LOWER_WORLDS,SLUICE_WAYMARKS} from '../src/game/lower-pumpworks-room.ts';
 import {routeToLowerSluice} from '../src/game/lower-sluice-route.ts';
 import {DUNGEON,LANDING_RETURN,LOWER_START,START,type Floor} from '../tools/lower-pumpworks-study/plan.ts';
 
@@ -48,6 +48,7 @@ test('The guided stairs route passes south of both active upper-floor encounters
  const room=LOWER_ROOMS[0],world=LOWER_WORLDS[room];
  const at=(id:string)=>world.stops.find(stop=>stop.id===id)!.point;
  const stairs=at('depths-stairs-down');
+ assert.deepEqual(SLUICE_WAYMARKS,[START,...routeToLowerSluice(START,stairs,undefined)]);
  for(const start of [START,at('depths-bench'),at('depths-tool-chest'),at('depths-archive')]){
   const path=routeToLowerSluice(start,stairs,undefined);
   assert.ok(path.length);

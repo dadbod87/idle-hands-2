@@ -1,14 +1,20 @@
 import {LOWER_LOOT, type LowerProgress} from '../game/lower-pumpworks.ts';
-import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, lowerAreaAt, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, SLUICE_WAYMARKS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import type {Point, Stop} from '../game/world.ts';
 import './lower-pumpworks-map.css';
 
 const routeOrder={
-  'pumpworks-depths':['depths-exit','depths-bench',LIFT_TOP_ID,'depths-tool-chest','depths-gallery','depths-stairs-down','depths-archive','depths-archive-chest'],
+  'pumpworks-depths':['depths-stairs-down','depths-bench','depths-exit',LIFT_TOP_ID,'depths-tool-chest','depths-gallery','depths-archive','depths-archive-chest'],
   'pumpworks-sluice':['depths-stairs-up',LIFT_BOTTOM_ID,'depths-kiln-chest','depths-spillway',COLLECTOR_SALVAGE_TRAY.id,COLLECTOR_BELL.id,'depths-collector-chest'],
 } satisfies Record<LowerRoom,readonly string[]>;
 const floorInk={safe:'#d7bc7c',work:'#aaa274',water:'#72978b',danger:'#b57d62'};
 const svgNamespace='http://www.w3.org/2000/svg';
+
+function dashedTrail(map:SVGElement,points:readonly Point[]){
+  const d='M'+points.map(({x,y})=>x+' '+y).join(' L');
+  paint(map,'path',{d,fill:'none',stroke:'#253831','stroke-width':.9});
+  paint(map,'path',{d,fill:'none',stroke:'#fff0bc','stroke-width':.46,'stroke-dasharray':'1.15 .7'});
+}
 
 function paint(parent:SVGElement,name:string,attributes:Record<string,string|number>,label?:string){
   const part=document.createElementNS(svgNamespace,name);
@@ -31,15 +37,26 @@ export function lowerPumpworksMap(
   map.setAttribute('viewBox','2 1 '+(world.width-4)+' '+(world.height-2));
   map.setAttribute('aria-hidden','true');
   const caption=document.createElement('figcaption');
-  caption.textContent='◆ Your position · Numbers match the routes below';
-  if(room===LOWER_ROOMS[1])caption.append(' · Dashed path joins the Kiln and Spillway.');
+  const area=lowerAreaAt(room,feet);
+  caption.textContent='◆ You are here · '+(area?.name??'Connecting passage');
+  caption.append(room===LOWER_ROOMS[0]
+    ?' · Dashed path leads from the landing to the stairs.'
+    :' · Dashed path joins the Kiln and Spillway.');
   figure.append(map,caption);
   for(const [x,y,width,height] of passages)paint(map,'rect',{x,y,width,height,fill:'#89886b'});
-  for(const {kind,bounds:[x,y,width,height]} of spaces)paint(map,'rect',{x,y,width,height,fill:floorInk[kind]});
+  for(const space of spaces){
+    const [x,y,width,height]=space.bounds;
+    paint(map,'rect',{x,y,width,height,fill:floorInk[space.kind]});
+  }
   if(room===LOWER_ROOMS[1]){
     for(const [x,y,width,height] of WHEELHOUSE_CATWALK)paint(map,'rect',{x,y,width,height,fill:'#c89260'});
-    paint(map,'path',{d:'M'+WHEELHOUSE_GUIDE.map(([x,y])=>x+' '+y).join(' L'),fill:'none',
-      stroke:'#412b21','stroke-width':.4,'stroke-dasharray':'.8 .55'});
+    dashedTrail(map,WHEELHOUSE_GUIDE.map(([x,y])=>({x,y})));
+  }else{
+    dashedTrail(map,SLUICE_WAYMARKS.map(({x,y})=>({x:x+.5,y:y+.5})));
+  }
+  if(area){
+    const [x,y,width,height]=area.bounds;
+    paint(map,'rect',{x:x+.3,y:y+.3,width:width-.6,height:height-.6,fill:'none',stroke:'#fff0bc','stroke-width':.4});
   }
   const pins=document.createElement('div');
   pins.className='depths-route-list';

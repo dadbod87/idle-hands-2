@@ -60,6 +60,7 @@ for(const device of [
       await act('Enter Lower Pumpworks');
       await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks-depths');
       await expect.poll(async()=>(await view(page))?.weapon).toBe('rod');
+      await expect(page.locator('#location')).toContainText('Lamplit landing');
       await screenshot('landing');
       if(!device.touch){
         const zoom=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.camera.zoom);
@@ -77,11 +78,20 @@ for(const device of [
       const stores=routes.getByRole('button',{name:'Walk to Stores chest'});
       await expect(stores).toHaveAccessibleDescription('Optional salvage');
       if(device.touch)await page.waitForTimeout(230);
+      await expect(routes).toContainText('Dashed path leads from the landing to the stairs.');
+      await expect(routes.locator('figcaption')).toContainText('You are here · Lamplit landing');
       await screenshot('route-card');
+      if(device.touch){
+        await page.setViewportSize({width:844,height:390});
+        await expect(routes.locator('svg')).toBeInViewport();
+        await screenshot('short-route-card');
+        await page.setViewportSize({width:device.width,height:device.height});
+      }
       if(device.touch)await stores.tap();
       else{await stores.focus();await page.keyboard.press('Enter');}
       await expect.poll(async()=>(await read(page))?.nearby,{timeout:24000}).toBe('depths-tool-chest');
       await expect.poll(()=>chestLabels(page)).toContainEqual(expect.objectContaining({text:'Stores chest',appearance:'closed'}));
+      await expect(page.locator('#location')).toContainText('Stores');
       await screenshot('stores');
       if(device.touch)await page.emulateMedia({reducedMotion:'reduce'});
       const claimed=page.waitForResponse(response=>response.url().endsWith('/api/town/depths')&&response.request().method()==='POST');

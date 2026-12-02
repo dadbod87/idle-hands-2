@@ -21,6 +21,10 @@ function level(width:number,height:number,spaces:Space[],passages:Rect[],markers
 }
 
 export const START={x:8.4,y:26.6};
+// Foot coordinates, like the router. The trail keeps both encounters optional.
+export const SLUICE_WAYMARKS=[
+  START,{x:39,y:24},{x:45,y:18},{x:49,y:8},
+] as const satisfies readonly Point[];
 export const LOWER_START={x:17.2,y:28};
 export const LANDING_RETURN={x:13,y:28};
 export const WHEELHOUSE_CATWALK:Rect[]=[
@@ -67,6 +71,11 @@ export const isLowerRoom = (room: string): room is LowerRoom =>
   room === 'pumpworks-depths' || room === 'pumpworks-sluice';
 export const floorFor = (room: LowerRoom): Floor => room === 'pumpworks-depths' ? 'upper' : 'lower';
 export const levelFor = (room: LowerRoom) => DUNGEON[floorFor(room)];
+export function lowerAreaAt(room:LowerRoom,feet:Point):Space|undefined {
+  const x=feet.x+.5,y=feet.y+.5;
+  return levelFor(room).spaces.find(({bounds:[left,top,width,height]})=>
+    x>=left&&x<left+width&&y>=top&&y<top+height);
+}
 export const lowerMarker = (room: LowerRoom, id: string) =>
   levelFor(room).markers.find(marker => marker.id === id);
 

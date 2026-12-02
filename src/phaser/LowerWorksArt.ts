@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LANDING_BENCH, LOWER_ROOMS, SALVAGE_TRAY_ART, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LANDING_BENCH, LOWER_ROOMS, SALVAGE_TRAY_ART, SLUICE_WAYMARKS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import {clearedField, distance, enemiesIn, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, SWEEP_HALF_ANGLE, SWEEP_RADIUS,
   sweepHeading, type LowerClaim, type LowerEnemyId, type LowerView} from '../game/lower-pumpworks.ts';
 import {TILE, type Point} from '../game/world.ts';
@@ -80,9 +80,9 @@ export class LowerWorksArt {
       hardware(this.floor,x-26,y-23,52,19,0xa99771);
       this.floor.fillStyle(outline,1).fillRect(x-19,y-5,5,8).fillRect(x+14,y-5,5,8);
       this.label(x,y+8,LANDING_BENCH.name);
-      this.drawSign({x:15.1,y:25.4},'Stores →');
+      this.drawSign({x:15.1,y:25.4},'Stores / stairs →');
       this.drawSign({x:11.4,y:20.2},'Gallery ↑');
-      this.drawSign({x:42.2,y:25.1},'Archive →');
+      this.drawSign({x:43.2,y:23.9},'Stairs ↗');
     }else{
       this.drawSign({x:23.8,y:28.2},'Kiln →');
       this.drawSign({x:17.4,y:23.2},'Spillway ↑');
@@ -154,7 +154,7 @@ export class LowerWorksArt {
   }
   private paintStripes(){
     const route:Array<[number,number]>=this.room===LOWER_ROOMS[0]?
-      [[6.5,28.5],[12.5,28.5],[12.5,10.5],[49.5,10.5],[49.5,8.5]]:
+      SLUICE_WAYMARKS.map(({x,y})=>[x+.5,y+.5]):
       [[18.5,29.5],[18.5,14.5],[35.5,14.5]];
     this.paintRoute(route,0xf4d58a);
     const lamps=this.room===LOWER_ROOMS[0]?[[8,26],[12,19],[12,11],[24,9],[39,9],[49,10]]:[[18,33],[19,27],[18,21],[18,14],[30,13]];
@@ -166,14 +166,13 @@ export class LowerWorksArt {
     }
   }
   private paintRoute(route:readonly (readonly [number,number])[],ink:number){
-    this.floor.fillStyle(ink,.95);
+    this.floor.lineStyle(3,ink,.95);
     for(let index=1;index<route.length;index++){
       const [a,b]=route[index-1]!,[x,y]=route[index]!;
-      const length=Math.hypot(x-a,y-b)*TILE;
+      const dx=(x-a)*TILE,dy=(y-b)*TILE,length=Math.hypot(dx,dy);
       for(let step=0;step<length;step+=18){
-        const horizontal=a!==x;
-        const sign=horizontal?Math.sign(x-a):Math.sign(y-b);
-        this.floor.fillRect(a*TILE+(horizontal?step*sign:-1.5),b*TILE+(horizontal?-1.5:step*sign),horizontal?10:3,horizontal?3:10);
+        const start=step/length,end=Math.min(length,step+10)/length;
+        this.floor.lineBetween(a*TILE+dx*start,b*TILE+dy*start,a*TILE+dx*end,b*TILE+dy*end);
       }
     }
   }

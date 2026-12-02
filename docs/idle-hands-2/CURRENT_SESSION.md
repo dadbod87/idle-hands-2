@@ -1,3 +1,7 @@
+# December 2 — Pumpworks map and trail wayfinding
+
+Use `feat/pumpworks-wayfinding` for the next expedition candidate after the [verified recovery and chest checkpoint](../evidence/IH2-203/REPORT.md). The [wayfinding handoff](handoffs/2026-12-02-pumpworks-wayfinding.md) identifies what to check at the map and on foot. Keep the hosted review order and saved services stopped.
+
 # December 2 — expedition review evidence
 
 Use the [expedition evidence](../evidence/IH2-203/REPORT.md) to resume the local recovery and chest review. It identifies the exact playable sources and the isolated practice drill. The documentation branch records their results. Keep the existing hosted acceptance queue and leave saved previews and databases stopped.

@@ -1,3 +1,7 @@
+# December 2 — fit every staff action on a narrow phone
+
+Cast, Brace, Ward and Eat fit in four distinct tap areas, including at enlarged text. The small-screen staff row sizes its labels to the space available.
+
 # December 2 — see more of the dungeon in a short playfield
 
 Lower Pumpworks gives short playfields a wider fixed view and a little more headroom for tall foes and their warnings. The label size stays legible, and the controls stay in place as attacks change.

@@ -204,7 +204,8 @@
  grid-template-columns:repeat(4,minmax(0,1fr));
 }
 @media(max-width:430px) {
- #depths-controls[data-ward-equipped] .pump-action-row { flex-basis:100%; }
+ #depths-controls[data-ward-equipped] .pump-action-row { flex-basis:100%; container-type:inline-size; }
+ #depths-controls[data-ward-equipped] .pump-action-row button { font-size:min(.9rem,7cqi); }
  #depths-controls .pump-readout { container:field-readout / inline-size; }
  #depths-controls .pump-control-status { display:block; min-block-size:3lh; }
  @container field-readout (min-width:8rem) {

@@ -22,6 +22,16 @@ type Pilot={
     depthsWaterLight:number|null;
   }};
 };
+function combatLabelsFit(page:Page){
+  return page.locator('#depths-controls .pump-action-row button:not([hidden])').evaluateAll(buttons=>
+    buttons.every(button=>{
+      const label=button.firstChild!;
+      const text=document.createRange();text.selectNodeContents(label);
+      const rects=text.getClientRects();
+      const box=button.getBoundingClientRect(),glyphs=text.getBoundingClientRect();
+      return rects.length===1&&glyphs.left>=box.left&&glyphs.right<=box.right&&box.height>=44;
+    }));
+}
 const read=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.snapshot());
 const view=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths());
 const chestLabels=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsChestLabels);
@@ -264,18 +274,10 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     expect((await view(page))?.enemy).toBeNull();
 
     await page.setViewportSize({width:320,height:640});
-    const labelsStayWhole=()=>page.locator('#depths-controls .pump-action-row button:not([hidden])').evaluateAll(buttons=>
-      buttons.every(button=>{
-        const label=button.firstChild!;
-        const text=document.createRange();text.selectNodeContents(label);
-        const rects=text.getClientRects();
-        const box=button.getBoundingClientRect(),glyphs=text.getBoundingClientRect();
-        return rects.length===1&&glyphs.left>=box.left&&glyphs.right<=box.right&&box.height>=44;
-      }));
     await expect(page.locator('#depths-controls .pump-action-row button:visible')).toHaveCount(3);
-    await expect.poll(labelsStayWhole).toBe(true);
+    await expect.poll(()=>combatLabelsFit(page)).toBe(true);
     await page.evaluate(()=>document.documentElement.style.fontSize='200%');
-    await expect.poll(labelsStayWhole).toBe(true);
+    await expect.poll(()=>combatLabelsFit(page)).toBe(true);
     await page.evaluate(()=>document.documentElement.style.fontSize='100%');
     await tap('Places');
     await expect(page.getByRole('region',{name:'Lower sluice routes'})).toContainText('Dashed path joins the Kiln and Spillway.');
@@ -570,6 +572,15 @@ test('Bow and staff register distinct visible ranged hits in the lower works',as
       await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
       await act(resident);
       await expect.poll(async()=>(await view(page))?.weapon).toBe(weapon);
+      if(weapon==='staff'){
+        await page.setViewportSize({width:320,height:640});
+        await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+        await expect(page.locator('#depths-controls .pump-action-row button:visible')).toHaveCount(4);
+        await expect.poll(()=>combatLabelsFit(page)).toBe(true);
+        await page.screenshot({path:info.outputPath('phone-staff-controls-large.png')});
+        await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+        await page.setViewportSize({width:390,height:844});
+      }
       const tapFloor=async(point:Point)=>{
         const position=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),point);
         const canvas=page.locator('canvas');

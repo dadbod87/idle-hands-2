@@ -1,3 +1,7 @@
+# December 2 — a character paper doll in Gear
+
+Equipment shows the character’s layered outfit beside the named gear sockets. Character stats and the training shortcut sit between the outfit and packed items. The usual drop targets and equip actions still use the existing saved loadout.
+
 # December 2 — see which homes are under construction
 
 A vacant lot stays empty until actual work is recorded for the lot. New building sites then gain a timber frame. A ready site has a door panel and a signed notice. The neighborhood’s Places search shows the public construction stage.

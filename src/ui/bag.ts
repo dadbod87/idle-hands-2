@@ -1,3 +1,4 @@
+import type {PaperDollView} from './bag-paper-doll.ts';
 import {bindBagDrag} from './bag-drag.ts';
 import {BagItemPreview} from './bag-item-preview.ts';
 import {BagEquipmentTray,showEquippedGear} from './bag-equipment-tray.ts';
@@ -12,6 +13,7 @@ import type {PropId,WorkshopState as CurrentWorkshopState} from '../game/live-wo
 type BagEquipmentActions={
  equipSaw:()=>void;
  fieldGear?:HTMLElement[];
+ paperDoll?:()=>PaperDollView;
  openSawLesson?:()=>void;
  backToWork?:()=>void;
  wardrobe?:{label:string;open:()=>void};
@@ -31,6 +33,7 @@ export class BagView {
  private countKey=document.createElement('p');
  private appearance:HTMLElement|null=null;
  private readonly fieldGear?:HTMLElement[];
+ paperDoll?:()=>PaperDollView;
  private readonly gearTray:BagEquipmentTray;
  private readonly previews:BagItemPreview;
  private pocket:BagGroup='furniture';
@@ -248,7 +251,7 @@ export class BagView {
   if(this.fieldGear)equipmentList.prepend(...this.fieldGear);
   equipmentList.dataset.bagGearDetails='';
   const movableGear=[...Array.from(equipmentList.children) as HTMLElement[],...Array.from(this.headwearCards.values(),entry=>entry.card)];
-  this.gearTray=new BagEquipmentTray(this.root,movableGear,owner,this.previews);
+  this.gearTray=new BagEquipmentTray(this.root,movableGear,owner,this.previews,equipment?.paperDoll);
   equipmentList.before(this.gearTray.root);
   const note=document.createElement('p');note.className='bag-note';note.textContent='Collect finished crafts to put them here. Inspecting never uses an item.';this.root.append(note,this.orderBar);this.root.addEventListener('focusin',this.focused);
  }
@@ -458,6 +461,8 @@ export class BagView {
   }
   this.previews.refresh();
  }
+ refreshPaperDoll(){this.gearTray.refreshPaperDoll();}
+
  destroy(){
   this.root.removeEventListener('focusin',this.focused);
   for(const unbind of this.dragBindings)unbind();

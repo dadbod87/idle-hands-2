@@ -1,3 +1,4 @@
+import {BagPaperDoll,type PaperDollView} from './bag-paper-doll.ts';
 import {bindBagDrag} from './bag-drag.ts';
 import type {BagItemPreview} from './bag-item-preview.ts';
 
@@ -42,12 +43,13 @@ export class BagEquipmentTray {
  private readonly reorderButton=document.createElement('button');
  private readonly reorderStatus=document.createElement('p');
  private readonly layoutKey:string;
+ private readonly doll?:BagPaperDoll;
  private reorder=false;
  private held:GearItem|null=null;
  private inspected:GearItem|null=null;
  private active=false;
 
- constructor(bag:HTMLElement,cards:HTMLElement[],owner:string,private readonly previews:BagItemPreview){
+ constructor(bag:HTMLElement,cards:HTMLElement[],owner:string,private readonly previews:BagItemPreview,readDoll?:()=>PaperDollView){
   this.layoutKey='ih2:gear-layout:v1:'+owner;
   this.root.className='bag-gear-tray';
   this.root.hidden=true;
@@ -70,7 +72,13 @@ export class BagEquipmentTray {
   packedTop.append(packedHeading,this.reorderButton);
   this.packedGrid.className='bag-gear-grid';
   this.packed.append(packedTop,this.reorderStatus,this.packedGrid);
-  this.root.append(this.rack,this.packed);
+  if(readDoll){
+   this.doll=new BagPaperDoll(readDoll);
+   const worn=document.createElement('div');
+   worn.className='bag-worn-layout';
+   worn.append(this.doll.figure,this.rack);
+   this.root.append(worn,this.doll.tools,this.packed);
+  }else this.root.append(this.rack,this.packed);
 
   this.observer=new MutationObserver(()=>{if(this.active)this.paint();});
   for(const card of cards){
@@ -227,7 +235,10 @@ export class BagEquipmentTray {
   }
  }
 
+ refreshPaperDoll(){if(this.active)this.doll?.paint();}
+
  private paint(){
+  this.refreshPaperDoll();
   for(const item of this.items){
    const {card,picture,title,tile,thumbnail,tileName,slot}=item;
    const worn=card.dataset.bagEquipped==='true'&&!card.hidden;

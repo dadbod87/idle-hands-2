@@ -4510,6 +4510,21 @@
       ],
       "exclusions": ["No changes to timers, parcels, deeds, payments, ownership or collision."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-housing-construction-stage.md"]
+    },
+    {
+      "id": "IH2-236",
+      "title": "Put a character paper doll and stats in Gear",
+      "status": "queued",
+      "owner_branch": "feat/gear-paper-doll",
+      "goal": "Let a player understand the outfit, correct gear destination and current stats from one Equipment panel.",
+      "depends_on": ["IH2-219", "IH2-224", "IH2-234"],
+      "acceptance": [
+        "Show only the current worn layers and confirmed statistics. Provide a shortcut into existing field training.",
+        "Keep packed objects and labeled gear sockets actionable via drag, touch and keyboard.",
+        "Compare desktop, phone and enlarged text and preserve the existing equipment commands."
+      ],
+      "exclusions": ["No new slots, skill rules, equipment authority, portrait asset licenses or currency."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-gear-paper-doll.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

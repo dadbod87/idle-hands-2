@@ -1,0 +1,89 @@
+import type {TrainingAllocation} from '../game/adventurer-attributes.ts';
+import type {FieldArmor,FieldKerchief,KerchiefTie,VestFinish} from '../game/field-appearance.ts';
+import type {WorkshopCoatDye} from '../game/workshop-coat.ts';
+import {kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
+import './bag-paper-doll.css';
+
+export type PaperDollView={
+  look:OutfitLook;
+  coat?:WorkshopCoatDye;
+  vest:FieldArmor|null;
+  finish?:VestFinish;
+  kerchief?:FieldKerchief;
+  tie?:KerchiefTie;
+  goldEdge?:boolean;
+  health?:string;
+  mana?:string;
+  armor?:number;
+  damage?:number;
+  training?:TrainingAllocation;
+  fieldTraining?:()=>void;
+};
+
+export class BagPaperDoll{
+  readonly figure=document.createElement('figure');
+  readonly tools=document.createElement('div');
+  private readonly stats=document.createElement('details');
+  private readonly training=document.createElement('button');
+  private readonly display=document.createElement('div');
+  private readonly caption=document.createElement('figcaption');
+  private readonly facts=document.createElement('dl');
+  private appearance='';
+  private values='';
+
+  constructor(private readonly read:()=>PaperDollView){
+    this.figure.className='bag-paper-doll';
+    this.display.className='bag-paper-portrait';
+    this.figure.append(this.display,this.caption);
+    this.stats.className='bag-paper-stats';
+    const summary=document.createElement('summary');
+    summary.textContent='Character stats';
+    this.stats.append(summary,this.facts);
+    this.tools.className='bag-paper-tools';
+    this.training.type='button';
+    this.training.className='destination';
+    this.training.textContent='Training';
+    this.training.setAttribute('aria-label','Open field training');
+    this.tools.append(this.stats,this.training);
+  }
+
+  paint(){
+    const data=this.read();
+    this.training.hidden=!data.fieldTraining;
+    this.training.onclick=data.fieldTraining??null;
+    const {look,vest,finish,kerchief,tie,goldEdge,coat}=data;
+    const appearance=JSON.stringify([look,vest,finish,kerchief,tie,goldEdge,coat]);
+    if(appearance!==this.appearance){
+      this.appearance=appearance;
+      const avatar=kerchiefPreview(look);
+      avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat);
+      avatar.element.setAttribute('aria-label','Your equipped outfit');
+      this.display.replaceChildren(avatar.element);
+    }
+
+    const list:Array<[string,string|number]>=[];
+    if(data.health!==undefined)list.push(['Health',data.health]);
+    if(data.mana!==undefined)list.push(['Mana',data.mana]);
+    if(data.armor!==undefined)list.push(['Armor',data.armor]);
+    if(data.damage!==undefined)list.push(['Base damage',data.damage]);
+    if(data.training)list.push(
+      ['Strength',data.training.strength],
+      ['Dexterity',data.training.dexterity],
+      ['Intelligence',data.training.intelligence??0],
+    );
+    const values=JSON.stringify(list);
+    if(values===this.values)return;
+    this.values=values;
+    this.caption.textContent=data.armor===undefined?'Your outfit':'Armor '+data.armor;
+    this.stats.hidden=list.length===0;
+    this.facts.replaceChildren(...list.map(([label,value])=>{
+      const row=document.createElement('div');
+      const name=document.createElement('dt');
+      const amount=document.createElement('dd');
+      name.textContent=label;
+      amount.textContent=String(value);
+      row.append(name,amount);
+      return row;
+    }));
+  }
+}

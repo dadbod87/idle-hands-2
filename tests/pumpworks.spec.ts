@@ -811,7 +811,10 @@ test('Condition marks distinguish a worn vest and clear after an actual loan exc
   await bagPocket(worn,'equipment').tap();
   await expect(worn.locator('[data-pump-bag=vest]')).toContainText('Cushions one more hit.');
   await inspectBagItem(worn,'Padded vest',true);
+  const doll=worn.getByRole('img',{name:'Your equipped outfit'});
+  await expect(doll.locator('[data-outfit-layer=armor]')).toBeVisible();
   await action(worn,'Pack padded vest').tap();
+  await expect(doll.locator('[data-outfit-layer=armor]')).toBeHidden();
   await expect(worn.locator('[data-pump-bag=vest]')).toContainText('Packed');
   await close(worn).tap();
   await expect.poll(()=>mark(worn)).toBeNull();
@@ -896,6 +899,15 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await expect.poll(async()=>(await read(page))?.state?.training?.dexterity).toBe(2);
   await action('Bag').tap();
   await bagPocket(page,'equipment').tap();
+  const sheet=page.locator('.bag-paper-stats');
+  const stats=sheet.locator('dl');
+  await expect(page.getByRole('img',{name:'Your equipped outfit'})).toBeVisible();
+  await sheet.locator('summary').tap();
+  await expect(stats.locator('dt')).toHaveText(['Health','Armor','Base damage','Strength','Dexterity','Intelligence']);
+  await expect(stats.locator('dd')).toHaveText(['8/8','0','1','0','2','0']);
+  await sheet.locator('summary').scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('phone-character-sheet.png')});
+  await sheet.locator('summary').tap();
   await inspectBagItem(page,'Sounding rod',true);
   await expect(first.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
   await expect(values(first)).toHaveText(['1','5','1.95 tiles','0.41 s']);
@@ -918,9 +930,14 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await page.screenshot({path:info.outputPath('short-weapon-equip.png')});
   await equip.press('Enter');
   await expect(action('Pack clearing blade')).toBeVisible();
+  await expect(stats.locator('dd')).toHaveText(['8/8','0','2','0','2','0']);
   await expect(values(blade)).toHaveText(['2','3','1.35 tiles','0.36 s']);
   await inspectBagItem(page,'Sounding rod',true);
   await expect(action('Equip sounding rod')).toBeVisible();
+  const training=action('Open field training');
+  await training.scrollIntoViewIfNeeded();
+  await training.press('Enter');
+  await expect(page.getByRole('heading',{name:'Training',exact:true})).toBeFocused();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);
  }finally{await context.close();}

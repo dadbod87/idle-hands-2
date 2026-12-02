@@ -1,3 +1,5 @@
+import type {PaperDollView} from './ui/bag-paper-doll.ts';
+import {equippedFieldWeapon,FIELD_WEAPONS} from './game/field-weapons.ts';
 import {constructionPhaseLabel} from './ui/housing-construction-view.ts';
 import {wornWorkshopCoat} from './game/workshop-coat.ts';
 import {showSupplyFavors} from './ui/supply-favors.ts';
@@ -24,7 +26,7 @@ import {createMossbank} from './ui/mossbank.ts';
 import {FORGE_STOP,LOST_PROPERTY_SHELF,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
 import {satchelShelfPath} from './game/pumpworks-satchel-route.ts';
 import {routeToLowerSluice} from './game/lower-sluice-route.ts';
-import {equippedArmor,readPumpworks,satchelExpired,type PumpworksPlace} from './game/pumpworks.ts';
+import {equippedArmor,fieldArmor,readPumpworks,satchelExpired,type PumpworksPlace} from './game/pumpworks.ts';
 import {LODGING_BEDSIDE} from './game/lodging.ts';
 import {createPumpworks} from './ui/pumpworks.ts';
 import {INKMINT_STATIONS} from './game/nursery-inkmint.ts';
@@ -511,6 +513,7 @@ const town=townMode?new TownClient({
  onGuestbookScope:()=>townUI?.revokeGuestbook(),
  onField:view=>{
   pumpworks?.syncRemote();
+  workshop?.refreshPaperDoll();
   refreshTraining?.();
   if(view.playerId!==town?.snapshot?.playerId)return;
   if(session.room==='pumpworks'&&view.state.fight&&panel.open){
@@ -537,6 +540,7 @@ const town=townMode?new TownClient({
   openRecovery=true;
  },
  onDepths:view=>{
+  workshop?.refreshPaperDoll();
   refreshTraining?.();
   if(!isLowerRoom(session.room))return;
   if(view.room===session.room&&panel.open)refreshPlaces?.(scene.residents,view.progress);
@@ -606,6 +610,7 @@ const town=townMode?new TownClient({
  skyOffset=snapshot.serverTime-Date.now();const identityChanged=residentId!==snapshot.playerId;const expandedInPlace=session.room==='home'&&snapshot.position.room==='home-expanded'&&snapshot.position.homePlotId===homePlotId;
  // Ordinary snapshots can race acknowledged movement. Only explicit entry/resume or an in-place forward expansion adopts feet.
  if(identityChanged||needResync||expandedInPlace||(snapshot.serverInstance&&snapshot.serverInstance!==serverInstance))adoptTownPosition(snapshot);
+ workshop?.refreshPaperDoll();
  scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();paintValleyCanopy();if(snapshot.workshop.revision!==previous?.workshop.revision||snapshot.playerId!==previous.playerId||snapshot.serverInstance!==previous.serverInstance)supplyFavorPanel?.repaint();if(nearbyChatToggle)nearbyChatToggle.hidden=!nearbyChat?.enabled();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
  onNearbyChat:entry=>{nearbyChat?.receive(entry);if(nearbyChat?.liveSpeech().length)refreshMenuFrame(2);},
  onChatReconnect:()=>nearbyChat?.refresh(),
@@ -838,7 +843,31 @@ const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:s
  const field=pumpworks.current(),armor=field?equippedArmor(field):null;
  return armor?{armor,finish:field?.armorFinishes?.[armor]??'original' as const}:null;
 },walkToSupplies:()=>goNamedDestination('square','supplies'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
-const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?openSupplyFavorPanel:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
+function readPaperDoll():PaperDollView{
+ const state=town?town.fieldView?.state:pumpworks.current();
+ const depths=town?.depthsView?.room===session.room?town.depthsView:undefined;
+ const vest=state?equippedArmor(state):null;
+ const weapon=depths?depths.weapon:state?equippedFieldWeapon(state):null;
+ const maxHealth=depths?.maxHealth??trainingHealth(state?.training);
+ return {
+  look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear},
+  coat:scene.workshopCoat,
+  vest,finish:vest?state?.armorFinishes?.[vest]:undefined,
+  kerchief:town?scene.sharedKerchief:state?.kerchief,
+  tie:town?scene.sharedKerchiefTie:state?.kerchiefTie,
+  goldEdge:town?scene.sharedKerchiefGoldEdge:false,
+  health:depths?depths.progress.health+'/'+maxHealth:state?state.health+'/'+maxHealth:undefined,
+  mana:depths?.maxMana===undefined?undefined:(depths.progress.mana??depths.maxMana)+'/'+depths.maxMana,
+  armor:depths?.armor??(state?fieldArmor(state):undefined),
+  damage:weapon?FIELD_WEAPONS[weapon].damage:undefined,
+  training:town&&state?state.training??{strength:0,dexterity:0}:state?.training,
+  fieldTraining:town?.snapshot?.sharedPumpworks?()=>{
+   workshop.showJournal();
+   body.querySelector<HTMLElement>('[data-field-training] h3')?.focus();
+  }:undefined,
+ };
+}
+const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?openSupplyFavorPanel:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
  const field=pumpworks.gear()??[];
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town))??[]:[];
  return [...field,...clothing];

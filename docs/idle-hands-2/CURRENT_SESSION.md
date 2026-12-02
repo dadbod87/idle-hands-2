@@ -1,3 +1,7 @@
+# December 2 — equip from the character paper doll
+
+Use `feat/gear-paper-doll` for the playable Gear view. The [paper doll handoff](handoffs/2026-12-02-gear-paper-doll.md) records the layout and verified actions.
+
 # December 2 — active homesites and ready notices
 
 Use `feat/readable-housing-construction` for the construction street candidate. The [homesite handoff](handoffs/2026-12-02-housing-construction-stage.md) describes the public stages, owner and visitor behavior, and exact local acceptance.

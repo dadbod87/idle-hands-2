@@ -9,3 +9,7 @@ The tiny foes can teach the first rank in ordinary play. For example, two proper
 Check the combat reply and the Equipment bar after reload, along with the nonlethal no-write, duplicate strike, stale transaction, survival, rematch and ownership cases. Next, compare natural first runs with a rod and a staff. Observe whether players read the windup and whether the weapons feel meaningfully different. Calibrate against actual wins and practice earned before increasing the available rank cap.
 
 The Equipment meter also gives the next reachable stat benefit. Rank 2 adds counter damage, and Rank 3 adds reach. The note uses the same functions as the fight and disappears when there is no remaining stat bonus within the local training cap.
+
+## Pacing baseline
+
+In a calculation using only clean counters and no prior marks, a full first clear of the mite, crawler and Collector grants 16 Rodwork marks, 18 Archery, 22 Staffcraft or 18 Bladework. This is Rank 2 for the rod, bow and blade and Rank 3 for the staff. The staff takes more openings and reaches that benefit later in the fight sequence. None reaches the current training cap of 38. The calculation applies post-clear practice to each later foe. It omits travel, misses, reach, Ward, armor, move timing and network latency. It is a tuning baseline, not a claimed player clear time or optimal build.

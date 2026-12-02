@@ -768,7 +768,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       if(bonus){
        const rewards=[];
        if(bonus.counter)rewards.push('+'+bonus.counter+' counter damage');
-       if(bonus.reach)rewards.push('+'+attackUnits.format(bonus.reach)+' tiles reach');
+       if(bonus.reach)rewards.push('+'+attackUnits.format(bonus.reach)+' tiles of reach');
        const hint=paragraph('Rank '+bonus.rank+' · '+rewards.join(' · '));
        hint.id='field-skill-bonus-'+item;
        progress.setAttribute('aria-describedby',hint.id);

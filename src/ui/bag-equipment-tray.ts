@@ -57,7 +57,7 @@ export class BagEquipmentTray {
  private inspected:GearItem|null=null;
  private active=false;
 
- constructor(bag:HTMLElement,cards:HTMLElement[],owner:string,private readonly previews:BagItemPreview,readDoll?:()=>PaperDollView){
+ constructor(bag:HTMLElement,cards:HTMLElement[],owner:string,private readonly previews:BagItemPreview,readDoll?:()=>PaperDollView,appearance?:HTMLElement){
   this.layoutKey='ih2:gear-layout:v1:'+owner;
   this.root.className='bag-gear-tray';
   this.root.hidden=true;
@@ -85,8 +85,10 @@ export class BagEquipmentTray {
    const worn=document.createElement('div');
    worn.className='bag-worn-layout';
    worn.append(this.doll.figure,this.rack);
-   this.root.append(worn,this.doll.tools,this.packed);
-  }else this.root.append(this.rack,this.packed);
+   this.root.append(worn,this.doll.tools);
+  }else this.root.append(this.rack);
+  if(appearance)this.root.append(appearance);
+  this.root.append(this.packed);
 
   this.observer=new MutationObserver(()=>{if(this.active)this.paint();});
   for(const card of cards){
@@ -243,7 +245,10 @@ export class BagEquipmentTray {
   label.textContent=GEAR_SLOTS[slot];
   socket.className='bag-gear-socket';
   socket.dataset.bagGearSlot=slot;
-  socket.append(label);
+  const empty=document.createElement('span');
+  empty.className='bag-gear-empty';
+  empty.textContent='Empty';
+  socket.append(label,empty);
   this.slots.set(slot,socket);
   for(const kind of Object.keys(GEAR_SLOTS) as GearSlot[]){
    const entry=this.slots.get(kind);

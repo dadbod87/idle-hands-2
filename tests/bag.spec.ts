@@ -316,7 +316,8 @@ test('Bag Equipment keeps an earned saw through equip, pine work, put away and r
    }
    await page.locator('#bag').click();
    await pocket.click();
-   await expect(page.locator('.bag-appearance')).toContainText('Original look');
+   await expect(page.locator('.bag-worn-layout + .bag-paper-tools + .bag-wardrobe-shortcut')).toContainText('Original look');
+   await expect(page.locator('[data-bag-gear-slot=tool] .bag-gear-empty')).toHaveText('Empty');
    const inventoryBefore=(await state()).inventory;
    await page.getByRole('button',{name:'Edit headwear',exact:true}).click();
    await page.getByLabel('Name on your badge').fill('Avery');

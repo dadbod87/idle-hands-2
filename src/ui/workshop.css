@@ -276,7 +276,10 @@
 .bag-gear-tray[hidden],.bag-gear-rack[hidden],.bag-gear-socket[hidden],.bag-gear-tile[hidden]{display:none!important}
 .bag-gear-rack,.bag-gear-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,5.15rem),1fr));gap:6px}
 .bag-gear-socket{display:grid;grid-template-rows:auto 1fr;min-height:82px;border:1px dashed #8e7550;border-radius:6px;background:#d7c399}
-.bag-gear-socket:not([data-slot-filled])::after{content:'+';align-self:center;text-align:center;color:#6d5b3b;font-size:1.25rem}
+.bag-gear-empty{
+ align-self:center;text-align:center;color:#51442d;font-size:.72rem;overflow-wrap:anywhere
+}
+.bag-gear-socket[data-slot-filled] .bag-gear-empty{display:none}
 .bag-gear-kind{padding:4px;text-align:center;font-size:.75rem;font-weight:bold}
 #panel-body .bag-gear-tile{
  display:grid;justify-items:center;align-content:start;gap:4px;width:100%;min-height:74px;margin:0;

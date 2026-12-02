@@ -31,7 +31,6 @@ export class BagView {
  private groups=new Map<BagGroup,HTMLElement>();
  private status=document.createElement('p');
  private countKey=document.createElement('p');
- private appearance:HTMLElement|null=null;
  private readonly fieldGear?:HTMLElement[];
  paperDoll?:()=>PaperDollView;
  private readonly gearTray:BagEquipmentTray;
@@ -202,19 +201,20 @@ export class BagView {
    this.slots.set(stack.id,{card,count,detail,image,fallback,choose,move});
    this.groups.get(stack.group)!.append(card);
   }
+  let appearance:HTMLElement|undefined;
   if(equipment?.wardrobe){
-   const wardrobe=equipment.wardrobe,appearance=document.createElement('section');
-   appearance.className='bag-appearance';
-   appearance.hidden=true;
-   const title=document.createElement('h4'),look=document.createElement('p'),edit=document.createElement('button');
+   const wardrobe=equipment.wardrobe;
+   appearance=document.createElement('section');
+   appearance.className='bag-appearance bag-wardrobe-shortcut';
+   const title=document.createElement('h3'),look=document.createElement('p'),edit=document.createElement('button');
    title.textContent='Headwear';
    look.textContent=wardrobe.label;
    edit.type='button';
    edit.textContent='Edit headwear';
    edit.onclick=wardrobe.open;
-   appearance.append(title,look,edit);
-   this.root.append(appearance);
-   this.appearance=appearance;
+   const current=document.createElement('div');
+   current.append(title,look);
+   appearance.append(current,edit);
   }
   if(equipment?.townHeadwear)for(const item of EARNED_HEADWEAR){
    const {wear,trail,carpentry}=equipment.townHeadwear;
@@ -251,7 +251,7 @@ export class BagView {
   if(this.fieldGear)equipmentList.prepend(...this.fieldGear);
   equipmentList.dataset.bagGearDetails='';
   const movableGear=[...Array.from(equipmentList.children) as HTMLElement[],...Array.from(this.headwearCards.values(),entry=>entry.card)];
-  this.gearTray=new BagEquipmentTray(this.root,movableGear,owner,this.previews,equipment?.paperDoll);
+  this.gearTray=new BagEquipmentTray(this.root,movableGear,owner,this.previews,equipment?.paperDoll,appearance);
   equipmentList.before(this.gearTray.root);
   const note=document.createElement('p');note.className='bag-note';note.textContent='Collect finished crafts to put them here. Inspecting never uses an item.';this.root.append(note,this.orderBar);this.root.addEventListener('focusin',this.focused);
  }
@@ -267,7 +267,6 @@ export class BagView {
   this.countKey.textContent=group==='equipment'&&matchMedia('(pointer:coarse)').matches
    ?'Hold to drag. Tap for actions.':COUNT_KEYS[group];
   for(const [id,list] of this.groups)list.hidden=id!==group;
-  if(this.appearance)this.appearance.hidden=group!=='equipment';
   this.gearTray.open(group==='equipment');
   for(const [id,button] of this.pockets)button.setAttribute('aria-pressed',String(id===group));
   if(focus)this.pockets.get(group)?.focus();

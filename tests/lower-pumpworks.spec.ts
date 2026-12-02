@@ -17,6 +17,7 @@ type Pilot={
     depthsChestLabels:{text:string;appearance:'closed'|'locked'|'open'|null;bounds:{x:number;y:number;width:number;height:number}}[];
     depthsChestReward:{kind:string|null;visible:boolean}|null;
     depthsBraceActive:boolean;
+    depthsWaterLight:number|null;
   }};
 };
 const read=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.snapshot());
@@ -394,6 +395,17 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
       const {x,y,width,height}=name.bounds;
       return x>=frame.x&&y>=frame.y&&x+width<=frame.x+frame.width&&y+height<=frame.y+frame.height;
     })).toBe(true);
+    const glints=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot!.metrics().visual.depthsWaterLight);
+    await expect.poll(glints).toBeGreaterThan(0);
+    const phase=await glints();
+    await expect.poll(glints).not.toBe(phase);
+    await shot('archive-waterlight-narrow');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect.poll(glints).toBe(0);
+    await page.waitForTimeout(200);
+    await expect.poll(glints).toBe(0);
+    await shot('archive-still-water');
+    await page.emulateMedia({reducedMotion:'no-preference'});
     await shot('archive-label-narrow');
     await page.setViewportSize({width:390,height:844});
     await button('Places').tap();

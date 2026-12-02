@@ -1688,6 +1688,7 @@ export class WorldScene extends Phaser.Scene {
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
     depthsChestReward:this.depthsArt?.chestReward()??null,
     depthsBraceActive:this.depthsArt?.braceActive()??false,
+    depthsWaterLight:this.depthsArt?.waterLightState()??null,
     lostPropertySign:this.lostPropertySign&&this.actor?{
       sign:this.lostPropertySign.getBounds(),resident:this.actor.getBounds(),
     }:null,
@@ -1919,6 +1920,7 @@ export class WorldScene extends Phaser.Scene {
       const view=this.depthsView?.()??null;
       this.depthsArt.paint(view,this.session.position);
       this.depthsArt.paintChestReward(this.reducedMotion.matches);
+      this.depthsArt.paintWaterLight(time,this.reducedMotion.matches);
       this.soundingRod?.setVisible(view?.weapon==='rod');
       this.fieldBow?.setVisible(view?.weapon==='bow');
       this.fieldStaff?.setVisible(view?.weapon==='staff');

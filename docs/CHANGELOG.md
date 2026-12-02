@@ -1,3 +1,7 @@
+# December 2 — light on the wet stone
+
+A few spots of reflected water light give the Flooded archive, Sluice bend and Spillway some movement. The reflections hold still in reduced-motion mode. Hidden Valley's wave button names the correct town.
+
 # December 2 — maps at hand and a visible brace
 
 Places puts the Town map directly below the suggested destinations. In short landscape, the Pumpworks Route card shows the map beside the destination list. A confirmed brace lights the action and draws a shield mark at your feet.

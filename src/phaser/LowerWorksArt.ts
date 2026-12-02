@@ -8,6 +8,11 @@ const outline=0x2e3b33;
 const stone={safe:0x998668,work:0xa38a62,water:0x56807a,danger:0x906d5a};
 const pixel=(n:number)=>(n+.5)*TILE;
 const CHEST_REVEAL_MS=600;
+// Damp light on the paving, kept off the gold path and behind every warning.
+const waterLights={
+  'pumpworks-depths':[{x:41.3,y:21.8},{x:46.8,y:27.6},{x:48.9,y:20.1},{x:50.9,y:25.8},{x:48.5,y:12.2}],
+  'pumpworks-sluice':[{x:11.8,y:11.5},{x:14.7,y:16.2},{x:21.5,y:9.4},{x:23,y:18.5}],
+} satisfies Record<LowerRoom,readonly Point[]>;
 type ChestAppearance='closed'|'locked'|'open';
 type FoeArt={ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;appearance?:string};
 
@@ -23,6 +28,8 @@ function diamond(ink:Phaser.GameObjects.Graphics,x:number,y:number,radius:number
 
 export class LowerWorksArt {
   private readonly floor:Phaser.GameObjects.Graphics;
+  private readonly waterLight:Phaser.GameObjects.Graphics;
+  private waterPhase:number|null=null;
   private readonly ward:Phaser.GameObjects.Graphics;
   private readonly brace:Phaser.GameObjects.Graphics;
   private readonly cue:Phaser.GameObjects.Graphics;
@@ -36,6 +43,7 @@ export class LowerWorksArt {
   private tray?:{label:Phaser.GameObjects.Text;part:Phaser.GameObjects.Graphics};
   constructor(private readonly scene:Phaser.Scene, private readonly room:LowerRoom){
     this.floor=scene.add.graphics().setDepth(-1000);
+    this.waterLight=scene.add.graphics().setDepth(-999).setVisible(false);
     this.cue=scene.add.graphics().setDepth(0);
     this.chestGlint=scene.add.graphics().setVisible(false);
     this.ward=scene.add.graphics().setVisible(false);
@@ -190,6 +198,27 @@ export class LowerWorksArt {
     this.chestReveal={kind:chest.kind,point:chest.point,startedAt:performance.now()};
     this.lastRevealedChest=chest.kind;
     return true;
+  }
+  waterLightState(){return this.waterLight.visible?this.waterPhase:null;}
+  paintWaterLight(now:number,reduced:boolean){
+    const frame=this.scene.cameras.main.worldView;
+    const anchors=waterLights[this.room];
+    const near=anchors.some(({x,y})=>frame.contains(pixel(x),pixel(y)));
+    if(this.waterLight.visible!==near)this.waterLight.setVisible(near);
+    if(!near)return;
+    const phase=reduced?0:1+Math.floor(now/140)%50;
+    if(phase===this.waterPhase)return;
+    this.waterPhase=phase;
+    const ink=this.waterLight.clear();
+    for(const [index,point] of anchors.entries()){
+      const x=pixel(point.x),y=pixel(point.y);
+      const shimmer=.5+.5*Math.sin(phase*Math.PI/25+index*1.7);
+      const width=13+shimmer*9;
+      ink.fillStyle(0x9dd3be,.16).fillEllipse(x,y+1,57,12);
+      ink.lineStyle(1.5,0xcae5cd,.32+shimmer*.18);
+      ink.lineBetween(x-width,y,x-3,y-1).lineBetween(x+2,y-1,x+width,y);
+      ink.lineBetween(x-6,y+5,x+13,y+4);
+    }
   }
   braceActive(){return this.brace.visible;}
   chestReward(){return {kind:this.lastRevealedChest,visible:this.chestGlint.visible};}

@@ -13,3 +13,9 @@ Terra found the lower landing sentence clipped on the narrow phone and the first
 A successful Brace moves the button into a pressed state and draws a shield sign by the resident's feet. The mark follows the confirmed server view and goes away when the window closes. The button's note distinguishes lunges and sweeps from pressure, which still requires moving out of the ring. The marker holds still with reduced motion. Timing, damage, collision and inventory follow the current rules.
 
 For local review, check the paper map from Places by keyboard and touch, select Riverwalk from the map itself, then check the stairs and a timed Brace in the actual dungeon fixture. Watch the warning and the actor as a player, with the Field Notes as optional confirmation. Next, validate unguided movement on a physical phone and check whether residents can read the difference between an attack to brace against and a pressure burst to avoid.
+
+## Reflections and region wording
+
+Wet sections have a few small fixed pools of reflected light. They change at most about seven times per second while in camera, stay behind the warning art, and hold still in reduced motion. The dungeon camera and walking rules are the same. The regional map also names the current town on the Wave action.
+
+The archive case checks that the reflection varies at narrow size and settles to a stable still pattern with reduced motion. Judge the looks against the route and enemy warning, since the player needs to read those cues first. There are no new asset requests.

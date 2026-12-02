@@ -89,7 +89,7 @@ export function regionalMap(
    status.role='status';
    waveButton.type='button';
    waveButton.className='destination town-wave-action';
-   waveButton.textContent='Wave to Mossbank';
+   waveButton.textContent='Wave to '+name;
    waveButton.onclick=async()=>{
     waveButton.disabled=true;
     status.textContent='Sending your wave…';

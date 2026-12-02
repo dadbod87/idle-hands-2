@@ -1,7 +1,8 @@
 import {test, expect} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
 
-test('Places title search uses current room stops and preserves native travel', async ({browser}) => {
+test('Places title search uses current room stops and preserves native travel', async ({browser,browserName}) => {
+ const tab=browserName==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab';
  test.setTimeout(90000);
  const output = 'test-results/browser/places-search';
  mkdirSync(output, {recursive: true});
@@ -62,23 +63,23 @@ test('Places title search uses current room stops and preserves native travel', 
     await page.keyboard.press('Enter');
     await expect(workshop).toBeFocused();
     await expect(page.getByRole('dialog',{name:'Places to go'})).toBeVisible();
-    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+'+tab);
     await expect(search).toBeFocused();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(workshop).toBeFocused();
    }
    if (size.name === 'short') {
     await search.focus();
     const second = results.getByRole('button').nth(1);
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
+    await page.keyboard.press(tab);
     await expect(second).toBeFocused();
     const secondBounds = (await second.boundingBox())!;
     const headerBounds = (await page.locator('.dialog-head').boundingBox())!;
     expect(secondBounds.y).toBeGreaterThanOrEqual(headerBounds.y + headerBounds.height);
     expect(secondBounds.y + secondBounds.height).toBeLessThanOrEqual(size.height);
     await page.screenshot({path: output + '/short-second.png'});
-    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+'+tab);
     await expect(workshop).toBeFocused();
    }
    await page.screenshot({path: output + '/' + size.name + '.png'});

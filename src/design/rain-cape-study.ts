@@ -1,11 +1,6 @@
 import type {Facing} from '../art/kit.ts';
 
-export const CAPE_PALETTES={
- storm:{name:'Storm blue',cloth:'#507688',shade:'#38536a',edge:'#b3c8bf'},
- moss:{name:'Moss green',cloth:'#658266',shade:'#405d4c',edge:'#c3c99a'},
- mulberry:{name:'Mulberry',cloth:'#8b576c',shade:'#593747',edge:'#d3adb3'},
-} as const;
-export type CapeColor=keyof typeof CAPE_PALETTES;
+export {CAPE_PALETTES,type CapeColor} from '../game/rain-cape.ts';
 
 type CapeShape={behind:string;mantle:string;fold:string;clasp?:readonly [number,number]};
 const south:CapeShape={

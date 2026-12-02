@@ -9,6 +9,7 @@ import {tailoringFromRow} from '../server/tailoring.ts';
 import {EDGING_COST,NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_TABLE,TAILOR_MS,tailoringRank,type TailoringAction} from '../src/game/tailoring.ts';
 
 import {WORKSHOP_COAT_COST,WORKSHOP_COAT_MS} from '../src/game/workshop-coat.ts';
+import {RAIN_CAPE_COST,RAIN_CAPE_MS,wornRainCape} from '../src/game/rain-cape.ts';
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
 import {SURVEY_IDS} from '../src/game/fieldwork.ts';
 
@@ -303,4 +304,77 @@ test('An earned sewn hanging can be shared at home and opens an independent work
   assert.deepEqual(await walls(owner),['notice-hanging','naturalist']);
 
  }finally{await pool.end();}
+});
+
+test('A Rain Clerk’s Cape uses the sewing queue and retains a private packed dye',
+ {skip:!target,timeout:15000},async()=>{
+ const pool=database(target);
+ const second=database(target);
+ let now=Date.UTC(2026,11,2,22);
+ const owner='rain-cape-tailor',neighbor='rain-cape-observer';
+ const firstTown=new TownStore(pool,{now:()=>now});
+ const secondTown=new TownStore(second,{now:()=>now});
+ const table={room:'workshop',position:SEWING_TABLE.point} as const;
+ const street={room:'square',position:{x:24,y:25}} as const;
+ const request=(action:TailoringAction,expectedRevision:number,expectedPlayerId=owner)=>
+  ({kind:'tailoring',id:randomUUID(),action,expectedRevision,expectedPlayerId});
+ try{
+  if(disposable&&new URL(target!).port==='56371'){
+   const result=await pool.query("select current_setting('data_directory') as directory, current_database() as name");
+   assert.equal(result.rows[0].name,'ih2_test');
+   assert.equal(realpathSync(result.rows[0].directory),realpathSync(disposable));
+  }
+  await migrate(pool);
+  const resident=await firstTown.ensurePlayer(owner,'Fictional Cape Tailor');
+  await firstTown.ensurePlayer(neighbor,'Fictional Cape Observer');
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[
+   owner,{...resident.workshop,inventory:{...resident.workshop.inventory,supplies:6}},
+  ]);
+  const send=(action:TailoringAction,revision:number)=>firstTown.execute(owner,request(action,revision),table);
+  assert.equal((await send({kind:'start-cape'},0)).ok,false);
+  const kerchief=await send({kind:'start'},0);
+  assert.ok(kerchief.ok,kerchief.message);
+  now+=TAILOR_MS;
+  const collected=await send({kind:'collect'},kerchief.revision);
+  assert.ok(collected.ok,collected.message);
+  const edging=await send({kind:'start-edging'},collected.revision);
+  assert.ok(edging.ok,edging.message);
+  now+=FINISHING_MS;
+  const edged=await send({kind:'collect-edging'},edging.revision);
+  assert.ok(edged.ok,edged.message);
+  assert.equal((await firstTown.execute(owner,request({kind:'start-cape'},edged.revision),street)).ok,false);
+  assert.equal((await firstTown.execute(owner,request({kind:'start-cape'},edged.revision,neighbor),table)).ok,false);
+  const begin=request({kind:'start-cape'},edged.revision);
+  const rival=request({kind:'start-hanging'},edged.revision);
+  // One resident may have two browser tabs. The shared revision settles only one order.
+  const starts=await Promise.all([firstTown.execute(owner,begin,table),secondTown.execute(owner,begin,table)]);
+  assert.ok(starts.every(start=>start.ok));
+  assert.equal(starts.filter(start=>start.replayed).length,1);
+  const staged=await firstTown.snapshot(owner);
+  assert.deepEqual(staged.tailoring?.cape,{startedAt:now,readyAt:now+RAIN_CAPE_MS,collectedAt:null,dye:'storm',wear:false});
+  assert.equal((await secondTown.execute(owner,rival,table)).ok,false);
+  assert.equal((await send({kind:'start-hanging'},staged.workshop.revision)).ok,false);
+  assert.equal(staged.workshop.inventory.supplies,4-RAIN_CAPE_COST);
+  now+=RAIN_CAPE_MS-1;
+  assert.equal((await send({kind:'collect-cape'},staged.workshop.revision)).ok,false);
+  now++;
+  const finished=await send({kind:'collect-cape'},staged.workshop.revision);
+  assert.ok(finished.ok,finished.message);
+  assert.equal(wornRainCape(finished.snapshot.tailoring?.cape),undefined);
+  const style=request({kind:'style-cape',dye:'mulberry',wear:true},finished.revision);
+  const dyed=await firstTown.execute(owner,style,street);
+  assert.ok(dyed.ok,dyed.message);
+  assert.equal(wornRainCape(dyed.snapshot.tailoring?.cape),'mulberry');
+  assert.equal((await secondTown.execute(owner,style,street)).replayed,true);
+  const packed=await firstTown.execute(owner,request({kind:'style-cape',dye:'mulberry',wear:false},dyed.revision),street);
+  assert.ok(packed.ok,packed.message);
+  assert.equal(packed.snapshot.tailoring?.cape?.dye,'mulberry');
+  assert.equal(wornRainCape(packed.snapshot.tailoring?.cape),undefined);
+  assert.equal(packed.snapshot.tailoring?.coat,undefined);
+  assert.equal((await secondTown.snapshot(neighbor)).tailoring,null);
+  assert.equal(packed.snapshot.workshop.inventory.supplies,4-RAIN_CAPE_COST);
+ }finally{
+  await pool.query('delete from ih2.players where id=any($1)',[[owner,neighbor]]);
+  await Promise.all([pool.end(),second.end()]);
+ }
 });

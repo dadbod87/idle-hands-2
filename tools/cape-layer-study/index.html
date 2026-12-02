@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Rain Clerk’s Cape · Idle Hands 2</title>
+ <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+ <header>
+  <p>Idle Hands 2 · Tailor’s fitting</p>
+  <h1>Rain Clerk’s Cape</h1>
+  <p>Try a new outer layer with gear you already recognize. This study saves no outfit or items.</p>
+ </header>
+ <div class="fitting">
+  <section aria-label="Cape controls" class="controls">
+   <label>Resident <select id="rig"></select></label>
+   <label>Pose
+    <select id="pose">
+     <option value="idle">Standing</option>
+     <option value="walk">Mid-stride</option>
+     <option value="tool">Holding field gear</option>
+    </select>
+   </label>
+   <fieldset>
+    <legend>Dye</legend>
+    <div id="dyes"></div>
+   </fieldset>
+   <fieldset>
+    <legend>Worn layers</legend>
+    <label><input type="checkbox" value="cape" checked> Cape</label>
+    <label><input type="checkbox" value="coat" checked> Workshop coat</label>
+    <label><input type="checkbox" value="vest" checked> Riveted vest</label>
+    <label><input type="checkbox" value="scarf" checked> Kerchief</label>
+   </fieldset>
+  </section>
+  <section class="outfits" aria-label="Outfit from four directions"></section>
+ </div>
+ <p class="note">The cape hangs behind the torso and drapes over the shoulder. Face the resident forward to see the vest and separate scarf.</p>
+</main>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

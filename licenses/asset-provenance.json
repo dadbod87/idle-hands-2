@@ -23,6 +23,66 @@
       "modifications": "Original regional ground with new clipped river detail. Land and crossings are retained."
     },
     {
+      "id": "rain-cape-moss-back",
+      "path": "public/art/tailoring/rain-cape-moss-back.svg",
+      "sha256": "f214f4f0a2bf9d27c91664df155bf5ae7093a233b9b51e13a782b776316c23a0",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "rain-cape-moss-shoulder",
+      "path": "public/art/tailoring/rain-cape-moss-shoulder.svg",
+      "sha256": "056c58e04b9c4ceca991922908968b5c9dd313335f229c3895f391e649f6bdd1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "rain-cape-mulberry-back",
+      "path": "public/art/tailoring/rain-cape-mulberry-back.svg",
+      "sha256": "68e7bdb1b7036c95cc7910b51f3c25b55bf8d4deca89408190c4a7f7700883b3",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "rain-cape-mulberry-shoulder",
+      "path": "public/art/tailoring/rain-cape-mulberry-shoulder.svg",
+      "sha256": "c665540f81108ee43f4cfafc5a39528ba0d506bddbb532880fdba23698aee5c7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "rain-cape-storm-back",
+      "path": "public/art/tailoring/rain-cape-storm-back.svg",
+      "sha256": "9247d9b100edb9db17332d41aba0fc9a64412e84f66a7b7320d2e8558034ca8c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "rain-cape-storm-shoulder",
+      "path": "public/art/tailoring/rain-cape-storm-shoulder.svg",
+      "sha256": "6d3e58b7cbcd678d88cac5f23aa078507c378479bce5291b83d44b019b448073",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
       "id": "collector-blue-enamel-dial",
       "path": "public/art/pumpworks/collector-blue-enamel-dial.svg",
       "sha256": "88a746851f992b48c9fecca2831c010895b650e86b4575ef35ad75ab462cc1c5",

@@ -294,3 +294,73 @@ test('An already open Journal shows a new coat order from the same resident’s 
   await expect(button(reader,'Walk to sewing table')).toBeVisible();
  }finally{await context.close();}
 });
+
+test('A dyed rain cape stacks with coat and armor and peers see only the worn cape',async({browser},info)=>{
+ test.setTimeout(60000);
+ const mobile=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,peer]=await Promise.all([mobile.newPage(),desktop.newPage()]);
+ const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const connected=(page:Page)=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+ const own=(name:string)=>button(owner,name);
+ const capes=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornCapes);
+ try{
+  await Promise.all([owner,peer].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
+  await owner.goto(url);
+  await own('Purl').tap();
+  await connected(owner);
+  await own('Inspect Sewing table').tap();
+  await own('Collect Rain Clerk’s Cape').tap();
+  await expect(owner.locator('.sewing-order')).toContainText('Rain Clerk’s Cape packed in Bag.');
+  await own('Close panel').tap();
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Rain Clerk’s Cape',true);
+  await own('Style cape').tap();
+  const fitting=owner.locator('.cape-fitting');
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await fitting.getByRole('combobox',{name:'Cape color'}).selectOption('moss');
+  await fitting.getByRole('checkbox',{name:'Wear rain cape'}).check();
+  const layers=fitting.locator('.outfit-preview [data-outfit-layer]');
+  expect(await layers.evaluateAll(nodes=>nodes.map(node=>(node as SVGElement).dataset.outfitLayer)))
+   .toEqual(['cape-back','base','workshop-coat','armor','cape-shoulder','clothing']);
+  await own('Save cape').scrollIntoViewIfNeeded();
+  await expect(own('Save cape')).toBeInViewport({ratio:1});
+  await owner.screenshot({path:info.outputPath('phone-rain-cape-fitting.png')});
+  await own('Save cape').tap();
+  await expect(fitting).toContainText('Rain Clerk’s Cape worn.');
+  await expect.poll(()=>capes(owner)).toMatchObject({own:'rain-cape-moss-shoulder'});
+  await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  await own('Close panel').tap();
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await expect(owner.locator('[data-bag-gear-slot=back]')).toContainText('Rain Clerk’s Cape');
+  await expect(owner.locator('.bag-paper-doll [data-outfit-layer=cape-back]')).toHaveCount(1);
+  await own('Close panel').tap();
+  await own('Places').tap();
+  await owner.locator('[data-destination="door"]').tap();
+  await own('Enter town square').tap();
+  await expect(owner.locator('#location')).toHaveAttribute('data-room','square');
+  await peer.goto(url);
+  await button(peer,'Watch').click();
+  await connected(peer);
+  await expect.poll(()=>capes(peer)).toMatchObject({peers:[{id:'cape-purl',texture:'rain-cape-moss-shoulder'}]});
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Purl’s outfit').click();
+  const outfit=peer.locator('.resident-outfit');
+  await expect(outfit).toContainText('Rain Clerk’s Cape · Moss green');
+  await expect(outfit).toContainText('Workshop coat');
+  await expect(outfit).toContainText('Padded vest');
+  await peer.screenshot({path:info.outputPath('desktop-nearby-rain-cape.png')});
+  await owner.reload();
+  await expect.poll(()=>capes(owner)).toMatchObject({own:'rain-cape-moss-shoulder'});
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Rain Clerk’s Cape',true);
+  await own('Pack rain cape').tap();
+  await expect.poll(()=>capes(peer)).toMatchObject({peers:[]});
+  await expect(outfit).not.toContainText('Rain Clerk’s Cape');
+  await expect(outfit).toContainText('Workshop coat');
+ }finally{await Promise.all([mobile.close(),desktop.close()]);}
+});

@@ -2,13 +2,14 @@ import {beginFinishing,finishingOrderSchema,finishingReady,tradeRank} from './tr
 import {z} from 'zod';
 import {FIELD_KERCHIEFS,KERCHIEF_DYES,KERCHIEF_TIES,type FieldKerchief,type KerchiefFit} from './field-appearance.ts';
 import {WORKSHOP_COAT_COST,WORKSHOP_COAT_DYES,WORKSHOP_COAT_MS,workshopCoatSchema,type WorkshopCoatDye} from './workshop-coat.ts';
+import {CAPE_COLORS,RAIN_CAPE_COST,RAIN_CAPE_MS,rainCapeSchema,type CapeColor} from './rain-cape.ts';
 import type {Stop} from './world.ts';
 
 export const TAILOR_COST=1;
 export const EDGING_COST=1;
 export const NOTICE_HANGING_COST=2;
 export const NOTICE_HANGING_MS=30*60_000;
-export const SEWING_LABELS={'kerchief':'Trail kerchief','gold-edging':'Gold edging','notice-hanging':'Definitely Up to Code','workshop-coat':'Workshop coat'} as const;
+export const SEWING_LABELS={'kerchief':'Trail kerchief','gold-edging':'Gold edging','notice-hanging':'Definitely Up to Code','workshop-coat':'Workshop coat','rain-cape':'Rain Clerk’s Cape'} as const;
 export const TAILOR_MS=10*60*1000;
 export const SEWING_TABLE={
  id:'sewing-table',name:'Sewing table',point:{x:15.2,y:10.35},doorArea:[14.1,8.7,2.4,1.65],
@@ -23,6 +24,7 @@ export const tailoringSchema=z.object({
  edging:finishingOrderSchema.optional(),goldEdge:z.literal(true).optional(),
  hanging:hangingOrderSchema.optional(),
  coat:workshopCoatSchema.optional(),
+ cape:rainCapeSchema.optional(),
 }).strict().refine(row=>row.readyAt===row.startedAt+TAILOR_MS
  &&(row.collectedAt===null?row.worn==='none'&&savedKerchiefDye(row)==='none':row.collectedAt>=row.readyAt)
  &&(row.tie!=='wrap'||savedKerchiefDye(row)!=='none')
@@ -30,13 +32,15 @@ export const tailoringSchema=z.object({
  &&(!row.edging||row.collectedAt!==null&&row.edging.startedAt>=row.collectedAt)
  &&(!row.goldEdge||row.edging?.collectedAt!=null)
  &&(!row.hanging||row.edging?.collectedAt!=null&&row.hanging.startedAt>=row.edging.collectedAt)
- &&(!row.coat||row.hanging?.collectedAt!=null&&row.coat.startedAt>=row.hanging.collectedAt));
+ &&(!row.coat||row.hanging?.collectedAt!=null&&row.coat.startedAt>=row.hanging.collectedAt)
+ &&(!row.cape||row.edging?.collectedAt!=null&&row.cape.startedAt>=row.edging.collectedAt));
 export type Tailoring=z.infer<typeof tailoringSchema>;
 export function savedKerchiefDye(order:{worn:FieldKerchief;dye?:FieldKerchief}){
  return order.dye??order.worn;
 }
 export type TailoringAction={kind:'start'}|{kind:'collect'}|{kind:'start-edging'}|{kind:'collect-edging'}|{kind:'start-hanging'}|{kind:'collect-hanging'}|{kind:'wear';color:FieldKerchief}
  |{kind:'start-coat'}|{kind:'collect-coat'}|{kind:'style-coat';dye:WorkshopCoatDye;wear:boolean}
+ |{kind:'start-cape'}|{kind:'collect-cape'}|{kind:'style-cape';dye:CapeColor;wear:boolean}
  |({kind:'style';goldEdge?:boolean}&Omit<KerchiefFit,'tie'>&Partial<Pick<KerchiefFit,'tie'>>);
 export const tailoringActionSchema=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('start')}).strict(),
@@ -48,6 +52,9 @@ export const tailoringActionSchema=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('start-coat')}).strict(),
  z.object({kind:z.literal('collect-coat')}).strict(),
  z.object({kind:z.literal('style-coat'),dye:z.enum(WORKSHOP_COAT_DYES),wear:z.boolean()}).strict(),
+ z.object({kind:z.literal('start-cape')}).strict(),
+ z.object({kind:z.literal('collect-cape')}).strict(),
+ z.object({kind:z.literal('style-cape'),dye:z.enum(CAPE_COLORS),wear:z.boolean()}).strict(),
  z.object({kind:z.literal('wear'),color:z.enum(FIELD_KERCHIEFS)}).strict(),
  z.object({kind:z.literal('style'),dye:z.enum(KERCHIEF_DYES),wear:z.boolean(),tie:z.enum(KERCHIEF_TIES).optional(),goldEdge:z.boolean().optional()}).strict(),
 ]);
@@ -55,8 +62,10 @@ export const tailoringActionSchema=z.discriminatedUnion('kind',[
 type Decision={ok:true;state:Tailoring;cost:number;message:string}|{ok:false;message:string};
 export function tailor(current:Tailoring|null,action:TailoringAction,atTable:boolean,supplies:number,now:number):Decision{
  const refuse=(message:string):Decision=>({ok:false,message});
- if(!time.safeParse(now).success||current&&now<Math.max(current.startedAt,current.collectedAt??0,current.edging?.startedAt??0,current.edging?.collectedAt??0,current.hanging?.startedAt??0,current.hanging?.collectedAt??0,current.coat?.startedAt??0,current.coat?.collectedAt??0))return refuse('The sewing clock has changed. Try again.');
- if(action.kind!=='wear'&&action.kind!=='style'&&action.kind!=='style-coat'&&!atTable)return refuse('Walk to the sewing table first.');
+ if(!time.safeParse(now).success||current&&now<Math.max(current.startedAt,current.collectedAt??0,current.edging?.startedAt??0,current.edging?.collectedAt??0,current.hanging?.startedAt??0,current.hanging?.collectedAt??0,current.coat?.startedAt??0,current.coat?.collectedAt??0,current.cape?.startedAt??0,current.cape?.collectedAt??0))return refuse('The sewing clock has changed. Try again.');
+ if(action.kind!=='wear'&&action.kind!=='style'&&action.kind!=='style-coat'&&action.kind!=='style-cape'&&!atTable)return refuse('Walk to the sewing table first.');
+ if((action.kind==='start-hanging'||action.kind==='start-coat')&&current?.cape?.collectedAt===null)
+  return refuse('Collect the Rain Clerk’s Cape before starting a new sewing order.');
  switch(action.kind){
   case 'start':
    if(current)return refuse('You already have a kerchief in this order.');
@@ -111,6 +120,25 @@ export function tailor(current:Tailoring|null,action:TailoringAction,atTable:boo
    return {ok:true,state:{...current,coat:{...current.coat,dye:action.dye,wear:action.wear}},cost:0,
     message:action.wear?'Workshop coat worn. Nearby residents can see it.':'Workshop coat packed. Its dye stays with it.'};
   }
+  case 'start-cape': {
+   if(current?.edging?.collectedAt==null)return refuse('Finish gold edging to unlock the cape pattern.');
+   if(current.cape)return refuse('The Rain Clerk’s Cape order is already saved.');
+   if(sewingJob(current))return refuse('Collect your current sewing order first.');
+   if(supplies<RAIN_CAPE_COST)return refuse('Bring '+RAIN_CAPE_COST+' Supplies.');
+   const cape=rainCapeSchema.safeParse({startedAt:now,readyAt:now+RAIN_CAPE_MS,collectedAt:null,dye:'storm',wear:false});
+   if(!cape.success)return refuse('The sewing clock is out of range.');
+   return {ok:true,state:{...current,cape:cape.data},cost:RAIN_CAPE_COST,
+    message:'Cape started. The rain has been notified in writing.'};
+  }
+  case 'collect-cape':
+   if(!current?.cape||!finishingReady(current.cape,now))return refuse('There is no finished cape to collect.');
+   return {ok:true,state:{...current,cape:{...current.cape,collectedAt:now}},cost:0,
+    message:'Rain Clerk’s Cape packed in Bag.'};
+  case 'style-cape':
+   if(current?.cape?.collectedAt==null)return refuse('Collect the Rain Clerk’s Cape first.');
+   if(current.cape.dye===action.dye&&current.cape.wear===action.wear)return refuse('This cape look is already saved.');
+   return {ok:true,state:{...current,cape:{...current.cape,dye:action.dye,wear:action.wear}},cost:0,
+    message:action.wear?'Rain Clerk’s Cape worn.':'Rain Clerk’s Cape packed. Its dye stays with it.'};
   case 'wear':
   case 'style': {
    if(!current||current.collectedAt===null)return refuse('Make and collect a trail kerchief first.');
@@ -138,6 +166,7 @@ export function sewingJob(order:Tailoring|null|undefined){
  if(order.edging?.collectedAt===null)return {kind:'gold-edging' as const,startedAt:order.edging.startedAt,readyAt:order.edging.readyAt};
  if(order.hanging?.collectedAt===null)return {kind:'notice-hanging' as const,startedAt:order.hanging.startedAt,readyAt:order.hanging.readyAt};
  if(order.coat?.collectedAt===null)return {kind:'workshop-coat' as const,startedAt:order.coat.startedAt,readyAt:order.coat.readyAt};
+ if(order.cape?.collectedAt===null)return {kind:'rain-cape' as const,startedAt:order.cape.startedAt,readyAt:order.cape.readyAt};
  return null;
 }
 export function sewingReady(order:Tailoring|null|undefined,now:number){

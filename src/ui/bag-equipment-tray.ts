@@ -106,7 +106,8 @@ export class BagEquipmentTray {
    const origin=itemOrigin(id);
    if(origin){
     tile.dataset.quality=origin.quality;
-    title.after(originLabel(origin));
+    const detail=card.querySelector('.bag-slot-detail')??card.querySelector('p');
+    (detail??title).after(originLabel(origin));
    }
    if(slot)tile.dataset.bagPreviewSlot=slot;
    tile.setAttribute('aria-expanded','false');

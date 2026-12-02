@@ -1,3 +1,7 @@
+# December 2 — a river and two distinct ponds
+
+The Ledgerwick river has uneven banks, shallow edges and a current that runs downstream. The orchard pond has a clearer blue-green basin. Founders’ pond is a sheltered reed pool with lily pads and slower ripples. The water keeps its existing boundaries and can be viewed with reduced motion.
+
 # December 2 — connected town roads
 
 Town Square and the main street use worn stone setts. A gravel lane reaches the river, and the orchard and meadow have less formal dirt paths. The street and its turnoffs share a continuous edge at each junction. The path to the meadow bends around the welcome bed.

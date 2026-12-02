@@ -34,7 +34,12 @@ for(const shape of [{name:'phone320',width:320,height:640},{name:'phone360',widt
  writeFileSync(out+'/life-'+shape.name+'.json',JSON.stringify({classification:'Native ordinary local spawn/Places travel/tap/reload, cosmetic daylight only; no API, position or progress injection. Viewport/touch emulation, not physical phone.',arrived,water:water(await visual(p)),actorScreen:at,errors,api,progressUnchanged:true},null,2));await c.close();
 });
 test('town life native2K/4K: distinct shore and gathering detail, stable world animation and motion/visibility policy',async({page:p})=>{
- test.setTimeout(120000);mkdirSync(out,{recursive:true});const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));await p.setViewportSize({width:2560,height:1440});await boot(p);const before=await p.evaluate(()=>(window as any).__pilot.workshop());await p.screenshot({path:out+'/life-2k-square.png'});await walk(p,'commons-pond');await p.screenshot({path:out+'/life-2k-pond.png'});await p.setViewportSize({width:3840,height:2160});const resizePaint=await renderedWorld(p);await p.screenshot({path:out+'/life-4k-pond.png'});
+ test.setTimeout(120000);mkdirSync(out,{recursive:true});const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));await p.setViewportSize({width:2560,height:1440});await boot(p);const before=await p.evaluate(()=>(window as any).__pilot.workshop());
+ const current=async()=> (await visual(p)).commons.life.waterCurrent;
+ await expect.poll(async()=> (await current()).length).toBeGreaterThan(0);
+ const firstCurrent=await current();
+ await expect.poll(current).not.toEqual(firstCurrent);
+ await p.screenshot({path:out+'/life-2k-square.png'});await walk(p,'commons-pond');await p.screenshot({path:out+'/life-2k-pond.png'});await p.setViewportSize({width:3840,height:2160});const resizePaint=await renderedWorld(p);await p.screenshot({path:out+'/life-4k-pond.png'});
  const a=(await visual(p)).commons.life;await p.waitForTimeout(1100);const b=(await visual(p)).commons.life;expect(a.butterflies).not.toEqual(b.butterflies);expect(b.draws-a.draws).toBeLessThanOrEqual(13);expect(b.butterflies).toHaveLength(6);expect((await visual(p)).camera.zoom).toBe(1);
  await p.emulateMedia({reducedMotion:'reduce'});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(false);const quiet=(await visual(p)).commons.life;await p.waitForTimeout(350);expect((await visual(p)).commons.life).toEqual(quiet);await p.emulateMedia({reducedMotion:'no-preference'});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(true);
  // Synthetic hidden-document state affects presentation only; no clock advance.

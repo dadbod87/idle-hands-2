@@ -4416,6 +4416,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-connected-town-roads.md"],
       "progress_note": "Original art follow-up to the owner's road screenshot, with responsive crossing and seam evidence."
+    },
+    {
+      "id": "IH2-230",
+      "title": "Give the river and standing water different identities",
+      "status": "queued",
+      "owner_branch": "feat/living-town-water",
+      "goal": "Give the main-town river a legible current and make the orchard and Founders’ ponds recognizable from the bank.",
+      "depends_on": ["IH2-229"],
+      "acceptance": [
+        "Use continuous irregular banks, depth and shoreline details without creating false crossings.",
+        "Verify actual day and night rendering, world-anchored current and the existing reduced-motion behavior on desktop and phones.",
+        "Preserve existing collisions, bridges, walk routes, river survey and saved progress, and run the exact acceptance checks."
+      ],
+      "exclusions": [
+        "No swimming, new access or reward rules, saved-service restart, paid assets or rollout to other regions."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-living-town-water.md"],
+      "progress_note": "Original main-town scenery with matched native view and bank checks."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

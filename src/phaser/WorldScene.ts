@@ -1729,7 +1729,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.ambientEnabled)this.ambientMs+=cosmeticStep(delta);
     this.paintOrchardKeeper();
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood');
-    this.commonsLife?.update(this.ambientMs,this.ambientEnabled);
+    this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView);
     this.commonsLife?.showRiverFloat(this.riverCast,this.cameras.main.worldView,this.ambientMs,this.ambientEnabled);
     if(this.room==='square'||this.room==='hidden-valley'){
       const camera=this.cameras.main;

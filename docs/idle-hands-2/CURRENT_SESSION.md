@@ -1,3 +1,7 @@
+# December 2 — give the river and ponds distinct views
+
+Use `feat/living-town-water` for the integrated road, water and Lower Pumpworks review. The [water handoff](handoffs/2026-12-02-living-town-water.md) describes how to check the main river and both ponds. Keep the saved previews and databases stopped and accept hosted checks in their existing order.
+
 # December 2 — connect the town’s roads
 
 Use `feat/connected-town-roads` for the main-town junction and surface review. The [road handoff](handoffs/2026-12-02-connected-town-roads.md) describes the original road art and exact local checks. This branch includes the visual and accessibility work already prepared for Lower Pumpworks. Keep the saved services stopped and preserve the hosted acceptance queue.

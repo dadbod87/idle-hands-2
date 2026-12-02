@@ -177,3 +177,7 @@ The lost-property shelf has three brass hooks, a sign fixed to the wall above th
 ## Connected Ledgerwick roads
 
 Treat the square and its surroundings as one road network. Lay the verges first and the interiors over them, so the grassy perimeter stays outlined and crossings stay continuous. Use scattered worn setts in the civic area, gravel along the river and a quieter grain with gentler bends for dirt tracks near gardens and meadow. Fade material density as lanes branch. Paths indicate plausible routes around existing scenery and carry no walking-speed or movement rule. Original procedural artwork and the distinct grass and river plate use the same world coordinates. Review the wide town composition and the junction from foot level on a narrow phone.
+
+## Ledgerwick water
+
+Give moving water direction. The river uses a long clay and reed bank, layers of shallow and deeper water and uneven streaks that travel with the current. Standing water should respond to its setting. The orchard has clearer, deeper water and a stonier shore. Founders’ pond is sheltered and reedier, with clusters of small lily pads. Keep the original blocked water areas readable and let bank detail taper into the ground. Draw motion in world space, limit it to ten updates a second and keep the static depth and reflection cues with reduced motion. The surfaces carry no swimming or traversal rules.

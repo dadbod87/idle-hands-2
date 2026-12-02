@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {commonsSignLayout,commonsShoreContour,commonsFrame,commonsWingPose,COMMONS_WINGS,COMMONS_MEADOWS,brushContour,commonsEdgeMarks} from '../src/art/commons-life.ts';
+import {commonsSignLayout,commonsShoreContour,commonsFrame,commonsWingPose,COMMONS_WINGS,COMMONS_MEADOWS,brushContour,commonsEdgeMarks,riverCurrents} from '../src/art/commons-life.ts';
 import {placesView} from '../src/game/places-view.ts';import {worlds} from '../src/game/world.ts';import {createWorkshop} from '../src/game/live-workshop.ts';
 test('phone pond composition reveals real water while keeping the complete actor inside safe margins',()=>{
  for(const [width,height]of [[316,386],[356,586],[840,124]]){
@@ -18,6 +18,12 @@ test('ambient composition is deterministic, bounded, world-anchored and stops it
   assert.deepEqual(commonsWingPose(ms,false),commonsWingPose(0,false));
  }
  for(const inset of [0,9]){const points=commonsShoreContour(52*32,60*32,11*32,8*32,inset);assert.equal(points.length,48);assert.ok(points.every(p=>p.x>=52*32+inset&&p.x<=63*32-inset&&p.y>=60*32+inset&&p.y<=68*32-inset));}
+ for(const ms of [0,745,90000]){
+  const full=riverCurrents(ms,0,4096),visible=riverCurrents(ms,670,1110);
+  assert.deepEqual(visible,full.filter(r=>r.x<1110&&r.x+r.length>=670));
+  assert.ok(full.every(r=>r.x>=0&&r.x+r.length<=4096&&r.y>320&&r.y<384));
+ }
+ assert.notDeepEqual(riverCurrents(0,670,1110),riverCurrents(600,670,1110));
  assert.deepEqual(commonsEdgeMarks(),commonsEdgeMarks());assert.ok(commonsEdgeMarks().every(p=>p.x>=48||p.y>=48));
  for(const [i,p]of COMMONS_MEADOWS.entries()){const points=brushContour(p.x*32,p.y*32,p.rx*32,p.ry*32,i);assert.equal(points.length,36);assert.ok(points.every(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)&&v.x>=0&&v.y>=0&&v.x<=4096&&v.y<=3072));}
 });

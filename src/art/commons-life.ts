@@ -1,5 +1,5 @@
 /** View-only world coordinates. No collision, progression or game-clock state. */
-import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_TREES} from '../game/town-expansion.ts';
+import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_TREES,TOWN_SIZE} from '../game/town-expansion.ts';
 export type ViewPoint={x:number;y:number};
 const TAU=Math.PI*2;
 export const COMMONS_MEADOWS=[
@@ -43,6 +43,26 @@ export function commonsWingPose(ms:number,enabled:boolean){
 export function commonsFrame(p:ViewPoint,width:number,height:number){
  const weight=Math.max(0,Math.min(1,(6-Math.hypot(p.x-69,p.y-68))/4));
  return{x:width<600?Math.min(128,Math.max(0,width/2-48))*weight:0,y:width<1000&&height<520?Math.min(64,Math.max(0,height/2-24))*weight:0,weight};
+}
+
+export function riverCenter(x:number){
+ return 352+3.6*Math.sin(x/142)+2.4*Math.sin(x/99+.45);
+}
+
+/** Paint the same moving streaks at a world point regardless of camera position. */
+export function riverCurrents(ms:number,left:number,right:number){
+ const limit=TOWN_SIZE.width*32;
+ const streaks:Array<{x:number;y:number;length:number;alpha:number}>=[];
+ for(const [lane,spacing] of [79,111,137].entries()){
+  const offset=ms/(31+lane*10)+lane*29;
+  const first=Math.floor((Math.max(0,left)-offset)/spacing)-1;
+  for(let i=first;i*spacing+offset<Math.min(right,limit);i++){
+   const x=i*spacing+offset,length=12+Math.abs(i*11+lane*3)%15;
+   if(x<0||x+length<left||x+length>limit)continue;
+   streaks.push({x,y:riverCenter(x)+(lane-1)*11,length,alpha:.30+.21*Math.sin(i*2+lane+ms/940)**2});
+  }
+ }
+ return streaks;
 }
 
 /** Hand-cut shoreline, strictly inside its existing physical water rectangle. */

@@ -895,12 +895,12 @@
     {
       "id": "variety-town-terrain",
       "path": "public/art/variety/town-terrain.svg",
-      "sha256": "95629f9dbb777a13d0e21bf19f38fda03653611b1fac235e468a43afc1168fa4",
+      "sha256": "e3c5a2d07195b04cc41d96a5cdeae78364be884071072d75d5112aac48df54a9",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-town-terrain.py",
       "date": "2026-12-02",
-      "modifications": "Playable grass and river plate derived from the original town square with the old painted paths removed."
+      "modifications": "Playable grass plate derived from the original town square. Current roads and water are drawn together with the town scenery."
     },
     {
       "id": "variety-ground-square",

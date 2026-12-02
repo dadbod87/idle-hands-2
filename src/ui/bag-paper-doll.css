@@ -22,6 +22,15 @@
   font-size:.75rem;
   overflow-wrap:anywhere;
 }
+.bag-paper-doll figcaption {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:1px .45em;
+  font-variant-numeric:tabular-nums;
+}
+.bag-paper-doll figcaption span {white-space:nowrap;}
+.bag-paper-doll figcaption span[hidden] {display:none;}
 .bag-paper-portrait {
   display:grid;
   place-items:center;

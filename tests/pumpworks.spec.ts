@@ -901,7 +901,9 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await bagPocket(page,'equipment').tap();
   const sheet=page.locator('.bag-paper-stats');
   const stats=sheet.locator('dl');
-  await expect(page.getByRole('img',{name:'Your equipped outfit'})).toBeVisible();
+  const outfit=page.getByRole('img',{name:'Your equipped outfit'});
+  await expect(outfit).toBeVisible();
+  await expect(outfit.locator('[data-outfit-layer=weapon]')).toHaveAttribute('href','/art/pumpworks/sounding-rod.svg');
   await sheet.locator('summary').tap();
   await expect(stats.locator('dt')).toHaveText(['Health','Armor','Base damage','Strength','Dexterity','Intelligence']);
   await expect(stats.locator('dd')).toHaveText(['8/8','0','1','0','2','0']);
@@ -930,6 +932,7 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await page.screenshot({path:info.outputPath('short-weapon-equip.png')});
   await equip.press('Enter');
   await expect(action('Pack clearing blade')).toBeVisible();
+  await expect(outfit.locator('[data-outfit-layer=weapon]')).toHaveAttribute('href','/art/pumpworks/clearing-blade.svg');
   await expect(stats.locator('dd')).toHaveText(['8/8','0','2','0','2','0']);
   await expect(values(blade)).toHaveText(['2','3','1.35 tiles','0.36 s']);
   await inspectBagItem(page,'Sounding rod',true);

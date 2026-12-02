@@ -15,3 +15,7 @@ The first Field Note uses the saved room and confirmed workshop state. A ready j
 ## Places search
 
 Pressing Search or Enter in the Places field keeps the dialog open. When matches exist, focus moves to the first result. Walking still requires activating a chosen destination. Empty and unmatched queries stay in the field.
+
+The filmstrip of the first saved receipt shows both the amount and the action at 320 pixels. Terra's follow-up found the full opening note readable at desktop, narrow portrait and short landscape. The Registry path is visible across the central lane from desktop. A new spawn in portrait follows the resident closely enough that the entire Registry is only visible from nearer the door.
+
+The local offline frame sample on the combined design measured 16.7–16.8 ms p95 browser callback gaps in four seconds of keyboard movement at 2560×1440, 3840×2160 and emulated 360×640. Each cold context reported about 710 KiB transferred and no application errors or API requests. This is a desktop Chrome measurement of requestAnimationFrame callbacks with concurrent local suite activity. It does not measure displayed frames, a physical phone, network latency or multiplayer load.

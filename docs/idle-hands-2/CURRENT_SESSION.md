@@ -1,3 +1,7 @@
+# December 2 — navigation, first craft and combat readability
+
+Review `feat/pumpworks-mite-poses` for the combined local candidate. It includes the [Pumpworks trail, short Route card, brace and monster poses](handoffs/2026-12-02-pumpworks-wayfinding.md), the [first-craft and return polish](handoffs/2026-12-02-first-craft-polish.md), and keyboard search in Places. Use the browser and database fixture runners for checks. Keep the saved previews and databases stopped. The exact hosted results for PR #108 and draft #109 are independent and still available.
+
 # December 2 — first collection and Registry approach
 
 Use `feat/town-square-approach` after the [Pumpworks wayfinding and combat follow-up](handoffs/2026-12-02-pumpworks-wayfinding.md). It removes the outdated study fence behind the Registry, makes the first instruction fit the short playfield, and reveals the next starter collection action. See the [first-craft handoff](handoffs/2026-12-02-first-craft-polish.md) for the remaining reviews.

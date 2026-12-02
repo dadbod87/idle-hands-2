@@ -829,3 +829,65 @@ test('bag packed gear: keyboard and direct drag rearrangement persist without ch
  expect(await order()).toEqual(before);
  expect(await page.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'))).toBe(fieldSave);
 });
+
+test('paper doll gear previews facts on hover, focus or tap without changing equipment',async({browser},info)=>{
+ const now=Date.now();
+ let saved=freshPumpworks();
+ for(const kind of ['issue','borrow-bow','equip'] as const){
+  const result=applyPumpworks(saved,kind,'locker',now);
+  expect(result.ok).toBe(true);
+  if(result.ok)saved=result.state;
+ }
+ for(const shape of [
+  {name:'desktop',width:1440,height:900,touch:false},
+  {name:'phone',width:320,height:640,touch:true},
+ ]){
+  const context=await browser.newContext({viewport:shape,hasTouch:shape.touch});
+  try{
+   const page=await context.newPage();
+   await page.addInitScript(state=>{
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify(state));
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({
+     version:1,room:'pumpworks',position:{x:5.05,y:9.45},
+    }));
+   },saved);
+   await page.goto('/');
+   await ready(page);
+   const storage=()=>page.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
+   const before=await storage();
+   await page.locator('#bag').click();
+   await bagPocket(page,'equipment').click();
+   const bow=page.getByRole('button',{name:'Inspect Field bow',exact:true});
+   const tooltip=page.getByRole('tooltip');
+   const gear=page.locator('[data-pump-bag=bow]');
+   if(shape.touch){
+    await bow.tap();
+    await expect(bow).toHaveAttribute('aria-expanded','true');
+    await expect(tooltip).toBeHidden();
+    await expect(gear.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
+    await expect(gear.getByRole('button',{name:'Equip field bow',exact:true})).toBeVisible();
+    await gear.locator('.weapon-facts').scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath('phone-bow-inspect.png')});
+   }else{
+    await bow.hover();
+    await expect(tooltip).toContainText('Equipped: Sounding rod');
+    await expect(tooltip.locator('dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
+    await expect(tooltip.locator('dd').nth(2)).toContainText('→');
+    await expect(bow).toHaveAttribute('aria-describedby',/bag-item-preview/);
+    await expect(page.locator('[data-bag-gear-slot=weapon]')).toHaveAttribute('data-bag-preview-target','');
+    await expect(bow).toHaveAttribute('aria-expanded','false');
+    await page.screenshot({path:info.outputPath('desktop-bow-preview.png')});
+    await page.mouse.move(5,5);
+    await expect(tooltip).toBeHidden();
+    await page.keyboard.press('Tab');
+    await bow.focus();
+    await expect(tooltip).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(tooltip).toBeHidden();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(bow).toBeFocused();
+   }
+   expect(await storage()).toBe(before);
+  }finally{await context.close();}
+ }
+});

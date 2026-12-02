@@ -1,23 +1,44 @@
-type Preview = {name:string; detail:string};
+type Fact = {label:string; value:string; equipped?:string};
+type Preview = {
+ name:string;
+ detail:string;
+ context?:string;
+ art?:string;
+ comparing?:string;
+ facts?:readonly Fact[];
+};
 
 /** Keep one readable preview next to the active item, without reflowing the bag. */
 export class BagItemPreview {
  private readonly bubble=document.createElement('div');
  private readonly title=document.createElement('strong');
  private readonly detail=document.createElement('span');
+ private readonly context=document.createElement('span');
+ private readonly art=document.createElement('img');
+ private readonly comparison=document.createElement('small');
+ private readonly facts=document.createElement('dl');
  private readonly reads=new WeakMap<HTMLButtonElement,()=>Preview>();
  private current:HTMLButtonElement|null=null;
+ private socket:HTMLElement|null=null;
  private lookingAt:HTMLButtonElement|null=null;
  private description:string|null=null;
  private timer=0;
  private dismissTimer=0;
+ private previewKey='';
 
  constructor(private readonly root:HTMLElement){
   this.bubble.className='bag-item-preview';
   this.bubble.id='bag-item-preview';
   this.bubble.role='tooltip';
   this.bubble.hidden=true;
-  this.bubble.append(this.title,this.detail);
+  const lead=document.createElement('div');
+  lead.className='bag-preview-lead';
+  const names=document.createElement('div');
+  names.append(this.title,this.context);
+  this.art.alt='';
+  this.art.draggable=false;
+  lead.append(this.art,names);
+  this.bubble.append(lead,this.comparison,this.facts,this.detail);
   root.append(this.bubble);
   root.addEventListener('pointerover',this.hover);
   root.addEventListener('pointermove',this.hover);
@@ -43,8 +64,28 @@ export class BagItemPreview {
    this.hide();
    return;
   }
-  if(this.title.textContent!==preview.name)this.title.textContent=preview.name;
-  if(this.detail.textContent!==preview.detail)this.detail.textContent=preview.detail;
+  const key=JSON.stringify(preview);
+  if(key===this.previewKey)return;
+  this.previewKey=key;
+  this.title.textContent=preview.name;
+  this.detail.textContent=preview.detail;
+  this.context.textContent=preview.context??'';
+  this.context.hidden=!preview.context;
+  this.art.hidden=!preview.art;
+  if(preview.art)this.art.setAttribute('src',preview.art);
+  else this.art.removeAttribute('src');
+  this.comparison.textContent=preview.comparing?'Equipped: '+preview.comparing:'';
+  this.comparison.hidden=!preview.comparing;
+  this.facts.hidden=!preview.facts?.length;
+  this.facts.replaceChildren(...(preview.facts??[]).map(fact=>{
+   const row=document.createElement('div');
+   const term=document.createElement('dt');
+   const value=document.createElement('dd');
+   term.textContent=fact.label;
+   value.textContent=fact.equipped===undefined?fact.value:fact.equipped+' → '+fact.value;
+   row.append(term,value);
+   return row;
+  }));
  }
 
  destroy(){
@@ -71,6 +112,8 @@ export class BagItemPreview {
    else button.setAttribute('aria-describedby',this.description);
   }
   this.current=null;
+  this.socket?.removeAttribute('data-bag-preview-target');
+  this.socket=null;
   this.bubble.hidden=true;
  };
 
@@ -130,6 +173,11 @@ export class BagItemPreview {
   this.hide();
   if(!button.isConnected||button.getAttribute('aria-expanded')==='true'||!this.reads.has(button))return;
   this.current=button;
+  const slot=button.dataset.bagPreviewSlot;
+  if(slot){
+   this.socket=this.root.querySelector('[data-bag-gear-slot="'+CSS.escape(slot)+'"]:not([hidden])');
+   this.socket?.setAttribute('data-bag-preview-target','');
+  }
   this.description=button.getAttribute('aria-describedby');
   button.setAttribute('aria-describedby',[this.description,this.bubble.id].filter(Boolean).join(' '));
   this.refresh();
@@ -138,11 +186,14 @@ export class BagItemPreview {
   const bag=this.root.getBoundingClientRect();
   this.bubble.style.maxWidth='min(18rem,'+Math.max(64,Math.min(window.innerWidth-16,bag.width-12))+'px)';
   const box=this.bubble.getBoundingClientRect();
-  const start=Math.max(8,bag.left+6);
-  const end=Math.min(window.innerWidth-8,bag.right-6);
+  const rich=!this.facts.hidden;
+  const start=rich?8:Math.max(8,bag.left+6);
+  const end=rich?window.innerWidth-8:Math.min(window.innerWidth-8,bag.right-6);
   const leftSide=anchor.left-box.width-7;
   const rightSide=anchor.right+7;
-  const side=rightSide+box.width<=end?rightSide:leftSide>=start?leftSide:null;
+  const available=[rightSide,leftSide].filter(x=>x>=start&&x+box.width<=end);
+  const overlap=(x:number)=>Math.max(0,Math.min(x+box.width,bag.right)-Math.max(x,bag.left));
+  const side=(rich?available.sort((a,b)=>overlap(a)-overlap(b)):available)[0]??null;
   const centered=Math.max(start,Math.min(end-box.width,anchor.left+(anchor.width-box.width)/2));
   const above=anchor.top-box.height-4;
   const pocket=button.closest('.bag-slots:not([data-bag-gear-details])');

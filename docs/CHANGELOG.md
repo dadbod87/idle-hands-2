@@ -1,3 +1,7 @@
+# December 2 — inspect Gear without equipping it
+
+Hover or focus a gear tile to see its key facts and matching socket. Packed weapons show changed values beside the equipped weapon’s values. Tap on a phone for the item’s details and explicit actions. Hold and move to drag.
+
 # December 2 — a character paper doll in Gear
 
 Equipment shows the character’s layered outfit beside the named gear sockets. Character stats and the training shortcut sit between the outfit and packed items. The usual drop targets and equip actions still use the existing saved loadout.

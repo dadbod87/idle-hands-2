@@ -4525,6 +4525,21 @@
       ],
       "exclusions": ["No new slots, skill rules, equipment authority, portrait asset licenses or currency."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-gear-paper-doll.md"]
+    },
+    {
+      "id": "IH2-239",
+      "title": "Read Gear facts quickly on mouse, keyboard and touch",
+      "status": "queued",
+      "owner_branch": "feat/paper-doll-item-previews",
+      "goal": "Let players check an item’s destination, role and facts before deciding what to wear.",
+      "depends_on": ["IH2-236"],
+      "acceptance": [
+        "Hover and focus show key facts and point to the matching socket. Escape dismisses the preview.",
+        "Tap opens a legible action card on a phone. Hold and move still starts a deliberate drag.",
+        "Read stats from the same confirmed item view and preserve loadout, counts and position during inspection."
+      ],
+      "exclusions": ["No new equipment bonuses, ability rules, networks or imported visuals."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-paper-doll-item-previews.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

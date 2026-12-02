@@ -795,6 +795,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     conditionDetail.hidden=!condition;
     if(condition){
      const stage=armorConditionLabel(condition);
+     card.dataset.bagProtection=String(condition.current?PADDED_VEST_ARMOR:0);
      conditionNumber.textContent='Condition '+condition.current+'/'+condition.ceiling+' · '+stage;
      let direction=condition.current>0?armorWearHint(condition):'Armor 0.';
      let needsService=false;

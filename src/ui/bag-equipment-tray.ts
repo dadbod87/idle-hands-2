@@ -13,6 +13,13 @@ const GEAR_SLOTS={
 } as const;
 type GearSlot=keyof typeof GEAR_SLOTS;
 
+function weaponFacts(card:HTMLElement){
+ return Array.from(card.querySelectorAll('.weapon-facts > div'),row=>({
+  label:row.querySelector('dt')?.textContent??'',
+  value:row.querySelector('dd')?.textContent??'',
+ })).filter(({label,value})=>label&&value);
+}
+
 type GearItem={
  id:string;
  card:HTMLElement;
@@ -93,6 +100,7 @@ export class BagEquipmentTray {
    const tile=document.createElement('button');
    tile.type='button';
    tile.className='bag-gear-tile';
+   if(slot)tile.dataset.bagPreviewSlot=slot;
    tile.setAttribute('aria-expanded','false');
    card.id ||= 'bag-gear-details-'+id;
    tile.setAttribute('aria-controls',card.id);
@@ -103,9 +111,30 @@ export class BagEquipmentTray {
    tile.append(thumbnail,tileName);
    const item:GearItem={id,card,picture,title,tile,thumbnail,tileName,slot,lastArt:''};
    previews.bind(tile,()=>{
-    const condition=card.querySelector('.pump-armor-condition:not([hidden]) span')?.textContent;
-    const summary=card.querySelector('.bag-slot-detail,p')?.textContent;
-    return {name:title.textContent??'',detail:condition??summary??''};
+    const equipped=card.dataset.bagEquipped==='true';
+    const condition=card.querySelector('.pump-armor-condition:not([hidden])');
+    const conditionLabel=condition?.querySelector('span')?.textContent;
+    const service=condition?.querySelector('strong')?.textContent;
+    const comparable=slot==='weapon'&&!equipped?this.items.find(other=>
+     other.slot===slot&&!other.card.hidden&&other.card.dataset.bagEquipped==='true'):undefined;
+    const current=comparable?new Map(weaponFacts(comparable.card).map(({label,value})=>[label,value])):undefined;
+    const facts=weaponFacts(card).map(fact=>{
+     const previous=current?.get(fact.label);
+     return {...fact,equipped:previous!==fact.value?previous:undefined};
+    });
+    if(conditionLabel)facts.push({label:'Condition',value:conditionLabel.replace(/^Condition /,''),equipped:undefined});
+    if(card.dataset.bagProtection!==undefined)facts.push({
+     label:'Armor',value:card.dataset.bagProtection,equipped:undefined,
+    });
+    const summary=card.querySelector('.bag-slot-detail,p')?.textContent?.replace(/^(Equipped|Packed) · /,'');
+    return {
+     name:title.textContent??'',
+     context:slot?GEAR_SLOTS[slot]+' · '+(equipped?'Equipped':this.owned(item)?'In the bag':'Not owned'):undefined,
+     detail:service??summary??'',
+     art:picture.querySelector('img')?.getAttribute('src')??undefined,
+     comparing:facts.length?comparable?.title.textContent??undefined:undefined,
+     facts,
+    };
    });
    tile.onclick=event=>{
     if(this.reorder&&this.isPacked(item)){
@@ -282,5 +311,6 @@ export class BagEquipmentTray {
   }
   this.rack.hidden=![...this.slots.values()].some(socket=>!socket.hidden);
   if(this.inspected?.card.hidden)this.inspect(null,false);
+  this.previews.refresh();
  }
 }

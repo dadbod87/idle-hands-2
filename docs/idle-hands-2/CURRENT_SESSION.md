@@ -1,3 +1,7 @@
+# December 2 — item previews and equipment targets
+
+Use `feat/paper-doll-item-previews` to review richer Gear inspection. The [item preview handoff](handoffs/2026-12-02-paper-doll-item-previews.md) records the visual comparisons, gestures and evidence.
+
 # December 2 — equip from the character paper doll
 
 Use `feat/gear-paper-doll` for the playable Gear view. The [paper doll handoff](handoffs/2026-12-02-gear-paper-doll.md) records the layout and verified actions.

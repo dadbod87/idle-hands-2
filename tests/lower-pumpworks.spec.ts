@@ -284,7 +284,17 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     for(const x of [43,39,35.5])await walk({x,y:29});
     await walk({x:35.35,y:24.5});
     await shot('wheelhouse-kiln-mouth');
+    // Resize in a quiet part of the dungeon before trying an actual compact tap.
+    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    const projectedTileWidth=()=>page.evaluate(()=>{
+      const pilot=(window as Window&{__pilot?:Pilot}).__pilot!;
+      return pilot.screenPoint(36,24).x-pilot.screenPoint(35,24).x;
+    });
+    await expect.poll(projectedTileWidth).toBeLessThan(31);
     await walk({x:35.25,y:22.1});
+    await shot('wheelhouse-compact-tap');
+    await page.evaluate(()=>document.documentElement.style.fontSize='100%');
+    await expect.poll(projectedTileWidth).toBeCloseTo(32,0);
     await walk({x:31.1,y:22.1});
     await shot('wheelhouse-turn');
     await walk({x:30.6,y:18.2});

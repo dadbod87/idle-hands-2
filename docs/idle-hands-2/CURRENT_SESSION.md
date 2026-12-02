@@ -1,3 +1,7 @@
+# December 2 — compact dungeon framing comparison
+
+Use `fix/compact-dungeon-framing` for the separate review after the fully verified polish candidate. Use the [compact dungeon handoff](handoffs/2026-12-02-compact-dungeon-framing.md) for the viewport measurements, real touch check and physical-phone review.
+
 # December 2 — keep the home name in sight
 
 Use `fix/home-large-text-identity` for the separate home plaque follow-up. In enlarged narrow home views, the location keeps just the household name so a visitor knows where they arrived. The [home actions handoff](handoffs/2026-12-02-home-actions.md) has the final plaque layout and focused review. Use this branch for the exact combined local gate.

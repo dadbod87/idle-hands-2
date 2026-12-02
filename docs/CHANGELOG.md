@@ -1,3 +1,7 @@
+# December 2 — see more of the dungeon in a short playfield
+
+Lower Pumpworks gives short playfields a wider fixed view and a little more headroom for tall foes and their warnings. The label size stays legible, and the controls stay in place as attacks change.
+
 # December 2 — see whose home you’re visiting at larger text
 
 Narrow home visits keep the household name on a short location plaque when text is enlarged. The weather details stay in the field guide.

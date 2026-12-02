@@ -1530,16 +1530,24 @@ export class WorldScene extends Phaser.Scene {
         for(const text of this.gardenLabels)text.setScale(1/layout.zoom);
         return;
       }
-      const followY=this.room==='lodging'?this.lodgingFollow(height):this.room==='pumpworks'&&height<230?26:0;
+      const lowerWorks=isLowerRoom(this.room);
+      const compactHeight=246;
+      const compactLower=lowerWorks&&height<compactHeight;
+      const followY=compactLower?Math.min(22,(compactHeight-height)/2):
+        this.room==='lodging'?this.lodgingFollow(height):this.room==='pumpworks'&&height<230?26:0;
       camera.setZoom(1).setFollowOffset(0,followY);if(this.room==='neighborhood'){const b=residentialFrame(width,height,1);camera.setBounds(b.x,b.y,b.width,b.height);return;}
       if(this.room==='square'||this.room==='mossbank'||this.room==='hidden-valley'){camera.setZoom(outdoorZoom(width,height,w.width*TILE,w.height*TILE));return;}
       const worldWidth=w.width*TILE,worldHeight=w.height*TILE;
-      // Give the playable Pumpworks more of a tall desktop without cropping
-      // either bank. Narrow and short displays keep the original scale.
-      const zoom=isLowerRoom(this.room)?Math.max(1,Math.min(1.7,width/worldWidth)):
+      // Headroom fits tall figures and more of the warning in short playfields.
+      // Only the canvas size controls framing, so phases never move the camera.
+      const zoom=compactLower?Math.max(.74,height/compactHeight):
+        lowerWorks?Math.max(1,Math.min(1.7,width/worldWidth)):
         this.room==='pumpworks'?Math.max(1,Math.min(1.85,.87*Math.min(width/worldWidth,height/worldHeight))):1;
       const viewWidth=width/zoom,viewHeight=height/zoom;
-      if(isLowerRoom(this.room))camera.setBackgroundColor('#20312f');
+      if(lowerWorks){
+        camera.setBackgroundColor('#20312f');
+        this.depthsArt?.keepLabelsReadable(zoom);
+      }
       camera.setZoom(zoom).setBounds(-Math.max(0,(viewWidth-worldWidth)/2),-Math.max(0,(viewHeight-worldHeight)/2),
         Math.max(viewWidth,worldWidth),Math.max(viewHeight,worldHeight));
     };

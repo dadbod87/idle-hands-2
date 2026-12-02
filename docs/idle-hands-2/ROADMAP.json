@@ -4378,6 +4378,24 @@
       ],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-home-actions.md"],
       "progress_note": "Follow-up developed separately while the combined combat checkpoint runs its exact local gate."
+    },
+    {
+      "id": "IH2-228",
+      "title": "Give short dungeon views enough room for enemy cues",
+      "status": "queued",
+      "owner_branch": "fix/compact-dungeon-framing",
+      "goal": "Expose more of the dangerous footprint and the full foe without asking players to chase a changing camera.",
+      "depends_on": ["IH2-203"],
+      "acceptance": [
+        "Compare the visible pressure ring, player and Collector at enlarged portrait and landscape sizes.",
+        "Verify the camera holds its scale across encounter phases, ordinary sizes keep their framing, labels stay readable, and a real tap reaches the intended location after resize.",
+        "Keep the original game positions, collision, combat timing and full acceptance checks."
+      ],
+      "exclusions": [
+        "No attack changes, phase-driven zoom, paid assets, gameplay preview release or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-compact-dungeon-framing.md"],
+      "progress_note": "A separate follow-up to the fully verified December 2 polish candidate. The compact view is ready for exact local and physical-phone checks."
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

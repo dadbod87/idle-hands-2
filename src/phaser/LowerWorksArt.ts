@@ -44,6 +44,7 @@ export class LowerWorksArt {
   private readonly chestGlint:Phaser.GameObjects.Graphics;
   private chestReveal:{kind:LowerClaim;point:Point;startedAt:number}|null=null;
   private lastRevealedChest:LowerClaim|null=null;
+  private readonly labels:Phaser.GameObjects.Text[]=[];
   private readonly foes=new Map<LowerEnemyId,FoeArt>();
   private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;appearance:ChestAppearance|null}>=[];
   private lastView:LowerView|null=null;
@@ -186,10 +187,16 @@ export class LowerWorksArt {
     this.drawSign({x:37.2,y:24.55},'Spillway ↑');
   }
   private label(x:number,y:number,text:string){
-    return this.scene.add.text(x,y,text,{
+    const label=this.scene.add.text(x,y,text,{
       fontFamily:'Georgia,serif',fontSize:13,color:'#27382e',backgroundColor:'#f0e0b7',
       padding:{x:6,y:3},
     }).setOrigin(.5,0).setDepth(y+3);
+    this.labels.push(label);
+    return label;
+  }
+  keepLabelsReadable(zoom:number){
+    const scale=Math.max(1,1/zoom);
+    for(const label of this.labels)label.setScale(scale);
   }
   private drawSign(point:Point,text:string){
     const x=pixel(point.x),y=pixel(point.y);

@@ -10,7 +10,11 @@ import type {TownPosition} from './live-store.ts';
 
 /** Isolated storage proof. The live combat and town routes do not call this. */
 export class CollectorDialCandidate {
- constructor(private readonly pool:Pool,private readonly key:string){}
+ private readonly pool:Pool;
+ private readonly key:string;
+ constructor(pool:Pool,key:string){
+  this.pool=pool;this.key=key;
+ }
 
  record(playerId:string,confirmedFight:ObservedFight){
   return this.settle(playerId,false,state=>observeDialWin(state,confirmedFight,()=>{

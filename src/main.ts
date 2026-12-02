@@ -1,3 +1,4 @@
+import type {CollectorDialSummary} from './design/collector-award-contract.ts';
 import {itemOrigin,originLabel} from './ui/item-origin.ts';
 import type {PaperDollView} from './ui/bag-paper-doll.ts';
 import {equippedFieldWeapon,FIELD_WEAPONS} from './game/field-weapons.ts';
@@ -490,6 +491,19 @@ function salvageTrayText(){
  if(wait===0)return 'Win a Collector rematch to leave 1 Scrap in the tray.';
  return 'Next salvage in about '+salvageWaitLabel(wait).spoken+'. You can still ring the bell for practice.';
 }
+function collectorDialAction(view=town?.depthsView){
+ if(view?.collectorDialPending)return 'Confirm dial record';
+ if(view?.collectorDial?.status==='recovery-ready')return 'Recover Blue Enamel Dial';
+}
+function openSalvageChoices(dialAction:string){
+ openPanel('Salvage tray');
+ for(const [name,collect] of [['Collect 1 Scrap',depths.collectSalvage],[dialAction,depths.collectDial]] as const){
+  const option=document.createElement('button');
+  option.type='button';option.className='destination';option.textContent=name;
+  option.onclick=()=>{closePanel();void collect();};
+  body.append(option);
+ }
+}
 const depthsAtControl=()=>isLowerRoom(session.room)&&!panel.open&&!session.locked&&scene.roomReady&&!document.hidden;
 const depths=setupDepths({
  root:document.querySelector<HTMLElement>('#depths-controls')!,
@@ -932,6 +946,33 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
   ()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('pumpworks',FORGE_STOP.id),
   isLowerRoom(session.room));
  mossbank.journal(body);
+ const dialUnlocked=town?.snapshot?.collectorGaugeOwned===true||town?.depthsView?.progress.collectorClaim!=null;
+ const dial:CollectorDialSummary|undefined=town?.depthsView?.collectorDial??town?.snapshot?.collectorDial??
+  (dialUnlocked?{status:'hunting',notes:0,nextAt:null}:undefined);
+ if(dial){
+  const entry=document.createElement('section');
+  entry.className='depths-journal';
+  entry.dataset.collectorDial='';
+  const title=document.createElement('h3');
+  title.textContent='Blue Enamel Dial';
+  const art=document.createElement('img');
+  art.src='/art/pumpworks/collector-blue-enamel-dial.svg';
+  art.alt='Blue enamel dial on a scalloped brass plate';
+  const wait=dial.status==='hunting'&&dial.nextAt!==null?Math.max(0,dial.nextAt-(town?.serverNow()??Date.now())):0;
+  const detail=dial.status==='owned'?
+   (dial.route==='drop'?'Found in a Collector rematch.':'Recovered from five Collector notes.'):
+   dial.status==='recovery-ready'?'Recover your dial at the Lower Pumpworks salvage tray.':
+   dial.notes+' of 5 recovery notes. '+(wait?'Next chance in about '+salvageWaitLabel(wait).spoken+'.':'A rematch can drop the dial or add a recovery note.');
+  entry.append(art,title,paragraph(detail));
+  entry.append(originLabel({quality:'rare',source:dial.status==='owned'&&dial.route==='recovery'?'Collector recovery notes':'Collector rematch'}));
+  if(dial.status==='recovery-ready'&&session.room==='pumpworks-sluice'){
+   const route=document.createElement('button');
+   route.type='button';route.className='destination';route.textContent='Walk to the salvage tray';
+   route.onclick=()=>walkToPlace(COLLECTOR_SALVAGE_TRAY);
+   entry.append(route);
+  }
+  body.append(entry);
+ }
  const awardOwner=town?.snapshot;
  const atOwnDisplay=!!awardOwner?.plot&&awardOwner.plot.ownerId===awardOwner.playerId&&
   awardOwner.homeKeepsakes===true&&session.room.startsWith('home')&&homePlotId===awardOwner.plot.id;
@@ -1558,7 +1599,12 @@ function activate(stop: Stop) {
   if(stop.id===LANDING_BENCH.id){void depths.rest();return;}
   if(stop.id===COLLECTOR_BELL.id){void depths.ringCollector();return;}
   if(stop.id===COLLECTOR_SALVAGE_TRAY.id){
-   if(town?.depthsView?.progress.rematchSalvage?.ready||town?.depthsView?.collectorChallenge?.salvagePending)void depths.collectSalvage();
+   const view=town?.depthsView;
+   const ordinary=view?.progress.rematchSalvage?.ready||view?.collectorChallenge?.salvagePending;
+   const dialAction=collectorDialAction(view);
+   if(ordinary&&dialAction)openSalvageChoices(dialAction);
+   else if(dialAction)void depths.collectDial();
+   else if(ordinary)void depths.collectSalvage();
    else feedback.textContent=salvageTrayText();
    return;
   }
@@ -1846,9 +1892,10 @@ scene.onFrame = () => {
   const reserved=trayView?.progress.rematchSalvage?.ready||trayView?.collectorChallenge?.salvagePending;
   const trayWait=trayView&&!reserved?collectorSalvageRemaining(trayView.progress,trayView.serverAt):0;
   const trayClock=trayWait?salvageWaitLabel(trayWait):null;
+  const dialAction=trayView?collectorDialAction(trayView):undefined;
   const trayAction=trayNearby?
-   (trayChecking?'Checking salvage tray…':reserved?'Collect 1 Scrap':trayClock?'Salvage in '+trayClock.short:'Inspect salvage tray'):undefined;
-  const trayActionLabel=trayClock?'Inspect salvage tray. Next salvage in about '+trayClock.spoken:trayAction;
+   (trayChecking?'Checking salvage tray…':dialAction&&reserved?'Open salvage tray':dialAction??(reserved?'Collect 1 Scrap':trayClock?'Salvage in '+trayClock.short:'Inspect salvage tray')):undefined;
+  const trayActionLabel=trayClock&&!dialAction?'Inspect salvage tray. Next salvage in about '+trayClock.spoken:trayAction;
   const state = (lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'');
   if (state !== lastContext) {
     lastContext = state;

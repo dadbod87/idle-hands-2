@@ -196,5 +196,11 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     return perform({id:crypto.randomUUID(),kind:'collect-rematch-salvage',
       expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
   }
-  return {paint,attack,eat,ringCollector,collectSalvage,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
+  function collectDial(){
+    const active=view();
+    if(!active||!active.collectorDialPending&&active.collectorDial?.status!=='recovery-ready')return;
+    return perform({id:crypto.randomUUID(),kind:'collect-collector-dial',
+      expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
+  }
+  return {paint,attack,eat,ringCollector,collectSalvage,collectDial,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
 }

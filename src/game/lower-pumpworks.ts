@@ -16,7 +16,7 @@ export const ORCHARD_SNACK_RECOVERY_MS=5*60_000;
 export const COLLECTOR_SALVAGE={
   name:'Salvage tray',reward:'1 Scrap',stock:{scrap:1,timber:0,supplies:0},recovery:24*60*60_000,
 } as const;
-export const lowerProgressSchema=z.object({
+const lowerProgressFields=z.object({
   version:z.literal(1),
   revision:z.number().int().min(0).max(1_000_000),
   health:z.number().int().min(1).max(MAX_FIELD_HEALTH),
@@ -42,13 +42,16 @@ export const lowerProgressSchema=z.object({
       id:z.uuid(),at:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER-COLLECTOR_SALVAGE.recovery),
     }).strict().nullable(),
   }).strict().optional(),
-}).strict().refine(progress=>{
+}).strict();
+const coherentClaims=(progress:z.infer<typeof lowerProgressFields>)=>{
   const claims=[progress.toolClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id,progress.orchardSnackReceipt?.id,progress.rematchSalvage?.lastClaim?.id].filter(Boolean);
   return (!progress.collectorClaim||progress.collectorCleared)&&(!progress.archiveClaim||progress.crawlerCleared)
     &&(!progress.collectorDial||!!progress.collectorClaim)
     &&(!progress.rematchSalvage||!!progress.collectorClaim&&(progress.rematchSalvage.ready||!!progress.rematchSalvage.lastClaim))
     &&new Set(claims).size===claims.length;
-});
+};
+export const lowerProgressSchema=lowerProgressFields.refine(coherentClaims);
+const lowerViewProgress=lowerProgressFields.omit({collectorDial:true}).refine(coherentClaims);
 export type LowerProgress=z.infer<typeof lowerProgressSchema>;
 export function orchardSnackRemaining(progress:LowerProgress,now:number){
   const receipt=progress.orchardSnackReceipt;
@@ -106,7 +109,7 @@ export const lowerInputSchema=z.discriminatedUnion('kind',[
   z.object({...frameBase,kind:z.enum(['tool-chest','archive-chest','kiln-chest','collector-reward'])}).strict(),
   z.object({...frameBase,kind:z.literal('rest')}).strict(),
   z.object({...frameBase,kind:z.literal('ring-collector-bell'),token:z.uuid()}).strict(),
-  z.object({...frameBase,kind:z.literal('collect-rematch-salvage'),expectedPlayerId:z.string().min(1).max(32),
+  z.object({...frameBase,kind:z.enum(['collect-rematch-salvage','collect-collector-dial']),expectedPlayerId:z.string().min(1).max(32),
     expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
   z.object({...frameBase,kind:z.literal('eat')}).strict(),
   z.object({...frameBase,kind:z.literal('eat-orchard-snack'),expectedPlayerId:z.string().min(1).max(32),
@@ -123,7 +126,12 @@ const warning=z.discriminatedUnion('kind',[
 export const lowerViewSchema=z.object({
   playerId:z.string(),serverInstance:z.uuid(),sequence:z.number().int().positive(),serverAt:z.number().int().nonnegative(),
   room:z.enum(LOWER_ROOMS).nullable(),encounter:z.uuid().nullable(),turn:z.number().int().positive(),
-  progress:lowerProgressSchema,maxHealth:z.number().int().min(FIELD_HEALTH).max(MAX_FIELD_HEALTH).optional(),weapon:z.enum(FIELD_WEAPON_IDS).nullable(),armor:z.number().int().min(0).max(8),
+  progress:lowerViewProgress,collectorDial:z.discriminatedUnion('status',[
+    z.object({status:z.literal('hunting'),notes:z.number().int().min(0).max(4),nextAt:z.number().int().nonnegative().nullable()}).strict(),
+    z.object({status:z.literal('recovery-ready')}).strict(),
+    z.object({status:z.literal('owned'),route:z.enum(['drop','recovery'])}).strict(),
+  ]).optional(),
+  collectorDialPending:z.literal(true).optional(),maxHealth:z.number().int().min(FIELD_HEALTH).max(MAX_FIELD_HEALTH).optional(),weapon:z.enum(FIELD_WEAPON_IDS).nullable(),armor:z.number().int().min(0).max(8),
   oatcake:z.boolean(),
   orchardSnacks:z.number().int().min(0).max(SNACK_CAP).optional(),
   maxMana:z.number().int().min(1).max(MAX_FIELD_MANA).optional(),

@@ -4,6 +4,8 @@ import {expect, test, type Page} from '@playwright/test';
 import type {LowerView} from '../src/game/lower-pumpworks.ts';
 import {COLLECTOR_SALVAGE_TRAY} from '../src/game/lower-pumpworks-room.ts';
 import {miteOrigin} from '../src/game/lower-pumpworks.ts';
+import {STORAGE_LIMIT} from '../src/game/live-workshop.ts';
+import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {WORKSHOP_FRONT,type Point} from '../src/game/world.ts';
 import {FIRST_AID_CHECKPOINT,type SharedFieldView} from '../src/game/shared-field.ts';
 import {revealPlace} from './helpers/places.ts';
@@ -851,6 +853,62 @@ test('A pending rematch salvage part has a direct touch pickup and a saved coold
     await touch.close();
     await desktop.close();
   }
+});
+
+test('A rare dial recovery stays separate from Scrap and only its owner sees it in Journal',async({browser},info)=>{
+ const narrow=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const wide=await browser.newContext({viewport:{width:1440,height:900}});
+ const phone=await narrow.newPage(),desktop=await wide.newPage();
+ const game=process.env.IH2_SALVAGE_TEST_GAME_URL??'http://127.0.0.1:4208';
+ const url=game+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+ const response=(page:Page)=>page.waitForResponse(reply=>reply.url().endsWith('/api/town/depths')&&reply.request().method()==='POST');
+ const journal=(page:Page)=>page.locator('[data-collector-dial]');
+ const errors:string[]=[];
+ for(const page of [phone,desktop])page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await phone.goto(url);
+  await button(phone,'Cora').tap();
+  await expect.poll(async()=>(await view(phone))?.collectorDial?.status).toBe('recovery-ready');
+  await button(phone,'Places').tap();
+  await phone.locator('[data-destination="'+COLLECTOR_SALVAGE_TRAY.id+'"]').tap();
+  await expect.poll(async()=>(await read(phone))?.nearby).toBe(COLLECTOR_SALVAGE_TRAY.id);
+  await button(phone,'Open salvage tray').tap();
+  await expect(button(phone,'Recover Blue Enamel Dial')).toBeInViewport({ratio:1});
+  await phone.screenshot({path:info.outputPath('phone-choose-salvage.png')});
+  let reply=response(phone);
+  await button(phone,'Collect 1 Scrap').tap();
+  expect(await (await reply).json()).toMatchObject({ok:false,message:expect.stringMatching(/Free one material space/)});
+  await button(phone,'Open salvage tray').tap();
+  reply=response(phone);
+  await button(phone,'Recover Blue Enamel Dial').tap();
+  const claimed=await (await reply).json();
+  expect(claimed).toMatchObject({ok:true,view:{collectorDial:{status:'owned',route:'recovery'},progress:{rematchSalvage:{ready:true}}}});
+  expect(claimed.view.progress.collectorDial).toBeUndefined();
+  expect(claimed.stockChanged).toBeUndefined();
+  await button(phone,'Journal').tap();
+  await expect(journal(phone)).toContainText('Recovered from five Collector notes.');
+  await expect(journal(phone).locator('[data-quality=rare]')).toContainText('Collector recovery notes');
+  await journal(phone).scrollIntoViewIfNeeded();
+  await phone.screenshot({path:info.outputPath('phone-recovered-dial.png')});
+
+  await desktop.goto(url);
+  await button(desktop,'Cora').click();
+  await button(desktop,'Journal').click();
+  await expect(journal(desktop)).toContainText('Blue Enamel Dial');
+  await journal(desktop).scrollIntoViewIfNeeded();
+  await desktop.screenshot({path:info.outputPath('desktop-saved-dial.png')});
+  await expect.poll(async()=>desktop.evaluate(async(schema)=>{
+   const reply=await fetch('/api/town/snapshot',{headers:{'X-IH2-Schema':schema}});
+   return reply.ok?(await reply.json()).snapshot.workshop.inventory.scrap:null;
+  },TOWN_SCHEMA)).toBe(STORAGE_LIMIT);
+  await button(desktop,'Close panel').click();
+  await desktop.locator('#resident').click();
+  await button(desktop,'Quince').click();
+  await button(desktop,'Journal').click();
+  await expect(journal(desktop)).toHaveCount(0);
+  expect(errors).toEqual([]);
+ }finally{await narrow.close();await wide.close();}
 });
 
 test('Dungeon first aid persists across reload and guides the resident back to the hatch',async({browser},info)=>{

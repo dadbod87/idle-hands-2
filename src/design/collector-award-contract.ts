@@ -43,6 +43,8 @@ export function dialProgress(state:DialLedger){
  return {status:'hunting',notes:state.wins.length,nextAt:last?last.at+DIAL_INTERVAL_MS:null} as const;
 }
 
+export type CollectorDialSummary=ReturnType<typeof dialProgress>;
+
 export function observeDialWin(state:DialLedger,fight:ObservedFight,draw:()=>number){
  const encounter=z.uuid().parse(fight.encounter);
  const at=townTime.parse(fight.at);

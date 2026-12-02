@@ -325,6 +325,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal((await view(hazel)).progress.collectorCleared,true);
     assert.equal((await view(birch)).progress.collectorCleared,false);
     assert.equal((await view(hazel)).collectorChallenge,undefined,'The first clear alone does not award a rematch');
+    assert.equal((await view(hazel)).collectorDial,undefined);
     await walk(hazel,COLLECTOR_BELL.point);
     assert.match((await act(hazel,{kind:'ring-collector-bell',id:randomUUID(),token:randomUUID()})).message,/Collect the trophy/);
     await walk(hazel,bossChest.point);
@@ -389,14 +390,26 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.notEqual(rematch.encounter,firstMatch.encounter);
     for(let openingIndex=0;openingIndex<4;openingIndex++){
       await openCollector();
-      const result=await act(hazel,strike(await view(hazel)));
+      const attack=strike(await view(hazel));
+      const result=await act(hazel,attack);
       assert.equal(result.ok,true,result.message);
-      if(openingIndex===3)assert.match(result.message,/Rematch won · 1 Scrap is ready/);
+      if(openingIndex===3){
+        assert.match(result.message,/Rematch won · 1 Scrap is ready/);
+        const replay=await act(hazel,attack);
+        assert.equal(replay.replayed,true);
+        assert.deepEqual(replay.view.collectorDial,result.view.collectorDial);
+      }
     }
     const won=await view(hazel);
     assert.equal(won.collectorChallenge?.status,'won');
     assert.equal(won.progress.collectorClaim,prize.id);
     assert.equal(won.progress.collectorCleared,true);
+    assert.ok(won.collectorDial?.status==='hunting'||won.collectorDial?.status==='owned');
+    if(won.collectorDial.status==='hunting')assert.equal(won.collectorDial.notes,1);
+    else assert.equal(won.collectorDial.route,'drop');
+    assert.equal('collectorDial' in won.progress,false,'Only the private summary crosses HTTP');
+    assert.deepEqual((await store.snapshot(hazel)).collectorDial,won.collectorDial);
+    assert.equal((await store.snapshot(birch)).collectorDial,undefined);
     assert.deepEqual((await fieldStore.read(hazel)).state.weaponPractice,originalPractice);
     assert.deepEqual((await store.snapshot(hazel)).workshop.inventory,afterPrize.workshop.inventory);
     assert.equal((await store.snapshot(hazel)).collectorGaugeOwned,true);
@@ -459,6 +472,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
       if(openingIndex===3)assert.equal(result.message,'Rematch won.');
     }
     assert.equal((await view(hazel)).progress.rematchSalvage?.ready,false);
+    assert.deepEqual((await view(hazel)).collectorDial,won.collectorDial);
     assert.deepEqual((await fieldStore.read(hazel)).state.weaponPractice,originalPractice);
     await walk(hazel,COLLECTOR_SALVAGE_TRAY.point);
 

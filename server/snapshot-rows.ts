@@ -30,6 +30,7 @@ export type SnapshotRows={
  awards:Array<{quest_id:string}>;
  collector_gauge_owned:boolean;
  archive_chart_owned:boolean;
+ collector_dial:unknown;
  valley_court:unknown;
  home_guestbook:unknown;
  lesson:{started_at:StoredTime;ready_at:StoredTime;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacy_satisfied:boolean}|null;
@@ -111,6 +112,7 @@ const query = `select /* coherent-town-snapshot */
  ) v),'[]'::jsonb) as awards,
  (expedition.progress->>'collectorClaim') is not null as collector_gauge_owned,
  (expedition.progress->>'archiveClaim') is not null as archive_chart_owned,
+ expedition.progress->'collectorDial' as collector_dial,
  case when resident.position->>'room'='hidden-valley' then (
    select jsonb_build_object('credits',v.credits,'startedAt',v.started_at,'readyAt',v.ready_at)
    from ih2.valley_court v where v.id=1

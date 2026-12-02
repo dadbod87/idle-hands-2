@@ -1,6 +1,8 @@
 /** Browser-only current-café fixtures. Never targets protected practice/tour. */
 import {randomUUID} from 'node:crypto';
 import {migrate} from '../server/db.ts';import {createTownServer} from '../server/http.ts';
+import {DIAL_INTERVAL_MS} from '../src/design/collector-award-contract.ts';
+import {STORAGE_LIMIT} from '../src/game/live-workshop.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {LANDING_BENCH} from '../src/game/lower-pumpworks-room.ts';
 import {newOrchard} from '../src/game/orchard.ts';
@@ -23,11 +25,12 @@ const coatViewer={id:'coat-button',name:'Button'};
 const galleryOwner={id:'gallery-frame',name:'Frame'};
 const galleryVisitor={id:'gallery-guest',name:'Visitor'};
 const salvageResident={id:'salvage-bram',name:'Bram'};
+const dialResident={id:'rare-dial-cora',name:'Cora'};
 const statsResident={id:'weapon-tilly',name:'Tilly'};
 const forgeResident={id:'forge-mend',name:'Mend'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor,salvageResident,statsResident,forgeResident,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,statsResident,forgeResident,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -94,6 +97,16 @@ await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)'
 await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) values($1,$2)',[
  salvageResident.id,{...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID(),
   rematchSalvage:{ready:true,lastClaim:null}},
+]);
+const dialOwner=await app.store.ensurePlayer(dialResident.id,dialResident.name);
+dialOwner.workshop.inventory.scrap=STORAGE_LIMIT;
+await pool.query('update ih2.players set workshop=$2 where id=$1',[dialResident.id,dialOwner.workshop]);
+await app.store.savePosition(dialResident.id,{room:'pumpworks-sluice',position:{x:25.5,y:14.85}});
+const lastEligibleWin=Date.now()-1000;
+await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) values($1,$2)',[
+ dialResident.id,{...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID(),
+  rematchSalvage:{ready:true,lastClaim:null},
+  collectorDial:{version:1,wins:Array.from({length:5},(_,i)=>({encounter:randomUUID(),at:lastEligibleWin-(4-i)*DIAL_INTERVAL_MS,outcome:'note'}))}},
 ]);
 for(const resident of wearResidents){
  await app.store.ensurePlayer(resident.id,resident.name);

@@ -1,3 +1,5 @@
+import {dialProgress,type ObservedFight} from '../src/design/collector-award-contract.ts';
+import type {CollectorDialCandidate} from './collector-dial-candidate.ts';
 import {armorCondition,type ArmorCondition} from '../src/game/armor-condition.ts';
 import {trainingHealth,trainingMana,weaponRecovery,WARD_WINDOW_MS,type TrainingAllocation} from '../src/game/adventurer-attributes.ts';
 import {randomUUID} from 'node:crypto';
@@ -23,6 +25,7 @@ type Outing = {
   challenge:NonNullable<LowerView['collectorChallenge']>;
   bellReceipt?:{id:string;token:string};
   salvagePending?:true;
+  dialPending?:ObservedFight;
 };
 export class LowerWorksDenied extends Error {}
 
@@ -33,8 +36,12 @@ export class LowerWorksOuting {
   private readonly gear:FieldStore;
   private readonly instance:string;
   private readonly fieldChanged:(playerId:string)=>void;
-  constructor(store:LowerWorksStore,gear:FieldStore,instance:string,fieldChanged:(playerId:string)=>void){
+  private readonly dial:CollectorDialCandidate;
+  private readonly awardChanged:(playerId:string)=>void;
+  constructor(store:LowerWorksStore,gear:FieldStore,instance:string,fieldChanged:(playerId:string)=>void,
+    dial:CollectorDialCandidate,awardChanged:(playerId:string)=>void){
     this.store=store;this.gear=gear;this.instance=instance;this.fieldChanged=fieldChanged;
+    this.dial=dial;this.awardChanged=awardChanged;
   }
   leave(playerId:string){this.outings.delete(playerId);}
   confirmLanding(playerId:string){
@@ -62,9 +69,12 @@ export class LowerWorksOuting {
   }
   view(playerId:string,outing:Outing,feet:Point,now:number):LowerView{
     const strikeCue=this.strikeCue(outing,feet,now);
+    const {collectorDial,...progress}=outing.progress;
     return {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
-      room:outing.room,progress:outing.progress,maxHealth:trainingHealth(outing.training),weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
+      room:outing.room,progress,maxHealth:trainingHealth(outing.training),weapon:outing.weapon,armor:outing.armor,oatcake:outing.oatcake,enemy:outing.enemy,
+      ...(collectorDial?{collectorDial:dialProgress(collectorDial)}:{}),
+      ...(outing.dialPending?{collectorDialPending:true as const}:{}),
       ...(outing.orchardSnacks>0?{orchardSnacks:outing.orchardSnacks}:{}),
       ...(outing.weapon==='staff'?{maxMana:trainingMana(outing.training)}:{}),
       ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
@@ -110,6 +120,18 @@ export class LowerWorksOuting {
     outing.enemy=null;outing.encounter=null;outing.draw=null;outing.fightPractice=0;outing.braceUntil=0;outing.wardUntil=0;
     if(outing.challenge.status==='fighting')outing.challenge.status='ended';
   }
+  private async recordDial(playerId:string,outing:Outing,fight:ObservedFight){
+    const settled=await this.dial.record(playerId,fight);
+    if(settled.status!=='recorded'||!settled.receipt)return '';
+    outing.progress=settled.saved;
+    outing.dialPending=undefined;
+    this.awardChanged(playerId);
+    if(settled.receipt.outcome==='drop'){
+      return ' · Rare find: Blue Enamel Dial.';
+    }
+    if(settled.progress.status==='recovery-ready')return ' · Dial recovery is ready at the tray.';
+    return ' · Collector recovery note recorded.';
+  }
   private async strike(playerId:string,outing:Outing,feet:Point,weapon:FieldWeapon,now:number){
     const enemy=outing.enemy,room=outing.room;
     if(!enemy||!room)return {ok:false,message:'There is no enemy within reach.'};
@@ -121,6 +143,14 @@ export class LowerWorksOuting {
     const earned=lowerContactPractice(outing.fightPractice,action);
     if(damage>=enemy.health){
       if(outing.challenge.status==='fighting'){
+        let dialMessage='';
+        const dial=outing.progress.collectorDial?dialProgress(outing.progress.collectorDial):undefined;
+        const eligible=!dial||dial.status==='hunting'&&(dial.nextAt===null||now>=dial.nextAt);
+        if(!outing.dialPending&&outing.encounter&&eligible){
+          const fight={encounter:outing.encounter,at:now,kind:'rematch',won:true} as const;
+          try{dialMessage=await this.recordDial(playerId,outing,fight);}
+          catch{outing.dialPending=fight;dialMessage=' · Confirm your dial record at the tray before leaving.';}
+        }
         const stocked=outing.progress.rematchSalvage?.ready===true;
         if(!stocked&&!outing.salvagePending&&collectorSalvageRemaining(outing.progress,now)===0){
           const rematchSalvage={ready:true,lastClaim:outing.progress.rematchSalvage?.lastClaim??null};
@@ -136,7 +166,7 @@ export class LowerWorksOuting {
         outing.impact={kind:'clear',point:enemy.position,from:feet,weapon,until:now+570};
         const message=outing.salvagePending?'Rematch won · confirm salvage at the tray before leaving.':
           outing.progress.rematchSalvage?.ready?'Rematch won · 1 Scrap is ready at the salvage tray.':'Rematch won.';
-        return {ok:true,message};
+        return {ok:true,message:message+dialMessage};
       }
       const saved=(await this.store.advance(playerId,outing.progress,{[clearedField(enemy.id)]:true},{training:{weapon,earned}}))!;
       outing.progress=saved.progress;
@@ -226,6 +256,30 @@ export class LowerWorksOuting {
       ({ok,message,view:this.view(playerId,outing,position.position,now),...details});
     const snackReceipt=outing.progress.orchardSnackReceipt;
     const salvage=outing.progress.rematchSalvage;
+    if(input.kind==='collect-collector-dial'){
+      const room=LOWER_ROOMS[1],tray=COLLECTOR_SALVAGE_TRAY.point;
+      if(input.expectedPlayerId!==playerId)return reply(false,'The active resident changed.');
+      if(outing.progress.collectorDial?.recovery?.request===input.id)return reply(true,'Dial already collected.',{replayed:true});
+      if(!connected||position.room!==room||distance(position.position,tray)>1.4||
+        !clearSegment(room,position.position,tray,LOWER_WORLDS[room]))
+        return reply(false,'Walk to the salvage tray to recover the dial.');
+      if(outing.enemy)return reply(false,'Step away from the fight before checking the dial.');
+      if(input.expectedRevision!==outing.progress.revision)return reply(false,'The tray changed. Check it again.');
+      if(outing.dialPending){
+        try{
+          const message=await this.recordDial(playerId,outing,outing.dialPending);
+          outing.dialPending=undefined;
+          return reply(true,message.replace(/^ · /,'')||'The dial record is current.');
+        }catch{return reply(false,'The dial record was interrupted. Try again at the tray.');}
+      }
+      try{
+        const result=await this.dial.recover(playerId,input.id,now,position);
+        if(result.status!=='claimed')return reply(false,'There is no dial waiting to be recovered.');
+        outing.progress=result.saved;
+        if(!result.replayed)this.awardChanged(playerId);
+        return reply(true,'Blue Enamel Dial collected from your recovery notes.',result.replayed?{replayed:true}:{});
+      }catch{return reply(false,'The dial pickup was interrupted. Try again at the tray.');}
+    }
     if(input.kind==='collect-rematch-salvage'){
       const room=LOWER_ROOMS[1],tray=COLLECTOR_SALVAGE_TRAY.point;
       if(input.expectedPlayerId!==playerId)return reply(false,'The active resident changed.');

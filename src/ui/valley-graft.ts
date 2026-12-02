@@ -1,4 +1,5 @@
 import {CIDER_PRINT} from '../game/home-keepsake.ts';
+import {itemOrigin,originLabel} from './item-origin.ts';
 import {GRAFT_IDS,GRAFT_MINUTES,VALLEY_GRAFTS,graftReady,type GraftId,type ValleyGraft} from '../game/valley-graft.ts';
 import './valley-graft.css';
 
@@ -97,6 +98,8 @@ export function valleyGraftJournal(body:HTMLElement,read:()=>ValleyGraft|null,wa
  const art=document.createElement('img');art.src=CIDER_PRINT.art;art.alt=CIDER_PRINT.alt;
  const printTitle=document.createElement('h3');printTitle.textContent=CIDER_PRINT.name;
  keepsake.append(art,printTitle,paragraph('Display it using Keepsake display inside your home.'));
+ const origin=itemOrigin(CIDER_PRINT.id);
+ if(origin)keepsake.append(originLabel(origin));
  const render=()=>{
   if(!marker.isConnected)return;
   if(pressing()){

@@ -17,6 +17,7 @@ import {duration} from './workshop.ts';
 import {TownClient,type TownSnapshot,type TownPlot,type TownCommand} from './town-client.ts';
 export {TownClient} from './town-client.ts';
 export type {TownPosition,TownPlot,TownLesson,TownSnapshot,TownCommand,TownHooks} from './town-client.ts';
+import {itemOrigin,originLabel} from './item-origin.ts';
 import './town.css';
 type TownHost={open:(title:string)=>void;body:HTMLElement;feedback:(message:string)=>void;changed?:()=>void;enterHome?:(plotId:string)=>Promise<void>;enterNeighborhood?:(districtId:string)=>Promise<void>;enterTrail?:()=>void;showEquipment?:()=>void;room?:()=>Room;go?:(room:Room,stop:string)=>void};
 type HomeChoices={prop:string;slot:string;details:boolean;keepsakeOpen:boolean;keepsakeSlot?:HomeDisplaySlot};
@@ -241,6 +242,7 @@ export class TownUI {
   preview.hidden=!!requestedChoice;
   const hang=this.button('Display for visitors',()=>save(choice));
   const description=this.p('');
+  const provenance=document.createElement('div');
   description.id='keepsake-change-'+plot.id;
   if(requestedChoice){
    description.tabIndex=-1;
@@ -248,6 +250,8 @@ export class TownUI {
   }
   hang.setAttribute('aria-describedby',description.id);
   const explain=()=>{
+   const origin=itemOrigin(choice);
+   provenance.replaceChildren(...(origin?[originLabel(origin)]:[]));
    const moving=!!other&&choice===other;
    existing.hidden=moving;
    hang.textContent=moving?'Move to '+HOME_DISPLAY_NAMES[slot].toLowerCase():'Display for visitors';
@@ -289,14 +293,14 @@ export class TownUI {
   }
   explain();
   if(requestedChoice){
-   options.append(description,layout,hang,cancel);
+   options.append(description,provenance,layout,hang,cancel);
    if(changeKeepsake)options.append(changeKeepsake);
   }else if(plot.level===2){
    const confirm=document.createElement('div');
    confirm.className='keepsake-confirm';
    confirm.append(hang,description);
-   options.append(layout,confirm,cancel);
-  }else options.append(layout,description,hang,cancel);
+   options.append(layout,provenance,confirm,cancel);
+  }else options.append(layout,provenance,description,hang,cancel);
   contents.append(preview,options);
   return contents;
  }

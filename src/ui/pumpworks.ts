@@ -4,7 +4,7 @@ import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,armorWearHint,fie
 import {trainingHealth,weaponRecovery} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
-import {learnedCounter,learnedReach,MAX_WEAPON_RANK,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
+import {learnedCounter,learnedReach,MAX_WEAPON_RANK,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
 import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type VestFinish} from '../game/field-appearance.ts';
@@ -764,6 +764,16 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       progress.value=marks-WEAPON_RANK_MARKS[rank]!;
       progress.setAttribute('aria-label',name+' practice toward rank '+(rank+1));
       skill.append(progress);
+      const bonus=nextPumpworksPracticeBonus(marks);
+      if(bonus){
+       const rewards=[];
+       if(bonus.counter)rewards.push('+'+bonus.counter+' counter damage');
+       if(bonus.reach)rewards.push('+'+attackUnits.format(bonus.reach)+' tiles reach');
+       const hint=paragraph('Rank '+bonus.rank+' · '+rewards.join(' · '));
+       hint.id='field-skill-bonus-'+item;
+       progress.setAttribute('aria-describedby',hint.id);
+       skill.append(hint);
+      }
      }else skill.append(paragraph('Pumpworks training complete'));
     }
    };

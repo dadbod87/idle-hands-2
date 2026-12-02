@@ -36,3 +36,14 @@ export function learnedReach(marks:number){
  const rank=weaponRank(marks);
  return rank>=8?.3:rank>=3?.15:0;
 }
+
+/** Only rewards reachable inside the current Pumpworks rank cap. */
+export function nextPumpworksPracticeBonus(marks:number){
+ for(let rank=weaponRank(marks)+1;rank<=PUMPWORKS_TRAINING_RANK;rank++){
+  const target=WEAPON_RANK_MARKS[rank]!;
+  const counter=learnedCounter(target)-learnedCounter(marks);
+  const reach=learnedReach(target)-learnedReach(marks);
+  if(counter||reach)return {rank,counter,reach};
+ }
+ return null;
+}

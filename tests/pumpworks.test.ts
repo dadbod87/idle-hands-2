@@ -1,6 +1,6 @@
 import {trainingPoints,trainingAllocationSchema,reviseTraining} from '../src/game/adventurer-attributes.ts';
 import {armorWearHint,fieldConditionReadout,fieldConditionWarning} from '../src/game/armor-condition.ts';
-import {advanceWeaponPractice,lowerContactPractice,LOWER_FIRST_CLEAR_PRACTICE_CAP,MAX_WEAPON_RANK,PUMPWORKS_TRAINING_MARKS,WEAPON_RANK_MARKS,weaponRank} from '../src/game/weapon-practice.ts';
+import {advanceWeaponPractice,lowerContactPractice,nextPumpworksPracticeBonus,LOWER_FIRST_CLEAR_PRACTICE_CAP,MAX_WEAPON_RANK,PUMPWORKS_TRAINING_MARKS,WEAPON_RANK_MARKS,weaponRank} from '../src/game/weapon-practice.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FIELD_CUES,renderFieldCue} from '../src/audio/combat-cues.ts';
 import assert from 'node:assert/strict';
@@ -651,4 +651,7 @@ test('lower practice counts a mix of contacts and stays bounded per first clear'
  assert.equal(longFight,LOWER_FIRST_CLEAR_PRACTICE_CAP);
  assert.equal(advanceWeaponPractice(PUMPWORKS_TRAINING_MARKS-1,longFight),PUMPWORKS_TRAINING_MARKS);
  assert.equal(advanceWeaponPractice(PUMPWORKS_TRAINING_MARKS+1,longFight),PUMPWORKS_TRAINING_MARKS+1);
+ assert.deepEqual(nextPumpworksPracticeBonus(4),{rank:2,counter:1,reach:0});
+ assert.deepEqual(nextPumpworksPracticeBonus(11),{rank:3,counter:0,reach:.15});
+ assert.equal(nextPumpworksPracticeBonus(22),null);
 });

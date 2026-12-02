@@ -640,7 +640,9 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     await tap('Bag');
     await bagPocket(page,'equipment').tap();
     await inspectBagItem(page,'Clearing blade',true);
-    await expect(blade.getByRole('progressbar',{name:'Bladework practice toward rank 2'})).toHaveAttribute('value','0');
+    const bladePractice=blade.getByRole('progressbar',{name:'Bladework practice toward rank 2'});
+    await expect(bladePractice).toHaveAttribute('value','0');
+    await expect(bladePractice).toHaveAccessibleDescription('Rank 2 · +1 counter damage');
     await inspectBagItem(page,'Sounding rod',true);
     await expect(page.getByRole('progressbar',{name:'Rodwork practice toward rank 1'})).toHaveAttribute('value','0');
     expect(errors).toEqual([]);

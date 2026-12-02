@@ -1,6 +1,6 @@
 # December 2 connected town roads
 
-The owner's large-town screenshot shows an outline through each crossing where rounded road pieces overlap. Render the civic square, bridge approach, commons, riverside and older side lanes as a continuous surface. The town foundation art holds the grass and river. The renderer paints the verges before the road interiors and lays the material marks over the joined network.
+The owner's large-town screenshot shows an outline through each crossing where rounded road pieces overlap. Render the civic square, bridge approach, commons, riverside and older side lanes as a continuous surface. The new terrain plate keeps the same grass and river artwork. The dated square illustration and its original generator retain their exact historical bytes. The renderer paints the verges before the road interiors and lays the material marks over the joined network.
 
 I chose worn paving in the square and main street, gravel near the river and quieter dirt with gentle bends at the orchard, Registry and meadow. At the welcome bed the path bends to the side, so the painting shows a clear way past the planter. Bank, road and shelter coordinates still use the existing map. The road surfaces do not change walking speed. This stage only covers the main town.
 

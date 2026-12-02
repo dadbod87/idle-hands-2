@@ -61,7 +61,7 @@ test('intercepted boot fixture: a saved resident arriving before art unlocks mov
  const snapshot=()=>({serverInstance:'early-resident-fixture',playerId:'aster',name:'Aster',workshop,position,
   quest:{contentVersion:1,awarded:[]},bridge:{contributed:0,target:3,restored:false,phase:'collecting',startedAt:null,readyAt:null,openedAt:null,grandfathered:false},
   trail:{stamps:[],pennantOwned:false},projectJournal:[],plot:null,plots:[],seasonKey:'2026-11-06',scores:[],serverTime:Date.now()});
- await page.route('**/art/variety/ground-square.svg',async route=>{held=true;await groundHeld;await route.continue();});
+ await page.route('**/art/variety/town-terrain.svg',async route=>{held=true;await groundHeld;await route.continue();});
  await page.route('**/api/town/**',async route=>{
   const endpoint=new URL(route.request().url()).pathname.split('/').at(-1);
   if(endpoint==='snapshot'){snapshots++;return route.fulfill({json:{snapshot:snapshot()}});}

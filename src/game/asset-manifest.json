@@ -395,6 +395,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "variety-town-terrain",
+      "path": "art/variety/town-terrain.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "variety-ground-square",
       "path": "art/variety/ground-square.svg",
       "kind": "original-svg"

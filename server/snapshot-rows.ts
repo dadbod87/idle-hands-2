@@ -89,6 +89,11 @@ const query = `select /* coherent-town-snapshot */
            select 1 from ih2.tailored_kerchiefs t where t.player_id=p.owner_id and t.hanging_collected_at is not null)
          when 'collector-gauge' then exists(
            select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id and d.progress->>'collectorClaim' is not null)
+         when 'collector-dial' then exists(
+           select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id
+             and d.progress->>'collectorClaim' is not null
+             and (d.progress->'collectorDial'->'recovery'->>'request' is not null
+               or d.progress->'collectorDial'->'wins'->(-1)->>'outcome'='drop'))
          when 'archive-chart' then exists(
            select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id and d.progress->>'archiveClaim' is not null)
          else false end

@@ -31,6 +31,13 @@ export const COLLECTOR_GAUGE={
  alt:'Brass pressure gauge on a warm wooden plaque',
  story:'Recovered from Lower Pumpworks. The needle has been stuck on “Inspection pending” for years.',
 } as const;
+export const COLLECTOR_DIAL={
+ id:'collector-dial',
+ name:'Blue Enamel Dial',
+ art:'/art/pumpworks/collector-blue-enamel-dial.svg',
+ alt:'Blue enamel dial on a scalloped brass plate',
+ story:'The Collector kept this dial below the inspection floor. Its needle still points to Monday.',
+} as const;
 export const ARCHIVE_CHART={
  id:'archive-chart',
  name:'Archive Waterline Chart',
@@ -58,11 +65,12 @@ export const HOME_KEEPSAKES = {
  'woodland-certificate': WOODLAND_KEEPSAKE,
  'alder-swatch':ALDER_KEEPSAKE,
  'collector-gauge':COLLECTOR_GAUGE,
+ 'collector-dial':COLLECTOR_DIAL,
  'archive-chart':ARCHIVE_CHART,
  'cider-print':CIDER_PRINT,
  'notice-hanging':NOTICE_HANGING,
 } as const;
-const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','archive-chart','cider-print','notice-hanging'] as const;
+const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','collector-dial','archive-chart','cider-print','notice-hanging'] as const;
 type WallDisplay=typeof WALL_DISPLAY_IDS[number];
 export const HOME_KEEPSAKE_IDS=['naturalist',...WALL_DISPLAY_IDS] as const;
 export type HomeKeepsake=typeof HOME_KEEPSAKE_IDS[number];

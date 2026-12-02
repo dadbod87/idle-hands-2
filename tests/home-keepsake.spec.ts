@@ -8,7 +8,7 @@ import { mkdirSync } from 'node:fs';
 import { emptyWorkroom } from '../src/game/live-home-layout.ts';
 import { applyWorkshop, createWorkshop } from '../src/game/live-workshop.ts';
 import { SURVEY_IDS, SURVEYS } from '../src/game/fieldwork.ts';
-import { HOME_DISPLAY_FRAMES, HOME_KEEPSAKES, NATURALIST_KEEPSAKE, type HomeKeepsake } from '../src/game/home-keepsake.ts';
+import { HOME_DISPLAY_FRAMES, HOME_KEEPSAKES, NATURALIST_KEEPSAKE, COLLECTOR_DIAL, type HomeKeepsake } from '../src/game/home-keepsake.ts';
 import { TILE } from '../src/game/world.ts';
 
 import { woodlandRepairs } from './helpers/woodland-keepsake.ts';
@@ -664,4 +664,48 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   await wide.close();
   await phone.close();
  }
+});
+
+test('The earned dial is private until the owner displays it for the visitor',async({browser},info)=>{
+ const game=process.env.IH2_GALLERY_TEST_GAME_URL??'http://127.0.0.1:4208';
+ const ownerContext=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const guestContext=await browser.newContext({viewport:{width:1440,height:900}});
+ const owner=await ownerContext.newPage(),guest=await guestContext.newPage();
+ const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+ const frame=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.home.keepsakeTexture);
+ const errors:string[]=[];
+ for(const page of [owner,guest])page.on('pageerror',error=>errors.push(error.message));
+ const join=async(page:Page,name:string)=>{
+  await page.goto(game+'/?town=1&sky-study=1&phase=day');
+  await button(page,name).click();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready&&
+    (window as any).__pilot.snapshot().room==='home-expanded')).toBe(true);
+ };
+ try{
+  await Promise.all([join(owner,'Dial Keeper'),join(guest,'Dial Guest')]);
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await button(owner,'Journal').tap();
+  const journal=owner.locator('[data-collector-dial]');
+  await expect(journal).toContainText('Found in a Collector rematch.');
+  await button(owner,'Preview Blue Enamel Dial on the wall').tap();
+  await expect(owner.getByText('Blue Enamel Dial · private preview.',{exact:true})).toBeFocused();
+  await expect.poll(()=>frame(guest)).toBeNull();
+  await owner.screenshot({path:info.outputPath('phone-dial-private-preview.png')});
+  await button(owner,'Display for visitors').tap();
+  await expect.poll(()=>frame(guest)).toBe('home-collector-dial');
+  await button(owner,'Close panel').tap();
+  await guest.screenshot({path:info.outputPath('desktop-dial-on-wall.png')});
+  const anchor=HOME_DISPLAY_FRAMES.entry;
+  const position=await guest.evaluate(point=>(window as any).__pilot.screenPoint(point.x,point.y),
+    {x:anchor.x/TILE-.5,y:anchor.y/TILE-.5});
+  await guest.locator('canvas').click({position});
+  const reader=guest.locator('[data-reading-keepsake=collector-dial]');
+  await expect(reader).toContainText(COLLECTOR_DIAL.story);
+  await expect(guest.getByRole('heading',{name:COLLECTOR_DIAL.name})).toBeVisible();
+  await guest.screenshot({path:info.outputPath('desktop-dial-visitor.png')});
+  await button(guest,'Close panel').click();
+  await button(guest,'Journal').click();
+  await expect(guest.locator('[data-collector-dial]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+ }finally{await Promise.all([ownerContext.close(),guestContext.close()]);}
 });

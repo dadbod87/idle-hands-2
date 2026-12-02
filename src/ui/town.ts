@@ -194,10 +194,11 @@ export class TownUI {
   if(snapshot.homeKeepsakeChoices===true&&snapshot.outing&&earnedFieldCertificate(snapshot.outing.journal)&&current!=='woodland-certificate')choices.push('woodland-certificate');
   if(snapshot.homeKeepsakeChoices===true&&mossbankFromAwards(snapshot.quest.awarded)?.finished&&current!=='alder-swatch')choices.push('alder-swatch');
   if(snapshot.collectorGaugeOwned&&current!=='collector-gauge')choices.push('collector-gauge');
+  if(snapshot.collectorDial?.status==='owned'&&current!=='collector-dial')choices.push('collector-dial');
   if(snapshot.archiveChartOwned&&current!=='archive-chart')choices.push('archive-chart');
   if(ownsFirstPressing(snapshot.quest.awarded)&&current!=='cider-print')choices.push('cider-print');
   if(ownsNoticeHanging(snapshot.tailoring)&&current!=='notice-hanging')choices.push('notice-hanging');
-  const hasKeepsake=choices.some(choice=>choice==='alder-swatch'||choice==='collector-gauge'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging');
+  const hasKeepsake=choices.some(choice=>choice==='alder-swatch'||choice==='collector-gauge'||choice==='collector-dial'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging');
   if(!choices.length){
    if(!current)contents.append(this.p(snapshot.homeKeepsakeChoices===true?'Finish three tree studies or both woodland repairs to earn a certificate.':'Record three tree studies to earn the Neighborhood Naturalist certificate.'));
    return contents;
@@ -250,7 +251,10 @@ export class TownUI {
   }
   hang.setAttribute('aria-describedby',description.id);
   const explain=()=>{
-   const origin=itemOrigin(choice);
+   const source=choice==='collector-dial'&&snapshot.collectorDial?.status==='owned'&&snapshot.collectorDial.route==='recovery'
+    ?'Collector recovery notes':undefined;
+   const mapped=itemOrigin(choice);
+   const origin=mapped&&source?{...mapped,source}:mapped;
    provenance.replaceChildren(...(origin?[originLabel(origin)]:[]));
    const moving=!!other&&choice===other;
    existing.hidden=moving;
@@ -448,11 +452,12 @@ export class TownUI {
   const dialog=this.host.body.closest('dialog');
   if(dialog)dialog.scrollTop=scroll;
  }
- previewOwnKeepsake(item:'collector-gauge'|'archive-chart'){
+ previewOwnKeepsake(item:'collector-gauge'|'archive-chart'|'collector-dial'){
   const snapshot=this.client.snapshot,plot=snapshot?.plot;
   if(!snapshot||!plot||plot.ownerId!==snapshot.playerId||snapshot.homeKeepsakes!==true||
      !snapshot.position.room.startsWith('home')||snapshot.position.homePlotId!==plot.id)return;
-  const earned=item==='collector-gauge'?snapshot.collectorGaugeOwned:snapshot.archiveChartOwned;
+  const earned=item==='collector-gauge'?snapshot.collectorGaugeOwned:
+   item==='collector-dial'?snapshot.collectorDial?.status==='owned':snapshot.archiveChartOwned;
   if(earned)this.showPlots(plot.id,item);
  }
  showPlots(plotId?:string,requested?:HomeKeepsake){

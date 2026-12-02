@@ -26,6 +26,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'notice-hanging':{quality:'rare',source:'Crafted at the sewing table'},
  'archive-chart':{quality:'uncommon',source:'Flooded Archive chest'},
  'collector-gauge':{quality:'rare',source:'Collector’s chest'},
+ 'collector-dial':{quality:'rare',source:'Collector rematch'},
 };
 
 export function itemOrigin(id:string){return Object.hasOwn(ORIGINS,id)?ORIGINS[id]:undefined;}

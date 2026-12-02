@@ -26,11 +26,13 @@ const galleryOwner={id:'gallery-frame',name:'Frame'};
 const galleryVisitor={id:'gallery-guest',name:'Visitor'};
 const salvageResident={id:'salvage-bram',name:'Bram'};
 const dialResident={id:'rare-dial-cora',name:'Cora'};
+const dialHouse={id:'dial-keeper',name:'Dial Keeper'};
+const dialGuest={id:'dial-guest',name:'Dial Guest'};
 const statsResident={id:'weapon-tilly',name:'Tilly'};
 const forgeResident={id:'forge-mend',name:'Mend'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,statsResident,forgeResident,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -107,6 +109,17 @@ await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) v
  dialResident.id,{...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID(),
   rematchSalvage:{ready:true,lastClaim:null},
   collectorDial:{version:1,wins:Array.from({length:5},(_,i)=>({encounter:randomUUID(),at:lastEligibleWin-(4-i)*DIAL_INTERVAL_MS,outcome:'note'}))}},
+]);
+const dialHomeowner=await app.store.ensurePlayer(dialHouse.id,dialHouse.name);
+await app.store.ensurePlayer(dialGuest.id,dialGuest.name);
+const dialHousePlot=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
+ [dialHouse.id,dialHomeowner.workshop.placements])).rows[0].id;
+const dialHomePosition={room:'home-expanded',homePlotId:dialHousePlot,position:{x:18.5,y:7.5}} as const;
+await app.store.savePosition(dialHouse.id,dialHomePosition);
+await app.store.savePosition(dialGuest.id,dialHomePosition);
+await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) values($1,$2)',[
+ dialHouse.id,{...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID(),
+  collectorDial:{version:1,wins:[{encounter:randomUUID(),at:lastEligibleWin,outcome:'drop'}]}},
 ]);
 for(const resident of wearResidents){
  await app.store.ensurePlayer(resident.id,resident.name);

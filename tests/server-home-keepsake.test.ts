@@ -1,5 +1,7 @@
 import {isDisposableNative,verifyDisposableNative} from './helpers/native-sql-scope.ts';
 import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import { test } from 'node:test';
 import { database, migrate } from '../server/db.ts';
 import { TownStore, type TownPosition, type TownResult } from '../server/live-store.ts';
@@ -182,6 +184,70 @@ test('shared home '+variant+' requires earned ownership and projects only to its
   if(variant==='woodland-certificate')assert.deepEqual(taken.snapshot.outing,woodlandRepairs(now,2));
   assert.equal(Object.hasOwn((await fresh.snapshot(guest.playerId)).plots[0],key),false);
  } finally {
+  await pool.end();
+ }
+});
+
+test('Only an earned Blue Enamel Dial can move between authorized home displays',
+ {skip:!target,timeout:15000},async()=>{
+ const pool=database(target);
+ const ids=['dial-house-owner','dial-house-guest','dial-house-outside'];
+ const [owner,visitor,outside]=ids;
+ const now=Date.UTC(2026,11,2,22);
+ const town=new TownStore(pool,{now:()=>now});
+ try{
+  await verifyDisposableNative(pool,target,'ih2_test');
+  await migrate(pool);
+  const resident=await town.ensurePlayer(owner,'Caretaker');
+  await town.ensurePlayer(visitor,'Visitor');
+  await town.ensurePlayer(outside,'Outside');
+  const plotId:string=(await pool.query(
+   'insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
+   [owner,resident.workshop.placements],
+  )).rows[0].id;
+  const home:TownPosition={room:'home-expanded',homePlotId:plotId,position:{x:18.5,y:7.5}};
+  await town.savePosition(owner,home);
+  await town.savePosition(visitor,home);
+  const chestId=randomUUID(),encounter=randomUUID();
+  const stage=(outcome:'note'|'drop')=>pool.query(
+   'insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2) on conflict(player_id) do update set progress=excluded.progress',
+   [owner,{...freshLowerProgress(),revision:2,collectorCleared:true,collectorClaim:chestId,
+    collectorDial:{version:1,wins:[{encounter,at:now-1000,outcome}]}}],
+  );
+  const order=(id:string,expectedRevision:number,slot:'entry'|'workroom',keepsake:'collector-dial'|null='collector-dial')=>
+   ({id,expectedRevision,kind:'display-home-keepsake' as const,plotId,slot,keepsake});
+  const missing=await town.execute(owner,order('unearned-dial',resident.workshop.revision,'entry'),home);
+  assert.equal(missing.ok,false);
+  assert.match(missing.message,/Earn the Blue Enamel Dial/);
+  await stage('note');
+  const noteOnly=await town.execute(owner,order('note-only',missing.revision,'entry'),home);
+  assert.equal(noteOnly.ok,false);
+  assert.equal((await town.snapshot(visitor)).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
+  await stage('drop');
+  const foreign=await town.execute(visitor,order('unowned-plot',0,'entry'),home);
+  assert.equal(foreign.ok,false);
+  const hang=order('hang-blue-dial',noteOnly.revision,'entry');
+  const confirmed=await town.execute(owner,hang,home);
+  assert.equal(confirmed.ok,true,confirmed.message);
+  assert.equal(confirmed.snapshot.plot?.wallDisplay,'collector-dial');
+  assert.equal(confirmed.snapshot.plot?.workroomDisplay,undefined);
+  assert.deepEqual(confirmed.snapshot.collectorDial,{status:'owned',route:'drop'});
+  assert.equal((await town.execute(owner,hang,home)).replayed,true);
+  const recipient=await town.snapshot(visitor);
+  assert.equal(recipient.plots.find(plot=>plot.id===plotId)?.wallDisplay,'collector-dial');
+  assert.equal(recipient.collectorDial,undefined);
+  assert.equal(JSON.stringify(recipient).includes(encounter),false);
+  assert.equal((await town.snapshot(outside)).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
+  const moved=await town.execute(owner,order('move-blue-dial',confirmed.revision,'workroom'),home);
+  assert.equal(moved.ok,true,moved.message);
+  assert.equal(moved.snapshot.plot?.wallDisplay,undefined);
+  assert.equal(moved.snapshot.plot?.workroomDisplay,'collector-dial');
+  const removed=await town.execute(owner,order('remove-blue-dial',moved.revision,'workroom',null),home);
+  assert.equal(removed.ok,true,removed.message);
+  assert.equal(removed.snapshot.plot?.workroomDisplay,undefined);
+  assert.deepEqual(removed.snapshot.collectorDial,{status:'owned',route:'drop'});
+ }finally{
+  await pool.query('delete from ih2.players where id=any($1)',[ids]);
   await pool.end();
  }
 });

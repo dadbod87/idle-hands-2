@@ -51,7 +51,7 @@ import {headwearName} from './art/headwear.ts';
 import { WORKSHOP_LODGE_BOARD } from './game/home-lodge.ts';
 import { benchWork } from './game/crafting-view.ts';
 import { SUNROOM_NOTEBOOK } from './game/home-sunroom.ts';
-import { displayedHomeKeepsake, HOME_DISPLAY_STOP_IDS, type HomeDisplaySlot, HOME_KEEPSAKES, COLLECTOR_GAUGE, ARCHIVE_CHART } from './game/home-keepsake.ts';
+import { displayedHomeKeepsake, HOME_DISPLAY_STOP_IDS, type HomeDisplaySlot, HOME_KEEPSAKES, COLLECTOR_GAUGE, COLLECTOR_DIAL, ARCHIVE_CHART } from './game/home-keepsake.ts';
 import {FIRST_MORNING_KEY,readFirstMorning,saveFirstMorning,type MorningRead} from './game/first-morning.ts';
 import {mountDoorLight} from './ui/door-light.ts';
 import {ARRIVAL_STORIES} from './game/arrival-stories.ts';
@@ -954,10 +954,10 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
   entry.className='depths-journal';
   entry.dataset.collectorDial='';
   const title=document.createElement('h3');
-  title.textContent='Blue Enamel Dial';
+  title.textContent=COLLECTOR_DIAL.name;
   const art=document.createElement('img');
-  art.src='/art/pumpworks/collector-blue-enamel-dial.svg';
-  art.alt='Blue enamel dial on a scalloped brass plate';
+  art.src=COLLECTOR_DIAL.art;
+  art.alt=COLLECTOR_DIAL.alt;
   const wait=dial.status==='hunting'&&dial.nextAt!==null?Math.max(0,dial.nextAt-(town?.serverNow()??Date.now())):0;
   const detail=dial.status==='owned'?
    (dial.route==='drop'?'Found in a Collector rematch.':'Recovered from five Collector notes.'):
@@ -970,6 +970,19 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
    route.type='button';route.className='destination';route.textContent='Walk to the salvage tray';
    route.onclick=()=>walkToPlace(COLLECTOR_SALVAGE_TRAY);
    entry.append(route);
+  }
+  const snapshot=town?.snapshot,plot=snapshot?.plot;
+  if(dial.status==='owned'&&plot&&snapshot?.playerId===plot.ownerId&&
+     snapshot.homeKeepsakes===true&&session.room.startsWith('home')&&homePlotId===plot.id){
+   const preview=document.createElement('button');preview.type='button';preview.className='destination';
+   preview.textContent='Preview on the wall';
+   preview.setAttribute('aria-label','Preview '+COLLECTOR_DIAL.name+' on the wall');
+   preview.onclick=()=>{
+    if(town?.snapshot?.playerId!==snapshot.playerId||homePlotId!==plot.id||!session.room.startsWith('home'))return;
+    if(town?.retryAvailable){showPendingRequest();return;}
+    townUI?.previewOwnKeepsake('collector-dial');
+   };
+   entry.append(preview);
   }
   body.append(entry);
  }

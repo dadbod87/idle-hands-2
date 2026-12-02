@@ -9,9 +9,16 @@
 | Readable dungeon reward route and armor service | `3194286`, `968ac34` | 691 domain/database cases at the route checkpoint and four independent gear-condition browser fixtures |
 | Visible private and public housing stage | `734d887` | 691 domain/database cases, PostgreSQL restart, desktop and 320px gallery checks |
 | Actual character, gear slots and quick stats | `fe3828f`, `a87a4a2` | Focused mouse, keyboard, touch and real local drag-and-drop, including operation from either side of Bag and Gear |
-| Integrated rarity and source labels | `f0b79f6107d632b3c5546dea4eb5e16f7f9bd9b7` | 691 domain/database cases, isolated PostgreSQL restart. A complete browser run is in progress on this exact clean checkout. |
+| Integrated Gear, rarity and reward recovery | `5c5fd43` | 699 domain and database cases, isolated PostgreSQL restart, and four focused Gear cases each in Chrome and WebKit. All three full Chromium groups are running on this exact commit. |
 | Larger tooltip text and full name in Journal preview | `0364a3b` | Three focused cases in Chrome and three in Playwright WebKit |
 | Crafted and quest keepsake labels | `70f79f3` | Build and three focused cases each in Chrome and Playwright WebKit. Includes the larger text follow-up. |
+
+| In-game wall display of the earned blue dial | `9ef2d14` | 700 domain and database cases and an isolated restart. The owner and visitor browser case is queued. |
+| Period equipment and housing depth plan | `4b83596` | 1999 primary sources and an original layered cape study, two cases each in Chrome and WebKit. |
+| Optional cape sewing order | `1af4cfd` | 700 domain and database cases and an isolated restart. |
+| Cape on Gear and shared avatars | `302c681` | Build and design checks passed. Native desktop and phone-size cases are queued. |
+| One- and two-handed fitting study | `e4225f9` | Two logic cases and two each in Chrome and WebKit. |
+| Cottage furnishing study | `d31b965` | Keyboard in Chrome and 320-pixel touch in WebKit with 200% text. |
 
 ## What a player can review
 
@@ -25,8 +32,18 @@ The [independent reward study](https://github.com/dadbod87/idle-hands-2/tree/des
 
 [Desktop reward study](reward-study-desktop.png) · [320-pixel reward study with 200% text](reward-study-phone-320.png)
 
+## The first new items
+
+The [period item breadth plan](https://github.com/dadbod87/idle-hands-2/blob/design/second-age-item-depth/docs/idle-hands-2/design/SECOND_AGE_ITEM_DEPTH.md) scopes roughly 50 meaningful first-arc choices across arms, armor, clothing, housing, keepsakes and everyday tools. The candidates take their depth from the original 1999 guide and publishes. The style, recipes and figures are original.
+
+The [combined practice candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/rare-rewards-and-gear) connects the Blue Enamel Dial to eligible Collector rematches. A server-held roll gives it a one-in-eight chance after the guaranteed first-clear item. Five misses open a separate recovery choice. Neither route adds combat power, and the owner's Journal keeps its progress private. In the [display candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/display-collector-dial), the owner can separately put the dial on the wall for visitors.
+
+The [cape candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/rain-cape-worn-art) gives tailoring a second visible outfit layer alongside the vest, Workshop coat and kerchief. A two-Supplies, 30-minute optional order yields a three-dye item in its own back slot. In a separate [loadout study](https://github.com/dadbod87/idle-hands-2/tree/design/field-kit-choices), a blade and buckler coexist and a two-hand bow or maul names anything it will put away. In the [furnishing study](https://github.com/dadbod87/idle-hands-2/tree/design/furnished-homes), the bench, rack and cabinet have distinct silhouettes and a move names the furnishing it replaces.
+
+[Original cape on four figures](cape-layers-desktop.png) · [Blue Enamel Dial at phone size](dial-art-phone.png) · [Phone loadout fitting](field-kit-phone.png) · [Cottage furnishings](furnishing-study-desktop.png)
+
 ## Evidence boundaries
 
 Native testing used a separate, disposable practice database. Some Gear, housing and wall-preview captures intercepted fictional shared-resident records to show selected equipment, awarded items and visitor conditions. The reward study used in-memory fixed example rolls. Terra inspected screenshot readability and reported the narrow title and selector issues. Browser tests checked interaction separately. No physical phone was used.
 
-The saved previews, protected practice database and game hosting stayed stopped. Main and the two open PRs kept their existing review state. Standard hosted runs triggered: 0. Summed hosted runner minutes this session: 0. Recent standard hosted runs [PR #108](https://github.com/dadbod87/idle-hands-2/actions/runs/45222113854) and [PR #109](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583) used about 49.9 and 51.0 summed runner minutes, respectively. Browser shards accounted for about 46.1 and 47.6 minutes. The longest November 23 browser job spent 16 min 20 sec in assigned cases, 20 sec installing Chromium, and 4 sec building. The exact Journal checkpoint’s local timings also identify the Lower Pumpworks file at 3 min 10 sec and the upper Pumpworks file at 2 min 34 sec. Measure repeated setup within those scenario bodies before changing runner setup. All coverage and the three groups remain required.
+The saved previews and protected practice database stayed stopped. There was no hosting change or release. Main and the two open PRs kept their existing review state. Standard hosted runs triggered: 0. Summed hosted runner minutes this session: 0. Recent standard hosted runs [PR #108](https://github.com/dadbod87/idle-hands-2/actions/runs/45222113854) and [PR #109](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583) used about 49.9 and 51.0 summed runner minutes, respectively. Browser shards accounted for about 46.1 and 47.6 minutes. The longest November 23 browser job spent 16 min 20 sec in assigned cases, 20 sec installing Chromium, and 4 sec building. The exact Journal checkpoint’s local timings also identify the Lower Pumpworks file at 3 min 10 sec and the upper Pumpworks file at 2 min 34 sec. Measure repeated setup within those scenario bodies before changing runner setup. All coverage and the three groups remain required.

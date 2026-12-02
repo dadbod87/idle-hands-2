@@ -1,6 +1,6 @@
 # December 2 — current collection and equipment review
 
-Start with the [collection and equipment evidence](../evidence/2026-12-02-item-collection/REPORT.md) and the exact branch named for the task. Keep protected previews and databases stopped. The runtime paper doll work and the isolated drop study are separate candidates. During the next release review retain the existing PR order and run the full exact-commit checks. Some older planning evidence folders reuse project tracker numbers, so resume from the dated branch and report rather than matching a folder number by itself.
+Start with the [collection and equipment evidence](../evidence/2026-12-02-item-collection/REPORT.md) and the exact branch named for the task. Keep protected previews and databases stopped. The combined reward and Gear branch includes the runtime paper doll and server-verified Collector rematch drop. Resume the owner-published wall display and cape multiplayer checks on their exact branches, then reconcile their separate version 43 migrations before batching. The period item depth plan sets the weapon, armor, clothing and furnishing targets. The one- and two-handed kit and cottage furnishing studies have temporary state. During the next release review retain the existing PR order and run the full exact-commit checks. Some older planning evidence folders reuse project tracker numbers, so resume from the dated branch and report rather than matching a folder number by itself.
 
 # December 2 — crafted items, quest rewards and rare finds
 

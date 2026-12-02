@@ -1,0 +1,39 @@
+import './item-origin.css';
+
+const QUALITY_NAMES={
+ common:'Common',
+ uncommon:'Uncommon',
+ rare:'Rare',
+} as const;
+
+export type ItemOrigin={quality:keyof typeof QUALITY_NAMES;source:string};
+
+const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
+ 'field:rod':{quality:'common',source:'Survey locker'},
+ 'field:bow':{quality:'common',source:'Survey locker'},
+ 'field:staff':{quality:'common',source:'Survey locker'},
+ 'field:vest':{quality:'common',source:'Loan from the survey locker'},
+ 'field:blade':{quality:'uncommon',source:'Pumpworks inspection reward'},
+ 'field:riveted':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
+ 'field:lantern':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
+ 'hat:inkwood':{quality:'uncommon',source:'Inkwood trail reward'},
+ 'hat:clerk':{quality:'uncommon',source:'Pine workshop reward'},
+ coat:{quality:'uncommon',source:'Crafted at the sewing table'},
+ 'archive-chart':{quality:'uncommon',source:'Flooded Archive chest'},
+ 'collector-gauge':{quality:'rare',source:'Collector’s chest'},
+};
+
+export function itemOrigin(id:string){return Object.hasOwn(ORIGINS,id)?ORIGINS[id]:undefined;}
+
+export function originLabel(origin:ItemOrigin){
+ const info=document.createElement('span');
+ info.className='item-origin';
+ info.dataset.quality=origin.quality;
+ const name=document.createElement('strong');
+ name.className='item-quality';
+ name.textContent=QUALITY_NAMES[origin.quality];
+ const source=document.createElement('span');
+ source.textContent=origin.source;
+ info.append(name,source);
+ return info;
+}

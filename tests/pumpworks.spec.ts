@@ -864,6 +864,9 @@ test('A worn riveted vest leads from the Bag to an explicit forge repair',async(
   await bagPocket(page,'equipment').tap();
   await inspectBagItem(page,'Riveted vest',true);
   const route=button('Walk to the Dry-side forge');
+  const crafted=page.locator('[data-pump-bag=riveted] [data-quality=uncommon]');
+  await expect(crafted).toContainText('Uncommon');
+  await expect(crafted).toContainText('Crafted at the Dry-side forge');
   await expect(page.locator('[data-pump-bag=riveted]')).toContainText('Forge repair gives 80/80 for 1 Scrap.');
   await route.scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('phone-gear-service.png')});

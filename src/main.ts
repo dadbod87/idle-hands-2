@@ -1,3 +1,4 @@
+import {itemOrigin,originLabel} from './ui/item-origin.ts';
 import type {PaperDollView} from './ui/bag-paper-doll.ts';
 import {equippedFieldWeapon,FIELD_WEAPONS} from './game/field-weapons.ts';
 import {constructionPhaseLabel} from './ui/housing-construction-view.ts';
@@ -946,6 +947,8 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
   const heading=document.createElement('h3');heading.textContent=item.name;
   const art=document.createElement('img');art.src=item.art;art.alt=item.alt;
   reward.append(art,heading,paragraph(atOwnDisplay?note:note+' Display it from the Journal inside your own home.'));
+  const origin=itemOrigin(id);
+  if(origin)reward.append(originLabel(origin));
   if(atOwnDisplay){
    const preview=document.createElement('button');
    preview.type='button';

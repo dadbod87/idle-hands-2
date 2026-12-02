@@ -870,6 +870,7 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await bow.tap();
     await expect(bow).toHaveAttribute('aria-expanded','true');
     await expect(tooltip).toBeHidden();
+    await expect(gear.locator('[data-quality=common]')).toContainText('Survey locker');
     await expect(gear.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
     await expect(gear.getByRole('button',{name:'Equip field bow',exact:true})).toBeVisible();
     await gear.locator('.weapon-facts').scrollIntoViewIfNeeded();
@@ -878,6 +879,8 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await page.getByRole('button',{name:'Close panel',exact:true}).focus();
     await bow.hover();
     await expect(tooltip).toContainText('Equipped: Sounding rod');
+    await expect(tooltip.locator('[data-quality=common]')).toContainText('Common');
+    await expect(tooltip.locator('[data-quality=common]')).toContainText('Survey locker');
     await expect(tooltip.locator('dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
     await expect(tooltip.locator('dd').nth(2)).toContainText('→');
     await expect(bow).toHaveAttribute('aria-describedby',/bag-item-preview/);

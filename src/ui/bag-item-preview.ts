@@ -1,3 +1,5 @@
+import {originLabel,type ItemOrigin} from './item-origin.ts';
+
 type Fact = {label:string; value:string; equipped?:string};
 type Preview = {
  name:string;
@@ -6,6 +8,7 @@ type Preview = {
  art?:string;
  comparing?:string;
  facts?:readonly Fact[];
+ origin?:ItemOrigin;
 };
 
 /** Keep one readable preview next to the active item, without reflowing the bag. */
@@ -17,6 +20,7 @@ export class BagItemPreview {
  private readonly art=document.createElement('img');
  private readonly comparison=document.createElement('small');
  private readonly facts=document.createElement('dl');
+ private readonly origin=document.createElement('div');
  private readonly reads=new WeakMap<HTMLButtonElement,()=>Preview>();
  private current:HTMLButtonElement|null=null;
  private dismissed:HTMLButtonElement|null=null;
@@ -39,7 +43,7 @@ export class BagItemPreview {
   this.art.alt='';
   this.art.draggable=false;
   lead.append(this.art,names);
-  this.bubble.append(lead,this.comparison,this.facts,this.detail);
+  this.bubble.append(lead,this.origin,this.comparison,this.facts,this.detail);
   root.append(this.bubble);
   root.addEventListener('pointerover',this.hover);
   root.addEventListener('pointermove',this.hover);
@@ -75,6 +79,8 @@ export class BagItemPreview {
   this.art.hidden=!preview.art;
   if(preview.art)this.art.setAttribute('src',preview.art);
   else this.art.removeAttribute('src');
+  this.origin.hidden=!preview.origin;
+  this.origin.replaceChildren(...(preview.origin?[originLabel(preview.origin)]:[]));
   this.comparison.textContent=preview.comparing?'Equipped: '+preview.comparing:'';
   this.comparison.hidden=!preview.comparing;
   this.facts.hidden=!preview.facts?.length;

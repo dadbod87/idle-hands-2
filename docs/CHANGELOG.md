@@ -1,3 +1,7 @@
+# December 2 — gear quality and where it came from
+
+Equipment and expedition rewards use color, a written rarity tier and an acquisition label. A common survey item, a crafted piece, a trail reward and a rare trophy remain separate at a glance.
+
 # December 2 — inspect Gear without equipping it
 
 Hover or focus a gear tile to see its key facts and matching socket. Packed weapons show changed values beside the equipped weapon’s values. Tap on a phone for the item’s details and explicit actions. Hold and move to drag.

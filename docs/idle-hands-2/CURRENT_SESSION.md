@@ -1,3 +1,7 @@
+# December 2 — crafted items, quest rewards and rare finds
+
+Use `feat/item-rarity-labels` for the visual item-quality and source labels. The [rarity handoff](handoffs/2026-12-02-item-rarity.md) describes what the current labels mean and the proposed first repeatable rare find.
+
 # December 2 — item previews and equipment targets
 
 Use `feat/paper-doll-item-previews` to review richer Gear inspection. The [item preview handoff](handoffs/2026-12-02-paper-doll-item-previews.md) records the visual comparisons, gestures and evidence.

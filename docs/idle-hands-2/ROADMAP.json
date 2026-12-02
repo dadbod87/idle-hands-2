@@ -4540,6 +4540,20 @@
       ],
       "exclusions": ["No new equipment bonuses, ability rules, networks or imported visuals."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-paper-doll-item-previews.md"]
+    },
+    {
+      "id": "IH2-240",
+      "title": "Give crafted items and encounter rewards independent rarity and source labels",
+      "status": "queued",
+      "owner_branch": "feat/item-rarity-labels",
+      "goal": "Identify rare finds with a readable color and label while preserving the reason each item is special.",
+      "depends_on": ["IH2-239", "IH2-219", "IH2-202"],
+      "acceptance": [
+        "Show common, uncommon and rare labels and retain the actual method of acquisition.",
+        "Use color with text and keep gear actions, combat values, ownership and chest rules unchanged."
+      ],
+      "exclusions": ["No new drop rates, grants, required items, transactions or changes to combat stats."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-item-rarity.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

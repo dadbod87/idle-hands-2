@@ -1,3 +1,4 @@
+import {itemOrigin,originLabel} from './item-origin.ts';
 import {BagPaperDoll,type PaperDollView} from './bag-paper-doll.ts';
 import {bindBagDrag} from './bag-drag.ts';
 import type {BagItemPreview} from './bag-item-preview.ts';
@@ -100,6 +101,11 @@ export class BagEquipmentTray {
    const tile=document.createElement('button');
    tile.type='button';
    tile.className='bag-gear-tile';
+   const origin=itemOrigin(id);
+   if(origin){
+    tile.dataset.quality=origin.quality;
+    title.after(originLabel(origin));
+   }
    if(slot)tile.dataset.bagPreviewSlot=slot;
    tile.setAttribute('aria-expanded','false');
    card.id ||= 'bag-gear-details-'+id;
@@ -126,9 +132,10 @@ export class BagEquipmentTray {
     if(card.dataset.bagProtection!==undefined)facts.push({
      label:'Armor',value:card.dataset.bagProtection,equipped:undefined,
     });
-    const summary=card.querySelector('.bag-slot-detail,p')?.textContent?.replace(/^(Equipped|Packed) · /,'');
+    const summary=(card.querySelector('.bag-slot-detail')??card.querySelector('p'))?.textContent?.replace(/^(Equipped|Packed) · /,'');
     return {
      name:title.textContent??'',
+     origin,
      context:slot?GEAR_SLOTS[slot]+' · '+(equipped?'Equipped':this.owned(item)?'In the bag':'Not owned'):undefined,
      detail:service??summary??'',
      art:picture.querySelector('img')?.getAttribute('src')??undefined,

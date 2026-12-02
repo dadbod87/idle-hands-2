@@ -124,7 +124,11 @@ for(const [variant,name] of [
   await expect.poll(()=>visual(guest)).toBe(false);
   const openJournalPreview=async(touch=false)=>{
    await owner.locator('#journal').click();
-   await expect(owner.locator('[data-journal-guidance] + [data-collector-keepsake]')).toBeVisible();
+   const reward=owner.locator('[data-journal-guidance] + [data-collector-keepsake]');
+   await expect(reward).toBeVisible();
+   const rarity=reward.locator('[data-quality=rare]');
+   await expect(rarity).toContainText('Rare');
+   await expect(rarity).toContainText('Collector’s chest');
    const preview=owner.getByRole('button',{name:'Preview '+shown.name+' on the wall'});
    if(touch)await preview.tap();
    else{await preview.focus();await owner.keyboard.press('Enter');}

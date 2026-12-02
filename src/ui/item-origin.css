@@ -1,0 +1,28 @@
+.item-origin {
+ --quality-ink:#514536;
+ --quality-paper:#eee4cb;
+ --quality-border:#7c6950;
+ display:flex;
+ flex-wrap:wrap;
+ align-items:baseline;
+ gap:3px 7px;
+ min-width:0;
+ font-size:.78rem;
+ color:#39483d;
+ overflow-wrap:anywhere;
+}
+[data-quality=uncommon] { --quality-ink:#164b46; --quality-paper:#dcece0; --quality-border:#3a7167; }
+[data-quality=rare] { --quality-ink:#533971; --quality-paper:#eee2f2; --quality-border:#775994; }
+.item-quality {
+ padding:1px 6px;
+ border:1px solid var(--quality-border);
+ border-radius:3px;
+ background:var(--quality-paper);
+ color:var(--quality-ink);
+}
+#panel-body .bag-gear-tile:is([data-quality=uncommon],[data-quality=rare]) {
+ border-block-start:3px solid var(--quality-border);
+}
+#panel-body .bag-slot > .item-origin { grid-column:1/-1; }
+.bag-item-preview .item-origin { margin-block:2px; }
+#panel-body .depths-journal > .item-origin {grid-column:2;}

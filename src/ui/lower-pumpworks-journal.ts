@@ -33,7 +33,8 @@ export function lowerPumpworksJournal(options:{
       const find=document.createElement('button');
       find.type='button';
       find.className='destination';
-      find.textContent='Find '+chest.name+' on the route card';
+      find.textContent='Show on route card';
+      find.setAttribute('aria-label','Find '+chest.name+' on the route card');
       find.onclick=()=>options.focusReward(chest.stop);
       ready.append(heading,find);
       ready.hidden=false;

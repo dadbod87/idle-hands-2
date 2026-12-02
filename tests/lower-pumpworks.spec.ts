@@ -15,11 +15,13 @@ type Pilot={
   metrics():{visual:{
     camera:{zoom:number;worldView:{x:number;y:number;width:number;height:number}};
     depthsChestLabels:{text:string;appearance:'closed'|'locked'|'open'|null;bounds:{x:number;y:number;width:number;height:number}}[];
+    depthsChestReward:{kind:string|null;visible:boolean}|null;
   }};
 };
 const read=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.snapshot());
 const view=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths());
 const chestLabels=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsChestLabels);
+const chestReward=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsChestReward);
 
 for(const device of [
   {name:'desktop',width:1440,height:900,touch:false,resident:'Hazel'},
@@ -81,14 +83,23 @@ for(const device of [
       await expect.poll(async()=>(await read(page))?.nearby,{timeout:24000}).toBe('depths-tool-chest');
       await expect.poll(()=>chestLabels(page)).toContainEqual(expect.objectContaining({text:'Stores chest',appearance:'closed'}));
       await screenshot('stores');
+      if(device.touch)await page.emulateMedia({reducedMotion:'reduce'});
       const claimed=page.waitForResponse(response=>response.url().endsWith('/api/town/depths')&&response.request().method()==='POST');
       await act('Open Stores chest');
       expect((await (await claimed).json()).stockChanged).toBe(true);
+      if(device.touch){
+        await expect.poll(()=>chestReward(page)).toEqual({kind:null,visible:false});
+      }else{
+        await expect.poll(()=>chestReward(page),{intervals:[20]}).toEqual({kind:'tool-chest',visible:true});
+        await screenshot('stores-chest-reward');
+        await expect.poll(()=>chestReward(page)).toEqual({kind:'tool-chest',visible:false});
+      }
       await expect(page.locator('#feedback')).toContainText('2 Scrap added to Bag');
       await expect(button('Stores chest collected')).toBeDisabled();
       await expect.poll(async()=>(await view(page))?.progress.toolClaim).toEqual(expect.any(String));
       await expect.poll(()=>chestLabels(page)).toContainEqual(expect.objectContaining({text:'Stores chest · empty',appearance:'open'}));
       await screenshot('stores-collected');
+      if(device.touch)await page.emulateMedia({reducedMotion:'no-preference'});
 
       // Use Places to get near the gallery and use ordinary world tap for the encounter.
       await go('depths-gallery');
@@ -118,6 +129,7 @@ for(const device of [
       await page.reload();
       await expect.poll(async()=>(await view(page))?.progress.miteCleared,{timeout:15000}).toBe(true);
       expect((await view(page))?.progress.toolClaim).toBeTruthy();
+      await expect.poll(()=>chestReward(page)).toEqual({kind:null,visible:false});
       await act('Places');
       await expect(stores).toHaveAccessibleDescription('Collected');
       expect(errors).toEqual([]);

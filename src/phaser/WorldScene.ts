@@ -611,6 +611,9 @@ export class WorldScene extends Phaser.Scene {
   constructor(public session: Session) { super('world'); }
   private bridgeTexture(){return this.bridgeRestored||this.bridgePhase==='open'?TRAIL_ART.bridge.open:this.bridgePhase==='building'?(this.bridgeReadyAt!==null&&this.skyNow()>=this.bridgeReadyAt?TRAIL_ART.bridge.ready:TRAIL_ART.bridge.building):TRAIL_ART.bridge.collecting;}
   depthsView?:()=>LowerView|null;
+  revealDepthsChest(kind:string){
+    return this.roomReady&&!this.reducedMotion.matches&&this.depthsArt?.revealChest(kind)===true;
+  }
   private lantern?:Phaser.GameObjects.Image;
   private lanternGlow?:Phaser.GameObjects.Image;
   private paintFieldLantern(state:PumpworksState|null|undefined,x:number,y:number){
@@ -1683,6 +1686,7 @@ export class WorldScene extends Phaser.Scene {
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
+    depthsChestReward:this.depthsArt?.chestReward()??null,
     lostPropertySign:this.lostPropertySign&&this.actor?{
       sign:this.lostPropertySign.getBounds(),resident:this.actor.getBounds(),
     }:null,
@@ -1913,6 +1917,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.depthsArt){
       const view=this.depthsView?.()??null;
       this.depthsArt.paint(view,this.session.position);
+      this.depthsArt.paintChestReward(this.reducedMotion.matches);
       this.soundingRod?.setVisible(view?.weapon==='rod');
       this.fieldBow?.setVisible(view?.weapon==='bow');
       this.fieldStaff?.setVisible(view?.weapon==='staff');

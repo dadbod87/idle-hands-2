@@ -493,7 +493,10 @@ const depths=setupDepths({
   const reply=await town.sendDepths(input);
   if(reply.ok&&!reply.replayed){
    if(input.kind==='ring-collector-bell')music.cue('bell');
-   else if(reply.stockChanged)music.cue('craft');
+   else if(reply.stockChanged){
+    music.cue('craft');
+    if(reply.view.room===session.room&&reply.view.playerId===town.snapshot?.playerId&&!document.hidden&&scene.revealDepthsChest(input.kind))wakeRender();
+   }
   }
   return reply;
  },

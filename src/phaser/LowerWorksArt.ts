@@ -7,6 +7,7 @@ import {TILE, type Point} from '../game/world.ts';
 const outline=0x2e3b33;
 const stone={safe:0x998668,work:0xa38a62,water:0x56807a,danger:0x906d5a};
 const pixel=(n:number)=>(n+.5)*TILE;
+const CHEST_REVEAL_MS=600;
 type ChestAppearance='closed'|'locked'|'open';
 type FoeArt={ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;appearance?:string};
 
@@ -15,10 +16,18 @@ function hardware(brush:Phaser.GameObjects.Graphics,x:number,y:number,w:number,h
   brush.fillStyle(fill,1).fillRoundedRect(x,y,w,h,2);
 }
 
+function diamond(ink:Phaser.GameObjects.Graphics,x:number,y:number,radius:number,color:number,alpha:number){
+  ink.fillStyle(color,alpha).beginPath().moveTo(x,y-radius)
+    .lineTo(x+radius*.7,y).lineTo(x,y+radius).lineTo(x-radius*.7,y).closePath().fillPath();
+}
+
 export class LowerWorksArt {
   private readonly floor:Phaser.GameObjects.Graphics;
   private readonly ward:Phaser.GameObjects.Graphics;
   private readonly cue:Phaser.GameObjects.Graphics;
+  private readonly chestGlint:Phaser.GameObjects.Graphics;
+  private chestReveal:{kind:LowerClaim;point:Point;startedAt:number}|null=null;
+  private lastRevealedChest:LowerClaim|null=null;
   private readonly foes=new Map<LowerEnemyId,FoeArt>();
   private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;appearance:ChestAppearance|null}>=[];
   private lastView:LowerView|null=null;
@@ -27,6 +36,7 @@ export class LowerWorksArt {
   constructor(private readonly scene:Phaser.Scene, private readonly room:LowerRoom){
     this.floor=scene.add.graphics().setDepth(-1000);
     this.cue=scene.add.graphics().setDepth(0);
+    this.chestGlint=scene.add.graphics().setVisible(false);
     this.ward=scene.add.graphics().setVisible(false);
     this.ward.lineStyle(5,outline,.95).strokeEllipse(0,-24,47,55);
     this.ward.lineStyle(2,0xd8ede2,1).strokeEllipse(0,-24,47,55);
@@ -165,6 +175,34 @@ export class LowerWorksArt {
         const sign=horizontal?Math.sign(x-a):Math.sign(y-b);
         this.floor.fillRect(a*TILE+(horizontal?step*sign:-1.5),b*TILE+(horizontal?-1.5:step*sign),horizontal?10:3,horizontal?3:10);
       }
+    }
+  }
+  revealChest(kind:string){
+    const chest=this.chests.find(item=>item.kind===kind);
+    if(!chest)return false;
+    this.chestReveal={kind:chest.kind,point:chest.point,startedAt:performance.now()};
+    this.lastRevealedChest=chest.kind;
+    return true;
+  }
+  chestReward(){return {kind:this.lastRevealedChest,visible:this.chestGlint.visible};}
+  paintChestReward(reduced:boolean){
+    const reveal=this.chestReveal;
+    if(!reveal)return;
+    const progress=(performance.now()-reveal.startedAt)/CHEST_REVEAL_MS;
+    if(progress>=1||reduced){
+      this.chestReveal=null;
+      this.chestGlint.clear().setVisible(false);
+      return;
+    }
+    const x=pixel(reveal.point.x),y=pixel(reveal.point.y),ink=this.chestGlint;
+    const spread=1-(1-progress)**2,alpha=1-progress*.93;
+    const gilded=reveal.kind==='collector-reward';
+    ink.clear().setVisible(true).setDepth(y+2);
+    for(const [side,rise,size] of [[-1,11,5],[0,20,7],[1,8,4]]){
+      const cx=x+side*(9+12*spread),cy=y-37-rise*spread;
+      const radius=size+(gilded?2:0);
+      diamond(ink,cx,cy,radius+1.5,outline,alpha);
+      diamond(ink,cx,cy,radius,gilded?0xffe5a0:0xf3d5a5,alpha);
     }
   }
   chestLabels(){

@@ -1,3 +1,7 @@
+# December 2 — fresh chest receipt animation
+
+Use `feat/pumpworks-chest-glint` for the next locally testable candidate above the recovery and Journal batch. The [chest handoff](handoffs/2026-12-02-chest-glint.md) records the visible feedback and quiet states. Collect its focused browser evidence and full integrated check. The earlier branch remains available for independent navigation review. Keep saved previews and databases stopped.
+
 # December 2 — lost-property cue and expedition review
 
 Use `feat/pumpworks-journal-cue` for the follow-up to the packaged safe-route candidate. The [Journal handoff](handoffs/2026-12-02-journal-lost-property.md) records the personal notice, expired replacement, evidence boundary and reviewed Actions timings. Complete its exact focused and integrated checks and preserve the existing hosted acceptance queue. Keep saved previews and databases stopped.

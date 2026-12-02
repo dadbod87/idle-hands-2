@@ -693,8 +693,8 @@ test('A pending rematch salvage part has a direct touch pickup and a saved coold
   }
 });
 
-test('Dungeon first aid persists across reload and returns the resident through the real door',async({browser},info)=>{
- test.setTimeout(65000);
+test('Dungeon first aid persists across reload and guides the resident back to the hatch',async({browser},info)=>{
+ test.setTimeout(105000);
  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
  const page=await context.newPage();
  const practice='http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear';
@@ -726,6 +726,7 @@ test('Dungeon first aid persists across reload and returns the resident through 
   await expect(location).toHaveAttribute('data-room','lodging',{timeout:15000});
   const recover=button('Get up and recover');
   await expect(recover).toBeEnabled();
+  await expect(button('Walk to the workshop door')).toHaveCount(0);
   expect((await read(page))?.position).toEqual(FIRST_AID_CHECKPOINT.position);
   await page.reload();
   await expect(location).toHaveAttribute('data-room','lodging');
@@ -746,12 +747,33 @@ test('Dungeon first aid persists across reload and returns the resident through 
   await expect.poll(async()=>(await resumedField())?.state.recovering).toBe(false);
   await expect(resumedRecover).toBeHidden();
   await expect(resumed.locator('[data-pumpworks=bed]')).toContainText('You’re rested.');
-  await button('Close panel').tap();
-  await button('Places').tap();
-  await (await revealPlace(page,'[data-destination=lodging-exit]')).tap();
+  await page.setViewportSize({width:320,height:640});
+  const leave=button('Walk to the workshop door');
+  await expect(leave).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('phone-recovered-workshop-exit.png')});
+  await leave.tap();
   await expect.poll(async()=>(await read(page))?.nearby,{timeout:20000}).toBe('lodging-exit');
   await button('Step outside to the square').tap();
   await expect(location).toHaveAttribute('data-room','square');
   await expect.poll(async()=>(await read(page))?.position).toEqual(WORKSHOP_FRONT);
+  await button('Journal').tap();
+  const report=page.locator('.depths-journal-report');
+  await report.getByText('Lower Pumpworks · 0/4 chests',{exact:true}).tap();
+  const walk=report.getByRole('button',{name:'Walk to the lower hatch',exact:true});
+  await expect(walk).toBeInViewport({ratio:1});
+  await expect(report.locator('summary')).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('phone-dungeon-return-journal.png')});
+  await walk.tap();
+  const enter=button('Enter Lower Pumpworks');
+  await expect.poll(async()=>(await read(page))?.nearby,{timeout:42000}).toBe('depths-hatch');
+  await expect(location).toHaveAttribute('data-room','pumpworks');
+  await expect(enter).toBeEnabled();
+  await page.screenshot({path:info.outputPath('phone-dungeon-return-hatch.png')});
+  await page.setViewportSize({width:1440,height:900});
+  await expect(enter).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('desktop-dungeon-return-hatch.png')});
+  await enter.press('Enter');
+  await expect(location).toHaveAttribute('data-room','pumpworks-depths');
+  await expect.poll(async()=>(await view(page))?.progress.health).toBe(8);
  }finally{await context.close();}
 });

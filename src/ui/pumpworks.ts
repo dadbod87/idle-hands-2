@@ -54,6 +54,7 @@ type Host={
  reward:()=>void;
  forgeReminder:(ready:boolean)=>void;
  moveToBed:()=>void;
+ walkToBedExit:()=>void;
  update:(state:ReturnType<typeof readPumpworks>)=>void;
  feedback:(message:string)=>void;
 };
@@ -668,6 +669,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      add('Rest and restore health','rest');
     }else panel.append(paragraph('You’re rested.'));
     if(state.satchel==='at-pump')lostProperty(false,place==='bench');
+    if(remote&&place==='bed'&&!state.recovering)panel.append(button('Walk to the workshop door',host.walkToBedExit));
    }else if(place==='cache'){
     if(state.satchel==='at-pump')lostProperty(true);
     else panel.append(paragraph('The shelf is empty.'));

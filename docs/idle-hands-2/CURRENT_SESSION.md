@@ -1,3 +1,7 @@
+# December 2 — return to Lower Pumpworks
+
+Use `feat/lower-pumpworks-return` for the recovery navigation candidate. The [return route handoff](handoffs/2026-12-02-lower-return.md) records the bed exit, the route across town and the explicit hatch action. Keep saved previews and databases stopped. Preserve the complete local and exact hosted checks for acceptance.
+
 # November 30 — open first-aid panel refresh
 
 Use `fix/first-aid-panel-sync` for the current source and final exact local checks. On return to an already open bed panel, the confirmed state reaches the controls as well as the player record. Keep saved previews and databases stopped. Exact browser coverage and the usual hosted gates remain required before acceptance.

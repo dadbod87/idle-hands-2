@@ -33,7 +33,7 @@ export function lowerPumpworksJournal(options:{
     route.className='destination';
     route.textContent=options.returnLabel;
     route.onclick=options.go;
-    card.append(summary,list,note,restore,route);
+    card.append(summary,route,list,note,restore);
     card.hidden=false;
   }
 

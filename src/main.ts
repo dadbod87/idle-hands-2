@@ -707,6 +707,7 @@ let openRecovery=!!(fieldSave?.ok&&fieldSave.state.recovering);
 const pumpworks=createPumpworks({
  body,hud:document.querySelector('#pump-health')!,controls:document.querySelector('#pump-controls')!,
  open:openPanel,atStation:atFieldStation,wakeFrame:wakeRender,cue:music.cue,
+ walkToBedExit:()=>{const exit=session.stops.find(stop=>stop.id==='lodging-exit');if(exit)walkToPlace(exit);},
  combat:()=>({
   inRoom:session.room==='pumpworks',
   able:session.room==='pumpworks'&&scene.roomReady&&!panel.open&&!session.locked&&!document.hidden,
@@ -812,12 +813,14 @@ const workshop=new WorkshopUI({supplyFavors:()=>town?.snapshot?.supplyFavors?ope
    },
   });
   const inside=isLowerRoom(session.room);
-  const atHatch=session.room==='pumpworks';
   const report=lowerPumpworksJournal({
    progress:town.depthsView?.progress??null,load:()=>town.loadDepths(),inside,
-   returnLabel:inside?'Open route card':atHatch?'Walk to the lower hatch':'Return to the Pumpworks',
-   go:()=>inside?showPlaces():atHatch?walkToPlace(DEPTHS_HATCH):
-    goNamedDestination('square',PUMPWORKS_DOOR.id),
+   returnLabel:inside?'Open route card':'Walk to the lower hatch',
+   go:()=>{
+    if(inside){showPlaces();return;}
+    if(session.room==='pumpworks'){walkToPlace(DEPTHS_HATCH);return;}
+    goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
+   },
   });
   body.append(report);
  }

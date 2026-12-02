@@ -4495,6 +4495,21 @@
       ],
       "exclusions": ["No new materials, costs, automatic service or condition rules."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-gear-service.md"]
+    },
+    {
+      "id": "IH2-235",
+      "title": "Show housing construction and ready stages on the street and in Places",
+      "status": "queued",
+      "owner_branch": "feat/readable-housing-construction",
+      "goal": "Make an active housing project visibly different from an empty lot and from a home you can visit.",
+      "depends_on": ["IH2-223", "IH2-234"],
+      "acceptance": [
+        "Render construction framing and a different ready shape from the public confirmed stage.",
+        "Show the same stage in Places and when inspecting a site. Keep ready first homes closed until formal completion.",
+        "Check desktop and narrow homeowner and visitor views with honest fixture labeling."
+      ],
+      "exclusions": ["No changes to timers, parcels, deeds, payments, ownership or collision."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-housing-construction-stage.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

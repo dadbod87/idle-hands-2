@@ -1,3 +1,4 @@
+import {createWorkshop} from "../src/game/live-workshop.ts";
 import{test,expect,type Page,type Locator}from'@playwright/test';import{mkdirSync,writeFileSync}from'node:fs';import{revealPlace}from'./helpers/places.ts';import{PARCELS,frontForPlot}from'../src/game/neighborhood.ts';import{TOWN_SCHEMA}from'../src/game/protocol-version.ts';
 const out='test-results/browser',base=process.env.IH2_NEIGHBORHOOD_URL??'http://127.0.0.1:4196',feet=(p:Page)=>p.evaluate(()=>(window as any).__pilot.snapshot()),town=(p:Page)=>p.evaluate(()=>(window as any).__pilot.town()),visual=(p:Page)=>p.evaluate(()=>(window as any).__pilot.metrics().visual.neighborhood),wait=process.env.CI?40000:25000;
 async function press(p:Page,l:Locator,touch=false){if(touch)await l.tap();else await l.click();}
@@ -35,4 +36,72 @@ test('phone later block: own address, cross-block directory, expanded neighbor a
 
 test('phone browser-only gate offers shared practice without importing or overwriting local progress',async({browser})=>{
  const c=await browser.newContext({viewport:{width:360,height:640},hasTouch:true}),p=await c.newPage(),commands:string[]=[],errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().endsWith('/api/town/command'))commands.push(r.postData()??'');});try{await p.goto(base+'/');await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);await at(p,'timber',true);await p.locator('[data-collect]').tap();await expect.poll(()=>p.evaluate(()=>(window as any).__pilot.workshop().inventory.timber)).toBe(6);await p.getByRole('button',{name:'Close panel'}).tap();await at(p,'plot',true);await expect(p.getByRole('dialog')).toContainText('upgrade a house');await expect(p.locator('[data-open-town]')).toBeVisible();await p.getByRole('button',{name:'Close panel'}).tap();await at(p,'residential-gate',true);await expect(p.getByRole('dialog')).toContainText('Your browser-only workshop stays saved');const saved=await p.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));expect(saved).not.toBeNull();await p.screenshot({path:out+'/neighborhood-local-to-shared.png'});await p.locator('[data-open-town]').tap();await expect(p).toHaveURL(/town=1/);await p.getByRole('button',{name:'Visitor',exact:true}).tap();await expect.poll(async()=>(await town(p))?.playerId).toBe('town-visitor');expect((await town(p)).workshop.inventory.timber).toBe(0);expect(await p.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(saved);expect(commands).toEqual([]);expect(errors).toEqual([]);writeFileSync(out+'/neighborhood-local-mode-proof.json',JSON.stringify({disclosure:'Fresh ordinary local native timber gathering6; explicit mode navigation and choosing existing fictional Visitor in dedicated neighborhood SQLfixture. No state/API/clock/position injection, no protected identity. Local save bytes retained; no town command/import.',localTimber:6,sharedTimber:0,localSaveUnchanged:true,commands,errors},null,2)+'\n');}finally{await c.close();}
+});
+
+
+test('housing construction is legible in the street and Places without granting a visit',async({browser,baseURL},info)=>{
+ for(const shape of [
+  {name:'owner-desktop',width:1440,height:900,touch:false,owner:true},
+  {name:'visitor-phone',width:320,height:640,touch:true,owner:false},
+ ]){
+  const context=await browser.newContext({viewport:shape,hasTouch:shape.touch});
+  const page=await context.newPage();
+  const identity=shape.owner?{id:'fixture-builder',name:'Cedar'}:{id:'fixture-visitor',name:'Alder'};
+  const position={room:'neighborhood',...frontForPlot('1')};
+  const workshop=createWorkshop(Date.now());
+  let stage='building',authorized=false;
+  const commands:unknown[]=[];
+  const snapshot=()=>({playerId:identity.id,name:identity.name,position,workshop,
+   housingSites:[{plotId:'1',ownerId:'fixture-builder',ownerName:'Cedar',phase:stage}],
+   plot:null,plots:[],quest:{contentVersion:1,awarded:[]},
+   bridge:{contributed:0,target:3,restored:false},seasonKey:'2026-12-02',scores:[],serverTime:Date.now()});
+  await page.addInitScript(()=>{
+   Object.defineProperty(window,'EventSource',{value:class extends EventTarget{
+    readyState=1;
+    close(){this.readyState=2;}
+   }});
+  });
+  await page.route('**/api/town/**',async route=>{
+   const endpoint=new URL(route.request().url()).pathname.split('/').at(-1);
+   if(endpoint==='fixtures')return route.fulfill({json:{fixtures:[identity]}});
+   if(endpoint==='login'){authorized=true;return route.fulfill({json:{snapshot:snapshot()}});}
+   if(endpoint==='snapshot')return authorized?route.fulfill({json:{snapshot:snapshot()}}):route.fulfill({status:401});
+   if(endpoint==='command')commands.push(route.request().postDataJSON());
+   return route.fulfill({status:404});
+  });
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  try{
+   await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+   await press(page,button(identity.name),shape.touch);
+   await room(page,'neighborhood');
+   const label=async()=>(await visual(page)).sites.find((site:{slot:number})=>site.slot===1).label;
+   await expect.poll(label).toContain('Builders at work');
+   if(shape.touch){
+    const plaque=page.locator('#location');
+    await expect(plaque).toHaveText(/Neighborhood 1/);
+    expect((await plaque.boundingBox())!.height).toBeLessThan(38);
+   }
+   await page.locator('canvas').screenshot({path:info.outputPath(shape.name+'-building.png')});
+   await press(page,button('Places'),shape.touch);
+   const search=page.getByRole('searchbox',{name:'Find a place'});
+   await search.fill('Cedar');
+   await expect(button('Walk to 1 Clover Court · Cedar · Builders at work →')).toBeVisible();
+   await press(page,button('Close panel'),shape.touch);
+   await press(page,page.locator('#interact'),shape.touch);
+   const dialog=page.getByRole('dialog');
+   await expect(dialog).toContainText('Visits open after the owner collects the keys.');
+   const registry=button('Walk to Housing Registry');
+   if(shape.owner)await expect(registry).toBeVisible();else await expect(registry).toHaveCount(0);
+   stage='ready';
+   await page.reload();
+   await room(page,'neighborhood');
+   await expect.poll(label).toContain('Ready for the owner');
+   await page.locator('canvas').screenshot({path:info.outputPath(shape.name+'-ready.png')});
+   await press(page,page.locator('#interact'),shape.touch);
+   await expect(dialog).toContainText('Ready for the owner · Cedar');
+   await expect(dialog).toContainText('Visits open after they collect the keys.');
+   expect(commands).toEqual([]);
+   expect((await feet(page)).room).toBe('neighborhood');
+  }finally{await context.close();}
+ }
 });

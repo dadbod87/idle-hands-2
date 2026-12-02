@@ -185,3 +185,7 @@ Give moving water direction. The river uses a long clay and reed bank, layers of
 ## Mossbank and Hidden Valley water
 
 Mossbank’s millrace uses cool teal, submerged stones and short bright riffles downstream of the bridge decks. Hidden Valley’s irrigation water uses warmer shallow edges, scattered shelf plants and longer pauses between moving reflections. Keep current and bank details inside the authored shoreline and preserve clear bridge decks and bank silhouettes. Use the same scenery on the map card and in the world.
+
+## Housing progress on the street
+
+The empty lot retains its fenced Future Home sign. On first-home construction, framing and loose boards show work underway. At the ready stage, a fitted door and a signed notice with a checkmark show what changed. For remodels, use a small notice beside the furnished house and retain its frontage. Keep the street passable, the sign out of the resident’s path and the neighborhood plaque compact on phones.

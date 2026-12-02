@@ -1,3 +1,7 @@
+# December 2 — active homesites and ready notices
+
+Use `feat/readable-housing-construction` for the construction street candidate. The [homesite handoff](handoffs/2026-12-02-housing-construction-stage.md) describes the public stages, owner and visitor behavior, and exact local acceptance.
+
 # December 2 — see the repair before walking to the forge
 
 The [gear service handoff](handoffs/2026-12-02-gear-service.md) explains costs, exit routes and the local acceptance path. Use `feat/gear-service-directions` for the current source review.

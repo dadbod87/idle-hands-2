@@ -1,3 +1,4 @@
+import {constructionPhaseLabel} from '../ui/housing-construction-view.ts';
 import {regionalGroundArt} from '../art/regional-water.ts';
 import {WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
 import {WORKSHOP_COAT_PALETTES,validWorkshopCoatDye,type WorkshopCoatDye} from '../game/workshop-coat.ts';
@@ -41,6 +42,7 @@ import {ALLOTMENT_LAYERS,ALLOTMENT_BED_FEET,allotmentCamera} from '../art/allotm
 import{HOUSING_ASSETS,RESIDENTIAL_ASSETS,residentialArt,homeExteriorForPlot}from'../art/residential.ts';
 import{ResidentialLife,type ChimneyAnchor}from'./ResidentialLife.ts';
 import{PARCELS,STREETS,addressForPlot,NEIGHBORHOOD_TREES}from'../game/neighborhood.ts';
+import {drawHouseConstruction} from './house-construction.ts';
 import{NEIGHBORHOOD_ASSETS,neighborhoodArt}from'../art/neighborhood.ts';
 import {homeSlots,type HomeSlotId} from '../game/live-home-layout.ts';
 import {DEPOT_ASSETS,depotArt} from '../art/depots.ts';
@@ -1677,8 +1679,16 @@ export class WorldScene extends Phaser.Scene {
       }else view.image.setTexture('future-home-site').setOrigin(.5,240/248);
       if(plot?.yard){for(const a of yardAnchors(plot.planId??('legacy-'+homeExteriorForPlot(plot.id,plot.level).id))){const prop=plot.yard[a.slot];if(!prop)continue;const key=prop==='letterbox'?'letterbox-'+(plot.letterboxMotif??'leaf')+'-closed':'home-planter-world';const v=this.add.image((parcel.lot.x+a.x)*TILE,(parcel.lot.y+a.y)*TILE,key).setDisplaySize(.6*TILE,(prop==='letterbox'?.84:.75)*TILE).setOrigin(.5,1).setDepth(Math.max((parcel.lot.y+a.y)*TILE,parcel.foot.y*TILE+.3));this.yardViews.push(v);}}
       const construction=this.buildingSites.find(b=>{const a=addressForPlot(b.plotId);return a.block===this.districtId&&a.slot===view.slot;});
-      if(construction){const x=(parcel.lot.x+1.3)*TILE,y=(parcel.lot.y+8.7)*TILE,g=this.add.graphics().setDepth(y);g.lineStyle(2,0x41483c).fillStyle(0xa48457).fillRect(x-14,y-14,28,12).strokeRect(x-14,y-14,28,12).fillStyle(0xe8d393).fillRect(x-10,y-34,20,17).strokeRect(x-10,y-34,20,17);g.lineBetween(x-7,y-17,x-10,y+2).lineBetween(x+7,y-17,x+10,y+2);this.constructionArt.push(g);}
-      const owner=plot?.ownerName??construction?.ownerName??'Resident';view.label.setText(parcel.number+' '+parcel.street+'\n'+(plot||construction?(owner.length>22?owner.slice(0,21)+'…':owner):'Future home site')+(construction?'\n'+(construction.phase==='ready'?'Ready for the owner':'Builders at work')+(plot?' · home open':''):''));
+      if(construction){
+        const x=parcel.foot.x*TILE,y=parcel.foot.y*TILE;
+        const notice=this.add.graphics().setDepth(y+.4);
+        drawHouseConstruction(notice,x,y,construction.phase==='ready',!!plot);
+        this.constructionArt.push(notice);
+      }
+      const owner=plot?.ownerName??construction?.ownerName??'Resident';
+      const person=plot||construction?(owner.length>22?owner.slice(0,21)+'…':owner):'Future home site';
+      const work=construction?'\n'+constructionPhaseLabel(construction.phase)+(plot?' · home open':''):'';
+      view.label.setText(parcel.number+' '+parcel.street+'\n'+person+work);
     }
     this.residentialLife?.replace(chimneys);this.sky?.setWindows(this.streetWindows);
   }

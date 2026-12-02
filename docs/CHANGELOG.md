@@ -1,3 +1,7 @@
+# December 2 — see which homes are under construction
+
+A vacant lot stays empty until actual work is recorded for the lot. New building sites then gain a timber frame. A ready site has a door panel and a signed notice. The neighborhood’s Places search shows the public construction stage.
+
 # December 2 — directions for worn field gear
 
 Equipment describes the service available for a worn or broken vest. Open the nearby station, walk to it from town or check the exit route from lower Pumpworks. The repair or exchange still happens at the station when you choose it.

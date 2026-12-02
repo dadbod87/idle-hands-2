@@ -146,3 +146,11 @@
  #panel:has(.home-guestbook) .dialog-head { padding:8px 12px; }
  #panel:has(.home-guestbook) .dialog-head h2 { font-size:1.05rem; }
 }
+
+@media(max-width:500px){
+ #location[data-room=neighborhood]{
+  display:block;top:5px;left:8px;max-width:48%;padding:4px 7px;
+  font-size:.7rem;line-height:1.15;transform:none;overflow-wrap:anywhere;
+ }
+ #location[data-room=neighborhood] > :is(span,small){display:none}
+}

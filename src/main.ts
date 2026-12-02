@@ -1,3 +1,4 @@
+import {constructionPhaseLabel} from './ui/housing-construction-view.ts';
 import {wornWorkshopCoat} from './game/workshop-coat.ts';
 import {showSupplyFavors} from './ui/supply-favors.ts';
 import {NearbyChatView} from './ui/nearby-chat.ts';
@@ -1218,7 +1219,18 @@ function resolvedStop(stop:Stop):Stop{
  if(stop.id===INKWOOD_MOSSBANK_ROAD.id&&!townMode)return{...stop,transition:undefined,arrival:undefined};
  if(stop.id===INKWOOD_GLASSHOUSE.id&&town?.snapshot?.glasshouse?.project.phase!=='open')return{...stop,transition:undefined,arrival:undefined};
  if(stop.id==='home-door'&&districtId){const exit=exitForHome({homePlotId,districtId});return{...stop,name:'Front door',transition:exit.room,arrival:exit.position};}return stop;}
-function currentStops():Stop[]{return session.stops.map(stop=>{if(session.room!=='neighborhood'||!districtId||!stop.id.startsWith(HOME_SITE_PREFIX))return resolvedStop(stop);const id=plotAtAddress(districtId,Number(stop.id.slice(HOME_SITE_PREFIX.length))),plot=town?.snapshot?.plots.find(p=>p.id===id);return{...stop,name:stop.name+' · '+(plot?plot.ownerName??'Resident':'Future home site')};});}
+function currentStops():Stop[]{
+ const snapshot=town?.snapshot;
+ return session.stops.map(stop=>{
+  if(session.room!=='neighborhood'||!districtId||!stop.id.startsWith(HOME_SITE_PREFIX))return resolvedStop(stop);
+  const id=plotAtAddress(districtId,Number(stop.id.slice(HOME_SITE_PREFIX.length)));
+  const plot=snapshot?.plots.find(p=>p.id===id);
+  const site=snapshot?.housingSites?.find(p=>p.plotId===id);
+  const owner=plot?.ownerName??site?.ownerName??(plot?'Resident':'Future home site');
+  const phase=site?' · '+constructionPhaseLabel(site.phase):'';
+  return {...stop,name:stop.name+' · '+owner+phase};
+ });
+}
 async function enterNeighborhood(block:string,homeAfter?:string){
  if(!town?.snapshot||!routeAvailable())return;const source=worlds[session.room].stops.find(s=>s.id===(session.room==='square'?'residential-gate':'neighborhood-directory'));
  if(!source){feedback.textContent='Leave the building before choosing a neighborhood.';return;}
@@ -1577,7 +1589,28 @@ function activate(stop: Stop) {
   stop=resolvedStop(stop);
   if(stop.id==='residential-gate'){if(town)void enterNeighborhood(pendingDistrictId??(town.snapshot?.plot?addressForPlot(town.snapshot.plot.id).block:'1'),pendingHomePlotId);else openSharedTownChoice('Homes & neighbors');return;}
   if(session.room==='neighborhood'&&town&&stop.id==='neighborhood-directory'){if(pendingDistrictId){const id=pendingDistrictId,home=pendingHomePlotId;pendingDistrictId=undefined;pendingHomePlotId=undefined;void enterNeighborhood(id,home);}else townUI!.showNeighborhoods();return;}
-  if(session.room==='neighborhood'&&districtId&&town&&stop.id.startsWith(HOME_SITE_PREFIX)){const id=plotAtAddress(districtId,Number(stop.id.slice(HOME_SITE_PREFIX.length)));pendingHomePlotId=undefined;if(town.snapshot?.plots.some(p=>p.id===id))void enterHome(id);else{openPanel(stop.name);body.append(paragraph('Future home site. Homes are assigned a permanent address when earned at the Housing Registry.'));const b=document.createElement('button');b.type='button';b.className='destination';b.textContent='Walk to Housing Registry';b.onclick=()=>goNamedDestination('square','plot');body.append(b);}return;}
+  if(session.room==='neighborhood'&&districtId&&town&&stop.id.startsWith(HOME_SITE_PREFIX)){
+   const id=plotAtAddress(districtId,Number(stop.id.slice(HOME_SITE_PREFIX.length)));
+   const snapshot=town.snapshot;
+   pendingHomePlotId=undefined;
+   if(snapshot?.plots.some(plot=>plot.id===id)){void enterHome(id);return;}
+   const site=snapshot?.housingSites?.find(site=>site.plotId===id);
+   openPanel(stop.name);
+   if(site){
+    body.append(paragraph(constructionPhaseLabel(site.phase)+' · '+site.ownerName));
+    body.append(paragraph(site.phase==='ready'
+     ?'The owner can finish at the Housing Registry. Visits open after they collect the keys.'
+     :'Work is underway. Visits open after the owner collects the keys.'));
+    if(site.ownerId!==snapshot?.playerId)return;
+   }else body.append(paragraph('Future home site. Homes are assigned a permanent address when earned at the Housing Registry.'));
+   const registry=document.createElement('button');
+   registry.type='button';
+   registry.className='destination';
+   registry.textContent='Walk to Housing Registry';
+   registry.onclick=()=>goNamedDestination('square','plot');
+   body.append(registry);
+   return;
+  }
   feedback.textContent='At '+stop.name+'.';
   if(stop.id==='carpentry-desk'){carpentryUI!.showDesk();commissionUI?.addNpcLink('carpentry-desk');return;}
   if(stop.id==='finishing-rack'){carpentryUI!.showRack();return;}

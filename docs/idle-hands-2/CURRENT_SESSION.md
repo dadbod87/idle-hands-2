@@ -1,6 +1,6 @@
 # December 2 — keep the home name in sight
 
-Use `fix/home-large-text-identity` for the separate home plaque follow-up. In enlarged narrow home views, the location keeps just the household name so a visitor knows where they arrived. Collect focused screenshots and integrity checks without interrupting the combined source’s complete local validation.
+Use `fix/home-large-text-identity` for the separate home plaque follow-up. In enlarged narrow home views, the location keeps just the household name so a visitor knows where they arrived. The [home actions handoff](handoffs/2026-12-02-home-actions.md) has the final plaque layout and focused review. Use this branch for the exact combined local gate.
 
 # December 2 — label the nearby home action
 

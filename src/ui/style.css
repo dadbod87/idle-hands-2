@@ -18,8 +18,8 @@
 @media(max-width:650px){
  .shell.large-text .location-tag{display:none}
  .shell.large-text #location:is([data-room=home],[data-room=home-expanded]){
-  display:block;top:6px;left:8px;max-width:calc(100% - 110px);
-  padding:3px 6px;font-size:.72rem;line-height:1.15;transform:none;overflow-wrap:anywhere;
+  display:block;top:4px;left:8px;max-width:min(48%,calc(100% - 110px));
+  padding:3px 6px;font-size:.64rem;line-height:1.15;transform:none;overflow-wrap:anywhere;
  }
  .shell.large-text #location:is([data-room=home],[data-room=home-expanded]) > :is(span,small){display:none}
 }

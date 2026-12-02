@@ -7,3 +7,5 @@ The touch and keyboard checks travel to the original room and follow the same st
 This branch is a separately reviewable follow-up to the combined combat candidate. Physical phone playtesting remains useful for choosing the next legibility improvement. Keep saved previews and databases stopped.
 
 The separate `fix/home-large-text-identity` follow-up keeps the household name in narrow homes at doubled text. It uses the existing title and hides secondary weather and practice text. The 320 × 640 visitor capture checks the visible changed action and household name together.
+
+The final plaque is slightly narrower and sits above the scenery, so the sampled room sign and notebook cue fit alongside the owner title. The two home journeys passed in both Chrome and WebKit.

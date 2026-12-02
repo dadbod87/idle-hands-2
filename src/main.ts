@@ -1,3 +1,4 @@
+import {wornRainCape} from './game/rain-cape.ts';
 import {GUARANTEED_WIN,type CollectorDialSummary} from './game/collector-dial.ts';
 import {itemOrigin,originLabel} from './ui/item-origin.ts';
 import type {PaperDollView} from './ui/bag-paper-doll.ts';
@@ -21,7 +22,7 @@ import {nearbyOutfits,residentOutfit} from './ui/nearby-outfits.ts';
 import {ownsFirstPressing,earnedValleyPrint,takeValleyPrint,VALLEY_PRINT_KEY,VALLEY_PRINT_STOP_ID} from './game/valley-print.ts';
 import {MOSSBANK_VALLEY_ROAD,VALLEY_STOPS} from './game/hidden-valley-room.ts';
 import {SEWING_TABLE,sewingReady} from './game/tailoring.ts';
-import {refreshSewingJournal,refreshWorkshopCoat,sewingJournal,showTailoring,showWorkshopCoat,tailoringBagCards} from './ui/tailoring.ts';
+import {refreshSewingJournal,refreshSewnClothing,sewingJournal,showCape,showTailoring,showWorkshopCoat,tailoringBagCards} from './ui/tailoring.ts';
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD} from './game/mossbank-room.ts';
 import {MOSSBANK_KEY,mossbankFromAwards,readMossbank,type SurveyPlace} from './game/mossbank.ts';
 import {createMossbank} from './ui/mossbank.ts';
@@ -603,12 +604,14 @@ const town=townMode?new TownClient({
   if(!needResync&&!panel.open&&freshGlasshouseOpening(previous,snapshot)&&scene.playGlasshouseOpening())
    feedback.textContent='The Glasshouse is open. The vines have filed a complaint.';
   glasshouseUI?.refresh();
-  if(town){refreshSewingJournal(body,town);refreshWorkshopCoat(body,town);}
+  if(town){refreshSewingJournal(body,town);refreshSewnClothing(body,town);}
   refreshTraining?.();
   const cloth=snapshot.tailoring?.worn??'none',tie=cloth==='none'?'knot':snapshot.tailoring?.tie??'knot';
   const goldEdge=cloth!=='none'&&snapshot.tailoring?.goldEdge===true;
   const coat=wornWorkshopCoat(snapshot.tailoring?.coat);
   if(scene.workshopCoat!==coat){scene.workshopCoat=coat;refreshMenuFrame(2);}
+  const cape=wornRainCape(snapshot.tailoring?.cape);
+  if(scene.rainCape!==cape){scene.rainCape=cape;refreshMenuFrame(2);}
 
   if(scene.sharedKerchief!==cloth||scene.sharedKerchiefTie!==tie||scene.sharedKerchiefGoldEdge!==goldEdge){
    scene.sharedKerchief=cloth;
@@ -867,6 +870,7 @@ function readPaperDoll():PaperDollView{
  return {
   look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear},
   coat:scene.workshopCoat,
+  cape:scene.rainCape,
   vest,weapon,lantern:state?.lantern?.phase==='equipped',
   finish:vest?state?.armorFinishes?.[vest]:undefined,
   kerchief:town?scene.sharedKerchief:state?.kerchief,
@@ -885,7 +889,7 @@ function readPaperDoll():PaperDollView{
 }
 const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?openSupplyFavorPanel:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
  const field=pumpworks.gear()??[];
- const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town))??[]:[];
+ const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town))??[]:[];
  return [...field,...clothing];
 },fieldJournal:body=>{
  if(town?.snapshot?.sharedPumpworks){

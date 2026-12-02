@@ -8,6 +8,7 @@ const GEAR_SLOTS={
  armor:'Armor',
  headwear:'Headwear',
  coat:'Coat',
+ back:'Cape',
  kerchief:'Kerchief',
  tool:'Tool',
  lantern:'Lantern',
@@ -99,6 +100,7 @@ export class BagEquipmentTray {
    const id=card.dataset.pumpBag?'field:'+card.dataset.pumpBag:
     card.dataset.earnedHeadwear?'hat:'+card.dataset.earnedHeadwear:
     card.dataset.bagItem?'tool:'+card.dataset.bagItem:
+    card.hasAttribute('data-rain-cape-bag')?'rain-cape':
     card.hasAttribute('data-workshop-coat-bag')?'coat':'kerchief';
    const tile=document.createElement('button');
    tile.type='button';

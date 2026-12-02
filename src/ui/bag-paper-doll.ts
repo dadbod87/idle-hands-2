@@ -1,3 +1,4 @@
+import type {CapeColor} from '../game/rain-cape.ts';
 import type {TrainingAllocation} from '../game/adventurer-attributes.ts';
 import type {FieldArmor,FieldKerchief,KerchiefTie,VestFinish} from '../game/field-appearance.ts';
 import {FIELD_WEAPONS,type FieldWeapon} from '../game/field-weapons.ts';
@@ -8,6 +9,7 @@ import './bag-paper-doll.css';
 export type PaperDollView={
   look:OutfitLook;
   coat?:WorkshopCoatDye;
+  cape?:CapeColor;
   vest:FieldArmor|null;
   weapon:FieldWeapon|null;
   lantern:boolean;
@@ -68,12 +70,12 @@ export class BagPaperDoll{
     const data=this.read();
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining??null;
-    const {look,vest,finish,kerchief,tie,goldEdge,coat,weapon,lantern}=data;
-    const appearance=JSON.stringify([look,vest,finish,kerchief,tie,goldEdge,coat,weapon,lantern]);
+    const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,weapon,lantern}=data;
+    const appearance=JSON.stringify([look,vest,finish,kerchief,tie,goldEdge,coat,cape,weapon,lantern]);
     if(appearance!==this.appearance){
       this.appearance=appearance;
       const avatar=kerchiefPreview(look);
-      avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat);
+      avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat,cape);
       avatar.element.setAttribute('aria-label','Your equipped outfit');
       if(weapon||lantern)avatar.element.setAttribute('viewBox','0 0 66 80');
       if(weapon)this.accessory(avatar.element,'weapon',FIELD_WEAPONS[weapon].art,[35,22,30,40]);

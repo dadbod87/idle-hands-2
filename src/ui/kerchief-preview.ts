@@ -1,3 +1,4 @@
+import type {CapeColor} from '../game/rain-cape.ts';
 import {WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
 import {WORKSHOP_COAT_PALETTES,type WorkshopCoatDye} from '../game/workshop-coat.ts';
 import {residentArt} from '../art/variety.ts';
@@ -47,6 +48,33 @@ export function kerchiefIcon(){
  }};
 }
 
+function capeFrame(part:'back'|'shoulder'){
+ const frame=document.createElementNS(svgNS,'svg');
+ frame.setAttribute('width','64');
+ frame.setAttribute('height','80');
+ frame.setAttribute('viewBox','0 0 64 80');
+ frame.setAttribute('overflow','hidden');
+ frame.dataset.outfitLayer='cape-'+part;
+ const art=document.createElementNS(svgNS,'image');
+ art.setAttribute('width','256');
+ art.setAttribute('height','80');
+ frame.append(art);
+ return {frame,paint(dye:CapeColor){art.setAttribute('href','/art/tailoring/rain-cape-'+dye+'-'+part+'.svg');}};
+}
+
+export function rainCapeIcon(dye:CapeColor){
+ const icon=document.createElementNS(svgNS,'svg');
+ icon.setAttribute('viewBox','10 28 43 45');
+ icon.setAttribute('width','56');
+ icon.setAttribute('height','56');
+ icon.setAttribute('aria-hidden','true');
+ const back=capeFrame('back'),shoulder=capeFrame('shoulder');
+ back.paint(dye);
+ shoulder.paint(dye);
+ icon.append(back.frame,shoulder.frame);
+ return icon;
+}
+
 export type OutfitLook={rig:string;headwear:Headwear|null};
 export function kerchiefPreview(look?:OutfitLook){
  const preview=document.createElementNS(svgNS,'svg');
@@ -58,6 +86,7 @@ export function kerchiefPreview(look?:OutfitLook){
   return sprite;
  };
  const rig=look?residentArt(look.rig):null;
+ const capeBack=capeFrame('back'),capeShoulder=capeFrame('shoulder');
  if(rig){
   preview.classList.add('outfit-preview');
   const character=sheet('/art/variety/resident-'+rig+'.svg',1792,80);
@@ -73,6 +102,8 @@ export function kerchiefPreview(look?:OutfitLook){
  if(rig){
   const transform='translate(32 0) scale('+KERCHIEF_RIG_WIDTH[rig]+' 1) translate(-32 0)';
   vest.setAttribute('transform',transform);
+  capeBack.frame.setAttribute('transform',transform);
+  capeShoulder.frame.setAttribute('transform',transform);
   coatLayer.setAttribute('transform',transform);
   clothes.setAttribute('transform',transform);
  }
@@ -85,9 +116,18 @@ export function kerchiefPreview(look?:OutfitLook){
  }
  return {
   element:preview,
-  paint(color:FieldKerchief,armor:FieldArmor|null=null,tie:KerchiefTie='knot',finish:VestFinish='original',goldEdge=false,coat?:WorkshopCoatDye){
+  paint(color:FieldKerchief,armor:FieldArmor|null=null,tie:KerchiefTie='knot',finish:VestFinish='original',goldEdge=false,coat?:WorkshopCoatDye,cape?:CapeColor){
    if(coat){drawCoatShape(coatLayer,coat);preview.insertBefore(coatLayer,vest);}
    else coatLayer.remove();
+   if(cape&&rig){
+    capeBack.paint(cape);
+    capeShoulder.paint(cape);
+    preview.prepend(capeBack.frame);
+    preview.insertBefore(capeShoulder.frame,clothes);
+   }else{
+    capeBack.frame.remove();
+    capeShoulder.frame.remove();
+   }
    vest.style.display=armor?'':'none';
    if(armor)vest.setAttribute('href','/art/pumpworks/'+armorArtName(armor,finish,!!rig)+'.svg');
    const wearing=color!=='none';

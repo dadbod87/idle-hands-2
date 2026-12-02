@@ -22,3 +22,7 @@ export type RainCape=z.infer<typeof rainCapeSchema>;
 export function wornRainCape(cape:RainCape|undefined){
  return cape?.collectedAt!=null&&cape.wear?cape.dye:undefined;
 }
+
+export function validCapeColor(value:unknown):value is CapeColor{
+ return CAPE_COLORS.some(color=>color===value);
+}

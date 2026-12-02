@@ -1,3 +1,4 @@
+import {RAIN_CAPE_MS} from '../src/game/rain-cape.ts';
 /** Browser-only current-café fixtures. Never targets protected practice/tour. */
 import {randomUUID} from 'node:crypto';
 import {migrate} from '../server/db.ts';import {createTownServer} from '../server/http.ts';
@@ -22,6 +23,8 @@ const snackResident={id:'snack-quince',name:'Quince'};
 const coatTailor={id:'coat-twill',name:'Twill'};
 const coatStarter={id:'coat-hem',name:'Hem'};
 const coatViewer={id:'coat-button',name:'Button'};
+const capeTailor={id:'cape-purl',name:'Purl'};
+const capeViewer={id:'cape-watch',name:'Watch'};
 const galleryOwner={id:'gallery-frame',name:'Frame'};
 const galleryVisitor={id:'gallery-guest',name:'Visitor'};
 const salvageResident={id:'salvage-bram',name:'Bram'};
@@ -30,7 +33,7 @@ const statsResident={id:'weapon-tilly',name:'Tilly'};
 const forgeResident={id:'forge-mend',name:'Mend'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,statsResident,forgeResident,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,statsResident,forgeResident,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -76,6 +79,20 @@ await pool.query('update ih2.players set workshop=$2 where id=$1',[coatStarter.i
 await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_at,collected_at,edging_started_at,edging_ready_at,
  edging_collected_at,hanging_started_at,hanging_ready_at,hanging_collected_at)
  values($1,$2,$3,$3,$3,$4,$4,$4,$5,$5)`,[coatStarter.id,sewingStarted,kerchiefReady,edgingReady,hangingReady]);
+await app.store.ensurePlayer(capeTailor.id,capeTailor.name);
+await app.store.savePosition(capeTailor.id,{room:'workshop',position:SEWING_TABLE.point});
+await app.store.ensurePlayer(capeViewer.id,capeViewer.name);
+await app.store.savePosition(capeViewer.id,{room:'square',position:{x:21,y:23}});
+await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_at,collected_at,worn,dye,tie,edging_started_at,
+ edging_ready_at,edging_collected_at,hanging_started_at,hanging_ready_at,hanging_collected_at,workshop_coat,rain_cape)
+ values($1,$2,$3,$3,'fern','fern','wrap',$3,$4,$4,$4,$5,$5,$6,$7)`,[
+ capeTailor.id,sewingStarted,kerchiefReady,edgingReady,hangingReady,
+ {startedAt:hangingReady,readyAt:hangingReady+WORKSHOP_COAT_MS,collectedAt:hangingReady+WORKSHOP_COAT_MS,dye:'reed',wear:true},
+ {startedAt:edgingReady,readyAt:edgingReady+RAIN_CAPE_MS,collectedAt:null,dye:'storm',wear:false},
+]);
+await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+ capeTailor.id,{...freshPumpworks(),revision:1,vest:'equipped'},
+]);
 const gallery=await app.store.ensurePlayer(galleryOwner.id,galleryOwner.name);
 await app.store.ensurePlayer(galleryVisitor.id,galleryVisitor.name);
 await pool.query('update ih2.players set workshop=$2 where id=$1',[

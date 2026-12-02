@@ -2,7 +2,7 @@ import {FACINGS,type Facing} from '../../src/art/kit.ts';
 import {KERCHIEF_OUTLINES,KERCHIEF_RIG_WIDTH} from '../../src/art/field-kerchief.ts';
 import {RESIDENT_IDS,residentFrame,type ResidentId} from '../../src/art/variety.ts';
 import {WORKSHOP_COAT_SHAPES} from '../../src/art/workshop-coat.ts';
-import {CAPE_PALETTES,rainCapeShape,type CapeColor} from '../../src/design/rain-cape-study.ts';
+import {CAPE_PALETTES,rainCapeShape,type CapeColor} from '../../src/art/rain-cape.ts';
 import {armorArtName} from '../../src/game/field-appearance.ts';
 import {WORKSHOP_COAT_PALETTES} from '../../src/game/workshop-coat.ts';
 

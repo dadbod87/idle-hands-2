@@ -820,7 +820,14 @@ test('Condition marks distinguish a worn vest and clear after an actual loan exc
   await expect.poll(()=>mark(broken)).toMatch(/^Broken:/);
   await expect(broken.locator('#pump-controls .pump-condition')).toHaveText('Vest broken');
   await broken.screenshot({path:info.outputPath('desktop-broken-vest.png')});
-  await action(broken,'Inspect Survey locker').click();
+  await action(broken,'Bag').click();
+  await bagPocket(broken,'equipment').click();
+  await inspectBagItem(broken,'Padded vest');
+  const exchangeRoute=action(broken,'Open survey locker');
+  await expect(exchangeRoute).toBeInViewport();
+  await expect(broken.locator('[data-pump-bag=vest]')).toContainText('Free exchange');
+  await exchangeRoute.press('Enter');
+  await expect(broken.locator('#pump-controls .pump-condition')).toHaveText('Vest broken');
   await action(broken,'Exchange broken loan vest').click();
   await expect(broken.getByRole('dialog')).toContainText('Loan vest exchanged.');
   await close(broken).click();
@@ -832,6 +839,44 @@ test('Condition marks distinguish a worn vest and clear after an actual loan exc
   await phone.close();
   await desktop.close();
  }
+});
+
+test('A worn riveted vest leads from the Bag to an explicit forge repair',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const page=await context.newPage();
+ const game=process.env.IH2_WEAR_TEST_GAME_URL??'http://127.0.0.1:4208';
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const repairs:string[]=[];
+ page.on('request',request=>{
+  if(request.method()==='POST'&&request.url().endsWith('/api/town/field')&&request.postData()?.includes('repair-riveted'))
+   repairs.push(request.postDataJSON().id);
+ });
+ try{
+  await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Mend').tap();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+  await expect(page.locator('#pump-controls .pump-condition')).toHaveText('Vest 20/100 · Worn');
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await button('Bag').tap();
+  await bagPocket(page,'equipment').tap();
+  await inspectBagItem(page,'Riveted vest',true);
+  const route=button('Walk to the Dry-side forge');
+  await expect(page.locator('[data-pump-bag=riveted]')).toContainText('Forge repair gives 80/80 for 1 Scrap.');
+  await route.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('phone-gear-service.png')});
+  await route.tap();
+  const repair=button('Repair to 80/80 · 1 Scrap');
+  await expect(repair).toBeVisible({timeout:15000});
+  expect(repairs).toEqual([]);
+  await expect(page.locator('#pump-controls .pump-condition')).toHaveText('Vest 20/100 · Worn');
+  await repair.tap();
+  await expect(page.getByRole('dialog')).toContainText('Vest repaired to 80/80.');
+  expect(repairs).toHaveLength(1);
+  await close(page).tap();
+  await expect(page.locator('#pump-controls .pump-condition')).toHaveText('Vest 80/80');
+  await page.reload();
+  await expect(page.locator('#pump-controls .pump-condition')).toHaveText('Vest 80/80');
+ } finally {await context.close();}
 });
 
 test('The Equipment Bag compares learned counter, reach and Dexterity on a phone',async({browser},info)=>{

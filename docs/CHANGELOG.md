@@ -1,3 +1,7 @@
+# December 2 — directions for worn field gear
+
+Equipment describes the service available for a worn or broken vest. Open the nearby station, walk to it from town or check the exit route from lower Pumpworks. The repair or exchange still happens at the station when you choose it.
+
 # December 2 — find an unlocked dungeon chest
 
 After a guard falls, the Journal puts its unclaimed chest near the top and opens the Route card at its destination. The player still chooses to walk and then open it. The ordinary report and map distinguish guarded, ready and collected chests.

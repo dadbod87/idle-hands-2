@@ -4480,6 +4480,21 @@
       ],
       "exclusions": ["No changes to combat, progression, currency, rewards or routing permissions."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-pumpworks-ready-rewards.md"]
+    },
+    {
+      "id": "IH2-234",
+      "title": "Give worn field gear an understandable service route",
+      "status": "queued",
+      "owner_branch": "feat/gear-service-directions",
+      "goal": "Tell a player what service their vest can receive and lead them to the correct station.",
+      "depends_on": ["IH2-205", "IH2-233"],
+      "acceptance": [
+        "Show a free locker exchange for a broken loan vest and a matching riveted repair or replacement quote.",
+        "Use explicit station confirmation and keep lower-floor routes separate from direct travel.",
+        "Check narrow touch repair arrival, condition after reload and the broken loan exchange."
+      ],
+      "exclusions": ["No new materials, costs, automatic service or condition rules."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-gear-service.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

@@ -1,13 +1,13 @@
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
-import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
+import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
 import {trainingHealth,weaponRecovery} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
 import {learnedCounter,learnedReach,MAX_WEAPON_RANK,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
 import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
-import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type VestFinish} from '../game/field-appearance.ts';
+import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type FieldArmor,type VestFinish} from '../game/field-appearance.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
@@ -49,6 +49,7 @@ type Host={
  open:(title:string)=>void;
  atStation:(place:PumpworksPlace)=>boolean;
  equipment:()=>void;
+ armorService:(armor:FieldArmor)=>{label:string;open:()=>void};
  lowerArmorCondition?:()=>ArmorCondition|undefined;
  look:()=>OutfitLook;
  reward:()=>void;
@@ -725,6 +726,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    conditionDetail.append(conditionNumber,conditionHelp);
    const skill=document.createElement('div');skill.className='pump-weapon-skill';
    const armor=item==='vest'?'padded':item==='riveted'?'riveted':null;
+   const service=armor&&remote?host.armorService(armor):null;
+   const serviceButton=service?button(service.label,service.open):null;
+   if(serviceButton){
+    serviceButton.className='destination pump-armor-service';
+    serviceButton.hidden=true;
+   }
    if(item==='riveted'){
     skill.append(paragraph('Smithing · Rank '+smithingRank(state)));
    }
@@ -732,6 +739,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    control.className='bag-equip-action';
    control.dataset.bagEquipToggle='';
    card.append(artwork,title,detail,control,status,conditionDetail,...(item==='vest'?[]:[skill]));
+   if(serviceButton)conditionDetail.after(serviceButton);
    let shownPractice='';
    const paintPractice=()=>{
     const live=current();
@@ -786,9 +794,29 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     detail.textContent=(worn?'Equipped':'Packed')+' · '+(condition?.current===0?'0 Armor':profile.description);
     conditionDetail.hidden=!condition;
     if(condition){
-     conditionNumber.textContent='Condition '+condition.current+'/'+condition.ceiling+' · '+armorConditionLabel(condition);
-     conditionHelp.textContent=condition.current>0?armorWearHint(condition)
-      :armor==='padded'?'Exchange at the survey locker.':'Take it to the Dry-side Forge.';
+     const stage=armorConditionLabel(condition);
+     conditionNumber.textContent='Condition '+condition.current+'/'+condition.ceiling+' · '+stage;
+     let direction=condition.current>0?armorWearHint(condition):'Armor 0.';
+     let needsService=false;
+     if(armor==='padded'&&stage==='Broken'){
+      direction='Free exchange at the survey locker.';
+      needsService=true;
+     }else if(armor==='riveted'&&condition.ceiling!==LOAN_CONDITION&&stage!=='Serviceable'){
+      const repair=nextRepair(condition);
+      if(repair){
+       direction+=' Forge repair gives '+repair.current+'/'+repair.ceiling+' for '+ARMOR_MATERIAL_COST.repair.scrap+' Scrap.';
+       needsService=true;
+      }else if(canReplaceArmor(condition)){
+       const {scrap,supplies}=ARMOR_MATERIAL_COST.replacement;
+       direction='Forge replacement costs '+scrap+' Scrap and '+supplies+' Supplies.';
+       needsService=true;
+      }else direction+=' Replace it at the forge after it breaks.';
+     }
+     conditionHelp.textContent=direction;
+     if(serviceButton){
+      serviceButton.hidden=!needsService;
+      serviceButton.disabled=busy||!!live.fight||live.recovering;
+     }
     }
     paintPractice();
     control.textContent=(worn?'Pack ':'Equip ')+name;

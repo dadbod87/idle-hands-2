@@ -8,6 +8,7 @@ import {NOTICE_HANGING_MS,SEWING_TABLE,TAILOR_MS} from '../src/game/tailoring.ts
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
 import {WORKSHOP_COAT_MS} from '../src/game/workshop-coat.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
+import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {SURVEY_IDS} from '../src/game/fieldwork.ts';
 import {openBrowserDatabase} from './browser-target.ts';
 const {pool}=await openBrowserDatabase('ih2_cafe_browser');
@@ -23,9 +24,10 @@ const galleryOwner={id:'gallery-frame',name:'Frame'};
 const galleryVisitor={id:'gallery-guest',name:'Visitor'};
 const salvageResident={id:'salvage-bram',name:'Bram'};
 const statsResident={id:'weapon-tilly',name:'Tilly'};
+const forgeResident={id:'forge-mend',name:'Mend'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor,salvageResident,statsResident,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,galleryOwner,galleryVisitor,salvageResident,statsResident,forgeResident,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -101,6 +103,15 @@ for(const resident of wearResidents){
    armorCondition:{padded:{current:resident.condition,ceiling:24}}},
  ]);
 }
+const mender=await app.store.ensurePlayer(forgeResident.id,forgeResident.name);
+mender.workshop.inventory.scrap=2;
+await pool.query('update ih2.players set workshop=$2 where id=$1',[forgeResident.id,mender.workshop]);
+await app.store.savePosition(forgeResident.id,{room:'pumpworks',position:{x:4.4,y:9.2}});
+const readyAt=Date.now()-1000;
+await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+ forgeResident.id,{...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',
+  forge:{phase:'equipped',startedAt:readyAt-FORGE_ORDER_MS,readyAt},armorCondition:{riveted:{current:20,ceiling:100}}},
+]);
 await app.store.ensurePlayer(statsResident.id,statsResident.name);
 await app.store.savePosition(statsResident.id,{room:'pumpworks',position:{x:4.4,y:9.2}});
 await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[

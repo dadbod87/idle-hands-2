@@ -8,7 +8,7 @@ import {trainingHealth} from './game/adventurer-attributes.ts';
 import {mountFieldTraining} from './ui/field-training.ts';
 import {armorCondition} from './game/armor-condition.ts';
 import {collectorSalvageRemaining, LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
-import {isFieldRoute, isLowerRoom, lowerAreaAt, lowerTransitionLabel, COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
+import {isFieldRoute, isLowerRoom, lowerAreaAt, lowerTransitionLabel, COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LIFT_BOTTOM_ID, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
 import {setupDepths} from './ui/lower-pumpworks.ts';
 import {graftReady,readValleyGraft,startValleyGraft,VALLEY_GRAFT_KEY,VALLEY_GRAFT_STOP_ID,type GraftId} from './game/valley-graft.ts';
 import {showFirstPressing,showValleyGraft,valleyGraftJournal} from './ui/valley-graft.ts';
@@ -741,6 +741,26 @@ const pumpworks=createPumpworks({
   position:session.position,
  }),
  equipment:()=>workshop.showFieldGear(),
+ armorService:armor=>{
+  const place=armor==='padded'?'locker':'forge';
+  if(isLowerRoom(session.room))return {
+   label:'Open exit routes',
+   open:()=>{
+    const stop=session.room==='pumpworks-sluice'
+     ?town?.depthsView?.progress.liftOpen?LIFT_BOTTOM_ID:'depths-stairs-up'
+     :'depths-exit';
+    showPlaces(stop);
+   },
+  };
+  if(atFieldStation(place))return {
+   label:place==='locker'?'Open survey locker':'Open Dry-side forge',
+   open:()=>pumpworks.show(place),
+  };
+  return {
+   label:place==='locker'?'Walk to the survey locker':'Walk to the Dry-side forge',
+   open:()=>goNamedDestination('pumpworks',place==='locker'?'pumpworks-locker':FORGE_STOP.id),
+  };
+ },
  lowerArmorCondition:()=>isLowerRoom(session.room)&&town?.depthsView?.room===session.room?town.depthsView.armorCondition:undefined,
  look:()=>({rig:scene.residentId,headwear:scene.headwear}),
  reward:()=>music.cue('craft'),

@@ -8,6 +8,11 @@ import {MOSSBANK_FRONT} from '../src/game/mossbank-room.ts';
 
 const output=process.env.QA_EVIDENCE_DIR??'test-results/browser';
 type MossbankVisual={worker:string|null;ripples:{x:number;y:number}[]};
+function regionalVisual(page:Page){
+ return page.evaluate(()=>(window as Window&{
+  __pilot?:{metrics():{visual:{mossbank:MossbankVisual}}};
+ }).__pilot?.metrics().visual.mossbank);
+}
 function nearby(page:Page){
  return page.evaluate(()=> (window as Window&{__pilot?:{snapshot():{nearby:string}}}).__pilot?.snapshot().nearby);
 }
@@ -30,9 +35,7 @@ for(const shape of [{name:'desktop',width:1440,height:900,touch:false},{name:'ph
    await expect(page.locator('#location')).toHaveAttribute('data-room',name,{timeout:45000});
   };
   const take=(name:string)=>page.screenshot({path:output+'/mossbank-'+shape.name+'-'+name+'.png'});
-  const visual=()=>page.evaluate(()=>(window as Window&{
-   __pilot?:{metrics():{visual:{mossbank:MossbankVisual}}};
-  }).__pilot?.metrics().visual.mossbank);
+  const visual=()=>regionalVisual(page);
 
   try{
    // Start beside the road in a fresh browser save. No quest, bait, items or combat result is seeded.
@@ -299,9 +302,7 @@ for(const shape of [{name:'2k',width:2560,height:1440,touch:false},{name:'phone'
    await press('Close panel');
    await route('Terrace lane','valley-terrace-lane');
    if(!shape.touch){
-    const ripples=()=>page.evaluate(()=>(window as Window&{
-     __pilot?:{metrics():{visual:MossbankVisual}};
-    }).__pilot?.metrics().visual.ripples??[]);
+    const ripples=async()=>(await regionalVisual(page))?.ripples??[];
     await expect.poll(async()=>(await ripples()).length).toBeGreaterThan(0);
     const moving=await ripples();
     expect(moving.every(({x})=>x>1230&&x<1365)).toBe(true);

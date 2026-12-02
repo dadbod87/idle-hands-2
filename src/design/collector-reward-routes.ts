@@ -1,5 +1,5 @@
-export const GUARANTEED_WIN=5;
-export const DIAL_DROP_CHANCE=0.125;
+import {DIAL_DROP_CHANCE,GUARANTEED_WIN} from '../game/collector-dial.ts';
+export {DIAL_DROP_CHANCE,GUARANTEED_WIN};
 
 export const REWARD_STUDY_ITEMS={
  dial:{name:'Blue Enamel Dial',tier:'Rare',source:'Collector rematch or recovery note'},

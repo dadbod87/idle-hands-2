@@ -1,4 +1,4 @@
-import {dialLedger,dialProgress,type CollectorDialSummary} from '../src/design/collector-award-contract.ts';
+import {dialLedger,dialProgress,type CollectorDialSummary} from '../src/game/collector-dial.ts';
 import {homeGuestbookActionSchema,homeGuestbookSchema,type HomeGuestbook} from '../src/game/home-guestbook.ts';
 import {updateHomeGuestbook} from './home-guestbook.ts';
 import {supplyFavorCommandSchema} from '../src/game/supply-favors.ts';

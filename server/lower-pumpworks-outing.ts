@@ -1,5 +1,5 @@
-import {dialProgress,type ObservedFight} from '../src/design/collector-award-contract.ts';
-import type {CollectorDialCandidate} from './collector-dial-candidate.ts';
+import {dialProgress,type ObservedFight} from '../src/game/collector-dial.ts';
+import type {CollectorDialStore} from './collector-dial-store.ts';
 import {armorCondition,type ArmorCondition} from '../src/game/armor-condition.ts';
 import {trainingHealth,trainingMana,weaponRecovery,WARD_WINDOW_MS,type TrainingAllocation} from '../src/game/adventurer-attributes.ts';
 import {randomUUID} from 'node:crypto';
@@ -36,10 +36,10 @@ export class LowerWorksOuting {
   private readonly gear:FieldStore;
   private readonly instance:string;
   private readonly fieldChanged:(playerId:string)=>void;
-  private readonly dial:CollectorDialCandidate;
+  private readonly dial:CollectorDialStore;
   private readonly awardChanged:(playerId:string)=>void;
   constructor(store:LowerWorksStore,gear:FieldStore,instance:string,fieldChanged:(playerId:string)=>void,
-    dial:CollectorDialCandidate,awardChanged:(playerId:string)=>void){
+    dial:CollectorDialStore,awardChanged:(playerId:string)=>void){
     this.store=store;this.gear=gear;this.instance=instance;this.fieldChanged=fieldChanged;
     this.dial=dial;this.awardChanged=awardChanged;
   }

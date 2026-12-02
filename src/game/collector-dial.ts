@@ -1,5 +1,6 @@
 import {z} from 'zod';
-import {DIAL_DROP_CHANCE,GUARANTEED_WIN} from './collector-reward-routes.ts';
+export const DIAL_DROP_CHANCE=0.125;
+export const GUARANTEED_WIN=5;
 
 export const DIAL_INTERVAL_MS=6*60*60_000;
 const townTime=z.number().int().min(0).max(Number.MAX_SAFE_INTEGER-DIAL_INTERVAL_MS);

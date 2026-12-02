@@ -1,4 +1,4 @@
-import {CollectorDialCandidate} from './collector-dial-candidate.ts';
+import {CollectorDialStore} from './collector-dial-store.ts';
 import {wornWorkshopCoat,type WorkshopCoatDye} from '../src/game/workshop-coat.ts';
 import {MOSSBANK_VALLEY_ROAD} from '../src/game/hidden-valley-room.ts';
 import {isTrainingAction} from '../src/game/adventurer-attributes.ts';
@@ -44,7 +44,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  const fieldStore=new FieldStore(options.pool);
  const field=new SharedField(fieldStore,serverInstance);
  const depths=new LowerWorksOuting(new LowerWorksStore(options.pool),fieldStore,serverInstance,id=>field.invalidate(id),
-  new CollectorDialCandidate(options.pool,options.secret),invalidateResident);
+  new CollectorDialStore(options.pool,options.secret),invalidateResident);
  const store=new TownStore(options.pool,{now,roster:fixtures.map(f=>f.id),occupants:()=>[...residents.values()].filter(r=>r.value.room==='neighborhood'&&(now()-r.at<60000||[...connections].some(c=>residents.get(c.id)===r))).map(r=>({districtId:r.value.districtId!,point:{x:r.value.position.x+.5,y:r.value.position.y+.5}}))});
  const homes=new Map<string,TownPlot>();let bridgeOpen=false;let cafeOpened=false;
  function cacheHomes(snapshot:Pick<TownSnapshot,'plots'|'bridge'>&{cafe?:TownSnapshot['cafe']}){if(snapshot.cafe?.phase==='open'&&!cafeOpened){cafeOpened=true;invalidate('');}bridgeOpen=bridgeOpen||snapshot.bridge.phase==='open';for(const plot of snapshot.plots){const previous=homes.get(plot.id);if(!previous||plot.level>=previous.level&&(plot.housingRevision??0)>=(previous.housingRevision??0)){if(plot.keepsake!==undefined||plot.windowsillPlant!==undefined||plot.wallDisplay!==undefined||plot.workroomDisplay!==undefined){const publicPlot={...plot};delete publicPlot.keepsake;delete publicPlot.windowsillPlant;delete publicPlot.windowsillStriped;delete publicPlot.wallDisplay;delete publicPlot.workroomDisplay;homes.set(plot.id,publicPlot);}else homes.set(plot.id,plot);}}for(const entry of residents.values()){const normalized=canonicalHomePosition(entry.value,[...homes.values()],{allowFirstAidRoom:true});if(JSON.stringify(normalized)!==JSON.stringify(entry.value)){entry.value=normalized;entry.credit=1;entry.at=now();dirty=true;}}}

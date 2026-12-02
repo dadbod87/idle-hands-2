@@ -1,7 +1,7 @@
 /** Browser-only current-café fixtures. Never targets protected practice/tour. */
 import {randomUUID} from 'node:crypto';
 import {migrate} from '../server/db.ts';import {createTownServer} from '../server/http.ts';
-import {DIAL_INTERVAL_MS} from '../src/design/collector-award-contract.ts';
+import {DIAL_INTERVAL_MS} from '../src/game/collector-dial.ts';
 import {STORAGE_LIMIT} from '../src/game/live-workshop.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {LANDING_BENCH} from '../src/game/lower-pumpworks-room.ts';

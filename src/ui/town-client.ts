@@ -1,4 +1,4 @@
-import type {CollectorDialSummary} from '../design/collector-award-contract.ts';
+import type {CollectorDialSummary} from '../game/collector-dial.ts';
 import {homeGuestbookSchema,type HomeGuestbook} from '../game/home-guestbook.ts';
 import {supplyFavorsSchema,type SupplyFavorAction} from '../game/supply-favors.ts';
 import {valleyCourtStateSchema,type ValleyCourtState} from '../game/valley-court.ts';

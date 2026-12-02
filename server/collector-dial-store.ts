@@ -2,14 +2,14 @@ import {createHmac} from 'node:crypto';
 import type {Pool} from 'pg';
 import {
  dialProgress,observeDialWin,recoverDial,type DialLedger,type ObservedFight,
-} from '../src/design/collector-award-contract.ts';
+} from '../src/game/collector-dial.ts';
 import {COLLECTOR_SALVAGE_TRAY,LOWER_ROOMS,LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
 import {clearSegment} from '../src/game/world.ts';
 import {distance,lowerProgressSchema} from '../src/game/lower-pumpworks.ts';
 import type {TownPosition} from './live-store.ts';
 
 /** Settle a fight or recovery request that has already passed server play validation. */
-export class CollectorDialCandidate {
+export class CollectorDialStore {
  private readonly pool:Pool;
  private readonly key:string;
  constructor(pool:Pool,key:string){

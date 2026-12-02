@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import test from 'node:test';
-import {DIAL_INTERVAL_MS,dialProgress,observeDialWin,readDialLedger,recoverDial} from '../src/design/collector-award-contract.ts';
+import {DIAL_INTERVAL_MS,dialProgress,observeDialWin,readDialLedger,recoverDial} from '../src/game/collector-dial.ts';
 
 const fight=(at:number)=>({encounter:randomUUID(),kind:'rematch' as const,won:true,at});
 const noDraw=()=>{throw Error('This outcome needs no roll.');};

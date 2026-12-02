@@ -8,9 +8,8 @@ import {createTownServer} from '../server/http.ts';
 import {TownStore, type TownPosition} from '../server/live-store.ts';
 import {FieldStore} from '../server/field-store.ts';
 import {LowerWorksStore} from '../server/lower-pumpworks-store.ts';
-import {CollectorDialCandidate} from '../server/collector-dial-candidate.ts';
-import {DIAL_INTERVAL_MS} from '../src/design/collector-award-contract.ts';
-import {DIAL_DROP_CHANCE} from '../src/design/collector-reward-routes.ts';
+import {CollectorDialStore} from '../server/collector-dial-store.ts';
+import {DIAL_DROP_CHANCE,DIAL_INTERVAL_MS} from '../src/game/collector-dial.ts';
 import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LOWER_ROOMS, LOWER_START, START, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
 import {COLLECTOR_SALVAGE, collectorSalvageRemaining, freshLowerProgress, LOWER_ENEMIES, LOWER_LOOT, ORCHARD_SNACK_RECOVERY_MS, PRESSURE_RADIUS, TOOL_LOOT, distance, type LowerInput, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {freshPumpworks, MAX_FIELD_REVISION} from '../src/game/pumpworks.ts';
@@ -965,8 +964,8 @@ test('Collector dial candidate stores one outcome and one independently recovera
  const [recoveryId,dropId,peer]=ids;
  const town=new TownStore(pool,{now:()=>at});
  const store=new LowerWorksStore(pool);
- const candidate=new CollectorDialCandidate(pool,key);
- const later=new CollectorDialCandidate(otherConnection,key);
+ const candidate=new CollectorDialStore(pool,key);
+ const later=new CollectorDialStore(otherConnection,key);
  const proof=(id:string,at:number,drop:boolean)=>{
   let encounter:string;
   do{encounter=randomUUID();}

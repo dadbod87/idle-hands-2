@@ -1,4 +1,4 @@
-import type {CollectorDialSummary} from './design/collector-award-contract.ts';
+import {GUARANTEED_WIN,type CollectorDialSummary} from './game/collector-dial.ts';
 import {itemOrigin,originLabel} from './ui/item-origin.ts';
 import type {PaperDollView} from './ui/bag-paper-doll.ts';
 import {equippedFieldWeapon,FIELD_WEAPONS} from './game/field-weapons.ts';
@@ -962,7 +962,7 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
   const detail=dial.status==='owned'?
    (dial.route==='drop'?'Found in a Collector rematch.':'Recovered from five Collector notes.'):
    dial.status==='recovery-ready'?'Recover your dial at the Lower Pumpworks salvage tray.':
-   dial.notes+' of 5 recovery notes. '+(wait?'Next chance in about '+salvageWaitLabel(wait).spoken+'.':'A rematch can drop the dial or add a recovery note.');
+   dial.notes+' of '+GUARANTEED_WIN+' recovery notes. '+(wait?'Next chance in about '+salvageWaitLabel(wait).spoken+'.':'A rematch can drop the dial or add a recovery note.');
   entry.append(art,title,paragraph(detail));
   entry.append(originLabel({quality:'rare',source:dial.status==='owned'&&dial.route==='recovery'?'Collector recovery notes':'Collector rematch'}));
   if(dial.status==='recovery-ready'&&session.room==='pumpworks-sluice'){

@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {dialLedger} from '../design/collector-award-contract.ts';
+import {dialLedger} from './collector-dial.ts';
 import {SNACK_CAP} from './orchard.ts';
 import {armorConditionSchema} from './armor-condition.ts';
 import {MAX_FIELD_HEALTH,MAX_FIELD_MANA} from './adventurer-attributes.ts';

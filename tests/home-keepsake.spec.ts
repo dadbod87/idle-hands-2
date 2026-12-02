@@ -17,7 +17,7 @@ for(const [variant,name] of [
  ['naturalist','the owner previews privately and the guest sees only the confirmed keepsake'],
  ['woodland-certificate','the owner chooses an earned woodland certificate for current visitors'],
  ['collector-gauge','the earned Collector gauge survives display retry and stays visitor-scoped'],
-] as const)test(name, async ({ browser }) => {
+] as const)test(name, async ({ browser,browserName }) => {
  const output = (process.env.QA_EVIDENCE_DIR??'test-results/browser/home-keepsake')+'/'+variant;
  const now = Date.now();
  const earnedGauge=variant==='collector-gauge';
@@ -135,7 +135,7 @@ for(const [variant,name] of [
   };
   if(earnedGauge){
    await openJournalPreview();
-   const choice=owner.getByRole('combobox',{name:'Choose a keepsake'});
+   const choice=owner.locator('select[data-town-focus=choose-keepsake]');
    const details=owner.getByText(shown.name+' · private preview.',{exact:true});
    await expect(details).toBeFocused();
    await expect(choice).toHaveValue(variant);
@@ -149,11 +149,12 @@ for(const [variant,name] of [
    await openJournalPreview(true);
    await expect(details).toBeFocused();
    await expect(details).toBeInViewport();
+   await expect(choice).toBeHidden();
    await expect(choice).toHaveValue(variant);
    expect(await owner.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
    mkdirSync(output,{recursive:true});
    await owner.screenshot({path:output+'/journal-preview-phone.png'});
-   await owner.keyboard.press('Tab');
+   await owner.keyboard.press(browserName==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab');
    const phoneConfirm=owner.getByRole('button',{name:'Display for visitors'});
    await expect(phoneConfirm).toBeFocused();
    await expect(phoneConfirm).toBeInViewport();
@@ -166,10 +167,15 @@ for(const [variant,name] of [
    await openFrame();
    await owner.getByRole('button',{name:previewLabel}).click();
   }
+  if(earnedGauge)await owner.getByText('Choose a different keepsake',{exact:true}).click();
   const picker=owner.getByRole('combobox',{name:earnedGauge?'Choose a keepsake':'Choose a certificate'});
   if(earnedWoodland||earnedGauge){
    if(earnedWoodland)await expect(picker).toBeFocused();
    await expect(picker.locator('option')).toHaveText(['Neighborhood Naturalist',shown.name]);
+   if(earnedGauge){
+    await picker.selectOption('naturalist');
+    await expect(owner.getByText('Neighborhood Naturalist · private preview.',{exact:true})).toBeVisible();
+   }
    await picker.selectOption(variant);
    await expect(owner.getByRole('img',{name:shown.name+' preview'})).toHaveAttribute('src',shown.art);
   }else{

@@ -262,6 +262,7 @@ export class TownUI {
    preview.hidden=false;
    preview.focus();
   });
+  let changeKeepsake:HTMLDetailsElement|undefined;
   if(choices.length>1){
    const label=document.createElement('label'),select=document.createElement('select');
    picker=select;
@@ -278,11 +279,18 @@ export class TownUI {
     explain();
    };
    label.append(select);
-   options.append(label);
+   if(requestedChoice){
+    changeKeepsake=document.createElement('details');
+    changeKeepsake.className='keepsake-alternative';
+    const summary=document.createElement('summary');
+    summary.textContent='Choose a different keepsake';
+    changeKeepsake.append(summary,label);
+   }else options.append(label);
   }
   explain();
   if(requestedChoice){
    options.append(description,layout,hang,cancel);
+   if(changeKeepsake)options.append(changeKeepsake);
   }else if(plot.level===2){
    const confirm=document.createElement('div');
    confirm.className='keepsake-confirm';

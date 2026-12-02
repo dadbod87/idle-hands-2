@@ -33,6 +33,8 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
    expect(depot.labelBounds.y).toBeGreaterThanOrEqual(880);expect(depot.labelBounds.y+depot.labelBounds.height).toBeLessThanOrEqual(944);
   }
   fs.writeFileSync(`${dir}/${shape.name}-material-depot-geometry.json`,JSON.stringify({disclosure:'Actual compiled scene, fresh ordinary progress and native body-input flow below. No stock or position fixture.',depotViews},null,2));
+  await expect(page.locator('#feedback')).toHaveText('Gather Scrap, Timber and Supplies.');
+  expect(await page.locator('#feedback').evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
   await page.screenshot({path:`${dir}/${shape.name}-material-depots.png`});
   // No destination directory. Actual direct clicks/taps approach the resource and open its panel.
   for(const [resource,x] of [['scrap',21],['timber',23],['supplies',25]] as const){await walkVisible(page,x,28);await expect.poll(async()=>{const s=await pos(page);return s.locked;},{timeout:process.env.CI?30000:10000}).toBe(true);await expect(page.locator('#panel-title')).toHaveText(resource[0].toUpperCase()+resource.slice(1)+' depot');await expect(page.getByRole('dialog')).toBeVisible();await page.getByRole('button',{name:'Collect available '+resource}).click();expect((await state(page)).inventory[resource]).toBe(6);await expect(page.locator('[data-collect]')).toBeDisabled();await expect(page.locator('.collection-receipt')).toHaveAttribute('data-collection-quantity','6');await expect(page.locator('.collection-receipt')).toHaveAttribute('data-collection-saved','true');if(resource==='scrap')await page.screenshot({path:`${dir}/${shape.name}-collection-receipt.png`});await page.keyboard.press('Escape');}

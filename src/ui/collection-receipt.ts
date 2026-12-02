@@ -14,7 +14,9 @@ export class CollectionReceiptView {
   const art=document.createElement('div');art.className='collection-art';art.setAttribute('aria-hidden','true');this.empty.textContent='—';this.actor.className='collection-actor';this.actor.hidden=true;art.append(this.empty,this.actor);row.append(this.collect,art);
   this.region.className='collection-status-wrap';this.region.tabIndex=0;this.region.setAttribute('role','region');this.region.setAttribute('aria-label','Collection receipt');this.status.className='workshop-status collection-status';this.status.setAttribute('aria-live','off');this.status.textContent='Choose Collect to gather the available material.';this.region.append(this.status);
   this.retry.type='button';this.retry.className='remote-retry collection-control';this.retry.textContent='Retry the same request';this.retry.setAttribute('aria-disabled','true');this.retry.onclick=()=>{if(this.retry.getAttribute('aria-disabled')!=='true')onRetry();};this.note.className='collection-art-note';this.note.textContent='The clerk has reserved a form.';this.root.append(row,this.region,this.retry,this.note);
+  this.status.id='collection-receipt-text';
   this.next.type='button';this.next.className='destination collection-next';this.next.hidden=true;
+  this.next.setAttribute('aria-describedby',this.status.id);
   this.next.toggleAttribute('data-reserved',reserveNext);
   this.region.after(this.next);
   document.addEventListener('keydown',this.key,true);document.addEventListener('pointerdown',this.pointer,true);this.root.addEventListener('focusin',this.focused);this.media.addEventListener('change',this.staticResult);document.addEventListener('visibilitychange',this.staticResult);
@@ -34,6 +36,8 @@ export class CollectionReceiptView {
   this.next.textContent=label;
   this.next.onclick=()=>{if(this.valid()&&this.confirmed)walk();};
   this.next.hidden=false;
+  if(this.keyboard&&document.activeElement===this.collect)this.next.focus({preventScroll:true});
+  this.uncover(this.next);
  }
  message(text:string){if(this.status.textContent!==text){this.status.textContent=text;this.region.scrollTop=0;}}
  confirm(grant:CollectionGrant,saved:boolean,message:string){
@@ -44,6 +48,12 @@ export class CollectionReceiptView {
  }
  blocked(collect:boolean,retry:boolean){this.collect.setAttribute('aria-disabled',String(collect));this.retry.setAttribute('aria-disabled',String(retry));}
  focus(){const dialog=this.root.closest('dialog');if(dialog)dialog.scrollTop=0;this.collect.focus({preventScroll:true});this.uncover(this.collect);}
- uncover(target:HTMLElement){const dialog=this.root.closest('dialog'),head=dialog?.querySelector('header');if(!dialog||!head)return;const b=target.getBoundingClientRect(),h=head.getBoundingClientRect(),d=dialog.getBoundingClientRect();if(b.top<h.bottom+8||b.bottom>d.bottom-8)dialog.scrollTop+=b.top-h.bottom-8;}
+ uncover(target:HTMLElement){
+  const dialog=this.root.closest('dialog'),head=dialog?.querySelector('header');
+  if(!dialog||!head)return;
+  const bounds=target.getBoundingClientRect(),top=head.getBoundingClientRect().bottom+8,bottom=dialog.getBoundingClientRect().bottom-8;
+  if(bounds.top<top)dialog.scrollTop+=bounds.top-top;
+  else if(bounds.bottom>bottom)dialog.scrollTop+=bounds.bottom-bottom;
+ }
  destroy(){document.removeEventListener('keydown',this.key,true);document.removeEventListener('pointerdown',this.pointer,true);this.root.removeEventListener('focusin',this.focused);this.destroyed=true;this.cancel();this.media.removeEventListener('change',this.staticResult);document.removeEventListener('visibilitychange',this.staticResult);}
 }

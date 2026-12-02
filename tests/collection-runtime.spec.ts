@@ -17,12 +17,27 @@ test('saved starter receipts offer an explicit walk through the remaining materi
    await page.goto('/');
    await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
    await visit(page,'scrap');
-   const gather=button('Collect available scrap'),starting=await gather.boundingBox();
+   const gather=button('Collect available scrap');
+   const gatherSpace=()=>gather.evaluate(el=>{
+    const {x,y,width,height}=el.getBoundingClientRect();
+    return {x,y:y+(el.closest('dialog')?.scrollTop??0),width,height};
+   });
+   const starting=await gatherSpace();
    await expect(button('Walk to Timber depot')).toBeHidden();
    await hit('Collect available scrap');
    await expect(view(page)).toHaveAttribute('data-collection-saved','true');
-   expect(await gather.boundingBox()).toEqual(starting);
+   expect(await gatherSpace()).toEqual(starting);
    expect((await stock()).inventory).toEqual({scrap:6,timber:0,supplies:0});
+   const next=button('Walk to Timber depot');
+   await expect(next).toBeInViewport({ratio:1});
+   await expect(next).toHaveAccessibleDescription(/Saved[.]/);
+   if(!touch)await expect(next).toBeFocused();
+   const receipt=await page.locator('.collection-status').boundingBox();
+   const header=await page.locator('.dialog-head').boundingBox();
+   const nextBounds=await next.boundingBox();
+   expect(nextBounds!.y).toBeGreaterThan(header!.y+header!.height);
+   if(touch)expect(receipt!.y+receipt!.height).toBeGreaterThan(header!.y+header!.height);
+   await page.screenshot({path:`${out}/starter-next-${touch?'phone':'desktop'}.png`});
    await hit('Walk to Timber depot');
    await expect(page.getByRole('dialog',{name:'Timber depot'})).toBeVisible({timeout:20000});
    expect((await stock()).inventory.timber).toBe(0);
@@ -33,7 +48,6 @@ test('saved starter receipts offer an explicit walk through the remaining materi
    expect((await stock()).inventory.supplies).toBe(0);
    await hit('Collect available supplies');
    await expect(view(page)).toHaveAttribute('data-collection-saved','true');
-   await button('Walk to the work bench').evaluate(element=>element.scrollIntoView({block:'center'}));
    await expect(button('Walk to the work bench')).toBeInViewport({ratio:1});
    await page.screenshot({path:`${out}/starter-route-${touch?'phone':'desktop'}.png`});
    if(touch){

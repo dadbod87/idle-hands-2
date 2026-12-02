@@ -1,3 +1,7 @@
+# December 2 — a clearer first trip through town
+
+The opening note names the three depots. After a saved starter collection, the next walk comes into view with its receipt. The Registry has its own path into the square and clears the obsolete housing study sign.
+
 # December 2 — light on the wet stone
 
 A few spots of reflected water light give the Flooded archive, Sluice bend and Spillway some movement. The reflections hold still in reduced-motion mode. Hidden Valley's wave button names the correct town.

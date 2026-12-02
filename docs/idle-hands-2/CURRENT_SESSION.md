@@ -1,3 +1,7 @@
+# December 2 — first collection and Registry approach
+
+Use `feat/town-square-approach` after the [Pumpworks wayfinding and combat follow-up](handoffs/2026-12-02-pumpworks-wayfinding.md). It removes the outdated study fence behind the Registry, makes the first instruction fit the short playfield, and reveals the next starter collection action. See the [first-craft handoff](handoffs/2026-12-02-first-craft-polish.md) for the remaining reviews.
+
 # December 2 — town map, short Route card and brace feedback
 
 Use `feat/pumpworks-route-polish` for the follow-up to the [stairs trail](handoffs/2026-12-02-pumpworks-wayfinding.md). This starts the Town map higher in Places, keeps the stairs button next to the map on short screens, and makes the server-confirmed brace visible without leaving the fight. The handoff holds the local check boundary and preserves the hosted queue.

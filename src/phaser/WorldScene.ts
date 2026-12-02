@@ -1063,7 +1063,7 @@ export class WorldScene extends Phaser.Scene {
         if(registry===(room==='square'))loadRoomArt(asset.id,'/art/neighborhood/'+asset.file);
       }
     }
-    for (const key of ORIGINAL_STATIC) if(!['ground-square','workshop','cafe','tree'].includes(key))this.load.svg(key, `/art/original/${key}.svg`);
+    for (const key of ORIGINAL_STATIC) if(!['ground-square','workshop','cafe','tree','home-plot'].includes(key))this.load.svg(key, `/art/original/${key}.svg`);
     const keys=['ground-square',...BUILDING_KINDS.map(k=>'building-'+k),...TREE_KINDS.flatMap(k=>['tree-'+k+'-trunk','tree-'+k+'-canopy']),...RESIDENT_IDS.map(k=>'resident-'+k)];
     for(const key of keys)this.load.svg('variety-'+key,`/art/variety/${key}.svg`);
   }
@@ -1172,7 +1172,26 @@ export class WorldScene extends Phaser.Scene {
         this.depotViews.push({resource,image:prop,label:plate});
       }
       const gateArt=gardenArt('garden-gate');this.add.image(42.5*TILE,32*TILE,gateArt.id).setOrigin(gateArt.foot!.x/gateArt.width,gateArt.foot!.y/gateArt.height).setDepth(32*TILE);label(42.5,33,'Homes & neighbors');
-      image('home-plot',27*TILE-8,30*TILE-8,35*TILE);
+      // The registry occupies the old housing-study site. Lay the approach outside its footprint.
+      const registryPath=this.add.graphics().setDepth(-949);
+      const registryWalk=[
+        [25.4,31.4],[26.4,32.4],[26.4,35.4],[27.4,36.5],[30.5,36.5],[30.5,35.8],
+      ].map(([x,y])=>new Phaser.Math.Vector2(x*TILE,y*TILE));
+      for(const [width,color] of [[34,0xb9ae89],[29,0xe0cca4]]){
+        registryPath.lineStyle(width,color).strokePoints(registryWalk);
+        registryPath.fillStyle(color);
+        for(const p of registryWalk)registryPath.fillCircle(p.x,p.y,width/2);
+      }
+      // A low foundation wall shows the width of the existing solid frontage.
+      const foundation=this.add.graphics().setDepth(35*TILE);
+      for(const [left,right] of [[27.05,29.2],[31.9,34.95]]){
+        const x=left*TILE,w=(right-left)*TILE,y=35*TILE;
+        foundation.fillStyle(0x4d6351).fillRoundedRect(x,y-12,w,14,3);
+        foundation.fillStyle(0xa4ac83).fillRoundedRect(x+2,y-11,w-4,7,2);
+        for(let post=x+16;post<x+w-4;post+=18){
+          foundation.lineStyle(1,0x68775a,.85).lineBetween(post,y-10,post,y-3);
+        }
+      }
       this.houseView=image('housing-registry',30.5*TILE-HOME_ART.exteriorFoot.x,36*TILE-HOME_ART.exteriorFoot.y,36*TILE);this.occluders.push({image:this.houseView,x:30.5*TILE-HOME_ART.exteriorFoot.x,y:36*TILE,width:208,height:240});
       const registry=neighborhoodArt('housing-registry');for(const box of registry.lightingWindows??[])litWindows.push({...box,x:30.5*TILE-104+box.x,y:36*TILE-240+box.y});
       this.bridgeView=image(this.bridgeTexture(),26*TILE-TRAIL_ART.bridge.foot.x,12.75*TILE-TRAIL_ART.bridge.foot.y,12.7*TILE);

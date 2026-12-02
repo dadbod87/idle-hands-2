@@ -1,3 +1,7 @@
+# December 2 — expedition review evidence
+
+Use the [expedition evidence](../evidence/IH2-203/REPORT.md) to resume the local recovery and chest review. It identifies the exact playable sources and the isolated practice drill. The documentation branch records their results. Keep the existing hosted acceptance queue and leave saved previews and databases stopped.
+
 # December 2 — fresh chest receipt animation
 
 Use `feat/pumpworks-chest-glint` for the next locally testable candidate above the recovery and Journal batch. The [chest handoff](handoffs/2026-12-02-chest-glint.md) records the visible feedback and quiet states. Collect its focused browser evidence and full integrated check. The earlier branch remains available for independent navigation review. Keep saved previews and databases stopped.

@@ -1,0 +1,69 @@
+{
+  "checkout": {
+    "commit": "9d0794a1929635eeb8f4c274c02d9e6231a9b5c6",
+    "trackedClean": true
+  },
+  "complete": true,
+  "uniqueCases": 321,
+  "shards": [
+    {
+      "id": "1",
+      "durationMs": 825899,
+      "expected": 103,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    {
+      "id": "2",
+      "durationMs": 809767,
+      "expected": 103,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    {
+      "id": "3",
+      "durationMs": 972888,
+      "expected": 115,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    }
+  ],
+  "errors": [],
+  "slowestFiles": [
+    {
+      "file": "lower-pumpworks.spec.ts",
+      "durationMs": 189091
+    },
+    {
+      "file": "pumpworks.spec.ts",
+      "durationMs": 151614
+    },
+    {
+      "file": "mossbank.spec.ts",
+      "durationMs": 143577
+    },
+    {
+      "file": "map-landmark-walk.spec.ts",
+      "durationMs": 128616
+    },
+    {
+      "file": "woodland-outing.spec.ts",
+      "durationMs": 87192
+    },
+    {
+      "file": "z-first-visit.spec.ts",
+      "durationMs": 86501
+    },
+    {
+      "file": "home-neighborhood.spec.ts",
+      "durationMs": 72123
+    },
+    {
+      "file": "pilot.spec.ts",
+      "durationMs": 69446
+    }
+  ]
+}

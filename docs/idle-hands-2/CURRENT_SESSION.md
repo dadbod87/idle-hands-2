@@ -1,3 +1,7 @@
+# December 2 — current collection and equipment review
+
+Start with the [collection and equipment evidence](../evidence/2026-12-02-item-collection/REPORT.md) and the exact branch named for the task. Keep protected previews and databases stopped. The runtime paper doll work and the isolated drop study are separate candidates. During the next release review retain the existing PR order and run the full exact-commit checks. Some older planning evidence folders reuse project tracker numbers, so resume from the dated branch and report rather than matching a folder number by itself.
+
 # December 2 — crafted items, quest rewards and rare finds
 
 Use `feat/item-rarity-labels` for the visual item-quality and source labels. The [rarity handoff](handoffs/2026-12-02-item-rarity.md) describes what the current labels mean and the proposed first repeatable rare find.

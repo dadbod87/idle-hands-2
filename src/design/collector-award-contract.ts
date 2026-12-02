@@ -55,7 +55,8 @@ export function observeDialWin(state:DialLedger,fight:ObservedFight,draw:()=>num
   return {state,status:'waiting',nextAt:progress.nextAt} as const;
  const value=z.number().min(0).lt(1).parse(draw());
  const receipt={encounter,at,outcome:value<DIAL_DROP_CHANCE?'drop':'note'} as const;
- return {state:{...state,wins:[...state.wins,receipt]},status:'recorded',receipt,replayed:false} as const;
+ const next:DialLedger={...state,wins:[...state.wins,receipt]};
+ return {state:next,status:'recorded',receipt,replayed:false} as const;
 }
 
 export function recoverDial(state:DialLedger,input:{request:string;at:number;atRecoveryDesk:boolean}){

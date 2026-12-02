@@ -4,7 +4,7 @@ import {canStand,clearSegment,routeTo,type Point} from '../src/game/world.ts';
 import {LOWER_ENEMIES,insideTerritory} from '../src/game/lower-pumpworks.ts';
 import {LOWER_ROOMS,LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
 import {routeToLowerSluice} from '../src/game/lower-sluice-route.ts';
-import {DRILL_WINDOW_MS,pickUpPouch,pouchSite,startRecoveryDrill} from '../tools/lower-pumpworks-study/recovery-drill.ts';
+import {DRILL_ITEMS,DRILL_WINDOW_MS,pickUpPouch,pouchSite,startRecoveryDrill,stowDrillSupplies} from '../tools/lower-pumpworks-study/recovery-drill.ts';
 import {DUNGEON,LANDING_RETURN,LOWER_START,START,type Floor} from '../tools/lower-pumpworks-study/plan.ts';
 
 function distance(floor:Floor,...stops:Point[]){
@@ -81,4 +81,25 @@ test('The fictional recovery drill moves an unclaimed pouch once and keeps the p
  assert.equal(pouchSite(recovered,deadline+8),null);
  assert.equal(pickUpPouch(recovered,'shelf',deadline+8),recovered);
  assert.equal(pouchSite(startRecoveryDrill(deadline+5),deadline+6),'stores');
+});
+
+test('Full practice Bag leaves the remaining pouch intact when the deadline passes',()=>{
+ const start=startRecoveryDrill(50,1);
+ const first=pickUpPouch(start,'stores',51);
+ assert.equal(first.remaining,2);
+ assert.equal(first.carried,1);
+ assert.equal(pickUpPouch(first,'stores',52),first);
+ const expired=start.deadline+1;
+ assert.equal(pouchSite(first,expired),'shelf');
+ assert.equal(pickUpPouch(first,'shelf',expired),first);
+ const stowed=stowDrillSupplies(first);
+ const next=pickUpPouch(stowed,'shelf',expired);
+ assert.equal(next.remaining,1);
+ const done=pickUpPouch(stowDrillSupplies(next),'shelf',expired);
+ assert.equal(done.recoveredAt,'shelf');
+ assert.equal(done.remaining,0);
+ for(const state of [start,first,stowed,next,done]){
+  assert.equal(state.carried+state.remaining+state.stowed,DRILL_ITEMS);
+  assert.ok(state.carried<=state.capacity);
+ }
 });

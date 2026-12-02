@@ -55,7 +55,7 @@ The browser/PWA recommendation was researched on 2026-11-10: [MDN installation](
 
 ## Decisions that remain genuinely open
 
-The corpse window is provisionally 30 real minutes for experimentation. Equipped-item drops, expiry loss versus infirmary recovery, downtime grace and repeated-death handling must be settled explicitly before combat release. The simulation compares consequences; it cannot decide player tolerance.
+The corpse window is provisionally 30 real minutes for experimentation. Equipped-item drops, expiry loss versus infirmary recovery, downtime grace and repeated-death handling must be settled explicitly before combat release. The simulation compares consequences and cannot decide player tolerance. The [Pumpworks corpse recovery playtest](PUMPWORKS_CORPSE_PLAYTEST.md) proposes a fictional supply-pouch trial using measured path lengths and a protected fallback.
 
 World/city names, region layout, item prices, project waits, drop probabilities, buff strength, chat-history retention and additional-property limits are reversible design defaults. No permanent-loss rule or regional economy is finalized by a picture or a number in a candidate catalog.
 

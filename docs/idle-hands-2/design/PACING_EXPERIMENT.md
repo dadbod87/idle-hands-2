@@ -164,7 +164,7 @@ This paragraph records the historical transaction design.052 now validates quote
 
 ## Corpse recovery: thirty minutes is not automatically phone-friendly
 
-Ten carried material units are droppable and four essential units protected in these candidate arithmetic cases. Homes, décor, plot rights, skills and account progression never enter the dropped ledger. Equipped-item drops are **not decided** here. Current runtime has no combat, health, death, corpses or lost-and-found.
+Ten carried material units are droppable and four essential units protected in these candidate arithmetic cases. Homes, décor, plot rights, skills and account progression never enter the dropped ledger. Equipped-item drops are **not decided** here. The original timing examples predate the playable combat and first-aid routes. The [December 2 Pumpworks playtest plan](PUMPWORKS_CORPSE_PLAYTEST.md) derives new walking estimates from the connected layout. A general corpse loot system remains a design study.
 
 | Candidate region/scenario | Travel + interruption/outage | Hard 30-minute outcome | Longer 60-minute outcome |
 |---|---:|---|---|

@@ -10,7 +10,7 @@ main { width: min(70rem, 100%); margin: auto; padding: clamp(.65rem, 4vw, 3rem);
 header, article, aside { background: #fbf2dd; border: 1px solid #53564c; border-radius: .55rem; }
 header { background: #303d36; color: #fbf2dd; padding: 1.1rem 1.3rem; }
 h1, h2, p { margin: 0; }
-h1 { margin-block: .35rem; font-size: 2rem; line-height: 1.05; }
+h1 { margin-block: .35rem; font-size: clamp(1.1rem, 8vw, 2rem); line-height: 1.1; text-wrap: balance; }
 h2 { margin-block: .2rem .25rem; font-size: 1.2rem; line-height: 1.2; }
 p, li { line-height: 1.4; }
 .stamp { font: .8rem/1.45 system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; }

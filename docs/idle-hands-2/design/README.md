@@ -126,3 +126,5 @@ November11 owner refinement: [ACTIVITY_DEPTH](../ACTIVITY_DEPTH.md) audits long-
 [Earned adventurer attributes](ADVENTURER_ATTRIBUTES.md) tracks the proposed Strength, Dexterity and Intelligence system and the order for testing it.
 
 [Field armor condition](FIELD_ARMOR_CONDITION.md) tracks wear, declining repair ceilings, and replacements as a proposed crafting loop.
+
+[Gear, wardrobe and home depth from the Second Age era](SECOND_AGE_ITEM_DEPTH.md) records the original item families, phased catalog targets, wardrobe compatibility, confirmed acquisition routes, and the first real layering trial.

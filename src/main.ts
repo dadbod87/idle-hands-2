@@ -1049,7 +1049,7 @@ function workshopArrivalNote(state=workshop.state):string {
 function openingFieldNote(state:WorkshopState,now:number):string{
   const {room,position}=session;
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
-  if(isLowerRoom(room))return 'Open Places for the Route card.';
+  if(isLowerRoom(room))return 'Map in Places.';
   if(room==='pumpworks')return 'Check your field gear in Bag.';
   if(room!=='square'&&room!=='workshop')return 'Open Places to find nearby stops.';
   if(state.job&&state.job.readyAt<=now)return 'Work ready. Open Journal.';

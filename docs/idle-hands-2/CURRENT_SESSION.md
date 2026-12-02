@@ -1,3 +1,7 @@
+# December 2 — steady combat controls on a phone
+
+Use `fix/pumpworks-stable-phone-combat` for the local follow-up above the chamber guidance. The [phone combat handoff](handoffs/2026-12-02-pumpworks-phone-combat.md) records the measured movement and the narrow layout changes. Collect the exact batched checks and keep the hosted acceptance queue.
+
 # December 2 — smaller, clearer dungeon guidance
 
 Use `fix/pumpworks-chamber-guidance` for the local dungeon HUD follow-up above the Bag checkpoint. The [chamber guidance handoff](handoffs/2026-12-02-pumpworks-chamber-guidance.md) records the verified progress, combat priority and local fixture review boundary.

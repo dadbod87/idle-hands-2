@@ -295,6 +295,8 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await go('depths-spillway');
     for(const x of [25.5,30,34.5,39])await walk({x,y:14});
     expect((await view(page))?.progress.collectorClaim).toBeNull();
+    const actionTops=()=>page.locator('#depths-controls .pump-action-row button:not([hidden])')
+      .evaluateAll(controls=>controls.map(control=>control.getBoundingClientRect().top));
     const done=new Set<number>(),patterns=new Set<string>();
     const waitPhase=async(phase:'windup'|'opening')=>{
       await expect.poll(async()=>(await view(page))?.enemy?.phase,{timeout:10500,intervals:[35]}).toBe(phase);
@@ -305,6 +307,7 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
       if(!patterns.size||!enemy||enemy.phase!=='opening'||done.has(enemy.until)){
         enemy=await waitPhase('windup');
         const warning=enemy.warning!;
+        const before=await actionTops();
         const first=!patterns.has(warning.kind);
         patterns.add(warning.kind);
         if(first)await shot('collector-'+warning.kind);
@@ -324,6 +327,9 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
           await tap('Brace');
         }
         enemy=await waitPhase('opening');
+        const after=await actionTops();
+        expect(after).toHaveLength(before.length);
+        after.forEach((top,i)=>expect(Math.abs(top-before[i]!)).toBeLessThanOrEqual(1));
       }
       const current=(await read(page))!.position;
       const gap=distance(current,enemy.position);
@@ -683,7 +689,10 @@ test('An orchard snack restores Lower Pumpworks Health and keeps its cooldown on
     await control('Quince').tap();
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks-depths');
     await expect(page.getByRole('status',{name:'Town connection'})).toHaveText('Connected · practice town');
-    await expect(status).toHaveText('Open Places for the Route card.');
+    await expect(status).toHaveText('Map in Places.');
+    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    await expect.poll(()=>status.evaluate(note=>note.scrollHeight<=note.clientHeight)).toBe(true);
+    await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
     await expect(button).toBeEnabled();
     await expect(button).toBeInViewport({ratio:1});
     await expect(page.locator('#depths-controls .pump-health')).toContainText('Health 5 / 8');

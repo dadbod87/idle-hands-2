@@ -205,6 +205,11 @@
 }
 @media(max-width:430px) {
  #depths-controls[data-ward-equipped] .pump-action-row { flex-basis:100%; }
+ #depths-controls .pump-readout { container:field-readout / inline-size; }
+ #depths-controls .pump-control-status { display:block; min-block-size:3lh; }
+ @container field-readout (min-width:8rem) {
+  #depths-controls .pump-control-status { min-block-size:2lh; }
+ }
 }
 @media(max-height:480px) and (min-width:651px) {
  .shell:has(#depths-controls:not([hidden])) .game-controls > button {

@@ -1,3 +1,7 @@
+# December 2 — steady combat controls on narrow phones
+
+The combat readout holds room for longer warnings. Strike and Brace stay in place when a short cue changes to a wrapped one. The dungeon’s first map hint fits the narrow feedback strip at doubled text.
+
 # December 2 — a clearer next step in quiet dungeon rooms
 
 The quiet combat strip points out uncollected salvage, a newly unlocked chest, a useful rest or the lower stairs where each is relevant. An active enemy or rematch keeps its own cues.

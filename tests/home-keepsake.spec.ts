@@ -960,7 +960,7 @@ test('a returning connection retries only current home art and stops after one r
   const gallery=owner.locator('.home-keepsake');
   if(await gallery.getAttribute('open')===null)await gallery.locator('summary').click();
   await owner.getByRole('combobox',{name:'Display location'}).selectOption('workroom');
-  await button(owner,'Preview a keepsake').click();
+  await button(owner,'Preview a keepsake').or(button(owner,'Preview your certificate')).click();
   const choice=owner.getByRole('combobox',{name:'Choose a keepsake'});
   if(await choice.isVisible())await choice.selectOption('naturalist');
   const printFailure=guest.waitForResponse(response=>new URL(response.url()).pathname===printArt);

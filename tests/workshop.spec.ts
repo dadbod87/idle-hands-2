@@ -145,6 +145,10 @@ test('craft and place a two-person bench with its own art at phone size',async({
   await page.locator('[data-bench-bag]').tap();
   const bag=control('Inspect Two-Person Bench');
   await expect(bag).toBeVisible();
+  const inspected=page.locator('[data-bag-item=two-person-bench][data-bag-item-inspected]');
+  const art=(await inspected.locator('img').boundingBox())!;
+  const count=(await inspected.locator('.bag-stack-count').boundingBox())!;
+  expect(count.y).toBeGreaterThanOrEqual(art.y+art.height);
   await page.screenshot({path:info.outputPath('phone-finished-two-person-bench.png')});
   await control('Arrange furniture').tap();
   await page.getByRole('combobox',{name:'Furniture to place'}).selectOption(BENCH_ID);

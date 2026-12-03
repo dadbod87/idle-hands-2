@@ -87,6 +87,7 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   const depot=card.getByRole('button',{name:'Find scrap depot',exact:true});
   await depot.scrollIntoViewIfNeeded();
   await expect(depot).toBeInViewport({ratio:1});
+  expect(await card.locator('[data-recipe-reason]').evaluate(reason=>reason.scrollHeight<=reason.clientHeight)).toBe(true);
   const size=await depot.boundingBox();
   expect(size?.width).toBeGreaterThanOrEqual(44);
   expect(size?.height).toBeGreaterThanOrEqual(44);

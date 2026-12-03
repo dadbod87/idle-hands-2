@@ -412,3 +412,8 @@
   overflow-wrap:anywhere;
 }
 #panel-body .recipe-depot[hidden] { display:none; }
+#panel-body .recipe-card:has(.recipe-depot:not([hidden])) .recipe-reason {
+  height:auto;
+  min-height:2.8em;
+  overflow:visible;
+}

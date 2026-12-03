@@ -698,6 +698,22 @@ test('The pike goes from forge collection to a two-hand fit and public outfit',a
   await button(peer,'See Point’s outfit').click();
   await expect(peer.locator('.resident-outfit')).toContainText('Ditch-Keeper’s Pike');
   await peer.screenshot({path:info.outputPath('desktop-pike-nearby.png')});
+  await own('Close panel').tap();
+  await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  await walk(owner,'pumpworks-bell');
+  await expect(owner.locator('#pump-controls')).toContainText('Practice bell · step back');
+  await expect(own('Thrust')).toBeDisabled();
+  const touchFloor=async(x:number,y:number)=>{
+   const position=await owner.evaluate(([px,py])=>(window as any).__pilot.screenPoint(px,py),[x,y]);
+   await owner.locator('canvas').tap({position});
+  };
+  await touchFloor(5.55,9.55);
+  await expect(owner.locator('#pump-controls')).toContainText('Practice band · thrust');
+  await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot.metrics().visual.pikePracticeBand)).toBe(true);
+  await expect(own('Thrust')).toBeEnabled();
+  await owner.screenshot({path:info.outputPath('phone-pike-practice.png')});
+  await own('Thrust').tap();
+  await expect(owner.locator('#feedback')).toContainText('practice bell rang');
   await owner.reload();
   await expect.poll(()=>held(owner)).toMatchObject({own:true});
   await own('Bag').tap();

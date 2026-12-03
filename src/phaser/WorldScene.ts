@@ -787,6 +787,7 @@ export class WorldScene extends Phaser.Scene {
   private localBuckler?:Phaser.GameObjects.Image;
   private localMaul?:Phaser.GameObjects.Image;
   private localPike?:Phaser.GameObjects.Image;
+  private pikePracticeBand?:Phaser.GameObjects.Graphics;
   sharedKerchief:FieldKerchief='none';
   sharedKerchiefTie:KerchiefTie='knot';
   sharedKerchiefGoldEdge=false;
@@ -928,6 +929,9 @@ export class WorldScene extends Phaser.Scene {
   paintPumpworks(){
     if(!this.hopper||!this.hopperWarning||!this.hopperName||!this.combatInk)return;
     const state=this.pumpworksState?.(),encounter=this.pumpworksEncounter?.(),motion=encounter?.hopper;
+    const bandVisible=state?.pike==='equipped'&&!state.fight&&!state.recovering&&
+      Math.hypot(this.session.position.x-PRACTICE_BELL.x,this.session.position.y-PRACTICE_BELL.y)<PIKE_PROFILE.reach+.9;
+    if(this.pikePracticeBand?.visible!==bandVisible)this.pikePracticeBand?.setVisible(bandVisible);
     const feet=motion?.feet??HOPPER_FEET;
     const x=(feet.x+.5)*TILE,y=(feet.y+.5)*TILE;
     const visible=!state?.cleared;
@@ -1226,7 +1230,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
-    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;
+    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.pikePracticeBand=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.furnitureOccluders=[];
@@ -1526,6 +1530,15 @@ export class WorldScene extends Phaser.Scene {
       this.forgeGlow=this.add.ellipse(fx+10,fy-15,22,14,0xf6bd70,.22).setBlendMode(Phaser.BlendModes.ADD).setDepth(fy+.1).setVisible(false);
       label(FORGE_STOP.point.x,3.03,FORGE_STOP.name).setFontSize(12).setDepth(fy+1);
       const bellX=(PRACTICE_BELL.x+.5)*TILE,bellY=(PRACTICE_BELL.y+.5)*TILE;
+      const practiceBand=this.add.graphics().setDepth(1).setVisible(false);
+      for(const [reach,ink] of [[PIKE_PROFILE.minimumReach,0xf4cb8e],[PIKE_PROFILE.reach,0xb5d6ca]] as const){
+        for(const offset of [-.43,-.14,.15]){
+          const start=Math.PI/2+offset,end=start+.20;
+          practiceBand.lineStyle(6,0x405449,.9).beginPath().arc(bellX,bellY,reach*TILE,start,end).strokePath();
+          practiceBand.lineStyle(2,ink,1).beginPath().arc(bellX,bellY,reach*TILE,start,end).strokePath();
+        }
+      }
+      this.pikePracticeBand=practiceBand;
       this.add.image(bellX,bellY,'pumpworks-practice-bell').setOrigin(.5,.95).setDepth(bellY);
       label(PRACTICE_BELL.x+.5,PRACTICE_BELL.y+.9,'Practice bell').setDepth(bellY+1);
       // Mark the turn on the floor, then mount the sign above the shelf so
@@ -1836,6 +1849,7 @@ export class WorldScene extends Phaser.Scene {
       peers:[...this.residentViews].flatMap(([id,view])=>view.boots?.visible?[{id,frame:view.boots.frame.name}]:[])},
     wornShirts:{own:this.shirtLayer?.visible?this.shirtLayer.frame.name:null,
       peers:[...this.residentViews].flatMap(([id,view])=>view.shirt?.visible?[{id,frame:view.shirt.frame.name}]:[])},
+    pikePracticeBand:this.pikePracticeBand?.visible===true,
     wornPikes:{own:this.localPike?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pike?.visible?[id]:[])},
     wornMauls:{own:this.localMaul?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.maul?.visible?[id]:[])},
     wornBucklers:{own:this.localBuckler?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.buckler?.visible?[id]:[])},

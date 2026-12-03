@@ -258,7 +258,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    await remote.beforeInput();
    if(!present()||!remote.ready())return 'The field position changed. Try again.';
    const result=await remote.send(parsed.data);
-   if(parsed.data.kind==='station'&&result.ok&&!result.replayed&&['collect-forge','collect-stamp','collect-lantern','collect-jerkin'].includes(String(parsed.data.action)))host.reward();
+   if(parsed.data.kind==='station'&&result.ok&&!result.replayed&&['collect-forge','collect-stamp','collect-lantern','collect-jerkin','collect-pike'].includes(String(parsed.data.action)))host.reward();
    if(result.message)host.feedback(result.message);
    return result.message;
   }catch(error){
@@ -475,10 +475,15 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const text=state?.cleared?'Cleared':hopper.phase==='windup'?(hopper.pattern==='splash'?'Splash coming':'Lunge coming'):
    hopper.phase==='charge'?(hopper.pattern==='splash'?'Splashing':'Lunging'):
    hopper.phase==='recover'?(hopperOpen(hopper)?'Open to strike':'Recovering'):hopper.phase==='chase'?'Chasing':'Cross the bridge';
+  const bellDistance=Math.hypot(position.x-PRACTICE_BELL.x,position.y-PRACTICE_BELL.y);
+  const bellReach=weapon==='pike'&&state&&!state.fight&&!state.recovering&&bellDistance<PIKE_PROFILE.reach+.9?
+   fieldReach(weapon,bellDistance):null;
   const pikeContact=weapon==='pike'&&state?.fight&&hopperOpen(hopper)?
    fieldReach(weapon,Math.hypot(position.x-hopper.feet.x,position.y-hopper.feet.y),state.weaponPractice?.pike):null;
   const status=unavailable?'Confirming field':hopper.phase==='windup'||hopper.phase==='charge'?text:
-   draw?'Drawing bow':practice?(weapon==='bow'?'Try a shot':weapon==='staff'?'Try a pulse':weapon==='pike'?'Try a thrust':'Try a swing'):hopper.guard>0?'Braced':pikeContact==='too-close'?'Pike too close · step back':
+   draw?'Drawing bow':practice?(weapon==='bow'?'Try a shot':weapon==='staff'?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
+   bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
+   hopper.guard>0?'Braced':pikeContact==='too-close'?'Pike too close · step back':
    pikeContact==='ready'?'In reach · thrust now':pikeContact==='out-of-range'?'Opening · get closer':text;
   const enemyHealth=hopper.phase!=='idle'?state?.fight?.health:null;
   const key=[status,weapon,strikeDisabled,braceDisabled,eatDisabled,hopper.phase,enemyHealth].join(':');
@@ -595,6 +600,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const weapon=equippedFieldWeapon(state);
      panel.append(paragraph(weapon==='bow'?'Stand still to draw the bow. The practice bell makes a good target.':
       weapon==='staff'?'Pulse at the practice bell. Catch the hopper open to push it back.':
+      weapon==='pike'?'Try the pike between the two floor marks at the practice bell.':
       weapon==='blade'?'Move close for quick strokes. The practice bell is just outside.':
       weapon==='rod'?'Try a swing at the practice bell, then cross the footbridge.':'Equip field gear in Bag before crossing the footbridge.'));
      panel.append(paragraph('Hits on the hopper train the weapon you use. Check Bag for progress.'));

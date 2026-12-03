@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="80" viewBox="0 0 64 80">
-<title>Brass Visor</title>
-<path d="M17 24V16Q18 5 31 3q12 0 16 13l-1 9l-5 7h-5l1-11H27l1 11h-5Z" fill="#aa8047" stroke="#454438" stroke-width="1.7" stroke-linejoin="round"/>
-<path d="M17 20q14-9 29 0v5q-15-4-29 0Z" fill="#d2aa63" stroke="#594d39" stroke-width="1.3"/>
-<path d="M32 5q-4 4-4 13h8q0-7-4-11Z" fill="#edcc85"/>
-<path d="M19 27h5m16 0h4" stroke="#f8db94" stroke-width="1.8" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="80" viewBox="0 0 64 80"><title>Brass Visor</title><g transform="translate(0 0)"><g transform="translate(0 0.00)"><path d="M16 30V19Q16 8 25 5Q33 2 42 7Q48 11 48 19V30L43 34L39 32L42 24V18Q32 15 22 18V24L25 32L21 34Z" fill="#c79f56" stroke="#343c36" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" /><path d="M18 17Q32 12 46 17L44 19Q32 16 20 19Z" fill="#9d7643" stroke="#343c36" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" /><path d="M22 12Q27 7 32 7M41 19l3 8M21 19l-3 8" fill="none" stroke="#f0cb7d" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M30 11l2-2l2 2-2 2Z" fill="#546963" stroke="#343c36" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" /></g></g></svg>

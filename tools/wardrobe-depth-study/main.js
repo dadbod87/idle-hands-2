@@ -4,8 +4,8 @@ const options = [
   { id: 'catalog-apron', name: 'Nella’s Catalog Apron', slot: 'outer', label: 'Uncommon', detail: 'An indigo working apron, with just enough pockets to forget something.' },
   { id: 'jerkin', name: 'Hedgehide Jerkin', slot: 'torso', label: 'Uncommon', detail: 'Soft leather, laced front. A woodland tailoring pattern.' },
   { id: 'plate', name: 'Sluicekeeper’s Plate', slot: 'torso', label: 'Rare', detail: 'Overlapping plates and wide shoulders. A Dry-side forge pattern.' },
-  { id: 'visor', name: 'Brass Visor', slot: 'head', label: 'Uncommon', detail: 'An open face for a deep-works challenge reward.' },
-  { id: 'boots', name: 'Mosswalk Boots', slot: 'feet', label: 'Common', detail: 'Green leather and deep soles. A lesson in finding the dry part of a trail.' },
+  { id: 'visor', name: 'Brass Visor', slot: 'head', label: 'Rare', detail: 'An open face for a deep-works challenge reward.' },
+  { id: 'boots', name: 'Mosswalk Boots', slot: 'feet', label: 'Uncommon', detail: 'Green leather and deep soles. A lesson in finding the dry part of a trail.' },
 ];
 const areas = ['shirt', 'legs', 'torso', 'outer', 'head', 'feet'];
 const fit = {};

@@ -242,6 +242,7 @@ for(const device of [
       if(device.touch)await cache.tap();else await cache.press('Enter');
       await expect.poll(async()=>(await read(page))?.nearby,{timeout:18000}).toBe('depths-mite-cache');
       await expect.poll(()=>chestLabels(page)).toContainEqual(expect.objectContaining({text:'Mite cache',appearance:'closed'}));
+      await expect(page.locator('#feedback')).toContainText('Choose Open Mite cache.');
       await screenshot('mite-cache-ready');
       await act('Open Mite cache');
       await expect.poll(async()=>(await view(page))?.progress.miteKeyClaim).toEqual(expect.any(String));

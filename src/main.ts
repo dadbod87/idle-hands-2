@@ -1322,12 +1322,22 @@ function homeReadingAction(stop?:Stop){
  return stop?.id===SUNROOM_NOTEBOOK.id?'Read sunroom notebook':
   stop?.id===WORKSHOP_LODGE_BOARD.id?'Read drafting board':undefined;
 }
+function lowerChestAction(claim:LowerClaim,collected:boolean){
+ const {name}=LOWER_LOOT[claim];
+ return collected?name+' collected':'Open '+name;
+}
 function placeArrival(stop:Stop){
  stop=resolvedStop(stop);if(stop.id==='home-door'&&stop.transition==='neighborhood'){feedback.textContent='At the front door. Choose Enter street.';return;}
  if(stop.id==='lodging-door'){feedback.textContent='At the boarding house. Choose Enter lodging.';return;}
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
  if(stop.id==='pumpworks-exit'){feedback.textContent='You’re at the exit to Willow meadow.';return;}
  if(homeReadingAction(stop)){feedback.textContent='At the '+stop.name.toLowerCase()+'.';return;}
+ const claim=lowerClaimByStop.get(stop.id);
+ if(claim){
+  const collected=!!town?.depthsView?.progress[LOWER_LOOT[claim].field];
+  feedback.textContent=collected?lowerChestAction(claim,true)+'.':'At '+stop.name+'. Choose '+lowerChestAction(claim,false)+'.';
+  return;
+ }
  const depthsAction=lowerTransitionLabel(stop);
  if(stop.id===COLLECTOR_SALVAGE_TRAY.id){feedback.textContent=salvageTrayText();return;}
  if(stop.id===COLLECTOR_BELL.id||depthsAction){feedback.textContent=stop.text;return;}
@@ -2182,7 +2192,7 @@ scene.onFrame = () => {
       const label = 'Practice town · ' + (town?.snapshot?.name ?? 'choose a resident');
       if (practiceLabel.textContent !== label) practiceLabel.textContent = label;
     }
-    const claimLabel=claim?(chestClaimed?LOWER_LOOT[claim].name+' collected':'Open '+LOWER_LOOT[claim].name):undefined;
+    const claimLabel=claim?lowerChestAction(claim,!!chestClaimed):undefined;
     const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
     const homeAction=stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
      stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':briarPress??homeReadingAction(stop);

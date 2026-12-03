@@ -1,6 +1,6 @@
 # December 3 — shared town playability checkpoints
 
-Use the [December 3 report](../evidence/2026-12-03-playable/REPORT.md) for the exact source, active checks and fixture boundaries. The source review pairs a casual outfit, light armor, direct yard arrangement, a spacing pike, the shared Riverwalk and a pond wildlife pass. Pull requests #108 and #109 stay in their recorded review order. Keep saved previews and databases stopped. No hosted work is needed while these local checks run.
+Use the [December 3 report](../evidence/2026-12-03-playable/REPORT.md) for exact source and current checks. The outfit, light armor and yard replacement checkpoint passed all 339 native browser cases. The next review on `feat/shared-pond-watch` adds the pike, shared Riverwalk and the privately earned Pond Watch print. Its full browser run is underway. The [Work trousers follow-up](https://github.com/dadbod87/idle-hands-2/tree/feat/tailored-work-trousers) uses the same sewing table and gives the player a separate leg slot. Pull requests #108 and #109 stay in their recorded review order. Keep saved previews and databases stopped.
 
 # December 2 — first item collection review
 

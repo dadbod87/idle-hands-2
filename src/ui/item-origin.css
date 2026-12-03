@@ -23,6 +23,6 @@
 #panel-body .bag-gear-tile:is([data-quality=uncommon],[data-quality=rare]) {
  border-block-start:3px solid var(--quality-border);
 }
-#panel-body .bag-slot > .item-origin { grid-column:1/-1; }
+#panel-body :is(.bag-slot,.bag-earned-headwear) > .item-origin { grid-column:1/-1; }
 .bag-item-preview .item-origin { margin-block:2px; }
 #panel-body .depths-journal > .item-origin {grid-column:2;}

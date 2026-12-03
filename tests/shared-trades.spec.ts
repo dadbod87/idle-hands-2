@@ -511,7 +511,18 @@ test('the earned Brass Visor has one head slot and is visible to nearby resident
   await own('Journal').tap();
   await own('Brass Visor · Open in Gear').tap();
   await expect(own('Wear Brass Visor')).toBeVisible();
-  await expect(owner.locator('[data-earned-headwear=brass] .item-origin')).toContainText('Collector’s Gauge and Archive Chart');
+  const origin=owner.locator('[data-earned-headwear=brass] .item-origin');
+  await expect(origin).toContainText('Collector’s Gauge and Archive Chart');
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const firstWordLines=await origin.locator('span').evaluate(source=>{
+   const first=source.firstChild!;
+   const word=document.createRange();
+   word.setStart(first,0);
+   word.setEnd(first,'Collector’s'.length);
+   return word.getClientRects().length;
+  });
+  expect(firstWordLines).toBe(1);
+  await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
   await own('Wear Brass Visor').tap();
   const slot=owner.locator('[data-bag-gear-slot=headwear]');
   await expect(slot).toContainText('Brass Visor');

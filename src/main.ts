@@ -48,8 +48,8 @@ import {showRiverSurvey} from './ui/river-survey.ts';
 import {WORKSHOP_PRINT_KEY,WORKSHOP_PRINT_STOP,WORKSHOP_PRINTS,earnedWorkshopPrints,selectedWorkshopPrint,setWorkshopPrint,type WorkshopPrint} from './game/workshop-print.ts';
 import {RecentFieldNotes} from './game/recent-field-notes.ts';
 import {activeWave,waveRoom} from './game/town-wave.ts';
-import {INKWOOD_HOOD,CLERK_CAP,ownsHeadwear} from './game/earned-headwear.ts';
-import {headwearName} from './art/headwear.ts';
+import {INKWOOD_HOOD,BRASS_VISOR,ownsHeadwear} from './game/earned-headwear.ts';
+import {headwearName,isHeadwear} from './art/headwear.ts';
 import { WORKSHOP_LODGE_BOARD } from './game/home-lodge.ts';
 import { benchWork } from './game/crafting-view.ts';
 import { SUNROOM_NOTEBOOK } from './game/home-sunroom.ts';
@@ -599,7 +599,7 @@ const town=townMode?new TownClient({
   paintGraft();
  }
  const headwear=snapshot.headwear,worn=headwear?.worn;
- scene.headwear=headwear&&(worn===INKWOOD_HOOD||worn===CLERK_CAP)&&ownsHeadwear(headwear,worn)?worn:null;
+ scene.headwear=headwear&&isHeadwear(worn)&&ownsHeadwear(headwear,worn)?worn:null;
  fieldNoteOwner=snapshot.playerId;fieldNotes.read(fieldNoteOwner);
   if(scene.setGlasshousePhase(snapshot.glasshouse?.project.phase??'overgrown'))refreshMenuFrame(2);
   if(!needResync&&!panel.open&&freshGlasshouseOpening(previous,snapshot)&&scene.playGlasshouseOpening())
@@ -996,6 +996,16 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
   body.append(entry);
  }
  const awardOwner=town?.snapshot;
+ if(awardOwner?.headwear?.brassOwned){
+  const inspect=document.createElement('button');
+  inspect.type='button';inspect.className='destination';inspect.textContent='Brass Visor · Open in Gear';
+  inspect.onclick=()=>{
+   if(town?.snapshot?.playerId!==awardOwner.playerId||!town.snapshot.headwear?.brassOwned)return;
+   if(town.retryAvailable){showPendingRequest();return;}
+   workshop.showHeadwear(BRASS_VISOR);
+  };
+  body.append(inspect);
+ }
  const atOwnDisplay=!!awardOwner?.plot&&awardOwner.plot.ownerId===awardOwner.playerId&&
   awardOwner.homeKeepsakes===true&&session.room.startsWith('home')&&homePlotId===awardOwner.plot.id;
  const rewardBefore=atOwnDisplay?body.querySelector('[data-journal-guidance]')?.nextSibling??null:null;

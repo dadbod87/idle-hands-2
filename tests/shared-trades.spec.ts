@@ -495,3 +495,41 @@ test('Mosswalk Boots follow the existing gait and only project when worn',async(
   await expect.poll(async()=>(await boots(peer))?.peers).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
+
+test('the earned Brass Visor has one head slot and is visible to nearby residents only while worn',async({browser},info)=>{
+ const phone=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const own=(name:string)=>button(owner,name);
+ try{
+  await Promise.all([owner,peer].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
+  await Promise.all([owner.goto(url),peer.goto(url)]);
+  await own('Vellum').tap();
+  await button(peer,'Lark').click();
+  await Promise.all([owner,peer].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
+  await own('Journal').tap();
+  await own('Brass Visor · Open in Gear').tap();
+  await expect(own('Wear Brass Visor')).toBeVisible();
+  await expect(owner.locator('[data-earned-headwear=brass] .item-origin')).toContainText('Collector’s Gauge and Archive Chart');
+  await own('Wear Brass Visor').tap();
+  const slot=owner.locator('[data-bag-gear-slot=headwear]');
+  await expect(slot).toContainText('Brass Visor');
+  await expect(owner.locator('.bag-paper-doll [data-outfit-layer=headwear]')).toHaveAttribute('href','/art/headwear/brass.svg');
+  await owner.screenshot({path:info.outputPath('phone-brass-visor-gear.png')});
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Vellum’s outfit').click();
+  const look=peer.locator('.resident-outfit');
+  await expect(look).toContainText('Brass Visor');
+  await expect(look.locator('[data-outfit-layer=headwear]')).toHaveAttribute('href','/art/headwear/brass.svg');
+  await peer.screenshot({path:info.outputPath('desktop-nearby-brass-visor.png')});
+  await owner.reload();
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await own('Journal').tap();
+  await own('Brass Visor · Open in Gear').tap();
+  await own('Put visor away').tap();
+  await expect(look).not.toContainText('Brass Visor');
+  await expect(slot).not.toContainText('Brass Visor');
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

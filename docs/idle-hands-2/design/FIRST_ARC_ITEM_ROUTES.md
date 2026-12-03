@@ -35,12 +35,12 @@ This target covers 50 items across the first town and its expedition. **Base** m
 | Family | Base | Batch | Study | Total |
 | --- | --- | --- | --- | ---: |
 | Weapons | Sounding rod, Field bow, Breeze staff, Clearing blade | Gatekeeper’s Maul | Ditch-Keeper’s Pike, Hedgerow Repeater, Stormglass Caster | 8 |
-| Armor and offhand | Padded vest, Riveted vest | Wicket Buckler | Hedgehide Jerkin, Sluicekeeper’s Plate, Brass Visor | 6 |
+| Armor and offhand | Padded vest, Riveted vest | Wicket Buckler, Brass Visor | Hedgehide Jerkin, Sluicekeeper’s Plate | 6 |
 | Clothing | Clerk cap, Inkwood hood, Kerchief, Workshop coat | Rain Clerk’s Cape, Mosswalk Boots | Market shirt, Work trousers, Nella’s Catalog Apron, Copperwork Gloves | 10 |
 | Furnishings | Optimistic planter, Committee stool, Welcome-ish rug, Bright idea lamp, Useful crate, Shelf of intentions, Garden study easel, Unreasonably Official Letterbox, Brave teapot | Two-Person Bench, Damp-Boot Rack, Apothecary Cabinet | — | 12 |
 | Keepsakes | Neighborhood Naturalist, Qualified to point left, Wren’s alder swatch, Collector’s Overdue Gauge, Archive Waterline Chart, First Pressing print, Definitely Up to Code | Blue Enamel Dial | — | 8 |
 | Tools and supplies | Woodworking saw, Field lantern, Oatcake, Orchard snack | — | Seed Satchel, Field Dressing | 6 |
-| | 30 | 8 | 12 | **50** |
+| | 30 | 9 | 11 | **50** |
 
 Even this roster needs acquisition checks. A base item only contributes to breadth if a new resident can actually earn and use it. The release test should record the first source, what the item does, where it goes on the character or in the home, and one reason it remains worth owning later.
 
@@ -48,7 +48,7 @@ Even this roster needs acquisition checks. A base item only contributes to bread
 
 - **Early ordinary gear.** The locker remains a clear starting route for defense, reach and recovery. The proposed Market shirt and Work trousers have cheap basic patterns. A player can replace a garment without having to redo an expedition.
 - **Tailoring, smithing and carpentry.** Introduce a jerkin pattern through woodland work, then spend cloth and an outing material at the sewing table. It should favor mobile encounters and be cheap to service. A later Sluicekeeper’s Plate uses a learned forge pattern and stronger materials. Test that sustained contact rewards the plate while its repair bill preserves a reason to keep lighter armor.
-- **Quests and chests.** Give the Brass Visor a guaranteed expedition objective, with an original model visible to visitors. Put a useful discovery in the regular chest and an optional collection piece in the rematch pool. Keep the full source and any recovery rule visible through item inspection.
+- **Quests and chests.** The Brass Visor is an expedition collection reward for both confirmed keepsakes. Its open face stays visible to visitors. Put a useful discovery in the regular chest and an optional collection piece in the rematch pool. Keep the full source and any recovery rule visible through item inspection.
 - **House styles.** Plan a compact starter room, a workroom with wall space, and a larger home with yard choices. The bench makes a receiving nook, the rack marks a small entry, and the cabinet creates a collector’s corner. Test where each fits, how it reads to a visitor, and whether the owner can pack or move it easily. The orchard trellis is the next yard study after this indoor set.
 - **Drop variety after the first arc.** Add a weak-monster collectible once the regular encounter can support it. Start with one identifiable cosmetic drop, one useful consumable, and a rare recipe that a trade can turn into gear. Keep rare weapon power in a clear specialty and show its source beside the rarity name.
 

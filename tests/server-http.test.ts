@@ -1,9 +1,10 @@
+import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {SUPPLY_FAVOR_MS} from '../src/game/supply-favors.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {SURVEY_IDS,SURVEYS} from '../src/game/fieldwork.ts';
 import {STAKE_IDS,STAKE_STUDIES} from '../src/game/garden.ts';
 import {test} from 'node:test';
-import {createHmac} from 'node:crypto';
+import {createHmac,randomUUID} from 'node:crypto';
 import {request as httpRequest} from 'node:http';
 import {createWorkshop} from '../src/game/live-workshop.ts';
 import {mkdirSync,writeFileSync} from 'node:fs';
@@ -398,6 +399,42 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
    const paid=await postAction({action:'make',motif:'moth'});assert.equal(paid.result.ok,true);assert.equal(paid.result.snapshot.workshop.owned.letterbox,1);const replay=await(await post('command',paid.dto,a.cookie)).json();assert.equal(replay.replayed,true);assert.equal(replay.snapshot.workshop.carpentry.pine.carried,4);await new Promise(r=>setTimeout(r,25));assert.equal(events(),0,'Private deliveries and owned rental box do not broadcast.');assert.deepEqual((await snapshot(b.cookie)).commissionTown.styles,[]);
    assert.equal((await postAction({action:'publish',enabled:true})).result.ok,true);for(let i=0;i<100&&events()<1;i++)await new Promise(r=>setTimeout(r,2));assert.equal(events(),1);assert.deepEqual((await snapshot(b.cookie)).commissionTown.styles,[{ownerId:'aster',ownerName:'Aster',motif:'moth'}]);assert.equal((await postAction({action:'publish',enabled:false})).result.ok,true);for(let i=0;i<100&&events()<2;i++)await new Promise(r=>setTimeout(r,2));assert.equal(events(),2);assert.equal((await postAction({action:'style',motif:'sun'})).result.ok,true);await new Promise(r=>setTimeout(r,25));assert.equal(events(),2);assert.deepEqual((await snapshot(b.cookie)).commissionTown.styles,[]);
   }finally{controller.abort();await reader.cancel().catch(()=>{});await pump;}
+ });
+ await t.test('the Brass Visor requires both private expeditions and swaps headwear once',async()=>{
+  const owner=await login('aster'),guest=await login('bea');
+  const command=async(cookie:string,item:'brass'|null,id:string)=>{
+   const before=await snapshot(cookie);
+   const raw={id,expectedRevision:before.workshop.revision,kind:'wear-headwear',item};
+   const response=await post('command',raw,cookie);
+   assert.equal(response.status,200);
+   return {raw,result:await response.json()};
+  };
+  const stage=async(archive:boolean)=>{
+   const state={...freshLowerProgress(),revision:2,collectorCleared:true,collectorClaim:randomUUID(),
+    ...(archive?{crawlerCleared:true,archiveClaim:randomUUID()}:{}),
+   };
+   await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2) on conflict(player_id) do update set progress=excluded.progress',['aster',state]);
+  };
+  assert.equal((await command(owner.cookie,'brass','before-survey')).result.ok,false);
+  await stage(false);
+  assert.equal((await command(owner.cookie,'brass','one-find')).result.ok,false);
+  const before=(await snapshot(owner.cookie)).workshop;
+  await stage(true);
+  assert.equal((await snapshot(owner.cookie)).headwear.brassOwned,true);
+  assert.equal((await snapshot(guest.cookie)).headwear.brassOwned,undefined);
+  assert.equal((await command(guest.cookie,'brass','another-resident')).result.ok,false);
+  const fitted=await command(owner.cookie,'brass','fit-brass');
+  assert.ok(fitted.result.ok,fitted.result.message);
+  assert.equal(fitted.result.snapshot.headwear.worn,'brass');
+  const retry=await(await post('command',fitted.raw,owner.cookie)).json();
+  assert.ok(retry.replayed);
+  assert.deepEqual(retry.snapshot.workshop.owned,before.owned);
+  const after=await new TownStore(pool,{now:()=>clock}).snapshot('aster');
+  assert.equal(after.headwear?.worn,'brass');
+  const packed=await command(owner.cookie,null,'pack-brass');
+  assert.ok(packed.result.ok);
+  assert.equal(packed.result.snapshot.headwear.worn,null);
+  assert.equal(packed.result.snapshot.headwear.brassOwned,true);
  });
  await t.test('fresh service restart preserves identity, committed costs and deterministic retry receipts',async()=>{
   const a=await login();await move(a.cookie,{room:'square',position:{x:21,y:30}});const command={kind:'gather',resource:'scrap',id:'restart-receipt',expectedRevision:0};const grant=(await(await post('command',command,a.cookie)).json()).collection;assert.equal(grant.quantity,6);const before=await snapshot(a.cookie);await app.close();await start();const replay=await(await post('command',command,a.cookie)).json();assert.equal(replay.replayed,true);assert.deepEqual(replay.collection,grant);assert.deepEqual(replay.snapshot.workshop,before.workshop);assert.equal(replay.snapshot.playerId,'aster');

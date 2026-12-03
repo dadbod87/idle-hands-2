@@ -26,14 +26,14 @@ import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD,MOSSBANK_STOPS,MOSSBANK_TREES} from 
 import {FORGE_STOP,HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR} from '../game/pumpworks-room.ts';
 import {HOPPER_HEALTH,type PumpworksState} from '../game/pumpworks.ts';
 import {activeWave,waveRoom} from '../game/town-wave.ts';
-import {INKWOOD_HOOD,CLERK_CAP,type EarnedHeadwear} from '../game/earned-headwear.ts';
+import type {EarnedHeadwear} from '../game/earned-headwear.ts';
 import {glasshousePlantArt,type GlasshousePlant} from '../game/glasshouse-plants.ts';
 import {WINDOWSILL_ART} from '../game/home-windowsill.ts';
 import type {GlasshouseSnapshot} from '../game/glasshouse.ts';
 import type {RiverSurvey} from '../game/river-survey.ts';
 import { HOME_KEEPSAKES, HOME_DISPLAY_FRAMES, type HomeDisplaySlot, type HomeKeepsake } from '../game/home-keepsake.ts';
 import {LODGING_FOOTPRINT} from '../game/lodging.ts';
-import type {Headwear} from '../art/headwear.ts';
+import {isHeadwear,type Headwear} from '../art/headwear.ts';
 import{OUTING_STOPS,type OutingState}from'../game/outing.ts';
 import {homeInterior,homeInteriorPath} from '../game/home-identity.ts';
 import{yardAnchors,contractPlan,residentialFrame}from'../design/housing-contract.ts';
@@ -2045,7 +2045,7 @@ export class WorldScene extends Phaser.Scene {
       view.kerchief=this.drawKerchief(view.kerchief,validKerchief(peer.kerchief)?peer.kerchief:'none',
         view.motion.facing,px,py,peer.id,frame%7,peer.kerchiefTie==='wrap'?'wrap':'knot',peer.kerchiefGoldEdge===true);
       view.boots=this.paintBoots(peer.wornMosswalkBoots===true,view.boots,px,py,frame);
-      view.headwear=this.paintHeadwear(peer.headwear===INKWOOD_HOOD||peer.headwear===CLERK_CAP?peer.headwear:null,view.headwear,px,py,frame);
+      view.headwear=this.paintHeadwear(isHeadwear(peer.headwear)?peer.headwear:null,view.headwear,px,py,frame);
     }
     this.drawNearbySpeech(x,y);
     this.onFrame?.();

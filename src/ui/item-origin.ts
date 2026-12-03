@@ -20,6 +20,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'field:lantern':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
  'hat:inkwood':{quality:'uncommon',source:'Inkwood trail reward'},
  'hat:clerk':{quality:'uncommon',source:'Pine workshop reward'},
+ 'hat:brass':{quality:'rare',source:'Collector’s Gauge and Archive Chart'},
  coat:{quality:'uncommon',source:'Crafted at the sewing table'},
  'mosswalk-boots':{quality:'uncommon',source:'Both woodland repair routes'},
  'rain-cape':{quality:'uncommon',source:'Crafted at the sewing table'},

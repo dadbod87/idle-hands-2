@@ -8,7 +8,7 @@ const preview = document.querySelector('#walk');
 const status = document.querySelector('#motion');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const directions = ['south','north','east','west'];
-const names = {none:'Original look',clerk:'Clerk cap',inkwood:'Inkwood hood'};
+const names = {none:'Original look',clerk:'Clerk cap',inkwood:'Inkwood hood',brass:'Brass Visor'};
 const activities = {
  walk: {columns:28, rows:1, stride:7, frames:[1,2,3,4,5,6], interval:100},
  orchard: {columns:4, rows:4, stride:4, frames:[1,2,3], interval:155},

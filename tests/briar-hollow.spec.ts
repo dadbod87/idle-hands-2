@@ -148,6 +148,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await (await revealPlace(owner,'[data-destination=workshop]')).tap();
   await press(owner,'Enter workshop',true);
   await expect.poll(async()=>(await feet(owner))?.room).toBe('workshop');
+  await expect(button(owner,'Enter town square')).toBeEnabled();
   await owner.evaluate(()=>Reflect.deleteProperty(document,'hidden'));
   await owner.reload();
   await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');

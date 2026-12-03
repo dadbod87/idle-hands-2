@@ -564,6 +564,17 @@ test('bag artwork: direct mouse and touch drag, safe cancel, inspection and pers
     await page.mouse.move(x,y);
     await page.mouse.down();
     await page.mouse.move(toX,toY,{steps:6});
+    await expect(page.locator('.bag-drag-ghost')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.bag-drag-ghost')).toHaveCount(0);
+    await expect(page.getByRole('dialog',{name:'Bag',exact:true})).toBeVisible();
+    await expect(stack(page,'stool')).not.toHaveAttribute('data-bag-drop-over','');
+    await page.mouse.up();
+    expect(await order()).toEqual(before);
+    await expect(source).toHaveAttribute('aria-expanded','false');
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(toX,toY,{steps:6});
     await page.mouse.up();
    }else if(browserName==='chromium'){
     const cdp=await context.newCDPSession(page);
@@ -573,6 +584,14 @@ test('bag artwork: direct mouse and touch drag, safe cancel, inspection and pers
     await expect(stack(page,'stool')).toHaveAttribute('data-bag-drop-over','');
     await expect(page.locator('.bag-drag-cue')).toHaveText('Drop to swap');
     await page.screenshot({path:info.outputPath('phone-item-in-hand.png')});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+    await expect(page.locator('.bag-drag-ghost')).toHaveCount(0);
+    await expect(page.getByRole('dialog',{name:'Bag',exact:true})).toBeVisible();
+    await expect(stack(page,'stool')).not.toHaveAttribute('data-bag-drop-over','');
+    expect(await order()).toEqual(before);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(x,y)]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(toX,toY)]});
+    await expect(stack(page,'stool')).toHaveAttribute('data-bag-drop-over','');
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    }else{
     // WebKit still verifies the phone tap inspection path above and its native mouse path on desktop.

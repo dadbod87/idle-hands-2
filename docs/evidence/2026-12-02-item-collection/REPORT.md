@@ -39,6 +39,7 @@
 | Packed Gear filter | `65aacb1` | Chrome and 320px WebKit measured the control at 46px and 51px respectively. Component fixtures switched views, kept equipped items visible, and made no stored changes. The [native playtest branch](https://github.com/dadbod87/idle-hands-2/tree/review/packed-gear-filters) reuses the approved resident roster and is queued for a separate focused run. |
 | Encounter-calibrated armor study | `0a5609c` | The two sampled raw damage values match the current Filter mite and Collector. Proposed wear and protection were compared without movement, healing or ward. |
 | Ditch-Keeper’s Pike drill | `18977a1` | Three rules checks. Chrome keyboard and 320px WebKit touch at 200% text tested stepping clear and striking from the reach band. This stays a design study. |
+| Hedgehide Jerkin | `4f91971` | Standalone moving fit on four residents and 28 poses. Chrome keyboard and 320-pixel WebKit touch at 200% text passed. Two isolated order and repair tests passed. Game connection remains pending. |
 | First-arc roster | `f597086` | Spells out 50 choices by family and source, with 30 references to earlier practice routes, 6 integration candidates, and 14 studies. |
 
 ## What a player can review
@@ -84,6 +85,21 @@ The shared desktop and phone-size captures used a disposable local database with
 The [expanded item review candidate](https://github.com/dadbod87/idle-hands-2/tree/fix/collection-asset-registration) includes the latest 50-item roster with nine batch additions. It gives the Brass Visor to residents who earned the Collector’s Gauge and Archive Chart and reuses the existing one-headwear-slot rule. The [later loot-route design](https://github.com/dadbod87/idle-hands-2/blob/design/furnished-homes/docs/idle-hands-2/design/FIRST_ARC_ITEM_ROUTES.md#a-drop-worth-following) proposes a monster clue that leads to a physical cache and a crafting pattern, inspired by the 1999 treasure map published notes.
 
 [Cabinet in the workshop](desktop-apothecary-cabinet.png) · [Brass Visor shown to a visitor](desktop-nearby-brass-visor.png) · [Brass Visor in phone Gear](phone-brass-visor-gear.png) · [Layered casual clothing study](casual-clothing-study-desktop.png) · [Pike drill at 200% phone text](pike-drill-phone-webkit.png) · [Packed clothing filter](packed-clothing-filter-webkit.png)
+
+## Acquisition audit
+
+The expanded candidate contains a route for 39 roster entries. Five of those are granted starter furnishings, and four weapons come from the same survey locker. There are 11 further item designs. This source audit checks how each family is represented. End-to-end pacing across all 50 still needs a fresh playthrough.
+
+| Family | Routes to verify during a new-resident playthrough | Gap to prioritize |
+| --- | --- | --- |
+| Weapons | The locker issues the rod, lends the bow and staff, and lends the blade after the first report. The dry-side forge adds the maul after that report and the riveted vest. | Put the next specialty outside the locker route. A craft that spans smithing and woodworking opens a second source. |
+| Armor and offhand | The locker lends the padded vest. The forge makes the riveted vest and teaches the buckler. Earning the Archive Chart and Collector Gauge entitles the resident to the cosmetic Brass Visor. | The jerkin provides a lighter option from woodland work and sewing. Preserve the value of the earlier vest. |
+| Clothing | Record a finished easel with Nella for the Clerk cap, discover three places in Inkwood for the hood, and complete both woodland repairs for the boots. The sewing table provides the kerchief, Workshop coat and cape. | Add approachable base layers before expanding rarities. A resident should be able to choose a shirt and trousers before the later woodland and sewing rewards. |
+| Furnishings | Start with a stool, rug, lamp, crate and shelf. Make the planter and later bench recipes. Get the easel from pine carpentry, the letterbox from its commission, and the teapot from café tastings. | The indoor room can already build a distinct look. A yard quest and trellis would give outdoor decorating an acquisition route. |
+| Keepsakes | Sketchbook, woodland repair, Wren's survey, Cider court printing, and tailoring each contribute a story reward. Two first-clear chests and the Collector rematch dial cover expedition collection. | Give a weaker encounter a clue that can start its own optional trail. Keep mandatory strength progression deterministic. |
+| Tools and consumables | Nella teaches the saw, the forge makes the Inspection lantern after the brass plate, and the survey locker packs the oatcake. Two picked apples pack into one orchard snack. | Introduce a field dressing or gardening tool before expanding the number of currencies or Bag categories. |
+
+The [moving jerkin study](https://github.com/dadbod87/idle-hands-2/tree/design/hedgehide-jerkin-art) tests shape and wear separately. The suggested sewing order takes 45 minutes and uses one Scrap and two Supplies. Its mends use one Supply and lower the condition ceiling. These are proposed values pending live-path wear and repair playtesting. [Desktop fitting study](jerkin-motion-desktop.png) · [320-pixel WebKit fitting study](jerkin-motion-phone.png)
 
 ## Evidence boundaries
 

@@ -102,3 +102,23 @@ test('invalid practice actions and a failed victory save keep the current attemp
  assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),end+2050,rush.encounter),false);
  assert.equal((await submit('a',feet(HOLLOW_START),end+2100,intent)).ok,false);
 });
+
+test('a defeated resident can recover at the post without automatically spending an oatcake',async()=>{
+ const practice=new BriarHollowPractice();
+ let view=drawRush(practice);
+ const encounter=view.encounter,stationary=feet(view.field.player);
+ for(let count=0;count<3;count++){
+  assert.equal(view.field.foe.phase,'warning');
+  view=practice.snapshot('a',stationary,view.field.foe.until)!;
+  assert.equal(view.field.health,4-count*2);
+  assert.equal(view.field.snack,true);
+  if(view.field.health>0)view=practice.snapshot('a',stationary,view.field.foe.until)!;
+ }
+ const post=feet(BRIAR_PRACTICE_POST.point);
+ const reset=await practice.submit('a',post,view.serverAt+100,{id:randomUUID(),encounter,action:'restart'},
+  async()=>assert.fail('Defeat and restart must not record a victory.'));
+ assert.equal(reset.ok,true);
+ assert.equal(reset.view?.field.health,6);
+ assert.equal(reset.view?.field.snack,true);
+ assert.equal(reset.view?.field.foe.phase,'patrol');
+});

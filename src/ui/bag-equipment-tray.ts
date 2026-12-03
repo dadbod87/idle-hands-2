@@ -139,6 +139,7 @@ export class BagEquipmentTray {
     card.dataset.bagItem?'tool:'+card.dataset.bagItem:
     card.hasAttribute('data-mosswalk-gear')?'mosswalk-boots':
     card.hasAttribute('data-rain-cape-bag')?'rain-cape':
+    card.hasAttribute('data-catalog-apron-bag')?'catalog-apron':
     card.hasAttribute('data-workshop-coat-bag')?'coat':
     card.hasAttribute('data-market-shirt-bag')?'market-shirt':
     card.hasAttribute('data-work-trousers-bag')?'work-trousers':
@@ -217,7 +218,8 @@ export class BagEquipmentTray {
     if(this.reorder||bag.hasAttribute('data-bag-gear-blocked')||!control||control.disabled||control.hidden||card.hidden)return null;
     const element=worn&&destination&&this.packed.contains(destination)?this.packed:
      slot&&!worn&&destination?.closest('[data-bag-gear-slot="'+slot+'"]')===this.slots.get(slot)?this.slots.get(slot):null;
-    return element?{element,hint:worn?'Drop to pack':'Drop to equip',accept:()=>{
+    const replaced=slot==='coat'&&!worn?this.currentMatch(item)?.title.textContent:null;
+    return element?{element,hint:replaced?'Replace '+replaced:worn?'Drop to pack':'Drop to equip',accept:()=>{
      control.click();
      this.inspect(item,false);
     }}:null;

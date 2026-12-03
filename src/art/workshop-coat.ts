@@ -24,3 +24,23 @@ export const WORKSHOP_COAT_SHAPES:Record<Facing,CoatShape>={
  west:{cloth:mirror(east.cloth),lapel:mirror(east.lapel),seams:east.seams.map(mirror)},
 };
 export const WORKSHOP_COAT_INK=0x343c35;
+
+const apronFront:CoatShape={
+ cloth:points([[24,45],[27,44],[27,34],[37,34],[37,44],[40,45],[41,62],[23,62]]),
+ lapel:points([[27,49],[37,49],[36,56],[28,56]]),
+ seams:[points([[25,45],[39,45]]),points([[32,50],[32,56]]),points([[34,47],[34,51]]),points([[26,59],[38,59]])],
+};
+const apronSide:CoatShape={
+ cloth:points([[27,44],[34,43],[34,35],[39,36],[38,45],[40,61],[29,62],[29,51],[24,49],[24,46]]),
+ lapel:points([[33,49],[38,49],[38,55],[33,56]]),
+ seams:[points([[28,45],[38,45]]),points([[31,59],[39,58]])],
+};
+const apronBack:CoatShape={
+ cloth:points([[20,44],[26,44],[26,33],[28,33],[34,44],[38,44],[38,33],[40,33],[40,44],[44,45],[44,50],[20,50]]),
+ lapel:points([[30,44],[36,44],[36,50],[30,50]]),
+ seams:[points([[21,47],[29,47]]),points([[37,47],[43,47]])],
+};
+export const CATALOG_APRON_SHAPES:Record<Facing,CoatShape>={
+ south:apronFront,north:apronBack,east:apronSide,
+ west:{cloth:mirror(apronSide.cloth),lapel:mirror(apronSide.lapel),seams:apronSide.seams.map(mirror)},
+};

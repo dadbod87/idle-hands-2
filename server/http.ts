@@ -10,7 +10,8 @@ import {isJerkinAction} from '../src/game/hedgehide-jerkin.ts';
 import {wornMarketShirt,type MarketShirtDye} from '../src/game/market-shirt.ts';
 import {wornRainCape,type CapeColor} from '../src/game/rain-cape.ts';
 import {CollectorDialStore} from './collector-dial-store.ts';
-import {wornWorkshopCoat,type WorkshopCoatDye} from '../src/game/workshop-coat.ts';
+import type {WorkshopOuterwear} from '../src/game/workshop-coat.ts';
+import {wornWorkshopOuterwear} from '../src/game/tailoring.ts';
 import {MOSSBANK_VALLEY_ROAD} from '../src/game/hidden-valley-room.ts';
 import {isTrainingAction} from '../src/game/adventurer-attributes.ts';
 import {LowerWorksOuting, LowerWorksDenied} from './lower-pumpworks-outing.ts';
@@ -76,7 +77,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    if(plot.windowsillStriped!==undefined)delete plot.windowsillStriped;
   }
  }
- type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
+ type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;workshopCoat?:WorkshopOuterwear;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
  const residents=new Map<string,Resident>();
  const residentLoads=new Map<string,Promise<Resident>>();
  type Connection={id:string;res:ServerResponse;stream:BoundedStream};
@@ -114,7 +115,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    pending=Promise.all([store.snapshot(id),fieldStore.readOutfitState(id)]).then(([snapshot,fieldState])=>{
     cacheHomes(snapshot);
     const entry:Resident={value:snapshot.position,at:now(),credit:1,headwear:snapshot.headwear?.worn??null,
-     kerchief:snapshot.tailoring?.worn??'none',kerchiefTie:snapshot.tailoring?.tie??'knot',kerchiefGoldEdge:snapshot.tailoring?.goldEdge===true,workshopCoat:wornWorkshopCoat(snapshot.tailoring?.coat),rainCape:wornRainCape(snapshot.tailoring?.cape),marketShirt:wornMarketShirt(snapshot.tailoring?.shirt),workTrousers:wornTrousers(snapshot.tailoring?.trousers),copperworkGloves:wornGloves(snapshot.tailoring?.gloves),wornMosswalkBoots:snapshot.mosswalkBoots?.worn?true:undefined,wornWaterlinePin:waterlinePin(snapshot.riverSurvey).worn?true:undefined};
+     kerchief:snapshot.tailoring?.worn??'none',kerchiefTie:snapshot.tailoring?.tie??'knot',kerchiefGoldEdge:snapshot.tailoring?.goldEdge===true,workshopCoat:wornWorkshopOuterwear(snapshot.tailoring),rainCape:wornRainCape(snapshot.tailoring?.cape),marketShirt:wornMarketShirt(snapshot.tailoring?.shirt),workTrousers:wornTrousers(snapshot.tailoring?.trousers),copperworkGloves:wornGloves(snapshot.tailoring?.gloves),wornMosswalkBoots:snapshot.mosswalkBoots?.worn?true:undefined,wornWaterlinePin:waterlinePin(snapshot.riverSurvey).worn?true:undefined};
     if(fieldState)publishFieldOutfit(entry,fieldState);
     residents.set(id,entry);
     return entry;
@@ -572,7 +573,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     metrics.commands++;const result=await store.execute(id,command,current.value);cacheHomes(result.snapshot);const worn=result.snapshot.headwear?.worn??null;if(current.headwear!==worn){current.headwear=worn;dirty=true;}const cloth=result.snapshot.tailoring?.worn??'none';
     const tie=cloth==='none'?'knot':result.snapshot.tailoring?.tie??'knot';
     const goldEdge=cloth!=='none'&&result.snapshot.tailoring?.goldEdge===true;
-    const coat=wornWorkshopCoat(result.snapshot.tailoring?.coat);
+    const coat=wornWorkshopOuterwear(result.snapshot.tailoring);
     if(current.workshopCoat!==coat){current.workshopCoat=coat;dirty=true;}
     const cape=wornRainCape(result.snapshot.tailoring?.cape);
     if(current.rainCape!==cape){current.rainCape=cape;dirty=true;}

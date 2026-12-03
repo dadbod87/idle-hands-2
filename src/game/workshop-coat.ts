@@ -24,3 +24,10 @@ export function wornWorkshopCoat(coat:WorkshopCoat|undefined){
 export function validWorkshopCoatDye(value:unknown):value is WorkshopCoatDye{
  return (WORKSHOP_COAT_DYES as readonly unknown[]).includes(value);
 }
+
+export type WorkshopOuterwear=WorkshopCoatDye|'catalog-apron';
+export const CATALOG_APRON_PALETTE={label:'Honey canvas',cloth:0xd9aa63,lapel:0xc8794a,seam:0x69513b};
+
+export function validWorkshopOuterwear(value:unknown):value is WorkshopOuterwear{
+ return value==='catalog-apron'||validWorkshopCoatDye(value);
+}

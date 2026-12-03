@@ -6,8 +6,8 @@ import {WATERLINE_PIN_ART} from '../game/waterline-pin.ts';
 import {shirtSheet,type MarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_SHEET} from '../game/mosswalk-boots.ts';
 import type {CapeColor} from '../game/rain-cape.ts';
-import {WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
-import {WORKSHOP_COAT_PALETTES,type WorkshopCoatDye} from '../game/workshop-coat.ts';
+import {CATALOG_APRON_SHAPES,WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
+import {CATALOG_APRON_PALETTE,WORKSHOP_COAT_PALETTES,type WorkshopOuterwear} from '../game/workshop-coat.ts';
 import {residentArt} from '../art/variety.ts';
 import type {Headwear} from '../art/headwear.ts';
 import {KERCHIEF_RIG_WIDTH,KERCHIEF_INK,KERCHIEF_OUTLINES,KERCHIEF_TRIM,KERCHIEF_GOLD_TRIM} from '../art/field-kerchief.ts';
@@ -160,8 +160,12 @@ export function kerchiefPreview(look?:OutfitLook){
  }
  return {
   element:preview,
-  paint(color:FieldKerchief,armor:FieldArmor|null=null,tie:KerchiefTie='knot',finish:VestFinish='original',goldEdge=false,coat?:WorkshopCoatDye,cape?:CapeColor,boots=false){
-   if(coat){drawCoatShape(coatLayer,coat);preview.insertBefore(coatLayer,vest);}
+  paint(color:FieldKerchief,armor:FieldArmor|null=null,tie:KerchiefTie='knot',finish:VestFinish='original',goldEdge=false,coat?:WorkshopOuterwear,cape?:CapeColor,boots=false){
+   if(coat){
+    drawCoatShape(coatLayer,coat);
+    coatLayer.dataset.outfitLayer=coat==='catalog-apron'?'catalog-apron':'workshop-coat';
+    preview.insertBefore(coatLayer,coat==='catalog-apron'?clothes:vest);
+   }
    else coatLayer.remove();
    if(cape&&rig){
     capeBack.paint(cape);
@@ -183,7 +187,7 @@ export function kerchiefPreview(look?:OutfitLook){
    paintClothes(wearing?KERCHIEF_COLORS[color].fill:null,tie,goldEdge);
    preview.dataset.tie=tie;
    preview.toggleAttribute('data-gold-edge',wearing&&goldEdge);
-   preview.setAttribute('aria-label',wearing?KERCHIEF_COLORS[color].label+' kerchief preview'+(goldEdge?' with gold edge':''):(coat?WORKSHOP_COAT_PALETTES[coat].label+' workshop coat':'No kerchief'));
+   preview.setAttribute('aria-label',wearing?KERCHIEF_COLORS[color].label+' kerchief preview'+(goldEdge?' with gold edge':''):(coat==='catalog-apron'?'Catalog Apron':coat?WORKSHOP_COAT_PALETTES[coat].label+' workshop coat':'No kerchief'));
   },
  };
 }
@@ -209,8 +213,10 @@ export function kerchiefDyePicker(color:FieldKerchief,worn:boolean,initialTie:Ke
  return {row,select,style,wearLabel,wear,tie:()=>KERCHIEF_TIES.find(tie=>tie===style.value)??'knot',dye:()=>KERCHIEF_DYES.find(dye=>dye===select.value)};
 }
 
-function drawCoatShape(parent:SVGElement,dye:WorkshopCoatDye){
- const palette=WORKSHOP_COAT_PALETTES[dye],shape=WORKSHOP_COAT_SHAPES.south;
+function drawCoatShape(parent:SVGElement,dye:WorkshopOuterwear){
+ const apron=dye==='catalog-apron';
+ const palette=apron?CATALOG_APRON_PALETTE:WORKSHOP_COAT_PALETTES[dye];
+ const shape=(apron?CATALOG_APRON_SHAPES:WORKSHOP_COAT_SHAPES).south;
  const part=(tag:'polygon'|'polyline',vertices:Point[],fill:string,stroke:number,width:string)=>{
   const item=document.createElementNS(svgNS,tag);
   item.setAttribute('points',vertices.map(({x,y})=>x+','+y).join(' '));
@@ -225,7 +231,7 @@ function drawCoatShape(parent:SVGElement,dye:WorkshopCoatDye){
   ...shape.seams.map(seam=>part('polyline',seam,'none',palette.seam,'1.2')));
 }
 
-export function workshopCoatIcon(dye:WorkshopCoatDye){
+export function workshopCoatIcon(dye:WorkshopOuterwear){
  const icon=document.createElementNS(svgNS,'svg');
  icon.setAttribute('viewBox','13 26 38 42');
  icon.setAttribute('aria-hidden','true');

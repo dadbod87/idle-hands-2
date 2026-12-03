@@ -13,8 +13,8 @@ import {BUCKLER_ART} from '../game/wicket-buckler.ts';
 import {validCapeColor,type CapeColor} from '../game/rain-cape.ts';
 import {constructionPhaseLabel} from '../ui/housing-construction-view.ts';
 import {regionalGroundArt} from '../art/regional-water.ts';
-import {WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
-import {WORKSHOP_COAT_PALETTES,validWorkshopCoatDye,type WorkshopCoatDye} from '../game/workshop-coat.ts';
+import {CATALOG_APRON_SHAPES,WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
+import {CATALOG_APRON_PALETTE,WORKSHOP_COAT_PALETTES,validWorkshopOuterwear,type WorkshopOuterwear} from '../game/workshop-coat.ts';
 import type {NearbyMessage} from '../game/nearby-chat.ts';
 import {LowerWorksArt} from './LowerWorksArt.ts';
 import {DEPTHS_HATCH, isFieldRoute, isLowerRoom} from '../game/lower-pumpworks-room.ts';
@@ -267,7 +267,7 @@ export class WorldScene extends Phaser.Scene {
   private ambientEnabled=false;
   private gestureOffset=0;
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
+  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopOuterwear;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
   private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image;gloves?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
@@ -853,7 +853,7 @@ export class WorldScene extends Phaser.Scene {
   private fieldKerchief?:ClothLayer;
   private peerLocalKerchief?:ClothLayer;
   private localWorkshopCoat?:ClothLayer;
-  workshopCoat?:WorkshopCoatDye;
+  workshopCoat?:WorkshopOuterwear;
   rainCape?:CapeColor;
   private localRainCape?:CapeLayers;
   private localBuckler?:Phaser.GameObjects.Image;
@@ -922,7 +922,7 @@ export class WorldScene extends Phaser.Scene {
     if(!image.visible)image.setVisible(true);
     return image;
   }
-  private drawWorkshopCoat(layer:ClothLayer|undefined,dye:WorkshopCoatDye|undefined,facing:Facing,x:number,y:number,rig:string,frame:number){
+  private drawWorkshopCoat(layer:ClothLayer|undefined,dye:WorkshopOuterwear|undefined,facing:Facing,x:number,y:number,rig:string,frame:number){
     if(!dye){
       if(layer?.ink.visible)layer.ink.setVisible(false);
       return layer;
@@ -932,7 +932,9 @@ export class WorldScene extends Phaser.Scene {
     const key=facing+':'+dye;
     if(key!==view.key){
       view.key=key;
-      const shape=WORKSHOP_COAT_SHAPES[facing],palette=WORKSHOP_COAT_PALETTES[dye];
+      const apron=dye==='catalog-apron';
+      const shape=(apron?CATALOG_APRON_SHAPES:WORKSHOP_COAT_SHAPES)[facing];
+      const palette=apron?CATALOG_APRON_PALETTE:WORKSHOP_COAT_PALETTES[dye];
       const vector=({x,y}:Point)=>new Phaser.Math.Vector2(x,y);
       const cloth=shape.cloth.map(vector);
       ink.clear();
@@ -946,7 +948,8 @@ export class WorldScene extends Phaser.Scene {
     const bob=frame>0?.8*Math.abs(Math.sin((frame-1)*Math.PI/3)):0;
     const left=x-32*sx,top=y-(72+bob)*sy;
     if(ink.x!==left||ink.y!==top)ink.setPosition(left,top);
-    if(ink.depth!==y+.25)ink.setDepth(y+.25);
+    const depth=y+(dye==='catalog-apron'?.58:.25);
+    if(ink.depth!==depth)ink.setDepth(depth);
     if(ink.scaleX!==sx||ink.scaleY!==sy)ink.setScale(sx,sy);
     return view;
   }
@@ -2265,7 +2268,7 @@ export class WorldScene extends Phaser.Scene {
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df');
       view.shirt=this.paintMarketShirt(validMarketShirtDye(peer.marketShirt)?peer.marketShirt:undefined,view.shirt,px,py,view.motion.facing,peer.id,frame%7);
-      view.coat=this.drawWorkshopCoat(view.coat,validWorkshopCoatDye(peer.workshopCoat)?peer.workshopCoat:undefined,
+      view.coat=this.drawWorkshopCoat(view.coat,validWorkshopOuterwear(peer.workshopCoat)?peer.workshopCoat:undefined,
         view.motion.facing,px,py,peer.id,frame%7);
       view.cape=this.drawRainCape(view.cape,validCapeColor(peer.rainCape)?peer.rainCape:undefined,
         view.motion.facing,px,py,peer.id,frame%7);

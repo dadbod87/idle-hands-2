@@ -2,13 +2,13 @@ import type {CapeColor} from '../game/rain-cape.ts';
 import type {TrainingAllocation} from '../game/adventurer-attributes.ts';
 import type {FieldArmor,FieldKerchief,KerchiefTie,VestFinish} from '../game/field-appearance.ts';
 import type {FieldWeapon} from '../game/field-weapons.ts';
-import type {WorkshopCoatDye} from '../game/workshop-coat.ts';
+import type {WorkshopOuterwear} from '../game/workshop-coat.ts';
 import {appendOutfitGear,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import './bag-paper-doll.css';
 
 export type PaperDollView={
   look:OutfitLook;
-  coat?:WorkshopCoatDye;
+  coat?:WorkshopOuterwear;
   cape?:CapeColor;
   boots?:boolean;
   pin?:boolean;

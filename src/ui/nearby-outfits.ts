@@ -7,11 +7,12 @@ import {MARKET_SHIRT_NAME,MARKET_SHIRT_COLORS,validMarketShirtDye} from '../game
 import {MOSSWALK_BOOTS} from '../game/mosswalk-boots.ts';
 import {BUCKLER_ART,BUCKLER_NAME} from '../game/wicket-buckler.ts';
 import {CAPE_PALETTES,validCapeColor} from '../game/rain-cape.ts';
-import {WORKSHOP_COAT_PALETTES,validWorkshopCoatDye} from '../game/workshop-coat.ts';
+import {WORKSHOP_COAT_PALETTES,validWorkshopOuterwear} from '../game/workshop-coat.ts';
 import {headwearName,isHeadwear} from '../art/headwear.ts';
 import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,OUTFIT_INSPECTION_RADIUS,validKerchief,validWornArmor} from '../game/field-appearance.ts';
 import {FIELD_WEAPONS,isFieldWeapon} from '../game/field-weapons.ts';
 import type {Point} from '../game/world.ts';
+import {APRON_NAME} from '../game/catalog-apron.ts';
 import {appendOutfitGear,kerchiefPreview,rainCapeIcon,workshopCoatIcon} from './kerchief-preview.ts';
 import type {MapResident} from './town-map.ts';
 import './nearby-outfits.css';
@@ -24,7 +25,7 @@ export function nearbyOutfits(
   &&(!room.startsWith('home')||!!scope.homePlotId&&peer.homePlotId===scope.homePlotId)
   &&(room!=='neighborhood'||!!scope.districtId&&peer.districtId===scope.districtId)
   &&Math.hypot(peer.position?.x-feet.x,peer.position?.y-feet.y)<=OUTFIT_INSPECTION_RADIUS
-  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||peer.wornMosswalkBoots===true||peer.wornWaterlinePin===true||validCapeColor(peer.rainCape)||validMarketShirtDye(peer.marketShirt)||validTrousersDye(peer.workTrousers)||validGloveDye(peer.copperworkGloves)||validWorkshopCoatDye(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
+  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||peer.wornMosswalkBoots===true||peer.wornWaterlinePin===true||validCapeColor(peer.rainCape)||validMarketShirtDye(peer.marketShirt)||validTrousersDye(peer.workTrousers)||validGloveDye(peer.copperworkGloves)||validWorkshopOuterwear(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
 }
 
 export function nearbyOutfitList(room:string,position:Point,scope:OutfitScope,inspect:(id:string)=>void){
@@ -71,7 +72,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   const color=validKerchief(peer?.kerchief)?peer.kerchief:'none';
   const tie=peer?.kerchiefTie==='wrap'?'wrap':'knot';
   const vest=validWornArmor(peer?.wornArmor)?peer.wornArmor:null;
-  const coat=validWorkshopCoatDye(peer?.workshopCoat)?peer.workshopCoat:undefined;
+  const coat=validWorkshopOuterwear(peer?.workshopCoat)?peer.workshopCoat:undefined;
   const cape=validCapeColor(peer?.rainCape)?peer.rainCape:undefined;
   const marketShirt=validMarketShirtDye(peer?.marketShirt)?peer.marketShirt:undefined;
   const workTrousers=validTrousersDye(peer?.workTrousers)?peer.workTrousers:undefined;
@@ -96,7 +97,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   if(coat){
    const item=document.createElement('li');
    item.className='resident-coat-detail';
-   item.append(workshopCoatIcon(coat),'Workshop coat · '+WORKSHOP_COAT_PALETTES[coat].label);
+   item.append(workshopCoatIcon(coat),coat==='catalog-apron'?APRON_NAME:'Workshop coat · '+WORKSHOP_COAT_PALETTES[coat].label);
    itemList.append(item);
   }
   if(cape){

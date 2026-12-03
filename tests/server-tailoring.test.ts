@@ -1,3 +1,6 @@
+import {APRON_COST,APRON_MS} from '../src/game/catalog-apron.ts';
+import {BOOT_RACK_ID,BOOT_RACK_RECIPE} from '../src/game/bench-furnishings.ts';
+import {BENCH_ID,BENCH_RECIPE} from '../src/game/two-person-bench.ts';
 import {GLOVES_COST,GLOVES_MS,wornGloves} from '../src/game/copperwork-gloves.ts';
 import {TROUSERS_MS,wornTrousers} from '../src/game/work-trousers.ts';
 import assert from 'node:assert/strict';
@@ -14,7 +17,7 @@ import {WARD_PREVENTION} from '../src/game/adventurer-attributes.ts';
 import {JERKIN_ORDER_MS} from '../src/game/hedgehide-jerkin.ts';
 import type {SharedFieldAction} from '../src/game/shared-field.ts';
 import {tailoringFromRow} from '../server/tailoring.ts';
-import {EDGING_COST,NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_TABLE,TAILOR_MS,tailoringRank,type TailoringAction} from '../src/game/tailoring.ts';
+import {EDGING_COST,NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_TABLE,TAILOR_MS,tailoringRank,wornWorkshopOuterwear,type TailoringAction} from '../src/game/tailoring.ts';
 
 import {WORKSHOP_COAT_COST,WORKSHOP_COAT_MS} from '../src/game/workshop-coat.ts';
 import {RAIN_CAPE_COST,RAIN_CAPE_MS,wornRainCape} from '../src/game/rain-cape.ts';
@@ -673,6 +676,92 @@ test('Copperwork Gloves require confirmed gold edging and survive collection, dy
   assert.deepEqual(packed.snapshot.workshop.job,job);
  }finally{
   await pool.query('delete from ih2.players where id=any($1)',[[id,other]]);
+  await pool.end();
+ }
+});
+
+test('Catalog Apron requires two distinct crafts and swaps with a coat without losing either item',{skip:!target,timeout:15_000},async()=>{
+ const pool=database(target);
+ const resident='catalog-apron-crafter',guest='catalog-apron-guest';
+ let now=Date.UTC(2026,11,3,20);
+ const store=new TownStore(pool,{now:()=>now});
+ const table={room:'workshop',position:SEWING_TABLE.point} as const;
+ const bench={room:'workshop',position:{x:5,y:5}} as const;
+ const street={room:'square',position:{x:24,y:25}} as const;
+ const sewing=(action:TailoringAction,expectedRevision:number,expectedPlayerId=resident)=>
+  ({kind:'tailoring',id:randomUUID(),action,expectedRevision,expectedPlayerId});
+ async function doSew(action:TailoringAction,place:typeof table|typeof street=table){
+  const {workshop}=await store.snapshot(resident);
+  return store.execute(resident,sewing(action,workshop.revision),place);
+ }
+ async function craft(kind:string,args:Record<string,unknown>={}){
+  const {workshop}=await store.snapshot(resident);
+  const result=await store.execute(resident,{kind,id:randomUUID(),expectedRevision:workshop.revision,...args},bench);
+  assert.ok(result.ok,result.message);
+ }
+ try{
+  await migrate(pool);
+  const original=await store.ensurePlayer(resident);
+  await store.ensurePlayer(guest);
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[resident,{
+   ...original.workshop,inventory:{scrap:8,timber:13,supplies:15},
+  }]);
+  await craft('craft',{recipe:'planter'});
+  now+=5000;
+  await craft('claim');
+  await craft('place',{prop:'planter',slot:'south-west'});
+  for(const [start,ready,collect] of [
+   ['start',TAILOR_MS,'collect'],['start-edging',FINISHING_MS,'collect-edging'],
+   ['start-hanging',NOTICE_HANGING_MS,'collect-hanging'],['start-coat',WORKSHOP_COAT_MS,'collect-coat'],
+  ] as const){
+   assert.ok((await doSew({kind:start})).ok);
+   now+=ready;
+   assert.ok((await doSew({kind:collect})).ok);
+  }
+  const wearCoat={kind:'style-coat',dye:'oxide',wear:true} as const;
+  assert.ok((await doSew(wearCoat,street)).ok);
+  for(const [recipe,duration] of [[BOOT_RACK_ID,BOOT_RACK_RECIPE.durationMs],[BENCH_ID,BENCH_RECIPE.durationMs]] as const){
+   const denied=await doSew({kind:'start-apron'});
+   assert.equal(denied.message,'Craft two different furnishings after your first planter.');
+   await craft('craft',{recipe});
+   now+=duration;
+   await craft('claim');
+  }
+  await craft('craft',{recipe:'bridge-kit'});
+  const before=await store.snapshot(resident);
+  const start=sewing({kind:'start-apron'},before.workshop.revision);
+  assert.equal((await store.execute(resident,sewing({kind:'start-apron'},before.workshop.revision,guest),table)).ok,false);
+  assert.equal((await store.execute(resident,sewing({kind:'start-apron'},before.workshop.revision),street)).ok,false);
+  const paid=await Promise.all([store.execute(resident,start,table),store.execute(resident,start,table)]);
+  assert.ok(paid.every(result=>result.ok));
+  assert.equal(paid.filter(result=>result.replayed).length,1);
+  const pending=await store.snapshot(resident);
+  assert.equal(pending.workshop.inventory.supplies,before.workshop.inventory.supplies-APRON_COST);
+  assert.equal(pending.tailoring?.apron?.readyAt,now+APRON_MS);
+  assert.deepEqual(pending.workshop.job,before.workshop.job);
+  assert.equal((await doSew({kind:'start-shirt'})).ok,false);
+  now+=APRON_MS-1;
+  assert.equal((await doSew({kind:'collect-apron'})).ok,false);
+  assert.equal((await doSew({kind:'wear-apron',wear:true},street)).ok,false);
+  now++;
+  assert.equal((await doSew({kind:'collect-apron'},street)).ok,false);
+  const collected=await doSew({kind:'collect-apron'});
+  assert.ok(collected.ok,collected.message);
+  assert.equal(collected.snapshot.tailoring?.apron?.wear,false);
+  const worn=await doSew({kind:'wear-apron',wear:true},street);
+  assert.ok(worn.ok,worn.message);
+  assert.equal(wornWorkshopOuterwear(worn.snapshot.tailoring),'catalog-apron');
+  assert.deepEqual(worn.snapshot.tailoring?.coat,{...before.tailoring?.coat,wear:false});
+  assert.equal((await store.snapshot(guest)).tailoring,null);
+  const reverted=await doSew(wearCoat,street);
+  assert.ok(reverted.ok,reverted.message);
+  const reopened=await new TownStore(pool,{now:()=>now}).snapshot(resident);
+  assert.equal(wornWorkshopOuterwear(reopened.tailoring),'oxide');
+  assert.deepEqual(reopened.tailoring?.apron,{...worn.snapshot.tailoring?.apron,wear:false});
+  assert.deepEqual(reopened.workshop.job,before.workshop.job);
+  assert.deepEqual(reopened.workshop.inventory,pending.workshop.inventory);
+ }finally{
+  await pool.query('delete from ih2.players where id=any($1)',[[resident,guest]]);
   await pool.end();
  }
 });

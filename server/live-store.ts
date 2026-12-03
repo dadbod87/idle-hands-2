@@ -1,3 +1,4 @@
+import {catalogApronProgress} from '../src/game/catalog-apron.ts';
 import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
 import {BRIAR_HOLLOW} from '../src/game/briar-hollow-room.ts';
 import {MOSSWALK_BOOTS,townMosswalkBoots} from '../src/game/mosswalk-boots.ts';
@@ -388,7 +389,8 @@ export class TownStore {
         }
       }
       else if(cmd.kind==='tailoring'){
-        const decision=await writeTailoring(client,id,raw,near(position,'workshop',SEWING_TABLE.id),state.inventory.supplies,now);
+        const decision=await writeTailoring(client,id,raw,near(position,'workshop',SEWING_TABLE.id),
+          state.inventory.supplies,now,catalogApronProgress(state.owned));
         if(!decision.ok)reject(decision.message);
         else{
           state={...state,inventory:{...state.inventory,supplies:state.inventory.supplies-decision.cost},

@@ -49,7 +49,7 @@
 
 
 .bag-slots[aria-label=Equipment] .bag-slot[data-workshop-coat-bag][hidden]{display:none}
-.workshop-coat-order>svg{grid-row:1/3;width:58px;height:62px}
+:is(.workshop-coat-order,.catalog-apron-order)>svg{grid-row:1/3;width:58px;height:62px}
 .coat-fitting{justify-items:start}
 .coat-examples{justify-self:center;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
 .coat-swatch{display:grid;place-items:center;min-width:62px;padding:3px;background:#f0e6cf;border:1px solid #a39476;border-radius:5px}
@@ -75,8 +75,8 @@
  .sewing-hanging > strong { grid-area:1/1/2/-1; font-size:.85rem; overflow-wrap:anywhere; }
  .sewing-hanging > :is(img,svg) { grid-area:2/1; max-inline-size:44px; height:auto; }
  .sewing-hanging > p { grid-area:2/2; overflow-wrap:anywhere; }
- .bag-slots[aria-label=Equipment] [data-copperwork-gloves-bag] { grid-template-columns:52px minmax(0,1fr); }
- .bag-slots[aria-label=Equipment] [data-copperwork-gloves-bag] > h4 { grid-area:1/1/2/-1; }
- .bag-slots[aria-label=Equipment] [data-copperwork-gloves-bag] > .bag-slot-art { grid-area:2/1; height:52px; }
- .bag-slots[aria-label=Equipment] [data-copperwork-gloves-bag] > .bag-slot-detail { grid-area:2/2; align-self:center; }
+ .bag-slots[aria-label=Equipment] :is([data-copperwork-gloves-bag],[data-catalog-apron-bag]) { grid-template-columns:52px minmax(0,1fr); }
+ .bag-slots[aria-label=Equipment] :is([data-copperwork-gloves-bag],[data-catalog-apron-bag]) > h4 { grid-area:1/1/2/-1; }
+ .bag-slots[aria-label=Equipment] :is([data-copperwork-gloves-bag],[data-catalog-apron-bag]) > .bag-slot-art { grid-area:2/1; height:52px; }
+ .bag-slots[aria-label=Equipment] :is([data-copperwork-gloves-bag],[data-catalog-apron-bag]) > .bag-slot-detail { grid-area:2/2; align-self:center; }
 }

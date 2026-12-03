@@ -15,7 +15,7 @@ import {itemOrigin,originLabel} from './ui/item-origin.ts';
 import type {PaperDollView} from './ui/bag-paper-doll.ts';
 import {equippedFieldWeapon,FIELD_WEAPONS} from './game/field-weapons.ts';
 import {constructionPhaseLabel} from './ui/housing-construction-view.ts';
-import {wornWorkshopCoat} from './game/workshop-coat.ts';
+import {wornWorkshopOuterwear} from './game/tailoring.ts';
 import {showSupplyFavors} from './ui/supply-favors.ts';
 import {NearbyChatView} from './ui/nearby-chat.ts';
 import './ui/nearby-chat.css';
@@ -649,7 +649,7 @@ const town=townMode?new TownClient({
   body.querySelector('[data-mosswalk-gear]')?.dispatchEvent(new Event('confirmed-boots'));
   const cloth=snapshot.tailoring?.worn??'none',tie=cloth==='none'?'knot':snapshot.tailoring?.tie??'knot';
   const goldEdge=cloth!=='none'&&snapshot.tailoring?.goldEdge===true;
-  const coat=wornWorkshopCoat(snapshot.tailoring?.coat);
+  const coat=wornWorkshopOuterwear(snapshot.tailoring);
   if(scene.workshopCoat!==coat){scene.workshopCoat=coat;refreshMenuFrame(2);}
   const shirt=wornMarketShirt(snapshot.tailoring?.shirt);
   if(scene.marketShirt!==shirt){scene.marketShirt=shirt;refreshMenuFrame(2);}
@@ -996,7 +996,7 @@ const mossbank=createMossbank({
 const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves}),armor:()=>{
  const field=pumpworks.current(),armor=field?equippedArmor(field):null;
  return armor?{armor,finish:fieldArmorFinish(field,armor)}:null;
-},walkToSupplies:()=>goNamedDestination('square','supplies'),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openGloves:()=>workshop.showTailoringGear('gloves'),openJerkin:()=>pumpworks.show('sewing-table'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
+},walkToSupplies:()=>goNamedDestination('square','supplies'),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openGloves:()=>workshop.showTailoringGear('gloves'),openApron:()=>workshop.showTailoringGear('apron'),openJerkin:()=>pumpworks.show('sewing-table'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
 function readPaperDoll():PaperDollView{
  const state=town?town.fieldView?.state:pumpworks.current();
  const depths=town?.depthsView?.room===session.room?town.depthsView:undefined;

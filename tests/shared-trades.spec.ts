@@ -1186,3 +1186,100 @@ test('Copperwork Gloves have their own Hands slot, saved dye and visible walking
   expect(errors).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
+
+test('Nella’s Catalog Apron is crafted, swaps into the Coat slot and shows privately packed or publicly worn',async({browser,request},info)=>{
+ test.setTimeout(80_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const desk=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,peer]=await Promise.all([phone.newPage(),desk.newPage()]);
+ const game=process.env.IH2_APRON_GAME??'http://127.0.0.1:4231';
+ const clock=process.env.IH2_APRON_CLOCK??'http://127.0.0.1:4232';
+ if(!['http://127.0.0.1:4231|http://127.0.0.1:4232','http://127.0.0.1:4270|http://127.0.0.1:4272'].includes(game+'|'+clock))
+  throw Error('Use the assigned disposable apron fixture.');
+ const url=game+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const own=(name:string)=>button(owner,name);
+ const read=()=>owner.evaluate(()=>(window as any).__pilot.town());
+ const layer=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornCoats);
+ const errors:string[]=[];
+ try{
+  await Promise.all([owner,peer].map(async page=>{
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.goto(url);
+  }));
+  await own('Birch Ledger').tap();
+  await button(peer,'Flax Ledger').click();
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await walk(owner,'sewing-table');
+  await own('Inspect Sewing table').tap();
+  const order=owner.locator('.catalog-apron-order');
+  await expect(order).toContainText('2 Supplies · 30 min');
+  const before=await read();
+  await own('Sew Catalog Apron').tap();
+  await expect(owner.locator('.sewing-clock')).toContainText('Catalog Apron ready in');
+  const pending=await read();
+  expect(pending.tailoring.apron.readyAt-pending.tailoring.apron.startedAt).toBe(30*60_000);
+  expect(pending.workshop.inventory.supplies).toBe(before.workshop.inventory.supplies-2);
+  await expect(own('Collect Catalog Apron')).toHaveCount(0);
+  expect((await request.post(clock+'/advance-six-hours')).ok()).toBe(true);
+  await owner.reload();
+  await walk(owner,'sewing-table');
+  await own('Inspect Sewing table').tap();
+  await own('Collect Catalog Apron').tap();
+  const open=own('Open Catalog Apron in Gear');
+  await expect(open).toBeFocused();
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await open.evaluate(action=>action.scrollIntoView({block:'center',inline:'nearest'}));
+  await expect(open).toBeInViewport({ratio:1});
+  await owner.screenshot({path:info.outputPath('phone-catalog-apron-order.png')});
+  await open.tap();
+  const apr=owner.locator('[data-catalog-apron-bag]');
+  const slot=owner.locator('[data-bag-gear-slot=coat]');
+  const doll=owner.locator('.bag-paper-doll');
+  const wear=own('Wear Nella’s Catalog Apron');
+  await expect(wear).toBeFocused();
+  await expect(apr).toContainText('Wearing this will pack the Workshop coat');
+  await expect(slot).toContainText('Workshop coat');
+  expect(await owner.locator('#panel').evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
+  await wear.tap();
+  await expect(slot).toContainText('Nella’s Catalog Apron');
+  await expect(doll.locator('[data-outfit-layer=catalog-apron]')).toBeVisible();
+  await expect(doll.locator('[data-outfit-layer=armor]')).toBeVisible();
+  await expect.poll(async()=>((await layer(owner))?.own??'')).toMatch(/:catalog-apron$/);
+  await owner.screenshot({path:info.outputPath('phone-catalog-apron-gear.png')});
+  await own('Close panel').tap();
+  await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  await walk(owner,'door');
+  await own('Enter town square').tap();
+  await expect(owner.locator('#location')).toHaveAttribute('data-room','square');
+  await expect.poll(async()=>((await layer(peer))?.peers??[])).toEqual([
+   {id:'apron-birch',appearance:expect.stringMatching(/:catalog-apron$/)},
+  ]);
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Birch Ledger’s outfit').click();
+  const outfit=peer.locator('.resident-outfit');
+  await expect(outfit).toContainText('Nella’s Catalog Apron');
+  await expect(outfit).toContainText('Padded vest');
+  await expect(outfit).not.toContainText('Workshop coat');
+  await peer.screenshot({path:info.outputPath('desktop-catalog-apron-nearby.png')});
+
+  await owner.reload();
+  await expect.poll(async()=>((await layer(owner))?.own??'')).toMatch(/:catalog-apron$/);
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Workshop coat',true);
+  await expect(owner.locator('[data-workshop-coat-bag]')).toContainText('Wearing this packs the Catalog Apron');
+  await own('Wear workshop coat').tap();
+  await expect(slot).toContainText('Workshop coat');
+  const reopened=await read();
+  expect(reopened.tailoring.apron.wear).toBe(false);
+  expect(reopened.tailoring.coat).toEqual(before.tailoring.coat);
+  expect(reopened.workshop.inventory.supplies).toBe(pending.workshop.inventory.supplies);
+  await expect.poll(async()=>((await layer(peer))?.peers??[])).toEqual([
+   {id:'apron-birch',appearance:expect.stringMatching(/:oxide$/)},
+  ]);
+  expect(errors).toEqual([]);
+ }finally{
+  await Promise.all([phone.close(),desk.close()]);
+ }
+});

@@ -9,6 +9,7 @@ const QUALITY_NAMES={
 export type ItemOrigin={quality:keyof typeof QUALITY_NAMES;source:string};
 
 const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
+ 'catalog-apron':{quality:'uncommon',source:'Sewing table after crafting two different furnishings'},
  'copperwork-gloves':{quality:'uncommon',source:'Sewing table after collecting gold edging'},
  'field:rod':{quality:'common',source:'Survey locker'},
  'field:bow':{quality:'common',source:'Survey locker'},

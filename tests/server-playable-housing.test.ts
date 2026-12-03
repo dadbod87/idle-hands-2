@@ -1,3 +1,4 @@
+import {BOOT_RACK_ID,BOOT_RACK_RECIPE} from '../src/game/bench-furnishings.ts';
 import {BENCH_ID,BENCH_RECIPE} from '../src/game/two-person-bench.ts';
 import{expectedMigrationLedger,fixturePgTool}from'./pg-fixture-tools.ts';import{spawnSync}from'node:child_process';import{mkdirSync,writeFileSync}from'node:fs';
 import{test}from'node:test';import assert from'node:assert/strict';import{randomUUID}from'node:crypto';import{Pool}from'pg';import{migrate,localDatabaseUrl}from'../server/db.ts';import{TownStore,type TownPosition}from'../server/live-store.ts';import{HOUSING_CATALOG_VERSION,type Occupant}from'../src/design/housing-contract.ts';import{housingWorld}from'../src/game/housing-world.ts';import{canStand}from'../src/game/world.ts';
@@ -48,6 +49,27 @@ test('playable housing current inventory and durable construction',{skip:!url},a
   assert.equal(visitor.workshop.owned[BENCH_ID],undefined);
   assert.equal(visitor.plots.find(p=>p.id===plot.id)?.placements['north-middle'],BENCH_ID);
   assert.equal((await act('aster',{kind:'place',prop:BENCH_ID,slot:'south-west'},rental)).ok,false);
+  assert.equal(owner.workshop.owned[BOOT_RACK_ID],undefined);
+  const rackOrder=await act('aster',{kind:'craft',recipe:BOOT_RACK_ID},atBench);
+  assert.ok(rackOrder.ok,rackOrder.message);
+  assert.deepEqual(rackOrder.snapshot.workshop.inventory,{
+   scrap:owner.workshop.inventory.scrap,
+   timber:owner.workshop.inventory.timber-1,
+   supplies:owner.workshop.inventory.supplies-1,
+  });
+  assert.equal(rackOrder.snapshot.workshop.job?.readyAt,now+BOOT_RACK_RECIPE.durationMs);
+  assert.equal((await act('aster',{kind:'craft',recipe:BENCH_ID},atBench)).ok,false);
+  now+=BOOT_RACK_RECIPE.durationMs;
+  const packedRack=await act('aster',{kind:'claim'},atBench);
+  assert.equal(packedRack.snapshot.workshop.owned[BOOT_RACK_ID],1);
+  const rackArrangement={...arrange.arrangement,expectedRevision:packedRack.revision,
+   to:{area:'indoor',slot:'south-east'},prop:BOOT_RACK_ID};
+  const rackPlaced=await act('aster',{...arrange,arrangement:rackArrangement});
+  assert.ok(rackPlaced.ok,rackPlaced.message);
+  const seen=await new TownStore(pool,{now:()=>now}).snapshot('bea');
+  const nooks=seen.plots.find(p=>p.id===plot.id)?.placements;
+  assert.equal(nooks?.['north-middle'],BENCH_ID);
+  assert.equal(nooks?.['south-east'],BOOT_RACK_ID);
  });
  await t.test('completion waits for trusted exterior occupants and retained interior positions remain safe',async()=>{await confirm();await finish();await confirm('aster','garden-studio-2');now+=6*H;occupants=[{districtId:'1',point:{x:9,y:10}}];const refused=await act('aster',{kind:'housing-finish'});assert.equal(refused.ok,false);assert.equal(refused.snapshot.plot!.planId,'pocket-cottage-1');occupants=[];const done=await act('aster',{kind:'housing-finish'});assert.ok(done.ok,done.message);assert.equal(done.snapshot.plot!.level,2);assert.equal((await act('bea',{kind:'housing-finish'})).ok,false);const geometry=housingWorld(done.snapshot.plots,'1');assert.equal(canStand('neighborhood',{x:6,y:6.5}),false);assert.ok(canStand('neighborhood',{x:6,y:6.5},geometry));assert.equal(canStand('neighborhood',{x:9,y:10},geometry),false);});
  await t.test('paid build/history survive fresh service; SQL deadline changes refuse',async()=>{const {r}=await confirm('aster','garden-studio-2');const before=(await pool.query('select * from ih2.housing_builds')).rows;store=new TownStore(pool,{now:()=>now});assert.deepEqual((await store.snapshot('aster')).housing.build,r.snapshot.housing.build);await assert.rejects(()=>pool.query(`update ih2.housing_builds set build=jsonb_set(build,'{readyAt}','0')`),/immutable/);assert.deepEqual((await pool.query('select * from ih2.housing_builds')).rows,before);assert.ok((await finish()).ok);});

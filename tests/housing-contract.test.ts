@@ -1,4 +1,4 @@
-import {BENCH_ID} from '../src/game/two-person-bench.ts';
+import {isBenchFurnishing} from '../src/game/bench-furnishings.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -63,7 +63,7 @@ test('public appearance excludes inventory, costs, quotes, paid history and priv
 
 import {earnedHousingFixture} from '../tools/earned-housing-fixture.ts';
 test('all nine ordinarily earned prop families conserve rental/home/workroom/yard copies and owner/visitor door intent',()=>{
- let a=earnedHousingFixture(),at=a.workshop.observedAt;const original=structuredClone(a),existingProps=PROP_IDS.filter(p=>p!==BENCH_ID),props=existingProps.filter(p=>p!=='letterbox');
+ let a=earnedHousingFixture(),at=a.workshop.observedAt;const original=structuredClone(a),existingProps=PROP_IDS.filter(p=>!isBenchFurnishing(p)),props=existingProps.filter(p=>p!=='letterbox');
  for(const [i,p]of props.entries()){const slot=i<6?PLACEMENT_SLOTS[i].id:i===6?'workroom-north':'workroom-south';const r=move(a,p,{area:'indoor',slot},undefined,at);assert.ok(r.ok,r.message);a=r.account;}
  const box=move(a,'letterbox',{area:'yard',slot:'front-left'},undefined,at);assert.ok(box.ok,box.message);a=box.account;assert.equal(move(a,'letterbox',{area:'yard',slot:'front-right'},undefined,at).ok,false);assert.equal(move(a,'teapot',{area:'rental',slot:'north-west'},undefined,at).ok,false);
  for(const p of existingProps){assert.ok(original.workshop.owned[p]>=1,p);assert.equal(allocatedCopies(a,p),1,p);}assert.deepEqual(a.workshop.owned,original.workshop.owned);assert.deepEqual(a.workshop.garden,original.workshop.garden);assert.deepEqual(a.workshop.carpentry,original.workshop.carpentry);assert.deepEqual(a.workshop.commission,original.workshop.commission);assert.deepEqual(a.workshop.cafe,original.workshop.cafe);assert.equal(publicHousing(a,at,{pennantOwned:true})!.letterboxMotif,a.workshop.commission.motif);assert.equal(publicHousing(a,at,{pennantOwned:true})!.pennantOwned,true);const putAway=arrangeHousing(a,{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:a.workshop.revision,action:'remove',to:{area:'yard',slot:'front-left'}},at);assert.ok(putAway.ok);assert.equal(publicHousing(putAway.account,at)!.letterboxMotif,null);

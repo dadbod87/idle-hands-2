@@ -1,4 +1,5 @@
-import {BENCH_ID,BENCH_RECIPE} from './two-person-bench.ts';
+import {BENCH_FURNISHING_IDS,BENCH_FURNISHING_RECIPES,BOOT_RACK_ID} from './bench-furnishings.ts';
+import {BENCH_ID} from './two-person-bench.ts';
 import { z } from 'zod';
 import { gardenBaseSchema, refineGardenLedger, GARDEN_TIME_MAX } from './garden.ts';
 import {
@@ -30,14 +31,15 @@ const gardenCandidateSchema = z.object({
   ...gardenBaseSchema.shape, version: z.literal(4),
   consumed: gardenBaseSchema.shape.consumed.extend({ cafe: z.object({ radish: serveCount, marigold: zero }).strict() })
 }).strict().superRefine((s, ctx) => refineGardenLedger(s, ctx, s.consumed.cafe));
-export const CAFE_PROPS=[...PROP_IDS,'teapot',BENCH_ID] as const;
-export const CAFE_RECIPE_IDS=[...RECIPE_IDS,BENCH_ID] as const;
-export const CAFE_RECIPES={...RECIPES,[BENCH_ID]:BENCH_RECIPE};
+export const CAFE_PROPS=[...PROP_IDS,'teapot',...BENCH_FURNISHING_IDS] as const;
+export const CAFE_RECIPE_IDS=[...RECIPE_IDS,...BENCH_FURNISHING_IDS] as const;
+export const CAFE_RECIPES={...RECIPES,...BENCH_FURNISHING_RECIPES};
 const prop = z.enum(CAFE_PROPS).nullable();
+const furnishingCount=z.number().int().min(1).max(ITEM_LIMIT).optional();
 const placements = z.object(Object.fromEntries(PLACEMENT_SLOTS.map(s => [s.id, prop])) as Record<typeof PLACEMENT_SLOTS[number]['id'], typeof prop>).strict();
 export const cafeWorkshopSchema = z.object({
   ...workshopBaseSchema.shape, sketches: workshopBaseSchema.shape.sketches.removeDefault(), version: z.literal(3), garden: gardenCandidateSchema,
-  cafe: cafeLedgerSchema, owned: workshopBaseSchema.shape.owned.extend({ teapot: z.number().int().min(0).max(1),[BENCH_ID]:z.number().int().min(1).max(ITEM_LIMIT).optional() }),
+  cafe: cafeLedgerSchema, owned: workshopBaseSchema.shape.owned.extend({ teapot: z.number().int().min(0).max(1),[BENCH_ID]:furnishingCount,[BOOT_RACK_ID]:furnishingCount }),
   placements,job:workshopBaseSchema.shape.job.unwrap().extend({recipe:z.enum(CAFE_RECIPE_IDS)}).nullable()
 }).strict().superRefine((s, ctx) => {
   refineWorkshopLedger(s, ctx, CAFE_RECIPES);
@@ -45,8 +47,10 @@ export const cafeWorkshopSchema = z.object({
   if (s.garden.consumed.cafe.radish !== s.cafe.totalServes) issue('Café costs do not conserve successful serves.');
   if (s.owned.teapot !== (s.cafe.totalServes >= CAFE_RULES.personalGoal ? 1 : 0)) issue('The one-time teapot entitlement does not match tastings.');
   if (Object.values(s.placements).filter(p => p === 'teapot').length > s.owned.teapot) issue('Placed teapot is not available.');
-  if(Object.values(s.placements).filter(p=>p===BENCH_ID).length>(s.owned[BENCH_ID]??0))issue('Placed bench is not available.');
-  if((s.job?.recipe===BENCH_ID||s.owned[BENCH_ID]!==undefined)&&!s.stats.planterPlacedAfterCraft)issue('Bench unlocked before the first planter was placed.');
+  for(const id of BENCH_FURNISHING_IDS){
+    if(Object.values(s.placements).filter(prop=>prop===id).length>(s.owned[id]??0))issue('Placed furnishing is not available.');
+    if((s.job?.recipe===id||s.owned[id]!==undefined)&&!s.stats.planterPlacedAfterCraft)issue('Furnishing unlocked before the first planter was placed.');
+  }
   if (s.cafe.lastServeAt !== null && s.cafe.lastServeAt > s.observedAt) issue('Tasting clock is ahead of the save.');
 });
 export type CafeWorkshopCandidate = z.infer<typeof cafeWorkshopSchema>;

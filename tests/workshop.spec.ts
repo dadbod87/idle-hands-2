@@ -186,5 +186,27 @@ test('craft and place a two-person bench with its own art at phone size',async({
   await expect.poll(()=>page.evaluate(()=>!!(window as any).__pilot?.metrics().ready)).toBe(true);
   await expect.poll(async()=>(await state(page)).owned[BENCH_ID]).toBe(1);
   await expect.poll(async()=>(await state(page))?.placements['south-middle']).toBe(BENCH_ID);
+  const {BOOT_RACK_ID,BOOT_RACK_RECIPE}=await import('../src/game/bench-furnishings.ts');
+  await control('Inspect Work bench').click();
+  const rackRecipe=page.locator('[data-recipe-card='+BOOT_RACK_ID+']');
+  await expect(rackRecipe).toContainText('25m real time');
+  await expect(rackRecipe).toContainText('Cost: 1 timber · 1 supplies');
+  await control('Make Damp-Boot Rack').click();
+  await expect(control('Collect finished work')).toBeDisabled();
+  await expect.poll(async()=>(await state(page)).job?.recipe).toBe(BOOT_RACK_ID);
+  await page.clock.setFixedTime(now+BENCH_RECIPE.durationMs+1000+BOOT_RACK_RECIPE.durationMs+500);
+  await expect(control('Collect finished work')).toBeEnabled();
+  await control('Collect finished work').click();
+  await page.locator('[data-bench-bag]').click();
+  await expect(control('Inspect Damp-Boot Rack')).toBeVisible();
+  await control('Arrange furniture').click();
+  await page.getByRole('combobox',{name:'Furniture to place'}).selectOption(BOOT_RACK_ID);
+  await page.locator('[data-slot=south-east]').click();
+  await control('Place here').click();
+  await expect.poll(async()=>(await state(page)).placements['south-east']).toBe(BOOT_RACK_ID);
+  await control('Close panel').click();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+   .toContain('home-damp-boot-rack-world');
+  await page.screenshot({path:info.outputPath('desktop-damp-boot-rack.png')});
  }finally{await context.close();}
 });

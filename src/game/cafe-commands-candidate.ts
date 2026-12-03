@@ -1,4 +1,4 @@
-import {BENCH_ID,BENCH_PROP} from './two-person-bench.ts';
+import {BENCH_FURNISHING_PROPS} from './bench-furnishings.ts';
 import {createGardenRules} from './garden.ts';
 import {createWorkshopRules,createWorkshopCommandSchema,PROPS} from './workshop.ts';
 import {cafeWorkshopSchema,CAFE_PROPS,CAFE_RECIPE_IDS,CAFE_RECIPES,type CafeWorkshopCandidate} from './cafe-candidate.ts';
@@ -9,7 +9,7 @@ export const cafeOrdinaryCommandSchema=createWorkshopCommandSchema(CAFE_PROPS,CA
 export const cafeGardenRules=createGardenRules(cafeWorkshopSchema.shape.garden);
 const rules=createWorkshopRules<CafeWorkshopCandidate['garden'],CafeWorkshopCandidate>({
   schema:cafeWorkshopSchema,commands:cafeOrdinaryCommandSchema,garden:cafeGardenRules,
-  propIds:CAFE_PROPS,props:{...PROPS,teapot:{name:'Brave teapot'},[BENCH_ID]:BENCH_PROP},recipes:CAFE_RECIPES
+  propIds:CAFE_PROPS,props:{...PROPS,teapot:{name:'Brave teapot'},...BENCH_FURNISHING_PROPS},recipes:CAFE_RECIPES
 });
 export const applyCafeOrdinaryCommand=rules.applyWorkshop;
 export const settleCafeWorkshopCandidate=rules.settleWorkshop;

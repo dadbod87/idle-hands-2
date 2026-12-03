@@ -1,4 +1,4 @@
-import {BENCH_ID} from '../game/two-person-bench.ts';
+import {isBenchFurnishing} from '../game/bench-furnishings.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
 import {INKMINT_FINISH,type Inkmint} from '../game/nursery-inkmint.ts';
 import {GLASSHOUSE_PLANTS,glasshousePlantArt,type GlasshousePlant} from '../game/glasshouse-plants.ts';
@@ -249,10 +249,10 @@ export class WorkshopUI {
   b.append(outing);
   const recipeHeading=document.createElement('h3');recipeHeading.textContent='Choose a recipe';b.append(recipeHeading);
   for(const id of RECIPE_IDS){
-   if(id===BENCH_ID&&!this.state.stats.planterPlacedAfterCraft)continue;
+   if(isBenchFurnishing(id)&&!this.state.stats.planterPlacedAfterCraft)continue;
    const view=recipeView(this.state,id),section=document.createElement('section');section.className='recipe recipe-card';section.dataset.recipeCard=id;
    const header=document.createElement('div');header.className='recipe-heading';const icon=document.createElement('img');icon.src='/art/homes/home-'+(id==='bridge-kit'?'crate':id)+'-icon.svg';icon.alt='';icon.width=40;icon.height=40;const name=document.createElement('h4');name.textContent='1 '+view.name;header.append(icon,name);
-   const output=this.p('Bag · '+view.pocket+' pocket','recipe-output'),time=this.p('','recipe-time');time.dataset.recipeTime=id;const cost=this.p('Cost: '+RESOURCE_IDS.map(key=>view.cost[key]+' '+key).join(' · '),'recipe-cost'),reason=this.p('','recipe-reason');reason.dataset.recipeReason=id;reason.id='recipe-reason-'+id;reason.tabIndex=0;
+   const output=this.p('Bag · '+view.pocket+' pocket','recipe-output'),time=this.p('','recipe-time');time.dataset.recipeTime=id;const cost=this.p('Cost: '+RESOURCE_IDS.filter(key=>view.cost[key]>0).map(key=>view.cost[key]+' '+key).join(' · '),'recipe-cost'),reason=this.p('','recipe-reason');reason.dataset.recipeReason=id;reason.id='recipe-reason-'+id;reason.tabIndex=0;
    const craft=this.button('Make '+view.name,()=>this.dispatch({kind:'craft',recipe:id}),'destination');craft.dataset.craft=id;craft.setAttribute('aria-describedby',reason.id);section.append(header,output,time,cost,craft,reason);b.append(section);
   }
   if(this.host.teaching)b.append(this.button('Orientation maintenance',()=>this.host.teaching?.(),'destination'));

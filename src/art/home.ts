@@ -8,6 +8,7 @@ export const HOME_ART={
  exteriorSize:{width:208,height:248},exteriorFoot:{x:104,y:240},
  interiorDoor:{x:304,y:448},bedBlockedTiles:[2,2,4,3] as const,
  furniture:{
+  'damp-boot-rack':{world:'home-damp-boot-rack-world',icon:'home-damp-boot-rack-icon',width:90,height:98,foot:{x:45,y:88}},
   'two-person-bench':{world:'home-two-person-bench-world',icon:'home-two-person-bench-icon',width:128,height:92,foot:{x:64,y:83}},
   teapot:{world:'home-teapot-world',icon:'home-teapot-icon',width:80,height:80,foot:{x:40,y:74}},
   letterbox:{world:'letterbox-leaf-closed',icon:'letterbox-leaf-closed',width:80,height:112,foot:{x:40,y:106}},

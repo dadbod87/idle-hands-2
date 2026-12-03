@@ -1,6 +1,6 @@
 import type {GlasshouseSnapshot} from './glasshouse.ts';
 import type {GlasshousePlant} from './glasshouse-plants.ts';
-import {RECIPE_IDS,type WorkshopState as CurrentWorkshopState,type RecipeId} from './live-workshop.ts';
+import {RECIPES,RECIPE_IDS,type WorkshopState as CurrentWorkshopState,type RecipeId} from './live-workshop.ts';
 type WorkshopState=LegacyWorkshopState|CurrentWorkshopState;
 import type {WorkshopState as LegacyWorkshopState} from './workshop.ts';
 export type VisitSnapshot={playerId:string;serverTime:number;workshop:WorkshopState;plot:{id:string;level?:number;tier?:number}|null;bridge:{contributed:number;target:number;restored:boolean};lesson?:{startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;legacySatisfied:boolean};glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant};
@@ -15,7 +15,7 @@ export function returnSummary(current:VisitSnapshot,previous:VisitBaseline|null)
  if(!previous||previous.playerId!==current.playerId||previous.serverTime>current.serverTime)lines.push('No earlier confirmed visit is available on this device. Here is your current confirmed status.');
  else{const minutes=Math.floor((current.serverTime-previous.serverTime)/60_000);lines.push('Since the last confirmed check'+(minutes>=60?' · '+Math.floor(minutes/60)+'h '+minutes%60+'m':minutes?' · '+minutes+'m':'')+'.');if(current.plot&&previous.homeId===current.plot.id&&(current.plot.level??current.plot.tier??0)>previous.homeLevel)lines.push('Your home expansion is saved, with its existing furnishings.');if(current.bridge.contributed>previous.bridgeCount)lines.push('The town project advanced from '+previous.bridgeCount+' to '+current.bridge.contributed+' contributions.');if(previous.bridgeOpen===false&&current.bridge.restored)lines.push('The bridge opened. Your access to the restored trail stays saved.');}
  const job=current.workshop.job;
- lines.push(job?(job.readyAt<=current.serverTime?'Your '+(job.recipe==='planter'?'planter':job.recipe==='bridge-kit'?'bridge kit':'two-person bench')+' is ready to collect. It has not been added to your bag.':'Your bench job is still running. The bench uses real time and never repeats automatically.'):'No bench job is queued. Queue one when you next visit the workshop.');
+ lines.push(job?(job.readyAt<=current.serverTime?'Your '+(job.recipe==='planter'?'planter':job.recipe==='bridge-kit'?'bridge kit':RECIPES[job.recipe].name.toLowerCase())+' is ready to collect. It has not been added to your bag.':'Your bench job is still running. The bench uses real time and never repeats automatically.'):'No bench job is queued. Queue one when you next visit the workshop.');
  const lesson=current.lesson;
  if(lesson){
   if(lesson.legacySatisfied)lines.push('Your earlier bridge participation already satisfies orientation maintenance.');

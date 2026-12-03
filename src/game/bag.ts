@@ -1,4 +1,4 @@
-import {BENCH_ID,BENCH_PROP} from './two-person-bench.ts';
+import {BENCH_FURNISHING_IDS,BENCH_FURNISHING_PROPS,type BenchFurnishing} from './bench-furnishings.ts';
 import type {OrchardPantry} from './orchard.ts';
 import type {WorkshopState as CurrentWorkshopState} from './live-workshop.ts';
 type WorkshopState=LegacyWorkshopState|CurrentWorkshopState;
@@ -10,18 +10,22 @@ export type BagGroup=typeof BAG_GROUPS[number];
 export type BagStack={id:string;group:BagGroup;name:string;icon:string;quantity:number|null;detail:string};
 const furnitureNames=Object.fromEntries(PROP_IDS.map(id=>[id,PROPS[id].name]))as Record<PropId,string>;
 /** Read-only carried counts, never settlement or an alternative ownership ledger. */
-export function bagStacks(state:WorkshopState,elsewhere:Partial<Record<PropId|typeof BENCH_ID,number>>={}, orchard?:OrchardPantry|null):BagStack[]{
+export function bagStacks(state:WorkshopState,elsewhere:Partial<Record<PropId|BenchFurnishing,number>>={}, orchard?:OrchardPantry|null):BagStack[]{
  const stacks:BagStack[]=PROP_IDS.map(id=>{
   const workshop=Object.values(state.placements).filter(prop=>prop===id).length,home=elsewhere[id]??0,owned=state.owned[id];
   const valid=Number.isSafeInteger(home)&&home>=0&&workshop+home<=owned;
   return{id,group:'furniture',name:furnitureNames[id],icon:id==='letterbox'?'/art/commission/letterbox-'+state.commission.motif+'-closed.svg':'/art/homes/home-'+id+'-icon.svg',quantity:valid?owned-workshop-home:null,detail:valid?`${owned} owned\n${workshop+home} placed`:'Placement count unconfirmed'};
  });
  if(state.version===3){const used=Object.values(state.placements).filter(p=>p==='teapot').length,home=(elsewhere as Record<string,number>).teapot??0,owned=state.owned.teapot;stacks.push({id:'teapot',group:'furniture',name:'Brave teapot',icon:'/art/cafe/teapot-icon.svg',quantity:used+home<=owned?owned-used-home:null,detail:`${owned} owned\n${used+home} placed`});}
- if(state.version===3&&state.owned[BENCH_ID]!==undefined){
-  const owned=state.owned[BENCH_ID];
-  const placed=Object.values(state.placements).filter(prop=>prop===BENCH_ID).length+(elsewhere[BENCH_ID]??0);
-  stacks.push({id:BENCH_ID,group:'furniture',name:BENCH_PROP.name,icon:'/art/homes/home-two-person-bench-icon.svg',quantity:placed<=owned?owned-placed:null,detail:`${owned} owned
-${placed} placed`});
+ if(state.version===3)for(const id of BENCH_FURNISHING_IDS){
+  const owned=state.owned[id];
+  if(owned===undefined)continue;
+  const home=elsewhere[id]??0;
+  const placed=Object.values(state.placements).filter(prop=>prop===id).length+home;
+  const valid=Number.isSafeInteger(home)&&home>=0&&placed<=owned;
+  stacks.push({id,group:'furniture',name:BENCH_FURNISHING_PROPS[id].name,icon:'/art/homes/home-'+id+'-icon.svg',
+   quantity:valid?owned-placed:null,detail:valid?`${owned} owned
+${placed} placed`:'Placement count unconfirmed'});
  }
  for(const id of ['scrap','timber','supplies'] as const)stacks.push({id,group:'materials',name:id==='scrap'?'Scrap':id==='timber'?'Timber':'Supplies',icon:'/art/homes/home-'+id+'-icon.svg',quantity:state.inventory[id],detail:'Carried material'});
  stacks.push({id:'pine',group:'materials',name:'Pine bundles',icon:'/art/carpentry/pine-bundle-icon.svg',quantity:state.carpentry.pine.carried,detail:'Carried wood'},

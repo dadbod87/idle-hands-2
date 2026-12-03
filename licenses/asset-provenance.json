@@ -2973,6 +2973,26 @@
       "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media."
     },
     {
+      "id": "home-damp-boot-rack-world",
+      "path": "public/art/homes/home-damp-boot-rack-world.svg",
+      "sha256": "ffe8f84797be2edf2dd9df43588c0fa2ef2d4d0ff656a8bcda36327e98d2f7d6",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/boot-rack.svg at 2fe8b4a",
+      "date": "2026-12-02",
+      "modifications": "Original boot-rack illustration fitted to the room and Bag apertures."
+    },
+    {
+      "id": "home-damp-boot-rack-icon",
+      "path": "public/art/homes/home-damp-boot-rack-icon.svg",
+      "sha256": "2837072cc8362001489240cced41df6d04c918b9b7d6b47c56b228f895a99644",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/boot-rack.svg at 2fe8b4a",
+      "date": "2026-12-02",
+      "modifications": "Original boot-rack illustration fitted to the room and Bag apertures."
+    },
+    {
       "id": "home-two-person-bench-world",
       "path": "public/art/homes/home-two-person-bench-world.svg",
       "sha256": "c6ad402cafe4b1b4bb349c6d739cd2fae7e4215c82c811813e5dfa549d0b9210",

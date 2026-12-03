@@ -31,13 +31,17 @@ export class CollectionReceiptView {
  private staticResult=()=>{this.cancel();if(this.confirmed&&this.valid())this.still();};
  private frame(col:number){this.actor.style.backgroundPosition=(-col*57.6)+'px 0px';this.root.dataset.collectionPhase=String(col);}
  private still(){const ready=!!this.asset;this.actor.hidden=!ready;this.empty.hidden=ready;this.frame(2);this.note.textContent=ready?'Filed under: useful.':this.loaded?'Artwork unavailable. Receipt kept.':'Artwork loading. Receipt kept.';}
- begin(id:string){this.cancel();this.pendingId=id;this.confirmed=false;this.actor.hidden=true;this.empty.hidden=false;this.next.hidden=true;this.next.onclick=null;delete this.root.dataset.collectionQuantity;delete this.root.dataset.collectionSaved;this.note.textContent='Waiting for the receipt.';this.message('Waiting for confirmation…');}
- offerNext(label:string,walk:()=>void){
+ begin(id:string){this.cancel();this.pendingId=id;this.confirmed=false;this.actor.hidden=true;this.empty.hidden=false;this.clearNext();delete this.root.dataset.collectionQuantity;delete this.root.dataset.collectionSaved;this.note.textContent='Waiting for the receipt.';this.message('Waiting for confirmation…');}
+ clearNext(){this.next.hidden=true;this.next.onclick=null;}
+ offerNext(label:string,walk:()=>void,reveal=true){
   this.next.textContent=label;
   this.next.onclick=()=>{if(this.valid()&&this.confirmed)walk();};
   this.next.hidden=false;
-  if(this.keyboard&&document.activeElement===this.collect)this.next.focus({preventScroll:true});
-  this.uncover(this.next);
+  const transferFocus=this.keyboard&&(document.activeElement===this.collect||document.activeElement===this.retry);
+  if(transferFocus)this.next.focus({preventScroll:true});
+  // A remote reply can arrive under an active pointer press. The reserved
+  // space keeps the receipt stable, and pointer users can scroll when ready.
+  if(transferFocus||reveal)this.uncover(this.next);
  }
  message(text:string){if(this.status.textContent!==text){this.status.textContent=text;this.region.scrollTop=0;}}
  confirm(grant:CollectionGrant,saved:boolean,message:string){

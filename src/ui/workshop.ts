@@ -209,25 +209,29 @@ export class WorkshopUI {
   const g=receipt.collection;
   if(receipt.ok&&g&&g.commandId===intent.id&&g.playerId===intent.owner&&g.resource===intent.view.resource){
    const confirmed=intent.view.confirm(g,saved,receipt.message);
-   if(confirmed&&saved&&!this.remote)this.offerStarterRoute(intent.view);
+   if(confirmed&&saved)this.offerStarterRoute(intent.view);
   }else intent.view.message(receipt.message);
   return true;
  }
- private offerStarterRoute(view:CollectionReceiptView){
-  const walk=this.host.walkToStarter;
-  if(!walk||this.state.stats.plantersCrafted||this.state.job||this.host.body.querySelector('[data-bench-depot-return]'))return;
+ private starterDestination(view:CollectionReceiptView):StarterDestination|undefined{
+  if(this.state.stats.plantersCrafted||this.state.job||this.host.body.querySelector('[data-bench-depot-return]'))return;
   const needed=RESOURCE_IDS.filter(resource=>this.state.inventory[resource]<RECIPES.planter.cost[resource]);
-  const next:StarterDestination|undefined=needed.length
-   ?needed.find(resource=>resource!==view.resource&&this.state.nodes[resource].stock>0)
-   :'bench';
-  if(next) view.offerNext(next==='bench'?'Walk to the work bench':'Walk to '+names[next]+' depot',()=>{
-   if(this.ownsSave&&this.saved&&!this.state.stats.plantersCrafted&&!this.state.job)walk(next);
-  });
+  return needed.length?needed.find(resource=>resource!==view.resource&&this.state.nodes[resource].stock>0):'bench';
+ }
+ private offerStarterRoute(view:CollectionReceiptView){
+  const walk=this.host.walkToStarter,next=this.starterDestination(view);
+  if(!walk||!next){view.clearNext();return;}
+  view.offerNext(next==='bench'?'Walk to the work bench':'Walk to '+names[next]+' depot',()=>{
+   const settled=this.remote?this.remote.hasSnapshot?.()&&!this.remote.canRetry()&&!this.remoteBusy&&!this.remote.busy?.():this.ownsSave&&this.saved;
+   if(!settled)return;
+   if(this.starterDestination(view)!==next){this.offerStarterRoute(view);return;}
+   walk(next);
+  },!this.remote);
  }
  showResource(resource:typeof RESOURCE_IDS[number],backToBench?:VoidFunction){const render=()=>{
   this.collectionView?.destroy();const b=this.host.body;b.replaceChildren();b.classList.add('collection-panel');b.closest('dialog')?.classList.add('collection-dialog');b.append(this.p('Rescued from the company’s extremely ambitious disposal policy.'),this.resources());
   const stock=this.p('');stock.dataset.node=resource;b.append(stock);const owner=this.host.owner?.()??'local',rig=residentArt(this.host.rig?.()??'devon');
-  const reserveNext=!backToBench&&!this.remote&&!!this.host.walkToStarter&&!this.state.stats.plantersCrafted&&!this.state.job;
+  const reserveNext=!backToBench&&!!this.host.walkToStarter&&!this.state.stats.plantersCrafted&&!this.state.job;
   const view=new CollectionReceiptView(resource,rig,()=>this.collectionCurrent(view,owner,rig),()=>this.gather(resource,view),()=>void this.remoteDispatch(null,()=>this.collectionCurrent(view,owner,rig)),reserveNext);
   this.collectionView=view;view.retry.hidden=!this.remote;b.append(view.root);this.status=view.status;
   if(backToBench){const back=this.button('Walk back to the work bench',backToBench,'destination');back.dataset.benchDepotReturn='';b.append(back);}

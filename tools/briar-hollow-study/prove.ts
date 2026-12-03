@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium,webkit,type Page} from '@playwright/test';
-import type {HollowStudy} from '../../src/design/briar-hollow.ts';
+import type {BriarState} from '../../src/game/briar-hollow.ts';
 import type {Point} from '../../src/game/world.ts';
 
 const url='http://127.0.0.1:4268/tools/briar-hollow-study/';
 const output=process.argv[2];
 if(!output)throw Error('Pass a local evidence directory.');
 await mkdir(output,{recursive:true});
-type State={view:()=>HollowStudy;screen:(point:Point)=>Point};
+type State={view:()=>BriarState;screen:(point:Point)=>Point};
 declare global {interface Window {briarStudy:State}}
 const view=(page:Page)=>page.evaluate(()=>window.briarStudy.view());
 const summaries=[];

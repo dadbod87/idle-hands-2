@@ -1,6 +1,6 @@
 import {routeTo,type Point} from '../../src/game/world.ts';
 import {distance} from '../../src/game/lower-pumpworks.ts';
-import {HOLLOW_HEALTH,HOLLOW_POSTS,HOLLOW_WORLD,inHollow,snackHollow,startHollow,stepHollow,strikeHollow} from '../../src/design/briar-hollow.ts';
+import {HOLLOW_HEALTH,HOLLOW_POSTS,HOLLOW_WORLD,inHollow,snackHollow,startHollow,stepHollow,strikeHollow} from '../../src/game/briar-hollow.ts';
 
 const canvas=document.querySelector('canvas')!;
 const ink=canvas.getContext('2d')!;

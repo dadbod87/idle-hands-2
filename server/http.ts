@@ -1,3 +1,6 @@
+import {BRIAR_HOLLOW} from '../src/game/briar-hollow-room.ts';
+import type {BriarPracticeView} from '../src/game/briar-practice-protocol.ts';
+import {BriarHollowPractice} from './briar-hollow-practice.ts';
 import {isStormglassAction} from '../src/game/stormglass-caster.ts';
 import {isRepeaterAction} from '../src/game/hedgerow-repeater.ts';
 import {isPlateAction} from '../src/game/sluicekeepers-plate.ts';
@@ -36,7 +39,7 @@ import {FIRST_AID_CHECKPOINT,sharedFieldInputSchema,type FieldRecoveryCheckpoint
 import {GlasshouseClosed,MossbankClosed,HiddenValleyClosed,TownStore,isHome,canonicalHomePosition,type TownPlot,type TownSnapshot,type TownPosition} from './live-store.ts';
 import {canStand,clearSegment,routeTo,SHARED_FIRST_AID_STOPS,worlds} from '../src/game/world.ts';
 const DEFAULT_FIXTURES=[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'}];
-const positionSchema=z.object({room:z.enum(['square','workshop','home','home-expanded','trail','garden','neighborhood','glasshouse','mossbank','hidden-valley','pumpworks','lodging',...LOWER_ROOMS]),districtId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),homePlotId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),position:z.object({x:z.number().finite(),y:z.number().finite()}).strict()}).strict().refine(positionContextValid);
+const positionSchema=z.object({room:z.enum(['square','workshop','home','home-expanded','trail','garden','neighborhood','glasshouse','mossbank','hidden-valley','pumpworks','lodging',BRIAR_HOLLOW,...LOWER_ROOMS]),districtId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),homePlotId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),position:z.object({x:z.number().finite(),y:z.number().finite()}).strict()}).strict().refine(positionContextValid);
 const COOKIE='ih2_fixture';
 const waveSchema=z.object({}).strict();
 function json(res:ServerResponse,status:number,data:unknown){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
@@ -51,6 +54,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  const chat=new NearbyChat();
  const fieldStore=new FieldStore(options.pool);
  const field=new SharedField(fieldStore,serverInstance);
+ const briar=new BriarHollowPractice();
  const depths=new LowerWorksOuting(new LowerWorksStore(options.pool),fieldStore,serverInstance,id=>field.invalidate(id),
   new CollectorDialStore(options.pool,options.secret),invalidateResident);
  const store=new TownStore(options.pool,{now,roster:fixtures.map(f=>f.id),occupants:()=>[...residents.values()].filter(r=>r.value.room==='neighborhood'&&(now()-r.at<60000||[...connections].some(c=>residents.get(c.id)===r))).map(r=>({districtId:r.value.districtId!,point:{x:r.value.position.x+.5,y:r.value.position.y+.5}}))});
@@ -199,6 +203,12 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
   const recovering=await field.get(id,current.value,at);
   sendField(id,field.view(id,recovering,at));
  }
+ function briarView(id:string,view:BriarPracticeView|null){
+  return {playerId:id,serverInstance,view};
+ }
+ function sendBriar(id:string,view:BriarPracticeView|null){
+  for(const connection of connections)if(connection.id===id)send(connection,'briar-practice',briarView(id,view));
+ }
  function fieldFailure(id:string){field.invalidate(id);metrics.fieldErrors++;}
  async function settleFieldInterruption(id:string){
   if(!interruptedFields.has(id))return;
@@ -208,6 +218,12 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  const fieldTicker=setInterval(()=>{
   for(const [id,current] of residents){
    if(operations.has(id))continue;
+   if(current.value.room===BRIAR_HOLLOW){
+    if(!fieldConnected(id))continue;
+    const view=briar.tick(id,current.value,now());
+    if(view)sendBriar(id,view);
+    continue;
+   }
    if(isLowerRoom(current.value.room)){
     if(!fieldConnected(id))continue;
     metrics.depthsUpdates++;
@@ -258,6 +274,23 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    const session=identity(req);if(!session)return json(res,401,{message:'Choose a synthetic practice resident to continue.'});
    const {id}=session;
    if(path==='/api/town/snapshot'&&req.method==='GET'){if(!admission.rate('snapshot',id))return throttled(res);const release=admission.acquire('snapshot',id);if(!release)return throttled(res);try{const current=await resident(id);if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});metrics.snapshots++;const snapshot=await store.snapshot(id,()=>current.value);cacheHomes(snapshot);alignSnapshotPosition(snapshot,current.value);return json(res,200,{snapshot:clientSnapshot(snapshot)});}finally{release();}}
+   if(path==='/api/town/briar-practice'&&req.method==='POST'){
+    if(!admission.rate('depths',id))return throttled(res);
+    const release=admission.acquire('depths',id);if(!release)return throttled(res);
+    try{
+     const intent=await payload;
+     const current=await resident(id);
+     return await serial(id,res,async()=>{
+      const at=now();
+      if(session.expires<=at)return json(res,401,{message:'Your practice session expired.'});
+      if(!fieldConnected(id))return json(res,409,{message:'Reconnect before using the practice controls.'});
+      const result=briar.submit(id,current.value,at,intent);
+      if(result.view)sendBriar(id,result.view);
+      const {view,...outcome}=result;
+      return json(res,200,{...outcome,practice:briarView(id,view)});
+     },false);
+    }finally{release();}
+   }
    if(path==='/api/town/depths'&&(req.method==='GET'||req.method==='POST')){
     if(!admission.rate('depths',id))return throttled(res);
     const release=admission.acquire('depths',id);if(!release)return throttled(res);
@@ -352,8 +385,13 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     if(room&&!fieldConnected(id)){
      if(room==='pumpworks')interruptedFields.add(id);
      if(isLowerRoom(room))depths.leave(id);
+     if(room===BRIAR_HOLLOW)briar.pause(id);
     }
     if(reason==='expired')metrics.sseExpired++;if(reason==='backpressure')metrics.sseBackpressure++;if(reason==='oversize')metrics.sseOversize++;});connections.add(connection);dirty=true;req.on('close',()=>connection.stream.close());res.on('error',()=>connection.stream.close());send(connection,'ready',{synthetic:true});
+    if(current.value.room===BRIAR_HOLLOW){
+     const view=briar.snapshot(id,current.value,now());
+     if(view)send(connection,'briar-practice',briarView(id,view));
+    }
     // The first-aid room has no combat tick. A reconnect starts with its current private field view.
     if(current.value.room==='lodging')void actorWork(id,async()=>{
      if(current.value.room!=='lodging'||!connection.stream.check())return;
@@ -446,6 +484,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
     const previous=current.value,elapsed=Math.max(0,(now()-current.at)/1000);const credit=Math.min(2,current.credit+elapsed*5);const geometry=next.room==='neighborhood'?housingWorld([...homes.values()],next.districtId!):(isFieldRoute(next.room)||next.room==='lodging'||next.room==='hidden-valley')?worlds[next.room]:undefined;let spent=0,valid=canStand(next.room,next.position,geometry)&&((next.room!=='trail'&&next.room!=='mossbank')||bridgeOpen)&&(!isHome(next.room)||next.homePlotId===previous.homePlotId&&!!homes.get(next.homePlotId!)&&next.room===(homes.get(next.homePlotId!)!.level===2?'home-expanded':'home'));
     const usesValley=next.room!==previous.room&&(next.room==='hidden-valley'||previous.room==='hidden-valley');
+    const usesBriar=next.room!==previous.room&&(next.room===BRIAR_HOLLOW||previous.room===BRIAR_HOLLOW);
     let crossingPortal:typeof DEPTHS_HATCH|undefined;
     if(next.room===previous.room){valid=valid&&next.homePlotId===previous.homePlotId&&next.districtId===previous.districtId;const distance=Math.hypot(next.position.x-previous.position.x,next.position.y-previous.position.y),route=distance<.0001?[]:routeTo(next.room,previous.position,next.position,geometry);let prior=previous.position;const travelled=route.reduce((total,p)=>{const step=Math.hypot(p.x-prior.x,p.y-prior.y);prior=p;return total+step;},0);valid=valid&&(distance<.0001||route.length>0)&&travelled<=credit+.001;spent=travelled;}
     else{
@@ -454,7 +493,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        previous.room==='mossbank'&&next.room==='hidden-valley'?[MOSSBANK_VALLEY_ROAD]:worlds[previous.room].stops;
      const portal=portals.find(s=>(isHome(previous.room)?s.id==='home-door':s.transition===next.room)&&Math.hypot(previous.position.x-s.point.x,previous.position.y-s.point.y)<=1.9);
      crossingPortal=portal;
-     if(portal&&(isLowerRoom(previous.room)||isLowerRoom(next.room)||previous.room==='lodging'||usesValley)&&
+     if(portal&&(isLowerRoom(previous.room)||isLowerRoom(next.room)||previous.room==='lodging'||usesValley||usesBriar)&&
        !clearSegment(previous.room,previous.position,portal.point,worlds[previous.room]))valid=false;
      const expected=isHome(previous.room)?exitForHome(previous):portal?.arrival?{room:portal.transition,position:portal.arrival,districtId:undefined}:null;
      valid=valid&&!!portal&&!!expected&&expected.room===next.room&&expected.districtId===next.districtId&&Math.hypot(next.position.x-expected.position.x,next.position.y-expected.position.y)<.05;
@@ -465,7 +504,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const crossing=next.room!==previous.room;
     const fieldExit=crossing&&previous.room==='pumpworks';
     const usesDepths=crossing&&(isLowerRoom(previous.room)||isLowerRoom(next.room));
-    const gatedEntry=crossing&&(next.room==='glasshouse'||next.room==='mossbank'||next.room==='pumpworks'||fieldExit||usesDepths||usesValley||previous.room==='lodging');
+    const gatedEntry=crossing&&(next.room==='glasshouse'||next.room==='mossbank'||next.room==='pumpworks'||fieldExit||usesDepths||usesValley||usesBriar||previous.room==='lodging');
     if(fieldExit){
      try{await field.leave(id,now());}catch(error){fieldFailure(id);throw error;}
     }
@@ -483,6 +522,10 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     }
     current.value=next;current.at=now();current.credit=next.room===previous.room?Math.max(0,credit-spent):1;dirty=true;metrics.movementAccepted++;
     if(crossing)waves.delete(id);
+    if(usesBriar){
+     briar.leave(id);
+     sendBriar(id,next.room===BRIAR_HOLLOW?briar.snapshot(id,next,now()):null);
+    }
     if(usesDepths){
      depths.leave(id);
      if(isLowerRoom(next.room)){const entered=await depths.get(id,next,now());sendDepths(id,depths.view(id,entered,next.position,now()));}

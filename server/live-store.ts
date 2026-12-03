@@ -1,3 +1,4 @@
+import {BRIAR_HOLLOW} from '../src/game/briar-hollow-room.ts';
 import {MOSSWALK_BOOTS,townMosswalkBoots} from '../src/game/mosswalk-boots.ts';
 import {dialLedger,dialProgress,type CollectorDialSummary} from '../src/game/collector-dial.ts';
 import {homeGuestbookActionSchema,homeGuestbookSchema,type HomeGuestbook} from '../src/game/home-guestbook.ts';
@@ -200,7 +201,7 @@ export class TownStore {
   async savePosition(id: string, position: TownPosition): Promise<void> {
     // The only durable first-aid arrival is the field transaction that settles defeat.
     if (position.room==='lodging'||!(positionContextValid(position)&&(position.room==='neighborhood'?canStand(position.room,position.position,housingWorld((await this.pool.query('select id::text,plan_id as "planId" from ih2.plots')).rows,position.districtId!)):validPosition(position)))) throw new Error('Invalid server-validated position.');
-    if((position.room==='trail'||position.room==='mossbank')&&(await this.snapshot(id)).bridge.phase!=='open'){
+    if((position.room==='trail'||position.room==='mossbank'||position.room===BRIAR_HOLLOW)&&(await this.snapshot(id)).bridge.phase!=='open'){
       if(position.room==='mossbank')throw new MossbankClosed('The restored Inkwood bridge leads to Mossbank.');
       throw new Error('The trail is not open.');
     }

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {HOLLOW_POSTS,HOLLOW_WORLD,inHollow,snackHollow,startHollow,stepHollow,strikeHollow,type HollowStudy} from '../src/design/briar-hollow.ts';
+import {HOLLOW_POSTS,HOLLOW_WORLD,inHollow,snackHollow,startHollow,stepHollow,strikeHollow,type BriarState} from '../src/game/briar-hollow.ts';
 import {clearSegment,routeTo,type Point} from '../src/game/world.ts';
 
 const idle={x:0,y:0},north={x:0,y:-1};
-function advance(state:HollowStudy,ms:number,direction=idle){
+function advance(state:BriarState,ms:number,direction=idle){
  const end=state.at+ms;
  while(state.at<end)state=stepHollow(state,Math.min(end,state.at+20),direction);
  return state;

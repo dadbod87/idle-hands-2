@@ -1,3 +1,6 @@
+import {BRIAR_HOLLOW,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
+import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
+import {BriarHollowArt} from './BriarHollowArt.ts';
 import {clockHands,TIMEKEEPER_ID} from '../game/workshop-timekeeper.ts';
 import {trousersLayerKey,trousersSheet,validTrousersDye,type TrousersDye} from '../game/work-trousers.ts';
 import {shirtLayerKey,shirtSheet,validMarketShirtDye,type MarketShirtDye} from '../game/market-shirt.ts';
@@ -830,6 +833,9 @@ export class WorldScene extends Phaser.Scene {
   private localStormglass?:Phaser.GameObjects.Image;
   private localPin?:Phaser.GameObjects.Image;
   waterlinePin=false;
+  private briarArt?:BriarHollowArt;
+  briarView?:()=>BriarPracticeView|null;
+  briarNow=Date.now;
   private pikePracticeBand?:Phaser.GameObjects.Graphics;
   sharedKerchief:FieldKerchief='none';
   sharedKerchiefTie:KerchiefTie='knot';
@@ -1317,7 +1323,8 @@ export class WorldScene extends Phaser.Scene {
     const image=(key:string,x:number,y:number,depth:number)=>this.add.image(x,y,key).setOrigin(0).setDepth(depth);
     this.loadedInteriorKey=this.room.startsWith('home')?this.interiorKey():'';
     const homeGround=this.textures.exists(this.loadedInteriorKey)?this.loadedInteriorKey:homeInterior(this.session.room==='home-expanded'?2:1);
-    if(!isLowerRoom(this.room))image(this.room==='neighborhood'?'neighborhood-ground':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
+    this.briarArt=undefined;
+    if(!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'neighborhood-ground':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
     if(this.room==='square') {
       if(this.session.hasLodging){
@@ -1415,6 +1422,14 @@ export class WorldScene extends Phaser.Scene {
       ];
       this.add.rectangle(242,185,21,15,0xf1e1b6).setStrokeStyle(1,0x927e5b).setRotation(-.16).setDepth(183);
     } else if(this.room==='trail') {
+      const hollow=INKWOOD_BRIAR_PATH.point;
+      const gate=this.add.graphics().setPosition((hollow.x+.5)*TILE,hollow.y*TILE).setDepth(hollow.y*TILE);
+      gate.lineStyle(6,0x6b5a40,1).beginPath().moveTo(-22,-4).lineTo(-22,-42).lineTo(0,-56)
+        .lineTo(22,-42).lineTo(22,-4).strokePath();
+      gate.lineStyle(2.5,0xbb9c63,1).beginPath().moveTo(-22,-10).lineTo(-22,-41).lineTo(0,-55)
+        .lineTo(22,-41).lineTo(22,-10).strokePath();
+      label(hollow.x+.5,hollow.y+.79,'Briar Hollow →').setFontSize(12);
+
       if(!this.session.hasLodging){
         const {x,y}=INKWOOD_MOSSBANK_ROAD.point;
         this.add.image((x+.5)*TILE,y*TILE,'mossbank-road-sign').setOrigin(.5,.83).setScale(.58).setDepth(y*TILE);
@@ -1650,6 +1665,11 @@ export class WorldScene extends Phaser.Scene {
       this.fieldStaff=this.add.image(0,0,'pumpworks-breeze-staff').setScale(.56).setOrigin(.5,1).setVisible(false);
       this.fieldBlade=this.add.image(0,0,'pumpworks-clearing-blade').setScale(.52).setOrigin(.5,.94).setVisible(false);
       this.paintPumpworks();
+    } else if(this.room===BRIAR_HOLLOW) {
+      this.briarArt=new BriarHollowArt(this);
+      label(11.1,HOLLOW_POSTS.y+1.03,'Safe trail').setFontSize(12);
+      label(15.3,HOLLOW_POSTS.y-.49,'Bailiff’s patch').setFontSize(12);
+      label(HOLLOW_EXIT.point.x+.5,HOLLOW_EXIT.point.y+1,'Inkwood trail ↓').setFontSize(12);
     } else if(this.room==='glasshouse') {
       for(const stop of w.stops)label(stop.point.x+.5,stop.point.y+.98,stop.id==='glasshouse-exit'?'Inkwood trail ↓':stop.name);
       const keeper=w.stops.find(stop=>stop.id==='glasshouse-keeper')!;
@@ -1707,7 +1727,7 @@ export class WorldScene extends Phaser.Scene {
     this.walkMark.fillEllipse(0, 0, 21, 14).strokeEllipse(0, 0, 21, 14);
     this.walkMark.lineStyle(2, 0x50694d).lineBetween(-4, 0, 4, 0).lineBetween(0, -3, 0, 3);
     this.actor=this.add.image(0,0,'variety-resident-'+residentArt(this.residentId),0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale);
-    this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : this.room==='trail'?'#87966f':'#c5b28d');
+    this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : (this.room==='trail'||this.room===BRIAR_HOLLOW)?'#87966f':'#c5b28d');
     this.cameras.main.setBounds(0, 0, w.width * TILE, w.height * TILE);
     // Small interiors and the bounded trail stay centred on large screens; phones retain follow-and-pan.
     const roomBounds=(size?:{width:number;height:number})=>{
@@ -2132,6 +2152,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.samplePresentationFrames && this.lastFrame && !document.hidden) { this.frameSamples.push(time - this.lastFrame); if (this.frameSamples.length > 600) this.frameSamples.shift(); }
     this.lastFrame = this.samplePresentationFrames?time:0;
     this.updateDecorations(x,y);
+    if(this.briarArt)this.briarArt.paint(this.briarView?.()??null,this.briarNow(),delta,this.reducedMotion.matches);
     if(this.houseView)this.houseView.setVisible(true);this.drawNeighborhood();
     this.paintBridgeCeremony();
     this.paintGlasshouseOpening();

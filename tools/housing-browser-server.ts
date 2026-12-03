@@ -33,7 +33,6 @@ const trouserVisitor={id:'trousers-hem',name:'Hemlock Row'};
 const gloveOwner={id:'glove-copper',name:'Copper Heddle'};
 const gloveObserver={id:'glove-weft',name:'Quiet Weft'};
 const apronOwner={id:'apron-birch',name:'Birch Ledger'};
-const apronPeer={id:'apron-flax',name:'Flax Ledger'};
 const plateOwner={id:'plate-gasket',name:'Gasket'};
 const repeaterOwner={id:'repeater-sprocket',name:'Sprocket'};
 const casterOwner={id:'caster-rill',name:'Millrace'};
@@ -53,7 +52,7 @@ const satchelResidents=[
 const review=process.env.IH2_HOUSING_REVIEW==='1',apiPort=review?4240:4230,controlPort=review?4242:4232,gamePort=review?4241:4231;
 const {pool}=await openBrowserDatabase(review?'ih2_housing_review':'ih2_housing_browser');
 await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
-let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,gloveOwner,gloveObserver,apronOwner,apronPeer,plateOwner,platePeer,plateFighter,repeaterOwner,casterOwner,casterFighter,pondHomeowner,pondHomeGuest,pondResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
+let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,gloveOwner,gloveObserver,apronOwner,plateOwner,platePeer,plateFighter,repeaterOwner,casterOwner,casterFighter,pondHomeowner,pondHomeGuest,pondResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const linn=await app.store.ensurePlayer('linn','Linn');
@@ -232,8 +231,6 @@ await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',
  ...freshPumpworks(),rod:'packed',vest:'equipped',satchel:'carried',
 })]);
 await app.store.savePosition(apronOwner.id,{room:'workshop',position:SEWING_TABLE.point});
-await app.store.ensurePlayer(apronPeer.id,apronPeer.name);
-await app.store.savePosition(apronPeer.id,{room:'square',position:worlds.workshop.stops.find(site=>site.id==='door')!.arrival!});
 const plateMaker=await app.store.ensurePlayer(plateOwner.id,plateOwner.name);
 plateMaker.workshop.inventory.scrap=3;
 plateMaker.workshop.inventory.supplies=3;

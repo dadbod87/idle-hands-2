@@ -11,7 +11,9 @@ import {wieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {prepareTradeBrowserFixture,TRADE_BROWSER_RESIDENTS} from './trade-browser-fixture.ts';
 const {pool}=await openBrowserDatabase();
 await pool.query('drop schema if exists ih2 cascade; drop schema if exists ih2_meta cascade');await migrate(pool);
-const riverResidents=[{id:'river-purl',name:'Purlbank'},{id:'river-rill',name:'Rill'}];
+const riverPinOwner={id:'river-pebble',name:'Pebble'};
+const riverPinPeer={id:'river-brook',name:'Brookwatch'};
+const riverResidents=[{id:'river-purl',name:'Purlbank'},{id:'river-rill',name:'Rill'},riverPinOwner,riverPinPeer];
 const orchardResidents=[{id:'orchard-sorrel',name:'Sorrel'},{id:'orchard-flint',name:'Flint'}];
 const parcelResidents=[{id:'parcel-fern',name:'Fern'},{id:'parcel-cedar',name:'Cedar'}];
 const archiveResidents=[
@@ -31,6 +33,9 @@ for(const {id,name} of riverResidents){
  await app.store.ensurePlayer(id,name);
  await app.store.savePosition(id,{room:'square',position:riverWalk.point});
 }
+await pool.query('update ih2.players set river_survey=$2 where id=$1',[riverPinOwner.id,{
+ version:1,recorded:['reeds','bridge'],cast:{spot:'riffle',readyAt:Date.now()-1_000},
+}]);
 for(const {id,name} of orchardResidents){
  await app.store.ensurePlayer(id,name);
  await pool.query('update ih2.players set position=$2 where id=$1',[id,{room:'square',position:ORCHARD_STOPS[0].point}]);

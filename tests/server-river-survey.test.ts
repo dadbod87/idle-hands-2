@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {database,migrate} from '../server/db.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
+import {waterlinePin} from '../src/game/waterline-pin.ts';
 import {CAST_MS,RIVER_SPOT_IDS,type RiverAction} from '../src/game/river-survey.ts';
 import {COMMONS_STOPS} from '../src/game/town-expansion.ts';
 import {explicitTestFixture,verifyDisposableNative} from './helpers/native-sql-scope.ts';
@@ -23,6 +24,9 @@ test('shared Riverwalk keeps one private line, checks position/time and replays 
   assert.equal(visiting.riverSurvey,undefined);
   const command=(id:string,expectedRevision:number,action:RiverAction,expectedPlayerId=who)=>({kind:'river-survey',id,expectedRevision,expectedPlayerId,action});
   const cast={kind:'cast',spot:'reeds'} as const;
+  const pinRequest=(id:string,expectedRevision:number,wear:boolean,expectedPlayerId=who)=>
+   ({kind:'wear-waterline-pin',id,expectedRevision,expectedPlayerId,wear});
+  assert.equal((await store.execute(who,pinRequest('unearned-pin',initial.workshop.revision,true),landing)).ok,false);
   assert.equal((await store.execute(who,command('from-workshop',initial.workshop.revision,cast),{room:'workshop',position:{x:9,y:11}})).ok,false);
   assert.equal((await store.execute(neighbor,command('not-your-line',visiting.workshop.revision,cast),landing)).ok,false);
   const first=command('river-first',initial.workshop.revision,cast);
@@ -59,6 +63,18 @@ test('shared Riverwalk keeps one private line, checks position/time and replays 
    current=await store.execute(who,command('reel-'+spot,current.revision,{kind:'reel',cast:line.cast}),landing);
    assert.ok(current.ok);
   }
+  assert.deepEqual(survey(),{version:1,cast:null,recorded:RIVER_SPOT_IDS});
+  assert.deepEqual(waterlinePin(survey()),{owned:true,worn:false});
+  assert.equal((await store.execute(who,pinRequest('other-resident-pin',current.revision,true,neighbor),landing)).ok,false);
+  const wear=pinRequest('wear-earned-pin',current.revision,true);
+  current=await store.execute(who,wear,landing);
+  assert.ok(current.ok);
+  assert.deepEqual(waterlinePin(survey()),{owned:true,worn:true});
+  assert.ok((await store.execute(who,wear,landing)).replayed);
+  assert.deepEqual(waterlinePin((await new TownStore(pool,{now:()=>now}).snapshot(who)).riverSurvey),{owned:true,worn:true});
+  current=await store.execute(who,pinRequest('pack-earned-pin',current.revision,false),landing);
+  assert.ok(current.ok);
+  assert.deepEqual(waterlinePin(survey()),{owned:true,worn:false});
   assert.deepEqual(survey(),{version:1,cast:null,recorded:RIVER_SPOT_IDS});
   assert.deepEqual(current.snapshot.workshop.inventory,initial.workshop.inventory);
   assert.deepEqual(current.snapshot.workshop.owned,initial.workshop.owned);

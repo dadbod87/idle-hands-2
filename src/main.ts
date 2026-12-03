@@ -1,5 +1,7 @@
 import {TRELLIS_ID} from './game/bench-furnishings.ts';
 import {wornMarketShirt} from './game/market-shirt.ts';
+import {waterlinePin} from './game/waterline-pin.ts';
+import {waterlinePinCard} from './ui/waterline-pin.ts';
 import {mosswalkBootsCard} from './ui/mosswalk-boots.ts';
 import {wornRainCape} from './game/rain-cape.ts';
 import {GUARANTEED_WIN,type CollectorDialSummary} from './game/collector-dial.ts';
@@ -591,6 +593,9 @@ const town=townMode?new TownClient({
  onSnapshot:(snapshot,previous)=>{
  const survey=snapshot.riverSurvey;
  scene.riverCast=survey&&survey!=='unavailable'?survey.cast:null;
+ const pin=waterlinePin(survey).worn;
+ if(scene.waterlinePin!==pin){scene.waterlinePin=pin;refreshMenuFrame(2);}
+ body.querySelector('[data-waterline-pin]')?.dispatchEvent(new Event('confirmed-waterline-pin'));
  mossbankSurvey=mossbankFromAwards(snapshot.quest.awarded);
  session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
  scene.paintMossbankSurvey();
@@ -735,6 +740,7 @@ const riverPort:SharedRiverPort|undefined=town?{
  retryAvailable:()=>town.riverRetryAvailable,
  save:(action,present)=>town.riverCommand(action,present),
  subscribe:listener=>town.subscribe(listener),
+ openPin:()=>workshop.showFieldGear('river-pin'),
 }:undefined;
 const orchardPort=town?sharedOrchard(town,()=>!needResync&&!transitionBusy&&contextKey(session.room,homePlotId)===confirmedContext):undefined;
 const orchardUI=new OrchardUI({
@@ -911,6 +917,7 @@ function readPaperDoll():PaperDollView{
   coat:scene.workshopCoat,
   cape:scene.rainCape,
   boots:scene.mosswalkBoots,
+  pin:scene.waterlinePin,
   vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
   finish:vest?fieldArmorFinish(state,vest):undefined,
   kerchief:town?scene.sharedKerchief:state?.kerchief,
@@ -930,7 +937,7 @@ function readPaperDoll():PaperDollView{
 const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?openSupplyFavorPanel:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
  const field=pumpworks.gear()??[];
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town))??[]:[];
- return [...field,...clothing,...(town?[mosswalkBootsCard(town)]:[])];
+ return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },fieldJournal:body=>{
  if(town?.snapshot?.sharedPumpworks){
   const directTrainingRoute=session.room==='square'||session.room==='workshop';

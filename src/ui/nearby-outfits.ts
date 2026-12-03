@@ -1,3 +1,4 @@
+import {WATERLINE_PIN_ART,WATERLINE_PIN_NAME} from '../game/waterline-pin.ts';
 import {JERKIN_NAME} from '../game/hedgehide-jerkin.ts';
 import {MARKET_SHIRT_NAME,MARKET_SHIRT_COLORS,validMarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_BOOTS} from '../game/mosswalk-boots.ts';
@@ -20,7 +21,7 @@ export function nearbyOutfits(
   &&(!room.startsWith('home')||!!scope.homePlotId&&peer.homePlotId===scope.homePlotId)
   &&(room!=='neighborhood'||!!scope.districtId&&peer.districtId===scope.districtId)
   &&Math.hypot(peer.position?.x-feet.x,peer.position?.y-feet.y)<=OUTFIT_INSPECTION_RADIUS
-  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||peer.wornMosswalkBoots===true||validCapeColor(peer.rainCape)||validMarketShirtDye(peer.marketShirt)||validWorkshopCoatDye(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
+  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||peer.wornMosswalkBoots===true||peer.wornWaterlinePin===true||validCapeColor(peer.rainCape)||validMarketShirtDye(peer.marketShirt)||validWorkshopCoatDye(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
 }
 
 export function nearbyOutfitList(room:string,position:Point,scope:OutfitScope,inspect:(id:string)=>void){
@@ -73,8 +74,9 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   const weapon=isFieldWeapon(peer?.wornWeapon)?FIELD_WEAPONS[peer.wornWeapon]:null;
   const buckler=peer?.wornBuckler===true;
   const boots=peer?.wornMosswalkBoots===true;
+  const pin=peer?.wornWaterlinePin===true;
   const goldEdge=color!=='none'&&peer?.kerchiefGoldEdge===true;
-  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge,coat,cape,buckler,boots,marketShirt,weapon?.name]):'away';
+  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge,coat,cape,buckler,boots,pin,marketShirt,weapon?.name]):'away';
   if(state===section.dataset.outfit)return;
   section.dataset.outfit=state;
   appearance.replaceChildren();itemList.replaceChildren();
@@ -82,6 +84,13 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   if(!peer)return;
   const preview=kerchiefPreview({rig:peer.id!,headwear:hat,marketShirt});
   preview.paint(color,vest?.armor??null,tie,vest?.finish,goldEdge,coat,cape,boots);
+  if(pin){
+   const layer=document.createElementNS('http://www.w3.org/2000/svg','image');
+   layer.dataset.outfitLayer='waterline-pin';
+   for(const [key,value] of Object.entries({href:WATERLINE_PIN_ART,x:'35',y:'34',width:'9',height:'9'}))
+    layer.setAttribute(key,value);
+   preview.element.append(layer);
+  }
   preview.element.setAttribute('aria-label',peer.name+'’s outfit');
   appearance.append(preview.element);
   if(coat){
@@ -99,6 +108,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   for(const name of [
    ...(hat?[headwearName[hat]]:[]),
    ...(boots?[MOSSWALK_BOOTS]:[]),
+   ...(pin?[WATERLINE_PIN_NAME]:[]),
    ...(marketShirt?[MARKET_SHIRT_COLORS[marketShirt].name+' '+MARKET_SHIRT_NAME]:[]),
    ...(vest?[(vest.armor==='jerkin'?JERKIN_NAME:vest.armor==='riveted'?'Riveted survey vest':'Padded vest')+(vest.finish==='original'?'':' · '+VEST_FINISH_NAMES[vest.finish])]:[]),
    ...(color!=='none'?[KERCHIEF_COLORS[color].label+' · '+KERCHIEF_TIE_NAMES[tie]+(goldEdge?' · Gold edge':'')]:[]),

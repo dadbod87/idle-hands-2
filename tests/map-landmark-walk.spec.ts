@@ -682,3 +682,56 @@ test('A shared Riverwalk line survives reload and records privately on the phone
   expect(errors).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
+
+test('The third shared Riverwalk find earns a private pin that can be worn in town',async({browser,baseURL},info)=>{
+ test.setTimeout(55_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,neighbor]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const own=(name:string)=>owner.getByRole('button',{name,exact:true});
+ const peer=(name:string)=>neighbor.getByRole('button',{name,exact:true});
+ const pinned=()=>neighbor.evaluate(()=>(window as any).__pilot.metrics().visual.wornWaterlinePins);
+ const errors:string[]=[];
+ try{
+  await Promise.all([owner,neighbor].map(async page=>{
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+   await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+  }));
+  await own('Pebble').tap();await peer('Brookwatch').click();
+  await Promise.all([owner,neighbor].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
+  await owner.locator('#interact').tap();
+  await own('Reel in and record').tap();
+  const openPin=own('Open Gear · Waterline Pin');
+  await expect(openPin).toBeFocused();
+  await expect(openPin).toBeInViewport({ratio:1});
+  await expect.poll(pinned).toMatchObject({peers:[]});
+  await openPin.tap();
+  const wear=own('Wear Riverwalk Waterline Pin');
+  await expect(wear).toBeFocused();
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await expect(owner.locator('[data-waterline-pin]')).toContainText('Completed all three Riverwalk survey finds');
+  await wear.scrollIntoViewIfNeeded();
+  await expect(wear).toBeInViewport();
+  await owner.screenshot({path:info.outputPath('phone-waterline-pin.png')});
+  await wear.tap();
+  await expect(owner.locator('[data-bag-gear-slot=pin]')).toContainText('Riverwalk Waterline Pin');
+  await expect(owner.locator('.bag-paper-doll [data-outfit-layer=waterline-pin]')).toHaveAttribute('href','/art/river/waterline-pin.svg');
+  await expect.poll(pinned).toMatchObject({peers:['river-pebble']});
+  await peer('Places').click();
+  await neighbor.locator('.nearby-outfits summary').click();
+  await peer('See Pebble’s outfit').click();
+  await expect(neighbor.locator('.resident-outfit')).toContainText('Riverwalk Waterline Pin');
+  await expect(neighbor.locator('.resident-outfit [data-outfit-layer=waterline-pin]')).toBeVisible();
+  await neighbor.screenshot({path:info.outputPath('desktop-waterline-pin.png')});
+  await own('Close panel').tap();await owner.reload();
+  await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot.town()?.riverSurvey.pinWorn)).toBe(true);
+  await own('Bag').tap();
+  await owner.locator('[data-bag-pocket=equipment]').tap();
+  await own('Inspect Riverwalk Waterline Pin').tap();
+  await own('Pack Riverwalk Waterline Pin').tap();
+  await expect.poll(pinned).toMatchObject({peers:[]});
+  await expect(neighbor.locator('.resident-outfit')).not.toContainText('Riverwalk Waterline Pin');
+  expect(errors).toEqual([]);
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

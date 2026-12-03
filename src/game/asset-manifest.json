@@ -470,6 +470,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "riverwalk-waterline-pin",
+      "path": "art/river/waterline-pin.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "ditch-keeper-pike",
       "path": "art/pumpworks/ditch-keeper-pike.svg",
       "kind": "original-svg"

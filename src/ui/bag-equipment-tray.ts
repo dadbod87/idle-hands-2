@@ -7,6 +7,7 @@ const GEAR_SLOTS={
  weapon:'Weapon',
  offhand:'Offhand',
  feet:'Footwear',
+ pin:'Lapel pin',
  armor:'Armor',
  headwear:'Headwear',
  coat:'Coat',
@@ -22,7 +23,7 @@ const FILTER_NAMES={all:'All gear',field:'Field gear',clothing:'Clothing',tools:
 type GearFilter=keyof typeof FILTER_NAMES;
 const SLOT_FILTERS:Record<GearSlot,Exclude<GearFilter,'all'>>={
  weapon:'field',offhand:'field',armor:'field',
- feet:'clothing',headwear:'clothing',coat:'clothing',back:'clothing',kerchief:'clothing',shirt:'clothing',
+ feet:'clothing',pin:'clothing',headwear:'clothing',coat:'clothing',back:'clothing',kerchief:'clothing',shirt:'clothing',
  tool:'tools',lantern:'tools',
 };
 const FILTER_MINIMUM_ITEMS=8;

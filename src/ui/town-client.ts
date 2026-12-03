@@ -96,6 +96,12 @@ export class TownClient {
   if(!result||result.command.kind!=='orchard')throw new Error('The town did not confirm this orchard request.');
   return result;
  }
+ get pinRetryAvailable(){return this.retryAvailable&&this.pending?.kind==='wear-waterline-pin';}
+ saveWaterlinePin(wear:boolean|null,expectedRevision:number,present:()=>boolean){
+  if(wear===null&&!this.pinRetryAvailable)throw new Error('There is no pin request to retry.');
+  return this.workshopOutcome(wear===null?this.retry(present):
+   this.command({kind:'wear-waterline-pin',wear,expectedRevision,expectedPlayerId:this.snapshot?.playerId},present));
+ }
  get riverRetryAvailable(){return this.retryAvailable&&this.pending?.kind==='river-survey';}
  async riverCommand(action:RiverAction|null,present:()=>boolean){
   const snapshot=this.snapshot;

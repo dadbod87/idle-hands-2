@@ -12,8 +12,9 @@ export const RIVER_SPOTS={
 
 const spotSchema=z.enum(RIVER_SPOT_IDS);
 const castSchema=z.object({spot:spotSchema,readyAt:z.number().int().positive().max(Number.MAX_SAFE_INTEGER)}).strict();
-export const riverSurveySchema=z.object({version:z.literal(1),recorded:z.array(spotSchema).max(3),cast:castSchema.nullable()}).strict()
- .refine(({recorded,cast})=>new Set(recorded).size===recorded.length&&(!cast||!recorded.includes(cast.spot)));
+export const riverSurveySchema=z.object({version:z.literal(1),recorded:z.array(spotSchema).max(RIVER_SPOT_IDS.length),cast:castSchema.nullable(),pinWorn:z.literal(true).optional()}).strict()
+ .refine(({recorded,cast,pinWorn})=>new Set(recorded).size===recorded.length&&(!cast||!recorded.includes(cast.spot))&&
+  (!pinWorn||recorded.length===RIVER_SPOT_IDS.length));
 export type RiverSurvey=z.infer<typeof riverSurveySchema>;
 export const riverActionSchema=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('cast'),spot:spotSchema}).strict(),

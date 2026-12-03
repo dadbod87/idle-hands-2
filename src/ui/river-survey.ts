@@ -36,6 +36,7 @@ export type SharedRiverPort={
  retryAvailable:()=>boolean;
  save:(action:RiverAction|null,present:()=>boolean)=>Promise<{ok:boolean;message:string;action:RiverAction}>;
  subscribe:(repaint:()=>void)=>()=>void;
+ openPin:()=>void;
 };
 
 export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>void,walkBack:()=>void,remote?:SharedRiverPort):()=>void {
@@ -48,8 +49,12 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
  const actions=document.createElement('div');actions.className='river-survey-actions';
  const back=document.createElement('button');back.type='button';back.className='destination';
  back.textContent='Walk to the old square';back.onclick=walkBack;
+ const award=document.createElement('button');
+ award.type='button';award.className='destination river-survey-award';
+ award.textContent='Open Gear · Waterline Pin';
+ award.onclick=remote?.openPin??null;award.hidden=true;
  const notebook=createRiverFindList('Recorded river finds');
- surface.append(title,intro,sketch,status,actions,back,notebook);
+ surface.append(title,intro,sketch,status,award,actions,back,notebook);
  body.append(surface);
  let busy=false,closed=false,timer:number|undefined;
  let locks:LockManager|undefined;
@@ -103,9 +108,9 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
    busy=false;
    if(!closed){
     render();
-    const receipt=recorded?notebook.querySelector<HTMLLIElement>(`[data-river-find="${recorded}"]`):null;
+    const receipt=recorded&&!award.hidden?award:recorded?notebook.querySelector<HTMLLIElement>(`[data-river-find="${recorded}"]`):null;
     if(receipt){
-     receipt.tabIndex=-1;
+     if(receipt!==award)receipt.tabIndex=-1;
      receipt.focus({preventScroll:true});
      const dialog=body.closest('dialog');
      const header=dialog?.querySelector('.dialog-head');
@@ -125,7 +130,7 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
  function render(){
   window.clearTimeout(timer);
   actions.replaceChildren();
-  status.tabIndex=-1;
+  status.tabIndex=-1;award.hidden=true;
   let state:RiverSurvey|null=null;
   try{state=read();}catch{/* Preserve the unreadable browser save. */}
   if(!state){
@@ -162,7 +167,9 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
    update();
    return;
   }
-  status.textContent=remaining.length?(note||'Choose a spot to cast.'):'Survey complete. The river declines further comment.';
+  award.hidden=remaining.length>0||!remote;
+  status.textContent=remaining.length?(note||'Choose a spot to cast.'):
+   remote?'Survey complete. You earned a Waterline Pin.':'Survey complete. The river declines further comment.';
   for(const spot of remaining)actions.append(button('Cast at '+RIVER_SPOTS[spot].name,{kind:'cast',spot}));
  }
  function savedElsewhere(event:StorageEvent){if(!busy&&(event.key===RIVER_SURVEY_KEY||event.key===null)){note='Notebook updated in another tab.';render();}}

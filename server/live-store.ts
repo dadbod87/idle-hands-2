@@ -25,6 +25,7 @@ import { earnedNaturalist, HOME_DISPLAY_SLOTS, HOME_KEEPSAKES, HOME_KEEPSAKE_IDS
 import { earnedFieldCertificate } from '../src/game/outing.ts';
 import { privateOuting } from './outing.ts';
 import {atParcelShelf,lockSnackParcel,readSnackShelf,snackCommandSchema,snackSlotHeld,writeSnackParcel} from './snack-shelf.ts';
+import {waterlinePin} from '../src/game/waterline-pin.ts';
 import {applyRiverSurvey,riverActionSchema,RIVER_SPOTS,sharedRiverSurvey,type RiverSurvey,type SharedRiverSurvey} from '../src/game/river-survey.ts';
 import {confirmOrchardAction,orchardSnapshot} from './orchard-command.ts';
 import {orchardActionSchema,type OrchardPantry} from '../src/game/orchard.ts';
@@ -116,6 +117,7 @@ const specialSchema = z.discriminatedUnion('kind', [
   z.object({...base,kind:z.literal('display-home-keepsake'),plotId:z.string().regex(/^[1-9][0-9]{0,17}$/),keepsake:z.enum(HOME_KEEPSAKE_IDS).nullable(),slot:z.enum(HOME_DISPLAY_SLOTS).optional()}).strict(),
   z.object({ ...base, kind: z.literal('edit-plot'), plotId: z.string().regex(/^[1-9][0-9]{0,17}$/), action: z.enum(['place', 'remove']), slot: slotSchema, prop: z.enum(PROP_IDS).optional(), fromSlot: slotSchema.optional() }).strict()
 ]);
+const wearWaterlinePinSchema=z.object({...base,kind:z.literal('wear-waterline-pin'),expectedPlayerId:idSchema,wear:z.boolean()}).strict();
 const riverCommandSchema=z.object({...base,kind:z.literal('river-survey'),expectedPlayerId:idSchema,action:riverActionSchema}).strict();
 const orchardCommandSchema = z.object({...base,kind:z.literal('orchard'),expectedPlayerId:idSchema,action:orchardActionSchema}).strict();
 const homeGuestbookCommandSchema=z.object({
@@ -552,6 +554,21 @@ export class TownStore {
             state={...state,revision:state.revision+1,observedAt:now,lastMessage:outcome.message};
             result={ok:true,message:outcome.message,revision:state.revision};
           }
+        }
+      }
+      else if(cmd.kind==='wear-waterline-pin'){
+        const request=wearWaterlinePinSchema.safeParse(raw),survey=sharedRiverSurvey(player.river_survey);
+        const pin=waterlinePin(survey);
+        if(!request.success)reject('Choose whether to wear or pack your pin.');
+        else if(request.data.expectedPlayerId!==id)reject('The active resident changed. Review your outfit again.');
+        else if(!pin.owned||survey==='unavailable')reject('Record all three Riverwalk spots to earn this pin.');
+        else if(request.data.wear===pin.worn)reject('The pin is already '+(pin.worn?'worn.':'packed.'));
+        else{
+          const {pinWorn,...notebook}=survey;
+          riverUpdate=request.data.wear?{...notebook,pinWorn:true}:notebook;
+          const message=request.data.wear?'Riverwalk Waterline Pin worn.':'Riverwalk Waterline Pin packed.';
+          state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+          result={ok:true,message,revision:state.revision};
         }
       }
       else if(cmd.kind==='river-survey'){

@@ -25,6 +25,7 @@ import {TransportAdmission,BoundedStream} from './transport.ts';
 import {SharedField} from './field-outing.ts';
 import {FieldStore} from './field-store.ts';
 import {fieldMaterialCost,equippedArmor,fieldArmorFinish,type PumpworksState} from '../src/game/pumpworks.ts';
+import {waterlinePin} from '../src/game/waterline-pin.ts';
 import {isTwoHandFit,equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
 import {FIRST_AID_CHECKPOINT,sharedFieldInputSchema,type FieldRecoveryCheckpoint,type SharedFieldView} from '../src/game/shared-field.ts';
@@ -66,7 +67,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    if(plot.windowsillStriped!==undefined)delete plot.windowsillStriped;
   }
  }
- type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:MarketShirtDye;wornBuckler?:true;wornMosswalkBoots?:true;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
+ type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:MarketShirtDye;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
  const residents=new Map<string,Resident>();
  const residentLoads=new Map<string,Promise<Resident>>();
  type Connection={id:string;res:ServerResponse;stream:BoundedStream};
@@ -104,7 +105,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    pending=Promise.all([store.snapshot(id),fieldStore.readOutfitState(id)]).then(([snapshot,fieldState])=>{
     cacheHomes(snapshot);
     const entry:Resident={value:snapshot.position,at:now(),credit:1,headwear:snapshot.headwear?.worn??null,
-     kerchief:snapshot.tailoring?.worn??'none',kerchiefTie:snapshot.tailoring?.tie??'knot',kerchiefGoldEdge:snapshot.tailoring?.goldEdge===true,workshopCoat:wornWorkshopCoat(snapshot.tailoring?.coat),rainCape:wornRainCape(snapshot.tailoring?.cape),marketShirt:wornMarketShirt(snapshot.tailoring?.shirt),wornMosswalkBoots:snapshot.mosswalkBoots?.worn?true:undefined};
+     kerchief:snapshot.tailoring?.worn??'none',kerchiefTie:snapshot.tailoring?.tie??'knot',kerchiefGoldEdge:snapshot.tailoring?.goldEdge===true,workshopCoat:wornWorkshopCoat(snapshot.tailoring?.coat),rainCape:wornRainCape(snapshot.tailoring?.cape),marketShirt:wornMarketShirt(snapshot.tailoring?.shirt),wornMosswalkBoots:snapshot.mosswalkBoots?.worn?true:undefined,wornWaterlinePin:waterlinePin(snapshot.riverSurvey).worn?true:undefined};
     if(fieldState)publishFieldOutfit(entry,fieldState);
     residents.set(id,entry);
     return entry;
@@ -144,7 +145,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      return {id,name:fixtures.find(f=>f.id===id)!.name,...entry.value,
       ...(near&&entry.wornWeapon?{wornWeapon:entry.wornWeapon}:{}),
       ...(entry.headwear?{headwear:entry.headwear}:{}),...(entry.wornArmor?{wornArmor:entry.wornArmor}:{}),
-      ...(entry.wornBuckler?{wornBuckler:true}:{}),...(entry.wornMosswalkBoots?{wornMosswalkBoots:true}:{}),...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.rainCape?{rainCape:entry.rainCape}:{}),...(entry.marketShirt?{marketShirt:entry.marketShirt}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
+      ...(entry.wornBuckler?{wornBuckler:true}:{}),...(entry.wornMosswalkBoots?{wornMosswalkBoots:true}:{}),...(entry.wornWaterlinePin?{wornWaterlinePin:true}:{}),...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.rainCape?{rainCape:entry.rainCape}:{}),...(entry.marketShirt?{marketShirt:entry.marketShirt}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
     });
    if(send(item,'presence',others))metrics.presenceEvents++;
   }
@@ -512,8 +513,10 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const shirt=wornMarketShirt(result.snapshot.tailoring?.shirt);
     if(current.marketShirt!==shirt){current.marketShirt=shirt;dirty=true;}
     const boots=result.snapshot.mosswalkBoots?.worn?true:undefined;
+    const pin=waterlinePin(result.snapshot.riverSurvey).worn?true as const:undefined;
+    if(current.wornWaterlinePin!==pin){current.wornWaterlinePin=pin;dirty=true;}
     if(current.wornMosswalkBoots!==boots){current.wornMosswalkBoots=boots;dirty=true;}
-    if(result.ok&&!result.replayed&&['wear-mosswalk-boots','river-survey'].includes(String(roomWrite?.kind)))invalidateResident(id);
+    if(result.ok&&!result.replayed&&['wear-mosswalk-boots','river-survey','wear-waterline-pin'].includes(String(roomWrite?.kind)))invalidateResident(id);
     if(result.ok&&!result.replayed&&['start-coat','collect-coat','style-coat','start-cape','collect-cape','style-cape','start-shirt','collect-shirt','wear-shirt'].includes(String((command as {action?:{kind?:unknown}})?.action?.kind)))
       invalidateResident(id);
 

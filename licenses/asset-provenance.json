@@ -3073,6 +3073,16 @@
       "modifications": "Original small offhand shield with a center badge and contrasting wood edge."
     },
     {
+      "id": "riverwalk-waterline-pin",
+      "path": "public/art/river/waterline-pin.svg",
+      "sha256": "96981fe5b305823431f03c0e27bf1aa78586485b2257d3a29b6ca955f94cbf77",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/river/waterline-pin.svg",
+      "date": "2026-12-03",
+      "modifications": "Original illustrated brass and enamel lapel pin, reused in the Bag and world layers."
+    },
+    {
       "id": "ditch-keeper-pike",
       "path": "public/art/pumpworks/ditch-keeper-pike.svg",
       "sha256": "add388fd2e98fb650ee6c1c794a428aba3cb22c1754ac452a1d56e619ad6967e",

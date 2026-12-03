@@ -6,7 +6,7 @@ The browser-practice outing keeps its own save and coordination. A shared reside
 
 ## Player experience
 
-A short private outing is available between other jobs. The waiting cast can be seen on the water, and the Journal keeps the action visible after walking away. Handheld layouts have a single Reel action and focus on the newest illustrated record. The planned Waterline Pin can follow only after the shared notebook flow is verified. The pin should recognize the completed survey once and create no resource or equipment grind.
+A short private outing is available between other jobs. The waiting cast can be seen on the water, and the Journal keeps the action visible after walking away. Handheld layouts have a single Reel action and focus on the newest illustrated record. The separate Waterline Pin candidate recognizes the completed survey once. It adds a cosmetic lapel slot and creates no repeat material or skill grind.
 
 ## Verification
 

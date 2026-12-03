@@ -1,6 +1,6 @@
 # December 3 — shared Riverwalk notebooks
 
-Borrow a rod at the Riverwalk on a shared-town account. Each cast takes twelve seconds. Leave to do something else, return through the Journal and record one illustrated find at each of three spots. The notebook follows your resident across reloads.
+Borrow a rod at the Riverwalk on a shared-town account. Each cast takes twelve seconds. Leave to do something else, return through the Journal and record one illustrated find at each of three spots. The notebook follows your resident across reloads. Record all three finds to earn a Waterline Pin you can wear in town.
 
 # December 3 — reach and light armor
 

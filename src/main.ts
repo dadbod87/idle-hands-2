@@ -94,7 +94,7 @@ import { Session } from './game/session.ts';
 import { worlds,INKWOOD_GLASSHOUSE,TRAIL_LANDMARK_IDS,type Point,type Stop,type Room } from './game/world.ts';
 import { WorldScene } from './phaser/WorldScene.ts';
 import './ui/style.css';
-import {questStep,type WorkshopState} from './game/live-workshop.ts';
+import {questStep,RECIPES,type WorkshopState} from './game/live-workshop.ts';
 import {sharedObjective} from './game/shared-guidance.ts';
 import {PLOT_CLAIM_KITS,PLOT_UPGRADE_KITS} from './game/town-rules.ts';
 import {climateFixture} from './game/town-climate.ts';
@@ -127,7 +127,7 @@ session.sharedPumpworks=townMode;
 const fieldSave=townMode?null:readPumpworks(morningStorage);
 if(fieldSave?.ok&&fieldSave.state.recovering)session.enter('lodging',LODGING_BEDSIDE);
 if(resting())session.lock(true);
-const FIRST_DEPOT_HINT='Gather Scrap, Timber and Supplies.';
+const FIRST_DEPOT_HINT='Tap a material depot to gather.';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
 <main class="shell ${townMode?'town-mode':''}">
@@ -1167,6 +1167,11 @@ function currentNoticeboard():NoticeboardState|undefined{if(town)return town.sna
 carpentryUI=new CarpentryUI({open:openPanel,body,feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:currentNoticeboard,changed:()=>{scene.refreshCarpentry();refreshMenuFrame(2);unlockWorld();},canUse:action=>carpentryActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='gather-pine')scene.playCarpentryAction('saw');else if(action.action==='start-easel'||action.action==='claim-easel')scene.playCarpentryAction('finish');else if(action.action==='deliver-hamper')scene.playCarpentryAction('deliver');for(const ms of [250,500])window.setTimeout(()=>refreshMenuFrame(2),ms);}},workshop);
 commissionUI=new CommissionUI({open:openPanel,body,feedback:message=>feedback.textContent=message,changed:()=>{scene.refreshDecorations();refreshMenuFrame(2);unlockWorld();},owner:()=>town?.snapshot?.playerId??'local',shared:townMode,styles:()=>town?town.snapshot?.commissionTown?.styles:workshop.state.commission.published?[{ownerId:'local',ownerName:'Your local resident',motif:workshop.state.commission.motif}]:[],canUse:action=>{const location=commissionLocation(action),stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;},go:goNamedDestination},workshop);
 scene.carpentryState=()=>workshop.state.carpentry;scene.noticeboardState=currentNoticeboard;
+scene.starterDepot=resource=>{
+ const state=town?.snapshot?.workshop??(!town?workshop.state:null);
+ return !!state&&!state.stats.plantersCrafted&&!state.job&&state.inventory[resource]<RECIPES.planter.cost[resource];
+};
+
 function routeAvailable(){
  if(resting()||sharedBedResting()||morningWriting){feedback.textContent=morningWriting?'Saving your room…':'Get up before walking.';return false;}
  if(town?.isSaving){feedback.textContent='Finish confirming the current change before walking.';return false;}

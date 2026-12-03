@@ -1,3 +1,7 @@
+# December 3 — crafting and Lower Pumpworks review
+
+Start with `review/dec03-crafting-and-depths` and the [combined handoff](handoffs/2026-12-03-crafting-and-depths.md) for the newest local candidate. It follows the 354-case neighborhood baseline. Use the dated evidence for the exact local result and release coverage. Keep the saved previews and databases stopped. Read the Actions usage policy before any hosted checks or merge.
+
 # December 2 — first item collection review
 
 ## December 3 playable candidates

@@ -76,6 +76,8 @@
 .journal-ready-mark::before{content:'';width:4px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg)}
 .journal-ready-mark:is([data-kind=satchel],[data-kind=replacement]){color:#6c3521;border-color:currentColor;background:#f8e0a4}
 .journal-ready-mark:is([data-kind=satchel],[data-kind=replacement])::before{content:'!';width:auto;height:auto;border:0;transform:none;font:bold 11px/1 system-ui,sans-serif}
+.journal-ready-mark[data-kind=favor]{color:#634a2a;border-color:currentColor;background:#f7e3a9}
+.journal-ready-mark[data-kind=favor]::before{content:'✉';width:auto;height:auto;border:0;transform:none;font:bold 10px/1 system-ui,sans-serif}
 .journal-ready-mark[hidden]{display:none}
 @media(min-width:651px) and (max-height:480px){
  .notebook-dialog:has(:is(.journal-ready-return,.journal-first-outing)){width:min(620px,calc(100vw - 24px))}

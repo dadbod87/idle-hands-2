@@ -32,6 +32,7 @@ export type SnapshotRows={
  collector_gauge_owned:boolean;
  archive_chart_owned:boolean;
  collector_dial:unknown;
+ incoming_favor_until:StoredTime;
  valley_court:unknown;
  home_guestbook:unknown;
  lesson:{started_at:StoredTime;ready_at:StoredTime;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacy_satisfied:boolean}|null;
@@ -122,6 +123,8 @@ const query = `select /* coherent-town-snapshot */
  (expedition.progress->>'collectorClaim') is not null as collector_gauge_owned,
  (expedition.progress->>'archiveClaim') is not null as archive_chart_owned,
  expedition.progress->'collectorDial' as collector_dial,
+ (select max(f.expires_at) from ih2.supply_favors f
+   where f.recipient_id=resident.id and f.state='waiting' and f.expires_at>$2) as incoming_favor_until,
  case when resident.position->>'room'='hidden-valley' then (
    select jsonb_build_object('credits',v.credits,'startedAt',v.started_at,'readyAt',v.ready_at)
    from ih2.valley_court v where v.id=1

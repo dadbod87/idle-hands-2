@@ -923,7 +923,7 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
     goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
    },
   });
-  body.insertBefore(report.ready,body.querySelector('[data-journal-guidance]'));
+  body.prepend(report.ready);
   body.append(report.card);
  }
  pumpworks.journal(body,()=>{

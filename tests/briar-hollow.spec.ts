@@ -77,6 +77,12 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   expect(opponent).not.toBe(guest);
   await expect(button(peer,'Swing')).toBeDisabled();
   await peer.screenshot({path:info.outputPath('desktop-briar-safe-path.png')});
+  await peer.setViewportSize({width:2560,height:1440});
+  await expect.poll(async()=>(await peer.locator('canvas').boundingBox())?.width).toBeGreaterThan(2400);
+  await peer.screenshot({path:info.outputPath('wide-briar-woodland.png')});
+  await peer.setViewportSize({width:1440,height:900});
+  await expect.poll(async()=>(await peer.locator('canvas').boundingBox())?.width).toBeLessThan(1440);
+  expect((await feet(peer))?.position).toEqual(HOLLOW_START);
   expect(await played(owner)).toEqual([]);
   await press(owner,'Sound settings',true);
   await press(owner,'Turn on effects',true);

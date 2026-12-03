@@ -9,21 +9,24 @@
 | Readable dungeon reward route and armor service | `3194286`, `968ac34` | 691 domain/database cases at the route checkpoint and four independent gear-condition browser fixtures |
 | Visible private and public housing stage | `734d887` | 691 domain/database cases, PostgreSQL restart, desktop and 320px gallery checks |
 | Actual character, gear slots and quick stats | `fe3828f`, `a87a4a2` | Focused mouse, keyboard, touch and real local drag-and-drop, including operation from either side of Bag and Gear |
-| Integrated Gear, rarity and reward recovery | `5c5fd43` | 699 domain and database cases, isolated PostgreSQL restart, and four focused Gear cases each in Chrome and WebKit. All three full Chromium groups are running on this exact commit. |
+| Integrated Gear, rarity and reward recovery | `5c5fd43` | 699 domain and database cases, isolated PostgreSQL restart, and four focused Gear cases each in Chrome and WebKit. Full Chromium groups finished with 325 passing and one failure. A narrow Journal obscured part of the ready Archive action. The fix is downstream. |
 | Larger tooltip text and full name in Journal preview | `0364a3b` | Three focused cases in Chrome and three in Playwright WebKit |
 | Crafted and quest keepsake labels | `70f79f3` | Build and three focused cases each in Chrome and Playwright WebKit. Includes the larger text follow-up. |
 
-| In-game wall display of the earned blue dial | `9ef2d14` | 700 domain and database cases and an isolated restart. The owner and visitor browser case is queued. |
+| In-game wall display of the earned blue dial | `9ef2d14` | 700 domain and database cases and an isolated restart. The owner and visitor case passed at this checkpoint and again at `cca10f6`. |
 | Period equipment and housing depth plan | `4b83596` | 1999 primary sources and an original layered cape study, two cases each in Chrome and WebKit. |
 | Optional cape sewing order | `1af4cfd` | 700 domain and database cases and an isolated restart. |
-| Cape on Gear and shared avatars | `302c681` | 700 domain and database cases and an isolated restart. Native desktop and phone-size cases are queued. |
+| Cape on Gear and shared avatars | `302c681` | 700 domain and database cases and an isolated restart. The first native run exposed an invalid seeded outfit. A corrected test resident is in the integrated candidate. |
 | One- and two-handed fitting study | `e4225f9` | Two logic cases and two each in Chrome and WebKit. |
 | Cottage furnishing study | `2fe8b4a` | Keyboard in Chrome and 320-pixel touch in WebKit with 200% text. Terra reviewed the final room images. |
 | Craftable Two-Person Bench | `ea20bdb` | Build, focused logic, and actual browser crafting and placing in Chrome and WebKit. Browser fixtures used seeded local saves and a fixed test clock. |
 | Combined Gear, cape, bench and Collector display | `13bd1cf` | 705 domain and database cases and isolated restart. Full browser acceptance follows the current queue. |
 | Wicket Buckler | `d976b12` | 708 domain and database cases and isolated restart. |
 | Gatekeeper’s Maul | `736b214` | 710 domain and database cases and isolated restart. Both forged items crossed real material/deadline/save boundaries. |
-| Two-hand confirmation and bench Bag layout | `8ab248e` | Focused logic and Chrome/WebKit bench at enlarged phone text. The two-hand multiplayer scenario is queued. |
+| Two-hand confirmation and bench Bag layout | `8ab248e` | Focused logic and Chrome/WebKit bench at enlarged phone text. |
+| Visible ready Archive action | `ef0d3e4` | Moves the ready chest action above secondary Journal controls. The original narrow regression case is queued on the integrated build. |
+| First item collection, including Mosswalk Boots | `cca10f6` | Boots are earned by two different woodland repairs. The integrated owner/visitor dial case passed. Broader Gear and browser acceptance is in progress. |
+| First-arc roster | `f597086` | Spells out 50 choices by family and source, with 30 references to earlier practice routes, 6 integration candidates, and 14 studies. |
 
 ## What a player can review
 
@@ -43,7 +46,7 @@ The [period item breadth plan](https://github.com/dadbod87/idle-hands-2/blob/des
 
 The [combined practice candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/rare-rewards-and-gear) connects the Blue Enamel Dial to eligible Collector rematches. A server-held roll gives it a one-in-eight chance after the guaranteed first-clear item. Five misses open a separate recovery choice. Neither route adds combat power, and the owner's Journal keeps its progress private. In the [display candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/display-collector-dial), the owner can separately put the dial on the wall for visitors.
 
-The [first-arc item routes](https://github.com/dadbod87/idle-hands-2/blob/design/furnished-homes/docs/idle-hands-2/design/FIRST_ARC_ITEM_ROUTES.md) show how outfitters, makers and hosts can progress through the same world and find useful things to do during longer jobs.
+The [first-arc item routes](https://github.com/dadbod87/idle-hands-2/blob/design/furnished-homes/docs/idle-hands-2/design/FIRST_ARC_ITEM_ROUTES.md) show how outfitters, makers and hosts can progress through the same world and find useful things to do during longer jobs. The roster lists each proposed item, shows what exists in practice and explains why crafted gear stays useful after a rare find.
 
 The [cape candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/rain-cape-worn-art) gives tailoring a second visible outfit layer alongside the vest, Workshop coat and kerchief. A two-Supplies, 30-minute optional order yields a three-dye item in its own back slot. In a separate [loadout study](https://github.com/dadbod87/idle-hands-2/tree/design/field-kit-choices), a blade and buckler coexist and a two-hand bow or maul names anything it will put away. In the [furnishing study](https://github.com/dadbod87/idle-hands-2/tree/design/furnished-homes), the bench, rack and cabinet have distinct silhouettes and a move names the furnishing it replaces.
 
@@ -52,6 +55,8 @@ The [bench candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/craftab
 [Crafted bench placed in the workshop](crafted-bench-workshop.png) · [Bench received in Bag at 320px with 200% text](crafted-bench-bag-phone.png)
 
 The [first offhand and heavier weapon batch](https://github.com/dadbod87/idle-hands-2/tree/feat/two-hand-confirmation) adds the Wicket Buckler and the Gatekeeper’s Maul. The shield extends the timed brace against a charge. The maul counters harder and takes longer to recover. Switching from the equipped shield to a two-hand weapon previews what will be packed, then applies both changes in one save. The [short training study](https://github.com/dadbod87/idle-hands-2/tree/design/field-kit-timing) used keyboard and phone touch to rehearse a block, counter and step away from the pressure ring.
+
+The [integrated practice candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/mosswalk-boots) also gives out Mosswalk Boots after two different woodland repairs. Boots have a separate feet position and can be worn with the cape and armor. They are cosmetic and their worn state is visible to nearby residents.
 
 [Training drill](field-drill-desktop.png) · [Armor and footwear silhouettes](wardrobe-study-desktop.png)
 

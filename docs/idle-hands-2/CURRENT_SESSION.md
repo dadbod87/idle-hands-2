@@ -1,6 +1,6 @@
 # December 2 — first equipment collection
 
-Review the playable item batch on `feat/second-age-gear-and-collection` and the downstream forge and fit work on `feat/two-hand-confirmation`. The [evidence report](../evidence/2026-12-02-item-collection/REPORT.md) records tested exact revisions and fixture disclosures. The saved previews and databases stay stopped. Run exact browser checks before any hosted batch. After the field kit, choose one difference between leather and plates or the first original quest outfit. Use the [first-arc item routes](https://github.com/dadbod87/idle-hands-2/blob/design/furnished-homes/docs/idle-hands-2/design/FIRST_ARC_ITEM_ROUTES.md) to place it in progression.
+Review the current playable item batch on `feat/mosswalk-boots` at `cca10f6`, which includes the two-hand confirmation and the narrow Journal action fix. The older checkpoints separate the bench, cape, offhand and maul implementation. The [evidence report](../evidence/2026-12-02-item-collection/REPORT.md) records tested exact revisions and fixture disclosures. The saved previews and databases stay stopped. Run exact browser checks before any hosted batch. Mosswalk Boots are the first original quest outfit piece in this batch. After the exact checks, use the next armor slice to demonstrate a clear difference between leather and plate. Use the [first-arc item routes](https://github.com/dadbod87/idle-hands-2/blob/design/furnished-homes/docs/idle-hands-2/design/FIRST_ARC_ITEM_ROUTES.md) to place it in progression.
 
 # December 2 — current collection and equipment review
 

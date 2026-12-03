@@ -1,3 +1,4 @@
+import {visiblePondSubject} from './helpers/pond-life.ts';
 import {mkdirSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 import {applyWorkshop,createWorkshop,type WorkshopState} from '../src/game/live-workshop.ts';
@@ -759,11 +760,21 @@ test('Shared Pond Watch follows three shore paths and keeps the completed print 
   await expect(page.locator('.pond-watch-progress')).toHaveText('1 of 3 observations saved');
   await button('Walk to Water lookout').tap();
   await expect(page.getByRole('dialog',{name:'Water lookout'})).toBeVisible({timeout:20_000});
+  await button('Close panel').tap();
+  await expect.poll(()=>visiblePondSubject(page,'strider')).toBe(true);
+  await page.screenshot({path:info.outputPath('phone-pond-strider.png')});
+  await page.locator('#interact').tap();
+  await expect(page.getByRole('dialog',{name:'Water lookout'})).toBeVisible();
   await button('Water strider').tap();
   await expect(page.locator('.pond-watch-progress')).toHaveText('2 of 3 observations saved');
   await page.screenshot({path:info.outputPath('phone-pond-watch.png')});
   await button('Walk to Sunny bank').tap();
   await expect(page.getByRole('dialog',{name:'Sunny bank'})).toBeVisible({timeout:20_000});
+  await button('Close panel').tap();
+  await expect.poll(()=>visiblePondSubject(page,'dragonfly')).toBe(true);
+  await page.screenshot({path:info.outputPath('phone-pond-dragonfly.png')});
+  await page.locator('#interact').tap();
+  await expect(page.getByRole('dialog',{name:'Sunny bank'})).toBeVisible();
   await button('Dragonfly').tap();
   await expect(page.locator('.pond-watch-progress')).toHaveText('3 of 3 observations saved');
   await button('Preview your pond print').tap();

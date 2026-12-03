@@ -56,6 +56,25 @@ export function moorhenPose(ms:number,motion:boolean){
  return {x,y,facing:bend>0?-1:1,dip:motion?Math.max(0,Math.cos(phase*3-.8)-.6)*2.5:0};
 }
 
+export const STRIDER_LANE={left:60.9*32,top:62.92*32,right:62.48*32,bottom:64.64*32};
+export const DRAGONFLY_PERCH={x:59.1*32,y:68.88*32};
+export const DRAGONFLY_LANE={left:57.7*32,top:67.2*32,right:60.35*32,bottom:69.35*32};
+export function striderPose(ms:number,motion:boolean){
+ const cycle=motion?Math.max(0,ms)/7000*TAU:0;
+ const push=motion?(Math.sin(cycle*3)+1)/2:0;
+ return {x:(61.72+.32*Math.sin(cycle))*32,y:(63.76+.25*Math.sin(cycle*2))*32,push};
+}
+export function dragonflyPose(ms:number,motion:boolean){
+ const beat=motion?Math.max(0,ms)%14_000:0;
+ const flight=Math.max(0,(beat-6400)/7600);
+ const lift=Math.sin(flight*Math.PI);
+ return {
+  x:DRAGONFLY_PERCH.x+28*Math.sin(flight*TAU)*lift,
+  y:DRAGONFLY_PERCH.y-7-21*lift,
+  wing:flight>0?4.5+1.5*Math.sin(flight*TAU*15):5.5,
+ };
+}
+
 export function riverCenter(x:number){
  return 352+3.6*Math.sin(x/142)+2.4*Math.sin(x/99+.45);
 }

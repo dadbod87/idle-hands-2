@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {MOORHEN_LANE,moorhenPose,commonsSignLayout,commonsShoreContour,commonsFrame,commonsWingPose,COMMONS_WINGS,COMMONS_MEADOWS,brushContour,commonsEdgeMarks,riverCurrents} from '../src/art/commons-life.ts';
+import {MOORHEN_LANE,moorhenPose,STRIDER_LANE,striderPose,DRAGONFLY_LANE,DRAGONFLY_PERCH,dragonflyPose,commonsSignLayout,commonsShoreContour,commonsFrame,commonsWingPose,COMMONS_WINGS,COMMONS_MEADOWS,brushContour,commonsEdgeMarks,riverCurrents} from '../src/art/commons-life.ts';
 import {placesView} from '../src/game/places-view.ts';import {worlds} from '../src/game/world.ts';import {createWorkshop} from '../src/game/live-workshop.ts';
 test('phone pond composition reveals real water while keeping the complete actor inside safe margins',()=>{
  for(const [width,height]of [[316,386],[356,586],[840,124]]){
@@ -49,4 +49,19 @@ test('the moorhen uses a fixed wet lane and is still under reduced motion',()=>{
   sides.add(pose.facing);
  }
  assert.equal(sides.size,2);
+});
+
+
+test('pond insects stay by their shore clues and settle under reduced motion',()=>{
+ const stillDragonfly=dragonflyPose(0,false),stillStrider=striderPose(0,false);
+ assert.deepEqual(stillDragonfly,{x:DRAGONFLY_PERCH.x,y:DRAGONFLY_PERCH.y-7,wing:5.5});
+ for(let ms=0;ms<28_000;ms+=100){
+  for(const [pose,lane] of [[striderPose(ms,true),STRIDER_LANE],[dragonflyPose(ms,true),DRAGONFLY_LANE]] as const){
+   assert.ok(pose.x>lane.left&&pose.x<lane.right&&pose.y>lane.top&&pose.y<lane.bottom);
+  }
+  assert.deepEqual(striderPose(ms,false),stillStrider);
+  assert.deepEqual(dragonflyPose(ms,false),stillDragonfly);
+ }
+ assert.notDeepEqual(striderPose(1300,true),stillStrider);
+ assert.notDeepEqual(dragonflyPose(9400,true),stillDragonfly);
 });

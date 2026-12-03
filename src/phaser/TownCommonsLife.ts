@@ -1,12 +1,16 @@
 import type Phaser from 'phaser';
 import type {RiverSpot,RiverSurvey} from '../game/river-survey.ts';
 import {COMMONS_PONDS} from '../game/town-expansion.ts';
-import {commonsWingPose,MOORHEN_LANE,moorhenPose,riverCurrents} from '../art/commons-life.ts';
+import {commonsWingPose,MOORHEN_LANE,moorhenPose,STRIDER_LANE,striderPose,DRAGONFLY_LANE,DRAGONFLY_PERCH,dragonflyPose,riverCurrents} from '../art/commons-life.ts';
 const floatPoints:Record<RiverSpot,{x:number;y:number}>={
  reeds:{x:2310,y:371},
  bridge:{x:2256,y:349},
  riffle:{x:2346,y:359},
 };
+
+function pondLaneVisible(camera:Phaser.Geom.Rectangle,lane:typeof MOORHEN_LANE){
+ return camera.right>=lane.left&&camera.left<=lane.right&&camera.bottom>=lane.top&&camera.top<=lane.bottom;
+}
 
 /** World-anchored scenery at no more than ten redraws a second.
  * The optional float only reflects its resident’s confirmed cast. */
@@ -16,7 +20,9 @@ export class TownCommonsLife{
  private floatView?:Phaser.GameObjects.Graphics;
  private floatFrame='';
  private moorhen:ReturnType<typeof moorhenPose>|null=null;
- private moorhenNear=false;
+ private strider:ReturnType<typeof striderPose>|null=null;
+ private dragonfly:ReturnType<typeof dragonflyPose>|null=null;
+ private visiblePondLife=0;
  private riverFloat:{spot:RiverSpot;x:number;y:number;ready:boolean;motion:boolean;offset:number}|null=null;
  constructor(scene:Phaser.Scene){this.view=scene.add.graphics().setDepth(-980);}
  showRiverFloat(cast:RiverSurvey['cast'],camera:Phaser.Geom.Rectangle,ms:number,motion:boolean,now:number){
@@ -43,14 +49,20 @@ export class TownCommonsLife{
   this.riverFloat={spot:cast.spot,...point,ready,motion,offset};
  }
  update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle){
-  const lane=MOORHEN_LANE;
-  const near=!document.hidden&&camera.right>=lane.left&&camera.left<=lane.right&&camera.bottom>=lane.top&&camera.top<=lane.bottom;
+  const visiblePondLife=document.hidden?0:
+   Number(pondLaneVisible(camera,MOORHEN_LANE))+
+   Number(pondLaneVisible(camera,STRIDER_LANE))*2+
+   Number(pondLaneVisible(camera,DRAGONFLY_LANE))*4;
   const bucket=enabled?Math.floor(ms/100):0;
-  if(bucket===this.bucket&&enabled===this.enabled&&near===this.moorhenNear)return;
-  this.bucket=bucket;this.enabled=enabled;this.moorhenNear=near;
+  if(bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife)return;
+  this.bucket=bucket;this.enabled=enabled;this.visiblePondLife=visiblePondLife;
   this.ms=enabled?ms:0;this.draws++;this.view.clear();
-  this.moorhen=near?moorhenPose(ms,enabled):null;
+  this.moorhen=visiblePondLife&1?moorhenPose(ms,enabled):null;
+  this.strider=visiblePondLife&2?striderPose(ms,enabled):null;
+  this.dragonfly=visiblePondLife&4?dragonflyPose(ms,enabled):null;
   if(this.moorhen)this.drawMoorhen(this.moorhen,enabled);
+  if(this.strider)this.drawStrider(this.strider);
+  if(this.dragonfly)this.drawDragonfly(this.dragonfly);
   this.currents=enabled&&camera.top<385&&camera.bottom>=319?riverCurrents(ms,camera.left,camera.right):[];
   if(!enabled)return;
   for(const {x,y,length,alpha} of this.currents){
@@ -76,5 +88,32 @@ export class TownCommonsLife{
   ink.fillStyle(0xe5bf6a).fillCircle(x+facing*16,y-9+dip,1.2);
   ink.fillStyle(0xe8e4c6).fillCircle(x+facing*9,y-12+dip,1);
  }
- snapshot(){return{moorhen:this.moorhen,riverFloat:this.riverFloat,waterCurrent:this.currents,enabled:this.enabled,draws:this.draws,bucket:this.bucket,butterflies:this.enabled?commonsWingPose(this.ms,true):[],worldAnchored:true,maxHz:10};}
+ private drawStrider({x,y,push}:ReturnType<typeof striderPose>){
+  const ink=this.view;
+  for(const side of [-1,1]){
+   const knee=x+side*7,foot=x+side*(13+push*3),toe=y+side*2;
+   ink.lineStyle(1,0xc0ddd3,.72).strokeEllipse(foot,toe,8+push*5,3+push);
+   ink.lineStyle(1.2,0x303b32,.95)
+    .lineBetween(x,y-5,knee,y-10).lineBetween(knee,y-10,x+side*9,y-13)
+    .lineBetween(x,y-2,knee,y-5).lineBetween(knee,y-5,foot,toe)
+    .lineBetween(x,y+2,x+side*6,y+4).lineBetween(x+side*6,y+4,x+side*11,y+11);
+  }
+  ink.fillStyle(0x39362d).fillEllipse(x,y,5.2,15);
+  ink.fillStyle(0xbda966).fillEllipse(x,y-4,2.7,4);
+ }
+
+ private drawDragonfly({x,y,wing}:ReturnType<typeof dragonflyPose>){
+  const ink=this.view;
+  const twig=DRAGONFLY_PERCH;
+  ink.lineStyle(2.1,0x6a5940,.95).lineBetween(twig.x-6,twig.y+9,twig.x,twig.y-5);
+  ink.lineStyle(1.25,0x8b7854,.95).lineBetween(twig.x-3,twig.y+3,twig.x-8,twig.y-1);
+  ink.fillStyle(0xf3e7bc,.85).fillEllipse(x-8,y-4,16,wing).fillEllipse(x+8,y-4,16,wing)
+   .fillEllipse(x-6,y+2,12,wing-1).fillEllipse(x+6,y+2,12,wing-1);
+  ink.lineStyle(1,0xa48f67,.95).strokeEllipse(x-8,y-4,16,wing).strokeEllipse(x+8,y-4,16,wing);
+  ink.fillStyle(0x325a56).fillEllipse(x,y,4.4,19);
+  ink.fillStyle(0x3a8f91).fillEllipse(x,y+2,2.9,11).fillCircle(x,y-8,4.1);
+  ink.fillStyle(0xe1c279).fillCircle(x-1.5,y-9,1.1).fillCircle(x+1.5,y-9,1.1);
+ }
+
+ snapshot(){return{moorhen:this.moorhen,strider:this.strider,dragonfly:this.dragonfly,riverFloat:this.riverFloat,waterCurrent:this.currents,enabled:this.enabled,draws:this.draws,bucket:this.bucket,butterflies:this.enabled?commonsWingPose(this.ms,true):[],worldAnchored:true,maxHz:10};}
 }

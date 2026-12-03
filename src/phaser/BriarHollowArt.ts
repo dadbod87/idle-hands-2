@@ -50,17 +50,40 @@ export class BriarHollowArt {
    ink.fillStyle(color,1).fillPoints(outline,true);
   };
   shape([
-   unit(-1,20),unit(-3,10),unit(-1,4),unit(2,-.5),unit(11,-1.4),
-   unit(19,-1),unit(26,1.5),unit(28,7),unit(26,13),unit(28,20),unit(-1,20),
-  ],0x9baa7a);
+   unit(10,30),unit(0,28),unit(-3,21),unit(-4,15),unit(-3,10),unit(-1,4),
+   unit(2,-.5),unit(11,-1.4),unit(19,-1),unit(26,1.5),unit(28,7),unit(26,13),
+   unit(28,19),unit(27,23),unit(20,29),unit(10,30),
+  ],0x95a476);
   shape([
    unit(4.8,10),unit(6.6,6),unit(10,3.8),unit(15.6,3.95),unit(20,6.8),
    unit(21,9.8),unit(17.8,12.5),unit(11.5,13.5),unit(6.8,12.5),unit(4.8,10),
   ],0xaab383);
   const scatter=(key:number,axis:number)=>{
    const seed=Math.imul((key+1)^(axis*7099),0x45d9f3b);
-   return ((seed^seed>>>16)>>>0)/4294967296;
+   const mixed=Math.imul(seed^(seed>>>16),0x119de1f3);
+   return ((mixed^(mixed>>>15))>>>0)/4294967296;
   };
+  // Distant trunks stay outside the playable ground. Their muted edges break up
+  // the outer color field without looking like additional destinations.
+  for(let i=0;i<63;i++){
+   const side=i<19?-1:i<38?1:0;
+   const x=side===0?(-23+scatter(i,5)*72)*TILE:
+    (side<0?-2-scatter(i,3)*25:28+scatter(i,3)*25)*TILE;
+   const y=(side===0?-1-scatter(i,4)*10:-8+scatter(i,4)*42)*TILE;
+   const scale=.55+scatter(i,6)*1.2;
+   ink.fillStyle(0x667961,.26).fillEllipse(x,y+5,76*scale,20*scale);
+   ink.fillStyle(0x78836a,.9).fillRoundedRect(x-4*scale,y-36*scale,8*scale,38*scale,2);
+   if(i%3===0){
+    ink.fillStyle(0x778d6d,.91).fillTriangle(x-36*scale,y-14*scale,x+36*scale,y-14*scale,x,y-89*scale);
+    ink.fillStyle(0x829675,1).fillTriangle(x-28*scale,y-37*scale,x+27*scale,y-37*scale,x,y-97*scale);
+    ink.fillStyle(0x94a37d,.62).fillTriangle(x-15*scale,y-68*scale,x+12*scale,y-68*scale,x,y-96*scale);
+   }else{
+    ink.fillStyle(0x778d6c,.92).fillEllipse(x-19*scale,y-35*scale,48*scale,40*scale)
+     .fillEllipse(x+21*scale,y-34*scale,51*scale,42*scale);
+    ink.fillStyle(0x849975,.96).fillEllipse(x,y-48*scale,73*scale,52*scale);
+    ink.fillStyle(0x95a37b,.72).fillEllipse(x-10*scale,y-58*scale,44*scale,18*scale);
+   }
+  }
   for(let i=0;i<74;i++){
    const x=(scatter(i,1)*width),y=(scatter(i,2)*height);
    const central=x>7*TILE&&x<19*TILE&&y>5*TILE&&y<13*TILE;
@@ -68,15 +91,16 @@ export class BriarHollowArt {
    ink.fillStyle(i%2?0x85996d:0xbcc497,.44).fillEllipse(x,y,11+scatter(i,3)*45,7+scatter(i,4)*17);
   }
   const path=new Phaser.Curves.Spline([
-   unit(11.9,20.8),unit(12.85,17.9),unit(12.45,16.1),unit(11.65,15.3),unit(12.65,12.95),
-  ]).getPoints(32);
+   unit(11.0,38),unit(13.6,30),unit(11.0,23.1),unit(11.9,20.8),
+   unit(12.85,17.9),unit(12.45,16.1),unit(11.65,15.3),unit(12.65,12.95),
+  ]).getPoints(84);
   // Paint the bed in layers so there is one edge and no seam around the bend.
   for(const [color,wide] of [[0x9b926b,37],[0xb3a079,32],[0xc9b888,28]] as const){
    ink.fillStyle(color,1);
    for(const point of path)ink.fillCircle(point.x,point.y,wide);
   }
   for(let i=0;i<20;i++){
-   const point=path[2+i%28]!;
+   const point=path[62+i]!;
    const x=point.x+(scatter(i,3)-.5)*48,y=point.y+(scatter(i,5)-.5)*17;
    ink.fillStyle(i%3?0xa99570:0xdfca9c,.53).fillEllipse(x,y,2+scatter(i,9)*4,1.8);
   }

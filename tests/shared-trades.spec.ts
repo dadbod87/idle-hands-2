@@ -407,3 +407,35 @@ test('The buckler shows in the offhand on a phone and only observers nearby see 
   await expect(owner.locator('[data-bag-gear-slot=offhand]')).toContainText('Empty');
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
+
+test('The maul can be compared, equipped and seen by a nearby resident',async({browser},info)=>{
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const phone=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const [visitor,owner]=await Promise.all([desktop.newPage(),phone.newPage()]);
+ const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const own=(name:string)=>button(owner,name);
+ const held=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornMauls);
+ try{
+  await Promise.all([owner,visitor].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
+  await Promise.all([owner.goto(url),visitor.goto(url)]);
+  await own('Iron').tap();
+  await button(visitor,'Elm').click();
+  await Promise.all([owner,visitor].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Gatekeeper’s Maul',true);
+  const item=owner.locator('[data-pump-bag=maul]');
+  await expect(item).toContainText('strong counter');
+  await expect(item.locator('.weapon-facts')).toContainText('0.92 s');
+  await own('Equip gatekeeper’s maul').tap();
+  await expect.poll(()=>held(visitor)).toMatchObject({peers:['maul-iron']});
+  await expect(owner.locator('[data-bag-gear-slot=weapon]')).toContainText('Gatekeeper’s Maul');
+  await expect(owner.locator('.bag-paper-doll [data-outfit-layer=weapon]')).toHaveAttribute('href','/art/pumpworks/gatekeepers-maul.svg');
+  await owner.screenshot({path:info.outputPath('phone-gatekeepers-maul.png')});
+  await button(visitor,'Places').click();
+  await visitor.locator('.nearby-outfits summary').click();
+  await button(visitor,'See Iron’s outfit').click();
+  await expect(visitor.locator('.resident-outfit')).toContainText('Gatekeeper’s Maul');
+  await visitor.screenshot({path:info.outputPath('desktop-gatekeepers-maul.png')});
+ }finally{await Promise.all([desktop.close(),phone.close()]);}
+});

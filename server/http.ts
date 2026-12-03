@@ -308,7 +308,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const result=await field.input(id,current.value,intent,at,fieldConnected(id));
        const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
        const confirmedStation=result.ok&&!result.replayed&&intent.kind==='station'?intent.action:null;
-       const privateGearChanged=isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern'||confirmedStation==='equip-buckler'||confirmedStation==='pack-buckler';
+       const privateGearChanged=isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern'||confirmedStation==='equip-buckler'||confirmedStation==='pack-buckler'||confirmedStation==='equip-maul'||confirmedStation==='pack-maul';
        if(result.view.inRoom||relocated||privateGearChanged||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
        if(fieldMaterialCost(confirmedStation))invalidateResident(id);
        return json(res,200,result);

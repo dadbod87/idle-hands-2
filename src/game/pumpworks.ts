@@ -1,3 +1,4 @@
+import {beginMaul,MAUL_COST,maulOrderSchema,type MaulAction} from './gatekeeper-maul.ts';
 import {BUCKLER_COST,bucklerSchema,startBuckler,type BucklerAction} from './wicket-buckler.ts';
 import {beginLantern,fieldLanternSchema,lanternReady,LANTERN_MATERIALS,type LanternAction} from './field-lantern.ts';
 import {armorCondition,armorMaterialCost,armorConditionLabel,armorConditionSchema,canReplaceArmor,nextRepair,ARMOR_WEAR_PER_HIT,LOAN_CONDITION,RIVETED_CONDITION,type ArmorConditions,type ArmorMaintenanceAction} from './armor-condition.ts';
@@ -6,7 +7,7 @@ import {beginFinishing,finishingOrderSchema,finishingReady,tradeRank} from './tr
 import {FORGE_ORDER_MS,forgeOrderSchema,forgeReady} from './forge-order.ts';
 import {z} from 'zod';
 import {FIELD_KERCHIEFS,KERCHIEF_ACTIONS,type FieldKerchief,KERCHIEF_COLORS,KERCHIEF_PACK_ACTIONS,KERCHIEF_TIES,type FieldDyeAction,VEST_FINISHES,type FieldArmor,type ArmorFinishAction} from './field-appearance.ts';
-import {equippedFieldWeapon,FIELD_WEAPON_IDS,FIELD_WEAPONS,wieldWeapon} from './field-weapons.ts';
+import {equippedFieldWeapon,FIELD_WEAPON_IDS,FIELD_WEAPONS,twoHandedWeapon,wieldWeapon} from './field-weapons.ts';
 
 import {learnedCounter,MAX_WEAPON_RANK,practiceGain,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from './weapon-practice.ts';
 
@@ -26,6 +27,8 @@ export const pumpworksRecordSchema=z.object({
  rod:z.enum(['unissued','packed','equipped']),
  bow:z.enum(['unissued','packed','equipped']).default('unissued'),
  staff:z.enum(['unissued','packed','equipped']).default('unissued'),
+ maul:z.enum(['packed','equipped']).optional(),
+ maulOrder:maulOrderSchema.optional(),
  blade:z.enum(['unissued','packed','equipped']).default('unissued'),
  vest:z.enum(['unissued','packed','equipped']).default('unissued'),
  kerchief:z.enum(FIELD_KERCHIEFS).default('none'),
@@ -37,7 +40,7 @@ export const pumpworksRecordSchema=z.object({
  buckler:bucklerSchema.optional(),
  armorCondition:armorConditionSchema.optional(),
  armorFinishes:z.object({padded:z.enum(VEST_FINISHES).optional(),riveted:z.enum(VEST_FINISHES).optional()}).strict().optional(),
- weaponPractice:z.object({rod:practiceMarks.optional(),bow:practiceMarks.optional(),staff:practiceMarks.optional(),blade:practiceMarks.optional()}).strict().optional(),
+ weaponPractice:z.object({rod:practiceMarks.optional(),bow:practiceMarks.optional(),staff:practiceMarks.optional(),blade:practiceMarks.optional(),maul:practiceMarks.optional()}).strict().optional(),
  oatcake:z.enum(['unissued','packed','used']).default('unissued'),
  satchel:z.enum(['none','carried','at-pump']),
  satchelRecoverBy:z.number().int().nonnegative().optional(),
@@ -56,14 +59,16 @@ export const pumpworksRecordSchema=z.object({
     ||state.stamp!==undefined&&(!state.forge||state.forge.phase==='working'||state.stamp.startedAt<state.forge.readyAt)
     ||state.lantern!==undefined&&(state.stamp?.collectedAt==null||state.lantern.startedAt<state.stamp.collectedAt)
     ||state.buckler!==undefined&&(!state.forge||state.forge.phase==='working'||state.buckler.startedAt<state.forge.readyAt)
-    ||state.buckler?.phase==='equipped'&&(state.bow==='equipped'||state.staff==='equipped')
+    ||state.buckler?.phase==='equipped'&&twoHandedWeapon(equippedFieldWeapon(state))
+    ||state.maulOrder!==undefined&&(!state.reported||!state.forge||state.forge.phase==='working'||state.maulOrder.startedAt<state.forge.readyAt)
+    ||state.maul!==undefined&&state.maulOrder===undefined
     ||state.armorCondition?.padded!==undefined&&state.vest==='unissued'
     ||state.armorCondition?.riveted!==undefined&&(!state.forge||state.forge.phase==='working')
     ||state.armorFinishes?.padded==='brass'
     ||state.armorFinishes?.riveted==='brass'&&state.stamp?.collectedAt==null
     ||state.armorFinishes?.padded!==undefined&&state.vest==='unissued'
     ||state.armorFinishes?.riveted!==undefined&&(!state.forge||state.forge.phase==='working')
-    ||FIELD_WEAPON_IDS.some(slot=>state[slot]==='unissued'&&(state.weaponPractice?.[slot]??0)>0)
+    ||FIELD_WEAPON_IDS.some(slot=>(state[slot]===undefined||state[slot]==='unissued')&&(state.weaponPractice?.[slot]??0)>0)
     ||FIELD_WEAPON_IDS.filter(slot=>state[slot]==='equipped').length>1
     ||state.kerchief!=='none'&&state.kerchiefDye!==undefined&&state.kerchief!==state.kerchiefDye
     ||state.kerchiefTie==='wrap'&&(state.kerchiefDye??state.kerchief)==='none'
@@ -78,7 +83,7 @@ export const pumpworksRecordSchema=z.object({
  }
 });
 export type PumpworksState=z.infer<typeof pumpworksRecordSchema>;
-export type PumpworksAction=TrainingAction|LanternAction|BucklerAction|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksAction=TrainingAction|LanternAction|BucklerAction|MaulAction|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -99,10 +104,11 @@ export function pendingForgeWork(state:PumpworksState|null|undefined){
  if(state?.stamp?.collectedAt===null)return {item:'brass' as const,readyAt:state.stamp.readyAt};
  if(state?.lantern?.phase==='working')return {item:'lantern' as const,readyAt:state.lantern.readyAt};
  if(state?.buckler?.phase==='working')return {item:'buckler' as const,readyAt:state.buckler.readyAt};
+ if(state?.maulOrder&&!state.maul)return {item:'maul' as const,readyAt:state.maulOrder.readyAt};
  return null;
 }
 export function fieldMaterialCost(action:unknown){
- return action==='start-lantern'?LANTERN_MATERIALS:action==='start-buckler'?BUCKLER_COST:armorMaterialCost(action);
+ return action==='start-lantern'?LANTERN_MATERIALS:action==='start-buckler'?BUCKLER_COST:action==='start-maul'?MAUL_COST:armorMaterialCost(action);
 }
 export function fieldArmor(state:PumpworksState){
  const armor=equippedArmor(state);
@@ -205,7 +211,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    return accept({vest,forge:{...state.forge,phase:'equipped'}},'Riveted vest collected and equipped. Smithing rank 1.');
   }
   case 'start-stamp': {
-   if(state.buckler?.phase==='working')return refuse('Collect your current forge work first.');
+   if(state.buckler?.phase==='working'||state.maulOrder&&!state.maul)return refuse('Collect your current forge work first.');
    if(place!=='forge'||!state.forge||state.forge.phase==='working'||state.fight||now<state.forge.readyAt)
     return refuse('Bring your finished riveted vest to the forge.');
    if(state.stamp)return refuse('Your brass plate already has a forge order.');
@@ -217,7 +223,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
     return refuse('Collect the finished brass plate at the dry-side forge.');
    return accept({stamp:{...state.stamp,collectedAt:now}},'Brass plate finish unlocked. Smithing rank 2.');
   case 'start-lantern': {
-   if(state.buckler?.phase==='working')return refuse('Collect your current forge work first.');
+   if(state.buckler?.phase==='working'||state.maulOrder&&!state.maul)return refuse('Collect your current forge work first.');
    if(!options.connected||place!=='forge'||state.fight||state.stamp?.collectedAt==null||now<state.stamp.collectedAt)
     return refuse('Finish the brass plate before making a lantern at the field forge.');
    if(state.lantern)return refuse('You already have a lantern order.');
@@ -255,11 +261,32 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    const buckler=state.buckler;
    if(!options.connected||state.fight||!buckler||buckler.phase==='working')return refuse('Finish the buckler and leave the encounter first.');
    if(action==='equip-buckler'){
-    if(state.bow==='equipped'||state.staff==='equipped')return refuse('Pack your two-handed weapon before equipping the buckler.');
+    if(twoHandedWeapon(equippedFieldWeapon(state)))return refuse('Pack your two-handed weapon before equipping the buckler.');
     if(buckler.phase==='packed')return accept({buckler:{...buckler,phase:'equipped'}},'Wicket Buckler equipped offhand.');
    }else if(buckler.phase==='equipped')return accept({buckler:{...buckler,phase:'packed'}},'Wicket Buckler packed.');
    return refuse('The buckler is already in that position.');
   }
+  case 'start-maul': {
+   if(!options.connected||place!=='forge'||state.fight||!state.reported||!state.forge||state.forge.phase==='working')
+    return refuse('File your survey and finish a riveted vest first.');
+   if(state.maulOrder)return refuse('Your maul order is already saved.');
+   if(pendingForgeWork(state))return refuse('Collect your current forge work first.');
+   const maulOrder=beginMaul(now);
+   if(!maulOrder||now<state.forge.readyAt)return refuse('The forge clock needs to settle.');
+   return accept({maulOrder},'Gatekeeper’s Maul underway. Good for opening gates under protest.');
+  }
+  case 'collect-maul':
+   if(!options.connected||place!=='forge'||state.fight||!state.maulOrder||state.maul||now<state.maulOrder.readyAt)
+    return refuse('Collect the finished maul at the dry-side forge.');
+   return accept({maul:'packed'},'Gatekeeper’s Maul packed in Bag.');
+  case 'equip-maul':
+  case 'pack-maul':
+   if(!options.connected||state.fight||!state.maul)return refuse('Finish the maul and leave the encounter first.');
+   if(action==='equip-maul'){
+    if(state.buckler?.phase==='equipped')return refuse('Pack the buckler before equipping the two-handed maul.');
+    if(state.maul==='packed')return accept(wieldWeapon(state,'maul'),'Gatekeeper’s Maul equipped.');
+   }else if(state.maul==='equipped')return accept({maul:'packed'},'Gatekeeper’s Maul packed.');
+   return refuse('The maul is already in that position.');
   case 'equip-riveted':
   case 'pack-riveted': {
    if(!state.forge||state.fight)return refuse('Check the forge and end the encounter before changing armor.');

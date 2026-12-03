@@ -1,3 +1,4 @@
+import {MAUL_COST,MAUL_ORDER_MS,MAUL_PROFILE} from '../game/gatekeeper-maul.ts';
 import {BUCKLER_ART,BUCKLER_COST,BUCKLER_NAME,BUCKLER_ORDER_MS} from '../game/wicket-buckler.ts';
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
@@ -10,7 +11,7 @@ import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type FieldArmor,type VestFinish} from '../game/field-appearance.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
-import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
+import {twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
  fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
  type PumpworksAction,type PumpworksPlace,
@@ -25,6 +26,8 @@ import {allowSecondaryTouch} from './secondary-touch.ts';
 import './pumpworks.css';
 
 const EQUIPMENT={
+ maul:{name:MAUL_PROFILE.name,art:MAUL_PROFILE.art,
+  description:'Two hands · A strong counter with a long recovery.',equip:'equip-maul',pack:'pack-maul'},
  rod:{name:FIELD_WEAPONS.rod.name,art:FIELD_WEAPONS.rod.art,
   description:'Strong counter.',equip:'equip',pack:'pack'},
  bow:{name:FIELD_WEAPONS.bow.name,art:FIELD_WEAPONS.bow.art,
@@ -602,7 +605,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       else if(canReplaceArmor(condition))add('Replace vest · '+ARMOR_MATERIAL_COST.replacement.scrap+' Scrap + '+ARMOR_MATERIAL_COST.replacement.supplies+' supply','replace-riveted');
       else if(condition.ceiling===40)panel.append(paragraph('Final service life. Replace it after it breaks.'));
      }
-     if(!state.stamp&&state.buckler?.phase!=='working'){
+     if(!state.stamp&&state.buckler?.phase!=='working'&&(!state.maulOrder||!!state.maul)){
       panel.append(paragraph('Brass plate finish · One supplied plate · '+FINISHING_MS/60000+' minutes'));
       add('Start brass plate','start-stamp');
      }else if(state.stamp?.collectedAt===null){
@@ -630,7 +633,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        const heading=document.createElement('h3');heading.textContent=LANTERN_NAME;
        card.append(image,heading,paragraph('Lights the floor around you in the Pumpworks. Clips to the belt.'));
        panel.append(card);
-       if(!state.lantern&&state.buckler?.phase!=='working'){
+       if(!state.lantern&&state.buckler?.phase!=='working'&&(!state.maulOrder||!!state.maul)){
         const {scrap,supplies}=remote.materials(),cost=LANTERN_MATERIALS;
         const enough=scrap>=cost.scrap&&supplies>=cost.supplies;
         card.append(paragraph(cost.scrap+' Scrap + '+cost.supplies+' supply · '+LANTERN_MS/60_000+' min'));
@@ -683,6 +686,33 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        tick();
       }else card.append(paragraph(buckler.phase==='equipped'?'Equipped offhand.':'Packed in Bag → Gear.'));
      }
+     if(remote&&state.reported){
+      const order=state.maulOrder;
+      const card=document.createElement('div');card.className='forge-profile';
+      const image=document.createElement('img');image.src=MAUL_PROFILE.art;image.alt='';image.width=64;image.height=64;
+      const heading=document.createElement('h3');heading.textContent=MAUL_PROFILE.name;
+      card.append(image,heading,paragraph('Two hands · Strong opening counter. Slow to recover.'));
+      panel.append(card);
+      if(!order){
+       const {scrap,supplies}=remote.materials();
+       card.append(paragraph(MAUL_COST.scrap+' Scrap + '+MAUL_COST.supplies+' Supplies · '+MAUL_ORDER_MS/60000+' min'));
+       if(pendingForgeWork(state))card.append(paragraph('Collect your current forge work first.'));
+       else{
+        const start=add('Make Gatekeeper’s Maul','start-maul');
+        if(start)start.disabled ||= scrap<MAUL_COST.scrap||supplies<MAUL_COST.supplies;
+       }
+      }else if(!state.maul){
+       const status=paragraph('');card.append(status);
+       const tick=()=>{
+        if(!present()||!status.isConnected)return;
+        const left=order.readyAt-wallNow();
+        if(left<=0){status.textContent='Maul ready.';add('Collect Gatekeeper’s Maul','collect-maul');return;}
+        status.textContent='Maul ready in '+shortCountdown(left);
+        forgeTimer=window.setTimeout(tick,500);
+       };
+       tick();
+      }else card.append(paragraph(state.maul==='equipped'?'Equipped in both hands.':'Packed in Bag → Gear.'));
+     }
      panel.append(button('Open Bag',host.equipment));
     }
    }else if(place==='bench'||place==='bed'){
@@ -733,8 +763,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   let shownRaw=token();
   const repaints:((message?:string)=>void)[]=[];
   const receiptUpdates:(()=>void)[]=[];
-  const available=(['rod','bow','staff','blade','vest','riveted'] as const)
-   .filter(item=>item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':state[item]!=='unissued');
+  const available=(['rod','bow','staff','blade','maul','vest','riveted'] as const)
+   .filter(item=>item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'?!!state.maul:state[item]!=='unissued');
   const cards=available.map(item=>{
    const profile=EQUIPMENT[item],name=profile.name.toLowerCase();
    const equipped=(live:typeof state)=>item==='riveted'?live.forge?.phase==='equipped':live[item]==='equipped';
@@ -849,7 +879,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }
     paintPractice();
     control.textContent=(worn?'Pack ':'Equip ')+name;
-    const needsFreeHands=(item==='bow'||item==='staff')&&!worn&&live.buckler?.phase==='equipped';
+    const needsFreeHands=(item==='bow'||item==='staff'||item==='maul')&&!worn&&live.buckler?.phase==='equipped';
     if(needsFreeHands)detail.textContent+=' Pack the Wicket Buckler first.';
     control.disabled=busy||!!live.fight||live.recovering||needsFreeHands;
     status.textContent=message;
@@ -957,7 +987,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     card.hidden=!order||order.phase==='working';
     if(card.hidden)return;
     const equipped=order?.phase==='equipped',downstairs=remote.downstairs();
-    const conflict=portable.id==='buckler'&&!equipped&&(live.bow==='equipped'||live.staff==='equipped');
+    const conflict=portable.id==='buckler'&&!equipped&&twoHandedWeapon(equippedFieldWeapon(live));
     showEquippedGear(card,equipped);
     control.textContent=equipped?portable.packLabel:portable.equipLabel;
     control.disabled=downstairs||busy||!remote.ready()||!!live.fight||live.recovering||conflict;
@@ -1097,7 +1127,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const pending=pendingForgeWork(state);
   if(pending){
    const order=document.createElement('section');order.className='journal-ready-return';order.dataset.forgeJournal='';
-   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:LANTERN_NAME;
+   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:LANTERN_NAME;
    forgeJournalStatus=paragraph(wallNow()>=pending.readyAt?'Ready to collect.':'At the forge.');
    forgeJournalStatus.setAttribute('role','status');
    order.append(title,forgeJournalStatus,button(inDepths?'Open Places':'Walk to the forge',walkToForge));

@@ -3001,6 +3001,16 @@
       "source": "public/art/pumpworks/wicket-buckler.svg",
       "date": "2026-12-02",
       "modifications": "Original small offhand shield with a center badge and contrasting wood edge."
+    },
+    {
+      "id": "gatekeepers-maul",
+      "path": "public/art/pumpworks/gatekeepers-maul.svg",
+      "sha256": "e6600ee363876a9f5ed698ee5b383089b670c000cc849ed52df2883a25f83ab6",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/gatekeepers-maul.svg",
+      "date": "2026-12-02",
+      "modifications": "Original two-handed field maul icon and held outline."
     }
   ],
   "comparison": {

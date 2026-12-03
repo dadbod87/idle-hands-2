@@ -894,10 +894,11 @@ test('A stale wake request cannot change another resident in a bed at the same r
  }finally{await app.close();await pool.end();}
 });
 
-test('Wicket Buckler is paid once, reloads packed, and enforces exclusive two-hand equipment',
+test('Buckler and maul are paid once and retain both held and packed items after a fresh read',
  {skip:!target,timeout:15000},async()=>{
  const pool=database(target),id='field-buckler-wren',name='Wren';
  const {BUCKLER_COST,BUCKLER_ORDER_MS}=await import('../src/game/wicket-buckler.ts');
+ const {MAUL_COST,MAUL_ORDER_MS}=await import('../src/game/gatekeeper-maul.ts');
  let now=Date.UTC(2026,11,2,23),transportAt=0;
  const store=new TownStore(pool,{now:()=>now});
  const forge=worlds.pumpworks.stops.find(stop=>stop.id==='pumpworks-forge')!;
@@ -909,7 +910,7 @@ test('Wicket Buckler is paid once, reloads packed, and enforces exclusive two-ha
   await pool.query('update ih2.players set workshop=$2 where id=$1',[id,workshop]);
   await store.savePosition(id,{room:'pumpworks',position:forge.point});
   await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,{
-   ...freshPumpworks(),revision:1,rod:'equipped',bow:'packed',satchel:'carried',
+   ...freshPumpworks(),revision:1,rod:'equipped',bow:'packed',satchel:'carried',reported:true,cleared:true,
    forge:{startedAt:now-FORGE_ORDER_MS*2,readyAt:now-FORGE_ORDER_MS,phase:'packed'},
   }]);
   const base='http://127.0.0.1:'+await app.listen();
@@ -928,6 +929,7 @@ test('Wicket Buckler is paid once, reloads packed, and enforces exclusive two-ha
   const start=request(1,'start-buckler');
   assert.equal((await field(start)).ok,true);
   assert.equal((await field(start)).replayed,true);
+  assert.equal((await field(request(2,'start-maul'))).ok,false);
   assert.deepEqual((await store.snapshot(id)).workshop.inventory,
    {scrap:6-BUCKLER_COST.scrap,timber:0,supplies:4-BUCKLER_COST.supplies});
   assert.equal((await field(request(2,'collect-buckler'))).ok,false);
@@ -939,9 +941,21 @@ test('Wicket Buckler is paid once, reloads packed, and enforces exclusive two-ha
   assert.equal((await field(request(4,'equip-bow'))).ok,false);
   assert.equal((await field(request(4,'pack-buckler'))).ok,true);
   assert.equal((await field(request(5,'equip-bow'))).ok,true);
+  assert.equal((await field(request(6,'equip-buckler'))).ok,false);
+  const maul=request(6,'start-maul');
+  assert.equal((await field(maul)).ok,true);
+  assert.equal((await field(maul)).replayed,true);
+  assert.deepEqual((await store.snapshot(id)).workshop.inventory,
+   {scrap:6-BUCKLER_COST.scrap-MAUL_COST.scrap,timber:0,supplies:4-BUCKLER_COST.supplies-MAUL_COST.supplies});
+  assert.equal((await field(request(7,'collect-maul'))).ok,false);
+  now+=MAUL_ORDER_MS;
+  assert.equal((await field(request(7,'collect-maul'))).view.state.maul,'packed');
+  assert.equal((await field(request(8,'equip-maul'))).view.state.maul,'equipped');
+  assert.equal((await field(request(9,'equip-buckler'))).ok,false);
   const {FieldStore}=await import('../server/field-store.ts');
   const stored=(await new FieldStore(pool).read(id)).state;
-  assert.equal(stored.bow,'equipped');
+  assert.equal(stored.bow,'packed');
+  assert.equal(stored.maul,'equipped');
   assert.equal(stored.buckler?.phase,'packed');
   assert.equal(stored.rod,'packed');
  }finally{

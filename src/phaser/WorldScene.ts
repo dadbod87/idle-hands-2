@@ -1345,8 +1345,12 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     for (const key of ORIGINAL_STATIC) if(!['ground-square','workshop','cafe','tree','home-plot'].includes(key))this.load.svg(key, `/art/original/${key}.svg`);
-    const keys=['town-terrain',...BUILDING_KINDS.map(k=>'building-'+k),...TREE_KINDS.flatMap(k=>['tree-'+k+'-trunk','tree-'+k+'-canopy']),...RESIDENT_IDS.map(k=>'resident-'+k)];
-    for(const key of keys)this.load.svg('variety-'+key,`/art/variety/${key}.svg`);
+    const varietyArt=RESIDENT_IDS.map(id=>'resident-'+id);
+    if(room==='square')varietyArt.push('town-terrain',...BUILDING_KINDS.map(id=>'building-'+id));
+    if(room==='square'||room==='neighborhood'||room==='trail'||room==='mossbank'||room==='hidden-valley'||room===BRIAR_HOLLOW){
+      for(const kind of TREE_KINDS)varietyArt.push('tree-'+kind+'-trunk','tree-'+kind+'-canopy');
+    }
+    for(const key of varietyArt)loadRoomArt('variety-'+key,'/art/variety/'+key+'.svg');
   }
   create() {
     if(this.loadingRoom!==this.session.room||(this.loadingRoom.startsWith('home')&&this.loadingInteriorKey!==this.interiorKey())){

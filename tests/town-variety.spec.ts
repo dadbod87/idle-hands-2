@@ -171,3 +171,51 @@ test('town variety: decorative motion runs locally and resets for reduced motion
  expect(requests.some(path=>path.startsWith('/api/'))).toBe(false);
  fs.writeFileSync(`${evidence}/variety-motion.json`,JSON.stringify({method:'Headless browser, default local mode; actual prefers-reduced-motion emulation plus synthetic document visibility getter/event. No real accounts or backend commands.',first,observed,reduced,hidden,requests},null,2));
 });
+
+for(const shape of [
+ {name:'desktop',width:1440,height:900,touch:false},
+ {name:'phone',width:320,height:640,touch:true},
+]){
+ test('cold workshop reserves outdoor art until walking outside · '+shape.name,async({browser})=>{
+  const context=await browser.newContext({viewport:{width:shape.width,height:shape.height},hasTouch:shape.touch});
+  try{
+   await context.addInitScript(()=>{
+    if(sessionStorage.getItem('variety-interior-position'))return;
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:9,y:12.5}}));
+    sessionStorage.setItem('variety-interior-position','1');
+   });
+   const page=await context.newPage();
+   const artFailures:string[]=[];
+   page.on('requestfailed',request=>{
+    if(new URL(request.url()).pathname.startsWith('/art/variety/'))artFailures.push(request.url());
+   });
+   const outdoor=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(entry=>
+    /\/art\/variety\/(town-terrain|building-[^/]+|tree-[^/]+)\.svg$/.test(entry.name)
+   ).map(entry=>{
+    const resource=entry as PerformanceResourceTiming;
+    return {name:new URL(resource.name).pathname.split('/').at(-1),decoded:resource.decodedBodySize,transferred:resource.transferSize};
+   }));
+   await page.goto('/');
+   await ready(page);
+   expect((await session(page)).room).toBe('workshop');
+   const inside=await outdoor();
+   expect(inside).toEqual([]);
+   await page.screenshot({path:evidence+'/scoped-indoors-'+shape.name+'.png'});
+   const door=page.locator('#interact');
+   await expect(door).toBeEnabled();
+   if(shape.touch)await door.tap();
+   else await door.press('Enter');
+   await expect.poll(async()=>(await session(page)).room).toBe('square');
+   await ready(page);
+   await expect.poll(async()=>(await visual(page)).variety.ambient.canopies.length).toBeGreaterThan(3);
+   const outside=await outdoor();
+   expect(outside.map(file=>file.name).sort()).toEqual([
+    'building-cafe.svg','building-workshop.svg','town-terrain.svg','tree-birch-canopy.svg','tree-birch-trunk.svg',
+    'tree-fruit-canopy.svg','tree-fruit-trunk.svg','tree-oak-canopy.svg','tree-oak-trunk.svg',
+   ]);
+   expect(artFailures).toEqual([]);
+   await page.screenshot({path:evidence+'/scoped-outside-'+shape.name+'.png'});
+   fs.writeFileSync(evidence+'/scoped-town-art-'+shape.name+'.json',JSON.stringify({shape,inside,outside},null,2)+'\n');
+  }finally{await context.close();}
+ });
+}

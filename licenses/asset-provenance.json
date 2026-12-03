@@ -3331,6 +3331,156 @@
       "source": "tools/create-plate-art.py",
       "date": "2026-12-03",
       "modifications": "Original layered armor study adapted to four world facings and a Gear icon. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-ink-aster",
+      "path": "public/art/tailoring/copperwork-gloves-ink-aster.svg",
+      "sha256": "1e3c76b58a876142d9ba3eecc9478322637d405f9792c7f7cd073f4178d8da25",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-ink-bea",
+      "path": "public/art/tailoring/copperwork-gloves-ink-bea.svg",
+      "sha256": "afc754b9647f09af0cd0326a348f6a67dde26d94d965e8f096d33e06eda46d6c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-ink-casey",
+      "path": "public/art/tailoring/copperwork-gloves-ink-casey.svg",
+      "sha256": "be9afecfbdbed5b7c0046439323f839da19959f2f4ec63d04cc3224b4bec6684",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-ink-devon",
+      "path": "public/art/tailoring/copperwork-gloves-ink-devon.svg",
+      "sha256": "29a7236e6ab272e523bfa9c0bb4068de04878f48122ad87c2d05cabe6442a730",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-ink-icon",
+      "path": "public/art/tailoring/copperwork-gloves-ink-icon.svg",
+      "sha256": "092f545024b2eb901720dd60fdc4f6fd010648dfb4469f03efe3366d9588d2b6",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-plum-aster",
+      "path": "public/art/tailoring/copperwork-gloves-plum-aster.svg",
+      "sha256": "bff8e887f07300c780e5ed33829416c951f17951135e7e0cc64cecde12ff2e32",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-plum-bea",
+      "path": "public/art/tailoring/copperwork-gloves-plum-bea.svg",
+      "sha256": "decb7d2c45a37c9c1f7ede904b9053dc5eaec644e1a7a75f1fc609aa4aadf79f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-plum-casey",
+      "path": "public/art/tailoring/copperwork-gloves-plum-casey.svg",
+      "sha256": "003841d7c7d43723a3155932531ac3f5805b411ef04a2041d2c07241c9d28dcf",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-plum-devon",
+      "path": "public/art/tailoring/copperwork-gloves-plum-devon.svg",
+      "sha256": "9d285468bd824e53945d5a4834e2c8d0bdebe73d37bd694796fb12091b44adeb",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-plum-icon",
+      "path": "public/art/tailoring/copperwork-gloves-plum-icon.svg",
+      "sha256": "0ce54c8603a12894a4d3d003205c11c865b42df11f685fbdf783618b56c87a79",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-saddle-aster",
+      "path": "public/art/tailoring/copperwork-gloves-saddle-aster.svg",
+      "sha256": "1c27284741ae704f39b6f65cc967612db5a390658a312250720b7a21635939da",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-saddle-bea",
+      "path": "public/art/tailoring/copperwork-gloves-saddle-bea.svg",
+      "sha256": "bf12b49aa35169343c115a0ca382d038f55abed921cb69d0e243e0120f7ca9ac",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-saddle-casey",
+      "path": "public/art/tailoring/copperwork-gloves-saddle-casey.svg",
+      "sha256": "0cca1ac43099169b60f622efbc64dc3321ccabfb5fa7ffb31ee0273b1bbdc45c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-saddle-devon",
+      "path": "public/art/tailoring/copperwork-gloves-saddle-devon.svg",
+      "sha256": "88b558d2b91c41346bcc8b84dd4d5a9c266f150f8ccd23bb580515f9d853dd51",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-saddle-icon",
+      "path": "public/art/tailoring/copperwork-gloves-saddle-icon.svg",
+      "sha256": "45b61a9cdbe8a7915253c2337d846a3b948fadd9b24372b35d61af8b70dcac7d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
     }
   ],
   "comparison": {

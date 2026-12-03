@@ -1613,6 +1613,81 @@
       "id": "pumpworks-plate-vest-poses",
       "path": "art/pumpworks/plate-vest-poses.svg",
       "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-ink-aster",
+      "path": "art/tailoring/copperwork-gloves-ink-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-ink-bea",
+      "path": "art/tailoring/copperwork-gloves-ink-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-ink-casey",
+      "path": "art/tailoring/copperwork-gloves-ink-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-ink-devon",
+      "path": "art/tailoring/copperwork-gloves-ink-devon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-ink-icon",
+      "path": "art/tailoring/copperwork-gloves-ink-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-plum-aster",
+      "path": "art/tailoring/copperwork-gloves-plum-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-plum-bea",
+      "path": "art/tailoring/copperwork-gloves-plum-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-plum-casey",
+      "path": "art/tailoring/copperwork-gloves-plum-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-plum-devon",
+      "path": "art/tailoring/copperwork-gloves-plum-devon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-plum-icon",
+      "path": "art/tailoring/copperwork-gloves-plum-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-saddle-aster",
+      "path": "art/tailoring/copperwork-gloves-saddle-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-saddle-bea",
+      "path": "art/tailoring/copperwork-gloves-saddle-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-saddle-casey",
+      "path": "art/tailoring/copperwork-gloves-saddle-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-saddle-devon",
+      "path": "art/tailoring/copperwork-gloves-saddle-devon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "copperwork-gloves-saddle-icon",
+      "path": "art/tailoring/copperwork-gloves-saddle-icon.svg",
+      "kind": "original-svg"
     }
   ],
   "comparison_only": [

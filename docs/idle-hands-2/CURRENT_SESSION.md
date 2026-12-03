@@ -2,6 +2,8 @@
 
 ## December 3 playable candidates
 
+Use `feat/copperwork-gloves` for the [Copperwork Gloves handoff](handoffs/2026-12-03-copperwork-gloves.md). The original handwear pattern has its own Gear slot, three leather finishes and a shared outfit layer. Keep it separate from the full follow-up browser run until the connected work and exact branch checks are recorded.
+
 The follow-up on review/dec03-playable-followup saves the first woodland win before calling it complete, adds reachable counter cues and a Journal return, and combines the [placed lamp light](handoffs/2026-12-03-placed-lamp-light.md). Verify the source and fixture results independently of the earlier town candidate.
 
 Use review/dec03-playable-neighborhood as the combined playability candidate. It links the [first-craft receipt route](handoffs/2026-12-03-shared-starter-route.md), the [Briar Hollow print](handoffs/2026-12-03-briar-outdoors-print.md), and the [on-demand home artwork](handoffs/2026-12-03-home-frame-art.md). The dated evidence gives the latest exact local and hosted status. Keep saved previews and databases stopped and retain the existing required checks.

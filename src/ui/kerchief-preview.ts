@@ -1,3 +1,4 @@
+import {gloveSheet,type GloveDye} from '../game/copperwork-gloves.ts';
 import {trousersSheet,type TrousersDye} from '../game/work-trousers.ts';
 import {FIELD_WEAPONS,type FieldWeapon} from '../game/field-weapons.ts';
 import {BUCKLER_ART} from '../game/wicket-buckler.ts';
@@ -95,7 +96,7 @@ export function appendOutfitGear(avatar:SVGSVGElement,gear:{weapon?:FieldWeapon|
  if(gear.lantern)add('lantern','/art/pumpworks/inspection-lantern.svg',[7,45,13,16]);
 }
 
-export type OutfitLook={rig:string;headwear:Headwear|null;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye};
+export type OutfitLook={rig:string;headwear:Headwear|null;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye};
 export function kerchiefPreview(look?:OutfitLook){
  const preview=document.createElementNS(svgNS,'svg');
  preview.setAttribute('viewBox',look?'7 0 50 80':'15 28 34 34');
@@ -147,6 +148,11 @@ export function kerchiefPreview(look?:OutfitLook){
  }
  const paintClothes=addKerchiefShape(clothes);
  preview.append(vest,clothes);
+ if(rig&&look?.copperworkGloves){
+  const gloves=sheet(gloveSheet(look.copperworkGloves,rig),1792,80);
+  gloves.dataset.outfitLayer='copperwork-gloves';
+  preview.append(gloves);
+ }
  if(look?.headwear){
   const headwear=sheet('/art/headwear/'+look.headwear+'.svg',1792,80);
   headwear.dataset.outfitLayer='headwear';

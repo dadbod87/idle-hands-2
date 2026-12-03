@@ -1,3 +1,4 @@
+import {GLOVES_COST,GLOVES_MS,wornGloves} from '../src/game/copperwork-gloves.ts';
 import {TROUSERS_MS,wornTrousers} from '../src/game/work-trousers.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
@@ -603,6 +604,73 @@ test('Work trousers can run alongside the bench and keep their own saved fit and
   assert.equal(wornTrousers(packed.snapshot.tailoring?.trousers),undefined);
   assert.equal(packed.snapshot.workshop.inventory.supplies,1);
   assert.deepEqual(packed.snapshot.workshop.job,bench);
+ }finally{
+  await pool.query('delete from ih2.players where id=any($1)',[[id,other]]);
+  await pool.end();
+ }
+});
+
+test('Copperwork Gloves require confirmed gold edging and survive collection, dye and wear without duplicate charges',{skip:!target,timeout:15_000},async()=>{
+ const pool=database(target);
+ const id='copperwork-glove-tailor',other='copperwork-glove-neighbor';
+ let now=Date.UTC(2026,11,3,17);
+ const store=new TownStore(pool,{now:()=>now});
+ const table={room:'workshop',position:SEWING_TABLE.point} as const;
+ const street={room:'square',position:{x:24,y:25}} as const;
+ const command=(action:TailoringAction,revision:number,expectedPlayerId=id)=>
+  ({kind:'tailoring',id:randomUUID(),action,expectedRevision:revision,expectedPlayerId});
+ const send=(action:TailoringAction,revision:number,position:typeof table|typeof street=table)=>
+  store.execute(id,command(action,revision),position);
+ try{
+  await migrate(pool);
+  const resident=await store.ensurePlayer(id);
+  await store.ensurePlayer(other);
+  const job={recipe:'bridge-kit',startedAt:now,readyAt:now+12*3600_000};
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[id,{
+   ...resident.workshop,job,inventory:{...resident.workshop.inventory,supplies:5},
+  }]);
+  assert.equal((await send({kind:'start-gloves'},0)).ok,false);
+  const kerchief=await send({kind:'start'},0);
+  assert.ok(kerchief.ok,kerchief.message);
+  now+=TAILOR_MS;
+  const cut=await send({kind:'collect'},kerchief.revision);
+  assert.ok(cut.ok,cut.message);
+  assert.equal((await send({kind:'start-gloves'},cut.revision)).ok,false);
+  const edging=await send({kind:'start-edging'},cut.revision);
+  assert.ok(edging.ok,edging.message);
+  now+=FINISHING_MS;
+  const gold=await send({kind:'collect-edging'},edging.revision);
+  assert.ok(gold.ok,gold.message);
+  assert.equal((await send({kind:'start-gloves'},gold.revision,street)).ok,false);
+  assert.equal((await store.execute(id,command({kind:'start-gloves'},gold.revision,other),table)).ok,false);
+  const start=command({kind:'start-gloves'},gold.revision);
+  const duplicates=await Promise.all([store.execute(id,start,table),store.execute(id,start,table)]);
+  assert.ok(duplicates.every(reply=>reply.ok));
+  assert.equal(duplicates.filter(reply=>reply.replayed).length,1);
+  const pending=await store.snapshot(id);
+  assert.equal(pending.workshop.inventory.supplies,gold.snapshot.workshop.inventory.supplies-GLOVES_COST);
+  assert.equal(pending.tailoring?.gloves?.readyAt,now+GLOVES_MS);
+  assert.deepEqual(pending.workshop.job,job);
+  assert.equal((await send({kind:'start-trousers'},pending.workshop.revision)).ok,false);
+  assert.equal((await send({kind:'wear-gloves',wear:true},pending.workshop.revision,street)).ok,false);
+  now+=GLOVES_MS-1;
+  assert.equal((await send({kind:'collect-gloves'},pending.workshop.revision)).ok,false);
+  now++;
+  const gloves=await send({kind:'collect-gloves'},pending.workshop.revision);
+  assert.ok(gloves.ok,gloves.message);
+  assert.equal((await send({kind:'dye-gloves',dye:'ink'},gloves.revision,street)).ok,false);
+  const colored=await send({kind:'dye-gloves',dye:'plum'},gloves.revision);
+  assert.ok(colored.ok,colored.message);
+  const worn=await send({kind:'wear-gloves',wear:true},colored.revision,street);
+  assert.ok(worn.ok,worn.message);
+  const restored=await new TownStore(pool,{now:()=>now}).snapshot(id);
+  assert.equal(wornGloves(restored.tailoring?.gloves),'plum');
+  assert.equal((await store.snapshot(other)).tailoring,null);
+  const packed=await send({kind:'wear-gloves',wear:false},worn.revision,street);
+  assert.ok(packed.ok,packed.message);
+  assert.deepEqual(packed.snapshot.tailoring?.gloves,{...restored.tailoring?.gloves,wear:false});
+  assert.equal(packed.snapshot.workshop.inventory.supplies,pending.workshop.inventory.supplies);
+  assert.deepEqual(packed.snapshot.workshop.job,job);
  }finally{
   await pool.query('delete from ih2.players where id=any($1)',[[id,other]]);
   await pool.end();

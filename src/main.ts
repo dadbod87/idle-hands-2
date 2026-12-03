@@ -1,3 +1,4 @@
+import {wornGloves} from './game/copperwork-gloves.ts';
 import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout} from './game/briar-print.ts';
 import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH} from './game/briar-hollow-room.ts';
 import {BriarControls} from './ui/briar-controls.ts';
@@ -654,6 +655,8 @@ const town=townMode?new TownClient({
   if(scene.marketShirt!==shirt){scene.marketShirt=shirt;refreshMenuFrame(2);}
   const trousers=wornTrousers(snapshot.tailoring?.trousers);
   if(scene.workTrousers!==trousers){scene.workTrousers=trousers;refreshMenuFrame(2);}
+  const gloves=wornGloves(snapshot.tailoring?.gloves);
+  if(scene.copperworkGloves!==gloves){scene.copperworkGloves=gloves;refreshMenuFrame(2);}
   const cape=wornRainCape(snapshot.tailoring?.cape);
   if(scene.rainCape!==cape){scene.rainCape=cape;refreshMenuFrame(2);}
 
@@ -988,10 +991,10 @@ const mossbank=createMossbank({
   }
  },
 }:undefined);
-const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers}),armor:()=>{
+const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves}),armor:()=>{
  const field=pumpworks.current(),armor=field?equippedArmor(field):null;
  return armor?{armor,finish:fieldArmorFinish(field,armor)}:null;
-},walkToSupplies:()=>goNamedDestination('square','supplies'),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openJerkin:()=>pumpworks.show('sewing-table'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
+},walkToSupplies:()=>goNamedDestination('square','supplies'),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openGloves:()=>workshop.showTailoringGear('gloves'),openJerkin:()=>pumpworks.show('sewing-table'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
 function readPaperDoll():PaperDollView{
  const state=town?town.fieldView?.state:pumpworks.current();
  const depths=town?.depthsView?.room===session.room?town.depthsView:undefined;
@@ -999,7 +1002,7 @@ function readPaperDoll():PaperDollView{
  const weapon=depths?depths.weapon:state?equippedFieldWeapon(state):null;
  const maxHealth=depths?.maxHealth??trainingHealth(state?.training);
  return {
-  look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers},
+  look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves},
   coat:scene.workshopCoat,
   cape:scene.rainCape,
   boots:scene.mosswalkBoots,

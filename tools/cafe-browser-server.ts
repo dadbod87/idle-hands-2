@@ -1,5 +1,5 @@
 import {PIKE_ORDER_MS} from '../src/game/ditch-keeper-pike.ts';
-import {FORGE_STOP} from '../src/game/pumpworks-room.ts';
+import {FORGE_STOP,PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
 import {MARKET_SHIRT_MS} from '../src/game/market-shirt.ts';
 import {createOuting} from '../src/game/outing.ts';
 import {MAUL_ORDER_MS} from '../src/game/gatekeeper-maul.ts';
@@ -192,7 +192,7 @@ pikeCarpentry.pikePine=1;
 await pool.query('update ih2.players set workshop=$2 where id=$1',[pikeOwner.id,pikeResident.workshop]);
 await app.store.savePosition(pikeOwner.id,{room:'pumpworks',position:FORGE_STOP.point});
 await app.store.ensurePlayer(pikePeer.id,pikePeer.name);
-await app.store.savePosition(pikePeer.id,{room:'pumpworks',position:{x:FORGE_STOP.point.x+.8,y:FORGE_STOP.point.y}});
+await app.store.savePosition(pikePeer.id,{room:'square',position:{x:PUMPWORKS_DOOR.point.x+1,y:PUMPWORKS_DOOR.point.y}});
 await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
  pikeOwner.id,{...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',reported:true,cleared:true,
  forge:{startedAt:pikeStarted-BUCKLER_ORDER_MS-FORGE_ORDER_MS,readyAt:pikeStarted-BUCKLER_ORDER_MS,phase:'packed'},

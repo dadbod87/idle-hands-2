@@ -1,4 +1,4 @@
-import {BRIAR_PRINT,ownsBriarPrint} from './game/briar-print.ts';
+import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout} from './game/briar-print.ts';
 import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH} from './game/briar-hollow-room.ts';
 import {BriarControls} from './ui/briar-controls.ts';
 import './ui/briar-controls.css';
@@ -777,11 +777,14 @@ function previewFieldPrint(id:'pond-print'|'briar-print'){
  next.onclick=()=>plot?townUI?.showPlots(plot.id):goNamedDestination('square','plot');
  body.append(art,paragraph(print.story),next);
 }
+function briarPrintAvailable(){
+ return town?.activeBriar?.field.foe.phase==='cleared'||wonBriarBout(town?.snapshot?.quest.awarded);
+}
 async function pullBriarPrint(){
  const snapshot=town?.snapshot,view=town?.activeBriar;
  if(!town||!snapshot||!view||session.room!==BRIAR_HOLLOW||briarPrintBusy)return;
  if(ownsBriarPrint(snapshot.quest.awarded)){previewFieldPrint('briar-print');return;}
- if(view.field.foe.phase!=='cleared'){
+ if(!briarPrintAvailable()){
   openPanel(BRIAR_PRINT_STOP.name);body.append(paragraph(BRIAR_PRINT_STOP.text));return;
  }
  briarPrintBusy=true;
@@ -1019,12 +1022,22 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town))??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },fieldJournal:body=>{
- if(ownsBriarPrint(town?.snapshot?.quest.awarded)){
+ const briarAwards=town?.snapshot?.quest.awarded;
+ const printOwned=ownsBriarPrint(briarAwards);
+ const canWalkToPress=session.room==='square'||session.room==='trail'||session.room===BRIAR_HOLLOW;
+ if(printOwned||wonBriarBout(briarAwards)){
   const entry=document.createElement('section');entry.className='journal-ready-return';entry.dataset.briarPrintJournal='';
-  const name=document.createElement('h3');name.textContent=BRIAR_PRINT.name;
-  const preview=document.createElement('button');preview.type='button';preview.className='destination';
-  preview.textContent='Preview woodland print';preview.onclick=()=>previewFieldPrint('briar-print');
-  entry.append(name,preview);body.append(entry);
+  const name=document.createElement('h3');name.textContent=printOwned?BRIAR_PRINT.name:'Woodland print ready';
+  entry.append(name);
+  if(printOwned||canWalkToPress){
+   const action=document.createElement('button');action.type='button';action.className='destination';
+   action.textContent=printOwned?'Preview woodland print':'Walk to the woodland print press';
+   action.onclick=printOwned?()=>previewFieldPrint('briar-print'):()=>goNamedDestination(BRIAR_HOLLOW,BRIAR_PRINT_STOP.id,()=>{
+    feedback.textContent='At the print press. Choose Pull woodland print.';
+   });
+   entry.append(action);
+  }else entry.append(paragraph('The press is below the safe posts in Briar Hollow.'));
+  body.append(entry);
  }
  const pond=town?.snapshot?.pondWatch;
  if(pond&&pond!=='unavailable'&&pond.recorded.length){
@@ -1253,13 +1266,14 @@ function followNamedWalk(){
  if(namedWalk.startedRoom===session.room)return;
  const target=namedWalk;
  const fromInkwoodSide=session.room==='glasshouse'||session.room===BRIAR_HOLLOW||(townMode&&session.room==='mossbank');
- const toNursery=target.room==='glasshouse',toMossbank=townMode&&target.room==='mossbank';
+ const toNursery=target.room==='glasshouse',toMossbank=townMode&&target.room==='mossbank',toBriar=townMode&&target.room===BRIAR_HOLLOW;
  const toPumpworks=target.room==='pumpworks'&&(!townMode||town?.snapshot?.sharedPumpworks===true);
  const toValley=target.room==='hidden-valley'&&mossbankSurvey?.finished===true;
- const squarePortal=toValley?(townMode?'trail-gate':MOSSBANK_ROAD.id):toPumpworks?PUMPWORKS_DOOR.id:target.room==='garden'?'allotment':target.room==='workshop'?'workshop':toNursery||toMossbank?'trail-gate':null;
+ const squarePortal=toValley?(townMode?'trail-gate':MOSSBANK_ROAD.id):toPumpworks?PUMPWORKS_DOOR.id:target.room==='garden'?'allotment':target.room==='workshop'?'workshop':toNursery||toMossbank||toBriar?'trail-gate':null;
  const stop=session.room===target.room?session.stops.find(s=>s.id===target.stopId)
   :session.room==='square'?session.stops.find(s=>s.id===squarePortal)
   :session.room==='trail'&&toNursery?INKWOOD_GLASSHOUSE
+  :session.room==='trail'&&toBriar?INKWOOD_BRIAR_PATH
   :session.room==='trail'&&(toMossbank||toValley)?INKWOOD_MOSSBANK_ROAD
   :session.room==='mossbank'&&toValley?session.stops.find(stop=>stop.id===MOSSBANK_VALLEY_ROAD.id)
   :session.stops.find(s=>s.transition===(fromInkwoodSide?'trail':session.room==='hidden-valley'?'mossbank':'square'));
@@ -1368,7 +1382,7 @@ const briarControls=new BriarControls(document.querySelector('#briar-controls')!
  },
 });
 scene.briarView=()=>town?.activeBriar??null;
-scene.briarPrintReady=()=>town?.activeBriar?.field.foe.phase==='cleared'&&!ownsBriarPrint(town?.snapshot?.quest.awarded);
+scene.briarPrintReady=()=>briarPrintAvailable()&&!ownsBriarPrint(town?.snapshot?.quest.awarded);
 scene.briarNow=()=>town?.serverNow()??Date.now();
 window.addEventListener('keydown',event=>briarControls.keyPress(event));
 function currentObjective(){return town?.snapshot?sharedObjective(town.snapshot,town.serverNow()):questStep(workshop.state);}
@@ -2127,7 +2141,7 @@ scene.onFrame = () => {
   const trayActionLabel=trayClock&&!dialAction?'Inspect salvage tray. Next salvage in about '+trayClock.spoken:trayAction;
   const briarPress=stop?.id===BRIAR_PRINT_STOP.id?
    ownsBriarPrint(town?.snapshot?.quest.awarded)?'Preview woodland print':
-   town?.activeBriar?.field.foe.phase==='cleared'?'Pull woodland print':'Inspect woodland print press':undefined;
+   briarPrintAvailable()?'Pull woodland print':'Inspect woodland print press':undefined;
   const state = (lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
   if (state !== lastContext) {
     lastContext = state;

@@ -57,11 +57,11 @@ export class BriarHollowPractice {
 
  atPrintPress(resident:string,feet:ConfirmedFeet,now:number,encounter:string){
   const attempt=this.advance(resident,feet,now),press=BRIAR_PRINT_STOP.point;
-  return attempt?.id===encounter&&attempt.state.foe.phase==='cleared'&&
+  return attempt?.id===encounter&&
    Math.hypot(feet.position.x-press.x,feet.position.y-press.y)<=1.4&&
    clearSegment(BRIAR_HOLLOW,feet.position,press,HOLLOW_WORLD);
  }
- submit(resident:string,feet:ConfirmedFeet,now:number,raw:unknown):BriarPracticeReply{
+ async submit(resident:string,feet:ConfirmedFeet,now:number,raw:unknown,confirmWin:()=>Promise<void>):Promise<BriarPracticeReply>{
   const parsed=briarIntentSchema.safeParse(raw);
   if(!parsed.success||parsed.data.action==='press-print')return {ok:false,message:'Choose a valid practice action.',view:null};
   const attempt=this.advance(resident,feet,now);
@@ -80,6 +80,11 @@ export class BriarHollowPractice {
 
   const before=attempt.state;
   const next=intent.action==='strike'?strikeHollow(before):snackHollow(before);
+  if(before.foe.phase!=='cleared'&&next.foe.phase==='cleared'){
+   // The actor mailbox keeps the bout and its feet stable while the receipt
+   // commits. A failed write never publishes a cleared round or spends a swing.
+   await confirmWin();
+  }
   attempt.state=next;
   const ok=intent.action==='strike'?next.attackAt!==before.attackAt:next.snack!==before.snack;
   const message=next===before?(intent.action==='strike'?'No swing is ready.':'You can eat once when hurt.'):next.message;

@@ -1,4 +1,4 @@
-import {BRIAR_PRINT_AWARD} from '../src/game/briar-print.ts';
+import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
 import {BRIAR_HOLLOW} from '../src/game/briar-hollow-room.ts';
 import {MOSSWALK_BOOTS,townMosswalkBoots} from '../src/game/mosswalk-boots.ts';
 import {dialLedger,dialProgress,type CollectorDialSummary} from '../src/game/collector-dial.ts';
@@ -199,12 +199,25 @@ export class TownStore {
     if (parsed.recovered) throw new Error('Stored workshop failed validation. Progress was not replaced.');
     return parsed.state;
   }
-  async saveBriarPrint(id:string){
+  async recordBriarWin(id:string){
     const result=await this.pool.query(
       'insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing returning quest_id',
-      [id,BRIAR_PRINT_AWARD],
+      [id,BRIAR_WIN_AWARD],
     );
     return result.rowCount===1;
+  }
+  async saveBriarPrint(id:string){
+    const result=await this.pool.query<{eligible:boolean;first_print:boolean}>(`
+      with eligible as (
+        select 1 from ih2.quest_awards where player_id=$1 and quest_id in ($2,$3)
+      ), printed as (
+        insert into ih2.quest_awards(player_id,quest_id,content_version)
+          select $1,$3,1 where exists(select 1 from eligible)
+        on conflict do nothing returning quest_id
+      )
+      select exists(select 1 from eligible) as eligible,exists(select 1 from printed) as first_print
+    `,[id,BRIAR_WIN_AWARD,BRIAR_PRINT_AWARD]);
+    return {eligible:result.rows[0]!.eligible,firstPrint:result.rows[0]!.first_print};
   }
   async savePosition(id: string, position: TownPosition): Promise<void> {
     // The only durable first-aid arrival is the field transaction that settles defeat.

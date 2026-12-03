@@ -1,3 +1,4 @@
+export const BRIAR_WIN_AWARD='briar-first-bout-v1';
 export const BRIAR_PRINT_AWARD='briar-officially-outdoors-v1';
 export const BRIAR_PRINT={
  id:'briar-print',
@@ -9,4 +10,8 @@ export const BRIAR_PRINT={
 
 export function ownsBriarPrint(awarded:unknown){
  return Array.isArray(awarded)&&awarded.includes(BRIAR_PRINT_AWARD);
+}
+
+export function wonBriarBout(awarded:unknown){
+ return Array.isArray(awarded)&&awarded.includes(BRIAR_WIN_AWARD);
 }

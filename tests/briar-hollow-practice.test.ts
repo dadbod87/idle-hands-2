@@ -16,7 +16,7 @@ function drawRush(practice:BriarHollowPractice,id='a'){
  return run;
 }
 
-test('confirmed feet and the server clock decide whether a Briar rush hits',()=>{
+test('confirmed feet and the server clock decide whether a Briar rush hits',async()=>{
  const practice=new BriarHollowPractice();
  const rush=drawRush(practice);
  assert.ok(briarPracticeViewSchema.safeParse(rush).success);
@@ -29,13 +29,19 @@ test('confirmed feet and the server clock decide whether a Briar rush hits',()=>
  const view=practice.snapshot('b',feet(HOLLOW_START),after.serverAt)!;
  assert.notEqual(view.encounter,after.encounter);
  assert.equal(view.field.foe.phase,'patrol');
- const wrong=practice.submit('b',feet(HOLLOW_START),after.serverAt,{id:randomUUID(),encounter:rush.encounter,action:'strike'});
+ const wrong=await practice.submit('b',feet(HOLLOW_START),after.serverAt,{id:randomUUID(),encounter:rush.encounter,action:'strike'},async()=>assert.fail('The other resident cannot record this bout.'));
  assert.equal(wrong.ok,false);
  assert.equal(wrong.view?.field.foe.health,7);
 });
 
-test('invalid actions, replay and persistent inventory are isolated from the field result',()=>{
+test('invalid practice actions and a failed victory save keep the current attempt retryable',async()=>{
  const practice=new BriarHollowPractice();
+ let winWrites=0;
+ const submit=(resident:string,at:ReturnType<typeof feet>,time:number,raw:unknown)=>
+  practice.submit(resident,at,time,raw,async()=>{
+   winWrites++;
+   if(winWrites===1)throw Error('Held victory save');
+  });
  const rush=drawRush(practice);
  const end=rush.field.foe.until;
  const at=rush.field.player;
@@ -43,30 +49,37 @@ test('invalid actions, replay and persistent inventory are isolated from the fie
  assert.equal(wounded.field.health,4);
  assert.equal(practice.snapshot('a',feet(at),end-1),null);
  const intent={id:randomUUID(),encounter:rush.encounter,action:'eat'};
- const outside=practice.submit('a',{room:'trail',position:at},end,intent);
+ const outside=await submit('a',{room:'trail',position:at},end,intent);
  assert.equal(outside.view,null);
- assert.equal(practice.submit('a',feet(at),end,{...intent,position:{x:0,y:0}}).ok,false);
- const eat=practice.submit('a',feet(at),end,intent);
+ assert.equal((await submit('a',feet(at),end,{...intent,position:{x:0,y:0}})).ok,false);
+ const eat=await submit('a',feet(at),end,intent);
  assert.equal(eat.ok,true);
  assert.equal(eat.view?.field.health,6);
  assert.equal(eat.view?.field.snack,false);
- assert.equal(practice.submit('a',feet(at),end,intent).replayed,true);
- assert.equal(practice.submit('a',feet(at),end,{...intent,action:'strike'}).ok,false);
- assert.equal(practice.submit('a',feet(at),end,{...intent,id:randomUUID()}).ok,false);
+ assert.equal((await submit('a',feet(at),end,intent)).replayed,true);
+ assert.equal((await submit('a',feet(at),end,{...intent,action:'strike'})).ok,false);
+ assert.equal((await submit('a',feet(at),end,{...intent,id:randomUUID()})).ok,false);
  const strike={id:randomUUID(),encounter:rush.encounter,action:'strike'};
- const hit=practice.submit('a',feet(at),end,strike);
+ const hit=await submit('a',feet(at),end,strike);
  assert.equal(hit.ok,true);
  assert.equal(hit.view?.field.foe.health,3);
- assert.equal(practice.submit('a',feet(at),end,strike).view?.field.foe.health,3);
- const clear=practice.submit('a',feet(at),end+470,{...strike,id:randomUUID()});
+ assert.equal((await submit('a',feet(at),end,strike)).view?.field.foe.health,3);
+ const finalStrike={...strike,id:randomUUID()};
+ await assert.rejects(submit('a',feet(at),end+470,finalStrike),/Held victory save/);
+ assert.equal(practice.snapshot('a',feet(at),end+470)?.field.foe.health,3);
+ const clear=await submit('a',feet(at),end+470,finalStrike);
  assert.equal(clear.view?.field.foe.phase,'cleared');
+ assert.equal((await submit('a',feet(at),end+470,finalStrike)).replayed,true);
+ assert.equal(winWrites,2);
  assert.equal(practice.atPrintPress('a',feet(at),end+470,rush.encounter),false);
  assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),end+900,rush.encounter),true);
  assert.equal(practice.atPrintPress('b',feet(BRIAR_PRINT_STOP.point),end+900,rush.encounter),false);
  assert.equal(practice.atPrintPress('a',{room:'trail',position:BRIAR_PRINT_STOP.point},end+900,rush.encounter),false);
- assert.equal(practice.submit('a',feet(at),end+950,{...strike,id:randomUUID()}).ok,false);
+ assert.equal((await submit('a',feet(at),end+950,{...strike,id:randomUUID()})).ok,false);
  practice.leave('a');
  const next=practice.snapshot('a',feet(HOLLOW_START),end+2000)!;
  assert.notEqual(rush.encounter,next.encounter);
- assert.equal(practice.submit('a',feet(HOLLOW_START),end+2100,intent).ok,false);
+ assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),end+2050,next.encounter),true);
+ assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),end+2050,rush.encounter),false);
+ assert.equal((await submit('a',feet(HOLLOW_START),end+2100,intent)).ok,false);
 });

@@ -289,15 +289,20 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const allowed=briar.atPrintPress(id,current.value,at,parsed.data.encounter);
        const view=briar.snapshot(id,current.value,at);
        if(!allowed)return json(res,200,{
-        ok:false,message:'Win your own bout, then walk to the print press below the posts.',practice:briarView(id,view),
+        ok:false,message:'Walk to the print press below the posts.',practice:briarView(id,view),
        });
-       const firstPrint=await store.saveBriarPrint(id);
+       const {eligible,firstPrint}=await store.saveBriarPrint(id);
+       if(!eligible)return json(res,200,{
+        ok:false,message:'Win your own bout before pulling this print.',practice:briarView(id,view),
+       });
        if(firstPrint)invalidateResident(id);
        return json(res,200,{ok:true,firstPrint,
         message:firstPrint?'Officially Outdoors saved. The forest has signed your paperwork.':'Your woodland print is already in the Journal.',
         practice:briarView(id,view)});
       }
-      const result=briar.submit(id,current.value,at,intent);
+      const result=await briar.submit(id,current.value,at,intent,async()=>{
+       if(await store.recordBriarWin(id))invalidateResident(id);
+      });
       if(result.view)sendBriar(id,result.view);
       const {view,...outcome}=result;
       return json(res,200,{...outcome,practice:briarView(id,view)});

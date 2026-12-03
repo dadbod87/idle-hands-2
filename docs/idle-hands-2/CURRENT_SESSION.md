@@ -2,6 +2,8 @@
 
 ## December 3 playable candidates
 
+The saved-first-bout follow-up persists the woodland win before calling it complete. The Journal offers an explicit return to the press if a resident leaves before collecting. Review this branch after the exact combined playable candidate.
+
 Use review/dec03-playable-neighborhood as the combined playability candidate. It links the [first-craft receipt route](handoffs/2026-12-03-shared-starter-route.md), the [Briar Hollow print](handoffs/2026-12-03-briar-outdoors-print.md), and the [on-demand home artwork](handoffs/2026-12-03-home-frame-art.md). The dated evidence gives the latest exact local and hosted status. Keep saved previews and databases stopped and retain the existing required checks.
 
 Use the [dated playable evidence](https://github.com/dadbod87/idle-hands-2/blob/docs/dec03-playable-checkpoints/docs/evidence/2026-12-03-playable/REPORT.md) to see which exact source revisions passed. The [Repeater handoff](handoffs/2026-12-03-hedgerow-repeater.md) records the local ranged-combat candidate. The [Stormglass handoff](handoffs/2026-12-03-stormglass-caster.md) records the next local shield candidate and its test fixtures. The same review batch includes a [craftable town clock](handoffs/2026-12-03-workshop-timekeeper.md), [armor comparisons in Gear](handoffs/2026-12-03-armor-bag-comparison.md) a [return trip from recipes to material depots](handoffs/2026-12-03-recipe-material-walks.md), and [weapon practice reach](handoffs/2026-12-03-field-practice-range.md). The next local batch connects [Briar Hollow](handoffs/2026-12-03-briar-hollow-practice.md) to Inkwood using private server-confirmed practice. Keep saved previews and databases stopped and preserve the hosted acceptance queue.

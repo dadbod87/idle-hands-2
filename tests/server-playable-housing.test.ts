@@ -1,4 +1,4 @@
-import {BRIAR_PRINT_AWARD} from '../src/game/briar-print.ts';
+import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
 import {BOOT_RACK_ID,BOOT_RACK_RECIPE} from '../src/game/bench-furnishings.ts';
 import {BENCH_ID,BENCH_RECIPE} from '../src/game/two-person-bench.ts';
 import {TIMEKEEPER_ID,TIMEKEEPER_RECIPE} from '../src/game/workshop-timekeeper.ts';
@@ -121,8 +121,17 @@ test('playable housing current inventory and durable construction',{skip:!url},a
   const display={kind:'display-home-keepsake',plotId:home.id,keepsake:'briar-print',slot:'entry'};
   await store.savePosition('aster',inside);
   assert.equal((await act('aster',display,inside)).ok,false);
-  const grants=await Promise.all([store.saveBriarPrint('aster'),store.saveBriarPrint('aster')]);
-  assert.equal(grants.filter(Boolean).length,1);
+  assert.deepEqual(await store.saveBriarPrint('aster'),{eligible:false,firstPrint:false});
+  const wins=await Promise.all([store.recordBriarWin('aster'),store.recordBriarWin('aster')]);
+  assert.equal(wins.filter(Boolean).length,1);
+  const restarted=new TownStore(pool,{now:()=>now});
+  assert.ok((await restarted.snapshot('aster')).quest.awarded.includes(BRIAR_WIN_AWARD));
+  assert.ok(!(await restarted.snapshot('bea')).quest.awarded.includes(BRIAR_WIN_AWARD));
+  assert.equal((await act('aster',display,inside)).ok,false);
+  assert.deepEqual(await restarted.saveBriarPrint('bea'),{eligible:false,firstPrint:false});
+  const grants=await Promise.all([restarted.saveBriarPrint('aster'),store.saveBriarPrint('aster')]);
+  assert.ok(grants.every(grant=>grant.eligible));
+  assert.equal(grants.filter(grant=>grant.firstPrint).length,1);
   assert.equal((await store.snapshot('aster')).quest.awarded.filter(id=>id===BRIAR_PRINT_AWARD).length,1);
   assert.equal((await act('bea',display,inside)).ok,false);
   const placed=await act('aster',display,inside);

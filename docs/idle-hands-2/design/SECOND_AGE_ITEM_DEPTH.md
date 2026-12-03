@@ -49,6 +49,21 @@ Keep the same approach on the paper doll, world avatar and visitor appearance. D
 
 [First-arc item routes](FIRST_ARC_ITEM_ROUTES.md) maps the item choices to different ways to play and records what each needs to prove.
 
+## What a second town should add
+
+Use the second town to widen the choices that the first town teaches. Doors, side passages and merchants need an identifiable purpose before adding a larger inventory. The February 1999 update gives two examples of material choices affecting play: maces changed the condition of enemy armor, and what a caster wore affected mana recovery. We can use that kind of distinction without bringing in the old combat calculations. [February 2, 1999 publish](https://uo.com/wiki/ultima-online-wiki/technical/previous-publishes/1999-2/1999-02-2nd-february/).
+
+| Family | Candidates to draw and playtest | What earns the slot |
+| --- | --- | --- |
+| Weapons | Rivermill Axe, Scribe’s Knife, Lockkeeper Crossbow | An axe has a wider but more committed swing. A knife is short and quick when a tight room rewards it. A crossbow has a readable reload and aimed shot. |
+| Armor | Patchwork jack, canal scale coat, foundry harness | Have light, medium and rigid silhouettes. Test one encounter or activity that favors each. Compare raised incoming damage, repaired condition and walking space before changing movement speed. |
+| Everyday clothes | Stitched shirt, striped trousers, travel skirt, belt, dyeable gloves, long raincoat | Give at least two recognizable silhouettes in each broadly useful slot before a third dye set. Use a common cut, an earned cut and visible fabric swatches. |
+| Casters and tools | Weatherworker’s wraps, watch shield, salve kit | Check a caster’s practical choice between incoming hit protection and mana recovery. Give a one-hand field tool a reason to coexist with a shield. Keep an ordinary bandage or dressing usable by everyone. |
+| Homes and yard | Porch set, lantern post, orchard trellis, worktable, fabric screens, marked seasonal display | Give starters a few small-footprint furniture choices, then use wider rooms and yards for pieces that need space. Keep visitor inspection and item ownership separate. |
+| Regional rarity | Marked blade, maker-signed gloves, one expedition wall piece | A named monster or quest prize should tell the player where it came from. Let a crafter bring it to a recognizable finish using a readable material and an optional signature. |
+
+Only promote a row after a player can make at least two genuinely different choices in it. Establish a source for each, and test its impact on phones, visitors and saved progress. Keep the first arc’s equipment, shops and return routes usable as the collection grows.
+
 ## Build order and acceptance
 
 1. **Next clothing slice.** Introduce one original **Rain Clerk’s Cape** as a tailor-made item. Give it a short viable source path, a visible style and separately previewable colors. Prove coat, vest, kerchief and cape layer order on all existing rigs and four facings, plus idle, walking and a tool-use pose. The robe/helmet/off-hand system can wait until the same pattern works on a phone and a visiting client.

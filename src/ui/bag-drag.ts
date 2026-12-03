@@ -59,10 +59,18 @@ export function bindBagDrag(root:HTMLElement,handle:HTMLElement,art:HTMLElement,
   }
  };
 
+ const cancelKey=(event:KeyboardEvent)=>{
+  if(event.key!=='Escape'||!gesture?.ghost)return;
+  event.preventDefault();
+  event.stopPropagation();
+  clear();
+ };
  const clear=()=>{
   const previous=gesture;
   if(!previous)return;
   gesture=null;
+  window.removeEventListener('keydown',cancelKey,true);
+  window.removeEventListener('blur',clear);
   if(scrollFrame)cancelAnimationFrame(scrollFrame);
   scrollFrame=0;
   previous.ghost?.remove();
@@ -76,6 +84,8 @@ export function bindBagDrag(root:HTMLElement,handle:HTMLElement,art:HTMLElement,
   if(!available())return;
   gesture={pointer:event.pointerId,x:event.clientX,y:event.clientY,startedAt:performance.now(),touch:event.pointerType==='touch'};
   handle.setPointerCapture(event.pointerId);
+  window.addEventListener('keydown',cancelKey,true);
+  window.addEventListener('blur',clear);
  };
  const move=(event:PointerEvent)=>{
   const current=gesture;

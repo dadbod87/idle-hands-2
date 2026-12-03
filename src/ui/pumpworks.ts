@@ -1,10 +1,11 @@
+import {PLATE_ART,PLATE_ARMOR,PLATE_COST,PLATE_HOUR,PLATE_NAME,PLATE_REFIT_COST,isPlateAction,nextPlateRefit,plateCanReplace} from '../game/sluicekeepers-plate.ts';
 import {JERKIN_ART,JERKIN_NAME,JERKIN_COST,JERKIN_MEND_COST,JERKIN_ORDER_MS,isJerkinAction,nextJerkinMend,jerkinCanReplace} from '../game/hedgehide-jerkin.ts';
 import {PIKE_COST,PIKE_ORDER_MS,PIKE_PROFILE} from '../game/ditch-keeper-pike.ts';
 import {MAUL_COST,MAUL_ORDER_MS,MAUL_PROFILE} from '../game/gatekeeper-maul.ts';
 import {BUCKLER_ART,BUCKLER_COST,BUCKLER_NAME,BUCKLER_ORDER_MS} from '../game/wicket-buckler.ts';
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
-import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
+import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition,isPlateCondition,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
 import {trainingHealth,weaponRecovery} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
@@ -15,7 +16,7 @@ import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_F
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {fieldReach,isFieldWeapon,isTwoHandFit,twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
- fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
+ armorProtection,fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
  type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
 import {
  braceForHopper,freshHopper,hopperLeash,hopperNotices,hopperOpen,inPracticeReach,pushHopper,
@@ -27,6 +28,7 @@ import {allowSecondaryTouch} from './secondary-touch.ts';
 import './pumpworks.css';
 
 const EQUIPMENT={
+ plate:{name:PLATE_NAME,art:PLATE_ART,description:PLATE_ARMOR+' Armor · Best against heavy hits.',equip:'equip-plate',pack:'pack-plate'},
  pike:{name:PIKE_PROFILE.name,art:PIKE_PROFILE.art,
   description:'Two hands · A thrust that works best from a step back.',equip:'equip-pike',pack:'pack-pike'},
  jerkin:{name:JERKIN_NAME,art:JERKIN_ART,description:'1 Armor · Light wear on glancing hits.',equip:'equip-jerkin',pack:'pack-jerkin'},
@@ -57,6 +59,7 @@ type Host={
  open:(title:string)=>void;
  atStation:(place:PumpworksPlace)=>boolean;
  equipment:(item?:string)=>void;
+ platePattern?:()=>boolean;
  jerkinPattern?:()=>{learned:boolean;sewingBusy:boolean};
  armorService:(armor:FieldArmor)=>{label:string;open:()=>void};
  lowerArmorCondition?:()=>ArmorCondition|undefined;
@@ -204,7 +207,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const view=remote.view();
    if(!view||!remote.ready()||token()!==expected)return 'Check the confirmed field record and try again.';
    return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action,
-    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)?{expectedPlayerId:view.playerId}:{})},present);
+    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)||isPlateAction(action)?{expectedPlayerId:view.playerId}:{})},present);
   }
   record=readPumpworks(storage);
   if(!record.ok){host.feedback(record.message);return record.message;}
@@ -258,7 +261,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    await remote.beforeInput();
    if(!present()||!remote.ready())return 'The field position changed. Try again.';
    const result=await remote.send(parsed.data);
-   if(parsed.data.kind==='station'&&result.ok&&!result.replayed&&['collect-forge','collect-stamp','collect-lantern','collect-jerkin','collect-pike'].includes(String(parsed.data.action)))host.reward();
+   if(parsed.data.kind==='station'&&result.ok&&!result.replayed&&['collect-forge','collect-stamp','collect-lantern','collect-jerkin','collect-pike','collect-plate'].includes(String(parsed.data.action)))host.reward();
    if(result.message)host.feedback(result.message);
    return result.message;
   }catch(error){
@@ -631,7 +634,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      panel.append(paragraph('Take a survey kit at the locker. The forge has one practice blank for each kit.'));
     }else if(!order){
      panel.append(paragraph('One supplied blank · '+FORGE_ORDER_MS/60000+' minutes'));
-     add('Start riveted vest','start-forge');
+     const start=add('Start riveted vest','start-forge');
+     start.disabled ||= !!pendingForgeWork(state);
     }else if(order.phase==='working'){
      const status=paragraph('');panel.append(status);
      const tick=()=>{
@@ -798,6 +802,44 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      }
      panel.append(button('Open Bag',host.equipment));
     }
+    if(remote&&(state.plate||host.platePattern?.())){
+     const order=state.plate,condition=state.armorCondition?.plate;
+     const card=document.createElement('section');card.className='forge-profile';
+     const art=document.createElement('img');art.src=PLATE_ART;art.alt='';art.width=64;art.height=64;
+     const heading=document.createElement('h3');heading.textContent=PLATE_NAME;
+     card.append(art,heading,paragraph('2 Armor · Heavy hits take less health.'));
+     panel.prepend(card);
+     if(order?.phase==='working'){
+      const clock=paragraph('');clock.role='timer';
+      const collect=add('Collect '+PLATE_NAME,'collect-plate');
+      card.append(clock,collect);
+      const tick=()=>{
+       if(!present()||!clock.isConnected)return;
+       const left=order.readyAt-wallNow();
+       clock.textContent=left<=0?'Plate ready.':'Plate ready in '+shortCountdown(left);
+       collect.disabled=busy||left>0||!remote.ready();
+       if(left>0)forgeTimer=window.setTimeout(tick,Math.min(1000,left));
+      };
+      tick();
+     }else if(!condition||plateCanReplace(condition)){
+      const {scrap,supplies}=remote.materials();
+      card.append(paragraph(PLATE_COST.scrap+' Scrap + '+PLATE_COST.supplies+' Supplies · '+PLATE_HOUR/60_000+' min'));
+      const start=add((condition?'Replace ':'Make ')+PLATE_NAME,'start-plate');
+      start.disabled ||= !!pendingForgeWork(state)||scrap<PLATE_COST.scrap||supplies<PLATE_COST.supplies;
+      if(pendingForgeWork(state))card.append(paragraph('Collect your current forge work first.'));
+      card.append(start);
+     }else{
+      card.append(paragraph('Condition '+condition.current+'/'+condition.ceiling+' · '+armorConditionLabel(condition)));
+      const refit=nextPlateRefit(condition);
+      if(refit){
+       const {scrap,supplies}=remote.materials();
+       const repair=add('Refit to '+refit.ceiling+' · 1 Scrap + 1 Supply','refit-plate');
+       repair.disabled ||= scrap<PLATE_REFIT_COST.scrap||supplies<PLATE_REFIT_COST.supplies;
+       card.append(repair);
+      }
+      card.append(button('Open Gear · '+PLATE_NAME,()=>host.equipment('plate')));
+     }
+    }
    }else if(place==='bench'||place==='bed'){
     panel.append(meter('Your health',state.health,trainingHealth(state.training)));
     if(state.recovering){
@@ -832,6 +874,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      host.equipment('pike');
      return;
     }
+    if(action==='collect-plate'&&current()?.plate?.phase==='packed'){
+     host.equipment('plate');
+     return;
+    }
     render();
     if(note)panel.querySelector<HTMLElement>('[role=status]')?.focus({preventScroll:true});
    }
@@ -850,13 +896,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   let shownRaw=token();
   const repaints:((message?:string)=>void)[]=[];
   const receiptUpdates:(()=>void)[]=[];
-  const available=(['rod','bow','staff','blade','maul','pike','vest','riveted','jerkin'] as const)
-   .filter(item=>item==='jerkin'?!!state.jerkin&&state.jerkin.phase!=='working':item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'||item==='pike'?!!state[item]:state[item]!=='unissued');
+  const available=(['rod','bow','staff','blade','maul','pike','vest','riveted','jerkin','plate'] as const)
+   .filter(item=>item==='jerkin'||item==='plate'?!!state[item]&&state[item].phase!=='working':item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'||item==='pike'?!!state[item]:state[item]!=='unissued');
   const cards=available.map(item=>{
    const profile=EQUIPMENT[item],name=profile.name.toLowerCase();
-   const equipped=(live:typeof state)=>item==='jerkin'?live.jerkin?.phase==='equipped':item==='riveted'?live.forge?.phase==='equipped':live[item]==='equipped';
+   const equipped=(live:typeof state)=>item==='jerkin'||item==='plate'?live[item]?.phase==='equipped':item==='riveted'?live.forge?.phase==='equipped':live[item]==='equipped';
    const card=document.createElement('li');card.className='bag-slot';card.dataset.pumpBag=item;
-   card.dataset.bagEquipSlot=item==='vest'||item==='riveted'||item==='jerkin'?'armor':'weapon';
+   card.dataset.bagEquipSlot=item==='vest'||item==='riveted'||item==='jerkin'||item==='plate'?'armor':'weapon';
    const artwork=document.createElement('div');artwork.className='bag-slot-art';
    const art=document.createElement('img');art.src=profile.art;art.alt='';art.width=64;art.height=64;
    const count=document.createElement('span');count.className='bag-stack-count';count.textContent='1';
@@ -870,7 +916,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const conditionHelp=document.createElement('strong');
    conditionDetail.append(conditionNumber,conditionHelp);
    const skill=document.createElement('div');skill.className='pump-weapon-skill';
-   const armor=item==='vest'?'padded':item==='riveted'?'riveted':item==='jerkin'?'jerkin':null;
+   const armor=item==='vest'?'padded':item==='riveted'?'riveted':item==='jerkin'||item==='plate'?item:null;
    const service=armor&&remote?host.armorService(armor):null;
    const serviceButton=service?button(service.label,service.open):null;
    if(serviceButton){
@@ -924,7 +970,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    let shownPractice='';
    const paintPractice=()=>{
     const live=current();
-    if(live&&item!=='vest'&&item!=='riveted'&&item!=='jerkin'){
+    if(live&&item!=='vest'&&item!=='riveted'&&item!=='jerkin'&&item!=='plate'){
      const marks=live.weaponPractice?.[item]??0;
      const key=marks+':'+(live.training?.dexterity??0);
      if(shownPractice===key)return;
@@ -976,7 +1022,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     conditionDetail.hidden=!condition;
     if(condition){
      const stage=armorConditionLabel(condition);
-     card.dataset.bagProtection=String(condition.current?PADDED_VEST_ARMOR:0);
+     card.dataset.bagProtection=String(condition.current&&armor?armorProtection(armor):0);
      conditionNumber.textContent='Condition '+condition.current+'/'+condition.ceiling+' · '+stage;
      let direction=condition.current>0?armorWearHint(condition):'Armor 0.';
      let needsService=false;
@@ -987,7 +1033,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       const mend=nextJerkinMend(condition);
       if(mend){direction='Mending costs 1 Supply and restores '+mend.ceiling+' condition.';needsService=true;}
       else if(jerkinCanReplace(condition)){direction='Replace it at the sewing table for 1 Scrap and 2 Supplies.';needsService=true;}
-     }else if(armor==='riveted'&&!isJerkinCondition(condition)&&condition.ceiling!==LOAN_CONDITION&&stage!=='Serviceable'){
+     }else if(armor==='plate'&&isPlateCondition(condition)){
+      const refit=nextPlateRefit(condition);
+      if(refit){direction+=' Forge refit gives '+refit.ceiling+' condition for 1 Scrap and 1 Supply.';needsService=true;}
+      else if(plateCanReplace(condition)){direction='Replace at the forge for 2 Scrap and 2 Supplies.';needsService=true;}
+     }else if(armor==='riveted'&&!isJerkinCondition(condition)&&!isPlateCondition(condition)&&condition.ceiling!==LOAN_CONDITION&&stage!=='Serviceable'){
       const repair=nextRepair(condition);
       if(repair){
        direction+=' Forge repair gives '+repair.current+'/'+repair.ceiling+' for '+ARMOR_MATERIAL_COST.repair.scrap+' Scrap.';
@@ -1037,7 +1087,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     shownRaw=token();
     if(card.isConnected)for(const repaint of repaints)repaint(repaint===paint?message:'');
    };
-   if(armor&&armor!=='jerkin'){
+   if(armor==='padded'||armor==='riveted'){
     const finishRow=document.createElement('div');finishRow.className='pump-armor-finish';
     const label=document.createElement('label');label.textContent=profile.name+' finish';
     const select=document.createElement('select');
@@ -1268,7 +1318,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const pending=pendingForgeWork(state);
   if(pending){
    const order=document.createElement('section');order.className='journal-ready-return';order.dataset.forgeJournal='';
-   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:pending.item==='pike'?PIKE_PROFILE.name:LANTERN_NAME;
+   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:pending.item==='pike'?PIKE_PROFILE.name:pending.item==='plate'?PLATE_NAME:LANTERN_NAME;
    forgeJournalStatus=paragraph(wallNow()>=pending.readyAt?'Ready to collect.':'At the forge.');
    forgeJournalStatus.setAttribute('role','status');
    order.append(title,forgeJournalStatus,button(inDepths?'Open Places':'Walk to the forge',walkToForge));
@@ -1286,7 +1336,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const armor=field?fieldArmor(state):0;
   const worn=field&&remote?equippedArmor(state):null;
   const condition=fieldConditionReadout(worn?armorCondition(state.armorCondition,worn):undefined,armor);
-  const warning=fieldConditionWarning(priorArmorStage,condition.stage);
+  const warning=fieldConditionWarning(priorArmorStage,condition.stage,condition.item);
   if(warning||condition.stage==='none'||condition.stage==='Serviceable'){
    if(armorAlert.textContent!==warning)armorAlert.textContent=warning;
   }

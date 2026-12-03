@@ -100,7 +100,7 @@
       "license": "project-original",
       "source": "Original vector artwork",
       "date": "2026-11-25",
-      "modifications": "New brass dial and wood plaque for the Collector\u2019s first-clear keepsake."
+      "modifications": "New brass dial and wood plaque for the Collector’s first-clear keepsake."
     },
     {
       "id": "pumpworks-riveted-vest-brass",
@@ -3261,6 +3261,26 @@
       "source": "tools/create-work-trousers-art.ts",
       "date": "2026-12-03",
       "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "pumpworks-plate-vest",
+      "path": "public/art/pumpworks/plate-vest.svg",
+      "sha256": "cc7316cc587b412c27bead72bcd66a3bc0aa605bda993cf38d91c67e036e9c0f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-plate-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original layered armor study adapted to four world facings and a Gear icon. No imported media."
+    },
+    {
+      "id": "pumpworks-plate-vest-poses",
+      "path": "public/art/pumpworks/plate-vest-poses.svg",
+      "sha256": "6290219dc78873df22c5cb06a2fc32810f0dd611d54d05585141302a0497efc5",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-plate-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original layered armor study adapted to four world facings and a Gear icon. No imported media."
     }
   ],
   "comparison": {

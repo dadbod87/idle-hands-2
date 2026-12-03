@@ -1,3 +1,4 @@
+import {PLATE_COST,PLATE_HOUR,PLATE_REFIT_COST} from '../src/game/sluicekeepers-plate.ts';
 import {LANTERN_MATERIALS,LANTERN_MS} from '../src/game/field-lantern.ts';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -6,11 +7,11 @@ import {test} from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
 import {database,migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
-import {FieldStore} from '../server/field-store.ts';
+import {FieldStore,applyDungeonContact} from '../server/field-store.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
-import type {LowerView} from '../src/game/lower-pumpworks.ts';
+import {freshLowerProgress,type LowerView} from '../src/game/lower-pumpworks.ts';
 import {RECIPIENT_IDS} from '../src/game/commission.ts';
 import {LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
 import {freshPumpworks,smithingRank} from '../src/game/pumpworks.ts';
@@ -986,6 +987,109 @@ test('Buckler, maul and pike are paid once and retain held and packed gear after
   assert.equal(stored.pike,'equipped');
   assert.equal(stored.buckler?.phase,'packed');
   assert.equal(stored.rod,'packed');
+ }finally{
+  await app.close();
+  await pool.query('delete from ih2.players where id=$1',[id]);
+  await pool.end();
+ }
+});
+
+test('Collector pattern pays once for plate and trades ordinary wear for heavy protection',
+ {skip:!target,timeout:15_000},async()=>{
+ const pool=database(target),id='plate-millwright',name='Millwright';
+ let now=Date.UTC(2026,11,3,18),transportAt=0;
+ const store=new TownStore(pool,{now:()=>now});
+ const forge=worlds.pumpworks.stops.find(stop=>stop.id==='pumpworks-forge')!;
+ const app=createTownServer({pool,secret:'isolated-synthetic-plate-forge-key',now:()=>now,
+  transportNow:()=>transportAt+=300,port:0,fixtureResidents:[{id,name}]});
+ try{
+  if(nativeData&&new URL(target!).port==='56371'){
+   const info=await pool.query("select current_setting('data_directory') as directory,current_database() as name");
+   assert.equal(info.rows[0].name,'ih2_test');
+   assert.equal(realpathSync(info.rows[0].directory),realpathSync(nativeData));
+  }
+  await migrate(pool);
+  const {workshop}=await store.ensurePlayer(id,name);
+  workshop.inventory={scrap:5,timber:0,supplies:5};
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[id,workshop]);
+  await store.savePosition(id,{room:'pumpworks',position:forge.point});
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,{
+   ...freshPumpworks(),revision:1,rod:'equipped',vest:'equipped',satchel:'carried',reported:true,cleared:true,
+  }]);
+  const base='http://127.0.0.1:'+await app.listen();
+  const login=await fetch(base+'/api/town/login',{method:'POST',headers:{'X-IH2-Schema':TOWN_SCHEMA,
+   Origin:base,'Content-Type':'application/json'},body:JSON.stringify({fixtureId:id})});
+  assert.equal(login.status,200);
+  const cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+  const field=async(action:SharedFieldInput)=>{
+   const response=await fetch(base+'/api/town/field',{method:'POST',headers:{'X-IH2-Schema':TOWN_SCHEMA,
+    Origin:base,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(action)});
+   assert.ok(response.status===200||response.status===409);
+   return response.json();
+  };
+  const input=(revision:number,action:Extract<SharedFieldInput,{kind:'station'}>['action'],expectedPlayerId=id)=>
+   ({kind:'station' as const,id:randomUUID(),revision,action,expectedPlayerId});
+  assert.match((await field(input(1,'start-plate'))).message,/Overdue Gauge/);
+  assert.deepEqual((await store.snapshot(id)).workshop.inventory,workshop.inventory);
+  await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[id,{
+   ...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID(),
+  }]);
+  assert.match((await field(input(1,'start-plate','different-resident'))).message,/active resident/);
+  const start=input(1,'start-plate');
+  const started=await field(start);
+  assert.equal(started.ok,true,started.message);
+  assert.equal(started.view.state.plate.readyAt,now+PLATE_HOUR);
+  assert.equal((await field(start)).replayed,true);
+  assert.match((await field(input(2,'start-forge'))).message,/current forge work/);
+  const paid={scrap:5-PLATE_COST.scrap,timber:0,supplies:5-PLATE_COST.supplies};
+  assert.deepEqual((await store.snapshot(id)).workshop.inventory,paid);
+  now+=PLATE_HOUR-1;
+  assert.equal((await field(input(2,'collect-plate'))).ok,false);
+  now++;
+  const collected=await field(input(2,'collect-plate'));
+  assert.equal(collected.view.state.plate.phase,'packed');
+  assert.equal(collected.view.state.vest,'equipped');
+  const worn=await field(input(3,'equip-plate'));
+  assert.equal(worn.view.state.plate.phase,'equipped');
+  assert.equal(worn.view.state.vest,'packed');
+  const hit=async(raw:number,warded=false)=>{
+   const client=await pool.connect();
+   try{
+    await client.query('begin');
+    const outcome=await applyDungeonContact(client,id,raw,8,warded);
+    await client.query('commit');
+    return outcome;
+   }catch(error){await client.query('rollback');throw error;}finally{client.release();}
+  };
+  const glancing=await hit(2);
+  assert.equal(glancing.damage,1);
+  assert.deepEqual(glancing.condition,{kind:'plate',current:69,ceiling:72});
+  const heavy=await hit(3);
+  assert.equal(heavy.damage,1);
+  assert.deepEqual(heavy.condition,{kind:'plate',current:65,ceiling:72});
+  const warded=await hit(3,true);
+  assert.equal(warded.damage,0);
+  assert.deepEqual(warded.condition,{kind:'plate',current:61,ceiling:72});
+  for(let count=0;count<3;count++)await hit(2);
+  const beforeRefit=await new FieldStore(pool).read(id);
+  assert.equal(beforeRefit.state.armorCondition?.plate?.current,52);
+  // Reopen the service to read the persisted wear from lower-authority contacts.
+  await app.close();
+  const svc=createTownServer({pool,secret:'isolated-synthetic-plate-forge-key',now:()=>now,port:0,
+   fixtureResidents:[{id,name}]});
+  try{
+   const address='http://127.0.0.1:'+await svc.listen();
+   const receipt=input(beforeRefit.state.revision,'refit-plate');
+   const refit=()=>fetch(address+'/api/town/field',{method:'POST',headers:{'X-IH2-Schema':TOWN_SCHEMA,
+    Origin:address,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(receipt)}).then(r=>r.json());
+   const result=await refit();
+   assert.ok(result.ok,result.message);
+   assert.equal((await refit()).replayed,true);
+   assert.deepEqual(result.view.state.armorCondition.plate,{kind:'plate',current:54,ceiling:54});
+   assert.equal(result.view.state.plate.phase,'equipped');
+   assert.deepEqual((await store.snapshot(id)).workshop.inventory,
+    {...paid,scrap:paid.scrap-PLATE_REFIT_COST.scrap,supplies:paid.supplies-PLATE_REFIT_COST.supplies});
+  }finally{await svc.close();}
  }finally{
   await app.close();
   await pool.query('delete from ih2.players where id=$1',[id]);

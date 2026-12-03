@@ -1,3 +1,4 @@
+import {isPlateAction} from '../src/game/sluicekeepers-plate.ts';
 import {wornTrousers,type TrousersDye} from '../src/game/work-trousers.ts';
 import {isJerkinAction} from '../src/game/hedgehide-jerkin.ts';
 import {wornMarketShirt,type MarketShirtDye} from '../src/game/market-shirt.ts';
@@ -295,7 +296,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const release=admission.acquire('field',id);if(!release)return throttled(res);
     try{
      const intent=payload?sharedFieldInputSchema.parse(await payload):null;
-     if(intent?.kind==='station'&&(intent.action==='wake'||isTwoHandFit(intent.action)||isJerkinAction(intent.action))&&intent.expectedPlayerId!==id)
+     if(intent?.kind==='station'&&(intent.action==='wake'||isTwoHandFit(intent.action)||isJerkinAction(intent.action)||isPlateAction(intent.action))&&intent.expectedPlayerId!==id)
       return json(res,409,{message:intent.action==='wake'?'The active resident changed. Reopen first aid for the current resident.':'The active resident changed. Review your fit again.'});
      if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
      const current=await resident(id);
@@ -312,7 +313,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const result=await field.input(id,current.value,intent,at,fieldConnected(id));
        const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
        const confirmedStation=result.ok&&!result.replayed&&intent.kind==='station'?intent.action:null;
-       const privateGearChanged=isJerkinAction(confirmedStation)||isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern'||confirmedStation==='equip-buckler'||confirmedStation==='pack-buckler'||confirmedStation==='equip-maul'||confirmedStation==='pack-maul'||confirmedStation==='equip-pike'||confirmedStation==='pack-pike'||isTwoHandFit(confirmedStation);
+       const privateGearChanged=isJerkinAction(confirmedStation)||isPlateAction(confirmedStation)||isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern'||confirmedStation==='equip-buckler'||confirmedStation==='pack-buckler'||confirmedStation==='equip-maul'||confirmedStation==='pack-maul'||confirmedStation==='equip-pike'||confirmedStation==='pack-pike'||isTwoHandFit(confirmedStation);
        if(result.view.inRoom||relocated||privateGearChanged||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
        if(fieldMaterialCost(confirmedStation))invalidateResident(id);
        return json(res,200,result);

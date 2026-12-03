@@ -1578,6 +1578,16 @@
       "id": "work-trousers-brick-icon",
       "path": "art/tailoring/work-trousers-brick-icon.svg",
       "kind": "original-svg"
+    },
+    {
+      "id": "pumpworks-plate-vest",
+      "path": "art/pumpworks/plate-vest.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "pumpworks-plate-vest-poses",
+      "path": "art/pumpworks/plate-vest-poses.svg",
+      "kind": "original-svg"
     }
   ],
   "comparison_only": [

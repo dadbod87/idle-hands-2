@@ -1,3 +1,4 @@
+import {PLATE_NAME} from '../game/sluicekeepers-plate.ts';
 import {TROUSERS_COLORS,TROUSERS_NAME,validTrousersDye} from '../game/work-trousers.ts';
 import {WATERLINE_PIN_NAME} from '../game/waterline-pin.ts';
 import {JERKIN_NAME} from '../game/hedgehide-jerkin.ts';
@@ -108,7 +109,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
    ...(pin?[WATERLINE_PIN_NAME]:[]),
    ...(workTrousers?[TROUSERS_NAME+' · '+TROUSERS_COLORS[workTrousers]]:[]),
    ...(marketShirt?[MARKET_SHIRT_COLORS[marketShirt].name+' '+MARKET_SHIRT_NAME]:[]),
-   ...(vest?[(vest.armor==='jerkin'?JERKIN_NAME:vest.armor==='riveted'?'Riveted survey vest':'Padded vest')+(vest.finish==='original'?'':' · '+VEST_FINISH_NAMES[vest.finish])]:[]),
+   ...(vest?[(vest.armor==='plate'?PLATE_NAME:vest.armor==='jerkin'?JERKIN_NAME:vest.armor==='riveted'?'Riveted survey vest':'Padded vest')+(vest.finish==='original'?'':' · '+VEST_FINISH_NAMES[vest.finish])]:[]),
    ...(color!=='none'?[KERCHIEF_COLORS[color].label+' · '+KERCHIEF_TIE_NAMES[tie]+(goldEdge?' · Gold edge':'')]:[]),
   ]){
    const item=document.createElement('li');item.textContent=name;itemList.append(item);

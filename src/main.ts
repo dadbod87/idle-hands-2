@@ -826,6 +826,7 @@ const pumpworks=createPumpworks({
   position:session.position,
  }),
  equipment:item=>workshop.showFieldGear(item),
+ platePattern:()=>town?.snapshot?.collectorGaugeOwned===true,
  jerkinPattern:()=>({
   learned:earnedFieldCertificate(town?.snapshot?.outing?.journal??[]),
   sewingBusy:!!sewingJob(town?.snapshot?.tailoring),

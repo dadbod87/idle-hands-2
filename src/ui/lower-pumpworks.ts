@@ -117,7 +117,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const condition=fieldConditionReadout(active?.armorCondition,active?.armor??0);
     if(conditionLabel.title!==condition.label)conditionLabel.title=condition.label;
     if(conditionLabel.dataset.stage!==condition.stage)conditionLabel.dataset.stage=condition.stage;
-    const warning=fieldConditionWarning(previousArmorStage,condition.stage);
+    const warning=fieldConditionWarning(previousArmorStage,condition.stage,condition.item);
     if(warning||condition.stage==='none'||condition.stage==='Serviceable')say(conditionAlert,warning);
     previousArmorStage=condition.stage;
     const staff=active?.weapon==='staff',mana=staff?active.progress.mana??active.maxMana??0:0;

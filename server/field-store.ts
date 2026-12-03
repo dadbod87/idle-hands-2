@@ -92,13 +92,14 @@ export class FieldStore {
  async apply(id:string,current:FieldRecord,action:PumpworksAction,place:PumpworksPlace,now:number,receipt?:Omit<FieldReceipt,'message'>){
   const training=isTrainingAction(action);
   const sewing=isJerkinStationAction(action);
+  const platePattern=action==='start-plate';
   const cost=fieldMaterialCost(action);
-  const initial=training||sewing?null:applyPumpworks(current.state,action,place,now,{wear:true,connected:true});
+  const initial=training||sewing||platePattern?null:applyPumpworks(current.state,action,place,now,{wear:true,connected:true});
   if(initial&&!initial.ok)return initial;
-  const client=training||sewing||cost||initial?.returnToBed?await this.pool.connect():null;
+  const client=training||sewing||platePattern||cost||initial?.returnToBed?await this.pool.connect():null;
   const db=client??this.pool;
   try{
-   let earnedTraining=0,knowsJerkin=false,sewingBusy=false;
+   let earnedTraining=0,knowsJerkin=false,knowsPlate=false,sewingBusy=false;
    let paidWorkshop:WorkshopState|undefined;
    if(client){
     await client.query('begin');
@@ -114,11 +115,12 @@ export class FieldStore {
     if(training||cost){
      const workshop=loadWorkshop(resident.workshop,now);
      if(workshop.recovered)throw new FieldWriteConflict();
-     if(training){
+     if(training||platePattern){
       const {rows}=await client.query(
        "select (progress->>'collectorClaim') is not null as earned from ih2.lower_pumpworks_outings where player_id=$1",[id],
       );
-      earnedTraining=trainingPoints(current.state.reported,workshop.state.commission.completedAt!==null,rows[0]?.earned===true);
+      knowsPlate=rows[0]?.earned===true;
+      if(training)earnedTraining=trainingPoints(current.state.reported,workshop.state.commission.completedAt!==null,knowsPlate);
      }
      if(cost){
       const state=workshop.state;
@@ -147,7 +149,7 @@ export class FieldStore {
      }
     }
    }
-   const applied=initial??applyPumpworks(current.state,action,place,now,{earnedTraining,knowsJerkin,sewingBusy,wear:true,connected:true});
+   const applied=initial??applyPumpworks(current.state,action,place,now,{earnedTraining,knowsJerkin,knowsPlate,sewingBusy,wear:true,connected:true});
    if(!applied.ok){
     if(client)await client.query('rollback');
     return applied;

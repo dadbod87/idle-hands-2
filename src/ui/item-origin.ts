@@ -15,6 +15,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'field:vest':{quality:'common',source:'Loan from the survey locker'},
  'field:blade':{quality:'uncommon',source:'Pumpworks inspection reward'},
  'field:riveted':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
+ 'field:plate':{quality:'rare',source:'Crafted at the Dry-side forge after claiming the Overdue Gauge'},
  'field:river-pin':{quality:'uncommon',source:'Completed all three Riverwalk survey finds'},
  'field:pike':{quality:'uncommon',source:'Crafted at the Dry-side forge after your survey'},
  'field:maul':{quality:'rare',source:'Crafted at the Dry-side forge after your survey'},

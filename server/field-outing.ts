@@ -27,6 +27,8 @@ const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;pla
  'repair-riveted':{id:FORGE_STOP.id,place:'forge'},'replace-riveted':{id:FORGE_STOP.id,place:'forge'},
  'start-forge':{id:FORGE_STOP.id,place:'forge'},'collect-forge':{id:FORGE_STOP.id,place:'forge'},
  'start-stamp':{id:FORGE_STOP.id,place:'forge'},'collect-stamp':{id:FORGE_STOP.id,place:'forge'},
+ 'start-plate':{id:FORGE_STOP.id,place:'forge'},'collect-plate':{id:FORGE_STOP.id,place:'forge'},
+ 'refit-plate':{id:FORGE_STOP.id,place:'forge'},
  'start-pike':{id:FORGE_STOP.id,place:'forge'},'collect-pike':{id:FORGE_STOP.id,place:'forge'},
  'start-maul':{id:FORGE_STOP.id,place:'forge'},'collect-maul':{id:FORGE_STOP.id,place:'forge'},
  'start-buckler':{id:FORGE_STOP.id,place:'forge'},'collect-buckler':{id:FORGE_STOP.id,place:'forge'},

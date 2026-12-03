@@ -825,3 +825,73 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   expect(errors).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
+
+test('A Collector pattern becomes visible specialist plate through the actual forge',async({browser,request},info)=>{
+ test.setTimeout(85_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const url='http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear';
+ const own=(name:string)=>button(owner,name);
+ const state=()=>owner.evaluate(()=>(window as any).__pilot.town());
+ const errors:string[]=[];
+ try{
+  await Promise.all([owner,peer].map(async page=>{
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+   await page.goto(url);
+  }));
+  await own('Gasket').tap();
+  await button(peer,'Hetty').click();
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await walk(owner,'pumpworks-forge');
+  await own('Inspect Dry-side forge').tap();
+  const before=(await state()).workshop.inventory;
+  await expect(owner.locator('#panel-body')).toContainText('2 Scrap + 2 Supplies · 60 min');
+  await own('Make Sluicekeeper’s Plate').tap();
+  const collect=own('Collect Sluicekeeper’s Plate');
+  await expect(collect).toBeDisabled();
+  await expect(own('Start riveted vest')).toBeDisabled();
+  await expect.poll(async()=>(await state()).workshop.inventory).toEqual({...before,scrap:before.scrap-2,supplies:before.supplies-2});
+  const advance=await request.post('http://127.0.0.1:4232/advance-six-hours');
+  expect(advance.ok()).toBe(true);
+  await owner.reload();
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await walk(owner,'pumpworks-forge');
+  await own('Inspect Dry-side forge').tap();
+  await expect(collect).toBeEnabled();
+  await collect.tap();
+  const card=owner.locator('[data-pump-bag=plate]');
+  await expect(card).toContainText('Condition 72/72');
+  await expect(card).toContainText('Rare');
+  await expect(card).toContainText('after claiming the Overdue Gauge');
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const equip=own('Equip sluicekeeper’s plate');
+  await expect(equip).toBeFocused();
+  await expect(equip).toBeInViewport();
+  await owner.screenshot({path:info.outputPath('phone-plate-gear.png')});
+  await equip.tap();
+  await expect(owner.locator('[data-bag-gear-slot=armor]')).toContainText('Sluicekeeper’s Plate');
+  await expect(owner.locator('.bag-paper-doll [data-outfit-layer=armor]')).toHaveAttribute('href','/art/pumpworks/plate-vest-poses.svg');
+  await own('Close panel').tap();
+  await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  await walk(owner,'pumpworks-exit');
+  await own('Return to Willow meadow').tap();
+  await expect(owner.locator('#location')).toHaveAttribute('data-room','square');
+  await expect.poll(async()=>(await metrics(peer))?.peerArmor).toEqual([{id:'plate-gasket',texture:'pumpworks-plate-vest-poses'}]);
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Gasket’s outfit').click();
+  await expect(peer.locator('.resident-outfit')).toContainText('Sluicekeeper’s Plate');
+  await peer.screenshot({path:info.outputPath('desktop-plate-nearby.png')});
+  await owner.reload();
+  await expect.poll(async()=>(await metrics(owner))?.fieldArmorArt).toBe('pumpworks-plate-vest-poses');
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Sluicekeeper’s Plate',true);
+  await own('Pack sluicekeeper’s plate').tap();
+  await expect.poll(async()=>(await metrics(peer))?.peerArmor).toEqual([]);
+  await expect(peer.locator('.resident-outfit')).not.toContainText('Sluicekeeper’s Plate');
+  expect(errors).toEqual([]);
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

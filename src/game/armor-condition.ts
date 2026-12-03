@@ -1,3 +1,4 @@
+import {newPlateCondition,plateConditionSchema,type PlateCondition} from './sluicekeepers-plate.ts';
 import {JERKIN_CEILINGS,jerkinConditionSchema,newJerkinCondition,type JerkinCondition} from './hedgehide-jerkin.ts';
 import {z} from 'zod';
 import type {FieldArmor} from './field-appearance.ts';
@@ -10,6 +11,7 @@ const points=z.number().int().min(0);
 
 export const armorConditionSchema=z.object({
  jerkin:jerkinConditionSchema.optional(),
+ plate:plateConditionSchema.optional(),
  padded:z.object({current:points.max(LOAN_CONDITION),ceiling:z.literal(LOAN_CONDITION)}).strict().optional(),
  riveted:z.object({current:points.max(RIVETED_CONDITION),ceiling:z.literal(rivetedCeilings)}).strict()
   .refine(value=>value.current<=value.ceiling).optional(),
@@ -22,6 +24,7 @@ export type ArmorMaintenanceAction=typeof ARMOR_MAINTENANCE_ACTIONS[number];
 export const ARMOR_MATERIAL_COST={repair:{scrap:1,supplies:0},replacement:{scrap:2,supplies:1}} as const;
 
 export function armorCondition(conditions:ArmorConditions|undefined,armor:FieldArmor):ArmorCondition{
+ if(armor==='plate')return conditions?.plate??newPlateCondition();
  if(armor==='jerkin')return conditions?.jerkin??newJerkinCondition();
  if(armor==='padded')return conditions?.padded??{current:LOAN_CONDITION,ceiling:LOAN_CONDITION};
  return conditions?.riveted??{current:RIVETED_CONDITION,ceiling:RIVETED_CONDITION};
@@ -35,10 +38,14 @@ export function remainingProtectedHits(condition:ArmorCondition){
  return Math.ceil(condition.current/ARMOR_WEAR_PER_HIT);
 }
 
+export const isPlateCondition=(condition:ArmorCondition):condition is PlateCondition=>
+ 'kind' in condition&&condition.kind==='plate';
+
 export const isJerkinCondition=(condition:ArmorCondition):condition is JerkinCondition=>
- JERKIN_CEILINGS.some(ceiling=>ceiling===condition.ceiling);
+ !isPlateCondition(condition)&&JERKIN_CEILINGS.some(ceiling=>ceiling===condition.ceiling);
 
 export function armorWearHint(condition:ArmorCondition){
+ if(isPlateCondition(condition))return 'Loses 3 condition on a glancing hit and 4 on a heavy hit.';
  if(isJerkinCondition(condition))return 'Loses 1 condition on a glancing hit and 3 on a heavy hit.';
  const hits=remainingProtectedHits(condition);
  return hits===1?'Cushions one more hit.':'Cushions '+hits+' more hits.';
@@ -46,21 +53,21 @@ export function armorWearHint(condition:ArmorCondition){
 
 /** Short enough for the combat strip. The full numbers stay in its label. */
 export function fieldConditionReadout(condition:ArmorCondition|undefined,armor:number){
- if(!condition)return {text:'No vest',label:'No vest equipped.',stage:'none'} as const;
+ if(!condition)return {text:'No vest',label:'No vest equipped.',item:'Vest',stage:'none'} as const;
  const stage=armorConditionLabel(condition);
- const label=isJerkinCondition(condition)?'Jerkin':'Vest';
- if(stage==='Broken')return {text:label+' broken',label:label+' broken. Armor 0.',stage} as const;
+ const label=isPlateCondition(condition)?'Plate':isJerkinCondition(condition)?'Jerkin':'Vest';
+ if(stage==='Broken')return {text:label+' broken',label:label+' broken. Armor 0.',item:label,stage} as const;
  return {
   text:label+' '+condition.current+'/'+condition.ceiling+(stage==='Worn'?' · Worn':''),
   label:label+' condition '+condition.current+' of '+condition.ceiling+'. Armor '+armor+'.'+(stage==='Worn'?' Worn. '+armorWearHint(condition):''),
-  stage,
+  item:label,stage,
  };
 }
 
-export function fieldConditionWarning(before:string,after:string){
+export function fieldConditionWarning(before:string,after:string,item='Vest'){
  if(before==='none'||before===after)return '';
- if(after==='Broken')return 'Vest broken. It no longer protects you.';
- if(after==='Worn')return 'Vest worn. Check its remaining condition before the next fight.';
+ if(after==='Broken')return item+' broken. It no longer protects you.';
+ if(after==='Worn')return item+' worn. Check its remaining condition before the next fight.';
  return '';
 }
 

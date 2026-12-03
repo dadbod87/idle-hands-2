@@ -136,7 +136,7 @@ export const lowerViewSchema=z.object({
   orchardSnacks:z.number().int().min(0).max(SNACK_CAP).optional(),
   maxMana:z.number().int().min(1).max(MAX_FIELD_MANA).optional(),
   wardUntil:z.number().int().nonnegative().optional(),
-  armorCondition:armorConditionSchema.shape.padded.unwrap().or(armorConditionSchema.shape.riveted.unwrap()).or(armorConditionSchema.shape.jerkin.unwrap()).optional(),
+  armorCondition:armorConditionSchema.shape.padded.unwrap().or(armorConditionSchema.shape.riveted.unwrap()).or(armorConditionSchema.shape.jerkin.unwrap()).or(armorConditionSchema.shape.plate.unwrap()).optional(),
   enemy:z.object({
     id:enemyId,position:point,phase:z.enum(['chase','windup','opening']),
     health:z.number().int().min(1).max(COLLECTOR_HEALTH),maxHealth:z.number().int().min(1).max(COLLECTOR_HEALTH),

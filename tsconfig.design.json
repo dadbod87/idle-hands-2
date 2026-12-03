@@ -131,6 +131,8 @@
     "tools/collector-reward-study/main.ts",
     "tools/cape-layer-study/main.ts",
     "tools/field-kit-study/main.ts",
+    "tools/briar-hollow-study/main.ts",
+    "tools/briar-hollow-study/prove.ts",
     "tools/housing-contract-fixture.ts",
     "tests/housing-contract.test.ts",
     "tests/housing-contract.spec.ts",

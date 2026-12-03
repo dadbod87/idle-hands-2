@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {HOLLOW_POSTS,HOLLOW_WORLD,inHollow,snackHollow,startHollow,stepHollow,strikeHollow,type BriarState} from '../src/game/briar-hollow.ts';
+import {clearSegment,routeTo,type Point} from '../src/game/world.ts';
+
+const idle={x:0,y:0},north={x:0,y:-1};
+function advance(state:BriarState,ms:number,direction=idle){
+ const end=state.at+ms;
+ while(state.at<end)state=stepHollow(state,Math.min(end,state.at+20),direction);
+ return state;
+}
+function approach(){
+ let state=startHollow();
+ for(let i=0;i<100&&state.foe.phase!=='warning';i++)state=advance(state,20,north);
+ assert.equal(state.foe.phase,'warning','walking into the clearing should draw a visible rush');
+ assert.ok(inHollow(state.player));
+ return state;
+}
+
+test('the Bailiff patrols while residents use the safe trail',()=>{
+ const start=startHollow();
+ const after=advance(start,3000);
+ assert.notDeepEqual(after.foe.position,start.foe.position);
+ assert.equal(after.foe.phase,'patrol');
+ assert.equal(after.health,6);
+ assert.equal(strikeHollow(after).wins,0);
+ assert.equal(advance(approach(),790,{x:0,y:1}).foe.phase,'patrol');
+});
+
+test('the locked lunge can be sidestepped and countered twice for one practice tally',()=>{
+ const warned=approach(),windup=warned.foe.warning!;
+ const dodge=advance(warned,290,{x:1,y:0});
+ assert.equal(dodge.foe.warning,windup);
+ const opening=advance(dodge,warned.foe.until-dodge.at+5);
+ assert.equal(opening.foe.phase,'opening');
+ assert.deepEqual(opening.foe.position,windup.target);
+ assert.equal(opening.health,6);
+ const counter=strikeHollow(opening);
+ assert.equal(counter.foe.health,3);
+ assert.equal(strikeHollow(counter),counter,'recovery blocks immediate repeat contact');
+ const clear=strikeHollow(advance(counter,480));
+ assert.equal(clear.wins,1);
+ assert.equal(clear.foe.phase,'cleared');
+ assert.equal(strikeHollow(advance(clear,500)).wins,1);
+});
+
+test('staying in the warning costs Health; only an available oatcake can restore it',()=>{
+ const warned=approach();
+ const hit=advance(warned,warned.foe.until-warned.at+1);
+ assert.equal(hit.health,4);
+ assert.equal(hit.foe.phase,'opening');
+ const eaten=snackHollow(hit);
+ assert.equal(eaten.health,6);
+ assert.equal(eaten.snack,false);
+ assert.equal(snackHollow({...eaten,health:4}).health,4);
+ assert.equal(stepHollow(hit,hit.at-1,north),hit);
+ assert.equal(stepHollow(hit,NaN,north),hit);
+ assert.equal(snackHollow(startHollow()).snack,true);
+ const defeated=advance(hit,9000);
+ assert.equal(defeated.health,0);
+ assert.equal(strikeHollow(defeated),defeated);
+ assert.notEqual(startHollow(defeated.at).health,0);
+});
+
+test('the fallen brush blocks straight travel but leaves an actual walkable detour',()=>{
+ const from:Point={x:4.8,y:6.7},to:Point={x:10.2,y:6.7};
+ assert.equal(clearSegment('trail',from,to,HOLLOW_WORLD),false);
+ const course=routeTo('trail',from,to,HOLLOW_WORLD);
+ assert.ok(course.length>1);
+ assert.deepEqual(course.at(-1),to);
+ assert.ok(course.every((point,i)=>clearSegment('trail',i?course[i-1]!:from,point,HOLLOW_WORLD)));
+ assert.equal(inHollow({x:HOLLOW_POSTS.left+.1,y:HOLLOW_POSTS.y+.2}),false);
+});

@@ -1,0 +1,102 @@
+import {expect,test,type Page} from '@playwright/test';
+import {BRIAR_HOLLOW,HOLLOW_EXIT,HOLLOW_INKWOOD_FRONT,HOLLOW_START,INKWOOD_BRIAR_PATH} from '../src/game/briar-hollow-room.ts';
+import type {BriarPracticeView} from '../src/game/briar-practice-protocol.ts';
+import type {Point} from '../src/game/world.ts';
+
+type Pilot={
+ briarPractice():BriarPracticeView|null;
+ metrics():{visual:{home:{room:string}}};
+ snapshot():{room:string;position:Point;nearby?:string};
+ screenPoint(x:number,y:number):Point;
+ workshop():{inventory:Record<string,number>;revision:number};
+};
+declare global {interface Window {__pilot?:Pilot}}
+const get=(page:Page)=>page.evaluate(()=>window.__pilot?.briarPractice());
+const feet=(page:Page)=>page.evaluate(()=>window.__pilot?.snapshot());
+const stock=(page:Page)=>page.evaluate(()=>window.__pilot?.workshop());
+const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+const press=(page:Page,name:string,touch:boolean)=>touch?button(page,name).tap():button(page,name).click();
+
+async function walk(page:Page,to:Point){
+ const at=await page.evaluate(({x,y})=>window.__pilot!.screenPoint(x,y),to);
+ const canvas=page.locator('canvas'),box=(await canvas.boundingBox())!;
+ expect(at.x).toBeGreaterThan(10);expect(at.x).toBeLessThan(box.width-10);
+ expect(at.y).toBeGreaterThan(5);expect(at.y).toBeLessThan(box.height-5);
+ await canvas.tap({position:at});
+}
+test('Briar Hollow uses a private practice fight while neighbors keep the safe path',async({browser},info)=>{
+ test.setTimeout(70_000);
+ const mobile=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,peer]=await Promise.all([mobile.newPage(),desktop.newPage()]);
+ const errors:string[]=[];
+ const fixtureOrigin=process.env.IH2_BRIAR_BROWSER_URL??'http://127.0.0.1:4196';
+ if(!['http://127.0.0.1:4196','http://127.0.0.1:4270'].includes(fixtureOrigin))throw Error('Use an isolated Briar browser fixture.');
+ const url=fixtureOrigin+'/?town=1&sky-study=1&phase=day&weather=clear';
+ try{
+  for(const page of [owner,peer]){
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+  }
+  await Promise.all([owner.goto(url),peer.goto(url)]);
+  const visit=async(page:Page,touch:boolean,who:string)=>{
+   await press(page,who,touch);
+   await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+   await expect.poll(async()=>(await feet(page))?.room).toBe('trail');
+   await press(page,'Places',touch);
+   const road=page.locator('[data-destination='+INKWOOD_BRIAR_PATH.id+']');
+   if(touch)await road.tap();else await road.click();
+   await press(page,'Enter Briar Hollow',touch);
+   await expect.poll(async()=>(await feet(page))?.room).toBe(BRIAR_HOLLOW);
+   await expect.poll(()=>get(page)).not.toBeNull();
+   await expect.poll(()=>page.evaluate(()=>window.__pilot?.metrics().visual.home.room)).toBe(BRIAR_HOLLOW);
+   expect((await feet(page))?.position).toEqual(HOLLOW_START);
+  };
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await visit(owner,true,'Briar Rowan');
+  await visit(peer,false,'Briar Moss');
+  const starting=await stock(owner);
+  const opponent=(await get(owner))?.encounter;
+  const guest=(await get(peer))?.encounter;
+  expect(opponent).not.toBe(guest);
+  await expect(button(peer,'Swing')).toBeDisabled();
+  await peer.screenshot({path:info.outputPath('desktop-briar-safe-path.png')});
+  await walk(owner,{x:12.5,y:13.35});
+  await expect.poll(async()=>(await feet(owner))?.position.y).toBeLessThan(13.6);
+  await walk(owner,{x:12.5,y:10.9});
+  await expect.poll(async()=>(await get(owner))?.field.foe.phase,{timeout:7000,intervals:[25]}).toBe('warning');
+  const readyAt=(await get(owner))!.field.foe.until;
+  const where=(await feet(owner))!.position;
+  await walk(owner,{x:where.x+1.17,y:where.y});
+  await expect.poll(async()=>(await get(owner))?.field.foe.phase,{timeout:3800,intervals:[25]}).toBe('opening');
+  expect((await get(owner))?.serverAt).toBeGreaterThanOrEqual(readyAt);
+  expect((await get(owner))?.field.health).toBe(6);
+  await press(owner,'Swing',true);
+  await expect.poll(async()=>(await get(owner))?.field.foe.health,{intervals:[30]}).toBe(3);
+  await owner.waitForTimeout(500);
+  await press(owner,'Swing',true);
+  await expect.poll(async()=>(await get(owner))?.field.foe.phase).toBe('cleared');
+  await expect(owner.locator('#briar-controls')).toContainText('Cleared');
+  const fit=await owner.locator('#briar-controls button').evaluateAll(buttons=>buttons.every(button=>{
+   const box=button.getBoundingClientRect(),text=document.createRange();
+   text.selectNodeContents(button);
+   return box.width>=44&&box.height>=44&&box.right<=innerWidth&&
+    [...text.getClientRects()].every(rect=>rect.left>=box.left&&rect.right<=box.right);
+  }));
+  expect(fit).toBe(true);
+  await owner.screenshot({path:info.outputPath('phone-briar-200-cleared.png')});
+  expect((await get(peer))?.field.foe.phase).toBe('patrol');
+  expect((await get(peer))?.field.health).toBe(6);
+  expect((await get(peer))?.encounter).toBe(guest);
+  const ending=await stock(owner);
+  expect(ending?.inventory).toEqual(starting?.inventory);
+  expect(ending?.revision).toBe(starting?.revision);
+  await press(owner,'Places',true);
+  await owner.locator('[data-destination='+HOLLOW_EXIT.id+']').tap();
+  await press(owner,'Return to Inkwood',true);
+  await expect.poll(async()=>(await feet(owner))?.room).toBe('trail');
+  expect((await feet(owner))?.position).toEqual(HOLLOW_INKWOOD_FRONT);
+  expect(await get(owner)).toBeNull();
+  expect(errors).toEqual([]);
+ }finally{await Promise.all([mobile.close(),desktop.close()]);}
+});

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Briar Hollow · Idle Hands 2 study</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+<header>
+ <div><p><span class="study-brand">Idle Hands 2 · </span>Encounter study</p><h1>Briar Hollow</h1></div>
+ <div class="health"><meter id="health" min="0" max="6" value="6" aria-label="Health"></meter><span id="health-text">6 / 6 Health</span></div>
+</header>
+<figure>
+ <canvas tabindex="0" aria-label="Woodland clearing. Tap the path to walk. Arrow keys or WASD to move."></canvas>
+ <figcaption id="phase">Safe path</figcaption>
+</figure>
+<footer>
+ <p id="notes" role="status">Cross the posts if you want to spar.</p>
+ <div class="controls">
+  <button id="strike" type="button" aria-keyshortcuts="Space">Swing</button>
+  <button id="snack" type="button" aria-keyshortcuts="R" aria-label="Eat oatcake, one left">Eat · 1</button>
+  <button id="reset" type="button" aria-label="Reset trial">Reset</button>
+ </div>
+</footer>
+<p class="study-help">Tap or use arrows to move. Space to swing. This study has no saved progress.</p>
+</main>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

@@ -1,3 +1,6 @@
+import {BRIAR_HOLLOW,HOLLOW_EXIT,INKWOOD_BRIAR_PATH} from './game/briar-hollow-room.ts';
+import {BriarControls} from './ui/briar-controls.ts';
+import './ui/briar-controls.css';
 import {wornTrousers} from './game/work-trousers.ts';
 import {TRELLIS_ID} from './game/bench-furnishings.ts';
 import {wornMarketShirt} from './game/market-shirt.ts';
@@ -133,7 +136,7 @@ app.innerHTML = `
 <main class="shell ${townMode?'town-mode':''}">
  <header><div class="brand-mark" aria-hidden="true">II</div><div class="brand"><p class="eyebrow">THE PATRON GROUP · A NEW CHAPTER</p><h1>Idle Hands <span>2</span></h1></div><div class="pilot-tag">${townMode?'NEIGHBORHOOD STUDY':'<strong id="local-resident-badge" dir="auto">NEIGHBORHOOD STUDY</strong>'}<span>Local workshop · saved here</span></div><div class="header-actions">${townMode?'<button id="resident" type="button" aria-label="Choose practice resident">Resident</button><button id="nearby-chat-toggle" type="button" hidden>Chat</button>':''}<button id="field-guide" aria-label="Open field guide" title="Town field guide"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></header>
  <section class="world-wrap" aria-label="Neighborhood playfield"><div id="world"></div><div id="door-light" aria-hidden="true"></div><div class="location-tag" id="location">Town square<span>Under new mismanagement.</span></div><button id="place-sound" class="sound-icon" type="button" aria-label="Sound settings"></button><button id="stop-assisted-walk" type="button" aria-keyshortcuts="Escape" hidden>Stop walking</button><button id="wake-resident" class="primary" type="button" hidden>Get up</button><aside class="pump-health" id="pump-health" aria-label="Field health" hidden></aside><p class="world-note" id="instructions">Tap the floor to walk.<span>WASD / arrows · E to interact</span></p><p class="boot" id="boot" role="status">Opening the town. Finding the keys.</p></section>
- <footer><div class="context"><span class="eyebrow">FIELD NOTES</span><p id="feedback" role="status" aria-live="polite" tabindex="0" data-ui-scroll="true" title="Scroll field notes to read longer messages.">${FIRST_DEPOT_HINT}</p></div><nav class="game-controls" aria-label="Game controls"><section class="pump-controls" id="pump-controls" aria-label="Combat controls" hidden></section><section class="pump-controls" id="depths-controls" aria-label="Lower Pumpworks combat" hidden></section><button id="places"><span aria-hidden="true">⌖</span> Places</button><button id="bag" title="Bag (B) · Gear (C)" aria-keyshortcuts="B C"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l1 14H4ZM8 12h8v5H8Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Bag</button><button id="journal" title="Journal (J)" aria-keyshortcuts="J"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3h14v18H5ZM3 7h4m-4 5h4m-4 5h4m3-10h6m-6 5h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Journal<span class="journal-ready-mark" id="journal-ready-mark" aria-hidden="true" hidden></span></button><button id="interact" class="primary" data-size-label="Enter workshop" disabled><span id="interaction-label">Nothing nearby</span></button></nav><span id="journal-ready-description" hidden>Work is ready to check in the Journal.</span><span class="town-wave-announcement" role="status" aria-live="polite"></span>${townMode?'<span id="town-connection" class="visually-hidden" role="status" aria-label="Town connection"></span>':''}</footer>
+ <footer><div class="context"><span class="eyebrow">FIELD NOTES</span><p id="feedback" role="status" aria-live="polite" tabindex="0" data-ui-scroll="true" title="Scroll field notes to read longer messages.">${FIRST_DEPOT_HINT}</p></div><nav class="game-controls" aria-label="Game controls"><section class="pump-controls" id="pump-controls" aria-label="Combat controls" hidden></section><section class="pump-controls" id="depths-controls" aria-label="Lower Pumpworks combat" hidden></section><section class="pump-controls" id="briar-controls" aria-label="Woodland practice controls" hidden></section><button id="places"><span aria-hidden="true">⌖</span> Places</button><button id="bag" title="Bag (B) · Gear (C)" aria-keyshortcuts="B C"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l1 14H4ZM8 12h8v5H8Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Bag</button><button id="journal" title="Journal (J)" aria-keyshortcuts="J"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3h14v18H5ZM3 7h4m-4 5h4m-4 5h4m3-10h6m-6 5h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Journal<span class="journal-ready-mark" id="journal-ready-mark" aria-hidden="true" hidden></span></button><button id="interact" class="primary" data-size-label="Enter workshop" disabled><span id="interaction-label">Nothing nearby</span></button></nav><span id="journal-ready-description" hidden>Work is ready to check in the Journal.</span><span class="town-wave-announcement" role="status" aria-live="polite"></span>${townMode?'<span id="town-connection" class="visually-hidden" role="status" aria-label="Town connection"></span>':''}</footer>
 </main>
 <dialog id="panel" aria-labelledby="panel-title"><form method="dialog"><header class="dialog-head"><div><p class="eyebrow">TOWN INFORMATION SERVICES</p><h2 id="panel-title">Places to go</h2></div><div class="dialog-actions"><button id="quick-music" class="sound-icon" type="button" hidden></button><button aria-label="Close panel" value="close">×</button></div></header><div id="panel-body"></div></form></dialog>`;
 const panel = document.querySelector<HTMLDialogElement>('#panel')!;
@@ -538,6 +541,12 @@ const depths=setupDepths({
 });
 const town=townMode?new TownClient({
  onGuestbookScope:()=>townUI?.revokeGuestbook(),
+ onBriar:view=>{
+  if(session.room===BRIAR_HOLLOW){
+   if(view?.field.message&&feedback.textContent!==view.field.message)feedback.textContent=view.field.message;
+   wakeRender();
+  }
+ },
  onField:view=>{
   pumpworks?.syncRemote();
   workshop?.refreshPaperDoll();
@@ -1200,7 +1209,7 @@ function followNamedWalk(){
  if(namedWalk.owner!==(town?.snapshot?.playerId??'local')){namedWalk=null;return;}
  if(namedWalk.startedRoom===session.room)return;
  const target=namedWalk;
- const fromInkwoodSide=session.room==='glasshouse'||(townMode&&session.room==='mossbank');
+ const fromInkwoodSide=session.room==='glasshouse'||session.room===BRIAR_HOLLOW||(townMode&&session.room==='mossbank');
  const toNursery=target.room==='glasshouse',toMossbank=townMode&&target.room==='mossbank';
  const toPumpworks=target.room==='pumpworks'&&(!townMode||town?.snapshot?.sharedPumpworks===true);
  const toValley=target.room==='hidden-valley'&&mossbankSurvey?.finished===true;
@@ -1304,6 +1313,20 @@ function personalTool(tool:'bag'|'journal'|'equipment'){
 document.querySelector('#bag')!.addEventListener('click',()=>personalTool('bag'));
 journalButton.addEventListener('click',()=>personalTool('journal'));
 window.addEventListener('keydown',event=>{if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey||panel.open||transitionBusy||!!town&&needResync)return;const target=event.target;if(target instanceof HTMLElement&&target.closest('input,textarea,select,button,summary,[contenteditable]'))return;const key=event.key.toLowerCase();if(key==='b'||key==='j'||key==='c'){event.preventDefault();personalTool(key==='c'?'equipment':key==='b'?'bag':'journal');}});
+const briarControls=new BriarControls(document.querySelector('#briar-controls')!,{
+ view:()=>town?.activeBriar??null,
+ active:()=>session.room===BRIAR_HOLLOW&&!!town,
+ canAct:()=>!panel.open&&!session.locked&&!transitionBusy&&!needResync&&!document.hidden,
+ run:async intent=>{
+  if(!town)throw Error('Enter shared practice first.');
+  await flushMovement(true);
+  if(session.room!==BRIAR_HOLLOW||needResync||transitionBusy)throw Error('The clearing changed. Try again after arrival.');
+  return town.briarPractice(intent);
+ },
+});
+scene.briarView=()=>town?.activeBriar??null;
+scene.briarNow=()=>town?.serverNow()??Date.now();
+window.addEventListener('keydown',event=>briarControls.keyPress(event));
 function currentObjective(){return town?.snapshot?sharedObjective(town.snapshot,town.serverNow()):questStep(workshop.state);}
 function workshopArrivalNote(state=workshop.state):string {
   const {job,stats}=state;
@@ -1315,6 +1338,7 @@ function openingFieldNote(state:WorkshopState,now:number):string{
   const {room,position}=session;
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
   if(isLowerRoom(room))return 'Map in Places.';
+  if(room===BRIAR_HOLLOW)return 'Cross the posts if you want to spar.';
   if(room==='pumpworks')return 'Check your field gear in Bag.';
   if(room!=='square'&&room!=='workshop')return 'Open Places to find nearby stops.';
   if(state.job&&state.job.readyAt<=now)return 'Work ready. Open Journal.';
@@ -1434,6 +1458,7 @@ function showPeerOutfit(id:string){
 function openSharedTownChoice(heading:string,intro='Homes live in shared practice. Your browser-only workshop stays saved here; shared town progress is separate.'){openPanel(heading);body.append(paragraph(intro));const enter=document.createElement('button');enter.type='button';enter.className='destination';enter.dataset.openTown='';enter.textContent='Open shared practice town';enter.onclick=()=>{const url=new URL(window.location.href);url.searchParams.set('town','1');window.location.assign(url);};body.append(enter);}
 function resolvedStop(stop:Stop):Stop{
  if(stop.id===INKWOOD_MOSSBANK_ROAD.id&&!townMode)return{...stop,transition:undefined,arrival:undefined};
+ if(stop.id===INKWOOD_BRIAR_PATH.id&&!townMode)return {...stop,transition:undefined,arrival:undefined};
  if(stop.id===INKWOOD_GLASSHOUSE.id&&town?.snapshot?.glasshouse?.project.phase!=='open')return{...stop,transition:undefined,arrival:undefined};
  if(stop.id==='home-door'&&districtId){const exit=exitForHome({homePlotId,districtId});return{...stop,name:'Front door',transition:exit.room,arrival:exit.position};}return stop;}
 function currentStops():Stop[]{
@@ -1481,7 +1506,7 @@ async function enterRemotePortal(stop:Stop){
   // Confirm the final source-room approach before the separate portal request.
   await flushMovement(true);
   if(intent!==portalIntent||epoch!==movementEpoch||town.snapshot?.playerId!==playerId||session.room!==sourceRoom||panel.open||needResync)return;
-  if(isFieldRoute(targetRoom)||isFieldRoute(sourceRoom)||sourceRoom==='lodging'||targetRoom==='mossbank'||sourceRoom==='mossbank'){
+  if(isFieldRoute(targetRoom)||isFieldRoute(sourceRoom)||sourceRoom==='lodging'||targetRoom==='mossbank'||sourceRoom==='mossbank'||targetRoom===BRIAR_HOLLOW||sourceRoom===BRIAR_HOLLOW){
    const destination={room:targetRoom,position:stop.arrival!};
    const receipt=await town.movement(destination);
    if(intent!==portalIntent||epoch!==movementEpoch||town.snapshot?.playerId!==playerId||session.room!==sourceRoom||panel.open||needResync)return;
@@ -1489,6 +1514,10 @@ async function enterRemotePortal(stop:Stop){
    session.enter(targetRoom,receipt.position.position);
    lastSent=JSON.stringify(destination);confirmedContext=contextKey(targetRoom);
    scene.residents=[];music.setLocation(targetRoom,receipt.position.position);confirmedDoor();focusWorld();
+   if(targetRoom===BRIAR_HOLLOW||sourceRoom===BRIAR_HOLLOW){
+    feedback.textContent=targetRoom===BRIAR_HOLLOW?'Cross the posts if you want to spar.':'Back on the Inkwood trail.';
+    return;
+   }
    if(isLowerRoom(targetRoom)){
     feedback.textContent=targetRoom==='pumpworks-depths'?'Follow the floor trail to the stairs.':'Head toward the spillway or take the lift back up.';
     void town.loadDepths().catch(()=>{});
@@ -1504,7 +1533,7 @@ async function enterRemotePortal(stop:Stop){
   feedback.textContent=targetRoom==='neighborhood'?'Back in neighborhood '+districtId+'. Each door leads to its own home.':targetRoom==='glasshouse'?'The nursery is open. Walk up to a bench or meet the keeper.':sourceRoom==='glasshouse'?'Back on the Glasshouse front step.':targetRoom==='trail'?'Inkwood trail. Three landmarks, one extremely official field notebook.':targetRoom==='garden'?'Your allotment. Inspect the three beds or visit the attendant.':targetRoom==='workshop'?workshopArrivalNote():(scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
  }catch{
   if(intent===portalIntent&&epoch===movementEpoch&&town.snapshot?.playerId===playerId&&!needResync){
-   if(isFieldRoute(targetRoom)||isFieldRoute(sourceRoom)||sourceRoom==='lodging'||targetRoom==='mossbank'||sourceRoom==='mossbank'){
+   if(isFieldRoute(targetRoom)||isFieldRoute(sourceRoom)||sourceRoom==='lodging'||targetRoom==='mossbank'||sourceRoom==='mossbank'||targetRoom===BRIAR_HOLLOW||sourceRoom===BRIAR_HOLLOW){
     needResync=true;
     try{
      const snapshot=await town.load();
@@ -1632,6 +1661,10 @@ async function savePondObservation(id:PondWatchId,choice:string,active:()=>boole
  }catch{return 'The observation could not be saved. Your earlier notes are safe.';}
 }
 function activate(stop: Stop) {
+  if(stop.id===INKWOOD_BRIAR_PATH.id&&!town){
+    openSharedTownChoice('Briar Hollow','The Bailiff’s clearing is open in shared practice. The Inkwood trail stays safe.');
+    return;
+  }
   if(session.room==='hidden-valley'&&!stop.transition){
     if(stop.id===VALLEY_GRAFT_STOP_ID){
       const eligible=()=>session.room==='hidden-valley'&&session.nearby()?.id===VALLEY_GRAFT_STOP_ID&&mossbankSurvey?.finished===true;
@@ -1993,8 +2026,9 @@ document.addEventListener('keydown', e => {
 scene.onFrame = () => {
   const now=performance.now();
   pumpworks?.tick(now);
+  briarControls.paint();
   if(town)paintJournalReady();
-  frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
+  frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!town?.activeBriar?.field.health&&town.activeBriar.field.foe.phase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
   if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();}}
   if(town&&!document.hidden)void flushMovement().catch(()=>{});
   else if(!town)music.setLocation(session.room,session.position);
@@ -2049,8 +2083,8 @@ scene.onFrame = () => {
   const state = (lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'');
   if (state !== lastContext) {
     lastContext = state;
-    const roomName=lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
-    const hint=lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
+    const roomName=lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room===BRIAR_HOLLOW?'Briar Hollow':session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
+    const hint=lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
     if(district&&district.name!=='Town square'&&(feedback.textContent===FIRST_DEPOT_HINT||feedback.textContent===lastDistrictHint)){feedback.textContent=district.hint;lastDistrictHint=district.hint;}
     if(location.dataset.room!==session.room)location.dataset.room=session.room;
     if (locationTitle.data !== roomName) locationTitle.data = roomName;
@@ -2061,7 +2095,8 @@ scene.onFrame = () => {
     }
     const claimLabel=claim?(chestClaimed?LOWER_LOOT[claim].name+' collected':'Open '+LOWER_LOOT[claim].name):undefined;
     const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
-    const homeAction=homeReadingAction(stop);
+    const homeAction=stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
+     stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':homeReadingAction(stop);
     interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';
     if(recoveringInBed)interactLabel.textContent='Get up';
@@ -2104,6 +2139,7 @@ Object.defineProperty(window, '__pilot', { value: Object.freeze({
   pumpworksMotion:()=>pumpworks.encounter(),
   sharedField:()=>town?.fieldView??null,
   sharedDepths:()=>town?.depthsView??null,
+  briarPractice:()=>session.room===BRIAR_HOLLOW?town?.activeBriar??null:null,
   metrics: () => {
     const samples = scene.frameSamples.slice().sort((a, b) => a - b);
     return { climate:scene.climateState(), ready, presentation:{menuBackdropPaused:menuRenderPaused,renderedFrames,idleFrameLimit:game.loop.fpsLimit,frameSamplePolicy:'Visible mixed normal and 10Hz idle intervals; modal gaps excluded'}, frameSamples: samples.length, p95FrameMs: samples[Math.floor(samples.length * .95)] ?? null, renderer: game.renderer?.type, renderOptions:{textureSmoothing:game.config.antialias,contextAntialias:game.renderer?.type===Phaser.WEBGL?(game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl.getContextAttributes()?.antialias:null}, phaser: Phaser.VERSION, visual:scene.visualState() };

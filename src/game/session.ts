@@ -1,3 +1,4 @@
+import {BRIAR_HOLLOW,HOLLOW_START} from './briar-hollow-room.ts';
 import {DEPTHS_HATCH, START, LOWER_START, isLowerRoom} from './lower-pumpworks-room.ts';
 import {MOSSBANK_VALLEY_ROAD,VALLEY_ENTRY} from './hidden-valley-room.ts';
 import {SEWING_TABLE} from './tailoring.ts';
@@ -11,7 +12,7 @@ import { SHARED_FIRST_AID_STOPS,TILE,practiceRoom,worlds, canStand, clearSegment
 import { LODGING_BEDSIDE, LODGING_FRONT, squareWithLodging } from './lodging.ts';
 
 export type SavedPosition = { version: 1; room: Room; position: Point };
-const spawn: Record<Room, Point> = {'pumpworks-depths':START,'pumpworks-sluice':LOWER_START, 'hidden-valley':VALLEY_ENTRY, mossbank:MOSSBANK_ENTRY, pumpworks:PUMPWORKS_ENTRY, glasshouse:GLASSHOUSE_ENTRY, lodging:LODGING_BEDSIDE, neighborhood:{x:31.5,y:2.5}, square: { x: 24, y: 25 }, workshop: { x: 9, y: 11 }, home: {x:9,y:11}, 'home-expanded': {x:9,y:11},trail:{x:9,y:22},garden:{x:9,y:14} };
+const spawn: Record<Room, Point> = {[BRIAR_HOLLOW]:HOLLOW_START,'pumpworks-depths':START,'pumpworks-sluice':LOWER_START, 'hidden-valley':VALLEY_ENTRY, mossbank:MOSSBANK_ENTRY, pumpworks:PUMPWORKS_ENTRY, glasshouse:GLASSHOUSE_ENTRY, lodging:LODGING_BEDSIDE, neighborhood:{x:31.5,y:2.5}, square: { x: 24, y: 25 }, workshop: { x: 9, y: 11 }, home: {x:9,y:11}, 'home-expanded': {x:9,y:11},trail:{x:9,y:22},garden:{x:9,y:14} };
 const frame=NATURALIST_KEEPSAKE.frame;
 const keepsakeStop:Stop={
  id:'home-keepsake',name:NATURALIST_KEEPSAKE.name,text:NATURALIST_KEEPSAKE.story,

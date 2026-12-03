@@ -1,0 +1,11 @@
+# December 3 — Briar Hollow woodland encounter
+
+This standalone study compares a safe woodland through-route with an optional walk-in encounter. The Briar Bailiff patrols behind marked posts. It notices an approaching player, chases, commits to a visible line and rushes along it. The player can step sideways and swing in the opening or leave across the marked boundary. The woods and resident are drawn in the study’s own canvas. Movement uses the game’s continuous foot, path and collision geometry. Swing reach and timing reuse the Sounding rod profile.
+
+To play locally, start the sequel’s Vite server on port 4268 and open `/tools/briar-hollow-study/`. Use tap or arrows to walk, Space or Swing to attack, and Eat to use the one practice oatcake. The goal is to learn one tell by doing. Two well-timed swings can finish the encounter. Reset is available after a loss or win. The brass tally is a study outcome only.
+
+The pure tests check safe patrol, retreat, lunge timing, collision, a side step and counter, one-use healing, and a reset after defeat. The browser proof uses keyboard in desktop Chrome and touch emulation in WebKit. Run `node --experimental-strip-types tools/briar-hollow-study/prove.ts <evidence-directory>` alongside the local Vite server. Its controlled browser clock makes the warning and recovery frames reproducible. The checks cover 1440×900, 320×620 at ordinary and 200% text, and 844×390, measure button and text bounds, and require both fighters to remain in the warning frame.
+
+Terra’s initial phone review caught clipped combat text and a camera crop. The short action labels, camera lead and compact canvas layout address those findings. An actual physical-phone trial is still needed. This study makes no API requests, modifies no account and awards no game item.
+
+Before connecting it to Inkwood, tie encounter ownership and contact to authenticated server feet and a trusted clock. Keep the through-route open and use a dedicated practice instance so other people can walk past the clearing. Prove the same motion rules through reconnect, replay, leaving the clearing, and full bags before adding a persistent tally or quest credit. Record whether a first-time player notices the boundary, understands the rush, and can retreat without seeking the controls in a menu.

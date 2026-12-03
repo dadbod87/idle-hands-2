@@ -1,3 +1,4 @@
+import {briarEnvelopeSchema,type BriarIntent,type BriarPracticeView} from '../game/briar-practice-protocol.ts';
 import {ownsFirstPressing} from '../game/valley-print.ts';
 import type {townMosswalkBoots} from '../game/mosswalk-boots.ts';
 import type {CollectorDialSummary} from '../game/collector-dial.ts';
@@ -39,7 +40,7 @@ export type TownPlot={id:string;ownerId:string|null;ownerName?:string;tier?:numb
 export type TownLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
 export type TownSnapshot={mosswalkBoots?:ReturnType<typeof townMosswalkBoots>;homeGuestbook?:HomeGuestbook;supplyFavors?:true;nearbyChat?:true;sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;collectorDial?:CollectorDialSummary;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;riverSurvey?:SharedRiverSurvey;pondWatch?:SharedPondWatch;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
 export type TownCommand=Record<string,unknown>&{kind:string;id?:string;expectedRevision?:number};
-export type TownHooks={onGuestbookScope?:()=>void;onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView)=>void;onDepths?:(view:LowerView)=>void;onConnection?:(state:string)=>void};
+export type TownHooks={onGuestbookScope?:()=>void;onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView)=>void;onDepths?:(view:LowerView)=>void;onBriar?:(view:BriarPracticeView|null)=>void;onConnection?:(state:string)=>void};
 type CommandOutcome={snapshot:TownSnapshot;message:string;ok:boolean;replayed:boolean;command:TownCommand;playerId:string;collection?:CollectionGrant};
 type Provenance={generation:number;epoch:number;playerId?:string;positionEpoch?:number;guestbookEpoch?:number};
 type TownRequestError=Error&{definite?:boolean;staleBoot?:boolean};
@@ -64,6 +65,7 @@ export class TownClient {
  private generation=0;
  private bootEpoch=0;
  private positionEpoch=0;
+ private briarView:BriarPracticeView|null=null;
  private guestbookEpoch=0;
  private guestbookStream=false;
  private retiredBoots=new Set<string>();
@@ -77,7 +79,7 @@ export class TownClient {
  private streamRetryTimer:number|null=null;
  private streamRetryDelay=5_000;
  private hooks:TownHooks;
- constructor(hooks:TownHooks={}){this.hooks=hooks;document.addEventListener('visibilitychange',()=>{if(document.hidden){this.guestbookStream=false;this.revokeGuestbook();this.events?.close();this.events=null;this.cancelClock();this.cancelStreamRetry();this.cancelPublicRefresh();}else if(this.snapshot&&!this.closed){this.connect();}});}
+ constructor(hooks:TownHooks={}){this.hooks=hooks;document.addEventListener('visibilitychange',()=>{if(document.hidden){this.clearBriar();this.guestbookStream=false;this.revokeGuestbook();this.events?.close();this.events=null;this.cancelClock();this.cancelStreamRetry();this.cancelPublicRefresh();}else if(this.snapshot&&!this.closed){this.connect();}});}
  serverNow=()=>Date.now()+this.offset;
  private cancelClock(){if(this.clockTimer!==null)window.clearTimeout(this.clockTimer);this.clockTimer=null;}
  private cancelStreamRetry(reset=false){if(this.streamRetryTimer!==null)window.clearTimeout(this.streamRetryTimer);this.streamRetryTimer=null;if(reset)this.streamRetryDelay=5_000;}
@@ -175,7 +177,7 @@ export class TownClient {
   return true;
  }
  private obsolete(){return new DOMException('The practice resident changed; the old request was discarded.','AbortError');}
- private changeIdentity(){this.fieldView=null;this.fieldLoading=null;this.depthsView=null;this.generation++;this.identityAbort.abort();this.identityAbort=new AbortController();this.loading=null;this.refreshDirty=false;this.refreshRecovery=false;this.cancelPublicRefresh();this.cancelClock();this.cancelStreamRetry(true);this.events?.close();this.events=null;this.bootEpoch++;this.positionEpoch=0;this.guestbookEpoch=0;this.guestbookStream=false;this.retiredBoots.clear();this.recovery='';}
+ private changeIdentity(){this.clearBriar();this.fieldView=null;this.fieldLoading=null;this.depthsView=null;this.generation++;this.identityAbort.abort();this.identityAbort=new AbortController();this.loading=null;this.refreshDirty=false;this.refreshRecovery=false;this.cancelPublicRefresh();this.cancelClock();this.cancelStreamRetry(true);this.events?.close();this.events=null;this.bootEpoch++;this.positionEpoch=0;this.guestbookEpoch=0;this.guestbookStream=false;this.retiredBoots.clear();this.recovery='';}
  private staleBoot():TownRequestError{return Object.assign(new Error('The service changed before this reply could be confirmed. Retry the same request to confirm it.'),{staleBoot:true});}
  private provenance(generation=this.generation,playerId=this.snapshot?.playerId):Provenance{return{generation,epoch:this.bootEpoch,playerId,positionEpoch:this.positionEpoch,guestbookEpoch:this.guestbookEpoch};}
  private validateReply(context:Provenance,snapshot?:TownSnapshot){
@@ -250,7 +252,7 @@ export class TownClient {
   if(!changed&&previous?.playerId===snapshot.playerId&&previous.cafe&&snapshot.cafe){const prior=previous.cafe,next=snapshot.cafe;if(next.credits<prior.credits||prior.readyAt!==null&&next.readyAt!==prior.readyAt||prior.phase==='open'&&next.phase!=='open')snapshot={...snapshot,cafe:prior};}
   let reconnect=false;
   if(changed){
-   this.fieldView=null;this.fieldLoading=null;this.depthsView=null;this.positionEpoch=0;
+   this.clearBriar();this.fieldView=null;this.fieldLoading=null;this.depthsView=null;this.positionEpoch=0;
    if(old){this.retiredBoots.add(old);if(this.retiredBoots.size>16)this.retiredBoots.delete(this.retiredBoots.values().next().value!);}
    this.bootEpoch++;
    if(previous?.playerId===snapshot.playerId&&(snapshot.workshop.revision<previous.workshop.revision||snapshot.serverTime<previous.serverTime))this.recovery='The service recovered an earlier saved state. The confirmed town below may have older progress.';
@@ -367,6 +369,38 @@ export class TownClient {
    void this.load().catch(()=>{});
   }
   return {...data,view};
+ }
+ private clearBriar(){
+  if(!this.briarView)return;
+  this.briarView=null;
+  this.hooks.onBriar?.(null);
+ }
+ private acceptBriar(raw:unknown){
+  const result=briarEnvelopeSchema.safeParse(raw);
+  const current=this.snapshot;
+  if(!result.success||result.data.playerId!==current?.playerId||result.data.serverInstance!==marker(current))
+   throw Error('The woodland practice update could not be confirmed.');
+  const view=result.data.view;
+  if(!view){this.clearBriar();return null;}
+  if(this.briarView&&view.sequence<=this.briarView.sequence)return this.briarView;
+  this.briarView=view;
+  this.hooks.onBriar?.(view);
+  return view;
+ }
+ get activeBriar(){return this.briarView;}
+ async briarPractice(intent:BriarIntent){
+  const generation=this.generation,boot=marker(this.snapshot);
+  if(!boot||this.briarView?.encounter!==intent.encounter)throw Error('Confirm the current woodland practice first.');
+  const send=()=>this.request('briar-practice',intent,generation);
+  let response:Awaited<ReturnType<typeof send>>;
+  try{response=await send();}
+  catch(error){
+   if((error as TownRequestError).definite||generation!==this.generation||marker(this.snapshot)!==boot)throw error;
+   response=await send();
+  }
+  if(this.briarView?.encounter!==intent.encounter)throw Error('That woodland practice ended.');
+  const view=this.acceptBriar(response.data.practice);
+  return {ok:response.data.ok===true,message:String(response.data.message??''),view};
  }
  async fixtures(){const {data}=await this.request('fixtures');return (data.fixtures??data) as Array<{id:string;name:string}>;}
  async login(fixtureId:string){if(this.pending)throw new Error('Resolve the previous resident’s pending request before switching residents.');this.changeIdentity();this.snapshot=null;this.closed=false;const generation=this.generation;const {data,context}=await this.request('login',{fixtureId},generation,fixtureId);const snapshot=data.snapshot??data;this.accept(snapshot,context);this.connect();return snapshot as TownSnapshot;}
@@ -504,7 +538,7 @@ export class TownClient {
   // Reads started before the stream handshake cannot establish current visitor consent.
   this.guestbookEpoch++;
   this.guestbookStream=true;
-  this.cancelStreamRetry(true);if(!this.pending)this.notify('Connected · practice town');this.refreshFromEvent(true);this.hooks.onChatReconnect?.();this.hooks.onSupplyFavors?.();};source.onerror=()=>{if(!current())return;this.guestbookStream=false;this.revokeGuestbook();if(!this.pending)this.notify('Connection interrupted. Reconnecting; changes require server confirmation.');if(source.readyState===2){this.cancelPublicRefresh();source.close();this.events=null;this.retryClosedStream(generation,epoch);}};source.addEventListener('invalidate',reload);
+  this.cancelStreamRetry(true);if(!this.pending)this.notify('Connected · practice town');this.refreshFromEvent(true);this.hooks.onChatReconnect?.();this.hooks.onSupplyFavors?.();};source.onerror=()=>{if(!current())return;this.clearBriar();this.guestbookStream=false;this.revokeGuestbook();if(!this.pending)this.notify('Connection interrupted. Reconnecting; changes require server confirmation.');if(source.readyState===2){this.cancelPublicRefresh();source.close();this.events=null;this.retryClosedStream(generation,epoch);}};source.addEventListener('invalidate',reload);
  source.addEventListener('guestbook-scope',event=>{
   if(!current())return;
   try{
@@ -522,6 +556,11 @@ export class TownClient {
   if(!current()||!this.snapshot?.supplyFavors)return;
   try{this.hooks.onSupplyFavors?.(JSON.parse((event as MessageEvent).data).offered===true);}
   catch{/* The shelf can refresh on its next visit. */}
+ });
+ source.addEventListener('briar-practice',event=>{
+  if(!current())return;
+  try{this.acceptBriar(JSON.parse((event as MessageEvent).data));}
+  catch{/* Wait for the next confirmed practice frame. */}
  });
  source.addEventListener('nearby-chat',event=>{
   if(!current()||!this.snapshot?.nearbyChat)return;

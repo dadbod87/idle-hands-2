@@ -7,7 +7,7 @@ for(const shape of [
  {name:'phone-owner',width:320,height:640,level:2 as const,visitor:false},
  {name:'phone-visitor',width:360,height:640,level:2 as const,visitor:true},
  {name:'short200-visitor',width:844,height:390,level:1 as const,visitor:true}
-])test('lived-in cottage '+shape.name+' preserves stock and shows chosen identity',async({browser})=>{
+])test('lived-in cottage '+shape.name+' preserves stock and shows chosen identity',async({browser,browserName})=>{
  const context=await browser.newContext({viewport:shape,hasTouch:shape.width<=360});const page=await context.newPage(),errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
  try{
@@ -29,7 +29,7 @@ for(const shape of [
    await expect(page.locator('[data-home-copy-note]')).toContainText('indoors');
    await page.getByRole('combobox',{name:'Owned furniture for plot'}).selectOption('stool');
    await expect(page.locator('[data-home-copy-note]')).toContainText('Placing moves one from another home nook');
-   await page.getByRole('combobox',{name:'Plot furniture position'}).focus();await page.keyboard.press('Tab');
+   await page.getByRole('combobox',{name:'Plot furniture position'}).focus();await page.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');
    await expect(page.locator('[data-home-action=place]')).toBeFocused();
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

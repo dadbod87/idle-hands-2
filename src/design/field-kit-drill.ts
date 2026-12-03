@@ -1,0 +1,64 @@
+import {FIELD_WEAPONS} from '../game/field-weapons.ts';
+
+export const DRILL_KITS={
+ guard:{name:'Blade and buckler',reach:FIELD_WEAPONS.blade.reach,damage:2,counter:3,recoveryMs:400,braceMs:1750},
+ heavy:{name:'Two-hand maul',reach:1.55,damage:2,counter:5,recoveryMs:920,braceMs:1500},
+ bow:{name:'Field bow',reach:FIELD_WEAPONS.bow.reach,damage:1,counter:3,recoveryMs:820,braceMs:1500},
+} as const;
+export type DrillKit=keyof typeof DRILL_KITS;
+export type DrillPhase='approach'|'charge'|'pressure'|'opening';
+export type DrillState={
+ kit:DrillKit;at:number;x:number;hp:number;enemy:number;
+ phase:DrillPhase;until:number;round:number;braceUntil:number;braceReady:number;strikeReady:number;drawAt:number;
+ counterUsed:boolean;blocks:number;dodges:number;counters:number;note:string;
+};
+export function startDrill(kit:DrillKit,at=0):DrillState{
+ return {kit,at,x:1.15,hp:6,enemy:12,phase:'approach',until:at+750,round:0,
+  braceUntil:0,braceReady:0,strikeReady:0,drawAt:0,counterUsed:false,blocks:0,dodges:0,counters:0,note:''};
+}
+export const DRILL_RADII={charge:2,pressure:2.55} as const;
+export function moveDrill(state:DrillState,dx:number):DrillState{
+ if(!state.hp||!state.enemy||!dx)return state;
+ return {...state,x:Math.min(4.8,Math.max(.45,state.x+dx)),drawAt:0,
+  note:state.drawAt?'Bow draw interrupted by movement.':state.note};
+}
+function impact(state:DrillState,at:number):DrillState{
+ const move=state.phase==='pressure'?'pressure':'charge';
+ const d={...state,phase:'opening' as const,until:at+1250,counterUsed:false};
+ if(d.x>DRILL_RADII[move])return {...d,dodges:d.dodges+1,note:'Clear of the '+move+'.'};
+ if(move==='charge'&&d.braceUntil>at)return {...d,blocks:d.blocks+1,note:'Charge blocked. Counter now.'};
+ return {...d,hp:Math.max(0,d.hp-2),drawAt:0,note:move==='charge'?'The charge landed. Brace or move clear.':'The pressure ring landed. Move outside its edge.'};
+}
+function attack(state:DrillState):DrillState{
+ const kit=DRILL_KITS[state.kit];
+ if(state.x>kit.reach)return {...state,note:'Out of reach.'};
+ const counter=state.phase==='opening'&&!state.counterUsed;
+ const damage=counter?kit.counter:kit.damage;
+ return {...state,enemy:Math.max(0,state.enemy-damage),counters:state.counters+Number(counter),counterUsed:state.counterUsed||counter,
+  note:counter?'Opening counter · '+damage+' damage.':'Strike · '+damage+' damage.'};
+}
+export function advanceDrill(input:DrillState,now:number):DrillState{
+ if(now<input.at||!input.hp||!input.enemy)return input;
+ let state={...input,at:now};
+ while(state.hp&&state.enemy){
+  const event=state.drawAt&&state.drawAt<state.until?state.drawAt:state.until;
+  if(event>now)break;
+  if(event===state.drawAt){state=attack({...state,drawAt:0});continue;}
+  if(state.phase==='approach'){
+   const phase=state.round%2===0?'charge':'pressure';
+   state={...state,phase,until:event+1350,note:phase==='charge'?'Charge coming.':'Pressure ring. Move clear.'};
+  }else if(state.phase==='opening'){
+   state={...state,round:state.round+1,phase:'approach',until:event+750};
+  }else state=impact(state,event);
+ }
+ return state;
+}
+export function actInDrill(input:DrillState,action:'strike'|'brace',at:number):DrillState{
+ const state=advanceDrill(input,at),kit=DRILL_KITS[state.kit];
+ if(!state.hp||!state.enemy)return state;
+ if(action==='brace')return at<state.braceReady?{...state,note:'Brace recovering.'}:
+  {...state,braceUntil:at+kit.braceMs,braceReady:at+2200,drawAt:0,note:'Braced.'};
+ if(at<state.strikeReady)return {...state,note:'Weapon recovering.'};
+ const committed={...state,strikeReady:at+kit.recoveryMs};
+ return state.kit==='bow'?{...committed,drawAt:at+380,note:'Hold still to draw.'}:attack(committed);
+}

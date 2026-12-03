@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Idle Hands 2 · Pumpworks training</title>
+ <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+ <main>
+  <h1>Field drill</h1>
+  <p>← → to move · Space to strike · B to brace.</p>
+  <div id="tell"><strong>Ready</strong><small></small></div>
+  <section class="yard" aria-label="Training arena" tabindex="0">
+   <div id="danger"></div>
+   <div id="dummy" aria-hidden="true"><span></span></div>
+   <div id="fighter" aria-hidden="true"><img src="/art/variety/resident-aster.svg" alt=""><i></i></div>
+   <div id="track"></div>
+  </section>
+  <div class="meters">
+   <label>Health <meter id="health" min="0" max="6" value="6"></meter></label>
+   <label>Target <meter id="enemy" min="0" max="12" value="12"></meter></label>
+  </div>
+  <div class="controls">
+   <button id="close" aria-label="Move closer">←</button><button id="away" aria-label="Step away">→</button>
+   <button id="strike">Strike</button><button id="brace">Brace</button>
+   <button id="restart">Start drill</button>
+  </div>
+  <p id="result" role="status"></p>
+  <p id="score"></p>
+  <div class="kits" id="kits" aria-label="Loadout"></div>
+ </main>
+ <script type="module" src="./main.ts"></script>
+</body>
+</html>

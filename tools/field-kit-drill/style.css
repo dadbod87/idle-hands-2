@@ -1,0 +1,33 @@
+:root{color:#303a31;background:#dbd1be;font-family:Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;padding:12px}
+main{max-width:42rem;margin:auto;padding:16px;border:2px solid #364339;border-radius:8px;background:#faf0dc}
+h1,p{margin:0 0 .45em}
+h1{font-size:1.55rem}
+button{font:inherit;color:inherit;background:#fff7e7;border:1px solid #665e4b;border-radius:5px;padding:.25em .55em;min-width:44px;min-height:44px;cursor:pointer;touch-action:none}
+button:focus-visible,.yard:focus-visible{outline:3px solid #984930;outline-offset:2px}
+button[aria-pressed=true]{border:2px solid #48614c;background:#dae4cd}
+button:disabled{opacity:.7;cursor:default}
+.kits,.controls,.meters{display:flex;gap:6px;flex-wrap:wrap;margin-block:8px}
+.yard{position:relative;height:clamp(130px,36vh,250px);border:1px solid #615941;border-radius:5px;overflow:hidden;background:linear-gradient(#b79772 1px,transparent 1px) 0 0/100% 19px,#c8ac82}
+#tell{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:2.8em;margin-bottom:4px;padding:6px 8px;color:#fff9e6;background:#384740;border-radius:5px}
+#tell small{margin-inline-start:.5ch;font-variant-numeric:tabular-nums}
+#track{position:absolute;top:77%;left:14%;right:6%;border-bottom:1px dashed #716347}
+#danger{display:none;position:absolute;top:64%;left:6%;height:24%;border:2px solid #774535;background:repeating-linear-gradient(135deg,#983d2a88 0 6px,#d7825180 6px 11px)}
+.yard[data-phase=charge] #danger,.yard[data-phase=pressure] #danger{display:block}
+.yard[data-phase=pressure] #danger{border-radius:45%;border-style:double}
+#fighter,#dummy{position:absolute;top:77%;transform:translate(-50%,-100%);z-index:1}
+#fighter{height:50px;width:40px;overflow:hidden}
+#fighter img{height:50px;width:1120px;max-width:none;display:block}
+#fighter i{position:absolute;inset:22px auto auto 0;width:9px;height:18px;border:1px solid #394239;background:#a29b68;border-radius:2px}
+.yard[data-kit=heavy] #fighter i{inset:21px 2px auto auto;width:10px;height:21px;background:#606f6e;transform:rotate(16deg)}
+.yard[data-kit=bow] #fighter i{inset:20px 2px auto auto;width:13px;height:21px;border-radius:0 100% 100% 0;background:transparent;border:2px solid #77502e}
+#fighter[data-braced]{filter:drop-shadow(0 0 3px #fff3bb)}
+#fighter[data-attack] i{transform:rotate(54deg)}
+#dummy{left:19%;height:42px;width:30px;border:2px solid #3e4640;border-radius:13px 13px 5px 5px;background:#7b8477;box-shadow:0 5px #4a504261;text-align:center}
+#dummy span{display:block;width:17px;height:8px;margin:8px auto;background:#d7bb75;border:1px solid #343a2f}
+.yard[data-phase=opening] #dummy{transform:translate(-50%,-100%) rotate(-13deg);background:#b08a73}
+.meters label{flex:1 1 8rem;display:grid;gap:2px}
+meter{width:100%;height:12px}
+#result,#score{line-height:1.25}
+@media(max-width:430px){body{padding:5px}main{padding:9px}.kits{display:grid;grid-template-columns:1fr}h1{font-size:1.24rem}.yard{height:145px}.controls{gap:4px}#tell{font-size:.84rem;min-height:3.9em}main>p:first-of-type{font-size:.85rem}}

@@ -1,7 +1,10 @@
 /** Explicit disposable fixture. No route/clock override is registered in the game server. */
 import{migrate}from'../server/db.ts';import{createTownServer}from'../server/http.ts';import{createServer}from'node:http';
 import{openBrowserDatabase}from'./browser-target.ts';
-import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
+import {PIKE_ORDER_MS} from '../src/game/ditch-keeper-pike.ts';
+import {BUCKLER_ORDER_MS} from '../src/game/wicket-buckler.ts';
+import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
+import {FORGE_STOP,PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
@@ -9,6 +12,10 @@ import {OUTING_STOPS,createOuting} from '../src/game/outing.ts';
 import {worlds} from '../src/game/world.ts';
 import {VALLEY_PRESS_AWARD} from '../src/game/valley-print.ts';
 const extraResidents=[{id:'dove',name:'Dove'},{id:'rowan',name:'Rowan'},{id:'linn',name:'Linn'}];
+const pondHomeowner={id:'pond-print-owner',name:'Bank Keeper'};
+const pondHomeGuest={id:'pond-print-guest',name:'Bank Guest'};
+const pikeOwner={id:'pike-point',name:'Point'};
+const pikePeer={id:'pike-ash',name:'Ash'};
 const recoveryResident={id:'depth-fixture-tern',name:'Tern'};
 const satchelResidents=[
  {id:'field-cattail',name:'Cattail',expired:false},
@@ -17,7 +24,7 @@ const satchelResidents=[
 const review=process.env.IH2_HOUSING_REVIEW==='1',apiPort=review?4240:4230,controlPort=review?4242:4232,gamePort=review?4241:4231;
 const {pool}=await openBrowserDatabase(review?'ih2_housing_review':'ih2_housing_browser');
 await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
-let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
+let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pondHomeowner,pondHomeGuest,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const linn=await app.store.ensurePlayer('linn','Linn');
@@ -62,6 +69,34 @@ for(const {id,name,expired} of satchelResidents){
   id,{...freshPumpworks(),revision:3,rod:'equipped',oatcake:'packed',satchel:'at-pump',satchelRecoverBy},
  ]);
 }
+const pondHome=await app.store.ensurePlayer(pondHomeowner.id,pondHomeowner.name);
+await app.store.ensurePlayer(pondHomeGuest.id,pondHomeGuest.name);
+await pool.query('update ih2.players set pond_watch=$2 where id=$1',[pondHomeowner.id,{
+ version:1,recorded:['pond-reeds','pond-water','pond-bank'],
+}]);
+const pondHomePlot=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
+ [pondHomeowner.id,pondHome.workshop.placements])).rows[0].id;
+const pondHomePosition={room:'home-expanded',homePlotId:pondHomePlot,position:{x:9,y:11}} as const;
+await app.store.savePosition(pondHomeowner.id,pondHomePosition);
+await app.store.savePosition(pondHomeGuest.id,pondHomePosition);
+const pikeReady=now()-2_000;
+const pikeStarted=pikeReady-PIKE_ORDER_MS;
+const pikeResident=await app.store.ensurePlayer(pikeOwner.id,pikeOwner.name);
+const pikeCarpentry=pikeResident.workshop.carpentry;
+pikeCarpentry.lessonAt=pikeCarpentry.observedAt;
+pikeCarpentry.saw={owned:true,equipped:false};
+pikeCarpentry.pine={...pikeCarpentry.pine,gathered:1,spent:1};
+pikeCarpentry.pikePine=1;
+await pool.query('update ih2.players set workshop=$2 where id=$1',[pikeOwner.id,pikeResident.workshop]);
+await app.store.savePosition(pikeOwner.id,{room:'pumpworks',position:FORGE_STOP.point});
+await app.store.ensurePlayer(pikePeer.id,pikePeer.name);
+await app.store.savePosition(pikePeer.id,{room:'square',position:{x:PUMPWORKS_DOOR.point.x+1,y:PUMPWORKS_DOOR.point.y}});
+await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+ pikeOwner.id,{...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',reported:true,cleared:true,
+ forge:{startedAt:pikeStarted-BUCKLER_ORDER_MS-FORGE_ORDER_MS,readyAt:pikeStarted-BUCKLER_ORDER_MS,phase:'packed'},
+ pikeOrder:{startedAt:pikeStarted,readyAt:pikeReady},
+ buckler:{startedAt:pikeStarted-BUCKLER_ORDER_MS,readyAt:pikeStarted,phase:'equipped'}},
+]);
 // Separate fixture-only time control; never part of accepted game/API. All data is synthetic.
 const control=createServer((req,res)=>{if(req.headers.host!=='127.0.0.1:'+controlPort||req.method!=='POST'||req.url!=='/advance-six-hours'){res.writeHead(404);res.end();return;}offset+=6*3600_000;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({fictionalClock:true,serverTime:now()}));});control.listen(controlPort,'127.0.0.1');await app.listen();console.log('Synthetic housing'+gamePort+':48kits/2planters; separate fixture clock'+controlPort+'. No protected progress or real time changed.');
 for(const signal of ['SIGINT','SIGTERM']as const)process.once(signal,()=>{control.close();void app.close().then(()=>pool.end()).then(()=>process.exit(0));});

@@ -1,5 +1,3 @@
-import {PIKE_ORDER_MS} from '../src/game/ditch-keeper-pike.ts';
-import {FORGE_STOP,PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
 import {MARKET_SHIRT_MS} from '../src/game/market-shirt.ts';
 import {createOuting} from '../src/game/outing.ts';
 import {MAUL_ORDER_MS} from '../src/game/gatekeeper-maul.ts';
@@ -43,15 +41,11 @@ const bucklerOwner={id:'buckler-reed',name:'Reed'};
 const bucklerPeer={id:'buckler-knit',name:'Knit'};
 const maulOwner={id:'maul-iron',name:'Iron'};
 const maulPeer={id:'maul-elm',name:'Elm'};
-const pondHomeowner={id:'pond-print-owner',name:'Bank Keeper'};
-const pondHomeGuest={id:'pond-print-guest',name:'Bank Guest'};
-const pikeOwner={id:'pike-point',name:'Point'};
-const pikePeer={id:'pike-ash',name:'Ash'};
 const bootsOwner={id:'mosswalk-briar',name:'Briar'};
 const bootsPeer={id:'mosswalk-pip',name:'Pipwatch'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,maulOwner,maulPeer,pikeOwner,pikePeer,pondHomeowner,pondHomeGuest,bootsOwner,bootsPeer,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,maulOwner,maulPeer,bootsOwner,bootsPeer,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -154,16 +148,6 @@ await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) v
  dialHouse.id,{...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID(),
   collectorDial:{version:1,wins:[{encounter:randomUUID(),at:lastEligibleWin,outcome:'drop'}]}},
 ]);
-const pondHome=await app.store.ensurePlayer(pondHomeowner.id,pondHomeowner.name);
-await app.store.ensurePlayer(pondHomeGuest.id,pondHomeGuest.name);
-await pool.query('update ih2.players set pond_watch=$2 where id=$1',[pondHomeowner.id,{
- version:1,recorded:['pond-reeds','pond-water','pond-bank'],
-}]);
-const pondHomePlot=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
- [pondHomeowner.id,pondHome.workshop.placements])).rows[0].id;
-const pondHomePosition={room:'home-expanded',homePlotId:pondHomePlot,position:{x:9,y:11}} as const;
-await app.store.savePosition(pondHomeowner.id,pondHomePosition);
-await app.store.savePosition(pondHomeGuest.id,pondHomePosition);
 for(const resident of wearResidents){
  await app.store.ensurePlayer(resident.id,resident.name);
  await app.store.savePosition(resident.id,{room:'pumpworks',position:{x:4.4,y:9.2}});
@@ -192,24 +176,6 @@ await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)'
  maulOwner.id,{...freshPumpworks(),revision:1,rod:'equipped',maul:'packed',satchel:'carried',reported:true,cleared:true,
  forge:{startedAt:maulStarted-FORGE_ORDER_MS,readyAt:maulStarted,phase:'packed'},
  maulOrder:{startedAt:maulStarted,readyAt:maulStarted+MAUL_ORDER_MS}},
-]);
-const pikeReady=Date.now()-2_000;
-const pikeStarted=pikeReady-PIKE_ORDER_MS;
-const pikeResident=await app.store.ensurePlayer(pikeOwner.id,pikeOwner.name);
-const pikeCarpentry=pikeResident.workshop.carpentry;
-pikeCarpentry.lessonAt=pikeCarpentry.observedAt;
-pikeCarpentry.saw={owned:true,equipped:false};
-pikeCarpentry.pine={...pikeCarpentry.pine,gathered:1,spent:1};
-pikeCarpentry.pikePine=1;
-await pool.query('update ih2.players set workshop=$2 where id=$1',[pikeOwner.id,pikeResident.workshop]);
-await app.store.savePosition(pikeOwner.id,{room:'pumpworks',position:FORGE_STOP.point});
-await app.store.ensurePlayer(pikePeer.id,pikePeer.name);
-await app.store.savePosition(pikePeer.id,{room:'square',position:{x:PUMPWORKS_DOOR.point.x+1,y:PUMPWORKS_DOOR.point.y}});
-await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
- pikeOwner.id,{...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',reported:true,cleared:true,
- forge:{startedAt:pikeStarted-BUCKLER_ORDER_MS-FORGE_ORDER_MS,readyAt:pikeStarted-BUCKLER_ORDER_MS,phase:'packed'},
- pikeOrder:{startedAt:pikeStarted,readyAt:pikeReady},
- buckler:{startedAt:pikeStarted-BUCKLER_ORDER_MS,readyAt:pikeStarted,phase:'equipped'}},
 ]);
 for(const [resident,x] of [[bootsOwner,20],[bootsPeer,21]] as const){
  await app.store.ensurePlayer(resident.id,resident.name);

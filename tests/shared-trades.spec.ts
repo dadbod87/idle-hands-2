@@ -663,7 +663,7 @@ test('The pike goes from forge collection to a two-hand fit and public outfit',a
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
- const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const url=(process.env.IH2_HOUSING_TEST_GAME_URL??'http://127.0.0.1:4231')+'/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
  const held=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornPikes);
  const errors:string[]=[];

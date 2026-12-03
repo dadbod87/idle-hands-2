@@ -83,6 +83,7 @@ const query = `select /* coherent-town-snapshot */
              and o.state @> '{"journal":[{"variant":"wind"},{"variant":"soft-bank"}]}'::jsonb)
          when 'alder-swatch' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$4)
+         when 'pond-print' then u.pond_watch @> '{"version":1,"recorded":["pond-reeds","pond-water","pond-bank"]}'::jsonb
          when 'cider-print' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$5)
          when 'notice-hanging' then exists(

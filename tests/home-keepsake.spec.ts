@@ -711,7 +711,7 @@ test('The earned dial is private until the owner displays it for the visitor',as
 });
 
 test('An earned Pond Watch print previews privately and updates an actual visiting resident',async({browser},info)=>{
- const game=(process.env.IH2_GALLERY_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day';
+ const game=(process.env.IH2_HOUSING_TEST_GAME_URL??'http://127.0.0.1:4231')+'/?town=1&sky-study=1&phase=day';
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const [owner,guest]=await Promise.all([phone.newPage(),desktop.newPage()]);

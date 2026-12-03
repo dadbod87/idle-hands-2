@@ -77,7 +77,6 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   const enemyMeter=root.querySelector<HTMLProgressElement>('.pump-enemy-meter')!;
   const [strike,brace,ward,reloadButton,ration]=root.querySelectorAll<HTMLButtonElement>('button');
   const foodClock=ration.querySelector<HTMLElement>('.pump-food-clock')!;
-  const foodFace=ration.querySelector<HTMLElement>('.pump-food-face')!;
   const foodStock=ration.querySelector<HTMLElement>('[data-food-stock]')!;
   for(const action of [strike,brace,ward,reloadButton,ration])allowSecondaryTouch(action);
   let working=false;
@@ -197,12 +196,10 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const hasOrchardSnack=!active?.oatcake&&(active?.orchardSnacks??0)>0;
     const wait=active&&hasOrchardSnack?orchardSnackRemaining(active.progress,active.serverAt):0;
     const minutes=Math.ceil(wait/60_000);
-    const foodLabel=hasOrchardSnack?'Snack ':'Eat ';
     const count=active?.oatcake?1:active?.orchardSnacks??0;
     foodClock.hidden=!wait;
     ration.toggleAttribute('data-snack-wait',wait>0);
     if(wait)say(foodClock,minutes+'m');
-    if(foodFace.firstChild!.textContent!==foodLabel)foodFace.firstChild!.textContent=foodLabel;
     foodStock.hidden=wait>0;
     say(foodStock,active?String(count):'–');
     const accessible=hasOrchardSnack?(wait?'Orchard snack ready in '+minutes+(minutes===1?' minute':' minutes'):'Eat orchard snack'):

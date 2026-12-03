@@ -933,7 +933,11 @@ test('Hedgerow Repeater forges, shoots, and reloads while walking across the pra
   await owner.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
   await own('Sprocket').tap();
   await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
-  await walk(owner,'pumpworks-forge');
+  await own('Journal').tap();
+  const patterns=owner.locator('[data-forge-patterns]');
+  await expect(patterns).toContainText('Hedgerow Repeater');
+  await expect(patterns).not.toContainText('Sluicekeeper’s Plate');
+  await patterns.getByRole('button',{name:'Walk to the forge',exact:true}).tap();
   await own('Inspect Dry-side forge').tap();
   const before=(await town()).workshop.inventory;
   await own('Make Hedgerow Repeater').tap();

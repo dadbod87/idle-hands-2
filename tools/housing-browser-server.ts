@@ -10,7 +10,7 @@ import {BUCKLER_ORDER_MS} from '../src/game/wicket-buckler.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {COMMONS_STOPS} from '../src/game/town-expansion.ts';
 import {wieldWeapon} from '../src/game/field-weapons.ts';
-import {FORGE_STOP,PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
+import {FORGE_STOP,PUMPWORKS_DOOR,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {COLLECTOR_BELL,LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
@@ -170,7 +170,7 @@ const repeaterMaker=await app.store.ensurePlayer(repeaterOwner.id,repeaterOwner.
 repeaterMaker.workshop.inventory.scrap=3;
 repeaterMaker.workshop.inventory.supplies=3;
 await pool.query('update ih2.players set workshop=$2 where id=$1',[repeaterOwner.id,repeaterMaker.workshop]);
-await app.store.savePosition(repeaterOwner.id,{room:'pumpworks',position:FORGE_STOP.point});
+await app.store.savePosition(repeaterOwner.id,{room:'pumpworks',position:PUMPWORKS_SAFE_BENCH});
 await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[repeaterOwner.id,{
  ...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',reported:true,cleared:true,
 }]);

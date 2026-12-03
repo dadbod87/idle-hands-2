@@ -7,3 +7,5 @@ Think of the three shots as an alternative to the bow’s long draw. The repeate
 The magazine is part of the private server encounter. It carries across lower rooms during the same outing and starts fresh on a new outing. No Bag ammo items, cash costs, crafting charges or reward chances attach to ordinary reloads. Weapon ownership, acquired practice and paid orders still persist in their existing records. The artwork comes from the project’s own practice study and uses the same anchored avatar layers as the other forged weapons.
 
 Review the three real practice shots and movement while loading in the browser. Compare the same foe with a bow and repeater before changing damage or speed. A player who only needs reach should still have a reason to choose the bow. Keep the exact source evidence and distinguish the disposable desktop or phone viewport from a physical device.
+
+The two expedition chests name the corresponding learned pattern in their claim feedback. Journal offers a route to the forge after a confirmed unlock and replaces that suggestion with the active order once crafting starts. A resident in Lower Pumpworks gets the route upstairs first.

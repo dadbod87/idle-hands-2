@@ -1396,6 +1396,19 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    forgeJournalStatus.setAttribute('role','status');
    order.append(title,forgeJournalStatus,button(inDepths?'Open Places':'Walk to the forge',walkToForge));
    body.append(order);
+  }else if(remote){
+   const patterns=[
+    !state.repeaterOrder&&host.repeaterPattern?.()?REPEATER_PROFILE.name:null,
+    !state.plate&&host.platePattern?.()?PLATE_NAME:null,
+   ].filter(Boolean);
+   if(patterns.length){
+    const learned=document.createElement('section');
+    learned.className='journal-ready-return';learned.dataset.forgePatterns='';
+    const title=document.createElement('h3');title.textContent='Forge patterns learned';
+    learned.append(title,paragraph(patterns.join(' · ')),
+     button(inDepths?'Find the route upstairs':'Walk to the forge',walkToForge));
+    body.append(learned);
+   }
   }
  }
 

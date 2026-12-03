@@ -29,7 +29,7 @@
     "townClockChangesProduction": false
   },
   "sourceHashes": {
-    "src/game/workshop.ts": "2c90cb8cce1a2065133ebf182f2b628fb7623289cdf4bcdeb2c4e841d69ff1c9",
+    "src/game/workshop.ts": "60fca5a825a146c1c3cb99c9be11d2825990afe3e046ae76d7290434ff330c0f",
     "src/game/town-rules.ts": "ec21ce6a1b5ed3ae0824e6e141e78080b6cf4955d1b1173fd30bdd25062d457e",
     "server/store.ts": "16d1c40f2cc40a5557760b9ecaaa04d9cfe040d91eebaa8a73a03824e3e2fffc"
   },

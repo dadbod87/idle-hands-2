@@ -3073,6 +3073,16 @@
       "modifications": "Original small offhand shield with a center badge and contrasting wood edge."
     },
     {
+      "id": "ditch-keeper-pike",
+      "path": "public/art/pumpworks/ditch-keeper-pike.svg",
+      "sha256": "add388fd2e98fb650ee6c1c794a428aba3cb22c1754ac452a1d56e619ad6967e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/ditch-keeper-pike.svg",
+      "date": "2026-12-03",
+      "modifications": "Original field pike icon and wielded outline."
+    },
+    {
       "id": "gatekeepers-maul",
       "path": "public/art/pumpworks/gatekeepers-maul.svg",
       "sha256": "e6600ee363876a9f5ed698ee5b383089b670c000cc849ed52df2883a25f83ab6",

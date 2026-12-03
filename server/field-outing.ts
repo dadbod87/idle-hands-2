@@ -27,6 +27,7 @@ const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;pla
  'repair-riveted':{id:FORGE_STOP.id,place:'forge'},'replace-riveted':{id:FORGE_STOP.id,place:'forge'},
  'start-forge':{id:FORGE_STOP.id,place:'forge'},'collect-forge':{id:FORGE_STOP.id,place:'forge'},
  'start-stamp':{id:FORGE_STOP.id,place:'forge'},'collect-stamp':{id:FORGE_STOP.id,place:'forge'},
+ 'start-pike':{id:FORGE_STOP.id,place:'forge'},'collect-pike':{id:FORGE_STOP.id,place:'forge'},
  'start-maul':{id:FORGE_STOP.id,place:'forge'},'collect-maul':{id:FORGE_STOP.id,place:'forge'},
  'start-buckler':{id:FORGE_STOP.id,place:'forge'},'collect-buckler':{id:FORGE_STOP.id,place:'forge'},
  'start-lantern':{id:FORGE_STOP.id,place:'forge'},'collect-lantern':{id:FORGE_STOP.id,place:'forge'},
@@ -189,13 +190,13 @@ export class SharedField {
     if(!result.ok)return false;
     run.impact={kind:swing.hit,point:target,until:now+FIELD_IMPACT_MS};
    }else{
-    run.message=swing.deflected?'The shell deflected it.':'Out of reach. Move in when it opens.';
+    run.message=swing.deflected?'The shell deflected it.':swing.tooClose?'Too close for the pike. Step back.':'Out of reach. Move in when it opens.';
     if(swing.deflected)run.impact={kind:'shell',point:target,until:now+FIELD_IMPACT_MS};
    }
    run.hopper=weapon==='staff'&&swing.hit==='counter'&&run.record.state.fight
     ?pushHopper(swing.motion,point):swing.motion;
   }
-  if(weapon==='rod'||weapon==='blade'||weapon==='maul')run.sweep={from:point,to,until:now+ROD_SWEEP_MS};
+  if(weapon==='rod'||weapon==='blade'||weapon==='maul'||weapon==='pike')run.sweep={from:point,to,until:now+ROD_SWEEP_MS};
   else if(weapon==='bow')run.shot={from:point,to,until:now+BOW_TRACE_MS};
   else run.pulse={from:point,to,until:now+STAFF_PULSE_MS};
   return true;

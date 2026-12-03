@@ -122,10 +122,20 @@ export class FieldStore {
      }
      if(cost){
       const state=workshop.state;
+      const pine=cost.pine??0;
+      if(pine&&(state.carpentry.pine.carried<pine||state.carpentry.pikePine)){
+       await client.query('rollback');
+       return {ok:false as const,message:'Bring one prepared Pine bundle for the shaft.'};
+      }
       if(state.inventory.scrap<cost.scrap||state.inventory.supplies<cost.supplies||
         state.revision>=1_000_000||now<state.observedAt){
        await client.query('rollback');
        return {ok:false as const,message:'Check that you have the quoted materials.'};
+      }
+      if(cost.pine){
+       state.carpentry.pine.carried-=cost.pine;
+       state.carpentry.pine.spent+=cost.pine;
+       state.carpentry.pikePine=cost.pine;
       }
       state.inventory.scrap-=cost.scrap;
       state.inventory.supplies-=cost.supplies;

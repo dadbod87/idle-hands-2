@@ -15,6 +15,7 @@ type DepthsUI={
 const openingGuidance:Partial<Record<NonNullable<LowerView['strikeCue']>,string>>={
   ready:'In reach · strike now',
   'out-of-range':'Opening · get closer',
+  'too-close':'Pike too close · step back',
   blocked:'Opening · move around',
   resetting:'Weapon resetting',
   unarmed:'Equip a field weapon',
@@ -154,7 +155,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       challenge==='won'?'Rematch won':
       challenge==='ended'?'Rematch ended':
       quietGuidance(active,area));
-    const label=active?.weapon==='bow'?'Shoot':active?.weapon==='staff'?'Cast':'Strike';
+    const label=active?.weapon==='bow'?'Shoot':active?.weapon==='staff'?'Cast':active?.weapon==='pike'?'Thrust':'Strike';
     if(strike.firstChild?.textContent!==label&&strike.firstChild)strike.firstChild.textContent=label;
     const resetting=strikeCue==='resetting';
     strike.toggleAttribute('data-weapon-resetting',resetting);

@@ -657,3 +657,54 @@ test('The Market shirt goes from a ready sewing order to a saved visible layer',
   expect(errors).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
+
+test('The pike goes from forge collection to a two-hand fit and public outfit',async({browser},info)=>{
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const own=(name:string)=>button(owner,name);
+ const held=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornPikes);
+ const errors:string[]=[];
+ try{
+  await Promise.all([owner,peer].map(async page=>{
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+   await page.goto(url);
+  }));
+  await own('Point').tap();
+  await button(peer,'Ash').click();
+  await Promise.all([owner,peer].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
+  await expect.poll(()=>held(peer)).toMatchObject({peers:[]});
+  await walk(owner,'pumpworks-forge');
+  await own('Inspect Dry-side forge').tap();
+  const collect=own('Collect Ditch-Keeper’s Pike');
+  await expect(collect).toBeEnabled();
+  await collect.tap();
+  const item=owner.locator('[data-pump-bag=pike]');
+  await expect(item).toBeVisible();
+  await expect(item).toContainText('1.4–2.95 tiles');
+  await expect(item).toContainText('Crafted at the Dry-side forge');
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await own('Review two-hand fit').tap();
+  await expect(own('Equip and pack buckler')).toBeInViewport({ratio:1});
+  await owner.screenshot({path:info.outputPath('phone-pike-fit.png')});
+  await own('Equip and pack buckler').tap();
+  await expect(owner.locator('[data-bag-gear-slot=weapon]')).toContainText('Ditch-Keeper’s Pike');
+  await expect(owner.locator('[data-bag-gear-slot=offhand]')).toContainText('Empty');
+  await expect.poll(()=>held(peer)).toMatchObject({peers:['pike-point']});
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Point’s outfit').click();
+  await expect(peer.locator('.resident-outfit')).toContainText('Ditch-Keeper’s Pike');
+  await peer.screenshot({path:info.outputPath('desktop-pike-nearby.png')});
+  await owner.reload();
+  await expect.poll(()=>held(owner)).toMatchObject({own:true});
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Ditch-Keeper’s Pike',true);
+  await own('Pack ditch-keeper’s pike').tap();
+  await expect.poll(()=>held(peer)).toMatchObject({peers:[]});
+  expect(errors).toEqual([]);
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

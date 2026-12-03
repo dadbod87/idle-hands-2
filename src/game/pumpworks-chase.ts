@@ -1,6 +1,5 @@
 import {weaponRecovery,type TrainingAllocation} from './adventurer-attributes.ts';
-import {learnedReach} from './weapon-practice.ts';
-import {FIELD_WEAPONS,STAFF_PUSH,type FieldWeapon} from './field-weapons.ts';
+import {fieldReach,FIELD_WEAPONS,STAFF_PUSH,type FieldWeapon} from './field-weapons.ts';
 import {HOPPER_FEET,PRACTICE_BELL} from './pumpworks-room.ts';
 import type {Point} from './world.ts';
 
@@ -32,7 +31,7 @@ const bounded=(p:Point):Point=>({x:clamp(p.x,HOPPER_LEASH.west,HOPPER_LEASH.east
 const mix=(a:Point,b:Point,t:number):Point=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 
 export const hopperLeash=inside;
-export const inPracticeReach=(player:Point,weapon:FieldWeapon='rod')=>distance(player,PRACTICE_BELL)<=FIELD_WEAPONS[weapon].reach;
+export const inPracticeReach=(player:Point,weapon:FieldWeapon='rod')=>fieldReach(weapon,distance(player,PRACTICE_BELL))==='ready';
 export const hopperNotices=(player:Point,hopperFeet:Point=HOPPER_FEET)=>
  inside(player)&&distance(player,hopperFeet)<=HOPPER_MOVEMENT.awareness;
 
@@ -97,12 +96,13 @@ export function swingAtHopper(state:HopperMotion,player:Point,wielding:boolean){
 export function swingFieldWeapon(state:HopperMotion,player:Point,weapon:FieldWeapon,marks=0,training?:TrainingAllocation){
  if(state.phase==='idle'||state.strikeCooldown>0||!inside(player))return null;
  const profile=FIELD_WEAPONS[weapon];
- const withinReach=distance(player,state.feet)<=profile.reach+learnedReach(marks);
+ const reach=fieldReach(weapon,distance(player,state.feet),marks);
+ const withinReach=reach==='ready';
  const deflected=withinReach&&(state.phase==='windup'||state.phase==='charge');
  const counter=withinReach&&hopperOpen(state);
  const motion={...state,counterUsed:counter||state.counterUsed,strikeCooldown:weaponRecovery(profile.cooldown,training)/1000};
  const hit=withinReach&&!deflected?(counter?'counter' as const:'strike' as const):null;
- return {motion,hit,deflected};
+ return {motion,hit,deflected,tooClose:reach==='too-close'};
 }
 export function braceForHopper(state:HopperMotion,player:Point):HopperMotion|null{
  if(state.phase==='idle'||state.braceCooldown>0||!inside(player))return null;

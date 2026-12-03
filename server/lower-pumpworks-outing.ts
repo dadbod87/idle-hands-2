@@ -139,7 +139,10 @@ export class LowerWorksOuting {
     const damage=resolveLowerStrike(room,enemy,feet,weapon,outing.marks);
     if(enemy.id==='collector'&&(enemy.phase!=='opening'||outing.counterUsed))
       return {ok:false,message:'The Collector’s shell is closed. Wait for its next opening.'};
-    if(!damage)return {ok:false,message:'Out of reach. Let it get closer.'};
+    if(!damage){
+      const contact=lowerStrikeContact(room,enemy,feet,weapon,outing.marks);
+      return {ok:false,message:contact==='too-close'?'Too close for the pike. Step back.':contact==='blocked'?'Something blocks the attack.':'Out of reach. Let it get closer.'};
+    }
     const action=enemy.phase==='opening'?'counter':'strike';
     const earned=lowerContactPractice(outing.fightPractice,action);
     if(damage>=enemy.health){

@@ -4,9 +4,9 @@ import {SNACK_CAP} from './orchard.ts';
 import {armorConditionSchema} from './armor-condition.ts';
 import {MAX_FIELD_HEALTH,MAX_FIELD_MANA} from './adventurer-attributes.ts';
 import {FIELD_HEALTH} from './pumpworks.ts';
-import {FIELD_WEAPON_IDS, FIELD_WEAPONS, BOW_STILL_RADIUS} from './field-weapons.ts';
+import {FIELD_WEAPON_IDS, fieldReach, FIELD_WEAPONS, BOW_STILL_RADIUS} from './field-weapons.ts';
 import {LOWER_ROOMS, lowerMarker, LOWER_WORLDS, type LowerRoom} from './lower-pumpworks-room.ts';
-import {learnedCounter, learnedReach} from './weapon-practice.ts';
+import {learnedCounter} from './weapon-practice.ts';
 import {clearSegment, type Point} from './world.ts';
 
 const point=z.object({x:z.number().finite(),y:z.number().finite()}).strict();
@@ -142,7 +142,7 @@ export const lowerViewSchema=z.object({
     health:z.number().int().min(1).max(COLLECTOR_HEALTH),maxHealth:z.number().int().min(1).max(COLLECTOR_HEALTH),
     until:z.number().int().nonnegative(),warning:warning.nullable(),
   }).strict().nullable(),
-  strikeCue:z.enum(['ready','out-of-range','blocked','closed','resetting','unarmed']).optional(),
+  strikeCue:z.enum(['ready','out-of-range','too-close','blocked','closed','resetting','unarmed']).optional(),
   collectorCounterUsed:z.boolean(),
   collectorChallenge:z.object({
     token:z.uuid(),status:z.enum(['available','armed','fighting','won','ended']),salvagePending:z.literal(true).optional(),
@@ -209,7 +209,8 @@ export function advanceLowerEnemy(enemy:LowerEnemy,feet:Point,now:number,dt:numb
 }
 
 export function lowerStrikeContact(room:LowerRoom,enemy:LowerEnemy,feet:Point,weapon:NonNullable<LowerView['weapon']>,marks:number){
-  if(distance(feet,enemy.position)>FIELD_WEAPONS[weapon].reach+learnedReach(marks))return 'out-of-range';
+  const reach=fieldReach(weapon,distance(feet,enemy.position),marks);
+  if(reach!=='ready')return reach;
   return clearSegment(room,feet,enemy.position,LOWER_WORLDS[room])?'ready':'blocked';
 }
 

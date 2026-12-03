@@ -28,9 +28,9 @@
     }
   },
   "currentRefactors": {
-    "src/game/workshop.ts": "2c90cb8cce1a2065133ebf182f2b628fb7623289cdf4bcdeb2c4e841d69ff1c9",
+    "src/game/workshop.ts": "60fca5a825a146c1c3cb99c9be11d2825990afe3e046ae76d7290434ff330c0f",
     "src/game/garden.ts": "7ba870682d15f40ef83f21302a25fc736e2a19a5f6b73b2e8cca20cbfe6ca5da",
-    "src/game/carpentry.ts": "dae57e83e43399aa775102b7a992b41ecdf1a67abb00e3e08cbff8cc9789eaa8",
+    "src/game/carpentry.ts": "46bc05dc0c4b6d568862a61932402f1fb16945517aeec28fa18d1d7c6ec05472",
     "src/game/commission.ts": "6dcbd71b803cdb04715ca8a238fbe46993692165835d17ebb56526baccac5044"
   },
   "method": "Same original099six snapshots; current107four factories independently fingerprinted. Executable rule bodies compared against actual pre-refactor source; strict live default schemas unchanged. The current workshop adds an opt-in furnishing recipe. The historical workshop body stays verified from its archived source and the active reducer uses old-command golden histories and furnishing regression coverage. The trellis adds a recipe-specific material debit and an optional pine counter. Ordinary recipes and archived snapshots retain their inputs.",

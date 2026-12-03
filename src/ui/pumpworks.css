@@ -278,3 +278,5 @@
 }
 
 .bag-slots .bag-slot[data-pump-bag=lantern][hidden] { display:none; }
+
+.forge-pike > :nth-child(n+4) { grid-column:1/-1; }

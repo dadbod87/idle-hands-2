@@ -5,7 +5,7 @@ export const MAX_WEAPON_RANK=WEAPON_RANK_MARKS.length-1;
 export const PUMPWORKS_TRAINING_RANK=4;
 export const LOWER_FIRST_CLEAR_PRACTICE_CAP=8;
 export const PUMPWORKS_TRAINING_MARKS=WEAPON_RANK_MARKS[PUMPWORKS_TRAINING_RANK];
-export const WEAPON_SKILL_NAMES={rod:'Rodwork',bow:'Archery',staff:'Staffcraft',blade:'Bladework',maul:'Maulwork'} as const;
+export const WEAPON_SKILL_NAMES={rod:'Rodwork',bow:'Archery',staff:'Staffcraft',blade:'Bladework',maul:'Maulwork',pike:'Pikework'} as const;
 
 export function weaponRank(marks:number){
  let rank=0;

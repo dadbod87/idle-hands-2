@@ -894,10 +894,11 @@ test('A stale wake request cannot change another resident in a bed at the same r
  }finally{await app.close();await pool.end();}
 });
 
-test('Buckler and maul are paid once and retain both held and packed items after a fresh read',
+test('Buckler, maul and pike are paid once and retain held and packed gear after a fresh read',
  {skip:!target,timeout:15000},async()=>{
  const pool=database(target),id='field-buckler-wren',name='Wren';
  const {BUCKLER_COST,BUCKLER_ORDER_MS}=await import('../src/game/wicket-buckler.ts');
+ const {PIKE_COST,PIKE_ORDER_MS}=await import('../src/game/ditch-keeper-pike.ts');
  const {MAUL_COST,MAUL_ORDER_MS}=await import('../src/game/gatekeeper-maul.ts');
  let now=Date.UTC(2026,11,2,23),transportAt=0;
  const store=new TownStore(pool,{now:()=>now});
@@ -930,6 +931,7 @@ test('Buckler and maul are paid once and retain both held and packed items after
   assert.equal((await field(start)).ok,true);
   assert.equal((await field(start)).replayed,true);
   assert.equal((await field(request(2,'start-maul'))).ok,false);
+  assert.equal((await field(request(2,'start-pike'))).ok,false);
   assert.deepEqual((await store.snapshot(id)).workshop.inventory,
    {scrap:6-BUCKLER_COST.scrap,timber:0,supplies:4-BUCKLER_COST.supplies});
   assert.equal((await field(request(2,'collect-buckler'))).ok,false);
@@ -956,10 +958,32 @@ test('Buckler and maul are paid once and retain both held and packed items after
   assert.equal((await field(request(6,'collect-maul'))).view.state.maul,'packed');
   assert.equal((await field(request(7,'equip-maul'))).view.state.maul,'equipped');
   assert.equal((await field(request(8,'equip-buckler'))).ok,false);
-  const {FieldStore}=await import('../server/field-store.ts');
+  const beforePike=(await store.snapshot(id)).workshop;
+  assert.match((await field(request(8,'start-pike'))).message,/prepared Pine/);
+  assert.deepEqual((await store.snapshot(id)).workshop.inventory,beforePike.inventory);
+  // An isolated previously harvested Pine bundle with a balanced gathering ledger.
+  beforePike.carpentry.lessonAt=beforePike.carpentry.observedAt;
+  beforePike.carpentry.saw={owned:true,equipped:false};
+  beforePike.carpentry.pine={...beforePike.carpentry.pine,carried:1,gathered:1};
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[id,beforePike]);
+  const pike=request(8,'start-pike');
+  assert.equal((await field(pike)).view.state.pikeOrder.readyAt,now+PIKE_ORDER_MS);
+  assert.equal((await field(pike)).replayed,true);
+  const paid=(await store.snapshot(id)).workshop;
+  assert.equal(paid.inventory.scrap,beforePike.inventory.scrap-PIKE_COST.scrap);
+  assert.equal(paid.inventory.supplies,beforePike.inventory.supplies-PIKE_COST.supplies);
+  assert.equal(paid.carpentry.pine.carried,0);
+  assert.equal(paid.carpentry.pine.spent,PIKE_COST.pine);
+  assert.equal(paid.carpentry.pikePine,PIKE_COST.pine);
+  assert.equal((await field(request(9,'start-stamp'))).ok,false);
+  assert.equal((await field(request(9,'collect-pike'))).ok,false);
+  now+=PIKE_ORDER_MS;
+  assert.equal((await field(request(9,'collect-pike'))).view.state.pike,'packed');
+  assert.equal((await field(request(10,'equip-pike'))).view.state.pike,'equipped');
   const stored=(await new FieldStore(pool).read(id)).state;
   assert.equal(stored.bow,'packed');
-  assert.equal(stored.maul,'equipped');
+  assert.equal(stored.maul,'packed');
+  assert.equal(stored.pike,'equipped');
   assert.equal(stored.buckler?.phase,'packed');
   assert.equal(stored.rod,'packed');
  }finally{

@@ -530,6 +530,9 @@ export class LowerWorksArt {
         }else if(impact.weapon==='staff'){
           cue.lineStyle(12,0x88ccc1,.45).lineBetween(startX,startY,x,y);
           cue.lineStyle(2,0xd8f9e4,1).lineBetween(startX,startY,x,y).strokeCircle(x,y,15);
+        }else if(impact.weapon==='pike'){
+          cue.lineStyle(7,0x314642,1).lineBetween(startX,startY,x,y);
+          cue.lineStyle(2,0xc9ebe5,1).lineBetween(startX,startY,x,y);
         }else{
           const reach=Math.max(11,Math.hypot(dx,dy));
           cue.lineStyle(3,impact.weapon==='blade'?0xf3f4df:0xffdc86,1).beginPath()

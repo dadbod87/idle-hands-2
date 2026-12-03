@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {PIKE_ORDER_MS,PIKE_PROFILE} from '../src/game/ditch-keeper-pike.ts';
+import {BUCKLER_ORDER_MS,startBuckler} from '../src/game/wicket-buckler.ts';
+import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
+import {fieldReach} from '../src/game/field-weapons.ts';
+import {applyPumpworks,freshPumpworks,pendingForgeWork,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace} from '../src/game/pumpworks.ts';
+import {freshHopper,swingFieldWeapon} from '../src/game/pumpworks-chase.ts';
+import {LOWER_ENEMIES,lowerStrikeContact,resolveLowerStrike,type LowerEnemy} from '../src/game/lower-pumpworks.ts';
+
+test('the pike needs a step back in both Pumpworks encounter engines',()=>{
+ const {room,origin}=LOWER_ENEMIES.crawler;
+ const enemy:LowerEnemy={id:'crawler',position:origin,phase:'opening',health:8,maxHealth:8,until:1000,warning:null};
+ const at=(distance:number)=>({x:origin.x-distance,y:origin.y});
+ assert.equal(fieldReach('pike',PIKE_PROFILE.minimumReach),'ready');
+ assert.equal(fieldReach('pike',PIKE_PROFILE.reach+.1,22),'ready');
+ assert.equal(fieldReach('pike',1.25,405),'too-close');
+ assert.equal(lowerStrikeContact(room,enemy,at(.75),'pike',0),'too-close');
+ assert.equal(resolveLowerStrike(room,enemy,at(2),'pike',0),3);
+ assert.equal(resolveLowerStrike(room,enemy,at(2),'blade',0),0);
+ assert.equal(resolveLowerStrike(room,enemy,at(3.2),'pike',0),0);
+ const hopper={...freshHopper(),phase:'recover' as const};
+ const point=(gap:number)=>({x:hopper.feet.x-gap,y:hopper.feet.y});
+ assert.equal(swingFieldWeapon(hopper,point(.7),'pike')?.tooClose,true);
+ assert.equal(swingFieldWeapon(hopper,point(2.4),'pike')?.hit,'counter');
+ assert.equal(swingFieldWeapon(hopper,point(3.2),'pike')?.hit,null);
+});
+
+test('the pike shares the forge and rejects an unearned or incompatible fit',()=>{
+ const now=FORGE_ORDER_MS*3;
+ let state=freshPumpworks();
+ const action=(name:PumpworksAction,at:number,place:PumpworksPlace,success=true)=>{
+  const result=applyPumpworks(state,name,place,at,{connected:true});
+  assert.equal(result.ok,success,result.message);
+  if(result.ok)state=pumpworksRecordSchema.parse(result.state);
+ };
+ action('issue',0,'locker');
+ action('start-forge',0,'forge');
+ action('collect-forge',FORGE_ORDER_MS,'forge');
+ action('start-pike',now,'forge',false);
+ state={...state,cleared:true,reported:true};
+ action('equip-pike',now,'elsewhere',false);
+ action('start-pike',now,'forge');
+ assert.deepEqual(pendingForgeWork(state),{item:'pike',readyAt:now+PIKE_ORDER_MS});
+ action('start-maul',now,'forge',false);
+ action('start-stamp',now,'forge',false);
+ action('collect-pike',now+PIKE_ORDER_MS-1,'forge',false);
+ action('collect-pike',now+PIKE_ORDER_MS,'elsewhere',false);
+ action('collect-pike',now+PIKE_ORDER_MS,'forge');
+ const buckler=startBuckler(now-BUCKLER_ORDER_MS)!;
+ state={...state,buckler:{...buckler,phase:'equipped'}};
+ action('equip-pike',now+PIKE_ORDER_MS,'elsewhere',false);
+ action('fit-pike',now+PIKE_ORDER_MS,'elsewhere');
+ assert.equal(state.pike,'equipped');
+ assert.equal(state.buckler?.phase,'packed');
+ assert.equal(state.rod,'packed');
+ action('equip',now+PIKE_ORDER_MS,'elsewhere');
+ assert.equal(state.pike,'packed');
+ assert.equal(state.rod,'equipped');
+});

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<title>Ditch-Keeper’s Pike</title>
+<path d="m8 56 42-44 4 4-42 44Z" fill="#9c744c" stroke="#353d35" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="m15 53 31-33" fill="none" stroke="#d7af75" stroke-width="1.8" stroke-linecap="round"/>
+<path d="m21 42 5 5m-2-8 5 5m-2-8 5 5" stroke="#4f5945" stroke-width="2.3" stroke-linecap="round"/>
+<path d="m43 15 17-12-6 20-6-2-4 2Z" fill="#a1babe" stroke="#304242" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="m48 20 11-15-5 15Z" fill="#5c888b"/>
+<path d="m43 22 6 6" stroke="#b49655" stroke-width="3" stroke-linecap="round"/>
+</svg>

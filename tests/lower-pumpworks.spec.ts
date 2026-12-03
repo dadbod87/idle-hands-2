@@ -589,10 +589,11 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
   }finally{releaseField!();await context.close();}
 });
 
-test('Bow and staff register distinct visible ranged hits in the lower works',async({browser,baseURL},info)=>{
+test('Bow, staff and pike register distinct visible hits in the lower works',async({browser,baseURL},info)=>{
   for(const {resident,weapon,action,touch} of [
     {resident:'Fir',weapon:'bow',action:'Shoot',touch:false},
     {resident:'Hemlock',weapon:'staff',action:'Cast',touch:true},
+    {resident:'Elder',weapon:'pike',action:'Thrust',touch:true},
   ]){
     const context=await browser.newContext({viewport:touch?{width:390,height:844}:{width:1440,height:900},hasTouch:touch});
     const page=await context.newPage();
@@ -631,7 +632,7 @@ test('Bow and staff register distinct visible ranged hits in the lower works',as
       await expect.poll(impact,{intervals:[25]}).toMatchObject({kind:'strike',weapon});
       await page.screenshot({path:info.outputPath('archive-'+weapon+'-hit.png')});
       if(weapon==='bow')await expect(page.locator('#feedback')).toContainText('Counter landed');
-      await expect.poll(async()=>(await view(page))?.enemy?.health).toBe(weapon==='bow'?5:6);
+      await expect.poll(async()=>(await view(page))?.enemy?.health).toBe(weapon==='staff'?6:5);
       expect(errors).toEqual([]);
     }finally{await context.close();}
   }

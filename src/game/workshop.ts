@@ -79,7 +79,7 @@ export function refineWorkshopLedger(s:WorkshopLedgerInput,ctx:z.RefinementCtx,r
 }
 const stateSchema=workshopBaseSchema.superRefine((state,ctx)=>{
   refineWorkshopLedger(state,ctx);
-  if(state.carpentry.trellisPine!==undefined)ctx.addIssue({code:'custom',message:'Trellis pine requires the current workshop save.'});
+  if(state.carpentry.trellisPine!==undefined||state.carpentry.pikePine!==undefined)ctx.addIssue({code:'custom',message:'This pine project requires the current workshop save.'});
 });
 export const isCurrentWorkshop=(value:unknown):value is WorkshopState=>stateSchema.safeParse(value).success;
 export type WorkshopState = z.infer<typeof stateSchema>;

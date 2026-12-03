@@ -1,4 +1,5 @@
 import {JERKIN_ART,JERKIN_NAME,JERKIN_COST,JERKIN_MEND_COST,JERKIN_ORDER_MS,isJerkinAction,nextJerkinMend,jerkinCanReplace} from '../game/hedgehide-jerkin.ts';
+import {PIKE_COST,PIKE_ORDER_MS,PIKE_PROFILE} from '../game/ditch-keeper-pike.ts';
 import {MAUL_COST,MAUL_ORDER_MS,MAUL_PROFILE} from '../game/gatekeeper-maul.ts';
 import {BUCKLER_ART,BUCKLER_COST,BUCKLER_NAME,BUCKLER_ORDER_MS} from '../game/wicket-buckler.ts';
 import {showEquippedGear} from './bag-equipment-tray.ts';
@@ -12,7 +13,7 @@ import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type FieldArmor,type VestFinish} from '../game/field-appearance.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
-import {isTwoHandFit,twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
+import {fieldReach,isFieldWeapon,isTwoHandFit,twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
  fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
  type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
@@ -26,6 +27,8 @@ import {allowSecondaryTouch} from './secondary-touch.ts';
 import './pumpworks.css';
 
 const EQUIPMENT={
+ pike:{name:PIKE_PROFILE.name,art:PIKE_PROFILE.art,
+  description:'Two hands · A thrust that works best from a step back.',equip:'equip-pike',pack:'pack-pike'},
  jerkin:{name:JERKIN_NAME,art:JERKIN_ART,description:'1 Armor · Light wear on glancing hits.',equip:'equip-jerkin',pack:'pack-jerkin'},
  maul:{name:MAUL_PROFILE.name,art:MAUL_PROFILE.art,
   description:'Two hands · A strong counter with a long recovery.',equip:'equip-maul',pack:'pack-maul'},
@@ -89,7 +92,7 @@ function meter(label:string,value:number,max:number){
 type RemoteField={
  view:()=>SharedFieldView|null; now:()=>number;
  ready:()=>boolean; beforeInput:()=>Promise<void>;
- materials:()=>{scrap:number;supplies:number}; downstairs:()=>boolean;
+ materials:()=>{scrap:number;supplies:number;pine:number}; downstairs:()=>boolean;
  send:(input:SharedFieldInput)=>Promise<SharedFieldReply>;
 };
 export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setItem'>,remote?:RemoteField){
@@ -472,8 +475,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const text=state?.cleared?'Cleared':hopper.phase==='windup'?(hopper.pattern==='splash'?'Splash coming':'Lunge coming'):
    hopper.phase==='charge'?(hopper.pattern==='splash'?'Splashing':'Lunging'):
    hopper.phase==='recover'?(hopperOpen(hopper)?'Open to strike':'Recovering'):hopper.phase==='chase'?'Chasing':'Cross the bridge';
+  const pikeContact=weapon==='pike'&&state?.fight&&hopperOpen(hopper)?
+   fieldReach(weapon,Math.hypot(position.x-hopper.feet.x,position.y-hopper.feet.y),state.weaponPractice?.pike):null;
   const status=unavailable?'Confirming field':hopper.phase==='windup'||hopper.phase==='charge'?text:
-   draw?'Drawing bow':practice?(weapon==='bow'?'Try a shot':weapon==='staff'?'Try a pulse':'Try a swing'):hopper.guard>0?'Braced':text;
+   draw?'Drawing bow':practice?(weapon==='bow'?'Try a shot':weapon==='staff'?'Try a pulse':weapon==='pike'?'Try a thrust':'Try a swing'):hopper.guard>0?'Braced':pikeContact==='too-close'?'Pike too close · step back':
+   pikeContact==='ready'?'In reach · thrust now':pikeContact==='out-of-range'?'Opening · get closer':text;
   const enemyHealth=hopper.phase!=='idle'?state?.fight?.health:null;
   const key=[status,weapon,strikeDisabled,braceDisabled,eatDisabled,hopper.phase,enemyHealth].join(':');
   if(renderedControls===key)return;
@@ -483,7 +489,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(enemyHealth!=null)enemyMeter.value=enemyHealth;
   host.controls.dataset.phase=hopper.phase;
   host.controls.dataset.pattern=hopper.pattern;
-  const attackLabel=weapon==='bow'?'Shoot':weapon==='staff'?'Pulse':'Strike';
+  const attackLabel=weapon==='bow'?'Shoot':weapon==='staff'?'Pulse':weapon==='pike'?'Thrust':'Strike';
   strikeButton.firstChild!.textContent=attackLabel;
   strikeButton.setAttribute('aria-label',attackLabel);
   strikeButton.disabled=strikeDisabled;
@@ -645,7 +651,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       else if(canReplaceArmor(condition))add('Replace vest · '+ARMOR_MATERIAL_COST.replacement.scrap+' Scrap + '+ARMOR_MATERIAL_COST.replacement.supplies+' supply','replace-riveted');
       else if(condition.ceiling===40)panel.append(paragraph('Final service life. Replace it after it breaks.'));
      }
-     if(!state.stamp&&state.buckler?.phase!=='working'&&(!state.maulOrder||!!state.maul)){
+     if(!state.stamp&&!pendingForgeWork(state)){
       panel.append(paragraph('Brass plate finish · One supplied plate · '+FINISHING_MS/60000+' minutes'));
       add('Start brass plate','start-stamp');
      }else if(state.stamp?.collectedAt===null){
@@ -673,7 +679,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        const heading=document.createElement('h3');heading.textContent=LANTERN_NAME;
        card.append(image,heading,paragraph('Lights the floor around you in the Pumpworks. Clips to the belt.'));
        panel.append(card);
-       if(!state.lantern&&state.buckler?.phase!=='working'&&(!state.maulOrder||!!state.maul)){
+       if(!state.lantern&&!pendingForgeWork(state)){
         const {scrap,supplies}=remote.materials(),cost=LANTERN_MATERIALS;
         const enough=scrap>=cost.scrap&&supplies>=cost.supplies;
         card.append(paragraph(cost.scrap+' Scrap + '+cost.supplies+' supply · '+LANTERN_MS/60_000+' min'));
@@ -753,6 +759,37 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        tick();
       }else card.append(paragraph(state.maul==='equipped'?'Equipped in both hands.':'Packed in Bag → Gear.'));
      }
+     if(remote&&state.reported){
+      const card=document.createElement('section');
+      card.className='forge-profile forge-pike';
+      const image=document.createElement('img');image.src=PIKE_PROFILE.art;image.alt='';image.width=64;image.height=64;
+      const heading=document.createElement('h3');heading.textContent=PIKE_PROFILE.name;
+      card.append(image,heading,paragraph('Two hands · Thrust from a step back.'));
+      panel.append(card);
+      if(!state.pikeOrder){
+       const {scrap,supplies,pine}=remote.materials();
+       card.append(paragraph('1 Scrap + 1 Supply + 1 Pine bundle · '+PIKE_ORDER_MS/60_000+' min'));
+       if(pendingForgeWork(state))card.append(paragraph('Collect your current forge work first.'));
+       else{
+        const start=add('Make Ditch-Keeper’s Pike','start-pike');
+        card.append(start);
+        start.disabled=scrap<PIKE_COST.scrap||supplies<PIKE_COST.supplies||pine<PIKE_COST.pine;
+        if(start.disabled)card.append(paragraph('In your bag · '+scrap+' Scrap, '+supplies+' Supplies, '+pine+' Pine.'));
+       }
+      }else if(!state.pike){
+       const order=state.pikeOrder;
+       const status=paragraph('');status.setAttribute('role','timer');card.append(status);
+       const collect=add('Collect Ditch-Keeper’s Pike','collect-pike');card.append(collect);
+       const tick=()=>{
+        if(!present()||!status.isConnected)return;
+        const left=order.readyAt-wallNow();
+        status.textContent=left<=0?'Pike ready.':'Pike ready in '+shortCountdown(left);
+        collect.disabled=busy||left>0||!remote.ready();
+        if(left>0)forgeTimer=window.setTimeout(tick,Math.min(1000,left));
+       };
+       tick();
+      }else card.append(button('Open Gear · Ditch-Keeper’s Pike',()=>host.equipment('pike')));
+     }
      panel.append(button('Open Bag',host.equipment));
     }
    }else if(place==='bench'||place==='bed'){
@@ -785,6 +822,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    for(const control of panel.querySelectorAll('button'))control.disabled=true;
    note=await change(action,place,present,shownRaw);
    if(present()){
+    if(action==='collect-pike'&&current()?.pike==='packed'){
+     host.equipment('pike');
+     return;
+    }
     render();
     if(note)panel.querySelector<HTMLElement>('[role=status]')?.focus({preventScroll:true});
    }
@@ -803,8 +844,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   let shownRaw=token();
   const repaints:((message?:string)=>void)[]=[];
   const receiptUpdates:(()=>void)[]=[];
-  const available=(['rod','bow','staff','blade','maul','vest','riveted','jerkin'] as const)
-   .filter(item=>item==='jerkin'?!!state.jerkin&&state.jerkin.phase!=='working':item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'?!!state.maul:state[item]!=='unissued');
+  const available=(['rod','bow','staff','blade','maul','pike','vest','riveted','jerkin'] as const)
+   .filter(item=>item==='jerkin'?!!state.jerkin&&state.jerkin.phase!=='working':item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'||item==='pike'?!!state[item]:state[item]!=='unissued');
   const cards=available.map(item=>{
    const profile=EQUIPMENT[item],name=profile.name.toLowerCase();
    const equipped=(live:typeof state)=>item==='jerkin'?live.jerkin?.phase==='equipped':item==='riveted'?live.forge?.phase==='equipped':live[item]==='equipped';
@@ -837,7 +878,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    control.className='bag-equip-action';
    control.dataset.bagEquipToggle='';
    card.append(artwork,title,detail,control,status,conditionDetail,...(item==='vest'?[]:[skill]));
-   const twoHand=remote&&(item==='bow'||item==='staff'||item==='maul')?item:null;
+   const twoHand=remote&&isFieldWeapon(item)&&twoHandedWeapon(item)?item:null;
    let reviewedFit:{revision:string;owner:string}|null=null;
    const review=twoHand?document.createElement('div'):null;
    const confirm=twoHand?button('Equip',()=>void applyFit()):null;
@@ -889,7 +930,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      for(const [label,value] of [
       ['Damage',String(weapon.damage)],
       ['Counter damage',String(weapon.counter+learnedCounter(marks))],
-      ['Reach',attackUnits.format(weapon.reach+learnedReach(marks))+' tiles'],
+      ['Reach',(item==='pike'?attackUnits.format(PIKE_PROFILE.minimumReach)+'–':'')+attackUnits.format(weapon.reach+learnedReach(marks))+' tiles'],
       ['Attack recovery',attackUnits.format(weaponRecovery(weapon.cooldown,live.training)/1000)+' s'],
      ]){
       const row=document.createElement('div');
@@ -1221,7 +1262,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const pending=pendingForgeWork(state);
   if(pending){
    const order=document.createElement('section');order.className='journal-ready-return';order.dataset.forgeJournal='';
-   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:LANTERN_NAME;
+   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:pending.item==='pike'?PIKE_PROFILE.name:LANTERN_NAME;
    forgeJournalStatus=paragraph(wallNow()>=pending.readyAt?'Ready to collect.':'At the forge.');
    forgeJournalStatus.setAttribute('role','status');
    order.append(title,forgeJournalStatus,button(inDepths?'Open Places':'Walk to the forge',walkToForge));

@@ -1,5 +1,6 @@
 import {shirtLayerKey,shirtSheet,validMarketShirtDye,type MarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_SHEET} from '../game/mosswalk-boots.ts';
+import {PIKE_PROFILE} from '../game/ditch-keeper-pike.ts';
 import {MAUL_PROFILE} from '../game/gatekeeper-maul.ts';
 import {BUCKLER_ART} from '../game/wicket-buckler.ts';
 import {validCapeColor,type CapeColor} from '../game/rain-cape.ts';
@@ -243,7 +244,7 @@ export class WorldScene extends Phaser.Scene {
   private gestureOffset=0;
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:MarketShirtDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
-  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image}>();
+  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
   nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
@@ -785,6 +786,7 @@ export class WorldScene extends Phaser.Scene {
   private localRainCape?:CapeLayers;
   private localBuckler?:Phaser.GameObjects.Image;
   private localMaul?:Phaser.GameObjects.Image;
+  private localPike?:Phaser.GameObjects.Image;
   sharedKerchief:FieldKerchief='none';
   sharedKerchiefTie:KerchiefTie='knot';
   sharedKerchiefGoldEdge=false;
@@ -900,24 +902,26 @@ export class WorldScene extends Phaser.Scene {
     if(!image.visible)image.setVisible(true);
     return image;
   }
-  private paintMaul(previous:Phaser.GameObjects.Image|undefined,worn:boolean,facing:Facing,x:number,y:number,swing:number){
+  private paintForgedWeapon(previous:Phaser.GameObjects.Image|undefined,worn:boolean,facing:Facing,x:number,y:number,swing:number,weapon:'maul'|'pike'){
     if(!worn){if(previous?.visible)previous.setVisible(false);return previous;}
-    const key='gatekeepers-maul';
+    const key=weapon==='maul'?'gatekeepers-maul':'ditch-keeper-pike';
     if(!this.textures.exists(key)){
       if(!this.activityLoading.has(key)){
         this.activityLoading.add(key);
-        this.load.svg(key,MAUL_PROFILE.art);
+        this.load.svg(key,weapon==='maul'?MAUL_PROFILE.art:PIKE_PROFILE.art);
         if(!this.load.isLoading())this.load.start();
       }
       return previous;
     }
     const hand=facing==='west'?-1:1;
-    const image=previous??this.add.image(x,y,key).setOrigin(.29,.72).setScale(.64);
-    const mx=x+hand*5,my=y-20,depth=y+(facing==='north'?-.09:.79);
+    const pike=weapon==='pike';
+    const image=previous??this.add.image(x,y,key).setOrigin(.29,.72).setScale(pike ? .84 : .64);
+    const mx=x+hand*(5+(pike?swing*12:0)),my=y-20,depth=y+(facing==='north'?-.09:.79);
+    const rotation=hand*(pike?swing*.45:swing);
     if(image.x!==mx||image.y!==my)image.setPosition(mx,my);
     if(image.depth!==depth)image.setDepth(depth);
     if(image.flipX!==(hand<0))image.setFlipX(hand<0);
-    if(image.rotation!==hand*swing)image.setRotation(hand*swing);
+    if(image.rotation!==rotation)image.setRotation(rotation);
     if(!image.visible)image.setVisible(true);
     return image;
   }
@@ -986,6 +990,13 @@ export class WorldScene extends Phaser.Scene {
     this.fieldBow?.setVisible(state?.bow==='equipped');
     this.fieldStaff?.setVisible(state?.staff==='equipped');
     this.fieldBlade?.setVisible(state?.blade==='equipped').setRotation(!reduced&&sweep?handedness*(sweepProgress*1.4-.5):0);
+    if(sweep&&state?.pike==='equipped'){
+      const fromX=(sweep.from.x+.5)*TILE,fromY=(sweep.from.y+.5)*TILE-18;
+      const tipX=(sweep.to.x+.5)*TILE,tipY=(sweep.to.y+.5)*TILE-18;
+      const alpha=reduced?1:Math.max(.2,1-sweepProgress);
+      ink.lineStyle(6,0x314642,alpha).lineBetween(fromX,fromY,tipX,tipY);
+      ink.lineStyle(2,0xc9ebe5,alpha).lineBetween(fromX,fromY,tipX,tipY);
+    }
     const draw=encounter?.draw;
     if(draw){
       const px=(draw.from.x+.5)*TILE,py=(draw.from.y+.5)*TILE-45;
@@ -1215,7 +1226,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
-    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;
+    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.furnitureOccluders=[];
@@ -1825,6 +1836,7 @@ export class WorldScene extends Phaser.Scene {
       peers:[...this.residentViews].flatMap(([id,view])=>view.boots?.visible?[{id,frame:view.boots.frame.name}]:[])},
     wornShirts:{own:this.shirtLayer?.visible?this.shirtLayer.frame.name:null,
       peers:[...this.residentViews].flatMap(([id,view])=>view.shirt?.visible?[{id,frame:view.shirt.frame.name}]:[])},
+    wornPikes:{own:this.localPike?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pike?.visible?[id]:[])},
     wornMauls:{own:this.localMaul?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.maul?.visible?[id]:[])},
     wornBucklers:{own:this.localBuckler?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.buckler?.visible?[id]:[])},
     wornCapes:{own:this.localRainCape?.shoulder.visible?this.localRainCape.shoulder.texture.key:null,
@@ -1975,7 +1987,11 @@ export class WorldScene extends Phaser.Scene {
     const upperSweep=this.room==='pumpworks'?this.pumpworksEncounter?.().sweep:null;
     const sweeping=maulImpact&&'weapon'in maulImpact&&maulImpact.weapon==='maul';
     const maulAngle=this.reducedMotion.matches?0:sweeping?.95:upperSweep?1.05*(1-Math.max(0,upperSweep.until-performance.now())/ROD_SWEEP_MS):0;
-    this.localMaul=this.paintMaul(this.localMaul,!this.resting&&!actionFacing&&practiceGear?.maul==='equipped',armorFacing,x,y,maulAngle);
+    const readyToCarry=!this.resting&&!actionFacing;
+    this.localMaul=this.paintForgedWeapon(this.localMaul,readyToCarry&&practiceGear?.maul==='equipped',armorFacing,x,y,maulAngle,'maul');
+    const thrust=maulImpact&&'weapon' in maulImpact&&maulImpact.weapon==='pike';
+    const pikeMotion=this.reducedMotion.matches?0:thrust ? .85 : upperSweep?Math.max(0,(upperSweep.until-performance.now())/ROD_SWEEP_MS):0;
+    this.localPike=this.paintForgedWeapon(this.localPike,readyToCarry&&practiceGear?.pike==='equipped',armorFacing,x,y,pikeMotion,'pike');
     if(practiceGear){
       this.fieldKerchief=this.drawKerchief(this.fieldKerchief,this.resting?'none':practiceGear.kerchief,this.facing,x,y,rig,this.frame,practiceGear.kerchiefTie);
     }
@@ -2017,7 +2033,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const nearPeers=new Set(peers.map(peer=>peer.id));
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
-      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.boots?.destroy();view.shirt?.destroy();this.residentViews.delete(id);
+      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.boots?.destroy();view.shirt?.destroy();this.residentViews.delete(id);
     }
     const waveNow=this.waveTime();
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
@@ -2056,7 +2072,8 @@ export class WorldScene extends Phaser.Scene {
       view.cape=this.drawRainCape(view.cape,validCapeColor(peer.rainCape)?peer.rainCape:undefined,
         view.motion.facing,px,py,peer.id,frame%7);
       view.buckler=this.paintBuckler(view.buckler,peer.wornBuckler===true,view.motion.facing,px,py);
-      view.maul=this.paintMaul(view.maul,peer.wornWeapon==='maul',view.motion.facing,px,py,0);
+      view.maul=this.paintForgedWeapon(view.maul,peer.wornWeapon==='maul',view.motion.facing,px,py,0,'maul');
+      view.pike=this.paintForgedWeapon(view.pike,peer.wornWeapon==='pike',view.motion.facing,px,py,0,'pike');
       const vest=validWornArmor(peer.wornArmor)?peer.wornArmor:null;
       view.armor=this.drawFieldArmor(view.armor,vest?.armor??null,vest?.finish,view.motion.facing,px,py,peer.id,frame%7);
       view.kerchief=this.drawKerchief(view.kerchief,validKerchief(peer.kerchief)?peer.kerchief:'none',

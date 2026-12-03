@@ -1,8 +1,14 @@
+# December 3 — reach and light armor
+
+The Dry-side forge offers the Ditch-Keeper’s Pike after you file the Pumpworks survey and finish a riveted vest. It takes one prepared Pine bundle, one Scrap and one Supply. Use the longer reach to attack during an opening. Step back if the enemy crowds the point.
+
+Learn the Hedgehide Jerkin pattern by completing both woodland repairs. The lighter armor wears more slowly on glancing hits. The woodland work desk can send you to the sewing table, and the finished jerkin opens directly in Gear.
+
 # December 3 — a shirt to make and a yard to arrange
 
 Once you collect a Trail kerchief, you can sew a Market shirt in 15 minutes. Preview Clay, Moss or Indigo at the sewing table and wear the shirt from Gear. Nearby residents see your chosen color whenever you wear it.
 
-Move placed yard items directly to an empty spot. The First Pressing print unlocks Mabel’s Orchard Trellis, an hour-long job using Pine bundles and a cut Marigold. Collect it from the workshop bench and place it outside your home.
+Move placed yard items directly to an empty spot, or review a replacement to pack the old item and place the new one together. The First Pressing print unlocks Mabel’s Orchard Trellis, an hour-long job using Pine bundles and a cut Marigold. Collect it from the workshop bench and place it outside your home.
 
 # December 2 — gear quality and where it came from
 

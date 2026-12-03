@@ -1,3 +1,5 @@
+import {PIKE_ORDER_MS} from '../src/game/ditch-keeper-pike.ts';
+import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
 import {openBrowserDatabase} from './browser-target.ts';
@@ -14,6 +16,7 @@ const archiveResidents=[
  {id:'depth-fixture-juniper',name:'Juniper',weapon:'rod'},
  {id:'depth-fixture-fir',name:'Fir',weapon:'bow'},
  {id:'depth-fixture-hemlock',name:'Hemlock',weapon:'staff'},
+ {id:'depth-fixture-elder',name:'Elder',weapon:'pike'},
 ] satisfies Array<{id:string;name:string;weapon:FieldWeapon}>;
 const bladeResident={id:'depth-fixture-sedge',name:'Sedge'};
 const depthResidents=[{id:'depth-fixture-hazel',name:'Hazel'},{id:'depth-fixture-birch',name:'Birch'},{id:'depth-fixture-cypress',name:'Cypress'},
@@ -36,7 +39,11 @@ for(const {id,name} of [...fieldResidents,...depthResidents]){
 }
 for(const {id,weapon} of archiveResidents){
  await app.store.savePosition(id,{room:'pumpworks-depths',position:{x:45.7,y:24.1}});
- const state={...freshPumpworks(),rod:'equipped' as const,oatcake:'packed',satchel:'carried'};
+ const pikeReady=Date.now()-2_000,pikeStarted=pikeReady-PIKE_ORDER_MS;
+ const state={...freshPumpworks(),rod:'equipped' as const,oatcake:'packed',satchel:'carried',
+  ...(weapon==='pike'?{pike:'packed' as const,reported:true,cleared:true,
+   pikeOrder:{startedAt:pikeStarted,readyAt:pikeReady},
+   forge:{startedAt:pikeStarted-FORGE_ORDER_MS,readyAt:pikeStarted,phase:'packed'}}:{})};
  await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
   id,{...state,...wieldWeapon(state,weapon)},
  ]);

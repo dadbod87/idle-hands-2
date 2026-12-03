@@ -430,3 +430,16 @@
   min-height:2.8em;
   overflow:visible;
 }
+
+.bench-approach {
+ display:grid;
+ gap:.35rem;
+ margin:0 0 .6rem;
+ padding:.55rem;
+ border:1px solid #819272;
+ border-radius:4px;
+ background:#e5ebd8;
+}
+#panel-body .bench-approach p,
+#panel-body .bench-approach button { margin:0; }
+.bench-approach button { min-height:44px; }

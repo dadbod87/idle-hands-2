@@ -1023,7 +1023,15 @@ function readPaperDoll():PaperDollView{
   }:undefined,
  };
 }
-const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?openSupplyFavorPanel:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
+const workshop=new WorkshopUI({benchAccess:town?{
+ at:()=>{
+  if(session.room!=='workshop')return false;
+  const bench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
+  return Math.hypot(session.position.x-bench.point.x,session.position.y-bench.point.y)<=1.4;
+ },
+ label:()=>isLowerRoom(session.room)?'Open the route card':'Walk to the work bench',
+ walk:()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('workshop','bench'),
+}:undefined,paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?openSupplyFavorPanel:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
  const field=pumpworks.gear()??[];
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town))??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];

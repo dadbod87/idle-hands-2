@@ -604,7 +604,7 @@ test('Bow, staff and pike register distinct visible hits in the lower works',asy
       return touch?button.tap():button.click();
     };
     try{
-      await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+      await page.goto((weapon==='pike'?'http://127.0.0.1:4231':baseURL)+'/?town=1&sky-study=1&phase=day&weather=clear');
       await act(resident);
       await expect.poll(async()=>(await view(page))?.weapon).toBe(weapon);
       if(weapon==='staff'){

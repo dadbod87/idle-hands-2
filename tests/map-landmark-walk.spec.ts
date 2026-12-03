@@ -627,7 +627,7 @@ test('Founders’ Pond field walk preserves each observation and awards a chosen
  }finally{await context.close();}
 });
 
-test('A shared Riverwalk line survives reload and records privately on the phone',async({browser,baseURL},info)=>{
+test('A shared Riverwalk line survives reload and records privately on the phone',async({browser},info)=>{
  test.setTimeout(65_000);
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
@@ -638,7 +638,7 @@ test('A shared Riverwalk line survives reload and records privately on the phone
  try{
   await Promise.all([owner,neighbor].map(async page=>{
    page.on('pageerror',error=>errors.push(error.message));
-   await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+   await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
   }));
   await own('Purlbank').tap();
   await neighbor.getByRole('button',{name:'Rill',exact:true}).click();
@@ -683,7 +683,7 @@ test('A shared Riverwalk line survives reload and records privately on the phone
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
 
-test('The third shared Riverwalk find earns a private pin that can be worn in town',async({browser,baseURL},info)=>{
+test('The third shared Riverwalk find earns a private pin that can be worn in town',async({browser},info)=>{
  test.setTimeout(55_000);
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
@@ -696,7 +696,7 @@ test('The third shared Riverwalk find earns a private pin that can be worn in to
   await Promise.all([owner,neighbor].map(async page=>{
    page.on('pageerror',error=>errors.push(error.message));
    await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
-   await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+   await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
   }));
   await own('Pebble').tap();await peer('Brookwatch').click();
   await Promise.all([owner,neighbor].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
@@ -736,7 +736,7 @@ test('The third shared Riverwalk find earns a private pin that can be worn in to
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
 
-test('Shared Pond Watch follows three shore paths and keeps the completed print in Journal',async({browser,baseURL},info)=>{
+test('Shared Pond Watch follows three shore paths and keeps the completed print in Journal',async({browser},info)=>{
  test.setTimeout(70_000);
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const page=await phone.newPage(),errors:string[]=[];
@@ -744,7 +744,7 @@ test('Shared Pond Watch follows three shore paths and keeps the completed print 
  const town=()=>page.evaluate(()=>(window as any).__pilot.town());
  try{
   page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
   await button('Kettle').tap();
   await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   const initial=(await town()).workshop;

@@ -24,8 +24,9 @@ This is the source and disposable validation record for the December 3 session. 
 | `a1fe26a` | Riverwalk Waterline Pin | 724 game-logic and PostgreSQL checks. The later combined source passed native receipt, Gear and outfit checks. |
 | `67fe5c5` | Founders’ Pond moorhen | 725 full domain and database checks plus a disposable restart. The later integrated 2K/4K fixture passed a compositor pixel check, motion and reduced-motion behavior. |
 | `a4d7477` | Town, water, Pond Watch, and public outfit portrait | 726 full domain and database checks plus a disposable restart. Separate native first-cast, reward and pike checks passed. The browser run was stopped when visual review found the pond picture rasterized black. |
-| `57cacf7` | The corrected Pond Watch picture | The focused browser test passes with a pixel sample of the real visitor’s canvas. The full three-group browser suite is in progress on this exact revision. |
-| `e2db829` | Work trousers | Local build and reproducible art. Native database and browser acceptance remain open. |
+| `57cacf7` | The corrected Pond Watch picture | The focused browser test passes with a pixel sample of the real visitor’s canvas. The first complete browser group passed all 110 cases in 15 minutes. The remaining two groups are in progress on this exact revision. |
+| `a4d56f3` | Work trousers and corrected art provenance | 727 game-logic and database checks plus a disposable PostgreSQL restart. Actual desktop and phone outfit checks remain open. |
+| `572e210` | Sluicekeeper’s Plate | Local build, original four-facing art, one-slot forge implementation, and a staged native fight in the existing browser suite. Database and browser acceptance remain open. |
 
 Use the first run's exact proof when verifying a branch with later test-only edits. Only the final clean revision can pass the repository’s exact-head merge checks. The pending branch reviews have no production deployment or public game data.
 

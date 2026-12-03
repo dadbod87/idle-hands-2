@@ -3732,8 +3732,9 @@
     {
       "id": "IH2-192",
       "title": "Earn and wear a visible Inkwood hood",
-      "status": "in_progress",
+      "status": "queued",
       "owner_branch": "feat/inkwood-hood",
+      "progress_note": "The integrated candidate exercises the hood locally. Source acceptance stays in the existing hosted review queue.",
       "goal": "Reward personal trail completion with a wearable, visible cosmetic and a short route from the last stamp to Equipment.",
       "depends_on": [
         "IH2-191"
@@ -4575,6 +4576,21 @@
       "evidence": [
         "docs/idle-hands-2/handoffs/2026-12-02-collector-reward-routes.md"
       ]
+    },
+    {
+      "id": "IH2-242",
+      "title": "Sew and wear independent Work trousers",
+      "status": "in_progress",
+      "owner_branch": "feat/tailored-work-trousers",
+      "goal": "Give two early crafting choices and an independent leg slot that players can see alongside worn shoes, shirt and armor.",
+      "depends_on": ["IH2-030"],
+      "acceptance": [
+        "Use the actual shared sewing table to start, collect, color and wear Work trousers while an ordinary bench job continues.",
+        "Prove one material debit, no early collection, durable color and fit, and public appearance only when worn.",
+        "Verify action size and visible layering on desktop and narrow phones. Keep all existing equipment and saves compatible."
+      ],
+      "exclusions": ["No armor bonus, progression modifier, extra station capacity, game hosting or saved-service restart."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-03-work-trousers.md"]
     }
   ],
   "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."

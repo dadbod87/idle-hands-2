@@ -1,3 +1,4 @@
+import {TROUSERS_COLORS,TROUSERS_COST,TROUSERS_DYES,TROUSERS_MS,TROUSERS_NAME,trousersIcon,validTrousersDye,type TrousersDye} from '../game/work-trousers.ts';
 import {JERKIN_ART,JERKIN_NAME} from '../game/hedgehide-jerkin.ts';
 import {earnedFieldCertificate} from '../game/outing.ts';
 import {MARKET_SHIRT_COST,MARKET_SHIRT_ICON,MARKET_SHIRT_MS,MARKET_SHIRT_NAME,MARKET_SHIRT_DYES,MARKET_SHIRT_COLORS,savedShirtDye,shirtIcon,validMarketShirtDye,type MarketShirtDye} from '../game/market-shirt.ts';
@@ -13,7 +14,7 @@ import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,type KerchiefDye,type KerchiefTie,typ
 import type {TownClient} from './town-client.ts';
 import './tailoring.css';
 
-type Host={open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:()=>void;openShirt:()=>void;openJerkin?:()=>void};
+type Host={open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:()=>void;openShirt:()=>void;openTrousers:()=>void;openJerkin?:()=>void};
 export function showTailoring(host:Host,town:TownClient,fromBag=false){
  const player=town.snapshot?.playerId;
  if(!player||town.snapshot?.tailoring===undefined||!fromBag&&!host.atTable())return;
@@ -31,6 +32,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
  section.append(rank,work,clock,status,image.element,detail,controls);
  let busy=false,shownRevision=-1,shownStage='',shownJerkin=false,workKey='',timer=0;
  let shirtDraft:MarketShirtDye|undefined;
+ let trousersDraft:TrousersDye|undefined;
  let draft:{dye:KerchiefDye;tie:KerchiefTie;wear:boolean;goldEdge:boolean}|undefined;
  const present=()=>section.isConnected&&town.snapshot?.tailoring!==undefined&&town.snapshot.playerId===player&&(fromBag||host.atTable());
  const jerkinWorking=()=>town.fieldView?.state.jerkin?.phase==='working';
@@ -64,7 +66,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
    if(clock.textContent!==label)clock.textContent=label;
   }else if(clock.textContent)clock.textContent='';
 
-  const newWorkKey=[fromBag,stage,ready,job?.kind,state?.edging?.collectedAt,state?.hanging?.collectedAt,state?.coat?.collectedAt,state?.cape?.collectedAt,state?.shirt?.collectedAt,town.fieldView?.state.jerkin?.phase,snapshot.workshop.revision,town.retryAvailable,town.isSaving,busy].join(':');
+  const newWorkKey=[fromBag,stage,ready,job?.kind,state?.edging?.collectedAt,state?.hanging?.collectedAt,state?.coat?.collectedAt,state?.cape?.collectedAt,state?.shirt?.collectedAt,state?.trousers?.collectedAt,town.fieldView?.state.jerkin?.phase,snapshot.workshop.revision,town.retryAvailable,town.isSaving,busy].join(':');
   if(newWorkKey!==workKey){
    workKey=newWorkKey;
    work.replaceChildren();
@@ -74,7 +76,8 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
     work.append(practice);
     if(snapshot.workshop.inventory.supplies<EDGING_COST)work.append(suppliesLink(EDGING_COST));
    }else if(!fromBag&&stage==='dye'&&ready){
-    const collect=job?.kind==='market-shirt'?button('Collect Market shirt',{kind:'collect-shirt'}):
+    const collect=job?.kind==='work-trousers'?button('Collect Work trousers',{kind:'collect-trousers'}):
+      job?.kind==='market-shirt'?button('Collect Market shirt',{kind:'collect-shirt'}):
       job?.kind==='rain-cape'?button('Collect Rain Clerk’s Cape',{kind:'collect-cape'}):
       job?.kind==='workshop-coat'?button('Collect workshop coat',{kind:'collect-coat'}):
       job?.kind==='notice-hanging'?button('Collect wall hanging',{kind:'collect-hanging'}):button('Collect gold edging',{kind:'collect-edging'});
@@ -184,7 +187,53 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
      card.append(sew);
      if(!job&&snapshot.workshop.inventory.supplies<MARKET_SHIRT_COST)card.append(suppliesLink(MARKET_SHIRT_COST));
     }
-    work.prepend(card);
+    if(job)work.append(card);else work.prepend(card);
+   }
+   if(!fromBag&&stage==='dye'&&!(ready&&job?.kind==='work-trousers')){
+    const card=document.createElement('div');card.className='sewing-hanging';
+    const icon=document.createElement('img');icon.src=trousersIcon('slate');icon.alt='';
+    const name=document.createElement('strong');name.textContent=TROUSERS_NAME;
+    const note=document.createElement('p');
+    card.append(icon,name,note);
+    const trousers=state?.trousers;
+    if(trousers?.collectedAt!=null){
+     const label=document.createElement('label');label.className='coat-color';label.textContent='Trouser color';
+     const colors=document.createElement('select');
+     for(const dye of TROUSERS_DYES)colors.append(new Option(TROUSERS_COLORS[dye],dye));
+     colors.value=trousersDraft??trousers.dye;
+     label.append(colors);
+     const apply=button('Save color',null);
+     apply.setAttribute('aria-label','Save trouser color');
+     const repaintColor=()=>{
+      const selected=validTrousersDye(colors.value)?colors.value:trousers.dye;
+      icon.src=trousersIcon(selected);
+      note.textContent=TROUSERS_COLORS[selected]+(selected===trousers.dye?' · Saved color':' · Preview');
+      colors.disabled=busy||town.isSaving||town.retryAvailable;
+      apply.disabled=colors.disabled||selected===trousers.dye;
+     };
+     colors.onchange=()=>{
+      trousersDraft=validTrousersDye(colors.value)?colors.value:undefined;
+      repaintColor();
+      if(!apply.disabled)apply.scrollIntoView({block:'nearest',inline:'nearest'});
+     };
+     apply.onclick=()=>{if(validTrousersDye(colors.value))void save({kind:'dye-trousers',dye:colors.value});};
+     repaintColor();
+     const gear=button('Open in Gear',null);
+     gear.setAttribute('aria-label','Work trousers · Open in Gear');
+     gear.dataset.openTrousersGear='';
+     gear.disabled ||= town.retryAvailable;
+     gear.onclick=host.openTrousers;
+     card.append(label,apply,gear);
+    }else if(trousers)note.textContent='Sewing in progress.';
+    else{
+     note.textContent='1 Supply · '+TROUSERS_MS/60_000+' min';
+     const sew=button('Sew Work trousers',{kind:'start-trousers'});
+     sew.disabled ||= !!job||town.retryAvailable||snapshot.workshop.inventory.supplies<TROUSERS_COST;
+     card.append(sew);
+     if(!job&&snapshot.workshop.inventory.supplies<TROUSERS_COST)card.append(suppliesLink(TROUSERS_COST));
+    }
+    const shirt=work.querySelector('.market-shirt-order');
+    if(job||!shirt)work.append(card);else shirt.after(card);
    }
    if(!fromBag&&host.openJerkin&&(town.fieldView?.state.jerkin||earnedFieldCertificate(snapshot.outing?.journal??[]))){
     const card=document.createElement('div');card.className='sewing-hanging';
@@ -247,7 +296,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
  }
  async function save(action:TailoringAction|null){
   if(busy||!present())return;
-  let savedColor=false;
+  let focusGear:'[data-open-market-gear]'|'[data-open-trousers-gear]'|undefined;
   busy=true;
   for(const control of section.querySelectorAll<HTMLButtonElement|HTMLSelectElement|HTMLInputElement>('button,select,input'))control.disabled=true;
   try{
@@ -255,12 +304,14 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
    if(!present())return;
    status.textContent=result.message;
    if(result.ok&&action?.kind==='style')draft=undefined;
-   if(result.ok&&action?.kind==='dye-shirt'){shirtDraft=undefined;savedColor=true;}
-   if(result.ok&&(action?.kind==='collect'||action?.kind==='collect-edging'||action?.kind==='collect-hanging'||action?.kind==='collect-coat'||action?.kind==='collect-cape'||action?.kind==='collect-shirt'))host.cue();
+   if(result.ok&&action?.kind==='dye-shirt'){shirtDraft=undefined;focusGear='[data-open-market-gear]';}
+   if(result.ok&&action?.kind==='dye-trousers'){trousersDraft=undefined;focusGear='[data-open-trousers-gear]';}
+   if(result.ok&&action?.kind==='collect-trousers')focusGear='[data-open-trousers-gear]';
+   if(result.ok&&action?.kind.startsWith('collect'))host.cue();
   }catch(error){if(present())status.textContent=error instanceof Error?error.message:'The last sewing request is unresolved.';}
   finally{
    busy=false;shownStage='';workKey='';render();
-   if(savedColor&&present())work.querySelector<HTMLButtonElement>('[data-open-market-gear]')?.focus();
+   if(focusGear&&present())work.querySelector<HTMLButtonElement>(focusGear)?.focus();
   }
  }
  const tick=()=>{
@@ -384,8 +435,23 @@ export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>voi
   const shirt=confirmed?.shirt;
   return shirt?.collectedAt==null?null:{worn:shirt.wear,toggle:{kind:'wear-shirt',wear:!shirt.wear}};
  },true);
+ const trousersCard=document.createElement('li');
+ trousersCard.className='bag-slot tailoring-bag';
+ trousersCard.dataset.bagEquipSlot='legs';
+ trousersCard.dataset.workTrousersBag=town.snapshot?.playerId??'';
+ const trousersArt=document.createElement('div');trousersArt.className='bag-slot-art';
+ const trousersImage=document.createElement('img');trousersImage.src=trousersIcon('slate');trousersImage.alt='';
+ trousersArt.append(trousersImage);
+ const trousersTitle=document.createElement('h4');trousersTitle.textContent=TROUSERS_NAME;
+ const trousersColor=document.createElement('p');trousersColor.className='bag-slot-detail';trousersColor.dataset.trousersColor='';
+ trousersCard.append(trousersArt,trousersTitle,trousersColor);
+ paintTrousersBag(trousersCard,town);
+ bindBagClothing(trousersCard,town,TROUSERS_NAME,confirmed=>{
+  const trousers=confirmed?.trousers;
+  return trousers?.collectedAt==null?null:{worn:trousers.wear,toggle:{kind:'wear-trousers',wear:!trousers.wear}};
+ },true);
  // Keep hidden cards ready for clothing collected in another tab.
- if(state.hanging?.collectedAt==null)return [card,capeCard,shirtCard];
+ if(state.hanging?.collectedAt==null)return [card,capeCard,shirtCard,trousersCard];
  const coatCard=document.createElement('li');
  coatCard.className='bag-slot tailoring-bag';
  coatCard.dataset.bagEquipSlot='coat';
@@ -402,7 +468,7 @@ export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>voi
   const coat=confirmed?.coat;
   return coat?.collectedAt==null?null:{worn:coat.wear,toggle:{kind:'style-coat',dye:coat.dye,wear:!coat.wear}};
  });
- return [card,coatCard,capeCard,shirtCard];
+ return [card,coatCard,capeCard,shirtCard,trousersCard];
 }
 
 function paintWorkshopCoatBag(card:HTMLElement,town:TownClient){
@@ -436,6 +502,16 @@ function paintMarketShirtBag(card:HTMLElement,town:TownClient){
  if(label&&label.textContent!==MARKET_SHIRT_COLORS[dye].name)label.textContent=MARKET_SHIRT_COLORS[dye].name;
 }
 
+function paintTrousersBag(card:HTMLElement,town:TownClient){
+ const trousers=town.snapshot?.tailoring?.trousers;
+ card.hidden=trousers?.collectedAt==null||card.dataset.workTrousersBag!==town.snapshot?.playerId;
+ if(card.hidden||!trousers)return;
+ const icon=card.querySelector('img');
+ if(icon?.getAttribute('src')!==trousersIcon(trousers.dye))icon?.setAttribute('src',trousersIcon(trousers.dye));
+ const label=card.querySelector('[data-trousers-color]');
+ if(label&&label.textContent!==TROUSERS_COLORS[trousers.dye])label.textContent=TROUSERS_COLORS[trousers.dye];
+}
+
 export function refreshSewnClothing(body:HTMLElement,town:TownClient){
  const card=body.querySelector<HTMLElement>('[data-workshop-coat-bag]');
  if(card)paintWorkshopCoatBag(card,town);
@@ -443,7 +519,9 @@ export function refreshSewnClothing(body:HTMLElement,town:TownClient){
  if(cape)paintRainCapeBag(cape,town);
  const shirt=body.querySelector<HTMLElement>('[data-market-shirt-bag]');
  if(shirt)paintMarketShirtBag(shirt,town);
- for(const clothing of body.querySelectorAll('[data-workshop-coat-bag],[data-tailoring-bag],[data-rain-cape-bag],[data-market-shirt-bag]'))clothing.dispatchEvent(new Event('confirmed-bag-clothing'));
+ const trousers=body.querySelector<HTMLElement>('[data-work-trousers-bag]');
+ if(trousers)paintTrousersBag(trousers,town);
+ for(const clothing of body.querySelectorAll('[data-workshop-coat-bag],[data-tailoring-bag],[data-rain-cape-bag],[data-market-shirt-bag],[data-work-trousers-bag]'))clothing.dispatchEvent(new Event('confirmed-bag-clothing'));
  body.querySelector('.clothing-fitting')?.dispatchEvent(new Event('confirmed-fit'));
 }
 

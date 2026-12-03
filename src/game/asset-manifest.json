@@ -1548,6 +1548,36 @@
       "id": "market-shirt-icon",
       "path": "art/tailoring/market-shirt-icon.svg",
       "kind": "original-svg"
+    },
+    {
+      "id": "work-trousers-slate",
+      "path": "art/tailoring/work-trousers-slate.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "work-trousers-slate-icon",
+      "path": "art/tailoring/work-trousers-slate-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "work-trousers-oat",
+      "path": "art/tailoring/work-trousers-oat.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "work-trousers-oat-icon",
+      "path": "art/tailoring/work-trousers-oat-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "work-trousers-brick",
+      "path": "art/tailoring/work-trousers-brick.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "work-trousers-brick-icon",
+      "path": "art/tailoring/work-trousers-brick-icon.svg",
+      "kind": "original-svg"
     }
   ],
   "comparison_only": [

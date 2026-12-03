@@ -1,3 +1,4 @@
+import type {TrousersDye} from '../game/work-trousers.ts';
 import type {MarketShirtDye} from '../game/market-shirt.ts';
 import type {CapeColor} from '../game/rain-cape.ts';
 import {COMMONS_PATHS, COMMONS_PONDS, COMMONS_STOPS, COMMONS_TREES, TOWN_SIZE, townDistrict} from '../game/town-expansion.ts';
@@ -9,7 +10,7 @@ import type {Point, Stop} from '../game/world.ts';
 
 export type MapResident = {
  id?:string; name:string; room:string; position:Point; homePlotId?:string; districtId?:string;
- headwear?:Headwear; kerchief?:FieldKerchief; kerchiefTie?:KerchiefTie; kerchiefGoldEdge?:true; wornArmor?:WornArmor; wornWeapon?:FieldWeapon; workshopCoat?:WorkshopCoatDye; rainCape?:CapeColor; marketShirt?:MarketShirtDye; wornBuckler?:true; wornMosswalkBoots?:true;wornWaterlinePin?:true;
+ headwear?:Headwear; kerchief?:FieldKerchief; kerchiefTie?:KerchiefTie; kerchiefGoldEdge?:true; wornArmor?:WornArmor; wornWeapon?:FieldWeapon; workshopCoat?:WorkshopCoatDye; rainCape?:CapeColor; marketShirt?:MarketShirtDye; workTrousers?:TrousersDye; wornBuckler?:true; wornMosswalkBoots?:true;wornWaterlinePin?:true;
 };
 
 const x = (value: number) => 100 * value / TOWN_SIZE.width + '%';

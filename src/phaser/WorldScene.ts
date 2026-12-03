@@ -1,3 +1,4 @@
+import {trousersLayerKey,trousersSheet,validTrousersDye,type TrousersDye} from '../game/work-trousers.ts';
 import {shirtLayerKey,shirtSheet,validMarketShirtDye,type MarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_SHEET} from '../game/mosswalk-boots.ts';
 import {WATERLINE_PIN_ART} from '../game/waterline-pin.ts';
@@ -244,8 +245,8 @@ export class WorldScene extends Phaser.Scene {
   private ambientEnabled=false;
   private gestureOffset=0;
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:MarketShirtDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
-  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image}>();
+  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
+  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
   nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
@@ -432,6 +433,11 @@ export class WorldScene extends Phaser.Scene {
   private paintBoots(worn:boolean,layer:Phaser.GameObjects.Image|undefined,x:number,y:number,frame:number){
     return this.paintAvatarAtlas(worn?'outfit-mosswalk-boots':null,MOSSWALK_SHEET,layer,x,y,frame);
   }
+  private trousersLayer?:Phaser.GameObjects.Image;
+  workTrousers:TrousersDye|undefined;
+  private paintTrousers(dye:TrousersDye|undefined,layer:Phaser.GameObjects.Image|undefined,x:number,y:number,frame:number){
+    return this.paintAvatarAtlas(dye?trousersLayerKey(dye):null,dye?trousersSheet(dye):'',layer,x,y,frame,0,ART.actorScale,.005);
+  }
   private shirtLayer?:Phaser.GameObjects.Image;
   marketShirt:MarketShirtDye|undefined;
   private paintMarketShirt(dye:MarketShirtDye|undefined,layer:Phaser.GameObjects.Image|undefined,x:number,y:number,facing:Facing,rig:string,frame:number){
@@ -441,7 +447,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private paintAvatarAtlas(key:string|null,path:string,layer:Phaser.GameObjects.Image|undefined,x:number,y:number,frame:number,
-    lift=0,scaleX:number=ART.actorScale){
+    lift=0,scaleX:number=ART.actorScale,depthOffset=.01){
 
     if(!key){
       if(layer?.visible)layer.setVisible(false);
@@ -462,13 +468,13 @@ export class WorldScene extends Phaser.Scene {
     if(image.texture.key!==key||String(image.frame.name)!==String(frame))image.setTexture(key,frame);
     if(image.x!==x||image.y!==y-lift)image.setPosition(x,y-lift);
     if(image.scaleX!==scaleX)image.setScale(scaleX,ART.actorScale);
-    if(image.depth!==y+.01)image.setDepth(y+.01);
+    if(image.depth!==y+depthOffset)image.setDepth(y+depthOffset);
     if(!image.visible)image.setVisible(true);
     return image;
   }
   private activityLoading=new Set<string>();
   private activityPrefixes=['garden-actions-','saw-equipped-','carpentry-actions-','orchard-picking-'] as const;
-  private parseActivityTexture(key:string){if((!key.startsWith('headwear-')&&!key.startsWith('rain-cape-')&&key!=='outfit-mosswalk-boots'&&!key.startsWith('market-shirt')&&!this.activityPrefixes.some(prefix=>key.startsWith(prefix)))||!this.textures.exists(key))return;const texture=this.textures.get(key);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
+  private parseActivityTexture(key:string){if((!key.startsWith('headwear-')&&!key.startsWith('rain-cape-')&&key!=='outfit-mosswalk-boots'&&!key.startsWith('market-shirt')&&!key.startsWith('work-trousers-')&&!this.activityPrefixes.some(prefix=>key.startsWith(prefix)))||!this.textures.exists(key))return;const texture=this.textures.get(key);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
   private warmActivityArt(){
     const rig=residentArt(this.residentId);let queued=false;
     for(const prefix of this.activityPrefixes){
@@ -1257,7 +1263,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
-    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localPin=undefined;this.pikePracticeBand=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;
+    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localPin=undefined;this.pikePracticeBand=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.furnitureOccluders=[];
@@ -1874,6 +1880,8 @@ export class WorldScene extends Phaser.Scene {
     fieldEquipment:{vest:this.fieldVest?.visible===true,blade:this.fieldBlade?.visible===true,kerchief:this.fieldKerchief?.ink.visible===true?this.fieldKerchief.key:null},
     wornBoots:{own:this.bootLayer?.visible?this.bootLayer.frame.name:null,
       peers:[...this.residentViews].flatMap(([id,view])=>view.boots?.visible?[{id,frame:view.boots.frame.name}]:[])},
+    wornTrousers:{own:this.trousersLayer?.visible?this.trousersLayer.texture.key:null,
+      peers:[...this.residentViews].flatMap(([id,view])=>view.trousers?.visible?[{id,texture:view.trousers.texture.key}]:[])},
     wornShirts:{own:this.shirtLayer?.visible?this.shirtLayer.frame.name:null,
       peers:[...this.residentViews].flatMap(([id,view])=>view.shirt?.visible?[{id,frame:view.shirt.frame.name}]:[])},
     pikePracticeBand:this.pikePracticeBand?.visible===true,
@@ -2052,6 +2060,7 @@ export class WorldScene extends Phaser.Scene {
     const outfitFrame=residentFrame(actionFacing??this.facing,actionFacing?0:this.frame);
     this.localPin=this.paintWaterlinePin(this.localPin,!this.resting&&this.waterlinePin,armorFacing,x,y,actionFacing?0:this.frame);
     this.headwearLayer=this.paintHeadwear(this.resting?null:this.headwear,this.headwearLayer,x,y,outfitFrame);
+    this.trousersLayer=this.paintTrousers(this.resting?undefined:this.workTrousers,this.trousersLayer,x,y,outfitFrame);
     this.bootLayer=this.paintBoots(!this.resting&&this.mosswalkBoots,this.bootLayer,x,y,outfitFrame);
     this.drawGarden();this.drawCarpentry();this.drawOuting();
     this.updateAmbient(delta);
@@ -2076,7 +2085,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const nearPeers=new Set(peers.map(peer=>peer.id));
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
-      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();this.residentViews.delete(id);
+      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();this.residentViews.delete(id);
     }
     const waveNow=this.waveTime();
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
@@ -2122,6 +2131,7 @@ export class WorldScene extends Phaser.Scene {
       view.armor=this.drawFieldArmor(view.armor,vest?.armor??null,vest?.finish,view.motion.facing,px,py,peer.id,frame%7);
       view.kerchief=this.drawKerchief(view.kerchief,validKerchief(peer.kerchief)?peer.kerchief:'none',
         view.motion.facing,px,py,peer.id,frame%7,peer.kerchiefTie==='wrap'?'wrap':'knot',peer.kerchiefGoldEdge===true);
+      view.trousers=this.paintTrousers(validTrousersDye(peer.workTrousers)?peer.workTrousers:undefined,view.trousers,px,py,frame);
       view.boots=this.paintBoots(peer.wornMosswalkBoots===true,view.boots,px,py,frame);
       view.headwear=this.paintHeadwear(isHeadwear(peer.headwear)?peer.headwear:null,view.headwear,px,py,frame);
     }

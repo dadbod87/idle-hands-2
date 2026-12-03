@@ -1,3 +1,4 @@
+import {TROUSERS_COLORS,TROUSERS_NAME,validTrousersDye} from '../game/work-trousers.ts';
 import {WATERLINE_PIN_NAME} from '../game/waterline-pin.ts';
 import {JERKIN_NAME} from '../game/hedgehide-jerkin.ts';
 import {MARKET_SHIRT_NAME,MARKET_SHIRT_COLORS,validMarketShirtDye} from '../game/market-shirt.ts';
@@ -21,7 +22,7 @@ export function nearbyOutfits(
   &&(!room.startsWith('home')||!!scope.homePlotId&&peer.homePlotId===scope.homePlotId)
   &&(room!=='neighborhood'||!!scope.districtId&&peer.districtId===scope.districtId)
   &&Math.hypot(peer.position?.x-feet.x,peer.position?.y-feet.y)<=OUTFIT_INSPECTION_RADIUS
-  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||peer.wornMosswalkBoots===true||peer.wornWaterlinePin===true||validCapeColor(peer.rainCape)||validMarketShirtDye(peer.marketShirt)||validWorkshopCoatDye(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
+  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||peer.wornMosswalkBoots===true||peer.wornWaterlinePin===true||validCapeColor(peer.rainCape)||validMarketShirtDye(peer.marketShirt)||validTrousersDye(peer.workTrousers)||validWorkshopCoatDye(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
 }
 
 export function nearbyOutfitList(room:string,position:Point,scope:OutfitScope,inspect:(id:string)=>void){
@@ -71,19 +72,20 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   const coat=validWorkshopCoatDye(peer?.workshopCoat)?peer.workshopCoat:undefined;
   const cape=validCapeColor(peer?.rainCape)?peer.rainCape:undefined;
   const marketShirt=validMarketShirtDye(peer?.marketShirt)?peer.marketShirt:undefined;
+  const workTrousers=validTrousersDye(peer?.workTrousers)?peer.workTrousers:undefined;
   const weaponId=isFieldWeapon(peer?.wornWeapon)?peer.wornWeapon:null;
   const weapon=weaponId?FIELD_WEAPONS[weaponId]:null;
   const buckler=peer?.wornBuckler===true;
   const boots=peer?.wornMosswalkBoots===true;
   const pin=peer?.wornWaterlinePin===true;
   const goldEdge=color!=='none'&&peer?.kerchiefGoldEdge===true;
-  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge,coat,cape,buckler,boots,pin,marketShirt,weapon?.name]):'away';
+  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge,coat,cape,buckler,boots,pin,marketShirt,workTrousers,weapon?.name]):'away';
   if(state===section.dataset.outfit)return;
   section.dataset.outfit=state;
   appearance.replaceChildren();itemList.replaceChildren();
   status.textContent=peer?'':'This resident has moved away or packed their outfit.';
   if(!peer)return;
-  const preview=kerchiefPreview({rig:peer.id!,headwear:hat,marketShirt});
+  const preview=kerchiefPreview({rig:peer.id!,headwear:hat,marketShirt,workTrousers});
   preview.paint(color,vest?.armor??null,tie,vest?.finish,goldEdge,coat,cape,boots);
   appendOutfitGear(preview.element,{weapon:weaponId,buckler,pin});
   preview.element.setAttribute('aria-label',peer.name+'’s outfit');
@@ -104,6 +106,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
    ...(hat?[headwearName[hat]]:[]),
    ...(boots?[MOSSWALK_BOOTS]:[]),
    ...(pin?[WATERLINE_PIN_NAME]:[]),
+   ...(workTrousers?[TROUSERS_NAME+' · '+TROUSERS_COLORS[workTrousers]]:[]),
    ...(marketShirt?[MARKET_SHIRT_COLORS[marketShirt].name+' '+MARKET_SHIRT_NAME]:[]),
    ...(vest?[(vest.armor==='jerkin'?JERKIN_NAME:vest.armor==='riveted'?'Riveted survey vest':'Padded vest')+(vest.finish==='original'?'':' · '+VEST_FINISH_NAMES[vest.finish])]:[]),
    ...(color!=='none'?[KERCHIEF_COLORS[color].label+' · '+KERCHIEF_TIE_NAMES[tie]+(goldEdge?' · Gold edge':'')]:[]),

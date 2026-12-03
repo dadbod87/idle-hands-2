@@ -13,6 +13,7 @@ type Row={
  workshop_coat?:unknown;
  rain_cape?:unknown;
  market_shirt?:unknown;
+ work_trousers?:unknown;
  hanging_started_at?:Time|null;hanging_ready_at?:Time|null;hanging_collected_at?:Time|null;
 };
 export function tailoringFromRow(row:Row|null){
@@ -25,13 +26,14 @@ export function tailoringFromRow(row:Row|null){
   ...(row.workshop_coat==null?{}:{coat:row.workshop_coat}),
   ...(row.rain_cape==null?{}:{cape:row.rain_cape}),
   ...(row.market_shirt==null?{}:{shirt:row.market_shirt}),
+  ...(row.work_trousers==null?{}:{trousers:row.work_trousers}),
   ...(row.hanging_started_at==null?{}:{hanging:{startedAt:Number(row.hanging_started_at),readyAt:Number(row.hanging_ready_at),
    collectedAt:row.hanging_collected_at==null?null:Number(row.hanging_collected_at)}}),
  }):null;
 }
 
 export async function readTailoring(client:PoolClient,id:string){
- const {rows}=await client.query<Row>('select started_at,ready_at,collected_at,worn,dye,tie,edging_started_at,edging_ready_at,edging_collected_at,gold_edge,hanging_started_at,hanging_ready_at,hanging_collected_at,workshop_coat,rain_cape,market_shirt from ih2.tailored_kerchiefs where player_id=$1',[id]);
+ const {rows}=await client.query<Row>('select started_at,ready_at,collected_at,worn,dye,tie,edging_started_at,edging_ready_at,edging_collected_at,gold_edge,hanging_started_at,hanging_ready_at,hanging_collected_at,workshop_coat,rain_cape,market_shirt,work_trousers from ih2.tailored_kerchiefs where player_id=$1',[id]);
  return tailoringFromRow(rows[0]??null);
 }
 
@@ -40,7 +42,7 @@ export async function writeTailoring(client:PoolClient,id:string,raw:unknown,atT
  const request=commandSchema.safeParse(raw);
  if(!request.success)return {ok:false as const,message:'That sewing request is invalid.'};
  const {action,expectedPlayerId}=request.data;
- if((expectedPlayerId!==undefined||['start-coat','collect-coat','style-coat','start-cape','collect-cape','style-cape','start-shirt','collect-shirt','wear-shirt','dye-shirt'].includes(action.kind))&&expectedPlayerId!==id)
+ if((expectedPlayerId!==undefined||['start-coat','collect-coat','style-coat','start-cape','collect-cape','style-cape','start-shirt','collect-shirt','wear-shirt','dye-shirt','start-trousers','collect-trousers','wear-trousers','dye-trousers'].includes(action.kind))&&expectedPlayerId!==id)
   return {ok:false as const,message:'The active resident changed. No sewing order was moved.'};
  if(action.kind.startsWith('start')&&(await client.query(
   "select 1 from ih2.field_outings where player_id=$1 and state->'jerkin'->>'phase'='working'",[id],
@@ -54,10 +56,10 @@ export async function writeTailoring(client:PoolClient,id:string,raw:unknown,atT
  }else{
   await client.query(`update ih2.tailored_kerchiefs set collected_at=$2,worn=$3,dye=$4,tie=$5,
     edging_started_at=$6,edging_ready_at=$7,edging_collected_at=$8,gold_edge=$9,
-    hanging_started_at=$10,hanging_ready_at=$11,hanging_collected_at=$12,workshop_coat=$13,rain_cape=$14,market_shirt=$15 where player_id=$1`,
+    hanging_started_at=$10,hanging_ready_at=$11,hanging_collected_at=$12,workshop_coat=$13,rain_cape=$14,market_shirt=$15,work_trousers=$16 where player_id=$1`,
    [id,state.collectedAt,state.worn,savedKerchiefDye(state),state.tie??'knot',state.edging?.startedAt??null,
     state.edging?.readyAt??null,state.edging?.collectedAt??null,!!state.goldEdge,
-    state.hanging?.startedAt??null,state.hanging?.readyAt??null,state.hanging?.collectedAt??null,state.coat??null,state.cape??null,state.shirt??null]);
+    state.hanging?.startedAt??null,state.hanging?.readyAt??null,state.hanging?.collectedAt??null,state.coat??null,state.cape??null,state.shirt??null,state.trousers??null]);
  }
  return applied;
 }

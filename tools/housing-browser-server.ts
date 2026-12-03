@@ -1,3 +1,5 @@
+import {SEWING_TABLE,TAILOR_MS} from '../src/game/tailoring.ts';
+import {MARKET_SHIRT_MS} from '../src/game/market-shirt.ts';
 /** Explicit disposable fixture. No route/clock override is registered in the game server. */
 import{migrate}from'../server/db.ts';import{createTownServer}from'../server/http.ts';import{createServer}from'node:http';
 import{openBrowserDatabase}from'./browser-target.ts';
@@ -18,6 +20,8 @@ const riverPinOwner={id:'river-pebble',name:'Pebble'};
 const riverPinPeer={id:'river-brook',name:'Brookwatch'};
 const pondResident={id:'pond-kettle',name:'Kettle'};
 const riverResidents=[{id:'river-purl',name:'Purlbank'},{id:'river-rill',name:'Bankside'},riverPinOwner,riverPinPeer];
+const trouserTailor={id:'trousers-twill',name:'Twillmark'};
+const trouserVisitor={id:'trousers-hem',name:'Hemlock Row'};
 const pikeCombatResident={id:'depth-fixture-elder',name:'Elder'};
 const pondHomeowner={id:'pond-print-owner',name:'Bank Keeper'};
 const pondHomeGuest={id:'pond-print-guest',name:'Bank Guest'};
@@ -31,7 +35,7 @@ const satchelResidents=[
 const review=process.env.IH2_HOUSING_REVIEW==='1',apiPort=review?4240:4230,controlPort=review?4242:4232,gamePort=review?4241:4231;
 const {pool}=await openBrowserDatabase(review?'ih2_housing_review':'ih2_housing_browser');
 await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
-let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,pondHomeowner,pondHomeGuest,pondResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
+let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,pondHomeowner,pondHomeGuest,pondResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const linn=await app.store.ensurePlayer('linn','Linn');
@@ -124,6 +128,27 @@ const pikeGear={...freshPumpworks(),rod:'equipped',oatcake:'packed',satchel:'car
 await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
  pikeCombatResident.id,{...pikeGear,...wieldWeapon(pikeGear,'pike')},
 ]);
+// Seed the prior wardrobe and ongoing ordinary job. The tests use real sewing commands for the trousers.
+const tailor=await app.store.ensurePlayer(trouserTailor.id,trouserTailor.name);
+const priorCut=now()-TAILOR_MS-MARKET_SHIRT_MS-1000;
+tailor.workshop.inventory.supplies=2;
+const benchStarted=now();
+tailor.workshop.job={recipe:'bridge-kit',startedAt:benchStarted,readyAt:benchStarted+12*3600_000};
+await pool.query('update ih2.players set workshop=$2,worn_mosswalk_boots=true where id=$1',[trouserTailor.id,tailor.workshop]);
+await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_at,collected_at,worn,market_shirt)
+ values($1,$2,$3,$3,'none',$4)`,[trouserTailor.id,priorCut,priorCut+TAILOR_MS,{
+  startedAt:priorCut+TAILOR_MS,readyAt:priorCut+TAILOR_MS+MARKET_SHIRT_MS,
+  collectedAt:priorCut+TAILOR_MS+MARKET_SHIRT_MS,wear:true,dye:'moss',
+ }]);
+await pool.query('insert into ih2.outings(player_id,state) values($1,$2)',[trouserTailor.id,{
+ ...createOuting(now()),runs:2,revision:14,journal:[
+  {id:'twillmark-wind',variant:'wind',route:'main',finishedAt:now()},
+  {id:'twillmark-bank',variant:'soft-bank',route:'detour',finishedAt:now()},
+ ],
+}]);
+await app.store.savePosition(trouserTailor.id,{room:'workshop',position:SEWING_TABLE.point});
+await app.store.ensurePlayer(trouserVisitor.id,trouserVisitor.name);
+await app.store.savePosition(trouserVisitor.id,{room:'square',position:worlds.workshop.stops.find(site=>site.id==='door')!.arrival!});
 // Separate fixture-only time control; never part of accepted game/API. All data is synthetic.
 const control=createServer((req,res)=>{if(req.headers.host!=='127.0.0.1:'+controlPort||req.method!=='POST'||req.url!=='/advance-six-hours'){res.writeHead(404);res.end();return;}offset+=6*3600_000;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({fictionalClock:true,serverTime:now()}));});control.listen(controlPort,'127.0.0.1');await app.listen();console.log('Synthetic housing'+gamePort+':48kits/2planters; separate fixture clock'+controlPort+'. No protected progress or real time changed.');
 for(const signal of ['SIGINT','SIGTERM']as const)process.once(signal,()=>{control.close();void app.close().then(()=>pool.end()).then(()=>process.exit(0));});

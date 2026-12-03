@@ -23,6 +23,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'tool:saw':{quality:'common',source:'Nella’s free carpentry lesson'},
  kerchief:{quality:'common',source:'Crafted at the sewing table'},
  'field:jerkin':{quality:'uncommon',source:'Sewing table after two woodland repairs'},
+ 'work-trousers':{quality:'common',source:'Sewing table after your trail kerchief'},
  'market-shirt':{quality:'common',source:'Sewing table after your trail kerchief'},
  'hat:inkwood':{quality:'uncommon',source:'Inkwood trail reward'},
  'hat:clerk':{quality:'uncommon',source:'Pine workshop reward'},

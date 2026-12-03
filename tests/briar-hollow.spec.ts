@@ -5,6 +5,7 @@ import type {Point} from '../src/game/world.ts';
 
 type Pilot={
  briarPractice():BriarPracticeView|null;
+ metrics():{visual:{home:{room:string}}};
  snapshot():{room:string;position:Point;nearby?:string};
  screenPoint(x:number,y:number):Point;
  workshop():{inventory:Record<string,number>;revision:number};
@@ -46,8 +47,10 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
    await press(page,'Enter Briar Hollow',touch);
    await expect.poll(async()=>(await feet(page))?.room).toBe(BRIAR_HOLLOW);
    await expect.poll(()=>get(page)).not.toBeNull();
+   await expect.poll(()=>page.evaluate(()=>window.__pilot?.metrics().visual.home.room)).toBe(BRIAR_HOLLOW);
    expect((await feet(page))?.position).toEqual(HOLLOW_START);
   };
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
   await visit(owner,true,'Briar Rowan');
   await visit(peer,false,'Briar Moss');
   const starting=await stock(owner);
@@ -56,7 +59,6 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   expect(opponent).not.toBe(guest);
   await expect(button(peer,'Swing')).toBeDisabled();
   await peer.screenshot({path:info.outputPath('desktop-briar-safe-path.png')});
-  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
   await walk(owner,{x:12.5,y:13.35});
   await expect.poll(async()=>(await feet(owner))?.position.y).toBeLessThan(13.6);
   await walk(owner,{x:12.5,y:10.1});

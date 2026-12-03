@@ -1667,6 +1667,14 @@ export class WorldScene extends Phaser.Scene {
       this.paintPumpworks();
     } else if(this.room===BRIAR_HOLLOW) {
       this.briarArt=new BriarHollowArt(this);
+      for(const [x,y,kind] of [[7.3,6.8,'birch'],[18.5,6.9,'oak'],[5.3,14.25,'oak'],[20.5,14.3,'fruit']] as const){
+        const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;
+        const py=(y+.5)*TILE,px=(x+.5)*TILE;
+        for(const layer of ['trunk','canopy']){
+          this.add.image(px,py,'variety-tree-'+kind+'-'+layer)
+            .setOrigin(foot.x/meta.width,foot.y/meta.height).setScale(.78).setDepth(py+(layer==='canopy'?.03:0));
+        }
+      }
       label(11.1,HOLLOW_POSTS.y+1.03,'Safe trail').setFontSize(12);
       label(15.3,HOLLOW_POSTS.y-.49,'Bailiff’s patch').setFontSize(12);
       label(HOLLOW_EXIT.point.x+.5,HOLLOW_EXIT.point.y+1,'Inkwood trail ↓').setFontSize(12);
@@ -1727,7 +1735,7 @@ export class WorldScene extends Phaser.Scene {
     this.walkMark.fillEllipse(0, 0, 21, 14).strokeEllipse(0, 0, 21, 14);
     this.walkMark.lineStyle(2, 0x50694d).lineBetween(-4, 0, 4, 0).lineBetween(0, -3, 0, 3);
     this.actor=this.add.image(0,0,'variety-resident-'+residentArt(this.residentId),0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale);
-    this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : (this.room==='trail'||this.room===BRIAR_HOLLOW)?'#87966f':'#c5b28d');
+    this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : (this.room==='trail')?'#87966f':this.room===BRIAR_HOLLOW?'#a6b58a':'#c5b28d');
     this.cameras.main.setBounds(0, 0, w.width * TILE, w.height * TILE);
     // Small interiors and the bounded trail stay centred on large screens; phones retain follow-and-pan.
     const roomBounds=(size?:{width:number;height:number})=>{

@@ -25,8 +25,17 @@ export class BriarHollowArt {
    ground.lineStyle(1.5,0x80956b,.8).beginPath().moveTo(x-4,y+2).lineTo(x,y-5).lineTo(x+4,y+2).strokePath();
   }
   ground.fillStyle(0x9bac75,1).fillEllipse(13.1*TILE,8.55*TILE,14.25*TILE,9.6*TILE);
-  ground.fillStyle(0xb7a478,1).fillRoundedRect(-42,14.9*TILE,HOLLOW_WORLD.width*TILE+84,2.7*TILE,50);
-  ground.fillStyle(0xd7c497,1).fillRoundedRect(-42,15.08*TILE,HOLLOW_WORLD.width*TILE+84,2.36*TILE,48);
+  const trail=new Phaser.Curves.Spline([
+   new Phaser.Math.Vector2(12.75*TILE,19.5*TILE),new Phaser.Math.Vector2(12.85*TILE,16.6*TILE),
+   new Phaser.Math.Vector2(11.75*TILE,15.1*TILE),new Phaser.Math.Vector2(12.7*TILE,12.85*TILE),
+  ]).getPoints(42);
+  for(const point of trail)ground.fillStyle(0xb9a67b,1).fillCircle(point.x,point.y,35);
+  for(const [i,point] of trail.entries())ground.fillStyle(0xd1c192,1).fillCircle(point.x,point.y,Math.min(31,22+i*.3));
+  for(const [x,y] of [[2.5,5.7],[4.2,11.2],[22.4,4.1],[22.1,10.75],[17.4,16.8],[8.4,17.7]]){
+   ground.fillStyle(0x839469,1).fillEllipse(x*TILE,y*TILE,25,8);
+   ground.lineStyle(1.6,0x667d54,.86).lineBetween(x*TILE-4,y*TILE+1,x*TILE-8,y*TILE-8)
+    .lineBetween(x*TILE,y*TILE+1,x*TILE+1,y*TILE-12).lineBetween(x*TILE+4,y*TILE+1,x*TILE+10,y*TILE-8);
+  }
   for(const [left,top,width,height] of HOLLOW_WORLD.blocked){
    const x=(left+width/2)*TILE,y=(top+height/2)*TILE;
    const brush=scene.add.graphics().setPosition(x,y).setDepth(y+height*TILE/2);

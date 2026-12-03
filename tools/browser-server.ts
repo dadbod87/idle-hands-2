@@ -13,6 +13,7 @@ const {pool}=await openBrowserDatabase();
 await pool.query('drop schema if exists ih2 cascade; drop schema if exists ih2_meta cascade');await migrate(pool);
 const riverPinOwner={id:'river-pebble',name:'Pebble'};
 const riverPinPeer={id:'river-brook',name:'Brookwatch'};
+const pondResident={id:'pond-kettle',name:'Kettle'};
 const riverResidents=[{id:'river-purl',name:'Purlbank'},{id:'river-rill',name:'Rill'},riverPinOwner,riverPinPeer];
 const orchardResidents=[{id:'orchard-sorrel',name:'Sorrel'},{id:'orchard-flint',name:'Flint'}];
 const parcelResidents=[{id:'parcel-fern',name:'Fern'},{id:'parcel-cedar',name:'Cedar'}];
@@ -26,8 +27,11 @@ const bladeResident={id:'depth-fixture-sedge',name:'Sedge'};
 const depthResidents=[{id:'depth-fixture-hazel',name:'Hazel'},{id:'depth-fixture-birch',name:'Birch'},{id:'depth-fixture-cypress',name:'Cypress'},
  ...archiveResidents.map(({id,name})=>({id,name})),bladeResident];
 const fieldResidents=[{id:'field-tamsin',name:'Tamsin'},{id:'field-milo',name:'Milo'}];
-const app=createTownServer({pool,secret:'isolated-browser-fixture-signing-key-040',port:4197,fixtureResidents:[...depthResidents,...TRADE_BROWSER_RESIDENTS,...fieldResidents,...orchardResidents,...riverResidents,...parcelResidents,{id:'outing-walker',name:'Wren'},{id:'craft-maker',name:'Ivy'},{id:'receipt-maker',name:'Mira'},{id:'receipt-other',name:'Sol'},{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},{id:'pine-maker',name:'Ember'},{id:'pine-visitor',name:'Finch'},{id:'clarity-gardener',name:'Rowan'},{id:'post-maker',name:'Jules'},{id:'post-visitor',name:'Kit'},{id:'box-owner',name:'Robin'},{id:'box-visitor',name:'Vale'},{id:'workroom-owner',name:'Lark'},{id:'workroom-visitor',name:'Moss'}]});
+const app=createTownServer({pool,secret:'isolated-browser-fixture-signing-key-040',port:4197,fixtureResidents:[...depthResidents,...TRADE_BROWSER_RESIDENTS,...fieldResidents,...orchardResidents,...riverResidents,pondResident,...parcelResidents,{id:'outing-walker',name:'Wren'},{id:'craft-maker',name:'Ivy'},{id:'receipt-maker',name:'Mira'},{id:'receipt-other',name:'Sol'},{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},{id:'pine-maker',name:'Ember'},{id:'pine-visitor',name:'Finch'},{id:'clarity-gardener',name:'Rowan'},{id:'post-maker',name:'Jules'},{id:'post-visitor',name:'Kit'},{id:'box-owner',name:'Robin'},{id:'box-visitor',name:'Vale'},{id:'workroom-owner',name:'Lark'},{id:'workroom-visitor',name:'Moss'}]});
 for(const[id,name]of [['aster','Aster'],['bea','Bea'],['casey','Casey']]){const snapshot=await app.store.ensurePlayer(id,name);const state=snapshot.workshop;state.bridgeKits=48;state.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,state]);}
+await app.store.ensurePlayer(pondResident.id,pondResident.name);
+const pond=COMMONS_STOPS.find(stop=>stop.id==='commons-pond')!;
+await app.store.savePosition(pondResident.id,{room:'square',position:pond.point});
 const riverWalk=COMMONS_STOPS.find(stop=>stop.id==='commons-riverwalk')!;
 for(const {id,name} of riverResidents){
  await app.store.ensurePlayer(id,name);

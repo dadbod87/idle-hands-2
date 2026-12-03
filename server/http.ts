@@ -516,7 +516,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const pin=waterlinePin(result.snapshot.riverSurvey).worn?true as const:undefined;
     if(current.wornWaterlinePin!==pin){current.wornWaterlinePin=pin;dirty=true;}
     if(current.wornMosswalkBoots!==boots){current.wornMosswalkBoots=boots;dirty=true;}
-    if(result.ok&&!result.replayed&&['wear-mosswalk-boots','river-survey','wear-waterline-pin'].includes(String(roomWrite?.kind)))invalidateResident(id);
+    if(result.ok&&!result.replayed&&['wear-mosswalk-boots','river-survey','wear-waterline-pin','pond-watch'].includes(String(roomWrite?.kind)))invalidateResident(id);
     if(result.ok&&!result.replayed&&['start-coat','collect-coat','style-coat','start-cape','collect-cape','style-cape','start-shirt','collect-shirt','wear-shirt'].includes(String((command as {action?:{kind?:unknown}})?.action?.kind)))
       invalidateResident(id);
 

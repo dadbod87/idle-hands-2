@@ -60,7 +60,16 @@ export const NOTICE_HANGING={
  approach:{xOffset:-77,yOffset:70},
  story:'A stitched view of Ledgerwick. Artistic license covers the planning permission.',
 } as const;
+export const POND_PRINT={
+ id:'pond-print',
+ name:'The pond is in session',
+ art:'/art/pond/pond-print.svg',
+ alt:'Pond field print showing a moorhen, water strider and dragonfly',
+ story:'Three shores recorded. The moorhen chaired the meeting.',
+} as const;
+
 export const HOME_KEEPSAKES = {
+ 'pond-print':POND_PRINT,
  naturalist: NATURALIST_KEEPSAKE,
  'woodland-certificate': WOODLAND_KEEPSAKE,
  'alder-swatch':ALDER_KEEPSAKE,
@@ -70,7 +79,7 @@ export const HOME_KEEPSAKES = {
  'cider-print':CIDER_PRINT,
  'notice-hanging':NOTICE_HANGING,
 } as const;
-const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','collector-dial','archive-chart','cider-print','notice-hanging'] as const;
+const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','collector-dial','archive-chart','cider-print','notice-hanging','pond-print'] as const;
 type WallDisplay=typeof WALL_DISPLAY_IDS[number];
 export const HOME_KEEPSAKE_IDS=['naturalist',...WALL_DISPLAY_IDS] as const;
 export type HomeKeepsake=typeof HOME_KEEPSAKE_IDS[number];

@@ -25,6 +25,7 @@ import { earnedNaturalist, HOME_DISPLAY_SLOTS, HOME_KEEPSAKES, HOME_KEEPSAKE_IDS
 import { earnedFieldCertificate } from '../src/game/outing.ts';
 import { privateOuting } from './outing.ts';
 import {atParcelShelf,lockSnackParcel,readSnackShelf,snackCommandSchema,snackSlotHeld,writeSnackParcel} from './snack-shelf.ts';
+import {completePondWatch,POND_WATCH,POND_WATCH_IDS,pondSubjects,recordPondWatch,sharedPondWatch,type PondWatch,type SharedPondWatch} from '../src/game/pond-watch.ts';
 import {waterlinePin} from '../src/game/waterline-pin.ts';
 import {applyRiverSurvey,riverActionSchema,RIVER_SPOTS,sharedRiverSurvey,type RiverSurvey,type SharedRiverSurvey} from '../src/game/river-survey.ts';
 import {confirmOrchardAction,orchardSnapshot} from './orchard-command.ts';
@@ -70,6 +71,7 @@ export type TownSnapshot = {
   outing:OutingState;
   orchard?: OrchardPantry | 'unavailable' | null;
   riverSurvey?: SharedRiverSurvey;
+  pondWatch?: SharedPondWatch;
   housingSites:Array<{plotId:string;ownerId:string;ownerName:string;phase:'building'|'ready'}>;housing:Awaited<ReturnType<typeof privateHousing>>;cafe:CafePublicState;
   playerId: string; name: string; workshop: WorkshopState; position: TownPosition;
   quest: { contentVersion: 1; awarded: string[] };
@@ -88,7 +90,7 @@ export type TownSnapshot = {
 };
 export type TownResult = { ok: boolean; message: string; replayed: boolean; revision: number; snapshot: TownSnapshot; publicChanged?:boolean;favorPeerId?:string;favorStockChanged?:true;collection?:CollectionGrant;teapotAwarded?:boolean };
 type Receipt = Omit<TownResult, 'snapshot' | 'replayed'>;
-type PlayerRow = { id: string; name: string; workshop: WorkshopState; position: TownPosition; quest_content_version: number; orchard:unknown; river_survey:unknown; worn_headwear:unknown;worn_mosswalk_boots:boolean;valley_graft:unknown };
+type PlayerRow = { id: string; name: string; workshop: WorkshopState; position: TownPosition; quest_content_version: number; orchard:unknown; river_survey:unknown; pond_watch:unknown; worn_headwear:unknown;worn_mosswalk_boots:boolean;valley_graft:unknown };
 const idSchema = z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/);
 const base = { id: idSchema, expectedRevision: z.number().int().min(0).max(1_000_000) };
 const slotSchema = z.enum(HOME_SLOTS.map(s => s.id) as [string, ...string[]]);
@@ -117,6 +119,8 @@ const specialSchema = z.discriminatedUnion('kind', [
   z.object({...base,kind:z.literal('display-home-keepsake'),plotId:z.string().regex(/^[1-9][0-9]{0,17}$/),keepsake:z.enum(HOME_KEEPSAKE_IDS).nullable(),slot:z.enum(HOME_DISPLAY_SLOTS).optional()}).strict(),
   z.object({ ...base, kind: z.literal('edit-plot'), plotId: z.string().regex(/^[1-9][0-9]{0,17}$/), action: z.enum(['place', 'remove']), slot: slotSchema, prop: z.enum(PROP_IDS).optional(), fromSlot: slotSchema.optional() }).strict()
 ]);
+const pondWatchCommandSchema=z.object({...base,kind:z.literal('pond-watch'),expectedPlayerId:idSchema,
+ observation:z.enum(POND_WATCH_IDS),choice:z.enum(pondSubjects)}).strict();
 const wearWaterlinePinSchema=z.object({...base,kind:z.literal('wear-waterline-pin'),expectedPlayerId:idSchema,wear:z.boolean()}).strict();
 const riverCommandSchema=z.object({...base,kind:z.literal('river-survey'),expectedPlayerId:idSchema,action:riverActionSchema}).strict();
 const orchardCommandSchema = z.object({...base,kind:z.literal('orchard'),expectedPlayerId:idSchema,action:orchardActionSchema}).strict();
@@ -266,7 +270,7 @@ export class TownStore {
     const collectorDial=dialLedger.safeParse(data.collector_dial);
     const outing=data.outing?outingSchema.parse(data.outing.state):createOuting();
     const mosswalkBoots=townMosswalkBoots(outing,player.worn_mosswalk_boots);
-    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
+    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
     const client = await this.pool.connect();
@@ -321,6 +325,7 @@ export class TownStore {
       let state = this.readState(player, now);let authoritativePosition=position;
       let orchardUpdate:OrchardPantry|undefined;
       let riverUpdate:RiverSurvey|undefined;
+      let pondUpdate:PondWatch|undefined;
       const prior = (await client.query('select payload_hash,result from ih2.command_receipts where player_id=$1 and command_id=$2', [id, cmd.id])).rows[0];
       if (prior) {
         const result: Receipt = prior.payload_hash === hash(raw) ? prior.result : { ok: false, message: 'That command ID was already used for a different request.', revision: state.revision };
@@ -556,6 +561,28 @@ export class TownStore {
           }
         }
       }
+      else if(cmd.kind==='pond-watch'){
+        const request=pondWatchCommandSchema.safeParse(raw);
+        if(!request.success)reject('Choose an observation from the field notes.');
+        else if(request.data.expectedPlayerId!==id)reject('The active resident changed. Review the current notes.');
+        else {
+          const {observation,choice}=request.data,at=POND_WATCH[observation].point;
+          const stateNow=sharedPondWatch(player.pond_watch);
+          if(position.room!=='square'||Math.hypot(at.x-position.position.x,at.y-position.position.y)>1.4||
+             !clearSegment('square',position.position,at,worlds.square))reject('Walk to that shore before recording the clue.');
+          else if(stateNow==='unavailable')reject('The saved field notes could not be read. They were kept.');
+          else{
+            const recorded=recordPondWatch(stateNow,observation,choice);
+            if(!recorded.changed)reject(recorded.message);
+            else{
+              pondUpdate=recorded.state;
+              const message=completePondWatch(pondUpdate)?'Pond Watch complete. Your print is ready.':recorded.message;
+              state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+              result={ok:true,message,revision:state.revision};
+            }
+          }
+        }
+      }
       else if(cmd.kind==='wear-waterline-pin'){
         const request=wearWaterlinePinSchema.safeParse(raw),survey=sharedRiverSurvey(player.river_survey);
         const pin=waterlinePin(survey);
@@ -696,6 +723,8 @@ export class TownStore {
             else if(action.keepsake==='alder-swatch'&&!(await client.query(
               'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,MOSSBANK_AWARDS.finish],
             )).rowCount)reject('Finish Wren’s survey to earn the alder swatch.');
+            else if(action.keepsake==='pond-print'&&!completePondWatch(sharedPondWatch(player.pond_watch)))
+              reject('Record all three Pond Watch observations to earn the print.');
             else if(action.keepsake==='cider-print'&&!(await client.query(
               'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,VALLEY_PRESS_AWARD],
             )).rowCount)reject('Pull your First Pressing print at the Cider court first.');
@@ -710,7 +739,7 @@ export class TownStore {
             else if(action.keepsake==='collector-dial'&&!(await ownsCollectorDial(client,id)))
               reject('Earn the Blue Enamel Dial in a Collector rematch or recover it at the salvage tray first.');
             else if(action.keepsake===current)
-              reject(action.keepsake==='notice-hanging'?'The wall hanging is already displayed.':action.keepsake==='cider-print'?'The First Pressing print is already displayed.':action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='collector-dial'?'The Blue Enamel Dial is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
+              reject(action.keepsake==='pond-print'?'The Pond Watch print is already displayed.':action.keepsake==='notice-hanging'?'The wall hanging is already displayed.':action.keepsake==='cider-print'?'The First Pressing print is already displayed.':action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='collector-dial'?'The Blue Enamel Dial is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
             else {
               const other=workroom?ownPlot.keepsake:ownPlot.workroom_keepsake;
               const moved=action.keepsake!==null&&action.keepsake===other;
@@ -719,9 +748,9 @@ export class TownStore {
               await client.query('update ih2.plots set keepsake=$2,workroom_keepsake=$3 where owner_id=$1',[id,entry,second]);
               state.revision++;
               state.observedAt=now;
-              state.lastMessage=action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='collector-dial'?'Blue Enamel Dial displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
+              state.lastMessage=action.keepsake==='pond-print'?'Pond Watch print displayed for visitors.':action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='collector-dial'?'Blue Enamel Dial displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
                 action.keepsake?'Certificate displayed for visitors.':
-                current==='notice-hanging'?'Wall hanging taken down. You still own it.':current==='cider-print'?'Print taken down. It stays in your Journal.':current==='collector-gauge'?'Gauge taken down. It stays in your Journal.':current==='archive-chart'?'Chart taken down. It stays in your Journal.':current==='collector-dial'?'Dial taken down. It stays in your Journal.':current==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
+                current==='pond-print'?'Pond Watch print taken down. It stays in your Journal.':current==='notice-hanging'?'Wall hanging taken down. You still own it.':current==='cider-print'?'Print taken down. It stays in your Journal.':current==='collector-gauge'?'Gauge taken down. It stays in your Journal.':current==='archive-chart'?'Chart taken down. It stays in your Journal.':current==='collector-dial'?'Dial taken down. It stays in your Journal.':current==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
               if(moved&&action.keepsake)state.lastMessage=HOME_KEEPSAKES[action.keepsake].name+
                 ' moved to the '+(workroom?'workroom':'entry')+' display.';
               result={ok:true,message:state.lastMessage,revision:state.revision,publicChanged:true};
@@ -845,6 +874,7 @@ export class TownStore {
       if (result.ok) {
         if (questStep(state).complete) await client.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing', [id, 'orientation-v1']);
         if(orchardUpdate)await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now(),orchard=$4 where id=$1', [id,state,authoritativePosition,orchardUpdate]);
+        else if(pondUpdate)await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now(),pond_watch=$4 where id=$1',[id,state,authoritativePosition,pondUpdate]);
         else if(riverUpdate)await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now(),river_survey=$4 where id=$1',[id,state,authoritativePosition,riverUpdate]);
         else await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now() where id=$1', [id, state, authoritativePosition]);
       } else if (player.quest_content_version === 0) {

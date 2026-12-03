@@ -709,3 +709,40 @@ test('The earned dial is private until the owner displays it for the visitor',as
   expect(errors).toEqual([]);
  }finally{await Promise.all([ownerContext.close(),guestContext.close()]);}
 });
+
+test('An earned Pond Watch print previews privately and updates an actual visiting resident',async({browser},info)=>{
+ const game=(process.env.IH2_GALLERY_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day';
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,guest]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const own=(name:string)=>owner.getByRole('button',{name,exact:true});
+ const frame=()=>guest.evaluate(()=>(window as any).__pilot?.metrics().visual.home.keepsakeTexture);
+ try{
+  await Promise.all([owner,guest].map(page=>page.goto(game)));
+  await own('Bank Keeper').tap();
+  await guest.getByRole('button',{name:'Bank Guest',exact:true}).click();
+  await Promise.all([owner,guest].map(page=>expect(page.locator('#location')).toHaveAttribute('data-room','home-expanded')));
+  await own('Journal').tap();
+  await expect(owner.locator('[data-pond-watch-journal]')).toContainText('3 of 3');
+  await own('Preview your pond print').tap();
+  await expect(owner.getByText('The pond is in session · private preview.',{exact:true})).toBeFocused();
+  const display=own('Display for visitors');
+  await expect(display).toBeEnabled();
+  expect(await frame()).toBeNull();
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await display.scrollIntoViewIfNeeded();
+  await expect(display).toBeInViewport();
+  await owner.screenshot({path:info.outputPath('phone-pond-display-preview.png')});
+  await display.tap();
+  await expect.poll(frame).toBe('home-pond-print');
+  await guest.screenshot({path:info.outputPath('desktop-pond-display.png')});
+  await own('Take down frame').tap();
+  await expect.poll(frame).toBeNull();
+  await owner.reload();
+  await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot.town()?.pondWatch?.recorded.length)).toBe(3);
+  await own('Journal').tap();
+  await expect(own('Preview your pond print')).toBeVisible();
+  await guest.getByRole('button',{name:'Journal',exact:true}).click();
+  await expect(guest.locator('[data-pond-watch-journal]')).toHaveCount(0);
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

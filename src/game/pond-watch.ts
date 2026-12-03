@@ -36,20 +36,28 @@ export function pondWatchId(id:string):PondWatchId|undefined{
   return POND_WATCH_IDS.find(candidate=>candidate===id);
 }
 
-const watchSchema=z.object({version:z.literal(1),recorded:z.array(z.enum(POND_WATCH_IDS)).max(POND_WATCH_IDS.length)})
+export const pondWatchSchema=z.object({version:z.literal(1),recorded:z.array(z.enum(POND_WATCH_IDS)).max(POND_WATCH_IDS.length)})
   .strict().refine(watch=>new Set(watch.recorded).size===watch.recorded.length);
 
-export type PondWatch=z.infer<typeof watchSchema>;
-export function readPondWatch(raw:string|null):PondWatch{
-  return raw===null?{version:1,recorded:[]}:watchSchema.parse(JSON.parse(raw));
+export type PondWatch=z.infer<typeof pondWatchSchema>;
+export type SharedPondWatch=PondWatch|'unavailable';
+export const newPondWatch=():PondWatch=>({version:1,recorded:[]});
+
+export function sharedPondWatch(value:unknown):SharedPondWatch{
+ if(value==null)return newPondWatch();
+ const result=pondWatchSchema.safeParse(value);
+ return result.success?result.data:'unavailable';
 }
-export const completePondWatch=(state:PondWatch|null)=>state?.recorded.length===POND_WATCH_IDS.length;
+export function readPondWatch(raw:string|null):PondWatch{
+  return raw===null?newPondWatch():pondWatchSchema.parse(JSON.parse(raw));
+}
+export const completePondWatch=(state:SharedPondWatch|null|undefined)=>!!state&&state!=='unavailable'&&state.recorded.length===POND_WATCH_IDS.length;
 export const pondSubjects=subjects;
 
 export function recordPondWatch(state:PondWatch, id:PondWatchId, choice:string){
-  const previous=watchSchema.parse(state);
+  const previous=pondWatchSchema.parse(state);
   if(previous.recorded.includes(id))return {state:previous,changed:false,message:'You have already recorded this observation.'};
   if(choice!==POND_WATCH[id].answer)return {state:previous,changed:false,message:'Look at the clue again or visit another shore.'};
-  const next=watchSchema.parse({version:1,recorded:[...previous.recorded,id]});
+  const next=pondWatchSchema.parse({version:1,recorded:[...previous.recorded,id]});
   return {state:next,changed:true,message:'Observation saved.'};
 }

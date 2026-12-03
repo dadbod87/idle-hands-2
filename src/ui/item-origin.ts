@@ -35,6 +35,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'alder-swatch':{quality:'uncommon',source:'Wren’s Mossbank survey'},
  'cider-print':{quality:'rare',source:'Hidden Valley’s first pressing'},
  'notice-hanging':{quality:'rare',source:'Crafted at the sewing table'},
+ 'pond-print':{quality:'uncommon',source:'Founders’ Pond observations'},
  'archive-chart':{quality:'uncommon',source:'Flooded Archive chest'},
  'collector-gauge':{quality:'rare',source:'Collector’s chest'},
  'collector-dial':{quality:'rare',source:'Collector rematch'},

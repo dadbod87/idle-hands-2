@@ -735,3 +735,49 @@ test('The third shared Riverwalk find earns a private pin that can be worn in to
   expect(errors).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
+
+test('Shared Pond Watch follows three shore paths and keeps the completed print in Journal',async({browser,baseURL},info)=>{
+ test.setTimeout(70_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const page=await phone.newPage(),errors:string[]=[];
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const town=()=>page.evaluate(()=>(window as any).__pilot.town());
+ try{
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Kettle').tap();
+  await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  const initial=(await town()).workshop;
+  await page.locator('#interact').tap();
+  await expect(page.getByRole('heading',{name:'Pond field walk'})).toBeVisible();
+  await button('Walk to Reed hide').tap();
+  await expect(page.getByRole('dialog',{name:'Reed hide'})).toBeVisible({timeout:20_000});
+  await button('Dragonfly').tap();
+  await expect(page.locator('.pond-watch-status')).toContainText('Look at the clue again');
+  expect((await town()).pondWatch).toBeUndefined();
+  await button('Moorhen').tap();
+  await expect(page.locator('.pond-watch-progress')).toHaveText('1 of 3 observations saved');
+  await button('Walk to Water lookout').tap();
+  await expect(page.getByRole('dialog',{name:'Water lookout'})).toBeVisible({timeout:20_000});
+  await button('Water strider').tap();
+  await expect(page.locator('.pond-watch-progress')).toHaveText('2 of 3 observations saved');
+  await page.screenshot({path:info.outputPath('phone-pond-watch.png')});
+  await button('Walk to Sunny bank').tap();
+  await expect(page.getByRole('dialog',{name:'Sunny bank'})).toBeVisible({timeout:20_000});
+  await button('Dragonfly').tap();
+  await expect(page.locator('.pond-watch-progress')).toHaveText('3 of 3 observations saved');
+  await button('Preview your pond print').tap();
+  await expect(page.getByRole('img',{name:'Pond field print showing a moorhen, water strider and dragonfly'})).toBeVisible();
+  await expect(button('Walk to Housing Registry')).toBeVisible();
+  await page.setViewportSize({width:1440,height:900});
+  await page.screenshot({path:info.outputPath('desktop-pond-print.png')});
+  await page.reload();
+  await expect.poll(async()=>(await town())?.pondWatch.recorded).toEqual(['pond-reeds','pond-water','pond-bank']);
+  await button('Journal').tap();
+  await expect(page.locator('[data-pond-watch-journal]')).toContainText('3 of 3');
+  expect((await town()).workshop.inventory).toEqual(initial.inventory);
+  expect((await town()).workshop.job).toEqual(initial.job);
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:pond-watch:v1'))).toBeNull();
+  expect(errors).toEqual([]);
+ }finally{await phone.close();}
+});

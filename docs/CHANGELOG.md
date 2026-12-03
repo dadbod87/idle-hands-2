@@ -1,3 +1,7 @@
+# December 3 — a print for the pond watch
+
+Visit all three Founders’ Pond shores on a shared town account and keep the illustrated print. Preview it in your Journal and choose whether your visitors can see it on your wall.
+
 # December 3 — life on Founders’ Pond
 
 A red-billed moorhen swims along the reeds at Founders’ Pond. It stays still with reduced motion. The shared workbench also suggests a nearby outing while a long job runs.

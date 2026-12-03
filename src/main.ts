@@ -44,7 +44,7 @@ import {WINDOWSILL_STOP} from './game/home-windowsill.ts';
 import {showHomeWindowsill} from './ui/home-windowsill.ts';
 import {showNurseryKeeper} from './ui/glasshouse-plants.ts';
 import {GlasshouseBoard} from './ui/glasshouse.ts';
-import {POND_WATCH_KEY,POND_WATCH_STOPS,completePondWatch,pondWatchId,readPondWatch,recordPondWatch,type PondWatchId} from './game/pond-watch.ts';
+import {newPondWatch,POND_WATCH,POND_WATCH_IDS,POND_WATCH_KEY,POND_WATCH_STOPS,completePondWatch,pondWatchId,readPondWatch,recordPondWatch,type PondWatchId} from './game/pond-watch.ts';
 import {mountPondWatch} from './ui/pond-watch.ts';
 import {newRiverSurvey,readRiverSurvey,RIVER_SURVEY_KEY,type RiverSurvey,type RiverSpot} from './game/river-survey.ts';
 import {earnedFieldCertificate} from './game/outing.ts';
@@ -57,7 +57,7 @@ import {headwearName,isHeadwear} from './art/headwear.ts';
 import { WORKSHOP_LODGE_BOARD } from './game/home-lodge.ts';
 import { benchWork } from './game/crafting-view.ts';
 import { SUNROOM_NOTEBOOK } from './game/home-sunroom.ts';
-import { displayedHomeKeepsake, HOME_DISPLAY_STOP_IDS, type HomeDisplaySlot, HOME_KEEPSAKES, COLLECTOR_GAUGE, COLLECTOR_DIAL, ARCHIVE_CHART } from './game/home-keepsake.ts';
+import { displayedHomeKeepsake, HOME_DISPLAY_STOP_IDS, type HomeDisplaySlot, HOME_KEEPSAKES, POND_PRINT, COLLECTOR_GAUGE, COLLECTOR_DIAL, ARCHIVE_CHART } from './game/home-keepsake.ts';
 import {FIRST_MORNING_KEY,readFirstMorning,saveFirstMorning,type MorningRead} from './game/first-morning.ts';
 import {mountDoorLight} from './ui/door-light.ts';
 import {ARRIVAL_STORIES} from './game/arrival-stories.ts';
@@ -637,6 +637,7 @@ const town=townMode?new TownClient({
    refreshMenuFrame(2);
   }
  session.setSquareStops([
+  ...POND_WATCH_STOPS,
   ...(snapshot.orchard!==undefined?ORCHARD_STOPS:[]),
   ...(snapshot.sharedPumpworks?[PUMPWORKS_DOOR]:[]),
  ]);
@@ -724,6 +725,29 @@ const outingUI=new OutingUI({open:openPanel,body,position:()=>({room:session.roo
 scene.outingState=()=>outingUI.snapshot();
 refreshWoodlandCertificate();
 const orchardTable=worlds.square.stops.find(stop=>stop.id==='commons-orchard')!;
+const emptyPondWatch=newPondWatch();
+function readSharedPondWatch(){
+ const snapshot=town?.snapshot;
+ if(!snapshot||snapshot.pondWatch==='unavailable')return null;
+ return snapshot.pondWatch??emptyPondWatch;
+}
+function previewPondPrint(){
+ if(!town){workshop.showJournal('pond');return;}
+ const snapshot=town.snapshot,plot=snapshot?.plot;
+ if(!snapshot||!completePondWatch(snapshot.pondWatch))return;
+ if(plot&&plot.ownerId===snapshot.playerId&&session.room.startsWith('home')&&homePlotId===plot.id){
+  townUI?.previewOwnKeepsake('pond-print');return;
+ }
+ openPanel(POND_PRINT.name);
+ const art=document.createElement('img');
+ art.className='workshop-print-preview';art.src=POND_PRINT.art;art.alt=POND_PRINT.alt;
+ art.width=180;art.height=120;
+ const next=document.createElement('button');
+ next.type='button';next.className='destination';
+ next.textContent=plot?'Find my home':'Walk to Housing Registry';
+ next.onclick=()=>plot?townUI?.showPlots(plot.id):goNamedDestination('square','plot');
+ body.append(art,paragraph(POND_PRINT.story),next);
+}
 const orchardAvailable=()=>!town||town.snapshot?.orchard!==undefined;
 if(town)scene.riverNow=town.serverNow;
 const emptyRiverSurvey=newRiverSurvey();
@@ -939,6 +963,19 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town))??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },fieldJournal:body=>{
+ const pond=town?.snapshot?.pondWatch;
+ if(pond&&pond!=='unavailable'&&pond.recorded.length){
+  const next=POND_WATCH_IDS.find(id=>!pond.recorded.includes(id));
+  const entry=document.createElement('section');
+  entry.className='journal-ready-return';
+  entry.dataset.pondWatchJournal='';
+  const heading=document.createElement('h3');heading.textContent='Pond Watch';
+  const button=document.createElement('button');button.type='button';button.className='destination';
+  button.textContent=next?'Walk to '+POND_WATCH[next].name:'Preview your pond print';
+  button.onclick=next?()=>goNamedDestination('square',next):previewPondPrint;
+  entry.append(heading,paragraph(pond.recorded.length+' of 3 observations saved.'),button);
+  body.append(entry);
+ }
  if(town?.snapshot?.sharedPumpworks){
   const directTrainingRoute=session.room==='square'||session.room==='workshop';
   refreshTraining=mountFieldTraining({
@@ -1717,11 +1754,18 @@ function activate(stop: Stop) {
     goNamedDestination('lodging','lodging-note');return;
   }
   const pond=pondWatchId(stop.id);
-  if(!townMode&&(pond||stop.id==='commons-pond')){
+  if(pond||stop.id==='commons-pond'){
     feedback.textContent='At '+stop.name+'.';
     stopWalkButton.hidden=true;
     openPanel(stop.name);
-    mountPondWatch(body,{read:readLocalPondWatch,save:savePondObservation,walk:id=>goNamedDestination('square',id),previewPrint:()=>workshop.showJournal('pond')},pond);
+    mountPondWatch(body,{
+     read:town?readSharedPondWatch:readLocalPondWatch,
+     save:town?async(observation,choice,active)=>(await town.savePondWatch({observation,choice},active)).message:savePondObservation,
+     walk:id=>goNamedDestination('square',id),
+     previewPrint:previewPondPrint,
+     needsRetry:town?()=>town.pondRetryAvailable:undefined,
+     retry:town?async active=>(await town.savePondWatch(null,active)).message:undefined,
+    },pond);
     return;
   }
   if(stop.id===WORKSHOP_PRINT_STOP.id){

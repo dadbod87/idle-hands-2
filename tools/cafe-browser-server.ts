@@ -43,13 +43,15 @@ const bucklerOwner={id:'buckler-reed',name:'Reed'};
 const bucklerPeer={id:'buckler-knit',name:'Knit'};
 const maulOwner={id:'maul-iron',name:'Iron'};
 const maulPeer={id:'maul-elm',name:'Elm'};
+const pondHomeowner={id:'pond-print-owner',name:'Bank Keeper'};
+const pondHomeGuest={id:'pond-print-guest',name:'Bank Guest'};
 const pikeOwner={id:'pike-point',name:'Point'};
 const pikePeer={id:'pike-ash',name:'Ash'};
 const bootsOwner={id:'mosswalk-briar',name:'Briar'};
 const bootsPeer={id:'mosswalk-pip',name:'Pipwatch'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,maulOwner,maulPeer,pikeOwner,pikePeer,bootsOwner,bootsPeer,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,maulOwner,maulPeer,pikeOwner,pikePeer,pondHomeowner,pondHomeGuest,bootsOwner,bootsPeer,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -152,6 +154,16 @@ await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) v
  dialHouse.id,{...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID(),
   collectorDial:{version:1,wins:[{encounter:randomUUID(),at:lastEligibleWin,outcome:'drop'}]}},
 ]);
+const pondHome=await app.store.ensurePlayer(pondHomeowner.id,pondHomeowner.name);
+await app.store.ensurePlayer(pondHomeGuest.id,pondHomeGuest.name);
+await pool.query('update ih2.players set pond_watch=$2 where id=$1',[pondHomeowner.id,{
+ version:1,recorded:['pond-reeds','pond-water','pond-bank'],
+}]);
+const pondHomePlot=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
+ [pondHomeowner.id,pondHome.workshop.placements])).rows[0].id;
+const pondHomePosition={room:'home-expanded',homePlotId:pondHomePlot,position:{x:9,y:11}} as const;
+await app.store.savePosition(pondHomeowner.id,pondHomePosition);
+await app.store.savePosition(pondHomeGuest.id,pondHomePosition);
 for(const resident of wearResidents){
  await app.store.ensurePlayer(resident.id,resident.name);
  await app.store.savePosition(resident.id,{room:'pumpworks',position:{x:4.4,y:9.2}});

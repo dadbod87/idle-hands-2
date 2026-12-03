@@ -6,6 +6,8 @@ type Host = {
   save: (id:PondWatchId, choice:string, active:()=>boolean) => Promise<string>;
   walk: (id:string) => void;
   previewPrint: () => void;
+  needsRetry?: () => boolean;
+  retry?: (active:()=>boolean) => Promise<string>;
 };
 
 export function mountPondWatch(body: HTMLElement, host: Host, current?: PondWatchId) {
@@ -50,7 +52,7 @@ export function mountPondWatch(body: HTMLElement, host: Host, current?: PondWatc
       study.append(art,clue);
       observation.replaceChildren(study);
       if (record?.recorded.includes(current)) observation.append(paragraph(spot.note));
-      else if (record) {
+      else if (record&&!host.needsRetry?.()) {
         const options = document.createElement('fieldset');
         const legend = document.createElement('legend');
         legend.textContent = 'What left this clue?';
@@ -66,6 +68,11 @@ export function mountPondWatch(body: HTMLElement, host: Host, current?: PondWatc
       observation.replaceChildren(heading,paragraph('Three shores, three signs of life. Look closely and record what you find.'));
     }
     routes.replaceChildren();
+    const retrySave=host.retry;
+    if(host.needsRetry?.()&&retrySave){
+      const retry=button('Confirm observation',()=>void confirm(()=>retrySave(active),retry));
+      routes.append(retry);
+    }
     if (record) {
       const done = completePondWatch(record);
       if (done) routes.append(button('Preview your pond print',host.previewPrint));
@@ -79,13 +86,18 @@ export function mountPondWatch(body: HTMLElement, host: Host, current?: PondWatc
     }
     if (current) routes.append(button('Back to the pond sign',()=>host.walk('commons-pond')));
   }
-  async function choose(id:PondWatchId, choice:string, options:HTMLFieldSetElement) {
-    options.disabled = true;
+  const active=()=>surface.isConnected&&surface.closest('dialog')?.open===true;
+  function choose(id:PondWatchId,choice:string,options:HTMLFieldSetElement){
+    return confirm(()=>host.save(id,choice,active),options);
+  }
+  async function confirm(save:()=>Promise<string>,control:HTMLButtonElement|HTMLFieldSetElement){
+    control.disabled=true;
     try {
-      const message = await host.save(id,choice,()=>surface.isConnected&&surface.closest('dialog')?.open===true);
-      if (!surface.isConnected) return;
-      status.textContent = message;
-      if (host.read()?.recorded.includes(id)) render();
+      const message=await save();
+      if(!active())return;
+      status.textContent=message;
+      const saved=current&&host.read()?.recorded.includes(current);
+      if(saved||host.needsRetry?.()||control instanceof HTMLButtonElement)render();
       status.focus({preventScroll:true});
       const dialog = status.closest('dialog');
       const header = dialog?.querySelector('.dialog-head');
@@ -99,8 +111,15 @@ export function mountPondWatch(body: HTMLElement, host: Host, current?: PondWatc
         else if (statusBounds.bottom>bottom) dialog.scrollTop += statusBounds.bottom-bottom;
         if (status.getBoundingClientRect().top<top) dialog.scrollTop += status.getBoundingClientRect().top-top;
       }
+    } catch(error){
+      if(active()){
+        status.textContent=host.needsRetry?.()?'The reply was interrupted. Confirm the same observation to continue.':
+          error instanceof Error?error.message:'The observation could not be saved.';
+        if(host.needsRetry?.())render();
+        status.focus();
+      }
     } finally {
-      options.disabled = false;
+      control.disabled=false;
     }
   }
   surface.append(progress,observation,status,routes);

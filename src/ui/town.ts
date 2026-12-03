@@ -3,6 +3,7 @@ import {ownsNoticeHanging} from '../game/tailoring.ts';
 import {ownsFirstPressing} from '../game/valley-print.ts';
 import {mossbankFromAwards} from '../game/mossbank.ts';
 import { HOME_KEEPSAKES, HOME_DISPLAY_FRAMES, HOME_DISPLAY_NAMES, HOME_DISPLAY_SLOTS, displayedHomeKeepsake, earnedNaturalist, type HomeDisplaySlot, type HomeKeepsake } from '../game/home-keepsake.ts';
+import {completePondWatch} from '../game/pond-watch.ts';
 import { earnedFieldCertificate } from '../game/outing.ts';
 import {returnStops,returnSummary,type VisitBaseline} from '../game/return-summary.ts';
 import{TRELLIS_ID}from'../game/bench-furnishings.ts';
@@ -212,7 +213,8 @@ export class TownUI {
   if(snapshot.archiveChartOwned&&current!=='archive-chart')choices.push('archive-chart');
   if(ownsFirstPressing(snapshot.quest.awarded)&&current!=='cider-print')choices.push('cider-print');
   if(ownsNoticeHanging(snapshot.tailoring)&&current!=='notice-hanging')choices.push('notice-hanging');
-  const hasKeepsake=choices.some(choice=>choice==='alder-swatch'||choice==='collector-gauge'||choice==='collector-dial'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging');
+  if(completePondWatch(snapshot.pondWatch)&&current!=='pond-print')choices.push('pond-print');
+  const hasKeepsake=choices.some(choice=>choice==='alder-swatch'||choice==='collector-gauge'||choice==='collector-dial'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging'||choice==='pond-print');
   if(!choices.length){
    if(!current)contents.append(this.p(snapshot.homeKeepsakeChoices===true?'Finish three tree studies or both woodland repairs to earn a certificate.':'Record three tree studies to earn the Neighborhood Naturalist certificate.'));
    return contents;
@@ -466,12 +468,12 @@ export class TownUI {
   const dialog=this.host.body.closest('dialog');
   if(dialog)dialog.scrollTop=scroll;
  }
- previewOwnKeepsake(item:'collector-gauge'|'archive-chart'|'collector-dial'){
+ previewOwnKeepsake(item:'collector-gauge'|'archive-chart'|'collector-dial'|'pond-print'){
   const snapshot=this.client.snapshot,plot=snapshot?.plot;
   if(!snapshot||!plot||plot.ownerId!==snapshot.playerId||snapshot.homeKeepsakes!==true||
      !snapshot.position.room.startsWith('home')||snapshot.position.homePlotId!==plot.id)return;
   const earned=item==='collector-gauge'?snapshot.collectorGaugeOwned:
-   item==='collector-dial'?snapshot.collectorDial?.status==='owned':snapshot.archiveChartOwned;
+   item==='collector-dial'?snapshot.collectorDial?.status==='owned':item==='pond-print'?completePondWatch(snapshot.pondWatch):snapshot.archiveChartOwned;
   if(earned)this.showPlots(plot.id,item);
  }
  showPlots(plotId?:string,requested?:HomeKeepsake){

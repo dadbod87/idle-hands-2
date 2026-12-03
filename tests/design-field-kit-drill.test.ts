@@ -39,3 +39,26 @@ test('pike has room to counter after moving clear, and needs space for its point
  assert.equal(actInDrill(far,'strike',2110).enemy,12);
  assert.equal(actInDrill(hit,'strike',2390).enemy,9);
 });
+
+test('repeater fires three short shots and needs a safe reload while moving',()=>{
+ const first=actInDrill(moveDrill(startDrill('repeater'),1.5),'strike',0);
+ assert.equal(first.enemy,11);
+ assert.equal(first.bolts,2);
+ assert.equal(actInDrill(first,'strike',200).bolts,2);
+ const second=actInDrill(first,'strike',320);
+ const empty=actInDrill(second,'strike',640);
+ assert.equal(empty.bolts,0);
+ assert.equal(empty.enemy,9);
+ assert.match(actInDrill(empty,'strike',960).note,/Reload/);
+ const reloading=actInDrill(empty,'reload',960);
+ assert.equal(actInDrill(reloading,'reload',1000).reloadAt,2360);
+ assert.equal(advanceDrill(reloading,2359).bolts,0);
+ const reloaded=advanceDrill(moveDrill(reloading,.1),2360);
+ assert.equal(reloaded.bolts,3);
+ assert.equal(reloaded.hp,6);
+ const hit=advanceDrill(moveDrill(reloading,-1.5),2360);
+ assert.equal(hit.reloadAt,0);
+ assert.equal(hit.hp,4);
+ assert.equal(hit.bolts,0);
+ assert.match(hit.note,/Hit while reloading/);
+});

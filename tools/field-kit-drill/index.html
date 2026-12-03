@@ -9,7 +9,7 @@
 <body>
  <main>
   <h1>Field drill</h1>
-  <p>← → to move · Space to strike · B to brace.</p>
+  <p class="keyboard-guide">← → to move · Space to strike · B to brace.</p>
   <div id="tell"><strong>Ready</strong><small></small></div>
   <section class="yard" aria-label="Training arena" tabindex="0">
    <div id="danger"></div>
@@ -21,10 +21,11 @@
    <label>Health <meter id="health" min="0" max="6" value="6"></meter></label>
    <label>Target <meter id="enemy" min="0" max="12" value="12"></meter></label>
   </div>
+  <p id="bolts" hidden></p>
   <div class="controls">
    <button id="close" aria-label="Move closer">←</button><button id="away" aria-label="Step away">→</button>
    <button id="strike">Strike</button><button id="brace">Brace</button>
-   <button id="restart">Start drill</button>
+   <button id="reload" aria-keyshortcuts="R" hidden>Reload</button><button id="restart">Start drill</button>
   </div>
   <p id="reach" hidden></p>
   <p id="result" role="status"></p>

@@ -85,9 +85,14 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   const card=page.locator('[data-recipe-card=planter]');
   await expect(card).toContainText('Need 2 scrap + 2 timber + 1 supplies.');
   const depot=card.getByRole('button',{name:'Find scrap depot',exact:true});
-  await depot.scrollIntoViewIfNeeded();
+  const reason=card.locator('[data-recipe-reason]');
+  await reason.focus();
   await expect(depot).toBeInViewport({ratio:1});
-  expect(await card.locator('[data-recipe-reason]').evaluate(reason=>reason.scrollHeight<=reason.clientHeight)).toBe(true);
+  await expect(depot).toHaveAccessibleDescription('Need 2 scrap + 2 timber + 1 supplies.');
+  expect(await reason.evaluate(node=>{
+   const title=node.closest('dialog')?.querySelector('header')?.getBoundingClientRect();
+   return !!title&&node.getBoundingClientRect().top>=title.bottom&&node.scrollHeight<=node.clientHeight;
+  })).toBe(true);
   const size=await depot.boundingBox();
   expect(size?.width).toBeGreaterThanOrEqual(44);
   expect(size?.height).toBeGreaterThanOrEqual(44);

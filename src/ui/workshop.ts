@@ -262,7 +262,7 @@ export class WorkshopUI {
      const resource=recipeView(this.state,id).depot;
      if(resource)route.depot(resource,()=>this.showResource(resource,route.bench));
     },'destination recipe-depot');
-    depot.dataset.recipeDepot=id;depot.hidden=true;section.append(depot);
+    depot.dataset.recipeDepot=id;depot.hidden=true;depot.setAttribute('aria-describedby',reason.id);section.append(depot);
    }
    b.append(section);
   }

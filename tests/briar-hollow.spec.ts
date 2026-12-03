@@ -79,11 +79,14 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect.poll(async()=>(await get(owner))?.field.foe.phase).toBe('cleared');
   await expect(owner.locator('#briar-controls')).toContainText('Cleared');
   const fit=await owner.locator('#briar-controls button').evaluateAll(buttons=>buttons.every(button=>{
-   const box=button.getBoundingClientRect(),text=document.createRange();
-   text.selectNodeContents(button);
-   const glyphs=[...text.getClientRects()];
-   return box.width>=44&&box.height>=44&&box.right<=innerWidth&&
-    glyphs.every(rect=>rect.left>=box.left&&rect.right<=box.right)&&glyphs.length<3;
+   const box=button.getBoundingClientRect();
+   const wordsFit=[...button.childNodes].every(node=>{
+    const text=document.createRange();
+    text.selectNodeContents(node);
+    const glyphs=[...text.getClientRects()];
+    return glyphs.length===1&&glyphs.every(rect=>rect.left>=box.left&&rect.right<=box.right);
+   });
+   return box.width>=44&&box.height>=44&&box.right<=innerWidth&&wordsFit;
   }));
   expect(fit).toBe(true);
   await owner.screenshot({path:info.outputPath('phone-briar-200-cleared.png')});

@@ -54,11 +54,14 @@ This is the source and disposable validation record for the December 3 session. 
 | Revision | Scope | December 3 midday evidence |
 | --- | --- | --- |
 | f0fe5e1 | Playable town baseline | The focused native shared recipe and three depot round trips passed. Full browser groups one and two passed 111 and 106 cases. The third was running at this checkpoint. |
-| fcd90a8 | Connected woodland practice before the print | 748 game and PostgreSQL checks and a disposable database restart passed. A 320px touch emulator at 200% text and a desktop keyboard entered the real Inkwood route, cleared independent combat, and checked the exit. The full browser run waits for the earlier batch. |
+| fcd90a8 | Connected woodland practice before the print | 748 game and PostgreSQL checks and a disposable database restart passed. A 320px touch emulator at 200% text and a desktop keyboard entered the real Inkwood route, cleared independent combat, and checked the exit. Its intermediate full run was canceled while queued. The combined review carries the same encounter plus the prize and first-craft follow-ups through full browser acceptance. |
 | 7ff7719 | Durable woodland prize and visitor display | 749 game and PostgreSQL checks passed. The authority test checks the unique award, refusal before earning, a visitor standing outside, a confirmed visitor inside, and moving between the two private home positions. |
 | 81955e5 | On-demand home art | The focused native gallery test passed with two signed-in fictional residents. Zero frame requests in an empty home; only the two selected artworks as hung. A delayed image lands in the new position after the owner moves it. |
 | 3738882 | Shared first-craft receipt route | Four local and native browser cases passed using a minimal temporary roster. The full browser fixture uses the secondary café service to respect the primary resident cap. The real 320px phone route starts empty. |
-| 3966c1f | Combined review candidate | The real woodland branch passed its 320px/200% and short viewport print checks, including intact title words and a close button in view. The full game/restart and final three-group acceptance are in progress. |
+| 3966c1f | Combined review candidate | 749 game and database checks passed and the disposable database restart recovered the housing, outing and signed session. The actual woodland, all four receipt checks and gallery test passed. WebKit also passed the shared first craft and visitor gallery. |
+| ed5ef14 | Final combined candidate | Restoring native document visibility before Browser Reload removed the test-only WebKit request error. Chrome and WebKit pass the two-resident woodland, title and reload check. The full browser run follows f0fe5e1, preserving all three groups. |
+| 25d2a78 | Persistent first woodland win | Moved the reward eligibility to a private durable first-win receipt. 749 game and database checks, including interruption recovery and unique ownership, passed with a disposable restart. Chrome and WebKit went through a real fight, left, reloaded, returned from the Journal, pulled once and opened the print again. |
+| 41ef7a7 | Follow-up batch | Combines the saved win, a reachable counter cue, a ready Journal mark and the lamp. The real woodland check passed both Chrome and WebKit. Full game and browser coverage is queued with the earlier exact candidate. |
 
 Use the first run's exact proof when verifying a branch with later test-only edits. Only the final clean revision can pass the repository’s exact-head merge checks. The pending branch reviews have no production deployment or public game data.
 
@@ -73,6 +76,16 @@ The Pike browser comparison uses ordinary escape and arrival from Upper Pumpwork
 ## Movement sample
 
 A four-second held ArrowRight foreground walk on `ccdfd71` and `f8faa30` moved about 20 tiles at each comparison size. Foreground callback p95 milliseconds were 16.7 → 16.7 at 2560px, 16.7 → 16.8 at 3840px, and 16.7 → 16.8 at 360px. Neither candidate recorded a 50ms long task during those three walks. These are single loopback samples and measure callbacks, not claimed presentation rate, phone performance or network load.
+
+## Empty gallery transfer sample
+
+The old candidate requested 10 SVGs, 11,746 decoded bytes and 9,689 transferred bytes during a cold expanded-home visit. The combined candidate requested zero keepsake assets, at both 1440 × 900 desktop and 320 × 640 phone. This counts frame artwork only through Resource Timing at the ready room on the same local server. Each shape used a fresh Chromium context and a fictional owner with no frames hung. The visible two-frame visit uses the same native app and real commands. In that test the browser holds only the specified artwork response, then passes its original bytes through.
+
+## Lighting and counter readability
+
+Existing lamps now warm a bounded floor area at dusk and at night. The night capture compares pixels outside the original shade and stand. The phone case moves to the lamp and resizes to 200 percent with reduced motion. Eleven local climate and movement cases passed on the lamp branch plus the focused WebKit placement. Terra reviewed the desktop warmth and spotted a cropped shade in the first static phone sample. The replacement phone evidence is taken after the resident moves into the nook.
+
+A private stored Briar win now survives leaving and a reload before collection. The second visit starts a fresh patrol; it can use the press with the saved win. Paired corners and clear Hit text appear only during an opening within the existing weapon reach. The Journal’s ready cue clears on the actual claim.
 
 ## Hosted actions
 
@@ -91,4 +104,4 @@ The public portrait now draws the held pike using the same art as Gear. The new 
 
 ## Next checks
 
-Finish the current full browser chain in exact order, then run all three groups on the combined review. Preserve the earlier 344-case painted-town pass as an independent checkpoint. Run the hosted gates only on the chosen, authorized final candidate after local proof. Do an ordinary physical-phone walkthrough before drawing conclusions about device performance.
+Finish the current full browser chain in exact order, then run all three groups on the combined review. Preserve the earlier 344-case painted-town pass as an independent checkpoint. The two existing PRs are ancestors of the newest candidate. #108 is also an ancestor of #109. Their passing exact-head checks are independently available. The follow-up branch is 477 commits ahead of current main, with 38 migration files in that range. Review that inherited history in order before relying on one large merge. Run the hosted gates only on the chosen, authorized final candidate after local proof. Do an ordinary physical-phone walkthrough before drawing conclusions about device performance.

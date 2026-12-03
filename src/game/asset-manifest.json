@@ -1490,6 +1490,26 @@
       "kind": "original-svg"
     },
     {
+      "id": "market-shirt-moss",
+      "path": "art/tailoring/market-shirt-moss.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "market-shirt-moss-icon",
+      "path": "art/tailoring/market-shirt-moss-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "market-shirt-indigo",
+      "path": "art/tailoring/market-shirt-indigo.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "market-shirt-indigo-icon",
+      "path": "art/tailoring/market-shirt-indigo-icon.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "market-shirt",
       "path": "art/tailoring/market-shirt.svg",
       "kind": "original-svg"

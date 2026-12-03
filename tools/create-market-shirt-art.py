@@ -33,5 +33,13 @@ icon = cloth('M27 34q5 2 10 0l11 6-3 9-5-2 1 10H23l1-10-5 2-3-9Z',
              'M25 47h14M25 52h14', FRONT_COLLAR)
 frames = [front, back, side, f'<g transform="translate(64 0) scale(-1 1)">{side}</g>']
 sheet = ''.join(f'<g transform="translate({i*64} 0)">{frame}</g>' for i, frame in enumerate(frames))
-(ROOT / 'market-shirt.svg').write_text(svg('Market shirt facings', 256, 80, '0 0 256 80', sheet))
-(ROOT / 'market-shirt-icon.svg').write_text(svg('Market shirt', 52, 52, '12 24 40 40', icon))
+palettes = {
+    '': (FABRIC, STRIPE),
+    '-moss': ('#678269', '#b7bc8e'),
+    '-indigo': ('#626e9a', '#a8b8d3'),
+}
+for suffix, (fabric, stripe) in palettes.items():
+    (ROOT / f'market-shirt{suffix}.svg').write_text(
+        svg('Market shirt facings', 256, 80, '0 0 256 80', sheet.replace(FABRIC, fabric).replace(STRIPE, stripe)))
+    (ROOT / f'market-shirt{suffix}-icon.svg').write_text(
+        svg('Market shirt', 52, 52, '12 24 40 40', icon.replace(FABRIC, fabric).replace(STRIPE, stripe)))

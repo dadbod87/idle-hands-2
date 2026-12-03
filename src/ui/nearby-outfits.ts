@@ -1,4 +1,4 @@
-import {MARKET_SHIRT_NAME} from '../game/market-shirt.ts';
+import {MARKET_SHIRT_NAME,MARKET_SHIRT_COLORS,validMarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_BOOTS} from '../game/mosswalk-boots.ts';
 import {BUCKLER_ART,BUCKLER_NAME} from '../game/wicket-buckler.ts';
 import {CAPE_PALETTES,validCapeColor} from '../game/rain-cape.ts';
@@ -19,7 +19,7 @@ export function nearbyOutfits(
   &&(!room.startsWith('home')||!!scope.homePlotId&&peer.homePlotId===scope.homePlotId)
   &&(room!=='neighborhood'||!!scope.districtId&&peer.districtId===scope.districtId)
   &&Math.hypot(peer.position?.x-feet.x,peer.position?.y-feet.y)<=OUTFIT_INSPECTION_RADIUS
-  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||peer.wornMosswalkBoots===true||validCapeColor(peer.rainCape)||peer.marketShirt===true||validWorkshopCoatDye(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
+  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||peer.wornMosswalkBoots===true||validCapeColor(peer.rainCape)||validMarketShirtDye(peer.marketShirt)||validWorkshopCoatDye(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
 }
 
 export function nearbyOutfitList(room:string,position:Point,scope:OutfitScope,inspect:(id:string)=>void){
@@ -68,7 +68,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   const vest=validWornArmor(peer?.wornArmor)?peer.wornArmor:null;
   const coat=validWorkshopCoatDye(peer?.workshopCoat)?peer.workshopCoat:undefined;
   const cape=validCapeColor(peer?.rainCape)?peer.rainCape:undefined;
-  const marketShirt=peer?.marketShirt===true;
+  const marketShirt=validMarketShirtDye(peer?.marketShirt)?peer.marketShirt:undefined;
   const weapon=isFieldWeapon(peer?.wornWeapon)?FIELD_WEAPONS[peer.wornWeapon]:null;
   const buckler=peer?.wornBuckler===true;
   const boots=peer?.wornMosswalkBoots===true;
@@ -98,7 +98,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   for(const name of [
    ...(hat?[headwearName[hat]]:[]),
    ...(boots?[MOSSWALK_BOOTS]:[]),
-   ...(marketShirt?[MARKET_SHIRT_NAME]:[]),
+   ...(marketShirt?[MARKET_SHIRT_COLORS[marketShirt].name+' '+MARKET_SHIRT_NAME]:[]),
    ...(vest?[(vest.armor==='riveted'?'Riveted survey vest':'Padded vest')+(vest.finish==='original'?'':' · '+VEST_FINISH_NAMES[vest.finish])]:[]),
    ...(color!=='none'?[KERCHIEF_COLORS[color].label+' · '+KERCHIEF_TIE_NAMES[tie]+(goldEdge?' · Gold edge':'')]:[]),
   ]){

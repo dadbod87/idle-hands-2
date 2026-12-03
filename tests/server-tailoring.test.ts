@@ -425,7 +425,16 @@ test('Market shirt pays once, collects at the server deadline and keeps its save
   assert.equal(collected.snapshot.tailoring?.shirt?.wear,false);
   const fitted=await store.execute(owner,request({kind:'wear-shirt',wear:true},collected.revision),street);
   assert.ok(fitted.ok,fitted.message);
-  assert.equal((await new TownStore(pool,{now:()=>now}).snapshot(owner)).tailoring?.shirt?.wear,true);
+  const dye=request({kind:'dye-shirt',dye:'indigo'},fitted.revision);
+  assert.equal((await store.execute(owner,request({kind:'dye-shirt',dye:'moss'},fitted.revision),street)).ok,false);
+  assert.equal((await store.execute(owner,request({kind:'dye-shirt',dye:'moss'},fitted.revision,peer),table)).ok,false);
+  const dyed=await store.execute(owner,dye,table);
+  assert.ok(dyed.ok,dyed.message);
+  assert.equal((await store.execute(owner,dye,table)).replayed,true);
+  const restarted=await new TownStore(pool,{now:()=>now}).snapshot(owner);
+  assert.equal(restarted.tailoring?.shirt?.wear,true);
+  assert.equal(restarted.tailoring?.shirt?.dye,'indigo');
+  assert.equal(restarted.workshop.inventory.supplies,1);
   assert.equal((await store.snapshot(peer)).tailoring,null);
   assert.equal(fitted.snapshot.workshop.inventory.supplies,1);
  }finally{

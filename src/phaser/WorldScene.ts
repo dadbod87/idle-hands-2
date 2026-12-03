@@ -1,4 +1,4 @@
-import {MARKET_SHIRT_SHEET} from '../game/market-shirt.ts';
+import {shirtLayerKey,shirtSheet,validMarketShirtDye,type MarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_SHEET} from '../game/mosswalk-boots.ts';
 import {MAUL_PROFILE} from '../game/gatekeeper-maul.ts';
 import {BUCKLER_ART} from '../game/wicket-buckler.ts';
@@ -242,7 +242,7 @@ export class WorldScene extends Phaser.Scene {
   private ambientEnabled=false;
   private gestureOffset=0;
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:true;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
+  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:MarketShirtDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
   private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
@@ -431,10 +431,10 @@ export class WorldScene extends Phaser.Scene {
     return this.paintAvatarAtlas(worn?'outfit-mosswalk-boots':null,MOSSWALK_SHEET,layer,x,y,frame);
   }
   private shirtLayer?:Phaser.GameObjects.Image;
-  marketShirt=false;
-  private paintMarketShirt(worn:boolean,layer:Phaser.GameObjects.Image|undefined,x:number,y:number,facing:Facing,rig:string,frame:number){
+  marketShirt:MarketShirtDye|undefined;
+  private paintMarketShirt(dye:MarketShirtDye|undefined,layer:Phaser.GameObjects.Image|undefined,x:number,y:number,facing:Facing,rig:string,frame:number){
     const lift=frame>0?.8*Math.abs(Math.sin((frame-1)*Math.PI/3))*ART.actorScale:0;
-    return this.paintAvatarAtlas(worn?'market-shirt':null,MARKET_SHIRT_SHEET,layer,x,y,FACINGS.indexOf(facing),
+    return this.paintAvatarAtlas(dye?shirtLayerKey(dye):null,dye?shirtSheet(dye):'',layer,x,y,FACINGS.indexOf(facing),
       lift,ART.actorScale*KERCHIEF_RIG_WIDTH[residentArt(rig)]);
   }
 
@@ -466,7 +466,7 @@ export class WorldScene extends Phaser.Scene {
   }
   private activityLoading=new Set<string>();
   private activityPrefixes=['garden-actions-','saw-equipped-','carpentry-actions-','orchard-picking-'] as const;
-  private parseActivityTexture(key:string){if((!key.startsWith('headwear-')&&!key.startsWith('rain-cape-')&&key!=='outfit-mosswalk-boots'&&key!=='market-shirt'&&!this.activityPrefixes.some(prefix=>key.startsWith(prefix)))||!this.textures.exists(key))return;const texture=this.textures.get(key);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
+  private parseActivityTexture(key:string){if((!key.startsWith('headwear-')&&!key.startsWith('rain-cape-')&&key!=='outfit-mosswalk-boots'&&!key.startsWith('market-shirt')&&!this.activityPrefixes.some(prefix=>key.startsWith(prefix)))||!this.textures.exists(key))return;const texture=this.textures.get(key);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
   private warmActivityArt(){
     const rig=residentArt(this.residentId);let queued=false;
     for(const prefix of this.activityPrefixes){
@@ -1957,7 +1957,7 @@ export class WorldScene extends Phaser.Scene {
     const practiceGear=this.pumpworksState?.();
     this.paintFieldLantern(practiceGear,x,y);
     const actionFacing=available?(orchard?.facing??motion?.facing??gardenMotion?.facing):undefined;
-    this.shirtLayer=this.paintMarketShirt(!this.resting&&this.marketShirt,this.shirtLayer,x,y,
+    this.shirtLayer=this.paintMarketShirt(this.resting?undefined:this.marketShirt,this.shirtLayer,x,y,
       actionFacing??this.facing,rig,actionFacing?0:this.frame);
     this.localWorkshopCoat=this.drawWorkshopCoat(this.localWorkshopCoat,this.resting?undefined:this.workshopCoat,
       actionFacing??this.facing,x,y,rig,actionFacing?0:this.frame);
@@ -2049,7 +2049,7 @@ export class WorldScene extends Phaser.Scene {
       const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow);
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df');
-      view.shirt=this.paintMarketShirt(peer.marketShirt===true,view.shirt,px,py,view.motion.facing,peer.id,frame%7);
+      view.shirt=this.paintMarketShirt(validMarketShirtDye(peer.marketShirt)?peer.marketShirt:undefined,view.shirt,px,py,view.motion.facing,peer.id,frame%7);
       view.coat=this.drawWorkshopCoat(view.coat,validWorkshopCoatDye(peer.workshopCoat)?peer.workshopCoat:undefined,
         view.motion.facing,px,py,peer.id,frame%7);
       view.cape=this.drawRainCape(view.cape,validCapeColor(peer.rainCape)?peer.rainCape:undefined,

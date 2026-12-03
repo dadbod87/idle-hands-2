@@ -1,4 +1,4 @@
-import {MARKET_SHIRT_COST,MARKET_SHIRT_ICON,MARKET_SHIRT_MS,MARKET_SHIRT_NAME} from '../game/market-shirt.ts';
+import {MARKET_SHIRT_COST,MARKET_SHIRT_ICON,MARKET_SHIRT_MS,MARKET_SHIRT_NAME,MARKET_SHIRT_DYES,MARKET_SHIRT_COLORS,savedShirtDye,shirtIcon,validMarketShirtDye,type MarketShirtDye} from '../game/market-shirt.ts';
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {NOTICE_HANGING} from '../game/home-keepsake.ts';
 import {itemOrigin,originLabel} from './item-origin.ts';
@@ -28,6 +28,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
  const status=document.createElement('p');status.role='status';status.className='sewing-note';
  section.append(rank,work,clock,status,image.element,detail,controls);
  let busy=false,shownRevision=-1,shownStage='',workKey='',timer=0;
+ let shirtDraft:MarketShirtDye|undefined;
  let draft:{dye:KerchiefDye;tie:KerchiefTie;wear:boolean;goldEdge:boolean}|undefined;
  const present=()=>section.isConnected&&town.snapshot?.tailoring!==undefined&&town.snapshot.playerId===player&&(fromBag||host.atTable());
  const button=(label:string,action:TailoringAction|null)=>{
@@ -141,7 +142,25 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
     const note=document.createElement('p');
     card.append(icon,name,note);
     if(state?.shirt?.collectedAt!=null){
-     note.textContent='Fits under your vest or coat.';
+     const currentDye=savedShirtDye(state.shirt);
+     const label=document.createElement('label');label.className='coat-color';label.textContent='Shirt color';
+     const colors=document.createElement('select');
+     for(const dye of MARKET_SHIRT_DYES)colors.append(new Option(MARKET_SHIRT_COLORS[dye].name,dye));
+     colors.value=shirtDraft??currentDye;
+     label.append(colors);
+     const apply=button('Save shirt color',null);
+     const repaintColor=()=>{
+      const selected=validMarketShirtDye(colors.value)?colors.value:currentDye;
+      icon.src=shirtIcon(selected);
+      note.textContent=selected===currentDye?MARKET_SHIRT_COLORS[currentDye].name+' · Saved color':
+       MARKET_SHIRT_COLORS[selected].name+' · Preview';
+      colors.disabled=busy||town.isSaving||town.retryAvailable;
+      apply.disabled=colors.disabled||selected===currentDye;
+     };
+     colors.onchange=()=>{shirtDraft=validMarketShirtDye(colors.value)?colors.value:undefined;repaintColor();};
+     apply.onclick=()=>{if(validMarketShirtDye(colors.value))void save({kind:'dye-shirt',dye:colors.value});};
+     repaintColor();
+     card.append(label,apply);
      const gear=button('Market shirt · Open in Gear',null);
      gear.disabled ||= town.retryAvailable;
      gear.onclick=host.openShirt;
@@ -214,6 +233,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
    if(!present())return;
    status.textContent=result.message;
    if(result.ok&&action?.kind==='style')draft=undefined;
+   if(result.ok&&action?.kind==='dye-shirt')shirtDraft=undefined;
    if(result.ok&&(action?.kind==='collect'||action?.kind==='collect-edging'||action?.kind==='collect-hanging'||action?.kind==='collect-coat'||action?.kind==='collect-cape'||action?.kind==='collect-shirt'))host.cue();
   }catch(error){if(present())status.textContent=error instanceof Error?error.message:'The last sewing request is unresolved.';}
   finally{busy=false;shownStage='';workKey='';render();}
@@ -332,7 +352,8 @@ export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>voi
  const shirtIcon=document.createElement('img');shirtIcon.src=MARKET_SHIRT_ICON;shirtIcon.alt='';
  shirtArt.append(shirtIcon);
  const shirtTitle=document.createElement('h4');shirtTitle.textContent=MARKET_SHIRT_NAME;
- shirtCard.append(shirtArt,shirtTitle);
+ const shirtColor=document.createElement('p');shirtColor.className='bag-slot-detail';shirtColor.dataset.shirtColor='';
+ shirtCard.append(shirtArt,shirtTitle,shirtColor);
  paintMarketShirtBag(shirtCard,town);
  bindBagClothing(shirtCard,town,MARKET_SHIRT_NAME,confirmed=>{
   const shirt=confirmed?.shirt;
@@ -380,7 +401,14 @@ function paintRainCapeBag(card:HTMLElement,town:TownClient){
 }
 
 function paintMarketShirtBag(card:HTMLElement,town:TownClient){
- card.hidden=town.snapshot?.tailoring?.shirt?.collectedAt==null||card.dataset.marketShirtBag!==town.snapshot?.playerId;
+ const shirt=town.snapshot?.tailoring?.shirt;
+ card.hidden=shirt?.collectedAt==null||card.dataset.marketShirtBag!==town.snapshot?.playerId;
+ if(card.hidden||!shirt)return;
+ const dye=savedShirtDye(shirt);
+ const icon=card.querySelector('img');
+ if(icon?.getAttribute('src')!==shirtIcon(dye))icon?.setAttribute('src',shirtIcon(dye));
+ const label=card.querySelector('[data-shirt-color]');
+ if(label&&label.textContent!==MARKET_SHIRT_COLORS[dye].name)label.textContent=MARKET_SHIRT_COLORS[dye].name;
 }
 
 export function refreshSewnClothing(body:HTMLElement,town:TownClient){

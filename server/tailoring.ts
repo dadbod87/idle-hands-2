@@ -35,7 +35,7 @@ export async function writeTailoring(client:PoolClient,id:string,raw:unknown,atT
  const request=commandSchema.safeParse(raw);
  if(!request.success)return {ok:false as const,message:'That sewing request is invalid.'};
  const {action,expectedPlayerId}=request.data;
- if((expectedPlayerId!==undefined||['start-coat','collect-coat','style-coat','start-cape','collect-cape','style-cape','start-shirt','collect-shirt','wear-shirt'].includes(action.kind))&&expectedPlayerId!==id)
+ if((expectedPlayerId!==undefined||['start-coat','collect-coat','style-coat','start-cape','collect-cape','style-cape','start-shirt','collect-shirt','wear-shirt','dye-shirt'].includes(action.kind))&&expectedPlayerId!==id)
   return {ok:false as const,message:'The active resident changed. No sewing order was moved.'};
  const {rows}=await client.query<Row>('select started_at,ready_at,collected_at,worn,dye,tie,edging_started_at,edging_ready_at,edging_collected_at,gold_edge,hanging_started_at,hanging_ready_at,hanging_collected_at,workshop_coat,rain_cape,market_shirt from ih2.tailored_kerchiefs where player_id=$1',[id]);
  const before=tailoringFromRow(rows[0]??null);

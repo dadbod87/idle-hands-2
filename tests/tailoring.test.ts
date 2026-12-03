@@ -94,4 +94,16 @@ test('The Market shirt fits under other layers and waits for explicit collection
  assert.equal(fitted.state.shirt?.wear,true);
  assert.equal(fitted.cost,0);
  assert.equal(tailoringRank(fitted.state),1);
+ assert.equal(tailor(ordered.state,{kind:'dye-shirt',dye:'moss'},true,0,ready).ok,false);
+ assert.equal(tailor(fitted.state,{kind:'dye-shirt',dye:'moss'},false,0,ready).ok,false);
+ const dyed=tailor(fitted.state,{kind:'dye-shirt',dye:'moss'},true,0,ready);
+ assert.ok(dyed.ok);
+ assert.equal(dyed.cost,0);
+ assert.equal(dyed.state.shirt?.wear,true);
+ assert.equal(dyed.state.shirt?.dye,'moss');
+ assert.equal(dyed.state.worn,'indigo');
+ const packed=tailor(dyed.state,{kind:'wear-shirt',wear:false},false,0,ready);
+ assert.ok(packed.ok);
+ assert.equal(packed.state.shirt?.dye,'moss');
+ assert.equal(tailoringRank(packed.state),1);
 });

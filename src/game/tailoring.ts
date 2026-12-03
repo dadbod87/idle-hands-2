@@ -1,4 +1,4 @@
-import {MARKET_SHIRT_COST,MARKET_SHIRT_MS,MARKET_SHIRT_NAME,marketShirtSchema} from './market-shirt.ts';
+import {MARKET_SHIRT_COST,MARKET_SHIRT_MS,MARKET_SHIRT_NAME,MARKET_SHIRT_DYES,MARKET_SHIRT_COLORS,marketShirtSchema,savedShirtDye,type MarketShirtDye} from './market-shirt.ts';
 import {beginFinishing,finishingOrderSchema,finishingReady,tradeRank} from './trade-practice.ts';
 import {z} from 'zod';
 import {FIELD_KERCHIEFS,KERCHIEF_DYES,KERCHIEF_TIES,type FieldKerchief,type KerchiefFit} from './field-appearance.ts';
@@ -44,7 +44,7 @@ export function savedKerchiefDye(order:{worn:FieldKerchief;dye?:FieldKerchief}){
 }
 export type TailoringAction={kind:'start'}|{kind:'collect'}|{kind:'start-edging'}|{kind:'collect-edging'}|{kind:'start-hanging'}|{kind:'collect-hanging'}|{kind:'wear';color:FieldKerchief}
  |{kind:'start-coat'}|{kind:'collect-coat'}|{kind:'style-coat';dye:WorkshopCoatDye;wear:boolean}
- |{kind:'start-shirt'}|{kind:'collect-shirt'}|{kind:'wear-shirt';wear:boolean}
+ |{kind:'start-shirt'}|{kind:'collect-shirt'}|{kind:'wear-shirt';wear:boolean}|{kind:'dye-shirt';dye:MarketShirtDye}
  |{kind:'start-cape'}|{kind:'collect-cape'}|{kind:'style-cape';dye:CapeColor;wear:boolean}
  |({kind:'style';goldEdge?:boolean}&Omit<KerchiefFit,'tie'>&Partial<Pick<KerchiefFit,'tie'>>);
 export const tailoringActionSchema=z.discriminatedUnion('kind',[
@@ -60,6 +60,7 @@ export const tailoringActionSchema=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('start-shirt')}).strict(),
  z.object({kind:z.literal('collect-shirt')}).strict(),
  z.object({kind:z.literal('wear-shirt'),wear:z.boolean()}).strict(),
+ z.object({kind:z.literal('dye-shirt'),dye:z.enum(MARKET_SHIRT_DYES)}).strict(),
  z.object({kind:z.literal('start-cape')}).strict(),
  z.object({kind:z.literal('collect-cape')}).strict(),
  z.object({kind:z.literal('style-cape'),dye:z.enum(CAPE_COLORS),wear:z.boolean()}).strict(),
@@ -144,6 +145,12 @@ export function tailor(current:Tailoring|null,action:TailoringAction,atTable:boo
    if(!current?.shirt||!finishingReady(current.shirt,now))return refuse('There is no finished Market shirt to collect.');
    return {ok:true,state:{...current,shirt:{...current.shirt,collectedAt:now}},cost:0,
     message:'Market shirt packed in Bag.'};
+  case 'dye-shirt':{
+   if(current?.shirt?.collectedAt==null)return refuse('Collect the Market shirt first.');
+   if(savedShirtDye(current.shirt)===action.dye)return refuse('This shirt color is already saved.');
+   return {ok:true,state:{...current,shirt:{...current.shirt,dye:action.dye}},cost:0,
+    message:MARKET_SHIRT_COLORS[action.dye].name+' saved for your Market shirt.'};
+  }
   case 'wear-shirt':
    if(current?.shirt?.collectedAt==null)return refuse('Collect the Market shirt first.');
    if(current.shirt.wear===action.wear)return refuse('This shirt fit is already saved.');

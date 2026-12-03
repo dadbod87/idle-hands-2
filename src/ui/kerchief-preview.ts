@@ -1,4 +1,4 @@
-import {MARKET_SHIRT_SHEET} from '../game/market-shirt.ts';
+import {shirtSheet,type MarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_SHEET} from '../game/mosswalk-boots.ts';
 import type {CapeColor} from '../game/rain-cape.ts';
 import {WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
@@ -77,7 +77,7 @@ export function rainCapeIcon(dye:CapeColor){
  return icon;
 }
 
-export type OutfitLook={rig:string;headwear:Headwear|null;marketShirt?:boolean};
+export type OutfitLook={rig:string;headwear:Headwear|null;marketShirt?:MarketShirtDye};
 export function kerchiefPreview(look?:OutfitLook){
  const preview=document.createElementNS(svgNS,'svg');
  preview.setAttribute('viewBox',look?'7 0 50 80':'15 28 34 34');
@@ -102,7 +102,7 @@ export function kerchiefPreview(look?:OutfitLook){
   character.dataset.outfitLayer='base';
   preview.append(character);
   if(look?.marketShirt){
-   const shirt=sheet(MARKET_SHIRT_SHEET,256,80);
+   const shirt=sheet(shirtSheet(look.marketShirt),256,80);
    shirt.dataset.outfitLayer='market-shirt';
    shirt.setAttribute('transform','translate(32 0) scale('+KERCHIEF_RIG_WIDTH[rig]+' 1) translate(-32 0)');
    preview.append(shirt);

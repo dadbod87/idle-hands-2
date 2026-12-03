@@ -3083,6 +3083,46 @@
       "modifications": "Original leather boot pair over the shared directional walking frames."
     },
     {
+      "id": "market-shirt-moss",
+      "path": "public/art/tailoring/market-shirt-moss.svg",
+      "sha256": "d93598a37f0d6b1806a73643a3fc7986a900bf210f1aa1c2830f2501c49b44d9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original dyed stripe variants retain the Market shirt silhouette and collar."
+    },
+    {
+      "id": "market-shirt-moss-icon",
+      "path": "public/art/tailoring/market-shirt-moss-icon.svg",
+      "sha256": "883b8c50243e82ce8f0b2c536199965fb558c6b35e1235773770b56d8804fff9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original dyed stripe variants retain the Market shirt silhouette and collar."
+    },
+    {
+      "id": "market-shirt-indigo",
+      "path": "public/art/tailoring/market-shirt-indigo.svg",
+      "sha256": "6ad1f2bb1b09f7178020312e91bc25554a2752b99fffe67973771d6e7bbbaf28",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original dyed stripe variants retain the Market shirt silhouette and collar."
+    },
+    {
+      "id": "market-shirt-indigo-icon",
+      "path": "public/art/tailoring/market-shirt-indigo-icon.svg",
+      "sha256": "dfaa1213ab00c6937220f82e506d1b65fe7abdfc6344858e2316aa0ab8da3f5c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original dyed stripe variants retain the Market shirt silhouette and collar."
+    },
+    {
       "id": "market-shirt",
       "path": "public/art/tailoring/market-shirt.svg",
       "sha256": "c5821eedb8bf5d15af6b9f832db21d40ff8d696986b0b8050f201569de7eaa73",

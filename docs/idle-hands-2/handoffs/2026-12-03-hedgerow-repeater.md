@@ -9,3 +9,4 @@ The magazine is part of the private server encounter. It carries across lower ro
 Review the three real practice shots and movement while loading in the browser. Compare the same foe with a bow and repeater before changing damage or speed. A player who only needs reach should still have a reason to choose the bow. Keep the exact source evidence and distinguish the disposable desktop or phone viewport from a physical device.
 
 The two expedition chests name the corresponding learned pattern in their claim feedback. Journal offers a route to the forge after a confirmed unlock and replaces that suggestion with the active order once crafting starts. A resident in Lower Pumpworks gets the route upstairs first.
+ The private stream publishes completed reloads on the next movement update, even when there is no active enemy and ordinary updates are less frequent. The server still decides when a shot can consume a bolt.

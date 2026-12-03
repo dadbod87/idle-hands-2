@@ -833,6 +833,7 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   await inspectBagItem(owner,'Work trousers',true);
   await own('Pack Work trousers').tap();
   await expect.poll(()=>trousers(peer)).toMatchObject({peers:[]});
+  await expect.poll(async()=>(await town()).tailoring.trousers.wear).toBe(false);
   const after=await town();
   expect(after.tailoring.trousers).toMatchObject({dye:'brick',wear:false});
   expect(after.tailoring.shirt).toEqual(before.tailoring.shirt);

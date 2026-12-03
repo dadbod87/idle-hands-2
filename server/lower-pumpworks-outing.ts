@@ -98,7 +98,10 @@ export class LowerWorksOuting {
     return lowerStrikeContact(room,enemy,feet,weapon,outing.marks);
   }
   due(outing:Outing,now:number){
-    if(now-outing.sentAt<(outing.enemy || outing.impact && outing.impact.until>now?100:900))return false;
+    const magazine=settleRepeater(outing.magazine,now);
+    const reloaded=magazine!==outing.magazine;
+    outing.magazine=magazine;
+    if(!reloaded&&now-outing.sentAt<(outing.enemy || outing.impact && outing.impact.until>now?100:900))return false;
     outing.sentAt=now;
     return true;
   }

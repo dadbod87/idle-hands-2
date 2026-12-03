@@ -109,7 +109,10 @@ export class SharedField {
   // Recovering and cleared rooms have no moving target. Keep a quiet
   // checkpoint for reconnecting clients and send actual actions immediately.
   const still=run.record.state.recovering||run.record.state.cleared;
-  if(now-run.sentAt<(still?1000:100))return false;
+  const magazine=settleRepeater(run.magazine,now);
+  const reloaded=magazine!==run.magazine;
+  run.magazine=magazine;
+  if(!reloaded&&now-run.sentAt<(still?1000:100))return false;
   run.sentAt=now;return true;
  }
  async leave(id:string,now:number,stay=false){

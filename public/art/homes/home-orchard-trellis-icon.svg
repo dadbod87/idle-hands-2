@@ -6,7 +6,11 @@
  <path fill="none" stroke="#815e40" stroke-width="2.7" d="M20 28H44M20 40H44M20 51H44M26 20V51M37 20V51"/>
  <path fill="none" stroke="#466247" stroke-width="3" d="M25 55Q14 42 25 30T31 14M42 55Q51 44 41 37"/>
  <path fill="#83a16a" stroke="#3d5a40" stroke-width="1.5" d="M22 43Q11 43 10 35Q20 34 22 43Zm4-14Q36 20 40 26Q38 34 26 29Zm15 15Q49 35 55 41Q51 50 41 44Z"/>
- <path fill="#dda552" stroke="#775638" stroke-width="1.4" d="M30 37q-5-3-7 2q0 7 6 7q6-1 6-6q0-4-5-3Zm13 9q-5-3-7 2q0 6 6 6q5-1 5-5q0-4-4-3Z"/>
+ <g fill="#eca69b" stroke="#865b51" stroke-width="1.2">
+  <path d="M26 29q-5-4-7 2q-4 3 1 6q-1 5 5 4q4 5 6-1q6-2 3-6q1-6-4-5q-2-4-4 0Z"/>
+  <path d="M42 43q-5-3-6 2q-4 3 0 5q0 5 4 4q4 4 6-1q5-2 3-5q1-5-4-5q-2-3-3 0Z"/>
+ </g>
+ <path fill="#f8dc9a" d="M24 34h4v4h-4zM40 47h4v4h-4z"/>
  <path fill="#9b704e" stroke="#423b2e" stroke-width="2" d="M12 54H52L48 61H16z"/>
 </g>
 </svg>

@@ -439,7 +439,7 @@ test('The First Pressing pays one cosmetic after the deadline and only a chosen 
  }finally{await pool.end();}
 });
 
-test('First Pressing unlocks a durable yard-only trellis in the ordinary bench', {skip:!target,timeout:12000},async()=>{
+test('First Pressing unlocks a conserved pine-and-marigold trellis for yards', {skip:!target,timeout:12000},async()=>{
  const pool=await disposablePool();
  const owner='trellis-aster',visitor='trellis-bea';
  let now=Date.UTC(2026,10,30,18);
@@ -450,8 +450,13 @@ test('First Pressing unlocks a durable yard-only trellis in the ordinary bench',
   await migrate(pool);
   const {workshop}=await store.ensurePlayer(owner,'Aster');
   await store.ensurePlayer(visitor,'Bea');
-  workshop.inventory.timber=3;
-  workshop.inventory.supplies=2;
+
+  workshop.carpentry.lessonAt=now;
+  workshop.carpentry.saw.owned=true;
+  Object.assign(workshop.carpentry.pine,{available:3,carried:3,gathered:3});
+  Object.assign(workshop.garden,{practice:2,planted:2});
+  workshop.garden.produce.marigold=2;
+  workshop.garden.harvested.marigold=2;
   const graft=newValleyGraft('inkspotted',now);
   assert.ok(graft.success);
   await pool.query('update ih2.players set workshop=$2,valley_graft=$3 where id=$1',[owner,workshop,graft.data]);
@@ -464,6 +469,8 @@ test('First Pressing unlocks a durable yard-only trellis in the ordinary bench',
   assert.equal(locked.ok,false);
   assert.match(locked.message,/First Pressing/);
   assert.deepEqual(locked.snapshot.workshop.inventory,workshop.inventory);
+  assert.equal(locked.snapshot.workshop.carpentry.pine.carried,3);
+  assert.equal(locked.snapshot.workshop.garden.produce.marigold,2);
 
   now=graft.data.readyAt;
   const pressed=await store.execute(owner,{id:'trellis-pressing',kind:'valley-press',expectedRevision:0},press);
@@ -471,7 +478,12 @@ test('First Pressing unlocks a durable yard-only trellis in the ordinary bench',
   const ordered=await store.execute(owner,{...craft,expectedRevision:pressed.revision},bench);
   assert.ok(ordered.ok,ordered.message);
   assert.equal(ordered.snapshot.workshop.job?.readyAt,now+TRELLIS_RECIPE.durationMs);
-  assert.deepEqual(ordered.snapshot.workshop.inventory,{scrap:0,timber:1,supplies:1});
+  assert.deepEqual(ordered.snapshot.workshop.inventory,workshop.inventory);
+  assert.equal(ordered.snapshot.workshop.carpentry.pine.carried,1);
+  assert.equal(ordered.snapshot.workshop.carpentry.trellisPine,2);
+  assert.equal(ordered.snapshot.workshop.garden.produce.marigold,1);
+  assert.equal(ordered.snapshot.workshop.garden.consumed.trellisMarigolds,1);
+  assert.equal(ordered.snapshot.workshop.garden.harvested.marigold,2);
   assert.equal((await store.execute(owner,{...craft,expectedRevision:pressed.revision},bench)).replayed,true);
   const collect={id:'trellis-collect',kind:'claim',expectedRevision:ordered.revision};
   now+=TRELLIS_RECIPE.durationMs-1;
@@ -501,6 +513,11 @@ test('First Pressing unlocks a durable yard-only trellis in the ordinary bench',
   assert.deepEqual(moved.snapshot.workshop.inventory,collected.snapshot.workshop.inventory);
   const guest=await store.snapshot(visitor);
   assert.equal(guest.plots.find(plot=>plot.id===plotId)?.yard?.['front-right'],TRELLIS_ID);
+  const short=await store.execute(owner,{...craft,id:'trellis-short',expectedRevision:moved.revision},bench);
+  assert.equal(short.ok,false);
+  assert.match(short.message,/Need 1 pine bundle/);
+  assert.equal(short.snapshot.workshop.garden.produce.marigold,1);
+  assert.equal(short.snapshot.workshop.job,null);
   assert.equal(guest.workshop.owned[TRELLIS_ID],undefined);
   assert.equal(ownsFirstPressing(guest.quest.awarded),false);
  }finally{await pool.end();}

@@ -17,11 +17,18 @@ export const CABINET_RECIPE={
 export const TRELLIS_ID='orchard-trellis' as const;
 export const TRELLIS_RECIPE={
  name:'Mabel’s Orchard Trellis',
- cost:{scrap:0,timber:2,supplies:1},
- durationMs:45*60_000,
+ cost:{scrap:0,timber:0,supplies:0},
+ materials:{pine:2,marigold:1},
+ durationMs:60*60_000,
 } as const;
 
 export const BENCH_FURNISHING_IDS=[BENCH_ID,BOOT_RACK_ID,CABINET_ID,TRELLIS_ID] as const;
+export const TRELLIS_COST='2 pine bundles · 1 cut marigold';
+export function missingTrellisMaterials(state:{carpentry:{pine:{carried:number}};garden:{produce:{marigold:number}}}){
+ const missing=TRELLIS_RECIPE.materials.pine-state.carpentry.pine.carried;
+ return [...(missing>0?[missing===1?'1 pine bundle':'2 pine bundles']:[]),
+  ...(state.garden.produce.marigold<TRELLIS_RECIPE.materials.marigold?['1 cut marigold']:[])];
+}
 export const YARD_ONLY_TRELLIS='Set it outdoors in your yard.';
 export const TRELLIS_UNLOCK='Pull a First Pressing print at the Cider court to learn the trellis pattern.';
 export const BENCH_FURNISHING_RECIPES={

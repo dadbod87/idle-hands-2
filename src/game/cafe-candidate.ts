@@ -29,8 +29,8 @@ export const emptyCafeLedger = (): CafeLedger => ({ version: 1, totalServes: 0, 
 
 const gardenCandidateSchema = z.object({
   ...gardenBaseSchema.shape, version: z.literal(4),
-  consumed: gardenBaseSchema.shape.consumed.extend({ cafe: z.object({ radish: serveCount, marigold: zero }).strict() })
-}).strict().superRefine((s, ctx) => refineGardenLedger(s, ctx, s.consumed.cafe));
+  consumed: gardenBaseSchema.shape.consumed.extend({ cafe: z.object({ radish: serveCount, marigold: zero }).strict(),trellisMarigolds:z.number().int().min(1).max(99).optional() })
+}).strict().superRefine((s, ctx) => refineGardenLedger(s, ctx, {radish:s.consumed.cafe.radish,marigold:s.consumed.trellisMarigolds??0}));
 export const CAFE_PROPS=[...PROP_IDS,'teapot',...BENCH_FURNISHING_IDS] as const;
 export const CAFE_RECIPE_IDS=[...RECIPE_IDS,...BENCH_FURNISHING_IDS] as const;
 export const CAFE_RECIPES={...RECIPES,...BENCH_FURNISHING_RECIPES};
@@ -53,6 +53,10 @@ export const cafeWorkshopSchema = z.object({
     const lock=furnishingRecipeLock(id,s);
     if(lock&&(s.job?.recipe===id||s.owned[id]!==undefined))issue(lock);
   }
+  const trellises=(s.owned[TRELLIS_ID]??0)+(s.job?.recipe===TRELLIS_ID?1:0);
+  if((s.carpentry.trellisPine??0)!==trellises*BENCH_FURNISHING_RECIPES[TRELLIS_ID].materials.pine||
+     (s.garden.consumed.trellisMarigolds??0)!==trellises*BENCH_FURNISHING_RECIPES[TRELLIS_ID].materials.marigold)
+   issue('Trellis crafting must conserve pine and harvested marigolds.');
   if (s.cafe.lastServeAt !== null && s.cafe.lastServeAt > s.observedAt) issue('Tasting clock is ahead of the save.');
 });
 export type CafeWorkshopCandidate = z.infer<typeof cafeWorkshopSchema>;

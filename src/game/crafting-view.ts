@@ -3,13 +3,13 @@ type WorkshopState=LegacyWorkshopState|CurrentWorkshopState;
 /** Read-only crafting presentation. Commands, ownership and clocks remain authoritative. */
 import{RESOURCE_IDS,ITEM_LIMIT,recipeDuration,type WorkshopState as LegacyWorkshopState}from'./workshop.ts';
 import{RECIPES,type RecipeId}from'./live-workshop.ts';
-import {isBenchFurnishing,furnishingRecipeLock} from './bench-furnishings.ts';
+import {isBenchFurnishing,TRELLIS_ID,missingTrellisMaterials,furnishingRecipeLock} from './bench-furnishings.ts';
 
 const outputCount=(state:WorkshopState,id:RecipeId)=>id==='bridge-kit'?state.bridgeKits:isBenchFurnishing(id)?(state.version===3?state.owned[id]??0:0):state.owned.planter;
 const outputPocket=(id:RecipeId)=>id==='bridge-kit'?'Materials':'Furniture';
 export type RecipeView={id:RecipeId;name:string;quantity:1;pocket:'Furniture'|'Materials';durationMs:number;cost:typeof RECIPES[RecipeId]['cost'];missing:string[];reason:string|null};
 export function recipeView(state:WorkshopState,id:RecipeId):RecipeView{
- const r=RECIPES[id],missing=RESOURCE_IDS.flatMap(key=>state.inventory[key]<r.cost[key]?[`${r.cost[key]-state.inventory[key]} ${key}`]:[]),full=outputCount(state,id)>=ITEM_LIMIT;
+ const r=RECIPES[id],missing=id===TRELLIS_ID?missingTrellisMaterials(state):RESOURCE_IDS.flatMap(key=>state.inventory[key]<r.cost[key]?[`${r.cost[key]-state.inventory[key]} ${key}`]:[]),full=outputCount(state,id)>=ITEM_LIMIT;
  const lock=id==='bridge-kit'&&!state.stats.planterPlacedAfterCraft
   ?'Place your first planter to unlock this recipe.':furnishingRecipeLock(id,state);
  let reason:string|null=null;

@@ -19,8 +19,12 @@ let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,se
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const casey=await app.store.ensurePlayer('casey','Casey');
-casey.workshop.inventory.timber=3;
-casey.workshop.inventory.supplies=2;
+casey.workshop.carpentry.lessonAt=casey.workshop.observedAt;
+casey.workshop.carpentry.saw.owned=true;
+Object.assign(casey.workshop.carpentry.pine,{available:3,carried:3,gathered:3});
+Object.assign(casey.workshop.garden,{practice:2,planted:2});
+casey.workshop.garden.produce.marigold=2;
+casey.workshop.garden.harvested.marigold=2;
 await pool.query('update ih2.players set workshop=$2 where id=$1',['casey',casey.workshop]);
 await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',['casey',VALLEY_PRESS_AWARD]);
 await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2)',['casey',casey.workshop.placements]);

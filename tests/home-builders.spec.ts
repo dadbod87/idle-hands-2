@@ -69,11 +69,13 @@ test('native shared housing a First Pressing trellis goes from bench to a visibl
  };
  await openBench();
  const recipe=page.locator('[data-recipe-card="orchard-trellis"]');
- await expect(recipe).toContainText('Cost: 2 timber · 1 supplies');
- await expect(recipe).toContainText('45m real time');
+ await expect(recipe).toContainText('Cost: 2 pine bundles · 1 cut marigold');
+ await expect(recipe).toContainText('1 real hour');
  await recipe.getByRole('button',{name:'Make Mabel’s Orchard Trellis',exact:true}).click();
  await expect.poll(async()=>(await state(page)).workshop.job?.recipe).toBe('orchard-trellis');
- expect((await state(page)).workshop.inventory).toEqual({scrap:0,timber:1,supplies:1});
+ const paid=(await state(page)).workshop;
+ expect(paid.carpentry.pine.carried).toBe(1);
+ expect(paid.garden.produce.marigold).toBe(1);
  await expect(page.locator('[data-claim]')).toBeDisabled();
  await request.post('http://127.0.0.1:4232/advance-six-hours');
  await page.reload();

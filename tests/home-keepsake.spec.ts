@@ -854,8 +854,7 @@ test('home views load only placed furniture and discard a late result at its old
  await guest.route('**'+lampPath,async route=>{await held;await route.continue();});
  const join=async(page:Page,name:string)=>{
   await page.goto(game+'/?town=1&sky-study=1&phase=night&weather=clear');
-  const login=button(page,name);
-  if(await login.isVisible())await login.click();
+  await button(page,name).click();
   await expect(page.locator('#location')).toHaveAttribute('data-room','home-expanded');
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.home.room)).toBe('home-expanded');
  };

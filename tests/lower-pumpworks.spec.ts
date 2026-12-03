@@ -624,7 +624,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await keepsake.scrollIntoViewIfNeeded();
     await shot('archive-waterline-chart');
     const report=page.locator('.depths-journal-report');
-    await report.getByText('Lower Pumpworks · 1/4 chests',{exact:true}).tap();
+    await report.getByText('Lower Pumpworks · 1/5 chests',{exact:true}).tap();
     await expect(report.locator('dt').filter({hasText:'Archive chest'})).toBeVisible();
     await expect(report.locator('dd').filter({hasText:/^Collected$/})).toHaveCount(1);
     await shot('archive-journal');
@@ -638,7 +638,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await page.reload();
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
     await button('Journal').tap();
-    await expect(report.getByText('Lower Pumpworks · 1/4 chests',{exact:true})).toBeVisible();
+    await expect(report.getByText('Lower Pumpworks · 1/5 chests',{exact:true})).toBeVisible();
     expect(errors).toEqual([]);
   }finally{releaseField!();await context.close();}
 });

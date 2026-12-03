@@ -443,6 +443,7 @@ export class BagView {
    this.focusCardAction(entry.card,entry.title);
   }
  }
+ private focusResize?:ResizeObserver;
  private focusCardAction(card:HTMLElement,action:HTMLElement){
   const dialog=this.root.closest('dialog'),header=dialog?.querySelector('header');
   if(!dialog||!header)return;
@@ -450,6 +451,19 @@ export class BagView {
   const target=card.getBoundingClientRect().height<=available?card:action;
   action.focus({preventScroll:true});
   dialog.scrollTop+=target.getBoundingClientRect().top-header.getBoundingClientRect().bottom-12;
+  this.focusResize?.disconnect();
+  this.focusResize=new ResizeObserver(()=>{
+   if(!dialog.open||!action.isConnected||document.activeElement!==action){
+    this.focusResize?.disconnect();
+    return;
+   }
+   const bounds=action.getBoundingClientRect();
+   const top=header.getBoundingClientRect().bottom+8;
+   const bottom=dialog.getBoundingClientRect().bottom-8;
+   if(bounds.top<top||bounds.bottom>bottom)dialog.scrollTop+=bounds.top-top;
+  });
+  this.focusResize.observe(action);
+  this.focusResize.observe(dialog);
  }
  private focused=(event:FocusEvent)=>{const t=event.target;if(!(t instanceof HTMLElement)||!t.matches(':focus-visible'))return;const dialog=this.root.closest('dialog'),header=dialog?.querySelector('header');if(!dialog||!header)return;const b=t.getBoundingClientRect(),h=header.getBoundingClientRect(),d=dialog.getBoundingClientRect();if(b.top<h.bottom+8||b.bottom>d.bottom-8)dialog.scrollTop+=b.top-h.bottom-8;};
  update(state:WorkshopState,elsewhere:Partial<Record<PropId,number>>,confirmation:string,needsAttention:boolean){
@@ -485,6 +499,7 @@ export class BagView {
  refreshPaperDoll(){this.gearTray.refreshPaperDoll();}
 
  destroy(){
+  this.focusResize?.disconnect();
   this.root.removeEventListener('focusin',this.focused);
   for(const unbind of this.dragBindings)unbind();
   this.gearTray.destroy();

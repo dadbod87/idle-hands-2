@@ -1,3 +1,4 @@
+import {applyWorkshop,RECIPES} from '../src/game/live-workshop.ts';
 import {newPlateCondition,PLATE_HOUR} from '../src/game/sluicekeepers-plate.ts';
 import {randomUUID} from 'node:crypto';
 import {SEWING_TABLE,TAILOR_MS} from '../src/game/tailoring.ts';
@@ -137,10 +138,13 @@ await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)'
 // Seed the prior wardrobe and ongoing ordinary job. The tests use real sewing commands for the trousers.
 const tailor=await app.store.ensurePlayer(trouserTailor.id,trouserTailor.name);
 const priorCut=now()-TAILOR_MS-MARKET_SHIRT_MS-1000;
-tailor.workshop.inventory.supplies=2;
-const benchStarted=now();
-tailor.workshop.job={recipe:'bridge-kit',startedAt:benchStarted,readyAt:benchStarted+12*3600_000};
-await pool.query('update ih2.players set workshop=$2,worn_mosswalk_boots=true where id=$1',[trouserTailor.id,tailor.workshop]);
+const kitCost=RECIPES['bridge-kit'].cost;
+tailor.workshop.inventory={...kitCost,supplies:kitCost.supplies+2};
+const bench=applyWorkshop(tailor.workshop,{
+ id:randomUUID(),expectedRevision:tailor.workshop.revision,kind:'craft',recipe:'bridge-kit',
+},tailor.workshop.observedAt);
+if(!bench.ok)throw Error('The fictional tailoring resident needs a valid ordinary job: '+bench.message);
+await pool.query('update ih2.players set workshop=$2,worn_mosswalk_boots=true where id=$1',[trouserTailor.id,bench.state]);
 await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_at,collected_at,worn,market_shirt)
  values($1,$2,$3,$3,'none',$4)`,[trouserTailor.id,priorCut,priorCut+TAILOR_MS,{
   startedAt:priorCut+TAILOR_MS,readyAt:priorCut+TAILOR_MS+MARKET_SHIRT_MS,

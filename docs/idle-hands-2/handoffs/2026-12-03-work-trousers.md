@@ -5,3 +5,5 @@ Active local task IH2-242 on `feat/tailored-work-trousers`. The collected Trail 
 The official [Ultima Online tailoring catalogue](https://uo.com/wiki/ultima-online-wiki/skills/tailoring/tailor-craftables/) documents pants as a separate craftable garment with color retention. The listed catalogue includes later additions. It informs the breadth of the wardrobe. Idle Hands 2 uses its own Work trousers from the project’s original clothing study, an independent leg slot and its native materials and timers.
 
 Acceptance pending. Verify payment and deadline on disposable PostgreSQL, then collect and wear from the actual interface with a second fictional resident inspecting the outfit. Test 320px phone and desktop, older rows, unchanged bench, and packing without clearing the color. Keep saved previews and databases stopped. Preserve the existing hosted review order.
+
+The native work-bench fixture starts its ordinary job through the existing command at a valid saved time. The real town reader correctly rejects an earlier fixture whose job started after its save timestamp. Production validation stays in place.

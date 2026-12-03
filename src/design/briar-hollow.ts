@@ -1,0 +1,101 @@
+import {canStand,clearSegment,type Point,type World} from '../game/world.ts';
+import {distance,warningHits,type LowerWarning} from '../game/lower-pumpworks.ts';
+import {FIELD_WEAPONS,fieldReach} from '../game/field-weapons.ts';
+
+export const HOLLOW_WORLD:World={
+ width:26,height:19,
+ blocked:[[6,6,3,2],[17,6,3,2],[4,13,3,3],[19,13,3,3]],
+ stops:[],
+};
+export const HOLLOW_START={x:12.5,y:15.6};
+export const HOLLOW_POSTS={left:7.5,right:18.5,y:12.5};
+const patrol:readonly Point[]=[{x:12.5,y:8.1},{x:14.2,y:8.5},{x:13.4,y:9.2},{x:11.4,y:8.8}];
+export const HOLLOW_HEALTH=6,HOLLOW_FOE_HEALTH=7;
+const notice=5.2,trigger=2.55,playerSpeed=4.25;
+const warningMs=1160,openingMs=1650;
+const readyWeapon=FIELD_WEAPONS.rod;
+
+type Phase='patrol'|'chase'|'warning'|'opening'|'cleared';
+type HollowFoe={position:Point;health:number;phase:Phase;until:number;target:number;
+ warning:Extract<LowerWarning,{kind:'lunge'}>|null};
+export type HollowStudy={
+ player:Point;facing:Point;health:number;snack:boolean;foe:HollowFoe;
+ at:number;attackAt:number;effectUntil:number;wins:number;
+ message:string;
+};
+
+const readyFoe=():HollowFoe=>({position:patrol[0]!,health:HOLLOW_FOE_HEALTH,phase:'patrol',until:0,target:1,warning:null});
+export function startHollow(at=0):HollowStudy{
+ return {player:HOLLOW_START,facing:{x:0,y:-1},health:HOLLOW_HEALTH,snack:true,foe:readyFoe(),
+  at,attackAt:0,effectUntil:0,wins:0,message:'Cross the posts if you want to spar.'};
+}
+
+export function inHollow({x,y}:Point){
+ return x>=HOLLOW_POSTS.left&&x<=HOLLOW_POSTS.right&&y>=4.25&&y<HOLLOW_POSTS.y;
+}
+
+function moving(from:Point,to:Point,max:number):Point{
+ const gap=distance(from,to);
+ if(!gap)return from;
+ const progress=Math.min(1,max/gap);
+ const next={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress};
+ return canStand('trail',next,HOLLOW_WORLD)?next:from;
+}
+
+export function stepHollow(state:HollowStudy,at:number,direction:Point):HollowStudy{
+ if(!Number.isFinite(at)||at<state.at)return state;
+ const elapsed=Math.min(.05,(at-state.at)/1000);
+ const length=Math.hypot(direction.x,direction.y);
+ const facing=length&&Number.isFinite(length)?{x:direction.x/length,y:direction.y/length}:state.facing;
+ const movement=length&&Number.isFinite(length)&&state.health>0;
+ const player=movement?moving(state.player,
+  {x:state.player.x+facing.x,y:state.player.y+facing.y},playerSpeed*elapsed):state.player;
+ const view={...state,at,facing,player};
+ const foe=state.foe;
+ if(foe.phase==='cleared'||!state.health)return view;
+ if(!inHollow(player)&&foe.phase!=='patrol'){
+  return {...view,foe:readyFoe(),message:'Back on the safe path.'};
+ }
+ if(foe.phase==='warning'){
+  if(at<foe.until)return view;
+  const hit=!!foe.warning&&warningHits(player,foe.warning,.72);
+  const health=hit?Math.max(0,state.health-2):state.health;
+  const position=foe.warning?.target??foe.position;
+  return {...view,health,foe:{...foe,position,phase:'opening',until:at+openingMs,warning:null},
+   message:!health?'Ready for another try?':hit?'Caught in the rush. You can still counter.':'Clear! Swing during the opening.'};
+ }
+ if(foe.phase==='opening'&&at<foe.until)return view;
+ const gap=distance(foe.position,player),clear=clearSegment('trail',foe.position,player,HOLLOW_WORLD);
+ if(inHollow(player)&&clear&&gap<=trigger){
+  return {...view,foe:{...foe,phase:'warning',until:at+warningMs,warning:{kind:'lunge',from:foe.position,target:player}},
+   message:'Rush incoming. Step sideways.'};
+ }
+ if(inHollow(player)&&clear&&(foe.phase!=='patrol'||gap<notice)){
+  return {...view,foe:{...foe,phase:'chase',warning:null,position:moving(foe.position,player,elapsed*2.2)},
+   message:foe.phase==='patrol'?'The Bailiff spotted you.':view.message};
+ }
+ const target=patrol[foe.target]!;
+ const position=moving(foe.position,target,elapsed*1.2);
+ return {...view,foe:{...foe,phase:'patrol',position,until:0,warning:null,
+  target:distance(position,target)<.1?(foe.target+1)%patrol.length:foe.target}};
+}
+
+export function strikeHollow(state:HollowStudy):HollowStudy{
+ const {foe,player,at,attackAt}=state;
+ if(!state.health||foe.phase==='cleared'||at<attackAt)return state;
+ if(!inHollow(player)||foe.phase==='patrol')return {...state,message:'Walk into the clearing to spar.'};
+ const contact=fieldReach('rod',distance(player,foe.position),0)==='ready'&&
+  clearSegment('trail',player,foe.position,HOLLOW_WORLD);
+ const swing={...state,attackAt:at+readyWeapon.cooldown*1000,effectUntil:at+270};
+ if(!contact)return {...swing,message:'Too far. Move closer to reach.'};
+ const opening=foe.phase==='opening';
+ const health=Math.max(0,foe.health-(opening?readyWeapon.counter:readyWeapon.damage));
+ if(health)return {...swing,foe:{...foe,health},message:opening?'Counter landed.':'Hit landed.'};
+ return {...swing,foe:{...foe,health,phase:'cleared',warning:null},wins:state.wins+1,
+  message:'Clear! Found a brass tally in this practice run.'};
+}
+
+export function snackHollow(state:HollowStudy):HollowStudy{
+ if(!state.health||state.health>=HOLLOW_HEALTH||!state.snack)return state;
+ return {...state,snack:false,health:Math.min(HOLLOW_HEALTH,state.health+2),message:'Restored 2 Health.'};
+}

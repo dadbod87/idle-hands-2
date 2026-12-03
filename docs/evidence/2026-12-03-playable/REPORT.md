@@ -11,6 +11,9 @@ This is the source and disposable validation record for the December 3 session. 
 - Shared residents can cast and record distinct Riverwalk finds while their other work runs. Records are private. Completing the survey earns an optional wearable Waterline Pin.
 - Founders’ Pond has an original swimming moorhen. Reduced motion keeps a still bird. Shared residents can record three shore observations, then preview the earned Pond Watch print privately or choose a home frame that visitors can see.
 - The sewing-table follow-up adds Work trousers in a dedicated leg slot. The early pattern opens after the Trail kerchief, costs one Supply and takes 20 minutes. The ordinary bench can run at the same time. Palette choices are Slate, Oat and Brick.
+- The Collector’s Overdue Gauge unlocks the Sluicekeeper’s Plate. It cushions heavier contacts and wears faster than the woodland jerkin during ordinary scraps. The forge raises its active order to the first card.
+- Water striders and dragonflies give two pond stops distinct visible clues. The existing Effects settings also cover the short cue after a confirmed equip.
+- The initial town download leaves tool art until a resident has a reason to use it. The two comparative art studies load their own script and style.
 
 ## Local checks by source
 
@@ -24,9 +27,13 @@ This is the source and disposable validation record for the December 3 session. 
 | `a1fe26a` | Riverwalk Waterline Pin | 724 game-logic and PostgreSQL checks. The later combined source passed native receipt, Gear and outfit checks. |
 | `67fe5c5` | Founders’ Pond moorhen | 725 full domain and database checks plus a disposable restart. The later integrated 2K/4K fixture passed a compositor pixel check, motion and reduced-motion behavior. |
 | `a4d7477` | Town, water, Pond Watch, and public outfit portrait | 726 full domain and database checks plus a disposable restart. Separate native first-cast, reward and pike checks passed. The browser run was stopped when visual review found the pond picture rasterized black. |
-| `57cacf7` | The corrected Pond Watch picture | The focused browser test passes with a pixel sample of the real visitor’s canvas. The first complete browser group passed all 110 cases in 15 minutes. The remaining two groups are in progress on this exact revision. |
+| `57cacf7` | The corrected Pond Watch picture | The focused browser test passes with a pixel sample of the real visitor’s canvas. Browser groups one and two passed 110 and 106 cases in 15.0 and 13.9 minutes. Group three is in progress on this exact revision. |
 | `a4d56f3` | Work trousers and corrected art provenance | 727 game-logic and database checks plus a disposable PostgreSQL restart. Actual desktop and phone outfit checks remain open. |
-| `572e210` | Sluicekeeper’s Plate | Local build, original four-facing art, one-slot forge implementation, and a staged native fight in the existing browser suite. Database and browser acceptance remain open. |
+| `8ddcb41` | Sluicekeeper’s Plate | 728 logic and database checks, including the once-paid order, heavy contact, and a durable refit. Also passed the disposable PostgreSQL restart. |
+| `572e210` | Plate field review | Browser coverage now includes a real Collector lunge with the plate equipped. The native fight is pending on the combined source. |
+| `b16b8ae` | Pond insects and active forge order | 729 logic and database checks plus a disposable PostgreSQL restart. |
+| `7d85ea2` | Combined outfit, pond, forge and equipment sound | 730 logic and database checks plus the disposable PostgreSQL restart. Focused connected cases are queued after the painted-town browser suite. |
+| `84d491f` | First-town download | Build, design contract, roadmap and skill pins passed. Fresh browser comparison on this revision and `7d85ea2` observes 69 → 60 resource requests and 3,030,863 → 2,848,134 decoded bytes at both 360px phone and 2560px desktop. The cold foreground timing samples use loopback and other local checks were running. The real saw journey still needs its updated browser result. |
 
 Use the first run's exact proof when verifying a branch with later test-only edits. Only the final clean revision can pass the repository’s exact-head merge checks. The pending branch reviews have no production deployment or public game data.
 
@@ -46,4 +53,4 @@ The public portrait now draws the held pike using the same art as Gear. The new 
 
 ## Next checks
 
-Finish all three browser groups on the painted-town source. Rehearse the 320px and desktop Work trousers flow on the real fictional sewing station, including the compatible shirt, boots and ordinary bench. Retain the separate pictured capture and exact tested commit. The earlier hosted review queue still applies.
+Finish all three browser groups on the painted-town source. Rehearse the 320px and desktop Work trousers flow, the plate order and contact, the movement-friendly pike, and the two pond clues. Check the scoped first-arrival download against the normal saw lesson, saved workshop and both study routes before integrating it. The ongoing Repeater work remains a separate candidate until the forge and live browser combat checks pass. The earlier hosted review queue still applies.

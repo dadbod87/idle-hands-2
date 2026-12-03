@@ -131,8 +131,9 @@ test('unchanged interior furniture stays still while the foreground clears the w
    let repeated = 0;
    JSON.stringify = function (...args: Parameters<typeof JSON.stringify>) {
     const [value] = args;
-    if (Array.isArray(value) && value.length === 2 && value[0] &&
-      typeof value[0] === 'object' && Object.hasOwn(value[0], 'workroom-north')) repeated++;
+    if (Array.isArray(value) && value.some(entry =>
+      Array.isArray(entry)&&entry.length===2&&entry[0]==='workroom-south'&&typeof entry[1]==='string'
+    )) repeated++;
     return Reflect.apply(stringify, JSON, args);
    };
    return () => ({ repeated, frames: (window as any).__pilot.metrics().presentation.renderedFrames as number });
@@ -147,18 +148,26 @@ test('unchanged interior furniture stays still while the foreground clears the w
   expect(crossing.frames).toBeGreaterThan(start.frames + 12);
   expect(crossing.repeated).toBe(start.repeated);
   const beforeTexture = (await view()).texture;
-  await control.invalidate();
-  await expect.poll(async () => (await view())?.texture).not.toBe(beforeTexture);
+  const nextTexture='letterbox-'+(beforeTexture==='letterbox-moth-closed'?'sun':'moth')+'-closed';
+  let releaseTexture!:()=>void;
+  const held=new Promise<void>(resolve=>releaseTexture=resolve);
+  await page.route('**/'+nextTexture+'.svg',async route=>{await held;await route.continue();});
+  try {
+   await control.invalidate();
+   await expect.poll(view).toBeUndefined();
+   await expect.poll(async()=>(await observe.evaluate(read=>read())).repeated).toBe(crossing.repeated+1);
+  } finally {releaseTexture();}
+  await expect.poll(async () => (await view())?.texture).toBe(nextTexture);
   await expect.poll(async () => (await view())?.alpha).toBe(0.5);
   await steer('ArrowLeft', feet => feet.x < 16);
   await expect.poll(async () => (await view())?.alpha).toBe(1);
   const after = await observe.evaluate(read => read());
-  expect(after.repeated).toBe(crossing.repeated + 1);
+  expect(after.repeated).toBe(crossing.repeated + 2);
   expect(control.commands).toEqual([]);
   expect(control.saved().layout).toEqual(layout);
   expect(errors).toEqual([]);
   writeFileSync('test-results/browser/furniture-native-counts.json', JSON.stringify({
-   classification:'Native Chromium walking, with intercepted fictional snapshots and an ordinary motif invalidation',
+   classification:'Native browser walking, intercepted fictional snapshots, and one delayed motif asset passed through unchanged',
    start, crossing, after, restoredOpacity:true, noEditCommands:true, errors,
   },null,2)+'\n');
  } finally {

@@ -622,6 +622,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      }
     }
    }else if(place==='forge'){
+    const active=pendingForgeWork(state)?.item;
+    const recipe=(card:HTMLElement,item:NonNullable<ReturnType<typeof pendingForgeWork>>['item'])=>{
+     if(item===active){
+      card.dataset.currentForgeOrder=item;
+      panel.prepend(card);
+     }else panel.append(card);
+    };
     const order=state.forge;
     const preview=document.createElement('div');preview.className='forge-profile';
     const image=document.createElement('img');image.src='/art/pumpworks/riveted-vest.svg';image.alt='';
@@ -629,7 +636,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const title=document.createElement('h3');title.textContent='Riveted survey vest';
     const condition=state.armorCondition?.riveted??{current:RIVETED_CONDITION,ceiling:RIVETED_CONDITION};
     preview.append(image,title,paragraph('Armor '+(condition.current>0?PADDED_VEST_ARMOR:0)));
-    panel.append(preview,paragraph('Smithing · Rank '+smithingRank(state)));
+    recipe(preview,'vest');
+    panel.append(paragraph('Smithing · Rank '+smithingRank(state)));
     if(state.rod==='unissued'){
      panel.append(paragraph('Take a survey kit at the locker. The forge has one practice blank for each kit.'));
     }else if(!order){
@@ -637,11 +645,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const start=add('Start riveted vest','start-forge');
      start.disabled ||= !!pendingForgeWork(state);
     }else if(order.phase==='working'){
-     const status=paragraph('');panel.append(status);
+     const status=paragraph('');preview.append(status);
      const tick=()=>{
       if(!present()||!status.isConnected)return;
       if(forgeReady(order,wallNow())){
-       if(status.textContent===''){status.textContent='Your vest is ready.';add('Collect and equip vest','collect-forge');}
+       if(status.textContent===''){status.textContent='Your vest is ready.';preview.append(add('Collect and equip vest','collect-forge'));}
        else render();
        return;
       }
@@ -665,13 +673,17 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       panel.append(paragraph('Brass plate finish · One supplied plate · '+FINISHING_MS/60000+' minutes'));
       add('Start brass plate','start-stamp');
      }else if(state.stamp?.collectedAt===null){
-      const status=paragraph('');panel.append(status);
+      const card=document.createElement('section');card.className='forge-profile';
+      const image=document.createElement('img');image.src='/art/pumpworks/riveted-vest-brass.svg';image.alt='';image.width=64;image.height=64;
+      const heading=document.createElement('h3');heading.textContent='Brass plate finish';
+      const status=paragraph('');
+      card.append(image,heading,status);recipe(card,'brass');
       const tick=()=>{
        if(!present()||!status.isConnected)return;
        if(finishingReady(state.stamp,wallNow())){
         if(status.textContent===''){
          status.textContent='The brass plate is ready.';
-         add('Collect brass plate','collect-stamp');
+         card.append(add('Collect brass plate','collect-stamp'));
         }else render();
         return;
        }
@@ -688,7 +700,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        image.width=64;image.height=64;
        const heading=document.createElement('h3');heading.textContent=LANTERN_NAME;
        card.append(image,heading,paragraph('Lights the floor around you in the Pumpworks. Clips to the belt.'));
-       panel.append(card);
+       recipe(card,'lantern');
        if(!state.lantern&&!pendingForgeWork(state)){
         const {scrap,supplies}=remote.materials(),cost=LANTERN_MATERIALS;
         const enough=scrap>=cost.scrap&&supplies>=cost.supplies;
@@ -698,13 +710,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
         if(!enough)panel.append(paragraph('In your bag · '+scrap+' Scrap, '+supplies+' Supplies.'));
        }else if(state.lantern?.phase==='working'){
         const order=state.lantern,timing=paragraph('');
-        panel.append(timing);
+        card.append(timing);
         const tick=()=>{
          if(!present()||!timing.isConnected)return;
          if(lanternReady(order,wallNow())){
           if(timing.textContent===''){
            timing.textContent='Your lantern is ready.';
-           add('Collect and clip on lantern','collect-lantern');
+           card.append(add('Collect and clip on lantern','collect-lantern'));
           }else render();
           return;
          }
@@ -721,7 +733,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       const image=document.createElement('img');image.src=BUCKLER_ART;image.alt='';image.width=64;image.height=64;
       const heading=document.createElement('h3');heading.textContent=BUCKLER_NAME;
       card.append(image,heading,paragraph('Offhand · Hold Brace 0.25 seconds longer against charges in Lower Pumpworks.'));
-      panel.append(card);
+      recipe(card,'buckler');
       if(!buckler){
        const cost=BUCKLER_COST,{scrap,supplies}=remote.materials();
        card.append(paragraph(cost.scrap+' Scrap + '+cost.supplies+' Supplies · '+BUCKLER_ORDER_MS/60000+' min'));
@@ -735,7 +747,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        const tick=()=>{
         if(!present()||!status.isConnected)return;
         const left=buckler.readyAt-wallNow();
-        if(left<=0){status.textContent='Wicket Buckler ready.';add('Collect Wicket Buckler','collect-buckler');return;}
+        if(left<=0){status.textContent='Wicket Buckler ready.';card.append(add('Collect Wicket Buckler','collect-buckler'));return;}
         status.textContent='Buckler ready in '+shortCountdown(left);
         forgeTimer=window.setTimeout(tick,500);
        };
@@ -748,7 +760,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       const image=document.createElement('img');image.src=MAUL_PROFILE.art;image.alt='';image.width=64;image.height=64;
       const heading=document.createElement('h3');heading.textContent=MAUL_PROFILE.name;
       card.append(image,heading,paragraph('Two hands · Strong opening counter. Slow to recover.'));
-      panel.append(card);
+      recipe(card,'maul');
       if(!order){
        const {scrap,supplies}=remote.materials();
        card.append(paragraph(MAUL_COST.scrap+' Scrap + '+MAUL_COST.supplies+' Supplies · '+MAUL_ORDER_MS/60000+' min'));
@@ -762,7 +774,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        const tick=()=>{
         if(!present()||!status.isConnected)return;
         const left=order.readyAt-wallNow();
-        if(left<=0){status.textContent='Maul ready.';add('Collect Gatekeeper’s Maul','collect-maul');return;}
+        if(left<=0){status.textContent='Maul ready.';card.append(add('Collect Gatekeeper’s Maul','collect-maul'));return;}
         status.textContent='Maul ready in '+shortCountdown(left);
         forgeTimer=window.setTimeout(tick,500);
        };
@@ -775,7 +787,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       const image=document.createElement('img');image.src=PIKE_PROFILE.art;image.alt='';image.width=64;image.height=64;
       const heading=document.createElement('h3');heading.textContent=PIKE_PROFILE.name;
       card.append(image,heading,paragraph('Two hands · Thrust from a step back.'));
-      panel.append(card);
+      recipe(card,'pike');
       if(!state.pikeOrder){
        const {scrap,supplies,pine}=remote.materials();
        card.append(paragraph('1 Scrap + 1 Supply + 1 Pine bundle · '+PIKE_ORDER_MS/60_000+' min'));
@@ -808,7 +820,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const art=document.createElement('img');art.src=PLATE_ART;art.alt='';art.width=64;art.height=64;
      const heading=document.createElement('h3');heading.textContent=PLATE_NAME;
      card.append(art,heading,paragraph('2 Armor · Heavy hits take less health.'));
-     panel.prepend(card);
+     recipe(card,'plate');
      if(order?.phase==='working'){
       const clock=paragraph('');clock.role='timer';
       const collect=add('Collect '+PLATE_NAME,'collect-plate');

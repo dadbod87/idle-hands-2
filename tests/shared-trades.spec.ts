@@ -681,6 +681,7 @@ test('The pike goes from forge collection to a two-hand fit and public outfit',a
   await own('Inspect Dry-side forge').tap();
   const collect=own('Collect Ditch-Keeper’s Pike');
   await expect(collect).toBeEnabled();
+  await expect(owner.locator('.pumpworks-panel > [data-current-forge-order=pike]:first-child')).toContainText('Ditch-Keeper’s Pike');
   await collect.tap();
   const item=owner.locator('[data-pump-bag=pike]');
   await expect(item).toBeVisible();
@@ -860,6 +861,10 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
   await walk(owner,'pumpworks-forge');
   await own('Inspect Dry-side forge').tap();
   await expect(collect).toBeEnabled();
+  const order=owner.locator('.pumpworks-panel > [data-current-forge-order=plate]:first-child');
+  await expect(order).toContainText('Plate ready.');
+  await expect(collect).toBeInViewport();
+  await owner.screenshot({path:info.outputPath('phone-plate-ready-at-forge.png')});
   await collect.tap();
   const card=owner.locator('[data-pump-bag=plate]');
   await expect(card).toContainText('Condition 72/72');

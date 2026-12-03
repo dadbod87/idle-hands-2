@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="80" viewBox="0 0 64 80">
+<title>Nella’s Catalog Apron</title>
+<g stroke="#333f3e" stroke-width="1.45" stroke-linejoin="round">
+ <path d="m23 34 6 6m12-6-6 6m-14 8h22" stroke="#b88b62" fill="none" stroke-width="2"/>
+ <path d="M27 39h10l1 9 4 13-4 3H26l-4-3 4-13Z" fill="#536879"/>
+ <path d="M28 41h8m-8 20h9" stroke="#a9b5b3" fill="none" stroke-width="1"/>
+ <path d="M27 53h10v6h-3l-2-2-2 2h-3Z" fill="#82958d" stroke-width=".9"/>
+ <path d="M31 43h3v4h-3Z" fill="#e0b556" stroke-width=".85"/>
+</g>
+</svg>

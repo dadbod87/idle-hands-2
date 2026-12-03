@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="80" viewBox="0 0 64 80">
+<title>Work trousers</title>
+<g stroke="#394242" stroke-width="1.5" stroke-linejoin="round">
+ <path d="M22 53h20l-1 6-1 10h-8l-1-10-1 10h-8l-1-10Z" fill="#6b7888"/>
+ <path d="M23 54h18l-1 4H23Z" fill="#495a65" stroke-width="1"/>
+ <path d="M24 58v9m13-9v9" stroke="#9aa7aa" fill="none" stroke-width="1.05"/>
+ <path d="M25 60h4v4h-4Z" fill="#a99373" stroke="#46545b" stroke-width=".8"/>
+</g>
+</svg>

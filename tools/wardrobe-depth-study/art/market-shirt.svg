@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="80" viewBox="0 0 64 80">
+<title>Market shirt</title>
+<g stroke="#433f39" stroke-width="1.5" stroke-linejoin="round">
+ <path d="M22 34l5-2 5 4 5-4 5 2 7 8-5 5-3-3 1 12H22l1-12-3 3-5-5Z" fill="#bd7761"/>
+ <path d="m26 33 6 3 6-3-3 7-3-2-3 2Z" fill="#f3d4a6" stroke-width="1"/>
+ <path d="M17 41l5 3m20 0 5-3M24 48h16m-16 4h16" stroke="#e8b48d" fill="none" stroke-width="1.1"/>
+ <path d="M32 39v15" stroke="#8a5751" fill="none" stroke-width="1.1"/>
+</g>
+</svg>

@@ -10,6 +10,7 @@ import { applyWorkshop, createWorkshop } from '../src/game/live-workshop.ts';
 import { SURVEY_IDS, SURVEYS } from '../src/game/fieldwork.ts';
 import { HOME_DISPLAY_FRAMES, HOME_KEEPSAKES, NATURALIST_KEEPSAKE, COLLECTOR_DIAL, type HomeKeepsake } from '../src/game/home-keepsake.ts';
 import { TILE } from '../src/game/world.ts';
+import { HOME_ART } from '../src/art/home.ts';
 
 import { woodlandRepairs } from './helpers/woodland-keepsake.ts';
 
@@ -817,4 +818,83 @@ test('An earned Pond Watch print previews privately and updates an actual visiti
   await guest.getByRole('button',{name:'Journal',exact:true}).click();
   await expect(guest.locator('[data-pond-watch-journal]')).toHaveCount(0);
  }finally{await Promise.all([phone.close(),desktop.close()]);}
+});
+
+test('home views load only placed furniture and discard a late result at its old nook',async({browser},info)=>{
+ const game=process.env.IH2_GALLERY_TEST_GAME_URL??'http://127.0.0.1:4208';
+ if(!['http://127.0.0.1:4208','http://127.0.0.1:4270'].includes(game))throw Error('Use a disposable home-art fixture.');
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const mobile=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const [owner,guest]=await Promise.all([desktop.newPage(),mobile.newPage()]);
+ const errors:string[]=[];
+ const lampPath='/art/homes/home-lamp-world.svg';
+ const furniture=new Set(
+  Object.entries(HOME_ART.furniture).flatMap(([id,item])=>id==='letterbox'?
+   ['leaf','sun','moth'].map(motif=>'/art/commission/letterbox-'+motif+'-closed.svg'):
+   [id==='teapot'?'/art/cafe/teapot-world.svg':'/art/homes/'+item.world+'.svg']),
+ );
+ const traces=new Map<Page,string[]>([[owner,[]],[guest,[]]]);
+ const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+ const rendered=(page:Page)=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture
+  .map(({texture,x,y}:{texture:string;x:number;y:number})=>({texture,x,y})));
+ const placements=()=>owner.evaluate(()=>(window as any).__pilot.town().plot);
+ const sections=(page:Page)=>page.evaluate(()=>performance.getEntriesByType('resource').map(entry=>{
+  const timing=entry as PerformanceResourceTiming;
+  return {path:new URL(timing.name).pathname,decoded:timing.decodedBodySize,transfer:timing.transferSize};
+ }));
+ let release!:()=>void;
+ const held=new Promise<void>(done=>release=done);
+ for(const [page,requests] of traces){
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{
+   const path=new URL(request.url()).pathname;
+   if(furniture.has(path))requests.push(path);
+  });
+ }
+ await guest.route('**'+lampPath,async route=>{await held;await route.continue();});
+ const join=async(page:Page,name:string)=>{
+  await page.goto(game+'/?town=1&sky-study=1&phase=night&weather=clear');
+  const login=button(page,name);
+  if(await login.isVisible())await login.click();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','home-expanded');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.home.room)).toBe('home-expanded');
+ };
+ try{
+  await join(owner,'Frame');
+  await join(guest,'Visitor');
+  const empty=await Promise.all([sections(owner),sections(guest)]);
+  const metrics=empty.map(resources=>resources.filter(resource=>furniture.has(resource.path)));
+  writeFileSync(info.outputPath('empty-home-furniture-transfer.json'),JSON.stringify({engine:info.project.use.browserName,metrics},null,2)+'\n');
+  expect(traces.get(owner)).toEqual([]);
+  expect(traces.get(guest)).toEqual([]);
+
+  await button(owner,'Bag').click();
+  await button(owner,'Inspect or arrange a house').click();
+  await owner.getByRole('combobox',{name:'Owned furniture for plot'}).selectOption('lamp');
+  const nook=owner.getByRole('combobox',{name:'Plot furniture position'});
+  await nook.selectOption('north-middle');
+  await button(owner,'Place owned furniture here').click();
+  await expect.poll(async()=>(await placements()).placements['north-middle']).toBe('lamp');
+  await expect.poll(async()=>(await rendered(owner)).map(({texture})=>texture)).toEqual(['home-lamp-world']);
+  const original=(await rendered(owner))[0]!;
+  await expect.poll(()=>traces.get(guest)).toEqual([lampPath]);
+  expect(await rendered(guest)).toEqual([]);
+  await nook.selectOption('workroom-south');
+  await button(owner,'Place owned furniture here').click();
+  await expect.poll(async()=>(await placements()).workroomPlacements['workroom-south']).toBe('lamp');
+  await expect.poll(async()=>(await placements()).placements['north-middle']).toBe(null);
+  await expect.poll(async()=>(await rendered(owner))[0]?.x).not.toBe(original.x);
+  const moved=await rendered(owner);
+  release();
+  await expect.poll(()=>rendered(guest)).toEqual(moved);
+  expect(traces.get(owner)).toEqual([lampPath]);
+  expect(traces.get(guest)).toEqual([lampPath]);
+  await button(owner,'Close panel').click();
+  await owner.screenshot({path:info.outputPath('desktop-current-furniture.png')});
+  await guest.screenshot({path:info.outputPath('phone-visitor-furniture.png')});
+  expect(errors).toEqual([]);
+ }finally{
+  release();
+  await Promise.all([desktop.close(),mobile.close()]);
+ }
 });

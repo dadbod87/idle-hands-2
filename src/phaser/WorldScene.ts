@@ -566,6 +566,22 @@ export class WorldScene extends Phaser.Scene {
     resource:ResourceId;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;marker:Phaser.GameObjects.Graphics;
   }>=[];
   private decorationViews:Phaser.GameObjects.Image[]=[];
+  private readonly requestedHomeFurniture=new Set<string>();
+  private homeFurnitureArt(prop:PropId,selectedMotif=this.letterboxMotif?.()){
+    if(prop==='letterbox'){
+      if(selectedMotif===null)return null;
+      const key='letterbox-'+(selectedMotif??'leaf')+'-closed';
+      return {key,path:'/art/commission/'+key+'.svg'};
+    }
+    const key=HOME_ART.furniture[prop].world;
+    return {key,path:prop==='teapot'?'/art/cafe/teapot-world.svg':'/art/homes/'+key+'.svg'};
+  }
+  private queueHomeFurniture(key:string,path:string){
+    if(this.requestedHomeFurniture.has(key)||this.textures.exists(key))return false;
+    this.requestedHomeFurniture.add(key);
+    this.load.svg(key,path);
+    return true;
+  }
   private timekeepers:Array<{
     body:Phaser.GameObjects.Image;hands:Phaser.GameObjects.Graphics;minute:number|null;
   }>=[];
@@ -579,8 +595,20 @@ export class WorldScene extends Phaser.Scene {
     if((!home&&this.room!=='workshop')||!this.decorations)return;
     if(this.decorationsDirty){
       this.decorationsDirty=false;
-      const placements=this.decorations(),selectedMotif=this.letterboxMotif?.(),motif=selectedMotif??'leaf';
-      const key=JSON.stringify([placements,selectedMotif]);
+      const placements=this.decorations(),selectedMotif=this.letterboxMotif?.();
+      let queued=false;
+      const canDraw=(home?homeSlots(this.homeLevel):PLACEMENT_SLOTS).flatMap(slot=>{
+        const prop=placements[slot.id];
+        const art=prop&&this.homeFurnitureArt(prop,home?selectedMotif:selectedMotif??'leaf');
+        if(!prop||!art)return [];
+        if(home&&!this.textures.exists(art.key)){
+          queued=this.queueHomeFurniture(art.key,art.path)||queued;
+          return [];
+        }
+        return [{slot,prop,texture:art.key}];
+      });
+      const key=JSON.stringify(canDraw.map(({slot,texture})=>[slot.id,texture]));
+      if(queued&&this.load.isReady())this.load.start();
       if(key!==this.decorationKey){
         this.decorationKey=key;
         for(const view of this.decorationViews)view.destroy();
@@ -589,13 +617,11 @@ export class WorldScene extends Phaser.Scene {
         this.timekeepers=[];
         this.furnitureOccluders=[];
         const lights:Point[]=[];
-        for(const slot of home?homeSlots(this.homeLevel):PLACEMENT_SLOTS){
-          const prop=placements[slot.id];
-          if(!prop||prop==='letterbox'&&home&&selectedMotif===null)continue;
+        for(const {slot,prop,texture} of canDraw){
           const px=(slot.x+.5)*TILE,py=(slot.y+.5)*TILE;
           const meta=HOME_ART.furniture[prop];
           const textile=prop==='rug'||prop===RIVER_RUNNER_ID;
-          const view=this.add.image(px,py,prop==='letterbox'?'letterbox-'+motif+'-closed':meta.world)
+          const view=this.add.image(px,py,texture)
             .setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(textile?-2:py);
           this.decorationViews.push(view);
           // Match the lamp's illustrated shade in its original 64×96 world art.
@@ -1205,7 +1231,6 @@ export class WorldScene extends Phaser.Scene {
   preload() {
     const room=this.loadingRoom=this.session.room;
     const isHome=room.startsWith('home');
-    const furnished=isHome||room==='workshop';
     const loadRoomArt=(key:string,url:string)=>{
       if(!this.textures.exists(key))this.load.svg(key,url);
     };
@@ -1236,6 +1261,12 @@ export class WorldScene extends Phaser.Scene {
     if(isHome){
       const fallback=homeInterior(room==='home-expanded'?2:1);
       for(const key of new Set([this.loadingInteriorKey,fallback]))loadRoomArt(key,homeInteriorPath(key));
+      const placements=this.decorations?.();
+      if(placements)for(const slot of homeSlots(this.homeLevel)){
+        const prop=placements[slot.id];
+        const art=prop&&this.homeFurnitureArt(prop);
+        if(art)this.queueHomeFurniture(art.key,art.path);
+      }
       const pennant=TRAIL_ART.pennant.world;
       loadRoomArt(pennant,'/art/trail/'+pennant+'.svg');
       for(const plant of ['committee-fern','very-patient-sundew'] as const){
@@ -1254,10 +1285,10 @@ export class WorldScene extends Phaser.Scene {
       const keys=[TRAIL_ART.ground,...Object.values(TRAIL_ART.landmarks).map(landmark=>landmark.key)];
       for(const key of keys)loadRoomArt(key,'/art/trail/'+key+'.svg');
     }
-    if(furnished||room==='neighborhood'){
+    if(room==='workshop'||room==='neighborhood'){
       for(const motif of ['leaf','sun','moth'])loadRoomArt('letterbox-'+motif+'-closed','/art/commission/letterbox-'+motif+'-closed.svg');
     }
-    if(furnished){
+    if(room==='workshop'){
       for(const [id,{world}] of Object.entries(HOME_ART.furniture)){
         if(id==='letterbox')continue;
         loadRoomArt(world,id==='teapot'?'/art/cafe/teapot-world.svg':'/art/homes/'+world+'.svg');
@@ -1349,10 +1380,14 @@ export class WorldScene extends Phaser.Scene {
     // A failed asset keeps its attempt marker until scene restart; never retry
     // a missing file on every frame or block progress/input on artwork.
     const homeArtLoaded=(key:string)=>{
-      if(!this.requestedHomeArt.has(key)||this.needsRoomReload())return;
-      if(key!=='home-'+this.homeKeepsake&&key!=='home-'+this.workroomKeepsake)return;
-      this.paintHomeKeepsake();
-      this.onHomeArtReady?.();
+      if(this.needsRoomReload())return;
+      if(this.requestedHomeFurniture.has(key)){
+        this.refreshDecorations();
+        this.onHomeArtReady?.();
+      }else if(this.requestedHomeArt.has(key)&&(key==='home-'+this.homeKeepsake||key==='home-'+this.workroomKeepsake)){
+        this.paintHomeKeepsake();
+        this.onHomeArtReady?.();
+      }
     };
     this.load.on('filecomplete',activityLoaded);
     this.load.on('filecomplete',homeArtLoaded);
@@ -1361,6 +1396,7 @@ export class WorldScene extends Phaser.Scene {
       this.load.off('filecomplete',homeArtLoaded);
       this.activityLoading.clear();
       this.requestedHomeArt.clear();
+      this.requestedHomeFurniture.clear();
     });
     this.mossbankMarks=undefined;
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];

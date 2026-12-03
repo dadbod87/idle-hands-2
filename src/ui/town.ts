@@ -12,7 +12,7 @@ import{housingPurchase}from'../game/housing-view.ts';
 import{addressForPlot}from'../game/neighborhood.ts';
 import {homeSlots,homeDisplay} from '../game/live-home-layout.ts';
 import {PLOT_CLAIM_KITS,PLOT_UPGRADE_KITS} from '../game/town-rules.ts';
-import {PROPS,type WorkshopState } from '../game/live-workshop.ts';
+import {PROPS,type PropId,type WorkshopState } from '../game/live-workshop.ts';
 import {TRAIL_LANDMARK_IDS,type Room,type Point } from '../game/world.ts';
 import {duration} from './workshop.ts';
 import {TownClient,type TownSnapshot,type TownPlot,type TownCommand} from './town-client.ts';
@@ -134,6 +134,19 @@ export class TownUI {
    if(stock.textContent!==v.stock)stock.textContent=v.stock;const message=changed?'Ownership changed · refresh plot information.':v.reason;if(reason.textContent!==message)reason.textContent=message;button.disabled=this.busy||changed||!v.canAfford;
   };
   this.purchaseUpdates.push(update);update();return card;
+ }
+ showYard(prop:PropId){
+  if(!this.client.snapshot?.housing)return;
+  this.housingView.yard=true;
+  this.housingView.browse=false;
+  this.housingView.review=false;
+  this.housingView.yardMove=undefined;
+  this.showHousing();
+  const target=this.host.body.querySelector<HTMLElement>('[data-yard-prop="'+CSS.escape(prop)+'"],[data-housing-plan]');
+  const fallback=this.host.body.querySelector<HTMLElement>('[data-yard-heading]');
+  const focus=target??fallback;
+  focus?.focus({preventScroll:true});
+  if(focus)this.revealHomeFocus(focus);
  }
  showHousing(){
   this.start('Housing registry');this.panel='plots';const root=this.host.body;root.dataset.liveHousing='';

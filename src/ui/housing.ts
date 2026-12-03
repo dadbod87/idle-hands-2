@@ -51,9 +51,12 @@ export function housingPanel(body:HTMLElement,client:TownClient,view:HousingView
  if(own&&view.yard){
   const heading=document.createElement('h3');
   heading.textContent='Make your yard yours';
+  heading.dataset.yardHeading='';
+  heading.tabIndex=-1;
   body.append(heading,p('Place an item from your Bag, or move one to an empty spot. Arranging is free.'));
   const anchors=yardAnchors(own.planId??'legacy-'+(own.level===2?'home-expanded-exterior':'home-starter-exterior'));
   const empty=anchors.filter(({slot})=>!own.yard?.[slot]);
+  if(!empty.length)body.append(p('Every spot is occupied. Return an item to your Bag to open a spot.'));
   const revision=s.workshop.revision;
   let move=view.yardMove;
   if(move&&(move.plotId!==own.id||move.revision!==revision||own.yard?.[move.slot]!==move.prop||!empty.length)){

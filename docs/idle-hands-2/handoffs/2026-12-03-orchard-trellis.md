@@ -13,3 +13,5 @@ Next, evaluate how much a late-game crafting reward helps the visit loop. Keep t
 The material and flower pattern follows the December 2 [yard study](https://github.com/dadbod87/idle-hands-2/tree/946a5f7/tools/yard-trellis-study). [Ultima Online’s recipe unlocks](https://uo.com/wiki/ultima-online-wiki/skills/tailoring/#Recipes) and [house decoration recovery](https://uo.com/wiki/ultima-online-wiki/gameplay/houses-placing-a-house/) are useful references for keeping an unlock meaningful and keeping furniture through a house change. The First Pressing keepsake still has its own wall display, and the yard piece uses the existing free move and Bag-return rules.
 
 The pacing, garden and carpentry model regenerations matched all prior outputs and CSVs after the recipe change. Only current source fingerprints changed. The archived study inputs remain intact.
+
+The finished Bag card now offers **Choose a yard spot**. From the workshop, it walks through the usual door and to the Housing Registry. From an owned home it opens the local yard controls. The action focuses the first available destination and spends nothing until the player chooses a spot.

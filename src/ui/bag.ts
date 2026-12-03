@@ -57,7 +57,7 @@ export class BagView {
  private inspected:string|null=null;
  private readonly addStack:(stack:BagStack)=>void;
 
- constructor(state:WorkshopState,private orchard?:()=>OrchardPantry|null,chooseFurniture?:(id:PropId)=>void,owner='local',equipment?:BagEquipmentActions){
+ constructor(state:WorkshopState,private orchard?:()=>OrchardPantry|null,chooseFurniture?:(id:PropId)=>void,owner='local',equipment?:BagEquipmentActions,chooseYard?:()=>void){
   this.layoutKey='ih2:bag-layout:v1:'+owner;
   const stacks=bagStacks(state,{},this.orchard?.());
   this.items=new Map();
@@ -145,14 +145,16 @@ export class BagView {
     },()=>this.pocket===stack.group&&card.dataset.canDrag==='true'&&!this.editing));
    }
    let choose:HTMLButtonElement|undefined;
-   if(chooseFurniture&&stack.group==='furniture'&&stack.id!==TRELLIS_ID){
+   const yard=stack.id===TRELLIS_ID;
+   const chooseSpot=yard?chooseYard:chooseFurniture&&(()=>chooseFurniture(stack.id as PropId));
+   if(chooseSpot&&stack.group==='furniture'){
     choose=document.createElement('button');
     choose.type='button';
     choose.className='bag-choose-spot';
-    choose.textContent='Choose a spot';
-    choose.setAttribute('aria-label','Choose a spot for '+stack.name);
+    choose.textContent=yard?'Choose a yard spot':'Choose a spot';
+    choose.setAttribute('aria-label',choose.textContent+' for '+stack.name);
     choose.hidden=true;
-    choose.onclick=()=>chooseFurniture(stack.id as PropId);
+    choose.onclick=chooseSpot;
     card.append(choose);
    }
    const move=document.createElement('button');

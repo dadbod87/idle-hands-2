@@ -1060,6 +1060,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      if(shownPractice===key)return;
      shownPractice=key;
      const rank=weaponRank(marks),name=WEAPON_SKILL_NAMES[item],weapon=FIELD_WEAPONS[item];
+     const spell=defensiveCast(item);
+     const defense=spell?[[
+      spell.name,spell.mana+' Mana · '+attackUnits.format(spell.duration/1000)+' s · blocks up to '+
+       spell.prevention+' damage from the next '+(spell.target==='pressure'?'pressure burst':'hit'),
+     ]]:[];
      const facts=document.createElement('dl');
      facts.className='weapon-facts';
      facts.setAttribute('aria-label',weapon.name+' combat stats');
@@ -1069,7 +1074,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       ['Reach',(item==='pike'?attackUnits.format(PIKE_PROFILE.minimumReach)+'–':'')+attackUnits.format(weapon.reach+learnedReach(marks))+' tiles'],
       ['Attack recovery',attackUnits.format(weaponRecovery(weapon.cooldown,live.training)/1000)+' s'],
       ...(item==='repeater'?[['Magazine',REPEATER_CAPACITY+' bolts'],['Reload',REPEATER_RELOAD_MS/1000+' s']]:[]),
-      ...(item==='stormglass'?[['Ground','2 Mana · '+defensiveCast(item)!.duration/1000+' s']]:[]),
+      ...defense,
      ]){
       const row=document.createElement('div');
       const term=document.createElement('dt'),number=document.createElement('dd');

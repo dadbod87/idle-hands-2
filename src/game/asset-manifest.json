@@ -480,6 +480,16 @@
       "kind": "original-svg"
     },
     {
+      "id": "home-orchard-trellis-icon",
+      "path": "art/homes/home-orchard-trellis-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "home-orchard-trellis-world",
+      "path": "art/homes/home-orchard-trellis-world.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "home-apothecary-cabinet-icon",
       "path": "art/homes/home-apothecary-cabinet-icon.svg",
       "kind": "original-svg"

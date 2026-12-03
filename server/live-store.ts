@@ -5,6 +5,7 @@ import {updateHomeGuestbook} from './home-guestbook.ts';
 import {supplyFavorCommandSchema} from '../src/game/supply-favors.ts';
 import {applySupplyFavor,lockFavor,readFavorSender,readSupplyFavors} from './supply-favors.ts';
 import {CANOPY_KIT_COST,addCourtKit,valleyCourtStateSchema,type ValleyCourtState} from '../src/game/valley-court.ts';
+import {TRELLIS_ID,TRELLIS_UNLOCK} from '../src/game/bench-furnishings.ts';
 import {VALLEY_PRESS_AWARD,VALLEY_PRINT_STOP_ID} from '../src/game/valley-print.ts';
 import {GRAFT_IDS,VALLEY_GRAFT_STOP_ID,VALLEY_GRAFTS,newValleyGraft,graftReady,valleyGraftSchema,type ValleyGraft} from '../src/game/valley-graft.ts';
 import {isFieldRoute} from '../src/game/lower-pumpworks-room.ts';
@@ -760,6 +761,9 @@ export class TownStore {
         else if (cmd.kind === 'craft' || cmd.kind === 'claim') allowed = near(position, 'workshop', 'bench');
         else if (cmd.kind === 'place' || cmd.kind === 'remove') allowed = position.room === 'workshop';
         if (!allowed) reject('Walk to the right place before using that action.');
+        else if(cmd.kind==='craft'&&cmd.recipe===TRELLIS_ID&&!(await client.query(
+          'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,VALLEY_PRESS_AWARD],
+        )).rowCount)reject(TRELLIS_UNLOCK);
         else {
           const virtual = structuredClone(state);
           const allocations=cmd.kind==='place'&&ownPlot?Object.fromEntries(PROP_IDS.map(prop=>[prop,homeAllocation(ownLayout!,prop)])):{};

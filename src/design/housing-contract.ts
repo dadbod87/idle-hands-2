@@ -1,6 +1,7 @@
 /** IH2-115 isolated contract. Not imported by any live command, store or scene. */
 import {z} from 'zod';
 import {cafeWorkshopSchema} from '../game/cafe-candidate.ts';
+import {TRELLIS_ID,YARD_ONLY_TRELLIS} from '../game/bench-furnishings.ts';
 import {PROP_IDS,PLACEMENT_SLOTS,type PropId} from '../game/live-workshop.ts';
 import {homeLayoutSchema,emptyWorkroom,homeAllocation,type HomeLayout,HOME_SLOTS} from '../game/live-home-layout.ts';
 import {addressForPlot,PARCELS,type LayoutPoint} from '../game/neighborhood.ts';
@@ -13,9 +14,10 @@ export const HOUSING_QUOTE_MS=HOUSING_V1.quoteMs;
 export const REMODEL_KITS=HOUSING_V1.remodelKits;
 export const YARD_SLOTS=['front-left','front-right','side-left','side-right','rear'] as const;
 export type YardSlot=typeof YARD_SLOTS[number];
-export const YARD_PROPS=['planter','letterbox'] as const;
+export const YARD_PROPS=['planter','letterbox',TRELLIS_ID] as const;
+export const isYardProp=(prop:unknown):prop is typeof YARD_PROPS[number]=>YARD_PROPS.some(yardProp=>yardProp===prop);
 /** Bounded existing art at small-garden scale. Yard cosmetics never add a collider. */
-export const YARD_ART={planter:{art:'home-planter-world',width:.6,height:.75,groundRadius:.22,collides:false},letterbox:{art:'letterbox-leaf-closed',width:.6,height:.84,groundRadius:.22,collides:false}} as const;
+export const YARD_ART={planter:{art:'home-planter-world',width:.6,height:.75,groundRadius:.22,collides:false},letterbox:{art:'letterbox-leaf-closed',width:.6,height:.84,groundRadius:.22,collides:false},[TRELLIS_ID]:{art:'home-orchard-trellis-world',width:1.12,height:1.05,groundRadius:.24,collides:false}} as const;
 const id=z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/);
 const plotId=z.string().regex(/^[1-9][0-9]{0,17}$/);
 const time=z.number().int().min(0).max(Number.MAX_SAFE_INTEGER-86_400_000);
@@ -47,7 +49,7 @@ export const housingAccountSchema=accountBase.superRefine((a,ctx)=>{
   const legacy=p.legacy?legacyExteriorV1(a.home.plotId,a.home.layout.level):null;
   if(a.home.legacyExterior!==legacy)issue('Legacy facade identity must remain exact.');
   const allowed=yardAnchors(p.id).map(p=>p.slot);
-  for(const s of YARD_SLOTS)if(a.home.yard[s]!==null&&(!allowed.includes(s)||!YARD_PROPS.includes(a.home.yard[s] as typeof YARD_PROPS[number])))issue('Unsupported yard placement.');
+  for(const s of YARD_SLOTS)if(a.home.yard[s]!==null&&(!allowed.includes(s)||!isYardProp(a.home.yard[s]!)))issue('Unsupported yard placement.');
  }
  for(const p of PROP_IDS)if(Object.values(a.workshop.placements).filter(v=>v===p).length+(a.home?homeAllocation(a.home.layout,p)+Object.values(a.home.yard).filter(v=>v===p).length:0)>(a.workshop.owned[p]??0))issue('A furnishing cannot be allocated twice.');
  if(a.build){
@@ -139,7 +141,8 @@ export function arrangeHousing(input:HousingAccount,raw:unknown,now:number):Hous
    if(r.from||r.prop||!to[r.to.slot])return refusal(input,'Choose a placed item to return to your bag.');
    to[r.to.slot]=null;message='Returned to your bag. Nothing spent.';
   }else{
-   if(!r.prop||to[r.to.slot]||r.to.area==='yard'&&!YARD_PROPS.includes(r.prop as typeof YARD_PROPS[number]))return refusal(input,'Choose an empty position and an appropriate owned furnishing.');
+   if(r.prop===TRELLIS_ID&&r.to.area!=='yard')return refusal(input,YARD_ONLY_TRELLIS);
+   if(!r.prop||to[r.to.slot]||r.to.area==='yard'&&!isYardProp(r.prop))return refusal(input,'Choose an empty position and an appropriate owned furnishing.');
    if(r.from){const from=getMap(next,r.from);if(from[r.from.slot]!==r.prop)return refusal(input,'That item is no longer there.');from[r.from.slot]=null;}
    else if(allocatedCopies(a,r.prop)>=(a.workshop.owned[r.prop]??0))return refusal(input,'All owned copies are already placed. Move one or return it to the bag.');
    to[r.to.slot]=r.prop;next.workshop.stats.placed++;if(r.prop==='planter'&&next.workshop.stats.plantersCrafted>0&&(r.to.area==='rental'||r.to.area==='yard'))next.workshop.stats.planterPlacedAfterCraft=true;message='Placed. No materials spent.';

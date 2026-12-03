@@ -158,3 +158,7 @@
  }
  #location[data-room=neighborhood] > :is(span,small){display:none}
 }
+
+.housing-yard-row .destination{min-height:44px;white-space:normal}
+.housing-yard-move{padding:.65rem;border:1px solid #879375;border-radius:6px;background:#e8ead7}
+.housing-yard-move p{margin:0 0 .6rem;font-weight:bold}

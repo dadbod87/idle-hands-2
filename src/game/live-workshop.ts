@@ -6,6 +6,7 @@ import {cafeWorkshopSchema,CAFE_PROPS,CAFE_RECIPE_IDS,CAFE_RECIPES,migrateCafeCa
 import {applyCafeOrdinaryCommand,settleCafeWorkshopCandidate,cafeOrdinaryCommandSchema} from './cafe-commands-candidate.ts';
 import {z} from 'zod';
 export * from './workshop.ts';
+export {INDOOR_PROPS} from './cafe-candidate.ts';
 export const PROP_IDS=CAFE_PROPS;
 export const RECIPE_IDS=CAFE_RECIPE_IDS;
 export const RECIPES=CAFE_RECIPES;

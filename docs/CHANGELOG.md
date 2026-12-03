@@ -1,3 +1,9 @@
+# December 3 — a shirt to make and a yard to arrange
+
+Once you collect a Trail kerchief, you can sew a Market shirt in 15 minutes. Preview Clay, Moss or Indigo at the sewing table and wear the shirt from Gear. Nearby residents see your chosen color whenever you wear it.
+
+Move placed yard items directly to an empty spot. The First Pressing print unlocks Mabel’s Orchard Trellis, an hour-long job using Pine bundles and a cut Marigold. Collect it from the workshop bench and place it outside your home.
+
 # December 2 — gear quality and where it came from
 
 Equipment and expedition rewards use color, a written rarity tier and an acquisition label. A common survey item, a crafted piece, a trail reward and a rare trophy remain separate at a glance.

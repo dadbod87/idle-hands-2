@@ -1,3 +1,4 @@
+import {TRELLIS_ID} from '../game/bench-furnishings.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
 import {bindBagDrag} from './bag-drag.ts';
 import {BagItemPreview} from './bag-item-preview.ts';
@@ -54,11 +55,12 @@ export class BagView {
  private readonly dragBindings:(()=>void)[]=[];
  private readonly dragNotice=document.createElement('p');
  private inspected:string|null=null;
+ private readonly addStack:(stack:BagStack)=>void;
 
  constructor(state:WorkshopState,private orchard?:()=>OrchardPantry|null,chooseFurniture?:(id:PropId)=>void,owner='local',equipment?:BagEquipmentActions){
   this.layoutKey='ih2:bag-layout:v1:'+owner;
   const stacks=bagStacks(state,{},this.orchard?.());
-  this.items=new Map(stacks.map(stack=>[stack.id,stack]));
+  this.items=new Map();
   this.previews=new BagItemPreview(this.root);
   this.root.className='canvas-bag';this.root.dataset.bagPocketView='furniture';this.root.setAttribute('aria-label','Your bag');
   this.countKey.className='bag-intro bag-count-key';this.countKey.id='bag-count-key';this.countKey.textContent=COUNT_KEYS.furniture;
@@ -102,7 +104,9 @@ export class BagView {
   statusSlot.append(this.status);
   this.root.append(filters,shortcuts,this.countKey,statusSlot,this.dragNotice);
   for(const group of BAG_GROUPS){const list=document.createElement('ul');list.className='bag-slots';list.setAttribute('aria-describedby',this.countKey.id);list.setAttribute('aria-label',POCKET_LABELS[group]);list.hidden=group!=='furniture';this.groups.set(group,list);this.root.append(list);}
-  for(const stack of stacks){const card=document.createElement('li');card.className='bag-slot';card.dataset.bagItem=stack.id;
+  this.addStack=stack=>{
+   this.items.set(stack.id,stack);
+   const card=document.createElement('li');card.className='bag-slot';card.dataset.bagItem=stack.id;
    const art=document.createElement('div');art.className='bag-slot-art';const image=document.createElement('img');image.alt='';image.width=64;image.height=64;image.loading='lazy';const fallback=document.createElement('span');fallback.className='bag-art-fallback';fallback.setAttribute('aria-hidden','true');fallback.hidden=true;image.onerror=()=>{image.hidden=true;fallback.hidden=false;};image.onload=()=>{image.hidden=false;fallback.hidden=true;};art.append(image,fallback);
    const name=document.createElement(stack.group==='equipment'?'h4':'h3');name.textContent=stack.name;const count=document.createElement('span');count.className='bag-stack-count';count.setAttribute('role','img');art.append(count);const detail=document.createElement('p');detail.className='bag-slot-detail';card.append(art,name,detail);
    const itemSource=itemOrigin('bag:'+stack.id);
@@ -141,7 +145,7 @@ export class BagView {
     },()=>this.pocket===stack.group&&card.dataset.canDrag==='true'&&!this.editing));
    }
    let choose:HTMLButtonElement|undefined;
-   if(chooseFurniture&&stack.group==='furniture'){
+   if(chooseFurniture&&stack.group==='furniture'&&stack.id!==TRELLIS_ID){
     choose=document.createElement('button');
     choose.type='button';
     choose.className='bag-choose-spot';
@@ -208,7 +212,8 @@ export class BagView {
    }
    this.slots.set(stack.id,{card,count,detail,image,fallback,origin,choose,move});
    this.groups.get(stack.group)!.append(card);
-  }
+  };
+  for(const stack of stacks)this.addStack(stack);
   let appearance:HTMLElement|undefined;
   if(equipment?.wardrobe){
    const wardrobe=equipment.wardrobe;
@@ -450,6 +455,10 @@ export class BagView {
   if(this.status.dataset.bagAttention!==String(needsAttention))this.status.dataset.bagAttention=String(needsAttention);
   this.root.toggleAttribute('data-bag-gear-blocked',needsAttention);
   for(const item of bagStacks(state,elsewhere,this.orchard?.())){
+   if(!this.slots.has(item.id)){
+    this.addStack(item);
+    if(this.editing)this.select(this.selected);
+   }
    const slot=this.slots.get(item.id)!;
    const count=item.quantity===null?'?':String(item.quantity);
    const meaning=item.group==='furniture'?'available to place':item.group==='materials'?'carried':'kept';

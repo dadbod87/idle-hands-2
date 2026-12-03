@@ -77,11 +77,14 @@ export function refineWorkshopLedger(s:WorkshopLedgerInput,ctx:z.RefinementCtx,r
   }
   if (new Set(s.receipts.map(r => r.id)).size !== s.receipts.length || s.receipts.some(r => r.revision > s.revision)) issue('Invalid command receipts.');
 }
-const stateSchema=workshopBaseSchema.superRefine(refineWorkshopLedger);
+const stateSchema=workshopBaseSchema.superRefine((state,ctx)=>{
+  refineWorkshopLedger(state,ctx);
+  if(state.carpentry.trellisPine!==undefined)ctx.addIssue({code:'custom',message:'Trellis pine requires the current workshop save.'});
+});
 export const isCurrentWorkshop=(value:unknown):value is WorkshopState=>stateSchema.safeParse(value).success;
 export type WorkshopState = z.infer<typeof stateSchema>;
 const baseCommand = { id: receiptSchema.shape.id, expectedRevision: count };
-export function createWorkshopCommandSchema<P extends readonly [string,...string[]],R extends readonly [string,...string[]]>(propIds:P,recipeIds:R){
+export function createWorkshopCommandSchema<P extends readonly string[],R extends readonly [string,...string[]]>(propIds:P,recipeIds:R){
  return z.discriminatedUnion('kind', [
   z.object({...baseCommand,kind:z.literal('commission'),commissionAction:commissionActionSchema}).strict(),
   z.object({...baseCommand,kind:z.literal('carpentry'),carpentryAction:carpentryActionSchema}).strict(),
@@ -161,7 +164,7 @@ export type WorkshopRuleCommand=Exclude<WorkshopCommand,{kind:'place'|'craft'}> 
 export type WorkshopRuleState<G extends GardenLike>=Omit<WorkshopState,'version'|'garden'|'owned'|'placements'|'job'> & {version:number;garden:G;owned:WorkshopState['owned']&Record<string,number|undefined>;placements:Record<SlotId,string|null>;job:Job|null};
 export type WorkshopRuleResult<S>={state:S;ok:boolean;message:string;replayed:boolean};
 /** Rule contexts are trusted source, not request-controlled validator overrides. */
-export function createWorkshopRules<G extends GardenLike,S extends WorkshopRuleState<G>>(config:{schema:RuleSchema<S>;commands:RuleSchema<WorkshopRuleCommand>;garden:GardenRules<G>;propIds:readonly string[];props:Record<string,{name:string}>;recipes?:Readonly<Record<string,Recipe>>;recipeLock?:(id:string,state:S)=>string|null}){
+export function createWorkshopRules<G extends GardenLike,S extends WorkshopRuleState<G>>(config:{schema:RuleSchema<S>;commands:RuleSchema<WorkshopRuleCommand>;garden:GardenRules<G>;propIds:readonly string[];props:Record<string,{name:string}>;recipes?:Readonly<Record<string,Recipe>>;recipeLock?:(id:string,state:S)=>string|null;recipeDebit?:(id:string,state:S,now:number)=>{ok:boolean;message:string}|undefined}){
  const stateSchema=config.schema,commandSchema=config.commands,PROP_IDS=config.propIds,PROPS=config.props;
  const recipes:Readonly<Record<string,Recipe>>=config.recipes??RECIPES;
  const {applyGarden}=config.garden;
@@ -236,10 +239,12 @@ function applyWorkshop(input: S, raw: unknown, now: number, allocatedElsewhere:P
     const output = cmd.recipe === 'bridge-kit' ? next.bridgeKits : next.owned[cmd.recipe]??0;
     if (output >= ITEM_LIMIT) return fail('Output storage is full (99). No materials were spent.');
     if (cmd.recipe === 'bridge-kit' && next.stats.bridgeJobsStarted >= 1_000_000) return fail('The prototype counter is full. No materials were spent.');
+    const alternateDebit=config.recipeDebit?.(cmd.recipe,next,now);
+    if(alternateDebit&&!alternateDebit.ok)return fail(alternateDebit.message);
     for (const id of RESOURCE_IDS) next.inventory[id] -= recipe.cost[id];
     next.job = { recipe: cmd.recipe, startedAt: now, readyAt: now + (cmd.recipe==='planter'?recipeDuration(next,'planter'):recipe.durationMs) };
     if (cmd.recipe === 'bridge-kit') next.stats.bridgeJobsStarted++;
-    message = `${recipe.name} started. Materials spent: ${recipe.cost.scrap} scrap, ${recipe.cost.timber} timber, ${recipe.cost.supplies} supplies.`;
+    message = alternateDebit?.message??`${recipe.name} started. Materials spent: ${recipe.cost.scrap} scrap, ${recipe.cost.timber} timber, ${recipe.cost.supplies} supplies.`;
   } else if (cmd.kind === 'claim') {
     if (!next.job) return fail('There is no job to collect.');
     if (now < next.job.readyAt) return fail('The job is still working. Its remaining time is shown at the bench.');

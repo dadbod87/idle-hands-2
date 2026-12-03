@@ -1,10 +1,10 @@
 /** Shared-home layout only. Rental workshop slots and personal save format stay fixed. */
 import {z} from 'zod';
-import {PLACEMENT_SLOTS,PROP_IDS,PROPS,OFFLINE_CAP_MS,isCurrentWorkshop,settleWorkshop,type WorkshopState,type PropId} from './live-workshop.ts';
+import {PLACEMENT_SLOTS,PROP_IDS,INDOOR_PROPS,PROPS,OFFLINE_CAP_MS,isCurrentWorkshop,settleWorkshop,type WorkshopState,type PropId} from './live-workshop.ts';
 export const WORKROOM_SLOTS=[{id:'workroom-north',label:'Workroom · north nook',x:19,y:7},{id:'workroom-south',label:'Workroom · south nook',x:19,y:11}] as const;
 export const HOME_SLOTS=[...PLACEMENT_SLOTS,...WORKROOM_SLOTS] as const;
 export type HomeSlotId=typeof HOME_SLOTS[number]['id'];
-const prop=z.enum(PROP_IDS).nullable();
+const prop=z.enum(INDOOR_PROPS).nullable();
 const originalMap=z.object(Object.fromEntries(PLACEMENT_SLOTS.map(s=>[s.id,prop])) as Record<keyof WorkshopState['placements'],typeof prop>).strict();
 export const workroomSchema=z.object({'workroom-north':prop,'workroom-south':prop}).strict();
 export const homeLayoutSchema=z.object({level:z.union([z.literal(1),z.literal(2)]),placements:originalMap,workroomPlacements:workroomSchema}).strict().superRefine((v,ctx)=>{if(v.level===1&&Object.values(v.workroomPlacements).some(p=>p!==null))ctx.addIssue({code:'custom',message:'Starter homes do not have workroom placements.'});});
@@ -20,7 +20,7 @@ export const homeDisplay=(layout:HomeLayout):Partial<Record<HomeSlotId,PropId|nu
 export const homeAllocation=(layout:HomeLayout&{yard?:Record<string,PropId|null>},prop:string)=>Object.values(layout.placements).filter(p=>p===prop).length+Object.values(layout.workroomPlacements).filter(p=>p===prop).length+Object.values(layout.yard??{}).filter(p=>p===prop).length;
 export const homeAllocationValid=(state:WorkshopState,layout:HomeLayout)=>PROP_IDS.every(p=>homeAllocation(layout,p)+Object.values(state.placements).filter(v=>v===p).length<=(state.owned[p]??0));
 const slot=z.enum(HOME_SLOTS.map(s=>s.id) as [HomeSlotId,...HomeSlotId[]]);
-const actionSchema=z.object({id:z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/),expectedRevision:z.number().int().min(0).max(1_000_000),action:z.enum(['place','remove']),slot,prop:z.enum(PROP_IDS).optional(),fromSlot:slot.optional()}).strict();
+const actionSchema=z.object({id:z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/),expectedRevision:z.number().int().min(0).max(1_000_000),action:z.enum(['place','remove']),slot,prop:z.enum(INDOOR_PROPS).optional(),fromSlot:slot.optional()}).strict();
 export type HomeArrangement=z.infer<typeof actionSchema>;
 export function applyHomeArrangement(input:WorkshopState,layout:HomeLayout,raw:unknown,now:number){
  const fail=(message:string)=>({ok:false,state:input,layout,message,replayed:false});

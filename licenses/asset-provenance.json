@@ -2983,6 +2983,26 @@
       "modifications": "An original open visor adapted from the fitting study across four directions and seven poses."
     },
     {
+      "id": "home-orchard-trellis-icon",
+      "path": "public/art/homes/home-orchard-trellis-icon.svg",
+      "sha256": "ee5916040337ce577c6ca92f514ce7293b40e88e8b664ff725554553f0e541db",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/yard-trellis-study/trellis.svg at 946a5f7",
+      "date": "2026-12-03",
+      "modifications": "Original arched blossoming trellis fitted to the yard; simplified silhouette drawn for the Bag."
+    },
+    {
+      "id": "home-orchard-trellis-world",
+      "path": "public/art/homes/home-orchard-trellis-world.svg",
+      "sha256": "12c698f5694e6449854d638a1010d7082f137668087051efc8f32e2ed00e8911",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/yard-trellis-study/trellis.svg at 946a5f7",
+      "date": "2026-12-03",
+      "modifications": "Original arched blossoming trellis fitted to the yard; simplified silhouette drawn for the Bag."
+    },
+    {
       "id": "home-apothecary-cabinet-world",
       "path": "public/art/homes/home-apothecary-cabinet-world.svg",
       "sha256": "b4def9486b8e8f9a0621316907340eba73856b5c0a474f53138cc70db76aad63",

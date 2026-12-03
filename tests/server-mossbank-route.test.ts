@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {randomUUID} from 'node:crypto';
+import {TRELLIS_ID,TRELLIS_RECIPE} from '../src/game/bench-furnishings.ts';
+import {HOUSING_CATALOG_VERSION} from '../src/design/housing-contract.ts';
+import {worlds} from '../src/game/world.ts';
 import {realpathSync} from 'node:fs';
 import {database,migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
@@ -432,6 +436,90 @@ test('The First Pressing pays one cosmetic after the deadline and only a chosen 
   assert.equal((await store.execute(owner,{...display,id:'take-down-pressing',keepsake:null,expectedRevision:canDisplay.revision},home)).ok,true);
   assert.equal((await store.snapshot(visitor)).plots.find(plot=>plot.id===plotId)?.wallDisplay,undefined);
   assert.equal(ownsFirstPressing((await store.snapshot(owner)).quest.awarded),true);
+ }finally{await pool.end();}
+});
+
+test('First Pressing unlocks a conserved pine-and-marigold trellis for yards', {skip:!target,timeout:12000},async()=>{
+ const pool=await disposablePool();
+ const owner='trellis-aster',visitor='trellis-bea';
+ let now=Date.UTC(2026,10,30,18);
+ const store=new TownStore(pool,{now:()=>now});
+ const bench={room:'workshop',position:worlds.workshop.stops.find(site=>site.id==='bench')!.point} as const;
+ const press={room:'hidden-valley',position:VALLEY_STOPS.find(site=>site.id===VALLEY_PRINT_STOP_ID)!.point} as const;
+ try{
+  await migrate(pool);
+  const {workshop}=await store.ensurePlayer(owner,'Aster');
+  await store.ensurePlayer(visitor,'Bea');
+
+  workshop.carpentry.lessonAt=now;
+  workshop.carpentry.saw.owned=true;
+  Object.assign(workshop.carpentry.pine,{available:3,carried:3,gathered:3});
+  Object.assign(workshop.garden,{practice:2,planted:2});
+  workshop.garden.produce.marigold=2;
+  workshop.garden.harvested.marigold=2;
+  const graft=newValleyGraft('inkspotted',now);
+  assert.ok(graft.success);
+  await pool.query('update ih2.players set workshop=$2,valley_graft=$3 where id=$1',[owner,workshop,graft.data]);
+  const plotId:string=(await pool.query(
+   'insert into ih2.plots(owner_id,level,placements) values($1,1,$2) returning id::text',[owner,workshop.placements],
+  )).rows[0].id;
+  const home={room:'home',homePlotId:plotId,position:{x:9,y:11}} as const;
+  const craft={id:'trellis-craft',kind:'craft',recipe:TRELLIS_ID};
+  const locked=await store.execute(owner,{...craft,id:'trellis-locked',expectedRevision:0},bench);
+  assert.equal(locked.ok,false);
+  assert.match(locked.message,/First Pressing/);
+  assert.deepEqual(locked.snapshot.workshop.inventory,workshop.inventory);
+  assert.equal(locked.snapshot.workshop.carpentry.pine.carried,3);
+  assert.equal(locked.snapshot.workshop.garden.produce.marigold,2);
+
+  now=graft.data.readyAt;
+  const pressed=await store.execute(owner,{id:'trellis-pressing',kind:'valley-press',expectedRevision:0},press);
+  assert.ok(pressed.ok,pressed.message);
+  const ordered=await store.execute(owner,{...craft,expectedRevision:pressed.revision},bench);
+  assert.ok(ordered.ok,ordered.message);
+  assert.equal(ordered.snapshot.workshop.job?.readyAt,now+TRELLIS_RECIPE.durationMs);
+  assert.deepEqual(ordered.snapshot.workshop.inventory,workshop.inventory);
+  assert.equal(ordered.snapshot.workshop.carpentry.pine.carried,1);
+  assert.equal(ordered.snapshot.workshop.carpentry.trellisPine,2);
+  assert.equal(ordered.snapshot.workshop.garden.produce.marigold,1);
+  assert.equal(ordered.snapshot.workshop.garden.consumed.trellisMarigolds,1);
+  assert.equal(ordered.snapshot.workshop.garden.harvested.marigold,2);
+  assert.equal((await store.execute(owner,{...craft,expectedRevision:pressed.revision},bench)).replayed,true);
+  const collect={id:'trellis-collect',kind:'claim',expectedRevision:ordered.revision};
+  now+=TRELLIS_RECIPE.durationMs-1;
+  assert.equal((await store.execute(owner,{...collect,id:'trellis-early'},bench)).ok,false);
+  now++;
+  const collected=await store.execute(owner,collect,bench);
+  assert.ok(collected.ok,collected.message);
+  assert.equal(collected.snapshot.workshop.owned[TRELLIS_ID],1);
+  assert.equal((await store.execute(owner,collect,bench)).replayed,true);
+  const arrange=(area:'yard'|'indoor'|'rental',slot:string,revision:number,from?:string)=>({
+   id:randomUUID(),kind:'housing-arrange',expectedRevision:revision,
+   arrangement:{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:revision,
+    action:'place',prop:TRELLIS_ID,to:{area,slot},...(from?{from:{area:'yard',slot:from}}:{})},
+  });
+  for(const area of ['indoor','rental'] as const){
+   const indoors=await store.execute(owner,arrange(area,'north-west',collected.revision),home);
+   assert.equal(indoors.ok,false);
+   assert.match(indoors.message,/outdoors/);
+  }
+  const placed=await store.execute(owner,arrange('yard','front-left',collected.revision),home);
+  assert.ok(placed.ok,placed.message);
+  assert.equal((await store.execute(owner,arrange('yard','front-right',placed.revision),home)).ok,false);
+  const moved=await store.execute(owner,arrange('yard','front-right',placed.revision,'front-left'),home);
+  assert.ok(moved.ok,moved.message);
+  assert.equal(moved.snapshot.plot?.yard?.['front-left'],null);
+  assert.equal(moved.snapshot.workshop.owned[TRELLIS_ID],1);
+  assert.deepEqual(moved.snapshot.workshop.inventory,collected.snapshot.workshop.inventory);
+  const guest=await store.snapshot(visitor);
+  assert.equal(guest.plots.find(plot=>plot.id===plotId)?.yard?.['front-right'],TRELLIS_ID);
+  const short=await store.execute(owner,{...craft,id:'trellis-short',expectedRevision:moved.revision},bench);
+  assert.equal(short.ok,false);
+  assert.match(short.message,/Need 1 pine bundle/);
+  assert.equal(short.snapshot.workshop.garden.produce.marigold,1);
+  assert.equal(short.snapshot.workshop.job,null);
+  assert.equal(guest.workshop.owned[TRELLIS_ID],undefined);
+  assert.equal(ownsFirstPressing(guest.quest.awarded),false);
  }finally{await pool.end();}
 });
 

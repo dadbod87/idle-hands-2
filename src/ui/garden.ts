@@ -75,13 +75,14 @@ export class GardenUI{
   else if(!s.error&&this.status?.textContent===this.saveError)writeText(this.status,this.neutralFeedback);
   this.saveError=s.error;
  }
- showBeds(){
+ showBeds(backToBench?:VoidFunction){
   this.begin('Your rented allotment');
   const body=this.host.body;
   const walk=this.navigation('garden','garden-beds','Walk to the beds');
   const atBeds=this.host.canUse({action:'plant',bed:0,crop:'radish'});
   if(!atBeds)body.append(walk);else body.querySelector('.garden-scope')?.remove();
   const next=this.el('section','','garden-next'),nextReason=this.el('p'),nextActions=this.el('div');next.append(nextReason,nextActions);body.append(next);
+  if(backToBench){const back=this.button('Return to your trellis recipe',backToBench);back.dataset.gardenNav='true';body.append(back);}
   const flowerPrint=this.host.showFlowerPrint?this.button('Preview your marigold print',this.host.showFlowerPrint,'flower-print'):null;
   if(flowerPrint){flowerPrint.hidden=true;flowerPrint.dataset.gardenNav='true';}
   let layoutMode:'harvest'|'attendant'|'field'|'errand'|'display'|null|undefined,layoutRevision=-1,layoutSelection=-1,receiptBed:number|null=null;

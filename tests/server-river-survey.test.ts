@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {database,migrate} from '../server/db.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
-import {CAST_MS,RIVER_SPOT_IDS,newRiverSurvey,type RiverAction} from '../src/game/river-survey.ts';
+import {CAST_MS,RIVER_SPOT_IDS,type RiverAction} from '../src/game/river-survey.ts';
 import {COMMONS_STOPS} from '../src/game/town-expansion.ts';
 import {explicitTestFixture,verifyDisposableNative} from './helpers/native-sql-scope.ts';
 
@@ -19,8 +19,8 @@ test('shared Riverwalk keeps one private line, checks position/time and replays 
   await verifyDisposableNative(pool,target,'ih2_test');
   await migrate(pool);
   const initial=await store.ensurePlayer(who),visiting=await store.ensurePlayer(neighbor);
-  assert.deepEqual(initial.riverSurvey,newRiverSurvey());
-  assert.deepEqual(visiting.riverSurvey,newRiverSurvey());
+  assert.equal(initial.riverSurvey,undefined);
+  assert.equal(visiting.riverSurvey,undefined);
   const command=(id:string,expectedRevision:number,action:RiverAction,expectedPlayerId=who)=>({kind:'river-survey',id,expectedRevision,expectedPlayerId,action});
   const cast={kind:'cast',spot:'reeds'} as const;
   assert.equal((await store.execute(who,command('from-workshop',initial.workshop.revision,cast),{room:'workshop',position:{x:9,y:11}})).ok,false);
@@ -36,7 +36,7 @@ test('shared Riverwalk keeps one private line, checks position/time and replays 
   assert.deepEqual(report.cast,{spot:'reeds',readyAt:now+CAST_MS});
   assert.equal(current.snapshot.workshop.revision,initial.workshop.revision+1);
   assert.equal((await store.execute(who,{...first,action:{kind:'cast',spot:'bridge'}},landing)).ok,false);
-  assert.deepEqual((await store.snapshot(neighbor)).riverSurvey,newRiverSurvey());
+  assert.equal((await store.snapshot(neighbor)).riverSurvey,undefined);
   const early=command('early-reel',current.revision,{kind:'reel',cast:report.cast});
   now=report.cast.readyAt-1;
   assert.equal((await store.execute(who,early,landing)).ok,false);

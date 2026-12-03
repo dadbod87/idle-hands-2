@@ -677,7 +677,7 @@ test('A shared Riverwalk line survives reload and records privately on the phone
   await expect(neighbor.getByRole('button',{name:'Cast at Reed bank'})).toBeEnabled();
   await expect(neighbor.getByRole('list',{name:'Recorded river finds'}).getByRole('listitem')).toHaveCount(0);
   const neighborRecord=await neighbor.evaluate(()=>(window as any).__pilot.town().riverSurvey);
-  expect(neighborRecord).toEqual({version:1,cast:null,recorded:[]});
+  expect(neighborRecord).toBeUndefined();
   await neighbor.screenshot({path:info.outputPath('desktop-shared-river-ready.png')});
   expect(errors).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close()]);}

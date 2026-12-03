@@ -14,16 +14,27 @@ export const CABINET_RECIPE={
  durationMs:2*60*60_000,
 } as const;
 
-export const BENCH_FURNISHING_IDS=[BENCH_ID,BOOT_RACK_ID,CABINET_ID] as const;
+export const TRELLIS_ID='orchard-trellis' as const;
+export const TRELLIS_RECIPE={
+ name:'Mabel’s Orchard Trellis',
+ cost:{scrap:0,timber:2,supplies:1},
+ durationMs:45*60_000,
+} as const;
+
+export const BENCH_FURNISHING_IDS=[BENCH_ID,BOOT_RACK_ID,CABINET_ID,TRELLIS_ID] as const;
+export const YARD_ONLY_TRELLIS='Set it outdoors in your yard.';
+export const TRELLIS_UNLOCK='Pull a First Pressing print at the Cider court to learn the trellis pattern.';
 export const BENCH_FURNISHING_RECIPES={
  [BENCH_ID]:BENCH_RECIPE,
  [BOOT_RACK_ID]:BOOT_RACK_RECIPE,
  [CABINET_ID]:CABINET_RECIPE,
+ [TRELLIS_ID]:TRELLIS_RECIPE,
 };
 export const BENCH_FURNISHING_PROPS={
  [BENCH_ID]:BENCH_PROP,
  [BOOT_RACK_ID]:{name:BOOT_RACK_RECIPE.name,art:'home-damp-boot-rack-world'},
  [CABINET_ID]:{name:CABINET_RECIPE.name,art:'home-apothecary-cabinet-world'},
+ [TRELLIS_ID]:{name:TRELLIS_RECIPE.name,art:'home-orchard-trellis-world'},
 };
 
 export type BenchFurnishing=typeof BENCH_FURNISHING_IDS[number];
@@ -34,7 +45,7 @@ export function isBenchFurnishing(id:string):id is BenchFurnishing{
 export function furnishingRecipeLock(
  id:string,state:{stats:{planterPlacedAfterCraft:boolean};owned:Readonly<Record<string,number|undefined>>},
 ){
- if(!isBenchFurnishing(id))return null;
+ if(id===TRELLIS_ID||!isBenchFurnishing(id))return null;
  if(!state.stats.planterPlacedAfterCraft)return 'Place your first planter to unlock this furnishing.';
  if(id===CABINET_ID&&!state.owned.teapot)return 'Earn the Brave teapot at the café to unlock this recipe.';
  return null;

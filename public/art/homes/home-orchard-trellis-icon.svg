@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<title>Mabel’s Orchard Trellis</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+ <path fill="none" stroke="#423b2e" stroke-width="8" d="M16 54V25Q16 8 32 8Q48 8 48 25V54"/>
+ <path fill="none" stroke="#b08558" stroke-width="5" d="M16 54V25Q16 8 32 8Q48 8 48 25V54"/>
+ <path fill="none" stroke="#815e40" stroke-width="2.7" d="M20 28H44M20 40H44M20 51H44M26 20V51M37 20V51"/>
+ <path fill="none" stroke="#466247" stroke-width="3" d="M25 55Q14 42 25 30T31 14M42 55Q51 44 41 37"/>
+ <path fill="#83a16a" stroke="#3d5a40" stroke-width="1.5" d="M22 43Q11 43 10 35Q20 34 22 43Zm4-14Q36 20 40 26Q38 34 26 29Zm15 15Q49 35 55 41Q51 50 41 44Z"/>
+ <path fill="#dda552" stroke="#775638" stroke-width="1.4" d="M30 37q-5-3-7 2q0 7 6 7q6-1 6-6q0-4-5-3Zm13 9q-5-3-7 2q0 6 6 6q5-1 5-5q0-4-4-3Z"/>
+ <path fill="#9b704e" stroke="#423b2e" stroke-width="2" d="M12 54H52L48 61H16z"/>
+</g>
+</svg>

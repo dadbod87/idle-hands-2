@@ -36,7 +36,7 @@ import {LODGING_FOOTPRINT} from '../game/lodging.ts';
 import {isHeadwear,type Headwear} from '../art/headwear.ts';
 import{OUTING_STOPS,type OutingState}from'../game/outing.ts';
 import {homeInterior,homeInteriorPath} from '../game/home-identity.ts';
-import{yardAnchors,contractPlan,residentialFrame}from'../design/housing-contract.ts';
+import{yardAnchors,contractPlan,residentialFrame,YARD_ART,isYardProp}from'../design/housing-contract.ts';
 import {TownCommonsLife} from './TownCommonsLife.ts';
 import {commonsFrame,type CommonsSign} from '../art/commons-life.ts';
 import {drawTownCommons} from './TownCommons.ts';
@@ -1150,7 +1150,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     if(room==='neighborhood'){
-      const homeStreet=[HOME_ART.starterExterior,HOME_ART.expandedExterior,HOME_ART.furniture.planter.world];
+      const homeStreet=[HOME_ART.starterExterior,HOME_ART.expandedExterior,...Object.values(YARD_ART).filter(art=>art!==YARD_ART.letterbox).map(art=>art.art)];
       for(const key of homeStreet)loadRoomArt(key,'/art/homes/'+key+'.svg');
       for(const asset of HOUSING_ASSETS)loadRoomArt(asset.id,'/art/housing/'+asset.file);
       for(const asset of RESIDENTIAL_ASSETS)loadRoomArt(asset.id,(asset.id.startsWith('housing-')?'/art/housing/':'/art/residential/')+asset.file);
@@ -1772,7 +1772,7 @@ export class WorldScene extends Phaser.Scene {
         view.image.setTexture(meta.id).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height);const o=this.occluders.find(o=>o.image===view.image);if(o){o.x=parcel.foot.x*TILE-(plot.planId?contractPlan(plot.planId).width*TILE/2:104);o.y=parcel.foot.y*TILE;o.width=plot.planId?contractPlan(plot.planId).width*TILE:208;o.height=plot.planId?contractPlan(plot.planId).height*TILE+20:240;}for(const box of meta.lightingWindows)this.streetWindows.push({...box,x:left+box.x,y:top+box.y});
         chimneys.push({plotId:plot.id,slot:view.slot,x:left+meta.chimney.x,y:top+meta.chimney.y,depth:parcel.foot.y*TILE+.15});
       }else view.image.setTexture('future-home-site').setOrigin(.5,240/248);
-      if(plot?.yard){for(const a of yardAnchors(plot.planId??('legacy-'+homeExteriorForPlot(plot.id,plot.level).id))){const prop=plot.yard[a.slot];if(!prop)continue;const key=prop==='letterbox'?'letterbox-'+(plot.letterboxMotif??'leaf')+'-closed':'home-planter-world';const v=this.add.image((parcel.lot.x+a.x)*TILE,(parcel.lot.y+a.y)*TILE,key).setDisplaySize(.6*TILE,(prop==='letterbox'?.84:.75)*TILE).setOrigin(.5,1).setDepth(Math.max((parcel.lot.y+a.y)*TILE,parcel.foot.y*TILE+.3));this.yardViews.push(v);}}
+      if(plot?.yard){for(const a of yardAnchors(plot.planId??('legacy-'+homeExteriorForPlot(plot.id,plot.level).id))){const prop=plot.yard[a.slot];if(!prop||!isYardProp(prop))continue;const art=YARD_ART[prop],key=prop==='letterbox'?'letterbox-'+(plot.letterboxMotif??'leaf')+'-closed':art.art;const v=this.add.image((parcel.lot.x+a.x)*TILE,(parcel.lot.y+a.y)*TILE,key).setDisplaySize(art.width*TILE,art.height*TILE).setOrigin(.5,1).setDepth(Math.max((parcel.lot.y+a.y)*TILE,parcel.foot.y*TILE+.3));this.yardViews.push(v);}}
       const construction=this.buildingSites.find(b=>{const a=addressForPlot(b.plotId);return a.block===this.districtId&&a.slot===view.slot;});
       if(construction){
         const x=parcel.foot.x*TILE,y=parcel.foot.y*TILE;

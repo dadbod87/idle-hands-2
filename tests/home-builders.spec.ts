@@ -57,3 +57,55 @@ for(const shape of[{name:'2k',width:2560,height:1440,player:'Aster'},{name:'phon
 test('ordinary newcomer can compare prices, use keyboard free exit and cannot spend missing kits on short enlarged layout',async({page})=>{
  await page.setViewportSize({width:844,height:390});await ready(page,'Casey');await registry(page);await page.evaluate(()=>document.documentElement.style.fontSize='200%');const before=await state(page);expect(before.workshop.bridgeKits).toBe(0);await page.locator('[data-housing-plan="garden-studio-2"]').click();await page.locator('[data-housing-review]').focus();await page.keyboard.press('Enter');await expect(page.locator('[data-housing-close]')).toBeFocused();await expect(page.locator('[data-housing-close]')).toBeInViewport();await expect(page.locator('.housing-quote')).toContainText('36 more');await expect(page.locator('[data-housing-confirm]')).toBeDisabled();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:out+'/housing-game-short200-no-kits.png'});await page.locator('[data-housing-close]').click();expect((await state(page)).workshop).toEqual(before.workshop);
 });
+
+test('native shared housing a First Pressing trellis goes from bench to a visible yard',async({page,request})=>{
+ test.setTimeout(process.env.CI?180000:100000);
+ await page.setViewportSize({width:360,height:680});
+ await ready(page,'Casey');
+ const openBench=async()=>{
+  if(await page.locator('dialog[open] #panel-title').textContent({timeout:500}).catch(()=>null)==='Your work bench')return;
+  await page.locator('#interact').click();
+  await expect(page.locator('#panel-title')).toHaveText('Your work bench');
+ };
+ await openBench();
+ const recipe=page.locator('[data-recipe-card="orchard-trellis"]');
+ await expect(recipe).toContainText('Cost: 2 timber · 1 supplies');
+ await expect(recipe).toContainText('45m real time');
+ await recipe.getByRole('button',{name:'Make Mabel’s Orchard Trellis',exact:true}).click();
+ await expect.poll(async()=>(await state(page)).workshop.job?.recipe).toBe('orchard-trellis');
+ expect((await state(page)).workshop.inventory).toEqual({scrap:0,timber:1,supplies:1});
+ await expect(page.locator('[data-claim]')).toBeDisabled();
+ await request.post('http://127.0.0.1:4232/advance-six-hours');
+ await page.reload();
+ await expect.poll(async()=>(await state(page))?.workshop?.job?.recipe).toBe('orchard-trellis');
+ await openBench();
+ await page.locator('[data-claim]').click();
+ await expect.poll(async()=>(await state(page)).workshop.owned['orchard-trellis']).toBe(1);
+ await page.locator('[data-bench-bag]').click();
+ const trellis=page.locator('[data-bag-item="orchard-trellis"]');
+ await expect(trellis).toContainText('Workshop bench after First Pressing');
+ await expect(trellis).toContainText('Place outdoors via Housing Registry');
+ await expect(trellis.getByRole('button',{name:/Choose a spot/})).toHaveCount(0);
+ await page.screenshot({path:out+'/orchard-trellis-phone-bag.png'});
+ await page.getByRole('button',{name:'Close panel'}).click();
+ await page.locator('#places').click();
+ await (await revealPlace(page,'[data-destination="door"]')).click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('door');
+ await page.locator('#interact').click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('square');
+ await registry(page);
+ await page.getByRole('button',{name:'Arrange your yard'}).click();
+ await page.locator('[data-yard-slot="front-left"][data-yard-prop="orchard-trellis"]').click();
+ await expect.poll(async()=>(await state(page)).plot.yard['front-left']).toBe('orchard-trellis');
+ await page.getByRole('button',{name:'Walk to your home',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room),{timeout:40000}).toBe('home');
+ await page.locator('#places').click();
+ await (await revealPlace(page,'[data-destination="home-door"]')).click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('home-door');
+ await page.locator('#interact').click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.neighborhood.yardItems.some((item:any)=>item.texture==='home-orchard-trellis-world'))).toBe(true);
+ await page.screenshot({path:out+'/orchard-trellis-phone-yard.png'});
+ await page.setViewportSize({width:1440,height:900});
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path:out+'/orchard-trellis-desktop-yard.png'});
+});

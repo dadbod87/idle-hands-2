@@ -45,6 +45,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'bag:teapot':{quality:'uncommon',source:'Three café tastings'},
  'bag:two-person-bench':{quality:'common',source:'Crafted at the workshop bench'},
  'bag:damp-boot-rack':{quality:'common',source:'Crafted at the workshop bench'},
+ 'bag:orchard-trellis':{quality:'uncommon',source:'Workshop bench after First Pressing'},
  'bag:apothecary-cabinet':{quality:'uncommon',source:'Workshop bench after the Brave teapot'},
  'bag:orchard-snack':{quality:'common',source:'Packed from two orchard apples'},
 };

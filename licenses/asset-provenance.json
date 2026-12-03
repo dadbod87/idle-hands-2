@@ -2983,6 +2983,26 @@
       "modifications": "An original open visor adapted from the fitting study across four directions and seven poses."
     },
     {
+      "id": "home-orchard-trellis-icon",
+      "path": "public/art/homes/home-orchard-trellis-icon.svg",
+      "sha256": "afc33aa3caf6f573aa8b47b7eabbde168218cedaf11a8654f672d13342fec1ed",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "Original Orchard Trellis artwork",
+      "date": "2026-12-03",
+      "modifications": "Open wooden lattice with espalier branches and amber fruit in Bag and yard sizes."
+    },
+    {
+      "id": "home-orchard-trellis-world",
+      "path": "public/art/homes/home-orchard-trellis-world.svg",
+      "sha256": "b553f77d80c1c0d35b806db256ade0a885ffd2689b4bea4d1b862fae292f1618",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "Original Orchard Trellis artwork",
+      "date": "2026-12-03",
+      "modifications": "Open wooden lattice with espalier branches and amber fruit in Bag and yard sizes."
+    },
+    {
       "id": "home-apothecary-cabinet-world",
       "path": "public/art/homes/home-apothecary-cabinet-world.svg",
       "sha256": "b4def9486b8e8f9a0621316907340eba73856b5c0a474f53138cc70db76aad63",

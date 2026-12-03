@@ -81,7 +81,7 @@ const stateSchema=workshopBaseSchema.superRefine(refineWorkshopLedger);
 export const isCurrentWorkshop=(value:unknown):value is WorkshopState=>stateSchema.safeParse(value).success;
 export type WorkshopState = z.infer<typeof stateSchema>;
 const baseCommand = { id: receiptSchema.shape.id, expectedRevision: count };
-export function createWorkshopCommandSchema<P extends readonly [string,...string[]],R extends readonly [string,...string[]]>(propIds:P,recipeIds:R){
+export function createWorkshopCommandSchema<P extends readonly string[],R extends readonly [string,...string[]]>(propIds:P,recipeIds:R){
  return z.discriminatedUnion('kind', [
   z.object({...baseCommand,kind:z.literal('commission'),commissionAction:commissionActionSchema}).strict(),
   z.object({...baseCommand,kind:z.literal('carpentry'),carpentryAction:carpentryActionSchema}).strict(),

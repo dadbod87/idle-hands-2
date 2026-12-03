@@ -5,6 +5,7 @@ import {mossbankFromAwards} from '../game/mossbank.ts';
 import { HOME_KEEPSAKES, HOME_DISPLAY_FRAMES, HOME_DISPLAY_NAMES, HOME_DISPLAY_SLOTS, displayedHomeKeepsake, earnedNaturalist, type HomeDisplaySlot, type HomeKeepsake } from '../game/home-keepsake.ts';
 import { earnedFieldCertificate } from '../game/outing.ts';
 import {returnStops,returnSummary,type VisitBaseline} from '../game/return-summary.ts';
+import{TRELLIS_ID}from'../game/bench-furnishings.ts';
 import{housingPanel,type HousingViewState}from'./housing.ts';
 import {furnishingCopies,homeDisplays,furnishingIcon,homeInterior,homeInteriorPath} from '../game/home-identity.ts';
 import{housingPurchase}from'../game/housing-view.ts';
@@ -490,7 +491,7 @@ export class TownUI {
     if(!s.housing)info.append(this.purchaseFacts('expand',upgrade,plot.id),upgrade);else info.append(this.button('Home plans & yard',()=>this.showHousing()));info.append(this.p(plot.level===2?'Expanded home · eight furnishing nooks, including two in your workroom.':'Starter home · six furnishing nooks. Expansion adds two workroom nooks.'));
     const controls=document.createElement('div');controls.className='home-arrange';controls.dataset.homeArrange='';
     const prop=document.createElement('select');prop.setAttribute('aria-label','Owned furniture for plot');prop.dataset.homeField='furniture';
-    for(const[id,count]of Object.entries(s.workshop.owned))if(count>0){const option=document.createElement('option');option.value=id;option.textContent=PROPS[id as keyof typeof PROPS].name+' · '+count+' owned';prop.append(option);}
+    for(const[id,count]of Object.entries(s.workshop.owned))if(count>0&&id!==TRELLIS_ID){const option=document.createElement('option');option.value=id;option.textContent=PROPS[id as keyof typeof PROPS].name+' · '+count+' owned';prop.append(option);}
     if([...prop.options].some(o=>o.value===saved.prop))prop.value=saved.prop;saved.prop=prop.value;
     const slot=document.createElement('select');slot.setAttribute('aria-label','Plot furniture position');slot.dataset.homeField='position';
     for(const nook of homeSlots(plot.level)){const option=document.createElement('option'),placed=homeDisplay(plot)[nook.id];option.value=nook.id;option.textContent=(nook.id.startsWith('workroom-')?nook.label:nook.id)+' · '+(placed?PROPS[placed].name:'empty');slot.append(option);}

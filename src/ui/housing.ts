@@ -103,7 +103,7 @@ export function housingPanel(body:HTMLElement,client:TownClient,view:HousingView
    }else if(!move){
     for(const prop of YARD_PROPS){
      const used=homeAllocation(own,prop)+Object.values(s.workshop.placements).filter(v=>v===prop).length;
-     const available=s.workshop.owned[prop]-used;
+     const available=(s.workshop.owned[prop]??0)-used;
      if(available<=0)continue;
      const place=button('Place '+PROPS[prop].name+' · '+available+' available',()=>act({kind:'housing-arrange',arrangement:{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:revision,action:'place',to:{area:'yard',slot},prop}}));
      place.dataset.yardSlot=slot;

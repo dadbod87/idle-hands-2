@@ -143,7 +143,8 @@ export function showFirstPressing(body:HTMLElement,host:PressHost){
    const print=document.createElement('img');
    print.src=CIDER_PRINT.art;print.alt=CIDER_PRINT.alt;print.width=120;print.height=96;
    const title=document.createElement('h3');title.textContent=CIDER_PRINT.name;
-   area.append(print,title,paragraph('Keep it in the Journal or display it inside your home.'));
+   area.append(print,title,paragraph('Keep it in the Journal or display it inside your home.'),
+    paragraph('Pattern learned · Mabel’s Orchard Trellis. Make it at the workshop bench.'));
   }else if(!order){
    area.append(paragraph('Establish a graft at Mabel’s house before your first pressing.'),action('Walk to the grafting house',host.walk));
   }else if(!graftReady(order,Math.floor(host.now()))){

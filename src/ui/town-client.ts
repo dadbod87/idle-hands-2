@@ -1,3 +1,4 @@
+import {ownsFirstPressing} from '../game/valley-print.ts';
 import type {townMosswalkBoots} from '../game/mosswalk-boots.ts';
 import type {CollectorDialSummary} from '../game/collector-dial.ts';
 import {homeGuestbookSchema,type HomeGuestbook} from '../game/home-guestbook.ts';
@@ -502,5 +503,5 @@ export class TownClient {
   this.listeners.add(listener);
   return ()=>{this.listeners.delete(listener);};
  }
- workshopAdapter():RemoteWorkshopAdapter{return{hasSnapshot:()=>this.snapshot!==null,allocatedElsewhere:prop=>this.snapshot?.plot?homeAllocation(this.snapshot.plot,prop):0,initial:this.snapshot?.workshop,load:async()=>{try{return (await this.load()).workshop;}catch(error){if((error as Error).name==='AbortError'&&this.snapshot)return this.snapshot.workshop;throw error;}},command:(command,present)=>this.workshopOutcome(this.command(command as TownCommand,present)),retry:(present)=>this.workshopOutcome(this.retry(present)),busy:()=>!!this.inFlight,canRetry:()=>this.retryAvailable,now:this.serverNow,subscribe:listener=>this.subscribe(snapshot=>listener(snapshot.workshop))};}
+ workshopAdapter():RemoteWorkshopAdapter{return{hasSnapshot:()=>this.snapshot!==null,ownsFirstPressing:()=>ownsFirstPressing(this.snapshot?.quest.awarded),allocatedElsewhere:prop=>this.snapshot?.plot?homeAllocation(this.snapshot.plot,prop):0,initial:this.snapshot?.workshop,load:async()=>{try{return (await this.load()).workshop;}catch(error){if((error as Error).name==='AbortError'&&this.snapshot)return this.snapshot.workshop;throw error;}},command:(command,present)=>this.workshopOutcome(this.command(command as TownCommand,present)),retry:(present)=>this.workshopOutcome(this.retry(present)),busy:()=>!!this.inFlight,canRetry:()=>this.retryAvailable,now:this.serverNow,subscribe:listener=>this.subscribe(snapshot=>listener(snapshot.workshop))};}
 }

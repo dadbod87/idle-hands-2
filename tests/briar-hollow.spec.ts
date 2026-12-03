@@ -30,7 +30,9 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const [owner,peer]=await Promise.all([mobile.newPage(),desktop.newPage()]);
  const errors:string[]=[];
- const url='http://127.0.0.1:4196/?town=1&sky-study=1&phase=day&weather=clear';
+ const fixtureOrigin=process.env.IH2_BRIAR_BROWSER_URL??'http://127.0.0.1:4196';
+ if(!['http://127.0.0.1:4196','http://127.0.0.1:4270'].includes(fixtureOrigin))throw Error('Use an isolated Briar browser fixture.');
+ const url=fixtureOrigin+'/?town=1&sky-study=1&phase=day&weather=clear';
  try{
   for(const page of [owner,peer]){
    page.on('pageerror',error=>errors.push(error.message));

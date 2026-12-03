@@ -101,9 +101,61 @@ test('bag: a full workshop offers a safe path to make room for an owned item', a
   }finally{await context.close();}
  }
 });
+for(const layout of [
+ {name:'desktop',width:1440,height:900,touch:false},
+ {name:'phone',width:320,height:640,touch:true},
+]){
+ test('bag remembers a chosen pocket and keeps temporary Gear access separate · '+layout.name,async({browser})=>{
+  const context=await browser.newContext({viewport:{width:layout.width,height:layout.height},hasTouch:layout.touch});
+  const page=await context.newPage();
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  async function use(target:ReturnType<Page['locator']>){
+   if(layout.touch)await target.tap();
+   else await target.press('Enter');
+  }
+  const bag=page.locator('#bag'),close=page.getByRole('button',{name:'Close panel',exact:true});
+  const materials=bagPocket(page,'materials');
+  const view=page.locator('.canvas-bag');
+  try{
+   await page.goto('/');
+   await ready(page);
+   await use(bag);
+   await expect(view).toHaveAttribute('data-bag-pocket-view','furniture');
+   await use(materials);
+   await expect(materials).toHaveAttribute('aria-pressed','true');
+   await use(close);
+   await page.locator('#world canvas').focus();
+   await page.keyboard.press('c');
+   await expect(bagPocket(page,'equipment')).toHaveAttribute('aria-pressed','true');
+   await use(close);
+   await use(bag);
+   await expect(materials).toHaveAttribute('aria-pressed','true');
+   await page.reload();
+   await ready(page);
+   await use(bag);
+   await expect(view).toHaveAttribute('data-bag-pocket-view','materials');
+   await expect(count(page,'scrap')).toHaveText('0');
+   mkdirSync(out,{recursive:true});
+   await page.screenshot({path:out+'/bag-preferred-pocket-'+layout.name+'.png'});
+   await use(close);
+   await page.evaluate(()=>localStorage.setItem('ih2:bag-pocket:v1:local','unavailable'));
+   await use(bag);
+   await expect(view).toHaveAttribute('data-bag-pocket-view','furniture');
+   expect(errors).toEqual([]);
+  }finally{await context.close();}
+ });
+}
 test('bag: shared snapshots keep slot nodes, free pockets issue no command and identity changes clear old counts',async({page})=>{
  const commands:string[]=[],errors:string[]=[];page.on('request',r=>{if(r.url().endsWith('/api/town/command'))commands.push(r.postData()??'');});page.on('pageerror',e=>errors.push(e.message));await page.goto('/?town=1');await page.getByRole('button',{name:'Mira',exact:true}).click();await ready(page);await page.locator('#bag').click();await expect(page.locator('#panel-body')).toHaveAttribute('aria-busy','false');await expect(count(page,'planter')).toHaveText('0');await page.evaluate(()=>(window as any).__bagSlot=document.querySelector('[data-bag-item=planter]'));await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await expect(page.locator('#panel-body')).toHaveAttribute('aria-busy','false');expect(await page.evaluate(()=>(window as any).__bagSlot===document.querySelector('[data-bag-item=planter]'))).toBe(true);
- for(const [person,kits]of [['Aster','48'],['Sol','0']] as const){await page.getByRole('button',{name:'Close panel'}).click();await page.locator('#resident').click();await page.getByRole('button',{name:person,exact:true}).click();await page.locator('#bag').click();await expect(page.locator('#panel-body')).toHaveAttribute('aria-busy','false');await page.locator('[data-bag-pocket=materials]').click();await expect(count(page,'bridge-kit')).toHaveText(kits);await expect(count(page,'bridge-kit')).toHaveAttribute('aria-label','Bridge repair kits: '+kits+' carried');await expect(page.locator('.bag-count-key')).toHaveText('Carried materials');}
+ for(const [person,kits]of [['Aster','48'],['Sol','0']] as const){await page.getByRole('button',{name:'Close panel'}).click();await page.locator('#resident').click();await page.getByRole('button',{name:person,exact:true}).click();await page.locator('#bag').click();await expect(page.locator('#panel-body')).toHaveAttribute('aria-busy','false');await expect(bagPocket(page,'furniture')).toHaveAttribute('aria-pressed','true');await bagPocket(page,'materials').click();await expect(count(page,'bridge-kit')).toHaveText(kits);await expect(count(page,'bridge-kit')).toHaveAttribute('aria-label','Bridge repair kits: '+kits+' carried');await expect(page.locator('.bag-count-key')).toHaveText('Carried materials');}
+ await page.getByRole('button',{name:'Close panel'}).click();
+ await page.locator('#resident').click();
+ await page.getByRole('button',{name:'Aster',exact:true}).click();
+ await page.locator('#bag').click();
+ await expect(page.locator('#panel-body')).toHaveAttribute('aria-busy','false');
+ await expect(bagPocket(page,'materials')).toHaveAttribute('aria-pressed','true');
+ await expect(count(page,'bridge-kit')).toHaveText('48');
  await page.screenshot({path:out+'/bag-shared-materials.png'});expect(commands).toEqual([]);expect(errors).toEqual([]);writeFileSync(out+'/bag-shared-proof.json',JSON.stringify({fixture:'Disposable ih2_browser: ordinary-zero Mira/Sol; Aster existing48kits/2planters test baseline, not ordinary entitlement. No interception/protected writes.',commands,errors,stableSlot:true},null,2)+'\n');
 });
 test('bag: pocket, keyboard shortcuts and original icons stay readable on narrow/short doubled-text views with art fallback',async({page,browserName})=>{

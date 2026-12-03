@@ -48,6 +48,7 @@ export class BagView {
  private readonly orderStatus=document.createElement('p');
  private readonly orderBar=document.createElement('div');
  private readonly layoutKey:string;
+ private readonly pocketKey:string;
  private readonly items:Map<string,BagStack>;
  private editing=false;
  private selected:string|null=null;
@@ -59,6 +60,7 @@ export class BagView {
 
  constructor(state:WorkshopState,private orchard?:()=>OrchardPantry|null,chooseFurniture?:(id:PropId)=>void,owner='local',equipment?:BagEquipmentActions,chooseYard?:()=>void){
   this.layoutKey='ih2:bag-layout:v1:'+owner;
+  this.pocketKey='ih2:bag-pocket:v1:'+owner;
   const stacks=bagStacks(state,{},this.orchard?.());
   this.items=new Map();
   this.previews=new BagItemPreview(this.root);
@@ -76,7 +78,10 @@ export class BagView {
    short.textContent=SHORT_POCKETS[group];
    button.append(wide,short);
    button.setAttribute('aria-pressed',String(group==='furniture'));
-   button.onclick=()=>this.openPocket(group);
+   button.onclick=()=>{
+    this.openPocket(group);
+    try{localStorage.setItem(this.pocketKey,group);}catch{/* The pocket still works without saved preferences. */}
+   };
    this.pockets.set(group,button);
    filters.append(button);
   }
@@ -269,6 +274,11 @@ export class BagView {
   this.gearTray=new BagEquipmentTray(this.root,movableGear,owner,this.previews,equipment?.paperDoll,appearance);
   equipmentList.before(this.gearTray.root);
   const note=document.createElement('p');note.className='bag-note';note.textContent='Collect finished crafts to put them here. Inspecting never uses an item.';this.root.append(note,this.orderBar);this.root.addEventListener('focusin',this.focused);
+  try{
+   const saved=localStorage.getItem(this.pocketKey);
+   const pocket=BAG_GROUPS.find(group=>group===saved);
+   if(pocket&&pocket!==this.pocket)this.openPocket(pocket);
+  }catch{/* Keep the default pocket when preferences are unavailable. */}
  }
  openPocket(group:BagGroup,focus=false){
   this.pocket=group;

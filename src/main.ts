@@ -832,6 +832,7 @@ const pumpworks=createPumpworks({
  equipment:item=>workshop.showFieldGear(item),
  platePattern:()=>town?.snapshot?.collectorGaugeOwned===true,
  repeaterPattern:()=>town?.snapshot?.archiveChartOwned===true,
+ stormglassPattern:()=>mossbankFromAwards(town?.snapshot?.quest.awarded)?.finished===true,
  jerkinPattern:()=>({
   learned:earnedFieldCertificate(town?.snapshot?.outing?.journal??[]),
   sewingBusy:!!sewingJob(town?.snapshot?.tailoring),
@@ -1755,7 +1756,7 @@ function activate(stop: Stop) {
     const field=pumpworks.current();
     feedback.textContent=field?.pike==='equipped'?'Stand between the two floor marks, then Thrust at the bell.':
      field?.repeater==='equipped'?'Shoot at the bell, then try reloading while you walk.':
-     field?.bow==='equipped'?'Hold still and Shoot at the bell.':field?.staff==='equipped'?'Try Pulse on the bell.':
+     field?.bow==='equipped'?'Hold still and Shoot at the bell.':field?.staff==='equipped'||field?.stormglass==='equipped'?'Try Pulse on the bell.':
      field?.rod==='equipped'||field?.blade==='equipped'||field?.maul==='equipped'?'Try Strike on the bell.':'Equip a weapon to ring the bell.';
     return;
   }

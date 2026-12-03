@@ -17,6 +17,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'field:riveted':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
  'field:plate':{quality:'rare',source:'Crafted at the Dry-side forge after claiming the Overdue Gauge'},
  'field:river-pin':{quality:'uncommon',source:'Completed all three Riverwalk survey finds'},
+ 'field:stormglass':{quality:'rare',source:'Forged after finishing Wren’s Mossbank survey'},
  'field:repeater':{quality:'uncommon',source:'Forged after recovering the Flooded Archive chart'},
  'field:pike':{quality:'uncommon',source:'Crafted at the Dry-side forge after your survey'},
  'field:maul':{quality:'rare',source:'Crafted at the Dry-side forge after your survey'},

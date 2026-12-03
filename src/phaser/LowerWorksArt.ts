@@ -40,6 +40,7 @@ export class LowerWorksArt {
   private readonly waterLight:Phaser.GameObjects.Graphics;
   private waterPhase:number|null=null;
   private readonly ward:Phaser.GameObjects.Graphics;
+  private readonly ground:Phaser.GameObjects.Graphics;
   private readonly brace:Phaser.GameObjects.Graphics;
   private readonly cue:Phaser.GameObjects.Graphics;
   private readonly chestGlint:Phaser.GameObjects.Graphics;
@@ -61,6 +62,7 @@ export class LowerWorksArt {
     this.cue=scene.add.graphics().setDepth(0);
     this.chestGlint=scene.add.graphics().setVisible(false);
     this.ward=scene.add.graphics().setVisible(false);
+    this.ground=scene.add.graphics().setVisible(false);
     this.brace=scene.add.graphics().setVisible(false);
     // The low shield marker leaves the resident, the Ward ring and the enemy warning readable.
     this.brace.fillStyle(outline,1).beginPath().moveTo(-10,3).lineTo(0,1)
@@ -71,6 +73,9 @@ export class LowerWorksArt {
     this.ward.lineStyle(5,outline,.95).strokeEllipse(0,-24,47,55);
     this.ward.lineStyle(2,0xd8ede2,1).strokeEllipse(0,-24,47,55);
     this.ward.lineBetween(-5,-49,5,-49).lineBetween(0,-54,0,-44);
+    this.ground.lineStyle(3,0x304b41,1).strokeEllipse(0,0,57,32);
+    this.ground.lineStyle(2,0xe4eac4,1).strokeEllipse(0,0,51,26);
+    this.ground.lineBetween(-12,11,12,11).lineBetween(-7,15,7,15);
     for(const id of enemiesIn(room)){
       const enemy=LOWER_ENEMIES[id],{x,y}=enemy.origin;
       this.foes.set(id,{ink:scene.add.graphics(),label:this.label(pixel(x),pixel(y)+16,enemy.name).setVisible(false)});
@@ -262,6 +267,7 @@ export class LowerWorksArt {
     }
   }
   braceActive(){return this.brace.visible;}
+  groundActive(){return this.ground.visible;}
   chestReward(){return {kind:this.lastRevealedChest,visible:this.chestGlint.visible};}
   paintChestReward(reduced:boolean){
     const reveal=this.chestReveal;
@@ -427,8 +433,10 @@ export class LowerWorksArt {
   paint(view:LowerView|null,feet:Point,reduced:boolean){
     const current=view?.room===this.room?view:null;
     const warded=!!current?.wardUntil&&current.wardUntil>current.serverAt;
-    this.ward.setVisible(warded);
-    if(warded)this.ward.setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+1);
+    const grounding=warded&&current.weapon==='stormglass';
+    this.ward.setVisible(warded&&!grounding);
+    this.ground.setVisible(grounding);
+    if(warded)(grounding?this.ground:this.ward).setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+1);
     const braced=current?.braced===true;
     if(this.brace.visible!==braced)this.brace.setVisible(braced);
     if(braced)this.brace.setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+2);
@@ -527,6 +535,9 @@ export class LowerWorksArt {
             const tip=angle+side*.48;
             cue.lineBetween(x,y,x-11*Math.cos(tip),y-11*Math.sin(tip));
           }
+        }else if(impact.weapon==='stormglass'){
+          cue.lineStyle(7,0x56756a,1).lineBetween(startX,startY,x,y);
+          cue.lineStyle(2,0xd6e0a9,1).lineBetween(startX,startY,x,y).strokeEllipse(x,y+8,33,16);
         }else if(impact.weapon==='staff'){
           cue.lineStyle(12,0x88ccc1,.45).lineBetween(startX,startY,x,y);
           cue.lineStyle(2,0xd8f9e4,1).lineBetween(startX,startY,x,y).strokeCircle(x,y,15);

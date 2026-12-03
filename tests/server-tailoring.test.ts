@@ -510,7 +510,7 @@ test('Woodland armor shares the physical sewing table, survives paid retries and
    const client=await pool.connect();
    try{
     await client.query('begin');
-    const result=await applyDungeonContact(client,owner,raw,8,ward);
+    const result=await applyDungeonContact(client,owner,raw,8,ward?1:0);
     await client.query('commit');
     return result;
    }catch(error){await client.query('rollback');throw error;}finally{client.release();}

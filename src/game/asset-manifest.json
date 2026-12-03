@@ -475,6 +475,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "stormglass-caster",
+      "path": "art/pumpworks/stormglass-caster.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "hedgerow-repeater",
       "path": "art/pumpworks/hedgerow-repeater.svg",
       "kind": "original-svg"

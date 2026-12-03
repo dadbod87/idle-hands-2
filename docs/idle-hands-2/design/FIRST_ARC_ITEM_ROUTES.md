@@ -20,7 +20,7 @@ A useful first option should come from each path before a player meets a long ga
 | **Gatekeeper’s Maul** | Batch · forge a committed two-handed hammer. It earns time against a heavy staggered opponent and is slower to recover than a blade. | Long swing and two-hand pose; forecast attack range; a normal blade, a ranged weapon and a shield retain separate reasons to exist. |
 | **Ditch-Keeper’s Pike** | Playable review · file the survey and finish the riveted vest, then make a pike from one Pine bundle, one Scrap and one Supply at the Dry-side forge. | Two hands. Thrust from 1.4–2.95 tiles before training. A retreat creates space for the point. Keep the blade for crowded fights. |
 | **Hedgerow Repeater** | Local review · recover the Flooded Archive chart, then forge the two-handed repeater from two Scrap and two Supplies. | Three shots at shorter reach. Reload while moving. A hit or brace can interrupt the reload. The current bow reaches farther. |
-| **Stormglass Caster** | Study · repair an apothecary’s field instrument for a reliably awarded protective staff. A rare version may differ in the shape or timing of its protection. | Staff and spell readable under weather; costs and cadence differ clearly from the Breeze staff. |
+| **Stormglass Caster** | Local review · finish Wren’s Mossbank survey and the upper report. Forge it from two Scrap and one Supply. | Ground takes two Mana and absorbs two pressure damage within 1.1 seconds. Breeze has more reach and covers other hits. |
 | **Hedgehide Jerkin**, **Sluicekeeper’s Plate** | Playable review · both woodland repairs yield a flexible armor pattern. The heavy torso is a local candidate keyed to the Collector’s first-clear reward. It takes more ordinary wear and cushions heavy hits. Keep the padded vest a useful baseline and give the riveted vest a relatively accessible repair path. | Different silhouettes; explicit armor and condition; boots and gloves remain cosmetic for the first pass. |
 | **Brass Visor**, **Mosswalk Boots**, **Copperwork Gloves** | Study · challenge reward for the helmet, two completed woodland repairs for boots, and tailoring or smithing commission for gloves. Each can be seen from the character window and town. | Helmet and hat share a target, scarf remains owned; gloves never change grip alignment; boots do not hide foot position. |
 | **Market shirt**, **Work trousers** | Local review · the Trail kerchief opens two independent wardrobe choices. Each takes one Supply at the same sewing table. The shirt takes 15 minutes and trousers take 20 minutes. | Shirt and legs each have a Gear slot. Preview a cloth color at the table, then choose what to wear alongside boots, coat or armor. No stats change. |
@@ -37,13 +37,13 @@ This target covers 50 items across the first town and its expedition. **Base** m
 
 | Family | Base | Batch | Study | Total |
 | --- | --- | --- | --- | ---: |
-| Weapons | Sounding rod, Field bow, Breeze staff, Clearing blade | Gatekeeper’s Maul, Ditch-Keeper’s Pike, Hedgerow Repeater | Stormglass Caster | 8 |
+| Weapons | Sounding rod, Field bow, Breeze staff, Clearing blade | Gatekeeper’s Maul, Ditch-Keeper’s Pike, Hedgerow Repeater, Stormglass Caster | — | 8 |
 | Armor and offhand | Padded vest, Riveted vest | Wicket Buckler, Brass Visor | Hedgehide Jerkin, Sluicekeeper’s Plate | 6 |
 | Clothing | Clerk cap, Inkwood hood, Kerchief, Workshop coat | Rain Clerk’s Cape, Mosswalk Boots | Market shirt, Work trousers, Nella’s Catalog Apron, Copperwork Gloves | 10 |
 | Furnishings | Optimistic planter, Committee stool, Welcome-ish rug, Bright idea lamp, Useful crate, Shelf of intentions, Garden study easel, Unreasonably Official Letterbox, Brave teapot | Two-Person Bench, Damp-Boot Rack, Apothecary Cabinet | — | 12 |
 | Keepsakes | Neighborhood Naturalist, Qualified to point left, Wren’s alder swatch, Collector’s Overdue Gauge, Archive Waterline Chart, First Pressing print, Definitely Up to Code | Blue Enamel Dial | — | 8 |
 | Tools and supplies | Woodworking saw, Field lantern, Oatcake, Orchard snack | — | Seed Satchel, Field Dressing | 6 |
-| | 30 | 11 | 9 | **50** |
+| | 30 | 12 | 8 | **50** |
 
 Even this roster needs acquisition checks. A base item only contributes to breadth if a new resident can actually earn and use it. The release test should record the first source, what the item does, where it goes on the character or in the home, and one reason it remains worth owning later.
 

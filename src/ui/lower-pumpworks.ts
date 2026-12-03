@@ -1,5 +1,5 @@
 import {REPEATER_CAPACITY} from '../game/hedgerow-repeater.ts';
-import {WARD_WINDOW_MS} from '../game/adventurer-attributes.ts';
+import {defensiveCast} from '../game/stormglass-caster.ts';
 import {fieldConditionReadout,fieldConditionWarning} from '../game/armor-condition.ts';
 import {LOWER_ENEMIES,orchardSnackRemaining,ORCHARD_SNACK_HEAL, type LowerClaim, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
 import {FIELD_HEALTH, OATCAKE_HEAL} from '../game/pumpworks.ts';
@@ -97,7 +97,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   function attack(action:'strike'|'brace'|'ward'){
     const active=view();
     if(!active?.encounter||action==='strike'&&(!active.weapon||strike.disabled))return;
-    if(action==='ward'&&(active.weapon!=='staff'||ward.disabled))return;
+    if(action==='ward'&&(!defensiveCast(active.weapon)||ward.disabled))return;
     return perform({id:crypto.randomUUID(),kind:'combat',encounter:active.encounter,turn:active.turn,action});
   }
   function reload(){
@@ -130,24 +130,30 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const warning=fieldConditionWarning(previousArmorStage,condition.stage,condition.item);
     if(warning||condition.stage==='none'||condition.stage==='Serviceable')say(conditionAlert,warning);
     previousArmorStage=condition.stage;
-    const staff=active?.weapon==='staff',mana=staff?active.progress.mana??active.maxMana??0:0;
+    const spell=defensiveCast(active?.weapon);
+    const mana=spell?active?.progress.mana??active?.maxMana??0:0;
     const protectedNow=!!active?.wardUntil&&active.wardUntil>active.serverAt;
     const magazine=active?.magazine;
     const loading=magazine?.reloadAt!=null;
-    ward.hidden=!staff;
+    ward.hidden=!spell;
+    if(spell&&ward.firstChild?.textContent!==spell.name&&ward.firstChild)ward.firstChild.textContent=spell.name;
     reloadButton.hidden=!magazine;
     reloadButton.disabled=!magazine||loading||magazine.rounds===REPEATER_CAPACITY||working||!allowed;
     if(reloadButton.firstChild&&reloadButton.firstChild.textContent!==(loading?'Load…':'Reload'))
       reloadButton.firstChild.textContent=loading?'Load…':'Reload';
     reloadButton.setAttribute('aria-label',loading?'Reloading':'Reload');
     reloadButton.title='Reload while moving. Taking a hit or bracing interrupts it.';
-    manaLabel.hidden=!(staff||magazine);
+    manaLabel.hidden=!(spell||magazine);
     root.toggleAttribute('data-repeater-equipped',!!magazine);
     if(magazine)say(manaLabel,magazine.rounds+'/'+REPEATER_CAPACITY+' bolts');
-    root.toggleAttribute('data-ward-equipped',staff);
-    if(staff)say(manaLabel,'Mana '+mana+'/'+active.maxMana+(protectedNow?' · Ward active':''));
-    ward.disabled=working||!allowed||!phase||!mana||protectedNow;
-    const wardHelp=protectedNow?'Ward active for the next hit.':!mana?'Restore Mana at the lamplit bench.':'Use 1 Mana. Absorb 1 damage from a hit within '+WARD_WINDOW_MS/1000+' seconds.';
+    root.toggleAttribute('data-ward-equipped',!!spell);
+    if(spell)say(manaLabel,'Mana '+mana+'/'+active?.maxMana+(protectedNow?' · '+spell.name+' active':''));
+    ward.disabled=working||!allowed||!phase||!spell||mana<spell.mana||protectedNow;
+    const wardHelp=!spell?'':protectedNow?spell.name+' active.':(active?.maxMana??0)<spell.mana?
+      'Train Intelligence at the workshop to hold '+spell.mana+' Mana.':mana<spell.mana?
+      'Need '+spell.mana+' Mana. Rest at the lamplit bench.':
+      'Use '+spell.mana+' Mana. Absorb '+spell.prevention+' damage from the next '+
+       (spell.target==='pressure'?'pressure burst':'hit')+' within '+spell.duration/1000+' seconds.';
     if(ward.title!==wardHelp)ward.title=wardHelp;
     say(conditionLabel,condition.text);
     if(current==null)meter.removeAttribute('value');else if(meter.value!==current)meter.value=current;
@@ -176,7 +182,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       challenge==='won'?'Rematch won':
       challenge==='ended'?'Rematch ended':
       quietGuidance(active,area));
-    const label=active?.weapon==='bow'||active?.weapon==='repeater'?'Shoot':active?.weapon==='staff'?'Cast':active?.weapon==='pike'?'Thrust':'Strike';
+    const label=active?.weapon==='bow'||active?.weapon==='repeater'?'Shoot':defensiveCast(active?.weapon)?'Cast':active?.weapon==='pike'?'Thrust':'Strike';
     if(strike.firstChild?.textContent!==label&&strike.firstChild)strike.firstChild.textContent=label;
     const resetting=strikeCue==='resetting';
     strike.toggleAttribute('data-weapon-resetting',resetting);

@@ -1,3 +1,5 @@
+import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
+import {STORMGLASS_ORDER_MS} from '../src/game/stormglass-caster.ts';
 import {REPEATER_ORDER_MS,REPEATER_RELOAD_MS} from '../src/game/hedgerow-repeater.ts';
 import {PLATE_COST,PLATE_HOUR,PLATE_REFIT_COST} from '../src/game/sluicekeepers-plate.ts';
 import {LANTERN_MATERIALS,LANTERN_MS} from '../src/game/field-lantern.ts';
@@ -1057,7 +1059,7 @@ test('Collector pattern pays once for plate and trades ordinary wear for heavy p
    const client=await pool.connect();
    try{
     await client.query('begin');
-    const outcome=await applyDungeonContact(client,id,raw,8,warded);
+    const outcome=await applyDungeonContact(client,id,raw,8,warded?1:0);
     await client.query('commit');
     return outcome;
    }catch(error){await client.query('rollback');throw error;}finally{client.release();}
@@ -1201,6 +1203,48 @@ test('Archive chart unlocks one paid repeater and upper practice reload follows 
   stream.abort();
   await app.close();
   await pool.query('delete from ih2.players where id=$1',[resident.id]);
+  await pool.end();
+ }
+});
+
+test('Stormglass requires Wren’s confirmed survey and consumes one forge slot',
+ {skip:!target,timeout:15_000},async()=>{
+ const pool=database(target),id='stormglass-mossbank-probe';
+ let now=Date.UTC(2026,11,3,21);
+ const town=new TownStore(pool,{now:()=>now}),field=new FieldStore(pool);
+ try{
+  if(nativeData&&new URL(target!).port==='56371')
+   assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  const {workshop}=await town.ensurePlayer(id,'Millrace');
+  workshop.inventory={scrap:4,timber:1,supplies:2};
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[id,workshop]);
+  await town.savePosition(id,{room:'pumpworks',position:worlds.pumpworks.stops.find(stop=>stop.id==='pumpworks-forge')!.point});
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,{
+   ...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',reported:true,cleared:true,
+  }]);
+  const initial=await field.read(id);
+  assert.match((await field.apply(id,initial,'start-stormglass','forge',now)).message,/Wren’s survey/);
+  assert.deepEqual((await town.snapshot(id)).workshop.inventory,workshop.inventory);
+  for(const award of Object.values(MOSSBANK_AWARDS))
+   await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',[id,award]);
+  const started=await field.apply(id,initial,'start-stormglass','forge',now);
+  assert.ok(started.ok,started.message);
+  assert.equal(started.record.state.stormglassOrder?.readyAt,now+STORMGLASS_ORDER_MS);
+  assert.deepEqual((await town.snapshot(id)).workshop.inventory,{scrap:2,timber:1,supplies:1});
+  assert.match((await field.apply(id,started.record,'start-forge','forge',now)).message,/current forge work/);
+  now+=STORMGLASS_ORDER_MS-1;
+  assert.equal((await field.apply(id,started.record,'collect-stormglass','forge',now)).ok,false);
+  now++;
+  const collected=await field.apply(id,started.record,'collect-stormglass','forge',now);
+  assert.ok(collected.ok,collected.message);
+  assert.equal(collected.record.state.stormglass,'packed');
+  const worn=await field.apply(id,collected.record,'equip-stormglass','elsewhere',now);
+  assert.ok(worn.ok,worn.message);
+  assert.equal(worn.record.state.stormglass,'equipped');
+  assert.equal(worn.record.state.rod,'packed');
+ }finally{
+  await pool.query('delete from ih2.players where id=$1',[id]);
   await pool.end();
  }
 });

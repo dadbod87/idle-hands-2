@@ -1,3 +1,7 @@
+# December 3 — a staff for holding position
+
+Finish Wren’s Mossbank survey to learn the Stormglass Caster. It uses two Mana to soften a Lower Pumpworks pressure burst. The circle stays with you as you move. The regular Breeze staff keeps its wider reach and more forgiving Ward.
+
 # December 3 — a closer ranged option
 
 Recover the Flooded Archive chart to learn the Hedgerow Repeater. Make it at the Dry-side forge with two Scrap, two Supplies and 45 minutes. Fire three quick shots, then reload while moving. Taking a hit or choosing Brace can interrupt the reload. The field bow reaches farther.

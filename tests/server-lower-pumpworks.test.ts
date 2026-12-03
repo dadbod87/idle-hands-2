@@ -1,3 +1,4 @@
+import {STORMGLASS_ORDER_MS} from '../src/game/stormglass-caster.ts';
 import {REPEATER_ORDER_MS,REPEATER_RELOAD_MS} from '../src/game/hedgerow-repeater.ts';
 import assert from 'node:assert/strict';
 import {createHmac,randomUUID} from 'node:crypto';
@@ -1119,6 +1120,87 @@ test('Lower repeater counts real shots and interrupts a reload on confirmed cont
   const ready=await read();
   assert.deepEqual(ready.magazine,{rounds:3,reloadAt:null});
   assert.equal(ready.progress.health,6);
+ }finally{
+  stream.abort();
+  await app.close();
+  await pool.query('delete from ih2.players where id=$1',[resident.id]);
+  await pool.end();
+ }
+});
+
+test('Stormglass Ground uses two Mana to take a real Collector pressure hit in place',
+ {skip:!target,timeout:17_000},async()=>{
+ const pool=database(target),resident={id:'stormglass-pressure-probe',name:'Marshlight'};
+ let now=Date.UTC(2026,11,3,22),transportAt=0;
+ const town=new TownStore(pool,{now:()=>now});
+ const app=createTownServer({pool,secret:'isolated-stormglass-pressure-check-key',now:()=>now,
+  transportNow:()=>transportAt+=200,port:0,fixtureResidents:[resident]});
+ const stream=new AbortController();
+ let base='',cookie='';
+ const send=(path:string,body?:unknown)=>fetch(base+'/api/town/'+path,{method:body===undefined?'GET':'POST',
+  headers:{'X-IH2-Schema':TOWN_SCHEMA,Cookie:cookie,...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'})},
+  body:body===undefined?undefined:JSON.stringify(body)});
+ const read=async():Promise<LowerView>=>{
+  const response=await send('depths');assert.equal(response.status,200,await response.clone().text());
+  return (await response.json()).view;
+ };
+ const act=async(input:LowerInput):Promise<LowerReply>=>{
+  const response=await send('depths',input);assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const intent=(view:LowerView,action:'brace'|'ward'):LowerInput=>({
+  kind:'combat',action,id:randomUUID(),encounter:view.encounter!,turn:view.turn,
+ });
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  const {id,name}=resident;
+  await town.ensurePlayer(id,name);
+  const startedAt=now-STORMGLASS_ORDER_MS-1000;
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,{
+   ...freshPumpworks(),revision:1,rod:'packed',satchel:'carried',reported:true,cleared:true,
+   stormglass:'equipped',stormglassOrder:{startedAt,readyAt:startedAt+STORMGLASS_ORDER_MS},
+   training:{strength:0,dexterity:0,intelligence:1},
+  }]);
+  const center=LOWER_ENEMIES.collector.origin;
+  await town.savePosition(id,{room:LOWER_ROOMS[1],position:{x:center.x-1.5,y:center.y}});
+  base='http://127.0.0.1:'+await app.listen();
+  const login=await send('login',{fixtureId:id});assert.equal(login.status,200);
+  cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+  const events=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:stream.signal});
+  assert.equal(events.status,200);
+  void events.body?.pipeTo(new WritableStream()).catch(()=>{});
+  let current=await read();
+  for(let attempt=0;!current.enemy?.warning&&attempt<25;attempt++){now+=80;current=await read();}
+  assert.equal(current.enemy?.warning?.kind,'lunge');
+  assert.equal(current.weapon,'stormglass');
+  assert.equal(current.maxMana,2);
+  const lungeAt=current.enemy!.until;
+  now=lungeAt-700;
+  assert.equal((await act(intent(current,'brace'))).ok,true);
+  now=lungeAt;
+  const blocked=await read();
+  assert.equal(blocked.progress.health,8);
+  assert.equal(blocked.impact?.kind,'blocked');
+
+  now=blocked.enemy!.until+1;
+  const pressure=await read();
+  assert.equal(pressure.enemy?.warning?.kind,'pressure');
+  now=pressure.enemy!.until-700;
+  const cast=intent(pressure,'ward');
+  const grounded=await act(cast);
+  assert.equal(grounded.ok,true,grounded.message);
+  assert.match(grounded.message,/Ground active.*next pressure burst/);
+  assert.equal(grounded.view.progress.mana,0);
+  assert.equal(grounded.view.wardUntil,now+1100);
+  assert.equal((await act(cast)).replayed,true);
+  now=pressure.enemy!.until;
+  const landed=await read();
+  assert.equal(landed.impact?.kind,'ward');
+  assert.equal(landed.progress.health,7);
+  assert.equal(landed.wardUntil,undefined);
+  assert.equal((await act(intent(landed,'ward'))).ok,false);
+  assert.equal((await new LowerWorksStore(pool).load(id)).mana,0);
  }finally{
   stream.abort();
   await app.close();

@@ -1,9 +1,10 @@
+import {defenseAgainst,defensiveCast} from '../src/game/stormglass-caster.ts';
 import {interruptRepeater,readyRepeater,reloadRepeater,settleRepeater,spendRepeaterRound,type RepeaterMagazine} from '../src/game/hedgerow-repeater.ts';
 import {braceCoversCharge,braceWindowMs,BRACE_RECOVERY_MS} from '../src/game/wicket-buckler.ts';
 import {dialProgress,type ObservedFight} from '../src/game/collector-dial.ts';
 import type {CollectorDialStore} from './collector-dial-store.ts';
 import {armorCondition,type ArmorCondition} from '../src/game/armor-condition.ts';
-import {trainingHealth,trainingMana,weaponRecovery,WARD_WINDOW_MS,type TrainingAllocation} from '../src/game/adventurer-attributes.ts';
+import {trainingHealth,trainingMana,weaponRecovery,type TrainingAllocation} from '../src/game/adventurer-attributes.ts';
 import {randomUUID} from 'node:crypto';
 import {equippedArmor, fieldArmor, OATCAKE_HEAL} from '../src/game/pumpworks.ts';
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
@@ -80,7 +81,7 @@ export class LowerWorksOuting {
       ...(outing.dialPending?{collectorDialPending:true as const}:{}),
       ...(outing.orchardSnacks>0?{orchardSnacks:outing.orchardSnacks}:{}),
       ...(outing.weapon==='repeater'?{magazine:settleRepeater(outing.magazine,now)}:{}),
-      ...(outing.weapon==='staff'?{maxMana:trainingMana(outing.training)}:{}),
+      ...(defensiveCast(outing.weapon)?{maxMana:trainingMana(outing.training)}:{}),
       ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
       ...(outing.armorCondition?{armorCondition:outing.armorCondition}:{}),
       ...(strikeCue?{strikeCue}:{}),
@@ -223,9 +224,9 @@ export class LowerWorksOuting {
       const guarded=braceCoversCharge(outing.braceAt-BRACE_RECOVERY_MS,outing.braceUntil,enemy.until,warning.kind==='pressure');
       if(hit&&!guarded){
         const wake={room:LOWER_ROOMS[0],position:START};
-        const warded=outing.wardUntil>enemy.until;
-        const hit=await this.store.takeDamage(playerId,outing.progress,config.damage,trainingHealth(outing.training),position,wake,warded);
-        if(warded)outing.wardUntil=0;
+        const prevention=defenseAgainst(outing.weapon,outing.wardUntil,enemy.until,warning.kind);
+        const hit=await this.store.takeDamage(playerId,outing.progress,config.damage,trainingHealth(outing.training),position,wake,prevention);
+        if(prevention)outing.wardUntil=0;
         outing.draw=null;
         outing.magazine=interruptRepeater(outing.magazine,enemy.until);
         outing.progress=hit.progress;
@@ -239,7 +240,7 @@ export class LowerWorksOuting {
           else{outing.room=LOWER_ROOMS[0];outing.returnTo=START;}
           return outing;
         }
-        outing.impact={kind:warded?'ward':'damage',point:feet,until:now+430};
+        outing.impact={kind:prevention?'ward':'damage',point:feet,until:now+430};
       }else if(hit){
         outing.impact={kind:'blocked',point:feet,until:now+430};
       }
@@ -429,17 +430,20 @@ export class LowerWorksOuting {
       return reply(ok,message);
     };
     if(input.action==='ward'){
-      if(outing.weapon!=='staff')return finish(false,'Equip a breeze staff to cast Ward.');
-      if(outing.wardUntil>now)return finish(false,'Your Ward is already active.');
+      const ability=defensiveCast(outing.weapon);
+      if(!ability)return finish(false,'Equip a field staff to cast protection.');
+      if(outing.wardUntil>now)return finish(false,'Your '+ability.name+' is already active.');
       const mana=outing.progress.mana??trainingMana(outing.training);
-      if(mana===0)return finish(false,'Rest at the lamplit bench to restore Mana.');
+      if(mana<ability.mana)return finish(false,ability.mana===1?'Rest at the lamplit bench to restore Mana.':
+        'Need 2 Mana to Ground. Rest at the lamplit bench or train Intelligence.');
       if(outing.progress.oatcakeReceipt===input.id||Object.values(LOWER_LOOT).some(chest=>outing.progress[chest.field]===input.id))
         return finish(false,'That request belongs to another action.');
       outing.progress=(await this.store.advance(playerId,outing.progress,{
-        mana:mana-1,wardReceipt:{id:input.id,encounter:input.encounter,turn:input.turn},
+        mana:mana-ability.mana,wardReceipt:{id:input.id,encounter:input.encounter,turn:input.turn},
       }))!.progress;
-      outing.wardUntil=now+WARD_WINDOW_MS;
-      return finish(true,'Ward active for '+WARD_WINDOW_MS/1000+' seconds · absorbs 1 damage from the next hit.');
+      outing.wardUntil=now+ability.duration;
+      return finish(true,ability.name+' active for '+ability.duration/1000+' seconds · absorbs '+ability.prevention+' damage from the next '+
+        (ability.target==='pressure'?'pressure burst.':'hit.'));
     }
     if(input.action==='brace'){
       if(now<outing.braceAt)return finish(false,'Brace is still recovering.');

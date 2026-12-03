@@ -3083,6 +3083,16 @@
       "modifications": "Original illustrated brass and enamel lapel pin, reused in the Bag and world layers."
     },
     {
+      "id": "stormglass-caster",
+      "path": "public/art/pumpworks/stormglass-caster.svg",
+      "sha256": "411cbec64c612fddef95046624887546c94073ff9adb31fd917f35f29b954f77",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/stormglass-caster.svg",
+      "date": "2026-12-03",
+      "modifications": "Original quartz and copper staff from the project’s defensive magic study."
+    },
+    {
       "id": "hedgerow-repeater",
       "path": "public/art/pumpworks/hedgerow-repeater.svg",
       "sha256": "76c19981914563992b8073237e452377d978c272e36af871c389522ebdc0fcbd",

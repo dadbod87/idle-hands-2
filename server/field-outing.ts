@@ -30,6 +30,7 @@ const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;pla
  'start-stamp':{id:FORGE_STOP.id,place:'forge'},'collect-stamp':{id:FORGE_STOP.id,place:'forge'},
  'start-plate':{id:FORGE_STOP.id,place:'forge'},'collect-plate':{id:FORGE_STOP.id,place:'forge'},
  'refit-plate':{id:FORGE_STOP.id,place:'forge'},
+ 'start-stormglass':{id:FORGE_STOP.id,place:'forge'},'collect-stormglass':{id:FORGE_STOP.id,place:'forge'},
  'start-repeater':{id:FORGE_STOP.id,place:'forge'},'collect-repeater':{id:FORGE_STOP.id,place:'forge'},
  'start-pike':{id:FORGE_STOP.id,place:'forge'},'collect-pike':{id:FORGE_STOP.id,place:'forge'},
  'start-maul':{id:FORGE_STOP.id,place:'forge'},'collect-maul':{id:FORGE_STOP.id,place:'forge'},

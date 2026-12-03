@@ -1,3 +1,5 @@
+import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
+import {STORMGLASS_ORDER_MS} from '../src/game/stormglass-caster.ts';
 import {applyWorkshop,createWorkshop,RECIPES,type WorkshopCommand} from '../src/game/live-workshop.ts';
 import {newPlateCondition,PLATE_HOUR} from '../src/game/sluicekeepers-plate.ts';
 import {randomUUID} from 'node:crypto';
@@ -27,6 +29,8 @@ const trouserTailor={id:'trousers-twill',name:'Twillmark'};
 const trouserVisitor={id:'trousers-hem',name:'Hemlock Row'};
 const plateOwner={id:'plate-gasket',name:'Gasket'};
 const repeaterOwner={id:'repeater-sprocket',name:'Sprocket'};
+const casterOwner={id:'caster-rill',name:'Millrace'};
+const casterFighter={id:'caster-sleet',name:'Sleet'};
 const platePeer={id:'plate-hetty',name:'Hetty'};
 const plateFighter={id:'plate-barrel',name:'Barrel'};
 const pikeCombatResident={id:'depth-fixture-elder',name:'Elder'};
@@ -42,7 +46,7 @@ const satchelResidents=[
 const review=process.env.IH2_HOUSING_REVIEW==='1',apiPort=review?4240:4230,controlPort=review?4242:4232,gamePort=review?4241:4231;
 const {pool}=await openBrowserDatabase(review?'ih2_housing_review':'ih2_housing_browser');
 await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
-let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,plateOwner,platePeer,plateFighter,repeaterOwner,pondHomeowner,pondHomeGuest,pondResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
+let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,plateOwner,platePeer,plateFighter,repeaterOwner,casterOwner,casterFighter,pondHomeowner,pondHomeGuest,pondResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const linn=await app.store.ensurePlayer('linn','Linn');
@@ -193,6 +197,26 @@ await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',
 }]);
 await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[repeaterOwner.id,{
  ...freshLowerProgress(),revision:1,crawlerCleared:true,archiveClaim:randomUUID(),
+}]);
+const casterMaker=await app.store.ensurePlayer(casterOwner.id,casterOwner.name);
+casterMaker.workshop.inventory={scrap:3,timber:0,supplies:2};
+await pool.query('update ih2.players set workshop=$2 where id=$1',[casterOwner.id,casterMaker.workshop]);
+await app.store.savePosition(casterOwner.id,{room:'pumpworks',position:PUMPWORKS_SAFE_BENCH});
+await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[casterOwner.id,{
+ ...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',reported:true,cleared:true,
+}]);
+for(const award of Object.values(MOSSBANK_AWARDS))
+ await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',[casterOwner.id,award]);
+await app.store.ensurePlayer(casterFighter.id,casterFighter.name);
+await app.store.savePosition(casterFighter.id,{room:LOWER_ROOMS[1],position:COLLECTOR_BELL.point});
+await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[casterFighter.id,{
+ ...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID(),
+}]);
+const casterReady=now()-1_000;
+await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[casterFighter.id,{
+ ...freshPumpworks(),revision:2,rod:'packed',satchel:'carried',reported:true,cleared:true,stormglass:'equipped',
+ stormglassOrder:{startedAt:casterReady-STORMGLASS_ORDER_MS,readyAt:casterReady},
+ training:{strength:0,dexterity:0,intelligence:1},
 }]);
 await app.store.ensurePlayer(platePeer.id,platePeer.name);
 await app.store.savePosition(platePeer.id,{room:'square',position:{x:PUMPWORKS_DOOR.point.x+1,y:PUMPWORKS_DOOR.point.y}});

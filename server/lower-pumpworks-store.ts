@@ -1,3 +1,4 @@
+import type {FieldPrevention} from '../src/game/stormglass-caster.ts';
 import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
 import type {Pool,PoolClient} from 'pg';
 import {RESOURCE_IDS, STORAGE_LIMIT, isCurrentWorkshop, loadWorkshop} from '../src/game/live-workshop.ts';
@@ -39,7 +40,7 @@ export class LowerWorksStore {
     if(result.rowCount!==1)throw new Error('The saved dungeon progress changed. Retry with the current view.');
   }
 
-  async takeDamage(playerId:string,before:LowerProgress,baseDamage:number,maxHealth:number,position:TownPosition,landing:TownPosition,warded=false){
+  async takeDamage(playerId:string,before:LowerProgress,baseDamage:number,maxHealth:number,position:TownPosition,landing:TownPosition,prevention:FieldPrevention=0){
     const client=await this.pool.connect();
     try{
       await client.query('begin');
@@ -48,7 +49,7 @@ export class LowerWorksStore {
         const {rows}=await client.query('select position from ih2.players where id=$1 for update',[playerId]);
         if(rows[0]?.position?.room!==position.room)throw new Error('The resident already left the dungeon room.');
       }
-      const contact=await applyDungeonContact(client,playerId,baseDamage,before.health,warded);
+      const contact=await applyDungeonContact(client,playerId,baseDamage,before.health,prevention);
       const defeated=before.health<=contact.damage;
       const health=defeated?maxHealth:before.health-contact.damage;
       const progress=lowerProgressSchema.parse({...before,health,revision:before.revision+1});

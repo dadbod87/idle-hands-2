@@ -1009,3 +1009,45 @@ test('Hedgerow Repeater forges, shoots, and reloads while walking across the pra
   expect(errors).toEqual([]);
  }finally{await phone.close();}
 });
+
+test('Wren’s Mossbank survey leads to a paid Stormglass casting staff in Gear',async({browser,request},info)=>{
+ test.setTimeout(60_000);
+ const context=await browser.newContext({viewport:{width:360,height:700},hasTouch:true});
+ const owner=await context.newPage(),errors:string[]=[];
+ const own=(name:string)=>button(owner,name);
+ const town=()=>owner.evaluate(()=>(window as any).__pilot.town());
+ owner.on('pageerror',e=>errors.push(e.message));
+ try{
+  await owner.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
+  await own('Millrace').tap();
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await own('Journal').tap();
+  const patterns=owner.locator('[data-forge-patterns]');
+  await expect(patterns).toContainText('Stormglass Caster');
+  await patterns.getByRole('button',{name:'Walk to the forge',exact:true}).tap();
+  await expect(owner.getByRole('dialog',{name:'Dry-side forge'})).toBeVisible({timeout:20_000});
+  const paid=(await town()).workshop.inventory;
+  await own('Make Stormglass Caster').tap();
+  const collect=own('Collect Stormglass Caster');
+  await expect(collect).toBeDisabled();
+  await expect.poll(async()=>(await town()).workshop.inventory).toEqual({...paid,scrap:paid.scrap-2,supplies:paid.supplies-1});
+  expect((await request.post('http://127.0.0.1:4232/advance-six-hours')).ok()).toBe(true);
+  await owner.reload();
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await walk(owner,'pumpworks-forge');
+  await own('Inspect Dry-side forge').tap();
+  await expect(owner.locator('.pumpworks-panel > [data-current-forge-order=stormglass]:first-child')).toContainText('Caster ready.');
+  await collect.tap();
+  const card=owner.locator('[data-pump-bag=stormglass]');
+  await expect(card).toContainText('2 Mana · 1.1 s');
+  await expect(card).toContainText('Wren’s Mossbank survey');
+  const equip=own('Equip stormglass caster');
+  await expect(equip).toBeFocused();
+  await equip.tap();
+  await expect(owner.locator('[data-bag-gear-slot=weapon]')).toContainText('Stormglass Caster');
+  await owner.screenshot({path:info.outputPath('phone-stormglass-gear.png')});
+  await own('Close panel').tap();
+  await expect.poll(async()=>(await metrics(owner)).wornStormglass.own).toBe(true);
+  expect(errors).toEqual([]);
+ }finally{await context.close();}
+});

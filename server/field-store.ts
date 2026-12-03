@@ -1,3 +1,5 @@
+import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
+import type {FieldPrevention} from '../src/game/stormglass-caster.ts';
 import type {Pool,PoolClient} from 'pg';
 import {z} from 'zod';
 import {earnedFieldCertificate} from '../src/game/outing.ts';
@@ -6,7 +8,7 @@ import {sewingJob} from '../src/game/tailoring.ts';
 import {privateOuting} from './outing.ts';
 import {readTailoring} from './tailoring.ts';
 import {armorCondition} from '../src/game/armor-condition.ts';
-import {isTrainingAction,trainingHealth,trainingMana,trainingPoints,WARD_PREVENTION} from '../src/game/adventurer-attributes.ts';
+import {isTrainingAction,trainingHealth,trainingMana,trainingPoints} from '../src/game/adventurer-attributes.ts';
 import {isCurrentWorkshop,loadWorkshop,type WorkshopState} from '../src/game/live-workshop.ts';
 import {lowerProgressSchema} from '../src/game/lower-pumpworks.ts';
 import {applyPumpworks,fieldMaterialCost,MAX_FIELD_REVISION,equippedArmor,fieldArmor,resolveArmorContact,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
@@ -48,11 +50,11 @@ export async function consumeDungeonOatcake(db:PoolClient,id:string){
  return true;
 }
 
-export async function applyDungeonContact(db:PoolClient,id:string,baseDamage:number,health:number,warded:boolean){
+export async function applyDungeonContact(db:PoolClient,id:string,baseDamage:number,health:number,prevention:FieldPrevention){
  const stored=await lockedFieldState(db,id);
  const before=stored??freshPumpworks();
  const contact=resolveArmorContact(before,baseDamage);
- const damage=Math.max(0,contact.damage-(warded?WARD_PREVENTION:0));
+ const damage=Math.max(0,contact.damage-prevention);
  // Reserve the final field revision for getting up from the bed.
  const firstAid=damage>=health&&before.revision<MAX_FIELD_REVISION-1;
  const worn=before.revision<MAX_FIELD_REVISION&&contact.conditions!==before.armorCondition;
@@ -94,13 +96,14 @@ export class FieldStore {
   const sewing=isJerkinStationAction(action);
   const platePattern=action==='start-plate';
   const repeaterPattern=action==='start-repeater';
+  const stormglassPattern=action==='start-stormglass';
   const cost=fieldMaterialCost(action);
-  const initial=training||sewing||platePattern||repeaterPattern?null:applyPumpworks(current.state,action,place,now,{wear:true,connected:true});
+  const initial=training||sewing||platePattern||repeaterPattern||stormglassPattern?null:applyPumpworks(current.state,action,place,now,{wear:true,connected:true});
   if(initial&&!initial.ok)return initial;
   const client=training||sewing||platePattern||cost||initial?.returnToBed?await this.pool.connect():null;
   const db=client??this.pool;
   try{
-   let earnedTraining=0,knowsJerkin=false,knowsPlate=false,knowsRepeater=false,sewingBusy=false;
+   let earnedTraining=0,knowsJerkin=false,knowsPlate=false,knowsRepeater=false,knowsStormglass=false,sewingBusy=false;
    let paidWorkshop:WorkshopState|undefined;
    if(client){
     await client.query('begin');
@@ -124,6 +127,9 @@ export class FieldStore {
       knowsRepeater=rows[0]?.archive_earned===true;
       if(training)earnedTraining=trainingPoints(current.state.reported,workshop.state.commission.completedAt!==null,knowsPlate);
      }
+     if(stormglassPattern)knowsStormglass=(await client.query(
+      'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,MOSSBANK_AWARDS.finish],
+     )).rowCount===1;
      if(cost){
       const state=workshop.state;
       const pine=cost.pine??0;
@@ -151,7 +157,7 @@ export class FieldStore {
      }
     }
    }
-   const applied=initial??applyPumpworks(current.state,action,place,now,{earnedTraining,knowsJerkin,knowsPlate,knowsRepeater,sewingBusy,wear:true,connected:true});
+   const applied=initial??applyPumpworks(current.state,action,place,now,{earnedTraining,knowsJerkin,knowsPlate,knowsRepeater,knowsStormglass,sewingBusy,wear:true,connected:true});
    if(!applied.ok){
     if(client)await client.query('rollback');
     return applied;

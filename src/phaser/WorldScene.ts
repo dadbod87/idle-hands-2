@@ -245,7 +245,7 @@ export class WorldScene extends Phaser.Scene {
   private gestureOffset=0;
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
-  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image}>();
+  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
   nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
@@ -805,6 +805,7 @@ export class WorldScene extends Phaser.Scene {
   private localMaul?:Phaser.GameObjects.Image;
   private localPike?:Phaser.GameObjects.Image;
   private localRepeater?:Phaser.GameObjects.Image;
+  private localStormglass?:Phaser.GameObjects.Image;
   private localPin?:Phaser.GameObjects.Image;
   waterlinePin=false;
   private pikePracticeBand?:Phaser.GameObjects.Graphics;
@@ -946,9 +947,9 @@ export class WorldScene extends Phaser.Scene {
     if(!image.visible)image.setVisible(true);
     return image;
   }
-  private paintForgedWeapon(previous:Phaser.GameObjects.Image|undefined,worn:boolean,facing:Facing,x:number,y:number,swing:number,weapon:'maul'|'pike'|'repeater'){
+  private paintForgedWeapon(previous:Phaser.GameObjects.Image|undefined,worn:boolean,facing:Facing,x:number,y:number,swing:number,weapon:'maul'|'pike'|'repeater'|'stormglass'){
     if(!worn){if(previous?.visible)previous.setVisible(false);return previous;}
-    const key=weapon==='maul'?'gatekeepers-maul':weapon==='pike'?'ditch-keeper-pike':'hedgerow-repeater';
+    const key=weapon==='maul'?'gatekeepers-maul':weapon==='pike'?'ditch-keeper-pike':weapon==='repeater'?'hedgerow-repeater':'stormglass-caster';
     if(!this.textures.exists(key)){
       if(!this.activityLoading.has(key)){
         this.activityLoading.add(key);
@@ -1279,7 +1280,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
-    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localPin=undefined;this.pikePracticeBand=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;
+    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.pikePracticeBand=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.furnitureOccluders=[];
@@ -1889,6 +1890,7 @@ export class WorldScene extends Phaser.Scene {
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
     depthsChestReward:this.depthsArt?.chestReward()??null,
     depthsBraceActive:this.depthsArt?.braceActive()??false,
+    depthsGroundActive:this.depthsArt?.groundActive()??false,
     depthsMitePose:this.depthsArt?.miteAppearance()??null,
     depthsWaterLight:this.depthsArt?.waterLightState()??null,
     lostPropertySign:this.lostPropertySign&&this.actor?{
@@ -1907,6 +1909,7 @@ export class WorldScene extends Phaser.Scene {
       peers:[...this.residentViews].flatMap(([id,view])=>view.shirt?.visible?[{id,frame:view.shirt.frame.name}]:[])},
     pikePracticeBand:this.pikePracticeBand?.visible===true,
     wornWaterlinePins:{own:this.localPin?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pin?.visible?[id]:[])},
+    wornStormglass:{own:this.localStormglass?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.stormglass?.visible?[id]:[])},
     wornRepeaters:{own:this.localRepeater?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.repeater?.visible?[id]:[])},
     wornPikes:{own:this.localPike?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pike?.visible?[id]:[])},
     wornMauls:{own:this.localMaul?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.maul?.visible?[id]:[])},
@@ -2074,6 +2077,10 @@ export class WorldScene extends Phaser.Scene {
     const repeatMotion=this.reducedMotion.matches?0:maulImpact&&'weapon' in maulImpact&&maulImpact.weapon==='repeater'?
      -.18:upperShot?-.22*Math.max(0,(upperShot.until-performance.now())/BOW_TRACE_MS):0;
     this.localRepeater=this.paintForgedWeapon(this.localRepeater,readyToCarry&&practiceGear?.repeater==='equipped',armorFacing,x,y,repeatMotion,'repeater');
+    const channeling=maulImpact&&'weapon' in maulImpact&&maulImpact.weapon==='stormglass'||
+     this.room==='pumpworks'&&!!this.pumpworksEncounter?.()?.pulse;
+    this.localStormglass=this.paintForgedWeapon(this.localStormglass,readyToCarry&&practiceGear?.stormglass==='equipped',
+     armorFacing,x,y,!this.reducedMotion.matches&&channeling ? .25 : 0,'stormglass');
     if(practiceGear){
       this.fieldKerchief=this.drawKerchief(this.fieldKerchief,this.resting?'none':practiceGear.kerchief,this.facing,x,y,rig,this.frame,practiceGear.kerchiefTie);
     }
@@ -2117,7 +2124,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const nearPeers=new Set(peers.map(peer=>peer.id));
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
-      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();this.residentViews.delete(id);
+      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();this.residentViews.delete(id);
     }
     const waveNow=this.waveTime();
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
@@ -2159,6 +2166,7 @@ export class WorldScene extends Phaser.Scene {
       view.maul=this.paintForgedWeapon(view.maul,peer.wornWeapon==='maul',view.motion.facing,px,py,0,'maul');
       view.pike=this.paintForgedWeapon(view.pike,peer.wornWeapon==='pike',view.motion.facing,px,py,0,'pike');
       view.repeater=this.paintForgedWeapon(view.repeater,peer.wornWeapon==='repeater',view.motion.facing,px,py,0,'repeater');
+      view.stormglass=this.paintForgedWeapon(view.stormglass,peer.wornWeapon==='stormglass',view.motion.facing,px,py,0,'stormglass');
       view.pin=this.paintWaterlinePin(view.pin,peer.wornWaterlinePin===true,view.motion.facing,px,py,view.motion.frame);
       const vest=validWornArmor(peer.wornArmor)?peer.wornArmor:null;
       view.armor=this.drawFieldArmor(view.armor,vest?.armor??null,vest?.finish,view.motion.facing,px,py,peer.id,frame%7);

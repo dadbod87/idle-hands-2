@@ -1047,3 +1047,51 @@ test('A worn plate cushions an actual Collector rematch hit on a phone',async({b
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });
+
+test('Stormglass Ground is a visible, timed pressure defense in the Collector chamber',async({browser},info)=>{
+ test.setTimeout(60_000);
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+ const page=await context.newPage(),errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ const controls=page.locator('#depths-controls');
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const walk=async(point:Point)=>{
+  const position=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),point);
+  await page.locator('canvas').tap({position});
+  await expect.poll(async()=>(await read(page))?.walking).toBe(false);
+ };
+ const windup=async(kind:'lunge'|'pressure',remaining:number)=>{
+  await expect.poll(async()=>{
+   const field=await view(page);
+   return !!field?.enemy&&field.enemy.warning?.kind===kind&&field.enemy.until-field.serverAt<=remaining;
+  },{intervals:[35],timeout:10_000}).toBe(true);
+ };
+ try{
+  await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Sleet').tap();
+  await expect.poll(async()=>(await view(page))?.weapon).toBe('stormglass');
+  await expect(controls).toContainText('Mana 2/2');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.wornStormglass.own)).toBe(true);
+  await button('Ring for rematch').tap();
+  await expect.poll(async()=>(await view(page))?.collectorChallenge?.status).toBe('armed');
+  await walk({x:34.6,y:14});
+  await walk({x:37.5,y:13.6});
+  await windup('lunge',900);
+  await button('Brace').tap();
+  await expect.poll(async()=>(await view(page))?.impact?.kind,{intervals:[35]}).toBe('blocked');
+  await expect(controls).toContainText('Health 8 / 8');
+  await expect(controls).toContainText('Mana 2/2');
+  await windup('pressure',900);
+  await button('Ground').tap();
+  await expect.poll(async()=>!!(await view(page))?.wardUntil,{intervals:[35]}).toBe(true);
+  await expect(controls).toContainText('Mana 0/2');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.depthsGroundActive),{intervals:[35]}).toBe(true);
+  await page.screenshot({path:info.outputPath('phone-stormglass-ready-for-pressure.png')});
+  await expect.poll(async()=>(await view(page))?.progress.health,{intervals:[35]}).toBe(7);
+  await expect(button('Ground')).toBeDisabled();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.depthsGroundActive)).toBe(false);
+  await page.setViewportSize({width:1440,height:900});
+  await page.screenshot({path:info.outputPath('wide-stormglass-after-pressure.png')});
+  expect(errors).toEqual([]);
+ }finally{await context.close();}
+});

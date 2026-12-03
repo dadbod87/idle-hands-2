@@ -790,6 +790,13 @@ test('An orchard snack restores Lower Pumpworks Health and keeps its cooldown on
   const control=(name:string)=>page.getByRole('button',{name,exact:true});
   const button=control('Eat orchard snack');
   const status=page.locator('#feedback');
+  const faceFits=(control:Element)=>{
+    const face=control.querySelector('.pump-food-face')!;
+    const text=document.createRange();
+    text.selectNodeContents(face);
+    const bounds=control.getBoundingClientRect();
+    return [...text.getClientRects()].every(rect=>rect.left>=bounds.left&&rect.right<=bounds.right);
+  };
   try{
     await page.goto((process.env.IH2_FOOD_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear');
     await control('Quince').tap();
@@ -802,17 +809,14 @@ test('An orchard snack restores Lower Pumpworks Health and keeps its cooldown on
       document.querySelector('#world')!.getBoundingClientRect().top)).toBe(true);
     await page.evaluate(()=>document.documentElement.style.fontSize='200%');
     await expect.poll(()=>status.evaluate(note=>note.scrollHeight<=note.clientHeight)).toBe(true);
+    await expect(button).toBeInViewport({ratio:1});
+    expect(await button.evaluate(faceFits)).toBe(true);
     await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
     await expect(button).toBeEnabled();
     await expect(button).toBeInViewport({ratio:1});
     await expect(button.locator('[data-food-stock]')).toHaveText('2');
     await expect(button).toHaveAccessibleDescription(/2 in Bag/);
-    const fits=await button.evaluate(control=>{
-      const face=control.querySelector('.pump-food-face')!.getBoundingClientRect();
-      const bounds=control.getBoundingClientRect();
-      return face.left>=bounds.left&&face.right<=bounds.right;
-    });
-    expect(fits).toBe(true);
+    expect(await button.evaluate(faceFits)).toBe(true);
     await expect(page.locator('#depths-controls .pump-health')).toContainText('Health 5 / 8');
     await page.screenshot({path:info.outputPath('phone-orchard-snack-ready.png')});
     const requests:string[]=[];
@@ -840,6 +844,7 @@ test('An orchard snack restores Lower Pumpworks Health and keeps its cooldown on
     await expect(cooling).toBeDisabled();
     await expect(cooling).toBeInViewport({ratio:1});
     await expect(cooling).toHaveAccessibleDescription(/1 in Bag/);
+    expect(await cooling.evaluate(faceFits)).toBe(true);
     await expect(cooling.locator('.pump-food-clock')).toBeVisible();
     await expect(page.locator('#depths-controls .pump-health')).toContainText('Health 7 / 8');
     const canvas=(await page.locator('canvas').boundingBox())!;

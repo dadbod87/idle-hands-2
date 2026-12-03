@@ -40,7 +40,7 @@ This target covers 50 items across the first town and its expedition. **Base** m
 | Furnishings | Optimistic planter, Committee stool, Welcome-ish rug, Bright idea lamp, Useful crate, Shelf of intentions, Garden study easel, Official Letterbox, Brave teapot | Two-Person Bench | Damp-Boot Rack, Apothecary Cabinet | 12 |
 | Keepsakes | Naturalist Certificate, Woodland Certificate, Alder Swatch, Collector Gauge, Archive Chart, First Pressing print, Definitely Up to Code | Blue Enamel Dial | — | 8 |
 | Tools and supplies | Woodworking saw, Field lantern, Oatcake, Orchard snack | — | Seed Satchel, Field Dressing | 6 |
-| | 31 | 6 | 13 | **50** |
+| | 30 | 6 | 14 | **50** |
 
 Even this roster needs acquisition checks. A base item only contributes to breadth if a new resident can actually earn and use it. The release test should record the first source, what the item does, where it goes on the character or in the home, and one reason it remains worth owning later.
 

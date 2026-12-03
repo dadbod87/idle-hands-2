@@ -10,3 +10,15 @@ test('ready presentation keeps output unclaimed, respects exact deadline and doe
  assert.equal(benchWork(working,deadline-1).canClaim,false);assert.equal(benchWork(working,deadline).canClaim,true);assert.equal(benchWork(working,deadline+10000).canClaim,true);assert.equal(benchWork(working,deadline).title,'1 Optimistic planter');assert.match(benchWork(working,deadline).detail,/Bag · Furniture/);assert.equal(working.owned.planter,0);assert.deepEqual(working,before);
  const full:WorkshopState={...structuredClone(working),owned:{...working.owned,planter:99}};assert.equal(benchWork(full,deadline).phase,'blocked');assert.equal(benchWork(full,deadline).canClaim,false);assert.match(benchWork(full,deadline).detail,/waits safely/);
 });
+
+test('a recipe points to an available missing material without changing the ledger',()=>{
+ const empty=createWorkshop(1);
+ empty.inventory={scrap:0,timber:1,supplies:0};
+ empty.nodes.scrap.stock=0;
+ const before=structuredClone(empty);
+ assert.equal(recipeView(empty,'planter').depot,'timber');
+ assert.equal(recipeView(empty,'bridge-kit').depot,undefined);
+ assert.deepEqual(empty,before);
+ empty.inventory={scrap:0,timber:1,supplies:59};
+ assert.equal(recipeView(empty,'planter').depot,undefined);
+});

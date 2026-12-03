@@ -1,17 +1,25 @@
 import {briarStrikeInReach} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
+import {cosmeticStep} from '../art/variety.ts';
 import {BRIAR_PRINT_STOP,HOLLOW_POSTS,HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 import {TILE,type Point} from '../game/world.ts';
 
 type Foe=BriarPracticeView['field']['foe'];
 const pixel=({x,y}:Point)=>({x:(x+.5)*TILE,y:(y+.5)*TILE});
+const fireflyAnchors=[
+ {x:7.4,y:14.95},{x:8.3,y:15.5},{x:9.1,y:16.5},{x:8.6,y:17.4},
+ {x:15.9,y:16},{x:16.8,y:15.45},{x:17.8,y:16.65},{x:18.3,y:15.2},
+].map(pixel);
 
 export class BriarHollowArt {
  private readonly enemy:Phaser.GameObjects.Graphics;
  private readonly lane:Phaser.GameObjects.Graphics;
  private readonly swing:Phaser.GameObjects.Graphics;
  private readonly pressMark:Phaser.GameObjects.Graphics;
+ private readonly fireflies:Phaser.GameObjects.Graphics;
+ private fireflyElapsed=0;
+ private lastFireflyFrame=-1;
  private view:Foe|null=null;
  private phase:Foe['phase']|null=null;
  private health=0;
@@ -23,6 +31,7 @@ export class BriarHollowArt {
   this.ground(scene);
   this.thickets(scene);
   this.posts(scene);
+  this.fireflies=scene.add.graphics().setDepth(-.15).setVisible(false);
   const press=pixel(BRIAR_PRINT_STOP.point);
   const stand=scene.add.graphics().setPosition(press.x,press.y).setDepth(press.y);
   stand.fillStyle(0x687652,.38).fillEllipse(0,4,52,12);
@@ -39,6 +48,25 @@ export class BriarHollowArt {
   this.enemy=scene.add.graphics().setVisible(false);
   this.swing=scene.add.graphics().setVisible(false);
  }
+ paintFireflies(visible:boolean,motion:boolean,delta:number){
+  const wasVisible=this.fireflies.visible;
+  if(wasVisible!==visible)this.fireflies.setVisible(visible);
+  if(!visible)return;
+  if(motion)this.fireflyElapsed+=cosmeticStep(delta);
+  const frame=Math.floor(this.fireflyElapsed/100);
+  if(wasVisible&&this.lastFireflyFrame===frame)return;
+  this.lastFireflyFrame=frame;
+  const time=frame/10,ink=this.fireflies;
+  ink.clear();
+  for(const [index,anchor] of fireflyAnchors.entries()){
+   const drift=time*.48+index*1.84;
+   const x=anchor.x+9*Math.sin(drift),y=anchor.y+6*Math.cos(drift*.82);
+   const glow=.55+.15*Math.sin(time*.8+index*2);
+   ink.fillStyle(0xcedc8b,glow*.25).fillCircle(x,y,5.5);
+   ink.fillStyle(0xf0efa6,glow).fillCircle(x,y,2);
+  }
+ }
+ atmosphere(){return {fireflies:this.fireflies.visible,frame:this.lastFireflyFrame};}
  private ground(scene:Phaser.Scene){
   const ink=scene.add.graphics().setDepth(-3);
   const width=HOLLOW_WORLD.width*TILE,height=HOLLOW_WORLD.height*TILE;

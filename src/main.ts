@@ -2283,6 +2283,7 @@ Object.defineProperty(window, '__pilot', { value: Object.freeze({
   sharedField:()=>town?.fieldView??null,
   sharedDepths:()=>town?.depthsView??null,
   briarPractice:()=>session.room===BRIAR_HOLLOW?town?.activeBriar??null:null,
+  briarAtmosphere:()=>scene.briarAtmosphere(),
   metrics: () => {
     const samples = scene.frameSamples.slice().sort((a, b) => a - b);
     return { climate:scene.climateState(), ready, presentation:{menuBackdropPaused:menuRenderPaused,renderedFrames,idleFrameLimit:game.loop.fpsLimit,frameSamplePolicy:'Visible mixed normal and 10Hz idle intervals; modal gaps excluded'}, frameSamples: samples.length, p95FrameMs: samples[Math.floor(samples.length * .95)] ?? null, renderer: game.renderer?.type, renderOptions:{textureSmoothing:game.config.antialias,contextAntialias:game.renderer?.type===Phaser.WEBGL?(game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl.getContextAttributes()?.antialias:null}, phaser: Phaser.VERSION, visual:scene.visualState() };

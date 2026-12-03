@@ -148,6 +148,9 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect.poll(async()=>(await feet(owner))?.room).toBe('trail');
   expect((await feet(owner))?.position).toEqual(HOLLOW_INKWOOD_FRONT);
   expect(await get(owner)).toBeNull();
+  // Honor actual document visibility during navigation. Forcing this old
+  // page visible on unload would start a new snapshot in the departing tab.
+  await owner.evaluate(()=>Reflect.deleteProperty(document,'hidden'));
   await owner.reload();
   await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   await press(owner,'Journal',true);

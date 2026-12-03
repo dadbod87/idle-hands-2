@@ -14,7 +14,7 @@ import {APPLE_CAP,ORCHARD_BRANCHES,SNACK_CAP,type BranchId,type OrchardPantry} f
 import { rewardCue, type WorldCue } from '../audio/world-sounds.ts';
 import {CafeWriterCandidate,type WriterOutcome} from '../persistence/cafe-writer-candidate.ts';
 import {collectionGrant,type CollectionGrant} from '../game/collection-receipt.ts';
-import {recipeView,benchWork,craftDuration,TRELLIS_MATERIAL_ROUTES,type TrellisMaterialRoute} from '../game/crafting-view.ts';
+import {recipeView,benchWork,craftDuration,FURNISHING_ROUTES,type FurnishingRoute} from '../game/crafting-view.ts';
 import {BagView} from './bag.ts';
 import {ActivityNotebook} from './activity-notebook.ts';
 import {activityNotes} from '../game/activity-notebook.ts';
@@ -35,7 +35,7 @@ type RemoteOutcome={state:WorkshopState;message:string;ok?:boolean;command?:Reco
 export type RemoteWorkshopAdapter={hasSnapshot?:()=>boolean;ownsFirstPressing?:()=>boolean;ownsRiverRunnerPattern?:()=>boolean;busy?:()=>boolean;allocatedElsewhere?:(prop:string)=>number;initial?:WorkshopState;load:()=>Promise<WorkshopState>;command:(command:Record<string,unknown>,present?:()=>boolean)=>Promise<RemoteOutcome>;retry:(present?:()=>boolean)=>Promise<RemoteOutcome>;canRetry:()=>boolean;now:()=>number;subscribe:(listener:(state:WorkshopState)=>void)=>()=>void};
 type StarterDestination=typeof RESOURCE_IDS[number]|'bench';
 type WorkshopTrip={text:string;label:string;walk:()=>void};
-type MaterialRoute={depot:(resource:typeof RESOURCE_IDS[number],arrive:VoidFunction)=>void;bench:VoidFunction;trellis?:(target:TrellisMaterialRoute)=>void};
+type MaterialRoute={depot:(resource:typeof RESOURCE_IDS[number],arrive:VoidFunction)=>void;bench:VoidFunction;furnishing?:(target:FurnishingRoute,recipe:RecipeId)=>void};
 type PanelHost={benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction};materialRoute?:MaterialRoute;supplyFavors?:()=>VoidFunction|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>VoidFunction|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
 export type WorkshopCommandResult={ok:boolean;message:string;state:WorkshopState;retry:boolean};
 export class WorkshopUI {
@@ -276,7 +276,7 @@ export class WorkshopUI {
     const depot=this.button('',()=>{
      const resource=recipeView(this.state,id).depot;
      if(resource)route.depot(resource,()=>this.showResource(resource,route.bench));
-     else{const target=recipeView(this.state,id).trellisRoute;if(target)route.trellis?.(target);}
+     else{const target=recipeView(this.state,id).furnishingRoute;if(target)route.furnishing?.(target,id);}
     },'destination recipe-depot');
     depot.dataset.recipeDepot=id;depot.hidden=true;depot.setAttribute('aria-describedby',reason.id);section.append(depot);
    }
@@ -816,7 +816,7 @@ export class WorkshopUI {
    const depot=section?.querySelector<HTMLButtonElement>('[data-recipe-depot]');
    if(depot){
     const label=view.depot?'Find '+names[view.depot].toLowerCase()+' depot':
-     view.trellisRoute&&this.host.materialRoute?.trellis?TRELLIS_MATERIAL_ROUTES[view.trellisRoute]:'';
+     view.furnishingRoute&&this.host.materialRoute?.furnishing?FURNISHING_ROUTES[view.furnishingRoute]:'';
     if(depot.hidden===!!label)depot.hidden=!label;
     if(depot.disabled!==pending)depot.disabled=pending;
     if(label&&depot.textContent!==label)depot.textContent=label;

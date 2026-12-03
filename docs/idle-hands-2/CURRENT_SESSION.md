@@ -1,3 +1,14 @@
+# December 3–4 — home, crafting and woodland review
+
+Use the [overnight browser and native evidence](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-overnight-evidence/docs/evidence/2026-12-04-playable/REPORT.md) for the exact baseline and candidate outcomes. The latest playable work lives on `review/dec04-playable-continuation`.
+
+- [Visit a guestbook inside a shared home](handoffs/2026-12-04-physical-guestbook.md) and [recover optional artwork after a disconnect](handoffs/2026-12-04-home-art-reconnect.md).
+- [Follow the trellis ingredients](handoffs/2026-12-04-trellis-material-routes.md) or [earn the cabinet pattern at the café](handoffs/2026-12-04-cafe-cabinet-route.md) and return to the same workbench recipe.
+- [Replay Briar practice at the safe post](handoffs/2026-12-04-briar-practice-post.md) or [visit the path on a clear night](handoffs/2026-12-04-briar-night-path.md).
+- [Read your field rations](handoffs/2026-12-04-field-ration-readout.md) and [choose from each unlocked guarded chest](handoffs/2026-12-04-dungeon-reward-routes.md) in Lower Pumpworks.
+
+Keep saved previews and databases stopped. The exact local gate and any earlier hosted acceptance apply only to the source named in the evidence. Finish the complete browser run before considering a batched pull request. Preserve the current Actions policy and review queue.
+
 # December 3 — crafting and Lower Pumpworks review
 
 Start with `review/dec03-crafting-and-depths-final` and the [combined handoff](handoffs/2026-12-03-crafting-and-depths.md) for the newest local candidate. It follows the 354-case neighborhood baseline. Use the dated evidence for the exact local result and release coverage. Keep the saved previews and databases stopped. Read the Actions usage policy before any hosted checks or merge.

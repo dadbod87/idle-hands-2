@@ -32,6 +32,10 @@ const mix=(a:Point,b:Point,t:number):Point=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*
 
 export const hopperLeash=inside;
 export const inPracticeReach=(player:Point,weapon:FieldWeapon='rod')=>fieldReach(weapon,distance(player,PRACTICE_BELL))==='ready';
+export function practiceReachHint(player:Point,weapon:FieldWeapon){
+ const gap=distance(player,PRACTICE_BELL);
+ return gap<FIELD_WEAPONS[weapon].reach+.9?fieldReach(weapon,gap):null;
+}
 export const hopperNotices=(player:Point,hopperFeet:Point=HOPPER_FEET)=>
  inside(player)&&distance(player,hopperFeet)<=HOPPER_MOVEMENT.awareness;
 

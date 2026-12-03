@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {applyPumpworks,resolveArmorContact,fieldMaterialCost,fieldArmor,equippedArmor,FIELD_HEALTH,freshPumpworks,pumpworksRecordSchema,PUMPWORKS_KEY,SATCHEL_RECOVERY_MS,readPumpworks,satchelExpired,savePumpworks,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
 import {HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_ROOM} from '../src/game/pumpworks-room.ts';
-import {braceForHopper,freshHopper,hopperLeash,hopperNotices,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingAtHopper,swingFieldWeapon,type HopperMotion} from '../src/game/pumpworks-chase.ts';
+import {braceForHopper,freshHopper,hopperLeash,hopperNotices,inPracticeReach,practiceReachHint,patrolHopper,pushHopper,stepHopper,swingAtHopper,swingFieldWeapon,type HopperMotion} from '../src/game/pumpworks-chase.ts';
 import {Session} from '../src/game/session.ts';
 import {satchelShelfPath} from '../src/game/pumpworks-satchel-route.ts';
 import {earnedWorkshopPrints,selectedWorkshopPrint} from '../src/game/workshop-print.ts';
@@ -709,4 +709,16 @@ test('The light woodland jerkin pays once per order and conserves one torso slot
  assert.ok(replaced.ok);
  assert.equal(equippedArmor(replaced.state),null);
  assert.equal(replaced.state.armorCondition?.jerkin,undefined);
+});
+
+test('practice guidance tracks normal weapon reach and the pike’s minimum without training bonuses',()=>{
+ const below=(tiles:number)=>({x:PRACTICE_BELL.x,y:PRACTICE_BELL.y+tiles});
+ assert.equal(practiceReachHint(below(.5),'rod'),'ready');
+ assert.equal(practiceReachHint(below(.5),'pike'),'too-close');
+ assert.equal(practiceReachHint(below(2),'rod'),'out-of-range');
+ assert.equal(practiceReachHint(below(2),'bow'),'ready');
+ assert.equal(practiceReachHint(below(5),'bow'),null);
+ for(const weapon of ['rod','bow','staff','blade','maul','pike','repeater','stormglass'] as const){
+  for(const gap of [.5,1.5,2.45,3.4,5])assert.equal(practiceReachHint(below(gap),weapon)==='ready',inPracticeReach(below(gap),weapon));
+ }
 });

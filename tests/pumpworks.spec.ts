@@ -187,6 +187,7 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
    await move({x:PRACTICE_BELL.x+.78,y:PRACTICE_BELL.y});
    await expect.poll(async()=>{const live=await read(page);return live&&!live.walking&&live.position.x>PRACTICE_BELL.x+.55;}).toBe(true);
    await expect(page.locator('#pump-controls')).toContainText('Try a swing');
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceBandWeapon)).toBe('rod');
    const beforePractice=(await read(page))!.state;
    if(shape.touch)await press('Strike');else await page.keyboard.press('Space');
    await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[20]}).toBe('bell');
@@ -201,6 +202,7 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
    await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{timeout:15000,intervals:[40]}).toBe('windup');
    const first=(await read(page))!;
    expect(first.combat.hopper.feet).not.toEqual(HOPPER_FEET);
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceBandWeapon)).toBeNull();
    await expect(page.locator('dialog')).toBeHidden();
    await capture('lunge');
    if(shape.name==='short200'){
@@ -441,6 +443,7 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
     return current?.nearby==='pumpworks-bell'&&!current.walking;
    }).toBe(true);
    await expect(button('Shoot')).toBeEnabled();
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceBandWeapon)).toBe('bow');
   };
   try{
    await page.addInitScript(()=>{

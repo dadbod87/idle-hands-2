@@ -21,6 +21,7 @@ let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,se
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const linn=await app.store.ensurePlayer('linn','Linn');
+linn.workshop.owned.planter=1;
 linn.workshop.carpentry.lessonAt=linn.workshop.observedAt;
 linn.workshop.carpentry.saw.owned=true;
 Object.assign(linn.workshop.carpentry.pine,{available:3,carried:3,gathered:3});

@@ -161,12 +161,17 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
       colors.disabled=busy||town.isSaving||town.retryAvailable;
       apply.disabled=colors.disabled||selected===currentDye;
      };
-     colors.onchange=()=>{shirtDraft=validMarketShirtDye(colors.value)?colors.value:undefined;repaintColor();};
+     colors.onchange=()=>{
+      shirtDraft=validMarketShirtDye(colors.value)?colors.value:undefined;
+      repaintColor();
+      if(!apply.disabled)apply.scrollIntoView({block:'nearest',inline:'nearest'});
+     };
      apply.onclick=()=>{if(validMarketShirtDye(colors.value))void save({kind:'dye-shirt',dye:colors.value});};
      repaintColor();
      card.append(label,apply);
      const gear=button('Open in Gear',null);
      gear.setAttribute('aria-label','Market shirt · Open in Gear');
+     gear.dataset.openMarketGear='';
      gear.disabled ||= town.retryAvailable;
      gear.onclick=host.openShirt;
      card.append(gear);
@@ -242,6 +247,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
  }
  async function save(action:TailoringAction|null){
   if(busy||!present())return;
+  let savedColor=false;
   busy=true;
   for(const control of section.querySelectorAll<HTMLButtonElement|HTMLSelectElement|HTMLInputElement>('button,select,input'))control.disabled=true;
   try{
@@ -249,10 +255,13 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
    if(!present())return;
    status.textContent=result.message;
    if(result.ok&&action?.kind==='style')draft=undefined;
-   if(result.ok&&action?.kind==='dye-shirt')shirtDraft=undefined;
+   if(result.ok&&action?.kind==='dye-shirt'){shirtDraft=undefined;savedColor=true;}
    if(result.ok&&(action?.kind==='collect'||action?.kind==='collect-edging'||action?.kind==='collect-hanging'||action?.kind==='collect-coat'||action?.kind==='collect-cape'||action?.kind==='collect-shirt'))host.cue();
   }catch(error){if(present())status.textContent=error instanceof Error?error.message:'The last sewing request is unresolved.';}
-  finally{busy=false;shownStage='';workKey='';render();}
+  finally{
+   busy=false;shownStage='';workKey='';render();
+   if(savedColor&&present())work.querySelector<HTMLButtonElement>('[data-open-market-gear]')?.focus();
+  }
  }
  const tick=()=>{
   if(!present())return;

@@ -85,3 +85,38 @@ test('accepted-v1 catalog bytes, costs and six exact legacy facades are immutabl
  for(let plot=1;plot<=100;plot++)for(const tier of [1,2] as const)assert.equal(legacyExteriorV1(String(plot),tier),homeExteriorForPlot(String(plot),tier).id);
  assert.throws(()=>{(HOUSING_V1 as any).starterKits=0;});
 });
+
+test('a full yard can replace one expected furnishing from the Bag without losing either item',()=>{
+ let account=earnedHousingFixture();
+ const at=account.workshop.observedAt;
+ // The isolated resident owns a second planter. No copies are added by arranging.
+ account.workshop.owned.planter=2;
+ for(const slot of ['front-left','front-right']){
+  const placed=move(account,'planter',{area:'yard',slot},undefined,at);
+  assert.ok(placed.ok,placed.message);
+  account=placed.account;
+ }
+ const fresh={
+  version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:account.workshop.revision,
+  action:'replace',to:{area:'yard',slot:'front-left'},prop:'letterbox',replacing:'planter',
+ };
+ const before=structuredClone(account);
+ for(const rejected of [{...fresh,expectedRevision:0},{...fresh,replacing:'letterbox'},{...fresh,prop:'planter'}]){
+  const result=arrangeHousing(account,rejected,at);
+  assert.equal(result.ok,false);
+  assert.strictEqual(result.account,account);
+  assert.deepEqual(account,before);
+ }
+ const replaced=arrangeHousing(account,fresh,at);
+ assert.ok(replaced.ok,replaced.message);
+ assert.deepEqual(replaced.bagReturns,[{slot:'front-left',prop:'planter'}]);
+ assert.equal(replaced.account.home?.yard['front-left'],'letterbox');
+ assert.equal(replaced.account.home?.yard['front-right'],'planter');
+ assert.equal(replaced.account.workshop.revision,before.workshop.revision+1);
+ assert.deepEqual(replaced.account.workshop.owned,before.workshop.owned);
+ assert.deepEqual(replaced.account.workshop.inventory,before.workshop.inventory);
+ assert.equal(allocatedCopies(replaced.account,'letterbox'),1);
+ assert.equal(allocatedCopies(replaced.account,'planter'),1);
+ assert.equal(arrangeHousing(replaced.account,{...fresh,
+  expectedRevision:replaced.account.workshop.revision,to:{area:'yard',slot:'front-right'}},at).ok,false);
+});

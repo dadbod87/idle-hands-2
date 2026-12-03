@@ -140,10 +140,10 @@ export class TownUI {
   this.housingView.yard=true;
   this.housingView.browse=false;
   this.housingView.review=false;
-  this.housingView.yardMove=undefined;
+  this.housingView.yardSelection=undefined;
   this.showHousing();
   const target=this.host.body.querySelector<HTMLElement>('[data-yard-prop="'+CSS.escape(prop)+'"],[data-housing-plan]');
-  const fallback=this.host.body.querySelector<HTMLElement>('[data-yard-heading]');
+  const fallback=this.host.body.querySelector<HTMLElement>('[data-yard-replace]')??this.host.body.querySelector<HTMLElement>('[data-yard-heading]');
   const focus=target??fallback;
   focus?.focus({preventScroll:true});
   if(focus)this.revealHomeFocus(focus);

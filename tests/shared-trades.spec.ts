@@ -617,6 +617,7 @@ test('The Market shirt goes from a ready sewing order to a saved visible layer',
   await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
   await owner.getByRole('combobox',{name:'Shirt color',exact:true}).selectOption('moss');
   await expect(owner.getByText('Moss · Preview')).toBeVisible();
+  await expect(own('Save shirt color')).toBeInViewport();
   const personal=()=>owner.evaluate(()=>(window as any).__pilot.town().tailoring.shirt);
   expect((await personal()).dye).toBeUndefined();
   await owner.screenshot({path:info.outputPath('phone-market-shirt-dye.png')});

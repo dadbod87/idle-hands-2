@@ -120,7 +120,10 @@ export function finishHousingBuild(input:HousingAccount,now:number,occupants:rea
 }
 export type AllocationSlot={area:'rental'|'indoor'|'yard';slot:string};
 const allocationSlotSchema=z.object({area:z.enum(['rental','indoor','yard']),slot:z.string().max(32)}).strict();
-export const arrangeHousingSchema=z.object({version:z.literal(1),catalogVersion:z.literal(HOUSING_CATALOG_VERSION),expectedRevision:count,action:z.enum(['place','remove']),to:allocationSlotSchema,prop:z.enum(PROP_IDS).optional(),from:allocationSlotSchema.optional()}).strict();
+export const arrangeHousingSchema=z.object({version:z.literal(1),catalogVersion:z.literal(HOUSING_CATALOG_VERSION),expectedRevision:count,action:z.enum(['place','remove','replace']),to:allocationSlotSchema,prop:z.enum(PROP_IDS).optional(),from:allocationSlotSchema.optional(),
+ replacing:z.enum(YARD_PROPS).optional()}).strict().refine(request=>request.action==='replace'
+  ?request.to.area==='yard'&&request.replacing!==undefined&&request.from===undefined
+  :request.replacing===undefined);
 function getMap(a:HousingAccount,s:AllocationSlot):Record<string,PropId|null>{
  if(s.area==='rental'&&PLACEMENT_SLOTS.some(p=>p.id===s.slot))return a.workshop.placements;
  if(!a.home)throw Error('Earn a home before using its nooks or yard.');
@@ -133,8 +136,8 @@ export function allocatedCopies(a:HousingAccount,p:PropId){return Object.values(
 export function arrangeHousing(input:HousingAccount,raw:unknown,now:number):HousingOutcome{
  const a=housingAccountSchema.parse(input),r=arrangeHousingSchema.parse(raw);
  if(!clockValid(a,now)||r.expectedRevision!==a.workshop.revision||a.workshop.revision>=1_000_000)return refusal(input,'Your belongings changed. Review them before arranging again.');
- const next=structuredClone(a);let message:string;
- if(r.action==='place'&&next.workshop.stats.placed>=1_000_000)return refusal(input,'The placement counter is full. Nothing was moved.');
+ const next=structuredClone(a),bagReturns:Array<{slot:YardSlot;prop:PropId}>=[];let message:string;
+ if(r.action!=='remove'&&next.workshop.stats.placed>=1_000_000)return refusal(input,'The placement counter is full. Nothing was moved.');
  try{
   const to=getMap(next,r.to);
   if(r.action==='remove'){
@@ -142,13 +145,18 @@ export function arrangeHousing(input:HousingAccount,raw:unknown,now:number):Hous
    to[r.to.slot]=null;message='Returned to your bag. Nothing spent.';
   }else{
    if(r.prop===TRELLIS_ID&&r.to.area!=='yard')return refusal(input,YARD_ONLY_TRELLIS);
-   if(!r.prop||to[r.to.slot]||r.to.area==='yard'&&!isYardProp(r.prop))return refusal(input,'Choose an empty position and an appropriate owned furnishing.');
+   if(!r.prop||r.to.area==='yard'&&!isYardProp(r.prop))return refusal(input,'Choose an appropriate owned furnishing.');
+   const occupied=to[r.to.slot];
+   if(r.action==='replace'){
+    if(!occupied||occupied!==r.replacing||r.prop===occupied)return refusal(input,'That yard spot changed. Review what is there before replacing it.');
+    bagReturns.push({slot:r.to.slot as YardSlot,prop:occupied});
+   }else if(occupied)return refusal(input,'Choose an empty position and an appropriate owned furnishing.');
    if(r.from){const from=getMap(next,r.from);if(from[r.from.slot]!==r.prop)return refusal(input,'That item is no longer there.');from[r.from.slot]=null;}
    else if(allocatedCopies(a,r.prop)>=(a.workshop.owned[r.prop]??0))return refusal(input,'All owned copies are already placed. Move one or return it to the bag.');
-   to[r.to.slot]=r.prop;next.workshop.stats.placed++;if(r.prop==='planter'&&next.workshop.stats.plantersCrafted>0&&(r.to.area==='rental'||r.to.area==='yard'))next.workshop.stats.planterPlacedAfterCraft=true;message='Placed. No materials spent.';
+   to[r.to.slot]=r.prop;next.workshop.stats.placed++;if(r.prop==='planter'&&next.workshop.stats.plantersCrafted>0&&(r.to.area==='rental'||r.to.area==='yard'))next.workshop.stats.planterPlacedAfterCraft=true;message=r.action==='replace'?'Yard item replaced. The previous furnishing is in your Bag.':'Placed. No materials spent.';
   }
  }catch(e){return refusal(input,(e as Error).message);}
- const result=revised(next,now,message);return{ok:true,account:housingAccountSchema.parse(result),message,bagReturns:[]};
+ const result=revised(next,now,message);return{ok:true,account:housingAccountSchema.parse(result),message,bagReturns};
 }
 /** Public appearance only. Never spread a private workshop/quote/build receipt. */
 export function publicHousing(a:HousingAccount,now:number,appearance:{pennantOwned:boolean}={pennantOwned:false}){

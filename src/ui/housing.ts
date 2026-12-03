@@ -6,8 +6,8 @@ import{addressForPlot}from'../game/neighborhood.ts';
 import type{TownClient,TownCommand}from'./town-client.ts';
 import{duration}from'./workshop.ts';
 import{housingPlanPreview}from'./housing-plan-preview.ts';
-type YardMove={plotId:string;slot:YardSlot;prop:PropId;revision:number};
-export type HousingViewState={target:string;review:boolean;yard:boolean;browse:boolean;yardMove?:YardMove};
+type YardSelection={mode:'move'|'replace';plotId:string;slot:YardSlot;prop:PropId;revision:number};
+export type HousingViewState={target:string;review:boolean;yard:boolean;browse:boolean;yardSelection?:YardSelection};
 const spotName=(slot:YardSlot)=>slot.replaceAll('-',' ');
 export function housingPanel(body:HTMLElement,client:TownClient,view:HousingViewState,act:(c:TownCommand)=>void,repaint:()=>void,enter:(id:string)=>void){
  const ticks:Array<()=>void>=[];const s=client.snapshot!,h=s.housing!,own=s.plot,build=h.build as HousingBuild|null,q=h.quote as HousingQuote|null;
@@ -17,7 +17,7 @@ export function housingPanel(body:HTMLElement,client:TownClient,view:HousingView
  if(build){
   const name=contractPlan(build.target).name,ready=client.serverNow()>=build.readyAt;const clock=p(ready?'Ready whenever you are. No attendance window.':'Ready in '+duration(build.readyAt-client.serverNow())+'. Your current home and belongings stay usable.');body.append(p('Builders · '+name),clock);
   const finish=button(ready?'Finish home & make it yours':'The crew is still working',()=>{view.yard=true;view.browse=false;act({kind:'housing-finish'});});finish.dataset.housingFinish='';finish.disabled=!ready;ticks.push(()=>{const ready=client.serverNow()>=build.readyAt;clock.textContent=ready?'Ready whenever you are. No attendance window.':'Ready in '+duration(build.readyAt-client.serverNow())+'. Your current home and belongings stay usable.';finish.disabled=!ready;finish.textContent=ready?'Finish home & make it yours':'The crew is still working';});body.append(finish,p('While they work: tend your allotment, make something at the workshop, serve at the café or visit a neighbor. The builders have their own clock.'));
- }else if(!view.browse&&own){body.append(button('Arrange your yard',()=>{view.yard=true;repaint();}),button('Browse other home plans',()=>{view.browse=true;view.yard=false;view.yardMove=undefined;repaint();}));}
+ }else if(!view.browse&&own){body.append(button('Arrange your yard',()=>{view.yard=true;repaint();}),button('Browse other home plans',()=>{view.browse=true;view.yard=false;view.yardSelection=undefined;repaint();}));}
  if(!build&&(view.browse||!own)){
   body.append(p('Expanded homes currently share an eight-nook interior. Choose the exterior and yard you like.'));const choose=document.createElement('div');choose.className='housing-plan-grid';
   for(const plan of HOUSING_V1_PLANS.filter(p=>p.tier>=(own?.level??1))){const b=button('',()=>{
@@ -56,17 +56,21 @@ export function housingPanel(body:HTMLElement,client:TownClient,view:HousingView
   body.append(heading,p('Place an item from your Bag, or move one to an empty spot. Arranging is free.'));
   const anchors=yardAnchors(own.planId??'legacy-'+(own.level===2?'home-expanded-exterior':'home-starter-exterior'));
   const empty=anchors.filter(({slot})=>!own.yard?.[slot]);
-  if(!empty.length)body.append(p('Every spot is occupied. Return an item to your Bag to open a spot.'));
+  const placeable=YARD_PROPS.map(prop=>({
+   prop,count:(s.workshop.owned[prop]??0)-homeAllocation(own,prop)-Object.values(s.workshop.placements).filter(value=>value===prop).length,
+  })).filter(item=>item.count>0);
+  if(!empty.length)body.append(p('Every spot is occupied. Replace a furnishing from your Bag, or put one away.'));
   const revision=s.workshop.revision;
-  let move=view.yardMove;
-  if(move&&(move.plotId!==own.id||move.revision!==revision||own.yard?.[move.slot]!==move.prop||!empty.length)){
-   view.yardMove=move=undefined;
+  let selection=view.yardSelection;
+  if(selection&&(selection.plotId!==own.id||selection.revision!==revision||own.yard?.[selection.slot]!==selection.prop||
+    selection.mode==='move'&&!empty.length)){
+   view.yardSelection=selection=undefined;
    const stale=p('Your yard or Bag changed. Choose the item again.');
    stale.setAttribute('role','status');
    body.append(stale);
   }
-  const setMove=(selection:YardMove|undefined,focusKey:string)=>{
-   view.yardMove=selection;
+  const setSelection=(next:YardSelection|undefined,focusKey:string)=>{
+   view.yardSelection=next;
    repaint();
    body.querySelector<HTMLElement>('[data-town-focus="'+focusKey+'"]')?.focus();
   };
@@ -75,44 +79,58 @@ export function housingPanel(body:HTMLElement,client:TownClient,view:HousingView
    const row=document.createElement('section');
    row.className='housing-yard-row';
    row.append(p(spotName(slot)+' · '+(placed?PROPS[placed].name:'empty')));
-   if(move?.slot===slot){
-    const selection=move;
+   const options=placeable.filter(entry=>entry.prop!==placed);
+   if(selection?.slot===slot){
+    const selected=selection;
     const chooser=document.createElement('div');
     chooser.className='housing-yard-move';
-    chooser.dataset.yardMoveChoices='';
-    const prompt=p('Move '+PROPS[selection.prop].name+' to an empty spot.');
-    prompt.dataset.townFocus='yard-move-choices';
+    const moving=selected.mode==='move';
+    if(moving)chooser.dataset.yardMoveChoices='';
+    else chooser.dataset.yardReplaceChoices='';
+    const prompt=p(moving?'Move '+PROPS[selected.prop].name+' to an empty spot.':
+     'Choose a furnishing from your Bag. '+PROPS[selected.prop].name+' will go back into the Bag.');
+    prompt.dataset.townFocus='yard-choices';
     prompt.tabIndex=-1;
     chooser.append(prompt);
-    for(const destination of empty){
+    if(moving)for(const destination of empty){
      const place=button('Move to '+spotName(destination.slot),()=>{
-      view.yardMove=undefined;
-      act({kind:'housing-arrange',arrangement:{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:selection.revision,action:'place',from:{area:'yard',slot},to:{area:'yard',slot:destination.slot},prop:selection.prop}});
+      view.yardSelection=undefined;
+      act({kind:'housing-arrange',arrangement:{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:selected.revision,action:'place',from:{area:'yard',slot},to:{area:'yard',slot:destination.slot},prop:selected.prop}});
      });
      place.dataset.townFocus='yard-move-'+destination.slot;
      chooser.append(place);
     }
-    chooser.append(button('Cancel move',()=>setMove(undefined,'yard-move-'+slot)));
+    else for(const {prop} of options){
+     const replace=button('Place '+PROPS[prop].name+' here',()=>{
+      view.yardSelection=undefined;
+      act({kind:'housing-arrange',arrangement:{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:selected.revision,action:'replace',replacing:selected.prop,to:{area:'yard',slot},prop}});
+     });
+     replace.dataset.townFocus='yard-replace-'+slot;
+     chooser.append(replace);
+    }
+    chooser.append(button(moving?'Cancel move':'Cancel replacement',()=>setSelection(undefined,'yard-'+selected.mode+'-'+slot)));
     row.append(chooser);
    }else if(placed){
     if(empty.length){
-     const moveButton=button('Move '+PROPS[placed].name,()=>setMove({plotId:own.id,slot,prop:placed,revision},'yard-move-choices'));
+     const moveButton=button('Move '+PROPS[placed].name,()=>setSelection({mode:'move',plotId:own.id,slot,prop:placed,revision},'yard-choices'));
      moveButton.dataset.townFocus='yard-move-'+slot;
      moveButton.dataset.yardMove=slot;
      moveButton.setAttribute('aria-label','Move '+PROPS[placed].name+' from '+spotName(slot));
      row.append(moveButton);
     }
-    row.append(button('Return '+PROPS[placed].name+' to Bag',()=>act({kind:'housing-arrange',arrangement:{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:revision,action:'remove',to:{area:'yard',slot}}})));
-   }else if(!move){
-    for(const prop of YARD_PROPS){
-     const used=homeAllocation(own,prop)+Object.values(s.workshop.placements).filter(v=>v===prop).length;
-     const available=(s.workshop.owned[prop]??0)-used;
-     if(available<=0)continue;
-     const place=button('Place '+PROPS[prop].name+' · '+available+' available',()=>act({kind:'housing-arrange',arrangement:{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:revision,action:'place',to:{area:'yard',slot},prop}}));
-     place.dataset.yardSlot=slot;
-     place.dataset.yardProp=prop;
-     row.append(place);
+    if(options.length){
+     const replaceButton=button('Replace from Bag',()=>setSelection({mode:'replace',plotId:own.id,slot,prop:placed,revision},'yard-choices'));
+     replaceButton.dataset.townFocus='yard-replace-'+slot;
+     replaceButton.dataset.yardReplace=slot;
+     replaceButton.setAttribute('aria-label','Replace '+PROPS[placed].name+' at '+spotName(slot)+' from Bag');
+     row.append(replaceButton);
     }
+    row.append(button('Return '+PROPS[placed].name+' to Bag',()=>act({kind:'housing-arrange',arrangement:{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:revision,action:'remove',to:{area:'yard',slot}}})));
+   }else if(!selection)for(const {prop,count} of placeable){
+    const place=button('Place '+PROPS[prop].name+' · '+count+' available',()=>act({kind:'housing-arrange',arrangement:{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:revision,action:'place',to:{area:'yard',slot},prop}}));
+    place.dataset.yardSlot=slot;
+    place.dataset.yardProp=prop;
+    row.append(place);
    }
    body.append(row);
   }

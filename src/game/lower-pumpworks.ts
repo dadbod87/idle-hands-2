@@ -24,6 +24,7 @@ const lowerProgressFields=z.object({
   mana:z.number().int().min(0).max(MAX_FIELD_MANA).optional(),
   wardReceipt:z.object({id:z.uuid(),encounter:z.uuid(),turn:z.number().int().positive().max(1_000_000)}).strict().optional(),
   miteCleared:z.boolean(),
+  miteKeyClaim:claimId.optional(),
   toolClaim:claimId,
   liftOpen:z.boolean(),
   crawlerCleared:z.boolean().default(false),
@@ -45,8 +46,8 @@ const lowerProgressFields=z.object({
   }).strict().optional(),
 }).strict();
 const coherentClaims=(progress:z.infer<typeof lowerProgressFields>)=>{
-  const claims=[progress.toolClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id,progress.orchardSnackReceipt?.id,progress.rematchSalvage?.lastClaim?.id].filter(Boolean);
-  return (!progress.collectorClaim||progress.collectorCleared)&&(!progress.archiveClaim||progress.crawlerCleared)
+  const claims=[progress.toolClaim,progress.miteKeyClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id,progress.orchardSnackReceipt?.id,progress.rematchSalvage?.lastClaim?.id].filter(Boolean);
+  return (!progress.collectorClaim||progress.collectorCleared)&&(!progress.archiveClaim||progress.crawlerCleared)&&(!progress.miteKeyClaim||progress.miteCleared)
     &&(!progress.collectorDial||!!progress.collectorClaim)
     &&(!progress.rematchSalvage||!!progress.collectorClaim&&(progress.rematchSalvage.ready||!!progress.rematchSalvage.lastClaim))
     &&new Set(claims).size===claims.length;
@@ -70,6 +71,8 @@ export const freshLowerProgress=():LowerProgress=>({
 export const LOWER_LOOT={
   'tool-chest':{field:'toolClaim',room:LOWER_ROOMS[0],stop:'depths-tool-chest',name:'Stores chest',
     stock:{scrap:2,timber:0,supplies:0},reward:'2 Scrap',guard:null},
+  'mite-cache':{field:'miteKeyClaim',room:LOWER_ROOMS[0],stop:'depths-mite-cache',name:'Mite cache',
+    stock:{scrap:0,timber:0,supplies:0},reward:'Filter Mite’s Spare Key',guard:'miteCleared'},
   'archive-chest':{field:'archiveClaim',room:LOWER_ROOMS[0],stop:'depths-archive-chest',name:'Archive chest',
     stock:{scrap:0,timber:0,supplies:1},reward:'1 Supplies and the Archive Waterline Chart',guard:'crawlerCleared'},
   'kiln-chest':{field:'kilnClaim',room:LOWER_ROOMS[1],stop:'depths-kiln-chest',name:'Kiln chest',
@@ -107,7 +110,7 @@ const COLLECTOR_HEALTH=LOWER_ENEMIES.collector.health;
 
 const frameBase={id:z.uuid()};
 export const lowerInputSchema=z.discriminatedUnion('kind',[
-  z.object({...frameBase,kind:z.enum(['tool-chest','archive-chest','kiln-chest','collector-reward'])}).strict(),
+  z.object({...frameBase,kind:z.enum(['tool-chest','mite-cache','archive-chest','kiln-chest','collector-reward'])}).strict(),
   z.object({...frameBase,kind:z.literal('rest')}).strict(),
   z.object({...frameBase,kind:z.literal('reload-repeater'),expectedPlayerId:z.string().min(1).max(32)}).strict(),
   z.object({...frameBase,kind:z.literal('ring-collector-bell'),token:z.uuid()}).strict(),

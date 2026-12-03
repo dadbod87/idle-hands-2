@@ -212,6 +212,7 @@ export class TownUI {
   if(snapshot.collectorGaugeOwned&&current!=='collector-gauge')choices.push('collector-gauge');
   if(snapshot.collectorDial?.status==='owned'&&current!=='collector-dial')choices.push('collector-dial');
   if(snapshot.archiveChartOwned&&current!=='archive-chart')choices.push('archive-chart');
+  if(snapshot.filterMiteKeyOwned&&current!=='filter-mite-key')choices.push('filter-mite-key');
   if(ownsFirstPressing(snapshot.quest.awarded)&&current!=='cider-print')choices.push('cider-print');
   if(ownsNoticeHanging(snapshot.tailoring)&&current!=='notice-hanging')choices.push('notice-hanging');
   if(completePondWatch(snapshot.pondWatch)&&current!=='pond-print')choices.push('pond-print');
@@ -470,11 +471,11 @@ export class TownUI {
   const dialog=this.host.body.closest('dialog');
   if(dialog)dialog.scrollTop=scroll;
  }
- previewOwnKeepsake(item:'collector-gauge'|'archive-chart'|'collector-dial'|'pond-print'|'briar-print'){
+ previewOwnKeepsake(item:'collector-gauge'|'archive-chart'|'collector-dial'|'pond-print'|'briar-print'|'filter-mite-key'){
   const snapshot=this.client.snapshot,plot=snapshot?.plot;
   if(!snapshot||!plot||plot.ownerId!==snapshot.playerId||snapshot.homeKeepsakes!==true||
      !snapshot.position.room.startsWith('home')||snapshot.position.homePlotId!==plot.id)return;
-  const earned=item==='collector-gauge'?snapshot.collectorGaugeOwned:
+  const earned=item==='filter-mite-key'?snapshot.filterMiteKeyOwned:item==='collector-gauge'?snapshot.collectorGaugeOwned:
    item==='collector-dial'?snapshot.collectorDial?.status==='owned':item==='pond-print'?completePondWatch(snapshot.pondWatch):
    item==='briar-print'?ownsBriarPrint(snapshot.quest.awarded):snapshot.archiveChartOwned;
   if(earned)this.showPlots(plot.id,item);

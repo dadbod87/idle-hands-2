@@ -5,6 +5,11 @@
   "provenance": "licenses/asset-provenance.json",
   "assets": [
     {
+      "id": "filter-mite-key",
+      "path": "art/pumpworks/filter-mite-key.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "home-river-reed-runner-world",
       "path": "art/homes/home-river-reed-runner-world.svg",
       "kind": "original-svg"

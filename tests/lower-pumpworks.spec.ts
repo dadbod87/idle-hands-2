@@ -237,6 +237,23 @@ for(const device of [
       await expect.poll(()=>chestReward(page)).toEqual({kind:null,visible:false});
       await act('Places');
       await expect(stores).toHaveAccessibleDescription('Collected');
+      const cache=routes.getByRole('button',{name:'Walk to Mite cache',exact:true});
+      await expect(cache).toHaveAccessibleDescription('Ready to open');
+      if(device.touch)await cache.tap();else await cache.press('Enter');
+      await expect.poll(async()=>(await read(page))?.nearby,{timeout:18000}).toBe('depths-mite-cache');
+      await expect.poll(()=>chestLabels(page)).toContainEqual(expect.objectContaining({text:'Mite cache',appearance:'closed'}));
+      await screenshot('mite-cache-ready');
+      await act('Open Mite cache');
+      await expect.poll(async()=>(await view(page))?.progress.miteKeyClaim).toEqual(expect.any(String));
+      await expect(button('Mite cache collected')).toBeDisabled();
+      await act('Journal');
+      const trophy=page.locator('[data-filter-mite-keepsake]');
+      await expect(trophy).toContainText('Filter Mite’s Spare Key');
+      await expect(trophy.locator('img')).toHaveJSProperty('naturalWidth',160);
+      await trophy.scrollIntoViewIfNeeded();
+      await screenshot('mite-key-journal');
+      await page.reload();
+      await expect.poll(async()=>(await view(page))?.progress.miteKeyClaim,{timeout:15000}).toEqual(expect.any(String));
       expect(errors).toEqual([]);
     }finally{await context.close();}
   });

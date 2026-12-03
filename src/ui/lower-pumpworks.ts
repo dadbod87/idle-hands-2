@@ -30,7 +30,7 @@ function quietGuidance(view:LowerView,area:string|null){
         (progress.mana??view.maxMana??0)<(view.maxMana??0))return 'Rest at the lamplit bench';
       return 'Follow the marked stairs trail';
     case 'Valve gallery':
-      return progress.miteCleared?'Filter mite down':'Watch for the filter mite';
+      return progress.miteCleared?(progress.miteKeyClaim?'Filter mite down':'Check the Mite cache'):'Watch for the filter mite';
     case 'Stores':
       if(!progress.toolClaim)return 'Stores chest · optional salvage';
       break;

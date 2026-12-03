@@ -477,16 +477,18 @@ export class LowerWorksOuting {
     if(position.room!==loot.room||distance(position.position,chest.point)>1.4||!clearSegment(loot.room,position.position,chest.point,world))
       return reply(false,'Walk to the chest before opening it.');
     if(loot.guard&&!outing.progress[loot.guard])
-      return reply(false,kind==='collector-reward'?'The Collector is guarding that chest.':'The valve crawler is guarding that chest.');
+      return reply(false,kind==='collector-reward'?'The Collector is guarding that chest.':
+        kind==='mite-cache'?'Clear the Filter mite before checking its cache.':'The valve crawler is guarding that chest.');
     if(outing.enemy)return reply(false,'Step away from the fight before opening the chest.');
     const next=await this.store.advance(playerId,outing.progress,{[field]:id},{claim:{kind,at:now}});
     if(!next){
       const slots=Object.values(loot.stock).reduce<number>((total,each)=>total+each,0);
+      if(kind==='mite-cache')return reply(false,'The key will wait until the town can save your collection.');
       return reply(false,kind==='tool-chest'?'Make room for 2 Scrap in your Bag. The chest will wait.':
         'Free '+slots+' material spaces in your Bag. The chest will wait.');
     }
     outing.progress=next.progress;
-    const message=kind==='tool-chest'?'Stores chest opened · 2 Scrap added to Bag.':loot.name+' opened · '+loot.reward+' collected.';
+    const message=kind==='mite-cache'?'Filter Mite’s Spare Key added to your Journal.':kind==='tool-chest'?'Stores chest opened · 2 Scrap added to Bag.':loot.name+' opened · '+loot.reward+' collected.';
     const learned=kind==='collector-reward'?' Plate pattern learned. Training point earned. Open your Journal for Training.':
       kind==='archive-chest'?' Repeater pattern learned.':'';
     return reply(true,message+learned,{stockChanged:true});

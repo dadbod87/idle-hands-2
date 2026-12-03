@@ -4,7 +4,7 @@ import type {Point, Stop} from '../game/world.ts';
 import './lower-pumpworks-map.css';
 
 const routeOrder={
-  'pumpworks-depths':['depths-stairs-down','depths-bench','depths-exit',LIFT_TOP_ID,'depths-tool-chest','depths-gallery','depths-archive','depths-archive-chest'],
+  'pumpworks-depths':['depths-stairs-down','depths-bench','depths-exit',LIFT_TOP_ID,'depths-tool-chest','depths-gallery','depths-mite-cache','depths-archive','depths-archive-chest'],
   'pumpworks-sluice':['depths-stairs-up',LIFT_BOTTOM_ID,'depths-kiln-chest','depths-spillway',COLLECTOR_SALVAGE_TRAY.id,COLLECTOR_BELL.id,'depths-collector-chest'],
 } satisfies Record<LowerRoom,readonly string[]>;
 const floorInk={safe:'#d7bc7c',work:'#aaa274',water:'#72978b',danger:'#b57d62'};
@@ -108,7 +108,7 @@ export function lowerPumpworksMap(
       else if(stop.id===COLLECTOR_BELL.id)status=next?.collectorClaim?'Optional rematch':'Unlocks after your trophy';
       else if(stop.id===COLLECTOR_SALVAGE_TRAY.id)status=next?.rematchSalvage?.ready?'1 Scrap ready':next?.collectorClaim?'Earned in rematches':'Unlocks after your trophy';
       else if(award)status=!next?'Checking chest…':next[award.field]?'Collected':award.guard&&!next[award.guard]?
-        (award.guard==='crawlerCleared'?'Guarded by the valve crawler':'Guarded by the Collector'):award.guard?'Ready to open':'Optional salvage';
+        (award.guard==='miteCleared'?'Guarded by the Filter mite':award.guard==='crawlerCleared'?'Guarded by the valve crawler':'Guarded by the Collector'):award.guard?'Ready to open':'Optional salvage';
       else if(stop.id==='depths-gallery'&&next&&!next.miteCleared)status='Filter mite territory';
       if(detail.textContent!==status){
         detail.textContent=status;

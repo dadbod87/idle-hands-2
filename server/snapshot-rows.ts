@@ -31,6 +31,7 @@ export type SnapshotRows={
  awards:Array<{quest_id:string}>;
  collector_gauge_owned:boolean;
  archive_chart_owned:boolean;
+ filter_mite_key_owned:boolean;
  collector_dial:unknown;
  valley_court:unknown;
  home_guestbook:unknown;
@@ -98,6 +99,8 @@ const query = `select /* coherent-town-snapshot */
              and d.progress->>'collectorClaim' is not null
              and (d.progress->'collectorDial'->'recovery'->>'request' is not null
                or d.progress->'collectorDial'->'wins'->(-1)->>'outcome'='drop'))
+         when 'filter-mite-key' then exists(
+           select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id and d.progress->>'miteKeyClaim' is not null)
          when 'archive-chart' then exists(
            select 1 from ih2.lower_pumpworks_outings d where d.player_id=p.owner_id and d.progress->>'archiveClaim' is not null)
          else false end
@@ -121,6 +124,7 @@ const query = `select /* coherent-town-snapshot */
  ) v),'[]'::jsonb) as awards,
  (expedition.progress->>'collectorClaim') is not null as collector_gauge_owned,
  (expedition.progress->>'archiveClaim') is not null as archive_chart_owned,
+ (expedition.progress->>'miteKeyClaim') is not null as filter_mite_key_owned,
  expedition.progress->'collectorDial' as collector_dial,
  case when resident.position->>'room'='hidden-valley' then (
    select jsonb_build_object('credits',v.credits,'startedAt',v.started_at,'readyAt',v.ready_at)

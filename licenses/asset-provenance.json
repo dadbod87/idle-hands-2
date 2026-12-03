@@ -3,6 +3,16 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "filter-mite-key",
+      "path": "public/art/pumpworks/filter-mite-key.svg",
+      "sha256": "486ec470ddddafd87fc918feb197a9cd1f2cb37fec780f3340191225b8de51f5",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "Original vector artwork",
+      "date": "2026-12-03",
+      "modifications": "Hand-authored wall illustration of a crooked brass key on a felt mount."
+    },
+    {
       "id": "home-river-reed-runner-world",
       "path": "public/art/homes/home-river-reed-runner-world.svg",
       "sha256": "341fc1d97fcb83eab01b288f27444eecc334aac516ee38f9b5fb42cb250a3cac",
@@ -120,7 +130,7 @@
       "license": "project-original",
       "source": "Original vector artwork",
       "date": "2026-11-25",
-      "modifications": "New brass dial and wood plaque for the Collector’s first-clear keepsake."
+      "modifications": "New brass dial and wood plaque for the Collector\u2019s first-clear keepsake."
     },
     {
       "id": "pumpworks-riveted-vest-brass",
@@ -3140,7 +3150,7 @@
       "license": "project-original",
       "source": "public/art/pumpworks/stormglass-caster.svg",
       "date": "2026-12-03",
-      "modifications": "Original quartz and copper staff from the project’s defensive magic study."
+      "modifications": "Original quartz and copper staff from the project\u2019s defensive magic study."
     },
     {
       "id": "hedgerow-repeater",
@@ -3150,7 +3160,7 @@
       "license": "project-original",
       "source": "public/art/pumpworks/hedgerow-repeater.svg",
       "date": "2026-12-03",
-      "modifications": "Original from the project’s three-shot field drill with explicit raster dimensions."
+      "modifications": "Original from the project\u2019s three-shot field drill with explicit raster dimensions."
     },
     {
       "id": "ditch-keeper-pike",

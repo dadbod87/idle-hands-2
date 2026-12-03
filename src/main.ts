@@ -24,6 +24,7 @@ import {showValleyCourt} from './ui/valley-court.ts';
 import {trainingHealth} from './game/adventurer-attributes.ts';
 import {mountFieldTraining} from './ui/field-training.ts';
 import {armorCondition} from './game/armor-condition.ts';
+import {FILTER_MITE_KEY} from './game/filter-mite-key.ts';
 import {collectorSalvageRemaining, LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
 import {isFieldRoute, isLowerRoom, lowerAreaAt, lowerTransitionLabel, COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LIFT_BOTTOM_ID, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
 import {setupDepths} from './ui/lower-pumpworks.ts';
@@ -1184,6 +1185,7 @@ const workshop=new WorkshopUI({benchAccess:town?{
  for(const {id,owned,item,marker,note} of [
   {id:'collector-gauge',owned:awardOwner?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},
   {id:'archive-chart',owned:awardOwner?.archiveChartOwned,item:ARCHIVE_CHART,marker:'archiveKeepsake',note:'Recovered from the Flooded Archive.'},
+  {id:'filter-mite-key',owned:awardOwner?.filterMiteKeyOwned,item:FILTER_MITE_KEY,marker:'filterMiteKeepsake',note:'Found in the Valve gallery.'},
  ] as const){
   if(!owned)continue;
   const reward=document.createElement('section');

@@ -45,6 +45,7 @@ export const DUNGEON:Record<Floor,Level>={
   {id:'exit',name:'Willow meadow',point:{x:6,y:28},kind:'door'},
   {id:'lift-top',name:'Freight lift',point:{x:14,y:28},kind:'door'},
   {id:'mite',name:'Filter mite',point:{x:18,y:8},kind:'foe'},
+  {id:'mite-cache',name:'Mite cache',point:{x:22.5,y:6.5},kind:'chest'},
   {id:'store-chest',name:'Tool chest',point:{x:33,y:28},kind:'chest'},
   {id:'crawler',name:'Valve crawler',point:{x:49.1,y:24.1},kind:'foe'},
   {id:'archive-chest',name:'Archive chest',point:{x:50.3,y:27},kind:'chest'},
@@ -123,6 +124,9 @@ export const LOWER_WORLDS: Record<LowerRoom, World> = {
     landmark(upper, 'lift-top', {
       id: LIFT_TOP_ID, transition: lower, arrival: {x:9.55,y:27.5},
       text: 'A return lift with a latch on the lower level.',
+    }),
+    landmark(upper, 'mite-cache', {
+      id:'depths-mite-cache',text:'A tiny key wedged into the old filter drawer.',
     }),
     landmark(upper, 'store-chest', {
       id: 'depths-tool-chest', name: 'Stores chest', text: 'The Stores chest. Its inventory has been filed under miscellaneous.',

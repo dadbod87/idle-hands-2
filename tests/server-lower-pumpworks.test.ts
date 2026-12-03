@@ -199,6 +199,20 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     }),/dungeon progress changed/);
     assert.deepEqual((await fieldStore.read(hazel)).state,learned);
 
+    const keyCache=portal(upper,'depths-mite-cache');
+    const keyClaim:LowerInput={kind:'mite-cache',id:randomUUID()};
+    assert.match((await act(hazel,keyClaim)).message,/Walk to the chest/);
+    assert.equal((await store.snapshot(hazel)).filterMiteKeyOwned,undefined);
+    await walk(hazel,keyCache.point);
+    const inventoryBeforeKey=(await store.snapshot(hazel)).workshop.inventory;
+    const keyReplies=await Promise.all([act(hazel,keyClaim),act(hazel,keyClaim)]);
+    assert.ok(keyReplies.every(reply=>reply.ok));
+    assert.equal(keyReplies.filter(reply=>reply.replayed).length,1);
+    assert.equal((await act(hazel,{...keyClaim,id:randomUUID()})).ok,false);
+    assert.equal((await store.snapshot(hazel)).filterMiteKeyOwned,true);
+    assert.equal((await store.snapshot(birch)).filterMiteKeyOwned,undefined);
+    assert.deepEqual((await store.snapshot(hazel)).workshop.inventory,inventoryBeforeKey);
+
     const chest=portal(upper,'depths-tool-chest');
     await walk(hazel,chest.point);
     const replyId=claim();

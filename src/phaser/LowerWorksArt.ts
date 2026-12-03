@@ -97,7 +97,7 @@ export class LowerWorksArt {
         const name=marker.id==='exit'?'Upper Pumpworks':marker.name;
         this.label(x,y+19,name);
       }
-      const claim=marker.id==='store-chest'?'tool-chest':marker.id==='collector-chest'?'collector-reward':
+      const claim=marker.id==='store-chest'?'tool-chest':marker.id==='mite-cache'?'mite-cache':marker.id==='collector-chest'?'collector-reward':
         marker.id==='kiln-chest'||marker.id==='archive-chest'?marker.id:null;
       if(claim)this.chests.push({
         kind:claim,point:marker.point,ink:scene.add.graphics(),label:this.label(x,y+17,LOWER_LOOT[claim].name).setVisible(false),
@@ -323,6 +323,17 @@ export class LowerWorksArt {
       const edge=x-width/2;
       const ink=chest.ink.clear().setDepth(y);
       ink.fillStyle(outline,.26).fillEllipse(x,y+3,width+16,13);
+      if(chest.kind==='mite-cache'){
+        hardware(ink,x-15,y-20,30,17,0x728373);
+        ink.fillStyle(0x434e40,1).fillRoundedRect(x-12,y-18,24,9,3);
+        ink.lineStyle(1,0xa5a588,1).lineBetween(x-12,y-7,x+12,y-7);
+        if(appearance==='locked')ink.fillStyle(0x343b31,1).fillRect(x-3,y-14,6,8);
+        if(appearance==='closed'){
+          ink.lineStyle(3,0xefce86,1).strokeCircle(x-4,y-13,4).lineBetween(x,y-11,x+9,y-7);
+          ink.lineBetween(x+6,y-8,x+8,y-12);
+        }
+        continue;
+      }
       if(appearance==='open'){
         // The raised lid, visible interior and lowered front make the empty shape distinct.
         hardware(ink,edge+2,y-45,width-4,19,wood);

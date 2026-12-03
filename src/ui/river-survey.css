@@ -4,6 +4,7 @@
  margin-block: .55rem .8rem;
 }
 #panel-body .river-survey :is(h3,p,ul) { margin: 0; }
+#panel .river-survey [hidden] { display: none; }
 .river-survey-sketch {
  position: relative;
  height: 72px;

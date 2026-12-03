@@ -30,6 +30,26 @@ function projectedTileWidth(page:Page){
     return pilot.screenPoint(1,0).x-pilot.screenPoint(0,0).x;
   });
 }
+async function storesThreshold(page:Page){
+ const coordinates=[{x:31.35,y:29.31},{x:31.35,y:29.57},{x:31.35,y:30.03}];
+ const points=await page.evaluate(coords=>{
+  const pilot=(window as Window&{__pilot?:Pilot}).__pilot!;
+  return coords.map(({x,y})=>pilot.screenPoint(x,y));
+ },coordinates);
+ const box=(await page.locator('canvas').boundingBox())!;
+ const top=Math.round(box.y+points[0]!.y)-1;
+ const clip={x:Math.round(box.x+points[0]!.x)-2,y:top,width:5,height:Math.ceil(points[2]!.y-points[0]!.y)+4};
+ expect(clip.x).toBeGreaterThan(box.x);
+ expect(clip.y+clip.height).toBeLessThan(box.y+box.height);
+ const png=await page.screenshot({clip,scale:'css'});
+ return page.evaluate(async ({data,rows})=>{
+  const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+  const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+  const layer=canvas.getContext('2d')!;
+  layer.drawImage(image,0,0);
+  return rows.map(y=>[...layer.getImageData(2,y,1,1).data]);
+ },{data:png.toString('base64'),rows:points.map(({y})=>Math.round(box.y+y)-top)});
+}
 function combatLabelsFit(page:Page){
   return page.locator('#depths-controls .pump-action-row button:not([hidden])').evaluateAll(buttons=>
     buttons.every(button=>{
@@ -143,6 +163,10 @@ for(const device of [
       await expect.poll(async()=>(await read(page))?.nearby,{timeout:24000}).toBe('depths-tool-chest');
       await expect.poll(()=>chestLabels(page)).toContainEqual(expect.objectContaining({text:'Stores chest',appearance:'closed'}));
       await expect(page.locator('#location')).toContainText('Stores');
+      await expect.poll(async()=>{
+       const [floor,wall,voidStone]=await storesThreshold(page);
+       return floor![0]!>wall![0]!+35&&wall![1]!>voidStone![1]!+24;
+      }).toBe(true);
       await screenshot('stores');
       if(device.touch)await page.emulateMedia({reducedMotion:'reduce'});
       await expect(page.locator('#depths-controls .pump-control-status')).toHaveText('Stores chest · optional salvage');

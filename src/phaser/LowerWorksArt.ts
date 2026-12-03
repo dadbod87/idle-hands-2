@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import {paintPumpworksMasonry} from './PumpworksMasonry.ts';
 import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LANDING_BENCH, LOWER_ROOMS, SALVAGE_TRAY_ART, SLUICE_WAYMARKS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import {clearedField, distance, enemiesIn, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, SWEEP_HALF_ANGLE, SWEEP_RADIUS,
   sweepHeading, type LowerClaim, type LowerEnemyId, type LowerView} from '../game/lower-pumpworks.ts';
@@ -87,6 +88,7 @@ export class LowerWorksArt {
       this.floor.fillStyle(0x7b795f,1).fillRect(x*TILE,y*TILE,w*TILE,h*TILE);
       for(let t=1;t<w;t++)this.floor.lineStyle(1,0x3a473b,.36).lineBetween((x+t)*TILE,y*TILE,(x+t)*TILE,(y+h)*TILE);
     }
+    paintPumpworksMasonry(this.floor,room);
     this.paintStripes();
     for(const marker of markers){
       const x=pixel(marker.point.x),y=pixel(marker.point.y);

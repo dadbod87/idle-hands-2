@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {commonsSignLayout,commonsShoreContour,commonsFrame,commonsWingPose,COMMONS_WINGS,COMMONS_MEADOWS,brushContour,commonsEdgeMarks,riverCurrents} from '../src/art/commons-life.ts';
+import {MOORHEN_LANE,moorhenPose,commonsSignLayout,commonsShoreContour,commonsFrame,commonsWingPose,COMMONS_WINGS,COMMONS_MEADOWS,brushContour,commonsEdgeMarks,riverCurrents} from '../src/art/commons-life.ts';
 import {placesView} from '../src/game/places-view.ts';import {worlds} from '../src/game/world.ts';import {createWorkshop} from '../src/game/live-workshop.ts';
 test('phone pond composition reveals real water while keeping the complete actor inside safe margins',()=>{
  for(const [width,height]of [[316,386],[356,586],[840,124]]){
@@ -34,4 +34,19 @@ test('scenic browsing has its own concise group while all32existing destinations
  const added=['outing-desk','outing-crossing','outing-detour','outing-post'],listed=[...v.primary,...v.groups.flatMap(g=>g.stops)].map(s=>s.id);
  assert.deepEqual(worlds.square.stops.filter(p=>!added.includes(p.id)).map(p=>p.id),legacy,'All32prior destination identities/order stay intact.');
  assert.equal(new Set(listed).size,36);assert.deepEqual([...new Set(listed)].sort(),[...legacy,...added].sort(),'Every old and new destination is visible exactly once.');assert.equal(listed.length,36);assert.deepEqual(s,before);
+});
+
+
+test('the moorhen uses a fixed wet lane and is still under reduced motion',()=>{
+ const sides=new Set<number>(),first=moorhenPose(0,false);
+ for(let ms=0;ms<56_000;ms+=175){
+  const pose=moorhenPose(ms,true);
+  assert.ok(pose.x>MOORHEN_LANE.left&&pose.x<MOORHEN_LANE.right);
+  assert.ok(pose.y>MOORHEN_LANE.top&&pose.y<MOORHEN_LANE.bottom);
+  assert.ok(pose.x/32>52&&pose.x/32<63&&pose.y/32>60&&pose.y/32<68);
+  assert.ok(pose.dip>=0&&pose.dip<=1.01);
+  assert.deepEqual(moorhenPose(ms,false),first);
+  sides.add(pose.facing);
+ }
+ assert.equal(sides.size,2);
 });

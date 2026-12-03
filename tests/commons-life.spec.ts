@@ -4,6 +4,23 @@ async function boot(p:Page){await p.goto('/?sky-study=1&phase=day&weather=clear'
 async function walk(p:Page,id:string){await p.locator('#places').click();await(await revealPlace(p,'[data-destination="'+id+'"]')).click();await expect.poll(async()=>(await state(p)).nearby,{timeout:60000}).toBe(id);await expect.poll(async()=>(await state(p)).walking).toBe(false);}
 function water(v:any){const r=v.camera.worldView;return{width:Math.max(0,Math.min(r.x+r.width,63*32)-Math.max(r.x,52*32)),height:Math.max(0,Math.min(r.y+r.height,68*32)-Math.max(r.y,60*32))};}
 /** Sample compositor PNGs, not cleared WebGL readback or DOM dimensions. */
+async function visibleMoorhen(page:Page){
+ const pose=(await visual(page)).commons.life?.moorhen;
+ if(!pose)return false;
+ const where=await page.evaluate(({x,y})=>(window as any).__pilot.screenPoint(x/32-.5,y/32-.5),pose);
+ const canvas=(await page.locator('canvas').boundingBox())!;
+ if(where.x<25||where.x+25>canvas.width||where.y<20||where.y+8>canvas.height)return false;
+ const captured=await page.screenshot({clip:{x:Math.round(canvas.x+where.x-25),y:Math.round(canvas.y+where.y-20),width:50,height:28}});
+ return page.evaluate(async data=>{
+  const picture=new Image();picture.src='data:image/png;base64,'+data;await picture.decode();
+  const canvas=document.createElement('canvas');canvas.width=picture.width;canvas.height=picture.height;
+  const context=canvas.getContext('2d')!;context.drawImage(picture,0,0);
+  const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
+  for(let i=0;i<pixels.length;i+=4)
+   if(pixels[i]>140&&pixels[i]>pixels[i+1]+55&&pixels[i+1]>45&&pixels[i+2]<100)return true;
+  return false;
+ },captured.toString('base64'));
+}
 async function renderedWorld(p:Page){
  const started=Date.now(),samples:Array<{ms:number;visible:number;frames:number}>=[];
  await expect.poll(async()=>{
@@ -39,9 +56,13 @@ test('town life native2K/4K: distinct shore and gathering detail, stable world a
  await expect.poll(async()=> (await current()).length).toBeGreaterThan(0);
  const firstCurrent=await current();
  await expect.poll(current).not.toEqual(firstCurrent);
- await p.screenshot({path:out+'/life-2k-square.png'});await walk(p,'commons-pond');await p.screenshot({path:out+'/life-2k-pond.png'});await p.setViewportSize({width:3840,height:2160});const resizePaint=await renderedWorld(p);await p.screenshot({path:out+'/life-4k-pond.png'});
+ await p.screenshot({path:out+'/life-2k-square.png'});await walk(p,'commons-pond');
+ await expect.poll(()=>visibleMoorhen(p)).toBe(true);
+ await p.screenshot({path:out+'/life-2k-pond.png'});
+ const view=(await visual(p)).commons.life;
+ await expect.poll(async()=>(await visual(p)).commons.life.moorhen).not.toEqual(view.moorhen);await p.setViewportSize({width:3840,height:2160});const resizePaint=await renderedWorld(p);await p.screenshot({path:out+'/life-4k-pond.png'});
  const a=(await visual(p)).commons.life;await p.waitForTimeout(1100);const b=(await visual(p)).commons.life;expect(a.butterflies).not.toEqual(b.butterflies);expect(b.draws-a.draws).toBeLessThanOrEqual(13);expect(b.butterflies).toHaveLength(6);expect((await visual(p)).camera.zoom).toBe(1);
- await p.emulateMedia({reducedMotion:'reduce'});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(false);const quiet=(await visual(p)).commons.life;await p.waitForTimeout(350);expect((await visual(p)).commons.life).toEqual(quiet);await p.emulateMedia({reducedMotion:'no-preference'});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(true);
+ await p.emulateMedia({reducedMotion:'reduce'});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(false);const quiet=(await visual(p)).commons.life;await p.waitForTimeout(350);expect(quiet.moorhen).toMatchObject({dip:0});expect((await visual(p)).commons.life).toEqual(quiet);await p.emulateMedia({reducedMotion:'no-preference'});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(true);
  // Synthetic hidden-document state affects presentation only; no clock advance.
  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(false);await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'));});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(true);
  await p.goto('/?sky-study=1&phase=night&weather=drizzle');await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);const nightPaint=await renderedWorld(p);await p.screenshot({path:out+'/life-4k-night.png'});expect(await p.evaluate(()=>(window as any).__pilot.workshop())).toEqual(before);expect(errors).toEqual([]);writeFileSync(out+'/life-desktop.json',JSON.stringify({classification:'Native local Places travel, cosmetic day/night/drizzle and declared hidden/reduced-motion presentation fixture. No API/economy/position injection; not physical devices.',a,b,resizePaint,nightPaint,compositorMethod:'Center160x120PNGmustbe85%nonblackbeforecapture; existing expect timeout unchanged. This catches persistent blank rendering while retaining sampled resize frames.',maxNewGraphicsHz:10,progressUnchanged:true,errors},null,2));

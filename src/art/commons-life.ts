@@ -45,6 +45,17 @@ export function commonsFrame(p:ViewPoint,width:number,height:number){
  return{x:width<600?Math.min(128,Math.max(0,width/2-48))*weight:0,y:width<1000&&height<520?Math.min(64,Math.max(0,height/2-24))*weight:0,weight};
 }
 
+// A shallow loop along the eastern reeds stays in the water and in sight
+// from the Founder’s Pond sign. This is a view-only pose, not a mobile actor.
+export const MOORHEN_LANE={left:60.42*32,top:64.18*32,right:62.18*32,bottom:66.04*32};
+export function moorhenPose(ms:number,motion:boolean){
+ const phase=motion?Math.max(0,ms)/28_000*TAU:0;
+ const bend=Math.sin(phase);
+ const x=(61.3+.58*Math.cos(phase))*32;
+ const y=(65.12+.61*bend)*32;
+ return {x,y,facing:bend>0?-1:1,dip:motion?Math.max(0,Math.cos(phase*3-.8)-.6)*2.5:0};
+}
+
 export function riverCenter(x:number){
  return 352+3.6*Math.sin(x/142)+2.4*Math.sin(x/99+.45);
 }

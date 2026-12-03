@@ -6,7 +6,38 @@ async function registry(p:Page){await p.locator('#places').click();const b=p.loc
 for(const shape of[{name:'2k',width:2560,height:1440,player:'Aster'},{name:'phone320',width:320,height:640,player:'Bea'}])test('native shared housing '+shape.name+' reviewed cost, fixed builders, yard, visible street and reload',async({page,request})=>{
  test.setTimeout(process.env.CI?180000:90000);mkdirSync(out,{recursive:true});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize(shape);await ready(page,shape.player);await registry(page);await expect(page.locator('[data-housing-plan]')).toHaveCount(6);const before=await state(page);await page.locator('[data-housing-plan="pocket-cottage-1"]').click();await page.locator('[data-housing-review]').click();await expect(page.locator('[data-housing-close]')).toBeFocused();await expect(page.locator('.housing-quote')).toContainText('Total: 12');await expect(page.locator('.housing-quote')).toContainText('remaining: 36');await page.screenshot({path:out+'/housing-game-'+shape.name+'-quote.png'});await page.locator('[data-housing-close]').click();expect((await state(page)).workshop).toEqual(before.workshop);await page.locator('[data-housing-review]').click();await page.locator('[data-housing-confirm]').click();await expect(page.locator('[data-housing-finish]')).toBeDisabled();let s=await state(page);expect(s.workshop.bridgeKits).toBe(36);expect(s.plot).toBeNull();const deadline=s.housing.build.readyAt;await page.screenshot({path:out+'/housing-game-'+shape.name+'-building.png'});
  // Separate guarded fixture clock; no game endpoint or real clock modified.
- await request.post('http://127.0.0.1:4232/advance-six-hours');await page.getByRole('button',{name:'Close panel'}).click();await page.reload();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);await registry(page);expect((await state(page)).housing.build.readyAt).toBe(deadline);await expect(page.locator('[data-housing-finish]')).toBeEnabled();await page.locator('[data-housing-finish]').click();await expect(page.getByRole('heading',{name:'Make your yard yours'})).toBeVisible();s=await state(page);expect(s.plot.planId).toBe('pocket-cottage-1');expect(s.workshop.owned).toEqual(before.workshop.owned);await page.locator('[data-yard-slot="front-left"][data-yard-prop=planter]').click();await expect.poll(async()=>(await state(page)).plot.yard['front-left']).toBe('planter');const side=shape.name==='2k'?'side-left':'side-right';await page.locator('[data-yard-slot="'+side+'"][data-yard-prop=planter]').click();await expect.poll(async()=>(await state(page)).plot.yard[side]).toBe('planter');expect((await state(page)).workshop.owned.planter).toBe(2);await page.screenshot({path:out+'/housing-game-'+shape.name+'-yard.png'});
+ await request.post('http://127.0.0.1:4232/advance-six-hours');await page.getByRole('button',{name:'Close panel'}).click();await page.reload();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);await registry(page);expect((await state(page)).housing.build.readyAt).toBe(deadline);await expect(page.locator('[data-housing-finish]')).toBeEnabled();await page.locator('[data-housing-finish]').click();await expect(page.getByRole('heading',{name:'Make your yard yours'})).toBeVisible();s=await state(page);expect(s.plot.planId).toBe('pocket-cottage-1');expect(s.workshop.owned).toEqual(before.workshop.owned);await page.locator('[data-yard-slot="front-left"][data-yard-prop=planter]').click();await expect.poll(async()=>(await state(page)).plot.yard['front-left']).toBe('planter');const side=shape.name==='2k'?'side-left':'side-right';
+ const original=side==='side-left'?'side-right':'side-left';
+ await page.locator('[data-yard-slot="'+original+'"][data-yard-prop=planter]').click();
+ await expect.poll(async()=>(await state(page)).plot.yard[original]).toBe('planter');
+ const beforeMove=(await state(page)).workshop;
+ expect(beforeMove.owned.planter).toBe(2);
+ await expect(page.locator('[data-yard-prop=planter]')).toHaveCount(0);
+ const move=page.locator('[data-yard-move="'+original+'"]');
+ await move.click();
+ const choices=page.locator('[data-yard-move-choices]');
+ await expect(choices.getByText('Move Optimistic planter to an empty spot.')).toBeFocused();
+ await expect(choices.getByRole('button',{name:'Move to front left'})).toHaveCount(0);
+ await page.screenshot({path:out+'/housing-game-'+shape.name+'-move.png'});
+ await choices.getByRole('button',{name:'Cancel move'}).click();
+ await expect(move).toBeFocused();
+ expect((await state(page)).workshop.revision).toBe(beforeMove.revision);
+ await move.click();
+ await choices.getByRole('button',{name:'Move to '+side.replace('-',' ')}).click();
+ await expect.poll(async()=>(await state(page)).plot.yard[side]).toBe('planter');
+ const afterMove=await state(page);
+ expect(afterMove.plot.yard[original]).toBeNull();
+ expect(afterMove.workshop.revision).toBe(beforeMove.revision+1);
+ expect(afterMove.workshop.owned).toEqual(beforeMove.owned);
+ expect(afterMove.workshop.inventory).toEqual(beforeMove.inventory);
+ expect(afterMove.workshop.bridgeKits).toBe(beforeMove.bridgeKits);
+ await expect(page.locator('[data-yard-move="'+side+'"]')).toBeFocused();
+ await page.reload();
+ await expect.poll(async()=>(await state(page))?.plot?.yard[side]).toBe('planter');
+ expect((await state(page)).plot.yard[original]).toBeNull();
+ await registry(page);
+ await page.getByRole('button',{name:'Arrange your yard'}).click();
+ await page.screenshot({path:out+'/housing-game-'+shape.name+'-yard.png'});
  await page.getByRole('button',{name:'Close panel'}).click();await page.locator('#places').click();const gate=page.locator('[data-destination=residential-gate]');const details=page.locator('details').filter({has:gate});if(await details.count())await details.locator('summary').click();await gate.click();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room),{timeout:40000}).toBe('neighborhood');await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.neighborhood.sites.some((s:any)=>s.texture==='housing-pocket-cottage-1'))).toBe(true);await page.locator('#places').click();const address=(await state(page)).plot.id;await page.locator('[data-destination="home-site-'+address+'"]').click();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room),{timeout:40000}).toBe('home');await page.screenshot({path:out+'/housing-game-'+shape.name+'-interior.png'});await page.locator('#places').click();await page.locator('[data-destination="home-door"]').click();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('home-door');await page.locator('#interact').click();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('neighborhood');await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.neighborhood.yardItems.length)).toBeGreaterThanOrEqual(2);await page.screenshot({path:out+'/housing-game-'+shape.name+'-street.png'});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
  if(shape.name==='2k'){
   // Same existing actor: pay only the2-kit remodel, keep the old home open, then return displaced yard copies without reminting.

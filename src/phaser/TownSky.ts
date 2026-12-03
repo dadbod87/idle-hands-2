@@ -8,6 +8,8 @@ export class TownSky {
  private overlay:HTMLDivElement;
  private shade:HTMLDivElement;
  private lamps:HTMLDivElement;
+ private windowLights:HTMLDivElement;
+ private furnitureLights:HTMLDivElement;
  private rain:HTMLDivElement;
  private offset=0;
  private enabled=false;
@@ -20,12 +22,22 @@ export class TownSky {
  private cameraY=NaN;
  private rainTransform='';
  private cameraZoom=NaN;
- setWindows(windows:Array<{x:number;y:number;width:number;height:number}>){this.lamps.replaceChildren();
+ setWindows(windows:Array<{x:number;y:number;width:number;height:number}>){this.windowLights.replaceChildren();
   for(const box of windows){
    const fill=document.createElement('div');fill.style.cssText=`position:absolute;left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;background:var(--lamp-fill);`;
    const edge=document.createElement('div');edge.style.cssText=`position:absolute;left:${box.x-2.5}px;top:${box.y-2.5}px;width:${box.width+5}px;height:${box.height+5}px;border:3px solid var(--lamp-edge);box-sizing:border-box;`;
-   this.lamps.append(fill,edge);
+   this.windowLights.append(fill,edge);
   }
+ }
+ setFurnitureLights(points:readonly {x:number;y:number}[]){
+  const glows=points.map(({x,y})=>{
+   const glow=document.createElement('div');
+   glow.className='furniture-light';
+   glow.style.left=x+'px';
+   glow.style.top=y+'px';
+   return glow;
+  });
+  this.furnitureLights.replaceChildren(...glows);
  }
  constructor(private scene:Phaser.Scene,windows:Array<{x:number;y:number;width:number;height:number}>){
   this.overlay=document.createElement('div');this.overlay.className='town-sky-overlay';this.overlay.setAttribute('aria-hidden','true');
@@ -34,6 +46,10 @@ export class TownSky {
   this.overlay.style.cssText='position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict;isolation:isolate;';
   this.shade=document.createElement('div');this.shade.style.cssText='position:absolute;inset:0;';
   this.lamps=document.createElement('div');this.lamps.dataset.weatherLamps='';this.lamps.style.cssText='position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;';
+  this.windowLights=document.createElement('div');
+  this.furnitureLights=document.createElement('div');
+  this.furnitureLights.dataset.furnitureLights='';
+  this.lamps.append(this.windowLights,this.furnitureLights);
   this.setWindows(windows);
   this.rain=document.createElement('div');this.rain.dataset.weatherRain='';
   const pattern='<svg xmlns="http://www.w3.org/2000/svg" width="192" height="96" viewBox="0 0 192 96"><path d="M15 3l-3 11M53 38l-3 10M89 11l-3 12M125 64l-3 10M162 28l-3 11M185 80l-3 12" fill="none" stroke="#425b65" stroke-opacity=".22" stroke-width="2.2"/><path d="M15 3l-3 11M53 38l-3 10M89 11l-3 12M125 64l-3 10M162 28l-3 11M185 80l-3 12" fill="none" stroke="#edf4ed" stroke-opacity=".58" stroke-width="1.2"/></svg>';
@@ -66,7 +82,9 @@ export class TownSky {
    this.lastSecond=second;this.interior=interior;this.fixture=!!fixture;this.state=fixture??climateAt(now);
    this.effectiveAlpha=this.state.tint.alpha*(interior?.25:1);
    const color=this.state.tint.color;this.shade.style.backgroundColor=`rgba(${(color>>16)&255},${(color>>8)&255},${color&255},${this.effectiveAlpha})`;
-   this.lamps.hidden=interior||this.state.lampStrength<=0;
+   this.windowLights.hidden=interior||this.state.lampStrength<=0;
+   this.furnitureLights.hidden=!interior||this.state.lampStrength<=0;
+   this.furnitureLights.style.opacity=String(this.state.lampStrength);
    this.lamps.style.setProperty('--lamp-fill',`rgba(248,216,137,${this.state.lampStrength*.5})`);
    this.lamps.style.setProperty('--lamp-edge',`rgba(242,197,104,${this.state.lampStrength*.18})`);
   }

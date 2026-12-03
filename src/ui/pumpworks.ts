@@ -1,3 +1,4 @@
+import {isRepeaterAction,REPEATER_CAPACITY,REPEATER_COST,REPEATER_ORDER_MS,REPEATER_PROFILE,REPEATER_RELOAD_MS} from '../game/hedgerow-repeater.ts';
 import {fieldEquipCue} from '../audio/world-sounds.ts';
 import {PLATE_ART,PLATE_ARMOR,PLATE_COST,PLATE_HOUR,PLATE_NAME,PLATE_REFIT_COST,isPlateAction,nextPlateRefit,plateCanReplace} from '../game/sluicekeepers-plate.ts';
 import {JERKIN_ART,JERKIN_NAME,JERKIN_COST,JERKIN_MEND_COST,JERKIN_ORDER_MS,isJerkinAction,nextJerkinMend,jerkinCanReplace} from '../game/hedgehide-jerkin.ts';
@@ -30,6 +31,7 @@ import './pumpworks.css';
 
 const EQUIPMENT={
  plate:{name:PLATE_NAME,art:PLATE_ART,description:PLATE_ARMOR+' Armor · Best against heavy hits.',equip:'equip-plate',pack:'pack-plate'},
+ repeater:{name:REPEATER_PROFILE.name,art:REPEATER_PROFILE.art,description:'Two hands · Three quick shots. Reload while moving.',equip:'equip-repeater',pack:'pack-repeater'},
  pike:{name:PIKE_PROFILE.name,art:PIKE_PROFILE.art,
   description:'Two hands · A thrust that works best from a step back.',equip:'equip-pike',pack:'pack-pike'},
  jerkin:{name:JERKIN_NAME,art:JERKIN_ART,description:'1 Armor · Light wear on glancing hits.',equip:'equip-jerkin',pack:'pack-jerkin'},
@@ -61,6 +63,7 @@ type Host={
  atStation:(place:PumpworksPlace)=>boolean;
  equipment:(item?:string)=>void;
  platePattern?:()=>boolean;
+ repeaterPattern?:()=>boolean;
  jerkinPattern?:()=>{learned:boolean;sewingBusy:boolean};
  armorService:(armor:FieldArmor)=>{label:string;open:()=>void};
  lowerArmorCondition?:()=>ArmorCondition|undefined;
@@ -141,18 +144,25 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  const strikeButton=button('Strike',()=>strike());
  const braceButton=button('Brace',()=>brace());
  const oatcakeButton=button('Eat',()=>eat());
+ const reloadButton=button('Reload',()=>reload());
+ reloadButton.hidden=true;
+ reloadButton.setAttribute('aria-keyshortcuts','R');
+ reloadButton.title='Reload while moving. Taking a hit or bracing interrupts it.';
+ const bolts=document.createElement('span');
+ bolts.className='pump-mana';bolts.hidden=true;
+ fieldReadout.append(bolts);
  strikeButton.setAttribute('aria-keyshortcuts','Space');
  braceButton.setAttribute('aria-keyshortcuts','Shift');
  oatcakeButton.setAttribute('aria-keyshortcuts','F');
  oatcakeButton.setAttribute('aria-label','Eat oatcake · +'+OATCAKE_HEAL+' health');
- for(const [action,label,key] of [[strikeButton,'Strike','Space'],[braceButton,'Brace','Shift'],[oatcakeButton,'Eat oatcake · +'+OATCAKE_HEAL+' health','F']] as const){
+ for(const [action,label,key] of [[strikeButton,'Strike','Space'],[braceButton,'Brace','Shift'],[oatcakeButton,'Eat oatcake · +'+OATCAKE_HEAL+' health','F'],[reloadButton,'Reload','R']] as const){
   action.setAttribute('aria-label',label);
   allowSecondaryTouch(action);
   const hint=document.createElement('kbd');hint.setAttribute('aria-hidden','true');hint.textContent=key;
   action.append(hint);
  }
  const actionRow=document.createElement('div');actionRow.className='pump-action-row';
- actionRow.append(strikeButton,braceButton,oatcakeButton);
+ actionRow.append(strikeButton,braceButton,reloadButton,oatcakeButton);
  const current=()=>remote?remote.view()?.state??null:record.ok?record.state:null;
  const token=()=>remote?String(remote.view()?.state.revision??''):record.ok?record.raw:null;
  let forgeReminderTimer=0;
@@ -208,7 +218,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const view=remote.view();
    if(!view||!remote.ready()||token()!==expected)return 'Check the confirmed field record and try again.';
    return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action,
-    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)||isPlateAction(action)?{expectedPlayerId:view.playerId}:{})},present);
+    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)||isPlateAction(action)||isRepeaterAction(action)?{expectedPlayerId:view.playerId}:{})},present);
   }
   record=readPumpworks(storage);
   if(!record.ok){host.feedback(record.message);return record.message;}
@@ -266,7 +276,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const result=await remote.send(parsed.data);
    if(parsed.data.kind==='station'&&result.ok&&!result.replayed){
     const action=parsed.data.action;
-    if(['collect-forge','collect-stamp','collect-lantern','collect-jerkin','collect-pike','collect-plate'].includes(String(action)))host.reward();
+    if(['collect-forge','collect-stamp','collect-lantern','collect-jerkin','collect-pike','collect-plate','collect-repeater'].includes(String(action)))host.reward();
     const equipped=fieldEquipCue(action);
     if(equipped&&present())host.cue(equipped);
    }
@@ -377,7 +387,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    host.feedback('The shell deflected it.');
   }else host.feedback('Out of reach. Get closer after it lands.');
  }
- function input(action:'strike'|'brace'|'eat'){
+ function input(action:'strike'|'brace'|'eat'|'reload'){
   const context=host.combat(),state=current();
   if(browserPaused||windowUnfocused||!context.able||!state||busy||state.recovering)return;
   if(remote){
@@ -426,6 +436,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  function strike(){input('strike');}
  function brace(){input('brace');}
  function eat(){input('eat');}
+ function reload(){if(!reloadButton.disabled&&!reloadButton.hidden)input('reload');}
 
  function tick(now:number){
   const context=host.combat(),state=current();
@@ -480,7 +491,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const disabled=unavailable||!state?.fight||hopper.phase==='idle'||busy;
   const weapon=state?equippedFieldWeapon(state):null;
   const practice=!!state&&!state.fight&&!state.recovering&&!!weapon&&inPracticeReach(position,weapon);
-  const strikeDisabled=unavailable||!!draw||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
+  const magazine=weapon==='repeater'?remote?.view()?.magazine:undefined;
+  const loading=magazine?.reloadAt!=null;
+  const strikeDisabled=unavailable||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
   const braceDisabled=disabled||hopper.braceCooldown>0;
   const eatDisabled=disabled||state?.oatcake!=='packed'||state?.satchel!=='carried'||state.health===trainingHealth(state.training);
   const text=state?.cleared?'Cleared':hopper.phase==='windup'?(hopper.pattern==='splash'?'Splash coming':'Lunge coming'):
@@ -492,12 +505,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const pikeContact=weapon==='pike'&&state?.fight&&hopperOpen(hopper)?
    fieldReach(weapon,Math.hypot(position.x-hopper.feet.x,position.y-hopper.feet.y),state.weaponPractice?.pike):null;
   const status=unavailable?'Confirming field':hopper.phase==='windup'||hopper.phase==='charge'?text:
-   draw?'Drawing bow':practice?(weapon==='bow'?'Try a shot':weapon==='staff'?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
+   draw?'Drawing bow':practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':weapon==='staff'?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
    bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
    hopper.guard>0?'Braced':pikeContact==='too-close'?'Pike too close · step back':
    pikeContact==='ready'?'In reach · thrust now':pikeContact==='out-of-range'?'Opening · get closer':text;
   const enemyHealth=hopper.phase!=='idle'?state?.fight?.health:null;
-  const key=[status,weapon,strikeDisabled,braceDisabled,eatDisabled,hopper.phase,enemyHealth].join(':');
+  const key=[status,weapon,strikeDisabled,braceDisabled,eatDisabled,hopper.phase,enemyHealth,magazine?.rounds,loading,unavailable,busy].join(':');
   if(renderedControls===key)return;
   renderedControls=key;
   fieldStatus.textContent=status;
@@ -505,7 +518,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(enemyHealth!=null)enemyMeter.value=enemyHealth;
   host.controls.dataset.phase=hopper.phase;
   host.controls.dataset.pattern=hopper.pattern;
-  const attackLabel=weapon==='bow'?'Shoot':weapon==='staff'?'Pulse':weapon==='pike'?'Thrust':'Strike';
+  host.controls.toggleAttribute('data-repeater-equipped',!!magazine);
+  reloadButton.hidden=bolts.hidden=!magazine;
+  reloadButton.disabled=!magazine||loading||magazine.rounds===REPEATER_CAPACITY||unavailable||busy;
+  reloadButton.firstChild!.textContent=loading?'Loading':'Reload';
+  reloadButton.setAttribute('aria-label',loading?'Reloading':'Reload');
+  if(magazine)bolts.textContent=magazine.rounds+'/'+REPEATER_CAPACITY+' bolts';
+  const attackLabel=weapon==='bow'||weapon==='repeater'?'Shoot':weapon==='staff'?'Pulse':weapon==='pike'?'Thrust':'Strike';
   strikeButton.firstChild!.textContent=attackLabel;
   strikeButton.setAttribute('aria-label',attackLabel);
   strikeButton.disabled=strikeDisabled;
@@ -611,6 +630,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const weapon=equippedFieldWeapon(state);
      panel.append(paragraph(weapon==='bow'?'Stand still to draw the bow. The practice bell makes a good target.':
       weapon==='staff'?'Pulse at the practice bell. Catch the hopper open to push it back.':
+      weapon==='repeater'?'Try three shots at the bell, then reload while walking.':
       weapon==='pike'?'Try the pike between the two floor marks at the practice bell.':
       weapon==='blade'?'Move close for quick strokes. The practice bell is just outside.':
       weapon==='rod'?'Try a swing at the practice bell, then cross the footbridge.':'Equip field gear in Bag before crossing the footbridge.'));
@@ -822,6 +842,34 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      }
      panel.append(button('Open Bag',host.equipment));
     }
+    if(remote&&(state.repeaterOrder||host.repeaterPattern?.())){
+     const order=state.repeaterOrder;
+     const card=document.createElement('section');card.className='forge-profile';
+     const art=document.createElement('img');art.src=REPEATER_PROFILE.art;art.alt='';art.width=64;art.height=64;
+     const heading=document.createElement('h3');heading.textContent=REPEATER_PROFILE.name;
+     card.append(art,heading,paragraph('Three quick shots · Shorter reach than the field bow.'));
+     recipe(card,'repeater');
+     if(order&&!state.repeater){
+      const clock=paragraph('');clock.role='timer';
+      const collect=add('Collect '+REPEATER_PROFILE.name,'collect-repeater');
+      card.append(clock,collect);
+      const tick=()=>{
+       if(!present()||!clock.isConnected)return;
+       const left=order.readyAt-wallNow();
+       clock.textContent=left<=0?'Repeater ready.':'Repeater ready in '+shortCountdown(left);
+       collect.disabled=busy||left>0||!remote.ready();
+       if(left>0)forgeTimer=window.setTimeout(tick,Math.min(1000,left));
+      };
+      tick();
+     }else if(!order){
+      const {scrap,supplies}=remote.materials();
+      card.append(paragraph(REPEATER_COST.scrap+' Scrap + '+REPEATER_COST.supplies+' Supplies · '+REPEATER_ORDER_MS/60_000+' min'));
+      const start=add('Make '+REPEATER_PROFILE.name,'start-repeater');
+      start.disabled ||= !!pendingForgeWork(state)||scrap<REPEATER_COST.scrap||supplies<REPEATER_COST.supplies;
+      if(pendingForgeWork(state))card.append(paragraph('Collect your current forge work first.'));
+      card.append(start);
+     }else card.append(button('Open Gear · '+REPEATER_PROFILE.name,()=>host.equipment('repeater')));
+    }
     if(remote&&(state.plate||host.platePattern?.())){
      const order=state.plate,condition=state.armorCondition?.plate;
      const card=document.createElement('section');card.className='forge-profile';
@@ -890,6 +938,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    for(const control of panel.querySelectorAll('button'))control.disabled=true;
    note=await change(action,place,present,shownRaw);
    if(present()){
+    if(action==='collect-repeater'&&current()?.repeater==='packed'){
+     host.equipment('repeater');
+     return;
+    }
     if(action==='collect-pike'&&current()?.pike==='packed'){
      host.equipment('pike');
      return;
@@ -916,8 +968,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   let shownRaw=token();
   const repaints:((message?:string)=>void)[]=[];
   const receiptUpdates:(()=>void)[]=[];
-  const available=(['rod','bow','staff','blade','maul','pike','vest','riveted','jerkin','plate'] as const)
-   .filter(item=>item==='jerkin'||item==='plate'?!!state[item]&&state[item].phase!=='working':item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'||item==='pike'?!!state[item]:state[item]!=='unissued');
+  const available=(['rod','bow','staff','blade','maul','pike','repeater','vest','riveted','jerkin','plate'] as const)
+   .filter(item=>item==='jerkin'||item==='plate'?!!state[item]&&state[item].phase!=='working':item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'||item==='pike'||item==='repeater'?!!state[item]:state[item]!=='unissued');
   const cards=available.map(item=>{
    const profile=EQUIPMENT[item],name=profile.name.toLowerCase();
    const equipped=(live:typeof state)=>item==='jerkin'||item==='plate'?live[item]?.phase==='equipped':item==='riveted'?live.forge?.phase==='equipped':live[item]==='equipped';
@@ -1004,6 +1056,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       ['Counter damage',String(weapon.counter+learnedCounter(marks))],
       ['Reach',(item==='pike'?attackUnits.format(PIKE_PROFILE.minimumReach)+'–':'')+attackUnits.format(weapon.reach+learnedReach(marks))+' tiles'],
       ['Attack recovery',attackUnits.format(weaponRecovery(weapon.cooldown,live.training)/1000)+' s'],
+      ...(item==='repeater'?[['Magazine',REPEATER_CAPACITY+' bolts'],['Reload',REPEATER_RELOAD_MS/1000+' s']]:[]),
      ]){
       const row=document.createElement('div');
       const term=document.createElement('dt'),number=document.createElement('dd');
@@ -1338,7 +1391,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const pending=pendingForgeWork(state);
   if(pending){
    const order=document.createElement('section');order.className='journal-ready-return';order.dataset.forgeJournal='';
-   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:pending.item==='pike'?PIKE_PROFILE.name:pending.item==='plate'?PLATE_NAME:LANTERN_NAME;
+   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:pending.item==='pike'?PIKE_PROFILE.name:pending.item==='repeater'?REPEATER_PROFILE.name:pending.item==='plate'?PLATE_NAME:LANTERN_NAME;
    forgeJournalStatus=paragraph(wallNow()>=pending.readyAt?'Ready to collect.':'At the forge.');
    forgeJournalStatus.setAttribute('role','status');
    order.append(title,forgeJournalStatus,button(inDepths?'Open Places':'Walk to the forge',walkToForge));
@@ -1382,5 +1435,5 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }
  }
 
- return {current,show,gear,journal,paintHealth,tick,encounter,encounterActive,strike,brace,eat,syncRemote};
+ return {current,show,gear,journal,paintHealth,tick,encounter,encounterActive,strike,brace,eat,reload,syncRemote};
 }

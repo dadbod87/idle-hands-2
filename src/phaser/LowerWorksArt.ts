@@ -520,7 +520,7 @@ export class LowerWorksArt {
       if('weapon' in impact){
         const startX=pixel(impact.from.x),startY=pixel(impact.from.y)-14;
         const dx=x-startX,dy=y-startY,angle=Math.atan2(dy,dx);
-        if(impact.weapon==='bow'){
+        if(impact.weapon==='bow'||impact.weapon==='repeater'){
           cue.lineStyle(5,0x354038,1).lineBetween(startX,startY,x,y);
           cue.lineStyle(2,0xffe6ad,1).lineBetween(startX,startY,x,y);
           for(const side of [-1,1]){

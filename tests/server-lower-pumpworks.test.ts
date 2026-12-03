@@ -1,3 +1,4 @@
+import {REPEATER_ORDER_MS,REPEATER_RELOAD_MS} from '../src/game/hedgerow-repeater.ts';
 import assert from 'node:assert/strict';
 import {createHmac,randomUUID} from 'node:crypto';
 import {realpathSync} from 'node:fs';
@@ -1035,5 +1036,93 @@ test('Collector dial candidate stores one outcome and one independently recovera
  }finally{
   await pool.query('delete from ih2.players where id=any($1)',[ids]);
   await Promise.all([pool.end(),otherConnection.end()]);
+ }
+});
+
+test('Lower repeater counts real shots and interrupts a reload on confirmed contact',
+ {skip:!target,timeout:17000},async()=>{
+ const pool=database(target),resident={id:'depths-repeater-sedge',name:'Sedge'};
+ let now=Date.UTC(2026,11,3,20),transportAt=0;
+ const town=new TownStore(pool,{now:()=>now});
+ const app=createTownServer({pool,secret:'isolated-lower-repeater-contact-key',now:()=>now,
+  transportNow:()=>transportAt+=200,port:0,fixtureResidents:[resident]});
+ const stream=new AbortController();
+ let base='',cookie='';
+ const send=(path:string,body?:unknown)=>fetch(base+'/api/town/'+path,{method:body===undefined?'GET':'POST',
+  headers:{'X-IH2-Schema':TOWN_SCHEMA,Cookie:cookie,...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'})},
+  body:body===undefined?undefined:JSON.stringify(body)});
+ const read=async():Promise<LowerView>=>{
+  const response=await send('depths');assert.equal(response.status,200,await response.clone().text());
+  return (await response.json()).view;
+ };
+ const act=async(input:LowerInput):Promise<LowerReply>=>{
+  const response=await send('depths',input);assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const shot=(view:LowerView):LowerInput=>({
+  kind:'combat',action:'strike',id:randomUUID(),encounter:view.encounter!,turn:view.turn,
+ });
+ const reload=():LowerInput=>({kind:'reload-repeater',id:randomUUID(),expectedPlayerId:resident.id});
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  const {id,name}=resident;
+  await town.ensurePlayer(id,name);
+  const startedAt=now-REPEATER_ORDER_MS-1000;
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,{
+   ...freshPumpworks(),revision:1,rod:'packed',satchel:'carried',reported:true,cleared:true,repeater:'equipped',
+   repeaterOrder:{startedAt,readyAt:startedAt+REPEATER_ORDER_MS},
+  }]);
+  const center=LOWER_ENEMIES.mite.origin;
+  await town.savePosition(id,{room:LOWER_ROOMS[0],position:{x:center.x-1.5,y:center.y}});
+  base='http://127.0.0.1:'+await app.listen();
+  const login=await send('login',{fixtureId:id});assert.equal(login.status,200);
+  cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+  const events=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:stream.signal});
+  assert.equal(events.status,200);
+  void events.body?.pipeTo(new WritableStream()).catch(()=>{});
+  let view=await read();
+  for(let attempt=0;!view.enemy?.warning&&attempt<30;attempt++){now+=80;view=await read();}
+  assert.equal(view.enemy?.phase,'windup');
+  assert.equal(view.weapon,'repeater');
+  assert.deepEqual(view.magazine,{rounds:3,reloadAt:null});
+  assert.equal((await act(reload())).ok,false);
+  for(let rounds=2;rounds>=0;rounds--){
+   const intent=shot(view),strike=await act(intent);
+   assert.equal(strike.ok,true,strike.message);
+   assert.equal(strike.view.magazine?.rounds,rounds);
+   assert.equal(strike.view.enemy?.health,rounds+2);
+   assert.equal(strike.view.drawUntil,null);
+   assert.equal((await act(intent)).replayed,true);
+   now+=320;
+   view=await read();
+  }
+  assert.equal((await act(shot(view))).ok,false);
+  const own=reload();
+  assert.equal((await act({...own,expectedPlayerId:'somebody-else'} as LowerInput)).ok,false);
+  const loading=await act(own);
+  assert.equal(loading.ok,true,loading.message);
+  assert.equal(loading.view.magazine?.reloadAt,now+REPEATER_RELOAD_MS);
+  assert.ok(view.enemy!.until<loading.view.magazine!.reloadAt!);
+  now=view.enemy!.until;
+  const struck=await read();
+  assert.equal(struck.impact?.kind,'damage');
+  assert.equal(struck.progress.health,6);
+  assert.deepEqual(struck.magazine,{rounds:0,reloadAt:null});
+  assert.equal((await act(own)).replayed,true);
+  assert.equal((await read()).magazine?.reloadAt,null);
+  const second=await act(reload());
+  assert.equal(second.ok,true);
+  now=second.view.magazine!.reloadAt!-1;
+  assert.equal((await read()).magazine?.rounds,0);
+  now++;
+  const ready=await read();
+  assert.deepEqual(ready.magazine,{rounds:3,reloadAt:null});
+  assert.equal(ready.progress.health,6);
+ }finally{
+  stream.abort();
+  await app.close();
+  await pool.query('delete from ih2.players where id=$1',[resident.id]);
+  await pool.end();
  }
 });

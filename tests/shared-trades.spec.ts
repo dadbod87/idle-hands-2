@@ -916,3 +916,79 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
   expect(errors).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
+
+test('Hedgerow Repeater forges, shoots, and reloads while walking across the practice floor',async({browser,request},info)=>{
+ test.setTimeout(90_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const owner=await phone.newPage();
+ const own=(name:string)=>button(owner,name);
+ const field=()=>owner.evaluate(()=>(window as any).__pilot.sharedField());
+ const town=()=>owner.evaluate(()=>(window as any).__pilot.town());
+ const controls=owner.locator('#pump-controls');
+ const shoot=controls.getByRole('button',{name:'Shoot',exact:true});
+ const reload=controls.getByRole('button',{name:'Reload',exact:true});
+ const errors:string[]=[];
+ owner.on('pageerror',error=>errors.push(error.message));
+ try{
+  await owner.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
+  await own('Sprocket').tap();
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await walk(owner,'pumpworks-forge');
+  await own('Inspect Dry-side forge').tap();
+  const before=(await town()).workshop.inventory;
+  await own('Make Hedgerow Repeater').tap();
+  const collect=own('Collect Hedgerow Repeater');
+  await expect(collect).toBeDisabled();
+  await expect.poll(async()=>(await town()).workshop.inventory).toEqual({...before,scrap:before.scrap-2,supplies:before.supplies-2});
+  expect((await request.post('http://127.0.0.1:4232/advance-six-hours')).ok()).toBe(true);
+  await owner.reload();
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await walk(owner,'pumpworks-forge');
+  await own('Inspect Dry-side forge').tap();
+  await expect(owner.locator('.pumpworks-panel > [data-current-forge-order=repeater]:first-child')).toContainText('Repeater ready.');
+  await collect.tap();
+  const card=owner.locator('[data-pump-bag=repeater]');
+  await expect(card).toContainText('3 bolts');
+  await expect(card).toContainText('1.4 s');
+  const equip=own('Equip hedgerow repeater');
+  await expect(equip).toBeFocused();
+  await equip.tap();
+  await expect(owner.locator('[data-bag-gear-slot=weapon]')).toContainText('Hedgerow Repeater');
+  await own('Close panel').tap();
+  await walk(owner,'pumpworks-bell');
+  await expect.poll(()=>field().then(view=>view.magazine?.rounds)).toBe(3);
+  await expect.poll(async()=>(await metrics(owner))?.wornRepeaters?.own).toBe(true);
+  for(let rounds=2;rounds>=0;rounds--){
+   await expect(shoot).toBeEnabled();
+   await shoot.tap();
+   await expect.poll(()=>field().then(view=>view.magazine?.rounds)).toBe(rounds);
+  }
+  await expect(shoot).toBeDisabled();
+  await expect(controls).toContainText('0/3 bolts');
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await expect(reload).toBeInViewport();
+  const readable=controls.locator('.pump-action-row button:not([hidden])');
+  await expect(readable).toHaveCount(4);
+  expect(await readable.evaluateAll(buttons=>buttons.every(button=>{
+   const text=document.createRange();text.selectNodeContents(button.firstChild!);
+   const label=text.getBoundingClientRect(),box=button.getBoundingClientRect();
+   return box.height>=44&&label.left>=box.left-.5&&label.right<=box.right+.5;
+  }))).toBe(true);
+  await owner.screenshot({path:info.outputPath('phone-repeater-empty-and-reload.png')});
+  await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  await reload.tap();
+  await expect.poll(()=>field().then(view=>view.magazine?.reloadAt)).not.toBeNull();
+  const step=await owner.evaluate(()=>{
+   const pilot=(window as any).__pilot;
+   const {x,y}=pilot.snapshot().position;
+   return {priorY:y,point:pilot.screenPoint(x,y+.65)};
+  });
+  await owner.locator('canvas').tap({position:step.point});
+  await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot.snapshot().position.y)).toBeGreaterThan(step.priorY+.35);
+  await expect.poll(()=>field().then(view=>view.magazine?.rounds)).toBe(3);
+  await expect(shoot).toBeEnabled();
+  await owner.setViewportSize({width:1440,height:900});
+  await owner.screenshot({path:info.outputPath('wide-repeater-ready-after-reload.png')});
+  expect(errors).toEqual([]);
+ }finally{await phone.close();}
+});

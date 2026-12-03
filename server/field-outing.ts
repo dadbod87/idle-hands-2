@@ -1,3 +1,4 @@
+import {interruptRepeater,readyRepeater,reloadRepeater,settleRepeater,spendRepeaterRound,type RepeaterMagazine} from '../src/game/hedgerow-repeater.ts';
 import {SEWING_TABLE} from '../src/game/tailoring.ts';
 import {isJerkinStationAction} from '../src/game/hedgehide-jerkin.ts';
 import {isTrainingAction,trainingHealth,weaponRecovery} from '../src/game/adventurer-attributes.ts';
@@ -29,6 +30,7 @@ const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;pla
  'start-stamp':{id:FORGE_STOP.id,place:'forge'},'collect-stamp':{id:FORGE_STOP.id,place:'forge'},
  'start-plate':{id:FORGE_STOP.id,place:'forge'},'collect-plate':{id:FORGE_STOP.id,place:'forge'},
  'refit-plate':{id:FORGE_STOP.id,place:'forge'},
+ 'start-repeater':{id:FORGE_STOP.id,place:'forge'},'collect-repeater':{id:FORGE_STOP.id,place:'forge'},
  'start-pike':{id:FORGE_STOP.id,place:'forge'},'collect-pike':{id:FORGE_STOP.id,place:'forge'},
  'start-maul':{id:FORGE_STOP.id,place:'forge'},'collect-maul':{id:FORGE_STOP.id,place:'forge'},
  'start-buckler':{id:FORGE_STOP.id,place:'forge'},'collect-buckler':{id:FORGE_STOP.id,place:'forge'},
@@ -40,7 +42,7 @@ type Run={
  encounter:string|null;nextTurn:number;lastIntent?:{id:string;request:string;ok:boolean;message:string};
  hopper:SharedFieldView['hopper'];draw:Draw|null;impact:SharedFieldView['impact'];
  shot:SharedFieldView['shot'];sweep:SharedFieldView['sweep'];pulse:SharedFieldView['pulse'];
- practiceAt:number;message:string;
+ magazine:RepeaterMagazine;practiceAt:number;message:string;
 };
 const trainingBench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
 const where=(input:SharedFieldAction,position:TownPosition):PumpworksPlace|null=>{
@@ -75,7 +77,7 @@ export class SharedField {
    const recovery=!record.state.recovering?null:position.room==='lodging'?FIRST_AID_CHECKPOINT:
     position.room==='pumpworks'?{room:'pumpworks' as const,position:PUMPWORKS_SAFE_BENCH}:null;
    run={record,recovery,inRoom:false,sequence:0,at:now,sentAt:0,encounter:null,nextTurn:1,hopper:freshHopper(),
-    draw:null,impact:null,shot:null,sweep:null,pulse:null,practiceAt:0,message:''};
+    draw:null,impact:null,shot:null,sweep:null,pulse:null,magazine:readyRepeater(),practiceAt:0,message:''};
    // A restart can load the last confirmed health and marks. The old motion
    // and any unconfirmed shot belonged to the retired process.
    if(record.state.fight)await this.commit(id,run,'retreat','arena',now);
@@ -100,6 +102,7 @@ export class SharedField {
    shot:run.shot&&run.shot.until>now?run.shot:null,sweep:run.sweep&&run.sweep.until>now?run.sweep:null,
    pulse:run.pulse&&run.pulse.until>now?run.pulse:null,
    returnTo:run.recovery,practiceReadyAt:run.practiceAt,message:run.message,
+   ...(run.inRoom&&run.record.state.repeater==='equipped'?{magazine:settleRepeater(run.magazine,now)}:{}),
   };
  }
  due(run:Run,now:number){
@@ -114,6 +117,7 @@ export class SharedField {
   if(!run?.inRoom)return;
   if(run.record.state.fight)await this.commit(id,run,'retreat','arena',now);
   this.reset(run,now,stay);
+  if(!stay)run.magazine=readyRepeater();
   return run;
  }
  private async commit(id:string,run:Run,action:PumpworksAction,place:PumpworksPlace,now:number,receipt?:Omit<FieldReceipt,'message'>){
@@ -150,6 +154,7 @@ export class SharedField {
      if(decided.ok){
       run.impact={kind:contact==='guard'?'blocked':'damage',point,until:now+FIELD_IMPACT_MS};
       run.draw=null;
+      if(contact!=='guard')run.magazine=interruptRepeater(run.magazine,now);
      }
      if(decided.ok&&decided.returnToBed){this.reset(run,now,false);return run;}
     }
@@ -199,7 +204,7 @@ export class SharedField {
     ?pushHopper(swing.motion,point):swing.motion;
   }
   if(weapon==='rod'||weapon==='blade'||weapon==='maul'||weapon==='pike')run.sweep={from:point,to,until:now+ROD_SWEEP_MS};
-  else if(weapon==='bow')run.shot={from:point,to,until:now+BOW_TRACE_MS};
+  else if(weapon==='bow'||weapon==='repeater')run.shot={from:point,to,until:now+BOW_TRACE_MS};
   else run.pulse={from:point,to,until:now+STAFF_PULSE_MS};
   return true;
  }
@@ -235,13 +240,21 @@ export class SharedField {
   if(input.action==='brace'){
    const motion=state.fight?braceForHopper(run.hopper,point):null;
    if(!motion)return remember(false,'Brace when the hopper approaches.');
-   run.draw=null;run.hopper=motion;return remember(true,'Braced.');
+   run.draw=null;run.magazine=interruptRepeater(run.magazine,now);run.hopper=motion;return remember(true,'Braced.');
   }
   if(input.action==='eat'){
    if(!state.fight||!hopperLeash(point)||state.health>=trainingHealth(state.training))return remember(false,'Save your oatcake for a hurt resident in the chamber.');
    const healed=await this.commit(id,run,'eat','arena',now,receipt);
    if(healed.ok){run.draw=null;run.impact={kind:'heal',point,until:now+FIELD_IMPACT_MS};}
    return remember(healed.ok,healed.message);
+  }
+  if(input.action==='reload'){
+   if(weapon!=='repeater')return remember(false,'Equip the repeater to reload.');
+   const magazine=settleRepeater(run.magazine,now);
+   const loading=reloadRepeater(magazine,now);
+   if(loading===magazine)return remember(false,magazine.reloadAt===null?'All three slots are loaded.':'Reloading.');
+   run.magazine=loading;
+   return remember(true,'Reloading · keep moving.');
   }
   if(!weapon||run.draw||!this.practiceOrFight(run,point,weapon)||
    (state.fight?run.hopper.strikeCooldown>0||run.hopper.phase==='idle':now<run.practiceAt))
@@ -250,7 +263,10 @@ export class SharedField {
    run.draw={view:{from:point,remaining:BOW_DRAW_SECONDS,practice:!state.fight},receipt};
    return remember(true,'Drawing bow.');
   }
+  const magazine=weapon==='repeater'?spendRepeaterRound(run.magazine,now):run.magazine;
+  if(!magazine)return remember(false,run.magazine.reloadAt!==null?'Reloading.':'Empty · reload the repeater.');
   const attacked=await this.attack(id,run,point,weapon,!state.fight,now,receipt);
+  if(attacked)run.magazine=magazine;
   return remember(attacked,run.message);
  }
 }

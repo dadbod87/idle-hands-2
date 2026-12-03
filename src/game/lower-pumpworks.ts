@@ -1,3 +1,4 @@
+import {repeaterMagazineSchema} from './hedgerow-repeater.ts';
 import {z} from 'zod';
 import {dialLedger} from './collector-dial.ts';
 import {SNACK_CAP} from './orchard.ts';
@@ -108,6 +109,7 @@ const frameBase={id:z.uuid()};
 export const lowerInputSchema=z.discriminatedUnion('kind',[
   z.object({...frameBase,kind:z.enum(['tool-chest','archive-chest','kiln-chest','collector-reward'])}).strict(),
   z.object({...frameBase,kind:z.literal('rest')}).strict(),
+  z.object({...frameBase,kind:z.literal('reload-repeater'),expectedPlayerId:z.string().min(1).max(32)}).strict(),
   z.object({...frameBase,kind:z.literal('ring-collector-bell'),token:z.uuid()}).strict(),
   z.object({...frameBase,kind:z.enum(['collect-rematch-salvage','collect-collector-dial']),expectedPlayerId:z.string().min(1).max(32),
     expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
@@ -133,6 +135,7 @@ export const lowerViewSchema=z.object({
   ]).optional(),
   collectorDialPending:z.literal(true).optional(),maxHealth:z.number().int().min(FIELD_HEALTH).max(MAX_FIELD_HEALTH).optional(),weapon:z.enum(FIELD_WEAPON_IDS).nullable(),armor:z.number().int().min(0).max(8),
   oatcake:z.boolean(),
+  magazine:repeaterMagazineSchema.optional(),
   orchardSnacks:z.number().int().min(0).max(SNACK_CAP).optional(),
   maxMana:z.number().int().min(1).max(MAX_FIELD_MANA).optional(),
   wardUntil:z.number().int().nonnegative().optional(),

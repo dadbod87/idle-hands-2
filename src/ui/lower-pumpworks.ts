@@ -1,3 +1,4 @@
+import {REPEATER_CAPACITY} from '../game/hedgerow-repeater.ts';
 import {WARD_WINDOW_MS} from '../game/adventurer-attributes.ts';
 import {fieldConditionReadout,fieldConditionWarning} from '../game/armor-condition.ts';
 import {LOWER_ENEMIES,orchardSnackRemaining,ORCHARD_SNACK_HEAL, type LowerClaim, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
@@ -64,6 +65,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       <button type="button" aria-keyshortcuts="Space">Strike<kbd aria-hidden="true">Space</kbd></button>
       <button type="button" aria-keyshortcuts="Shift" aria-pressed="false" title="Brace against lunges and sweeps. Step out of pressure bursts.">Brace<kbd aria-hidden="true">Shift</kbd></button>
       <button type="button" aria-keyshortcuts="G" hidden>Ward<kbd aria-hidden="true">G</kbd></button>
+      <button type="button" aria-keyshortcuts="R" hidden>Reload<kbd aria-hidden="true">R</kbd></button>
       <button type="button" aria-label="Eat oatcake" aria-keyshortcuts="F">Eat<kbd aria-hidden="true">F</kbd><small class="pump-food-clock" aria-hidden="true" hidden></small></button>
     </div>`;
   const status=root.querySelector<HTMLElement>('.pump-control-status')!;
@@ -73,9 +75,9 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   const conditionAlert=root.querySelector<HTMLElement>('.pump-condition-alert')!;
   const manaLabel=root.querySelector<HTMLElement>('.pump-mana')!;
   const enemyMeter=root.querySelector<HTMLProgressElement>('.pump-enemy-meter')!;
-  const [strike,brace,ward,ration]=root.querySelectorAll<HTMLButtonElement>('button');
+  const [strike,brace,ward,reloadButton,ration]=root.querySelectorAll<HTMLButtonElement>('button');
   const foodClock=ration.querySelector<HTMLElement>('.pump-food-clock')!;
-  for(const action of [strike,brace,ward,ration])allowSecondaryTouch(action);
+  for(const action of [strike,brace,ward,reloadButton,ration])allowSecondaryTouch(action);
   let working=false;
   let painted:LowerView|null|undefined;
   let previousArmorStage='none';
@@ -94,9 +96,14 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   }
   function attack(action:'strike'|'brace'|'ward'){
     const active=view();
-    if(!active?.encounter||action==='strike'&&(!active.weapon||active.drawUntil||active.strikeCue==='resetting'))return;
+    if(!active?.encounter||action==='strike'&&(!active.weapon||strike.disabled))return;
     if(action==='ward'&&(active.weapon!=='staff'||ward.disabled))return;
     return perform({id:crypto.randomUUID(),kind:'combat',encounter:active.encounter,turn:active.turn,action});
+  }
+  function reload(){
+    const active=view();
+    if(!active||reloadButton.disabled||reloadButton.hidden)return;
+    return perform({id:crypto.randomUUID(),kind:'reload-repeater',expectedPlayerId:active.playerId});
   }
   function eat(){
     const active=view();
@@ -122,7 +129,17 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     previousArmorStage=condition.stage;
     const staff=active?.weapon==='staff',mana=staff?active.progress.mana??active.maxMana??0:0;
     const protectedNow=!!active?.wardUntil&&active.wardUntil>active.serverAt;
-    ward.hidden=manaLabel.hidden=!staff;
+    const magazine=active?.magazine;
+    const loading=magazine?.reloadAt!=null;
+    ward.hidden=!staff;
+    reloadButton.hidden=!magazine;
+    reloadButton.disabled=!magazine||loading||magazine.rounds===REPEATER_CAPACITY||working||!allowed;
+    if(reloadButton.firstChild&&reloadButton.firstChild.textContent!==(loading?'Loading':'Reload'))
+      reloadButton.firstChild.textContent=loading?'Loading':'Reload';
+    reloadButton.title='Reload while moving. Taking a hit or bracing interrupts it.';
+    manaLabel.hidden=!(staff||magazine);
+    root.toggleAttribute('data-repeater-equipped',!!magazine);
+    if(magazine)say(manaLabel,magazine.rounds+'/'+REPEATER_CAPACITY+' bolts');
     root.toggleAttribute('data-ward-equipped',staff);
     if(staff)say(manaLabel,'Mana '+mana+'/'+active.maxMana+(protectedNow?' · Ward active':''));
     ward.disabled=working||!allowed||!phase||!mana||protectedNow;
@@ -155,13 +172,13 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       challenge==='won'?'Rematch won':
       challenge==='ended'?'Rematch ended':
       quietGuidance(active,area));
-    const label=active?.weapon==='bow'?'Shoot':active?.weapon==='staff'?'Cast':active?.weapon==='pike'?'Thrust':'Strike';
+    const label=active?.weapon==='bow'||active?.weapon==='repeater'?'Shoot':active?.weapon==='staff'?'Cast':active?.weapon==='pike'?'Thrust':'Strike';
     if(strike.firstChild?.textContent!==label&&strike.firstChild)strike.firstChild.textContent=label;
     const resetting=strikeCue==='resetting';
     strike.toggleAttribute('data-weapon-resetting',resetting);
     if(resetting)strike.setAttribute('aria-description','Weapon recovering');
     else strike.removeAttribute('aria-description');
-    strike.disabled=working||!allowed||!phase||!active?.weapon||!!active.drawUntil||resetting;
+    strike.disabled=working||!allowed||!phase||!active?.weapon||!!active.drawUntil||resetting||loading||magazine?.rounds===0;
     const braced=String(active?.braced===true);
     if(brace.getAttribute('aria-pressed')!==braced)brace.setAttribute('aria-pressed',braced);
     brace.disabled=working||!allowed||!phase;
@@ -184,6 +201,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   strike.onclick=()=>{void attack('strike');};
   brace.onclick=()=>{void attack('brace');};
   ward.onclick=()=>{void attack('ward');};
+  reloadButton.onclick=()=>{void reload();};
   ration.onclick=()=>{void eat();};
   function ringCollector(){
     const active=view(),challenge=active?.collectorChallenge;
@@ -203,5 +221,5 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     return perform({id:crypto.randomUUID(),kind:'collect-collector-dial',
       expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
   }
-  return {paint,attack,eat,ringCollector,collectSalvage,collectDial,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
+  return {paint,attack,eat,reload,ringCollector,collectSalvage,collectDial,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
 }

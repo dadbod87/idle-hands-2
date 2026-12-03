@@ -1,3 +1,11 @@
+# December 3 — a closer ranged option
+
+Recover the Flooded Archive chart to learn the Hedgerow Repeater. Make it at the Dry-side forge with two Scrap, two Supplies and 45 minutes. Fire three quick shots, then reload while moving. Taking a hit or choosing Brace can interrupt the reload. The field bow reaches farther.
+
+# December 3 — lighter first-town downloads
+
+The saw’s animation sheets load when a resident learns the saw or has relevant carpentry progress. The finishing rack and study pages load their illustrations where you see them.
+
 # December 3 — a print for the pond watch
 
 Visit all three Founders’ Pond shores on a shared town account and keep the illustrated print. Preview it in your Journal and choose whether your visitors can see it on your wall.

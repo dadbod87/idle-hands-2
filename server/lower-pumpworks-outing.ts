@@ -1,3 +1,4 @@
+import {interruptRepeater,readyRepeater,reloadRepeater,settleRepeater,spendRepeaterRound,type RepeaterMagazine} from '../src/game/hedgerow-repeater.ts';
 import {braceCoversCharge,braceWindowMs,BRACE_RECOVERY_MS} from '../src/game/wicket-buckler.ts';
 import {dialProgress,type ObservedFight} from '../src/game/collector-dial.ts';
 import type {CollectorDialStore} from './collector-dial-store.ts';
@@ -21,6 +22,7 @@ type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
   weapon:FieldWeapon|null; buckler:boolean; armor:number; marks:number; fightPractice:number; oatcake:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation;
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
+  magazine:RepeaterMagazine; reloadReceipt?:string;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
   impact:LowerView['impact']; returnTo:Point|null; firstAid?:true; last?:Attempt;
   challenge:NonNullable<LowerView['collectorChallenge']>;
@@ -59,7 +61,7 @@ export class LowerWorksOuting {
     const outing:Outing={
       progress:saved.progress,orchardSnacks:saved.orchardSnacks,room,at:now,sentAt:-Infinity,
       weapon,buckler:gear.buckler?.phase==='equipped',armor:fieldArmor(gear),armorCondition:armor?armorCondition(gear.armorCondition,armor):undefined,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
-      fightPractice:0,
+      fightPractice:0,magazine:previous?.magazine??readyRepeater(),reloadReceipt:previous?.reloadReceipt,
       oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
       enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,wardUntil:0,draw:null,drawResult:null,impact:null,returnTo:null,
       challenge:{token:randomUUID(),status:'available'},
@@ -77,6 +79,7 @@ export class LowerWorksOuting {
       ...(collectorDial?{collectorDial:dialProgress(collectorDial)}:{}),
       ...(outing.dialPending?{collectorDialPending:true as const}:{}),
       ...(outing.orchardSnacks>0?{orchardSnacks:outing.orchardSnacks}:{}),
+      ...(outing.weapon==='repeater'?{magazine:settleRepeater(outing.magazine,now)}:{}),
       ...(outing.weapon==='staff'?{maxMana:trainingMana(outing.training)}:{}),
       ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
       ...(outing.armorCondition?{armorCondition:outing.armorCondition}:{}),
@@ -221,6 +224,7 @@ export class LowerWorksOuting {
         const hit=await this.store.takeDamage(playerId,outing.progress,config.damage,trainingHealth(outing.training),position,wake,warded);
         if(warded)outing.wardUntil=0;
         outing.draw=null;
+        outing.magazine=interruptRepeater(outing.magazine,enemy.until);
         outing.progress=hit.progress;
         outing.armor=hit.armor;
         outing.armorCondition=hit.condition??undefined;
@@ -346,6 +350,17 @@ export class LowerWorksOuting {
       return reply(true,restored(health-before),{stockChanged:true});
     }
     if(snackReceipt?.id===input.id)return reply(false,'That request belongs to the orchard snack.');
+    if(input.kind==='reload-repeater'){
+      if(!connected||!outing.room||outing.weapon!=='repeater'||input.expectedPlayerId!==playerId)
+        return reply(false,'Equip the repeater in the lower works before reloading.');
+      if(outing.reloadReceipt===input.id)return reply(true,'That reload already started.',{replayed:true});
+      const magazine=settleRepeater(outing.magazine,now);
+      const loading=reloadRepeater(magazine,now);
+      if(loading===magazine)return reply(false,magazine.reloadAt===null?'All three slots are loaded.':'Reloading.');
+      outing.magazine=loading;
+      outing.reloadReceipt=input.id;
+      return reply(true,'Reloading · keep moving.');
+    }
     if(input.kind==='rest'){
       if(position.room!==LOWER_ROOMS[0]||distance(position.position,LANDING_BENCH.point)>1.4||
         !clearSegment(LOWER_ROOMS[0],position.position,LANDING_BENCH.point,LOWER_WORLDS[LOWER_ROOMS[0]]))
@@ -426,11 +441,14 @@ export class LowerWorksOuting {
     if(input.action==='brace'){
       if(now<outing.braceAt)return finish(false,'Brace is still recovering.');
       outing.braceUntil=now+braceWindowMs(outing.buckler);outing.braceAt=now+BRACE_RECOVERY_MS;outing.draw=null;
+      outing.magazine=interruptRepeater(outing.magazine,now);
       return finish(true,outing.buckler?'Braced with your Wicket Buckler.':'Braced.');
     }
     const weapon=outing.weapon;
     if(!weapon)return finish(false,'Equip a field weapon at the survey locker before heading down.');
     if(now<outing.strikeAt||outing.draw)return finish(false,'Your weapon is still recovering.');
+    const magazine=weapon==='repeater'?spendRepeaterRound(outing.magazine,now):outing.magazine;
+    if(!magazine)return finish(false,outing.magazine.reloadAt!==null?'Reloading.':'Empty · reload the repeater.');
     outing.strikeAt=now+weaponRecovery(FIELD_WEAPONS[weapon].cooldown,outing.training);
     if(weapon==='bow'){
       outing.drawResult=null;
@@ -438,6 +456,7 @@ export class LowerWorksOuting {
       return finish(true,'Hold still to draw your bow.');
     }
     const result=await this.strike(playerId,outing,position.position,weapon,now);
+    outing.magazine=magazine;
     return finish(result.ok,result.message);
   }
   private async claim(playerId:string,position:TownPosition,outing:Outing,kind:LowerClaim,id:string,now:number,

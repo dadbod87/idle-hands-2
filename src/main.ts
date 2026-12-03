@@ -702,6 +702,7 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Shift')void depths.attack('brace');
  if(event.code==='KeyF')void depths.eat();
  if(event.code==='KeyG')void depths.attack('ward');
+ if(event.code==='KeyR')void depths.reload();
 });
 
 async function flushMovement(force=false):Promise<void>{
@@ -830,6 +831,7 @@ const pumpworks=createPumpworks({
  }),
  equipment:item=>workshop.showFieldGear(item),
  platePattern:()=>town?.snapshot?.collectorGaugeOwned===true,
+ repeaterPattern:()=>town?.snapshot?.archiveChartOwned===true,
  jerkinPattern:()=>({
   learned:earnedFieldCertificate(town?.snapshot?.outing?.journal??[]),
   sewingBusy:!!sewingJob(town?.snapshot?.tailoring),
@@ -903,6 +905,7 @@ window.addEventListener('keydown',event=>{
   event.preventDefault();pumpworks.strike();
  }else if(event.key==='Shift')pumpworks.brace();
  else if(event.key.toLowerCase()==='f')pumpworks.eat();
+ else if(event.code==='KeyR')pumpworks.reload();
 });
 const mossbank=createMossbank({
  open:openPanel,body,place:()=>session.room==='mossbank'?session.nearby()?.id:undefined,
@@ -1746,6 +1749,7 @@ function activate(stop: Stop) {
  if(pumpworks&&session.room==='pumpworks'&&stop.id==='pumpworks-bell'){
     const field=pumpworks.current();
     feedback.textContent=field?.pike==='equipped'?'Stand between the two floor marks, then Thrust at the bell.':
+     field?.repeater==='equipped'?'Shoot at the bell, then try reloading while you walk.':
      field?.bow==='equipped'?'Hold still and Shoot at the bell.':field?.staff==='equipped'?'Try Pulse on the bell.':
      field?.rod==='equipped'||field?.blade==='equipped'||field?.maul==='equipped'?'Try Strike on the bell.':'Equip a weapon to ring the bell.';
     return;

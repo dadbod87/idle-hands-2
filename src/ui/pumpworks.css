@@ -212,12 +212,12 @@
 .game-controls #depths-controls [data-snack-wait] {
  flex-direction:column;gap:1px;padding-block:3px;line-height:1.08;
 }
-#depths-controls[data-ward-equipped] .pump-action-row {
+#depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-action-row {
  grid-template-columns:repeat(4,minmax(0,1fr));
 }
 @media(max-width:430px) {
- #depths-controls[data-ward-equipped] .pump-action-row { flex-basis:100%; container-type:inline-size; }
- #depths-controls[data-ward-equipped] .pump-action-row button { font-size:min(.9rem,7cqi); }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-action-row { flex-basis:100%; container-type:inline-size; }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-action-row button { font-size:min(.9rem,7cqi); }
  #depths-controls .pump-readout { container:field-readout / inline-size; }
  #depths-controls .pump-control-status { display:block; min-block-size:3lh; }
  @container field-readout (min-width:8rem) {
@@ -229,8 +229,8 @@
   min-height:44px; padding:4px 6px; font-size:.72rem; line-height:1.15;
  }
  #depths-controls .pump-action-row button { font-size:.78rem; }
- .shell:has(#depths-controls[data-ward-equipped]:not([hidden])) #location { font-size:.64rem; }
- .shell:has(#depths-controls[data-ward-equipped]:not([hidden])) #feedback { font-size:.72rem; height:3em; }
+ .shell:has(#depths-controls:is([data-ward-equipped],[data-repeater-equipped]):not([hidden])) #location { font-size:.64rem; }
+ .shell:has(#depths-controls:is([data-ward-equipped],[data-repeater-equipped]):not([hidden])) #feedback { font-size:.72rem; height:3em; }
 }
 
 .pump-condition-alert {
@@ -270,16 +270,16 @@
   font-size:.75rem;height:3.6em;line-height:1.17;
  }
  #depths-controls .pump-action-row { flex-basis:47%; }
- #depths-controls[data-ward-equipped] .pump-action-row { flex-basis:53%; }
- #depths-controls[data-ward-equipped] .pump-action-row button { padding-inline:4px;font-size:.75rem; }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-action-row { flex-basis:53%; }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-action-row button { padding-inline:4px;font-size:.75rem; }
  #depths-controls .pump-readout {
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;
   font-size:.77rem;line-height:1.12;
  }
  #depths-controls .pump-control-status { grid-column:1/-1; }
  #depths-controls .pump-condition { grid-column:2;grid-row:2; }
- #depths-controls[data-ward-equipped] .pump-control-status { grid-column:1; }
- #depths-controls[data-ward-equipped] .pump-mana { grid-column:2;grid-row:1;margin:0; }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-control-status { grid-column:1; }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-mana { grid-column:2;grid-row:1;margin:0; }
  .shell:has(#depths-controls:not([hidden])) #places span[aria-hidden] { font-size:.9em;line-height:1; }
  .shell:has(#depths-controls:not([hidden])) #location {
   font-size:min(.76rem,19px);max-width:38%;
@@ -289,3 +289,10 @@
 .bag-slots .bag-slot[data-pump-bag=lantern][hidden] { display:none; }
 
 .forge-pike > :nth-child(n+4) { grid-column:1/-1; }
+
+#pump-controls[data-repeater-equipped] .pump-action-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#pump-controls button[hidden] { display:none; }
+@media(max-width:430px) {
+ #pump-controls[data-repeater-equipped] .pump-action-row { flex-basis:100%; container-type:inline-size; }
+ #pump-controls[data-repeater-equipped] .pump-action-row button { padding-inline:3px; font-size:min(.9rem,7cqi); }
+}

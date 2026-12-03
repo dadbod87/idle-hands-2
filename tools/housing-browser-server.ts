@@ -25,6 +25,7 @@ const riverResidents=[{id:'river-purl',name:'Purlbank'},{id:'river-rill',name:'B
 const trouserTailor={id:'trousers-twill',name:'Twillmark'};
 const trouserVisitor={id:'trousers-hem',name:'Hemlock Row'};
 const plateOwner={id:'plate-gasket',name:'Gasket'};
+const repeaterOwner={id:'repeater-sprocket',name:'Sprocket'};
 const platePeer={id:'plate-hetty',name:'Hetty'};
 const plateFighter={id:'plate-barrel',name:'Barrel'};
 const pikeCombatResident={id:'depth-fixture-elder',name:'Elder'};
@@ -40,7 +41,7 @@ const satchelResidents=[
 const review=process.env.IH2_HOUSING_REVIEW==='1',apiPort=review?4240:4230,controlPort=review?4242:4232,gamePort=review?4241:4231;
 const {pool}=await openBrowserDatabase(review?'ih2_housing_review':'ih2_housing_browser');
 await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
-let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,plateOwner,platePeer,plateFighter,pondHomeowner,pondHomeGuest,pondResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
+let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,plateOwner,platePeer,plateFighter,repeaterOwner,pondHomeowner,pondHomeGuest,pondResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const linn=await app.store.ensurePlayer('linn','Linn');
@@ -164,6 +165,17 @@ await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',
 }]);
 await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[plateOwner.id,{
  ...freshLowerProgress(),revision:1,collectorCleared:true,collectorClaim:randomUUID(),
+}]);
+const repeaterMaker=await app.store.ensurePlayer(repeaterOwner.id,repeaterOwner.name);
+repeaterMaker.workshop.inventory.scrap=3;
+repeaterMaker.workshop.inventory.supplies=3;
+await pool.query('update ih2.players set workshop=$2 where id=$1',[repeaterOwner.id,repeaterMaker.workshop]);
+await app.store.savePosition(repeaterOwner.id,{room:'pumpworks',position:FORGE_STOP.point});
+await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[repeaterOwner.id,{
+ ...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',reported:true,cleared:true,
+}]);
+await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[repeaterOwner.id,{
+ ...freshLowerProgress(),revision:1,crawlerCleared:true,archiveClaim:randomUUID(),
 }]);
 await app.store.ensurePlayer(platePeer.id,platePeer.name);
 await app.store.savePosition(platePeer.id,{room:'square',position:{x:PUMPWORKS_DOOR.point.x+1,y:PUMPWORKS_DOOR.point.y}});

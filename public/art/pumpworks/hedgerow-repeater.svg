@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="56" viewBox="0 0 72 56">
+ <title>Hedgerow Repeater</title>
+ <g stroke="#374539" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M9 38l21-9 12-23 9 5-10 22-16 17H12l-3-7Z" fill="#a97b55"/>
+  <path d="M13 40l14-5M24 44l7-5" fill="none" stroke="#704f3e" stroke-width="1.2"/>
+  <path d="M25 14c8 5 13 13 18 16s13 3 19 6l-4 7c-9-4-17-4-23-9S26 24 21 19Z" fill="#748978"/>
+  <path d="M24 17l12 10 23 12" fill="none" stroke="#d6c59b" stroke-width="1"/>
+  <path d="M43 8l7 4-5 10-7-4Z" fill="#d1a461"/>
+  <path d="M25 25l20-12 5 3-13 20-6 2Z" fill="#c9ac75"/>
+  <path d="M33 27l9-8m-5 12l8-10" fill="none" stroke="#785e46" stroke-width="1.2"/>
+ </g>
+</svg>

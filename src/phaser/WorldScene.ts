@@ -3,7 +3,6 @@ import {shirtLayerKey,shirtSheet,validMarketShirtDye,type MarketShirtDye} from '
 import {MOSSWALK_SHEET} from '../game/mosswalk-boots.ts';
 import {WATERLINE_PIN_ART} from '../game/waterline-pin.ts';
 import {PIKE_PROFILE} from '../game/ditch-keeper-pike.ts';
-import {MAUL_PROFILE} from '../game/gatekeeper-maul.ts';
 import {BUCKLER_ART} from '../game/wicket-buckler.ts';
 import {validCapeColor,type CapeColor} from '../game/rain-cape.ts';
 import {constructionPhaseLabel} from '../ui/housing-construction-view.ts';
@@ -23,7 +22,7 @@ import {KERCHIEF_COLORS,validKerchief,type FieldKerchief,type KerchiefTie} from 
 import {SEWING_TABLE} from '../game/tailoring.ts';
 import {KERCHIEF_RIG_WIDTH,KERCHIEF_INK,KERCHIEF_OUTLINES,KERCHIEF_TRIM,KERCHIEF_GOLD_TRIM} from '../art/field-kerchief.ts';
 import {armorArtName,validWornArmor,VEST_FINISHES,type FieldArmor,type VestFinish,type WornArmor} from '../game/field-appearance.ts';
-import {BOW_DRAW_SECONDS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,type BowDraw,type BowTrace,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
+import {BOW_DRAW_SECONDS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,FIELD_WEAPONS,type BowDraw,type BowTrace,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import type {MossbankSurvey} from '../game/mossbank.ts';
 import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperOpen,type FieldImpact,type HopperMotion} from '../game/pumpworks-chase.ts';
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD,MOSSBANK_STOPS,MOSSBANK_TREES} from '../game/mossbank-room.ts';
@@ -246,7 +245,7 @@ export class WorldScene extends Phaser.Scene {
   private gestureOffset=0;
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
-  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image}>();
+  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
   nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
@@ -802,6 +801,7 @@ export class WorldScene extends Phaser.Scene {
   private localBuckler?:Phaser.GameObjects.Image;
   private localMaul?:Phaser.GameObjects.Image;
   private localPike?:Phaser.GameObjects.Image;
+  private localRepeater?:Phaser.GameObjects.Image;
   private localPin?:Phaser.GameObjects.Image;
   waterlinePin=false;
   private pikePracticeBand?:Phaser.GameObjects.Graphics;
@@ -943,20 +943,20 @@ export class WorldScene extends Phaser.Scene {
     if(!image.visible)image.setVisible(true);
     return image;
   }
-  private paintForgedWeapon(previous:Phaser.GameObjects.Image|undefined,worn:boolean,facing:Facing,x:number,y:number,swing:number,weapon:'maul'|'pike'){
+  private paintForgedWeapon(previous:Phaser.GameObjects.Image|undefined,worn:boolean,facing:Facing,x:number,y:number,swing:number,weapon:'maul'|'pike'|'repeater'){
     if(!worn){if(previous?.visible)previous.setVisible(false);return previous;}
-    const key=weapon==='maul'?'gatekeepers-maul':'ditch-keeper-pike';
+    const key=weapon==='maul'?'gatekeepers-maul':weapon==='pike'?'ditch-keeper-pike':'hedgerow-repeater';
     if(!this.textures.exists(key)){
       if(!this.activityLoading.has(key)){
         this.activityLoading.add(key);
-        this.load.svg(key,weapon==='maul'?MAUL_PROFILE.art:PIKE_PROFILE.art);
+        this.load.svg(key,FIELD_WEAPONS[weapon].art);
         if(!this.load.isLoading())this.load.start();
       }
       return previous;
     }
     const hand=facing==='west'?-1:1;
     const pike=weapon==='pike';
-    const image=previous??this.add.image(x,y,key).setOrigin(.29,.72).setScale(pike ? .84 : .64);
+    const image=previous??this.add.image(x,y,key).setOrigin(.29,.72).setScale(pike ? .84 : weapon==='repeater' ? .47 : .64);
     const mx=x+hand*(5+(pike?swing*12:0)),my=y-20,depth=y+(facing==='north'?-.09:.79);
     const rotation=hand*(pike?swing*.45:swing);
     if(image.x!==mx||image.y!==my)image.setPosition(mx,my);
@@ -1276,7 +1276,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
-    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localPin=undefined;this.pikePracticeBand=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;
+    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localPin=undefined;this.pikePracticeBand=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.furnitureOccluders=[];
@@ -1899,6 +1899,7 @@ export class WorldScene extends Phaser.Scene {
       peers:[...this.residentViews].flatMap(([id,view])=>view.shirt?.visible?[{id,frame:view.shirt.frame.name}]:[])},
     pikePracticeBand:this.pikePracticeBand?.visible===true,
     wornWaterlinePins:{own:this.localPin?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pin?.visible?[id]:[])},
+    wornRepeaters:{own:this.localRepeater?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.repeater?.visible?[id]:[])},
     wornPikes:{own:this.localPike?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pike?.visible?[id]:[])},
     wornMauls:{own:this.localMaul?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.maul?.visible?[id]:[])},
     wornBucklers:{own:this.localBuckler?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.buckler?.visible?[id]:[])},
@@ -2055,6 +2056,10 @@ export class WorldScene extends Phaser.Scene {
     const thrust=maulImpact&&'weapon' in maulImpact&&maulImpact.weapon==='pike';
     const pikeMotion=this.reducedMotion.matches?0:thrust ? .85 : upperSweep?Math.max(0,(upperSweep.until-performance.now())/ROD_SWEEP_MS):0;
     this.localPike=this.paintForgedWeapon(this.localPike,readyToCarry&&practiceGear?.pike==='equipped',armorFacing,x,y,pikeMotion,'pike');
+    const upperShot=this.room==='pumpworks'?this.pumpworksEncounter?.()?.shot:null;
+    const repeatMotion=this.reducedMotion.matches?0:maulImpact&&'weapon' in maulImpact&&maulImpact.weapon==='repeater'?
+     -.18:upperShot?-.22*Math.max(0,(upperShot.until-performance.now())/BOW_TRACE_MS):0;
+    this.localRepeater=this.paintForgedWeapon(this.localRepeater,readyToCarry&&practiceGear?.repeater==='equipped',armorFacing,x,y,repeatMotion,'repeater');
     if(practiceGear){
       this.fieldKerchief=this.drawKerchief(this.fieldKerchief,this.resting?'none':practiceGear.kerchief,this.facing,x,y,rig,this.frame,practiceGear.kerchiefTie);
     }
@@ -2098,7 +2103,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const nearPeers=new Set(peers.map(peer=>peer.id));
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
-      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();this.residentViews.delete(id);
+      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();this.residentViews.delete(id);
     }
     const waveNow=this.waveTime();
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
@@ -2139,6 +2144,7 @@ export class WorldScene extends Phaser.Scene {
       view.buckler=this.paintBuckler(view.buckler,peer.wornBuckler===true,view.motion.facing,px,py);
       view.maul=this.paintForgedWeapon(view.maul,peer.wornWeapon==='maul',view.motion.facing,px,py,0,'maul');
       view.pike=this.paintForgedWeapon(view.pike,peer.wornWeapon==='pike',view.motion.facing,px,py,0,'pike');
+      view.repeater=this.paintForgedWeapon(view.repeater,peer.wornWeapon==='repeater',view.motion.facing,px,py,0,'repeater');
       view.pin=this.paintWaterlinePin(view.pin,peer.wornWaterlinePin===true,view.motion.facing,px,py,view.motion.frame);
       const vest=validWornArmor(peer.wornArmor)?peer.wornArmor:null;
       view.armor=this.drawFieldArmor(view.armor,vest?.armor??null,vest?.finish,view.motion.facing,px,py,peer.id,frame%7);

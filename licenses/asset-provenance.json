@@ -3083,6 +3083,16 @@
       "modifications": "Original illustrated brass and enamel lapel pin, reused in the Bag and world layers."
     },
     {
+      "id": "hedgerow-repeater",
+      "path": "public/art/pumpworks/hedgerow-repeater.svg",
+      "sha256": "76c19981914563992b8073237e452377d978c272e36af871c389522ebdc0fcbd",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/hedgerow-repeater.svg",
+      "date": "2026-12-03",
+      "modifications": "Original from the project’s three-shot field drill with explicit raster dimensions."
+    },
+    {
       "id": "ditch-keeper-pike",
       "path": "public/art/pumpworks/ditch-keeper-pike.svg",
       "sha256": "add388fd2e98fb650ee6c1c794a428aba3cb22c1754ac452a1d56e619ad6967e",

@@ -1,3 +1,4 @@
+import {beginRepeater,REPEATER_COST,repeaterOrderSchema,type RepeaterAction} from './hedgerow-repeater.ts';
 import {PLATE_ARMOR,PLATE_COST,PLATE_NAME,PLATE_REFIT_COST,newPlateCondition,nextPlateRefit,plateCanReplace,plateOrderSchema,plateWear,startPlate,type PlateAction} from './sluicekeepers-plate.ts';
 import {JERKIN_COST,JERKIN_MEND_COST,JERKIN_NAME,JERKIN_ORDER_MS,jerkinCanReplace,jerkinOrderSchema,jerkinWear,newJerkinCondition,nextJerkinMend,type JerkinAction} from './hedgehide-jerkin.ts';
 import {beginPike,PIKE_COST,pikeOrderSchema,type PikeAction} from './ditch-keeper-pike.ts';
@@ -34,6 +35,8 @@ export const pumpworksRecordSchema=z.object({
  maulOrder:maulOrderSchema.optional(),
  pike:z.enum(['packed','equipped']).optional(),
  pikeOrder:pikeOrderSchema.optional(),
+ repeater:z.enum(['packed','equipped']).optional(),
+ repeaterOrder:repeaterOrderSchema.optional(),
  blade:z.enum(['unissued','packed','equipped']).default('unissued'),
  vest:z.enum(['unissued','packed','equipped']).default('unissued'),
  kerchief:z.enum(FIELD_KERCHIEFS).default('none'),
@@ -47,7 +50,7 @@ export const pumpworksRecordSchema=z.object({
  buckler:bucklerSchema.optional(),
  armorCondition:armorConditionSchema.optional(),
  armorFinishes:z.object({padded:z.enum(VEST_FINISHES).optional(),riveted:z.enum(VEST_FINISHES).optional()}).strict().optional(),
- weaponPractice:z.object({rod:practiceMarks.optional(),bow:practiceMarks.optional(),staff:practiceMarks.optional(),blade:practiceMarks.optional(),maul:practiceMarks.optional(),pike:practiceMarks.optional()}).strict().optional(),
+ weaponPractice:z.object({rod:practiceMarks.optional(),bow:practiceMarks.optional(),staff:practiceMarks.optional(),blade:practiceMarks.optional(),maul:practiceMarks.optional(),pike:practiceMarks.optional(),repeater:practiceMarks.optional()}).strict().optional(),
  oatcake:z.enum(['unissued','packed','used']).default('unissued'),
  satchel:z.enum(['none','carried','at-pump']),
  satchelRecoverBy:z.number().int().nonnegative().optional(),
@@ -71,6 +74,10 @@ export const pumpworksRecordSchema=z.object({
     ||state.maul!==undefined&&state.maulOrder===undefined
     ||state.pikeOrder!==undefined&&(!state.reported||!state.forge||state.forge.phase==='working'||state.pikeOrder.startedAt<state.forge.readyAt)
     ||state.pike!==undefined&&state.pikeOrder===undefined
+    ||state.repeaterOrder!==undefined&&(!state.reported||state.rod==='unissued')
+    ||state.repeater!==undefined&&state.repeaterOrder===undefined
+    ||state.repeaterOrder!==undefined&&!state.repeater&&(state.forge?.phase==='working'||state.stamp?.collectedAt===null
+      ||state.lantern?.phase==='working'||state.buckler?.phase==='working'||state.maulOrder&&!state.maul||state.pikeOrder&&!state.pike||state.plate?.phase==='working')
     ||(state.armorCondition?.jerkin!==undefined)!==!!(state.jerkin&&state.jerkin.phase!=='working')
     ||(state.armorCondition?.plate!==undefined)!==!!(state.plate&&state.plate.phase!=='working')
     ||state.plate!==undefined&&(!state.reported||state.rod==='unissued')
@@ -99,7 +106,7 @@ export const pumpworksRecordSchema=z.object({
  }
 });
 export type PumpworksState=z.infer<typeof pumpworksRecordSchema>;
-export type PumpworksAction=JerkinAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksAction=JerkinAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'sewing-table'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -126,6 +133,7 @@ export function pendingForgeWork(state:PumpworksState|null|undefined){
  if(state?.buckler?.phase==='working')return {item:'buckler' as const,readyAt:state.buckler.readyAt};
  if(state?.maulOrder&&!state.maul)return {item:'maul' as const,readyAt:state.maulOrder.readyAt};
  if(state?.pikeOrder&&!state.pike)return {item:'pike' as const,readyAt:state.pikeOrder.readyAt};
+ if(state?.repeaterOrder&&!state.repeater)return {item:'repeater' as const,readyAt:state.repeaterOrder.readyAt};
  if(state?.plate?.phase==='working')return {item:'plate' as const,readyAt:state.plate.readyAt};
  return null;
 }
@@ -133,6 +141,7 @@ export function fieldMaterialCost(action:unknown):{scrap:number;supplies:number;
  if(action==='start-plate')return PLATE_COST;
  if(action==='refit-plate')return PLATE_REFIT_COST;
  if(action==='start-pike')return PIKE_COST;
+ if(action==='start-repeater')return REPEATER_COST;
  if(action==='start-jerkin')return JERKIN_COST;
  if(action==='mend-jerkin')return JERKIN_MEND_COST;
  return action==='start-lantern'?LANTERN_MATERIALS:action==='start-buckler'?BUCKLER_COST:action==='start-maul'?MAUL_COST:armorMaterialCost(action);
@@ -159,7 +168,7 @@ export function satchelExpired(state:PumpworksState,now:number){
  return state.satchel==='at-pump'&&state.satchelRecoverBy!==undefined&&now>=state.satchelRecoverBy;
 }
 
-export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),options:{earnedTraining?:number;wear?:true;connected?:true;knowsJerkin?:boolean;knowsPlate?:boolean;sewingBusy?:boolean}={}):Result{
+export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),options:{earnedTraining?:number;wear?:true;connected?:true;knowsJerkin?:boolean;knowsPlate?:boolean;knowsRepeater?:boolean;sewingBusy?:boolean}={}):Result{
  const refuse=(message:string):Result=>({ok:false,message});
  const accept=(changes:Partial<PumpworksState>,message:string,returnToBed?:true):Result=>({
   ok:true,state:{...state,...changes,revision:state.revision+1},message,...(returnToBed?{returnToBed}:{}),
@@ -421,6 +430,27 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
     if(state.pike==='packed')return accept(wieldWeapon(state,'pike'),'Ditch-Keeper’s Pike equipped.');
    }else if(state.pike==='equipped')return accept({pike:'packed'},'Ditch-Keeper’s Pike packed.');
    return refuse('The pike is already in that position.');
+  case 'start-repeater': {
+   if(!options.connected||place!=='forge'||state.fight||!state.reported||state.rod==='unissued'||!options.knowsRepeater)
+    return refuse('Recover the Flooded Archive chart to learn this pattern.');
+   if(state.repeaterOrder)return refuse('Your repeater order is already saved.');
+   if(pendingForgeWork(state))return refuse('Collect your current forge work first.');
+   const repeaterOrder=beginRepeater(now);
+   if(!repeaterOrder)return refuse('The forge clock needs to settle.');
+   return accept({repeaterOrder},'Hedgerow Repeater underway. The spring has been briefed.');
+  }
+  case 'collect-repeater':
+   if(!options.connected||place!=='forge'||state.fight||!state.repeaterOrder||state.repeater||now<state.repeaterOrder.readyAt)
+    return refuse('Collect the finished repeater at the dry-side forge.');
+   return accept({repeater:'packed'},'Hedgerow Repeater packed in Bag.');
+  case 'equip-repeater':
+  case 'pack-repeater':
+   if(!options.connected||state.fight||!state.repeater)return refuse('Finish the repeater and leave the encounter first.');
+   if(action==='equip-repeater'){
+    if(state.buckler?.phase==='equipped')return refuse('Pack the buckler before equipping the two-handed repeater.');
+    if(state.repeater==='packed')return accept(wieldWeapon(state,'repeater'),'Hedgerow Repeater equipped.');
+   }else if(state.repeater==='equipped')return accept({repeater:'packed'},'Hedgerow Repeater packed.');
+   return refuse('The repeater is already in that position.');
   case 'equip-riveted':
   case 'pack-riveted': {
    if(!state.forge||state.fight)return refuse('Check the forge and end the encounter before changing armor.');

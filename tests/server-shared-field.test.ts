@@ -1,3 +1,4 @@
+import {REPEATER_ORDER_MS,REPEATER_RELOAD_MS} from '../src/game/hedgerow-repeater.ts';
 import {PLATE_COST,PLATE_HOUR,PLATE_REFIT_COST} from '../src/game/sluicekeepers-plate.ts';
 import {LANTERN_MATERIALS,LANTERN_MS} from '../src/game/field-lantern.ts';
 import assert from 'node:assert/strict';
@@ -1093,6 +1094,113 @@ test('Collector pattern pays once for plate and trades ordinary wear for heavy p
  }finally{
   await app.close();
   await pool.query('delete from ih2.players where id=$1',[id]);
+  await pool.end();
+ }
+});
+
+test('Archive chart unlocks one paid repeater and upper practice reload follows the server clock',
+ {skip:!target,timeout:17000},async()=>{
+ const pool=database(target),resident={id:'repeater-forester',name:'Forester'};
+ let now=Date.UTC(2026,11,3,19),transportAt=0;
+ const store=new TownStore(pool,{now:()=>now});
+ const stream=new AbortController();
+ const app=createTownServer({pool,secret:'isolated-repeater-forge-practice-key',now:()=>now,
+  transportNow:()=>transportAt+=300,port:0,fixtureResidents:[resident]});
+ const forge=worlds.pumpworks.stops.find(stop=>stop.id==='pumpworks-forge')!;
+ try{
+  if(nativeData&&new URL(target!).port==='56371')
+   assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  const {id,name}=resident,{workshop}=await store.ensurePlayer(id,name);
+  workshop.inventory={scrap:4,timber:1,supplies:4};
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[id,workshop]);
+  await store.savePosition(id,{room:'pumpworks',position:forge.point});
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,{
+   ...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',reported:true,cleared:true,
+  }]);
+  const base='http://127.0.0.1:'+await app.listen();
+  let cookie='';
+  const send=(path:string,body?:unknown)=>fetch(base+'/api/town/'+path,{method:body===undefined?'GET':'POST',
+   headers:{'X-IH2-Schema':TOWN_SCHEMA,Cookie:cookie,...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'})},
+   body:body===undefined?undefined:JSON.stringify(body)});
+  const login=await send('login',{fixtureId:id});
+  assert.equal(login.status,200);
+  cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+  const events=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:stream.signal});
+  assert.equal(events.status,200);
+  void events.body?.pipeTo(new WritableStream()).catch(()=>{});
+  const station=(revision:number,action:Extract<SharedFieldInput,{kind:'station'}>['action']):SharedFieldInput=>
+   ({kind:'station',revision,action,expectedPlayerId:id,id:randomUUID()});
+  const sendField=async(input?:SharedFieldInput):Promise<SharedFieldReply>=>{
+   const response=await send('field',input);
+   assert.equal(response.status,200,await response.clone().text());
+   return response.json();
+  };
+  const start=station(1,'start-repeater');
+  assert.match((await sendField(start)).message,/Archive chart/);
+  assert.deepEqual((await store.snapshot(id)).workshop.inventory,workshop.inventory);
+  await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[id,{
+   ...freshLowerProgress(),revision:1,crawlerCleared:true,archiveClaim:randomUUID(),
+  }]);
+  const started=await sendField(start);
+  assert.equal(started.ok,true,started.message);
+  const order=started.view.state.repeaterOrder!;
+  assert.equal(order.readyAt,now+REPEATER_ORDER_MS);
+  assert.equal((await sendField(start)).replayed,true);
+  assert.deepEqual((await store.snapshot(id)).workshop.inventory,{scrap:2,timber:1,supplies:2});
+  assert.match((await sendField(station(2,'start-forge'))).message,/current forge work/);
+  now=order.readyAt-1;
+  assert.equal((await sendField(station(2,'collect-repeater'))).ok,false);
+  now++;
+  assert.equal((await sendField(station(2,'collect-repeater'))).view.state.repeater,'packed');
+  const worn=await sendField(station(3,'equip-repeater'));
+  assert.equal(worn.view.state.repeater,'equipped');
+  assert.equal(worn.view.state.rod,'packed');
+  let feet=forge.point;
+  const move=async(position:Point)=>{
+   now+=160;
+   const response=await send('movement',{room:'pumpworks',position});
+   assert.equal(response.status,200,await response.clone().text());
+   feet=position;
+  };
+  for(const to of routeTo('pumpworks',feet,PRACTICE_BELL,worlds.pumpworks)){
+   const from=feet,steps=Math.ceil(Math.hypot(from.x-to.x,from.y-to.y)/.5);
+   for(let i=1;i<=steps;i++)await move({x:from.x+(to.x-from.x)*i/steps,y:from.y+(to.y-from.y)*i/steps});
+  }
+  assert.ok(Math.hypot(feet.x-PRACTICE_BELL.x,feet.y-PRACTICE_BELL.y)<.1);
+  const combat=(view:SharedFieldView,action:'attack'|'reload'):SharedFieldInput=>
+   ({kind:'combat',id:randomUUID(),revision:view.state.revision,encounter:view.encounter!,turn:view.nextTurn,action});
+  let view=(await sendField()).view;
+  assert.deepEqual(view.magazine,{rounds:3,reloadAt:null});
+  for(let rounds=2;rounds>=0;rounds--){
+   const shot=combat(view,'attack');
+   const fired=await sendField(shot);
+   assert.equal(fired.ok,true,fired.message);
+   assert.equal(fired.view.magazine?.rounds,rounds);
+   assert.equal(fired.view.draw,null);
+   assert.ok(fired.view.shot);
+   assert.equal((await sendField(shot)).replayed,true);
+   assert.equal((await sendField(combat(fired.view,'attack'))).ok,false);
+   view=(await sendField()).view;
+   now+=320;
+  }
+  const empty=await sendField(combat(view,'attack'));
+  assert.match(empty.message,/Empty/);
+  const reload=combat(empty.view,'reload');
+  const loading=await sendField(reload);
+  const deadline=loading.view.magazine!.reloadAt!;
+  assert.equal(deadline,now+REPEATER_RELOAD_MS);
+  assert.equal((await sendField(reload)).view.magazine?.reloadAt,deadline);
+  await move({x:feet.x-.4,y:feet.y});
+  now=deadline-1;
+  assert.equal((await sendField()).view.magazine?.rounds,0);
+  now++;
+  assert.deepEqual((await sendField()).view.magazine,{rounds:3,reloadAt:null});
+  assert.equal((await new FieldStore(pool).read(id)).state.repeater,'equipped');
+ }finally{
+  stream.abort();
+  await app.close();
+  await pool.query('delete from ih2.players where id=$1',[resident.id]);
   await pool.end();
  }
 });

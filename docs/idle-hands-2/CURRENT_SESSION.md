@@ -1,5 +1,9 @@
 # December 2 — first item collection review
 
+## December 3 playable candidates
+
+Use the [dated playable evidence](https://github.com/dadbod87/idle-hands-2/blob/docs/dec03-playable-checkpoints/docs/evidence/2026-12-03-playable/REPORT.md) to see which exact source revisions passed. The [Repeater handoff](handoffs/2026-12-03-hedgerow-repeater.md) records the local ranged-combat candidate. Keep saved previews and databases stopped and preserve the hosted acceptance queue.
+
 The first review batch combines Gear and item tooltips, the Collector’s Blue Enamel Dial and housing display, the Rain Clerk’s Cape, the Wicket Buckler, the Gatekeeper’s Maul, Mosswalk Boots, the Two-Person Bench and the Damp-Boot Rack. The [item roster](design/FIRST_ARC_ITEM_ROUTES.md) records the first-arc breadth and planned acquisition routes. The [dated verification report](https://github.com/dadbod87/idle-hands-2/blob/docs/dec02-overnight-evidence/docs/evidence/2026-12-02-item-collection/REPORT.md) tracks exact local checkpoints and test fixtures. Keep saved previews and databases stopped. Check the two older open PRs before any hosted validation or merge. Continue with a measured leather-versus-plate encounter and a distinct casual wardrobe once this candidate has passed its own acceptance checks.
 
 # December 2 — crafted items, quest rewards and rare finds

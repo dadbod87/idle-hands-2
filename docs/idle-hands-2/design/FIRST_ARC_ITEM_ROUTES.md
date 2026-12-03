@@ -16,17 +16,41 @@ A useful first option should come from each path before a player meets a long ga
 
 | Item or pair | Source and early reason to keep it | First art and game checks |
 | --- | --- | --- |
-| **Wicket Buckler** | Study · craft a shield after learning Brace. It could let a one-handed player hold a charge guard slightly longer. An expanding floor ring still requires movement. | Main/offhand; block tell and four facings; bow preview names the packed buckler. Measure useful blocks before tuning the guard window. |
-| **Gatekeeper’s Maul** | Study · forge a committed two-handed hammer. It earns time against a heavy staggered opponent and is slower to recover than a blade. | Long swing and two-hand pose; forecast attack range; a normal blade, a ranged weapon and a shield retain separate reasons to exist. |
+| **Wicket Buckler** | Batch · craft a shield after learning Brace. It lets a one-handed player hold a charge guard slightly longer. An expanding floor ring still requires movement. | Main/offhand; block tell and four facings; bow preview names the packed buckler. Measure useful blocks before tuning the guard window. |
+| **Gatekeeper’s Maul** | Batch · forge a committed two-handed hammer. It earns time against a heavy staggered opponent and is slower to recover than a blade. | Long swing and two-hand pose; forecast attack range; a normal blade, a ranged weapon and a shield retain separate reasons to exist. |
 | **Ditch-Keeper’s Pike**, **Hedgerow Repeater** | Study · wood and smithing share the pike's shaft and point. A regional shooter's kit offers several short shots with a clear reload, while the current bow has a patient aimed draw. | Thin profile readable at Bag scale; both demand a different moving decision from the existing weapon. |
 | **Stormglass Caster** | Study · repair an apothecary’s field instrument for a reliably awarded protective staff. A rare version may differ in the shape or timing of its protection. | Staff and spell readable under weather; costs and cadence differ clearly from the Breeze staff. |
 | **Hedgehide Jerkin**, **Sluicekeeper’s Plate** | Study · a woodland tailoring pattern yields a flexible armor option; the forge yields a durable heavy torso option. Keep the padded vest a useful baseline and give the riveted vest a relatively accessible repair path. | Different silhouettes; explicit armor and condition; boots and gloves remain cosmetic for the first pass. |
-| **Brass Visor**, **Mosswalk Boots**, **Copperwork Gloves** | Study · challenge reward for the helmet, trail task for boots, and tailoring or smithing commission for gloves. Each can be seen from the character window and town. | Helmet and hat share a target, scarf remains owned; gloves never change grip alignment; boots do not hide foot position. |
+| **Brass Visor**, **Mosswalk Boots**, **Copperwork Gloves** | Study · challenge reward for the helmet, two completed woodland repairs for boots, and tailoring or smithing commission for gloves. Each can be seen from the character window and town. | Helmet and hat share a target, scarf remains owned; gloves never change grip alignment; boots do not hide foot position. |
 | **Rain Clerk’s Cape**, **Nella’s Catalog Apron** | Practice candidate cape from an optional sewing order. Apron study offers a trade silhouette from a handful of different carpentry crafts. | Cape separates back and shoulder. Apron shares outer torso with the coat. Dye changes the fabric without recoloring the main actor. |
 | **Two-Person Bench**, **Damp-Boot Rack** | Practice candidate bench after the first planter. Rack study uses leftover wood and introduces an entry nook identity without storage effects. | One crafted copy can move between nooks. Small room art reads at phone scale; neither piece obstructs the door. |
 | **Apothecary Cabinet**, **Mabel’s Orchard Trellis** | Study · cross-trade cabinet uses wood and glass; an orchard quest unlocks a craftable trellis for the yard. | Keep clear tall and open outlines. Make the yard visit distinct without creating automatic harvest income. |
 | **Blue Enamel Dial**, **Riverwalk Waterline Pin** | Practice candidate dial from an eligible Collector rematch with miss recovery. A path survey story could award the pin as a guaranteed town keepsake. | Same world and small Bag art identity. An owned piece is private until its owner deliberately puts it on display. |
 | **Field Dressing**, **Seed Satchel** | Study · prepare food and textiles before a field outing, or earn a gardening tool with a plain use. | Consumable cooldown and stock are explicit. The satchel offers a seed affordance before expanding general capacity. |
+
+## First-arc roster
+
+This target covers 50 items across the first town and its expedition. **Base** means an existing acquisition route in the practice game, **Batch** means the December 2 integration candidate, and **Study** means a proposed addition. Variants and dyes do not count as new items. Gear and item names can change during art or playtesting.
+
+| Family | Base | Batch | Study | Total |
+| --- | --- | --- | --- | ---: |
+| Weapons | Sounding rod, Field bow, Breeze staff, Clearing blade | Gatekeeper’s Maul | Ditch-Keeper’s Pike, Hedgerow Repeater, Stormglass Caster | 8 |
+| Armor and offhand | Padded vest, Riveted vest | Wicket Buckler | Hedgehide Jerkin, Sluicekeeper’s Plate, Brass Visor | 6 |
+| Clothing | Clerk cap, Inkwood hood, Kerchief, Workshop coat | Rain Clerk’s Cape, Mosswalk Boots | Market shirt, Work trousers, Nella’s Catalog Apron, Copperwork Gloves | 10 |
+| Furnishings | Optimistic planter, Committee stool, Welcome-ish rug, Bright idea lamp, Useful crate, Shelf of intentions, Garden study easel, Official Letterbox, Brave teapot | Two-Person Bench | Damp-Boot Rack, Apothecary Cabinet | 12 |
+| Keepsakes | Naturalist Certificate, Woodland Certificate, Alder Swatch, Collector Gauge, Archive Chart, First Pressing print, Definitely Up to Code | Blue Enamel Dial | — | 8 |
+| Tools and supplies | Woodworking saw, Field lantern, Oatcake, Orchard snack | — | Seed Satchel, Field Dressing | 6 |
+| | 31 | 6 | 13 | **50** |
+
+Even this roster needs acquisition checks. A base item only contributes to breadth if a new resident can actually earn and use it. The release test should record the first source, what the item does, where it goes on the character or in the home, and one reason it remains worth owning later.
+
+### Keep the sources varied
+
+- **Early ordinary gear.** The locker remains a clear starting route for defense, reach and recovery. The proposed Market shirt and Work trousers have cheap basic patterns. A player can replace a garment without having to redo an expedition.
+- **Tailoring, smithing and carpentry.** Introduce a jerkin pattern through woodland work, then spend cloth and an outing material at the sewing table. It should favor mobile encounters and be cheap to service. A later Sluicekeeper’s Plate uses a learned forge pattern and stronger materials. Test that sustained contact rewards the plate while its repair bill preserves a reason to keep lighter armor.
+- **Quests and chests.** Give the Brass Visor a guaranteed expedition objective, with an original model visible to visitors. Put a useful discovery in the regular chest and an optional collection piece in the rematch pool. Keep the full source and any recovery rule visible through item inspection.
+- **House styles.** Plan a compact starter room, a workroom with wall space, and a larger home with yard choices. The bench makes a receiving nook, the rack marks a small entry, and the cabinet creates a collector’s corner. Test where each fits, how it reads to a visitor, and whether the owner can pack or move it easily. The orchard trellis is the next yard study after this indoor set.
+- **Drop variety after the first arc.** Add a weak-monster collectible once the regular encounter can support it. Start with one identifiable cosmetic drop, one useful consumable, and a rare recipe that a trade can turn into gear. Keep rare weapon power in a clear specialty and show its source beside the rarity name.
 
 ## Acceptance before adding more tiers
 

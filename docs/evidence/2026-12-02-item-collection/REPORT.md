@@ -25,10 +25,14 @@
 | Gatekeeper’s Maul | `736b214` | 710 domain and database cases and isolated restart. Both forged items crossed real material/deadline/save boundaries. |
 | Two-hand confirmation and bench Bag layout | `8ab248e` | Focused logic and Chrome/WebKit bench at enlarged phone text. |
 | Visible ready Archive action | `ef0d3e4` | Moves the ready chest action above secondary Journal controls. The original narrow regression case is queued on the integrated build. |
-| First item collection, including Mosswalk Boots | `cca10f6` | Boots are earned by two different woodland repairs. 712 domain/database tests and a real isolated restart passed. Seven native Gear cases passed, plus one each for the Archive, drop recovery and public display. The exact full browser suite is in progress. |
+| First item collection, including Mosswalk Boots | `cca10f6` | Boots are earned by two different woodland repairs. 712 domain/database tests and a real isolated restart passed. Seven native Gear cases passed, plus one each for the Archive, drop recovery and public display. Full Chromium group 1 passed 105 cases. Groups 2 and 3 are in progress. |
 | Narrow two-hand confirmation | `7332031` | Full consequence and choices visible at 320 px and 200% text. Chrome and WebKit used a fictional intercepted field response. Native integration is queued. |
 | Light armor versus plate | `207ca1a` | Standalone material comparison accepted keyboard in Chrome and 320-pixel touch with 200% text in WebKit. Values are experimental. |
-| Damp-Boot Rack | `81b30c0` | Build and focused Chrome and WebKit passed the seeded local bench and rack placement. PostgreSQL gate is in progress. |
+| Damp-Boot Rack | `81b30c0` | Build and focused Chrome and WebKit passed the seeded local bench and rack placement. 712 domain/database cases passed and isolated restart preserved the saved state. |
+| Combined review branch | `211b997` | 712 domain/database cases, restart and plan checks passed. Exact browser work was consolidated on the latest expanded branch. |
+| Apothecary Cabinet | `15ed08c` | 713 domain/database cases and a real isolated restart. Chrome and WebKit checked the locked recipe, furnishing craft, placement and reload. |
+| Moving original visor study | `00c5808` | Six cases each in Chrome and WebKit. Rasterized 336 original cap, hood and visor frames over four residents. Lower body unchanged in those frames; the open visor preserves front eyes. |
+| Earned Brass Visor and expanded item review | `579c79b` | The two existing Lower Pumpworks receipts unlock the cosmetic. Local build and design passed. Native equipment and full exact browser tests are queued. |
 | First-arc roster | `f597086` | Spells out 50 choices by family and source, with 30 references to earlier practice routes, 6 integration candidates, and 14 studies. |
 
 ## What a player can review
@@ -53,7 +57,7 @@ The [first-arc item routes](https://github.com/dadbod87/idle-hands-2/blob/design
 
 The [cape candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/rain-cape-worn-art) gives tailoring a second visible outfit layer alongside the vest, Workshop coat and kerchief. A two-Supplies, 30-minute optional order yields a three-dye item in its own back slot. In a separate [loadout study](https://github.com/dadbod87/idle-hands-2/tree/design/field-kit-choices), a blade and buckler coexist and a two-hand bow or maul names anything it will put away. In the [furnishing study](https://github.com/dadbod87/idle-hands-2/tree/design/furnished-homes), the bench, rack and cabinet have distinct silhouettes and a move names the furnishing it replaces.
 
-The [bench candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/craftable-two-person-bench) uses one Scrap, three Timber and two Supplies after the first planter. It occupies the workbench for one real hour and uses the ordinary owned-furniture placement flow. The Apothecary Cabinet remains a study. The [Damp-Boot Rack follow-up](https://github.com/dadbod87/idle-hands-2/tree/feat/damp-boot-rack) makes a short 25-minute decorative recipe from one Timber and one Supplies. One initial immediate WebKit capture after resize was black. A repeat checked the actual canvas pixels and both browsers showed a painted scene on their first timed sample under 100 ms. This result measures repaint recovery and cannot rule out a transient blank frame.
+The [bench candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/craftable-two-person-bench) uses one Scrap, three Timber and two Supplies after the first planter. It occupies the workbench for one real hour and uses the ordinary owned-furniture placement flow. The [Damp-Boot Rack follow-up](https://github.com/dadbod87/idle-hands-2/tree/feat/damp-boot-rack) makes a short 25-minute decorative recipe from one Timber and one Supplies. The [Apothecary Cabinet](https://github.com/dadbod87/idle-hands-2/tree/feat/apothecary-cabinet) adds a taller silhouette and a separate café unlock. Its recipe preserves the player’s Brave teapot. One initial immediate WebKit capture after resize was black. A repeat checked the actual canvas pixels and both browsers showed a painted scene on their first timed sample under 100 ms. This result measures repaint recovery and cannot rule out a transient blank frame.
 
 [Crafted bench placed in the workshop](crafted-bench-workshop.png) · [Bench received in Bag at 320px with 200% text](crafted-bench-bag-phone.png)
 
@@ -70,6 +74,10 @@ The [integrated practice candidate](https://github.com/dadbod87/idle-hands-2/tre
 The shared desktop and phone-size captures used a disposable local database with seeded resident gear and quest histories. The interactions saved through the usual game UI. Terra found that the enlarged phone confirmation divided weapon stat labels inside words and required scrolling to read the start of the consequence. The focused layout follow-up uses a compact choice and puts weapon stats in one column when the text needs the space. The layout and single confirmation request passed in Chrome and WebKit using intercepted fictional field data. The equivalent native owner/visitor case is queued separately.
 
 [Shorter phone confirmation](compact-fit-mobile-webkit.png) · [Light armor and heavy plate comparison](armor-material-desktop.png) · [Damp-Boot Rack placed next to the bench](desktop-damp-boot-rack.png)
+
+The [expanded item review candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/earned-brass-visor) includes the latest 50-item roster with nine batch additions. It gives the Brass Visor to residents who earned the Collector’s Gauge and Archive Chart and reuses the existing one-headwear-slot rule. The [later loot-route design](https://github.com/dadbod87/idle-hands-2/blob/design/furnished-homes/docs/idle-hands-2/design/FIRST_ARC_ITEM_ROUTES.md#a-drop-worth-following) proposes a monster clue that leads to a physical cache and a crafting pattern, inspired by the 1999 treasure map published notes.
+
+[Cabinet in the workshop](desktop-apothecary-cabinet.png) · [Brass Visor art study](desktop-brass-visor-study.png)
 
 ## Evidence boundaries
 

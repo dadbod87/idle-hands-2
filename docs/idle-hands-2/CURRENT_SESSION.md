@@ -1,3 +1,7 @@
+# December 2 — expanded first item collection
+
+The latest expanded branch is `feat/earned-brass-visor` at `579c79b`. The combined review branch added the 50-item roster and the compact two-hand choice. Downstream work adds the café-unlocked Apothecary Cabinet and the expedition-earned Brass Visor. Follow the [evidence report](../evidence/2026-12-02-item-collection/REPORT.md) for the exact local gate status. Continue with the fit and full local browser checks from the latest clean branch. Keep the older PR order and protected services. The material trial and the monster-to-craft clue are candidates for later work.
+
 # December 2 — first equipment collection
 
 Review the current playable item batch on `feat/mosswalk-boots` at `cca10f6`, which includes the two-hand confirmation and the narrow Journal action fix. The older checkpoints separate the bench, cape, offhand and maul implementation. The [evidence report](../evidence/2026-12-02-item-collection/REPORT.md) records tested exact revisions and fixture disclosures. The saved previews and databases stay stopped. Run exact browser checks before any hosted batch. Mosswalk Boots are the first original quest outfit piece in this batch. After the exact checks, use the next armor slice to demonstrate a clear difference between leather and plate. Use the [first-arc item routes](https://github.com/dadbod87/idle-hands-2/blob/design/furnished-homes/docs/idle-hands-2/design/FIRST_ARC_ITEM_ROUTES.md) to place it in progression.

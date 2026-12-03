@@ -74,6 +74,7 @@ test('two ordinary woodland repairs unlock cosmetic boots and a retry never chan
   assert.ok(packed.ok,packed.message);
   assert.deepEqual(packed.snapshot.mosswalkBoots,{owned:true,worn:false});
  }finally{
+  await pool.query('delete from ih2.outings where player_id=$1',[resident]);
   await pool.query('delete from ih2.players where id=any($1)',[[resident,visitor]]);
   await pool.end();
  }

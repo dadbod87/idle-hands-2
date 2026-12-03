@@ -848,6 +848,13 @@ test('Completed Riverwalk opens a River Reed Runner that can be crafted and plac
   expect(workshop.job.readyAt-workshop.job.startedAt).toBe(45*60_000);
   expect(workshop.inventory).toEqual({...original.inventory,timber:original.inventory.timber-1,supplies:original.inventory.supplies-1});
   await expect(page.locator('[data-claim]')).toBeDisabled();
+  const outing=page.locator('[data-bench-outing]');
+  await expect(outing.getByRole('heading',{name:'A short trip outside'})).toBeVisible();
+  const outside=outing.getByRole('button',{name:/Walk to the .*tree/});
+  await outside.evaluate(action=>action.scrollIntoView({block:'center',inline:'nearest'}));
+  await expect(outside).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('phone-river-runner-outing.png')});
+  expect((await town()).workshop.job).toEqual(workshop.job);
 
   expect((await request.post(clock+'/advance-six-hours')).ok()).toBe(true);
   await page.reload();

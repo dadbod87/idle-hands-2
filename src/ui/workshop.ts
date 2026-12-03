@@ -736,7 +736,9 @@ export class WorkshopUI {
   }
   const outing=b.querySelector<HTMLElement>('[data-bench-outing]');
   const savedJob=this.confirmedBenchJob();
-  if(outing?.hidden&&!pending&&savedJob&&(this.remote||this.saved)&&work.phase==='running'&&work.readyAt-now>=3600_000){
+  const timeForOuting=work.phase==='running'&&work.readyAt-now>=5*60_000;
+  const atBench=this.host.benchAccess?.at()!==false;
+  if(outing?.hidden&&!pending&&savedJob&&(this.remote||this.saved)&&timeForOuting&&atBench){
    const study=SURVEY_IDS.find(id=>!this.state.sketches.includes(id));
    const garden=this.state.garden;
    const walkToStudy=this.host.walkToStudy,walkToAllotment=this.host.walkToAllotment;

@@ -27,19 +27,22 @@ This is the source and disposable validation record for the December 3 session. 
 | `a1fe26a` | Riverwalk Waterline Pin | 724 game-logic and PostgreSQL checks. The later combined source passed native receipt, Gear and outfit checks. |
 | `67fe5c5` | Founders’ Pond moorhen | 725 full domain and database checks plus a disposable restart. The later integrated 2K/4K fixture passed a compositor pixel check, motion and reduced-motion behavior. |
 | `a4d7477` | Town, water, Pond Watch, and public outfit portrait | 726 full domain and database checks plus a disposable restart. Separate native first-cast, reward and pike checks passed. The browser run was stopped when visual review found the pond picture rasterized black. |
-| `57cacf7` | The corrected Pond Watch picture | The focused browser test passes with a pixel sample of the real visitor’s canvas. Browser groups one and two passed 110 and 106 cases in 15.0 and 13.9 minutes. Group three is in progress on this exact revision. |
+| `57cacf7` | The corrected Pond Watch picture | The focused browser test passes with a pixel sample of the real visitor’s canvas. Browser groups one and two passed 110 and 106 cases in 15.0 and 13.9 minutes. Group three passed 128 cases in 17.6 minutes. Total 344 across all three groups. |
 | `a4d56f3` | Work trousers and corrected art provenance | 727 game-logic and database checks plus a disposable PostgreSQL restart. Actual desktop and phone outfit checks remain open. |
 | `8ddcb41` | Sluicekeeper’s Plate | 728 logic and database checks, including the once-paid order, heavy contact, and a durable refit. Also passed the disposable PostgreSQL restart. |
-| `572e210` | Plate field review | Browser coverage now includes a real Collector lunge with the plate equipped. The native fight is pending on the combined source. |
+| `572e210` | Plate field review | Browser coverage now includes a real Collector lunge with the plate equipped. The later native contact check observed one point of Health damage and plate condition 72→68 from the actual lunge. |
 | `b16b8ae` | Pond insects and active forge order | 729 logic and database checks plus a disposable PostgreSQL restart. |
-| `7d85ea2` | Combined outfit, pond, forge and equipment sound | 730 logic and database checks plus the disposable PostgreSQL restart. Focused connected cases are queued after the painted-town browser suite. |
+| `7d85ea2` | Combined outfit, pond, forge and equipment sound | 730 logic and database checks plus the disposable PostgreSQL restart. Connected shirt, pike, real plate contact, Pond Watch and 2K/4K nature cases passed. The first trousers fixture carried a job with an invalid saved timestamp. The first phone plate check exposed a focused button being clipped after text resizing. |
 | `84d491f` | First-town download | Build, design contract, roadmap and skill pins passed. Fresh browser comparison on this revision and `7d85ea2` observes 69 → 60 resource requests and 3,030,863 → 2,848,134 decoded bytes at both 360px phone and 2560px desktop. The cold foreground timing samples use loopback and other local checks were running. The real saw journey still needs its updated browser result. |
+| `14961a4` | Hedgerow Repeater | 734 game and database checks plus process restart. Real field authority applies the Archive pattern, pays/collects once, checks the three-shot magazine and interrupts reload on actual Lower Pumpworks contact. |
+| `9f132f9` | Native gameplay and layout corrections | The phone forge and public plate outfit passed. The trousers worked through purchase, preview, optional equip cue and public outfit, then the fixture checked its owner snapshot too early on pack. The next source waits for both real confirmations. |
+| `e2a828b` | Combined integrated review | Includes starters’ depot markers and tappable labels, learned forge routes, quiet reload-ready publishing, and Terra's phone text corrections. The complete exact local gate is open. |
 
 Use the first run's exact proof when verifying a branch with later test-only edits. Only the final clean revision can pass the repository’s exact-head merge checks. The pending branch reviews have no production deployment or public game data.
 
 ## Fixtures
 
-The used databases are isolated and fictional. Focused wardrobe, housing and pin captures can start with a paid or earned item and a settled deadline to reach the intended UI. The Riverwalk normal browser scenario starts with an empty notebook and an ordinary foreground countdown. The store tests advance a synthetic clock through exact completion boundaries. A captured phone viewport does not establish physical-device playability.
+The databases are isolated and fictional. Focused wardrobe, housing and pin captures can start with a paid or earned item and a settled deadline to reach the intended UI. The Riverwalk normal browser scenario starts with an empty notebook and an ordinary foreground countdown. The store tests advance a synthetic clock through exact completion boundaries. A captured phone viewport does not establish physical-device playability.
 
 The Pike browser comparison uses ordinary escape and arrival from Upper Pumpworks before the second resident can inspect the outfit. The earlier hypothesis that the second resident should see it inside was corrected to respect the existing room scope. During isolated restart proofs, the test service deliberately loses its local PostgreSQL connection and reopens it.
 
@@ -53,4 +56,4 @@ The public portrait now draws the held pike using the same art as Gear. The new 
 
 ## Next checks
 
-Finish all three browser groups on the painted-town source. Rehearse the 320px and desktop Work trousers flow, the plate order and contact, the movement-friendly pike, and the two pond clues. Check the scoped first-arrival download against the normal saw lesson, saved workshop and both study routes before integrating it. The ongoing Repeater work remains a separate candidate until the forge and live browser combat checks pass. The earlier hosted review queue still applies.
+Complete the exact integrated native browser and database gates. Keep the earlier 344-case pass as a separate painted-town reference. Confirm the owners and visitors see the correct outfit at ordinary and enlarged text, and finish the native Repeater movement, depot and first-arrival routes. The earlier hosted review queue still applies.

@@ -3,6 +3,7 @@ import {FIELD_WEAPONS} from '../game/field-weapons.ts';
 export const DRILL_KITS={
  guard:{name:'Blade and buckler',reach:FIELD_WEAPONS.blade.reach,damage:2,counter:3,recoveryMs:400,braceMs:1750},
  heavy:{name:'Two-hand maul',reach:1.55,damage:2,counter:5,recoveryMs:920,braceMs:1500},
+ pike:{name:'Ditch-Keeper’s Pike',reach:2.95,minReach:1.4,damage:2,counter:3,recoveryMs:740,braceMs:1500},
  bow:{name:'Field bow',reach:FIELD_WEAPONS.bow.reach,damage:1,counter:3,recoveryMs:820,braceMs:1500},
 } as const;
 export type DrillKit=keyof typeof DRILL_KITS;
@@ -32,6 +33,7 @@ function impact(state:DrillState,at:number):DrillState{
 function attack(state:DrillState):DrillState{
  const kit=DRILL_KITS[state.kit];
  if(state.x>kit.reach)return {...state,note:'Out of reach.'};
+ if(state.kit==='pike'&&state.x<DRILL_KITS.pike.minReach)return {...state,note:'Too close for the pike. Take a step back.'};
  const counter=state.phase==='opening'&&!state.counterUsed;
  const damage=counter?kit.counter:kit.damage;
  return {...state,enemy:Math.max(0,state.enemy-damage),counters:state.counters+Number(counter),counterUsed:state.counterUsed||counter,

@@ -6,7 +6,7 @@ const kits=get('kits'),restart=get<HTMLButtonElement>('restart');
 const controls={close:get<HTMLButtonElement>('close'),away:get<HTMLButtonElement>('away'),
  strike:get<HTMLButtonElement>('strike'),brace:get<HTMLButtonElement>('brace')};
 const fighter=get('fighter'),danger=get('danger'),tell=get('tell'),target=get('enemy') as HTMLMeterElement,health=get('health') as HTMLMeterElement;
-const result=get('result'),score=get('score');
+const result=get('result'),score=get('score'),reach=get('reach');
 const kitButtons=new Map<DrillKit,HTMLButtonElement>(),steering=new Set<string>();
 let kit:DrillKit='guard',state:DrillState=startDrill(kit),active=false,last=0,origin=0;
 
@@ -37,6 +37,12 @@ function render(){
  if(text.textContent!==phase)text.textContent=phase;
  const time=active&&!done&&state.phase!=='approach'?(Math.ceil(Math.max(0,state.until-state.at)/100)/10).toFixed(1)+'s':'';
  if(timer.textContent!==time)timer.textContent=time;
+ reach.hidden=state.kit!=='pike';
+ if(!reach.hidden){
+  const pike=DRILL_KITS.pike;
+  const band=state.x<pike.minReach?'Step back':state.x>pike.reach?'Move closer':'In thrust range';
+  if(reach.textContent!==band)reach.textContent=band;
+ }
  const message=done?phase:state.note;
  if(result.textContent!==message)result.textContent=message;
  const tally=state.blocks+' blocks · '+state.dodges+' dodges · '+state.counters+' counters';

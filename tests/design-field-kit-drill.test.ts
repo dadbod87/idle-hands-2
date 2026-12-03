@@ -24,3 +24,18 @@ test('maul trades recovery for a stronger counter and bow draw cancels on moveme
  assert.equal(advanceDrill(draw,1380).enemy,11);
  assert.equal(advanceDrill(moveDrill(draw,.2),1380).enemy,12);
 });
+
+test('pike has room to counter after moving clear, and needs space for its point',()=>{
+ const close=actInDrill(startDrill('pike'),'strike',0);
+ assert.equal(close.enemy,12);
+ assert.match(close.note,/Too close/);
+ const started=moveDrill(startDrill('pike'),1.35);
+ const opening=advanceDrill(started,2100);
+ assert.equal(opening.dodges,1);
+ const hit=actInDrill(opening,'strike',2110);
+ assert.equal(hit.enemy,9);
+ assert.equal(hit.counters,1);
+ const far=moveDrill(opening,1);
+ assert.equal(actInDrill(far,'strike',2110).enemy,12);
+ assert.equal(actInDrill(hit,'strike',2390).enemy,9);
+});

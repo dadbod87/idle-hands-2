@@ -139,6 +139,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await (await revealPlace(owner,'[data-destination='+BRIAR_PRACTICE_POST.id+']')).tap();
   const rematch=button(owner,'Start another bout');
   await expect(rematch).toBeEnabled();
+  await expect(owner.locator('#feedback')).toHaveText('At the practice post. Choose Start another bout.');
   await owner.screenshot({path:info.outputPath('phone-briar-practice-post.png')});
   const restarts:string[]=[];
   await owner.route('**/api/town/briar-practice',async route=>{

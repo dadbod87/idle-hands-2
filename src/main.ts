@@ -818,6 +818,10 @@ async function pullBriarPrint(){
  }catch(error){if(town.snapshot?.playerId===snapshot.playerId)feedback.textContent=(error as Error).message;}
  finally{briarPrintBusy=false;}
 }
+function briarPostAction(){
+ const view=town?.activeBriar;
+ return view&&briarBoutFinished(view.field)?'Start another bout':'Check practice post';
+}
 async function useBriarPracticePost(){
  const view=town?.activeBriar,owner=town?.snapshot?.playerId;
  if(!town||!view||!owner||briarRestartBusy||!routeAvailable())return;
@@ -1357,6 +1361,10 @@ function placeArrival(stop:Stop){
  if(stop.id==='lodging-door'){feedback.textContent='At the boarding house. Choose Enter lodging.';return;}
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
  if(stop.id==='pumpworks-exit'){feedback.textContent='You’re at the exit to Willow meadow.';return;}
+ if(stop.id===BRIAR_PRACTICE_POST.id){
+  feedback.textContent='At the practice post. Choose '+briarPostAction()+'.';
+  return;
+ }
  if(homeReadingAction(stop)){feedback.textContent='At the '+stop.name.toLowerCase()+'.';return;}
  const claim=lowerClaimByStop.get(stop.id);
  if(claim){
@@ -2230,7 +2238,7 @@ scene.onFrame = () => {
     const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
     const homeAction=stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
      stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':
-     stop?.id===BRIAR_PRACTICE_POST.id?(town?.activeBriar&&briarBoutFinished(town.activeBriar.field)?'Start another bout':'Check practice post'):
+     stop?.id===BRIAR_PRACTICE_POST.id?briarPostAction():
      briarPress??homeReadingAction(stop);
     interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';

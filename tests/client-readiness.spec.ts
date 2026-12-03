@@ -106,17 +106,17 @@ test('activity artwork loads only the current rig and identity switches cannot a
  try{
   await page.goto('/?town=1');
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
-  expect([...requests].sort()).toEqual(squareSheets('devon'));
+  expect(requests).toEqual([]);
   await choose('aster');
   await expect.poll(texture).toBe('saw-equipped-aster');
-  expect([...requests].sort()).toEqual([...squareSheets('devon'),...squareSheets('aster')].sort());
+  expect([...requests].sort()).toEqual(squareSheets('aster'));
 
   await page.locator('#resident').click();await choose('bea');
   await expect.poll(()=>requests.some(r=>r.endsWith('saw-equipped-bea.svg'))).toBe(true);
   await page.locator('#resident').click();await choose('casey');
   await expect.poll(texture).toBe('saw-equipped-casey');
   releaseBea();
-  const expectedSquare=['devon','aster','bea','casey'].flatMap(squareSheets).sort();
+  const expectedSquare=['aster','bea','casey'].flatMap(squareSheets).sort();
   await expect.poll(()=>[...requests].sort()).toEqual(expectedSquare);
   await page.waitForTimeout(120);
   expect(await texture()).toBe('saw-equipped-casey');
@@ -157,8 +157,8 @@ test('activity artwork loads only the current rig and identity switches cannot a
   expect(commands).toBe(0);
   expect(errors).toEqual([]);
   writeFileSync(evidence+'/activity-art-loading.json',JSON.stringify({
-   disclosure:'Intercepted fictional API/EventSource; pure free saw/equipment history in four snapshots. The square loads two carpentry sheets per active rig. The actual allotment first visit then requests the current gardener’s sheet. A held Bea asset, bounded load failure, movement fallback, cache revisit and reload recover through native Chromium. No database or real progress. All 256 art frames retain their independent gallery coverage.',
-   initialSheets:2,allotmentSheets,totalUniqueSheets:new Set(requests).size,failedBeaAttempts,phaserBuiltInRetries:2,
+   disclosure:'Intercepted fictional API/EventSource; pure free saw/equipment history in four snapshots. The unauthenticated square loads no carpentry sheets. A confirmed saw wearer loads only their two sheets. The actual allotment first visit then requests the current gardener’s sheet. A held Bea asset, bounded load failure, movement fallback, cache revisit and reload recover through native Chromium. No database or real progress. All 256 art frames retain their independent gallery coverage.',
+   initialSheets:0,allotmentSheets,totalUniqueSheets:new Set(requests).size,failedBeaAttempts,phaserBuiltInRetries:2,
    failureFallsBackWithoutFetchLoop:true,reloadPermitsRecovery:true,requests,commands,
    olderCompletionCannotReplaceCurrentRig:true,cachedRevisitLoadsNoExtraSheets:true,errors,
   },null,2));

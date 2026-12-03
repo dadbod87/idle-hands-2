@@ -538,11 +538,14 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     for(const label of ['Strike','Brace','Eat oatcake'])await expect(button(label)).toBeInViewport({ratio:1});
     await shot('archive-ration-short');
     holdFieldRead=true;
+    await expect(button('Eat oatcake').locator('[data-food-stock]')).toHaveText('1');
     await button('Eat oatcake').tap();
     await expect.poll(async()=>(await view(page))?.progress.health).toBe(before);
     await expect.poll(async()=>(await view(page))?.impact?.kind,{intervals:[35]}).toBe('heal');
     await sampled;
-    await expect(button('Eat oatcake')).toBeDisabled();
+    const noFood=button('No field food');
+    await expect(noFood).toBeDisabled();
+    await expect(noFood.locator('[data-food-stock]')).toHaveText('0');
     await page.setViewportSize({width:390,height:844});
     await expect(page.locator('#depths-controls')).toContainText('Sweep · move out of the fan');
     // Take the north edge of the sweep, then close during the recovery.
@@ -802,6 +805,14 @@ test('An orchard snack restores Lower Pumpworks Health and keeps its cooldown on
     await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
     await expect(button).toBeEnabled();
     await expect(button).toBeInViewport({ratio:1});
+    await expect(button.locator('[data-food-stock]')).toHaveText('2');
+    await expect(button).toHaveAccessibleDescription(/2 in Bag/);
+    const fits=await button.evaluate(control=>{
+      const face=control.querySelector('.pump-food-face')!.getBoundingClientRect();
+      const bounds=control.getBoundingClientRect();
+      return face.left>=bounds.left&&face.right<=bounds.right;
+    });
+    expect(fits).toBe(true);
     await expect(page.locator('#depths-controls .pump-health')).toContainText('Health 5 / 8');
     await page.screenshot({path:info.outputPath('phone-orchard-snack-ready.png')});
     const requests:string[]=[];
@@ -828,6 +839,8 @@ test('An orchard snack restores Lower Pumpworks Health and keeps its cooldown on
     const cooling=page.getByRole('button',{name:/Orchard snack ready in/});
     await expect(cooling).toBeDisabled();
     await expect(cooling).toBeInViewport({ratio:1});
+    await expect(cooling).toHaveAccessibleDescription(/1 in Bag/);
+    await expect(cooling.locator('.pump-food-clock')).toBeVisible();
     await expect(page.locator('#depths-controls .pump-health')).toContainText('Health 7 / 8');
     const canvas=(await page.locator('canvas').boundingBox())!;
     expect(canvas.height).toBeGreaterThanOrEqual(160);

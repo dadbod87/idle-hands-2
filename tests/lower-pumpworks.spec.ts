@@ -1048,7 +1048,7 @@ test('Dungeon first aid persists across reload and guides the resident back to t
   await expect.poll(async()=>(await read(page))?.position).toEqual(WORKSHOP_FRONT);
   await button('Journal').tap();
   const report=page.locator('.depths-journal-report');
-  await report.getByText('Lower Pumpworks · 0/4 chests',{exact:true}).tap();
+  await report.getByText('Lower Pumpworks · 0/5 chests',{exact:true}).tap();
   const walk=report.getByRole('button',{name:'Walk to the lower hatch',exact:true});
   const heading=report.locator('summary');
   await heading.evaluate(element=>element.scrollIntoView({block:'center'}));

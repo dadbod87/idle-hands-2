@@ -1,3 +1,4 @@
+import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
 import {BOOT_RACK_ID,BOOT_RACK_RECIPE} from '../src/game/bench-furnishings.ts';
 import {BENCH_ID,BENCH_RECIPE} from '../src/game/two-person-bench.ts';
@@ -146,6 +147,32 @@ test('playable housing current inventory and durable construction',{skip:!url},a
   const stored=(await new TownStore(pool,{now:()=>now}).snapshot('aster')).plot;
   assert.equal(stored?.workroomDisplay,'briar-print');
   assert.equal(stored?.wallDisplay,undefined);
+ });
+ await t.test('the Filter mite key only becomes public after its owner confirms a home display',async()=>{
+  await confirm('aster','garden-studio-2');
+  const home=(await finish()).snapshot.plot!;
+  const inside:TownPosition={room:'home-expanded',homePlotId:home.id,position:{x:9,y:11}};
+  const display={kind:'display-home-keepsake',plotId:home.id,keepsake:'filter-mite-key',slot:'entry'};
+  await store.savePosition('aster',inside);
+  assert.equal((await act('aster',display,inside)).ok,false);
+  // The combat suite separately collects this valid receipt through the live HTTP action.
+  await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',
+   ['aster',{...freshLowerProgress(),miteCleared:true,miteKeyClaim:randomUUID()}]);
+  assert.equal((await store.snapshot('aster')).filterMiteKeyOwned,true);
+  const privateToOwner=await store.snapshot('bea');
+  assert.equal(privateToOwner.filterMiteKeyOwned,undefined);
+  assert.equal(privateToOwner.plots.find(plot=>plot.id===home.id)?.wallDisplay,undefined);
+  assert.equal((await act('bea',display,inside)).ok,false);
+  assert.ok((await act('aster',display,inside)).ok);
+  assert.equal((await store.snapshot('bea')).plots.find(plot=>plot.id===home.id)?.wallDisplay,undefined);
+  await store.savePosition('bea',inside);
+  const visitor=await store.snapshot('bea');
+  assert.equal(visitor.filterMiteKeyOwned,undefined);
+  assert.equal(visitor.plots.find(plot=>plot.id===home.id)?.wallDisplay,'filter-mite-key');
+  assert.ok((await act('aster',{...display,slot:'workroom'},inside)).ok);
+  const moved=(await new TownStore(pool,{now:()=>now}).snapshot('bea')).plots.find(plot=>plot.id===home.id);
+  assert.equal(moved?.wallDisplay,undefined);
+  assert.equal(moved?.workroomDisplay,'filter-mite-key');
  });
  await t.test('completion waits for trusted exterior occupants and retained interior positions remain safe',async()=>{await confirm();await finish();await confirm('aster','garden-studio-2');now+=6*H;occupants=[{districtId:'1',point:{x:9,y:10}}];const refused=await act('aster',{kind:'housing-finish'});assert.equal(refused.ok,false);assert.equal(refused.snapshot.plot!.planId,'pocket-cottage-1');occupants=[];const done=await act('aster',{kind:'housing-finish'});assert.ok(done.ok,done.message);assert.equal(done.snapshot.plot!.level,2);assert.equal((await act('bea',{kind:'housing-finish'})).ok,false);const geometry=housingWorld(done.snapshot.plots,'1');assert.equal(canStand('neighborhood',{x:6,y:6.5}),false);assert.ok(canStand('neighborhood',{x:6,y:6.5},geometry));assert.equal(canStand('neighborhood',{x:9,y:10},geometry),false);});
  await t.test('paid build/history survive fresh service; SQL deadline changes refuse',async()=>{const {r}=await confirm('aster','garden-studio-2');const before=(await pool.query('select * from ih2.housing_builds')).rows;store=new TownStore(pool,{now:()=>now});assert.deepEqual((await store.snapshot('aster')).housing.build,r.snapshot.housing.build);await assert.rejects(()=>pool.query(`update ih2.housing_builds set build=jsonb_set(build,'{readyAt}','0')`),/immutable/);assert.deepEqual((await pool.query('select * from ih2.housing_builds')).rows,before);assert.ok((await finish()).ok);});

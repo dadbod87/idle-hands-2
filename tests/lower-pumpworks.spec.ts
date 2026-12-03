@@ -249,7 +249,9 @@ for(const device of [
       await act('Journal');
       const trophy=page.locator('[data-filter-mite-keepsake]');
       await expect(trophy).toContainText('Filter Mite’s Spare Key');
-      await expect(trophy.locator('img')).toHaveJSProperty('naturalWidth',160);
+      const keyArt=trophy.locator('img');
+      await expect(keyArt).toHaveAttribute('src','/art/pumpworks/filter-mite-key.svg');
+      await expect.poll(()=>keyArt.evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
       await trophy.scrollIntoViewIfNeeded();
       await screenshot('mite-key-journal');
       await page.reload();

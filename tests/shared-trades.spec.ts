@@ -1079,6 +1079,8 @@ test('Copperwork Gloves have their own Hands slot, saved dye and visible walking
  const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
  const game=process.env.IH2_GLOVES_GAME??'http://127.0.0.1:4231';
  const clock=process.env.IH2_GLOVES_CLOCK??'http://127.0.0.1:4232';
+ if(!['http://127.0.0.1:4231|http://127.0.0.1:4232','http://127.0.0.1:4270|http://127.0.0.1:4272'].includes(game+'|'+clock))
+  throw Error('Use the assigned disposable sewing test ports.');
  const url=game+'/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
  const town=()=>owner.evaluate(()=>(window as any).__pilot.town());
@@ -1168,10 +1170,14 @@ test('Copperwork Gloves have their own Hands slot, saved dye and visible walking
 
   await owner.reload();
   await expect.poll(async()=>((await worn(owner))?.own??'')).toMatch(/^copperwork-gloves-plum-/);
+  await expect.poll(async()=>((await worn(peer))?.peers??[])).toEqual([
+   {id:'glove-copper',texture:expect.stringMatching(/^copperwork-gloves-plum-/)},
+  ]);
   await own('Bag').tap();
   await bagPocket(owner,'equipment').tap();
   await inspectBagItem(owner,'Copperwork Gloves',true);
   await own('Pack Copperwork Gloves').tap();
+  await expect.poll(async()=>(await town())?.tailoring?.gloves?.wear).toBe(false);
   await expect.poll(()=>worn(peer)).toMatchObject({peers:[]});
   const after=await town();
   expect(after.tailoring.gloves).toMatchObject({dye:'plum',wear:false});

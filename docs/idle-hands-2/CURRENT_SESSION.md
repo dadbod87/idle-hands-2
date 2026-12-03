@@ -2,6 +2,8 @@
 
 ## December 3 playable candidates
 
+The `review/dec03-playtest` batch brings the [Copperwork Gloves](handoffs/2026-12-03-copperwork-gloves.md), [quiet workbench refresh](handoffs/2026-12-03-workbench-refresh.md), [Briar fight feedback](handoffs/2026-12-03-briar-fight-feedback.md), and [woodland art](handoffs/2026-12-03-briar-woodland-art.md) together. See the dated evidence before selecting a release candidate. Keep both saved previews and their database stopped throughout local review.
+
 Use `feat/copperwork-gloves` for the [Copperwork Gloves handoff](handoffs/2026-12-03-copperwork-gloves.md). The original handwear pattern has its own Gear slot, three leather finishes and a shared outfit layer. Keep it separate from the full follow-up browser run until the connected work and exact branch checks are recorded.
 
 The follow-up on review/dec03-playable-followup saves the first woodland win before calling it complete, adds reachable counter cues and a Journal return, and combines the [placed lamp light](handoffs/2026-12-03-placed-lamp-light.md). Verify the source and fixture results independently of the earlier town candidate.

@@ -1030,7 +1030,7 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
 },fieldJournal:body=>{
  const briarAwards=town?.snapshot?.quest.awarded;
  const printOwned=ownsBriarPrint(briarAwards);
- const canWalkToPress=session.room==='square'||session.room==='trail'||session.room===BRIAR_HOLLOW;
+ const canWalkToPress=['square','workshop','trail',BRIAR_HOLLOW].some(room=>room===session.room);
  if(printOwned||wonBriarBout(briarAwards)){
   const entry=document.createElement('section');entry.className='journal-ready-return';entry.dataset.briarPrintJournal='';
   const name=document.createElement('h3');name.textContent=printOwned?BRIAR_PRINT.name:'Woodland print ready';
@@ -1043,7 +1043,8 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
    });
    entry.append(action);
   }else entry.append(paragraph('The press is below the safe posts in Briar Hollow.'));
-  body.append(entry);
+  if(printOwned)body.append(entry);
+  else body.insertBefore(entry,body.querySelector('[data-journal-guidance]'));
  }
  const pond=town?.snapshot?.pondWatch;
  if(pond&&pond!=='unavailable'&&pond.recorded.length){
@@ -1379,6 +1380,8 @@ window.addEventListener('keydown',event=>{if(event.defaultPrevented||event.repea
 const briarControls=new BriarControls(document.querySelector('#briar-controls')!,{
  view:()=>town?.activeBriar??null,
  active:()=>session.room===BRIAR_HOLLOW&&!!town,
+ now:()=>town?.serverNow()??Date.now(),
+ cue:music.cue,
  canAct:()=>!panel.open&&!session.locked&&!transitionBusy&&!needResync&&!document.hidden,
  run:async intent=>{
   if(!town)throw Error('Enter shared practice first.');

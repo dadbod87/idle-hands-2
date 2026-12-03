@@ -1,3 +1,6 @@
+import {revealPlace} from './helpers/places.ts';
+import {renderFieldCue} from '../src/audio/combat-cues.ts';
+import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {BRIAR_HOLLOW,HOLLOW_EXIT,HOLLOW_INKWOOD_FRONT,HOLLOW_START,INKWOOD_BRIAR_PATH} from '../src/game/briar-hollow-room.ts';
 import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
@@ -17,6 +20,7 @@ declare global {interface Window {__pilot?:Pilot}}
 const get=(page:Page)=>page.evaluate(()=>window.__pilot?.briarPractice());
 const feet=(page:Page)=>page.evaluate(()=>window.__pilot?.snapshot());
 const stock=(page:Page)=>page.evaluate(()=>window.__pilot?.workshop());
+const played=(page:Page)=>page.evaluate(()=>(window as Window&{__briarAudio?:number[]}).__briarAudio??[]);
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
 const press=(page:Page,name:string,touch:boolean)=>touch?button(page,name).tap():button(page,name).click();
 
@@ -28,7 +32,7 @@ async function walk(page:Page,to:Point){
  await canvas.tap({position:at});
 }
 test('Briar Hollow uses a private practice fight while neighbors keep the safe path',async({browser},info)=>{
- test.setTimeout(70_000);
+ test.setTimeout(100_000);
  const mobile=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const [owner,peer]=await Promise.all([mobile.newPage(),desktop.newPage()]);
@@ -39,7 +43,16 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
  try{
   for(const page of [owner,peer]){
    page.on('pageerror',error=>errors.push(error.message));
-   await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+   await page.addInitScript(()=>{
+    Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});
+    const sounds:number[]=[];
+    Object.defineProperty(window,'__briarAudio',{get:()=>[...sounds]});
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+      if(!this.loop&&this.buffer)sounds.push(this.buffer.length);
+      start.apply(this,args);
+    };
+   });
   }
   await Promise.all([owner.goto(url),peer.goto(url)]);
   const visit=async(page:Page,touch:boolean,who:string)=>{
@@ -64,6 +77,19 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   expect(opponent).not.toBe(guest);
   await expect(button(peer,'Swing')).toBeDisabled();
   await peer.screenshot({path:info.outputPath('desktop-briar-safe-path.png')});
+  await peer.setViewportSize({width:2560,height:1440});
+  await expect.poll(async()=>(await peer.locator('canvas').boundingBox())?.width).toBeGreaterThan(2400);
+  await peer.screenshot({path:info.outputPath('wide-briar-woodland.png')});
+  await peer.setViewportSize({width:1440,height:900});
+  await expect.poll(async()=>(await peer.locator('canvas').boundingBox())?.width).toBeLessThan(1440);
+  expect((await feet(peer))?.position).toEqual(HOLLOW_START);
+  expect(await played(owner)).toEqual([]);
+  await press(owner,'Sound settings',true);
+  await press(owner,'Turn on effects',true);
+  await expect(button(owner,'Turn off effects')).toBeVisible();
+  await press(owner,'Close panel',true);
+  await expect(owner.locator('.briar-health')).toHaveText('6 / 6 HP');
+  await expect(owner.locator('.briar-health-meter')).toHaveCSS('height',/^[1-9]/);
   await walk(owner,{x:12.5,y:13.35});
   await expect.poll(async()=>(await feet(owner))?.position.y).toBeLessThan(13.6);
   await walk(owner,{x:12.5,y:10.9});
@@ -75,6 +101,9 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect.poll(async()=>(await get(owner))?.field.foe.phase,{timeout:3800,intervals:[25]}).toBe('opening');
   expect((await get(owner))?.serverAt).toBeGreaterThanOrEqual(readyAt);
   expect((await get(owner))?.field.health).toBe(6);
+  const warningFrames=renderFieldCue('briar-rustle',AUDIO_RATE).length;
+  expect((await played(owner)).filter(frames=>frames===warningFrames)).toHaveLength(1);
+  expect(await played(peer)).toEqual([]);
   await expect(owner.locator('.briar-phase')).toHaveText('Open · hit');
   await expect(button(owner,'Swing')).toHaveAttribute('data-counter','');
   await owner.screenshot({path:info.outputPath('phone-briar-counter-opening.png')});
@@ -84,6 +113,8 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await press(owner,'Swing',true);
   await expect.poll(async()=>(await get(owner))?.field.foe.phase).toBe('cleared');
   await expect(owner.locator('#briar-controls')).toContainText('Cleared');
+  const swingFrames=renderFieldCue('swing',AUDIO_RATE).length;
+  await expect.poll(async()=>(await played(owner)).filter(frames=>frames===swingFrames).length).toBe(2);
   const fit=await owner.locator('#briar-controls button').evaluateAll(buttons=>buttons.every(button=>{
    const box=button.getBoundingClientRect();
    const wordsFit=[...button.childNodes].every(node=>{
@@ -109,14 +140,24 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await press(owner,'Return to Inkwood',true);
   await expect.poll(async()=>(await feet(owner))?.room).toBe('trail');
   await expect.poll(()=>get(owner)).toBeNull();
+  await press(owner,'Places',true);
+  await (await revealPlace(owner,'[data-destination=trail-exit]')).tap();
+  await press(owner,'Enter town square',true);
+  await expect.poll(async()=>(await feet(owner))?.room).toBe('square');
+  await press(owner,'Places',true);
+  await (await revealPlace(owner,'[data-destination=workshop]')).tap();
+  await press(owner,'Enter workshop',true);
+  await expect.poll(async()=>(await feet(owner))?.room).toBe('workshop');
   await owner.evaluate(()=>Reflect.deleteProperty(document,'hidden'));
   await owner.reload();
   await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
   await press(owner,'Journal',true);
   await expect(owner.getByRole('heading',{name:'Woodland print ready',exact:true})).toBeVisible();
+  expect(await owner.locator('[data-briar-print-journal]').evaluate(entry=>
+   !!(entry.compareDocumentPosition(document.querySelector('[data-journal-guidance]')!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await press(owner,'Walk to the woodland print press',true);
-  await expect.poll(async()=>(await feet(owner))?.room).toBe(BRIAR_HOLLOW);
+  await expect.poll(async()=>(await feet(owner))?.room,{timeout:35_000}).toBe(BRIAR_HOLLOW);
   await expect.poll(async()=>(await get(owner))?.field.foe.phase).toBe('patrol');
   const returned=(await get(owner))!.encounter;
   expect(returned).not.toBe(opponent);
@@ -189,6 +230,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   try{await peer.waitForTimeout(250);}finally{await peer.keyboard.up('ArrowRight');}
   await expect.poll(async()=>(await get(peer))?.field.foe.phase,{timeout:3500,intervals:[25]}).toBe('opening');
   expect((await get(peer))?.field.health).toBe(6);
+  expect(await played(peer)).toEqual([]);
   await peer.keyboard.press('Space');
   await expect.poll(async()=>(await get(peer))?.field.foe.health).toBe(3);
   await peer.screenshot({path:info.outputPath('desktop-briar-keyboard-counter.png')});

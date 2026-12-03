@@ -20,36 +20,8 @@ export class BriarHollowArt {
  private lastSwing=0;
  private counter=false;
  constructor(scene:Phaser.Scene){
-  const ground=scene.add.graphics().setDepth(-3);
-  ground.fillStyle(0xa6b58a,1).fillRect(0,0,HOLLOW_WORLD.width*TILE,HOLLOW_WORLD.height*TILE);
-  for(let i=0;i<45;i++){
-   const x=21+i*193%(HOLLOW_WORLD.width*TILE-42),y=16+i*143%(HOLLOW_WORLD.height*TILE-32);
-   ground.fillStyle(i%2?0xb3c394:0x9cab7c,1).fillEllipse(x,y,34+i%4*13,19+i%3*3);
-   ground.lineStyle(1.5,0x80956b,.8).beginPath().moveTo(x-4,y+2).lineTo(x,y-5).lineTo(x+4,y+2).strokePath();
-  }
-  ground.fillStyle(0x9bac75,1).fillEllipse(13.1*TILE,8.55*TILE,14.25*TILE,9.6*TILE);
-  const trail=new Phaser.Curves.Spline([
-   new Phaser.Math.Vector2(12.75*TILE,19.5*TILE),new Phaser.Math.Vector2(12.85*TILE,16.6*TILE),
-   new Phaser.Math.Vector2(11.75*TILE,15.1*TILE),new Phaser.Math.Vector2(12.7*TILE,12.85*TILE),
-  ]).getPoints(42);
-  for(const point of trail)ground.fillStyle(0xb9a67b,1).fillCircle(point.x,point.y,35);
-  for(const [i,point] of trail.entries())ground.fillStyle(0xd1c192,1).fillCircle(point.x,point.y,Math.min(31,22+i*.3));
-  for(const [x,y] of [[2.5,5.7],[4.2,11.2],[22.4,4.1],[22.1,10.75],[17.4,16.8],[8.4,17.7]]){
-   ground.fillStyle(0x839469,1).fillEllipse(x*TILE,y*TILE,25,8);
-   ground.lineStyle(1.6,0x667d54,.86).lineBetween(x*TILE-4,y*TILE+1,x*TILE-8,y*TILE-8)
-    .lineBetween(x*TILE,y*TILE+1,x*TILE+1,y*TILE-12).lineBetween(x*TILE+4,y*TILE+1,x*TILE+10,y*TILE-8);
-  }
-  for(const [left,top,width,height] of HOLLOW_WORLD.blocked){
-   const x=(left+width/2)*TILE,y=(top+height/2)*TILE;
-   const brush=scene.add.graphics().setPosition(x,y).setDepth(y+height*TILE/2);
-   brush.fillStyle(0x687652,.56).fillEllipse(0,12,width*TILE,height*TILE*.9);
-   for(let i=0;i<4;i++){
-    const sx=(i-1.5)*.61*TILE,sy=(i%2)*-7;
-    brush.fillStyle(i%2?0x8da27d:0x77946d,1).fillEllipse(sx,sy,48,57);
-    brush.lineStyle(2.2,0x526b4d,1).strokeEllipse(sx,sy,48,57);
-    brush.lineStyle(2,0xa7b988,.8).lineBetween(sx-14,sy-4,sx+12,sy-14);
-   }
-  }
+  this.ground(scene);
+  this.thickets(scene);
   this.posts(scene);
   const press=pixel(BRIAR_PRINT_STOP.point);
   const stand=scene.add.graphics().setPosition(press.x,press.y).setDepth(press.y);
@@ -67,12 +39,117 @@ export class BriarHollowArt {
   this.enemy=scene.add.graphics().setVisible(false);
   this.swing=scene.add.graphics().setVisible(false);
  }
+ private ground(scene:Phaser.Scene){
+  const ink=scene.add.graphics().setDepth(-3);
+  const width=HOLLOW_WORLD.width*TILE,height=HOLLOW_WORLD.height*TILE;
+  // The hills continue behind the playable clearing when a wide camera pulls back.
+  ink.fillStyle(0x85966f,1).fillRect(-1650,-950,width+3300,height+1900);
+  const unit=(x:number,y:number)=>new Phaser.Math.Vector2(x*TILE,y*TILE);
+  const shape=(points:Phaser.Math.Vector2[],color:number,detail=60)=>{
+   const outline=new Phaser.Curves.Spline(points).getPoints(detail);
+   ink.fillStyle(color,1).fillPoints(outline,true);
+  };
+  shape([
+   unit(10,30),unit(0,28),unit(-3,21),unit(-4,15),unit(-3,10),unit(-1,4),
+   unit(2,-.5),unit(11,-1.4),unit(19,-1),unit(26,1.5),unit(28,7),unit(26,13),
+   unit(28,19),unit(27,23),unit(20,29),unit(10,30),
+  ],0x95a476);
+  shape([
+   unit(4.8,10),unit(6.6,6),unit(10,3.8),unit(15.6,3.95),unit(20,6.8),
+   unit(21,9.8),unit(17.8,12.5),unit(11.5,13.5),unit(6.8,12.5),unit(4.8,10),
+  ],0xaab383);
+  const scatter=(key:number,axis:number)=>{
+   const seed=Math.imul((key+1)^(axis*7099),0x45d9f3b);
+   const mixed=Math.imul(seed^(seed>>>16),0x119de1f3);
+   return ((mixed^(mixed>>>15))>>>0)/4294967296;
+  };
+  // Distant trunks stay outside the playable ground. Their muted edges break up
+  // the outer color field without looking like additional destinations.
+  for(let i=0;i<63;i++){
+   const side=i<19?-1:i<38?1:0;
+   const x=side===0?(-23+scatter(i,5)*72)*TILE:
+    (side<0?-2-scatter(i,3)*25:28+scatter(i,3)*25)*TILE;
+   const y=(side===0?-1-scatter(i,4)*10:-8+scatter(i,4)*42)*TILE;
+   const scale=.55+scatter(i,6)*1.2;
+   ink.fillStyle(0x667961,.26).fillEllipse(x,y+5,76*scale,20*scale);
+   ink.fillStyle(0x78836a,.9).fillRoundedRect(x-4*scale,y-36*scale,8*scale,38*scale,2);
+   if(i%3===0){
+    ink.fillStyle(0x778d6d,.91).fillTriangle(x-36*scale,y-14*scale,x+36*scale,y-14*scale,x,y-89*scale);
+    ink.fillStyle(0x829675,1).fillTriangle(x-28*scale,y-37*scale,x+27*scale,y-37*scale,x,y-97*scale);
+    ink.fillStyle(0x94a37d,.62).fillTriangle(x-15*scale,y-68*scale,x+12*scale,y-68*scale,x,y-96*scale);
+   }else{
+    ink.fillStyle(0x778d6c,.92).fillEllipse(x-19*scale,y-35*scale,48*scale,40*scale)
+     .fillEllipse(x+21*scale,y-34*scale,51*scale,42*scale);
+    ink.fillStyle(0x849975,.96).fillEllipse(x,y-48*scale,73*scale,52*scale);
+    ink.fillStyle(0x95a37b,.72).fillEllipse(x-10*scale,y-58*scale,44*scale,18*scale);
+   }
+  }
+  for(let i=0;i<74;i++){
+   const x=(scatter(i,1)*width),y=(scatter(i,2)*height);
+   const central=x>7*TILE&&x<19*TILE&&y>5*TILE&&y<13*TILE;
+   if(central&&i%3)continue;
+   ink.fillStyle(i%2?0x85996d:0xbcc497,.44).fillEllipse(x,y,11+scatter(i,3)*45,7+scatter(i,4)*17);
+  }
+  const path=new Phaser.Curves.Spline([
+   unit(11.0,38),unit(13.6,30),unit(11.0,23.1),unit(11.9,20.8),
+   unit(12.85,17.9),unit(12.45,16.1),unit(11.65,15.3),unit(12.65,12.95),
+  ]).getPoints(84);
+  // Paint the bed in layers so there is one edge and no seam around the bend.
+  for(const [color,wide] of [[0x9b926b,37],[0xb3a079,32],[0xc9b888,28]] as const){
+   ink.fillStyle(color,1);
+   for(const point of path)ink.fillCircle(point.x,point.y,wide);
+  }
+  for(let i=0;i<20;i++){
+   const point=path[62+i]!;
+   const x=point.x+(scatter(i,3)-.5)*48,y=point.y+(scatter(i,5)-.5)*17;
+   ink.fillStyle(i%3?0xa99570:0xdfca9c,.53).fillEllipse(x,y,2+scatter(i,9)*4,1.8);
+  }
+  for(const [x,y,tint] of [
+   [2.9,5.7,0xb79a67],[4.2,11.2,0x7b976e],[22.4,4.1,0xb79a67],
+   [22.1,10.75,0x8f9e6f],[17.8,16.7,0xb69d6b],[8.4,17.7,0x81976d],
+   [2.6,17.9,0x8c9a69],[24.2,17.0,0xaaaa70],[2.4,3.2,0x8da579],[23.6,1.8,0x9bae7e],
+  ] as const){
+   const px=x*TILE,py=y*TILE;
+   ink.fillStyle(0x758764,.52).fillEllipse(px,py+2,28,9);
+   ink.lineStyle(1.4,0x617b4f,.84).lineBetween(px-6,py,px-10,py-8)
+    .lineBetween(px,py+1,px-1,py-13).lineBetween(px+4,py,px+9,py-9);
+   ink.fillStyle(tint,.75).fillEllipse(px-10,py-8,7,4).fillEllipse(px+9,py-9,6,3);
+  }
+ }
+ private thickets(scene:Phaser.Scene){
+  const sets=[
+   {base:0x728568,leaf:0x94a97d,light:0xb9c393,fruit:null},
+   {base:0x5a7460,leaf:0x7f9871,light:0xaabd89,fruit:null},
+   {base:0x797d53,leaf:0xa4a66f,light:0xc5c587,fruit:0xddbe7c},
+   {base:0x697c55,leaf:0x84986e,light:0xaabf82,fruit:0xb36652},
+  ] as const;
+  for(const [index,[left,top,width,height]] of HOLLOW_WORLD.blocked.entries()){
+   const x=(left+width/2)*TILE,y=(top+height/2)*TILE;
+   const {base,leaf,light,fruit}=sets[index]!;
+   const shrub=scene.add.graphics().setPosition(x,y).setDepth(y+height*TILE*.27);
+   shrub.fillStyle(0x5c7051,.47).fillEllipse(0,13,width*TILE-6,height*TILE*.57);
+   shrub.lineStyle(3,0x655138,.86).lineBetween(-36,14,-8,-4)
+    .lineBetween(39,13,10,-6).lineBetween(-11,15,2,-8);
+   const clusters=[[-33,3,25,17],[-20,-7,30,22],[-4,4,30,19],
+    [10,-8,31,24],[23,5,33,19],[36,-2,24,19]] as const;
+   for(const [i,[cx,cy,w,h]] of clusters.entries()){
+    const offset=index%2===0?(i%2)*-3:(1-i%2)*-3;
+    shrub.fillStyle(i%2?leaf:base,1).fillEllipse(cx,cy+offset,w,h);
+    shrub.lineStyle(1.6,0x536a50,1).strokeEllipse(cx,cy+offset,w,h);
+    shrub.lineStyle(1.35,light,.9).lineBetween(cx-5,cy+offset+2,cx+5,cy+offset-3);
+    if(fruit&&i%2===1)shrub.fillStyle(fruit,1).fillCircle(cx+8,cy+offset+2,2.9).fillCircle(cx+11,cy+offset-2,2.2);
+   }
+  }
+ }
  private posts(scene:Phaser.Scene){
   const {left,right,y}=HOLLOW_POSTS;
   const row=(y+.5)*TILE,x=(left+.5)*TILE,end=(right+.5)*TILE;
   const marks=scene.add.graphics().setDepth(-1);
-  marks.lineStyle(3,0x8b6a41,1);
-  for(let offset=x+5;offset<end;offset+=18)marks.lineBetween(offset,row,Math.min(end,offset+7),row);
+  for(let offset=x+5;offset<end;offset+=18){
+   const to=Math.min(end,offset+7);
+   marks.lineStyle(4,0x715b3d,.93).lineBetween(offset,row,to,row);
+   marks.lineStyle(1.5,0xe0c084,.9).lineBetween(offset,row-1,to,row-1);
+  }
   for(const x of [left+.5,10.1,16.6,right+.5]){
    marks.fillStyle(0xaf8f5b,1).fillRoundedRect(x*TILE-5,row-16,10,25,3);
    marks.lineStyle(2,0x665137,1).strokeRoundedRect(x*TILE-5,row-16,10,25,3);

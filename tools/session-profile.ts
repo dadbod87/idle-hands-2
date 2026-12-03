@@ -21,7 +21,7 @@ type Actor = {
   peers: Array<{id: string}> | null; heartbeats: number; lastCommand?: Record<string, unknown>;
   stream?: {abort: AbortController; pump: Promise<void>};
 };
-type Options = {url: string | undefined; reset: string | undefined; container?: string; ci?: string; output: string};
+type Options = {url: string | undefined; reset: string | undefined; container?: string; ci?: string; nativeTestData?: string; output: string};
 
 /** A clean EOF is still a lost connection unless this client deliberately closed. */
 export async function consumeSessionStream(body: ReadableStream<Uint8Array>, closing: () => boolean,
@@ -51,7 +51,7 @@ export async function consumeSessionStream(body: ReadableStream<Uint8Array>, clo
 }
 
 export async function runSessionProfile(options: Options) {
-  const target = sessionTarget(options.url, options.reset, {ci: options.ci, container: options.container});
+  const target = sessionTarget(options.url, options.reset, options);
   assert.equal(process.version, 'v24.22.2', 'Use the repository pinned diagnostic runtime.');
   const root = fileURLToPath(new URL('..', import.meta.url));
   const provenanceFiles = ['tools/session-profile.ts', 'tools/session-child.ts', 'tools/session-process.ts',
@@ -271,7 +271,7 @@ export async function runSessionProfile(options: Options) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   runSessionProfile({url: process.env.IH2_LOAD_DATABASE_URL, reset: process.env.IH2_LOAD_RESET,
-    container: process.env.IH2_PG_CONTAINER, ci: process.env.CI, output: process.env.IH2_SESSION_OUT ?? 'test-results/server/session'})
+    container: process.env.IH2_PG_CONTAINER, ci: process.env.CI, nativeTestData: process.env.IH2_GLASSHOUSE_TEMP_DATA, output: process.env.IH2_SESSION_OUT ?? 'test-results/server/session'})
     .then(report => {
       console.log(JSON.stringify({completed: report.completed, seconds: report.workloadElapsedMs! / 1000,
         commandP95Ms: report.latencyMs.command?.p95, replayP95Ms: report.latencyMs.replay?.p95,

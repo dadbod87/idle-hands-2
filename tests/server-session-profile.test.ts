@@ -13,6 +13,13 @@ test('session diagnostic refuses protected, remote and mismatched targets before
   const valid = 'postgres://ih2:synthetic-only@127.0.0.1:55434/ih2_load';
   const options = {container: 'idle-hands-2-cafe-candidate-pg'};
   assert.equal(new URL(sessionTarget(valid, '1', options).url).port, '55434');
+  const native = valid.replace('55434', '56371');
+  const nativeScope = {nativeTestData: '/tmp/ih2-new-db.Fixture2026/data'};
+  assert.equal(new URL(sessionTarget(native, '1', nativeScope).url).port, '56371');
+  assert.throws(() => sessionTarget(native, undefined, nativeScope));
+  assert.throws(() => sessionTarget(native, '1', {nativeTestData: '/tmp/shared-preview/data'}));
+  assert.throws(() => sessionTarget(native.replace('56371', '55432'), '1', nativeScope));
+  assert.throws(() => sessionTarget(native.replace('ih2_load', 'ih2_test'), '1', nativeScope));
   assert.equal(sessionTarget('postgres://ih2:synthetic-only@localhost:5432/ih2_load', '1', {ci: 'true', container: 'a'.repeat(64)}).container, 'a'.repeat(64));
   for (const value of [valid.replace('55434', '55432'), valid.replace('ih2_load', 'ih2_preview'),
     valid.replace('127.0.0.1', 'remote.example'), valid + '?host=remote.example', valid + '#ignored',

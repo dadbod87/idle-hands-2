@@ -29,6 +29,10 @@ export function inHollow({x,y}:Point){
  return x>=HOLLOW_POSTS.left&&x<=HOLLOW_POSTS.right&&y>=4.25&&y<HOLLOW_POSTS.y;
 }
 
+export function briarBoutFinished(field:{health:number;foe:{phase:Phase}}){
+ return field.health===0||field.foe.phase==='cleared';
+}
+
 function moving(from:Point,to:Point,max:number):Point{
  const gap=distance(from,to);
  if(!gap)return from;
@@ -63,7 +67,7 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   const health=hit?Math.max(0,state.health-2):state.health;
   const position=foe.warning?.target??foe.position;
   return {...view,health,foe:{...foe,position,phase:'opening',until:at+openingMs,warning:null},
-   message:!health?'Return to Inkwood to try again.':hit?'Caught in the rush. You can still counter.':'Clear! Swing during the opening.'};
+   message:!health?'Try again at the practice post.':hit?'Caught in the rush. You can still counter.':'Clear! Swing during the opening.'};
  }
  if(foe.phase==='opening'&&at<foe.until)return view;
  const gap=distance(foe.position,player),clear=clearSegment('trail',foe.position,player,HOLLOW_WORLD);

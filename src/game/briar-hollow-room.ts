@@ -23,8 +23,13 @@ export const BRIAR_PRINT_STOP={
  doorArea:[9.9,13.85,1.25,1.3],text:'Best the Bailiff, then pull a pressed-leaf print.',
 } as const satisfies Stop;
 
+export const BRIAR_PRACTICE_POST={
+ id:'briar-practice-post',name:'Practice post',point:{x:15,y:14.25},
+ doorArea:[14.35,13.25,1.3,1.65],text:'Finish the current bout, then come back here for another round.',
+} as const satisfies Stop;
+
 export const HOLLOW_WORLD:World={
  width:26,height:19,
  blocked:[[6,6,3,2],[17,6,3,2],[4,13,3,3],[19,13,3,3]],
- stops:[HOLLOW_EXIT,BRIAR_PRINT_STOP],
+ stops:[HOLLOW_EXIT,BRIAR_PRINT_STOP,BRIAR_PRACTICE_POST],
 };

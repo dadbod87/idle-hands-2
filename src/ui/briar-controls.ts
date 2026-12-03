@@ -58,7 +58,7 @@ export class BriarControls {
   const view=next?.field;
   const phase=view?.foe.phase;
   const counter=!!view&&phase==='opening'&&view.health>0&&briarStrikeInReach(view.player,view.foe.position);
-  const label=!view?'Connecting':!view.health?'Return to Inkwood':
+  const label=!view?'Connecting':!view.health?'Rest at the practice post':
    phase==='warning'?'Rush · sidestep':phase==='opening'?(counter?'Open · hit':'Step closer'):
    phase==='cleared'?'Cleared':inHollow(view.player)?'Bailiff’s patch':'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
@@ -100,7 +100,7 @@ export class BriarControls {
   event.preventDefault();
   void this.act(action);
  }
- private async act(action:BriarIntent['action']){
+ private async act(action:'strike'|'eat'){
   const view=this.hooks.view();
   if(!view||this.busy||!this.hooks.canAct()||!this.hooks.active()||
      (action==='strike'?this.attack.disabled:this.snack.disabled))return;

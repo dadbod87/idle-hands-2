@@ -1,3 +1,4 @@
+import {revealPlace} from './helpers/places.ts';
 import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {test,expect,type Page} from '@playwright/test';
 
@@ -603,11 +604,7 @@ test('The Market shirt goes from a ready sewing order to a saved visible layer',
   await expect.poll(()=>shirt(peer)).toMatchObject({peers:[]});
   await Promise.all([owner,peer].map(async page=>{
    await button(page,'Places').click();
-   await page.locator('[data-destination=workshop]').evaluate(target=>{
-    const group=target.closest('details');
-    if(group)group.open=true;
-   });
-   await page.locator('[data-destination=workshop]').click();
+   await (await revealPlace(page,'[data-destination=workshop]')).click();
    await button(page,'Enter workshop').click({timeout:15_000});
   }));
   await expect(owner.locator('#location')).toHaveAttribute('data-room','workshop');

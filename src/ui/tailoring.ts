@@ -229,6 +229,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
 function bindBagClothing(
  card:HTMLElement,town:TownClient,name:string,
  fit:(order:Tailoring|undefined|null)=>{worn:boolean;toggle:TailoringAction}|null,
+ shortAction=false,
 ){
  const player=town.snapshot?.playerId;
  const toggle=document.createElement('button');
@@ -247,7 +248,10 @@ function bindBagClothing(
   if(card.dataset.bagEquipOwned!==String(!!current))card.dataset.bagEquipOwned=String(!!current);
   toggle.hidden=!current;
   toggle.disabled=busy||town.isSaving||town.retryAvailable||!current;
-  toggle.textContent=(current?.worn?'Pack ':'Wear ')+name;
+  const action=current?.worn?'Pack':'Wear';
+  const label=action+' '+name;
+  toggle.textContent=shortAction?action:label;
+  if(shortAction)toggle.setAttribute('aria-label',label);
  };
  toggle.onclick=async()=>{
   const snapshot=town.snapshot;
@@ -333,7 +337,7 @@ export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>voi
  bindBagClothing(shirtCard,town,MARKET_SHIRT_NAME,confirmed=>{
   const shirt=confirmed?.shirt;
   return shirt?.collectedAt==null?null:{worn:shirt.wear,toggle:{kind:'wear-shirt',wear:!shirt.wear}};
- });
+ },true);
  // Keep hidden cards ready for clothing collected in another tab.
  if(state.hanging?.collectedAt==null)return [card,capeCard,shirtCard];
  const coatCard=document.createElement('li');

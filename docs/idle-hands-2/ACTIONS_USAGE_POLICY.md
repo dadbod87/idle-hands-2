@@ -85,4 +85,6 @@ Use `bash tools/check-server-disposable.sh` for the full local test suite and th
 
 With the normal native browser environment configured, use `bash tools/check-browser-disposable.sh focus tests/lower-pumpworks.spec.ts 'Dungeon first aid'` to verify one behavior. The final argument is a literal title fragment. Omit it for the selected file. The command builds from the current checkout, starts its own verified disposable fixture, and saves a focus report next to the source commit record. The report belongs to focused iteration. Run the complete three-group suite at the integrated boundary and preserve the required current PR and main checks.
 
+For completed local browser evidence, run `node tools/summarize-browser-evidence.mjs <run-directory>`. It reads the file assignments from the exact recorded Git commit and checks them against all three reports. A later branch’s changed shard map cannot invalidate the older run or turn it into proof for another commit. The command uses local Git objects. It records incomplete reports or an unclean source without starting GitHub Actions.
+
 The old `npm run test:server` shortcut and the restart proof also require explicit disposable fixture targets. The restart proof uses the verified native cluster or an explicit disposable container from the hosted job. Neither command falls back to the saved preview port or container.

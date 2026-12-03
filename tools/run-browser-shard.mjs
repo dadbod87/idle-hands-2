@@ -7,7 +7,11 @@ import {spawn,spawnSync} from 'node:child_process';
 // balancing measured browser work. New files must be assigned deliberately.
 export function browserShards(root=resolve(fileURLToPath(new URL('..',import.meta.url)))) {
  const groups=JSON.parse(readFileSync(resolve(root,'tools/browser-shards.json'),'utf8'));
- const actual=readdirSync(resolve(root,'tests')).filter(f=>f.endsWith('.spec.ts')).sort();
+ return validateBrowserShards(groups,readdirSync(resolve(root,'tests')));
+}
+
+export function validateBrowserShards(groups,files){
+ const actual=files.filter(f=>f.endsWith('.spec.ts')).sort();
  const assigned=Object.values(groups).flat();
  if(Object.keys(groups).sort().join()!=='1,2,3'||!Object.values(groups).every(g=>Array.isArray(g)&&g.length>0)||new Set(assigned).size!==assigned.length||JSON.stringify([...assigned].sort())!==JSON.stringify(actual))throw Error('Three browser shards must cover every spec file exactly once.');
  const ordered=['shared-town.spec.ts','starter-homes.spec.ts','trail.spec.ts','z-first-visit.spec.ts'];

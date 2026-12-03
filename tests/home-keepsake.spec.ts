@@ -735,6 +735,25 @@ test('An earned Pond Watch print previews privately and updates an actual visiti
   await owner.screenshot({path:info.outputPath('phone-pond-display-preview.png')});
   await display.tap();
   await expect.poll(frame).toBe('home-pond-print');
+  const entry=HOME_DISPLAY_FRAMES.entry;
+  const at=await guest.evaluate(({x,y})=>(window as any).__pilot.screenPoint(x,y),{x:entry.x/TILE-.5,y:entry.y/TILE-.5});
+  const canvas=(await guest.locator('canvas').boundingBox())!;
+  // The texture key can exist even when a dimensionless SVG rasterizes black.
+  await expect.poll(async()=>{
+   const png=await guest.screenshot({clip:{x:Math.round(canvas.x+at.x-19),y:Math.round(canvas.y+at.y-13),width:38,height:26}});
+   return guest.evaluate(async data=>{
+    const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+    const sample=document.createElement('canvas');sample.width=image.width;sample.height=image.height;
+    const context=sample.getContext('2d')!;context.drawImage(image,0,0);
+    const pixels=context.getImageData(0,0,sample.width,sample.height).data;
+    let pond=0;
+    for(let i=0;i<pixels.length;i+=4){
+     const [red,green,blue]=[pixels[i],pixels[i+1],pixels[i+2]];
+     if(red>105&&red<178&&green>red+20&&blue>red+12)pond++;
+    }
+    return pond/(pixels.length/4);
+   },png.toString('base64'));
+  }).toBeGreaterThan(.1);
   await guest.screenshot({path:info.outputPath('desktop-pond-display.png')});
   await own('Take down frame').tap();
   await expect.poll(frame).toBeNull();

@@ -166,3 +166,112 @@ test('town rhythm skips redundant rain style work and resumes the visible pass',
   expect(hiding).toBe(1);
   expect(showing).toBe(1);
 });
+
+test('placed indoor lamps warm the actual floor and follow furniture moves, reload and exit',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},hasTouch:true});
+ const page=await context.newPage();
+ const errors:string[]=[],api:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('request',request=>{
+  const {pathname}=new URL(request.url());
+  if(pathname.startsWith('/api/'))api.push(pathname);
+ });
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const lights=page.locator('[data-furniture-lights] > .furniture-light');
+ const close=()=>button('Close panel').tap();
+ const sample=async()=>{
+  const point=await page.evaluate(()=>(window as any).__pilot.screenPoint(11,8.15));
+  const canvas=(await page.locator('canvas').boundingBox())!;
+  const clip={x:Math.floor(canvas.x+point.x-5),y:Math.floor(canvas.y+point.y-5),width:10,height:10};
+  const png=await page.screenshot({clip});
+  return page.evaluate(async encoded=>{
+   const image=new Image();image.src='data:image/png;base64,'+encoded;await image.decode();
+   const target=document.createElement('canvas');target.width=image.width;target.height=image.height;
+   const draw=target.getContext('2d')!;draw.drawImage(image,0,0);
+   const pixels=draw.getImageData(0,0,target.width,target.height).data;
+   let warmth=0;
+   for(let index=0;index<pixels.length;index+=4)warmth+=pixels[index]-pixels[index+2];
+   return warmth/(pixels.length/4);
+  },png.toString('base64'));
+ };
+ const place=async(slot:string)=>{
+  await button('Bag').tap();
+  await button('Arrange furniture').tap();
+  await page.getByRole('combobox',{name:'Furniture to place'}).selectOption('lamp');
+  await page.locator('[data-slot='+slot+']').tap();
+  await button('Place here').tap();
+  await close();
+ };
+ const assertAnchor=async(slot:{x:number;y:number})=>{
+  await expect(lights).toHaveCount(1);
+  await expect(lights).toHaveCSS('left',(slot.x+.5)*32+'px');
+  await expect(lights).toHaveCSS('top',(slot.y+.5)*32-91+42+'px');
+  await expect.poll(()=>lights.evaluate((element,position)=>{
+   const canvas=document.querySelector('canvas')!.getBoundingClientRect();
+   const glow=element.getBoundingClientRect();
+   const point=(window as any).__pilot.screenPoint(position.x,position.y+(42-91)/32);
+   const zoom=(window as any).__pilot.metrics().visual.camera.zoom;
+   const deltaX=glow.left+glow.width/2-(canvas.left+point.x);
+   const deltaY=glow.top+57*zoom-(canvas.top+point.y);
+   return Math.max(Math.abs(deltaX),Math.abs(deltaY));
+  },slot)).toBeLessThan(2);
+ };
+ try{
+  await openSky(page,'night');
+  await button('Open field guide').tap();
+  await page.locator('#guide-workshop').tap();
+  await expect.poll(async()=>(await snapshot(page)).room).toBe('workshop');
+  await expect.poll(async()=>(await climate(page)).interior).toBe(true);
+  await expect(lights).toHaveCount(0);
+  const original=await economy(page),unlit=await sample();
+  await place('north-middle');
+  await assertAnchor({x:10,y:8});
+  const lit=await sample();
+  expect(lit-unlit,'actual floor pixels gain warm light beyond the lamp’s silhouette').toBeGreaterThan(4);
+  await page.screenshot({path:evidence+'/furnished-lamp-desktop-night.png'});
+  await place('north-west');
+  await assertAnchor({x:7,y:8});
+  expect((await economy(page)).placements['north-middle']).toBeNull();
+  expect((await economy(page)).placements['north-west']).toBe('lamp');
+  const moved=await economy(page);
+  expect(moved.inventory).toEqual(original.inventory);
+  expect(moved.job).toEqual(original.job);
+  expect(moved.owned).toEqual(original.owned);
+
+  await openSky(page,'day');
+  await expect.poll(async()=>(await snapshot(page)).room).toBe('workshop');
+  await expect(lights).toHaveCount(1);
+  await expect(lights).toBeHidden();
+  expect(await economy(page)).toEqual(moved);
+
+  await page.setViewportSize({width:320,height:640});
+  await openSky(page,'dusk');
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await controlsFit(page);
+  const beforeWalk=(await snapshot(page)).position;
+  await point(page,8.8,8.9,true);
+  await expect.poll(async()=>(await snapshot(page)).position.y).toBeLessThan(beforeWalk.y-1);
+  await expect.poll(async()=>(await snapshot(page)).walking).toBe(false);
+  await assertAnchor({x:7,y:8});
+  await expect(lights).toBeInViewport({ratio:.9});
+  await expect(lights).toBeVisible();
+  await expect(lights.locator('..')).toHaveCSS('opacity','0.5');
+  await controlsFit(page);
+  await page.screenshot({path:evidence+'/furnished-lamp-phone200-dusk.png'});
+
+  await button('Places').tap();
+  await page.locator('[data-destination=door]').tap();
+  await expect.poll(async()=>(await snapshot(page)).walking).toBe(false);
+  await page.locator('#interact').tap();
+  await expect.poll(async()=>(await snapshot(page)).room).toBe('square');
+  await expect(lights).toHaveCount(0);
+  expect(await economy(page)).toEqual(moved);
+  expect(errors).toEqual([]);
+  expect(api).toEqual([]);
+  fs.writeFileSync(evidence+'/furnished-lamp-pixels.json',JSON.stringify({
+   fixture:'Original local workshop with ordinary starter furniture and an explicit visual-only season phase. Actual placement, move and exit. No account or progress injection.',
+   unlit,lit,delta:lit-unlit,phase:'night',phone:{width:320,height:640,text:200,reducedMotion:true},api,
+  },null,2));
+ }finally{await context.close();}
+});

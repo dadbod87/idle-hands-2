@@ -580,6 +580,7 @@ export class WorldScene extends Phaser.Scene {
         for(const {hands} of this.timekeepers)hands.destroy();
         this.timekeepers=[];
         this.furnitureOccluders=[];
+        const lights:Point[]=[];
         for(const slot of home?homeSlots(this.homeLevel):PLACEMENT_SLOTS){
           const prop=placements[slot.id];
           if(!prop||prop==='letterbox'&&home&&selectedMotif===null)continue;
@@ -588,12 +589,15 @@ export class WorldScene extends Phaser.Scene {
           const view=this.add.image(px,py,prop==='letterbox'?'letterbox-'+motif+'-closed':meta.world)
             .setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(prop==='rug'?-2:py);
           this.decorationViews.push(view);
+          // Match the lamp's illustrated shade in its original 64×96 world art.
+          if(prop==='lamp')lights.push({x:px,y:py-meta.foot.y+42});
           if(prop===TIMEKEEPER_ID){
             const hands=this.add.graphics().setPosition(px,py-meta.foot.y+32).setDepth(py+.12);
             this.timekeepers.push({body:view,hands,minute:null});
           }
           if(prop!=='rug')this.furnitureOccluders.push({image:view,bounds:view.getBounds()});
         }
+        this.sky?.setFurnitureLights(lights);
       }
     }
     for(const {image,bounds} of this.furnitureOccluders){

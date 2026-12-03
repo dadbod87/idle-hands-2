@@ -189,3 +189,7 @@ Mossbank’s millrace uses cool teal, submerged stones and short bright riffles 
 ## Housing progress on the street
 
 The empty lot retains its fenced Future Home sign. On first-home construction, framing and loose boards show work underway. At the ready stage, a fitted door and a signed notice with a checkmark show what changed. For remodels, use a small notice beside the furnished house and retain its frontage. Keep the street passable, the sign out of the resident’s path and the neighborhood plaque compact on phones.
+
+## December 3 — furnished room light
+
+The original Bright idea shade anchors a warm pool on the furniture’s actual floor coordinates. Use the cosmetic day/night strength. Keep outlines readable and the pool local. The light follows the saved move, disappears when packed or when leaving the room, and never changes the art bytes or lighting across the HUD.

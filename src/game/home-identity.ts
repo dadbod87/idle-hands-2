@@ -22,7 +22,7 @@ const stories:Record<PropId,string>={
  planter:'Made at the workbench. Optimism now has a permanent address.',
  stool:'A place for a visitor. No appointment necessary.',
  rug:'A little warmth underfoot. Shoes remain a matter of personal policy.',
- lamp:'For bright ideas that arrive after office hours.',
+ lamp:'A warm pool of light for bright ideas that arrive after office hours.',
  crate:'Useful storage-shaped decor. It does not add inventory capacity.',
  shelf:'A display for excellent intentions. It does not add inventory capacity.',
  easel:'A pressed-flower picture made with pine and a garden harvest.',

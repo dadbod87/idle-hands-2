@@ -364,3 +364,46 @@ test('A dyed rain cape stacks with coat and armor and peers see only the worn ca
   await expect(outfit).toContainText('Workshop coat');
  }finally{await Promise.all([mobile.close(),desktop.close()]);}
 });
+
+test('The buckler shows in the offhand on a phone and only observers nearby see it equipped',async({browser},info)=>{
+ const phone=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const bucklers=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornBucklers);
+ const own=(name:string)=>button(owner,name);
+ try{
+  await Promise.all([owner,peer].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
+  await Promise.all([owner.goto(url),peer.goto(url)]);
+  await own('Reed').tap();
+  await button(peer,'Knit').click();
+  await Promise.all([owner,peer].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Wicket Buckler',true);
+  await own('Equip Wicket Buckler').tap();
+  await expect.poll(()=>bucklers(owner)).toMatchObject({own:true});
+  await expect.poll(()=>bucklers(peer)).toMatchObject({peers:['buckler-reed']});
+  await expect(owner.locator('[data-bag-gear-slot=offhand]')).toContainText('Wicket Buckler');
+  await expect(owner.locator('.bag-paper-doll [data-outfit-layer=buckler]')).toHaveCount(1);
+  await owner.screenshot({path:info.outputPath('phone-wicket-buckler-offhand.png')});
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Reed’s outfit').click();
+  const outfit=peer.locator('.resident-outfit');
+  await expect(outfit).toContainText('Wicket Buckler');
+  await peer.screenshot({path:info.outputPath('desktop-wicket-buckler-outfit.png')});
+  await inspectBagItem(owner,'Field bow',true);
+  await expect(own('Equip field bow')).toBeDisabled();
+  await expect(owner.locator('[data-pump-bag=bow]')).toContainText('Pack the Wicket Buckler first');
+  await inspectBagItem(owner,'Wicket Buckler',true);
+  await own('Pack Wicket Buckler').tap();
+  await expect.poll(()=>bucklers(peer)).toMatchObject({peers:[]});
+  await expect(outfit).not.toContainText('Wicket Buckler');
+  await inspectBagItem(owner,'Field bow',true);
+  await expect(own('Equip field bow')).toBeEnabled();
+  await own('Equip field bow').tap();
+  await expect(owner.locator('[data-bag-gear-slot=weapon]')).toContainText('Field bow');
+  await expect(owner.locator('[data-bag-gear-slot=offhand]')).toContainText('Empty');
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

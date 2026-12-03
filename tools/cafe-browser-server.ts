@@ -1,3 +1,4 @@
+import {BUCKLER_ORDER_MS} from '../src/game/wicket-buckler.ts';
 import {RAIN_CAPE_MS} from '../src/game/rain-cape.ts';
 /** Browser-only current-café fixtures. Never targets protected practice/tour. */
 import {randomUUID} from 'node:crypto';
@@ -33,9 +34,11 @@ const dialHouse={id:'dial-keeper',name:'Dial Keeper'};
 const dialGuest={id:'dial-guest',name:'Dial Guest'};
 const statsResident={id:'weapon-tilly',name:'Tilly'};
 const forgeResident={id:'forge-mend',name:'Mend'};
+const bucklerOwner={id:'buckler-reed',name:'Reed'};
+const bucklerPeer={id:'buckler-knit',name:'Knit'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -146,6 +149,16 @@ for(const resident of wearResidents){
    armorCondition:{padded:{current:resident.condition,ceiling:24}}},
  ]);
 }
+for(const [resident,x] of [[bucklerOwner,20],[bucklerPeer,21]] as const){
+ await app.store.ensurePlayer(resident.id,resident.name);
+ await app.store.savePosition(resident.id,{room:'square',position:{x,y:23}});
+}
+const bucklerStarted=Date.now()-BUCKLER_ORDER_MS-2000;
+await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+ bucklerOwner.id,{...freshPumpworks(),revision:1,rod:'equipped',bow:'packed',satchel:'carried',
+ forge:{startedAt:bucklerStarted-FORGE_ORDER_MS,readyAt:bucklerStarted,phase:'packed'},
+ buckler:{startedAt:bucklerStarted,readyAt:bucklerStarted+BUCKLER_ORDER_MS,phase:'packed'}},
+]);
 const mender=await app.store.ensurePlayer(forgeResident.id,forgeResident.name);
 mender.workshop.inventory.scrap=2;
 await pool.query('update ih2.players set workshop=$2 where id=$1',[forgeResident.id,mender.workshop]);

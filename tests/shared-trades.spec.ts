@@ -853,6 +853,7 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
  test.setTimeout(85_000);
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const reviewContext=await browser.newContext({viewport:{width:1440,height:900}});
  const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
  const url='http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
@@ -892,6 +893,7 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
   await expect(card).toContainText('Condition 72/72');
   await expect(card).toContainText('Rare');
   await expect(card).toContainText('after claiming the Overdue Gauge');
+  await expect(card.locator('.bag-armor-comparison')).toHaveText('Armor 1 → 2 · Wearing Padded vest');
   await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
   const equip=own('Equip sluicekeeper’s plate');
   await expect(equip).toBeFocused();
@@ -905,6 +907,7 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
   await equip.tap();
   await expect(owner.locator('[data-bag-gear-slot=armor]')).toContainText('Sluicekeeper’s Plate');
   await expect(owner.locator('.bag-paper-doll [data-outfit-layer=armor]')).toHaveAttribute('href','/art/pumpworks/plate-vest-poses.svg');
+  await expect(card.locator('.bag-armor-comparison')).toBeHidden();
   await own('Close panel').tap();
   await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
   await walk(owner,'pumpworks-exit');
@@ -924,8 +927,25 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
   await own('Pack sluicekeeper’s plate').tap();
   await expect.poll(async()=>(await metrics(peer))?.peerArmor).toEqual([]);
   await expect(peer.locator('.resident-outfit')).not.toContainText('Sluicekeeper’s Plate');
+  await phone.close();
+  const reviewer=await reviewContext.newPage();
+  reviewer.on('pageerror',error=>errors.push(error.message));
+  await reviewer.goto(url);
+  await button(reviewer,'Gasket').click();
+  await expect(reviewer.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await button(reviewer,'Bag').click();
+  await bagPocket(reviewer,'equipment').click();
+  await inspectBagItem(reviewer,'Padded vest');
+  await button(reviewer,'Equip padded vest').click();
+  await expect(reviewer.locator('[data-bag-gear-slot=armor]')).toContainText('Padded vest');
+  const packedPlate=button(reviewer,'Inspect Sluicekeeper’s Plate');
+  await packedPlate.hover();
+  const preview=reviewer.getByRole('tooltip');
+  await expect(preview).toContainText('Equipped: Padded vest');
+  await expect(preview.locator('dd').last()).toHaveText('1 → 2');
+  await reviewer.screenshot({path:info.outputPath('desktop-plate-hover-comparison.png')});
   expect(errors).toEqual([]);
- }finally{await Promise.all([phone.close(),desktop.close()]);}
+ }finally{await Promise.all([phone.close(),desktop.close(),reviewContext.close()]);}
 });
 
 test('Hedgerow Repeater forges, shoots, and reloads while walking across the practice floor',async({browser,request},info)=>{

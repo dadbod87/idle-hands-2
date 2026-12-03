@@ -1110,7 +1110,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     conditionDetail.hidden=!condition;
     if(condition){
      const stage=armorConditionLabel(condition);
-     card.dataset.bagProtection=String(condition.current&&armor?armorProtection(armor):0);
+     const protection=String(condition.current&&armor?armorProtection(armor):0);
+     if(card.dataset.bagProtection!==protection)card.dataset.bagProtection=protection;
      conditionNumber.textContent='Condition '+condition.current+'/'+condition.ceiling+' · '+stage;
      let direction=condition.current>0?armorWearHint(condition):'Armor 0.';
      let needsService=false;

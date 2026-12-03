@@ -43,6 +43,15 @@
   height:100%;
 }
 .bag-worn-layout ~ .bag-gear-packed { min-height:44px; }
+#panel-body .bag-armor-comparison {
+  padding:5px 8px;
+  border-inline-start:3px solid #788264;
+  background:#eae7d1;
+  color:#304235;
+  font-size:.83rem;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
 .bag-gear-tray .bag-wardrobe-shortcut {
   display:flex;
   flex-wrap:wrap;

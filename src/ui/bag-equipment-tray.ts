@@ -46,6 +46,7 @@ type GearItem={
  thumbnail:HTMLElement;
  tileName:HTMLElement;
  slot:GearSlot|undefined;
+ armorComparison?:HTMLParagraphElement;
  lastArt:string;
 };
 
@@ -158,14 +159,22 @@ export class BagEquipmentTray {
    thumbnail.className='bag-slot-art';
    thumbnail.setAttribute('aria-hidden','true');
    tile.append(thumbnail,tileName);
-   const item:GearItem={id,card,picture,title,tile,thumbnail,tileName,slot,lastArt:''};
+   const armorComparison=slot==='armor'?document.createElement('p'):undefined;
+   if(armorComparison){
+    armorComparison.className='bag-armor-comparison';
+    armorComparison.hidden=true;
+    const anchor=card.querySelector('.pump-armor-condition');
+    if(anchor)anchor.before(armorComparison);
+    else card.append(armorComparison);
+   }
+   const item:GearItem={id,card,picture,title,tile,thumbnail,tileName,slot,armorComparison,lastArt:''};
    previews.bind(tile,()=>{
     const equipped=card.dataset.bagEquipped==='true';
     const condition=card.querySelector('.pump-armor-condition:not([hidden])');
     const conditionLabel=condition?.querySelector('span')?.textContent;
     const service=condition?.querySelector('strong')?.textContent;
-    const comparable=slot==='weapon'&&!equipped?this.items.find(other=>
-     other.slot===slot&&!other.card.hidden&&other.card.dataset.bagEquipped==='true'):undefined;
+    const comparable=slot==='weapon'?this.currentMatch(item):undefined;
+    const armor=this.armorMatch(item);
     const current=comparable?new Map(weaponFacts(comparable.card).map(({label,value})=>[label,value])):undefined;
     const facts=weaponFacts(card).map(fact=>{
      const previous=current?.get(fact.label);
@@ -173,7 +182,8 @@ export class BagEquipmentTray {
     });
     if(conditionLabel)facts.push({label:'Condition',value:conditionLabel.replace(/^Condition /,''),equipped:undefined});
     if(card.dataset.bagProtection!==undefined)facts.push({
-     label:'Armor',value:card.dataset.bagProtection,equipped:undefined,
+     label:'Armor',value:card.dataset.bagProtection,
+     equipped:armor?.worn!==card.dataset.bagProtection?armor?.worn:undefined,
     });
     const summary=(card.querySelector('.bag-slot-detail')??card.querySelector('p'))?.textContent?.replace(/^(Equipped|Packed) · /,'');
     return {
@@ -182,7 +192,7 @@ export class BagEquipmentTray {
      context:slot?GEAR_SLOTS[slot]+' · '+(equipped?'Equipped':this.owned(item)?'In the bag':'Not owned'):undefined,
      detail:service??summary??'',
      art:picture.querySelector('img')?.getAttribute('src')??undefined,
-     comparing:facts.length?comparable?.title.textContent??undefined:undefined,
+     comparing:armor?.name??(facts.length?comparable?.title.textContent??undefined:undefined),
      facts,
     };
    });
@@ -210,7 +220,7 @@ export class BagEquipmentTray {
      this.inspect(item,false);
     }}:null;
    },()=>this.active&&this.owned(item)&&(!item.card.hidden)&&(this.isPacked(item)||!!card.querySelector('button[data-bag-equip-toggle]:enabled:not([hidden])'))));
-   this.observer.observe(card,{attributeFilter:['data-bag-equipped','data-bag-equip-owned','data-bag-inventory-owned','hidden']});
+   this.observer.observe(card,{attributeFilter:['data-bag-equipped','data-bag-equip-owned','data-bag-inventory-owned','data-bag-protection','hidden']});
    this.observer.observe(picture,{attributeFilter:['src','fill','style'],childList:true,subtree:true});
    this.observer.observe(title,{childList:true});
   }
@@ -243,6 +253,30 @@ export class BagEquipmentTray {
  }
 
  private owned(item:GearItem){return item.card.dataset.bagInventoryOwned!=='false';}
+
+ private currentMatch(item:GearItem){
+  if(item.card.dataset.bagEquipped==='true')return undefined;
+  return this.items.find(other=>other.slot===item.slot&&!other.card.hidden&&other.card.dataset.bagEquipped==='true');
+ }
+
+ private armorMatch(item:GearItem){
+  if(item.slot!=='armor'||!this.isPacked(item))return undefined;
+  const other=this.currentMatch(item);
+  const worn=other?.card.dataset.bagProtection,packed=item.card.dataset.bagProtection;
+  if(!other||worn===undefined||packed===undefined)return undefined;
+  return {name:other.title.textContent??'',worn,packed};
+ }
+
+ private updateArmorComparison(item:GearItem){
+  const node=item.armorComparison;
+  if(!node)return;
+  const match=this.armorMatch(item);
+  node.hidden=!match;
+  if(!match)return;
+  const change=match.worn===match.packed?match.packed+' (same)':match.worn+' → '+match.packed;
+  const label='Armor '+change+' · Wearing '+match.name;
+  if(node.textContent!==label)node.textContent=label;
+ }
 
  private isPacked(item:GearItem){
   return this.owned(item)&&!item.card.hidden&&item.card.dataset.bagEquipped!=='true';
@@ -348,6 +382,7 @@ export class BagEquipmentTray {
   this.refreshPaperDoll();
   this.paintFilter();
   for(const item of this.items){
+   this.updateArmorComparison(item);
    const {card,picture,title,tile,thumbnail,tileName,slot}=item;
    const worn=card.dataset.bagEquipped==='true'&&!card.hidden;
    const host=worn&&slot?this.slots.get(slot):this.packedGrid;

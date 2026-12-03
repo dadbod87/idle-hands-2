@@ -1,23 +1,5 @@
-const armor = [
-  {
-    key: 'jerkin',
-    name: 'Hedgehide Jerkin',
-    absorb: 1,
-    wear: { glancing: 1, heavy: 3 },
-    service: 'Patch at the sewing table',
-    source: 'Woodland tailoring pattern',
-  },
-  {
-    key: 'plate',
-    name: 'Sluicekeeper’s Plate',
-    absorb: 2,
-    wear: { glancing: 2, heavy: 4 },
-    service: 'Refit at the forge',
-    source: 'Dry-side forge pattern',
-  },
-];
+import {armor,armorContact} from './armor-model.mjs';
 
-const impacts = { glancing: 2, heavy: 4 };
 const comparison = document.querySelector('#armor-comparison');
 const controls = document.querySelector('#impact');
 const panels = armor.map(item => {
@@ -40,8 +22,8 @@ comparison.setAttribute('aria-live', 'polite');
 function showComparison() {
   const impact = controls.querySelector('input:checked').value;
   armor.forEach((item, index) => {
-    const damage = Math.max(1, impacts[impact] - item.absorb);
-    panels[index].textContent = damage + ' damage taken · ' + item.wear[impact] + ' condition lost';
+    const {damage,wear} = armorContact(item,impact);
+    panels[index].textContent = damage + ' damage taken · ' + wear + ' condition lost';
   });
 }
 

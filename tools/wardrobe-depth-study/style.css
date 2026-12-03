@@ -46,3 +46,13 @@ button small{font-size:.78em;margin:3px 0}
 #armor-comparison .armor-source { color:#455b46; }
 #armor-comparison .impact-tally { margin-block:8px; font-weight:bold; }
 .study-note { color:#584f3c; font-size:.8rem; }
+
+.jerkin-stage { display:grid;grid-template-columns:128px minmax(0,1fr);gap:10px;margin-block-start:9px; }
+.jerkin-stage figure { padding:0; }
+#jerkin-actor { width:128px;height:160px;background-size:3584px 160px;background-repeat:no-repeat; }
+.jerkin-control { display:flex;flex-wrap:wrap;align-content:start;align-items:end;gap:8px; }
+.jerkin-control label { display:grid;gap:4px;min-width:0;font-weight:bold; }
+.jerkin-control select { min-height:44px;min-width:0;font:inherit; }
+.jerkin-control button { display:block; }
+#jerkin-note { flex-basis:100%; }
+@media(max-width:500px){ .jerkin-stage { grid-template-columns:minmax(0,1fr); } }

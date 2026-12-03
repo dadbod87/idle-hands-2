@@ -25,6 +25,18 @@
     <p id="detail">Tap a piece to fit or pack it.</p>
    </section>
   </div>
+  <section class="material-trial" id="jerkin-motion" aria-labelledby="jerkin-heading">
+   <h2 id="jerkin-heading">Walk in the Hedgehide Jerkin</h2>
+   <div class="jerkin-stage">
+    <figure><div id="jerkin-actor" role="img"></div></figure>
+    <div class="jerkin-control">
+     <label>Resident <select id="jerkin-rig"><option>Aster</option><option>Bea</option><option>Casey</option><option>Devon</option></select></label>
+     <label>Facing <select id="jerkin-facing"><option value="0">Front</option><option value="1">Back</option><option value="2">Right</option><option value="3">Left</option></select></label>
+     <button id="jerkin-walk" type="button">Preview a walk</button>
+     <p id="jerkin-note" role="status"></p>
+    </div>
+   </div>
+  </section>
   <section class="material-trial" aria-labelledby="material-heading">
    <h2 id="material-heading">Compare field armor</h2>
    <p>Try the same hit in both materials.</p>
@@ -39,5 +51,6 @@
  </main>
  <script type="module" src="./main.js"></script>
  <script type="module" src="./armor.js"></script>
+ <script type="module" src="./jerkin-motion.js"></script>
 </body>
 </html>

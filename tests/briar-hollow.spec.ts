@@ -75,6 +75,9 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect.poll(async()=>(await get(owner))?.field.foe.phase,{timeout:3800,intervals:[25]}).toBe('opening');
   expect((await get(owner))?.serverAt).toBeGreaterThanOrEqual(readyAt);
   expect((await get(owner))?.field.health).toBe(6);
+  await expect(owner.locator('.briar-phase')).toHaveText('Open · hit');
+  await expect(button(owner,'Swing')).toHaveAttribute('data-counter','');
+  await owner.screenshot({path:info.outputPath('phone-briar-counter-opening.png')});
   await press(owner,'Swing',true);
   await expect.poll(async()=>(await get(owner))?.field.foe.health,{intervals:[30]}).toBe(3);
   await owner.waitForTimeout(500);
@@ -98,6 +101,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   expect((await get(peer))?.encounter).toBe(guest);
   const hasAward=(page:Page,id:string)=>page.evaluate(award=>window.__pilot!.town().quest.awarded.includes(award),id);
   await expect.poll(()=>hasAward(owner,BRIAR_WIN_AWARD)).toBe(true);
+  await expect(button(owner,'Journal')).toHaveAccessibleDescription('Woodland print ready to collect. Open the Journal.');
   expect(await hasAward(peer,BRIAR_WIN_AWARD)).toBe(false);
   expect(await hasAward(owner,BRIAR_PRINT_AWARD)).toBe(false);
   await press(owner,'Places',true);
@@ -147,6 +151,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await owner.screenshot({path:info.outputPath('short-woodland-print.png')});
   await owner.setViewportSize({width:320,height:640});
   expect(await owner.evaluate(award=>window.__pilot!.town().quest.awarded.includes(award),BRIAR_PRINT_AWARD)).toBe(true);
+  await expect(button(owner,'Journal')).not.toHaveAttribute('aria-describedby','journal-ready-description');
   expect(await peer.evaluate(award=>window.__pilot!.town().quest.awarded.includes(award),BRIAR_PRINT_AWARD)).toBe(false);
   const repeated=await owner.evaluate(async({schema,encounter})=>{
    const reply=await fetch('/api/town/briar-practice',{method:'POST',

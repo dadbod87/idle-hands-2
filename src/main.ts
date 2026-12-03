@@ -156,10 +156,13 @@ function paintJournalReady(ready=ordinaryJournalReady){
   jerkin?.phase==='working'&&jerkin.readyAt<=town.serverNow());
  const field=town?.fieldView;
  const lost=field?.state.satchel==='at-pump'&&!field.state.recovering&&field.playerId===town?.snapshot?.playerId;
- const kind=lost?(satchelExpired(field.state,town?.serverNow()??Date.now())?'replacement':'satchel'):workReady?'work':'';
+ const awards=town?.snapshot?.quest.awarded;
+ const printReady=wonBriarBout(awards)&&!ownsBriarPrint(awards);
+ const kind=lost?(satchelExpired(field.state,town?.serverNow()??Date.now())?'replacement':'satchel'):workReady?'work':printReady?'briar':'';
  const description=kind==='satchel'?'Lost property has your field satchel. Check its timer in the Journal.':
-  kind==='replacement'?'Find a replacement satchel in the Journal.':'Work is ready to check in the Journal.';
- const accessible=lost&&workReady?description+' Work is also ready.':description;
+  kind==='replacement'?'Find a replacement satchel in the Journal.':
+  kind==='briar'?'Woodland print ready to collect. Open the Journal.':'Work is ready to check in the Journal.';
+ const accessible=description+(lost&&workReady?' Work is also ready.':'')+(printReady&&kind!=='briar'?' Woodland print is also ready.':'');
  if(journalReadyDescription.textContent!==accessible)journalReadyDescription.textContent=accessible;
  if((journalReadyMark.dataset.kind??'')===kind)return;
  journalReadyMark.dataset.kind=kind;

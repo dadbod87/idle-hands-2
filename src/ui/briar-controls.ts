@@ -1,5 +1,5 @@
 import {HOLLOW_HEALTH} from '../game/briar-hollow-room.ts';
-import {inHollow} from '../game/briar-hollow.ts';
+import {briarStrikeInReach,inHollow} from '../game/briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from '../game/briar-practice-protocol.ts';
 
 export class BriarControls {
@@ -44,8 +44,9 @@ export class BriarControls {
   if(!active){this.key='';return;}
   const view=this.hooks.view()?.field;
   const phase=view?.foe.phase;
+  const counter=!!view&&phase==='opening'&&view.health>0&&briarStrikeInReach(view.player,view.foe.position);
   const label=!view?'Connecting':!view.health?'Return to Inkwood':
-   phase==='warning'?'Rush · sidestep':phase==='opening'?'Open · hit':
+   phase==='warning'?'Rush · sidestep':phase==='opening'?(counter?'Open · hit':'Step closer'):
    phase==='cleared'?'Cleared':inHollow(view.player)?'Bailiff’s patch':'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
   const swing=canAct&&phase!=='cleared'&&phase!=='patrol'&&phase!==undefined;
@@ -57,6 +58,7 @@ export class BriarControls {
   this.state.textContent=label;this.health.textContent=text;
   this.root.dataset.phase=phase==='warning'?'windup':phase==='opening'?'recover':'';
   this.attack.disabled=!swing;
+  this.attack.toggleAttribute('data-counter',counter&&swing);
   this.snack.disabled=!eat;
   this.rationCount.textContent=view?.snack?'1':'0';
   this.snack.setAttribute('aria-label',view?.snack?'Eat oatcake, one left':'Eat oatcake, none left');

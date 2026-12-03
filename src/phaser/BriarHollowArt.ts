@@ -1,3 +1,4 @@
+import {briarStrikeInReach} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
 import {BRIAR_PRINT_STOP,HOLLOW_POSTS,HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
@@ -17,6 +18,7 @@ export class BriarHollowArt {
  private sequence=0;
  private warningKey='';
  private lastSwing=0;
+ private counter=false;
  constructor(scene:Phaser.Scene){
   const ground=scene.add.graphics().setDepth(-3);
   ground.fillStyle(0xa6b58a,1).fillRect(0,0,HOLLOW_WORLD.width*TILE,HOLLOW_WORLD.height*TILE);
@@ -76,7 +78,7 @@ export class BriarHollowArt {
    marks.lineStyle(2,0x665137,1).strokeRoundedRect(x*TILE-5,row-16,10,25,3);
   }
  }
- private paintEnemy(foe:Foe){
+ private paintEnemy(foe:Foe,counter:boolean){
   const ink=this.enemy;
   ink.clear();
   if(foe.phase==='cleared'){
@@ -98,6 +100,13 @@ export class BriarHollowArt {
   ink.lineStyle(2,0x5e4c33,1).strokeEllipse(0,-10,26,25);
   ink.fillStyle(0x333328,1).fillCircle(-6,-14,2.4).fillCircle(6,-14,2.4);
   ink.lineStyle(2,0x61482e,1).lineBetween(-4,-6,4,-6);
+  if(counter){
+   // The paired corners show reachable counter space without hiding the feet.
+   for(const side of [-1,1]){
+    ink.lineStyle(5,0x38503c,1).lineBetween(side*25,-4,side*32,-4).lineBetween(side*32,-4,side*32,-14);
+    ink.lineStyle(2,0xffefbf,1).lineBetween(side*25,-4,side*32,-4).lineBetween(side*32,-4,side*32,-14);
+   }
+  }
   const barWidth=39;
   ink.fillStyle(0x534b33,1).fillRoundedRect(-barWidth/2,-46,barWidth,7,2);
   ink.fillStyle(0xd5ad6d,1).fillRect(-barWidth/2+2,-44,(barWidth-4)*foe.health/7,3);
@@ -112,8 +121,9 @@ export class BriarHollowArt {
   if(value.sequence!==this.sequence){
    const first=!this.view;
    this.view=foe;this.sequence=value.sequence;
-   if(first||foe.phase!==this.phase||foe.health!==this.health){
-    this.phase=foe.phase;this.health=foe.health;this.paintEnemy(foe);
+   const counter=foe.phase==='opening'&&value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
+   if(first||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){
+    this.phase=foe.phase;this.health=foe.health;this.counter=counter;this.paintEnemy(foe,counter);
    }
    if(first||reduced||foe.phase==='opening'){
     const {x,y}=pixel(foe.position);

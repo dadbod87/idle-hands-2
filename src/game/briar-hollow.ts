@@ -81,12 +81,16 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   target:distance(position,target)<.1?(foe.target+1)%patrol.length:foe.target}};
 }
 
+export function briarStrikeInReach(player:Point,foe:Point){
+ return inHollow(player)&&fieldReach('rod',distance(player,foe),0)==='ready'&&
+  clearSegment('trail',player,foe,HOLLOW_WORLD);
+}
+
 export function strikeHollow(state:BriarState):BriarState{
  const {foe,player,at,attackAt}=state;
  if(!state.health||foe.phase==='cleared'||at<attackAt)return state;
  if(!inHollow(player)||foe.phase==='patrol')return {...state,message:'Walk into the clearing to spar.'};
- const contact=fieldReach('rod',distance(player,foe.position),0)==='ready'&&
-  clearSegment('trail',player,foe.position,HOLLOW_WORLD);
+ const contact=briarStrikeInReach(player,foe.position);
  const swing={...state,attackAt:at+readyWeapon.cooldown*1000,effectUntil:at+270};
  if(!contact)return {...swing,message:'Too far. Move closer to reach.'};
  const opening=foe.phase==='opening';

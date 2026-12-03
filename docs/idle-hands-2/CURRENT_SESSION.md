@@ -2,7 +2,7 @@
 
 ## December 3 playable candidates
 
-The saved-first-bout follow-up persists the woodland win before calling it complete. The Journal offers an explicit return to the press if a resident leaves before collecting. Review this branch after the exact combined playable candidate.
+The follow-up on review/dec03-playable-followup saves the first woodland win before calling it complete, adds reachable counter cues and a Journal return, and combines the [placed lamp light](handoffs/2026-12-03-placed-lamp-light.md). Verify the source and fixture results independently of the earlier town candidate.
 
 Use review/dec03-playable-neighborhood as the combined playability candidate. It links the [first-craft receipt route](handoffs/2026-12-03-shared-starter-route.md), the [Briar Hollow print](handoffs/2026-12-03-briar-outdoors-print.md), and the [on-demand home artwork](handoffs/2026-12-03-home-frame-art.md). The dated evidence gives the latest exact local and hosted status. Keep saved previews and databases stopped and retain the existing required checks.
 

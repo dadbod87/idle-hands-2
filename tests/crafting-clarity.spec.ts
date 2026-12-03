@@ -1,4 +1,5 @@
 import{test,expect,type Page,type Locator}from'@playwright/test';import{mkdirSync,writeFileSync}from'node:fs';import{revealPlace}from'./helpers/places.ts';
+import {RECIPES,createWorkshop} from '../src/game/live-workshop.ts';
 import {worlds} from '../src/game/world.ts';
 import {LODGING_DOOR} from '../src/game/lodging.ts';
 import {MOSSBANK_ROAD} from '../src/game/mossbank-room.ts';
@@ -114,5 +115,58 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   await expect(page.getByRole('dialog',{name:'Your work bench'})).toBeVisible();
   await expect(card.getByRole('button',{name:'Find timber depot',exact:true})).toBeVisible();
   expect((await state(page)).job).toBeNull();
+ }finally{await context.close();}
+});
+
+
+test('workbench keeps recipe controls quiet as the clock advances',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:646},hasTouch:true});
+ try{
+  const page=await context.newPage();
+  const save=createWorkshop(Date.now()-1500);
+  save.inventory={...RECIPES.planter.cost};
+  await page.addInitScript(saved=>localStorage.setItem('ih2:workshop:v2',JSON.stringify(saved)),save);
+  await page.goto('/');
+  await expect(page.locator('.pilot-tag span')).toContainText('saved here');
+  await page.getByRole('button',{name:'Journal',exact:true}).tap();
+  await page.locator('[data-activity-open=bench]').tap();
+  const craft=page.locator('[data-craft=planter]');
+  await expect(craft).toBeEnabled();
+  await craft.tap();
+  const clock=page.locator('[data-job]');
+  const work=page.locator('[data-bench-work]');
+  const claim=page.locator('[data-claim]');
+  await expect(work).toHaveAttribute('data-phase','running');
+  await expect(claim).toBeDisabled();
+  await page.evaluate(()=>{
+   const panel=document.querySelector('#panel-body')!;
+   const targets='[data-recipe-card],[data-bench-title],[data-bench-work-detail],[data-bench-work],[data-claim],[data-bench-bag]';
+   const count={recipes:0,workSummary:0,clock:0};
+   const monitor=new MutationObserver(records=>{
+    for(const record of records){
+     const target=record.target instanceof Element?record.target:record.target.parentElement;
+     if(target?.closest('[data-job]'))count.clock++;
+     else if(target?.closest('[data-recipe-card]'))count.recipes++;
+     else if(target?.matches(targets))count.workSummary++;
+    }
+   });
+   monitor.observe(panel,{childList:true,subtree:true,characterData:true,attributes:true});
+   Object.defineProperty(window,'__benchRefresh',{get:()=>({...count})});
+   const finish=new MutationObserver(()=>{if(panel.querySelector('[data-bench-work]')?.getAttribute('data-phase')==='ready'){monitor.disconnect();finish.disconnect();}});
+   finish.observe(panel.querySelector('[data-bench-work]')!,{attributes:true,attributeFilter:['data-phase']});
+  });
+  const starting=await clock.textContent();
+  await expect(clock).not.toHaveText(starting!);
+  const counts=await page.evaluate(()=>(window as Window&{__benchRefresh?:Record<string,number>}).__benchRefresh);
+  expect(counts?.clock,'The countdown still moves in the running phase.').toBeGreaterThan(0);
+  await info.attach('stable-workbench-dom',{body:JSON.stringify(counts),contentType:'application/json'});
+  expect(counts?.recipes,'Recipe controls remain untouched while the same job runs.').toBe(0);
+  expect(counts?.workSummary,'The job summary stays put while the timer changes.').toBe(0);
+  await expect(claim).toBeEnabled({timeout:8000});
+  await expect(clock).toHaveText('✓ Ready to collect');
+  await claim.tap();
+  await expect(page.locator('[data-bench-bag]')).toBeVisible();
+  await expect(clock).toHaveText('✓ Collected');
+  await expect(page.locator('[data-recipe-time=planter]')).toContainText('8 real hours');
  }finally{await context.close();}
 });

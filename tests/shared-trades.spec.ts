@@ -505,8 +505,8 @@ test('the earned Brass Visor has one head slot and is visible to nearby resident
  try{
   await Promise.all([owner,peer].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
   await Promise.all([owner.goto(url),peer.goto(url)]);
-  await own('Vellum').tap();
-  await button(peer,'Lark').click();
+  await own('Briar').tap();
+  await button(peer,'Pipwatch').click();
   await Promise.all([owner,peer].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
   await own('Journal').tap();
   await own('Brass Visor · Open in Gear').tap();
@@ -519,7 +519,7 @@ test('the earned Brass Visor has one head slot and is visible to nearby resident
   await owner.screenshot({path:info.outputPath('phone-brass-visor-gear.png')});
   await button(peer,'Places').click();
   await peer.locator('.nearby-outfits summary').click();
-  await button(peer,'See Vellum’s outfit').click();
+  await button(peer,'See Briar’s outfit').click();
   const look=peer.locator('.resident-outfit');
   await expect(look).toContainText('Brass Visor');
   await expect(look.locator('[data-outfit-layer=headwear]')).toHaveAttribute('href','/art/headwear/brass.svg');

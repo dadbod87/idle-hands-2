@@ -3011,6 +3011,26 @@
       "source": "public/art/pumpworks/gatekeepers-maul.svg",
       "date": "2026-12-02",
       "modifications": "Original two-handed field maul icon and held outline."
+    },
+    {
+      "id": "mosswalk-boots-icon",
+      "path": "public/art/outfitting/mosswalk-boots-icon.svg",
+      "sha256": "84ee6f416e507f264984a98b0b7850efea4bf461a2be5142a6b6301375e2388d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-mosswalk-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Original leather boot pair over the shared directional walking frames."
+    },
+    {
+      "id": "mosswalk-boots-worn",
+      "path": "public/art/outfitting/mosswalk-boots-worn.svg",
+      "sha256": "7a05800488b4649dba11c3ee3d5d7ba20fd06c6366eee1f1e1c095a14bd21dc1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-mosswalk-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Original leather boot pair over the shared directional walking frames."
     }
   ],
   "comparison": {

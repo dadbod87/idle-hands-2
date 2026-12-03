@@ -1,3 +1,4 @@
+import {createOuting} from '../src/game/outing.ts';
 import {MAUL_ORDER_MS} from '../src/game/gatekeeper-maul.ts';
 import {BUCKLER_ORDER_MS} from '../src/game/wicket-buckler.ts';
 import {RAIN_CAPE_MS} from '../src/game/rain-cape.ts';
@@ -39,9 +40,11 @@ const bucklerOwner={id:'buckler-reed',name:'Reed'};
 const bucklerPeer={id:'buckler-knit',name:'Knit'};
 const maulOwner={id:'maul-iron',name:'Iron'};
 const maulPeer={id:'maul-elm',name:'Elm'};
+const bootsOwner={id:'mosswalk-briar',name:'Briar'};
+const bootsPeer={id:'mosswalk-pip',name:'Pipwatch'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,maulOwner,maulPeer,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,maulOwner,maulPeer,bootsOwner,bootsPeer,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -171,6 +174,17 @@ await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)'
  maulOwner.id,{...freshPumpworks(),revision:1,rod:'equipped',maul:'packed',satchel:'carried',reported:true,cleared:true,
  forge:{startedAt:maulStarted-FORGE_ORDER_MS,readyAt:maulStarted,phase:'packed'},
  maulOrder:{startedAt:maulStarted,readyAt:maulStarted+MAUL_ORDER_MS}},
+]);
+for(const [resident,x] of [[bootsOwner,20],[bootsPeer,21]] as const){
+ await app.store.ensurePlayer(resident.id,resident.name);
+ await app.store.savePosition(resident.id,{room:'square',position:{x,y:23}});
+}
+const bootLearned=Date.now()-500;
+await pool.query('insert into ih2.outings (player_id,state) values($1,$2)',[
+ bootsOwner.id,{...createOuting(bootLearned),runs:2,revision:12,journal:[
+  {id:randomUUID(),variant:'wind',route:'main',finishedAt:bootLearned-1},
+  {id:randomUUID(),variant:'soft-bank',route:'detour',finishedAt:bootLearned},
+ ]},
 ]);
 const mender=await app.store.ensurePlayer(forgeResident.id,forgeResident.name);
 mender.workshop.inventory.scrap=2;

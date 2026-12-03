@@ -1,3 +1,4 @@
+import {MOSSWALK_BOOTS} from '../game/mosswalk-boots.ts';
 import{OUTING_STOPS,condition,createOuting,earnedFieldCertificate,outingNext,type OutingState,type OutingIntent,type OutingStation}from'../game/outing.ts';
 import{OutingSaveWriter}from'../persistence/outing-save.ts';import type{TownClient}from'./town-client.ts';import './outing.css';
 type Host={open:(title:string)=>void;body:HTMLElement;position:()=>{room:string;position:{x:number;y:number}};go:(id:string)=>void;changed:()=>void;feedback:(message:string)=>void;previewCertificate?:()=>void};
@@ -64,7 +65,7 @@ export class OutingUI{
   const title=document.createElement('h4');
   title.textContent='Field certificate';
   const progress=this.p(earned
-   ?'Earned · Qualified to point left.'
+   ?('Earned · Qualified to point left.'+(this.town?' '+MOSSWALK_BOOTS+' are in Gear.':''))
    :'One more condition to sign off.');
   const checks=document.createElement('ul');
   for(const variant of ['wind','soft-bank'] as const){

@@ -1,3 +1,4 @@
+import {MOSSWALK_SHEET} from '../game/mosswalk-boots.ts';
 import type {CapeColor} from '../game/rain-cape.ts';
 import {WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
 import {WORKSHOP_COAT_PALETTES,type WorkshopCoatDye} from '../game/workshop-coat.ts';
@@ -86,6 +87,13 @@ export function kerchiefPreview(look?:OutfitLook){
   return sprite;
  };
  const rig=look?residentArt(look.rig):null;
+ const bootLayer=document.createElementNS(svgNS,'svg');
+ bootLayer.setAttribute('width','64');
+ bootLayer.setAttribute('height','80');
+ bootLayer.setAttribute('viewBox','0 0 64 80');
+ bootLayer.setAttribute('overflow','hidden');
+ bootLayer.dataset.outfitLayer='footwear';
+ bootLayer.append(sheet(MOSSWALK_SHEET,1792,80));
  const capeBack=capeFrame('back'),capeShoulder=capeFrame('shoulder');
  if(rig){
   preview.classList.add('outfit-preview');
@@ -116,7 +124,7 @@ export function kerchiefPreview(look?:OutfitLook){
  }
  return {
   element:preview,
-  paint(color:FieldKerchief,armor:FieldArmor|null=null,tie:KerchiefTie='knot',finish:VestFinish='original',goldEdge=false,coat?:WorkshopCoatDye,cape?:CapeColor){
+  paint(color:FieldKerchief,armor:FieldArmor|null=null,tie:KerchiefTie='knot',finish:VestFinish='original',goldEdge=false,coat?:WorkshopCoatDye,cape?:CapeColor,boots=false){
    if(coat){drawCoatShape(coatLayer,coat);preview.insertBefore(coatLayer,vest);}
    else coatLayer.remove();
    if(cape&&rig){
@@ -128,6 +136,8 @@ export function kerchiefPreview(look?:OutfitLook){
     capeBack.frame.remove();
     capeShoulder.frame.remove();
    }
+   if(boots&&rig)preview.insertBefore(bootLayer,coatLayer.parentNode===preview?coatLayer:vest);
+   else bootLayer.remove();
    vest.style.display=armor?'':'none';
    if(armor)vest.setAttribute('href','/art/pumpworks/'+armorArtName(armor,finish,!!rig)+'.svg');
    const wearing=color!=='none';

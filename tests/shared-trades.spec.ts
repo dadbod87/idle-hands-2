@@ -443,3 +443,48 @@ test('The maul can be compared, equipped and seen by a nearby resident',async({b
   await visitor.screenshot({path:info.outputPath('desktop-gatekeepers-maul.png')});
  }finally{await Promise.all([desktop.close(),phone.close()]);}
 });
+
+test('Mosswalk Boots follow the existing gait and only project when worn',async({browser},info)=>{
+ const phone=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const own=(name:string)=>button(owner,name);
+ const boots=(page:Page)=>page.evaluate(()=>{
+  const visual=(window as any).__pilot?.metrics().visual;
+  return visual?{...visual.wornBoots,actor:visual.variety.actorFrame}:null;
+ });
+ try{
+  await Promise.all([owner,peer].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
+  await Promise.all([owner.goto(url),peer.goto(url)]);
+  await own('Briar').tap();await button(peer,'Pipwatch').click();
+  await Promise.all([owner,peer].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
+  await expect.poll(()=>boots(peer)).toMatchObject({peers:[]});
+  await own('Bag').tap();await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Mosswalk Boots',true);
+  await own('Equip Mosswalk Boots').tap();
+  await expect(owner.locator('[data-bag-gear-slot=feet]')).toContainText('Mosswalk Boots');
+  await expect(owner.locator('.bag-paper-doll [data-outfit-layer=footwear]')).toHaveCount(1);
+  await owner.screenshot({path:info.outputPath('phone-mosswalk-boots.png')});
+  await own('Close panel').tap();
+  await owner.keyboard.down('ArrowRight');
+  try{
+   await expect.poll(async()=>{
+    const view=await boots(owner);
+    return !!view&&view.own!==null&&view.own===view.actor&&Number(view.actor)>=14&&Number(view.actor)<=20;
+   }).toBe(true);
+  }finally{await owner.keyboard.up('ArrowRight');}
+  await expect.poll(async()=>(await boots(peer))?.peers).toEqual([{id:'mosswalk-briar',frame:expect.anything()}]);
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Briar’s outfit').click();
+  await expect(peer.locator('.resident-outfit')).toContainText('Mosswalk Boots');
+  await peer.screenshot({path:info.outputPath('desktop-mosswalk-boots.png')});
+  await owner.reload();
+  await expect.poll(async()=>(await boots(owner))?.own??null).not.toBeNull();
+  await own('Bag').tap();await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Mosswalk Boots',true);
+  await own('Pack Mosswalk Boots').tap();
+  await expect.poll(async()=>(await boots(peer))?.peers).toEqual([]);
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

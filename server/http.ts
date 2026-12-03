@@ -64,7 +64,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    if(plot.windowsillStriped!==undefined)delete plot.windowsillStriped;
   }
  }
- type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;wornBuckler?:true;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
+ type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;wornBuckler?:true;wornMosswalkBoots?:true;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
  const residents=new Map<string,Resident>();
  const residentLoads=new Map<string,Promise<Resident>>();
  type Connection={id:string;res:ServerResponse;stream:BoundedStream};
@@ -102,7 +102,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    pending=Promise.all([store.snapshot(id),fieldStore.readOutfitState(id)]).then(([snapshot,fieldState])=>{
     cacheHomes(snapshot);
     const entry:Resident={value:snapshot.position,at:now(),credit:1,headwear:snapshot.headwear?.worn??null,
-     kerchief:snapshot.tailoring?.worn??'none',kerchiefTie:snapshot.tailoring?.tie??'knot',kerchiefGoldEdge:snapshot.tailoring?.goldEdge===true,workshopCoat:wornWorkshopCoat(snapshot.tailoring?.coat),rainCape:wornRainCape(snapshot.tailoring?.cape)};
+     kerchief:snapshot.tailoring?.worn??'none',kerchiefTie:snapshot.tailoring?.tie??'knot',kerchiefGoldEdge:snapshot.tailoring?.goldEdge===true,workshopCoat:wornWorkshopCoat(snapshot.tailoring?.coat),rainCape:wornRainCape(snapshot.tailoring?.cape),wornMosswalkBoots:snapshot.mosswalkBoots?.worn?true:undefined};
     if(fieldState)publishFieldOutfit(entry,fieldState);
     residents.set(id,entry);
     return entry;
@@ -142,7 +142,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      return {id,name:fixtures.find(f=>f.id===id)!.name,...entry.value,
       ...(near&&entry.wornWeapon?{wornWeapon:entry.wornWeapon}:{}),
       ...(entry.headwear?{headwear:entry.headwear}:{}),...(entry.wornArmor?{wornArmor:entry.wornArmor}:{}),
-      ...(entry.wornBuckler?{wornBuckler:true}:{}),...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.rainCape?{rainCape:entry.rainCape}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
+      ...(entry.wornBuckler?{wornBuckler:true}:{}),...(entry.wornMosswalkBoots?{wornMosswalkBoots:true}:{}),...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.rainCape?{rainCape:entry.rainCape}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
     });
    if(send(item,'presence',others))metrics.presenceEvents++;
   }
@@ -507,6 +507,9 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     if(current.workshopCoat!==coat){current.workshopCoat=coat;dirty=true;}
     const cape=wornRainCape(result.snapshot.tailoring?.cape);
     if(current.rainCape!==cape){current.rainCape=cape;dirty=true;}
+    const boots=result.snapshot.mosswalkBoots?.worn?true:undefined;
+    if(current.wornMosswalkBoots!==boots){current.wornMosswalkBoots=boots;dirty=true;}
+    if(result.ok&&!result.replayed&&(command as {kind?:unknown})?.kind==='wear-mosswalk-boots')invalidateResident(id);
     if(result.ok&&!result.replayed&&['start-coat','collect-coat','style-coat','start-cape','collect-cape','style-cape'].includes(String((command as {action?:{kind?:unknown}})?.action?.kind)))
       invalidateResident(id);
 

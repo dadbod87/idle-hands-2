@@ -24,3 +24,57 @@ test('outing shared: trusted ownership/location, atomic private journal, replay,
  mkdirSync('test-results/server',{recursive:true});writeFileSync('test-results/server/outing-authority.json',JSON.stringify({syntheticOnly:true,legalElapsedBusyFullOwnedFixture:true,ownerLocationGuards:true,semanticOnceOnly:true,exactPayloadReplayBeforeContext:true,atomicRollbackAndSameIdRetry:true,ordinaryWritersPreservePrivateOuting:true,freshStorePreservesActiveAndJournal:true,populatedDumpRestoreAndFreshNodeProcessExact:true,tenMigrations:(await pool.query('select count(*)::int n from ih2_meta.migrations')).rows[0].n===10},null,2));
  }finally{await pool.end();}
 });
+
+test('two ordinary woodland repairs unlock cosmetic boots and a retry never changes holdings',
+ {skip:!url},async()=>{
+ const u=new URL(localDatabaseUrl(url));assert.equal(u.pathname,'/ih2_test');assert.notEqual(u.port,'55432');
+ const pool=new Pool({connectionString:url});
+ let now=Date.UTC(2026,11,2,23),store=new TownStore(pool,{now:()=>now});
+ const resident='boots-ember',visitor='boots-birch';
+ const station=(id:string):TownPosition=>({room:'square',position:OUTING_STOPS.find(stop=>stop.id===id)!.point});
+ const run=async(a:OutingIntent,where:string)=>{
+  now++;
+  const s=await store.snapshot(resident);
+  const result=await store.execute(resident,{kind:'outing',id:randomUUID(),expectedRevision:s.workshop.revision,outingAction:a},station(where));
+  assert.ok(result.ok,result.message);
+  return result.snapshot;
+ };
+ try{
+  await migrate(pool);
+  await store.ensurePlayer(resident);
+  await store.ensurePlayer(visitor);
+  const request={kind:'wear-mosswalk-boots',wear:true,expectedPlayerId:resident};
+  const tryFit=async(id:string)=>{
+   const snapshot=await store.snapshot(id);
+   return store.execute(id,{...request,id:randomUUID(),expectedRevision:snapshot.workshop.revision},station('outing-desk'));
+  };
+  assert.equal((await tryFit(resident)).ok,false);
+  for(const tool of ['brace','rope'] as const){
+   const runId=(await run({action:'start',tool},'outing-desk')).outing.active!.id;
+   await run({action:'cross',runId},'outing-crossing');
+   await run({action:'align',direction:'west',runId},'outing-post');
+   await run({action:'pin',runId},'outing-post');
+   await run({action:'secure',runId},'outing-post');
+   const recorded=await run({action:'finish',runId},'outing-desk');
+   assert.equal(recorded.mosswalkBoots?.owned,tool==='rope'?true:undefined);
+  }
+  assert.equal((await tryFit(visitor)).ok,false);
+  const before=await store.snapshot(resident);
+  const equip={...request,id:randomUUID(),expectedRevision:before.workshop.revision};
+  const pair=await Promise.all([store.execute(resident,equip,station('outing-desk')),store.execute(resident,equip,station('outing-desk'))]);
+  assert.ok(pair.every(result=>result.ok));
+  assert.equal(pair.filter(result=>result.replayed).length,1);
+  store=new TownStore(pool,{now:()=>now});
+  const current=await store.snapshot(resident);
+  assert.deepEqual(current.mosswalkBoots,{owned:true,worn:true});
+  assert.deepEqual(current.workshop.inventory,before.workshop.inventory);
+  assert.deepEqual(current.outing,before.outing);
+  assert.equal((await store.snapshot(visitor)).mosswalkBoots,undefined);
+  const packed=await store.execute(resident,{...equip,wear:false,id:randomUUID(),expectedRevision:current.workshop.revision},station('outing-desk'));
+  assert.ok(packed.ok,packed.message);
+  assert.deepEqual(packed.snapshot.mosswalkBoots,{owned:true,worn:false});
+ }finally{
+  await pool.query('delete from ih2.players where id=any($1)',[[resident,visitor]]);
+  await pool.end();
+ }
+});

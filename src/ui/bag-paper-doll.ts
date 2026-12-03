@@ -11,6 +11,7 @@ export type PaperDollView={
   look:OutfitLook;
   coat?:WorkshopCoatDye;
   cape?:CapeColor;
+  boots?:boolean;
   vest:FieldArmor|null;
   weapon:FieldWeapon|null;
   lantern:boolean;
@@ -72,12 +73,12 @@ export class BagPaperDoll{
     const data=this.read();
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining??null;
-    const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,weapon,lantern,buckler}=data;
-    const appearance=JSON.stringify([look,vest,finish,kerchief,tie,goldEdge,coat,cape,weapon,lantern,buckler]);
+    const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,weapon,lantern,buckler}=data;
+    const appearance=JSON.stringify([look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,weapon,lantern,buckler]);
     if(appearance!==this.appearance){
       this.appearance=appearance;
       const avatar=kerchiefPreview(look);
-      avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat,cape);
+      avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat,cape,boots);
       avatar.element.setAttribute('aria-label','Your equipped outfit');
       if(weapon||lantern||buckler)avatar.element.setAttribute('viewBox','0 0 66 80');
       if(weapon)this.accessory(avatar.element,'weapon',FIELD_WEAPONS[weapon].art,[35,22,30,40]);

@@ -21,6 +21,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'hat:inkwood':{quality:'uncommon',source:'Inkwood trail reward'},
  'hat:clerk':{quality:'uncommon',source:'Pine workshop reward'},
  coat:{quality:'uncommon',source:'Crafted at the sewing table'},
+ 'mosswalk-boots':{quality:'uncommon',source:'Both woodland repair routes'},
  'rain-cape':{quality:'uncommon',source:'Crafted at the sewing table'},
  naturalist:{quality:'common',source:'Neighborhood tree studies'},
  'woodland-certificate':{quality:'uncommon',source:'Woodland repair quest'},

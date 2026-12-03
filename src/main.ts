@@ -1,3 +1,4 @@
+import {mosswalkBootsCard} from './ui/mosswalk-boots.ts';
 import {wornRainCape} from './game/rain-cape.ts';
 import {GUARANTEED_WIN,type CollectorDialSummary} from './game/collector-dial.ts';
 import {itemOrigin,originLabel} from './ui/item-origin.ts';
@@ -606,6 +607,9 @@ const town=townMode?new TownClient({
   glasshouseUI?.refresh();
   if(town){refreshSewingJournal(body,town);refreshSewnClothing(body,town);}
   refreshTraining?.();
+  const boots=snapshot.mosswalkBoots?.worn===true;
+  if(scene.mosswalkBoots!==boots){scene.mosswalkBoots=boots;refreshMenuFrame(2);}
+  body.querySelector('[data-mosswalk-gear]')?.dispatchEvent(new Event('confirmed-boots'));
   const cloth=snapshot.tailoring?.worn??'none',tie=cloth==='none'?'knot':snapshot.tailoring?.tie??'knot';
   const goldEdge=cloth!=='none'&&snapshot.tailoring?.goldEdge===true;
   const coat=wornWorkshopCoat(snapshot.tailoring?.coat);
@@ -871,6 +875,7 @@ function readPaperDoll():PaperDollView{
   look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear},
   coat:scene.workshopCoat,
   cape:scene.rainCape,
+  boots:scene.mosswalkBoots,
   vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
   finish:vest?state?.armorFinishes?.[vest]:undefined,
   kerchief:town?scene.sharedKerchief:state?.kerchief,
@@ -890,7 +895,7 @@ function readPaperDoll():PaperDollView{
 const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?openSupplyFavorPanel:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
  const field=pumpworks.gear()??[];
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town))??[]:[];
- return [...field,...clothing];
+ return [...field,...clothing,...(town?[mosswalkBootsCard(town)]:[])];
 },fieldJournal:body=>{
  if(town?.snapshot?.sharedPumpworks){
   const directTrainingRoute=session.room==='square'||session.room==='workshop';

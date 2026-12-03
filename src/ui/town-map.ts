@@ -8,7 +8,7 @@ import type {Point, Stop} from '../game/world.ts';
 
 export type MapResident = {
  id?:string; name:string; room:string; position:Point; homePlotId?:string; districtId?:string;
- headwear?:Headwear; kerchief?:FieldKerchief; kerchiefTie?:KerchiefTie; kerchiefGoldEdge?:true; wornArmor?:WornArmor; wornWeapon?:FieldWeapon; workshopCoat?:WorkshopCoatDye; rainCape?:CapeColor; wornBuckler?:true;
+ headwear?:Headwear; kerchief?:FieldKerchief; kerchiefTie?:KerchiefTie; kerchiefGoldEdge?:true; wornArmor?:WornArmor; wornWeapon?:FieldWeapon; workshopCoat?:WorkshopCoatDye; rainCape?:CapeColor; wornBuckler?:true; wornMosswalkBoots?:true;
 };
 
 const x = (value: number) => 100 * value / TOWN_SIZE.width + '%';

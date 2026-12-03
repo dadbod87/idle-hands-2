@@ -1,0 +1,9 @@
+#actor{background-size:3584px 160px;background-repeat:no-repeat;background-color:#dce1c2}
+#motion-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em;align-content:start}
+#motion-controls fieldset,#motion-status{grid-column:1/-1;min-width:0}
+#motion-controls input{accent-color:#49634e;min-width:1em;min-height:1em}
+#motion-controls label{display:block}
+#motion-controls fieldset label{display:flex;align-items:center;gap:.4em;min-height:44px}
+#motion-controls select,#walk{font:inherit;color:inherit;background:#fbf4e1;border:1px solid #746b55;border-radius:5px;min-height:44px;width:100%;padding:.25em .4em}
+#walk{width:max-content;max-width:100%;grid-column:1/-1;display:block}
+#motion-controls :focus-visible{outline:3px solid #98472e;outline-offset:2px}

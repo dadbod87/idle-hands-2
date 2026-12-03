@@ -135,27 +135,41 @@ def held_saw(x,y,phase=0):
     return f'<g transform="translate({x-2} {y+offset})">'+path('M0-3l6-1 2 5-4 4-5-3Z','#a17c56',INK,1.2)+path('M5 1l10 9-2 2-1-1-1 3-2-1-1 3-2-2-4-9Z','#bac6bd',INK,1)+path('M1-1l3 0 1 2-3 1Z','#f8f1df',INK,.8)+'</g>'
 
 
-def resident(c, facing, pose, action=None, action_phase=0, equipment=None):
+def resident(c, facing, pose, action=None, action_phase=0, equipment=None, garments=None):
     phase = 2*pi*(pose-1)/6 if pose else 0
     swing = sin(phase)*4 if pose else 0
     bob = abs(sin(phase))*0.8 if pose else 0
     side = facing in ['east', 'west']
     width = c['width']*.75 if side else c['width']
     left, right = 32-width/2, 32+width/2
+    shirt = garments.get('shirt') if garments else None
+    trousers = garments.get('trousers') if garments else None
+    coat_color, sleeve_color = shirt[:2] if shirt else (c['coat'], c['sleeve'])
+    trouser_color = trousers[0] if trousers else c['trousers']
     b = ellipse(32, 74, 14, 3, '#34433324')
     # Feet compress in perspective instead of scaling the whole sprite. Logical
     # authored foot stays (32,72); all poses fit their own 64 x 80 frame.
     leg1, leg2 = (27, 33) if side else (24, 34)
-    for x, s in [(leg1, swing), (leg2, -swing)]:
-        b += path(f'M{x+3} 54L{x+3+s*.45:.2f} {68-abs(s)*.4:.2f}', stroke=c['trousers'], sw=7)
+    for leg, (x, s) in enumerate([(leg1, swing), (leg2, -swing)]):
+        b += path(f'M{x+3} 54L{x+3+s*.45:.2f} {68-abs(s)*.4:.2f}', stroke=trouser_color, sw=7)
+        if trousers and leg == (0 if facing == 'south' else 1):
+            seam_x = x + 3 + s * .24
+            b += rect(round(seam_x - 2, 2), 60, 4, 4, trousers[1], 1, '#53605b', .75)
         b += path(f'M{x+s*.45:.2f} {71-abs(s)*.4:.2f}h8', stroke=INK, sw=5)
     # Back arm is drawn before torso on profiles.
     if side:
-        b += path(f'M28 37l{-swing*.4:.2f} 18', stroke=c['sleeve'], sw=7)
+        b += path(f'M28 37l{-swing*.4:.2f} 18', stroke=sleeve_color, sw=7)
     b += f'<g transform="translate(0 {-bob:.2f})">'
-    b += rect(left, 33, width, 25, c['coat'], 5, INK, 1.6)
-    b += path(f'M{left+3} 52h{width-6}', stroke=c['sleeve'], sw=1.3)
-    if c['style'] == 'curls':
+    b += rect(left, 33, width, 25, coat_color, 5, INK, 1.6)
+    b += path(f'M{left+3} 52h{width-6}', stroke=sleeve_color, sw=1.3)
+    if shirt:
+        b += path(f'M{left+2} 45h{width-4}m{-width+4} 4h{width-4}', stroke=shirt[2], sw=1.2)
+        if facing == 'south':
+            b += path('M24 34l8 4 8-4-3 8-5-3-5 3Z', '#ecd8af', INK, 1)
+            b += path('M32 40v14', stroke=shirt[2], sw=1.2)
+        elif facing == 'north':
+            b += path('M25 36q7 3 14 0', stroke='#ecd8af', sw=1.6)
+    elif c['style'] == 'curls':
         if facing == 'north':
             b += path('M20 48q12 4 24 0M32 49l-5 5M32 49l6 5', stroke='#e4cba3', sw=2)
         elif side:
@@ -178,10 +192,10 @@ def resident(c, facing, pose, action=None, action_phase=0, equipment=None):
         hx = 44 if side else right+1
         hy = (41-phase*5) if facing == 'north' else (49+phase*9 if action == 'sow' else 42-phase*3 if action == 'inspect' else 51-phase*4)
         sx = 35 if side else right-2
-        b += path(f'M{sx} 37Q{hx+3} 42 {hx} {hy}', stroke=c['sleeve'], sw=6)
+        b += path(f'M{sx} 37Q{hx+3} 42 {hx} {hy}', stroke=sleeve_color, sw=6)
         b += ellipse(hx,hy,3.2,3.6,c['skin'],INK,1.2)
         if not side:
-            b += path(f'M{left+2} 37Q{left-3} 44 {left+3} 49', stroke=c['sleeve'], sw=6)
+            b += path(f'M{left+2} 37Q{left-3} 44 {left+3} 49', stroke=sleeve_color, sw=6)
             b += ellipse(left+3,49,3.2,3.6,c['skin'],INK,1.2)
         if action == 'sow':
             b += path(f'M{hx-3} {hy-2}l6 2-2 8-6-2Z', PAPER, INK, 1)
@@ -203,9 +217,9 @@ def resident(c, facing, pose, action=None, action_phase=0, equipment=None):
             b += path('M30 49l-4-7 6 4 5-7 1 10Z','#8fa578',INK,1)
     elif not side:
         for x, s in [(left-1, swing), (right-5, -swing)]:
-            b += f'<g transform="rotate({s*4:.2f} {x+3} 37)">' + rect(x, 35, 6, 18, c['sleeve'], 3, INK, 1.4) + ellipse(x+3, 55, 3.2, 4, c['skin'], INK, 1.2) + '</g>'
+            b += f'<g transform="rotate({s*4:.2f} {x+3} 37)">' + rect(x, 35, 6, 18, sleeve_color, 3, INK, 1.4) + ellipse(x+3, 55, 3.2, 4, c['skin'], INK, 1.2) + '</g>'
     else:
-        b += f'<g transform="rotate({-swing*5:.2f} 35 37)">' + rect(31, 35, 7, 19, c['sleeve'], 3, INK, 1.4) + ellipse(35, 55, 3.6, 4, c['skin'], INK, 1.2) + '</g>'
+        b += f'<g transform="rotate({-swing*5:.2f} 35 37)">' + rect(31, 35, 7, 19, sleeve_color, 3, INK, 1.4) + ellipse(35, 55, 3.6, 4, c['skin'], INK, 1.2) + '</g>'
     if equipment == 'saw' and not action:
         # Follow the actual hand point while keeping the blade upright at the
         # wrist. Rotating the long blade about the shoulder clips outward poses.
@@ -235,7 +249,7 @@ def resident(c, facing, pose, action=None, action_phase=0, equipment=None):
         b += ellipse(27, 24, 2.5, 3, c['skin'], '#7d6551', 1)
     else:
         b += ellipse(27, 22, 1.3, 1.5, INK) + ellipse(37, 22, 1.3, 1.5, INK) + path('M29 29q3 2 6 0', sw=1.1)
-        if style == 'crop':
+        if style == 'crop' and not shirt:
             b += path('M27 34l5 5 5-5', PAPER, '#48685f', 1)
             b += rect(right-8, 44, 5, 7, '#e4c279', 1, INK, 1)
         if style == 'bob':

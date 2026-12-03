@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Idle Hands 2 · Everyday clothes in motion</title>
+ <link rel="stylesheet" href="./style.css">
+ <link rel="stylesheet" href="./movement.css">
+</head>
+<body>
+ <main>
+  <header><h1>Everyday clothes in motion</h1></header>
+  <div class="fitting">
+   <figure>
+    <div class="portrait" id="actor" role="img" aria-label="Resident outfit"></div>
+    <figcaption id="worn"></figcaption>
+   </figure>
+   <section id="motion-controls" aria-label="Fitting controls">
+    <label>Resident<select id="rig">
+     <option value="aster">Aster</option><option value="bea">Bea</option>
+     <option value="casey">Casey</option><option value="devon">Devon</option>
+    </select></label>
+    <label>Facing<select id="facing">
+     <option value="0">Front</option><option value="1">Back</option>
+     <option value="2">Right</option><option value="3">Left</option>
+    </select></label>
+    <fieldset>
+     <legend>Fitted clothes</legend>
+     <label><input type="checkbox" id="shirt-fit" checked> Market shirt</label>
+     <label><input type="checkbox" id="trousers-fit" checked> Work trousers</label>
+    </fieldset>
+    <button id="walk" type="button">Try walking</button>
+    <p id="motion-status" role="status"></p>
+   </section>
+  </div>
+ </main>
+ <script type="module" src="./everyday-motion.js"></script>
+</body>
+</html>

@@ -66,7 +66,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       <button type="button" aria-keyshortcuts="Shift" aria-pressed="false" title="Brace against lunges and sweeps. Step out of pressure bursts.">Brace<kbd aria-hidden="true">Shift</kbd></button>
       <button type="button" aria-keyshortcuts="G" hidden>Ward<kbd aria-hidden="true">G</kbd></button>
       <button type="button" aria-keyshortcuts="R" hidden>Reload<kbd aria-hidden="true">R</kbd></button>
-      <button type="button" aria-label="Eat oatcake" aria-keyshortcuts="F">Eat<kbd aria-hidden="true">F</kbd><small class="pump-food-clock" aria-hidden="true" hidden></small></button>
+      <button type="button" aria-label="Field rations" aria-keyshortcuts="F"><span class="pump-food-face">Eat <small data-food-stock aria-hidden="true">–</small></span><kbd aria-hidden="true">F</kbd><small class="pump-food-clock" aria-hidden="true" hidden></small></button>
     </div>`;
   const status=root.querySelector<HTMLElement>('.pump-control-status')!;
   const health=root.querySelector<HTMLElement>('.pump-health span')!;
@@ -77,6 +77,8 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   const enemyMeter=root.querySelector<HTMLProgressElement>('.pump-enemy-meter')!;
   const [strike,brace,ward,reloadButton,ration]=root.querySelectorAll<HTMLButtonElement>('button');
   const foodClock=ration.querySelector<HTMLElement>('.pump-food-clock')!;
+  const foodFace=ration.querySelector<HTMLElement>('.pump-food-face')!;
+  const foodStock=ration.querySelector<HTMLElement>('[data-food-stock]')!;
   for(const action of [strike,brace,ward,reloadButton,ration])allowSecondaryTouch(action);
   let working=false;
   let painted:LowerView|null|undefined;
@@ -195,18 +197,26 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const hasOrchardSnack=!active?.oatcake&&(active?.orchardSnacks??0)>0;
     const wait=active&&hasOrchardSnack?orchardSnackRemaining(active.progress,active.serverAt):0;
     const minutes=Math.ceil(wait/60_000);
-    const foodLabel=hasOrchardSnack?'Snack':'Eat';
+    const foodLabel=hasOrchardSnack?'Snack ':'Eat ';
+    const count=active?.oatcake?1:active?.orchardSnacks??0;
     foodClock.hidden=!wait;
     ration.toggleAttribute('data-snack-wait',wait>0);
     if(wait)say(foodClock,minutes+'m');
-    if(ration.firstChild?.textContent!==foodLabel&&ration.firstChild)ration.firstChild.textContent=foodLabel;
-    const accessible=hasOrchardSnack?(wait?'Orchard snack ready in '+minutes+(minutes===1?' minute':' minutes'):'Eat orchard snack'):'Eat oatcake';
+    if(foodFace.firstChild!.textContent!==foodLabel)foodFace.firstChild!.textContent=foodLabel;
+    foodStock.hidden=wait>0;
+    say(foodStock,active?String(count):'–');
+    const accessible=hasOrchardSnack?(wait?'Orchard snack ready in '+minutes+(minutes===1?' minute':' minutes'):'Eat orchard snack'):
+      active?.oatcake?'Eat oatcake':active?'No field food':'Field rations';
     if(ration.getAttribute('aria-label')!==accessible)ration.setAttribute('aria-label',accessible);
     ration.disabled=working||!allowed||!(active?.oatcake||hasOrchardSnack)||wait>0||(current??maxHealth)>=maxHealth;
     const note=wait?accessible+' · '+active?.orchardSnacks+' in Bag':
       hasOrchardSnack?'Orchard snack · restores up to '+ORCHARD_SNACK_HEAL+' Health · '+active?.orchardSnacks+' in Bag':
-      active?.oatcake?'Oatcake · restores up to '+OATCAKE_HEAL+' Health':'No field food in your Bag';
-    if(ration.title!==note)ration.title=note;
+      active?.oatcake?'Oatcake · restores up to '+OATCAKE_HEAL+' Health · 1 carried':
+      active?'Pack an orchard snack at Orchard walk.':'Checking field rations.';
+    if(ration.title!==note){
+      ration.title=note;
+      ration.setAttribute('aria-description',note);
+    }
   }
   strike.onclick=()=>{void attack('strike');};
   brace.onclick=()=>{void attack('brace');};

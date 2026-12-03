@@ -18,6 +18,8 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'field:maul':{quality:'rare',source:'Crafted at the Dry-side forge after your survey'},
  'field:buckler':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
  'field:lantern':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
+ 'tool:saw':{quality:'common',source:'Nella’s free carpentry lesson'},
+ kerchief:{quality:'common',source:'Crafted at the sewing table'},
  'hat:inkwood':{quality:'uncommon',source:'Inkwood trail reward'},
  'hat:clerk':{quality:'uncommon',source:'Pine workshop reward'},
  'hat:brass':{quality:'rare',source:'Collector’s Gauge and Archive Chart'},
@@ -32,6 +34,19 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'archive-chart':{quality:'uncommon',source:'Flooded Archive chest'},
  'collector-gauge':{quality:'rare',source:'Collector’s chest'},
  'collector-dial':{quality:'rare',source:'Collector rematch'},
+ 'bag:planter':{quality:'common',source:'Crafted at the workshop bench'},
+ 'bag:stool':{quality:'common',source:'Starter furnishing'},
+ 'bag:rug':{quality:'common',source:'Starter furnishing'},
+ 'bag:lamp':{quality:'common',source:'Starter furnishing'},
+ 'bag:crate':{quality:'common',source:'Starter furnishing'},
+ 'bag:shelf':{quality:'common',source:'Starter furnishing'},
+ 'bag:easel':{quality:'uncommon',source:'Crafted at the pine finishing rack'},
+ 'bag:letterbox':{quality:'uncommon',source:'Neighborhood letterbox commission'},
+ 'bag:teapot':{quality:'uncommon',source:'Three café tastings'},
+ 'bag:two-person-bench':{quality:'common',source:'Crafted at the workshop bench'},
+ 'bag:damp-boot-rack':{quality:'common',source:'Crafted at the workshop bench'},
+ 'bag:apothecary-cabinet':{quality:'uncommon',source:'Workshop bench after the Brave teapot'},
+ 'bag:orchard-snack':{quality:'common',source:'Packed from two orchard apples'},
 };
 
 export function itemOrigin(id:string){return Object.hasOwn(ORIGINS,id)?ORIGINS[id]:undefined;}

@@ -36,6 +36,8 @@ export class BagItemPreview {
   this.bubble.id='bag-item-preview';
   this.bubble.role='tooltip';
   this.bubble.hidden=true;
+  this.origin.className='bag-preview-origin';
+  this.detail.className='bag-preview-detail';
   const lead=document.createElement('div');
   lead.className='bag-preview-lead';
   const names=document.createElement('div');
@@ -79,6 +81,7 @@ export class BagItemPreview {
   this.art.hidden=!preview.art;
   if(preview.art)this.art.setAttribute('src',preview.art);
   else this.art.removeAttribute('src');
+  this.bubble.toggleAttribute('data-compact-origin',!!preview.origin&&!preview.art&&!preview.facts?.length);
   this.origin.hidden=!preview.origin;
   this.origin.replaceChildren(...(preview.origin?[originLabel(preview.origin)]:[]));
   this.comparison.textContent=preview.comparing?'Equipped: '+preview.comparing:'';

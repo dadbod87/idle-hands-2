@@ -908,3 +908,75 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
   }finally{await context.close();}
  }
 });
+
+test('bag: crafted furniture names its source in desktop previews and narrow touch details',async({browser},info)=>{
+ const {tastingFixture}=await import('./helpers/playable-cafe.ts');
+ const {CABINET_RECIPE}=await import('../src/game/bench-furnishings.ts');
+ const start=Date.now()-CABINET_RECIPE.durationMs-10_000;
+ let save=tastingFixture(start,3).state;
+ save.inventory={scrap:5,timber:5,supplies:5};
+ const prepare=(command:object,id:string,at:number)=>{
+  const result=applyWorkshop(save,{...command,id,expectedRevision:save.revision},at);
+  expect(result.ok,result.message).toBe(true);
+  save=result.state;
+ };
+ prepare({kind:'craft',recipe:'planter'},'origin-planter',start+10);
+ prepare({kind:'claim'},'origin-planter-claim',start+5010);
+ prepare({kind:'place',prop:'planter',slot:'north-west'},'origin-planter-place',start+5020);
+ prepare({kind:'craft',recipe:'apothecary-cabinet'},'origin-cabinet',start+5030);
+ prepare({kind:'claim'},'origin-cabinet-claim',start+5030+CABINET_RECIPE.durationMs);
+ expect(isCurrentWorkshop(save)).toBe(true);
+ for(const touch of [false,true]){
+  const context=await browser.newContext({viewport:touch?{width:320,height:640}:{width:1200,height:800},hasTouch:touch});
+  const page=await context.newPage();
+  try{
+   await page.addInitScript(value=>localStorage.setItem('ih2:workshop:v2',JSON.stringify(value)),save);
+   await page.goto('/');
+   await ready(page);
+   if(touch)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+   const readSave=()=>page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+   const before=await readSave();
+   await page.locator('#bag').click();
+   const tile=page.getByRole('button',{name:'Inspect Apothecary Cabinet',exact:true});
+   const card=stack(page,'apothecary-cabinet');
+   const current=card.locator('.item-origin');
+   await expect(current).toBeHidden();
+   if(touch){
+    await tile.tap();
+    await expect(tile).toHaveAttribute('aria-expanded','true');
+    await expect(current).toContainText('Workshop bench after the Brave teapot');
+    await expect(current.locator('.item-quality')).toHaveText('Uncommon');
+    await expect(current).toHaveAttribute('data-quality','uncommon');
+    const layout=await current.evaluate(element=>{
+     const label=element.getBoundingClientRect();
+     const item=element.closest('.bag-slot')!.getBoundingClientRect();
+     return label.width>item.width*.8 && label.left>=item.left && label.right<=item.right;
+    });
+    expect(layout).toBe(true);
+    expect(await card.getByRole('heading',{name:'Apothecary Cabinet'}).evaluate(heading=>{
+     const range=document.createRange();
+     range.setStart(heading.firstChild!,0);
+     range.setEnd(heading.firstChild!,'Apothecary'.length);
+     return range.getClientRects().length;
+    })).toBe(1);
+    await page.screenshot({path:info.outputPath('phone-cabinet-source.png')});
+    await tile.tap();
+    await expect(current).toBeHidden();
+   }else{
+    const tooltip=page.getByRole('tooltip');
+    await tile.hover();
+    await expect(tooltip.locator('.item-origin')).toContainText('Workshop bench after the Brave teapot');
+    await expect(tooltip.locator('.item-quality')).toHaveText('Uncommon');
+    await page.screenshot({path:info.outputPath('desktop-cabinet-source.png')});
+    await page.keyboard.press('Escape');
+    await expect(tooltip).toBeHidden();
+    await page.keyboard.press('Tab');
+    await tile.focus();
+    await expect(tooltip.locator('.item-quality')).toHaveText('Uncommon');
+    await expect(tile).toHaveAttribute('aria-describedby',/bag-item-preview/);
+   }
+   await expect(count(page,'apothecary-cabinet')).toHaveText('1');
+   expect(await readSave()).toBe(before);
+  }finally{await context.close();}
+ }
+});

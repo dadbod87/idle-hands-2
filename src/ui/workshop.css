@@ -362,6 +362,12 @@
 .bag-slot:has(.bag-item-handle){position:relative}
 .bag-slot:has(.bag-item-handle)>.bag-stack-count{top:46px;right:8px;bottom:auto;pointer-events:none}
 .bag-slot[data-bag-item-inspected]>.bag-stack-count{position:static;grid-area:2/1;justify-self:center;align-self:start}
+@media (max-width:360px){
+ #panel-body .bag-slot[data-bag-item-inspected] h3{grid-area:1/1/2/3}
+ .bag-slot[data-bag-item-inspected] .bag-item-handle{grid-area:2/1}
+ #panel-body .bag-slot[data-bag-item-inspected] .bag-slot-detail{grid-area:2/2}
+ .bag-slot[data-bag-item-inspected]>.bag-stack-count{grid-area:3/1}
+}
 .bag-item-handle .bag-art-fallback{width:25px;height:24px;transform:rotate(-7deg);background:#d2ba8d}
 
 .bag-preview-lead { display:flex;align-items:center;gap:7px;min-width:0; }

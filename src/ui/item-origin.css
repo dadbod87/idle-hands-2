@@ -24,5 +24,19 @@
  border-block-start:3px solid var(--quality-border);
 }
 #panel-body :is(.bag-slot,.bag-earned-headwear) > .item-origin { grid-column:1/-1; }
+.item-origin[hidden] { display:none; }
 .bag-item-preview .item-origin { margin-block:2px; }
+.bag-item-preview[data-compact-origin] {
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:baseline;
+ column-gap:7px;
+ padding-block:3px;
+}
+.bag-item-preview[data-compact-origin] .bag-preview-origin {
+ grid-area:2/1/3/3;
+}
+.bag-item-preview[data-compact-origin] .item-origin {margin-block:0;}
+.bag-item-preview[data-compact-origin] .bag-preview-detail {
+ grid-area:1/2;
+}
 #panel-body .depths-journal > .item-origin {grid-column:2;}

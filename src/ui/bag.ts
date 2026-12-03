@@ -1,6 +1,7 @@
 import type {PaperDollView} from './bag-paper-doll.ts';
 import {bindBagDrag} from './bag-drag.ts';
 import {BagItemPreview} from './bag-item-preview.ts';
+import {itemOrigin,originLabel} from './item-origin.ts';
 import {BagEquipmentTray,showEquippedGear} from './bag-equipment-tray.ts';
 import {headwearName} from '../art/headwear.ts';
 import {INKWOOD_HOOD,CLERK_CAP,BRASS_VISOR,EARNED_HEADWEAR,ownsHeadwear,type EarnedHeadwear,type TownHeadwear} from '../game/earned-headwear.ts';
@@ -27,7 +28,7 @@ const COUNT_KEYS:Record<BagGroup,string>={furniture:'Unplaced copies',materials:
 /** Stable inventory slots. Arrangement is a browser preference, independent of carried items. */
 export class BagView {
  readonly root=document.createElement('section');
- private slots=new Map<string,{card:HTMLElement;count:HTMLElement;detail:HTMLElement;image:HTMLImageElement;fallback:HTMLElement;choose?:HTMLButtonElement;move:HTMLButtonElement}>();
+ private slots=new Map<string,{card:HTMLElement;count:HTMLElement;detail:HTMLElement;image:HTMLImageElement;fallback:HTMLElement;origin?:HTMLElement;choose?:HTMLButtonElement;move:HTMLButtonElement}>();
  private groups=new Map<BagGroup,HTMLElement>();
  private status=document.createElement('p');
  private countKey=document.createElement('p');
@@ -104,6 +105,8 @@ export class BagView {
   for(const stack of stacks){const card=document.createElement('li');card.className='bag-slot';card.dataset.bagItem=stack.id;
    const art=document.createElement('div');art.className='bag-slot-art';const image=document.createElement('img');image.alt='';image.width=64;image.height=64;image.loading='lazy';const fallback=document.createElement('span');fallback.className='bag-art-fallback';fallback.setAttribute('aria-hidden','true');fallback.hidden=true;image.onerror=()=>{image.hidden=true;fallback.hidden=false;};image.onload=()=>{image.hidden=false;fallback.hidden=true;};art.append(image,fallback);
    const name=document.createElement(stack.group==='equipment'?'h4':'h3');name.textContent=stack.name;const count=document.createElement('span');count.className='bag-stack-count';count.setAttribute('role','img');art.append(count);const detail=document.createElement('p');detail.className='bag-slot-detail';card.append(art,name,detail);
+   const itemSource=itemOrigin('bag:'+stack.id);
+   const origin=itemSource?originLabel(itemSource):undefined;
    if(stack.group!=='equipment'){
     const inspect=document.createElement('button');
     inspect.type='button';
@@ -112,14 +115,19 @@ export class BagView {
     inspect.setAttribute('aria-expanded','false');
     detail.id='bag-detail-'+stack.id;
     detail.hidden=true;
-    inspect.setAttribute('aria-controls',detail.id);
+    if(origin){
+     origin.hidden=true;
+     origin.id='bag-origin-'+stack.id;
+     card.append(origin);
+    }
+    inspect.setAttribute('aria-controls',origin?detail.id+' '+origin.id:detail.id);
     count.id='bag-count-'+stack.id;
     inspect.setAttribute('aria-describedby',count.id);
     inspect.onclick=()=>this.inspect(this.inspected===stack.id?null:stack.id);
     this.previews.bind(inspect,()=>{
      const quantity=count.textContent??'';
      const meaning=stack.group==='furniture'?'ready to place':stack.group==='materials'?'carried':'kept';
-     return {name:stack.name,detail:quantity==='?'?'Count pending':quantity+' '+meaning};
+     return {name:stack.name,detail:quantity==='?'?'Count pending':quantity+' '+meaning,origin:itemSource};
     });
     image.draggable=false;
     art.replaceWith(inspect);
@@ -198,7 +206,7 @@ export class BagView {
      card.append(back);
     }
    }
-   this.slots.set(stack.id,{card,count,detail,image,fallback,choose,move});
+   this.slots.set(stack.id,{card,count,detail,image,fallback,origin,choose,move});
    this.groups.get(stack.group)!.append(card);
   }
   let appearance:HTMLElement|undefined;
@@ -367,12 +375,13 @@ export class BagView {
  private inspect(id:string|null){
   this.previews.hide();
   this.inspected=id;
-  for(const [item,{card,detail}] of this.slots){
+  for(const [item,{card,detail,origin}] of this.slots){
    const handle=card.querySelector<HTMLButtonElement>('.bag-item-handle');
    if(!handle)continue;
    const open=id===item;
    card.toggleAttribute('data-bag-item-inspected',open);
    detail.hidden=!open;
+   if(origin)origin.hidden=!open;
    handle.setAttribute('aria-expanded',String(open));
   }
  }

@@ -100,7 +100,7 @@
       "license": "project-original",
       "source": "Original vector artwork",
       "date": "2026-11-25",
-      "modifications": "New brass dial and wood plaque for the Collector’s first-clear keepsake."
+      "modifications": "New brass dial and wood plaque for the Collector\u2019s first-clear keepsake."
     },
     {
       "id": "pumpworks-riveted-vest-brass",
@@ -2945,12 +2945,12 @@
     {
       "id": "pond-print",
       "path": "public/art/pond/pond-print.svg",
-      "sha256": "92f50f77323a83118c280696e3923afe1c27db5cbac6326a5c5576835da6b96e",
+      "sha256": "9ff6958edea53cc06ba87f96d726139b09fcd32c34538b4b6c2273759a157942",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/pond/pond-print.svg",
       "date": "2026-11-24",
-      "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media."
+      "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media. Explicit intrinsic texture size for the in-game frame."
     },
     {
       "id": "pond-reed-clue",
@@ -3201,6 +3201,66 @@
       "source": "tools/create-market-shirt-art.py",
       "date": "2026-12-03",
       "modifications": "Original striped fabric and layered outfit art."
+    },
+    {
+      "id": "work-trousers-brick-icon",
+      "path": "public/art/tailoring/work-trousers-brick-icon.svg",
+      "sha256": "1bf83066d662b6dee17e7d5c1a3f1f7fd694c4107d0317e4e3c404004d4cedce",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "work-trousers-brick",
+      "path": "public/art/tailoring/work-trousers-brick.svg",
+      "sha256": "10e3f32e9332093bb0074a30a8255941c20a122256eac48d19430fe8e4369731",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "work-trousers-oat-icon",
+      "path": "public/art/tailoring/work-trousers-oat-icon.svg",
+      "sha256": "1ee40077d0d0ddc2e7262b0fe7f76eb6731fd55cc565907bbfe92382f79b9839",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "work-trousers-oat",
+      "path": "public/art/tailoring/work-trousers-oat.svg",
+      "sha256": "d340c223993b662bf5b40caf692ca18e59b760138bf0d95dde56f201fd01631f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "work-trousers-slate-icon",
+      "path": "public/art/tailoring/work-trousers-slate-icon.svg",
+      "sha256": "f51e990bc57dd02bef62d4daba8082edbaa1f0e1454c8ce5e27ce37e91798228",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "work-trousers-slate",
+      "path": "public/art/tailoring/work-trousers-slate.svg",
+      "sha256": "5999298096af42218d8cf72970f0de6c9541afa6e683d65436205736a3c5c300",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
     }
   ],
   "comparison": {

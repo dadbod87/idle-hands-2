@@ -800,11 +800,16 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const twoHand=remote&&(item==='bow'||item==='staff'||item==='maul')?item:null;
    let reviewedFit:{revision:string;owner:string}|null=null;
    const review=twoHand?document.createElement('div'):null;
-   const confirm=twoHand?button('Equip and pack buckler',()=>void applyFit()):null;
-   const cancel=twoHand?button('Keep current gear',closeFit):null;
+   const confirm=twoHand?button('Equip',()=>void applyFit()):null;
+   const cancel=twoHand?button('Cancel',closeFit):null;
    if(review&&confirm&&cancel){
     review.className='bag-fit-review';review.hidden=true;
-    const explanation=paragraph('Equip '+profile.name+'. The Wicket Buckler goes into Bag.');
+    const explanation=paragraph(profile.name+' uses both hands. The Wicket Buckler goes into Bag.');
+    explanation.id='bag-two-hand-fit-'+item;
+    confirm.classList.add('primary');
+    confirm.setAttribute('aria-label','Equip and pack buckler');
+    confirm.setAttribute('aria-describedby',explanation.id);
+    cancel.setAttribute('aria-label','Cancel and keep current gear');
     const group=document.createElement('div');group.className='bag-fit-actions';group.append(confirm,cancel);
     review.append(explanation,group);control.after(review);
    }
@@ -931,7 +936,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const revision=token(),owner=remote?.view()?.playerId;
      if(!revision||!owner)return;
      reviewedFit={revision,owner};review.hidden=false;confirm.disabled=false;
-     confirm.focus();
+     confirm.focus({preventScroll:true});
+     review.scrollIntoView({block:'nearest'});
      return;
     }
     control.disabled=true;

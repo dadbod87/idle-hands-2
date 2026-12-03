@@ -52,7 +52,7 @@
 .pump-weapon-skill progress { display:block;width:100%;height:.65rem;accent-color:#637f63; }
 #panel-body .pump-weapon-skill p { margin:0; }
 .weapon-facts {
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr));gap:4px;
  margin:2px 0 5px;
 }
 .weapon-facts > div { background:#ede4c9;border:1px solid #b1a382;border-radius:3px;padding:4px 7px; }

@@ -12,9 +12,14 @@
   line-height:1.18;
   overflow-wrap:anywhere;
 }
+.briar-health-line { display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap; }
 .briar-health {
   white-space:nowrap;
   font-variant-numeric:tabular-nums;
+}
+.briar-health-meter {
+  flex:0 1 2.8rem;min-width:22px;height:.44rem;border:1px solid #554c37;border-radius:2px;
+  background:linear-gradient(90deg,#536a49 var(--health,0%),#e1d2a8 var(--health,0%));
 }
 .briar-actions {
   display:grid;

@@ -1003,6 +1003,7 @@ test('Hedgerow Repeater forges, shoots, and reloads while walking across the pra
   await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot.snapshot().position.y)).toBeGreaterThan(step.priorY+.35);
   await expect.poll(()=>field().then(view=>view.magazine?.rounds)).toBe(3);
   await expect(shoot).toBeEnabled();
+  await expect(owner.locator('#feedback')).toContainText('Repeater loaded.');
   await owner.setViewportSize({width:1440,height:900});
   await owner.screenshot({path:info.outputPath('wide-repeater-ready-after-reload.png')});
   expect(errors).toEqual([]);

@@ -117,6 +117,9 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(!show){painted=undefined;previousArmorStage='none';say(conditionAlert,'');return;}
     const active=view(),allowed=canAct(),phase=active?.enemy?.phase;
     if(painted===active&&paintedPending===working&&paintedAllowed===allowed&&paintedArea===area)return;
+    if(painted?.magazine?.reloadAt&&active?.magazine?.rounds===REPEATER_CAPACITY&&
+      active.serverInstance===painted.serverInstance&&active.playerId===painted.playerId&&active.room===painted.room)
+      message('Repeater loaded.');
     painted=active;paintedPending=working;paintedAllowed=allowed;paintedArea=area;
     const current=active?.progress.health,maxHealth=active?.maxHealth??FIELD_HEALTH;
     say(health,current==null?'Health —':'Health '+current+' / '+maxHealth);

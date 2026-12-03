@@ -112,6 +112,7 @@ export class SharedField {
   const magazine=settleRepeater(run.magazine,now);
   const reloaded=magazine!==run.magazine;
   run.magazine=magazine;
+  if(reloaded)run.message='Repeater loaded.';
   if(!reloaded&&now-run.sentAt<(still?1000:100))return false;
   run.sentAt=now;return true;
  }

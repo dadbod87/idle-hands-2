@@ -1129,7 +1129,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }
     paintPractice();
     const needsFreeHands=!!twoHand&&!worn&&live.buckler?.phase==='equipped';
-    control.textContent=needsFreeHands?'Review two-hand fit':(worn?'Pack ':'Equip ')+name;
+    const actionLabel=needsFreeHands?'Review two-hand fit':(worn?'Pack ':'Equip ')+name;
+    control.textContent=item==='plate'?(worn?'Pack plate':'Equip plate'):actionLabel;
+    if(item==='plate')control.setAttribute('aria-label',actionLabel);
     if(needsFreeHands)detail.textContent+=' Equipping it puts the buckler away.';
     control.disabled=busy||!!live.fight||live.recovering||!!remote?.downstairs();
     if(message||!reviewedFit)status.textContent=message;

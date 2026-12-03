@@ -61,7 +61,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await peer.screenshot({path:info.outputPath('desktop-briar-safe-path.png')});
   await walk(owner,{x:12.5,y:13.35});
   await expect.poll(async()=>(await feet(owner))?.position.y).toBeLessThan(13.6);
-  await walk(owner,{x:12.5,y:10.1});
+  await walk(owner,{x:12.5,y:10.9});
   await expect.poll(async()=>(await get(owner))?.field.foe.phase,{timeout:7000,intervals:[25]}).toBe('warning');
   const readyAt=(await get(owner))!.field.foe.until;
   const where=(await feet(owner))!.position;

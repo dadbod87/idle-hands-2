@@ -398,6 +398,7 @@ export class TownClient {
    if((error as TownRequestError).definite||generation!==this.generation||marker(this.snapshot)!==boot)throw error;
    response=await send();
   }
+  if(this.briarView?.encounter!==intent.encounter)throw Error('That woodland practice ended.');
   const view=this.acceptBriar(response.data.practice);
   return {ok:response.data.ok===true,message:String(response.data.message??''),view};
  }

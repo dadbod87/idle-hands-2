@@ -1676,7 +1676,6 @@ export class WorldScene extends Phaser.Scene {
         }
       }
       label(11.1,HOLLOW_POSTS.y+1.03,'Safe trail').setFontSize(12);
-      label(15.3,HOLLOW_POSTS.y-.49,'Bailiff’s patch').setFontSize(12);
       label(HOLLOW_EXIT.point.x+.5,HOLLOW_EXIT.point.y+1,'Inkwood trail ↓').setFontSize(12);
     } else if(this.room==='glasshouse') {
       for(const stop of w.stops)label(stop.point.x+.5,stop.point.y+.98,stop.id==='glasshouse-exit'?'Inkwood trail ↓':stop.name);
@@ -1735,7 +1734,7 @@ export class WorldScene extends Phaser.Scene {
     this.walkMark.fillEllipse(0, 0, 21, 14).strokeEllipse(0, 0, 21, 14);
     this.walkMark.lineStyle(2, 0x50694d).lineBetween(-4, 0, 4, 0).lineBetween(0, -3, 0, 3);
     this.actor=this.add.image(0,0,'variety-resident-'+residentArt(this.residentId),0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale);
-    this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : (this.room==='trail')?'#87966f':this.room===BRIAR_HOLLOW?'#a6b58a':'#c5b28d');
+    this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : this.room==='trail'?'#87966f':this.room===BRIAR_HOLLOW?'#a6b58a':'#c5b28d');
     this.cameras.main.setBounds(0, 0, w.width * TILE, w.height * TILE);
     // Small interiors and the bounded trail stay centred on large screens; phones retain follow-and-pan.
     const roomBounds=(size?:{width:number;height:number})=>{
@@ -1749,14 +1748,15 @@ export class WorldScene extends Phaser.Scene {
       const lowerWorks=isLowerRoom(this.room);
       const compactHeight=246;
       const compactLower=lowerWorks&&height<compactHeight;
-      const followY=compactLower?Math.min(22,(compactHeight-height)/2):
+      const compactBriar=this.room===BRIAR_HOLLOW&&height<280;
+      const followY=compactBriar?20:compactLower?Math.min(22,(compactHeight-height)/2):
         this.room==='lodging'?this.lodgingFollow(height):this.room==='pumpworks'&&height<230?26:0;
       camera.setZoom(1).setFollowOffset(0,followY);if(this.room==='neighborhood'){const b=residentialFrame(width,height,1);camera.setBounds(b.x,b.y,b.width,b.height);return;}
       if(this.room==='square'||this.room==='mossbank'||this.room==='hidden-valley'){camera.setZoom(outdoorZoom(width,height,w.width*TILE,w.height*TILE));return;}
       const worldWidth=w.width*TILE,worldHeight=w.height*TILE;
       // Headroom fits tall figures and more of the warning in short playfields.
       // Only the canvas size controls framing, so phases never move the camera.
-      const zoom=compactLower?Math.max(.74,height/compactHeight):
+      const zoom=compactBriar?Math.max(.72,height/280):compactLower?Math.max(.74,height/compactHeight):
         lowerWorks?Math.max(1,Math.min(1.7,width/worldWidth)):
         this.room==='pumpworks'?Math.max(1,Math.min(1.85,.87*Math.min(width/worldWidth,height/worldHeight))):1;
       const viewWidth=width/zoom,viewHeight=height/zoom;

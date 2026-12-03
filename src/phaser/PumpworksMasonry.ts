@@ -44,10 +44,12 @@ function drawFixture(ink:Phaser.GameObjects.Graphics,x:number,y:number,kind:Fixt
   ink.fillStyle(0xb29057,1).fillCircle(x,y-14,5);
   ink.lineStyle(1,INK,1).strokeCircle(x,y-14,5).lineBetween(x-2,y-14,x+2,y-14);
  }else if(kind==='shelves'){
-  ink.fillStyle(0xb4a07b,1).fillRect(x-20,y-18,11,12).fillRect(x+6,y-17,13,11);
-  ink.fillStyle(0x8e7957,1).fillRect(x-7,y-16,8,10);
-  ink.lineStyle(1,INK,.8).lineBetween(x-20,y-13,x-9,y-13).lineBetween(x+6,y-12,x+19,y-12);
-  ink.fillStyle(0xc3a974,1).fillRect(x-23,y-6,46,2);
+  // Racked washers and a horizontal handle stay visually distinct from the
+  // lidded salvage chests on the playable floor.
+  ink.lineStyle(3,0xbaa27a,1).strokeCircle(x-13,y-13,5).strokeCircle(x-1,y-11,4);
+  ink.lineStyle(3,0xad936a,1).lineBetween(x+8,y-11,x+20,y-15);
+  ink.fillStyle(0xb99963,1).fillCircle(x+18,y-15,3);
+  ink.fillStyle(0x9a835d,1).fillRect(x-23,y-6,46,2);
  }else{
   for(const offset of [-15,-9,-3,3,9,15]){
    ink.lineStyle(3,INK,.9).lineBetween(x+offset,y-17,x+offset,y-5);

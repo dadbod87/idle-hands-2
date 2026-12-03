@@ -16,9 +16,11 @@
 | In-game wall display of the earned blue dial | `9ef2d14` | 700 domain and database cases and an isolated restart. The owner and visitor browser case is queued. |
 | Period equipment and housing depth plan | `4b83596` | 1999 primary sources and an original layered cape study, two cases each in Chrome and WebKit. |
 | Optional cape sewing order | `1af4cfd` | 700 domain and database cases and an isolated restart. |
-| Cape on Gear and shared avatars | `302c681` | Build and design checks passed. Native desktop and phone-size cases are queued. |
+| Cape on Gear and shared avatars | `302c681` | 700 domain and database cases and an isolated restart. Native desktop and phone-size cases are queued. |
 | One- and two-handed fitting study | `e4225f9` | Two logic cases and two each in Chrome and WebKit. |
-| Cottage furnishing study | `d31b965` | Keyboard in Chrome and 320-pixel touch in WebKit with 200% text. |
+| Cottage furnishing study | `2fe8b4a` | Keyboard in Chrome and 320-pixel touch in WebKit with 200% text. Terra reviewed the final room images. |
+| Craftable Two-Person Bench | `ea20bdb` | Build, focused logic, and actual browser crafting and placing in Chrome and WebKit. Browser fixtures used seeded local saves and a fixed test clock. |
+| Combined Gear, cape, bench and Collector display | `13bd1cf` | Build and design checks. The exact isolated database gate is running. Full browser acceptance follows the existing test queue. |
 
 ## What a player can review
 
@@ -38,7 +40,13 @@ The [period item breadth plan](https://github.com/dadbod87/idle-hands-2/blob/des
 
 The [combined practice candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/rare-rewards-and-gear) connects the Blue Enamel Dial to eligible Collector rematches. A server-held roll gives it a one-in-eight chance after the guaranteed first-clear item. Five misses open a separate recovery choice. Neither route adds combat power, and the owner's Journal keeps its progress private. In the [display candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/display-collector-dial), the owner can separately put the dial on the wall for visitors.
 
+The [first-arc item routes](https://github.com/dadbod87/idle-hands-2/blob/design/furnished-homes/docs/idle-hands-2/design/FIRST_ARC_ITEM_ROUTES.md) show how outfitters, makers and hosts can progress through the same world and find useful things to do during longer jobs.
+
 The [cape candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/rain-cape-worn-art) gives tailoring a second visible outfit layer alongside the vest, Workshop coat and kerchief. A two-Supplies, 30-minute optional order yields a three-dye item in its own back slot. In a separate [loadout study](https://github.com/dadbod87/idle-hands-2/tree/design/field-kit-choices), a blade and buckler coexist and a two-hand bow or maul names anything it will put away. In the [furnishing study](https://github.com/dadbod87/idle-hands-2/tree/design/furnished-homes), the bench, rack and cabinet have distinct silhouettes and a move names the furnishing it replaces.
+
+The [bench candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/craftable-two-person-bench) uses one Scrap, three Timber and two Supplies after the first planter. It occupies the workbench for one real hour and uses the ordinary owned-furniture placement flow. The Damp-Boot Rack and Apothecary Cabinet remain studies. One initial immediate WebKit capture after resize was black. A repeat checked the actual canvas pixels and both browsers showed a painted scene on their first timed sample under 100 ms. This result measures repaint recovery and cannot rule out a transient blank frame.
+
+[Crafted bench placed in the workshop](crafted-bench-workshop.png) · [Bench received in Bag at 320px with 200% text](crafted-bench-bag-phone.png)
 
 [Original cape on four figures](cape-layers-desktop.png) · [Blue Enamel Dial at phone size](dial-art-phone.png) · [Phone loadout fitting](field-kit-phone.png) · [Cottage furnishings](furnishing-study-desktop.png)
 

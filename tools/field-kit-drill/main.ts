@@ -45,7 +45,8 @@ function render(){
  }
  const message=done?phase:state.note;
  if(result.textContent!==message)result.textContent=message;
- const tally=state.blocks+' blocks · '+state.dodges+' dodges · '+state.counters+' counters';
+ const count=(amount:number,name:string)=>amount+' '+name+(amount===1?'':'s');
+ const tally=[count(state.blocks,'block'),count(state.dodges,'dodge'),count(state.counters,'counter')].join(' · ');
  if(score.textContent!==tally)score.textContent=tally;
 }
 function act(action:'strike'|'brace'){

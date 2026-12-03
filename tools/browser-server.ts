@@ -3,6 +3,7 @@ import {createTownServer} from '../server/http.ts';
 import {openBrowserDatabase} from './browser-target.ts';
 import {ORCHARD_STOPS,newOrchard} from '../src/game/orchard.ts';
 import {PUMPWORKS_DOOR,PUMPWORKS_ROOM} from '../src/game/pumpworks-room.ts';
+import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
 import {wieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {prepareTradeBrowserFixture,TRADE_BROWSER_RESIDENTS} from './trade-browser-fixture.ts';
@@ -41,6 +42,9 @@ for(const {id,weapon} of archiveResidents){
   id,{...state,...wieldWeapon(state,weapon)},
  ]);
 }
+// Juniper left the guarded Mite cache unopened on a prior fictional outing.
+await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) values($1,$2)',
+ ['depth-fixture-juniper',{...freshLowerProgress(),revision:1,miteCleared:true}]);
 const surveyLocker=PUMPWORKS_ROOM.stops.find(stop=>stop.id==='pumpworks-locker')!;
 await app.store.savePosition(bladeResident.id,{room:'pumpworks',position:surveyLocker.point});
 await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[

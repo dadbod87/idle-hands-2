@@ -521,6 +521,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await page.setViewportSize({width:390,height:844});
     await button('Journal').tap();
     await expect(button('Find Archive chest on the route card')).toHaveCount(0);
+    await expect(button('Find Mite cache on the route card')).toBeVisible();
     await button('Close panel').tap();
     await button('Places').tap();
     const archive=button('Walk to Archive chest');
@@ -584,6 +585,10 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await page.evaluate(()=>document.documentElement.style.fontSize='200%');
     await button('Journal').tap();
     const find=button('Find Archive chest on the route card');
+    const both=page.locator('[data-ready-reward]');
+    await expect(both).toHaveCount(2);
+    await expect(both.nth(0)).toHaveAttribute('data-ready-reward','depths-archive-chest');
+    await expect(both.nth(1)).toHaveAttribute('data-ready-reward','depths-mite-cache');
     await expect(find).toBeInViewport({ratio:1});
     await shot('archive-journal-ready');
     await find.press('Enter');
@@ -614,6 +619,8 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await button('Journal').tap();
     const keepsake=page.locator('[data-archive-keepsake]');
     await expect(keepsake).toContainText('Archive Waterline Chart');
+    await expect(find).toHaveCount(0);
+    await expect(button('Find Mite cache on the route card')).toBeVisible();
     await keepsake.scrollIntoViewIfNeeded();
     await shot('archive-waterline-chart');
     const report=page.locator('.depths-journal-report');

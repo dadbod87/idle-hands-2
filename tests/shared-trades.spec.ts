@@ -1071,3 +1071,118 @@ test('Wren’s Mossbank survey leads to a paid Stormglass casting staff in Gear'
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });
+
+test('Copperwork Gloves have their own Hands slot, saved dye and visible walking layers',async({browser,request},info)=>{
+ test.setTimeout(80_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const game=process.env.IH2_GLOVES_GAME??'http://127.0.0.1:4231';
+ const clock=process.env.IH2_GLOVES_CLOCK??'http://127.0.0.1:4232';
+ if(!['http://127.0.0.1:4231|http://127.0.0.1:4232','http://127.0.0.1:4270|http://127.0.0.1:4272'].includes(game+'|'+clock))
+  throw Error('Use the assigned disposable sewing test ports.');
+ const url=game+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const own=(name:string)=>button(owner,name);
+ const town=()=>owner.evaluate(()=>(window as any).__pilot.town());
+ const worn=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornGloves);
+ const errors:string[]=[];
+ const titleIntact=(title:import('@playwright/test').Locator)=>title.evaluate(node=>{
+  const text=node.firstChild!;
+  const word=document.createRange();
+  word.setStart(text,0);
+  word.setEnd(text,'Copperwork'.length);
+  const [line,wrapped]=word.getClientRects();
+  const panel=node.closest('li,.gloves-order')!.getBoundingClientRect();
+  return !!line&&!wrapped&&line.left>=panel.left&&line.right<=panel.right;
+ });
+ try{
+  await Promise.all([owner,peer].map(async page=>{
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.goto(url);
+  }));
+  await own('Copper Heddle').tap();
+  await button(peer,'Quiet Weft').click();
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await walk(owner,'sewing-table');
+  await own('Inspect Sewing table').tap();
+  const sewing=owner.locator('.sewing-order');
+  const before=await town();
+  await expect(sewing.locator('.gloves-order')).toContainText('2 Supplies · 35 min');
+  await own('Sew Copperwork Gloves').tap();
+  await expect(sewing).toContainText('Copperwork Gloves ready in');
+  const started=await town();
+  expect(started.tailoring.gloves.readyAt-started.tailoring.gloves.startedAt).toBe(35*60_000);
+  expect(started.workshop.inventory.supplies).toBe(before.workshop.inventory.supplies-2);
+  await expect(own('Collect Copperwork Gloves')).toHaveCount(0);
+
+  expect((await request.post(clock+'/advance-six-hours')).ok()).toBe(true);
+  await owner.reload();
+  await walk(owner,'sewing-table');
+  await own('Inspect Sewing table').tap();
+  await own('Collect Copperwork Gloves').tap();
+  const gear=own('Copperwork Gloves · Open in Gear');
+  await expect(gear).toBeFocused();
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await owner.getByRole('combobox',{name:'Glove color',exact:true}).selectOption('plum');
+  const dye=own('Save glove color');
+  await dye.scrollIntoViewIfNeeded();
+  await expect(dye).toBeInViewport({ratio:1});
+  await expect(sewing).toContainText('Plum · Preview');
+  expect(await titleIntact(sewing.locator('.gloves-order > strong'))).toBe(true);
+  expect(await sewing.locator('.sewing-hanging > strong').evaluateAll(headings=>headings.every(heading=>{
+   const card=heading.parentElement!.getBoundingClientRect(),text=document.createRange();
+   text.selectNodeContents(heading);
+   return [...text.getClientRects()].every(rect=>rect.left>=card.left&&rect.right<=card.right);
+  }))).toBe(true);
+  expect((await town()).tailoring.gloves.dye).toBe('saddle');
+  await owner.screenshot({path:info.outputPath('gloves-dye-phone200.png')});
+  await dye.tap();
+  await expect(sewing).toContainText('Plum · Saved color');
+  await gear.tap();
+  const wear=own('Wear Copperwork Gloves');
+  await expect(wear).toBeFocused();
+  expect(await titleIntact(owner.locator('[data-copperwork-gloves-bag] > h4'))).toBe(true);
+  await wear.tap();
+  await expect(owner.locator('[data-bag-gear-slot=hands]')).toContainText('Copperwork Gloves');
+  const doll=owner.locator('.bag-paper-doll');
+  await expect(doll.locator('[data-outfit-layer=copperwork-gloves]')).toHaveAttribute('href',/\/copperwork-gloves-plum-\w+\.svg$/);
+  await expect(doll.locator('[data-outfit-layer=market-shirt]')).toBeVisible();
+  await expect.poll(async()=>((await worn(owner))?.own??'')).toMatch(/^copperwork-gloves-plum-/);
+  await owner.screenshot({path:info.outputPath('gloves-gear-phone200.png')});
+
+  await expect.poll(()=>worn(peer)).toMatchObject({peers:[]});
+  await own('Close panel').tap();
+  await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  await walk(owner,'door');
+  await own('Enter town square').tap();
+  await expect(owner.locator('#location')).toHaveAttribute('data-room','square');
+  await expect.poll(async()=>((await worn(peer))?.peers??[])).toEqual([
+   {id:'glove-copper',texture:expect.stringMatching(/^copperwork-gloves-plum-/)},
+  ]);
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Copper Heddle’s outfit').click();
+  const outfit=peer.locator('.resident-outfit');
+  await expect(outfit).toContainText('Copperwork Gloves · Plum');
+  await expect(outfit).toContainText('Moss Market shirt');
+  await expect(outfit.locator('[data-outfit-layer=copperwork-gloves]')).toBeVisible();
+  await peer.screenshot({path:info.outputPath('gloves-nearby-desktop.png')});
+
+  await owner.reload();
+  await expect.poll(async()=>((await worn(owner))?.own??'')).toMatch(/^copperwork-gloves-plum-/);
+  await expect.poll(async()=>((await worn(peer))?.peers??[])).toEqual([
+   {id:'glove-copper',texture:expect.stringMatching(/^copperwork-gloves-plum-/)},
+  ]);
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Copperwork Gloves',true);
+  await own('Pack Copperwork Gloves').tap();
+  await expect.poll(async()=>(await town())?.tailoring?.gloves?.wear).toBe(false);
+  await expect.poll(()=>worn(peer)).toMatchObject({peers:[]});
+  const after=await town();
+  expect(after.tailoring.gloves).toMatchObject({dye:'plum',wear:false});
+  expect(after.tailoring.shirt).toEqual(before.tailoring.shirt);
+  expect(after.workshop.inventory.supplies).toBe(started.workshop.inventory.supplies);
+  expect(errors).toEqual([]);
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

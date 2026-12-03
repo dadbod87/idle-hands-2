@@ -13,6 +13,7 @@ const GEAR_SLOTS={
  coat:'Coat',
  shirt:'Shirt',
  legs:'Legs',
+ hands:'Hands',
  back:'Cape',
  kerchief:'Kerchief',
  tool:'Tool',
@@ -24,7 +25,7 @@ const FILTER_NAMES={all:'All gear',field:'Field gear',clothing:'Clothing',tools:
 type GearFilter=keyof typeof FILTER_NAMES;
 const SLOT_FILTERS:Record<GearSlot,Exclude<GearFilter,'all'>>={
  weapon:'field',offhand:'field',armor:'field',
- feet:'clothing',pin:'clothing',headwear:'clothing',coat:'clothing',back:'clothing',kerchief:'clothing',shirt:'clothing',legs:'clothing',
+ feet:'clothing',pin:'clothing',headwear:'clothing',coat:'clothing',back:'clothing',kerchief:'clothing',shirt:'clothing',legs:'clothing',hands:'clothing',
  tool:'tools',lantern:'tools',
 };
 const FILTER_MINIMUM_ITEMS=8;
@@ -140,7 +141,8 @@ export class BagEquipmentTray {
     card.hasAttribute('data-rain-cape-bag')?'rain-cape':
     card.hasAttribute('data-workshop-coat-bag')?'coat':
     card.hasAttribute('data-market-shirt-bag')?'market-shirt':
-    card.hasAttribute('data-work-trousers-bag')?'work-trousers':'kerchief';
+    card.hasAttribute('data-work-trousers-bag')?'work-trousers':
+    card.hasAttribute('data-copperwork-gloves-bag')?'copperwork-gloves':'kerchief';
    const tile=document.createElement('button');
    tile.type='button';
    tile.className='bag-gear-tile';

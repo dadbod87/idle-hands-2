@@ -22,7 +22,8 @@ A useful first option should come from each path before a player meets a long ga
 | **Hedgerow Repeater** | Local review · recover the Flooded Archive chart, then forge the two-handed repeater from two Scrap and two Supplies. | Three shots at shorter reach. Reload while moving. A hit or brace can interrupt the reload. The current bow reaches farther. |
 | **Stormglass Caster** | Local review · finish Wren’s Mossbank survey and the upper report. Forge it from two Scrap and one Supply. | Ground takes two Mana and absorbs two pressure damage within 1.1 seconds. Breeze has more reach and covers other hits. |
 | **Hedgehide Jerkin**, **Sluicekeeper’s Plate** | Playable review · both woodland repairs yield a flexible armor pattern. The heavy torso is a local candidate keyed to the Collector’s first-clear reward. It takes more ordinary wear and cushions heavy hits. Keep the padded vest a useful baseline and give the riveted vest a relatively accessible repair path. | Different silhouettes; explicit armor and condition; boots and gloves remain cosmetic for the first pass. |
-| **Brass Visor**, **Mosswalk Boots**, **Copperwork Gloves** | Study · challenge reward for the helmet, two completed woodland repairs for boots, and tailoring or smithing commission for gloves. Each can be seen from the character window and town. | Helmet and hat share a target, scarf remains owned; gloves never change grip alignment; boots do not hide foot position. |
+| **Brass Visor**, **Mosswalk Boots** | The helmet comes from the expedition challenge. Completing both woodland repairs awards the boots. Both can be seen from the character window and town. | Helmet and hat share a target. Boots keep the foot position clear. |
+| **Copperwork Gloves** | Local review · collect gold edging, then sew the gloves with two Supplies and a 35-minute order. Saddle, Ink and Plum use original leather art. | The cosmetic Hands slot layers with shirts, outerwear, armor and weapons. Preview a dye at the sewing table before saving it. Nearby residents see the worn walking and idle art. |
 | **Market shirt**, **Work trousers** | Local review · the Trail kerchief opens two independent wardrobe choices. Each takes one Supply at the same sewing table. The shirt takes 15 minutes and trousers take 20 minutes. | Shirt and legs each have a Gear slot. Preview a cloth color at the table, then choose what to wear alongside boots, coat or armor. No stats change. |
 | **Rain Clerk’s Cape**, **Nella’s Catalog Apron** | Practice candidate cape from an optional sewing order. Apron study offers a trade silhouette from a handful of different carpentry crafts. | Cape separates back and shoulder. Apron shares outer torso with the coat. Dye changes the fabric without recoloring the main actor. |
 | **Two-Person Bench**, **Damp-Boot Rack** | Both follow the first planter. The rack uses one Timber and one Supplies and takes 25 minutes. It adds a distinct entry nook without item storage. | One crafted copy can move between nooks. Small room art reads at phone scale; neither piece obstructs the door. |
@@ -33,17 +34,17 @@ A useful first option should come from each path before a player meets a long ga
 
 ## First-arc roster
 
-This target covers 50 items across the first town and its expedition. **Base** means an existing acquisition route in the practice game, **Batch** means the December 2 integration candidate, and **Study** means a proposed addition. Variants and dyes do not count as new items. Gear and item names can change during art or playtesting.
+This target covers 50 items across the first town and its expedition. **Base** means an existing acquisition route in the practice game, **Batch** means a playable review candidate, and **Study** means a proposed addition. Variants and dyes do not count as new items. Gear and item names can change during art or playtesting.
 
 | Family | Base | Batch | Study | Total |
 | --- | --- | --- | --- | ---: |
 | Weapons | Sounding rod, Field bow, Breeze staff, Clearing blade | Gatekeeper’s Maul, Ditch-Keeper’s Pike, Hedgerow Repeater, Stormglass Caster | — | 8 |
 | Armor and offhand | Padded vest, Riveted vest | Wicket Buckler, Brass Visor | Hedgehide Jerkin, Sluicekeeper’s Plate | 6 |
-| Clothing | Clerk cap, Inkwood hood, Kerchief, Workshop coat | Rain Clerk’s Cape, Mosswalk Boots | Market shirt, Work trousers, Nella’s Catalog Apron, Copperwork Gloves | 10 |
+| Clothing | Clerk cap, Inkwood hood, Kerchief, Workshop coat | Rain Clerk’s Cape, Mosswalk Boots, Copperwork Gloves | Market shirt, Work trousers, Nella’s Catalog Apron | 10 |
 | Furnishings | Optimistic planter, Committee stool, Welcome-ish rug, Bright idea lamp, Useful crate, Shelf of intentions, Garden study easel, Unreasonably Official Letterbox, Brave teapot | Two-Person Bench, Damp-Boot Rack, Apothecary Cabinet | — | 12 |
 | Keepsakes | Neighborhood Naturalist, Qualified to point left, Wren’s alder swatch, Collector’s Overdue Gauge, Archive Waterline Chart, First Pressing print, Definitely Up to Code | Blue Enamel Dial | — | 8 |
 | Tools and supplies | Woodworking saw, Field lantern, Oatcake, Orchard snack | — | Seed Satchel, Field Dressing | 6 |
-| | 30 | 12 | 8 | **50** |
+| | 30 | 13 | 7 | **50** |
 
 Even this roster needs acquisition checks. A base item only contributes to breadth if a new resident can actually earn and use it. The release test should record the first source, what the item does, where it goes on the character or in the home, and one reason it remains worth owning later.
 

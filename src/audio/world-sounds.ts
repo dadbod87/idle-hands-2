@@ -31,7 +31,7 @@ export function rewardCue(command: Record<string, unknown>): WorldCue | undefine
       break;
     case 'tailoring': {
       const fit=command.action as {kind?:string;wear?:unknown;color?:unknown}|undefined;
-      if(fit?.wear===true&&['wear-shirt','wear-trousers','style','style-coat','style-cape'].includes(fit.kind??''))
+      if(fit?.wear===true&&['wear-shirt','wear-trousers','wear-gloves','style','style-coat','style-cape'].includes(fit.kind??''))
         return 'equip';
       if(fit?.kind==='wear'&&typeof fit.color==='string'&&fit.color!=='none')return 'equip';
       break;

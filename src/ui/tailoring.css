@@ -44,11 +44,8 @@
 }
 .sewing-hanging img { grid-row:span 2; width:100%; }
 .sewing-hanging > button, .sewing-hanging > .sewing-controls, .sewing-hanging > .item-origin { grid-column:1/-1; }
-:is(.market-shirt-order,.work-trousers-order) > .coat-color { grid-column:1/-1; min-width:0; }
-:is(.market-shirt-order,.work-trousers-order) :is(button,strong,p) { min-width:0; overflow-wrap:anywhere; }
-@media(max-width:380px){
- :is(.market-shirt-order,.work-trousers-order) { grid-template-columns:44px minmax(0,1fr); gap:8px; padding:10px; }
-}
+:is(.market-shirt-order,.work-trousers-order,.gloves-order) > .coat-color { grid-column:1/-1; min-width:0; }
+:is(.market-shirt-order,.work-trousers-order,.gloves-order) :is(button,strong,p) { min-width:0; overflow-wrap:anywhere; }
 
 
 .bag-slots[aria-label=Equipment] .bag-slot[data-workshop-coat-bag][hidden]{display:none}
@@ -71,4 +68,15 @@
  .coat-examples{grid-area:1/1/4/2;align-self:start;position:sticky;inset-block-start:0}
  .coat-fitting :is(.sewing-controls,.coat-fit-note,.sewing-note){grid-column:2}
  .coat-fitting .sewing-controls{grid-row:1}
+}
+
+@media(max-width:380px){
+ .sewing-hanging { grid-template-columns:44px minmax(0,1fr); gap:8px; padding:10px; }
+ .sewing-hanging > strong { grid-area:1/1/2/-1; font-size:.85rem; overflow-wrap:anywhere; }
+ .sewing-hanging > :is(img,svg) { grid-area:2/1; max-inline-size:44px; height:auto; }
+ .sewing-hanging > p { grid-area:2/2; overflow-wrap:anywhere; }
+ .bag-slots[aria-label=Equipment] [data-copperwork-gloves-bag] { grid-template-columns:52px minmax(0,1fr); }
+ .bag-slots[aria-label=Equipment] [data-copperwork-gloves-bag] > h4 { grid-area:1/1/2/-1; }
+ .bag-slots[aria-label=Equipment] [data-copperwork-gloves-bag] > .bag-slot-art { grid-area:2/1; height:52px; }
+ .bag-slots[aria-label=Equipment] [data-copperwork-gloves-bag] > .bag-slot-detail { grid-area:2/2; align-self:center; }
 }

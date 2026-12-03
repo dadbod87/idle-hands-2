@@ -465,6 +465,96 @@
       "kind": "original-svg"
     },
     {
+      "id": "collector-blue-enamel-dial",
+      "path": "art/pumpworks/collector-blue-enamel-dial.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "gatekeepers-maul",
+      "path": "art/pumpworks/gatekeepers-maul.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "headwear-brass",
+      "path": "art/headwear/brass.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "home-apothecary-cabinet-icon",
+      "path": "art/homes/home-apothecary-cabinet-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "home-apothecary-cabinet-world",
+      "path": "art/homes/home-apothecary-cabinet-world.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "home-damp-boot-rack-icon",
+      "path": "art/homes/home-damp-boot-rack-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "home-damp-boot-rack-world",
+      "path": "art/homes/home-damp-boot-rack-world.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "home-two-person-bench-icon",
+      "path": "art/homes/home-two-person-bench-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "home-two-person-bench-world",
+      "path": "art/homes/home-two-person-bench-world.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "mosswalk-boots-icon",
+      "path": "art/outfitting/mosswalk-boots-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "mosswalk-boots-worn",
+      "path": "art/outfitting/mosswalk-boots-worn.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rain-cape-moss-back",
+      "path": "art/tailoring/rain-cape-moss-back.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rain-cape-moss-shoulder",
+      "path": "art/tailoring/rain-cape-moss-shoulder.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rain-cape-mulberry-back",
+      "path": "art/tailoring/rain-cape-mulberry-back.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rain-cape-mulberry-shoulder",
+      "path": "art/tailoring/rain-cape-mulberry-shoulder.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rain-cape-storm-back",
+      "path": "art/tailoring/rain-cape-storm-back.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rain-cape-storm-shoulder",
+      "path": "art/tailoring/rain-cape-storm-shoulder.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "wicket-buckler",
+      "path": "art/pumpworks/wicket-buckler.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "home-crate-icon",
       "path": "art/homes/home-crate-icon.svg",
       "kind": "original-svg"

@@ -1,3 +1,4 @@
+import {BUCKLER_ART,BUCKLER_COST,BUCKLER_NAME,BUCKLER_ORDER_MS} from '../game/wicket-buckler.ts';
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
 import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
@@ -601,10 +602,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       else if(canReplaceArmor(condition))add('Replace vest · '+ARMOR_MATERIAL_COST.replacement.scrap+' Scrap + '+ARMOR_MATERIAL_COST.replacement.supplies+' supply','replace-riveted');
       else if(condition.ceiling===40)panel.append(paragraph('Final service life. Replace it after it breaks.'));
      }
-     if(!state.stamp){
+     if(!state.stamp&&state.buckler?.phase!=='working'){
       panel.append(paragraph('Brass plate finish · One supplied plate · '+FINISHING_MS/60000+' minutes'));
       add('Start brass plate','start-stamp');
-     }else if(state.stamp.collectedAt===null){
+     }else if(state.stamp?.collectedAt===null){
       const status=paragraph('');panel.append(status);
       const tick=()=>{
        if(!present()||!status.isConnected)return;
@@ -620,7 +621,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        forgeTimer=window.setTimeout(tick,500);
       };
       tick();
-     }else{
+     }else if(state.stamp){
       panel.append(paragraph('Brass plate is available as a finish on your riveted vest.'));
       if(remote){
        const card=document.createElement('div');card.className='forge-profile forge-lantern';
@@ -629,14 +630,14 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        const heading=document.createElement('h3');heading.textContent=LANTERN_NAME;
        card.append(image,heading,paragraph('Lights the floor around you in the Pumpworks. Clips to the belt.'));
        panel.append(card);
-       if(!state.lantern){
+       if(!state.lantern&&state.buckler?.phase!=='working'){
         const {scrap,supplies}=remote.materials(),cost=LANTERN_MATERIALS;
         const enough=scrap>=cost.scrap&&supplies>=cost.supplies;
         card.append(paragraph(cost.scrap+' Scrap + '+cost.supplies+' supply · '+LANTERN_MS/60_000+' min'));
         const start=add('Make inspection lantern','start-lantern');
         if(start)start.disabled ||= !enough;
         if(!enough)panel.append(paragraph('In your bag · '+scrap+' Scrap, '+supplies+' Supplies.'));
-       }else if(state.lantern.phase==='working'){
+       }else if(state.lantern?.phase==='working'){
         const order=state.lantern,timing=paragraph('');
         panel.append(timing);
         const tick=()=>{
@@ -652,8 +653,35 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
          forgeTimer=window.setTimeout(tick,500);
         };
         tick();
-       }else panel.append(paragraph(state.lantern.phase==='equipped'?'Lantern clipped on.':'Lantern packed. Change it in Bag → Equipment.'));
+       }else if(state.lantern)panel.append(paragraph(state.lantern.phase==='equipped'?'Lantern clipped on.':'Lantern packed. Change it in Bag → Equipment.'));
       }
+     }
+     if(remote){
+      const buckler=state.buckler;
+      const card=document.createElement('div');card.className='forge-profile';
+      const image=document.createElement('img');image.src=BUCKLER_ART;image.alt='';image.width=64;image.height=64;
+      const heading=document.createElement('h3');heading.textContent=BUCKLER_NAME;
+      card.append(image,heading,paragraph('Offhand · Hold Brace 0.25 seconds longer against charges in Lower Pumpworks.'));
+      panel.append(card);
+      if(!buckler){
+       const cost=BUCKLER_COST,{scrap,supplies}=remote.materials();
+       card.append(paragraph(cost.scrap+' Scrap + '+cost.supplies+' Supplies · '+BUCKLER_ORDER_MS/60000+' min'));
+       if(pendingForgeWork(state))card.append(paragraph('Collect your current forge work first.'));
+       else{
+        const order=add('Make Wicket Buckler','start-buckler');
+        if(order)order.disabled ||= scrap<cost.scrap||supplies<cost.supplies;
+       }
+      }else if(buckler.phase==='working'){
+       const status=paragraph('');card.append(status);
+       const tick=()=>{
+        if(!present()||!status.isConnected)return;
+        const left=buckler.readyAt-wallNow();
+        if(left<=0){status.textContent='Wicket Buckler ready.';add('Collect Wicket Buckler','collect-buckler');return;}
+        status.textContent='Buckler ready in '+shortCountdown(left);
+        forgeTimer=window.setTimeout(tick,500);
+       };
+       tick();
+      }else card.append(paragraph(buckler.phase==='equipped'?'Equipped offhand.':'Packed in Bag → Gear.'));
      }
      panel.append(button('Open Bag',host.equipment));
     }
@@ -821,7 +849,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }
     paintPractice();
     control.textContent=(worn?'Pack ':'Equip ')+name;
-    control.disabled=busy||!!live.fight||live.recovering;
+    const needsFreeHands=(item==='bow'||item==='staff')&&!worn&&live.buckler?.phase==='equipped';
+    if(needsFreeHands)detail.textContent+=' Pack the Wicket Buckler first.';
+    control.disabled=busy||!!live.fight||live.recovering||needsFreeHands;
     status.textContent=message;
    };
    receiptUpdates.push(()=>paint(status.textContent??''));
@@ -907,33 +937,40 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    updateSnack();
    cards.push(snack);
   }
-  if(remote){
-   const card=document.createElement('li');card.className='bag-slot';card.dataset.pumpBag='lantern';card.dataset.bagEquipSlot='lantern';
+  if(remote)for(const portable of [
+   {id:'lantern',slot:'lantern',name:LANTERN_NAME,art:LANTERN_ICON,equip:'equip-lantern',pack:'pack-lantern',
+    equipLabel:'Clip on lantern',packLabel:'Pack lantern',ability:'Lights the Pumpworks floor.'},
+   {id:'buckler',slot:'offhand',name:BUCKLER_NAME,art:BUCKLER_ART,equip:'equip-buckler',pack:'pack-buckler',
+    equipLabel:'Equip Wicket Buckler',packLabel:'Pack Wicket Buckler',ability:'Brace lasts 0.25 s longer against charges in Lower Pumpworks.'},
+  ] as const){
+   const card=document.createElement('li');card.className='bag-slot';card.dataset.pumpBag=portable.id;card.dataset.bagEquipSlot=portable.slot;
    const art=document.createElement('div');art.className='bag-slot-art';
-   const image=document.createElement('img');image.src=LANTERN_ICON;image.alt='';
+   const image=document.createElement('img');image.src=portable.art;image.alt='';
    image.width=64;image.height=64;art.append(image);
-   const title=document.createElement('h4');title.textContent=LANTERN_NAME;
+   const title=document.createElement('h4');title.textContent=portable.name;
    const detail=paragraph('');detail.className='bag-slot-detail';
    const status=paragraph('');status.className='bag-equip-notice';status.role='status';
    const control=button('',()=>{});control.className='bag-equip-action';control.dataset.bagEquipToggle='';
    const paint=(message?:string)=>{
-    const live=current();
+    const live=current(),order=live?.[portable.id];
     if(!live)return;
-    card.hidden=!live.lantern||live.lantern.phase==='working';
+    card.hidden=!order||order.phase==='working';
     if(card.hidden)return;
-    const equipped=live.lantern?.phase==='equipped',downstairs=remote.downstairs();
+    const equipped=order?.phase==='equipped',downstairs=remote.downstairs();
+    const conflict=portable.id==='buckler'&&!equipped&&(live.bow==='equipped'||live.staff==='equipped');
     showEquippedGear(card,equipped);
-    control.textContent=equipped?'Pack lantern':'Clip on lantern';
-    control.disabled=downstairs||busy||!remote.ready()||!!live.fight||live.recovering;
-    detail.textContent=(equipped?'Clipped on':'Packed')+(downstairs?' · Change at the upper landing.':' · Lights the Pumpworks floor.');
+    control.textContent=equipped?portable.packLabel:portable.equipLabel;
+    control.disabled=downstairs||busy||!remote.ready()||!!live.fight||live.recovering||conflict;
+    detail.textContent=(equipped?(portable.id==='lantern'?'Clipped on':'Equipped'):'Packed')+
+     (downstairs?' · Change at the upper landing.':conflict?' · Pack your two-handed weapon first.':' · '+portable.ability);
     if(message!==undefined)status.textContent=message;
    };
    control.onclick=async()=>{
     const live=current();
     if(!live||control.disabled)return;
     control.disabled=true;
-    const message=await change(live.lantern?.phase==='equipped'?'pack-lantern':'equip-lantern','elsewhere',()=>card.isConnected,token());
-    if(card.isConnected){shownRaw=token();paint(message);}
+    const message=await change(live[portable.id]?.phase==='equipped'?portable.pack:portable.equip,'elsewhere',()=>card.isConnected,token());
+    if(card.isConnected){shownRaw=token();for(const repaint of repaints)repaint(repaint===paint?message:undefined);}
    };
    card.append(art,title,detail,control,status);
    repaints.push(paint);receiptUpdates.push(paint);
@@ -1060,7 +1097,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const pending=pendingForgeWork(state);
   if(pending){
    const order=document.createElement('section');order.className='journal-ready-return';order.dataset.forgeJournal='';
-   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':LANTERN_NAME;
+   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:LANTERN_NAME;
    forgeJournalStatus=paragraph(wallNow()>=pending.readyAt?'Ready to collect.':'At the forge.');
    forgeJournalStatus.setAttribute('role','status');
    order.append(title,forgeJournalStatus,button(inDepths?'Open Places':'Walk to the forge',walkToForge));

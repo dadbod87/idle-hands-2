@@ -5,6 +5,7 @@ import type {BagItemPreview} from './bag-item-preview.ts';
 
 const GEAR_SLOTS={
  weapon:'Weapon',
+ offhand:'Offhand',
  armor:'Armor',
  headwear:'Headwear',
  coat:'Coat',

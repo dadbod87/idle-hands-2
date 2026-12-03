@@ -1,3 +1,4 @@
+import {BUCKLER_ART,BUCKLER_NAME} from '../game/wicket-buckler.ts';
 import {CAPE_PALETTES,validCapeColor} from '../game/rain-cape.ts';
 import {WORKSHOP_COAT_PALETTES,validWorkshopCoatDye} from '../game/workshop-coat.ts';
 import {headwearName,isHeadwear} from '../art/headwear.ts';
@@ -16,7 +17,7 @@ export function nearbyOutfits(
   &&(!room.startsWith('home')||!!scope.homePlotId&&peer.homePlotId===scope.homePlotId)
   &&(room!=='neighborhood'||!!scope.districtId&&peer.districtId===scope.districtId)
   &&Math.hypot(peer.position?.x-feet.x,peer.position?.y-feet.y)<=OUTFIT_INSPECTION_RADIUS
-  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||validCapeColor(peer.rainCape)||validWorkshopCoatDye(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
+  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||validCapeColor(peer.rainCape)||validWorkshopCoatDye(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
 }
 
 export function nearbyOutfitList(room:string,position:Point,scope:OutfitScope,inspect:(id:string)=>void){
@@ -66,8 +67,9 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   const coat=validWorkshopCoatDye(peer?.workshopCoat)?peer.workshopCoat:undefined;
   const cape=validCapeColor(peer?.rainCape)?peer.rainCape:undefined;
   const weapon=isFieldWeapon(peer?.wornWeapon)?FIELD_WEAPONS[peer.wornWeapon]:null;
+  const buckler=peer?.wornBuckler===true;
   const goldEdge=color!=='none'&&peer?.kerchiefGoldEdge===true;
-  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge,coat,cape,weapon?.name]):'away';
+  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge,coat,cape,buckler,weapon?.name]):'away';
   if(state===section.dataset.outfit)return;
   section.dataset.outfit=state;
   appearance.replaceChildren();itemList.replaceChildren();
@@ -95,6 +97,11 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
    ...(color!=='none'?[KERCHIEF_COLORS[color].label+' · '+KERCHIEF_TIE_NAMES[tie]+(goldEdge?' · Gold edge':'')]:[]),
   ]){
    const item=document.createElement('li');item.textContent=name;itemList.append(item);
+  }
+  if(buckler){
+   const item=document.createElement('li');item.className='resident-field-weapon';
+   const icon=document.createElement('img');icon.src=BUCKLER_ART;icon.alt='';
+   item.append(icon,BUCKLER_NAME);itemList.append(item);
   }
   if(weapon){
    const item=document.createElement('li');

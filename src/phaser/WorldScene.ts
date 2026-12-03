@@ -1,3 +1,4 @@
+import {BUCKLER_ART} from '../game/wicket-buckler.ts';
 import {validCapeColor,type CapeColor} from '../game/rain-cape.ts';
 import {constructionPhaseLabel} from '../ui/housing-construction-view.ts';
 import {regionalGroundArt} from '../art/regional-water.ts';
@@ -238,8 +239,8 @@ export class WorldScene extends Phaser.Scene {
   private ambientEnabled=false;
   private gestureOffset=0;
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
-  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers}>();
+  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;wornBuckler?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
+  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
   nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
@@ -760,6 +761,7 @@ export class WorldScene extends Phaser.Scene {
   workshopCoat?:WorkshopCoatDye;
   rainCape?:CapeColor;
   private localRainCape?:CapeLayers;
+  private localBuckler?:Phaser.GameObjects.Image;
   sharedKerchief:FieldKerchief='none';
   sharedKerchiefTie:KerchiefTie='knot';
   sharedKerchiefGoldEdge=false;
@@ -853,6 +855,27 @@ export class WorldScene extends Phaser.Scene {
       if(!image.visible)image.setVisible(true);
     }
     return view;
+  }
+  private paintBuckler(previous:Phaser.GameObjects.Image|undefined,equipped:boolean,facing:Facing,x:number,y:number,raised=false){
+    if(!equipped){if(previous?.visible)previous.setVisible(false);return previous;}
+    const key='wicket-buckler';
+    if(!this.textures.exists(key)){
+      if(!this.activityLoading.has(key)){
+        this.activityLoading.add(key);
+        this.load.svg(key,BUCKLER_ART);
+        if(!this.load.isLoading())this.load.start();
+      }
+      return previous;
+    }
+    const side=facing==='east'||facing==='west',back=facing==='north';
+    const image=previous??this.add.image(x,y,key);
+    const bx=x+(facing==='west'?12:back?9:-12),by=y-(raised?31:23),depth=y+(back?-.08:.78);
+    const width=side&&!raised?15:25,height=raised?28:25;
+    if(image.x!==bx||image.y!==by)image.setPosition(bx,by);
+    if(image.depth!==depth)image.setDepth(depth);
+    if(image.displayWidth!==width||image.displayHeight!==height)image.setDisplaySize(width,height);
+    if(!image.visible)image.setVisible(true);
+    return image;
   }
   paintPumpworks(){
     if(!this.hopper||!this.hopperWarning||!this.hopperName||!this.combatInk)return;
@@ -1148,7 +1171,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
-    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;
+    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.furnitureOccluders=[];
@@ -1754,6 +1777,7 @@ export class WorldScene extends Phaser.Scene {
     peerArmor:[...this.residentViews].flatMap(([id,view])=>view.armor?.visible?[{id,texture:view.armor.texture.key}]:[]),
     fieldArmorFrame:this.fieldVest?.visible===true?{name:this.fieldVest.frame.name,width:this.fieldVest.frame.width}:null,
     fieldEquipment:{vest:this.fieldVest?.visible===true,blade:this.fieldBlade?.visible===true,kerchief:this.fieldKerchief?.ink.visible===true?this.fieldKerchief.key:null},
+    wornBucklers:{own:this.localBuckler?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.buckler?.visible?[id]:[])},
     wornCapes:{own:this.localRainCape?.shoulder.visible?this.localRainCape.shoulder.texture.key:null,
       peers:[...this.residentViews].filter(([,view])=>view.cape?.shoulder.visible).map(([id,view])=>({id,texture:view.cape!.shoulder.texture.key}))},
     wornCoats:{own:this.localWorkshopCoat?.ink.visible?this.localWorkshopCoat.key:null,
@@ -1894,6 +1918,8 @@ export class WorldScene extends Phaser.Scene {
     this.paintVestWear(armorFacing,armor?this.fieldArmorCondition?.(armor):undefined);
     this.localRainCape=this.drawRainCape(this.localRainCape,this.resting?undefined:this.rainCape,
       armorFacing,x,y,rig,actionFacing?0:this.frame);
+    this.localBuckler=this.paintBuckler(this.localBuckler,!this.resting&&practiceGear?.buckler?.phase==='equipped',
+      armorFacing,x,y,isLowerRoom(this.room)&&this.depthsView?.()?.braced===true);
     if(practiceGear){
       this.fieldKerchief=this.drawKerchief(this.fieldKerchief,this.resting?'none':practiceGear.kerchief,this.facing,x,y,rig,this.frame,practiceGear.kerchiefTie);
     }
@@ -1933,7 +1959,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const nearPeers=new Set(peers.map(peer=>peer.id));
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
-      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();this.residentViews.delete(id);
+      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();this.residentViews.delete(id);
     }
     const waveNow=this.waveTime();
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
@@ -1970,6 +1996,7 @@ export class WorldScene extends Phaser.Scene {
         view.motion.facing,px,py,peer.id,frame%7);
       view.cape=this.drawRainCape(view.cape,validCapeColor(peer.rainCape)?peer.rainCape:undefined,
         view.motion.facing,px,py,peer.id,frame%7);
+      view.buckler=this.paintBuckler(view.buckler,peer.wornBuckler===true,view.motion.facing,px,py);
       const vest=validWornArmor(peer.wornArmor)?peer.wornArmor:null;
       view.armor=this.drawFieldArmor(view.armor,vest?.armor??null,vest?.finish,view.motion.facing,px,py,peer.id,frame%7);
       view.kerchief=this.drawKerchief(view.kerchief,validKerchief(peer.kerchief)?peer.kerchief:'none',

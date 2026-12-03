@@ -871,7 +871,7 @@ function readPaperDoll():PaperDollView{
   look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear},
   coat:scene.workshopCoat,
   cape:scene.rainCape,
-  vest,weapon,lantern:state?.lantern?.phase==='equipped',
+  vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
   finish:vest?state?.armorFinishes?.[vest]:undefined,
   kerchief:town?scene.sharedKerchief:state?.kerchief,
   tie:town?scene.sharedKerchiefTie:state?.kerchiefTie,

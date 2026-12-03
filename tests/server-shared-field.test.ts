@@ -893,3 +893,60 @@ test('A stale wake request cannot change another resident in a bed at the same r
   assert.equal((await store.read(finch.id)).state.recovering,true);
  }finally{await app.close();await pool.end();}
 });
+
+test('Wicket Buckler is paid once, reloads packed, and enforces exclusive two-hand equipment',
+ {skip:!target,timeout:15000},async()=>{
+ const pool=database(target),id='field-buckler-wren',name='Wren';
+ const {BUCKLER_COST,BUCKLER_ORDER_MS}=await import('../src/game/wicket-buckler.ts');
+ let now=Date.UTC(2026,11,2,23),transportAt=0;
+ const store=new TownStore(pool,{now:()=>now});
+ const forge=worlds.pumpworks.stops.find(stop=>stop.id==='pumpworks-forge')!;
+ const app=createTownServer({pool,secret:'isolated-synthetic-buckler-fixture-key',now:()=>now,transportNow:()=>transportAt+=185,port:0,fixtureResidents:[{id,name}]});
+ try{
+  await migrate(pool);
+  const {workshop}=await store.ensurePlayer(id,name);
+  workshop.inventory={scrap:6,timber:0,supplies:4};
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[id,workshop]);
+  await store.savePosition(id,{room:'pumpworks',position:forge.point});
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,{
+   ...freshPumpworks(),revision:1,rod:'equipped',bow:'packed',satchel:'carried',
+   forge:{startedAt:now-FORGE_ORDER_MS*2,readyAt:now-FORGE_ORDER_MS,phase:'packed'},
+  }]);
+  const base='http://127.0.0.1:'+await app.listen();
+  const login=await fetch(base+'/api/town/login',{method:'POST',headers:{'X-IH2-Schema':TOWN_SCHEMA,
+   Origin:base,'Content-Type':'application/json'},body:JSON.stringify({fixtureId:id})});
+  assert.equal(login.status,200);
+  const cookie=login.headers.get('set-cookie')!.split(';')[0]!;
+  const field=async(action:SharedFieldInput)=>{
+   const response=await fetch(base+'/api/town/field',{method:'POST',headers:{'X-IH2-Schema':TOWN_SCHEMA,
+    Origin:base,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(action)});
+   assert.equal(response.status,200);
+   return response.json();
+  };
+  const request=(revision:number,action:Extract<SharedFieldInput,{kind:'station'}>['action'])=>
+   ({kind:'station' as const,id:randomUUID(),revision,action});
+  const start=request(1,'start-buckler');
+  assert.equal((await field(start)).ok,true);
+  assert.equal((await field(start)).replayed,true);
+  assert.deepEqual((await store.snapshot(id)).workshop.inventory,
+   {scrap:6-BUCKLER_COST.scrap,timber:0,supplies:4-BUCKLER_COST.supplies});
+  assert.equal((await field(request(2,'collect-buckler'))).ok,false);
+  now+=BUCKLER_ORDER_MS;
+  const collected=await field(request(2,'collect-buckler'));
+  assert.equal(collected.view.state.buckler.phase,'packed');
+  const worn=await field(request(3,'equip-buckler'));
+  assert.equal(worn.view.state.buckler.phase,'equipped');
+  assert.equal((await field(request(4,'equip-bow'))).ok,false);
+  assert.equal((await field(request(4,'pack-buckler'))).ok,true);
+  assert.equal((await field(request(5,'equip-bow'))).ok,true);
+  const {FieldStore}=await import('../server/field-store.ts');
+  const stored=(await new FieldStore(pool).read(id)).state;
+  assert.equal(stored.bow,'equipped');
+  assert.equal(stored.buckler?.phase,'packed');
+  assert.equal(stored.rod,'packed');
+ }finally{
+  await app.close();
+  await pool.query('delete from ih2.players where id=$1',[id]);
+  await pool.end();
+ }
+});

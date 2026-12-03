@@ -64,7 +64,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
    if(plot.windowsillStriped!==undefined)delete plot.windowsillStriped;
   }
  }
- type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
+ type Resident={value:TownPosition;at:number;credit:number;headwear:EarnedHeadwear|null;kerchief:FieldKerchief;kerchiefTie:KerchiefTie;kerchiefGoldEdge:boolean;workshopCoat?:WorkshopCoatDye;rainCape?:CapeColor;wornBuckler?:true;wornArmor?:WornArmor;wornWeapon?:FieldWeapon};
  const residents=new Map<string,Resident>();
  const residentLoads=new Map<string,Promise<Resident>>();
  type Connection={id:string;res:ServerResponse;stream:BoundedStream};
@@ -142,7 +142,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      return {id,name:fixtures.find(f=>f.id===id)!.name,...entry.value,
       ...(near&&entry.wornWeapon?{wornWeapon:entry.wornWeapon}:{}),
       ...(entry.headwear?{headwear:entry.headwear}:{}),...(entry.wornArmor?{wornArmor:entry.wornArmor}:{}),
-      ...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.rainCape?{rainCape:entry.rainCape}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
+      ...(entry.wornBuckler?{wornBuckler:true}:{}),...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.rainCape?{rainCape:entry.rainCape}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
     });
    if(send(item,'presence',others))metrics.presenceEvents++;
   }
@@ -163,9 +163,11 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
   const armor=equippedArmor(state)??undefined;
   const finish=armor?state.armorFinishes?.[armor]??'original':undefined;
   const weapon=equippedFieldWeapon(state)??undefined;
-  if(current.wornArmor?.armor===armor&&current.wornArmor?.finish===finish&&current.wornWeapon===weapon)return;
+  const buckler=state.buckler?.phase==='equipped'?true as const:undefined;
+  if(current.wornArmor?.armor===armor&&current.wornArmor?.finish===finish&&current.wornWeapon===weapon&&current.wornBuckler===buckler)return;
   current.wornArmor=armor&&finish?{armor,finish}:undefined;
   current.wornWeapon=weapon;
+  current.wornBuckler=buckler;
   dirty=true;
  }
  function sendFieldView(connection:Connection,view:SharedFieldView){
@@ -306,7 +308,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const result=await field.input(id,current.value,intent,at,fieldConnected(id));
        const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
        const confirmedStation=result.ok&&!result.replayed&&intent.kind==='station'?intent.action:null;
-       const privateGearChanged=isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern';
+       const privateGearChanged=isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern'||confirmedStation==='equip-buckler'||confirmedStation==='pack-buckler';
        if(result.view.inRoom||relocated||privateGearChanged||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
        if(fieldMaterialCost(confirmedStation))invalidateResident(id);
        return json(res,200,result);

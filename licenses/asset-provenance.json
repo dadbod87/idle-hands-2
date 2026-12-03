@@ -2991,6 +2991,16 @@
       "source": "tools/furnishing-study/art/settle.svg",
       "date": "2026-12-02",
       "modifications": "Adapted the original paired-cushion bench for the room sprite and Bag icon."
+    },
+    {
+      "id": "wicket-buckler",
+      "path": "public/art/pumpworks/wicket-buckler.svg",
+      "sha256": "cf238479a3047ece5b8264261f77b2ce500d892afde5cb7ef186bd4323060c36",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/wicket-buckler.svg",
+      "date": "2026-12-02",
+      "modifications": "Original small offhand shield with a center badge and contrasting wood edge."
     }
   ],
   "comparison": {

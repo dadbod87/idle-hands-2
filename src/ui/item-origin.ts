@@ -15,6 +15,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'field:vest':{quality:'common',source:'Loan from the survey locker'},
  'field:blade':{quality:'uncommon',source:'Pumpworks inspection reward'},
  'field:riveted':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
+ 'field:buckler':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
  'field:lantern':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
  'hat:inkwood':{quality:'uncommon',source:'Inkwood trail reward'},
  'hat:clerk':{quality:'uncommon',source:'Pine workshop reward'},

@@ -1,3 +1,4 @@
+import {BUCKLER_COST,bucklerSchema,startBuckler,type BucklerAction} from './wicket-buckler.ts';
 import {beginLantern,fieldLanternSchema,lanternReady,LANTERN_MATERIALS,type LanternAction} from './field-lantern.ts';
 import {armorCondition,armorMaterialCost,armorConditionLabel,armorConditionSchema,canReplaceArmor,nextRepair,ARMOR_WEAR_PER_HIT,LOAN_CONDITION,RIVETED_CONDITION,type ArmorConditions,type ArmorMaintenanceAction} from './armor-condition.ts';
 import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,trainingAllocationSchema,trainingHealth,untrained,type TrainingAction} from './adventurer-attributes.ts';
@@ -33,6 +34,7 @@ export const pumpworksRecordSchema=z.object({
  forge:forgeOrderSchema.optional(),
  stamp:finishingOrderSchema.optional(),
  lantern:fieldLanternSchema.optional(),
+ buckler:bucklerSchema.optional(),
  armorCondition:armorConditionSchema.optional(),
  armorFinishes:z.object({padded:z.enum(VEST_FINISHES).optional(),riveted:z.enum(VEST_FINISHES).optional()}).strict().optional(),
  weaponPractice:z.object({rod:practiceMarks.optional(),bow:practiceMarks.optional(),staff:practiceMarks.optional(),blade:practiceMarks.optional()}).strict().optional(),
@@ -53,6 +55,8 @@ export const pumpworksRecordSchema=z.object({
     ||state.fight&&(state.recovering||state.cleared)
     ||state.stamp!==undefined&&(!state.forge||state.forge.phase==='working'||state.stamp.startedAt<state.forge.readyAt)
     ||state.lantern!==undefined&&(state.stamp?.collectedAt==null||state.lantern.startedAt<state.stamp.collectedAt)
+    ||state.buckler!==undefined&&(!state.forge||state.forge.phase==='working'||state.buckler.startedAt<state.forge.readyAt)
+    ||state.buckler?.phase==='equipped'&&(state.bow==='equipped'||state.staff==='equipped')
     ||state.armorCondition?.padded!==undefined&&state.vest==='unissued'
     ||state.armorCondition?.riveted!==undefined&&(!state.forge||state.forge.phase==='working')
     ||state.armorFinishes?.padded==='brass'
@@ -74,7 +78,7 @@ export const pumpworksRecordSchema=z.object({
  }
 });
 export type PumpworksState=z.infer<typeof pumpworksRecordSchema>;
-export type PumpworksAction=TrainingAction|LanternAction|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksAction=TrainingAction|LanternAction|BucklerAction|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -94,10 +98,11 @@ export function pendingForgeWork(state:PumpworksState|null|undefined){
  if(state?.forge?.phase==='working')return {item:'vest' as const,readyAt:state.forge.readyAt};
  if(state?.stamp?.collectedAt===null)return {item:'brass' as const,readyAt:state.stamp.readyAt};
  if(state?.lantern?.phase==='working')return {item:'lantern' as const,readyAt:state.lantern.readyAt};
+ if(state?.buckler?.phase==='working')return {item:'buckler' as const,readyAt:state.buckler.readyAt};
  return null;
 }
 export function fieldMaterialCost(action:unknown){
- return action==='start-lantern'?LANTERN_MATERIALS:armorMaterialCost(action);
+ return action==='start-lantern'?LANTERN_MATERIALS:action==='start-buckler'?BUCKLER_COST:armorMaterialCost(action);
 }
 export function fieldArmor(state:PumpworksState){
  const armor=equippedArmor(state);
@@ -166,10 +171,12 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   }
   case 'borrow-bow':
    if(place!=='locker'||state.rod==='unissued'||state.bow!=='unissued'||state.fight)return refuse('The field bow is on loan from the survey locker.');
-   return accept(wieldWeapon(state,'bow'),'Field bow equipped. Your other weapons are in Bag.');
+   return state.buckler?.phase==='equipped'?accept({bow:'packed'},'Field bow packed. Pack the buckler before equipping it.'):
+    accept(wieldWeapon(state,'bow'),'Field bow equipped. Your other weapons are in Bag.');
   case 'borrow-staff':
    if(place!=='locker'||state.rod==='unissued'||state.staff!=='unissued'||state.fight)return refuse('The breeze staff is on loan from the survey locker.');
-   return accept(wieldWeapon(state,'staff'),'Breeze staff equipped.');
+   return state.buckler?.phase==='equipped'?accept({staff:'packed'},'Breeze staff packed. Pack the buckler before equipping it.'):
+    accept(wieldWeapon(state,'staff'),'Breeze staff equipped.');
   case 'borrow-blade':
    if(!state.reported)return refuse('File your first completed survey to unlock the clearing blade.');
    if(place!=='locker'||state.blade!=='unissued'||state.fight)return refuse('The clearing blade is on loan from the survey locker.');
@@ -198,6 +205,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    return accept({vest,forge:{...state.forge,phase:'equipped'}},'Riveted vest collected and equipped. Smithing rank 1.');
   }
   case 'start-stamp': {
+   if(state.buckler?.phase==='working')return refuse('Collect your current forge work first.');
    if(place!=='forge'||!state.forge||state.forge.phase==='working'||state.fight||now<state.forge.readyAt)
     return refuse('Bring your finished riveted vest to the forge.');
    if(state.stamp)return refuse('Your brass plate already has a forge order.');
@@ -209,6 +217,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
     return refuse('Collect the finished brass plate at the dry-side forge.');
    return accept({stamp:{...state.stamp,collectedAt:now}},'Brass plate finish unlocked. Smithing rank 2.');
   case 'start-lantern': {
+   if(state.buckler?.phase==='working')return refuse('Collect your current forge work first.');
    if(!options.connected||place!=='forge'||state.fight||state.stamp?.collectedAt==null||now<state.stamp.collectedAt)
     return refuse('Finish the brass plate before making a lantern at the field forge.');
    if(state.lantern)return refuse('You already have a lantern order.');
@@ -226,6 +235,30 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    const phase=action==='equip-lantern'?'equipped':'packed';
    if(state.lantern.phase===phase)return refuse('The lantern is already '+phase+'.');
    return accept({lantern:{...state.lantern,phase}},phase==='equipped'?'Inspection lantern clipped on.':'Inspection lantern packed.');
+  }
+  case 'start-buckler': {
+   if(!options.connected||place!=='forge'||state.fight||!state.forge||state.forge.phase==='working')
+    return refuse('Finish a riveted vest at the dry-side forge first.');
+   if(state.buckler)return refuse('Your Wicket Buckler order is already saved.');
+   if(pendingForgeWork(state))return refuse('Collect your current forge work first.');
+   const buckler=startBuckler(now);
+   if(!buckler||now<state.forge.readyAt)return refuse('The forge clock needs to settle.');
+   return accept({buckler},'Wicket Buckler underway. A very small wall in progress.');
+  }
+  case 'collect-buckler': {
+   if(!options.connected||place!=='forge'||state.fight||state.buckler?.phase!=='working'||now<state.buckler.readyAt)
+    return refuse('Collect the finished Wicket Buckler at the forge.');
+   return accept({buckler:{...state.buckler,phase:'packed'}},'Wicket Buckler packed in Bag.');
+  }
+  case 'equip-buckler':
+  case 'pack-buckler': {
+   const buckler=state.buckler;
+   if(!options.connected||state.fight||!buckler||buckler.phase==='working')return refuse('Finish the buckler and leave the encounter first.');
+   if(action==='equip-buckler'){
+    if(state.bow==='equipped'||state.staff==='equipped')return refuse('Pack your two-handed weapon before equipping the buckler.');
+    if(buckler.phase==='packed')return accept({buckler:{...buckler,phase:'equipped'}},'Wicket Buckler equipped offhand.');
+   }else if(buckler.phase==='equipped')return accept({buckler:{...buckler,phase:'packed'}},'Wicket Buckler packed.');
+   return refuse('The buckler is already in that position.');
   }
   case 'equip-riveted':
   case 'pack-riveted': {
@@ -256,13 +289,19 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   case 'equip-bow':
   case 'pack-bow':
    if(state.fight)return refuse('End the encounter before changing gear.');
-   if(action==='equip-bow'&&state.bow==='packed')return accept(wieldWeapon(state,'bow'),'Field bow equipped.');
+   if(action==='equip-bow'&&state.bow==='packed'){
+    if(state.buckler?.phase==='equipped')return refuse('Pack the buckler before equipping a two-handed weapon.');
+    return accept(wieldWeapon(state,'bow'),'Field bow equipped.');
+   }
    if(action==='pack-bow'&&state.bow==='equipped')return accept({bow:'packed'},'Field bow packed.');
    return refuse('Check your current outing gear.');
   case 'equip-staff':
   case 'pack-staff':
    if(state.fight)return refuse('End the encounter before changing gear.');
-   if(action==='equip-staff'&&state.staff==='packed')return accept(wieldWeapon(state,'staff'),'Breeze staff equipped.');
+   if(action==='equip-staff'&&state.staff==='packed'){
+    if(state.buckler?.phase==='equipped')return refuse('Pack the buckler before equipping a two-handed weapon.');
+    return accept(wieldWeapon(state,'staff'),'Breeze staff equipped.');
+   }
    if(action==='pack-staff'&&state.staff==='equipped')return accept({staff:'packed'},'Breeze staff packed.');
    return refuse('Check your current outing gear.');
   case 'equip-blade':

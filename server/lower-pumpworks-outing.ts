@@ -1,3 +1,4 @@
+import {braceCoversCharge,braceWindowMs,BRACE_RECOVERY_MS} from '../src/game/wicket-buckler.ts';
 import {dialProgress,type ObservedFight} from '../src/game/collector-dial.ts';
 import type {CollectorDialStore} from './collector-dial-store.ts';
 import {armorCondition,type ArmorCondition} from '../src/game/armor-condition.ts';
@@ -18,7 +19,7 @@ import {LowerSalvageBlocked,type LowerWorksStore} from './lower-pumpworks-store.
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
-  weapon:FieldWeapon|null; armor:number; marks:number; fightPractice:number; oatcake:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation;
+  weapon:FieldWeapon|null; buckler:boolean; armor:number; marks:number; fightPractice:number; oatcake:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation;
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
   impact:LowerView['impact']; returnTo:Point|null; firstAid?:true; last?:Attempt;
@@ -57,7 +58,7 @@ export class LowerWorksOuting {
     const saved=previous??(room?await this.store.loadOuting(playerId):{progress:await this.store.load(playerId),orchardSnacks:0});
     const outing:Outing={
       progress:saved.progress,orchardSnacks:saved.orchardSnacks,room,at:now,sentAt:-Infinity,
-      weapon,armor:fieldArmor(gear),armorCondition:armor?armorCondition(gear.armorCondition,armor):undefined,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
+      weapon,buckler:gear.buckler?.phase==='equipped',armor:fieldArmor(gear),armorCondition:armor?armorCondition(gear.armorCondition,armor):undefined,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
       fightPractice:0,
       oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
       enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,wardUntil:0,draw:null,drawResult:null,impact:null,returnTo:null,
@@ -210,7 +211,8 @@ export class LowerWorksOuting {
       const warning=enemy.warning!;
       const hit=warningHits(feet,warning,config.radius)&&clearSegment(room,warning.from,feet,LOWER_WORLDS[room]);
       // A brace absorbs a charge. The pressure ring rewards actually leaving its radius.
-      if(hit&&(outing.braceUntil<=now||warning.kind==='pressure')){
+      const guarded=braceCoversCharge(outing.braceAt-BRACE_RECOVERY_MS,outing.braceUntil,enemy.until,warning.kind==='pressure');
+      if(hit&&!guarded){
         const wake={room:LOWER_ROOMS[0],position:START};
         const warded=outing.wardUntil>enemy.until;
         const hit=await this.store.takeDamage(playerId,outing.progress,config.damage,trainingHealth(outing.training),position,wake,warded);
@@ -420,8 +422,8 @@ export class LowerWorksOuting {
     }
     if(input.action==='brace'){
       if(now<outing.braceAt)return finish(false,'Brace is still recovering.');
-      outing.braceUntil=now+1500;outing.braceAt=now+2200;outing.draw=null;
-      return finish(true,'Braced.');
+      outing.braceUntil=now+braceWindowMs(outing.buckler);outing.braceAt=now+BRACE_RECOVERY_MS;outing.draw=null;
+      return finish(true,outing.buckler?'Braced with your Wicket Buckler.':'Braced.');
     }
     const weapon=outing.weapon;
     if(!weapon)return finish(false,'Equip a field weapon at the survey locker before heading down.');

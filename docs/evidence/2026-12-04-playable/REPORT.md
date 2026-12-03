@@ -2,7 +2,7 @@
 
 ## Requested baseline
 
-The complete browser run started from a clean checkout of `653cd25cb3d1ffd3410acf20bf3b44f766fadbd2`. All three configured shards use disposable local PostgreSQL 16 and fictional residents. The earlier native database and restart gate recorded 755 passing checks for this exact revision. Shard 1 passed 117 cases and shard 2 passed 109 cases. Shard 3 is running. It has confirmed one failure in the unchanged Archive case. That case waits for `1/4 chests` after the game correctly renders `1/5 chests` and the earned Archive Waterline Chart. The branch was not changed during the run.
+The complete browser run started from a clean checkout of `653cd25cb3d1ffd3410acf20bf3b44f766fadbd2`. All three configured shards use disposable local PostgreSQL 16 and fictional residents. The earlier native database and restart gate recorded 755 passing checks for this exact revision. Shard 1 passed 117 cases and shard 2 passed 109 cases. Shard 3 is running. It has confirmed two failures from stale chest totals. The unchanged Archive case waits for `1/4 chests` after the game correctly renders `1/5 chests` and the earned Archive Waterline Chart. The dungeon first-aid case waits for `0/4 chests` after the game correctly renders `0/5 chests`. The candidate updates both assertions. The branch was not changed during the run.
 
 ## New work
 
@@ -18,7 +18,7 @@ The complete browser run started from a clean checkout of `653cd25cb3d1ffd3410ac
 | [All ready guarded chests](https://github.com/dadbod87/idle-hands-2/blob/feat/dec04-dungeon-ready-rewards/docs/idle-hands-2/handoffs/2026-12-04-dungeon-reward-routes.md) | `3714fcf0` | Chrome and WebKit confirmed the nearer Archive entry first, retained the Mite route after opening the Archive chest, and checked the chosen map target. The fixture marked only the prior fictional Mite victory. The older check still expected four chests even though the Mite cache had made the correct total five. |
 | [Café cabinet route](https://github.com/dadbod87/idle-hands-2/blob/feat/dec04-cafe-cabinet-route/docs/idle-hands-2/handoffs/2026-12-04-cafe-cabinet-route.md) | `6023b8de` | Passed local Chrome and WebKit. The phone test uses two prior fictional tastings and stored radishes, performs the third tasting, returns to the recipe, advances the disposable browser clock for collection, and shows the cabinet placed and reloaded. |
 | Integrated runtime and database gate | `aa437120` | All eight new runtime changes passed the build, design, plan, pinned skills and whitespace checks. All 757 native domain and database checks and the restart proof passed. |
-| Frozen full browser candidate | `review/dec04-playable-continuation` at `876d244c` | The last changes after `aa437120` are test data and handoff text. Run all three browser shards separately from the requested baseline. |
+| Frozen full browser candidate | `review/dec04-playable-continuation` at `d0753f9e` | The last changes after `aa437120` are test data and handoff text. Run all three browser shards separately from the requested baseline. |
 
 The first Terra 6.1 pass found that the resident stood in front of the guestbook’s small illustration. Its placement moved to the side of the approach point. Desktop shows the recovered wall print. Terra rechecked the shifted book, 320px signing, desktop visitor note, and short enlarged-text owner layout without a blocking issue. The original phone recovery capture shows the resident and stool, with the wall print outside the camera. Emulated layouts are not physical-device acceptance.
 
@@ -28,3 +28,8 @@ Keep the saved previews and databases stopped. Only guarded disposable fixtures 
 ## GitHub Actions cost
 
 No hosted runs or runner minutes were started or consumed by these updates. The latest two prior successful gates, [45232892583](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583) and [45222113854](https://github.com/dadbod87/idle-hands-2/actions/runs/45222113854), took 51:00 and 49:54 of summed job time. Executing the browser cases used 43:58 and 42:49 of those totals. The slowest browser shard changed between the two runs, so there is no stable case for redistributing work yet. Gather per-file duration from the completed local run and keep all three shards and the exact-commit gates. Opening or updating a pull request only after the locally tested batch remains the largest direct saving.
+
+
+## Matched ordinary-town load check
+
+A fresh disposable cluster ran the same short loopback workload on `653cd25` and `876d244c`. Both registered 20 fictional residents, conserved all 140 unique commands, served 1,020 requests through 40 stream connections, and issued exactly 2,140 workload SQL queries. Each recorded zero SQL calls or presence events over ten idle seconds and closed every request and stream. Command p95 was 35.6 ms and 37.6 ms. Snapshot p95 was 16.0 ms and 17.2 ms. The compared source after `876d244c` only changes the first-aid test expectation. These are single loopback samples while browser checks were active on the same host. They do not measure internet latency, rendered browser performance or production capacity.

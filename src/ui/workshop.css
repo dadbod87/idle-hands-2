@@ -148,6 +148,13 @@
 .bench-outing p { font-size: .9rem; }
 .bench-outing .destination { min-height: 44px; width: 100%; margin: 0; }
 
+@media(max-width:380px) {
+ #panel:has(.bench-outing) { width:calc(100vw - 16px); max-width:calc(100vw - 16px); }
+ #panel:has(.bench-outing) .dialog-head { padding:8px 10px; }
+ #panel:has(.bench-outing) .dialog-head h2 { font-size:1rem; overflow-wrap:normal; }
+ #panel:has(.bench-outing) #panel-body { padding:12px; }
+ .bench-outing { padding:12px; }
+}
 @media(max-height:500px) {
  #panel:has(.bench-outing) .dialog-head { padding: 8px 12px; }
  #panel:has(.bench-outing) .dialog-head h2 { font-size: 1.05rem; }

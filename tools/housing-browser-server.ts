@@ -57,9 +57,6 @@ for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='a
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const linn=await app.store.ensurePlayer('linn','Linn');
 linn.workshop.owned.planter=1;
-linn.workshop.carpentry.lessonAt=linn.workshop.observedAt;
-linn.workshop.carpentry.saw.owned=true;
-Object.assign(linn.workshop.carpentry.pine,{available:3,carried:3,gathered:3});
 const garden=linn.workshop.garden;
 garden.planted=1;
 garden.seeds.marigold=0;

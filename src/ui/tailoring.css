@@ -74,7 +74,7 @@
 }
 
 @media(max-width:380px){
- .gloves-order > strong { grid-area:1/1/2/-1; }
+ .gloves-order > strong { grid-area:1/1/2/-1; font-size:.85rem; }
  .gloves-order > img { grid-area:2/1; }
  .gloves-order > p { grid-area:2/2; }
  .bag-slots[aria-label=Equipment] [data-copperwork-gloves-bag] { grid-template-columns:52px minmax(0,1fr); }

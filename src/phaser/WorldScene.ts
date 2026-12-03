@@ -1,3 +1,4 @@
+import {clockHands,TIMEKEEPER_ID} from '../game/workshop-timekeeper.ts';
 import {trousersLayerKey,trousersSheet,validTrousersDye,type TrousersDye} from '../game/work-trousers.ts';
 import {shirtLayerKey,shirtSheet,validMarketShirtDye,type MarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_SHEET} from '../game/mosswalk-boots.ts';
@@ -537,6 +538,9 @@ export class WorldScene extends Phaser.Scene {
     resource:ResourceId;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;marker:Phaser.GameObjects.Graphics;
   }>=[];
   private decorationViews:Phaser.GameObjects.Image[]=[];
+  private timekeepers:Array<{
+    body:Phaser.GameObjects.Image;hands:Phaser.GameObjects.Graphics;minute:number|null;
+  }>=[];
   private furnitureOccluders: { image: Phaser.GameObjects.Image; bounds: Phaser.Geom.Rectangle }[]=[];
   private decorationKey='';
   private decorationsDirty=true;
@@ -553,6 +557,8 @@ export class WorldScene extends Phaser.Scene {
         this.decorationKey=key;
         for(const view of this.decorationViews)view.destroy();
         this.decorationViews=[];
+        for(const {hands} of this.timekeepers)hands.destroy();
+        this.timekeepers=[];
         this.furnitureOccluders=[];
         for(const slot of home?homeSlots(this.homeLevel):PLACEMENT_SLOTS){
           const prop=placements[slot.id];
@@ -562,6 +568,10 @@ export class WorldScene extends Phaser.Scene {
           const view=this.add.image(px,py,prop==='letterbox'?'letterbox-'+motif+'-closed':meta.world)
             .setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(prop==='rug'?-2:py);
           this.decorationViews.push(view);
+          if(prop===TIMEKEEPER_ID){
+            const hands=this.add.graphics().setPosition(px,py-meta.foot.y+32).setDepth(py+.12);
+            this.timekeepers.push({body:view,hands,minute:null});
+          }
           if(prop!=='rug')this.furnitureOccluders.push({image:view,bounds:view.getBounds()});
         }
       }
@@ -572,6 +582,18 @@ export class WorldScene extends Phaser.Scene {
       const behind=y<image.y&&y>bounds.top;
       const alpha=across&&behind ? 0.5 : 1;
       if(image.alpha!==alpha)image.setAlpha(alpha);
+    }
+    if(this.timekeepers.length){
+      const minute=Math.floor((this.sky?.minuteOfDay()??0)/5)*5;
+      for(const face of this.timekeepers){
+        if(face.hands.alpha!==face.body.alpha)face.hands.setAlpha(face.body.alpha);
+        if(face.minute===minute)continue;
+        face.minute=minute;
+        const {hour,minute:long}=clockHands(minute);
+        face.hands.clear().lineStyle(2.5,0x374139,1).lineBetween(0,0,hour.x,hour.y);
+        face.hands.lineStyle(1.7,0x704c32,1).lineBetween(0,0,long.x,long.y);
+        face.hands.fillStyle(0x374139,1).fillCircle(0,0,1.8);
+      }
     }
   }
   private facing: Facing = 'south';
@@ -1283,6 +1305,7 @@ export class WorldScene extends Phaser.Scene {
     this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.pikePracticeBand=undefined;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
+    this.timekeepers=[];
     this.furnitureOccluders=[];
     this.decorationsDirty=true;
     this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.speechLabels.clear();
@@ -1910,6 +1933,7 @@ export class WorldScene extends Phaser.Scene {
     pikePracticeBand:this.pikePracticeBand?.visible===true,
     wornWaterlinePins:{own:this.localPin?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pin?.visible?[id]:[])},
     wornStormglass:{own:this.localStormglass?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.stormglass?.visible?[id]:[])},
+    timekeepers:this.timekeepers.map(({hands,minute})=>({x:hands.x,y:hands.y,minute})),
     wornRepeaters:{own:this.localRepeater?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.repeater?.visible?[id]:[])},
     wornPikes:{own:this.localPike?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pike?.visible?[id]:[])},
     wornMauls:{own:this.localMaul?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.maul?.visible?[id]:[])},

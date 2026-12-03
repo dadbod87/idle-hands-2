@@ -3003,6 +3003,16 @@
       "modifications": "Original arched blossoming trellis fitted to the yard; simplified silhouette drawn for the Bag."
     },
     {
+      "id": "home-workshop-timekeeper-world",
+      "path": "public/art/homes/home-workshop-timekeeper-world.svg",
+      "sha256": "9e4efb9826ac5a2d1bcaa834fe49043e2d4f043c9ad0dac1673486dfb6325a52",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-workshop-timekeeper-world.svg",
+      "date": "2026-12-02",
+      "modifications": "Original illustrated wooden cabinet clock and brass dial for the shared town."
+    },
+    {
       "id": "home-apothecary-cabinet-world",
       "path": "public/art/homes/home-apothecary-cabinet-world.svg",
       "sha256": "b4def9486b8e8f9a0621316907340eba73856b5c0a474f53138cc70db76aad63",
@@ -3011,6 +3021,16 @@
       "source": "tools/furnishing-study/art/cabinet.svg at 2fe8b4a",
       "date": "2026-12-02",
       "modifications": "Original painted bottle cabinet fitted to the room and Bag apertures."
+    },
+    {
+      "id": "home-workshop-timekeeper-icon",
+      "path": "public/art/homes/home-workshop-timekeeper-icon.svg",
+      "sha256": "f91914f3a8605329d56df94f63bcceb6ccfbaaaa537dbf04766adba309958192",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-workshop-timekeeper-icon.svg",
+      "date": "2026-12-02",
+      "modifications": "Original illustrated wooden cabinet clock and brass dial for the shared town."
     },
     {
       "id": "home-apothecary-cabinet-icon",

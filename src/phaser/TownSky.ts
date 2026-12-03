@@ -86,5 +86,6 @@ export class TownSky {
   this.alignRain();
   if(!wasEnabled)this.rain.style.visibility='visible';
  }
+ minuteOfDay(){return this.state.minute;}
  snapshot(){return {...this.state,tint:{...this.state.tint},effectiveAlpha:this.effectiveAlpha,fixture:this.fixture,interior:this.interior,precipitation:{enabled:this.enabled,offset:this.offset}};}
 }

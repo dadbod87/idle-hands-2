@@ -510,8 +510,18 @@
       "kind": "original-svg"
     },
     {
+      "id": "home-workshop-timekeeper-icon",
+      "path": "art/homes/home-workshop-timekeeper-icon.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "home-apothecary-cabinet-icon",
       "path": "art/homes/home-apothecary-cabinet-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "home-workshop-timekeeper-world",
+      "path": "art/homes/home-workshop-timekeeper-world.svg",
       "kind": "original-svg"
     },
     {

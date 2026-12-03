@@ -275,3 +275,58 @@ test('the café cabinet recipe names its unlock and appears in the furnished roo
   }finally{await context.close();}
  }
 });
+
+test('a crafted workshop clock keeps town time and survives a reload',async({browser},info)=>{
+ const {applyWorkshop,createWorkshop}=await import('../src/game/live-workshop.ts');
+ const {TIMEKEEPER_ID,TIMEKEEPER_RECIPE}=await import('../src/game/workshop-timekeeper.ts');
+ const now=Date.now();
+ let save=createWorkshop(now-10000);
+ save.inventory={scrap:5,timber:5,supplies:5};
+ for(const [id,at,command] of [
+  ['first-clock-start',now-8000,{kind:'craft',recipe:'planter'}],
+  ['first-clock-collect',now-1000,{kind:'claim'}],
+  ['first-clock-place',now-500,{kind:'place',prop:'planter',slot:'north-west'}],
+ ] as const){
+  const result=applyWorkshop(save,{...command,id,expectedRevision:save.revision},at);
+  expect(result.ok,result.message).toBe(true);
+  save=result.state;
+ }
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ try{
+  const page=await context.newPage(),control=(name:string)=>page.getByRole('button',{name,exact:true});
+  const clockReading=()=>page.evaluate(()=>{
+   const {visual,climate}=(window as any).__pilot.metrics();
+   return {count:visual.timekeepers.length,drawn:visual.timekeepers[0]?.minute??null,
+    minute:climate?.minute===undefined?null:Math.floor(climate.minute/5)*5};
+  });
+  await page.addInitScript(workshop=>{
+   if(localStorage.getItem('ih2:workshop:v2'))return;
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(workshop));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));
+  },save);
+  await page.clock.setFixedTime(now);
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  await control('Inspect Work bench').tap();
+  await expect(page.locator('[data-recipe-card='+TIMEKEEPER_ID+']')).toContainText('40m real time');
+  await control('Make Department Timekeeper').tap();
+  await expect(control('Collect finished work')).toBeDisabled();
+  await page.clock.setFixedTime(now+TIMEKEEPER_RECIPE.durationMs+1000);
+  await expect(control('Collect finished work')).toBeEnabled();
+  await control('Collect finished work').tap();
+  await page.locator('[data-bench-bag]').tap();
+  await expect(control('Inspect Department Timekeeper')).toBeInViewport();
+  await control('Arrange furniture').tap();
+  await page.getByRole('combobox',{name:'Furniture to place'}).selectOption(TIMEKEEPER_ID);
+  await page.locator('[data-slot=north-middle]').tap();
+  await control('Place here').tap();
+  await expect.poll(async()=>(await state(page)).placements['north-middle']).toBe(TIMEKEEPER_ID);
+  await control('Close panel').tap();
+  await expect.poll(async()=>{const reading=await clockReading();return reading.count===1&&reading.drawn===reading.minute}).toBe(true);
+  const day=await clockReading();
+  await page.screenshot({path:info.outputPath('phone-department-timekeeper.png')});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/?sky-study=1&phase=night&weather=clear');
+  await expect.poll(async()=>{const reading=await clockReading();return reading.count===1&&reading.drawn===reading.minute&&reading.drawn!==day.drawn}).toBe(true);
+  await page.screenshot({path:info.outputPath('desktop-department-timekeeper.png')});
+ }finally{await context.close();}
+});

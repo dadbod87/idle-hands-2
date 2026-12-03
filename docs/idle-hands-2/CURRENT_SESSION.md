@@ -1,6 +1,6 @@
 # December 2 — expanded first item collection
 
-The latest expanded branch is `feat/earned-brass-visor` at `579c79b`. The combined review branch added the 50-item roster and the compact two-hand choice. Downstream work adds the café-unlocked Apothecary Cabinet and the expedition-earned Brass Visor. Follow the [evidence report](../evidence/2026-12-02-item-collection/REPORT.md) for the exact local gate status. Continue with the fit and full local browser checks from the latest clean branch. Keep the older PR order and protected services. The material trial and the monster-to-craft clue are candidates for later work.
+The latest expanded branch is `fix/collection-asset-registration` at `0ab0d5e`. This registers the item art needed by the housing check. Build on it after the focused housing and Gear rechecks. The combined review branch added the 50-item roster and the compact two-hand choice. Downstream work adds the café-unlocked Apothecary Cabinet and the expedition-earned Brass Visor. Follow the [evidence report](../evidence/2026-12-02-item-collection/REPORT.md) for the exact local gate status. Continue with the fit and full local browser checks from the latest clean branch. Keep the older PR order and protected services. The material trial and the monster-to-craft clue are candidates for later work.
 
 # December 2 — first equipment collection
 

@@ -615,7 +615,7 @@ test('The Market shirt goes from a ready sewing order to a saved visible layer',
   await own('Collect Market shirt').tap();
   await expect(own('Market shirt · Open in Gear')).toBeVisible();
   await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
-  await owner.getByLabel('Shirt color', {exact:true}).selectOption('moss');
+  await owner.getByRole('combobox',{name:'Shirt color',exact:true}).selectOption('moss');
   await expect(owner.getByText('Moss · Preview')).toBeVisible();
   const personal=()=>owner.evaluate(()=>(window as any).__pilot.town().tailoring.shirt);
   expect((await personal()).dye).toBeUndefined();

@@ -1,3 +1,7 @@
+# December 3–4 — browser gate and playable continuation
+
+Start with the [overnight evidence report](../evidence/2026-12-04-playable/REPORT.md). It distinguishes the exact `653cd25` browser run from the housing and trellis review on `review/dec04-playable-continuation`. Keep saved previews and databases stopped and preserve the zero-paid Actions policy.
+
 # December 3 afternoon — playability and read-only town review
 
 Use the [December 3 evidence report](../evidence/2026-12-03-playable/REPORT.md) to choose the source. The complete earlier local neighborhood baseline is `review/dec03-playable-neighborhood` at `ed5ef145`. The latest home, Bag and scenery review is `perf/dec03-room-scoped-town-art` at `cf2e3fa`. The separate `perf/dec03-read-only-town-snapshot` at `653cd25` passes 755 domain and PostgreSQL checks and a disposable database restart. It preserves the existing atomic project opening at the deadline.

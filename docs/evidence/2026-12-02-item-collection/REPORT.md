@@ -25,7 +25,7 @@
 | Gatekeeper’s Maul | `736b214` | 710 domain and database cases and isolated restart. Both forged items crossed real material/deadline/save boundaries. |
 | Two-hand confirmation and bench Bag layout | `8ab248e` | Focused logic and Chrome/WebKit bench at enlarged phone text. |
 | Visible ready Archive action | `ef0d3e4` | Moves the ready chest action above secondary Journal controls. The original narrow regression case is queued on the integrated build. |
-| First item collection, including Mosswalk Boots | `cca10f6` | Boots are earned by two different woodland repairs. The integrated owner/visitor dial case passed. Broader Gear and browser acceptance is in progress. |
+| First item collection, including Mosswalk Boots | `cca10f6` | Boots are earned by two different woodland repairs. Seven native Gear cases passed, plus one each for the Archive, drop recovery and public display. The exact full browser suite is in progress. |
 | First-arc roster | `f597086` | Spells out 50 choices by family and source, with 30 references to earlier practice routes, 6 integration candidates, and 14 studies. |
 
 ## What a player can review
@@ -61,6 +61,10 @@ The [integrated practice candidate](https://github.com/dadbod87/idle-hands-2/tre
 [Training drill](field-drill-desktop.png) · [Armor and footwear silhouettes](wardrobe-study-desktop.png)
 
 [Original cape on four figures](cape-layers-desktop.png) · [Blue Enamel Dial at phone size](dial-art-phone.png) · [Phone loadout fitting](field-kit-phone.png) · [Cottage furnishings](furnishing-study-desktop.png)
+
+[Desktop layered cape, vest and coat](desktop-nearby-rain-cape.png) · [Maul and combat stats on a phone](phone-gatekeepers-maul.png) · [Mosswalk Boots on desktop](desktop-mosswalk-boots.png) · [Mosswalk Boots on a phone](phone-mosswalk-boots.png)
+
+The shared desktop and phone-size captures used a disposable local database with seeded resident gear and quest histories. The interactions saved through the usual game UI. Terra found that the enlarged phone confirmation divided weapon stat labels inside words and required scrolling to read the start of the consequence. The focused layout follow-up uses a compact choice and puts weapon stats in one column when the text needs the space. Browser verification of that follow-up is queued separately.
 
 ## Evidence boundaries
 

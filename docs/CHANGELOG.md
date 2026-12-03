@@ -1,6 +1,6 @@
 # December 3 — life on Founders’ Pond
 
-A red-billed moorhen swims along the reeds at Founders’ Pond. It stays still with reduced motion.
+A red-billed moorhen swims along the reeds at Founders’ Pond. It stays still with reduced motion. The shared workbench also suggests a nearby outing while a long job runs.
 
 # December 3 — shared Riverwalk notebooks
 

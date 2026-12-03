@@ -677,7 +677,8 @@ export class WorkshopUI {
   const claim=b.querySelector<HTMLButtonElement>('[data-claim]'),claimFocused=document.activeElement===claim;
   if(workCard){if(this.state.job){workCard.dataset.seen='1';workCard.dataset.recipe=this.state.job.recipe;workCard.dataset.output=recipeView(this.state,this.state.job.recipe).name;workCard.dataset.beforeCrafted=String(this.state.stats.crafted);workCard.dataset.collected='0';}else if(this.state.stats.crafted>Number(workCard.dataset.beforeCrafted??Infinity))workCard.dataset.collected='1';workCard.hidden=workCard.dataset.seen!=='1';workCard.dataset.phase=work.phase;const collected=work.phase==='idle'&&workCard.dataset.collected==='1';workCard.querySelector('[data-bench-title]')!.textContent=collected?'1 '+workCard.dataset.output:work.title;workCard.querySelector('[data-bench-work-detail]')!.textContent=!this.remote&&!this.saved?'Local save failed. Keep this tab open; reloading will lose this work.':collected?(workCard.dataset.recipe==='bridge-kit'?'Collected. Open your bag to inspect the kit.':'Collected. Open your bag to inspect or place it.'):work.detail;const bag=workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!;bag.hidden=work.phase!=='idle';if(claim)claim.hidden=work.phase==='idle';}
   const outing=b.querySelector<HTMLElement>('[data-bench-outing]');
-  if(outing?.hidden&&!pending&&this.confirmedBenchJob()&&this.saved&&work.phase==='running'&&work.readyAt-now>=3600_000){
+  const savedJob=this.confirmedBenchJob();
+  if(outing?.hidden&&!pending&&savedJob&&(this.remote||this.saved)&&work.phase==='running'&&work.readyAt-now>=3600_000){
    const study=SURVEY_IDS.find(id=>!this.state.sketches.includes(id));
    const garden=this.state.garden;
    const walkToStudy=this.host.walkToStudy,walkToAllotment=this.host.walkToAllotment;

@@ -102,7 +102,7 @@ await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_
  {startedAt:edgingReady,readyAt:edgingReady+RAIN_CAPE_MS,collectedAt:null,dye:'storm',wear:false},
 ]);
 await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
- capeTailor.id,{...freshPumpworks(),revision:1,vest:'equipped'},
+ capeTailor.id,{...freshPumpworks(),revision:1,rod:'packed',vest:'equipped',satchel:'carried'},
 ]);
 const gallery=await app.store.ensurePlayer(galleryOwner.id,galleryOwner.name);
 await app.store.ensurePlayer(galleryVisitor.id,galleryVisitor.name);

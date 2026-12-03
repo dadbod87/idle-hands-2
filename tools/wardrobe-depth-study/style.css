@@ -1,0 +1,30 @@
+:root{background:#dacdb8;color:#313b33;font-family:Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;padding:12px}
+main{max-width:56rem;margin:auto;border:2px solid #39483d;border-radius:7px;background:#f6eedb}
+header{padding:14px 18px;background:#374840;color:#fff2d8}
+header p,h1,h2,p{margin:0}
+h1{font-size:1.5rem}
+h2{font-size:1.14rem}
+.fitting{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;padding:14px}
+figure{margin:0;display:grid;justify-items:center;align-content:start;padding:8px;background:#e8ddbf;border:1px solid #807a5d}
+.portrait{position:relative;overflow:hidden;width:128px;height:160px;margin-bottom:6px;background:radial-gradient(ellipse at 50% 65%,#d4d7b8 0,#e8ddbf 68%)}
+.portrait img{width:128px;height:160px;position:absolute;left:0;top:0}
+.portrait img.base{width:3584px;max-width:none}
+figcaption{font-size:.9rem;line-height:1.3;text-align:center}
+#options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+button{border:1px solid #776b52;border-radius:5px;font:inherit;color:inherit;text-align:left;padding:.25em .5em;background:#fff5e2;cursor:pointer;min-height:44px;overflow-wrap:anywhere}
+button[aria-pressed=true]{border:2px solid #50694f;background:#dbe6cd}
+button:focus-visible{outline:3px solid #9b4b34;outline-offset:2px}
+button .item-art{display:block;width:55px;height:55px;margin:auto}
+button strong,button small{display:block}
+button small{font-size:.78em;margin:3px 0}
+[data-quality=rare]{color:#573c63}[data-quality=uncommon]{color:#405e46}
+#detail{line-height:1.3}
+@media(max-width:620px){.fitting{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:410px){
+ body{padding:4px}.fitting{padding:8px;gap:8px}header{padding:9px}h1{font-size:1.22rem}
+ #options{grid-template-columns:minmax(0,1fr)}button{display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto;gap:0 .3em}
+ button .item-art{width:42px;height:49px;grid-row:1/3}
+ button strong{font-size:.89em;overflow-wrap:normal}
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="80" viewBox="0 0 64 80">
+<title>Brass Visor</title>
+<path d="M17 24V16Q18 5 31 3q12 0 16 13l-1 9l-5 7h-5l1-11H27l1 11h-5Z" fill="#aa8047" stroke="#454438" stroke-width="1.7" stroke-linejoin="round"/>
+<path d="M17 20q14-9 29 0v5q-15-4-29 0Z" fill="#d2aa63" stroke="#594d39" stroke-width="1.3"/>
+<path d="M32 5q-4 4-4 13h8q0-7-4-11Z" fill="#edcc85"/>
+<path d="M19 27h5m16 0h4" stroke="#f8db94" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="80" viewBox="0 0 64 80">
+<title>Hedgehide Jerkin</title>
+<path d="M24 33q8 5 16 0l5 6-3 17H22l-3-17Z" fill="#836146" stroke="#3d3c34" stroke-width="1.65" stroke-linejoin="round"/>
+<path d="M24 34q7 6 15 0l-4 8h-6Z" fill="#a98a5d"/>
+<path d="M25 38v17m14-17v17" stroke="#b79365" stroke-width="1.2"/>
+<path d="m30 42 5 3-5 3 5 3" stroke="#ebd09a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<path d="M22 51h20v3H22Z" fill="#4e503e"/>
+<path d="M30 50h5v5h-5Z" fill="#d1ab6c" stroke="#4d4a36" stroke-width="1"/>
+</svg>

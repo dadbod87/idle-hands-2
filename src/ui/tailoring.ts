@@ -190,7 +190,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
     if(job)work.append(card);else work.prepend(card);
    }
    if(!fromBag&&stage==='dye'&&!(ready&&job?.kind==='work-trousers')){
-    const card=document.createElement('div');card.className='sewing-hanging';
+    const card=document.createElement('div');card.className='sewing-hanging work-trousers-order';
     const icon=document.createElement('img');icon.src=trousersIcon('slate');icon.alt='';
     const name=document.createElement('strong');name.textContent=TROUSERS_NAME;
     const note=document.createElement('p');

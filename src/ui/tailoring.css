@@ -44,10 +44,10 @@
 }
 .sewing-hanging img { grid-row:span 2; width:100%; }
 .sewing-hanging > button, .sewing-hanging > .sewing-controls, .sewing-hanging > .item-origin { grid-column:1/-1; }
-.market-shirt-order > .coat-color { grid-column:1/-1; min-width:0; }
-.market-shirt-order :is(button,strong,p) { min-width:0; overflow-wrap:anywhere; }
+:is(.market-shirt-order,.work-trousers-order) > .coat-color { grid-column:1/-1; min-width:0; }
+:is(.market-shirt-order,.work-trousers-order) :is(button,strong,p) { min-width:0; overflow-wrap:anywhere; }
 @media(max-width:380px){
- .market-shirt-order { grid-template-columns:44px minmax(0,1fr); gap:8px; padding:10px; }
+ :is(.market-shirt-order,.work-trousers-order) { grid-template-columns:44px minmax(0,1fr); gap:8px; padding:10px; }
 }
 
 

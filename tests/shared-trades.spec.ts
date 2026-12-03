@@ -793,6 +793,11 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   await owner.getByRole('combobox',{name:'Trouser color',exact:true}).selectOption('brick');
   await expect(sewing).toContainText('Brick · Preview');
   await expect(own('Save trouser color')).toBeInViewport();
+  expect(await owner.locator('.work-trousers-order > strong').evaluate(label=>{
+   const box=label.parentElement!.getBoundingClientRect(),text=document.createRange();
+   text.selectNodeContents(label);
+   return [...text.getClientRects()].every(glyph=>glyph.left>=box.left&&glyph.right<=box.right);
+  })).toBe(true);
   expect((await town()).tailoring.trousers.dye).toBe('slate');
   await owner.screenshot({path:info.outputPath('phone-work-trousers-dye.png')});
   await own('Save trouser color').tap();
@@ -891,6 +896,11 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
   const equip=own('Equip sluicekeeper’s plate');
   await expect(equip).toBeFocused();
   await expect(equip).toBeInViewport();
+  expect(await equip.evaluate(button=>{
+   const box=button.getBoundingClientRect(),text=document.createRange();
+   text.selectNodeContents(button);
+   return [...text.getClientRects()].every(glyph=>glyph.left>=box.left&&glyph.right<=box.right);
+  })).toBe(true);
   await owner.screenshot({path:info.outputPath('phone-plate-gear.png')});
   await equip.tap();
   await expect(owner.locator('[data-bag-gear-slot=armor]')).toContainText('Sluicekeeper’s Plate');

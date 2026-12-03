@@ -7,3 +7,5 @@ The official [Ultima Online tailoring catalogue](https://uo.com/wiki/ultima-onli
 Acceptance pending. Verify payment and deadline on disposable PostgreSQL, then collect and wear from the actual interface with a second fictional resident inspecting the outfit. Test 320px phone and desktop, older rows, unchanged bench, and packing without clearing the color. Keep saved previews and databases stopped. Preserve the existing hosted review order.
 
 The native work-bench fixture starts its ordinary job through the existing command at a valid saved time. The real town reader correctly rejects an earlier fixture whose job started after its save timestamp. Production validation stays in place.
+
+Terra’s 320-pixel phone review caught clipped text at 200%. The trousers fitting uses the same wrapping width as the Market shirt. Gear actions wrap full item names, and the focused control stays visible after resizing the pane. The native reviews check the text bounds as well as the action itself.

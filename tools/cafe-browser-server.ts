@@ -44,9 +44,10 @@ const bootsOwner={id:'mosswalk-briar',name:'Briar'};
 const bootsPeer={id:'mosswalk-pip',name:'Pipwatch'};
 const visorOwner={id:'visor-vellum',name:'Vellum'};
 const visorPeer={id:'visor-lark',name:'Lark'};
+const packedGearResident={id:'gear-closet',name:'Closet'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,maulOwner,maulPeer,bootsOwner,bootsPeer,visorOwner,visorPeer,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,maulOwner,maulPeer,bootsOwner,bootsPeer,visorOwner,visorPeer,packedGearResident,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);
@@ -195,6 +196,19 @@ for(const [resident,x] of [[visorOwner,20],[visorPeer,21]] as const){
 await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) values($1,$2)',[
  visorOwner.id,{...freshLowerProgress(),revision:2,collectorCleared:true,collectorClaim:randomUUID(),
   crawlerCleared:true,archiveClaim:randomUUID()},
+]);
+await app.store.ensurePlayer(packedGearResident.id,packedGearResident.name);
+await app.store.savePosition(packedGearResident.id,{room:'square',position:{x:22,y:24}});
+await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) values($1,$2)',[
+ packedGearResident.id,{...freshLowerProgress(),revision:2,collectorCleared:true,collectorClaim:randomUUID(),
+  crawlerCleared:true,archiveClaim:randomUUID()},
+]);
+await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+ packedGearResident.id,{...freshPumpworks(),revision:1,rod:'equipped',bow:'packed',staff:'packed',blade:'packed',maul:'packed',
+  vest:'equipped',satchel:'carried',reported:true,cleared:true,
+  forge:{startedAt:maulStarted-BUCKLER_ORDER_MS-FORGE_ORDER_MS,readyAt:maulStarted-BUCKLER_ORDER_MS,phase:'packed'},
+  buckler:{startedAt:maulStarted-BUCKLER_ORDER_MS,readyAt:maulStarted,phase:'packed'},
+  maulOrder:{startedAt:maulStarted,readyAt:maulStarted+MAUL_ORDER_MS}},
 ]);
 const mender=await app.store.ensurePlayer(forgeResident.id,forgeResident.name);
 mender.workshop.inventory.scrap=2;

@@ -83,7 +83,7 @@ import {townDistrict} from './game/town-expansion.ts';
 import {CafeUI} from './ui/cafe.ts';
 import{addressForPlot,plotAtAddress,frontForPlot,exitForHome,HOME_SITE_PREFIX}from'./game/neighborhood.ts';
 import {renderPlaces} from './ui/places.ts';
-import {lowerPumpworksJournal,readyGuardedChest} from './ui/lower-pumpworks-journal.ts';
+import {lowerPumpworksJournal,readyGuardedChests} from './ui/lower-pumpworks-journal.ts';
 import {freshBridgeOpening} from './game/bridge-ceremony.ts';
 import {mountBrowserResident} from './ui/browser-resident.ts';
 import {OrchardUI} from './ui/orchard.ts';
@@ -1119,9 +1119,10 @@ const workshop=new WorkshopUI({benchAccess:town?{
   const inside=isLowerRoom(session.room);
   const report=lowerPumpworksJournal({
    progress:town.depthsView?.progress??null,load:()=>town.loadDepths(),room:session.room,
+   position:{...session.position},stops:session.stops,
    focusReward:stop=>{
     const progress=town.depthsView?.room===session.room?town.depthsView.progress:null;
-    showPlaces(readyGuardedChest(session.room,progress)?.stop===stop?stop:undefined);
+    showPlaces(readyGuardedChests(session.room,progress).some(chest=>chest.stop===stop)?stop:undefined);
    },
    returnLabel:inside?'Open route card':'Walk to the lower hatch',
    go:()=>{

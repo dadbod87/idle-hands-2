@@ -62,3 +62,27 @@ test('repeater fires three short shots and needs a safe reload while moving',()=
  assert.equal(hit.bolts,0);
  assert.match(hit.note,/Hit while reloading/);
 });
+
+test('Breeze Ward applies to either hit once while Ground is stronger but only stops pressure',()=>{
+ const groundTooSoon=actInDrill(startDrill('stormglass'),'ward',850);
+ assert.equal(advanceDrill(groundTooSoon,2100).hp,4);
+ const braced=actInDrill(startDrill('stormglass'),'brace',1300);
+ const second=advanceDrill(braced,4400);
+ assert.equal(second.phase,'pressure');
+ assert.equal(second.hp,6);
+ const grounded=actInDrill(second,'ward',4500);
+ assert.equal(grounded.mana,0);
+ assert.strictEqual(actInDrill(grounded,'ward',4500).wardUntil,grounded.wardUntil);
+ assert.equal(advanceDrill(grounded,5450).hp,6);
+ assert.equal(advanceDrill(grounded,5450).wardUntil,0);
+ const early=actInDrill(advanceDrill(braced,4100),'ward',4100);
+ assert.equal(advanceDrill(early,5450).hp,4);
+
+ const warded=actInDrill(startDrill('breeze'),'ward',400);
+ const charge=advanceDrill(warded,2100);
+ assert.equal(charge.hp,5);
+ assert.equal(charge.wardUntil,0);
+ const pressure=advanceDrill(actInDrill(charge,'ward',4300),5450);
+ assert.equal(pressure.hp,4);
+ assert.equal(pressure.mana,0);
+});

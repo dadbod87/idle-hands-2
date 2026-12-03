@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="74" height="60" viewBox="0 0 74 60">
+ <title>Stormglass Caster</title>
+ <g stroke="#334640" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+  <path d="m15 52 33-44 5 3-33 44z" fill="#916b57"/>
+  <path d="m44 12 4-8 7 7 5 12-12-2-6-5z" fill="#a9c9be"/>
+  <path d="m48 4 3 10 9 9-12-2 3-7z" fill="#d4e4c5"/>
+  <path d="m42 21 8 5-4 6-8-5zM27 40l6 4-4 6-6-4z" fill="#c7a469"/>
+  <path d="m47 25-4 6m-14 9-4 7" stroke="#785843" stroke-width="1.1"/>
+  <path d="M63 31v8m-4-4h8M34 9v6m-3-3h6" stroke="#647d6e" stroke-width="1.5"/>
+ </g>
+</svg>

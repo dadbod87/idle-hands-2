@@ -1,19 +1,19 @@
-import {actInDrill,advanceDrill,DRILL_KITS,DRILL_RADII,REPEATER,moveDrill,startDrill,type DrillKit,type DrillState} from '../../src/design/field-kit-drill.ts';
+import {actInDrill,advanceDrill,DRILL_KITS,DRILL_MANA,DRILL_RADII,DRILL_WARDS,REPEATER,moveDrill,startDrill,type DrillKit,type DrillState} from '../../src/design/field-kit-drill.ts';
 
 const get=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const yard=document.querySelector<HTMLElement>('.yard')!;
 const kits=get('kits'),restart=get<HTMLButtonElement>('restart');
 const controls={close:get<HTMLButtonElement>('close'),away:get<HTMLButtonElement>('away'),
- strike:get<HTMLButtonElement>('strike'),brace:get<HTMLButtonElement>('brace'),reload:get<HTMLButtonElement>('reload')};
+ strike:get<HTMLButtonElement>('strike'),brace:get<HTMLButtonElement>('brace'),ward:get<HTMLButtonElement>('ward'),reload:get<HTMLButtonElement>('reload')};
 const fighter=get('fighter'),danger=get('danger'),tell=get('tell'),target=get('enemy') as HTMLMeterElement,health=get('health') as HTMLMeterElement;
-const result=get('result'),score=get('score'),reach=get('reach'),bolts=get('bolts');
+const result=get('result'),score=get('score'),reach=get('reach'),bolts=get('bolts'),mana=get('mana');
 const kitButtons=new Map<DrillKit,HTMLButtonElement>(),steering=new Set<string>();
 let kit:DrillKit='guard',state:DrillState=startDrill(kit),active=false,last=0,origin=0;
 
 for(const name of Object.keys(DRILL_KITS) as DrillKit[]){
  const control=document.createElement('button');control.type='button';control.textContent=DRILL_KITS[name].name;
- if(name==='repeater'){
-  const art=document.createElement('img');art.src='./repeater.svg';art.alt='';art.className='drill-kit-art';control.prepend(art);
+ if(name==='repeater'||name==='stormglass'){
+  const art=document.createElement('img');art.src='./'+name+'.svg';art.alt='';art.className='drill-kit-art';control.prepend(art);
  }
  control.onclick=()=>{kit=name;active=false;state=startDrill(kit);steering.clear();render();};
  kitButtons.set(name,control);kits.append(control);
@@ -27,6 +27,16 @@ function render(){
  const done=!state.hp||!state.enemy;
  restart.textContent=active&&!done?'Restart drill':'Start drill';
  for(const control of [controls.close,controls.away,controls.strike,controls.brace])control.disabled=!active||done;
+ const ward=DRILL_WARDS[kit],wardReady=!!ward&&state.wardUntil>state.at;
+ controls.ward.hidden=mana.hidden=!ward;
+ controls.ward.disabled=!active||done||!ward||wardReady||state.mana<ward.cost;
+ if(ward){
+  if(controls.ward.textContent!==ward.name)controls.ward.textContent=ward.name;
+  controls.ward.title=ward.pressureOnly?'Spend 2 Mana just before a pressure ring.':'Spend 1 Mana to soften the next hit.';
+  const status=state.mana+' / '+DRILL_MANA+' Mana'+(wardReady?' · '+ward.name+' ready':'');
+  if(mana.textContent!==status)mana.textContent=status;
+ }
+ fighter.toggleAttribute('data-warded',active&&!done&&wardReady);
  controls.reload.hidden=bolts.hidden=kit!=='repeater';
  controls.reload.disabled=!active||done||!!state.reloadAt||state.bolts===REPEATER.bolts;
  const reloadLabel=state.reloadAt?'Reloading…':'Reload';
@@ -60,7 +70,7 @@ function render(){
  const tally=[count(state.blocks,'block'),count(state.dodges,'dodge'),count(state.counters,'counter')].join(' · ');
  if(score.textContent!==tally)score.textContent=tally;
 }
-function act(action:'strike'|'brace'|'reload'){
+function act(action:'strike'|'brace'|'reload'|'ward'){
  if(!active)return;
  state=actInDrill(state,action,elapsed());render();
 }
@@ -70,6 +80,7 @@ restart.onclick=()=>{
 controls.strike.onclick=()=>act('strike');
 controls.brace.onclick=()=>act('brace');
 controls.reload.onclick=()=>act('reload');
+controls.ward.onclick=()=>act('ward');
 for(const move of ['close','away'] as const){
  const control=controls[move];
  control.onpointerdown=event=>{control.setPointerCapture(event.pointerId);steering.add(move);};
@@ -83,6 +94,8 @@ window.addEventListener('keydown',event=>{
   event.preventDefault();steering.add(event.key==='ArrowLeft'?'left':'right');
  }else if(event.code==='Space'||event.key.toLowerCase()==='b'){
   event.preventDefault();if(!event.repeat)act(event.code==='Space'?'strike':'brace');
+ }else if(DRILL_WARDS[kit]&&event.key.toLowerCase()==='g'){
+  event.preventDefault();if(!event.repeat)act('ward');
  }else if(kit==='repeater'&&event.key.toLowerCase()==='r'){
   event.preventDefault();if(!event.repeat)act('reload');
  }

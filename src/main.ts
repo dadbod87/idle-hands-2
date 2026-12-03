@@ -1,6 +1,7 @@
 import {wornGloves} from './game/copperwork-gloves.ts';
 import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout} from './game/briar-print.ts';
-import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH} from './game/briar-hollow-room.ts';
+import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH} from './game/briar-hollow-room.ts';
+import {briarBoutFinished} from './game/briar-hollow.ts';
 import {BriarControls} from './ui/briar-controls.ts';
 import './ui/briar-controls.css';
 import {wornTrousers} from './game/work-trousers.ts';
@@ -557,7 +558,7 @@ const depths=setupDepths({
  },
  message:message=>feedback.textContent=message,
 });
-let briarPrintBusy=false;
+let briarPrintBusy=false,briarRestartBusy=false;
 const town=townMode?new TownClient({
  onGuestbookScope:()=>townUI?.revokeGuestbook(),
  onBriar:view=>{
@@ -816,6 +817,27 @@ async function pullBriarPrint(){
   previewFieldPrint('briar-print');
  }catch(error){if(town.snapshot?.playerId===snapshot.playerId)feedback.textContent=(error as Error).message;}
  finally{briarPrintBusy=false;}
+}
+function briarPostAction(){
+ const view=town?.activeBriar;
+ return view&&briarBoutFinished(view.field)?'Start another bout':'Check practice post';
+}
+async function useBriarPracticePost(){
+ const view=town?.activeBriar,owner=town?.snapshot?.playerId;
+ if(!town||!view||!owner||briarRestartBusy||!routeAvailable())return;
+ if(!briarBoutFinished(view.field)){
+  feedback.textContent=BRIAR_PRACTICE_POST.text;
+  return;
+ }
+ briarRestartBusy=true;
+ try{
+  await flushMovement(true);
+  if(session.room!==BRIAR_HOLLOW||needResync||transitionBusy||town.snapshot?.playerId!==owner)return;
+  const result=await town.briarPractice({id:crypto.randomUUID(),encounter:view.encounter,action:'restart'});
+  if(session.room===BRIAR_HOLLOW&&town.snapshot?.playerId===owner)feedback.textContent=result.message;
+ }catch(error){
+  if(session.room===BRIAR_HOLLOW&&town.snapshot?.playerId===owner)feedback.textContent=(error as Error).message;
+ }finally{briarRestartBusy=false;}
 }
 const orchardAvailable=()=>!town||town.snapshot?.orchard!==undefined;
 if(town)scene.riverNow=town.serverNow;
@@ -1339,6 +1361,10 @@ function placeArrival(stop:Stop){
  if(stop.id==='lodging-door'){feedback.textContent='At the boarding house. Choose Enter lodging.';return;}
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
  if(stop.id==='pumpworks-exit'){feedback.textContent='You’re at the exit to Willow meadow.';return;}
+ if(stop.id===BRIAR_PRACTICE_POST.id){
+  feedback.textContent='At the practice post. Choose '+briarPostAction()+'.';
+  return;
+ }
  if(homeReadingAction(stop)){feedback.textContent='At the '+stop.name.toLowerCase()+'.';return;}
  const claim=lowerClaimByStop.get(stop.id);
  if(claim){
@@ -1765,6 +1791,7 @@ async function savePondObservation(id:PondWatchId,choice:string,active:()=>boole
  }catch{return 'The observation could not be saved. Your earlier notes are safe.';}
 }
 function activate(stop: Stop) {
+  if(stop.id===BRIAR_PRACTICE_POST.id){void useBriarPracticePost();return;}
   if(stop.id===BRIAR_PRINT_STOP.id){void pullBriarPrint();return;}
   if(stop.id===INKWOOD_BRIAR_PATH.id&&!town){
     openSharedTownChoice('Briar Hollow','The Bailiff’s clearing is open in shared practice. The Inkwood trail stays safe.');
@@ -2210,7 +2237,9 @@ scene.onFrame = () => {
     const claimLabel=claim?lowerChestAction(claim,!!chestClaimed):undefined;
     const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
     const homeAction=stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
-     stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':briarPress??homeReadingAction(stop);
+     stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':
+     stop?.id===BRIAR_PRACTICE_POST.id?briarPostAction():
+     briarPress??homeReadingAction(stop);
     interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';
     if(recoveringInBed)interactLabel.textContent='Get up';

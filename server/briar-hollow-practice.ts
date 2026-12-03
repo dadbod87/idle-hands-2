@@ -1,12 +1,18 @@
 import {randomUUID} from 'node:crypto';
-import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_WORLD} from '../src/game/briar-hollow-room.ts';
+import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_WORLD} from '../src/game/briar-hollow-room.ts';
 import {briarIntentSchema,type BriarIntent,type BriarPracticeReply,type BriarPracticeView} from '../src/game/briar-practice-protocol.ts';
 import {canStand,clearSegment,type Point} from '../src/game/world.ts';
-import {snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from '../src/game/briar-hollow.ts';
+import {briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from '../src/game/briar-hollow.ts';
 
 type Receipt={action:BriarIntent['action'];ok:boolean;message:string};
-type Attempt={id:string;state:BriarState;receipts:Map<string,Receipt>;sentAt:number;sentPhase:BriarState['foe']['phase']};
+type Attempt={id:string;state:BriarState;receipts:Map<string,Receipt>;sentAt:number;sentPhase:BriarState['foe']['phase'];restartedFrom?:{id:string;encounter:string}};
 type ConfirmedFeet={room:string;position:Point};
+
+const anotherRound='Another round is ready. Cross the posts when you’re ready.';
+const newAttempt=(now:number,position:Point):Attempt=>({
+ id:randomUUID(),state:stepHollowAt(startHollow(now),now,position),
+ receipts:new Map(),sentAt:-Infinity,sentPhase:'patrol',
+});
 
 export class BriarHollowPractice {
  private readonly attempts=new Map<string,Attempt>();
@@ -25,8 +31,9 @@ export class BriarHollowPractice {
   if(feet.room!==BRIAR_HOLLOW||!canStand('trail',feet.position,HOLLOW_WORLD)||!Number.isFinite(now))return null;
   let attempt=this.attempts.get(resident);
   if(!attempt){
-   attempt={id:randomUUID(),state:startHollow(now),receipts:new Map(),sentAt:-Infinity,sentPhase:'patrol'};
+   attempt=newAttempt(now,feet.position);
    this.attempts.set(resident,attempt);
+   return attempt;
   }
   if(now<attempt.state.at)return null;
   attempt.state=stepHollowAt(attempt.state,now,feet.position);
@@ -67,6 +74,9 @@ export class BriarHollowPractice {
   const attempt=this.advance(resident,feet,now);
   if(!attempt)return {ok:false,message:'Enter Briar Hollow before using its practice actions.',view:null};
   const intent=parsed.data;
+  const prior=attempt.restartedFrom;
+  if(intent.action==='restart'&&prior?.id===intent.id&&prior.encounter===intent.encounter)
+   return {ok:true,message:anotherRound,view:this.details(attempt),replayed:true};
   if(attempt.id!==intent.encounter)return {
    ok:false,message:'That practice attempt ended. Try again in the current clearing.',view:this.details(attempt),
   };
@@ -74,6 +84,20 @@ export class BriarHollowPractice {
   if(replay)return replay.action===intent.action?
    {ok:replay.ok,message:replay.message,view:this.details(attempt),replayed:true}:
    {ok:false,message:'That request belongs to a different practice action.',view:this.details(attempt)};
+  if(intent.action==='restart'){
+   const post=BRIAR_PRACTICE_POST.point;
+   if(!briarBoutFinished(attempt.state)||Math.hypot(feet.position.x-post.x,feet.position.y-post.y)>1.4||
+      !clearSegment(BRIAR_HOLLOW,feet.position,post,HOLLOW_WORLD)){
+    const message='Finish the bout and walk to the practice post on the safe path.';
+    if(attempt.receipts.size<96)attempt.receipts.set(intent.id,{action:intent.action,ok:false,message});
+    return {ok:false,message,view:this.details(attempt)};
+   }
+   const next=newAttempt(now,feet.position);
+   next.state.message=anotherRound;
+   next.restartedFrom={id:intent.id,encounter:attempt.id};
+   this.attempts.set(resident,next);
+   return {ok:true,message:anotherRound,view:this.details(next)};
+  }
   if(attempt.receipts.size>=96)return {
    ok:false,message:'Exit to Inkwood to start a fresh practice attempt.',view:this.details(attempt),
   };

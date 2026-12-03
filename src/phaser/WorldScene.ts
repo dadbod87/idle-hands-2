@@ -1,5 +1,5 @@
 import {gloveLayerKey,gloveSheet,validGloveDye,type GloveDye} from '../game/copperwork-gloves.ts';
-import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
+import {BRIAR_HOLLOW,BRIAR_PRACTICE_SIGN,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 import {BriarHollowArt} from './BriarHollowArt.ts';
 import {RIVER_RUNNER_ID} from '../game/river-reed-runner.ts';
@@ -1791,6 +1791,13 @@ export class WorldScene extends Phaser.Scene {
       this.paintPumpworks();
     } else if(this.room===BRIAR_HOLLOW) {
       this.briarArt=new BriarHollowArt(this);
+      const {x:postX,y:postY}=BRIAR_PRACTICE_SIGN;
+      const post=this.add.graphics().setPosition((postX+.5)*TILE,(postY+.5)*TILE).setDepth((postY+.5)*TILE-1);
+      post.fillStyle(0x3d473b,.18).fillEllipse(0,1,28,8);
+      post.fillStyle(0x936e52).lineStyle(2,0x39473b).fillRect(-3,-32,6,34).strokeRect(-3,-32,6,34);
+      post.fillStyle(0x536d5a).fillRoundedRect(-15,-36,30,18,3).strokeRoundedRect(-15,-36,30,18,3);
+      post.lineStyle(2,0xe7d6aa).beginPath().moveTo(-7,-27).lineTo(7,-27).moveTo(2,-31).lineTo(7,-27).lineTo(2,-23).strokePath();
+      label(postX+.5,postY+.81,'Practice post').setFontSize(12);
       label(BRIAR_PRINT_STOP.point.x+.5,BRIAR_PRINT_STOP.point.y+.86,'Print press').setFontSize(12);
       for(const [x,y,kind] of [[7.3,6.8,'birch'],[18.5,6.9,'oak'],[5.3,14.25,'oak'],[20.5,14.3,'fruit']] as const){
         const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;

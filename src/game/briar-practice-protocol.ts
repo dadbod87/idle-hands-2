@@ -4,7 +4,7 @@ import {HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} from './briar-hollow-room.ts';
 const point=z.object({x:z.number().finite(),y:z.number().finite()}).strict();
 const rush=z.object({kind:z.literal('lunge'),from:point,target:point}).strict();
 export const briarIntentSchema=z.object({
- id:z.uuid(),encounter:z.uuid(),action:z.enum(['strike','eat','press-print']),
+ id:z.uuid(),encounter:z.uuid(),action:z.enum(['strike','eat','press-print','restart']),
 }).strict();
 export type BriarIntent=z.infer<typeof briarIntentSchema>;
 

@@ -399,7 +399,13 @@ export class TownClient {
    if((error as TownRequestError).definite||generation!==this.generation||marker(this.snapshot)!==boot)throw error;
    response=await send();
   }
-  if(this.briarView?.encounter!==intent.encounter)throw Error('That woodland practice ended.');
+  const active=this.briarView?.encounter;
+  if(active!==intent.encounter){
+   const receipt=briarEnvelopeSchema.safeParse(response.data.practice);
+   const arrived=intent.action==='restart'&&response.data.ok===true&&!!active&&
+    receipt.success&&receipt.data.view?.encounter===active;
+   if(!arrived)throw Error('That woodland practice ended.');
+  }
   const view=this.acceptBriar(response.data.practice);
   return {ok:response.data.ok===true,firstPrint:response.data.firstPrint===true,message:String(response.data.message??''),view};
  }

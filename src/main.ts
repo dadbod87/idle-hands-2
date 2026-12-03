@@ -44,7 +44,7 @@ import {showNurseryKeeper} from './ui/glasshouse-plants.ts';
 import {GlasshouseBoard} from './ui/glasshouse.ts';
 import {POND_WATCH_KEY,POND_WATCH_STOPS,completePondWatch,pondWatchId,readPondWatch,recordPondWatch,type PondWatchId} from './game/pond-watch.ts';
 import {mountPondWatch} from './ui/pond-watch.ts';
-import {readRiverSurvey,RIVER_SURVEY_KEY,type RiverSurvey,type RiverSpot} from './game/river-survey.ts';
+import {newRiverSurvey,readRiverSurvey,RIVER_SURVEY_KEY,type RiverSurvey,type RiverSpot} from './game/river-survey.ts';
 import {earnedFieldCertificate} from './game/outing.ts';
 import {showRiverSurvey,type SharedRiverPort} from './ui/river-survey.ts';
 import {WORKSHOP_PRINT_KEY,WORKSHOP_PRINT_STOP,WORKSHOP_PRINTS,earnedWorkshopPrints,selectedWorkshopPrint,setWorkshopPrint,type WorkshopPrint} from './game/workshop-print.ts';
@@ -721,9 +721,11 @@ refreshWoodlandCertificate();
 const orchardTable=worlds.square.stops.find(stop=>stop.id==='commons-orchard')!;
 const orchardAvailable=()=>!town||town.snapshot?.orchard!==undefined;
 if(town)scene.riverNow=town.serverNow;
+const emptyRiverSurvey=newRiverSurvey();
 const readSharedRiver=()=>{
- const field=town?.snapshot?.riverSurvey;
- return field&&field!=='unavailable'?field:null;
+ const snapshot=town?.snapshot;
+ if(!snapshot||snapshot.riverSurvey==='unavailable')return null;
+ return snapshot.riverSurvey??emptyRiverSurvey;
 };
 const riverPort:SharedRiverPort|undefined=town?{
  read:readSharedRiver,

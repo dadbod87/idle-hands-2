@@ -52,6 +52,23 @@ Even this roster needs acquisition checks. A base item only contributes to bread
 - **House styles.** Plan a compact starter room, a workroom with wall space, and a larger home with yard choices. The bench makes a receiving nook, the rack marks a small entry, and the cabinet creates a collector’s corner. Test where each fits, how it reads to a visitor, and whether the owner can pack or move it easily. The orchard trellis is the next yard study after this indoor set.
 - **Drop variety after the first arc.** Add a weak-monster collectible once the regular encounter can support it. Start with one identifiable cosmetic drop, one useful consumable, and a rare recipe that a trade can turn into gear. Keep rare weapon power in a clear specialty and show its source beside the rarity name.
 
+## A drop worth following
+
+The January 1999 publish connected monster loot to a separate activity: some monsters carried maps that led to a location, a guarded cache, and a different set of skills. Use that progression shape for an original clue so the second thing a player does is exploration. [January 19, 1999 publish](https://uo.com/wiki/ultima-online-wiki/technical/previous-publishes/1999-2/1999-01-19th-january/).
+
+A prospective first route starts with a **crimped copper label** from a Filter Mite after the ordinary first encounter. The name and a single pipe symbol describe the clue on its Bag card. Previously collected labels stay in the Journal. A visible matching stamp by a dry valve reveals a short side passage and a cache containing the Copperwork Gloves pattern. The clue begins a route, and the actual gloves come from a recipe. Their finish can mark the maker's work. The default gloves for everyday outfits should have an ordinary source as well.
+
+| Decision | First test |
+| --- | --- |
+| Eligibility | Use a confirmed encounter receipt. A qualified resident can own one active label. Ordinary clear rewards and the Collector's loot remain independent. |
+| Bad luck | Give one fixed fallback after a small number of eligible wins. Display the route's next step without a second cooldown meter. Choose odds only after measuring the normal encounter length. |
+| Exploration | Lead with the pipe symbol on the Bag card. Offer one sentence and the regional map link. Keep the valve and cache in the world, with a nearby interact target usable with a mouse, keys or tap. |
+| Cooperation | Two players can look for the same marking together. Each needs their own legitimate claim. A companion cannot consume another player's clue or make their inventory public. |
+| Craft value | The pattern may unlock an original finish. The gloves should retain their recognition at world and Bag scale. A cosmetic finish can be rare without introducing a best-in-slot item. |
+| Replay | Reload and a lost reply preserve the label until one confirmed cache claim. A full Bag must leave a recoverable result. Test old saves, two tabs, visiting residents and an ordinary player who never starts the route. |
+
+The label, cache and glove recipe are a design study. They belong after the existing Collector and Archive checks and before adding a second general-purpose rarity table.
+
 ## Acceptance before adding more tiers
 
 - Play an arrival with two meaningful choices while a recipe is running. Give one nearby action that fits a ten-minute visit and one longer route. Travel should have a landmark, a useful branch, or a small discovery.

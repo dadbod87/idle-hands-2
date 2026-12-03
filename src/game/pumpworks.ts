@@ -1,3 +1,4 @@
+import {JERKIN_COST,JERKIN_MEND_COST,JERKIN_NAME,JERKIN_ORDER_MS,jerkinCanReplace,jerkinOrderSchema,jerkinWear,newJerkinCondition,nextJerkinMend,type JerkinAction} from './hedgehide-jerkin.ts';
 import {beginMaul,MAUL_COST,maulOrderSchema,type MaulAction} from './gatekeeper-maul.ts';
 import {BUCKLER_COST,bucklerSchema,startBuckler,type BucklerAction} from './wicket-buckler.ts';
 import {beginLantern,fieldLanternSchema,lanternReady,LANTERN_MATERIALS,type LanternAction} from './field-lantern.ts';
@@ -6,7 +7,7 @@ import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,train
 import {beginFinishing,finishingOrderSchema,finishingReady,tradeRank} from './trade-practice.ts';
 import {FORGE_ORDER_MS,forgeOrderSchema,forgeReady} from './forge-order.ts';
 import {z} from 'zod';
-import {FIELD_KERCHIEFS,KERCHIEF_ACTIONS,type FieldKerchief,KERCHIEF_COLORS,KERCHIEF_PACK_ACTIONS,KERCHIEF_TIES,type FieldDyeAction,VEST_FINISHES,type FieldArmor,type ArmorFinishAction} from './field-appearance.ts';
+import {FIELD_KERCHIEFS,KERCHIEF_ACTIONS,type FieldKerchief,KERCHIEF_COLORS,KERCHIEF_PACK_ACTIONS,KERCHIEF_TIES,type FieldDyeAction,VEST_FINISHES,type FieldArmor,type VestFinish,type ArmorFinishAction} from './field-appearance.ts';
 import {equippedFieldWeapon,FIELD_WEAPON_IDS,FIELD_WEAPONS,isTwoHandFit,TWO_HAND_FITS,twoHandedWeapon,wieldWeapon,type TwoHandFit} from './field-weapons.ts';
 
 import {learnedCounter,MAX_WEAPON_RANK,practiceGain,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from './weapon-practice.ts';
@@ -35,6 +36,7 @@ export const pumpworksRecordSchema=z.object({
  kerchiefDye:z.enum(FIELD_KERCHIEFS).optional(),
  kerchiefTie:z.enum(KERCHIEF_TIES).optional(),
  forge:forgeOrderSchema.optional(),
+ jerkin:jerkinOrderSchema.optional(),
  stamp:finishingOrderSchema.optional(),
  lantern:fieldLanternSchema.optional(),
  buckler:bucklerSchema.optional(),
@@ -62,6 +64,8 @@ export const pumpworksRecordSchema=z.object({
     ||state.buckler?.phase==='equipped'&&twoHandedWeapon(equippedFieldWeapon(state))
     ||state.maulOrder!==undefined&&(!state.reported||!state.forge||state.forge.phase==='working'||state.maulOrder.startedAt<state.forge.readyAt)
     ||state.maul!==undefined&&state.maulOrder===undefined
+    ||(state.armorCondition?.jerkin!==undefined)!==!!(state.jerkin&&state.jerkin.phase!=='working')
+    ||state.jerkin?.phase==='equipped'&&(state.vest==='equipped'||state.forge?.phase==='equipped')
     ||state.armorCondition?.padded!==undefined&&state.vest==='unissued'
     ||state.armorCondition?.riveted!==undefined&&(!state.forge||state.forge.phase==='working')
     ||state.armorFinishes?.padded==='brass'
@@ -83,8 +87,8 @@ export const pumpworksRecordSchema=z.object({
  }
 });
 export type PumpworksState=z.infer<typeof pumpworksRecordSchema>;
-export type PumpworksAction=TrainingAction|LanternAction|BucklerAction|MaulAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
-export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'elsewhere';
+export type PumpworksAction=JerkinAction|TrainingAction|LanternAction|BucklerAction|MaulAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'sewing-table'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
 export const freshPumpworks=():PumpworksState=>({
@@ -93,8 +97,11 @@ export const freshPumpworks=():PumpworksState=>({
 
 export type {FieldArmor} from './field-appearance.ts';
 export function equippedArmor(state:PumpworksState):FieldArmor|null{
+ if(state.jerkin?.phase==='equipped')return 'jerkin';
  return state.forge?.phase==='equipped'?'riveted':state.vest==='equipped'?'padded':null;
 }
+export const fieldArmorFinish=(state:PumpworksState|null|undefined,armor:FieldArmor):VestFinish=>
+ armor==='jerkin'?'original':state?.armorFinishes?.[armor]??'original';
 export function smithingRank(state:PumpworksState){
  if(state.lantern&&state.lantern.phase!=='working')return 3;
  return tradeRank(!!state.forge&&state.forge.phase!=='working',state.stamp?.collectedAt!=null);
@@ -108,6 +115,8 @@ export function pendingForgeWork(state:PumpworksState|null|undefined){
  return null;
 }
 export function fieldMaterialCost(action:unknown){
+ if(action==='start-jerkin')return JERKIN_COST;
+ if(action==='mend-jerkin')return JERKIN_MEND_COST;
  return action==='start-lantern'?LANTERN_MATERIALS:action==='start-buckler'?BUCKLER_COST:action==='start-maul'?MAUL_COST:armorMaterialCost(action);
 }
 export function fieldArmor(state:PumpworksState){
@@ -119,23 +128,26 @@ export function resolveArmorContact(state:PumpworksState,baseDamage:number){
  const damage=Math.max(1,baseDamage-fieldArmor(state));
  if(!armor||damage>=baseDamage)return {damage,conditions:state.armorCondition,note:''};
  const before=armorCondition(state.armorCondition,armor);
- const changed={...before,current:Math.max(0,before.current-ARMOR_WEAR_PER_HIT)};
+ const wear=armor==='jerkin'?jerkinWear(baseDamage):ARMOR_WEAR_PER_HIT;
+ const changed={...before,current:Math.max(0,before.current-wear)};
  const conditions:ArmorConditions={...state.armorCondition,[armor]:changed};
  const kind=armorConditionLabel(changed);
- const note=kind!==armorConditionLabel(before)?kind==='Broken'?' Your vest broke.':' Your vest is worn.':'';
+ const label=armor==='jerkin'?'jerkin':'vest';
+ const note=kind!==armorConditionLabel(before)?kind==='Broken'?' Your '+label+' broke.':' Your '+label+' is worn.':'';
  return {damage,conditions,note};
 }
 export function satchelExpired(state:PumpworksState,now:number){
  return state.satchel==='at-pump'&&state.satchelRecoverBy!==undefined&&now>=state.satchelRecoverBy;
 }
 
-export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),options:{earnedTraining?:number;wear?:true;connected?:true}={}):Result{
+export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),options:{earnedTraining?:number;wear?:true;connected?:true;knowsJerkin?:boolean;sewingBusy?:boolean}={}):Result{
  const refuse=(message:string):Result=>({ok:false,message});
  const accept=(changes:Partial<PumpworksState>,message:string,returnToBed?:true):Result=>({
   ok:true,state:{...state,...changes,revision:state.revision+1},message,...(returnToBed?{returnToBed}:{}),
  });
  if(state.revision>=MAX_FIELD_REVISION)return refuse('The survey record cannot hold another entry.');
  if(state.recovering&&action!=='wake')return refuse('Recover at the boarding house first.');
+ const packJerkin=()=>state.jerkin?.phase==='equipped'?{jerkin:{...state.jerkin,phase:'packed' as const}}:{};
  const maxHealth=trainingHealth(state.training);
  if(isTrainingAction(action)){
   if(place!=='training'||state.fight)return refuse('Use the workshop bench to train while safe.');
@@ -166,6 +178,39 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   return accept({armorFinishes:{...state.armorFinishes,[armor]:finish}},'Armor finish saved.');
  }
  switch(action){
+  case 'start-jerkin':{
+   if(!options.connected||place!=='sewing-table'||!options.knowsJerkin)return refuse('Complete both woodland repairs to learn this pattern, then visit the sewing table.');
+   if(options.sewingBusy)return refuse('Collect the current sewing order before starting another.');
+   if(state.jerkin&&(state.jerkin.phase==='working'||!state.armorCondition?.jerkin||!jerkinCanReplace(state.armorCondition.jerkin)))
+    return refuse('Your current jerkin is still in service.');
+   if(!Number.isSafeInteger(now)||now<0||now>Number.MAX_SAFE_INTEGER-JERKIN_ORDER_MS)return refuse('The sewing clock needs to settle.');
+   const {jerkin:_worn,...conditions}=state.armorCondition??{};
+   return accept({jerkin:{startedAt:now,readyAt:now+JERKIN_ORDER_MS,phase:'working'},armorCondition:conditions},
+    'Hedgehide Jerkin started. Collect it at the sewing table after 45 minutes.');
+  }
+  case 'collect-jerkin':{
+   const order=state.jerkin;
+   if(!options.connected||place!=='sewing-table'||order?.phase!=='working'||now<order.readyAt)
+    return refuse('Collect your finished jerkin at the sewing table.');
+   return accept({jerkin:{...order,phase:'packed'},armorCondition:{...state.armorCondition,jerkin:newJerkinCondition()}},'Hedgehide Jerkin packed in Bag.');
+  }
+  case 'mend-jerkin':{
+   if(!options.connected||place!=='sewing-table'||!state.armorCondition?.jerkin)return refuse('Bring your jerkin to the sewing table.');
+   const condition=nextJerkinMend(state.armorCondition.jerkin);
+   return condition?accept({armorCondition:{...state.armorCondition,jerkin:condition}},'Jerkin mended to '+condition.current+' condition. The new maximum is '+condition.ceiling+'.'):
+    refuse('This jerkin needs more wear before a mend, or is ready to replace.');
+  }
+  case 'equip-jerkin':
+  case 'pack-jerkin':{
+   const order=state.jerkin;
+   if(!options.connected||state.fight||!order||order.phase==='working')return refuse('Collect the jerkin and finish the encounter before changing armor.');
+   if(action==='pack-jerkin'&&order.phase==='equipped')return accept({jerkin:{...order,phase:'packed'}},'Hedgehide Jerkin packed.');
+   if(action==='equip-jerkin'&&order.phase==='packed'){
+    const forge=state.forge?.phase==='equipped'?{...state.forge,phase:'packed' as const}:state.forge;
+    return accept({jerkin:{...order,phase:'equipped'},vest:state.vest==='equipped'?'packed':state.vest,forge},JERKIN_NAME+' equipped.');
+   }
+   return refuse('That armor fit is already saved.');
+  }
   case 'issue':
    if(place!=='locker'||state.rod!=='unissued')return refuse('Your survey kit is already issued or the locker is out of reach.');
    return accept({rod:'equipped',oatcake:'packed',satchel:'carried'},'Sounding rod equipped. Field satchel and oatcake packed.');
@@ -197,13 +242,13 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   case 'borrow-vest':
    if(place!=='locker'||state.rod==='unissued'||state.vest!=='unissued'||state.fight)return refuse('The padded vest is on loan from the survey locker.');
    const forge=state.forge?.phase==='equipped'?{...state.forge,phase:'packed' as const}:state.forge;
-   return accept({vest:'equipped',...(forge?{forge}:{})},'Padded vest equipped.');
+   return accept({...packJerkin(),vest:'equipped',...(forge?{forge}:{})},'Padded vest equipped.');
   case 'equip-vest':
   case 'pack-vest':
    if(state.fight)return refuse('End the encounter before changing gear.');
    if(action==='equip-vest'&&state.vest==='packed'){
     const forge=state.forge?.phase==='equipped'?{...state.forge,phase:'packed' as const}:state.forge;
-    return accept({vest:'equipped',...(forge?{forge}:{})},'Padded vest equipped.');
+    return accept({...packJerkin(),vest:'equipped',...(forge?{forge}:{})},'Padded vest equipped.');
    }
    if(action==='pack-vest'&&state.vest==='equipped')return accept({vest:'packed'},'Padded vest packed.');
    return refuse('Check your current outing gear.');
@@ -215,7 +260,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   case 'collect-forge': {
    if(place!=='forge'||!state.forge||!forgeReady(state.forge,now)||state.fight)return refuse('Collect the finished vest at the dry-side forge.');
    const vest=state.vest==='equipped'?'packed':state.vest;
-   return accept({vest,forge:{...state.forge,phase:'equipped'}},'Riveted vest collected and equipped. Smithing rank 1.');
+   return accept({...packJerkin(),vest,forge:{...state.forge,phase:'equipped'}},'Riveted vest collected and equipped. Smithing rank 1.');
   }
   case 'start-stamp': {
    if(state.buckler?.phase==='working'||state.maulOrder&&!state.maul)return refuse('Collect your current forge work first.');
@@ -300,7 +345,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    if(action==='pack-riveted'&&state.forge.phase==='equipped')return accept({forge:{...state.forge,phase:'packed'}},'Riveted vest packed.');
    if(action==='equip-riveted'&&state.forge.phase==='packed'){
     const vest=state.vest==='equipped'?'packed':state.vest;
-    return accept({vest,forge:{...state.forge,phase:'equipped'}},'Riveted vest equipped.');
+    return accept({...packJerkin(),vest,forge:{...state.forge,phase:'equipped'}},'Riveted vest equipped.');
    }
    return refuse('Check your current outing gear.');
   }

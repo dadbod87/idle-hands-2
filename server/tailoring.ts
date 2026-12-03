@@ -30,6 +30,11 @@ export function tailoringFromRow(row:Row|null){
  }):null;
 }
 
+export async function readTailoring(client:PoolClient,id:string){
+ const {rows}=await client.query<Row>('select started_at,ready_at,collected_at,worn,dye,tie,edging_started_at,edging_ready_at,edging_collected_at,gold_edge,hanging_started_at,hanging_ready_at,hanging_collected_at,workshop_coat,rain_cape,market_shirt from ih2.tailored_kerchiefs where player_id=$1',[id]);
+ return tailoringFromRow(rows[0]??null);
+}
+
 /** The caller holds the player's row lock and owns the command receipt. */
 export async function writeTailoring(client:PoolClient,id:string,raw:unknown,atTable:boolean,supplies:number,now:number){
  const request=commandSchema.safeParse(raw);
@@ -37,8 +42,10 @@ export async function writeTailoring(client:PoolClient,id:string,raw:unknown,atT
  const {action,expectedPlayerId}=request.data;
  if((expectedPlayerId!==undefined||['start-coat','collect-coat','style-coat','start-cape','collect-cape','style-cape','start-shirt','collect-shirt','wear-shirt','dye-shirt'].includes(action.kind))&&expectedPlayerId!==id)
   return {ok:false as const,message:'The active resident changed. No sewing order was moved.'};
- const {rows}=await client.query<Row>('select started_at,ready_at,collected_at,worn,dye,tie,edging_started_at,edging_ready_at,edging_collected_at,gold_edge,hanging_started_at,hanging_ready_at,hanging_collected_at,workshop_coat,rain_cape,market_shirt from ih2.tailored_kerchiefs where player_id=$1',[id]);
- const before=tailoringFromRow(rows[0]??null);
+ if(action.kind.startsWith('start')&&(await client.query(
+  "select 1 from ih2.field_outings where player_id=$1 and state->'jerkin'->>'phase'='working'",[id],
+ )).rowCount)return {ok:false as const,message:'Collect the Hedgehide Jerkin before starting another sewing order.'};
+ const before=await readTailoring(client,id);
  const applied=tailor(before,action,atTable,supplies,now);
  if(!applied.ok)return applied;
  const {state}=applied;

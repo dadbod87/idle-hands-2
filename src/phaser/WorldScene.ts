@@ -13,7 +13,7 @@ import {DEPTHS_HATCH, isFieldRoute, isLowerRoom} from '../game/lower-pumpworks-r
 import type {LowerView} from '../game/lower-pumpworks.ts';
 import {GRAFT_IDS,type GraftId} from '../game/valley-graft.ts';
 import {orchardKeeperPose,ORCHARD_KEEPER_NAME} from '../game/valley-keeper.ts';
-import {equippedArmor} from '../game/pumpworks.ts';
+import {equippedArmor, fieldArmorFinish } from '../game/pumpworks.ts';
 import {armorConditionLabel,type ArmorCondition} from '../game/armor-condition.ts';
 import {GRAFT_TREE_FEET,MOSSBANK_VALLEY_ROAD,VALLEY_STOPS,VALLEY_TREES,valleyFollow} from '../game/hidden-valley-room.ts';
 import {KERCHIEF_COLORS,validKerchief,type FieldKerchief,type KerchiefTie} from '../game/field-appearance.ts';
@@ -731,12 +731,13 @@ export class WorldScene extends Phaser.Scene {
     }
     const texture=this.textures.get(key);
     if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});
-    const pose=FACINGS.indexOf(facing);
+    const facingFrame=FACINGS.indexOf(facing);
+    const pose=armor==='jerkin'?facingFrame*7+frame:facingFrame;
     const image=layer??this.add.image(x,y,key,pose).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y);
     if(image.texture.key!==key||String(image.frame.name)!==String(pose))image.setTexture(key,pose);
     const sx=ART.actorScale*KERCHIEF_RIG_WIDTH[residentArt(rig)],sy=ART.actorScale;
     const bob=frame>0?.8*Math.abs(Math.sin((frame-1)*Math.PI/3)):0;
-    const top=y-bob*sy;
+    const top=armor==='jerkin'?y:y-bob*sy;
     if(image.x!==x||image.y!==top)image.setPosition(x,top);
     if(image.depth!==y+.5)image.setDepth(y+.5);
     if(image.scaleX!==sx||image.scaleY!==sy)image.setScale(sx,sy);
@@ -1963,7 +1964,7 @@ export class WorldScene extends Phaser.Scene {
       actionFacing??this.facing,x,y,rig,actionFacing?0:this.frame);
     const armor=!this.resting&&practiceGear?equippedArmor(practiceGear):null;
     const armorFacing=actionFacing??this.facing;
-    this.fieldVest=this.drawFieldArmor(this.fieldVest,armor,armor?practiceGear?.armorFinishes?.[armor]:undefined,
+    this.fieldVest=this.drawFieldArmor(this.fieldVest,armor,armor?fieldArmorFinish(practiceGear,armor):undefined,
       armorFacing,x,y,rig,actionFacing?0:this.frame);
     this.paintVestWear(armorFacing,armor?this.fieldArmorCondition?.(armor):undefined);
     this.localRainCape=this.drawRainCape(this.localRainCape,this.resting?undefined:this.rainCape,

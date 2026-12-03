@@ -1,8 +1,9 @@
+import {JERKIN_ART,JERKIN_NAME,JERKIN_COST,JERKIN_MEND_COST,JERKIN_ORDER_MS,isJerkinAction,nextJerkinMend,jerkinCanReplace} from '../game/hedgehide-jerkin.ts';
 import {MAUL_COST,MAUL_ORDER_MS,MAUL_PROFILE} from '../game/gatekeeper-maul.ts';
 import {BUCKLER_ART,BUCKLER_COST,BUCKLER_NAME,BUCKLER_ORDER_MS} from '../game/wicket-buckler.ts';
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
-import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
+import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
 import {trainingHealth,weaponRecovery} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
@@ -14,8 +15,7 @@ import type {FieldCue} from '../audio/combat-cues.ts';
 import {isTwoHandFit,twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
  fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
- type PumpworksAction,type PumpworksPlace,
-} from '../game/pumpworks.ts';
+ type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
 import {
  braceForHopper,freshHopper,hopperLeash,hopperNotices,hopperOpen,inPracticeReach,pushHopper,
  HOPPER_MOVEMENT,stepHopper,swingFieldWeapon,patrolHopper,FIELD_IMPACT_MS,type FieldImpact,type HopperMotion,
@@ -26,6 +26,7 @@ import {allowSecondaryTouch} from './secondary-touch.ts';
 import './pumpworks.css';
 
 const EQUIPMENT={
+ jerkin:{name:JERKIN_NAME,art:JERKIN_ART,description:'1 Armor · Light wear on glancing hits.',equip:'equip-jerkin',pack:'pack-jerkin'},
  maul:{name:MAUL_PROFILE.name,art:MAUL_PROFILE.art,
   description:'Two hands · A strong counter with a long recovery.',equip:'equip-maul',pack:'pack-maul'},
  rod:{name:FIELD_WEAPONS.rod.name,art:FIELD_WEAPONS.rod.art,
@@ -52,7 +53,8 @@ type Host={
  cue:(cue:FieldCue)=>void;
  open:(title:string)=>void;
  atStation:(place:PumpworksPlace)=>boolean;
- equipment:()=>void;
+ equipment:(item?:string)=>void;
+ jerkinPattern?:()=>{learned:boolean;sewingBusy:boolean};
  armorService:(armor:FieldArmor)=>{label:string;open:()=>void};
  lowerArmorCondition?:()=>ArmorCondition|undefined;
  look:()=>OutfitLook;
@@ -66,7 +68,7 @@ type Host={
 
 const titles:Partial<Record<PumpworksPlace,string>>={
  locker:'Survey locker',forge:'Dry-side forge',bench:'Dry bench',bed:'Boarding-house bed',
- cache:'Lost property shelf',desk:'Inspection desk',
+ cache:'Lost property shelf',desk:'Inspection desk','sewing-table':JERKIN_NAME,
 };
 function paragraph(text:string){
  const p=document.createElement('p');p.textContent=text;return p;
@@ -199,7 +201,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const view=remote.view();
    if(!view||!remote.ready()||token()!==expected)return 'Check the confirmed field record and try again.';
    return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action,
-    ...(action==='wake'||isTwoHandFit(action)?{expectedPlayerId:view.playerId}:{})},present);
+    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)?{expectedPlayerId:view.playerId}:{})},present);
   }
   record=readPumpworks(storage);
   if(!record.ok){host.feedback(record.message);return record.message;}
@@ -253,7 +255,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    await remote.beforeInput();
    if(!present()||!remote.ready())return 'The field position changed. Try again.';
    const result=await remote.send(parsed.data);
-   if(parsed.data.kind==='station'&&result.ok&&!result.replayed&&['collect-forge','collect-stamp','collect-lantern'].includes(String(parsed.data.action)))host.reward();
+   if(parsed.data.kind==='station'&&result.ok&&!result.replayed&&['collect-forge','collect-stamp','collect-lantern','collect-jerkin'].includes(String(parsed.data.action)))host.reward();
    if(result.message)host.feedback(result.message);
    return result.message;
   }catch(error){
@@ -541,7 +543,45 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     };
     update();
    };
-   if(place==='locker'){
+   if(place==='sewing-table'&&remote){
+    const image=document.createElement('img');image.src=JERKIN_ART;image.alt='';image.width=64;image.height=64;
+    const profile=document.createElement('div');profile.className='forge-profile';
+    profile.append(image,paragraph('Light armor · 1 Armor. Glancing hits use less condition than a vest.'));
+    panel.append(profile);
+    const order=state.jerkin,condition=state.armorCondition?.jerkin;
+    if(order?.phase==='working'){
+     const status=paragraph('');status.setAttribute('role','timer');panel.append(status);
+     const collect=add('Collect Hedgehide Jerkin','collect-jerkin');
+     const tick=()=>{
+      if(!present()||!status.isConnected)return;
+      const remaining=order.readyAt-wallNow();
+      status.textContent=remaining>0?'Ready in '+shortCountdown(remaining)+' · '+JERKIN_NAME:'Ready to collect.';
+      collect.disabled=busy||remaining>0||!remote.ready();
+      if(remaining>0)forgeTimer=window.setTimeout(tick,Math.min(1000,remaining));
+     };
+     tick();
+    }else if(condition&&!jerkinCanReplace(condition)){
+     const mend=nextJerkinMend(condition);
+     panel.append(paragraph('Condition '+condition.current+'/'+condition.ceiling+'.'));
+     if(mend){
+      const control=add('Mend to '+mend.ceiling+' condition · '+JERKIN_MEND_COST.supplies+' Supply','mend-jerkin');
+      control.disabled||=!remote.ready()||remote.materials().supplies<JERKIN_MEND_COST.supplies;
+      panel.append(paragraph('Mending lowers the maximum condition.'));
+     }else panel.append(paragraph('A mend cannot improve this jerkin yet.'));
+     panel.append(button('Open Gear · Hedgehide Jerkin',()=>host.equipment('jerkin')));
+    }else{
+     const pattern=host.jerkinPattern?.();
+     const cost=JERKIN_COST,{scrap,supplies}=remote.materials();
+     panel.append(paragraph(cost.scrap+' Scrap · '+cost.supplies+' Supplies · '+JERKIN_ORDER_MS/60_000+' min'));
+     if(!pattern?.learned)panel.append(paragraph('Complete both woodland repairs to learn the pattern.'));
+     else if(pattern.sewingBusy)panel.append(paragraph('Collect your current sewing order first.'));
+     else{
+      const control=add(condition?'Replace Hedgehide Jerkin':'Sew Hedgehide Jerkin','start-jerkin');
+      control.disabled||=!remote.ready()||scrap<cost.scrap||supplies<cost.supplies;
+      if(scrap<cost.scrap||supplies<cost.supplies)panel.append(paragraph('Bring the listed materials to start.'));
+     }
+    }
+   }else if(place==='locker'){
     if(state.rod==='unissued'){
      panel.append(paragraph('The kit comes with a field satchel and one oatcake.'));
      add('Equip rod and take kit','issue');
@@ -759,17 +799,17 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
 
  function gear(){
   const state=current();
-  if(!state||state.rod==='unissued')return;
+  if(!state||state.rod==='unissued'&&(!state.jerkin||state.jerkin.phase==='working'))return;
   let shownRaw=token();
   const repaints:((message?:string)=>void)[]=[];
   const receiptUpdates:(()=>void)[]=[];
-  const available=(['rod','bow','staff','blade','maul','vest','riveted'] as const)
-   .filter(item=>item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'?!!state.maul:state[item]!=='unissued');
+  const available=(['rod','bow','staff','blade','maul','vest','riveted','jerkin'] as const)
+   .filter(item=>item==='jerkin'?!!state.jerkin&&state.jerkin.phase!=='working':item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'?!!state.maul:state[item]!=='unissued');
   const cards=available.map(item=>{
    const profile=EQUIPMENT[item],name=profile.name.toLowerCase();
-   const equipped=(live:typeof state)=>item==='riveted'?live.forge?.phase==='equipped':live[item]==='equipped';
+   const equipped=(live:typeof state)=>item==='jerkin'?live.jerkin?.phase==='equipped':item==='riveted'?live.forge?.phase==='equipped':live[item]==='equipped';
    const card=document.createElement('li');card.className='bag-slot';card.dataset.pumpBag=item;
-   card.dataset.bagEquipSlot=item==='vest'||item==='riveted'?'armor':'weapon';
+   card.dataset.bagEquipSlot=item==='vest'||item==='riveted'||item==='jerkin'?'armor':'weapon';
    const artwork=document.createElement('div');artwork.className='bag-slot-art';
    const art=document.createElement('img');art.src=profile.art;art.alt='';art.width=64;art.height=64;
    const count=document.createElement('span');count.className='bag-stack-count';count.textContent='1';
@@ -783,7 +823,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const conditionHelp=document.createElement('strong');
    conditionDetail.append(conditionNumber,conditionHelp);
    const skill=document.createElement('div');skill.className='pump-weapon-skill';
-   const armor=item==='vest'?'padded':item==='riveted'?'riveted':null;
+   const armor=item==='vest'?'padded':item==='riveted'?'riveted':item==='jerkin'?'jerkin':null;
    const service=armor&&remote?host.armorService(armor):null;
    const serviceButton=service?button(service.label,service.open):null;
    if(serviceButton){
@@ -837,7 +877,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    let shownPractice='';
    const paintPractice=()=>{
     const live=current();
-    if(live&&item!=='vest'&&item!=='riveted'){
+    if(live&&item!=='vest'&&item!=='riveted'&&item!=='jerkin'){
      const marks=live.weaponPractice?.[item]??0;
      const key=marks+':'+(live.training?.dexterity??0);
      if(shownPractice===key)return;
@@ -896,7 +936,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      if(armor==='padded'&&stage==='Broken'){
       direction='Free exchange at the survey locker.';
       needsService=true;
-     }else if(armor==='riveted'&&condition.ceiling!==LOAN_CONDITION&&stage!=='Serviceable'){
+     }else if(armor==='jerkin'&&isJerkinCondition(condition)){
+      const mend=nextJerkinMend(condition);
+      if(mend){direction='Mending costs 1 Supply and restores '+mend.ceiling+' condition.';needsService=true;}
+      else if(jerkinCanReplace(condition)){direction='Replace it at the sewing table for 1 Scrap and 2 Supplies.';needsService=true;}
+     }else if(armor==='riveted'&&!isJerkinCondition(condition)&&condition.ceiling!==LOAN_CONDITION&&stage!=='Serviceable'){
       const repair=nextRepair(condition);
       if(repair){
        direction+=' Forge repair gives '+repair.current+'/'+repair.ceiling+' for '+ARMOR_MATERIAL_COST.repair.scrap+' Scrap.';
@@ -946,19 +990,19 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     shownRaw=token();
     if(card.isConnected)for(const repaint of repaints)repaint(repaint===paint?message:'');
    };
-   if(armor){
+   if(armor&&armor!=='jerkin'){
     const finishRow=document.createElement('div');finishRow.className='pump-armor-finish';
     const label=document.createElement('label');label.textContent=profile.name+' finish';
     const select=document.createElement('select');
     const finishes=VEST_FINISHES.filter(finish=>finish!=='brass'||armor==='riveted'&&state.stamp?.collectedAt!=null);
     for(const finish of finishes)select.append(new Option(VEST_FINISH_NAMES[finish],finish));
-    select.value=state.armorFinishes?.[armor]??'original';
+    select.value=fieldArmorFinish(state,armor);
     const save=button('Save finish',()=>{});
     save.setAttribute('aria-label','Save '+name+' finish');
     const paintFinish=()=>{
      const live=current();
      if(!live)return;
-     const saved=live.armorFinishes?.[armor]??'original';
+     const saved=fieldArmorFinish(live,armor);
      select.disabled=busy||!!live.fight||live.recovering;
      const unchanged=select.disabled||select.value===saved;
      // Bag can temporarily disable a control while refreshing town contents.
@@ -1087,7 +1131,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const worn=live.kerchief!=='none';
    const tie=live.kerchiefTie??'knot';
    const armor=equippedArmor(live);
-   const finish:VestFinish=armor?live.armorFinishes?.[armor]??'original':'original';
+   const finish:VestFinish=armor?fieldArmorFinish(live,armor):'original';
    icon.paint(saved,tie);
    showEquippedGear(dye,worn);
    dye.dataset.bagEquipOwned=String(saved!=='none');

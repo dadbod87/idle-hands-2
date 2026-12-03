@@ -1,3 +1,4 @@
+import {JERKIN_NAME} from '../game/hedgehide-jerkin.ts';
 import {MARKET_SHIRT_NAME,MARKET_SHIRT_COLORS,validMarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_BOOTS} from '../game/mosswalk-boots.ts';
 import {BUCKLER_ART,BUCKLER_NAME} from '../game/wicket-buckler.ts';
@@ -99,7 +100,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
    ...(hat?[headwearName[hat]]:[]),
    ...(boots?[MOSSWALK_BOOTS]:[]),
    ...(marketShirt?[MARKET_SHIRT_COLORS[marketShirt].name+' '+MARKET_SHIRT_NAME]:[]),
-   ...(vest?[(vest.armor==='riveted'?'Riveted survey vest':'Padded vest')+(vest.finish==='original'?'':' · '+VEST_FINISH_NAMES[vest.finish])]:[]),
+   ...(vest?[(vest.armor==='jerkin'?JERKIN_NAME:vest.armor==='riveted'?'Riveted survey vest':'Padded vest')+(vest.finish==='original'?'':' · '+VEST_FINISH_NAMES[vest.finish])]:[]),
    ...(color!=='none'?[KERCHIEF_COLORS[color].label+' · '+KERCHIEF_TIE_NAMES[tie]+(goldEdge?' · Gold edge':'')]:[]),
   ]){
    const item=document.createElement('li');item.textContent=name;itemList.append(item);

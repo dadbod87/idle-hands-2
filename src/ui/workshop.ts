@@ -274,10 +274,10 @@ export class WorkshopUI {
  get clerkCapOwned(){return this.host.townHeadwear?.()?.clerkOwned===true;}
  showEquipment(backToWork?:()=>void){this.showInventory(false,undefined,{backToWork});}
  refreshPaperDoll(){this.bag?.refreshPaperDoll();}
- showFieldGear(){this.showInventory(false,undefined,{field:true});}
+ showFieldGear(item?:string){this.showInventory(false,undefined,{field:true,fieldItem:item});}
  showMarketShirt(){this.showInventory(false,undefined,{shirt:true});}
  showHeadwear(item:EarnedHeadwear){this.showInventory(false,undefined,{item});}
- showInventory(arrange=false,received?:PropId|'bridge-kit',equipment?:{backToWork?:()=>void;item?:EarnedHeadwear;field?:boolean;shirt?:boolean}){const render=()=>{
+ showInventory(arrange=false,received?:PropId|'bridge-kit',equipment?:{backToWork?:()=>void;item?:EarnedHeadwear;field?:boolean;fieldItem?:string;shirt?:boolean}){const render=()=>{
   const b=this.host.body;b.replaceChildren();b.closest('dialog')?.classList.add('notebook-dialog');
   const chooseFurniture=this.host.inside()?(id:PropId)=>{
    this.selected=id;
@@ -341,7 +341,7 @@ export class WorkshopUI {
   const select=document.createElement('select');select.setAttribute('aria-label','Furniture to place');
   for(const id of INDOOR_PROPS){const opt=document.createElement('option');opt.value=id;opt.textContent=names[id];select.append(opt);}select.value=this.selected;select.onchange=()=>{this.selected=select.value;this.preview=null;this.renderPlacement();};arrangement.append(select);
   const placement=document.createElement('div');placement.id='placement';arrangement.append(placement);b.append(arrangement,this.button('Open journal',()=>this.switchPersonalTool(()=>this.showJournal())));this.renderPlacement();this.notice();b.append(this.disclosure());this.updateClocks();
- };this.begin('Bag',render);if(arrange)this.bag?.arrange();else if(received)this.bag?.focusReceived(received);else if(equipment){this.bag?.openPocket('equipment',true);if(equipment.item)this.bag?.focusHeadwear(equipment.item);if(equipment.field)this.bag?.focusGear();if(equipment.shirt)this.bag?.focusGear('[data-market-shirt-bag]');}}
+ };this.begin('Bag',render);if(arrange)this.bag?.arrange();else if(received)this.bag?.focusReceived(received);else if(equipment){this.bag?.openPocket('equipment',true);if(equipment.item)this.bag?.focusHeadwear(equipment.item);if(equipment.field)this.bag?.focusGear(equipment.fieldItem?'[data-pump-bag=+CSS.escape(equipment.fieldItem)+]':undefined);if(equipment.shirt)this.bag?.focusGear('[data-market-shirt-bag]');}}
  private prints?:WorkshopPrintControls;
  private firstRiverwalk(river:RiverSurvey|null|undefined){
   return this.saved&&this.ownsSave&&!this.state.job&&this.state.stats.planterPlacedAfterCraft

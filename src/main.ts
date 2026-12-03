@@ -24,7 +24,7 @@ import {showFirstPressing,showValleyGraft,valleyGraftJournal} from './ui/valley-
 import {nearbyOutfits,residentOutfit} from './ui/nearby-outfits.ts';
 import {ownsFirstPressing,earnedValleyPrint,takeValleyPrint,VALLEY_PRINT_KEY,VALLEY_PRINT_STOP_ID} from './game/valley-print.ts';
 import {MOSSBANK_VALLEY_ROAD,VALLEY_STOPS} from './game/hidden-valley-room.ts';
-import {SEWING_TABLE,sewingReady} from './game/tailoring.ts';
+import {SEWING_TABLE,sewingJob,sewingReady} from './game/tailoring.ts';
 import {refreshSewingJournal,refreshSewnClothing,sewingJournal,showCape,showTailoring,showWorkshopCoat,tailoringBagCards} from './ui/tailoring.ts';
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD} from './game/mossbank-room.ts';
 import {MOSSBANK_KEY,mossbankFromAwards,readMossbank,type SurveyPlace} from './game/mossbank.ts';
@@ -32,7 +32,7 @@ import {createMossbank} from './ui/mossbank.ts';
 import {FORGE_STOP,LOST_PROPERTY_SHELF,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
 import {satchelShelfPath} from './game/pumpworks-satchel-route.ts';
 import {routeToLowerSluice} from './game/lower-sluice-route.ts';
-import {equippedArmor,fieldArmor,readPumpworks,satchelExpired,type PumpworksPlace} from './game/pumpworks.ts';
+import {equippedArmor,fieldArmor,readPumpworks,satchelExpired,type PumpworksPlace, fieldArmorFinish } from './game/pumpworks.ts';
 import {LODGING_BEDSIDE} from './game/lodging.ts';
 import {createPumpworks} from './ui/pumpworks.ts';
 import {INKMINT_STATIONS} from './game/nursery-inkmint.ts';
@@ -141,7 +141,9 @@ let nearbyChat:NearbyChatView|undefined;
 let ordinaryJournalReady=false,forgeJournalReady=false,valleyJournalReady=false;
 function paintJournalReady(ready=ordinaryJournalReady){
  ordinaryJournalReady=ready;
- const workReady=ready||forgeJournalReady||valleyJournalReady||!!town&&sewingReady(town.snapshot?.tailoring,town.serverNow());
+ const jerkin=town?.fieldView?.state.jerkin;
+ const workReady=ready||forgeJournalReady||valleyJournalReady||!!town&&(sewingReady(town.snapshot?.tailoring,town.serverNow())||
+  jerkin?.phase==='working'&&jerkin.readyAt<=town.serverNow());
  const field=town?.fieldView;
  const lost=field?.state.satchel==='at-pump'&&!field.state.recovering&&field.playerId===town?.snapshot?.playerId;
  const kind=lost?(satchelExpired(field.state,town?.serverNow()??Date.now())?'replacement':'satchel'):workReady?'work':'';
@@ -758,7 +760,7 @@ function inkmintForJournal(){
  };
 }
 const fieldStations:Record<string,PumpworksPlace>={
- 'pumpworks-locker':'locker','pumpworks-bench':'bench',[FORGE_STOP.id]:'forge',
+ 'pumpworks-locker':'locker','pumpworks-bench':'bench',[FORGE_STOP.id]:'forge',[SEWING_TABLE.id]:'sewing-table',
  'pumpworks-cache':'cache','pumpworks-report':'desk','lodging-note':'bed',
 };
 const atFieldStation=(place:PumpworksPlace)=>session.stops.some(stop=>fieldStations[stop.id]===place&&session.canInspect(stop));
@@ -772,9 +774,13 @@ const pumpworks=createPumpworks({
   able:session.room==='pumpworks'&&scene.roomReady&&!panel.open&&!session.locked&&!document.hidden,
   position:session.position,
  }),
- equipment:()=>workshop.showFieldGear(),
+ equipment:item=>workshop.showFieldGear(item),
+ jerkinPattern:()=>({
+  learned:earnedFieldCertificate(town?.snapshot?.outing?.journal??[]),
+  sewingBusy:!!sewingJob(town?.snapshot?.tailoring),
+ }),
  armorService:armor=>{
-  const place=armor==='padded'?'locker':'forge';
+  const place=armor==='jerkin'?'sewing-table':armor==='padded'?'locker':'forge';
   if(isLowerRoom(session.room))return {
    label:'Open exit routes',
    open:()=>{
@@ -783,6 +789,10 @@ const pumpworks=createPumpworks({
      :'depths-exit';
     showPlaces(stop);
    },
+  };
+  if(place==='sewing-table')return {
+   label:atFieldStation(place)?'Open sewing table':'Walk to the sewing table',
+   open:()=>atFieldStation(place)?pumpworks.show(place):goNamedDestination('workshop',SEWING_TABLE.id,()=>pumpworks.show(place)),
   };
   if(atFieldStation(place))return {
    label:place==='locker'?'Open survey locker':'Open Dry-side forge',
@@ -867,8 +877,8 @@ const mossbank=createMossbank({
 }:undefined);
 const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt}),armor:()=>{
  const field=pumpworks.current(),armor=field?equippedArmor(field):null;
- return armor?{armor,finish:field?.armorFinishes?.[armor]??'original' as const}:null;
-},walkToSupplies:()=>goNamedDestination('square','supplies'),openShirt:()=>workshop.showMarketShirt(),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
+ return armor?{armor,finish:fieldArmorFinish(field,armor)}:null;
+},walkToSupplies:()=>goNamedDestination('square','supplies'),openShirt:()=>workshop.showMarketShirt(),openJerkin:()=>pumpworks.show('sewing-table'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
 function readPaperDoll():PaperDollView{
  const state=town?town.fieldView?.state:pumpworks.current();
  const depths=town?.depthsView?.room===session.room?town.depthsView:undefined;
@@ -881,7 +891,7 @@ function readPaperDoll():PaperDollView{
   cape:scene.rainCape,
   boots:scene.mosswalkBoots,
   vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
-  finish:vest?state?.armorFinishes?.[vest]:undefined,
+  finish:vest?fieldArmorFinish(state,vest):undefined,
   kerchief:town?scene.sharedKerchief:state?.kerchief,
   tie:town?scene.sharedKerchiefTie:state?.kerchiefTie,
   goldEdge:town?scene.sharedKerchiefGoldEdge:false,

@@ -1,3 +1,4 @@
+import{bagPocket,inspectBagItem}from'./bag-ui.ts';
 import{revealPlace}from'./helpers/places.ts';
 import{test,expect,type Page}from'@playwright/test';import{mkdirSync}from'node:fs';
 test.use({baseURL:'http://127.0.0.1:4231'});const out='test-results/browser',state=(p:Page)=>p.evaluate(()=>(window as any).__pilot.town());
@@ -107,4 +108,57 @@ test('native shared housing a First Pressing trellis goes from bench to a visibl
  await page.setViewportSize({width:1440,height:900});
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:out+'/orchard-trellis-desktop-yard.png'});
+});
+
+test('A woodland tailor collects and wears a Hedgehide Jerkin that is visible in town',async({browser,request},info)=>{
+ test.setTimeout(process.env.CI?180_000:105_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,guest]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const url='http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear';
+ const action=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+ const errors:string[]=[];
+ for(const page of [owner,guest])page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await Promise.all([owner,guest].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
+  await Promise.all([owner,guest].map(page=>page.goto(url)));
+  await Promise.all([action(owner,'Dove').tap(),action(guest,'Rowan').click()]);
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await action(owner,'Inspect Sewing table').tap();
+  await action(owner,'Sew or mend a jerkin').tap();
+  await expect(owner.locator('[data-pumpworks="sewing-table"]')).toContainText('1 Scrap · 2 Supplies · 45 min');
+  await action(owner,'Sew Hedgehide Jerkin').tap();
+  await expect(action(owner,'Collect Hedgehide Jerkin')).toBeDisabled();
+  await expect.poll(async()=>(await state(owner)).workshop.inventory.supplies).toBe(2);
+  await request.post('http://127.0.0.1:4232/advance-six-hours');
+  await owner.reload();
+  await action(owner,'Inspect Sewing table').tap();
+  await action(owner,'Check jerkin order').tap();
+  await action(owner,'Collect Hedgehide Jerkin').tap();
+  await action(owner,'Open Gear · Hedgehide Jerkin').tap();
+  const equip=action(owner,'Equip hedgehide jerkin');
+  await expect(equip).toBeFocused();
+  await equip.tap();
+  await expect(owner.locator('[data-bag-gear-slot="armor"]')).toContainText('Hedgehide Jerkin');
+  await expect(owner.locator('[data-pump-bag="jerkin"]')).toContainText('Condition 36/36');
+  await owner.screenshot({path:info.outputPath('jerkin-phone-gear.png')});
+  await action(owner,'Close panel').tap();
+  await owner.locator('#places').tap();
+  await (await revealPlace(owner,'[data-destination="door"]')).tap();
+  await action(owner,'Enter town square').tap();
+  await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot?.metrics().visual.fieldArmorArt)).toBe('pumpworks-jerkin-vest-poses');
+  await guest.locator('#places').click();
+  await guest.locator('.nearby-outfits summary').click();
+  await action(guest,'See Dove’s outfit').click();
+  await expect(guest.locator('.resident-outfit')).toContainText('Hedgehide Jerkin');
+  await expect(guest.locator('.resident-outfit')).not.toContainText('36/36');
+  await guest.screenshot({path:info.outputPath('jerkin-desktop-outfit.png')});
+  await owner.reload();
+  await action(owner,'Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Hedgehide Jerkin',true);
+  await action(owner,'Pack hedgehide jerkin').tap();
+  await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot?.metrics().visual.fieldArmorArt)).toBeNull();
+  expect(errors).toEqual([]);
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
 });

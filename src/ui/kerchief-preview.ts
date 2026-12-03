@@ -146,7 +146,10 @@ export function kerchiefPreview(look?:OutfitLook){
    if(boots&&rig)preview.insertBefore(bootLayer,coatLayer.parentNode===preview?coatLayer:vest);
    else bootLayer.remove();
    vest.style.display=armor?'':'none';
-   if(armor)vest.setAttribute('href','/art/pumpworks/'+armorArtName(armor,finish,!!rig)+'.svg');
+   if(armor){
+    if(rig)vest.setAttribute('width',armor==='jerkin'?'1792':'256');
+    vest.setAttribute('href','/art/pumpworks/'+armorArtName(armor,finish,!!rig)+'.svg');
+   }
    const wearing=color!=='none';
    paintClothes(wearing?KERCHIEF_COLORS[color].fill:null,tie,goldEdge);
    preview.dataset.tie=tie;

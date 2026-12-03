@@ -1,3 +1,4 @@
+import {JERKIN_ACTIONS} from './hedgehide-jerkin.ts';
 import {MAUL_ACTIONS} from './gatekeeper-maul.ts';
 import {BUCKLER_ACTIONS} from './wicket-buckler.ts';
 import {LANTERN_ACTIONS} from './field-lantern.ts';
@@ -15,7 +16,7 @@ const id=z.uuid();
 const stationAction=z.union([
  z.enum(['issue','borrow-bow','borrow-staff','borrow-vest','equip','pack','equip-bow','pack-bow',
   'equip-staff','pack-staff','borrow-blade','equip-blade','pack-blade','equip-vest','pack-vest','oatcake','rest','rematch','wake','recover','replace-satchel','report',
-  'start-forge','collect-forge','start-stamp','collect-stamp','equip-riveted','pack-riveted',...TRAINING_ACTIONS,...ARMOR_MAINTENANCE_ACTIONS,...LANTERN_ACTIONS,...BUCKLER_ACTIONS,...MAUL_ACTIONS,...Object.keys(TWO_HAND_FITS) as TwoHandFit[]]),
+  'start-forge','collect-forge','start-stamp','collect-stamp','equip-riveted','pack-riveted',...JERKIN_ACTIONS,...TRAINING_ACTIONS,...ARMOR_MAINTENANCE_ACTIONS,...LANTERN_ACTIONS,...BUCKLER_ACTIONS,...MAUL_ACTIONS,...Object.keys(TWO_HAND_FITS) as TwoHandFit[]]),
  z.object({armor:z.enum(['padded','riveted']),finish:z.enum(VEST_FINISHES)}).strict(),
 ]);
 const actionBase={id,revision:z.number().int().min(0).max(MAX_FIELD_REVISION)};

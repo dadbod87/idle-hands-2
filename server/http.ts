@@ -1,3 +1,4 @@
+import {isJerkinAction} from '../src/game/hedgehide-jerkin.ts';
 import {wornMarketShirt,type MarketShirtDye} from '../src/game/market-shirt.ts';
 import {wornRainCape,type CapeColor} from '../src/game/rain-cape.ts';
 import {CollectorDialStore} from './collector-dial-store.ts';
@@ -23,7 +24,7 @@ import {z} from 'zod';
 import {TransportAdmission,BoundedStream} from './transport.ts';
 import {SharedField} from './field-outing.ts';
 import {FieldStore} from './field-store.ts';
-import {fieldMaterialCost,equippedArmor,type PumpworksState} from '../src/game/pumpworks.ts';
+import {fieldMaterialCost,equippedArmor,fieldArmorFinish,type PumpworksState} from '../src/game/pumpworks.ts';
 import {isTwoHandFit,equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
 import {FIRST_AID_CHECKPOINT,sharedFieldInputSchema,type FieldRecoveryCheckpoint,type SharedFieldView} from '../src/game/shared-field.ts';
@@ -162,7 +163,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  }
  function publishFieldOutfit(current:Resident,state:PumpworksState){
   const armor=equippedArmor(state)??undefined;
-  const finish=armor?state.armorFinishes?.[armor]??'original':undefined;
+  const finish=armor?fieldArmorFinish(state,armor):undefined;
   const weapon=equippedFieldWeapon(state)??undefined;
   const buckler=state.buckler?.phase==='equipped'?true as const:undefined;
   if(current.wornArmor?.armor===armor&&current.wornArmor?.finish===finish&&current.wornWeapon===weapon&&current.wornBuckler===buckler)return;
@@ -292,7 +293,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const release=admission.acquire('field',id);if(!release)return throttled(res);
     try{
      const intent=payload?sharedFieldInputSchema.parse(await payload):null;
-     if(intent?.kind==='station'&&(intent.action==='wake'||isTwoHandFit(intent.action))&&intent.expectedPlayerId!==id)
+     if(intent?.kind==='station'&&(intent.action==='wake'||isTwoHandFit(intent.action)||isJerkinAction(intent.action))&&intent.expectedPlayerId!==id)
       return json(res,409,{message:intent.action==='wake'?'The active resident changed. Reopen first aid for the current resident.':'The active resident changed. Review your fit again.'});
      if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
      const current=await resident(id);
@@ -309,7 +310,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const result=await field.input(id,current.value,intent,at,fieldConnected(id));
        const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
        const confirmedStation=result.ok&&!result.replayed&&intent.kind==='station'?intent.action:null;
-       const privateGearChanged=isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern'||confirmedStation==='equip-buckler'||confirmedStation==='pack-buckler'||confirmedStation==='equip-maul'||confirmedStation==='pack-maul'||isTwoHandFit(confirmedStation);
+       const privateGearChanged=isJerkinAction(confirmedStation)||isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern'||confirmedStation==='equip-buckler'||confirmedStation==='pack-buckler'||confirmedStation==='equip-maul'||confirmedStation==='pack-maul'||isTwoHandFit(confirmedStation);
        if(result.view.inRoom||relocated||privateGearChanged||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
        if(fieldMaterialCost(confirmedStation))invalidateResident(id);
        return json(res,200,result);

@@ -1,5 +1,10 @@
 import type {Pool,PoolClient} from 'pg';
 import {z} from 'zod';
+import {earnedFieldCertificate} from '../src/game/outing.ts';
+import {isJerkinStationAction} from '../src/game/hedgehide-jerkin.ts';
+import {sewingJob} from '../src/game/tailoring.ts';
+import {privateOuting} from './outing.ts';
+import {readTailoring} from './tailoring.ts';
 import {armorCondition} from '../src/game/armor-condition.ts';
 import {isTrainingAction,trainingHealth,trainingMana,trainingPoints,WARD_PREVENTION} from '../src/game/adventurer-attributes.ts';
 import {isCurrentWorkshop,loadWorkshop,type WorkshopState} from '../src/game/live-workshop.ts';
@@ -86,21 +91,26 @@ export class FieldStore {
 
  async apply(id:string,current:FieldRecord,action:PumpworksAction,place:PumpworksPlace,now:number,receipt?:Omit<FieldReceipt,'message'>){
   const training=isTrainingAction(action);
+  const sewing=isJerkinStationAction(action);
   const cost=fieldMaterialCost(action);
-  const initial=training?null:applyPumpworks(current.state,action,place,now,{wear:true,connected:true});
+  const initial=training||sewing?null:applyPumpworks(current.state,action,place,now,{wear:true,connected:true});
   if(initial&&!initial.ok)return initial;
-  const client=training||cost||initial?.returnToBed?await this.pool.connect():null;
+  const client=training||sewing||cost||initial?.returnToBed?await this.pool.connect():null;
   const db=client??this.pool;
   try{
-   let earnedTraining=0;
+   let earnedTraining=0,knowsJerkin=false,sewingBusy=false;
    let paidWorkshop:WorkshopState|undefined;
    if(client){
     await client.query('begin');
     // All mutations which also need the resident row take that lock first.
     const {rows}=await client.query('select position,workshop from ih2.players where id=$1 for update',[id]);
     const resident=rows[0];
-    const requiredRoom=training?'workshop':'pumpworks';
+    const requiredRoom=training||sewing?'workshop':'pumpworks';
     if(resident?.position?.room!==requiredRoom)throw new FieldWriteConflict();
+    if(action==='start-jerkin'){
+     knowsJerkin=earnedFieldCertificate((await privateOuting(client,id)).journal);
+     sewingBusy=!!sewingJob(await readTailoring(client,id));
+    }
     if(training||cost){
      const workshop=loadWorkshop(resident.workshop,now);
      if(workshop.recovered)throw new FieldWriteConflict();
@@ -121,13 +131,13 @@ export class FieldStore {
       state.inventory.supplies-=cost.supplies;
       state.revision++;
       state.observedAt=now;
-      state.lastMessage='Materials used at the field forge.';
+      state.lastMessage=sewing?'Materials used at the sewing table.':'Materials used at the field forge.';
       if(!isCurrentWorkshop(state))throw new FieldWriteConflict();
       paidWorkshop=state;
      }
     }
    }
-   const applied=initial??applyPumpworks(current.state,action,place,now,{earnedTraining,wear:true,connected:true});
+   const applied=initial??applyPumpworks(current.state,action,place,now,{earnedTraining,knowsJerkin,sewingBusy,wear:true,connected:true});
    if(!applied.ok){
     if(client)await client.query('rollback');
     return applied;

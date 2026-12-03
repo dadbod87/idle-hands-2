@@ -5,8 +5,11 @@ import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
+import {SEWING_TABLE} from '../src/game/tailoring.ts';
+import {createOuting} from '../src/game/outing.ts';
 import {worlds} from '../src/game/world.ts';
 import {VALLEY_PRESS_AWARD} from '../src/game/valley-print.ts';
+const tailoringResidents=[{id:'dove',name:'Dove'},{id:'rowan',name:'Rowan'}];
 const recoveryResident={id:'depth-fixture-tern',name:'Tern'};
 const satchelResidents=[
  {id:'field-cattail',name:'Cattail',expired:false},
@@ -15,7 +18,7 @@ const satchelResidents=[
 const review=process.env.IH2_HOUSING_REVIEW==='1',apiPort=review?4240:4230,controlPort=review?4242:4232,gamePort=review?4241:4231;
 const {pool}=await openBrowserDatabase(review?'ih2_housing_review':'ih2_housing_browser');
 await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
-let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
+let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,...tailoringResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const casey=await app.store.ensurePlayer('casey','Casey');
@@ -29,6 +32,21 @@ await pool.query('update ih2.players set workshop=$2 where id=$1',['casey',casey
 await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',['casey',VALLEY_PRESS_AWARD]);
 await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2)',['casey',casey.workshop.placements]);
 await app.store.savePosition('casey',{room:'workshop',position:worlds.workshop.stops.find(site=>site.id==='bench')!.point});
+// Keep the actual sewing commands under test. Only the prior fictional repairs and materials are seeded.
+const dove=await app.store.ensurePlayer('dove','Dove');
+dove.workshop.inventory.scrap=2;
+dove.workshop.inventory.supplies=4;
+await pool.query('update ih2.players set workshop=$2 where id=$1',['dove',dove.workshop]);
+const observedAt=now();
+await pool.query('insert into ih2.outings(player_id,state) values($1,$2)',['dove',{
+ ...createOuting(observedAt),runs:2,revision:14,journal:[
+  {id:'dove-wind',variant:'wind',route:'main',finishedAt:observedAt},
+  {id:'dove-bank',variant:'soft-bank',route:'detour',finishedAt:observedAt},
+ ],
+}]);
+await app.store.savePosition('dove',{room:'workshop',position:SEWING_TABLE.point});
+await app.store.ensurePlayer('rowan','Rowan');
+await app.store.savePosition('rowan',{room:'square',position:worlds.workshop.stops.find(site=>site.id==='door')!.arrival!});
 // The primary browser roster is full. Keep this independent encounter here.
 await app.store.ensurePlayer(recoveryResident.id,recoveryResident.name);
 await app.store.savePosition(recoveryResident.id,{room:LOWER_ROOMS[0],position:LANDING_BENCH.point});

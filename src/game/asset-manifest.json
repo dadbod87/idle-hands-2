@@ -1500,6 +1500,16 @@
       "kind": "original-svg"
     },
     {
+      "id": "jerkin-vest",
+      "path": "art/pumpworks/jerkin-vest.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "jerkin-vest-poses",
+      "path": "art/pumpworks/jerkin-vest-poses.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "market-shirt-moss",
       "path": "art/tailoring/market-shirt-moss.svg",
       "kind": "original-svg"

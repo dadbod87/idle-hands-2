@@ -35,13 +35,14 @@ export function validKerchief(value:unknown):value is FieldKerchief{
 export const VEST_FINISHES=['original','blackberry','dusk','brass'] as const;
 export type VestFinish=typeof VEST_FINISHES[number];
 export const VEST_FINISH_NAMES={original:'Original',blackberry:'Blackberry',dusk:'Dusk blue',brass:'Brass plate'} as const;
-export type FieldArmor='padded'|'riveted';
+export type FieldArmor='padded'|'riveted'|'jerkin';
 export type WornArmor={armor:FieldArmor;finish:VestFinish};
-export type ArmorFinishAction=WornArmor;
+export type ArmorFinishAction={armor:Exclude<FieldArmor,'jerkin'>;finish:VestFinish};
 
 export function validWornArmor(value:unknown):value is WornArmor{
  if(!value||typeof value!=='object')return false;
  const {armor,finish}=value as Partial<WornArmor>;
+ if(armor==='jerkin')return finish==='original';
  return (armor==='padded'||armor==='riveted')&&finish!==undefined&&VEST_FINISHES.includes(finish)
   &&(armor==='riveted'||finish!=='brass');
 }

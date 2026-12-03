@@ -5,6 +5,12 @@ import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {database,migrate} from '../server/db.ts';
 import {TownStore} from '../server/live-store.ts';
+import {FieldStore,applyDungeonContact} from '../server/field-store.ts';
+import {SharedField} from '../server/field-outing.ts';
+import {createOuting} from '../src/game/outing.ts';
+import {WARD_PREVENTION} from '../src/game/adventurer-attributes.ts';
+import {JERKIN_ORDER_MS} from '../src/game/hedgehide-jerkin.ts';
+import type {SharedFieldAction} from '../src/game/shared-field.ts';
 import {tailoringFromRow} from '../server/tailoring.ts';
 import {EDGING_COST,NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_TABLE,TAILOR_MS,tailoringRank,type TailoringAction} from '../src/game/tailoring.ts';
 
@@ -439,6 +445,95 @@ test('Market shirt pays once, collects at the server deadline and keeps its save
   assert.equal(fitted.snapshot.workshop.inventory.supplies,1);
  }finally{
   await pool.query('delete from ih2.players where id=any($1)',[[owner,peer]]);
+  await pool.end();
+ }
+});
+
+test('Woodland armor shares the physical sewing table, survives paid retries and uses real dungeon condition', {skip:!target,timeout:15_000},async()=>{
+ const owner='jerkin-tailor',pool=database(target);
+ let now=Date.UTC(2026,11,3,16);
+ const store=new TownStore(pool,{now:()=>now});
+ const fieldStore=new FieldStore(pool),field=new SharedField(fieldStore,'isolated-woodland-armor');
+ const table={room:'workshop',position:SEWING_TABLE.point} as const;
+ const afar={room:'square',position:{x:24,y:25}} as const;
+ const intent=(action:SharedFieldAction,revision:number)=>
+  ({id:randomUUID(),revision,kind:'station' as const,action,expectedPlayerId:owner});
+ try{
+  if(disposable&&new URL(target!).port==='56371'){
+   const result=await pool.query("select current_setting('data_directory') as directory, current_database() as name");
+   assert.equal(result.rows[0].name,'ih2_test');
+   assert.equal(realpathSync(result.rows[0].directory),realpathSync(disposable));
+  }
+  await migrate(pool);
+  const {workshop}=await store.ensurePlayer(owner,'Fictional Woodland Tailor');
+  await store.savePosition(owner,table);
+  workshop.inventory.scrap=2;
+  workshop.inventory.supplies=5;
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[owner,workshop]);
+  assert.equal((await field.input(owner,afar,intent('start-jerkin',0),now,true)).ok,false);
+  const locked=await field.input(owner,table,intent('start-jerkin',0),now,true);
+  assert.equal(locked.ok,false);
+  assert.match(locked.message,/both woodland repairs/);
+  assert.deepEqual((await store.snapshot(owner)).workshop.inventory,workshop.inventory);
+  const journal={...createOuting(now),runs:2,revision:12,journal:[
+   {id:'wind-repair',variant:'wind',route:'main',finishedAt:now},
+   {id:'bank-repair',variant:'soft-bank',route:'detour',finishedAt:now},
+  ]};
+  await pool.query('insert into ih2.outings(player_id,state) values($1,$2)',[owner,journal]);
+  const sewing=(kind:'start'|'collect'|'start-shirt',expectedRevision:number)=>
+   store.execute(owner,{id:randomUUID(),kind:'tailoring',expectedRevision,expectedPlayerId:owner,action:{kind}},table);
+  const first=await sewing('start',0);
+  assert.ok(first.ok,first.message);
+  assert.match((await field.input(owner,table,intent('start-jerkin',0),now,true)).message,/current sewing order/);
+  now+=TAILOR_MS;
+  const unlock=await sewing('collect',first.revision);
+  assert.ok(unlock.ok,unlock.message);
+  const order=intent('start-jerkin',0),started=await field.input(owner,table,order,now,true);
+  assert.ok(started.ok,started.message);
+  assert.equal((await field.input(owner,table,order,now,true)).replayed,true);
+  const paid=await store.snapshot(owner);
+  assert.deepEqual(paid.workshop.inventory,{scrap:1,timber:0,supplies:2});
+  assert.match((await sewing('start-shirt',paid.workshop.revision)).message,/Collect the Hedgehide Jerkin/);
+  const due=now+JERKIN_ORDER_MS;
+  assert.equal(started.view.state.jerkin?.readyAt,due);
+  now=due-1;
+  assert.equal((await field.input(owner,table,intent('collect-jerkin',started.view.state.revision),now,true)).ok,false);
+  now++;
+  const packed=await field.input(owner,table,intent('collect-jerkin',started.view.state.revision),now,true);
+  assert.ok(packed.ok,packed.message);
+  assert.equal(packed.view.state.jerkin?.phase,'packed');
+  const equipped=await field.input(owner,table,intent('equip-jerkin',packed.view.state.revision),now,true);
+  assert.ok(equipped.ok,equipped.message);
+  assert.equal(equipped.view.state.jerkin?.phase,'equipped');
+  const hit=async(raw:number,ward=false)=>{
+   const client=await pool.connect();
+   try{
+    await client.query('begin');
+    const result=await applyDungeonContact(client,owner,raw,8,ward);
+    await client.query('commit');
+    return result;
+   }catch(error){await client.query('rollback');throw error;}finally{client.release();}
+  };
+  const mite=await hit(2);
+  assert.equal(mite.damage,1);
+  assert.deepEqual(mite.condition,{current:35,ceiling:36});
+  const collector=await hit(3,true);
+  assert.equal(collector.damage,Math.max(0,2-WARD_PREVENTION));
+  assert.deepEqual(collector.condition,{current:32,ceiling:36});
+  for(let hitCount=0;hitCount<6;hitCount++)await hit(2);
+  field.invalidate(owner);
+  const worn=await fieldStore.read(owner);
+  assert.equal(worn.state.armorCondition?.jerkin?.current,26);
+  const mend=intent('mend-jerkin',worn.state.revision);
+  const repaired=await field.input(owner,table,mend,now,true);
+  assert.ok(repaired.ok,repaired.message);
+  assert.equal((await field.input(owner,table,mend,now,true)).replayed,true);
+  const reread=await new FieldStore(pool).read(owner);
+  assert.deepEqual(reread.state.armorCondition?.jerkin,{current:27,ceiling:27});
+  assert.equal(reread.state.jerkin?.phase,'equipped');
+  assert.equal((await store.snapshot(owner)).workshop.inventory.supplies,1);
+ }finally{
+  await pool.query('delete from ih2.players where id=$1',[owner]);
   await pool.end();
  }
 });

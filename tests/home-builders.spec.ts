@@ -62,7 +62,7 @@ test('ordinary newcomer can compare prices, use keyboard free exit and cannot sp
 test('native shared housing a First Pressing trellis goes from bench to a visible yard',async({page,request})=>{
  test.setTimeout(process.env.CI?180000:100000);
  await page.setViewportSize({width:360,height:680});
- await ready(page,'Casey');
+ await ready(page,'Linn');
  const openBench=async()=>{
   if(await page.locator('dialog[open] #panel-title').textContent({timeout:500}).catch(()=>null)==='Your work bench')return;
   await page.locator('#interact').click();

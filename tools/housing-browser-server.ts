@@ -8,7 +8,7 @@ import {LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
 import {OUTING_STOPS,createOuting} from '../src/game/outing.ts';
 import {worlds} from '../src/game/world.ts';
 import {VALLEY_PRESS_AWARD} from '../src/game/valley-print.ts';
-const tailoringResidents=[{id:'dove',name:'Dove'},{id:'rowan',name:'Rowan'}];
+const extraResidents=[{id:'dove',name:'Dove'},{id:'rowan',name:'Rowan'},{id:'linn',name:'Linn'}];
 const recoveryResident={id:'depth-fixture-tern',name:'Tern'};
 const satchelResidents=[
  {id:'field-cattail',name:'Cattail',expired:false},
@@ -17,20 +17,20 @@ const satchelResidents=[
 const review=process.env.IH2_HOUSING_REVIEW==='1',apiPort=review?4240:4230,controlPort=review?4242:4232,gamePort=review?4241:4231;
 const {pool}=await openBrowserDatabase(review?'ih2_housing_review':'ih2_housing_browser');
 await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
-let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,...tailoringResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
+let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
-const casey=await app.store.ensurePlayer('casey','Casey');
-casey.workshop.carpentry.lessonAt=casey.workshop.observedAt;
-casey.workshop.carpentry.saw.owned=true;
-Object.assign(casey.workshop.carpentry.pine,{available:3,carried:3,gathered:3});
-Object.assign(casey.workshop.garden,{practice:2,planted:2});
-casey.workshop.garden.produce.marigold=2;
-casey.workshop.garden.harvested.marigold=2;
-await pool.query('update ih2.players set workshop=$2 where id=$1',['casey',casey.workshop]);
-await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',['casey',VALLEY_PRESS_AWARD]);
-await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2)',['casey',casey.workshop.placements]);
-await app.store.savePosition('casey',{room:'workshop',position:worlds.workshop.stops.find(site=>site.id==='bench')!.point});
+const linn=await app.store.ensurePlayer('linn','Linn');
+linn.workshop.carpentry.lessonAt=linn.workshop.observedAt;
+linn.workshop.carpentry.saw.owned=true;
+Object.assign(linn.workshop.carpentry.pine,{available:3,carried:3,gathered:3});
+Object.assign(linn.workshop.garden,{practice:2,planted:2});
+linn.workshop.garden.produce.marigold=2;
+linn.workshop.garden.harvested.marigold=2;
+await pool.query('update ih2.players set workshop=$2 where id=$1',['linn',linn.workshop]);
+await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',['linn',VALLEY_PRESS_AWARD]);
+await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2)',['linn',linn.workshop.placements]);
+await app.store.savePosition('linn',{room:'workshop',position:worlds.workshop.stops.find(site=>site.id==='bench')!.point});
 // Keep the actual sewing commands under test. Only the prior fictional repairs and materials are seeded.
 const dove=await app.store.ensurePlayer('dove','Dove');
 dove.workshop.inventory.scrap=2;

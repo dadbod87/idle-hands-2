@@ -150,7 +150,7 @@ export class BagView {
    if(chooseSpot&&stack.group==='furniture'){
     choose=document.createElement('button');
     choose.type='button';
-    choose.className='bag-choose-spot';
+    choose.className=yard?'bag-choose-spot bag-yard-route':'bag-choose-spot';
     choose.textContent=yard?'Choose a yard spot':'Choose a spot';
     choose.setAttribute('aria-label',choose.textContent+' for '+stack.name);
     choose.hidden=true;

@@ -533,6 +533,7 @@ test('Woodland armor shares the physical sewing table, survives paid retries and
   assert.equal(reread.state.jerkin?.phase,'equipped');
   assert.equal((await store.snapshot(owner)).workshop.inventory.supplies,1);
  }finally{
+  await pool.query('delete from ih2.outings where player_id=$1',[owner]);
   await pool.query('delete from ih2.players where id=$1',[owner]);
   await pool.end();
  }

@@ -124,8 +124,8 @@ test('A woodland tailor collects and wears a Hedgehide Jerkin that is visible in
   await Promise.all([owner,guest].map(page=>page.goto(url)));
   await Promise.all([action(owner,'Dove').tap(),action(guest,'Rowan').click()]);
   await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
-  await action(owner,'Inspect Sewing table').tap();
-  await action(owner,'Sew or mend a jerkin').tap();
+  await action(owner,'Inspect Woodland work desk').tap();
+  await action(owner,'Use your jerkin pattern').tap();
   await expect(owner.locator('[data-pumpworks="sewing-table"]')).toContainText('1 Scrap · 2 Supplies · 45 min');
   await action(owner,'Sew Hedgehide Jerkin').tap();
   await expect(action(owner,'Collect Hedgehide Jerkin')).toBeDisabled();

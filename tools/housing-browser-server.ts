@@ -5,8 +5,7 @@ import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
 import {freshPumpworks} from '../src/game/pumpworks.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
-import {SEWING_TABLE} from '../src/game/tailoring.ts';
-import {createOuting} from '../src/game/outing.ts';
+import {OUTING_STOPS,createOuting} from '../src/game/outing.ts';
 import {worlds} from '../src/game/world.ts';
 import {VALLEY_PRESS_AWARD} from '../src/game/valley-print.ts';
 const tailoringResidents=[{id:'dove',name:'Dove'},{id:'rowan',name:'Rowan'}];
@@ -44,7 +43,7 @@ await pool.query('insert into ih2.outings(player_id,state) values($1,$2)',['dove
   {id:'dove-bank',variant:'soft-bank',route:'detour',finishedAt:observedAt},
  ],
 }]);
-await app.store.savePosition('dove',{room:'workshop',position:SEWING_TABLE.point});
+await app.store.savePosition('dove',{room:'square',position:OUTING_STOPS[0].point});
 await app.store.ensurePlayer('rowan','Rowan');
 await app.store.savePosition('rowan',{room:'square',position:worlds.workshop.stops.find(site=>site.id==='door')!.arrival!});
 // The primary browser roster is full. Keep this independent encounter here.

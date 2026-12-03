@@ -1,7 +1,7 @@
 import {MOSSWALK_BOOTS} from '../game/mosswalk-boots.ts';
 import{OUTING_STOPS,condition,createOuting,earnedFieldCertificate,outingNext,type OutingState,type OutingIntent,type OutingStation}from'../game/outing.ts';
 import{OutingSaveWriter}from'../persistence/outing-save.ts';import type{TownClient}from'./town-client.ts';import './outing.css';
-type Host={open:(title:string)=>void;body:HTMLElement;position:()=>{room:string;position:{x:number;y:number}};go:(id:string)=>void;changed:()=>void;feedback:(message:string)=>void;previewCertificate?:()=>void};
+type Host={open:(title:string)=>void;body:HTMLElement;position:()=>{room:string;position:{x:number;y:number}};go:(id:string)=>void;changed:()=>void;feedback:(message:string)=>void;previewCertificate?:()=>void;openJerkin?:()=>void};
 export class OutingUI{
  private local:OutingSaveWriter;private opened=false;private busy=false;private epoch=0;private owner='';private key='';private message='';
  constructor(private host:Host,private town:TownClient|null){
@@ -122,6 +122,10 @@ export class OutingUI{
    }
   });
   const journalAnchor=b.querySelector('.outing-condition');
+  if(!run&&this.host.openJerkin&&earnedFieldCertificate(s.journal)){
+   const next=this.button('Use your jerkin pattern',this.host.openJerkin);
+   b.append(next);
+  }
   if(!run&&s.journal.length&&journalAnchor)journalAnchor.before(journal);
   else b.append(journal);
   const status=this.p(this.message||(!this.town&&this.local.blocked?this.local.message:run?'Tools are borrowed. Follow the marked stops, then return to the desk.':s.journal.length?'Tool returned. Your repair is saved.':'Borrowing is free. You can return unfinished.'),'outing-status');status.role='status';status.tabIndex=-1;const conditionLine=b.querySelector('.outing-condition');if(!run&&s.journal.length)journal.after(status);else if(conditionLine)conditionLine.after(status);else b.append(status);

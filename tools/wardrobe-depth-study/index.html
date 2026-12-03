@@ -25,7 +25,19 @@
     <p id="detail">Tap a piece to fit or pack it.</p>
    </section>
   </div>
+  <section class="material-trial" aria-labelledby="material-heading">
+   <h2 id="material-heading">Compare field armor</h2>
+   <p>Try the same hit in both materials.</p>
+   <fieldset id="impact">
+    <legend>Incoming hit</legend>
+    <label><input type="radio" name="impact" value="glancing" checked> Trail scrape</label>
+    <label><input type="radio" name="impact" value="heavy"> Heavy slam</label>
+   </fieldset>
+   <div id="armor-comparison"></div>
+   <p class="study-note">Proposed values for this fitting study.</p>
+  </section>
  </main>
  <script type="module" src="./main.js"></script>
+ <script type="module" src="./armor.js"></script>
 </body>
 </html>

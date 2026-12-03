@@ -20,7 +20,10 @@
 | One- and two-handed fitting study | `e4225f9` | Two logic cases and two each in Chrome and WebKit. |
 | Cottage furnishing study | `2fe8b4a` | Keyboard in Chrome and 320-pixel touch in WebKit with 200% text. Terra reviewed the final room images. |
 | Craftable Two-Person Bench | `ea20bdb` | Build, focused logic, and actual browser crafting and placing in Chrome and WebKit. Browser fixtures used seeded local saves and a fixed test clock. |
-| Combined Gear, cape, bench and Collector display | `13bd1cf` | Build and design checks. The exact isolated database gate is running. Full browser acceptance follows the existing test queue. |
+| Combined Gear, cape, bench and Collector display | `13bd1cf` | 705 domain and database cases and isolated restart. Full browser acceptance follows the current queue. |
+| Wicket Buckler | `d976b12` | 708 domain and database cases and isolated restart. |
+| Gatekeeper’s Maul | `736b214` | 710 domain and database cases and isolated restart. Both forged items crossed real material/deadline/save boundaries. |
+| Two-hand confirmation and bench Bag layout | `8ab248e` | Focused logic and Chrome/WebKit bench at enlarged phone text. The two-hand multiplayer scenario is queued. |
 
 ## What a player can review
 
@@ -48,10 +51,14 @@ The [bench candidate](https://github.com/dadbod87/idle-hands-2/tree/feat/craftab
 
 [Crafted bench placed in the workshop](crafted-bench-workshop.png) · [Bench received in Bag at 320px with 200% text](crafted-bench-bag-phone.png)
 
+The [first offhand and heavier weapon batch](https://github.com/dadbod87/idle-hands-2/tree/feat/two-hand-confirmation) adds the Wicket Buckler and the Gatekeeper’s Maul. The shield extends the timed brace against a charge. The maul counters harder and takes longer to recover. Switching from the equipped shield to a two-hand weapon previews what will be packed, then applies both changes in one save. The [short training study](https://github.com/dadbod87/idle-hands-2/tree/design/field-kit-timing) used keyboard and phone touch to rehearse a block, counter and step away from the pressure ring.
+
+[Training drill](field-drill-desktop.png) · [Armor and footwear silhouettes](wardrobe-study-desktop.png)
+
 [Original cape on four figures](cape-layers-desktop.png) · [Blue Enamel Dial at phone size](dial-art-phone.png) · [Phone loadout fitting](field-kit-phone.png) · [Cottage furnishings](furnishing-study-desktop.png)
 
 ## Evidence boundaries
 
-Native testing used a separate, disposable practice database. Some Gear, housing and wall-preview captures intercepted fictional shared-resident records to show selected equipment, awarded items and visitor conditions. The reward study used in-memory fixed example rolls. Terra inspected screenshot readability and reported the narrow title and selector issues. Browser tests checked interaction separately. No physical phone was used.
+Native testing used a separate, disposable practice database. Some Gear, housing and wall-preview captures intercepted fictional shared-resident records to show selected equipment, awarded items and visitor conditions. The reward study used in-memory fixed example rolls. Terra inspected screenshot readability and reported the narrow title and selector issues. Browser tests checked interaction separately. The bench Bag count moved below the item after Terra cleared the room placement but found a small artwork overlap. No physical phone was used.
 
 The saved previews and protected practice database stayed stopped. There was no hosting change or release. Main and the two open PRs kept their existing review state. Standard hosted runs triggered: 0. Summed hosted runner minutes this session: 0. Recent standard hosted runs [PR #108](https://github.com/dadbod87/idle-hands-2/actions/runs/45222113854) and [PR #109](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583) used about 49.9 and 51.0 summed runner minutes, respectively. Browser shards accounted for about 46.1 and 47.6 minutes. The longest November 23 browser job spent 16 min 20 sec in assigned cases, 20 sec installing Chromium, and 4 sec building. The exact Journal checkpoint’s local timings also identify the Lower Pumpworks file at 3 min 10 sec and the upper Pumpworks file at 2 min 34 sec. Measure repeated setup within those scenario bodies before changing runner setup. All coverage and the three groups remain required.

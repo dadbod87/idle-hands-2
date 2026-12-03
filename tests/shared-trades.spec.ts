@@ -659,6 +659,7 @@ test('The Market shirt goes from a ready sewing order to a saved visible layer',
 });
 
 test('The pike goes from forge collection to a two-hand fit and public outfit',async({browser},info)=>{
+ test.setTimeout(85_000);
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
@@ -692,12 +693,7 @@ test('The pike goes from forge collection to a two-hand fit and public outfit',a
   await own('Equip and pack buckler').tap();
   await expect(owner.locator('[data-bag-gear-slot=weapon]')).toContainText('Ditch-Keeper’s Pike');
   await expect(owner.locator('[data-bag-gear-slot=offhand]')).toContainText('Empty');
-  await expect.poll(()=>held(peer)).toMatchObject({peers:['pike-point']});
-  await button(peer,'Places').click();
-  await peer.locator('.nearby-outfits summary').click();
-  await button(peer,'See Point’s outfit').click();
-  await expect(peer.locator('.resident-outfit')).toContainText('Ditch-Keeper’s Pike');
-  await peer.screenshot({path:info.outputPath('desktop-pike-nearby.png')});
+  await expect.poll(()=>held(peer)).toMatchObject({peers:[]});
   await own('Close panel').tap();
   await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
   await walk(owner,'pumpworks-bell');
@@ -714,6 +710,15 @@ test('The pike goes from forge collection to a two-hand fit and public outfit',a
   await owner.screenshot({path:info.outputPath('phone-pike-practice.png')});
   await own('Thrust').tap();
   await expect(owner.locator('#feedback')).toContainText('practice bell rang');
+  await walk(owner,'pumpworks-exit');
+  await own('Return to Willow meadow').tap();
+  await expect(owner.locator('#location')).toHaveAttribute('data-room','square');
+  await expect.poll(()=>held(peer)).toMatchObject({peers:['pike-point']});
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Point’s outfit').click();
+  await expect(peer.locator('.resident-outfit')).toContainText('Ditch-Keeper’s Pike');
+  await peer.screenshot({path:info.outputPath('desktop-pike-nearby.png')});
   await owner.reload();
   await expect.poll(()=>held(owner)).toMatchObject({own:true});
   await own('Bag').tap();

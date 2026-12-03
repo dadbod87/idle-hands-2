@@ -323,6 +323,11 @@ test('a crafted workshop clock keeps town time and survives a reload',async({bro
   await control('Close panel').tap();
   await expect.poll(async()=>{const reading=await clockReading();return reading.count===1&&reading.drawn===reading.minute}).toBe(true);
   const day=await clockReading();
+  await walkVisible(page,9.25,10.05);
+  await expect.poll(async()=>{
+   const position=(await pos(page)).position;
+   return Math.hypot(position.x-9.25,position.y-10.05);
+  }).toBeLessThan(.5);
   await page.screenshot({path:info.outputPath('phone-department-timekeeper.png')});
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/?sky-study=1&phase=night&weather=clear');

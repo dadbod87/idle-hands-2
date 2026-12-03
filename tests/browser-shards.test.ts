@@ -1,9 +1,10 @@
+import {execFileSync} from 'node:child_process';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {summarizeBrowserEvidence} from '../tools/summarize-browser-evidence.mjs';
+import {recordedBrowserShards,summarizeBrowserEvidence} from '../tools/summarize-browser-evidence.mjs';
 import {browserFocus,browserShards,nativeShardOutput} from '../tools/run-browser-shard.mjs';
 
 test('browser groups cover all files exactly once and retain the ordered real-town journey',()=>{
@@ -71,5 +72,33 @@ test('evidence summaries account for duplicates, missing shards and retry time',
   assert.equal(finished.complete,true);
   assert.equal(finished.uniqueCases,3);
   assert.ok(finished.slowestFiles.every(file=>file.durationMs===50));
+ }finally{rmSync(root,{force:true,recursive:true});}
+});
+
+
+test('browser evidence uses the recorded revision even after the shard map changes',()=>{
+ const root=mkdtempSync(join(tmpdir(),'ih2-history-proof.'));
+ const git=(...args:string[])=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ const ordered=['shared-town.spec.ts','starter-homes.spec.ts','trail.spec.ts','z-first-visit.spec.ts'];
+ const old={'1':['square.spec.ts'],'2':ordered,'3':['workshop.spec.ts']};
+ const newLayout={'1':['workshop.spec.ts'],'2':ordered,'3':['square.spec.ts']};
+ const writeMap=(groups:typeof old)=>writeFileSync(join(root,'tools','browser-shards.json'),JSON.stringify(groups));
+ try{
+  git('init','--quiet');
+  git('config','user.email','fixture@example.invalid');
+  git('config','user.name','Browser evidence fixture');
+  git('config','commit.gpgsign','false');
+  git('config','core.hooksPath','/dev/null');
+  mkdirSync(join(root,'tools'));
+  mkdirSync(join(root,'tests'));
+  for(const file of Object.values(old).flat())writeFileSync(join(root,'tests',file),'');
+  writeMap(old);
+  git('add','--','tests','tools/browser-shards.json');
+  git('commit','--quiet','-m','Original browser groups');
+  const original=git('rev-parse','HEAD');
+  writeMap(newLayout);
+  assert.deepEqual(browserShards(root),newLayout);
+  assert.deepEqual(recordedBrowserShards(original,root),old);
+  assert.throws(()=>recordedBrowserShards('HEAD',root),/full Git commit/);
  }finally{rmSync(root,{force:true,recursive:true});}
 });

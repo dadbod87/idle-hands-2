@@ -28,8 +28,15 @@
   padding:3px 6px;
   font-size:.75rem;
   line-height:1.16;
-  white-space:normal;
-  overflow-wrap:anywhere;
+  white-space:nowrap;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:4px;
+}
+.briar-rations {
+  font-size:.7em;
+  line-height:1;
 }
 @media(max-width:680px){
   #briar-controls {

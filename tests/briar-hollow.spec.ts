@@ -68,6 +68,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   const readyAt=(await get(owner))!.field.foe.until;
   const where=(await feet(owner))!.position;
   await walk(owner,{x:where.x+1.17,y:where.y});
+  await owner.screenshot({path:info.outputPath('phone-briar-200-warning.png')});
   await expect.poll(async()=>(await get(owner))?.field.foe.phase,{timeout:3800,intervals:[25]}).toBe('opening');
   expect((await get(owner))?.serverAt).toBeGreaterThanOrEqual(readyAt);
   expect((await get(owner))?.field.health).toBe(6);
@@ -80,8 +81,9 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   const fit=await owner.locator('#briar-controls button').evaluateAll(buttons=>buttons.every(button=>{
    const box=button.getBoundingClientRect(),text=document.createRange();
    text.selectNodeContents(button);
+   const glyphs=[...text.getClientRects()];
    return box.width>=44&&box.height>=44&&box.right<=innerWidth&&
-    [...text.getClientRects()].every(rect=>rect.left>=box.left&&rect.right<=box.right);
+    glyphs.every(rect=>rect.left>=box.left&&rect.right<=box.right)&&glyphs.length<3;
   }));
   expect(fit).toBe(true);
   await owner.screenshot({path:info.outputPath('phone-briar-200-cleared.png')});
@@ -97,6 +99,18 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect.poll(async()=>(await feet(owner))?.room).toBe('trail');
   expect((await feet(owner))?.position).toEqual(HOLLOW_INKWOOD_FRONT);
   expect(await get(owner)).toBeNull();
+  await peer.locator('canvas').focus();
+  await peer.keyboard.down('ArrowUp');
+  try{
+   await expect.poll(async()=>(await get(peer))?.field.foe.phase,{timeout:6500,intervals:[25]}).toBe('warning');
+  }finally{await peer.keyboard.up('ArrowUp');}
+  await peer.keyboard.down('ArrowRight');
+  try{await peer.waitForTimeout(250);}finally{await peer.keyboard.up('ArrowRight');}
+  await expect.poll(async()=>(await get(peer))?.field.foe.phase,{timeout:3500,intervals:[25]}).toBe('opening');
+  expect((await get(peer))?.field.health).toBe(6);
+  await peer.keyboard.press('Space');
+  await expect.poll(async()=>(await get(peer))?.field.foe.health).toBe(3);
+  await peer.screenshot({path:info.outputPath('desktop-briar-keyboard-counter.png')});
   expect(errors).toEqual([]);
  }finally{await Promise.all([mobile.close(),desktop.close()]);}
 });

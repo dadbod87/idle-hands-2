@@ -7,6 +7,7 @@ export class BriarControls {
  private readonly health=document.createElement('span');
  private readonly attack=document.createElement('button');
  private readonly snack=document.createElement('button');
+ private readonly rationCount=document.createElement('span');
  private readonly status=document.createElement('span');
  private busy=false;
  private key='';
@@ -23,7 +24,11 @@ export class BriarControls {
   readout.className='briar-readout';
   readout.append(this.state,this.health);
   this.attack.type=this.snack.type='button';
-  this.attack.textContent='Swing';
+  this.attack.textContent='Hit';
+  this.attack.setAttribute('aria-label','Swing');
+  this.rationCount.className='briar-rations';
+  this.rationCount.setAttribute('aria-hidden','true');
+  this.snack.append('Eat',this.rationCount);
   this.attack.setAttribute('aria-keyshortcuts','Space');
   this.snack.setAttribute('aria-keyshortcuts','R');
   this.attack.onclick=()=>void this.act('strike');
@@ -40,7 +45,7 @@ export class BriarControls {
   const view=this.hooks.view()?.field;
   const phase=view?.foe.phase;
   const label=!view?'Connecting':!view.health?'Return to Inkwood':
-   phase==='warning'?'Rush · sidestep':phase==='opening'?'Open · swing':
+   phase==='warning'?'Rush · sidestep':phase==='opening'?'Open · hit':
    phase==='cleared'?'Cleared':inHollow(view.player)?'Bailiff’s patch':'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
   const swing=canAct&&phase!=='cleared'&&phase!=='patrol'&&phase!==undefined;
@@ -53,7 +58,7 @@ export class BriarControls {
   this.root.dataset.phase=phase==='warning'?'windup':phase==='opening'?'recover':'';
   this.attack.disabled=!swing;
   this.snack.disabled=!eat;
-  this.snack.textContent=view?.snack?'Eat · 1':'Eat · 0';
+  this.rationCount.textContent=view?.snack?'1':'0';
   this.snack.setAttribute('aria-label',view?.snack?'Eat oatcake, one left':'Eat oatcake, none left');
  }
  keyPress(event:KeyboardEvent){

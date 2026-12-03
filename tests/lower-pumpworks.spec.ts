@@ -1017,3 +1017,33 @@ test('Dungeon first aid persists across reload and guides the resident back to t
   await expect(location).toHaveAttribute('data-room','pumpworks-sluice');
  }finally{await context.close();}
 });
+
+test('A worn plate cushions an actual Collector rematch hit on a phone',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+ const page=await context.newPage();
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ const walk=async(point:Point)=>{
+  const position=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),point);
+  await page.locator('canvas').tap({position});
+  await expect.poll(async()=>(await read(page))?.walking).toBe(false);
+ };
+ try{
+  await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Barrel').tap();
+  await expect.poll(async()=>(await view(page))?.armor).toBe(2);
+  await expect(page.locator('#depths-controls')).toContainText('Plate 72/72');
+  await button('Ring for rematch').tap();
+  await expect.poll(async()=>(await view(page))?.collectorChallenge?.status).toBe('armed');
+  await walk({x:34.6,y:14});
+  await walk({x:37.5,y:13.6});
+  await expect.poll(async()=>(await view(page))?.enemy?.warning?.kind,{intervals:[35]}).toBe('lunge');
+  const health=(await view(page))!.progress.health;
+  await expect.poll(async()=>(await view(page))?.progress.health,{intervals:[35]}).toBe(health-1);
+  await expect.poll(async()=>(await view(page))?.armorCondition).toEqual({kind:'plate',current:68,ceiling:72});
+  await expect(page.locator('#depths-controls')).toContainText('Plate 68/72');
+  await page.screenshot({path:info.outputPath('phone-plate-collector-contact.png')});
+  expect(errors).toEqual([]);
+ }finally{await context.close();}
+});

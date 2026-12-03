@@ -424,10 +424,10 @@ export class BagView {
   const action=slot.choose&&!slot.choose.hidden?slot.choose:tile;
   this.focusCardAction(slot.card,action);
  }
- focusFieldGear(){
-  const first=this.fieldGear?.[0];
-  const action=first?.querySelector('button');
-  if(first&&action&&!action.disabled){this.gearTray.inspectCard(first);this.focusCardAction(first,action);}
+ focusGear(selector?:string){
+  const card=selector?this.fieldGear?.find(entry=>entry.matches(selector)):this.fieldGear?.[0];
+  const action=card?.querySelector('button');
+  if(card&&action&&!card.hidden&&!action.disabled){this.gearTray.inspectCard(card);this.focusCardAction(card,action);}
  }
  focusHeadwear(item:EarnedHeadwear){
   const entry=this.headwearCards.get(item);

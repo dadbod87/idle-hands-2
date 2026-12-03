@@ -11,7 +11,7 @@ import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,type KerchiefDye,type KerchiefTie,typ
 import type {TownClient} from './town-client.ts';
 import './tailoring.css';
 
-type Host={open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:()=>void;openGear:()=>void};
+type Host={open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:()=>void;openShirt:()=>void};
 export function showTailoring(host:Host,town:TownClient,fromBag=false){
  const player=town.snapshot?.playerId;
  if(!player||town.snapshot?.tailoring===undefined||!fromBag&&!host.atTable())return;
@@ -142,8 +142,9 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
     card.append(icon,name,note);
     if(state?.shirt?.collectedAt!=null){
      note.textContent='Fits under your vest or coat.';
-     const gear=button('Open Gear',null);
-     gear.onclick=host.openGear;
+     const gear=button('Market shirt · Open in Gear',null);
+     gear.disabled ||= town.retryAvailable;
+     gear.onclick=host.openShirt;
      card.append(gear);
     }else if(state?.shirt){
      note.textContent='Sewing in progress.';

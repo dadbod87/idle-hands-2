@@ -867,7 +867,7 @@ const mossbank=createMossbank({
 const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt}),armor:()=>{
  const field=pumpworks.current(),armor=field?equippedArmor(field):null;
  return armor?{armor,finish:field?.armorFinishes?.[armor]??'original' as const}:null;
-},walkToSupplies:()=>goNamedDestination('square','supplies'),openGear:()=>personalTool('equipment'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
+},walkToSupplies:()=>goNamedDestination('square','supplies'),openShirt:()=>workshop.showMarketShirt(),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
 function readPaperDoll():PaperDollView{
  const state=town?town.fieldView?.state:pumpworks.current();
  const depths=town?.depthsView?.room===session.room?town.depthsView:undefined;

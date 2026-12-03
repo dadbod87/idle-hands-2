@@ -615,10 +615,11 @@ test('The Market shirt goes from a ready sewing order to a saved visible layer',
   await Promise.all([owner,peer].map(page=>walk(page,'sewing-table')));
   await own('Inspect Sewing table').tap();
   await own('Collect Market shirt').tap();
-  await expect(own('Open Gear')).toBeVisible();
+  await expect(own('Market shirt · Open in Gear')).toBeVisible();
   await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
-  await own('Open Gear').tap();
-  await inspectBagItem(owner,'Market shirt',true);
+  await own('Market shirt · Open in Gear').tap();
+  await expect(own('Wear Market shirt')).toBeFocused();
+  await expect(own('Wear Market shirt')).toBeInViewport();
   await expect(owner.locator('[data-market-shirt-bag]')).toContainText('Sewing table after your trail kerchief');
   await expect.poll(()=>shirt(peer)).toMatchObject({peers:[]});
   await own('Wear Market shirt').tap();

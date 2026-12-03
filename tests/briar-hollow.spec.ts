@@ -103,7 +103,30 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect(print).toBeVisible();
   const art=print.getByRole('img',{name:'Framed print with an amber pressed leaf and a red approval stamp'});
   await expect.poll(()=>art.evaluate((element:HTMLImageElement)=>element.naturalWidth)).toBe(180);
+  const title=print.getByRole('heading',{name:'Officially Outdoors',exact:true});
+  const keepWords=()=>title.evaluate(element=>{
+   const words=element.textContent!.split(' ');
+   const field=element.getBoundingClientRect();
+   let start=0;
+   return words.every(word=>{
+    const line=document.createRange();
+    line.setStart(element.firstChild!,start);
+    line.setEnd(element.firstChild!,start+word.length);
+    start+=word.length+1;
+    const rectangles=[...line.getClientRects()];
+    return rectangles.length===1&&rectangles.every(box=>box.left>=field.left&&box.right<=field.right+1);
+   });
+  });
+  await expect.poll(keepWords).toBe(true);
+  await expect(print.getByRole('button',{name:'Close panel',exact:true})).toBeInViewport({ratio:1});
+  expect(await print.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
   await owner.screenshot({path:info.outputPath('phone-woodland-print.png')});
+  await owner.setViewportSize({width:844,height:390});
+  await expect.poll(keepWords).toBe(true);
+  await expect(print.getByRole('button',{name:'Close panel',exact:true})).toBeInViewport({ratio:1});
+  expect(await print.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
+  await owner.screenshot({path:info.outputPath('short-woodland-print.png')});
+  await owner.setViewportSize({width:320,height:640});
   expect(await owner.evaluate(award=>window.__pilot!.town().quest.awarded.includes(award),BRIAR_PRINT_AWARD)).toBe(true);
   expect(await peer.evaluate(award=>window.__pilot!.town().quest.awarded.includes(award),BRIAR_PRINT_AWARD)).toBe(false);
   const repeated=await owner.evaluate(async({schema,encounter})=>{

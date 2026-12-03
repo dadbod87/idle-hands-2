@@ -231,9 +231,9 @@ export class WorkshopUI {
  showResource(resource:typeof RESOURCE_IDS[number],backToBench?:VoidFunction){const render=()=>{
   this.collectionView?.destroy();const b=this.host.body;b.replaceChildren();b.classList.add('collection-panel');b.closest('dialog')?.classList.add('collection-dialog');b.append(this.p('Rescued from the company’s extremely ambitious disposal policy.'),this.resources());
   const stock=this.p('');stock.dataset.node=resource;b.append(stock);const owner=this.host.owner?.()??'local',rig=residentArt(this.host.rig?.()??'devon');
-  const reserveNext=!backToBench&&!!this.host.walkToStarter&&!this.state.stats.plantersCrafted&&!this.state.job;
-  const view=new CollectionReceiptView(resource,rig,()=>this.collectionCurrent(view,owner,rig),()=>this.gather(resource,view),()=>void this.remoteDispatch(null,()=>this.collectionCurrent(view,owner,rig)),reserveNext);
-  this.collectionView=view;view.retry.hidden=!this.remote;b.append(view.root);this.status=view.status;
+  const reserveRoute=!backToBench&&!!this.host.walkToStarter&&!this.state.stats.plantersCrafted&&!this.state.job;
+  const view=new CollectionReceiptView(resource,rig,()=>this.collectionCurrent(view,owner,rig),()=>this.gather(resource,view),()=>void this.remoteDispatch(null,()=>this.collectionCurrent(view,owner,rig)),reserveRoute||!!this.remote);
+  this.collectionView=view;b.append(view.root);this.status=view.status;
   if(backToBench){const back=this.button('Walk back to the work bench',backToBench,'destination');back.dataset.benchDepotReturn='';b.append(back);}
   b.append(this.p('Each depot holds at most 6. One unit returns every 4 real hours, for up to 24 real hours per absence. Bag capacity: 60 materials. Returning often does not speed it up.','disclosure'),this.disclosure());this.updateClocks();queueMicrotask(()=>{if(this.collectionCurrent(view,owner,rig))view.focus();});
  };this.begin(names[resource]+' depot',render);}
@@ -687,7 +687,15 @@ export class WorkshopUI {
   }
   for(const el of b.querySelectorAll<HTMLElement>('[data-node]')){const node=this.state.nodes[el.dataset.node as typeof RESOURCE_IDS[number]];el.textContent=`${node.stock} available · ${node.stock>=6?'depot full':`next unit in ${duration(node.lastAt+4*3600_000-now)}`}`;}
   for(const button of b.querySelectorAll<HTMLButtonElement>('[data-collect]:not(.collection-control)'))button.disabled=!!this.remote&&(this.remoteBusy||!!this.remoteError||this.remote.canRetry())||this.state.nodes[button.dataset.collect as typeof RESOURCE_IDS[number]].stock===0||Object.values(this.state.inventory).reduce((a,v)=>a+v,0)>=60;
-  if(this.collectionView)this.collectionView.blocked(!!this.remote&&(this.remoteBusy||!!this.remote.busy?.()||!!this.remoteError||this.remote.canRetry())||!this.collectionView.usable||this.state.nodes[this.collectionView.resource].stock===0||Object.values(this.state.inventory).reduce((a,v)=>a+v,0)>=60,!this.remote||this.remoteBusy||!!this.remote?.busy?.()||(!this.remoteError&&!this.remote?.canRetry()));
+  if(this.collectionView){
+   const view=this.collectionView;
+   const busy=!!this.remote&&(this.remoteBusy||!!this.remote.busy?.());
+   const recoverable=!!this.remote&&(!!this.remoteError||this.remote.canRetry());
+   const stock=this.state.nodes[view.resource].stock;
+   const full=Object.values(this.state.inventory).reduce((amount,count)=>amount+count,0)>=60;
+   view.blocked(busy||recoverable||!view.usable||stock===0||full,busy||!recoverable,
+    recoverable||busy&&!view.retry.hidden);
+  }
   const workCard=b.querySelector<HTMLElement>('[data-bench-work]'),work=benchWork(this.state,now),pending=!!this.remote&&(this.remoteBusy||!!this.remote.busy?.()||!!this.remoteError||this.remote.canRetry());
   const claim=b.querySelector<HTMLButtonElement>('[data-claim]'),claimFocused=document.activeElement===claim;
   if(workCard){if(this.state.job){workCard.dataset.seen='1';workCard.dataset.recipe=this.state.job.recipe;workCard.dataset.output=recipeView(this.state,this.state.job.recipe).name;workCard.dataset.beforeCrafted=String(this.state.stats.crafted);workCard.dataset.collected='0';}else if(this.state.stats.crafted>Number(workCard.dataset.beforeCrafted??Infinity))workCard.dataset.collected='1';workCard.hidden=workCard.dataset.seen!=='1';workCard.dataset.phase=work.phase;const collected=work.phase==='idle'&&workCard.dataset.collected==='1';workCard.querySelector('[data-bench-title]')!.textContent=collected?'1 '+workCard.dataset.output:work.title;workCard.querySelector('[data-bench-work-detail]')!.textContent=!this.remote&&!this.saved?'Local save failed. Keep this tab open; reloading will lose this work.':collected?(workCard.dataset.recipe==='bridge-kit'?'Collected. Open your bag to inspect the kit.':'Collected. Open your bag to inspect or place it.'):work.detail;const bag=workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!;bag.hidden=work.phase!=='idle';if(claim)claim.hidden=work.phase==='idle';}

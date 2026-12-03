@@ -104,3 +104,20 @@
  object-fit: contain;
  margin-block-start: .55rem;
 }
+
+#panel:has([data-field-print-preview]) {
+ width: min(460px, calc(100vw - 16px));
+ max-width: calc(100vw - 16px);
+}
+#panel:has([data-field-print-preview]) .dialog-head > div:first-child {
+ overflow-wrap: normal;
+}
+[data-field-print-preview] {
+ max-width: 100%;
+ height: auto;
+ margin-inline: auto;
+}
+@media (max-width: 430px), (max-height: 480px) {
+ #panel:has([data-field-print-preview]) .dialog-head { padding: 8px 12px; }
+ #panel:has([data-field-print-preview]) h2 { font-size: 1.05rem; }
+}

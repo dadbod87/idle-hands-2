@@ -770,7 +770,7 @@ function previewFieldPrint(id:'pond-print'|'briar-print'){
  const print=id==='pond-print'?POND_PRINT:BRIAR_PRINT;
  openPanel(print.name);
  const art=document.createElement('img');
- art.className='workshop-print-preview';art.src=print.art;art.alt=print.alt;
+ art.className='workshop-print-preview';art.dataset.fieldPrintPreview='';art.src=print.art;art.alt=print.alt;
  art.width=180;art.height=120;
  const next=document.createElement('button');next.type='button';next.className='destination';
  next.textContent=plot?'Find my home':'Walk to Housing Registry';

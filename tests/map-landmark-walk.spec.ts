@@ -819,7 +819,8 @@ test('Completed Riverwalk opens a River Reed Runner that can be crafted and plac
   await expect(page.locator('.river-survey-status')).toContainText('River Reed Runner pattern earned');
   expect((await town()).workshop.inventory).toEqual(original.inventory);
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
-  await pattern.scrollIntoViewIfNeeded();
+  await pattern.evaluate(action=>action.scrollIntoView({block:'center',inline:'nearest'}));
+  await expect.poll(()=>page.locator('#panel').evaluate(panel=>panel.scrollWidth<=panel.clientWidth)).toBe(true);
   await expect(pattern).toBeInViewport({ratio:1});
   for(const title of [page.locator('#panel-title'),page.locator('[data-river-find=reeds] strong')]){
    await expect(title).toBeAttached();

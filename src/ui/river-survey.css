@@ -1,5 +1,6 @@
 .river-survey {
  display: grid;
+ grid-template-columns: minmax(0, 1fr);
  gap: .55rem;
  margin-block: .55rem .8rem;
 }
@@ -39,6 +40,7 @@
 .river-survey-actions button { min-height: 44px; }
 .river-survey-notebook {
  display: grid;
+ grid-template-columns: minmax(0, 1fr);
  gap: .4rem;
  list-style: none;
  padding: 0;
@@ -47,7 +49,7 @@
  display: flex;
  align-items: center;
  gap: .65rem;
- padding: .45rem .55rem;
+ padding: min(.45rem, 3vw) min(.55rem, 3vw);
  background: #f4e7c9;
  border: 1px solid #baaa89;
  border-radius: 4px;
@@ -129,6 +131,7 @@
 }
 
 @media (max-width: 380px) {
+ #panel:has(.river-survey) { width: calc(100vw - 16px); max-width: calc(100vw - 16px); }
  #panel:has(.river-survey) .dialog-head { padding: 8px 10px; }
  #panel:has(.river-survey) .dialog-head > div:first-child { overflow-wrap: normal; }
  #panel:has(.river-survey) .dialog-head h2 { font-size: 1rem; }

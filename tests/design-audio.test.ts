@@ -104,7 +104,7 @@ test('file-openable study regenerates all provenance/assets and emitted scripts 
 });
 
 test('gear feedback follows wearing while previews, dye orders and packing stay quiet',()=>{
- for(const kind of ['wear-shirt','wear-trousers','style-coat','style-cape']) {
+ for(const kind of ['wear-shirt','wear-trousers','wear-gloves','style-coat','style-cape']) {
   assert.equal(rewardCue({kind:'tailoring',action:{kind,wear:true}}),'equip');
   assert.equal(rewardCue({kind:'tailoring',action:{kind,wear:false}}),undefined);
  }

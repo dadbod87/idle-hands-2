@@ -1127,6 +1127,11 @@ test('Copperwork Gloves have their own Hands slot, saved dye and visible walking
   await expect(dye).toBeInViewport({ratio:1});
   await expect(sewing).toContainText('Plum · Preview');
   expect(await titleIntact(sewing.locator('.gloves-order > strong'))).toBe(true);
+  expect(await sewing.locator('.sewing-hanging > strong').evaluateAll(headings=>headings.every(heading=>{
+   const card=heading.parentElement!.getBoundingClientRect(),text=document.createRange();
+   text.selectNodeContents(heading);
+   return [...text.getClientRects()].every(rect=>rect.left>=card.left&&rect.right<=card.right);
+  }))).toBe(true);
   expect((await town()).tailoring.gloves.dye).toBe('saddle');
   await owner.screenshot({path:info.outputPath('gloves-dye-phone200.png')});
   await dye.tap();

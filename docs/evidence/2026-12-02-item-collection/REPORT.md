@@ -36,7 +36,7 @@
 | Registered collection artwork | `0ab0d5e` | Registered 18 original assets against their existing provenance. 715 domain and database cases passed. One check now covers the icon and world sprite of each ordinary furnishing. The fixture boot found the database server’s 32-resident limit. The follow-up reuses one pair and stays within it. |
 | Expanded collection candidate | `5c26e93` | 715 domain/database cases and native restart passed. The housing rerun and all eight native equipment cases passed. All three exact local browser groups passed 106, 105 and 123 cases. The aggregate was 334 with no failures, skips or flaky retries. |
 | Casual clothing under armor | `ee2d5b5` | Standalone keyboard and 320-pixel WebKit with 200% text. Six pieces can be fitted together. Changing torso armor leaves the shirt, trousers, apron, visor and boots in place. |
-| Packed Gear filter | `65aacb1` | Chrome and 320px WebKit measured the control at 46px and 51px respectively. Component fixtures switched views, kept equipped items visible, and made no stored changes. The [native playtest branch](https://github.com/dadbod87/idle-hands-2/tree/review/packed-gear-filters) reuses the approved resident roster and is queued for a separate focused run. |
+| Packed Gear filter | `65aacb1` | Chrome and 320px WebKit measured the control at 46px and 51px respectively. Component fixtures switched views, kept equipped items visible, and made no stored changes. The native attempt at `270537c` exposed that the filter could sit below all equipped pieces at 200% phone text. The follow-up moved it above the paper doll. |
 | Encounter-calibrated armor study | `0a5609c` | The two sampled raw damage values match the current Filter mite and Collector. Proposed wear and protection were compared without movement, healing or ward. |
 | Ditch-Keeper’s Pike drill | `18977a1` | Three rules checks. Chrome keyboard and 320px WebKit touch at 200% text tested stepping clear and striking from the reach band. This stays a design study. |
 | Hedgehide Jerkin | `4f91971` | Standalone moving fit on four residents and 28 poses. Chrome keyboard and 320-pixel WebKit touch at 200% text passed. Two isolated order and repair tests passed. Game connection remains pending. |
@@ -44,6 +44,7 @@
 | Everyday outfit motion | `23b61fa` | Four default sheets match. Chrome and WebKit each verified 336 combinations, same face and foot pixels, independent fitting and reduced motion. |
 | Ordinary Bag acquisition labels | `08952c4` | Build and design passed. 715 domain/database cases and an isolated restart passed. Ten focused tests across the built Chrome and WebKit game covered the crafted cabinet at 320 pixels with 200% text, full-workshop placement and direct stack drag. Existing gameplay and saves were exercised with fictional local saves. |
 | Hedgerow Repeater | `40f318d` | Four drill rules cases. Chrome keyboard and 320-pixel WebKit touch at 200% text confirmed a three-shot magazine and moving reload. Art and combat study only. |
+| Phone Gear filter placement | `0d49cce` | All nine native shared Gear scenarios and ten built Chrome/WebKit Bag checks passed. The filter remains within its initial phone viewport while the equipment rack stays visible when scrolling. |
 | First-arc roster | `f597086` | Spells out 50 choices by family and source, with 30 references to earlier practice routes, 6 integration candidates, and 14 studies. |
 
 ## What a player can review
@@ -135,7 +136,7 @@ The [moving everyday clothes study](https://github.com/dadbod87/idle-hands-2/tre
 
 The [Hedgerow Repeater drill](https://github.com/dadbod87/idle-hands-2/tree/design/hedgerow-repeater) rehearses three quick shots and a manual reload. A hit interrupts the reload. This is a separate aim and timing exercise with no award or ammo economy. [Desktop drill](repeater-desktop.png) · [320-pixel WebKit drill](repeater-phone.png)
 
-The [acquisition label follow-up](https://github.com/dadbod87/idle-hands-2/tree/feat/bag-acquisition-labels) includes the named quality and source for crafted furniture, starter furnishings, the saw, kerchief and orchard snacks. The hover preview leaves the drag row clear and the tapped view keeps long names intact. [Desktop cabinet inspection](desktop-cabinet-source.png) · [Cabinet inspection at 200% phone text](phone-cabinet-source.png)
+The [acquisition label follow-up](https://github.com/dadbod87/idle-hands-2/tree/feat/bag-acquisition-labels) includes the named quality and source for crafted furniture, starter furnishings, the saw, kerchief and orchard snacks. The hover preview leaves the drag row clear and the tapped view keeps long names intact. Its phone filter follow-up was verified against native fictional residents. [Native phone Gear filter](phone-packed-clothing-native.png) [Desktop cabinet inspection](desktop-cabinet-source.png) · [Cabinet inspection at 200% phone text](phone-cabinet-source.png)
 
 ## Evidence boundaries
 

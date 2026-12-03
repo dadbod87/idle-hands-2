@@ -376,7 +376,13 @@
  outline-offset:-2px;
 }
 
-.bag-fit-review{grid-column:1/-1;padding:8px;border:1px solid #a08a61;border-radius:6px;background:#f4eedb}
-.bag-fit-review p{margin:0 0 6px}
-.bag-fit-actions{display:flex;gap:5px;flex-wrap:wrap}
-.bag-fit-actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.bag-fit-review {
+ grid-column:1/-1;padding:8px;border:1px solid #a08a61;border-radius:6px;background:#f4eedb;
+ scroll-margin-block:7rem 10px;
+}
+#panel-body .bag-fit-review p { margin:0 0 8px;font-size:.85rem;line-height:1.35; }
+.bag-fit-actions { display:flex;gap:6px;flex-wrap:wrap; }
+.bag-fit-actions button {
+ flex:1 1 4.5em;min-width:0;min-height:44px;padding:5px 8px;
+ font-size:.85rem;white-space:normal;
+}

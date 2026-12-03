@@ -4,4 +4,4 @@ After First Pressing, the workbench offers the next useful trip when the trellis
 
 A return action opens the same recipe and places focus on its heading. Players can leave to gather an ingredient while their bench is busy. Travel and previews consume nothing. Gathering, harvesting and crafting use the same server commands and costs as before.
 
-The phone browser route starts with an already mature fictional marigold and visits the actual allotment, harvests it, returns to the recipe, and continues through crafting and yard placement. The next usability pass can compare whether the route is still easy to find when the plant has four hours left.
+The phone browser route starts with an already mature fictional marigold. It takes the free saw lesson at Nella’s, equips the saw, gathers pine, visits the actual allotment, harvests the flower, returns to the recipe, and continues through crafting and yard placement. The next usability pass can compare whether the route is still easy to find when the plant has four hours left.

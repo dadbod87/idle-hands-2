@@ -15,6 +15,10 @@ This is the source and disposable validation record for the December 3 session. 
 - Water striders and dragonflies give two pond stops distinct visible clues. The existing Effects settings also cover the short cue after a confirmed equip.
 - The initial town download leaves tool art until a resident has a reason to use it. The two comparative art studies load their own script and style.
 
+- Scrap, Timber and Supplies needed for the first planter have a visible marker. The workshop also offers a direct walk to a stocked depot when a recipe needs an ordinary ingredient. Returning to the bench shows the next missing material. Collecting and crafting still require deliberate actions.
+- The Archive chart unlocks the shorter-range three-shot Hedgerow Repeater. Reload while walking. The confirmed shot counter, the readiness message and the compact buttons remain visible in narrow combat. The Stormglass Caster trades reach for a stronger timed response to pressure.
+- The Department Timekeeper is an ordinary 40-minute craft that follows cosmetic town time indoors. Wearer-versus-candidate Armor values appear in Gear’s tooltip and tapped card whenever a packed piece is being considered.
+
 ## Local checks by source
 
 | Revision | Scope | Evidence status |
@@ -22,13 +26,13 @@ This is the source and disposable validation record for the December 3 session. 
 | `0d49cce` | Bag origin labels baseline | 336 across three complete browser groups. No skips, flakes or unexpected results. |
 | `ccdfd71` | Outfit, light armor and yard replacements | 721 game-logic and PostgreSQL checks plus a disposable PostgreSQL process restart. All 339 browser cases passed across three complete groups (106, 106 and 127). Six separate connected checks also passed. Terra checked phone dye and Gear as well as the desktop outfit. |
 | `22362a2` | Pike recipe and combat | 723 game-logic and PostgreSQL checks plus a disposable restart. |
-| `64cd674` | Pike practice cues | 723 game-logic and PostgreSQL checks plus a disposable restart. The next source revision, `a6bbed2`, corrects browser inspection to use public Willow Meadow and is queued for desktop and phone checks. |
+| `64cd674` | Pike practice cues | 723 game-logic and PostgreSQL checks plus a disposable restart. The following integrated version verified practical spacing and public outfit inspection after exiting to Willow Meadow. |
 | `496c3ca` | Shared Riverwalk | 724 game-logic and PostgreSQL checks plus a disposable restart. Snapshots for residents without a river cast still match their historical shape. |
 | `a1fe26a` | Riverwalk Waterline Pin | 724 game-logic and PostgreSQL checks. The later combined source passed native receipt, Gear and outfit checks. |
 | `67fe5c5` | Founders’ Pond moorhen | 725 full domain and database checks plus a disposable restart. The later integrated 2K/4K fixture passed a compositor pixel check, motion and reduced-motion behavior. |
 | `a4d7477` | Town, water, Pond Watch, and public outfit portrait | 726 full domain and database checks plus a disposable restart. Separate native first-cast, reward and pike checks passed. The browser run was stopped when visual review found the pond picture rasterized black. |
 | `57cacf7` | The corrected Pond Watch picture | The focused browser test passes with a pixel sample of the real visitor’s canvas. Browser groups one and two passed 110 and 106 cases in 15.0 and 13.9 minutes. Group three passed 128 cases in 17.6 minutes. Total 344 across all three groups. |
-| `a4d56f3` | Work trousers and corrected art provenance | 727 game-logic and database checks plus a disposable PostgreSQL restart. Actual desktop and phone outfit checks remain open. |
+| `a4d56f3` | Work trousers and corrected art provenance | 727 game-logic and database checks plus a disposable PostgreSQL restart. Later actual browser checks in `857149e` verified the desktop outfit and narrow phone action. |
 | `8ddcb41` | Sluicekeeper’s Plate | 728 logic and database checks, including the once-paid order, heavy contact, and a durable refit. Also passed the disposable PostgreSQL restart. |
 | `572e210` | Plate field review | Browser coverage now includes a real Collector lunge with the plate equipped. The later native contact check observed one point of Health damage and plate condition 72→68 from the actual lunge. |
 | `b16b8ae` | Pond insects and active forge order | 729 logic and database checks plus a disposable PostgreSQL restart. |
@@ -36,7 +40,12 @@ This is the source and disposable validation record for the December 3 session. 
 | `84d491f` | First-town download | Build, design contract, roadmap and skill pins passed. Fresh browser comparison on this revision and `7d85ea2` observes 69 → 60 resource requests and 3,030,863 → 2,848,134 decoded bytes at both 360px phone and 2560px desktop. The cold foreground timing samples use loopback and other local checks were running. The later integrated source passed the real first saw lesson, equip, gather and return. Both comparative art studies passed on that source. |
 | `14961a4` | Hedgerow Repeater | 734 game and database checks plus process restart. Real field authority applies the Archive pattern, pays/collects once, checks the three-shot magazine and interrupts reload on actual Lower Pumpworks contact. |
 | `9f132f9` | Native gameplay and layout corrections | The phone forge and public plate outfit passed. The trousers worked through purchase, preview, optional equip cue and public outfit, then the fixture checked its owner snapshot too early on pack. The next source waits for both real confirmations. |
-| `e2a828b` | Combined integrated review | Includes starters’ depot markers and tappable labels, learned forge routes, quiet reload-ready publishing, and Terra's phone text corrections. 734 game and PostgreSQL logic checks passed. The next source added only the browser Journal-route assertion and a narrow repeater HUD adjustment. |
+| `e2a828b` | Combined integrated review | Includes starters’ depot markers and tappable labels, learned forge routes, quiet reload-ready publishing, and Terra’s phone text corrections. 734 game and PostgreSQL logic checks passed. |
+| `857149e` | Work trousers and territory routes | Focused native trousers passed. The owner selected Brick and wore it while an ordinary job stayed intact. The other resident saw the worn outfit. Packing was confirmed on both clients and the gear cue fired once. |
+| `a1a8bd1` | Narrow repeater controls | 734 game and PostgreSQL checks plus restart proof. The native phone forge and reload passed. The full native run is in progress. |
+| `a3d42fa` | Stormglass Caster | 737 game and PostgreSQL checks plus restart proof. Its actual server pressure test read Health and Mana after a Collector hit. The native forge and combat checks are queued. |
+| `42558f22` | Combined Stormglass and Timekeeper | All 739 game and PostgreSQL checks passed with no skips. The disposable restart passed. The 320px clock route crafted, collected, placed and reloaded on desktop at a later test lighting phase. Terra’s follow-up on `02f8b7e3` confirmed both desktop station signs were clear. On phone, the face, hands and case were legible, with the location plaque covering the tip of the arch at the sampled position. |
+| `a4a8b65` | Armor comparison and ingredient directions | The 320px phone with 200% text made the actual depot round trip in an unseeded local game. Opening the depot and walking back did not collect or start a job. The new desktop/shared checks are pending. |
 
 Use the first run's exact proof when verifying a branch with later test-only edits. Only the final clean revision can pass the repository’s exact-head merge checks. The pending branch reviews have no production deployment or public game data.
 
@@ -45,6 +54,10 @@ Use the first run's exact proof when verifying a branch with later test-only edi
 The databases are isolated and fictional. Focused wardrobe, housing and pin captures can start with a paid or earned item and a settled deadline to reach the intended UI. The Riverwalk normal browser scenario starts with an empty notebook and an ordinary foreground countdown. The store tests advance a synthetic clock through exact completion boundaries. A captured phone viewport does not establish physical-device playability.
 
 The Pike browser comparison uses ordinary escape and arrival from Upper Pumpworks before the second resident can inspect the outfit. The earlier hypothesis that the second resident should see it inside was corrected to respect the existing room scope. During isolated restart proofs, the test service deliberately loses its local PostgreSQL connection and reopens it.
+
+## Movement sample
+
+A four-second held ArrowRight foreground walk on `ccdfd71` and `f8faa30` moved about 20 tiles at each comparison size. Foreground callback p95 milliseconds were 16.7 → 16.7 at 2560px, 16.7 → 16.8 at 3840px, and 16.7 → 16.8 at 360px. Neither candidate recorded a 50ms long task during those three walks. These are single loopback samples and measure callbacks, not claimed presentation rate, phone performance or network load.
 
 ## Hosted actions
 
@@ -63,4 +76,4 @@ The public portrait now draws the held pike using the same art as Gear. The new 
 
 ## Next checks
 
-Complete the exact integrated native browser and database gates. Keep the earlier 344-case pass as a separate painted-town reference. Confirm the owners and visitors see the correct outfit at ordinary and enlarged text, and finish the native Repeater movement, depot and first-arrival routes. The earlier hosted review queue still applies.
+Finish the current all-three browser run, then check the field kit, ingredient walk and Gear compare against the newly combined source. Keep the earlier 344-case painted-town pass as an independent checkpoint. The earlier hosted review queue still applies.

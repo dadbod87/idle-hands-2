@@ -293,6 +293,9 @@
 #pump-controls[data-repeater-equipped] .pump-action-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #pump-controls button[hidden] { display:none; }
 @media(max-width:430px) {
+ .shell:has(#pump-controls[data-repeater-equipped]:not([hidden])) > footer #feedback {
+  min-height:0;height:2.45em;font-size:.75rem;overflow:auto;
+ }
  .game-controls #pump-controls[data-repeater-equipped]:not([hidden]) {
   display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
  }

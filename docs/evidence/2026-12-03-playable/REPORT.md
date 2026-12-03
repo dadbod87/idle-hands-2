@@ -42,12 +42,14 @@ This is the source and disposable validation record for the December 3 session. 
 | `9f132f9` | Native gameplay and layout corrections | The phone forge and public plate outfit passed. The trousers worked through purchase, preview, optional equip cue and public outfit, then the fixture checked its owner snapshot too early on pack. The next source waits for both real confirmations. |
 | `e2a828b` | Combined integrated review | Includes starters’ depot markers and tappable labels, learned forge routes, quiet reload-ready publishing, and Terra’s phone text corrections. 734 game and PostgreSQL logic checks passed. |
 | `857149e` | Work trousers and territory routes | Focused native trousers passed. The owner selected Brick and wore it while an ordinary job stayed intact. The other resident saw the worn outfit. Packing was confirmed on both clients and the gear cue fired once. |
-| `a1a8bd1` | Narrow repeater controls | 734 game and PostgreSQL checks plus restart proof. The native phone forge and reload passed. The full native run is in progress. |
-| `a3d42fa` | Stormglass Caster | 737 game and PostgreSQL checks plus restart proof. Its actual server pressure test read Health and Mana after a Collector hit. The native forge and combat checks are queued. |
+| `a1a8bd1` | Narrow repeater controls | 734 game and PostgreSQL checks plus restart proof. The native phone forge and reload passed. The full browser run passed 347 of 348 cases. An old artwork assertion incorrectly expected saw sheets before a resident confirmed their equipment. The revised assertion also checks those sheets still load for the correct active wearer. |
+| `a3d42fa` | Stormglass Caster | 737 game and PostgreSQL checks plus restart proof. Its actual server pressure test read Health and Mana after a Collector hit. The native phone Forge and Lower Pumpworks pressure checks passed, along with the saved Repeater’s ready note. |
 | `42558f22` | Combined Stormglass and Timekeeper | All 739 game and PostgreSQL checks passed with no skips. The disposable restart passed. The 320px clock route crafted, collected, placed and reloaded on desktop at a later test lighting phase. Terra’s follow-up on `02f8b7e3` confirmed both desktop station signs were clear. On phone, the face, hands and case were legible, with the location plaque covering the tip of the arch at the sampled position. |
-| `a4a8b65` | Armor comparison and ingredient directions | The 320px phone with 200% text made the actual depot round trip in an unseeded local game. Opening the depot and walking back did not collect or start a job. The new desktop/shared checks are pending. |
+| `a4a8b65` | Armor comparison and ingredient directions | The 320px phone with 200% text made the actual depot round trip in an unseeded local game. Opening the depot and walking back did not collect or start a job. Later desktop and phone native Gear checks on `5efbb0c` confirmed the comparison and protected the current stats. The shared ingredient test initially attempted square travel while still in the workshop. The next revision uses the intended round trip for each ingredient. |
 
 Use the first run's exact proof when verifying a branch with later test-only edits. Only the final clean revision can pass the repository’s exact-head merge checks. The pending branch reviews have no production deployment or public game data.
+
+The [separate Briar Hollow study](https://github.com/dadbod87/idle-hands-2/tree/design/briar-hollow-encounter/tools/briar-hollow-study) established a safe through-route, a walk-in patrol encounter, and a sidestep/counter loop. It passed four native layouts with a controlled clock and no API. The follow-up local branch connects an actual private practice encounter to Inkwood. Its first 747 database/domain checks passed, including an authenticated native private-stream test. The first actual game browser sample confirmed the shared entry and safe trail but exposed a stale camera tap when switching text size. The next sample starts at the chosen text size and waits for the room graphics before tapping.
 
 ## Fixtures
 
@@ -76,4 +78,4 @@ The public portrait now draws the held pike using the same art as Gear. The new 
 
 ## Next checks
 
-Finish the current all-three browser run, then check the field kit, ingredient walk and Gear compare against the newly combined source. Keep the earlier 344-case painted-town pass as an independent checkpoint. The earlier hosted review queue still applies.
+Run a fresh all-three group on the combined town after the focused shared recipe check. Review the optional woodland encounter separately before combining it. Keep the earlier 344-case painted-town pass as an independent checkpoint. The earlier hosted review queue still applies.

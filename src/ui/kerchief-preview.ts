@@ -1,3 +1,4 @@
+import {MARKET_SHIRT_SHEET} from '../game/market-shirt.ts';
 import {MOSSWALK_SHEET} from '../game/mosswalk-boots.ts';
 import type {CapeColor} from '../game/rain-cape.ts';
 import {WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
@@ -76,7 +77,7 @@ export function rainCapeIcon(dye:CapeColor){
  return icon;
 }
 
-export type OutfitLook={rig:string;headwear:Headwear|null};
+export type OutfitLook={rig:string;headwear:Headwear|null;marketShirt?:boolean};
 export function kerchiefPreview(look?:OutfitLook){
  const preview=document.createElementNS(svgNS,'svg');
  preview.setAttribute('viewBox',look?'7 0 50 80':'15 28 34 34');
@@ -100,6 +101,12 @@ export function kerchiefPreview(look?:OutfitLook){
   const character=sheet('/art/variety/resident-'+rig+'.svg',1792,80);
   character.dataset.outfitLayer='base';
   preview.append(character);
+  if(look?.marketShirt){
+   const shirt=sheet(MARKET_SHIRT_SHEET,256,80);
+   shirt.dataset.outfitLayer='market-shirt';
+   shirt.setAttribute('transform','translate(32 0) scale('+KERCHIEF_RIG_WIDTH[rig]+' 1) translate(-32 0)');
+   preview.append(shirt);
+  }
  }
  const vest=rig?sheet('/art/pumpworks/padded-vest-poses.svg',256,80):sheet('/art/pumpworks/padded-vest.svg',34,34,15,28);
  vest.dataset.outfitLayer='armor';

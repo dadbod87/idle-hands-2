@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Session} from '../src/game/session.ts';
 import {canStand,routeTo,worlds} from '../src/game/world.ts';
-import {SEWING_TABLE,TAILOR_COST,TAILOR_MS,savedKerchiefDye,tailor,tailoringSchema} from '../src/game/tailoring.ts';
+import {SEWING_TABLE,TAILOR_COST,TAILOR_MS,savedKerchiefDye,tailor,tailoringRank,tailoringSchema} from '../src/game/tailoring.ts';
 
 test('Tailoring quotes and spends one known cost, then requires collection at the station',()=>{
  const now=1_000_000;
@@ -65,4 +65,33 @@ test('The connected sewing table is reachable without nudging the established be
  practice.enter('workshop');
  assert.equal(connected.stops.some(stop=>stop.id===SEWING_TABLE.id),true);
  assert.equal(practice.stops.some(stop=>stop.id===SEWING_TABLE.id),false);
+});
+
+test('The Market shirt fits under other layers and waits for explicit collection',()=>{
+ const start=1_000_000,kerchief=tailor(null,{kind:'start'},true,2,start);
+ assert.ok(kerchief.ok);
+ const now=kerchief.state.readyAt;
+ assert.equal(tailor(kerchief.state,{kind:'start-shirt'},true,1,now).ok,false);
+ const finished=tailor(kerchief.state,{kind:'collect'},true,1,now);
+ assert.ok(finished.ok);
+ const worn=tailor(finished.state,{kind:'wear',color:'indigo'},false,1,now);
+ assert.ok(worn.ok);
+ const ordered=tailor(worn.state,{kind:'start-shirt'},true,1,now);
+ assert.ok(ordered.ok);
+ assert.equal(ordered.cost,1);
+ assert.equal(ordered.state.worn,'indigo');
+ const ready=ordered.state.shirt!.readyAt;
+ assert.equal(ready,now+15*60_000);
+ assert.equal(tailor(ordered.state,{kind:'start-edging'},true,1,now).ok,false);
+ assert.equal(tailor(ordered.state,{kind:'wear-shirt',wear:true},false,0,ready).ok,false);
+ assert.equal(tailor(ordered.state,{kind:'collect-shirt'},true,0,ready-1).ok,false);
+ const collected=tailor(ordered.state,{kind:'collect-shirt'},true,0,ready);
+ assert.ok(collected.ok);
+ assert.equal(collected.state.shirt?.wear,false);
+ const fitted=tailor(collected.state,{kind:'wear-shirt',wear:true},false,0,ready);
+ assert.ok(fitted.ok);
+ assert.equal(fitted.state.worn,'indigo');
+ assert.equal(fitted.state.shirt?.wear,true);
+ assert.equal(fitted.cost,0);
+ assert.equal(tailoringRank(fitted.state),1);
 });

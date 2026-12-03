@@ -3081,6 +3081,26 @@
       "source": "tools/create-mosswalk-art.ts",
       "date": "2026-12-02",
       "modifications": "Original leather boot pair over the shared directional walking frames."
+    },
+    {
+      "id": "market-shirt",
+      "path": "public/art/tailoring/market-shirt.svg",
+      "sha256": "c5821eedb8bf5d15af6b9f832db21d40ff8d696986b0b8050f201569de7eaa73",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original striped fabric and layered outfit art."
+    },
+    {
+      "id": "market-shirt-icon",
+      "path": "public/art/tailoring/market-shirt-icon.svg",
+      "sha256": "e96ae28d0f1f3da727f855174bbac02138227eee019ec1d332224c22f86d4173",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original striped fabric and layered outfit art."
     }
   ],
   "comparison": {

@@ -1,3 +1,4 @@
+import {MARKET_SHIRT_MS} from '../src/game/market-shirt.ts';
 import {createOuting} from '../src/game/outing.ts';
 import {MAUL_ORDER_MS} from '../src/game/gatekeeper-maul.ts';
 import {BUCKLER_ORDER_MS} from '../src/game/wicket-buckler.ts';
@@ -159,6 +160,7 @@ for(const [resident,x] of [[bucklerOwner,20],[bucklerPeer,21]] as const){
  await app.store.ensurePlayer(resident.id,resident.name);
  await app.store.savePosition(resident.id,{room:'square',position:{x,y:23}});
 }
+const shirtStarted=Date.now()-MARKET_SHIRT_MS-1000;
 const bucklerStarted=Date.now()-BUCKLER_ORDER_MS-2000;
 await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
  bucklerOwner.id,{...freshPumpworks(),revision:1,rod:'equipped',bow:'packed',satchel:'carried',
@@ -179,6 +181,12 @@ for(const [resident,x] of [[bootsOwner,20],[bootsPeer,21]] as const){
  await app.store.ensurePlayer(resident.id,resident.name);
  await app.store.savePosition(resident.id,{room:'square',position:{x,y:23}});
 }
+await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_at,collected_at,worn,market_shirt)
+ values($1,$2,$3,$3,'none',$4)`,[
+ bootsOwner.id,shirtStarted-TAILOR_MS,shirtStarted,
+ {startedAt:shirtStarted,readyAt:shirtStarted+MARKET_SHIRT_MS,collectedAt:null,wear:false},
+]);
+
 const bootLearned=Date.now()-500;
 await pool.query('insert into ih2.outings (player_id,state) values($1,$2)',[
  bootsOwner.id,{...createOuting(bootLearned),runs:2,revision:12,journal:[

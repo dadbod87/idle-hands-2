@@ -10,6 +10,7 @@ const GEAR_SLOTS={
  armor:'Armor',
  headwear:'Headwear',
  coat:'Coat',
+ shirt:'Shirt',
  back:'Cape',
  kerchief:'Kerchief',
  tool:'Tool',
@@ -21,7 +22,7 @@ const FILTER_NAMES={all:'All gear',field:'Field gear',clothing:'Clothing',tools:
 type GearFilter=keyof typeof FILTER_NAMES;
 const SLOT_FILTERS:Record<GearSlot,Exclude<GearFilter,'all'>>={
  weapon:'field',offhand:'field',armor:'field',
- feet:'clothing',headwear:'clothing',coat:'clothing',back:'clothing',kerchief:'clothing',
+ feet:'clothing',headwear:'clothing',coat:'clothing',back:'clothing',kerchief:'clothing',shirt:'clothing',
  tool:'tools',lantern:'tools',
 };
 const FILTER_MINIMUM_ITEMS=8;
@@ -134,7 +135,8 @@ export class BagEquipmentTray {
     card.dataset.bagItem?'tool:'+card.dataset.bagItem:
     card.hasAttribute('data-mosswalk-gear')?'mosswalk-boots':
     card.hasAttribute('data-rain-cape-bag')?'rain-cape':
-    card.hasAttribute('data-workshop-coat-bag')?'coat':'kerchief';
+    card.hasAttribute('data-workshop-coat-bag')?'coat':
+    card.hasAttribute('data-market-shirt-bag')?'market-shirt':'kerchief';
    const tile=document.createElement('button');
    tile.type='button';
    tile.className='bag-gear-tile';

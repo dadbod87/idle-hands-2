@@ -1488,6 +1488,16 @@
       "id": "pond-water-clue",
       "path": "art/pond/water-clue.svg",
       "kind": "original-svg"
+    },
+    {
+      "id": "market-shirt",
+      "path": "art/tailoring/market-shirt.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "market-shirt-icon",
+      "path": "art/tailoring/market-shirt-icon.svg",
+      "kind": "original-svg"
     }
   ],
   "comparison_only": [

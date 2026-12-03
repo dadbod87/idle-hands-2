@@ -584,3 +584,60 @@ test('a crowded Gear pocket can show packed clothing without hiding equipped ite
   await page.screenshot({path:info.outputPath('desktop-show-packed-gear.png')});
  }finally{await context.close();}
 });
+
+test('The Market shirt goes from a ready sewing order to a saved visible layer',async({browser},info)=>{
+ test.setTimeout(90_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
+ const own=(name:string)=>button(owner,name);
+ const shirt=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornShirts);
+ const errors:string[]=[];
+ for(const page of [owner,peer])page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await Promise.all([owner,peer].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
+  await Promise.all([owner.goto(url),peer.goto(url)]);
+  await own('Briar').tap();await button(peer,'Pipwatch').click();
+  await Promise.all([owner,peer].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
+  await expect.poll(()=>shirt(peer)).toMatchObject({peers:[]});
+  await Promise.all([owner,peer].map(async page=>{
+   await button(page,'Places').click();
+   await page.locator('[data-destination=workshop]').evaluate(target=>{
+    const group=target.closest('details');
+    if(group)group.open=true;
+   });
+   await page.locator('[data-destination=workshop]').click();
+   await button(page,'Enter workshop').click({timeout:15_000});
+  }));
+  await expect(owner.locator('#location')).toHaveAttribute('data-room','workshop');
+  await expect(peer.locator('#location')).toHaveAttribute('data-room','workshop');
+  await Promise.all([owner,peer].map(page=>walk(page,'sewing-table')));
+  await own('Inspect Sewing table').tap();
+  await own('Collect Market shirt').tap();
+  await expect(own('Open Gear')).toBeVisible();
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await own('Open Gear').tap();
+  await inspectBagItem(owner,'Market shirt',true);
+  await expect(owner.locator('[data-market-shirt-bag]')).toContainText('Sewing table after your trail kerchief');
+  await expect.poll(()=>shirt(peer)).toMatchObject({peers:[]});
+  await own('Wear Market shirt').tap();
+  await expect(owner.locator('[data-bag-gear-slot=shirt]')).toContainText('Market shirt');
+  await expect(owner.locator('.bag-paper-doll [data-outfit-layer=market-shirt]')).toHaveAttribute('href','/art/tailoring/market-shirt.svg');
+  await owner.screenshot({path:info.outputPath('phone-market-shirt.png')});
+  await expect.poll(async()=>(await shirt(peer))?.peers).toEqual([{id:'mosswalk-briar',frame:expect.anything()}]);
+  await button(peer,'Places').click();
+  await peer.locator('.nearby-outfits summary').click();
+  await button(peer,'See Briar’s outfit').click();
+  await expect(peer.locator('.resident-outfit')).toContainText('Market shirt');
+  await peer.screenshot({path:info.outputPath('desktop-market-shirt.png')});
+  await owner.reload();
+  await expect.poll(async()=>(await shirt(owner))?.own??null).not.toBeNull();
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Market shirt',true);
+  await own('Pack Market shirt').tap();
+  await expect.poll(async()=>(await shirt(peer))?.peers).toEqual([]);
+  expect(errors).toEqual([]);
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

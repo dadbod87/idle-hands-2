@@ -378,3 +378,58 @@ test('A Rain Clerk’s Cape uses the sewing queue and retains a private packed d
   await Promise.all([pool.end(),second.end()]);
  }
 });
+
+test('Market shirt pays once, collects at the server deadline and keeps its saved fit', {skip:!target,timeout:15000},async()=>{
+ const {MARKET_SHIRT_MS}=await import('../src/game/market-shirt.ts');
+ const owner='market-shirt-tailor',peer='market-shirt-peer';
+ const pool=database(target);
+ let now=Date.UTC(2026,11,3,16);
+ const store=new TownStore(pool,{now:()=>now});
+ const table={room:'workshop',position:SEWING_TABLE.point} as const;
+ const street={room:'square',position:{x:24,y:25}} as const;
+ const request=(action:TailoringAction,expectedRevision:number,expectedPlayerId=owner)=>
+  ({kind:'tailoring',id:randomUUID(),action,expectedRevision,expectedPlayerId});
+ try{
+  if(disposable&&new URL(target!).port==='56371'){
+   const result=await pool.query("select current_setting('data_directory') as directory, current_database() as name");
+   assert.equal(result.rows[0].name,'ih2_test');
+   assert.equal(realpathSync(result.rows[0].directory),realpathSync(disposable));
+  }
+  await migrate(pool);
+  const resident=await store.ensurePlayer(owner,'Fictional Shirt Tailor');
+  await store.ensurePlayer(peer,'Fictional Shirt Observer');
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[
+   owner,{...resident.workshop,inventory:{...resident.workshop.inventory,supplies:3}},
+  ]);
+  const first=await store.execute(owner,request({kind:'start'},0),table);
+  assert.ok(first.ok,first.message);
+  now+=TAILOR_MS;
+  const unlocked=await store.execute(owner,request({kind:'collect'},first.revision),table);
+  assert.ok(unlocked.ok,unlocked.message);
+  assert.equal(unlocked.snapshot.tailoring?.shirt,undefined);
+  const buy=request({kind:'start-shirt'},unlocked.revision);
+  assert.equal((await store.execute(owner,request({kind:'start-shirt'},unlocked.revision,peer),table)).ok,false);
+  assert.equal((await store.execute(owner,request({kind:'start-shirt'},unlocked.revision),street)).ok,false);
+  const starts=await Promise.all([store.execute(owner,buy,table),store.execute(owner,buy,table)]);
+  assert.ok(starts.every(result=>result.ok),JSON.stringify(starts.map(result=>result.message)));
+  assert.equal(starts.filter(result=>result.replayed).length,1);
+  const pending=await store.snapshot(owner);
+  assert.equal(pending.workshop.inventory.supplies,1);
+  assert.equal(pending.tailoring?.shirt?.readyAt,now+MARKET_SHIRT_MS);
+  assert.equal((await store.execute(owner,request({kind:'start-edging'},pending.workshop.revision),table)).ok,false);
+  now+=MARKET_SHIRT_MS-1;
+  assert.equal((await store.execute(owner,request({kind:'collect-shirt'},pending.workshop.revision),table)).ok,false);
+  now++;
+  const collected=await store.execute(owner,request({kind:'collect-shirt'},pending.workshop.revision),table);
+  assert.ok(collected.ok,collected.message);
+  assert.equal(collected.snapshot.tailoring?.shirt?.wear,false);
+  const fitted=await store.execute(owner,request({kind:'wear-shirt',wear:true},collected.revision),street);
+  assert.ok(fitted.ok,fitted.message);
+  assert.equal((await new TownStore(pool,{now:()=>now}).snapshot(owner)).tailoring?.shirt?.wear,true);
+  assert.equal((await store.snapshot(peer)).tailoring,null);
+  assert.equal(fitted.snapshot.workshop.inventory.supplies,1);
+ }finally{
+  await pool.query('delete from ih2.players where id=any($1)',[[owner,peer]]);
+  await pool.end();
+ }
+});

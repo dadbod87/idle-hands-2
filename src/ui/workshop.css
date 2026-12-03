@@ -304,7 +304,17 @@
 
 .bag-gear-packed-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;margin-block-end:5px}
 #panel-body .bag-gear-reorder{margin:0;min-height:44px;padding:4px 8px;font-size:.75rem}
-.bag-gear-reorder[hidden]{display:none}
+.bag-gear-reorder[hidden],.bag-gear-filter[hidden]{display:none}
+.bag-gear-filter {
+ display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
+ margin-block:4px 8px;font-size:.8rem;
+}
+.bag-gear-filter select {
+ appearance:none;min-width:0;max-width:100%;min-height:44px;height:max(44px,2em);
+ border:1px solid #887656;border-radius:4px;padding:5px 24px 5px 7px;color:var(--ink);font:inherit;
+ background:linear-gradient(45deg,transparent 50%,var(--ink) 51%) calc(100% - 14px) 50% / 4px 4px no-repeat,
+  linear-gradient(135deg,var(--ink) 50%,transparent 51%) calc(100% - 10px) 50% / 4px 4px no-repeat,#f9efd6;
+}
 #panel-body .bag-gear-reorder-status{margin:0 0 5px;font-size:.8rem}
 #panel-body .bag-gear-tile[data-bag-gear-picked],#panel-body .bag-gear-tile[data-bag-drop-over]{outline:3px solid #405a49;outline-offset:-3px}
 #panel-body .bag-gear-reorder-status:not([data-bag-order-instructions]){position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;margin:0}

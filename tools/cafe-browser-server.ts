@@ -190,6 +190,13 @@ await pool.query('insert into ih2.lower_pumpworks_outings (player_id,progress) v
  bootsOwner.id,{...freshLowerProgress(),revision:2,collectorCleared:true,collectorClaim:randomUUID(),
   crawlerCleared:true,archiveClaim:randomUUID()},
 ]);
+await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+ bootsOwner.id,{...freshPumpworks(),revision:1,rod:'equipped',bow:'packed',staff:'packed',blade:'packed',maul:'packed',
+  vest:'equipped',satchel:'carried',reported:true,cleared:true,
+  forge:{startedAt:maulStarted-BUCKLER_ORDER_MS-FORGE_ORDER_MS,readyAt:maulStarted-BUCKLER_ORDER_MS,phase:'packed'},
+  buckler:{startedAt:maulStarted-BUCKLER_ORDER_MS,readyAt:maulStarted,phase:'packed'},
+  maulOrder:{startedAt:maulStarted,readyAt:maulStarted+MAUL_ORDER_MS}},
+]);
 const mender=await app.store.ensurePlayer(forgeResident.id,forgeResident.name);
 mender.workshop.inventory.scrap=2;
 await pool.query('update ih2.players set workshop=$2 where id=$1',[forgeResident.id,mender.workshop]);

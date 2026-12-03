@@ -533,3 +533,42 @@ test('the earned Brass Visor has one head slot and is visible to nearby resident
   await expect(slot).not.toContainText('Brass Visor');
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
+
+test('a crowded Gear pocket can show packed clothing without hiding equipped items',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ try{
+  const page=await context.newPage();
+  const own=(name:string)=>button(page,name);
+  const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1';
+  await page.goto(url);
+  await own('Briar').tap();
+  await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await own('Bag').tap();
+  await bagPocket(page,'equipment').tap();
+  await expect(own('Inspect Gatekeeper’s Maul')).toBeVisible();
+  const filter=page.getByRole('combobox',{name:'Show packed gear',exact:true});
+  await expect(filter).toHaveValue('all');
+  const equipped=page.getByRole('group',{name:'Equipped items'});
+  const packed=page.getByRole('group',{name:'Packed items'});
+  const revision=()=>page.evaluate(()=>(window as any).__pilot?.town()?.workshop.revision);
+  const original=await revision();
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await filter.selectOption('clothing');
+  await expect(packed.getByRole('button',{name:'Inspect Brass Visor'})).toBeVisible();
+  await expect(packed.getByRole('button',{name:'Inspect Gatekeeper’s Maul'})).toHaveCount(0);
+  await expect(equipped.getByRole('button',{name:'Inspect Sounding rod'})).toBeVisible();
+  await expect(filter).toBeInViewport();
+  expect((await filter.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.screenshot({path:info.outputPath('phone-filter-packed-clothing.png')});
+  await filter.selectOption('field');
+  await inspectBagItem(page,'Gatekeeper’s Maul',true);
+  await expect(page.locator('[data-pump-bag=maul]')).toContainText('Counter damage');
+  await filter.selectOption('all');
+  await expect(packed.getByRole('button',{name:'Inspect Brass Visor'})).toBeVisible();
+  expect(await revision()).toBe(original);
+  await page.setViewportSize({width:1440,height:900});
+  await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+  await filter.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('desktop-show-packed-gear.png')});
+ }finally{await context.close();}
+});

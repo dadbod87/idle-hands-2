@@ -17,6 +17,16 @@ const GEAR_SLOTS={
 } as const;
 type GearSlot=keyof typeof GEAR_SLOTS;
 
+const FILTER_NAMES={all:'All gear',field:'Field gear',clothing:'Clothing',tools:'Tools'} as const;
+type GearFilter=keyof typeof FILTER_NAMES;
+const SLOT_FILTERS:Record<GearSlot,Exclude<GearFilter,'all'>>={
+ weapon:'field',offhand:'field',armor:'field',
+ feet:'clothing',headwear:'clothing',coat:'clothing',back:'clothing',kerchief:'clothing',
+ tool:'tools',lantern:'tools',
+};
+const FILTER_MINIMUM_ITEMS=8;
+
+
 function weaponFacts(card:HTMLElement){
  return Array.from(card.querySelectorAll('.weapon-facts > div'),row=>({
   label:row.querySelector('dt')?.textContent??'',
@@ -51,6 +61,9 @@ export class BagEquipmentTray {
  private readonly items:GearItem[]=[];
  private readonly unbind:(()=>void)[]=[];
  private readonly observer:MutationObserver;
+ private readonly filterControl=document.createElement('label');
+ private readonly filterSelect=document.createElement('select');
+ private filter:GearFilter='all';
  private readonly reorderButton=document.createElement('button');
  private readonly reorderStatus=document.createElement('p');
  private readonly layoutKey:string;
@@ -81,8 +94,24 @@ export class BagEquipmentTray {
   this.reorderStatus.className='bag-gear-reorder-status';
   this.reorderStatus.setAttribute('role','status');
   packedTop.append(packedHeading,this.reorderButton);
+  this.filterControl.className='bag-gear-filter';
+  this.filterControl.hidden=true;
+  this.filterControl.append('Show packed gear',this.filterSelect);
+  for(const [key,label] of Object.entries(FILTER_NAMES)){
+   const option=document.createElement('option');
+   option.value=key;
+   option.textContent=label;
+   this.filterSelect.append(option);
+  }
+  this.filterSelect.onchange=()=>{
+   const selected=this.filterSelect.value;
+   if(!Object.hasOwn(FILTER_NAMES,selected))return;
+   this.filter=selected as GearFilter;
+   this.setReorder(false);
+   this.paint();
+  };
   this.packedGrid.className='bag-gear-grid';
-  this.packed.append(packedTop,this.reorderStatus,this.packedGrid);
+  this.packed.append(packedTop,this.filterControl,this.reorderStatus,this.packedGrid);
   if(readDoll){
    this.doll=new BagPaperDoll(readDoll);
    const worn=document.createElement('div');
@@ -194,7 +223,12 @@ export class BagEquipmentTray {
 
  inspectCard(card:HTMLElement){
   const item=this.items.find(entry=>entry.card===card);
-  if(item)this.inspect(item,false);
+  if(!item)return;
+  if(!this.allows(item)){
+   this.filter='all';
+   this.paint();
+  }
+  this.inspect(item,false);
  }
 
  destroy(){
@@ -284,8 +318,29 @@ export class BagEquipmentTray {
 
  refreshPaperDoll(){if(this.active)this.doll?.paint();}
 
+ private category(item:GearItem){
+  return item.slot?SLOT_FILTERS[item.slot]:'tools';
+ }
+
+ private allows(item:GearItem){
+  return this.filter==='all'||item.card.dataset.bagEquipped==='true'||this.category(item)===this.filter;
+ }
+
+ private paintFilter(){
+  const confirmed=this.items.filter(item=>!item.card.hidden&&this.owned(item));
+  const types=new Set(confirmed.filter(item=>this.isPacked(item)).map(item=>this.category(item)));
+  const show=confirmed.length>=FILTER_MINIMUM_ITEMS&&types.size>1;
+  this.filterControl.hidden=!show;
+  for(const option of this.filterSelect.options){
+   option.disabled=option.value!=='all'&&!types.has(option.value as Exclude<GearFilter,'all'>);
+  }
+  if(!show||(this.filter!=='all'&&!types.has(this.filter)))this.filter='all';
+  if(this.filterSelect.value!==this.filter)this.filterSelect.value=this.filter;
+ }
+
  private paint(){
   this.refreshPaperDoll();
+  this.paintFilter();
   for(const item of this.items){
    const {card,picture,title,tile,thumbnail,tileName,slot}=item;
    const worn=card.dataset.bagEquipped==='true'&&!card.hidden;
@@ -295,7 +350,8 @@ export class BagEquipmentTray {
     host.append(tile);
     if(focused)tile.focus({preventScroll:true});
    }
-   if(tile.hidden!==card.hidden)tile.hidden=card.hidden;
+   const hidden=card.hidden||!this.allows(item);
+   if(tile.hidden!==hidden)tile.hidden=hidden;
    tile.toggleAttribute('data-bag-gear-drag',this.owned(item)&&!card.hidden);
    tile.toggleAttribute('data-bag-gear-unowned',!this.owned(item));
    const key=picture.innerHTML+'\n'+title.textContent;
@@ -319,7 +375,7 @@ export class BagEquipmentTray {
    next=tile.nextSibling;
   }
   if(focused instanceof HTMLElement&&document.activeElement!==focused&&this.packedGrid.contains(focused))focused.focus({preventScroll:true});
-  const canReorder=this.items.filter(item=>this.isPacked(item)).length>=2;
+  const canReorder=this.items.filter(item=>!item.tile.hidden&&this.isPacked(item)).length>=2;
   this.reorderButton.hidden=!canReorder;
   if(!canReorder&&this.reorder)this.setReorder(false);
   else if(this.held&&!this.isPacked(this.held))this.selectMove(null);
@@ -328,7 +384,7 @@ export class BagEquipmentTray {
    socket.toggleAttribute('data-slot-filled',!!socket.querySelector('button:not([hidden])'));
   }
   this.rack.hidden=![...this.slots.values()].some(socket=>!socket.hidden);
-  if(this.inspected?.card.hidden)this.inspect(null,false);
+  if(this.inspected?.tile.hidden)this.inspect(null,false);
   this.previews.refresh();
  }
 }

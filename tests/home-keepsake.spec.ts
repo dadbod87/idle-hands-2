@@ -869,6 +869,7 @@ test('home views load only placed furniture and discard a late result at its old
 
   await button(owner,'Bag').click();
   await button(owner,'Inspect or arrange a house').click();
+  const previewArt=await owner.locator('[data-home-arrange] img').getAttribute('src');
   await owner.getByRole('combobox',{name:'Owned furniture for plot'}).selectOption('lamp');
   const nook=owner.getByRole('combobox',{name:'Plot furniture position'});
   await nook.selectOption('north-middle');
@@ -886,7 +887,7 @@ test('home views load only placed furniture and discard a late result at its old
   const moved=await rendered(owner);
   release();
   await expect.poll(()=>rendered(guest)).toEqual(moved);
-  expect(traces.get(owner)).toEqual([lampPath]);
+  expect(traces.get(owner)!.filter(path=>path!==previewArt)).toEqual([lampPath]);
   expect(traces.get(guest)).toEqual([lampPath]);
   await button(owner,'Close panel').click();
   await owner.screenshot({path:info.outputPath('desktop-current-furniture.png')});

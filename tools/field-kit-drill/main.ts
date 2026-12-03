@@ -18,6 +18,7 @@ for(const name of Object.keys(DRILL_KITS) as DrillKit[]){
 
 const position=(x:number)=>19+14*x;
 const elapsed=()=>performance.now()-origin;
+const count=(amount:number,name:string)=>amount+' '+name+(amount===1?'':'s');
 function render(){
  for(const [name,control] of kitButtons)control.setAttribute('aria-pressed',String(name===kit));
  const done=!state.hp||!state.enemy;
@@ -45,7 +46,6 @@ function render(){
  }
  const message=done?phase:state.note;
  if(result.textContent!==message)result.textContent=message;
- const count=(amount:number,name:string)=>amount+' '+name+(amount===1?'':'s');
  const tally=[count(state.blocks,'block'),count(state.dodges,'dodge'),count(state.counters,'counter')].join(' · ');
  if(score.textContent!==tally)score.textContent=tally;
 }

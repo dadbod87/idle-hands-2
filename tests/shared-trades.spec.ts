@@ -605,11 +605,12 @@ test('The Market shirt goes from a ready sewing order to a saved visible layer',
   await Promise.all([owner,peer].map(async page=>{
    await button(page,'Places').click();
    await (await revealPlace(page,'[data-destination=workshop]')).click();
-   await button(page,'Enter workshop').click({timeout:15_000});
+   await expect(button(page,'Enter workshop')).toBeVisible({timeout:15_000});
   }));
+  await own('Enter workshop').tap();
   await expect(owner.locator('#location')).toHaveAttribute('data-room','workshop');
-  await expect(peer.locator('#location')).toHaveAttribute('data-room','workshop');
-  await Promise.all([owner,peer].map(page=>walk(page,'sewing-table')));
+  await expect(peer.locator('#location')).toHaveAttribute('data-room','square');
+  await walk(owner,'sewing-table');
   await own('Inspect Sewing table').tap();
   await own('Collect Market shirt').tap();
   await expect(own('Market shirt · Open in Gear')).toBeVisible();
@@ -631,6 +632,11 @@ test('The Market shirt goes from a ready sewing order to a saved visible layer',
   await expect(owner.locator('[data-bag-gear-slot=shirt]')).toContainText('Market shirt');
   await expect(owner.locator('.bag-paper-doll [data-outfit-layer=market-shirt]')).toHaveAttribute('href','/art/tailoring/market-shirt-moss.svg');
   await owner.screenshot({path:info.outputPath('phone-market-shirt.png')});
+  await expect.poll(async()=>(await shirt(peer))?.peers).toEqual([]);
+  await own('Close panel').tap();
+  await walk(owner,'door');
+  await own('Enter town square').tap();
+  await expect(owner.locator('#location')).toHaveAttribute('data-room','square');
   await expect.poll(async()=>(await shirt(peer))?.peers).toEqual([{id:'mosswalk-briar',frame:expect.anything()}]);
   await button(peer,'Places').click();
   await peer.locator('.nearby-outfits summary').click();

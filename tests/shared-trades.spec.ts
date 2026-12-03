@@ -564,6 +564,7 @@ test('a crowded Gear pocket can show packed clothing without hiding equipped ite
   const revision=()=>page.evaluate(()=>(window as any).__pilot?.town()?.workshop.revision);
   const original=await revision();
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await expect(filter).toBeInViewport();
   await filter.selectOption('clothing');
   await expect(packed.getByRole('button',{name:'Inspect Brass Visor'})).toBeVisible();
   await expect(packed.getByRole('button',{name:'Inspect Gatekeeper’s Maul'})).toHaveCount(0);

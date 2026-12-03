@@ -111,7 +111,8 @@ export class BagEquipmentTray {
    this.paint();
   };
   this.packedGrid.className='bag-gear-grid';
-  this.packed.append(packedTop,this.filterControl,this.reorderStatus,this.packedGrid);
+  this.packed.append(packedTop,this.reorderStatus,this.packedGrid);
+  this.root.append(this.filterControl);
   if(readDoll){
    this.doll=new BagPaperDoll(readDoll);
    const worn=document.createElement('div');

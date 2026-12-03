@@ -5,6 +5,7 @@ import {SEWING_TABLE} from './tailoring.ts';
 import {MOSSBANK_ENTRY,MOSSBANK_STOPS} from './mossbank-room.ts';
 import {PUMPWORKS_ENTRY} from './pumpworks-room.ts';
 import {WINDOWSILL_STOP} from './home-windowsill.ts';
+import {HOME_GUESTBOOK_STOP} from './home-guestbook.ts';
 import {GLASSHOUSE_ENTRY} from './glasshouse-room.ts';
 import { HOME_KEEPSAKES, HOME_DISPLAY_FRAMES, HOME_DISPLAY_STOP_IDS, NATURALIST_KEEPSAKE, NOTICE_HANGING, type HomeKeepsake } from './home-keepsake.ts';
 import { WORKSHOP_PRINT_STOP } from './workshop-print.ts';
@@ -59,16 +60,18 @@ export class Session {
   private workroomKeepsakeShown:HomeKeepsake|null=null;
   private roomNote:Stop|null=null;
   private windowsillShown=false;
-  setHomeStops(keepsake:HomeKeepsake|null,note:Stop|null,windowsill=false,workroomKeepsake:HomeKeepsake|null=null){
-    if(keepsake===this.keepsakeShown&&workroomKeepsake===this.workroomKeepsakeShown&&note===this.roomNote&&windowsill===this.windowsillShown)return;
+  private guestbookShown=false;
+  setHomeStops(keepsake:HomeKeepsake|null,note:Stop|null,windowsill=false,workroomKeepsake:HomeKeepsake|null=null,guestbook=false){
+    if(keepsake===this.keepsakeShown&&workroomKeepsake===this.workroomKeepsakeShown&&note===this.roomNote&&windowsill===this.windowsillShown&&guestbook===this.guestbookShown)return;
     this.keepsakeShown=keepsake;
     this.workroomKeepsakeShown=workroomKeepsake;
     this.roomNote=note;
     this.windowsillShown=windowsill;
+    this.guestbookShown=guestbook;
     const point=keepsake==='notice-hanging'?
       {x:(frame.x+NOTICE_HANGING.approach.xOffset)/TILE-.5,y:(frame.y+NOTICE_HANGING.approach.yOffset)/TILE-.5}:
       keepsakeStop.point;
-    const common=[...(keepsake?[{...keepsakeStop,point,name:HOME_KEEPSAKES[keepsake].name,text:HOME_KEEPSAKES[keepsake].story}]:[]),...(windowsill?[WINDOWSILL_STOP]:[])];
+    const common=[...(keepsake?[{...keepsakeStop,point,name:HOME_KEEPSAKES[keepsake].name,text:HOME_KEEPSAKES[keepsake].story}]:[]),...(windowsill?[WINDOWSILL_STOP]:[]),...(guestbook?[HOME_GUESTBOOK_STOP]:[])];
     const second=workroomKeepsake
       ?[{...workroomDisplayStop,name:HOME_KEEPSAKES[workroomKeepsake].name,text:HOME_KEEPSAKES[workroomKeepsake].story}]:[];
     this.homeStops={

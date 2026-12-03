@@ -1,6 +1,6 @@
 import {addressForPlot,HOME_SITE_PREFIX} from '../src/game/neighborhood.ts';
 import {revealPlace} from './helpers/places.ts';
-import {HOME_NOTE_STAMPS} from '../src/game/home-guestbook.ts';
+import {HOME_GUESTBOOK_STOP,HOME_NOTE_STAMPS} from '../src/game/home-guestbook.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {WINDOWSILL_STOP} from '../src/game/home-windowsill.ts';
 import { expect, test, type Page } from '@playwright/test';
@@ -532,7 +532,7 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
  const owner=await wide.newPage(),guest=await phone.newPage();
  const errors:string[]=[];
  const action=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
- const book=(page:Page)=>action(page,'Open guestbook');
+ const book=(page:Page)=>page.locator('.home-guestbook-link');
  const ownerNotes=owner.getByRole('list',{name:'Recent guestbook notes'});
  const guestNotes=guest.getByRole('list',{name:'Recent guestbook notes'});
  let resumeEntry!:()=>void,resumeRead!:()=>void,entryDone!:()=>void,readReady!:()=>void;
@@ -557,13 +557,26 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   await join(owner,'Frame');
   await join(guest,'Visitor');
   await expect(book(guest)).toBeHidden();
-  await book(owner).click();
+  for(const page of [owner,guest]){
+   await action(page,'Close panel').click();
+   await action(page,'Places').click();
+   const stop=await revealPlace(page,'[data-destination=home-guestbook]');
+   await stop.press('Enter');
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe(HOME_GUESTBOOK_STOP.id);
+  }
+  await action(owner,'Open guestbook').press('Enter');
+  const point=HOME_GUESTBOOK_STOP.point;
+  const hit=await guest.evaluate(({x,y})=>(window as any).__pilot.screenPoint(x,y),{x:point.x,y:point.y-.45});
+  await guest.screenshot({path:info.outputPath('phone-guestbook-in-room.png')});
+  await guest.locator('canvas').tap({position:hit});
+  await expect(guest.locator('.home-guestbook')).toContainText('The guestbook is closed.');
+  await expect(action(guest,'Sign guestbook')).toHaveCount(0);
+  await action(guest,'Close panel').tap();
   const toggle=action(owner,'Open guestbook to visitors');
   await expect(toggle).toBeVisible();
   await toggle.press('Enter');
   await expect(action(owner,'Close guestbook to visitors')).toBeFocused();
-  await expect(book(guest)).toBeVisible();
-  await book(guest).tap();
+  await guest.locator('canvas').tap({position:hit});
   const chooser=guest.getByRole('combobox',{name:'Choose a note'});
   const sign=action(guest,'Sign guestbook');
   await expect(sign).toBeDisabled();

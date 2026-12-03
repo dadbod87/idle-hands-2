@@ -41,6 +41,7 @@ import {WINDOWSILL_ART} from '../game/home-windowsill.ts';
 import type {GlasshouseSnapshot} from '../game/glasshouse.ts';
 import type {RiverSurvey} from '../game/river-survey.ts';
 import { HOME_KEEPSAKES, HOME_DISPLAY_FRAMES, type HomeDisplaySlot, type HomeKeepsake } from '../game/home-keepsake.ts';
+import {HOME_GUESTBOOK_STOP} from '../game/home-guestbook.ts';
 import {LODGING_FOOTPRINT} from '../game/lodging.ts';
 import {isHeadwear,type Headwear} from '../art/headwear.ts';
 import{OUTING_STOPS,type OutingState}from'../game/outing.ts';
@@ -1780,6 +1781,18 @@ export class WorldScene extends Phaser.Scene {
       label(9.5,14,this.districtId?'Street ↓':'Square ↓');
       if(this.loadedInteriorKey==='garden-studio-interior')label(20.7,3.6,'Read notebook').setFontSize(11).setPadding(5,2,5,2);
       if(this.loadedInteriorKey==='workshop-lodge-interior')label(20.7,3.6,'Read board').setFontSize(11).setPadding(5,2,5,2);
+      if(this.session.stops.some(stop=>stop.id===HOME_GUESTBOOK_STOP.id)){
+        const {x,y}=HOME_GUESTBOOK_STOP.point,px=(x+.5)*TILE,py=(y+.5)*TILE;
+        const guestbook=this.add.graphics().setPosition(px,py).setDepth(py-.5);
+        guestbook.fillStyle(0x343c36,.16).fillEllipse(0,2,48,12);
+        guestbook.lineStyle(2,0x343c36).fillStyle(0x966d4e)
+          .fillRoundedRect(-21,-24,42,22,3).strokeRoundedRect(-21,-24,42,22,3)
+          .lineBetween(-16,-2,-16,5).lineBetween(16,-2,16,5);
+        guestbook.fillStyle(0x415e57).fillRoundedRect(-13,-30,26,17,2).strokeRoundedRect(-13,-30,26,17,2);
+        guestbook.fillStyle(0xf1dfb5).fillRoundedRect(-10,-28,20,10,1);
+        guestbook.lineStyle(1,0x916b56).lineBetween(0,-28,0,-18);
+        label(x+.5,y+.78,HOME_GUESTBOOK_STOP.name).setFontSize(11).setPadding(5,2,5,2).setDepth(py+1);
+      }
       this.createKeepsakeFrame('entry');
       if(this.room==='home-expanded')this.createKeepsakeFrame('workroom');
       const sill=WINDOWSILL_ART;

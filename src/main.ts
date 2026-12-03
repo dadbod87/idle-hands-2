@@ -48,6 +48,7 @@ import {INKMINT_STATIONS} from './game/nursery-inkmint.ts';
 import {showInkmint} from './ui/nursery-inkmint.ts';
 import {freshGlasshouseOpening} from './game/glasshouse.ts';
 import {WINDOWSILL_STOP} from './game/home-windowsill.ts';
+import {HOME_GUESTBOOK_STOP} from './game/home-guestbook.ts';
 import {showHomeWindowsill} from './ui/home-windowsill.ts';
 import {showNurseryKeeper} from './ui/glasshouse-plants.ts';
 import {GlasshouseBoard} from './ui/glasshouse.ts';
@@ -1319,7 +1320,8 @@ function finishNamedArrival(stop:Stop){
 }
 const pumpworksExitLabel='Return to Willow meadow';
 function homeReadingAction(stop?:Stop){
- return stop?.id===SUNROOM_NOTEBOOK.id?'Read sunroom notebook':
+ return stop?.id===HOME_GUESTBOOK_STOP.id?'Open guestbook':
+  stop?.id===SUNROOM_NOTEBOOK.id?'Read sunroom notebook':
   stop?.id===WORKSHOP_LODGE_BOARD.id?'Read drafting board':undefined;
 }
 function lowerChestAction(claim:LowerClaim,collected:boolean){
@@ -1665,7 +1667,8 @@ function syncHomeStops(plot:TownPlot|undefined,snapshot:TownSnapshot){
  const workroom=displayedHomeKeepsake(plot,'workroom');
  const note=noteForHome(plot);
  const windowsill=snapshot.plantWindowsill===true&&!!plot&&(!!plot.windowsillPlant||plot.ownerId===snapshot.playerId&&!!snapshot.glasshousePlant);
- session.setHomeStops(keepsake,note,windowsill,workroom);
+ const guestbook=!!plot&&snapshot.position.homePlotId===plot.id;
+ session.setHomeStops(keepsake,note,windowsill,workroom,guestbook);
  if(scene.setWindowsillPlant(windowsill?plot?.windowsillPlant:undefined,windowsill&&plot?.windowsillStriped===true))refreshMenuFrame(2);
  if(scene.setHomeKeepsake(keepsake,workroom))refreshMenuFrame(2);
  if(!panel.open)return;
@@ -1931,6 +1934,12 @@ function activate(stop: Stop) {
     return;
   }
   if(stop.id===SUNROOM_NOTEBOOK.id||stop.id===WORKSHOP_LODGE_BOARD.id){readHomePlanNote(stop);return;}
+  if(stop.id===HOME_GUESTBOOK_STOP.id){
+    if(homePlotId&&town?.snapshot?.position.homePlotId===homePlotId&&session.room.startsWith('home')){
+      townUI?.showGuestbook(homePlotId);
+    }
+    return;
+  }
   if(stop.id===WINDOWSILL_STOP.id&&town&&homePlotId){
     const plotId=homePlotId;
     openPanel(WINDOWSILL_STOP.name);

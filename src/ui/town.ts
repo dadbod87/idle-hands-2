@@ -338,7 +338,7 @@ export class TownUI {
   const book=snapshot.homeGuestbook;
   return !!book&&book.plotId===plot.id&&(plot.ownerId===snapshot.playerId||book.open||book.mine);
  }
- private showGuestbook(plotId:string){
+ showGuestbook(plotId:string){
   const snapshot=this.client.snapshot;
   const book=snapshot?.homeGuestbook;
   const plot=snapshot?.plots.find(item=>item.id===plotId);
@@ -349,7 +349,8 @@ export class TownUI {
   page.className='home-guestbook';
   page.dataset.bookPlot=plotId;
   if(!snapshot||!plot||book?.plotId!==plotId){
-   page.append(this.p('Enter this home to use its guestbook.'));
+   const inside=snapshot?.position.homePlotId===plotId&&['home','home-expanded'].includes(snapshot.position.room);
+   page.append(this.p(inside?'Checking guestbook access…':'Enter this home to use its guestbook.'));
    this.host.body.append(page);
    this.notice();
    return;

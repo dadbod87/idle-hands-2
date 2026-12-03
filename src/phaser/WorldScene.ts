@@ -55,7 +55,7 @@ import{NEIGHBORHOOD_ASSETS,neighborhoodArt}from'../art/neighborhood.ts';
 import {homeSlots,type HomeSlotId} from '../game/live-home-layout.ts';
 import {DEPOT_ASSETS,depotArt} from '../art/depots.ts';
 import {settleCarpentry,type CarpentryState,type NoticeboardState} from '../game/carpentry.ts';
-import {CARPENTRY_ASSETS,carpentryArt,carpentryActionFrame,type CarpentryAnimation} from '../art/carpentry.ts';
+import {carpentryWorldAssets,carpentryArt,carpentryActionFrame,type CarpentryAnimation} from '../art/carpentry.ts';
 import {SURVEY_IDS,SURVEYS} from '../game/fieldwork.ts';
 import {gardenStage,type GardenState} from '../game/live-garden.ts';
 import {gardenWorldAssets} from '../art/garden-world-assets.ts';
@@ -475,11 +475,18 @@ export class WorldScene extends Phaser.Scene {
   private activityLoading=new Set<string>();
   private activityPrefixes=['garden-actions-','saw-equipped-','carpentry-actions-','orchard-picking-'] as const;
   private parseActivityTexture(key:string){if((!key.startsWith('headwear-')&&!key.startsWith('rain-cape-')&&key!=='outfit-mosswalk-boots'&&!key.startsWith('market-shirt')&&!key.startsWith('work-trousers-')&&!this.activityPrefixes.some(prefix=>key.startsWith(prefix)))||!this.textures.exists(key))return;const texture=this.textures.get(key);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
+  private carpentryArtNeeded(prefix:string) {
+    const state=this.carpentryState?.();
+    if(prefix==='saw-equipped-')return !!state?.saw.owned;
+    // A saved order or bundle can still be used while a missing saw is recovered.
+    return !!(state?.saw.owned||state?.job||state?.pine.carried||this.carpentryMotion);
+  }
   private warmActivityArt(){
     const rig=residentArt(this.residentId);let queued=false;
     for(const prefix of this.activityPrefixes){
       if(prefix==='garden-actions-'&&this.room!=='garden')continue;
       if(prefix==='orchard-picking-'&&!this.closeToOrchard())continue;
+      if((prefix==='saw-equipped-'||prefix==='carpentry-actions-')&&!this.carpentryArtNeeded(prefix))continue;
       const key=prefix+rig;
       if(this.textures.exists(key)||this.activityLoading.has(key))continue;
       this.activityLoading.add(key);
@@ -1197,7 +1204,13 @@ export class WorldScene extends Phaser.Scene {
       this.activityLoading.add('orchard-picking-'+rig);
       this.load.svg('orchard-picking-'+rig,'/art/orchard/'+rig+'-picking.svg');
     }
-    for(const key of CARPENTRY_ASSETS)if(!/^(saw-equipped-|carpentry-actions-)/.test(key)||key.endsWith('-'+rig)){if(/^(saw-equipped-|carpentry-actions-)/.test(key))this.activityLoading.add(key);this.load.svg(key,'/art/carpentry/'+key+'.svg');}
+    for(const key of carpentryWorldAssets(room))loadRoomArt(key,'/art/carpentry/'+key+'.svg');
+    for(const prefix of ['saw-equipped-','carpentry-actions-']){
+      const key=prefix+rig;
+      if(this.textures.exists(key)||!this.carpentryArtNeeded(prefix))continue;
+      this.activityLoading.add(key);
+      loadRoomArt(key,'/art/carpentry/'+key+'.svg');
+    }
     if(this.session.room==='garden')for(const key of ALLOTMENT_LAYERS)this.load.svg(key,`/art/allotment/${key}.svg`);
     for(const key of gardenWorldAssets(this.session.room,rig)){
       if(key.startsWith('garden-actions-'))this.activityLoading.add(key);

@@ -103,12 +103,15 @@ import {visitBaseline,parseVisit,type VisitBaseline} from './game/return-summary
 import {TownClient,TownUI,type TownSnapshot} from './ui/town.ts';
 import type { TownPlot } from './ui/town-client.ts';
 import {WorkshopUI} from './ui/workshop.ts';
-import { renderStudy, renderVarietyStudy } from './art/study.ts';
 import {fieldGuideContents} from './ui/field-guide.ts';
 import './ui/field-guide.css';
-if(new URLSearchParams(location.search).has('variety-study')) { renderVarietyStudy(); } else if(new URLSearchParams(location.search).has('art-study')) { renderStudy(); } else {
+const launchParams=new URLSearchParams(location.search);
+const varietyStudy=launchParams.has('variety-study');
+if(varietyStudy||launchParams.has('art-study')){
+  void import('./art/study.ts').then(study=>varietyStudy?study.renderVarietyStudy():study.renderStudy());
+}else{
 
-const townMode=new URLSearchParams(window.location.search).has('town');
+const townMode=launchParams.has('town');
 const saveKey = 'ih2:pilot-position:v1';
 let stored: unknown;
 try { stored = townMode?null:JSON.parse(localStorage.getItem(saveKey) ?? 'null'); } catch { stored = null; }

@@ -562,6 +562,7 @@ export class WorldScene extends Phaser.Scene {
   private travelled = 0;
   private frame = 0;
   riverCast:RiverSurvey['cast']=null;
+  riverNow=Date.now;
   private commonsLife?:TownCommonsLife;private commonsSigns:CommonsSign[]=[];
   private occluders: {image:Phaser.GameObjects.Image|Phaser.GameObjects.Graphics;x:number;y:number;width:number;height:number}[] = [];
   private keys = new Set<string>();
@@ -1882,7 +1883,7 @@ export class WorldScene extends Phaser.Scene {
     this.paintOrchardKeeper();
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood');
     this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView);
-    this.commonsLife?.showRiverFloat(this.riverCast,this.cameras.main.worldView,this.ambientMs,this.ambientEnabled);
+    this.commonsLife?.showRiverFloat(this.riverCast,this.cameras.main.worldView,this.ambientMs,this.ambientEnabled,this.riverCast?this.riverNow():0);
     if(this.room==='square'||this.room==='hidden-valley'){
       const camera=this.cameras.main;
       const frame=this.room==='square'?commonsFrame(this.session.position,camera.width,camera.height):valleyFollow(this.session.position,camera.width,camera.height);

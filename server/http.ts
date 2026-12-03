@@ -513,7 +513,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     if(current.marketShirt!==shirt){current.marketShirt=shirt;dirty=true;}
     const boots=result.snapshot.mosswalkBoots?.worn?true:undefined;
     if(current.wornMosswalkBoots!==boots){current.wornMosswalkBoots=boots;dirty=true;}
-    if(result.ok&&!result.replayed&&(command as {kind?:unknown})?.kind==='wear-mosswalk-boots')invalidateResident(id);
+    if(result.ok&&!result.replayed&&['wear-mosswalk-boots','river-survey'].includes(String(roomWrite?.kind)))invalidateResident(id);
     if(result.ok&&!result.replayed&&['start-coat','collect-coat','style-coat','start-cape','collect-cape','style-cape','start-shirt','collect-shirt','wear-shirt'].includes(String((command as {action?:{kind?:unknown}})?.action?.kind)))
       invalidateResident(id);
 

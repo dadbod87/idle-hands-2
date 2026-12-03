@@ -12,13 +12,26 @@ export const RIVER_SPOTS={
 
 const spotSchema=z.enum(RIVER_SPOT_IDS);
 const castSchema=z.object({spot:spotSchema,readyAt:z.number().int().positive().max(Number.MAX_SAFE_INTEGER)}).strict();
-const surveySchema=z.object({version:z.literal(1),recorded:z.array(spotSchema).max(3),cast:castSchema.nullable()}).strict()
+export const riverSurveySchema=z.object({version:z.literal(1),recorded:z.array(spotSchema).max(3),cast:castSchema.nullable()}).strict()
  .refine(({recorded,cast})=>new Set(recorded).size===recorded.length&&(!cast||!recorded.includes(cast.spot)));
-export type RiverSurvey=z.infer<typeof surveySchema>;
-export type RiverAction={kind:'cast';spot:RiverSpot}|{kind:'reel';cast:NonNullable<RiverSurvey['cast']>};
+export type RiverSurvey=z.infer<typeof riverSurveySchema>;
+export const riverActionSchema=z.discriminatedUnion('kind',[
+ z.object({kind:z.literal('cast'),spot:spotSchema}).strict(),
+ z.object({kind:z.literal('reel'),cast:castSchema}).strict(),
+]);
+export type RiverAction=z.infer<typeof riverActionSchema>;
+export type SharedRiverSurvey=RiverSurvey|'unavailable';
+
+export const newRiverSurvey=():RiverSurvey=>({version:1,recorded:[],cast:null});
+
+export function sharedRiverSurvey(value:unknown):SharedRiverSurvey{
+ if(value==null)return newRiverSurvey();
+ const result=riverSurveySchema.safeParse(value);
+ return result.success?result.data:'unavailable';
+}
 
 export function readRiverSurvey(raw:string|null):RiverSurvey {
- return raw===null?{version:1,recorded:[],cast:null}:surveySchema.parse(JSON.parse(raw));
+ return raw===null?newRiverSurvey():riverSurveySchema.parse(JSON.parse(raw));
 }
 
 export function applyRiverSurvey(state:RiverSurvey,action:RiverAction,now:number):RiverSurvey {

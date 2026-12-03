@@ -28,7 +28,17 @@ export function updateRiverFinds(list:HTMLUListElement,recorded:readonly RiverSp
   }
 }
 
-export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>void,walkBack:()=>void):()=>void {
+export type SharedRiverPort={
+ read:()=>RiverSurvey|null;
+ now:()=>number;
+ ready:()=>boolean;
+ canWrite:()=>boolean;
+ retryAvailable:()=>boolean;
+ save:(action:RiverAction|null,present:()=>boolean)=>Promise<{ok:boolean;message:string;action:RiverAction}>;
+ subscribe:(repaint:()=>void)=>()=>void;
+};
+
+export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>void,walkBack:()=>void,remote?:SharedRiverPort):()=>void {
  const surface=document.createElement('section');
  surface.className='river-survey';
  const title=document.createElement('h3');title.textContent='Borrow a rod';
@@ -43,25 +53,40 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
  body.append(surface);
  let busy=false,closed=false,timer:number|undefined;
  let locks:LockManager|undefined;
- try{locks=navigator.locks;}catch{/* The notebook can still be read. */}
+ try{if(!remote)locks=navigator.locks;}catch{/* The notebook can still be read. */}
  let note='';
  let showReceipt=false;
 
- function read():RiverSurvey {return readRiverSurvey(localStorage.getItem(RIVER_SURVEY_KEY));}
- function button(label:string,action:RiverAction){
+ const now=remote?.now??Date.now;
+ const canWrite=()=>remote?remote.canWrite():!!locks;
+ function read():RiverSurvey|null {
+  return remote?remote.read():readRiverSurvey(localStorage.getItem(RIVER_SURVEY_KEY));
+ }
+ function button(label:string,action:RiverAction|null){
   const control=document.createElement('button');control.type='button';control.className='destination';
-  control.textContent=label;control.disabled=busy||!locks;
+  control.textContent=label;control.disabled=busy||(action?!canWrite():!remote?.retryAvailable());
   control.onclick=()=>void act(action,control);
   return control;
  }
- async function act(action:RiverAction,control:HTMLButtonElement){
-  if(busy||closed||!locks)return;
+ async function act(action:RiverAction|null,control:HTMLButtonElement){
+  if(busy||closed||(action?!canWrite():!remote?.retryAvailable()))return;
+
   busy=true;control.disabled=true;
   let recorded:RiverSpot|null=null;
   try{
-   await locks.request(RIVER_SURVEY_KEY,()=>{
+   if(remote){
+    const result=await remote.save(action,()=>!closed);
+    note=result.message;
+    if(result.ok){
+     recorded=result.action.kind==='reel'?result.action.cast.spot:null;
+     showReceipt=recorded!==null;
+     onSave(result.action);
+    }
+   }else if(locks&&action)await locks.request(RIVER_SURVEY_KEY,()=>{
     if(closed)return;
-    const result=applyRiverSurvey(read(),action,Date.now());
+    const current=read();
+    if(!current)return;
+    const result=applyRiverSurvey(current,action,now());
     const encoded=JSON.stringify(result);
     try{localStorage.setItem(RIVER_SURVEY_KEY,encoded);}
     catch(error){if(localStorage.getItem(RIVER_SURVEY_KEY)!==encoded)throw error;}
@@ -70,7 +95,10 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
     showReceipt=recorded!==null;
     note=action.kind==='cast'?'Line out at '+RIVER_SPOTS[action.spot].name+'.':'Recorded in your Journal.';
    });
-  }catch(error){note=error instanceof Error&&error.name==='Error'?error.message:'The notebook could not be saved. Try again when browser storage is available.';}
+  }catch(error){
+   note=remote?.retryAvailable()?'The reply was interrupted. Confirm the same request to recover your notebook.':
+    error instanceof Error&&error.name==='Error'?error.message:'The notebook could not be saved. Try again when browser storage is available.';
+  }
   finally{
    busy=false;
    if(!closed){
@@ -98,9 +126,13 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
   window.clearTimeout(timer);
   actions.replaceChildren();
   status.tabIndex=-1;
-  let state:RiverSurvey;
-  try{state=read();}
-  catch{updateRiverFinds(notebook,[]);status.textContent='Your river notebook could not be read. The saved entry was kept.';return;}
+  let state:RiverSurvey|null=null;
+  try{state=read();}catch{/* Preserve the unreadable browser save. */}
+  if(!state){
+   updateRiverFinds(notebook,[]);
+   status.textContent=remote&&!remote.ready()?'Waiting for your town notebook.':'Your river notebook could not be read. The saved entry was kept.';
+   return;
+  }
   updateRiverFinds(notebook,state.recorded);
   const remaining=RIVER_SPOT_IDS.filter(spot=>!state.recorded.includes(spot));
   const {cast}=state;
@@ -110,17 +142,22 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
   intro.hidden=browseFinds||remaining.length===0;
   sketch.hidden=browseFinds||remaining.length===0;
   sketch.dataset.river=cast?'casting':remaining.length?'idle':'complete';
-  if(!locks){status.textContent='Browser save coordination is unavailable. You can still read your notebook.';return;}
+  if(remote?.retryAvailable()){
+   status.textContent=note||'A river request is waiting for confirmation.';
+   actions.append(button('Confirm river request',null));
+   return;
+  }
+  if(!remote&&!locks){status.textContent='Browser save coordination is unavailable. You can still read your notebook.';return;}
   if(cast){
    const clock=document.createElement('p');clock.className='river-survey-clock';
    const reel=button('Reel in and record', {kind:'reel',cast});
    status.textContent=note||'Line out at '+RIVER_SPOTS[cast.spot].name+'.';
    actions.append(clock,reel);
    const update=()=>{
-    const seconds=Math.max(0,Math.ceil((cast.readyAt-Date.now())/1000));
+    const seconds=Math.max(0,Math.ceil((cast.readyAt-now())/1000));
     clock.textContent=seconds?'Check the float in '+seconds+' s.':'The float dipped. Your find can wait until you return.';
-    reel.disabled=seconds>0||busy;
-    if(seconds)timer=window.setTimeout(update,Math.min(1000,Math.max(1,cast.readyAt-Date.now())));
+    reel.disabled=seconds>0||busy||!canWrite();
+    if(seconds)timer=window.setTimeout(update,Math.min(1000,Math.max(1,cast.readyAt-now())));
    };
    update();
    return;
@@ -129,7 +166,11 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
   for(const spot of remaining)actions.append(button('Cast at '+RIVER_SPOTS[spot].name,{kind:'cast',spot}));
  }
  function savedElsewhere(event:StorageEvent){if(!busy&&(event.key===RIVER_SURVEY_KEY||event.key===null)){note='Notebook updated in another tab.';render();}}
- window.addEventListener('storage',savedElsewhere);
+ if(!remote)window.addEventListener('storage',savedElsewhere);
  render();
- return ()=>{closed=true;window.clearTimeout(timer);window.removeEventListener('storage',savedElsewhere);};
+ const unsubscribe=remote?.subscribe(()=>{if(!busy&&!closed)render();});
+ return ()=>{
+  closed=true;window.clearTimeout(timer);unsubscribe?.();
+  if(!remote)window.removeEventListener('storage',savedElsewhere);
+ };
 }

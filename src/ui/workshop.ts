@@ -344,7 +344,8 @@ export class WorkshopUI {
  };this.begin('Bag',render);if(arrange)this.bag?.arrange();else if(received)this.bag?.focusReceived(received);else if(equipment){this.bag?.openPocket('equipment',true);if(equipment.item)this.bag?.focusHeadwear(equipment.item);if(equipment.field)this.bag?.focusGear(equipment.fieldItem?'[data-pump-bag='+CSS.escape(equipment.fieldItem)+']':undefined);if(equipment.shirt)this.bag?.focusGear('[data-market-shirt-bag]');}}
  private prints?:WorkshopPrintControls;
  private firstRiverwalk(river:RiverSurvey|null|undefined){
-  return this.saved&&this.ownsSave&&!this.state.job&&this.state.stats.planterPlacedAfterCraft
+  const canRead=this.remote?this.remote.hasSnapshot?.()===true&&!this.remote.canRetry():this.saved&&this.ownsSave;
+  return canRead&&!this.state.job&&this.state.stats.planterPlacedAfterCraft
    &&this.state.stats.bridgeJobsStarted===0&&!!river&&!river.cast&&!river.recorded.length;
  }
  showJournal(print?:WorkshopPrint){const render=()=>{

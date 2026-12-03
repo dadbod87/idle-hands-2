@@ -18,6 +18,7 @@ import {glasshousePlantSchema,type GlasshousePlant} from '../game/glasshouse-pla
 import {glasshouseSnapshotSchema,type GlasshouseSnapshot} from '../game/glasshouse.ts';
 import {displayedHomeKeepsake,HOME_KEEPSAKE_IDS,isWallKeepsake, type HomeKeepsakeProjection} from '../game/home-keepsake.ts';
 import {snackShelfSchema,type SnackAction,type SnackShelf} from '../game/snack-shelf.ts';
+import {riverSurveySchema,type RiverAction,type SharedRiverSurvey} from '../game/river-survey.ts';
 import {sharedPantrySchema,type OrchardPantry,type OrchardAction} from '../game/orchard.ts';
 import{outingSchema,type OutingState}from'../game/outing.ts';
 import{validPublicHouse,validPrivateHousing}from'../game/live-housing.ts';
@@ -35,7 +36,7 @@ import type {RemoteWorkshopAdapter} from './workshop.ts';
 export type TownPosition={room:Room;position:Point;homePlotId?:string;districtId?:string};
 export type TownPlot={id:string;ownerId:string|null;ownerName?:string;tier?:number;level:1|2;placements:HomeLayout['placements'];workroomPlacements:HomeLayout['workroomPlacements'];pennantOwned?:boolean;letterboxMotif?:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true};
 export type TownLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
-export type TownSnapshot={mosswalkBoots?:ReturnType<typeof townMosswalkBoots>;homeGuestbook?:HomeGuestbook;supplyFavors?:true;nearbyChat?:true;sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;collectorDial?:CollectorDialSummary;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
+export type TownSnapshot={mosswalkBoots?:ReturnType<typeof townMosswalkBoots>;homeGuestbook?:HomeGuestbook;supplyFavors?:true;nearbyChat?:true;sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;collectorDial?:CollectorDialSummary;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;riverSurvey?:SharedRiverSurvey;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
 export type TownCommand=Record<string,unknown>&{kind:string;id?:string;expectedRevision?:number};
 export type TownHooks={onGuestbookScope?:()=>void;onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView)=>void;onDepths?:(view:LowerView)=>void;onConnection?:(state:string)=>void};
 type CommandOutcome={snapshot:TownSnapshot;message:string;ok:boolean;replayed:boolean;command:TownCommand;playerId:string;collection?:CollectionGrant};
@@ -94,6 +95,18 @@ export class TownClient {
   const result=await this.outcomes.get(run);
   if(!result||result.command.kind!=='orchard')throw new Error('The town did not confirm this orchard request.');
   return result;
+ }
+ get riverRetryAvailable(){return this.retryAvailable&&this.pending?.kind==='river-survey';}
+ async riverCommand(action:RiverAction|null,present:()=>boolean){
+  const snapshot=this.snapshot;
+  if(!snapshot||this.inFlight||action&&this.pending||!action&&!this.riverRetryAvailable)
+   throw new Error('Confirm the current town request before using the rod.');
+  const run=action?this.command({kind:'river-survey',action,expectedPlayerId:snapshot.playerId,
+   expectedRevision:snapshot.workshop.revision},present):this.retry(present);
+  await run;
+  const result=await this.outcomes.get(run);
+  if(!result||result.command.kind!=='river-survey')throw new Error('The town did not confirm the river request.');
+  return {ok:result.ok,message:result.message,action:result.command.action as RiverAction};
  }
  get supplyFavorRetryAvailable(){return this.retryAvailable&&this.pending?.kind==='supply-favor';}
  async supplyFavors(){
@@ -233,6 +246,8 @@ export class TownClient {
   if(snapshot.outing&&!outingSchema.safeParse(snapshot.outing).success)throw new Error('The outing record could not be confirmed.');
   if(snapshot.mosswalkBoots&&(snapshot.mosswalkBoots.owned!==true||typeof snapshot.mosswalkBoots.worn!=='boolean'))
    throw new Error('The footwear record could not be confirmed.');
+  if(snapshot.riverSurvey!==undefined&&snapshot.riverSurvey!=='unavailable'&&!riverSurveySchema.safeParse(snapshot.riverSurvey).success)
+   throw new Error('The river notebook could not be confirmed.');
   if(snapshot.orchard!==undefined&&snapshot.orchard!==null&&snapshot.orchard!=='unavailable'&&!sharedPantrySchema.safeParse(snapshot.orchard).success){
    throw new Error('The orchard record could not be confirmed.');
   }

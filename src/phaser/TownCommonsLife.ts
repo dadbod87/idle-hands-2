@@ -17,7 +17,7 @@ export class TownCommonsLife{
  private floatFrame='';
  private riverFloat:{spot:RiverSpot;x:number;y:number;ready:boolean;motion:boolean;offset:number}|null=null;
  constructor(scene:Phaser.Scene){this.view=scene.add.graphics().setDepth(-980);}
- showRiverFloat(cast:RiverSurvey['cast'],camera:Phaser.Geom.Rectangle,ms:number,motion:boolean){
+ showRiverFloat(cast:RiverSurvey['cast'],camera:Phaser.Geom.Rectangle,ms:number,motion:boolean,now:number){
   const point=cast?floatPoints[cast.spot]:null;
   if(!cast||!point||!camera.contains(point.x,point.y)||document.hidden){
    if(this.floatView?.visible)this.floatView.setVisible(false);
@@ -25,7 +25,7 @@ export class TownCommonsLife{
    this.floatFrame='';
    return;
   }
-  const ready=Date.now()>=cast.readyAt;
+  const ready=now>=cast.readyAt;
   const frame=motion?Math.floor(ms/120)%12:0;
   const key=cast.spot+':'+ready+':'+frame+':'+motion;
   if(this.floatFrame===key)return;

@@ -626,3 +626,59 @@ test('Founders’ Pond field walk preserves each observation and awards a chosen
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });
+
+test('A shared Riverwalk line survives reload and records privately on the phone',async({browser,baseURL},info)=>{
+ test.setTimeout(65_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,neighbor]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const own=(name:string)=>owner.getByRole('button',{name,exact:true});
+ const errors:string[]=[];
+ const confirmed=()=>owner.evaluate(()=>(window as any).__pilot.town());
+ try{
+  await Promise.all([owner,neighbor].map(async page=>{
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+  }));
+  await own('Purlbank').tap();
+  await neighbor.getByRole('button',{name:'Rill',exact:true}).click();
+  await Promise.all([owner,neighbor].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
+  const before=(await confirmed()).workshop;
+  await owner.locator('#interact').tap();
+  await expect(owner.getByRole('heading',{name:'Borrow a rod'})).toBeVisible();
+  await own('Cast at Reed bank').tap();
+  const reel=own('Reel in and record');
+  await expect(reel).toBeDisabled();
+  const line=(await confirmed()).riverSurvey.cast;
+  expect(line).toMatchObject({spot:'reeds'});
+  await owner.screenshot({path:info.outputPath('phone-shared-river-cast.png')});
+  await own('Close panel').tap();
+  await own('Journal').tap();
+  const entry=owner.locator('[data-river-entry]');
+  await expect(entry).toContainText(/Line out|Ready to reel in/);
+  await owner.reload();
+  await expect.poll(async()=>(await confirmed())?.riverSurvey.cast).toEqual(line);
+  await own('Journal').tap();
+  await expect(entry).toContainText('Ready to reel in.',{timeout:15_000});
+  await entry.getByRole('button',{name:'Walk to the Riverwalk'}).tap();
+  await expect(reel).toBeEnabled();
+  await reel.tap();
+  const book=owner.getByRole('list',{name:'Recorded river finds'});
+  await expect(book).toContainText('A ribbon of pondweed');
+  await expect(book.getByRole('listitem')).toBeFocused();
+  await owner.screenshot({path:info.outputPath('phone-shared-river-find.png')});
+  const after=await confirmed();
+  expect(after.workshop.inventory).toEqual(before.inventory);
+  expect(after.workshop.job).toEqual(before.job);
+  expect(after.riverSurvey).toEqual({version:1,cast:null,recorded:['reeds']});
+  expect(await owner.evaluate(()=>localStorage.getItem('ih2:river-survey:v1'))).toBeNull();
+  await neighbor.locator('#interact').click();
+  await expect(neighbor.getByRole('heading',{name:'Borrow a rod'})).toBeVisible();
+  await expect(neighbor.getByRole('button',{name:'Cast at Reed bank'})).toBeEnabled();
+  await expect(neighbor.getByRole('list',{name:'Recorded river finds'}).getByRole('listitem')).toHaveCount(0);
+  const neighborRecord=await neighbor.evaluate(()=>(window as any).__pilot.town().riverSurvey);
+  expect(neighborRecord).toEqual({version:1,cast:null,recorded:[]});
+  await neighbor.screenshot({path:info.outputPath('desktop-shared-river-ready.png')});
+  expect(errors).toEqual([]);
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

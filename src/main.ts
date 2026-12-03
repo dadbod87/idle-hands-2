@@ -46,7 +46,7 @@ import {POND_WATCH_KEY,POND_WATCH_STOPS,completePondWatch,pondWatchId,readPondWa
 import {mountPondWatch} from './ui/pond-watch.ts';
 import {readRiverSurvey,RIVER_SURVEY_KEY,type RiverSurvey,type RiverSpot} from './game/river-survey.ts';
 import {earnedFieldCertificate} from './game/outing.ts';
-import {showRiverSurvey} from './ui/river-survey.ts';
+import {showRiverSurvey,type SharedRiverPort} from './ui/river-survey.ts';
 import {WORKSHOP_PRINT_KEY,WORKSHOP_PRINT_STOP,WORKSHOP_PRINTS,earnedWorkshopPrints,selectedWorkshopPrint,setWorkshopPrint,type WorkshopPrint} from './game/workshop-print.ts';
 import {RecentFieldNotes} from './game/recent-field-notes.ts';
 import {activeWave,waveRoom} from './game/town-wave.ts';
@@ -589,6 +589,8 @@ const town=townMode?new TownClient({
   if(cue)music.cue(cue);
  },
  onSnapshot:(snapshot,previous)=>{
+ const survey=snapshot.riverSurvey;
+ scene.riverCast=survey&&survey!=='unavailable'?survey.cast:null;
  mossbankSurvey=mossbankFromAwards(snapshot.quest.awarded);
  session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
  scene.paintMossbankSurvey();
@@ -718,6 +720,20 @@ scene.outingState=()=>outingUI.snapshot();
 refreshWoodlandCertificate();
 const orchardTable=worlds.square.stops.find(stop=>stop.id==='commons-orchard')!;
 const orchardAvailable=()=>!town||town.snapshot?.orchard!==undefined;
+if(town)scene.riverNow=town.serverNow;
+const readSharedRiver=()=>{
+ const field=town?.snapshot?.riverSurvey;
+ return field&&field!=='unavailable'?field:null;
+};
+const riverPort:SharedRiverPort|undefined=town?{
+ read:readSharedRiver,
+ now:town.serverNow,
+ ready:()=>!!town.snapshot,
+ canWrite:()=>!!town.snapshot&&!needResync&&!transitionBusy&&!town.isSaving&&!town.retryAvailable,
+ retryAvailable:()=>town.riverRetryAvailable,
+ save:(action,present)=>town.riverCommand(action,present),
+ subscribe:listener=>town.subscribe(listener),
+}:undefined;
 const orchardPort=town?sharedOrchard(town,()=>!needResync&&!transitionBusy&&contextKey(session.room,homePlotId)===confirmedContext):undefined;
 const orchardUI=new OrchardUI({
  open:openPanel,close:closePanel,body,feedback:message=>feedback.textContent=message,walk:walkToPlace,
@@ -1062,7 +1078,7 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
   town?.serverNow,inDepths?'Open Places':'Walk to the grafting house',
   ()=>ownsFirstPressing(town?.snapshot?.quest.awarded),
   town&&!inDepths?()=>goNamedDestination('hidden-valley',VALLEY_PRINT_STOP_ID):undefined);
-},inkmint:inkmintForJournal,nurseryPlant:nurseryPlantForBag,townHeadwear:()=>town?.snapshot?.headwear,recentFieldNotes:()=>fieldNotes.read(townMode?town?.snapshot?.playerId??null:fieldNoteOwner),river:!town?{read:()=>riverSurvey,walk:()=>goNamedDestination('square','commons-riverwalk')}:undefined,
+},inkmint:inkmintForJournal,nurseryPlant:nurseryPlantForBag,townHeadwear:()=>town?.snapshot?.headwear,recentFieldNotes:()=>fieldNotes.read(townMode?town?.snapshot?.playerId??null:fieldNoteOwner),river:{read:()=>town?readSharedRiver():riverSurvey,walk:()=>goNamedDestination('square','commons-riverwalk')},
  savedMarigold:!town?(earned)=>{
   if(earned===printRights.marigold)return;
   printRights.marigold=earned;
@@ -1841,13 +1857,15 @@ function activate(stop: Stop) {
   if(stop.id.startsWith('commons-')){
     openPanel(stop.name);
     const walkBack=()=>goNamedDestination('square','workshop');
-    if(stop.id==='commons-riverwalk'&&!town){
-     cleanupRiverSurvey=showRiverSurvey(body,action=>{if(action.kind==='cast')save();refreshRiverCast();},walkBack);
+    if(stop.id==='commons-riverwalk'){
+     cleanupRiverSurvey=showRiverSurvey(body,action=>{
+      if(!town){if(action.kind==='cast')save();refreshRiverCast();}
+      else wakeRender();
+     },walkBack,riverPort);
      return;
     }
     body.append(paragraph(stop.text));
     const back=document.createElement('button');back.type='button';
-    if(stop.id==='commons-riverwalk')back.className='destination';
     back.textContent='Walk to the old square';back.onclick=walkBack;body.append(back);
     return;
   }

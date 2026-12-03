@@ -1,3 +1,7 @@
+# December 3 — shared Riverwalk notebooks
+
+Borrow a rod at the Riverwalk on a shared-town account. Each cast takes twelve seconds. Leave to do something else, return through the Journal and record one illustrated find at each of three spots. The notebook follows your resident across reloads.
+
 # December 3 — reach and light armor
 
 The Dry-side forge offers the Ditch-Keeper’s Pike after you file the Pumpworks survey and finish a riveted vest. It takes one prepared Pine bundle, one Scrap and one Supply. Use the longer reach to attack during an opening. Step back if the enemy crowds the point.

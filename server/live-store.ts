@@ -25,6 +25,7 @@ import { earnedNaturalist, HOME_DISPLAY_SLOTS, HOME_KEEPSAKES, HOME_KEEPSAKE_IDS
 import { earnedFieldCertificate } from '../src/game/outing.ts';
 import { privateOuting } from './outing.ts';
 import {atParcelShelf,lockSnackParcel,readSnackShelf,snackCommandSchema,snackSlotHeld,writeSnackParcel} from './snack-shelf.ts';
+import {applyRiverSurvey,riverActionSchema,RIVER_SPOTS,sharedRiverSurvey,type RiverSurvey,type SharedRiverSurvey} from '../src/game/river-survey.ts';
 import {confirmOrchardAction,orchardSnapshot} from './orchard-command.ts';
 import {orchardActionSchema,type OrchardPantry} from '../src/game/orchard.ts';
 import{readSnapshotRows}from'./snapshot-rows.ts';
@@ -67,6 +68,7 @@ export type TownSnapshot = {
   plantWindowsill?:true;
   outing:OutingState;
   orchard?: OrchardPantry | 'unavailable' | null;
+  riverSurvey?: SharedRiverSurvey;
   housingSites:Array<{plotId:string;ownerId:string;ownerName:string;phase:'building'|'ready'}>;housing:Awaited<ReturnType<typeof privateHousing>>;cafe:CafePublicState;
   playerId: string; name: string; workshop: WorkshopState; position: TownPosition;
   quest: { contentVersion: 1; awarded: string[] };
@@ -85,7 +87,7 @@ export type TownSnapshot = {
 };
 export type TownResult = { ok: boolean; message: string; replayed: boolean; revision: number; snapshot: TownSnapshot; publicChanged?:boolean;favorPeerId?:string;favorStockChanged?:true;collection?:CollectionGrant;teapotAwarded?:boolean };
 type Receipt = Omit<TownResult, 'snapshot' | 'replayed'>;
-type PlayerRow = { id: string; name: string; workshop: WorkshopState; position: TownPosition; quest_content_version: number; orchard:unknown; worn_headwear:unknown;worn_mosswalk_boots:boolean;valley_graft:unknown };
+type PlayerRow = { id: string; name: string; workshop: WorkshopState; position: TownPosition; quest_content_version: number; orchard:unknown; river_survey:unknown; worn_headwear:unknown;worn_mosswalk_boots:boolean;valley_graft:unknown };
 const idSchema = z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/);
 const base = { id: idSchema, expectedRevision: z.number().int().min(0).max(1_000_000) };
 const slotSchema = z.enum(HOME_SLOTS.map(s => s.id) as [string, ...string[]]);
@@ -114,6 +116,7 @@ const specialSchema = z.discriminatedUnion('kind', [
   z.object({...base,kind:z.literal('display-home-keepsake'),plotId:z.string().regex(/^[1-9][0-9]{0,17}$/),keepsake:z.enum(HOME_KEEPSAKE_IDS).nullable(),slot:z.enum(HOME_DISPLAY_SLOTS).optional()}).strict(),
   z.object({ ...base, kind: z.literal('edit-plot'), plotId: z.string().regex(/^[1-9][0-9]{0,17}$/), action: z.enum(['place', 'remove']), slot: slotSchema, prop: z.enum(PROP_IDS).optional(), fromSlot: slotSchema.optional() }).strict()
 ]);
+const riverCommandSchema=z.object({...base,kind:z.literal('river-survey'),expectedPlayerId:idSchema,action:riverActionSchema}).strict();
 const orchardCommandSchema = z.object({...base,kind:z.literal('orchard'),expectedPlayerId:idSchema,action:orchardActionSchema}).strict();
 const homeGuestbookCommandSchema=z.object({
  ...base,kind:z.literal('home-guestbook'),plotId:z.string().regex(/^[1-9][0-9]{0,17}$/),
@@ -261,7 +264,7 @@ export class TownStore {
     const collectorDial=dialLedger.safeParse(data.collector_dial);
     const outing=data.outing?outingSchema.parse(data.outing.state):createOuting();
     const mosswalkBoots=townMosswalkBoots(outing,player.worn_mosswalk_boots);
-    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
+    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),riverSurvey:sharedRiverSurvey(player.river_survey),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
     const client = await this.pool.connect();
@@ -315,6 +318,7 @@ export class TownStore {
       await this.settleBridge(client,now,false);
       let state = this.readState(player, now);let authoritativePosition=position;
       let orchardUpdate:OrchardPantry|undefined;
+      let riverUpdate:RiverSurvey|undefined;
       const prior = (await client.query('select payload_hash,result from ih2.command_receipts where player_id=$1 and command_id=$2', [id, cmd.id])).rows[0];
       if (prior) {
         const result: Receipt = prior.payload_hash === hash(raw) ? prior.result : { ok: false, message: 'That command ID was already used for a different request.', revision: state.revision };
@@ -333,7 +337,9 @@ export class TownStore {
       const contextPlot=isHome(position.room)?(await client.query('select id::text,owner_id,level from ih2.plots where id=$1',[position.homePlotId])).rows[0]:null;
       const validContext=(!isHome(position.room)||!!contextPlot&&position.room===(contextPlot.level===2?'home-expanded':'home'))&&(position.room!=='neighborhood'||districtExists(position.districtId!, (await client.query('select id::text from ih2.plots')).rows))&&(position.room!=='trail'||(await client.query('select phase from ih2.bridge where id=1')).rows[0].phase==='open');
       const reject = (message: string) => { result = { ok: false, message, revision: state.revision }; };
-      if (cmd.expectedRevision !== state.revision) reject('Your town state changed. Review the refreshed bag and try again.');
+      if (cmd.expectedRevision !== state.revision) reject(cmd.kind==='river-survey'?
+        'Your town state changed. Check the refreshed river notebook and try again.':
+        'Your town state changed. Review the refreshed bag and try again.');
       else if (!(position.room==='neighborhood'?canStand(position.room,position.position,housingWorld((await client.query('select id::text,plan_id as "planId" from ih2.plots')).rows,position.districtId!)):validPosition(position))||!validContext) reject('A valid server position is required.');
       else if (clockWentBack || now < state.observedAt) reject('The server clock moved backwards. Your progress is unchanged.');
       else if (state.revision >= 1_000_000) reject('Prototype command limit reached. Your progress is unchanged.');
@@ -546,6 +552,24 @@ export class TownStore {
             state={...state,revision:state.revision+1,observedAt:now,lastMessage:outcome.message};
             result={ok:true,message:outcome.message,revision:state.revision};
           }
+        }
+      }
+      else if(cmd.kind==='river-survey'){
+        const request=riverCommandSchema.safeParse(raw);
+        const landing=worlds.square.stops.find(stop=>stop.id==='commons-riverwalk')!;
+        if(!request.success)reject('Choose a valid Riverwalk action.');
+        else if(request.data.expectedPlayerId!==id)reject('The active resident changed. Your line was kept.');
+        else if(!near(position,'square',landing.id)||!clearSegment('square',position.position,landing.point,worlds.square))
+          reject('Walk to the Riverwalk before using its rod.');
+        else {
+          const current=sharedRiverSurvey(player.river_survey),action=request.data.action;
+          if(current==='unavailable')reject('Your river notebook could not be read. The saved entry was kept.');
+          else try{
+            riverUpdate=applyRiverSurvey(current,action,now);
+            const message=action.kind==='cast'?'Line out at '+RIVER_SPOTS[action.spot].name+'.':'Recorded in your Journal.';
+            state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+            result={ok:true,message,revision:state.revision};
+          }catch(error){reject(error instanceof Error?error.message:'The river action could not be confirmed.');}
         }
       }
       else if(cmd.kind==='orchard'){
@@ -804,6 +828,7 @@ export class TownStore {
       if (result.ok) {
         if (questStep(state).complete) await client.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing', [id, 'orientation-v1']);
         if(orchardUpdate)await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now(),orchard=$4 where id=$1', [id,state,authoritativePosition,orchardUpdate]);
+        else if(riverUpdate)await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now(),river_survey=$4 where id=$1',[id,state,authoritativePosition,riverUpdate]);
         else await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now() where id=$1', [id, state, authoritativePosition]);
       } else if (player.quest_content_version === 0) {
         // Content migration changes metadata only; stable award IDs survive and no reward is reissued.

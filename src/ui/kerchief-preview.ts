@@ -1,3 +1,6 @@
+import {FIELD_WEAPONS,type FieldWeapon} from '../game/field-weapons.ts';
+import {BUCKLER_ART} from '../game/wicket-buckler.ts';
+import {WATERLINE_PIN_ART} from '../game/waterline-pin.ts';
 import {shirtSheet,type MarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_SHEET} from '../game/mosswalk-boots.ts';
 import type {CapeColor} from '../game/rain-cape.ts';
@@ -75,6 +78,20 @@ export function rainCapeIcon(dye:CapeColor){
  shoulder.paint(dye);
  icon.append(back.frame,shoulder.frame);
  return icon;
+}
+
+export function appendOutfitGear(avatar:SVGSVGElement,gear:{weapon?:FieldWeapon|null;buckler?:boolean;lantern?:boolean;pin?:boolean}){
+ if(gear.weapon||gear.buckler||gear.lantern)avatar.setAttribute('viewBox','0 0 66 80');
+ const add=(layer:string,href:string,[x,y,width,height]:readonly number[])=>{
+  const item=document.createElementNS(svgNS,'image');
+  item.dataset.outfitLayer=layer;
+  for(const [key,value] of Object.entries({href,x,y,width,height}))item.setAttribute(key,String(value));
+  avatar.append(item);
+ };
+ if(gear.pin)add('waterline-pin',WATERLINE_PIN_ART,[35,34,9,9]);
+ if(gear.weapon)add('weapon',FIELD_WEAPONS[gear.weapon].art,[35,22,30,40]);
+ if(gear.buckler)add('buckler',BUCKLER_ART,[9,37,21,22]);
+ if(gear.lantern)add('lantern','/art/pumpworks/inspection-lantern.svg',[7,45,13,16]);
 }
 
 export type OutfitLook={rig:string;headwear:Headwear|null;marketShirt?:MarketShirtDye};

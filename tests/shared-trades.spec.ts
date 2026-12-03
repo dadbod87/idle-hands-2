@@ -707,6 +707,7 @@ test('The pike goes from forge collection to a two-hand fit and public outfit',a
   await expect(owner.locator('#pump-controls')).toContainText('Practice band · thrust');
   await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot.metrics().visual.pikePracticeBand)).toBe(true);
   await expect(own('Thrust')).toBeEnabled();
+  await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot.snapshot().walking)).toBe(false);
   await owner.screenshot({path:info.outputPath('phone-pike-practice.png')});
   await own('Thrust').tap();
   await expect(owner.locator('#feedback')).toContainText('practice bell rang');
@@ -718,6 +719,7 @@ test('The pike goes from forge collection to a two-hand fit and public outfit',a
   await peer.locator('.nearby-outfits summary').click();
   await button(peer,'See Point’s outfit').click();
   await expect(peer.locator('.resident-outfit')).toContainText('Ditch-Keeper’s Pike');
+  await expect(peer.locator('.resident-outfit svg [data-outfit-layer="weapon"]')).toHaveAttribute('href',/ditch-keeper-pike\.svg$/);
   await peer.screenshot({path:info.outputPath('desktop-pike-nearby.png')});
   await owner.reload();
   await expect.poll(()=>held(owner)).toMatchObject({own:true});

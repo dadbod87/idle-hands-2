@@ -1,4 +1,4 @@
-import {WATERLINE_PIN_ART,WATERLINE_PIN_NAME} from '../game/waterline-pin.ts';
+import {WATERLINE_PIN_NAME} from '../game/waterline-pin.ts';
 import {JERKIN_NAME} from '../game/hedgehide-jerkin.ts';
 import {MARKET_SHIRT_NAME,MARKET_SHIRT_COLORS,validMarketShirtDye} from '../game/market-shirt.ts';
 import {MOSSWALK_BOOTS} from '../game/mosswalk-boots.ts';
@@ -9,7 +9,7 @@ import {headwearName,isHeadwear} from '../art/headwear.ts';
 import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,OUTFIT_INSPECTION_RADIUS,validKerchief,validWornArmor} from '../game/field-appearance.ts';
 import {FIELD_WEAPONS,isFieldWeapon} from '../game/field-weapons.ts';
 import type {Point} from '../game/world.ts';
-import {kerchiefPreview,rainCapeIcon,workshopCoatIcon} from './kerchief-preview.ts';
+import {appendOutfitGear,kerchiefPreview,rainCapeIcon,workshopCoatIcon} from './kerchief-preview.ts';
 import type {MapResident} from './town-map.ts';
 import './nearby-outfits.css';
 
@@ -71,7 +71,8 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   const coat=validWorkshopCoatDye(peer?.workshopCoat)?peer.workshopCoat:undefined;
   const cape=validCapeColor(peer?.rainCape)?peer.rainCape:undefined;
   const marketShirt=validMarketShirtDye(peer?.marketShirt)?peer.marketShirt:undefined;
-  const weapon=isFieldWeapon(peer?.wornWeapon)?FIELD_WEAPONS[peer.wornWeapon]:null;
+  const weaponId=isFieldWeapon(peer?.wornWeapon)?peer.wornWeapon:null;
+  const weapon=weaponId?FIELD_WEAPONS[weaponId]:null;
   const buckler=peer?.wornBuckler===true;
   const boots=peer?.wornMosswalkBoots===true;
   const pin=peer?.wornWaterlinePin===true;
@@ -84,13 +85,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   if(!peer)return;
   const preview=kerchiefPreview({rig:peer.id!,headwear:hat,marketShirt});
   preview.paint(color,vest?.armor??null,tie,vest?.finish,goldEdge,coat,cape,boots);
-  if(pin){
-   const layer=document.createElementNS('http://www.w3.org/2000/svg','image');
-   layer.dataset.outfitLayer='waterline-pin';
-   for(const [key,value] of Object.entries({href:WATERLINE_PIN_ART,x:'35',y:'34',width:'9',height:'9'}))
-    layer.setAttribute(key,value);
-   preview.element.append(layer);
-  }
+  appendOutfitGear(preview.element,{weapon:weaponId,buckler,pin});
   preview.element.setAttribute('aria-label',peer.name+'’s outfit');
   appearance.append(preview.element);
   if(coat){

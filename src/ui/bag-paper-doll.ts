@@ -1,11 +1,9 @@
-import {WATERLINE_PIN_ART} from '../game/waterline-pin.ts';
-import {BUCKLER_ART} from '../game/wicket-buckler.ts';
 import type {CapeColor} from '../game/rain-cape.ts';
 import type {TrainingAllocation} from '../game/adventurer-attributes.ts';
 import type {FieldArmor,FieldKerchief,KerchiefTie,VestFinish} from '../game/field-appearance.ts';
-import {FIELD_WEAPONS,type FieldWeapon} from '../game/field-weapons.ts';
+import type {FieldWeapon} from '../game/field-weapons.ts';
 import type {WorkshopCoatDye} from '../game/workshop-coat.ts';
-import {kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
+import {appendOutfitGear,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import './bag-paper-doll.css';
 
 export type PaperDollView={
@@ -60,17 +58,6 @@ export class BagPaperDoll{
     this.tools.append(this.stats,this.training);
   }
 
-  private accessory(avatar:SVGSVGElement,layer:string,art:string,[x,y,w,h]:readonly [number,number,number,number]){
-    const accessory=document.createElementNS('http://www.w3.org/2000/svg','image');
-    accessory.dataset.outfitLayer=layer;
-    accessory.setAttribute('href',art);
-    accessory.setAttribute('x',String(x));
-    accessory.setAttribute('y',String(y));
-    accessory.setAttribute('width',String(w));
-    accessory.setAttribute('height',String(h));
-    avatar.append(accessory);
-  }
-
   paint(){
     const data=this.read();
     this.training.hidden=!data.fieldTraining;
@@ -82,11 +69,7 @@ export class BagPaperDoll{
       const avatar=kerchiefPreview(look);
       avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat,cape,boots);
       avatar.element.setAttribute('aria-label','Your equipped outfit');
-      if(weapon||lantern||buckler)avatar.element.setAttribute('viewBox','0 0 66 80');
-      if(pin)this.accessory(avatar.element,'waterline-pin',WATERLINE_PIN_ART,[35,34,9,9]);
-      if(weapon)this.accessory(avatar.element,'weapon',FIELD_WEAPONS[weapon].art,[35,22,30,40]);
-      if(buckler)this.accessory(avatar.element,'buckler',BUCKLER_ART,[9,37,21,22]);
-      if(lantern)this.accessory(avatar.element,'lantern','/art/pumpworks/inspection-lantern.svg',[7,45,13,16]);
+      appendOutfitGear(avatar.element,{weapon,buckler,lantern,pin});
       this.display.replaceChildren(avatar.element);
     }
 

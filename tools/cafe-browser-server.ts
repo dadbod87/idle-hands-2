@@ -24,6 +24,7 @@ await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_me
 const neighbors=[{id:'nearby-nell',name:'Nell'},{id:'nearby-box',name:'Box'},{id:'nearby-fern',name:'Fern'}] as const;
 const favorResidents=[{id:'favor-clove',name:'Clove'},{id:'favor-rae',name:'Rae'},{id:'favor-finch',name:'Finch'}] as const;
 const snackResident={id:'snack-quince',name:'Quince'};
+const starterResident={id:'receipt-starter',name:'Iris'};
 const coatTailor={id:'coat-twill',name:'Twill'};
 const coatStarter={id:'coat-hem',name:'Hem'};
 const coatViewer={id:'coat-button',name:'Button'};
@@ -45,7 +46,7 @@ const bootsOwner={id:'mosswalk-briar',name:'Briar'};
 const bootsPeer={id:'mosswalk-pip',name:'Pipwatch'};
 const wearResidents=[{id:'worn-thread',name:'Thread',condition:2},{id:'broken-snap',name:'Snap',condition:0}];
 const app=createTownServer({pool,secret:'isolated-cafe-browser-signing-key-111',port:4207,allowedOrigins:['http://127.0.0.1:4208'],
- fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,maulOwner,maulPeer,bootsOwner,bootsPeer,...wearResidents.map(({id,name})=>({id,name}))],
+ fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},...neighbors,...favorResidents,snackResident,starterResident,coatTailor,coatStarter,coatViewer,capeTailor,capeViewer,galleryOwner,galleryVisitor,salvageResident,dialResident,dialHouse,dialGuest,statsResident,forgeResident,bucklerOwner,bucklerPeer,maulOwner,maulPeer,bootsOwner,bootsPeer,...wearResidents.map(({id,name})=>({id,name}))],
 });
 for(const neighbor of neighbors){
  await app.store.ensurePlayer(neighbor.id,neighbor.name);

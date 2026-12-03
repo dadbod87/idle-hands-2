@@ -16,7 +16,7 @@ import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {COMMONS_STOPS} from '../src/game/town-expansion.ts';
 import {wieldWeapon} from '../src/game/field-weapons.ts';
 import {FORGE_STOP,PUMPWORKS_DOOR,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
-import {freshPumpworks} from '../src/game/pumpworks.ts';
+import {freshPumpworks,pumpworksRecordSchema} from '../src/game/pumpworks.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {COLLECTOR_BELL,LANDING_BENCH,LOWER_ROOMS} from '../src/game/lower-pumpworks-room.ts';
 import {OUTING_STOPS,createOuting} from '../src/game/outing.ts';
@@ -228,9 +228,9 @@ await pool.query(`insert into ih2.tailored_kerchiefs(player_id,started_at,ready_
  values($1,$2,$3,$3,'none',$3,$4,$4,$4,$5,$5,$6)`,[apronOwner.id,apronKerchiefStart,apronEdgingStart,hangingStart,coatStart,{
   startedAt:coatStart,readyAt:coatReady,collectedAt:coatReady,dye:'oxide',wear:true,
  }]);
-await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[apronOwner.id,{
- ...freshPumpworks(),rod:'packed',vest:'equipped',
-}]);
+await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[apronOwner.id,pumpworksRecordSchema.parse({
+ ...freshPumpworks(),rod:'packed',vest:'equipped',satchel:'carried',
+})]);
 await app.store.savePosition(apronOwner.id,{room:'workshop',position:SEWING_TABLE.point});
 await app.store.ensurePlayer(apronPeer.id,apronPeer.name);
 await app.store.savePosition(apronPeer.id,{room:'square',position:worlds.workshop.stops.find(site=>site.id==='door')!.arrival!});

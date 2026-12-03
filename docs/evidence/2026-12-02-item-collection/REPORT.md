@@ -99,6 +99,20 @@ The [expanded item review candidate](https://github.com/dadbod87/idle-hands-2/tr
 | Ordinary homes were furnished separately, with deeds ranging from tents to guild-sized buildings and some shops with equipment. Later house rules gave the owner control of displayed possessions. [PDF page 29](https://www.mocagh.org/origin/uosecondageuk-manual.pdf#page=29), [February 1999 publish](https://uo.com/wiki/ultima-online-wiki/technical/previous-publishes/1999-2/1999-02-2nd-february/) | Keep layouts identifiable from the street. Let hosts choose indoor furniture and yard pieces. Visitors see deliberate placements while ownership follows the resident. |
 | Monster treasure maps led to a second activity. Skilled tailors could produce distinctive quality and maker marks, and carpenters gained both tools and display furniture. [January 1999 publish](https://uo.com/wiki/ultima-online-wiki/technical/previous-publishes/1999-2/1999-01-19th-january/) | Let a monster clue lead to an optional location and maker pattern. Use earned recipes and named quests alongside drops, with recovery for the first repeatable rare collectible. |
 
+## Current field loadout checks
+
+The following counts use the actual field rules at zero weapon practice. Each hit is a counter that lands during an opening. Position, bow draw, movement, Ward and ordinary hits against weaker enemies change the time and risk of the fight.
+
+| Equipment | Reach in tiles | Recovery in seconds | Filter mite counters | Collector counters |
+| --- | ---: | ---: | ---: | ---: |
+| Sounding rod | 1.80 | 0.46 | 2 | 4 |
+| Field bow | 3.60 | 0.82 | 2 | 6 |
+| Breeze staff | 2.65 | 0.78 | 3 | 8 |
+| Clearing blade | 1.35 | 0.40 | 2 | 6 |
+| Gatekeeper’s Maul | 1.55 | 0.92 | 1 | 4 |
+
+A practiced Maul at rank 2 deals 6 during the opening and needs three Collector counters. The rank-2 rod needs four and can retain a shield. The Wicket Buckler adds 250 ms to the 1.5-second charge Brace window, with the same 2.2-second recovery. The Collector’s pressure ring requires a step away. These offsets are reasons to compare both kits in a moving fight before adding another damage tier. The calculation uses the practice-build rules and does not measure human success rates.
+
 ## Acquisition audit
 
 The expanded candidate contains a route for 39 roster entries. Five of those are granted starter furnishings, and four weapons come from the same survey locker. There are 11 further item designs. This source audit checks how each family is represented. End-to-end pacing across all 50 still needs a fresh playthrough.

@@ -19,6 +19,10 @@ This is the source and disposable validation record for the December 3 session. 
 - The Archive chart unlocks the shorter-range three-shot Hedgerow Repeater. Reload while walking. The confirmed shot counter, the readiness message and the compact buttons remain visible in narrow combat. The Stormglass Caster trades reach for a stronger timed response to pressure.
 - The Department Timekeeper is an ordinary 40-minute craft that follows cosmetic town time indoors. Wearer-versus-candidate Armor values appear in Gear’s tooltip and tapped card whenever a packed piece is being considered.
 
+- Briar Hollow connects to Inkwood through a safe trail. A private practice Bailiff patrols, pursues residents who cross the posts, telegraphs its rush, and leaves a chance to counter. Winning enables the leaf press. The first print saves a private collection receipt and can be hung in an owned entry or workroom.
+- The shared first-collection receipt offers an optional walk to the next stocked depot and to the workbench. A retry uses the same reserved space, only when needed. Walking cannot collect, craft or claim work.
+- Empty homes no longer load the entire wall-art catalog. A pending asset leaves the old wall empty and paints only the latest confirmed display.
+
 ## Local checks by source
 
 | Revision | Scope | Evidence status |
@@ -46,6 +50,15 @@ This is the source and disposable validation record for the December 3 session. 
 | `a3d42fa` | Stormglass Caster | 737 game and PostgreSQL checks plus restart proof. Its actual server pressure test read Health and Mana after a Collector hit. The native phone Forge and Lower Pumpworks pressure checks passed, along with the saved Repeater’s ready note. |
 | `42558f22` | Combined Stormglass and Timekeeper | All 739 game and PostgreSQL checks passed with no skips. The disposable restart passed. The 320px clock route crafted, collected, placed and reloaded on desktop at a later test lighting phase. Terra’s follow-up on `02f8b7e3` confirmed both desktop station signs were clear. On phone, the face, hands and case were legible, with the location plaque covering the tip of the arch at the sampled position. |
 | `a4a8b65` | Armor comparison and ingredient directions | The 320px phone with 200% text made the actual depot round trip in an unseeded local game. Opening the depot and walking back did not collect or start a job. Later desktop and phone native Gear checks on `5efbb0c` confirmed the comparison and protected the current stats. The shared ingredient test initially attempted square travel while still in the workshop. The next revision uses the intended round trip for each ingredient. |
+
+| Revision | Scope | December 3 midday evidence |
+| --- | --- | --- |
+| f0fe5e1 | Playable town baseline | The focused native shared recipe and three depot round trips passed. Full browser groups one and two passed 111 and 106 cases. The third was running at this checkpoint. |
+| fcd90a8 | Connected woodland practice before the print | 748 game and PostgreSQL checks and a disposable database restart passed. A 320px touch emulator at 200% text and a desktop keyboard entered the real Inkwood route, cleared independent combat, and checked the exit. The full browser run waits for the earlier batch. |
+| 7ff7719 | Durable woodland prize and visitor display | 749 game and PostgreSQL checks passed. The authority test checks the unique award, refusal before earning, a visitor standing outside, a confirmed visitor inside, and moving between the two private home positions. |
+| 81955e5 | On-demand home art | The focused native gallery test passed with two signed-in fictional residents. Zero frame requests in an empty home; only the two selected artworks as hung. A delayed image lands in the new position after the owner moves it. |
+| 3738882 | Shared first-craft receipt route | Four local and native browser cases passed using a minimal temporary roster. The full browser fixture uses the secondary café service to respect the primary resident cap. The real 320px phone route starts empty. |
+| 3966c1f | Combined review candidate | The real woodland branch passed its 320px/200% and short viewport print checks, including intact title words and a close button in view. The full game/restart and final three-group acceptance are in progress. |
 
 Use the first run's exact proof when verifying a branch with later test-only edits. Only the final clean revision can pass the repository’s exact-head merge checks. The pending branch reviews have no production deployment or public game data.
 
@@ -78,4 +91,4 @@ The public portrait now draws the held pike using the same art as Gear. The new 
 
 ## Next checks
 
-Run a fresh all-three group on the combined town after the focused shared recipe check. Review the optional woodland encounter separately before combining it. Keep the earlier 344-case painted-town pass as an independent checkpoint. The earlier hosted review queue still applies.
+Finish the current full browser chain in exact order, then run all three groups on the combined review. Preserve the earlier 344-case painted-town pass as an independent checkpoint. Run the hosted gates only on the chosen, authorized final candidate after local proof. Do an ordinary physical-phone walkthrough before drawing conclusions about device performance.

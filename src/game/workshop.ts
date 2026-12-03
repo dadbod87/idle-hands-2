@@ -161,7 +161,7 @@ export type WorkshopRuleCommand=Exclude<WorkshopCommand,{kind:'place'|'craft'}> 
 export type WorkshopRuleState<G extends GardenLike>=Omit<WorkshopState,'version'|'garden'|'owned'|'placements'|'job'> & {version:number;garden:G;owned:WorkshopState['owned']&Record<string,number|undefined>;placements:Record<SlotId,string|null>;job:Job|null};
 export type WorkshopRuleResult<S>={state:S;ok:boolean;message:string;replayed:boolean};
 /** Rule contexts are trusted source, not request-controlled validator overrides. */
-export function createWorkshopRules<G extends GardenLike,S extends WorkshopRuleState<G>>(config:{schema:RuleSchema<S>;commands:RuleSchema<WorkshopRuleCommand>;garden:GardenRules<G>;propIds:readonly string[];props:Record<string,{name:string}>;recipes?:Readonly<Record<string,Recipe>>}){
+export function createWorkshopRules<G extends GardenLike,S extends WorkshopRuleState<G>>(config:{schema:RuleSchema<S>;commands:RuleSchema<WorkshopRuleCommand>;garden:GardenRules<G>;propIds:readonly string[];props:Record<string,{name:string}>;recipes?:Readonly<Record<string,Recipe>>;recipeLock?:(id:string,state:S)=>string|null}){
  const stateSchema=config.schema,commandSchema=config.commands,PROP_IDS=config.propIds,PROPS=config.props;
  const recipes:Readonly<Record<string,Recipe>>=config.recipes??RECIPES;
  const {applyGarden}=config.garden;
@@ -230,7 +230,8 @@ function applyWorkshop(input: S, raw: unknown, now: number, allocatedElsewhere:P
     if (cmd.recipe === 'bridge-kit' && !next.stats.planterPlacedAfterCraft) return fail('Make and place your first planter before taking committee work.');
     const recipe = recipes[cmd.recipe];
     if(!recipe)return fail('That recipe is unavailable.');
-    if(cmd.recipe!=='planter'&&cmd.recipe!=='bridge-kit'&&!next.stats.planterPlacedAfterCraft)return fail('Make and place your first planter to unlock this furnishing.');
+    const lock=config.recipeLock?.(cmd.recipe,next);
+    if(lock)return fail(lock);
     if (RESOURCE_IDS.some(id => next.inventory[id] < recipe.cost[id])) return fail('Not enough materials. The recipe lists exactly what you need.');
     const output = cmd.recipe === 'bridge-kit' ? next.bridgeKits : next.owned[cmd.recipe]??0;
     if (output >= ITEM_LIMIT) return fail('Output storage is full (99). No materials were spent.');

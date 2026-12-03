@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-7 0 114 114">
+<title>Apothecary Cabinet</title>
+<ellipse cx="49" cy="113" rx="44" ry="6" fill="#47574335"/>
+<g stroke="#373e35" stroke-width="2.4" stroke-linejoin="round">
+ <path fill="#75897c" d="M15 16 24 6h52l9 10-4 96h-8l-2-7H29l-2 7h-8z"/>
+ <path fill="#9ab19c" d="M14 16h72l-3 6H17zm9 73h54v9H23z"/>
+ <path fill="#495e55" d="M24 26h52v24H24z"/>
+ <path fill="#aabf92" d="M30 38h4v-6h10v6h3v11H30z"/>
+ <path fill="#c18479" d="M53 35h6v-5h8v5h3v14H53z"/>
+ <path fill="#e3c789" stroke="none" d="M32 41h13v4H32zm23-2h13v6H55z"/>
+ <path fill="#89a08b" d="M23 54h26v14H23zm28 0h26v14H51zM23 71h26v14H23zm28 0h26v14H51z"/>
+ <path stroke="#e3c789" stroke-width="3" stroke-linecap="round" d="M33 61h6m22 0h6M33 78h6m22 0h6"/>
+ <path fill="none" stroke="#c4cfa8" d="M34 14h32m-30 12-7 10m40-10-6 8"/>
+</g>
+</svg>

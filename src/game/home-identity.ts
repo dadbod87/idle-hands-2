@@ -27,6 +27,7 @@ const stories:Record<PropId,string>={
  shelf:'A display for excellent intentions. It does not add inventory capacity.',
  easel:'A pressed-flower picture made with pine and a garden harvest.',
  letterbox:'A personal motif from Pip’s neighborhood commission. Player mail is not connected.',
+ 'apothecary-cabinet':'Glass bottles and carved wood. Nobody can remember which one contains sugar.',
  'damp-boot-rack':'A place for muddy boots. The mud has declined to leave.',
  'two-person-bench':'A pine seat with paired cushions, crafted at the workbench.',
  teapot:'The café tasting keepsake. It does not make food or speed up work.'

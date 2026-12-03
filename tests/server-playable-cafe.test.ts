@@ -1,3 +1,4 @@
+import {CABINET_ID,CABINET_RECIPE} from '../src/game/bench-furnishings.ts';
 import {isDisposableNative,nativeSqlRoundTrip,verifyDisposableNative} from './helpers/native-sql-scope.ts';
 import { expectedMigrationLedger } from './pg-fixture-tools.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
@@ -47,6 +48,44 @@ test('registered café current PostgreSQL authority',{skip:!url},async t=>{
   });
   await t.test('final credit and third rewards conserve both residents, one deadline and useful late progress',async()=>{
    for(let i=0;i<5;i++){await seed('helper-'+i);assert.ok((await serve('helper-'+i)).ok);}now+=4*H;for(let i=0;i<4;i++)assert.ok((await serve('helper-'+i)).ok);now+=4*H;for(let i=0;i<2;i++)assert.ok((await serve('helper-'+i)).ok);const r=await Promise.all([serve('helper-2'),serve('helper-3')]);assert.ok(r.every(v=>v.ok&&v.teapotAwarded));assert.equal(r.filter(v=>v.publicChanged).length,1);const p=(await store.snapshot('aster')).cafe;assert.equal(p.credits,12);assert.equal((await pool.query('select funded_at from ih2.cafe_project')).rows[0].funded_at,String(now));assert.equal(p.readyAt,now+4*H);now=p.readyAt!;assert.equal((await store.snapshot('aster')).cafe.phase,'open');for(let i=0;i<3;i++){const x=await serve();assert.ok(x.ok);assert.equal(x.snapshot.cafe.credits,12);now+=4*H;}assert.equal((await raw()).owned.teapot,1);const before=await raw();assert.equal((await serve()).ok,false);assert.deepEqual(await raw(),before);now+=30*24*H;store=new TownStore(pool,{now:()=>now});assert.deepEqual(await raw(),before);assert.equal((await store.snapshot('aster')).cafe.readyAt,p.readyAt);
+  });
+  await t.test('the third confirmed tasting unlocks a cabinet recipe without consuming its teapot',async()=>{
+   const atBench:TownPosition={room:'workshop',position:{x:5,y:5}},nearNook:TownPosition={room:'workshop',position:{x:9,y:11}};
+   const stocked=(await store.snapshot('aster')).workshop;
+   stocked.inventory={scrap:6,timber:6,supplies:6};
+   await pool.query('update ih2.players set workshop=$2 where id=$1',['aster',stocked]);
+   const craft=(recipe:string)=>act('aster',{kind:'craft',recipe},atBench);
+   assert.ok((await craft('planter')).ok);
+   now+=5000;
+   assert.ok((await act('aster',{kind:'claim'},atBench)).ok);
+   assert.ok((await act('aster',{kind:'place',prop:'planter',slot:'north-west'},nearNook)).ok);
+   for(let tasting=0;tasting<2;tasting++){assert.ok((await serve()).ok);now+=4*H;}
+   const before=await store.snapshot('aster');
+   const locked=await craft(CABINET_ID);
+   assert.equal(locked.ok,false);
+   assert.match(locked.message,/Brave teapot/);
+   assert.deepEqual(locked.snapshot.workshop,before.workshop);
+   const third=await serve();
+   assert.ok(third.ok&&third.teapotAwarded);
+   const ordered=await craft(CABINET_ID);
+   assert.ok(ordered.ok,ordered.message);
+   assert.equal(ordered.snapshot.workshop.job!.readyAt,now+CABINET_RECIPE.durationMs);
+   for(const [resource,amount] of Object.entries(CABINET_RECIPE.cost)){
+    const id=resource as keyof typeof CABINET_RECIPE.cost;
+    assert.equal(ordered.snapshot.workshop.inventory[id],third.snapshot.workshop.inventory[id]-amount);
+   }
+   assert.equal((await act('aster',{kind:'claim'},atBench)).ok,false);
+   now+=CABINET_RECIPE.durationMs;
+   const collected=await act('aster',{kind:'claim'},atBench);
+   assert.ok(collected.ok,collected.message);
+   assert.equal(collected.snapshot.workshop.owned[CABINET_ID],1);
+   assert.equal(collected.snapshot.workshop.owned.teapot,1);
+   assert.equal(collected.snapshot.cafe.credits,third.snapshot.cafe.credits);
+   const place=await act('aster',{kind:'place',slot:'north-east',prop:CABINET_ID},nearNook);
+   assert.ok(place.ok,place.message);
+   store=new TownStore(pool,{now:()=>now});
+   assert.equal((await store.snapshot('aster')).workshop.placements['north-east'],CABINET_ID);
+   assert.equal((await store.snapshot('bea')).workshop.owned[CABINET_ID],undefined);
   });
   await t.test('queued shared cafe lock samples actual commit-side time and preserves both residents, receipts and fixed cooldown',async()=>{
    const q=queuedClock(),body={id:randomUUID(),expectedRevision:0,kind:'cafe-serve',presentation:'slices'};

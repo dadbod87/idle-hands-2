@@ -24,7 +24,7 @@ A useful first option should come from each path before a player meets a long ga
 | **Brass Visor**, **Mosswalk Boots**, **Copperwork Gloves** | Study · challenge reward for the helmet, two completed woodland repairs for boots, and tailoring or smithing commission for gloves. Each can be seen from the character window and town. | Helmet and hat share a target, scarf remains owned; gloves never change grip alignment; boots do not hide foot position. |
 | **Rain Clerk’s Cape**, **Nella’s Catalog Apron** | Practice candidate cape from an optional sewing order. Apron study offers a trade silhouette from a handful of different carpentry crafts. | Cape separates back and shoulder. Apron shares outer torso with the coat. Dye changes the fabric without recoloring the main actor. |
 | **Two-Person Bench**, **Damp-Boot Rack** | Both follow the first planter. The rack uses one Timber and one Supplies and takes 25 minutes. It adds a distinct entry nook without item storage. | One crafted copy can move between nooks. Small room art reads at phone scale; neither piece obstructs the door. |
-| **Apothecary Cabinet**, **Mabel’s Orchard Trellis** | Study · cross-trade cabinet uses wood and glass; an orchard quest unlocks a craftable trellis for the yard. | Keep clear tall and open outlines. Make the yard visit distinct without creating automatic harvest income. |
+| **Apothecary Cabinet**, **Mabel’s Orchard Trellis** | The cabinet connects the café's tasting milestone to a workbench recipe. An orchard quest could unlock a craftable trellis for the yard. | Keep clear tall and open outlines. Make the yard visit distinct without creating automatic harvest income. |
 | **Blue Enamel Dial**, **Riverwalk Waterline Pin** | Practice candidate dial from an eligible Collector rematch with miss recovery. A path survey story could award the pin as a guaranteed town keepsake. | Same world and small Bag art identity. An owned piece is private until its owner deliberately puts it on display. |
 | **Field Dressing**, **Seed Satchel** | Study · prepare food and textiles before a field outing, or earn a gardening tool with a plain use. | Consumable cooldown and stock are explicit. The satchel offers a seed affordance before expanding general capacity. |
 
@@ -37,10 +37,10 @@ This target covers 50 items across the first town and its expedition. **Base** m
 | Weapons | Sounding rod, Field bow, Breeze staff, Clearing blade | Gatekeeper’s Maul | Ditch-Keeper’s Pike, Hedgerow Repeater, Stormglass Caster | 8 |
 | Armor and offhand | Padded vest, Riveted vest | Wicket Buckler | Hedgehide Jerkin, Sluicekeeper’s Plate, Brass Visor | 6 |
 | Clothing | Clerk cap, Inkwood hood, Kerchief, Workshop coat | Rain Clerk’s Cape, Mosswalk Boots | Market shirt, Work trousers, Nella’s Catalog Apron, Copperwork Gloves | 10 |
-| Furnishings | Optimistic planter, Committee stool, Welcome-ish rug, Bright idea lamp, Useful crate, Shelf of intentions, Garden study easel, Unreasonably Official Letterbox, Brave teapot | Two-Person Bench, Damp-Boot Rack | Apothecary Cabinet | 12 |
+| Furnishings | Optimistic planter, Committee stool, Welcome-ish rug, Bright idea lamp, Useful crate, Shelf of intentions, Garden study easel, Unreasonably Official Letterbox, Brave teapot | Two-Person Bench, Damp-Boot Rack, Apothecary Cabinet | — | 12 |
 | Keepsakes | Neighborhood Naturalist, Qualified to point left, Wren’s alder swatch, Collector’s Overdue Gauge, Archive Waterline Chart, First Pressing print, Definitely Up to Code | Blue Enamel Dial | — | 8 |
 | Tools and supplies | Woodworking saw, Field lantern, Oatcake, Orchard snack | — | Seed Satchel, Field Dressing | 6 |
-| | 30 | 7 | 13 | **50** |
+| | 30 | 8 | 12 | **50** |
 
 Even this roster needs acquisition checks. A base item only contributes to breadth if a new resident can actually earn and use it. The release test should record the first source, what the item does, where it goes on the character or in the home, and one reason it remains worth owning later.
 

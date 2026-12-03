@@ -3,14 +3,22 @@ type WorkshopState=LegacyWorkshopState|CurrentWorkshopState;
 /** Read-only crafting presentation. Commands, ownership and clocks remain authoritative. */
 import{RESOURCE_IDS,ITEM_LIMIT,recipeDuration,type WorkshopState as LegacyWorkshopState}from'./workshop.ts';
 import{RECIPES,type RecipeId}from'./live-workshop.ts';
-import {isBenchFurnishing} from './bench-furnishings.ts';
+import {isBenchFurnishing,furnishingRecipeLock} from './bench-furnishings.ts';
 
 const outputCount=(state:WorkshopState,id:RecipeId)=>id==='bridge-kit'?state.bridgeKits:isBenchFurnishing(id)?(state.version===3?state.owned[id]??0:0):state.owned.planter;
 const outputPocket=(id:RecipeId)=>id==='bridge-kit'?'Materials':'Furniture';
 export type RecipeView={id:RecipeId;name:string;quantity:1;pocket:'Furniture'|'Materials';durationMs:number;cost:typeof RECIPES[RecipeId]['cost'];missing:string[];reason:string|null};
 export function recipeView(state:WorkshopState,id:RecipeId):RecipeView{
  const r=RECIPES[id],missing=RESOURCE_IDS.flatMap(key=>state.inventory[key]<r.cost[key]?[`${r.cost[key]-state.inventory[key]} ${key}`]:[]),full=outputCount(state,id)>=ITEM_LIMIT;
- const reason=state.job?'The bench is busy. Collect its work before starting another recipe.':id!=='planter'&&!state.stats.planterPlacedAfterCraft?'Place your first planter to unlock this recipe.':missing.length?'Need '+missing.join(' + ')+'.':full?(id==='planter'?'You already own 99 planters. Choose another recipe.':id==='bridge-kit'?'Kit storage is full. Use or contribute kits before starting.':'Furniture storage is full.'):id==='bridge-kit'&&state.stats.bridgeJobsStarted>=1_000_000?'This work bench has reached its job limit.':null;
+ const lock=id==='bridge-kit'&&!state.stats.planterPlacedAfterCraft
+  ?'Place your first planter to unlock this recipe.':furnishingRecipeLock(id,state);
+ let reason:string|null=null;
+ if(state.job)reason='The bench is busy. Collect its work before starting another recipe.';
+ else if(lock)reason=lock;
+ else if(missing.length)reason='Need '+missing.join(' + ')+'.';
+ else if(full)reason=id==='planter'?'You already own 99 planters. Choose another recipe.':
+  id==='bridge-kit'?'Kit storage is full. Use or contribute kits before starting.':'Furniture storage is full.';
+ else if(id==='bridge-kit'&&state.stats.bridgeJobsStarted>=1_000_000)reason='This work bench has reached its job limit.';
  return{id,name:r.name,quantity:1,pocket:outputPocket(id),durationMs:isBenchFurnishing(id)?r.durationMs:recipeDuration(state,id),cost:r.cost,missing,reason};
 }
 export function benchWork(state:WorkshopState,now:number){

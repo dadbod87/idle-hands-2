@@ -28,7 +28,7 @@
     }
   },
   "currentRefactors": {
-    "src/game/workshop.ts": "8ff09bcdcfb4a2a281c4bc31aea65a9a5cf797df7b3d29d01f46920c82dd5a62",
+    "src/game/workshop.ts": "9e437cd4278ee8c4c6d4c952144455fd39cf87ad14bfd5b7407d54705cc6f346",
     "src/game/garden.ts": "7ba870682d15f40ef83f21302a25fc736e2a19a5f6b73b2e8cca20cbfe6ca5da",
     "src/game/carpentry.ts": "81b7c035f7159828d6c554345593ccb3f43055c9a00d578b5f97507a4ae8d68e",
     "src/game/commission.ts": "6dcbd71b803cdb04715ca8a238fbe46993692165835d17ebb56526baccac5044"

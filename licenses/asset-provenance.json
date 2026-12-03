@@ -2973,6 +2973,26 @@
       "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media."
     },
     {
+      "id": "home-apothecary-cabinet-world",
+      "path": "public/art/homes/home-apothecary-cabinet-world.svg",
+      "sha256": "b4def9486b8e8f9a0621316907340eba73856b5c0a474f53138cc70db76aad63",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/cabinet.svg at 2fe8b4a",
+      "date": "2026-12-02",
+      "modifications": "Original painted bottle cabinet fitted to the room and Bag apertures."
+    },
+    {
+      "id": "home-apothecary-cabinet-icon",
+      "path": "public/art/homes/home-apothecary-cabinet-icon.svg",
+      "sha256": "d6556b92386c8af39e4030cd34d713493715664d422d55ab227447640d3ef8eb",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/cabinet.svg at 2fe8b4a",
+      "date": "2026-12-02",
+      "modifications": "Original painted bottle cabinet fitted to the room and Bag apertures."
+    },
+    {
       "id": "home-damp-boot-rack-world",
       "path": "public/art/homes/home-damp-boot-rack-world.svg",
       "sha256": "ffe8f84797be2edf2dd9df43588c0fa2ef2d4d0ff656a8bcda36327e98d2f7d6",

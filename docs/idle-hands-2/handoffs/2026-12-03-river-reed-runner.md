@@ -1,0 +1,7 @@
+# River Reed Runner
+
+Finish the three Riverwalk observations in shared practice. The last entry still earns the Waterline Pin and also opens an indoor runner pattern. Residents who have placed a first planter see a walk to the workbench. The walk spends nothing. Starting the standard job costs one Timber and one Supply and takes 45 real minutes. Collection is a separate action. The new furnishing can sit flat in a workshop, home or expanded workroom. Its teal river design and amber fringe are original art. It adds no bonus, capacity or collision.
+
+The verified survey supplies the pattern through the existing resident record. A false or incomplete notebook cannot pay for it. A prepared runner keeps its ordinary job/Bag ownership and existing placement rules. Other residents can see a finished interior through the existing visitor projection. Their view does not expose the survey record or let them edit the room.
+
+The connected browser route starts at the third ready line with a previously placed starter planter. It performs the real reel-in, walk, craft, claim and placement. The fixture clock advances the wait. The database regression begins with the first planter and all three survey actions, then checks exact time, same-command replay, the indoor slot and independent visitor ownership. Keep the regular saved preview and PostgreSQL stopped. The new housing value requires matched current game and service versions.

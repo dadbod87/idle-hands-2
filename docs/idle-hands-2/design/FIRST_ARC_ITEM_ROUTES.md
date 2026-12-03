@@ -30,21 +30,22 @@ A useful first option should come from each path before a player meets a long ga
 | **Apothecary Cabinet**, **Mabel’s Orchard Trellis** | The cabinet connects the café's tasting milestone to a workbench recipe. An orchard quest could unlock a craftable trellis for the yard. | Keep clear tall and open outlines. Make the yard visit distinct without creating automatic harvest income. |
 | **Blue Enamel Dial** | Practice candidate from an eligible Collector rematch with miss recovery. | The trophy stays private until its owner chooses a display. |
 | **Riverwalk Waterline Pin** | Playable review · record each of the three Riverwalk finds on a shared-town account. | The worn brass and enamel pin shows on the outfit and uses its own Gear slot. Packing keeps the earned pin and all three records. |
+| **River Reed Runner** | Shared local review · complete all three Riverwalk finds. The workshop pattern costs one Timber and one Supply and takes 45 minutes after the first planter. | Teal reed-and-water floor textile. Place it in an existing indoor nook. Guests can admire the room through the normal home visit. No stat or storage changes. |
 | **Field Dressing**, **Seed Satchel** | Study · prepare food and textiles before a field outing, or earn a gardening tool with a plain use. | Consumable cooldown and stock are explicit. The satchel offers a seed affordance before expanding general capacity. |
 
 ## First-arc roster
 
-This target covers 50 items across the first town and its expedition. **Base** means an existing acquisition route in the practice game, **Batch** means a playable review candidate, and **Study** means a proposed addition. Variants and dyes do not count as new items. Gear and item names can change during art or playtesting.
+This target covers 51 items across the first town and its expedition. **Base** means an existing acquisition route in the practice game, **Batch** means a playable review candidate, and **Study** means a proposed addition. Variants and dyes do not count as new items. Gear and item names can change during art or playtesting.
 
 | Family | Base | Batch | Study | Total |
 | --- | --- | --- | --- | ---: |
 | Weapons | Sounding rod, Field bow, Breeze staff, Clearing blade | Gatekeeper’s Maul, Ditch-Keeper’s Pike, Hedgerow Repeater, Stormglass Caster | — | 8 |
 | Armor and offhand | Padded vest, Riveted vest | Wicket Buckler, Brass Visor | Hedgehide Jerkin, Sluicekeeper’s Plate | 6 |
 | Clothing | Clerk cap, Inkwood hood, Kerchief, Workshop coat | Rain Clerk’s Cape, Mosswalk Boots, Copperwork Gloves | Market shirt, Work trousers, Nella’s Catalog Apron | 10 |
-| Furnishings | Optimistic planter, Committee stool, Welcome-ish rug, Bright idea lamp, Useful crate, Shelf of intentions, Garden study easel, Unreasonably Official Letterbox, Brave teapot | Two-Person Bench, Damp-Boot Rack, Apothecary Cabinet | — | 12 |
+| Furnishings | Optimistic planter, Committee stool, Welcome-ish rug, Bright idea lamp, Useful crate, Shelf of intentions, Garden study easel, Unreasonably Official Letterbox, Brave teapot | Two-Person Bench, Damp-Boot Rack, Apothecary Cabinet, River Reed Runner | — | 13 |
 | Keepsakes | Neighborhood Naturalist, Qualified to point left, Wren’s alder swatch, Collector’s Overdue Gauge, Archive Waterline Chart, First Pressing print, Definitely Up to Code | Blue Enamel Dial | — | 8 |
 | Tools and supplies | Woodworking saw, Field lantern, Oatcake, Orchard snack | — | Seed Satchel, Field Dressing | 6 |
-| | 30 | 13 | 7 | **50** |
+| | 30 | 14 | 7 | **51** |
 
 Even this roster needs acquisition checks. A base item only contributes to breadth if a new resident can actually earn and use it. The release test should record the first source, what the item does, where it goes on the character or in the home, and one reason it remains worth owning later.
 

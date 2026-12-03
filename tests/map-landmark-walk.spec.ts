@@ -792,3 +792,70 @@ test('Shared Pond Watch follows three shore paths and keeps the completed print 
   expect(errors).toEqual([]);
  }finally{await phone.close();}
 });
+
+test('Completed Riverwalk opens a River Reed Runner that can be crafted and placed',async({browser,request},info)=>{
+ test.setTimeout(110_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const page=await phone.newPage();
+ const game=process.env.IH2_RUNNER_GAME??'http://127.0.0.1:4231';
+ const clock=process.env.IH2_RUNNER_CLOCK??'http://127.0.0.1:4232';
+ if(!['http://127.0.0.1:4231|http://127.0.0.1:4232','http://127.0.0.1:4270|http://127.0.0.1:4272'].includes(game+'|'+clock))
+  throw Error('Use the assigned disposable river furnishing ports.');
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const town=()=>page.evaluate(()=>(window as any).__pilot.town());
+ const placed=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture);
+ const errors:string[]=[];
+ try{
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Reed Weaver').tap();
+  await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await page.locator('#interact').tap();
+  const pattern=button('Walk to make a River Reed Runner');
+  await expect(pattern).toBeHidden();
+  const original=(await town()).workshop;
+  await button('Reel in and record').tap();
+  await expect(pattern).toBeVisible();
+  await expect(page.locator('.river-survey-status')).toContainText('River Reed Runner pattern earned');
+  expect((await town()).workshop.inventory).toEqual(original.inventory);
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await pattern.scrollIntoViewIfNeeded();
+  await expect(pattern).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('phone-river-runner-pattern.png')});
+  await pattern.tap();
+  await expect(page.getByRole('dialog',{name:'Your work bench'})).toBeVisible({timeout:45_000});
+  const recipe=page.locator('[data-recipe-card=river-reed-runner]');
+  await expect(recipe).toContainText('1 timber · 1 supplies');
+  await expect(recipe).toContainText('45m real time');
+  expect((await town()).workshop.inventory).toEqual(original.inventory);
+  await button('Make River Reed Runner').tap();
+  await expect.poll(async()=>(await town())?.workshop.job?.recipe).toBe('river-reed-runner');
+  const {workshop}=await town();
+  expect(workshop.job.readyAt-workshop.job.startedAt).toBe(45*60_000);
+  expect(workshop.inventory).toEqual({...original.inventory,timber:original.inventory.timber-1,supplies:original.inventory.supplies-1});
+  await expect(page.locator('[data-claim]')).toBeDisabled();
+
+  expect((await request.post(clock+'/advance-six-hours')).ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await page.locator('#interact').tap();
+  await expect(page.locator('[data-claim]')).toBeEnabled();
+  await page.locator('[data-claim]').tap();
+  await button('Open bag').tap();
+  await expect(page.locator('[data-bag-item=river-reed-runner]')).toContainText('River Reed Runner');
+  await button('Arrange furniture').tap();
+  await page.getByLabel('Furniture to place').selectOption('river-reed-runner');
+  await page.locator('[data-slot=north-west]').tap();
+  await button('Place here').tap();
+  await expect.poll(async()=>(await town())?.workshop.placements['north-west']).toBe('river-reed-runner');
+  await button('Close panel').tap();
+  await expect.poll(placed).toEqual(expect.arrayContaining([expect.objectContaining({texture:'home-river-reed-runner-world',alpha:1})]));
+  await page.screenshot({path:info.outputPath('phone-river-runner-placed.png')});
+  await page.setViewportSize({width:1440,height:900});
+  await page.reload();
+  await expect.poll(placed).toEqual(expect.arrayContaining([expect.objectContaining({texture:'home-river-reed-runner-world',alpha:1})]));
+  await page.screenshot({path:info.outputPath('desktop-river-runner-placed.png')});
+  expect((await town()).workshop.inventory).toEqual(workshop.inventory);
+  expect(errors).toEqual([]);
+ }finally{await phone.close();}
+});

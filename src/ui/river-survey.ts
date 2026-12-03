@@ -37,6 +37,8 @@ export type SharedRiverPort={
  save:(action:RiverAction|null,present:()=>boolean)=>Promise<{ok:boolean;message:string;action:RiverAction}>;
  subscribe:(repaint:()=>void)=>()=>void;
  openPin:()=>void;
+ walkToRunner:()=>void;
+ canMakeRunner:()=>boolean;
 };
 
 export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>void,walkBack:()=>void,remote?:SharedRiverPort):()=>void {
@@ -53,8 +55,13 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
  award.type='button';award.className='destination river-survey-award';
  award.textContent='Open Gear · Waterline Pin';
  award.onclick=remote?.openPin??null;award.hidden=true;
+ const runner=document.createElement('button');
+ runner.type='button';
+ runner.className='destination river-survey-runner';
+ runner.textContent='Walk to make a River Reed Runner';
+ runner.onclick=remote?.walkToRunner??null;runner.hidden=true;
  const notebook=createRiverFindList('Recorded river finds');
- surface.append(title,intro,sketch,status,award,actions,back,notebook);
+ surface.append(title,intro,sketch,status,award,runner,actions,back,notebook);
  body.append(surface);
  let busy=false,closed=false,timer:number|undefined;
  let locks:LockManager|undefined;
@@ -131,6 +138,7 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
   window.clearTimeout(timer);
   actions.replaceChildren();
   status.tabIndex=-1;
+  runner.hidden=true;
   let state:RiverSurvey|null=null;
   try{state=read();}catch{/* Preserve the unreadable browser save. */}
   if(!state){
@@ -171,8 +179,9 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
    return;
   }
   award.hidden=remaining.length>0||!remote;
+  runner.hidden=award.hidden||!remote?.canMakeRunner();
   status.textContent=remaining.length?(note||'Choose a spot to cast.'):
-   remote?'Survey complete. You earned a Waterline Pin.':'Survey complete. The river declines further comment.';
+   remote?'Survey complete. Waterline Pin and River Reed Runner pattern earned.':'Survey complete. The river declines further comment.';
   for(const spot of remaining)actions.append(button('Cast at '+RIVER_SPOTS[spot].name,{kind:'cast',spot}));
  }
  function savedElsewhere(event:StorageEvent){if(!busy&&(event.key===RIVER_SURVEY_KEY||event.key===null)){note='Notebook updated in another tab.';render();}}

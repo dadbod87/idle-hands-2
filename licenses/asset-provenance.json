@@ -3,6 +3,26 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "home-river-reed-runner-world",
+      "path": "public/art/homes/home-river-reed-runner-world.svg",
+      "sha256": "341fc1d97fcb83eab01b288f27444eecc334aac516ee38f9b5fb42cb250a3cac",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-river-reed-runner-world.svg",
+      "date": "2026-12-03",
+      "modifications": "Original teal reed-and-water floor runner with a brass-colored woven border."
+    },
+    {
+      "id": "home-river-reed-runner-icon",
+      "path": "public/art/homes/home-river-reed-runner-icon.svg",
+      "sha256": "9e512ad39cd4f7d2e1ca710fb6b6c52c422be6dc77c6d1a473647fc99f8b2364",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-river-reed-runner-icon.svg",
+      "date": "2026-12-03",
+      "modifications": "Original compact inventory illustration of the River Reed Runner."
+    },
+    {
       "id": "hidden-valley-ground-water",
       "path": "public/art/hidden-valley/ground-water.svg",
       "sha256": "bfa103a6cdb9c6fa7293efb6c784e7df8c7e8527276140339e23e3c73b854463",

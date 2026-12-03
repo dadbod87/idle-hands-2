@@ -9,6 +9,7 @@ export const HOME_ART={
  interiorDoor:{x:304,y:448},bedBlockedTiles:[2,2,4,3] as const,
  furniture:{
   'orchard-trellis':{world:'home-orchard-trellis-world',icon:'home-orchard-trellis-icon',width:152,height:142,foot:{x:76,y:134}},
+  'river-reed-runner':{world:'home-river-reed-runner-world',icon:'home-river-reed-runner-icon',width:124,height:76,foot:{x:62,y:38}},
   'workshop-timekeeper':{world:'home-workshop-timekeeper-world',icon:'home-workshop-timekeeper-icon',width:72,height:120,foot:{x:36,y:110}},
   'apothecary-cabinet':{world:'home-apothecary-cabinet-world',icon:'home-apothecary-cabinet-icon',width:80,height:108,foot:{x:40,y:98}},
   'damp-boot-rack':{world:'home-damp-boot-rack-world',icon:'home-damp-boot-rack-icon',width:90,height:98,foot:{x:45,y:88}},

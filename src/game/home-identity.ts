@@ -28,6 +28,7 @@ const stories:Record<PropId,string>={
  easel:'A pressed-flower picture made with pine and a garden harvest.',
  letterbox:'A personal motif from Pip’s neighborhood commission. Player mail is not connected.',
  'orchard-trellis':'A small orchard shape for the yard. Mabel has certified it thoroughly decorative.',
+ 'river-reed-runner':'Woven for the Riverwalk survey. Officially dry on one side.',
  'workshop-timekeeper':'A clock set to the town’s time. Management says it counts as a coworker.',
  'apothecary-cabinet':'Glass bottles and carved wood. Nobody can remember which one contains sugar.',
  'damp-boot-rack':'A place for muddy boots. The mud has declined to leave.',

@@ -826,6 +826,8 @@ const riverPort:SharedRiverPort|undefined=town?{
  save:(action,present)=>town.riverCommand(action,present),
  subscribe:listener=>town.subscribe(listener),
  openPin:()=>workshop.showFieldGear('river-pin'),
+ walkToRunner:()=>goNamedDestination('workshop','bench'),
+ canMakeRunner:()=>town.snapshot?.workshop.stats.planterPlacedAfterCraft===true,
 }:undefined;
 const orchardPort=town?sharedOrchard(town,()=>!needResync&&!transitionBusy&&contextKey(session.room,homePlotId)===confirmedContext):undefined;
 const orchardUI=new OrchardUI({

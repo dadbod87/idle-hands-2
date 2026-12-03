@@ -2,6 +2,7 @@ import {gloveLayerKey,gloveSheet,validGloveDye,type GloveDye} from '../game/copp
 import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 import {BriarHollowArt} from './BriarHollowArt.ts';
+import {RIVER_RUNNER_ID} from '../game/river-reed-runner.ts';
 import {clockHands,TIMEKEEPER_ID} from '../game/workshop-timekeeper.ts';
 import {trousersLayerKey,trousersSheet,validTrousersDye,type TrousersDye} from '../game/work-trousers.ts';
 import {shirtLayerKey,shirtSheet,validMarketShirtDye,type MarketShirtDye} from '../game/market-shirt.ts';
@@ -593,8 +594,9 @@ export class WorldScene extends Phaser.Scene {
           if(!prop||prop==='letterbox'&&home&&selectedMotif===null)continue;
           const px=(slot.x+.5)*TILE,py=(slot.y+.5)*TILE;
           const meta=HOME_ART.furniture[prop];
+          const textile=prop==='rug'||prop===RIVER_RUNNER_ID;
           const view=this.add.image(px,py,prop==='letterbox'?'letterbox-'+motif+'-closed':meta.world)
-            .setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(prop==='rug'?-2:py);
+            .setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(textile?-2:py);
           this.decorationViews.push(view);
           // Match the lamp's illustrated shade in its original 64×96 world art.
           if(prop==='lamp')lights.push({x:px,y:py-meta.foot.y+42});
@@ -602,7 +604,7 @@ export class WorldScene extends Phaser.Scene {
             const hands=this.add.graphics().setPosition(px,py-meta.foot.y+32).setDepth(py+.12);
             this.timekeepers.push({body:view,hands,minute:null});
           }
-          if(prop!=='rug')this.furnitureOccluders.push({image:view,bounds:view.getBounds()});
+          if(!textile)this.furnitureOccluders.push({image:view,bounds:view.getBounds()});
         }
         this.sky?.setFurnitureLights(lights);
       }

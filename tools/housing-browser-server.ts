@@ -25,7 +25,8 @@ const extraResidents=[{id:'dove',name:'Dove'},{id:'rowan',name:'Rowan'},{id:'lin
 const riverPinOwner={id:'river-pebble',name:'Pebble'};
 const riverPinPeer={id:'river-brook',name:'Brookwatch'};
 const pondResident={id:'pond-kettle',name:'Kettle'};
-const riverResidents=[{id:'river-purl',name:'Purlbank'},{id:'river-rill',name:'Bankside'},riverPinOwner,riverPinPeer];
+const riverRunnerOwner={id:'river-runner',name:'Reed Weaver'};
+const riverResidents=[{id:'river-purl',name:'Purlbank'},{id:'river-rill',name:'Bankside'},riverPinOwner,riverPinPeer,riverRunnerOwner];
 const trouserTailor={id:'trousers-twill',name:'Twillmark'};
 const trouserVisitor={id:'trousers-hem',name:'Hemlock Row'};
 const gloveOwner={id:'glove-copper',name:'Copper Heddle'};
@@ -104,6 +105,22 @@ for(const {id,name} of riverResidents){
  await app.store.savePosition(id,{room:'square',position:riverWalk.point});
 }
 await pool.query('update ih2.players set river_survey=$2 where id=$1',[riverPinOwner.id,{
+ version:1,recorded:['reeds','bridge'],cast:{spot:'riffle',readyAt:now()-1_000},
+}]);
+const runnerMaker=await app.store.snapshot(riverRunnerOwner.id);
+const planterAt=now()-10_000;
+let runnerBench=createWorkshop(planterAt);
+runnerBench.inventory={scrap:3,timber:4,supplies:3};
+for(const [intent,at] of [
+ [{kind:'craft',recipe:'planter'},planterAt],
+ [{kind:'claim'},planterAt+5000],
+ [{kind:'place',prop:'planter',slot:'south-west'},planterAt+6000],
+] as const){
+ const result=applyWorkshop(runnerBench,{...intent,id:randomUUID(),expectedRevision:runnerBench.revision},at);
+ if(!result.ok)throw Error('The river furnishing fixture needs a placed starter planter: '+result.message);
+ runnerBench=result.state;
+}
+await pool.query('update ih2.players set workshop=$2,river_survey=$3 where id=$1',[runnerMaker.playerId,runnerBench,{
  version:1,recorded:['reeds','bridge'],cast:{spot:'riffle',readyAt:now()-1_000},
 }]);
 const pondHome=await app.store.ensurePlayer(pondHomeowner.id,pondHomeowner.name);

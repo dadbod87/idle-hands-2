@@ -10,6 +10,7 @@ import type {Point} from '../src/game/world.ts';
 
 type Pilot={
  briarPractice():BriarPracticeView|null;
+ briarAtmosphere():{fireflies:boolean;frame:number}|null;
  metrics():{visual:{home:{room:string}}};
  snapshot():{room:string;position:Point;nearby?:string};
  screenPoint(x:number,y:number):Point;
@@ -18,6 +19,7 @@ type Pilot={
 };
 declare global {interface Window {__pilot?:Pilot}}
 const get=(page:Page)=>page.evaluate(()=>window.__pilot?.briarPractice());
+const ambience=(page:Page)=>page.evaluate(()=>window.__pilot?.briarAtmosphere());
 const feet=(page:Page)=>page.evaluate(()=>window.__pilot?.snapshot());
 const stock=(page:Page)=>page.evaluate(()=>window.__pilot?.workshop());
 const played=(page:Page)=>page.evaluate(()=>(window as Window&{__briarAudio?:number[]}).__briarAudio??[]);
@@ -54,7 +56,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
     };
    });
   }
-  await Promise.all([owner.goto(url),peer.goto(url)]);
+  await Promise.all([owner.goto(url),peer.goto(url.replace('phase=day','phase=night'))]);
   const visit=async(page:Page,touch:boolean,who:string)=>{
    await press(page,who,touch);
    await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
@@ -76,7 +78,19 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   const guest=(await get(peer))?.encounter;
   expect(opponent).not.toBe(guest);
   await expect(button(peer,'Swing')).toBeDisabled();
+  expect((await ambience(owner))?.fireflies).toBe(false);
+  await expect.poll(async()=>(await ambience(peer))?.fireflies).toBe(true);
+  const firstGlow=(await ambience(peer))!.frame;
+  await expect.poll(async()=>(await ambience(peer))!.frame).toBeGreaterThan(firstGlow);
+  await peer.emulateMedia({reducedMotion:'reduce'});
+  await peer.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const stillGlow=(await ambience(peer))!.frame;
+  await peer.waitForTimeout(350);
+  expect(await ambience(peer)).toEqual({fireflies:true,frame:stillGlow});
   await peer.screenshot({path:info.outputPath('desktop-briar-safe-path.png')});
+  await peer.setViewportSize({width:390,height:844});
+  await peer.screenshot({path:info.outputPath('narrow-briar-fireflies.png')});
+  await peer.emulateMedia({reducedMotion:'no-preference'});
   await peer.setViewportSize({width:2560,height:1440});
   await expect.poll(async()=>(await peer.locator('canvas').boundingBox())?.width).toBeGreaterThan(2400);
   await peer.screenshot({path:info.outputPath('wide-briar-woodland.png')});

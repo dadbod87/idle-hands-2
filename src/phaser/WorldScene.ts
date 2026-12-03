@@ -914,6 +914,7 @@ export class WorldScene extends Phaser.Scene {
   briarView?:()=>BriarPracticeView|null;
   briarPrintReady?:()=>boolean;
   briarNow=Date.now;
+  briarAtmosphere(){return this.briarArt?.atmosphere()??null;}
   private practiceBand?:Phaser.GameObjects.Graphics;
   private practiceBandWeapon:FieldWeapon|null=null;
   sharedKerchief:FieldKerchief='none';
@@ -2309,7 +2310,10 @@ export class WorldScene extends Phaser.Scene {
     if (this.samplePresentationFrames && this.lastFrame && !document.hidden) { this.frameSamples.push(time - this.lastFrame); if (this.frameSamples.length > 600) this.frameSamples.shift(); }
     this.lastFrame = this.samplePresentationFrames?time:0;
     this.updateDecorations(x,y);
-    if(this.briarArt)this.briarArt.paint(this.briarView?.()??null,this.briarNow(),delta,this.reducedMotion.matches,this.briarPrintReady?.()??false);
+    if(this.briarArt){
+      this.briarArt.paint(this.briarView?.()??null,this.briarNow(),delta,this.reducedMotion.matches,this.briarPrintReady?.()??false);
+      this.briarArt.paintFireflies(this.sky?.calmNight()??false,this.ambientEnabled,delta);
+    }
     if(this.houseView)this.houseView.setVisible(true);this.drawNeighborhood();
     this.paintBridgeCeremony();
     this.paintGlasshouseOpening();

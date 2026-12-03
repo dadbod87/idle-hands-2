@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Idle Hands 2 · Orchard trellis</title>
+ <link rel="stylesheet" href="../furnishing-study/style.css">
+ <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+ <main>
+  <header><h1>Mabel’s Orchard Trellis</h1><p>Yard decoration preview</p></header>
+  <div class="fitting">
+   <section aria-label="Cottage yard">
+    <div class="yard">
+     <img class="cottage" src="/art/homes/home-starter-exterior.svg" alt="Cottage with a clear lane to its front door">
+     <span class="lane" aria-hidden="true"></span>
+     <img id="trellis" class="piece" src="./trellis.svg" alt="">
+     <img class="planter" src="/art/homes/home-planter-world.svg" alt="Planter to the right of the front door">
+    </div>
+    <div class="choices" aria-label="Yard spots">
+     <button data-side="left" aria-pressed="true">Left of door</button>
+     <button data-side="right" aria-pressed="false">Right of door</button>
+    </div>
+    <p id="move-detail"></p>
+    <div class="choices"><button id="place">Place preview</button><button id="reset" disabled>Reset yard</button></div>
+    <p id="result" role="status"></p>
+   </section>
+   <section class="recipe" aria-label="Trellis craft and placement">
+    <p>Earn the pattern from Mabel after the First Pressing. The apples remain unofficial.</p>
+    <dl><div><dt>Proposed cost</dt><dd>2 Pine + 1 Marigold</dd></div><div><dt>Bench time</dt><dd>1 hour</dd></div></dl>
+   </section>
+  </div>
+ </main>
+ <script type="module" src="./main.js"></script>
+</body>
+</html>

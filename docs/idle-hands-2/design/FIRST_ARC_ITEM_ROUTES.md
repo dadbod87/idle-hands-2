@@ -58,3 +58,11 @@ Even this roster needs acquisition checks. A base item only contributes to bread
 - Compare one-hand defense, melee recovery and ranged spacing in the same room. Observe how often people swap, what they remember about the difference, and whether a regular crafted item still makes sense after a rare find.
 - Mix two wardrobes and two furnished rooms with ordinary sources. Test owner and visitor views at small scale. Hold additional equipment slots when the next slot crowds the portrait or becomes invisible on the world figure.
 - Track time to the first optional craft, time to first variant, and what a player does while waiting. Count newly useful choices and completion rates. A dye can be worth collecting without inflating the distinct-item target.
+
+### An orchard piece for the street
+
+Open `/tools/yard-trellis-study/` in Vite for the small cottage placement preview. Mabel’s Orchard Trellis is a later yard option beyond the initial 50. The proposed recipe follows the resident’s earned First Pressing, using two Pine and one Marigold for a one-hour order. The branches and blossoms are decorative. Completing the recipe should leave the original print available to display inside.
+
+The study shows how either side of the door can host one trellis. Selecting an occupied spot names the displaced Planter before confirming. Packing happens once, and moving the trellis again does not restore the packed item. The path between the street and door remains clear. The preview passed mouse and keyboard in desktop Chrome and touch at 320 pixels with 200% text in WebKit. It uses temporary examples and never writes housing data.
+
+For game integration, reuse the existing plot anchor and shared furnishing allocation checks. The First Pressing receipt, resident identity, crafting materials and completion time need server confirmation. Add the new art and yard type to public and private validation together. Prove that replacing a piece, switching floor plans and retrying a placement preserve owned counts. Use one resident as owner and another as visitor.

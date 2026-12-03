@@ -1,0 +1,15 @@
+.yard{position:relative;aspect-ratio:4/3;background:radial-gradient(ellipse at 17% 30%,#b4bf98 0 9%,transparent 10%),radial-gradient(ellipse at 87% 55%,#a4b286 0 16%,transparent 17%),#aebc92;border:1px solid #617055;overflow:hidden}
+.yard .cottage{position:absolute;width:50%;height:69%;object-fit:contain;left:24%;bottom:29%;z-index:1}
+.yard .lane{position:absolute;left:39%;width:20%;height:38%;bottom:0;background:#d4c098;border:2px solid #b3a578;border-radius:14px 14px 0 0}
+.yard .piece{position:absolute;bottom:18%;width:25%;z-index:2}
+.yard .piece[data-side=left]{left:8%}
+.yard .piece[data-side=right]{right:8%}
+.yard .piece[data-preview=true]{opacity:.65;filter:drop-shadow(0 0 3px #f9edc8)}
+.yard .planter{position:absolute;width:15%;right:13%;bottom:12%;z-index:2}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.recipe{line-height:1.45}
+.recipe dl{background:#eadfc6;border-block:1px solid #b1a486;padding:.5em .7em;margin-block:1em}
+.recipe div:not(.choices){display:flex;gap:.4em 1em;flex-wrap:wrap}
+.recipe dt{font-weight:bold}
+.recipe dd{margin:0}
+#place:not(:disabled){background:#dbe4ce;font-weight:bold}

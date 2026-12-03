@@ -53,11 +53,13 @@ async function storesThreshold(page:Page){
 function combatLabelsFit(page:Page){
   return page.locator('#depths-controls .pump-action-row button:not([hidden])').evaluateAll(buttons=>
     buttons.every(button=>{
-      const label=button.firstChild!;
-      const text=document.createRange();text.selectNodeContents(label);
+      const ration=button.querySelector('.pump-food-face');
+      const text=document.createRange();text.selectNodeContents(ration?.firstChild??button.firstChild!);
       const rects=text.getClientRects();
+      if(rects.length!==1)return false;
+      if(ration)text.selectNodeContents(ration);
       const box=button.getBoundingClientRect(),glyphs=text.getBoundingClientRect();
-      return rects.length===1&&glyphs.left>=box.left&&glyphs.right<=box.right&&box.height>=44;
+      return glyphs.left>=box.left&&glyphs.right<=box.right&&box.height>=44;
     }));
 }
 const read=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.snapshot());

@@ -1,3 +1,7 @@
+# December 3 — shared town playability checkpoints
+
+Use the [December 3 report](../evidence/2026-12-03-playable/REPORT.md) for the exact source, active checks and fixture boundaries. The source review pairs a casual outfit, light armor, direct yard arrangement, a spacing pike, the shared Riverwalk and a pond wildlife pass. Pull requests #108 and #109 stay in their recorded review order. Keep saved previews and databases stopped. No hosted work is needed while these local checks run.
+
 # December 2 — first item collection review
 
 The first review batch combines Gear and item tooltips, the Collector’s Blue Enamel Dial and housing display, the Rain Clerk’s Cape, the Wicket Buckler, the Gatekeeper’s Maul, Mosswalk Boots, the Two-Person Bench and the Damp-Boot Rack. The [item roster](design/FIRST_ARC_ITEM_ROUTES.md) records the first-arc breadth and planned acquisition routes. The [dated verification report](https://github.com/dadbod87/idle-hands-2/blob/docs/dec02-overnight-evidence/docs/evidence/2026-12-02-item-collection/REPORT.md) tracks exact local checkpoints and test fixtures. Keep saved previews and databases stopped. Check the two older open PRs before any hosted validation or merge. Continue with a measured leather-versus-plate encounter and a distinct casual wardrobe once this candidate has passed its own acceptance checks.

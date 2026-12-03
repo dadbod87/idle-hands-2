@@ -4,7 +4,7 @@ import {HOME_NOTE_STAMPS} from '../src/game/home-guestbook.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {WINDOWSILL_STOP} from '../src/game/home-windowsill.ts';
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { emptyWorkroom } from '../src/game/live-home-layout.ts';
 import { applyWorkshop, createWorkshop } from '../src/game/live-workshop.ts';
 import { SURVEY_IDS, SURVEYS } from '../src/game/fieldwork.ts';
@@ -390,6 +390,22 @@ test('an expanded home can share two distinct keepsakes and move the original on
  const owner=await wide.newPage(),guest=await phone.newPage();
  const errors:string[]=[];
  const hanging=HOME_KEEPSAKES['notice-hanging'];
+ const frameArt=new Set<string>(Object.values(HOME_KEEPSAKES).map(item=>item.art));
+ const trackArt=(page:Page)=>{
+  const requests:string[]=[];
+  page.on('request',request=>{
+   const {pathname}=new URL(request.url());
+   if(frameArt.has(pathname))requests.push(pathname);
+  });
+  return requests;
+ };
+ const ownerArt=trackArt(owner),guestArt=trackArt(guest);
+ let releaseHanging!:()=>void;
+ const heldHanging=new Promise<void>(resolve=>releaseHanging=resolve);
+ await guest.route('**'+hanging.art,async route=>{
+  await heldHanging;
+  await route.continue();
+ });
  const close=(page:Page)=>page.getByRole('button',{name:'Close panel'}).click();
  const arrange=async(page:Page)=>{
   await page.locator('#bag').click();
@@ -412,6 +428,8 @@ test('an expanded home can share two distinct keepsakes and move the original on
   mkdirSync(output,{recursive:true});
   await join(owner,'Frame');
   await join(guest,'Visitor');
+  expect(ownerArt).toEqual([]);
+  expect(guestArt).toEqual([]);
   await arrange(owner);
   await owner.locator('.home-keepsake summary').click();
   const location=owner.getByRole('combobox',{name:'Display location'});
@@ -428,6 +446,12 @@ test('an expanded home can share two distinct keepsakes and move the original on
   await owner.getByRole('button',{name:'Display for visitors',exact:true}).click();
   await expect(location.locator('option').last()).toContainText(hanging.name);
   await close(owner);
+  await expect.poll(()=>guestArt).toContain(hanging.art);
+  await expect.poll(()=>art(guest)).toEqual(['home-naturalist',null]);
+  expect([...new Set(guestArt)].sort()).toEqual([NATURALIST_KEEPSAKE.art,hanging.art].sort());
+  const hangingArtReceived=guest.waitForResponse(response=>new URL(response.url()).pathname===hanging.art);
+  releaseHanging();
+  expect((await hangingArtReceived).ok()).toBe(true);
   await expect.poll(()=>art(guest)).toEqual(['home-naturalist','home-notice-hanging']);
   await owner.screenshot({path:output+'/desktop-displays.png'});
   const frame=HOME_DISPLAY_FRAMES.workroom;
@@ -460,12 +484,41 @@ test('an expanded home can share two distinct keepsakes and move the original on
   await expect(move).toBeInViewport();
   expect(await owner.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await owner.screenshot({path:output+'/short-move.png'});
-  await move.press('Enter');
-  await expect.poll(()=>art(guest)).toEqual(['home-notice-hanging',null]);
+  // A fresh visitor gets only the already displayed art for this exact home.
+  // Hold the hanging while the owner changes its slot, then let the original
+  // request complete. The former wall must stay empty.
+  const lateGuest=await phone.newPage();
+  const lateRequests=trackArt(lateGuest);
+  let releaseLate!:()=>void;
+  const lateImage=new Promise<void>(resolve=>releaseLate=resolve);
+  try{
+   await lateGuest.route('**'+hanging.art,async route=>{
+    await lateImage;
+    await route.continue();
+   });
+   await lateGuest.goto(game+'/?town=1&sky-study=1&phase=day');
+   await expect(lateGuest.locator('#location')).toContainText('home');
+   await expect.poll(()=>lateRequests).toContain(hanging.art);
+   await expect.poll(()=>art(lateGuest)).toEqual(['home-naturalist',null]);
+   await move.press('Enter');
+   await expect.poll(()=>art(guest)).toEqual(['home-notice-hanging',null]);
+   await expect.poll(()=>art(lateGuest)).toEqual([null,null]);
+   releaseLate();
+   await expect.poll(()=>art(lateGuest)).toEqual(['home-notice-hanging',null]);
+   expect([...new Set(lateRequests)].sort()).toEqual([NATURALIST_KEEPSAKE.art,hanging.art].sort());
+  }finally{
+   releaseLate();
+   await lateGuest.close();
+  }
   await expect(guest.locator('[data-keepsake-card=workroom]')).toBeHidden();
   await expect(guest.locator('[data-keepsake-card=entry]')).toContainText(hanging.name);
   expect(errors).toEqual([]);
+  writeFileSync(output+'/art-requests.json',JSON.stringify({
+   emptyOwner:0,emptyGuest:0,visitorRequests:guestArt,
+   disclosure:'Native two-resident practice gallery. Fictional sign-ins and prior unlocked rewards. Browser delays the selected art response without replacing its bytes or the API.',
+  },null,2));
  }finally{
+  releaseHanging();
   await wide.close();
   await phone.close();
  }

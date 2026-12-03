@@ -284,7 +284,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   case 'start-forge':
    if(place!=='forge'||state.rod==='unissued'||state.fight)return refuse('Bring the survey kit to the dry-side forge.');
    if(state.forge)return refuse('The forge has one training blank per kit.');
-   if(state.plate?.phase==='working')return refuse('Collect your current forge work first.');
+   if(pendingForgeWork(state))return refuse('Collect your current forge work first.');
    if(!Number.isSafeInteger(now)||now<0||now>Number.MAX_SAFE_INTEGER-FORGE_ORDER_MS)return refuse('The forge clock needs to settle.');
    return accept({forge:{startedAt:now,readyAt:now+FORGE_ORDER_MS,phase:'working'}},'The riveted vest is underway.');
   case 'collect-forge': {

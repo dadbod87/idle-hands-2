@@ -949,7 +949,7 @@ test('Hedgerow Repeater forges, shoots, and reloads while walking across the pra
   await expect(patterns).toContainText('Hedgerow Repeater');
   await expect(patterns).not.toContainText('Sluicekeeper’s Plate');
   await patterns.getByRole('button',{name:'Walk to the forge',exact:true}).tap();
-  await own('Inspect Dry-side forge').tap();
+  await expect(owner.getByRole('dialog',{name:'Dry-side forge'})).toBeVisible({timeout:20_000});
   const before=(await town()).workshop.inventory;
   await own('Make Hedgerow Repeater').tap();
   const collect=own('Collect Hedgerow Repeater');

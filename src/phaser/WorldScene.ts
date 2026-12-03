@@ -153,6 +153,8 @@ export class WorldScene extends Phaser.Scene {
   }
   private homeKeepsake: HomeKeepsake|null=null;
   private workroomKeepsake: HomeKeepsake|null=null;
+  private requestedHomeArt=new Set<string>();
+  onHomeArtReady?:()=>void;
   setHomeKeepsake(keepsake:HomeKeepsake|null,workroom:HomeKeepsake|null=null){
     if(keepsake===this.homeKeepsake&&workroom===this.workroomKeepsake)return false;
     this.homeKeepsake=keepsake;
@@ -161,27 +163,42 @@ export class WorldScene extends Phaser.Scene {
     return true;
   }
   private paintHomeKeepsake(){
+    if(!this.room.startsWith('home')||this.needsRoomReload())return;
     const current={entry:this.homeKeepsake,workroom:this.workroomKeepsake};
+    let queued=false;
     for(const slot of ['entry','workroom'] as const){
       const view=this.keepsakeFrames[slot],item=current[slot];
-      if(!view)continue;
-      view.root.setVisible(!!item);
-      if(item){
+      if(!view?.root.active)continue;
+      if(!item){
+        view.root.setVisible(false);
+        continue;
+      }
+      const key='home-'+item;
+      const available=this.textures.exists(key);
+      view.root.setVisible(available);
+      if(available){
         const {width,height}=HOME_DISPLAY_FRAMES[slot];
-        view.art.setTexture('home-'+item).setDisplaySize(width-8,height-8);
+        view.art.setTexture(key).setDisplaySize(width-8,height-8);
+      }else if(!this.requestedHomeArt.has(key)){
+        // Leave the old picture hidden while the confirmed one is in flight.
+        // A failed file will be attempted again on a future room visit.
+        this.requestedHomeArt.add(key);
+        this.load.svg(key,HOME_KEEPSAKES[item].art);
+        queued=true;
       }
     }
+    if(queued&&this.load.isReady())this.load.start();
   }
   private createKeepsakeFrame(slot:HomeDisplaySlot){
     const frame=HOME_DISPLAY_FRAMES[slot];
     const backing=this.add.rectangle(0,0,frame.width,frame.height,0x795840).setStrokeStyle(2,0x303930);
-    const art=this.add.image(0,0,'home-naturalist').setDisplaySize(frame.width-8,frame.height-8);
+    const art=this.add.image(0,0,'__WHITE').setDisplaySize(frame.width-8,frame.height-8);
     const support=slot==='entry'?
       [this.add.ellipse(0,36,76,14,0x3b3228,.2),
        ...[-27,27].map(x=>this.add.rectangle(x,30,8,14,0x795840).setStrokeStyle(2,0x303930))]:
       [this.add.rectangle(2,3,frame.width+3,frame.height+4,0x3b3228,.25)];
     this.keepsakeFrames[slot]={
-      root:this.add.container(frame.x,frame.y,[...support,backing,art]).setDepth(slot==='entry'?frame.y+36:frame.y+8),
+      root:this.add.container(frame.x,frame.y,[...support,backing,art]).setDepth(slot==='entry'?frame.y+36:frame.y+8).setVisible(false),
       art,
     };
   }
@@ -1205,10 +1222,6 @@ export class WorldScene extends Phaser.Scene {
       for(const key of new Set([this.loadingInteriorKey,fallback]))loadRoomArt(key,homeInteriorPath(key));
       const pennant=TRAIL_ART.pennant.world;
       loadRoomArt(pennant,'/art/trail/'+pennant+'.svg');
-      for(const [id,keepsake] of Object.entries(HOME_KEEPSAKES)){
-        const key='home-'+id;
-        if(!this.textures.exists(key))this.load.svg(key,keepsake.art);
-      }
       for(const plant of ['committee-fern','very-patient-sundew'] as const){
         if(!this.textures.exists(plant))this.load.svg(plant,glasshousePlantArt(plant));
         const finish=plant+'-inkmint';
@@ -1319,8 +1332,20 @@ export class WorldScene extends Phaser.Scene {
     const activityLoaded=(key:string)=>{this.activityLoading.delete(key);this.parseActivityTexture(key);};
     // A failed asset keeps its attempt marker until scene restart; never retry
     // a missing file on every frame or block progress/input on artwork.
+    const homeArtLoaded=(key:string)=>{
+      if(!this.requestedHomeArt.has(key)||this.needsRoomReload())return;
+      if(key!=='home-'+this.homeKeepsake&&key!=='home-'+this.workroomKeepsake)return;
+      this.paintHomeKeepsake();
+      this.onHomeArtReady?.();
+    };
     this.load.on('filecomplete',activityLoaded);
-    this.events.once('shutdown',()=>{this.load.off('filecomplete',activityLoaded);this.activityLoading.clear();});
+    this.load.on('filecomplete',homeArtLoaded);
+    this.events.once('shutdown',()=>{
+      this.load.off('filecomplete',activityLoaded);
+      this.load.off('filecomplete',homeArtLoaded);
+      this.activityLoading.clear();
+      this.requestedHomeArt.clear();
+    });
     this.mossbankMarks=undefined;
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;

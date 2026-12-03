@@ -372,6 +372,11 @@ let portalIntent=0;
 let menuRenderPaused=false,menuFrameBudget=0;
 function pauseMenuRender(){if(!ready||!panel.open)return;menuRenderPaused=true;scene.resetPresentationFrame(false);game.pause();}
 function resumeMenuRender(){wakeRender();if(!menuRenderPaused)return;menuRenderPaused=false;menuFrameBudget=0;scene.resetPresentationFrame();game.resume();}
+scene.onHomeArtReady=()=>{
+  if(!ready||document.hidden)return;
+  refreshMenuFrame(2);
+  wakeRender();
+};
 function refreshMenuFrame(frames=1){
   if(!menuRenderPaused||!panel.open||document.hidden)return;
   // Resize can recreate WebGL targets; allow its resize/update cycle plus complete

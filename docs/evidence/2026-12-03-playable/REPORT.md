@@ -62,6 +62,9 @@ This is the source and disposable validation record for the December 3 session. 
 | ed5ef14 | Final combined candidate | Restoring native document visibility before Browser Reload removed the test-only WebKit request error. Chrome and WebKit pass the two-resident woodland, title and reload check. The full browser run follows f0fe5e1, preserving all three groups. |
 | 25d2a78 | Persistent first woodland win | Moved the reward eligibility to a private durable first-win receipt. 749 game and database checks, including interruption recovery and unique ownership, passed with a disposable restart. Chrome and WebKit went through a real fight, left, reloaded, returned from the Journal, pulled once and opened the print again. |
 | 41ef7a7 | Follow-up batch | Combines the saved win, a reachable counter cue, a ready Journal mark and the lamp. Passed 749 domain and PostgreSQL checks plus the real disposable database restart. The native woodland check passed Chrome and WebKit. Eight native browser cases covered frame stability during resize, 2K and 4K painting, and 320px, 360px and short enlarged-text use. The full browser run is queued behind ed5ef14. |
+| 98efffb | Copperwork Gloves | The durable Hands slot opens from the gold edging order. Connected Chrome and WebKit passed the paid order, actual collection, 320px 200-percent text, Plum preview and save, paper doll, desk resident visibility and confirmed pack. A preceding revision with identical gameplay rules passed all 750 database and domain checks and the real database restart. |
+| df897dd | Briar fight feedback and return | Native Chrome and WebKit confirmed the private winding rush, two audible hits with Effects enabled, quiet keyboard play with Effects off, workshop return and reload, and the real Journal walk back to the claim. Terra found the numeric Health, small bar and separate combat controls legible. |
+| 2d9d698 | Quiet workbench | Native Chrome and WebKit observed zero unrelated recipe or summary changes while the active five-second countdown changed. Both then collected the ready planter and showed the later duration. Source retains three browser groups. |
 
 Use the first run's exact proof when verifying a branch with later test-only edits. Only the final clean revision can pass the repository’s exact-head merge checks. The pending branch reviews have no production deployment or public game data.
 
@@ -86,6 +89,10 @@ The old candidate requested 10 SVGs, 11,746 decoded bytes and 9,689 transferred 
 Existing lamps now warm a bounded floor area at dusk and at night. The night capture compares pixels outside the original shade and stand. The phone case moves to the lamp and resizes to 200 percent with reduced motion. Eleven local climate and movement cases passed on the lamp branch plus the focused WebKit placement. Terra reviewed the desktop warmth and spotted a cropped shade in the first static phone sample. The replacement phone evidence is taken after the resident moves into the nook.
 
 A private stored Briar win now survives leaving and a reload before collection. The second visit starts a fresh patrol; it can use the press with the saved win. Paired corners and clear Hit text appear only during an opening within the existing weapon reach. The Journal’s ready cue clears on the actual claim.
+
+## Crafting control comparison
+
+A MutationObserver watched one synthetic-inventory first planter at 320 × 646. By the first observed countdown change, the previous source registered 18 recipe mutations and 20 work-summary mutations. The replacement registered zero on both target groups in Chrome and in WebKit. The countdown still changed, and the ordinary claim and later recipe duration appeared. The snapshots count DOM mutations during this browser sample. They are not a frontend frame-rate or server performance measure.
 
 ## Hosted actions
 

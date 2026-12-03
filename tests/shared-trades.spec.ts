@@ -1207,7 +1207,7 @@ test('Nella’s Catalog Apron is crafted, swaps into the Coat slot and shows pri
    await page.goto(url);
   }));
   await own('Birch Ledger').tap();
-  await button(peer,'Flax Ledger').click();
+  await button(peer,'Quiet Weft').click();
   await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   await walk(owner,'sewing-table');
   await own('Inspect Sewing table').tap();

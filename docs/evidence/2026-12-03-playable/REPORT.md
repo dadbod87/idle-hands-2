@@ -33,10 +33,10 @@ This is the source and disposable validation record for the December 3 session. 
 | `572e210` | Plate field review | Browser coverage now includes a real Collector lunge with the plate equipped. The later native contact check observed one point of Health damage and plate condition 72→68 from the actual lunge. |
 | `b16b8ae` | Pond insects and active forge order | 729 logic and database checks plus a disposable PostgreSQL restart. |
 | `7d85ea2` | Combined outfit, pond, forge and equipment sound | 730 logic and database checks plus the disposable PostgreSQL restart. Connected shirt, pike, real plate contact, Pond Watch and 2K/4K nature cases passed. The first trousers fixture carried a job with an invalid saved timestamp. The first phone plate check exposed a focused button being clipped after text resizing. |
-| `84d491f` | First-town download | Build, design contract, roadmap and skill pins passed. Fresh browser comparison on this revision and `7d85ea2` observes 69 → 60 resource requests and 3,030,863 → 2,848,134 decoded bytes at both 360px phone and 2560px desktop. The cold foreground timing samples use loopback and other local checks were running. The real saw journey still needs its updated browser result. |
+| `84d491f` | First-town download | Build, design contract, roadmap and skill pins passed. Fresh browser comparison on this revision and `7d85ea2` observes 69 → 60 resource requests and 3,030,863 → 2,848,134 decoded bytes at both 360px phone and 2560px desktop. The cold foreground timing samples use loopback and other local checks were running. The later integrated source passed the real first saw lesson, equip, gather and return. Both comparative art studies passed on that source. |
 | `14961a4` | Hedgerow Repeater | 734 game and database checks plus process restart. Real field authority applies the Archive pattern, pays/collects once, checks the three-shot magazine and interrupts reload on actual Lower Pumpworks contact. |
 | `9f132f9` | Native gameplay and layout corrections | The phone forge and public plate outfit passed. The trousers worked through purchase, preview, optional equip cue and public outfit, then the fixture checked its owner snapshot too early on pack. The next source waits for both real confirmations. |
-| `e2a828b` | Combined integrated review | Includes starters’ depot markers and tappable labels, learned forge routes, quiet reload-ready publishing, and Terra's phone text corrections. The complete exact local gate is open. |
+| `e2a828b` | Combined integrated review | Includes starters’ depot markers and tappable labels, learned forge routes, quiet reload-ready publishing, and Terra's phone text corrections. 734 game and PostgreSQL logic checks passed. The next source added only the browser Journal-route assertion and a narrow repeater HUD adjustment. |
 
 Use the first run's exact proof when verifying a branch with later test-only edits. Only the final clean revision can pass the repository’s exact-head merge checks. The pending branch reviews have no production deployment or public game data.
 
@@ -49,6 +49,13 @@ The Pike browser comparison uses ordinary escape and arrival from Upper Pumpwork
 ## Hosted actions
 
 At this checkpoint, zero hosted runs were triggered and zero hosted runner minutes were consumed by the session. Earlier open PRs are [#108](https://github.com/dadbod87/idle-hands-2/pull/108) and draft [#109](https://github.com/dadbod87/idle-hands-2/pull/109), each with a successful run on its exact head. Main remains `168e857`. The previous [#108 run](https://github.com/dadbod87/idle-hands-2/actions/runs/45222113854) used about 49.9 total runner minutes. Browser jobs took between roughly 13½ and 15½ minutes each. The individual pinned browser setup took under 40 seconds. Local timings show Lower Pumpworks, Upper Pumpworks and Mossbank as the longest spec files. Preserve all three groups and the full gates. Batch only after connected cases and final exact checks are collected.
+
+## Short local review routes
+
+- New resident: tap the marked depot labels, collect explicitly, and start the first planter. Each mark should disappear after its resource requirement is met. The saw sheets should start loading after the saw lesson, and the saw should still draw when equipped.
+- Tailoring: start and collect Work trousers while the ordinary bench runs. Preview Brick before saving, then wear it with a shirt and boots. A nearby resident should see the trousers only while worn. At twice normal phone text, the dye heading and full Gear action must remain in their cards.
+- Field work: compare the longer bow, spaced pike, and three-shot repeater. The Archive chart opens the new recipe and Journal routes to the forge. Check a real reload while walking. Contact and Brace can cancel an unfinished load. The signed server decides every round and deadline.
+- Evening visit: record a Riverwalk find or visit the Pond Watch shores while the bench works. A completed print can be previewed in Journal before it is placed in a public home frame.
 
 ## Changes found during playtesting
 

@@ -174,6 +174,9 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
   const waiting=await read(b.cookie);
   assert.equal(waiting.incoming.length,1);
   assert.equal(waiting.incoming[0].expiresAt-waiting.incoming[0].placedAt,SUPPLY_FAVOR_MS);
+  assert.equal((await snapshot(b.cookie)).incomingFavorUntil,waiting.incoming[0].expiresAt);
+  assert.equal((await snapshot(a.cookie)).incomingFavorUntil,undefined);
+  assert.equal((await snapshot(c.cookie)).incomingFavorUntil,undefined);
   const id=waiting.incoming[0].id;
   assert.equal((await read(a.cookie)).outgoing.id,id);
   assert.deepEqual((await read(c.cookie)).incoming,[]);
@@ -216,6 +219,7 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
   const accepted=await(await post('command',own,b.cookie)).json();
   assert.equal(accepted.ok,true);
   assert.equal(accepted.snapshot.workshop.inventory.timber,1);
+  assert.equal(accepted.snapshot.incomingFavorUntil,undefined);
   assert.equal(accepted.favorPeerId,undefined);
   assert.equal(accepted.favorStockChanged,undefined);
   assert.equal((await(await post('command',own,b.cookie)).json()).replayed,true);
@@ -227,6 +231,7 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
   const second=(await read(b.cookie)).incoming[0];
   clock+=SUPPLY_FAVOR_MS;
   assert.deepEqual((await read(b.cookie)).incoming,[]);
+  assert.equal((await snapshot(b.cookie)).incomingFavorUntil,undefined);
   const expired=await command(b,{kind:'accept',offerId:second.id});
   assert.equal((await(await post('command',expired,b.cookie)).json()).ok,false);
   assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,1);

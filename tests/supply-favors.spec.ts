@@ -103,6 +103,15 @@ test('A recipient away from the shelf sees the private notice and can walk there
   await a.getByLabel('Material',{exact:true}).selectOption('supplies');
   await use(a,'Post offer');
   await expect(b.locator('#feedback')).toContainText('A supply favor is waiting at the café.');
+  const notice=b.locator('#journal-ready-mark[data-kind=favor]');
+  await expect(notice).toBeVisible();
+  await expect(button(b,'Journal')).toHaveAccessibleDescription(/supply favor is waiting at the café/);
+  await expect(a.locator('#journal-ready-mark[data-kind=favor]')).toHaveCount(0);
+  await b.evaluate(()=>Reflect.deleteProperty(document,'hidden'));
+  await b.reload();
+  await expect(b.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await expect(notice).toBeVisible();
+  await b.screenshot({path:info.outputPath('phone-pending-favor-journal.png')});
   await use(b,'Journal',true);
   await use(b,'Check supply favors',true);
   await expect(b.locator('.supply-favors')).toContainText('1 Supply from Clove');
@@ -114,6 +123,7 @@ test('A recipient away from the shelf sees the private notice and can walk there
   await expect(b.locator('.supply-favors')).toContainText('Could not read the shelf.');
   await use(b,'Refresh shelf',true);
   await expect(b.locator('.supply-favors')).toContainText('No offers for you right now.');
+  await expect(notice).toHaveCount(0);
   await expect(b.locator('.supply-favors')).not.toContainText('Could not read the shelf.');
   await use(a,'Post offer');
   await expect(b.locator('.supply-favors')).toContainText('1 Supply from Clove');

@@ -607,11 +607,12 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        roomWrite?.kind==='display-home-keepsake'&&roomWrite.slot!==undefined))invalidateResident(id);
     const {favorPeerId,favorStockChanged,...reply}=result;
     if(result.ok&&!result.replayed&&favorPeerId){
-     const offered=(command as {action?:{kind?:unknown}})?.action?.kind==='offer';
+     const actionKind=(command as {action?:{kind?:unknown}})?.action?.kind;
+     const offered=actionKind==='offer';
      for(const item of connections)if(item.id===id||item.id===favorPeerId)
       send(item,'supply-favors',{offered:offered&&item.id===favorPeerId});
      invalidateResident(id);
-     if(favorStockChanged)invalidateResident(favorPeerId);
+     if(offered||actionKind==='withdraw'||favorStockChanged)invalidateResident(favorPeerId);
     }
     return json(res,200,{...reply,snapshot:clientSnapshot(reply.snapshot)});
     },protectPresence);

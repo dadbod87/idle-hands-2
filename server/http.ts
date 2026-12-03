@@ -23,7 +23,7 @@ import {TransportAdmission,BoundedStream} from './transport.ts';
 import {SharedField} from './field-outing.ts';
 import {FieldStore} from './field-store.ts';
 import {fieldMaterialCost,equippedArmor,type PumpworksState} from '../src/game/pumpworks.ts';
-import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
+import {isTwoHandFit,equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
 import {FIRST_AID_CHECKPOINT,sharedFieldInputSchema,type FieldRecoveryCheckpoint,type SharedFieldView} from '../src/game/shared-field.ts';
 import {GlasshouseClosed,MossbankClosed,HiddenValleyClosed,TownStore,isHome,canonicalHomePosition,type TownPlot,type TownSnapshot,type TownPosition} from './live-store.ts';
@@ -291,8 +291,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const release=admission.acquire('field',id);if(!release)return throttled(res);
     try{
      const intent=payload?sharedFieldInputSchema.parse(await payload):null;
-     if(intent?.kind==='station'&&intent.action==='wake'&&intent.expectedPlayerId!==id)
-      return json(res,409,{message:'The active resident changed. Reopen first aid for the current resident.'});
+     if(intent?.kind==='station'&&(intent.action==='wake'||isTwoHandFit(intent.action))&&intent.expectedPlayerId!==id)
+      return json(res,409,{message:intent.action==='wake'?'The active resident changed. Reopen first aid for the current resident.':'The active resident changed. Review your fit again.'});
      if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
      const current=await resident(id);
      return await serial(id,res,async()=>{
@@ -308,7 +308,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        const result=await field.input(id,current.value,intent,at,fieldConnected(id));
        const relocated=fieldPosition(current,result.view.returnTo);publishFieldOutfit(current,result.view.state);
        const confirmedStation=result.ok&&!result.replayed&&intent.kind==='station'?intent.action:null;
-       const privateGearChanged=isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern'||confirmedStation==='equip-buckler'||confirmedStation==='pack-buckler'||confirmedStation==='equip-maul'||confirmedStation==='pack-maul';
+       const privateGearChanged=isTrainingAction(confirmedStation)||confirmedStation==='equip-lantern'||confirmedStation==='pack-lantern'||confirmedStation==='equip-buckler'||confirmedStation==='pack-buckler'||confirmedStation==='equip-maul'||confirmedStation==='pack-maul'||isTwoHandFit(confirmedStation);
        if(result.view.inRoom||relocated||privateGearChanged||intent.kind==='station'&&intent.action==='wake')sendField(id,result.view);
        if(fieldMaterialCost(confirmedStation))invalidateResident(id);
        return json(res,200,result);

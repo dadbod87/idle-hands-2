@@ -7,7 +7,7 @@ import {beginFinishing,finishingOrderSchema,finishingReady,tradeRank} from './tr
 import {FORGE_ORDER_MS,forgeOrderSchema,forgeReady} from './forge-order.ts';
 import {z} from 'zod';
 import {FIELD_KERCHIEFS,KERCHIEF_ACTIONS,type FieldKerchief,KERCHIEF_COLORS,KERCHIEF_PACK_ACTIONS,KERCHIEF_TIES,type FieldDyeAction,VEST_FINISHES,type FieldArmor,type ArmorFinishAction} from './field-appearance.ts';
-import {equippedFieldWeapon,FIELD_WEAPON_IDS,FIELD_WEAPONS,twoHandedWeapon,wieldWeapon} from './field-weapons.ts';
+import {equippedFieldWeapon,FIELD_WEAPON_IDS,FIELD_WEAPONS,isTwoHandFit,TWO_HAND_FITS,twoHandedWeapon,wieldWeapon,type TwoHandFit} from './field-weapons.ts';
 
 import {learnedCounter,MAX_WEAPON_RANK,practiceGain,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from './weapon-practice.ts';
 
@@ -83,7 +83,7 @@ export const pumpworksRecordSchema=z.object({
  }
 });
 export type PumpworksState=z.infer<typeof pumpworksRecordSchema>;
-export type PumpworksAction=TrainingAction|LanternAction|BucklerAction|MaulAction|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksAction=TrainingAction|LanternAction|BucklerAction|MaulAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -142,6 +142,13 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   const allocation=reviseTraining(state.training??untrained,action,options.earnedTraining??0);
   if(!allocation)return refuse('Choose an available training point.');
   return accept({training:allocation,health:Math.min(state.health,trainingHealth(allocation))},'Training saved.');
+ }
+ if(isTwoHandFit(action)){
+  if(!options.connected||place!=='elsewhere'||state.fight)return refuse('Review your fit after leaving the encounter.');
+  const weapon=TWO_HAND_FITS[action],buckler=state.buckler;
+  if(buckler?.phase!=='equipped'||state[weapon]!=='packed')return refuse('Your held items changed. Review the fit again.');
+  return accept({...wieldWeapon(state,weapon),buckler:{...buckler,phase:'packed'}},
+   FIELD_WEAPONS[weapon].name+' equipped. Wicket Buckler packed.');
  }
  const fitKerchief=(dye:FieldKerchief,kerchief:FieldKerchief,tie=state.kerchiefTie??'knot')=>{
   if(place!=='elsewhere'||state.rod==='unissued'||state.fight)return refuse('Change your look outside the encounter.');

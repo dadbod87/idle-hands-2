@@ -374,3 +374,8 @@
  outline:2px solid #687d57;
  outline-offset:-2px;
 }
+
+.bag-fit-review{grid-column:1/-1;padding:8px;border:1px solid #a08a61;border-radius:6px;background:#f4eedb}
+.bag-fit-review p{margin:0 0 6px}
+.bag-fit-actions{display:flex;gap:5px;flex-wrap:wrap}
+.bag-fit-actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere}

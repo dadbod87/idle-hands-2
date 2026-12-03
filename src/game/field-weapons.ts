@@ -13,7 +13,11 @@ export type FieldWeapon=typeof FIELD_WEAPON_IDS[number];
 export function isFieldWeapon(value:unknown):value is FieldWeapon{
  return FIELD_WEAPON_IDS.some(weapon=>weapon===value);
 }
-export const twoHandedWeapon=(weapon:FieldWeapon|null)=>weapon==='bow'||weapon==='staff'||weapon==='maul';
+export const TWO_HAND_FITS={'fit-bow':'bow','fit-staff':'staff','fit-maul':'maul'} as const;
+export type TwoHandFit=keyof typeof TWO_HAND_FITS;
+export type TwoHandWeapon=typeof TWO_HAND_FITS[TwoHandFit];
+export const twoHandedWeapon=(weapon:FieldWeapon|null):weapon is TwoHandWeapon=>weapon==='bow'||weapon==='staff'||weapon==='maul';
+export const isTwoHandFit=(action:unknown):action is TwoHandFit=>typeof action==='string'&&Object.hasOwn(TWO_HAND_FITS,action);
 export type FieldItemState='unissued'|'packed'|'equipped';
 export const BOW_DRAW_SECONDS=.38;
 export const BOW_STILL_RADIUS=.18;

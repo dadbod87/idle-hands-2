@@ -921,7 +921,7 @@ test('Buckler and maul are paid once and retain both held and packed items after
   const field=async(action:SharedFieldInput)=>{
    const response=await fetch(base+'/api/town/field',{method:'POST',headers:{'X-IH2-Schema':TOWN_SCHEMA,
     Origin:base,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(action)});
-   assert.equal(response.status,200);
+   assert.ok(response.status===200||response.status===409);
    return response.json();
   };
   const request=(revision:number,action:Extract<SharedFieldInput,{kind:'station'}>['action'])=>
@@ -939,19 +939,23 @@ test('Buckler and maul are paid once and retain both held and packed items after
   const worn=await field(request(3,'equip-buckler'));
   assert.equal(worn.view.state.buckler.phase,'equipped');
   assert.equal((await field(request(4,'equip-bow'))).ok,false);
-  assert.equal((await field(request(4,'pack-buckler'))).ok,true);
-  assert.equal((await field(request(5,'equip-bow'))).ok,true);
-  assert.equal((await field(request(6,'equip-buckler'))).ok,false);
-  const maul=request(6,'start-maul');
+  const fit={...request(4,'fit-bow'),expectedPlayerId:id};
+  assert.match((await field({...fit,expectedPlayerId:'wrong-resident'})).message,/active resident/);
+  const confirmed=await field(fit);
+  assert.equal(confirmed.view.state.bow,'equipped');
+  assert.equal(confirmed.view.state.buckler.phase,'packed');
+  assert.equal((await field(fit)).replayed,true);
+  assert.equal((await field(request(5,'equip-buckler'))).ok,false);
+  const maul=request(5,'start-maul');
   assert.equal((await field(maul)).ok,true);
   assert.equal((await field(maul)).replayed,true);
   assert.deepEqual((await store.snapshot(id)).workshop.inventory,
    {scrap:6-BUCKLER_COST.scrap-MAUL_COST.scrap,timber:0,supplies:4-BUCKLER_COST.supplies-MAUL_COST.supplies});
-  assert.equal((await field(request(7,'collect-maul'))).ok,false);
+  assert.equal((await field(request(6,'collect-maul'))).ok,false);
   now+=MAUL_ORDER_MS;
-  assert.equal((await field(request(7,'collect-maul'))).view.state.maul,'packed');
-  assert.equal((await field(request(8,'equip-maul'))).view.state.maul,'equipped');
-  assert.equal((await field(request(9,'equip-buckler'))).ok,false);
+  assert.equal((await field(request(6,'collect-maul'))).view.state.maul,'packed');
+  assert.equal((await field(request(7,'equip-maul'))).view.state.maul,'equipped');
+  assert.equal((await field(request(8,'equip-buckler'))).ok,false);
   const {FieldStore}=await import('../server/field-store.ts');
   const stored=(await new FieldStore(pool).read(id)).state;
   assert.equal(stored.bow,'packed');

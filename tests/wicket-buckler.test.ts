@@ -27,8 +27,7 @@ test('the forge delivers one shield and the offhand preserves both weapons when 
  assert.equal(state.rod,'equipped');
  assert.equal(state.buckler?.phase,'equipped');
  use('equip-bow','elsewhere',now+BUCKLER_ORDER_MS,false);
- use('pack-buckler','elsewhere',now+BUCKLER_ORDER_MS);
- use('equip-bow','elsewhere',now+BUCKLER_ORDER_MS);
+ use('fit-bow','elsewhere',now+BUCKLER_ORDER_MS);
  use('equip-buckler','elsewhere',now+BUCKLER_ORDER_MS,false);
  assert.equal(state.rod,'packed');
  assert.equal(state.bow,'equipped');

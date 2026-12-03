@@ -11,7 +11,7 @@ import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type FieldArmor,type VestFinish} from '../game/field-appearance.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
-import {twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
+import {isTwoHandFit,twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
  fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
  type PumpworksAction,type PumpworksPlace,
@@ -199,7 +199,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const view=remote.view();
    if(!view||!remote.ready()||token()!==expected)return 'Check the confirmed field record and try again.';
    return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action,
-    ...(action==='wake'?{expectedPlayerId:view.playerId}:{})},present);
+    ...(action==='wake'||isTwoHandFit(action)?{expectedPlayerId:view.playerId}:{})},present);
   }
   record=readPumpworks(storage);
   if(!record.ok){host.feedback(record.message);return record.message;}
@@ -797,6 +797,37 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    control.className='bag-equip-action';
    control.dataset.bagEquipToggle='';
    card.append(artwork,title,detail,control,status,conditionDetail,...(item==='vest'?[]:[skill]));
+   const twoHand=remote&&(item==='bow'||item==='staff'||item==='maul')?item:null;
+   let reviewedFit:{revision:string;owner:string}|null=null;
+   const review=twoHand?document.createElement('div'):null;
+   const confirm=twoHand?button('Equip and pack buckler',()=>void applyFit()):null;
+   const cancel=twoHand?button('Keep current gear',closeFit):null;
+   if(review&&confirm&&cancel){
+    review.className='bag-fit-review';review.hidden=true;
+    const explanation=paragraph('Equip '+profile.name+'. The Wicket Buckler goes into Bag.');
+    const group=document.createElement('div');group.className='bag-fit-actions';group.append(confirm,cancel);
+    review.append(explanation,group);control.after(review);
+   }
+   function closeFit(){
+    if(review)review.hidden=true;
+    reviewedFit=null;
+    control.focus();
+   }
+   async function applyFit(){
+    if(!twoHand||!confirm||confirm.disabled||!reviewedFit)return;
+    const {revision,owner}=reviewedFit;
+    const present=()=>card.isConnected&&!!review&&!review.hidden&&remote?.view()?.playerId===owner;
+    if(!present()){closeFit();return;}
+    confirm.disabled=true;
+    if(cancel)cancel.disabled=true;
+    const message=await change(`fit-${twoHand}`,'elsewhere',present,revision);
+    if(!card.isConnected)return;
+    shownRaw=token();
+    for(const repaint of repaints)repaint(repaint===paint?message:'');
+    if(reviewedFit&&token()!==revision)closeFit();
+    else confirm.disabled=false;
+    if(cancel)cancel.disabled=false;
+   }
    if(serviceButton)conditionDetail.after(serviceButton);
    let shownPractice='';
    const paintPractice=()=>{
@@ -878,11 +909,17 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      }
     }
     paintPractice();
-    control.textContent=(worn?'Pack ':'Equip ')+name;
-    const needsFreeHands=(item==='bow'||item==='staff'||item==='maul')&&!worn&&live.buckler?.phase==='equipped';
-    if(needsFreeHands)detail.textContent+=' Pack the Wicket Buckler first.';
-    control.disabled=busy||!!live.fight||live.recovering||needsFreeHands;
-    status.textContent=message;
+    const needsFreeHands=!!twoHand&&!worn&&live.buckler?.phase==='equipped';
+    control.textContent=needsFreeHands?'Review two-hand fit':(worn?'Pack ':'Equip ')+name;
+    if(needsFreeHands)detail.textContent+=' Equipping it puts the buckler away.';
+    control.disabled=busy||!!live.fight||live.recovering||!!remote?.downstairs();
+    if(message||!reviewedFit)status.textContent=message;
+    if(review&&!review.hidden&&(!needsFreeHands||reviewedFit?.revision!==token()||reviewedFit?.owner!==remote?.view()?.playerId)){
+     const focused=review.contains(document.activeElement);
+     review.hidden=true;reviewedFit=null;
+     if(!message)status.textContent='Your held items changed. Review the fit again.';
+     if(focused&&!control.disabled)control.focus();
+    }
    };
    receiptUpdates.push(()=>paint(status.textContent??''));
    repaints.push(paint);
@@ -890,6 +927,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    control.onclick=async()=>{
     const live=current();
     if(busy||!live)return;
+    if(review&&confirm&&twoHand&&live.buckler?.phase==='equipped'&&!equipped(live)){
+     const revision=token(),owner=remote?.view()?.playerId;
+     if(!revision||!owner)return;
+     reviewedFit={revision,owner};review.hidden=false;confirm.disabled=false;
+     confirm.focus();
+     return;
+    }
     control.disabled=true;
     const action=equipped(live)?profile.pack:profile.equip;
     const message=await change(action,'elsewhere',()=>card.isConnected,shownRaw);

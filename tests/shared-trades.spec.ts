@@ -394,15 +394,19 @@ test('The buckler shows in the offhand on a phone and only observers nearby see 
   await expect(outfit).toContainText('Wicket Buckler');
   await peer.screenshot({path:info.outputPath('desktop-wicket-buckler-outfit.png')});
   await inspectBagItem(owner,'Field bow',true);
-  await expect(own('Equip field bow')).toBeDisabled();
-  await expect(owner.locator('[data-pump-bag=bow]')).toContainText('Pack the Wicket Buckler first');
-  await inspectBagItem(owner,'Wicket Buckler',true);
-  await own('Pack Wicket Buckler').tap();
+  await own('Review two-hand fit').tap();
+  await expect(owner.locator('.bag-fit-review:visible')).toContainText('The Wicket Buckler goes into Bag');
+  await own('Keep current gear').tap();
+  await expect(owner.locator('[data-bag-gear-slot=offhand]')).toContainText('Wicket Buckler');
+  await expect.poll(()=>bucklers(peer)).toMatchObject({peers:['buckler-reed']});
+  await own('Review two-hand fit').tap();
+  await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await own('Equip and pack buckler').scrollIntoViewIfNeeded();
+  await expect(own('Equip and pack buckler')).toBeInViewport({ratio:1});
+  await owner.screenshot({path:info.outputPath('phone-two-hand-confirmation.png')});
+  await own('Equip and pack buckler').tap();
   await expect.poll(()=>bucklers(peer)).toMatchObject({peers:[]});
   await expect(outfit).not.toContainText('Wicket Buckler');
-  await inspectBagItem(owner,'Field bow',true);
-  await expect(own('Equip field bow')).toBeEnabled();
-  await own('Equip field bow').tap();
   await expect(owner.locator('[data-bag-gear-slot=weapon]')).toContainText('Field bow');
   await expect(owner.locator('[data-bag-gear-slot=offhand]')).toContainText('Empty');
  }finally{await Promise.all([phone.close(),desktop.close()]);}

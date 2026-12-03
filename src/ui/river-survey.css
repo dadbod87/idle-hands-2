@@ -51,7 +51,12 @@
  background: #f4e7c9;
  border: 1px solid #baaa89;
  border-radius: 4px;
- overflow-wrap: anywhere;
+ flex-wrap: wrap;
+ overflow-wrap: normal;
+}
+.river-survey-notebook li > :last-child {
+ flex: 1 1 8rem;
+ min-width: 0;
 }
 .river-survey-notebook img {
  flex: none;
@@ -121,4 +126,10 @@
 @media (max-width: 430px), (max-height: 480px) {
  #panel:has([data-field-print-preview]) .dialog-head { padding: 8px 12px; }
  #panel:has([data-field-print-preview]) h2 { font-size: 1.05rem; }
+}
+
+@media (max-width: 380px) {
+ #panel:has(.river-survey) .dialog-head { padding: 8px 10px; }
+ #panel:has(.river-survey) .dialog-head > div:first-child { overflow-wrap: normal; }
+ #panel:has(.river-survey) .dialog-head h2 { font-size: 1rem; }
 }

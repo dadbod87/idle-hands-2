@@ -169,6 +169,7 @@ test('River Reed Runner requires the complete survey and is a single placeable i
   assert.equal(visited.riverSurvey,undefined);
   assert.equal((await store.snapshot(owner)).workshop.owned[RIVER_RUNNER_ID],1);
  }finally{
+  await pool.query('delete from ih2.plots where owner_id=$1',[owner]);
   await pool.query('delete from ih2.players where id=any($1)',[[owner,guest]]);
   await pool.end();
  }

@@ -821,6 +821,19 @@ test('Completed Riverwalk opens a River Reed Runner that can be crafted and plac
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
   await pattern.scrollIntoViewIfNeeded();
   await expect(pattern).toBeInViewport({ratio:1});
+  for(const title of [page.locator('#panel-title'),page.locator('[data-river-find=reeds] strong')]){
+   await expect(title).toBeAttached();
+   const fullWords=await title.evaluate(element=>{
+    const node=element.firstChild!;
+    return [...node.textContent!.matchAll(/\S+/g)].every(word=>{
+     const range=document.createRange();
+     range.setStart(node,word.index!);
+     range.setEnd(node,word.index!+word[0].length);
+     return range.getClientRects().length===1;
+    });
+   });
+   expect(fullWords).toBe(true);
+  }
   await page.screenshot({path:info.outputPath('phone-river-runner-pattern.png')});
   await pattern.tap();
   await expect(page.getByRole('dialog',{name:'Your work bench'})).toBeVisible({timeout:45_000});

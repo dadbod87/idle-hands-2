@@ -1,6 +1,6 @@
 import {addressForPlot,HOME_SITE_PREFIX} from '../src/game/neighborhood.ts';
 import {revealPlace} from './helpers/places.ts';
-import {HOME_GUESTBOOK_STOP,HOME_NOTE_STAMPS} from '../src/game/home-guestbook.ts';
+import {HOME_GUESTBOOK_PROP,HOME_GUESTBOOK_STOP,HOME_NOTE_STAMPS} from '../src/game/home-guestbook.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {WINDOWSILL_STOP} from '../src/game/home-windowsill.ts';
 import { expect, test, type Page } from '@playwright/test';
@@ -457,7 +457,7 @@ test('an expanded home can share two distinct keepsakes and move the original on
   await owner.screenshot({path:output+'/desktop-displays.png'});
   const frame=HOME_DISPLAY_FRAMES.workroom;
   const hit=await guest.evaluate(point=>(window as any).__pilot.screenPoint(point.x,point.y),{x:frame.x/TILE-.5,y:frame.y/TILE-.5});
-  await guest.locator('canvas').tap({position:hit});
+  await guest.locator('canvas').tap({position:hit,timeout:5000});
   await expect(guest.locator('[data-reading-display=workroom]')).toContainText(hanging.story);
   await guest.screenshot({path:output+'/phone-reading.png'});
   await close(guest);
@@ -565,10 +565,10 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
    await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe(HOME_GUESTBOOK_STOP.id);
   }
   await action(owner,'Open guestbook').press('Enter');
-  const point=HOME_GUESTBOOK_STOP.point;
+  const point=HOME_GUESTBOOK_PROP;
   const hit=await guest.evaluate(({x,y})=>(window as any).__pilot.screenPoint(x,y),{x:point.x,y:point.y-.45});
   await guest.screenshot({path:info.outputPath('phone-guestbook-in-room.png')});
-  await guest.locator('canvas').tap({position:hit});
+  await guest.locator('canvas').tap({position:hit,timeout:5000});
   await expect(guest.locator('.home-guestbook')).toContainText('The guestbook is closed.');
   await expect(action(guest,'Sign guestbook')).toHaveCount(0);
   await action(guest,'Close panel').tap();
@@ -576,6 +576,8 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   await expect(toggle).toBeVisible();
   await toggle.press('Enter');
   await expect(action(owner,'Close guestbook to visitors')).toBeFocused();
+  await expect.poll(()=>guest.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook?.open)).toBe(true);
+  await expect(guest.locator('dialog[open]')).toHaveCount(0);
   await guest.locator('canvas').tap({position:hit});
   const chooser=guest.getByRole('combobox',{name:'Choose a note'});
   const sign=action(guest,'Sign guestbook');

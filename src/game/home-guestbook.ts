@@ -1,11 +1,12 @@
 import {z} from 'zod';
 import type {Stop} from './world.ts';
 
+export const HOME_GUESTBOOK_PROP={x:4.85,y:12.6};
 export const HOME_GUESTBOOK_STOP:Stop={
  id:'home-guestbook',
  name:'Guestbook',
  point:{x:6,y:12.6},
- doorArea:[5.55,12,1.9,1.25],
+ doorArea:[4.1,11.55,1.5,1.85],
  text:'Leave a note if your host has opened the guestbook.',
 };
 

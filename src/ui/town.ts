@@ -448,6 +448,7 @@ export class TownUI {
   if(button)button.hidden=true;
  }
  private refreshGuestbook(snapshot:TownSnapshot){
+  if(!this.host.body.closest('dialog')?.open)return;
   if(this.panel==='guestbook'&&this.client.retryAvailable){
    const plotId=this.host.body.querySelector<HTMLElement>('[data-book-plot]')?.dataset.bookPlot;
    const book=snapshot.homeGuestbook,owner=snapshot.plots.find(item=>item.id===plotId)?.ownerId===snapshot.playerId;

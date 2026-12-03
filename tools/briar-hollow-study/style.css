@@ -65,7 +65,7 @@ button:disabled {opacity:.52;cursor:default;}
  .controls {display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));}
  button {padding:3px 4px;font-size:.83rem;}
  .study-brand {display:none;}
- figcaption {top:auto;bottom:5px;right:6px;max-width:calc(100% - 12px);}
+ figcaption {display:none;}
  .study-help {display:none;}
 }
 @media(max-height:470px) {

@@ -60,7 +60,8 @@ test('ordinary newcomer can compare prices, use keyboard free exit and cannot sp
 });
 
 test('native shared housing a First Pressing trellis goes from bench to a visible yard',async({page,request})=>{
- test.setTimeout(process.env.CI?180000:100000);
+ test.setTimeout(process.env.CI?180000:120000);
+ mkdirSync(out,{recursive:true});
  await page.setViewportSize({width:360,height:680});
  await ready(page,'Linn');
  const openBench=async()=>{
@@ -72,11 +73,32 @@ test('native shared housing a First Pressing trellis goes from bench to a visibl
  const recipe=page.locator('[data-recipe-card="orchard-trellis"]');
  await expect(recipe).toContainText('Cost: 2 pine bundles · 1 cut marigold');
  await expect(recipe).toContainText('1 real hour');
- await recipe.getByRole('button',{name:'Make Mabel’s Orchard Trellis',exact:true}).click();
+ const make=recipe.getByRole('button',{name:'Make Mabel’s Orchard Trellis',exact:true});
+ const beforeRoute=(await state(page)).workshop;
+ const commands:string[]=[];
+ page.on('request',request=>{
+  if(request.method()==='POST'&&request.url().endsWith('/api/town/command'))commands.push(request.postDataJSON().kind);
+ });
+ await expect(make).toBeDisabled();
+ await expect(recipe).toContainText('Need 1 cut marigold');
+ const find=recipe.getByRole('button',{name:'Walk to the marigold beds',exact:true});
+ await find.focus();
+ await page.screenshot({path:out+'/orchard-trellis-phone-material-route.png'});
+ await find.press('Enter');
+ await expect(page.locator('#panel-title')).toHaveText('Your rented allotment',{timeout:35_000});
+ expect((await state(page)).workshop.revision).toBe(beforeRoute.revision);
+ expect(commands).toEqual([]);
+ await page.locator('[data-garden-action=harvest]').click();
+ await expect.poll(async()=>(await state(page)).workshop.garden.produce.marigold).toBe(1);
+ await page.getByRole('button',{name:'Return to your trellis recipe',exact:true}).click();
+ await expect(recipe.getByRole('heading')).toBeFocused({timeout:35_000});
+ await expect(make).toBeEnabled();
+ expect(commands).toEqual(['garden']);
+ await make.click();
  await expect.poll(async()=>(await state(page)).workshop.job?.recipe).toBe('orchard-trellis');
  const paid=(await state(page)).workshop;
  expect(paid.carpentry.pine.carried).toBe(1);
- expect(paid.garden.produce.marigold).toBe(1);
+ expect(paid.garden.produce.marigold).toBe(0);
  await expect(page.locator('[data-claim]')).toBeDisabled();
  await request.post('http://127.0.0.1:4232/advance-six-hours');
  await page.reload();

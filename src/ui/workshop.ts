@@ -14,7 +14,7 @@ import {APPLE_CAP,ORCHARD_BRANCHES,SNACK_CAP,type BranchId,type OrchardPantry} f
 import { rewardCue, type WorldCue } from '../audio/world-sounds.ts';
 import {CafeWriterCandidate,type WriterOutcome} from '../persistence/cafe-writer-candidate.ts';
 import {collectionGrant,type CollectionGrant} from '../game/collection-receipt.ts';
-import {recipeView,benchWork,craftDuration} from '../game/crafting-view.ts';
+import {recipeView,benchWork,craftDuration,TRELLIS_MATERIAL_ROUTES,type TrellisMaterialRoute} from '../game/crafting-view.ts';
 import {BagView} from './bag.ts';
 import {ActivityNotebook} from './activity-notebook.ts';
 import {activityNotes} from '../game/activity-notebook.ts';
@@ -35,7 +35,7 @@ type RemoteOutcome={state:WorkshopState;message:string;ok?:boolean;command?:Reco
 export type RemoteWorkshopAdapter={hasSnapshot?:()=>boolean;ownsFirstPressing?:()=>boolean;ownsRiverRunnerPattern?:()=>boolean;busy?:()=>boolean;allocatedElsewhere?:(prop:string)=>number;initial?:WorkshopState;load:()=>Promise<WorkshopState>;command:(command:Record<string,unknown>,present?:()=>boolean)=>Promise<RemoteOutcome>;retry:(present?:()=>boolean)=>Promise<RemoteOutcome>;canRetry:()=>boolean;now:()=>number;subscribe:(listener:(state:WorkshopState)=>void)=>()=>void};
 type StarterDestination=typeof RESOURCE_IDS[number]|'bench';
 type WorkshopTrip={text:string;label:string;walk:()=>void};
-type MaterialRoute={depot:(resource:typeof RESOURCE_IDS[number],arrive:VoidFunction)=>void;bench:VoidFunction};
+type MaterialRoute={depot:(resource:typeof RESOURCE_IDS[number],arrive:VoidFunction)=>void;bench:VoidFunction;trellis?:(target:TrellisMaterialRoute)=>void};
 type PanelHost={benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction};materialRoute?:MaterialRoute;supplyFavors?:()=>VoidFunction|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>VoidFunction|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
 export type WorkshopCommandResult={ok:boolean;message:string;state:WorkshopState;retry:boolean};
 export class WorkshopUI {
@@ -240,7 +240,7 @@ export class WorkshopUI {
   b.append(this.p('Each depot holds at most 6. One unit returns every 4 real hours, for up to 24 real hours per absence. Bag capacity: 60 materials. Returning often does not speed it up.','disclosure'),this.disclosure());this.updateClocks();queueMicrotask(()=>{if(this.collectionCurrent(view,owner,rig))view.focus();});
  };this.begin(names[resource]+' depot',render);}
 
- showBench(){const render=()=>{
+ showBench(focusRecipe?:RecipeId){const render=()=>{
   const b=this.host.body;b.replaceChildren();b.classList.add('bench-panel');
   const access=this.remote?this.host.benchAccess:undefined;
   if(access&&!access.at()){
@@ -276,6 +276,7 @@ export class WorkshopUI {
     const depot=this.button('',()=>{
      const resource=recipeView(this.state,id).depot;
      if(resource)route.depot(resource,()=>this.showResource(resource,route.bench));
+     else{const target=recipeView(this.state,id).trellisRoute;if(target)route.trellis?.(target);}
     },'destination recipe-depot');
     depot.dataset.recipeDepot=id;depot.hidden=true;depot.setAttribute('aria-describedby',reason.id);section.append(depot);
    }
@@ -286,7 +287,13 @@ export class WorkshopUI {
   if(this.host.commission)activities.append(this.button('Pip’s post · route & letterbox',()=>this.host.commission!(),'destination'));
   activities.append(this.button('While work runs · town sketchbook',()=>this.showSketchbook(),'destination'));if(this.host.carpentry)activities.append(this.button('Pine workshop · tools, easels & hampers',()=>this.host.carpentry!()));if(this.host.garden)activities.append(this.button('While work runs · your allotment',()=>this.host.garden?.(),'destination'));b.append(activities);
   const rules=document.createElement('details'),rulesTitle=document.createElement('summary');rules.className='bench-rules';rulesTitle.textContent='How crafting works';rules.append(rulesTitle,this.p('Materials are spent when a job starts. Time is real, even while you are away. Finished work waits for you to collect it into your bag. Jobs never repeat automatically. Your first planter takes five seconds; later ones take eight hours.'),this.p('This bench is extremely optimistic.'));b.append(rules);this.notice();b.append(this.disclosure());this.updateClocks();
- };this.begin('Your work bench',render);}
+ };this.begin('Your work bench',render);
+ if(focusRecipe){
+  const card=this.host.body.querySelector<HTMLElement>('[data-recipe-card="'+focusRecipe+'"]');
+  const heading=card?.querySelector<HTMLElement>('h4');
+  if(heading){heading.tabIndex=-1;heading.focus();heading.scrollIntoView({block:'nearest'});}
+ }
+ }
  private switchPersonalTool(open:()=>void){
   open();
   this.host.body.closest('dialog')?.querySelector<HTMLButtonElement>('[aria-label="Close panel"]')?.focus({preventScroll:true});
@@ -808,12 +815,11 @@ export class WorkshopUI {
     (id==='planter'&&!this.state.stats.plantersCrafted?' · first planter':''));
    const depot=section?.querySelector<HTMLButtonElement>('[data-recipe-depot]');
    if(depot){
-    if(depot.hidden===!!view.depot)depot.hidden=!view.depot;
+    const label=view.depot?'Find '+names[view.depot].toLowerCase()+' depot':
+     view.trellisRoute&&this.host.materialRoute?.trellis?TRELLIS_MATERIAL_ROUTES[view.trellisRoute]:'';
+    if(depot.hidden===!!label)depot.hidden=!label;
     if(depot.disabled!==pending)depot.disabled=pending;
-    if(view.depot){
-     const label='Find '+names[view.depot].toLowerCase()+' depot';
-     if(depot.textContent!==label)depot.textContent=label;
-    }
+    if(label&&depot.textContent!==label)depot.textContent=label;
    }
   }
   const job=b.querySelector('[data-job]');

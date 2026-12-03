@@ -22,3 +22,22 @@ test('a recipe points to an available missing material without changing the ledg
  empty.inventory={scrap:0,timber:1,supplies:59};
  assert.equal(recipeView(empty,'planter').depot,undefined);
 });
+
+test('a trellis offers the next material route without consuming or promising ingredients',()=>{
+ const state=createWorkshop(1);
+ const read=()=>recipeView(state,'orchard-trellis');
+ const empty=structuredClone(state);
+ assert.equal(read().trellisRoute,'nella');
+ assert.deepEqual(read().missing,['2 pine bundles','1 cut marigold']);
+ assert.deepEqual(state,empty);
+ state.carpentry.saw.owned=true;
+ assert.equal(read().trellisRoute,'saw');
+ state.carpentry.saw.equipped=true;
+ assert.equal(read().trellisRoute,'pine');
+ state.carpentry.pine.carried=2;
+ assert.equal(read().trellisRoute,'marigold');
+ state.garden.produce.marigold=1;
+ assert.equal(read().trellisRoute,undefined);
+ assert.equal(read().reason,null);
+ assert.equal(read().depot,undefined);
+});

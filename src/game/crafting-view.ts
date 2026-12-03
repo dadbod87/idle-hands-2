@@ -3,11 +3,13 @@ type WorkshopState=LegacyWorkshopState|CurrentWorkshopState;
 /** Read-only crafting presentation. Commands, ownership and clocks remain authoritative. */
 import{RESOURCE_IDS,ITEM_LIMIT,STORAGE_LIMIT,recipeDuration,type ResourceId,type WorkshopState as LegacyWorkshopState}from'./workshop.ts';
 import{RECIPES,type RecipeId}from'./live-workshop.ts';
-import {isBenchFurnishing,TRELLIS_ID,missingTrellisMaterials,furnishingRecipeLock} from './bench-furnishings.ts';
+import {isBenchFurnishing,TRELLIS_ID,TRELLIS_RECIPE,missingTrellisMaterials,furnishingRecipeLock} from './bench-furnishings.ts';
 
 const outputCount=(state:WorkshopState,id:RecipeId)=>id==='bridge-kit'?state.bridgeKits:isBenchFurnishing(id)?(state.version===3?state.owned[id]??0:0):state.owned.planter;
 const outputPocket=(id:RecipeId)=>id==='bridge-kit'?'Materials':'Furniture';
-export type RecipeView={id:RecipeId;name:string;quantity:1;pocket:'Furniture'|'Materials';durationMs:number;cost:typeof RECIPES[RecipeId]['cost'];missing:string[];reason:string|null;depot?:ResourceId};
+export const TRELLIS_MATERIAL_ROUTES={nella:'Visit Nella for a saw',saw:'Visit Nella to equip your saw',pine:'Find fallen pine',marigold:'Walk to the marigold beds'} as const;
+export type TrellisMaterialRoute=keyof typeof TRELLIS_MATERIAL_ROUTES;
+export type RecipeView={id:RecipeId;name:string;quantity:1;pocket:'Furniture'|'Materials';durationMs:number;cost:typeof RECIPES[RecipeId]['cost'];missing:string[];reason:string|null;depot?:ResourceId;trellisRoute?:TrellisMaterialRoute};
 export function recipeView(state:WorkshopState,id:RecipeId):RecipeView{
  const r=RECIPES[id],missing=id===TRELLIS_ID?missingTrellisMaterials(state):RESOURCE_IDS.flatMap(key=>state.inventory[key]<r.cost[key]?[`${r.cost[key]-state.inventory[key]} ${key}`]:[]),full=outputCount(state,id)>=ITEM_LIMIT;
  const lock=id==='bridge-kit'&&!state.stats.planterPlacedAfterCraft
@@ -22,7 +24,13 @@ export function recipeView(state:WorkshopState,id:RecipeId):RecipeView{
  const depot=id!==TRELLIS_ID&&!lock&&!full&&missing.length&&
   RESOURCE_IDS.reduce((total,key)=>total+state.inventory[key],0)<STORAGE_LIMIT
   ?RESOURCE_IDS.find(key=>state.inventory[key]<r.cost[key]&&state.nodes[key].stock>0):undefined;
- return{id,name:r.name,quantity:1,pocket:outputPocket(id),durationMs:isBenchFurnishing(id)?r.durationMs:recipeDuration(state,id),cost:r.cost,missing,reason,depot};
+ let trellisRoute:TrellisMaterialRoute|undefined;
+ if(id===TRELLIS_ID&&!full&&missing.length){
+  if(state.carpentry.pine.carried>=TRELLIS_RECIPE.materials.pine)trellisRoute='marigold';
+  else if(!state.carpentry.saw.owned)trellisRoute='nella';
+  else trellisRoute=state.carpentry.saw.equipped?'pine':'saw';
+ }
+ return{id,name:r.name,quantity:1,pocket:outputPocket(id),durationMs:isBenchFurnishing(id)?r.durationMs:recipeDuration(state,id),cost:r.cost,missing,reason,depot,trellisRoute};
 }
 export function benchWork(state:WorkshopState,now:number){
  const job=state.job;if(!job)return{phase:'idle' as const,title:'Bench is free',detail:'Choose a recipe below.',readyAt:null,canClaim:false};

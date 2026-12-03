@@ -915,3 +915,94 @@ test('home views load only placed furniture and discard a late result at its old
   await Promise.all([desktop.close(),mobile.close()]);
  }
 });
+
+test('a returning connection retries only current home art and stops after one recovery',async({browser},info)=>{
+ const game=process.env.IH2_GALLERY_TEST_GAME_URL??'http://127.0.0.1:4208';
+ if(!['http://127.0.0.1:4208','http://127.0.0.1:4270'].includes(game))throw Error('Use a disposable home-art fixture.');
+ const wide=await browser.newContext({viewport:{width:1440,height:900}});
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const [owner,guest]=await Promise.all([wide.newPage(),phone.newPage()]);
+ const stoolArt='/art/homes/home-stool-world.svg';
+ const printArt=NATURALIST_KEEPSAKE.art;
+ const seen={stool:0,print:0};
+ const guestCommands:string[]=[];
+ const errors:string[]=[];
+ let recovered=false;
+ for(const page of [owner,guest])page.on('pageerror',error=>errors.push(error.message));
+ guest.on('request',request=>{
+  if(new URL(request.url()).pathname==='/api/town/command')guestCommands.push(request.method());
+ });
+ await guest.route('**'+stoolArt,async route=>{
+  seen.stool++;
+  if(recovered)await route.continue();
+  else await route.fulfill({status:503,body:'Disposable artwork outage.'});
+ });
+ await guest.route('**'+printArt,async route=>{
+  seen.print++;
+  await route.fulfill({status:503,body:'Disposable artwork outage.'});
+ });
+ const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+ const room=(page:Page)=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home);
+ const visitorStool=async()=>(await room(guest)).furniture.filter((item:{texture:string})=>item.texture==='home-stool-world');
+ const ownerStool=async()=>(await room(owner)).furniture.find((item:{texture:string})=>item.texture==='home-stool-world');
+ const ownerPlot=()=>owner.evaluate(()=>(window as any).__pilot.town().plot);
+ const reconnect=()=>guest.evaluate(()=>window.dispatchEvent(new Event('online')));
+ const join=async (page:Page,name:string)=>{
+  await page.goto(game+'/?town=1&sky-study=1&phase=day');
+  await button(page,name).click();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready&&(window as any).__pilot?.metrics().visual.home.room)).toBe('home-expanded');
+ };
+ try{
+  await join(owner,'Frame');
+  await join(guest,'Visitor');
+  await button(owner,'Bag').click();
+  await button(owner,'Inspect or arrange a house').click();
+  await owner.getByRole('combobox',{name:'Owned furniture for plot'}).selectOption('stool');
+  const nook=owner.getByRole('combobox',{name:'Plot furniture position'});
+  await nook.selectOption('north-east');
+  const stoolFailure=guest.waitForResponse(response=>new URL(response.url()).pathname===stoolArt);
+  await button(owner,'Place owned furniture here').click();
+  expect((await stoolFailure).status()).toBe(503);
+  await expect.poll(()=>ownerStool()).toBeDefined();
+  const first=await ownerStool();
+  await nook.selectOption('workroom-north');
+  await button(owner,'Place owned furniture here').click();
+  await expect.poll(async()=>(await ownerStool())?.x).not.toBe(first.x);
+  const current=await ownerStool();
+  const layoutBefore=await ownerPlot();
+  expect(await visitorStool()).toEqual([]);
+
+  const gallery=owner.locator('.home-keepsake');
+  if(await gallery.getAttribute('open')===null)await gallery.locator('summary').click();
+  await owner.getByRole('combobox',{name:'Display location'}).selectOption('workroom');
+  await button(owner,'Preview a keepsake').or(button(owner,'Preview your certificate')).click();
+  const choice=owner.getByRole('combobox',{name:'Choose a keepsake'});
+  if(await choice.isVisible())await choice.selectOption('naturalist');
+  const printFailure=guest.waitForResponse(response=>new URL(response.url()).pathname===printArt);
+  await button(owner,'Display for visitors').click();
+  expect((await printFailure).status()).toBe(503);
+  await expect.poll(async()=>(await room(owner)).workroomKeepsakeTexture).toBe('home-naturalist');
+  const beforeRecovery=await ownerPlot();
+  await button(owner,'Close panel').click();
+  expect(seen).toEqual({stool:1,print:1});
+  expect((await room(guest)).workroomKeepsakeTexture).toBeNull();
+
+  recovered=true;
+  const remainingFailure=guest.waitForResponse(response=>new URL(response.url()).pathname===printArt);
+  await reconnect();
+  expect((await remainingFailure).status()).toBe(503);
+  await expect.poll(visitorStool).toEqual([current]);
+  await reconnect();
+  await reconnect();
+  // Give a duplicate browser notification enough time to produce an observable request.
+  await guest.waitForTimeout(300);
+  expect(seen).toEqual({stool:2,print:2});
+  expect((await room(guest)).workroomKeepsakeTexture).toBeNull();
+  expect((await ownerPlot()).workroomPlacements).toEqual(layoutBefore.workroomPlacements);
+  expect(await ownerPlot()).toEqual(beforeRecovery);
+  expect(guestCommands).toEqual([]);
+  expect(errors).toEqual([]);
+  await owner.screenshot({path:info.outputPath('desktop-owner-confirmed-display.png')});
+  await guest.screenshot({path:info.outputPath('phone-visitor-after-art-recovery.png')});
+ }finally{await Promise.all([wide.close(),phone.close()]);}
+});

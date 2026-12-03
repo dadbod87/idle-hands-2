@@ -157,6 +157,27 @@ export class WorldScene extends Phaser.Scene {
   private homeKeepsake: HomeKeepsake|null=null;
   private workroomKeepsake: HomeKeepsake|null=null;
   private requestedHomeArt=new Set<string>();
+  private failedHomeArt=new Set<string>();
+  private retriedHomeArt=new Set<string>();
+  private recordHomeAssetFailure=(file:Phaser.Loader.File)=>{
+    const {key}=file;
+    if(!this.retriedHomeArt.has(key)&&(this.requestedHomeArt.has(key)||this.requestedHomeFurniture.has(key))){
+      this.failedHomeArt.add(key);
+    }
+  };
+  private retryHomeArt=()=>{
+    if(!this.failedHomeArt.size||document.hidden||!navigator.onLine||this.needsRoomReload())return;
+    // A recovery affordance only. Ordinary rendering never retries a failed file.
+    for(const key of this.failedHomeArt){
+      this.retriedHomeArt.add(key);
+      this.requestedHomeArt.delete(key);
+      this.requestedHomeFurniture.delete(key);
+    }
+    this.failedHomeArt.clear();
+    this.paintHomeKeepsake();
+    this.refreshDecorations();
+    this.onHomeArtReady?.();
+  };
   onHomeArtReady?:()=>void;
   setHomeKeepsake(keepsake:HomeKeepsake|null,workroom:HomeKeepsake|null=null){
     if(keepsake===this.homeKeepsake&&workroom===this.workroomKeepsake)return false;
@@ -184,7 +205,6 @@ export class WorldScene extends Phaser.Scene {
         view.art.setTexture(key).setDisplaySize(width-8,height-8);
       }else if(!this.requestedHomeArt.has(key)){
         // Leave the old picture hidden while the confirmed one is in flight.
-        // A failed file will be attempted again on a future room visit.
         this.requestedHomeArt.add(key);
         this.load.svg(key,HOME_KEEPSAKES[item].art);
         queued=true;
@@ -1260,6 +1280,12 @@ export class WorldScene extends Phaser.Scene {
     }
     this.loadingInteriorKey=isHome?this.interiorKey():'';
     if(isHome){
+      this.load.on('loaderror',this.recordHomeAssetFailure);
+      this.events.once('shutdown',()=>{
+        this.load.off('loaderror',this.recordHomeAssetFailure);
+        this.failedHomeArt.clear();
+        this.retriedHomeArt.clear();
+      });
       const fallback=homeInterior(room==='home-expanded'?2:1);
       for(const key of new Set([this.loadingInteriorKey,fallback]))loadRoomArt(key,homeInteriorPath(key));
       const placements=this.decorations?.();
@@ -1382,8 +1408,14 @@ export class WorldScene extends Phaser.Scene {
     for(const id of RESIDENT_IDS){const texture=this.textures.get('variety-resident-'+id);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
     for(const id of RESIDENT_IDS)for(const prefix of this.activityPrefixes)this.parseActivityTexture(prefix+id);
     const activityLoaded=(key:string)=>{this.activityLoading.delete(key);this.parseActivityTexture(key);};
-    // A failed asset keeps its attempt marker until scene restart; never retry
-    // a missing file on every frame or block progress/input on artwork.
+    if(this.room.startsWith('home')){
+      window.addEventListener('online',this.retryHomeArt);
+      document.addEventListener('visibilitychange',this.retryHomeArt);
+      this.events.once('shutdown',()=>{
+        window.removeEventListener('online',this.retryHomeArt);
+        document.removeEventListener('visibilitychange',this.retryHomeArt);
+      });
+    }
     const homeArtLoaded=(key:string)=>{
       if(this.needsRoomReload())return;
       if(this.requestedHomeFurniture.has(key)){

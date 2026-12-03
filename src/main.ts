@@ -1262,9 +1262,10 @@ const workshop=new WorkshopUI({benchAccess:town?{
    return saved;
   }catch{return false;}
  }}:undefined,wardrobe:showBrowserResident?()=>({label:scene.headwear?headwearName[scene.headwear]:'Original look',open:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),walkToOrchardBranch:(id:BranchId)=>{const stop=ORCHARD_STOPS.find(site=>orchardBranchFromStop(site.id)===id);if(stop)goNamedDestination('square',stop.id);},cue:music.cue,outings:()=>outingUI.show(),pondWatch:townMode?undefined:()=>goNamedDestination('square','commons-pond'),woodlandTrip:()=>outingUI.benchTrip(),walkToWorkshop:()=>goNamedDestination('square','workshop'),readyWork:paintJournalReady,materialRoute:{depot:(id,arrive)=>goNamedDestination('square',id,arrive),bench:()=>goNamedDestination('workshop','bench'),
- trellis:target=>{
-  const back=()=>goNamedDestination('workshop','bench',()=>workshop.showBench(TRELLIS_ID));
-  if(target==='nella'||target==='saw')goNamedDestination('square','carpentry-desk',()=>carpentryUI?.showDesk(back));
+ furnishing:(target,recipe)=>{
+  const back=()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe));
+  if(target==='cafe')goNamedDestination('square','cafe',()=>cafeUI?.show(back));
+  else if(target==='nella'||target==='saw')goNamedDestination('square','carpentry-desk',()=>carpentryUI?.showDesk(back));
   else if(target==='pine')goNamedDestination('square','pine-crooked',()=>carpentryUI?.showPine('crooked',back));
   else goNamedDestination('garden','garden-beds',()=>gardenUI?.showBeds(back));
  }},

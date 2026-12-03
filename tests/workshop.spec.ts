@@ -218,62 +218,70 @@ test('the café cabinet recipe names its unlock and appears in the furnished roo
  const {CABINET_ID,CABINET_RECIPE}=await import('../src/game/bench-furnishings.ts');
  const {tastingFixture}=await import('./helpers/playable-cafe.ts');
  const now=Date.now();
- for(const servings of [2,3]){
-  let save=tastingFixture(now-6000,servings).state;
-  save.inventory={scrap:5,timber:5,supplies:5};
-  const assigned=(id:string,command:object,at:number)=>{
-   const result=applyWorkshop(save,{id,expectedRevision:save.revision,...command},at);
-   expect(result.ok,result.message).toBe(true);
-   save=result.state;
-  };
-  assigned('start-first',{kind:'craft',recipe:'planter'},now-5500);
-  assigned('finish-first',{kind:'claim'},now-500);
-  assigned('place-first',{kind:'place',prop:'planter',slot:'north-west'},now-300);
-  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
-  try{
-   const page=await context.newPage();
-   const control=(name:string)=>page.getByRole('button',{name,exact:true});
-   await page.addInitScript(workshop=>{
-    if(localStorage.getItem('ih2:workshop:v2'))return;
-    localStorage.setItem('ih2:workshop:v2',JSON.stringify(workshop));
-    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));
-   },save);
-   await page.clock.setFixedTime(now);
-   await page.goto('/');
-   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
-   await control('Inspect Work bench').tap();
-   const card=page.locator('[data-recipe-card='+CABINET_ID+']');
-   const make=control('Make Apothecary Cabinet');
-   if(servings===2){
-    await expect(card).toContainText('Earn the Brave teapot at the café');
-    await expect(make).toBeDisabled();
-    continue;
-   }
-   await expect(card).toContainText('2 real hours');
-   await expect(make).toBeEnabled();
-   await make.tap();
-   await expect(control('Collect finished work')).toBeDisabled();
-   await page.clock.setFixedTime(now+CABINET_RECIPE.durationMs+1000);
-   await expect(control('Collect finished work')).toBeEnabled();
-   await control('Collect finished work').tap();
-   await page.locator('[data-bench-bag]').tap();
-   await expect(control('Inspect Apothecary Cabinet')).toBeInViewport();
-   await page.screenshot({path:info.outputPath('phone-apothecary-cabinet.png')});
-   await control('Arrange furniture').tap();
-   await page.getByRole('combobox',{name:'Furniture to place'}).selectOption(CABINET_ID);
-   await page.locator('[data-slot=south-east]').tap();
-   await control('Place here').tap();
-   await expect.poll(async()=>(await state(page)).placements['south-east']).toBe(CABINET_ID);
-   await control('Close panel').tap();
-   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
-    .toContain('home-apothecary-cabinet-world');
-   await page.setViewportSize({width:1440,height:900});
-   await page.reload();
-   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
-    .toContain('home-apothecary-cabinet-world');
-   await page.screenshot({path:info.outputPath('desktop-apothecary-cabinet.png')});
-  }finally{await context.close();}
- }
+ let save=tastingFixture(now-6000,2).state;
+ save.inventory={scrap:5,timber:5,supplies:5};
+ const assigned=(id:string,command:object,at:number)=>{
+  const result=applyWorkshop(save,{id,expectedRevision:save.revision,...command},at);
+  expect(result.ok,result.message).toBe(true);
+  save=result.state;
+ };
+ assigned('start-first',{kind:'craft',recipe:'planter'},now-5500);
+ assigned('finish-first',{kind:'claim'},now-500);
+ assigned('place-first',{kind:'place',prop:'planter',slot:'north-west'},now-300);
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ try{
+  const page=await context.newPage();
+  const control=(name:string)=>page.getByRole('button',{name,exact:true});
+  await page.addInitScript(workshop=>{
+   if(localStorage.getItem('ih2:workshop:v2'))return;
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(workshop));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));
+  },save);
+  await page.clock.setFixedTime(now);
+  await page.goto('/');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  await control('Inspect Work bench').tap();
+  const card=page.locator('[data-recipe-card='+CABINET_ID+']');
+  const make=control('Make Apothecary Cabinet');
+  await expect(card).toContainText('Earn the Brave teapot at the café');
+  await expect(make).toBeDisabled();
+  await card.getByRole('button',{name:'Walk to the café tasting counter',exact:true}).tap();
+  await expect(page.locator('#panel-title')).toHaveText('The Almost Open Café',{timeout:30_000});
+  await expect(page.locator('[data-cafe-personal]')).toContainText('2/3');
+  const radishes=(await state(page)).garden.produce.radish;
+  expect((await state(page)).revision).toBe(save.revision);
+  await control('Review tasting').tap();
+  expect((await state(page)).garden.produce.radish).toBe(radishes);
+  await control('Confirm · serve 1 radish').tap();
+  await expect(page.locator('[data-cafe-personal]')).toContainText('Teapot earned');
+  expect((await state(page)).garden.produce.radish).toBe(radishes-1);
+  await control('Return to your cabinet recipe').tap();
+  await expect(card.getByRole('heading')).toBeFocused({timeout:30_000});
+  await expect(card.getByRole('button',{name:'Walk to the café tasting counter',exact:true})).toHaveCount(0);
+  await expect(card).toContainText('2 real hours');
+  await expect(make).toBeEnabled();
+  await make.tap();
+  await expect(control('Collect finished work')).toBeDisabled();
+  await page.clock.setFixedTime(now+CABINET_RECIPE.durationMs+1000);
+  await expect(control('Collect finished work')).toBeEnabled();
+  await control('Collect finished work').tap();
+  await page.locator('[data-bench-bag]').tap();
+  await expect(control('Inspect Apothecary Cabinet')).toBeInViewport();
+  await page.screenshot({path:info.outputPath('phone-apothecary-cabinet.png')});
+  await control('Arrange furniture').tap();
+  await page.getByRole('combobox',{name:'Furniture to place'}).selectOption(CABINET_ID);
+  await page.locator('[data-slot=south-east]').tap();
+  await control('Place here').tap();
+  await expect.poll(async()=>(await state(page)).placements['south-east']).toBe(CABINET_ID);
+  await control('Close panel').tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+   .toContain('home-apothecary-cabinet-world');
+  await page.setViewportSize({width:1440,height:900});
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+   .toContain('home-apothecary-cabinet-world');
+  await page.screenshot({path:info.outputPath('desktop-apothecary-cabinet.png')});
+ }finally{await context.close();}
 });
 
 test('a crafted workshop clock keeps town time and survives a reload',async({browser},info)=>{

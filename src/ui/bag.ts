@@ -25,6 +25,12 @@ type BagEquipmentActions={
 const POCKET_LABELS:Record<BagGroup,string>={furniture:'Furniture',materials:'Materials',garden:'Garden',equipment:'Equipment'};
 const SHORT_POCKETS:Record<BagGroup,string>={furniture:'Decor',materials:'Stock',garden:'Garden',equipment:'Gear'};
 const COUNT_KEYS:Record<BagGroup,string>={furniture:'Unplaced copies',materials:'Carried materials',garden:'Kept items',equipment:'Drag to equip. Tap for actions.'};
+const POCKET_NOTES:Record<BagGroup,string>={
+ furniture:'Collect finished crafts to put them here.',
+ materials:'Gather Scrap, Timber and Supplies at the marked depots.',
+ garden:'Pick up seeds for your allotment and harvest crops to keep here.',
+ equipment:'',
+};
 
 /** Stable inventory slots. Arrangement is a browser preference, independent of carried items. */
 export class BagView {
@@ -33,6 +39,7 @@ export class BagView {
  private groups=new Map<BagGroup,HTMLElement>();
  private status=document.createElement('p');
  private countKey=document.createElement('p');
+ private note=document.createElement('p');
  private readonly fieldGear?:HTMLElement[];
  paperDoll?:()=>PaperDollView;
  private readonly gearTray:BagEquipmentTray;
@@ -273,17 +280,24 @@ export class BagView {
   const movableGear=[...Array.from(equipmentList.children) as HTMLElement[],...Array.from(this.headwearCards.values(),entry=>entry.card)];
   this.gearTray=new BagEquipmentTray(this.root,movableGear,owner,this.previews,equipment?.paperDoll,appearance);
   equipmentList.before(this.gearTray.root);
-  const note=document.createElement('p');note.className='bag-note';note.textContent='Collect finished crafts to put them here. Inspecting never uses an item.';this.root.append(note,this.orderBar);this.root.addEventListener('focusin',this.focused);
+  this.note.className='bag-note';
+  this.paintPocketNote('furniture');
+  this.root.append(this.note,this.orderBar);
+  this.root.addEventListener('focusin',this.focused);
   try{
    const saved=localStorage.getItem(this.pocketKey);
    const pocket=BAG_GROUPS.find(group=>group===saved);
    if(pocket&&pocket!==this.pocket)this.openPocket(pocket);
   }catch{/* Keep the default pocket when preferences are unavailable. */}
  }
+ private paintPocketNote(group:BagGroup){
+  this.note.textContent=POCKET_NOTES[group]+' Inspecting never uses an item.';
+ }
  openPocket(group:BagGroup,focus=false){
   this.pocket=group;
   this.previews.hide();
   this.root.dataset.bagPocketView=group;
+  this.paintPocketNote(group);
   this.inspect(null);
   for(const [item,{card}] of this.headwearCards)card.hidden=!this.showHeadwear(item);
   if(group==='equipment'&&this.editing)this.setEditing(false);

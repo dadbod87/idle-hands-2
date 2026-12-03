@@ -135,6 +135,7 @@ for(const layout of [
    await ready(page);
    await use(bag);
    await expect(view).toHaveAttribute('data-bag-pocket-view','materials');
+   await expect(view.locator('.bag-note')).toContainText('Gather Scrap, Timber and Supplies');
    await expect(count(page,'scrap')).toHaveText('0');
    mkdirSync(out,{recursive:true});
    await page.screenshot({path:out+'/bag-preferred-pocket-'+layout.name+'.png'});

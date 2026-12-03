@@ -130,10 +130,11 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
  function render(){
   window.clearTimeout(timer);
   actions.replaceChildren();
-  status.tabIndex=-1;award.hidden=true;
+  status.tabIndex=-1;
   let state:RiverSurvey|null=null;
   try{state=read();}catch{/* Preserve the unreadable browser save. */}
   if(!state){
+   award.hidden=true;
    updateRiverFinds(notebook,[]);
    status.textContent=remote&&!remote.ready()?'Waiting for your town notebook.':'Your river notebook could not be read. The saved entry was kept.';
    return;
@@ -148,12 +149,14 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
   sketch.hidden=browseFinds||remaining.length===0;
   sketch.dataset.river=cast?'casting':remaining.length?'idle':'complete';
   if(remote?.retryAvailable()){
+   award.hidden=true;
    status.textContent=note||'A river request is waiting for confirmation.';
    actions.append(button('Confirm river request',null));
    return;
   }
-  if(!remote&&!locks){status.textContent='Browser save coordination is unavailable. You can still read your notebook.';return;}
+  if(!remote&&!locks){award.hidden=true;status.textContent='Browser save coordination is unavailable. You can still read your notebook.';return;}
   if(cast){
+   award.hidden=true;
    const clock=document.createElement('p');clock.className='river-survey-clock';
    const reel=button('Reel in and record', {kind:'reel',cast});
    status.textContent=note||'Line out at '+RIVER_SPOTS[cast.spot].name+'.';

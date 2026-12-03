@@ -641,7 +641,7 @@ test('A shared Riverwalk line survives reload and records privately on the phone
    await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
   }));
   await own('Purlbank').tap();
-  await neighbor.getByRole('button',{name:'Rill',exact:true}).click();
+  await neighbor.getByRole('button',{name:'Bankside',exact:true}).click();
   await Promise.all([owner,neighbor].map(page=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town')));
   const before=(await confirmed()).workshop;
   await owner.locator('#interact').tap();

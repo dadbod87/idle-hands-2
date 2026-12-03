@@ -139,7 +139,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
     work.append(card);
    }
    if(!fromBag&&stage==='dye'&&!(ready&&job?.kind==='market-shirt')){
-    const card=document.createElement('div');card.className='sewing-hanging';
+    const card=document.createElement('div');card.className='sewing-hanging market-shirt-order';
     const icon=document.createElement('img');icon.src=MARKET_SHIRT_ICON;icon.alt='';
     const name=document.createElement('strong');name.textContent=MARKET_SHIRT_NAME;
     const note=document.createElement('p');
@@ -151,7 +151,8 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
      for(const dye of MARKET_SHIRT_DYES)colors.append(new Option(MARKET_SHIRT_COLORS[dye].name,dye));
      colors.value=shirtDraft??currentDye;
      label.append(colors);
-     const apply=button('Save shirt color',null);
+     const apply=button('Save color',null);
+     apply.setAttribute('aria-label','Save shirt color');
      const repaintColor=()=>{
       const selected=validMarketShirtDye(colors.value)?colors.value:currentDye;
       icon.src=shirtIcon(selected);
@@ -164,7 +165,8 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
      apply.onclick=()=>{if(validMarketShirtDye(colors.value))void save({kind:'dye-shirt',dye:colors.value});};
      repaintColor();
      card.append(label,apply);
-     const gear=button('Market shirt · Open in Gear',null);
+     const gear=button('Open in Gear',null);
+     gear.setAttribute('aria-label','Market shirt · Open in Gear');
      gear.disabled ||= town.retryAvailable;
      gear.onclick=host.openShirt;
      card.append(gear);

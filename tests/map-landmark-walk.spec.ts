@@ -853,6 +853,14 @@ test('Completed Riverwalk opens a River Reed Runner that can be crafted and plac
   const outside=outing.getByRole('button',{name:/Walk to the .*tree/});
   await outside.evaluate(action=>action.scrollIntoView({block:'center',inline:'nearest'}));
   await expect(outside).toBeInViewport({ratio:1});
+  const layout=await outside.evaluate(button=>{
+   const words=document.createRange();
+   words.selectNodeContents(button);
+   const heading=button.closest('dialog')!.querySelector('.dialog-head')!;
+   return {lines:words.getClientRects().length,header:heading.getBoundingClientRect().height};
+  });
+  expect(layout.lines).toBeLessThanOrEqual(3);
+  expect(layout.header).toBeLessThan(100);
   await page.screenshot({path:info.outputPath('phone-river-runner-outing.png')});
   expect((await town()).workshop.job).toEqual(workshop.job);
 

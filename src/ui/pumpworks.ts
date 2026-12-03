@@ -521,7 +521,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   host.controls.toggleAttribute('data-repeater-equipped',!!magazine);
   reloadButton.hidden=bolts.hidden=!magazine;
   reloadButton.disabled=!magazine||loading||magazine.rounds===REPEATER_CAPACITY||unavailable||busy;
-  reloadButton.firstChild!.textContent=loading?'Loading':'Reload';
+  reloadButton.firstChild!.textContent=loading?'Load…':'Reload';
   reloadButton.setAttribute('aria-label',loading?'Reloading':'Reload');
   if(magazine)bolts.textContent=magazine.rounds+'/'+REPEATER_CAPACITY+' bolts';
   const attackLabel=weapon==='bow'||weapon==='repeater'?'Shoot':weapon==='staff'?'Pulse':weapon==='pike'?'Thrust':'Strike';

@@ -978,6 +978,7 @@ test('Hedgerow Repeater forges, shoots, and reloads while walking across the pra
    const label=text.getBoundingClientRect(),box=button.getBoundingClientRect();
    return box.height>=44&&label.left>=box.left-.5&&label.right<=box.right+.5;
   }))).toBe(true);
+  expect((await owner.locator('canvas').boundingBox())!.height).toBeGreaterThan(150);
   await owner.screenshot({path:info.outputPath('phone-repeater-empty-and-reload.png')});
   await owner.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
   await reload.tap();

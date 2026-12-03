@@ -134,8 +134,9 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     ward.hidden=!staff;
     reloadButton.hidden=!magazine;
     reloadButton.disabled=!magazine||loading||magazine.rounds===REPEATER_CAPACITY||working||!allowed;
-    if(reloadButton.firstChild&&reloadButton.firstChild.textContent!==(loading?'Loading':'Reload'))
-      reloadButton.firstChild.textContent=loading?'Loading':'Reload';
+    if(reloadButton.firstChild&&reloadButton.firstChild.textContent!==(loading?'Load…':'Reload'))
+      reloadButton.firstChild.textContent=loading?'Load…':'Reload';
+    reloadButton.setAttribute('aria-label',loading?'Reloading':'Reload');
     reloadButton.title='Reload while moving. Taking a hit or bracing interrupts it.';
     manaLabel.hidden=!(staff||magazine);
     root.toggleAttribute('data-repeater-equipped',!!magazine);

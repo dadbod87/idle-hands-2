@@ -34,7 +34,7 @@ import {waterlinePin} from '../src/game/waterline-pin.ts';
 import {applyRiverSurvey,riverActionSchema,RIVER_SPOTS,sharedRiverSurvey,type RiverSurvey,type SharedRiverSurvey} from '../src/game/river-survey.ts';
 import {confirmOrchardAction,orchardSnapshot} from './orchard-command.ts';
 import {orchardActionSchema,type OrchardPantry} from '../src/game/orchard.ts';
-import{readSnapshotRows}from'./snapshot-rows.ts';
+import{readSnapshotRows,type SnapshotRows}from'./snapshot-rows.ts';
 import{outingAction}from'./outing.ts';
 import{outingSchema,createOuting,type OutingState}from'../src/game/outing.ts';
 import{validPublicHouse,liveHousingAccount}from'../src/game/live-housing.ts';
@@ -254,9 +254,12 @@ export class TownStore {
     await client.query("update ih2.bridge set contributed=contributed+1,phase=case when contributed+1=target then 'building' else phase end,started_at=case when contributed+1=target then $1 else started_at end,ready_at=case when contributed+1=target then $1+$2 else ready_at end where id=1",[now,BRIDGE_BUILD_MS]);
   }
   private async readSnapshot(client: PoolClient, id: string, now: number, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
-    const key=seasonKey(now),data=await readSnapshotRows(client,id,now,key);
+    const data=await readSnapshotRows(client,id,now,seasonKey(now));
     if(!data)throw new Error('Unknown synthetic player.');
-    const player=data.player;
+    return this.snapshotFromRows(data,now,confirmedPosition);
+  }
+  private snapshotFromRows(data:SnapshotRows,now:number,confirmedPosition?:()=>TownPosition|undefined):TownSnapshot {
+    const player=data.player,id=player.id,key=seasonKey(now);
     const plots:TownPlot[] = data.plots.map(p => ({ id:p.id,ownerId:p.owner_id,ownerName:p.name,level:p.level as 1|2,placements:p.placements,workroomPlacements:p.workroom_placements,pennantOwned:p.pennant_owned,planId:p.plan_id,yard:p.yard,housingRevision:p.housing_revision,letterboxMotif:(MOTIFS as readonly unknown[]).includes(p.letterbox_motif)?p.letterbox_motif as LetterboxMotif:null }));
     const position=canonicalHomePosition(confirmedPosition?.()??player.position,plots,{allowFirstAidRoom:true});
     const visited=isHome(position.room)?plots.find(p=>p.id===position.homePlotId):undefined;
@@ -299,10 +302,31 @@ export class TownStore {
     const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
-    const client = await this.pool.connect();
-    try { await client.query('begin');await this.settleBridge(client,this.clock());await client.query('commit');await client.query('begin isolation level repeatable read read only'); const result = await this.readSnapshot(client, id, this.clock(), confirmedPosition); await client.query('commit'); return result; }
-    catch (error) { await client.query('rollback'); throw error; }
-    finally { client.release(); }
+    const client=await this.pool.connect();
+    try {
+      const now=this.clock();
+      // This single statement already reads one coherent database snapshot.
+      const data=await readSnapshotRows(client,id,now,seasonKey(now));
+      if(!data)throw new Error('Unknown synthetic player.');
+      const {bridge,cafe}=data;
+      const due=(deadline:unknown)=>deadline!=null&&Number(deadline)<=now;
+      const openingDue=(bridge.phase==='building'&&due(bridge.ready_at))||
+        (bridge.notice_phase==='installing'&&due(bridge.notice_ready))||
+        (cafe.opened_at==null&&due(cafe.ready_at));
+      if(!openingDue)return this.snapshotFromRows(data,now,confirmedPosition);
+
+      // At a deadline, keep the established lock order and atomic opening.
+      // Read the committed result so every resident sees the same history.
+      await client.query('begin');
+      try {
+        await this.settleBridge(client,now);
+        await client.query('commit');
+      }catch(error){
+        await client.query('rollback');
+        throw error;
+      }
+      return await this.readSnapshot(client,id,this.clock(),confirmedPosition);
+    }finally{client.release();}
   }
   snackShelf(id:string) { return readSnackShelf(this.pool,id,this.clock(),this.roster?[...this.roster]:undefined); }
   supplyFavors(id:string) { return readSupplyFavors(this.pool,id,this.clock(),this.roster?[...this.roster]:undefined); }

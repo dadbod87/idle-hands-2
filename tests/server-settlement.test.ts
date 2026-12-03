@@ -116,3 +116,32 @@ test('current settlement: late and backward observations never retime latched op
     record({case:'latched-opening-observations',lateOpeningUsesReadyNotRequestTime:true,freshStores:3,backwardObservationDoesNotCloseOrRetime:true,all17TablesAnd9MetadataExact:true,oneHistoryEvent:true});
   });
 });
+
+test('ordinary snapshots issue no opening updates before the deadline or after settlement',{skip:!target,timeout:20000},async()=>{
+  await fixture(async f=>{
+    async function readWithUpdateGuard(read:()=>Promise<void>){
+      await f.pool.query(`create function ih2.test_snapshot_read_only() returns trigger language plpgsql as $$
+        begin raise exception 'snapshot attempted a project update with no opening due'; end
+      $$;
+      create trigger test_snapshot_read_only before update on ih2.bridge for each statement execute function ih2.test_snapshot_read_only();
+      create trigger test_snapshot_read_only before update on ih2.noticeboard for each statement execute function ih2.test_snapshot_read_only();
+      create trigger test_snapshot_read_only before update on ih2.cafe_project for each statement execute function ih2.test_snapshot_read_only();`);
+      try{await read();}
+      finally{await f.pool.query('drop function ih2.test_snapshot_read_only() cascade');}
+    }
+
+    await readWithUpdateGuard(async()=>{
+      const early=await f.store.snapshot('aster');
+      assert.equal(early.bridge.phase,'building');
+      assert.equal(early.noticeboard.phase,'installing');
+      assert.equal(early.cafe.phase,'opening');
+      assert.equal(early.serverTime,f.ready-1);
+    });
+    f.setClock(f.ready);
+    opened(await f.store.snapshot('aster'),f.ready);
+    const settled=await f.raw();
+    await readWithUpdateGuard(async()=>opened(await f.fresh().snapshot('bea'),f.ready));
+    assert.deepEqual(await f.raw(),settled);
+    record({case:'read-only-outside-opening',guard:'before-update statement triggers',earlyAndOpenedSnapshotsIssueNoProjectUpdates:true,opensAtDeadlineExactlyOnce:true});
+  });
+});

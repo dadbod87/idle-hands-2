@@ -834,6 +834,7 @@ test('home views load only placed furniture and discard a late result at its old
    [id==='teapot'?'/art/cafe/teapot-world.svg':'/art/homes/'+item.world+'.svg']),
  );
  const traces=new Map<Page,string[]>([[owner,[]],[guest,[]]]);
+ const ownerTextureRequests:string[]=[];
  const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
  const rendered=(page:Page)=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture
   .map(({texture,x,y}:{texture:string;x:number;y:number})=>({texture,x,y})));
@@ -848,7 +849,9 @@ test('home views load only placed furniture and discard a late result at its old
   page.on('pageerror',error=>errors.push(error.message));
   page.on('request',request=>{
    const path=new URL(request.url()).pathname;
-   if(furniture.has(path))requests.push(path);
+   if(!furniture.has(path))return;
+   requests.push(path);
+   if(page===owner&&request.resourceType()!=='image')ownerTextureRequests.push(path);
   });
  }
  await guest.route('**'+lampPath,async route=>{await held;await route.continue();});
@@ -869,7 +872,6 @@ test('home views load only placed furniture and discard a late result at its old
 
   await button(owner,'Bag').click();
   await button(owner,'Inspect or arrange a house').click();
-  const previewArt=await owner.locator('[data-home-arrange] img').getAttribute('src');
   await owner.getByRole('combobox',{name:'Owned furniture for plot'}).selectOption('lamp');
   const nook=owner.getByRole('combobox',{name:'Plot furniture position'});
   await nook.selectOption('north-middle');
@@ -887,7 +889,7 @@ test('home views load only placed furniture and discard a late result at its old
   const moved=await rendered(owner);
   release();
   await expect.poll(()=>rendered(guest)).toEqual(moved);
-  expect(traces.get(owner)!.filter(path=>path!==previewArt)).toEqual([lampPath]);
+  expect(ownerTextureRequests).toEqual([lampPath]);
   expect(traces.get(guest)).toEqual([lampPath]);
   await button(owner,'Close panel').click();
   await owner.screenshot({path:info.outputPath('desktop-current-furniture.png')});

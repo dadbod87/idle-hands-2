@@ -1,3 +1,4 @@
+import {fieldEquipCue,rewardCue} from '../src/audio/world-sounds.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -100,4 +101,21 @@ test('file-openable study regenerates all provenance/assets and emitted scripts 
   for(const theme of score.THEMES)assert.equal(digest(window.IH2Score.wav(window.IH2Score.renderTheme(theme.id))),digest(files['audio/'+theme.id+'.wav'] as Uint8Array));
   const manifest=JSON.parse(String(files['manifest.json']));assert.equal(manifest.clips.length,9);assert.ok(manifest.wavBytes<4_000_000);
   assert.equal(manifest.externalAssetPurchases,0);assert.equal(manifest.runtimeServiceOrTelemetry,false);
+});
+
+test('gear feedback follows wearing while previews, dye orders and packing stay quiet',()=>{
+ for(const kind of ['wear-shirt','wear-trousers','style-coat','style-cape']) {
+  assert.equal(rewardCue({kind:'tailoring',action:{kind,wear:true}}),'equip');
+  assert.equal(rewardCue({kind:'tailoring',action:{kind,wear:false}}),undefined);
+ }
+ assert.equal(rewardCue({kind:'tailoring',action:{kind:'dye-shirt',dye:'moss'}}),undefined);
+ assert.equal(rewardCue({kind:'wear-waterline-pin',wear:true}),'equip');
+ assert.equal(rewardCue({kind:'wear-waterline-pin',wear:false}),undefined);
+ assert.equal(rewardCue({kind:'wear-mosswalk-boots',wear:true}),'equip');
+ assert.equal(rewardCue({kind:'wear-headwear',item:'inkwood-hood'}),'equip');
+ assert.equal(rewardCue({kind:'wear-headwear',item:'none'}),undefined);
+ assert.equal(fieldEquipCue('equip-plate'),'equip');
+ assert.equal(fieldEquipCue('fit-pike'),'equip');
+ assert.equal(fieldEquipCue('pack-plate'),undefined);
+ assert.equal(fieldEquipCue('collect-plate'),undefined);
 });

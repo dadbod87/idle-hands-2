@@ -1,4 +1,4 @@
-export const FIELD_CUES=['lunge','splash','swing','thud','block','bell','heal','bow','staff'] as const;
+export const FIELD_CUES=['lunge','splash','swing','thud','block','bell','heal','bow','staff','equip'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
@@ -11,6 +11,7 @@ const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number
  heal:{body:311,tail:406,seconds:.14,noise:.10,gain:.09},
  bow:{body:315,tail:133,seconds:.13,noise:.22,gain:.10},
  staff:{body:181,tail:485,seconds:.165,noise:.09,gain:.105},
+ equip:{body:312,tail:245,seconds:.09,noise:.38,gain:.095},
 };
 
 /** Short original cues, synthesized once when game effects are enabled. */

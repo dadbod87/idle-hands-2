@@ -1,3 +1,4 @@
+import {fieldEquipCue} from '../audio/world-sounds.ts';
 import {PLATE_ART,PLATE_ARMOR,PLATE_COST,PLATE_HOUR,PLATE_NAME,PLATE_REFIT_COST,isPlateAction,nextPlateRefit,plateCanReplace} from '../game/sluicekeepers-plate.ts';
 import {JERKIN_ART,JERKIN_NAME,JERKIN_COST,JERKIN_MEND_COST,JERKIN_ORDER_MS,isJerkinAction,nextJerkinMend,jerkinCanReplace} from '../game/hedgehide-jerkin.ts';
 import {PIKE_COST,PIKE_ORDER_MS,PIKE_PROFILE} from '../game/ditch-keeper-pike.ts';
@@ -224,6 +225,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     return savePumpworks(storage,expected,action,place);
    });
    if(result.ok&&(action==='collect-forge'||action==='collect-stamp'))host.reward();
+   const equipped=result.ok?fieldEquipCue(action):undefined;
+   if(equipped&&present())host.cue(equipped);
    if(result.ok&&onField){
     const kind=action==='strike'||action==='counter'?action:
      action==='guard'?'blocked':action==='hit'||action==='splash-hit'?'damage':action==='eat'?'heal':null;
@@ -261,7 +264,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    await remote.beforeInput();
    if(!present()||!remote.ready())return 'The field position changed. Try again.';
    const result=await remote.send(parsed.data);
-   if(parsed.data.kind==='station'&&result.ok&&!result.replayed&&['collect-forge','collect-stamp','collect-lantern','collect-jerkin','collect-pike','collect-plate'].includes(String(parsed.data.action)))host.reward();
+   if(parsed.data.kind==='station'&&result.ok&&!result.replayed){
+    const action=parsed.data.action;
+    if(['collect-forge','collect-stamp','collect-lantern','collect-jerkin','collect-pike','collect-plate'].includes(String(action)))host.reward();
+    const equipped=fieldEquipCue(action);
+    if(equipped&&present())host.cue(equipped);
+   }
    if(result.message)host.feedback(result.message);
    return result.message;
   }catch(error){

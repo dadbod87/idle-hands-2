@@ -743,6 +743,16 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
  const town=()=>owner.evaluate(()=>(window as any).__pilot.town());
  const trousers=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornTrousers);
  const errors:string[]=[];
+ const gearCues=()=>owner.evaluate(()=>(window as any).__gearCues as number);
+ await owner.addInitScript(()=>{
+  let count=0;
+  Object.defineProperty(window,'__gearCues',{get:()=>count});
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+   if(!this.loop&&this.buffer?.length===1985)count++;
+   start.apply(this,args);
+  };
+ });
  try{
   await Promise.all([owner,peer].map(async page=>{
    page.on('pageerror',error=>errors.push(error.message));
@@ -770,6 +780,10 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   expect(clock.ok()).toBe(true);
   await owner.reload();
   await expect.poll(async()=>(await town())?.tailoring?.trousers?.startedAt).toBe(started.tailoring.trousers.startedAt);
+  await own('Sound settings').tap();
+  await own('Turn on effects').tap();
+  await expect(own('Turn off effects')).toBeVisible();
+  await own('Close panel').tap();
   await walk(owner,'sewing-table');
   await own('Inspect Sewing table').tap();
   await own('Collect Work trousers').tap();
@@ -788,7 +802,9 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   await expect(wear).toBeFocused();
   await expect(wear).toBeInViewport();
   await expect(owner.locator('[data-work-trousers-bag]')).toContainText('Sewing table after your trail kerchief');
+  expect(await gearCues()).toBe(0);
   await wear.tap();
+  await expect.poll(gearCues).toBe(1);
   await expect(owner.locator('[data-bag-gear-slot=legs]')).toContainText('Work trousers');
   const doll=owner.locator('.bag-paper-doll');
   await expect(doll.locator('[data-outfit-layer=work-trousers]')).toHaveAttribute('href','/art/tailoring/work-trousers-brick.svg');

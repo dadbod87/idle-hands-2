@@ -2,6 +2,12 @@ import {FIELD_CUES,renderFieldCue,type FieldCue} from './combat-cues.ts';
 
 export type WorldCue = 'door' | 'gather' | 'craft' | FieldCue;
 
+export function fieldEquipCue(action:unknown):'equip'|undefined{
+ if(typeof action!=='string')return;
+ if(action==='equip'||action.startsWith('equip-')||action.startsWith('fit-')||
+  action==='borrow-vest'||action==='borrow-blade'||action==='borrow-bow'||action==='borrow-staff')return 'equip';
+}
+
 export function rewardCue(command: Record<string, unknown>): WorldCue | undefined {
   const action = (value: unknown) => (value as { action?: string } | undefined)?.action;
   switch (command.kind) {
@@ -16,6 +22,20 @@ export function rewardCue(command: Record<string, unknown>): WorldCue | undefine
       if (action(command.carpentryAction) === 'gather-pine') return 'gather';
       if (action(command.carpentryAction) === 'claim-easel') return 'craft';
       break;
+    case 'wear-mosswalk-boots':
+    case 'wear-waterline-pin':
+      if(command.wear===true)return 'equip';
+      break;
+    case 'wear-headwear':
+      if(typeof command.item==='string'&&command.item!=='none')return 'equip';
+      break;
+    case 'tailoring': {
+      const fit=command.action as {kind?:string;wear?:unknown;color?:unknown}|undefined;
+      if(fit?.wear===true&&['wear-shirt','wear-trousers','style','style-coat','style-cape'].includes(fit.kind??''))
+        return 'equip';
+      if(fit?.kind==='wear'&&typeof fit.color==='string'&&fit.color!=='none')return 'equip';
+      break;
+    }
     case 'commission':
       if (action(command.commissionAction) === 'complete') return 'craft';
       break;
@@ -31,7 +51,9 @@ export class WorldSounds {
   private voice?: AudioBufferSourceNode;
   private readonly clips = new Map<WorldCue, AudioBuffer>();
 
-  constructor(private readonly changed: () => void) {}
+  private readonly changed: () => void;
+
+  constructor(changed: () => void) { this.changed = changed; }
 
   setVolume(value: number) {
     if (!Number.isFinite(value) || value < 0 || value > 1) return;

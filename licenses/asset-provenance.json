@@ -2943,6 +2943,16 @@
       "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media."
     },
     {
+      "id": "briar-print",
+      "path": "public/art/briar/officially-outdoors.svg",
+      "sha256": "40fd696a99dd1bdbac281efc7f6ddf2d541260c23eefc5c7f4efc992a0b5f733",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/briar/officially-outdoors.svg",
+      "date": "2026-12-03",
+      "modifications": "Original pressed-leaf woodland reward with an illustrated approval stamp. Intrinsic sizing supports the home frame."
+    },
+    {
       "id": "pond-print",
       "path": "public/art/pond/pond-print.svg",
       "sha256": "9ff6958edea53cc06ba87f96d726139b09fcd32c34538b4b6c2273759a157942",

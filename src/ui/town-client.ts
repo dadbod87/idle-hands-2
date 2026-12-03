@@ -400,7 +400,7 @@ export class TownClient {
   }
   if(this.briarView?.encounter!==intent.encounter)throw Error('That woodland practice ended.');
   const view=this.acceptBriar(response.data.practice);
-  return {ok:response.data.ok===true,message:String(response.data.message??''),view};
+  return {ok:response.data.ok===true,firstPrint:response.data.firstPrint===true,message:String(response.data.message??''),view};
  }
  async fixtures(){const {data}=await this.request('fixtures');return (data.fixtures??data) as Array<{id:string;name:string}>;}
  async login(fixtureId:string){if(this.pending)throw new Error('Resolve the previous resident’s pending request before switching residents.');this.changeIdentity();this.snapshot=null;this.closed=false;const generation=this.generation;const {data,context}=await this.request('login',{fixtureId},generation,fixtureId);const snapshot=data.snapshot??data;this.accept(snapshot,context);this.connect();return snapshot as TownSnapshot;}

@@ -1,4 +1,5 @@
-import {BRIAR_HOLLOW,HOLLOW_EXIT,INKWOOD_BRIAR_PATH} from './game/briar-hollow-room.ts';
+import {BRIAR_PRINT,ownsBriarPrint} from './game/briar-print.ts';
+import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH} from './game/briar-hollow-room.ts';
 import {BriarControls} from './ui/briar-controls.ts';
 import './ui/briar-controls.css';
 import {wornTrousers} from './game/work-trousers.ts';
@@ -539,11 +540,14 @@ const depths=setupDepths({
  },
  message:message=>feedback.textContent=message,
 });
+let briarPrintBusy=false;
 const town=townMode?new TownClient({
  onGuestbookScope:()=>townUI?.revokeGuestbook(),
  onBriar:view=>{
   if(session.room===BRIAR_HOLLOW){
-   if(view?.field.message&&feedback.textContent!==view.field.message)feedback.textContent=view.field.message;
+   const message=view?.field.foe.phase==='cleared'&&town&&ownsBriarPrint(town.snapshot?.quest.awarded)
+    ?'Officially Outdoors is saved in your Journal.':view?.field.message;
+   if(!briarPrintBusy&&message&&feedback.textContent!==message)feedback.textContent=message;
    wakeRender();
   }
  },
@@ -749,20 +753,47 @@ function readSharedPondWatch(){
 }
 function previewPondPrint(){
  if(!town){workshop.showJournal('pond');return;}
- const snapshot=town.snapshot,plot=snapshot?.plot;
- if(!snapshot||!completePondWatch(snapshot.pondWatch))return;
+ previewFieldPrint('pond-print');
+}
+function previewFieldPrint(id:'pond-print'|'briar-print'){
+ const snapshot=town?.snapshot,plot=snapshot?.plot;
+ const earned=id==='pond-print'?completePondWatch(snapshot?.pondWatch):ownsBriarPrint(snapshot?.quest.awarded);
+ if(!snapshot||!earned)return;
  if(plot&&plot.ownerId===snapshot.playerId&&session.room.startsWith('home')&&homePlotId===plot.id){
-  townUI?.previewOwnKeepsake('pond-print');return;
+  townUI?.previewOwnKeepsake(id);return;
  }
- openPanel(POND_PRINT.name);
+ const print=id==='pond-print'?POND_PRINT:BRIAR_PRINT;
+ openPanel(print.name);
  const art=document.createElement('img');
- art.className='workshop-print-preview';art.src=POND_PRINT.art;art.alt=POND_PRINT.alt;
+ art.className='workshop-print-preview';art.src=print.art;art.alt=print.alt;
  art.width=180;art.height=120;
- const next=document.createElement('button');
- next.type='button';next.className='destination';
+ const next=document.createElement('button');next.type='button';next.className='destination';
  next.textContent=plot?'Find my home':'Walk to Housing Registry';
  next.onclick=()=>plot?townUI?.showPlots(plot.id):goNamedDestination('square','plot');
- body.append(art,paragraph(POND_PRINT.story),next);
+ body.append(art,paragraph(print.story),next);
+}
+async function pullBriarPrint(){
+ const snapshot=town?.snapshot,view=town?.activeBriar;
+ if(!town||!snapshot||!view||session.room!==BRIAR_HOLLOW||briarPrintBusy)return;
+ if(ownsBriarPrint(snapshot.quest.awarded)){previewFieldPrint('briar-print');return;}
+ if(view.field.foe.phase!=='cleared'){
+  openPanel(BRIAR_PRINT_STOP.name);body.append(paragraph(BRIAR_PRINT_STOP.text));return;
+ }
+ briarPrintBusy=true;
+ feedback.textContent='Pressing the woodland print…';
+ try{
+  await flushMovement(true);
+  if(session.room!==BRIAR_HOLLOW||needResync||transitionBusy||town.snapshot?.playerId!==snapshot.playerId)return;
+  const result=await town.briarPractice({id:crypto.randomUUID(),encounter:view.encounter,action:'press-print'});
+  if(!result.ok){feedback.textContent=result.message;return;}
+  const confirmed=await town.load();
+  if(confirmed.playerId!==snapshot.playerId||session.room!==BRIAR_HOLLOW)return;
+  if(!ownsBriarPrint(confirmed.quest.awarded)){feedback.textContent='The print is being checked. Open Journal after the town updates.';return;}
+  if(result.firstPrint)music.cue('craft');
+  feedback.textContent=result.message;
+  previewFieldPrint('briar-print');
+ }catch(error){if(town.snapshot?.playerId===snapshot.playerId)feedback.textContent=(error as Error).message;}
+ finally{briarPrintBusy=false;}
 }
 const orchardAvailable=()=>!town||town.snapshot?.orchard!==undefined;
 if(town)scene.riverNow=town.serverNow;
@@ -983,6 +1014,13 @@ const workshop=new WorkshopUI({paperDoll:readPaperDoll,supplyFavors:()=>town?.sn
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town))??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },fieldJournal:body=>{
+ if(ownsBriarPrint(town?.snapshot?.quest.awarded)){
+  const entry=document.createElement('section');entry.className='journal-ready-return';entry.dataset.briarPrintJournal='';
+  const name=document.createElement('h3');name.textContent=BRIAR_PRINT.name;
+  const preview=document.createElement('button');preview.type='button';preview.className='destination';
+  preview.textContent='Preview woodland print';preview.onclick=()=>previewFieldPrint('briar-print');
+  entry.append(name,preview);body.append(entry);
+ }
  const pond=town?.snapshot?.pondWatch;
  if(pond&&pond!=='unavailable'&&pond.recorded.length){
   const next=POND_WATCH_IDS.find(id=>!pond.recorded.includes(id));
@@ -1325,6 +1363,7 @@ const briarControls=new BriarControls(document.querySelector('#briar-controls')!
  },
 });
 scene.briarView=()=>town?.activeBriar??null;
+scene.briarPrintReady=()=>town?.activeBriar?.field.foe.phase==='cleared'&&!ownsBriarPrint(town?.snapshot?.quest.awarded);
 scene.briarNow=()=>town?.serverNow()??Date.now();
 window.addEventListener('keydown',event=>briarControls.keyPress(event));
 function currentObjective(){return town?.snapshot?sharedObjective(town.snapshot,town.serverNow()):questStep(workshop.state);}
@@ -1661,6 +1700,7 @@ async function savePondObservation(id:PondWatchId,choice:string,active:()=>boole
  }catch{return 'The observation could not be saved. Your earlier notes are safe.';}
 }
 function activate(stop: Stop) {
+  if(stop.id===BRIAR_PRINT_STOP.id){void pullBriarPrint();return;}
   if(stop.id===INKWOOD_BRIAR_PATH.id&&!town){
     openSharedTownChoice('Briar Hollow','The Bailiff’s clearing is open in shared practice. The Inkwood trail stays safe.');
     return;
@@ -2080,7 +2120,10 @@ scene.onFrame = () => {
   const trayAction=trayNearby?
    (trayChecking?'Checking salvage tray…':dialAction&&reserved?'Open salvage tray':dialAction??(reserved?'Collect 1 Scrap':trayClock?'Salvage in '+trayClock.short:'Inspect salvage tray')):undefined;
   const trayActionLabel=trayClock&&!dialAction?'Inspect salvage tray. Next salvage in about '+trayClock.spoken:trayAction;
-  const state = (lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'');
+  const briarPress=stop?.id===BRIAR_PRINT_STOP.id?
+   ownsBriarPrint(town?.snapshot?.quest.awarded)?'Preview woodland print':
+   town?.activeBriar?.field.foe.phase==='cleared'?'Pull woodland print':'Inspect woodland print press':undefined;
+  const state = (lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
   if (state !== lastContext) {
     lastContext = state;
     const roomName=lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room===BRIAR_HOLLOW?'Briar Hollow':session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
@@ -2096,7 +2139,7 @@ scene.onFrame = () => {
     const claimLabel=claim?(chestClaimed?LOWER_LOOT[claim].name+' collected':'Open '+LOWER_LOOT[claim].name):undefined;
     const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
     const homeAction=stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
-     stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':homeReadingAction(stop);
+     stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':briarPress??homeReadingAction(stop);
     interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';
     if(recoveringInBed)interactLabel.textContent='Get up';

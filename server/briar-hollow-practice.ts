@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
-import {BRIAR_HOLLOW,HOLLOW_WORLD} from '../src/game/briar-hollow-room.ts';
+import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_WORLD} from '../src/game/briar-hollow-room.ts';
 import {briarIntentSchema,type BriarIntent,type BriarPracticeReply,type BriarPracticeView} from '../src/game/briar-practice-protocol.ts';
-import {canStand,type Point} from '../src/game/world.ts';
+import {canStand,clearSegment,type Point} from '../src/game/world.ts';
 import {snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from '../src/game/briar-hollow.ts';
 
 type Receipt={action:BriarIntent['action'];ok:boolean;message:string};
@@ -55,9 +55,15 @@ export class BriarHollowPractice {
   return phase!==attempt.sentPhase||now-attempt.sentAt>=interval?this.details(attempt):null;
  }
 
+ atPrintPress(resident:string,feet:ConfirmedFeet,now:number,encounter:string){
+  const attempt=this.advance(resident,feet,now),press=BRIAR_PRINT_STOP.point;
+  return attempt?.id===encounter&&attempt.state.foe.phase==='cleared'&&
+   Math.hypot(feet.position.x-press.x,feet.position.y-press.y)<=1.4&&
+   clearSegment(BRIAR_HOLLOW,feet.position,press,HOLLOW_WORLD);
+ }
  submit(resident:string,feet:ConfirmedFeet,now:number,raw:unknown):BriarPracticeReply{
   const parsed=briarIntentSchema.safeParse(raw);
-  if(!parsed.success)return {ok:false,message:'Choose a valid practice action.',view:null};
+  if(!parsed.success||parsed.data.action==='press-print')return {ok:false,message:'Choose a valid practice action.',view:null};
   const attempt=this.advance(resident,feet,now);
   if(!attempt)return {ok:false,message:'Enter Briar Hollow before using its practice actions.',view:null};
   const intent=parsed.data;

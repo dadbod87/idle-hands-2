@@ -1,4 +1,4 @@
-import {BRIAR_HOLLOW,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
+import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 import {BriarHollowArt} from './BriarHollowArt.ts';
 import {clockHands,TIMEKEEPER_ID} from '../game/workshop-timekeeper.ts';
@@ -835,6 +835,7 @@ export class WorldScene extends Phaser.Scene {
   waterlinePin=false;
   private briarArt?:BriarHollowArt;
   briarView?:()=>BriarPracticeView|null;
+  briarPrintReady?:()=>boolean;
   briarNow=Date.now;
   private practiceBand?:Phaser.GameObjects.Graphics;
   private practiceBandWeapon:FieldWeapon|null=null;
@@ -1676,6 +1677,7 @@ export class WorldScene extends Phaser.Scene {
       this.paintPumpworks();
     } else if(this.room===BRIAR_HOLLOW) {
       this.briarArt=new BriarHollowArt(this);
+      label(BRIAR_PRINT_STOP.point.x+.5,BRIAR_PRINT_STOP.point.y+.86,'Print press').setFontSize(12);
       for(const [x,y,kind] of [[7.3,6.8,'birch'],[18.5,6.9,'oak'],[5.3,14.25,'oak'],[20.5,14.3,'fruit']] as const){
         const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;
         const py=(y+.5)*TILE,px=(x+.5)*TILE;
@@ -2170,7 +2172,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.samplePresentationFrames && this.lastFrame && !document.hidden) { this.frameSamples.push(time - this.lastFrame); if (this.frameSamples.length > 600) this.frameSamples.shift(); }
     this.lastFrame = this.samplePresentationFrames?time:0;
     this.updateDecorations(x,y);
-    if(this.briarArt)this.briarArt.paint(this.briarView?.()??null,this.briarNow(),delta,this.reducedMotion.matches);
+    if(this.briarArt)this.briarArt.paint(this.briarView?.()??null,this.briarNow(),delta,this.reducedMotion.matches,this.briarPrintReady?.()??false);
     if(this.houseView)this.houseView.setVisible(true);this.drawNeighborhood();
     this.paintBridgeCeremony();
     this.paintGlasshouseOpening();

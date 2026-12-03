@@ -1515,6 +1515,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "briar-print",
+      "path": "art/briar/officially-outdoors.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "pond-print",
       "path": "art/pond/pond-print.svg",
       "kind": "original-svg"

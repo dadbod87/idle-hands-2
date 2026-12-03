@@ -1,3 +1,4 @@
+import {BRIAR_PRINT_AWARD} from '../src/game/briar-print.ts';
 import {BOOT_RACK_ID,BOOT_RACK_RECIPE} from '../src/game/bench-furnishings.ts';
 import {BENCH_ID,BENCH_RECIPE} from '../src/game/two-person-bench.ts';
 import {TIMEKEEPER_ID,TIMEKEEPER_RECIPE} from '../src/game/workshop-timekeeper.ts';
@@ -111,6 +112,27 @@ test('playable housing current inventory and durable construction',{skip:!url},a
   const visitor=await new TownStore(pool,{now:()=>now}).snapshot('bea');
   assert.equal(visitor.workshop.owned[TIMEKEEPER_ID],undefined);
   assert.equal(visitor.plots.find(p=>p.id===placed.snapshot.plot!.id)?.placements['north-middle'],TIMEKEEPER_ID);
+ });
+ await t.test('a woodland print belongs to one resident and may move between durable home frames',async()=>{
+  await confirm('aster','garden-studio-2');
+  const build=await finish();
+  const home=build.snapshot.plot!;
+  const inside:TownPosition={room:'home-expanded',homePlotId:home.id,position:{x:9,y:11}};
+  const display={kind:'display-home-keepsake',plotId:home.id,keepsake:'briar-print',slot:'entry'};
+  assert.equal((await act('aster',display,inside)).ok,false);
+  const grants=await Promise.all([store.saveBriarPrint('aster'),store.saveBriarPrint('aster')]);
+  assert.equal(grants.filter(Boolean).length,1);
+  assert.equal((await store.snapshot('aster')).quest.awarded.filter(id=>id===BRIAR_PRINT_AWARD).length,1);
+  assert.equal((await act('bea',display,inside)).ok,false);
+  assert.ok((await act('aster',display,inside)).ok);
+  const visible=await store.snapshot('bea',()=>inside);
+  assert.equal(visible.plots.find(plot=>plot.id===home.id)?.wallDisplay,'briar-print');
+  assert.ok(!visible.quest.awarded.includes(BRIAR_PRINT_AWARD));
+  const moved=await act('aster',{...display,slot:'workroom'},inside);
+  assert.ok(moved.ok,moved.message);
+  const stored=(await new TownStore(pool,{now:()=>now}).snapshot('aster',()=>inside)).plot;
+  assert.equal(stored?.workroomDisplay,'briar-print');
+  assert.equal(stored?.wallDisplay,undefined);
  });
  await t.test('completion waits for trusted exterior occupants and retained interior positions remain safe',async()=>{await confirm();await finish();await confirm('aster','garden-studio-2');now+=6*H;occupants=[{districtId:'1',point:{x:9,y:10}}];const refused=await act('aster',{kind:'housing-finish'});assert.equal(refused.ok,false);assert.equal(refused.snapshot.plot!.planId,'pocket-cottage-1');occupants=[];const done=await act('aster',{kind:'housing-finish'});assert.ok(done.ok,done.message);assert.equal(done.snapshot.plot!.level,2);assert.equal((await act('bea',{kind:'housing-finish'})).ok,false);const geometry=housingWorld(done.snapshot.plots,'1');assert.equal(canStand('neighborhood',{x:6,y:6.5}),false);assert.ok(canStand('neighborhood',{x:6,y:6.5},geometry));assert.equal(canStand('neighborhood',{x:9,y:10},geometry),false);});
  await t.test('paid build/history survive fresh service; SQL deadline changes refuse',async()=>{const {r}=await confirm('aster','garden-studio-2');const before=(await pool.query('select * from ih2.housing_builds')).rows;store=new TownStore(pool,{now:()=>now});assert.deepEqual((await store.snapshot('aster')).housing.build,r.snapshot.housing.build);await assert.rejects(()=>pool.query(`update ih2.housing_builds set build=jsonb_set(build,'{readyAt}','0')`),/immutable/);assert.deepEqual((await pool.query('select * from ih2.housing_builds')).rows,before);assert.ok((await finish()).ok);});

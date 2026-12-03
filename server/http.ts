@@ -1,5 +1,5 @@
 import {BRIAR_HOLLOW} from '../src/game/briar-hollow-room.ts';
-import type {BriarPracticeView} from '../src/game/briar-practice-protocol.ts';
+import {briarIntentSchema,type BriarPracticeView} from '../src/game/briar-practice-protocol.ts';
 import {BriarHollowPractice} from './briar-hollow-practice.ts';
 import {isStormglassAction} from '../src/game/stormglass-caster.ts';
 import {isRepeaterAction} from '../src/game/hedgerow-repeater.ts';
@@ -284,6 +284,19 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
       const at=now();
       if(session.expires<=at)return json(res,401,{message:'Your practice session expired.'});
       if(!fieldConnected(id))return json(res,409,{message:'Reconnect before using the practice controls.'});
+      const parsed=briarIntentSchema.safeParse(intent);
+      if(parsed.success&&parsed.data.action==='press-print'){
+       const allowed=briar.atPrintPress(id,current.value,at,parsed.data.encounter);
+       const view=briar.snapshot(id,current.value,at);
+       if(!allowed)return json(res,200,{
+        ok:false,message:'Win your own bout, then walk to the print press below the posts.',practice:briarView(id,view),
+       });
+       const firstPrint=await store.saveBriarPrint(id);
+       if(firstPrint)invalidateResident(id);
+       return json(res,200,{ok:true,firstPrint,
+        message:firstPrint?'Officially Outdoors saved. The forest has signed your paperwork.':'Your woodland print is already in the Journal.',
+        practice:briarView(id,view)});
+      }
       const result=briar.submit(id,current.value,at,intent);
       if(result.view)sendBriar(id,result.view);
       const {view,...outcome}=result;

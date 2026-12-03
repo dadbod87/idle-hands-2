@@ -93,7 +93,7 @@ export function strikeHollow(state:BriarState):BriarState{
  const health=Math.max(0,foe.health-(opening?readyWeapon.counter:readyWeapon.damage));
  if(health)return {...swing,foe:{...foe,health},message:opening?'Counter landed.':'Hit landed.'};
  return {...swing,foe:{...foe,health,phase:'cleared',warning:null},wins:state.wins+1,
-  message:'Bailiff bested. The path back to Inkwood is clear.'};
+  message:'Bailiff bested. Pull a print below the posts.'};
 }
 
 export function snackHollow(state:BriarState):BriarState{

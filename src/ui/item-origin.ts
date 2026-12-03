@@ -40,6 +40,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'cider-print':{quality:'rare',source:'Hidden Valley’s first pressing'},
  'notice-hanging':{quality:'rare',source:'Crafted at the sewing table'},
  'pond-print':{quality:'uncommon',source:'Founders’ Pond observations'},
+ 'briar-print':{quality:'uncommon',source:'Won the Briar Hollow practice bout'},
  'archive-chart':{quality:'uncommon',source:'Flooded Archive chest'},
  'collector-gauge':{quality:'rare',source:'Collector’s chest'},
  'collector-dial':{quality:'rare',source:'Collector rematch'},

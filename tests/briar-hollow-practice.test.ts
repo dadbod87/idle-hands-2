@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {BriarHollowPractice} from '../server/briar-hollow-practice.ts';
-import {BRIAR_HOLLOW,HOLLOW_START} from '../src/game/briar-hollow-room.ts';
+import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_START} from '../src/game/briar-hollow-room.ts';
 import {briarPracticeViewSchema} from '../src/game/briar-practice-protocol.ts';
 import type {Point} from '../src/game/world.ts';
 
@@ -60,6 +60,10 @@ test('invalid actions, replay and persistent inventory are isolated from the fie
  assert.equal(practice.submit('a',feet(at),end,strike).view?.field.foe.health,3);
  const clear=practice.submit('a',feet(at),end+470,{...strike,id:randomUUID()});
  assert.equal(clear.view?.field.foe.phase,'cleared');
+ assert.equal(practice.atPrintPress('a',feet(at),end+470,rush.encounter),false);
+ assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),end+900,rush.encounter),true);
+ assert.equal(practice.atPrintPress('b',feet(BRIAR_PRINT_STOP.point),end+900,rush.encounter),false);
+ assert.equal(practice.atPrintPress('a',{room:'trail',position:BRIAR_PRINT_STOP.point},end+900,rush.encounter),false);
  assert.equal(practice.submit('a',feet(at),end+950,{...strike,id:randomUUID()}).ok,false);
  practice.leave('a');
  const next=practice.snapshot('a',feet(HOLLOW_START),end+2000)!;

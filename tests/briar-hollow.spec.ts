@@ -1,5 +1,7 @@
 import {expect,test,type Page} from '@playwright/test';
-import {BRIAR_HOLLOW,HOLLOW_EXIT,HOLLOW_INKWOOD_FRONT,HOLLOW_START,INKWOOD_BRIAR_PATH} from '../src/game/briar-hollow-room.ts';
+import {BRIAR_HOLLOW,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_INKWOOD_FRONT,HOLLOW_START,INKWOOD_BRIAR_PATH} from '../src/game/briar-hollow-room.ts';
+import {BRIAR_PRINT_AWARD} from '../src/game/briar-print.ts';
+import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import type {BriarPracticeView} from '../src/game/briar-practice-protocol.ts';
 import type {Point} from '../src/game/world.ts';
 
@@ -9,6 +11,7 @@ type Pilot={
  snapshot():{room:string;position:Point;nearby?:string};
  screenPoint(x:number,y:number):Point;
  workshop():{inventory:Record<string,number>;revision:number};
+ town():{quest:{awarded:string[]}};
 };
 declare global {interface Window {__pilot?:Pilot}}
 const get=(page:Page)=>page.evaluate(()=>window.__pilot?.briarPractice());
@@ -93,6 +96,26 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   expect((await get(peer))?.field.foe.phase).toBe('patrol');
   expect((await get(peer))?.field.health).toBe(6);
   expect((await get(peer))?.encounter).toBe(guest);
+  await press(owner,'Places',true);
+  await owner.locator('[data-destination='+BRIAR_PRINT_STOP.id+']').tap();
+  await press(owner,'Pull woodland print',true);
+  const print=owner.getByRole('dialog',{name:'Officially Outdoors',exact:true});
+  await expect(print).toBeVisible();
+  const art=print.getByRole('img',{name:'Framed print with an amber pressed leaf and a red approval stamp'});
+  await expect.poll(()=>art.evaluate((element:HTMLImageElement)=>element.naturalWidth)).toBe(180);
+  await owner.screenshot({path:info.outputPath('phone-woodland-print.png')});
+  expect(await owner.evaluate(award=>window.__pilot!.town().quest.awarded.includes(award),BRIAR_PRINT_AWARD)).toBe(true);
+  expect(await peer.evaluate(award=>window.__pilot!.town().quest.awarded.includes(award),BRIAR_PRINT_AWARD)).toBe(false);
+  const repeated=await owner.evaluate(async({schema,encounter})=>{
+   const reply=await fetch('/api/town/briar-practice',{method:'POST',
+    headers:{'Content-Type':'application/json','X-IH2-Schema':schema},
+    body:JSON.stringify({id:crypto.randomUUID(),encounter,action:'press-print'}),
+   });
+   const value=await reply.json();
+   return {ok:value.ok,firstPrint:value.firstPrint};
+  },{schema:TOWN_SCHEMA,encounter:opponent!});
+  expect(repeated).toEqual({ok:true,firstPrint:false});
+  await press(owner,'Close panel',true);
   const ending=await stock(owner);
   expect(ending?.inventory).toEqual(starting?.inventory);
   expect(ending?.revision).toBe(starting?.revision);
@@ -102,6 +125,11 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect.poll(async()=>(await feet(owner))?.room).toBe('trail');
   expect((await feet(owner))?.position).toEqual(HOLLOW_INKWOOD_FRONT);
   expect(await get(owner)).toBeNull();
+  await owner.reload();
+  await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await press(owner,'Journal',true);
+  await press(owner,'Preview woodland print',true);
+  await expect(print).toBeVisible();
   await peer.locator('canvas').focus();
   await peer.keyboard.down('ArrowUp');
   try{

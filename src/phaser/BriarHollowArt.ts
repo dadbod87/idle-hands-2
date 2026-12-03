@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import {HOLLOW_POSTS,HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
+import {BRIAR_PRINT_STOP,HOLLOW_POSTS,HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 import {TILE,type Point} from '../game/world.ts';
 
@@ -10,6 +10,7 @@ export class BriarHollowArt {
  private readonly enemy:Phaser.GameObjects.Graphics;
  private readonly lane:Phaser.GameObjects.Graphics;
  private readonly swing:Phaser.GameObjects.Graphics;
+ private readonly pressMark:Phaser.GameObjects.Graphics;
  private view:Foe|null=null;
  private phase:Foe['phase']|null=null;
  private health=0;
@@ -48,6 +49,18 @@ export class BriarHollowArt {
    }
   }
   this.posts(scene);
+  const press=pixel(BRIAR_PRINT_STOP.point);
+  const stand=scene.add.graphics().setPosition(press.x,press.y).setDepth(press.y);
+  stand.fillStyle(0x687652,.38).fillEllipse(0,4,52,12);
+  stand.fillStyle(0x906a44,1).fillRoundedRect(-21,-22,42,24,4);
+  stand.lineStyle(2,0x5d4932,1).strokeRoundedRect(-21,-22,42,24,4);
+  stand.fillStyle(0xd9b888,1).fillRoundedRect(-25,-27,50,11,3);
+  stand.lineStyle(2,0x5d4932,1).strokeRoundedRect(-25,-27,50,11,3);
+  stand.fillStyle(0xece0b5,1).fillRect(-10,-34,21,10);
+  stand.lineStyle(2,0x907d51,1).strokeRect(-10,-34,21,10);
+  this.pressMark=scene.add.graphics().setPosition(press.x,press.y-43).setDepth(press.y+1).setVisible(false);
+  this.pressMark.fillStyle(0xf2cb7d,1).fillTriangle(-7,-7,7,-7,0,0);
+  this.pressMark.lineStyle(2,0x705435,1).strokeTriangle(-7,-7,7,-7,0,0);
   this.lane=scene.add.graphics().setDepth(0);
   this.enemy=scene.add.graphics().setVisible(false);
   this.swing=scene.add.graphics().setVisible(false);
@@ -89,7 +102,8 @@ export class BriarHollowArt {
   ink.fillStyle(0x534b33,1).fillRoundedRect(-barWidth/2,-46,barWidth,7,2);
   ink.fillStyle(0xd5ad6d,1).fillRect(-barWidth/2+2,-44,(barWidth-4)*foe.health/7,3);
  }
- paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean){
+ paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean){
+  if(this.pressMark.visible!==printReady)this.pressMark.setVisible(printReady);
   if(!value){
    if(this.view){this.enemy.setVisible(false);this.swing.setVisible(false);this.lane.clear();this.view=null;this.sequence=0;this.warningKey='';}
    return;

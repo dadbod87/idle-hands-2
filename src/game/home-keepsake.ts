@@ -1,3 +1,4 @@
+import {BRIAR_PRINT} from './briar-print.ts';
 import { SURVEY_IDS, type SurveyId } from './fieldwork.ts';
 
 export const NATURALIST_KEEPSAKE = {
@@ -69,6 +70,7 @@ export const POND_PRINT={
 } as const;
 
 export const HOME_KEEPSAKES = {
+ 'briar-print':BRIAR_PRINT,
  'pond-print':POND_PRINT,
  naturalist: NATURALIST_KEEPSAKE,
  'woodland-certificate': WOODLAND_KEEPSAKE,
@@ -79,7 +81,7 @@ export const HOME_KEEPSAKES = {
  'cider-print':CIDER_PRINT,
  'notice-hanging':NOTICE_HANGING,
 } as const;
-const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','collector-dial','archive-chart','cider-print','notice-hanging','pond-print'] as const;
+const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','collector-dial','archive-chart','cider-print','notice-hanging','pond-print','briar-print'] as const;
 type WallDisplay=typeof WALL_DISPLAY_IDS[number];
 export const HOME_KEEPSAKE_IDS=['naturalist',...WALL_DISPLAY_IDS] as const;
 export type HomeKeepsake=typeof HOME_KEEPSAKE_IDS[number];

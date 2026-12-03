@@ -483,7 +483,7 @@ export class LowerWorksOuting {
     }
     outing.progress=next.progress;
     const message=kind==='tool-chest'?'Stores chest opened · 2 Scrap added to Bag.':loot.name+' opened · '+loot.reward+' collected.';
-    const learned=kind==='collector-reward'?' Plate pattern and a training point earned.':
+    const learned=kind==='collector-reward'?' Plate pattern learned. Training point earned. Open your Journal for Training.':
       kind==='archive-chest'?' Repeater pattern learned.':'';
     return reply(true,message+learned,{stockChanged:true});
   }

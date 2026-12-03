@@ -42,6 +42,7 @@
 | Hedgehide Jerkin | `4f91971` | Standalone moving fit on four residents and 28 poses. Chrome keyboard and 320-pixel WebKit touch at 200% text passed. Two isolated order and repair tests passed. Game connection remains pending. |
 | Mabel’s Orchard Trellis | `946a5f7` | Standalone yard fitting in desktop Chrome and 320-pixel WebKit at 200% text. Preview names the displaced planter, moving the trellis keeps it packed, and both spots clear the lane. |
 | Everyday outfit motion | `23b61fa` | Four default sheets match. Chrome and WebKit each verified 336 combinations, same face and foot pixels, independent fitting and reduced motion. |
+| Ordinary Bag acquisition labels | `08952c4` | Build and design passed. Six focused local Chrome and WebKit passes covered the crafted cabinet at 320 pixels with 200% text, full-workshop placement and direct stack drag. Existing gameplay and saves were exercised with fictional local saves. |
 | First-arc roster | `f597086` | Spells out 50 choices by family and source, with 30 references to earlier practice routes, 6 integration candidates, and 14 studies. |
 
 ## What a player can review
@@ -106,6 +107,8 @@ The [moving jerkin study](https://github.com/dadbod87/idle-hands-2/tree/design/h
 The [orchard yard study](https://github.com/dadbod87/idle-hands-2/tree/design/orchard-trellis) proposes a First Pressing pattern, two Pine and one Marigold for a one-hour craft. Preserves the First Pressing print for indoor display. [Desktop yard](trellis-desktop.png) · [Phone yard at 200% text](trellis-phone.png)
 
 The [moving everyday clothes study](https://github.com/dadbod87/idle-hands-2/tree/design/moving-everyday-outfits) uses the game’s original resident gait and visible sleeve motion. Neither layer affects protection. [Desktop fit](everyday-outfit-desktop.png) · [320-pixel WebKit fit](everyday-outfit-phone.png)
+
+The [acquisition label follow-up](https://github.com/dadbod87/idle-hands-2/tree/feat/bag-acquisition-labels) includes the named quality and source for crafted furniture, starter furnishings, the saw, kerchief and orchard snacks. The hover preview leaves the drag row clear and the tapped view keeps long names intact. [Desktop cabinet inspection](desktop-cabinet-source.png) · [Cabinet inspection at 200% phone text](phone-cabinet-source.png)
 
 ## Evidence boundaries
 

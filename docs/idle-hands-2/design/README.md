@@ -127,4 +127,4 @@ November11 owner refinement: [ACTIVITY_DEPTH](../ACTIVITY_DEPTH.md) audits long-
 
 [Field armor condition](FIELD_ARMOR_CONDITION.md) tracks wear, declining repair ceilings, and replacements as a proposed crafting loop.
 
-[Gear, wardrobe and home depth from the Second Age era](SECOND_AGE_ITEM_DEPTH.md) records the original item families, phased catalog targets, wardrobe compatibility, confirmed acquisition routes, and the first real layering trial.
+[Gear, wardrobe and home depth from the Second Age era](SECOND_AGE_ITEM_DEPTH.md) records the original item families, phased catalog targets, wardrobe compatibility, confirmed acquisition routes, and the first real layering trial. The [first-arc item roster](FIRST_ARC_ITEM_ROUTES.md) marks which acquisition routes are playable, which are in review, and which are design studies.

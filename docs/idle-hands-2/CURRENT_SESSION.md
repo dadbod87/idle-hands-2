@@ -1,3 +1,7 @@
+# December 2 — first item collection review
+
+The first review batch combines Gear and item tooltips, the Collector’s Blue Enamel Dial and housing display, the Rain Clerk’s Cape, the Wicket Buckler, the Gatekeeper’s Maul, Mosswalk Boots, the Two-Person Bench and the Damp-Boot Rack. The [item roster](design/FIRST_ARC_ITEM_ROUTES.md) records the first-arc breadth and planned acquisition routes. The [dated verification report](https://github.com/dadbod87/idle-hands-2/blob/docs/dec02-overnight-evidence/docs/evidence/2026-12-02-item-collection/REPORT.md) tracks exact local checkpoints and test fixtures. Keep saved previews and databases stopped. Check the two older open PRs before any hosted validation or merge. Continue with a measured leather-versus-plate encounter and a distinct casual wardrobe once this candidate has passed its own acceptance checks.
+
 # December 2 — crafted items, quest rewards and rare finds
 
 Use `feat/item-rarity-labels` for the visual item-quality and source labels. The [rarity handoff](handoffs/2026-12-02-item-rarity.md) describes what the current labels mean and the proposed first repeatable rare find.

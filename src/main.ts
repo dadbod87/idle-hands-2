@@ -398,10 +398,10 @@ function paintMarketFair(){
 }
 function ciderJournalState():CiderJournalState{
  const batch=town?.snapshot?.ciderBatch,pantry=town?.snapshot?.orchard;
- if(!town||needResync||session.room!=='hidden-valley'||!batch||batch.mine||!pantry||pantry==='unavailable')return null;
+ if(!town||needResync||session.room!=='hidden-valley'||!batch||batch.mine||pantry==='unavailable')return null;
  const phase=ciderPhase(batch,town.serverNow());
  if(phase==='pressing')return 'pressing';
- if(phase==='serving')return pantry.snacks>=SNACK_CAP?'pouch-full':'ready';
+ if(phase==='serving')return (pantry?.snacks??0)>=SNACK_CAP?'pouch-full':'ready';
  return null;
 }
 function paintValleyCanopy(){

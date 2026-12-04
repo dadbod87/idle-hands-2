@@ -1143,7 +1143,66 @@ test('Plate and jerkin report their actual losses on the same Collector lunge',a
    await expect(condition).toHaveText(trial.gear+' '+(trial.condition-trial.wear)+'/'+trial.condition);
    await expect(page.locator('#feedback')).toHaveText('−'+trial.damage+' Health · '+trial.gear+' −'+trial.wear+' Condition');
    await page.screenshot({path:info.outputPath('collector-contact-'+trial.gear.toLowerCase()+'.png')});
+   await press('Bag');
+   if(trial.touch)await bagPocket(page,'equipment').tap();else await bagPocket(page,'equipment').click();
+   await inspectBagItem(page,trial.touch?'Sluicekeeper’s Plate':'Hedgehide Jerkin',trial.touch);
+   const card=page.locator('[data-pump-bag='+(trial.touch?'plate':'jerkin')+']');
+   await expect(card).toContainText(trial.touch?'Forge refit below 54 Condition':'Sewing table mend below 27 Condition');
+   await expect(card.getByRole('button',{name:'Open exit routes',exact:true})).toBeHidden();
    expect(errors).toEqual([]);
+  }finally{await context.close();}
+ }
+});
+
+test('Used plate and jerkin walk to their stations and pay once for explicit service',async({browser},info)=>{
+ test.setTimeout(85_000);
+ for(const trial of [
+  {name:'Copper Needle',item:'Sluicekeeper’s Plate',id:'plate',walk:'Walk to the Dry-side forge',service:'Refit to 54 · 1 Scrap + 1 Supply',
+   action:'refit-plate',current:50,ceiling:72,after:54,scrap:1,room:'pumpworks'},
+  {name:'Hedge Pocket',item:'Hedgehide Jerkin',id:'jerkin',walk:'Walk to the sewing table',service:'Mend to 27 condition · 1 Supply',
+   action:'mend-jerkin',current:24,ceiling:36,after:27,scrap:2,room:'workshop'},
+ ]){
+  const context=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+  const page=await context.newPage(),requests:string[]=[];
+  page.on('request',request=>{
+   if(request.method()==='POST'&&request.url().endsWith('/api/town/field')&&request.postData()?.includes(trial.action))
+    requests.push(request.postDataJSON().id);
+  });
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  const snapshot=async()=>{
+   const response=await page.request.get(new URL('/api/town/snapshot',page.url()).href,{headers:{'X-IH2-Schema':TOWN_SCHEMA}});
+   expect(response.ok()).toBe(true);
+   return (await response.json()).snapshot;
+  };
+  try{
+   const port=process.env.IH2_HOUSING_REVIEW==='1'?4241:4231;
+   await page.goto('http://127.0.0.1:'+port+'/?town=1&sky-study=1&phase=day&weather=clear');
+   await button(trial.name).tap();
+   await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+   await button('Bag').tap();
+   await bagPocket(page,'equipment').tap();
+   await inspectBagItem(page,trial.item,true);
+   const card=page.locator('[data-pump-bag='+trial.id+']');
+   await expect(card).toContainText('Condition '+trial.current+'/'+trial.ceiling);
+   await button(trial.walk).tap();
+   const repair=button(trial.service);
+   await expect(repair).toBeEnabled({timeout:35_000});
+   await expect(page.locator('#location')).toHaveAttribute('data-room',trial.room);
+   const prior=await snapshot();
+   expect(prior.workshop.inventory).toMatchObject({scrap:2,supplies:2});
+   expect(requests).toEqual([]);
+   await repair.scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('phone-service-'+trial.id+'.png')});
+   await repair.tap();
+   await expect(page.getByRole('dialog')).toContainText('Condition '+trial.after+'/'+trial.after);
+   await expect.poll(async()=>(await snapshot()).workshop.inventory).toMatchObject({scrap:trial.scrap,supplies:1});
+   expect(requests).toHaveLength(1);
+   await page.reload();
+   await button('Bag').tap();
+   await bagPocket(page,'equipment').tap();
+   await inspectBagItem(page,trial.item,true);
+   await expect(card).toContainText('Condition '+trial.after+'/'+trial.after);
+   await expect(button(trial.walk)).toBeHidden();
   }finally{await context.close();}
  }
 });

@@ -1156,10 +1156,18 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       const mend=nextJerkinMend(condition);
       if(mend){direction='Mending costs 1 Supply and restores '+mend.ceiling+' condition.';needsService=true;}
       else if(jerkinCanReplace(condition)){direction='Replace it at the sewing table for 1 Scrap and 2 Supplies.';needsService=true;}
+      else {
+       const next=nextJerkinMend({...condition,current:0});
+       direction+=next?' Sewing table mend below '+next.ceiling+' Condition · 1 Supply.':' Replace at the sewing table when broken.';
+      }
      }else if(armor==='plate'&&isPlateCondition(condition)){
       const refit=nextPlateRefit(condition);
       if(refit){direction+=' Forge refit gives '+refit.ceiling+' condition for 1 Scrap and 1 Supply.';needsService=true;}
       else if(plateCanReplace(condition)){direction='Replace at the forge for 2 Scrap and 2 Supplies.';needsService=true;}
+      else {
+       const next=nextPlateRefit({...condition,current:0});
+       direction+=next?' Forge refit below '+next.ceiling+' Condition · 1 Scrap + 1 Supply.':' Replace at the forge when broken.';
+      }
      }else if(armor==='riveted'&&!isJerkinCondition(condition)&&!isPlateCondition(condition)&&condition.ceiling!==LOAN_CONDITION&&stage!=='Serviceable'){
       const repair=nextRepair(condition);
       if(repair){

@@ -2523,7 +2523,7 @@ scene.onFrame = () => {
     const hint=atMarket?'Makers’ board and town fair.':cafeApproach?'Tastings and the parcel shelf.':lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
     if(district&&district.name!=='Town square'&&(feedback.textContent===FIRST_DEPOT_HINT||feedback.textContent===lastDistrictHint)){feedback.textContent=district.hint;lastDistrictHint=district.hint;}
     if(location.dataset.room!==session.room)location.dataset.room=session.room;
-    location.toggleAttribute('data-compact-landmark',atMarket||cafeApproach);
+    location.toggleAttribute('data-compact-landmark',atMarket||cafeApproach||session.room===BRIAR_HOLLOW||session.room.startsWith('home'));
     if (locationTitle.data !== roomName) locationTitle.data = roomName;
     if (locationHint.textContent !== hint) locationHint.textContent = hint;
     if (practiceLabel) {

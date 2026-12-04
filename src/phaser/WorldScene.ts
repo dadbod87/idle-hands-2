@@ -1,3 +1,5 @@
+import type {BirdAnchor} from './ResidentialLife.ts';
+import {YARD_BIRD_ART,YARD_BIRD_TEXTURE} from '../art/yard-bird.ts';
 import {ALDER_RACK,BIRD_BOX} from '../game/alder-joinery.ts';
 import {emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import {gloveLayerKey,gloveSheet,validGloveDye,type GloveDye} from '../game/copperwork-gloves.ts';
@@ -1398,6 +1400,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if(room==='neighborhood'){
       loadRoomArt('yard-alder-bird-box',BIRD_BOX.art);
+      loadRoomArt(YARD_BIRD_TEXTURE,YARD_BIRD_ART);
       const homeStreet=[HOME_ART.starterExterior,HOME_ART.expandedExterior,...Object.values(YARD_ART).filter(art=>art!==YARD_ART.letterbox).map(art=>art.art)];
       for(const key of homeStreet)loadRoomArt(key,'/art/homes/'+key+'.svg');
       for(const asset of HOUSING_ASSETS)loadRoomArt(asset.id,'/art/housing/'+asset.file);
@@ -2105,7 +2108,7 @@ export class WorldScene extends Phaser.Scene {
   private yardViews:Phaser.GameObjects.Image[]=[];
   private drawNeighborhood(){
     if(this.room!=='neighborhood'||!this.streetDirty)return;this.streetDirty=false;this.streetWindows=[];for(const v of this.constructionArt)v.destroy();this.constructionArt=[];for(const v of this.yardViews)v.destroy();this.yardViews=[];
-    const chimneys:ChimneyAnchor[]=[];
+    const chimneys:ChimneyAnchor[]=[],birds:BirdAnchor[]=[];
     for(const view of this.streetViews){
       const parcel=PARCELS[view.slot-1],plot=this.streetPlots.find(p=>{const a=addressForPlot(p.id);return a.block===this.districtId&&a.slot===view.slot;});
       view.plotId=plot?.id??null;view.boundary.setVisible(!!plot);
@@ -2118,6 +2121,7 @@ export class WorldScene extends Phaser.Scene {
         const x=(parcel.foot.x+1.7)*TILE,y=(parcel.foot.y+.16)*TILE;
         const birdBox=this.add.image(x,y,'yard-alder-bird-box').setOrigin(.5,1).setDisplaySize(32,37).setDepth(y+.2);
         this.yardViews.push(birdBox);
+        birds.push({plotId:plot.id,slot:view.slot,x:x-3,y:y-33,depth:y+.3});
       }
       const construction=this.buildingSites.find(b=>{const a=addressForPlot(b.plotId);return a.block===this.districtId&&a.slot===view.slot;});
       if(construction){
@@ -2131,7 +2135,7 @@ export class WorldScene extends Phaser.Scene {
       const work=construction?'\n'+constructionPhaseLabel(construction.phase)+(plot?' · home open':''):'';
       view.label.setText(parcel.number+' '+parcel.street+'\n'+person+work);
     }
-    this.residentialLife?.replace(chimneys);this.sky?.setWindows(this.streetWindows);
+    this.residentialLife?.replace(chimneys,birds);this.sky?.setWindows(this.streetWindows);
   }
   visualState(){const camera=this.cameras.main;return {
     mossbank:{
@@ -2202,7 +2206,9 @@ export class WorldScene extends Phaser.Scene {
     this.sky?.motion(0,this.ambientEnabled);
     if(this.ambientEnabled)this.ambientMs+=cosmeticStep(delta);
     this.paintOrchardKeeper();
-    this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood');
+    const minute=this.sky?.minuteOfDay()??720;
+    this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood',
+      this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140);
     this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView);
     this.commonsLife?.showRiverFloat(this.riverCast,this.cameras.main.worldView,this.ambientMs,this.ambientEnabled,this.riverCast?this.riverNow():0);
     if(this.room==='square'||this.room==='hidden-valley'){

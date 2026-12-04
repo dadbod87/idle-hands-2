@@ -1,3 +1,7 @@
+## December 4 late session · bench, homes and field recovery
+
+Use [the latest local playability handoff](handoffs/2026-12-04-late-playability.md) on `review/dec04-late-playability`. Keep the afternoon and complete-browser checkpoints available. The evidence branch records the exact source and test scope for each checkpoint.
+
 ## December 4 afternoon · returning to work and to neighbors
 
 Use [the afternoon playability handoff](handoffs/2026-12-04-afternoon-playability.md) on `review/dec04-afternoon-playability`. It adds searchable saved homes, clearer forge and sewing deadlines, optional Riverwalk cues and the batched command write. The separate `feat/dec04-pond-return-outing` checkpoint has the connected streets, rare lantern, house handover and bench return. Check each exact gate in the dated evidence. Keep the saved previews and databases stopped and preserve the standing PR order.

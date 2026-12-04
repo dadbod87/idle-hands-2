@@ -4,6 +4,6 @@ After First Pressing, the workbench offers the next useful trip when the trellis
 
 A return action opens the same recipe and places focus on its heading. Players can leave to gather an ingredient while their bench is busy. Travel and previews consume nothing. Gathering, harvesting and crafting use the same server commands and costs as before.
 
-The phone browser route starts with an already mature fictional marigold. It takes the free saw lesson at Nella’s, equips the saw, gathers pine, visits the actual allotment, harvests the flower, returns to the recipe, and continues through crafting and yard placement. The next usability pass can compare whether the route is still easy to find when the plant has four hours left.
+The phone browser route takes Nella’s free saw lesson, equips the saw, and collects pine. It goes to the allotment with the marigold seed selected, plants in Bed 2, and checks the remaining time at the bench. After advancing only the disposable fixture clock, it sees the harvest message, goes straight to Bed 2, harvests the flower and returns to craft and place the trellis.
 
-The follow-up shows the planted marigold’s remaining time or harvest readiness at the recipe. The garden route selects the marigold’s bed or an empty bed with the marigold seed selected. No tending, planting or harvesting occurs during travel. The browser scenario advances only its disposable fixture clock and then checks the same route after the plant matures.
+The full suite showed that other housing tests had already advanced the shared clock past the deadline of the original preplanted crop. Planting during the walkthrough makes the deadline relative to that resident’s actual action and keeps both the growing and ready states under test.

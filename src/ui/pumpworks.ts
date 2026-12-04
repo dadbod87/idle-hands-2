@@ -1370,7 +1370,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }
   if(remote)for(const portable of [
    {id:'lantern',slot:'lantern',name:LANTERN_NAME,art:LANTERN_ICON,equip:'equip-lantern',pack:'pack-lantern',
-    equipLabel:'Clip on lantern',packLabel:'Pack lantern',ability:'Lights the Pumpworks floor.'},
+    equipLabel:'Clip on lantern',packLabel:'Pack lantern',ability:'Lights the Pumpworks and dark woodland trails.'},
    {id:'buckler',slot:'offhand',name:BUCKLER_NAME,art:BUCKLER_ART,equip:'equip-buckler',pack:'pack-buckler',
     equipLabel:'Equip Wicket Buckler',packLabel:'Pack Wicket Buckler',ability:'Brace lasts 0.25 s longer against charges in Lower Pumpworks.'},
   ] as const){

@@ -9,6 +9,7 @@ import {emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import {gloveLayerKey,gloveSheet,validGloveDye,type GloveDye} from '../game/copperwork-gloves.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_SIGN,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH,MOSSWARD_POST} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
+import {LANTERN_GLOW,LANTERN_ICON} from '../game/field-lantern.ts';
 import {BriarHollowArt} from './BriarHollowArt.ts';
 import {RIVER_RUNNER_ID} from '../game/river-reed-runner.ts';
 import {clockHands,TIMEKEEPER_ID} from '../game/workshop-timekeeper.ts';
@@ -97,6 +98,11 @@ const assets=catalog.assets as ArtAsset[];
 const art=(id:string)=>{const asset=assets.find(a=>a.id===id);if(!asset)throw new Error('Missing authored art: '+id);return asset;};
 type CapeLayers={back:Phaser.GameObjects.Image;shoulder:Phaser.GameObjects.Image};
 type ClothLayer={ink:Phaser.GameObjects.Graphics;key:string};
+
+const lanternArt=[
+ ['pumpworks-inspection-lantern',LANTERN_ICON],
+ ['pumpworks-inspection-lantern-glow',LANTERN_GLOW],
+] as const;
 
 export class WorldScene extends Phaser.Scene {
   outingState?:()=>OutingState;private outingPost?:Phaser.GameObjects.Image;private outingCrossing?:Phaser.GameObjects.Image;private outingKey='';
@@ -815,27 +821,43 @@ export class WorldScene extends Phaser.Scene {
   }
   private lantern?:Phaser.GameObjects.Image;
   private lanternGlow?:Phaser.GameObjects.Image;
+  private readonly requestedLanternArt=new Set<string>();
   private paintFieldLantern(state:PumpworksState|null|undefined,x:number,y:number){
-    const display=(this.room==='pumpworks'||isLowerRoom(this.room))&&state?.lantern?.phase==='equipped';
+    const field=this.room==='pumpworks'||isLowerRoom(this.room);
+    const woodland=this.room==='trail'||this.room===BRIAR_HOLLOW;
+    const light=field?1:woodland?this.sky?.lampStrength()??0:0;
+    const display=light>0&&state?.lantern?.phase==='equipped';
     if(!display){
       if(this.lantern?.visible)this.lantern.setVisible(false);
       if(this.lanternGlow?.visible)this.lanternGlow.setVisible(false);
       return;
     }
-    if(!this.textures.exists('pumpworks-inspection-lantern')||
-       !this.textures.exists('pumpworks-inspection-lantern-glow'))return;
+    let waiting=false,queued=false;
+    for(const [key,url] of lanternArt){
+      if(this.textures.exists(key))continue;
+      waiting=true;
+      if(this.requestedLanternArt.has(key))continue;
+      this.requestedLanternArt.add(key);
+      this.load.svg(key,url);
+      queued=true;
+    }
+    if(queued&&!this.load.isLoading())this.load.start();
+    if(waiting)return;
     this.lantern??=this.add.image(0,0,'pumpworks-inspection-lantern').setDisplaySize(16,19);
     this.lanternGlow??=this.add.image(0,0,'pumpworks-inspection-lantern-glow');
     const beltX=x+(this.facing==='west'?-12:12),beltY=y-11;
     const lanternDepth=y+(this.facing==='north'?-.4:2);
     if(!this.lantern.visible)this.lantern.setVisible(true);
     if(!this.lanternGlow.visible)this.lanternGlow.setVisible(true);
+    const glowAlpha=field?1:light*.92;
+    if(this.lanternGlow.alpha!==glowAlpha)this.lanternGlow.setAlpha(glowAlpha);
     if(this.lantern.x!==beltX||this.lantern.y!==beltY){
       this.lantern.setPosition(beltX,beltY);
       this.lanternGlow.setPosition(beltX,beltY+12);
     }
     if(this.lantern.depth!==lanternDepth)this.lantern.setDepth(lanternDepth);
-    if(this.lanternGlow.depth!==y-8)this.lanternGlow.setDepth(y-8);
+    const glowDepth=field?y-8:.1;
+    if(this.lanternGlow.depth!==glowDepth)this.lanternGlow.setDepth(glowDepth);
   }
   private depthsArt?:LowerWorksArt;
   private surveyAnnex:SurveyAnnex=emptyAnnex;
@@ -1544,7 +1566,7 @@ export class WorldScene extends Phaser.Scene {
     this.mossbankMarks=undefined;
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
-    this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;
+    this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
     this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.decorationKey='';

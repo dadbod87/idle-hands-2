@@ -41,6 +41,37 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
  let draft:{dye:KerchiefDye;tie:KerchiefTie;wear:boolean;goldEdge:boolean}|undefined;
  const present=()=>section.isConnected&&town.snapshot?.tailoring!==undefined&&town.snapshot.playerId===player&&(fromBag||host.atTable());
  const jerkinWorking=()=>town.fieldView?.state.jerkin?.phase==='working';
+ const openOutfitPreviews=new Set<DyeableGarment>();
+ function previewGarment(item:DyeableGarment,name:string,read:()=>{color:string;look:Partial<OutfitLook>}){
+  const details=document.createElement('details');
+  details.className='sewing-outfit-preview';
+  details.open=openOutfitPreviews.has(item);
+  const label=document.createElement('summary');
+  label.textContent='Preview with your outfit';
+  const art=document.createElement('div');
+  details.append(label,art);
+  let shownColor='';
+  const paint=()=>{
+   if(!present()||!details.open)return;
+   const choice=read();
+   if(shownColor===choice.color)return;
+   shownColor=choice.color;
+   const outfit=kerchiefPreview({...host.look(),...choice.look});
+   const snapshot=town.snapshot;
+   const tailoring=snapshot?.tailoring;
+   const vest=host.armor();
+   outfit.paint(tailoring?.worn??'none',vest?.armor??null,tailoring?.tie??'knot',vest?.finish,
+    tailoring?.goldEdge===true,wornWorkshopOuterwear(tailoring),wornRainCape(tailoring?.cape),snapshot?.mosswalkBoots?.worn===true);
+   outfit.element.setAttribute('aria-label','Outfit preview with '+choice.color+' '+name);
+   art.replaceChildren(outfit.element);
+  };
+  details.ontoggle=()=>{
+   if(!details.isConnected||!present())return;
+   if(details.open){openOutfitPreviews.add(item);paint();}
+   else openOutfitPreviews.delete(item);
+  };
+  return {details,paint};
+ }
  const button=(label:string,action:TailoringAction|null)=>{
   const control=document.createElement('button');control.type='button';control.className='destination';control.textContent=label;
   control.onclick=()=>void save(action);
@@ -164,6 +195,10 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      label.append(colors);
      const apply=button('Save color',null);
      apply.setAttribute('aria-label','Save shirt color');
+     const fitting=previewGarment('shirt',MARKET_SHIRT_NAME,()=>{
+      const dye=validMarketShirtDye(colors.value)?colors.value:currentDye;
+      return {color:MARKET_SHIRT_COLORS[dye].name,look:{marketShirt:dye}};
+     });
      const repaintColor=()=>{
       const selected=validMarketShirtDye(colors.value)?colors.value:currentDye;
       icon.src=shirtIcon(selected);
@@ -171,6 +206,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
        MARKET_SHIRT_COLORS[selected].name+' · Preview';
       colors.disabled=busy||town.isSaving||town.retryAvailable;
       apply.disabled=colors.disabled||selected===currentDye;
+      fitting.paint();
      };
      colors.onchange=()=>{
       shirtDraft=validMarketShirtDye(colors.value)?colors.value:undefined;
@@ -179,7 +215,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      };
      apply.onclick=()=>{if(validMarketShirtDye(colors.value))void save({kind:'dye-shirt',dye:colors.value});};
      repaintColor();
-     card.append(label,apply);
+     card.append(label,fitting.details,apply);
      const gear=button('Open in Gear',null);
      gear.setAttribute('aria-label','Market shirt · Open in Gear');
      gear.dataset.openMarketGear='';
@@ -213,12 +249,17 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      label.append(colors);
      const apply=button('Save color',null);
      apply.setAttribute('aria-label','Save trouser color');
+     const fitting=previewGarment('trousers',TROUSERS_NAME,()=>{
+      const dye=validTrousersDye(colors.value)?colors.value:trousers.dye;
+      return {color:TROUSERS_COLORS[dye],look:{workTrousers:dye}};
+     });
      const repaintColor=()=>{
       const selected=validTrousersDye(colors.value)?colors.value:trousers.dye;
       icon.src=trousersIcon(selected);
       note.textContent=TROUSERS_COLORS[selected]+(selected===trousers.dye?' · Saved color':' · Preview');
       colors.disabled=busy||town.isSaving||town.retryAvailable;
       apply.disabled=colors.disabled||selected===trousers.dye;
+      fitting.paint();
      };
      colors.onchange=()=>{
       trousersDraft=validTrousersDye(colors.value)?colors.value:undefined;
@@ -232,7 +273,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      gear.dataset.openTrousersGear='';
      gear.disabled ||= town.retryAvailable;
      gear.onclick=host.openTrousers;
-     card.append(label,apply,gear);
+     card.append(label,fitting.details,apply,gear);
     }else if(trousers)note.textContent='Sewing in progress.';
     else{
      note.textContent='1 Supply · '+TROUSERS_MS/60_000+' min';
@@ -261,11 +302,16 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      label.append(colors);
      const apply=button('Save color',null);
      apply.setAttribute('aria-label','Save glove color');
+     const fitting=previewGarment('gloves',GLOVES_NAME,()=>{
+      const dye=validGloveDye(colors.value)?colors.value:gloves.dye;
+      return {color:GLOVE_COLORS[dye],look:{copperworkGloves:dye}};
+     });
      const repaint=()=>{
       const selected=validGloveDye(colors.value)?colors.value:gloves.dye;
       icon.src=gloveIcon(selected);
       note.textContent=GLOVE_COLORS[selected]+(selected===gloves.dye?' · Saved color':' · Preview');
       apply.disabled=colors.disabled||selected===gloves.dye;
+      fitting.paint();
      };
      colors.onchange=()=>{
       gloveDraft=validGloveDye(colors.value)?colors.value:undefined;
@@ -278,7 +324,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      gear.dataset.openGlovesGear='';
      gear.disabled ||= town.retryAvailable;
      gear.onclick=host.openGloves;
-     card.append(label,apply,gear);
+     card.append(label,fitting.details,apply,gear);
     }else if(gloves)note.textContent='Sewing in progress.';
     else{
      note.textContent=GLOVES_COST+' Supplies · '+GLOVES_MS/60_000+' min';

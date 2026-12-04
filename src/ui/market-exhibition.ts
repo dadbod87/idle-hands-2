@@ -48,12 +48,24 @@ export function showMarketExhibition(host:Host,town:TownClient){
  gallery.className='market-exhibition-gallery';
  const galleryHeading=document.createElement('h3');
  galleryHeading.textContent='On display';
+ galleryHeading.tabIndex=-1;
+ galleryHeading.id='fair-exhibit-display';
+ const jump=document.createElement('a');
+ jump.className='market-exhibition-jump';
+ jump.href='#fair-exhibit-display';
+ jump.textContent='Jump to recent exhibits';
+ jump.hidden=true;
+ jump.onclick=event=>{
+  event.preventDefault();
+  galleryHeading.focus({preventScroll:true});
+  galleryHeading.scrollIntoView({block:'center'});
+ };
  const galleryNote=document.createElement('p');
  galleryNote.textContent='The five most recent exhibits.';
  const display=document.createElement('ul');
  gallery.append(galleryHeading,galleryNote,display);
  controls.append(heading,explanation,yourExhibit,select,exhibit,remove,retry,status);
- panel.append(front,controls,gallery);
+ panel.append(front,jump,controls,gallery);
  let busy=false;
  let lastOptions='';
  let lastDisplay='';
@@ -84,7 +96,8 @@ export function showMarketExhibition(host:Host,town:TownClient){
   const picture=JSON.stringify(wall.display);
   if(picture===lastDisplay)return;
   lastDisplay=picture;
-  galleryNote.textContent=wall.display.length?'The five most recent exhibits.':'The display is empty. Someone will have to be first.';
+  jump.hidden=!wall.display.length||!items.length;
+  galleryNote.textContent=wall.display.length?'Recent exhibits, newest first.':'The display is empty. Someone will have to be first.';
   display.replaceChildren();
   for(const work of wall.display){
    const info=HOME_KEEPSAKES[work.keepsake];

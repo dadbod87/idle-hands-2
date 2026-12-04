@@ -1,3 +1,4 @@
+import {addressForPlot,frontForPlot} from '../src/game/neighborhood.ts';
 import {revealPlace} from './helpers/places.ts';
 import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {test,expect,type Page} from '@playwright/test';
@@ -734,7 +735,7 @@ test('The pike goes from forge collection to a two-hand fit and public outfit',a
 });
 
 test('Work trousers are a separate saved outfit layer while the ordinary bench runs',async({browser,browserName,request},info)=>{
- test.setTimeout(110_000);
+ test.setTimeout(145_000);
  const review=process.env.IH2_HOUSING_REVIEW==='1';
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
@@ -876,9 +877,31 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   expect(after.workshop.job).toEqual(before.workshop.job);
   expect(after.workshop.inventory.supplies).toBe(started.workshop.inventory.supplies);
 
-  const commands:string[]=[];
-  owner.on('request',request=>{
-   if(request.method()==='POST'&&request.url().endsWith('/api/town/command'))commands.push(request.postDataJSON().kind);
+  await own('Close panel').tap();
+  await own('Places').tap();
+  await (await revealPlace(owner,'[data-destination=residential-gate]')).tap();
+  await expect(owner.locator('#location')).toHaveAttribute('data-room','neighborhood',{timeout:35_000});
+  const neighbor=(await town()).plots.find((plot:{ownerId:string})=>plot.ownerId==='trousers-hem');
+  const {slot,block}=addressForPlot(neighbor.id);
+  await own('Places').tap();
+  await (await revealPlace(owner,'[data-destination=home-site-'+slot+']')).tap();
+  await expect(owner.locator('#location')).toHaveAttribute('data-room','home-expanded',{timeout:35_000});
+  expect((await town()).position).toMatchObject({homePlotId:neighbor.id,districtId:block});
+  await own('Bag').tap();
+  await bagPocket(owner,'equipment').tap();
+  await inspectBagItem(owner,'Work trousers',true);
+  const commands:string[]=[],rooms=['home-expanded'];
+  let streetArrival:unknown;
+  owner.on('response',async response=>{
+   const request=response.request();
+   if(request.method()!=='POST'||!response.ok())return;
+   if(request.url().endsWith('/api/town/command'))commands.push(request.postDataJSON().kind);
+   if(!request.url().endsWith('/api/town/movement'))return;
+   const receipt=(await response.json()).position;
+   if(receipt&&rooms.at(-1)!==receipt.room){
+    rooms.push(receipt.room);
+    if(receipt.room==='neighborhood')streetArrival=receipt;
+   }
   });
   const dyeRoute=owner.locator('[data-bag-dye-route="trousers"]');
   await expect(dyeRoute).toHaveText('Walk to the sewing table to dye');
@@ -886,6 +909,8 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   const dye=owner.getByRole('combobox',{name:'Trouser color',exact:true});
   await expect(dye).toBeFocused({timeout:35_000});
   await expect(dye).toHaveValue('brick');
+  expect(rooms).toEqual(['home-expanded','neighborhood','square','workshop']);
+  expect(streetArrival).toMatchObject(frontForPlot(neighbor.id));
   expect(commands).toEqual([]);
   await owner.screenshot({path:info.outputPath('phone-work-trousers-return-dye.png')});
   await go.tap();

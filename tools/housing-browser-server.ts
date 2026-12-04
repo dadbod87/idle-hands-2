@@ -190,7 +190,9 @@ await pool.query('insert into ih2.outings(player_id,state) values($1,$2)',[trous
  ],
 }]);
 await app.store.savePosition(trouserTailor.id,{room:'workshop',position:SEWING_TABLE.point});
-await app.store.ensurePlayer(trouserVisitor.id,trouserVisitor.name);
+const tailorNeighbor=await app.store.ensurePlayer(trouserVisitor.id,trouserVisitor.name);
+await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2)',
+ [tailorNeighbor.playerId,tailorNeighbor.workshop.placements]);
 await app.store.savePosition(trouserVisitor.id,{room:'square',position:worlds.workshop.stops.find(site=>site.id==='door')!.arrival!});
 const gloveTailor=await app.store.ensurePlayer(gloveOwner.id,gloveOwner.name);
 const cutAt=now()-TAILOR_MS-MARKET_SHIRT_MS-FINISHING_MS-1000;

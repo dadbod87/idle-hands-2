@@ -1036,7 +1036,6 @@ const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:s
 })),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openGloves:()=>workshop.showTailoringGear('gloves'),openApron:()=>workshop.showTailoringGear('apron'),openJerkin:()=>pumpworks.show('sewing-table'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
 function sewingDyeRoute(item:DyeableGarment){
  if(isLowerRoom(session.room))return {label:'Open exit routes',open:showLowerExitRoutes};
- if(session.room.startsWith('home')&&districtId)return {label:'Find the front door',open:()=>showPlaces('home-door')};
  const atTable=sewingHost.atTable();
  return {
   label:atTable?'Choose a color at the sewing table':'Walk to the sewing table to dye',
@@ -1353,6 +1352,8 @@ function followNamedWalk(){
  const toValley=target.room==='hidden-valley'&&mossbankSurvey?.finished===true;
  const squarePortal=toValley?(townMode?'trail-gate':MOSSBANK_ROAD.id):toPumpworks?PUMPWORKS_DOOR.id:target.room==='garden'?'allotment':target.room==='workshop'?'workshop':toNursery||toMossbank||toBriar?'trail-gate':null;
  const stop=session.room===target.room?session.stops.find(s=>s.id===target.stopId)
+  :session.room.startsWith('home')?session.stops.find(s=>s.id==='home-door')
+  :session.room==='neighborhood'?session.stops.find(s=>s.id==='neighborhood-exit')
   :session.room==='square'?session.stops.find(s=>s.id===squarePortal)
   :session.room==='trail'&&toNursery?INKWOOD_GLASSHOUSE
   :session.room==='trail'&&toBriar?INKWOOD_BRIAR_PATH

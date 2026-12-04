@@ -200,6 +200,7 @@ export class GardenUI{
    writeText(factValues[1],gardenGrowthLabel(grow,factsView.firstRadish));
    writeText(factValues[2],factsView.produce+' '+factsView.crop+' + '+factsView.seedReturned+' seed back');
    writeText(confirm,plantingConfirmation(this.selected!,this.crop));
+   if(preferPlanting)writeText(preview,'Preview '+this.crop+' planting · free');
    setDisabled(preview,this.busy||!!bed||s.seeds[this.crop]===0);
    const showingReceipt=!this.preview&&receiptBed!==null;
    const hideQuote=!this.preview&&!showingReceipt;

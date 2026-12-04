@@ -24,10 +24,13 @@ test('phone garden: seed stack walks, direct beds, free preview, stable planting
   await expect(page.locator('#panel-title')).toHaveText('Your rented allotment');
   const preview=page.locator('[data-garden-action=preview-plant]');
   await expect(preview).toBeFocused();
+  await page.setViewportSize({width:320,height:640});
+  await expect(preview).toHaveAccessibleName('Preview radish planting · free');
   await expect(preview).toBeInViewport({ratio:1});
   await expect(page.getByRole('radio',{name:'Radish with ambitions'})).toBeChecked();
   expect((await state(page)).garden.seeds).toEqual(base.garden.seeds);
   await page.screenshot({path:info.outputPath('phone-bag-to-radish-bed.png')});
+  await page.setViewportSize({width:360,height:640});
   await close(page);await page.screenshot({path:dir+'/garden-phone-empty.png'});
   const point=await page.evaluate(()=>(window as any).__pilot.screenPoint(9,10)),box=(await page.locator('canvas').boundingBox())!;expect(point.x).toBeGreaterThan(0);expect(point.y).toBeGreaterThan(0);expect(point.x).toBeLessThan(box.width);expect(point.y).toBeLessThan(box.height);await page.touchscreen.tap(box.x+point.x,box.y+point.y);await expect(page.getByRole('dialog')).toBeVisible();
   await page.locator('[data-garden-action=preview-plant]').click();await page.locator('[data-garden-action=cancel-preview]').click();expect((await state(page)).garden.planted).toBe(0);
@@ -39,6 +42,7 @@ test('phone garden: seed stack walks, direct beds, free preview, stable planting
   await inspectBagItem(page,'Marigold seeds',true);
   await page.getByRole('button',{name:'Plan planting · Marigold seeds',exact:true}).tap();
   await expect(preview).toBeFocused();
+  await expect(preview).toHaveAccessibleName('Preview marigold planting · free');
   await expect(page.getByRole('radio',{name:'Out-of-office marigold'})).toBeChecked();
   await page.locator('[data-garden-bed="2"]').click();await page.locator('[data-garden-action=preview-plant]').click();await page.locator('[data-garden-action=plant]').click();await expect.poll(async()=>(await state(page)).garden.planted).toBe(2);const planted=await state(page);expect(planted.garden.beds[0].readyAt-planted.garden.beds[0].plantedAt).toBe(300000);expect(planted.garden.beds[2].readyAt-planted.garden.beds[2].plantedAt).toBe(4*3600000);
   for(const key of ['inventory','owned','placements','job','stats','skills','bridgeKits'])expect(planted[key]).toEqual(base[key]);

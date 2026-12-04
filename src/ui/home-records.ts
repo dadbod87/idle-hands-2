@@ -75,7 +75,7 @@ export function homeRecords(client:TownClient,owner:string,enter:(plotId:string)
   for(const id of ids){
    const plot=directory.get(id)!,name=plot.ownerName??'Resident';
    const row=document.createElement('div');row.className='housing-record-actions';
-   const remove=button('×',()=>change(id,true));
+   const remove=button('Remove',()=>change(id,true));
    remove.setAttribute('aria-label','Remove '+name+'’s home from saved homes');
    row.append(button('Visit '+name,()=>visit(plot)),remove);saved.append(row);
   }

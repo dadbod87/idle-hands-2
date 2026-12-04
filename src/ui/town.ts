@@ -11,6 +11,7 @@ import {completePondWatch} from '../game/pond-watch.ts';
 import { earnedFieldCertificate } from '../game/outing.ts';
 import {returnStops,returnSummary,type VisitBaseline} from '../game/return-summary.ts';
 import{isYardOnlyFurnishing}from'../game/bench-furnishings.ts';
+import{homeRecords}from'./home-records.ts';
 import{housingPanel,type HousingViewState}from'./housing.ts';
 import {furnishingCopies,homeDisplays,furnishingIcon,homeInterior,homeInteriorPath} from '../game/home-identity.ts';
 import{housingPurchase}from'../game/housing-view.ts';
@@ -134,8 +135,11 @@ export class TownUI {
  showNeighborhoods(){
   const s=this.client.snapshot;if(!s){void this.showLogin();return;}this.start('Homes & neighbors');
   this.host.body.append(this.p('Choose a neighborhood, then walk to a door. Visitors may look around; only owners can arrange their homes.'));
+  const homes=homeRecords(this.client,s.playerId,id=>void this.host.enterHome?.(id));
+  if(homes)this.host.body.append(homes.shortcuts,homes.status);
   const districts=[...new Set(['1',...s.plots.map(p=>addressForPlot(p.id).block)])].sort((a,b)=>BigInt(a)<BigInt(b)?-1:1);
   for(const id of districts){const homes=s.plots.filter(p=>addressForPlot(p.id).block===id),own=homes.some(p=>p.ownerId===s.playerId),button=this.button((own?'Your street · ':'')+'Neighborhood '+id+' · '+homes.length+' homes',()=>void this.host.enterNeighborhood?.(id));button.dataset.neighborhoodEnter=id;this.host.body.append(button);}
+  if(homes)this.host.body.append(homes.records);
   this.notice();
  }
  private purchaseFacts(kind:'claim'|'expand',button:HTMLButtonElement,plotId?:string){

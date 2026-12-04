@@ -165,6 +165,11 @@ test('saved home visits search 25 addresses and still use the real street and do
   for(const key of ['inventory','owned','bridgeKits','placements','job','stats'])
    expect(after[key],key).toEqual(first.workshop[key]);
   expect(commands).toEqual(['enter-neighborhood','enter-home']);
+  await outside(visitor,'25',true);
+  await at(visitor,'neighborhood-directory',true);
+  await expect(saved(visitor).getByRole('button',{name:'Visit Lane · test neighbor'})).toBeVisible();
+  await expect(visitor.locator('[data-neighborhood-enter]')).toHaveCount(2);
+  await visitor.screenshot({path:info.outputPath('phone-neighborhood-saved-visit.png')});
 
   await button(neighbor,'Walk to your home').click();
   await room(neighbor,'home');

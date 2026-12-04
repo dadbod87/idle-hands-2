@@ -476,3 +476,16 @@
  #location[data-market-approach]{padding:5px 8px}
  #location[data-market-approach] > :is(span,small){display:none}
 }
+.market-exhibition{display:grid;gap:10px;min-width:0}
+.market-exhibition>button,.market-exhibition select,.market-exhibition section button{
+ width:100%;min-height:44px;overflow-wrap:anywhere;
+}
+.market-exhibition select{padding:8px;font:inherit;margin-bottom:6px}
+.market-exhibition [role=status]:empty{display:none}
+.market-exhibition-gallery ul{display:grid;gap:6px;list-style:none;margin:0;padding:0}
+.market-exhibition-gallery li{
+ display:grid;grid-template-columns:60px minmax(0,1fr);gap:3px 10px;align-items:center;
+ border:1px solid #9b937b;border-radius:5px;padding:6px 8px;background:#eee7d4;overflow-wrap:anywhere;
+}
+.market-exhibition-gallery img{grid-row:span 2;width:60px;height:48px;object-fit:contain}
+.market-exhibition-gallery span{font-size:.86em}

@@ -1258,12 +1258,23 @@ test('Sew a field dressing and use it from the Bag in a quiet lower passage',asy
   await expect(collect).toBeEnabled({timeout:35_000});
   await collect.tap();
   const dressing=page.locator('[data-pump-bag=field-dressing]');
+  const apply=button('Apply field dressing');
+  const fits=async()=>{
+   const card=(await dressing.boundingBox())!,action=(await apply.boundingBox())!;
+   const packed=(await page.locator('.bag-gear-packed').boundingBox())!;
+   return card.y>=packed.y+packed.height&&action.width>=card.width-34;
+  };
   await expect(dressing.locator('h4')).toBeFocused();
+  await expect.poll(fits).toBe(true);
   await expect(dressing).toContainText('Use it in Lower Pumpworks.');
   await page.setViewportSize({width:1440,height:900});
   await expect(dressing.locator('h4')).toBeInViewport({ratio:1});
+  await expect.poll(fits).toBe(true);
   await page.screenshot({path:info.outputPath('desktop-field-dressing-packed.png')});
   await page.setViewportSize({width:320,height:660});
+  await expect.poll(fits).toBe(true);
+  await apply.scrollIntoViewIfNeeded();
+  await expect(apply).toBeInViewport({ratio:1});
   await page.screenshot({path:info.outputPath('phone-field-dressing-packed.png')});
   await button('Close panel').tap();
   await button('Journal').tap();
@@ -1278,8 +1289,9 @@ test('Sew a field dressing and use it from the Bag in a quiet lower passage',asy
   await button('Bag').tap();
   await bagPocket(page,'equipment').tap();
   await inspectBagItem(page,'Field dressing',true);
-  const apply=button('Apply field dressing');
   await expect(apply).toBeEnabled();
+  await expect.poll(fits).toBe(true);
+  await apply.scrollIntoViewIfNeeded();
   await expect(dressing).toContainText('Restore up to 2 Health');
   await page.screenshot({path:info.outputPath('phone-field-dressing-use.png')});
   await apply.tap();

@@ -317,6 +317,9 @@
 #panel-body .bag-gear-packed h3{font-size:.85rem;margin:0}
 .bag-gear-socket[data-bag-drop-over],.bag-gear-packed[data-bag-drop-over]{outline:3px solid #405a49;outline-offset:-2px}
 .bag-slots[data-bag-gear-details]>.bag-slot:not([data-bag-gear-inspected]),.bag-slots[data-bag-gear-details]>.bag-slot[hidden]{display:none}
+.bag-slots[data-bag-gear-details]:has(>[data-pump-bag=field-dressing][data-bag-gear-inspected]){margin-block-start:8px}
+#panel-body [data-pump-bag=field-dressing]>.bag-slot-detail{overflow:visible}
+#panel-body [data-pump-bag=field-dressing]>.bag-equip-action{width:100%}
 .bag-drag-ghost>.bag-slot-art{width:56px;height:52px}
 .bag-drag-ghost>.bag-slot-art .bag-stack-count{font-size:.7rem}
 

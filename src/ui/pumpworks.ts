@@ -1031,7 +1031,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const detail=paragraph('Restore up to '+FIELD_DRESSING_HEAL+' Health between fights in Lower Pumpworks.');
    detail.className='bag-slot-detail';
    const apply=button('Apply field dressing',dressing.use);
-   const status=paragraph('');status.className='bag-slot-detail';
+   apply.classList.add('bag-equip-action');
+   const status=paragraph('');status.className='bag-equip-notice';
    const paint=()=>{
     const owned=dressing.inDepths()??current()?.fieldDressing?.phase==='packed';
     if(dressingCard.dataset.bagInventoryOwned!==String(owned))dressingCard.dataset.bagInventoryOwned=String(owned);

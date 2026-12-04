@@ -1,4 +1,4 @@
-import {CIDER_APPLES,CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase,type CiderBatch,type CiderCommand} from '../game/cider-court-batch.ts';
+import {CIDER_APPLES,CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase,type CiderBatch,type CiderCommand,type CiderJournalState} from '../game/cider-court-batch.ts';
 import {SNACK_CAP,type OrchardPantry} from '../game/orchard.ts';
 import {duration} from './workshop.ts';
 
@@ -82,8 +82,6 @@ export function showCiderBatch(body:HTMLElement,host:Host){
  paint();
  return paint;
 }
-
-export type CiderJournalState='pressing'|'ready'|'pouch-full'|null;
 
 export function showCiderJournal(
  body:HTMLElement,read:()=>CiderJournalState,walk:()=>void,

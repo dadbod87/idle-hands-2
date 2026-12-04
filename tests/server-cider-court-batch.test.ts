@@ -3,11 +3,11 @@ import {randomUUID} from 'node:crypto';
 import {test} from 'node:test';
 import {database,migrate} from '../server/db.ts';
 import {TownStore} from '../server/live-store.ts';
-import {CIDER_APPLES,CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPantry,ciderPhase,type CiderCommand} from '../src/game/cider-court-batch.ts';
+import {CIDER_APPLES,CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderJournalStatus,ciderPantry,ciderPhase,type CiderCommand} from '../src/game/cider-court-batch.ts';
 import {CANOPY_BUILD_MS,CANOPY_KITS} from '../src/game/valley-court.ts';
 import {VALLEY_PRINT_STOP_ID} from '../src/game/valley-print.ts';
 import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
-import {newOrchard,orchardAction,sharedGiftPantrySchema} from '../src/game/orchard.ts';
+import {newOrchard,orchardAction,sharedGiftPantrySchema,SNACK_CAP} from '../src/game/orchard.ts';
 import {transferSnack} from '../src/game/snack-shelf.ts';
 import {worlds} from '../src/game/world.ts';
 import {isDisposableNative,verifyDisposableNative} from './helpers/native-sql-scope.ts';
@@ -41,6 +41,19 @@ test('Cider batches conserve the orchard ledger and respect an outgoing parcel s
  const full={...newOrchard(),picked:4,packed:2,snacks:2};
  assert.equal(ciderPantry(full,'collect',now,true).ok,false);
  assert.equal(ciderPantry(full,'collect',now,false).ok,true);
+});
+
+test('Cider Journal changes at the press and expiry boundaries, including an empty pantry',()=>{
+ const batch={id:randomUUID(),startedAt:1_000,remaining:2,mine:false};
+ const readyAt=batch.startedAt+CIDER_PRESS_MS;
+ const endsAt=batch.startedAt+CIDER_WINDOW_MS;
+ assert.equal(ciderJournalStatus(batch,null,readyAt-1),'pressing');
+ assert.equal(ciderJournalStatus(batch,null,readyAt),'ready');
+ assert.equal(ciderJournalStatus(batch,{...newOrchard(),snacks:SNACK_CAP},readyAt),'pouch-full');
+ assert.equal(ciderJournalStatus(batch,'unavailable',readyAt),null);
+ assert.equal(ciderJournalStatus({...batch,remaining:1,mine:true},null,readyAt),null);
+ assert.equal(ciderJournalStatus({...batch,remaining:0},null,readyAt),null);
+ assert.equal(ciderJournalStatus(batch,null,endsAt),null);
 });
 
 test('One open court batches conserved apples and serves two residents once under contention',

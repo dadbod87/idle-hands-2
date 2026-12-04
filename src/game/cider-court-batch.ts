@@ -18,6 +18,18 @@ export const ciderPhase=(batch:CiderBatch|null,now:number)=>
  !batch||now>=batch.startedAt+CIDER_WINDOW_MS?'available':
  now<batch.startedAt+CIDER_PRESS_MS?'pressing':batch.remaining?'serving':'empty';
 
+export type CiderJournalState='pressing'|'ready'|'pouch-full'|null;
+
+export function ciderJournalStatus(
+ batch:CiderBatch|undefined,pantry:OrchardPantry|'unavailable'|null|undefined,now:number,
+):CiderJournalState{
+ if(!batch||batch.mine||pantry==='unavailable')return null;
+ const phase=ciderPhase(batch,now);
+ if(phase==='pressing')return 'pressing';
+ if(phase==='serving')return (pantry?.snacks??0)>=SNACK_CAP?'pouch-full':'ready';
+ return null;
+}
+
 /** The batch row and pantry have to be locked together by the caller. */
 export function ciderPantry(state:OrchardPantry,action:'press'|'collect',now:number,reserved=false){
  const press=action==='press';

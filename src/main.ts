@@ -1,6 +1,6 @@
 import {KILN_SCREEN_ID} from './game/kiln-screen.ts';
-import {CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase} from './game/cider-court-batch.ts';
-import {showCiderBatch,showCiderJournal,type CiderJournalState} from './ui/cider-court-batch.ts';
+import {CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase,ciderJournalStatus} from './game/cider-court-batch.ts';
+import {showCiderBatch,showCiderJournal} from './ui/cider-court-batch.ts';
 import {browserCafePublic} from './game/cafe-public.ts';
 import {CREW_SIDES,RIVER_GAUGES,type CrewSide} from './game/river-crew.ts';
 import {crewJournal,showRiverCrew} from './ui/river-crew.ts';
@@ -102,7 +102,7 @@ import {freshBridgeOpening} from './game/bridge-ceremony.ts';
 import {mountBrowserResident} from './ui/browser-resident.ts';
 import {OrchardUI} from './ui/orchard.ts';
 import {sharedOrchard} from './ui/town-orchard.ts';
-import {ORCHARD_BRANCHES,ORCHARD_STOPS,SNACK_CAP,orchardBranchFromStop,type BranchId} from './game/orchard.ts';
+import {ORCHARD_BRANCHES,ORCHARD_STOPS,orchardBranchFromStop,type BranchId} from './game/orchard.ts';
 import {homeDisplay} from './game/live-home-layout.ts';
 import {CommissionUI} from './ui/commission.ts';
 import {commissionLocation,type RecipientId} from './game/commission.ts';
@@ -396,13 +396,9 @@ function paintMarketFair(){
   marketFairWake=window.setTimeout(paintMarketFair,Math.max(50,fair.readyAt-now+5));
  }
 }
-function ciderJournalState():CiderJournalState{
- const batch=town?.snapshot?.ciderBatch,pantry=town?.snapshot?.orchard;
- if(!town||needResync||session.room!=='hidden-valley'||!batch||batch.mine||pantry==='unavailable')return null;
- const phase=ciderPhase(batch,town.serverNow());
- if(phase==='pressing')return 'pressing';
- if(phase==='serving')return (pantry?.snacks??0)>=SNACK_CAP?'pouch-full':'ready';
- return null;
+function ciderJournalState(){
+ if(!town||needResync||session.room!=='hidden-valley')return null;
+ return ciderJournalStatus(town.snapshot?.ciderBatch,town.snapshot?.orchard,town.serverNow());
 }
 function paintValleyCanopy(){
  if(canopyWake!==undefined)window.clearTimeout(canopyWake);

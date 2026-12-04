@@ -49,7 +49,7 @@ export function showMarketShelter(host:Host,town:TownClient){
   fairTimer=window.setTimeout(updateFair,1000);
  }
  const exhibits=document.createElement('button');
- exhibits.type='button';exhibits.className='destination';exhibits.textContent='Browse the fair exhibits';
+ exhibits.type='button';exhibits.className='destination';exhibits.textContent='Browse the fair exhibits';exhibits.hidden=true;
  exhibits.onclick=()=>showMarketExhibition({open:host.open,body:host.body,atMarket:host.atMarket,
   back:()=>showMarketShelter(host,town)},town);
  const walkLabels:Record<MarketProof,string>={make:'Walk to the work bench',grow:'Walk to the allotment',study:'Walk to the next tree'};

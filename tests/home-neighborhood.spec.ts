@@ -146,6 +146,26 @@ test('saved home visits search 25 addresses and still use the real street and do
   await search.fill('lane clover');
   await lane.tap();
 
+  for(const name of ['Morgan','Robin']){
+   await search.fill(name);
+   await button(visitor,'Save '+name+' · test neighbor’s home').tap();
+  }
+  await search.fill('Jules');
+  await button(visitor,'Save Jules · test neighbor’s home').tap();
+  await expect(visitor.getByText('Three homes saved. Remove one to make room.',{exact:true})).toBeVisible();
+  await expect(saved(visitor).getByRole('button',{name:/^Visit /})).toHaveCount(3);
+  for(const name of ['Morgan','Robin'])
+   await button(visitor,'Remove '+name+' · test neighbor’s home from saved homes').tap();
+  await visitor.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const quickVisit=saved(visitor).getByRole('button',{name:'Visit Lane · test neighbor'});
+  await expect(quickVisit).toBeVisible();
+  expect((await quickVisit.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect(await saved(visitor).evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
+  expect(await visitor.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await quickVisit.scrollIntoViewIfNeeded();
+  await visitor.screenshot({path:info.outputPath('phone-saved-home-large-text.png')});
+  await visitor.evaluate(()=>document.documentElement.style.fontSize='100%');
+
   await ready(neighbor,'Avery · test neighbor');
   await at(neighbor,'plot');
   await expect(saved(neighbor)).toBeHidden();

@@ -171,6 +171,10 @@ const journalReadyDescription=document.querySelector<HTMLElement>('#journal-read
 const nearbyChatToggle=document.querySelector<HTMLButtonElement>('#nearby-chat-toggle');
 let nearbyChat:NearbyChatView|undefined;
 let ordinaryJournalReady=false,forgeJournalReady=false,valleyJournalReady=false,makerJournalReady=false;
+function waitingSupplyFavor(){
+ return !!town&&town.snapshot?.supplyFavors===true&&
+  Number.isSafeInteger(town.snapshot.incomingFavorUntil)&&(town.snapshot.incomingFavorUntil??0)>town.serverNow();
+}
 function paintJournalReady(ready=ordinaryJournalReady){
  ordinaryJournalReady=ready;
  const fieldSewing=fieldSewingOrder(town?.fieldView?.state);
@@ -180,8 +184,7 @@ function paintJournalReady(ready=ordinaryJournalReady){
  const lost=field?.state.satchel==='at-pump'&&!field.state.recovering&&field.playerId===town?.snapshot?.playerId;
  const awards=town?.snapshot?.quest.awarded;
  const printReady=wonBriarBout(awards)&&!ownsBriarPrint(awards);
- const favorWaiting=!!town&&!!town.snapshot?.supplyFavors&&
-  Number.isSafeInteger(town.snapshot.incomingFavorUntil)&&(town.snapshot.incomingFavorUntil??0)>town.serverNow();
+ const favorWaiting=waitingSupplyFavor();
  const marketReady=!!town?.snapshot&&makerJournalReady;
  const housingBuild=town?.snapshot?.housing?.build;
  const houseReady=!!town&&!!housingBuild&&housingBuild.readyAt<=town.serverNow();
@@ -1265,7 +1268,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
  },
  label:()=>isLowerRoom(session.room)?'Open the route card':'Walk to the work bench',
  walk:()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('workshop','bench'),
-}:undefined,paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?openSupplyFavorPanel:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
+}:undefined,paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?{open:openSupplyFavorPanel,waiting:waitingSupplyFavor()}:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
  const field=pumpworks.gear()??[];
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town),sewingDyeRoute)??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];

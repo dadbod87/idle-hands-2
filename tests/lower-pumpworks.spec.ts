@@ -596,6 +596,7 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await page.getByText('Recent field notes',{exact:true}).tap();
     const notes=page.getByRole('list',{name:'Recent field notes'});
     await expect(notes.getByText('Rodwork reached rank 1.',{exact:true})).toHaveCount(1);
+    await shot('phone-rodwork-rank-note');
     await button('Close panel').tap();
     await button('Journal').tap();
     await expect(find).toBeInViewport({ratio:1});

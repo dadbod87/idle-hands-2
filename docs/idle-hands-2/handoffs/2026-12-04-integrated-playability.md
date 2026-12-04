@@ -52,3 +52,7 @@ Ordinary commands validate the home and active build during the same final snaps
 ## Outdoor rain sound
 
 Sound settings remember the optional **Outdoor rain** checkbox on this browser. It uses the Effects volume. The existing **Turn on effects** gesture is required after reload or leaving the tab. A quiet original loop follows outdoor drizzle and fades when a resident goes indoors, the sky clears, or the setting is switched off. Reduced motion still removes animated rain. The audio generates locally and does not start a worker or request an audio asset.
+
+## A shared reading you can hang at home
+
+At opposite Riverwalk gauges, pair a reading and stamp the crew card. **Preview crew card** in the Journal shows your earned clipboard. At your own home it selects that picture in the existing private frame preview. Choose **Display for visitors** to hang it. Take it down or move it into the workroom without removing the Journal award. The server still requires a confirmed stamp and owner presence, and only projects wall art to residents inside the house. The additive constraint migration retains existing displays. Protocol 83 recognizes the crew card slot value.

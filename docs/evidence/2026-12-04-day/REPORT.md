@@ -74,3 +74,10 @@ The Valley Journal shortcut passed independent two-resident Chromium and WebKit 
 - [Placed Patchwork Screen in an actual desktop home visit](desktop-kiln-screen.png)
 
 All four PNGs show fictional fixture play in emulated viewports. They show a local candidate rather than a hosted release.
+
+### Lantern, tab icon and optional Mossward display
+
+- The lantern follows its wearer through the Inkwood trail and into Briar Hollow at night. Chromium and WebKit checked daylight loading, safe movement, another resident's unchanged view, packing, reload and re-equipping. The test pre-positioned fictional residents and seeded a valid equipped lantern and its forge prerequisites. Terra confirmed the visual pool was readable in the phone and desktop captures. [Woodland phone](phone-woodland-lantern.png)
+- The new browser tab SVG resolves from the actual Vite build as an SVG and decodes in Chromium and WebKit. Both engines rendered the original badge at 16, 32 and 64 pixels. The raster strip is evidence at those sizes inside a browser page. [Chromium sizes](chromium-tab-icon-scale.png)
+- In two local browser engines, a fictional Mossward winner opened the Mind the Sweep private home preview, displayed the plaque, and watched a second resident see it. Taking it down removed art from the visitor's view, while a reload preserved the owner's Journal award. The test seeded an owned plot and one first Mossward victory. The previous combat case separately earned that victory through play. The compatible migration only extends allowed display types. [Desktop visitor](desktop-mossward-plaque.png)
+- Exact local source `c9312905fcad1bbd8c34307578ca27ddd70da92f` passed 775 game and database checks plus the isolated actual PostgreSQL restart. Its rebalanced browser groups remain tracked separately.

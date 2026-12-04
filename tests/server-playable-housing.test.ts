@@ -4,7 +4,7 @@ import {BOOT_RACK_ID,BOOT_RACK_RECIPE} from '../src/game/bench-furnishings.ts';
 import {BENCH_ID,BENCH_RECIPE} from '../src/game/two-person-bench.ts';
 import {TIMEKEEPER_ID,TIMEKEEPER_RECIPE} from '../src/game/workshop-timekeeper.ts';
 import{expectedMigrationLedger,fixturePgTool}from'./pg-fixture-tools.ts';import{spawnSync}from'node:child_process';import{mkdirSync,writeFileSync}from'node:fs';
-import{test}from'node:test';import assert from'node:assert/strict';import{randomUUID}from'node:crypto';import{Pool}from'pg';import{migrate,localDatabaseUrl}from'../server/db.ts';import{TownStore,type TownPosition}from'../server/live-store.ts';import{HOUSING_CATALOG_VERSION,type Occupant}from'../src/design/housing-contract.ts';import{housingWorld}from'../src/game/housing-world.ts';import{canStand}from'../src/game/world.ts';
+import{test}from'node:test';import assert from'node:assert/strict';import{randomUUID}from'node:crypto';import{Pool,type QueryResult}from'pg';import{migrate,localDatabaseUrl}from'../server/db.ts';import{TownStore,type TownPosition}from'../server/live-store.ts';import{HOUSING_CATALOG_VERSION,type Occupant}from'../src/design/housing-contract.ts';import{housingWorld}from'../src/game/housing-world.ts';import{canStand}from'../src/game/world.ts';
 const url=process.env.IH2_TEST_DATABASE_URL,H=3600_000,registry:TownPosition={room:'square',position:{x:30,y:29}},rental:TownPosition={room:'workshop',position:{x:9,y:11}};
 test('playable housing current inventory and durable construction',{skip:!url},async t=>{
  assert.equal(new URL(localDatabaseUrl(url)).pathname,'/ih2_test');const pool=new Pool({connectionString:url,max:12});let now=Date.UTC(2026,10,16),occupants:Occupant[]=[],store:TownStore;
@@ -25,14 +25,33 @@ test('playable housing current inventory and durable construction',{skip:!url},a
   const site:TownPosition={room:'square',position:{x:21,y:30}};
   const original=r.snapshot.housing.build!;
   const malformed={...original,readyAt:original.startedAt-1};
-  await pool.query('update ih2.housing_builds set build=$2 where id=$1',[original.id,malformed]);
-  await assert.rejects(()=>store.execute('aster',command,site));
+  let receiptWritten=false;
+  let responseReads=0;
+  const interrupted=new TownStore({
+   connect:async()=>{
+    const client=await pool.connect();
+    return {
+     query:async(sql:string,values?:unknown[]):Promise<QueryResult>=>{
+      const result=await client.query(sql,values);
+      if(sql.startsWith('insert into ih2.command_receipts'))receiptWritten=true;
+      if(receiptWritten&&sql.includes('from ih2.players resident')){
+       responseReads++;
+       const stored=result.rows[0];
+       return {...result,rows:[{...stored,housing:{...stored.housing,build:malformed}}]};
+      }
+      return result;
+     },
+     release:()=>client.release(),
+    };
+   },
+  } as unknown as Pool,{now:()=>now});
+  await assert.rejects(()=>interrupted.execute('aster',command,site),/Construction history or fixed deadline is invalid/);
+  assert.equal(responseReads,1);
   const saved=(await pool.query('select workshop from ih2.players where id=$1',['aster'])).rows[0].workshop;
   const receipt=await pool.query('select result from ih2.command_receipts where player_id=$1 and command_id=$2',['aster',command.id]);
   assert.deepEqual(saved,r.snapshot.workshop);
   assert.equal(receipt.rowCount,0);
-  assert.deepEqual((await pool.query('select build from ih2.housing_builds where id=$1',[original.id])).rows[0].build,malformed);
-  await pool.query('update ih2.housing_builds set build=$2 where id=$1',[original.id,original]);
+  assert.deepEqual((await pool.query('select build from ih2.housing_builds where id=$1',[original.id])).rows[0].build,original);
   const recovered=await store.execute('aster',command,site);
   assert.ok(recovered.ok,recovered.message);
   assert.equal(recovered.snapshot.workshop.inventory.scrap,6);

@@ -27,13 +27,14 @@ test('ambient composition is deterministic, bounded, world-anchored and stops it
  assert.deepEqual(commonsEdgeMarks(),commonsEdgeMarks());assert.ok(commonsEdgeMarks().every(p=>p.x>=48||p.y>=48));
  for(const [i,p]of COMMONS_MEADOWS.entries()){const points=brushContour(p.x*32,p.y*32,p.rx*32,p.ry*32,i);assert.equal(points.length,36);assert.ok(points.every(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)&&v.x>=0&&v.y>=0&&v.x<=4096&&v.y<=3072));}
 });
-test('scenic browsing has its own concise group while all32existing destinations and useful-now routes remain intact',()=>{
+test('scenery and the Market Shelter retain distinct groups and all existing destinations',()=>{
  const s=createWorkshop(1000),before=structuredClone(s),v=placesView('square',worlds.square.stops,s,{id:'gather'},1000);
- assert.deepEqual(v.primary.map(p=>p.id),['scrap','timber','supplies']);const scenic=v.groups.find(g=>g.id==='walks')!;assert.equal(scenic.stops.length,6);assert.ok(scenic.stops.every(s=>s.id.startsWith('commons-')));assert.ok(v.groups.filter(g=>g.id!=='walks').every(g=>!g.stops.some(s=>s.id.startsWith('commons-'))));
+ assert.deepEqual(v.primary.map(p=>p.id),['scrap','timber','supplies']);const scenic=v.groups.find(g=>g.id==='walks')!;assert.equal(scenic.stops.length,6);assert.ok(scenic.stops.every(s=>s.id.startsWith('commons-')));assert.ok(v.groups.filter(g=>g.id!=='walks').every(g=>!g.stops.some(s=>s.id.startsWith('commons-')&&s.id!=='commons-market')));
+ assert.ok(v.groups.find(g=>g.id==='town')?.stops.some(s=>s.id==='commons-market'));
  const legacy=['commons-riverwalk','commons-green','commons-orchard','commons-pond','commons-west','commons-meadow','residential-gate','scrap','timber','supplies','workshop','cafe','home-front','plot','survey-oak','survey-birch','survey-fruit','clerk','caretaker','courier','trail-gate','bridge','allotment','garden-registry','garden-field','stake-forked','stake-striped','carpentry-desk','pine-crooked','pine-forked','pine-sheltered','stake-notched'];
- const added=['outing-desk','outing-crossing','outing-detour','outing-post'],listed=[...v.primary,...v.groups.flatMap(g=>g.stops)].map(s=>s.id);
+ const added=['commons-market','outing-desk','outing-crossing','outing-detour','outing-post'],listed=[...v.primary,...v.groups.flatMap(g=>g.stops)].map(s=>s.id);
  assert.deepEqual(worlds.square.stops.filter(p=>!added.includes(p.id)).map(p=>p.id),legacy,'All32prior destination identities/order stay intact.');
- assert.equal(new Set(listed).size,36);assert.deepEqual([...new Set(listed)].sort(),[...legacy,...added].sort(),'Every old and new destination is visible exactly once.');assert.equal(listed.length,36);assert.deepEqual(s,before);
+ assert.equal(new Set(listed).size,legacy.length+added.length);assert.deepEqual([...new Set(listed)].sort(),[...legacy,...added].sort(),'Every old and new destination is visible exactly once.');assert.equal(listed.length,legacy.length+added.length);assert.deepEqual(s,before);
 });
 
 

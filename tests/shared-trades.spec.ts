@@ -781,7 +781,8 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   await own('Close panel').tap();
   await expect.poll(()=>table(owner)).toEqual({phase:'working',caption:'Sewing table\nOrder in progress'});
   await owner.screenshot({path:info.outputPath('phone-sewing-in-progress.png')});
-  await walk(peer,'workshop');
+  await button(peer,'Places').click();
+  await (await revealPlace(peer,'[data-destination=workshop]')).click();
   await button(peer,'Enter workshop').click();
   await expect.poll(()=>table(peer)).toEqual({phase:'idle',caption:'Sewing table'});
   await peer.screenshot({path:info.outputPath('desktop-sewing-private-order.png')});

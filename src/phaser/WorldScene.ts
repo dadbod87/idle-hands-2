@@ -28,7 +28,7 @@ import {GRAFT_TREE_FEET,MOSSBANK_VALLEY_ROAD,VALLEY_STOPS,VALLEY_TREES,valleyFol
 import {KERCHIEF_COLORS,validKerchief,type FieldKerchief,type KerchiefTie} from '../game/field-appearance.ts';
 import {SEWING_TABLE} from '../game/tailoring.ts';
 import {KERCHIEF_RIG_WIDTH,KERCHIEF_INK,KERCHIEF_OUTLINES,KERCHIEF_TRIM,KERCHIEF_GOLD_TRIM} from '../art/field-kerchief.ts';
-import {armorArtName,validWornArmor,VEST_FINISHES,type FieldArmor,type VestFinish,type WornArmor} from '../game/field-appearance.ts';
+import {armorArtName,validWornArmor,type FieldArmor,type VestFinish,type WornArmor} from '../game/field-appearance.ts';
 import {BOW_DRAW_SECONDS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,FIELD_WEAPONS,equippedFieldWeapon,type FieldWeapon,type BowDraw,type BowTrace,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import type {MossbankSurvey} from '../game/mossbank.ts';
 import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperOpen,practiceReachHint,type FieldImpact,type HopperMotion} from '../game/pumpworks-chase.ts';
@@ -78,11 +78,10 @@ import {movementFrameSteps} from '../game/movement-frame.ts';
 import {ResidentMotion} from '../game/resident-motion.ts';
 import { INKWOOD_GLASSHOUSE, TILE, worlds, clearSegment, type Point, type Room } from '../game/world.ts';
 import { PLACEMENT_SLOTS, type WorkshopState,type PropId,type ResourceId } from '../game/live-workshop.ts';
-import { ORIGINAL_STATIC, ART, FACINGS, facingFor, walkFrame, type Facing } from '../art/kit.ts';
+import { ART, FACINGS, facingFor, walkFrame, type Facing } from '../art/kit.ts';
 import catalog from '../../public/art/variety/catalog.json';
 import {RESIDENT_IDS,TREE_KINDS,BUILDING_KINDS,residentArt,residentFrame,ambientPose,cosmeticStep} from '../art/variety.ts';
 import { WORKSHOP_PRINTS, WORKSHOP_PRINT_STAND, type WorkshopPrint } from '../game/workshop-print.ts';
-const FIELD_VEST_ATLASES=(['padded','riveted'] as const).flatMap(armor=>VEST_FINISHES.filter(finish=>armor==='riveted'||finish!=='brass').map(finish=>armorArtName(armor,finish,true)));
 
 const glasshouseTextures={overgrown:'glasshouse-overgrown','under-repair':'glasshouse-under-repair',open:'glasshouse-restored'} as const;
 type GlasshousePhase = GlasshouseSnapshot['project']['phase'];
@@ -1310,9 +1309,8 @@ export class WorldScene extends Phaser.Scene {
     if(this.loadingRoom==='pumpworks'||isLowerRoom(this.loadingRoom))
       fieldArt.push('inspection-lantern','inspection-lantern-glow');
     const practiceGear=this.pumpworksState?.();
-    if(this.loadingRoom==='pumpworks'||practiceGear&&practiceGear.rod!=='unissued'){
-      fieldArt.push(...FIELD_VEST_ATLASES);
-    }
+    const armor=practiceGear?equippedArmor(practiceGear):null;
+    if(armor)fieldArt.push(armorArtName(armor,fieldArmorFinish(practiceGear,armor),true));
     for(const id of fieldArt){
       if(!this.textures.exists('pumpworks-'+id))this.load.svg('pumpworks-'+id,'/art/pumpworks/'+id+'.svg');
     }
@@ -1409,7 +1407,9 @@ export class WorldScene extends Phaser.Scene {
         if(registry===(room==='square'))loadRoomArt(asset.id,'/art/neighborhood/'+asset.file);
       }
     }
-    for (const key of ORIGINAL_STATIC) if(!['ground-square','workshop','cafe','tree','home-plot'].includes(key))this.load.svg(key, `/art/original/${key}.svg`);
+    if(room==='workshop'){
+      for(const key of ['ground-workshop','bench','crates'])loadRoomArt(key,`/art/original/${key}.svg`);
+    }
     const varietyArt=RESIDENT_IDS.map(id=>'resident-'+id);
     if(room==='square')varietyArt.push('town-terrain',...BUILDING_KINDS.map(id=>'building-'+id));
     if(room==='square'||room==='neighborhood'||room==='trail'||room==='mossbank'||room==='hidden-valley'||room===BRIAR_HOLLOW){

@@ -95,9 +95,16 @@ export class LowerWorksArt {
     const {world,spaces,passages,markers}=levelFor(room);
     this.floor.fillStyle(0x20312f,1).fillRect(0,0,world.width*TILE,world.height*TILE);
     for(const space of spaces)this.paintChamber(space);
-    for(const [x,y,w,h] of passages){
-      this.floor.fillStyle(0x7b795f,1).fillRect(x*TILE,y*TILE,w*TILE,h*TILE);
-      for(let t=1;t<w;t++)this.floor.lineStyle(1,0x3a473b,.36).lineBetween((x+t)*TILE,y*TILE,(x+t)*TILE,(y+h)*TILE);
+    const corridor=new Set<number>();
+    for(const [left,top,width,height] of passages){
+      for(let y=top;y<top+height;y++)for(let x=left;x<left+width;x++){
+        const tile=y*world.width+x;
+        if(corridor.has(tile)||spaces.some(({bounds:[a,b,w,h]})=>x>=a&&x<a+w&&y>=b&&y<b+h))continue;
+        corridor.add(tile);
+        const color=(x+y)%5===0?0x82816a:0x7b795f;
+        this.floor.fillStyle(color,1).fillRect(x*TILE,y*TILE,TILE,TILE);
+        this.floor.lineStyle(1,0x3a473b,.27).lineBetween(x*TILE,y*TILE,x*TILE,(y+1)*TILE);
+      }
     }
     paintPumpworksMasonry(this.floor,room);
     this.paintStripes();

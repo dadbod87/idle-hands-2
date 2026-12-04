@@ -490,3 +490,10 @@
 .market-exhibition-gallery img{grid-row:span 2;width:60px;height:48px;object-fit:contain}
 .market-exhibition-gallery span{font-size:.86em}
 #panel-body :is(.market-exhibition,.market-makers) [hidden]{display:none}
+.market-exhibition-jump{display:none}
+@media(max-width:560px){
+ .market-exhibition-jump:not([hidden]){
+  display:flex;align-items:center;min-height:44px;width:max-content;max-width:100%;
+  font-weight:bold;color:var(--ink);
+ }
+}

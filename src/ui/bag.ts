@@ -7,7 +7,7 @@ import {BagItemPreview} from './bag-item-preview.ts';
 import {itemOrigin,originLabel} from './item-origin.ts';
 import {BagEquipmentTray,showEquippedGear} from './bag-equipment-tray.ts';
 import {headwearName} from '../art/headwear.ts';
-import {INKWOOD_HOOD,CLERK_CAP,BRASS_VISOR,EARNED_HEADWEAR,ownsHeadwear,type EarnedHeadwear,type TownHeadwear} from '../game/earned-headwear.ts';
+import {INKWOOD_HOOD,CLERK_CAP,BRASS_VISOR,VALVE_HELMET,EARNED_HEADWEAR,ownsHeadwear,type EarnedHeadwear,type TownHeadwear} from '../game/earned-headwear.ts';
 import type {OrchardPantry} from '../game/orchard.ts';
 import type {WorkshopState as LegacyWorkshopState} from '../game/workshop.ts';
 type WorkshopState=LegacyWorkshopState|CurrentWorkshopState;
@@ -344,7 +344,7 @@ export class BagView {
 
  private showHeadwear(item:EarnedHeadwear){
   if(this.pocket!=='equipment'||!this.townHeadwear)return false;
-  if(item===BRASS_VISOR)return this.townHeadwear.brassOwned===true;
+  if(item===BRASS_VISOR||item===VALVE_HELMET)return ownsHeadwear(this.townHeadwear,item);
   return item===INKWOOD_HOOD||this.townHeadwear.clerkOwned!==undefined;
  }
 
@@ -363,7 +363,7 @@ export class BagView {
    const unlock=item===INKWOOD_HOOD?'Record all three Inkwood discoveries to earn it.':'Record your first completed easel with Nella to earn it.';
    const text=worn?'Wearing · visible to nearby residents':owned?'Earned · put away':unlock;
    if(state.textContent!==text)state.textContent=text;
-   const label=worn?(item===BRASS_VISOR?'Put visor away':item===CLERK_CAP?'Put cap away':'Put hood away'):'Wear '+headwearName[item];
+   const label=worn?(item===VALVE_HELMET?'Put helmet away':item===BRASS_VISOR?'Put visor away':item===CLERK_CAP?'Put cap away':'Put hood away'):'Wear '+headwearName[item];
    if(wear.textContent!==label)wear.textContent=label;
    if(wear.dataset.worn!==String(worn))wear.dataset.worn=String(worn);
    if(wear.hidden===owned)wear.hidden=!owned;

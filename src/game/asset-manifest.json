@@ -535,6 +535,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "headwear-valve",
+      "path": "art/headwear/valve.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "headwear-brass",
       "path": "art/headwear/brass.svg",
       "kind": "original-svg"

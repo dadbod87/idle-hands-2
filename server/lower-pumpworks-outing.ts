@@ -540,7 +540,7 @@ export class LowerWorksOuting {
         'Free '+slots+' material spaces in your Bag. The chest will wait.');
     }
     outing.progress=next.progress;
-    const message=kind==='mite-cache'?'Filter Mite’s Spare Key added to your Journal.':kind==='tool-chest'?'Stores chest opened · 2 Scrap added to Bag.':loot.name+' opened · '+loot.reward+' collected.';
+    const message=kind==='mite-cache'?'Filter Mite’s Spare Key added to your Journal. Valve-runner Helmet added to Gear.':kind==='tool-chest'?'Stores chest opened · 2 Scrap added to Bag.':loot.name+' opened · '+loot.reward+' collected.';
     const learned=kind==='collector-reward'?' Plate pattern learned. Training point earned. Open your Journal for Training.':
       kind==='archive-chest'?' Repeater pattern learned.':kind==='kiln-chest'?' Kiln Patchwork Screen pattern learned.':'';
     return reply(true,message+learned,{stockChanged:true});

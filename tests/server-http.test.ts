@@ -441,6 +441,45 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
   assert.equal(packed.result.snapshot.headwear.worn,null);
   assert.equal(packed.result.snapshot.headwear.brassOwned,true);
  });
+ await t.test('the Valve-runner Helmet follows only the owner’s confirmed Mite cache',async()=>{
+  const owner=await login('aster'),guest=await login('bea');
+  const command=async(cookie:string,item:'valve'|null,id:string)=>{
+   const before=await snapshot(cookie);
+   const raw={id,expectedRevision:before.workshop.revision,kind:'wear-headwear',item};
+   const response=await post('command',raw,cookie);
+   assert.equal(response.status,200);
+   return {raw,result:await response.json()};
+  };
+  const store=new TownStore(pool,{now:()=>clock});
+  const initial=await snapshot(owner.cookie);
+  const before=initial.workshop;
+  const previous=(await pool.query('select progress from ih2.lower_pumpworks_outings where player_id=$1',['aster'])).rows[0]?.progress;
+  const defeated={...freshLowerProgress(),revision:1,miteCleared:true};
+  const cache={...defeated,revision:2,miteKeyClaim:randomUUID()};
+  try{
+   await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2) on conflict(player_id) do update set progress=excluded.progress',['aster',defeated]);
+   assert.equal((await command(owner.cookie,'valve','mite-only')).result.ok,false);
+   await pool.query('update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1',['aster',cache]);
+   assert.equal((await snapshot(owner.cookie)).headwear.valveOwned,true);
+   assert.equal((await snapshot(guest.cookie)).headwear.valveOwned,undefined);
+   assert.equal((await command(guest.cookie,'valve','not-your-helmet')).result.ok,false);
+   const fitted=await command(owner.cookie,'valve','fit-valve');
+   assert.ok(fitted.result.ok,fitted.result.message);
+   assert.equal(fitted.result.snapshot.headwear.worn,'valve');
+   const replay=await(await post('command',fitted.raw,owner.cookie)).json();
+   assert.equal(replay.replayed,true);
+   assert.deepEqual(replay.snapshot.workshop.inventory,before.inventory);
+   assert.deepEqual(replay.snapshot.workshop.owned,before.owned);
+   assert.equal((await store.snapshot('aster')).headwear?.worn,'valve');
+   assert.equal((await command(owner.cookie,null,'pack-valve')).result.snapshot.headwear.worn,null);
+   assert.equal((await store.snapshot('aster')).headwear?.valveOwned,true);
+   assert.deepEqual((await pool.query('select progress from ih2.lower_pumpworks_outings where player_id=$1',['aster'])).rows[0].progress,cache);
+  }finally{
+   await pool.query('update ih2.players set worn_headwear=$2 where id=$1',['aster',initial.headwear.worn]);
+   if(previous)await pool.query('update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1',['aster',previous]);
+   else await pool.query('delete from ih2.lower_pumpworks_outings where player_id=$1',['aster']);
+  }
+ });
  await t.test('fresh service restart preserves identity, committed costs and deterministic retry receipts',async()=>{
   const a=await login();await move(a.cookie,{room:'square',position:{x:21,y:30}});const command={kind:'gather',resource:'scrap',id:'restart-receipt',expectedRevision:0};const grant=(await(await post('command',command,a.cookie)).json()).collection;assert.equal(grant.quantity,6);const before=await snapshot(a.cookie);await app.close();await start();const replay=await(await post('command',command,a.cookie)).json();assert.equal(replay.replayed,true);assert.deepEqual(replay.collection,grant);assert.deepEqual(replay.snapshot.workshop,before.workshop);assert.equal(replay.snapshot.playerId,'aster');
  });

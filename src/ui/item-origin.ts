@@ -33,6 +33,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'market-shirt':{quality:'common',source:'Sewing table after your trail kerchief'},
  'hat:inkwood':{quality:'uncommon',source:'Inkwood trail reward'},
  'hat:clerk':{quality:'uncommon',source:'Pine workshop reward'},
+ 'hat:valve':{quality:'uncommon',source:'Mite cache in Lower Pumpworks'},
  'hat:brass':{quality:'rare',source:'Collector’s Gauge and Archive Chart'},
  coat:{quality:'uncommon',source:'Crafted at the sewing table'},
  'mosswalk-boots':{quality:'uncommon',source:'Both woodland repair routes'},

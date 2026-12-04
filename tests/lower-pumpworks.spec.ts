@@ -258,7 +258,17 @@ for(const device of [
       await expect.poll(()=>keyArt.evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
       await trophy.scrollIntoViewIfNeeded();
       await screenshot('mite-key-journal');
+      await act('Valve-runner Helmet · Open in Gear');
+      const hat=page.locator('[data-earned-headwear=valve]');
+      await expect(hat).toContainText('Mite cache in Lower Pumpworks');
+      await act('Wear Valve-runner Helmet');
+      await expect(hat).toContainText('Wearing');
+      await screenshot('valve-runner-in-gear');
+      const texture=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.headwear?.texture);
+      await act('Close panel');
+      await expect.poll(texture).toBe('headwear-valve');
       await page.reload();
+      await expect.poll(texture,{timeout:16000}).toBe('headwear-valve');
       await expect.poll(async()=>(await view(page))?.progress.miteKeyClaim,{timeout:15000}).toEqual(expect.any(String));
       expect(errors).toEqual([]);
     }finally{await context.close();}

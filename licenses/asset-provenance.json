@@ -3063,6 +3063,16 @@
       "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media."
     },
     {
+      "id": "headwear-valve",
+      "path": "public/art/headwear/valve.svg",
+      "sha256": "bd169ad0bdf9c22ddcbd6fc0fea31d46225df86889a7525db4c70cb16efb4697",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/wardrobe-study/create.py",
+      "date": "2026-12-04",
+      "modifications": "Original open waterworks helmet. Four directions and seven poses on the existing headwear anchors."
+    },
+    {
       "id": "headwear-brass",
       "path": "public/art/headwear/brass.svg",
       "sha256": "d91bfd3a0f16cbdd5ed35d52c6a2d4a4be1f4e31b12b34de31f96cf3a2b95d4a",

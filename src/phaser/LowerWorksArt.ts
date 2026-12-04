@@ -60,6 +60,7 @@ export class LowerWorksArt {
   private lastView:LowerView|null=null;
   private lastReducedMotion=false;
   private mitePose:MitePose|null=null;
+  private strikeReadyMark=false;
   private miteFoot:Point|null=null;
   private miteDistance=0;
   private bellLabel?:Phaser.GameObjects.Text;
@@ -431,6 +432,7 @@ export class LowerWorksArt {
     }
   }
   miteAppearance(){return this.mitePose;}
+  strikeMarkVisible(){return this.strikeReadyMark;}
   private drawMite(art:FoeArt,feet:Point,engaged:boolean,pose:MitePose){
     const x=pixel(feet.x),y=pixel(feet.y);
     const ink=art.ink.clear().setDepth(y);
@@ -546,6 +548,7 @@ export class LowerWorksArt {
       this.recoveryPack.setPosition(pixel(x)+11,pixel(y)).setDepth(pixel(y)-.5);
     }
     const cue=this.cue.clear();
+    this.strikeReadyMark=false;
     const engaged=current?.enemy;
     const chasingMite=engaged?.id==='mite'&&engaged.phase==='chase'&&!reduced;
     if(chasingMite){
@@ -613,6 +616,15 @@ export class LowerWorksArt {
       if(engaged.phase==='opening'&&!current?.collectorCounterUsed){
         const w=collector?84:crawler?58:52,h=collector?83:crawler?48:34;
         cue.lineStyle(2,0xffe5a4,1).strokeRoundedRect(x-w/2,y-h+3,w,h,6);
+        if(current?.strikeCue==='ready'){
+          const centerY=y-h/2+3;
+          for(const side of [-1,1]){
+            const centerX=x+side*(w/2+9);
+            diamond(cue,centerX,centerY,8,outline,1);
+            diamond(cue,centerX,centerY,4.5,0xdef2bd,1);
+          }
+          this.strikeReadyMark=true;
+        }
       }
     }
     if(current?.impact){

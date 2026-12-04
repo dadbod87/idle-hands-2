@@ -2296,6 +2296,7 @@ export class WorldScene extends Phaser.Scene {
     depthsResidentMark:this.depthsArt?.residentMarkActive()??false,
     depthsGroundActive:this.depthsArt?.groundActive()??false,
     depthsMitePose:this.depthsArt?.miteAppearance()??null,
+    depthsStrikeMark:this.depthsArt?.strikeMarkVisible()??false,
     depthsWaterLight:this.depthsArt?.waterLightState()??null,
     lostPropertySign:this.lostPropertySign&&this.actor?{
       sign:this.lostPropertySign.getBounds(),resident:this.actor.getBounds(),

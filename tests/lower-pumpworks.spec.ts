@@ -22,6 +22,7 @@ type Pilot={
     depthsBraceActive:boolean;
     depthsResidentMark:boolean;
     depthsMitePose:string|null;
+    depthsStrikeMark:boolean;
     depthsWaterLight:number|null;
   }};
 };
@@ -577,12 +578,14 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     expect((await view(page))?.progress.health).toBe(before);
     const inReach=page.locator('#depths-controls[data-opening-in-reach]');
     await expect(inReach).toContainText('In reach · strike now');
+    await expect.poll(()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsStrikeMark),{intervals:[35]}).toBe(true);
     await shot('archive-strike-cue');
     await button('Strike').tap();
     await expect.poll(async()=>(await view(page))?.enemy?.health,{intervals:[45]}).toBe(4);
     await page.waitForTimeout(490);
     await button('Strike').tap();
     await expect.poll(async()=>(await view(page))?.progress.crawlerCleared).toBe(true);
+    await expect.poll(()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsStrikeMark)).toBe(false);
     await expect(page.locator('#depths-controls .pump-control-status')).toHaveText('Archive chest unlocked');
     await expect(page.locator('#feedback')).toContainText('Rodwork +4');
     await button('Bag').tap();

@@ -1,3 +1,7 @@
+## December 4 · Makers’ Fair and Survey Annex
+
+Use `review/dec04-market-and-annex` for the [combined local review and next acceptance steps](handoffs/2026-12-04-market-and-annex.md). Start with the already verified sewing candidate if you need a smaller checkpoint. Keep saved previews and databases stopped, and leave the two standing PRs in their current acceptance order.
+
 # December 4 — sewing, field gear and Garden Bag review
 
 Use `review/dec04-sewing-field-and-garden` for the combined candidate. It keeps the smaller sewing branch available while its exact browser gate runs. The [wardrobe errand from a visited home](handoffs/2026-12-04-home-to-sewing.md) checks the doorstep before continuing to the correct color selector. Garden packets now [lead to their planting controls](handoffs/2026-12-04-seed-bag-route.md). The Collector readout [shows server-confirmed Health and Condition lost](handoffs/2026-12-04-collector-hit-readout.md), and [Gear names the next service threshold](handoffs/2026-12-04-armor-service.md).

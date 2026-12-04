@@ -473,8 +473,8 @@
 .market-makers [role=status]:empty{display:none}
 
 @media (max-width:560px){
- #location[data-market-approach]{padding:5px 8px}
- #location[data-market-approach] > :is(span,small){display:none}
+ #location[data-compact-landmark]{padding:5px 8px}
+ #location[data-compact-landmark] > :is(span,small){display:none}
 }
 
 #panel-body .survey-annex{min-width:0;overflow-wrap:anywhere}

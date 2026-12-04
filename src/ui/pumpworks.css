@@ -212,7 +212,7 @@
 
 .pump-mana { display:block; margin-top:2px; font-size:.75rem; }
 .pump-mana[hidden], #depths-controls button[hidden] { display:none; }
-.pump-food-face { white-space:nowrap; }
+.pump-food-face { font-size:inherit; white-space:nowrap; }
 .pump-food-face small { font:700 .7em/1 'Courier New',monospace; }
 .pump-food-clock { display:block;font:700 .65em/1.1 'Courier New',monospace; }
 .pump-food-clock[hidden], .pump-action-row [data-snack-wait] kbd { display:none; }

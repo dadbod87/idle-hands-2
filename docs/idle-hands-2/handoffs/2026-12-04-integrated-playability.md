@@ -56,3 +56,5 @@ Sound settings remember the optional **Outdoor rain** checkbox on this browser. 
 ## A shared reading you can hang at home
 
 At opposite Riverwalk gauges, pair a reading and stamp the crew card. **Preview crew card** in the Journal shows your earned clipboard. At your own home it selects that picture in the existing private frame preview. Choose **Display for visitors** to hang it. Take it down or move it into the workroom without removing the Journal award. The server still requires a confirmed stamp and owner presence, and only projects wall art to residents inside the house. The additive constraint migration retains existing displays. Protocol 83 recognizes the crew card slot value.
+
+The borrowed rod shows its float at the chosen bank. A confirmed cast lands once and a float that becomes ready while the panel stays open dips. Returning to a ready line shows the resting cue directly. The recorded item lights briefly only after the notebook save. Reduced motion shows the same stable waiting and ready poses. A small camera margin keeps the Guestbook label readable when a narrow home visit first places the resident by the door.

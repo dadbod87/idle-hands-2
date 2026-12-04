@@ -1,3 +1,4 @@
+import {BIRD_BOX} from '../game/alder-joinery.ts';
 import {CROP_IDS,type CropId} from '../game/garden.ts';
 import {TRELLIS_ID} from '../game/bench-furnishings.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
@@ -10,10 +11,13 @@ import {INKWOOD_HOOD,CLERK_CAP,BRASS_VISOR,EARNED_HEADWEAR,ownsHeadwear,type Ear
 import type {OrchardPantry} from '../game/orchard.ts';
 import type {WorkshopState as LegacyWorkshopState} from '../game/workshop.ts';
 type WorkshopState=LegacyWorkshopState|CurrentWorkshopState;
-import {bagStacks,BAG_GROUPS,type BagGroup,type BagStack} from '../game/bag.ts';
+import {bagStacks,BAG_GROUPS,type AlderBag,type BagGroup,type BagStack} from '../game/bag.ts';
 import type {PropId,WorkshopState as CurrentWorkshopState} from '../game/live-workshop.ts';
 
 type BagActions={
+ alder?:()=>AlderBag|undefined;
+ alderRack?:()=>void;
+ birdBox?:()=>void;
  seedRoute?:(crop:CropId)=>{label:string;open:()=>void};
  equipSaw:()=>void;
  fieldGear?:HTMLElement[];
@@ -43,6 +47,7 @@ export class BagView {
  private countKey=document.createElement('p');
  private note=document.createElement('p');
  private readonly fieldGear?:HTMLElement[];
+ private readonly readAlder?:()=>AlderBag|undefined;
  paperDoll?:()=>PaperDollView;
  private readonly gearTray:BagEquipmentTray;
  private readonly previews:BagItemPreview;
@@ -70,7 +75,8 @@ export class BagView {
  constructor(state:WorkshopState,private orchard?:()=>OrchardPantry|null,chooseFurniture?:(id:PropId)=>void,owner='local',equipment?:BagActions,chooseYard?:()=>void){
   this.layoutKey='ih2:bag-layout:v1:'+owner;
   this.pocketKey='ih2:bag-pocket:v1:'+owner;
-  const stacks=bagStacks(state,{},this.orchard?.());
+  this.readAlder=equipment?.alder;
+  const stacks=bagStacks(state,{},this.orchard?.(),equipment?.alder?.());
   this.items=new Map();
   this.previews=new BagItemPreview(this.root);
   this.root.className='canvas-bag';this.root.dataset.bagPocketView='furniture';this.root.setAttribute('aria-label','Your bag');
@@ -160,17 +166,19 @@ export class BagView {
    }
    let choose:HTMLButtonElement|undefined;
    const yard=stack.id===TRELLIS_ID;
-   const chooseSpot=yard?chooseYard:chooseFurniture&&(()=>chooseFurniture(stack.id as PropId));
+   const birdBox=stack.id===BIRD_BOX.id;
+   const alder=stack.id==='alder-offcut'&&equipment?.alderRack;
+   const chooseSpot=birdBox?equipment?.birdBox:yard?chooseYard:chooseFurniture&&(()=>chooseFurniture(stack.id as PropId));
    const crop=stack.group==='garden'?CROP_IDS.find(id=>stack.id===id+'-seed'):undefined;
    const seed=crop&&equipment?.seedRoute?.(crop);
-   if(seed||chooseSpot&&stack.group==='furniture'){
+   if(seed||alder||chooseSpot&&stack.group==='furniture'){
     choose=document.createElement('button');
     choose.type='button';
     choose.className=yard?'bag-choose-spot bag-yard-route':'bag-choose-spot';
-    choose.textContent=seed?.label??(yard?'Choose a yard spot':'Choose a spot');
+    choose.textContent=seed?.label??(alder?'Walk to Wren’s rack':birdBox?'Arrange your bird box':yard?'Choose a yard spot':'Choose a spot');
     choose.setAttribute('aria-label',seed?seed.label+' · '+stack.name:choose.textContent+' for '+stack.name);
     choose.hidden=true;
-    choose.onclick=seed?.open??chooseSpot??null;
+    choose.onclick=seed?.open||(alder||chooseSpot||null);
     card.append(choose);
    }
    const move=document.createElement('button');
@@ -500,7 +508,7 @@ export class BagView {
   if(this.status.textContent!==confirmation)this.status.textContent=confirmation;
   if(this.status.dataset.bagAttention!==String(needsAttention))this.status.dataset.bagAttention=String(needsAttention);
   this.root.toggleAttribute('data-bag-gear-blocked',needsAttention);
-  for(const item of bagStacks(state,elsewhere,this.orchard?.())){
+  for(const item of bagStacks(state,elsewhere,this.orchard?.(),this.readAlder?.())){
    if(!this.slots.has(item.id)){
     this.addStack(item);
     if(this.editing)this.select(this.selected);

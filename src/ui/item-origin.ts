@@ -42,6 +42,8 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'alder-swatch':{quality:'uncommon',source:'Wren’s Mossbank survey'},
  'cider-print':{quality:'rare',source:'Hidden Valley’s first pressing'},
  'notice-hanging':{quality:'rare',source:'Crafted at the sewing table'},
+ 'bag:alder-offcut':{quality:'uncommon',source:'Sawmill drying rack after Wren’s survey'},
+ 'bag:alder-bird-box':{quality:'uncommon',source:'Made to order at Wren’s sawmill'},
  'drainage-permit':{quality:'rare',source:'Restored the Survey Annex in Lower Pumpworks'},
  'makers-ribbon':{quality:'uncommon',source:'Finished two kinds of work for the Market Shelter'},
  'pond-print':{quality:'uncommon',source:'Founders’ Pond observations'},

@@ -1,3 +1,4 @@
+import type {AlderBag} from '../game/bag.ts';
 import {RIVER_RUNNER_ID} from '../game/river-reed-runner.ts';
 import {isBenchFurnishing,TRELLIS_ID,TRELLIS_COST,YARD_ONLY_TRELLIS} from '../game/bench-furnishings.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
@@ -37,7 +38,7 @@ export type RemoteWorkshopAdapter={hasSnapshot?:()=>boolean;ownsFirstPressing?:(
 type StarterDestination=typeof RESOURCE_IDS[number]|'bench';
 type WorkshopTrip={text:string;label:string;walk:()=>void};
 type MaterialRoute={depot:(resource:typeof RESOURCE_IDS[number],arrive:VoidFunction)=>void;bench:VoidFunction;furnishing?:(target:FurnishingRoute,recipe:RecipeId)=>void};
-type PanelHost={alderBag?:()=>HTMLElement|null;marketTrip?:(recipe:RecipeId)=>WorkshopTrip|undefined;seedRoute?:(crop:CropId)=>{label:string;open:()=>void};benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction};materialRoute?:MaterialRoute;supplyFavors?:()=>VoidFunction|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>VoidFunction|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
+type PanelHost={alderBag?:()=>AlderBag|undefined;alderRack?:()=>void;birdBox?:()=>void;marketTrip?:(recipe:RecipeId)=>WorkshopTrip|undefined;seedRoute?:(crop:CropId)=>{label:string;open:()=>void};benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction};materialRoute?:MaterialRoute;supplyFavors?:()=>VoidFunction|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>VoidFunction|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
 export type WorkshopCommandResult={ok:boolean;message:string;state:WorkshopState;retry:boolean};
 export class WorkshopUI {
  state:WorkshopState;
@@ -325,6 +326,7 @@ export class WorkshopUI {
   const owner=this.host.owner?.();
   const present=()=>this.bag===bag&&owner===this.host.owner?.();
   const bag=new BagView(this.state,this.host.orchard?.()!==undefined?()=>this.host.orchard?.()??null:undefined,chooseFurniture,owner,{
+   alder:this.host.alderBag,alderRack:this.host.alderRack,birdBox:this.host.birdBox,
    seedRoute:this.host.seedRoute,fieldGear:this.host.fieldGear?.(),paperDoll:this.host.paperDoll,wardrobe:this.host.wardrobe?.(),openSawLesson:this.host.carpentry,backToWork:equipment?.backToWork,
    townHeadwear:this.remote?{trail:this.host.discoveries,carpentry:this.host.carpentry,wear:item=>{
     const owned=this.host.townHeadwear?.();
@@ -364,8 +366,6 @@ export class WorkshopUI {
    b.append(card);
   }
   b.append(bag.root);
-  const alder=this.host.alderBag?.();
-  if(alder)b.append(alder);
   if(this.host.home&&this.host.homeAvailable?.()){
    const home=this.button('Inspect or arrange a house',()=>this.host.home?.(),'destination');
    home.dataset.bagArrange='';

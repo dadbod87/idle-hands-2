@@ -83,7 +83,7 @@ export function showAlderJoinery(host:Host,town:TownClient){
     control=button('Collect the alder bird box',()=>void confirm('collect-bird-box'));
     control.disabled=!due;
    }else if(count===2){
-    panel.append(p('Cost: 2 alder offcuts and '+BIRD_BOX_SUPPLIES+' Supply. Wren will need 45 minutes.'));
+    panel.append(p('Order for 2 alder offcuts and '+BIRD_BOX_SUPPLIES+' Supply. Wren will need 45 minutes.'));
     control=button('Order the alder bird box',()=>void confirm('start-bird-box'));
     control.disabled=snapshot.workshop.inventory.supplies<BIRD_BOX_SUPPLIES;
     if(control.disabled)panel.append(button('Walk to the Supplies depot',host.supplies));

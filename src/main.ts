@@ -1129,7 +1129,8 @@ function readPaperDoll():PaperDollView{
  };
 }
 const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
- alderBag:()=>town?makeAlderCard(town,walkToAlderRack):null,
+ alderBag:()=>town?.snapshot?.alderJoinery?{state:town.snapshot.alderJoinery,installed:false}:undefined,
+ alderRack:walkToAlderRack,
  marketTrip:recipe=>town?.snapshot&&makerJournalReady?{
   text:'Your makers’ ribbon is ready while this runs.',
   label:'Walk to claim your ribbon',

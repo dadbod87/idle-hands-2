@@ -1,3 +1,4 @@
+import {BIRD_BOX,alderOffcuts,type AlderJoinery} from './alder-joinery.ts';
 import {BENCH_FURNISHING_IDS,BENCH_FURNISHING_PROPS,TRELLIS_ID,type BenchFurnishing} from './bench-furnishings.ts';
 import type {OrchardPantry} from './orchard.ts';
 import type {WorkshopState as CurrentWorkshopState} from './live-workshop.ts';
@@ -8,9 +9,10 @@ import {MARKER_IDS,MARKER_DEFS} from './garden.ts';
 export const BAG_GROUPS=['furniture','materials','garden','equipment'] as const;
 export type BagGroup=typeof BAG_GROUPS[number];
 export type BagStack={id:string;group:BagGroup;name:string;icon:string;quantity:number|null;detail:string};
+export type AlderBag={state:AlderJoinery;installed:boolean};
 const furnitureNames=Object.fromEntries(PROP_IDS.map(id=>[id,PROPS[id].name]))as Record<PropId,string>;
 /** Read-only carried counts, never settlement or an alternative ownership ledger. */
-export function bagStacks(state:WorkshopState,elsewhere:Partial<Record<PropId|BenchFurnishing,number>>={}, orchard?:OrchardPantry|null):BagStack[]{
+export function bagStacks(state:WorkshopState,elsewhere:Partial<Record<PropId|BenchFurnishing,number>>={}, orchard?:OrchardPantry|null,alder?:AlderBag):BagStack[]{
  const stacks:BagStack[]=PROP_IDS.map(id=>{
   const workshop=Object.values(state.placements).filter(prop=>prop===id).length,home=elsewhere[id]??0,owned=state.owned[id];
   const valid=Number.isSafeInteger(home)&&home>=0&&workshop+home<=owned;
@@ -38,5 +40,14 @@ ${placed} placed${id===TRELLIS_ID?'\nPlace outdoors via Housing Registry → Arr
   {id:'orchard-apple',group:'garden',name:'Orchard apples',icon:'/art/orchard/apple.svg',quantity:orchard?.apples??null,detail:'Pack two into a snack'},
   {id:'orchard-snack',group:'garden',name:'Packed orchard snacks',icon:'/art/orchard/orchard-snack.svg',quantity:orchard?.snacks??null,detail:'Ready to taste at the orchard'},
  );
+ if(alder){
+  const {state,installed}=alder;
+  stacks.push({id:'alder-offcut',group:'materials',name:'Alder offcuts',icon:'/art/mossbank/alder-offcut.svg',
+   quantity:alderOffcuts(state),detail:'Seasoned lumber from Wren’s rack in Mossbank.'});
+  if(state.collected!==null)stacks.push({
+   id:BIRD_BOX.id,group:'furniture',name:BIRD_BOX.name,icon:BIRD_BOX.art,quantity:installed?0:1,
+   detail:installed?'One owned · mounted outside your home.':BIRD_BOX.story,
+  });
+ }
  return stacks;
 }

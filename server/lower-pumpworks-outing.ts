@@ -21,9 +21,11 @@ import type {TownPosition} from './live-store.ts';
 import type {FieldStore} from './field-store.ts';
 import {LowerSalvageBlocked,type LowerWorksStore} from './lower-pumpworks-store.ts';
 
+const QUIET_VIEW_INTERVAL_MS=900;
+
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
-  progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
+  progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number; idleFeet?:Point;
   weapon:FieldWeapon|null; buckler:boolean; armor:number; marks:number; fightPractice:number; oatcake:boolean; dressing:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation; preparedSpell?:'bind';
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
   magazine:RepeaterMagazine; reloadReceipt?:string;
@@ -111,11 +113,22 @@ export class LowerWorksOuting {
     if(enemy.id==='collector'&&(enemy.phase!=='opening'||outing.counterUsed))return 'closed';
     return lowerStrikeContact(room,enemy,feet,weapon,outing.marks);
   }
+  tickDue(playerId:string,position:TownPosition,now:number){
+    const outing=this.outings.get(playerId);
+    if(!outing||outing.room!==position.room||outing.enemy||outing.returnTo||outing.firstAid)return true;
+    const last=outing.idleFeet,feet=position.position;
+    if(!last||last.x!==feet.x||last.y!==feet.y)return true;
+    if(outing.magazine.reloadAt!==null&&now>=outing.magazine.reloadAt||
+      outing.impact&&outing.impact.until>now||now-outing.sentAt>=QUIET_VIEW_INTERVAL_MS)return true;
+    // Keep the movement clock current so a newly engaged foe takes the same first step.
+    outing.at=Math.max(outing.at,now);
+    return false;
+  }
   due(outing:Outing,now:number){
     const magazine=settleRepeater(outing.magazine,now);
     const reloaded=magazine!==outing.magazine;
     outing.magazine=magazine;
-    if(!reloaded&&now-outing.sentAt<(outing.enemy || outing.impact && outing.impact.until>now?100:900))return false;
+    if(!reloaded&&now-outing.sentAt<(outing.enemy || outing.impact && outing.impact.until>now?100:QUIET_VIEW_INTERVAL_MS))return false;
     outing.sentAt=now;
     return true;
   }
@@ -225,7 +238,11 @@ export class LowerWorksOuting {
         return eligible&&insideTerritory(candidate,feet)&&
           distance(feet,origin)<=notice&&clearSegment(room,feet,origin,LOWER_WORLDS[room]);
       });
-      if(!id)return outing;
+      if(!id){
+        outing.idleFeet={...feet};
+        return outing;
+      }
+      outing.idleFeet=undefined;
       this.start(outing,id);
     }
     const enemy=outing.enemy!;
@@ -453,6 +470,7 @@ export class LowerWorksOuting {
         return reply(false,'The Collector is already waiting.');
       if(!outing.weapon)return reply(false,'Equip a field weapon before calling the Collector.');
       outing.challenge={token:randomUUID(),status:'armed'};
+      outing.idleFeet=undefined;
       outing.bellReceipt={id:input.id,token:input.token};
       return reply(true,'The Collector is awake. Enter the chamber when ready.');
     }

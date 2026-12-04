@@ -233,7 +233,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     continue;
    }
    if(isLowerRoom(current.value.room)){
-    if(!fieldConnected(id))continue;
+    if(!fieldConnected(id)||!depths.tickDue(id,current.value,now()))continue;
     metrics.depthsUpdates++;
     void actorWork(id,async()=>{
      if(!fieldConnected(id))return;

@@ -1,3 +1,5 @@
+import {COMMONS_WORKERS} from '../src/phaser/CommonsWorkers.ts';
+import {clearSegment} from '../src/game/world.ts';
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {MOORHEN_LANE,moorhenPose,STRIDER_LANE,striderPose,DRAGONFLY_LANE,DRAGONFLY_PERCH,dragonflyPose,commonsSignLayout,commonsShoreContour,commonsFrame,commonsWingPose,COMMONS_WINGS,COMMONS_MEADOWS,brushContour,commonsEdgeMarks,riverCurrents} from '../src/art/commons-life.ts';
 import {placesView} from '../src/game/places-view.ts';import {worlds} from '../src/game/world.ts';import {createWorkshop} from '../src/game/live-workshop.ts';
@@ -65,4 +67,8 @@ test('pond insects stay by their shore clues and settle under reduced motion',()
  }
  assert.notDeepEqual(striderPose(1300,true),stillStrider);
  assert.notDeepEqual(dragonflyPose(9400,true),stillDragonfly);
+});
+
+test('the Commons workers stay on open scenery paths clear of the shelter and orchard props',()=>{
+ for(const worker of COMMONS_WORKERS)assert.ok(clearSegment('square',worker.from,worker.to),worker.id);
 });

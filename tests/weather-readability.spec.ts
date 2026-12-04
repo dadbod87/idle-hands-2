@@ -27,3 +27,42 @@ test('world rain: native desktop and touch walking keep both world axes anchored
  }
  writeFileSync(out+'/rain-world-proof.json',JSON.stringify({disclosure:'Fresh ordinary local defaults; explicit appearance-only drizzle URL. Real native keyboard or touch walking and resize, actual camera/DOM transform/elapsed rain observations. No state, position, production-clock, stock or response fixtures. Emulation is not a physical device.',observations},null,2)+'\n');
 });
+
+
+test('two Commons workers use different paths and rest in place with reduced motion',async({browser},info)=>{
+ for(const check of [
+  {id:'market-carrier',width:1440,height:900,touch:false,position:{x:90,y:28.9}},
+  {id:'orchard-keeper',width:320,height:640,touch:true,position:{x:103,y:45.35}},
+ ]){
+  const context=await browser.newContext({viewport:{width:check.width,height:check.height},hasTouch:check.touch});
+  const page=await context.newPage();
+  const errors:string[]=[];
+  const requests:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/'))requests.push(request.url());});
+  try{
+   await page.addInitScript(position=>{
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position}));
+   },check.position);
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   await expect(page.locator('#location')).toContainText(check.id==='market-carrier'?'Market Shelter':'Orchard walk');
+   const workers=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.commons.life?.workers as
+    Array<{id:string;x:number;y:number;frame:number;walking:boolean}>|undefined);
+   const worker=async()=>(await workers())?.find(w=>w.id===check.id);
+   await expect.poll(async()=>(await worker())?.walking).toBe(true);
+   const earlier=await worker();
+   await expect.poll(async()=>(await worker())?.x).not.toBe(earlier?.x);
+   await expect.poll(async()=>(await worker())?.frame).not.toBe(earlier?.frame);
+   await page.screenshot({path:info.outputPath(check.id+'-walking.png')});
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await expect.poll(async()=>(await worker())?.walking).toBe(false);
+   const resting=await worker();
+   expect(resting?.frame).toBe(0);
+   await expect.poll(worker).toEqual(resting);
+   await page.screenshot({path:info.outputPath(check.id+'-resting.png')});
+   expect(await page.evaluate(()=>(window as any).__pilot.snapshot().position)).toEqual(check.position);
+   expect(errors).toEqual([]);
+   expect(requests).toEqual([]);
+  }finally{await context.close();}
+ }
+});

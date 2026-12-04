@@ -1,3 +1,4 @@
+import {CommonsWorkers} from './CommonsWorkers.ts';
 import type Phaser from 'phaser';
 import type {RiverSpot,RiverSurvey} from '../game/river-survey.ts';
 import {COMMONS_PONDS} from '../game/town-expansion.ts';
@@ -26,6 +27,7 @@ function visibleMask(camera:ViewBounds,areas:readonly ViewBounds[]){
  * The optional float only reflects its resident’s confirmed cast. */
 export class TownCommonsLife{
  private view:Phaser.GameObjects.Graphics;private bucket=-1;private draws=0;private enabled=false;
+ private readonly workers:CommonsWorkers;
  private currents:ReturnType<typeof riverCurrents>=[];
  private floatView?:Phaser.GameObjects.Graphics;
  private floatFrame='';
@@ -38,7 +40,10 @@ export class TownCommonsLife{
  private riverVisible=false;
  private butterflies:ReturnType<typeof commonsWingPose>=[];
  private riverFloat:{spot:RiverSpot;x:number;y:number;ready:boolean;motion:boolean;offset:number}|null=null;
- constructor(scene:Phaser.Scene){this.view=scene.add.graphics().setDepth(-980);}
+ constructor(scene:Phaser.Scene){
+  this.view=scene.add.graphics().setDepth(-980);
+  this.workers=new CommonsWorkers(scene);
+ }
  showRiverFloat(cast:RiverSurvey['cast'],camera:Phaser.Geom.Rectangle,ms:number,motion:boolean,now:number){
   const point=cast?floatPoints[cast.spot]:null;
   if(!cast||!point||!camera.contains(point.x,point.y)||document.hidden){
@@ -63,6 +68,7 @@ export class TownCommonsLife{
   this.riverFloat={spot:cast.spot,...point,ready,motion,offset};
  }
  update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle){
+  this.workers.update(ms,enabled,camera);
   const visiblePondLife=document.hidden?0:visibleMask(camera,pondLifeAreas);
   const visibleRings=enabled?visibleMask(camera,pondRingAreas):0;
   const visibleWings=enabled?visibleMask(camera,wingAreas):0;
@@ -139,5 +145,5 @@ export class TownCommonsLife{
   ink.fillStyle(0xe1c279).fillCircle(x-1.5,y-9,1.1).fillCircle(x+1.5,y-9,1.1);
  }
 
- snapshot(){return{moorhen:this.moorhen,strider:this.strider,dragonfly:this.dragonfly,riverFloat:this.riverFloat,waterCurrent:this.currents,enabled:this.enabled,draws:this.draws,bucket:this.bucket,butterflies:this.butterflies,worldAnchored:true,maxHz:10};}
+ snapshot(){return{moorhen:this.moorhen,strider:this.strider,dragonfly:this.dragonfly,riverFloat:this.riverFloat,waterCurrent:this.currents,enabled:this.enabled,draws:this.draws,bucket:this.bucket,butterflies:this.butterflies,workers:this.workers.snapshot(),worldAnchored:true,maxHz:10};}
 }

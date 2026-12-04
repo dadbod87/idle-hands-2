@@ -29,6 +29,8 @@ export function outdoorZoom(width:number,height:number,worldWidth:number,worldHe
 export function townDistrict(p:{x:number;y:number}){
  if(p.x<48&&p.y<48)return{name:'Town square',hint:'Under new mismanagement.'};
  if(p.y<22)return{name:'Riverwalk',hint:'Old square southwest · orchard southeast.'};
+ if(Math.abs(p.x-MARKET_SHELTER.point.x)<5&&Math.abs(p.y-MARKET_SHELTER.point.y)<2.5)
+  return{name:MARKET_SHELTER.name,hint:'Old square west · orchard east.'};
  if(p.y>=55)return{name:p.x<45?'Willow meadow':p.x<83?'Founders’ pond':'South meadow',hint:'Follow the loop north for the old square. Places can guide you.'};
  return{name:p.x<80?'East Commons':'Orchard walk',hint:'Old square west · riverwalk north · meadow south.'};
 }

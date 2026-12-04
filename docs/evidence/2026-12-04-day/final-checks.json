@@ -17,31 +17,31 @@
   "completeExactBrowserSuite": "pending",
   "exactFocusedBrowser": [
     {
-      "loadout": "Five ordered housing cases in Chrome",
       "passed": 5,
-      "elapsed": "2.7m"
+      "elapsed": "2.7m",
+      "check": "Five ordered housing cases in Chrome"
     },
     {
-      "loadout": "Five ordered housing cases in WebKit",
       "passed": 5,
-      "elapsed": "2.9m"
+      "elapsed": "2.9m",
+      "check": "Five ordered housing cases in WebKit"
     },
     {
-      "loadout": "Ordinary first visit in Chrome",
       "passed": 1,
-      "elapsed": "1.6m"
+      "elapsed": "1.6m",
+      "check": "Ordinary first visit in Chrome"
     },
     {
-      "loadout": "Recipe search in Chrome and WebKit",
       "passed": 2,
-      "elapsed": "8.5s"
+      "elapsed": "8.5s",
+      "check": "Recipe search in Chrome and WebKit"
     },
     {
-      "loadout": "Complete workbench outing file in Chrome",
-      "passed": 6
+      "passed": 6,
+      "check": "Complete workbench outing file in Chrome"
     }
   ],
   "hostedTriggeredRuns": 0,
   "sessionTriggeredRunnerMinutes": 0,
-  "scope": "Disposable fictional residents, emulated devices, and targeted response holding or removal as documented. Standalone workshop rerun stopped after its runner stalled before final status. Prior exact workshop result kept separate."
+  "scope": "Disposable fictional residents, emulated devices, and targeted response holding or removal as documented. Later whole-workshop run stopped after its runner stalled before final status. Prior exact workshop result kept separate."
 }

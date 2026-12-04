@@ -69,7 +69,8 @@ test('One open court batches conserved apples and serves two residents once unde
   for(const id of ids){
    await store.ensurePlayer(id,id);
    await pool.query('update ih2.players set orchard=$2 where id=$1',[id,pantry()]);
-   if(id!==outsider)await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',[id,MOSSBANK_AWARDS.finish]);
+   if(id!==outsider)for(const award of Object.values(MOSSBANK_AWARDS))
+    await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',[id,award]);
    await store.savePosition(id,id===outsider?townSquare:court);
   }
   assert.match((await execute(giver,press)).message,/canopy is open/);

@@ -28,3 +28,9 @@ With an existing inspection lantern equipped, walk the Inkwood trail or enter Br
 Pass the Mossward drill to find **Mind the Sweep** in the Journal. Preview it anywhere. Inside your own home, the preview opens the existing frame selector. Visitors only see the plaque after you choose **Display for visitors**. Take it down to return the wall to its earlier private state. Its private award stays in the Journal. The optional plaque adds no resource or combat bonus. Updated shared clients advertise protocol 78 when this display is included.
 
 The sequel's browser icon uses the same illustrated Roman-numeral badge as its title bar. Its original vector is registered in the asset and source manifests.
+
+## Field trade practice
+
+The forge and the field recipes at the sewing table now show use-based practice. Collecting completed work or completing a valid repair earns a mark for that trade. Repeating the same technique can earn another mark after six real hours. Trying a different technique can still count while the first is cooling down. The existing one-order rules, materials, job timers and gear-unlock ranks keep their own meaning.
+
+The first five practice levels require 2, 5, 10, 17 and 27 total marks. At the cap the station shows **Mastered**. Marks come from new confirmed work. An existing saved outfit, earned rank or stock stays as it was. The Journal’s **Trade practice** section shows the two private totals. The marks do not buy items or change output. The first version covers the connected field forge, armor service, field dressings and jerkins. Ordinary garment and furniture practice can use a later independently verified integration.

@@ -50,7 +50,7 @@ import{outingAction}from'./outing.ts';
 import{outingSchema,createOuting,type OutingState}from'../src/game/outing.ts';
 import{validPublicHouse,liveHousingAccount}from'../src/game/live-housing.ts';
 import{housingWorld}from'../src/game/housing-world.ts';
-import{housingAction,privateHousing,housingAccount}from'./housing.ts';
+import{housingAction,privateHousing}from'./housing.ts';
 import{type Occupant,emptyYard}from'../src/design/housing-contract.ts';
 import {cafePublic,type CafePublicState} from '../src/game/cafe-public.ts';
 import {cafeProjectSchema,createCafeProject,serveCafeCandidate,type CafeProject} from '../src/game/cafe-candidate.ts';
@@ -1189,7 +1189,6 @@ export class TownStore {
           }
         }
       }
-      if(result.ok){await housingAccount(client,id,state,(await client.query('select id::text,level,placements,workroom_placements,plan_id,yard from ih2.plots where owner_id=$1',[id])).rows[0]??null);}
       if (result.ok) {
         if (questStep(state).complete) await client.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing', [id, 'orientation-v1']);
         if(orchardUpdate)await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now(),orchard=$4 where id=$1', [id,state,authoritativePosition,orchardUpdate]);
@@ -1201,6 +1200,8 @@ export class TownStore {
         await client.query('update ih2.players set quest_content_version=1 where id=$1', [id]);
       }
       await client.query('insert into ih2.command_receipts(player_id,command_id,payload_hash,result) values($1,$2,$3,$4)', [id, cmd.id, hash(raw), result]);
+      // The response validates the persisted workshop, home and active build
+      // inside this transaction. A validation failure rolls back the receipt too.
       const snapshot = await this.readSnapshot(client, id, now);
       await client.query('commit'); return { ...result, replayed: false, snapshot };
     } catch (error) { await client.query('rollback'); throw error; }

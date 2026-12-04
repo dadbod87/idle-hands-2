@@ -19,6 +19,25 @@ test('playable housing current inventory and durable construction',{skip:!url},a
  await t.test('two owners reserve one reviewed address once, loser keeps all kits',async()=>{const a=await quote('aster','pocket-cottage-1','1'),b=await quote('bea','porch-house-1','1');const rows=await Promise.all([act('aster',{kind:'housing-confirm',quoteId:a.id}),act('bea',{kind:'housing-confirm',quoteId:b.id})]);assert.equal(rows.filter(r=>r.ok).length,1);assert.deepEqual(rows.map(r=>r.snapshot.workshop.bridgeKits).sort(),[36,48]);assert.equal((await pool.query('select count(*)::int n from ih2.housing_builds')).rows[0].n,1);});
  await t.test('receipt interruption rolls back debit, reservation and paid history',async()=>{const q=await quote();await pool.query(`create function ih2.fail_housing_receipt() returns trigger language plpgsql as $$ begin if new.command_id='interrupted-build' then raise exception 'fixture interruption'; end if;return new;end $$;create trigger fail_housing_receipt before insert on ih2.command_receipts for each row execute function ih2.fail_housing_receipt()`);const raw={id:'invalid-non-uuid',expectedRevision:q.revision,kind:'housing-confirm',quoteId:q.id}; // Invalid non-UUID is refused before debit.
  assert.equal((await store.execute('aster',raw,registry)).ok,false);const command={...raw,id:randomUUID()};await pool.query(`drop trigger fail_housing_receipt on ih2.command_receipts;create or replace function ih2.fail_housing_receipt() returns trigger language plpgsql as $$ begin if new.result->>'message' like 'Builders booked.%' then raise exception 'fixture interruption'; end if;return new;end $$;create trigger fail_housing_receipt before insert on ih2.command_receipts for each row execute function ih2.fail_housing_receipt()`);await assert.rejects(()=>store.execute('aster',command,registry),/fixture interruption/);assert.equal((await store.snapshot('aster')).workshop.bridgeKits,48);assert.equal((await pool.query('select count(*)::int n from ih2.housing_builds')).rows[0].n,0);await pool.query('drop trigger fail_housing_receipt on ih2.command_receipts');assert.ok((await store.execute('aster',command,registry)).ok);});
+ await t.test('an invalid pending build rolls back ordinary work before its response commits',async()=>{
+  const {r}=await confirm();
+  const command={kind:'gather',resource:'scrap',id:randomUUID(),expectedRevision:r.revision};
+  const site:TownPosition={room:'square',position:{x:21,y:30}};
+  const original=r.snapshot.housing.build!;
+  const malformed={...original,readyAt:original.startedAt-1};
+  await pool.query('update ih2.housing_builds set build=$2 where id=$1',[original.id,malformed]);
+  await assert.rejects(()=>store.execute('aster',command,site));
+  const saved=(await pool.query('select workshop from ih2.players where id=$1',['aster'])).rows[0].workshop;
+  const receipt=await pool.query('select result from ih2.command_receipts where player_id=$1 and command_id=$2',['aster',command.id]);
+  assert.deepEqual(saved,r.snapshot.workshop);
+  assert.equal(receipt.rowCount,0);
+  assert.deepEqual((await pool.query('select build from ih2.housing_builds where id=$1',[original.id])).rows[0].build,malformed);
+  await pool.query('update ih2.housing_builds set build=$2 where id=$1',[original.id,original]);
+  const recovered=await store.execute('aster',command,site);
+  assert.ok(recovered.ok,recovered.message);
+  assert.equal(recovered.snapshot.workshop.inventory.scrap,6);
+  assert.deepEqual(recovered.snapshot.housing.build,original);
+ });
  await t.test('yard/rental/ordinary and expanded nooks share current owned copies; visitors cannot edit',async()=>{await confirm();const done=await finish(),id=done.snapshot.plot!.id;const arrange={kind:'housing-arrange',arrangement:{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:done.revision,action:'place',to:{area:'yard',slot:'front-left'},prop:'planter'}};assert.ok((await act('aster',arrange)).ok);assert.equal((await act('aster',{kind:'place',prop:'planter',slot:'north-west'},rental)).ok,false);assert.equal((await act('aster',{kind:'edit-plot',plotId:id,action:'place',prop:'planter',slot:'north-west'})).ok,false);assert.equal((await act('bea',arrange)).ok,false);const current=await store.snapshot('aster');assert.equal(current.workshop.owned.planter,1);assert.equal(current.plot!.yard!['front-left'],'planter');assert.equal('workshop'in (await store.snapshot('bea')).plots[0],false);});
  await t.test('a verified bench craft persists and publishes only the placed furnishing',async()=>{
   await confirm();

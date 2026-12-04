@@ -1,3 +1,4 @@
+import {CROP_IDS,type CropId} from '../game/garden.ts';
 import {TRELLIS_ID} from '../game/bench-furnishings.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
 import {bindBagDrag} from './bag-drag.ts';
@@ -12,7 +13,8 @@ type WorkshopState=LegacyWorkshopState|CurrentWorkshopState;
 import {bagStacks,BAG_GROUPS,type BagGroup,type BagStack} from '../game/bag.ts';
 import type {PropId,WorkshopState as CurrentWorkshopState} from '../game/live-workshop.ts';
 
-type BagEquipmentActions={
+type BagActions={
+ seedRoute?:(crop:CropId)=>{label:string;open:()=>void};
  equipSaw:()=>void;
  fieldGear?:HTMLElement[];
  paperDoll?:()=>PaperDollView;
@@ -65,7 +67,7 @@ export class BagView {
  private inspected:string|null=null;
  private readonly addStack:(stack:BagStack)=>void;
 
- constructor(state:WorkshopState,private orchard?:()=>OrchardPantry|null,chooseFurniture?:(id:PropId)=>void,owner='local',equipment?:BagEquipmentActions,chooseYard?:()=>void){
+ constructor(state:WorkshopState,private orchard?:()=>OrchardPantry|null,chooseFurniture?:(id:PropId)=>void,owner='local',equipment?:BagActions,chooseYard?:()=>void){
   this.layoutKey='ih2:bag-layout:v1:'+owner;
   this.pocketKey='ih2:bag-pocket:v1:'+owner;
   const stacks=bagStacks(state,{},this.orchard?.());
@@ -159,14 +161,16 @@ export class BagView {
    let choose:HTMLButtonElement|undefined;
    const yard=stack.id===TRELLIS_ID;
    const chooseSpot=yard?chooseYard:chooseFurniture&&(()=>chooseFurniture(stack.id as PropId));
-   if(chooseSpot&&stack.group==='furniture'){
+   const crop=stack.group==='garden'?CROP_IDS.find(id=>stack.id===id+'-seed'):undefined;
+   const seed=crop&&equipment?.seedRoute?.(crop);
+   if(seed||chooseSpot&&stack.group==='furniture'){
     choose=document.createElement('button');
     choose.type='button';
     choose.className=yard?'bag-choose-spot bag-yard-route':'bag-choose-spot';
-    choose.textContent=yard?'Choose a yard spot':'Choose a spot';
-    choose.setAttribute('aria-label',choose.textContent+' for '+stack.name);
+    choose.textContent=seed?.label??(yard?'Choose a yard spot':'Choose a spot');
+    choose.setAttribute('aria-label',seed?seed.label+' · '+stack.name:choose.textContent+' for '+stack.name);
     choose.hidden=true;
-    choose.onclick=chooseSpot;
+    choose.onclick=seed?.open??chooseSpot??null;
     card.append(choose);
    }
    const move=document.createElement('button');

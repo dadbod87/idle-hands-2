@@ -75,13 +75,13 @@ export class GardenUI{
   else if(!s.error&&this.status?.textContent===this.saveError)writeText(this.status,this.neutralFeedback);
   this.saveError=s.error;
  }
- showBeds(backToBench?:VoidFunction,preferredCrop?:CropId){
+ showBeds(backToBench?:VoidFunction,preferredCrop?:CropId,preferPlanting=false){
   this.begin('Your rented allotment');
   const {state}=this.view();
   if(state&&preferredCrop){
    const growing=nextCropBed(state,preferredCrop);
    const empty=state.beds.findIndex(bed=>!bed);
-   this.selected=growing>=0?growing:empty>=0?empty:null;
+   this.selected=preferPlanting&&empty>=0?empty:growing>=0?growing:empty>=0?empty:null;
    this.crop=preferredCrop;
    this.preview=false;
   }
@@ -225,6 +225,10 @@ export class GardenUI{
    this.updateRetry(retry);
   };
   swap.onchange=()=>this.refresh();this.refresh();
+  if(preferPlanting&&preferredCrop&&state){
+   const target=preview.disabled?radios[CROP_IDS.indexOf(preferredCrop)]!:preview;
+   this.focusQuote(target);
+  }
  }
  showDesk(){
   this.begin('Allotment attendant','Choose a quest or request. Costs are shown before confirmation.');const b=this.host.body;

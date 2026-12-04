@@ -96,7 +96,7 @@ import {commissionLocation,type RecipientId} from './game/commission.ts';
 import {CarpentryUI} from './ui/carpentry.ts';
 import {carpentryActionLocations,PINE_STATIONS,createNoticeboard,settleNoticeboard,type NoticeboardState} from './game/carpentry.ts';
 import {GardenUI} from './ui/garden.ts';
-import {gardenActionLocations,STAKE_IDS,type StakeId} from './game/garden.ts';
+import {gardenActionLocations,STAKE_IDS,type CropId,type StakeId} from './game/garden.ts';
 import {surveyId,SURVEYS,type SurveyId} from './game/fieldwork.ts';
 import Phaser from 'phaser';
 import { Session } from './game/session.ts';
@@ -1034,6 +1034,19 @@ const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:s
  label:'Walk back to the sewing table',
  walk:()=>goNamedDestination('workshop',SEWING_TABLE.id,()=>{if(town)showTailoring(sewingHost,town,false,{order});}),
 })),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openGloves:()=>workshop.showTailoringGear('gloves'),openApron:()=>workshop.showTailoringGear('apron'),openJerkin:()=>pumpworks.show('sewing-table'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
+function gardenSeedRoute(crop:CropId){
+ if(isLowerRoom(session.room))return {label:'Open exit routes',open:showLowerExitRoutes};
+ const atBeds=()=>session.room==='garden'&&session.nearby()?.id==='garden-beds';
+ return {
+  label:atBeds()?'Plan planting':'Walk to the allotment beds',
+  open:()=>{
+   const plan=()=>gardenUI?.showBeds(undefined,crop,true);
+   if(atBeds()){
+    if(routeAvailable())plan();
+   }else goNamedDestination('garden','garden-beds',plan);
+  },
+ };
+}
 function sewingDyeRoute(item:DyeableGarment){
  if(isLowerRoom(session.room))return {label:'Open exit routes',open:showLowerExitRoutes};
  const atTable=sewingHost.atTable();
@@ -1076,7 +1089,7 @@ function readPaperDoll():PaperDollView{
   }:undefined,
  };
 }
-const workshop=new WorkshopUI({benchAccess:town?{
+const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,benchAccess:town?{
  at:()=>{
   if(session.room!=='workshop')return false;
   const bench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;

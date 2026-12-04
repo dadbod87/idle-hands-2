@@ -1,3 +1,4 @@
+import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {preCommissionWorkshop} from './legacy-workshop.ts';
 import {test,expect,type Page} from '@playwright/test';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
@@ -8,16 +9,38 @@ const state=(p:Page)=>p.evaluate(()=>(window as any).__pilot.workshop());
 const feet=(p:Page)=>p.evaluate(()=>(window as any).__pilot.snapshot());
 async function ready(p:Page){await p.goto('/');await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);}
 async function close(p:Page){await p.getByRole('button',{name:'Close panel',exact:true}).click();}
-test('phone garden: direct beds, free preview/cancel, stable planting controls, original action and short enlarged layout',async({browser,baseURL})=>{
+test('phone garden: seed stack walks, direct beds, free preview, stable planting and short enlarged layout',async({browser,baseURL},info)=>{
  const origin=new URL(baseURL!).origin;
  const context=await browser.newContext({viewport:{width:360,height:640},hasTouch:true}),page=await context.newPage();const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin||u.protocol==='data:')return route.continue();external.push(u.origin);return route.abort();});
  try{
-  await ready(page);const base=await state(page);await page.locator('#journal').click();await page.getByRole('button',{name:'Your allotment · crops, markers & quests',exact:true}).click();await page.getByRole('button',{name:'Walk to the beds',exact:true}).click();await expect.poll(async()=>(await feet(page)).room,{timeout:process.env.CI?40000:15000}).toBe('garden');await expect(page.getByRole('dialog')).toBeVisible();await expect(page.locator('#panel-title')).toHaveText('Your rented allotment');await close(page);await page.screenshot({path:dir+'/garden-phone-empty.png'});
+  await ready(page);const base=await state(page);
+  await page.locator('#bag').tap();
+  await bagPocket(page,'garden').tap();
+  await inspectBagItem(page,'Radish seeds',true);
+  const route=page.getByRole('button',{name:'Walk to the allotment beds · Radish seeds',exact:true});
+  await expect(route).toBeVisible();
+  await route.tap();
+  await expect.poll(async()=>(await feet(page)).room,{timeout:process.env.CI?40000:20000}).toBe('garden');
+  await expect(page.locator('#panel-title')).toHaveText('Your rented allotment');
+  const preview=page.locator('[data-garden-action=preview-plant]');
+  await expect(preview).toBeFocused();
+  await expect(preview).toBeInViewport({ratio:1});
+  await expect(page.getByRole('radio',{name:'Radish with ambitions'})).toBeChecked();
+  expect((await state(page)).garden.seeds).toEqual(base.garden.seeds);
+  await page.screenshot({path:info.outputPath('phone-bag-to-radish-bed.png')});
+  await close(page);await page.screenshot({path:dir+'/garden-phone-empty.png'});
   const point=await page.evaluate(()=>(window as any).__pilot.screenPoint(9,10)),box=(await page.locator('canvas').boundingBox())!;expect(point.x).toBeGreaterThan(0);expect(point.y).toBeGreaterThan(0);expect(point.x).toBeLessThan(box.width);expect(point.y).toBeLessThan(box.height);await page.touchscreen.tap(box.x+point.x,box.y+point.y);await expect(page.getByRole('dialog')).toBeVisible();
   await page.locator('[data-garden-action=preview-plant]').click();await page.locator('[data-garden-action=cancel-preview]').click();expect((await state(page)).garden.planted).toBe(0);
   await page.locator('[data-garden-action=preview-plant]').click();const harvest=page.locator('[data-garden-action=harvest]');await harvest.scrollIntoViewIfNeeded();const before=(await harvest.boundingBox())!;await page.locator('[data-garden-action=plant]').click();await expect.poll(async()=>(await state(page)).garden.planted).toBe(1);await harvest.scrollIntoViewIfNeeded();const after=(await harvest.boundingBox())!;expect(Math.abs(after.y-before.y)).toBeLessThan(2);await expect(harvest).toBeDisabled();
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.garden.lastAction?.renderedFrames??0)).toBeGreaterThan(0);const action=await page.evaluate(()=>(window as any).__pilot.metrics().visual.garden.lastAction);expect(action.action).toBe('sow');
-  await page.locator('[data-garden-bed="2"]').click();await page.getByLabel(/Out-of-office marigold/).check();await page.locator('[data-garden-action=preview-plant]').click();await page.locator('[data-garden-action=plant]').click();await expect.poll(async()=>(await state(page)).garden.planted).toBe(2);const planted=await state(page);expect(planted.garden.beds[0].readyAt-planted.garden.beds[0].plantedAt).toBe(300000);expect(planted.garden.beds[2].readyAt-planted.garden.beds[2].plantedAt).toBe(4*3600000);
+  await close(page);
+  await page.locator('#bag').tap();
+  await bagPocket(page,'garden').tap();
+  await inspectBagItem(page,'Marigold seeds',true);
+  await page.getByRole('button',{name:'Plan planting · Marigold seeds',exact:true}).tap();
+  await expect(preview).toBeFocused();
+  await expect(page.getByRole('radio',{name:'Out-of-office marigold'})).toBeChecked();
+  await page.locator('[data-garden-bed="2"]').click();await page.locator('[data-garden-action=preview-plant]').click();await page.locator('[data-garden-action=plant]').click();await expect.poll(async()=>(await state(page)).garden.planted).toBe(2);const planted=await state(page);expect(planted.garden.beds[0].readyAt-planted.garden.beds[0].plantedAt).toBe(300000);expect(planted.garden.beds[2].readyAt-planted.garden.beds[2].plantedAt).toBe(4*3600000);
   for(const key of ['inventory','owned','placements','job','stats','skills','bridgeKits'])expect(planted[key]).toEqual(base[key]);
   const receipt=page.locator('[data-planting-receipt]');
   await expect(receipt).toContainText('Bed 3 planted · 1 bound seed used.');

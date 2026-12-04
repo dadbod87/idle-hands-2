@@ -64,6 +64,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'bag:two-person-bench':{quality:'common',source:'Crafted at the workshop bench'},
  'bag:damp-boot-rack':{quality:'common',source:'Crafted at the workshop bench'},
  'bag:orchard-trellis':{quality:'uncommon',source:'Workshop bench after First Pressing'},
+ 'bag:kiln-patchwork-screen':{quality:'uncommon',source:'Workshop bench after opening the Silt kiln chest'},
  'bag:river-reed-runner':{quality:'uncommon',source:'Workshop bench after the Riverwalk survey'},
  'bag:workshop-timekeeper':{quality:'uncommon',source:'Workshop bench after your first planter'},
  'bag:apothecary-cabinet':{quality:'uncommon',source:'Workshop bench after the Brave teapot'},

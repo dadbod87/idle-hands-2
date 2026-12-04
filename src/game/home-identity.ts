@@ -19,6 +19,7 @@ export function furnishingIcon(prop:PropId,motif='leaf'){
 }
 
 const stories:Record<PropId,string>={
+ 'kiln-patchwork-screen':'Stitched from the kiln inspector’s swatches. It makes a small room feel better organized.',
  planter:'Made at the workbench. Optimism now has a permanent address.',
  stool:'A place for a visitor. No appointment necessary.',
  rug:'A little warmth underfoot. Shoes remain a matter of personal policy.',

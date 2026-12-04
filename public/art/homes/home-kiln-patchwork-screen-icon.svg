@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+ <title>Kiln Patchwork Screen inventory icon</title>
+ <rect x="3" y="3" width="74" height="74" rx="10" fill="#f1e5c8" stroke="#6b5d47" stroke-width="2"/>
+ <ellipse cx="40" cy="64" rx="33" ry="4" fill="#5c4d39" opacity=".28"/>
+ <g stroke="#433930" stroke-width="2" stroke-linejoin="round">
+  <path fill="#b88959" d="m9 25 19-9 23 8 20-6v43l-20 6-23-9-19 8Z"/>
+  <path fill="#dcb786" d="m12 27 13-6v33l-13 6Z"/><path fill="#a7725d" d="m32 21 16 6v34l-16-7Z"/>
+  <path fill="#7a8b74" d="m54 27 14-4v33l-14 5Z"/>
+ </g>
+ <path fill="#668878" d="m33 37 14 5v9l-14-5Z"/>
+ <path fill="#ab7753" d="m13 39 11-5v11l-11 5Z"/>
+ <path fill="#e0b479" d="m55 37 12-3v11l-12 4Z"/>
+ <path d="m13 38 11-5m9 4 14 5m8-6 12-3" stroke="#f8e4bb" stroke-width="1.4" stroke-dasharray="2 2" fill="none"/>
+</svg>

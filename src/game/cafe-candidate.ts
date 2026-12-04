@@ -1,3 +1,4 @@
+import {KILN_SCREEN_ID} from './kiln-screen.ts';
 import {RIVER_RUNNER_ID} from './river-reed-runner.ts';
 import {TIMEKEEPER_ID} from './workshop-timekeeper.ts';
 import {BENCH_FURNISHING_IDS,BENCH_FURNISHING_RECIPES,BOOT_RACK_ID,CABINET_ID,TRELLIS_ID,furnishingRecipeLock} from './bench-furnishings.ts';
@@ -42,7 +43,7 @@ const furnishingCount=z.number().int().min(1).max(ITEM_LIMIT).optional();
 const placements = z.object(Object.fromEntries(PLACEMENT_SLOTS.map(s => [s.id, prop])) as Record<typeof PLACEMENT_SLOTS[number]['id'], typeof prop>).strict();
 export const cafeWorkshopSchema = z.object({
   ...workshopBaseSchema.shape, sketches: workshopBaseSchema.shape.sketches.removeDefault(), version: z.literal(3), garden: gardenCandidateSchema,
-  cafe: cafeLedgerSchema, owned: workshopBaseSchema.shape.owned.extend({ teapot: z.number().int().min(0).max(1),[BENCH_ID]:furnishingCount,[BOOT_RACK_ID]:furnishingCount,[CABINET_ID]:furnishingCount,[TRELLIS_ID]:furnishingCount,[TIMEKEEPER_ID]:furnishingCount,[RIVER_RUNNER_ID]:furnishingCount }),
+  cafe: cafeLedgerSchema, owned: workshopBaseSchema.shape.owned.extend({ teapot: z.number().int().min(0).max(1),[BENCH_ID]:furnishingCount,[BOOT_RACK_ID]:furnishingCount,[CABINET_ID]:furnishingCount,[TRELLIS_ID]:furnishingCount,[TIMEKEEPER_ID]:furnishingCount,[RIVER_RUNNER_ID]:furnishingCount,[KILN_SCREEN_ID]:furnishingCount }),
   placements,job:workshopBaseSchema.shape.job.unwrap().extend({recipe:z.enum(CAFE_RECIPE_IDS)}).nullable()
 }).strict().superRefine((s, ctx) => {
   refineWorkshopLedger(s, ctx, CAFE_RECIPES);

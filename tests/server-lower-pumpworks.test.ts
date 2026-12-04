@@ -289,8 +289,13 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     await walk(hazel,kiln.point);
     assert.equal((await view(hazel)).enemy,null,'The kiln route bypasses the boss');
     assert.equal((await act(hazel,{kind:'kiln-chest',id:replyId.id})).ok,false,'A request ID cannot claim another chest');
-    assert.equal((await act(hazel,{kind:'kiln-chest',id:randomUUID()})).ok,true);
-    assert.equal((await store.snapshot(hazel)).workshop.inventory.timber,1);
+    const kilnReward=await act(hazel,{kind:'kiln-chest',id:randomUUID()});
+    assert.ok(kilnReward.ok);
+    assert.match(kilnReward.message,/Patchwork Screen pattern learned/);
+    const artisan=await store.snapshot(hazel);
+    assert.equal(artisan.workshop.inventory.timber,1);
+    assert.equal(artisan.kilnScreenPattern,true);
+    assert.equal((await store.snapshot(birch)).kilnScreenPattern,undefined);
 
     const catwalk=[
       {x:35.15,y:24.5},{x:35.2,y:22.1},{x:30.1,y:22.1},{x:30.1,y:15.5},{x:25.5,y:14.5},

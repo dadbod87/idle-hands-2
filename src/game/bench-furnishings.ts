@@ -1,3 +1,4 @@
+import {KILN_SCREEN_ID,KILN_SCREEN_RECIPE} from './kiln-screen.ts';
 import {RIVER_RUNNER_ID,RIVER_RUNNER_RECIPE} from './river-reed-runner.ts';
 import {TIMEKEEPER_ID,TIMEKEEPER_RECIPE} from './workshop-timekeeper.ts';
 import {BENCH_ID,BENCH_PROP,BENCH_RECIPE} from './two-person-bench.ts';
@@ -24,7 +25,7 @@ export const TRELLIS_RECIPE={
  durationMs:60*60_000,
 } as const;
 
-export const BENCH_FURNISHING_IDS=[BENCH_ID,BOOT_RACK_ID,CABINET_ID,TRELLIS_ID,TIMEKEEPER_ID,RIVER_RUNNER_ID] as const;
+export const BENCH_FURNISHING_IDS=[BENCH_ID,BOOT_RACK_ID,CABINET_ID,TRELLIS_ID,TIMEKEEPER_ID,RIVER_RUNNER_ID,KILN_SCREEN_ID] as const;
 export const TRELLIS_COST='2 pine bundles · 1 cut marigold';
 export function missingTrellisMaterials(state:{carpentry:{pine:{carried:number}};garden:{produce:{marigold:number}}}){
  const missing=TRELLIS_RECIPE.materials.pine-state.carpentry.pine.carried;
@@ -40,6 +41,7 @@ export const BENCH_FURNISHING_RECIPES={
  [TRELLIS_ID]:TRELLIS_RECIPE,
  [TIMEKEEPER_ID]:TIMEKEEPER_RECIPE,
  [RIVER_RUNNER_ID]:RIVER_RUNNER_RECIPE,
+ [KILN_SCREEN_ID]:KILN_SCREEN_RECIPE,
 };
 export const BENCH_FURNISHING_PROPS={
  [BENCH_ID]:BENCH_PROP,
@@ -48,6 +50,7 @@ export const BENCH_FURNISHING_PROPS={
  [TRELLIS_ID]:{name:TRELLIS_RECIPE.name,art:'home-orchard-trellis-world'},
  [TIMEKEEPER_ID]:{name:TIMEKEEPER_RECIPE.name,art:'home-workshop-timekeeper-world'},
  [RIVER_RUNNER_ID]:{name:RIVER_RUNNER_RECIPE.name,art:'home-river-reed-runner-world'},
+ [KILN_SCREEN_ID]:{name:KILN_SCREEN_RECIPE.name,art:'home-kiln-patchwork-screen-world'},
 };
 
 export type BenchFurnishing=typeof BENCH_FURNISHING_IDS[number];

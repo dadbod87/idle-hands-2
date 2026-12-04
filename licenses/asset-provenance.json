@@ -3,6 +3,26 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "home-kiln-patchwork-screen-world",
+      "path": "public/art/homes/home-kiln-patchwork-screen-world.svg",
+      "sha256": "2eab775ab860744baeff6e0c84d3ac2a7dca794ed1d723419ed8390cf8cc1520",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-kiln-patchwork-screen-world.svg",
+      "date": "2026-12-04",
+      "modifications": "Original three-panel cloth screen and illustrated inventory icon."
+    },
+    {
+      "id": "home-kiln-patchwork-screen-icon",
+      "path": "public/art/homes/home-kiln-patchwork-screen-icon.svg",
+      "sha256": "d7f8b41af1eaddf1484b9671d88b20c65e3137654ac312ee54e1e8ecb6f70530",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-kiln-patchwork-screen-icon.svg",
+      "date": "2026-12-04",
+      "modifications": "Original three-panel cloth screen and illustrated inventory icon."
+    },
+    {
       "id": "filter-mite-key",
       "path": "public/art/pumpworks/filter-mite-key.svg",
       "sha256": "486ec470ddddafd87fc918feb197a9cd1f2cb37fec780f3340191225b8de51f5",

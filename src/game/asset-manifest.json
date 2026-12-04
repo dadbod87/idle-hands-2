@@ -5,6 +5,16 @@
   "provenance": "licenses/asset-provenance.json",
   "assets": [
     {
+      "id": "home-kiln-patchwork-screen-world",
+      "path": "art/homes/home-kiln-patchwork-screen-world.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "home-kiln-patchwork-screen-icon",
+      "path": "art/homes/home-kiln-patchwork-screen-icon.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "filter-mite-key",
       "path": "art/pumpworks/filter-mite-key.svg",
       "kind": "original-svg"

@@ -56,7 +56,7 @@ export function lowerPumpworksJournal(options:{
     for(const chest of chests){
       const name=document.createElement('dt'),status=document.createElement('dd');
       name.textContent=chest.name;
-      status.textContent=progress[chest.field]?'Collected':chest.guard&&!progress[chest.guard]?'Guarded':'Ready to open';
+      status.textContent=progress[chest.field]?(chest.field==='kilnClaim'?'Collected · Patchwork Screen pattern learned':'Collected'):chest.guard&&!progress[chest.guard]?'Guarded':'Ready to open';
       list.append(name,status);
     }
     const note=document.createElement('p');

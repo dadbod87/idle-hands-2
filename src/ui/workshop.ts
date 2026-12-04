@@ -1,4 +1,5 @@
 import type {AlderBag} from '../game/bag.ts';
+import {KILN_SCREEN_ID} from '../game/kiln-screen.ts';
 import {RIVER_RUNNER_ID} from '../game/river-reed-runner.ts';
 import {isBenchFurnishing,TRELLIS_ID,TRELLIS_COST,YARD_ONLY_TRELLIS} from '../game/bench-furnishings.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
@@ -34,7 +35,7 @@ const names:Record<string,string>={scrap:'Scrap',timber:'Timber',supplies:'Suppl
 function paintText(element:Element|null|undefined,text:string){if(element&&element.textContent!==text)element.textContent=text;}
 export const duration=(ms:number)=>{const seconds=Math.max(0,Math.ceil(ms/1000));return seconds>=3600?`${Math.floor(seconds/3600)}h ${Math.floor(seconds%3600/60)}m`:`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;};
 type RemoteOutcome={state:WorkshopState;message:string;ok?:boolean;command?:Record<string,unknown>;playerId?:string;collection?:CollectionGrant};
-export type RemoteWorkshopAdapter={hasSnapshot?:()=>boolean;ownsFirstPressing?:()=>boolean;ownsRiverRunnerPattern?:()=>boolean;busy?:()=>boolean;allocatedElsewhere?:(prop:string)=>number;initial?:WorkshopState;load:()=>Promise<WorkshopState>;command:(command:Record<string,unknown>,present?:()=>boolean)=>Promise<RemoteOutcome>;retry:(present?:()=>boolean)=>Promise<RemoteOutcome>;canRetry:()=>boolean;now:()=>number;subscribe:(listener:(state:WorkshopState)=>void)=>()=>void};
+export type RemoteWorkshopAdapter={hasSnapshot?:()=>boolean;ownsFirstPressing?:()=>boolean;ownsRiverRunnerPattern?:()=>boolean;ownsKilnScreenPattern?:()=>boolean;busy?:()=>boolean;allocatedElsewhere?:(prop:string)=>number;initial?:WorkshopState;load:()=>Promise<WorkshopState>;command:(command:Record<string,unknown>,present?:()=>boolean)=>Promise<RemoteOutcome>;retry:(present?:()=>boolean)=>Promise<RemoteOutcome>;canRetry:()=>boolean;now:()=>number;subscribe:(listener:(state:WorkshopState)=>void)=>()=>void};
 type StarterDestination=typeof RESOURCE_IDS[number]|'bench';
 type WorkshopTrip={text:string;label:string;walk:()=>void};
 type MaterialRoute={depot:(resource:typeof RESOURCE_IDS[number],arrive:VoidFunction)=>void;bench:VoidFunction;furnishing?:(target:FurnishingRoute,recipe:RecipeId)=>void};
@@ -268,7 +269,8 @@ export class WorkshopUI {
   const recipeHeading=document.createElement('h3');recipeHeading.textContent='Choose a recipe';b.append(recipeHeading);
   for(const id of RECIPE_IDS){
    if(id===TRELLIS_ID?!this.remote?.ownsFirstPressing?.():isBenchFurnishing(id)&&!this.state.stats.planterPlacedAfterCraft)continue;
-   if(id===RIVER_RUNNER_ID&&!this.remote?.ownsRiverRunnerPattern?.()&&!(this.state.owned[RIVER_RUNNER_ID]??0)&&this.state.job?.recipe!==RIVER_RUNNER_ID)continue;
+   if(id===RIVER_RUNNER_ID&&!this.remote?.ownsRiverRunnerPattern?.()&&!(this.state.owned[id]??0)&&this.state.job?.recipe!==id)continue;
+   if(id===KILN_SCREEN_ID&&!this.remote?.ownsKilnScreenPattern?.()&&!(this.state.owned[id]??0)&&this.state.job?.recipe!==id)continue;
    const view=recipeView(this.state,id),section=document.createElement('section');section.className='recipe recipe-card';section.dataset.recipeCard=id;
    const header=document.createElement('div');header.className='recipe-heading';const icon=document.createElement('img');icon.src='/art/homes/home-'+(id==='bridge-kit'?'crate':id)+'-icon.svg';icon.alt='';icon.width=40;icon.height=40;const name=document.createElement('h4');name.textContent='1 '+view.name;header.append(icon,name);
    const output=this.p(id===TRELLIS_ID?YARD_ONLY_TRELLIS:'Bag · '+view.pocket+' pocket','recipe-output'),time=this.p('','recipe-time');time.dataset.recipeTime=id;const cost=this.p('Cost: '+(id===TRELLIS_ID?TRELLIS_COST:RESOURCE_IDS.filter(key=>view.cost[key]>0).map(key=>view.cost[key]+' '+key).join(' · ')),'recipe-cost'),reason=this.p('','recipe-reason');reason.dataset.recipeReason=id;reason.id='recipe-reason-'+id;reason.tabIndex=0;

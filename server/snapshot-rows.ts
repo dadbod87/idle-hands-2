@@ -37,6 +37,7 @@ export type SnapshotRows={
  awards:Array<{quest_id:string}>;
  collector_gauge_owned:boolean;
  archive_chart_owned:boolean;
+ kiln_screen_pattern:boolean;
  filter_mite_key_owned:boolean;
  collector_dial:unknown;
  incoming_favor_until:StoredTime;
@@ -142,6 +143,7 @@ const query = `select /* coherent-town-snapshot */
  ) v),'[]'::jsonb) as awards,
  (expedition.progress->>'collectorClaim') is not null as collector_gauge_owned,
  (expedition.progress->>'archiveClaim') is not null as archive_chart_owned,
+ (expedition.progress->>'kilnClaim') is not null as kiln_screen_pattern,
  (expedition.progress->>'miteKeyClaim') is not null as filter_mite_key_owned,
  expedition.progress->'collectorDial' as collector_dial,
  (select max(f.expires_at) from ih2.supply_favors f

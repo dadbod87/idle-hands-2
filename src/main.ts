@@ -1,3 +1,4 @@
+import {KILN_SCREEN_ID} from './game/kiln-screen.ts';
 import {CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase} from './game/cider-court-batch.ts';
 import {showCiderBatch} from './ui/cider-court-batch.ts';
 import {browserCafePublic} from './game/cafe-public.ts';
@@ -1244,6 +1245,17 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   });
   body.prepend(report.ready);
   body.append(report.card);
+  if(town.snapshot.kilnScreenPattern&&!workshop.state.owned[KILN_SCREEN_ID]&&workshop.state.job?.recipe!==KILN_SCREEN_ID){
+   const screen=document.createElement('section');
+   screen.className='journal-ready-return';
+   const heading=document.createElement('h3');
+   heading.textContent='Kiln Patchwork Screen pattern learned';
+   const action=document.createElement('button');
+   action.type='button';action.className='destination';
+   action.textContent=inside?'Open exit route':'Walk to the screen recipe';
+   action.onclick=()=>inside?showLowerExitRoutes():goNamedDestination('workshop','bench',()=>workshop.showBench(KILN_SCREEN_ID));
+   screen.append(heading,action);body.append(screen);
+  }
   const annex=surveyAnnexJournal(town,()=>{
    if(session.room==='pumpworks-depths')showPlaces(ANNEX_STOPS.intake.id);
    else if(session.room==='pumpworks-sluice')showLowerExitRoutes();

@@ -36,7 +36,7 @@ import {nearbyOutfits,residentOutfit} from './ui/nearby-outfits.ts';
 import {ownsFirstPressing,earnedValleyPrint,takeValleyPrint,VALLEY_PRINT_KEY,VALLEY_PRINT_STOP_ID} from './game/valley-print.ts';
 import {MOSSBANK_VALLEY_ROAD,VALLEY_STOPS} from './game/hidden-valley-room.ts';
 import {SEWING_TABLE,sewingJob,sewingReady} from './game/tailoring.ts';
-import {refreshSewingJournal,refreshSewnClothing,sewingJournal,showCape,showTailoring,showWorkshopCoat,tailoringBagCards,type DyeableGarment} from './ui/tailoring.ts';
+import {refreshSewingJournal,refreshSewnClothing,sewingJournal,showCape,showTailoring,showWorkshopCoat,tailoringBagCards,type DyeableGarment,type SewingOrderStart} from './ui/tailoring.ts';
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD} from './game/mossbank-room.ts';
 import {MOSSBANK_KEY,mossbankFromAwards,readMossbank,type SurveyPlace} from './game/mossbank.ts';
 import {createMossbank} from './ui/mossbank.ts';
@@ -1030,7 +1030,10 @@ function showLowerExitRoutes(){
 const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves}),armor:()=>{
  const field=pumpworks.current(),armor=field?equippedArmor(field):null;
  return armor?{armor,finish:fieldArmorFinish(field,armor)}:null;
-},walkToSupplies:()=>goNamedDestination('square','supplies'),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openGloves:()=>workshop.showTailoringGear('gloves'),openApron:()=>workshop.showTailoringGear('apron'),openJerkin:()=>pumpworks.show('sewing-table'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
+},walkToSupplies:(order:SewingOrderStart)=>goNamedDestination('square','supplies',()=>workshop.showResource('supplies',{
+ label:'Walk back to the sewing table',
+ walk:()=>goNamedDestination('workshop',SEWING_TABLE.id,()=>{if(town)showTailoring(sewingHost,town,false,{order});}),
+})),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openGloves:()=>workshop.showTailoringGear('gloves'),openApron:()=>workshop.showTailoringGear('apron'),openJerkin:()=>pumpworks.show('sewing-table'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
 function sewingDyeRoute(item:DyeableGarment){
  if(isLowerRoom(session.room))return {label:'Open exit routes',open:showLowerExitRoutes};
  if(session.room.startsWith('home')&&districtId)return {label:'Find the front door',open:()=>showPlaces('home-door')};
@@ -1039,7 +1042,7 @@ function sewingDyeRoute(item:DyeableGarment){
   label:atTable?'Choose a color at the sewing table':'Walk to the sewing table to dye',
   open:()=>{
    if(!town)return;
-   const openPicker=()=>showTailoring(sewingHost,town,false,item);
+   const openPicker=()=>showTailoring(sewingHost,town,false,{dye:item});
    if(sewingHost.atTable()){
     if(routeAvailable())openPicker();
    }else goNamedDestination('workshop',SEWING_TABLE.id,openPicker);

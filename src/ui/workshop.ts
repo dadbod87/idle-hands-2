@@ -217,7 +217,7 @@ export class WorkshopUI {
   return true;
  }
  private starterDestination(view:CollectionReceiptView):StarterDestination|undefined{
-  if(this.state.stats.plantersCrafted||this.state.job||this.host.body.querySelector('[data-bench-depot-return]'))return;
+  if(this.state.stats.plantersCrafted||this.state.job||this.host.body.querySelector('[data-depot-return]'))return;
   const needed=RESOURCE_IDS.filter(resource=>this.state.inventory[resource]<RECIPES.planter.cost[resource]);
   return needed.length?needed.find(resource=>resource!==view.resource&&this.state.nodes[resource].stock>0):'bench';
  }
@@ -231,13 +231,13 @@ export class WorkshopUI {
    walk(next);
   },!this.remote);
  }
- showResource(resource:typeof RESOURCE_IDS[number],backToBench?:VoidFunction){const render=()=>{
+ showResource(resource:typeof RESOURCE_IDS[number],returnRoute?:{label:string;walk:VoidFunction}){const render=()=>{
   this.collectionView?.destroy();const b=this.host.body;b.replaceChildren();b.classList.add('collection-panel');b.closest('dialog')?.classList.add('collection-dialog');b.append(this.p('Rescued from the company’s extremely ambitious disposal policy.'),this.resources());
   const stock=this.p('');stock.dataset.node=resource;b.append(stock);const owner=this.host.owner?.()??'local',rig=residentArt(this.host.rig?.()??'devon');
-  const reserveRoute=!backToBench&&!!this.host.walkToStarter&&!this.state.stats.plantersCrafted&&!this.state.job;
+  const reserveRoute=!returnRoute&&!!this.host.walkToStarter&&!this.state.stats.plantersCrafted&&!this.state.job;
   const view=new CollectionReceiptView(resource,rig,()=>this.collectionCurrent(view,owner,rig),()=>this.gather(resource,view),()=>void this.remoteDispatch(null,()=>this.collectionCurrent(view,owner,rig)),reserveRoute||!!this.remote);
   this.collectionView=view;b.append(view.root);this.status=view.status;
-  if(backToBench){const back=this.button('Walk back to the work bench',backToBench,'destination');back.dataset.benchDepotReturn='';b.append(back);}
+  if(returnRoute){const back=this.button(returnRoute.label,returnRoute.walk,'destination');back.dataset.depotReturn='';b.append(back);}
   b.append(this.p('Each depot holds at most 6. One unit returns every 4 real hours, for up to 24 real hours per absence. Bag capacity: 60 materials. Returning often does not speed it up.','disclosure'),this.disclosure());this.updateClocks();queueMicrotask(()=>{if(this.collectionCurrent(view,owner,rig))view.focus();});
  };this.begin(names[resource]+' depot',render);}
 
@@ -276,7 +276,7 @@ export class WorkshopUI {
    if(route){
     const depot=this.button('',()=>{
      const resource=recipeView(this.state,id).depot;
-     if(resource)route.depot(resource,()=>this.showResource(resource,route.bench));
+     if(resource)route.depot(resource,()=>this.showResource(resource,{label:'Walk back to the work bench',walk:route.bench}));
      else{const target=recipeView(this.state,id).furnishingRoute;if(target)route.furnishing?.(target,id);}
     },'destination recipe-depot');
     depot.dataset.recipeDepot=id;depot.hidden=true;depot.setAttribute('aria-describedby',reason.id);section.append(depot);

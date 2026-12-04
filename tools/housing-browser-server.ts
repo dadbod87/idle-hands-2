@@ -163,7 +163,7 @@ const kitCost=RECIPES['bridge-kit'].cost,planterCost=RECIPES.planter.cost;
 let tailorBench=createWorkshop(started);
 tailorBench.inventory={
  scrap:kitCost.scrap+planterCost.scrap,timber:kitCost.timber+planterCost.timber,
- supplies:kitCost.supplies+planterCost.supplies+2,
+ supplies:kitCost.supplies+planterCost.supplies,
 };
 const prepareTailor=(intent:object,at:number)=>{
  const result=applyWorkshop(tailorBench,{

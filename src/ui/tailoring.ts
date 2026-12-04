@@ -16,10 +16,11 @@ import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,type KerchiefDye,type KerchiefTie,typ
 import type {TownClient} from './town-client.ts';
 import './tailoring.css';
 
-type Host={open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:()=>void;openShirt:()=>void;openTrousers:()=>void;openGloves:()=>void;openApron:()=>void;openJerkin?:()=>void};
+type Host={open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:(order:SewingOrderStart)=>void;openShirt:()=>void;openTrousers:()=>void;openGloves:()=>void;openApron:()=>void;openJerkin?:()=>void};
 export type DyeableGarment='shirt'|'trousers'|'gloves';
+export type SewingOrderStart=Extract<TailoringAction,{kind:`start${string}`}>['kind'];
 type DyeRoute={label:string;open:()=>void};
-export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:DyeableGarment){
+export function showTailoring(host:Host,town:TownClient,fromBag=false,focus?:{dye:DyeableGarment}|{order:SewingOrderStart}){
  const player=town.snapshot?.playerId;
  if(!player||town.snapshot?.tailoring===undefined||!fromBag&&!host.atTable())return;
  if(fromBag&&town.snapshot?.tailoring?.collectedAt==null)return;
@@ -75,14 +76,16 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
  const button=(label:string,action:TailoringAction|null)=>{
   const control=document.createElement('button');control.type='button';control.className='destination';control.textContent=label;
   control.onclick=()=>void save(action);
+  if(action?.kind.startsWith('start'))control.dataset.sewingStart=action.kind;
   control.disabled=busy||town.isSaving||!!action?.kind.startsWith('start')&&jerkinWorking();
   return control;
  };
- const suppliesLink=(cost:number)=>{
+ const suppliesLink=(cost:number,order:SewingOrderStart)=>{
   const row=document.createElement('div');row.className='sewing-controls';
   const note=document.createElement('p');note.textContent='Bring '+(cost===1?'one Supply':cost+' Supplies')+' to start.';
   const link=document.createElement('button');link.type='button';link.className='destination';link.textContent='Walk to Supply depot';
-  link.onclick=host.walkToSupplies;row.append(note,link);return row;
+  link.dataset.sewingSupplyFor=order;
+  link.onclick=()=>host.walkToSupplies(order);row.append(note,link);return row;
  };
  const displayTime=(ms:number)=>{
   const remaining=Math.max(0,Math.ceil(ms/1000));
@@ -110,7 +113,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
     const practice=button('Start gold edging · '+EDGING_COST+' Supplies · '+FINISHING_MS/60000+' min',{kind:'start-edging'});
     practice.disabled ||= !!job||snapshot.workshop.inventory.supplies<EDGING_COST||town.retryAvailable;
     work.append(practice);
-    if(snapshot.workshop.inventory.supplies<EDGING_COST)work.append(suppliesLink(EDGING_COST));
+    if(snapshot.workshop.inventory.supplies<EDGING_COST)work.append(suppliesLink(EDGING_COST,'start-edging'));
    }else if(!fromBag&&stage==='dye'&&ready){
     const collect=job?.kind==='catalog-apron'?button('Collect Catalog Apron',{kind:'collect-apron'}):
       job?.kind==='copperwork-gloves'?button('Collect Copperwork Gloves',{kind:'collect-gloves'}):
@@ -138,7 +141,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      const start=button('Sew workshop coat',{kind:'start-coat'});
      start.disabled ||= !!job||snapshot.workshop.inventory.supplies<WORKSHOP_COAT_COST||town.retryAvailable;
      card.append(start);
-     if(snapshot.workshop.inventory.supplies<WORKSHOP_COAT_COST)card.append(suppliesLink(WORKSHOP_COAT_COST));
+     if(snapshot.workshop.inventory.supplies<WORKSHOP_COAT_COST)card.append(suppliesLink(WORKSHOP_COAT_COST,'start-coat'));
     }else note.textContent='Sewing in progress.';
     work.append(card);
    }else if(!fromBag&&state?.edging?.collectedAt!=null){
@@ -155,7 +158,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      const start=button('Sew the wall hanging',{kind:'start-hanging'});
      start.disabled ||= !!job||snapshot.workshop.inventory.supplies<NOTICE_HANGING_COST||town.retryAvailable;
      card.append(start);
-     if(snapshot.workshop.inventory.supplies<NOTICE_HANGING_COST)card.append(suppliesLink(NOTICE_HANGING_COST));
+     if(snapshot.workshop.inventory.supplies<NOTICE_HANGING_COST)card.append(suppliesLink(NOTICE_HANGING_COST,'start-hanging'));
     }else note.textContent='Sewing in progress.';
     work.append(card);
    }
@@ -175,7 +178,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      const sew=button('Sew rain cape',{kind:'start-cape'});
      sew.disabled ||= !!job||snapshot.workshop.inventory.supplies<RAIN_CAPE_COST||town.retryAvailable;
      card.append(sew);
-     if(!job&&snapshot.workshop.inventory.supplies<RAIN_CAPE_COST)card.append(suppliesLink(RAIN_CAPE_COST));
+     if(!job&&snapshot.workshop.inventory.supplies<RAIN_CAPE_COST)card.append(suppliesLink(RAIN_CAPE_COST,'start-cape'));
     }else note.textContent='Sewing in progress.';
     work.append(card);
    }
@@ -229,7 +232,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      const sew=button('Sew Market shirt',{kind:'start-shirt'});
      sew.disabled ||= !!job||town.retryAvailable||snapshot.workshop.inventory.supplies<MARKET_SHIRT_COST;
      card.append(sew);
-     if(!job&&snapshot.workshop.inventory.supplies<MARKET_SHIRT_COST)card.append(suppliesLink(MARKET_SHIRT_COST));
+     if(!job&&snapshot.workshop.inventory.supplies<MARKET_SHIRT_COST)card.append(suppliesLink(MARKET_SHIRT_COST,'start-shirt'));
     }
     if(job)work.append(card);else work.prepend(card);
    }
@@ -280,7 +283,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      const sew=button('Sew Work trousers',{kind:'start-trousers'});
      sew.disabled ||= !!job||town.retryAvailable||snapshot.workshop.inventory.supplies<TROUSERS_COST;
      card.append(sew);
-     if(!job&&snapshot.workshop.inventory.supplies<TROUSERS_COST)card.append(suppliesLink(TROUSERS_COST));
+     if(!job&&snapshot.workshop.inventory.supplies<TROUSERS_COST)card.append(suppliesLink(TROUSERS_COST,'start-trousers'));
     }
     const shirt=work.querySelector('.market-shirt-order');
     if(job||!shirt)work.append(card);else shirt.after(card);
@@ -331,7 +334,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      const sew=button('Sew Copperwork Gloves',{kind:'start-gloves'});
      sew.disabled ||= !!job||town.retryAvailable||snapshot.workshop.inventory.supplies<GLOVES_COST;
      card.append(sew);
-     if(!job&&snapshot.workshop.inventory.supplies<GLOVES_COST)card.append(suppliesLink(GLOVES_COST));
+     if(!job&&snapshot.workshop.inventory.supplies<GLOVES_COST)card.append(suppliesLink(GLOVES_COST,'start-gloves'));
     }
     const trousers=work.querySelector('.work-trousers-order');
     if(job||!trousers)work.append(card);else trousers.after(card);
@@ -357,7 +360,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
      const sew=button('Sew Catalog Apron',{kind:'start-apron'});
      sew.disabled ||= !learned||!!job||town.retryAvailable||snapshot.workshop.inventory.supplies<APRON_COST;
      card.append(sew);
-     if(learned&&!job&&snapshot.workshop.inventory.supplies<APRON_COST)card.append(suppliesLink(APRON_COST));
+     if(learned&&!job&&snapshot.workshop.inventory.supplies<APRON_COST)card.append(suppliesLink(APRON_COST,'start-apron'));
     }
     work.append(card);
    }
@@ -383,7 +386,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
    const begin=button('Make a trail kerchief',{kind:'start'});
    begin.disabled ||= snapshot.workshop.inventory.supplies<TAILOR_COST||town.retryAvailable;
    controls.append(begin);
-   if(snapshot.workshop.inventory.supplies<TAILOR_COST)controls.append(suppliesLink(TAILOR_COST));
+   if(snapshot.workshop.inventory.supplies<TAILOR_COST)controls.append(suppliesLink(TAILOR_COST,'start'));
   }else if(stage==='collect'){
    detail.textContent='Your trail kerchief is ready.';
    const collect=button('Collect trail kerchief',{kind:'collect'});
@@ -450,9 +453,11 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:
   timer=window.setTimeout(tick,500);
  };
  tick();
- if(focusDye){
-  const color=work.querySelector<HTMLSelectElement>(`[data-dye-garment="${focusDye}"] select:enabled`);
-  if(color){color.focus({preventScroll:true});color.scrollIntoView({block:'center',inline:'nearest'});}
+ if(focus){
+  const target='dye' in focus
+   ?work.querySelector<HTMLElement>(`[data-dye-garment="${focus.dye}"] select:enabled`)
+   :section.querySelector<HTMLElement>(`[data-sewing-start="${focus.order}"]:enabled,[data-sewing-supply-for="${focus.order}"]:enabled`);
+  if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'center',inline:'nearest'});}
  }
 }
 

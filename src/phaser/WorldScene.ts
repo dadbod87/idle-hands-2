@@ -1871,7 +1871,7 @@ export class WorldScene extends Phaser.Scene {
         seam.fillStyle(0xbf7563).fillRoundedRect(x-24,y-19,30,12,2);
         seam.lineStyle(1,0xf4d7ad).lineBetween(x-21,y-16,x+2,y-16);
         seam.fillStyle(0xe1c37d).fillCircle(x+19,y-17,6);
-        this.sewingTableTag=label(SEWING_TABLE.point.x+.5,SEWING_TABLE.point.y+.65,SEWING_TABLE.name).setFontSize(12).setAlign('center').setDepth(y+8);
+        this.sewingTableTag=label(SEWING_TABLE.point.x+.5,SEWING_TABLE.point.y+1.5,SEWING_TABLE.name).setFontSize(12).setAlign('center').setDepth(y+8);
         this.paintSewingTable();
       }
       if(this.workshopPrintEnabled){

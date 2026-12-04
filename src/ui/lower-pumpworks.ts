@@ -235,14 +235,15 @@ export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsU
     brace.disabled=working||!allowed||!phase;
     const selected=selectedFieldRation(active,preference);
     const wait=active&&selected==='orchard'?orchardSnackRemaining(active.progress,active.serverAt):0;
-    const minutes=Math.ceil(wait/60_000);
+    const unit=wait>=60_000?'minute':'second';
+    const remaining=Math.ceil(wait/(unit==='minute'?60_000:1000));
     const count=selected==='oatcake'?1:active?.orchardSnacks??0;
     foodClock.hidden=!wait;
     ration.toggleAttribute('data-snack-wait',wait>0);
-    if(wait)say(foodClock,minutes+'m');
+    if(wait)say(foodClock,remaining+(unit==='minute'?'m':'s'));
     foodStock.hidden=wait>0;
     say(foodStock,active?String(count):'–');
-    const accessible=selected==='orchard'?(wait?'Orchard snack ready in '+minutes+(minutes===1?' minute':' minutes'):'Eat orchard snack'):
+    const accessible=selected==='orchard'?(wait?'Orchard snack ready in '+remaining+' '+unit+(remaining===1?'':'s'):'Eat orchard snack'):
       selected==='oatcake'?'Eat oatcake':active?'No field food':'Field rations';
     if(ration.getAttribute('aria-label')!==accessible)ration.setAttribute('aria-label',accessible);
     ration.disabled=working||!allowed||!selected||wait>0||(current??maxHealth)>=maxHealth;

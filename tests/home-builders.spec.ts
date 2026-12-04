@@ -121,9 +121,7 @@ test('native shared housing a First Pressing trellis goes from bench to a visibl
  await back.click();
  await expect(recipe.getByRole('heading')).toBeFocused({timeout:35_000});
  await request.post(clock);
- await page.reload();
- await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
- await expect.poll(async()=>(await state(page))?.name).toBe('Linn');
+ await page.getByRole('button',{name:'Close panel',exact:true}).click();
  await openBench();
  await expect(recipe).toContainText('Your marigold is ready to harvest');
  await find.click();

@@ -1,0 +1,178 @@
+{
+  "base-a": {
+    "head": "72164dd83536b6f34a27030609b18ce3c9110b5e",
+    "method": "20 fictional stationary residents at the lamplit landing, real Node SSE, isolated PostgreSQL, 9.2-second measured quiet window after all streams warmed. Then one fictional scout near the live mite for 3.6 seconds. No movement overrides during either window, no browser or WAN performance claim.",
+    "idle": {
+      "residents": 20,
+      "elapsed": 9200.9205,
+      "updates": 3620,
+      "frames": 200,
+      "framesPerResident": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "medianGap": 917.0700000000006,
+      "maxGap": 945.0137919999997
+    },
+    "active": {
+      "frames": 36,
+      "phases": [
+        "chase",
+        "windup",
+        "opening"
+      ],
+      "maxGap": 104.41558299999997
+    },
+    "depthsErrors": 0
+  },
+  "update-b": {
+    "head": "e55618e1950afd0905c0d36645662ec77fd4e91f",
+    "method": "20 fictional stationary residents at the lamplit landing, real Node SSE, isolated PostgreSQL, 9.2-second measured quiet window after all streams warmed. Then one fictional scout near the live mite for 3.6 seconds. No movement overrides during either window, no browser or WAN performance claim.",
+    "idle": {
+      "residents": 20,
+      "elapsed": 9200.847125,
+      "updates": 200,
+      "frames": 200,
+      "framesPerResident": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "medianGap": 916.1419580000002,
+      "maxGap": 917.5469579999999
+    },
+    "active": {
+      "frames": 36,
+      "phases": [
+        "chase",
+        "windup",
+        "opening"
+      ],
+      "maxGap": 105.26395799999955
+    },
+    "depthsErrors": 0
+  },
+  "update-c": {
+    "head": "e55618e1950afd0905c0d36645662ec77fd4e91f",
+    "method": "20 fictional stationary residents at the lamplit landing, real Node SSE, isolated PostgreSQL, 9.2-second measured quiet window after all streams warmed. Then one fictional scout near the live mite for 3.6 seconds. No movement overrides during either window, no browser or WAN performance claim.",
+    "idle": {
+      "residents": 20,
+      "elapsed": 9201.429124999999,
+      "updates": 200,
+      "frames": 200,
+      "framesPerResident": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "medianGap": 917.2225839999996,
+      "maxGap": 921.410167
+    },
+    "active": {
+      "frames": 35,
+      "phases": [
+        "chase",
+        "windup",
+        "opening"
+      ],
+      "maxGap": 150.39204100000097
+    },
+    "depthsErrors": 0
+  },
+  "base-d": {
+    "head": "72164dd83536b6f34a27030609b18ce3c9110b5e",
+    "method": "20 fictional stationary residents at the lamplit landing, real Node SSE, isolated PostgreSQL, 9.2-second measured quiet window after all streams warmed. Then one fictional scout near the live mite for 3.6 seconds. No movement overrides during either window, no browser or WAN performance claim.",
+    "idle": {
+      "residents": 20,
+      "elapsed": 9201.365457999998,
+      "updates": 3620,
+      "frames": 200,
+      "framesPerResident": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "medianGap": 916.7376660000009,
+      "maxGap": 918.7281250000005
+    },
+    "active": {
+      "frames": 36,
+      "phases": [
+        "chase",
+        "windup",
+        "opening"
+      ],
+      "maxGap": 105.15604100000019
+    },
+    "depthsErrors": 0
+  }
+}

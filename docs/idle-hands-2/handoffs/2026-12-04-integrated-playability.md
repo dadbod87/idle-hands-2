@@ -62,3 +62,11 @@ The borrowed rod shows its float at the chosen bank. A confirmed cast lands once
 ## Favorite places in the square
 
 Open **Places** and expand **Manage favorite places** to save one of the square’s known stops. Save up to three. The shortcuts appear by the top of Places. Removing a shortcut leaves the normal places list and visits intact. Shared favorites belong to the current resident in this browser. Browser practice keeps its own list. A shortcut asks the existing route to start walking and leaves Inspect as a separate action at arrival.
+
+## First Aid, ration recovery and Commons foot traffic
+
+Carry a loaned Oatcake into Lower Pumpworks and fall to the mite. After waking in First Aid, follow the recovery marker or Journal entry to retrieve the ration. The pack stays on the floor for 30 minutes. After that, the same ration is available at the lamplit bench. Only its owner can recover it. The receipt and pickup are committed together, and a failed save allows a retry. This trial covers one borrowed ration. Equipment, ordinary inventory and other players' items are outside this mechanic. Shared clients use protocol 84 for the recovery state.
+
+The orchard ration shows seconds in its last minute. Lower Pumpworks keeps the ordinary idle update interval while quiet and returns to active updates for movement or an enemy encounter. The market carrier and orchard worker walk separate routes and hold their poses when reduced motion is on. The Market Shelter has its own district label around the stalls.
+
+Use the dated evidence for the exact benchmark and browser results. The next expedition should test whether the bench fallback is easy to find without prompt assistance, then give woodland observers a furnishing for their own yard.

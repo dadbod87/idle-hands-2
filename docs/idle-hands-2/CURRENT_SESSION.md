@@ -1,3 +1,7 @@
+# December 4 — sewing and wardrobe walkthrough
+
+Use `review/dec04-sewing-playability` for the combined [sewing playability handoff](handoffs/2026-12-04-sewing-playability.md). It includes Gear-to-dye travel, full outfit color previews, private order status at the table and round-trip Supply walks. The dated native and browser results apply only to the source recorded there. Keep saved previews and databases stopped and preserve the hosted review order.
+
 # December 4 — field equipment and harvest timing
 
 Use `review/dec04-field-and-harvest` for the follow-up after the frozen home and woodland candidate. Staff inspections give their protective windows and the Journal records new confirmed weapon ranks. The armor inspection can compare Health and Condition lost from the same example hit. The trellis recipe shows when its marigold is ready and walks to the right bed.

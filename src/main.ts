@@ -1755,7 +1755,25 @@ function paintPlaceArrival(){
  if(stop&&session.nearby()?.id===stop.id&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.25)placeArrival(stop);
  else feedback.textContent='The walk stopped before the destination. Choose a clear nearby stop.';
 }
+let pendingHomeOpening:{playerId:string;plotId:string;instance:string|undefined}|undefined;
+function paintHomeOpening(){
+ const pending=pendingHomeOpening,snapshot=town?.snapshot;
+ if(!pending)return;
+ if(!snapshot||snapshot.playerId!==pending.playerId||snapshot.serverInstance!==pending.instance){
+  pendingHomeOpening=undefined;return;
+ }
+ if(panel.open||needResync||transitionBusy||homePlotId!==pending.plotId||!session.room.startsWith('home'))return;
+ if(scene.playHomeOpening()){
+  pendingHomeOpening=undefined;
+  feedback.textContent='The keys are yours. The committee left before cleanup.';
+  music.cue('craft');
+ }
+}
 if(town){townUI=new TownUI({room:()=>session.room,
+ homeFinished:plotId=>{
+  const snapshot=town.snapshot;
+  if(snapshot)pendingHomeOpening={plotId,playerId:snapshot.playerId,instance:snapshot.serverInstance};
+ },
  atGuestbook:()=>session.nearby()?.id===HOME_GUESTBOOK_STOP.id,
  walkGuestbook:()=>{
   const target=homePlotId;
@@ -2599,6 +2617,7 @@ scene.onFrame = () => {
   const now=performance.now();
   pumpworks?.tick(now);
   briarControls.paint();
+  paintHomeOpening();
   if(town)paintJournalReady();
   frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!town?.activeBriar?.field.health&&town.activeBriar.field.foe.phase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
   if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();paintHousingJournal();}}

@@ -25,7 +25,7 @@ export {TownClient} from './town-client.ts';
 export type {TownPosition,TownPlot,TownLesson,TownSnapshot,TownCommand,TownHooks} from './town-client.ts';
 import {itemOrigin,originLabel} from './item-origin.ts';
 import './town.css';
-type TownHost={atGuestbook?:()=>boolean;walkGuestbook?:()=>void;open:(title:string)=>void;body:HTMLElement;feedback:(message:string)=>void;changed?:()=>void;enterHome?:(plotId:string)=>Promise<void>;enterNeighborhood?:(districtId:string)=>Promise<void>;enterTrail?:()=>void;showEquipment?:()=>void;room?:()=>Room;go?:(room:Room,stop:string)=>void};
+type TownHost={atGuestbook?:()=>boolean;walkGuestbook?:()=>void;open:(title:string)=>void;body:HTMLElement;feedback:(message:string)=>void;changed?:()=>void;enterHome?:(plotId:string)=>Promise<void>;enterNeighborhood?:(districtId:string)=>Promise<void>;enterTrail?:()=>void;homeFinished?:(plotId:string)=>void;showEquipment?:()=>void;room?:()=>Room;go?:(room:Room,stop:string)=>void};
 type HomeChoices={prop:string;slot:string;details:boolean;keepsakeOpen:boolean;keepsakeSlot?:HomeDisplaySlot};
 
 export class TownUI {
@@ -70,7 +70,13 @@ export class TownUI {
  private async action(command:TownCommand,refresh:()=>void){
   if(this.busy)return;
   const status=this.status,owner=this.client.snapshot?.playerId,anchor=document.activeElement,dialog=this.host.body.closest('dialog'),ownsPanel=()=>status===this.status&&!!status?.isConnected&&this.client.snapshot?.playerId===owner,present=()=>!!dialog?.open&&ownsPanel();
+  const building=command.kind==='housing-finish'?this.client.snapshot?.housing?.build:null;
   const showResult=(initiator:Element|null)=>{
+   const snapshot=this.client.snapshot;
+   if(building&&snapshot&&snapshot.playerId===owner&&snapshot.housing?.build===null&&
+      snapshot.plot?.id===building.plotId&&snapshot.plot.planId===building.target){
+    this.host.homeFinished?.(building.plotId);
+   }
    if(!present())return;
    const message=this.client.lastMessage||this.client.snapshot?.workshop.lastMessage||'Saved to the local town server.';
    this.host.feedback(message);this.host.changed?.();this.repaintResult(refresh,initiator,message);

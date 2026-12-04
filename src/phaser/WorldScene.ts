@@ -404,6 +404,36 @@ export class WorldScene extends Phaser.Scene {
     return true;
   }
 
+  private homeKey?:{art:Phaser.GameObjects.Graphics;x:number;y:number;time:number};
+  private homeOpeningCount=0;
+  playHomeOpening(){
+    if(!this.roomReady||!this.room.startsWith('home')||document.hidden)return false;
+    const {x,y}=this.session.position,px=(x+.5)*TILE,py=(y+.5)*TILE-62;
+    if(!this.cameras.main.worldView.contains(px,py))return false;
+    this.clearHomeOpening();
+    const art=this.add.graphics().setPosition(px,py).setDepth(12000);
+    art.fillStyle(0xf7d78f,.98).lineStyle(2,0x42483c);
+    art.fillRoundedRect(-21,-15,42,30,8).strokeRoundedRect(-21,-15,42,30,8);
+    art.lineStyle(3,0x734e32);
+    art.strokeCircle(-7,-1,5);
+    art.beginPath().moveTo(-2,0).lineTo(12,0).lineTo(12,5).moveTo(6,0).lineTo(6,4).strokePath();
+    this.homeKey={art,x:px,y:py,time:performance.now()};
+    this.homeOpeningCount++;
+    return true;
+  }
+  private clearHomeOpening(){
+    this.homeKey?.art.destroy();
+    this.homeKey=undefined;
+  }
+  private paintHomeOpening(){
+    if(!this.homeKey)return;
+    const {art,x,y,time}=this.homeKey;
+    const age=performance.now()-time;
+    if(age>=1500||!this.room.startsWith('home')||document.hidden){this.clearHomeOpening();return;}
+    if(this.reducedMotion.matches){art.setPosition(x,y).setAlpha(1);return;}
+    art.setPosition(x,y-Math.sin(Math.PI*Math.min(1,age/900))*7).setAlpha(Math.min(1,(1500-age)/320));
+  }
+
   private clearBridgeCeremony() {
     this.bridgeRevealAt=null;
     this.bridgeRibbon?.setVisible(false);
@@ -800,7 +830,7 @@ export class WorldScene extends Phaser.Scene {
   private lastFrame = 0;
   private movementReset=true;
   frameSamples: number[] = [];
-  needsFullRate(){return this.visiblePeerWalking|| (!this.reducedMotion.matches&&this.glasshouseRevealAt!==null)|| (this.bridgeRevealAt!==null&&!this.reducedMotion.matches&&performance.now()-this.bridgeRevealAt<950)||this.keys.size>0||!!this.fieldSteering||this.session.snapshot().walking||!!this.gardenMotion||!!this.carpentryMotion||!!this.orchardMotion||this.noticeReveal>0&&performance.now()-this.noticeReveal<800;}
+  needsFullRate(){return !!this.homeKey&&!this.reducedMotion.matches||this.visiblePeerWalking|| (!this.reducedMotion.matches&&this.glasshouseRevealAt!==null)|| (this.bridgeRevealAt!==null&&!this.reducedMotion.matches&&performance.now()-this.bridgeRevealAt<950)||this.keys.size>0||!!this.fieldSteering||this.session.snapshot().walking||!!this.gardenMotion||!!this.carpentryMotion||!!this.orchardMotion||this.noticeReveal>0&&performance.now()-this.noticeReveal<800;}
   onFrame?: () => void;
   onWalkFailure?:()=>void;
   movementBudget?:()=>number;
@@ -2095,7 +2125,7 @@ export class WorldScene extends Phaser.Scene {
       touch=null;this.fieldSteering=null;
       if(touchRing)touchRing.hidden=true;
     };
-    const clear = () => { cancelTouch();this.orchardMotion=null;this.gardenMotion=null;this.carpentryMotion=null;this.noticeReveal=0;this.noticeboardView?.setAlpha(1);this.movementReset=true;this.keys.clear(); this.session.stop();this.walkMark?.setVisible(false);this.clearBridgeCeremony();this.ciderTray?.settle();this.updateAmbient(0); };
+    const clear = () => { cancelTouch();this.orchardMotion=null;this.gardenMotion=null;this.carpentryMotion=null;this.noticeReveal=0;this.noticeboardView?.setAlpha(1);this.movementReset=true;this.keys.clear(); this.session.stop();this.walkMark?.setVisible(false);this.clearBridgeCeremony();this.clearHomeOpening();this.ciderTray?.settle();this.updateAmbient(0); };
     const readingFocus=(event:FocusEvent)=>{
       if(!(event.target instanceof HTMLElement))return;
       if(event.target.closest('dialog'))cancelTouch();
@@ -2204,7 +2234,7 @@ export class WorldScene extends Phaser.Scene {
       cancelTouch();touchRing?.remove();
     });
     this.revealRoom();
-    this.events.once('shutdown', () => { this.reducedMotion.removeEventListener('change',motionChanged);document.removeEventListener('focusin',readingFocus);document.removeEventListener('keydown', onDown); document.removeEventListener('keyup', onUp); window.removeEventListener('blur', clear); document.removeEventListener('visibilitychange', clear);document.removeEventListener('freeze', clear);window.removeEventListener('pagehide', clear); });
+    this.events.once('shutdown', () => { this.clearHomeOpening();this.reducedMotion.removeEventListener('change',motionChanged);document.removeEventListener('focusin',readingFocus);document.removeEventListener('keydown', onDown); document.removeEventListener('keyup', onUp); window.removeEventListener('blur', clear); document.removeEventListener('visibilitychange', clear);document.removeEventListener('freeze', clear);window.removeEventListener('pagehide', clear); });
   }
   private gardenLabelHit(text:Phaser.GameObjects.Text){
     const b=text.getBounds(),minimum=44/this.cameras.main.zoom;
@@ -2257,6 +2287,7 @@ export class WorldScene extends Phaser.Scene {
     paperDuck:!!this.paperDuckView?.visible,
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
+    homeOpening:{active:!!this.homeKey,count:this.homeOpeningCount,motion:!!this.homeKey&&!this.reducedMotion.matches},
     fieldLanternTexture:this.lantern?.visible?this.lantern.texture.key:null,
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
     depthsChestReward:this.depthsArt?.chestReward()??null,
@@ -2512,6 +2543,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.houseView)this.houseView.setVisible(true);this.drawNeighborhood();
     this.paintBridgeCeremony();
     this.paintGlasshouseOpening();
+    this.paintHomeOpening();
     if(this.bridgeView)this.bridgeView.setTexture(this.bridgeTexture());if(this.pennantView)this.pennantView.setVisible(this.homePennantOwned);
     const cameraView=this.cameras.main.worldView;
     const peers=this.residents.filter(peer=>{

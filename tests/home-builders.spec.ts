@@ -111,6 +111,22 @@ test('Journal returns from the workshop to finish the paid home',async({page,req
  await page.getByRole('button',{name:'Close panel'}).click();
  await page.locator('#journal').click();
  await expect(building).toHaveCount(0);
+ await page.getByRole('button',{name:'Close panel'}).click();
+ await page.setViewportSize({width:320,height:660});
+ await registry(page);
+ await page.getByRole('button',{name:'Walk to your home',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room),{timeout:40_000}).toBe('home');
+ const reveal=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.homeOpening);
+ const reduced=await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+ await expect.poll(reveal).toMatchObject({count:1,active:true,motion:!reduced});
+ await expect(page.locator('#feedback')).toContainText('The keys are yours.');
+ await page.screenshot({path:info.outputPath('phone-first-home-key.png')});
+ await expect.poll(reveal).toMatchObject({count:1,active:false});
+ await page.setViewportSize({width:1440,height:900});
+ await page.reload();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('home');
+ await expect.poll(reveal).toMatchObject({count:0,active:false});
+ expect((await state(page)).plot.planId).toBe('pocket-cottage-1');
  expect(errors).toEqual([]);
 });
 

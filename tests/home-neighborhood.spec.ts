@@ -154,8 +154,10 @@ test('saved home visits search 25 addresses and still use the real street and do
   await button(visitor,'Save Jules · test neighbor’s home').tap();
   await expect(visitor.getByText('Three homes saved. Remove one to make room.',{exact:true})).toBeVisible();
   await expect(saved(visitor).getByRole('button',{name:/^Visit /})).toHaveCount(3);
-  for(const name of ['Morgan','Robin'])
+  for(const name of ['Morgan','Robin']){
    await button(visitor,'Remove '+name+' · test neighbor’s home from saved homes').tap();
+   await expect(visitor.getByText('Removed '+name+' · test neighbor’s home from saved homes.',{exact:true})).toBeVisible();
+  }
   await visitor.evaluate(()=>document.documentElement.style.fontSize='200%');
   const quickVisit=saved(visitor).getByRole('button',{name:'Visit Lane · test neighbor'});
   await expect(quickVisit).toBeVisible();

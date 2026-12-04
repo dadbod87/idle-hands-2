@@ -102,7 +102,8 @@ export function homeRecords(client:TownClient,owner:string,enter:(plotId:string)
   try{localStorage.setItem(key,JSON.stringify(updated));}
   catch{status.textContent='This browser could not update saved homes.';return;}
   paint(updated);
-  status.textContent=selected?'Home removed.':'Home saved in this browser.';
+  const name=directory.get(id)?.ownerName??'Resident';
+  status.textContent=selected?`Removed ${name}’s home from saved homes.`:`Saved ${name}’s home in this browser.`;
   if(quick)(saved.querySelector('button')??summary).focus();
  }
  paint(read());

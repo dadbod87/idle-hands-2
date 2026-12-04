@@ -58,3 +58,28 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  for(const [x,y,text]of [[40,25,'East Commons →'],[69,20,'Riverwalk ↑'],[71,46,'Orchard →'],[49,76,'Old square ↑'],[104,76,'South meadow ↓']] as const)scene.add.text(x*TILE,y*TILE,text,{fontFamily:'Georgia',fontSize:14,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:8,y:5}}).setDepth(y*TILE);
  return occluders;
 }
+
+export function drawMarketBunting(scene:Phaser.Scene){
+ const market=COMMONS_SHELTERS[0];
+ const left=market.x*TILE+18;
+ const right=(market.x+market.width)*TILE-18;
+ const beam=market.y*TILE+33;
+ const center=(left+right)/2;
+ const flagColors=[0xb56155,0xc79c49,0x5b806c,0x688395,0xb77786];
+ const yAt=(x:number)=>8*(1-((x-center)/(center-left))**2);
+ const bunting=scene.add.graphics().setPosition(center,beam).setDepth((market.y+market.height)*TILE+2);
+ bunting.lineStyle(2,0x554739);
+ bunting.beginPath().moveTo(left-center,0);
+ for(let j=1;j<=20;j++){
+  const x=left+(right-left)*j/20;
+  bunting.lineTo(x-center,yAt(x));
+ }
+ bunting.strokePath();
+ for(let j=0;j<10;j++){
+  const x=left+(right-left)*(j+.5)/10;
+  const y=yAt(x);
+  bunting.fillStyle(flagColors[j%flagColors.length]).fillTriangle(x-center-7,y,x-center+7,y,x-center,y+15)
+   .lineStyle(1,0x554739).strokeTriangle(x-center-7,y,x-center+7,y,x-center,y+15);
+ }
+ return bunting.setVisible(false);
+}

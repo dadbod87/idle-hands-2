@@ -49,6 +49,7 @@ test('Market Shelter awards a private ribbon, then the owner displays it at home
   const before=(await town(maker))!;
   expect(before.workshop.job?.recipe).toBe('bridge-kit');
   await action(maker,'Walk to claim your ribbon').tap();
+  await expect(maker.locator('#panel-title')).toHaveText('Market Shelter',{timeout:35_000});
   const board=maker.locator('.market-makers'),claim=action(maker,'Claim the Done Something ribbon');
   await expect(board.locator('.market-proofs li')).toHaveCount(3);
   await expect(board).toContainText('Finish any two kinds of work');
@@ -63,7 +64,7 @@ test('Market Shelter awards a private ribbon, then the owner displays it at home
   await action(maker,'Return to your work bench').tap();
   await expect(maker.locator('#panel-title')).toHaveText('Your work bench',{timeout:35_000});
   expect((await town(maker))?.workshop.job).toEqual(before.workshop.job);
-  await expect(maker.getByRole('heading',{name:'Bridge repair kit',exact:true}).last()).toBeFocused();
+  await expect(maker.locator('[data-recipe-card="bridge-kit"] h4')).toBeFocused();
   await action(maker,'Close panel').tap();
   await action(maker,'Journal').tap();
   await expect(maker.locator('[data-makers-ribbon]')).toContainText(MAKERS_RIBBON.name);

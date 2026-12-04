@@ -49,7 +49,7 @@ import {homeInterior,homeInteriorPath} from '../game/home-identity.ts';
 import{yardAnchors,contractPlan,residentialFrame,YARD_ART,isYardProp}from'../design/housing-contract.ts';
 import {TownCommonsLife} from './TownCommonsLife.ts';
 import {commonsFrame,type CommonsSign} from '../art/commons-life.ts';
-import {drawTownCommons} from './TownCommons.ts';
+import {drawMarketBunting,drawTownCommons} from './TownCommons.ts';
 import {ORCHARD_STOPS,orchardBranchFromStop,type OrchardPantry} from '../game/orchard.ts';
 import {COMMONS_STOPS,COMMONS_TREES,outdoorZoom} from '../game/town-expansion.ts';
 import {ALLOTMENT_LAYERS,ALLOTMENT_BED_FEET,allotmentCamera} from '../art/allotment.ts';
@@ -878,6 +878,22 @@ export class WorldScene extends Phaser.Scene {
     return image;
   }
   private forgeGlow?:Phaser.GameObjects.Ellipse;
+  private marketBunting?:Phaser.GameObjects.Graphics;
+  private marketBuntingOpen=false;
+  setMarketBunting(open:boolean,reveal=false){
+    if(open===this.marketBuntingOpen)return false;
+    this.marketBuntingOpen=open;
+    const art=this.marketBunting;
+    if(art){
+      this.tweens.killTweensOf(art);
+      art.setVisible(open).setScale(1).setAlpha(1);
+      if(open&&reveal&&!this.reducedMotion.matches&&!document.hidden){
+        art.setScale(1,.3).setAlpha(.5);
+        this.tweens.add({targets:art,scaleY:1,alpha:1,duration:650,ease:'Quad.easeOut'});
+      }
+    }
+    return true;
+  }
   private valleyCanopy?:Phaser.GameObjects.Graphics;
   private valleyCanopyOpen=false;
   private graftTree?:Phaser.GameObjects.Image;
@@ -1419,7 +1435,7 @@ export class WorldScene extends Phaser.Scene {
     this.movementReset=true;
     this.room = this.session.room;this.loadedHomePlotId=this.homePlotId;this.loadedDistrictId=this.districtId;this.streetViews=[];this.streetDirty=true;this.residentialLife=undefined;this.houseView=undefined;this.pennantView=undefined;
     this.canopyTransformWrites=0;
-    this.canopies=[];this.townfolk=[];this.steam=undefined;this.orchardKeeper=undefined;this.graftTree=undefined;this.graftStake=undefined;this.valleyCanopy=undefined;this.ambientMs=0;
+    this.canopies=[];this.townfolk=[];this.steam=undefined;this.orchardKeeper=undefined;this.graftTree=undefined;this.graftStake=undefined;this.valleyCanopy=undefined;this.marketBunting=undefined;this.ambientMs=0;
     for(const id of RESIDENT_IDS){const texture=this.textures.get('variety-resident-'+id);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
     for(const id of RESIDENT_IDS)for(const prefix of this.activityPrefixes)this.parseActivityTexture(prefix+id);
     const activityLoaded=(key:string)=>{this.activityLoading.delete(key);this.parseActivityTexture(key);};
@@ -1485,6 +1501,7 @@ export class WorldScene extends Phaser.Scene {
         label(x+.5,y+.85,'The Pumpworks');
       }
       this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled));this.commonsLife=new TownCommonsLife(this);
+      this.marketBunting=drawMarketBunting(this).setVisible(this.marketBuntingOpen);
       for(const [key,x,y,labelText]of [['garden-gate',17.5,36.5,'Allotment'],['garden-registry',20.5,36.5,'Displays'],['garden-field',12.5,37.5,'Field clippings'],['garden-stake-forked',11.5,26.5,'Forked stake'],['garden-stake-striped',18.5,39.5,'Marked stake'],['garden-stake-notched',35.5,39.5,'Notched stake']] as const){const meta=gardenArt(key),foot=meta.foot!;this.add.image(x*TILE,y*TILE,key).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(y*TILE);label(x,y+.55,labelText);}
       for(const stop of worlds.square.stops.filter(s=>s.id.startsWith('pine-'))){const station=stop.id.slice(5),meta=carpentryArt('pine-'+station+'-available'),foot=meta.foot!,px=(stop.point.x+.5)*TILE,py=(stop.point.y+.5)*TILE;const view=this.add.image(px,py,meta.id).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(py);this.pineViews.push({station,image:view});this.occluders.push({image:view,x:px-meta.width/2,y:py,width:meta.width,height:meta.height-12});label(stop.point.x+.5,stop.point.y+1.1,'Pine deadfall');}
       const desk=worlds.square.stops.find(s=>s.id==='carpentry-desk')!,dx=(desk.point.x+.5)*TILE,dy=(desk.point.y+.5)*TILE;this.add.image(dx,dy,'carpentry-attendant').setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(.9).setDepth(dy);label(desk.point.x+.5,desk.point.y+1.1,'Nella · carpentry');

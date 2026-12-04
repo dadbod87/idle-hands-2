@@ -46,8 +46,9 @@ test('coherent snapshot projection preserves the accepted reader and authoritati
     assert.equal(before.queries,15);assert.equal(after.queries,1);
     // This historical reader predates these fields. Check their fixtures
     // explicitly while preserving the byte-for-byte legacy field comparison.
-    const {orchard,headwear,glasshouse,plantWindowsill,tailoring,...unchanged}=after.value;
+    const {orchard,headwear,glasshouse,plantWindowsill,tailoring,marketFair,...unchanged}=after.value;
     assert.equal(orchard,null);
+    assert.deepEqual(marketFair,{makers:0,startedAt:null,readyAt:null});
     assert.deepEqual(glasshouse,{project:{phase:'overgrown',frame:false,entrance:false,chart:false,opensAt:null},review:null});
     assert.equal(plantWindowsill,true);
     assert.equal(tailoring,null);

@@ -1,3 +1,4 @@
+import {addMarketMaker,marketFairSchema,type MarketFair} from '../src/game/market-fair.ts';
 import {MAKERS_RIBBON,MAKERS_RIBBON_AWARD,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs} from '../src/game/market-shelter.ts';
 import {catalogApronProgress} from '../src/game/catalog-apron.ts';
 import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
@@ -70,6 +71,7 @@ export type TownSnapshot = {
   collectorDial?:CollectorDialSummary;
   valleyGraft?:ValleyGraft;
   valleyCourt?:ValleyCourtState;
+  marketFair?:MarketFair;
   homeGuestbook?:HomeGuestbook;
   glasshouse?:GlasshouseSnapshot;
   glasshousePlant?:GlasshousePlant;
@@ -289,6 +291,7 @@ export class TownStore {
     const awarded = data.awards.map(r => r.quest_id);
     const valleyGraft=player.valley_graft==null?null:valleyGraftSchema.parse(player.valley_graft);
     const valleyCourt=data.valley_court==null?null:valleyCourtStateSchema.parse(data.valley_court);
+    const marketFair=marketFairSchema.parse(data.market_fair);
     const lessonRow=data.lesson;
     const lesson:MaintenanceLesson={startedAt:lessonRow?.started_at===null||!lessonRow?null:Number(lessonRow.started_at),readyAt:lessonRow?.ready_at===null||!lessonRow?null:Number(lessonRow.ready_at),completed:!!lessonRow?.completed,redeemed:!!lessonRow?.redeemed,route:lessonRow?.route??null,legacySatisfied:!!lessonRow?.legacy_satisfied};
     const stamps=data.stamps.map(row=>row.landmark_id);
@@ -303,7 +306,7 @@ export class TownStore {
     const collectorDial=dialLedger.safeParse(data.collector_dial);
     const outing=data.outing?outingSchema.parse(data.outing.state):createOuting();
     const mosswalkBoots=townMosswalkBoots(outing,player.worn_mosswalk_boots);
-    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
+    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
     const client=await this.pool.connect();
@@ -473,15 +476,28 @@ export class TownStore {
         else if(marketProofs(state).filter(proof=>proof.done).length<MARKET_PROOFS_REQUIRED)
           reject('Finish two kinds of work before claiming the ribbon.');
         else{
-          const earned=await client.query(
-            'insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing returning quest_id',
-            [id,MAKERS_RIBBON_AWARD],
-          );
-          if(!earned.rowCount)reject('Your ribbon is already in the Journal.');
+          // The resident is already locked. Every maker takes the fair row in this order.
+          const {rows}=await client.query('select makers,started_at,ready_at from ih2.market_fair where id=1 for update');
+          const row=rows[0];
+          const fair=marketFairSchema.parse({makers:row.makers,
+            startedAt:row.started_at===null?null:Number(row.started_at),readyAt:row.ready_at===null?null:Number(row.ready_at)});
+          const afterLock=this.clock();
+          if(afterLock<now)reject('The server clock moved backwards. Your work is saved.');
           else{
-            const message=MAKERS_RIBBON.name+' added to your Journal.';
-            state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
-            result={ok:true,message,revision:state.revision};
+            now=afterLock;
+            const earned=await client.query(
+              'insert into ih2.quest_awards(player_id,quest_id,content_version,awarded_at) values($1,$2,1,to_timestamp($3::double precision/1000)) on conflict do nothing returning quest_id',
+              [id,MAKERS_RIBBON_AWARD,now],
+            );
+            if(!earned.rowCount)reject('Your ribbon is already in the Journal.');
+            else{
+              const next=addMarketMaker(fair,now);
+              if(next)await client.query('update ih2.market_fair set makers=$1,started_at=$2,ready_at=$3 where id=1',
+                [next.makers,next.startedAt,next.readyAt]);
+              const message=MAKERS_RIBBON.name+' added to your Journal.';
+              state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+              result={ok:true,message,revision:state.revision,...(next?{publicChanged:true}:{})};
+            }
           }
         }
       }

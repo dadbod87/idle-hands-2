@@ -6,6 +6,7 @@ import {database,migrate} from '../server/db.ts';
 import {TownStore} from '../server/live-store.ts';
 import {SURVEYS} from '../src/game/fieldwork.ts';
 import {applyWorkshop,createWorkshop,RECIPES,type WorkshopCommand,type WorkshopState} from '../src/game/live-workshop.ts';
+import {MARKET_FAIR_WAIT,marketFairOpen} from '../src/game/market-fair.ts';
 import {MARKET_SHELTER,marketProofs,ownsMakersRibbon} from '../src/game/market-shelter.ts';
 
 const target=process.env.IH2_TEST_DATABASE_URL;
@@ -44,12 +45,14 @@ function progress(now:number,make:boolean,grow:boolean,study:boolean){
  return state;
 }
 
-test('The Market awards once for either pair of proofs and projects a ribbon only by owner choice',
+test('Distinct Market makers open one enduring fair and display private ribbons by choice',
  {skip:!target,timeout:15_000},async()=>{
  const pool=database(target),suffix=randomUUID().slice(0,8);
  const owner='market-maker-'+suffix,explorer='market-tree-'+suffix,guest='market-guest-'+suffix;
  let plot:string|undefined;
- const now=Date.UTC(2026,11,4,19),town=new TownStore(pool,{now:()=>now});
+ const thirdMaker='market-third-'+suffix,fourthMaker='market-fourth-'+suffix;
+ let now=Date.UTC(2026,11,4,19);
+ const town=new TownStore(pool,{now:()=>now});
  const market={room:'square',position:MARKET_SHELTER.point} as const;
  const afar={room:'square',position:{x:26,y:25}} as const;
  const claim=(expectedPlayerId:string,expectedRevision:number)=>({
@@ -69,6 +72,9 @@ test('The Market awards once for either pair of proofs and projects a ribbon onl
   const first=await seed(owner,progress(now-3600_000,true,true,false));
   const second=await seed(explorer,progress(now-3600_000,false,true,true));
   const visitor=await seed(guest,progress(now-3600_000,false,false,true));
+  const third=await seed(thirdMaker,progress(now-3600_000,true,false,true));
+  const fourth=await seed(fourthMaker,progress(now-3600_000,false,true,true));
+  assert.deepEqual(first.marketFair,{makers:0,startedAt:null,readyAt:null});
   assert.deepEqual(marketProofs(first.workshop).filter(proof=>proof.done).map(p=>p.id),['make','grow']);
   assert.deepEqual(marketProofs(second.workshop).filter(proof=>proof.done).map(p=>p.id),['grow','study']);
   assert.equal((await town.execute(guest,claim(guest,visitor.workshop.revision),market)).ok,false);
@@ -85,7 +91,21 @@ test('The Market awards once for either pair of proofs and projects a ribbon onl
   assert.deepEqual(awarded.workshop.owned,first.workshop.owned);
   assert.deepEqual(awarded.workshop.garden,first.workshop.garden);
   assert.equal((await town.execute(owner,claim(owner,awarded.workshop.revision),market)).ok,false);
-  assert.ok((await town.execute(explorer,claim(explorer,second.workshop.revision),market)).ok);
+  assert.deepEqual(awarded.marketFair,{makers:1,startedAt:null,readyAt:null});
+  const simultaneous=await Promise.all([
+   town.execute(explorer,claim(explorer,second.workshop.revision),market),
+   town.execute(thirdMaker,claim(thirdMaker,third.workshop.revision),market),
+  ]);
+  assert.ok(simultaneous.every(reply=>reply.ok&&reply.publicChanged));
+  const open={makers:3,startedAt:now,readyAt:now+MARKET_FAIR_WAIT};
+  assert.deepEqual((await town.snapshot(guest)).marketFair,open);
+  assert.equal(marketFairOpen(open,open.readyAt-1),false);
+  assert.equal(marketFairOpen(open,open.readyAt),true);
+  now+=25_000;
+  const late=await town.execute(fourthMaker,claim(fourthMaker,fourth.workshop.revision),market);
+  assert.ok(late.ok);
+  assert.equal(late.publicChanged,undefined);
+  assert.deepEqual((await town.snapshot(fourthMaker)).marketFair,open);
   assert.equal(ownsMakersRibbon((await town.snapshot(guest)).quest.awarded),false);
 
   plot=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
@@ -106,9 +126,10 @@ test('The Market awards once for either pair of proofs and projects a ribbon onl
   const reloaded=await new TownStore(pool,{now:()=>now}).snapshot(guest);
   assert.equal(reloaded.plots.find(p=>p.id===plot)?.workroomDisplay,'makers-ribbon');
   assert.equal(reloaded.plots.find(p=>p.id===plot)?.wallDisplay,undefined);
+  assert.deepEqual(reloaded.marketFair,open);
  }finally{
   if(plot)await pool.query('delete from ih2.plots where id=$1',[plot]);
-  await pool.query('delete from ih2.players where id=any($1)',[[owner,explorer,guest]]);
+  await pool.query('delete from ih2.players where id=any($1)',[[owner,explorer,guest,thirdMaker,fourthMaker]]);
   await pool.end();
  }
 });

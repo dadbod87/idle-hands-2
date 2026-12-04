@@ -1,3 +1,4 @@
+import {marketFairOpen} from './game/market-fair.ts';
 import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
 import {showMarketShelter} from './ui/market-shelter.ts';
 import {wornGloves} from './game/copperwork-gloves.ts';
@@ -325,6 +326,7 @@ let refreshValleyJournal:(()=>void)|undefined;
 let refreshFirstPressing:(()=>void)|undefined;
 let refreshValleyCourt:(()=>void)|undefined;
 let canopyWake:number|undefined;
+let marketFairWake:number|undefined;
 const localGraft=()=>{const saved=readValleyGraft(morningStorage);return saved.ok?saved.order:null;};
 function paintGraft(){
  window.clearTimeout(graftWake);
@@ -344,6 +346,17 @@ function paintGraft(){
  }
 }
 if(!townMode)paintGraft();
+function paintMarketFair(){
+ window.clearTimeout(marketFairWake);
+ const fair=town?.snapshot?.marketFair;
+ const now=town?.serverNow()??Date.now();
+ const open=marketFairOpen(fair,now);
+ const reveal=open&&fair?.readyAt!=null&&now-fair.readyAt<2000;
+ if(scene.setMarketBunting(open,reveal)&&ready&&session.room==='square')wakeRender();
+ if(fair?.readyAt!=null&&!open){
+  marketFairWake=window.setTimeout(paintMarketFair,Math.max(50,fair.readyAt-now+5));
+ }
+}
 function paintValleyCanopy(){
  if(canopyWake!==undefined)window.clearTimeout(canopyWake);
  const court=session.room==='hidden-valley'?town?.snapshot?.valleyCourt:undefined;
@@ -699,7 +712,7 @@ const town=townMode?new TownClient({
  // Ordinary snapshots can race acknowledged movement. Only explicit entry/resume or an in-place forward expansion adopts feet.
  if(identityChanged||needResync||expandedInPlace||(snapshot.serverInstance&&snapshot.serverInstance!==serverInstance))adoptTownPosition(snapshot);
  workshop?.refreshPaperDoll();
- scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();paintValleyCanopy();paintJournalReady();if(snapshot.workshop.revision!==previous?.workshop.revision||snapshot.playerId!==previous.playerId||snapshot.serverInstance!==previous.serverInstance)supplyFavorPanel?.repaint();if(nearbyChatToggle)nearbyChatToggle.hidden=!nearbyChat?.enabled();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
+ scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();paintValleyCanopy();paintMarketFair();paintJournalReady();if(snapshot.workshop.revision!==previous?.workshop.revision||snapshot.playerId!==previous.playerId||snapshot.serverInstance!==previous.serverInstance)supplyFavorPanel?.repaint();if(nearbyChatToggle)nearbyChatToggle.hidden=!nearbyChat?.enabled();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
  onNearbyChat:entry=>{nearbyChat?.receive(entry);if(nearbyChat?.liveSpeech().length)refreshMenuFrame(2);},
  onChatReconnect:()=>nearbyChat?.refresh(),
  onSupplyFavors:offered=>{

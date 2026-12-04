@@ -1,3 +1,4 @@
+import {MARKET_FAIR_MAKERS,marketFairOpen} from '../game/market-fair.ts';
 import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from '../game/market-shelter.ts';
 import type {TownClient} from './town-client.ts';
 
@@ -27,6 +28,24 @@ export function showMarketShelter(host:Host,town:TownClient){
   control.type='button';control.className='destination';control.textContent=label;control.onclick=act;
   return control;
  };
+ const fairNotice=document.createElement('p');
+ fairNotice.className='market-fair-notice';
+ let fairTimer:number|undefined;
+ function updateFair(){
+  window.clearTimeout(fairTimer);
+  if(!present())return;
+  const fair=town.snapshot?.marketFair;
+  fairNotice.hidden=!fair;
+  if(!fair)return;
+  const now=town.serverNow();
+  const minutes=fair.readyAt===null?null:Math.ceil((fair.readyAt-now)/60_000);
+  const message=marketFairOpen(fair,now)?'Makers’ Fair is open. The decorations are up!':
+   minutes!==null?'Makers’ Fair opens in '+(minutes===1?'less than a minute':minutes+' minutes')+'.':
+   'Makers’ Fair · '+fair.makers+'/'+MARKET_FAIR_MAKERS+' makers. Every new ribbon brings the fair closer.';
+  if(fairNotice.textContent!==message)fairNotice.textContent=message;
+  if(marketFairOpen(fair,now))return;
+  fairTimer=window.setTimeout(updateFair,1000);
+ }
  const walkLabels:Record<MarketProof,string>={make:'Walk to the work bench',grow:'Walk to the allotment',study:'Walk to the next tree'};
  function render(focus=false){
   const snapshot=town.snapshot;
@@ -41,7 +60,8 @@ export function showMarketShelter(host:Host,town:TownClient){
   intro.textContent=earned?MAKERS_RIBBON.story:'Finish any two kinds of work to earn the '+MAKERS_RIBBON.name+'.';
   const header=document.createElement('div');header.className='market-makers-preview';
   header.append(art,summary,intro);
-  panel.replaceChildren(header);
+  panel.replaceChildren(header,fairNotice);
+  updateFair();
   if(earned){
    panel.append(button('Open the Journal',host.journal),status);
    if(host.returnToBench)panel.append(button('Return to your work bench',host.returnToBench));

@@ -460,6 +460,10 @@
 .market-makers-preview{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 10px;align-items:center}
 .market-makers-preview img{grid-row:span 2;max-width:100%;height:auto}
 #panel-body .market-makers-preview :is(h3,p){margin:0;overflow-wrap:anywhere}
+#panel-body .market-fair-notice{
+ margin:10px 0;padding:8px 9px;border:1px solid #8b9777;border-radius:4px;
+ background:#e5ebd8;overflow-wrap:anywhere;
+}
 .market-proofs{display:grid;gap:6px;margin:12px 0;padding:0;list-style:none}
 .market-proofs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px;border:1px solid var(--line);border-radius:5px;background:#f1e8cf}
 .market-proofs li span{font-size:.8rem;align-self:center}

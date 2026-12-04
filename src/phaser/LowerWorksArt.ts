@@ -43,6 +43,7 @@ export class LowerWorksArt {
   private readonly ward:Phaser.GameObjects.Graphics;
   private readonly ground:Phaser.GameObjects.Graphics;
   private readonly brace:Phaser.GameObjects.Graphics;
+  private readonly residentMark:Phaser.GameObjects.Graphics;
   private readonly cue:Phaser.GameObjects.Graphics;
   private readonly chestGlint:Phaser.GameObjects.Graphics;
   private chestReveal:{kind:LowerClaim;point:Point;startedAt:number}|null=null;
@@ -65,6 +66,15 @@ export class LowerWorksArt {
     this.ward=scene.add.graphics().setVisible(false);
     this.ground=scene.add.graphics().setVisible(false);
     this.brace=scene.add.graphics().setVisible(false);
+    this.residentMark=scene.add.graphics().setVisible(false);
+    // Open foot brackets stay distinct from the enemy's rectangular opening cue.
+    for(const [weight,color] of [[5,outline],[2,0xf9efcb]] as const){
+      this.residentMark.lineStyle(weight,color,1);
+      for(const side of [-1,1]){
+        this.residentMark.beginPath().moveTo(side*23,3)
+          .lineTo(side*23,9).lineTo(side*13,12).strokePath();
+      }
+    }
     // The low shield marker leaves the resident, the Ward ring and the enemy warning readable.
     this.brace.fillStyle(outline,1).beginPath().moveTo(-10,3).lineTo(0,1)
       .lineTo(10,3).lineTo(9,13).lineTo(0,20).lineTo(-9,13).closePath().fillPath();
@@ -270,6 +280,7 @@ export class LowerWorksArt {
   }
   braceActive(){return this.brace.visible;}
   groundActive(){return this.ground.visible;}
+  residentMarkActive(){return this.residentMark.visible;}
   chestReward(){return {kind:this.lastRevealedChest,visible:this.chestGlint.visible};}
   paintChestReward(reduced:boolean){
     const reveal=this.chestReveal;
@@ -450,6 +461,11 @@ export class LowerWorksArt {
     this.ward.setVisible(warded&&!grounding);
     this.ground.setVisible(grounding);
     if(warded)(grounding?this.ground:this.ward).setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+1);
+    const foe=current?.enemy;
+    const overlapping=!!foe&&Math.abs(foe.position.x-feet.x)<(foe.id==='collector'?1.05:.8)
+      &&Math.abs(foe.position.y-feet.y)<1;
+    if(this.residentMark.visible!==overlapping)this.residentMark.setVisible(overlapping);
+    if(overlapping)this.residentMark.setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+3);
     const braced=current?.braced===true;
     if(this.brace.visible!==braced)this.brace.setVisible(braced);
     if(braced)this.brace.setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+2);

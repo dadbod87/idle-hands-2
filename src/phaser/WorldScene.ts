@@ -2101,6 +2101,7 @@ export class WorldScene extends Phaser.Scene {
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
     depthsChestReward:this.depthsArt?.chestReward()??null,
     depthsBraceActive:this.depthsArt?.braceActive()??false,
+    depthsResidentMark:this.depthsArt?.residentMarkActive()??false,
     depthsGroundActive:this.depthsArt?.groundActive()??false,
     depthsMitePose:this.depthsArt?.miteAppearance()??null,
     depthsWaterLight:this.depthsArt?.waterLightState()??null,

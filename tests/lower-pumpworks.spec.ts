@@ -20,6 +20,7 @@ type Pilot={
     depthsChestLabels:{text:string;appearance:'closed'|'locked'|'open'|null;bounds:{x:number;y:number;width:number;height:number}}[];
     depthsChestReward:{kind:string|null;visible:boolean}|null;
     depthsBraceActive:boolean;
+    depthsResidentMark:boolean;
     depthsMitePose:string|null;
     depthsWaterLight:number|null;
   }};
@@ -1128,6 +1129,8 @@ test('Plate and jerkin report their actual losses on the same Collector lunge',a
    await page.goto('http://127.0.0.1:'+port+'/?town=1&sky-study=1&phase=day&weather=clear');
    await press(trial.name);
    const strip=page.locator('#depths-controls'),condition=page.locator('.pump-condition:visible');
+   const mark=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsResidentMark);
+   await expect.poll(mark).toBe(false);
    await expect.poll(async()=>(await view(page))?.armor).toBe(trial.armor);
    await expect(strip).toContainText(trial.gear+' '+trial.condition+'/'+trial.condition);
    await press('Bag');
@@ -1149,6 +1152,7 @@ test('Plate and jerkin report their actual losses on the same Collector lunge',a
    });
    await expect(condition).toHaveText(trial.gear+' '+(trial.condition-trial.wear)+'/'+trial.condition);
    await expect(page.locator('#feedback')).toHaveText('−'+trial.damage+' Health · '+trial.gear+' −'+trial.wear+' Condition');
+   await expect.poll(mark).toBe(true);
    await page.screenshot({path:info.outputPath('collector-contact-'+trial.gear.toLowerCase()+'.png')});
    expect(errors).toEqual([]);
   }finally{await context.close();}

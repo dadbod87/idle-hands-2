@@ -1077,6 +1077,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       ...defense,
      ]){
       const row=document.createElement('div');
+      if(label===spell?.name)row.className='weapon-defense-facts';
       const term=document.createElement('dt'),number=document.createElement('dd');
       term.textContent=label;
       number.textContent=value;

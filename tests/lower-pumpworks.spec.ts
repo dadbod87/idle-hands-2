@@ -1150,6 +1150,10 @@ test('Stormglass Ground is a visible, timed pressure defense in the Collector ch
   await inspectBagItem(page,'Stormglass Caster',true);
   const facts=page.locator('[aria-label="Stormglass Caster combat stats"]');
   await expect(facts).toContainText('2 Mana · 1.1 s · blocks up to 2 damage from the next pressure burst');
+  expect(await facts.evaluate(element=>{
+   const row=element.querySelector('.weapon-defense-facts')!;
+   return row.getBoundingClientRect().width>=element.getBoundingClientRect().width-2;
+  })).toBe(true);
   await page.screenshot({path:info.outputPath('phone-stormglass-spell-details.png')});
   await button('Close panel').tap();
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.wornStormglass.own)).toBe(true);

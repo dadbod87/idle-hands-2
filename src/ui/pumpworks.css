@@ -56,6 +56,7 @@
  margin:2px 0 5px;
 }
 .weapon-facts > div { background:#ede4c9;border:1px solid #b1a382;border-radius:3px;padding:4px 7px; }
+.weapon-facts .weapon-defense-facts { grid-column:1/-1; }
 .weapon-facts dt,.weapon-facts dd { margin:0;overflow-wrap:anywhere; }
 .weapon-facts dd { font-weight:bold;font-variant-numeric:tabular-nums;color:#24372d;font-size:.9rem; }
 

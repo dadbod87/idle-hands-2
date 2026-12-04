@@ -21,8 +21,10 @@ export class ActivityNotebook {
    status.setAttribute('role','region');status.setAttribute('aria-label',heading.textContent+' status');
    const clock=document.createElement('p');clock.className='activity-clock';
    const button=document.createElement('button');button.type='button';button.className='destination';
-   button.textContent=id==='bench'?'Open work bench':id==='rack'?'Open pine rack':'Your allotment';
-   button.setAttribute('aria-label',actions[id].label);button.dataset.activityOpen=id;button.onclick=actions[id].open;
+   const benchPreview=id==='bench'&&walkToBench;
+   button.textContent=benchPreview?'Preview jobs & recipes':id==='bench'?'Open work bench':id==='rack'?'Open pine rack':'Your allotment';
+   button.setAttribute('aria-label',benchPreview?'Preview work bench jobs & recipes':actions[id].label);
+   button.dataset.activityOpen=id;button.onclick=actions[id].open;
    const detail=document.createElement('p');notes.append(detail);
    card.append(heading,status,clock);
    if(id==='bench'&&walkToBench){

@@ -71,7 +71,7 @@ test('fresh phone resident: real first planter, queued return job, sixty-second 
   await openPersonalJournal(page);
   const benchCard=page.locator('[data-activity=bench]');
   const returnToBench=benchCard.getByRole('button',{name:'Walk to the work bench',exact:true});
-  await expect(benchCard.getByRole('button',{name:'Open work bench · jobs & recipes',exact:true})).toBeVisible();
+  await expect(benchCard.getByRole('button',{name:'Preview work bench jobs & recipes',exact:true})).toBeVisible();
   const beforeReturn=commands.length;
   await returnToBench.tap();
   await expect(page.getByRole('dialog',{name:'Your work bench',exact:true})).toBeVisible({timeout:arrival});

@@ -1,3 +1,5 @@
+import {selectedFieldRation} from '../src/ui/lower-pumpworks.ts';
+import {orchardFirstPreference} from '../src/ui/ration-preference.ts';
 import {fieldTradePracticeSchema,practicedTrade,tradePracticeLabel,TRADE_PRACTICE_REPEAT_MS} from '../src/game/trade-practice.ts';
 import {JERKIN_ORDER_MS,nextJerkinMend} from '../src/game/hedgehide-jerkin.ts';
 import {trainingPoints,trainingAllocationSchema,reviseTraining} from '../src/game/adventurer-attributes.ts';
@@ -779,4 +781,26 @@ test('field trade practice gains come from distinct finished work and slow to a 
  assert.equal(practicedTrade(practiced,'mend-jerkin',now+28*TRADE_PRACTICE_REPEAT_MS),undefined);
  assert.equal(fieldTradePracticeSchema.safeParse(practiced).success,true);
  assert.equal(fieldTradePracticeSchema.safeParse({...practiced,smithing:28}).success,false);
+});
+
+
+test('the ration preference is resident scoped and preserves default fallback',()=>{
+ const saved=new Map<string,string>();
+ const storage={getItem:(key:string)=>saved.get(key)??null,setItem:(key:string,value:string)=>{saved.set(key,value);}};
+ let owner:string|undefined='ash';
+ const choice=orchardFirstPreference(()=>owner,storage);
+ const both={oatcake:true,orchardSnacks:2};
+ assert.equal(selectedFieldRation(both,choice.read()),'oatcake');
+ assert.equal(choice.set(true),true);
+ assert.equal(selectedFieldRation(both,choice.read()),'orchard');
+ assert.equal(selectedFieldRation({...both,orchardSnacks:0},choice.read()),'oatcake');
+ assert.equal(selectedFieldRation({...both,oatcake:false},false),'orchard');
+ assert.equal(selectedFieldRation(null,true),null);
+ owner='birch';
+ assert.equal(choice.read(),false);
+ assert.equal(selectedFieldRation(both,choice.read()),'oatcake');
+ owner=undefined;
+ assert.equal(choice.set(true),false);
+ owner='ash';
+ assert.equal(orchardFirstPreference(()=>owner,storage).read(),true);
 });

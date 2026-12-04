@@ -44,6 +44,7 @@ import {FILTER_MITE_KEY} from './game/filter-mite-key.ts';
 import {collectorSalvageRemaining, LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
 import {isFieldRoute, isLowerRoom, lowerAreaAt, lowerTransitionLabel, COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LIFT_BOTTOM_ID, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
 import {setupDepths} from './ui/lower-pumpworks.ts';
+import {orchardFirstPreference} from './ui/ration-preference.ts';
 import {graftReady,readValleyGraft,startValleyGraft,VALLEY_GRAFT_KEY,VALLEY_GRAFT_STOP_ID,type GraftId} from './game/valley-graft.ts';
 import {showFirstPressing,showValleyGraft,valleyGraftJournal} from './ui/valley-graft.ts';
 import {nearbyOutfits,residentOutfit} from './ui/nearby-outfits.ts';
@@ -612,10 +613,12 @@ function openSalvageChoices(dialAction:string){
  }
 }
 const depthsAtControl=()=>isLowerRoom(session.room)&&!panel.open&&!session.locked&&scene.roomReady&&!document.hidden;
+const orchardFirst=orchardFirstPreference(()=>town?.snapshot?.playerId,morningStorage);
 const depths=setupDepths({
  root:document.querySelector<HTMLElement>('#depths-controls')!,
  view:()=>town?.depthsView?.room===session.room?town.depthsView:null,
  canAct:()=>depthsAtControl(),
+ orchardFirst:orchardFirst.read,
  send:async input=>{
   if(!town)throw Error('Choose a resident first.');
   await flushMovement(true);
@@ -1197,7 +1200,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   text:'Your makers’ ribbon is ready while this runs.',
   label:'Walk to claim your ribbon',
   walk:()=>walkToMarket(()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe))),
- }:undefined,benchAccess:town?{
+ }:undefined,orchardFirst:town?orchardFirst:undefined,benchAccess:town?{
  at:()=>{
   if(session.room!=='workshop')return false;
   const bench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;

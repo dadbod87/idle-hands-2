@@ -10,6 +10,7 @@ type DepthsUI={
   root:HTMLElement;
   view:()=>LowerView|null;
   canAct:()=>boolean;
+  orchardFirst:()=>boolean;
   send:(input:LowerInput)=>Promise<LowerReply>;
   message:(message:string)=>void;
 };
@@ -50,7 +51,14 @@ function quietGuidance(view:LowerView,area:string|null){
   return 'Explore the passage';
 }
 
-export function setupDepths({root,view,canAct,send,message}:DepthsUI){
+export function selectedFieldRation(view:Pick<LowerView,'oatcake'|'orchardSnacks'>|null,orchardFirst:boolean){
+  if(!view)return null;
+  const snacks=(view.orchardSnacks??0)>0;
+  if(view.oatcake&&(!orchardFirst||!snacks))return 'oatcake';
+  return snacks?'orchard':null;
+}
+
+export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsUI){
   root.innerHTML=`
     <div class="pump-readout">
       <strong class="pump-control-status" role="status"></strong>
@@ -84,7 +92,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
   let painted:LowerView|null|undefined;
   let previousArmorStage='none';
   let paintedArea:string|null=null;
-  let paintedPending=false,paintedAllowed=false;
+  let paintedPending=false,paintedAllowed=false,paintedPreference=false;
   const say=(part:HTMLElement,text:string)=>{if(part.textContent!==text)part.textContent=text;};
   async function perform(input:LowerInput){
     if(working||!canAct())return;
@@ -112,8 +120,10 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const active=view();
     if(!active||ration.disabled)return;
     const id=crypto.randomUUID();
-    if(active.oatcake)return perform({id,kind:'eat'});
-    return perform({id,kind:'eat-orchard-snack',expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
+    const selected=selectedFieldRation(active,orchardFirst());
+    if(selected==='oatcake')return perform({id,kind:'eat'});
+    if(selected==='orchard')return perform({id,kind:'eat-orchard-snack',expectedPlayerId:active.playerId,
+      expectedRevision:active.progress.revision,...(active.oatcake?{chooseOrchard:true as const}:{})});
   }
   function applyDressing(){
     const active=view();
@@ -125,7 +135,8 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(root.hidden===show)root.hidden=!show;
     if(!show){painted=undefined;previousArmorStage='none';say(conditionAlert,'');return;}
     const active=view(),allowed=canAct(),phase=active?.enemy?.phase;
-    if(painted===active&&paintedPending===working&&paintedAllowed===allowed&&paintedArea===area)return;
+    const preference=orchardFirst();
+    if(painted===active&&paintedPending===working&&paintedAllowed===allowed&&paintedArea===area&&paintedPreference===preference)return;
     if(painted?.magazine?.reloadAt&&active?.magazine?.rounds===REPEATER_CAPACITY&&
       active.serverInstance===painted.serverInstance&&active.playerId===painted.playerId&&active.room===painted.room)
       message('Repeater loaded.');
@@ -143,7 +154,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
         message(details.join(' · '));
       }
     }
-    painted=active;paintedPending=working;paintedAllowed=allowed;paintedArea=area;
+    painted=active;paintedPending=working;paintedAllowed=allowed;paintedArea=area;paintedPreference=preference;
     const current=active?.progress.health,maxHealth=active?.maxHealth??FIELD_HEALTH;
     say(health,current==null?'Health —':'Health '+current+' / '+maxHealth);
     if(meter.max!==maxHealth)meter.max=maxHealth;
@@ -222,22 +233,22 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const braced=String(active?.braced===true);
     if(brace.getAttribute('aria-pressed')!==braced)brace.setAttribute('aria-pressed',braced);
     brace.disabled=working||!allowed||!phase;
-    const hasOrchardSnack=!active?.oatcake&&(active?.orchardSnacks??0)>0;
-    const wait=active&&hasOrchardSnack?orchardSnackRemaining(active.progress,active.serverAt):0;
+    const selected=selectedFieldRation(active,preference);
+    const wait=active&&selected==='orchard'?orchardSnackRemaining(active.progress,active.serverAt):0;
     const minutes=Math.ceil(wait/60_000);
-    const count=active?.oatcake?1:active?.orchardSnacks??0;
+    const count=selected==='oatcake'?1:active?.orchardSnacks??0;
     foodClock.hidden=!wait;
     ration.toggleAttribute('data-snack-wait',wait>0);
     if(wait)say(foodClock,minutes+'m');
     foodStock.hidden=wait>0;
     say(foodStock,active?String(count):'–');
-    const accessible=hasOrchardSnack?(wait?'Orchard snack ready in '+minutes+(minutes===1?' minute':' minutes'):'Eat orchard snack'):
-      active?.oatcake?'Eat oatcake':active?'No field food':'Field rations';
+    const accessible=selected==='orchard'?(wait?'Orchard snack ready in '+minutes+(minutes===1?' minute':' minutes'):'Eat orchard snack'):
+      selected==='oatcake'?'Eat oatcake':active?'No field food':'Field rations';
     if(ration.getAttribute('aria-label')!==accessible)ration.setAttribute('aria-label',accessible);
-    ration.disabled=working||!allowed||!(active?.oatcake||hasOrchardSnack)||wait>0||(current??maxHealth)>=maxHealth;
+    ration.disabled=working||!allowed||!selected||wait>0||(current??maxHealth)>=maxHealth;
     const note=wait?accessible+' · '+active?.orchardSnacks+' in Bag':
-      hasOrchardSnack?'Orchard snack · restores up to '+ORCHARD_SNACK_HEAL+' Health · '+active?.orchardSnacks+' in Bag':
-      active?.oatcake?'Oatcake · restores up to '+OATCAKE_HEAL+' Health · 1 carried':
+      selected==='orchard'?'Orchard snack · restores up to '+ORCHARD_SNACK_HEAL+' Health · '+active?.orchardSnacks+' in Bag':
+      selected==='oatcake'?'Oatcake · restores up to '+OATCAKE_HEAL+' Health · 1 carried':
       active?'Pack an orchard snack at Orchard walk.':'Checking field rations.';
     if(ration.title!==note){
       ration.title=note;

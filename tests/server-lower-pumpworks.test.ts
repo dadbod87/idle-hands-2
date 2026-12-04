@@ -931,7 +931,7 @@ test('An orchard snack heals once, conserves the pouch, and keeps its cooldown t
  const dungeon=new LowerWorksStore(pool),town=new TownStore(pool,{now:()=>now});
  const progress={...freshLowerProgress(),revision:1,health:5};
  const order=(expectedRevision:number,expectedPlayerId=traveler.id)=>({
-  kind:'eat-orchard-snack' as const,id:randomUUID(),expectedRevision,expectedPlayerId,
+  kind:'eat-orchard-snack' as const,id:randomUUID(),expectedRevision,expectedPlayerId,chooseOrchard:true as const,
  });
  async function act(id:string,input:LowerInput):Promise<LowerReply>{
   const response=await send(id,'depths',input);
@@ -967,6 +967,9 @@ test('An orchard snack heals once, conserves the pouch, and keeps its cooldown t
   assert.equal(packed.gifts.received,1);
   await town.savePosition(traveler.id,{room:LOWER_ROOMS[0],position:LANDING_BENCH.point});
   await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[traveler.id,progress]);
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[
+   traveler.id,{...freshPumpworks(),rod:'equipped',satchel:'carried',oatcake:'packed',cleared:true,reported:true},
+  ]);
   base='http://127.0.0.1:'+await app.listen();
   await Promise.all([connect(traveler.id),connect(visitor.id)]);
   assert.equal((await peek(traveler.id)).orchardSnacks,2);
@@ -977,6 +980,9 @@ test('An orchard snack heals once, conserves the pouch, and keeps its cooldown t
   assert.deepEqual(await readPantry(traveler.id),packed);
   assert.deepEqual(await dungeon.load(traveler.id),progress);
   assert.match((await act(traveler.id,order(0))).message,/Health changed/);
+  const {chooseOrchard,...ordinary}=order(progress.revision);
+  assert.match((await act(traveler.id,ordinary)).message,/Use the oatcake/);
+  assert.deepEqual(await readPantry(traveler.id),packed);
   const request=order(progress.revision);
   await pool.query(`create function ih2.qa_snack_receipt_failure() returns trigger language plpgsql as
    $$begin raise exception 'isolated orchard snack receipt failure';end$$;
@@ -994,6 +1000,7 @@ test('An orchard snack heals once, conserves the pouch, and keeps its cooldown t
    assert.equal(result.ok,true,result.message);
    assert.match(result.message,/2 Health restored/);
    assert.equal(result.view.progress.health,7);
+   assert.equal(result.view.oatcake,true);
   }
   assert.equal([first,second].filter(result=>result.replayed).length,1);
   assert.equal((await readPantry(traveler.id)).snacks,1);
@@ -1013,6 +1020,7 @@ test('An orchard snack heals once, conserves the pouch, and keeps its cooldown t
   assert.equal(last.ok,true,last.message);
   assert.match(last.message,/1 Health restored/);
   assert.equal(last.view.progress.health,8);
+  assert.equal(last.view.oatcake,true);
   assert.deepEqual(await readPantry(traveler.id),{...packed,observedAt:now,snacks:0,tasted:2});
   assert.equal((await act(traveler.id,request)).ok,false);
   assert.equal((await act(traveler.id,order(3))).ok,false);

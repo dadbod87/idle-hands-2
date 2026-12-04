@@ -374,7 +374,7 @@ export class LowerWorksOuting {
         return reply(false,'That request belongs to another action.');
       }
       if(input.expectedRevision!==outing.progress.revision)return reply(false,'Your Health changed. Check before eating.');
-      if(outing.oatcake)return reply(false,'Use the oatcake in your satchel first.');
+      if(outing.oatcake&&!input.chooseOrchard)return reply(false,'Use the oatcake in your satchel first.');
       if(orchardSnackRemaining(outing.progress,now)>0)return reply(false,'Give the last snack time to settle.');
       const before=outing.progress.health;
       const health=Math.min(trainingHealth(outing.training),before+ORCHARD_SNACK_HEAL);

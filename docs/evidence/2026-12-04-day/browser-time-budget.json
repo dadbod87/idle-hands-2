@@ -1,0 +1,381 @@
+[
+  {
+    "checkout": {
+      "commit": "bb2dc9932e36e6a183d3d8b2c8c68cd805c89529",
+      "trackedClean": true
+    },
+    "hasAllThree": true,
+    "slowestFiles": [
+      [
+        "lower-pumpworks.spec.ts",
+        271.65
+      ],
+      [
+        "map-landmark-walk.spec.ts",
+        217.26
+      ],
+      [
+        "home-builders.spec.ts",
+        182.54
+      ],
+      [
+        "mossbank.spec.ts",
+        163.75
+      ],
+      [
+        "pumpworks.spec.ts",
+        157.67
+      ],
+      [
+        "shared-trades.spec.ts",
+        148.66
+      ],
+      [
+        "crafting-clarity.spec.ts",
+        99.06
+      ],
+      [
+        "woodland-outing.spec.ts",
+        92.87
+      ],
+      [
+        "z-first-visit.spec.ts",
+        89.46
+      ],
+      [
+        "home-neighborhood.spec.ts",
+        86.61
+      ],
+      [
+        "workshop.spec.ts",
+        85.72
+      ],
+      [
+        "market-shelter.spec.ts",
+        77.75
+      ]
+    ],
+    "highBudgetCases": [
+      {
+        "file": "workbench-outing.spec.ts",
+        "title": "a completed sketchbook offers a ripe crop, an unfinished river survey or an orchard outing",
+        "line": 178,
+        "seconds": 40.0,
+        "limitSeconds": 45.0,
+        "status": "passed",
+        "group": "shard-1"
+      },
+      {
+        "file": "z-first-visit.spec.ts",
+        "title": "fresh phone resident: real first planter, queued return job, sixty-second upkeep and independent trail discovery",
+        "line": 61,
+        "seconds": 89.46,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "garden.spec.ts",
+        "title": "real shared garden: hand-made and quest markers, wrong-choice recovery, chosen owner projection and old property preservation",
+        "line": 536,
+        "seconds": 33.05,
+        "limitSeconds": 45.0,
+        "status": "passed",
+        "group": "shard-1"
+      },
+      {
+        "file": "shared-town.spec.ts",
+        "title": "desktop and narrow-phone residents cooperate, retain ownership and retry the same committed request",
+        "line": 48,
+        "seconds": 65.95,
+        "limitSeconds": 90.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "crafting-clarity.spec.ts",
+        "title": "shared crafting: pending server response preserves start and collection focus, closed panel stays closed",
+        "line": 308,
+        "seconds": 32.38,
+        "limitSeconds": 45.0,
+        "status": "passed",
+        "group": "shard-3"
+      },
+      {
+        "file": "collection-runtime.spec.ts",
+        "title": "saved starter receipts offer an explicit walk through the remaining materials and bench",
+        "line": 27,
+        "seconds": 30.68,
+        "limitSeconds": 45.0,
+        "status": "passed",
+        "group": "shard-1"
+      },
+      {
+        "file": "home-builders.spec.ts",
+        "title": "native shared housing 2k reviewed cost, fixed builders, yard, visible street and reload",
+        "line": 51,
+        "seconds": 60.74,
+        "limitSeconds": 90.0,
+        "status": "passed",
+        "group": "shard-3"
+      },
+      {
+        "file": "mossbank.spec.ts",
+        "title": "Mossbank road and optional sawmill survey \u00b7 desktop",
+        "line": 38,
+        "seconds": 45.82,
+        "limitSeconds": 90.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "pumpworks.spec.ts",
+        "title": "Pumpworks real-time chase, dodge, equipment and field seal \u00b7 desktop",
+        "line": 40,
+        "seconds": 58.23,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-1"
+      },
+      {
+        "file": "trail.spec.ts",
+        "title": "real isolated town: timed opening, personal trail journal and permanent home pennant",
+        "line": 129,
+        "seconds": 54.87,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "woodland-outing.spec.ts",
+        "title": "two distinct woodland repairs unlock an inspectable workshop certificate",
+        "line": 277,
+        "seconds": 36.95,
+        "limitSeconds": 90.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "starter-homes.spec.ts",
+        "title": "real isolated town fixtures: physical home ownership, visiting, upgrade, reload and safe door return",
+        "line": 96,
+        "seconds": 31.2,
+        "limitSeconds": 90.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "briar-hollow.spec.ts",
+        "title": "Briar Hollow uses a private practice fight while neighbors keep the safe path",
+        "line": 48,
+        "seconds": 31.45,
+        "limitSeconds": 100.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "home-neighborhood.spec.ts",
+        "title": "phone later block: own address, cross-block directory, expanded neighbor and responsive street menu",
+        "line": 222,
+        "seconds": 36.54,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-3"
+      },
+      {
+        "file": "home-neighborhood.spec.ts",
+        "title": "addressed homes: actual owner/phone visitor, direct door, exact exit and reload preserve one home",
+        "line": 66,
+        "seconds": 36.05,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-3"
+      },
+      {
+        "file": "carpentry.spec.ts",
+        "title": "real shared carpentry: lost committed claim retries once, anonymous credit refreshes peer, kept easel is placed in an owned house",
+        "line": 475,
+        "seconds": 32.36,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-3"
+      },
+      {
+        "file": "pumpworks.spec.ts",
+        "title": "Pumpworks real-time chase, dodge, equipment and field seal \u00b7 phone",
+        "line": 40,
+        "seconds": 32.16,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-1"
+      }
+    ]
+  },
+  {
+    "checkout": {
+      "commit": "b86500ec471f06728d9a79773c5749f650c2b082",
+      "trackedClean": true
+    },
+    "hasAllThree": false,
+    "slowestFiles": [
+      [
+        "map-landmark-walk.spec.ts",
+        232.56
+      ],
+      [
+        "pumpworks.spec.ts",
+        159.29
+      ],
+      [
+        "mossbank.spec.ts",
+        148.56
+      ],
+      [
+        "woodland-outing.spec.ts",
+        94.24
+      ],
+      [
+        "z-first-visit.spec.ts",
+        86.33
+      ],
+      [
+        "workshop.spec.ts",
+        81.67
+      ],
+      [
+        "market-shelter.spec.ts",
+        79.75
+      ],
+      [
+        "commons-life.spec.ts",
+        73.94
+      ],
+      [
+        "pilot.spec.ts",
+        73.74
+      ],
+      [
+        "workbench-outing.spec.ts",
+        67.79
+      ],
+      [
+        "collection-runtime.spec.ts",
+        65.45
+      ],
+      [
+        "shared-town.spec.ts",
+        63.59
+      ]
+    ],
+    "highBudgetCases": [
+      {
+        "file": "workbench-outing.spec.ts",
+        "title": "a completed sketchbook offers a ripe crop, an unfinished observation or another outdoor outing",
+        "line": 179,
+        "seconds": 45.06,
+        "limitSeconds": 45.0,
+        "status": "timedOut",
+        "group": "shard-1"
+      },
+      {
+        "file": "garden.spec.ts",
+        "title": "real shared garden: hand-made and quest markers, wrong-choice recovery, chosen owner projection and old property preservation",
+        "line": 536,
+        "seconds": 32.81,
+        "limitSeconds": 45.0,
+        "status": "passed",
+        "group": "shard-1"
+      },
+      {
+        "file": "z-first-visit.spec.ts",
+        "title": "fresh phone resident: real first planter, queued return job, sixty-second upkeep and independent trail discovery",
+        "line": 61,
+        "seconds": 86.33,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "shared-town.spec.ts",
+        "title": "desktop and narrow-phone residents cooperate, retain ownership and retry the same committed request",
+        "line": 48,
+        "seconds": 62.21,
+        "limitSeconds": 90.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "collection-runtime.spec.ts",
+        "title": "saved starter receipts offer an explicit walk through the remaining materials and bench",
+        "line": 27,
+        "seconds": 29.45,
+        "limitSeconds": 45.0,
+        "status": "passed",
+        "group": "shard-1"
+      },
+      {
+        "file": "mossbank.spec.ts",
+        "title": "Mossbank road and optional sawmill survey \u00b7 desktop",
+        "line": 38,
+        "seconds": 44.45,
+        "limitSeconds": 90.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "pumpworks.spec.ts",
+        "title": "Pumpworks real-time chase, dodge, equipment and field seal \u00b7 desktop",
+        "line": 40,
+        "seconds": 58.69,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-1"
+      },
+      {
+        "file": "trail.spec.ts",
+        "title": "real isolated town: timed opening, personal trail journal and permanent home pennant",
+        "line": 129,
+        "seconds": 54.14,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "woodland-outing.spec.ts",
+        "title": "two distinct woodland repairs unlock an inspectable workshop certificate",
+        "line": 277,
+        "seconds": 36.99,
+        "limitSeconds": 90.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "briar-hollow.spec.ts",
+        "title": "Briar Hollow uses a private practice fight while neighbors keep the safe path",
+        "line": 48,
+        "seconds": 37.09,
+        "limitSeconds": 100.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "starter-homes.spec.ts",
+        "title": "real isolated town fixtures: physical home ownership, visiting, upgrade, reload and safe door return",
+        "line": 96,
+        "seconds": 32.6,
+        "limitSeconds": 90.0,
+        "status": "passed",
+        "group": "shard-2"
+      },
+      {
+        "file": "pumpworks.spec.ts",
+        "title": "Pumpworks real-time chase, dodge, equipment and field seal \u00b7 phone",
+        "line": 40,
+        "seconds": 31.8,
+        "limitSeconds": 120.0,
+        "status": "passed",
+        "group": "shard-1"
+      }
+    ]
+  }
+]

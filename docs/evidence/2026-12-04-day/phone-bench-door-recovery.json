@@ -1,0 +1,24 @@
+{
+  "engine": "phone WebKit",
+  "timings": {
+    "firstPlanter": 13455,
+    "queued": 14280,
+    "tree": 18577,
+    "returned": 24263
+  },
+  "commands": [
+    "gather",
+    "gather",
+    "gather",
+    "craft",
+    "claim",
+    "place",
+    "craft",
+    "survey"
+  ],
+  "jobDurationMs": 43200000,
+  "peerUnchanged": true,
+  "issues": [],
+  "doorResponseDropped": true,
+  "scope": "Real disposable HTTP and PostgreSQL. The test discards one successful workshop door movement response, then verifies safe reconciliation. Zero inventory at login. UI moves and crafts. Browser emulation. No position, clock or progress overrides."
+}

@@ -255,8 +255,8 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await (await revealPlace(owner,'[data-destination='+MOSSWARD_POST.id+']')).tap();
   await press(owner,'Start Mossward drill',true);
   await expect.poll(async()=>(await get(owner))?.field.foe.variant).toBe('mossward');
-  await walk(owner,{x:15.2,y:13.4});
-  await expect.poll(async()=>(await feet(owner))?.position.x).toBeLessThan(15.28);
+  await walk(owner,{x:14.35,y:15.2});
+  await expect.poll(async()=>(await feet(owner))?.position.x).toBeLessThan(14.43);
   await walk(owner,{x:12.45,y:13.3});
   await expect.poll(async()=>(await feet(owner))?.position.x).toBeLessThan(12.53);
   await walk(owner,{x:12.55,y:9.9});

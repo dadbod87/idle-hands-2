@@ -89,7 +89,7 @@ test('The Market awards once for either pair of proofs and projects a ribbon onl
   assert.equal(ownsMakersRibbon((await town.snapshot(guest)).quest.awarded),false);
 
   plot=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
-   [owner,{}])).rows[0].id as string;
+   [owner,createWorkshop(now).placements])).rows[0].id as string;
   const home={room:'home-expanded',homePlotId:plot,position:{x:9,y:11}} as const;
   await town.savePosition(owner,home);
   await town.savePosition(guest,home);

@@ -349,7 +349,7 @@ marketFixtureAction({kind:'place',prop:'planter',slot:'north-west'},marketPlante
 marketFixtureAction({kind:'garden',gardenAction:{action:'plant',bed:0,crop:'radish'}},marketPlanterReady);
 marketFixtureAction({kind:'garden',gardenAction:{action:'harvest',bed:0}},marketWork.garden.beds[0]!.readyAt);
 await pool.query('update ih2.players set workshop=$2 where id=$1',[marketMaker.id,marketWork]);
-await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2)',[marketResident.playerId,{}]);
+await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2)',[marketResident.playerId,createWorkshop(marketStarted).placements]);
 // Separate fixture-only time control; never part of accepted game/API. All data is synthetic.
 const control=createServer((req,res)=>{
  const shifts={'/advance-six-hours':6*3600_000,'/advance-field-dressing':FIELD_DRESSING_TIME} as const;

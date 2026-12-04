@@ -1,3 +1,7 @@
+## December 4 closeout · next acceptance candidate
+
+Use `review/dec04-next-acceptance` for the [next acceptance handoff](handoffs/2026-12-04-next-acceptance.md). It combines the afternoon review with the complete first-planter hint, distinct addresses for matching saved names, and the ordered test's real walk back from earlier residents' saved doorsteps. The earlier exact review stays available.
+
 ## December 4 late session · bench, homes and field recovery
 
 Use [the latest local playability handoff](handoffs/2026-12-04-late-playability.md) on `review/dec04-late-playability`. The [Journal bench return handoff](handoffs/2026-12-04-journal-bench-return.md) describes a confirmed job’s direct walk. Keep the afternoon and complete-browser checkpoints available. The evidence branch records the exact source and test scope for each checkpoint.

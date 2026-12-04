@@ -1,0 +1,71 @@
+{
+  "checkout": {
+    "commit": "fc72274ead0af6309678a6b773452a48864be25e",
+    "trackedClean": true
+  },
+  "complete": false,
+  "uniqueCases": 365,
+  "shards": [
+    {
+      "id": "1",
+      "durationMs": 961837,
+      "expected": 118,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    {
+      "id": "2",
+      "durationMs": 863540,
+      "expected": 109,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    {
+      "id": "3",
+      "durationMs": 1173845,
+      "expected": 136,
+      "unexpected": 2,
+      "flaky": 0,
+      "skipped": 0
+    }
+  ],
+  "errors": [
+    "Shard 3 has unsuccessful cases or runner errors."
+  ],
+  "slowestFiles": [
+    {
+      "file": "lower-pumpworks.spec.ts",
+      "durationMs": 220667
+    },
+    {
+      "file": "map-landmark-walk.spec.ts",
+      "durationMs": 178128
+    },
+    {
+      "file": "pumpworks.spec.ts",
+      "durationMs": 159092
+    },
+    {
+      "file": "mossbank.spec.ts",
+      "durationMs": 144948
+    },
+    {
+      "file": "home-builders.spec.ts",
+      "durationMs": 101869
+    },
+    {
+      "file": "crafting-clarity.spec.ts",
+      "durationMs": 96340
+    },
+    {
+      "file": "shared-trades.spec.ts",
+      "durationMs": 95152
+    },
+    {
+      "file": "woodland-outing.spec.ts",
+      "durationMs": 89502
+    }
+  ]
+}

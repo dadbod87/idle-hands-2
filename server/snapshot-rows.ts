@@ -1,3 +1,4 @@
+import {CIDER_SERVINGS} from '../src/game/cider-court-batch.ts';
 import {RIVER_CREW_AWARD,RIVER_CREW_WINDOW} from '../src/game/river-crew.ts';
 import {PAPER_DUCK_COOLDOWN,PAPER_DUCK_MS} from '../src/game/paper-duck.ts';
 import {MARKET_EXHIBIT_LIMIT} from '../src/game/market-exhibition.ts';
@@ -40,6 +41,7 @@ export type SnapshotRows={
  collector_dial:unknown;
  incoming_favor_until:StoredTime;
  valley_court:unknown;
+ cider_batch:unknown;
  market_fair:unknown;
  river_crew:unknown;
  survey_annex:unknown;
@@ -148,6 +150,11 @@ const query = `select /* coherent-town-snapshot */
    select jsonb_build_object('credits',v.credits,'startedAt',v.started_at,'readyAt',v.ready_at)
    from ih2.valley_court v where v.id=1
  ) end as valley_court,
+ case when resident.position->>'room'='hidden-valley' then (
+   select jsonb_build_object('id',b.batch_id,'startedAt',b.started_at,
+    'remaining',${CIDER_SERVINGS}-cardinality(b.collectors),'mine',$1=any(b.collectors))
+   from ih2.cider_court_batch b where b.id=1 and b.batch_id is not null
+ ) end as cider_batch,
  (select jsonb_build_object('makers',f.makers,'startedAt',f.started_at,'readyAt',f.ready_at)
   from ih2.market_fair f where f.id=1) as market_fair,
  jsonb_build_object(

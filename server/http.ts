@@ -72,6 +72,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  }
  function alignSnapshotPosition(snapshot:TownSnapshot,position:TownPosition){
   snapshot.position=position;
+  if(position.room!=='hidden-valley')delete snapshot.ciderBatch;
   const visiblePlotId=isHome(position.room)?position.homePlotId:undefined;
   if(snapshot.homeGuestbook&&snapshot.homeGuestbook.plotId!==visiblePlotId)delete snapshot.homeGuestbook;
   for(const plot of snapshot.plots)if(plot.id!==visiblePlotId){
@@ -601,6 +602,9 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     if(current.kerchief!==cloth||current.kerchiefTie!==tie||current.kerchiefGoldEdge!==goldEdge){current.kerchief=cloth;current.kerchiefTie=tie;current.kerchiefGoldEdge=goldEdge;dirty=true;}if(result.ok&&!result.replayed&&command&&typeof command==='object'&&['enter-home','enter-neighborhood'].includes(String((command as {kind?:unknown}).kind))){waves.delete(id);current.value=result.snapshot.position;current.credit=1;current.at=now();dirty=true;metrics.positionCheckpoints++;}alignSnapshotPosition(result.snapshot,current.value);
     if(result.ok&&!result.replayed&&(command as {kind?:unknown})?.kind==='valley-court'){
      for(const item of connections)if(residents.get(item.id)?.value.room==='hidden-valley')send(item,'invalidate',{});
+    }
+    if(result.ok&&!result.replayed&&result.publicChanged&&(roomWrite?.kind==='cider-press'||roomWrite?.kind==='cider-collect')){
+     for(const item of connections)if(item.id!==id&&residents.get(item.id)?.value.room==='hidden-valley')send(item,'invalidate',{});
     }
     if(result.ok&&!result.replayed&&result.publicChanged&&roomWrite?.kind==='riverwalk-crew'){
      for(const item of connections){

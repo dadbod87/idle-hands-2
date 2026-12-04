@@ -1,3 +1,4 @@
+import {showCiderBatch} from './ui/cider-court-batch.ts';
 import {localCafeProject,settleCafeProject} from './game/cafe-candidate.ts';
 import {CREW_SIDES,RIVER_GAUGES,type CrewSide} from './game/river-crew.ts';
 import {crewJournal,showRiverCrew} from './ui/river-crew.ts';
@@ -338,6 +339,7 @@ let refreshValleyPanel:(()=>void)|undefined;
 let refreshValleyJournal:(()=>void)|undefined;
 let refreshFirstPressing:(()=>void)|undefined;
 let refreshValleyCourt:(()=>void)|undefined;
+let refreshCiderBatch:(()=>void)|undefined;
 let canopyWake:number|undefined;
 let marketFairWake:number|undefined;
 let cafeFrontWake:number|undefined;
@@ -393,6 +395,7 @@ function paintValleyCanopy(){
  const timely=installed&&court?.readyAt!=null&&now-court.readyAt<2000;
  if(scene.setValleyCanopy(installed,timely)&&ready&&session.room==='hidden-valley')wakeRender();
  refreshValleyCourt?.();
+ refreshCiderBatch?.();
  if(court?.readyAt!=null&&court.readyAt>now){
   canopyWake=window.setTimeout(paintValleyCanopy,Math.max(50,court.readyAt-now+5));
  }
@@ -2094,6 +2097,31 @@ function activate(stop: Stop) {
         }
         try{
          const result=await town.valleyCommand({kind:'valley-court'},present);
+         if(result.ok&&!result.replayed)music.cue('craft');
+         return result.message;
+        }catch(error){
+         if(town.snapshot?.playerId===owner&&town.retryAvailable)showPendingRequest();
+         return (error as Error).message;
+        }
+       },
+      });
+      refreshCiderBatch=showCiderBatch(body,{
+       read:()=>{
+        const snapshot=town.snapshot,canopy=snapshot?.valleyCourt;
+        return {open:!!canopy&&valleyCourtPhase(canopy,town.serverNow())==='open',
+         batch:snapshot?.ciderBatch??null,pantry:snapshot?.orchard??null,pending:town.retryAvailable};
+       },
+       now:town.serverNow,
+       openBag:()=>workshop.showInventory(false,'orchard-snack'),
+       send:async(command,present)=>{
+        if(!present()||!owner||town.snapshot?.playerId!==owner||session.room!=='hidden-valley'||session.nearby()?.id!==stop.id)
+         return 'Walk to the Cider court first.';
+        if(town.retryAvailable){
+         showPendingRequest();
+         return 'Confirm the previous request before using the press.';
+        }
+        try{
+         const result=await town.valleyCommand(command,present);
          if(result.ok&&!result.replayed)music.cue('craft');
          return result.message;
         }catch(error){

@@ -312,7 +312,7 @@ export class WorkshopUI {
  showFieldGear(item?:string){this.showInventory(false,undefined,{field:true,fieldItem:item});}
  showTailoringGear(tailored:'shirt'|'trousers'|'gloves'|'apron'){this.showInventory(false,undefined,{tailored});}
  showHeadwear(item:EarnedHeadwear){this.showInventory(false,undefined,{item});}
- showInventory(arrange=false,received?:PropId|'bridge-kit',equipment?:{backToWork?:()=>void;item?:EarnedHeadwear;field?:boolean;fieldItem?:string;tailored?:'shirt'|'trousers'|'gloves'|'apron'}){const render=()=>{
+ showInventory(arrange=false,received?:PropId|'bridge-kit'|'orchard-snack',equipment?:{backToWork?:()=>void;item?:EarnedHeadwear;field?:boolean;fieldItem?:string;tailored?:'shirt'|'trousers'|'gloves'|'apron'}){const render=()=>{
   const b=this.host.body;b.replaceChildren();b.closest('dialog')?.classList.add('notebook-dialog');
   const chooseFurniture=this.host.inside()?(id:PropId)=>{
    this.selected=id;

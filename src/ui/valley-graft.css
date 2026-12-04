@@ -38,3 +38,18 @@
 .valley-court [hidden] { display:none; }
 .valley-kit-materials { font-size:.88em; }
 .valley-kit-materials[hidden] { display:none; }
+
+#panel-body .cider-batch:not([hidden]){
+ display:grid;
+ gap:.55rem;
+ min-width:0;
+ padding:.85rem;
+ margin-top:.75rem;
+ border:1px solid var(--line);
+ border-radius:6px;
+ background:#e8ebd8;
+ overflow-wrap:anywhere;
+}
+#panel-body .cider-batch :is(h3,p){margin:0}
+#panel-body .cider-batch button{min-height:44px}
+#panel-body .cider-batch[data-phase="serving"]{border-color:#637d67}

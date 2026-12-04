@@ -7,6 +7,7 @@ export const PACK_SNACK_MS = HOUR / 2;
 export const APPLE_CAP = 6;
 export const SNACK_CAP = 3;
 export const APPLES_PER_SNACK = 2;
+export const APPLES_PER_CIDER_BATCH = 2 * APPLES_PER_SNACK;
 
 export const ORCHARD_BRANCHES = [
  {id: 'low-branch', name: 'Low branch', x: 95.8, y: 50},
@@ -42,9 +43,9 @@ const pantryFields = {
  parcel: z.object({startedAt: timestamp, readyAt: timestamp}).strict().nullable(),
 };
 
-function validHarvest(state:z.infer<z.ZodObject<typeof pantryFields>>) {
+function validHarvest(state:z.infer<z.ZodObject<typeof pantryFields>>,pressed=0) {
  const inPreparation = Number(state.parcel !== null);
- return state.picked === state.apples + APPLES_PER_SNACK * (state.packed + inPreparation) &&
+ return state.picked === state.apples + APPLES_PER_SNACK * (state.packed + inPreparation) + APPLES_PER_CIDER_BATCH * pressed &&
   Object.values(state.ripeAt).every(at => at <= state.observedAt + APPLE_REGROW_MS) &&
   (state.parcel === null ||
    state.parcel.startedAt <= state.observedAt && state.parcel.readyAt - state.parcel.startedAt === PACK_SNACK_MS);
@@ -57,9 +58,10 @@ export const sharedGiftPantrySchema = z.object({
  version:z.literal(2),
  ...pantryFields,
  gifts:z.object({offered:total,received:total,returned:total}).strict(),
+ cider:z.object({pressed:total,collected:total}).strict().optional(),
 }).strict().refine(state =>
- validHarvest(state) && state.gifts.returned <= state.gifts.offered &&
- state.packed + state.gifts.received + state.gifts.returned === state.snacks + state.tasted + state.gifts.offered);
+ validHarvest(state,state.cider?.pressed??0) && state.gifts.returned <= state.gifts.offered &&
+ state.packed + state.gifts.received + state.gifts.returned + (state.cider?.collected??0) === state.snacks + state.tasted + state.gifts.offered);
 export const sharedPantrySchema = z.union([orchardStateSchema,sharedGiftPantrySchema]);
 export type Orchard = z.infer<typeof orchardStateSchema>;
 export type OrchardPantry = z.infer<typeof sharedPantrySchema>;

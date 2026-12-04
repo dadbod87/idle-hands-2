@@ -1,3 +1,5 @@
+import {ciderBatchSchema,type CiderBatch} from '../src/game/cider-court-batch.ts';
+import {writeCiderBatch} from './cider-court-batch.ts';
 import {applyCrewReading} from './river-crew.ts';
 import {CREW_SIDES,canReadCrewGauge,riverCrewSchema,type RiverCrew} from '../src/game/river-crew.ts';
 import {ALDER_ACTIONS,ALDER_RACK,alderJoinerySchema,emptyAlder,workAlder,type AlderJoinery} from '../src/game/alder-joinery.ts';
@@ -76,6 +78,7 @@ export type TownSnapshot = {
   collectorDial?:CollectorDialSummary;
   valleyGraft?:ValleyGraft;
   valleyCourt?:ValleyCourtState;
+  ciderBatch?:CiderBatch;
   marketFair?:MarketFair;
   riverCrew?:RiverCrew;
   surveyAnnex?:SurveyAnnex;
@@ -113,6 +116,10 @@ const idSchema = z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/);
 const base = { id: idSchema, expectedRevision: z.number().int().min(0).max(1_000_000) };
 const slotSchema = z.enum(HOME_SLOTS.map(s => s.id) as [string, ...string[]]);
 const valleyCourtCommandSchema=z.object({...base,kind:z.literal('valley-court')}).strict();
+const ciderCommandSchema=z.discriminatedUnion('kind',[
+ z.object({...base,kind:z.literal('cider-press'),expectedPlayerId:idSchema,expectedBatchId:z.uuid().nullable()}).strict(),
+ z.object({...base,kind:z.literal('cider-collect'),expectedPlayerId:idSchema,expectedBatchId:z.uuid()}).strict(),
+]);
 const valleyPressCommandSchema=z.object({...base,kind:z.literal('valley-press')}).strict();
 const marketRibbonCommandSchema=z.object({
  ...base,kind:z.literal('claim-makers-ribbon'),expectedPlayerId:z.string().min(1).max(32),
@@ -301,6 +308,7 @@ export class TownStore {
     const valleyGraft=player.valley_graft==null?null:valleyGraftSchema.parse(player.valley_graft);
     const valleyCourt=data.valley_court==null?null:valleyCourtStateSchema.parse(data.valley_court);
     const marketFair=marketFairSchema.parse(data.market_fair);
+    const ciderBatch=position.room==='hidden-valley'&&data.cider_batch!=null?ciderBatchSchema.parse(data.cider_batch):undefined;
     const riverCrewRead=riverCrewSchema.parse(data.river_crew);
     const riverCrew=riverCrewRead.own==='unrecorded'&&riverCrewRead.hold===null?undefined:riverCrewRead;
     const alderJoinery=data.alder_joinery==null?undefined:alderJoinerySchema.parse(data.alder_joinery);
@@ -320,7 +328,7 @@ export class TownStore {
     const collectorDial=dialLedger.safeParse(data.collector_dial);
     const outing=data.outing?outingSchema.parse(data.outing.state):createOuting();
     const mosswalkBoots=townMosswalkBoots(outing,player.worn_mosswalk_boots);
-    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(riverCrew?{riverCrew}:{}),...(alderJoinery?{alderJoinery}:{}),...(marketExhibition?{marketExhibition}:{}),...(surveyAnnex?{surveyAnnex}:{}),...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
+    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(ciderBatch?{ciderBatch}:{}),...(riverCrew?{riverCrew}:{}),...(alderJoinery?{alderJoinery}:{}),...(marketExhibition?{marketExhibition}:{}),...(surveyAnnex?{surveyAnnex}:{}),...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
     const client=await this.pool.connect();
@@ -447,6 +455,27 @@ export class TownStore {
           state={...state,inventory:{...state.inventory,supplies:state.inventory.supplies-decision.cost},
             revision:state.revision+1,observedAt:now,lastMessage:decision.message};
           result={ok:true,message:decision.message,revision:state.revision};
+        }
+      }
+      else if(cmd.kind==='cider-press'||cmd.kind==='cider-collect'){
+        const request=ciderCommandSchema.safeParse(raw);
+        const court=worlds['hidden-valley'].stops.find(site=>site.id===VALLEY_PRINT_STOP_ID)!;
+        if(!request.success)reject('That cider request was not recognized.');
+        else if(request.data.expectedPlayerId!==id)reject('The active resident changed. Nothing was pressed or packed.');
+        else if(!near(position,'hidden-valley',court.id)||
+          !clearSegment('hidden-valley',position.position,court.point,worlds['hidden-valley']))
+          reject('Walk to the Cider court first.');
+        else if(!(await client.query('select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',
+          [id,MOSSBANK_AWARDS.finish])).rowCount)reject('Complete Wren’s survey before using the cider press.');
+        else{
+          const outcome=await writeCiderBatch(client,id,orchardSnapshot(player.orchard),request.data,()=>this.clock());
+          if(!outcome.ok)reject(outcome.message);
+          else{
+            now=outcome.at;
+            orchardUpdate=outcome.pantry;
+            state={...state,revision:state.revision+1,observedAt:now,lastMessage:outcome.message};
+            result={ok:true,message:outcome.message,revision:state.revision,publicChanged:true};
+          }
         }
       }
       else if(cmd.kind==='valley-court'){

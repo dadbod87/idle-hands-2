@@ -12,6 +12,7 @@ const chamberFinishes:Partial<Record<string,{surface:'wood'|'brick'|'plates';ton
   'Lower walking bridge':{surface:'wood',tone:0x97886a},
   'Silt kiln':{surface:'brick',tone:0xa77458},
   'Valve gallery':{surface:'plates',tone:0x7c8c81},
+  'Flooded archive':{surface:'plates',tone:0x648b80},
   'Collector chamber':{surface:'plates',tone:0x8a786a},
 };
 const pixel=(n:number)=>(n+.5)*TILE;
@@ -169,6 +170,15 @@ export class LowerWorksArt {
         ink.lineStyle(1,outline,.24).strokeRect(tx+.5,ty+.5,TILE-1,TILE-1);
         if((row+column)%2===0)ink.fillStyle(outline,.38).fillCircle(tx+5,ty+5,1.5).fillCircle(tx+TILE-5,ty+TILE-5,1.5);
       }else if((row*13+column*7)%11===0)ink.fillStyle(outline,.30).fillRect(tx+10,ty+8,8,2);
+    }
+    if(kind==='water'){
+      // Shallow water follows the chamber lip. It leaves the middle route and warnings clear.
+      ink.fillStyle(0x2d4944,.22).fillRect(x,y,w,14);
+      ink.lineStyle(1,0xb4c6a5,.55).lineBetween(x,y+14,x+w,y+14);
+      for(let i=1;i<width;i++){
+        const sx=x+i*TILE+((i*7)%23-11),sy=y+6+(i%3)*3;
+        ink.lineStyle(1,0xc0d0af,.44).lineBetween(sx-8,sy,sx-2,sy+1).lineBetween(sx-2,sy+1,sx+9,sy);
+      }
     }
   }
   private drawWheelhouse(){

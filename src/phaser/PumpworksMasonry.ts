@@ -9,7 +9,7 @@ const TOP=0x57685a;
 const CAP=0x8b8e70;
 const BAND=12;
 
-type FixtureKind='pipes'|'shelves'|'grille';
+type FixtureKind='pipes'|'shelves'|'grille'|'ledgers'|'kiln'|'gauge';
 type Fixture={x:number;y:number;kind:FixtureKind};
 const MOUNTED_FIXTURES:Record<LowerRoom,readonly Fixture[]>={
  'pumpworks-depths':[
@@ -18,20 +18,59 @@ const MOUNTED_FIXTURES:Record<LowerRoom,readonly Fixture[]>={
   {x:21.8,y:4,kind:'grille'},
   {x:27.1,y:22,kind:'shelves'},
   {x:33.8,y:22,kind:'shelves'},
-  {x:41.5,y:18,kind:'grille'},
+  {x:41.5,y:18,kind:'ledgers'},
   {x:51.1,y:18,kind:'pipes'},
  ],
  'pumpworks-sluice':[
   {x:12.8,y:8,kind:'grille'},
   {x:20.8,y:8,kind:'pipes'},
   {x:37.8,y:5,kind:'pipes'},
-  {x:45.6,y:5,kind:'grille'},
-  {x:40.4,y:23,kind:'shelves'},
+  {x:45.6,y:5,kind:'gauge'},
+  {x:40.4,y:23,kind:'kiln'},
   {x:47.7,y:23,kind:'grille'},
  ],
 };
 
 function drawFixture(ink:Phaser.GameObjects.Graphics,x:number,y:number,kind:FixtureKind){
+ if(kind==='ledgers'){
+  ink.fillStyle(INK,1).fillRoundedRect(x-27,y-37,54,37,3);
+  ink.fillStyle(0x725e45,1).fillRect(x-24,y-34,48,31);
+  ink.fillStyle(0x474b3e,1).fillRect(x-21,y-31,42,24);
+  const spines=[0x988566,0xbca27a,0x78918c,0x8c694e,0xa4a18c];
+  for(const [index,color] of spines.entries()){
+   const left=x-19+index*8,top=y-29+index%3*3;
+   ink.fillStyle(color,1).fillRect(left,top,6,y-9-top);
+   ink.fillStyle(0xe1ceaa,1).fillRect(left+1,top+5,4,2);
+  }
+  ink.fillStyle(0x9c8359,1).fillRect(x-24,y-10,48,4);
+  ink.lineStyle(2,0x799a87,.8).lineBetween(x-17,y-4,x+17,y-4);
+  return;
+ }
+ if(kind==='kiln'){
+  ink.fillStyle(INK,1).fillRoundedRect(x-34,y-43,68,45,6);
+  ink.fillStyle(0x8d5a40,1).fillRoundedRect(x-30,y-39,60,37,4);
+  ink.lineStyle(2,0x5b4434,1).lineBetween(x-29,y-32,x+29,y-32)
+   .lineBetween(x-29,y-13,x+29,y-13).lineBetween(x-15,y-39,x-15,y-32)
+   .lineBetween(x+12,y-13,x+12,y-3);
+  ink.fillStyle(INK,1).fillRoundedRect(x-22,y-32,44,27,13);
+  ink.fillStyle(0xb96742,1).fillRoundedRect(x-16,y-26,32,16,8);
+  ink.fillStyle(0xe4ab67,1).fillRoundedRect(x-9,y-20,20,8,3);
+  ink.lineStyle(3,INK,1).lineBetween(x-8,y-29,x-8,y-9).lineBetween(x+7,y-29,x+7,y-9);
+  ink.fillStyle(0xbe8556,1).fillRect(x-27,y-4,54,4);
+  return;
+ }
+ if(kind==='gauge'){
+  ink.lineStyle(11,INK,1).lineBetween(x-29,y-10,x+29,y-10);
+  ink.lineStyle(7,0x768273,1).lineBetween(x-28,y-10,x+28,y-10);
+  ink.fillStyle(INK,1).fillCircle(x,y-23,22);
+  ink.fillStyle(0x9e8157,1).fillCircle(x,y-23,19);
+  ink.fillStyle(0xe6cf95,1).fillCircle(x,y-23,15);
+  ink.lineStyle(1.5,INK,1).lineBetween(x-11,y-23,x-7,y-23).lineBetween(x,y-34,x,y-30)
+   .lineBetween(x+11,y-23,x+7,y-23);
+  ink.lineStyle(2,0xa04c37,1).lineBetween(x,y-23,x+7,y-30);
+  ink.fillStyle(INK,1).fillCircle(x,y-23,2);
+  return;
+ }
  ink.fillStyle(INK,1).fillRoundedRect(x-27,y-25,54,25,4);
  ink.fillStyle(kind==='shelves'?0x614e38:0x43594e,1).fillRoundedRect(x-24,y-22,48,20,3);
  ink.lineStyle(1,0x939071,.7).lineBetween(x-22,y-22,x+22,y-22);

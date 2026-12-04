@@ -1,7 +1,7 @@
 /** Isolated historical fixture, earned through pure commands; never use on practice/production data. */
 import{applyWorkshop,createWorkshop,RECIPES,type WorkshopCommand,type WorkshopState}from'../src/game/workshop.ts';
 import type{Pool}from'pg';import{TownStore,type TownPosition}from'../server/store.ts';
-export const NEIGHBOR_FIXTURES=Array.from({length:25},(_,i)=>({id:'neighbor-'+String(i+1).padStart(2,'0'),name:['Avery','Morgan','Robin','Ellis','Rowan','Sage','Alex','Taylor','Remy','Jules','Cameron','Finley','Casey','Jordan','Drew','Marin','Blair','Kit','Quinn','Reese','Skyler','Wren','Parker','Ash','Lane'][i]+' · test neighbor'}));
+export const NEIGHBOR_FIXTURES=Array.from({length:25},(_,i)=>({id:'neighbor-'+String(i+1).padStart(2,'0'),name:['Avery','Morgan','Robin','Ellis','Rowan','Sage','Alex','Taylor','Remy','Jules','Cameron','Finley','Casey','Jordan','Drew','Marin','Blair','Kit','Quinn','Blair','Skyler','Wren','Parker','Ash','Lane'][i]+' · test neighbor'}));
 export const NEIGHBOR_ROSTER=[...NEIGHBOR_FIXTURES,{id:'town-visitor',name:'Visitor'}];
 type WithoutEnvelope<T>=T extends unknown?Omit<T,'id'|'expectedRevision'>:never;
 export function earnedHomeWorkshop(kits:number,observedAt:number){

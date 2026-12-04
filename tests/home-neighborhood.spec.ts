@@ -124,6 +124,23 @@ test('saved home visits search 25 addresses and still use the real street and do
   expect(first.plots).toHaveLength(25);
   await records(visitor).locator('summary').tap();
   const search=visitor.getByRole('searchbox',{name:'Find a home'});
+  const sameName='Blair · test neighbor';
+  const addresses=['5 Birch Bend · neighborhood 1','2 Larkspur Lane · neighborhood 1'];
+  await search.fill('blair');
+  await expect(records(visitor).getByRole('status')).toHaveText('2 homes found.');
+  for(const address of addresses){
+   const save=button(visitor,'Save '+sameName+'’s home at '+address);
+   await save.tap();
+   await expect(saved(visitor).getByRole('button',{name:'Visit '+sameName+' at '+address,exact:true})).toBeVisible();
+  }
+  await saved(visitor).scrollIntoViewIfNeeded();
+  await visitor.screenshot({path:info.outputPath('phone-saved-homes-matching-names.png')});
+  for(const address of addresses){
+   await button(visitor,'Remove '+sameName+'’s home at '+address+' from saved homes').tap();
+   await expect(visitor.getByText('Removed '+sameName+'’s home at '+address+' from saved homes.',{exact:true})).toBeVisible();
+  }
+  await expect(saved(visitor)).toBeHidden();
+  await expect(records(visitor).locator('summary')).toBeFocused();
   await search.fill('no such street');
   await expect(records(visitor).getByRole('status')).toHaveText('No homes match.');
   await search.fill('lane clover');

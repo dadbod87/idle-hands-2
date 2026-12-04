@@ -3,11 +3,20 @@ import type {TownClient,TownPlot} from './town-client.ts';
 
 const maximum=3;
 const recordKey=(plot:TownPlot)=>JSON.stringify([plot.id,plot.ownerId]);
+const normalize=(value:string)=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const ownerName=(plot:TownPlot)=>plot.ownerName??'Resident';
 
 /** Shortcuts are per resident and per browser. The actual visit follows the town's door route. */
 export function homeRecords(client:TownClient,owner:string,enter:(plotId:string)=>void){
  const plots=client.snapshot?.plots.filter(plot=>plot.ownerId&&plot.ownerId!==owner)??[];
  if(!plots.length)return;
+ const counts=new Map<string,number>();
+ for(const plot of plots){
+  const name=normalize(ownerName(plot)).trim();
+  counts.set(name,(counts.get(name)??0)+1);
+ }
+ const addressSuffix=(plot:TownPlot)=>(counts.get(normalize(ownerName(plot)).trim())??0)>1
+  ?' at '+addressForPlot(plot.id).label:'';
  const directory=new Map(plots.map(plot=>[recordKey(plot),plot]));
  const key='ih2:saved-homes:v1:'+owner;
  const read=():string[]=>{
@@ -41,7 +50,6 @@ export function homeRecords(client:TownClient,owner:string,enter:(plotId:string)
  records.append(summary,searchStatus,list);
  const toggles=new Map<string,HTMLButtonElement>();
  const rows: {node:HTMLElement;terms:string}[]=[];
- const normalize=(value:string)=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
  if(plots.length>6){
   const label=document.createElement('label');label.className='housing-record-search';label.textContent='Find a home';
   const search=document.createElement('input');search.type='search';search.autocomplete='off';search.enterKeyHint='search';
@@ -59,15 +67,15 @@ export function homeRecords(client:TownClient,owner:string,enter:(plotId:string)
   };
  }
  for(const plot of plots){
-  const name=plot.ownerName??'Resident',address=addressForPlot(plot.id).label,id=recordKey(plot);
+  const name=ownerName(plot),suffix=addressSuffix(plot),address=addressForPlot(plot.id).label,id=recordKey(plot);
   const row=document.createElement('section');row.className='town-plot housing-record-row';
   const caption=document.createElement('p');caption.textContent=name+' · '+address;
   const save=button('Save',()=>change(id));
   toggles.set(id,save);
-  save.setAttribute('aria-label','Save '+name+'’s home');
+  save.setAttribute('aria-label','Save '+name+'’s home'+suffix);
   const actions=document.createElement('div');actions.className='housing-record-actions';
   const go=button('Visit',()=>visit(plot));
-  go.setAttribute('aria-label','Visit '+name);
+  go.setAttribute('aria-label','Visit '+name+suffix);
   actions.append(go,save);row.append(caption,actions);
   rows.push({node:row,terms:normalize(name+' '+address)});list.append(row);
  }
@@ -75,14 +83,14 @@ export function homeRecords(client:TownClient,owner:string,enter:(plotId:string)
   shortcuts.hidden=!ids.length;
   saved.replaceChildren();
   for(const id of ids){
-   const plot=directory.get(id)!,name=plot.ownerName??'Resident';
+   const plot=directory.get(id)!,name=ownerName(plot),suffix=addressSuffix(plot);
    const row=document.createElement('div');row.className='housing-saved-row';
-   const caption=document.createElement('p');caption.textContent=name;
+   const caption=document.createElement('p');caption.textContent=name+suffix;
    const actions=document.createElement('div');actions.className='housing-record-actions';
    const go=button('Visit',()=>visit(plot));
-   go.setAttribute('aria-label','Visit '+name);
+   go.setAttribute('aria-label','Visit '+name+suffix);
    const remove=button('Remove',()=>change(id,true));
-   remove.setAttribute('aria-label','Remove '+name+'’s home from saved homes');
+   remove.setAttribute('aria-label','Remove '+name+'’s home'+suffix+' from saved homes');
    actions.append(go,remove);
    row.append(caption,actions);saved.append(row);
   }
@@ -102,8 +110,9 @@ export function homeRecords(client:TownClient,owner:string,enter:(plotId:string)
   try{localStorage.setItem(key,JSON.stringify(updated));}
   catch{status.textContent='This browser could not update saved homes.';return;}
   paint(updated);
-  const name=directory.get(id)?.ownerName??'Resident';
-  status.textContent=selected?`Removed ${name}’s home from saved homes.`:`Saved ${name}’s home in this browser.`;
+  const plot=directory.get(id)!;
+  const home=ownerName(plot)+'’s home'+addressSuffix(plot);
+  status.textContent=selected?`Removed ${home} from saved homes.`:`Saved ${home} in this browser.`;
   if(quick)(saved.querySelector('button')??summary).focus();
  }
  paint(read());

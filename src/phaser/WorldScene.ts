@@ -2324,6 +2324,12 @@ export class WorldScene extends Phaser.Scene {
     }
     for(const [index,person] of this.townfolk.entries()){const p=ambientPose(this.ambientMs,this.ambientEnabled&&visible(person.image.x,person.image.y),index*1.7);person.image.setScale(ART.actorScale,ART.actorScale+p.gesture*.004);const d=Math.hypot(person.image.x-this.actor.x,person.image.y-this.actor.y);person.label.setVisible(d<(person.id==='clerk'?255:100));}
   }
+  private placeHandProp(image:Phaser.GameObjects.Image|undefined,x:number,y:number,depth:number,flipped:boolean){
+    if(!image)return;
+    if(image.x!==x||image.y!==y)image.setPosition(x,y);
+    if(image.depth!==depth)image.setDepth(depth);
+    if(image.flipX!==flipped)image.setFlipX(flipped);
+  }
   update(time: number, delta: number) {
     if(this.needsRoomReload()){
       this.startNextRoom();
@@ -2385,13 +2391,14 @@ export class WorldScene extends Phaser.Scene {
     const actorFrame=available&&orchard?orchardFrame:available&&motion?carpentryActionFrame(motion.facing,motion.action,performance.now()-motion.started,reduced):available&&gardenMotion?gardenActionFrame(gardenMotion.facing,gardenMotion.action,performance.now()-gardenMotion.started,reduced):residentFrame(this.facing,this.frame);
     if(this.actor.texture.key!==actorKey||String(this.actor.frame.name)!==String(actorFrame))this.actor.setTexture(actorKey,actorFrame);
     const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE;
-    this.actor.setPosition(x,y).setDepth(y);
+    if(this.actor.x!==x||this.actor.y!==y)this.actor.setPosition(x,y);
+    if(this.actor.depth!==y)this.actor.setDepth(y);
     const leftHand=this.facing==='west', handX=x+(leftHand?-14:14);
     const propDepth=y+(this.facing==='north'?-.25:1);
-    this.soundingRod?.setPosition(handX,y-3).setDepth(propDepth).setFlipX(leftHand);
-    this.fieldBow?.setPosition(handX,y-5).setDepth(propDepth).setFlipX(leftHand);
-    this.fieldStaff?.setPosition(handX,y-1).setDepth(propDepth).setFlipX(leftHand);
-    this.fieldBlade?.setPosition(handX,y-3).setDepth(propDepth).setFlipX(leftHand);
+    this.placeHandProp(this.soundingRod,handX,y-3,propDepth,leftHand);
+    this.placeHandProp(this.fieldBow,handX,y-5,propDepth,leftHand);
+    this.placeHandProp(this.fieldStaff,handX,y-1,propDepth,leftHand);
+    this.placeHandProp(this.fieldBlade,handX,y-3,propDepth,leftHand);
     const practiceGear=this.pumpworksState?.();
     this.paintFieldLantern(practiceGear,x,y);
     const actionFacing=available?(orchard?.facing??motion?.facing??gardenMotion?.facing):undefined;
@@ -2450,7 +2457,11 @@ export class WorldScene extends Phaser.Scene {
     this.drawGarden();this.drawCarpentry();this.drawOuting();
     this.updateAmbient(delta);
     this.sky?.update(this.skyNow(),delta,this.room==='workshop'||this.room==='lodging'||this.room==='glasshouse'||isFieldRoute(this.room)||this.room.startsWith('home'),this.ambientEnabled,this.skyFixture);
-    for(const item of this.occluders){const hidden=x>item.x&&x<item.x+item.width&&y<item.y&&y>item.y-item.height;item.image.setAlpha(hidden?.55:1);}
+    for(const item of this.occluders){
+      const hidden=x>item.x&&x<item.x+item.width&&y<item.y&&y>item.y-item.height;
+      const alpha=hidden?.55:1;
+      if(item.image.alpha!==alpha)item.image.setAlpha(alpha);
+    }
     this.cafeFront?.syncOcclusion();
     if (this.samplePresentationFrames && this.lastFrame && !document.hidden) { this.frameSamples.push(time - this.lastFrame); if (this.frameSamples.length > 600) this.frameSamples.shift(); }
     this.lastFrame = this.samplePresentationFrames?time:0;
@@ -2502,9 +2513,11 @@ export class WorldScene extends Phaser.Scene {
       const px=(position.x+.5)*TILE,py=(position.y+.5)*TILE;
       if(String(view.image.frame.name)!==String(frame))view.image.setFrame(frame);
       if(view.image.x!==px||view.image.y!==py){
-        view.image.setPosition(px,py).setDepth(py);
-        view.label.setPosition(px,py-63).setDepth(py+1);
+        view.image.setPosition(px,py);
+        view.label.setPosition(px,py-63);
       }
+      if(view.image.depth!==py)view.image.setDepth(py);
+      if(view.label.depth!==py+1)view.label.setDepth(py+1);
       const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow);
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df');

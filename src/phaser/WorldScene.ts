@@ -1,3 +1,4 @@
+import {ALDER_RACK} from '../game/alder-joinery.ts';
 import {emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import {gloveLayerKey,gloveSheet,validGloveDye,type GloveDye} from '../game/copperwork-gloves.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_SIGN,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
@@ -1644,6 +1645,17 @@ export class WorldScene extends Phaser.Scene {
         y,offset:index*.37,period:2350,travel:39,strength:.67,
       }));
       label(wren.x+2.15,wren.y+.82,'Wren · sawmill').setDepth(wrenY+14);
+      const rackPoint=ALDER_RACK.point;
+      const rx=(rackPoint.x+.5)*TILE,ry=rackPoint.y*TILE;
+      const dryer=this.add.graphics().setDepth(ry);
+      dryer.fillStyle(0x465547,.22).fillEllipse(rx,ry+4,90,18);
+      dryer.lineStyle(4,0x3d4434).lineBetween(rx-31,ry-40,rx-31,ry+5).lineBetween(rx+31,ry-40,rx+31,ry+5);
+      for(const top of [ry-30,ry-17,ry-4]){
+        dryer.fillStyle(0xab7f52).fillRoundedRect(rx-37,top,74,6,2).strokeRoundedRect(rx-37,top,74,6,2);
+        dryer.fillStyle(0xcca16d).fillRect(rx-24,top-4,43,4);
+      }
+      label(rackPoint.x+.5,rackPoint.y+1.06,'Alder rack').setDepth(ry+4).setFontSize(11);
+
       const windrow=point('mossbank-windrow');
       for(const [index,offset] of [-1,1,.15].entries()){
         const x=(windrow.x+.5+offset)*TILE,y=(windrow.y-.55-index*.31)*TILE;

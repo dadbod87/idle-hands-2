@@ -509,3 +509,16 @@
   font-weight:bold;color:var(--ink);
  }
 }
+
+#panel-body .alder-card{
+ display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 9px;
+ align-items:center;min-width:0;overflow-wrap:anywhere;border:1px solid #a08f6e;
+ border-radius:5px;padding:9px;background:#eee9d3;
+}
+#panel-body .alder-card img{grid-row:span 2;width:100%;height:56px;object-fit:contain}
+#panel-body .alder-card :is(h3,p){margin:0}
+#panel-body .alder-card button{grid-column:1/-1;min-height:44px;margin-bottom:0}
+#panel-body .alder-rack-panel{display:grid;gap:8px;padding:12px;min-width:0;overflow-wrap:anywhere}
+#panel-body .alder-rack-panel p{margin:0}
+#panel-body .alder-rack-panel button{min-height:44px}
+#panel-body .alder-rack-panel [role=status]:empty{display:none}

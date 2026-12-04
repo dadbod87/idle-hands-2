@@ -1,3 +1,5 @@
+import {ALDER_RACK} from './game/alder-joinery.ts';
+import {makeAlderCard,showAlderJoinery} from './ui/alder-joinery.ts';
 import {ANNEX_ACTIONS,ANNEX_STOPS,DRAINAGE_PERMIT,emptyAnnex,type AnnexAction} from './game/survey-annex.ts';
 import {showSurveyAnnex,surveyAnnexJournal} from './ui/survey-annex.ts';
 import {marketFairOpen} from './game/market-fair.ts';
@@ -1127,6 +1129,7 @@ function readPaperDoll():PaperDollView{
  };
 }
 const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
+ alderBag:()=>town?makeAlderCard(town,walkToAlderRack):null,
  marketTrip:recipe=>town?.snapshot&&makerJournalReady?{
   text:'Your makers’ ribbon is ready while this runs.',
   label:'Walk to claim your ribbon',
@@ -1216,6 +1219,8 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
    else goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
   });
   if(annex)body.append(annex);
+  const alder=makeAlderCard(town,walkToAlderRack);
+  if(alder)body.append(alder);
  }
  pumpworks.journal(body,()=>{
   const state=pumpworks.current();
@@ -1926,7 +1931,22 @@ function openAnnex(action:AnnexAction){
   pending:showPendingRequest,
  },town,action);
 }
+function openAlderRack(){
+ if(!town){openSharedTownChoice(ALDER_RACK.name,'Wren’s alder is available in shared practice.');return;}
+ showAlderJoinery({
+  open:openPanel,body,atRack:()=>session.room==='mossbank'&&session.nearby()?.id===ALDER_RACK.id,
+  wren:()=>goNamedDestination('mossbank','mossbank-mill'),
+  supplies:()=>goNamedDestination('square','supplies',()=>workshop.showResource('supplies',{
+   label:'Walk back to Wren’s rack',walk:walkToAlderRack,
+  })),pending:showPendingRequest,
+ },town);
+}
+function walkToAlderRack(){
+ if(isLowerRoom(session.room)){showLowerExitRoutes();return;}
+ goNamedDestination('mossbank',ALDER_RACK.id,openAlderRack);
+}
 function activate(stop: Stop) {
+ if(stop.id===ALDER_RACK.id){openAlderRack();return;}
  const annexAction=ANNEX_ACTIONS.find(action=>ANNEX_STOPS[action].id===stop.id);
  if(annexAction){openAnnex(annexAction);return;}
   if(stop.id===MARKET_SHELTER.id){openMarket();return;}

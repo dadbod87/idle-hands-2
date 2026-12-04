@@ -1,3 +1,4 @@
+import {ALDER_RACK} from './alder-joinery.ts';
 import type {Point,Stop,World} from './world.ts';
 
 export const MOSSBANK_ENTRY={x:5.1,y:27.4} as const satisfies Point;
@@ -36,6 +37,7 @@ export const MOSSBANK_STOPS=[
   text:'The painted high-water marker is one rung above the dry shelf.'},
  {id:'mossbank-nursery',name:'Sapling beds',point:{x:34.7,y:11.6},doorArea:[32.8,8.3,4.55,3.7],
   text:'Wren has labeled every sapling. The rabbits are submitting corrections.'},
+ ALDER_RACK,
 ] satisfies Stop[];
 
 const sharedReturn:Stop={

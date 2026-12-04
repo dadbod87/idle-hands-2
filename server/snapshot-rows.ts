@@ -39,6 +39,7 @@ export type SnapshotRows={
  valley_court:unknown;
  market_fair:unknown;
  survey_annex:unknown;
+ alder_joinery:unknown;
  market_exhibition:unknown;
  home_guestbook:unknown;
  lesson:{started_at:StoredTime;ready_at:StoredTime;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacy_satisfied:boolean}|null;
@@ -146,6 +147,8 @@ const query = `select /* coherent-town-snapshot */
   from ih2.market_fair f where f.id=1) as market_fair,
  (select jsonb_build_object('intake',a.intake,'drain',a.drain,'permit',a.permit)
   from ih2.survey_annex a where a.player_id=$1) as survey_annex,
+ (select jsonb_build_object('first',a.first,'second',a.second,'started',a.started,'collected',a.collected)
+  from ih2.alder_joinery a where a.player_id=$1) as alder_joinery,
  case when exists (select 1 from ih2.market_fair f where f.id=1 and f.ready_at<=$2)
    then jsonb_build_object(
     'own',(select e.keepsake from ih2.market_exhibits e where e.player_id=$1),

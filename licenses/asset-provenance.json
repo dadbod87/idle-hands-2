@@ -2465,12 +2465,22 @@
     {
       "id": "neighborhood-ground",
       "path": "public/art/neighborhood/neighborhood-ground.svg",
-      "sha256": "715e6a05f51058c9d6b7061f7af655fe4c6761b482898a18474b29c5368d1d56",
+      "sha256": "1c29e51c384ea0bac592170c92d9eba32e48a04b72ac80a31f322060ddf45159",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-neighborhood-art.ts",
       "date": "2026-11-12",
-      "modifications": "Original street network, worn setts and brick, gravel, dirt tracks and street-specific verge planting."
+      "modifications": "Original registry, roads, bounded site fence/foundation. No imported media; original home silhouettes retained."
+    },
+    {
+      "id": "connected-streets",
+      "path": "public/art/neighborhood/connected-streets.svg",
+      "sha256": "b6b84eee1abe11101dcb17f01f12f9485f26b0cc1d8016fc22d92e36e0afc40e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-neighborhood-streets.ts",
+      "date": "2026-12-04",
+      "modifications": "Connected original neighborhood roads with worn setts, brick, gravel, dirt tracks and street-specific verge planting."
     },
     {
       "id": "residential-brick-expanded",

@@ -2,7 +2,7 @@
   "version": 1,
   "authoring": "Original deterministic TypeScript SVG; no third-party media.",
   "generator": "tools/create-neighborhood-art.ts",
-  "generatorSha256": "62d3ca029d019b5b8d4ee556d59b1e632efca02227ce4fc62e895fa72a345a8d",
+  "generatorSha256": "fa6ac54f0b7ef96375cd445ce71a8b717f2e25be2a98ee1471d349a31db6241b",
   "assets": [
     {
       "id": "housing-registry",
@@ -70,7 +70,7 @@
       "file": "neighborhood-ground.svg",
       "width": 2048,
       "height": 2048,
-      "sha256": "715e6a05f51058c9d6b7061f7af655fe4c6761b482898a18474b29c5368d1d56"
+      "sha256": "1c29e51c384ea0bac592170c92d9eba32e48a04b72ac80a31f322060ddf45159"
     }
   ]
 }

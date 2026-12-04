@@ -1516,9 +1516,10 @@ export class WorldScene extends Phaser.Scene {
     if(room==='square'||room==='neighborhood'){
       for(const asset of NEIGHBORHOOD_ASSETS){
         const registry=asset.id==='housing-registry';
-        if(registry===(room==='square'))loadRoomArt(asset.id,'/art/neighborhood/'+asset.file);
+        if(asset.id!=='neighborhood-ground'&&registry===(room==='square'))loadRoomArt(asset.id,'/art/neighborhood/'+asset.file);
       }
     }
+    if(room==='neighborhood')loadRoomArt('connected-streets','/art/neighborhood/connected-streets.svg');
     if(room==='workshop'){
       for(const key of ['ground-workshop','bench','crates'])loadRoomArt(key,`/art/original/${key}.svg`);
     }
@@ -1608,7 +1609,7 @@ export class WorldScene extends Phaser.Scene {
     this.loadedInteriorKey=this.room.startsWith('home')?this.interiorKey():'';
     const homeGround=this.textures.exists(this.loadedInteriorKey)?this.loadedInteriorKey:homeInterior(this.session.room==='home-expanded'?2:1);
     this.briarArt=undefined;
-    if(!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'neighborhood-ground':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
+    if(!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
     if(this.room==='square') {
       if(this.session.hasLodging){

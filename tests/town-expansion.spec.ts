@@ -85,6 +85,7 @@ test('deferred workshop art loads on entry while a resized playfield keeps its p
   expect(artwork).not.toContain('/art/trail/trail-ground.svg');
   expect(artwork).not.toContain('/art/homes/home-starter-interior.svg');
   expect(artwork).not.toContain('/art/neighborhood/neighborhood-ground.svg');
+  expect(artwork).not.toContain('/art/neighborhood/connected-streets.svg');
   await page.route(route,async request=>{
    await released;
    await request.continue();

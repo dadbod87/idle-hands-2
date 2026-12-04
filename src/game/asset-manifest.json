@@ -1285,6 +1285,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "connected-streets",
+      "path": "art/neighborhood/connected-streets.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "residential-brick-expanded",
       "path": "art/residential/residential-brick-expanded.svg",
       "kind": "original-svg"

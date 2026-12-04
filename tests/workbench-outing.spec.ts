@@ -111,22 +111,22 @@ test('a confirmed long bench job offers a free walk to the next unfinished sketc
  }
 });
 
-test('a completed sketchbook offers a ripe crop, an unfinished observation or another outdoor outing', async ({ browser }) => {
- const epoch=Date.now()-GARDEN_RULES.firstRadishMs-10_000;
- let now=epoch,seq=0,state=createWorkshop(now);
- function apply(command:Record<string,unknown>){
-  const result=applyWorkshop(state,{...command,id:'ready-allotment-'+ ++seq,expectedRevision:state.revision},now);
-  expect(result.ok,result.message).toBe(true);
-  state=result.state;
- }
- for(const resource of RESOURCE_IDS)apply({kind:'gather',resource});
- apply({kind:'craft',recipe:'planter'});
- now+=5000;
- apply({kind:'claim'});
- for(const station of SURVEY_IDS)apply({kind:'survey',station,choice:SURVEYS[station].answer});
- apply({kind:'garden',gardenAction:{action:'plant',bed:1,crop:'radish'}});
- const waiting=structuredClone(state);
- for(const label of ['harvest','pond-watch','still-growing','surveyed','depleted'] as const){
+for(const label of ['harvest','pond-watch','still-growing','surveyed','depleted'] as const){
+ test(`bench outing after the completed sketchbook · ${label}`,async({browser})=>{
+  const epoch=Date.now()-GARDEN_RULES.firstRadishMs-10_000;
+  let now=epoch,seq=0,state=createWorkshop(now);
+  function apply(command:Record<string,unknown>){
+   const result=applyWorkshop(state,{...command,id:'ready-allotment-'+ ++seq,expectedRevision:state.revision},now);
+   expect(result.ok,result.message).toBe(true);
+   state=result.state;
+  }
+  for(const resource of RESOURCE_IDS)apply({kind:'gather',resource});
+  apply({kind:'craft',recipe:'planter'});
+  now+=5000;
+  apply({kind:'claim'});
+  for(const station of SURVEY_IDS)apply({kind:'survey',station,choice:SURVEYS[station].answer});
+  apply({kind:'garden',gardenAction:{action:'plant',bed:1,crop:'radish'}});
+  const waiting=structuredClone(state);
   const ready=label==='harvest';
   const context=await browser.newContext({viewport:{width:320,height:650},hasTouch:true});
   try{
@@ -179,7 +179,7 @@ test('a completed sketchbook offers a ripe crop, an unfinished observation or an
     expect(errors,label).toEqual([]);
     mkdirSync(output,{recursive:true});
     await page.screenshot({path:output+'/phone-pond-return.png'});
-    continue;
+    return;
    }
    if(label==='depleted'){
     const walk=trip.getByRole('button',{name:'Walk to the woodland work desk',exact:true});
@@ -194,7 +194,7 @@ test('a completed sketchbook offers a ripe crop, an unfinished observation or an
     await expect(page.getByText('Wind at the bend · Borrowed brace',{exact:true})).toBeVisible();
     expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(before);
     expect(errors,label).toEqual([]);
-    continue;
+    return;
    }
    if(label==='surveyed'){
     const orchard=trip.getByRole('button',{name:'Walk to the low branch',exact:true});
@@ -209,7 +209,7 @@ test('a completed sketchbook offers a ripe crop, an unfinished observation or an
     expect(await currentOrchard()).toBeNull();
     expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(prior);
     expect(errors,label).toEqual([]);
-    continue;
+    return;
    }
    if(!ready){
     const river=trip.getByRole('button',{name:'Walk to the Riverwalk',exact:true});
@@ -222,7 +222,7 @@ test('a completed sketchbook offers a ripe crop, an unfinished observation or an
     expect(errors,label).toEqual([]);
     mkdirSync(output,{recursive:true});
     await page.screenshot({path:output+'/phone-riverwalk-return.png'});
-    continue;
+    return;
    }
    const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ih2:workshop:v2')!));
    const before=await read();
@@ -243,5 +243,5 @@ test('a completed sketchbook offers a ripe crop, an unfinished observation or an
   } finally{
    await context.close();
   }
- }
-});
+ });
+}

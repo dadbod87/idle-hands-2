@@ -849,7 +849,7 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
 
-test('A Collector pattern becomes visible specialist plate through the actual forge',async({browser,request},info)=>{
+test('A Collector pattern becomes visible specialist plate through the actual forge',async({browser,browserName,request},info)=>{
  test.setTimeout(85_000);
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
@@ -863,7 +863,9 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
  try{
   await Promise.all([owner,peer].map(async page=>{
    page.on('pageerror',error=>errors.push(error.message));
-   await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+   // Retain Chromium's background-tab fixture behavior. WebKit needs its real
+   // hidden state so this two-context walkthrough does not refetch while unloading.
+   if(browserName==='chromium')await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
    await page.goto(url);
   }));
   await own('Gasket').tap();

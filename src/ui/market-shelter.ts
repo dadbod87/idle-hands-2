@@ -1,3 +1,4 @@
+import {showMarketExhibition} from './market-exhibition.ts';
 import {MARKET_FAIR_MAKERS,marketFairOpen} from '../game/market-fair.ts';
 import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from '../game/market-shelter.ts';
 import type {TownClient} from './town-client.ts';
@@ -43,9 +44,14 @@ export function showMarketShelter(host:Host,town:TownClient){
    minutes!==null?'Makers’ Fair opens in '+(minutes===1?'less than a minute':minutes+' minutes')+'.':
    'Makers’ Fair · '+fair.makers+'/'+MARKET_FAIR_MAKERS+' makers. Every new ribbon brings the fair closer.';
   if(fairNotice.textContent!==message)fairNotice.textContent=message;
-  if(marketFairOpen(fair,now))return;
+  exhibits.hidden=!town.snapshot?.marketExhibition;
+  if(!exhibits.hidden)return;
   fairTimer=window.setTimeout(updateFair,1000);
  }
+ const exhibits=document.createElement('button');
+ exhibits.type='button';exhibits.className='destination';exhibits.textContent='Browse the fair exhibits';
+ exhibits.onclick=()=>showMarketExhibition({open:host.open,body:host.body,atMarket:host.atMarket,
+  back:()=>showMarketShelter(host,town)},town);
  const walkLabels:Record<MarketProof,string>={make:'Walk to the work bench',grow:'Walk to the allotment',study:'Walk to the next tree'};
  function render(focus=false){
   const snapshot=town.snapshot;
@@ -60,7 +66,7 @@ export function showMarketShelter(host:Host,town:TownClient){
   intro.textContent=earned?MAKERS_RIBBON.story:'Finish any two kinds of work to earn the '+MAKERS_RIBBON.name+'.';
   const header=document.createElement('div');header.className='market-makers-preview';
   header.append(art,summary,intro);
-  panel.replaceChildren(header,fairNotice);
+  panel.replaceChildren(header,fairNotice,exhibits);
   updateFair();
   if(earned){
    panel.append(button('Open the Journal',host.journal),status);

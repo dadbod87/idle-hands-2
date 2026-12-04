@@ -1,5 +1,6 @@
 import {ANNEX_ACTIONS,ANNEX_STOPS,emptyAnnex,surveyAnnexSchema,workSurveyAnnex,type SurveyAnnex} from '../src/game/survey-annex.ts';
-import {addMarketMaker,marketFairSchema,type MarketFair} from '../src/game/market-fair.ts';
+import {availableMarketExhibits,marketExhibitId,marketExhibitionSchema,type MarketExhibition} from '../src/game/market-exhibition.ts';
+import {addMarketMaker,marketFairOpen,marketFairSchema,type MarketFair} from '../src/game/market-fair.ts';
 import {MAKERS_RIBBON,MAKERS_RIBBON_AWARD,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs} from '../src/game/market-shelter.ts';
 import {catalogApronProgress} from '../src/game/catalog-apron.ts';
 import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
@@ -74,6 +75,7 @@ export type TownSnapshot = {
   valleyCourt?:ValleyCourtState;
   marketFair?:MarketFair;
   surveyAnnex?:SurveyAnnex;
+  marketExhibition?:MarketExhibition;
   homeGuestbook?:HomeGuestbook;
   glasshouse?:GlasshouseSnapshot;
   glasshousePlant?:GlasshousePlant;
@@ -295,6 +297,7 @@ export class TownStore {
     const valleyCourt=data.valley_court==null?null:valleyCourtStateSchema.parse(data.valley_court);
     const marketFair=marketFairSchema.parse(data.market_fair);
     const surveyAnnex=data.survey_annex==null?undefined:surveyAnnexSchema.parse(data.survey_annex);
+    const marketExhibition=data.market_exhibition==null?undefined:marketExhibitionSchema.parse(data.market_exhibition);
     const lessonRow=data.lesson;
     const lesson:MaintenanceLesson={startedAt:lessonRow?.started_at===null||!lessonRow?null:Number(lessonRow.started_at),readyAt:lessonRow?.ready_at===null||!lessonRow?null:Number(lessonRow.ready_at),completed:!!lessonRow?.completed,redeemed:!!lessonRow?.redeemed,route:lessonRow?.route??null,legacySatisfied:!!lessonRow?.legacy_satisfied};
     const stamps=data.stamps.map(row=>row.landmark_id);
@@ -309,7 +312,7 @@ export class TownStore {
     const collectorDial=dialLedger.safeParse(data.collector_dial);
     const outing=data.outing?outingSchema.parse(data.outing.state):createOuting();
     const mosswalkBoots=townMosswalkBoots(outing,player.worn_mosswalk_boots);
-    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(surveyAnnex?{surveyAnnex}:{}),...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
+    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(marketExhibition?{marketExhibition}:{}),...(surveyAnnex?{surveyAnnex}:{}),...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
     const client=await this.pool.connect();
@@ -499,6 +502,51 @@ export class TownStore {
               );
               state={...state,revision:state.revision+1,observedAt:now,lastMessage:worked.message};
               result={ok:true,message:worked.message,revision:state.revision};
+            }
+          }
+        }
+      }
+      else if(cmd.kind==='display-market-exhibit'){
+        const submitted=z.object({...base,kind:z.literal('display-market-exhibit'),
+          expectedPlayerId:idSchema,keepsake:marketExhibitId.nullable()}).strict().safeParse(raw);
+        if(!submitted.success||submitted.data.expectedPlayerId!==id)reject('The active resident changed or the exhibit request was invalid.');
+        else if(!near(position,'square',MARKET_SHELTER.id)||
+          !clearSegment('square',position.position,MARKET_SHELTER.point,worlds.square))
+          reject('Walk to the Market Shelter before changing an exhibit.');
+        else{
+          const {rows:[row]}=await client.query('select makers,started_at,ready_at from ih2.market_fair where id=1');
+          const fair=marketFairSchema.parse({makers:row.makers,
+            startedAt:row.started_at===null?null:Number(row.started_at),readyAt:row.ready_at===null?null:Number(row.ready_at)});
+          if(!marketFairOpen(fair,now))reject('The Makers’ Fair has to open before you can display anything.');
+          else{
+            const item=submitted.data.keepsake;
+            const {rows:[current]}=await client.query(
+              'select keepsake from ih2.market_exhibits where player_id=$1',[id],
+            );
+            if((current?.keepsake??null)===item)reject(item?'That keepsake is already on display.':'You do not have an exhibit on display.');
+            else{
+              if(item){
+                const {rows:[proof]}=await client.query(
+                  `select exists(select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2) as ribbon,
+                    p.progress->>'miteKeyClaim' is not null as key,
+                    p.progress->>'archiveClaim' is not null as chart,
+                    p.progress->>'collectorClaim' is not null as gauge
+                  from ih2.players u left join ih2.lower_pumpworks_outings p on p.player_id=u.id where u.id=$1`,
+                  [id,MAKERS_RIBBON_AWARD],
+                );
+                if(!availableMarketExhibits({...proof,sketches:state.sketches}).includes(item)){
+                  reject('Earn this keepsake before displaying it.');
+                }else await client.query(
+                  `insert into ih2.market_exhibits(player_id,keepsake,posted_at) values($1,$2,$3)
+                    on conflict(player_id) do update set keepsake=excluded.keepsake,posted_at=excluded.posted_at`,
+                  [id,item,now],
+                );
+              }else await client.query('delete from ih2.market_exhibits where player_id=$1',[id]);
+              if(!result.message){
+                const message=item?HOME_KEEPSAKES[item].name+' is on display.': 'Exhibit taken down. You keep your keepsake.';
+                state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+                result={ok:true,message,revision:state.revision,publicChanged:true};
+              }
             }
           }
         }

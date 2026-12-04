@@ -607,7 +607,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      else if(['display-home-keepsake','home-guestbook','glasshouse-display-plant','glasshouse-inkmint'].includes(String(roomWrite.kind)))
       invalidate(id,current.value.homePlotId);
     }
-    if(result.ok&&!result.replayed&&command&&typeof command==='object'&&(['contribute','claim-plot','upgrade-plot','edit-plot','housing-confirm','housing-finish','housing-arrange','redeem-lesson'].includes(String((command as {kind?:unknown}).kind))||((command as {kind?:unknown}).kind==='stamp-trail'&&result.snapshot.trail.pennantOwned)||(['garden','carpentry','commission','cafe-serve','glasshouse-confirm','claim-makers-ribbon'].includes(String((command as {kind?:unknown}).kind))&&result.publicChanged)))invalidate(id);
+    if(result.ok&&!result.replayed&&command&&typeof command==='object'&&(['contribute','claim-plot','upgrade-plot','edit-plot','housing-confirm','housing-finish','housing-arrange','redeem-lesson'].includes(String((command as {kind?:unknown}).kind))||((command as {kind?:unknown}).kind==='stamp-trail'&&result.snapshot.trail.pennantOwned)||(['garden','carpentry','commission','cafe-serve','glasshouse-confirm','claim-makers-ribbon','display-market-exhibit'].includes(String((command as {kind?:unknown}).kind))&&result.publicChanged)))invalidate(id);
     if(result.ok&&!result.replayed&&(roomWrite?.kind==='home-guestbook'||
        roomWrite?.kind==='display-home-keepsake'&&roomWrite.slot!==undefined))invalidateResident(id);
     const {favorPeerId,favorStockChanged,...reply}=result;

@@ -127,6 +127,33 @@ test('Distinct Market makers open one enduring fair and display private ribbons 
   assert.equal(reloaded.plots.find(p=>p.id===plot)?.workroomDisplay,'makers-ribbon');
   assert.equal(reloaded.plots.find(p=>p.id===plot)?.wallDisplay,undefined);
   assert.deepEqual(reloaded.marketFair,open);
+
+  const exhibit=(ownerId:string,revision:number,keepsake:string|null)=>({
+   kind:'display-market-exhibit',id:randomUUID(),expectedPlayerId:ownerId,expectedRevision:revision,keepsake,
+  });
+  await town.savePosition(owner,market);
+  await town.savePosition(guest,market);
+  const beforeFair=await town.snapshot(owner);
+  assert.equal(beforeFair.marketExhibition,undefined);
+  assert.match((await town.execute(owner,exhibit(owner,beforeFair.workshop.revision,'makers-ribbon'),market)).message,/has to open/);
+  now=open.readyAt;
+  assert.deepEqual((await town.snapshot(guest)).marketExhibition,{own:null,display:[]});
+  assert.equal((await town.execute(guest,exhibit(guest,visitor.workshop.revision,'collector-gauge'),market)).ok,false);
+  assert.equal((await town.execute(guest,exhibit(owner,visitor.workshop.revision,'makers-ribbon'),market)).ok,false);
+  assert.equal((await town.execute(owner,exhibit(owner,beforeFair.workshop.revision,'makers-ribbon'),afar)).ok,false);
+  const display=exhibit(owner,beforeFair.workshop.revision,'makers-ribbon');
+  const posted=await town.execute(owner,display,market);
+  assert.ok(posted.ok,posted.message);
+  assert.ok(posted.publicChanged);
+  assert.ok((await town.execute(owner,display,market)).replayed);
+  const visitorView=await new TownStore(pool,{now:()=>now}).snapshot(guest);
+  assert.deepEqual(visitorView.marketExhibition,{own:null,display:[{name:owner,keepsake:'makers-ribbon'}]});
+  assert.equal(visitorView.plots.find(p=>p.id===plot)?.workroomDisplay,'makers-ribbon');
+  assert.deepEqual(posted.snapshot.workshop.inventory,beforeFair.workshop.inventory);
+  const removed=await town.execute(owner,exhibit(owner,posted.revision,null),market);
+  assert.ok(removed.ok,removed.message);
+  assert.deepEqual((await town.snapshot(guest)).marketExhibition,{own:null,display:[]});
+  assert.ok(ownsMakersRibbon((await town.snapshot(owner)).quest.awarded));
  }finally{
   if(plot)await pool.query('delete from ih2.plots where id=$1',[plot]);
   await pool.query('delete from ih2.players where id=any($1)',[[owner,explorer,guest,thirdMaker,fourthMaker]]);

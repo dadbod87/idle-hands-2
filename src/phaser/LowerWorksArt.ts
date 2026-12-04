@@ -543,7 +543,7 @@ export class LowerWorksArt {
     this.recoveryPack.setVisible(visible);
     if(visible){
       const {x,y}=site.stop.point;
-      this.recoveryPack.setPosition(pixel(x),pixel(y)).setDepth(pixel(y)+.5);
+      this.recoveryPack.setPosition(pixel(x)+11,pixel(y)).setDepth(pixel(y)-.5);
     }
     const cue=this.cue.clear();
     const engaged=current?.enemy;

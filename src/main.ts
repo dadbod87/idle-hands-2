@@ -633,6 +633,7 @@ const depths=setupDepths({
   const reply=await town.sendDepths(input);
   if(reply.ok&&!reply.replayed){
    if(input.kind==='ring-collector-bell')music.cue('bell');
+   else if(input.kind==='recover-oatcake')music.cue('gather');
    else if(reply.stockChanged){
     music.cue('craft');
     if(reply.view.room===session.room&&reply.view.playerId===town.snapshot?.playerId&&!document.hidden&&scene.revealDepthsChest(input.kind))wakeRender();
@@ -1347,7 +1348,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
     new Date(ration.expiresAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+
     '. After that, collect it at the lamplit landing.');
    card.append(heading,detail,route);
-   body.insertBefore(card,body.querySelector('[data-journal-guidance]'));
+   body.firstElementChild?.after(card);
   }
   const crew=crewJournal(town,()=>walkToRiverGauge('upstream'),()=>previewFieldPrint('river-crew-card'));
   if(crew)body.insertBefore(crew,town.snapshot?.riverCrew?.own==='ready'?body.querySelector('[data-journal-guidance]'):null);

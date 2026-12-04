@@ -88,11 +88,13 @@ export function lowerPumpworksMap(
   const ordered=[...routeOrder[room],LOWER_RECOVERY_STOP].flatMap(id=>stops.filter(stop=>stop.id===id));
   for(const [index,stop] of ordered.entries()){
     const x=stop.point.x+.5,y=stop.point.y+.5;
+    const isRecovery=stop.id===LOWER_RECOVERY_STOP;
+    const routeNumber=isRecovery?'R':String(index+1);
     const mark=paint(map,'g',{transform:`translate(${x} ${y})`,'data-route-marker':stop.id});
     marks.set(stop.id,mark);
     paint(mark,'circle',{class:'depths-map-spotlight',cx:0,cy:0,r:2.2,fill:'none',stroke:'#fff0bc','stroke-width':.52});
-    paint(mark,'circle',{class:'depths-map-pin',cx:0,cy:0,r:1.5,fill:'#faf0cf',stroke:'#253831','stroke-width':.26});
-    paint(mark,'text',{x:0,y:.55,'text-anchor':'middle',fill:'#253831','font-size':1.76,'font-weight':'bold'},String(index+1));
+    paint(mark,'circle',{class:'depths-map-pin',cx:0,cy:0,r:1.5,fill:isRecovery?'#e8c68e':'#faf0cf',stroke:'#253831','stroke-width':.26});
+    paint(mark,'text',{x:0,y:.55,'text-anchor':'middle',fill:'#253831','font-size':1.76,'font-weight':'bold'},routeNumber);
     const entry=document.createElement('div');
     entry.className='depths-route-entry';
     const button=document.createElement('button');
@@ -103,7 +105,7 @@ export function lowerPumpworksMap(
     const number=document.createElement('span');
     number.className='depths-route-number';
     number.setAttribute('aria-hidden','true');
-    number.textContent=String(index+1);
+    number.textContent=routeNumber;
     const label=document.createElement('span');
     label.textContent=stop.name;
     const award=Object.values(LOWER_LOOT).find(loot=>loot.stop===stop.id);
@@ -150,7 +152,8 @@ export function lowerPumpworksMap(
     button.append(label);
     button.onclick=()=>walk(stop);
     entry.append(number,button,detail);
-    pins.append(entry);
+    if(isRecovery)pins.prepend(entry);
+    else pins.append(entry);
   }
   const x=feet.x+.5,y=feet.y+.5;
   paint(map,'path',{d:`M ${x},${y-1.65} L ${x+1.65},${y} ${x},${y+1.65} ${x-1.65},${y} Z`,

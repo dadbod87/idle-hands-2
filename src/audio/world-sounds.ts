@@ -1,6 +1,8 @@
 import {FIELD_CUES,renderFieldCue,type FieldCue} from './combat-cues.ts';
 
-export type WorldCue = 'door' | 'gather' | 'craft' | FieldCue;
+import {RIVER_CUES,renderRiverCue,type RiverCue} from './river-cues.ts';
+
+export type WorldCue = 'door' | 'gather' | 'craft' | FieldCue | RiverCue;
 
 export function fieldEquipCue(action:unknown):'equip'|undefined{
  if(typeof action!=='string')return;
@@ -100,6 +102,7 @@ export class WorldSounds {
       };
       for(const cue of ['door','gather','craft'] as const)add(cue,renderAccent(cue));
       for(const cue of FIELD_CUES)add(cue,renderFieldCue(cue,AUDIO_RATE));
+      for(const cue of RIVER_CUES)add(cue,renderRiverCue(cue,AUDIO_RATE));
       context.onstatechange = () => {
         if (this.context === context && context?.state !== 'running') this.disable();
       };

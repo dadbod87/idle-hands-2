@@ -1,3 +1,4 @@
+import type {RiverCue} from '../audio/river-cues.ts';
 import {applyRiverSurvey,readRiverSurvey,RIVER_SPOT_IDS,RIVER_SPOTS,RIVER_SURVEY_KEY,type RiverAction,type RiverSpot,type RiverSurvey} from '../game/river-survey.ts';
 import './river-survey.css';
 
@@ -41,7 +42,7 @@ export type SharedRiverPort={
  canMakeRunner:()=>boolean;
 };
 
-export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>void,walkBack:()=>void,remote?:SharedRiverPort):()=>void {
+export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>void,walkBack:()=>void,remote?:SharedRiverPort,cue?:(sound:RiverCue)=>void):()=>void {
  const surface=document.createElement('section');
  surface.className='river-survey';
  const title=document.createElement('h3');title.textContent='Borrow a rod';
@@ -148,7 +149,10 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
     if(recorded){
      const find=notebook.querySelector<HTMLElement>(`[data-river-find="${recorded}"]`);
      if(find)animate('record',find);
-    }else if(castConfirmed)animate('cast',bobber);
+    }else if(castConfirmed){
+     animate('cast',bobber);
+     cue?.('river-cast');
+    }
     if(receipt){
      if(receipt!==award)receipt.tabIndex=-1;
      receipt.focus({preventScroll:true});
@@ -215,7 +219,10 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
     const seconds=Math.max(0,Math.ceil((cast.readyAt-now())/1000));
     const dipped=sketch.dataset.river==='waiting'&&!seconds;
     sketch.dataset.river=seconds?'waiting':'ready';
-    if(dipped&&!busy)animate('dip',bobber);
+    if(dipped&&!busy){
+     animate('dip',bobber);
+     cue?.('river-dip');
+    }
     clock.textContent=seconds?'Check the float in '+seconds+' s.':'The float dipped. Your find can wait until you return.';
     reel.disabled=seconds>0||busy||!canWrite();
     if(seconds)timer=window.setTimeout(update,Math.min(1000,Math.max(1,cast.readyAt-now())));

@@ -769,3 +769,48 @@ test('optional rain shares effects volume, stays sheltered, and needs a gesture 
     await context.close();
   }
 });
+
+test('Riverwalk cues follow the confirmed cast and dip once, respecting Effects volume',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
+ try{
+  const page=await context.newPage();
+  await instrument(page);
+  await page.addInitScript(()=>{
+   if(!localStorage.getItem('ih2:pilot-position:v1'))
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:70,y:17}}));
+  });
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  const close=button('Close panel');
+  await ready(page);
+  await button('Sound settings').tap();
+  expect(await evidence(page)).toMatchObject({contexts:0,effects:[]});
+  await button('Turn on effects').tap();
+  await expect(button('Turn off effects')).toBeVisible();
+  await close.tap();
+  await button('Inspect Riverwalk').tap();
+  await button('Cast at Reed bank').tap();
+  const clock=page.locator('.river-survey-clock');
+  await expect(clock).toContainText('Check the float');
+  expect(await evidence(page)).toMatchObject({contexts:1,effects:[5733],workers:0});
+  await expect(button('Reel in and record')).toBeEnabled({timeout:17_000});
+  await expect.poll(async()=>(await evidence(page)).effects).toEqual([5733,4190]);
+  await page.screenshot({path:info.outputPath('phone-river-dip.png')});
+  await close.tap();
+  await button('Inspect Riverwalk').tap();
+  await expect(button('Reel in and record')).toBeEnabled();
+  expect(await evidence(page)).toMatchObject({contexts:1,effects:[5733,4190],workers:0});
+  await button('Reel in and record').tap();
+  await expect(page.locator('[data-river-find=reeds]')).toBeVisible();
+  await close.tap();
+  await button('Sound settings').tap();
+  const volume=page.getByLabel('Effects volume');
+  await volume.focus();
+  await page.keyboard.press('Home');
+  await expect(volume).toHaveValue('0');
+  await close.tap();
+  await button('Inspect Riverwalk').tap();
+  await button('Cast at Bridge shadow').tap();
+  await expect(clock).toContainText('Check the float');
+  expect(await evidence(page)).toMatchObject({contexts:1,effects:[5733,4190],workers:0});
+ }finally{await context.close();}
+});

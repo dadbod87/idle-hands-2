@@ -2567,7 +2567,7 @@ function activate(stop: Stop) {
      cleanupRiverSurvey=showRiverSurvey(body,action=>{
       if(!town){if(action.kind==='cast')save();refreshRiverCast();}
       else wakeRender();
-     },walkBack,riverPort);
+     },walkBack,riverPort,music.cue);
      return;
     }
     body.append(paragraph(stop.text));

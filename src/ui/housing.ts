@@ -5,6 +5,7 @@ import{PROPS,type PropId}from'../game/live-workshop.ts';
 import{addressForPlot}from'../game/neighborhood.ts';
 import type{TownClient,TownCommand}from'./town-client.ts';
 import{duration}from'./workshop.ts';
+import{homeRecords}from'./home-records.ts';
 import{housingPlanPreview}from'./housing-plan-preview.ts';
 type YardSelection={mode:'move'|'replace';plotId:string;slot:YardSlot;prop:PropId;revision:number};
 export type HousingViewState={target:string;review:boolean;yard:boolean;browse:boolean;yardSelection?:YardSelection};
@@ -135,7 +136,14 @@ export function housingPanel(body:HTMLElement,client:TownClient,view:HousingView
    body.append(row);
   }
  }
- const others=s.plots.filter(p=>p.ownerId!==s.playerId);if(others.length){const records=document.createElement('details');records.dataset.registryRecords='';const summary=document.createElement('summary');summary.textContent='Other home records · '+others.length;records.append(summary);for(const plot of others){const row=document.createElement('section');row.className='town-plot';row.append(p(addressForPlot(plot.id).label+' · '+plot.ownerName),button('Visit '+plot.ownerName,()=>enter(plot.id)));records.append(row);}body.append(records);}
+ const directory=homeRecords(client,s.playerId,enter);
+ if(directory){
+  const afterBuild=body.querySelector('[data-housing-finish]')?.nextSibling;
+  const following=afterBuild??current.nextSibling;
+  body.insertBefore(directory.shortcuts,following);
+  body.insertBefore(directory.status,following);
+  body.append(directory.records);
+ }
  body.append(p('Homes and creative work persist. Weekly competition does not take your property. The committee has approved having roots.'));
  body.append(button('Refresh housing information',()=>void client.load().then(repaint)));return()=>{for(const tick of ticks)tick();};
 }

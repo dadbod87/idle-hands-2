@@ -105,3 +105,80 @@ test('housing construction is legible in the street and Places without granting 
   }finally{await context.close();}
  }
 });
+
+test('saved home visits search 25 addresses and still use the real street and door',async({browser},info)=>{
+ test.setTimeout(150_000);
+ const phone=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [visitor,neighbor]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const commands:string[]=[],errors:string[]=[];
+ visitor.on('request',request=>{if(request.url().endsWith('/api/town/command'))commands.push(request.postDataJSON().kind);});
+ for(const page of [visitor,neighbor])page.on('pageerror',error=>errors.push(error.message));
+ const saved=(page:Page)=>page.getByRole('region',{name:'Saved homes',exact:true});
+ const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+ const records=(page:Page)=>page.locator('[data-registry-records]');
+ try{
+  await ready(visitor,'Visitor');
+  await at(visitor,'plot',true);
+  const first=await town(visitor);
+  expect(first.plots).toHaveLength(25);
+  await records(visitor).locator('summary').tap();
+  const search=visitor.getByRole('searchbox',{name:'Find a home'});
+  await search.fill('no such street');
+  await expect(records(visitor).getByRole('status')).toHaveText('No homes match.');
+  await search.fill('lane clover');
+  await expect(records(visitor).getByRole('status')).toHaveText('1 home found.');
+  await expect(records(visitor).locator('.housing-record-row:visible')).toHaveCount(1);
+  const lane=button(visitor,'Save Lane · test neighbor’s home');
+  await lane.tap();
+  await expect(lane).toHaveAttribute('aria-pressed','true');
+  await expect(saved(visitor).getByRole('button',{name:'Visit Lane · test neighbor'})).toBeVisible();
+  expect(commands).toEqual([]);
+  await saved(visitor).scrollIntoViewIfNeeded();
+  await visitor.screenshot({path:info.outputPath('phone-saved-home-visit.png')});
+  await visitor.reload();
+  await at(visitor,'plot',true);
+  await expect(saved(visitor)).toBeVisible();
+  await button(visitor,'Remove Lane · test neighbor’s home from saved homes').tap();
+  await expect(saved(visitor)).toBeHidden();
+  await expect(records(visitor).locator('summary')).toBeFocused();
+  await records(visitor).locator('summary').tap();
+  await search.fill('lane clover');
+  await lane.tap();
+
+  await ready(neighbor,'Avery · test neighbor');
+  await at(neighbor,'plot');
+  await expect(saved(neighbor)).toBeHidden();
+  await records(neighbor).locator('summary').focus();
+  await neighbor.keyboard.press('Enter');
+  const desktopSearch=neighbor.getByRole('searchbox',{name:'Find a home'});
+  await desktopSearch.fill('lane clover');
+  await desktopSearch.press('Enter');
+  await expect(button(neighbor,'Visit Lane · test neighbor')).toBeFocused();
+  await desktopSearch.scrollIntoViewIfNeeded();
+  await neighbor.screenshot({path:info.outputPath('desktop-find-neighbor-home.png')});
+
+  await saved(visitor).getByRole('button',{name:'Visit Lane · test neighbor'}).tap();
+  await room(visitor,'home');
+  expect((await town(visitor)).position).toMatchObject({homePlotId:'25',districtId:'2'});
+  const after=(await town(visitor)).workshop;
+  for(const key of ['inventory','owned','bridgeKits','placements','job','stats'])
+   expect(after[key],key).toEqual(first.workshop[key]);
+  expect(commands).toEqual(['enter-neighborhood','enter-home']);
+
+  await button(neighbor,'Walk to your home').click();
+  await room(neighbor,'home');
+  expect((await town(neighbor)).position.homePlotId).toBe('1');
+  await button(neighbor,'Bag').click();
+  await button(neighbor,'Inspect or arrange a house').click();
+  await neighbor.locator('[data-home-secondary] summary').click();
+  await button(neighbor,'Home plans & yard').click();
+  await records(neighbor).locator('summary').click();
+  await desktopSearch.fill('lane clover');
+  await button(neighbor,'Visit Lane · test neighbor').click();
+  await expect.poll(async()=>(await town(neighbor)).position.homePlotId,{timeout:40000}).toBe('25');
+  await room(neighbor,'home');
+  expect((await town(neighbor)).plot.id).toBe('1');
+  expect(errors).toEqual([]);
+ }finally{await phone.close();await desktop.close();}
+});

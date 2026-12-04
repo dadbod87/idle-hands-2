@@ -172,3 +172,23 @@
 #panel-body .home-paper-duck button,
 #panel-body .home-paper-duck p:last-child{grid-column:1/-1}
 #panel-body .home-paper-duck button{min-height:44px}
+
+
+.housing-saved-homes {
+  border:1px solid #a09576;
+  background:#ece4c9;
+  border-radius:8px;
+  padding:.6rem;
+}
+.housing-saved-homes h3 { margin:0 0 .35rem; }
+.housing-saved-homes .housing-record-actions + .housing-record-actions { margin-top:6px; }
+.housing-record-actions { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px; }
+.housing-record-actions button { min-height:44px; min-width:44px; overflow-wrap:anywhere; }
+.housing-record-actions button[aria-pressed='true'] { background:#dce8ce; }
+.housing-record-search { display:grid;gap:4px;margin:.6rem 0 .3rem; }
+.housing-record-search input { box-sizing:border-box;width:100%;min-height:44px;font:inherit; }
+.housing-record-status:empty { display:none; }
+.housing-record-row[hidden] { display:none; }
+@media (max-width:350px) {
+  body:has(.shell.large-text) .housing-record-row .housing-record-actions { grid-template-columns:1fr; }
+}

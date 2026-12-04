@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import {database,migrate} from '../server/db.ts';
 import {TownStore} from '../server/live-store.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
-import {LANDING_BENCH} from '../src/game/lower-pumpworks-room.ts';
+import {LANDING_BENCH,LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
 import {ANNEX_STOPS,emptyAnnex,workSurveyAnnex,type AnnexAction} from '../src/game/survey-annex.ts';
 import {canStand,routeTo} from '../src/game/world.ts';
 import {isDisposableNative,verifyDisposableNative} from './helpers/native-sql-scope.ts';
@@ -19,11 +19,11 @@ if(url){
 }
 
 test('The Stores spur has a walkable round trip to each Annex station',()=>{
- const room='pumpworks-depths';
+ const room='pumpworks-depths',geometry=LOWER_WORLDS[room];
  for(const stop of Object.values(ANNEX_STOPS)){
-  assert.ok(canStand(room,stop.point));
-  assert.ok(routeTo(room,LANDING_BENCH.point,stop.point).length>0);
-  assert.ok(routeTo(room,stop.point,LANDING_BENCH.point).length>0);
+  assert.ok(canStand(room,stop.point,geometry));
+  assert.ok(routeTo(room,LANDING_BENCH.point,stop.point,geometry).length>0);
+  assert.ok(routeTo(room,stop.point,LANDING_BENCH.point,geometry).length>0);
  }
  assert.match(workSurveyAnnex(emptyAnnex,'intake',false).message,/Chart/);
  assert.match(workSurveyAnnex(emptyAnnex,'permit',true).message,/first/);

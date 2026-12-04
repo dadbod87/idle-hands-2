@@ -109,6 +109,8 @@ const query = `select /* coherent-town-snapshot */
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$7)
          when 'briar-print' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$6)
+         when 'river-crew-card' then exists(
+           select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$8)
          when 'mossward-plaque' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$9)
          when 'notice-hanging' then exists(

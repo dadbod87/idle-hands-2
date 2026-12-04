@@ -5,6 +5,11 @@
   "provenance": "licenses/asset-provenance.json",
   "assets": [
     {
+      "id": "river-crew-card",
+      "path": "art/river/river-crew-card.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "mossward-plaque",
       "path": "art/briar/mind-the-sweep.svg",
       "kind": "original-svg"

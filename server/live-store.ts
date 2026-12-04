@@ -3,7 +3,7 @@ import {KILN_SCREEN_ID,KILN_SCREEN_UNLOCK} from '../src/game/kiln-screen.ts';
 import {ciderBatchSchema,type CiderBatch} from '../src/game/cider-court-batch.ts';
 import {writeCiderBatch} from './cider-court-batch.ts';
 import {applyCrewReading} from './river-crew.ts';
-import {CREW_SIDES,canReadCrewGauge,riverCrewSchema,type RiverCrew} from '../src/game/river-crew.ts';
+import {CREW_CARD,CREW_SIDES,RIVER_CREW_AWARD,canReadCrewGauge,riverCrewSchema,type RiverCrew} from '../src/game/river-crew.ts';
 import {ALDER_ACTIONS,ALDER_RACK,alderJoinerySchema,emptyAlder,workAlder,type AlderJoinery} from '../src/game/alder-joinery.ts';
 import {ANNEX_ACTIONS,ANNEX_STOPS,emptyAnnex,surveyAnnexSchema,workSurveyAnnex,type SurveyAnnex} from '../src/game/survey-annex.ts';
 import {availableMarketExhibits,marketExhibitId,marketExhibitionSchema,type MarketExhibition} from '../src/game/market-exhibition.ts';
@@ -1032,6 +1032,9 @@ export class TownStore {
             else if(action.keepsake==='briar-print'&&!(await client.query(
               'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,BRIAR_PRINT_AWARD],
             )).rowCount)reject('Pull the pressed-leaf print after a Briar Hollow win.');
+            else if(action.keepsake==='river-crew-card'&&!(await client.query(
+              'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,RIVER_CREW_AWARD],
+            )).rowCount)reject('Stamp your Riverwalk crew card at a gauge first.');
             else if(action.keepsake==='mossward-plaque'&&!(await client.query(
               'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,MOSSWARD_WIN_AWARD],
             )).rowCount)reject('Pass the Mossward drill before displaying its plaque.');
@@ -1052,7 +1055,7 @@ export class TownStore {
             else if(action.keepsake==='collector-dial'&&!(await ownsCollectorDial(client,id)))
               reject('Earn the Blue Enamel Dial in a Collector rematch or recover it at the salvage tray first.');
             else if(action.keepsake===current)
-              reject(action.keepsake==='mossward-plaque'?'Mind the Sweep is already displayed.':action.keepsake==='filter-mite-key'?'The Spare Key is already displayed.':action.keepsake==='briar-print'?'The pressed-leaf print is already displayed.':action.keepsake==='pond-print'?'The Pond Watch print is already displayed.':action.keepsake==='notice-hanging'?'The wall hanging is already displayed.':action.keepsake==='cider-print'?'The First Pressing print is already displayed.':action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='collector-dial'?'The Blue Enamel Dial is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
+              reject(action.keepsake==='river-crew-card'?CREW_CARD.name+' is already displayed.':action.keepsake==='mossward-plaque'?'Mind the Sweep is already displayed.':action.keepsake==='filter-mite-key'?'The Spare Key is already displayed.':action.keepsake==='briar-print'?'The pressed-leaf print is already displayed.':action.keepsake==='pond-print'?'The Pond Watch print is already displayed.':action.keepsake==='notice-hanging'?'The wall hanging is already displayed.':action.keepsake==='cider-print'?'The First Pressing print is already displayed.':action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='collector-dial'?'The Blue Enamel Dial is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
             else {
               const other=workroom?ownPlot.keepsake:ownPlot.workroom_keepsake;
               const moved=action.keepsake!==null&&action.keepsake===other;
@@ -1061,9 +1064,9 @@ export class TownStore {
               await client.query('update ih2.plots set keepsake=$2,workroom_keepsake=$3 where owner_id=$1',[id,entry,second]);
               state.revision++;
               state.observedAt=now;
-              state.lastMessage=action.keepsake==='mossward-plaque'?'Mind the Sweep displayed for visitors.':action.keepsake==='drainage-permit'?'Drainage permit displayed for visitors.':action.keepsake==='makers-ribbon'?'Makers’ ribbon displayed for visitors.':action.keepsake==='filter-mite-key'?'Spare Key displayed for visitors.':action.keepsake==='briar-print'?'Officially Outdoors is on display.':action.keepsake==='pond-print'?'Pond Watch print displayed for visitors.':action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='collector-dial'?'Blue Enamel Dial displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
+              state.lastMessage=action.keepsake==='river-crew-card'?'Crew card displayed for visitors.':action.keepsake==='mossward-plaque'?'Mind the Sweep displayed for visitors.':action.keepsake==='drainage-permit'?'Drainage permit displayed for visitors.':action.keepsake==='makers-ribbon'?'Makers’ ribbon displayed for visitors.':action.keepsake==='filter-mite-key'?'Spare Key displayed for visitors.':action.keepsake==='briar-print'?'Officially Outdoors is on display.':action.keepsake==='pond-print'?'Pond Watch print displayed for visitors.':action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='collector-dial'?'Blue Enamel Dial displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
                 action.keepsake?'Certificate displayed for visitors.':
-                current==='mossward-plaque'?'Plaque taken down. It stays in your Journal.':current==='drainage-permit'?'Permit taken down. It stays in your Journal.':current==='makers-ribbon'?'Ribbon taken down. It stays in your Journal.':current==='filter-mite-key'?'Spare Key taken down. It stays in Journal.':current==='briar-print'?'Print taken down. It stays in your Journal.':
+                current==='river-crew-card'?'Crew card taken down. It stays in your Journal.':current==='mossward-plaque'?'Plaque taken down. It stays in your Journal.':current==='drainage-permit'?'Permit taken down. It stays in your Journal.':current==='makers-ribbon'?'Ribbon taken down. It stays in your Journal.':current==='filter-mite-key'?'Spare Key taken down. It stays in Journal.':current==='briar-print'?'Print taken down. It stays in your Journal.':
                 current==='pond-print'?'Pond Watch print taken down. It stays in your Journal.':current==='notice-hanging'?'Wall hanging taken down. You still own it.':current==='cider-print'?'Print taken down. It stays in your Journal.':current==='collector-gauge'?'Gauge taken down. It stays in your Journal.':current==='archive-chart'?'Chart taken down. It stays in your Journal.':current==='collector-dial'?'Dial taken down. It stays in your Journal.':current==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
               if(moved&&action.keepsake)state.lastMessage=HOME_KEEPSAKES[action.keepsake].name+
                 ' moved to the '+(workroom?'workroom':'entry')+' display.';

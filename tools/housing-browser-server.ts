@@ -379,6 +379,10 @@ for(const actor of [
  await app.store.savePosition(actor.id,{room:'square',position:RIVER_GAUGES[actor.side].point});
  await pool.query('update ih2.players set river_survey=$2 where id=$1',[actor.id,{version:1,recorded:['reeds'],cast:null}]);
 }
+// The crew test earns the award in real time before taking it to this pre-existing fictional home.
+const crewHost=(await app.store.snapshot(upstreamCrew.id)).workshop;
+await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2)',
+ [upstreamCrew.id,crewHost.placements]);
 // Separate fixture-only time control; never part of accepted game/API. All data is synthetic.
 const control=createServer((req,res)=>{
  const shifts={'/advance-six-hours':6*3600_000,'/advance-field-dressing':FIELD_DRESSING_TIME} as const;

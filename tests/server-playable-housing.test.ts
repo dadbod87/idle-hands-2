@@ -1,3 +1,4 @@
+import {CREW_CARD,RIVER_CREW_AWARD} from '../src/game/river-crew.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD,MOSSWARD_WIN_AWARD} from '../src/game/briar-print.ts';
 import {BOOT_RACK_ID,BOOT_RACK_RECIPE} from '../src/game/bench-furnishings.ts';
@@ -202,6 +203,32 @@ test('playable housing current inventory and durable construction',{skip:!url},a
   assert.ok((await act('aster',{...plaque,keepsake:null},inside)).ok);
   assert.equal((await restarted.snapshot('bea')).plots.find(plot=>plot.id===home.id)?.wallDisplay,undefined);
   assert.ok((await restarted.snapshot('aster')).quest.awarded.includes(MOSSWARD_WIN_AWARD));
+ });
+ await t.test('a stamped Riverwalk card is visible only after its owner chooses a home frame',async()=>{
+  await confirm('aster','garden-studio-2');
+  const home=(await finish()).snapshot.plot!;
+  const inside:TownPosition={room:'home-expanded',homePlotId:home.id,position:{x:9,y:11}};
+  const display={kind:'display-home-keepsake',plotId:home.id,keepsake:CREW_CARD.id,slot:'entry'};
+  await store.savePosition('aster',inside);
+  assert.match((await act('aster',display,inside)).message,/Stamp your Riverwalk crew card/);
+  // The separate crew suite earns both stamps through paired gauge commands.
+  await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',
+   ['aster',RIVER_CREW_AWARD]);
+  assert.equal((await act('bea',display,inside)).ok,false);
+  assert.ok((await act('aster',display,inside)).ok);
+  const other=()=>store.snapshot('bea').then(s=>s.plots.find(p=>p.id===home.id));
+  assert.equal((await other())?.wallDisplay,undefined);
+  await store.savePosition('bea',inside);
+  assert.equal((await other())?.wallDisplay,CREW_CARD.id);
+  assert.ok((await act('aster',{...display,slot:'workroom'},inside)).ok);
+  const restarted=new TownStore(pool,{now:()=>now});
+  const visit=await restarted.snapshot('bea');
+  assert.equal(visit.plots.find(p=>p.id===home.id)?.wallDisplay,undefined);
+  assert.equal(visit.plots.find(p=>p.id===home.id)?.workroomDisplay,CREW_CARD.id);
+  assert.ok(!visit.quest.awarded.includes(RIVER_CREW_AWARD));
+  assert.ok((await act('aster',{...display,slot:'workroom',keepsake:null},inside)).ok);
+  assert.equal((await other())?.workroomDisplay,undefined);
+  assert.ok((await restarted.snapshot('aster')).quest.awarded.includes(RIVER_CREW_AWARD));
  });
  await t.test('the Filter mite key only becomes public after its owner confirms a home display',async()=>{
   await confirm('aster','garden-studio-2');

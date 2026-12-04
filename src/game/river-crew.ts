@@ -13,9 +13,13 @@ export const RIVER_GAUGES={
   text:'Take the second reading when someone signals from the upstream gauge.'},
 } as const satisfies Record<CrewSide,Stop>;
 export const CREW_CARD={
+ id:'river-crew-card',
  name:'Two banks, one clipboard',art:'/art/river/river-crew-card.svg',
+ alt:'River survey clipboard with two flagged gauges and a brass seal',
  story:'Both gauges agree. The clipboard is taking the credit.',
 } as const;
+
+export const ownsRiverCrewCard=(awards:unknown)=>Array.isArray(awards)&&awards.includes(RIVER_CREW_AWARD);
 
 export const riverCrewSchema=z.object({
  own:z.enum(['unrecorded','ready','earned']),

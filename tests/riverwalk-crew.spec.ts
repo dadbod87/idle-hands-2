@@ -1,9 +1,11 @@
 import {expect,test,type Page} from '@playwright/test';
 import {CREW_CARD,RIVER_CREW_AWARD} from '../src/game/river-crew.ts';
+import {addressForPlot,HOME_SITE_PREFIX} from '../src/game/neighborhood.ts';
+import {revealPlace} from './helpers/places.ts';
 import type {TownSnapshot} from '../src/ui/town-client.ts';
 const view=(p:Page)=>p.evaluate(()=>(window as Window&{__pilot?:{town:()=>TownSnapshot}}).__pilot?.town());
 test('Two residents raise opposite gauges and collect separate crew cards',async({browser,browserName},info)=>{
- test.setTimeout(75_000);
+ test.setTimeout(100_000);
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true,reducedMotion:'reduce'});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const [upper,lower]=await Promise.all([desktop.newPage(),phone.newPage()]);
@@ -45,5 +47,38 @@ test('Two residents raise opposite gauges and collect separate crew cards',async
   expect((await view(upper))?.quest.awarded).toContain(RIVER_CREW_AWARD);
   expect((await view(lower))?.quest.awarded).toContain(RIVER_CREW_AWARD);
   await lower.screenshot({path:info.outputPath('phone-riverwalk-crew-card.png')});
+  for(const page of [upper,lower])await act(page,'Close panel').click();
+  const plot=(await view(upper))!.plot!;
+  const address=addressForPlot(plot.id);
+  const visit=async(page:Page)=>{
+   await act(page,'Places').click();
+   await (await revealPlace(page,'[data-destination=residential-gate]')).click();
+   await expect(page.locator('#location')).toHaveAttribute('data-room','neighborhood',{timeout:30_000});
+   if((await view(page))?.position.districtId!==address.block){
+    await act(page,'Places').click();
+    await (await revealPlace(page,'[data-destination=neighborhood-directory]')).click();
+    await act(page,'Inspect Neighborhood directory').click();
+    await page.locator('[data-neighborhood-enter="'+address.block+'"]').click();
+   }
+   await expect.poll(async()=>(await view(page))?.position.districtId).toBe(address.block);
+   await act(page,'Places').click();
+   await (await revealPlace(page,'[data-destination="'+HOME_SITE_PREFIX+address.slot+'"]')).click();
+   await expect(page.locator('#location')).toHaveAttribute('data-room','home-expanded',{timeout:30_000});
+   await expect.poll(async()=>(await view(page))?.position.homePlotId).toBe(plot.id);
+  };
+  await Promise.all([visit(upper),visit(lower)]);
+  const frame=()=>lower.evaluate(()=>(window as any).__pilot.metrics().visual.home.keepsakeTexture);
+  await act(upper,'Journal').click();
+  await act(upper,'Preview crew card').click();
+  await expect(upper.getByText(CREW_CARD.name+' · private preview.',{exact:true})).toBeFocused();
+  expect(await frame()).toBeNull();
+  await upper.screenshot({path:info.outputPath('desktop-crew-card-preview.png')});
+  await act(upper,'Display for visitors').click();
+  await expect.poll(frame).toBe('home-river-crew-card');
+  await lower.screenshot({path:info.outputPath('phone-crew-card-visitor.png')});
+  await act(upper,'Take down frame').click();
+  await expect.poll(frame).toBeNull();
+  await upper.reload();
+  await expect.poll(async()=>(await view(upper))?.quest.awarded).toContain(RIVER_CREW_AWARD);
  }finally{await Promise.all([desktop.close(),phone.close()]);}
 });

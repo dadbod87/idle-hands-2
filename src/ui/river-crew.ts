@@ -20,11 +20,11 @@ function crewCard(){
  card.append(art,label,p(CREW_CARD.story));
  return card;
 }
-export function crewJournal(town:TownClient,walk:()=>void){
+export function crewJournal(town:TownClient,walk:()=>void,preview:()=>void){
  const own=town.snapshot?.riverCrew?.own;
  if(!own||own==='unrecorded')return null;
  const box=document.createElement('section');box.className='journal-ready-return river-crew-panel';
- if(own==='earned')box.append(crewCard());
+ if(own==='earned')box.append(crewCard(),action('Preview crew card',preview));
  else{
   const heading=document.createElement('h3');heading.textContent='Riverwalk crew card ready';
   box.append(heading,action('Walk to the Riverwalk gauge',walk));

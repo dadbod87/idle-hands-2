@@ -3,7 +3,7 @@ import {tradePracticeLabel} from './game/trade-practice.ts';
 import {CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase,ciderJournalStatus} from './game/cider-court-batch.ts';
 import {showCiderBatch,showCiderJournal} from './ui/cider-court-batch.ts';
 import {browserCafePublic} from './game/cafe-public.ts';
-import {CREW_SIDES,RIVER_GAUGES,type CrewSide} from './game/river-crew.ts';
+import {CREW_SIDES,RIVER_GAUGES,ownsRiverCrewCard,type CrewSide} from './game/river-crew.ts';
 import {crewJournal,showRiverCrew} from './ui/river-crew.ts';
 import {ALDER_RACK,readyAlderTitle} from './game/alder-joinery.ts';
 import {makeAlderCard,showAlderJoinery,showBirdBoxPlacement} from './ui/alder-joinery.ts';
@@ -864,10 +864,11 @@ function previewPondPrint(){
  if(!town){workshop.showJournal('pond');return;}
  previewFieldPrint('pond-print');
 }
-function previewFieldPrint(id:'pond-print'|'briar-print'|'mossward-plaque'){
+function previewFieldPrint(id:'pond-print'|'briar-print'|'mossward-plaque'|'river-crew-card'){
  const snapshot=town?.snapshot,plot=snapshot?.plot;
  const earned=id==='pond-print'?completePondWatch(snapshot?.pondWatch):
-  id==='mossward-plaque'?wonMosswardDrill(snapshot?.quest.awarded):ownsBriarPrint(snapshot?.quest.awarded);
+  id==='mossward-plaque'?wonMosswardDrill(snapshot?.quest.awarded):
+  id==='river-crew-card'?ownsRiverCrewCard(snapshot?.quest.awarded):ownsBriarPrint(snapshot?.quest.awarded);
  if(!snapshot||!earned)return;
  if(plot&&plot.ownerId===snapshot.playerId&&session.room.startsWith('home')&&homePlotId===plot.id){
   townUI?.previewOwnKeepsake(id);return;
@@ -1321,7 +1322,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
    else goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
   });
   if(annex)body.append(annex);
-  const crew=crewJournal(town,()=>walkToRiverGauge('upstream'));
+  const crew=crewJournal(town,()=>walkToRiverGauge('upstream'),()=>previewFieldPrint('river-crew-card'));
   if(crew)body.insertBefore(crew,town.snapshot?.riverCrew?.own==='ready'?body.querySelector('[data-journal-guidance]'):null);
   const alder=makeAlderCard(town,walkToAlderRack,arrangeAlderBirdBox);
   if(alder){

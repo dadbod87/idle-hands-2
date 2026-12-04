@@ -2445,12 +2445,12 @@
     {
       "id": "neighborhood-ground",
       "path": "public/art/neighborhood/neighborhood-ground.svg",
-      "sha256": "1c29e51c384ea0bac592170c92d9eba32e48a04b72ac80a31f322060ddf45159",
+      "sha256": "715e6a05f51058c9d6b7061f7af655fe4c6761b482898a18474b29c5368d1d56",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-neighborhood-art.ts",
       "date": "2026-11-12",
-      "modifications": "Original registry, roads, bounded site fence/foundation. No imported media; original home silhouettes retained."
+      "modifications": "Original street network, worn setts and brick, gravel, dirt tracks and street-specific verge planting."
     },
     {
       "id": "residential-brick-expanded",

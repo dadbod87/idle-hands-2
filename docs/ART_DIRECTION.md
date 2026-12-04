@@ -193,3 +193,7 @@ The empty lot retains its fenced Future Home sign. On first-home construction, f
 ## December 3 — furnished room light
 
 The original Bright idea shade anchors a warm pool on the furniture’s actual floor coordinates. Use the cosmetic day/night strength. Keep outlines readable and the pool local. The light follows the saved move, disappears when packed or when leaving the room, and never changes the art bytes or lighting across the HUD.
+
+### Residential street surfaces
+
+Clover Court uses worn setts, Copper Row uses warm brick, Birch Bend uses light gravel and Larkspur Lane uses a dirt track. A common road edge joins each street to the center lane. The material fades at crossings and curves gently into the existing home approaches. Small verge plants mark the street character without taking an owned yard slot. The ground illustration derives from the existing address grid. Plot numbers, safe walkways and entry points use their established coordinates.

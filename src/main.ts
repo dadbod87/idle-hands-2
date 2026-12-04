@@ -1278,6 +1278,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   const bench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
   return Math.hypot(session.position.x-bench.point.x,session.position.y-bench.point.y)<=1.4;
  },
+ directReturn:()=>session.room==='square'||session.room==='garden'||session.room==='workshop',
  label:()=>isLowerRoom(session.room)?'Open the route card':'Walk to the work bench',
  walk:()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('workshop','bench'),
 }:undefined,paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?{open:openSupplyFavorPanel,waiting:waitingSupplyFavor()}:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{

@@ -1,3 +1,7 @@
+## December 4 · Combined neighborhood and combat review
+
+Use [the integrated playability handoff](handoffs/2026-12-04-integrated-playability.md) on `review/dec04-integrated-playability`. It connects optional first-morning setup, the shared cider batch, a craftable dungeon furnishing, and a private wide-sweep practice drill. Check the dated evidence for exact gate results. Preserve the standing PR order and keep the saved previews and databases stopped.
+
 ## December 4 · Breeze staff, workbench outings and dungeon routes
 
 Use [the route and spell handoff](handoffs/2026-12-04-breeze-and-routes.md) with `feat/dec04-dungeon-route-pins` for the candidate after the crew and neighborhood checkpoint. Local synthetic verification only. Keep the saved previews and databases stopped.

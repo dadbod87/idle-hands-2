@@ -1,3 +1,9 @@
+# December 4 — another morning in town
+
+Go straight from setting up a character to the optional first morning. Pick a destination from the town map, join a Riverwalk reading with a neighbor, or share a cider batch after restoring the valley canopy. Speak at the café or mute an individual speaker from your nearby chat.
+
+Learn a Patchwork Screen pattern from the Silt kiln chest. Use the familiar workbench and place it at home for visitors to see. Try the Mossward's wide sweep after your first Bailiff victory, or prepare Bind at the Dry bench to interrupt an ordinary Pumpworks enemy. Both are optional.
+
 # December 3 — a staff for holding position
 
 Finish Wren’s Mossbank survey to learn the Stormglass Caster. It uses two Mana to soften a Lower Pumpworks pressure burst. The circle stays with you as you move. The regular Breeze staff keeps its wider reach and more forgiving Ward.

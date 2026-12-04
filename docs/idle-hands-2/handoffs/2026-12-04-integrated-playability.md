@@ -1,0 +1,22 @@
+# December 4 · Integrated neighborhood play
+
+Review branch [review/dec04-integrated-playability](https://github.com/dadbod87/idle-hands-2/tree/review/dec04-integrated-playability). The smaller prior candidates remain available. Use the exact revision and logs in the [dated evidence](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/REPORT.md) when comparing outcomes. The standing sewing task still awaits its separate final acceptance.
+
+## Playable walkthrough
+
+1. In browser practice, choose a name and appearance and select **Save and begin first morning**. Get up, step outside, follow Marlow's directions and craft the first planter. The ordinary Save action is still available.
+2. Visit the Market Shelter and Survey Annex, then return through the Riverwalk. Two connected residents can take opposite gauges during the same reading window. The market displays opted-in work.
+3. Find the café through the map. Tap a marker to select it, then confirm the walk. See the finished café building once its project opens. After the Hidden Valley canopy is restored, start a cider batch with four apples. It presses for 20 minutes and serves at most two visitors, one snack each, until the four-hour batch deadline.
+4. Bring a Breeze staff to the Dry bench. The optional Bind mode costs two Mana, requires one earned Intelligence and interrupts a regular mite or crawler strike. Ward remains the initial mode. Follow the now-marked route, recover the Silt kiln chest pattern and make the Patchwork Screen at the ordinary workbench with two Timber, one Supply and 90 minutes. Place the screen through the usual arrangement controls.
+5. Win the original Bailiff bout in Briar Hollow. Walk to the **Wide sweep** post and start Mossward. Cross the posts to engage. Back out or circle behind the sweep, then counter when it opens. The first success leaves a private Journal entry. It uses practice Health and does not consume Bag items or grant combat stat points.
+6. Open a nearby conversation and mute a speaker from their message controls. Their messages stay hidden on this browser until explicitly unmuted. Food, construction and visitors still follow the existing authoritative town rules.
+
+The art addition retains its source and license records. The native migrations add cider batch storage, allow the existing house/workroom slots to hold the screen, and extend the existing award constraint for Mossward. Keep all migrations in order and leave historical migration files intact.
+
+## Verification and continuation
+
+Focused evidence uses emulated desktop and phone viewports, fictional residents and disposable state. Individual fixtures staged unlocks, position, materials or timed deadlines. No production environment or real player state was used. Terra 6.1 spot checks prompted compact phone location cards and clearer labels at the two Briar posts.
+
+Before promoting a combined candidate, check the standing PRs, preserve the saved previews/databases in their stopped state, inspect the exact local results, and retain the required native and three-shard hosted checks on the exact final commit. No hosted runs were triggered by this checkpoint. Keep Actions free under the existing policy. Backing up a branch does not change main or the release status.
+
+For the next connected playtest, follow one new resident from character setup through the first craft, take an optional outing while the bench works, then return through the Journal. Check that each stage gives one clear action and that a second resident can join useful town work without catching up on text. Capture time to first meaningful choice and unexpected walkthrough friction before adding bigger travel loops.

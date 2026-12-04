@@ -1016,6 +1016,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(!state||state.rod==='unissued'&&(!state.jerkin||state.jerkin.phase==='working'))return;
   let shownRaw=token();
   const repaints:((message?:string)=>void)[]=[];
+  const receiptUpdates:(()=>void)[]=[];
   const dressingCard=remote&&host.dressing&&(host.dressing.inDepths()??state.fieldDressing?.phase==='packed')
    ?document.createElement('li'):null;
   if(dressingCard&&host.dressing){
@@ -1039,10 +1040,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(status.textContent!==reason)status.textContent=reason;
    };
    dressingCard.append(art,name,detail,apply,status);
-   repaints.push(paint);
+   repaints.push(paint);receiptUpdates.push(paint);
    paint();
   }
-  const receiptUpdates:(()=>void)[]=[];
   const available=(['rod','bow','staff','blade','maul','pike','repeater','stormglass','vest','riveted','jerkin','plate'] as const)
    .filter(item=>item==='jerkin'||item==='plate'?!!state[item]&&state[item].phase!=='working':item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'||item==='pike'||item==='repeater'||item==='stormglass'?!!state[item]:state[item]!=='unissued');
   const cards=available.map(item=>{
@@ -1395,6 +1395,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    cards.push(card);
   }
   if(remote){
+   if(dressingCard)cards.push(dressingCard);
    refreshFieldGear=()=>{
     if(!cards.some(card=>card.isConnected)){refreshFieldGear=undefined;return;}
     for(const update of receiptUpdates)update();
@@ -1460,7 +1461,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   };
   dye.append(appearance,title,detail,pack,preview.element,picker.row,picker.wearLabel,saveLook,status);
   paintLook();
-  return [...cards,dye,...(dressingCard?[dressingCard]:[])];
+  return [...cards,dye];
  }
 
  function journal(body:HTMLElement,walkToDoor:()=>void,previewSeal:()=>void,walkToForge:()=>void,inDepths:boolean){

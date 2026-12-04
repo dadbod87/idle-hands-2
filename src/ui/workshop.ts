@@ -805,7 +805,7 @@ export class WorkshopUI {
    let detail=work.detail;
    if(!this.remote&&!this.saved)detail='Local save failed. Keep this tab open; reloading will lose this work.';
    else if(collected){
-    if(firstPlanter)detail='Place it in your workshop to unlock bridge kits.';
+    if(firstPlanter)detail='Place it to unlock bridge kits.';
     else if(workCard.dataset.recipe==='bridge-kit')detail='Collected. Open your bag to inspect the kit.';
     else detail='Collected. Open your bag to inspect or place it.';
    }

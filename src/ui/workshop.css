@@ -317,7 +317,7 @@
 #panel-body .bag-gear-packed h3{font-size:.85rem;margin:0}
 .bag-gear-socket[data-bag-drop-over],.bag-gear-packed[data-bag-drop-over]{outline:3px solid #405a49;outline-offset:-2px}
 .bag-slots[data-bag-gear-details]>.bag-slot:not([data-bag-gear-inspected]),.bag-slots[data-bag-gear-details]>.bag-slot[hidden]{display:none}
-.bag-slots[data-bag-gear-details]:has(>[data-pump-bag=field-dressing][data-bag-gear-inspected]){margin-block-start:8px}
+.bag-slots[data-bag-gear-details]:has(>[data-pump-bag=field-dressing][data-bag-gear-inspected]){position:relative;z-index:1;margin-block-start:8px}
 #panel-body [data-pump-bag=field-dressing]>.bag-slot-detail{overflow:visible}
 #panel-body [data-pump-bag=field-dressing]>.bag-equip-action{width:100%}
 .bag-drag-ghost>.bag-slot-art{width:56px;height:52px}
@@ -455,3 +455,15 @@
 #panel-body .bench-approach p,
 #panel-body .bench-approach button { margin:0; }
 .bench-approach button { min-height:44px; }
+
+
+.market-makers-preview{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 10px;align-items:center}
+.market-makers-preview img{grid-row:span 2;max-width:100%;height:auto}
+#panel-body .market-makers-preview :is(h3,p){margin:0;overflow-wrap:anywhere}
+.market-proofs{display:grid;gap:6px;margin:12px 0;padding:0;list-style:none}
+.market-proofs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px;border:1px solid var(--line);border-radius:5px;background:#f1e8cf}
+.market-proofs li span{font-size:.8rem;align-self:center}
+.market-proofs button{grid-column:1/-1;margin:0}
+#panel-body .market-makers button{min-height:44px;overflow-wrap:anywhere}
+#panel-body .market-makers>button{width:100%}
+.market-makers [role=status]:empty{display:none}

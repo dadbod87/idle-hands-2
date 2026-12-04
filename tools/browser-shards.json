@@ -48,6 +48,7 @@
     "housing-clarity.spec.ts",
     "housing-contract.spec.ts",
     "lodging-room.spec.ts",
+    "market-shelter.spec.ts",
     "mossbank.spec.ts",
     "neighborhood-study.spec.ts",
     "orchard-practice.spec.ts",

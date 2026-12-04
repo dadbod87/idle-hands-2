@@ -1,3 +1,4 @@
+import {MAKERS_RIBBON,MAKERS_RIBBON_AWARD,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs} from '../src/game/market-shelter.ts';
 import {catalogApronProgress} from '../src/game/catalog-apron.ts';
 import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
 import {BRIAR_HOLLOW} from '../src/game/briar-hollow-room.ts';
@@ -102,6 +103,9 @@ const base = { id: idSchema, expectedRevision: z.number().int().min(0).max(1_000
 const slotSchema = z.enum(HOME_SLOTS.map(s => s.id) as [string, ...string[]]);
 const valleyCourtCommandSchema=z.object({...base,kind:z.literal('valley-court')}).strict();
 const valleyPressCommandSchema=z.object({...base,kind:z.literal('valley-press')}).strict();
+const marketRibbonCommandSchema=z.object({
+ ...base,kind:z.literal('claim-makers-ribbon'),expectedPlayerId:z.string().min(1).max(32),
+}).strict();
 const valleyGraftCommandSchema=z.object({...base,kind:z.literal('valley-graft'),variety:z.enum(GRAFT_IDS)}).strict();
 const mossbankCommandSchema=z.object({
  ...base,
@@ -460,6 +464,27 @@ export class TownStore {
           }
         }
       }
+      else if(cmd.kind==='claim-makers-ribbon'){
+        const submitted=marketRibbonCommandSchema.safeParse(raw);
+        if(!submitted.success||submitted.data.expectedPlayerId!==id)reject('The active resident changed or the market request was invalid.');
+        else if(!near(position,'square',MARKET_SHELTER.id)||
+          !clearSegment('square',position.position,MARKET_SHELTER.point,worlds.square))
+          reject('Walk to the Market Shelter before claiming the ribbon.');
+        else if(marketProofs(state).filter(proof=>proof.done).length<MARKET_PROOFS_REQUIRED)
+          reject('Finish two kinds of work before claiming the ribbon.');
+        else{
+          const earned=await client.query(
+            'insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing returning quest_id',
+            [id,MAKERS_RIBBON_AWARD],
+          );
+          if(!earned.rowCount)reject('Your ribbon is already in the Journal.');
+          else{
+            const message=MAKERS_RIBBON.name+' added to your Journal.';
+            state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+            result={ok:true,message,revision:state.revision};
+          }
+        }
+      }
       else if(cmd.kind==='valley-press'){
         const submitted=valleyPressCommandSchema.safeParse(raw);
         const stop=worlds['hidden-valley'].stops.find(site=>site.id===VALLEY_PRINT_STOP_ID)!;
@@ -776,6 +801,9 @@ export class TownStore {
             )).rowCount)reject('Finish Wren’s survey to earn the alder swatch.');
             else if(action.keepsake==='pond-print'&&!completePondWatch(sharedPondWatch(player.pond_watch)))
               reject('Record all three Pond Watch observations to earn the print.');
+            else if(action.keepsake==='makers-ribbon'&&!(await client.query(
+              'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,MAKERS_RIBBON_AWARD],
+            )).rowCount)reject('Claim your ribbon at the Market Shelter first.');
             else if(action.keepsake==='briar-print'&&!(await client.query(
               'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,BRIAR_PRINT_AWARD],
             )).rowCount)reject('Pull the pressed-leaf print after a Briar Hollow win.');
@@ -805,9 +833,9 @@ export class TownStore {
               await client.query('update ih2.plots set keepsake=$2,workroom_keepsake=$3 where owner_id=$1',[id,entry,second]);
               state.revision++;
               state.observedAt=now;
-              state.lastMessage=action.keepsake==='filter-mite-key'?'Spare Key displayed for visitors.':action.keepsake==='briar-print'?'Officially Outdoors is on display.':action.keepsake==='pond-print'?'Pond Watch print displayed for visitors.':action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='collector-dial'?'Blue Enamel Dial displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
+              state.lastMessage=action.keepsake==='makers-ribbon'?'Makers’ ribbon displayed for visitors.':action.keepsake==='filter-mite-key'?'Spare Key displayed for visitors.':action.keepsake==='briar-print'?'Officially Outdoors is on display.':action.keepsake==='pond-print'?'Pond Watch print displayed for visitors.':action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='collector-dial'?'Blue Enamel Dial displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
                 action.keepsake?'Certificate displayed for visitors.':
-                current==='filter-mite-key'?'Spare Key taken down. It stays in Journal.':current==='briar-print'?'Print taken down. It stays in your Journal.':
+                current==='makers-ribbon'?'Ribbon taken down. It stays in your Journal.':current==='filter-mite-key'?'Spare Key taken down. It stays in Journal.':current==='briar-print'?'Print taken down. It stays in your Journal.':
                 current==='pond-print'?'Pond Watch print taken down. It stays in your Journal.':current==='notice-hanging'?'Wall hanging taken down. You still own it.':current==='cider-print'?'Print taken down. It stays in your Journal.':current==='collector-gauge'?'Gauge taken down. It stays in your Journal.':current==='archive-chart'?'Chart taken down. It stays in your Journal.':current==='collector-dial'?'Dial taken down. It stays in your Journal.':current==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
               if(moved&&action.keepsake)state.lastMessage=HOME_KEEPSAKES[action.keepsake].name+
                 ' moved to the '+(workroom?'workroom':'entry')+' display.';

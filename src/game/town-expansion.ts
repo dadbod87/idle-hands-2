@@ -1,6 +1,9 @@
+import {MARKET_SHELTER} from './market-shelter.ts';
+
 /** Additive first-town geography. Existing saved coordinates/doors never move. */
 export const TOWN_SIZE={width:128,height:96} as const;
 export const COMMONS_STOPS=[
+ MARKET_SHELTER,
  {id:'commons-riverwalk',name:'Riverwalk',point:{x:70,y:17},doorArea:[69,15.5,2,2],text:'Borrow a rod and survey the bank. The fish have requested anonymity.'},
  {id:'commons-green',name:'East Commons',point:{x:65,y:30},doorArea:[64,28.5,2,2],text:'A public green between the old square and the orchard. Plenty of room for future town projects. No donations are being collected here yet.'},
  {id:'commons-orchard',name:'Orchard walk',point:{x:104,y:45},doorArea:[103,43.5,2,2],text:'A long walk among the fruit trees. Take the east path through the commons.'},

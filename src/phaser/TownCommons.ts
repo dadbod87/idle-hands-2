@@ -1,3 +1,4 @@
+import {MARKET_SHELTER} from '../game/market-shelter.ts';
 import {POND_WATCH_STOPS} from '../game/pond-watch.ts';
 import {COMMONS_MEADOWS,COMMONS_UNDERSTORY,brushContour,commonsEdgeMarks,commonsSignLayout,type CommonsSign} from '../art/commons-life.ts';
 import type Phaser from 'phaser';
@@ -49,6 +50,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
   bench.lineStyle(3,0x343c36).fillStyle(0xa78b62).fillRoundedRect(-45,-22,90,17,3).strokeRoundedRect(-45,-22,90,17,3).fillRoundedRect(-45,-42,90,12,3).strokeRoundedRect(-45,-42,90,12,3).lineBetween(-34,-5,-34,9).lineBetween(34,-5,34,9);
  }
  for(const stop of pondWatch?[...COMMONS_STOPS,...POND_WATCH_STOPS]:COMMONS_STOPS){
+  if(stop.id===MARKET_SHELTER.id)continue;
   const layout=commonsSignLayout(stop.id,stop.name,stop.point),b=layout.board;signs.push(layout);
   const sign=scene.add.graphics().setDepth(layout.baseY-36);sign.fillStyle(0x967b56).fillRect(layout.x-3,b.y+b.height-2,6,layout.baseY-b.y-b.height+2);sign.fillStyle(0xf3e6c5).fillRoundedRect(b.x,b.y,b.width,b.height,4).lineStyle(2,0x343c36).strokeRoundedRect(b.x,b.y,b.width,b.height,4);
   scene.add.text(layout.x,b.y+b.height/2,layout.title,{fontFamily:'Georgia',fontSize:12,color:'#343c36',align:'center'}).setOrigin(.5).setDepth(layout.baseY-35);

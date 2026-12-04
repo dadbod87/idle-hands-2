@@ -1,3 +1,5 @@
+import {MAKERS_RIBBON,MARKET_SHELTER,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
+import {showMarketShelter} from './ui/market-shelter.ts';
 import {wornGloves} from './game/copperwork-gloves.ts';
 import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout} from './game/briar-print.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH} from './game/briar-hollow-room.ts';
@@ -97,7 +99,7 @@ import {CarpentryUI} from './ui/carpentry.ts';
 import {carpentryActionLocations,PINE_STATIONS,createNoticeboard,settleNoticeboard,type NoticeboardState} from './game/carpentry.ts';
 import {GardenUI} from './ui/garden.ts';
 import {gardenActionLocations,STAKE_IDS,type CropId,type StakeId} from './game/garden.ts';
-import {surveyId,SURVEYS,type SurveyId} from './game/fieldwork.ts';
+import {surveyId,SURVEYS,SURVEY_IDS,type SurveyId} from './game/fieldwork.ts';
 import Phaser from 'phaser';
 import { Session } from './game/session.ts';
 import { worlds,INKWOOD_GLASSHOUSE,TRAIL_LANDMARK_IDS,type Point,type Stop,type Room } from './game/world.ts';
@@ -1262,6 +1264,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,benchAccess:town?{
   awardOwner.homeKeepsakes===true&&session.room.startsWith('home')&&homePlotId===awardOwner.plot.id;
  const rewardBefore=atOwnDisplay?body.querySelector('[data-journal-guidance]')?.nextSibling??null:null;
  for(const {id,owned,item,marker,note} of [
+  {id:'makers-ribbon',owned:ownsMakersRibbon(awardOwner?.quest.awarded),item:MAKERS_RIBBON,marker:'makersRibbon',note:'Earned at the Market Shelter.'},
   {id:'collector-gauge',owned:awardOwner?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},
   {id:'archive-chart',owned:awardOwner?.archiveChartOwned,item:ARCHIVE_CHART,marker:'archiveKeepsake',note:'Recovered from the Flooded Archive.'},
   {id:'filter-mite-key',owned:awardOwner?.filterMiteKeyOwned,item:FILTER_MITE_KEY,marker:'filterMiteKeepsake',note:'Found in the Valve gallery.'},
@@ -1847,7 +1850,25 @@ async function savePondObservation(id:PondWatchId,choice:string,active:()=>boole
   });
  }catch{return 'The observation could not be saved. Your earlier notes are safe.';}
 }
+function walkToMarketProof(proof:MarketProof){
+ if(proof==='make'){
+  goNamedDestination('workshop','bench',()=>workshop.showBench('planter'));
+ }else if(proof==='grow'){
+  goNamedDestination('garden','garden-beds');
+ }else{
+  const next=SURVEY_IDS.find(id=>!workshop.state.sketches.includes(id));
+  if(next)goNamedDestination('square','survey-'+next);
+ }
+}
 function activate(stop: Stop) {
+  if(stop.id===MARKET_SHELTER.id){
+    if(!town)openSharedTownChoice(MARKET_SHELTER.name,'The makers’ board records your shared-town work.');
+    else showMarketShelter({open:openPanel,body,
+      atMarket:()=>session.room==='square'&&session.nearby()?.id===MARKET_SHELTER.id,
+      walk:walkToMarketProof,journal:()=>workshop.showJournal(),pending:showPendingRequest,
+    },town);
+    return;
+  }
   if(stop.id===BRIAR_PRACTICE_POST.id){void useBriarPracticePost();return;}
   if(stop.id===BRIAR_PRINT_STOP.id){void pullBriarPrint();return;}
   if(stop.id===INKWOOD_BRIAR_PATH.id&&!town){

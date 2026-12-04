@@ -1,3 +1,4 @@
+import {MAKERS_RIBBON_AWARD} from '../src/game/market-shelter.ts';
 import {BRIAR_PRINT_AWARD} from '../src/game/briar-print.ts';
 import {VALLEY_PRESS_AWARD} from '../src/game/valley-print.ts';
 import type {tailoringFromRow} from './tailoring.ts';
@@ -89,6 +90,8 @@ const query = `select /* coherent-town-snapshot */
          when 'pond-print' then u.pond_watch @> '{"version":1,"recorded":["pond-reeds","pond-water","pond-bank"]}'::jsonb
          when 'cider-print' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$5)
+         when 'makers-ribbon' then exists(
+           select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$7)
          when 'briar-print' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$6)
          when 'notice-hanging' then exists(
@@ -179,6 +182,6 @@ const query = `select /* coherent-town-snapshot */
  where resident.id=$1`;
 
 export async function readSnapshotRows(client:PoolClient,id:string,now:number,key:string):Promise<SnapshotRows|undefined>{
- const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD,BRIAR_PRINT_AWARD]);
+ const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD,BRIAR_PRINT_AWARD,MAKERS_RIBBON_AWARD]);
  return rows[0];
 }

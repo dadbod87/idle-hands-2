@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {realpathSync} from 'node:fs';
+import {test} from 'node:test';
+import {database,migrate} from '../server/db.ts';
+import {TownStore} from '../server/live-store.ts';
+import {SURVEYS} from '../src/game/fieldwork.ts';
+import {applyWorkshop,createWorkshop,RECIPES,type WorkshopCommand,type WorkshopState} from '../src/game/live-workshop.ts';
+import {MARKET_SHELTER,marketProofs,ownsMakersRibbon} from '../src/game/market-shelter.ts';
+
+const target=process.env.IH2_TEST_DATABASE_URL;
+const localData=process.env.IH2_GLASSHOUSE_TEMP_DATA;
+if(target){
+ const url=new URL(target);
+ const ci=url.port==='5432'&&process.env.CI==='true'&&/^[a-f0-9]{12,64}$/.test(process.env.IH2_PG_CONTAINER??'');
+ const local=url.port==='55434'&&process.env.IH2_PG_CONTAINER==='idle-hands-2-cafe-candidate-pg';
+ const native=url.port==='56371'&&localData&&/^\/(?:private\/)?tmp\/ih2-new-db\.[a-zA-Z0-9]+\/data$/.test(localData);
+ assert.ok(url.hostname==='127.0.0.1'&&url.pathname==='/ih2_test'&&!url.search&&!url.hash&&(ci||local||native));
+}
+
+function progress(now:number,make:boolean,grow:boolean,study:boolean){
+ let state=createWorkshop(now);
+ const apply=(action:object,at:number)=>{
+  const result=applyWorkshop(state,{...action,id:randomUUID(),expectedRevision:state.revision} as WorkshopCommand,at);
+  assert.ok(result.ok,result.message);
+  state=result.state;
+ };
+ if(make){
+  state.inventory={...RECIPES.planter.cost};
+  apply({kind:'craft',recipe:'planter'},now);
+  const ready=state.job!.readyAt;
+  apply({kind:'claim'},ready);
+  apply({kind:'place',slot:'north-west',prop:'planter'},ready);
+ }
+ if(grow){
+  apply({kind:'garden',gardenAction:{action:'plant',bed:0,crop:'radish'}},state.observedAt);
+  apply({kind:'garden',gardenAction:{action:'harvest',bed:0}},state.garden.beds[0]!.readyAt);
+ }
+ if(study){
+  for(const station of ['oak','birch'] as const){
+   apply({kind:'survey',station,choice:SURVEYS[station].answer},state.observedAt);
+  }
+ }
+ return state;
+}
+
+test('The Market awards once for either pair of proofs and projects a ribbon only by owner choice',
+ {skip:!target,timeout:15_000},async()=>{
+ const pool=database(target),suffix=randomUUID().slice(0,8);
+ const owner='market-maker-'+suffix,explorer='market-tree-'+suffix,guest='market-guest-'+suffix;
+ let plot:string|undefined;
+ const now=Date.UTC(2026,11,4,19),town=new TownStore(pool,{now:()=>now});
+ const market={room:'square',position:MARKET_SHELTER.point} as const;
+ const afar={room:'square',position:{x:26,y:25}} as const;
+ const claim=(expectedPlayerId:string,expectedRevision:number)=>({
+  kind:'claim-makers-ribbon',id:randomUUID(),expectedPlayerId,expectedRevision,
+ });
+ const seed=async(id:string,state:WorkshopState)=>{
+  await town.ensurePlayer(id,id);
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[id,state]);
+  await town.savePosition(id,market);
+  return town.snapshot(id);
+ };
+ try{
+  if(localData&&new URL(target!).port==='56371'){
+   assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(localData));
+  }
+  await migrate(pool);
+  const first=await seed(owner,progress(now-3600_000,true,true,false));
+  const second=await seed(explorer,progress(now-3600_000,false,true,true));
+  const visitor=await seed(guest,progress(now-3600_000,false,false,true));
+  assert.deepEqual(marketProofs(first.workshop).filter(proof=>proof.done).map(p=>p.id),['make','grow']);
+  assert.deepEqual(marketProofs(second.workshop).filter(proof=>proof.done).map(p=>p.id),['grow','study']);
+  assert.equal((await town.execute(guest,claim(guest,visitor.workshop.revision),market)).ok,false);
+  assert.equal((await town.execute(guest,claim(owner,visitor.workshop.revision),market)).ok,false);
+  assert.equal((await town.execute(owner,claim(owner,first.workshop.revision),afar)).ok,false);
+
+  const request=claim(owner,first.workshop.revision);
+  const attempts=await Promise.all([town.execute(owner,request,market),town.execute(owner,request,market)]);
+  assert.ok(attempts.every(reply=>reply.ok));
+  assert.equal(attempts.filter(reply=>reply.replayed).length,1);
+  const awarded=await town.snapshot(owner);
+  assert.ok(ownsMakersRibbon(awarded.quest.awarded));
+  assert.deepEqual(awarded.workshop.inventory,first.workshop.inventory);
+  assert.deepEqual(awarded.workshop.owned,first.workshop.owned);
+  assert.deepEqual(awarded.workshop.garden,first.workshop.garden);
+  assert.equal((await town.execute(owner,claim(owner,awarded.workshop.revision),market)).ok,false);
+  assert.ok((await town.execute(explorer,claim(explorer,second.workshop.revision),market)).ok);
+  assert.equal(ownsMakersRibbon((await town.snapshot(guest)).quest.awarded),false);
+
+  plot=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
+   [owner,{}])).rows[0].id as string;
+  const home={room:'home-expanded',homePlotId:plot,position:{x:9,y:11}} as const;
+  await town.savePosition(owner,home);
+  await town.savePosition(guest,home);
+  assert.equal((await town.snapshot(guest)).plots.find(p=>p.id===plot)?.wallDisplay,undefined);
+  const show=(revision:number,slot:'entry'|'workroom')=>({
+   kind:'display-home-keepsake',plotId:plot,id:randomUUID(),expectedRevision:revision,slot,keepsake:'makers-ribbon',
+  });
+  assert.equal((await town.execute(guest,show(visitor.workshop.revision,'entry'),home)).ok,false);
+  const placed=await town.execute(owner,show(awarded.workshop.revision,'entry'),home);
+  assert.ok(placed.ok,placed.message);
+  assert.equal((await town.snapshot(guest)).plots.find(p=>p.id===plot)?.wallDisplay,'makers-ribbon');
+  const moved=await town.execute(owner,show(placed.revision,'workroom'),home);
+  assert.ok(moved.ok,moved.message);
+  const reloaded=await new TownStore(pool,{now:()=>now}).snapshot(guest);
+  assert.equal(reloaded.plots.find(p=>p.id===plot)?.workroomDisplay,'makers-ribbon');
+  assert.equal(reloaded.plots.find(p=>p.id===plot)?.wallDisplay,undefined);
+ }finally{
+  if(plot)await pool.query('delete from ih2.plots where id=$1',[plot]);
+  await pool.query('delete from ih2.players where id=any($1)',[[owner,explorer,guest]]);
+  await pool.end();
+ }
+});

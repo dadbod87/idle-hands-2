@@ -1,3 +1,4 @@
+import {weaponRankNotes} from '../src/game/weapon-practice.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {RecentFieldNotes} from '../src/game/recent-field-notes.ts';
@@ -25,4 +26,13 @@ test('field notes follow resident identity and have no signed-out stream',()=>{
  log.record('bea','Bea’s private notice',3);
  assert.deepEqual(log.read('bea'),[{text:'Bea’s private notice',at:3}]);
  assert.deepEqual(log.read('aster'),[]);
+});
+
+test('practice notes mark reaching a rank rather than every earned mark or an older view',()=>{
+ assert.deepEqual(weaponRankNotes(undefined,{rod:3}),[]);
+ assert.deepEqual(weaponRankNotes({rod:3,staff:10},{rod:4,staff:11}),[
+  'Rodwork reached rank 1.','Staffcraft reached rank 2.',
+ ]);
+ assert.deepEqual(weaponRankNotes({rod:4,staff:11},{rod:4,staff:11}),[]);
+ assert.deepEqual(weaponRankNotes({rod:4,staff:11},{rod:3,staff:10}),[]);
 });

@@ -41,7 +41,7 @@ export type TownPlot={id:string;ownerId:string|null;ownerName?:string;tier?:numb
 export type TownLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
 export type TownSnapshot={mosswalkBoots?:ReturnType<typeof townMosswalkBoots>;homeGuestbook?:HomeGuestbook;supplyFavors?:true;incomingFavorUntil?:number;nearbyChat?:true;sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;filterMiteKeyOwned?:true;collectorDial?:CollectorDialSummary;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;riverSurvey?:SharedRiverSurvey;pondWatch?:SharedPondWatch;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
 export type TownCommand=Record<string,unknown>&{kind:string;id?:string;expectedRevision?:number};
-export type TownHooks={onGuestbookScope?:()=>void;onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView)=>void;onDepths?:(view:LowerView)=>void;onBriar?:(view:BriarPracticeView|null)=>void;onConnection?:(state:string)=>void};
+export type TownHooks={onGuestbookScope?:()=>void;onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView,previous:SharedFieldView|null)=>void;onDepths?:(view:LowerView)=>void;onBriar?:(view:BriarPracticeView|null)=>void;onConnection?:(state:string)=>void};
 type CommandOutcome={snapshot:TownSnapshot;message:string;ok:boolean;replayed:boolean;command:TownCommand;playerId:string;collection?:CollectionGrant};
 type Provenance={generation:number;epoch:number;playerId?:string;positionEpoch?:number;guestbookEpoch?:number};
 type TownRequestError=Error&{definite?:boolean;staleBoot?:boolean};
@@ -303,8 +303,9 @@ export class TownClient {
     this.snapshot=this.withPosition(this.snapshot!,view.returnTo);
    }
   }
+  const previous=this.fieldView;
   this.fieldView=view;
-  this.hooks.onField?.(view);
+  this.hooks.onField?.(view,previous);
   return view;
  }
  loadField():Promise<SharedFieldView>{

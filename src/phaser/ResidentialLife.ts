@@ -34,7 +34,7 @@ export class ResidentialLife {
    writeBirdPose(pose,milliseconds,anchor.slot,enabled);
    const x=anchor.x+pose.x,y=anchor.y+pose.y;
    if(image.x!==x||image.y!==y)image.setPosition(x,y);
-   if(image.frame.name!==String(pose.frame))image.setFrame(pose.frame);
+   if(String(image.frame.name)!==String(pose.frame))image.setFrame(pose.frame);
    if(image.flipX!==pose.flip)image.setFlipX(pose.flip);
   }
   for(const puff of this.puffs){const a=puff.anchor,active=enabled&&a.x>bounds.left-80&&a.x<bounds.right+80&&a.y>bounds.top-80&&a.y<bounds.bottom+80;

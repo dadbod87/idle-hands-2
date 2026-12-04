@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" role="img" aria-labelledby="title desc">
+  <title id="title">Bellwether Quay, the first tide walk</title>
+  <desc id="desc">An original regional layout study. The road from Mossbank leads to tide steps and forks around the lampmaker’s shed. The high-water line, mooring band and shelter mark form a walkable loop. An unfinished ferry dock is on a separate spur. A mounted Low-Water Chart shows the reward.</desc>
+  <defs>
+    <pattern id="paper" width="35" height="27" patternUnits="userSpaceOnUse">
+      <path d="M3 13l6 1m13-9 7 1m-12 15 6-1" fill="none" stroke="#9a8965" opacity=".17"/>
+    </pattern>
+    <pattern id="water" width="116" height="55" patternUnits="userSpaceOnUse">
+      <path d="M9 20q12-6 26 0t24 0m21-5h18M26 46q9-3 21 0m30-12q8-4 17 0" fill="none" stroke="#e0e3b3" stroke-width="2" opacity=".38" stroke-linecap="round"/>
+    </pattern>
+    <pattern id="stone" width="28" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 10h28M12 0v10m10 0v10" fill="none" stroke="#756f58" opacity=".4"/>
+    </pattern>
+    <pattern id="wood" width="22" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 1h22M3 5h11m2 5h4" fill="none" stroke="#7f573b" opacity=".57"/>
+    </pattern>
+    <clipPath id="map-edge"><rect x="29" y="102" width="655" height="482" rx="9"/></clipPath>
+    <style>
+      .line{stroke:#344849;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .label{font:700 15px Georgia,serif;fill:#263d3a}
+      .small{font:14px Georgia,serif;fill:#3f4d40}
+      .paper-label{fill:#f6edcf;stroke:#8e7e5a;stroke-width:1.3}
+    </style>
+  </defs>
+
+  <rect width="1000" height="620" fill="#eae1c5"/>
+  <rect width="1000" height="620" fill="url(#paper)"/>
+  <rect x="12" y="12" width="976" height="596" rx="9" fill="none" stroke="#344849" stroke-width="2"/>
+  <text x="31" y="44" fill="#344849" font-family="Georgia,serif" font-size="27" font-weight="bold">Bellwether Quay</text>
+  <text x="32" y="74" class="small">A short walk for a long argument with the tide.</text>
+  <text x="968" y="40" fill="#6c5946" font-family="monospace" font-size="11" text-anchor="end" letter-spacing="1.2">IDLE HANDS 2 · LOCATION STUDY</text>
+  <path d="M30 85h940" stroke="#a7906c" stroke-width="2"/>
+
+  <g clip-path="url(#map-edge)">
+    <rect x="29" y="102" width="655" height="482" fill="#7da392"/>
+    <rect x="29" y="102" width="655" height="482" fill="url(#water)"/>
+    <path d="M25 92h474c23 39 67 52 49 93-11 24-18 31-6 49 11 15 35 22 43 57 9 44-63 67-61 109 3 38 46 63 37 98-12 44-36 58-27 93H25Z" fill="#a2b194"/>
+    <path d="M499 100c23 38 66 47 48 86-10 22-17 31-5 48 11 15 35 22 43 57 9 44-63 67-61 109 3 38 46 63 37 98-12 44-36 58-27 93" fill="none" stroke="#c8ba87" stroke-width="17" stroke-linejoin="round"/>
+    <path d="M499 100c23 38 66 47 48 86-10 22-17 31-5 48 11 15 35 22 43 57 9 44-63 67-61 109 3 38 46 63 37 98-12 44-36 58-27 93" fill="none" stroke="#4d746e" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M501 118c24 22 46 39 31 61m12 83c18 13 22 32 17 46m-9 51c-15 16-26 27-23 46m24 69c9 13 3 31-3 46" fill="none" stroke="#e3d5ae" stroke-width="4" stroke-linecap="round"/>
+    <path d="M44 123c59 5 113 42 150 73l72 52c32 25 61 9 87-5l110-52c25 10 39 25 35 48l-35 80c-13 28-19 59-12 85l23 73c-14 25-49 56-91 55l-93-55c-43-28-50-65-61-100-9-40 5-77 39-106" fill="none" stroke="#a58f64" stroke-width="35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M44 123c59 5 113 42 150 73l72 52c32 25 61 9 87-5l110-52c25 10 39 25 35 48l-35 80c-13 28-19 59-12 85l23 73c-14 25-49 56-91 55l-93-55c-43-28-50-65-61-100-9-40 5-77 39-106" fill="none" stroke="#d7c49a" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m460 217 36-8m-29 23 37-8m-30 24 31-8m-44-37 31-8" class="line" opacity=".48"/>
+    <path d="M255 510c-26 27-70 38-112 22-21-10-39-23-43-44m64-296c-39 9-67 29-87 65" fill="none" stroke="#7c997c" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+
+    <g fill="#516f56" opacity=".85">
+      <path d="M93 284l16-27 18 29-11-3 18 23H85l16-23Z"/><path d="M138 332l16-29 17 28-9-3 14 22h-45l14-20Z"/>
+      <path d="M68 410l17-28 17 28-10-3 15 22H63l14-21Z"/><path d="M132 535l17-27 17 26-8-2 13 20h-45l13-19Z"/>
+      <path d="M489 534l13-24 16 24-9-2 15 20h-41l13-20Z"/>
+    </g>
+    <path d="M342 306h72v78h-72z" fill="#b28b62" class="line"/>
+    <path d="M342 306h72v78h-72z" fill="url(#wood)"/>
+    <path d="M319 311l49-49 59 49Z" fill="#657b71" class="line"/>
+    <path d="m330 307 38-36 48 36" fill="none" stroke="#a3ab88" stroke-width="3"/>
+    <path d="M353 349h51v12h-51zM355 361v24m46-24v24" fill="#73533a" class="line"/>
+    <path d="M373 347h11l-2-15h-7Z" fill="#e3ba69" class="line"/>
+    <path d="M376 330q4-10 10-1" fill="none" stroke="#344849" stroke-width="3"/>
+    <path d="M482 177l37 13-8 20-36-10z" fill="#acac91" class="line"/>
+    <path d="M482 177l37 13-8 20-36-10z" fill="url(#stone)"/>
+    <path d="m480 189 34 11" stroke="#813e39" stroke-width="4"/>
+    <path d="M511 299v32m-5-26h10m-10 6h10" fill="none" stroke="#684d38" stroke-linecap="round" stroke-width="9"/>
+    <path d="m505 311 12 0" stroke="#e6b768" stroke-width="6"/>
+    <path d="M265 418h21v23h-21z" fill="#e4c78e" class="line"/>
+    <path d="m269 426 6-5 7 5v11h-13z" fill="#69817a"/>
+    <path d="M485 466h141v28H485z" fill="#bd9362" class="line"/>
+    <path d="M485 466h141v28H485z" fill="url(#wood)"/>
+    <path d="M511 460v42m30-42v42m30-42v42m30-42v42m24-42v42" stroke="#6c543a" stroke-width="5"/>
+    <path d="M572 469h46v11h-46z" fill="#ddbc72" class="line"/>
+    <path d="m578 473 7 4m7-4 7 4m7-4 7 4" stroke="#6c543a" stroke-width="2"/>
+
+    <g stroke="#283e3d" stroke-width="3" stroke-dasharray="4 9" opacity=".68" fill="none" stroke-linecap="round">
+      <path d="M195 207c31 19 58 52 96 51 46-1 66-26 108-43l67-28"/>
+      <path d="M487 211c14 28 7 49-17 97-18 33-28 59-16 101l19 65c-18 31-54 49-87 52-45-19-99-46-120-80-15-23-18-52-24-75-11-44-5-83 52-109"/>
+    </g>
+    <g fill="#d4a957" class="line">
+      <circle cx="487" cy="188" r="10"/><circle cx="510" cy="312" r="10"/><circle cx="275" cy="423" r="10"/>
+    </g>
+    <g fill="#344849">
+      <circle cx="487" cy="188" r="2.5"/><circle cx="510" cy="312" r="2.5"/><circle cx="275" cy="423" r="2.5"/>
+    </g>
+    <g class="paper-label">
+      <rect x="44" y="143" width="120" height="29" rx="3"/>
+      <rect x="329" y="133" width="140" height="29" rx="3"/>
+      <rect x="535" y="285" width="120" height="29" rx="3"/>
+      <rect x="553" y="217" width="93" height="27" rx="3"/>
+      <rect x="154" y="417" width="107" height="29" rx="3"/>
+      <rect x="292" y="395" width="166" height="29" rx="3"/>
+      <rect x="531" y="503" width="119" height="29" rx="3"/>
+    </g>
+    <text x="104" y="162" class="label" text-anchor="middle">To Mossbank</text>
+    <text x="399" y="152" class="label" text-anchor="middle">High-water line</text>
+    <text x="595" y="304" class="label" text-anchor="middle">Mooring band</text>
+    <text x="599" y="235" class="label" text-anchor="middle">Tide steps</text>
+    <text x="207" y="436" class="label" text-anchor="middle">Shelter mark</text>
+    <text x="375" y="414" class="label" text-anchor="middle">Lampmaker’s shed</text>
+    <text x="591" y="522" class="label" text-anchor="middle">Closed ferry</text>
+    <text x="620" y="144" fill="#e9eacc" font-family="Georgia,serif" font-style="italic" font-size="15" text-anchor="middle">Tidewater</text>
+  </g>
+  <rect x="29" y="102" width="655" height="482" rx="9" fill="none" stroke="#344849" stroke-width="2"/>
+
+  <g transform="translate(712 127)">
+    <text x="4" y="0" class="label">LOW-WATER CHART</text>
+    <path d="M34 47 120 26l91 21" fill="none" stroke="#5e5945" stroke-width="3"/>
+    <circle cx="120" cy="26" r="5" fill="#b1814e" stroke="#514a39" stroke-width="2"/>
+    <rect x="20" y="46" width="216" height="177" rx="4" fill="#977550" stroke="#384241" stroke-width="4"/>
+    <rect x="30" y="56" width="196" height="157" fill="#ead9a6" stroke="#634b37" stroke-width="3"/>
+    <rect x="37" y="63" width="182" height="143" fill="url(#paper)"/>
+    <path d="M91 89c25 10 26 26 13 41-11 17 13 26 32 22 19-4 53 10 66 24v11H47V89Z" fill="#9fb293" stroke="#47645d" stroke-width="3"/>
+    <path d="M111 99q15 4 24 0t19 0m-19 13h27m-10 17q13-5 26 0m-15 17h29m-105 27q12-4 21 0" fill="none" stroke="#587d77" stroke-width="3" stroke-linecap="round"/>
+    <path d="M96 110q-12 9-8 19t16 16q12 8 4 21" fill="none" stroke="#7c5846" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round"/>
+    <g fill="#c58755" stroke="#4a594a" stroke-width="1.7">
+      <circle cx="97" cy="110" r="4"/><circle cx="89" cy="133" r="4"/><circle cx="109" cy="164" r="4"/>
+    </g>
+    <path d="M47 190h156" stroke="#907959" stroke-width="2"/>
+    <text x="125" y="83" fill="#344849" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="bold">BELLWETHER SOUNDINGS</text>
+    <text x="128" y="203" fill="#344849" text-anchor="middle" font-family="Georgia,serif" font-size="10">Approved for low water</text>
+    <text x="4" y="258" class="small">Water is permitted to reach this line.</text>
+    <text x="4" y="280" class="small">Appeals may be filed after it goes away.</text>
+    <path d="M4 318h240" stroke="#a7906c" stroke-width="2"/>
+    <circle cx="12" cy="350" r="6" fill="#d4a957" stroke="#344849" stroke-width="2"/>
+    <text x="28" y="355" class="label">Read three tidal marks</text>
+    <path d="M4 379h32" stroke="#283e3d" stroke-width="3" stroke-dasharray="4 6"/>
+    <text x="45" y="383" class="small">Dry return route</text>
+    <text x="4" y="421" class="small">Survey the coast while the shared</text>
+    <text x="4" y="444" class="small">ferry project is still collecting.</text>
+  </g>
+</svg>

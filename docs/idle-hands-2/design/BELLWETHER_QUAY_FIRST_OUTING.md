@@ -2,6 +2,8 @@
 
 Design candidate for the next regional playtest. The working game already offers a trip from Mossbank into Hidden Valley. Bellwether Quay gives the Mossbank branch a different reason to travel. The first coastal slice should earn that trip with a clear solo outing, a shared opening and one thing worth bringing home.
 
+[Open the original route and chart study](BELLWETHER_QUAY_ROUTE_STUDY.svg). The map tests silhouette, the dry survey loop and a separate dock spur. It has no game collision or travel yet. The wall chart uses only three route markers so the item stays readable in a small home nook.
+
 ## From the ridge to the water
 
 | Stop | What the player sees and does |

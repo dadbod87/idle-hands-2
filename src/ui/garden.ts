@@ -1,5 +1,5 @@
 import {CROP_IDS,CROP_DEFS,CLIPPING_MARKERS,MARKER_IDS,MARKER_DEFS,STAKE_IDS,STAKE_CHOICES,STAKE_STUDIES,settleGarden,gardenStage,type GardenState,type GardenAction,type CropId,type MarkerId,type StakeId} from '../game/live-garden.ts';
-import{gardenBedView,gardenGrowthLabel,plantingConfirmation,gardenSideActivity}from'../game/garden-view.ts';
+import{gardenBedView,gardenGrowthLabel,plantingConfirmation,gardenSideActivity,nextCropBed}from'../game/garden-view.ts';
 import {WorkshopUI,duration,type WorkshopCommandResult} from './workshop.ts';
 import './garden.css';
 type PublicGarden={credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};
@@ -75,8 +75,16 @@ export class GardenUI{
   else if(!s.error&&this.status?.textContent===this.saveError)writeText(this.status,this.neutralFeedback);
   this.saveError=s.error;
  }
- showBeds(backToBench?:VoidFunction){
+ showBeds(backToBench?:VoidFunction,preferredCrop?:CropId){
   this.begin('Your rented allotment');
+  const {state}=this.view();
+  if(state&&preferredCrop){
+   const growing=nextCropBed(state,preferredCrop);
+   const empty=state.beds.findIndex(bed=>!bed);
+   this.selected=growing>=0?growing:empty>=0?empty:null;
+   this.crop=preferredCrop;
+   this.preview=false;
+  }
   const body=this.host.body;
   const walk=this.navigation('garden','garden-beds','Walk to the beds');
   const atBeds=this.host.canUse({action:'plant',bed:0,crop:'radish'});

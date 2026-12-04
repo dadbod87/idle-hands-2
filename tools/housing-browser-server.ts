@@ -60,7 +60,7 @@ linn.workshop.owned.planter=1;
 const garden=linn.workshop.garden;
 garden.planted=1;
 garden.seeds.marigold=0;
-garden.beds[0]={crop:'marigold',plantedAt:garden.observedAt-4*3600_000,readyAt:garden.observedAt,cared:false};
+garden.beds[1]={crop:'marigold',plantedAt:garden.observedAt,readyAt:garden.observedAt+4*3600_000,cared:false};
 await pool.query('update ih2.players set workshop=$2 where id=$1',['linn',linn.workshop]);
 await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',['linn',VALLEY_PRESS_AWARD]);
 await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2)',['linn',linn.workshop.placements]);

@@ -14,6 +14,7 @@ import {APPLE_CAP,ORCHARD_BRANCHES,SNACK_CAP,type BranchId,type OrchardPantry} f
 import { rewardCue, type WorldCue } from '../audio/world-sounds.ts';
 import {CafeWriterCandidate,type WriterOutcome} from '../persistence/cafe-writer-candidate.ts';
 import {collectionGrant,type CollectionGrant} from '../game/collection-receipt.ts';
+import {nextCropBed} from '../game/garden-view.ts';
 import {recipeView,benchWork,craftDuration,FURNISHING_ROUTES,type FurnishingRoute} from '../game/crafting-view.ts';
 import {BagView} from './bag.ts';
 import {ActivityNotebook} from './activity-notebook.ts';
@@ -810,7 +811,13 @@ export class WorkshopUI {
    const reason=this.remoteError?'Connection needs attention. Retry below.':
     this.remote?.canRetry()?'Confirm the previous request below.':pending?'Waiting for server confirmation.':
     view.reason??(away?'Walk to the bench to make this.':'Ready to make.');
-   paintText(section?.querySelector('[data-recipe-reason]'),reason);
+   const garden=this.state.garden;
+   const flowerBed=view.furnishingRoute==='marigold'?garden.beds[nextCropBed(garden,'marigold')]:null;
+   const flowerTime=flowerBed?flowerBed.readyAt-Math.max(now,garden.observedAt):null;
+   const flowerDetail=flowerTime===null?'':flowerTime>0
+    ?' Marigold ready in '+duration(flowerTime)+'.'
+    :' Your marigold is ready to harvest.';
+   paintText(section?.querySelector('[data-recipe-reason]'),reason+(reason===view.reason?flowerDetail:''));
    paintText(section?.querySelector('[data-recipe-time]'),craftDuration(view.durationMs)+
     (id==='planter'&&!this.state.stats.plantersCrafted?' · first planter':''));
    const depot=section?.querySelector<HTMLButtonElement>('[data-recipe-depot]');

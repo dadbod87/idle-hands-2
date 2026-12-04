@@ -66,7 +66,9 @@ export function homeRecords(client:TownClient,owner:string,enter:(plotId:string)
   toggles.set(id,save);
   save.setAttribute('aria-label','Save '+name+'’s home');
   const actions=document.createElement('div');actions.className='housing-record-actions';
-  actions.append(button('Visit '+name,()=>visit(plot)),save);row.append(caption,actions);
+  const go=button('Visit',()=>visit(plot));
+  go.setAttribute('aria-label','Visit '+name);
+  actions.append(go,save);row.append(caption,actions);
   rows.push({node:row,terms:normalize(name+' '+address)});list.append(row);
  }
  function paint(ids:string[]){
@@ -74,10 +76,15 @@ export function homeRecords(client:TownClient,owner:string,enter:(plotId:string)
   saved.replaceChildren();
   for(const id of ids){
    const plot=directory.get(id)!,name=plot.ownerName??'Resident';
-   const row=document.createElement('div');row.className='housing-record-actions';
+   const row=document.createElement('div');row.className='housing-saved-row';
+   const caption=document.createElement('p');caption.textContent=name;
+   const actions=document.createElement('div');actions.className='housing-record-actions';
+   const go=button('Visit',()=>visit(plot));
+   go.setAttribute('aria-label','Visit '+name);
    const remove=button('Remove',()=>change(id,true));
    remove.setAttribute('aria-label','Remove '+name+'’s home from saved homes');
-   row.append(button('Visit '+name,()=>visit(plot)),remove);saved.append(row);
+   actions.append(go,remove);
+   row.append(caption,actions);saved.append(row);
   }
   for(const [id,control] of toggles){
    const selected=ids.includes(id);

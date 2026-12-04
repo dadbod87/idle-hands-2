@@ -162,7 +162,15 @@ test('saved home visits search 25 addresses and still use the real street and do
   expect((await quickVisit.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   expect(await saved(visitor).evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
   expect(await visitor.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await quickVisit.scrollIntoViewIfNeeded();
+  await saved(visitor).scrollIntoViewIfNeeded();
+  const caption=saved(visitor).locator('.housing-saved-row p');
+  const remove=button(visitor,'Remove Lane · test neighbor’s home from saved homes');
+  const header=visitor.locator('#panel .dialog-head');
+  await expect(caption).toBeInViewport({ratio:.95});
+  await expect(quickVisit).toBeInViewport({ratio:.95});
+  await expect(remove).toBeInViewport({ratio:.95});
+  expect((await caption.boundingBox())!.y).toBeGreaterThanOrEqual((await header.boundingBox())!.y+(await header.boundingBox())!.height);
+  expect((await remove.boundingBox())!.height).toBeLessThan(120);
   await visitor.screenshot({path:info.outputPath('phone-saved-home-large-text.png')});
   await visitor.evaluate(()=>document.documentElement.style.fontSize='100%');
 

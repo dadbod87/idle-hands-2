@@ -181,14 +181,25 @@
   padding:.6rem;
 }
 .housing-saved-homes h3 { margin:0 0 .35rem; }
-.housing-saved-homes .housing-record-actions + .housing-record-actions { margin-top:6px; }
-.housing-record-actions { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px; }
-.housing-record-actions button { min-height:44px; min-width:44px; overflow-wrap:anywhere; }
+.housing-saved-row + .housing-saved-row { margin-top:8px; }
+#panel-body .housing-saved-row p { margin:0 0 .25em; overflow-wrap:anywhere; }
+.housing-record-actions { display:flex;flex-wrap:wrap;gap:6px; }
+#panel-body .housing-record-actions .destination {
+  flex:1 1 min(100%,5.6rem);
+  width:auto;
+  min-width:44px;
+  min-height:44px;
+  overflow-wrap:normal;
+}
 .housing-record-actions button[aria-pressed='true'] { background:#dce8ce; }
 .housing-record-search { display:grid;gap:4px;margin:.6rem 0 .3rem; }
 .housing-record-search input { box-sizing:border-box;width:100%;min-height:44px;font:inherit; }
 .housing-record-status:empty { display:none; }
 .housing-record-row[hidden] { display:none; }
-@media (max-width:350px) {
-  body:has(.shell.large-text) .housing-record-row .housing-record-actions { grid-template-columns:1fr; }
+@media (max-width:500px) {
+  #panel:has([data-registry-records]) { width:calc(100vw - 16px);max-width:calc(100vw - 16px); }
+  #panel:has([data-registry-records]) .dialog-head h2 {
+    font-size:clamp(1rem,6.8vw,1.35rem);
+    overflow-wrap:normal;
+  }
 }

@@ -47,6 +47,10 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
  const title=document.createElement('h3');title.textContent='Borrow a rod';
  const intro=document.createElement('p');intro.textContent='Survey three spots. Walk away while your line is out, then come back to reel in and record what you find.';
  const sketch=document.createElement('div');sketch.className='river-survey-sketch';sketch.setAttribute('aria-hidden','true');
+ const bobber=document.createElement('span');
+ const ripple=document.createElement('span');
+ bobber.className='river-survey-bobber';ripple.className='river-survey-ripple';
+ sketch.append(ripple,bobber);
  const status=document.createElement('p');status.className='river-survey-status';status.setAttribute('role','status');
  const actions=document.createElement('div');actions.className='river-survey-actions';
  const back=document.createElement('button');back.type='button';back.className='destination';
@@ -68,6 +72,28 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
  try{if(!remote)locks=navigator.locks;}catch{/* The notebook can still be read. */}
  let note='';
  let showReceipt=false;
+ let motion:Animation|undefined;
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ function animate(action:'cast'|'dip'|'record',target:HTMLElement){
+  motion?.cancel();
+  if(document.hidden||reducedMotion.matches||!target.getClientRects().length)return;
+  let frames:Keyframe[];
+  if(action==='cast')frames=[
+   {translate:'-34px -24px',rotate:'-38deg',opacity:0},
+   {translate:'0 3px',rotate:'8deg',opacity:1,offset:.72},
+   {translate:'0 0',rotate:'0deg'},
+  ];
+  else if(action==='dip')frames=[
+   {translate:'0 0',rotate:'0deg'},
+   {translate:'0 7px',rotate:'17deg',offset:.42},
+   {translate:'0 0',rotate:'0deg'},
+  ];
+  else frames=[{backgroundColor:'#dce9d0'},{backgroundColor:'#f4e7c9'}];
+  motion=target.animate(frames,{duration:action==='record'?500:380,easing:'ease-out'});
+ }
+ const stopMotion=()=>{if(document.hidden||reducedMotion.matches)motion?.cancel();};
+ reducedMotion.addEventListener('change',stopMotion);
+ document.addEventListener('visibilitychange',stopMotion);
 
  const now=remote?.now??Date.now;
  const canWrite=()=>remote?remote.canWrite():!!locks;
@@ -85,12 +111,14 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
 
   busy=true;control.disabled=true;
   let recorded:RiverSpot|null=null;
+  let castConfirmed=false;
   try{
    if(remote){
     const result=await remote.save(action,()=>!closed);
     note=result.message;
     if(result.ok){
      recorded=result.action.kind==='reel'?result.action.cast.spot:null;
+     castConfirmed=result.action.kind==='cast';
      showReceipt=recorded!==null;
      onSave(result.action);
     }
@@ -104,6 +132,7 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
     catch(error){if(localStorage.getItem(RIVER_SURVEY_KEY)!==encoded)throw error;}
     onSave(action);
     recorded=action.kind==='reel'?action.cast.spot:null;
+    castConfirmed=action.kind==='cast';
     showReceipt=recorded!==null;
     note=action.kind==='cast'?'Line out at '+RIVER_SPOTS[action.spot].name+'.':'Recorded in your Journal.';
    });
@@ -116,6 +145,10 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
    if(!closed){
     render();
     const receipt=recorded&&!award.hidden?award:recorded?notebook.querySelector<HTMLLIElement>(`[data-river-find="${recorded}"]`):null;
+    if(recorded){
+     const find=notebook.querySelector<HTMLElement>(`[data-river-find="${recorded}"]`);
+     if(find)animate('record',find);
+    }else if(castConfirmed)animate('cast',bobber);
     if(receipt){
      if(receipt!==award)receipt.tabIndex=-1;
      receipt.focus({preventScroll:true});
@@ -155,7 +188,10 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
   if(notebook.nextElementSibling!==before)surface.insertBefore(notebook,before);
   intro.hidden=browseFinds||remaining.length===0;
   sketch.hidden=browseFinds||remaining.length===0;
-  sketch.dataset.river=cast?'casting':remaining.length?'idle':'complete';
+  if(!cast){
+   sketch.dataset.river='idle';
+   delete sketch.dataset.spot;
+  }
   if(remote?.retryAvailable()){
    award.hidden=true;
    status.textContent=note||'A river request is waiting for confirmation.';
@@ -169,8 +205,17 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
    const reel=button('Reel in and record', {kind:'reel',cast});
    status.textContent=note||'Line out at '+RIVER_SPOTS[cast.spot].name+'.';
    actions.append(clock,reel);
+   const key=cast.spot+':'+cast.readyAt;
+   if(sketch.dataset.cast!==key){
+    sketch.dataset.cast=key;
+    sketch.dataset.river='pending';
+   }
+   sketch.dataset.spot=cast.spot;
    const update=()=>{
     const seconds=Math.max(0,Math.ceil((cast.readyAt-now())/1000));
+    const dipped=sketch.dataset.river==='waiting'&&!seconds;
+    sketch.dataset.river=seconds?'waiting':'ready';
+    if(dipped&&!busy)animate('dip',bobber);
     clock.textContent=seconds?'Check the float in '+seconds+' s.':'The float dipped. Your find can wait until you return.';
     reel.disabled=seconds>0||busy||!canWrite();
     if(seconds)timer=window.setTimeout(update,Math.min(1000,Math.max(1,cast.readyAt-now())));
@@ -187,9 +232,20 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
  function savedElsewhere(event:StorageEvent){if(!busy&&(event.key===RIVER_SURVEY_KEY||event.key===null)){note='Notebook updated in another tab.';render();}}
  if(!remote)window.addEventListener('storage',savedElsewhere);
  render();
- const unsubscribe=remote?.subscribe(()=>{if(!busy&&!closed)render();});
+ const unsubscribe=remote?.subscribe(()=>{
+  if(busy||closed)return;
+  const previous=document.activeElement;
+  const focused=previous instanceof HTMLButtonElement&&actions.contains(previous)?previous.textContent:null;
+  render();
+  if(focused){
+   const replacement=Array.from(actions.querySelectorAll('button')).find(control=>control.textContent===focused&&!control.disabled);
+   (replacement??status).focus({preventScroll:true});
+  }
+ });
  return ()=>{
   closed=true;window.clearTimeout(timer);unsubscribe?.();
+  motion?.cancel();reducedMotion.removeEventListener('change',stopMotion);
+  document.removeEventListener('visibilitychange',stopMotion);
   if(!remote)window.removeEventListener('storage',savedElsewhere);
  };
 }

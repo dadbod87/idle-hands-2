@@ -162,6 +162,14 @@ test('Riverwalk practice lets a resident leave a line out and return to record t
    page.on('pageerror',error=>errors.push(error.message));
    page.on('request',req=>{if(new URL(req.url()).pathname.startsWith('/api/'))requests.push(req.url());});
    await page.addInitScript(()=>{
+    const newAnimations:string[]=[];
+    Object.assign(window,{__riverAnimations:newAnimations});
+    const animate=Element.prototype.animate;
+    Element.prototype.animate=function(...args:Parameters<typeof animate>){
+     if(this.classList.contains('river-survey-bobber'))newAnimations.push('bobber');
+     if(this.hasAttribute('data-river-find'))newAnimations.push('find');
+     return animate.apply(this,args);
+    };
     if(sessionStorage.getItem('riverwalk-position'))return;
     localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:70,y:17}}));
     sessionStorage.setItem('riverwalk-position','1');
@@ -171,6 +179,8 @@ test('Riverwalk practice lets a resident leave a line out and return to record t
    await page.goto('/');
    const nearby=()=>page.evaluate(()=>(window as any).__pilot?.snapshot().nearby);
    const state=()=>page.evaluate(()=>(window as any).__pilot.workshop());
+   const animations=()=>page.evaluate(()=>(window as any).__riverAnimations as string[]);
+   const sketch=page.locator('.river-survey-sketch');
    const float=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.commons.life?.riverFloat);
    const anchor={spot:'reeds',x:2310,y:371};
    const boot=async()=>{
@@ -193,6 +203,9 @@ test('Riverwalk practice lets a resident leave a line out and return to record t
    if(touch)await cast.tap();else await cast.press('Enter');
    const reel=page.getByRole('button',{name:'Reel in and record'});
    await expect(reel).toBeDisabled();
+   await expect(sketch).toHaveAttribute('data-river','waiting');
+   await expect(sketch).toHaveAttribute('data-spot','reeds');
+   await expect.poll(animations).toEqual(name==='short'?[]:['bobber']);
    await expect(page.getByRole('status').filter({hasText:'Line out at Reed bank'})).toBeVisible();
    const standing=await page.evaluate(()=>({
     current:(window as any).__pilot.snapshot().position,
@@ -238,7 +251,11 @@ test('Riverwalk practice lets a resident leave a line out and return to record t
    if(touch)await returnToRiver.tap();else await returnToRiver.press('Enter');
    await expect(page.getByRole('heading',{name:'Borrow a rod'})).toBeVisible();
    await expect(reel).toBeEnabled();
+   await expect(sketch).toHaveAttribute('data-river','ready');
+   expect(await animations()).toEqual([]);
+   await page.screenshot({path:out+'/ready-panel-'+name+'.png'});
    if(touch)await reel.tap();else await reel.press('Enter');
+   await expect.poll(animations).toEqual(name==='desktop'?[]:['find']);
    const log=page.getByRole('list',{name:'Recorded river finds'});
    await expect(log.getByRole('listitem')).toHaveCount(1);
    await expect(log).toContainText('A ribbon of pondweed');

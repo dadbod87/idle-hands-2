@@ -7,34 +7,60 @@
 #panel-body .river-survey :is(h3,p,ul) { margin: 0; }
 #panel .river-survey [hidden] { display: none; }
 .river-survey-sketch {
+ --cast-bank: 50%;
  position: relative;
  height: 72px;
  overflow: hidden;
  border: 2px solid #546e66;
  border-radius: 4px;
- background: repeating-linear-gradient(176deg,#aac5b2 0 10px,#bbd0bc 11px 12px,#aac5b2 13px 22px);
+ background:
+  repeating-linear-gradient(176deg,#aac5b2 0 10px,#bbd0bc 11px 12px,#aac5b2 13px 22px);
 }
-.river-survey-sketch::before {
+.river-survey-sketch[data-spot='reeds'] { --cast-bank: 25%; }
+.river-survey-sketch[data-spot='bridge'] { --cast-bank: 50%; }
+.river-survey-sketch[data-spot='riffle'] { --cast-bank: 75%; }
+.river-survey-sketch::before,
+.river-survey-sketch::after {
  content: '';
  position: absolute;
- inset-block-start: 29px;
- inset-inline-start: calc(50% - 46px);
- width: 92px;
- height: 28px;
- border: 1px solid #6c9990;
+ bottom: -8px;
+ width: 24%;
+ height: 34px;
+ background: #6b8462;
+ border: 2px solid #4d6857;
+ border-radius: 70% 38% 10% 12%;
+ transform: rotate(9deg);
+}
+.river-survey-sketch::before { left: -6px; }
+.river-survey-sketch::after { right: -6px; transform: scaleX(-1) rotate(9deg); }
+.river-survey-ripple {
+ position: absolute;
+ top: 37px;
+ left: var(--cast-bank);
+ width: 88px;
+ height: 20px;
+ transform: translateX(-50%);
+ border: 1px solid #5d8c81;
  border-radius: 50%;
- box-shadow: 0 0 0 5px #719f9133, inset 0 0 0 5px #719f9133;
+ box-shadow: 0 0 0 4px #719f9138;
 }
-.river-survey-sketch[data-river='casting']::after {
- content: '';
+.river-survey-bobber {
+ display: none;
  position: absolute;
- left: 50%;
- bottom: 24px;
+ left: var(--cast-bank);
+ bottom: 23px;
  width: 10px;
  height: 24px;
+ transform: translateX(-50%);
  border: 2px solid #554b39;
  border-radius: 7px;
- background: linear-gradient(to bottom,#bd714d 50%,#ebdab3 50%);
+ background: linear-gradient(to bottom,#bd714d 50%,#f7e5be 50%);
+}
+.river-survey-sketch[data-spot] .river-survey-bobber { display: block; }
+.river-survey-sketch[data-river='ready'] .river-survey-bobber { bottom: 20px; rotate: 13deg; }
+.river-survey-sketch[data-river='ready'] .river-survey-ripple {
+ border: 2px solid #416a5e;
+ box-shadow: 0 0 0 4px #d2e3c7;
 }
 .river-survey-actions { display: grid; gap: .4rem; }
 .river-survey-actions button { min-height: 44px; }

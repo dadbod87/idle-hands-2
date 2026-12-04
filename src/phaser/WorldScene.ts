@@ -1,3 +1,4 @@
+import {CafeFrontArt,type CafeFrontPhase} from './CafeFrontArt.ts';
 import {RiverCrewArt} from './RiverCrewArt.ts';
 import type {RiverCrew} from '../game/river-crew.ts';
 import {PAPER_DUCK_ART,type PaperDuck} from '../game/paper-duck.ts';
@@ -309,6 +310,15 @@ export class WorldScene extends Phaser.Scene {
   private canopyTransformWrites=0;
   private canopies:Array<{key:string;image:Phaser.GameObjects.Image;phase:number;baseX:number}>=[];
   private townfolk:Array<{id:string;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text}>=[];
+  private cafeFront?:CafeFrontArt;
+  private cafePhase:CafeFrontPhase='collecting';
+  setCafeFront(phase:CafeFrontPhase,reveal=false){
+    if(phase===this.cafePhase)return false;
+    const liveOpening=this.cafePhase==='opening'&&phase==='open'&&reveal;
+    this.cafePhase=phase;
+    this.cafeFront?.show(phase,liveOpening&&!this.reducedMotion.matches&&!document.hidden);
+    return true;
+  }
   private steam?:Phaser.GameObjects.Graphics;
   private steamBaseY=0;
   private ambientMs=0;
@@ -1476,7 +1486,7 @@ export class WorldScene extends Phaser.Scene {
     this.room = this.session.room;this.loadedHomePlotId=this.homePlotId;this.loadedDistrictId=this.districtId;this.streetViews=[];this.streetDirty=true;this.residentialLife=undefined;this.houseView=undefined;this.pennantView=undefined;
     this.canopyTransformWrites=0;
     this.riverCrewArt=undefined;
-    this.canopies=[];this.townfolk=[];this.steam=undefined;this.orchardKeeper=undefined;this.graftTree=undefined;this.graftStake=undefined;this.valleyCanopy=undefined;this.marketBunting=undefined;this.ambientMs=0;
+    this.canopies=[];this.townfolk=[];this.steam=undefined;this.orchardKeeper=undefined;this.graftTree=undefined;this.graftStake=undefined;this.valleyCanopy=undefined;this.marketBunting=undefined;this.cafeFront=undefined;this.ambientMs=0;
     for(const id of RESIDENT_IDS){const texture=this.textures.get('variety-resident-'+id);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
     for(const id of RESIDENT_IDS)for(const prefix of this.activityPrefixes)this.parseActivityTexture(prefix+id);
     const activityLoaded=(key:string)=>{this.activityLoading.delete(key);this.parseActivityTexture(key);};
@@ -1563,7 +1573,10 @@ export class WorldScene extends Phaser.Scene {
         for(const box of meta.lightingWindows??[])litWindows.push({...box,x:left+box.x,y:top+box.y});
         const bounds=meta.occlusion??{x:0,y:foot.y-180,width:meta.width,height:180};
         this.occluders.push({image:building,x:left+bounds.x,y:top+bounds.y+bounds.height,width:bounds.width,height:bounds.height});
-        if(key==='cafe'){this.steam=this.add.graphics().setPosition(left+162.5,top+9).setDepth(22*TILE+1);this.steamBaseY=top+9;this.steam.fillStyle(0xf8f1df).fillEllipse(0,0,13,19).fillEllipse(-5,-12,17,16).fillEllipse(2,-25,20,14);}
+        if(key==='cafe'){
+          this.cafeFront=new CafeFrontArt(this,building,left,top,22*TILE);
+          this.cafeFront.show(this.cafePhase);
+          this.steam=this.add.graphics().setPosition(left+162.5,top+9).setDepth(22*TILE+1);this.steamBaseY=top+9;this.steam.fillStyle(0xf8f1df).fillEllipse(0,0,13,19).fillEllipse(-5,-12,17,16).fillEllipse(2,-25,20,14);}
       }
       for(const [resource,x,name] of [['scrap',21,'Scrap'],['timber',23,'Timber'],['supplies',25,'Supplies']] as const){
         const meta=depotArt(resource),prop=this.add.image((x+.5)*TILE,29*TILE,meta.id).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(29*TILE);
@@ -2027,7 +2040,7 @@ export class WorldScene extends Phaser.Scene {
       if(event.target.closest('[data-ui-scroll]')){this.keys.clear();this.movementReset=true;}
     };
     document.addEventListener('focusin',readingFocus);
-    const motionChanged=()=>this.updateAmbient(0);this.reducedMotion.addEventListener('change',motionChanged);
+    const motionChanged=()=>{if(this.reducedMotion.matches)this.cafeFront?.settle();this.updateAmbient(0);};this.reducedMotion.addEventListener('change',motionChanged);
     document.addEventListener('keydown', onDown); document.addEventListener('keyup', onUp);
     window.addEventListener('blur', clear); document.addEventListener('visibilitychange', clear);
     document.addEventListener('freeze', clear);window.addEventListener('pagehide', clear);
@@ -2177,6 +2190,7 @@ export class WorldScene extends Phaser.Scene {
     valleyGraft:this.graftTree?.visible?this.graftTree.texture.key:null,
     valleyCanopy:!!this.valleyCanopy?.visible,
     marketBunting:!!this.marketBunting?.visible,
+    cafeFront:this.cafeFront?.metrics()??null,
     paperDuck:!!this.paperDuckView?.visible,
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
@@ -2410,6 +2424,7 @@ export class WorldScene extends Phaser.Scene {
     this.updateAmbient(delta);
     this.sky?.update(this.skyNow(),delta,this.room==='workshop'||this.room==='lodging'||this.room==='glasshouse'||isFieldRoute(this.room)||this.room.startsWith('home'),this.ambientEnabled,this.skyFixture);
     for(const item of this.occluders){const hidden=x>item.x&&x<item.x+item.width&&y<item.y&&y>item.y-item.height;item.image.setAlpha(hidden?.55:1);}
+    this.cafeFront?.syncOcclusion();
     if (this.samplePresentationFrames && this.lastFrame && !document.hidden) { this.frameSamples.push(time - this.lastFrame); if (this.frameSamples.length > 600) this.frameSamples.shift(); }
     this.lastFrame = this.samplePresentationFrames?time:0;
     this.updateDecorations(x,y);

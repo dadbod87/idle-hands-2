@@ -1,3 +1,4 @@
+import {emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import {gloveLayerKey,gloveSheet,validGloveDye,type GloveDye} from '../game/copperwork-gloves.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_SIGN,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
@@ -799,6 +800,13 @@ export class WorldScene extends Phaser.Scene {
     if(this.lanternGlow.depth!==y-8)this.lanternGlow.setDepth(y-8);
   }
   private depthsArt?:LowerWorksArt;
+  private surveyAnnex:SurveyAnnex=emptyAnnex;
+  setSurveyAnnex(next:SurveyAnnex){
+    const current=this.surveyAnnex;
+    if(current.intake===next.intake&&current.drain===next.drain&&current.permit===next.permit)return;
+    this.surveyAnnex=next;
+    this.depthsArt?.drawAnnex(next);
+  }
   pumpworksState?:()=>PumpworksState|null;
   pumpworksEncounter?:()=>{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null;recovering:boolean};
   private hopper?:Phaser.GameObjects.Image;
@@ -1757,6 +1765,7 @@ export class WorldScene extends Phaser.Scene {
       }));
     } else if(isLowerRoom(this.room)) {
       this.depthsArt=new LowerWorksArt(this,this.room);
+      this.depthsArt.drawAnnex(this.surveyAnnex);
       if(this.textures.exists('pumpworks-sounding-rod'))this.soundingRod=this.add.image(0,0,'pumpworks-sounding-rod').setScale(.55).setOrigin(.5,1).setVisible(false);
       if(this.textures.exists('pumpworks-field-bow'))this.fieldBow=this.add.image(0,0,'pumpworks-field-bow').setScale(.49).setOrigin(.5,1).setVisible(false);
       if(this.textures.exists('pumpworks-breeze-staff'))this.fieldStaff=this.add.image(0,0,'pumpworks-breeze-staff').setScale(.56).setOrigin(.5,1).setVisible(false);

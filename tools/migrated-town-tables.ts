@@ -4,5 +4,5 @@ export const MIGRATED_TOWN_TABLES=[
   'glasshouse_plants','glasshouse_project','glasshouse_reviews','housing_builds','housing_quotes',
   'lower_pumpworks_outings','maintenance_events','maintenance_lessons','market_fair','noticeboard','outings',
   'players','plots','project_events','quest_awards','season_scores','snack_parcels',
-  'supply_favors','tailored_kerchiefs','trail_stamps','valley_court',
+  'supply_favors','survey_annex','tailored_kerchiefs','trail_stamps','valley_court',
 ] as const;

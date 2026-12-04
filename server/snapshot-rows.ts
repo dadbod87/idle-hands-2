@@ -37,6 +37,7 @@ export type SnapshotRows={
  incoming_favor_until:StoredTime;
  valley_court:unknown;
  market_fair:unknown;
+ survey_annex:unknown;
  home_guestbook:unknown;
  lesson:{started_at:StoredTime;ready_at:StoredTime;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacy_satisfied:boolean}|null;
  stamps:Array<{landmark_id:string}>;
@@ -139,6 +140,8 @@ const query = `select /* coherent-town-snapshot */
  ) end as valley_court,
  (select jsonb_build_object('makers',f.makers,'startedAt',f.started_at,'readyAt',f.ready_at)
   from ih2.market_fair f where f.id=1) as market_fair,
+ (select jsonb_build_object('intake',a.intake,'drain',a.drain,'permit',a.permit)
+  from ih2.survey_annex a where a.player_id=$1) as survey_annex,
  case when resident.position->>'room' in ('home','home-expanded') then (
    select jsonb_build_object('plotId',g.id::text,'open',g.guestbook_open,
      'mine',g.guestbook_notes @> jsonb_build_array(jsonb_build_object('guestId',resident.id)),

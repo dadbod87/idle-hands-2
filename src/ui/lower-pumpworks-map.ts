@@ -1,10 +1,11 @@
+import {ANNEX_STOPS} from '../game/survey-annex.ts';
 import {LOWER_LOOT, type LowerProgress} from '../game/lower-pumpworks.ts';
 import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, lowerAreaAt, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, SLUICE_WAYMARKS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import type {Point, Stop} from '../game/world.ts';
 import './lower-pumpworks-map.css';
 
 const routeOrder={
-  'pumpworks-depths':['depths-stairs-down','depths-bench','depths-exit',LIFT_TOP_ID,'depths-tool-chest','depths-gallery','depths-mite-cache','depths-archive','depths-archive-chest'],
+  'pumpworks-depths':['depths-stairs-down','depths-bench','depths-exit',LIFT_TOP_ID,'depths-tool-chest',ANNEX_STOPS.intake.id,'depths-gallery','depths-mite-cache','depths-archive','depths-archive-chest'],
   'pumpworks-sluice':['depths-stairs-up',LIFT_BOTTOM_ID,'depths-kiln-chest','depths-spillway',COLLECTOR_SALVAGE_TRAY.id,COLLECTOR_BELL.id,'depths-collector-chest'],
 } satisfies Record<LowerRoom,readonly string[]>;
 const floorInk={safe:'#d7bc7c',work:'#aaa274',water:'#72978b',danger:'#b57d62'};
@@ -103,6 +104,7 @@ export function lowerPumpworksMap(
       else if(stop.id===LIFT_BOTTOM_ID)status=next?.liftOpen?'Return to the landing':'Unlatch from here';
       else if(stop.id==='depths-exit')status='Exit to the survey locker';
       else if(stop.id==='depths-bench')status='Restore Health and Mana';
+      else if(stop.id===ANNEX_STOPS.intake.id)status=next?.archiveClaim?'Survey Annex · use your chart':'Survey Annex · needs the Archive chart';
       else if(stop.id==='depths-archive')status='Pass west for the stairs';
       else if(stop.id==='depths-stairs-down')status='Walk around uncleared chambers';
       else if(stop.id===COLLECTOR_BELL.id)status=next?.collectorClaim?'Optional rematch':'Unlocks after your trophy';

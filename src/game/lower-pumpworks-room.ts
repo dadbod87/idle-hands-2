@@ -1,3 +1,4 @@
+import {ANNEX_STOPS} from './survey-annex.ts';
 import type {Point,Stop,World} from './world.ts';
 
 type Floor='upper'|'lower';
@@ -39,9 +40,10 @@ export const DUNGEON:Record<Floor,Level>={
   {name:'Lamplit landing',bounds:[4,20,13,11],kind:'safe'},
   {name:'Valve gallery',bounds:[5,4,22,10],kind:'work'},
   {name:'Stores',bounds:[24,22,13,8],kind:'work'},
+  {name:'Survey Annex',bounds:[25,13,11,7],kind:'work'},
   {name:'Flooded archive',bounds:[39,18,13,11],kind:'water'},
   {name:'Sluice bend',bounds:[43,5,11,10],kind:'water'},
- ],[[9,12,6,10],[15,24,12,4],[35,24,7,4],[45,13,4,8],[25,8,20,4]],[
+ ],[[9,12,6,10],[15,24,12,4],[35,24,7,4],[45,13,4,8],[25,8,20,4],[29,19,3,4]],[
   {id:'exit',name:'Willow meadow',point:{x:6,y:28},kind:'door'},
   {id:'lift-top',name:'Freight lift',point:{x:14,y:28},kind:'door'},
   {id:'mite',name:'Filter mite',point:{x:18,y:8},kind:'foe'},
@@ -116,6 +118,7 @@ const upper = LOWER_ROOMS[0], lower = LOWER_ROOMS[1];
 export const LOWER_WORLDS: Record<LowerRoom, World> = {
   [upper]: {...DUNGEON.upper.world, stops: [
     LANDING_BENCH,
+    ...Object.values(ANNEX_STOPS),
     {id:'depths-gallery',name:'Valve gallery',point:{x:12.1,y:10.6},text:'Filter mites react to movement. Dodge their lunge and strike while they recover.'},
     landmark(upper, 'exit', {
       id: 'depths-exit', name: 'Upper Pumpworks', transition: 'pumpworks', arrival: {x:5.25,y:14.65},

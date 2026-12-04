@@ -1,3 +1,4 @@
+import {ANNEX_STOPS,emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import type Phaser from 'phaser';
 import {paintPumpworksMasonry} from './PumpworksMasonry.ts';
 import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LANDING_BENCH, LOWER_ROOMS, SALVAGE_TRAY_ART, SLUICE_WAYMARKS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
@@ -10,6 +11,7 @@ const stone={safe:0x998668,work:0xa38a62,water:0x56807a,danger:0x906d5a};
 const chamberFinishes:Partial<Record<string,{surface:'wood'|'brick'|'plates';tone:number}>>={
   Stores:{surface:'wood',tone:0xa88a64},
   'Lower walking bridge':{surface:'wood',tone:0x97886a},
+  'Survey Annex':{surface:'plates',tone:0x748878},
   'Silt kiln':{surface:'brick',tone:0xa77458},
   'Valve gallery':{surface:'plates',tone:0x7c8c81},
   'Flooded archive':{surface:'plates',tone:0x648b80},
@@ -39,6 +41,7 @@ function diamond(ink:Phaser.GameObjects.Graphics,x:number,y:number,radius:number
 
 export class LowerWorksArt {
   private readonly floor:Phaser.GameObjects.Graphics;
+  private annex?:Phaser.GameObjects.Graphics;
   private readonly waterLight:Phaser.GameObjects.Graphics;
   private waterPhase:number|null=null;
   private readonly ward:Phaser.GameObjects.Graphics;
@@ -130,6 +133,11 @@ export class LowerWorksArt {
       this.drawSign({x:15.1,y:25.4},'Stores / stairs →');
       this.drawSign({x:11.4,y:20.2},'Gallery ↑');
       this.drawSign({x:43.2,y:23.9},'Stairs ↗');
+      this.drawSign({x:28.6,y:22},'Survey Annex ↑');
+      this.annex=scene.add.graphics().setDepth(-998);
+      this.drawAnnex(emptyAnnex);
+      for(const stop of Object.values(ANNEX_STOPS))this.label(pixel(stop.point.x),pixel(stop.point.y)+13,stop.name);
+
     }else{
       this.drawSign({x:23.8,y:28.2},'Kiln →');
       this.drawSign({x:17.4,y:23.2},'Spillway ↑');
@@ -148,6 +156,29 @@ export class LowerWorksArt {
       part.fillStyle(0xe4c581,1).fillCircle(trayX,trayY-16,5);
       part.fillStyle(outline,1).fillCircle(trayX,trayY-16,2);
       this.tray={part,label:this.label(trayX,trayY+12,COLLECTOR_SALVAGE_TRAY.name).setVisible(false)};
+    }
+  }
+  drawAnnex(state:SurveyAnnex){
+    const ink=this.annex;
+    if(!ink)return;
+    ink.clear();
+    const positions=Object.fromEntries(Object.entries(ANNEX_STOPS).map(([id,{point}])=>
+      [id,{x:pixel(point.x),y:pixel(point.y)}]));
+    const desk=positions.permit;
+    hardware(ink,desk.x-34,desk.y-14,68,21,0x6d7668);
+    ink.fillStyle(state.permit?0x535c4e:state.intake&&state.drain?0xf1d488:0x8b9b80,1)
+      .fillRect(desk.x-16,desk.y-11,32,9);
+    for(const key of ['intake','drain'] as const){
+      const {x,y}=positions[key],done=state[key];
+      const channel=done?0xa8d5bd:0x68837a;
+      ink.lineStyle(12,outline,1).lineBetween(x,y-12,x,desk.y-8).lineBetween(x,desk.y-8,desk.x,desk.y-8);
+      ink.lineStyle(6,channel,1).lineBetween(x,y-12,x,desk.y-8).lineBetween(x,desk.y-8,desk.x,desk.y-8);
+      hardware(ink,x-22,y-20,44,27,0x6e7462);
+      ink.fillStyle(outline,1).fillCircle(x,y-9,13);
+      ink.lineStyle(3,0xe3bd77,1).strokeCircle(x,y-9,10);
+      if(done){
+        ink.lineStyle(3,0xe0ecd1,1).lineBetween(x-5,y-9,x-1,y-4).lineBetween(x-1,y-4,x+6,y-15);
+      }else ink.lineStyle(3,0xd4a66b,1).lineBetween(x-8,y-9,x+8,y-9).lineBetween(x,y-17,x,y-1);
     }
   }
   private paintChamber({name,kind,bounds:[left,top,width,height]}:ReturnType<typeof levelFor>['spaces'][number]){

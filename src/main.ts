@@ -1,3 +1,5 @@
+import {ANNEX_ACTIONS,ANNEX_STOPS,emptyAnnex,type AnnexAction} from './game/survey-annex.ts';
+import {showSurveyAnnex,surveyAnnexJournal} from './ui/survey-annex.ts';
 import {marketFairOpen} from './game/market-fair.ts';
 import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
 import {showMarketShelter} from './ui/market-shelter.ts';
@@ -712,7 +714,7 @@ const town=townMode?new TownClient({
  // Ordinary snapshots can race acknowledged movement. Only explicit entry/resume or an in-place forward expansion adopts feet.
  if(identityChanged||needResync||expandedInPlace||(snapshot.serverInstance&&snapshot.serverInstance!==serverInstance))adoptTownPosition(snapshot);
  workshop?.refreshPaperDoll();
- scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();paintValleyCanopy();paintMarketFair();paintJournalReady();if(snapshot.workshop.revision!==previous?.workshop.revision||snapshot.playerId!==previous.playerId||snapshot.serverInstance!==previous.serverInstance)supplyFavorPanel?.repaint();if(nearbyChatToggle)nearbyChatToggle.hidden=!nearbyChat?.enabled();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
+ scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();paintValleyCanopy();paintMarketFair();scene.setSurveyAnnex(snapshot.surveyAnnex??emptyAnnex);paintJournalReady();if(snapshot.workshop.revision!==previous?.workshop.revision||snapshot.playerId!==previous.playerId||snapshot.serverInstance!==previous.serverInstance)supplyFavorPanel?.repaint();if(nearbyChatToggle)nearbyChatToggle.hidden=!nearbyChat?.enabled();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
  onNearbyChat:entry=>{nearbyChat?.receive(entry);if(nearbyChat?.liveSpeech().length)refreshMenuFrame(2);},
  onChatReconnect:()=>nearbyChat?.refresh(),
  onSupplyFavors:offered=>{
@@ -1207,6 +1209,13 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   });
   body.prepend(report.ready);
   body.append(report.card);
+  const annex=surveyAnnexJournal(town,()=>{
+   if(session.room==='pumpworks-depths')showPlaces(ANNEX_STOPS.intake.id);
+   else if(session.room==='pumpworks-sluice')showLowerExitRoutes();
+   else if(session.room==='pumpworks')walkToPlace(DEPTHS_HATCH);
+   else goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
+  });
+  if(annex)body.append(annex);
  }
  pumpworks.journal(body,()=>{
   const state=pumpworks.current();
@@ -1907,7 +1916,18 @@ function openMarket(returnToBench?:VoidFunction){
 function walkToMarket(returnToBench?:VoidFunction){
  goNamedDestination('square',MARKET_SHELTER.id,()=>openMarket(returnToBench));
 }
+function openAnnex(action:AnnexAction){
+ if(!town){openSharedTownChoice('Survey Annex','Use the Archive Waterline Chart to set the two wheels in shared practice.');return;}
+ showSurveyAnnex({
+  open:openPanel,body,
+  atStation:target=>session.room==='pumpworks-depths'&&session.nearby()?.id===ANNEX_STOPS[target].id,
+  walk:target=>goNamedDestination('pumpworks-depths',ANNEX_STOPS[target].id,()=>openAnnex(target)),
+  pending:showPendingRequest,
+ },town,action);
+}
 function activate(stop: Stop) {
+ const annexAction=ANNEX_ACTIONS.find(action=>ANNEX_STOPS[action].id===stop.id);
+ if(annexAction){openAnnex(annexAction);return;}
   if(stop.id===MARKET_SHELTER.id){openMarket();return;}
   if(stop.id===BRIAR_PRACTICE_POST.id){void useBriarPracticePost();return;}
   if(stop.id===BRIAR_PRINT_STOP.id){void pullBriarPrint();return;}

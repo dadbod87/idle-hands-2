@@ -1,3 +1,4 @@
+import {ANNEX_ACTIONS,ANNEX_STOPS,emptyAnnex,surveyAnnexSchema,workSurveyAnnex,type SurveyAnnex} from '../src/game/survey-annex.ts';
 import {addMarketMaker,marketFairSchema,type MarketFair} from '../src/game/market-fair.ts';
 import {MAKERS_RIBBON,MAKERS_RIBBON_AWARD,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs} from '../src/game/market-shelter.ts';
 import {catalogApronProgress} from '../src/game/catalog-apron.ts';
@@ -72,6 +73,7 @@ export type TownSnapshot = {
   valleyGraft?:ValleyGraft;
   valleyCourt?:ValleyCourtState;
   marketFair?:MarketFair;
+  surveyAnnex?:SurveyAnnex;
   homeGuestbook?:HomeGuestbook;
   glasshouse?:GlasshouseSnapshot;
   glasshousePlant?:GlasshousePlant;
@@ -292,6 +294,7 @@ export class TownStore {
     const valleyGraft=player.valley_graft==null?null:valleyGraftSchema.parse(player.valley_graft);
     const valleyCourt=data.valley_court==null?null:valleyCourtStateSchema.parse(data.valley_court);
     const marketFair=marketFairSchema.parse(data.market_fair);
+    const surveyAnnex=data.survey_annex==null?undefined:surveyAnnexSchema.parse(data.survey_annex);
     const lessonRow=data.lesson;
     const lesson:MaintenanceLesson={startedAt:lessonRow?.started_at===null||!lessonRow?null:Number(lessonRow.started_at),readyAt:lessonRow?.ready_at===null||!lessonRow?null:Number(lessonRow.ready_at),completed:!!lessonRow?.completed,redeemed:!!lessonRow?.redeemed,route:lessonRow?.route??null,legacySatisfied:!!lessonRow?.legacy_satisfied};
     const stamps=data.stamps.map(row=>row.landmark_id);
@@ -306,7 +309,7 @@ export class TownStore {
     const collectorDial=dialLedger.safeParse(data.collector_dial);
     const outing=data.outing?outingSchema.parse(data.outing.state):createOuting();
     const mosswalkBoots=townMosswalkBoots(outing,player.worn_mosswalk_boots);
-    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
+    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(surveyAnnex?{surveyAnnex}:{}),...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
     const client=await this.pool.connect();
@@ -463,6 +466,39 @@ export class TownStore {
                 supplies:state.inventory.supplies-CANOPY_KIT_COST.supplies},
                 revision:state.revision+1,observedAt:now,lastMessage:message};
               result={ok:true,message,revision:state.revision,publicChanged:true};
+            }
+          }
+        }
+      }
+      else if(cmd.kind==='survey-annex'){
+        const submitted=z.object({...base,kind:z.literal('survey-annex'),
+          expectedPlayerId:idSchema,action:z.enum(ANNEX_ACTIONS)}).strict().safeParse(raw);
+        if(!submitted.success||submitted.data.expectedPlayerId!==id)reject('The active resident changed or the annex request was invalid.');
+        else{
+          const action=submitted.data.action,stop=ANNEX_STOPS[action];
+          if(!near(position,'pumpworks-depths',stop.id)||
+            !clearSegment('pumpworks-depths',position.position,stop.point,worlds['pumpworks-depths']))
+            reject('Walk to the '+stop.name.toLowerCase()+' before working on it.');
+          else{
+            const {rows:[entry]}=await client.query(
+              `select a.intake,a.drain,a.permit,p.progress->>'archiveClaim' is not null as chart
+               from ih2.players u left join ih2.survey_annex a on a.player_id=u.id
+               left join ih2.lower_pumpworks_outings p on p.player_id=u.id where u.id=$1`,[id],
+            );
+            const before=entry.intake===null?emptyAnnex:surveyAnnexSchema.parse({
+              intake:entry.intake,drain:entry.drain,permit:entry.permit,
+            });
+            const worked=workSurveyAnnex(before,action,entry.chart);
+            if(!('next' in worked))reject(worked.message);
+            else{
+              const next=worked.next;
+              await client.query(
+                `insert into ih2.survey_annex(player_id,intake,drain,permit) values($1,$2,$3,$4)
+                  on conflict(player_id) do update set intake=excluded.intake,drain=excluded.drain,permit=excluded.permit`,
+                [id,next.intake,next.drain,next.permit],
+              );
+              state={...state,revision:state.revision+1,observedAt:now,lastMessage:worked.message};
+              result={ok:true,message:worked.message,revision:state.revision};
             }
           }
         }

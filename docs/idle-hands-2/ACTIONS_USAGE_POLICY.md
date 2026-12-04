@@ -54,6 +54,12 @@ The November 30 local third-group diagnostic took 22.2 minutes, including five f
 
 The historical audit estimated 1,969 job-minutes across117 latest-attempt runs from November9–13. It is not an invoice or a current balance, and excludes reconciliation of other repositories, prior attempts and billing dates. See [usage audit](handoffs/2026-11-13-actions-usage.md). Emails, local tests and Codex usage are separate from hosted Actions minutes.
 
+## December 4 local shard headroom
+
+The latest inspected hosted run, [45232892583](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583), spent 13m39s to 16m20s in browser cases per shard, 20–36s installing Chromium, and 3–4s building each browser bundle. Repeated build setup is a small part of hosted time. This checkpoint measured no new hosted minutes.
+
+Two newer exact local runs on `653cd25` and `a1b6eb2` took 21.3 and 21.6 minutes for shard 3. The failing assertions remain recorded. The Pumpworks browser file used 154.8–158.3 seconds across those runs and the town overview file used 41.5–50.6 seconds. Move Pumpworks to group 1 and town overview to group 2. The affected Pumpworks field fixtures have their own residents, and the ordered shared-town family stays in group 2. This aims to reduce timeout risk within the existing 20-minute hosted cap. All cases, full PostgreSQL coverage, three Ubuntu jobs, and the exact-commit checks remain required. Measure the new full group results before claiming headroom. Moving cases between groups does not reduce aggregate runner time on its own.
+
 ## Owner billing reference
 
 Only the owner changes payment and budget settings. [Billing settings](https://github.com/settings/billing), [budget controls](https://docs.github.com/en/billing/how-tos/set-up-budgets), and [current runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing). Verify live rates when estimating costs. The discussed $10 ceiling was a suggestion, not an authorized or configured budget. When a budget is authorized, use an appropriate hard stop and alerts; record scope and confirmation without payment details or credentials.

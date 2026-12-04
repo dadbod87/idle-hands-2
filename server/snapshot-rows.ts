@@ -3,7 +3,7 @@ import {RIVER_CREW_AWARD,RIVER_CREW_WINDOW} from '../src/game/river-crew.ts';
 import {PAPER_DUCK_COOLDOWN,PAPER_DUCK_MS} from '../src/game/paper-duck.ts';
 import {MARKET_EXHIBIT_LIMIT} from '../src/game/market-exhibition.ts';
 import {MAKERS_RIBBON_AWARD} from '../src/game/market-shelter.ts';
-import {BRIAR_PRINT_AWARD} from '../src/game/briar-print.ts';
+import {BRIAR_PRINT_AWARD,MOSSWARD_WIN_AWARD} from '../src/game/briar-print.ts';
 import {VALLEY_PRESS_AWARD} from '../src/game/valley-print.ts';
 import type {tailoringFromRow} from './tailoring.ts';
 import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
@@ -109,6 +109,8 @@ const query = `select /* coherent-town-snapshot */
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$7)
          when 'briar-print' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$6)
+         when 'mossward-plaque' then exists(
+           select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$9)
          when 'notice-hanging' then exists(
            select 1 from ih2.tailored_kerchiefs t where t.player_id=p.owner_id and t.hanging_collected_at is not null)
          when 'collector-gauge' then exists(
@@ -236,6 +238,6 @@ const query = `select /* coherent-town-snapshot */
  where resident.id=$1`;
 
 export async function readSnapshotRows(client:PoolClient,id:string,now:number,key:string):Promise<SnapshotRows|undefined>{
- const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD,BRIAR_PRINT_AWARD,MAKERS_RIBBON_AWARD,RIVER_CREW_AWARD]);
+ const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD,BRIAR_PRINT_AWARD,MAKERS_RIBBON_AWARD,RIVER_CREW_AWARD,MOSSWARD_WIN_AWARD]);
  return rows[0];
 }

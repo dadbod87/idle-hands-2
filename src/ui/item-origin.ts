@@ -48,6 +48,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'makers-ribbon':{quality:'uncommon',source:'Finished two kinds of work for the Market Shelter'},
  'pond-print':{quality:'uncommon',source:'Founders’ Pond observations'},
  'briar-print':{quality:'uncommon',source:'Won the Briar Hollow practice bout'},
+ 'mossward-plaque':{quality:'uncommon',source:'Passed the wide-sweep drill in Briar Hollow'},
  'filter-mite-key':{quality:'uncommon',source:'Filter mite cache in the Valve gallery'},
  'archive-chart':{quality:'uncommon',source:'Flooded Archive chest'},
  'collector-gauge':{quality:'rare',source:'Collector’s chest'},

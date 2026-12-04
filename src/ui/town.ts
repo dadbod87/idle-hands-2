@@ -1,6 +1,6 @@
 import {PAPER_DUCK_ART,PAPER_DUCK_MINUTES} from '../game/paper-duck.ts';
 import {ownsMakersRibbon} from '../game/market-shelter.ts';
-import {ownsBriarPrint} from '../game/briar-print.ts';
+import {ownsBriarPrint,wonMosswardDrill} from '../game/briar-print.ts';
 import {HOME_NOTE_IDS,HOME_NOTE_LABELS,HOME_NOTE_LIMIT,HOME_NOTE_STAMPS,type HomeGuestbookAction} from '../game/home-guestbook.ts';
 import {ownsNoticeHanging} from '../game/tailoring.ts';
 import {ownsFirstPressing} from '../game/valley-print.ts';
@@ -221,7 +221,8 @@ export class TownUI {
   if(snapshot.surveyAnnex?.permit&&current!=='drainage-permit')choices.push('drainage-permit');
   if(ownsMakersRibbon(snapshot.quest.awarded)&&current!=='makers-ribbon')choices.push('makers-ribbon');
   if(ownsBriarPrint(snapshot.quest.awarded)&&current!=='briar-print')choices.push('briar-print');
-  const hasKeepsake=choices.some(choice=>choice==='drainage-permit'||choice==='makers-ribbon'||choice==='alder-swatch'||choice==='collector-gauge'||choice==='collector-dial'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging'||choice==='pond-print'||choice==='briar-print');
+  if(wonMosswardDrill(snapshot.quest.awarded)&&current!=='mossward-plaque')choices.push('mossward-plaque');
+  const hasKeepsake=choices.some(choice=>choice==='mossward-plaque'||choice==='drainage-permit'||choice==='makers-ribbon'||choice==='alder-swatch'||choice==='collector-gauge'||choice==='collector-dial'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging'||choice==='pond-print'||choice==='briar-print');
   if(!choices.length){
    if(!current)contents.append(this.p(snapshot.homeKeepsakeChoices===true?'Finish three tree studies or both woodland repairs to earn a certificate.':'Record three tree studies to earn the Neighborhood Naturalist certificate.'));
    return contents;
@@ -509,13 +510,13 @@ export class TownUI {
   const dialog=this.host.body.closest('dialog');
   if(dialog)dialog.scrollTop=scroll;
  }
- previewOwnKeepsake(item:'drainage-permit'|'makers-ribbon'|'collector-gauge'|'archive-chart'|'collector-dial'|'pond-print'|'briar-print'|'filter-mite-key'){
+ previewOwnKeepsake(item:'drainage-permit'|'makers-ribbon'|'collector-gauge'|'archive-chart'|'collector-dial'|'pond-print'|'briar-print'|'filter-mite-key'|'mossward-plaque'){
   const snapshot=this.client.snapshot,plot=snapshot?.plot;
   if(!snapshot||!plot||plot.ownerId!==snapshot.playerId||snapshot.homeKeepsakes!==true||
      !snapshot.position.room.startsWith('home')||snapshot.position.homePlotId!==plot.id)return;
   const earned=item==='drainage-permit'?snapshot.surveyAnnex?.permit:item==='makers-ribbon'?ownsMakersRibbon(snapshot.quest.awarded):item==='filter-mite-key'?snapshot.filterMiteKeyOwned:item==='collector-gauge'?snapshot.collectorGaugeOwned:
    item==='collector-dial'?snapshot.collectorDial?.status==='owned':item==='pond-print'?completePondWatch(snapshot.pondWatch):
-   item==='briar-print'?ownsBriarPrint(snapshot.quest.awarded):snapshot.archiveChartOwned;
+   item==='briar-print'?ownsBriarPrint(snapshot.quest.awarded):item==='mossward-plaque'?wonMosswardDrill(snapshot.quest.awarded):snapshot.archiveChartOwned;
   if(earned)this.showPlots(plot.id,item);
  }
  showPlots(plotId?:string,requested?:HomeKeepsake){

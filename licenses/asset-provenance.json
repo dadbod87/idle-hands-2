@@ -3,6 +3,16 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "mossward-plaque",
+      "path": "public/art/briar/mind-the-sweep.svg",
+      "sha256": "1db9fec7f79b06388ee4122e0aa6877ca5233ec4187069d57aaf42bbc7da00f4",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/briar/mind-the-sweep.svg",
+      "date": "2026-12-04",
+      "modifications": "Carved frame with a shell and a swept arrow for the Mossward practice award."
+    },
+    {
       "id": "neighborhood-tab",
       "path": "public/art/identity/neighborhood-tab.svg",
       "sha256": "feda9c62e46883b690cc97e1be134c5d9e71124891bf67bdf5c9351c4c72b235",

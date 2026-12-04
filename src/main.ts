@@ -12,7 +12,7 @@ import {marketFairOpen} from './game/market-fair.ts';
 import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
 import {showMarketShelter} from './ui/market-shelter.ts';
 import {wornGloves} from './game/copperwork-gloves.ts';
-import {BRIAR_PRINT,MOSSWARD_WIN_AWARD,ownsBriarPrint,wonBriarBout} from './game/briar-print.ts';
+import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout,wonMosswardDrill} from './game/briar-print.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH,MOSSWARD_POST} from './game/briar-hollow-room.ts';
 import {briarBoutFinished} from './game/briar-hollow.ts';
 import {weaponRankNotes} from './game/weapon-practice.ts';
@@ -80,7 +80,7 @@ import {headwearName,isHeadwear} from './art/headwear.ts';
 import { WORKSHOP_LODGE_BOARD } from './game/home-lodge.ts';
 import { benchWork } from './game/crafting-view.ts';
 import { SUNROOM_NOTEBOOK } from './game/home-sunroom.ts';
-import { displayedHomeKeepsake, HOME_DISPLAY_STOP_IDS, type HomeDisplaySlot, HOME_KEEPSAKES, POND_PRINT, COLLECTOR_GAUGE, COLLECTOR_DIAL, ARCHIVE_CHART } from './game/home-keepsake.ts';
+import { displayedHomeKeepsake, HOME_DISPLAY_STOP_IDS, type HomeDisplaySlot, HOME_KEEPSAKES, COLLECTOR_GAUGE, COLLECTOR_DIAL, ARCHIVE_CHART } from './game/home-keepsake.ts';
 import {FIRST_MORNING_KEY,readFirstMorning,saveFirstMorning,type MorningRead} from './game/first-morning.ts';
 import {mountDoorLight} from './ui/door-light.ts';
 import {ARRIVAL_STORIES} from './game/arrival-stories.ts';
@@ -857,14 +857,15 @@ function previewPondPrint(){
  if(!town){workshop.showJournal('pond');return;}
  previewFieldPrint('pond-print');
 }
-function previewFieldPrint(id:'pond-print'|'briar-print'){
+function previewFieldPrint(id:'pond-print'|'briar-print'|'mossward-plaque'){
  const snapshot=town?.snapshot,plot=snapshot?.plot;
- const earned=id==='pond-print'?completePondWatch(snapshot?.pondWatch):ownsBriarPrint(snapshot?.quest.awarded);
+ const earned=id==='pond-print'?completePondWatch(snapshot?.pondWatch):
+  id==='mossward-plaque'?wonMosswardDrill(snapshot?.quest.awarded):ownsBriarPrint(snapshot?.quest.awarded);
  if(!snapshot||!earned)return;
  if(plot&&plot.ownerId===snapshot.playerId&&session.room.startsWith('home')&&homePlotId===plot.id){
   townUI?.previewOwnKeepsake(id);return;
  }
- const print=id==='pond-print'?POND_PRINT:BRIAR_PRINT;
+ const print=HOME_KEEPSAKES[id];
  openPanel(print.name);
  const art=document.createElement('img');
  art.className='workshop-print-preview';art.dataset.fieldPrintPreview='';art.src=print.art;art.alt=print.alt;
@@ -1227,10 +1228,16 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   drill.className='journal-ready-return';
   drill.dataset.mosswardJournal='';
   const title=document.createElement('h3');
-  const passed=Array.isArray(briarAwards)&&briarAwards.includes(MOSSWARD_WIN_AWARD);
+  const passed=wonMosswardDrill(briarAwards);
   title.textContent=passed?'Mossward drill passed':'Mossward drill unlocked';
   drill.append(title);
-  if(canWalkToPress&&!passed){
+  if(passed){
+   const preview=document.createElement('button');
+   preview.type='button';preview.className='destination';
+   preview.textContent='Preview Mind the Sweep';
+   preview.onclick=()=>previewFieldPrint('mossward-plaque');
+   drill.append(preview);
+  }else if(canWalkToPress){
    const action=document.createElement('button');
    action.type='button';action.className='destination';
    action.textContent='Walk to Mossward practice';

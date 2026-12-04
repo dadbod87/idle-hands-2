@@ -120,7 +120,9 @@ test('playable housing current inventory and durable construction',{skip:!url},a
   const home=build.snapshot.plot!;
   const inside:TownPosition={room:'home-expanded',homePlotId:home.id,position:{x:9,y:11}};
   const display={kind:'display-home-keepsake',plotId:home.id,keepsake:'briar-print',slot:'entry'};
+  const plaque={...display,keepsake:'mossward-plaque'};
   await store.savePosition('aster',inside);
+  assert.match((await act('aster',plaque,inside)).message,/Pass the Mossward drill/);
   assert.equal((await act('aster',display,inside)).ok,false);
   assert.deepEqual(await store.saveBriarPrint('aster'),{eligible:false,firstPrint:false});
   const wins=await Promise.all([store.recordBriarWin('aster'),store.recordBriarWin('aster')]);
@@ -151,6 +153,17 @@ test('playable housing current inventory and durable construction',{skip:!url},a
   const stored=(await new TownStore(pool,{now:()=>now}).snapshot('aster')).plot;
   assert.equal(stored?.workroomDisplay,'briar-print');
   assert.equal(stored?.wallDisplay,undefined);
+  assert.equal((await act('bea',plaque,inside)).ok,false);
+  const hung=await act('aster',plaque,inside);
+  assert.ok(hung.ok,hung.message);
+  const touring=await restarted.snapshot('bea');
+  const seen=touring.plots.find(plot=>plot.id===home.id);
+  assert.equal(seen?.wallDisplay,'mossward-plaque');
+  assert.equal(seen?.workroomDisplay,'briar-print');
+  assert.equal(touring.quest.awarded.includes(MOSSWARD_WIN_AWARD),false);
+  assert.ok((await act('aster',{...plaque,keepsake:null},inside)).ok);
+  assert.equal((await restarted.snapshot('bea')).plots.find(plot=>plot.id===home.id)?.wallDisplay,undefined);
+  assert.ok((await restarted.snapshot('aster')).quest.awarded.includes(MOSSWARD_WIN_AWARD));
  });
  await t.test('the Filter mite key only becomes public after its owner confirms a home display',async()=>{
   await confirm('aster','garden-studio-2');

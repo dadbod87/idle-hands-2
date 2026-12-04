@@ -12,6 +12,7 @@ export function distribution(values:number[]){const a=[...values].sort((a,b)=>a-
 export function queryCategory(text:string){
  const q=text.trim().toLowerCase();
  if(q.startsWith('select /* coherent-town-snapshot */'))return'read.snapshot';
+ if(q.startsWith('with saved as (')&&q.includes('insert into ih2.command_receipts'))return'write.command_receipts';
  if(q.startsWith('begin'))return'transaction.begin';if(q.startsWith('commit'))return'transaction.commit';if(q.startsWith('rollback'))return'transaction.rollback';
  if(q.includes('pg_advisory_xact_lock'))return'lock.advisory';
  if(q.includes('for update'))return'lock.row';

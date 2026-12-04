@@ -31,7 +31,7 @@ The sewing candidate’s local Chromium shards took 16.5, 15.0 and 20.5 minutes 
 
 ### Confirmed neighborhood work and field options
 
-- The exact prior baseline `653cd25cb3d1ffd3410acf20bf3b44f766fadbd2` passed all 362 browser checks across its three shards (117, 109, and 136).
+- The exact prior baseline `653cd25cb3d1ffd3410acf20bf3b44f766fadbd2` finished with 362 of 364 passing across its three shards (117, 109, and 136 passing). Both failures in shard 3 came from fixed four-chest Journal headings after the fifth chamber was added. The later candidate updates those two exact headings.
 - `45fefb495236e7c32e312f746d0f8b0de608f2df` passed 769 local game and database checks, including real PostgreSQL restart. Independent connected browsers paired at the two Riverwalk gauges and collected separate stamps. Fresh Chromium and WebKit visits checked the invited paper duck, separate homeowner/guest controls and expiry. The expiry was advanced in the disposable fixture. The first native invocation shared a checkout with a temporary browser spec and failed inventory validation. The clean exact-source run passed.
 - `a027fecc` passed 770 game and database checks including restart, plus focused Chromium and WebKit desktop and phone checks. The upstairs bench saved and restored Bind across reload, a mite was interrupted and the same intent could not charge Mana twice. Ward and Ground remained covered. The focused browser fixture pre-positioned fictional residents and seeded one point of Intelligence.
 - `5e5be125` passed the two focused workbench outing cases across desktop, phone, and short landscape with doubled text. During the simulated job deadline the focused action stayed put, while an unfocused outing cleared after the job became collectible.

@@ -34,3 +34,11 @@
   max-inline-size:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
  }
 }
+
+.chat-speaker-mutes { border:1px solid var(--line); border-radius:4px; }
+.chat-speaker-mutes summary { padding:.56rem .65rem; cursor:pointer; min-height:44px; overflow-wrap:anywhere; }
+.chat-mute-controls { display:grid; gap:.38rem; min-width:0; padding:.25rem .65rem .65rem; }
+.chat-mute-controls select { width:100%; min-width:0; min-height:44px; padding:.35rem; font:inherit; }
+.chat-mute-controls button { margin:0; min-height:44px; }
+#panel-body .chat-mute-controls p { margin:0; overflow-wrap:anywhere; }
+#panel-body .chat-mute-controls p:empty { display:none; }

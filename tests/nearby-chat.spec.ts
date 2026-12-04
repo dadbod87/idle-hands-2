@@ -64,6 +64,22 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await expect(journal(box).locator('time')).toHaveCount(1);
   await expect(box.getByLabel('Hide speech bubbles')).toBeVisible();
   await box.screenshot({path:info.outputPath('phone-nearby-journal.png')});
+  await box.getByText('Mute nearby speakers',{exact:true}).tap();
+  const speaker=box.getByLabel('Recent speaker',{exact:true});
+  await speaker.selectOption('nearby-nell');
+  const mute=button(box,'Mute speaker');
+  await mute.scrollIntoViewIfNeeded();
+  await expect(mute).toBeInViewport({ratio:1});
+  await mute.tap();
+  await expect(journal(box)).toContainText('Messages from muted speakers are hidden.');
+  await expect(journal(box)).not.toContainText(reply);
+  await box.screenshot({path:info.outputPath('phone-muted-speaker.png')});
+  await button(box,'Close panel').tap();
+  await button(nell,'Chat').click();
+  await input.fill('This also stays hidden for Box.');
+  await input.press('Enter');
+  await expect(journal(nell)).toContainText('This also stays hidden for Box.');
+  expect(await bubble(box,'nearby-nell')).toBe(null);
   await box.bringToFront();
   await box.evaluate(()=>{
    sessionStorage.setItem('respect-browser-visibility','true');
@@ -71,7 +87,12 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   });
   await box.reload();
   await button(box,'Chat').tap();
+  await expect(journal(box)).not.toContainText(reply);
+  await box.getByText('Mute nearby speakers',{exact:true}).tap();
+  await speaker.selectOption('nearby-nell');
+  await button(box,'Unmute speaker').tap();
   await expect(journal(box)).toContainText(reply);
+  await expect(journal(box)).toContainText('This also stays hidden for Box.');
   expect(errors).toEqual([]);
  }finally{await desktop.close();await mobile.close();}
 });

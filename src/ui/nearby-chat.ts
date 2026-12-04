@@ -12,6 +12,23 @@ type ChatHost={
  activity:()=>void;
 };
 const ROOM_NAMES={square:'Town square',mossbank:'Mossbank', 'hidden-valley':'Hidden Valley'};
+const MUTE_LIMIT=24;
+const muteKey=(resident:string)=>'ih2:practice-chat-mutes:v1:'+resident;
+function readMutedSpeakers(resident:string){
+ const result=new Map<string,string>();
+ if(!resident)return result;
+ try{
+  const raw=localStorage.getItem(muteKey(resident));
+  if(!raw||raw.length>3500)return result;
+  const items:unknown=JSON.parse(raw);
+  if(!Array.isArray(items))return result;
+  for(const row of items.slice(0,MUTE_LIMIT)){
+   if(Array.isArray(row)&&row.length===2&&typeof row[0]==='string'&&/^[a-z][a-z0-9-]{0,31}$/.test(row[0])&&
+    row[0]!==resident&&typeof row[1]==='string'&&row[1].length>=1&&row[1].length<=40)result.set(row[0],row[1]);
+  }
+ }catch{/* The mute controls still work for this visit. */}
+ return result;
+}
 const dateFormat=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',second:'2-digit'});
 function element<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string,className?:string){
  const node=document.createElement(tag);
@@ -26,6 +43,9 @@ export class NearbyChatView {
  private bubbles=new Map<string,NearbyMessage>();
  private view?:{root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
  private hiddenSpeech=false;
+ private resident='';
+ private muted=new Map<string,string>();
+ private muteView?:{root:HTMLDetailsElement;select:HTMLSelectElement;toggle:HTMLButtonElement;status:HTMLElement;roster:string};
  private draft='';
  private retry?:{input:ChatInput;until:number};
  private loading?:Promise<void>;
@@ -38,6 +58,12 @@ export class NearbyChatView {
   if(current!==this.identity){
    if(this.view?.root.isConnected)this.view.root.replaceChildren(element('p','The practice session changed. Reopen Chat.'));
    this.identity=current;
+   const resident=current?snapshot!.playerId:'';
+   if(resident!==this.resident){
+    this.resident=resident;
+    this.muted=readMutedSpeakers(resident);
+   }
+   this.muteView=undefined;
    this.entries=[];
    this.bubbles.clear();
    this.draft='';
@@ -53,7 +79,7 @@ export class NearbyChatView {
   this.sync();
   const room=this.host.room(),now=this.client.serverNow();
   if(this.hiddenSpeech||!this.bubbles.size||!chatRoom(room))return [];
-  for(const [id,entry] of this.bubbles)if(entry.room!==room||entry.sentAt+CHAT_BUBBLE_MS<=now)this.bubbles.delete(id);
+  for(const [id,entry] of this.bubbles)if(this.muted.has(id)||entry.room!==room||entry.sentAt+CHAT_BUBBLE_MS<=now)this.bubbles.delete(id);
   return [...this.bubbles.values()].sort((a,b)=>b.sequence-a.sequence).slice(0,3);
  }
  receive(entry:NearbyMessage){
@@ -61,7 +87,8 @@ export class NearbyChatView {
   if(!this.identity||this.entries.some(candidate=>candidate.sequence===entry.sequence))return;
   this.merge([entry]);
   this.confirm(entry);
-  if(entry.room===this.host.room()&&entry.sentAt+CHAT_BUBBLE_MS>this.client.serverNow())this.bubbles.set(entry.senderId,entry);
+  if(!this.muted.has(entry.senderId)&&entry.room===this.host.room()&&entry.sentAt+CHAT_BUBBLE_MS>this.client.serverNow())
+   this.bubbles.set(entry.senderId,entry);
   this.paint();
  }
  private merge(messages:NearbyMessage[]){
@@ -141,11 +168,65 @@ export class NearbyChatView {
   const activity=element('button','Activity journal','chat-activity');
   activity.type='button';
   activity.onclick=this.host.activity;
-  root.append(audience,list,settings,label,composer,status,activity);
+  root.append(audience,list,settings,this.speakerMutes(),label,composer,status,activity);
   this.view={root,list,input,send,status,audience};
   this.host.body.append(root);
   this.paint();
   this.refresh();
+ }
+ private speakerMutes(){
+  const root=element('details',undefined,'chat-speaker-mutes');
+  root.append(element('summary','Mute nearby speakers'));
+  const controls=element('div',undefined,'chat-mute-controls');
+  const label=element('label','Recent speaker');
+  const select=element('select');
+  select.id='chat-speaker-choice';
+  label.htmlFor=select.id;
+  const toggle=element('button','Mute speaker','destination');
+  toggle.type='button';
+  const status=element('p');
+  status.setAttribute('role','status');
+  controls.append(label,select,toggle,status);
+  root.append(controls);
+  this.muteView={root,select,toggle,status,roster:''};
+  select.onchange=()=>this.paintMutes();
+  toggle.onclick=()=>{
+   const id=select.value;
+   const name=this.muted.get(id)??this.entries.find(entry=>entry.senderId===id)?.senderName;
+   if(!id||id===this.resident||!name)return;
+   const muted=!this.muted.has(id);
+   if(muted&&this.muted.size>=MUTE_LIMIT){
+    status.textContent='Unmute a speaker before adding another.';
+    return;
+   }
+   if(muted){
+    this.muted.set(id,name);
+    this.bubbles.delete(id);
+   }else this.muted.delete(id);
+   let saved=true;
+   try{localStorage.setItem(muteKey(this.resident),JSON.stringify([...this.muted]));}
+   catch{saved=false;}
+   status.textContent=name+(muted?' muted':' unmuted')+(saved?'.':' for this visit.');
+   this.paint();
+  };
+  return root;
+ }
+ private paintMutes(){
+  const view=this.muteView;
+  if(!view?.root.isConnected)return;
+  const speakers=new Map(this.muted);
+  for(const entry of this.entries)if(entry.senderId!==this.resident)speakers.set(entry.senderId,entry.senderName);
+  view.root.hidden=speakers.size===0&&!view.root.open;
+  const options=[...speakers].map(([id,name])=>[id,this.muted.has(id)?name+' · muted':name] as const);
+  const roster=JSON.stringify(options);
+  if(view.roster!==roster){
+   const selection=view.select.value;
+   view.select.replaceChildren(new Option('Choose a speaker',''),...options.map(([id,name])=>new Option(name,id)));
+   view.select.value=speakers.has(selection)?selection:'';
+   view.roster=roster;
+  }
+  view.toggle.disabled=!view.select.value;
+  view.toggle.textContent=this.muted.has(view.select.value)?'Unmute speaker':'Mute speaker';
  }
  private paintControls(){
   const view=this.view;
@@ -160,7 +241,7 @@ export class NearbyChatView {
   const view=this.view;
   if(!view?.root.isConnected)return;
   const pinned=view.list.scrollHeight-view.list.clientHeight-view.list.scrollTop<22;
-  const rows=this.entries.map(entry=>{
+  const rows=this.entries.filter(entry=>!this.muted.has(entry.senderId)).map(entry=>{
    const row=element('li');
    const label=element('div',undefined,'chat-meta');
    const name=element('strong',entry.senderName);
@@ -173,7 +254,9 @@ export class NearbyChatView {
    row.append(label,message);
    return row;
   });
-  view.list.replaceChildren(...(rows.length?rows:[element('li','No nearby messages yet.')]));
+  view.list.replaceChildren(...(rows.length?rows:[element('li',this.entries.length?
+   'Messages from muted speakers are hidden.':'No nearby messages yet.')]));
+  this.paintMutes();
   if(pinned)view.list.scrollTop=view.list.scrollHeight;
   this.paintControls();
  }

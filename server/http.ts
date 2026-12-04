@@ -248,7 +248,9 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     continue;
    }
    if(current.value.room!=='pumpworks')continue;
-   if(!fieldConnected(id)&&!field.inRoom(id)&&!interruptedFields.has(id))continue;
+   const connected=fieldConnected(id),interrupted=interruptedFields.has(id);
+   if(!connected&&!field.inRoom(id)&&!interrupted)continue;
+   if(connected&&!interrupted&&!field.tickDue(id,now()))continue;
    metrics.fieldUpdates++;
    void actorWork(id,async()=>{
     await settleFieldInterruption(id);

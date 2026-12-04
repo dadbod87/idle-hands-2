@@ -65,12 +65,21 @@ const where=(input:SharedFieldAction,position:TownPosition):PumpworksPlace|null=
    clearSegment('pumpworks',position.position,stop.point,PUMPWORKS_ROOM)?station.place:null;
 };
 
+const QUIET_FIELD_VIEW_MS=1000;
+
 export class SharedField {
  private runs=new Map<string,Run>();
  private sequence=0;
  private store:FieldStore;private instance:string;
  constructor(store:FieldStore,instance:string){this.store=store;this.instance=instance;}
  inRoom(id:string){return this.runs.get(id)?.inRoom===true;}
+ tickDue(id:string,now:number){
+  const run=this.runs.get(id);
+  if(!run?.inRoom||!run.record.state.cleared||run.recovery)return true;
+  // The cleared room has no patrol to advance. Reload completion still publishes immediately.
+  const reloadAt=run.magazine.reloadAt;
+  return (reloadAt!==null&&reloadAt<=now)||now-run.sentAt>=QUIET_FIELD_VIEW_MS;
+ }
  invalidate(id:string){this.runs.delete(id);}
  private nextSequence(run:Run){run.sequence=++this.sequence;}
  async get(id:string,position:TownPosition,now:number){
@@ -116,7 +125,7 @@ export class SharedField {
   const reloaded=magazine!==run.magazine;
   run.magazine=magazine;
   if(reloaded)run.message='Repeater loaded.';
-  if(!reloaded&&now-run.sentAt<(still?1000:100))return false;
+  if(!reloaded&&now-run.sentAt<(still?QUIET_FIELD_VIEW_MS:100))return false;
   run.sentAt=now;return true;
  }
  async leave(id:string,now:number,stay=false){

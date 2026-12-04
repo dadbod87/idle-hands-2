@@ -76,6 +76,13 @@ test('Shared travel reaches Mossbank through the restored Inkwood road and check
     headers:{Cookie:cookie},signal:controller.signal,
    });
    assert.equal(response.status,200);
+   // Headers can reach the test before the stream joins the town roster.
+   // The first frame proves the connection is registered for proximity checks.
+   const reader=response.body!.getReader();
+   try{
+    const frame=await reader.read();
+    assert.ok(!frame.done&&frame.value.byteLength>0);
+   }finally{reader.releaseLock();}
   }
   const aster=await login('aster'),bea=await login('bea'),casey=await login('casey');
   assert.equal((await request('movement',arrival,bea)).status,409);

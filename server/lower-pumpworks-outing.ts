@@ -1,4 +1,4 @@
-import {lowerRecoverySite} from '../src/game/lower-recovery.ts';
+import {lowerRecoverySite,recoveryItem,recoveryName} from '../src/game/lower-recovery.ts';
 import {BIND_MANA,BIND_OPENING_MS} from '../src/game/breeze-spells.ts';
 import {FIELD_DRESSING_HEAL} from '../src/game/field-dressing.ts';
 import {defenseAgainst,defensiveCast} from '../src/game/stormglass-caster.ts';
@@ -268,7 +268,7 @@ export class LowerWorksOuting {
           outing.sentAt=-Infinity;
           if(hit.firstAid){
             outing.room=null;outing.firstAid=true;
-            if(hit.rationDropped)this.awardChanged(playerId);
+            if(hit.dropped)this.awardChanged(playerId);
           }
           else{outing.room=LOWER_ROOMS[0];outing.returnTo=START;}
           return outing;
@@ -304,29 +304,35 @@ export class LowerWorksOuting {
     const salvage=outing.progress.rematchSalvage;
     const dressing=outing.progress.dressingReceipt;
     const recovery=outing.progress.recovery;
-    if(input.kind==='recover-oatcake'){
-      if(input.expectedPlayerId!==playerId)return reply(false,'The active resident changed. No ration was recovered.');
+    if(input.kind==='recover-oatcake'||input.kind==='recover-field-dressing'){
+      if(input.expectedPlayerId!==playerId)return reply(false,'The active resident changed. No supply was recovered.');
+      const item=input.kind==='recover-field-dressing'?'field-dressing':'oatcake';
+      const name=recoveryName(item);
+      const destination=item==='oatcake'?'satchel':'Bag';
+      if(item!==recoveryItem(recovery))return reply(false,'That supply is not in the field pack.');
       if(recovery?.id===input.dropId&&recovery.receipt===input.id)
-        return reply(true,'Your oatcake is already back in your satchel.',{replayed:true});
+        return reply(true,'Your '+name+' is already back in your '+destination+'.',{replayed:true});
       if(input.expectedRevision!==outing.progress.revision||recovery?.id!==input.dropId)
         return reply(false,'Your field report changed. Check it again.');
       if([snackReceipt?.id,salvage?.lastClaim?.id,dressing?.id,outing.progress.wardReceipt?.id,outing.progress.oatcakeReceipt,
         ...Object.values(LOWER_LOOT).map(chest=>outing.progress[chest.field])].includes(input.id))
         return reply(false,'That request belongs to another action.');
       const site=lowerRecoverySite(recovery,now);
-      if(!site)return reply(false,'There is no ration waiting for pickup.');
+      if(!site)return reply(false,'There is no field pack waiting for pickup.');
       if(!connected||position.room!==site.room||distance(site.stop.point,position.position)>1.4||
          !clearSegment(site.room,position.position,site.stop.point,LOWER_WORLDS[site.room]))
-        return reply(false,site.expired?'Pick up your ration at the lamplit bench.':'Walk up to your dropped ration first.');
-      const saved=await this.store.recoverOatcake(playerId,outing.progress,site.room,input.id);
-      if(!saved)return reply(false,'Bring your field satchel before collecting the ration.');
+        return reply(false,site.expired?'Pick up your field pack at the lamplit bench.':
+          item==='oatcake'?'Walk up to your dropped ration first.':'Walk up to your dropped field dressing first.');
+      const saved=await this.store.recoverPack(playerId,outing.progress,site.room,input.id);
+      if(!saved)return reply(false,item==='oatcake'?'Bring your field satchel before collecting the ration.':'The dressing could not be confirmed. Check your Journal.');
       outing.progress=saved;
-      outing.oatcake=true;
+      if(item==='oatcake')outing.oatcake=true;
+      else outing.dressing=true;
       this.fieldChanged(playerId);
       this.awardChanged(playerId);
-      return reply(true,'Your oatcake is back in your satchel. Still structurally sound.');
+      return reply(true,'Your '+name+' is back in your '+destination+'. Still structurally sound.');
     }
-    if(recovery?.receipt===input.id)return reply(false,'That request belongs to ration recovery.');
+    if(recovery?.receipt===input.id)return reply(false,'That request belongs to field pack recovery.');
     if(input.kind==='use-field-dressing'){
       if(input.expectedPlayerId!==playerId)return reply(false,'The active resident changed. No dressing was used.');
       const restored=(points:number)=>'Field dressing used · '+points+' Health restored.';

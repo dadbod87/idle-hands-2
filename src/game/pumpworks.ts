@@ -252,7 +252,8 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   case 'start-field-dressing':{
    if(!options.connected||place!=='sewing-table'||!state.reported||state.rod==='unissued')
     return refuse('Report the Pumpworks survey before folding a dressing at the sewing table.');
-   if(state.fieldDressing)return refuse('Collect or use your current field dressing first.');
+   if(state.fieldDressing)return refuse(state.fieldDressing.phase==='dropped'?
+    'Recover your dropped dressing before folding another.':'Collect or use your current field dressing first.');
    if(options.sewingBusy||state.jerkin?.phase==='working')return refuse('Collect your current sewing order first.');
    if(!Number.isSafeInteger(now)||now<0||now>Number.MAX_SAFE_INTEGER-FIELD_DRESSING_TIME)
     return refuse('The sewing clock needs to settle.');

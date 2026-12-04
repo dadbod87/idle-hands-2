@@ -1414,3 +1414,66 @@ test('Stormglass Ground is a visible, timed pressure defense in the Collector ch
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });
+
+test('a dropped field dressing returns to Gear from the lamplit bench',async({browser,request},info)=>{
+ test.setTimeout(95_000);
+ const context=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const page=await context.newPage();
+ const port=process.env.IH2_HOUSING_REVIEW==='1'?4241:4231;
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const room=page.locator('#location');
+ const field=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedField());
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await page.goto('http://127.0.0.1:'+port+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Dressing Runner').tap();
+  await expect(room).toHaveAttribute('data-room','pumpworks-depths');
+  await expect.poll(async()=>(await view(page))?.fieldDressing).toBe(true);
+  await button('Places').tap();
+  await (await revealPlace(page,'[data-destination=depths-gallery]')).tap();
+  await expect.poll(async()=>(await read(page))?.nearby,{timeout:25000}).toBe('depths-gallery');
+  const point=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),
+   {x:miteOrigin.x-3.1,y:miteOrigin.y+.25});
+  await page.locator('canvas').tap({position:point});
+  await expect(room).toHaveAttribute('data-room','lodging',{timeout:18000});
+  await expect.poll(async()=>(await field())?.state.fieldDressing?.phase).toBe('dropped');
+  await button('Get up and recover').tap();
+  await button('Walk to the workshop door').tap();
+  await expect.poll(async()=>(await read(page))?.nearby,{timeout:20000}).toBe('lodging-exit');
+  await button('Step outside to the square').tap();
+  await expect(room).toHaveAttribute('data-room','square');
+  await button('Journal').tap();
+  const record=page.locator('[data-lower-recovery]');
+  await expect(record).toContainText('Dropped field dressing');
+  await expect(record).toContainText('One field dressing');
+  await record.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('phone-dropped-dressing.png')});
+  const advance=await request.post('http://127.0.0.1:'+(port+1)+'/advance-recovery-window');
+  expect(advance.ok()).toBe(true);
+  await button('Close panel').tap();
+  await button('Journal').tap();
+  const returnTrip=button('Walk to the Lower Pumpworks hatch');
+  await returnTrip.tap();
+  await expect.poll(async()=>(await read(page))?.nearby,{timeout:42000}).toBe('depths-hatch');
+  await button('Enter Lower Pumpworks').tap();
+  await expect(room).toHaveAttribute('data-room','pumpworks-depths');
+  await button('Journal').tap();
+  await expect(record).toContainText('First-aid parcel');
+  await expect(record).toContainText('First aid moved your field dressing');
+  await button('Open the recovery route').tap();
+  await button('Walk to First-aid parcel').tap();
+  await expect(button('Recover field dressing')).toBeEnabled();
+  await page.screenshot({path:info.outputPath('phone-recover-dressing.png')});
+  await button('Recover field dressing').tap();
+  await expect.poll(async()=>(await view(page))?.fieldDressing).toBe(true);
+  await expect.poll(async()=>(await field())?.state.fieldDressing).toEqual({phase:'packed'});
+  await expect.poll(async()=>(await view(page))?.progress.recovery?.receipt).toBeTruthy();
+  await expect(button('Recover field dressing')).toHaveCount(0);
+  await button('Bag').tap();
+  await bagPocket(page,'equipment').tap();
+  await inspectBagItem(page,'Field dressing',true);
+  await expect(page.locator('[data-pump-bag=field-dressing]')).toBeVisible();
+  expect(errors).toEqual([]);
+ }finally{await context.close();}
+});

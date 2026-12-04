@@ -121,7 +121,7 @@ export const lowerInputSchema=z.discriminatedUnion('kind',[
   z.object({...frameBase,kind:z.enum(['collect-rematch-salvage','collect-collector-dial']),expectedPlayerId:z.string().min(1).max(32),
     expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
   z.object({...frameBase,kind:z.literal('eat')}).strict(),
-  z.object({...frameBase,kind:z.literal('recover-oatcake'),dropId:z.uuid(),expectedPlayerId:z.string().min(1).max(32),
+  z.object({...frameBase,kind:z.enum(['recover-oatcake','recover-field-dressing']),dropId:z.uuid(),expectedPlayerId:z.string().min(1).max(32),
     expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
   z.object({...frameBase,kind:z.literal('eat-orchard-snack'),expectedPlayerId:z.string().min(1).max(32),chooseOrchard:z.literal(true).optional(),
     expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),

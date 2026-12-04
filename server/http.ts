@@ -328,9 +328,9 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      const intent=payload?lowerInputSchema.parse(await payload):null;
      if(intent?.kind==='use-field-dressing'&&intent.expectedPlayerId!==id)
       return json(res,409,{message:'The active resident changed. No dressing was used.'});
-     if((intent?.kind==='eat-orchard-snack'||intent?.kind==='collect-rematch-salvage'||intent?.kind==='collect-collector-dial'||intent?.kind==='recover-oatcake')&&intent.expectedPlayerId!==id)
+     if((intent?.kind==='eat-orchard-snack'||intent?.kind==='collect-rematch-salvage'||intent?.kind==='collect-collector-dial'||intent?.kind==='recover-oatcake'||intent?.kind==='recover-field-dressing')&&intent.expectedPlayerId!==id)
       return json(res,409,{message:intent.kind==='eat-orchard-snack'?
-        'The active resident changed. No snack was used.':intent.kind==='recover-oatcake'?'The active resident changed. No ration was recovered.':intent.kind==='collect-rematch-salvage'?
+        'The active resident changed. No snack was used.':(intent.kind==='recover-oatcake'||intent.kind==='recover-field-dressing')?'The active resident changed. No supply was recovered.':intent.kind==='collect-rematch-salvage'?
         'The active resident changed. No Scrap was collected.':'The active resident changed. No dial was collected.'});
      const current=await resident(id);
      return await serial(id,res,async()=>{

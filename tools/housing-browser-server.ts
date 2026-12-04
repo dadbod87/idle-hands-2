@@ -1,3 +1,4 @@
+import {RECOVERY_WINDOW_MS} from '../src/game/lower-recovery.ts';
 import {LANTERN_MS} from '../src/game/field-lantern.ts';
 import {RIVER_GAUGES} from '../src/game/river-crew.ts';
 import {MARKET_SHELTER} from '../src/game/market-shelter.ts';
@@ -62,6 +63,7 @@ const pondHomeGuest={id:'pond-print-guest',name:'Bank Guest'};
 const pikeOwner={id:'pike-point',name:'Point'};
 const pikePeer={id:'pike-ash',name:'Ash'};
 const recoveryResident={id:'depth-fixture-tern',name:'Tern'};
+const dressingRunner={id:'depth-dressing-runner',name:'Dressing Runner'};
 const satchelResidents=[
  {id:'field-cattail',name:'Cattail',expired:false},
  {id:'field-rill',name:'Rill',expired:true},
@@ -69,7 +71,7 @@ const satchelResidents=[
 const review=process.env.IH2_HOUSING_REVIEW==='1',apiPort=review?4240:4230,controlPort=review?4242:4232,gamePort=review?4241:4231;
 const {pool}=await openBrowserDatabase(review?'ih2_housing_review':'ih2_housing_browser');
 await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
-let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,gloveOwner,gloveObserver,apronOwner,plateOwner,platePeer,plateFighter,jerkinFighter,plateService,jerkinService,dressingTailor,marketMaker,marketGuest,annexSurveyor,annexVisitor,upstreamCrew,downstreamCrew,repeaterOwner,casterOwner,casterFighter,pondHomeowner,pondHomeGuest,pondResident,homeJournalResident,nightLanternResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
+let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,dressingRunner,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,gloveOwner,gloveObserver,apronOwner,plateOwner,platePeer,plateFighter,jerkinFighter,plateService,jerkinService,dressingTailor,marketMaker,marketGuest,annexSurveyor,annexVisitor,upstreamCrew,downstreamCrew,repeaterOwner,casterOwner,casterFighter,pondHomeowner,pondHomeGuest,pondResident,homeJournalResident,nightLanternResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const linn=await app.store.ensurePlayer('linn','Linn');
@@ -339,6 +341,15 @@ await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',
 await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[dresser.playerId,{
  ...freshLowerProgress(),revision:1,health:5,
 }]);
+await app.store.ensurePlayer(dressingRunner.id,dressingRunner.name);
+await app.store.savePosition(dressingRunner.id,{room:LOWER_ROOMS[0],position:LANDING_BENCH.point});
+await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[dressingRunner.id,{
+ ...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',oatcake:'used',reported:true,cleared:true,
+ fieldDressing:{phase:'packed'},
+}]);
+await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[dressingRunner.id,{
+ ...freshLowerProgress(),revision:1,health:1,
+}]);
 // The maker arrived with an actual planted and harvested crop, and a finished and placed bench project.
 const marketResident=await app.store.ensurePlayer(marketMaker.id,marketMaker.name);
 await app.store.ensurePlayer(marketGuest.id,marketGuest.name);
@@ -415,7 +426,7 @@ await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) va
 }]);
 // Separate fixture-only time control; never part of accepted game/API. All data is synthetic.
 const control=createServer((req,res)=>{
- const shifts={'/advance-six-hours':6*3600_000,'/advance-field-dressing':FIELD_DRESSING_TIME} as const;
+ const shifts={'/advance-six-hours':6*3600_000,'/advance-field-dressing':FIELD_DRESSING_TIME,'/advance-recovery-window':RECOVERY_WINDOW_MS} as const;
  const added=shifts[req.url as keyof typeof shifts];
  if(req.headers.host!=='127.0.0.1:'+controlPort||req.method!=='POST'||!added){res.writeHead(404);res.end();return;}
  offset+=added;

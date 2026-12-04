@@ -14,4 +14,5 @@ const stamp=z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 export const fieldDressingSchema=z.discriminatedUnion('phase',[
  z.object({phase:z.literal('working'),startedAt:stamp,readyAt:stamp}).strict(),
  z.object({phase:z.literal('packed')}).strict(),
-]).refine(order=>order.phase==='packed'||order.readyAt-order.startedAt===FIELD_DRESSING_TIME);
+ z.object({phase:z.literal('dropped'),dropId:z.uuid()}).strict(),
+]).refine(order=>order.phase!=='working'||order.readyAt-order.startedAt===FIELD_DRESSING_TIME);

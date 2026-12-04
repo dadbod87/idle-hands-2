@@ -279,11 +279,11 @@ export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsU
     return perform({id:crypto.randomUUID(),kind:'collect-collector-dial',
       expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
   }
-  function recoverOatcake(){
+  function recoverPack(){
     const active=view(),drop=active?.progress.recovery;
     if(!active||!drop||drop.receipt)return;
-    return perform({id:crypto.randomUUID(),kind:'recover-oatcake',dropId:drop.id,
+    return perform({id:crypto.randomUUID(),kind:drop.item==='field-dressing'?'recover-field-dressing':'recover-oatcake',dropId:drop.id,
       expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
   }
-  return {paint,attack,eat,applyDressing,reload,ringCollector,collectSalvage,collectDial,recoverOatcake,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
+  return {paint,attack,eat,applyDressing,reload,ringCollector,collectSalvage,collectDial,recoverPack,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
 }

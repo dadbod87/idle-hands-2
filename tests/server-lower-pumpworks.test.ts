@@ -1324,3 +1324,66 @@ test('Stormglass Ground uses two Mana to take a real Collector pressure hit in p
   await pool.end();
  }
 });
+
+test('a carried dressing can fall once and is recovered through the same atomic field-pack path',
+ {skip:!target,timeout:12_000},async()=>{
+ const pool=database(target);
+ const owner='lower-dropped-dressing',peer='lower-packed-ration';
+ const now=Date.UTC(2026,11,4,20);
+ const town=new TownStore(pool,{now:()=>now});
+ const field=new FieldStore(pool);
+ const dungeon=new LowerWorksStore(pool);
+ const here:TownPosition={room:LOWER_ROOMS[1],position:LOWER_START};
+ const landing:TownPosition={room:LOWER_ROOMS[0],position:START};
+ const initial={...freshLowerProgress(),revision:1,health:1};
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  for(const id of [owner,peer]){
+   await town.ensurePlayer(id);
+   await town.savePosition(id,here);
+   await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,{
+    ...freshPumpworks(),revision:1,cleared:true,reported:true,satchel:'carried',rod:'equipped',
+    oatcake:id===owner?'used':'packed',fieldDressing:{phase:'packed'},
+   }]);
+   await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[id,initial]);
+  }
+  const fallen=await dungeon.takeDamage(owner,initial,3,8,here,landing,0,now);
+  const other=await dungeon.takeDamage(peer,initial,3,8,here,landing,0,now);
+  assert.equal(fallen.firstAid,true);
+  assert.equal(fallen.dropped,'field-dressing');
+  assert.equal(other.dropped,'oatcake');
+  assert.equal(other.progress.recovery?.item,undefined);
+  assert.deepEqual((await field.read(peer)).state.fieldDressing,{phase:'packed'});
+  const drop=fallen.progress.recovery!;
+  assert.equal(drop.item,'field-dressing');
+  assert.equal(lowerRecoverySite(drop,now)?.stop.name,'Dropped field dressing');
+  assert.deepEqual((await town.snapshot(owner)).lowerRecovery,drop);
+  assert.equal((await town.snapshot(peer)).lowerRecovery?.item,undefined);
+  assert.deepEqual((await field.read(owner)).state.fieldDressing,{phase:'dropped',dropId:drop.id});
+  assert.deepEqual((await town.snapshot(owner)).position,FIRST_AID_CHECKPOINT);
+  assert.equal(await dungeon.recoverPack(owner,fallen.progress,LOWER_ROOMS[1],randomUUID()),null);
+
+  const recovery=await field.read(owner);
+  await field.apply(owner,recovery,'wake','bed',now+1000);
+  assert.equal((await field.read(owner)).state.recovering,false);
+  const fallback=lowerRecoverySite(drop,now+RECOVERY_WINDOW_MS)!;
+  assert.equal(fallback.expired,true);
+  assert.equal(fallback.room,LOWER_ROOMS[0]);
+  await town.savePosition(owner,{room:fallback.room,position:fallback.stop.point});
+  const receipt=randomUUID();
+  await assert.rejects(dungeon.recoverPack(owner,{...fallen.progress,revision:fallen.progress.revision+30},
+   fallback.room,receipt),/saved dungeon progress changed/);
+  assert.deepEqual((await field.read(owner)).state.fieldDressing,{phase:'dropped',dropId:drop.id});
+  assert.deepEqual((await dungeon.load(owner)).recovery,drop);
+  const saved=await dungeon.recoverPack(owner,fallen.progress,fallback.room,receipt);
+  assert.equal(saved?.recovery?.receipt,receipt);
+  assert.deepEqual((await field.read(owner)).state.fieldDressing,{phase:'packed'});
+  assert.equal((await town.snapshot(owner)).lowerRecovery,undefined);
+  assert.equal(await dungeon.recoverPack(owner,saved!,fallback.room,randomUUID()),null);
+  assert.deepEqual((await field.read(peer)).state.fieldDressing,{phase:'packed'});
+ }finally{
+  await pool.query('delete from ih2.players where id in ($1,$2)',[owner,peer]);
+  await pool.end();
+ }
+});

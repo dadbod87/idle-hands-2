@@ -1,4 +1,4 @@
-import {LOWER_RECOVERY_STOP,lowerRecoverySite} from './game/lower-recovery.ts';
+import {LOWER_RECOVERY_STOP,lowerRecoverySite,recoveryName} from './game/lower-recovery.ts';
 import {KILN_SCREEN_ID} from './game/kiln-screen.ts';
 import {tradePracticeLabel} from './game/trade-practice.ts';
 import {CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase,ciderJournalStatus} from './game/cider-court-batch.ts';
@@ -641,7 +641,7 @@ const depths=setupDepths({
   const reply=await town.sendDepths(input);
   if(reply.ok&&!reply.replayed){
    if(input.kind==='ring-collector-bell')music.cue('bell');
-   else if(input.kind==='recover-oatcake')music.cue('gather');
+   else if(input.kind==='recover-oatcake'||input.kind==='recover-field-dressing')music.cue('gather');
    else if(reply.stockChanged){
     music.cue('craft');
     if(reply.view.room===session.room&&reply.view.playerId===town.snapshot?.playerId&&!document.hidden&&scene.revealDepthsChest(input.kind))wakeRender();
@@ -1411,8 +1411,9 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
     currentLowerRecovery()?.room===session.room?LOWER_RECOVERY_STOP:
       session.room==='pumpworks-depths'?'depths-stairs-down':'depths-stairs-up',
    ):goNamedDestination('pumpworks',DEPTHS_HATCH.id);
-   const detail=paragraph(ration.expired?'First aid moved your oatcake to the lamplit landing.':
-    'One oatcake · '+(ration.room==='pumpworks-depths'?'Lower Pumpworks':'Lower sluice')+' · floor pickup until '+
+   const item=recoveryName(ration.item);
+   const detail=paragraph(ration.expired?'First aid moved your '+item+' to the lamplit landing.':
+    'One '+item+' · '+(ration.room==='pumpworks-depths'?'Lower Pumpworks':'Lower sluice')+' · floor pickup until '+
     new Date(ration.expiresAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+
     '. After that, collect it at the lamplit landing.');
    card.append(heading,detail,route);
@@ -1689,7 +1690,7 @@ function lowerChestAction(claim:LowerClaim,collected:boolean){
  return collected?name+' collected':'Open '+name;
 }
 function placeArrival(stop:Stop){
- if(stop.id===LOWER_RECOVERY_STOP){feedback.textContent='At your pickup. Choose Recover oatcake.';return;}
+ if(stop.id===LOWER_RECOVERY_STOP){feedback.textContent='At your pickup. Choose Recover '+recoveryName(currentLowerRecovery()?.item??'oatcake')+'.';return;}
  stop=resolvedStop(stop);if(stop.id==='home-door'&&stop.transition==='neighborhood'){feedback.textContent='At the front door. Choose Enter street.';return;}
  if(stop.id==='lodging-door'){feedback.textContent='At the boarding house. Choose Enter lodging.';return;}
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
@@ -1725,7 +1726,7 @@ function walkToPlace(stop:Stop,path?:readonly Point[]){
  if(stop.id===LOWER_RECOVERY_STOP){
   const site=currentLowerRecovery();
   if(!site||site.room!==session.room||Math.hypot(site.stop.point.x-stop.point.x,site.stop.point.y-stop.point.y)>.01){
-   feedback.textContent='The ration pickup changed. Check your Journal.';
+   feedback.textContent='The pickup changed. Check your Journal.';
    closePanel();return;
   }
  }
@@ -2367,7 +2368,7 @@ function activate(stop: Stop) {
     return;
   }
   if(isLowerRoom(session.room)){
-  if(stop.id===LOWER_RECOVERY_STOP){void depths.recoverOatcake();return;}
+  if(stop.id===LOWER_RECOVERY_STOP){void depths.recoverPack();return;}
   if(stop.id===LANDING_BENCH.id){void depths.rest();return;}
   if(stop.id===COLLECTOR_BELL.id){void depths.ringCollector();return;}
   if(stop.id===COLLECTOR_SALVAGE_TRAY.id){
@@ -2669,7 +2670,7 @@ scene.onFrame = () => {
   }
   const ration=isLowerRoom(session.room)?currentLowerRecovery():undefined;
   if(session.setLowerRecovery(ration?.room===session.room?ration.stop:null)&&placeWalk?.stopId===LOWER_RECOVERY_STOP){
-   session.stop();placeWalk=null;feedback.textContent='The ration pickup changed. Check your Journal.';
+   session.stop();placeWalk=null;feedback.textContent='The pickup changed. Check your Journal.';
   }
   const nearby=session.nearby(),stop=nearby?resolvedStop(nearby):undefined;
   const district=session.room==='square'?townDistrict(session.position):null;
@@ -2721,7 +2722,8 @@ scene.onFrame = () => {
      briarPress??homeReadingAction(stop);
     interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';
-    if(stop?.id===LOWER_RECOVERY_STOP)interactLabel.textContent='Recover oatcake';
+    const pickupAction=stop?.id===LOWER_RECOVERY_STOP?'Recover '+recoveryName(ration?.item??'oatcake'):undefined;
+    if(pickupAction)interactLabel.textContent=pickupAction;
     if(recoveringInBed)interactLabel.textContent='Get up';
     if(pullValleyPrint)interactLabel.textContent='Pull a cider print';
     if(stop?.id==='lodging-door')interactLabel.textContent='Enter lodging';
@@ -2730,7 +2732,7 @@ scene.onFrame = () => {
     if(stop&&orchardAvailable()&&orchardBranchFromStop(stop.id))interactLabel.textContent='Inspect branch';
     if(stop?.id==='trail-gate'&&!scene.bridgeRestored)interactLabel.textContent='Inspect bridge';
 
-    interactButton.setAttribute('aria-label',stop?.id===LOWER_RECOVERY_STOP?'Recover oatcake':recoveringInBed?'Get up at the first-aid bed':trayActionLabel??depthsAction??homeAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby'));
+    interactButton.setAttribute('aria-label',pickupAction??(recoveringInBed?'Get up at the first-aid bed':trayActionLabel??depthsAction??homeAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby')));
   }
   // A named stop can be visible while its restored shared position is still syncing.
   // Keep Inspect unavailable until the same input guard would accept its click.

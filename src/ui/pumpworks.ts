@@ -616,6 +616,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }else if(order?.phase==='packed'){
      panel.append(paragraph('One field dressing in your Bag.'));
      panel.append(button('Open Gear · Field dressing',()=>host.equipment('field-dressing')));
+    }else if(order?.phase==='dropped'){
+     panel.append(paragraph('Your dressing is in First Aid’s field pack. Check the recovery route in Journal.'));
     }else{
      panel.append(paragraph(FIELD_DRESSING_COST.supplies+' Supply · '+FIELD_DRESSING_TIME/60_000+' min · 1 carried'));
      const occupied=!!host.jerkinPattern?.().sewingBusy||state.jerkin?.phase==='working';

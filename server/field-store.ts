@@ -67,7 +67,16 @@ export async function consumeDungeonFieldDressing(db:PoolClient,id:string){
  return true;
 }
 
-export async function applyDungeonContact(db:PoolClient,id:string,baseDamage:number,health:number,prevention:FieldPrevention,canDropRation=false){
+export async function restoreDungeonFieldDressing(db:PoolClient,id:string,dropId:string){
+ const state=await lockedFieldState(db,id);
+ if(!state||state.fieldDressing?.phase!=='dropped'||state.fieldDressing.dropId!==dropId||
+    state.recovering||state.revision>=MAX_FIELD_REVISION)return false;
+ const restored=pumpworksRecordSchema.parse({...state,revision:state.revision+1,fieldDressing:{phase:'packed'}});
+ await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,restored]);
+ return true;
+}
+
+export async function applyDungeonContact(db:PoolClient,id:string,baseDamage:number,health:number,prevention:FieldPrevention,dropId?:string){
  const stored=await lockedFieldState(db,id);
  const before=stored??freshPumpworks();
  const contact=resolveArmorContact(before,baseDamage);
@@ -75,20 +84,23 @@ export async function applyDungeonContact(db:PoolClient,id:string,baseDamage:num
  // Reserve the final field revision for getting up from the bed.
  const firstAid=damage>=health&&before.revision<MAX_FIELD_REVISION-1;
  const worn=before.revision<MAX_FIELD_REVISION&&contact.conditions!==before.armorCondition;
- // Leave revisions for getting out of bed and recovering the retained ration.
- const rationDropped=canDropRation&&firstAid&&before.oatcake==='packed'&&before.satchel==='carried'&&before.revision<MAX_FIELD_REVISION-2;
+ // Leave revisions for getting up and recovering one carried supply.
+ const canDrop=!!dropId&&firstAid&&before.revision<MAX_FIELD_REVISION-2;
+ const dropped=canDrop?(before.oatcake==='packed'&&before.satchel==='carried'?'oatcake':
+  before.fieldDressing?.phase==='packed'?'field-dressing':null):null;
  const changed=worn||firstAid;
  const after=changed?pumpworksRecordSchema.parse({
   ...before,revision:before.revision+1,armorCondition:worn?contact.conditions:before.armorCondition,
   ...(firstAid?{health:0,recovering:true,fight:null}:{}),
-  ...(rationDropped?{oatcake:'used' as const}:{}),
+  ...(dropped==='oatcake'?{oatcake:'used' as const}:{}),
+  ...(dropped==='field-dressing'?{fieldDressing:{phase:'dropped',dropId}}:{}),
  }):before;
  if(changed){
   if(stored)await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,after]);
   else await db.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,after]);
  }
  const equipped=equippedArmor(after);
- return {damage,armor:fieldArmor(after),condition:equipped?armorCondition(after.armorCondition,equipped):null,changed,firstAid,rationDropped};
+ return {damage,armor:fieldArmor(after),condition:equipped?armorCondition(after.armorCondition,equipped):null,changed,firstAid,dropped};
 }
 
 // A confirmed result and its receipt occupy the same row. Ordinary town inventory

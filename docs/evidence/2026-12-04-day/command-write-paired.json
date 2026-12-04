@@ -1,0 +1,173 @@
+{
+  "method": "Six interleaved local HTTP trials with 20 fictional workshop residents, 140 confirmed stool placements and 20 same-command replays per trial. Half begin with completed orientation and a queued workshop job. All the expected item locations, stocks, deadlines, receipts and orientation awards were checked. Local Mac with full browser tests occurring separately on the same host. Query counts are client submissions, not statements executed inside each submitted statement.",
+  "runs": [
+    {
+      "trial": "a",
+      "source": "b86500ec471f06728d9a79773c5749f650c2b082",
+      "writes": 140,
+      "replays": 20,
+      "queryCount": 1770,
+      "categories": {
+        "other": 1420,
+        "award-attempt": 70,
+        "player-write": 140,
+        "receipt": 140
+      },
+      "commandMs": {
+        "count": 140,
+        "p50": 64.00529199999983,
+        "p95": 247.4901249999998,
+        "p99": 293.35737500000005,
+        "max": 304.5774999999999,
+        "sum": 13717.934375
+      },
+      "replayMs": {
+        "count": 20,
+        "p50": 46.328708000000006,
+        "p95": 49.23616700000002,
+        "p99": 49.728791999999885,
+        "max": 49.728791999999885,
+        "sum": 935.7953769999995
+      }
+    },
+    {
+      "trial": "b",
+      "source": "8c4603df1308e454e98a9fffc8a34773cd706a4c",
+      "writes": 140,
+      "replays": 20,
+      "queryCount": 1560,
+      "categories": {
+        "other": 1420,
+        "state-and-receipt": 140
+      },
+      "commandMs": {
+        "count": 140,
+        "p50": 29.607332999999926,
+        "p95": 65.07137499999999,
+        "p99": 83.522334,
+        "max": 84.8432499999999,
+        "sum": 4555.469916000001
+      },
+      "replayMs": {
+        "count": 20,
+        "p50": 27.64045800000008,
+        "p95": 36.912583999999924,
+        "p99": 37.02995800000008,
+        "max": 37.02995800000008,
+        "sum": 591.1462930000005
+      }
+    },
+    {
+      "trial": "c",
+      "source": "8c4603df1308e454e98a9fffc8a34773cd706a4c",
+      "writes": 140,
+      "replays": 20,
+      "queryCount": 1560,
+      "categories": {
+        "other": 1420,
+        "state-and-receipt": 140
+      },
+      "commandMs": {
+        "count": 140,
+        "p50": 26.55745899999988,
+        "p95": 52.16170899999997,
+        "p99": 61.91537500000004,
+        "max": 69.00679100000002,
+        "sum": 3909.6339989999997
+      },
+      "replayMs": {
+        "count": 20,
+        "p50": 40.99183300000004,
+        "p95": 50.41408299999989,
+        "p99": 51.187958999999864,
+        "max": 51.187958999999864,
+        "sum": 840.9647109999999
+      }
+    },
+    {
+      "trial": "d",
+      "source": "b86500ec471f06728d9a79773c5749f650c2b082",
+      "writes": 140,
+      "replays": 20,
+      "queryCount": 1770,
+      "categories": {
+        "other": 1420,
+        "award-attempt": 70,
+        "player-write": 140,
+        "receipt": 140
+      },
+      "commandMs": {
+        "count": 140,
+        "p50": 31.6795410000002,
+        "p95": 163.39641699999993,
+        "p99": 179.890083,
+        "max": 180.16933300000005,
+        "sum": 6152.981959999999
+      },
+      "replayMs": {
+        "count": 20,
+        "p50": 53.4369999999999,
+        "p95": 170.95895900000005,
+        "p99": 171.77195800000004,
+        "max": 171.77195800000004,
+        "sum": 2053.3568329999994
+      }
+    },
+    {
+      "trial": "e",
+      "source": "b86500ec471f06728d9a79773c5749f650c2b082",
+      "writes": 140,
+      "replays": 20,
+      "queryCount": 1770,
+      "categories": {
+        "other": 1420,
+        "award-attempt": 70,
+        "player-write": 140,
+        "receipt": 140
+      },
+      "commandMs": {
+        "count": 140,
+        "p50": 21.770500000000084,
+        "p95": 36.133959000000004,
+        "p99": 44.66187500000001,
+        "max": 44.76358300000004,
+        "sum": 3279.7652519999992
+      },
+      "replayMs": {
+        "count": 20,
+        "p50": 29.08508400000005,
+        "p95": 32.939583000000084,
+        "p99": 33.05512500000009,
+        "max": 33.05512500000009,
+        "sum": 593.1317920000001
+      }
+    },
+    {
+      "trial": "f",
+      "source": "8c4603df1308e454e98a9fffc8a34773cd706a4c",
+      "writes": 140,
+      "replays": 20,
+      "queryCount": 1560,
+      "categories": {
+        "other": 1420,
+        "state-and-receipt": 140
+      },
+      "commandMs": {
+        "count": 140,
+        "p50": 24.37545799999998,
+        "p95": 48.83299999999997,
+        "p99": 61.68675000000002,
+        "max": 62.50712500000003,
+        "sum": 3670.887549999999
+      },
+      "replayMs": {
+        "count": 20,
+        "p50": 59.12737500000003,
+        "p95": 141.05383299999994,
+        "p99": 145.66287499999999,
+        "max": 145.66287499999999,
+        "sum": 1738.407586
+      }
+    }
+  ]
+}

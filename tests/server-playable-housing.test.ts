@@ -34,7 +34,7 @@ test('playable housing current inventory and durable construction',{skip:!url},a
     return {
      query:async(sql:string,values?:unknown[]):Promise<QueryResult>=>{
       const result=await client.query(sql,values);
-      if(sql.startsWith('insert into ih2.command_receipts'))receiptWritten=true;
+      if(sql.includes('insert into ih2.command_receipts'))receiptWritten=true;
       if(receiptWritten&&sql.includes('from ih2.players resident')){
        responseReads++;
        const stored=result.rows[0];

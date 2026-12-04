@@ -1197,17 +1197,34 @@ export class TownStore {
           }
         }
       }
+      const receipt = [cmd.id, hash(raw), result];
       if (result.ok) {
-        if (questStep(state).complete) await client.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing', [id, 'orientation-v1']);
-        if(orchardUpdate)await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now(),orchard=$4 where id=$1', [id,state,authoritativePosition,orchardUpdate]);
-        else if(pondUpdate)await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now(),pond_watch=$4 where id=$1',[id,state,authoritativePosition,pondUpdate]);
-        else if(riverUpdate)await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now(),river_survey=$4 where id=$1',[id,state,authoritativePosition,riverUpdate]);
-        else await client.query('update ih2.players set workshop=$2,position=$3,quest_content_version=1,updated_at=now() where id=$1', [id, state, authoritativePosition]);
-      } else if (player.quest_content_version === 0) {
-        // Content migration changes metadata only; stable award IDs survive and no reward is reissued.
-        await client.query('update ih2.players set quest_content_version=1 where id=$1', [id]);
+        const extra = orchardUpdate ? {column:'orchard',state:orchardUpdate}
+          : pondUpdate ? {column:'pond_watch',state:pondUpdate}
+          : riverUpdate ? {column:'river_survey',state:riverUpdate}
+          : null;
+        // The resident is already locked. Write the outcome and its receipts
+        // together, then validate the complete snapshot before committing.
+        await client.query(`
+          with saved as (
+            update ih2.players
+            set workshop=$2,position=$3,quest_content_version=1,updated_at=now()${extra?', '+extra.column+'=$8':''}
+            where id=$1 returning id
+          ), orientation as (
+            insert into ih2.quest_awards(player_id,quest_id,content_version)
+              select id,'orientation-v1',1 from saved where $7::boolean
+            on conflict do nothing
+          )
+          insert into ih2.command_receipts(player_id,command_id,payload_hash,result)
+            select id,$4,$5,$6 from saved
+        `, [id,state,authoritativePosition,...receipt,questStep(state).complete,...(extra?[extra.state]:[])]);
+      } else {
+        if (player.quest_content_version === 0) {
+          // Content migration changes metadata only; stable award IDs survive and no reward is reissued.
+          await client.query('update ih2.players set quest_content_version=1 where id=$1', [id]);
+        }
+        await client.query('insert into ih2.command_receipts(player_id,command_id,payload_hash,result) values($1,$2,$3,$4)', [id,...receipt]);
       }
-      await client.query('insert into ih2.command_receipts(player_id,command_id,payload_hash,result) values($1,$2,$3,$4)', [id, cmd.id, hash(raw), result]);
       // The response validates the persisted workshop, home and active build
       // inside this transaction. A validation failure rolls back the receipt too.
       const snapshot = await this.readSnapshot(client, id, now);

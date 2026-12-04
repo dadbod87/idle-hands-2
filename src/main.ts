@@ -409,7 +409,10 @@ function paintValleyCanopy(){
  const timely=installed&&court?.readyAt!=null&&now-court.readyAt<2000;
  const batch=installed?town?.snapshot?.ciderBatch??null:null;
  const phase=ciderPhase(batch,now);
- const trayChanged=scene.setCiderTray(batch&&phase!=='available'?(phase==='serving'?batch.remaining:0):null);
+ const tray=batch&&phase!=='available'?{batchId:batch.id,pressing:phase==='pressing',
+  servings:phase==='serving'?batch.remaining:0}:null;
+ const visibleFinish=!!batch&&phase==='serving'&&!needResync&&!panel.open&&now-batch.startedAt-CIDER_PRESS_MS<2500;
+ const trayChanged=scene.setCiderTray(tray,visibleFinish);
  const canopyChanged=scene.setValleyCanopy(installed,timely);
  if((canopyChanged||trayChanged)&&ready&&session.room==='hidden-valley')wakeRender();
  refreshValleyCourt?.();

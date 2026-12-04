@@ -76,6 +76,7 @@ import {gardenStage,type GardenState} from '../game/live-garden.ts';
 import {gardenWorldAssets} from '../art/garden-world-assets.ts';
 import {gardenArt,gardenActionFrame,type GardenAnimation} from '../art/garden.ts';
 import Phaser from 'phaser';
+import {CiderTrayArt,type CiderTrayState} from './CiderTrayArt.ts';
 import {TRAIL_ART} from '../art/trail.ts';
 import {HOME_ART,HOME_CATALOG} from '../art/home.ts';
 import {TownSky} from './TownSky.ts';
@@ -964,29 +965,18 @@ export class WorldScene extends Phaser.Scene {
   }
   private valleyCanopy?:Phaser.GameObjects.Graphics;
   private valleyCanopyOpen=false;
-  private ciderTray?:Phaser.GameObjects.Graphics;
-  private ciderServings:number|null=null;
-  setCiderTray(servings:number|null){
-    if(servings===this.ciderServings)return false;
-    this.ciderServings=servings;
-    this.paintCiderTray();
-    return true;
-  }
-  private paintCiderTray(){
-    const art=this.ciderTray,servings=this.ciderServings;
-    if(!art)return;
-    art.clear().setVisible(servings!==null);
-    if(servings===null)return;
-    art.fillStyle(0x393a2c,.2).fillEllipse(0,5,40,12);
-    art.fillStyle(0x9f7c52).fillRoundedRect(-18,-5,36,9,2);
-    art.lineStyle(1.4,0x453a2c).strokeRoundedRect(-18,-5,36,9,2);
-    for(let i=0;i<servings;i++){
-      const x=i*14-7,y=-9+i*2;
-      art.fillStyle(0xe1c793).fillRoundedRect(x-6,y-5,12,11,2);
-      art.lineStyle(1.1,0x453a2c).strokeRoundedRect(x-6,y-5,12,11,2);
-      art.fillStyle(0xaa744f).fillRect(x-1,y-4,2,9).fillRect(x-5,y,10,2);
-      art.fillStyle(0x786448).fillCircle(x,y,1.5);
+  private ciderTray?:CiderTrayArt;
+  private ciderBatch:CiderTrayState=null;
+  setCiderTray(state:CiderTrayState,live=false){
+    const previous=this.ciderBatch;
+    if(previous?.batchId===state?.batchId&&previous?.pressing===state?.pressing&&previous?.servings===state?.servings)return false;
+    this.ciderBatch=state;
+    const tray=this.ciderTray;
+    if(tray&&this.roomReady&&this.room==='hidden-valley'){
+      const animate=live&&!this.reducedMotion.matches&&!document.hidden&&tray.inView(this.cameras.main.worldView);
+      tray.show(state,animate);
     }
+    return true;
   }
   private graftTree?:Phaser.GameObjects.Image;
   private graftStake?:Phaser.GameObjects.Graphics;
@@ -1813,8 +1803,8 @@ export class WorldScene extends Phaser.Scene {
       }
       canopy.lineStyle(2,hem,1).lineBetween(-76,-20,76,-20);
       this.valleyCanopy=canopy;
-      this.ciderTray=this.add.graphics({x:cx+83,y:cy-14}).setDepth(cy+1.5);
-      this.paintCiderTray();
+      this.ciderTray=new CiderTrayArt(this,cx+83,cy-14,cy+1.5);
+      this.ciderTray.show(this.ciderBatch,false);
       litWindows.push({x:cx-74,y:cy-62,width:24,height:25},{x:cx+45,y:cy-71,width:24,height:28});
       this.steamBaseY=cy-168;
       this.steam=this.add.graphics().setPosition(cx+78,this.steamBaseY).setDepth(cy+1);
@@ -2088,7 +2078,7 @@ export class WorldScene extends Phaser.Scene {
       touch=null;this.fieldSteering=null;
       if(touchRing)touchRing.hidden=true;
     };
-    const clear = () => { cancelTouch();this.orchardMotion=null;this.gardenMotion=null;this.carpentryMotion=null;this.noticeReveal=0;this.noticeboardView?.setAlpha(1);this.movementReset=true;this.keys.clear(); this.session.stop();this.walkMark?.setVisible(false);this.clearBridgeCeremony();this.updateAmbient(0); };
+    const clear = () => { cancelTouch();this.orchardMotion=null;this.gardenMotion=null;this.carpentryMotion=null;this.noticeReveal=0;this.noticeboardView?.setAlpha(1);this.movementReset=true;this.keys.clear(); this.session.stop();this.walkMark?.setVisible(false);this.clearBridgeCeremony();this.ciderTray?.settle();this.updateAmbient(0); };
     const readingFocus=(event:FocusEvent)=>{
       if(!(event.target instanceof HTMLElement))return;
       if(event.target.closest('dialog'))cancelTouch();
@@ -2244,7 +2234,7 @@ export class WorldScene extends Phaser.Scene {
     },
     valleyGraft:this.graftTree?.visible?this.graftTree.texture.key:null,
     valleyCanopy:!!this.valleyCanopy?.visible,
-    ciderTray:this.ciderTray?.visible?this.ciderServings:null,
+    ciderTray:this.ciderTray?.metrics()??null,
     marketBunting:!!this.marketBunting?.visible,
     cafeFront:this.cafeFront?.metrics()??null,
     paperDuck:!!this.paperDuckView?.visible,
@@ -2309,6 +2299,8 @@ export class WorldScene extends Phaser.Scene {
     this.sky?.motion(0,this.ambientEnabled);
     if(this.ambientEnabled)this.ambientMs+=cosmeticStep(delta);
     this.paintOrchardKeeper();
+    const cider=this.ciderTray;
+    if(cider?.animating)cider.update(this.ambientEnabled,cider.inView(this.cameras.main.worldView));
     this.riverCrewArt?.paint(this.riverCrewHold,this.skyNow());
     const minute=this.sky?.minuteOfDay()??720;
     this.paintPaperDuck();

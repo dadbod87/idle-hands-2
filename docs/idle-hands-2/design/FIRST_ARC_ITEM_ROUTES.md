@@ -31,11 +31,14 @@ A useful first option should come from each path before a player meets a long ga
 | **Blue Enamel Dial** | Practice candidate from an eligible Collector rematch with miss recovery. | The trophy stays private until its owner chooses a display. |
 | **Riverwalk Waterline Pin** | Playable review · record each of the three Riverwalk finds on a shared-town account. | The worn brass and enamel pin shows on the outfit and uses its own Gear slot. Packing keeps the earned pin and all three records. |
 | **River Reed Runner** | Shared local review · complete all three Riverwalk finds. The workshop pattern costs one Timber and one Supply and takes 45 minutes after the first planter. | Teal reed-and-water floor textile. Place it in an existing indoor nook. Guests can admire the room through the normal home visit. No stat or storage changes. |
-| **Field Dressing**, **Seed Satchel** | Study · prepare food and textiles before a field outing, or earn a gardening tool with a plain use. | Consumable cooldown and stock are explicit. The satchel offers a seed affordance before expanding general capacity. |
+| **Field Dressing** | Local review · fold one Supply at the sewing table in 15 minutes. After collecting the dressing, use it to restore two Health. | Gear and field actions identify the packed item. When a resident falls without a packed oatcake, the dressing can be recovered once. First Aid moves the parcel to the lamplit bench after 30 minutes. |
+| **Inspection lantern**, **Night Shift lens** | Local review · forge the ordinary lantern in 25 minutes. An owned lantern and the Collector’s Gauge unlock the 45-minute Night Shift refit for two Scrap and one Supply. | Original warm and cool light. Once both lenses are available, the player can switch between them without paying again. This is one tool family. |
+| **Pond Watch chime** | Local review · record all three observations around Founders’ pond. Craft the unlocked chime at the bench and hang it in a yard. | A calm outdoor path to a recognizable furnishing. The hour at the bench competes with a house kit. |
+| **Seed Satchel** | Study · earn a gardening tool with a clear use. | Start with one useful seed affordance. Count capacity changes separately. |
 
 ## First-arc roster
 
-This target covers 51 items across the first town and its expedition. **Base** means an existing acquisition route in the practice game, **Batch** means a playable review candidate, and **Study** means a proposed addition. Variants and dyes do not count as new items. Gear and item names can change during art or playtesting.
+This original target covers 51 items across the first town and its expedition. It is a planning roster. The routes above and dated handoffs record later playable changes. **Base** means an existing acquisition route in the practice game, **Batch** means a playable review candidate, and **Study** means a proposed addition. Variants and dyes do not count as new items. Gear and item names can change during art or playtesting.
 
 | Family | Base | Batch | Study | Total |
 | --- | --- | --- | --- | ---: |

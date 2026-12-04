@@ -1,6 +1,6 @@
 ## December 4 late session · bench, homes and field recovery
 
-Use [the latest local playability handoff](handoffs/2026-12-04-late-playability.md) on `review/dec04-late-playability`. Keep the afternoon and complete-browser checkpoints available. The evidence branch records the exact source and test scope for each checkpoint.
+Use [the latest local playability handoff](handoffs/2026-12-04-late-playability.md) on `review/dec04-late-playability`. The [Journal bench return handoff](handoffs/2026-12-04-journal-bench-return.md) describes a confirmed job’s direct walk. Keep the afternoon and complete-browser checkpoints available. The evidence branch records the exact source and test scope for each checkpoint.
 
 ## December 4 afternoon · returning to work and to neighbors
 

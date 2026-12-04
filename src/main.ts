@@ -1,6 +1,6 @@
 import {KILN_SCREEN_ID} from './game/kiln-screen.ts';
 import {CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase} from './game/cider-court-batch.ts';
-import {showCiderBatch} from './ui/cider-court-batch.ts';
+import {showCiderBatch,showCiderJournal,type CiderJournalState} from './ui/cider-court-batch.ts';
 import {browserCafePublic} from './game/cafe-public.ts';
 import {CREW_SIDES,RIVER_GAUGES,type CrewSide} from './game/river-crew.ts';
 import {crewJournal,showRiverCrew} from './ui/river-crew.ts';
@@ -102,7 +102,7 @@ import {freshBridgeOpening} from './game/bridge-ceremony.ts';
 import {mountBrowserResident} from './ui/browser-resident.ts';
 import {OrchardUI} from './ui/orchard.ts';
 import {sharedOrchard} from './ui/town-orchard.ts';
-import {ORCHARD_BRANCHES,ORCHARD_STOPS,orchardBranchFromStop,type BranchId} from './game/orchard.ts';
+import {ORCHARD_BRANCHES,ORCHARD_STOPS,SNACK_CAP,orchardBranchFromStop,type BranchId} from './game/orchard.ts';
 import {homeDisplay} from './game/live-home-layout.ts';
 import {CommissionUI} from './ui/commission.ts';
 import {commissionLocation,type RecipientId} from './game/commission.ts';
@@ -180,21 +180,24 @@ function paintJournalReady(ready=ordinaryJournalReady){
   Number.isSafeInteger(town.snapshot.incomingFavorUntil)&&(town.snapshot.incomingFavorUntil??0)>town.serverNow();
  const marketReady=!!town?.snapshot&&makerJournalReady;
  const crewReady=town?.snapshot?.riverCrew?.own==='ready';
+ const ciderReady=ciderJournalState()==='ready';
  const alderTitle=town?readyAlderTitle(town.snapshot?.alderJoinery,town.serverNow()):null;
  const kind=lost?(satchelExpired(field.state,town?.serverNow()??Date.now())?'replacement':'satchel'):
-  workReady?'work':printReady?'briar':marketReady?'market':crewReady?'crew':alderTitle?'alder':favorWaiting?'favor':'';
+  workReady?'work':printReady?'briar':marketReady?'market':crewReady?'crew':alderTitle?'alder':ciderReady?'cider':favorWaiting?'favor':'';
  const description=kind==='satchel'?'Lost property has your field satchel. Check its timer in the Journal.':
   kind==='replacement'?'Find a replacement satchel in the Journal.':
   kind==='briar'?'Woodland print ready to collect. Open the Journal.':
   kind==='market'?'Makers’ ribbon ready to collect. Open the Journal.':
   kind==='crew'?'Riverwalk crew card ready. Open the Journal.':
   kind==='alder'?alderTitle+'. Open the Journal.':
+  kind==='cider'?'Cider ready at the court. Open the Journal.':
   kind==='favor'?'A supply favor is waiting at the café. Open the Journal.':'Work is ready to check in the Journal.';
  const accessible=description+(lost&&workReady?' Work is also ready.':'')+
   (printReady&&kind!=='briar'?' Woodland print is also ready.':'')+
   (marketReady&&kind!=='market'?' Makers’ ribbon is also ready.':'')+
   (crewReady&&kind!=='crew'?' Riverwalk crew card is also ready.':'')+
   (alderTitle&&kind!=='alder'?' '+alderTitle+'.':'')+
+  (ciderReady&&kind!=='cider'?' Cider is also ready.':'')+
   (favorWaiting&&kind!=='favor'?' A supply favor is waiting at the café.':'');
  if(journalReadyDescription.textContent!==accessible)journalReadyDescription.textContent=accessible;
  if((journalReadyMark.dataset.kind??'')===kind)return;
@@ -343,6 +346,7 @@ function canPullValleyPrint(stop:Stop|undefined){
 let graftWake=0;
 let refreshValleyPanel:(()=>void)|undefined;
 let refreshValleyJournal:(()=>void)|undefined;
+let refreshCiderJournal:(()=>void)|undefined;
 let refreshFirstPressing:(()=>void)|undefined;
 let refreshValleyCourt:(()=>void)|undefined;
 let refreshCiderBatch:(()=>void)|undefined;
@@ -392,6 +396,14 @@ function paintMarketFair(){
   marketFairWake=window.setTimeout(paintMarketFair,Math.max(50,fair.readyAt-now+5));
  }
 }
+function ciderJournalState():CiderJournalState{
+ const batch=town?.snapshot?.ciderBatch,pantry=town?.snapshot?.orchard;
+ if(!town||needResync||session.room!=='hidden-valley'||!batch||batch.mine||!pantry||pantry==='unavailable')return null;
+ const phase=ciderPhase(batch,town.serverNow());
+ if(phase==='pressing')return 'pressing';
+ if(phase==='serving')return pantry.snacks>=SNACK_CAP?'pouch-full':'ready';
+ return null;
+}
 function paintValleyCanopy(){
  if(canopyWake!==undefined)window.clearTimeout(canopyWake);
  const court=session.room==='hidden-valley'?town?.snapshot?.valleyCourt:undefined;
@@ -405,6 +417,8 @@ function paintValleyCanopy(){
  if((canopyChanged||trayChanged)&&ready&&session.room==='hidden-valley')wakeRender();
  refreshValleyCourt?.();
  refreshCiderBatch?.();
+ refreshCiderJournal?.();
+ if(session.room==='hidden-valley')paintJournalReady();
  const deadlines=[court?.readyAt,batch&&batch.startedAt+CIDER_PRESS_MS,batch&&batch.startedAt+CIDER_WINDOW_MS];
  const next=Math.min(...deadlines.filter((at):at is number=>typeof at==='number'&&at>now));
  if(Number.isFinite(next))canopyWake=window.setTimeout(paintValleyCanopy,Math.max(50,next-now+5));
@@ -533,11 +547,11 @@ function closeSupplyFavorPanel(){supplyFavorPanel?.close();supplyFavorPanel=unde
 let refreshTraining:ReturnType<typeof mountFieldTraining>|undefined;
 const waveAnnouncement=document.querySelector<HTMLElement>('.town-wave-announcement')!;
 const heardWaves=new Map<string,number>();
-function closePanel() { closeSupplyFavorPanel();refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed(); if(panel.open)pendingExplicitPanelCloses++;panel.close();resumeMenuRender();unlockWorld(); restorePanelFocus(); }
+function closePanel() { closeSupplyFavorPanel();refreshCiderJournal=undefined;refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed(); if(panel.open)pendingExplicitPanelCloses++;panel.close();resumeMenuRender();unlockWorld(); restorePanelFocus(); }
 panel.addEventListener('submit', event => { event.preventDefault(); closePanel(); });
-panel.addEventListener('close', () => {const explicit=pendingExplicitPanelCloses>0;if(explicit)pendingExplicitPanelCloses--;if(panel.open)return;closeSupplyFavorPanel(); refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close();gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();resumeMenuRender();unlockWorld(); if(!explicit)restorePanelFocus(); });
+panel.addEventListener('close', () => {const explicit=pendingExplicitPanelCloses>0;if(explicit)pendingExplicitPanelCloses--;if(panel.open)return;closeSupplyFavorPanel();refreshCiderJournal=undefined; refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close();gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();resumeMenuRender();unlockWorld(); if(!explicit)restorePanelFocus(); });
 panel.addEventListener('cancel', event => {event.preventDefault();closePanel();});
-function openPanel(heading: string) { closeSupplyFavorPanel();refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); namedWalk=null;placeWalk=null;gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();body.classList.remove('outing-panel','garden-panel','carpentry-panel','commission-panel','home-arrangement-panel');body.removeAttribute('aria-busy');pendingHomePlotId=undefined;pendingDistrictId=undefined;portalIntent++; session.lock(true); title.textContent = heading; body.replaceChildren(); panel.showModal();panel.scrollTop=0;pauseMenuRender(); }
+function openPanel(heading: string) { closeSupplyFavorPanel();refreshCiderJournal=undefined;refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); namedWalk=null;placeWalk=null;gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();body.classList.remove('outing-panel','garden-panel','carpentry-panel','commission-panel','home-arrangement-panel');body.removeAttribute('aria-busy');pendingHomePlotId=undefined;pendingDistrictId=undefined;portalIntent++; session.lock(true); title.textContent = heading; body.replaceChildren(); panel.showModal();panel.scrollTop=0;pauseMenuRender(); }
 function paragraph(text: string) { const p = document.createElement('p'); p.textContent = text; return p; }
 let townUI:TownUI|undefined;
 let pendingHomePlotId:string|undefined,pendingDistrictId:string|undefined;
@@ -1428,6 +1442,9 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   body.insertBefore(reward,rewardBefore);
  }
  const inDepths=isLowerRoom(session.room);
+ if(town&&session.room==='hidden-valley'){
+  refreshCiderJournal=showCiderJournal(body,ciderJournalState,()=>goNamedDestination('hidden-valley',VALLEY_PRINT_STOP_ID));
+ }
  if(town)sewingJournal(body,town,inDepths?showPlaces:()=>goNamedDestination('workshop',SEWING_TABLE.id,()=>{
   if(town.fieldView?.state.fieldDressing?.phase==='working')pumpworks.show('sewing-table',true);
   else activate(SEWING_TABLE);

@@ -994,7 +994,9 @@ test('Dungeon first aid persists across reload and guides the resident back to t
  test.setTimeout(135000);
  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
  const page=await context.newPage();
- const practice='http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear';
+ const game=process.env.IH2_FIRST_AID_TEST_GAME_URL??'http://127.0.0.1:4231';
+ if(!['http://127.0.0.1:4231','http://127.0.0.1:4270'].includes(game))throw Error('Use the isolated first-aid browser fixture.');
+ const practice=game+'/?town=1&sky-study=1&phase=day&weather=clear';
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const resumed=await context.newPage();
  const visible=(target:Page,visible:boolean)=>target.evaluate(hidden=>{

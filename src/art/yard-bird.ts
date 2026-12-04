@@ -1,5 +1,5 @@
 export const YARD_BIRD_TEXTURE='yard-hedge-sparrow';
-export const YARD_BIRD_ART='/art/residential/hedge-sparrow.svg';
+export const YARD_BIRD_ART='/art/yard-life/hedge-sparrow.svg';
 export const BIRD_FRAME={width:26,height:18};
 export type BirdPose={x:number;y:number;frame:0|1|2;flip:boolean};
 export const baseBirdPose=():BirdPose=>({x:0,y:0,frame:0,flip:false});

@@ -759,48 +759,58 @@ export class WorkshopUI {
   }
   const outing=b.querySelector<HTMLElement>('[data-bench-outing]');
   const savedJob=this.confirmedBenchJob();
-  const timeForOuting=work.phase==='running'&&work.readyAt-now>=5*60_000;
+  const hasTime=work.phase==='running'&&(!outing?.hidden||work.readyAt-now>=5*60_000);
   const atBench=this.host.benchAccess?.at()!==false;
-  if(outing?.hidden&&!pending&&savedJob&&(this.remote||this.saved)&&timeForOuting&&atBench){
-   const study=SURVEY_IDS.find(id=>!this.state.sketches.includes(id));
-   const garden=this.state.garden;
-   const walkToStudy=this.host.walkToStudy,walkToAllotment=this.host.walkToAllotment;
+  // Keep a focused outing stable during the last seconds of a job.
+  if(outing&&!pending&&!outing.contains(document.activeElement)){
    const trips: WorkshopTrip[] = [];
-   const market=this.host.marketTrip?.(savedJob.recipe);
-   if(market)trips.push(market);
-   if(study&&walkToStudy){
-    trips.push({text:'Sketch a tree while your piece takes shape.',label:'Walk to the '+SURVEYS[study].name.toLowerCase(),walk:()=>walkToStudy(study)});
-   }
-   if(walkToAllotment&&garden.observedAt<=now&&garden.beds.some((bed,index)=>bed&&gardenBedView(garden,index,bed.crop,now).phase==='ready')){
-    trips.push({text:'A crop is ready in your allotment.',label:'Walk to your allotment',walk:walkToAllotment});
-   }
-   if(this.host.river&&riverState&&riverState.recorded.length<RIVER_SPOT_IDS.length){
-    trips.push({text:'Try the float survey or check your line. Your bench keeps its deadline.',label:'Walk to the Riverwalk',walk:this.host.river.walk});
-   }
-   if(this.host.river){
-    const orchard=this.host.orchard?.(),walkToBranch=this.host.walkToOrchardBranch;
-    const ripe=orchard&&orchard.apples<APPLE_CAP?ORCHARD_BRANCHES.find(branch=>orchard.ripeAt[branch.id]<=now):undefined;
-    if(ripe&&walkToBranch){
-     trips.push({text:'An apple is ready to pick in the orchard.',label:'Walk to the '+ripe.name.toLowerCase(),walk:()=>walkToBranch(ripe.id)});
+   if(savedJob&&(this.remote||this.saved)&&hasTime&&atBench){
+    const study=SURVEY_IDS.find(id=>!this.state.sketches.includes(id));
+    const garden=this.state.garden;
+    const walkToStudy=this.host.walkToStudy,walkToAllotment=this.host.walkToAllotment;
+    const market=this.host.marketTrip?.(savedJob.recipe);
+    if(market)trips.push(market);
+    if(study&&walkToStudy){
+     trips.push({text:'Sketch a tree while your piece takes shape.',label:'Walk to the '+SURVEYS[study].name.toLowerCase(),walk:()=>walkToStudy(study)});
     }
-   }
-   if(trips.length<2){
-    const woodland=this.host.woodlandTrip?.();
-    if(woodland)trips.push(woodland);
+    if(walkToAllotment&&garden.observedAt<=now&&garden.beds.some((bed,index)=>bed&&gardenBedView(garden,index,bed.crop,now).phase==='ready')){
+     trips.push({text:'A crop is ready in your allotment.',label:'Walk to your allotment',walk:walkToAllotment});
+    }
+    if(this.host.river&&riverState&&riverState.recorded.length<RIVER_SPOT_IDS.length){
+     trips.push({text:'Try the float survey or check your line. Your bench keeps its deadline.',label:'Walk to the Riverwalk',walk:this.host.river.walk});
+    }
+    if(this.host.river){
+     const orchard=this.host.orchard?.(),walkToBranch=this.host.walkToOrchardBranch;
+     const ripe=orchard&&orchard.apples<APPLE_CAP?ORCHARD_BRANCHES.find(branch=>orchard.ripeAt[branch.id]<=now):undefined;
+     if(ripe&&walkToBranch){
+      trips.push({text:'An apple is ready to pick in the orchard.',label:'Walk to the '+ripe.name.toLowerCase(),walk:()=>walkToBranch(ripe.id)});
+     }
+    }
+    if(trips.length<2){
+     const woodland=this.host.woodlandTrip?.();
+     if(woodland)trips.push(woodland);
+    }
    }
    const [trip,alternate]=trips;
-   if(trip){
-    const heading=document.createElement('h3');
-    heading.textContent='A short trip outside';
-    outing.append(heading,this.p(trip.text),this.button(trip.label,trip.walk,'destination'));
-    if(alternate){
-     const other=document.createElement('details');
-     const summary=document.createElement('summary');
-     summary.textContent='Another outing';
-     other.append(summary,this.p(alternate.text),this.button(alternate.label,alternate.walk,'destination'));
-     outing.append(other);
+   const signature=JSON.stringify(trips.slice(0,2).map(({label,text})=>[label,text]));
+   if(outing.dataset.suggestions!==signature){
+    outing.dataset.suggestions=signature;
+    const expanded=outing.querySelector('details')?.open===true;
+    outing.replaceChildren();
+    outing.hidden=!trip;
+    if(trip){
+     const heading=document.createElement('h3');
+     heading.textContent='A short trip outside';
+     outing.append(heading,this.p(trip.text),this.button(trip.label,trip.walk,'destination'));
+     if(alternate){
+      const other=document.createElement('details');
+      other.open=expanded;
+      const summary=document.createElement('summary');
+      summary.textContent='Another outing';
+      other.append(summary,this.p(alternate.text),this.button(alternate.label,alternate.walk,'destination'));
+      outing.append(other);
+     }
     }
-    outing.hidden=false;
    }
   }
   const away=!!this.remote&&this.host.benchAccess?.at()===false;

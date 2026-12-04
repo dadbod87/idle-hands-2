@@ -96,6 +96,10 @@ test('a confirmed long bench job offers a free walk to the next unfinished sketc
     await page.locator('#journal').tap();
     await page.locator('[data-activity-open=bench]').tap();
     await expect(outing.getByRole('button', { name: 'Walk to the corner fruit tree' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close panel' }).focus();
+    await page.clock.setFixedTime(queued.job.readyAt + 1000);
+    await expect(page.locator('[data-claim]')).toBeEnabled();
+    await expect(outing).toBeHidden();
     expect((await read()).job).toEqual(queued.job);
    }
    expect(api).toEqual([]);

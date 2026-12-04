@@ -993,7 +993,7 @@ export class TownStore {
             else if(current.worn===action.item)reject('That headwear choice is already saved.');
             else{
               await client.query('update ih2.players set worn_headwear=$2 where id=$1',[id,action.item]);
-              const message=action.item?headwearName[action.item]+' equipped. Nearby residents can see it.':'Headwear put away.';
+              const message=action.item?headwearName[action.item]+' equipped.':'Headwear put away.';
               state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
               result={ok:true,message,revision:state.revision};
             }

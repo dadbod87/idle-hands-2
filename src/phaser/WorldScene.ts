@@ -2056,7 +2056,8 @@ export class WorldScene extends Phaser.Scene {
     };
     const onUp = (e: KeyboardEvent) => this.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key);
     let touch: {id:number;x:number;y:number;at:number;steering:boolean}|null=null;
-    const touchRing=isFieldRoute(this.room)?document.createElement('div'):null;
+    const dragSteering=isFieldRoute(this.room)||this.room===BRIAR_HOLLOW;
+    const touchRing=dragSteering?document.createElement('div'):null;
     if(touchRing){
       touchRing.className='field-touch-ring';touchRing.hidden=true;touchRing.ariaHidden='true';
       this.game.canvas.parentElement?.append(touchRing);
@@ -2112,8 +2113,8 @@ export class WorldScene extends Phaser.Scene {
     const startTouch = (event:PointerEvent) => {
       if(event.pointerType!=='touch')return;
       if(!event.isPrimary){
-        // A second thumb may use Strike or Brace without ending the drag.
-        if(!isFieldRoute(this.room)||event.target===canvas)cancelTouch();
+        // A second thumb can use the combat controls while the first steers.
+        if(!dragSteering||event.target===canvas)cancelTouch();
         return;
       }
       if(event.target!==canvas||this.session.locked)return;
@@ -2123,7 +2124,7 @@ export class WorldScene extends Phaser.Scene {
     };
     const moveTouch = (event:PointerEvent) => {
       if(!touch||event.pointerId!==touch.id)return;
-      if(!isFieldRoute(this.room)){
+      if(!dragSteering){
         if(touchSlop(event))cancelTouch();
         return;
       }
@@ -2161,7 +2162,7 @@ export class WorldScene extends Phaser.Scene {
     window.addEventListener('pointermove',moveTouch,true);
     window.addEventListener('pointerup',finishTouch,true);
     const cancelPointer=(event:PointerEvent)=>{
-      if(!isFieldRoute(this.room)||touch?.id===event.pointerId)cancelTouch();
+      if(!dragSteering||touch?.id===event.pointerId)cancelTouch();
     };
     window.addEventListener('pointercancel',cancelPointer,true);
     this.scale.on(Phaser.Scale.Events.RESIZE,cancelTouch);

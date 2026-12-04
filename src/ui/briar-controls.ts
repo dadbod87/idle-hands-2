@@ -1,3 +1,4 @@
+import {allowSecondaryTouch} from './secondary-touch.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {HOLLOW_HEALTH} from '../game/briar-hollow-room.ts';
 import {briarStrikeInReach,inHollow} from '../game/briar-hollow.ts';
@@ -35,6 +36,8 @@ export class BriarControls {
   readout.className='briar-readout';
   readout.append(this.state,healthLine);
   this.attack.type=this.snack.type='button';
+  allowSecondaryTouch(this.attack);
+  allowSecondaryTouch(this.snack);
   this.attack.textContent='Hit';
   this.attack.setAttribute('aria-label','Swing');
   this.rationCount.className='briar-rations';

@@ -33,7 +33,7 @@ async function walk(page:Page,to:Point){
  expect(at.y).toBeGreaterThan(5);expect(at.y).toBeLessThan(box.height-5);
  await canvas.tap({position:at});
 }
-test('Briar Hollow uses a private practice fight while neighbors keep the safe path',async({browser},info)=>{
+test('Briar Hollow uses a private practice fight while neighbors keep the safe path',async({browser,browserName},info)=>{
  test.setTimeout(100_000);
  const mobile=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
@@ -270,6 +270,34 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await press(owner,'Swing',true);
   await expect.poll(()=>hasAward(owner,MOSSWARD_WIN_AWARD)).toBe(true);
   expect(await hasAward(peer,MOSSWARD_WIN_AWARD)).toBe(false);
+  if(browserName==='chromium'){
+   const device=await mobile.newCDPSession(owner);
+   const canvas=(await owner.locator('canvas').boundingBox())!;
+   const snack=button(owner,'Eat oatcake, one left');
+   await expect(snack).toBeEnabled();
+   const food=(await snack.boundingBox())!;
+   const ring=owner.locator('.field-touch-ring');
+   const before=(await feet(owner))!.position;
+   const finger={id:1,x:canvas.x+canvas.width*.45,y:canvas.y+canvas.height*.58};
+   const back={...finger,y:finger.y+36};
+   try{
+    await device.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger]});
+    await device.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[back]});
+    await expect(ring).toBeVisible();
+    await device.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+     back,{id:2,x:food.x+food.width/2,y:food.y+food.height/2},
+    ]});
+    await expect.poll(async()=>(await get(owner))?.field.snack).toBe(false);
+    await expect(ring).toBeVisible();
+    await expect.poll(async()=>(await feet(owner))!.position.y).toBeGreaterThan(before.y+.35);
+    await owner.screenshot({path:info.outputPath('phone-briar-drag-and-eat.png')});
+   }finally{
+    await device.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await device.detach();
+   }
+   await expect(ring).toBeHidden();
+   expect((await get(owner))?.field.health).toBe(6);
+  }
   await press(owner,'Journal',true);
   await expect(owner.locator('[data-mossward-journal]')).toContainText('Mossward drill passed');
   await press(owner,'Close panel',true);

@@ -1699,6 +1699,7 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
   openPanel('Town field guide');
   body.innerHTML=fieldGuideContents(session.room==='workshop',townMode,session.room!=='square'&&session.room!=='workshop');
   paintGuideObjective();
+  if(session.room===BRIAR_HOLLOW)body.prepend(paragraph('Tap or drag to dodge. Move with WASD or arrow keys, and swing with Space.'));
   body.querySelector('#guide-places')!.addEventListener('click',showMaterialDepots);
   const guideJournal=body.querySelector<HTMLButtonElement>('#guide-journal')!;
   guideJournal.addEventListener('click',()=>{

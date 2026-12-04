@@ -6,7 +6,7 @@ import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FIELD_CUES,renderFieldCue} from '../src/audio/combat-cues.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {applyPumpworks,resolveArmorContact,fieldMaterialCost,fieldArmor,equippedArmor,FIELD_HEALTH,freshPumpworks,pumpworksRecordSchema,PUMPWORKS_KEY,SATCHEL_RECOVERY_MS,readPumpworks,satchelExpired,savePumpworks,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
+import {applyPumpworks,armorContactOutcome,resolveArmorContact,fieldMaterialCost,fieldArmor,equippedArmor,FIELD_HEALTH,freshPumpworks,pumpworksRecordSchema,PUMPWORKS_KEY,SATCHEL_RECOVERY_MS,readPumpworks,satchelExpired,savePumpworks,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
 import {HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR,PUMPWORKS_ENTRY,PUMPWORKS_ROOM} from '../src/game/pumpworks-room.ts';
 import {braceForHopper,freshHopper,hopperLeash,hopperNotices,inPracticeReach,practiceReachHint,patrolHopper,pushHopper,stepHopper,swingAtHopper,swingFieldWeapon,type HopperMotion} from '../src/game/pumpworks-chase.ts';
 import {Session} from '../src/game/session.ts';
@@ -655,6 +655,16 @@ test('lower practice counts a mix of contacts and stays bounded per first clear'
  assert.deepEqual(nextPumpworksPracticeBonus(4),{rank:2,counter:1,reach:0});
  assert.deepEqual(nextPumpworksPracticeBonus(11),{rank:3,counter:0,reach:.15});
  assert.equal(nextPumpworksPracticeBonus(22),null);
+});
+
+test('Gear examples distinguish the jerkin and plate and cap wear at actual condition',()=>{
+ assert.deepEqual(armorContactOutcome('jerkin',36,2),{damage:1,conditionLost:1});
+ assert.deepEqual(armorContactOutcome('plate',72,2),{damage:1,conditionLost:3});
+ assert.deepEqual(armorContactOutcome('jerkin',36,3),{damage:2,conditionLost:3});
+ assert.deepEqual(armorContactOutcome('plate',72,3),{damage:1,conditionLost:4});
+ assert.deepEqual(armorContactOutcome('plate',1,3),{damage:1,conditionLost:1});
+ assert.deepEqual(armorContactOutcome('plate',0,3),{damage:3,conditionLost:0});
+ assert.deepEqual(armorContactOutcome(null,0,3),{damage:3,conditionLost:0});
 });
 
 test('The light woodland jerkin pays once per order and conserves one torso slot through combat and mending',()=>{

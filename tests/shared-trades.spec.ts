@@ -904,6 +904,14 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
    return [...text.getClientRects()].every(glyph=>glyph.left>=box.left&&glyph.right<=box.right);
   })).toBe(true);
   await owner.screenshot({path:info.outputPath('phone-plate-gear.png')});
+  const examples=card.locator('.pump-armor-example');
+  const hits=examples.getByText('Unguarded hits · worn → this piece',{exact:true});
+  await hits.tap();
+  await expect(examples.locator('[data-armor-hit="2"]')).toHaveText('2-point hit · 1 health · 2 → 3 condition lost');
+  await expect(examples.locator('[data-armor-hit="3"]')).toHaveText('3-point hit · 2 → 1 health · 2 → 4 condition lost');
+  await expect(examples).toBeInViewport();
+  await owner.screenshot({path:info.outputPath('phone-plate-hit-examples.png')});
+  await hits.tap();
   await equip.tap();
   await expect(owner.locator('[data-bag-gear-slot=armor]')).toContainText('Sluicekeeper’s Plate');
   await expect(owner.locator('.bag-paper-doll [data-outfit-layer=armor]')).toHaveAttribute('href','/art/pumpworks/plate-vest-poses.svg');

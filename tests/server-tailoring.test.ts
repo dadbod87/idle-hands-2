@@ -821,6 +821,7 @@ test('Field dressing shares sewing capacity, then debits only together with conf
   const paid=await store.snapshot(owner);
   assert.equal(paid.workshop.inventory.supplies,1);
   assert.deepEqual(begun.view.state.fieldDressing,{phase:'working',startedAt:now,readyAt:now+FIELD_DRESSING_TIME});
+  assert.equal(begun.view.state.tradePractice,undefined);
   assert.match((await sew('start-shirt',paid.workshop.revision)).message,/Collect the Field dressing/);
   now+=FIELD_DRESSING_TIME-1;
   const collect=order('collect-field-dressing',begun.view.state.revision);
@@ -830,6 +831,10 @@ test('Field dressing shares sewing capacity, then debits only together with conf
   const packed=await field.input(owner,table,collect,now,true);
   assert.ok(packed.ok,packed.message);
   assert.equal((await new FieldStore(pool).read(owner)).state.fieldDressing?.phase,'packed');
+  assert.equal((await new FieldStore(pool).read(owner)).state.tradePractice?.tailoring,1);
+  const relayed=await field.input(owner,table,collect,now,true);
+  assert.equal(relayed.replayed,true);
+  assert.equal(relayed.view.state.tradePractice?.tailoring,1);
   assert.equal((await store.snapshot(owner)).workshop.inventory.supplies,1);
 
   await store.savePosition(owner,quiet);

@@ -1,4 +1,5 @@
 import {KILN_SCREEN_ID} from './game/kiln-screen.ts';
+import {tradePracticeLabel} from './game/trade-practice.ts';
 import {CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase,ciderJournalStatus} from './game/cider-court-batch.ts';
 import {showCiderBatch,showCiderJournal} from './ui/cider-court-batch.ts';
 import {browserCafePublic} from './game/cafe-public.ts';
@@ -1445,6 +1446,16 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   body.insertBefore(reward,rewardBefore);
  }
  const inDepths=isLowerRoom(session.room);
+ const practiced=town?.fieldView?.playerId===awardOwner?.playerId?town?.fieldView?.state:undefined;
+ if(practiced&&practiced.rod!=='unissued'){
+  const notes=document.createElement('details');
+  notes.className='journal-progress';
+  const heading=document.createElement('summary');
+  heading.textContent='Trade practice';
+  notes.append(heading,paragraph(tradePracticeLabel('smithing',practiced.tradePractice)),
+   paragraph(tradePracticeLabel('tailoring',practiced.tradePractice)));
+  body.append(notes);
+ }
  if(town&&session.room==='hidden-valley'){
   refreshCiderJournal=showCiderJournal(body,ciderJournalState,()=>goNamedDestination('hidden-valley',VALLEY_PRINT_STOP_ID));
  }

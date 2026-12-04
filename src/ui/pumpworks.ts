@@ -12,7 +12,7 @@ import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
 import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition,isPlateCondition,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
 import {trainingHealth,trainingMana,weaponRecovery} from '../game/adventurer-attributes.ts';
-import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
+import {FINISHING_MS,finishingReady,tradePracticeLabel} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
 import {learnedCounter,learnedReach,MAX_WEAPON_RANK,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
 import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
@@ -555,6 +555,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const state=current();
    shownRaw=token();
    if(!state){panel.append(paragraph('The outing record is unavailable. Your workshop is still available.'));return;}
+   if(remote&&(place==='forge'||place==='sewing-table')){
+    const trade=place==='forge'?'smithing':'tailoring';
+    const practice=paragraph(tradePracticeLabel(trade,state.tradePractice));
+    practice.dataset.fieldTrade=trade;
+    panel.append(practice);
+   }
    const add=(label:string,action:PumpworksAction)=>{
     const control=button(label,()=>void submit(action));
     panel.append(control);

@@ -10,7 +10,7 @@ import {BUCKLER_COST,bucklerSchema,startBuckler,type BucklerAction} from './wick
 import {beginLantern,fieldLanternSchema,lanternReady,LANTERN_MATERIALS,type LanternAction} from './field-lantern.ts';
 import {armorCondition,armorMaterialCost,armorConditionLabel,armorConditionSchema,canReplaceArmor,nextRepair,ARMOR_WEAR_PER_HIT,LOAN_CONDITION,RIVETED_CONDITION,type ArmorConditions,type ArmorMaintenanceAction} from './armor-condition.ts';
 import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,trainingAllocationSchema,trainingHealth,trainingMana,untrained,type TrainingAction} from './adventurer-attributes.ts';
-import {beginFinishing,finishingOrderSchema,finishingReady,tradeRank} from './trade-practice.ts';
+import {beginFinishing,fieldTradePracticeSchema,finishingOrderSchema,finishingReady,practicedTrade,tradeRank} from './trade-practice.ts';
 import {FORGE_ORDER_MS,forgeOrderSchema,forgeReady} from './forge-order.ts';
 import {z} from 'zod';
 import {FIELD_KERCHIEFS,KERCHIEF_ACTIONS,type FieldKerchief,KERCHIEF_COLORS,KERCHIEF_PACK_ACTIONS,KERCHIEF_TIES,type FieldDyeAction,VEST_FINISHES,type FieldArmor,type VestFinish,type ArmorFinishAction} from './field-appearance.ts';
@@ -31,6 +31,7 @@ export const pumpworksRecordSchema=z.object({
  revision:z.number().int().min(0).max(MAX_FIELD_REVISION),
  health:z.number().int().min(0).max(MAX_FIELD_HEALTH),
  training:trainingAllocationSchema.optional(),
+ tradePractice:fieldTradePracticeSchema.optional(),
  rod:z.enum(['unissued','packed','equipped']),
  bow:z.enum(['unissued','packed','equipped']).default('unissued'),
  staff:z.enum(['unissued','packed','equipped']).default('unissued'),
@@ -198,9 +199,11 @@ export function satchelExpired(state:PumpworksState,now:number){
 
 export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),options:{earnedTraining?:number;wear?:true;connected?:true;knowsJerkin?:boolean;knowsPlate?:boolean;knowsRepeater?:boolean;knowsStormglass?:boolean;sewingBusy?:boolean}={}):Result{
  const refuse=(message:string):Result=>({ok:false,message});
- const accept=(changes:Partial<PumpworksState>,message:string,returnToBed?:true):Result=>({
-  ok:true,state:{...state,...changes,revision:state.revision+1},message,...(returnToBed?{returnToBed}:{}),
- });
+ const accept=(changes:Partial<PumpworksState>,message:string,returnToBed?:true):Result=>{
+  const tradePractice=options.connected&&typeof action==='string'?practicedTrade(state.tradePractice,action,now):undefined;
+  return {ok:true,state:{...state,...changes,...(tradePractice?{tradePractice}:{}),revision:state.revision+1},
+   message,...(returnToBed?{returnToBed}:{})};
+ };
  if(state.revision>=MAX_FIELD_REVISION)return refuse('The survey record cannot hold another entry.');
  if(state.recovering&&action!=='wake')return refuse('Recover at the boarding house first.');
  const packPlate=()=>state.plate?.phase==='equipped'?{plate:{...state.plate,phase:'packed' as const}}:{};

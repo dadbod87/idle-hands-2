@@ -1,3 +1,4 @@
+import {fieldTradePracticeSchema,practicedTrade,tradePracticeLabel,TRADE_PRACTICE_REPEAT_MS} from '../src/game/trade-practice.ts';
 import {JERKIN_ORDER_MS,nextJerkinMend} from '../src/game/hedgehide-jerkin.ts';
 import {trainingPoints,trainingAllocationSchema,reviseTraining} from '../src/game/adventurer-attributes.ts';
 import {armorWearHint,fieldConditionReadout,fieldConditionWarning} from '../src/game/armor-condition.ts';
@@ -754,4 +755,28 @@ test('practice guidance tracks normal weapon reach and the pike’s minimum with
  for(const weapon of ['rod','bow','staff','blade','maul','pike','repeater','stormglass'] as const){
   for(const gap of [.5,1.5,2.45,3.4,5])assert.equal(practiceReachHint(below(gap),weapon)==='ready',inPracticeReach(below(gap),weapon));
  }
+});
+
+test('field trade practice gains come from distinct finished work and slow to a fixed cap',()=>{
+ const now=5_000;
+ assert.equal(practicedTrade(undefined,'start-forge',now),undefined);
+ const first=practicedTrade(undefined,'collect-forge',now)!;
+ assert.equal(first.smithing,1);
+ assert.equal(tradePracticeLabel('smithing',first),'Smithing practice · Level 0 · 1/2 marks');
+ assert.equal(practicedTrade(first,'collect-forge',now+TRADE_PRACTICE_REPEAT_MS-1),undefined);
+ const second=practicedTrade(first,'collect-stamp',now+1)!;
+ assert.equal(tradePracticeLabel('smithing',second),'Smithing practice · Level 1 · 2/5 marks');
+ const sewn=practicedTrade(second,'collect-field-dressing',now+1)!;
+ assert.equal(sewn.tailoring,1);
+ assert.equal(sewn.smithing,2);
+ assert.equal(practicedTrade(sewn,'mend-jerkin',NaN),undefined);
+ assert.equal(practicedTrade(sewn,'collect-field-dressing',now),undefined);
+ let practiced=sewn;
+ for(let repeat=1;repeat<=26;repeat++)
+  practiced=practicedTrade(practiced,'collect-field-dressing',now+1+repeat*TRADE_PRACTICE_REPEAT_MS)!;
+ assert.equal(practiced.tailoring,27);
+ assert.equal(tradePracticeLabel('tailoring',practiced),'Tailoring practice · Mastered');
+ assert.equal(practicedTrade(practiced,'mend-jerkin',now+28*TRADE_PRACTICE_REPEAT_MS),undefined);
+ assert.equal(fieldTradePracticeSchema.safeParse(practiced).success,true);
+ assert.equal(fieldTradePracticeSchema.safeParse({...practiced,smithing:28}).success,false);
 });

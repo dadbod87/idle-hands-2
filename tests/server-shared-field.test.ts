@@ -835,6 +835,10 @@ test('The inspection lantern uses one paid order, one real timer and an independ
   const earned=await(await send(collect)).json() as SharedFieldReply;
   assert.ok(earned.ok,earned.message);
   assert.equal(smithingRank(earned.view.state),3);
+  assert.equal(earned.view.state.tradePractice?.smithing,1);
+  const repeated=await(await send(collect)).json() as SharedFieldReply;
+  assert.ok(repeated.ok,repeated.message);
+  assert.equal(repeated.view.state.tradePractice?.smithing,1);
   assert.equal(earned.view.state.lantern?.phase,'equipped');
   assert.equal(earned.view.state.forge?.phase,'equipped');
   assert.equal(earned.view.state.rod,'equipped');
@@ -842,6 +846,7 @@ test('The inspection lantern uses one paid order, one real timer and an independ
   assert.ok(packed.ok,packed.message);
   assert.equal(packed.view.state.lantern?.phase,'packed');
   assert.equal(smithingRank(packed.view.state),3);
+  assert.deepEqual(packed.view.state.tradePractice,earned.view.state.tradePractice);
   assert.deepEqual(await snapshot(),paid);
  }finally{await app?.close();await pool.end();}
 });

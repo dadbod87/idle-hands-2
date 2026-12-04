@@ -1,5 +1,5 @@
 import {showCiderBatch} from './ui/cider-court-batch.ts';
-import {localCafeProject,settleCafeProject} from './game/cafe-candidate.ts';
+import {browserCafePublic} from './game/cafe-public.ts';
 import {CREW_SIDES,RIVER_GAUGES,type CrewSide} from './game/river-crew.ts';
 import {crewJournal,showRiverCrew} from './ui/river-crew.ts';
 import {ALDER_RACK,readyAlderTitle} from './game/alder-joinery.ts';
@@ -347,9 +347,8 @@ function paintCafeFront(){
  window.clearTimeout(cafeFrontWake);
  let phase=town?.snapshot?.cafe?.phase??'collecting';
  if(!townMode){
-  const state=workshop.state,now=Math.max(state.observedAt,Date.now());
-  const project=settleCafeProject(localCafeProject(state),now);
-  phase=project.openedAt!==null?'open':project.readyAt!==null?'opening':'collecting';
+  const now=Date.now(),project=browserCafePublic(workshop.state,now);
+  phase=project.phase;
   if(phase==='opening'&&project.readyAt!==null){
    cafeFrontWake=window.setTimeout(paintCafeFront,Math.max(50,project.readyAt-now+5));
   }

@@ -617,14 +617,20 @@ const depths=setupDepths({
  },
  message:message=>feedback.textContent=message,
 });
-let briarPrintBusy=false,briarRestartBusy=false;
+let briarPrintBusy=false,briarRestartBusy=false,lastBriarNotice='';
 const town=townMode?new TownClient({
  onGuestbookScope:()=>{townUI?.revokeGuestbook();scene.setPaperDuck();},
  onBriar:view=>{
+  if(!view)lastBriarNotice='';
   if(session.room===BRIAR_HOLLOW){
-   const message=view?.field.foe.phase==='cleared'&&town&&ownsBriarPrint(town.snapshot?.quest.awarded)
+   const foe=view?.field.foe;
+   const message=foe?.phase==='cleared'&&!foe.variant&&town&&ownsBriarPrint(town.snapshot?.quest.awarded)
     ?'Officially Outdoors is saved in your Journal.':view?.field.message;
-   if(!briarPrintBusy&&message&&feedback.textContent!==message)feedback.textContent=message;
+   const notice=view&&message?view.encounter+':'+message:'';
+   if(!briarPrintBusy&&message&&notice!==lastBriarNotice){
+    lastBriarNotice=notice;
+    if(feedback.textContent!==message)feedback.textContent=message;
+   }
    wakeRender();
   }
  },

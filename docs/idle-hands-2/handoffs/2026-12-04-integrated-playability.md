@@ -58,3 +58,7 @@ Sound settings remember the optional **Outdoor rain** checkbox on this browser. 
 At opposite Riverwalk gauges, pair a reading and stamp the crew card. **Preview crew card** in the Journal shows your earned clipboard. At your own home it selects that picture in the existing private frame preview. Choose **Display for visitors** to hang it. Take it down or move it into the workroom without removing the Journal award. The server still requires a confirmed stamp and owner presence, and only projects wall art to residents inside the house. The additive constraint migration retains existing displays. Protocol 83 recognizes the crew card slot value.
 
 The borrowed rod shows its float at the chosen bank. A confirmed cast lands once and a float that becomes ready while the panel stays open dips. Returning to a ready line shows the resting cue directly. The recorded item lights briefly only after the notebook save. Reduced motion shows the same stable waiting and ready poses. A small camera margin keeps the Guestbook label readable when a narrow home visit first places the resident by the door.
+
+## Favorite places in the square
+
+Open **Places** and expand **Manage favorite places** to save one of the square’s known stops. Save up to three. The shortcuts appear by the top of Places. Removing a shortcut leaves the normal places list and visits intact. Shared favorites belong to the current resident in this browser. Browser practice keeps its own list. A shortcut asks the existing route to start walking and leaves Inspect as a separate action at arrival.

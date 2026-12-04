@@ -1,3 +1,5 @@
+import {CREW_SIDES,RIVER_GAUGES,type CrewSide} from './game/river-crew.ts';
+import {crewJournal,showRiverCrew} from './ui/river-crew.ts';
 import {ALDER_RACK,readyAlderTitle} from './game/alder-joinery.ts';
 import {makeAlderCard,showAlderJoinery,showBirdBoxPlacement} from './ui/alder-joinery.ts';
 import {ANNEX_ACTIONS,ANNEX_STOPS,DRAINAGE_PERMIT,emptyAnnex,type AnnexAction} from './game/survey-annex.ts';
@@ -173,18 +175,21 @@ function paintJournalReady(ready=ordinaryJournalReady){
  const favorWaiting=!!town&&!!town.snapshot?.supplyFavors&&
   Number.isSafeInteger(town.snapshot.incomingFavorUntil)&&(town.snapshot.incomingFavorUntil??0)>town.serverNow();
  const marketReady=!!town?.snapshot&&makerJournalReady;
+ const crewReady=town?.snapshot?.riverCrew?.own==='ready';
  const alderTitle=town?readyAlderTitle(town.snapshot?.alderJoinery,town.serverNow()):null;
  const kind=lost?(satchelExpired(field.state,town?.serverNow()??Date.now())?'replacement':'satchel'):
-  workReady?'work':printReady?'briar':marketReady?'market':alderTitle?'alder':favorWaiting?'favor':'';
+  workReady?'work':printReady?'briar':marketReady?'market':crewReady?'crew':alderTitle?'alder':favorWaiting?'favor':'';
  const description=kind==='satchel'?'Lost property has your field satchel. Check its timer in the Journal.':
   kind==='replacement'?'Find a replacement satchel in the Journal.':
   kind==='briar'?'Woodland print ready to collect. Open the Journal.':
   kind==='market'?'Makers’ ribbon ready to collect. Open the Journal.':
+  kind==='crew'?'Riverwalk crew card ready. Open the Journal.':
   kind==='alder'?alderTitle+'. Open the Journal.':
   kind==='favor'?'A supply favor is waiting at the café. Open the Journal.':'Work is ready to check in the Journal.';
  const accessible=description+(lost&&workReady?' Work is also ready.':'')+
   (printReady&&kind!=='briar'?' Woodland print is also ready.':'')+
   (marketReady&&kind!=='market'?' Makers’ ribbon is also ready.':'')+
+  (crewReady&&kind!=='crew'?' Riverwalk crew card is also ready.':'')+
   (alderTitle&&kind!=='alder'?' '+alderTitle+'.':'')+
   (favorWaiting&&kind!=='favor'?' A supply favor is waiting at the café.':'');
  if(journalReadyDescription.textContent!==accessible)journalReadyDescription.textContent=accessible;
@@ -719,7 +724,7 @@ const town=townMode?new TownClient({
  // Ordinary snapshots can race acknowledged movement. Only explicit entry/resume or an in-place forward expansion adopts feet.
  if(identityChanged||needResync||expandedInPlace||(snapshot.serverInstance&&snapshot.serverInstance!==serverInstance))adoptTownPosition(snapshot);
  workshop?.refreshPaperDoll();
- scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.setPaperDuck(snapshot.homeGuestbook?.plotId,snapshot.homeGuestbook?.duck?.active);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();paintValleyCanopy();paintMarketFair();scene.setSurveyAnnex(snapshot.surveyAnnex??emptyAnnex);paintJournalReady();if(snapshot.workshop.revision!==previous?.workshop.revision||snapshot.playerId!==previous.playerId||snapshot.serverInstance!==previous.serverInstance)supplyFavorPanel?.repaint();if(nearbyChatToggle)nearbyChatToggle.hidden=!nearbyChat?.enabled();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
+ scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.setPaperDuck(snapshot.homeGuestbook?.plotId,snapshot.homeGuestbook?.duck?.active);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();paintValleyCanopy();paintMarketFair();scene.setSurveyAnnex(snapshot.surveyAnnex??emptyAnnex);scene.riverCrewHold=snapshot.riverCrew?.hold??null;paintJournalReady();if(snapshot.workshop.revision!==previous?.workshop.revision||snapshot.playerId!==previous.playerId||snapshot.serverInstance!==previous.serverInstance)supplyFavorPanel?.repaint();if(nearbyChatToggle)nearbyChatToggle.hidden=!nearbyChat?.enabled();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
  onNearbyChat:entry=>{nearbyChat?.receive(entry);if(nearbyChat?.liveSpeech().length)refreshMenuFrame(2);},
  onChatReconnect:()=>nearbyChat?.refresh(),
  onSupplyFavors:offered=>{
@@ -1223,6 +1228,8 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
    else goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
   });
   if(annex)body.append(annex);
+  const crew=crewJournal(town,()=>walkToRiverGauge('upstream'));
+  if(crew)body.insertBefore(crew,town.snapshot?.riverCrew?.own==='ready'?body.querySelector('[data-journal-guidance]'):null);
   const alder=makeAlderCard(town,walkToAlderRack,arrangeAlderBirdBox);
   if(alder){
    if(readyAlderTitle(town.snapshot?.alderJoinery,town.serverNow()))body.insertBefore(alder,body.querySelector('[data-journal-guidance]'));
@@ -1971,7 +1978,20 @@ function arrangeAlderBirdBox(){
  if(atDisplay()&&routeAvailable())open();
  else goNamedDestination('square','plot',open);
 }
+function walkToRiverGauge(side:CrewSide){
+ if(isLowerRoom(session.room)){showLowerExitRoutes();return;}
+ goNamedDestination('square',RIVER_GAUGES[side].id,()=>openRiverGauge(side));
+}
+function openRiverGauge(side:CrewSide){
+ if(!town){openSharedTownChoice(RIVER_GAUGES[side].name,'A paired reading takes two residents in shared practice.');return;}
+ showRiverCrew({
+  open:openPanel,body,at:target=>session.room==='square'&&session.nearby()?.id===RIVER_GAUGES[target].id,
+  walk:walkToRiverGauge,survey:()=>goNamedDestination('square','commons-riverwalk'),pending:showPendingRequest,
+ },town,side);
+}
 function activate(stop: Stop) {
+ const gauge=CREW_SIDES.find(side=>RIVER_GAUGES[side].id===stop.id);
+ if(gauge){openRiverGauge(gauge);return;}
  if(stop.id===ALDER_RACK.id){openAlderRack();return;}
  const annexAction=ANNEX_ACTIONS.find(action=>ANNEX_STOPS[action].id===stop.id);
  if(annexAction){openAnnex(annexAction);return;}

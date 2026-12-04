@@ -1,3 +1,4 @@
+import {crewArea} from '../src/game/river-crew.ts';
 import {isFieldDressingAction} from '../src/game/field-dressing.ts';
 import {wornGloves,type GloveDye} from '../src/game/copperwork-gloves.ts';
 import {BRIAR_HOLLOW} from '../src/game/briar-hollow-room.ts';
@@ -62,7 +63,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  const briar=new BriarHollowPractice();
  const depths=new LowerWorksOuting(new LowerWorksStore(options.pool),fieldStore,serverInstance,id=>field.invalidate(id),
   new CollectorDialStore(options.pool,options.secret),invalidateResident);
- const store=new TownStore(options.pool,{now,roster:fixtures.map(f=>f.id),occupants:()=>[...residents.values()].filter(r=>r.value.room==='neighborhood'&&(now()-r.at<60000||[...connections].some(c=>residents.get(c.id)===r))).map(r=>({districtId:r.value.districtId!,point:{x:r.value.position.x+.5,y:r.value.position.y+.5}}))});
+ const store=new TownStore(options.pool,{now,roster:fixtures.map(f=>f.id),crewPosition:id=>fieldConnected(id)?residents.get(id)?.value??null:null,occupants:()=>[...residents.values()].filter(r=>r.value.room==='neighborhood'&&(now()-r.at<60000||[...connections].some(c=>residents.get(c.id)===r))).map(r=>({districtId:r.value.districtId!,point:{x:r.value.position.x+.5,y:r.value.position.y+.5}}))});
  const homes=new Map<string,TownPlot>();let bridgeOpen=false;let cafeOpened=false;
  function cacheHomes(snapshot:Pick<TownSnapshot,'plots'|'bridge'>&{cafe?:TownSnapshot['cafe']}){if(snapshot.cafe?.phase==='open'&&!cafeOpened){cafeOpened=true;invalidate('');}bridgeOpen=bridgeOpen||snapshot.bridge.phase==='open';for(const plot of snapshot.plots){const previous=homes.get(plot.id);if(!previous||plot.level>=previous.level&&(plot.housingRevision??0)>=(previous.housingRevision??0)){if(plot.keepsake!==undefined||plot.windowsillPlant!==undefined||plot.wallDisplay!==undefined||plot.workroomDisplay!==undefined){const publicPlot={...plot};delete publicPlot.keepsake;delete publicPlot.windowsillPlant;delete publicPlot.windowsillStriped;delete publicPlot.wallDisplay;delete publicPlot.workroomDisplay;homes.set(plot.id,publicPlot);}else homes.set(plot.id,plot);}}for(const entry of residents.values()){const normalized=canonicalHomePosition(entry.value,[...homes.values()],{allowFirstAidRoom:true});if(JSON.stringify(normalized)!==JSON.stringify(entry.value)){entry.value=normalized;entry.credit=1;entry.at=now();dirty=true;}}}
  function clientSnapshot(snapshot:TownSnapshot){
@@ -599,6 +600,12 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     if(current.kerchief!==cloth||current.kerchiefTie!==tie||current.kerchiefGoldEdge!==goldEdge){current.kerchief=cloth;current.kerchiefTie=tie;current.kerchiefGoldEdge=goldEdge;dirty=true;}if(result.ok&&!result.replayed&&command&&typeof command==='object'&&['enter-home','enter-neighborhood'].includes(String((command as {kind?:unknown}).kind))){waves.delete(id);current.value=result.snapshot.position;current.credit=1;current.at=now();dirty=true;metrics.positionCheckpoints++;}alignSnapshotPosition(result.snapshot,current.value);
     if(result.ok&&!result.replayed&&(command as {kind?:unknown})?.kind==='valley-court'){
      for(const item of connections)if(residents.get(item.id)?.value.room==='hidden-valley')send(item,'invalidate',{});
+    }
+    if(result.ok&&!result.replayed&&result.publicChanged&&roomWrite?.kind==='riverwalk-crew'){
+     for(const item of connections){
+      const peer=residents.get(item.id)?.value;
+      if(item.id!==id&&peer&&crewArea(peer))send(item,'invalidate',{});
+     }
     }
     if(result.ok&&!result.replayed&&['valley-graft','valley-press'].includes(String((command as {kind?:unknown})?.kind)))invalidateResident(id);
     if(result.ok&&!result.replayed&&result.publicChanged&&current.value.homePlotId&&roomWrite){

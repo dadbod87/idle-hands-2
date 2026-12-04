@@ -32,7 +32,7 @@ test('scenery and the Market Shelter retain distinct groups and all existing des
  assert.deepEqual(v.primary.map(p=>p.id),['scrap','timber','supplies']);const scenic=v.groups.find(g=>g.id==='walks')!;assert.equal(scenic.stops.length,6);assert.ok(scenic.stops.every(s=>s.id.startsWith('commons-')));assert.ok(v.groups.filter(g=>g.id!=='walks').every(g=>!g.stops.some(s=>s.id.startsWith('commons-')&&s.id!=='commons-market')));
  assert.ok(v.groups.find(g=>g.id==='town')?.stops.some(s=>s.id==='commons-market'));
  const legacy=['commons-riverwalk','commons-green','commons-orchard','commons-pond','commons-west','commons-meadow','residential-gate','scrap','timber','supplies','workshop','cafe','home-front','plot','survey-oak','survey-birch','survey-fruit','clerk','caretaker','courier','trail-gate','bridge','allotment','garden-registry','garden-field','stake-forked','stake-striped','carpentry-desk','pine-crooked','pine-forked','pine-sheltered','stake-notched'];
- const added=['commons-market','outing-desk','outing-crossing','outing-detour','outing-post'],listed=[...v.primary,...v.groups.flatMap(g=>g.stops)].map(s=>s.id);
+ const added=['commons-market','river-crew-upstream','river-crew-downstream','outing-desk','outing-crossing','outing-detour','outing-post'],listed=[...v.primary,...v.groups.flatMap(g=>g.stops)].map(s=>s.id);
  assert.deepEqual(worlds.square.stops.filter(p=>!added.includes(p.id)).map(p=>p.id),legacy,'All32prior destination identities/order stay intact.');
  assert.equal(new Set(listed).size,legacy.length+added.length);assert.deepEqual([...new Set(listed)].sort(),[...legacy,...added].sort(),'Every old and new destination is visible exactly once.');assert.equal(listed.length,legacy.length+added.length);assert.deepEqual(s,before);
 });

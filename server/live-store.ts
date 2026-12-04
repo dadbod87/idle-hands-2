@@ -1,3 +1,5 @@
+import {applyCrewReading} from './river-crew.ts';
+import {CREW_SIDES,canReadCrewGauge,riverCrewSchema,type RiverCrew} from '../src/game/river-crew.ts';
 import {ALDER_ACTIONS,ALDER_RACK,alderJoinerySchema,emptyAlder,workAlder,type AlderJoinery} from '../src/game/alder-joinery.ts';
 import {ANNEX_ACTIONS,ANNEX_STOPS,emptyAnnex,surveyAnnexSchema,workSurveyAnnex,type SurveyAnnex} from '../src/game/survey-annex.ts';
 import {availableMarketExhibits,marketExhibitId,marketExhibitionSchema,type MarketExhibition} from '../src/game/market-exhibition.ts';
@@ -75,6 +77,7 @@ export type TownSnapshot = {
   valleyGraft?:ValleyGraft;
   valleyCourt?:ValleyCourtState;
   marketFair?:MarketFair;
+  riverCrew?:RiverCrew;
   surveyAnnex?:SurveyAnnex;
   alderJoinery?:AlderJoinery;
   marketExhibition?:MarketExhibition;
@@ -196,8 +199,8 @@ export class HiddenValleyClosed extends Error {}
 
 export class TownStore {
   readonly pool: Pool;
-  private now: () => number;private occupants:()=>readonly Occupant[];private roster?:ReadonlySet<string>;
-  constructor(pool: Pool, options: { now?: () => number;occupants?:()=>readonly Occupant[]; roster?:readonly string[] } = {}) { this.roster=options.roster?new Set(options.roster):undefined;this.pool = pool; this.now = options.now ?? Date.now;this.occupants=options.occupants??(()=>[]); }
+  private now: () => number;private occupants:()=>readonly Occupant[];private roster?:ReadonlySet<string>;private crewPosition?:(id:string)=>TownPosition|null;
+  constructor(pool: Pool, options: { now?: () => number;occupants?:()=>readonly Occupant[]; roster?:readonly string[];crewPosition?:(id:string)=>TownPosition|null } = {}) { this.crewPosition=options.crewPosition;this.roster=options.roster?new Set(options.roster):undefined;this.pool = pool; this.now = options.now ?? Date.now;this.occupants=options.occupants??(()=>[]); }
   private clock(): number {
     const now = this.now();
     if (!Number.isSafeInteger(now) || now < 0 || now > Number.MAX_SAFE_INTEGER - 86400_000) throw new Error('Invalid server clock.');
@@ -298,6 +301,8 @@ export class TownStore {
     const valleyGraft=player.valley_graft==null?null:valleyGraftSchema.parse(player.valley_graft);
     const valleyCourt=data.valley_court==null?null:valleyCourtStateSchema.parse(data.valley_court);
     const marketFair=marketFairSchema.parse(data.market_fair);
+    const riverCrewRead=riverCrewSchema.parse(data.river_crew);
+    const riverCrew=riverCrewRead.own==='unrecorded'&&riverCrewRead.hold===null?undefined:riverCrewRead;
     const alderJoinery=data.alder_joinery==null?undefined:alderJoinerySchema.parse(data.alder_joinery);
     const surveyAnnex=data.survey_annex==null?undefined:surveyAnnexSchema.parse(data.survey_annex);
     const marketExhibition=data.market_exhibition==null?undefined:marketExhibitionSchema.parse(data.market_exhibition);
@@ -315,7 +320,7 @@ export class TownStore {
     const collectorDial=dialLedger.safeParse(data.collector_dial);
     const outing=data.outing?outingSchema.parse(data.outing.state):createOuting();
     const mosswalkBoots=townMosswalkBoots(outing,player.worn_mosswalk_boots);
-    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(alderJoinery?{alderJoinery}:{}),...(marketExhibition?{marketExhibition}:{}),...(surveyAnnex?{surveyAnnex}:{}),...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
+    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(riverCrew?{riverCrew}:{}),...(alderJoinery?{alderJoinery}:{}),...(marketExhibition?{marketExhibition}:{}),...(surveyAnnex?{surveyAnnex}:{}),...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
     const client=await this.pool.connect();
@@ -477,6 +482,23 @@ export class TownStore {
                 revision:state.revision+1,observedAt:now,lastMessage:message};
               result={ok:true,message,revision:state.revision,publicChanged:true};
             }
+          }
+        }
+      }
+      else if(cmd.kind==='riverwalk-crew'){
+        const submitted=z.object({...base,kind:z.literal('riverwalk-crew'),
+          expectedPlayerId:idSchema,action:z.enum(['read','cancel','claim']),side:z.enum(CREW_SIDES)}).strict().safeParse(raw);
+        if(!submitted.success||submitted.data.expectedPlayerId!==id)reject('The active resident changed or the reading request was invalid.');
+        else if(submitted.data.action==='read'&&!canReadCrewGauge(sharedRiverSurvey(player.river_survey)))
+          reject('Make a Riverwalk survey observation before joining the reading crew.');
+        else{
+          const worked=await applyCrewReading(client,{id,side:submitted.data.side,action:submitted.data.action,
+            position,now:()=>this.clock(),priorClock:now,confirmed:this.crewPosition});
+          if(!worked.ok)reject(worked.message);
+          else{
+            now=worked.at;
+            state={...state,revision:state.revision+1,observedAt:now,lastMessage:worked.message};
+            result={ok:true,message:worked.message,revision:state.revision,publicChanged:worked.publicChanged};
           }
         }
       }

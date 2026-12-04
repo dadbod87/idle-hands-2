@@ -1,3 +1,5 @@
+import {RiverCrewArt} from './RiverCrewArt.ts';
+import type {RiverCrew} from '../game/river-crew.ts';
 import {PAPER_DUCK_ART,type PaperDuck} from '../game/paper-duck.ts';
 import type {BirdAnchor} from './ResidentialLife.ts';
 import {YARD_BIRD_ART,YARD_BIRD_TEXTURE} from '../art/yard-bird.ts';
@@ -719,6 +721,8 @@ export class WorldScene extends Phaser.Scene {
   private frame = 0;
   riverCast:RiverSurvey['cast']=null;
   riverNow=Date.now;
+  private riverCrewArt?:RiverCrewArt;
+  riverCrewHold:RiverCrew['hold']=null;
   private commonsLife?:TownCommonsLife;private commonsSigns:CommonsSign[]=[];
   private occluders: {image:Phaser.GameObjects.Image|Phaser.GameObjects.Graphics;x:number;y:number;width:number;height:number}[] = [];
   private keys = new Set<string>();
@@ -1471,6 +1475,7 @@ export class WorldScene extends Phaser.Scene {
     this.movementReset=true;
     this.room = this.session.room;this.loadedHomePlotId=this.homePlotId;this.loadedDistrictId=this.districtId;this.streetViews=[];this.streetDirty=true;this.residentialLife=undefined;this.houseView=undefined;this.pennantView=undefined;
     this.canopyTransformWrites=0;
+    this.riverCrewArt=undefined;
     this.canopies=[];this.townfolk=[];this.steam=undefined;this.orchardKeeper=undefined;this.graftTree=undefined;this.graftStake=undefined;this.valleyCanopy=undefined;this.marketBunting=undefined;this.ambientMs=0;
     for(const id of RESIDENT_IDS){const texture=this.textures.get('variety-resident-'+id);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
     for(const id of RESIDENT_IDS)for(const prefix of this.activityPrefixes)this.parseActivityTexture(prefix+id);
@@ -1537,6 +1542,7 @@ export class WorldScene extends Phaser.Scene {
         label(x+.5,y+.85,'The Pumpworks');
       }
       this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled));this.commonsLife=new TownCommonsLife(this);
+      this.riverCrewArt=new RiverCrewArt(this);
       this.marketBunting=drawMarketBunting(this).setVisible(this.marketBuntingOpen);
       for(const [key,x,y,labelText]of [['garden-gate',17.5,36.5,'Allotment'],['garden-registry',20.5,36.5,'Displays'],['garden-field',12.5,37.5,'Field clippings'],['garden-stake-forked',11.5,26.5,'Forked stake'],['garden-stake-striped',18.5,39.5,'Marked stake'],['garden-stake-notched',35.5,39.5,'Notched stake']] as const){const meta=gardenArt(key),foot=meta.foot!;this.add.image(x*TILE,y*TILE,key).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(y*TILE);label(x,y+.55,labelText);}
       for(const stop of worlds.square.stops.filter(s=>s.id.startsWith('pine-'))){const station=stop.id.slice(5),meta=carpentryArt('pine-'+station+'-available'),foot=meta.foot!,px=(stop.point.x+.5)*TILE,py=(stop.point.y+.5)*TILE;const view=this.add.image(px,py,meta.id).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(py);this.pineViews.push({station,image:view});this.occluders.push({image:view,x:px-meta.width/2,y:py,width:meta.width,height:meta.height-12});label(stop.point.x+.5,stop.point.y+1.1,'Pine deadfall');}
@@ -2233,6 +2239,7 @@ export class WorldScene extends Phaser.Scene {
     this.sky?.motion(0,this.ambientEnabled);
     if(this.ambientEnabled)this.ambientMs+=cosmeticStep(delta);
     this.paintOrchardKeeper();
+    this.riverCrewArt?.paint(this.riverCrewHold,this.skyNow());
     const minute=this.sky?.minuteOfDay()??720;
     this.paintPaperDuck();
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood',

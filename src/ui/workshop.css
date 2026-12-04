@@ -522,3 +522,13 @@
 #panel-body .alder-rack-panel p{margin:0}
 #panel-body .alder-rack-panel button{min-height:44px}
 #panel-body .alder-rack-panel [role=status]:empty{display:none}
+
+#panel-body .river-crew-panel{display:grid;gap:8px;padding:9px;min-width:0;overflow-wrap:anywhere}
+#panel-body .river-crew-panel button{min-height:44px}
+#panel-body .river-crew-panel p{margin:0}
+#panel-body .river-crew-panel [role=status]:empty{display:none}
+#panel-body .river-crew-card{
+ display:grid;grid-template-columns:72px minmax(0,1fr);gap:3px 9px;align-items:center;
+ padding:8px;background:#e2e8d5;border:1px solid #8f9a79;border-radius:5px;
+}
+#panel-body .river-crew-card img{grid-row:span 2;width:72px;height:54px;object-fit:contain}

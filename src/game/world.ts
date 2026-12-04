@@ -1,3 +1,4 @@
+import {RIVER_GAUGES} from './river-crew.ts';
 import {BRIAR_HOLLOW,HOLLOW_WORLD,INKWOOD_BRIAR_PATH} from './briar-hollow-room.ts';
 import {LOWER_WORLDS, isLowerRoom, type LowerRoom} from './lower-pumpworks-room.ts';
 import {HIDDEN_VALLEY_ROOM} from './hidden-valley-room.ts';
@@ -39,6 +40,7 @@ export const worlds: Record<Room, World> = {
     blocked: [...COMMONS_BLOCKED,[17, 16, 6, 6], [28, 16, 6, 6], [27, 30, 8, 5], [17, 26, 2, 2], [34, 26, 2, 2], [14, 17, 2, 2], [37, 19, 2, 2], [13, 30, 2, 2], [37, 33, 2, 2], [0, 10, TOWN_SIZE.width, 2]],
     stops: [
       ...COMMONS_STOPS.map(s=>({...s,point:{...s.point},doorArea:[...s.doorArea] as [number,number,number,number]})),
+      ...Object.values(RIVER_GAUGES),
       {id:'residential-gate',name:'Homes & neighbors',point:{...RESIDENTIAL_GATE},doorArea:[40.5,29.5,3,3],text:'A street for every neighbor. Visit the residential neighborhood.'},
       { id: 'scrap', name: 'Scrap depot', point: {x:21,y:30}, doorArea:[20.5,27.5,2,2], text: 'Rescued metal. Someone has already filed it under miscellaneous.' },
       { id: 'timber', name: 'Timber depot', point: {x:23,y:30}, doorArea:[22.5,27.5,2,2], text: 'Locally sourced. The source was a badly assembled shelf.' },

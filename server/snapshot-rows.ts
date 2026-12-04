@@ -1,3 +1,4 @@
+import {RIVER_CREW_AWARD,RIVER_CREW_WINDOW} from '../src/game/river-crew.ts';
 import {PAPER_DUCK_COOLDOWN,PAPER_DUCK_MS} from '../src/game/paper-duck.ts';
 import {MARKET_EXHIBIT_LIMIT} from '../src/game/market-exhibition.ts';
 import {MAKERS_RIBBON_AWARD} from '../src/game/market-shelter.ts';
@@ -40,6 +41,7 @@ export type SnapshotRows={
  incoming_favor_until:StoredTime;
  valley_court:unknown;
  market_fair:unknown;
+ river_crew:unknown;
  survey_annex:unknown;
  alder_joinery:unknown;
  market_exhibition:unknown;
@@ -148,6 +150,15 @@ const query = `select /* coherent-town-snapshot */
  ) end as valley_court,
  (select jsonb_build_object('makers',f.makers,'startedAt',f.started_at,'readyAt',f.ready_at)
   from ih2.market_fair f where f.id=1) as market_fair,
+ jsonb_build_object(
+   'own',case when exists(select 1 from ih2.quest_awards q where q.player_id=$1 and q.quest_id=$8) then 'earned'
+       when exists(select 1 from ih2.river_crew_readings d where d.completed_at is not null
+         and (d.first_resident=$1 or d.partner_resident=$1)) then 'ready' else 'unrecorded' end,
+   'hold',case when resident.position->>'room'='square' then (
+     select jsonb_build_object('side',d.first_side,'until',d.started_at+${RIVER_CREW_WINDOW},'mine',d.first_resident=$1)
+     from ih2.river_crew_readings d where d.completed_at is null and d.started_at+${RIVER_CREW_WINDOW}>$2
+   ) else null end
+  ) as river_crew,
  (select jsonb_build_object('intake',a.intake,'drain',a.drain,'permit',a.permit)
   from ih2.survey_annex a where a.player_id=$1) as survey_annex,
  (select jsonb_build_object('first',a.first,'second',a.second,'started',a.started,'collected',a.collected)
@@ -216,6 +227,6 @@ const query = `select /* coherent-town-snapshot */
  where resident.id=$1`;
 
 export async function readSnapshotRows(client:PoolClient,id:string,now:number,key:string):Promise<SnapshotRows|undefined>{
- const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD,BRIAR_PRINT_AWARD,MAKERS_RIBBON_AWARD]);
+ const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD,BRIAR_PRINT_AWARD,MAKERS_RIBBON_AWARD,RIVER_CREW_AWARD]);
  return rows[0];
 }

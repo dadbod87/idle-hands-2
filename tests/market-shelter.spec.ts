@@ -53,12 +53,14 @@ test('Market Shelter awards a private ribbon, then the owner displays it at home
   const board=maker.locator('.market-makers'),claim=action(maker,'Claim the Done Something ribbon');
   await expect(board.locator('.market-proofs li')).toHaveCount(3);
   await expect(board).toContainText('Finish any two kinds of work');
+  await expect(board.locator('.market-fair-notice')).toContainText('0/3 makers');
   await expect(claim).toBeEnabled();
   await claim.scrollIntoViewIfNeeded();
   await maker.screenshot({path:info.outputPath('phone-market-board.png')});
   await claim.tap();
   await expect(board.getByRole('heading',{name:MAKERS_RIBBON.name})).toBeFocused();
   await expect.poll(async()=>ownsMakersRibbon((await town(maker))?.quest.awarded)).toBe(true);
+  await expect(board.locator('.market-fair-notice')).toContainText('1/3 makers');
   expect(claims).toHaveLength(1);
   expect((await town(maker))?.workshop.inventory).toEqual(before.workshop.inventory);
   await action(maker,'Return to your work bench').tap();
@@ -76,6 +78,7 @@ test('Market Shelter awards a private ribbon, then the owner displays it at home
   await expect(inspectVisitor).toBeEnabled({timeout:35_000});
   await inspectVisitor.click();
   await expect(action(visitor,'Claim the Done Something ribbon')).toBeDisabled();
+  await expect(visitor.locator('.market-fair-notice')).toContainText('1/3 makers');
   await visitor.screenshot({path:info.outputPath('desktop-market-board.png')});
   await action(visitor,'Close panel').click();
 

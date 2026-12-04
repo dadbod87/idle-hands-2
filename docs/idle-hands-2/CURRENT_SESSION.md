@@ -1,3 +1,9 @@
+# December 4 — sewing, field gear and Garden Bag review
+
+Use `review/dec04-sewing-field-and-garden` for the combined candidate. It keeps the smaller sewing branch available while its exact browser gate runs. The [wardrobe errand from a visited home](handoffs/2026-12-04-home-to-sewing.md) checks the doorstep before continuing to the correct color selector. Garden packets now [lead to their planting controls](handoffs/2026-12-04-seed-bag-route.md). The Collector readout [shows server-confirmed Health and Condition lost](handoffs/2026-12-04-collector-hit-readout.md), and [Gear names the next service threshold](handoffs/2026-12-04-armor-service.md).
+
+The worked examples use fictional residents and local isolated databases. Keep saved previews and databases stopped, retain all hosted coverage and check the existing review queue before updating a pull request.
+
 # December 4 — sewing and wardrobe walkthrough
 
 Use `review/dec04-sewing-playability` for the combined [sewing playability handoff](handoffs/2026-12-04-sewing-playability.md). It includes Gear-to-dye travel, full outfit color previews, private order status at the table and round-trip Supply walks. The dated native and browser results apply only to the source recorded there. Keep saved previews and databases stopped and preserve the hosted review order.

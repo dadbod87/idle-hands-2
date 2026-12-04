@@ -31,6 +31,8 @@ const SLOT_FILTERS:Record<GearSlot,Exclude<GearFilter,'all'>>={
 const FILTER_MINIMUM_ITEMS=8;
 
 
+const gearOrigin=(card:HTMLElement,id:string)=>itemOrigin(card.hasAttribute('data-night-lantern')?'field:night-lantern':id);
+
 function weaponFacts(card:HTMLElement){
  return Array.from(card.querySelectorAll('.weapon-facts > div'),row=>({
   label:row.querySelector('dt')?.textContent??'',
@@ -147,11 +149,12 @@ export class BagEquipmentTray {
    const tile=document.createElement('button');
    tile.type='button';
    tile.className='bag-gear-tile';
-   const origin=itemOrigin(id);
+   const origin=gearOrigin(card,id);
    if(origin){
     tile.dataset.quality=origin.quality;
     const detail=card.querySelector('.bag-slot-detail')??card.querySelector('p');
-    (detail??title).after(originLabel(origin));
+    const chip=originLabel(origin);chip.dataset.gearOrigin='';
+    (detail??title).after(chip);
    }
    if(slot)tile.dataset.bagPreviewSlot=slot;
    tile.setAttribute('aria-expanded','false');
@@ -191,7 +194,7 @@ export class BagEquipmentTray {
     const summary=(card.querySelector('.bag-slot-detail')??card.querySelector('p'))?.textContent?.replace(/^(Equipped|Packed) · /,'');
     return {
      name:title.textContent??'',
-     origin,
+     origin:gearOrigin(card,id),
      context:slot?GEAR_SLOTS[slot]+' · '+(equipped?'Equipped':this.owned(item)?'In the bag':'Not owned'):undefined,
      detail:service??summary??'',
      art:picture.querySelector('img')?.getAttribute('src')??undefined,
@@ -402,6 +405,12 @@ export class BagEquipmentTray {
    const key=picture.innerHTML+'\n'+title.textContent;
    if(item.lastArt!==key){
     item.lastArt=key;
+    const origin=gearOrigin(card,item.id);
+    if(origin&&tile.dataset.quality!==origin.quality){
+     tile.dataset.quality=origin.quality;
+     const chip=originLabel(origin);chip.dataset.gearOrigin='';
+     card.querySelector('[data-gear-origin]')?.replaceWith(chip);
+    }
     const art=picture.cloneNode(true) as HTMLElement;
     art.setAttribute('aria-hidden','true');
     art.querySelector('.bag-stack-count')?.remove();

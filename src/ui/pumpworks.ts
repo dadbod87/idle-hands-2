@@ -9,7 +9,7 @@ import {PIKE_COST,PIKE_ORDER_MS,PIKE_PROFILE} from '../game/ditch-keeper-pike.ts
 import {MAUL_COST,MAUL_ORDER_MS,MAUL_PROFILE} from '../game/gatekeeper-maul.ts';
 import {BUCKLER_ART,BUCKLER_COST,BUCKLER_NAME,BUCKLER_ORDER_MS} from '../game/wicket-buckler.ts';
 import {showEquippedGear} from './bag-equipment-tray.ts';
-import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
+import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady,NIGHT_LANTERN_NAME,NIGHT_LANTERN_ART,NIGHT_LANTERN_COST,NIGHT_LANTERN_MS,isNightLanternAction} from '../game/field-lantern.ts';
 import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition,isPlateCondition,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
 import {trainingHealth,trainingMana,weaponRecovery} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady,tradePracticeLabel} from '../game/trade-practice.ts';
@@ -225,7 +225,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const view=remote.view();
    if(!view||!remote.ready()||token()!==expected)return 'Check the confirmed field record and try again.';
    return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action,
-    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)||isFieldDressingAction(action)||isBreezePreparation(action)||isPlateAction(action)||isRepeaterAction(action)||isStormglassAction(action)?{expectedPlayerId:view.playerId}:{})},present);
+    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)||isFieldDressingAction(action)||isBreezePreparation(action)||isPlateAction(action)||isRepeaterAction(action)||isStormglassAction(action)||isNightLanternAction(action)?{expectedPlayerId:view.playerId}:{})},present);
   }
   record=readPumpworks(storage);
   if(!record.ok){host.feedback(record.message);return record.message;}
@@ -798,6 +798,41 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
         };
         tick();
        }else if(state.lantern)card.append(paragraph(state.lantern.phase==='equipped'?'Lantern clipped on.':'Lantern packed. Change it in Bag → Equipment.'));
+      }
+     }
+     if(remote&&state.lantern&&state.lantern.phase!=='working'&&(host.platePattern?.()||state.lantern.nightRefit)){
+      const lantern=state.lantern,refit=lantern.nightRefit;
+      const card=document.createElement('section');card.className='forge-profile';
+      const art=document.createElement('img');art.src=NIGHT_LANTERN_ART;art.alt='';art.width=64;art.height=64;
+      const heading=document.createElement('h3');heading.textContent=NIGHT_LANTERN_NAME;
+      card.append(art,heading,paragraph('A cool pool of light for late shifts. Same reach as your inspection lantern.'));
+      recipe(card,'night-lantern');
+      if(!refit){
+       const {scrap,supplies}=remote.materials(),cost=NIGHT_LANTERN_COST;
+       card.append(paragraph(cost.scrap+' Scrap + '+cost.supplies+' Supply · '+NIGHT_LANTERN_MS/60_000+' minutes'));
+       const start=add('Start Night Shift refit','start-night-lantern');
+       card.append(start);
+       start.disabled ||= !!pendingForgeWork(state)||scrap<cost.scrap||supplies<cost.supplies;
+       if(scrap<cost.scrap||supplies<cost.supplies)card.append(paragraph('In your bag · '+scrap+' Scrap, '+supplies+' Supplies.'));
+      }else if(refit.finishedAt===null){
+       const timing=paragraph('');
+       const finish=add('Fit Night Shift lens','collect-night-lantern');
+       card.append(timing,finish);
+       const tick=()=>{
+        if(!present()||!timing.isConnected)return;
+        const left=refit.readyAt-wallNow();
+        const label=left<=0?'Your lens is ready.':'Lens ready in '+shortCountdown(left)+'. Original lantern stays usable.';
+        if(timing.textContent!==label)timing.textContent=label;
+        if(left>0){finish.disabled=true;forgeTimer=window.setTimeout(tick,500);}
+        else render();
+       };
+       if(wallNow()<refit.readyAt)tick();
+       else timing.textContent='Your lens is ready.';
+      }else{
+       const night=lantern.finish==='night-shift';
+       card.append(paragraph(night?'Night Shift lens fitted.':'Original inspection lens fitted.'));
+       const switchLens=add(night?'Fit original inspection lens':'Fit Night Shift lens',night?'use-original-lantern':'use-night-lantern');
+       card.append(switchLens);
       }
      }
      if(remote){
@@ -1399,6 +1434,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     card.hidden=!order||order.phase==='working';
     if(card.hidden)return;
     const equipped=order?.phase==='equipped',downstairs=remote.downstairs();
+    const night=portable.id==='lantern'&&live.lantern?.finish==='night-shift';
+    if(card.hasAttribute('data-night-lantern')!==night)card.toggleAttribute('data-night-lantern',night);
+    const name=night?NIGHT_LANTERN_NAME:portable.name;
+    const artwork=night?NIGHT_LANTERN_ART:portable.art;
+    if(title.textContent!==name)title.textContent=name;
+    if(image.getAttribute('src')!==artwork)image.src=artwork;
     const conflict=portable.id==='buckler'&&!equipped&&twoHandedWeapon(equippedFieldWeapon(live));
     showEquippedGear(card,equipped);
     control.textContent=equipped?portable.packLabel:portable.equipLabel;
@@ -1540,7 +1581,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const pending=pendingForgeWork(state);
   if(pending){
    const order=document.createElement('section');order.className='journal-ready-return';order.dataset.forgeJournal='';
-   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:pending.item==='pike'?PIKE_PROFILE.name:pending.item==='repeater'?REPEATER_PROFILE.name:pending.item==='stormglass'?STORMGLASS_PROFILE.name:pending.item==='plate'?PLATE_NAME:LANTERN_NAME;
+   const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:pending.item==='pike'?PIKE_PROFILE.name:pending.item==='repeater'?REPEATER_PROFILE.name:pending.item==='stormglass'?STORMGLASS_PROFILE.name:pending.item==='plate'?PLATE_NAME:pending.item==='night-lantern'?NIGHT_LANTERN_NAME:LANTERN_NAME;
    forgeJournalStatus=paragraph(wallNow()>=pending.readyAt?'Ready to collect.':'At the forge.');
    forgeJournalStatus.setAttribute('role','status');
    order.append(title,forgeJournalStatus,button(inDepths?'Open Places':'Walk to the forge',walkToForge));
@@ -1550,6 +1591,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     !state.repeaterOrder&&host.repeaterPattern?.()?REPEATER_PROFILE.name:null,
     !state.stormglassOrder&&host.stormglassPattern?.()?STORMGLASS_PROFILE.name:null,
     !state.plate&&host.platePattern?.()?PLATE_NAME:null,
+    state.lantern&&state.lantern.phase!=='working'&&!state.lantern.nightRefit&&host.platePattern?.()?NIGHT_LANTERN_NAME:null,
    ].filter(Boolean);
    if(patterns.length){
     const learned=document.createElement('section');

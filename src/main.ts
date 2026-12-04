@@ -1234,6 +1234,7 @@ function readPaperDoll():PaperDollView{
   boots:scene.mosswalkBoots,
   pin:scene.waterlinePin,
   vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
+  nightLantern:state?.lantern?.finish==='night-shift',
   finish:vest?fieldArmorFinish(state,vest):undefined,
   kerchief:town?scene.sharedKerchief:state?.kerchief,
   tie:town?scene.sharedKerchiefTie:state?.kerchiefTie,

@@ -114,13 +114,13 @@ export class FieldStore {
  async apply(id:string,current:FieldRecord,action:PumpworksAction,place:PumpworksPlace,now:number,receipt?:Omit<FieldReceipt,'message'>){
   const training=isTrainingAction(action);
   const sewing=isJerkinStationAction(action)||isFieldDressingAction(action);
-  const platePattern=action==='start-plate';
+  const collectorPattern=action==='start-plate'||action==='start-night-lantern';
   const repeaterPattern=action==='start-repeater';
   const stormglassPattern=action==='start-stormglass';
   const cost=fieldMaterialCost(action);
-  const initial=training||sewing||platePattern||repeaterPattern||stormglassPattern?null:applyPumpworks(current.state,action,place,now,{wear:true,connected:true});
+  const initial=training||sewing||collectorPattern||repeaterPattern||stormglassPattern?null:applyPumpworks(current.state,action,place,now,{wear:true,connected:true});
   if(initial&&!initial.ok)return initial;
-  const client=training||sewing||platePattern||cost||initial?.returnToBed?await this.pool.connect():null;
+  const client=training||sewing||collectorPattern||cost||initial?.returnToBed?await this.pool.connect():null;
   const db=client??this.pool;
   try{
    let earnedTraining=0,knowsJerkin=false,knowsPlate=false,knowsRepeater=false,knowsStormglass=false,sewingBusy=false;
@@ -139,7 +139,7 @@ export class FieldStore {
     if(training||cost){
      const workshop=loadWorkshop(resident.workshop,now);
      if(workshop.recovered)throw new FieldWriteConflict();
-     if(training||platePattern||repeaterPattern){
+     if(training||collectorPattern||repeaterPattern){
       const {rows}=await client.query(
        "select (progress->>'collectorClaim') is not null as earned, (progress->>'archiveClaim') is not null as archive_earned from ih2.lower_pumpworks_outings where player_id=$1",[id],
       );

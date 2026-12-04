@@ -2,7 +2,7 @@ import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
 import {STORMGLASS_ORDER_MS} from '../src/game/stormglass-caster.ts';
 import {REPEATER_ORDER_MS,REPEATER_RELOAD_MS} from '../src/game/hedgerow-repeater.ts';
 import {PLATE_COST,PLATE_HOUR,PLATE_REFIT_COST} from '../src/game/sluicekeepers-plate.ts';
-import {LANTERN_MATERIALS,LANTERN_MS} from '../src/game/field-lantern.ts';
+import {LANTERN_MATERIALS,LANTERN_MS,NIGHT_LANTERN_COST,NIGHT_LANTERN_MS} from '../src/game/field-lantern.ts';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {realpathSync} from 'node:fs';
@@ -775,11 +775,11 @@ test('Field forge charges only committed repairs and a replacement keeps earned 
  }finally{await app?.close();await pool.end();}
 });
 
-test('The inspection lantern uses one paid order, one real timer and an independent belt slot',
+test('The inspection lantern and Night Shift refit conserve payment, time and the belt slot',
  {skip:!target,timeout:15000},async()=>{
  const pool=database(target);
  const resident={id:'forge-lantern-ash',name:'Ash'};
- let now=Date.UTC(2026,10,30,20);
+ let now=Date.UTC(2026,10,30,20),transportAt=0;
  const store=new TownStore(pool,{now:()=>now});
  const forge=worlds.pumpworks.stops.find(stop=>stop.id==='pumpworks-forge')!;
  let app:ReturnType<typeof createTownServer>|undefined;
@@ -788,8 +788,8 @@ test('The inspection lantern uses one paid order, one real timer and an independ
   await migrate(pool);
   await pool.query('delete from ih2.players where id=$1',[resident.id]);
   const {workshop}=await store.ensurePlayer(resident.id,resident.name);
-  workshop.inventory.scrap=5;
-  workshop.inventory.supplies=2;
+  workshop.inventory.scrap=6;
+  workshop.inventory.supplies=3;
   await pool.query('update ih2.players set workshop=$2 where id=$1',[resident.id,workshop]);
   await store.savePosition(resident.id,{room:'pumpworks',position:forge.point});
   const gear={
@@ -798,14 +798,16 @@ test('The inspection lantern uses one paid order, one real timer and an independ
    stamp:{startedAt:now-FINISHING_MS,readyAt:now,collectedAt:now},
   };
   await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[resident.id,gear]);
-  app=createTownServer({pool,secret:'isolated-synthetic-lantern-proof-key',now:()=>now,port:0,fixtureResidents:[resident]});
+  app=createTownServer({pool,secret:'isolated-synthetic-lantern-proof-key',now:()=>now,transportNow:()=>transportAt,port:0,fixtureResidents:[resident]});
   const base='http://127.0.0.1:'+await app.listen();
   const headers={'X-IH2-Schema':TOWN_SCHEMA,Origin:base,'Content-Type':'application/json'};
   const login=await fetch(base+'/api/town/login',{method:'POST',headers,body:JSON.stringify({fixtureId:resident.id})});
   assert.equal(login.status,200);
   const Cookie=login.headers.get('set-cookie')!.split(';')[0]!;
-  const send=(action:SharedFieldInput)=>fetch(base+'/api/town/field',{method:'POST',
-   headers:{...headers,Cookie},body:JSON.stringify(action)});
+  const send=(action:SharedFieldInput)=>{
+   transportAt+=180;
+   return fetch(base+'/api/town/field',{method:'POST',headers:{...headers,Cookie},body:JSON.stringify(action)});
+  };
   const snapshot=()=>store.snapshot(resident.id).then(view=>view.workshop);
   const start={kind:'station',id:randomUUID(),revision:1,action:'start-lantern'} as const;
   await pool.query(`create function ih2.qa_lantern_charge_failure() returns trigger language plpgsql as
@@ -814,7 +816,7 @@ test('The inspection lantern uses one paid order, one real timer and an independ
    for each row when (old.id='forge-lantern-ash') execute function ih2.qa_lantern_charge_failure()`);
   try{
    assert.equal((await send(start)).status,500);
-   assert.equal((await snapshot()).inventory.scrap,5);
+   assert.equal((await snapshot()).inventory.scrap,6);
    const row=await pool.query("select state->'lantern' as lantern from ih2.field_outings where player_id=$1",[resident.id]);
    assert.equal(row.rows[0].lantern,null);
   }finally{
@@ -825,8 +827,8 @@ test('The inspection lantern uses one paid order, one real timer and an independ
   assert.equal(pending.view.state.lantern?.readyAt,now+LANTERN_MS);
   assert.equal((await(await send(start)).json()).replayed,true);
   const paid=await snapshot();
-  assert.equal(paid.inventory.scrap,5-LANTERN_MATERIALS.scrap);
-  assert.equal(paid.inventory.supplies,2-LANTERN_MATERIALS.supplies);
+  assert.equal(paid.inventory.scrap,6-LANTERN_MATERIALS.scrap);
+  assert.equal(paid.inventory.supplies,3-LANTERN_MATERIALS.supplies);
   assert.equal(smithingRank(pending.view.state),2);
   now+=LANTERN_MS-1;
   const collect={kind:'station',id:randomUUID(),revision:pending.view.state.revision,action:'collect-lantern'} as const;
@@ -848,6 +850,55 @@ test('The inspection lantern uses one paid order, one real timer and an independ
   assert.equal(smithingRank(packed.view.state),3);
   assert.deepEqual(packed.view.state.tradePractice,earned.view.state.tradePractice);
   assert.deepEqual(await snapshot(),paid);
+
+  const station=(action:Extract<SharedFieldInput,{kind:'station'}>['action'],revision:number)=>
+   ({kind:'station',action,revision,id:randomUUID(),expectedPlayerId:resident.id} as const);
+  const locked=station('start-night-lantern',packed.view.state.revision);
+  assert.equal((await send({...locked,expectedPlayerId:'wrong-resident'})).status,409);
+  const blockedResponse=await send(locked);
+  assert.equal(blockedResponse.status,200);
+  const blocked=await blockedResponse.json() as SharedFieldReply;
+  assert.equal(blocked.ok,false);
+  assert.match(blocked.message,/Collector’s Gauge/);
+  assert.deepEqual(await snapshot(),paid);
+  await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[
+   resident.id,{...freshLowerProgress(),collectorCleared:true,collectorClaim:randomUUID()},
+  ]);
+  const fitted=await(await send(station('equip-lantern',packed.view.state.revision))).json() as SharedFieldReply;
+  assert.ok(fitted.ok,fitted.message);
+  const refit=station('start-night-lantern',fitted.view.state.revision);
+  const replies=await Promise.all([send(refit),send(refit)]).then(pair=>Promise.all(pair.map(r=>r.json() as Promise<SharedFieldReply>)));
+  assert.ok(replies.every(reply=>reply.ok));
+  assert.equal(replies.filter(reply=>reply.replayed).length,1);
+  const working=replies[0]!.view.state;
+  assert.equal(working.lantern?.phase,'equipped');
+  assert.equal(working.lantern?.finish,undefined);
+  assert.equal(working.lantern?.nightRefit?.readyAt,now+NIGHT_LANTERN_MS);
+  const refitPaid=await snapshot();
+  assert.deepEqual(refitPaid.inventory,{...paid.inventory,scrap:paid.inventory.scrap-NIGHT_LANTERN_COST.scrap,
+   supplies:paid.inventory.supplies-NIGHT_LANTERN_COST.supplies});
+  now=working.lantern!.nightRefit!.readyAt-1;
+  const early=await(await send(station('collect-night-lantern',working.revision))).json() as SharedFieldReply;
+  assert.equal(early.ok,false);
+  now++;
+  const finish=station('collect-night-lantern',working.revision);
+  const finished=await(await send(finish)).json() as SharedFieldReply;
+  assert.ok(finished.ok,finished.message);
+  assert.equal(finished.view.state.lantern?.phase,'equipped');
+  assert.equal(finished.view.state.lantern?.finish,'night-shift');
+  assert.equal(finished.view.state.tradePractice?.smithing,2);
+  assert.equal((await(await send(finish)).json()).replayed,true);
+  const original=await(await send(station('use-original-lantern',finished.view.state.revision))).json() as SharedFieldReply;
+  assert.ok(original.ok);
+  assert.equal(original.view.state.lantern?.finish,undefined);
+  const again=await(await send(station('use-night-lantern',original.view.state.revision))).json() as SharedFieldReply;
+  assert.ok(again.ok);
+  assert.equal(again.view.state.lantern?.finish,'night-shift');
+  assert.equal(again.view.state.tradePractice?.smithing,2);
+  assert.deepEqual(await snapshot(),refitPaid);
+  const durable=(await new FieldStore(pool).read(resident.id)).state;
+  assert.equal(durable.lantern?.finish,'night-shift');
+  assert.equal(durable.lantern?.nightRefit?.readyAt,now);
  }finally{await app?.close();await pool.end();}
 });
 

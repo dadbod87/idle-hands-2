@@ -5,6 +5,16 @@
   "provenance": "licenses/asset-provenance.json",
   "assets": [
     {
+      "id": "night-shift-lantern",
+      "path": "art/pumpworks/night-shift-lantern.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "night-shift-lantern-glow",
+      "path": "art/pumpworks/night-shift-lantern-glow.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "river-crew-card",
       "path": "art/river/river-crew-card.svg",
       "kind": "original-svg"

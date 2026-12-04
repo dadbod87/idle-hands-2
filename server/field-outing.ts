@@ -38,6 +38,8 @@ const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;pla
  'start-maul':{id:FORGE_STOP.id,place:'forge'},'collect-maul':{id:FORGE_STOP.id,place:'forge'},
  'start-buckler':{id:FORGE_STOP.id,place:'forge'},'collect-buckler':{id:FORGE_STOP.id,place:'forge'},
  'start-lantern':{id:FORGE_STOP.id,place:'forge'},'collect-lantern':{id:FORGE_STOP.id,place:'forge'},
+ 'start-night-lantern':{id:FORGE_STOP.id,place:'forge'},'collect-night-lantern':{id:FORGE_STOP.id,place:'forge'},
+ 'use-night-lantern':{id:FORGE_STOP.id,place:'forge'},'use-original-lantern':{id:FORGE_STOP.id,place:'forge'},
 };
 type Draw={view:BowDraw;receipt:Omit<FieldReceipt,'message'>};
 type Run={

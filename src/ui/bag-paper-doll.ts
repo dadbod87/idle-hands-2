@@ -15,6 +15,7 @@ export type PaperDollView={
   vest:FieldArmor|null;
   weapon:FieldWeapon|null;
   lantern:boolean;
+  nightLantern?:boolean;
   buckler?:boolean;
   finish?:VestFinish;
   kerchief?:FieldKerchief;
@@ -62,14 +63,14 @@ export class BagPaperDoll{
     const data=this.read();
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining??null;
-    const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,buckler}=data;
-    const appearance=JSON.stringify([look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,buckler]);
+    const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler}=data;
+    const appearance=JSON.stringify([look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
     if(appearance!==this.appearance){
       this.appearance=appearance;
       const avatar=kerchiefPreview(look);
       avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat,cape,boots);
       avatar.element.setAttribute('aria-label','Your equipped outfit');
-      appendOutfitGear(avatar.element,{weapon,buckler,lantern,pin});
+      appendOutfitGear(avatar.element,{weapon,buckler,lantern,nightLantern,pin});
       this.display.replaceChildren(avatar.element);
     }
 

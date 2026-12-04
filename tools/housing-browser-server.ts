@@ -1,3 +1,4 @@
+import {LANTERN_MS} from '../src/game/field-lantern.ts';
 import {RIVER_GAUGES} from '../src/game/river-crew.ts';
 import {MARKET_SHELTER} from '../src/game/market-shelter.ts';
 import {FIELD_DRESSING_TIME} from '../src/game/field-dressing.ts';
@@ -29,6 +30,7 @@ import {VALLEY_PRESS_AWARD} from '../src/game/valley-print.ts';
 const extraResidents=[{id:'dove',name:'Dove'},{id:'rowan',name:'Rowan'},{id:'linn',name:'Linn'}];
 const riverPinOwner={id:'river-pebble',name:'Pebble'};
 const riverPinPeer={id:'river-brook',name:'Brookwatch'};
+const nightLanternResident={id:'night-lantern-ida',name:'Night Clerk'};
 const homeJournalResident={id:'home-journal-hollis',name:'Hollis'};
 const pondResident={id:'pond-kettle',name:'Kettle'};
 const riverRunnerOwner={id:'river-runner',name:'Reed Weaver'};
@@ -67,7 +69,7 @@ const satchelResidents=[
 const review=process.env.IH2_HOUSING_REVIEW==='1',apiPort=review?4240:4230,controlPort=review?4242:4232,gamePort=review?4241:4231;
 const {pool}=await openBrowserDatabase(review?'ih2_housing_review':'ih2_housing_browser');
 await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
-let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,gloveOwner,gloveObserver,apronOwner,plateOwner,platePeer,plateFighter,jerkinFighter,plateService,jerkinService,dressingTailor,marketMaker,marketGuest,annexSurveyor,annexVisitor,upstreamCrew,downstreamCrew,repeaterOwner,casterOwner,casterFighter,pondHomeowner,pondHomeGuest,pondResident,homeJournalResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
+let offset=0;const now=()=>Date.now()+offset;const app=createTownServer({pool,secret:'isolated-housing-browser-synthetic-key-116',port:apiPort,now,fixtureResidents:[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'},{id:'drew',name:'Drew'},recoveryResident,pikeOwner,pikePeer,pikeCombatResident,trouserTailor,trouserVisitor,gloveOwner,gloveObserver,apronOwner,plateOwner,platePeer,plateFighter,jerkinFighter,plateService,jerkinService,dressingTailor,marketMaker,marketGuest,annexSurveyor,annexVisitor,upstreamCrew,downstreamCrew,repeaterOwner,casterOwner,casterFighter,pondHomeowner,pondHomeGuest,pondResident,homeJournalResident,nightLanternResident,...riverResidents,...extraResidents,...satchelResidents.map(({id,name})=>({id,name}))],allowedOrigins:['http://127.0.0.1:'+gamePort]});
 for(const id of ['aster','bea']){const s=await app.store.ensurePlayer(id,id==='aster'?'Aster':'Bea');s.workshop.bridgeKits=48;s.workshop.owned.planter=2;await pool.query('update ih2.players set workshop=$2 where id=$1',[id,s.workshop]);}
 // A fictional resident who already earned the pattern. The browser performs the actual work and placement.
 const linn=await app.store.ensurePlayer('linn','Linn');
@@ -396,6 +398,21 @@ await pool.query('update ih2.players set workshop=$2 where id=$1',[homeJournalRe
  ...homeJournalStart.workshop,bridgeKits:48,
 }]);
 await app.store.savePosition(homeJournalResident.id,{room:'square',position:worlds.square.stops.find(stop=>stop.id==='plot')!.point});
+const nightClerk=await app.store.ensurePlayer(nightLanternResident.id,nightLanternResident.name);
+nightClerk.workshop.inventory.scrap=4;nightClerk.workshop.inventory.supplies=3;
+await pool.query('update ih2.players set workshop=$2 where id=$1',[nightClerk.playerId,nightClerk.workshop]);
+await app.store.savePosition(nightClerk.playerId,{room:'pumpworks',position:FORGE_STOP.point});
+const lensReady=now()-1500;
+const brassReady=lensReady-LANTERN_MS;
+await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[nightClerk.playerId,{
+ ...freshPumpworks(),revision:1,cleared:true,reported:true,rod:'equipped',satchel:'carried',
+ forge:{phase:'packed',startedAt:brassReady-FINISHING_MS-FORGE_ORDER_MS,readyAt:brassReady-FINISHING_MS},
+ stamp:{startedAt:brassReady-FINISHING_MS,readyAt:brassReady,collectedAt:brassReady},
+ lantern:{phase:'equipped',startedAt:brassReady,readyAt:lensReady},
+}]);
+await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[nightClerk.playerId,{
+ ...freshLowerProgress(),collectorCleared:true,collectorClaim:randomUUID(),
+}]);
 // Separate fixture-only time control; never part of accepted game/API. All data is synthetic.
 const control=createServer((req,res)=>{
  const shifts={'/advance-six-hours':6*3600_000,'/advance-field-dressing':FIELD_DRESSING_TIME} as const;

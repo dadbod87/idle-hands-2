@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="86" viewBox="0 0 72 86">
+ <title>Night Shift lantern with a dark teal cage and cyan glass</title>
+ <ellipse cx="36" cy="77" rx="24" ry="5" fill="#304842" opacity=".22"/>
+ <g stroke="#2e3d3a" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M26 20V13c0-8 20-8 20 0v7" fill="none" stroke-width="4"/>
+  <path d="m22 25 7-9h14l7 9v5H22Z" fill="#9c7659"/>
+  <path d="m20 32 3-5h26l3 5v30l-5 8H25l-5-8Z" fill="#385d60"/>
+  <path d="M26 33h20v27l-3 5H29l-3-5Z" fill="#9ed1ca"/>
+  <path d="M32 36h9v25h-9Z" fill="#d9efdb" stroke="none"/>
+  <path d="M20 35h32m-32 13h32m-32 13h32" fill="none" stroke="#456d6d"/>
+  <path d="M26 33v28m20-28v28m-10-28v33" fill="none"/>
+  <path d="m21 69 4-5h22l4 5v6H21Z" fill="#ae8660"/>
+  <path d="M26 72h20" stroke="#d8b080"/>
+ </g>
+</svg>

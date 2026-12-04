@@ -82,7 +82,7 @@ export function rainCapeIcon(dye:CapeColor){
  return icon;
 }
 
-export function appendOutfitGear(avatar:SVGSVGElement,gear:{weapon?:FieldWeapon|null;buckler?:boolean;lantern?:boolean;pin?:boolean}){
+export function appendOutfitGear(avatar:SVGSVGElement,gear:{weapon?:FieldWeapon|null;buckler?:boolean;lantern?:boolean;nightLantern?:boolean;pin?:boolean}){
  if(gear.weapon||gear.buckler||gear.lantern)avatar.setAttribute('viewBox','0 0 66 80');
  const add=(layer:string,href:string,[x,y,width,height]:readonly number[])=>{
   const item=document.createElementNS(svgNS,'image');
@@ -93,7 +93,7 @@ export function appendOutfitGear(avatar:SVGSVGElement,gear:{weapon?:FieldWeapon|
  if(gear.pin)add('waterline-pin',WATERLINE_PIN_ART,[35,34,9,9]);
  if(gear.weapon)add('weapon',FIELD_WEAPONS[gear.weapon].art,[35,22,30,40]);
  if(gear.buckler)add('buckler',BUCKLER_ART,[9,37,21,22]);
- if(gear.lantern)add('lantern','/art/pumpworks/inspection-lantern.svg',[7,45,13,16]);
+ if(gear.lantern)add('lantern',gear.nightLantern?'/art/pumpworks/night-shift-lantern.svg':'/art/pumpworks/inspection-lantern.svg',[7,45,13,16]);
 }
 
 export type OutfitLook={rig:string;headwear:Headwear|null;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye};

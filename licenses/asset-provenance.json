@@ -3,6 +3,26 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "night-shift-lantern",
+      "path": "public/art/pumpworks/night-shift-lantern.svg",
+      "sha256": "f42214c5fa58502bf007add4e6542691beef916d7a77d6260d6429fb7b5ff413",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/night-shift-lantern.svg",
+      "date": "2026-12-04",
+      "modifications": "Original teal cage, copper trim and pale glass for the earned Night Shift lantern lens."
+    },
+    {
+      "id": "night-shift-lantern-glow",
+      "path": "public/art/pumpworks/night-shift-lantern-glow.svg",
+      "sha256": "0fd239e67826423099136b27cbcb19637b8c7a5fa7e28301ad1aca2064c09460",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/night-shift-lantern-glow.svg",
+      "date": "2026-12-04",
+      "modifications": "The Night Shift lens uses a cooler hue with the same ellipse size and opacities as the standard inspection light."
+    },
+    {
       "id": "river-crew-card",
       "path": "public/art/river/river-crew-card.svg",
       "sha256": "6154979eccc7d799b895c269496052d97c472b65ada461a165bb3a5a6194bf4e",

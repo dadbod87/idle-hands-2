@@ -9,7 +9,7 @@ import {emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import {gloveLayerKey,gloveSheet,validGloveDye,type GloveDye} from '../game/copperwork-gloves.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_SIGN,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH,MOSSWARD_POST} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
-import {LANTERN_GLOW,LANTERN_ICON} from '../game/field-lantern.ts';
+import {LANTERN_GLOW,LANTERN_ICON,NIGHT_LANTERN_ART,NIGHT_LANTERN_GLOW} from '../game/field-lantern.ts';
 import {BriarHollowArt} from './BriarHollowArt.ts';
 import {RIVER_RUNNER_ID} from '../game/river-reed-runner.ts';
 import {clockHands,TIMEKEEPER_ID} from '../game/workshop-timekeeper.ts';
@@ -100,10 +100,10 @@ const art=(id:string)=>{const asset=assets.find(a=>a.id===id);if(!asset)throw ne
 type CapeLayers={back:Phaser.GameObjects.Image;shoulder:Phaser.GameObjects.Image};
 type ClothLayer={ink:Phaser.GameObjects.Graphics;key:string};
 
-const lanternArt=[
- ['pumpworks-inspection-lantern',LANTERN_ICON],
- ['pumpworks-inspection-lantern-glow',LANTERN_GLOW],
-] as const;
+const standardLanternArt=['pumpworks-inspection-lantern',LANTERN_ICON] as const;
+const nightLanternArt=['pumpworks-night-shift-lantern',NIGHT_LANTERN_ART] as const;
+const standardGlowArt=['pumpworks-inspection-lantern-glow',LANTERN_GLOW] as const;
+const nightGlowArt=['pumpworks-night-shift-lantern-glow',NIGHT_LANTERN_GLOW] as const;
 
 export class WorldScene extends Phaser.Scene {
   outingState?:()=>OutingState;private outingPost?:Phaser.GameObjects.Image;private outingCrossing?:Phaser.GameObjects.Image;private outingKey='';
@@ -833,8 +833,10 @@ export class WorldScene extends Phaser.Scene {
       if(this.lanternGlow?.visible)this.lanternGlow.setVisible(false);
       return;
     }
+    const night=state?.lantern?.finish==='night-shift';
+    const lantern=night?nightLanternArt:standardLanternArt,glow=night?nightGlowArt:standardGlowArt;
     let waiting=false,queued=false;
-    for(const [key,url] of lanternArt){
+    for(const [key,url] of [lantern,glow]){
       if(this.textures.exists(key))continue;
       waiting=true;
       if(this.requestedLanternArt.has(key))continue;
@@ -844,8 +846,10 @@ export class WorldScene extends Phaser.Scene {
     }
     if(queued&&!this.load.isLoading())this.load.start();
     if(waiting)return;
-    this.lantern??=this.add.image(0,0,'pumpworks-inspection-lantern').setDisplaySize(16,19);
-    this.lanternGlow??=this.add.image(0,0,'pumpworks-inspection-lantern-glow');
+    this.lantern??=this.add.image(0,0,lantern[0]).setDisplaySize(16,19);
+    if(this.lantern.texture.key!==lantern[0])this.lantern.setTexture(lantern[0]).setDisplaySize(16,19);
+    this.lanternGlow??=this.add.image(0,0,glow[0]);
+    if(this.lanternGlow.texture.key!==glow[0])this.lanternGlow.setTexture(glow[0]);
     const beltX=x+(this.facing==='west'?-12:12),beltY=y-11;
     const lanternDepth=y+(this.facing==='north'?-.4:2);
     if(!this.lantern.visible)this.lantern.setVisible(true);
@@ -2253,6 +2257,7 @@ export class WorldScene extends Phaser.Scene {
     paperDuck:!!this.paperDuckView?.visible,
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
+    fieldLanternTexture:this.lantern?.visible?this.lantern.texture.key:null,
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
     depthsChestReward:this.depthsArt?.chestReward()??null,
     depthsBraceActive:this.depthsArt?.braceActive()??false,

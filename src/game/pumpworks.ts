@@ -7,7 +7,7 @@ import {JERKIN_COST,JERKIN_MEND_COST,JERKIN_NAME,JERKIN_ORDER_MS,jerkinCanReplac
 import {beginPike,PIKE_COST,pikeOrderSchema,type PikeAction} from './ditch-keeper-pike.ts';
 import {beginMaul,MAUL_COST,maulOrderSchema,type MaulAction} from './gatekeeper-maul.ts';
 import {BUCKLER_COST,bucklerSchema,startBuckler,type BucklerAction} from './wicket-buckler.ts';
-import {beginLantern,fieldLanternSchema,lanternReady,LANTERN_MATERIALS,type LanternAction} from './field-lantern.ts';
+import {beginLantern,fieldLanternSchema,lanternReady,LANTERN_MATERIALS,NIGHT_LANTERN_MS,NIGHT_LANTERN_COST,type LanternAction} from './field-lantern.ts';
 import {armorCondition,armorMaterialCost,armorConditionLabel,armorConditionSchema,canReplaceArmor,nextRepair,ARMOR_WEAR_PER_HIT,LOAN_CONDITION,RIVETED_CONDITION,type ArmorConditions,type ArmorMaintenanceAction} from './armor-condition.ts';
 import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,trainingAllocationSchema,trainingHealth,trainingMana,untrained,type TrainingAction} from './adventurer-attributes.ts';
 import {beginFinishing,fieldTradePracticeSchema,finishingOrderSchema,finishingReady,practicedTrade,tradeRank} from './trade-practice.ts';
@@ -151,6 +151,7 @@ export function pendingForgeWork(state:PumpworksState|null|undefined){
  if(state?.forge?.phase==='working')return {item:'vest' as const,readyAt:state.forge.readyAt};
  if(state?.stamp?.collectedAt===null)return {item:'brass' as const,readyAt:state.stamp.readyAt};
  if(state?.lantern?.phase==='working')return {item:'lantern' as const,readyAt:state.lantern.readyAt};
+ if(state?.lantern?.nightRefit?.finishedAt===null)return {item:'night-lantern' as const,readyAt:state.lantern.nightRefit.readyAt};
  if(state?.buckler?.phase==='working')return {item:'buckler' as const,readyAt:state.buckler.readyAt};
  if(state?.maulOrder&&!state.maul)return {item:'maul' as const,readyAt:state.maulOrder.readyAt};
  if(state?.pikeOrder&&!state.pike)return {item:'pike' as const,readyAt:state.pikeOrder.readyAt};
@@ -160,6 +161,7 @@ export function pendingForgeWork(state:PumpworksState|null|undefined){
  return null;
 }
 export function fieldMaterialCost(action:unknown):{scrap:number;supplies:number;pine?:1}|null{
+ if(action==='start-night-lantern')return NIGHT_LANTERN_COST;
  if(action==='start-plate')return PLATE_COST;
  if(action==='refit-plate')return PLATE_REFIT_COST;
  if(action==='start-pike')return PIKE_COST;
@@ -371,6 +373,29 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    if(!options.connected||place!=='forge'||state.fight||!state.lantern||!lanternReady(state.lantern,now))
     return refuse('Collect the finished lantern at the dry-side forge.');
    return accept({lantern:{...state.lantern,phase:'equipped'}},'Inspection lantern clipped on. Smithing rank 3.');
+  case 'start-night-lantern': {
+   const lantern=state.lantern;
+   if(!options.connected||place!=='forge'||state.fight||state.recovering||!options.knowsPlate||
+      !lantern||lantern.phase==='working')return refuse('Bring an inspection lantern and earn the Collector’s Gauge first.');
+   if(lantern.nightRefit||pendingForgeWork(state))return refuse('Check the current work at the forge.');
+   const updated=fieldLanternSchema.safeParse({...lantern,nightRefit:{startedAt:now,readyAt:now+NIGHT_LANTERN_MS,finishedAt:null}});
+   return updated.success?accept({lantern:updated.data},'Night Shift refit underway. Your lantern stays available.'):refuse('The forge clock needs to settle.');
+  }
+  case 'collect-night-lantern': {
+   const lantern=state.lantern,refit=lantern?.nightRefit;
+   if(!options.connected||place!=='forge'||state.fight||state.recovering||!lantern||
+      !refit||refit.finishedAt!==null||now<refit.readyAt)return refuse('Collect the finished Night Shift refit at the dry-side forge.');
+   return accept({lantern:{...lantern,nightRefit:{...refit,finishedAt:now},finish:'night-shift'}},'Night Shift lens fitted. The night clerk can see the floor.');
+  }
+  case 'use-night-lantern':
+  case 'use-original-lantern': {
+   const lantern=state.lantern;
+   if(!options.connected||place!=='forge'||state.fight||state.recovering||!lantern||lantern.nightRefit?.finishedAt==null)
+    return refuse('Collect the Night Shift refit before changing the lens.');
+   const finish=action==='use-night-lantern'?'night-shift':undefined;
+   if(lantern.finish===finish)return refuse('That lens is already fitted.');
+   return accept({lantern:{...lantern,finish}},finish?'Night Shift lens fitted.':'Original inspection lens fitted.');
+  }
   case 'equip-lantern':
   case 'pack-lantern': {
    if(!options.connected||state.fight||state.recovering||!state.lantern||state.lantern.phase==='working')

@@ -1426,3 +1426,77 @@ test('Nella’s Catalog Apron is crafted, swaps into the Coat slot and shows pri
   await Promise.all([phone.close(),desk.close()]);
  }
 });
+
+
+test('Night Shift refit keeps the old light usable and saves the rare lens in Gear',async({browser,request},info)=>{
+ test.setTimeout(70_000);
+ const game=process.env.IH2_NIGHT_LANTERN_GAME??'http://127.0.0.1:4231';
+ const clock=process.env.IH2_NIGHT_LANTERN_CLOCK??'http://127.0.0.1:4232';
+ if(!['http://127.0.0.1:4231|http://127.0.0.1:4232','http://127.0.0.1:4270|http://127.0.0.1:4272'].includes(game+'|'+clock))
+  throw Error('Use the assigned disposable refit test ports.');
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const page=await phone.newPage();
+ const own=(name:string)=>button(page,name);
+ const world=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.fieldLanternTexture);
+ const gears=()=>page.evaluate(()=>(window as any).__pilot.pumpworks());
+ const inventory=()=>page.evaluate(()=>(window as any).__pilot.town().workshop.inventory);
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await page.goto(game+'/?town=1&sky-study=1&phase=night&weather=clear');
+  await own('Night Clerk').tap();
+  await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await expect.poll(world).toBe('pumpworks-inspection-lantern');
+  const initial=await inventory();
+  await own('Journal').tap();
+  const patterns=page.locator('[data-forge-patterns]');
+  await expect(patterns).toContainText('Night Shift Lantern');
+  await patterns.getByRole('button',{name:'Walk to the forge',exact:true}).tap();
+  await expect(page.getByRole('dialog',{name:'Dry-side forge'})).toBeVisible();
+  const recipe=page.locator('[data-forge-recipe=night-lantern]');
+  await expect(recipe).toContainText('2 Scrap + 1 Supply · 45 minutes');
+  await own('Start Night Shift refit').tap();
+  await expect.poll(async()=>(await gears())?.lantern?.nightRefit?.finishedAt).toBeNull();
+  const {nightRefit}= (await gears()).lantern;
+  expect(nightRefit.readyAt-nightRefit.startedAt).toBe(45*60_000);
+  const paid={...initial,scrap:initial.scrap-2,supplies:initial.supplies-1};
+  await expect.poll(inventory).toEqual(paid);
+  await expect(recipe).toHaveAttribute('data-current-forge-order','night-lantern');
+  await expect(recipe).toContainText('Original lantern stays usable.');
+  await expect(own('Fit Night Shift lens')).toBeDisabled();
+  await own('Close panel').tap();
+  await expect.poll(world).toBe('pumpworks-inspection-lantern');
+  expect((await request.post(clock+'/advance-six-hours')).ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await own('Journal').tap();
+  const pending=page.locator('[data-forge-journal]');
+  await expect(pending).toContainText('Night Shift Lantern');
+  await expect(pending).toContainText('Ready to collect.');
+  await pending.getByRole('button',{name:'Walk to the forge',exact:true}).tap();
+  await expect(own('Fit Night Shift lens')).toBeEnabled();
+  await page.screenshot({path:info.outputPath('phone-night-shift-forge.png')});
+  await own('Fit Night Shift lens').tap();
+  await expect(recipe).toContainText('Night Shift lens fitted.');
+  await own('Close panel').tap();
+  await expect.poll(world).toBe('pumpworks-night-shift-lantern');
+  await page.screenshot({path:info.outputPath('phone-night-shift-world.png')});
+  await own('Bag').tap();
+  await bagPocket(page,'equipment').tap();
+  await expect(page.locator('.bag-paper-doll [data-outfit-layer=lantern]')).toHaveAttribute('href','/art/pumpworks/night-shift-lantern.svg');
+  await inspectBagItem(page,'Night Shift Lantern',true);
+  await expect(page.locator('[data-pump-bag=lantern]')).toContainText('Rare');
+  await expect(page.locator('[data-pump-bag=lantern]')).toContainText('Dry-side forge after the Collector’s Gauge');
+  await page.screenshot({path:info.outputPath('phone-night-shift-gear.png')});
+  await own('Close panel').tap();
+  await page.setViewportSize({width:1440,height:900});
+  await page.reload();
+  await expect.poll(world).toBe('pumpworks-night-shift-lantern');
+  await page.screenshot({path:info.outputPath('desktop-night-shift-world.png')});
+  await page.locator('#interact').tap();
+  await own('Fit original inspection lens').tap();
+  await expect(recipe).toContainText('Original inspection lens fitted.');
+  expect(await inventory()).toEqual(paid);
+  expect(errors).toEqual([]);
+ }finally{await phone.close();}
+});

@@ -28,7 +28,7 @@ export const TRADE_PRACTICE_REPEAT_MS=6*60*60_000;
 const PRACTICE_MAX=TRADE_PRACTICE_LEVELS[TRADE_PRACTICE_LEVELS.length-1]!;
 const techniqueTrades={
  'collect-forge':'smithing','collect-stamp':'smithing','collect-lantern':'smithing',
- 'collect-buckler':'smithing','collect-maul':'smithing','collect-pike':'smithing',
+ 'collect-night-lantern':'smithing','collect-buckler':'smithing','collect-maul':'smithing','collect-pike':'smithing',
  'collect-repeater':'smithing','collect-stormglass':'smithing','collect-plate':'smithing',
  'repair-riveted':'smithing','replace-riveted':'smithing','refit-plate':'smithing',
  'collect-jerkin':'tailoring','mend-jerkin':'tailoring','collect-field-dressing':'tailoring',

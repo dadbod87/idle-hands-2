@@ -1206,7 +1206,7 @@ test('Used plate and jerkin walk to their stations and pay once for explicit ser
    expect(requests).toEqual([]);
    await repair.scrollIntoViewIfNeeded();
    if(trial.id==='plate'){
-    const plate=page.locator('.forge-plate');
+    const plate=page.locator('[data-forge-recipe=plate]');
     const gear=button('Open Gear · Sluicekeeper’s Plate');
     expect((await gear.boundingBox())!.width).toBeGreaterThan(190);
     expect((await repair.boundingBox())!.width).toBeGreaterThan(190);

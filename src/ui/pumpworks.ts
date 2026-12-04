@@ -694,6 +694,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    }else if(place==='forge'){
     const active=pendingForgeWork(state)?.item;
     const recipe=(card:HTMLElement,item:NonNullable<ReturnType<typeof pendingForgeWork>>['item'])=>{
+     card.dataset.forgeRecipe=item;
      if(item===active){
       card.dataset.currentForgeOrder=item;
       panel.prepend(card);
@@ -765,7 +766,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      }else if(state.stamp){
       panel.append(paragraph('Brass plate is available as a finish on your riveted vest.'));
       if(remote){
-       const card=document.createElement('div');card.className='forge-profile forge-lantern';
+       const card=document.createElement('div');card.className='forge-profile';
        const image=document.createElement('img');image.src=LANTERN_ICON;image.alt='';
        image.width=64;image.height=64;
        const heading=document.createElement('h3');heading.textContent=LANTERN_NAME;
@@ -776,8 +777,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
         const enough=scrap>=cost.scrap&&supplies>=cost.supplies;
         card.append(paragraph(cost.scrap+' Scrap + '+cost.supplies+' supply · '+LANTERN_MS/60_000+' min'));
         const start=add('Make inspection lantern','start-lantern');
+        card.append(start);
         if(start)start.disabled ||= !enough;
-        if(!enough)panel.append(paragraph('In your bag · '+scrap+' Scrap, '+supplies+' Supplies.'));
+        if(!enough)card.append(paragraph('In your bag · '+scrap+' Scrap, '+supplies+' Supplies.'));
        }else if(state.lantern?.phase==='working'){
         const order=state.lantern,timing=paragraph('');
         card.append(timing);
@@ -794,7 +796,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
          forgeTimer=window.setTimeout(tick,500);
         };
         tick();
-       }else if(state.lantern)panel.append(paragraph(state.lantern.phase==='equipped'?'Lantern clipped on.':'Lantern packed. Change it in Bag → Equipment.'));
+       }else if(state.lantern)card.append(paragraph(state.lantern.phase==='equipped'?'Lantern clipped on.':'Lantern packed. Change it in Bag → Equipment.'));
       }
      }
      if(remote){
@@ -810,6 +812,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        if(pendingForgeWork(state))card.append(paragraph('Collect your current forge work first.'));
        else{
         const order=add('Make Wicket Buckler','start-buckler');
+        card.append(order);
         if(order)order.disabled ||= scrap<cost.scrap||supplies<cost.supplies;
        }
       }else if(buckler.phase==='working'){
@@ -837,6 +840,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        if(pendingForgeWork(state))card.append(paragraph('Collect your current forge work first.'));
        else{
         const start=add('Make Gatekeeper’s Maul','start-maul');
+        card.append(start);
         if(start)start.disabled ||= scrap<MAUL_COST.scrap||supplies<MAUL_COST.supplies;
        }
       }else if(!state.maul){
@@ -853,7 +857,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      }
      if(remote&&state.reported){
       const card=document.createElement('section');
-      card.className='forge-profile forge-pike';
+      card.className='forge-profile';
       const image=document.createElement('img');image.src=PIKE_PROFILE.art;image.alt='';image.width=64;image.height=64;
       const heading=document.createElement('h3');heading.textContent=PIKE_PROFILE.name;
       card.append(image,heading,paragraph('Two hands · Thrust from a step back.'));
@@ -920,7 +924,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }
     if(remote&&(state.plate||host.platePattern?.())){
      const order=state.plate,condition=state.armorCondition?.plate;
-     const card=document.createElement('section');card.className='forge-profile forge-plate';
+     const card=document.createElement('section');card.className='forge-profile';
      const art=document.createElement('img');art.src=PLATE_ART;art.alt='';art.width=64;art.height=64;
      const heading=document.createElement('h3');heading.textContent=PLATE_NAME;
      card.append(art,heading,paragraph('2 Armor · Heavy hits take less health.'));

@@ -158,6 +158,9 @@
 }
 .forge-profile img { grid-row:1/3; }
 .forge-profile h3 { margin:0; }
+[data-forge-recipe] { min-width:0; row-gap:4px; }
+[data-forge-recipe] > :nth-child(n+4) { grid-column:1/-1; }
+[data-forge-recipe] > button { min-width:0; overflow-wrap:anywhere; }
 .forge-profile[data-current-forge-order] {
  gap:6px 10px;
  padding:7px;
@@ -165,7 +168,6 @@
  border-radius:5px;
  background:#e3e7cf;
 }
-.forge-profile[data-current-forge-order] > :nth-child(n+4) { grid-column:1/-1; }
 
 
 @media(max-width:650px) {
@@ -294,9 +296,6 @@
 }
 
 .bag-slots .bag-slot[data-pump-bag=lantern][hidden] { display:none; }
-
-:is(.forge-pike,.forge-plate) > :nth-child(n+4) { grid-column:1/-1; }
-.forge-plate button { min-height:44px; overflow-wrap:anywhere; }
 
 #pump-controls[data-repeater-equipped] .pump-action-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #pump-controls button[hidden] { display:none; }

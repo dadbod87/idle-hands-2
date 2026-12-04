@@ -101,6 +101,10 @@
  line-height: 1.2;
  white-space: nowrap;
 }
+.town-map-landmark[data-preview-landmark] { cursor:pointer; }
+@media (hover:hover) {
+ .town-map-landmark[data-preview-landmark]:hover { border-color:#35483e; background:#ffedaa; }
+}
 .town-map-landmark[data-landmark='commons-green'] { transform: translate(-58%, .65rem); }
 .town-map-landmark.map-destination {
  z-index: 2;

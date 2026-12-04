@@ -117,7 +117,12 @@ test('map destination highlights the landmark and waits for deliberate travel', 
    await select.selectOption('');
    await expect(page.locator('.map-destination')).toHaveCount(0);
    await expect(button).toBeDisabled();
-   await select.selectOption(spec.target);
+   const landmark=page.locator('.town-map-landmark[data-landmark="'+spec.target+'"]');
+   if(spec.touch)await landmark.tap();
+   else await landmark.click();
+   await expect(select).toHaveValue(spec.target);
+   expect((await feet()).position).toEqual(start.position);
+   expect((await feet()).walking).toBe(false);
    const pin=page.locator('.map-destination');
    await expect(pin).toHaveText(spec.label);
    await pin.scrollIntoViewIfNeeded();

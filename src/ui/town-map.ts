@@ -174,16 +174,26 @@ export function townMap(position: Point, stops: Stop[], walk: (stop: Stop) => vo
    button.disabled = true;
 
    let selected: Stop | undefined;
-   select.onchange = () => {
+   const preview = () => {
     if (selected) pins.get(selected.id)?.classList.remove('map-destination');
     selected = landmarks.find(stop => stop.id === select.value);
     if (selected) pins.get(selected.id)?.classList.add('map-destination');
     button.disabled = !selected;
     button.textContent = selected?'Walk to '+selected.name:'Walk there';
    };
+   select.onchange = preview;
+   for(const stop of landmarks){
+    const pin=pins.get(stop.id);
+    if(!pin)continue;
+    pin.dataset.previewLandmark='';
+    pin.onclick=()=>{
+     select.value=stop.id;
+     preview();
+    };
+   }
    button.onclick = () => { if (selected) walk(selected); };
    controls.append(label, button);
-   details.append(controls);
+   figure.after(controls);
   }
   const dialog = details.closest('dialog');
   const header = dialog?.querySelector('.dialog-head');

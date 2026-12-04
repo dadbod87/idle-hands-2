@@ -155,7 +155,11 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
       'Need '+spell.mana+' Mana. Rest at the lamplit bench.':
       'Use '+spell.mana+' Mana. Absorb '+spell.prevention+' damage from the next '+
        (spell.target==='pressure'?'pressure burst':'hit')+' within '+spell.duration/1000+' seconds.';
-    if(ward.title!==wardHelp)ward.title=wardHelp;
+    if(ward.title!==wardHelp){
+      ward.title=wardHelp;
+      if(wardHelp)ward.setAttribute('aria-description',wardHelp);
+      else ward.removeAttribute('aria-description');
+    }
     say(conditionLabel,condition.text);
     if(current==null)meter.removeAttribute('value');else if(meter.value!==current)meter.value=current;
     if(root.dataset.phase!==(phase??'safe'))root.dataset.phase=phase??'safe';

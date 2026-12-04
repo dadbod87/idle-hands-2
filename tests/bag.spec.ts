@@ -849,6 +849,15 @@ test('bag packed gear: keyboard and direct drag rearrangement persist without ch
  const before=await order();
  const fieldSave=await page.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
  await expect(worn.getByRole('button',{name:'Inspect Sounding rod',exact:true})).toBeVisible();
+ await page.setViewportSize({width:320,height:640});
+ await target.press('Enter');
+ const staff=page.locator('[aria-label="Breeze staff combat stats"]');
+ await expect(staff).toBeVisible();
+ await expect(staff).toContainText('Ward');
+ await expect(staff).toContainText('1 Mana · 2.2 s · blocks up to 1 damage from the next hit');
+ await page.screenshot({path:info.outputPath('phone-bag-breeze-staff.png')});
+ await target.press('Enter');
+ await expect(staff).toBeHidden();
  await page.setViewportSize({width:844,height:390});
  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
  await source.press('Enter');

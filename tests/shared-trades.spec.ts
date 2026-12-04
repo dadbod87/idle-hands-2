@@ -1059,7 +1059,7 @@ test('Wren’s Mossbank survey leads to a paid Stormglass casting staff in Gear'
   await expect(owner.locator('.pumpworks-panel > [data-current-forge-order=stormglass]:first-child')).toContainText('Caster ready.');
   await collect.tap();
   const card=owner.locator('[data-pump-bag=stormglass]');
-  await expect(card).toContainText('2 Mana · 1.1 s');
+  await expect(card).toContainText('2 Mana · 1.1 s · blocks up to 2 damage from the next pressure burst');
   await expect(card).toContainText('Wren’s Mossbank survey');
   const equip=own('Equip stormglass caster');
   await expect(equip).toBeFocused();

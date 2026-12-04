@@ -1138,10 +1138,24 @@ test('Stormglass Ground is a visible, timed pressure defense in the Collector ch
   },{intervals:[35],timeout:10_000}).toBe(true);
  };
  try{
-  await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
+  const game=process.env.IH2_STORMGLASS_TEST_GAME_URL??'http://127.0.0.1:4231';
+  if(!['http://127.0.0.1:4231','http://127.0.0.1:4270'].includes(game))throw Error('Use the isolated Stormglass browser fixture.');
+  await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
   await button('Sleet').tap();
   await expect.poll(async()=>(await view(page))?.weapon).toBe('stormglass');
   await expect(controls).toContainText('Mana 2/2');
+  await expect(button('Ground')).toHaveAccessibleDescription(/Use 2 Mana.*pressure burst/);
+  await button('Bag').tap();
+  await bagPocket(page,'equipment').tap();
+  await inspectBagItem(page,'Stormglass Caster',true);
+  const facts=page.locator('[aria-label="Stormglass Caster combat stats"]');
+  await expect(facts).toContainText('2 Mana · 1.1 s · blocks up to 2 damage from the next pressure burst');
+  expect(await facts.evaluate(element=>{
+   const row=element.querySelector('.weapon-defense-facts')!;
+   return row.getBoundingClientRect().width>=element.getBoundingClientRect().width-2;
+  })).toBe(true);
+  await page.screenshot({path:info.outputPath('phone-stormglass-spell-details.png')});
+  await button('Close panel').tap();
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.wornStormglass.own)).toBe(true);
   await button('Ring for rematch').tap();
   await expect.poll(async()=>(await view(page))?.collectorChallenge?.status).toBe('armed');
@@ -1156,6 +1170,7 @@ test('Stormglass Ground is a visible, timed pressure defense in the Collector ch
   await button('Ground').tap();
   await expect.poll(async()=>!!(await view(page))?.wardUntil,{intervals:[35]}).toBe(true);
   await expect(controls).toContainText('Mana 0/2');
+  await expect(button('Ground')).toHaveAccessibleDescription('Ground active.');
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.depthsGroundActive),{intervals:[35]}).toBe(true);
   await page.screenshot({path:info.outputPath('phone-stormglass-ready-for-pressure.png')});
   await expect.poll(async()=>(await view(page))?.progress.health,{intervals:[35]}).toBe(7);

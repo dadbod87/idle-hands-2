@@ -2,6 +2,7 @@ import {wornGloves} from './game/copperwork-gloves.ts';
 import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout} from './game/briar-print.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH} from './game/briar-hollow-room.ts';
 import {briarBoutFinished} from './game/briar-hollow.ts';
+import {weaponRankNotes} from './game/weapon-practice.ts';
 import {BriarControls} from './ui/briar-controls.ts';
 import './ui/briar-controls.css';
 import {wornTrousers} from './game/work-trousers.ts';
@@ -569,11 +570,16 @@ const town=townMode?new TownClient({
    wakeRender();
   }
  },
- onField:view=>{
+ onField:(view,previous)=>{
   pumpworks?.syncRemote();
   workshop?.refreshPaperDoll();
   refreshTraining?.();
   if(view.playerId!==town?.snapshot?.playerId)return;
+  if(previous?.playerId===view.playerId&&previous.serverInstance===view.serverInstance&&
+     view.state.revision>previous.state.revision){
+   for(const note of weaponRankNotes(previous.state.weaponPractice,view.state.weaponPractice))
+    fieldNotes.record(view.playerId,note,view.serverAt);
+  }
   if(session.room==='pumpworks'&&view.state.fight&&panel.open){
    closePanel();
    feedback.textContent='The hopper is active. Step back across the footbridge to use menus.';

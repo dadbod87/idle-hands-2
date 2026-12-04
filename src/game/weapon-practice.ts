@@ -13,6 +13,18 @@ export function weaponRank(marks:number){
  return rank;
 }
 
+type WeaponSkill=keyof typeof WEAPON_SKILL_NAMES;
+type WeaponMarks=Partial<Record<WeaponSkill,number>>;
+
+export function weaponRankNotes(before:WeaponMarks|undefined,after:WeaponMarks|undefined){
+ const notes:string[]=[];
+ for(const skill of Object.keys(WEAPON_SKILL_NAMES) as WeaponSkill[]){
+  const from=weaponRank(before?.[skill]??0),to=weaponRank(after?.[skill]??0);
+  if(to>from)notes.push(WEAPON_SKILL_NAMES[skill]+' reached rank '+to+'.');
+ }
+ return notes;
+}
+
 export const contactPracticeMarks=(action:'strike'|'counter')=>action==='counter'?2:1;
 
 export const lowerContactPractice=(earned:number,action:'strike'|'counter')=>

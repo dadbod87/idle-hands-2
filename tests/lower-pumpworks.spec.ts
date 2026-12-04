@@ -593,6 +593,13 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect(both.nth(1)).toHaveAttribute('data-ready-reward','depths-mite-cache');
     await expect(find).toBeInViewport({ratio:1});
     await shot('archive-journal-ready');
+    await page.getByText('Recent field notes',{exact:true}).tap();
+    const notes=page.getByRole('list',{name:'Recent field notes'});
+    await expect(notes.getByText('Rodwork reached rank 1.',{exact:true})).toHaveCount(1);
+    await shot('phone-rodwork-rank-note');
+    await button('Close panel').tap();
+    await button('Journal').tap();
+    await expect(find).toBeInViewport({ratio:1});
     await find.press('Enter');
     await expect(archive).toBeFocused();
     await expect(archive).toHaveAccessibleDescription('Ready to open');

@@ -1,3 +1,9 @@
+# December 4 — field equipment and harvest timing
+
+Use `review/dec04-field-and-harvest` for the follow-up after the frozen home and woodland candidate. Staff inspections give their protective windows and the Journal records new confirmed weapon ranks. The armor inspection can compare Health and Condition lost from the same example hit. The trellis recipe shows when its marigold is ready and walks to the right bed.
+
+See the [dated verification report](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-overnight-evidence/docs/evidence/2026-12-04-playable/REPORT.md) for exact-source checks. Keep the prior candidate available, leave saved previews and databases stopped, and keep all existing hosted gates and PRs. The next whole-player walkthrough should compare the lighter armor and plate in the same live dungeon stretch, then check whether the repair trip makes the choice worthwhile. A casual-wardrobe route is a separate feature.
+
 # December 3–4 — home, crafting and woodland review
 
 Use the [overnight browser and native evidence](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-overnight-evidence/docs/evidence/2026-12-04-playable/REPORT.md) for the exact baseline and candidate outcomes. The latest playable work lives on `review/dec04-playable-continuation`.

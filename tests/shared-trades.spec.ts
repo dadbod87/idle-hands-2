@@ -30,10 +30,13 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   await button(owner,'Inspect Sewing table').click();
   const sewing=owner.locator('.sewing-order');
   await expect(sewing).toContainText('Tailoring · Rank 1');
+  const garmentPractice=sewing.locator('[data-garment-practice]');
+  await expect(garmentPractice).toHaveText('Tailoring practice · Level 0 · 1/2 marks');
   await owner.getByLabel('Kerchief color').selectOption('indigo');
   await owner.getByLabel('Kerchief tie').selectOption('wrap');
   await button(owner,'Collect gold edging').click();
   await expect(sewing).toContainText('Tailoring · Rank 2');
+  await expect(garmentPractice).toHaveText('Tailoring practice · Level 1 · 2/5 marks');
   await expect(owner.getByLabel('Kerchief color')).toHaveValue('indigo');
   await expect(owner.getByLabel('Kerchief tie')).toHaveValue('wrap');
   await owner.getByLabel('Gold edge').check();
@@ -62,6 +65,9 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   await button(owner,'Enter town square').click();
   await expect(owner.locator('#location')).toHaveAttribute('data-room','square');
   await button(owner,'Journal').click();
+  const training=owner.getByText('Trade practice',{exact:true});
+  await training.click();
+  await expect(training.locator('..')).toContainText('Tailoring practice · Level 1 · 2/5 marks');
   await expect(owner.locator('[data-forge-journal]')).toContainText('Ready to collect.');
   await button(owner,'Walk to the forge').click();
   await expect(owner.locator('#location')).toHaveAttribute('data-room','pumpworks',{timeout:35000});

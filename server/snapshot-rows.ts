@@ -231,7 +231,7 @@ const query = `select /* coherent-town-snapshot */
  (select jsonb_build_object('started_at',t.started_at,'ready_at',t.ready_at,'collected_at',t.collected_at,'worn',t.worn,'dye',t.dye,'tie',t.tie,
      'edging_started_at',t.edging_started_at,'edging_ready_at',t.edging_ready_at,
      'edging_collected_at',t.edging_collected_at,'gold_edge',t.gold_edge,'hanging_started_at',t.hanging_started_at,
-     'hanging_ready_at',t.hanging_ready_at,'hanging_collected_at',t.hanging_collected_at,'workshop_coat',t.workshop_coat,'rain_cape',t.rain_cape,'market_shirt',t.market_shirt,'work_trousers',t.work_trousers,'copperwork_gloves',t.copperwork_gloves,'catalog_apron',t.catalog_apron)
+     'hanging_ready_at',t.hanging_ready_at,'hanging_collected_at',t.hanging_collected_at,'workshop_coat',t.workshop_coat,'rain_cape',t.rain_cape,'market_shirt',t.market_shirt,'work_trousers',t.work_trousers,'copperwork_gloves',t.copperwork_gloves,'catalog_apron',t.catalog_apron,'practice_marks',t.practice_marks)
     from ih2.tailored_kerchiefs t where t.player_id=$1) as tailoring
  from ih2.players resident
  left join ih2.lower_pumpworks_outings expedition on expedition.player_id=resident.id

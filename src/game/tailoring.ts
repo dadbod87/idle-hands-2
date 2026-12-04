@@ -19,6 +19,7 @@ export const SEWING_TABLE={
  id:'sewing-table',name:'Sewing table',point:{x:15.2,y:10.35},doorArea:[14.1,8.7,2.4,1.65],
  text:'Make a trail kerchief while the main bench works.',
 } satisfies Stop;
+const MAX_GARMENT_PRACTICE=9;
 const time=z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const hangingOrderSchema=z.object({startedAt:time,readyAt:time,collectedAt:time.nullable()}).strict()
  .refine(order=>order.readyAt-order.startedAt===NOTICE_HANGING_MS&&
@@ -33,6 +34,7 @@ export const tailoringSchema=z.object({
  trousers:trousersSchema.optional(),
  gloves:glovesSchema.optional(),
  apron:catalogApronSchema.optional(),
+ practiceMarks:z.number().int().min(1).max(MAX_GARMENT_PRACTICE).optional(),
 }).strict().refine(row=>row.readyAt===row.startedAt+TAILOR_MS
  &&(row.collectedAt===null?row.worn==='none'&&savedKerchiefDye(row)==='none':row.collectedAt>=row.readyAt)
  &&(row.tie!=='wrap'||savedKerchiefDye(row)!=='none')
@@ -50,7 +52,10 @@ export const tailoringSchema=z.object({
  &&(row.gloves?.collectedAt!==null||[row.hanging,row.coat,row.cape,row.shirt,row.trousers].every(order=>order?.collectedAt!==null))
  &&(!row.apron||row.collectedAt!=null&&row.apron.startedAt>=row.collectedAt)
  &&(row.apron?.collectedAt!==null||[row.edging,row.hanging,row.coat,row.cape,row.shirt,row.trousers,row.gloves].every(order=>order?.collectedAt!==null))
- &&!(row.apron?.wear&&row.coat?.wear));
+ &&!(row.apron?.wear&&row.coat?.wear)
+ &&(row.practiceMarks??0)<=[row.collectedAt,row.edging?.collectedAt,row.hanging?.collectedAt,
+  row.coat?.collectedAt,row.cape?.collectedAt,row.shirt?.collectedAt,row.trousers?.collectedAt,
+  row.gloves?.collectedAt,row.apron?.collectedAt].filter(at=>at!=null).length);
 export type Tailoring=z.infer<typeof tailoringSchema>;
 export function savedKerchiefDye(order:{worn:FieldKerchief;dye?:FieldKerchief}){
  return order.dye??order.worn;

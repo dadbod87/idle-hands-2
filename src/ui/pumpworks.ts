@@ -70,6 +70,7 @@ type Host={
  platePattern?:()=>boolean;
  repeaterPattern?:()=>boolean;
  stormglassPattern?:()=>boolean;
+ garmentPractice?:()=>number;
  jerkinPattern?:()=>{learned:boolean;sewingBusy:boolean};
  armorService:(armor:FieldArmor)=>{label:string;open:()=>void};
  lowerArmorCondition?:()=>ArmorCondition|undefined;
@@ -557,7 +558,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    if(!state){panel.append(paragraph('The outing record is unavailable. Your workshop is still available.'));return;}
    if(remote&&(place==='forge'||place==='sewing-table')){
     const trade=place==='forge'?'smithing':'tailoring';
-    const practice=paragraph(tradePracticeLabel(trade,state.tradePractice));
+    const practice=paragraph(tradePracticeLabel(trade,state.tradePractice,host.garmentPractice?.()));
     practice.dataset.fieldTrade=trade;
     panel.append(practice);
    }

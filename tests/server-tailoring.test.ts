@@ -77,6 +77,7 @@ test('Connected sewing keeps one paid order, preserves a busy bench, then settle
   assert.equal((await store.snapshot(guest)).tailoring,null);
   const early=await store.execute(owner,request('collect-early',{kind:'collect'},accepted.revision),table);
   assert.equal(early.ok,false);
+  assert.equal(early.snapshot.tailoring?.practiceMarks,undefined);
   now+=TAILOR_MS;
   const collect=request('collect-exact',{kind:'collect'},accepted.revision);
   assert.equal((await store.execute(owner,request('collect-offsite',{kind:'collect'},accepted.revision),street)).ok,false);
@@ -84,6 +85,7 @@ test('Connected sewing keeps one paid order, preserves a busy bench, then settle
   assert.equal(collected.ok,true);
   assert.equal((await store.execute(owner,collect,table)).replayed,true);
   assert.equal(collected.snapshot.tailoring?.collectedAt,now);
+  assert.equal(collected.snapshot.tailoring?.practiceMarks,1);
   const wear=await store.execute(owner,request('wear-cloth',{kind:'wear',color:'indigo'},collected.revision),street);
   assert.equal(wear.ok,true);
   assert.equal(wear.snapshot.tailoring?.worn,'indigo');
@@ -95,6 +97,7 @@ test('Connected sewing keeps one paid order, preserves a busy bench, then settle
   assert.equal(packed.snapshot.tailoring?.worn,'none');
   assert.equal(packed.snapshot.tailoring?.dye,'indigo');
   assert.equal(packed.snapshot.tailoring?.tie,'wrap');
+  assert.equal(packed.snapshot.tailoring?.practiceMarks,1);
   assert.equal((await store.snapshot(guest)).tailoring,null);
   assert.equal(tailoringRank(packed.snapshot.tailoring),1);
   // Rehearse the forward migration over an existing, dyed legacy garment.
@@ -107,6 +110,14 @@ test('Connected sewing keeps one paid order, preserves a busy bench, then settle
    const after=(await legacy.query('select * from ih2.tailored_kerchiefs where player_id=$1',[owner])).rows[0];
    assert.equal(after.gold_edge,false);
    assert.deepEqual(tailoringFromRow(after),packed.snapshot.tailoring);
+   await legacy.query('alter table ih2.tailored_kerchiefs drop column practice_marks');
+   await legacy.query(await readFile(new URL('../supabase/migrations/20261204182952_garment_practice_marks.sql',import.meta.url),'utf8'));
+   const previousClothes=(await legacy.query('select * from ih2.tailored_kerchiefs where player_id=$1',[owner])).rows[0];
+   const restored=tailoringFromRow(previousClothes);
+   assert.equal(restored?.practiceMarks,undefined);
+   assert.equal(restored?.collectedAt,collected.snapshot.tailoring?.collectedAt);
+   assert.equal(restored?.dye,'indigo');
+   assert.equal(restored?.tie,'wrap');
   }finally{await legacy.query('rollback');legacy.release();}
   const goldStyle={kind:'style',dye:'indigo',wear:true,tie:'wrap',goldEdge:true} as const;
   assert.equal((await store.execute(owner,request('locked-edge',goldStyle,packed.revision),street)).ok,false);
@@ -137,7 +148,21 @@ test('Connected sewing keeps one paid order, preserves a busy bench, then settle
   assert.equal((await store.execute(owner,request('edge-early',{kind:'collect-edging'},edge.revision),table)).ok,false);
   now++;
   assert.equal((await store.execute(owner,request('edge-collect-away',{kind:'collect-edging'},edge.revision),street)).ok,false);
-  const edged=await store.execute(owner,edgeCollect,table);
+  await pool.query(`create function ih2.test_practice_receipt_failure() returns trigger language plpgsql as
+   $$begin raise exception 'isolated practice receipt failure';end$$;
+   create trigger test_practice_receipt_failure before insert on ih2.command_receipts
+   for each row when (new.command_id='edge-collect') execute function ih2.test_practice_receipt_failure()`);
+  try{
+   await assert.rejects(store.execute(owner,edgeCollect,table),/isolated practice receipt failure/);
+   const unchanged=await store.snapshot(owner);
+   assert.equal(unchanged.tailoring?.edging?.collectedAt,null);
+   assert.equal(unchanged.tailoring?.practiceMarks,1);
+  }finally{await pool.query('drop function ih2.test_practice_receipt_failure() cascade');}
+  const replies=await Promise.all([store.execute(owner,edgeCollect,table),store.execute(owner,edgeCollect,table)]);
+  assert.equal(replies.filter(reply=>reply.replayed).length,1);
+  const edged=replies.find(reply=>!reply.replayed)!;
+  assert.equal(edged.snapshot.tailoring?.practiceMarks,2);
+  assert.equal(replies.find(reply=>reply.replayed)!.snapshot.tailoring?.practiceMarks,2);
   assert.equal(edged.ok,true);
   assert.equal((await store.execute(owner,edgeCollect,table)).replayed,true);
   assert.equal(tailoringRank(edged.snapshot.tailoring),2);
@@ -150,6 +175,7 @@ test('Connected sewing keeps one paid order, preserves a busy bench, then settle
   const remove=await store.execute(owner,request('remove-edge',{...goldStyle,wear:false,goldEdge:false},putAway.revision),street);
   assert.equal(remove.ok,true);
   assert.equal(remove.snapshot.tailoring?.goldEdge,undefined);
+  assert.equal(remove.snapshot.tailoring?.practiceMarks,2);
   assert.equal(tailoringRank(remove.snapshot.tailoring),2);
   assert.equal((await store.snapshot(guest)).tailoring,null);
   const restarted=await new TownStore(pool,{now:()=>now}).snapshot(owner);

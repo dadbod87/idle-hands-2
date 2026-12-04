@@ -51,8 +51,8 @@ export function practicedTrade(previous:FieldTradePractice|undefined,action:stri
  return {...state,[trade]:state[trade]+1,last:{...state.last,[used]:now}};
 }
 
-export function tradePracticeLabel(trade:FieldTrade,practice:FieldTradePractice|undefined){
- const marks=practice?.[trade]??0;
+export function tradePracticeLabel(trade:FieldTrade,practice:FieldTradePractice|undefined,garmentMarks=0){
+ const marks=(practice?.[trade]??0)+(trade==='tailoring'?garmentMarks:0);
  const name=trade==='smithing'?'Smithing':'Tailoring';
  const next=TRADE_PRACTICE_LEVELS.findIndex(goal=>goal>marks);
  return next===-1?name+' practice · Mastered':

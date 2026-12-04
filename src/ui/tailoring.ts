@@ -13,7 +13,7 @@ import {WORKSHOP_COAT_COST,WORKSHOP_COAT_DYES,WORKSHOP_COAT_MS,WORKSHOP_COAT_PAL
 import {CAPE_COLORS,CAPE_PALETTES,RAIN_CAPE_COST,RAIN_CAPE_MS,validCapeColor,wornRainCape,type CapeColor} from '../game/rain-cape.ts';
 import {rainCapeIcon,kerchiefDyePicker,kerchiefIcon,kerchiefPreview,workshopCoatIcon,type OutfitLook} from './kerchief-preview.ts';
 import {NOTICE_HANGING_COST,NOTICE_HANGING_MS,SEWING_LABELS,ownsNoticeHanging,EDGING_COST,TAILOR_COST,TAILOR_MS,savedKerchiefDye,sewingJob,sewingReady,tailoringRank,wornWorkshopOuterwear,type Tailoring,type TailoringAction} from '../game/tailoring.ts';
-import {FINISHING_MS} from '../game/trade-practice.ts';
+import {FINISHING_MS,tradePracticeLabel} from '../game/trade-practice.ts';
 import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,type KerchiefDye,type KerchiefTie,type WornArmor} from '../game/field-appearance.ts';
 import type {TownClient} from './town-client.ts';
 import './tailoring.css';
@@ -32,11 +32,15 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focus?:{dy
  const image=kerchiefPreview(host.look());image.element.classList.add('sewing-preview');image.element.style.display='none';
  const detail=document.createElement('p');
  const rank=document.createElement('p');rank.className='sewing-rank';
+ const practice=document.createElement('p');
+ practice.dataset.garmentPractice='';
  const clock=document.createElement('p');clock.className='sewing-clock';
  const controls=document.createElement('div');controls.className='sewing-controls';
  const work=document.createElement('div');work.className='sewing-controls';
  const status=document.createElement('p');status.role='status';status.className='sewing-note';
- section.append(rank,work,clock,status,image.element,detail,controls);
+ section.append(rank);
+ if(!fromBag)section.append(practice);
+ section.append(work,clock,status,image.element,detail,controls);
  let busy=false,shownRevision=-1,shownStage='',shownFieldSewing='',workKey='',timer=0;
  let shirtDraft:MarketShirtDye|undefined;
  let trousersDraft:TrousersDye|undefined;
@@ -100,6 +104,10 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focus?:{dy
   if(!present()||!snapshot){window.clearTimeout(timer);return;}
   const state=snapshot.tailoring;
   if(state===undefined)return;
+  if(!fromBag){
+   const label=tradePracticeLabel('tailoring',town.fieldView?.state.tradePractice,state?.practiceMarks);
+   if(practice.textContent!==label)practice.textContent=label;
+  }
   const job=sewingJob(state);
   const ready=sewingReady(state,town.serverNow());
   const stage=!state?'start':state.collectedAt===null?(ready?'collect':'wait'):'dye';

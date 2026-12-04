@@ -1022,6 +1022,7 @@ const pumpworks=createPumpworks({
    void depths.applyDressing();
   },
  },
+ garmentPractice:()=>town?.snapshot?.tailoring?.practiceMarks??0,
  platePattern:()=>town?.snapshot?.collectorGaugeOwned===true,
  repeaterPattern:()=>town?.snapshot?.archiveChartOwned===true,
  stormglassPattern:()=>mossbankFromAwards(town?.snapshot?.quest.awarded)?.finished===true,
@@ -1450,13 +1451,14 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
  }
  const inDepths=isLowerRoom(session.room);
  const practiced=town?.fieldView?.playerId===awardOwner?.playerId?town?.fieldView?.state:undefined;
- if(practiced&&practiced.rod!=='unissued'){
+ const garmentPractice=awardOwner?.tailoring?.practiceMarks;
+ if((practiced&&practiced.rod!=='unissued')||garmentPractice){
   const notes=document.createElement('details');
   notes.className='journal-progress';
   const heading=document.createElement('summary');
   heading.textContent='Trade practice';
-  notes.append(heading,paragraph(tradePracticeLabel('smithing',practiced.tradePractice)),
-   paragraph(tradePracticeLabel('tailoring',practiced.tradePractice)));
+  notes.append(heading,paragraph(tradePracticeLabel('smithing',practiced?.tradePractice)),
+   paragraph(tradePracticeLabel('tailoring',practiced?.tradePractice,garmentPractice)));
   body.append(notes);
  }
  if(town&&session.room==='hidden-valley'){

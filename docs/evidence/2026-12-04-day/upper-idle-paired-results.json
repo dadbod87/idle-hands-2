@@ -1,0 +1,184 @@
+{
+  "a": {
+    "head": "5cc4d44337c235464bb426d05b8ceea3a7d46c20",
+    "method": "20 fictional stationary residents at the dry bench after clearing the upstairs hopper, real Node SSE, isolated PostgreSQL, 9.2-second measured quiet window after all streams warmed. Then one fictional scout near a live hopper for 3.6 seconds. No movement overrides during either window, no browser or WAN performance claim.",
+    "idle": {
+      "residents": 20,
+      "elapsed": 9201.535125,
+      "updates": 3620,
+      "frames": 180,
+      "framesPerResident": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "medianGap": 1017.7827909999996,
+      "maxGap": 1020.5117500000001
+    },
+    "active": {
+      "frames": 36,
+      "phases": [
+        "idle",
+        "windup",
+        "charge",
+        "recover",
+        "chase"
+      ],
+      "maxGap": 105.12950000000092
+    },
+    "fieldErrors": 0
+  },
+  "b": {
+    "head": "e045882188f0cb53b971efd1cf8fc1f941094e48",
+    "method": "20 fictional stationary residents at the dry bench after clearing the upstairs hopper, real Node SSE, isolated PostgreSQL, 9.2-second measured quiet window after all streams warmed. Then one fictional scout near a live hopper for 3.6 seconds. No movement overrides during either window, no browser or WAN performance claim.",
+    "idle": {
+      "residents": 20,
+      "elapsed": 9201.165959,
+      "updates": 180,
+      "frames": 180,
+      "framesPerResident": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "medianGap": 1018.405917,
+      "maxGap": 1020.370249999999
+    },
+    "active": {
+      "frames": 36,
+      "phases": [
+        "idle",
+        "windup",
+        "charge",
+        "recover",
+        "chase"
+      ],
+      "maxGap": 105.05695799999921
+    },
+    "fieldErrors": 0
+  },
+  "c": {
+    "head": "e045882188f0cb53b971efd1cf8fc1f941094e48",
+    "method": "20 fictional stationary residents at the dry bench after clearing the upstairs hopper, real Node SSE, isolated PostgreSQL, 9.2-second measured quiet window after all streams warmed. Then one fictional scout near a live hopper for 3.6 seconds. No movement overrides during either window, no browser or WAN performance claim.",
+    "idle": {
+      "residents": 20,
+      "elapsed": 9200.551291,
+      "updates": 180,
+      "frames": 180,
+      "framesPerResident": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "medianGap": 1019.2918749999999,
+      "maxGap": 1029.7711249999993
+    },
+    "active": {
+      "frames": 35,
+      "phases": [
+        "idle",
+        "windup",
+        "charge",
+        "recover"
+      ],
+      "maxGap": 144.96058400000038
+    },
+    "fieldErrors": 0
+  },
+  "d": {
+    "head": "5cc4d44337c235464bb426d05b8ceea3a7d46c20",
+    "method": "20 fictional stationary residents at the dry bench after clearing the upstairs hopper, real Node SSE, isolated PostgreSQL, 9.2-second measured quiet window after all streams warmed. Then one fictional scout near a live hopper for 3.6 seconds. No movement overrides during either window, no browser or WAN performance claim.",
+    "idle": {
+      "residents": 20,
+      "elapsed": 9200.7455,
+      "updates": 3600,
+      "frames": 180,
+      "framesPerResident": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "medianGap": 1018.0166669999999,
+      "maxGap": 1022.8929579999995
+    },
+    "active": {
+      "frames": 35,
+      "phases": [
+        "idle",
+        "windup",
+        "charge",
+        "recover"
+      ],
+      "maxGap": 150.54195900000013
+    },
+    "fieldErrors": 0
+  }
+}

@@ -1,3 +1,7 @@
+## December 4 · Riverwalk crew and neighborhood life
+
+Use `review/dec04-crew-and-neighborhood` for the [latest local walkthrough and acceptance order](handoffs/2026-12-04-crew-and-neighborhood.md). A smaller starting point is the verified sewing candidate. Keep saved previews and databases stopped.
+
 ## December 4 · Makers’ Fair and Survey Annex
 
 Use `review/dec04-market-and-annex` for the [combined local review and next acceptance steps](handoffs/2026-12-04-market-and-annex.md). Start with the already verified sewing candidate if you need a smaller checkpoint. Keep saved previews and databases stopped, and leave the two standing PRs in their current acceptance order.

@@ -856,7 +856,7 @@ export class WorldScene extends Phaser.Scene {
       this.lanternGlow.setPosition(beltX,beltY+12);
     }
     if(this.lantern.depth!==lanternDepth)this.lantern.setDepth(lanternDepth);
-    const glowDepth=field?y-8:.1;
+    const glowDepth=field?y-8:-.2;
     if(this.lanternGlow.depth!==glowDepth)this.lanternGlow.setDepth(glowDepth);
   }
   private depthsArt?:LowerWorksArt;

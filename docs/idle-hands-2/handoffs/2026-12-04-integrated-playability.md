@@ -38,3 +38,13 @@ The first five practice levels require 2, 5, 10, 17 and 27 total marks. At the c
 ## Cider court and forge presentation
 
 The court’s existing table shows a basket while pressing, two parcels when ready, and an empty tray after collection. Only a resident who sees the same batch complete nearby can get the short flourish. Re-entering, reload and reduced motion show the current props directly. The animation grants nothing. Recipe price and action rows at the Dry-side forge use the whole card beneath the illustration.
+
+## Connected first session and early expedition gear
+
+A new shared resident can use **Find material depots** at Marlow to open the starter stops directly. The fresh-resident walkthrough placed a planter, started a bridge kit, recorded a sketch, picked an apple, and returned from the Journal to the same twelve-hour job. The recorded timings apply to the scripted route with ordinary starting stock and the actual local server clock.
+
+The confirmed Mite cache adds the **Valve-runner Helmet** to Gear and keeps the Spare Key in the Journal. Residents who already opened the cache can equip the helmet. The Journal shortcut opens its Gear card. The cosmetic uses original four-direction artwork, and nearby residents can see it in town while worn. Lower Pumpworks encounters retain their private presence.
+
+In the Bag's Garden pocket, inspect **Packed orchard snacks** to enable **Use orchard snacks first** for Lower Pumpworks. The preference belongs to the selected resident in this browser. The ration button and shortcut use the same choice. Orchard snacks keep their five-minute cooldown. When the pouch is empty, the oatcake becomes available. Turn the preference off to use an oatcake while snacks cool down. Protocol 82 includes the helmet and explicit snack choice.
+
+Ordinary commands validate the home and active build during the same final snapshot that returns the confirmed transaction. The load comparison and failed-response rollback case are in the dated verification report.

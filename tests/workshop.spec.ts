@@ -343,3 +343,64 @@ test('a crafted workshop clock keeps town time and survives a reload',async({bro
   await page.screenshot({path:info.outputPath('desktop-department-timekeeper.png')});
  }finally{await context.close();}
 });
+
+test('find an earned bench recipe without hiding the current job or spending on search',async({browser},info)=>{
+ const {applyWorkshop,createWorkshop,RESOURCE_IDS}=await import('../src/game/live-workshop.ts');
+ let now=Date.now()-10_000,fixture=createWorkshop(now),sequence=0;
+ const apply=(command:object)=>{
+  const result=applyWorkshop(fixture,{...command,id:'find-recipe-'+ ++sequence,expectedRevision:fixture.revision},now);
+  expect(result.ok,result.message).toBe(true);
+  fixture=result.state;
+ };
+ for(const resource of RESOURCE_IDS)apply({kind:'gather',resource});
+ apply({kind:'craft',recipe:'planter'});
+ now+=5000;apply({kind:'claim'});
+ apply({kind:'place',prop:'planter',slot:'north-west'});
+ for(const phone of [false,true]){
+  const viewport=phone?{width:320,height:640}:{width:1440,height:900};
+  const context=await browser.newContext({viewport,hasTouch:phone});
+  try{
+   const page=await context.newPage();
+   await page.addInitScript(save=>localStorage.setItem('ih2:workshop:v2',JSON.stringify(save)),fixture);
+   await page.goto('/');
+   await page.evaluate(value=>document.documentElement.style.fontSize=value,phone?'200%':'100%');
+   await page.locator('#journal').click();
+   await page.locator('[data-activity-open=bench]').click();
+   const search=page.getByRole('searchbox',{name:'Find a recipe'});
+   const cards=page.locator('.recipe-card:visible');
+   const total=await cards.count();
+   expect(total).toBeGreaterThanOrEqual(6);
+   const before=await state(page);
+   await search.fill('a recipe nobody has approved');
+   await expect(cards).toHaveCount(0);
+   await expect(page.locator('.bench-search-status')).toHaveText('No recipes match.');
+   await search.press('Enter');
+   expect(await state(page)).toEqual(before);
+   await search.press('Escape');
+   await expect(search).toBeFocused();
+   await expect(cards).toHaveCount(total);
+   await search.fill('repair kit');
+   const card=page.locator('[data-recipe-card=bridge-kit]');
+   await expect(cards).toHaveCount(1);
+   await expect(card).toBeVisible();
+   const make=card.locator('[data-craft=bridge-kit]');
+   await search.press('Enter');
+   await expect(make).toBeFocused();
+   expect(await state(page)).toEqual(before);
+   expect((await search.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+   await expect(make).toBeInViewport({ratio:.95});
+   await page.screenshot({path:info.outputPath((phone?'phone':'desktop')+'-find-recipe.png')});
+   if(phone)await make.tap();
+   else await page.keyboard.press('Enter');
+   const work=page.locator('[data-bench-work]');
+   await expect(work).toBeVisible();
+   await expect(work).toContainText('Bridge repair kit');
+   const queued=await state(page);
+   expect(queued.job.readyAt-queued.job.startedAt).toBe(12*3600_000);
+   await search.fill('not a recipe');
+   await expect(work).toBeVisible();
+   expect(await state(page)).toEqual(queued);
+  }finally{await context.close();}
+ }
+});

@@ -267,6 +267,7 @@ export class WorkshopUI {
   outing.hidden=true;
   b.append(outing);
   const recipeHeading=document.createElement('h3');recipeHeading.textContent='Choose a recipe';b.append(recipeHeading);
+  const cards:Array<{name:string;section:HTMLElement;heading:HTMLElement;action:HTMLButtonElement}>=[];
   for(const id of RECIPE_IDS){
    if(id===TRELLIS_ID?!this.remote?.ownsFirstPressing?.():isBenchFurnishing(id)&&!this.state.stats.planterPlacedAfterCraft)continue;
    if(id===RIVER_RUNNER_ID&&!this.remote?.ownsRiverRunnerPattern?.()&&!(this.state.owned[id]??0)&&this.state.job?.recipe!==id)continue;
@@ -285,7 +286,42 @@ export class WorkshopUI {
     },'destination recipe-depot');
     depot.dataset.recipeDepot=id;depot.hidden=true;depot.setAttribute('aria-describedby',reason.id);section.append(depot);
    }
+   cards.push({name:view.name.toLowerCase(),section,heading:name,action:craft});
    b.append(section);
+  }
+  if(this.state.stats.planterPlacedAfterCraft&&cards.length>=6){
+   const label=document.createElement('label');label.className='bench-find-recipe';label.textContent='Find a recipe';
+   const search=document.createElement('input');search.type='search';search.autocomplete='off';search.enterKeyHint='search';
+   const result=this.p('','bench-search-status');result.setAttribute('role','status');
+   label.append(search);recipeHeading.after(label,result);
+   const filter=()=>{
+    const query=search.value.toLowerCase().trim();
+    const words=query.split(/\s+/);
+    let matches=0;
+    for(const {name,section} of cards){
+     section.hidden=!words.every(word=>name.includes(word));
+     if(!section.hidden)matches++;
+    }
+    result.textContent=!query?'':matches?matches+' '+(matches===1?'recipe':'recipes')+' found.':'No recipes match.';
+   };
+   search.oninput=filter;
+   search.onkeydown=event=>{
+    if(event.isComposing)return;
+    if(event.key==='Enter'){
+     event.preventDefault();
+     const first=cards.find(card=>!card.section.hidden);
+     if(first){
+      const target=first.action.disabled?first.heading:first.action;
+      if(target===first.heading)target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center'});
+     }
+    }else if(event.key==='Escape'&&search.value){
+     event.preventDefault();
+     event.stopPropagation();
+     search.value='';filter();
+    }
+   };
   }
   if(this.host.teaching)b.append(this.button('Orientation maintenance',()=>this.host.teaching?.(),'destination'));
   const activities=document.createElement('details'),summary=document.createElement('summary');activities.className='bench-activities';summary.textContent='Other things to do';activities.append(summary);

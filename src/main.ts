@@ -43,7 +43,7 @@ import {createMossbank} from './ui/mossbank.ts';
 import {FORGE_STOP,LOST_PROPERTY_SHELF,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
 import {satchelShelfPath} from './game/pumpworks-satchel-route.ts';
 import {routeToLowerSluice} from './game/lower-sluice-route.ts';
-import {equippedArmor,fieldArmor,readPumpworks,satchelExpired,type PumpworksPlace, fieldArmorFinish } from './game/pumpworks.ts';
+import {FIELD_HEALTH,fieldSewingOrder,equippedArmor,fieldArmor,readPumpworks,satchelExpired,type PumpworksPlace, fieldArmorFinish } from './game/pumpworks.ts';
 import {LODGING_BEDSIDE} from './game/lodging.ts';
 import {createPumpworks} from './ui/pumpworks.ts';
 import {INKMINT_STATIONS} from './game/nursery-inkmint.ts';
@@ -156,9 +156,9 @@ let nearbyChat:NearbyChatView|undefined;
 let ordinaryJournalReady=false,forgeJournalReady=false,valleyJournalReady=false;
 function paintJournalReady(ready=ordinaryJournalReady){
  ordinaryJournalReady=ready;
- const jerkin=town?.fieldView?.state.jerkin;
+ const fieldSewing=fieldSewingOrder(town?.fieldView?.state);
  const workReady=ready||forgeJournalReady||valleyJournalReady||!!town&&(sewingReady(town.snapshot?.tailoring,town.serverNow())||
-  jerkin?.phase==='working'&&jerkin.readyAt<=town.serverNow());
+  !!fieldSewing&&fieldSewing.readyAt<=town.serverNow());
  const field=town?.fieldView;
  const lost=field?.state.satchel==='at-pump'&&!field.state.recovering&&field.playerId===town?.snapshot?.playerId;
  const awards=town?.snapshot?.quest.awarded;
@@ -922,6 +922,21 @@ const pumpworks=createPumpworks({
   position:session.position,
  }),
  equipment:item=>workshop.showFieldGear(item),
+ dressing:{
+  inDepths:()=>isLowerRoom(session.room)&&town?.depthsView?.room===session.room?town.depthsView.fieldDressing===true:undefined,
+  status:()=>{
+   if(!isLowerRoom(session.room))return 'Use it in Lower Pumpworks.';
+   const view=town?.depthsView;
+   if(!view||view.room!==session.room)return 'Checking your Health…';
+   if(view.enemy)return 'Step away from the fight first.';
+   return view.progress.health>=(view.maxHealth??FIELD_HEALTH)?'Your Health is full.':'';
+  },
+  use:()=>{
+   if(!routeAvailable())return;
+   closePanel();
+   void depths.applyDressing();
+  },
+ },
  platePattern:()=>town?.snapshot?.collectorGaugeOwned===true,
  repeaterPattern:()=>town?.snapshot?.archiveChartOwned===true,
  stormglassPattern:()=>mossbankFromAwards(town?.snapshot?.quest.awarded)?.finished===true,
@@ -1033,7 +1048,7 @@ const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:s
 },walkToSupplies:(order:SewingOrderStart)=>goNamedDestination('square','supplies',()=>workshop.showResource('supplies',{
  label:'Walk back to the sewing table',
  walk:()=>goNamedDestination('workshop',SEWING_TABLE.id,()=>{if(town)showTailoring(sewingHost,town,false,{order});}),
-})),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openGloves:()=>workshop.showTailoringGear('gloves'),openApron:()=>workshop.showTailoringGear('apron'),openJerkin:()=>pumpworks.show('sewing-table'),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
+})),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openGloves:()=>workshop.showTailoringGear('gloves'),openApron:()=>workshop.showTailoringGear('apron'),openJerkin:()=>pumpworks.show('sewing-table'),openDressing:()=>pumpworks.show('sewing-table',true),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
 function gardenSeedRoute(crop:CropId){
  if(isLowerRoom(session.room))return {label:'Open exit routes',open:showLowerExitRoutes};
  const atBeds=()=>session.room==='garden'&&session.nearby()?.id==='garden-beds';
@@ -1276,7 +1291,10 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,benchAccess:town?{
   body.insertBefore(reward,rewardBefore);
  }
  const inDepths=isLowerRoom(session.room);
- if(town)sewingJournal(body,town,inDepths?showPlaces:()=>goNamedDestination('workshop',SEWING_TABLE.id),
+ if(town)sewingJournal(body,town,inDepths?showPlaces:()=>goNamedDestination('workshop',SEWING_TABLE.id,()=>{
+  if(town.fieldView?.state.fieldDressing?.phase==='working')pumpworks.show('sewing-table',true);
+  else activate(SEWING_TABLE);
+ }),
   inDepths?'Open Places':'Walk to sewing table');
  refreshValleyJournal=valleyGraftJournal(body,()=>town?town.snapshot?.valleyGraft??null:localGraft(),
   inDepths?showPlaces:()=>goNamedDestination('hidden-valley',VALLEY_GRAFT_STOP_ID),
@@ -1319,10 +1337,7 @@ if(town)snackShelfUI=new SnackShelfUI({open:openPanel,body,canUse:atCafe,counter
 cafeUI=new CafeUI({open:openPanel,body,owner:()=>town?.snapshot?.playerId??'local',rig:()=>scene.residentId,headwear:()=>scene.headwear,canUse:atCafe,parcelShelf:snackShelfUI?()=>snackShelfUI?.show():undefined,project:()=>town?.snapshot?.cafe,shared:townMode,bag:received=>workshop.showInventory(false,received?'teapot':undefined),garden:()=>goNamedDestination('square','allotment'),feedback:message=>feedback.textContent=message},workshop);
 gardenUI=new GardenUI({open:openPanel,body,showFlowerPrint:townMode?undefined:()=>workshop.showJournal('marigold'),feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:()=>town?.snapshot?.gardenTown,changed:()=>{scene.refreshGarden();refreshMenuFrame(2);unlockWorld();},canUse:action=>gardenActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='plant')scene.playGardenAction('sow');else if(action.action==='harvest')scene.playGardenAction('harvest');else if(action.action==='observe')scene.playGardenAction('inspect');}},workshop);
 scene.ordinaryJob=()=>workshop.confirmedBenchJob();
-scene.sewingDeadline=()=>{
- const jerkin=town?.fieldView?.state.jerkin;
- return jerkin?.phase==='working'?jerkin.readyAt:sewingJob(town?.snapshot?.tailoring)?.readyAt;
-};
+scene.sewingDeadline=()=>fieldSewingOrder(town?.fieldView?.state)?.readyAt??sewingJob(town?.snapshot?.tailoring)?.readyAt;
 scene.gardenState=()=>workshop.state.garden;scene.gardenNow=()=>workshop.gardenClock();scene.welcomeCredits=()=>town?.snapshot?.gardenTown?.credits??Math.min(6,workshop.state.garden?.requests??0);
 function currentNoticeboard():NoticeboardState|undefined{if(town)return town.snapshot?.noticeboard;const s=workshop.state.carpentry;return s.recorded<6?{...createNoticeboard(),credits:s.recorded}:settleNoticeboard({credits:6,phase:'installing',startedAt:s.sixthRecordAt,readyAt:s.sixthRecordAt!+24*3600_000,openedAt:null},Math.max(workshop.gardenClock(),s.sixthRecordAt!));}
 carpentryUI=new CarpentryUI({open:openPanel,body,feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:currentNoticeboard,changed:()=>{scene.refreshCarpentry();refreshMenuFrame(2);unlockWorld();},canUse:action=>carpentryActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='gather-pine')scene.playCarpentryAction('saw');else if(action.action==='start-easel'||action.action==='claim-easel')scene.playCarpentryAction('finish');else if(action.action==='deliver-hamper')scene.playCarpentryAction('deliver');for(const ms of [250,500])window.setTimeout(()=>refreshMenuFrame(2),ms);}},workshop);

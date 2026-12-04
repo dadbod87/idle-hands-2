@@ -48,9 +48,13 @@ export async function writeTailoring(client:PoolClient,id:string,raw:unknown,atT
  const {action,expectedPlayerId}=request.data;
  if((expectedPlayerId!==undefined||['start-coat','collect-coat','style-coat','start-cape','collect-cape','style-cape','start-shirt','collect-shirt','wear-shirt','dye-shirt','start-trousers','collect-trousers','wear-trousers','dye-trousers','start-gloves','collect-gloves','wear-gloves','dye-gloves','start-apron','collect-apron','wear-apron'].includes(action.kind))&&expectedPlayerId!==id)
   return {ok:false as const,message:'The active resident changed. No sewing order was moved.'};
- if(action.kind.startsWith('start')&&(await client.query(
-  "select 1 from ih2.field_outings where player_id=$1 and state->'jerkin'->>'phase'='working'",[id],
- )).rowCount)return {ok:false as const,message:'Collect the Hedgehide Jerkin before starting another sewing order.'};
+ if(action.kind.startsWith('start')){
+  const pending=await client.query<{jerkin:boolean;dressing:boolean}>(
+   "select state->'jerkin'->>'phase'='working' as jerkin, state->'fieldDressing'->>'phase'='working' as dressing from ih2.field_outings where player_id=$1",[id],
+  );
+  if(pending.rows[0]?.jerkin)return {ok:false as const,message:'Collect the Hedgehide Jerkin before starting another sewing order.'};
+  if(pending.rows[0]?.dressing)return {ok:false as const,message:'Collect the Field dressing before starting another sewing order.'};
+ }
  const before=await readTailoring(client,id);
  const applied=tailor(before,action,atTable,supplies,now,catalogFurnishings);
  if(!applied.ok)return applied;

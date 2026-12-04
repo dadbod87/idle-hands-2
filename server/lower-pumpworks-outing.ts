@@ -1,3 +1,4 @@
+import {FIELD_DRESSING_HEAL} from '../src/game/field-dressing.ts';
 import {defenseAgainst,defensiveCast} from '../src/game/stormglass-caster.ts';
 import {interruptRepeater,readyRepeater,reloadRepeater,settleRepeater,spendRepeaterRound,type RepeaterMagazine} from '../src/game/hedgerow-repeater.ts';
 import {braceCoversCharge,braceWindowMs,BRACE_RECOVERY_MS} from '../src/game/wicket-buckler.ts';
@@ -21,7 +22,7 @@ import {LowerSalvageBlocked,type LowerWorksStore} from './lower-pumpworks-store.
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
-  weapon:FieldWeapon|null; buckler:boolean; armor:number; marks:number; fightPractice:number; oatcake:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation;
+  weapon:FieldWeapon|null; buckler:boolean; armor:number; marks:number; fightPractice:number; oatcake:boolean; dressing:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation;
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
   magazine:RepeaterMagazine; reloadReceipt?:string;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
@@ -63,7 +64,7 @@ export class LowerWorksOuting {
       progress:saved.progress,orchardSnacks:saved.orchardSnacks,room,at:now,sentAt:-Infinity,
       weapon,buckler:gear.buckler?.phase==='equipped',armor:fieldArmor(gear),armorCondition:armor?armorCondition(gear.armorCondition,armor):undefined,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
       fightPractice:0,magazine:previous?.magazine??readyRepeater(),reloadReceipt:previous?.reloadReceipt,
-      oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',
+      oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',dressing:gear.fieldDressing?.phase==='packed',
       enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,wardUntil:0,draw:null,drawResult:null,impact:null,returnTo:null,
       challenge:{token:randomUUID(),status:'available'},
     };
@@ -80,6 +81,7 @@ export class LowerWorksOuting {
       ...(collectorDial?{collectorDial:dialProgress(collectorDial)}:{}),
       ...(outing.dialPending?{collectorDialPending:true as const}:{}),
       ...(outing.orchardSnacks>0?{orchardSnacks:outing.orchardSnacks}:{}),
+      ...(outing.dressing?{fieldDressing:true as const}:{}),
       ...(outing.weapon==='repeater'?{magazine:settleRepeater(outing.magazine,now)}:{}),
       ...(defensiveCast(outing.weapon)?{maxMana:trainingMana(outing.training)}:{}),
       ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
@@ -269,6 +271,30 @@ export class LowerWorksOuting {
       ({ok,message,view:this.view(playerId,outing,position.position,now),...details});
     const snackReceipt=outing.progress.orchardSnackReceipt;
     const salvage=outing.progress.rematchSalvage;
+    const dressing=outing.progress.dressingReceipt;
+    if(input.kind==='use-field-dressing'){
+      if(input.expectedPlayerId!==playerId)return reply(false,'The active resident changed. No dressing was used.');
+      const restored=(points:number)=>'Field dressing used · '+points+' Health restored.';
+      if(dressing?.id===input.id)return reply(true,restored(dressing.healed),{replayed:true});
+      if(!connected||!outing.room)return reply(false,'Use the dressing in a quiet Lower Pumpworks passage.');
+      if(outing.enemy)return reply(false,'Leave the fight before applying a dressing.');
+      if(input.expectedRevision!==outing.progress.revision)return reply(false,'Your Health changed. Check before applying the dressing.');
+      if([snackReceipt?.id,salvage?.lastClaim?.id,outing.progress.wardReceipt?.id,outing.progress.oatcakeReceipt,
+        ...Object.values(LOWER_LOOT).map(chest=>outing.progress[chest.field])].includes(input.id))
+        return reply(false,'That request belongs to another action.');
+      const before=outing.progress.health,health=Math.min(trainingHealth(outing.training),before+FIELD_DRESSING_HEAL);
+      if(health===before)return reply(false,'Your Health is full. Keep the dressing.');
+      if(!outing.dressing)return reply(false,'There is no field dressing in your Bag.');
+      const saved=await this.store.useDressing(playerId,outing.progress,outing.room,health,{id:input.id,healed:health-before});
+      if(!saved)return reply(false,'The dressing could not be confirmed. Check your Bag.');
+      outing.progress=saved;
+      outing.dressing=false;
+      outing.impact={kind:'heal',point:position.position,until:now+520};
+      this.fieldChanged(playerId);
+      return reply(true,restored(health-before));
+    }
+    if(dressing?.id===input.id)return reply(false,'That request belongs to the field dressing.');
+
     if(input.kind==='collect-collector-dial'){
       const room=LOWER_ROOMS[1],tray=COLLECTOR_SALVAGE_TRAY.point;
       if(input.expectedPlayerId!==playerId)return reply(false,'The active resident changed.');

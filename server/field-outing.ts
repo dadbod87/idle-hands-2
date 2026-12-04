@@ -1,3 +1,4 @@
+import {isFieldDressingAction} from '../src/game/field-dressing.ts';
 import {interruptRepeater,readyRepeater,reloadRepeater,settleRepeater,spendRepeaterRound,type RepeaterMagazine} from '../src/game/hedgerow-repeater.ts';
 import {SEWING_TABLE} from '../src/game/tailoring.ts';
 import {isJerkinStationAction} from '../src/game/hedgehide-jerkin.ts';
@@ -48,7 +49,7 @@ type Run={
 const trainingBench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
 const where=(input:SharedFieldAction,position:TownPosition):PumpworksPlace|null=>{
  if(typeof input==='object')return 'elsewhere';
- if(isJerkinStationAction(input))return position.room==='workshop'&&distance(position.position,SEWING_TABLE.point)<=1.4&&
+ if(isJerkinStationAction(input)||isFieldDressingAction(input))return position.room==='workshop'&&distance(position.position,SEWING_TABLE.point)<=1.4&&
   clearSegment('workshop',position.position,SEWING_TABLE.point,worlds.workshop)?'sewing-table':null;
  if(isTrainingAction(input))return position.room==='workshop'&&distance(position.position,trainingBench.point)<=1.4&&
   clearSegment('workshop',position.position,trainingBench.point,worlds.workshop)?'training':null;

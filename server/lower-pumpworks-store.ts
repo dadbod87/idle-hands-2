@@ -5,7 +5,7 @@ import {RESOURCE_IDS, STORAGE_LIMIT, isCurrentWorkshop, loadWorkshop} from '../s
 import {orchardAction} from '../src/game/orchard.ts';
 import {COLLECTOR_SALVAGE, freshLowerProgress, lowerProgressSchema, LOWER_LOOT, type LowerClaim, type LowerProgress} from '../src/game/lower-pumpworks.ts';
 import type {FieldWeapon} from '../src/game/field-weapons.ts';
-import {applyDungeonContact,consumeDungeonOatcake,recordDungeonPractice} from './field-store.ts';
+import {applyDungeonContact,consumeDungeonFieldDressing,consumeDungeonOatcake,recordDungeonPractice} from './field-store.ts';
 import type {LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import type {TownPosition} from './live-store.ts';
 import {orchardSnapshot} from './orchard-command.ts';
@@ -91,6 +91,26 @@ export class LowerWorksStore {
       await this.saveProgress(client,playerId,before,next);
       await client.query('commit');
       return {progress:next,orchardSnacks:action.state.snacks};
+    }catch(error){
+      await client.query('rollback');
+      throw error;
+    }finally{client.release();}
+  }
+
+  async useDressing(playerId:string,before:LowerProgress,room:LowerRoom,health:number,
+    receipt:NonNullable<LowerProgress['dressingReceipt']>){
+    const next=lowerProgressSchema.parse({...before,health,dressingReceipt:receipt,revision:before.revision+1});
+    const client=await this.pool.connect();
+    try{
+      await client.query('begin');
+      const {rows}=await client.query('select position from ih2.players where id=$1 for update',[playerId]);
+      if(rows[0]?.position?.room!==room||!await consumeDungeonFieldDressing(client,playerId)){
+        await client.query('rollback');
+        return null;
+      }
+      await this.saveProgress(client,playerId,before,next);
+      await client.query('commit');
+      return next;
     }catch(error){
       await client.query('rollback');
       throw error;

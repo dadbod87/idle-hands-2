@@ -1,3 +1,10 @@
+import {FIELD_DRESSING_TIME} from '../src/game/field-dressing.ts';
+import {FIELD_HEALTH,freshPumpworks} from '../src/game/pumpworks.ts';
+import {freshLowerProgress,miteOrigin} from '../src/game/lower-pumpworks.ts';
+import {LOWER_ROOMS,START} from '../src/game/lower-pumpworks-room.ts';
+import {CollectorDialStore} from '../server/collector-dial-store.ts';
+import {LowerWorksOuting} from '../server/lower-pumpworks-outing.ts';
+import {LowerWorksStore} from '../server/lower-pumpworks-store.ts';
 import {APRON_COST,APRON_MS} from '../src/game/catalog-apron.ts';
 import {BOOT_RACK_ID,BOOT_RACK_RECIPE} from '../src/game/bench-furnishings.ts';
 import {BENCH_ID,BENCH_RECIPE} from '../src/game/two-person-bench.ts';
@@ -762,6 +769,97 @@ test('Catalog Apron requires two distinct crafts and swaps with a coat without l
   assert.deepEqual(reopened.workshop.inventory,pending.workshop.inventory);
  }finally{
   await pool.query('delete from ih2.players where id=any($1)',[[resident,guest]]);
+  await pool.end();
+ }
+});
+
+test('Field dressing shares sewing capacity, then debits only together with confirmed dungeon healing',
+ {skip:!target,timeout:20_000},async()=>{
+ const owner='dressing-'+randomUUID().slice(0,8),pool=database(target);
+ let now=Date.UTC(2026,11,4,16);
+ const store=new TownStore(pool,{now:()=>now});
+ const gear=new FieldStore(pool);
+ const field=new SharedField(gear,'isolated-dressing-sewing');
+ const lower=new LowerWorksStore(pool);
+ const depths=()=>new LowerWorksOuting(lower,gear,'isolated-dressing-outing',()=>{},new CollectorDialStore(pool,'isolated-field-dressing-dial-fixture'),()=>{});
+ const table={room:'workshop',position:SEWING_TABLE.point} as const;
+ const square={room:'square',position:{x:24,y:25}} as const;
+ const quiet={room:LOWER_ROOMS[0],position:START} as const;
+ const atMite={room:LOWER_ROOMS[0],position:{x:miteOrigin.x-1,y:miteOrigin.y}} as const;
+ const order=(action:SharedFieldAction,revision:number)=>
+  ({id:randomUUID(),revision,kind:'station' as const,action,expectedPlayerId:owner});
+ const sew=(kind:'start'|'collect'|'start-shirt',expectedRevision:number)=>store.execute(owner,{
+  id:randomUUID(),kind:'tailoring',expectedPlayerId:owner,expectedRevision,action:{kind},
+ },table);
+ try{
+  if(disposable&&new URL(target!).port==='56371'){
+   const result=await pool.query("select current_setting('data_directory') as directory, current_database() as name");
+   assert.equal(result.rows[0].name,'ih2_test');
+   assert.equal(realpathSync(result.rows[0].directory),realpathSync(disposable));
+  }
+  await migrate(pool);
+  const resident=await store.ensurePlayer(owner,'Fictional Dressing Tailor');
+  await store.savePosition(owner,table);
+  const bench={recipe:'bridge-kit',startedAt:now,readyAt:now+12*3600_000};
+  await pool.query('update ih2.players set workshop=$2 where id=$1',[owner,{
+   ...resident.workshop,job:bench,inventory:{scrap:0,timber:0,supplies:3},
+  }]);
+  assert.equal((await field.input(owner,table,order('start-field-dressing',0),now,true)).ok,false);
+  assert.equal((await store.snapshot(owner)).workshop.inventory.supplies,3);
+  const surveyed={...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',reported:true,cleared:true};
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[owner,surveyed]);
+  field.invalidate(owner);
+  assert.equal((await field.input(owner,square,order('start-field-dressing',1),now,true)).ok,false);
+  const kerchief=await sew('start',0);
+  assert.ok(kerchief.ok,kerchief.message);
+  assert.match((await field.input(owner,table,order('start-field-dressing',1),now,true)).message,/current sewing order/);
+  now+=TAILOR_MS;
+  assert.ok((await sew('collect',kerchief.revision)).ok);
+  const start=order('start-field-dressing',1),begun=await field.input(owner,table,start,now,true);
+  assert.ok(begun.ok,begun.message);
+  assert.equal((await field.input(owner,table,start,now,true)).replayed,true);
+  const paid=await store.snapshot(owner);
+  assert.equal(paid.workshop.inventory.supplies,1);
+  assert.deepEqual(begun.view.state.fieldDressing,{phase:'working',startedAt:now,readyAt:now+FIELD_DRESSING_TIME});
+  assert.match((await sew('start-shirt',paid.workshop.revision)).message,/Collect the Field dressing/);
+  now+=FIELD_DRESSING_TIME-1;
+  const collect=order('collect-field-dressing',begun.view.state.revision);
+  assert.equal((await field.input(owner,table,collect,now,true)).ok,false);
+  now++;
+  assert.equal((await field.input(owner,square,collect,now,true)).ok,false);
+  const packed=await field.input(owner,table,collect,now,true);
+  assert.ok(packed.ok,packed.message);
+  assert.equal((await new FieldStore(pool).read(owner)).state.fieldDressing?.phase,'packed');
+  assert.equal((await store.snapshot(owner)).workshop.inventory.supplies,1);
+
+  await store.savePosition(owner,quiet);
+  const request={kind:'use-field-dressing' as const,id:randomUUID(),expectedRevision:0,expectedPlayerId:owner};
+  assert.match((await depths().input(owner,quiet,request,now,true)).message,/Health is full/);
+  const before={...freshLowerProgress(),revision:1,health:FIELD_HEALTH-3};
+  await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[owner,before]);
+  const active=depths();
+  assert.ok((await active.tick(owner,atMite,now)).enemy);
+  assert.match((await active.input(owner,atMite,{...request,expectedRevision:1},now,true)).message,/Leave the fight/);
+  assert.match((await depths().input(owner,quiet,request,now,true)).message,/Health changed/);
+  // A stale write fails after attempting the inventory debit. The transaction rolls that debit back.
+  await assert.rejects(lower.useDressing(owner,{...before,revision:2},quiet.room,FIELD_HEALTH-1,
+   {id:randomUUID(),healed:2}),/progress changed/);
+  assert.equal((await gear.read(owner)).state.fieldDressing?.phase,'packed');
+  assert.deepEqual(await lower.load(owner),before);
+  const use={...request,expectedRevision:before.revision};
+  const applied=await depths().input(owner,quiet,use,now,true);
+  assert.ok(applied.ok,applied.message);
+  assert.equal(applied.view.progress.health,FIELD_HEALTH-1);
+  assert.equal(applied.view.fieldDressing,undefined);
+  assert.equal((await gear.read(owner)).state.fieldDressing,undefined);
+  const replay=await depths().input(owner,quiet,use,now+1000,true);
+  assert.equal(replay.replayed,true);
+  assert.equal(replay.view.progress.health,applied.view.progress.health);
+  const after=await store.snapshot(owner);
+  assert.equal(after.workshop.inventory.supplies,1);
+  assert.deepEqual(after.workshop.job,bench);
+ }finally{
+  await pool.query('delete from ih2.players where id=$1',[owner]);
   await pool.end();
  }
 });

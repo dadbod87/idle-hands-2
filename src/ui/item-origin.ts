@@ -24,6 +24,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'field:pike':{quality:'uncommon',source:'Crafted at the Dry-side forge after your survey'},
  'field:maul':{quality:'rare',source:'Crafted at the Dry-side forge after your survey'},
  'field:buckler':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
+ 'field:field-dressing':{quality:'common',source:'Folded at the sewing table after your survey'},
  'field:lantern':{quality:'uncommon',source:'Crafted at the Dry-side forge'},
  'tool:saw':{quality:'common',source:'Nella’s free carpentry lesson'},
  kerchief:{quality:'common',source:'Crafted at the sewing table'},

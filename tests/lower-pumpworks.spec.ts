@@ -1224,6 +1224,70 @@ test('Used plate and jerkin walk to their stations and pay once for explicit ser
  }
 });
 
+test('Sew a field dressing and use it from the Bag in a quiet lower passage',async({browser,request},info)=>{
+ test.setTimeout(115_000);
+ const context=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
+ const page=await context.newPage(),errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const port=process.env.IH2_HOUSING_REVIEW==='1'?4241:4231;
+ const origin='http://127.0.0.1:'+port;
+ const snapshot=async()=>await page.evaluate(()=>(window as Window&{__pilot?:{town:()=>any}}).__pilot?.town());
+ try{
+  await page.goto(origin+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Bramble Stitch').tap();
+  await expect(button('Inspect Sewing table')).toBeEnabled();
+  await button('Inspect Sewing table').tap();
+  await button('Open field dressing').tap();
+  const dialog=page.getByRole('dialog');
+  await expect(dialog).toContainText('1 Supply · 15 min · 1 carried');
+  await button('Fold field dressing').tap();
+  const collect=button('Collect field dressing');
+  await expect(collect).toBeDisabled();
+  await expect.poll(async()=>(await snapshot())?.workshop.inventory.supplies).toBe(1);
+  await button('Close panel').tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.sewingTable.phase)).toBe('working');
+  expect((await request.post('http://127.0.0.1:'+(port+1)+'/advance-field-dressing')).ok()).toBe(true);
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.sewingTable.phase)).toBe('ready');
+  await button('Journal').tap();
+  const order=page.locator('[data-sewing-journal]');
+  await expect(order).toContainText('Field dressing');
+  await order.getByRole('button',{name:'Walk to sewing table',exact:true}).tap();
+  await expect(collect).toBeEnabled({timeout:35_000});
+  await collect.tap();
+  const dressing=page.locator('[data-pump-bag=field-dressing]');
+  await expect(dressing.locator('h4')).toBeFocused();
+  await expect(dressing).toContainText('Use it in Lower Pumpworks.');
+  await page.screenshot({path:info.outputPath('phone-field-dressing-packed.png')});
+  await button('Close panel').tap();
+  await button('Journal').tap();
+  const lower=page.locator('.depths-journal-report');
+  await lower.getByText('Lower Pumpworks · 0/5 chests',{exact:true}).tap();
+  await lower.getByRole('button',{name:'Walk to the lower hatch',exact:true}).tap();
+  const enter=button('Enter Lower Pumpworks');
+  await expect(enter).toBeEnabled({timeout:40_000});
+  await enter.tap();
+  await expect.poll(async()=>(await view(page))?.progress.health).toBe(5);
+  await expect.poll(async()=>(await view(page))?.fieldDressing).toBe(true);
+  await button('Bag').tap();
+  await bagPocket(page,'equipment').tap();
+  await inspectBagItem(page,'Field dressing',true);
+  const apply=button('Apply field dressing');
+  await expect(apply).toBeEnabled();
+  await expect(dressing).toContainText('Restore up to 2 Health');
+  await page.screenshot({path:info.outputPath('phone-field-dressing-use.png')});
+  await apply.tap();
+  await expect(page.locator('#feedback')).toHaveText('Field dressing used · 2 Health restored.');
+  await expect.poll(async()=>(await view(page))?.progress.health).toBe(7);
+  await expect.poll(async()=>(await view(page))?.fieldDressing).toBeUndefined();
+  await page.reload();
+  await expect.poll(async()=>(await view(page))?.progress.health).toBe(7);
+  expect((await snapshot()).workshop.inventory.supplies).toBe(1);
+  expect(errors).toEqual([]);
+ }finally{await context.close();}
+});
+
 test('Stormglass Ground is a visible, timed pressure defense in the Collector chamber',async({browser},info)=>{
  test.setTimeout(60_000);
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});

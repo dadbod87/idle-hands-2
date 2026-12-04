@@ -1,3 +1,4 @@
+import {FIELD_DRESSING_ART,FIELD_DRESSING_COST,FIELD_DRESSING_HEAL,FIELD_DRESSING_NAME,FIELD_DRESSING_TIME,isFieldDressingAction} from '../game/field-dressing.ts';
 import {defensiveCast,isStormglassAction,STORMGLASS_COST,STORMGLASS_ORDER_MS,STORMGLASS_PROFILE} from '../game/stormglass-caster.ts';
 import {isRepeaterAction,REPEATER_CAPACITY,REPEATER_COST,REPEATER_ORDER_MS,REPEATER_PROFILE,REPEATER_RELOAD_MS} from '../game/hedgerow-repeater.ts';
 import {fieldEquipCue} from '../audio/world-sounds.ts';
@@ -64,6 +65,7 @@ type Host={
  open:(title:string)=>void;
  atStation:(place:PumpworksPlace)=>boolean;
  equipment:(item?:string)=>void;
+ dressing?:{inDepths:()=>boolean|undefined;status:()=>string;use:()=>void};
  platePattern?:()=>boolean;
  repeaterPattern?:()=>boolean;
  stormglassPattern?:()=>boolean;
@@ -221,7 +223,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const view=remote.view();
    if(!view||!remote.ready()||token()!==expected)return 'Check the confirmed field record and try again.';
    return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action,
-    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)||isPlateAction(action)||isRepeaterAction(action)||isStormglassAction(action)?{expectedPlayerId:view.playerId}:{})},present);
+    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)||isFieldDressingAction(action)||isPlateAction(action)||isRepeaterAction(action)||isStormglassAction(action)?{expectedPlayerId:view.playerId}:{})},present);
   }
   record=readPumpworks(storage);
   if(!record.ok){host.feedback(record.message);return record.message;}
@@ -279,7 +281,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const result=await remote.send(parsed.data);
    if(parsed.data.kind==='station'&&result.ok&&!result.replayed){
     const action=parsed.data.action;
-    if(['collect-forge','collect-stamp','collect-lantern','collect-jerkin','collect-pike','collect-plate','collect-repeater','collect-stormglass'].includes(String(action)))host.reward();
+    if(['collect-forge','collect-stamp','collect-lantern','collect-jerkin','collect-field-dressing','collect-pike','collect-plate','collect-repeater','collect-stormglass'].includes(String(action)))host.reward();
     const equipped=fieldEquipCue(action);
     if(equipped&&present())host.cue(equipped);
    }
@@ -533,8 +535,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   oatcakeButton.disabled=eatDisabled;
  }
 
- function show(place:PumpworksPlace){
-  const title=place==='bed'&&remote?'First-aid bed':titles[place];
+ function show(place:PumpworksPlace,fieldDressing=false){
+  const title=fieldDressing?FIELD_DRESSING_NAME:place==='bed'&&remote?'First-aid bed':titles[place];
   if(!title||!host.atStation(place))return;
   host.open(title);
   const panel=document.createElement('section');
@@ -585,7 +587,38 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     };
     update();
    };
-   if(place==='sewing-table'&&remote){
+   if(place==='sewing-table'&&remote&&fieldDressing){
+    const art=document.createElement('img');
+    art.src=FIELD_DRESSING_ART;art.alt='';art.width=64;art.height=64;
+    const profile=document.createElement('div');profile.className='forge-profile';
+    profile.append(art,paragraph('Restore up to '+FIELD_DRESSING_HEAL+' Health in a quiet Lower Pumpworks passage.'));
+    panel.append(profile);
+    const order=state.fieldDressing;
+    if(order?.phase==='working'){
+     const clock=paragraph('');clock.role='timer';panel.append(clock);
+     const collect=add('Collect field dressing','collect-field-dressing');
+     const tick=()=>{
+      if(!present()||!clock.isConnected)return;
+      const left=order.readyAt-wallNow();
+      clock.textContent=left>0?'Ready in '+shortCountdown(left):'Ready to collect.';
+      collect.disabled=busy||left>0||!remote.ready();
+      if(left>0)forgeTimer=window.setTimeout(tick,Math.min(1000,left));
+     };
+     tick();
+    }else if(order?.phase==='packed'){
+     panel.append(paragraph('One field dressing in your Bag.'));
+     panel.append(button('Open Gear · Field dressing',()=>host.equipment('field-dressing')));
+    }else{
+     panel.append(paragraph(FIELD_DRESSING_COST.supplies+' Supply · '+FIELD_DRESSING_TIME/60_000+' min · 1 carried'));
+     const occupied=!!host.jerkinPattern?.().sewingBusy||state.jerkin?.phase==='working';
+     const {supplies}=remote.materials();
+     const fold=add('Fold field dressing','start-field-dressing');
+     fold.disabled||=!state.reported||occupied||supplies<FIELD_DRESSING_COST.supplies||!remote.ready();
+     if(!state.reported)panel.append(paragraph('Report your survey at Pumpworks first.'));
+     else if(occupied)panel.append(paragraph('Collect your current sewing order first.'));
+     else if(supplies<FIELD_DRESSING_COST.supplies)panel.append(paragraph('Bring one Supply.'));
+    }
+   }else if(place==='sewing-table'&&remote){
     const image=document.createElement('img');image.src=JERKIN_ART;image.alt='';image.width=64;image.height=64;
     const profile=document.createElement('div');profile.className='forge-profile';
     profile.append(image,paragraph('Light armor · 1 Armor. Glancing hits use less condition than a vest.'));
@@ -616,7 +649,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const cost=JERKIN_COST,{scrap,supplies}=remote.materials();
      panel.append(paragraph(cost.scrap+' Scrap · '+cost.supplies+' Supplies · '+JERKIN_ORDER_MS/60_000+' min'));
      if(!pattern?.learned)panel.append(paragraph('Complete both woodland repairs to learn the pattern.'));
-     else if(pattern.sewingBusy)panel.append(paragraph('Collect your current sewing order first.'));
+     else if(pattern.sewingBusy||state.fieldDressing?.phase==='working')panel.append(paragraph('Collect your current sewing order first.'));
      else{
       const control=add(condition?'Replace Hedgehide Jerkin':'Sew Hedgehide Jerkin','start-jerkin');
       control.disabled||=!remote.ready()||scrap<cost.scrap||supplies<cost.supplies;
@@ -946,6 +979,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    for(const control of panel.querySelectorAll('button'))control.disabled=true;
    note=await change(action,place,present,shownRaw);
    if(present()){
+    if(action==='collect-field-dressing'&&current()?.fieldDressing?.phase==='packed'){
+     host.equipment('field-dressing');
+     return;
+    }
     if(action==='collect-stormglass'&&current()?.stormglass==='packed'){
      host.equipment('stormglass');
      return;
@@ -979,6 +1016,32 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(!state||state.rod==='unissued'&&(!state.jerkin||state.jerkin.phase==='working'))return;
   let shownRaw=token();
   const repaints:((message?:string)=>void)[]=[];
+  const dressingCard=remote&&host.dressing&&(host.dressing.inDepths()??state.fieldDressing?.phase==='packed')
+   ?document.createElement('li'):null;
+  if(dressingCard&&host.dressing){
+   const dressing=host.dressing;
+   dressingCard.className='bag-slot';
+   dressingCard.dataset.pumpBag='field-dressing';
+   const art=document.createElement('div');art.className='bag-slot-art';
+   const icon=document.createElement('img');icon.src=FIELD_DRESSING_ART;icon.alt='';icon.width=64;icon.height=64;
+   const count=document.createElement('span');count.className='bag-stack-count';count.textContent='1';count.setAttribute('aria-label','One field dressing');
+   art.append(icon,count);
+   const name=document.createElement('h4');name.textContent=FIELD_DRESSING_NAME;
+   const detail=paragraph('Restore up to '+FIELD_DRESSING_HEAL+' Health between fights in Lower Pumpworks.');
+   detail.className='bag-slot-detail';
+   const apply=button('Apply field dressing',dressing.use);
+   const status=paragraph('');status.className='bag-slot-detail';
+   const paint=()=>{
+    const owned=dressing.inDepths()??current()?.fieldDressing?.phase==='packed';
+    if(dressingCard.dataset.bagInventoryOwned!==String(owned))dressingCard.dataset.bagInventoryOwned=String(owned);
+    const reason=dressing.status();
+    apply.disabled=!!reason||busy||!owned;
+    if(status.textContent!==reason)status.textContent=reason;
+   };
+   dressingCard.append(art,name,detail,apply,status);
+   repaints.push(paint);
+   paint();
+  }
   const receiptUpdates:(()=>void)[]=[];
   const available=(['rod','bow','staff','blade','maul','pike','repeater','stormglass','vest','riveted','jerkin','plate'] as const)
    .filter(item=>item==='jerkin'||item==='plate'?!!state[item]&&state[item].phase!=='working':item==='riveted'?state.forge!==undefined&&state.forge.phase!=='working':item==='maul'||item==='pike'||item==='repeater'||item==='stormglass'?!!state[item]:state[item]!=='unissued');
@@ -1397,7 +1460,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   };
   dye.append(appearance,title,detail,pack,preview.element,picker.row,picker.wearLabel,saveLook,status);
   paintLook();
-  return [...cards,dye];
+  return [...cards,dye,...(dressingCard?[dressingCard]:[])];
  }
 
  function journal(body:HTMLElement,walkToDoor:()=>void,previewSeal:()=>void,walkToForge:()=>void,inDepths:boolean){

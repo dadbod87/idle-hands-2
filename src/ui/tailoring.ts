@@ -1,3 +1,5 @@
+import {FIELD_DRESSING_ART,FIELD_DRESSING_NAME} from '../game/field-dressing.ts';
+import {fieldSewingOrder} from '../game/pumpworks.ts';
 import {APRON_COST,APRON_FURNISHING_GOAL,APRON_MS,APRON_NAME,catalogApronProgress} from '../game/catalog-apron.ts';
 import {GLOVE_COLORS,GLOVE_DYES,GLOVES_COST,GLOVES_MS,GLOVES_NAME,gloveIcon,validGloveDye,type GloveDye} from '../game/copperwork-gloves.ts';
 import {TROUSERS_COLORS,TROUSERS_COST,TROUSERS_DYES,TROUSERS_MS,TROUSERS_NAME,trousersIcon,validTrousersDye,type TrousersDye} from '../game/work-trousers.ts';
@@ -16,7 +18,7 @@ import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,type KerchiefDye,type KerchiefTie,typ
 import type {TownClient} from './town-client.ts';
 import './tailoring.css';
 
-type Host={open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:(order:SewingOrderStart)=>void;openShirt:()=>void;openTrousers:()=>void;openGloves:()=>void;openApron:()=>void;openJerkin?:()=>void};
+type Host={open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:(order:SewingOrderStart)=>void;openShirt:()=>void;openTrousers:()=>void;openGloves:()=>void;openApron:()=>void;openJerkin?:()=>void;openDressing?:()=>void};
 export type DyeableGarment='shirt'|'trousers'|'gloves';
 export type SewingOrderStart=Extract<TailoringAction,{kind:`start${string}`}>['kind'];
 type DyeRoute={label:string;open:()=>void};
@@ -35,13 +37,14 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focus?:{dy
  const work=document.createElement('div');work.className='sewing-controls';
  const status=document.createElement('p');status.role='status';status.className='sewing-note';
  section.append(rank,work,clock,status,image.element,detail,controls);
- let busy=false,shownRevision=-1,shownStage='',shownJerkin=false,workKey='',timer=0;
+ let busy=false,shownRevision=-1,shownStage='',shownFieldSewing='',workKey='',timer=0;
  let shirtDraft:MarketShirtDye|undefined;
  let trousersDraft:TrousersDye|undefined;
  let gloveDraft:GloveDye|undefined;
  let draft:{dye:KerchiefDye;tie:KerchiefTie;wear:boolean;goldEdge:boolean}|undefined;
  const present=()=>section.isConnected&&town.snapshot?.tailoring!==undefined&&town.snapshot.playerId===player&&(fromBag||host.atTable());
  const jerkinWorking=()=>town.fieldView?.state.jerkin?.phase==='working';
+ const fieldWorking=()=>fieldSewingOrder(town.fieldView?.state)?.name??'';
  const openOutfitPreviews=new Set<DyeableGarment>();
  function previewGarment(item:DyeableGarment,name:string,read:()=>{color:string;look:Partial<OutfitLook>}){
   const details=document.createElement('details');
@@ -77,7 +80,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focus?:{dy
   const control=document.createElement('button');control.type='button';control.className='destination';control.textContent=label;
   control.onclick=()=>void save(action);
   if(action?.kind.startsWith('start'))control.dataset.sewingStart=action.kind;
-  control.disabled=busy||town.isSaving||!!action?.kind.startsWith('start')&&jerkinWorking();
+  control.disabled=busy||town.isSaving||!!action?.kind.startsWith('start')&&!!fieldWorking();
   return control;
  };
  const suppliesLink=(cost:number,order:SewingOrderStart)=>{
@@ -105,7 +108,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focus?:{dy
    if(clock.textContent!==label)clock.textContent=label;
   }else if(clock.textContent)clock.textContent='';
 
-  const newWorkKey=[fromBag,stage,ready,job?.kind,state?.edging?.collectedAt,state?.hanging?.collectedAt,state?.coat?.collectedAt,state?.cape?.collectedAt,state?.shirt?.collectedAt,state?.trousers?.collectedAt,state?.gloves?.collectedAt,state?.apron?.collectedAt,town.fieldView?.state.jerkin?.phase,snapshot.workshop.revision,town.retryAvailable,town.isSaving,busy].join(':');
+  const newWorkKey=[fromBag,stage,ready,job?.kind,state?.edging?.collectedAt,state?.hanging?.collectedAt,state?.coat?.collectedAt,state?.cape?.collectedAt,state?.shirt?.collectedAt,state?.trousers?.collectedAt,state?.gloves?.collectedAt,state?.apron?.collectedAt,town.fieldView?.state.jerkin?.phase,town.fieldView?.state.fieldDressing?.phase,town.fieldView?.state.reported,snapshot.workshop.revision,town.retryAvailable,town.isSaving,busy].join(':');
   if(newWorkKey!==workKey){
    workKey=newWorkKey;
    work.replaceChildren();
@@ -375,10 +378,21 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focus?:{dy
     card.append(art,name,summary,open);
     work.append(card);
    }
+   const field=town.fieldView?.state;
+   if(!fromBag&&host.openDressing&&field?.reported){
+    const card=document.createElement('div');card.className='sewing-hanging';
+    const art=document.createElement('img');art.src=FIELD_DRESSING_ART;art.alt='';
+    const name=document.createElement('strong');name.textContent=FIELD_DRESSING_NAME;
+    const info=document.createElement('p');info.textContent=field.fieldDressing?.phase==='packed'?'One carried.':'Prepare for a quiet moment between fights.';
+    const action=button(field.fieldDressing?.phase==='working'?'Check field dressing order':'Open field dressing',null);
+    action.onclick=host.openDressing;
+    card.append(art,name,info,action);
+    work.append(card);
+   }
    if(town.tailoringRetryAvailable)work.append(button('Retry sewing request',null));
   }
-  if(stage===shownStage&&shownRevision===snapshot.workshop.revision&&shownJerkin===jerkinWorking())return;
-  shownStage=stage;shownRevision=snapshot.workshop.revision;shownJerkin=jerkinWorking();
+  if(stage===shownStage&&shownRevision===snapshot.workshop.revision&&shownFieldSewing===fieldWorking())return;
+  shownStage=stage;shownRevision=snapshot.workshop.revision;shownFieldSewing=fieldWorking();
   controls.replaceChildren();
   rank.textContent='Tailoring · Rank '+tailoringRank(state);
   if(stage==='start'){
@@ -734,13 +748,12 @@ export function refreshSewingJournal(body:HTMLElement,town:TownClient){
  if(!section||!snapshot||section.dataset.sewingJournal!==snapshot.playerId)return;
  const order=snapshot.tailoring;
  const job=sewingJob(order);
- const jerkin=town.fieldView?.state.jerkin;
- const workingJerkin=jerkin?.phase==='working'?jerkin:null;
- section.hidden=!job&&!workingJerkin;
- if(!job&&!workingJerkin)return;
+ const field=fieldSewingOrder(town.fieldView?.state);
+ section.hidden=!job&&!field;
+ if(!job&&!field)return;
  const title=section.querySelector('h3')!,note=section.querySelector('p')!;
- const label=job?SEWING_LABELS[job.kind]:JERKIN_NAME;
- const ready=job?sewingReady(order,town.serverNow()):workingJerkin!.readyAt<=town.serverNow();
+ const label=job?SEWING_LABELS[job.kind]:field!.name;
+ const ready=job?sewingReady(order,town.serverNow()):field!.readyAt<=town.serverNow();
  const message=ready?'Ready to collect at the sewing table.':'Sewing in progress.';
  if(title.textContent!==label)title.textContent=label;
  if(note.textContent!==message)note.textContent=message;

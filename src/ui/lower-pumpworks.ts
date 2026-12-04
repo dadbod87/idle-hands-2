@@ -113,6 +113,12 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(active.oatcake)return perform({id,kind:'eat'});
     return perform({id,kind:'eat-orchard-snack',expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
   }
+  function applyDressing(){
+    const active=view();
+    if(!active?.fieldDressing||active.enemy||active.progress.health>=(active.maxHealth??FIELD_HEALTH))return;
+    return perform({id:crypto.randomUUID(),kind:'use-field-dressing',expectedPlayerId:active.playerId,
+      expectedRevision:active.progress.revision});
+  }
   function paint(show:boolean,area=paintedArea){
     if(root.hidden===show)root.hidden=!show;
     if(!show){painted=undefined;previousArmorStage='none';say(conditionAlert,'');return;}
@@ -256,5 +262,5 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     return perform({id:crypto.randomUUID(),kind:'collect-collector-dial',
       expectedPlayerId:active.playerId,expectedRevision:active.progress.revision});
   }
-  return {paint,attack,eat,reload,ringCollector,collectSalvage,collectDial,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
+  return {paint,attack,eat,applyDressing,reload,ringCollector,collectSalvage,collectDial,rest:()=>perform({id:crypto.randomUUID(),kind:'rest'}),openChest:(kind:LowerClaim)=>perform({id:crypto.randomUUID(),kind})};
 }

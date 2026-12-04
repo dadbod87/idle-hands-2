@@ -1,3 +1,4 @@
+import {FIELD_DRESSING_HEAL} from './field-dressing.ts';
 import {repeaterMagazineSchema} from './hedgerow-repeater.ts';
 import {z} from 'zod';
 import {dialLedger} from './collector-dial.ts';
@@ -34,6 +35,7 @@ const lowerProgressFields=z.object({
     id:z.uuid(),at:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER-ORCHARD_SNACK_RECOVERY_MS),
     healed:z.number().int().min(1).max(ORCHARD_SNACK_HEAL),
   }).strict().optional(),
+  dressingReceipt:z.object({id:z.uuid(),healed:z.number().int().min(1).max(FIELD_DRESSING_HEAL)}).strict().optional(),
   kilnClaim:claimId.default(null),
   collectorCleared:z.boolean().default(false),
   collectorClaim:claimId.default(null),
@@ -46,7 +48,7 @@ const lowerProgressFields=z.object({
   }).strict().optional(),
 }).strict();
 const coherentClaims=(progress:z.infer<typeof lowerProgressFields>)=>{
-  const claims=[progress.toolClaim,progress.miteKeyClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id,progress.orchardSnackReceipt?.id,progress.rematchSalvage?.lastClaim?.id].filter(Boolean);
+  const claims=[progress.toolClaim,progress.miteKeyClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id,progress.orchardSnackReceipt?.id,progress.dressingReceipt?.id,progress.rematchSalvage?.lastClaim?.id].filter(Boolean);
   return (!progress.collectorClaim||progress.collectorCleared)&&(!progress.archiveClaim||progress.crawlerCleared)&&(!progress.miteKeyClaim||progress.miteCleared)
     &&(!progress.collectorDial||!!progress.collectorClaim)
     &&(!progress.rematchSalvage||!!progress.collectorClaim&&(progress.rematchSalvage.ready||!!progress.rematchSalvage.lastClaim))
@@ -119,6 +121,8 @@ export const lowerInputSchema=z.discriminatedUnion('kind',[
   z.object({...frameBase,kind:z.literal('eat')}).strict(),
   z.object({...frameBase,kind:z.literal('eat-orchard-snack'),expectedPlayerId:z.string().min(1).max(32),
     expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
+  z.object({...frameBase,kind:z.literal('use-field-dressing'),expectedPlayerId:z.string().min(1).max(32),
+    expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
   z.object({...frameBase,kind:z.literal('combat'),encounter:z.uuid(),turn:z.number().int().min(1).max(1_000_000),
     action:z.enum(['strike','brace','ward'])}).strict(),
 ]);
@@ -138,6 +142,7 @@ export const lowerViewSchema=z.object({
   ]).optional(),
   collectorDialPending:z.literal(true).optional(),maxHealth:z.number().int().min(FIELD_HEALTH).max(MAX_FIELD_HEALTH).optional(),weapon:z.enum(FIELD_WEAPON_IDS).nullable(),armor:z.number().int().min(0).max(8),
   oatcake:z.boolean(),
+  fieldDressing:z.literal(true).optional(),
   magazine:repeaterMagazineSchema.optional(),
   orchardSnacks:z.number().int().min(0).max(SNACK_CAP).optional(),
   maxMana:z.number().int().min(1).max(MAX_FIELD_MANA).optional(),

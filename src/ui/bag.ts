@@ -462,7 +462,9 @@ export class BagView {
  focusGear(selector?:string){
   const card=selector?this.fieldGear?.find(entry=>entry.matches(selector)):this.fieldGear?.[0];
   const action=card?.querySelector('button');
-  if(card&&action&&!card.hidden&&!action.disabled){this.gearTray.inspectCard(card);this.focusCardAction(card,action);}
+  if(!card||card.hidden)return;
+  const target=action&&!action.disabled?action:card.querySelector<HTMLElement>('h4');
+  if(target){this.gearTray.inspectCard(card);this.focusCardAction(card,target);}
  }
  focusHeadwear(item:EarnedHeadwear){
   const entry=this.headwearCards.get(item);

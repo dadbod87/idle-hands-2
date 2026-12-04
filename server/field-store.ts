@@ -1,3 +1,4 @@
+import {isFieldDressingAction} from '../src/game/field-dressing.ts';
 import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
 import type {FieldPrevention} from '../src/game/stormglass-caster.ts';
 import type {Pool,PoolClient} from 'pg';
@@ -50,6 +51,14 @@ export async function consumeDungeonOatcake(db:PoolClient,id:string){
  return true;
 }
 
+export async function consumeDungeonFieldDressing(db:PoolClient,id:string){
+ const state=await lockedFieldState(db,id);
+ if(!state||state.fieldDressing?.phase!=='packed'||state.recovering||state.revision>=MAX_FIELD_REVISION)return false;
+ const next=pumpworksRecordSchema.parse({...state,revision:state.revision+1,fieldDressing:undefined});
+ await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,next]);
+ return true;
+}
+
 export async function applyDungeonContact(db:PoolClient,id:string,baseDamage:number,health:number,prevention:FieldPrevention){
  const stored=await lockedFieldState(db,id);
  const before=stored??freshPumpworks();
@@ -93,7 +102,7 @@ export class FieldStore {
 
  async apply(id:string,current:FieldRecord,action:PumpworksAction,place:PumpworksPlace,now:number,receipt?:Omit<FieldReceipt,'message'>){
   const training=isTrainingAction(action);
-  const sewing=isJerkinStationAction(action);
+  const sewing=isJerkinStationAction(action)||isFieldDressingAction(action);
   const platePattern=action==='start-plate';
   const repeaterPattern=action==='start-repeater';
   const stormglassPattern=action==='start-stormglass';
@@ -114,8 +123,8 @@ export class FieldStore {
     if(resident?.position?.room!==requiredRoom)throw new FieldWriteConflict();
     if(action==='start-jerkin'){
      knowsJerkin=earnedFieldCertificate((await privateOuting(client,id)).journal);
-     sewingBusy=!!sewingJob(await readTailoring(client,id));
     }
+    if(action==='start-jerkin'||action==='start-field-dressing')sewingBusy=!!sewingJob(await readTailoring(client,id));
     if(training||cost){
      const workshop=loadWorkshop(resident.workshop,now);
      if(workshop.recovered)throw new FieldWriteConflict();

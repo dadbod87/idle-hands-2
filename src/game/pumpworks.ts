@@ -1,3 +1,4 @@
+import {FIELD_DRESSING_COST,FIELD_DRESSING_NAME,FIELD_DRESSING_TIME,fieldDressingSchema,type FieldDressingAction} from './field-dressing.ts';
 import {beginStormglass,STORMGLASS_COST,stormglassOrderSchema,type StormglassAction} from './stormglass-caster.ts';
 import {beginRepeater,REPEATER_COST,repeaterOrderSchema,type RepeaterAction} from './hedgerow-repeater.ts';
 import {PLATE_ARMOR,PLATE_COST,PLATE_NAME,PLATE_REFIT_COST,newPlateCondition,nextPlateRefit,plateCanReplace,plateOrderSchema,plateWear,startPlate,type PlateAction} from './sluicekeepers-plate.ts';
@@ -47,6 +48,7 @@ export const pumpworksRecordSchema=z.object({
  kerchiefTie:z.enum(KERCHIEF_TIES).optional(),
  forge:forgeOrderSchema.optional(),
  jerkin:jerkinOrderSchema.optional(),
+ fieldDressing:fieldDressingSchema.optional(),
  plate:plateOrderSchema.optional(),
  stamp:finishingOrderSchema.optional(),
  lantern:fieldLanternSchema.optional(),
@@ -86,6 +88,8 @@ export const pumpworksRecordSchema=z.object({
       ||state.plate?.phase==='working'||state.repeaterOrder&&!state.repeater)
     ||state.repeaterOrder!==undefined&&!state.repeater&&(state.forge?.phase==='working'||state.stamp?.collectedAt===null
       ||state.lantern?.phase==='working'||state.buckler?.phase==='working'||state.maulOrder&&!state.maul||state.pikeOrder&&!state.pike||state.plate?.phase==='working')
+    ||state.fieldDressing!==undefined&&(!state.reported||state.rod==='unissued')
+    ||state.fieldDressing?.phase==='working'&&state.jerkin?.phase==='working'
     ||(state.armorCondition?.jerkin!==undefined)!==!!(state.jerkin&&state.jerkin.phase!=='working')
     ||(state.armorCondition?.plate!==undefined)!==!!(state.plate&&state.plate.phase!=='working')
     ||state.plate!==undefined&&(!state.reported||state.rod==='unissued')
@@ -114,7 +118,12 @@ export const pumpworksRecordSchema=z.object({
  }
 });
 export type PumpworksState=z.infer<typeof pumpworksRecordSchema>;
-export type PumpworksAction=JerkinAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export function fieldSewingOrder(state:PumpworksState|undefined){
+ const jerkin=state?.jerkin,dressing=state?.fieldDressing;
+ if(jerkin?.phase==='working')return {name:JERKIN_NAME,readyAt:jerkin.readyAt};
+ if(dressing?.phase==='working')return {name:FIELD_DRESSING_NAME,readyAt:dressing.readyAt};
+}
+export type PumpworksAction=JerkinAction|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'sewing-table'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -153,6 +162,7 @@ export function fieldMaterialCost(action:unknown):{scrap:number;supplies:number;
  if(action==='start-repeater')return REPEATER_COST;
  if(action==='start-stormglass')return STORMGLASS_COST;
  if(action==='start-jerkin')return JERKIN_COST;
+ if(action==='start-field-dressing')return FIELD_DRESSING_COST;
  if(action==='mend-jerkin')return JERKIN_MEND_COST;
  return action==='start-lantern'?LANTERN_MATERIALS:action==='start-buckler'?BUCKLER_COST:action==='start-maul'?MAUL_COST:armorMaterialCost(action);
 }
@@ -222,9 +232,24 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   return accept({armorFinishes:{...state.armorFinishes,[armor]:finish}},'Armor finish saved.');
  }
  switch(action){
+  case 'start-field-dressing':{
+   if(!options.connected||place!=='sewing-table'||!state.reported||state.rod==='unissued')
+    return refuse('Report the Pumpworks survey before folding a dressing at the sewing table.');
+   if(state.fieldDressing)return refuse('Collect or use your current field dressing first.');
+   if(options.sewingBusy||state.jerkin?.phase==='working')return refuse('Collect your current sewing order first.');
+   if(!Number.isSafeInteger(now)||now<0||now>Number.MAX_SAFE_INTEGER-FIELD_DRESSING_TIME)
+    return refuse('The sewing clock needs to settle.');
+   return accept({fieldDressing:{phase:'working',startedAt:now,readyAt:now+FIELD_DRESSING_TIME}},
+    'Field dressing started. Collect it in 15 minutes.');
+  }
+  case 'collect-field-dressing':{
+   if(!options.connected||place!=='sewing-table'||state.fieldDressing?.phase!=='working'||now<state.fieldDressing.readyAt)
+    return refuse('Collect the finished dressing at the sewing table.');
+   return accept({fieldDressing:{phase:'packed'}},'Field dressing packed in Bag.');
+  }
   case 'start-jerkin':{
    if(!options.connected||place!=='sewing-table'||!options.knowsJerkin)return refuse('Complete both woodland repairs to learn this pattern, then visit the sewing table.');
-   if(options.sewingBusy)return refuse('Collect the current sewing order before starting another.');
+   if((options.sewingBusy||state.fieldDressing?.phase==='working'))return refuse('Collect the current sewing order before starting another.');
    if(state.jerkin&&(state.jerkin.phase==='working'||!state.armorCondition?.jerkin||!jerkinCanReplace(state.armorCondition.jerkin)))
     return refuse('Your current jerkin is still in service.');
    if(!Number.isSafeInteger(now)||now<0||now>Number.MAX_SAFE_INTEGER-JERKIN_ORDER_MS)return refuse('The sewing clock needs to settle.');

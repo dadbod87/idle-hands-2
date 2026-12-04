@@ -743,6 +743,7 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
  const own=(name:string)=>button(owner,name);
  const town=()=>owner.evaluate(()=>(window as any).__pilot.town());
  const trousers=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornTrousers);
+ const table=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.sewingTable);
  const errors:string[]=[];
  const gearCues=()=>owner.evaluate(()=>(window as any).__gearCues as number);
  await owner.addInitScript(()=>{
@@ -777,10 +778,22 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   expect(started.workshop.job).toEqual(before.workshop.job);
   await expect(own('Collect Work trousers')).toHaveCount(0);
   await expect(own('Start gold edging · 1 Supplies · 15 min')).toBeDisabled();
+  await own('Close panel').tap();
+  await expect.poll(()=>table(owner)).toEqual({phase:'working',caption:'Sewing table\nOrder in progress'});
+  await owner.screenshot({path:info.outputPath('phone-sewing-in-progress.png')});
+  await walk(peer,'workshop');
+  await button(peer,'Enter workshop').click();
+  await expect.poll(()=>table(peer)).toEqual({phase:'idle',caption:'Sewing table'});
+  await peer.screenshot({path:info.outputPath('desktop-sewing-private-order.png')});
+  await walk(peer,'door');
+  await button(peer,'Enter town square').click();
+  await expect(peer.locator('#location')).toHaveAttribute('data-room','square');
   const clock=await request.post('http://127.0.0.1:'+(review?4242:4232)+'/advance-six-hours');
   expect(clock.ok()).toBe(true);
   await owner.reload();
   await expect.poll(async()=>(await town())?.tailoring?.trousers?.startedAt).toBe(started.tailoring.trousers.startedAt);
+  await expect.poll(()=>table(owner)).toEqual({phase:'ready',caption:'Sewing table\nReady to collect'});
+  await owner.screenshot({path:info.outputPath('phone-sewing-ready.png')});
   await own('Sound settings').tap();
   await own('Turn on effects').tap();
   await expect(own('Turn off effects')).toBeVisible();
@@ -788,6 +801,7 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   await walk(owner,'sewing-table');
   await own('Inspect Sewing table').tap();
   await own('Collect Work trousers').tap();
+  await expect.poll(()=>table(owner)).toEqual({phase:'idle',caption:'Sewing table'});
   const go=own('Work trousers · Open in Gear');
   await expect(go).toBeFocused();
   await owner.evaluate(()=>document.documentElement.style.fontSize='200%');

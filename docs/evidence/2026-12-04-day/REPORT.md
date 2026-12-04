@@ -215,3 +215,7 @@ The current contact and repair functions were run on `11eefa55` without touching
 ### Full afternoon run
 
 The earlier exact `b86500ec471f06728d9a79773c5749f650c2b082` ran all three browser groups with **374 passing of 375 collected**, zero flakes and zero skips. Its 131/132, 118/118 and 125/125 groups took about 20.6, 19.3 and 19.7 minutes locally. The cumulative outing timeout remains recorded as a failure on that source. The separately completed `bb2dc993` gate is the earlier clean 374-case checkpoint. The outing split on the later review branch passed in focused Chrome/WebKit followed by later exact reviews. Results only apply to their recorded commits. [Exact three-group totals](afternoon-browser-aggregate.json)
+
+### Homes with matching resident names
+
+The [matching-name follow-up](https://github.com/dadbod87/idle-hands-2/tree/fix/dec04-matching-home-names) at `7f42930f` shows the street address in the saved card, accessible Visit and Remove labels, and confirmation when two names match. Existing unique-name labels use their shorter layout. Chrome and WebKit passed the full local 25-address search and visit case. Two distinct fictional owners share one name. A separate visitor saved both, saw their distinct addresses and removed each independently without sending a game command. The same test checks the later physical visit using the unchanged owner-and-address route. [Two saved addresses on a 320px phone](phone-saved-homes-matching-names.png)

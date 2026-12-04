@@ -106,8 +106,33 @@ def brass_visor(facing):
     )
 
 
+def valve_helmet(facing):
+    shell,metal,light = '#63968a','#3e6967','#b0ccb0'
+    if facing == 'north':
+        return (
+            path('M15 26L16 17Q17 7 26 5Q35 2 44 9L49 19L48 28Q32 36 15 26Z', shell)
+            + path('M17 23Q32 27 47 23L47 28Q32 34 17 27Z', metal, width=1.1)
+            + path('M31 6Q29 14 31 25M23 10L19 16', stroke=light, width=1.2)
+            + path('M23 24l1 3M28 25l1 3M34 25l-1 3M40 24l-1 3', stroke=INK, width=1.5)
+        )
+    if facing in ('east', 'west'):
+        return (
+            path('M14 25L15 17Q16 7 25 5Q37 1 46 12L49 18L46 22L37 21L30 25L25 30Z', shell)
+            + path('M16 23L23 27L30 23L39 18L53 18L52 22L40 23L32 29L24 33L19 30Z', metal, width=1.35)
+            + path('M22 13Q26 7 34 7M31 16l4-3', stroke=light, width=1.4)
+            + path('M26 19l3 1v4l-3 2-3-2v-4Z', '#dc9c62', width=1.05)
+        )
+    return (
+        path('M14 25L16 17Q18 7 26 5Q34 2 43 8Q49 13 50 25L44 28L40 23Q32 21 24 23L20 28Z', shell)
+        + path('M16 21Q32 16 48 21L49 24L42 26Q32 21 22 26L15 24Z', metal, width=1.35)
+        + path('M21 14Q24 9 29 8M35 8q5 1 8 6', stroke=light, width=1.4)
+        + path('M30 12l3-1.5 3 1.5v4l-3 1.5-3-1.5Z', '#dc9c62', width=1.0)
+        + path('M33 12.7v2.6', stroke=INK, width=1.1)
+    )
+
+
 def overlay(hat, facing, pose):
-    facing_art = {'clerk': clerk_cap, 'inkwood': trail_hood, 'brass': brass_visor}[hat](facing)
+    facing_art = {'clerk': clerk_cap, 'inkwood': trail_hood, 'brass': brass_visor, 'valve': valve_helmet}[hat](facing)
     if facing == 'west':
         facing_art = f'<g transform="translate(64 0) scale(-1 1)">{facing_art}</g>'
     bob = abs(sin(2 * pi * (pose - 1) / 6)) * .8 if pose else 0

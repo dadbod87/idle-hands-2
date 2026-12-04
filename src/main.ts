@@ -76,7 +76,7 @@ import {showRiverSurvey,type SharedRiverPort} from './ui/river-survey.ts';
 import {WORKSHOP_PRINT_KEY,WORKSHOP_PRINT_STOP,WORKSHOP_PRINTS,earnedWorkshopPrints,selectedWorkshopPrint,setWorkshopPrint,type WorkshopPrint} from './game/workshop-print.ts';
 import {RecentFieldNotes} from './game/recent-field-notes.ts';
 import {activeWave,waveRoom} from './game/town-wave.ts';
-import {INKWOOD_HOOD,BRASS_VISOR,ownsHeadwear} from './game/earned-headwear.ts';
+import {INKWOOD_HOOD,BRASS_VISOR,VALVE_HELMET,ownsHeadwear} from './game/earned-headwear.ts';
 import {headwearName,isHeadwear} from './art/headwear.ts';
 import { WORKSHOP_LODGE_BOARD } from './game/home-lodge.ts';
 import { benchWork } from './game/crafting-view.ts';
@@ -1391,13 +1391,15 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   body.append(entry);
  }
  const awardOwner=town?.snapshot;
- if(awardOwner?.headwear?.brassOwned){
+ for(const item of [VALVE_HELMET,BRASS_VISOR]){
+  if(!awardOwner?.headwear||!ownsHeadwear(awardOwner.headwear,item))continue;
   const inspect=document.createElement('button');
-  inspect.type='button';inspect.className='destination';inspect.textContent='Brass Visor · Open in Gear';
+  inspect.type='button';inspect.className='destination';inspect.textContent=headwearName[item]+' · Open in Gear';
   inspect.onclick=()=>{
-   if(town?.snapshot?.playerId!==awardOwner.playerId||!town.snapshot.headwear?.brassOwned)return;
+   const current=town?.snapshot;
+   if(!town||current?.playerId!==awardOwner.playerId||!current.headwear||!ownsHeadwear(current.headwear,item))return;
    if(town.retryAvailable){showPendingRequest();return;}
-   workshop.showHeadwear(BRASS_VISOR);
+   workshop.showHeadwear(item);
   };
   body.append(inspect);
  }

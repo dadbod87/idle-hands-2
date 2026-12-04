@@ -30,7 +30,7 @@ import {MOSSBANK_AWARDS,SURVEY_ACTIONS,mossbankFromAwards,surveyMossbank,type Su
 import {INKMINT_STATIONS,inkmintSchema,type Inkmint} from '../src/game/nursery-inkmint.ts';
 import {writeInkmint} from './nursery-inkmint.ts';
 import {headwearName} from '../src/art/headwear.ts';
-import {INKWOOD_HOOD,BRASS_VISOR,EARNED_HEADWEAR,ownsHeadwear,townHeadwear,type TownHeadwear} from '../src/game/earned-headwear.ts';
+import {INKWOOD_HOOD,BRASS_VISOR,VALVE_HELMET,EARNED_HEADWEAR,ownsHeadwear,townHeadwear,type TownHeadwear} from '../src/game/earned-headwear.ts';
 import {WINDOWSILL_STOP} from '../src/game/home-windowsill.ts';
 import {glasshousePlantSchema,type GlasshousePlant} from '../src/game/glasshouse-plants.ts';
 import {displayGlasshousePlant,keepGlasshousePlant} from './glasshouse-plants.ts';
@@ -336,7 +336,7 @@ export class TownStore {
     const collectorDial=dialLedger.safeParse(data.collector_dial);
     const outing=data.outing?outingSchema.parse(data.outing.state):createOuting();
     const mosswalkBoots=townMosswalkBoots(outing,player.worn_mosswalk_boots);
-    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(ciderBatch?{ciderBatch}:{}),...(riverCrew?{riverCrew}:{}),...(alderJoinery?{alderJoinery}:{}),...(marketExhibition?{marketExhibition}:{}),...(surveyAnnex?{surveyAnnex}:{}),...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.kiln_screen_pattern?{kilnScreenPattern:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
+    const housingSites=data.housing_sites,housing=data.housing;liveHousingAccount(id,workshop,own??null,housing.build);return {marketFair,...(ciderBatch?{ciderBatch}:{}),...(riverCrew?{riverCrew}:{}),...(alderJoinery?{alderJoinery}:{}),...(marketExhibition?{marketExhibition}:{}),...(surveyAnnex?{surveyAnnex}:{}),...(homeGuestbook?{homeGuestbook}:{}),...(data.collector_gauge_owned?{collectorGaugeOwned:true as const}:{}),...(data.archive_chart_owned?{archiveChartOwned:true as const}:{}),...(data.kiln_screen_pattern?{kilnScreenPattern:true as const}:{}),...(data.filter_mite_key_owned?{filterMiteKeyOwned:true as const}:{}),...(data.incoming_favor_until!=null?{incomingFavorUntil:Number(data.incoming_favor_until)}:{}),...(data.collector_gauge_owned&&collectorDial.success?{collectorDial:dialProgress(collectorDial.data)}:{}),...(valleyGraft?{valleyGraft}:{}),...(valleyCourt?{valleyCourt}:{}),plantWindowsill:true,tailoring:tailoringFromRow(data.tailoring),...(glasshouse?{glasshouse}:{}),...(keptPlant.success?{glasshousePlant:keptPlant.data,...(inkmint.success?{inkmint:inkmint.data}:{})}:{}),orchard:orchardSnapshot(player.orchard),...(player.river_survey==null?{}:{riverSurvey:sharedRiverSurvey(player.river_survey)}),...(player.pond_watch==null?{}:{pondWatch:sharedPondWatch(player.pond_watch)}),outing,...(mosswalkBoots.owned?{mosswalkBoots}:{}),housingSites,housing,cafe,commissionTown,noticeboard,gardenTown, playerId: id, name: player.name, workshop, position, lesson:lesson,lessonQuote:{route:bridgeRow.contributed<bridgeRow.target?'construction':'upkeep',expectedBridgeContributed:bridgeRow.contributed}, quest: { contentVersion: 1, awarded }, projectJournal,trail:{stamps,pennantOwned:awarded.includes(TRAIL_PENNANT_AWARD)},headwear:townHeadwear(awarded.includes(TRAIL_PENNANT_AWARD),player.worn_headwear,workshop.carpentry.recorded>0,!!data.collector_gauge_owned&&!!data.archive_chart_owned,!!data.filter_mite_key_owned),bridge: { contributed: bridgeRow.contributed, target: bridgeRow.target, restored: bridgeRow.phase==='open',phase:bridgeRow.phase,startedAt:bridgeRow.started_at===null?null:Number(bridgeRow.started_at),readyAt:bridgeRow.ready_at===null?null:Number(bridgeRow.ready_at),openedAt:bridgeRow.opened_at===null?null:Number(bridgeRow.opened_at),grandfathered:bridgeRow.grandfathered }, plot: plots.find(p => p.ownerId === id) ?? null, plots, seasonKey: key, scores, serverTime: now };
   }
   async snapshot(id: string, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
     const client=await this.pool.connect();
@@ -976,13 +976,17 @@ export class TownStore {
           }else if(action.kind==='wear-headwear'){
             const earned=await client.query('select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,TRAIL_PENNANT_AWARD]);
             const brassRequested=action.item===BRASS_VISOR||player.worn_headwear===BRASS_VISOR;
-            const brassOwned=brassRequested&&(await client.query(
-              "select 1 from ih2.lower_pumpworks_outings where player_id=$1 and progress->>'collectorClaim' is not null and progress->>'archiveClaim' is not null",
-              [id],
-            )).rows.length>0;
-            const current=townHeadwear(earned.rows.length>0,player.worn_headwear,state.carpentry.recorded>0,brassOwned);
+            const valveRequested=action.item===VALVE_HELMET||player.worn_headwear===VALVE_HELMET;
+            const expedition=brassRequested||valveRequested?(await client.query<{brass:boolean;valve:boolean}>(
+              `select progress->>'collectorClaim' is not null and progress->>'archiveClaim' is not null as brass,
+                progress->>'miteKeyClaim' is not null as valve
+                from ih2.lower_pumpworks_outings where player_id=$1`,[id],
+            )).rows[0]:undefined;
+            const current=townHeadwear(earned.rows.length>0,player.worn_headwear,state.carpentry.recorded>0,
+              expedition?.brass,expedition?.valve);
             if(action.item!==null&&!ownsHeadwear(current,action.item)){
-              const requirement=action.item===BRASS_VISOR?'Collect the Collector’s Gauge and the Archive Chart to earn the Brass Visor.':
+              const requirement=action.item===VALVE_HELMET?'Open the Mite cache in the Valve gallery to earn the Valve-runner Helmet.':
+                action.item===BRASS_VISOR?'Collect the Collector’s Gauge and the Archive Chart to earn the Brass Visor.':
                 action.item===INKWOOD_HOOD?'Record all three Inkwood discoveries to earn the hood.':'Record your first completed easel with Nella to earn the cap.';
               reject(requirement);
             }

@@ -1249,6 +1249,7 @@ test('Sew a field dressing and use it from the Bag in a quiet lower passage',asy
   await button('Open field dressing').tap();
   const dialog=page.getByRole('dialog');
   await expect(dialog).toContainText('1 Supply · 15 min · 1 carried');
+  await expect(page.locator('[data-field-trade=tailoring]')).toHaveText('Tailoring practice · Level 0 · 0/2 marks');
   await page.screenshot({path:info.outputPath('phone-field-dressing-order.png')});
   await button('Fold field dressing').tap();
   const collect=button('Collect field dressing');
@@ -1286,6 +1287,9 @@ test('Sew a field dressing and use it from the Bag in a quiet lower passage',asy
   await page.screenshot({path:info.outputPath('phone-field-dressing-packed.png')});
   await button('Close panel').tap();
   await button('Journal').tap();
+  const practice=page.getByText('Trade practice',{exact:true});
+  await practice.tap();
+  await expect(practice.locator('..')).toContainText('Tailoring practice · Level 0 · 1/2 marks');
   const lower=page.locator('.depths-journal-report');
   await lower.getByText('Lower Pumpworks · 0/5 chests',{exact:true}).tap();
   await lower.getByRole('button',{name:'Walk to the lower hatch',exact:true}).tap();

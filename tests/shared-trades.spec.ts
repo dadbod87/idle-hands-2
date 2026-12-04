@@ -67,6 +67,7 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   await expect(owner.locator('#location')).toHaveAttribute('data-room','pumpworks',{timeout:35000});
   await button(owner,'Collect brass plate').click();
   await expect(owner.locator('[data-pumpworks=forge]')).toContainText('Smithing · Rank 2');
+  await expect(owner.locator('[data-field-trade=smithing]')).toHaveText('Smithing practice · Level 0 · 1/2 marks');
   // Hold only the Bag's refresh so a finish selected while the previous
   // contents are displayed stays selected when confirmed contents arrive.
   let release!:()=>void;

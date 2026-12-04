@@ -1,0 +1,57 @@
+{
+  "checkout": {
+    "commit": "11eefa5521eadcf23f04202bd4505da820e94957",
+    "trackedClean": true
+  },
+  "complete": false,
+  "uniqueCases": 128,
+  "shards": [
+    {
+      "id": "3",
+      "durationMs": 1442282,
+      "expected": 127,
+      "unexpected": 1,
+      "flaky": 0,
+      "skipped": 0
+    }
+  ],
+  "errors": [
+    "Shard 1 has no finished report.",
+    "Shard 2 has no finished report.",
+    "Shard 3 has unsuccessful cases or runner errors."
+  ],
+  "slowestFiles": [
+    {
+      "file": "lower-pumpworks.spec.ts",
+      "durationMs": 293560
+    },
+    {
+      "file": "home-neighborhood.spec.ts",
+      "durationMs": 229599
+    },
+    {
+      "file": "home-builders.spec.ts",
+      "durationMs": 187598
+    },
+    {
+      "file": "shared-trades.spec.ts",
+      "durationMs": 161075
+    },
+    {
+      "file": "crafting-clarity.spec.ts",
+      "durationMs": 100360
+    },
+    {
+      "file": "place-music.spec.ts",
+      "durationMs": 62644
+    },
+    {
+      "file": "carpentry.spec.ts",
+      "durationMs": 60971
+    },
+    {
+      "file": "design-cafe.spec.ts",
+      "durationMs": 38046
+    }
+  ]
+}

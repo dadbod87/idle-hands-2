@@ -1,0 +1,47 @@
+{
+  "checkout": {
+    "commit": "08a1a39b31fd264b65388282a64974375efdd34b",
+    "trackedClean": true
+  },
+  "gameAndDatabase": {
+    "passed": 783,
+    "failed": 0,
+    "skipped": 0,
+    "realRestart": "passed"
+  },
+  "browserInventory": {
+    "1": 137,
+    "2": 118,
+    "3": 128
+  },
+  "completeExactBrowserSuite": "pending",
+  "exactFocusedBrowser": [
+    {
+      "loadout": "Five ordered housing cases in Chrome",
+      "passed": 5,
+      "elapsed": "2.7m"
+    },
+    {
+      "loadout": "Five ordered housing cases in WebKit",
+      "passed": 5,
+      "elapsed": "2.9m"
+    },
+    {
+      "loadout": "Ordinary first visit in Chrome",
+      "passed": 1,
+      "elapsed": "1.6m"
+    },
+    {
+      "loadout": "Recipe search in Chrome and WebKit",
+      "passed": 2,
+      "elapsed": "8.5s"
+    },
+    {
+      "loadout": "Complete workbench outing file in Chrome",
+      "passed": 6
+    }
+  ],
+  "hostedTriggeredRuns": 0,
+  "sessionTriggeredRunnerMinutes": 0,
+  "scope": "Disposable fictional residents, emulated devices, and targeted response holding or removal as documented. Standalone workshop rerun stopped after its runner stalled before final status. Prior exact workshop result kept separate."
+}

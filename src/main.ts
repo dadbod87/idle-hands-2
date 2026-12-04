@@ -260,7 +260,11 @@ scene.pondWatchEnabled=!townMode;
 scene.resting=resting();
 const residentBadge=document.querySelector('#local-resident-badge');
 let localResident:BrowserResident|null=null;
-const showBrowserResident=townMode?null:mountBrowserResident({open:openPanel,body,appearance:profile=>{
+const showBrowserResident=townMode?null:mountBrowserResident({
+ open:openPanel,body,
+ firstMorning:{available:()=>morning.status==='ready'&&!morning.record&&!morningWriting,
+  start:()=>changeMorning('start')},
+ appearance:profile=>{
  localResident=profile;
  scene.residentId=profile?.look??'devon';
  scene.headwear=profile&&profile.version!==1?profile.headwear:null;

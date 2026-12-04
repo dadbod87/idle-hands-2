@@ -78,3 +78,5 @@
  #panel:has(.resident-profile) { width: min(780px, calc(100vw - 28px)); }
  .resident-profile-selects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+#panel-body #arrival-story-preview { margin:0; font-size:.9rem; overflow-wrap:anywhere; }

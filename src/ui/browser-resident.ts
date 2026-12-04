@@ -10,7 +10,12 @@ const appearances: Record<ResidentId,string> = {
  casey: 'Long hair and olive vest', devon: 'Cap and blue jacket',
 };
 
-type Host = {open:(title:string)=>void; body:HTMLElement; appearance:(profile:BrowserResident|null)=>void};
+type Host = {
+ open:(title:string)=>void;
+ body:HTMLElement;
+ appearance:(profile:BrowserResident|null)=>void;
+ firstMorning?:{available:()=>boolean;start:()=>Promise<void>};
+};
 
 export function mountBrowserResident(host:Host) {
  host.appearance(readBrowserResident(storage).resident);
@@ -111,7 +116,18 @@ export function mountBrowserResident(host:Host) {
   story.append(new Option('No story','none'));
   for(const [id,choice] of Object.entries(ARRIVAL_STORIES))story.append(new Option(choice.label,id));
   story.value=current.resident?.version===3?current.resident.story:'none';
-  storyChoice.append(storyLabel,story);
+  const storyPreview=document.createElement('p');
+  storyPreview.id='arrival-story-preview';
+  const previewStory=()=>{
+   const choice=story.value;
+   storyPreview.textContent=isArrivalStory(choice)?ARRIVAL_STORIES[choice].note:'';
+   storyPreview.hidden=!storyPreview.textContent;
+   if(storyPreview.hidden)story.removeAttribute('aria-describedby');
+   else story.setAttribute('aria-describedby',storyPreview.id);
+  };
+  story.onchange=previewStory;
+  previewStory();
+  storyChoice.append(storyLabel,story,storyPreview);
   const choices=document.createElement('div');
   choices.className='resident-profile-selects';
   choices.append(headwearChoice,storyChoice);
@@ -120,13 +136,23 @@ export function mountBrowserResident(host:Host) {
   submit.type='button';
   submit.className='destination';
   submit.textContent='Save changes';
-  editor.append(label,options,choices,submit,status);
+  const first=host.firstMorning?.available()?document.createElement('button'):undefined;
+  if(first){
+   first.type='button';
+   first.className='destination primary';
+   first.textContent='Save and begin first morning';
+   first.onclick=()=>void save(true);
+   status.dataset.morningFeedback='';
+  }
+  editor.append(label,options,choices,submit);
+  if(first)editor.append(first);
+  editor.append(status);
   host.body.append(editor);
 
-  async function save(){
-
+  async function save(beginMorning=false){
    if(submit.disabled)return;
    submit.disabled=true;
+   if(first)first.disabled=true;
    name.readOnly=true;
    options.disabled=true;
    headwear.disabled=true;
@@ -142,7 +168,11 @@ export function mountBrowserResident(host:Host) {
     if(result.status==='saved'){
      baseline=result.raw;
      host.appearance(result.resident);
-     if(editor.isConnected)status.textContent='Resident saved in this browser.';
+     if(editor.isConnected){
+      status.textContent='Resident saved in this browser.';
+      if(beginMorning&&host.firstMorning?.available())await host.firstMorning.start();
+      if(first&&!host.firstMorning?.available())first.hidden=true;
+     }
     }else if(editor.isConnected){
      if(result.status==='invalid'){
       status.textContent='Enter a name up to 24 characters using letters or numbers.';
@@ -159,6 +189,7 @@ export function mountBrowserResident(host:Host) {
     if(editor.isConnected)status.textContent='Your appearance could not be saved. The previous appearance is kept.';
    }finally{
     submit.disabled=false;
+    if(first)first.disabled=false;
     name.readOnly=false;
     options.disabled=false;
     headwear.disabled=false;

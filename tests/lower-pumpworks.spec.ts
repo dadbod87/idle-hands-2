@@ -1241,6 +1241,7 @@ test('Sew a field dressing and use it from the Bag in a quiet lower passage',asy
   await button('Open field dressing').tap();
   const dialog=page.getByRole('dialog');
   await expect(dialog).toContainText('1 Supply · 15 min · 1 carried');
+  await page.screenshot({path:info.outputPath('phone-field-dressing-order.png')});
   await button('Fold field dressing').tap();
   const collect=button('Collect field dressing');
   await expect(collect).toBeDisabled();
@@ -1259,6 +1260,10 @@ test('Sew a field dressing and use it from the Bag in a quiet lower passage',asy
   const dressing=page.locator('[data-pump-bag=field-dressing]');
   await expect(dressing.locator('h4')).toBeFocused();
   await expect(dressing).toContainText('Use it in Lower Pumpworks.');
+  await page.setViewportSize({width:1440,height:900});
+  await expect(dressing.locator('h4')).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('desktop-field-dressing-packed.png')});
+  await page.setViewportSize({width:320,height:660});
   await page.screenshot({path:info.outputPath('phone-field-dressing-packed.png')});
   await button('Close panel').tap();
   await button('Journal').tap();

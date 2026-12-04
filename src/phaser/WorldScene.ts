@@ -1973,7 +1973,20 @@ export class WorldScene extends Phaser.Scene {
         guestbook.fillStyle(0x415e57).fillRoundedRect(-13,-30,26,17,2).strokeRoundedRect(-13,-30,26,17,2);
         guestbook.fillStyle(0xf1dfb5).fillRoundedRect(-10,-28,20,10,1);
         guestbook.lineStyle(1,0x916b56).lineBetween(0,-28,0,-18);
-        label(x+.5,y+.78,HOME_GUESTBOOK_STOP.name).setFontSize(11).setPadding(5,2,5,2).setDepth(py+1);
+        const bookLabel=label(x+.5,y+.78,HOME_GUESTBOOK_STOP.name).setFontSize(11).setPadding(5,2,5,2).setDepth(py+1);
+        const camera=this.cameras.main;
+        const frameBookLabel=()=>{
+          const {left,right}=camera.worldView;
+          const margin=5/camera.zoom;
+          const half=bookLabel.width/2;
+          const show=px>=left&&px<=right&&right-left>=bookLabel.width+2*margin;
+          if(bookLabel.visible!==show)bookLabel.setVisible(show);
+          if(!show)return;
+          const x=Phaser.Math.Clamp(px,left+half+margin,right-half-margin);
+          if(bookLabel.x!==x)bookLabel.setX(x);
+        };
+        this.events.on('render',frameBookLabel);
+        this.events.once('shutdown',()=>this.events.off('render',frameBookLabel));
       }
       this.paperDuckView=this.add.image(7.22*TILE,13.72*TILE,'home-paper-duck')
         .setDepth(13.12*TILE).setOrigin(.5,1).setDisplaySize(43,32).setVisible(false);

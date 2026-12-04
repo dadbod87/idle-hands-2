@@ -1410,7 +1410,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
    route.onclick=()=>isLowerRoom(session.room)?showPlaces(
     currentLowerRecovery()?.room===session.room?LOWER_RECOVERY_STOP:
       session.room==='pumpworks-depths'?'depths-stairs-down':'depths-stairs-up',
-   ):goNamedDestination('pumpworks',DEPTHS_HATCH.id);
+   ):goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
    const item=recoveryName(ration.item);
    const detail=paragraph(ration.expired?'First aid moved your '+item+' to the lamplit landing.':
     'One '+item+' · '+(ration.room==='pumpworks-depths'?'Lower Pumpworks':'Lower sluice')+' · floor pickup until '+

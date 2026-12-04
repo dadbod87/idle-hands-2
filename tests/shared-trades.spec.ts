@@ -774,7 +774,7 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   const makeTrousers=own('Sew Work trousers');
   await expect(makeTrousers).toBeDisabled();
   await owner.locator('[data-sewing-supply-for="start-trousers"]').tap();
-  await expect(owner.locator('#panel-title')).toHaveText('Supply depot',{timeout:35_000});
+  await expect(owner.locator('#panel-title')).toHaveText('Supplies depot',{timeout:35_000});
   const backToSewing=own('Walk back to the sewing table');
   await expect(backToSewing).toBeVisible();
   await owner.locator('[data-collect=supplies]').tap();

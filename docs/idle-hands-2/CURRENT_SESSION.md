@@ -1,3 +1,7 @@
+## December 4 afternoon · returning to work and to neighbors
+
+Use [the afternoon playability handoff](handoffs/2026-12-04-afternoon-playability.md) on `review/dec04-afternoon-playability`. It adds searchable saved homes, clearer forge and sewing deadlines, optional Riverwalk cues and the batched command write. The separate `feat/dec04-pond-return-outing` checkpoint has the connected streets, rare lantern, house handover and bench return. Check each exact gate in the dated evidence. Keep the saved previews and databases stopped and preserve the standing PR order.
+
 ## December 4 · Combined neighborhood and combat review
 
 Use [the integrated playability handoff](handoffs/2026-12-04-integrated-playability.md) on `review/dec04-integrated-playability`. It connects optional first-morning setup, the shared cider batch, a craftable dungeon furnishing, and a private wide-sweep practice drill. It also adds the recoverable Lower Pumpworks ration, Commons workers, the Pond Watch chime, the home-building Journal return and measured reductions in idle dungeon work. Check the dated evidence for exact gate results. Preserve the standing PR order and keep the saved previews and databases stopped.

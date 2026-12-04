@@ -65,9 +65,31 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   await expect(owner.locator('[data-forge-journal]')).toContainText('Ready to collect.');
   await button(owner,'Walk to the forge').click();
   await expect(owner.locator('#location')).toHaveAttribute('data-room','pumpworks',{timeout:35000});
+  const practice=owner.locator('[data-field-trade=smithing]');
+  await expect(practice).toHaveText('Smithing practice · Level 0 · 1/2 marks');
   await button(owner,'Collect brass plate').click();
   await expect(owner.locator('[data-pumpworks=forge]')).toContainText('Smithing · Rank 2');
-  await expect(owner.locator('[data-field-trade=smithing]')).toHaveText('Smithing practice · Level 0 · 1/2 marks');
+  await expect(practice).toHaveText('Smithing practice · Level 1 · 2/5 marks');
+  // Recipe prices and actions should use the full card beneath the illustrated header.
+  for(const viewport of [{width:320,height:640},{width:1440,height:900}]){
+   await owner.setViewportSize(viewport);
+   for(const item of ['lantern','buckler']){
+    const recipe=owner.locator('[data-forge-recipe='+item+']');
+    const price=recipe.getByText(/Scrap .* · \d+ min/);
+    const action=recipe.getByRole('button',{name:/^Make/});
+    await expect(price).toBeVisible();
+    await expect(action).toBeVisible();
+    const [cardBox,priceBox,actionBox]=await Promise.all([
+     recipe.boundingBox(),price.boundingBox(),action.boundingBox(),
+    ]);
+    expect(priceBox!.width).toBeGreaterThan(cardBox!.width-20);
+    expect(actionBox!.width).toBeGreaterThan(cardBox!.width-20);
+    expect(actionBox!.height).toBeGreaterThanOrEqual(44);
+   }
+   await owner.locator('[data-forge-recipe=lantern]').scrollIntoViewIfNeeded();
+   await owner.screenshot({path:info.outputPath('forge-recipe-'+viewport.width+'.png')});
+  }
+
   // Hold only the Bag's refresh so a finish selected while the previous
   // contents are displayed stays selected when confirmed contents arrive.
   let release!:()=>void;

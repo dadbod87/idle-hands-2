@@ -1,3 +1,4 @@
+import {LOWER_RECOVERY_STOP} from '../game/lower-recovery.ts';
 import {ANNEX_STOPS} from '../game/survey-annex.ts';
 import {LOWER_LOOT, type LowerProgress} from '../game/lower-pumpworks.ts';
 import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, lowerAreaAt, LIFT_BOTTOM_ID, LIFT_TOP_ID, LOWER_ROOMS, SLUICE_WAYMARKS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
@@ -84,7 +85,7 @@ export function lowerPumpworksMap(
     const selected=focused??hovered??recalled;
     for(const [id,mark] of marks)mark.toggleAttribute('data-spotlight',id===selected);
   };
-  const ordered=routeOrder[room].flatMap(id=>stops.filter(stop=>stop.id===id));
+  const ordered=[...routeOrder[room],LOWER_RECOVERY_STOP].flatMap(id=>stops.filter(stop=>stop.id===id));
   for(const [index,stop] of ordered.entries()){
     const x=stop.point.x+.5,y=stop.point.y+.5;
     const mark=paint(map,'g',{transform:`translate(${x} ${y})`,'data-route-marker':stop.id});
@@ -121,7 +122,8 @@ export function lowerPumpworksMap(
     detail.id='depths-route-detail-'+stop.id;
     updateList.push(next=>{
       let status='';
-      if(stop.id===LIFT_TOP_ID)status=next?.liftOpen?'Shortcut open':next?'Opens from below':'Checking latch…';
+      if(stop.id===LOWER_RECOVERY_STOP)status=stop.text;
+      else if(stop.id===LIFT_TOP_ID)status=next?.liftOpen?'Shortcut open':next?'Opens from below':'Checking latch…';
       else if(stop.id===LIFT_BOTTOM_ID)status=next?.liftOpen?'Return to the landing':'Unlatch from here';
       else if(stop.id==='depths-exit')status='Exit to the survey locker';
       else if(stop.id==='depths-bench')status='Restore Health and Mana';

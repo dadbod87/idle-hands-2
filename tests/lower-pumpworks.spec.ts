@@ -1018,7 +1018,7 @@ test('A rare dial recovery stays separate from Scrap and only its owner sees it 
 });
 
 test('Dungeon first aid persists across reload and guides the resident back to the hatch',async({browser},info)=>{
- test.setTimeout(135000);
+ test.setTimeout(180000);
  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
  const page=await context.newPage();
  const game=process.env.IH2_FIRST_AID_TEST_GAME_URL??'http://127.0.0.1:4231';
@@ -1083,6 +1083,10 @@ test('Dungeon first aid persists across reload and guides the resident back to t
   await expect(location).toHaveAttribute('data-room','square');
   await expect.poll(async()=>(await read(page))?.position).toEqual(WORKSHOP_FRONT);
   await button('Journal').tap();
+  const ration=page.locator('[data-lower-recovery]');
+  await expect(ration).toContainText('Dropped field ration');
+  await expect(ration).toContainText('One oatcake');
+  await page.screenshot({path:info.outputPath('phone-recovery-ration-journal.png')});
   const report=page.locator('.depths-journal-report');
   await report.getByText('Lower Pumpworks · 0/5 chests',{exact:true}).tap();
   const walk=report.getByRole('button',{name:'Walk to the lower hatch',exact:true});
@@ -1122,6 +1126,25 @@ test('Dungeon first aid persists across reload and guides the resident back to t
   await page.screenshot({path:info.outputPath('phone-guided-sluice-stairs.png')});
   await descend.tap();
   await expect(location).toHaveAttribute('data-room','pumpworks-sluice');
+
+  // Backtrack and deliberately pick up the original ration while it is still on the floor.
+  await button('Places').tap();
+  await page.locator('[data-destination=depths-stairs-up]').tap();
+  await expect.poll(async()=>(await read(page))?.nearby).toBe('depths-stairs-up');
+  await page.locator('#interact').tap();
+  await expect(location).toHaveAttribute('data-room','pumpworks-depths');
+  await button('Journal').tap();
+  await button('Open the recovery route').tap();
+  const pin=page.locator('[data-destination=lower-ration-recovery]');
+  await expect(pin).toBeFocused();
+  await page.screenshot({path:info.outputPath('phone-recovery-ration-map.png')});
+  await pin.tap();
+  const recoverRation=button('Recover oatcake');
+  await expect(recoverRation).toBeEnabled({timeout:28000});
+  await page.screenshot({path:info.outputPath('phone-recovery-ration-floor.png')});
+  await recoverRation.tap();
+  await expect.poll(async()=>(await view(page))?.oatcake).toBe(true);
+  await expect.poll(async()=>(await view(page))?.progress.recovery?.receipt).toBeTruthy();
  }finally{await context.close();}
 });
 

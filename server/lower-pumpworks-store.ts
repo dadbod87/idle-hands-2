@@ -1,3 +1,5 @@
+import {randomUUID} from 'node:crypto';
+import {lowerRecoverySchema} from '../src/game/lower-recovery.ts';
 import type {FieldPrevention} from '../src/game/stormglass-caster.ts';
 import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
 import type {Pool,PoolClient} from 'pg';
@@ -5,7 +7,7 @@ import {RESOURCE_IDS, STORAGE_LIMIT, isCurrentWorkshop, loadWorkshop} from '../s
 import {orchardAction} from '../src/game/orchard.ts';
 import {COLLECTOR_SALVAGE, freshLowerProgress, lowerProgressSchema, LOWER_LOOT, type LowerClaim, type LowerProgress} from '../src/game/lower-pumpworks.ts';
 import type {FieldWeapon} from '../src/game/field-weapons.ts';
-import {applyDungeonContact,consumeDungeonFieldDressing,consumeDungeonOatcake,recordDungeonPractice} from './field-store.ts';
+import {applyDungeonContact,consumeDungeonFieldDressing,consumeDungeonOatcake,recordDungeonPractice,restoreDungeonOatcake} from './field-store.ts';
 import type {LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import type {TownPosition} from './live-store.ts';
 import {orchardSnapshot} from './orchard-command.ts';
@@ -40,7 +42,7 @@ export class LowerWorksStore {
     if(result.rowCount!==1)throw new Error('The saved dungeon progress changed. Retry with the current view.');
   }
 
-  async takeDamage(playerId:string,before:LowerProgress,baseDamage:number,maxHealth:number,position:TownPosition,landing:TownPosition,prevention:FieldPrevention=0){
+  async takeDamage(playerId:string,before:LowerProgress,baseDamage:number,maxHealth:number,position:TownPosition,landing:TownPosition,prevention:FieldPrevention=0,now?:number){
     const client=await this.pool.connect();
     try{
       await client.query('begin');
@@ -49,10 +51,14 @@ export class LowerWorksStore {
         const {rows}=await client.query('select position from ih2.players where id=$1 for update',[playerId]);
         if(rows[0]?.position?.room!==position.room)throw new Error('The resident already left the dungeon room.');
       }
-      const contact=await applyDungeonContact(client,playerId,baseDamage,before.health,prevention);
+      const contemplated=now!==undefined&&before.health<=baseDamage&&(!before.recovery||before.recovery.receipt)
+        ?lowerRecoverySchema.safeParse({id:randomUUID(),room:position.room,point:position.position,fellAt:now,receipt:null}):null;
+      const newDrop=contemplated?.success?contemplated.data:undefined;
+      const contact=await applyDungeonContact(client,playerId,baseDamage,before.health,prevention,!!newDrop);
       const defeated=before.health<=contact.damage;
       const health=defeated?maxHealth:before.health-contact.damage;
-      const progress=lowerProgressSchema.parse({...before,health,revision:before.revision+1});
+      const progress=lowerProgressSchema.parse({...before,health,revision:before.revision+1,
+        ...(contact.rationDropped?{recovery:newDrop}:{})});
       await this.saveProgress(client,playerId,before,progress);
       if(defeated){
         const moved=await client.query('update ih2.players set position=$2,updated_at=now() where id=$1',[playerId,contact.firstAid?FIRST_AID_CHECKPOINT:landing]);
@@ -60,6 +66,27 @@ export class LowerWorksStore {
       }
       await client.query('commit');
       return {progress,defeated,...contact};
+    }catch(error){
+      await client.query('rollback');
+      throw error;
+    }finally{client.release();}
+  }
+
+  async recoverOatcake(playerId:string,before:LowerProgress,room:LowerRoom,request:string){
+    if(!before.recovery||before.recovery.receipt)return null;
+    const next=lowerProgressSchema.parse({...before,revision:before.revision+1,
+      recovery:{...before.recovery,receipt:request}});
+    const client=await this.pool.connect();
+    try{
+      await client.query('begin');
+      const {rows}=await client.query('select position from ih2.players where id=$1 for update',[playerId]);
+      if(rows[0]?.position?.room!==room||!await restoreDungeonOatcake(client,playerId)){
+        await client.query('rollback');
+        return null;
+      }
+      await this.saveProgress(client,playerId,before,next);
+      await client.query('commit');
+      return next;
     }catch(error){
       await client.query('rollback');
       throw error;

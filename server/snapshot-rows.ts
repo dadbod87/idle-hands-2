@@ -39,6 +39,7 @@ export type SnapshotRows={
  archive_chart_owned:boolean;
  kiln_screen_pattern:boolean;
  filter_mite_key_owned:boolean;
+ lower_recovery:unknown;
  collector_dial:unknown;
  incoming_favor_until:StoredTime;
  valley_court:unknown;
@@ -149,6 +150,7 @@ const query = `select /* coherent-town-snapshot */
  (expedition.progress->>'archiveClaim') is not null as archive_chart_owned,
  (expedition.progress->>'kilnClaim') is not null as kiln_screen_pattern,
  (expedition.progress->>'miteKeyClaim') is not null as filter_mite_key_owned,
+ expedition.progress->'recovery' as lower_recovery,
  expedition.progress->'collectorDial' as collector_dial,
  (select max(f.expires_at) from ih2.supply_favors f
    where f.recipient_id=resident.id and f.state='waiting' and f.expires_at>$2) as incoming_favor_until,

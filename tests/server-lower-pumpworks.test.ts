@@ -1,5 +1,6 @@
+import {lowerRecoverySite,RECOVERY_WINDOW_MS} from '../src/game/lower-recovery.ts';
 import {BIND_OPENING_MS} from '../src/game/breeze-spells.ts';
-import {PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
+import {PUMPWORKS_DOOR,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
 import {STORMGLASS_ORDER_MS} from '../src/game/stormglass-caster.ts';
 import {REPEATER_ORDER_MS,REPEATER_RELOAD_MS} from '../src/game/hedgerow-repeater.ts';
 import assert from 'node:assert/strict';
@@ -514,7 +515,16 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     const fieldRecovery:SharedFieldView=(await (await send(birch,'field')).json()).view;
     assert.deepEqual(fieldRecovery.returnTo,FIRST_AID_CHECKPOINT);
     assert.equal(fieldRecovery.state.health,0);
-    assert.equal(fieldRecovery.state.oatcake,'packed');
+    assert.equal(fieldRecovery.state.oatcake,'used');
+    const recoveryDrop=knockedOut.progress.recovery!;
+    assert.equal(recoveryDrop.room,lower);
+    assert.deepEqual(recoveryDrop.point,bossChest.point);
+    assert.deepEqual((await store.snapshot(birch)).lowerRecovery,recoveryDrop);
+    assert.equal((await store.snapshot(hazel)).lowerRecovery,undefined);
+    const recoveryInput={kind:'recover-oatcake',id:randomUUID(),dropId:recoveryDrop.id,
+      expectedPlayerId:birch,expectedRevision:knockedOut.progress.revision} as const;
+    assert.equal((await send(hazel,'depths',recoveryInput)).status,409);
+    assert.match((await act(birch,recoveryInput)).message,/dropped ration/);
     assert.equal(fieldRecovery.state.satchel,'carried');
     assert.ok(firstAidFrames.get(birch)!.some(frame=>frame.playerId===birch&&frame.returnTo?.room==='lodging'));
     assert.ok(firstAidFrames.get(hazel)!.every(frame=>frame.playerId===hazel));
@@ -551,6 +561,36 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal((await move(birch,outside)).status,200);
     assert.deepEqual((await store.snapshot(birch)).position,outside);
     assert.equal((await store.snapshot(birch)).workshop.inventory.scrap,STORAGE_LIMIT);
+    assert.deepEqual((await store.snapshot(birch)).lowerRecovery,recoveryDrop);
+    now=recoveryDrop.fellAt+RECOVERY_WINDOW_MS;
+    const replacement=lowerRecoverySite(recoveryDrop,now)!;
+    assert.equal(replacement.expired,true);
+    assert.equal(replacement.room,upper);
+    await walk(birch,PUMPWORKS_DOOR.point);
+    assert.equal((await move(birch,{room:'pumpworks',position:PUMPWORKS_DOOR.arrival!})).status,200);
+    await walk(birch,DEPTHS_HATCH.point);
+    assert.equal((await move(birch,{room:upper,position:START})).status,200);
+    assert.match((await act(birch,recoveryInput)).message,/lamplit bench/);
+    await walk(birch,replacement.stop.point);
+    await pool.query(`create function ih2.fail_ration_recovery() returns trigger language plpgsql as $$
+     begin raise exception 'isolated ration recovery interruption'; end $$;
+     create trigger fail_ration_recovery before update on ih2.lower_pumpworks_outings
+     for each row when (new.player_id='lower-birch' and new.progress->'recovery'->>'receipt' is not null)
+     execute function ih2.fail_ration_recovery()`);
+    try{
+     assert.equal((await send(birch,'depths',recoveryInput)).status,500);
+     assert.equal((await fieldStore.read(birch)).state.oatcake,'used');
+     assert.deepEqual((await store.snapshot(birch)).lowerRecovery,recoveryDrop);
+    }finally{
+     await pool.query('drop trigger fail_ration_recovery on ih2.lower_pumpworks_outings;drop function ih2.fail_ration_recovery()');
+    }
+    const restored=await act(birch,recoveryInput);
+    assert.ok(restored.ok,restored.message);
+    assert.equal(restored.view.oatcake,true);
+    assert.equal((await act(birch,recoveryInput)).replayed,true);
+    assert.equal((await store.snapshot(birch)).lowerRecovery,undefined);
+    assert.equal((await fieldStore.read(birch)).state.oatcake,'packed');
+    assert.equal((await store.snapshot(birch)).workshop.inventory.scrap,STORAGE_LIMIT);
     const reloaded=await view(hazel);
     assert.equal(reloaded.progress.toolClaim,replyId.id);
     assert.equal(reloaded.progress.miteCleared,true);
@@ -569,7 +609,7 @@ test('Lower Pumpworks verifies room, contact, ownership, inventory capacity and 
     assert.equal(reloaded.progress.rematchSalvage?.lastClaim?.id,collect.id);
     assert.equal((await act(hazel,collect)).replayed,true);
     assert.equal((await store.snapshot(hazel)).workshop.inventory.scrap,stockAfterWin.inventory.scrap+1);
-    assert.equal(app.metrics.depthsErrors,0);
+    assert.equal(app.metrics.depthsErrors,1,'Only the injected rollback interrupts a dungeon request');
 
     now=firstSalvageAt+COLLECTOR_SALVAGE.recovery;
     await connect(hazel);

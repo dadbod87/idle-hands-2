@@ -1,3 +1,4 @@
+import {lowerRecoverySite} from '../src/game/lower-recovery.ts';
 import {BIND_MANA,BIND_OPENING_MS} from '../src/game/breeze-spells.ts';
 import {FIELD_DRESSING_HEAL} from '../src/game/field-dressing.ts';
 import {defenseAgainst,defensiveCast} from '../src/game/stormglass-caster.ts';
@@ -237,7 +238,7 @@ export class LowerWorksOuting {
       if(hit&&!guarded){
         const wake={room:LOWER_ROOMS[0],position:START};
         const prevention=defenseAgainst(outing.weapon,outing.wardUntil,enemy.until,warning.kind);
-        const hit=await this.store.takeDamage(playerId,outing.progress,config.damage,trainingHealth(outing.training),position,wake,prevention);
+        const hit=await this.store.takeDamage(playerId,outing.progress,config.damage,trainingHealth(outing.training),position,wake,prevention,now);
         if(prevention)outing.wardUntil=0;
         outing.draw=null;
         outing.magazine=interruptRepeater(outing.magazine,enemy.until);
@@ -248,7 +249,10 @@ export class LowerWorksOuting {
         if(hit.defeated){
           this.end(outing);
           outing.sentAt=-Infinity;
-          if(hit.firstAid){outing.room=null;outing.firstAid=true;}
+          if(hit.firstAid){
+            outing.room=null;outing.firstAid=true;
+            if(hit.rationDropped)this.awardChanged(playerId);
+          }
           else{outing.room=LOWER_ROOMS[0];outing.returnTo=START;}
           return outing;
         }
@@ -282,6 +286,30 @@ export class LowerWorksOuting {
     const snackReceipt=outing.progress.orchardSnackReceipt;
     const salvage=outing.progress.rematchSalvage;
     const dressing=outing.progress.dressingReceipt;
+    const recovery=outing.progress.recovery;
+    if(input.kind==='recover-oatcake'){
+      if(input.expectedPlayerId!==playerId)return reply(false,'The active resident changed. No ration was recovered.');
+      if(recovery?.id===input.dropId&&recovery.receipt===input.id)
+        return reply(true,'Your oatcake is already back in your satchel.',{replayed:true});
+      if(input.expectedRevision!==outing.progress.revision||recovery?.id!==input.dropId)
+        return reply(false,'Your field report changed. Check it again.');
+      if([snackReceipt?.id,salvage?.lastClaim?.id,dressing?.id,outing.progress.wardReceipt?.id,outing.progress.oatcakeReceipt,
+        ...Object.values(LOWER_LOOT).map(chest=>outing.progress[chest.field])].includes(input.id))
+        return reply(false,'That request belongs to another action.');
+      const site=lowerRecoverySite(recovery,now);
+      if(!site)return reply(false,'There is no ration waiting for pickup.');
+      if(!connected||position.room!==site.room||distance(site.stop.point,position.position)>1.4||
+         !clearSegment(site.room,position.position,site.stop.point,LOWER_WORLDS[site.room]))
+        return reply(false,site.expired?'Pick up your ration at the lamplit bench.':'Walk up to your dropped ration first.');
+      const saved=await this.store.recoverOatcake(playerId,outing.progress,site.room,input.id);
+      if(!saved)return reply(false,'Bring your field satchel before collecting the ration.');
+      outing.progress=saved;
+      outing.oatcake=true;
+      this.fieldChanged(playerId);
+      this.awardChanged(playerId);
+      return reply(true,'Your oatcake is back in your satchel. Still structurally sound.');
+    }
+    if(recovery?.receipt===input.id)return reply(false,'That request belongs to ration recovery.');
     if(input.kind==='use-field-dressing'){
       if(input.expectedPlayerId!==playerId)return reply(false,'The active resident changed. No dressing was used.');
       const restored=(points:number)=>'Field dressing used · '+points+' Health restored.';

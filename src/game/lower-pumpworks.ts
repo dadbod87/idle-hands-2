@@ -1,3 +1,4 @@
+import {lowerRecoverySchema} from './lower-recovery.ts';
 import {FIELD_DRESSING_HEAL} from './field-dressing.ts';
 import {repeaterMagazineSchema} from './hedgerow-repeater.ts';
 import {z} from 'zod';
@@ -31,6 +32,7 @@ const lowerProgressFields=z.object({
   crawlerCleared:z.boolean().default(false),
   archiveClaim:claimId.default(null),
   oatcakeReceipt:claimId.default(null),
+  recovery:lowerRecoverySchema.optional(),
   orchardSnackReceipt:z.object({
     id:z.uuid(),at:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER-ORCHARD_SNACK_RECOVERY_MS),
     healed:z.number().int().min(1).max(ORCHARD_SNACK_HEAL),
@@ -48,7 +50,7 @@ const lowerProgressFields=z.object({
   }).strict().optional(),
 }).strict();
 const coherentClaims=(progress:z.infer<typeof lowerProgressFields>)=>{
-  const claims=[progress.toolClaim,progress.miteKeyClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id,progress.orchardSnackReceipt?.id,progress.dressingReceipt?.id,progress.rematchSalvage?.lastClaim?.id].filter(Boolean);
+  const claims=[progress.toolClaim,progress.miteKeyClaim,progress.archiveClaim,progress.kilnClaim,progress.collectorClaim,progress.oatcakeReceipt,progress.wardReceipt?.id,progress.orchardSnackReceipt?.id,progress.dressingReceipt?.id,progress.rematchSalvage?.lastClaim?.id,progress.recovery?.receipt].filter(Boolean);
   return (!progress.collectorClaim||progress.collectorCleared)&&(!progress.archiveClaim||progress.crawlerCleared)&&(!progress.miteKeyClaim||progress.miteCleared)
     &&(!progress.collectorDial||!!progress.collectorClaim)
     &&(!progress.rematchSalvage||!!progress.collectorClaim&&(progress.rematchSalvage.ready||!!progress.rematchSalvage.lastClaim))
@@ -119,6 +121,8 @@ export const lowerInputSchema=z.discriminatedUnion('kind',[
   z.object({...frameBase,kind:z.enum(['collect-rematch-salvage','collect-collector-dial']),expectedPlayerId:z.string().min(1).max(32),
     expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
   z.object({...frameBase,kind:z.literal('eat')}).strict(),
+  z.object({...frameBase,kind:z.literal('recover-oatcake'),dropId:z.uuid(),expectedPlayerId:z.string().min(1).max(32),
+    expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
   z.object({...frameBase,kind:z.literal('eat-orchard-snack'),expectedPlayerId:z.string().min(1).max(32),chooseOrchard:z.literal(true).optional(),
     expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
   z.object({...frameBase,kind:z.literal('use-field-dressing'),expectedPlayerId:z.string().min(1).max(32),

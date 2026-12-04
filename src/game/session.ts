@@ -1,3 +1,4 @@
+import {LOWER_RECOVERY_STOP} from './lower-recovery.ts';
 import {BRIAR_HOLLOW,HOLLOW_START} from './briar-hollow-room.ts';
 import {DEPTHS_HATCH, START, LOWER_START, isLowerRoom} from './lower-pumpworks-room.ts';
 import {MOSSBANK_VALLEY_ROAD,VALLEY_ENTRY} from './hidden-valley-room.ts';
@@ -80,6 +81,14 @@ export class Session {
     };
     if(this.pendingStop&&!this.stops.some(stop=>stop.id===this.pendingStop))this.stop();
   }
+  private lowerRecovery:Stop|null=null;
+  setLowerRecovery(stop:Stop|null){
+    const previous=this.lowerRecovery;
+    if(previous?.name===stop?.name&&previous?.point.x===stop?.point.x&&previous?.point.y===stop?.point.y)return false;
+    this.lowerRecovery=stop;
+    if(this.pendingStop===LOWER_RECOVERY_STOP)this.stop();
+    return true;
+  }
   get stops(): readonly Stop[] {
     if(this.room==='square')return this.squareStops;
     if(this.room==='workshop')return this.workshopStops;
@@ -87,7 +96,8 @@ export class Session {
     if(this.room==='home'||this.room==='home-expanded')return this.homeStops[this.room];
     if(this.room==='lodging'&&!this.hasLodging&&this.sharedPumpworks)return SHARED_FIRST_AID_STOPS;
     if(this.room==='pumpworks'&&this.sharedPumpworks)return this.sharedFieldStops;
-    return worlds[this.room].stops;
+    const stops=worlds[this.room].stops;
+    return this.lowerRecovery&&isLowerRoom(this.room)?[...stops,this.lowerRecovery]:stops;
   }
   setWorkshopPrint(shown:boolean){
     const available=this.workshopStops!==this.workshopBaseStops;

@@ -93,6 +93,9 @@ await app.store.savePosition('rowan',{room:'square',position:worlds.workshop.sto
 // The primary browser roster is full. Keep this independent encounter here.
 await app.store.ensurePlayer(recoveryResident.id,recoveryResident.name);
 await app.store.savePosition(recoveryResident.id,{room:LOWER_ROOMS[0],position:LANDING_BENCH.point});
+await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[recoveryResident.id,{
+ ...freshPumpworks(),rod:'equipped',satchel:'carried',oatcake:'packed',
+}]);
 await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2)',[
  recoveryResident.id,{...freshLowerProgress(),revision:1,health:1},
 ]);

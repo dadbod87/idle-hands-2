@@ -1,3 +1,4 @@
+import {lowerRecoverySite} from '../game/lower-recovery.ts';
 import {ANNEX_STOPS,emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import type Phaser from 'phaser';
 import {paintPumpworksMasonry} from './PumpworksMasonry.ts';
@@ -47,6 +48,7 @@ export class LowerWorksArt {
   private readonly ward:Phaser.GameObjects.Graphics;
   private readonly ground:Phaser.GameObjects.Graphics;
   private readonly brace:Phaser.GameObjects.Graphics;
+  private readonly recoveryPack:Phaser.GameObjects.Graphics;
   private readonly residentMark:Phaser.GameObjects.Graphics;
   private readonly cue:Phaser.GameObjects.Graphics;
   private readonly chestGlint:Phaser.GameObjects.Graphics;
@@ -71,6 +73,13 @@ export class LowerWorksArt {
     this.ground=scene.add.graphics().setVisible(false);
     this.brace=scene.add.graphics().setVisible(false);
     this.residentMark=scene.add.graphics().setVisible(false);
+    this.recoveryPack=scene.add.graphics().setVisible(false);
+    this.recoveryPack.fillStyle(outline,.34).fillEllipse(0,1,36,12);
+    hardware(this.recoveryPack,-14,-18,28,16,0x967250);
+    this.recoveryPack.fillStyle(0xd8bd90,1).fillRect(-10,-15,20,9);
+    this.recoveryPack.lineStyle(2,outline,1).strokeRoundedRect(-5,-23,10,7,3);
+    this.recoveryPack.lineStyle(2,0x694a35,1).lineBetween(0,-16,0,-5);
+    this.recoveryPack.fillStyle(0xe8cd7e,1).fillCircle(0,-9,2);
     // Open foot brackets stay distinct from the enemy's rectangular opening cue.
     for(const [weight,color] of [[5,outline],[2,0xf9efcb]] as const){
       this.residentMark.lineStyle(weight,color,1);
@@ -529,6 +538,13 @@ export class LowerWorksArt {
     if(current===this.lastView&&reduced===this.lastReducedMotion)return;
     this.lastView=current;
     this.lastReducedMotion=reduced;
+    const site=current?lowerRecoverySite(current.progress.recovery,current.serverAt):undefined;
+    const visible=site?.room===this.room;
+    this.recoveryPack.setVisible(visible);
+    if(visible){
+      const {x,y}=site.stop.point;
+      this.recoveryPack.setPosition(pixel(x),pixel(y)).setDepth(pixel(y)+.5);
+    }
     const cue=this.cue.clear();
     const engaged=current?.enemy;
     const chasingMite=engaged?.id==='mite'&&engaged.phase==='chase'&&!reduced;

@@ -336,7 +336,11 @@ await app.store.savePosition(marketMaker.id,marketArrival);
 await app.store.savePosition(marketGuest.id,marketArrival);
 const marketStarted=now()-3600_000;
 let marketWork=createWorkshop(marketStarted);
-marketWork.inventory={...RECIPES.planter.cost};
+marketWork.inventory={
+ scrap:RECIPES.planter.cost.scrap+RECIPES['bridge-kit'].cost.scrap,
+ timber:RECIPES.planter.cost.timber+RECIPES['bridge-kit'].cost.timber,
+ supplies:RECIPES.planter.cost.supplies+RECIPES['bridge-kit'].cost.supplies,
+};
 function marketFixtureAction(action:object,at:number){
  const result=applyWorkshop(marketWork,{...action,id:randomUUID(),expectedRevision:marketWork.revision} as WorkshopCommand,at);
  if(!result.ok)throw Error('Market proof setup failed: '+result.message);
@@ -348,6 +352,7 @@ marketFixtureAction({kind:'claim'},marketPlanterReady);
 marketFixtureAction({kind:'place',prop:'planter',slot:'north-west'},marketPlanterReady);
 marketFixtureAction({kind:'garden',gardenAction:{action:'plant',bed:0,crop:'radish'}},marketPlanterReady);
 marketFixtureAction({kind:'garden',gardenAction:{action:'harvest',bed:0}},marketWork.garden.beds[0]!.readyAt);
+marketFixtureAction({kind:'craft',recipe:'bridge-kit'},now());
 await pool.query('update ih2.players set workshop=$2 where id=$1',[marketMaker.id,marketWork]);
 await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2)',[marketResident.playerId,createWorkshop(marketStarted).placements]);
 // Separate fixture-only time control; never part of accepted game/API. All data is synthetic.

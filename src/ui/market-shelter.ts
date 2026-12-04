@@ -8,6 +8,7 @@ type Host={
  walk:(proof:MarketProof)=>void;
  journal:()=>void;
  pending:()=>void;
+ returnToBench?:()=>void;
 };
 
 export function showMarketShelter(host:Host,town:TownClient){
@@ -43,6 +44,7 @@ export function showMarketShelter(host:Host,town:TownClient){
   panel.replaceChildren(header);
   if(earned){
    panel.append(button('Open the Journal',host.journal),status);
+   if(host.returnToBench)panel.append(button('Return to your work bench',host.returnToBench));
    if(focus)summary.focus({preventScroll:true});
    return;
   }
@@ -59,6 +61,7 @@ export function showMarketShelter(host:Host,town:TownClient){
   const claim=button('Claim the Done Something ribbon',()=>{void take();});
   claim.disabled=busy||town.isSaving||town.retryAvailable||proofs.filter(proof=>proof.done).length<MARKET_PROOFS_REQUIRED;
   panel.append(list,claim,status);
+  if(host.returnToBench)panel.append(button('Return to your work bench',host.returnToBench));
   if(town.retryAvailable)panel.append(button('Confirm previous request',host.pending));
  }
  async function take(){

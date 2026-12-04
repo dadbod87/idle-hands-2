@@ -1,4 +1,4 @@
-import {MAKERS_RIBBON,MARKET_SHELTER,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
+import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
 import {showMarketShelter} from './ui/market-shelter.ts';
 import {wornGloves} from './game/copperwork-gloves.ts';
 import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout} from './game/briar-print.ts';
@@ -155,7 +155,7 @@ const journalReadyMark=document.querySelector<HTMLElement>('#journal-ready-mark'
 const journalReadyDescription=document.querySelector<HTMLElement>('#journal-ready-description')!;
 const nearbyChatToggle=document.querySelector<HTMLButtonElement>('#nearby-chat-toggle');
 let nearbyChat:NearbyChatView|undefined;
-let ordinaryJournalReady=false,forgeJournalReady=false,valleyJournalReady=false;
+let ordinaryJournalReady=false,forgeJournalReady=false,valleyJournalReady=false,makerJournalReady=false;
 function paintJournalReady(ready=ordinaryJournalReady){
  ordinaryJournalReady=ready;
  const fieldSewing=fieldSewingOrder(town?.fieldView?.state);
@@ -167,14 +167,17 @@ function paintJournalReady(ready=ordinaryJournalReady){
  const printReady=wonBriarBout(awards)&&!ownsBriarPrint(awards);
  const favorWaiting=!!town&&!!town.snapshot?.supplyFavors&&
   Number.isSafeInteger(town.snapshot.incomingFavorUntil)&&(town.snapshot.incomingFavorUntil??0)>town.serverNow();
+ const marketReady=!!town?.snapshot&&makerJournalReady;
  const kind=lost?(satchelExpired(field.state,town?.serverNow()??Date.now())?'replacement':'satchel'):
-  workReady?'work':printReady?'briar':favorWaiting?'favor':'';
+  workReady?'work':printReady?'briar':marketReady?'market':favorWaiting?'favor':'';
  const description=kind==='satchel'?'Lost property has your field satchel. Check its timer in the Journal.':
   kind==='replacement'?'Find a replacement satchel in the Journal.':
   kind==='briar'?'Woodland print ready to collect. Open the Journal.':
+  kind==='market'?'Makers’ ribbon ready to collect. Open the Journal.':
   kind==='favor'?'A supply favor is waiting at the café. Open the Journal.':'Work is ready to check in the Journal.';
  const accessible=description+(lost&&workReady?' Work is also ready.':'')+
   (printReady&&kind!=='briar'?' Woodland print is also ready.':'')+
+  (marketReady&&kind!=='market'?' Makers’ ribbon is also ready.':'')+
   (favorWaiting&&kind!=='favor'?' A supply favor is waiting at the café.':'');
  if(journalReadyDescription.textContent!==accessible)journalReadyDescription.textContent=accessible;
  if((journalReadyMark.dataset.kind??'')===kind)return;
@@ -634,6 +637,8 @@ const town=townMode?new TownClient({
   if(cue)music.cue(cue);
  },
  onSnapshot:(snapshot,previous)=>{
+  makerJournalReady=!ownsMakersRibbon(snapshot.quest.awarded)&&
+   marketProofs(snapshot.workshop).filter(proof=>proof.done).length>=MARKET_PROOFS_REQUIRED;
  const survey=snapshot.riverSurvey;
  scene.riverCast=survey&&survey!=='unavailable'?survey.cast:null;
  const pin=waterlinePin(survey).worn;
@@ -1106,7 +1111,12 @@ function readPaperDoll():PaperDollView{
   }:undefined,
  };
 }
-const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,benchAccess:town?{
+const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
+ marketTrip:recipe=>town?.snapshot&&makerJournalReady?{
+  text:'Your makers’ ribbon is ready while this runs.',
+  label:'Walk to claim your ribbon',
+  walk:()=>walkToMarket(()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe))),
+ }:undefined,benchAccess:town?{
  at:()=>{
   if(session.room!=='workshop')return false;
   const bench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
@@ -1262,6 +1272,20 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,benchAccess:town?{
  }
  const atOwnDisplay=!!awardOwner?.plot&&awardOwner.plot.ownerId===awardOwner.playerId&&
   awardOwner.homeKeepsakes===true&&session.room.startsWith('home')&&homePlotId===awardOwner.plot.id;
+ if(town?.snapshot&&makerJournalReady){
+  const card=document.createElement('section');
+  card.className='journal-ready-return';
+  card.dataset.marketJournal='';
+  const heading=document.createElement('h3');
+  heading.textContent='Makers’ ribbon ready';
+  const action=document.createElement('button');
+  action.type='button';action.className='destination';
+  const downstairs=isLowerRoom(session.room);
+  action.textContent=downstairs?'Open exit routes':'Walk to the Market Shelter';
+  action.onclick=downstairs?showLowerExitRoutes:()=>walkToMarket();
+  card.append(heading,action);
+  body.insertBefore(card,body.querySelector('[data-journal-guidance]'));
+ }
  const rewardBefore=atOwnDisplay?body.querySelector('[data-journal-guidance]')?.nextSibling??null:null;
  for(const {id,owned,item,marker,note} of [
   {id:'makers-ribbon',owned:ownsMakersRibbon(awardOwner?.quest.awarded),item:MAKERS_RIBBON,marker:'makersRibbon',note:'Earned at the Market Shelter.'},
@@ -1860,15 +1884,18 @@ function walkToMarketProof(proof:MarketProof){
   if(next)goNamedDestination('square','survey-'+next);
  }
 }
+function openMarket(returnToBench?:VoidFunction){
+ if(!town)openSharedTownChoice(MARKET_SHELTER.name,'The makers’ board records your shared-town work.');
+ else showMarketShelter({open:openPanel,body,
+  atMarket:()=>session.room==='square'&&session.nearby()?.id===MARKET_SHELTER.id,
+  walk:walkToMarketProof,journal:()=>workshop.showJournal(),pending:showPendingRequest,returnToBench,
+ },town);
+}
+function walkToMarket(returnToBench?:VoidFunction){
+ goNamedDestination('square',MARKET_SHELTER.id,()=>openMarket(returnToBench));
+}
 function activate(stop: Stop) {
-  if(stop.id===MARKET_SHELTER.id){
-    if(!town)openSharedTownChoice(MARKET_SHELTER.name,'The makers’ board records your shared-town work.');
-    else showMarketShelter({open:openPanel,body,
-      atMarket:()=>session.room==='square'&&session.nearby()?.id===MARKET_SHELTER.id,
-      walk:walkToMarketProof,journal:()=>workshop.showJournal(),pending:showPendingRequest,
-    },town);
-    return;
-  }
+  if(stop.id===MARKET_SHELTER.id){openMarket();return;}
   if(stop.id===BRIAR_PRACTICE_POST.id){void useBriarPracticePost();return;}
   if(stop.id===BRIAR_PRINT_STOP.id){void pullBriarPrint();return;}
   if(stop.id===INKWOOD_BRIAR_PATH.id&&!town){

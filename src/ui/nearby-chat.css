@@ -23,6 +23,7 @@
 
 .header-actions{display:flex;align-items:center;gap:inherit;flex:none}
 @media(max-width:400px){
+ .town-mode{grid-template-columns:minmax(0,1fr)}
  .town-mode > header{flex-wrap:wrap;row-gap:5px}
  .town-mode > header .brand{
   flex:1 0 max-content;min-inline-size:0;max-inline-size:100%;

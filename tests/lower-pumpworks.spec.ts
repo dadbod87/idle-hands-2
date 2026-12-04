@@ -675,6 +675,14 @@ test('Bow, staff and pike register distinct visible hits in the lower works',asy
         await page.evaluate(()=>document.documentElement.style.fontSize='200%');
         await expect(page.locator('#depths-controls .pump-action-row button:visible')).toHaveCount(4);
         await expect.poll(()=>combatLabelsFit(page)).toBe(true);
+        const shellControls=page.locator('header .header-actions > button:visible, footer .game-controls > button:visible');
+        await expect.poll(()=>shellControls.evaluateAll(controls=>{
+          const shell=document.querySelector('.shell')!.getBoundingClientRect();
+          return controls.every(control=>{
+            const target=control.getBoundingClientRect();
+            return target.left>=shell.left+1&&target.right<=shell.right-1&&target.width>=44&&target.height>=44;
+          });
+        })).toBe(true);
         await expect.poll(()=>projectedTileWidth(page)).toBeLessThan(31);
         await page.screenshot({path:info.outputPath('phone-staff-controls-large.png')});
         await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));

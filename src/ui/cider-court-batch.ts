@@ -87,9 +87,9 @@ export function showCiderJournal(
  body:HTMLElement,read:()=>CiderJournalState,walk:()=>void,
 ){
  const section=document.createElement('section');
- section.className='journal-ready-return';
  section.dataset.ciderJournal='';
  const heading=document.createElement('h3');
+ heading.setAttribute('aria-live','polite');
  const action=document.createElement('button');
  action.type='button';
  action.className='destination';
@@ -108,6 +108,7 @@ export function showCiderJournal(
    body.closest('dialog')?.querySelector<HTMLButtonElement>('[aria-label="Close panel"]')?.focus({preventScroll:true});
   }
   section.hidden=!state;
+  section.classList.toggle('journal-ready-return',!!state);
   if(state)heading.textContent=state==='pressing'?'Cider is pressing':
    state==='pouch-full'?'Cider ready · pouch full':'Cider ready to collect';
  }

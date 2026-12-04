@@ -1,6 +1,6 @@
 # December 4 — another morning in town
 
-Go straight from setting up a character to the optional first morning. Pick a destination from the town map, join a Riverwalk reading with a neighbor, or share a cider batch after restoring the valley canopy. Speak at the café or mute an individual speaker from your nearby chat.
+Go straight from setting up a character to the optional first morning. Pick a destination from the town map, join a Riverwalk reading with a neighbor, or share a cider batch after restoring the valley canopy. The Valley Journal can guide you back once the cider is ready. Speak at the café or mute an individual speaker from your nearby chat.
 
 Learn a Patchwork Screen pattern from the Silt kiln chest. Use the familiar workbench and place it at home for visitors to see. Try the Mossward's wide sweep after your first Bailiff victory. Drag to steer on a phone and use your other thumb to swing or eat. Prepare Bind at the Dry bench to interrupt an ordinary Pumpworks enemy. Both are optional.
 

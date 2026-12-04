@@ -153,6 +153,12 @@ export class TownUI {
   focus?.focus({preventScroll:true});
   if(focus)this.revealHomeFocus(focus);
  }
+ showHousingFinish(){
+  this.showHousing();
+  const finish=this.host.body.querySelector<HTMLButtonElement>('[data-housing-finish]');
+  if(!finish||finish.disabled)return;
+  finish.focus({preventScroll:true});this.revealHomeFocus(finish);
+ }
  showHousing(){
   this.start('Housing registry');this.panel='plots';const root=this.host.body;root.dataset.liveHousing='';
   this.housingTick=housingPanel(root,this.client,this.housingView,c=>void this.action(c,()=>this.showHousing()),()=>this.showHousing(),id=>void this.host.enterHome?.(id));this.notice();

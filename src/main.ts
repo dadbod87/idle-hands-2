@@ -127,7 +127,8 @@ import {dialogueFor,type DialogueContext} from './game/town-people.ts';
 import {visitBaseline,parseVisit,type VisitBaseline} from './game/return-summary.ts';
 import {TownClient,TownUI,type TownSnapshot} from './ui/town.ts';
 import type { TownPlot } from './ui/town-client.ts';
-import {WorkshopUI} from './ui/workshop.ts';
+import {WorkshopUI,duration} from './ui/workshop.ts';
+import {contractPlan} from './design/housing-contract.ts';
 import {fieldGuideContents} from './ui/field-guide.ts';
 import './ui/field-guide.css';
 const launchParams=new URLSearchParams(location.search);
@@ -182,20 +183,24 @@ function paintJournalReady(ready=ordinaryJournalReady){
  const favorWaiting=!!town&&!!town.snapshot?.supplyFavors&&
   Number.isSafeInteger(town.snapshot.incomingFavorUntil)&&(town.snapshot.incomingFavorUntil??0)>town.serverNow();
  const marketReady=!!town?.snapshot&&makerJournalReady;
+ const housingBuild=town?.snapshot?.housing?.build;
+ const houseReady=!!town&&!!housingBuild&&housingBuild.readyAt<=town.serverNow();
  const crewReady=town?.snapshot?.riverCrew?.own==='ready';
  const ciderReady=ciderJournalState()==='ready';
  const alderTitle=town?readyAlderTitle(town.snapshot?.alderJoinery,town.serverNow()):null;
  const kind=lost?(satchelExpired(field.state,town?.serverNow()??Date.now())?'replacement':'satchel'):
-  workReady?'work':printReady?'briar':marketReady?'market':crewReady?'crew':alderTitle?'alder':ciderReady?'cider':favorWaiting?'favor':'';
+  houseReady?'house':workReady?'work':printReady?'briar':marketReady?'market':crewReady?'crew':alderTitle?'alder':ciderReady?'cider':favorWaiting?'favor':'';
  const description=kind==='satchel'?'Lost property has your field satchel. Check its timer in the Journal.':
   kind==='replacement'?'Find a replacement satchel in the Journal.':
+  kind==='house'?'Your home is ready to finish. Open the Journal.':
   kind==='briar'?'Woodland print ready to collect. Open the Journal.':
   kind==='market'?'Makers’ ribbon ready to collect. Open the Journal.':
   kind==='crew'?'Riverwalk crew card ready. Open the Journal.':
   kind==='alder'?alderTitle+'. Open the Journal.':
   kind==='cider'?'Cider ready at the court. Open the Journal.':
   kind==='favor'?'A supply favor is waiting at the café. Open the Journal.':'Work is ready to check in the Journal.';
- const accessible=description+(lost&&workReady?' Work is also ready.':'')+
+ const accessible=description+((lost||kind==='house')&&workReady?' Work is also ready.':'')+
+  (houseReady&&kind!=='house'?' Your home is ready to finish.':'')+
   (printReady&&kind!=='briar'?' Woodland print is also ready.':'')+
   (marketReady&&kind!=='market'?' Makers’ ribbon is also ready.':'')+
   (crewReady&&kind!=='crew'?' Riverwalk crew card is also ready.':'')+
@@ -1183,6 +1188,39 @@ function sewingDyeRoute(item:DyeableGarment){
   },
  };
 }
+function paintHousingJournal(){
+ const entry=body.querySelector<HTMLElement>('[data-journal-housing]');
+ if(!entry||!town)return;
+ const build=town.snapshot?.housing?.build;
+ entry.hidden=!build;
+ if(!build)return;
+ const remaining=build.readyAt-town.serverNow();
+ const heading=entry.querySelector('h3')!,detail=entry.querySelector('p')!,action=entry.querySelector('button')!;
+ const name=contractPlan(build.target).name;
+ const title=remaining>0?name+' · builders working':name+' · ready to finish';
+ const status=remaining>0?'Ready in '+duration(remaining)+'.':'Finish at the Housing Registry whenever you’re ready.';
+ const atHome=session.room.startsWith('home')&&homePlotId===town.snapshot?.plot?.id;
+ const label=isLowerRoom(session.room)?'Open exit route':atHome?'Open your building plans':'Walk to Housing Registry';
+ if(heading.textContent!==title)heading.textContent=title;
+ if(detail.textContent!==status)detail.textContent=status;
+ if(action.textContent!==label)action.textContent=label;
+}
+function mountHousingJournal(container:HTMLElement){
+ if(!town?.snapshot?.housing?.build)return;
+ const entry=document.createElement('section');
+ entry.className='journal-ready-return';entry.dataset.journalHousing='';
+ const action=document.createElement('button');
+ action.type='button';action.className='destination';
+ action.onclick=()=>{
+  if(isLowerRoom(session.room)){showLowerExitRoutes();return;}
+  const open=()=>townUI?.showHousingFinish();
+  if(session.room.startsWith('home')&&homePlotId===town?.snapshot?.plot?.id){if(routeAvailable())open();return;}
+  goNamedDestination('square','plot',open);
+ };
+ entry.append(document.createElement('h3'),document.createElement('p'),action);
+ container.insertBefore(entry,container.querySelector('[data-journal-guidance]'));
+ paintHousingJournal();
+}
 function readPaperDoll():PaperDollView{
  const state=town?town.fieldView?.state:pumpworks.current();
  const depths=town?.depthsView?.room===session.room?town.depthsView:undefined;
@@ -1231,6 +1269,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town),sewingDyeRoute)??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },fieldJournal:body=>{
+ mountHousingJournal(body);
  const briarAwards=town?.snapshot?.quest.awarded;
  const printOwned=ownsBriarPrint(briarAwards);
  const canWalkToPress=['square','workshop','trail',BRIAR_HOLLOW].some(room=>room===session.room);
@@ -2558,7 +2597,7 @@ scene.onFrame = () => {
   briarControls.paint();
   if(town)paintJournalReady();
   frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!town?.activeBriar?.field.health&&town.activeBriar.field.foe.phase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
-  if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();}}
+  if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();paintHousingJournal();}}
   if(town&&!document.hidden)void flushMovement().catch(()=>{});
   else if(!town)music.setLocation(session.room,session.position);
   if (!ready) {

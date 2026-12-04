@@ -58,6 +58,62 @@ for(const shape of[{name:'2k',width:2560,height:1440,player:'Aster'},{name:'phon
  }
 });
 
+test('Journal returns from the workshop to finish the paid home',async({page,request},info)=>{
+ test.setTimeout(100_000);
+ await page.setViewportSize({width:320,height:660});
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await ready(page,'Hollis');
+ await registry(page);
+ await page.locator('[data-housing-plan="pocket-cottage-1"]').click();
+ await page.locator('[data-housing-review]').click();
+ await page.locator('[data-housing-confirm]').click();
+ await expect(page.locator('[data-housing-finish]')).toBeDisabled();
+ const paid=await state(page);
+ expect(paid.plot).toBeNull();
+ expect(paid.workshop.bridgeKits).toBe(36);
+ const deadline=paid.housing.build.readyAt;
+ await page.getByRole('button',{name:'Close panel'}).click();
+ await page.locator('#places').click();
+ await (await revealPlace(page,'[data-destination="workshop"]')).click();
+ const arrived=page.waitForResponse(async response=>{
+  if(!response.url().endsWith('/api/town/movement')||!response.ok())return false;
+  const reply=await response.json();
+  return response.request().postDataJSON().room==='workshop'&&reply.ok===true;
+ });
+ await page.getByRole('button',{name:'Enter workshop',exact:true}).click();
+ await arrived;
+ await page.locator('#journal').click();
+ const building=page.locator('[data-journal-housing]');
+ await expect(building).toContainText('Pocket Cottage · builders working');
+ await expect(building).toContainText('Ready in ');
+ expect((await state(page)).housing.build.readyAt).toBe(deadline);
+ await page.screenshot({path:info.outputPath('phone-home-build-running.png')});
+ // Advance only the disposable town clock, then restore the confirmed workshop position.
+ expect((await request.post(clock)).ok()).toBe(true);
+ await page.reload();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('workshop');
+ await expect(page.locator('#journal-ready-mark')).toHaveAttribute('data-kind','house');
+ await page.locator('#journal').click();
+ await expect(building).toContainText('Pocket Cottage · ready to finish');
+ await page.screenshot({path:info.outputPath('phone-home-build-ready.png')});
+ await page.setViewportSize({width:1440,height:900});
+ await page.screenshot({path:info.outputPath('desktop-home-build-ready.png')});
+ await building.getByRole('button',{name:'Walk to Housing Registry',exact:true}).click();
+ await expect(page.locator('#panel-title')).toHaveText('Housing registry',{timeout:40_000});
+ expect((await state(page)).housing.build.readyAt).toBe(deadline);
+ expect((await state(page)).workshop.bridgeKits).toBe(36);
+ await expect(page.locator('[data-housing-finish]')).toBeFocused();
+ await page.locator('[data-housing-finish]').click();
+ await expect.poll(async()=>(await state(page)).plot?.planId).toBe('pocket-cottage-1');
+ expect((await state(page)).workshop.bridgeKits).toBe(36);
+ expect((await state(page)).workshop.owned).toEqual(paid.workshop.owned);
+ await page.getByRole('button',{name:'Close panel'}).click();
+ await page.locator('#journal').click();
+ await expect(building).toHaveCount(0);
+ expect(errors).toEqual([]);
+});
+
 test('ordinary newcomer can compare prices, use keyboard free exit and cannot spend missing kits on short enlarged layout',async({page})=>{
  await page.setViewportSize({width:844,height:390});await ready(page,'Casey');await registry(page);await page.evaluate(()=>document.documentElement.style.fontSize='200%');const before=await state(page);expect(before.workshop.bridgeKits).toBe(0);await page.locator('[data-housing-plan="garden-studio-2"]').click();await page.locator('[data-housing-review]').focus();await page.keyboard.press('Enter');await expect(page.locator('[data-housing-close]')).toBeFocused();await expect(page.locator('[data-housing-close]')).toBeInViewport();await expect(page.locator('.housing-quote')).toContainText('36 more');await expect(page.locator('[data-housing-confirm]')).toBeDisabled();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:out+'/housing-game-short200-no-kits.png'});await page.locator('[data-housing-close]').click();expect((await state(page)).workshop).toEqual(before.workshop);
 });

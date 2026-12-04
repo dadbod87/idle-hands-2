@@ -1106,34 +1106,46 @@ test('Dungeon first aid persists across reload and guides the resident back to t
  }finally{await context.close();}
 });
 
-test('A worn plate cushions an actual Collector rematch hit on a phone',async({browser},info)=>{
- const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
- const page=await context.newPage();
- const button=(name:string)=>page.getByRole('button',{name,exact:true});
- const errors:string[]=[];
- page.on('pageerror',error=>errors.push(error.message));
- const walk=async(point:Point)=>{
-  const position=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),point);
-  await page.locator('canvas').tap({position});
-  await expect.poll(async()=>(await read(page))?.walking).toBe(false);
- };
- try{
-  await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
-  await button('Barrel').tap();
-  await expect.poll(async()=>(await view(page))?.armor).toBe(2);
-  await expect(page.locator('#depths-controls')).toContainText('Plate 72/72');
-  await button('Ring for rematch').tap();
-  await expect.poll(async()=>(await view(page))?.collectorChallenge?.status).toBe('armed');
-  await walk({x:34.6,y:14});
-  await walk({x:37.5,y:13.6});
-  await expect.poll(async()=>(await view(page))?.enemy?.warning?.kind,{intervals:[35]}).toBe('lunge');
-  const health=(await view(page))!.progress.health;
-  await expect.poll(async()=>(await view(page))?.progress.health,{intervals:[35]}).toBe(health-1);
-  await expect.poll(async()=>(await view(page))?.armorCondition).toEqual({kind:'plate',current:68,ceiling:72});
-  await expect(page.locator('#depths-controls')).toContainText('Plate 68/72');
-  await page.screenshot({path:info.outputPath('phone-plate-collector-contact.png')});
-  expect(errors).toEqual([]);
- }finally{await context.close();}
+test('Plate and jerkin report their actual losses on the same Collector lunge',async({browser},info)=>{
+ test.setTimeout(75_000);
+ for(const trial of [
+  {name:'Barrel',gear:'Plate',armor:2,condition:72,wear:4,damage:1,width:320,height:660,touch:true},
+  {name:'Hazel Brace',gear:'Jerkin',armor:1,condition:36,wear:3,damage:2,width:1440,height:900,touch:false},
+ ]){
+  const context=await browser.newContext({viewport:{width:trial.width,height:trial.height},hasTouch:trial.touch});
+  const page=await context.newPage(),errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  const press=(name:string)=>trial.touch?button(name).tap():button(name).click();
+  const walk=async(point:Point)=>{
+   const position=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),point);
+   const canvas=page.locator('canvas');
+   if(trial.touch)await canvas.tap({position});else await canvas.click({position});
+   await expect.poll(async()=>(await read(page))?.walking).toBe(false);
+  };
+  try{
+   const port=process.env.IH2_HOUSING_REVIEW==='1'?4241:4231;
+   await page.goto('http://127.0.0.1:'+port+'/?town=1&sky-study=1&phase=day&weather=clear');
+   await press(trial.name);
+   const strip=page.locator('#depths-controls'),condition=page.locator('.pump-condition:visible');
+   await expect.poll(async()=>(await view(page))?.armor).toBe(trial.armor);
+   await expect(strip).toContainText(trial.gear+' '+trial.condition+'/'+trial.condition);
+   await press('Ring for rematch');
+   await expect.poll(async()=>(await view(page))?.collectorChallenge?.status).toBe('armed');
+   await walk({x:34.6,y:14});
+   await walk({x:37.5,y:13.6});
+   await expect.poll(async()=>(await view(page))?.enemy?.warning?.kind,{intervals:[35]}).toBe('lunge');
+   const health=(await view(page))!.progress.health;
+   await expect.poll(async()=>(await view(page))?.progress.health,{intervals:[35]}).toBe(health-trial.damage);
+   await expect.poll(async()=>(await view(page))?.armorCondition).toMatchObject({
+    current:trial.condition-trial.wear,ceiling:trial.condition,
+   });
+   await expect(condition).toHaveText(trial.gear+' '+(trial.condition-trial.wear)+'/'+trial.condition);
+   await expect(page.locator('#feedback')).toHaveText('−'+trial.damage+' Health · '+trial.gear+' −'+trial.wear+' Condition');
+   await page.screenshot({path:info.outputPath('collector-contact-'+trial.gear.toLowerCase()+'.png')});
+   expect(errors).toEqual([]);
+  }finally{await context.close();}
+ }
 });
 
 test('Stormglass Ground is a visible, timed pressure defense in the Collector chamber',async({browser},info)=>{

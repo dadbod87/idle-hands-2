@@ -121,6 +121,20 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(painted?.magazine?.reloadAt&&active?.magazine?.rounds===REPEATER_CAPACITY&&
       active.serverInstance===painted.serverInstance&&active.playerId===painted.playerId&&active.room===painted.room)
       message('Repeater loaded.');
+    const hit=active?.impact?.kind;
+    if(active&&painted&&painted.enemy?.phase==='windup'&&phase==='opening'&&
+      (hit==='damage'||hit==='ward')&&painted.encounter===active.encounter&&
+      painted.serverInstance===active.serverInstance&&painted.playerId===active.playerId&&painted.room===active.room){
+      const healthLost=painted.progress.health-active.progress.health;
+      const before=painted.armorCondition,after=active.armorCondition;
+      const wear=before&&after&&before.ceiling===after.ceiling?before.current-after.current:0;
+      if(healthLost>0||wear>0){
+        const details=[];
+        if(healthLost>0)details.push('−'+healthLost+' Health');
+        if(wear>0)details.push(fieldConditionReadout(after,active.armor).item+' −'+wear+' Condition');
+        message(details.join(' · '));
+      }
+    }
     painted=active;paintedPending=working;paintedAllowed=allowed;paintedArea=area;
     const current=active?.progress.health,maxHealth=active?.maxHealth??FIELD_HEALTH;
     say(health,current==null?'Health —':'Health '+current+' / '+maxHealth);

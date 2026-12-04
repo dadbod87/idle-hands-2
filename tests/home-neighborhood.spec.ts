@@ -117,9 +117,21 @@ test('saved home visits search 25 addresses and still use the real street and do
  const saved=(page:Page)=>page.getByRole('region',{name:'Saved homes',exact:true});
  const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
  const records=(page:Page)=>page.locator('[data-registry-records]');
+ async function openRegistry(page:Page,touch=false){
+  // Earlier cases use the same fictional residents and keep their confirmed doorsteps.
+  if((await feet(page)).room.startsWith('home')){
+   await at(page,'home-door',touch);
+   await room(page,'neighborhood');
+  }
+  if((await feet(page)).room==='neighborhood'){
+   await at(page,'neighborhood-exit',touch);
+   await expect.poll(async()=>(await feet(page)).room,{timeout:wait}).toBe('square');
+  }
+  await at(page,'plot',touch);
+ }
  try{
   await ready(visitor,'Visitor');
-  await at(visitor,'plot',true);
+  await openRegistry(visitor,true);
   const first=await town(visitor);
   expect(first.plots).toHaveLength(25);
   await records(visitor).locator('summary').tap();
@@ -194,7 +206,7 @@ test('saved home visits search 25 addresses and still use the real street and do
   await visitor.evaluate(()=>document.documentElement.style.fontSize='100%');
 
   await ready(neighbor,'Avery · test neighbor');
-  await at(neighbor,'plot');
+  await openRegistry(neighbor);
   await expect(saved(neighbor)).toBeHidden();
   await records(neighbor).locator('summary').focus();
   await neighbor.keyboard.press('Enter');

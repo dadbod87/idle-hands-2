@@ -1,3 +1,4 @@
+import {PAPER_DUCK_ART,type PaperDuck} from '../game/paper-duck.ts';
 import type {BirdAnchor} from './ResidentialLife.ts';
 import {YARD_BIRD_ART,YARD_BIRD_TEXTURE} from '../art/yard-bird.ts';
 import {ALDER_RACK,BIRD_BOX} from '../game/alder-joinery.ts';
@@ -158,6 +159,27 @@ export class WorldScene extends Phaser.Scene {
     this.windowsillShelf?.setVisible(!!plant);
   }
   private homeKeepsake: HomeKeepsake|null=null;
+  private duckPlotId:string|undefined;
+  private paperDuck:PaperDuck['active'];
+  private paperDuckView?:Phaser.GameObjects.Image;
+  setPaperDuck(plotId?:string,duck?:PaperDuck['active']){
+    this.duckPlotId=plotId;
+    this.paperDuck=duck;
+    this.paintPaperDuck();
+  }
+  private paintPaperDuck(){
+    const art=this.paperDuckView;
+    if(!art)return;
+    const visible=!!this.paperDuck&&this.loadedHomePlotId===this.duckPlotId&&this.skyNow()<this.paperDuck.until;
+    if(art.visible===visible)return;
+    art.setVisible(visible);
+    if(visible&&!this.reducedMotion.matches&&!document.hidden){
+      this.tweens.killTweensOf(art);
+      art.setAlpha(.3);
+      this.tweens.add({targets:art,alpha:1,duration:340,ease:'Quad.easeOut'});
+    }else art.setAlpha(1);
+  }
+
   private workroomKeepsake: HomeKeepsake|null=null;
   private requestedHomeArt=new Set<string>();
   private failedHomeArt=new Set<string>();
@@ -1319,6 +1341,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.loadingInteriorKey=isHome?this.interiorKey():'';
     if(isHome){
+      loadRoomArt('home-paper-duck',PAPER_DUCK_ART);
       this.load.on('loaderror',this.recordHomeAssetFailure);
       this.events.once('shutdown',()=>{
         this.load.off('loaderror',this.recordHomeAssetFailure);
@@ -1429,7 +1452,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     this.headwearLayer=undefined;
-    this.keepsakeFrames={};
+    this.keepsakeFrames={};this.paperDuckView=undefined;
     this.windowsillView=undefined;
     this.windowsillShelf=undefined;
     this.glasshouseView=undefined;
@@ -1889,6 +1912,9 @@ export class WorldScene extends Phaser.Scene {
         guestbook.lineStyle(1,0x916b56).lineBetween(0,-28,0,-18);
         label(x+.5,y+.78,HOME_GUESTBOOK_STOP.name).setFontSize(11).setPadding(5,2,5,2).setDepth(py+1);
       }
+      this.paperDuckView=this.add.image(5.28*TILE,13.58*TILE,'home-paper-duck')
+        .setDepth(13.58*TILE).setOrigin(.5,1).setDisplaySize(43,32).setVisible(false);
+      this.paintPaperDuck();
       this.createKeepsakeFrame('entry');
       if(this.room==='home-expanded')this.createKeepsakeFrame('workroom');
       const sill=WINDOWSILL_ART;
@@ -2145,6 +2171,7 @@ export class WorldScene extends Phaser.Scene {
     valleyGraft:this.graftTree?.visible?this.graftTree.texture.key:null,
     valleyCanopy:!!this.valleyCanopy?.visible,
     marketBunting:!!this.marketBunting?.visible,
+    paperDuck:!!this.paperDuckView?.visible,
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
     depthsChestLabels:this.depthsArt?.chestLabels()??[],
@@ -2207,6 +2234,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.ambientEnabled)this.ambientMs+=cosmeticStep(delta);
     this.paintOrchardKeeper();
     const minute=this.sky?.minuteOfDay()??720;
+    this.paintPaperDuck();
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood',
       this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140);
     this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView);

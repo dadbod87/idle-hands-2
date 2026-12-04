@@ -162,3 +162,13 @@
 .housing-yard-row .destination{min-height:44px;white-space:normal}
 .housing-yard-move{padding:.65rem;border:1px solid #879375;border-radius:6px;background:#e8ead7}
 .housing-yard-move p{margin:0 0 .6rem;font-weight:bold}
+
+#panel-body .home-paper-duck{
+ display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 10px;
+ border:1px solid #a38e66;border-radius:5px;background:#eee8d1;padding:9px;overflow-wrap:anywhere;
+}
+#panel-body .home-paper-duck img{grid-row:span 2;object-fit:contain;width:60px;height:45px}
+#panel-body .home-paper-duck :is(h4,p){margin:0}
+#panel-body .home-paper-duck button,
+#panel-body .home-paper-duck p:last-child{grid-column:1/-1}
+#panel-body .home-paper-duck button{min-height:44px}

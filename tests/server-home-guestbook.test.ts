@@ -1,10 +1,11 @@
+import {PAPER_DUCK_COOLDOWN,PAPER_DUCK_MS} from '../src/game/paper-duck.ts';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {realpathSync} from 'node:fs';
 import {test} from 'node:test';
 import {database,migrate} from '../server/db.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
-import {HOME_NOTE_LIMIT,type HomeGuestbookAction} from '../src/game/home-guestbook.ts';
+import {HOME_GUESTBOOK_STOP,HOME_NOTE_LIMIT,type HomeGuestbookAction} from '../src/game/home-guestbook.ts';
 
 const target=process.env.IH2_TEST_DATABASE_URL;
 const temporary=process.env.IH2_GLASSHOUSE_TEMP_DATA;
@@ -113,4 +114,73 @@ test('Guestbook consent, scope, bounded notes and receipts stay with the visited
   assert.ok((await command(host,first,{kind:'remove',guestId:newest[0]!.guestId})).ok);
   assert.equal((await book(host))?.notes.length,HOME_NOTE_LIMIT-1);
  }finally{await pool.end();}
+});
+
+test('Invited paper ducks stay within a home, expire and cannot be spammed',{skip:!target,timeout:15000},async()=>{
+ const pool=database(target),suffix=randomUUID().slice(0,8);
+ const owner='duck-'+suffix+'-owner',guest='duck-'+suffix+'-guest',second='duck-'+suffix+'-second';
+ const originalTime=Date.UTC(2026,11,4,20);
+ let now=originalTime;
+ const store=new TownStore(pool,{now:()=>now});
+ let plotId:string|undefined;
+ const request=async(player:string,position:TownPosition,action:HomeGuestbookAction,id:string=randomUUID())=>{
+  const expectedRevision=(await store.snapshot(player)).workshop.revision;
+  return store.execute(player,{id,expectedRevision,kind:'home-guestbook',plotId,expectedPlayerId:player,action},position);
+ };
+ try{
+  if(temporary&&new URL(target!).port==='56371'){
+   const {rows:[row]}=await pool.query("select current_setting('data_directory') as directory, current_database() as name");
+   assert.equal(row.name,'ih2_test');
+   assert.equal(realpathSync(row.directory),realpathSync(temporary));
+  }
+  await migrate(pool);
+  const owned=await store.ensurePlayer(owner,'Duck host');
+  await store.ensurePlayer(guest,'Duck guest');
+  await store.ensurePlayer(second,'Other guest');
+  plotId=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2) returning id::text',
+   [owner,owned.workshop.placements])).rows[0].id as string;
+  const at:TownPosition={room:'home',homePlotId:plotId,position:HOME_GUESTBOOK_STOP.point};
+  const far:TownPosition={room:'home',homePlotId:plotId,position:{x:9,y:11}};
+  const street:TownPosition={room:'square',position:{x:25,y:25}};
+  const leave={kind:'leave-duck'} as const;
+  const enable={kind:'ducks-open',enabled:true} as const;
+  for(const resident of [owner,guest,second])await store.savePosition(resident,at);
+  assert.equal((await request(guest,at,leave)).ok,false);
+  assert.equal((await request(guest,at,enable)).ok,false);
+  assert.ok((await request(owner,at,{kind:'set-open',open:true})).ok);
+  assert.equal((await request(guest,at,leave)).ok,false);
+  assert.ok((await request(owner,at,enable)).ok);
+  assert.match((await request(guest,far,leave)).message,/physical guestbook/);
+  assert.equal((await request(owner,at,leave)).ok,false);
+  const concurrent=await Promise.all([request(guest,at,leave),request(second,at,leave)]);
+  assert.equal(concurrent.filter(reply=>reply.ok).length,1);
+  const view=(await store.snapshot(owner)).homeGuestbook?.duck;
+  assert.equal(view?.readyAt,originalTime+PAPER_DUCK_COOLDOWN);
+  assert.equal(view?.active?.until,originalTime+PAPER_DUCK_MS);
+  assert.ok(view?.active?.name==='Duck guest'||view?.active?.name==='Other guest');
+  assert.equal((await store.snapshot(owner)).homeGuestbook?.notes.length,0);
+  assert.deepEqual((await store.snapshot(owner)).workshop.inventory,owned.workshop.inventory);
+  await store.savePosition(second,street);
+  assert.equal((await store.snapshot(second)).homeGuestbook,undefined);
+  assert.equal((await request(guest,at,{kind:'remove-duck'})).ok,false);
+
+  now=originalTime+PAPER_DUCK_MS;
+  assert.equal((await store.snapshot(owner)).homeGuestbook?.duck?.active,undefined);
+  assert.equal((await request(guest,at,leave)).ok,false);
+  now=originalTime+PAPER_DUCK_COOLDOWN;
+  assert.ok((await request(guest,at,leave)).ok);
+  assert.ok((await request(owner,at,{kind:'remove-duck'})).ok);
+  assert.equal((await store.snapshot(guest)).homeGuestbook?.duck?.active,undefined);
+  assert.equal((await request(guest,at,leave)).ok,false);
+  now+=PAPER_DUCK_COOLDOWN;
+  assert.ok((await request(guest,at,leave)).ok);
+  assert.ok((await request(owner,at,{kind:'set-open',open:false})).ok);
+  assert.equal((await store.snapshot(guest)).homeGuestbook?.duck,undefined);
+  assert.ok((await request(owner,at,{kind:'set-open',open:true})).ok);
+  assert.equal((await store.snapshot(guest)).homeGuestbook?.duck?.active,undefined);
+ }finally{
+  if(plotId)await pool.query('delete from ih2.plots where id=$1',[plotId]);
+  await pool.query('delete from ih2.players where id=any($1)',[[owner,guest,second]]);
+  await pool.end();
+ }
 });

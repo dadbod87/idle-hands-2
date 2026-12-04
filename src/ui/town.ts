@@ -1,3 +1,4 @@
+import {PAPER_DUCK_ART,PAPER_DUCK_MINUTES} from '../game/paper-duck.ts';
 import {ownsMakersRibbon} from '../game/market-shelter.ts';
 import {ownsBriarPrint} from '../game/briar-print.ts';
 import {HOME_NOTE_IDS,HOME_NOTE_LABELS,HOME_NOTE_LIMIT,HOME_NOTE_STAMPS,type HomeGuestbookAction} from '../game/home-guestbook.ts';
@@ -23,7 +24,7 @@ export {TownClient} from './town-client.ts';
 export type {TownPosition,TownPlot,TownLesson,TownSnapshot,TownCommand,TownHooks} from './town-client.ts';
 import {itemOrigin,originLabel} from './item-origin.ts';
 import './town.css';
-type TownHost={open:(title:string)=>void;body:HTMLElement;feedback:(message:string)=>void;changed?:()=>void;enterHome?:(plotId:string)=>Promise<void>;enterNeighborhood?:(districtId:string)=>Promise<void>;enterTrail?:()=>void;showEquipment?:()=>void;room?:()=>Room;go?:(room:Room,stop:string)=>void};
+type TownHost={atGuestbook?:()=>boolean;walkGuestbook?:()=>void;open:(title:string)=>void;body:HTMLElement;feedback:(message:string)=>void;changed?:()=>void;enterHome?:(plotId:string)=>Promise<void>;enterNeighborhood?:(districtId:string)=>Promise<void>;enterTrail?:()=>void;showEquipment?:()=>void;room?:()=>Room;go?:(room:Room,stop:string)=>void};
 type HomeChoices={prop:string;slot:string;details:boolean;keepsakeOpen:boolean;keepsakeSlot?:HomeDisplaySlot};
 
 export class TownUI {
@@ -431,6 +432,38 @@ export class TownUI {
    page.append(notes);
    if(!book.notes.length)page.append(this.p('No notes yet.'));
    if(book.notes.length===HOME_NOTE_LIMIT)page.append(this.p('Showing the latest '+HOME_NOTE_LIMIT+' notes.'));
+  }
+  if(book.open&&(owner||book.duck)){
+   const ducks=document.createElement('section');
+   ducks.className='home-paper-duck';
+   const art=document.createElement('img');
+   art.src=PAPER_DUCK_ART;art.alt='';art.width=60;art.height=45;
+   const label=document.createElement('h4');
+   label.textContent='Paper duck visits';
+   const now=this.client.serverNow(),active=book.duck?.active;
+   const currentDuck=active&&active.until>now?active:undefined;
+   ducks.append(art,label,this.p(currentDuck?'On duty from '+currentDuck.name+'.':
+    'A guest can leave a paper duck beside the book for '+PAPER_DUCK_MINUTES+' minutes.'));
+   if(owner){
+    const invitation=this.button(book.duck?'Turn off duck visits':'Allow paper ducks',()=>save({kind:'ducks-open',enabled:!book.duck}));
+    invitation.dataset.townFocus='duck-visits';
+    ducks.append(invitation);
+    if(currentDuck){
+     const remove=this.button('Clear the paper duck',()=>save({kind:'remove-duck'}));
+     remove.dataset.townFocus='clear-duck';
+     ducks.append(remove);
+    }
+   }else if(book.duck){
+    if(book.duck.readyAt>now)ducks.append(this.p('The next duck shift is available later.'));
+    else if(this.host.atGuestbook?.()){
+     const leave=this.button('Leave a paper duck',()=>save({kind:'leave-duck'}));
+     leave.dataset.townFocus='leave-duck';
+     ducks.append(leave);
+    }else if(this.host.walkGuestbook){
+     ducks.append(this.button('Walk to the guestbook',this.host.walkGuestbook));
+    }
+   }
+   page.append(ducks);
   }
   const back=this.button('Back to house',()=>this.showPlots(plotId));
   back.dataset.townFocus='guestbook-back';

@@ -8,7 +8,7 @@ import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
 import {BRIAR_HOLLOW} from '../src/game/briar-hollow-room.ts';
 import {MOSSWALK_BOOTS,townMosswalkBoots} from '../src/game/mosswalk-boots.ts';
 import {dialLedger,dialProgress,type CollectorDialSummary} from '../src/game/collector-dial.ts';
-import {homeGuestbookActionSchema,homeGuestbookSchema,type HomeGuestbook} from '../src/game/home-guestbook.ts';
+import {HOME_GUESTBOOK_STOP,homeGuestbookActionSchema,homeGuestbookSchema,type HomeGuestbook} from '../src/game/home-guestbook.ts';
 import {updateHomeGuestbook} from './home-guestbook.ts';
 import {supplyFavorCommandSchema} from '../src/game/supply-favors.ts';
 import {applySupplyFavor,lockFavor,readFavorSender,readSupplyFavors} from './supply-favors.ts';
@@ -421,6 +421,10 @@ export class TownStore {
         if(!request.success)reject('Choose a preset guestbook note.');
         else if(request.data.expectedPlayerId!==id)reject('The active resident changed.');
         else if(!contextPlot||position.homePlotId!==request.data.plotId)reject('Enter that home before using its guestbook.');
+        else if(request.data.action.kind==='leave-duck'&&
+          (Math.hypot(position.position.x-HOME_GUESTBOOK_STOP.point.x,position.position.y-HOME_GUESTBOOK_STOP.point.y)>1.4||
+            !clearSegment(position.room,position.position,HOME_GUESTBOOK_STOP.point,worlds[position.room])))
+          reject('Walk to the physical guestbook before leaving a paper duck.');
         else{
           const decision=await updateHomeGuestbook(client,request.data.plotId,id,request.data.action,now);
           if(!decision.ok)reject(decision.message);

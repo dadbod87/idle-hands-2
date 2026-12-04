@@ -1,3 +1,4 @@
+import {PAPER_DUCK_COOLDOWN,PAPER_DUCK_MS} from '../src/game/paper-duck.ts';
 import {MARKET_EXHIBIT_LIMIT} from '../src/game/market-exhibition.ts';
 import {MAKERS_RIBBON_AWARD} from '../src/game/market-shelter.ts';
 import {BRIAR_PRINT_AWARD} from '../src/game/briar-print.ts';
@@ -169,7 +170,14 @@ const query = `select /* coherent-town-snapshot */
        select jsonb_agg(stamp.note||jsonb_build_object('name',u.name) order by stamp.ordinal)
        from jsonb_array_elements(g.guestbook_notes) with ordinality as stamp(note,ordinal)
        join ih2.players u on u.id=stamp.note->>'guestId'
-     ),'[]'::jsonb) else '[]'::jsonb end)
+     ),'[]'::jsonb) else '[]'::jsonb end) ||
+     case when g.guestbook_ducks and (g.guestbook_open or g.owner_id=resident.id) then
+       jsonb_build_object('duck',jsonb_build_object('readyAt',coalesce(g.guestbook_duck_at+${PAPER_DUCK_COOLDOWN},0)) ||
+        case when g.guestbook_duck_name is not null and g.guestbook_duck_at+${PAPER_DUCK_MS}>$2 then
+         jsonb_build_object('active',jsonb_build_object('name',g.guestbook_duck_name,
+          'until',g.guestbook_duck_at+${PAPER_DUCK_MS}))
+        else '{}'::jsonb end)
+      else '{}'::jsonb end
    from ih2.plots g where g.id=case when resident.position->>'homePlotId' ~ '^[1-9][0-9]{0,17}$'
      then (resident.position->>'homePlotId')::bigint end
  ) end as home_guestbook,

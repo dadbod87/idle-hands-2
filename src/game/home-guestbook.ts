@@ -1,3 +1,4 @@
+import {paperDuckSchema} from './paper-duck.ts';
 import {z} from 'zod';
 import type {Stop} from './world.ts';
 
@@ -30,6 +31,7 @@ const entries=z.array(z.object(entry).strict()).max(HOME_NOTE_LIMIT)
 export const homeGuestbookNotesSchema=entries;
 export const homeGuestbookSchema=z.object({
   plotId,open:z.boolean(),mine:z.boolean(),
+  duck:paperDuckSchema.optional(),
   notes:z.array(z.object({...entry,name:z.string().min(1).max(64)}).strict()).max(HOME_NOTE_LIMIT)
     .refine(notes=>new Set(notes.map(note=>note.guestId)).size===notes.length),
 }).strict();
@@ -39,5 +41,8 @@ export const homeGuestbookActionSchema=z.discriminatedUnion('kind',[
   z.object({kind:z.literal('set-open'),open:z.boolean()}).strict(),
   z.object({kind:z.literal('sign'),stamp:z.enum(HOME_NOTE_IDS)}).strict(),
   z.object({kind:z.literal('remove'),guestId}).strict(),
+  z.object({kind:z.literal('ducks-open'),enabled:z.boolean()}).strict(),
+  z.object({kind:z.literal('leave-duck')}).strict(),
+  z.object({kind:z.literal('remove-duck')}).strict(),
 ]);
 export type HomeGuestbookAction=z.infer<typeof homeGuestbookActionSchema>;

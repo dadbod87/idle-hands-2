@@ -1130,6 +1130,13 @@ test('Plate and jerkin report their actual losses on the same Collector lunge',a
    const strip=page.locator('#depths-controls'),condition=page.locator('.pump-condition:visible');
    await expect.poll(async()=>(await view(page))?.armor).toBe(trial.armor);
    await expect(strip).toContainText(trial.gear+' '+trial.condition+'/'+trial.condition);
+   await press('Bag');
+   if(trial.touch)await bagPocket(page,'equipment').tap();else await bagPocket(page,'equipment').click();
+   await inspectBagItem(page,trial.touch?'Sluicekeeper’s Plate':'Hedgehide Jerkin',trial.touch);
+   const card=page.locator('[data-pump-bag='+(trial.touch?'plate':'jerkin')+']');
+   await expect(card).toContainText(trial.touch?'Forge refit below 54 Condition':'Sewing table mend below 27 Condition');
+   await expect(card.getByRole('button',{name:'Open exit routes',exact:true})).toBeHidden();
+   await press('Close panel');
    await press('Ring for rematch');
    await expect.poll(async()=>(await view(page))?.collectorChallenge?.status).toBe('armed');
    await walk({x:34.6,y:14});
@@ -1143,12 +1150,6 @@ test('Plate and jerkin report their actual losses on the same Collector lunge',a
    await expect(condition).toHaveText(trial.gear+' '+(trial.condition-trial.wear)+'/'+trial.condition);
    await expect(page.locator('#feedback')).toHaveText('−'+trial.damage+' Health · '+trial.gear+' −'+trial.wear+' Condition');
    await page.screenshot({path:info.outputPath('collector-contact-'+trial.gear.toLowerCase()+'.png')});
-   await press('Bag');
-   if(trial.touch)await bagPocket(page,'equipment').tap();else await bagPocket(page,'equipment').click();
-   await inspectBagItem(page,trial.touch?'Sluicekeeper’s Plate':'Hedgehide Jerkin',trial.touch);
-   const card=page.locator('[data-pump-bag='+(trial.touch?'plate':'jerkin')+']');
-   await expect(card).toContainText(trial.touch?'Forge refit below 54 Condition':'Sewing table mend below 27 Condition');
-   await expect(card.getByRole('button',{name:'Open exit routes',exact:true})).toBeHidden();
    expect(errors).toEqual([]);
   }finally{await context.close();}
  }

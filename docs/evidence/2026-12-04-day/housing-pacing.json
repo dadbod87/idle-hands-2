@@ -1,0 +1,55 @@
+{
+  "source": "6827531c44202febef3232b3e47e66126d3436c7",
+  "model": "Pure current workshop and housing commands at simulated visit times. Earlier bridge met by town, no ordinary kit contribution, no other purchases, one address remains free. Pond variant assumes three valid observations on the visit of its chime order. It models stock, fixed deadlines and explicit collection but no walking, on-site constraints, shared competition or real player behavior.",
+  "hourConvention": "Elapsed real-game hours since the first gathered resources. Visits target the interval plus one minute each to avoid timing-edge misses.",
+  "cases": [
+    {
+      "name": "Two brief returns a day, house first",
+      "intervalHours": 12,
+      "visits": 37,
+      "firstKitAt": 12.0181,
+      "homePaidAt": 144.2014,
+      "homeReadyAt": 150.20138888888889,
+      "homeOpenedAt": 156.2181,
+      "expandedAt": 444.6181,
+      "chimeAt": null,
+      "kitOrders": 37
+    },
+    {
+      "name": "One brief return a day, house first",
+      "intervalHours": 24,
+      "visits": 37,
+      "firstKitAt": 24.0181,
+      "homePaidAt": 288.2014,
+      "homeReadyAt": 294.2013888888889,
+      "homeOpenedAt": 312.2181,
+      "expandedAt": 888.6181,
+      "chimeAt": null,
+      "kitOrders": 37
+    },
+    {
+      "name": "Two brief returns a day, make a chime once",
+      "intervalHours": 12,
+      "visits": 38,
+      "firstKitAt": 12.0181,
+      "homePaidAt": 156.2181,
+      "homeReadyAt": 162.21805555555557,
+      "homeOpenedAt": 168.2347,
+      "expandedAt": 456.6347,
+      "chimeAt": 36.0514,
+      "kitOrders": 37
+    },
+    {
+      "name": "Two returns with a two-day absence",
+      "intervalHours": 12,
+      "visits": 37,
+      "firstKitAt": 12.0181,
+      "homePaidAt": 192.2014,
+      "homeReadyAt": 198.20138888888889,
+      "homeOpenedAt": 204.2181,
+      "expandedAt": 492.6181,
+      "chimeAt": null,
+      "kitOrders": 37
+    }
+  ]
+}

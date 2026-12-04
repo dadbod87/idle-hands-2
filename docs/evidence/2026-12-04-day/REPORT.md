@@ -134,3 +134,22 @@ All four PNGs show fictional fixture play in emulated viewports. They show a loc
 Each of four interleaved trials ran about 40 seconds on the same Mac. The test started 20 authenticated loopback SSE clients with 10 at the lower landing, six in the cleared upper room, and four at the workshop bench. It processed 48 confirmed commands, eight same-receipt replays and six stream reconnections per trial. The four makers crafted and collected their first planters with the actual five-second timer and moved each pre-owned stool through ten waves. Fictional positions, the six previous clears and starting materials were seeded. All runs ended with the expected same stock and ownership and zero open streams.
 
 Early source `176f1199` had 7,990–7,999 lower work ticks and 4,794–4,800 upper work ticks. Source `bb2dc993` had 441–442 lower and 240–242 upper. Lower view counts stayed comparable (441–449) and upper view counts were 240 in all trials. Node CPU time was roughly 717–830 ms in the old pair and 522–636 ms in the new pair. It includes the local client driver and excludes PostgreSQL. Command response p95 varied from 25.9–51.5 ms to 50.9–81.1 ms. The shorter matched transaction test had shown a decrease, so this comparison does not establish a command-latency improvement. Full local browser checks shared the host during these trials. [Raw paired measurements](mixed-town-results.json)
+
+### A handover and a return to the pond
+
+- Exact `89f4916c` passed the actual paid housing return in Chrome and WebKit and the same scenario with reduced motion in WebKit. The first entry after the confirmed finish shows a brass key and a short confirmation. Entering again or reloading skips the handover. Its reduced-motion pose is static with the same timing. Terra 6.1 checked the key, the player and the phone controls in actual browser images. The fictional builder starts with 48 kits and the isolated test clock advances to the original deadline. [First entry on a 320px phone](phone-first-home-key.png)
+- Exact `b86500ec` passed the Chrome and WebKit bench outings at phone width. A fictional local save with one observation led back to Water lookout. The player walked and chose the clue answer separately. The browser's saved plan and its deadline stayed byte-identical. The same run covered ripe radishes, Riverwalk, the orchard and Woodland work. [Returned to Pond Watch](phone-pond-return.png)
+- The first complete native test of `6827531c` caught historical artwork checks when the new drawing took the original ground asset's path. The corrected review source `b86500ec` restores the original generator, ground and catalog bytes, leaves earlier evidence intact and loads `connected-streets.svg` only in the neighborhood. All 13 focused historical and reproducibility checks passed. The existing canvas geometry and the four designs stay the same.
+
+### When the first home fits
+
+A pure command model replayed gathering, bridge-kit orders, collection and construction at regular visit times. It assumes the town already met the bridge requirement, materials are available, and the player can pick a free plot. The model includes explicit collection but skips travel and the time spent earning other prerequisites. This estimates the housing schedule under those assumptions.
+
+| Visits | Starter home open | Expanded home |
+| --- | ---: | ---: |
+| Around twice a day | 6.5 days | 18.5 days |
+| Around once a day | 13 days | 37 days |
+| Around twice a day with one chime in the queue | 7 days | 19 days |
+| Around twice a day with a two-day absence | 8.5 days | 20.5 days |
+
+A chime takes an hour at the same bench. In this schedule it moves the house back by one visit. The absent player still collects the finished kit on return. Preserve that clear choice. Pond observations, radish tending, the Riverwalk survey and field trade orders give players something to finish without taking the bench slot. Check how often real players use those routes before adjusting timers. [Model inputs and outputs](housing-pacing.json)

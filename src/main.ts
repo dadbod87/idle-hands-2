@@ -1,4 +1,4 @@
-import {ALDER_RACK} from './game/alder-joinery.ts';
+import {ALDER_RACK,readyAlderTitle} from './game/alder-joinery.ts';
 import {makeAlderCard,showAlderJoinery,showBirdBoxPlacement} from './ui/alder-joinery.ts';
 import {ANNEX_ACTIONS,ANNEX_STOPS,DRAINAGE_PERMIT,emptyAnnex,type AnnexAction} from './game/survey-annex.ts';
 import {showSurveyAnnex,surveyAnnexJournal} from './ui/survey-annex.ts';
@@ -173,16 +173,19 @@ function paintJournalReady(ready=ordinaryJournalReady){
  const favorWaiting=!!town&&!!town.snapshot?.supplyFavors&&
   Number.isSafeInteger(town.snapshot.incomingFavorUntil)&&(town.snapshot.incomingFavorUntil??0)>town.serverNow();
  const marketReady=!!town?.snapshot&&makerJournalReady;
+ const alderTitle=town?readyAlderTitle(town.snapshot?.alderJoinery,town.serverNow()):null;
  const kind=lost?(satchelExpired(field.state,town?.serverNow()??Date.now())?'replacement':'satchel'):
-  workReady?'work':printReady?'briar':marketReady?'market':favorWaiting?'favor':'';
+  workReady?'work':printReady?'briar':marketReady?'market':alderTitle?'alder':favorWaiting?'favor':'';
  const description=kind==='satchel'?'Lost property has your field satchel. Check its timer in the Journal.':
   kind==='replacement'?'Find a replacement satchel in the Journal.':
   kind==='briar'?'Woodland print ready to collect. Open the Journal.':
   kind==='market'?'Makers’ ribbon ready to collect. Open the Journal.':
+  kind==='alder'?alderTitle+'. Open the Journal.':
   kind==='favor'?'A supply favor is waiting at the café. Open the Journal.':'Work is ready to check in the Journal.';
  const accessible=description+(lost&&workReady?' Work is also ready.':'')+
   (printReady&&kind!=='briar'?' Woodland print is also ready.':'')+
   (marketReady&&kind!=='market'?' Makers’ ribbon is also ready.':'')+
+  (alderTitle&&kind!=='alder'?' '+alderTitle+'.':'')+
   (favorWaiting&&kind!=='favor'?' A supply favor is waiting at the café.':'');
  if(journalReadyDescription.textContent!==accessible)journalReadyDescription.textContent=accessible;
  if((journalReadyMark.dataset.kind??'')===kind)return;
@@ -1221,7 +1224,10 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   });
   if(annex)body.append(annex);
   const alder=makeAlderCard(town,walkToAlderRack,arrangeAlderBirdBox);
-  if(alder)body.append(alder);
+  if(alder){
+   if(readyAlderTitle(town.snapshot?.alderJoinery,town.serverNow()))body.insertBefore(alder,body.querySelector('[data-journal-guidance]'));
+   else body.append(alder);
+  }
  }
  pumpworks.journal(body,()=>{
   const state=pumpworks.current();

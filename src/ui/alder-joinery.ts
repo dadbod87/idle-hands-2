@@ -1,4 +1,4 @@
-import {ALDER_RACK,BIRD_BOX,BIRD_BOX_SUPPLIES,alderDryAt,alderOffcuts,birdBoxReadyAt,emptyAlder,type AlderAction} from '../game/alder-joinery.ts';
+import {ALDER_RACK,BIRD_BOX,BIRD_BOX_SUPPLIES,alderDryAt,alderOffcuts,birdBoxReadyAt,emptyAlder,readyAlderTitle,type AlderAction} from '../game/alder-joinery.ts';
 import {mossbankFromAwards} from '../game/mossbank.ts';
 import type {TownClient} from './town-client.ts';
 
@@ -35,7 +35,7 @@ export function makeAlderCard(town:TownClient,walk:()=>void,display?:()=>void){
  const icon=document.createElement('img');
  icon.src=built?BIRD_BOX.art:offcutArt;icon.width=54;icon.height=54;icon.alt='';
  const heading=document.createElement('h3');
- heading.textContent=built?BIRD_BOX.name:state.started!==null?'Alder bird box order':'Alder offcuts ×'+count;
+ heading.textContent=readyAlderTitle(state,town.serverNow())??(built?BIRD_BOX.name:state.started!==null?'Alder bird box order':'Alder offcuts ×'+count);
  const now=town.serverNow();
  const ready=birdBoxReadyAt(state),dry=alderDryAt(state);
  const message=built?BIRD_BOX.story:ready!==null?(ready<=now?'Ready to collect.':'Ready in '+duration(ready-now)+'.'):

@@ -30,6 +30,15 @@ export const alderOffcuts=(state:AlderJoinery)=>state.started===null?Number(stat
 export const alderDryAt=(state:AlderJoinery)=>state.first!==null&&state.second===null?state.first+ALDER_DRY_MS:null;
 export const birdBoxReadyAt=(state:AlderJoinery)=>state.started===null?null:state.started+BIRD_BOX_MS;
 
+export function alderReturnDeadline(state:AlderJoinery|undefined){
+ if(!state||state.collected!==null)return null;
+ return birdBoxReadyAt(state)??alderDryAt(state);
+}
+export function readyAlderTitle(state:AlderJoinery|undefined,now:number){
+ const due=alderReturnDeadline(state);
+ return due===null||due>now?null:state?.started==null?'An alder offcut is dry':'Your alder bird box is ready';
+}
+
 type Change={next:AlderJoinery;supplies:number;message:string}|{message:string};
 export function workAlder(before:AlderJoinery,action:AlderAction,now:number,supplies:number):Change{
  if(!timestamp.safeParse(now).success||now<Math.max(before.first??0,before.second??0,before.started??0,before.collected??0))

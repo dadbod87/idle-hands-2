@@ -1811,7 +1811,7 @@ async function waveHere(){
 function showPlaces(focusDestination?:string){
   openPanel(isLowerRoom(session.room)?'Route card':'Places to go');
   const lowerProgress=town?.depthsView?.room===session.room?town.depthsView.progress:undefined;
-  refreshPlaces=renderPlaces(body,{room:session.room,position:session.position,lowerProgress,focusDestination,wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:{homePlotId,districtId}});
+  refreshPlaces=renderPlaces(body,{room:session.room,position:session.position,lowerProgress,focusDestination,favoriteOwner:townMode?town?.snapshot?.playerId:'local',wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:{homePlotId,districtId}});
 }
 document.querySelector('#places')!.addEventListener('click',()=>showPlaces());
 function showPeerOutfit(id:string){

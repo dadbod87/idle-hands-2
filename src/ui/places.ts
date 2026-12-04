@@ -1,3 +1,4 @@
+import {favoritePlaces} from './places-favorites.ts';
 import {nearbyOutfitList,type OutfitScope} from './nearby-outfits.ts';
 import {placesView} from '../game/places-view.ts';
 import type {WorkshopState} from '../game/live-workshop.ts';
@@ -14,6 +15,7 @@ export function renderPlaces(body: HTMLElement, options: {
  now: number; wave?:()=>Promise<void>; peers?:readonly MapResident[]|null; neighborhood?: {districtId: string; ownerPlotId?: string}; walk: (stop: Stop) => void; inspectOutfit?:(id:string)=>void; outfitScope?:OutfitScope;
  lowerProgress?:LowerProgress;
  focusDestination?:string;
+ favoriteOwner?:string;
 }):PlacesRefresh {
  if(isLowerRoom(options.room)){
   const chart=lowerPumpworksMap(options.room,options.position,options.stops,options.lowerProgress??null,options.walk);
@@ -43,6 +45,9 @@ export function renderPlaces(body: HTMLElement, options: {
  };
 
  const browse = document.createElement('div');
+ const favorites=options.room==='square'&&options.favoriteOwner
+  ?favoritePlaces(options.stops,options.favoriteOwner,options.walk):undefined;
+ if(favorites)browse.append(favorites.shortcuts);
  const regional=regionalRoom?regionalMap(regionalRoom,options.position,options.stops,options.walk,options.peers,options.wave):undefined;
  if(regional)browse.append(regional.element);
  const outfits=options.inspectOutfit?nearbyOutfitList(options.room,options.position,options.outfitScope??{},options.inspectOutfit):undefined;
@@ -73,6 +78,7 @@ export function renderPlaces(body: HTMLElement, options: {
   appendStops(detail, group.stops);
   browse.append(detail);
  }
+ if(favorites)browse.append(favorites.editor);
  body.append(browse);
 
  if (!view.groups.length) return updateResidents;

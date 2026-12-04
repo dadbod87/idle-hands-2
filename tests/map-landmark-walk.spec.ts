@@ -149,6 +149,58 @@ test('map destination highlights the landmark and waits for deliberate travel', 
  }
 });
 
+test('favorite places stay personal and take the ordinary walk from Places',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ try{
+  const page=await context.newPage();
+  const requests:string[]=[];
+  page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))requests.push(r.url());});
+  await page.addInitScript(()=>{
+   if(!sessionStorage.getItem('favorite-start')){
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:69,y:19}}));
+    // A stored favorite for a different shared resident must never appear in browser practice.
+    localStorage.setItem('ih2:square-favorites:v1:aster',JSON.stringify(['commons-pond']));
+    sessionStorage.setItem('favorite-start','1');
+   }
+  });
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  await button('Places').tap();
+  const favorites=page.getByRole('region',{name:'Favorite places',exact:true});
+  await expect(favorites).toHaveCount(0);
+  await page.getByText('Manage favorite places',{exact:true}).tap();
+  const choose=page.getByLabel('Place to save');
+  for(const id of ['commons-riverwalk','workshop','commons-orchard']){
+   await choose.selectOption(id);
+   await button('Save favorite').tap();
+  }
+  await expect(favorites).toBeVisible();
+  await expect(choose).toBeDisabled();
+  await expect(favorites.getByRole('button',{name:'Walk to Riverwalk',exact:true})).toBeVisible();
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  await button('Places').tap();
+  await expect(favorites.getByRole('button',{name:'Walk to Riverwalk',exact:true})).toBeVisible();
+  await favorites.getByRole('button',{name:'Remove Orchard walk from favorites',exact:true}).tap();
+  await expect(favorites.getByRole('button',{name:'Walk to Orchard walk',exact:true})).toHaveCount(0);
+  const favorite=favorites.getByRole('button',{name:'Walk to Riverwalk',exact:true});
+  await expect(favorite).toBeFocused();
+  await page.screenshot({path:'test-results/browser/river-survey/phone-favorite-places.png'});
+  await page.setViewportSize({width:1440,height:900});
+  await expect(favorite).toBeVisible();
+  await page.screenshot({path:'test-results/browser/river-survey/desktop-favorite-places.png'});
+  await page.setViewportSize({width:320,height:640});
+  await favorite.tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:20_000}).toBe('commons-riverwalk');
+  await expect(button('Inspect Riverwalk')).toBeEnabled();
+  await button('Inspect Riverwalk').tap();
+  await expect(page.getByRole('heading',{name:'Borrow a rod'})).toBeVisible();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('ih2:square-favorites:v1:aster')??'null'))).toEqual(['commons-pond']);
+  expect(requests).toEqual([]);
+ }finally{await context.close();}
+});
+
 test('Riverwalk practice lets a resident leave a line out and return to record the find',async({browser})=>{
  const out='test-results/browser/river-survey';mkdirSync(out,{recursive:true});
  for(const {name,width,height,touch} of [

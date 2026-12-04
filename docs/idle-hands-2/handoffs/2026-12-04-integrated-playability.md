@@ -48,3 +48,7 @@ The confirmed Mite cache adds the **Valve-runner Helmet** to Gear and keeps the 
 In the Bag's Garden pocket, inspect **Packed orchard snacks** to enable **Use orchard snacks first** for Lower Pumpworks. The preference belongs to the selected resident in this browser. The ration button and shortcut use the same choice. Orchard snacks keep their five-minute cooldown. When the pouch is empty, the oatcake becomes available. Turn the preference off to use an oatcake while snacks cool down. Protocol 82 includes the helmet and explicit snack choice.
 
 Ordinary commands validate the home and active build during the same final snapshot that returns the confirmed transaction. The load comparison and failed-response rollback case are in the dated verification report.
+
+## Outdoor rain sound
+
+Sound settings remember the optional **Outdoor rain** checkbox on this browser. It uses the Effects volume. The existing **Turn on effects** gesture is required after reload or leaving the tab. A quiet original loop follows outdoor drizzle and fades when a resident goes indoors, the sky clears, or the setting is switched off. Reduced motion still removes animated rain. The audio generates locally and does not start a worker or request an audio asset.

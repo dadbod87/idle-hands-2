@@ -1,5 +1,5 @@
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
-import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
+import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD,MOSSWARD_WIN_AWARD} from '../src/game/briar-print.ts';
 import {BOOT_RACK_ID,BOOT_RACK_RECIPE} from '../src/game/bench-furnishings.ts';
 import {BENCH_ID,BENCH_RECIPE} from '../src/game/two-person-bench.ts';
 import {TIMEKEEPER_ID,TIMEKEEPER_RECIPE} from '../src/game/workshop-timekeeper.ts';
@@ -128,6 +128,10 @@ test('playable housing current inventory and durable construction',{skip:!url},a
   const restarted=new TownStore(pool,{now:()=>now});
   assert.ok((await restarted.snapshot('aster')).quest.awarded.includes(BRIAR_WIN_AWARD));
   assert.ok(!(await restarted.snapshot('bea')).quest.awarded.includes(BRIAR_WIN_AWARD));
+  const drills=await Promise.all([store.recordBriarWin('aster','mossward'),restarted.recordBriarWin('aster','mossward')]);
+  assert.equal(drills.filter(Boolean).length,1);
+  assert.equal((await restarted.snapshot('aster')).quest.awarded.filter(id=>id===MOSSWARD_WIN_AWARD).length,1);
+  assert.equal((await restarted.snapshot('bea')).quest.awarded.includes(MOSSWARD_WIN_AWARD),false);
   assert.equal((await act('aster',display,inside)).ok,false);
   assert.deepEqual(await restarted.saveBriarPrint('bea'),{eligible:false,firstPrint:false});
   const grants=await Promise.all([restarted.saveBriarPrint('aster'),store.saveBriarPrint('aster')]);

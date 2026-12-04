@@ -10,6 +10,7 @@ function element<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string,class
  if(className)node.className=className;
  return node;
 }
+const refreshDelay=100;
 const deadline=new Intl.DateTimeFormat(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'});
 function expires(at:number){
  const time=element('time','Until '+deadline.format(at));
@@ -39,11 +40,20 @@ export function showSupplyFavors(host:Host,client:TownClient){
 
  let view:SupplyFavors|undefined,recipient='',resource:ResourceId|'',timer:number|undefined;
  let reading=false,requested=false,saving=false,readFailed=false;
+ let refreshTimer:number|undefined;
  const current=()=>root.isConnected&&client.snapshot?.playerId===player&&client.snapshot?.serverInstance===service;
  function refresh(){
   if(!current())return;
   requested=true;
-  if(!reading&&!saving)void load();
+  scheduleRead();
+ }
+ function scheduleRead(){
+  if(reading||saving||refreshTimer!==undefined||!requested||!current())return;
+  // A command reply and its live invalidation can describe the same change.
+  refreshTimer=window.setTimeout(()=>{
+   refreshTimer=undefined;
+   if(current()&&!reading&&!saving)void load();
+  },refreshDelay);
  }
  async function load(){
   reading=true;requested=false;
@@ -62,7 +72,7 @@ export function showSupplyFavors(host:Host,client:TownClient){
    }
   }finally{
    reading=false;
-   if(current()&&requested&&!saving)void load();
+   scheduleRead();
   }
  }
  function render(){
@@ -185,5 +195,8 @@ export function showSupplyFavors(host:Host,client:TownClient){
  }
  if(client.supplyFavorRetryAvailable)render();
  else refresh();
- return {refresh,repaint:render,close:()=>{if(timer!==undefined)window.clearTimeout(timer);}};
+ return {refresh,repaint:render,close:()=>{
+  if(timer!==undefined)window.clearTimeout(timer);
+  if(refreshTimer!==undefined)window.clearTimeout(refreshTimer);
+ }};
 }

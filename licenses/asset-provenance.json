@@ -3,6 +3,16 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "home-guestbook-paper-duck",
+      "path": "public/art/homes/guestbook-paper-duck.svg",
+      "sha256": "5237e8b892fb5e42ee9edf730bdbca73ee626913189c1c7f25c9f5499c7b0e7c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/guestbook-paper-duck.svg",
+      "date": "2026-12-04",
+      "modifications": "Folded paper duck for the home guestbook."
+    },
+    {
       "id": "home-kiln-patchwork-screen-world",
       "path": "public/art/homes/home-kiln-patchwork-screen-world.svg",
       "sha256": "2eab775ab860744baeff6e0c84d3ac2a7dca794ed1d723419ed8390cf8cc1520",

@@ -5,6 +5,11 @@
   "provenance": "licenses/asset-provenance.json",
   "assets": [
     {
+      "id": "home-guestbook-paper-duck",
+      "path": "art/homes/guestbook-paper-duck.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "home-kiln-patchwork-screen-world",
       "path": "art/homes/home-kiln-patchwork-screen-world.svg",
       "kind": "original-svg"

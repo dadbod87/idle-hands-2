@@ -5,6 +5,11 @@
   "provenance": "licenses/asset-provenance.json",
   "assets": [
     {
+      "id": "neighborhood-tab",
+      "path": "art/identity/neighborhood-tab.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "home-guestbook-paper-duck",
       "path": "art/homes/guestbook-paper-duck.svg",
       "kind": "original-svg"

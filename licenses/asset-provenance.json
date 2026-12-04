@@ -3,6 +3,16 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "neighborhood-tab",
+      "path": "public/art/identity/neighborhood-tab.svg",
+      "sha256": "7c57b69c047dba1c5cc0ed8dcec0aa75699d1cf51bf15b0b41a5a1c2fb8d2a28",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/identity/neighborhood-tab.svg",
+      "date": "2026-12-04",
+      "modifications": "Path-drawn numeral and badge based on the existing sequel header emblem."
+    },
+    {
       "id": "home-guestbook-paper-duck",
       "path": "public/art/homes/guestbook-paper-duck.svg",
       "sha256": "5237e8b892fb5e42ee9edf730bdbca73ee626913189c1c7f25c9f5499c7b0e7c",

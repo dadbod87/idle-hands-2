@@ -800,8 +800,15 @@ export class WorkshopUI {
    if(workCard.dataset.phase!==work.phase)workCard.dataset.phase=work.phase;
    const collected=work.phase==='idle'&&workCard.dataset.collected==='1';
    paintText(workCard.querySelector('[data-bench-title]'),collected?'1 '+workCard.dataset.output:work.title);
-   const detail=!this.remote&&!this.saved?'Local save failed. Keep this tab open; reloading will lose this work.':
-    collected?(workCard.dataset.recipe==='bridge-kit'?'Collected. Open your bag to inspect the kit.':'Collected. Open your bag to inspect or place it.'):work.detail;
+   const firstPlanter=workCard.dataset.recipe==='planter'&&
+    this.state.stats.plantersCrafted===1&&!this.state.stats.planterPlacedAfterCraft;
+   let detail=work.detail;
+   if(!this.remote&&!this.saved)detail='Local save failed. Keep this tab open; reloading will lose this work.';
+   else if(collected){
+    if(firstPlanter)detail='Place it in your workshop to unlock bridge kits.';
+    else if(workCard.dataset.recipe==='bridge-kit')detail='Collected. Open your bag to inspect the kit.';
+    else detail='Collected. Open your bag to inspect or place it.';
+   }
    paintText(workCard.querySelector('[data-bench-work-detail]'),detail);
    const bag=workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!;
    const idle=work.phase==='idle';

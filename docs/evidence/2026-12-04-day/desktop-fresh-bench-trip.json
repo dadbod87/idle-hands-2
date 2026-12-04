@@ -1,0 +1,23 @@
+{
+  "engine": "desktop Chrome",
+  "timings": {
+    "firstPlanter": 14578,
+    "queued": 15100,
+    "tree": 19339,
+    "returned": 23368
+  },
+  "commands": [
+    "gather",
+    "gather",
+    "gather",
+    "craft",
+    "claim",
+    "place",
+    "craft",
+    "survey"
+  ],
+  "jobDurationMs": 43200000,
+  "peerUnchanged": true,
+  "issues": [],
+  "scope": "Real disposable HTTP and PostgreSQL. Zero inventory at login. UI moves and crafts. Browser emulation. No position, clock, progress or response overrides."
+}

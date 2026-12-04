@@ -1,0 +1,426 @@
+{
+  "source": "11eefa5521eadcf23f04202bd4505da820e94957",
+  "method": "Direct calls to the game contact and service rules with fixed incoming-damage patterns. All repairs are done at breakage. Excludes healing, movement, death and mastery. Loan tally stops at its first exchange. Riveted starting price uses the current replacement price for comparison. No game or player saves.",
+  "results": [
+    {
+      "pattern": "light hits",
+      "armor": "padded",
+      "first": {
+        "ceiling": 24,
+        "totalContacts": 12,
+        "cushionedContacts": 12,
+        "preventedHealth": 12,
+        "wornAt": 9
+      },
+      "serviceVisits": 0,
+      "life": {
+        "contacts": 12,
+        "cushioned": 12,
+        "prevented": 12
+      },
+      "materials": {
+        "scrap": 0,
+        "supplies": 0
+      },
+      "ceilings": [
+        24
+      ]
+    },
+    {
+      "pattern": "light hits",
+      "armor": "riveted",
+      "first": {
+        "ceiling": 100,
+        "totalContacts": 50,
+        "cushionedContacts": 50,
+        "preventedHealth": 50,
+        "wornAt": 38
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 140,
+        "cushioned": 140,
+        "prevented": 140
+      },
+      "materials": {
+        "scrap": 5,
+        "supplies": 1
+      },
+      "ceilings": [
+        100,
+        80,
+        60,
+        40
+      ]
+    },
+    {
+      "pattern": "light hits",
+      "armor": "jerkin",
+      "first": {
+        "ceiling": 36,
+        "totalContacts": 36,
+        "cushionedContacts": 36,
+        "preventedHealth": 36,
+        "wornAt": 27
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 90,
+        "cushioned": 90,
+        "prevented": 90
+      },
+      "materials": {
+        "scrap": 1,
+        "supplies": 5
+      },
+      "ceilings": [
+        36,
+        27,
+        18,
+        9
+      ]
+    },
+    {
+      "pattern": "light hits",
+      "armor": "plate",
+      "first": {
+        "ceiling": 72,
+        "totalContacts": 24,
+        "cushionedContacts": 24,
+        "preventedHealth": 24,
+        "wornAt": 18
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 60,
+        "cushioned": 60,
+        "prevented": 60
+      },
+      "materials": {
+        "scrap": 5,
+        "supplies": 5
+      },
+      "ceilings": [
+        72,
+        54,
+        36,
+        18
+      ]
+    },
+    {
+      "pattern": "two light, one heavy",
+      "armor": "padded",
+      "first": {
+        "ceiling": 24,
+        "totalContacts": 12,
+        "cushionedContacts": 12,
+        "preventedHealth": 12,
+        "wornAt": 9
+      },
+      "serviceVisits": 0,
+      "life": {
+        "contacts": 12,
+        "cushioned": 12,
+        "prevented": 12
+      },
+      "materials": {
+        "scrap": 0,
+        "supplies": 0
+      },
+      "ceilings": [
+        24
+      ]
+    },
+    {
+      "pattern": "two light, one heavy",
+      "armor": "riveted",
+      "first": {
+        "ceiling": 100,
+        "totalContacts": 50,
+        "cushionedContacts": 50,
+        "preventedHealth": 50,
+        "wornAt": 38
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 140,
+        "cushioned": 140,
+        "prevented": 140
+      },
+      "materials": {
+        "scrap": 5,
+        "supplies": 1
+      },
+      "ceilings": [
+        100,
+        80,
+        60,
+        40
+      ]
+    },
+    {
+      "pattern": "two light, one heavy",
+      "armor": "jerkin",
+      "first": {
+        "ceiling": 36,
+        "totalContacts": 22,
+        "cushionedContacts": 22,
+        "preventedHealth": 22,
+        "wornAt": 17
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 57,
+        "cushioned": 57,
+        "prevented": 57
+      },
+      "materials": {
+        "scrap": 1,
+        "supplies": 5
+      },
+      "ceilings": [
+        36,
+        27,
+        18,
+        9
+      ]
+    },
+    {
+      "pattern": "two light, one heavy",
+      "armor": "plate",
+      "first": {
+        "ceiling": 72,
+        "totalContacts": 22,
+        "cushionedContacts": 22,
+        "preventedHealth": 29,
+        "wornAt": 17
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 56,
+        "cushioned": 56,
+        "prevented": 74
+      },
+      "materials": {
+        "scrap": 5,
+        "supplies": 5
+      },
+      "ceilings": [
+        72,
+        54,
+        36,
+        18
+      ]
+    },
+    {
+      "pattern": "heavy hits",
+      "armor": "padded",
+      "first": {
+        "ceiling": 24,
+        "totalContacts": 12,
+        "cushionedContacts": 12,
+        "preventedHealth": 12,
+        "wornAt": 9
+      },
+      "serviceVisits": 0,
+      "life": {
+        "contacts": 12,
+        "cushioned": 12,
+        "prevented": 12
+      },
+      "materials": {
+        "scrap": 0,
+        "supplies": 0
+      },
+      "ceilings": [
+        24
+      ]
+    },
+    {
+      "pattern": "heavy hits",
+      "armor": "riveted",
+      "first": {
+        "ceiling": 100,
+        "totalContacts": 50,
+        "cushionedContacts": 50,
+        "preventedHealth": 50,
+        "wornAt": 38
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 140,
+        "cushioned": 140,
+        "prevented": 140
+      },
+      "materials": {
+        "scrap": 5,
+        "supplies": 1
+      },
+      "ceilings": [
+        100,
+        80,
+        60,
+        40
+      ]
+    },
+    {
+      "pattern": "heavy hits",
+      "armor": "jerkin",
+      "first": {
+        "ceiling": 36,
+        "totalContacts": 12,
+        "cushionedContacts": 12,
+        "preventedHealth": 12,
+        "wornAt": 9
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 30,
+        "cushioned": 30,
+        "prevented": 30
+      },
+      "materials": {
+        "scrap": 1,
+        "supplies": 5
+      },
+      "ceilings": [
+        36,
+        27,
+        18,
+        9
+      ]
+    },
+    {
+      "pattern": "heavy hits",
+      "armor": "plate",
+      "first": {
+        "ceiling": 72,
+        "totalContacts": 18,
+        "cushionedContacts": 18,
+        "preventedHealth": 36,
+        "wornAt": 14
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 46,
+        "cushioned": 46,
+        "prevented": 92
+      },
+      "materials": {
+        "scrap": 5,
+        "supplies": 5
+      },
+      "ceilings": [
+        72,
+        54,
+        36,
+        18
+      ]
+    },
+    {
+      "pattern": "brace-heavy rhythm",
+      "armor": "padded",
+      "first": {
+        "ceiling": 24,
+        "totalContacts": 30,
+        "cushionedContacts": 12,
+        "preventedHealth": 12,
+        "wornAt": 23
+      },
+      "serviceVisits": 0,
+      "life": {
+        "contacts": 30,
+        "cushioned": 12,
+        "prevented": 12
+      },
+      "materials": {
+        "scrap": 0,
+        "supplies": 0
+      },
+      "ceilings": [
+        24
+      ]
+    },
+    {
+      "pattern": "brace-heavy rhythm",
+      "armor": "riveted",
+      "first": {
+        "ceiling": 100,
+        "totalContacts": 125,
+        "cushionedContacts": 50,
+        "preventedHealth": 50,
+        "wornAt": 95
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 350,
+        "cushioned": 140,
+        "prevented": 140
+      },
+      "materials": {
+        "scrap": 5,
+        "supplies": 1
+      },
+      "ceilings": [
+        100,
+        80,
+        60,
+        40
+      ]
+    },
+    {
+      "pattern": "brace-heavy rhythm",
+      "armor": "jerkin",
+      "first": {
+        "ceiling": 36,
+        "totalContacts": 45,
+        "cushionedContacts": 18,
+        "preventedHealth": 18,
+        "wornAt": 35
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 118,
+        "cushioned": 47,
+        "prevented": 47
+      },
+      "materials": {
+        "scrap": 1,
+        "supplies": 5
+      },
+      "ceilings": [
+        36,
+        27,
+        18,
+        9
+      ]
+    },
+    {
+      "pattern": "brace-heavy rhythm",
+      "armor": "plate",
+      "first": {
+        "ceiling": 72,
+        "totalContacts": 53,
+        "cushionedContacts": 21,
+        "preventedHealth": 31,
+        "wornAt": 40
+      },
+      "serviceVisits": 3,
+      "life": {
+        "contacts": 135,
+        "cushioned": 54,
+        "prevented": 81
+      },
+      "materials": {
+        "scrap": 5,
+        "supplies": 5
+      },
+      "ceilings": [
+        72,
+        54,
+        36,
+        18
+      ]
+    }
+  ]
+}

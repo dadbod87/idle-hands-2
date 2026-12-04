@@ -1,0 +1,181 @@
+{
+  "method": "Cold Chrome with cache disabled, fresh local-only contexts and interleaved builds. No API connection. Reported readiness sampled from the scene. Correctness testing also ran on this host, so load times are descriptive.",
+  "sources": {
+    "earlier": {
+      "commit": "bb2dc9932e36e6a183d3d8b2c8c68cd805c89529",
+      "scripts": [
+        {
+          "name": "engine-C831z-fk.js",
+          "plain": 1367075,
+          "gzip": 353300
+        },
+        {
+          "name": "index-DH5qPuGE.js",
+          "plain": 1176131,
+          "gzip": 356959
+        }
+      ]
+    },
+    "latest": {
+      "commit": "11eefa5521eadcf23f04202bd4505da820e94957",
+      "scripts": [
+        {
+          "name": "engine-C831z-fk.js",
+          "plain": 1367075,
+          "gzip": 353300
+        },
+        {
+          "name": "index-RqbE58bW.js",
+          "plain": 1190587,
+          "gzip": 361498
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "form": "phone",
+      "label": "earlier",
+      "ms": 480,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        356,
+        453
+      ],
+      "blocked": []
+    },
+    {
+      "form": "phone",
+      "label": "latest",
+      "ms": 463,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        356,
+        453
+      ],
+      "blocked": []
+    },
+    {
+      "form": "phone",
+      "label": "latest",
+      "ms": 450,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        356,
+        453
+      ],
+      "blocked": []
+    },
+    {
+      "form": "phone",
+      "label": "earlier",
+      "ms": 430,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        356,
+        453
+      ],
+      "blocked": []
+    },
+    {
+      "form": "phone",
+      "label": "earlier",
+      "ms": 364,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        356,
+        453
+      ],
+      "blocked": []
+    },
+    {
+      "form": "phone",
+      "label": "latest",
+      "ms": 363,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        356,
+        453
+      ],
+      "blocked": []
+    },
+    {
+      "form": "desktop",
+      "label": "earlier",
+      "ms": 409,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        1404,
+        697
+      ],
+      "blocked": []
+    },
+    {
+      "form": "desktop",
+      "label": "latest",
+      "ms": 354,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        1404,
+        697
+      ],
+      "blocked": []
+    },
+    {
+      "form": "desktop",
+      "label": "latest",
+      "ms": 348,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        1404,
+        697
+      ],
+      "blocked": []
+    },
+    {
+      "form": "desktop",
+      "label": "earlier",
+      "ms": 360,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        1404,
+        697
+      ],
+      "blocked": []
+    },
+    {
+      "form": "desktop",
+      "label": "earlier",
+      "ms": 347,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        1404,
+        697
+      ],
+      "blocked": []
+    },
+    {
+      "form": "desktop",
+      "label": "latest",
+      "ms": 372,
+      "arts": 52,
+      "artBytes": 36207,
+      "canvas": [
+        1404,
+        697
+      ],
+      "blocked": []
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "engine": "phone WebKit",
+  "timings": {
+    "firstPlanter": 13526,
+    "queued": 14090,
+    "tree": 18249,
+    "returned": 21772
+  },
+  "commands": [
+    "gather",
+    "gather",
+    "gather",
+    "craft",
+    "claim",
+    "place",
+    "craft",
+    "survey"
+  ],
+  "jobDurationMs": 43200000,
+  "peerUnchanged": true,
+  "issues": [],
+  "scope": "Real disposable HTTP and PostgreSQL. Zero inventory at login. UI moves and crafts. Browser emulation. No position, clock, progress or response overrides."
+}

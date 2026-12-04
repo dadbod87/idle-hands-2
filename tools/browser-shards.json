@@ -61,6 +61,7 @@
     "snack-shelf.spec.ts",
     "starter-homes.spec.ts",
     "supply-favors.spec.ts",
+    "survey-annex.spec.ts",
     "town-expansion.spec.ts",
     "trail.spec.ts",
     "woodland-outing.spec.ts",

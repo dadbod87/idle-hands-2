@@ -18,6 +18,7 @@ type BagActions={
  alder?:()=>AlderBag|undefined;
  alderRack?:()=>void;
  birdBox?:()=>void;
+ orchardFirst?:{read:()=>boolean;set:(value:boolean)=>boolean};
  seedRoute?:(crop:CropId)=>{label:string;open:()=>void};
  equipSaw:()=>void;
  fieldGear?:HTMLElement[];
@@ -41,6 +42,7 @@ const POCKET_NOTES:Record<BagGroup,string>={
 /** Stable inventory slots. Arrangement is a browser preference, independent of carried items. */
 export class BagView {
  readonly root=document.createElement('section');
+ private rationPreference?:HTMLButtonElement;
  private slots=new Map<string,{card:HTMLElement;count:HTMLElement;detail:HTMLElement;image:HTMLImageElement;fallback:HTMLElement;origin?:HTMLElement;choose?:HTMLButtonElement;move:HTMLButtonElement}>();
  private groups=new Map<BagGroup,HTMLElement>();
  private status=document.createElement('p');
@@ -163,6 +165,26 @@ export class BagView {
      return target&&to&&this.root.contains(target)&&this.canSwap(stack.id,to)
       ?{element:target,hint:'Drop to swap',accept:()=>this.swap(stack.id,to,inspect)}:null;
     },()=>this.pocket===stack.group&&card.dataset.canDrag==='true'&&!this.editing));
+   }
+   const preference=equipment?.orchardFirst;
+   if(stack.id==='orchard-snack'&&preference){
+    const control=document.createElement('button');
+    control.type='button';
+    control.className='bag-choose-spot';
+    control.textContent='Use orchard snacks first';
+    control.hidden=true;
+    control.title='In Lower Pumpworks, use orchard snacks while you have them. An orchard cooldown still applies.';
+    control.setAttribute('aria-pressed',String(preference.read()));
+    control.setAttribute('aria-description',control.title);
+    control.onclick=()=>{
+     const selected=!preference.read();
+     const saved=preference.set(selected);
+     control.setAttribute('aria-pressed',String(preference.read()));
+     this.status.textContent=(selected?'Orchard snacks first.':'Oatcake first.')+
+      (saved?'':' This browser could not save the preference.');
+    };
+    this.rationPreference=control;
+    card.append(control);
    }
    let choose:HTMLButtonElement|undefined;
    const yard=stack.id===TRELLIS_ID;
@@ -418,6 +440,7 @@ export class BagView {
  private inspect(id:string|null){
   this.previews.hide();
   this.inspected=id;
+  if(this.rationPreference)this.rationPreference.hidden=id!=='orchard-snack';
   for(const [item,{card,detail,origin}] of this.slots){
    const handle=card.querySelector<HTMLButtonElement>('.bag-item-handle');
    if(!handle)continue;

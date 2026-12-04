@@ -148,7 +148,9 @@ test('Distinct Market makers open one enduring fair and display private ribbons 
   assert.ok((await town.execute(owner,display,market)).replayed);
   const visitorView=await new TownStore(pool,{now:()=>now}).snapshot(guest);
   assert.deepEqual(visitorView.marketExhibition,{own:null,display:[{name:owner,keepsake:'makers-ribbon'}]});
-  assert.equal(visitorView.plots.find(p=>p.id===plot)?.workroomDisplay,'makers-ribbon');
+  assert.equal(visitorView.plots.find(p=>p.id===plot)?.workroomDisplay,undefined);
+  await town.savePosition(guest,home);
+  assert.equal((await town.snapshot(guest)).plots.find(p=>p.id===plot)?.workroomDisplay,'makers-ribbon');
   assert.deepEqual(posted.snapshot.workshop.inventory,beforeFair.workshop.inventory);
   const removed=await town.execute(owner,exhibit(owner,posted.revision,null),market);
   assert.ok(removed.ok,removed.message);

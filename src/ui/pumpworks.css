@@ -295,7 +295,8 @@
 
 .bag-slots .bag-slot[data-pump-bag=lantern][hidden] { display:none; }
 
-.forge-pike > :nth-child(n+4) { grid-column:1/-1; }
+:is(.forge-pike,.forge-plate) > :nth-child(n+4) { grid-column:1/-1; }
+.forge-plate button { min-height:44px; overflow-wrap:anywhere; }
 
 #pump-controls[data-repeater-equipped] .pump-action-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #pump-controls button[hidden] { display:none; }

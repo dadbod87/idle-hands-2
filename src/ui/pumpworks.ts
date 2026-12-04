@@ -880,7 +880,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }
     if(remote&&(state.plate||host.platePattern?.())){
      const order=state.plate,condition=state.armorCondition?.plate;
-     const card=document.createElement('section');card.className='forge-profile';
+     const card=document.createElement('section');card.className='forge-profile forge-plate';
      const art=document.createElement('img');art.src=PLATE_ART;art.alt='';art.width=64;art.height=64;
      const heading=document.createElement('h3');heading.textContent=PLATE_NAME;
      card.append(art,heading,paragraph('2 Armor · Heavy hits take less health.'));

@@ -1193,6 +1193,18 @@ test('Used plate and jerkin walk to their stations and pay once for explicit ser
    expect(prior.workshop.inventory).toMatchObject({scrap:2,supplies:2});
    expect(requests).toEqual([]);
    await repair.scrollIntoViewIfNeeded();
+   if(trial.id==='plate'){
+    const plate=page.locator('.forge-plate');
+    const gear=button('Open Gear · Sluicekeeper’s Plate');
+    expect((await gear.boundingBox())!.width).toBeGreaterThan(190);
+    expect((await repair.boundingBox())!.width).toBeGreaterThan(190);
+    const condition=plate.getByText('Condition 50/72 · Serviceable',{exact:true});
+    expect(await condition.evaluate(line=>{
+     const range=document.createRange(),bounds=line.getBoundingClientRect();
+     range.selectNodeContents(line);
+     return Array.from(range.getClientRects()).every(text=>text.left>=bounds.left&&text.right<=bounds.right);
+    })).toBe(true);
+   }
    await page.screenshot({path:info.outputPath('phone-service-'+trial.id+'.png')});
    await repair.tap();
    await expect(page.getByRole('dialog')).toContainText('Condition '+trial.after+'/'+trial.after);

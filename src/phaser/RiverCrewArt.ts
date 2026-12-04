@@ -10,11 +10,11 @@ export class RiverCrewArt {
    const dock=scene.add.graphics().setPosition(x,y).setDepth(y);
    dock.fillStyle(0x53614b,.21).fillEllipse(0,4,56,19);
    dock.lineStyle(2,0x33483c).fillStyle(0xaf875c).fillRoundedRect(-19,-8,38,12,3).strokeRoundedRect(-19,-8,38,12,3);
-   dock.lineStyle(4,0x4c5643).lineBetween(-10,-8,-10,-52).lineBetween(10,-8,10,-32);
+   dock.lineStyle(4,0x4c5643).lineBetween(-10,-8,-10,-65).lineBetween(10,-8,10,-32);
    dock.fillStyle(0xe4d8a8).fillRect(-5,-41,21,28).lineStyle(2,0x3d4a3d).strokeRect(-5,-41,21,28);
    for(let index=0;index<5;index++)dock.lineStyle(1,0x647b6b).lineBetween(4,-37+index*4,12,-37+index*4);
-   const flag=scene.add.graphics().setPosition(x-8,y-48).setDepth(y+.1).setVisible(false);
-   flag.fillStyle(0xb76e55).fillTriangle(0,0,22,6,0,13).lineStyle(1.5,0x3d4a3d).strokeTriangle(0,0,22,6,0,13);
+   const flag=scene.add.graphics().setPosition(x-12,y-65).setDepth(y+.1).setVisible(false);
+   flag.fillStyle(0xb76e55).fillTriangle(0,0,-25,6,0,13).lineStyle(1.5,0x3d4a3d).strokeTriangle(0,0,-25,6,0,13);
    this.flags[side]=flag;
    scene.add.text(x,y+15,RIVER_GAUGES[side].name,{
     fontFamily:'Georgia',fontSize:13,color:'#37473c',backgroundColor:'#f4e6bd',padding:{x:5,y:3},

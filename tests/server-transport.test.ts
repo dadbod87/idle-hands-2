@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {MAX_FIXTURE_RESIDENTS} from '../server/http.ts';
 import {TransportAdmission,BoundedStream,type StreamCloseReason} from '../server/transport.ts';
 test('transport budgets admit twenty unique residents and bound fixed member/global keys',()=>{
  let now=0;const ids=Array.from({length:20},(_,i)=>'resident-'+i),guard=new TransportAdmission(ids,()=>now),releases:Array<()=>void>=[];
@@ -19,4 +20,21 @@ test('established stream expires at inclusive deadline, stays closed on rollback
 
 test('parsed login member checks do not double-count the prior global admission',()=>{const guard=new TransportAdmission(['a','b'],()=>0);for(let n=0;n<10;n++){assert.ok(guard.rate('login'));assert.ok(guard.memberRate('login','a'));}assert.ok(guard.rate('login'));assert.equal(guard.memberRate('login','a'),false);assert.ok(guard.memberRate('login','b'));for(let n=11;n<120;n++)assert.ok(guard.rate('login'));assert.equal(guard.rate('login'),false);assert.throws(()=>guard.memberRate('login','outsider'));});
 
-test('global stream capacity is finite even across the full32-resident roster',()=>{const ids=Array.from({length:32},(_,i)=>'r'+i),guard=new TransportAdmission(ids),release:Array<()=>void>=[];for(const id of ids)for(let n=0;n<2;n++){const done=guard.acquire('events',id);assert.ok(done);release.push(done);}assert.equal(guard.metrics.activeStreams,64);assert.equal(guard.acquire('events'),null);for(const done of release)done();assert.equal(guard.metrics.activeStreams,0);});
+test('the larger synthetic roster retains the 64-stream cap',()=>{
+ const ids=Array.from({length:MAX_FIXTURE_RESIDENTS},(_,index)=>'r'+index);
+ const guard=new TransportAdmission(ids);
+ const release:Array<()=>void>=[];
+ assert.ok(ids.length>32);
+ for(const id of ids.slice(0,32)){
+  for(let index=0;index<2;index++){
+   const done=guard.acquire('events',id);
+   assert.ok(done);
+   release.push(done);
+  }
+ }
+ assert.equal(guard.metrics.activeStreams,64);
+ assert.equal(guard.acquire('events',ids[32]),null);
+ assert.equal(guard.acquire('events'),null);
+ for(const done of release)done();
+ assert.equal(guard.metrics.activeStreams,0);
+});

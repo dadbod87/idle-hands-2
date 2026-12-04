@@ -49,6 +49,7 @@ test('Market Shelter awards a private ribbon, then the owner displays it at home
   const before=(await town(maker))!;
   expect(before.workshop.job?.recipe).toBe('bridge-kit');
   await action(maker,'Walk to claim your ribbon').tap();
+  await expect(maker.locator('#panel-title')).toHaveText('Market Shelter',{timeout:35_000});
   const board=maker.locator('.market-makers'),claim=action(maker,'Claim the Done Something ribbon');
   await expect(board.locator('.market-proofs li')).toHaveCount(3);
   await expect(board).toContainText('Finish any two kinds of work');

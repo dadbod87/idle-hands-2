@@ -161,13 +161,18 @@ export function fieldArmor(state:PumpworksState){
  const armor=equippedArmor(state);
  return armor&&armorCondition(state.armorCondition,armor).current>0?armorProtection(armor):0;
 }
+export function armorContactOutcome(armor:FieldArmor|null,current:number,baseDamage:number){
+ const damage=Math.max(1,baseDamage-(armor&&current>0?armorProtection(armor):0));
+ if(!armor||damage>=baseDamage)return{damage,conditionLost:0};
+ const wear=armor==='plate'?plateWear(baseDamage):armor==='jerkin'?jerkinWear(baseDamage):ARMOR_WEAR_PER_HIT;
+ return{damage,conditionLost:Math.min(current,wear)};
+}
 export function resolveArmorContact(state:PumpworksState,baseDamage:number){
  const armor=equippedArmor(state);
- const damage=Math.max(1,baseDamage-fieldArmor(state));
- if(!armor||damage>=baseDamage)return {damage,conditions:state.armorCondition,note:''};
- const before=armorCondition(state.armorCondition,armor);
- const wear=armor==='plate'?plateWear(baseDamage):armor==='jerkin'?jerkinWear(baseDamage):ARMOR_WEAR_PER_HIT;
- const changed={...before,current:Math.max(0,before.current-wear)};
+ const before=armor?armorCondition(state.armorCondition,armor):null;
+ const {damage,conditionLost}=armorContactOutcome(armor,before?.current??0,baseDamage);
+ if(!armor||!before||conditionLost===0)return {damage,conditions:state.armorCondition,note:''};
+ const changed={...before,current:before.current-conditionLost};
  const conditions:ArmorConditions={...state.armorCondition,[armor]:changed};
  const kind=armorConditionLabel(changed);
  const label=armor==='plate'?'plate':armor==='jerkin'?'jerkin':'vest';

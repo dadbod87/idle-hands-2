@@ -855,7 +855,8 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const reviewContext=await browser.newContext({viewport:{width:1440,height:900}});
  const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
- const url='http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear';
+ const review=process.env.IH2_HOUSING_REVIEW==='1';
+ const url='http://127.0.0.1:'+(review?4241:4231)+'/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
  const state=()=>owner.evaluate(()=>(window as any).__pilot.town());
  const errors:string[]=[];
@@ -877,7 +878,7 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
   await expect(collect).toBeDisabled();
   await expect(own('Start riveted vest')).toBeDisabled();
   await expect.poll(async()=>(await state()).workshop.inventory).toEqual({...before,scrap:before.scrap-2,supplies:before.supplies-2});
-  const advance=await request.post('http://127.0.0.1:4232/advance-six-hours');
+  const advance=await request.post('http://127.0.0.1:'+(review?4242:4232)+'/advance-six-hours');
   expect(advance.ok()).toBe(true);
   await owner.reload();
   await expect(owner.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
@@ -904,6 +905,14 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
    return [...text.getClientRects()].every(glyph=>glyph.left>=box.left&&glyph.right<=box.right);
   })).toBe(true);
   await owner.screenshot({path:info.outputPath('phone-plate-gear.png')});
+  const examples=card.locator('.pump-armor-example');
+  const hits=examples.getByText('Unguarded hits · worn → this piece',{exact:true});
+  await hits.tap();
+  await expect(examples.locator('[data-armor-hit="2"]')).toHaveText('2-point hit · 1 health · 2 → 3 condition lost');
+  await expect(examples.locator('[data-armor-hit="3"]')).toHaveText('3-point hit · 2 → 1 health · 2 → 4 condition lost');
+  await expect(examples).toBeInViewport();
+  await owner.screenshot({path:info.outputPath('phone-plate-hit-examples.png')});
+  await hits.tap();
   await equip.tap();
   await expect(owner.locator('[data-bag-gear-slot=armor]')).toContainText('Sluicekeeper’s Plate');
   await expect(owner.locator('.bag-paper-doll [data-outfit-layer=armor]')).toHaveAttribute('href','/art/pumpworks/plate-vest-poses.svg');
@@ -944,6 +953,13 @@ test('A Collector pattern becomes visible specialist plate through the actual fo
   await expect(preview).toContainText('Equipped: Padded vest');
   await expect(preview.locator('dd').last()).toHaveText('1 → 2');
   await reviewer.screenshot({path:info.outputPath('desktop-plate-hover-comparison.png')});
+  await packedPlate.click();
+  const sample=reviewer.locator('[data-pump-bag=plate] .pump-armor-example');
+  const summary=sample.locator('summary');
+  await summary.focus();
+  await summary.press('Enter');
+  await expect(sample.locator('[data-armor-hit="3"]')).toBeVisible();
+  await reviewer.screenshot({path:info.outputPath('desktop-plate-hit-examples.png')});
   expect(errors).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close(),reviewContext.close()]);}
 });

@@ -42,6 +42,10 @@
 .pump-control-status { font-weight:bold; }
 #panel-body .bag-slots .pump-armor-condition { grid-column:1/-1;font-size:.82rem; }
 .pump-armor-condition strong { display:block; }
+#panel-body .pump-armor-example { grid-column:1/-1;font-size:.82rem; }
+.pump-armor-example summary { padding:.35rem 0;cursor:pointer; }
+.pump-armor-example p { margin:.2rem 0; }
+
 .pump-armor-service { grid-column:1/-1;min-height:44px;overflow-wrap:anywhere; }
 .pump-armor-service[hidden] { display:none; }
 .pump-armor-finish { grid-column:1/-1;display:grid;gap:6px;min-width:0; }

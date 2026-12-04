@@ -19,7 +19,7 @@ import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_F
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {fieldReach,isFieldWeapon,isTwoHandFit,twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
- armorProtection,fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
+ armorContactOutcome,armorProtection,fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
  type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
 import {
  braceForHopper,freshHopper,hopperLeash,hopperNotices,hopperOpen,inPracticeReach,practiceReachHint,pushHopper,
@@ -1051,6 +1051,19 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(cancel)cancel.disabled=false;
    }
    if(serviceButton)conditionDetail.after(serviceButton);
+   const hits=armor&&remote?document.createElement('details'):null;
+   const hitRows=hits?[2,3].map(strength=>{
+    const row=paragraph('');
+    row.dataset.armorHit=String(strength);
+    return{strength,row};
+   }):[];
+   if(hits){
+    hits.className='pump-armor-example';
+    const heading=document.createElement('summary');
+    heading.textContent='What a hit costs';
+    hits.append(heading,...hitRows.map(({row})=>row));
+    card.append(hits);
+   }
    let shownPractice='';
    const paintPractice=()=>{
     const live=current();
@@ -1112,7 +1125,24 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const condition=remote&&armor?(worn?host.lowerArmorCondition?.():undefined)??armorCondition(live.armorCondition,armor):null;
     detail.textContent=(worn?'Equipped':'Packed')+' · '+(condition?.current===0?'0 Armor':profile.description);
     conditionDetail.hidden=!condition;
+    if(hits)hits.hidden=!condition;
     if(condition){
+     const wearing=equippedArmor(live);
+     const compare=wearing&&wearing!==armor?wearing:null;
+     const wornCondition=compare?(host.lowerArmorCondition?.()??armorCondition(live.armorCondition,compare)):null;
+     for(const {strength,row} of hitRows){
+      const outcome=armorContactOutcome(armor,condition.current,strength);
+      const previous=wornCondition?armorContactOutcome(compare,wornCondition.current,strength):null;
+      const value=(key:'damage'|'conditionLost')=>previous&&previous[key]!==outcome[key]
+       ?previous[key]+' → '+outcome[key]:String(outcome[key]);
+      const message=strength+'-point hit · '+value('damage')+' health · '+value('conditionLost')+' condition lost';
+      if(row.textContent!==message)row.textContent=message;
+     }
+     if(hits){
+      const scope=hits.querySelector('summary')!;
+      const label=compare?'Unguarded hits · worn → this piece':'Unguarded hit examples';
+      if(scope.textContent!==label)scope.textContent=label;
+     }
      const stage=armorConditionLabel(condition);
      const protection=String(condition.current&&armor?armorProtection(armor):0);
      if(card.dataset.bagProtection!==protection)card.dataset.bagProtection=protection;

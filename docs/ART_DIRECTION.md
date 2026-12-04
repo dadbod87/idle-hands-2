@@ -199,3 +199,5 @@ The original Bright idea shade anchors a warm pool on the furniture’s actual f
 Clover Court uses worn setts, Copper Row uses warm brick, Birch Bend uses light gravel and Larkspur Lane uses a dirt track. A common road edge joins each street to the center lane. The material fades at crossings and curves gently into the existing home approaches. Small verge plants mark the street character without taking an owned yard slot. The ground illustration derives from the existing address grid. Plot numbers, safe walkways and entry points use their established coordinates.
 
 In Lower Pumpworks, the gold outline marks an opening. Two pale diamonds beside the foe appear only when the confirmed strike is in range and usable. Keep the lunge, sweep and pressure warnings unmodified so the resident can watch the fight and act without scanning the text strip. The two shapes hold still with reduced motion.
+
+The Lower Pumpworks recovery parcel sits beside the pickup point when there is clear floor. Test both sides before using the tighter original position in a confined passage. The checked pickup point and the recovery action stay tied to the same floor coordinates.

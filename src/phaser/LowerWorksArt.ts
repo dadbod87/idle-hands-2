@@ -2,10 +2,10 @@ import {lowerRecoverySite} from '../game/lower-recovery.ts';
 import {ANNEX_STOPS,emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import type Phaser from 'phaser';
 import {paintPumpworksMasonry} from './PumpworksMasonry.ts';
-import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LANDING_BENCH, LOWER_ROOMS, SALVAGE_TRAY_ART, SLUICE_WAYMARKS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
+import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, levelFor, LANDING_BENCH, LOWER_ROOMS, LOWER_WORLDS, SALVAGE_TRAY_ART, SLUICE_WAYMARKS, WHEELHOUSE_CATWALK, WHEELHOUSE_GUIDE, type LowerRoom} from '../game/lower-pumpworks-room.ts';
 import {clearedField, distance, enemiesIn, LOWER_ENEMIES, LOWER_LOOT, PRESSURE_RADIUS, SWEEP_HALF_ANGLE, SWEEP_RADIUS,
   sweepHeading, type LowerClaim, type LowerEnemyId, type LowerView} from '../game/lower-pumpworks.ts';
-import {TILE, type Point} from '../game/world.ts';
+import {clearSegment, TILE, type Point} from '../game/world.ts';
 
 const outline=0x2e3b33;
 const stone={safe:0x998668,work:0xa38a62,water:0x56807a,danger:0x906d5a};
@@ -544,8 +544,13 @@ export class LowerWorksArt {
     const visible=site?.room===this.room;
     this.recoveryPack.setVisible(visible);
     if(visible){
-      const {x,y}=site.stop.point;
-      this.recoveryPack.setPosition(pixel(x)+11,pixel(y)).setDepth(pixel(y)-.5);
+      const point=site.stop.point;
+      const parcelOffset=.85;
+      const side=[parcelOffset,-parcelOffset].find(dx=>
+        clearSegment(this.room,point,{x:point.x+dx,y:point.y},LOWER_WORLDS[this.room]));
+      const x=side===undefined?pixel(point.x)+11:pixel(point.x+side);
+      const y=pixel(point.y);
+      this.recoveryPack.setPosition(x,y).setDepth(y-.5);
     }
     const cue=this.cue.clear();
     this.strikeReadyMark=false;

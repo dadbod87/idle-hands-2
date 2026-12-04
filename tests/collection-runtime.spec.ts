@@ -129,7 +129,19 @@ test('a fresh shared resident follows confirmed depot receipts on a phone to the
   await expect.poll(async()=>(await town(page))?.playerId).toBe('receipt-starter');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   expect((await town(page)).workshop.inventory).toEqual({scrap:0,timber:0,supplies:0});
-  await visit(page,'scrap');
+  await button('Places').tap();
+  await (await revealPlace(page,'[data-destination=clerk]')).tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe('clerk');
+  await page.locator('#interact').tap();
+  await expect(page.getByRole('dialog',{name:'Marlow · Town clerk'})).toBeVisible();
+  const depots=button('Find material depots');
+  await expect(depots).toBeInViewport();
+  await depots.tap();
+  await expect(page.locator('[data-destination=scrap]')).toBeFocused();
+  await page.locator('[data-destination=scrap]').tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe('scrap');
+  await page.locator('#interact').tap();
+  await expect(page.getByRole('dialog',{name:'Scrap depot'})).toBeVisible();
   const route=[
    ['scrap','Walk to Timber depot','Timber depot'],
    ['timber','Walk to Supplies depot','Supplies depot'],

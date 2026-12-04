@@ -59,6 +59,8 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await expect(button(nell,'Chat')).toBeFocused();
   await expect.poll(()=>bubble(box,'nearby-nell'),{timeout:11000}).toBe(null);
   await button(box,'Journal').tap();
+  await expect(box.locator('.journal-activities').getByRole('button',{name:'Nearby chat',exact:true})).toBeVisible();
+  await expect(box.locator('.journal-activities').getByRole('button',{name:'Check supply favors',exact:true})).toBeVisible();
   await button(box,'Nearby chat').tap();
   await expect(journal(box)).toContainText(reply);
   await expect(journal(box).locator('time')).toHaveCount(1);

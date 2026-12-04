@@ -113,7 +113,10 @@ test('A recipient away from the shelf sees the private notice and can walk there
   await expect(notice).toBeVisible();
   await b.screenshot({path:info.outputPath('phone-pending-favor-journal.png')});
   await use(b,'Journal',true);
-  await use(b,'Check supply favors',true);
+  const waiting=b.locator('[data-journal-favor]');
+  await expect(waiting.getByRole('heading',{name:'A supply favor is waiting'})).toBeInViewport();
+  await expect(b.locator('.journal-activities').getByRole('button',{name:'Check supply favors',exact:true})).toHaveCount(0);
+  await waiting.getByRole('button',{name:'Check supply favors',exact:true}).tap();
   await expect(b.locator('.supply-favors')).toContainText('1 Supply from Clove');
   await expect(button(b,'Accept Supply from Clove')).toHaveCount(0);
   expect(await b.evaluate(()=>(window as any).__pilot.snapshot().position)).toEqual(before);

@@ -459,6 +459,29 @@ test('The staff trades opening damage for space and a push stays on chamber floo
 });
 
 
+test('Breeze spells are prepared upstairs and removing Intelligence restores the default',()=>{
+ const staff=play(prepared(),'borrow-staff','locker');
+ const live={connected:true as const,earnedTraining:1};
+ assert.equal(staff.staffSpell,undefined);
+ assert.equal(applyPumpworks(staff,'prepare-bind','bench',0,live).ok,false);
+ const trained=applyPumpworks(staff,'train-intelligence','training',0,live);
+ assert.ok(trained.ok);
+ assert.equal(applyPumpworks(trained.state,'prepare-bind','elsewhere',0,live).ok,false);
+ const bound=applyPumpworks(trained.state,'prepare-bind','bench',0,live);
+ assert.ok(bound.ok);
+ const loaded=pumpworksRecordSchema.parse(JSON.parse(JSON.stringify(bound.state)));
+ assert.equal(loaded.staffSpell,'bind');
+ assert.equal(loaded.staff,'equipped');
+ assert.equal(applyPumpworks(loaded,'prepare-bind','bench',0,live).ok,false);
+ const ward=applyPumpworks(loaded,'prepare-ward','bench',0,live);
+ assert.ok(ward.ok);
+ assert.equal(ward.state.staffSpell,undefined);
+ const untrained=applyPumpworks(loaded,'untrain-intelligence','training',0,live);
+ assert.ok(untrained.ok);
+ assert.equal(untrained.state.staffSpell,undefined);
+ assert.match(untrained.message,/Ward/);
+});
+
 test('The forge owns one timed practice blank and two vests cannot stack',()=>{
  const start=Date.UTC(2026,10,25,18);
  const at=(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now:number)=>{

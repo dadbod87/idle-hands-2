@@ -627,8 +627,12 @@ export class LowerWorksArt {
             .arc(startX,startY,reach,angle-.48,angle+.48).strokePath();
         }
       }
+      if(impact.kind==='bind'){
+        cue.lineStyle(3,0xc7eae1,1).strokeEllipse(x,y+8,34,13).strokeEllipse(x,y-3,29,11);
+        cue.lineBetween(x-9,y+14,x-9,y-6).lineBetween(x+9,y+14,x+9,y-6);
+      }
       const radius=impact.kind==='clear'?25:17;
-      cue.lineStyle(3,impact.kind==='heal'?0xd7f3bf:impact.kind==='damage'?0xf3a786:impact.kind==='ward'?0xd8ede2:0xffdc86,1).strokeCircle(x,y,radius);
+      if(impact.kind!=='bind')cue.lineStyle(3,impact.kind==='heal'?0xd7f3bf:impact.kind==='damage'?0xf3a786:impact.kind==='ward'?0xd8ede2:0xffdc86,1).strokeCircle(x,y,radius);
       if(impact.kind==='heal')cue.lineBetween(x-5,y,x+5,y).lineBetween(x,y-5,x,y+5);
     }
   }

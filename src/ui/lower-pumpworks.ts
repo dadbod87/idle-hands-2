@@ -1,4 +1,5 @@
 import {REPEATER_CAPACITY} from '../game/hedgerow-repeater.ts';
+import {BIND_MANA} from '../game/breeze-spells.ts';
 import {defensiveCast} from '../game/stormglass-caster.ts';
 import {fieldConditionReadout,fieldConditionWarning} from '../game/armor-condition.ts';
 import {LOWER_ENEMIES,orchardSnackRemaining,ORCHARD_SNACK_HEAL, type LowerClaim, type LowerInput, type LowerReply, type LowerView} from '../game/lower-pumpworks.ts';
@@ -99,7 +100,8 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const active=view();
     if(!active?.encounter||action==='strike'&&(!active.weapon||strike.disabled))return;
     if(action==='ward'&&(!defensiveCast(active.weapon)||ward.disabled))return;
-    return perform({id:crypto.randomUUID(),kind:'combat',encounter:active.encounter,turn:active.turn,action});
+    return perform({id:crypto.randomUUID(),kind:'combat',encounter:active.encounter,turn:active.turn,
+      action:action==='ward'&&active.preparedSpell==='bind'?'bind':action});
   }
   function reload(){
     const active=view();
@@ -151,7 +153,9 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const warning=fieldConditionWarning(previousArmorStage,condition.stage,condition.item);
     if(warning||condition.stage==='none'||condition.stage==='Serviceable')say(conditionAlert,warning);
     previousArmorStage=condition.stage;
-    const spell=defensiveCast(active?.weapon);
+    const defense=defensiveCast(active?.weapon);
+    const binding=active?.preparedSpell==='bind';
+    const spell=binding?{name:'Bind',mana:BIND_MANA}:defense;
     const mana=spell?active?.progress.mana??active?.maxMana??0:0;
     const protectedNow=!!active?.wardUntil&&active.wardUntil>active.serverAt;
     const magazine=active?.magazine;
@@ -169,12 +173,13 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     if(magazine)say(manaLabel,magazine.rounds+'/'+REPEATER_CAPACITY+' bolts');
     root.toggleAttribute('data-ward-equipped',!!spell);
     if(spell)say(manaLabel,'Mana '+mana+'/'+active?.maxMana+(protectedNow?' · '+spell.name+' active':''));
-    ward.disabled=working||!allowed||!phase||!spell||mana<spell.mana||protectedNow;
+    ward.disabled=working||!allowed||!phase||!spell||mana<spell.mana||protectedNow||binding&&!active?.bindReady;
     const wardHelp=!spell?'':protectedNow?spell.name+' active.':(active?.maxMana??0)<spell.mana?
       'Train Intelligence at the workshop to hold '+spell.mana+' Mana.':mana<spell.mana?
       'Need '+spell.mana+' Mana. Rest at the lamplit bench.':
-      'Use '+spell.mana+' Mana. Absorb '+spell.prevention+' damage from the next '+
-       (spell.target==='pressure'?'pressure burst':'hit')+' within '+spell.duration/1000+' seconds.';
+      binding?'Use 2 Mana to interrupt a mite or crawler winding up within staff reach.':
+      defense?'Use '+defense.mana+' Mana. Absorb '+defense.prevention+' damage from the next '+
+       (defense.target==='pressure'?'pressure burst':'hit')+' within '+defense.duration/1000+' seconds.':'';
     if(ward.title!==wardHelp){
       ward.title=wardHelp;
       if(wardHelp)ward.setAttribute('aria-description',wardHelp);
@@ -196,7 +201,7 @@ export function setupDepths({root,view,canAct,send,message}:DepthsUI){
     const inReach=phase==='opening'&&strikeCue==='ready';
     root.toggleAttribute('data-opening-in-reach',inReach);
     say(status,!active?'Checking the passage…':phase==='windup'?
-      (enemy?.warning?.kind==='pressure'?'Pressure burst · step out':
+      (binding&&active.bindReady&&mana>=BIND_MANA?'Windup · Bind now':enemy?.warning?.kind==='pressure'?'Pressure burst · step out':
         enemy?.warning?.kind==='sweep'?'Sweep · move out of the fan':'Lunge · move aside'):
       active.drawUntil?'Drawing bow · hold still':
       phase==='opening'?(active.collectorCounterUsed?'Shell recovering':

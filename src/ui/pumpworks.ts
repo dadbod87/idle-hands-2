@@ -1,3 +1,4 @@
+import {BIND_MANA,isBreezePreparation} from '../game/breeze-spells.ts';
 import {FIELD_DRESSING_ART,FIELD_DRESSING_COST,FIELD_DRESSING_HEAL,FIELD_DRESSING_NAME,FIELD_DRESSING_TIME,isFieldDressingAction} from '../game/field-dressing.ts';
 import {defensiveCast,isStormglassAction,STORMGLASS_COST,STORMGLASS_ORDER_MS,STORMGLASS_PROFILE} from '../game/stormglass-caster.ts';
 import {isRepeaterAction,REPEATER_CAPACITY,REPEATER_COST,REPEATER_ORDER_MS,REPEATER_PROFILE,REPEATER_RELOAD_MS} from '../game/hedgerow-repeater.ts';
@@ -10,7 +11,7 @@ import {BUCKLER_ART,BUCKLER_COST,BUCKLER_NAME,BUCKLER_ORDER_MS} from '../game/wi
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady} from '../game/field-lantern.ts';
 import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition,isPlateCondition,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
-import {trainingHealth,weaponRecovery} from '../game/adventurer-attributes.ts';
+import {trainingHealth,trainingMana,weaponRecovery} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
 import {learnedCounter,learnedReach,MAX_WEAPON_RANK,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
@@ -223,7 +224,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const view=remote.view();
    if(!view||!remote.ready()||token()!==expected)return 'Check the confirmed field record and try again.';
    return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action,
-    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)||isFieldDressingAction(action)||isPlateAction(action)||isRepeaterAction(action)||isStormglassAction(action)?{expectedPlayerId:view.playerId}:{})},present);
+    ...(action==='wake'||isTwoHandFit(action)||isJerkinAction(action)||isFieldDressingAction(action)||isBreezePreparation(action)||isPlateAction(action)||isRepeaterAction(action)||isStormglassAction(action)?{expectedPlayerId:view.playerId}:{})},present);
   }
   record=readPumpworks(storage);
   if(!record.ok){host.feedback(record.message);return record.message;}
@@ -961,6 +962,17 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      panel.append(paragraph('Rest here to restore health and reset an unfinished encounter.'));
      add('Rest and restore health','rest');
     }else panel.append(paragraph('You’re rested.'));
+    if(remote&&place==='bench'&&!state.recovering&&state.staff!=='unissued'){
+     const bind=state.staffSpell==='bind', canBind=trainingMana(state.training)>=BIND_MANA;
+     const spells=document.createElement('section');
+     spells.setAttribute('aria-label','Breeze staff spells');
+     spells.append(paragraph(bind?'Breeze staff · Bind prepared':'Breeze staff · Ward prepared'),
+      paragraph(bind?'Bind interrupts a mite or crawler preparing to attack. Costs 2 Mana.':
+       canBind?'Ward absorbs the next hit for 1 Mana. Bind interrupts a mite or crawler preparing to attack for 2 Mana.':
+        'Ward absorbs the next hit for 1 Mana. Train Intelligence at the workshop to unlock Bind.'));
+     if(bind||canBind)spells.append(button(bind?'Prepare Ward':'Prepare Bind',()=>void submit(bind?'prepare-ward':'prepare-bind')));
+     panel.append(spells);
+    }
     if(state.satchel==='at-pump')lostProperty(false,place==='bench');
     if(remote&&place==='bed'&&!state.recovering)panel.append(button('Walk to the workshop door',host.walkToBedExit));
    }else if(place==='cache'){
@@ -1133,12 +1145,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const live=current();
     if(live&&item!=='vest'&&item!=='riveted'&&item!=='jerkin'&&item!=='plate'){
      const marks=live.weaponPractice?.[item]??0;
-     const key=marks+':'+(live.training?.dexterity??0);
+     const binding=item==='staff'&&live.staffSpell==='bind';
+     const key=marks+':'+(live.training?.dexterity??0)+':'+binding;
      if(shownPractice===key)return;
      shownPractice=key;
      const rank=weaponRank(marks),name=WEAPON_SKILL_NAMES[item],weapon=FIELD_WEAPONS[item];
      const spell=defensiveCast(item);
-     const defense=spell?[[
+     const defense=binding?[['Bind','2 Mana · interrupts a mite or crawler winding up within reach']]:spell?[[
       spell.name,spell.mana+' Mana · '+attackUnits.format(spell.duration/1000)+' s · blocks up to '+
        spell.prevention+' damage from the next '+(spell.target==='pressure'?'pressure burst':'hit'),
      ]]:[];
@@ -1154,7 +1167,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       ...defense,
      ]){
       const row=document.createElement('div');
-      if(label===spell?.name)row.className='weapon-defense-facts';
+      if(label==='Bind'||label===spell?.name)row.className='weapon-defense-facts';
       const term=document.createElement('dt'),number=document.createElement('dd');
       term.textContent=label;
       number.textContent=value;

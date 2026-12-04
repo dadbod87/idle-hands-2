@@ -1,3 +1,5 @@
+import {BIND_OPENING_MS} from '../src/game/breeze-spells.ts';
+import {PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
 import {STORMGLASS_ORDER_MS} from '../src/game/stormglass-caster.ts';
 import {REPEATER_ORDER_MS,REPEATER_RELOAD_MS} from '../src/game/hedgerow-repeater.ts';
 import assert from 'node:assert/strict';
@@ -746,7 +748,7 @@ test('A Lower Pumpworks hit commits Health, armor condition and a defeat checkpo
  }finally{await pool.end();}
 });
 
-test('A staff Ward spends saved Mana once, absorbs one hit and refills at the landing',
+test('Breeze Ward and Bind spend Mana once, with separate preparation and combat effects',
  {skip:!target,timeout:17000},async()=>{
  const pool=database(target);
  const resident={id:'staff-ward-lark',name:'Lark'};
@@ -764,9 +766,9 @@ test('A staff Ward spends saved Mana once, absorbs one hit and refills at the la
   app=undefined;
   await current?.close();
  }
- async function start(position:Point){
+ async function start(position:Point,room:TownPosition['room']=upper){
   await stop();
-  await town.savePosition(resident.id,{room:upper,position});
+  await town.savePosition(resident.id,{room,position});
   app=createTownServer({pool,secret:randomUUID()+randomUUID(),now:()=>now,transportNow:()=>transportAt+=150,port:0,
    fixtureResidents:[resident]});
   base='http://127.0.0.1:'+await app.listen();
@@ -793,7 +795,7 @@ test('A staff Ward spends saved Mana once, absorbs one hit and refills at the la
   assert.equal(response.status,200,await response.clone().text());
   return await response.json() as LowerReply;
  }
- const ward=(state:LowerView):LowerInput=>({kind:'combat',id:randomUUID(),encounter:state.encounter!,turn:state.turn,action:'ward'});
+ const ward=(state:LowerView):Extract<LowerInput,{kind:'combat'}>=>({kind:'combat',id:randomUUID(),encounter:state.encounter!,turn:state.turn,action:'ward'});
  try{
   if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
   await migrate(pool);
@@ -845,6 +847,53 @@ test('A staff Ward spends saved Mana once, absorbs one hit and refills at the la
   assert.equal(rest.view.progress.health,8);
   assert.equal(rest.view.progress.mana,2);
   assert.equal((await submit(second)).view.progress.mana,2);
+
+  const prepare=async(expectedPlayerId:string)=>{
+   const current=await send('field');
+   assert.equal(current.status,200);
+   const {view}=await current.json() as {view:SharedFieldView};
+   return send('field',{
+    kind:'station',id:randomUUID(),revision:view.state.revision,action:'prepare-bind',expectedPlayerId,
+   });
+  };
+  assert.equal((await prepare(resident.id)).status,409);
+  await start(PUMPWORKS_SAFE_BENCH,'pumpworks');
+  assert.equal((await prepare('another-resident')).status,409);
+  const prepared=await prepare(resident.id);
+  assert.equal(prepared.status,200);
+  assert.equal((await prepared.json()).view.state.staffSpell,'bind');
+
+  await start({x:center.x-1.5,y:center.y});
+  const current=await advance(view=>view.bindReady===true);
+  assert.equal(current.preparedSpell,'bind');
+  assert.equal(current.progress.mana,2);
+  assert.equal(current.enemy?.phase,'windup');
+  const unchanged=await submit(ward(current));
+  assert.equal(unchanged.ok,false);
+  assert.equal(unchanged.view.progress.mana,2);
+  const bind:LowerInput={...ward(unchanged.view),action:'bind'};
+  const interrupted=await submit(bind);
+  assert.ok(interrupted.ok,interrupted.message);
+  assert.equal(interrupted.view.progress.mana,0);
+  assert.equal(interrupted.view.progress.health,current.progress.health);
+  assert.equal(interrupted.view.enemy?.health,current.enemy?.health);
+  assert.equal(interrupted.view.enemy?.phase,'opening');
+  assert.equal(interrupted.view.enemy?.warning,null);
+  assert.equal(interrupted.view.enemy?.until,now+BIND_OPENING_MS);
+  assert.equal(interrupted.view.impact?.kind,'bind');
+  assert.equal(interrupted.view.wardUntil,undefined);
+
+  assert.equal((await submit(bind)).replayed,true);
+  assert.equal((await submit({...bind,action:'ward'})).ok,false);
+  const strike=await submit({...ward(interrupted.view),action:'strike'});
+  assert.ok(strike.ok,strike.message);
+  assert.match(strike.message,/Counter landed/);
+
+  await start(LANDING_BENCH.point);
+  assert.equal((await advance(()=>true)).progress.mana,0);
+  assert.equal((await submit(bind)).replayed,true);
+  assert.equal((await submit({kind:'rest',id:randomUUID()})).view.progress.mana,2);
+  assert.equal((await submit(bind)).view.progress.mana,2);
  }finally{await stop();await pool.end();}
 });
 

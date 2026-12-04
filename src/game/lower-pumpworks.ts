@@ -23,7 +23,7 @@ const lowerProgressFields=z.object({
   revision:z.number().int().min(0).max(1_000_000),
   health:z.number().int().min(1).max(MAX_FIELD_HEALTH),
   mana:z.number().int().min(0).max(MAX_FIELD_MANA).optional(),
-  wardReceipt:z.object({id:z.uuid(),encounter:z.uuid(),turn:z.number().int().positive().max(1_000_000)}).strict().optional(),
+  wardReceipt:z.object({spell:z.literal('bind').optional(),id:z.uuid(),encounter:z.uuid(),turn:z.number().int().positive().max(1_000_000)}).strict().optional(),
   miteCleared:z.boolean(),
   miteKeyClaim:claimId.optional(),
   toolClaim:claimId,
@@ -124,7 +124,7 @@ export const lowerInputSchema=z.discriminatedUnion('kind',[
   z.object({...frameBase,kind:z.literal('use-field-dressing'),expectedPlayerId:z.string().min(1).max(32),
     expectedRevision:z.number().int().min(0).max(1_000_000)}).strict(),
   z.object({...frameBase,kind:z.literal('combat'),encounter:z.uuid(),turn:z.number().int().min(1).max(1_000_000),
-    action:z.enum(['strike','brace','ward'])}).strict(),
+    action:z.enum(['strike','brace','ward','bind'])}).strict(),
 ]);
 export type LowerInput=z.infer<typeof lowerInputSchema>;
 const warning=z.discriminatedUnion('kind',[
@@ -146,6 +146,8 @@ export const lowerViewSchema=z.object({
   magazine:repeaterMagazineSchema.optional(),
   orchardSnacks:z.number().int().min(0).max(SNACK_CAP).optional(),
   maxMana:z.number().int().min(1).max(MAX_FIELD_MANA).optional(),
+  preparedSpell:z.literal('bind').optional(),
+  bindReady:z.literal(true).optional(),
   wardUntil:z.number().int().nonnegative().optional(),
   armorCondition:armorConditionSchema.shape.padded.unwrap().or(armorConditionSchema.shape.riveted.unwrap()).or(armorConditionSchema.shape.jerkin.unwrap()).or(armorConditionSchema.shape.plate.unwrap()).optional(),
   enemy:z.object({
@@ -162,11 +164,12 @@ export const lowerViewSchema=z.object({
   drawResult:z.object({id:z.uuid(),message:z.string().max(300)}).strict().nullable(),
   impact:z.discriminatedUnion('kind',[
     z.object({kind:z.enum(['strike','clear']),point,from:point,weapon:z.enum(FIELD_WEAPON_IDS),until:z.number().int().nonnegative()}).strict(),
-    z.object({kind:z.enum(['damage','blocked','heal','ward']),point,until:z.number().int().nonnegative()}).strict(),
+    z.object({kind:z.enum(['damage','blocked','heal','ward','bind']),point,until:z.number().int().nonnegative()}).strict(),
   ]).nullable(),
   returnTo:point.nullable(),
 }).strict().refine(view=>view.progress.health<=(view.maxHealth??FIELD_HEALTH)&&
-  (view.maxMana===undefined||view.progress.mana===undefined||view.progress.mana<=view.maxMana));
+  (view.maxMana===undefined||view.progress.mana===undefined||view.progress.mana<=view.maxMana)&&
+  (!view.preparedSpell||view.weapon==='staff')&&(!view.bindReady||view.preparedSpell==='bind'));
 export type LowerView=z.infer<typeof lowerViewSchema>;
 export type LowerEnemy=NonNullable<LowerView['enemy']>;
 export type LowerWarning=NonNullable<LowerEnemy['warning']>;

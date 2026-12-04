@@ -1,3 +1,4 @@
+import {BIND_MANA,isBreezePreparation,type BreezePreparation} from './breeze-spells.ts';
 import {FIELD_DRESSING_COST,FIELD_DRESSING_NAME,FIELD_DRESSING_TIME,fieldDressingSchema,type FieldDressingAction} from './field-dressing.ts';
 import {beginStormglass,STORMGLASS_COST,stormglassOrderSchema,type StormglassAction} from './stormglass-caster.ts';
 import {beginRepeater,REPEATER_COST,repeaterOrderSchema,type RepeaterAction} from './hedgerow-repeater.ts';
@@ -8,7 +9,7 @@ import {beginMaul,MAUL_COST,maulOrderSchema,type MaulAction} from './gatekeeper-
 import {BUCKLER_COST,bucklerSchema,startBuckler,type BucklerAction} from './wicket-buckler.ts';
 import {beginLantern,fieldLanternSchema,lanternReady,LANTERN_MATERIALS,type LanternAction} from './field-lantern.ts';
 import {armorCondition,armorMaterialCost,armorConditionLabel,armorConditionSchema,canReplaceArmor,nextRepair,ARMOR_WEAR_PER_HIT,LOAN_CONDITION,RIVETED_CONDITION,type ArmorConditions,type ArmorMaintenanceAction} from './armor-condition.ts';
-import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,trainingAllocationSchema,trainingHealth,untrained,type TrainingAction} from './adventurer-attributes.ts';
+import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,trainingAllocationSchema,trainingHealth,trainingMana,untrained,type TrainingAction} from './adventurer-attributes.ts';
 import {beginFinishing,finishingOrderSchema,finishingReady,tradeRank} from './trade-practice.ts';
 import {FORGE_ORDER_MS,forgeOrderSchema,forgeReady} from './forge-order.ts';
 import {z} from 'zod';
@@ -33,6 +34,7 @@ export const pumpworksRecordSchema=z.object({
  rod:z.enum(['unissued','packed','equipped']),
  bow:z.enum(['unissued','packed','equipped']).default('unissued'),
  staff:z.enum(['unissued','packed','equipped']).default('unissued'),
+ staffSpell:z.literal('bind').optional(),
  maul:z.enum(['packed','equipped']).optional(),
  maulOrder:maulOrderSchema.optional(),
  pike:z.enum(['packed','equipped']).optional(),
@@ -111,6 +113,7 @@ export const pumpworksRecordSchema=z.object({
     ||state.rod==='unissued'&&state.forge!==undefined
     ||state.rod==='unissued'&&state.kerchiefDye!==undefined&&state.kerchiefDye!=='none'
     ||state.rod==='unissued'&&(state.oatcake!=='unissued'||state.bow!=='unissued'||state.staff!=='unissued'||state.vest!=='unissued'||state.kerchief!=='none')
+    ||state.staffSpell!==undefined&&(state.staff==='unissued'||trainingMana(state.training)<BIND_MANA)
     ||state.blade!=='unissued'&&(!state.reported||state.rod==='unissued')
     ||state.satchelRecoverBy!==undefined&&state.satchel!=='at-pump'
     ||(state.rod==='unissued')!==(state.satchel==='none')){
@@ -123,7 +126,7 @@ export function fieldSewingOrder(state:PumpworksState|undefined){
  if(jerkin?.phase==='working')return {name:JERKIN_NAME,readyAt:jerkin.readyAt};
  if(dressing?.phase==='working')return {name:FIELD_DRESSING_NAME,readyAt:dressing.readyAt};
 }
-export type PumpworksAction=JerkinAction|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksAction=JerkinAction|BreezePreparation|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'sewing-table'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -207,7 +210,16 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   if(place!=='training'||state.fight)return refuse('Use the workshop bench to train while safe.');
   const allocation=reviseTraining(state.training??untrained,action,options.earnedTraining??0);
   if(!allocation)return refuse('Choose an available training point.');
-  return accept({training:allocation,health:Math.min(state.health,trainingHealth(allocation))},'Training saved.');
+  const restoreWard=state.staffSpell==='bind'&&trainingMana(allocation)<BIND_MANA;
+  return accept({training:allocation,health:Math.min(state.health,trainingHealth(allocation)),
+   ...(restoreWard?{staffSpell:undefined}:{})},restoreWard?'Training saved. Breeze staff returned to Ward.':'Training saved.');
+ }
+ if(isBreezePreparation(action)){
+  if(!options.connected||place!=='bench'||state.fight||state.staff==='unissued')return refuse('Take your Breeze staff to the dry bench to prepare a spell.');
+  const bind=action==='prepare-bind';
+  if(bind&&trainingMana(state.training)<BIND_MANA)return refuse('Train Intelligence to hold 2 Mana for Bind.');
+  if(bind===(state.staffSpell==='bind'))return refuse('That spell is already prepared.');
+  return accept({staffSpell:bind?'bind':undefined},bind?'Bind prepared.':'Ward prepared.');
  }
  if(isTwoHandFit(action)){
   if(!options.connected||place!=='elsewhere'||state.fight)return refuse('Review your fit after leaving the encounter.');

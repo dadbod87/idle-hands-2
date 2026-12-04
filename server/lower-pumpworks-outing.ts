@@ -1,3 +1,4 @@
+import {BIND_MANA,BIND_OPENING_MS} from '../src/game/breeze-spells.ts';
 import {FIELD_DRESSING_HEAL} from '../src/game/field-dressing.ts';
 import {defenseAgainst,defensiveCast} from '../src/game/stormglass-caster.ts';
 import {interruptRepeater,readyRepeater,reloadRepeater,settleRepeater,spendRepeaterRound,type RepeaterMagazine} from '../src/game/hedgerow-repeater.ts';
@@ -22,7 +23,7 @@ import {LowerSalvageBlocked,type LowerWorksStore} from './lower-pumpworks-store.
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
   progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number;
-  weapon:FieldWeapon|null; buckler:boolean; armor:number; marks:number; fightPractice:number; oatcake:boolean; dressing:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation;
+  weapon:FieldWeapon|null; buckler:boolean; armor:number; marks:number; fightPractice:number; oatcake:boolean; dressing:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation; preparedSpell?:'bind';
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
   magazine:RepeaterMagazine; reloadReceipt?:string;
   draw:{id:string;from:Point;until:number}|null; drawResult:LowerView['drawResult'];
@@ -63,6 +64,7 @@ export class LowerWorksOuting {
     const outing:Outing={
       progress:saved.progress,orchardSnacks:saved.orchardSnacks,room,at:now,sentAt:-Infinity,
       weapon,buckler:gear.buckler?.phase==='equipped',armor:fieldArmor(gear),armorCondition:armor?armorCondition(gear.armorCondition,armor):undefined,marks:weapon?gear.weaponPractice?.[weapon]??0:0,training:gear.training,
+      ...(weapon==='staff'&&gear.staffSpell?{preparedSpell:gear.staffSpell}:{}),
       fightPractice:0,magazine:previous?.magazine??readyRepeater(),reloadReceipt:previous?.reloadReceipt,
       oatcake:gear.oatcake==='packed'&&gear.satchel==='carried',dressing:gear.fieldDressing?.phase==='packed',
       enemy:null,encounter:null,turn:1,beat:0,counterUsed:false,strikeAt:0,braceUntil:0,braceAt:0,wardUntil:0,draw:null,drawResult:null,impact:null,returnTo:null,
@@ -84,6 +86,8 @@ export class LowerWorksOuting {
       ...(outing.dressing?{fieldDressing:true as const}:{}),
       ...(outing.weapon==='repeater'?{magazine:settleRepeater(outing.magazine,now)}:{}),
       ...(defensiveCast(outing.weapon)?{maxMana:trainingMana(outing.training)}:{}),
+      ...(outing.preparedSpell?{preparedSpell:outing.preparedSpell}:{}),
+      ...(this.bindTarget(outing,feet,now)?{bindReady:true as const}:{}),
       ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
       ...(outing.armorCondition?{armorCondition:outing.armorCondition}:{}),
       ...(strikeCue?{strikeCue}:{}),
@@ -91,6 +95,12 @@ export class LowerWorksOuting {
       encounter:outing.encounter,turn:outing.turn,collectorCounterUsed:outing.enemy?.id==='collector'&&outing.counterUsed,drawUntil:outing.draw?.until??null,
       drawResult:outing.drawResult,braced:outing.braceUntil>now,impact:outing.impact&&outing.impact.until>now?outing.impact:null,returnTo:outing.returnTo,
     };
+  }
+  private bindTarget(outing:Outing,feet:Point,now:number){
+    const {room,enemy}=outing;
+    if(outing.preparedSpell!=='bind'||!room||!enemy||enemy.id==='collector'||enemy.phase!=='windup'||now>=enemy.until)return;
+    if(!insideTerritory(enemy.id,feet)||lowerStrikeContact(room,enemy,feet,'staff',outing.marks)!=='ready')return;
+    return enemy;
   }
   private strikeCue(outing:Outing,feet:Point,now:number):LowerView['strikeCue']{
     const {room,enemy,weapon}=outing;
@@ -439,8 +449,9 @@ export class LowerWorksOuting {
     if(input.kind!=='combat')return this.claim(playerId,position,outing,input.kind,input.id,now,reply);
     const wardReceipt=outing.progress.wardReceipt;
     if(wardReceipt?.id===input.id){
-      if(input.action==='ward'&&input.encounter===wardReceipt.encounter&&input.turn===wardReceipt.turn)
-        return reply(true,'That Ward already counted.',{replayed:true});
+      const spell=wardReceipt.spell??'ward';
+      if(input.action===spell&&input.encounter===wardReceipt.encounter&&input.turn===wardReceipt.turn)
+        return reply(true,spell==='bind'?'That Bind already counted.':'That Ward already counted.',{replayed:true});
       return reply(false,'That request belongs to another action.');
     }
     const request=JSON.stringify(input),last=outing.last;
@@ -455,7 +466,22 @@ export class LowerWorksOuting {
       outing.last={id:input.id,request,ok,message};
       return reply(ok,message);
     };
+    if(input.action==='bind'){
+      const target=this.bindTarget(outing,position.position,now);
+      if(!target)return finish(false,'Bind needs a nearby mite or crawler that is winding up.');
+      const mana=outing.progress.mana??trainingMana(outing.training);
+      if(mana<BIND_MANA)return finish(false,'Need 2 Mana to Bind. Rest at the lamplit bench.');
+      if(outing.progress.oatcakeReceipt===input.id||Object.values(LOWER_LOOT).some(chest=>outing.progress[chest.field]===input.id))
+        return finish(false,'That request belongs to another action.');
+      outing.progress=(await this.store.advance(playerId,outing.progress,{
+        mana:mana-BIND_MANA,wardReceipt:{id:input.id,encounter:input.encounter,turn:input.turn,spell:'bind'},
+      }))!.progress;
+      outing.enemy={...target,phase:'opening',until:now+BIND_OPENING_MS,warning:null};
+      outing.impact={kind:'bind',point:target.position,until:now+520};
+      return finish(true,'Bind interrupted the attack. Counter now.');
+    }
     if(input.action==='ward'){
+      if(outing.preparedSpell==='bind')return finish(false,'Bind is prepared. Prepare Ward at the dry bench.');
       const ability=defensiveCast(outing.weapon);
       if(!ability)return finish(false,'Equip a field staff to cast protection.');
       if(outing.wardUntil>now)return finish(false,'Your '+ability.name+' is already active.');

@@ -24,6 +24,10 @@ async function renderedWorld(p:Page){
 }
 for(const shape of [{name:'phone320',width:320,height:640},{name:'phone360',width:360,height:780}])test('town life '+shape.name+': native scenic route reveals the named pond, preserves progress and keeps touch mapping exact',async({browser})=>{
  test.setTimeout(120000);mkdirSync(out,{recursive:true});const c=await browser.newContext({viewport:shape,hasTouch:true}),p=await c.newPage(),errors:string[]=[],api:string[]=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url());});await boot(p);const before=await p.evaluate(()=>(window as any).__pilot.workshop());
+ const idle=await visual(p);
+ expect(idle.commons.life.butterflies).toEqual([]);
+ await p.waitForTimeout(350);
+ expect((await visual(p)).commons.life.draws).toBe(idle.commons.life.draws);
  await p.locator('#places').tap();await expect(p.locator('[data-places-group="walks"] > summary')).toContainText('Town walks & scenery · 6');await p.getByRole('button',{name:'Close panel'}).tap();await walk(p,'commons-pond');
  await expect.poll(async()=>water(await visual(p)).width).toBeGreaterThanOrEqual(48);expect(water(await visual(p)).height).toBeGreaterThanOrEqual(60);
  const arrived=await state(p),at=await p.evaluate(v=>(window as any).__pilot.screenPoint(v.x,v.y),arrived.position),b=(await p.locator('canvas').boundingBox())!;
@@ -46,7 +50,7 @@ test('town life native2K/4K: distinct shore and gathering detail, stable world a
  const view=(await visual(p)).commons.life;
  await expect.poll(async()=>(await visual(p)).commons.life.strider).not.toEqual(view.strider);
  await expect.poll(async()=>(await visual(p)).commons.life.moorhen).not.toEqual(view.moorhen);await p.setViewportSize({width:3840,height:2160});const resizePaint=await renderedWorld(p);await p.screenshot({path:out+'/life-4k-pond.png'});
- const a=(await visual(p)).commons.life;await p.waitForTimeout(1100);const b=(await visual(p)).commons.life;expect(a.butterflies).not.toEqual(b.butterflies);expect(b.draws-a.draws).toBeLessThanOrEqual(13);expect(b.butterflies).toHaveLength(6);expect((await visual(p)).camera.zoom).toBe(1);
+ const a=(await visual(p)).commons.life;await p.waitForTimeout(1100);const b=(await visual(p)).commons.life;expect(a.butterflies).not.toEqual(b.butterflies);expect(b.draws-a.draws).toBeLessThanOrEqual(13);expect(b.butterflies.length).toBeGreaterThan(0);expect(b.butterflies.length).toBeLessThan(6);expect((await visual(p)).camera.zoom).toBe(1);
  await p.emulateMedia({reducedMotion:'reduce'});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(false);const quiet=(await visual(p)).commons.life;await p.waitForTimeout(350);expect(quiet.moorhen).toMatchObject({dip:0});expect(quiet.strider).toMatchObject({push:0});expect(quiet.dragonfly).toBeTruthy();expect((await visual(p)).commons.life).toEqual(quiet);await p.emulateMedia({reducedMotion:'no-preference'});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(true);
  // Synthetic hidden-document state affects presentation only; no clock advance.
  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(false);await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'));});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(true);

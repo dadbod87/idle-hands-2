@@ -1,21 +1,31 @@
 import type Phaser from 'phaser';
 import type {RiverSpot,RiverSurvey} from '../game/river-survey.ts';
 import {COMMONS_PONDS} from '../game/town-expansion.ts';
-import {commonsWingPose,MOORHEN_LANE,moorhenPose,STRIDER_LANE,striderPose,DRAGONFLY_LANE,DRAGONFLY_PERCH,dragonflyPose,riverCurrents} from '../art/commons-life.ts';
+import {COMMONS_WINGS,commonsWingPose,MOORHEN_LANE,moorhenPose,STRIDER_LANE,striderPose,DRAGONFLY_LANE,DRAGONFLY_PERCH,dragonflyPose,riverCurrents} from '../art/commons-life.ts';
 const floatPoints:Record<RiverSpot,{x:number;y:number}>={
  reeds:{x:2310,y:371},
  bridge:{x:2256,y:349},
  riffle:{x:2346,y:359},
 };
 
-function pondLaneVisible(camera:Phaser.Geom.Rectangle,lane:typeof MOORHEN_LANE){
- return camera.right>=lane.left&&camera.left<=lane.right&&camera.bottom>=lane.top&&camera.top<=lane.bottom;
+type ViewBounds={left:number;top:number;right:number;bottom:number};
+const pondLifeAreas=[MOORHEN_LANE,STRIDER_LANE,DRAGONFLY_LANE];
+const pondRingAreas=COMMONS_PONDS.map(([x,y,w,h])=>({left:x*32,top:y*32,right:(x+w)*32,bottom:(y+h)*32}));
+const wingAreas=COMMONS_WINGS.map(({x,y})=>({left:x*32-28,top:y*32-16,right:x*32+28,bottom:y*32+16}));
+
+function visibleMask(camera:ViewBounds,areas:readonly ViewBounds[]){
+ let visible=0;
+ for(const [index,area] of areas.entries()){
+  if(camera.right>=area.left&&camera.left<=area.right&&camera.bottom>=area.top&&camera.top<=area.bottom)
+   visible|=1<<index;
+ }
+ return visible;
 }
 
 /** World-anchored scenery at no more than ten redraws a second.
  * The optional float only reflects its resident’s confirmed cast. */
 export class TownCommonsLife{
- private view:Phaser.GameObjects.Graphics;private bucket=-1;private draws=0;private enabled=false;private ms=0;
+ private view:Phaser.GameObjects.Graphics;private bucket=-1;private draws=0;private enabled=false;
  private currents:ReturnType<typeof riverCurrents>=[];
  private floatView?:Phaser.GameObjects.Graphics;
  private floatFrame='';
@@ -23,6 +33,10 @@ export class TownCommonsLife{
  private strider:ReturnType<typeof striderPose>|null=null;
  private dragonfly:ReturnType<typeof dragonflyPose>|null=null;
  private visiblePondLife=0;
+ private visibleRings=0;
+ private visibleWings=0;
+ private riverVisible=false;
+ private butterflies:ReturnType<typeof commonsWingPose>=[];
  private riverFloat:{spot:RiverSpot;x:number;y:number;ready:boolean;motion:boolean;offset:number}|null=null;
  constructor(scene:Phaser.Scene){this.view=scene.add.graphics().setDepth(-980);}
  showRiverFloat(cast:RiverSurvey['cast'],camera:Phaser.Geom.Rectangle,ms:number,motion:boolean,now:number){
@@ -49,31 +63,41 @@ export class TownCommonsLife{
   this.riverFloat={spot:cast.spot,...point,ready,motion,offset};
  }
  update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle){
-  const visiblePondLife=document.hidden?0:
-   Number(pondLaneVisible(camera,MOORHEN_LANE))+
-   Number(pondLaneVisible(camera,STRIDER_LANE))*2+
-   Number(pondLaneVisible(camera,DRAGONFLY_LANE))*4;
-  const bucket=enabled?Math.floor(ms/100):0;
-  if(bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife)return;
+  const visiblePondLife=document.hidden?0:visibleMask(camera,pondLifeAreas);
+  const visibleRings=enabled?visibleMask(camera,pondRingAreas):0;
+  const visibleWings=enabled?visibleMask(camera,wingAreas):0;
+  const riverVisible=enabled&&camera.top<385&&camera.bottom>=319;
+  const dynamic=enabled&&(visiblePondLife!==0||visibleRings!==0||visibleWings!==0||riverVisible);
+  const bucket=dynamic?Math.floor(ms/100):0;
+  if(bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
+     visibleRings===this.visibleRings&&visibleWings===this.visibleWings&&riverVisible===this.riverVisible)return;
   this.bucket=bucket;this.enabled=enabled;this.visiblePondLife=visiblePondLife;
-  this.ms=enabled?ms:0;this.draws++;this.view.clear();
+  this.visibleRings=visibleRings;this.visibleWings=visibleWings;this.riverVisible=riverVisible;
+  this.draws++;this.view.clear();
   this.moorhen=visiblePondLife&1?moorhenPose(ms,enabled):null;
   this.strider=visiblePondLife&2?striderPose(ms,enabled):null;
   this.dragonfly=visiblePondLife&4?dragonflyPose(ms,enabled):null;
   if(this.moorhen)this.drawMoorhen(this.moorhen,enabled);
   if(this.strider)this.drawStrider(this.strider);
   if(this.dragonfly)this.drawDragonfly(this.dragonfly);
-  this.currents=enabled&&camera.top<385&&camera.bottom>=319?riverCurrents(ms,camera.left,camera.right):[];
+  this.currents=riverVisible?riverCurrents(ms,camera.left,camera.right):[];
+  this.butterflies=[];
   if(!enabled)return;
   for(const {x,y,length,alpha} of this.currents){
    this.view.lineStyle(1.5,0xd2e4cf,alpha).lineBetween(x,y,x+length,y-1);
   }
   // Small elliptical rings stay well inside the existing water footprints.
-  for(const [n,[x,y,w,h]]of COMMONS_PONDS.entries())for(let i=0;i<3;i++){
-   const phase=(ms/(n===0?3100:4700)+i*.31+n*.17)%1,cx=(x+2+i*(w-4)/3)*32,cy=(y+2+(i%2)*(h-4))*32;
-   this.view.lineStyle(1.5,0xc1d7c3,(1-phase)*.55).strokeEllipse(cx,cy,10+phase*(n===0?36:24),3+phase*(n===0?9:7));
+  for(const [n,[x,y,w,h]]of COMMONS_PONDS.entries()){
+   if(!(visibleRings&(1<<n)))continue;
+   for(let i=0;i<3;i++){
+    const phase=(ms/(n===0?3100:4700)+i*.31+n*.17)%1,cx=(x+2+i*(w-4)/3)*32,cy=(y+2+(i%2)*(h-4))*32;
+    this.view.lineStyle(1.5,0xc1d7c3,(1-phase)*.55).strokeEllipse(cx,cy,10+phase*(n===0?36:24),3+phase*(n===0?9:7));
+   }
   }
+  if(!visibleWings)return;
   for(const [i,p]of commonsWingPose(ms,true).entries()){
+   if(!(visibleWings&(1<<i)))continue;
+   this.butterflies.push(p);
    this.view.fillStyle(i%2?0xd6ba72:0xc2a3b5,.85).fillEllipse(p.x-p.wing*.6,p.y,p.wing*1.5,4).fillEllipse(p.x+p.wing*.6,p.y,p.wing*1.5,4);
    this.view.lineStyle(1,0x536653,.8).lineBetween(p.x,p.y-2,p.x,p.y+2);
   }
@@ -115,5 +139,5 @@ export class TownCommonsLife{
   ink.fillStyle(0xe1c279).fillCircle(x-1.5,y-9,1.1).fillCircle(x+1.5,y-9,1.1);
  }
 
- snapshot(){return{moorhen:this.moorhen,strider:this.strider,dragonfly:this.dragonfly,riverFloat:this.riverFloat,waterCurrent:this.currents,enabled:this.enabled,draws:this.draws,bucket:this.bucket,butterflies:this.enabled?commonsWingPose(this.ms,true):[],worldAnchored:true,maxHz:10};}
+ snapshot(){return{moorhen:this.moorhen,strider:this.strider,dragonfly:this.dragonfly,riverFloat:this.riverFloat,waterCurrent:this.currents,enabled:this.enabled,draws:this.draws,bucket:this.bucket,butterflies:this.butterflies,worldAnchored:true,maxHz:10};}
 }

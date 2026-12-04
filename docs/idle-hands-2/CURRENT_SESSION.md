@@ -1,3 +1,7 @@
+## December 4 · Breeze staff, workbench outings and dungeon routes
+
+Use [the route and spell handoff](handoffs/2026-12-04-breeze-and-routes.md) with `feat/dec04-dungeon-route-pins` for the candidate after the crew and neighborhood checkpoint. Local synthetic verification only. Keep the saved previews and databases stopped.
+
 ## December 4 · Riverwalk crew and neighborhood life
 
 Use `review/dec04-crew-and-neighborhood` for the [latest local walkthrough and acceptance order](handoffs/2026-12-04-crew-and-neighborhood.md). A smaller starting point is the verified sewing candidate. Keep saved previews and databases stopped.

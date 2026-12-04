@@ -8,6 +8,15 @@
   background:#334542;
   border:1px solid var(--line);
 }
+.depths-map-spotlight,
+.depths-map-chest-badge,
+.depths-map-chest-lock,
+.depths-map-chest-check { visibility:hidden; }
+.depths-route [data-spotlight] .depths-map-spotlight,
+.depths-route [data-chest-stage="guarded"] :is(.depths-map-chest-badge,.depths-map-chest-lock),
+.depths-route [data-chest-stage="collected"] :is(.depths-map-chest-badge,.depths-map-chest-check) { visibility:visible; }
+.depths-route [data-spotlight] .depths-map-pin { fill:#ffda77; }
+.depths-route [data-chest-stage="guarded"] .depths-map-pin { stroke-dasharray:.55 .28; }
 .depths-route figcaption { margin-top:.35rem; font-size:.8rem; }
 .depths-route-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.35rem; }
 .depths-route-entry {

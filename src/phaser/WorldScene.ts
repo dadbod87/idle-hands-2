@@ -1918,7 +1918,7 @@ export class WorldScene extends Phaser.Scene {
         guestbook.lineStyle(1,0x916b56).lineBetween(0,-28,0,-18);
         label(x+.5,y+.78,HOME_GUESTBOOK_STOP.name).setFontSize(11).setPadding(5,2,5,2).setDepth(py+1);
       }
-      this.paperDuckView=this.add.image(6.55*TILE,13.12*TILE,'home-paper-duck')
+      this.paperDuckView=this.add.image(7.22*TILE,13.72*TILE,'home-paper-duck')
         .setDepth(13.12*TILE).setOrigin(.5,1).setDisplaySize(43,32).setVisible(false);
       this.paintPaperDuck();
       this.createKeepsakeFrame('entry');

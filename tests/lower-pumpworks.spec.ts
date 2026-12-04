@@ -419,6 +419,9 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     const route=button('Walk to Collector’s chest');
     await expect(route).toBeFocused();
     await expect(page.locator('[data-route-target]')).toContainText('Collector’s chest');
+    const markedChest=page.locator('[data-route-marker="depths-collector-chest"]');
+    await expect(markedChest).toHaveAttribute('data-spotlight','');
+    await expect(markedChest).toHaveAttribute('data-chest-stage','ready');
     await expect(route).toHaveAccessibleDescription('Ready to open');
     await expect(route).toBeInViewport({ratio:1});
     expect((await read(page))?.position).toEqual(beforeRoute?.position);
@@ -432,6 +435,9 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await expect(page.locator('#feedback')).toContainText('Training point earned');
     await expect(button('Collector’s chest collected')).toBeDisabled();
     await shot('collector-claim');
+    await tap('Places');
+    await expect(markedChest).toHaveAttribute('data-chest-stage','collected');
+    await tap('Close panel');
     await page.reload();
     await expect.poll(async()=>(await view(page))?.progress.collectorClaim,{timeout:15000}).toEqual(expect.any(String));
     await tap('Journal');
@@ -530,6 +536,8 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     const archive=button('Walk to Archive chest');
     await expect(archive).toHaveAccessibleDescription('Guarded by the valve crawler');
     await expect(archive).toBeDisabled();
+    await expect(page.locator('[data-route-marker="depths-archive-chest"]')).toHaveAttribute('data-chest-stage','guarded');
+    await shot('phone-route-guarded-archive');
     await button('Close panel').tap();
 
     await tap({x:47.55,y:24.1});

@@ -22,6 +22,7 @@ function paint(parent:SVGElement,name:string,attributes:Record<string,string|num
   for(const [key,value] of Object.entries(attributes))part.setAttribute(key,String(value));
   if(label)part.textContent=label;
   parent.append(part);
+  return part;
 }
 
 export function lowerPumpworksMap(
@@ -77,11 +78,20 @@ export function lowerPumpworksMap(
     if(target instanceof HTMLButtonElement&&target.matches(':focus-visible'))revealStop(target);
   });
   const updateList:Array<(next:LowerProgress|null)=>void>=[];
+  const marks=new Map<string,SVGElement>();
+  let recalled:string|undefined,hovered:string|undefined,focused:string|undefined;
+  const spotlight=()=>{
+    const selected=focused??hovered??recalled;
+    for(const [id,mark] of marks)mark.toggleAttribute('data-spotlight',id===selected);
+  };
   const ordered=routeOrder[room].flatMap(id=>stops.filter(stop=>stop.id===id));
   for(const [index,stop] of ordered.entries()){
     const x=stop.point.x+.5,y=stop.point.y+.5;
-    paint(map,'circle',{cx:x,cy:y,r:1.5,fill:'#faf0cf',stroke:'#253831','stroke-width':.26});
-    paint(map,'text',{x,y:y+.55,'text-anchor':'middle',fill:'#253831','font-size':1.76,'font-weight':'bold'},String(index+1));
+    const mark=paint(map,'g',{transform:`translate(${x} ${y})`,'data-route-marker':stop.id});
+    marks.set(stop.id,mark);
+    paint(mark,'circle',{class:'depths-map-spotlight',cx:0,cy:0,r:2.2,fill:'none',stroke:'#fff0bc','stroke-width':.52});
+    paint(mark,'circle',{class:'depths-map-pin',cx:0,cy:0,r:1.5,fill:'#faf0cf',stroke:'#253831','stroke-width':.26});
+    paint(mark,'text',{x:0,y:.55,'text-anchor':'middle',fill:'#253831','font-size':1.76,'font-weight':'bold'},String(index+1));
     const entry=document.createElement('div');
     entry.className='depths-route-entry';
     const button=document.createElement('button');
@@ -96,6 +106,17 @@ export function lowerPumpworksMap(
     const label=document.createElement('span');
     label.textContent=stop.name;
     const award=Object.values(LOWER_LOOT).find(loot=>loot.stop===stop.id);
+    if(award){
+      paint(mark,'circle',{class:'depths-map-chest-badge',cx:1.32,cy:-1.23,r:.81,fill:'#253831'});
+      paint(mark,'path',{class:'depths-map-chest-lock',d:'M1,-1.21h.64v.43H1z M1.12,-1.21v-.23a.2,.2 0 0 1 .4,0v.23',
+        fill:'none',stroke:'#fff0bc','stroke-width':.13});
+      paint(mark,'path',{class:'depths-map-chest-check',d:'M.98,-1.22l.24,.23 .45,-.54',
+        fill:'none',stroke:'#fff0bc','stroke-width':.18,'stroke-linecap':'round','stroke-linejoin':'round'});
+    }
+    entry.onpointerenter=()=>{hovered=stop.id;spotlight();};
+    entry.onpointerleave=()=>{hovered=undefined;spotlight();};
+    button.onfocus=()=>{focused=stop.id;spotlight();};
+    button.onblur=()=>{focused=undefined;spotlight();};
     const detail=document.createElement('small');
     detail.id='depths-route-detail-'+stop.id;
     updateList.push(next=>{
@@ -118,7 +139,11 @@ export function lowerPumpworksMap(
         else button.removeAttribute('aria-describedby');
       }
       detail.hidden=!status;
-      button.disabled=!!(award?.guard&&!next?.[award.guard]);
+      const guarded=!!(award?.guard&&!next?.[award.guard]);
+      button.disabled=guarded;
+      const stage=award&&next?(next[award.field]?'collected':guarded?'guarded':'ready'):null;
+      if(stage&&mark.getAttribute('data-chest-stage')!==stage)mark.setAttribute('data-chest-stage',stage);
+      else if(!stage)mark.removeAttribute('data-chest-stage');
     });
     button.append(label);
     button.onclick=()=>walk(stop);
@@ -139,7 +164,9 @@ export function lowerPumpworksMap(
   const focusStop=(id:string)=>{
     const target=pins.querySelector<HTMLButtonElement>('button[data-destination="'+CSS.escape(id)+'"]:enabled');
     if(!target)return;
+    recalled=id;
     target.closest('.depths-route-entry')?.setAttribute('data-route-target','');
+    spotlight();
     target.focus({preventScroll:true});
     revealStop(target);
   };

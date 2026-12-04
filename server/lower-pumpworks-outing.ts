@@ -478,7 +478,7 @@ export class LowerWorksOuting {
       }))!.progress;
       outing.enemy={...target,phase:'opening',until:now+BIND_OPENING_MS,warning:null};
       outing.impact={kind:'bind',point:target.position,until:now+520};
-      return finish(true,'Bind interrupted the attack. Counter now.');
+      return finish(true,'Bind landed. Counter now.');
     }
     if(input.action==='ward'){
       if(outing.preparedSpell==='bind')return finish(false,'Bind is prepared. Prepare Ward at the dry bench.');

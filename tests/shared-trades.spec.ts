@@ -733,12 +733,13 @@ test('The pike goes from forge collection to a two-hand fit and public outfit',a
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
 
-test('Work trousers are a separate saved outfit layer while the ordinary bench runs',async({browser,request},info)=>{
- test.setTimeout(85_000);
+test('Work trousers are a separate saved outfit layer while the ordinary bench runs',async({browser,browserName,request},info)=>{
+ test.setTimeout(110_000);
+ const review=process.env.IH2_HOUSING_REVIEW==='1';
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
- const url='http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear';
+ const url='http://127.0.0.1:'+(review?4241:4231)+'/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
  const town=()=>owner.evaluate(()=>(window as any).__pilot.town());
  const trousers=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornTrousers);
@@ -756,7 +757,7 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
  try{
   await Promise.all([owner,peer].map(async page=>{
    page.on('pageerror',error=>errors.push(error.message));
-   await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+   if(browserName==='chromium')await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
    await page.goto(url);
   }));
   await own('Twillmark').tap();
@@ -776,7 +777,7 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   expect(started.workshop.job).toEqual(before.workshop.job);
   await expect(own('Collect Work trousers')).toHaveCount(0);
   await expect(own('Start gold edging · 1 Supplies · 15 min')).toBeDisabled();
-  const clock=await request.post('http://127.0.0.1:4232/advance-six-hours');
+  const clock=await request.post('http://127.0.0.1:'+(review?4242:4232)+'/advance-six-hours');
   expect(clock.ok()).toBe(true);
   await owner.reload();
   await expect.poll(async()=>(await town())?.tailoring?.trousers?.startedAt).toBe(started.tailoring.trousers.startedAt);
@@ -845,6 +846,35 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   expect(after.mosswalkBoots.worn).toBe(true);
   expect(after.workshop.job).toEqual(before.workshop.job);
   expect(after.workshop.inventory.supplies).toBe(started.workshop.inventory.supplies);
+
+  const commands:string[]=[];
+  owner.on('request',request=>{
+   if(request.method()==='POST'&&request.url().endsWith('/api/town/command'))commands.push(request.postDataJSON().kind);
+  });
+  const dyeRoute=owner.locator('[data-bag-dye-route="trousers"]');
+  await expect(dyeRoute).toHaveText('Walk to the sewing table to dye');
+  await dyeRoute.tap();
+  const dye=owner.getByRole('combobox',{name:'Trouser color',exact:true});
+  await expect(dye).toBeFocused({timeout:35_000});
+  await expect(dye).toHaveValue('brick');
+  expect(commands).toEqual([]);
+  await owner.screenshot({path:info.outputPath('phone-work-trousers-return-dye.png')});
+  await go.tap();
+  await expect(own('Wear Work trousers')).toBeFocused();
+  await expect(dyeRoute).toHaveText('Choose a color at the sewing table');
+  await dyeRoute.tap();
+  await expect(dye).toBeFocused();
+  await dye.selectOption('oat');
+  await expect(sewing).toContainText('Oat · Preview');
+  expect((await town()).tailoring.trousers.dye).toBe('brick');
+  expect(commands).toEqual([]);
+  await own('Save trouser color').tap();
+  await expect(sewing).toContainText('Oat · Saved color');
+  await go.tap();
+  await expect(own('Wear Work trousers')).toBeFocused();
+  expect((await town()).tailoring.trousers).toMatchObject({dye:'oat',wear:false});
+  expect((await town()).workshop.inventory.supplies).toBe(after.workshop.inventory.supplies);
+  expect(commands).toEqual(['tailoring']);
   expect(errors).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });

@@ -17,7 +17,9 @@ import type {TownClient} from './town-client.ts';
 import './tailoring.css';
 
 type Host={open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:()=>void;openShirt:()=>void;openTrousers:()=>void;openGloves:()=>void;openApron:()=>void;openJerkin?:()=>void};
-export function showTailoring(host:Host,town:TownClient,fromBag=false){
+export type DyeableGarment='shirt'|'trousers'|'gloves';
+type DyeRoute={label:string;open:()=>void};
+export function showTailoring(host:Host,town:TownClient,fromBag=false,focusDye?:DyeableGarment){
  const player=town.snapshot?.playerId;
  if(!player||town.snapshot?.tailoring===undefined||!fromBag&&!host.atTable())return;
  if(fromBag&&town.snapshot?.tailoring?.collectedAt==null)return;
@@ -148,6 +150,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
    }
    if(!fromBag&&stage==='dye'&&!(ready&&job?.kind==='market-shirt')){
     const card=document.createElement('div');card.className='sewing-hanging market-shirt-order';
+    card.dataset.dyeGarment='shirt';
     const icon=document.createElement('img');icon.src=MARKET_SHIRT_ICON;icon.alt='';
     const name=document.createElement('strong');name.textContent=MARKET_SHIRT_NAME;
     const note=document.createElement('p');
@@ -196,6 +199,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
    }
    if(!fromBag&&stage==='dye'&&!(ready&&job?.kind==='work-trousers')){
     const card=document.createElement('div');card.className='sewing-hanging work-trousers-order';
+    card.dataset.dyeGarment='trousers';
     const icon=document.createElement('img');icon.src=trousersIcon('slate');icon.alt='';
     const name=document.createElement('strong');name.textContent=TROUSERS_NAME;
     const note=document.createElement('p');
@@ -242,6 +246,7 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
    }
    if(!fromBag&&state?.edging?.collectedAt!=null&&!(ready&&job?.kind==='copperwork-gloves')){
     const card=document.createElement('div');card.className='sewing-hanging gloves-order';
+    card.dataset.dyeGarment='gloves';
     const icon=document.createElement('img');icon.src=gloveIcon('saddle');icon.alt='';
     const name=document.createElement('strong');name.textContent=GLOVES_NAME;
     const note=document.createElement('p');
@@ -399,6 +404,10 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false){
   timer=window.setTimeout(tick,500);
  };
  tick();
+ if(focusDye){
+  const color=work.querySelector<HTMLSelectElement>(`[data-dye-garment="${focusDye}"] select:enabled`);
+  if(color){color.focus({preventScroll:true});color.scrollIntoView({block:'center',inline:'nearest'});}
+ }
 }
 
 function bindBagClothing(
@@ -450,7 +459,17 @@ function bindBagClothing(
  render();
 }
 
-export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>void,openCape:()=>void){
+export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>void,openCape:()=>void,dyeRoute:(item:DyeableGarment)=>DyeRoute){
+ const appendDyeRoute=(card:HTMLElement,item:DyeableGarment)=>{
+  const route=dyeRoute(item),button=document.createElement('button');
+  button.type='button';
+  button.className='destination bag-dye-route';
+  button.dataset.bagDyeRoute=item;
+  button.textContent=route.label;
+  button.onclick=route.open;
+  card.append(button);
+ };
+
  const state=town.snapshot?.tailoring;
  if(!state||state.collectedAt===null)return;
  const card=document.createElement('li');card.className='bag-slot tailoring-bag';card.dataset.tailoringBag='';card.dataset.bagEquipSlot='kerchief';
@@ -514,6 +533,7 @@ export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>voi
   const shirt=confirmed?.shirt;
   return shirt?.collectedAt==null?null:{worn:shirt.wear,toggle:{kind:'wear-shirt',wear:!shirt.wear}};
  },true);
+ appendDyeRoute(shirtCard,'shirt');
  const trousersCard=document.createElement('li');
  trousersCard.className='bag-slot tailoring-bag';
  trousersCard.dataset.bagEquipSlot='legs';
@@ -529,6 +549,7 @@ export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>voi
   const trousers=confirmed?.trousers;
   return trousers?.collectedAt==null?null:{worn:trousers.wear,toggle:{kind:'wear-trousers',wear:!trousers.wear}};
  },true);
+ appendDyeRoute(trousersCard,'trousers');
  const glovesCard=document.createElement('li');
  glovesCard.className='bag-slot tailoring-bag';
  glovesCard.dataset.bagEquipSlot='hands';
@@ -544,6 +565,7 @@ export function tailoringBagCards(town:TownClient,open:()=>void,openCoat:()=>voi
   const gloves=confirmed?.gloves;
   return gloves?.collectedAt==null?null:{worn:gloves.wear,toggle:{kind:'wear-gloves',wear:!gloves.wear}};
  },true);
+ appendDyeRoute(glovesCard,'gloves');
  const apronCard=document.createElement('li');
  apronCard.className='bag-slot tailoring-bag';
  apronCard.dataset.bagEquipSlot='coat';

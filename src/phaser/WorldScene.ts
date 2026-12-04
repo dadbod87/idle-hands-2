@@ -942,6 +942,30 @@ export class WorldScene extends Phaser.Scene {
   }
   private valleyCanopy?:Phaser.GameObjects.Graphics;
   private valleyCanopyOpen=false;
+  private ciderTray?:Phaser.GameObjects.Graphics;
+  private ciderServings:number|null=null;
+  setCiderTray(servings:number|null){
+    if(servings===this.ciderServings)return false;
+    this.ciderServings=servings;
+    this.paintCiderTray();
+    return true;
+  }
+  private paintCiderTray(){
+    const art=this.ciderTray,servings=this.ciderServings;
+    if(!art)return;
+    art.clear().setVisible(servings!==null);
+    if(servings===null)return;
+    art.fillStyle(0x393a2c,.2).fillEllipse(0,5,40,12);
+    art.fillStyle(0x9f7c52).fillRoundedRect(-18,-5,36,9,2);
+    art.lineStyle(1.4,0x453a2c).strokeRoundedRect(-18,-5,36,9,2);
+    for(let i=0;i<servings;i++){
+      const x=i*14-7,y=-9+i*2;
+      art.fillStyle(0xe1c793).fillRoundedRect(x-6,y-5,12,11,2);
+      art.lineStyle(1.1,0x453a2c).strokeRoundedRect(x-6,y-5,12,11,2);
+      art.fillStyle(0xaa744f).fillRect(x-1,y-4,2,9).fillRect(x-5,y,10,2);
+      art.fillStyle(0x786448).fillCircle(x,y,1.5);
+    }
+  }
   private graftTree?:Phaser.GameObjects.Image;
   private graftStake?:Phaser.GameObjects.Graphics;
   private graftArt:GraftId|'sapling'|null=null;
@@ -1486,7 +1510,7 @@ export class WorldScene extends Phaser.Scene {
     this.room = this.session.room;this.loadedHomePlotId=this.homePlotId;this.loadedDistrictId=this.districtId;this.streetViews=[];this.streetDirty=true;this.residentialLife=undefined;this.houseView=undefined;this.pennantView=undefined;
     this.canopyTransformWrites=0;
     this.riverCrewArt=undefined;
-    this.canopies=[];this.townfolk=[];this.steam=undefined;this.orchardKeeper=undefined;this.graftTree=undefined;this.graftStake=undefined;this.valleyCanopy=undefined;this.marketBunting=undefined;this.cafeFront=undefined;this.ambientMs=0;
+    this.canopies=[];this.townfolk=[];this.steam=undefined;this.orchardKeeper=undefined;this.graftTree=undefined;this.graftStake=undefined;this.valleyCanopy=undefined;this.ciderTray=undefined;this.marketBunting=undefined;this.cafeFront=undefined;this.ambientMs=0;
     for(const id of RESIDENT_IDS){const texture=this.textures.get('variety-resident-'+id);if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64,frameHeight:80});}
     for(const id of RESIDENT_IDS)for(const prefix of this.activityPrefixes)this.parseActivityTexture(prefix+id);
     const activityLoaded=(key:string)=>{this.activityLoading.delete(key);this.parseActivityTexture(key);};
@@ -1767,6 +1791,8 @@ export class WorldScene extends Phaser.Scene {
       }
       canopy.lineStyle(2,hem,1).lineBetween(-76,-20,76,-20);
       this.valleyCanopy=canopy;
+      this.ciderTray=this.add.graphics({x:cx+83,y:cy-14}).setDepth(cy+1.5);
+      this.paintCiderTray();
       litWindows.push({x:cx-74,y:cy-62,width:24,height:25},{x:cx+45,y:cy-71,width:24,height:28});
       this.steamBaseY=cy-168;
       this.steam=this.add.graphics().setPosition(cx+78,this.steamBaseY).setDepth(cy+1);
@@ -2189,6 +2215,7 @@ export class WorldScene extends Phaser.Scene {
     },
     valleyGraft:this.graftTree?.visible?this.graftTree.texture.key:null,
     valleyCanopy:!!this.valleyCanopy?.visible,
+    ciderTray:this.ciderTray?.visible?this.ciderServings:null,
     marketBunting:!!this.marketBunting?.visible,
     cafeFront:this.cafeFront?.metrics()??null,
     paperDuck:!!this.paperDuckView?.visible,

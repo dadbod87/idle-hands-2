@@ -1,3 +1,4 @@
+import {CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase} from './game/cider-court-batch.ts';
 import {showCiderBatch} from './ui/cider-court-batch.ts';
 import {browserCafePublic} from './game/cafe-public.ts';
 import {CREW_SIDES,RIVER_GAUGES,type CrewSide} from './game/river-crew.ts';
@@ -392,12 +393,16 @@ function paintValleyCanopy(){
  const now=town?.serverNow()??Date.now();
  const installed=!!court&&valleyCourtPhase(court,now)==='open';
  const timely=installed&&court?.readyAt!=null&&now-court.readyAt<2000;
- if(scene.setValleyCanopy(installed,timely)&&ready&&session.room==='hidden-valley')wakeRender();
+ const batch=installed?town?.snapshot?.ciderBatch??null:null;
+ const phase=ciderPhase(batch,now);
+ const trayChanged=scene.setCiderTray(batch&&phase!=='available'?(phase==='serving'?batch.remaining:0):null);
+ const canopyChanged=scene.setValleyCanopy(installed,timely);
+ if((canopyChanged||trayChanged)&&ready&&session.room==='hidden-valley')wakeRender();
  refreshValleyCourt?.();
  refreshCiderBatch?.();
- if(court?.readyAt!=null&&court.readyAt>now){
-  canopyWake=window.setTimeout(paintValleyCanopy,Math.max(50,court.readyAt-now+5));
- }
+ const deadlines=[court?.readyAt,batch&&batch.startedAt+CIDER_PRESS_MS,batch&&batch.startedAt+CIDER_WINDOW_MS];
+ const next=Math.min(...deadlines.filter((at):at is number=>typeof at==='number'&&at>now));
+ if(Number.isFinite(next))canopyWake=window.setTimeout(paintValleyCanopy,Math.max(50,next-now+5));
 }
 function refreshMossbankPrint(){
  mossbankSurvey=readMossbankSurvey();

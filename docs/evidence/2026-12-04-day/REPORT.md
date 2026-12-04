@@ -63,3 +63,14 @@ The full repair candidate is tracked independently from these focused results. H
 - `f972db08` passed the connected half-minute Briar journey from Inkwood through a Bailiff win, print recovery and a Mossward win. Chromium sent distinct touch contacts to the playfield and Eat. The resident moved while the confirmed ration restored Health, then movement stopped on release. The desktop keyboard counter also passed. Terra checked both emulated viewports. The gesture was driven by Chromium's emulation and still needs a physical-phone comfort trial.
 - The integrated `d3df2389` passed 774 game and database cases, plus the actual PostgreSQL restart. Keep the earlier 362/364 baseline separate from these results.
 - The latest inspected hosted gate, [45232892583](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583), spent about 44 aggregate minutes in browser cases, compared with 20–36 seconds per shard installing Chromium and 3–4 seconds per shard building. Two recent complete local runs put the third group over 21 minutes. The candidate `55490c03` moves the Pumpworks browser file and town overview to groups 1 and 2 respectively. Together those files took about 200 seconds in each measured run. All 370 current cases still collect across the three groups, 130/118/122. The ordered shared-town cases remain together. This targets fewer timed-out runs, with no workflow or budget changes. Local exact execution on the new distribution is separate.
+
+### Cider and selected screenshots
+
+The Valley Journal shortcut passed independent two-resident Chromium and WebKit checks. A new guest with no pantry records saw pressing, stepped away from the court, saw the ready cue after the fixture deadline, returned and chose one snack. Its count appeared in Bag and its ready cue cleared. The host could still collect the second snack. The synthetic fixture seeded the town awards, court, initial apples and feet and advanced the test server clock. Terra reviewed the desktop and phone notice.
+
+- [Cider Journal route on a 320px phone](phone-cider-journal.png)
+- [Mossward telegraph on a 320px phone](phone-mossward.png)
+- [Drag and second-touch Eat on a 320px phone](phone-briar-two-thumb.png)
+- [Placed Patchwork Screen in an actual desktop home visit](desktop-kiln-screen.png)
+
+All four PNGs show fictional fixture play in emulated viewports. They show a local candidate rather than a hosted release.

@@ -34,7 +34,7 @@ test('A locked Kiln Screen recipe spends nothing, then one saved chest pattern y
   const initial=await store.ensurePlayer(owner,'Patchwork Maker');
   await store.ensurePlayer(guest,'Patchwork Visitor');
   await pool.query('update ih2.players set workshop=$2 where id=$1',[owner,{
-   ...initial.workshop,inventory:{scrap:3,timber:3,supplies:3},
+   ...initial.workshop,inventory:{scrap:5,timber:5,supplies:5},
   }]);
   assert.ok((await act('craft',{recipe:'planter'})).ok);
   now+=5000;

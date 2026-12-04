@@ -776,6 +776,8 @@ export function sewingJournal(body:HTMLElement,town:TownClient,walk:()=>void,wal
  button.textContent=walkLabel;button.onclick=walk;
  section.append(title,note,button);body.append(section);
  refreshSewingJournal(body,town);
+ // Choose the initial position only. A deadline must not move a focused card.
+ if(note.dataset.orderDeadline==='ready')body.insertBefore(section,body.querySelector('[data-journal-guidance]'));
 }
 
 

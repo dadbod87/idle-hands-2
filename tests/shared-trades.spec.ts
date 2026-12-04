@@ -1483,6 +1483,7 @@ test('Night Shift refit keeps the old light usable and saves the rare lens in Ge
   await expect(pending).toContainText('Night Shift Lantern');
   await expect(pending).toContainText('Ready to collect.');
   await expect(pending.locator('time')).toHaveCount(0);
+  expect(await pending.evaluate(node=>!!(node.compareDocumentPosition(document.querySelector('[data-journal-guidance]')!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await pending.getByRole('button',{name:'Walk to the forge',exact:true}).tap();
   await expect(own('Fit Night Shift lens')).toBeEnabled();
   await page.screenshot({path:info.outputPath('phone-night-shift-forge.png')});

@@ -1298,6 +1298,7 @@ test('Sew a field dressing and use it from the Bag in a quiet lower passage',asy
   await expect(order).toContainText('Field dressing');
   await expect(order).toContainText('Ready to collect at the sewing table.');
   await expect(order.locator('time')).toHaveCount(0);
+  expect(await order.evaluate(node=>!!(node.compareDocumentPosition(document.querySelector('[data-journal-guidance]')!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await order.getByRole('button',{name:'Walk to sewing table',exact:true}).tap();
   await expect(collect).toBeEnabled({timeout:35_000});
   await collect.tap();

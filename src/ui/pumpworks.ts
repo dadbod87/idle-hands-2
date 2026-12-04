@@ -1585,10 +1585,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const order=document.createElement('section');order.className='journal-ready-return';order.dataset.forgeJournal='';order.dataset.tradeOrder='';
    const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:pending.item==='pike'?PIKE_PROFILE.name:pending.item==='repeater'?REPEATER_PROFILE.name:pending.item==='stormglass'?STORMGLASS_PROFILE.name:pending.item==='plate'?PLATE_NAME:pending.item==='night-lantern'?NIGHT_LANTERN_NAME:LANTERN_NAME;
    forgeJournalStatus=paragraph('');
-   paintJournalOrder(forgeJournalStatus,pending.readyAt,wallNow(),'Ready to collect.');
+   const now=wallNow();
+   paintJournalOrder(forgeJournalStatus,pending.readyAt,now,'Ready to collect.');
    forgeJournalStatus.setAttribute('role','status');
    order.append(title,forgeJournalStatus,button(inDepths?'Open Places':'Walk to the forge',walkToForge));
-   body.append(order);
+   body.insertBefore(order,now>=pending.readyAt?body.querySelector('[data-journal-guidance]'):null);
   }else if(remote){
    const patterns=[
     !state.repeaterOrder&&host.repeaterPattern?.()?REPEATER_PROFILE.name:null,

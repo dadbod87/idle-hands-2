@@ -29,6 +29,7 @@ import {
 } from '../game/pumpworks-chase.ts';
 import {PRACTICE_BELL} from '../game/pumpworks-room.ts';
 import type {Point} from '../game/world.ts';
+import {paintJournalOrder} from './journal-order.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import './pumpworks.css';
 
@@ -180,8 +181,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   host.forgeReminder(ready);
   if(forgeJournalStatus?.isConnected){
    if(forge){
-    const next=ready?'Ready to collect.':'At the forge.';
-    if(forgeJournalStatus.textContent!==next)forgeJournalStatus.textContent=next;
+    paintJournalOrder(forgeJournalStatus,forge.readyAt,now,'Ready to collect.');
    }else{
     forgeJournalStatus.closest('[data-forge-journal]')?.remove();
     forgeJournalStatus=null;
@@ -1580,9 +1580,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   body.append(entry);
   const pending=pendingForgeWork(state);
   if(pending){
-   const order=document.createElement('section');order.className='journal-ready-return';order.dataset.forgeJournal='';
+   const order=document.createElement('section');order.className='journal-ready-return';order.dataset.forgeJournal='';order.dataset.tradeOrder='';
    const title=document.createElement('h3');title.textContent=pending.item==='vest'?'Riveted survey vest':pending.item==='brass'?'Brass plate':pending.item==='buckler'?BUCKLER_NAME:pending.item==='maul'?MAUL_PROFILE.name:pending.item==='pike'?PIKE_PROFILE.name:pending.item==='repeater'?REPEATER_PROFILE.name:pending.item==='stormglass'?STORMGLASS_PROFILE.name:pending.item==='plate'?PLATE_NAME:pending.item==='night-lantern'?NIGHT_LANTERN_NAME:LANTERN_NAME;
-   forgeJournalStatus=paragraph(wallNow()>=pending.readyAt?'Ready to collect.':'At the forge.');
+   forgeJournalStatus=paragraph('');
+   paintJournalOrder(forgeJournalStatus,pending.readyAt,wallNow(),'Ready to collect.');
    forgeJournalStatus.setAttribute('role','status');
    order.append(title,forgeJournalStatus,button(inDepths?'Open Places':'Walk to the forge',walkToForge));
    body.append(order);

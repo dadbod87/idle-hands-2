@@ -673,6 +673,7 @@ const town=townMode?new TownClient({
   workshop?.refreshPaperDoll();
   refreshTraining?.();
   if(view.playerId!==town?.snapshot?.playerId)return;
+  if(!previous||previous.playerId!==view.playerId||previous.state.revision!==view.state.revision)refreshSewingJournal(body,town);
   if(previous?.playerId===view.playerId&&previous.serverInstance===view.serverInstance&&
      view.state.revision>previous.state.revision){
    for(const note of weaponRankNotes(previous.state.weaponPractice,view.state.weaponPractice))

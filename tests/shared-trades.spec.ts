@@ -302,7 +302,7 @@ test('The workshop coat is collected, styled under armor and shown to nearby res
  }finally{await ownerContext.close();await peerContext.close();}
 });
 
-test('An already open Journal shows a new coat order from the same resident’s other tab',async({browser})=>{
+test('An already open Journal shows a new coat order from the same resident’s other tab',async({browser},info)=>{
  const context=await browser.newContext({viewport:{width:1440,height:900}});
  const [maker,reader]=await Promise.all([context.newPage(),context.newPage()]);
  const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
@@ -321,7 +321,11 @@ test('An already open Journal shows a new coat order from the same resident’s 
   await button(maker,'Sew workshop coat').click();
   await expect(maker.locator('.sewing-order')).toContainText('Workshop coat ready in');
   await expect(entry).toContainText('Workshop coat');
-  await expect(entry).toContainText('Sewing in progress.');
+  const readyAt=await maker.evaluate(()=>(window as any).__pilot.town().tailoring.coat.readyAt);
+  await expect(entry.locator('time')).toHaveAttribute('datetime',new Date(readyAt).toISOString());
+  await expect(entry).toContainText('Ready ');
+  await entry.scrollIntoViewIfNeeded();
+  await reader.screenshot({path:info.outputPath('desktop-sewing-journal-deadline.png')});
   await expect(button(reader,'Walk to sewing table')).toBeVisible();
  }finally{await context.close();}
 });
@@ -1466,13 +1470,19 @@ test('Night Shift refit keeps the old light usable and saves the rare lens in Ge
   await expect(own('Fit Night Shift lens')).toBeDisabled();
   await own('Close panel').tap();
   await expect.poll(world).toBe('pumpworks-inspection-lantern');
+  await own('Journal').tap();
+  const pending=page.locator('[data-forge-journal]');
+  await expect(pending.locator('time')).toHaveAttribute('datetime',new Date(nightRefit.readyAt).toISOString());
+  await expect(pending).toContainText('Ready ');
+  await pending.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('phone-forge-journal-deadline.png')});
   expect((await request.post(clock+'/advance-six-hours')).ok()).toBe(true);
   await page.reload();
   await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   await own('Journal').tap();
-  const pending=page.locator('[data-forge-journal]');
   await expect(pending).toContainText('Night Shift Lantern');
   await expect(pending).toContainText('Ready to collect.');
+  await expect(pending.locator('time')).toHaveCount(0);
   await pending.getByRole('button',{name:'Walk to the forge',exact:true}).tap();
   await expect(own('Fit Night Shift lens')).toBeEnabled();
   await page.screenshot({path:info.outputPath('phone-night-shift-forge.png')});

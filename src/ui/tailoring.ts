@@ -1,3 +1,4 @@
+import {paintJournalOrder} from './journal-order.ts';
 import {FIELD_DRESSING_ART,FIELD_DRESSING_NAME} from '../game/field-dressing.ts';
 import {fieldSewingOrder} from '../game/pumpworks.ts';
 import {APRON_COST,APRON_FURNISHING_GOAL,APRON_MS,APRON_NAME,catalogApronProgress} from '../game/catalog-apron.ts';
@@ -756,21 +757,20 @@ export function refreshSewingJournal(body:HTMLElement,town:TownClient){
  if(!section||!snapshot||section.dataset.sewingJournal!==snapshot.playerId)return;
  const order=snapshot.tailoring;
  const job=sewingJob(order);
- const field=fieldSewingOrder(town.fieldView?.state);
- section.hidden=!job&&!field;
- if(!job&&!field)return;
+ const field=town.fieldView?.playerId===snapshot.playerId?fieldSewingOrder(town.fieldView.state):null;
+ const current=job??field;
+ section.hidden=!current;
+ if(!current)return;
  const title=section.querySelector('h3')!,note=section.querySelector('p')!;
  const label=job?SEWING_LABELS[job.kind]:field!.name;
- const ready=job?sewingReady(order,town.serverNow()):field!.readyAt<=town.serverNow();
- const message=ready?'Ready to collect at the sewing table.':'Sewing in progress.';
  if(title.textContent!==label)title.textContent=label;
- if(note.textContent!==message)note.textContent=message;
+ paintJournalOrder(note,current.readyAt,town.serverNow(),'Ready to collect at the sewing table.');
 }
 
 export function sewingJournal(body:HTMLElement,town:TownClient,walk:()=>void,walkLabel='Walk to sewing table'){
  const snapshot=town.snapshot;
  if(!snapshot||snapshot.tailoring===undefined)return;
- const section=document.createElement('section');section.className='journal-ready-return';section.dataset.sewingJournal=snapshot.playerId;
+ const section=document.createElement('section');section.className='journal-ready-return';section.dataset.sewingJournal=snapshot.playerId;section.dataset.tradeOrder='';
  const title=document.createElement('h3'),note=document.createElement('p');note.role='status';
  const button=document.createElement('button');button.type='button';button.className='destination';
  button.textContent=walkLabel;button.onclick=walk;

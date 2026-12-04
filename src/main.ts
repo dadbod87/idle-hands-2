@@ -877,6 +877,17 @@ function readSharedPondWatch(){
  if(!snapshot||snapshot.pondWatch==='unavailable')return null;
  return snapshot.pondWatch??emptyPondWatch;
 }
+function resumePondWatchTrip(){
+ const record=townMode?readSharedPondWatch():readLocalPondWatch();
+ if(!record?.recorded.length)return;
+ const next=POND_WATCH_IDS.find(id=>!record.recorded.includes(id));
+ if(!next)return;
+ return {
+  text:'Pond Watch · '+record.recorded.length+' of 3 observations saved.',
+  label:'Walk to '+POND_WATCH[next].name,
+  walk:()=>goNamedDestination('square',next),
+ };
+}
 function pondChimeRoute(){
  if(!town||isLowerRoom(session.room)||workshop.state.owned[POND_CHIME_ID]||workshop.state.job?.recipe===POND_CHIME_ID)return;
  const ready=workshop.state.stats.planterPlacedAfterCraft;
@@ -1576,7 +1587,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
    refreshWorkshopPrint();
    return saved;
   }catch{return false;}
- }}:undefined,wardrobe:showBrowserResident?()=>({label:scene.headwear?headwearName[scene.headwear]:'Original look',open:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),walkToOrchardBranch:(id:BranchId)=>{const stop=ORCHARD_STOPS.find(site=>orchardBranchFromStop(site.id)===id);if(stop)goNamedDestination('square',stop.id);},cue:music.cue,outings:()=>outingUI.show(),pondWatch:townMode?undefined:()=>goNamedDestination('square','commons-pond'),woodlandTrip:()=>outingUI.benchTrip(),walkToWorkshop:()=>goNamedDestination('square','workshop'),readyWork:paintJournalReady,materialRoute:{depot:(id,arrive)=>goNamedDestination('square',id,arrive),bench:()=>goNamedDestination('workshop','bench'),
+ }}:undefined,wardrobe:showBrowserResident?()=>({label:scene.headwear?headwearName[scene.headwear]:'Original look',open:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),walkToOrchardBranch:(id:BranchId)=>{const stop=ORCHARD_STOPS.find(site=>orchardBranchFromStop(site.id)===id);if(stop)goNamedDestination('square',stop.id);},cue:music.cue,outings:()=>outingUI.show(),pondWatch:townMode?undefined:()=>goNamedDestination('square','commons-pond'),pondTrip:resumePondWatchTrip,woodlandTrip:()=>outingUI.benchTrip(),walkToWorkshop:()=>goNamedDestination('square','workshop'),readyWork:paintJournalReady,materialRoute:{depot:(id,arrive)=>goNamedDestination('square',id,arrive),bench:()=>goNamedDestination('workshop','bench'),
  furnishing:(target,recipe)=>{
   const back=()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe));
   if(target==='cafe')goNamedDestination('square','cafe',()=>cafeUI?.show(back));

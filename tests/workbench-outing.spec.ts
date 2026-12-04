@@ -4,6 +4,7 @@ import { applyWorkshop, createWorkshop, RESOURCE_IDS } from '../src/game/live-wo
 import { SURVEY_IDS, SURVEYS } from '../src/game/fieldwork.ts';
 import { GARDEN_RULES } from '../src/game/garden.ts';
 import { BROWSER_ORCHARD_KEY, ORCHARD_BRANCHES, newOrchard, orchardAction } from '../src/game/orchard.ts';
+import { POND_WATCH_KEY } from '../src/game/pond-watch.ts';
 import { RIVER_SPOT_IDS, RIVER_SURVEY_KEY } from '../src/game/river-survey.ts';
 
 const output = 'test-results/browser/workbench-outing';
@@ -110,7 +111,7 @@ test('a confirmed long bench job offers a free walk to the next unfinished sketc
  }
 });
 
-test('a completed sketchbook offers a ripe crop, an unfinished river survey or an orchard outing', async ({ browser }) => {
+test('a completed sketchbook offers a ripe crop, an unfinished observation or another outdoor outing', async ({ browser }) => {
  const epoch=Date.now()-GARDEN_RULES.firstRadishMs-10_000;
  let now=epoch,seq=0,state=createWorkshop(now);
  function apply(command:Record<string,unknown>){
@@ -125,7 +126,7 @@ test('a completed sketchbook offers a ripe crop, an unfinished river survey or a
  for(const station of SURVEY_IDS)apply({kind:'survey',station,choice:SURVEYS[station].answer});
  apply({kind:'garden',gardenAction:{action:'plant',bed:1,crop:'radish'}});
  const waiting=structuredClone(state);
- for(const label of ['harvest','still-growing','surveyed','depleted'] as const){
+ for(const label of ['harvest','pond-watch','still-growing','surveyed','depleted'] as const){
   const ready=label==='harvest';
   const context=await browser.newContext({viewport:{width:320,height:650},hasTouch:true});
   try{
@@ -138,6 +139,9 @@ test('a completed sketchbook offers a ripe crop, an unfinished river survey or a
     fixture.observedAt=fixture.garden.observedAt;
    }
    await page.addInitScript(saved=>localStorage.setItem('ih2:workshop:v2',JSON.stringify(saved)),fixture);
+   if(label==='pond-watch')await page.addInitScript(key=>{
+    localStorage.setItem(key,JSON.stringify({version:1,recorded:['pond-reeds']}));
+   },POND_WATCH_KEY);
    if(label==='surveyed'||label==='depleted')await page.addInitScript(({key,recorded})=>{
     localStorage.setItem(key,JSON.stringify({version:1,recorded,cast:null}));
    },{key:RIVER_SURVEY_KEY,recorded:[...RIVER_SPOT_IDS]});
@@ -158,6 +162,25 @@ test('a completed sketchbook offers a ripe crop, an unfinished river survey or a
    await page.locator('[data-activity-open=bench]').tap();
    await page.locator('[data-craft=planter]').tap();
    const trip=page.locator('[data-bench-outing]');
+   if(label==='pond-watch'){
+    const readPond=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),POND_WATCH_KEY);
+    const savedBench=()=>page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+    const before=await savedBench();
+    const walk=trip.getByRole('button',{name:'Walk to Water lookout',exact:true});
+    await expect(walk).toBeVisible();
+    await expect(trip).toContainText('1 of 3 observations saved');
+    await walk.tap();
+    await expect(page.getByRole('heading',{name:'Water lookout',exact:true})).toBeVisible({timeout:25000});
+    expect((await readPond()).recorded).toEqual(['pond-reeds']);
+    await page.getByRole('button',{name:'Water strider',exact:true}).tap();
+    await expect(page.locator('.pond-watch-progress')).toHaveText('2 of 3 observations saved');
+    expect((await readPond()).recorded).toEqual(['pond-reeds','pond-water']);
+    expect(await savedBench()).toBe(before);
+    expect(errors,label).toEqual([]);
+    mkdirSync(output,{recursive:true});
+    await page.screenshot({path:output+'/phone-pond-return.png'});
+    continue;
+   }
    if(label==='depleted'){
     const walk=trip.getByRole('button',{name:'Walk to the woodland work desk',exact:true});
     await expect(walk).toBeVisible();

@@ -70,3 +70,11 @@ Carry a loaned Oatcake into Lower Pumpworks and fall to the mite. After waking i
 The orchard ration shows seconds in its last minute. Lower Pumpworks keeps the ordinary idle update interval while quiet and returns to active updates for movement or an enemy encounter. The market carrier and orchard worker walk separate routes and hold their poses when reduced motion is on. The Market Shelter has its own district label around the stalls.
 
 Use the dated evidence for the exact benchmark and browser results. The next expedition should test whether the bench fallback is easy to find without prompt assistance, then give woodland observers a furnishing for their own yard.
+
+## Pond Watch and the builders' return
+
+A shared resident who records all three Pond Watch observations can make the **Committee Wind Chime** after the first planter. Gaining the pattern leaves the original print and its display choices intact. The shore panel and Journal both lead back to the recipe. It costs two Scrap, one Timber and one Supply, takes one real hour, and appears in the Furniture pocket. Use **Choose a yard spot** from its Bag inspection to place it. Each copy uses one existing yard slot, and neighbors can see it beside the house.
+
+Housing work now shows its confirmed deadline in the Journal. When the crew is ready, the Journal marker and return route lead to the Housing Registry and focus the finish button. Finishing still requires a separate confirmed action. It uses the already-paid building job and its original deadline. The upper Pumpworks also avoids running queued combat work for a resident whose hopper room is already cleared. Rematches, reloading and active encounters still run on the existing clocks.
+
+Next, play a continuous return across a workbench deadline and a home deadline with an independent neighbor. Record which route the resident takes without being told. Recheck exact browser results before opening or batching any PR and preserve all existing hosted gates.

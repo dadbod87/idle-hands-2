@@ -1,6 +1,6 @@
 ## December 4 · Combined neighborhood and combat review
 
-Use [the integrated playability handoff](handoffs/2026-12-04-integrated-playability.md) on `review/dec04-integrated-playability`. It connects optional first-morning setup, the shared cider batch, a craftable dungeon furnishing, and a private wide-sweep practice drill. Check the dated evidence for exact gate results. Preserve the standing PR order and keep the saved previews and databases stopped.
+Use [the integrated playability handoff](handoffs/2026-12-04-integrated-playability.md) on `review/dec04-integrated-playability`. It connects optional first-morning setup, the shared cider batch, a craftable dungeon furnishing, and a private wide-sweep practice drill. It also adds the recoverable Lower Pumpworks ration, Commons workers, the Pond Watch chime, the home-building Journal return and measured reductions in idle dungeon work. Check the dated evidence for exact gate results. Preserve the standing PR order and keep the saved previews and databases stopped.
 
 ## December 4 · Breeze staff, workbench outings and dungeon routes
 

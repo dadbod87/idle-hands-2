@@ -21,7 +21,7 @@ import {supplyFavorCommandSchema} from '../src/game/supply-favors.ts';
 import {applySupplyFavor,lockFavor,readFavorSender,readSupplyFavors} from './supply-favors.ts';
 import {CANOPY_KIT_COST,addCourtKit,valleyCourtStateSchema,type ValleyCourtState} from '../src/game/valley-court.ts';
 import {RIVER_RUNNER_ID,RIVER_RUNNER_UNLOCK} from '../src/game/river-reed-runner.ts';
-import {TRELLIS_ID,TRELLIS_UNLOCK} from '../src/game/bench-furnishings.ts';
+import {TRELLIS_ID,TRELLIS_UNLOCK,POND_CHIME_ID,POND_CHIME_UNLOCK} from '../src/game/bench-furnishings.ts';
 import {VALLEY_PRESS_AWARD,VALLEY_PRINT_STOP_ID} from '../src/game/valley-print.ts';
 import {GRAFT_IDS,VALLEY_GRAFT_STOP_ID,VALLEY_GRAFTS,newValleyGraft,graftReady,valleyGraftSchema,type ValleyGraft} from '../src/game/valley-graft.ts';
 import {isFieldRoute} from '../src/game/lower-pumpworks-room.ts';
@@ -873,7 +873,7 @@ export class TownStore {
             if(!recorded.changed)reject(recorded.message);
             else{
               pondUpdate=recorded.state;
-              const message=completePondWatch(pondUpdate)?'Pond Watch complete. Your print is ready.':recorded.message;
+              const message=completePondWatch(pondUpdate)?'Pond Watch complete. Your print and chime pattern are ready.':recorded.message;
               state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
               result={ok:true,message,revision:state.revision};
             }
@@ -1154,6 +1154,8 @@ export class TownStore {
         else if(cmd.kind==='craft'&&cmd.recipe===TRELLIS_ID&&!(await client.query(
           'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,VALLEY_PRESS_AWARD],
         )).rowCount)reject(TRELLIS_UNLOCK);
+        else if(cmd.kind==='craft'&&cmd.recipe===POND_CHIME_ID&&!completePondWatch(sharedPondWatch(player.pond_watch)))
+          reject(POND_CHIME_UNLOCK);
         else if(cmd.kind==='craft'&&cmd.recipe===RIVER_RUNNER_ID&&!waterlinePin(sharedRiverSurvey(player.river_survey)).owned)
           reject(RIVER_RUNNER_UNLOCK);
         else if(cmd.kind==='craft'&&cmd.recipe===KILN_SCREEN_ID&&!(await client.query(

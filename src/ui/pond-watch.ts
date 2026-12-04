@@ -6,6 +6,7 @@ type Host = {
   save: (id:PondWatchId, choice:string, active:()=>boolean) => Promise<string>;
   walk: (id:string) => void;
   previewPrint: () => void;
+  chimeRoute?: () => {label:string;walk:VoidFunction}|undefined;
   needsRetry?: () => boolean;
   retry?: (active:()=>boolean) => Promise<string>;
 };
@@ -75,7 +76,11 @@ export function mountPondWatch(body: HTMLElement, host: Host, current?: PondWatc
     }
     if (record) {
       const done = completePondWatch(record);
-      if (done) routes.append(button('Preview your pond print',host.previewPrint));
+      if (done) {
+        routes.append(button('Preview your pond print',host.previewPrint));
+        const chime=host.chimeRoute?.();
+        if(chime)routes.append(button(chime.label,chime.walk));
+      }
       const others = POND_WATCH_IDS.filter(id=>id!==current);
       const unfinished = others.filter(id=>!record.recorded.includes(id));
       for (const id of current&&unfinished.length ? unfinished : others) {

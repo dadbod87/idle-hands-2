@@ -8,6 +8,7 @@ export const HOME_ART={
  exteriorSize:{width:208,height:248},exteriorFoot:{x:104,y:240},
  interiorDoor:{x:304,y:448},bedBlockedTiles:[2,2,4,3] as const,
  furniture:{
+  'committee-wind-chime':{world:'home-committee-wind-chime-world',icon:'home-committee-wind-chime-icon',width:90,height:126,foot:{x:45,y:119}},
   'kiln-patchwork-screen':{world:'home-kiln-patchwork-screen-world',icon:'home-kiln-patchwork-screen-icon',width:126,height:104,foot:{x:63,y:96}},
   'orchard-trellis':{world:'home-orchard-trellis-world',icon:'home-orchard-trellis-icon',width:152,height:142,foot:{x:76,y:134}},
   'river-reed-runner':{world:'home-river-reed-runner-world',icon:'home-river-reed-runner-icon',width:124,height:76,foot:{x:62,y:38}},

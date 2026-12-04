@@ -43,6 +43,16 @@
       "modifications": "Folded paper duck for the home guestbook."
     },
     {
+      "id": "home-committee-wind-chime-world",
+      "path": "public/art/homes/home-committee-wind-chime-world.svg",
+      "sha256": "af648c0078191dbaee95e68ba24217d465121fd61754c503a8a414c35805c47e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-committee-wind-chime-world.svg",
+      "date": "2026-12-04",
+      "modifications": "Original yard post, brass reeds and copper fish for the Pond Watch furnishing."
+    },
+    {
       "id": "home-kiln-patchwork-screen-world",
       "path": "public/art/homes/home-kiln-patchwork-screen-world.svg",
       "sha256": "2eab775ab860744baeff6e0c84d3ac2a7dca794ed1d723419ed8390cf8cc1520",
@@ -51,6 +61,16 @@
       "source": "public/art/homes/home-kiln-patchwork-screen-world.svg",
       "date": "2026-12-04",
       "modifications": "Original three-panel cloth screen and illustrated inventory icon."
+    },
+    {
+      "id": "home-committee-wind-chime-icon",
+      "path": "public/art/homes/home-committee-wind-chime-icon.svg",
+      "sha256": "07953c8aa86df572e0f6117c2835f008e17c7fd412fefb83146b88abf3463748",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-committee-wind-chime-icon.svg",
+      "date": "2026-12-04",
+      "modifications": "Original yard post, brass reeds and copper fish for the Pond Watch furnishing."
     },
     {
       "id": "home-kiln-patchwork-screen-icon",

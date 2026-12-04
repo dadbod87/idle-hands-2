@@ -386,6 +386,10 @@ for(const actor of [
 const crewHost=(await app.store.snapshot(upstreamCrew.id)).workshop;
 await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2)',
  [upstreamCrew.id,crewHost.placements]);
+// Kettle still records all three shores. Stage only the already-finished introductory planter and an empty yard.
+await pool.query('update ih2.players set workshop=$2 where id=$1',[pondResident.id,{...runnerBench,inventory:{...runnerBench.inventory,scrap:3}}]);
+await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2)',
+ [pondResident.id,createWorkshop(planterAt).placements]);
 // Separate fixture-only time control; never part of accepted game/API. All data is synthetic.
 const control=createServer((req,res)=>{
  const shifts={'/advance-six-hours':6*3600_000,'/advance-field-dressing':FIELD_DRESSING_TIME} as const;

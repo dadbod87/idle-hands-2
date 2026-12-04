@@ -26,7 +26,7 @@ import {glasshousePlantSchema,type GlasshousePlant} from '../game/glasshouse-pla
 import {glasshouseSnapshotSchema,type GlasshouseSnapshot} from '../game/glasshouse.ts';
 import {displayedHomeKeepsake,HOME_KEEPSAKE_IDS,isWallKeepsake, type HomeKeepsakeProjection} from '../game/home-keepsake.ts';
 import {snackShelfSchema,type SnackAction,type SnackShelf} from '../game/snack-shelf.ts';
-import {pondWatchSchema,type PondWatchId,type SharedPondWatch} from '../game/pond-watch.ts';
+import {completePondWatch,pondWatchSchema,type PondWatchId,type SharedPondWatch} from '../game/pond-watch.ts';
 import {waterlinePin} from '../game/waterline-pin.ts';
 import {riverSurveySchema,type RiverAction,type SharedRiverSurvey} from '../game/river-survey.ts';
 import {sharedPantrySchema,type OrchardPantry,type OrchardAction} from '../game/orchard.ts';
@@ -598,5 +598,5 @@ export class TownClient {
   this.listeners.add(listener);
   return ()=>{this.listeners.delete(listener);};
  }
- workshopAdapter():RemoteWorkshopAdapter{return{hasSnapshot:()=>this.snapshot!==null,ownsFirstPressing:()=>ownsFirstPressing(this.snapshot?.quest.awarded),ownsRiverRunnerPattern:()=>waterlinePin(this.snapshot?.riverSurvey).owned,ownsKilnScreenPattern:()=>this.snapshot?.kilnScreenPattern===true,allocatedElsewhere:prop=>this.snapshot?.plot?homeAllocation(this.snapshot.plot,prop):0,initial:this.snapshot?.workshop,load:async()=>{try{return (await this.load()).workshop;}catch(error){if((error as Error).name==='AbortError'&&this.snapshot)return this.snapshot.workshop;throw error;}},command:(command,present)=>this.workshopOutcome(this.command(command as TownCommand,present)),retry:(present)=>this.workshopOutcome(this.retry(present)),busy:()=>!!this.inFlight,canRetry:()=>this.retryAvailable,now:this.serverNow,subscribe:listener=>this.subscribe(snapshot=>listener(snapshot.workshop))};}
+ workshopAdapter():RemoteWorkshopAdapter{return{hasSnapshot:()=>this.snapshot!==null,ownsFirstPressing:()=>ownsFirstPressing(this.snapshot?.quest.awarded),ownsRiverRunnerPattern:()=>waterlinePin(this.snapshot?.riverSurvey).owned,ownsKilnScreenPattern:()=>this.snapshot?.kilnScreenPattern===true,ownsPondChimePattern:()=>completePondWatch(this.snapshot?.pondWatch),allocatedElsewhere:prop=>this.snapshot?.plot?homeAllocation(this.snapshot.plot,prop):0,initial:this.snapshot?.workshop,load:async()=>{try{return (await this.load()).workshop;}catch(error){if((error as Error).name==='AbortError'&&this.snapshot)return this.snapshot.workshop;throw error;}},command:(command,present)=>this.workshopOutcome(this.command(command as TownCommand,present)),retry:(present)=>this.workshopOutcome(this.retry(present)),busy:()=>!!this.inFlight,canRetry:()=>this.retryAvailable,now:this.serverNow,subscribe:listener=>this.subscribe(snapshot=>listener(snapshot.workshop))};}
 }

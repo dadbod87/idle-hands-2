@@ -1,7 +1,7 @@
 /** IH2-115 isolated contract. Not imported by any live command, store or scene. */
 import {z} from 'zod';
 import {cafeWorkshopSchema} from '../game/cafe-candidate.ts';
-import {TRELLIS_ID,YARD_ONLY_TRELLIS} from '../game/bench-furnishings.ts';
+import {TRELLIS_ID,POND_CHIME_ID,YARD_ONLY_FURNISHING,isYardOnlyFurnishing} from '../game/bench-furnishings.ts';
 import {PROP_IDS,PLACEMENT_SLOTS,type PropId} from '../game/live-workshop.ts';
 import {homeLayoutSchema,emptyWorkroom,homeAllocation,type HomeLayout,HOME_SLOTS} from '../game/live-home-layout.ts';
 import {addressForPlot,PARCELS,type LayoutPoint} from '../game/neighborhood.ts';
@@ -14,10 +14,10 @@ export const HOUSING_QUOTE_MS=HOUSING_V1.quoteMs;
 export const REMODEL_KITS=HOUSING_V1.remodelKits;
 export const YARD_SLOTS=['front-left','front-right','side-left','side-right','rear'] as const;
 export type YardSlot=typeof YARD_SLOTS[number];
-export const YARD_PROPS=['planter','letterbox',TRELLIS_ID] as const;
+export const YARD_PROPS=['planter','letterbox',TRELLIS_ID,POND_CHIME_ID] as const;
 export const isYardProp=(prop:unknown):prop is typeof YARD_PROPS[number]=>YARD_PROPS.some(yardProp=>yardProp===prop);
 /** Bounded existing art at small-garden scale. Yard cosmetics never add a collider. */
-export const YARD_ART={planter:{art:'home-planter-world',width:.6,height:.75,groundRadius:.22,collides:false},letterbox:{art:'letterbox-leaf-closed',width:.6,height:.84,groundRadius:.22,collides:false},[TRELLIS_ID]:{art:'home-orchard-trellis-world',width:1.12,height:1.05,groundRadius:.24,collides:false}} as const;
+export const YARD_ART={planter:{art:'home-planter-world',width:.6,height:.75,groundRadius:.22,collides:false},letterbox:{art:'letterbox-leaf-closed',width:.6,height:.84,groundRadius:.22,collides:false},[TRELLIS_ID]:{art:'home-orchard-trellis-world',width:1.12,height:1.05,groundRadius:.24,collides:false},[POND_CHIME_ID]:{art:'home-committee-wind-chime-world',width:1.07,height:1.5,groundRadius:.22,collides:false}} as const;
 const id=z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/);
 const plotId=z.string().regex(/^[1-9][0-9]{0,17}$/);
 const time=z.number().int().min(0).max(Number.MAX_SAFE_INTEGER-86_400_000);
@@ -144,7 +144,7 @@ export function arrangeHousing(input:HousingAccount,raw:unknown,now:number):Hous
    if(r.from||r.prop||!to[r.to.slot])return refusal(input,'Choose a placed item to return to your bag.');
    to[r.to.slot]=null;message='Returned to your bag. Nothing spent.';
   }else{
-   if(r.prop===TRELLIS_ID&&r.to.area!=='yard')return refusal(input,YARD_ONLY_TRELLIS);
+   if(isYardOnlyFurnishing(r.prop)&&r.to.area!=='yard')return refusal(input,YARD_ONLY_FURNISHING);
    if(!r.prop||r.to.area==='yard'&&!isYardProp(r.prop))return refusal(input,'Choose an appropriate owned furnishing.');
    const occupied=to[r.to.slot];
    if(r.action==='replace'){

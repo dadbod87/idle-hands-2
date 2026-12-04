@@ -811,15 +811,19 @@ test('The third shared Riverwalk find earns a private pin that can be worn in to
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
 
-test('Shared Pond Watch follows three shore paths and keeps the completed print in Journal',async({browser},info)=>{
- test.setTimeout(70_000);
+test('Shared Pond Watch earns a print and a craftable Committee Wind Chime',async({browser,request},info)=>{
+ test.setTimeout(170_000);
+ const game=process.env.IH2_RUNNER_GAME??'http://127.0.0.1:4231';
+ const clock=process.env.IH2_RUNNER_CLOCK??'http://127.0.0.1:4232';
+ if(!['http://127.0.0.1:4231|http://127.0.0.1:4232','http://127.0.0.1:4270|http://127.0.0.1:4272'].includes(game+'|'+clock))
+  throw Error('Use the assigned disposable furnishing ports.');
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const page=await phone.newPage(),errors:string[]=[];
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const town=()=>page.evaluate(()=>(window as any).__pilot.town());
  try{
   page.on('pageerror',error=>errors.push(error.message));
-  await page.goto('http://127.0.0.1:4231/?town=1&sky-study=1&phase=day&weather=clear');
+  await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
   await button('Kettle').tap();
   await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
   const initial=(await town()).workshop;
@@ -851,9 +855,10 @@ test('Shared Pond Watch follows three shore paths and keeps the completed print 
   await expect(page.getByRole('dialog',{name:'Sunny bank'})).toBeVisible();
   await button('Dragonfly').tap();
   await expect(page.locator('.pond-watch-progress')).toHaveText('3 of 3 observations saved');
+  await expect(button('Walk to the chime recipe')).toBeVisible();
   await button('Preview your pond print').tap();
   await expect(page.getByRole('img',{name:'Pond field print showing a moorhen, water strider and dragonfly'})).toBeVisible();
-  await expect(button('Walk to Housing Registry')).toBeVisible();
+  await expect(button('Find my home')).toBeVisible();
   await page.setViewportSize({width:1440,height:900});
   await page.screenshot({path:info.outputPath('desktop-pond-print.png')});
   await page.reload();
@@ -863,6 +868,54 @@ test('Shared Pond Watch follows three shore paths and keeps the completed print 
   expect((await town()).workshop.inventory).toEqual(initial.inventory);
   expect((await town()).workshop.job).toEqual(initial.job);
   expect(await page.evaluate(()=>localStorage.getItem('ih2:pond-watch:v1'))).toBeNull();
+  await page.setViewportSize({width:320,height:660});
+  await button('Walk to the chime recipe').tap();
+  await expect(page.getByRole('dialog',{name:'Your work bench'})).toBeVisible({timeout:45_000});
+  const recipe=page.locator('[data-recipe-card=committee-wind-chime]');
+  await expect(recipe).toContainText('2 scrap · 1 timber · 1 supplies');
+  await expect(recipe).toContainText('1 real hour');
+  await expect(recipe).toContainText('Set it outdoors in your yard.');
+  await button('Make Committee Wind Chime').scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('phone-pond-chime-recipe.png')});
+  await button('Make Committee Wind Chime').tap();
+  await expect.poll(async()=>(await town()).workshop.job?.recipe).toBe('committee-wind-chime');
+  const started=(await town()).workshop;
+  expect(started.job.readyAt-started.job.startedAt).toBe(3_600_000);
+  expect(started.inventory).toEqual({scrap:initial.inventory.scrap-2,timber:initial.inventory.timber-1,supplies:initial.inventory.supplies-1});
+  await expect(page.locator('[data-claim]')).toBeDisabled();
+  expect((await request.post(clock+'/advance-six-hours')).ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
+  await page.locator('#interact').tap();
+  await expect(page.locator('[data-claim]')).toBeEnabled();
+  await page.locator('[data-claim]').tap();
+  await expect.poll(async()=>(await town()).workshop.owned['committee-wind-chime']).toBe(1);
+  await page.locator('[data-bench-bag]').tap();
+  const item=page.locator('[data-bag-item=committee-wind-chime]');
+  await expect(item).toContainText('Workshop bench after Pond Watch');
+  const route=item.getByRole('button',{name:'Choose a yard spot for Committee Wind Chime',exact:true});
+  await expect(route).toBeFocused();
+  await page.screenshot({path:info.outputPath('phone-pond-chime-bag.png')});
+  await route.tap();
+  const spot=page.locator('[data-yard-slot=front-left][data-yard-prop=committee-wind-chime]');
+  await expect(spot).toBeFocused({timeout:40_000});
+  await spot.tap();
+  await expect.poll(async()=>(await town()).plot.yard['front-left']).toBe('committee-wind-chime');
+  await button('Walk to your home').tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room),{timeout:45_000}).toBe('home');
+  await button('Places').tap();
+  await page.locator('[data-destination=home-door]').tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('home-door');
+  await page.locator('#interact').tap();
+  await expect.poll(async()=>(await town())?.position?.room,{timeout:15000}).toBe('neighborhood');
+  const chime=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.neighborhood.yardItems.some(
+   (item:any)=>item.texture==='home-committee-wind-chime-world'));
+  await expect.poll(chime).toBe(true);
+  await page.screenshot({path:info.outputPath('phone-pond-chime-yard.png')});
+  await page.setViewportSize({width:1440,height:900});
+  await page.reload();
+  await expect.poll(chime).toBe(true);
+  await page.screenshot({path:info.outputPath('desktop-pond-chime-yard.png')});
   expect(errors).toEqual([]);
  }finally{await phone.close();}
 });

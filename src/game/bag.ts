@@ -1,5 +1,5 @@
 import {BIRD_BOX,alderOffcuts,type AlderJoinery} from './alder-joinery.ts';
-import {BENCH_FURNISHING_IDS,BENCH_FURNISHING_PROPS,TRELLIS_ID,type BenchFurnishing} from './bench-furnishings.ts';
+import {BENCH_FURNISHING_IDS,BENCH_FURNISHING_PROPS,isYardOnlyFurnishing,type BenchFurnishing} from './bench-furnishings.ts';
 import type {OrchardPantry} from './orchard.ts';
 import type {WorkshopState as CurrentWorkshopState} from './live-workshop.ts';
 type WorkshopState=LegacyWorkshopState|CurrentWorkshopState;
@@ -27,7 +27,7 @@ export function bagStacks(state:WorkshopState,elsewhere:Partial<Record<PropId|Be
   const valid=Number.isSafeInteger(home)&&home>=0&&placed<=owned;
   stacks.push({id,group:'furniture',name:BENCH_FURNISHING_PROPS[id].name,icon:'/art/homes/home-'+id+'-icon.svg',
    quantity:valid?owned-placed:null,detail:valid?`${owned} owned
-${placed} placed${id===TRELLIS_ID?'\nPlace outdoors via Housing Registry → Arrange your yard.':''}`:'Placement count unconfirmed'});
+${placed} placed${isYardOnlyFurnishing(id)?'\nPlace outdoors via Housing Registry → Arrange your yard.':''}`:'Placement count unconfirmed'});
  }
  for(const id of ['scrap','timber','supplies'] as const)stacks.push({id,group:'materials',name:id==='scrap'?'Scrap':id==='timber'?'Timber':'Supplies',icon:'/art/homes/home-'+id+'-icon.svg',quantity:state.inventory[id],detail:'Carried material'});
  stacks.push({id:'pine',group:'materials',name:'Pine bundles',icon:'/art/carpentry/pine-bundle-icon.svg',quantity:state.carpentry.pine.carried,detail:'Carried wood'},

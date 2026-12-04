@@ -21,7 +21,7 @@ import {weaponRankNotes} from './game/weapon-practice.ts';
 import {BriarControls} from './ui/briar-controls.ts';
 import './ui/briar-controls.css';
 import {wornTrousers} from './game/work-trousers.ts';
-import {TRELLIS_ID} from './game/bench-furnishings.ts';
+import {POND_CHIME_ID} from './game/bench-furnishings.ts';
 import {wornMarketShirt} from './game/market-shirt.ts';
 import {waterlinePin} from './game/waterline-pin.ts';
 import {waterlinePinCard} from './ui/waterline-pin.ts';
@@ -119,7 +119,7 @@ import { Session } from './game/session.ts';
 import { worlds,INKWOOD_GLASSHOUSE,TRAIL_LANDMARK_IDS,type Point,type Stop,type Room } from './game/world.ts';
 import { WorldScene } from './phaser/WorldScene.ts';
 import './ui/style.css';
-import {questStep,RECIPES,type WorkshopState} from './game/live-workshop.ts';
+import {questStep,RECIPES,type PropId,type WorkshopState} from './game/live-workshop.ts';
 import {sharedObjective} from './game/shared-guidance.ts';
 import {PLOT_CLAIM_KITS,PLOT_UPGRADE_KITS} from './game/town-rules.ts';
 import {climateFixture} from './game/town-climate.ts';
@@ -869,6 +869,14 @@ function readSharedPondWatch(){
  if(!snapshot||snapshot.pondWatch==='unavailable')return null;
  return snapshot.pondWatch??emptyPondWatch;
 }
+function pondChimeRoute(){
+ if(!town||isLowerRoom(session.room)||workshop.state.owned[POND_CHIME_ID]||workshop.state.job?.recipe===POND_CHIME_ID)return;
+ const ready=workshop.state.stats.planterPlacedAfterCraft;
+ return {
+  label:ready?'Walk to the chime recipe':'Finish your first planter to make the chime',
+  walk:()=>goNamedDestination('workshop','bench',()=>workshop.showBench(ready?POND_CHIME_ID:'planter')),
+ };
+}
 function previewPondPrint(){
  if(!town){workshop.showJournal('pond');return;}
  previewFieldPrint('pond-print');
@@ -1277,6 +1285,11 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   button.textContent=next?'Walk to '+POND_WATCH[next].name:'Preview your pond print';
   button.onclick=next?()=>goNamedDestination('square',next):previewPondPrint;
   entry.append(heading,paragraph(pond.recorded.length+' of 3 observations saved.'),button);
+  const route=next?undefined:pondChimeRoute();
+  if(route){
+   const chime=document.createElement('button');chime.type='button';chime.className='destination';
+   chime.textContent=route.label;chime.onclick=route.walk;entry.append(chime);
+  }
   body.append(entry);
  }
  if(town?.snapshot?.sharedPumpworks){
@@ -1565,9 +1578,9 @@ function routeAvailable(){
 function yardBagAction(){
  if(!town?.snapshot?.housing||isLowerRoom(session.room)||session.room==='lodging')return;
  const owner=town.snapshot.playerId;
- const open=()=>{if(town?.snapshot?.playerId===owner)townUI?.showYard(TRELLIS_ID);};
- return ()=>{
+ return (prop:PropId)=>{
   if(!town?.snapshot||town.snapshot.playerId!==owner)return;
+  const open=()=>{if(town?.snapshot?.playerId===owner)townUI?.showYard(prop);};
   if(session.room.startsWith('home')&&homePlotId===town.snapshot.plot?.id){if(routeAvailable())open();return;}
   goNamedDestination('square','plot',open);
  };
@@ -2323,7 +2336,7 @@ function activate(stop: Stop) {
      read:town?readSharedPondWatch:readLocalPondWatch,
      save:town?async(observation,choice,active)=>(await town.savePondWatch({observation,choice},active)).message:savePondObservation,
      walk:id=>goNamedDestination('square',id),
-     previewPrint:previewPondPrint,
+     previewPrint:previewPondPrint,chimeRoute:pondChimeRoute,
      needsRetry:town?()=>town.pondRetryAvailable:undefined,
      retry:town?async active=>(await town.savePondWatch(null,active)).message:undefined,
     },pond);

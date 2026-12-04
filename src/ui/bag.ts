@@ -1,6 +1,6 @@
 import {BIRD_BOX} from '../game/alder-joinery.ts';
 import {CROP_IDS,type CropId} from '../game/garden.ts';
-import {TRELLIS_ID} from '../game/bench-furnishings.ts';
+import {isYardOnlyFurnishing} from '../game/bench-furnishings.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
 import {bindBagDrag} from './bag-drag.ts';
 import {BagItemPreview} from './bag-item-preview.ts';
@@ -74,7 +74,7 @@ export class BagView {
  private inspected:string|null=null;
  private readonly addStack:(stack:BagStack)=>void;
 
- constructor(state:WorkshopState,private orchard?:()=>OrchardPantry|null,chooseFurniture?:(id:PropId)=>void,owner='local',equipment?:BagActions,chooseYard?:()=>void){
+ constructor(state:WorkshopState,private orchard?:()=>OrchardPantry|null,chooseFurniture?:(id:PropId)=>void,owner='local',equipment?:BagActions,chooseYard?:(id:PropId)=>void){
   this.layoutKey='ih2:bag-layout:v1:'+owner;
   this.pocketKey='ih2:bag-pocket:v1:'+owner;
   this.readAlder=equipment?.alder;
@@ -187,10 +187,10 @@ export class BagView {
     card.append(control);
    }
    let choose:HTMLButtonElement|undefined;
-   const yard=stack.id===TRELLIS_ID;
+   const yard=isYardOnlyFurnishing(stack.id);
    const birdBox=stack.id===BIRD_BOX.id;
    const alder=stack.id==='alder-offcut'&&equipment?.alderRack;
-   const chooseSpot=birdBox?equipment?.birdBox:yard?chooseYard:chooseFurniture&&(()=>chooseFurniture(stack.id as PropId));
+   const chooseSpot=birdBox?equipment?.birdBox:yard?chooseYard&&(()=>chooseYard(stack.id as PropId)):chooseFurniture&&(()=>chooseFurniture(stack.id as PropId));
    const crop=stack.group==='garden'?CROP_IDS.find(id=>stack.id===id+'-seed'):undefined;
    const seed=crop&&equipment?.seedRoute?.(crop);
    if(seed||alder||chooseSpot&&stack.group==='furniture'){

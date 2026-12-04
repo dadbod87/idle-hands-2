@@ -12,6 +12,19 @@ The review branches stack on the verified December 4 baseline. Main and the exis
 | `9d1c2b5f61df71db518b0fbbe7b378d97e84db4f` | Market Shelter, makers’ ribbon, bench errand and independent visitor display. | Actual app, API and disposable PostgreSQL, including the cross-town return to the same recipe and unchanged deadline. 761 game/database cases and restart passed on the parent runtime. |
 | `30e75f245841966c4fd426c55bfe5c4d3e42b346` | Shared Makers’ Fair and compact phone approach. | Confirmed countdown, physical bunting, reduced-motion and phone scroll checked against a disposable clock fixture. Full exact local browser gate in progress. |
 
+The later Market and Annex work is stacked in `review/dec04-market-annex-loading`. The combined native candidate at `bc0757c58f87e912fe97c3fbd069fb48e7ed52c9` passed 763 game/database cases and the native restart proofs. Its Survey Annex is a physical spur from the Stores. The browser opened the new route card, walked to both wheels, collected the private permit and used the existing home display to show it to a visitor. A second fixture without the Archive Chart could look around but could not work the wheels. Chrome and WebKit exercised the owner and visitor interactions. The staged earlier Archive victory and home rights belong to isolated fictional residents.
+
+The expanded fixture roster initially stopped the full browser run at startup. Raising its synthetic roster limit from 32 to 48 kept all resident roles and left the global 64-stream cap in place. The first recovered shard then caught a hard-coded map count from before the Market was added. The follow-up compares all ten option values and the exact destination ID. A native wave check now waits for the first real presence frame instead of treating event-stream headers as join confirmation.
+
+### Mossbank and loading
+
+| Exact source | Focused evidence |
+| --- | --- |
+| `24a339e8` | Three cold 390px Chromium trials per scenario. Square art requests changed from 57 to 51 for a new save, from 64 to 52 with a padded vest, and from 48 to 39 in the workshop with that vest. Encoded art bytes fell by 3,356, 6,563 and 5,100 respectively. Art timing varied across the local trials. |
+| `7fb1b22a` | Fictional resident followed the Mossbank rack, took one offcut, returned after the staged drying deadline, paid one Supply, waited for the staged crafting deadline and received one movable bird-box stack in Bag. A separate resident without the survey saw the locked controls. |
+| `6fbe92fc` | A separate visitor saw the bird-box art mount and disappear at the owner’s explicit request. The first world capture was black. Explicit SVG dimensions corrected the sprite. Terra checked both sizes. |
+| `aee7726c` | A mounted box got a daytime sparrow with a bounded flutter, a stationary reduced-motion pose and no bird at night. A second browser session verified the box and bird disappear when the box comes down. |
+
 The comparison walks two fictional residents into the same real Collector lunge. Plate reduces Health from 8 to 7 and Condition from 72 to 68. The jerkin reduces Health from 8 to 6 and Condition from 36 to 33. Two separate used-gear fixtures verify the displayed refit and mend costs, confirmation and reload. The lower-art screenshots put fictional residents near the walls in cleared rooms to show static fittings. They do not measure animation or movement readability. No real player was affected.
 
 The sewing candidate’s local Chromium shards took 16.5, 15.0 and 20.5 minutes for 118, 109 and 138 cases. These timings come from local Chromium. No hosted runs were triggered. Billed runner use was zero minutes. Keep all three browser shards and exact-head hosted validation.

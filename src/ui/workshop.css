@@ -501,3 +501,4 @@
 }
 .market-exhibition-gallery img{grid-row:span 2;width:60px;height:48px;object-fit:contain}
 .market-exhibition-gallery span{font-size:.86em}
+#panel-body :is(.market-exhibition,.market-makers) [hidden]{display:none}

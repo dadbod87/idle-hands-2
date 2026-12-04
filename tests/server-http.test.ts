@@ -13,7 +13,7 @@ import {spawn,type ChildProcess} from 'node:child_process';
 import {expectedMigrationLedger,fixturePgTool} from './pg-fixture-tools.ts';
 import {Pool} from 'pg';
 import {database,migrate} from '../server/db.ts';
-import {createTownServer} from '../server/http.ts';
+import {createTownServer,MAX_FIXTURE_RESIDENTS} from '../server/http.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
 import {routeTo,worlds} from '../src/game/world.ts';
 const fetch:typeof globalThis.fetch=(input,init)=>{const headers=new Headers(init?.headers);headers.set('X-IH2-Schema',TOWN_SCHEMA);return globalThis.fetch(input,{...init,headers});};
@@ -46,7 +46,7 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
   const actor=await login('aster');assert.equal((await globalThis.fetch(base+'/api/town/events',{headers:{Cookie:actor.cookie}})).status,426);assert.equal(app.metrics.transport.activeStreams,0);const controller=new AbortController(),stream=await globalThis.fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:actor.cookie},signal:controller.signal});assert.equal(stream.status,200);assert.equal(app.metrics.transport.activeStreams,1);controller.abort();await stream.body?.cancel().catch(()=>{});for(let n=0;n<100&&Number(app.metrics.transport.activeStreams)!==0;n++)await new Promise(r=>setTimeout(r,2));assert.equal(app.metrics.transport.activeStreams,0);
  });
  await t.test('fixture configuration rejects invalid rosters and preserves the default three identities',async()=>{
-  for(const fixtureResidents of [[],Array.from({length:33},(_,n)=>({id:'resident-'+n,name:'Resident'})),[{id:'drew',name:'Drew'},{id:'drew',name:'Other'}],[{id:'Drew',name:'Drew'}],[{id:'../drew',name:'Drew'}],[{id:'a'.repeat(33),name:'Drew'}],[{id:'drew',name:'   '}],[{id:'drew',name:'x'.repeat(41)}],[{id:'drew',name:'x'.repeat(65)}]])assert.throws(()=>createTownServer({pool,secret,fixtureResidents}),/./);
+  for(const fixtureResidents of [[],Array.from({length:MAX_FIXTURE_RESIDENTS+1},(_,n)=>({id:'resident-'+n,name:'Resident'})),[{id:'drew',name:'Drew'},{id:'drew',name:'Other'}],[{id:'Drew',name:'Drew'}],[{id:'../drew',name:'Drew'}],[{id:'a'.repeat(33),name:'Drew'}],[{id:'drew',name:'   '}],[{id:'drew',name:'x'.repeat(41)}],[{id:'drew',name:'x'.repeat(65)}]])assert.throws(()=>createTownServer({pool,secret,fixtureResidents}),/./);
   const listed=await(await fetch(base+'/api/town/fixtures')).json();assert.deepEqual(listed.fixtures,[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'}]);
   assert.equal((await post('login',{fixtureId:'drew'})).status,400);assert.equal((await pool.query('select count(*)::int as count from ih2.players')).rows[0].count,0);
  });

@@ -1,3 +1,4 @@
+import {DRAINAGE_PERMIT} from './survey-annex.ts';
 import {MAKERS_RIBBON} from './market-shelter.ts';
 import {FILTER_MITE_KEY} from './filter-mite-key.ts';
 import {BRIAR_PRINT} from './briar-print.ts';
@@ -72,6 +73,7 @@ export const POND_PRINT={
 } as const;
 
 export const HOME_KEEPSAKES = {
+ 'drainage-permit':DRAINAGE_PERMIT,
  'makers-ribbon':MAKERS_RIBBON,
  'briar-print':BRIAR_PRINT,
  'filter-mite-key':FILTER_MITE_KEY,
@@ -85,7 +87,7 @@ export const HOME_KEEPSAKES = {
  'cider-print':CIDER_PRINT,
  'notice-hanging':NOTICE_HANGING,
 } as const;
-const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','collector-dial','archive-chart','cider-print','notice-hanging','pond-print','briar-print','filter-mite-key','makers-ribbon'] as const;
+const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','collector-dial','archive-chart','cider-print','notice-hanging','pond-print','briar-print','filter-mite-key','makers-ribbon','drainage-permit'] as const;
 type WallDisplay=typeof WALL_DISPLAY_IDS[number];
 export const HOME_KEEPSAKE_IDS=['naturalist',...WALL_DISPLAY_IDS] as const;
 export type HomeKeepsake=typeof HOME_KEEPSAKE_IDS[number];

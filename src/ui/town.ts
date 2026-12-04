@@ -217,9 +217,10 @@ export class TownUI {
   if(ownsFirstPressing(snapshot.quest.awarded)&&current!=='cider-print')choices.push('cider-print');
   if(ownsNoticeHanging(snapshot.tailoring)&&current!=='notice-hanging')choices.push('notice-hanging');
   if(completePondWatch(snapshot.pondWatch)&&current!=='pond-print')choices.push('pond-print');
+  if(snapshot.surveyAnnex?.permit&&current!=='drainage-permit')choices.push('drainage-permit');
   if(ownsMakersRibbon(snapshot.quest.awarded)&&current!=='makers-ribbon')choices.push('makers-ribbon');
   if(ownsBriarPrint(snapshot.quest.awarded)&&current!=='briar-print')choices.push('briar-print');
-  const hasKeepsake=choices.some(choice=>choice==='makers-ribbon'||choice==='alder-swatch'||choice==='collector-gauge'||choice==='collector-dial'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging'||choice==='pond-print'||choice==='briar-print');
+  const hasKeepsake=choices.some(choice=>choice==='drainage-permit'||choice==='makers-ribbon'||choice==='alder-swatch'||choice==='collector-gauge'||choice==='collector-dial'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging'||choice==='pond-print'||choice==='briar-print');
   if(!choices.length){
    if(!current)contents.append(this.p(snapshot.homeKeepsakeChoices===true?'Finish three tree studies or both woodland repairs to earn a certificate.':'Record three tree studies to earn the Neighborhood Naturalist certificate.'));
    return contents;
@@ -475,11 +476,11 @@ export class TownUI {
   const dialog=this.host.body.closest('dialog');
   if(dialog)dialog.scrollTop=scroll;
  }
- previewOwnKeepsake(item:'makers-ribbon'|'collector-gauge'|'archive-chart'|'collector-dial'|'pond-print'|'briar-print'|'filter-mite-key'){
+ previewOwnKeepsake(item:'drainage-permit'|'makers-ribbon'|'collector-gauge'|'archive-chart'|'collector-dial'|'pond-print'|'briar-print'|'filter-mite-key'){
   const snapshot=this.client.snapshot,plot=snapshot?.plot;
   if(!snapshot||!plot||plot.ownerId!==snapshot.playerId||snapshot.homeKeepsakes!==true||
      !snapshot.position.room.startsWith('home')||snapshot.position.homePlotId!==plot.id)return;
-  const earned=item==='makers-ribbon'?ownsMakersRibbon(snapshot.quest.awarded):item==='filter-mite-key'?snapshot.filterMiteKeyOwned:item==='collector-gauge'?snapshot.collectorGaugeOwned:
+  const earned=item==='drainage-permit'?snapshot.surveyAnnex?.permit:item==='makers-ribbon'?ownsMakersRibbon(snapshot.quest.awarded):item==='filter-mite-key'?snapshot.filterMiteKeyOwned:item==='collector-gauge'?snapshot.collectorGaugeOwned:
    item==='collector-dial'?snapshot.collectorDial?.status==='owned':item==='pond-print'?completePondWatch(snapshot.pondWatch):
    item==='briar-print'?ownsBriarPrint(snapshot.quest.awarded):snapshot.archiveChartOwned;
   if(earned)this.showPlots(plot.id,item);

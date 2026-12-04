@@ -1,3 +1,4 @@
+import {createWorkshop} from '../src/game/live-workshop.ts';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {test} from 'node:test';
@@ -35,6 +36,7 @@ test('Chart owners can set two Annex wheels and claim exactly one private permit
  const owner='annex-owner-'+id,visitor='annex-guest-'+id;
  const town=new TownStore(pool,{now:()=>now});
  const room='pumpworks-depths' as const;
+ let plot:string|undefined;
  const move=async(player:string,action:AnnexAction)=>{
   const at={room,position:ANNEX_STOPS[action].point};
   await town.savePosition(player,at);
@@ -80,7 +82,26 @@ test('Chart owners can set two Annex wheels and claim exactly one private permit
    {intake:true,drain:true,permit:true});
   assert.equal((await town.snapshot(visitor)).surveyAnnex,undefined);
   assert.equal((await town.execute(owner,request(owner,'permit',award.revision),ownerDesk)).ok,false);
+
+  plot=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,2,$2) returning id::text',
+   [owner,createWorkshop(now).placements])).rows[0].id as string;
+  const home={room:'home-expanded',homePlotId:plot,position:{x:9,y:11}} as const;
+  const hang=(revision:number,slot:'entry'|'workroom')=>({
+   kind:'display-home-keepsake',plotId:plot,id:randomUUID(),expectedRevision:revision,slot,keepsake:'drainage-permit',
+  });
+  await town.savePosition(owner,home);
+  await town.savePosition(visitor,home);
+  assert.equal((await town.snapshot(visitor)).plots.find(plot=>plot.ownerId===owner)?.wallDisplay,undefined);
+  assert.equal((await town.execute(visitor,hang(guest.workshop.revision,'entry'),home)).ok,false);
+  const displayed=await town.execute(owner,hang(award.revision,'entry'),home);
+  assert.ok(displayed.ok,displayed.message);
+  assert.equal((await town.snapshot(visitor)).plots.find(plot=>plot.ownerId===owner)?.wallDisplay,'drainage-permit');
+  const moved=await town.execute(owner,hang(displayed.revision,'workroom'),home);
+  assert.ok(moved.ok,moved.message);
+  assert.equal((await town.snapshot(visitor)).plots.find(plot=>plot.ownerId===owner)?.workroomDisplay,'drainage-permit');
+  assert.equal((await town.snapshot(visitor)).plots.find(plot=>plot.ownerId===owner)?.wallDisplay,undefined);
  }finally{
+  if(plot)await pool.query('delete from ih2.plots where id=$1',[plot]);
   await pool.query('delete from ih2.players where id=any($1)',[[owner,visitor]]);
   await pool.end();
  }

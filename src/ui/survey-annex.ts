@@ -31,13 +31,12 @@ function permitCard(){
 }
 export function surveyAnnexJournal(town:TownClient,route:()=>void){
  const snapshot=town.snapshot;
- if(!snapshot?.archiveChartOwned)return null;
+ if(!snapshot?.archiveChartOwned||snapshot.surveyAnnex?.permit)return null;
  const state=snapshot.surveyAnnex??emptyAnnex;
  const panel=document.createElement('section');panel.className='journal-ready-return survey-annex';
  const title=document.createElement('h3');title.textContent='Survey Annex';
  panel.append(title);
- if(state.permit)panel.append(permitCard());
- else panel.append(
+ panel.append(
   paragraph(Number(state.intake)+Number(state.drain)+'/2 wheels set · Branch off the Stores in Lower Pumpworks.'),
   button('Find the Survey Annex',route),
  );

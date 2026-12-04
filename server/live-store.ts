@@ -853,6 +853,9 @@ export class TownStore {
             )).rowCount)reject('Finish Wren’s survey to earn the alder swatch.');
             else if(action.keepsake==='pond-print'&&!completePondWatch(sharedPondWatch(player.pond_watch)))
               reject('Record all three Pond Watch observations to earn the print.');
+            else if(action.keepsake==='drainage-permit'&&!(await client.query(
+              'select 1 from ih2.survey_annex where player_id=$1 and permit',[id],
+            )).rowCount)reject('Take the permit from the Survey Annex desk first.');
             else if(action.keepsake==='makers-ribbon'&&!(await client.query(
               'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,MAKERS_RIBBON_AWARD],
             )).rowCount)reject('Claim your ribbon at the Market Shelter first.');
@@ -885,9 +888,9 @@ export class TownStore {
               await client.query('update ih2.plots set keepsake=$2,workroom_keepsake=$3 where owner_id=$1',[id,entry,second]);
               state.revision++;
               state.observedAt=now;
-              state.lastMessage=action.keepsake==='makers-ribbon'?'Makers’ ribbon displayed for visitors.':action.keepsake==='filter-mite-key'?'Spare Key displayed for visitors.':action.keepsake==='briar-print'?'Officially Outdoors is on display.':action.keepsake==='pond-print'?'Pond Watch print displayed for visitors.':action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='collector-dial'?'Blue Enamel Dial displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
+              state.lastMessage=action.keepsake==='drainage-permit'?'Drainage permit displayed for visitors.':action.keepsake==='makers-ribbon'?'Makers’ ribbon displayed for visitors.':action.keepsake==='filter-mite-key'?'Spare Key displayed for visitors.':action.keepsake==='briar-print'?'Officially Outdoors is on display.':action.keepsake==='pond-print'?'Pond Watch print displayed for visitors.':action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='collector-dial'?'Blue Enamel Dial displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
                 action.keepsake?'Certificate displayed for visitors.':
-                current==='makers-ribbon'?'Ribbon taken down. It stays in your Journal.':current==='filter-mite-key'?'Spare Key taken down. It stays in Journal.':current==='briar-print'?'Print taken down. It stays in your Journal.':
+                current==='drainage-permit'?'Permit taken down. It stays in your Journal.':current==='makers-ribbon'?'Ribbon taken down. It stays in your Journal.':current==='filter-mite-key'?'Spare Key taken down. It stays in Journal.':current==='briar-print'?'Print taken down. It stays in your Journal.':
                 current==='pond-print'?'Pond Watch print taken down. It stays in your Journal.':current==='notice-hanging'?'Wall hanging taken down. You still own it.':current==='cider-print'?'Print taken down. It stays in your Journal.':current==='collector-gauge'?'Gauge taken down. It stays in your Journal.':current==='archive-chart'?'Chart taken down. It stays in your Journal.':current==='collector-dial'?'Dial taken down. It stays in your Journal.':current==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
               if(moved&&action.keepsake)state.lastMessage=HOME_KEEPSAKES[action.keepsake].name+
                 ' moved to the '+(workroom?'workroom':'entry')+' display.';

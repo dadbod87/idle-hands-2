@@ -92,6 +92,8 @@ const query = `select /* coherent-town-snapshot */
          when 'pond-print' then u.pond_watch @> '{"version":1,"recorded":["pond-reeds","pond-water","pond-bank"]}'::jsonb
          when 'cider-print' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$5)
+         when 'drainage-permit' then exists(
+           select 1 from ih2.survey_annex a where a.player_id=p.owner_id and a.permit)
          when 'makers-ribbon' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$7)
          when 'briar-print' then exists(

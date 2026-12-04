@@ -1,4 +1,4 @@
-import {ANNEX_ACTIONS,ANNEX_STOPS,emptyAnnex,type AnnexAction} from './game/survey-annex.ts';
+import {ANNEX_ACTIONS,ANNEX_STOPS,DRAINAGE_PERMIT,emptyAnnex,type AnnexAction} from './game/survey-annex.ts';
 import {showSurveyAnnex,surveyAnnexJournal} from './ui/survey-annex.ts';
 import {marketFairOpen} from './game/market-fair.ts';
 import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
@@ -1310,6 +1310,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
  }
  const rewardBefore=atOwnDisplay?body.querySelector('[data-journal-guidance]')?.nextSibling??null:null;
  for(const {id,owned,item,marker,note} of [
+  {id:'drainage-permit',owned:awardOwner?.surveyAnnex?.permit,item:DRAINAGE_PERMIT,marker:'drainagePermit',note:'Restored the Survey Annex.'},
   {id:'makers-ribbon',owned:ownsMakersRibbon(awardOwner?.quest.awarded),item:MAKERS_RIBBON,marker:'makersRibbon',note:'Earned at the Market Shelter.'},
   {id:'collector-gauge',owned:awardOwner?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},
   {id:'archive-chart',owned:awardOwner?.archiveChartOwned,item:ARCHIVE_CHART,marker:'archiveKeepsake',note:'Recovered from the Flooded Archive.'},

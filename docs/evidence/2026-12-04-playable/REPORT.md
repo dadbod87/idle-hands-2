@@ -25,6 +25,12 @@ The first Terra 6.1 pass found that the resident stood in front of the guestbook
 Keep the saved previews and databases stopped. Only guarded disposable fixtures may run. No hosted GitHub Actions runs were triggered for this work, and this checkout has no hosted acceptance or deployment. Inspect existing required checks and batch changes before a pull request.
 
 
+## Combat follow-up
+
+The separate [combat review branch](https://github.com/dadbod87/idle-hands-2/tree/review/dec04-combat-followup) at `59bf2e3b` adds two changes above the frozen candidate. Gear shows the staff defenses with their cost, active window, and protection. The Journal records a newly reached weapon rank after the server confirms it. Loading a prior rank, retrying a response, or progressing within the same rank remains quiet. The game awards no additional progression for the new note.
+
+The focused Chrome and WebKit runs each passed Archive combat and its Rodwork rank note, Dungeon first aid and return navigation, and the timed Stormglass pressure defense. The fictional residents began with a prior Mite victory, an injured practice resident at the rest bench, and a resident with prior Collector progress. The tests performed the relevant commands through the game and the isolated local server. Terra 6.1 found the full-width Ground stats readable over three lines and the enlarged Journal rank note and timestamp fully readable. The captures verify the layouts in emulation.
+
 ## GitHub Actions cost
 
 No hosted runs or runner minutes were started or consumed by these updates. The latest two prior successful gates, [45232892583](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583) and [45222113854](https://github.com/dadbod87/idle-hands-2/actions/runs/45222113854), took 51:00 and 49:54 of summed job time. Executing the browser cases used 43:58 and 42:49 of those totals. The slowest browser shard changed between the two runs, so there is no stable case for redistributing work yet. Gather per-file duration from the completed local run and keep all three shards and the exact-commit gates. Opening or updating a pull request only after the locally tested batch remains the direct saving. On the exact local baseline, the Lower Pumpworks file used 5:46, including two stale tests that reached their 45-second and 135-second time limits. The follow-up fixes the assertions. Measuring targeted preflight on expensive stories before opening a PR is more actionable than changing the shard layout.

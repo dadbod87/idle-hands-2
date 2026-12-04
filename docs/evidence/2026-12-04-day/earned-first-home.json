@@ -1,0 +1,52 @@
+{
+  "records": [
+    {
+      "resident": "two-visits",
+      "interval": 12,
+      "hoursToFirstKit": 12.018055555555556,
+      "hoursToPay": 144.20138888888889,
+      "hoursToOpen": 156.21805555555557,
+      "chimeAt": null,
+      "plan": "1",
+      "commands": 54,
+      "privateObservations": [
+        "pond-reeds",
+        "pond-water",
+        "pond-bank"
+      ],
+      "bridgeKitsRemaining": 0
+    },
+    {
+      "resident": "daily",
+      "interval": 24,
+      "hoursToFirstKit": 24.018055555555556,
+      "hoursToPay": 288.2013888888889,
+      "hoursToOpen": 312.21805555555557,
+      "chimeAt": null,
+      "plan": "2",
+      "commands": 49,
+      "privateObservations": [
+        "pond-reeds",
+        "pond-water",
+        "pond-bank"
+      ],
+      "bridgeKitsRemaining": 0
+    },
+    {
+      "resident": "make-a-chime",
+      "interval": 12,
+      "hoursToFirstKit": 12.018055555555556,
+      "hoursToPay": 156.21805555555557,
+      "hoursToOpen": 168.23472222222222,
+      "chimeAt": 24.03472222222222,
+      "plan": "3",
+      "commands": 57,
+      "privateObservations": [
+        "pond-reeds",
+        "pond-water",
+        "pond-bank"
+      ],
+      "bridgeKitsRemaining": 0
+    }
+  ]
+}

@@ -50,7 +50,10 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
   quick.innerHTML = speaker;
   const music = new PlaceMusic(scoreForLocation(room,position), paint);
   const effects = new WorldSounds(paint);
+  let rainPreferred = false;
   try {
+    rainPreferred = localStorage.getItem('ih2:outdoor-rain-sound') === 'on';
+    effects.setRainPreference(rainPreferred);
     const effectLevel = localStorage.getItem('ih2:effects-volume');
     if (effectLevel !== null) effects.setVolume(Number(effectLevel));
     const level = localStorage.getItem('ih2:music-volume');
@@ -91,7 +94,9 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
       <input id="place-music-volume" type="range" min="0" max="100" step="1" tabindex="0">
       <button id="toggle-effects" type="button" tabindex="0">Turn on effects</button>
       <label for="effects-volume">Effects volume <output for="effects-volume" aria-hidden="true"></output></label>
-      <input id="effects-volume" type="range" min="0" max="100" step="1" tabindex="0">`;
+      <input id="effects-volume" type="range" min="0" max="100" step="1" tabindex="0">
+      <label class="rain-setting"><input type="checkbox" aria-label="Outdoor rain" aria-describedby="rain-sound-note">
+        <span>Outdoor rain <small id="rain-sound-note">Plays with effects on rainy days.</small></span></label>`;
     const play = root.querySelector('button')!;
     const range = root.querySelector('input')!;
     range.value = String(Math.round(music.volume * 100));
@@ -109,6 +114,13 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
     effectsRange.addEventListener('input', () => {
       effects.setVolume(effectsRange.valueAsNumber / 100);
       try { localStorage.setItem('ih2:effects-volume', String(effects.volume)); } catch { /* Optional preference. */ }
+    });
+    const rain = root.querySelector<HTMLInputElement>('.rain-setting input')!;
+    rain.checked = rainPreferred;
+    rain.addEventListener('change', () => {
+      rainPreferred = rain.checked;
+      effects.setRainPreference(rainPreferred);
+      try { localStorage.setItem('ih2:outdoor-rain-sound', rainPreferred ? 'on' : 'off'); } catch { /* Optional preference. */ }
     });
     body.append(root);
     paint();
@@ -132,6 +144,7 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
       music.setPlace(scoreForLocation(nextRoom,nextPosition,music.score));
     },
     pause,
+    setOutdoorDrizzle: (active:boolean) => effects.setOutdoorDrizzle(active),
     cue: (cue: Parameters<WorldSounds['play']>[0]) => effects.play(cue),
   };
 }

@@ -2602,6 +2602,7 @@ scene.onFrame = () => {
   const disabled = !stop || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
   if (interactButton.disabled !== disabled) interactButton.disabled = disabled;
   const climate = scene.climateState();
+  music.setOutdoorDrizzle(!!climate && !climate.interior && climate.weather === 'drizzle');
   if (climate) {
     const hour = String(Math.floor(climate.minute / 60)).padStart(2, '0');
     const minute = String(climate.minute % 60).padStart(2, '0');

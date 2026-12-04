@@ -3,6 +3,7 @@ import {MOSSBANK_FRONT} from '../src/game/mossbank-room.ts';
 import {MOSSBANK_VALLEY_FRONT} from '../src/game/hidden-valley-room.ts';
 import {MOSSBANK_KEY} from '../src/game/mossbank.ts';
 import {PUMPWORKS_FRONT} from '../src/game/pumpworks-room.ts';
+import {LODGING_FRONT} from '../src/game/lodging.ts';
 import {createWorkshop} from '../src/game/live-workshop.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ mkdirSync(output, { recursive: true });
 
 async function instrument(page: Page) {
   await page.addInitScript(({ orchard:orchardFrames, lodging:lodgingFrames }) => {
-    const evidence = { contexts: 0, workers: 0, terminated: 0, starts: 0, stops: 0, frames: 0, effects: [] as number[], scoreHash: "", orchardHash: "", lodgingHash: "" };
+    const evidence = { contexts: 0, workers: 0, terminated: 0, starts: 0, stops: 0, frames: 0, effects: [] as number[], rainStarts: 0, rainStops: 0, scoreHash: "", orchardHash: "", lodgingHash: "" };
     Object.assign(window, { __musicEvidence: evidence });
     const NativeContext = window.AudioContext;
     window.AudioContext = class extends NativeContext {
@@ -32,6 +33,7 @@ async function instrument(page: Page) {
       evidence.starts++;
       evidence.frames = this.buffer?.length ?? 0;
       if (!this.loop) evidence.effects.push(evidence.frames);
+      if (this.loop && this.buffer?.sampleRate === 12_000) evidence.rainStarts++;
       if (this.buffer && evidence.frames === 745630) {
         const samples = this.buffer.getChannelData(0).slice(0, 569230);
         void crypto.subtle.digest('SHA-256', samples.buffer).then(hash => {
@@ -55,6 +57,7 @@ async function instrument(page: Page) {
     const stop = AudioBufferSourceNode.prototype.stop;
     AudioBufferSourceNode.prototype.stop = function (...args: Parameters<typeof stop>) {
       evidence.stops++;
+      if (this.loop && this.buffer?.sampleRate === 12_000) evidence.rainStops++;
       return stop.apply(this, args);
     };
   }, SCORE_FRAMES);
@@ -698,4 +701,71 @@ test('regional music is opt-in, follows real entries, and restores the cached pr
    expect(errors).toEqual([]);
   }finally{await context.close();}
  }
+});
+
+
+test('optional rain shares effects volume, stays sheltered, and needs a gesture after reload', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 640 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  try {
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await instrument(page);
+    await page.addInitScript(front => {
+      if (!localStorage.getItem('ih2:pilot-position:v1')) {
+        localStorage.setItem('ih2:pilot-position:v1', JSON.stringify({ version: 1, room: 'square', position: front }));
+      }
+    }, LODGING_FRONT);
+    const sound = page.getByRole('button', { name: 'Sound settings', exact: true });
+    const rain = page.getByRole('checkbox', { name: 'Outdoor rain', exact: true });
+    const enableEffects = page.getByRole('button', { name: 'Turn on effects', exact: true });
+    const close = page.getByRole('button', { name: 'Close panel', exact: true });
+    const stats = () => evidence(page);
+    await page.goto('/?sky-study=1&phase=day&weather=drizzle');
+    await expect(page.locator('#location')).toContainText('Light drizzle');
+    await sound.tap();
+    await expect(rain).not.toBeChecked();
+    await enableEffects.tap();
+    await expect(page.getByRole('button', { name: 'Turn off effects' })).toBeVisible();
+    expect(await stats()).toMatchObject({ contexts: 1, starts: 0, rainStarts: 0, workers: 0 });
+    await rain.tap();
+    await expect.poll(async () => (await stats()).rainStarts).toBe(1);
+    await expect(rain).toBeChecked();
+    const level = page.getByLabel('Effects volume');
+    await level.focus();
+    await page.keyboard.press('Home');
+    await expect.poll(async () => (await stats()).rainStops).toBe(1);
+    await page.keyboard.press('End');
+    await expect.poll(async () => (await stats()).rainStarts).toBe(2);
+    await page.screenshot({ path: output + '/outdoor-rain-phone.png' });
+    await close.tap();
+    await page.getByRole('button', { name: 'Enter boarding house', exact: true }).tap();
+    await expect(page.locator('#location')).toHaveAttribute('data-room', 'lodging');
+    await expect.poll(async () => (await stats()).rainStops).toBe(2);
+    expect(await stats()).toMatchObject({ rainStarts: 2, workers: 0 });
+    await page.getByRole('button', { name: 'Inspect A note by the bed' }).tap();
+    await page.getByRole('button', { name: 'Step outside', exact: true }).tap();
+    await expect(page.locator('#location')).toHaveAttribute('data-room', 'square');
+    await expect.poll(async () => (await stats()).rainStarts).toBe(3);
+    await page.reload();
+    await expect(page.locator('#location')).toContainText('Light drizzle');
+    await sound.tap();
+    await expect(rain).toBeChecked();
+    expect(await stats()).toMatchObject({ contexts: 0, starts: 0, rainStarts: 0 });
+    await enableEffects.tap();
+    await expect.poll(async () => (await stats()).rainStarts).toBe(1);
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
+    await expect(enableEffects).toBeVisible();
+    await expect.poll(async () => (await stats()).rainStops).toBe(1);
+    await ready(page);
+    await sound.tap();
+    await enableEffects.tap();
+    await expect(page.getByRole('button', { name: 'Turn off effects' })).toBeVisible();
+    expect(await stats()).toMatchObject({ contexts: 1, starts: 0, rainStarts: 0, workers: 0 });
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
 });

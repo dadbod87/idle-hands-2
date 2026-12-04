@@ -49,6 +49,10 @@ export class WorldSounds {
   private context?: AudioContext;
   private gain?: GainNode;
   private voice?: AudioBufferSourceNode;
+  private rainVoice?: {source: AudioBufferSourceNode; gain: GainNode};
+  private rainBuffer?: AudioBuffer;
+  private rainHere = false;
+  private rainPreferred = false;
   private readonly clips = new Map<WorldCue, AudioBuffer>();
 
   private readonly changed: () => void;
@@ -59,6 +63,7 @@ export class WorldSounds {
     if (!Number.isFinite(value) || value < 0 || value > 1) return;
     this.volume = value;
     if (this.gain) this.gain.gain.value = value;
+    this.syncRain();
     this.changed();
   }
 
@@ -99,6 +104,7 @@ export class WorldSounds {
         if (this.context === context && context?.state !== 'running') this.disable();
       };
       this.enabled = true;
+      this.syncRain();
       this.changed();
     } catch {
       if (!context || this.context === context) {
@@ -129,6 +135,78 @@ export class WorldSounds {
     }
   }
 
+  setRainPreference(enabled: boolean) {
+    this.rainPreferred = enabled;
+    this.syncRain();
+  }
+
+  setOutdoorDrizzle(active: boolean) {
+    if (this.rainHere === active) return;
+    this.rainHere = active;
+    this.syncRain();
+  }
+
+  private makeRain(context: AudioContext) {
+    const rate = 12_000;
+    const buffer = context.createBuffer(1, rate * 8, rate);
+    const samples = buffer.getChannelData(0);
+    let random = 104107;
+    let soft = 0;
+    let slow = 0;
+    for (let i = 0; i < samples.length; i++) {
+      random = (Math.imul(1664525, random) + 1013904223) >>> 0;
+      const noise = random / 2147483648 - 1;
+      soft += (noise - soft) * .46;
+      slow += (soft - slow) * .04;
+      // A short taper joins the loop without a click.
+      const seam = Math.min(1, i / 360, (samples.length - i - 1) / 360);
+      samples[i] = (soft - slow) * seam;
+    }
+    return buffer;
+  }
+
+  private syncRain() {
+    const context = this.context;
+    if (!this.rainHere || !this.rainPreferred || !this.volume || document.hidden ||
+        !this.enabled || context?.state !== 'running' || !this.gain) {
+      this.stopRain();
+      return;
+    }
+    if (this.rainVoice) return;
+    const source = context.createBufferSource();
+    this.rainBuffer ??= this.makeRain(context);
+    source.buffer = this.rainBuffer;
+    source.loop = true;
+    const gain = context.createGain();
+    const time = context.currentTime;
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(.075, time + .2);
+    source.connect(gain);
+    gain.connect(this.gain);
+    this.rainVoice = {source, gain};
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start();
+  }
+
+  private stopRain(immediate = false) {
+    const rain = this.rainVoice;
+    this.rainVoice = undefined;
+    if (!rain || !this.context) return;
+    const time = this.context.currentTime;
+    rain.gain.gain.cancelScheduledValues(time);
+    if (immediate) {
+      rain.gain.disconnect();
+      rain.source.stop();
+      return;
+    }
+    // A short fade makes a doorway or weather change a soft transition.
+    rain.gain.gain.setTargetAtTime(0, time, .035);
+    rain.source.stop(time + .16);
+  }
+
   private stopVoice() {
     const voice = this.voice;
     this.voice = undefined;
@@ -141,6 +219,7 @@ export class WorldSounds {
   disable() {
     this.enabled = false;
     this.stopVoice();
+    this.stopRain(true);
     this.gain?.disconnect();
     this.gain = undefined;
     const context = this.context;

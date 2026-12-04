@@ -64,7 +64,7 @@ import {clearSegment, canStand, worlds, INKWOOD_GLASSHOUSE, TRAIL_LANDMARK_IDS, 
 import { PLOT_CLAIM_KITS, PLOT_UPGRADE_KITS, MAINTENANCE_MS, MAINTENANCE_COST, BRIDGE_BUILD_MS, TRAIL_PENNANT_AWARD } from '../src/game/town-rules.ts';
 
 export type TownPosition = { room: Room; position: Point; homePlotId?: string; districtId?:string };
-export type TownPlot = { id: string; ownerId: string; ownerName: string; level: 1 | 2; placements: WorkshopState['placements'];workroomPlacements:HomeLayout['workroomPlacements']; pennantOwned:boolean;letterboxMotif:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;construction?:string|null;housingRevision?:number;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true };
+export type TownPlot = { birdBox?:true; id: string; ownerId: string; ownerName: string; level: 1 | 2; placements: WorkshopState['placements'];workroomPlacements:HomeLayout['workroomPlacements']; pennantOwned:boolean;letterboxMotif:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;construction?:string|null;housingRevision?:number;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true };
 export type MaintenanceLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
 export type TownSnapshot = {
   collectorGaugeOwned?:true;
@@ -272,7 +272,7 @@ export class TownStore {
   }
   private snapshotFromRows(data:SnapshotRows,now:number,confirmedPosition?:()=>TownPosition|undefined):TownSnapshot {
     const player=data.player,id=player.id,key=seasonKey(now);
-    const plots:TownPlot[] = data.plots.map(p => ({ id:p.id,ownerId:p.owner_id,ownerName:p.name,level:p.level as 1|2,placements:p.placements,workroomPlacements:p.workroom_placements,pennantOwned:p.pennant_owned,planId:p.plan_id,yard:p.yard,housingRevision:p.housing_revision,letterboxMotif:(MOTIFS as readonly unknown[]).includes(p.letterbox_motif)?p.letterbox_motif as LetterboxMotif:null }));
+    const plots:TownPlot[] = data.plots.map(p => ({ ...(p.mounted_bird_box?{birdBox:true as const}:{}),id:p.id,ownerId:p.owner_id,ownerName:p.name,level:p.level as 1|2,placements:p.placements,workroomPlacements:p.workroom_placements,pennantOwned:p.pennant_owned,planId:p.plan_id,yard:p.yard,housingRevision:p.housing_revision,letterboxMotif:(MOTIFS as readonly unknown[]).includes(p.letterbox_motif)?p.letterbox_motif as LetterboxMotif:null }));
     const position=canonicalHomePosition(confirmedPosition?.()??player.position,plots,{allowFirstAidRoom:true});
     const visited=isHome(position.room)?plots.find(p=>p.id===position.homePlotId):undefined;
     const projection=data.plots.find(p=>p.id===visited?.id);
@@ -473,6 +473,27 @@ export class TownStore {
                 revision:state.revision+1,observedAt:now,lastMessage:message};
               result={ok:true,message,revision:state.revision,publicChanged:true};
             }
+          }
+        }
+      }
+      else if(cmd.kind==='mount-alder-bird-box'){
+        const submitted=z.object({...base,kind:z.literal('mount-alder-bird-box'),
+          expectedPlayerId:idSchema,plotId:z.string().regex(/^[1-9][0-9]{0,17}$/),mount:z.boolean()}).strict().safeParse(raw);
+        if(!submitted.success||submitted.data.expectedPlayerId!==id)reject('The active resident changed or the bird box request was invalid.');
+        else if(!ownPlot||ownPlot.id!==submitted.data.plotId||
+          !(near(position,'square','plot')||isHome(position.room)&&position.homePlotId===ownPlot.id))
+          reject('Arrange your own bird box from your home or the Housing Registry.');
+        else{
+          const enabled=submitted.data.mount;
+          const saved=await client.query(
+            'update ih2.alder_joinery set mounted=$2 where player_id=$1 and collected is not null and mounted<>$2 returning mounted',
+            [id,enabled],
+          );
+          if(!saved.rowCount)reject('Collect your bird box first or open its current arrangement.');
+          else{
+            const message=enabled?'Bird box mounted for neighbors.':'Bird box packed in Bag.';
+            state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+            result={ok:true,message,revision:state.revision,publicChanged:true};
           }
         }
       }

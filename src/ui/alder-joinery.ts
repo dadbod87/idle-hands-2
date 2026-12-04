@@ -120,3 +120,44 @@ export function showAlderJoinery(host:Host,town:TownClient){
  }
  render();
 }
+
+export function showBirdBoxPlacement(host:{
+ open:(title:string)=>void;body:HTMLElement;atDisplay:()=>boolean;pending:()=>void;
+},town:TownClient){
+ const snapshot=town.snapshot,plotId=snapshot?.plot?.id,owner=snapshot?.playerId;
+ if(!host.atDisplay()||!owner||!plotId||snapshot.alderJoinery?.collected==null)return;
+ host.open(BIRD_BOX.name);
+ const panel=document.createElement('section');panel.className='alder-rack-panel';
+ host.body.append(panel);
+ const status=p('');
+ status.setAttribute('role','status');status.tabIndex=-1;
+ const present=()=>panel.isConnected&&town.snapshot?.playerId===owner&&town.snapshot.plot?.id===plotId&&host.atDisplay();
+ let busy=false;
+ function render(focus=false){
+  if(!present())return;
+  const mounted=town.snapshot?.plot?.birdBox===true;
+  const art=document.createElement('img');
+  art.src=BIRD_BOX.art;art.width=78;art.height=84;art.alt='A handmade alder box on a short post';
+  const change=button(mounted?'Take down the bird box':'Mount outside your home',()=>void place(!mounted));
+  change.disabled=busy||town.isSaving||town.retryAvailable;
+  panel.replaceChildren(art,p(mounted?'Neighbors can see the bird box beside your door.':'The bird box is in Bag. Mount it beside your front door to show it to your neighbors.'),change,status);
+  if(town.retryAvailable)panel.append(button('Confirm previous request',host.pending));
+  if(focus){status.focus({preventScroll:true});status.scrollIntoView({block:'nearest'});}
+ }
+ async function place(mount:boolean){
+  if(!present()||busy||town.isSaving||town.retryAvailable)return;
+  busy=true;
+  status.textContent='Saving your bird box arrangement…';
+  render();
+  try{
+   await town.command({kind:'mount-alder-bird-box',expectedPlayerId:owner,plotId,mount},present);
+   if(present())status.textContent=town.lastMessage;
+  }catch(error){
+   if(present())status.textContent=(error as Error).message;
+  }finally{
+   busy=false;
+   if(present())render(true);
+  }
+ }
+ render();
+}

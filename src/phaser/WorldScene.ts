@@ -1,4 +1,4 @@
-import {ALDER_RACK} from '../game/alder-joinery.ts';
+import {ALDER_RACK,BIRD_BOX} from '../game/alder-joinery.ts';
 import {emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import {gloveLayerKey,gloveSheet,validGloveDye,type GloveDye} from '../game/copperwork-gloves.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_SIGN,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
@@ -250,9 +250,9 @@ export class WorldScene extends Phaser.Scene {
   districtId?:string;private loadedDistrictId?:string;
   private residentialLife?:ResidentialLife;
   private streetPlotKey='';private streetWindows:Array<{x:number;y:number;width:number;height:number}>=[];
-  private streetPlots:Array<{id:string;ownerId:string|null;ownerName?:string;level:1|2;planId?:string|null;yard?:Record<string,string|null>;letterboxMotif?:string|null}>=[];private streetDirty=true;
+  private streetPlots:Array<{id:string;ownerId:string|null;ownerName?:string;level:1|2;planId?:string|null;yard?:Record<string,string|null>;letterboxMotif?:string|null;birdBox?:true}>=[];private streetDirty=true;
   private streetViews:Array<{slot:number;plotId:string|null;image:Phaser.GameObjects.Image;boundary:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text}>=[];
-  set neighborhoodPlots(value:Array<{id:string;ownerId:string|null;ownerName?:string;level:1|2;planId?:string|null;yard?:Record<string,string|null>;letterboxMotif?:string|null}>){const key=JSON.stringify(value.map(p=>[p.id,p.ownerId,p.ownerName,p.level,p.planId,p.yard,p.letterboxMotif]));if(key===this.streetPlotKey)return;this.streetPlotKey=key;this.streetPlots=value;this.streetDirty=true;}
+  set neighborhoodPlots(value:typeof this.streetPlots){const key=JSON.stringify(value.map(p=>[p.id,p.ownerId,p.ownerName,p.level,p.planId,p.yard,p.letterboxMotif,p.birdBox]));if(key===this.streetPlotKey)return;this.streetPlotKey=key;this.streetPlots=value;this.streetDirty=true;}
   homePlotId?:string;homeOwnerName='Resident';homeLevel=1;houseLevel=0;
   onSteer?:()=>void;
   private loadedHomePlotId?:string;private houseView?:Phaser.GameObjects.Image;
@@ -1397,6 +1397,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     if(room==='neighborhood'){
+      loadRoomArt('yard-alder-bird-box',BIRD_BOX.art);
       const homeStreet=[HOME_ART.starterExterior,HOME_ART.expandedExterior,...Object.values(YARD_ART).filter(art=>art!==YARD_ART.letterbox).map(art=>art.art)];
       for(const key of homeStreet)loadRoomArt(key,'/art/homes/'+key+'.svg');
       for(const asset of HOUSING_ASSETS)loadRoomArt(asset.id,'/art/housing/'+asset.file);
@@ -2113,6 +2114,11 @@ export class WorldScene extends Phaser.Scene {
         chimneys.push({plotId:plot.id,slot:view.slot,x:left+meta.chimney.x,y:top+meta.chimney.y,depth:parcel.foot.y*TILE+.15});
       }else view.image.setTexture('future-home-site').setOrigin(.5,240/248);
       if(plot?.yard){for(const a of yardAnchors(plot.planId??('legacy-'+homeExteriorForPlot(plot.id,plot.level).id))){const prop=plot.yard[a.slot];if(!prop||!isYardProp(prop))continue;const art=YARD_ART[prop],key=prop==='letterbox'?'letterbox-'+(plot.letterboxMotif??'leaf')+'-closed':art.art;const v=this.add.image((parcel.lot.x+a.x)*TILE,(parcel.lot.y+a.y)*TILE,key).setDisplaySize(art.width*TILE,art.height*TILE).setOrigin(.5,1).setDepth(Math.max((parcel.lot.y+a.y)*TILE,parcel.foot.y*TILE+.3));this.yardViews.push(v);}}
+      if(plot?.birdBox){
+        const x=(parcel.foot.x+1.7)*TILE,y=(parcel.foot.y+.16)*TILE;
+        const birdBox=this.add.image(x,y,'yard-alder-bird-box').setOrigin(.5,1).setDisplaySize(32,37).setDepth(y+.2);
+        this.yardViews.push(birdBox);
+      }
       const construction=this.buildingSites.find(b=>{const a=addressForPlot(b.plotId);return a.block===this.districtId&&a.slot===view.slot;});
       if(construction){
         const x=parcel.foot.x*TILE,y=parcel.foot.y*TILE;

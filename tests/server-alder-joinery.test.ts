@@ -1,3 +1,4 @@
+import {worlds} from '../src/game/world.ts';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {test} from 'node:test';
@@ -34,6 +35,7 @@ test('Wren reserves two seasoned offcuts and a Supply exactly once and keeps the
  const firstTime=Date.UTC(2026,11,4,19);
  let now=firstTime;
  const town=new TownStore(pool,{now:()=>now});
+ let plotId:string|undefined;
  const rack={room:'mossbank',position:ALDER_RACK.point} as const;
  const wrong={room:'mossbank',position:MOSSBANK_ENTRY} as const;
  const dto=(expectedPlayerId:string,action:AlderAction,expectedRevision:number)=>({
@@ -81,7 +83,28 @@ test('Wren reserves two seasoned offcuts and a Supply exactly once and keeps the
   assert.equal((await town.execute(owner,dto(owner,'collect-bird-box',collected.revision),rack)).ok,false);
   assert.equal((await town.snapshot(guest)).alderJoinery,undefined);
   assert.deepEqual((await new TownStore(pool,{now:()=>now}).snapshot(owner)).alderJoinery,collected.snapshot.alderJoinery);
+
+  plotId=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2) returning id::text',
+   [owner,start.workshop.placements])).rows[0].id as string;
+  const registry={room:'square',position:worlds.square.stops.find(site=>site.id==='plot')!.point} as const;
+  await town.savePosition(owner,registry);
+  await town.savePosition(guest,registry);
+  const mount=(expectedPlayerId:string,expectedRevision:number,enable:boolean)=>({
+   kind:'mount-alder-bird-box',id:randomUUID(),expectedPlayerId,expectedRevision,plotId,mount:enable,
+  });
+  assert.equal((await town.snapshot(guest)).plots.find(plot=>plot.ownerId===owner)?.birdBox,undefined);
+  assert.equal((await town.execute(guest,mount(guest,0,true),registry)).ok,false);
+  assert.equal((await town.execute(owner,mount(owner,collected.revision,true),rack)).ok,false);
+  const on=await town.execute(owner,mount(owner,collected.revision,true),registry);
+  assert.ok(on.ok,on.message);
+  assert.equal((await new TownStore(pool,{now:()=>now}).snapshot(guest)).plots.find(plot=>plot.ownerId===owner)?.birdBox,true);
+  assert.deepEqual(on.snapshot.workshop.inventory,collected.snapshot.workshop.inventory);
+  const off=await town.execute(owner,mount(owner,on.revision,false),registry);
+  assert.ok(off.ok,off.message);
+  assert.equal((await town.snapshot(guest)).plots.find(plot=>plot.ownerId===owner)?.birdBox,undefined);
+  assert.equal(off.snapshot.alderJoinery?.collected,collected.snapshot.alderJoinery?.collected);
  }finally{
+  if(plotId)await pool.query('delete from ih2.plots where id=$1',[plotId]);
   await pool.query('delete from ih2.players where id=any($1)',[[owner,guest]]);
   await pool.end();
  }

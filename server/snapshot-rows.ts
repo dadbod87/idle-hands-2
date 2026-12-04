@@ -17,6 +17,7 @@ type StoredTime=number|string|null;
 type PlotRow={
  id:string;owner_id:string;name:string;level:1|2;
  placements:WorkshopState['placements'];workroom_placements:HomeLayout['workroomPlacements'];
+ mounted_bird_box:boolean;
  plan_id:string|null;yard:ReturnType<typeof emptyYard>;housing_revision:number;
  pennant_owned:boolean;letterbox_motif:unknown;keepsake:HomeKeepsake|null;workroom_keepsake:HomeKeepsake|null;windowsill_plant:unknown;
 };
@@ -72,6 +73,7 @@ const query = `select /* coherent-town-snapshot */
          from ih2.glasshouse_plants where player_id=p.owner_id and project_revision=1)
        else null end as windowsill_plant,
      exists(select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id='trail-pennant-v1') as pennant_owned,
+     exists(select 1 from ih2.alder_joinery a where a.player_id=p.owner_id and a.collected is not null and a.mounted) as mounted_bird_box,
      case when u.workshop->'owned'->'letterbox'='1'::jsonb and u.workshop->'commission'->'madeCount'='1'::jsonb and
        (exists(select 1 from jsonb_each_text(p.placements) s where s.value='letterbox') or
         exists(select 1 from jsonb_each_text(p.workroom_placements) s where s.value='letterbox') or

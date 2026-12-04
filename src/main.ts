@@ -1,5 +1,5 @@
 import {ALDER_RACK} from './game/alder-joinery.ts';
-import {makeAlderCard,showAlderJoinery} from './ui/alder-joinery.ts';
+import {makeAlderCard,showAlderJoinery,showBirdBoxPlacement} from './ui/alder-joinery.ts';
 import {ANNEX_ACTIONS,ANNEX_STOPS,DRAINAGE_PERMIT,emptyAnnex,type AnnexAction} from './game/survey-annex.ts';
 import {showSurveyAnnex,surveyAnnexJournal} from './ui/survey-annex.ts';
 import {marketFairOpen} from './game/market-fair.ts';
@@ -1129,8 +1129,8 @@ function readPaperDoll():PaperDollView{
  };
 }
 const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
- alderBag:()=>town?.snapshot?.alderJoinery?{state:town.snapshot.alderJoinery,installed:false}:undefined,
- alderRack:walkToAlderRack,
+ alderBag:()=>town?.snapshot?.alderJoinery?{state:town.snapshot.alderJoinery,installed:town.snapshot.plot?.birdBox===true}:undefined,
+ alderRack:walkToAlderRack,birdBox:arrangeAlderBirdBox,
  marketTrip:recipe=>town?.snapshot&&makerJournalReady?{
   text:'Your makers’ ribbon is ready while this runs.',
   label:'Walk to claim your ribbon',
@@ -1220,7 +1220,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
    else goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
   });
   if(annex)body.append(annex);
-  const alder=makeAlderCard(town,walkToAlderRack);
+  const alder=makeAlderCard(town,walkToAlderRack,arrangeAlderBirdBox);
   if(alder)body.append(alder);
  }
  pumpworks.journal(body,()=>{
@@ -1945,6 +1945,20 @@ function openAlderRack(){
 function walkToAlderRack(){
  if(isLowerRoom(session.room)){showLowerExitRoutes();return;}
  goNamedDestination('mossbank',ALDER_RACK.id,openAlderRack);
+}
+function arrangeAlderBirdBox(){
+ if(town?.snapshot?.alderJoinery?.collected==null)return;
+ if(isLowerRoom(session.room)){showLowerExitRoutes();return;}
+ const owner=town.snapshot.playerId;
+ const atDisplay=()=>town.snapshot?.playerId===owner&&(session.room.startsWith('home')&&homePlotId===town.snapshot.plot?.id||
+  session.room==='square'&&session.nearby()?.id==='plot');
+ const open=()=>{
+  if(town.snapshot?.playerId!==owner)return;
+  if(!town.snapshot.plot){townUI?.showPlots();return;}
+  showBirdBoxPlacement({open:openPanel,body,atDisplay,pending:showPendingRequest},town);
+ };
+ if(atDisplay()&&routeAvailable())open();
+ else goNamedDestination('square','plot',open);
 }
 function activate(stop: Stop) {
  if(stop.id===ALDER_RACK.id){openAlderRack();return;}

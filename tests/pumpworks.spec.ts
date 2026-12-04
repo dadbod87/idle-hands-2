@@ -920,7 +920,9 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await expect(first.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
   await expect(values(first)).toHaveText(['1','5','1.95 tiles','0.41 s']);
   await expect(values(page.locator('[data-pump-bag=bow]'))).toHaveText(['1','4','3.6 tiles','0.74 s']);
-  await expect(values(page.locator('[data-pump-bag=staff]'))).toHaveText(['1','2','2.65 tiles','0.7 s']);
+  const staff=page.locator('[data-pump-bag=staff]');
+  await expect(staff.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery','Ward']);
+  await expect(values(staff)).toHaveText(['1','2','2.65 tiles','0.7 s','1 Mana · 2.2 s · blocks up to 1 damage from the next hit']);
   await expect(values(blade)).toHaveText(['2','3','1.35 tiles','0.36 s']);
   await first.locator('.weapon-facts').scrollIntoViewIfNeeded();
   await expect(first.locator('.weapon-facts')).toBeInViewport({ratio:1});

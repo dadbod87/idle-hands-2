@@ -78,3 +78,7 @@ A shared resident who records all three Pond Watch observations can make the **C
 Housing work now shows its confirmed deadline in the Journal. When the crew is ready, the Journal marker and return route lead to the Housing Registry and focus the finish button. Finishing still requires a separate confirmed action. It uses the already-paid building job and its original deadline. The upper Pumpworks also avoids running queued combat work for a resident whose hopper room is already cleared. Rematches, reloading and active encounters still run on the existing clocks.
 
 Next, play a continuous return across a workbench deadline and a home deadline with an independent neighbor. Record which route the resident takes without being told. Recheck exact browser results before opening or batching any PR and preserve all existing hosted gates.
+
+## Later review branch
+
+Use `review/dec04-night-shift-and-streets` for the [original rare forge refit](2026-12-04-night-shift-lantern.md), four distinct residential street surfaces and a shorter path to ready work in the Journal. General chat and supply shortcuts sit with Around town. A waiting supply favor still gets its own action near the top. The street artwork uses the same homes, yards, address map and movement paths. The late branch preserves the earlier full-check revision independently.

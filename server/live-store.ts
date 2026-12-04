@@ -1,3 +1,4 @@
+import type {BriarVariant} from '../src/game/briar-hollow.ts';
 import {KILN_SCREEN_ID,KILN_SCREEN_UNLOCK} from '../src/game/kiln-screen.ts';
 import {ciderBatchSchema,type CiderBatch} from '../src/game/cider-court-batch.ts';
 import {writeCiderBatch} from './cider-court-batch.ts';
@@ -9,7 +10,7 @@ import {availableMarketExhibits,marketExhibitId,marketExhibitionSchema,type Mark
 import {addMarketMaker,marketFairOpen,marketFairSchema,type MarketFair} from '../src/game/market-fair.ts';
 import {MAKERS_RIBBON,MAKERS_RIBBON_AWARD,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs} from '../src/game/market-shelter.ts';
 import {catalogApronProgress} from '../src/game/catalog-apron.ts';
-import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD} from '../src/game/briar-print.ts';
+import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD,MOSSWARD_WIN_AWARD} from '../src/game/briar-print.ts';
 import {BRIAR_HOLLOW} from '../src/game/briar-hollow-room.ts';
 import {MOSSWALK_BOOTS,townMosswalkBoots} from '../src/game/mosswalk-boots.ts';
 import {dialLedger,dialProgress,type CollectorDialSummary} from '../src/game/collector-dial.ts';
@@ -227,10 +228,15 @@ export class TownStore {
     if (parsed.recovered) throw new Error('Stored workshop failed validation. Progress was not replaced.');
     return parsed.state;
   }
-  async recordBriarWin(id:string){
+  async hasBriarWin(id:string){
+    const result=await this.pool.query('select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',
+      [id,BRIAR_WIN_AWARD]);
+    return result.rowCount===1;
+  }
+  async recordBriarWin(id:string,variant?:BriarVariant){
     const result=await this.pool.query(
       'insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing returning quest_id',
-      [id,BRIAR_WIN_AWARD],
+      [id,variant==='mossward'?MOSSWARD_WIN_AWARD:BRIAR_WIN_AWARD],
     );
     return result.rowCount===1;
   }

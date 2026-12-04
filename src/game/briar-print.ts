@@ -1,4 +1,5 @@
 export const BRIAR_WIN_AWARD='briar-first-bout-v1';
+export const MOSSWARD_WIN_AWARD='briar-mossward-drill-v1';
 export const BRIAR_PRINT_AWARD='briar-officially-outdoors-v1';
 export const BRIAR_PRINT={
  id:'briar-print',

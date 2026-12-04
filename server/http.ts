@@ -308,9 +308,10 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
         message:firstPrint?'Officially Outdoors saved. The forest has signed your paperwork.':'Your woodland print is already in the Journal.',
         practice:briarView(id,view)});
       }
-      const result=await briar.submit(id,current.value,at,intent,async()=>{
-       if(await store.recordBriarWin(id))invalidateResident(id);
-      });
+      const allowsMossward=parsed.success&&parsed.data.action==='practice-mossward'&&await store.hasBriarWin(id);
+      const result=await briar.submit(id,current.value,at,intent,async variant=>{
+       if(await store.recordBriarWin(id,variant))invalidateResident(id);
+      },allowsMossward);
       if(result.view)sendBriar(id,result.view);
       const {view,...outcome}=result;
       return json(res,200,{...outcome,practice:briarView(id,view)});

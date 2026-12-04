@@ -23,6 +23,11 @@ export const BRIAR_PRINT_STOP={
  doorArea:[9.9,13.85,1.25,1.3],text:'Best the Bailiff, then pull a pressed-leaf print.',
 } as const satisfies Stop;
 
+export const MOSSWARD_POST={
+ id:'mossward-practice-post',name:'Mossward practice',point:{x:17.65,y:14.4},
+ doorArea:[17.3,13.7,1.05,1.4],text:'Beat the Bailiff first. This drill teaches the wide sweep.',
+} as const satisfies Stop;
+
 export const BRIAR_PRACTICE_SIGN={x:15.9,y:14.25};
 export const BRIAR_PRACTICE_POST={
  id:'briar-practice-post',name:'Practice post',point:{x:15,y:14.25},
@@ -32,5 +37,5 @@ export const BRIAR_PRACTICE_POST={
 export const HOLLOW_WORLD:World={
  width:26,height:19,
  blocked:[[6,6,3,2],[17,6,3,2],[4,13,3,3],[19,13,3,3]],
- stops:[HOLLOW_EXIT,BRIAR_PRINT_STOP,BRIAR_PRACTICE_POST],
+ stops:[HOLLOW_EXIT,BRIAR_PRINT_STOP,BRIAR_PRACTICE_POST,MOSSWARD_POST],
 };

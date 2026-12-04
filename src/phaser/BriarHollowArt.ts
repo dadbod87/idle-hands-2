@@ -1,3 +1,4 @@
+import {SWEEP_HALF_ANGLE,SWEEP_RADIUS,sweepHeading} from '../game/lower-pumpworks.ts';
 import {briarStrikeInReach} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
 import {cosmeticStep} from '../art/variety.ts';
@@ -194,6 +195,18 @@ export class BriarHollowArt {
   const warning=foe.phase==='warning',open=foe.phase==='opening';
   const coat=warning?0xba7a4b:0x815f42;
   ink.fillStyle(0x4d6048,.32).fillEllipse(0,8,53,18);
+  if(foe.variant==='mossward'){
+   ink.lineStyle(4,0x3c4c3a).lineBetween(-14,-8,-23,6).lineBetween(14,-8,23,6);
+   ink.fillStyle(open?0xb8c79c:0x627c58).fillRoundedRect(-27,-36,54,42,19);
+   ink.lineStyle(2.4,0x374e3b).strokeRoundedRect(-27,-36,54,42,19);
+   ink.fillStyle(warning?0xcb9760:0x96a475).fillEllipse(0,-10,35,21);
+   ink.lineStyle(2,0x48583c).strokeEllipse(0,-10,35,21);
+   for(const side of [-1,1]){
+    ink.lineStyle(2,0x596e4b).lineBetween(side*8,-23,side*19,-28).lineBetween(side*19,-28,side*23,-21);
+    ink.fillStyle(0x2a3c2f).fillCircle(side*7,-13,2.6);
+   }
+   if(warning)ink.lineStyle(2,0xffe0a8).lineBetween(-14,-5,14,-5);
+  }else{
   for(const side of [-1,1]){
    ink.lineStyle(4,0x534230,1).lineBetween(side*14,-10,side*22,6);
    ink.fillStyle(0x8b744e,1).fillCircle(side*18,-30,8);
@@ -205,6 +218,7 @@ export class BriarHollowArt {
   ink.lineStyle(2,0x5e4c33,1).strokeEllipse(0,-10,26,25);
   ink.fillStyle(0x333328,1).fillCircle(-6,-14,2.4).fillCircle(6,-14,2.4);
   ink.lineStyle(2,0x61482e,1).lineBetween(-4,-6,4,-6);
+  }
   if(counter){
    // The paired corners show reachable counter space without hiding the feet.
    for(const side of [-1,1]){
@@ -224,7 +238,7 @@ export class BriarHollowArt {
   }
   const foe=value.field.foe;
   if(value.sequence!==this.sequence){
-   const first=!this.view;
+   const first=!this.view||this.view.variant!==foe.variant;
    this.view=foe;this.sequence=value.sequence;
    const counter=foe.phase==='opening'&&value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
    if(first||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){
@@ -240,11 +254,24 @@ export class BriarHollowArt {
     this.warningKey=key;this.lane.clear();
     if(foe.warning){
      const source=pixel(foe.warning.from),target=pixel(foe.warning.target);
-     this.lane.lineStyle(1.4*TILE,0xaf6748,.64).lineBetween(source.x,source.y,target.x,target.y);
-     const offsets=[.15,.33,.51,.69,.87];
-     for(const d of offsets){
-      this.lane.lineStyle(3,0xf8dc9f,1).lineBetween(source.x+(target.x-source.x)*d,source.y+(target.y-source.y)*d,
-       source.x+(target.x-source.x)*(d+.07),source.y+(target.y-source.y)*(d+.07));
+     if(foe.warning.kind==='sweep'){
+      const heading=sweepHeading(foe.warning.from,foe.warning.target),radius=SWEEP_RADIUS*TILE;
+      const start=heading-SWEEP_HALF_ANGLE,end=heading+SWEEP_HALF_ANGLE;
+      this.lane.fillStyle(0xb46d44,.54).beginPath().moveTo(source.x,source.y)
+       .arc(source.x,source.y,radius,start,end).closePath().fillPath();
+      this.lane.lineStyle(3,0xffe0a0,1).beginPath().moveTo(source.x,source.y)
+       .arc(source.x,source.y,radius,start,end).closePath().strokePath();
+      for(const headingOffset of [-.52,0,.52]){
+       const angle=heading+headingOffset;
+       this.lane.lineStyle(2,0xffe0a0,.8).lineBetween(source.x+radius*.54*Math.cos(angle),source.y+radius*.54*Math.sin(angle),
+        source.x+radius*.91*Math.cos(angle),source.y+radius*.91*Math.sin(angle));
+      }
+     }else{
+      this.lane.lineStyle(1.4*TILE,0xaf6748,.64).lineBetween(source.x,source.y,target.x,target.y);
+      for(const d of [.15,.33,.51,.69,.87]){
+       this.lane.lineStyle(3,0xf8dc9f,1).lineBetween(source.x+(target.x-source.x)*d,source.y+(target.y-source.y)*d,
+        source.x+(target.x-source.x)*(d+.07),source.y+(target.y-source.y)*(d+.07));
+      }
      }
     }
    }

@@ -12,8 +12,8 @@ import {marketFairOpen} from './game/market-fair.ts';
 import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
 import {showMarketShelter} from './ui/market-shelter.ts';
 import {wornGloves} from './game/copperwork-gloves.ts';
-import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout} from './game/briar-print.ts';
-import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH} from './game/briar-hollow-room.ts';
+import {BRIAR_PRINT,MOSSWARD_WIN_AWARD,ownsBriarPrint,wonBriarBout} from './game/briar-print.ts';
+import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH,MOSSWARD_POST} from './game/briar-hollow-room.ts';
 import {briarBoutFinished} from './game/briar-hollow.ts';
 import {weaponRankNotes} from './game/weapon-practice.ts';
 import {BriarControls} from './ui/briar-controls.ts';
@@ -888,10 +888,14 @@ function briarPostAction(){
  const view=town?.activeBriar;
  return view&&briarBoutFinished(view.field)?'Start another bout':'Check practice post';
 }
-async function useBriarPracticePost(){
+async function useBriarPracticePost(mossward=false){
  const view=town?.activeBriar,owner=town?.snapshot?.playerId;
  if(!town||!view||!owner||briarRestartBusy||!routeAvailable())return;
- if(!briarBoutFinished(view.field)){
+ if(mossward&&!wonBriarBout(town.snapshot?.quest.awarded)){
+  feedback.textContent=MOSSWARD_POST.text;
+  return;
+ }
+ if(!briarBoutFinished(view.field)&&(!mossward||view.field.foe.phase!=='patrol')){
   feedback.textContent=BRIAR_PRACTICE_POST.text;
   return;
  }
@@ -899,7 +903,7 @@ async function useBriarPracticePost(){
  try{
   await flushMovement(true);
   if(session.room!==BRIAR_HOLLOW||needResync||transitionBusy||town.snapshot?.playerId!==owner)return;
-  const result=await town.briarPractice({id:crypto.randomUUID(),encounter:view.encounter,action:'restart'});
+  const result=await town.briarPractice({id:crypto.randomUUID(),encounter:view.encounter,action:mossward?'practice-mossward':'restart'});
   if(session.room===BRIAR_HOLLOW&&town.snapshot?.playerId===owner)feedback.textContent=result.message;
  }catch(error){
   if(session.room===BRIAR_HOLLOW&&town.snapshot?.playerId===owner)feedback.textContent=(error as Error).message;
@@ -1201,6 +1205,25 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   }else entry.append(paragraph('The press is below the safe posts in Briar Hollow.'));
   if(printOwned)body.append(entry);
   else body.insertBefore(entry,body.querySelector('[data-journal-guidance]'));
+ }
+ if(wonBriarBout(briarAwards)){
+  const drill=document.createElement('section');
+  drill.className='journal-ready-return';
+  drill.dataset.mosswardJournal='';
+  const title=document.createElement('h3');
+  const passed=Array.isArray(briarAwards)&&briarAwards.includes(MOSSWARD_WIN_AWARD);
+  title.textContent=passed?'Mossward drill passed':'Mossward drill unlocked';
+  drill.append(title);
+  if(canWalkToPress&&!passed){
+   const action=document.createElement('button');
+   action.type='button';action.className='destination';
+   action.textContent='Walk to Mossward practice';
+   action.onclick=()=>goNamedDestination(BRIAR_HOLLOW,MOSSWARD_POST.id,()=>{
+    feedback.textContent='At the wide-sweep post. Choose Start Mossward drill when ready.';
+   });
+   drill.append(action);
+  }
+  body.append(drill);
  }
  const pond=town?.snapshot?.pondWatch;
  if(pond&&pond!=='unavailable'&&pond.recorded.length){
@@ -2035,7 +2058,7 @@ function activate(stop: Stop) {
  const annexAction=ANNEX_ACTIONS.find(action=>ANNEX_STOPS[action].id===stop.id);
  if(annexAction){openAnnex(annexAction);return;}
   if(stop.id===MARKET_SHELTER.id){openMarket();return;}
-  if(stop.id===BRIAR_PRACTICE_POST.id){void useBriarPracticePost();return;}
+  if(stop.id===BRIAR_PRACTICE_POST.id||stop.id===MOSSWARD_POST.id){void useBriarPracticePost(stop.id===MOSSWARD_POST.id);return;}
   if(stop.id===BRIAR_PRINT_STOP.id){void pullBriarPrint();return;}
   if(stop.id===INKWOOD_BRIAR_PATH.id&&!town){
     openSharedTownChoice('Briar Hollow','The Bailiff’s clearing is open in shared practice. The Inkwood trail stays safe.');
@@ -2490,7 +2513,8 @@ scene.onFrame = () => {
   const briarPress=stop?.id===BRIAR_PRINT_STOP.id?
    ownsBriarPrint(town?.snapshot?.quest.awarded)?'Preview woodland print':
    briarPrintAvailable()?'Pull woodland print':'Inspect woodland print press':undefined;
-  const state = (lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
+  const mosswardReady=stop?.id===MOSSWARD_POST.id&&wonBriarBout(town?.snapshot?.quest.awarded);
+  const state = String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
   if (state !== lastContext) {
     lastContext = state;
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
@@ -2511,6 +2535,7 @@ scene.onFrame = () => {
     const homeAction=stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
      stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':
      stop?.id===BRIAR_PRACTICE_POST.id?briarPostAction():
+     stop?.id===MOSSWARD_POST.id?(mosswardReady?'Start Mossward drill':'Inspect Mossward post'):
      briarPress??homeReadingAction(stop);
     interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';

@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {BriarHollowPractice} from '../server/briar-hollow-practice.ts';
-import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_START} from '../src/game/briar-hollow-room.ts';
+import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_START,MOSSWARD_POST} from '../src/game/briar-hollow-room.ts';
 import {briarPracticeViewSchema} from '../src/game/briar-practice-protocol.ts';
 import type {Point} from '../src/game/world.ts';
 
@@ -121,4 +121,54 @@ test('a defeated resident can recover at the post without automatically spending
  assert.equal(reset.view?.field.health,6);
  assert.equal(reset.view?.field.snack,true);
  assert.equal(reset.view?.field.foe.phase,'patrol');
+});
+
+
+test('Mossward is a separate unlocked drill, blocks early hits, and opens after a fixed sweep',async()=>{
+ const practice=new BriarHollowPractice();
+ const post=feet(MOSSWARD_POST.point);
+ const initial=practice.snapshot('a',post,0)!;
+ const first={id:randomUUID(),encounter:initial.encounter,action:'practice-mossward'};
+ const credits:string[]=[];
+ const finish=async(variant?:'mossward')=>{credits.push(variant??'bailiff');};
+ const refused=await practice.submit('a',post,1,first,finish);
+ assert.equal(refused.ok,false);
+ assert.match(refused.message,/Win a Bailiff bout/);
+ assert.equal((await practice.submit('a',post,2,first,finish,true)).replayed,true);
+ const request={...first,id:randomUUID()};
+ const wrongPost=await practice.submit('a',feet(BRIAR_PRACTICE_POST.point),3,request,finish,true);
+ assert.equal(wrongPost.ok,false);
+ const atPost={...request,id:randomUUID()};
+ const start=await practice.submit('a',post,4,atPost,finish,true);
+ assert.ok(start.ok);
+ assert.equal(start.view?.field.foe.variant,'mossward');
+ assert.ok((await practice.submit('a',post,5,atPost,finish,true)).replayed);
+ assert.equal((await practice.submit('a',post,6,{...atPost,action:'restart'},finish,true)).ok,false);
+ assert.equal(practice.snapshot('b',post,6)?.field.foe.variant,undefined);
+
+ let sweep=start.view!;
+ for(let at=54;at<=1900&&sweep.field.foe.phase!=='warning';at+=50){
+  sweep=practice.snapshot('a',feet({x:12.5,y:Math.max(9.4,HOLLOW_START.y-at*.00425)}),at)!;
+ }
+ assert.equal(sweep.field.foe.warning?.kind,'sweep');
+ assert.ok(briarPracticeViewSchema.safeParse(sweep).success);
+ const origin=sweep.field.foe.position,front={x:origin.x,y:origin.y+1.45};
+ const strike=()=>({id:randomUUID(),encounter:sweep.encounter,action:'strike'});
+ const swing=await practice.submit('a',feet(front),sweep.serverAt+20,strike(),finish);
+ assert.equal(swing.view?.field.foe.health,7,'The shell stays shut during the warning.');
+ const end=sweep.field.foe.until;
+ const side={x:origin.x-2,y:origin.y};
+ assert.equal(practice.snapshot('a',feet(side),end-1)?.field.foe.phase,'warning');
+ const opening=practice.snapshot('a',feet(side),end)!;
+ assert.equal(opening.field.health,6);
+ assert.equal(opening.field.foe.phase,'opening');
+ assert.deepEqual(opening.field.foe.position,origin,'The sweep does not teleport the foe.');
+ const hit=await practice.submit('a',feet(front),end+100,strike(),finish);
+ assert.equal(hit.view?.field.foe.health,3);
+ const final=strike();
+ const win=await practice.submit('a',feet(front),end+580,final,finish);
+ assert.equal(win.view?.field.foe.phase,'cleared');
+ assert.deepEqual(credits,['mossward']);
+ assert.equal((await practice.submit('a',feet(front),end+630,final,finish,true)).replayed,true);
+ assert.deepEqual(credits,['mossward']);
 });

@@ -2,9 +2,9 @@ import {z} from 'zod';
 import {HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} from './briar-hollow-room.ts';
 
 const point=z.object({x:z.number().finite(),y:z.number().finite()}).strict();
-const rush=z.object({kind:z.literal('lunge'),from:point,target:point}).strict();
+const rush=z.object({kind:z.enum(['lunge','sweep']),from:point,target:point}).strict();
 export const briarIntentSchema=z.object({
- id:z.uuid(),encounter:z.uuid(),action:z.enum(['strike','eat','press-print','restart']),
+ id:z.uuid(),encounter:z.uuid(),action:z.enum(['strike','eat','press-print','restart','practice-mossward']),
 }).strict();
 export type BriarIntent=z.infer<typeof briarIntentSchema>;
 
@@ -13,6 +13,7 @@ export const briarPracticeViewSchema=z.object({
  field:z.object({
   player:point,health:z.number().int().min(0).max(HOLLOW_HEALTH),snack:z.boolean(),
   foe:z.object({
+   variant:z.literal('mossward').optional(),
    position:point,health:z.number().int().min(0).max(HOLLOW_FOE_HEALTH),
    phase:z.enum(['patrol','chase','warning','opening','cleared']),until:z.number().finite(),warning:rush.nullable(),
   }).strict(),

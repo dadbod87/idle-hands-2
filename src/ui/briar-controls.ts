@@ -58,11 +58,12 @@ export class BriarControls {
   const view=next?.field;
   const phase=view?.foe.phase;
   const counter=!!view&&phase==='opening'&&view.health>0&&briarStrikeInReach(view.player,view.foe.position);
+  const mossward=view?.foe.variant==='mossward';
   const label=!view?'Connecting':!view.health?'Rest at the practice post':
-   phase==='warning'?'Rush · sidestep':phase==='opening'?(counter?'Open · hit':'Step closer'):
-   phase==='cleared'?'Cleared':inHollow(view.player)?'Bailiff’s patch':'Safe trail';
+   phase==='warning'?(mossward?'Sweep · back out':'Rush · sidestep'):phase==='opening'?(counter?'Open · hit':'Step closer'):
+   phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
-  const swing=canAct&&phase!=='cleared'&&phase!=='patrol'&&phase!==undefined;
+  const swing=canAct&&(!mossward||phase==='opening')&&phase!=='cleared'&&phase!=='patrol'&&phase!==undefined;
   const eat=canAct&&view.health<HOLLOW_HEALTH&&view.snack;
   const text=view?view.health+' / '+HOLLOW_HEALTH+' HP':'– HP';
   const key=[label,text,view?.snack,swing,eat].join(':');

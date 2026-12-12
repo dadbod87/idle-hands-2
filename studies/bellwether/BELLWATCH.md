@@ -1,0 +1,25 @@
+# Bellwatch • Idle Hands II
+
+A local, two-seat cooperative rehearsal. The two tabs play on one computer. Use different windows side by side, or take turns with a friend. This is a separate save from the neighborhood and Bellwether solo games.
+
+## Open both seats
+
+Extract the entire folder and use Node.js 24. Run Play.command on macOS or Play.cmd on Windows. Alternatively run the following from the extracted folder.
+
+```
+node --experimental-strip-types harbor.mjs
+```
+
+Open the two private links printed in the terminal in separate tabs. Each link controls one seat. Only use these on your own computer. The server listens on 127.0.0.1 port 4294. Close with Control+C. Start again with the new links to resume. The save is in the current OS user's home directory under .idle-hands-2/bellwatch/watch.json. Run one copy. Anyone with access to this computer and its launcher can play either seat. No account, hosted service, network sharing or external dependencies.
+
+## Recover the bell
+
+Both seats walk to Bell reef and secretly choose one action per round. You may withdraw until the other resident locks in. Read the forecast. Alternate defenders because a repeated guard only absorbs two. Guard through a wave, strike when the shell opens, tune to break barnacles, and repair before impact. Finish in twenty rounds. The tide gets rougher after two and four victories.
+
+Each contributing resident gets three cargo and their own chance of a pearl, 10%, 15% or 20% by depth. No payment for a loss. Collect finds separately at the reef. Starting another run keeps your unclaimed finds. At Pier works buy a fitting for three cargo and switch owned fittings for free. One fitting is active at a time. A special sail color costs one pearl or fifteen cargo. Your partner sees it on their pennant. Enable sound with the button below your cargo count.
+
+## Open the crossing
+
+At Pier works the crew needs six timber and four brass combined. Check each quote and confirm. Every resident has enough for their share. Six hours after the final contribution, board at Tide steps to sketch Saltglass Isle and return. The clock uses your machine's wall time. The deadline is saved even while the launcher is closed. Revisit the reef during construction.
+
+The illustrated scene is original SVG. The local server resolves choices, keeps pending actions and unclaimed finds private to each seat, and persists before acknowledging changes. This is a test of the cooperative rules. It does not use real game accounts or production storage.

@@ -55,3 +55,13 @@ Two ledgers unlock the glassworks at Iona’s bench. Light a 5×5 panel to satis
 - f99b05ce10 passed all 432 package file checks and 12 isolated coast tests. Four Chrome layouts used four different resident and hat pairings. Each verified search, partial return, survey completion, unchanged town data, decoded chart, reload, glass firing and reopening the gallery. Artisan tests replay legal synthetic actions to reach ledger two. No physical Windows or mobile devices were tested.
 
 Re-run `IH2_SOLO_EXTRACTED=/path/to/Idle-Hands-2 node --experimental-strip-types studies/bellwether/package-check.mjs` with the solo player closed.
+
+## Bellwatch local co-op
+
+[Two-seat instructions](BELLWATCH.md) describe a stand-alone loopback playtest. Build with `python3 studies/bellwether/pack-watch.py`. No public routes are registered on the neighborhood service. Keep its inventory and accounts separate.
+
+The browser rehearsal uses `node --experimental-strip-types studies/bellwether/watch-check.mjs` at the repository root. Two isolated contexts (1280×850 and 360×720) confirmed the final funding deadline, hidden moves, simultaneous locks, victory, one unclaimed hold, a new run, an actual rehearsal server restart, second collection and equipping a fitting. Local TypeScript and all 19 coast unit tests passed. No LAN access, account authentication or real latency test is claimed.
+
+`balance.mjs` samples 100 run starts per policy per depth. A fixed defender and striker won every run before fatigue. After limiting consecutive guards to 2, that pair won 100, 16 and 0 per 100. A cue-aware pair won 100 at each depth. On the deepest tier switching defenders and covering a tuning action left 5 hull on average. These are deterministic scripts across a repeating set of six cue patterns. They test dominance and feasibility, not player satisfaction or natural win rates.
+
+The separate `ferry-clock.mjs` fixture records observed time at funding and on later checks. Running with --once reopens its prior evidence without advancing the clock. It uses fictional state outside the game. A real-time pass requires observing the open phase after the original deadline.

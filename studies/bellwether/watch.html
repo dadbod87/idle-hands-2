@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellwatch · Idle Hands II</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#275961,#112935 70%);color:#fff1ce;font:16px/1.45 system-ui;min-height:100dvh}
+main{max-width:1060px;margin:auto;padding:18px 24px 40px}
+header,nav,.line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1,h2,h3,button,strong{font-family:Georgia,serif}
+h1{font-size:34px;letter-spacing:-1px}h2{font-size:25px}p{margin:6px 0 11px}small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+button{color:#fbe7b2;background:#1e4b4e;border:1px solid #6a9787;min-height:46px;padding:9px 13px;border-radius:8px;font-size:17px;font-weight:bold;cursor:pointer}
+button:hover:enabled{filter:brightness(1.14)}button:disabled{opacity:1;color:#d6ded3;background:#455f60;cursor:default}.gear button:disabled span{color:#e4ede7}
+button:focus-visible{outline:3px solid #e27843;outline-offset:2px}
+nav{margin:14px 0;gap:7px}
+nav button{flex:1}nav [aria-current=true],button.gold:disabled,.gold{background:#f2c475;color:#2e3932;border-color:#c7954f;opacity:1}
+#portrait{border-left:2px solid #d29d5d;padding-left:14px}
+#scene{overflow:hidden;border-radius:15px;border:2px solid #ba995b;position:relative;background:#569e9f}
+svg{display:block;width:100%;height:auto}
+#hint{position:absolute;left:14px;top:11px;background:#122e35e8;padding:5px 10px;border-radius:6px;font:bold 16px Georgia}
+#hud{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin:14px 0}
+section{border-radius:13px;background:#f6ebcf;color:#273f3b;padding:17px 20px;border-top:4px solid #d59951}
+aside{border-radius:13px;background:#183f45;border:1px solid #527775;padding:17px 20px}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.moves button{display:flex;flex-direction:column;text-align:left;gap:4px}
+.moves span{font:13px/1.3 system-ui;color:#e5f4e9}
+.bar{height:10px;border-radius:8px;overflow:hidden;background:#0e2b30;margin:5px 0 8px}
+.bar i{display:block;height:100%;background:#ff9a68}
+.bar.boat i{background:#7cd1ab}
+hr{border:0;border-top:1px solid #93ad9259;margin:12px 0}
+#notice{color:#ffdc84;font-weight:bold}
+#notice:not(:empty){padding:8px 0}
+#status{font-size:14px;color:#b2d9c8}
+#pack{color:#fedb8b}
+@media(max-width:650px){
+ main{padding:9px 10px 22px}#hud{grid-template-columns:1fr;gap:9px;margin:9px 0}
+ h1{font-size:26px}h2{font-size:22px}small{font-size:10px}section,aside{padding:12px}nav{margin:9px 0}
+ body{font-size:15px}button{font-size:16px;padding:8px}#hint{font-size:13px;top:5px;left:6px}
+ #scene svg{height:clamp(134px,42vw,172px);object-fit:cover}#portrait{padding-left:8px}#status{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .float{animation:bob 3s ease-in-out infinite}.claw{animation:wave 2s ease-in-out infinite alternate;transform-origin:0 0}
+ .swell{animation:shift 4s ease-in-out infinite alternate}.hit{animation:impact .42s ease-out}
+ @keyframes bob{50%{transform:translateY(6px)}}
+ @keyframes wave{to{transform:rotate(-10deg)}}@keyframes shift{to{transform:translateX(15px)}}
+ @keyframes impact{20%{transform:translate(9px,-6px);filter:brightness(1.8)}55%{transform:translate(-4px,2px)}}
+}
+#foam{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sound{font:600 13px system-ui;min-height:40px}
+.gear{display:flex;gap:7px;flex-direction:column;margin-top:8px}
+.gear button{text-align:left;font-size:15px}.gear span{display:block;font:13px system-ui;margin-top:4px}
+.dye{display:inline-block;width:22px;height:22px;vertical-align:middle;border-radius:4px;border:1px solid #fff;margin-right:6px}
+#message{min-height:2.7em}
+@media(max-width:480px){#portrait{margin-left:auto}#sound{padding:6px}#hint{top:auto;bottom:2px;font-size:11px}}
+</style>
+<main>
+<header><div><small>Idle Hands II · Bellwether</small><h1>Bellwatch</h1></div><div id="portrait"><strong id="name">Connecting…</strong><div id="status" role="status"></div></div></header>
+<nav id="places" aria-label="Quay"></nav>
+<div id="scene"></div>
+<div id="notice" role="alert"></div>
+<div id="hud"><section id="panel">Open a private seat link from the local launcher.</section><aside id="side"></aside></div>
+<div class="line"><small>Local rehearsal · two seats</small><span id="pack"></span><button id="sound" aria-pressed="false">Sound off</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const token=location.hash.slice(1)||sessionStorage.getItem('watch-seat');
+if(token){sessionStorage.setItem('watch-seat',token);history.replaceState(null,'','/')}
+const headers={Authorization:'Bearer '+token};
+let state=null,sending=false,connected=false,received=Date.now();
+let audio=null,unmuted=false;
+$('sound').onclick=async()=>{
+ try{
+  audio??=new AudioContext();
+  await audio.resume();
+  unmuted=!unmuted;
+  $('sound').setAttribute('aria-pressed',String(unmuted));
+  $('sound').textContent=unmuted?'Sound on':'Sound off';
+  tone(550,760,.2,.06);
+ }catch{$('sound').textContent='Audio unavailable'}
+};
+function tone(start,end,length,volume,type='sine',offset=0){
+ if(!audio||!unmuted||document.hidden)return;
+ const now=audio.currentTime+offset,osc=audio.createOscillator(),gain=audio.createGain();
+ osc.type=type;osc.frequency.setValueAtTime(start,now);osc.frequency.exponentialRampToValueAtTime(end,now+length);
+ gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(volume,now+.009);
+ gain.gain.exponentialRampToValueAtTime(.001,now+length);
+ osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+length+.01);
+}
+function splash(s,prior){
+ const damage=prior.boss-s.boss,loss=prior.hull-s.hull;
+ if(damage)tone(245,52,.23,.14,'triangle');
+ if(loss>0)tone(115,36,.34,.14,'sine',.09);
+ if(!s.boss)for(const [i,hz] of [392,494,587,784].entries())tone(hz,hz*.995,.8,.07,'sine',i*.12);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const canvas=$('foam'),ctx=canvas.getContext('2d');
+ const particles=[];
+ for(const [x,n,color] of [[565,damage,'#ffd173'],[230,loss,'#c4ffff']]){
+  if(n<=0)continue;
+  for(let i=0;i<14;i++)particles.push({x,y:201,vx:Math.random()*260-130,vy:-95-Math.random()*192,color});
+ }
+ const start=performance.now();
+ function tick(now){
+  if(!canvas.isConnected)return;
+  const t=Math.max(0,(now-start)/1000);
+  ctx.clearRect(0,0,800,260);
+  if(t>1)return;
+  ctx.globalAlpha=1-t*t;
+  for(const p of particles){
+   const y=p.y+p.vy*t+330*t*t;
+   if(y>236)continue;
+   ctx.beginPath();ctx.fillStyle=p.color;ctx.arc(p.x+p.vx*t,y,3.7-t*3,0,Math.PI*2);ctx.fill();
+  }
+  ctx.textAlign='center';ctx.font='bold 32px Georgia';ctx.lineWidth=5;ctx.strokeStyle='#183439';
+  for(const [x,label] of [[230,loss===0?'Safe':loss<0?'+'+(-loss):'−'+loss],[565,damage?'−'+damage:'Armor']]){
+   ctx.fillStyle='#ffe8a4';ctx.strokeText(label,x,140-t*78);ctx.fillText(label,x,140-t*78);
+  }
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+const sites={steps:'Tide steps',pier:'Pier works',reef:'Bell reef',landing:'Saltglass Isle'};
+const cues=['Crushing wave','Open shell','Barnacle shell','Rising tide'];
+const button=(name,type,arg='',off=false,style='')=>`<button type="button" data-action="${type}" data-arg="${arg}" class="${style}" ${off?'disabled':''}>${name}</button>`;
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+function coast(s,impact){
+ const reef=s.me.site==='reef',isle=s.me.site==='landing';
+ const claw=`<g class="claw"><path d="M0 0Q-45 2-48-34L-30-69-28-38-3-64Q14-44-9-20L7-6Z" fill="#d65638"/><path d="M-40-31Q-39-16-24-15" stroke="#ffbd74" fill="none" stroke-width="6"/></g>`;
+ const crab=`<g transform="translate(575 188)"><g class="${impact?'hit':''}">
+ ${[-1,1].map(f=>`<g transform="scale(${f} 1)"><path d="M-21 2L-78-9-99 24M-35 12L-60 13-72 35M-26-18L-80-27-89-55" fill="none" stroke="#762f2b" stroke-width="14"/><g transform="translate(-88 -45)">${claw}</g></g>`).join('')}
+ <path d="M-70-15Q-65-81 0-78Q65-81 70-15Q56 25 0 22Q-56 25-70-15Z" fill="#b84731"/>
+ <path d="M-61-29Q0-73 61-29Q45-80 0-77Q-48-80-61-29" fill="#f98d4b"/>
+ <path d="M-13-83Q-12-106 0-106Q12-106 13-83L24-69H-24Z" fill="#ffcf68"/><circle cy="-67" r="6" fill="#f8a645"/>
+ ${[-1,1].map(f=>`<g transform="translate(${f*27} -27)"><circle r="14" fill="#ffefd1"/><circle cx="-5" r="6" fill="#132f34"/></g>`).join('')}
+ <path d="M-13-2Q0-11 13-2" fill="none"/>
+ <path d="M-52-3Q0 22 52-3Q0 44-52-3" fill="#ef8253"/>
+ <path d="M-39-54Q0-85 39-54" fill="none" stroke="#ffbc65" stroke-width="6"/>
+ ${many(5,i=>`<circle cx="${-20+i*10}" cy="${-44+Math.abs(i-2)*2}" r="2.6" fill="#ffd890" stroke="none"/>`)}
+ ${s.cue===2?'<path d="M-58-39L-52-61-41-57-32-76-11-64 12-70 22-59 37-67 59-39 0-48Z" fill="#9cabb1"/>':''}
+ </g></g>`;
+ const boat=`<g transform="translate(${reef?221:486} 204)" class="ship"><g class="float">
+ <path d="M0-3V-121M-51-23H56" fill="none" stroke-width="6"/>
+ <path d="M-5-113Q-20-67-62-30L-5-37Z" fill="#ffedb1"/><path d="M6-99Q50-63 55-39L6-36Z" fill="${s.dyes[s.me.sail]}"/>
+ <path d="M0-125L32-111 0-105Z" fill="${s.dyes[s.peerSail]}"/>
+ <path d="M-95-26L92-23 61 16H-66Z" fill="#825038"/><path d="M-85-14H83" stroke="#e6a04f" stroke-width="7"/>
+ ${many(4,i=>`<circle cx="${-45+i*30}" cy="0" r="5" fill="#fcd88a"/>`)}</g></g>`;
+ return `<svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="#283b36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7dbebf"/><stop offset="1" stop-color="#f9d79a"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#59aba4"/><stop offset="1" stop-color="#215665"/></linearGradient></defs>
+ <path fill="url(#sky)" stroke="none" d="M0 0H800V160H0Z"/>
+ <circle cx="455" cy="77" r="47" fill="#ffe6a0" stroke="#ffeeb8" stroke-width="7"/>
+ <path fill="#5f9992" stroke="none" d="M0 80L65 66 100 85 213 37 271 97 339 68 427 126 555 99 683 60 757 77 800 64V155H0Z"/>
+ <path fill="#356664" stroke="none" d="M0 87Q118 81 182 130Q286 80 400 142Q602 129 653 90Q698 100 800 71V155H0Z"/>
+ <path d="M0 136H800V260H0Z" fill="url(#sea)" stroke="none"/>
+ <g class="swell" stroke="#9dd9bf" opacity=".5">${many(52,i=>`<path d="M${i*149%800} ${141+i*53%115}h${8+i%6*7}"/>`)}</g>
+ <g transform="translate(${isle?310:104} 141)"><path d="M-125 13Q-55-43 31-16L79 8Z" fill="#677556"/>
+ <path d="M-26-9L-17-82H17L24-9Z" fill="#f6e8bb"/><path d="M-20-63H20L22-44H-22Z" fill="#c75938"/>
+ <path d="M-20-82V-103H20V-82Z" fill="#ffda6e"/><path d="M-27-103L0-122 27-103Z" fill="#b05636"/>
+ <path d="M-27-81H27M-7-101V-82M7-101V-82"/></g>
+ ${reef&&s.boss?crab:''}
+ ${reef||s.phase==='open'?boat:''}
+ ${!reef?`<g transform="translate(0 194)"><path d="M0 0H${s.phase==='collecting'?320:420}V20H0Z" fill="#b27c47"/>
+ ${many(s.phase==='collecting'?4:5,i=>`<path d="M${i*95+16}-19h15v69h-15Z" fill="#785038"/>`)}</g>`:''}
+ <path d="M-10 234 Q90 218 180 239T370 235T560 233T820 220V280H-10Z" fill="#1e5b6e" stroke="#80c9bb" stroke-width="5"/>
+ </svg><canvas id="foam" width="800" height="260"></canvas><div id="hint">${sites[s.me.site]} · ${reef?'Run '+s.run:'Ferry '+s.phase}</div>`;
+}
+function remaining(){
+ const ms=Math.max(0,state.remaining-(Date.now()-received));
+ return ms?Math.floor(ms/3600000)+'h '+Math.floor(ms%3600000/60000)+'m '+Math.ceil(ms%60000/1000)+'s':'Checking the tide…';
+}
+function render(s){
+ if(state&&s.rev<state.rev)return;
+ const prior=state;
+ state=s;received=Date.now();
+ if(prior&&s.rev===prior.rev&&s.phase===prior.phase)return;
+ const site=s.me.site;
+ const ended=!s.hull||!s.boss;
+ const focused=document.activeElement?.dataset;
+ $('name').textContent=s.who+' · '+sites[site];
+ $('places').innerHTML=['steps','pier','reef'].map(to=>button(sites[to],'walk',to,!!s.mine||site==='landing'||site===to,site===to?'gold':'')).join('');
+ $('scene').innerHTML=coast(s,!!prior&&prior.run===s.run&&s.boss<prior.boss);
+ if(site==='reef'&&prior&&prior.run===s.run&&s.round>prior.round)splash(s,prior);
+ $('pack').textContent=s.me.cargo+' cargo · '+s.me.pearls+' pearls'+(s.me.charts?' · Isle chart':'');
+ let body='',side=`<strong>${s.peer}</strong> · ${sites[s.site]}<hr>`;
+ if(site==='reef'){
+  const forecast=[6,1,2,4][s.cue]+s.tier;
+  const responses=['Block the wave or risk the hull.','Strikes deal double damage.','Tune to break the armor this turn.','Decide who protects the boat.'];
+  const gear=s.me.fitting;
+  const choices=[['strike','Strike',s.cue===1?(gear==='wind'?'5':'4')+' damage':'2 damage unless armored'],['guard','Guard',(s.me.braced?'Tired · block ':'Block up to ')+s.block],['aid','Repair','Restore '+(gear==='kit'?4:3)+' before impact'],['tune','Tune',gear==='chime'?'Shell · 3 damage +1 hull':'Break shell for 3 damage']];
+  body=`<div class="line"><small>Depth ${s.tier+1} · Round ${Math.min(20,s.round+1)}/20</small><strong>Hull ${s.hull}/10 · Crab ${s.boss}</strong></div>`;
+  if(ended){
+   body+='<h2>'+(s.boss?'Back to the dock':'Bell recovered')+'</h2><p>'+s.message+'</p>'+button('Launch again','again');
+  }else{
+   body+=`<h2>${cues[s.cue]}</h2><p>${forecast} incoming. ${responses[s.cue]} Choose together. Repeating Guard blocks only 2. The stronger block counts.</p>`;
+   if(s.mine)body+='<p>Locked in · '+s.mine+'. Waiting for '+s.peer+'.</p>'+button('Change action','withdraw');
+   else body+='<div class="moves">'+choices.map(([key,title,copy])=>button(title+'<span>'+copy+'</span>','play',key)).join('')+'</div>';
+   body+='<p id="message">'+s.message+'</p>';
+  }
+  side+=`<small>${s.waiting?'Partner ready':'Crew watch'}</small><p>Crab · ${s.boss}</p><div class="bar"><i style="width:${100*s.boss/(14+2*s.tier)}%"></i></div><p>Hull · ${s.hull}</p><div class="bar boat"><i style="width:${s.hull*10}%"></i></div>`;
+  if(s.me.haul.length){
+   const first=s.me.haul[0];
+   body+=`<hr><h3>Private hold · ${s.me.haul.length} waiting</h3><p>Run ${first.run} · 3 cargo${first.pearl?' and a pearl':''}</p>`+button('Collect my haul','collect','',false,'gold');
+  }
+  side+=`<hr>Each contributor earns 3 cargo and a personal ${s.chance}% pearl chance. Damage, blocking, useful repairs and breaking armor count. Drops stay in your hold between runs.`;
+ }else if(site==='pier'){
+  body='<small>Town project</small><h2>Repair the ferry</h2><p>Each resident brings four timber and two brass. Work starts once both targets are met.</p>';
+  for(const [i,m] of ['timber','brass'].entries()){
+   const n=Math.min(s.bank[m],s.needs[i]-s.funded[i]);
+   body+=`<div class="line"><strong>${s.funded[i]} / ${s.needs[i]} ${m}</strong>${n?button('Offer '+n+' '+m,'offer',m):s.bank[m]+' left in pack'}</div>`;
+  }
+  body+='<div id="quote"></div><hr><h3>Shipwright</h3><p>Equip one fitting. New fittings cost 3 cargo. Switch owned fittings for free.</p><div class="gear">';
+  for(const [id,item] of Object.entries(s.fittings)){
+   const owned=s.me.owned.includes(id),equipped=s.me.fitting===id;
+   body+=button(item.title+' · '+(equipped?'Equipped':owned?'Equip':'Buy for 3 cargo')+'<span>'+item.perk+'</span>','fit',id,equipped||!owned&&s.me.cargo<3);
+  }
+  body+='</div>';
+  side+='<h2>'+s.phase+'</h2><p>Construction takes six real hours. The deadline survives restarts. Return to Tide steps to board.</p>';
+  side+='<hr><h3>Sail loft</h3><p>Color your sail. Your partner flies the same color on their pennant.</p><div class="gear">';
+  for(const [i,color] of s.dyes.entries()){
+   const label='<i class="dye" style="background:'+color+'"></i>'+['Clay','Lagoon','Orchid','Honey'][i];
+   if(s.me.colors.includes(i))side+=button(label+(s.me.sail===i?' · Flying':' · Use'),'dye',i+':free',s.me.sail===i);
+   else{
+    side+=button(label+' · 1 pearl','dye',i+':pearl',s.me.pearls<1);
+    side+=button(label+' · 15 cargo','dye',i+':cargo',s.me.cargo<15);
+   }
+  }
+  side+='</div>';
+ }else if(site==='landing'){
+  body='<small>Saltglass Isle</small><h2>Light at the far shore</h2><p>A seam of green glass glows under the water. Beyond it, a second harbor flickers in the mist.</p>'+
+   (s.me.charts?'Your private chart is complete. ':button('Sketch this coast','survey'))+button('Sail home','board');
+  side+='<h2>Safe passage</h2>The ferry always returns to Tide steps.';
+ }else{
+  body='<small>Two-resident rehearsal</small><h2>Take the watch</h2><p>Open both seat links in separate tabs on this computer. Meet at Bell reef to challenge the bell crab. Your choices resolve together.</p>'+button('Walk to Bell reef','walk','reef',false,'gold');
+  side+='<h2>Ferry · '+s.phase+'</h2><p>Help rebuild the pier. The reef stays open during construction.</p>'+(s.phase==='open'?button('Board for Saltglass Isle','board'):button('Go to the pier','walk','pier'));
+ }
+ if(s.phase==='building'&&site!=='reef')side='<p id="countdown">'+remaining()+' until opening</p>'+side;
+ if(site==='reef')side+='<hr>Block strength · You '+s.block+' / '+s.peer+' '+s.peerBlock+'<hr>Yours · '+(s.fittings[s.me.fitting]?.title??'Standard')+'<br>'+s.peer+' · '+(s.fittings[s.peerFitting]?.title??'Standard')+'<p>Trade your cargo for fittings at Pier works.</p>';
+ $('panel').innerHTML=body;$('side').innerHTML=side;
+ if(focused?.action)Array.from(document.querySelectorAll('button')).find(b=>b.dataset.action===focused.action&&b.dataset.arg===focused.arg)?.focus({preventScroll:true});
+}
+setInterval(()=>{if($('countdown'))$('countdown').textContent=remaining()+' until opening'},1000);
+document.onclick=async e=>{
+ const b=e.target.closest('button[data-action]');
+ if(!b||b.disabled||sending||!state||!connected)return;
+ const {action:type,arg}=b.dataset;
+ if(type==='offer'){
+  const i=arg==='timber'?0:1;
+  const count=Math.min(state.bank[arg],state.needs[i]-state.funded[i]);
+  $('quote').innerHTML=`<p>Spend ${count} ${arg} from your pack? This contribution is permanent.</p>`+button('Confirm '+count+' '+arg,'fund',arg+':'+count,false,'gold')+button('Cancel','cancel');
+  return;
+ }
+ if(type==='cancel'){$('quote').replaceChildren();return}
+ const action=type==='fit'?{type,item:arg}:type==='dye'?{type,id:Number(arg.split(':')[0]),payment:arg.split(':')[1]}:type==='walk'?{type,to:arg}:type==='play'?{type,move:arg,round:state.round,run:state.run,actions:state.me.actions}:type==='fund'?{type,material:arg.split(':')[0],count:Number(arg.split(':')[1])}:{type};
+ tone(390,275,.07,.045);sending=true;$('notice').textContent='';
+ try{
+  const r=await fetch('/act',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({rev:state.rev,action})});
+  if(r.ok||r.status===409)render(await r.json());
+  if(r.status===409)$('notice').textContent='The crew changed something. Review the current options and choose again.';
+  else if(!r.ok)throw Error();
+ }catch{$('notice').textContent='No confirmation. Reconnect and check your current status.'}
+ finally{sending=false}
+};
+async function connect(){
+ if(!token)return;
+ try{
+  const response=await fetch('/events',{headers});
+  if(response.status===403){$('status').textContent='Use the latest seat link.';return}
+  if(!response.ok)throw Error();
+  const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer='';
+  connected=true;$('status').textContent='Connected';
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)break;
+   buffer+=value;
+   const frames=buffer.split('\n\n');buffer=frames.pop();
+   for(const f of frames)if(f.startsWith('data: '))render(JSON.parse(f.slice(6)));
+  }
+ }catch{}
+ connected=false;$('status').textContent='Reconnecting…';setTimeout(connect,2000);
+}
+connect();
+</script>
+</html>

@@ -40,3 +40,22 @@
  grid-area:1/2;
 }
 #panel-body .depths-journal > .item-origin {grid-column:2;}
+
+/* A diamond for uncommon work and a four-point star for rare finds.
+   The full quality and source remain readable in the item detail. */
+.bag-gear-tile:is([data-quality=uncommon],[data-quality=rare]) { position:relative; }
+.bag-gear-tile:is([data-quality=uncommon],[data-quality=rare])::after {
+ content:"";
+ position:absolute;
+ inset:4px 4px auto auto;
+ width:10px;
+ height:10px;
+ pointer-events:none;
+ background:var(--quality-ink);
+ clip-path:polygon(50% 0,90% 50%,50% 100%,10% 50%);
+}
+.bag-gear-tile[data-quality=rare]::after {
+ width:13px;
+ height:13px;
+ clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
+}

@@ -36,7 +36,7 @@ const gearOrigin=(card:HTMLElement,id:string)=>itemOrigin(card.hasAttribute('dat
 function weaponFacts(card:HTMLElement){
  return Array.from(card.querySelectorAll('.weapon-facts > div'),row=>({
   label:row.querySelector('dt')?.textContent??'',
-  value:row.querySelector('dd')?.textContent??'',
+  value:row.querySelector('dd strong')?.textContent??'',
  })).filter(({label,value})=>label&&value);
 }
 

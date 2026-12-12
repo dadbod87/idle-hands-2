@@ -897,7 +897,7 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
  const action=(name:string)=>page.getByRole('button',{name,exact:true});
  const first=page.locator('[data-pump-bag=rod]');
  const blade=page.locator('[data-pump-bag=blade]');
- const values=(card:typeof first)=>card.locator('.weapon-facts dd');
+ const values=(card:typeof first)=>card.locator('.weapon-facts dd strong');
  try{
   await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
   await action('Tilly').tap();

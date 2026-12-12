@@ -317,3 +317,11 @@
  #pump-controls[data-repeater-equipped] .pump-action-row { container-type:inline-size; }
  #pump-controls[data-repeater-equipped] .pump-action-row button { padding-inline:2px;font-size:min(.9rem,6.2cqi); }
 }
+
+.weapon-compare {
+ color:#354c40;
+ font-weight:bold;
+ overflow-wrap:anywhere;
+}
+.weapon-facts .weapon-prior { color:#645540;font-weight:normal; }
+.weapon-facts dd strong { color:#234639; }

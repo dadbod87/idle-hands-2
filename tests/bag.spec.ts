@@ -954,6 +954,9 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await expect(tooltip).toBeHidden();
     await expect(gear.locator('[data-quality=common]')).toContainText('Survey locker');
     await expect(gear.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
+    await expect(gear.locator('.weapon-compare')).toHaveText('Sounding rod → Field bow');
+    await expect(gear.locator('.weapon-facts dd')).toHaveText(['1','4 → 3','1.8 tiles → 3.6 tiles','0.46 s → 0.82 s']);
+    await expect(gear.locator('.pump-weapon-skill')).toContainText('4 more marks to rank 1');
     await expect(gear.getByRole('button',{name:'Equip field bow',exact:true})).toBeVisible();
     await gear.locator('.weapon-facts').scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath('phone-bow-inspect.png')});

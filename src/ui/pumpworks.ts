@@ -1194,7 +1194,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(live&&item!=='vest'&&item!=='riveted'&&item!=='jerkin'&&item!=='plate'){
      const marks=live.weaponPractice?.[item]??0;
      const binding=item==='staff'&&live.staffSpell==='bind';
-     const key=marks+':'+(live.training?.dexterity??0)+':'+binding;
+     const worn=equippedFieldWeapon(live);
+     const compare=worn&&worn!==item?worn:null;
+     const previousMarks=compare?live.weaponPractice?.[compare]??0:0;
+     const key=[marks,live.training?.dexterity??0,binding,compare,previousMarks].join(':');
      if(shownPractice===key)return;
      shownPractice=key;
      const rank=weaponRank(marks),name=WEAPON_SKILL_NAMES[item],weapon=FIELD_WEAPONS[item];
@@ -1206,11 +1209,18 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const facts=document.createElement('dl');
      facts.className='weapon-facts';
      facts.setAttribute('aria-label',weapon.name+' combat stats');
+     const profileStats=(id:FieldWeapon,points:number)=>{
+      const profile=FIELD_WEAPONS[id];
+      return [
+       ['Damage',String(profile.damage)],
+       ['Counter damage',String(profile.counter+learnedCounter(points))],
+       ['Reach',(id==='pike'?attackUnits.format(PIKE_PROFILE.minimumReach)+'–':'')+attackUnits.format(profile.reach+learnedReach(points))+' tiles'],
+       ['Attack recovery',attackUnits.format(weaponRecovery(profile.cooldown,live.training)/1000)+' s'],
+      ];
+     };
+     const before=compare?new Map(profileStats(compare,previousMarks).map(([k,v])=>[k,v] as const)):null;
      for(const [label,value] of [
-      ['Damage',String(weapon.damage)],
-      ['Counter damage',String(weapon.counter+learnedCounter(marks))],
-      ['Reach',(item==='pike'?attackUnits.format(PIKE_PROFILE.minimumReach)+'–':'')+attackUnits.format(weapon.reach+learnedReach(marks))+' tiles'],
-      ['Attack recovery',attackUnits.format(weaponRecovery(weapon.cooldown,live.training)/1000)+' s'],
+      ...profileStats(item,marks),
       ...(item==='repeater'?[['Magazine',REPEATER_CAPACITY+' bolts'],['Reload',REPEATER_RELOAD_MS/1000+' s']]:[]),
       ...defense,
      ]){
@@ -1218,17 +1228,31 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       if(label==='Bind'||label===spell?.name)row.className='weapon-defense-facts';
       const term=document.createElement('dt'),number=document.createElement('dd');
       term.textContent=label;
-      number.textContent=value;
+      const old=before?.get(label);
+      if(old!==undefined&&old!==value){
+       const prior=document.createElement('span');
+       prior.className='weapon-prior';
+       prior.textContent=old+' → ';
+       number.append(prior);
+      }
+      const stat=document.createElement('strong');
+      stat.textContent=value;
+      number.append(stat);
       row.append(term,number);
       facts.append(row);
      }
-     skill.replaceChildren(facts,paragraph(name+' · Rank '+rank+' of '+MAX_WEAPON_RANK));
+     const heading=compare?paragraph(FIELD_WEAPONS[compare].name+' → '+weapon.name):null;
+     if(heading)heading.className='weapon-compare';
+     skill.replaceChildren(...(heading?[heading]:[]),facts,paragraph(name+' · Rank '+rank+' of '+MAX_WEAPON_RANK));
      if(rank<PUMPWORKS_TRAINING_RANK){
       const progress=document.createElement('progress');
       progress.max=WEAPON_RANK_MARKS[rank+1]!-WEAPON_RANK_MARKS[rank]!;
       progress.value=marks-WEAPON_RANK_MARKS[rank]!;
       progress.setAttribute('aria-label',name+' practice toward rank '+(rank+1));
-      skill.append(progress);
+      const left=progress.max-progress.value;
+      const target=paragraph(left+' more '+(left===1?'mark':'marks')+' to rank '+(rank+1));
+      progress.setAttribute('aria-valuetext',target.textContent!);
+      skill.append(progress,target);
       const bonus=nextPumpworksPracticeBonus(marks);
       if(bonus){
        const rewards=[];

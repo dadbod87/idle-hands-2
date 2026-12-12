@@ -1,6 +1,7 @@
 import { WorldSounds } from '../audio/world-sounds.ts';
 import { PlaceMusic, type MusicStatus } from '../audio/place-music.ts';
 import { SCORE_NAMES, scoreForLocation } from '../audio/score.ts';
+import { isLowerRoom } from '../game/lower-pumpworks-room.ts';
 import type { Point, Room } from '../game/world.ts';
 import './place-music.css';
 
@@ -27,23 +28,32 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
   let effectsControls: { button: HTMLButtonElement; level: HTMLOutputElement } | undefined;
   settings.innerHTML = speaker + '<span class="sound-label">Sound</span>';
   const landscape = matchMedia('(min-width: 651px) and (max-height: 480px)');
+  const narrow = matchMedia('(max-width: 430px)');
+  let visibleRoom = room;
   const worldNext = settings.nextElementSibling!;
   const moveSoundControl = () => {
-    const anchor = landscape.matches ? compactBefore : worldNext;
+    const compact = landscape.matches || (narrow.matches && (isLowerRoom(visibleRoom) || visibleRoom.startsWith('home')));
+    const anchor = compact ? compactBefore : worldNext;
     if (settings.parentElement === anchor.parentElement) return;
     const hadFocus = document.activeElement === settings;
     anchor.before(settings);
     if (hadFocus) settings.focus({ preventScroll: true });
   };
-  landscape.addEventListener('change', moveSoundControl);
+  const layouts = [landscape, narrow];
+  for (const layout of layouts) layout.addEventListener('change', moveSoundControl);
   window.addEventListener('pagehide', event => {
-    if (!event.persisted) landscape.removeEventListener('change', moveSoundControl);
+    if (!event.persisted) {
+      for (const layout of layouts) layout.removeEventListener('change', moveSoundControl);
+    }
   });
   moveSoundControl();
   quick.innerHTML = speaker;
   const music = new PlaceMusic(scoreForLocation(room,position), paint);
   const effects = new WorldSounds(paint);
+  let rainPreferred = false;
   try {
+    rainPreferred = localStorage.getItem('ih2:outdoor-rain-sound') === 'on';
+    effects.setRainPreference(rainPreferred);
     const effectLevel = localStorage.getItem('ih2:effects-volume');
     if (effectLevel !== null) effects.setVolume(Number(effectLevel));
     const level = localStorage.getItem('ih2:music-volume');
@@ -79,12 +89,14 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
     open();
     const root = document.createElement('section');
     root.className = 'place-music-controls';
-    root.innerHTML = `<p role="status"></p><button type="button" class="primary"></button>
+    root.innerHTML = `<p role="status"></p><button type="button" class="primary" tabindex="0"></button>
       <label for="place-music-volume">Music volume <output for="place-music-volume" aria-hidden="true"></output></label>
-      <input id="place-music-volume" type="range" min="0" max="100" step="1">
-      <button id="toggle-effects" type="button">Turn on effects</button>
+      <input id="place-music-volume" type="range" min="0" max="100" step="1" tabindex="0">
+      <button id="toggle-effects" type="button" tabindex="0">Turn on effects</button>
       <label for="effects-volume">Effects volume <output for="effects-volume" aria-hidden="true"></output></label>
-      <input id="effects-volume" type="range" min="0" max="100" step="1">`;
+      <input id="effects-volume" type="range" min="0" max="100" step="1" tabindex="0">
+      <label class="rain-setting"><input type="checkbox" aria-label="Outdoor rain" aria-describedby="rain-sound-note">
+        <span>Outdoor rain <small id="rain-sound-note">Plays with effects on rainy days.</small></span></label>`;
     const play = root.querySelector('button')!;
     const range = root.querySelector('input')!;
     range.value = String(Math.round(music.volume * 100));
@@ -103,6 +115,13 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
       effects.setVolume(effectsRange.valueAsNumber / 100);
       try { localStorage.setItem('ih2:effects-volume', String(effects.volume)); } catch { /* Optional preference. */ }
     });
+    const rain = root.querySelector<HTMLInputElement>('.rain-setting input')!;
+    rain.checked = rainPreferred;
+    rain.addEventListener('change', () => {
+      rainPreferred = rain.checked;
+      effects.setRainPreference(rainPreferred);
+      try { localStorage.setItem('ih2:outdoor-rain-sound', rainPreferred ? 'on' : 'off'); } catch { /* Optional preference. */ }
+    });
     body.append(root);
     paint();
   });
@@ -117,8 +136,15 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
   paint();
 
   return {
-    setLocation: (nextRoom:Room,nextPosition?:Point) => music.setPlace(scoreForLocation(nextRoom,nextPosition,music.score)),
+    setLocation: (nextRoom:Room,nextPosition?:Point) => {
+      if (visibleRoom !== nextRoom) {
+        visibleRoom = nextRoom;
+        moveSoundControl();
+      }
+      music.setPlace(scoreForLocation(nextRoom,nextPosition,music.score));
+    },
     pause,
+    setOutdoorDrizzle: (active:boolean) => effects.setOutdoorDrizzle(active),
     cue: (cue: Parameters<WorldSounds['play']>[0]) => effects.play(cue),
   };
 }

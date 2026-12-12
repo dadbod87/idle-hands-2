@@ -23,7 +23,7 @@ async function openSky(page:Page,phase:string,weather='clear'){
 async function controlsFit(page:Page){
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await expect.poll(async()=>{const canvas=(await page.locator('canvas').boundingBox())!,wrap=(await page.locator('.world-wrap').boundingBox())!;return Math.max(Math.abs(canvas.height-wrap.height),Math.abs(canvas.width-wrap.width),Math.abs(canvas.y-wrap.y));}).toBeLessThan(2);
- for(const target of await page.locator('nav button,#field-guide').all()){const box=(await target.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));expect(box.y+box.height).toBeLessThanOrEqual(await page.evaluate(()=>innerHeight));}
+ for(const target of await page.locator('nav button:visible,#field-guide').all()){const box=(await target.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));expect(box.y+box.height).toBeLessThanOrEqual(await page.evaluate(()=>innerHeight));}
 }
 async function point(page:Page,x:number,y:number,touch:boolean){const target=await page.evaluate(value=>(window as any).__pilot.screenPoint(value.x,value.y),{x,y}),canvas=(await page.locator('canvas').boundingBox())!;expect(target.x).toBeGreaterThan(0);expect(target.x).toBeLessThan(canvas.width);expect(target.y).toBeGreaterThan(0);expect(target.y).toBeLessThan(canvas.height);if(touch)await page.touchscreen.tap(canvas.x+target.x,canvas.y+target.y);else await page.mouse.click(canvas.x+target.x,canvas.y+target.y);}
 async function compareHudPixels(page:Page,day:Buffer,night:Buffer){
@@ -133,6 +133,12 @@ test('town rhythm skips redundant rain style work and resumes the visible pass',
   await openSky(page,'day','clear');
   await arm();
   const clear=await sample(true);
+  // The duration of twelve frames varies by renderer. Start the second
+  // lighting fixture at the original door regardless of that walking time.
+  await page.addInitScript(()=>{
+    if(location.search.includes('weather=drizzle'))localStorage.setItem('ih2:pilot-position:v1',
+      JSON.stringify({version:1,room:'square',position:{x:20,y:23.5}}));
+  });
   await openSky(page,'night','drizzle');
   await expect.poll(async()=>(await climate(page)).precipitation.enabled).toBe(true);
   await arm();
@@ -165,4 +171,113 @@ test('town rhythm skips redundant rain style work and resumes the visible pass',
   expect(resumed.visibility).toBe(0);
   expect(hiding).toBe(1);
   expect(showing).toBe(1);
+});
+
+test('placed indoor lamps warm the actual floor and follow furniture moves, reload and exit',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},hasTouch:true});
+ const page=await context.newPage();
+ const errors:string[]=[],api:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('request',request=>{
+  const {pathname}=new URL(request.url());
+  if(pathname.startsWith('/api/'))api.push(pathname);
+ });
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const lights=page.locator('[data-furniture-lights] > .furniture-light');
+ const close=()=>button('Close panel').tap();
+ const sample=async()=>{
+  const point=await page.evaluate(()=>(window as any).__pilot.screenPoint(11,8.15));
+  const canvas=(await page.locator('canvas').boundingBox())!;
+  const clip={x:Math.floor(canvas.x+point.x-5),y:Math.floor(canvas.y+point.y-5),width:10,height:10};
+  const png=await page.screenshot({clip});
+  return page.evaluate(async encoded=>{
+   const image=new Image();image.src='data:image/png;base64,'+encoded;await image.decode();
+   const target=document.createElement('canvas');target.width=image.width;target.height=image.height;
+   const draw=target.getContext('2d')!;draw.drawImage(image,0,0);
+   const pixels=draw.getImageData(0,0,target.width,target.height).data;
+   let warmth=0;
+   for(let index=0;index<pixels.length;index+=4)warmth+=pixels[index]-pixels[index+2];
+   return warmth/(pixels.length/4);
+  },png.toString('base64'));
+ };
+ const place=async(slot:string)=>{
+  await button('Bag').tap();
+  await button('Arrange furniture').tap();
+  await page.getByRole('combobox',{name:'Furniture to place'}).selectOption('lamp');
+  await page.locator('[data-slot='+slot+']').tap();
+  await button('Place here').tap();
+  await close();
+ };
+ const assertAnchor=async(slot:{x:number;y:number})=>{
+  await expect(lights).toHaveCount(1);
+  await expect(lights).toHaveCSS('left',(slot.x+.5)*32+'px');
+  await expect(lights).toHaveCSS('top',(slot.y+.5)*32-91+42+'px');
+  await expect.poll(()=>lights.evaluate((element,position)=>{
+   const canvas=document.querySelector('canvas')!.getBoundingClientRect();
+   const glow=element.getBoundingClientRect();
+   const point=(window as any).__pilot.screenPoint(position.x,position.y+(42-91)/32);
+   const zoom=(window as any).__pilot.metrics().visual.camera.zoom;
+   const deltaX=glow.left+glow.width/2-(canvas.left+point.x);
+   const deltaY=glow.top+57*zoom-(canvas.top+point.y);
+   return Math.max(Math.abs(deltaX),Math.abs(deltaY));
+  },slot)).toBeLessThan(2);
+ };
+ try{
+  await openSky(page,'night');
+  await button('Open field guide').tap();
+  await page.locator('#guide-workshop').tap();
+  await expect.poll(async()=>(await snapshot(page)).room).toBe('workshop');
+  await expect.poll(async()=>(await climate(page)).interior).toBe(true);
+  await expect(lights).toHaveCount(0);
+  const original=await economy(page),unlit=await sample();
+  await place('north-middle');
+  await assertAnchor({x:10,y:8});
+  const lit=await sample();
+  expect(lit-unlit,'actual floor pixels gain warm light beyond the lamp’s silhouette').toBeGreaterThan(4);
+  await page.screenshot({path:evidence+'/furnished-lamp-desktop-night.png'});
+  await place('north-west');
+  await assertAnchor({x:7,y:8});
+  expect((await economy(page)).placements['north-middle']).toBeNull();
+  expect((await economy(page)).placements['north-west']).toBe('lamp');
+  const moved=await economy(page);
+  expect(moved.inventory).toEqual(original.inventory);
+  expect(moved.job).toEqual(original.job);
+  expect(moved.owned).toEqual(original.owned);
+
+  await openSky(page,'day');
+  await expect.poll(async()=>(await snapshot(page)).room).toBe('workshop');
+  await expect(lights).toHaveCount(1);
+  await expect(lights).toBeHidden();
+  expect(await economy(page)).toEqual(moved);
+
+  await page.setViewportSize({width:320,height:640});
+  await openSky(page,'dusk');
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await controlsFit(page);
+  const beforeWalk=(await snapshot(page)).position;
+  await point(page,8.8,8.9,true);
+  await expect.poll(async()=>(await snapshot(page)).position.y).toBeLessThan(beforeWalk.y-1);
+  await expect.poll(async()=>(await snapshot(page)).walking).toBe(false);
+  await assertAnchor({x:7,y:8});
+  await expect(lights).toBeInViewport({ratio:.9});
+  await expect(lights).toBeVisible();
+  await expect(lights.locator('..')).toHaveCSS('opacity','0.5');
+  await controlsFit(page);
+  await page.screenshot({path:evidence+'/furnished-lamp-phone200-dusk.png'});
+
+  await button('Places').tap();
+  await page.locator('[data-destination=door]').tap();
+  await expect.poll(async()=>(await snapshot(page)).walking).toBe(false);
+  await page.locator('#interact').tap();
+  await expect.poll(async()=>(await snapshot(page)).room).toBe('square');
+  await expect(lights).toHaveCount(0);
+  expect(await economy(page)).toEqual(moved);
+  expect(errors).toEqual([]);
+  expect(api).toEqual([]);
+  fs.writeFileSync(evidence+'/furnished-lamp-pixels.json',JSON.stringify({
+   fixture:'Original local workshop with ordinary starter furniture and an explicit visual-only season phase. Actual placement, move and exit. No account or progress injection.',
+   unlit,lit,delta:lit-unlit,phase:'night',phone:{width:320,height:640,text:200,reducedMotion:true},api,
+  },null,2));
+ }finally{await context.close();}
 });

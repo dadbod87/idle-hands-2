@@ -1,3 +1,231 @@
+# December 11 · walking through the market
+
+Your pack moves with your stride. Cross grass and paving to see different footfalls, and watch a passing worker notice you. Try the practice bell, then watch how a counter moves your opponent. Gear now shows how a swap changes your trained stats and how far you are from the next rank. Returning to a connected workbench waits for your last step to save, so a quick reload should keep you in reach.
+
+On Mac you can open a solo game with Play-Idle-Hands-2.command in a prepared checkout. The solo browser save is separate from the shared town.
+
+# December 4 — another morning in town
+
+Go straight from setting up a character to the optional first morning. Pick a destination from the town map, join a Riverwalk reading with a neighbor, or share a cider batch after restoring the valley canopy. The Valley Journal can guide you back once the cider is ready. Speak at the café or mute an individual speaker from your nearby chat.
+
+Learn a Patchwork Screen pattern from the Silt kiln chest. Use the familiar workbench and place it at home for visitors to see. Try the Mossward's wide sweep after your first Bailiff victory. Drag to steer on a phone and use your other thumb to swing or eat. Prepare Bind at the Dry bench to interrupt an ordinary Pumpworks enemy. Both are optional. The Mossward drill awards a framed design you can show at home. An equipped inspection lantern lights Inkwood’s dark trails, and the sequel has its own illustrated tab icon.
+
+# December 3 — a staff for holding position
+
+Finish Wren’s Mossbank survey to learn the Stormglass Caster. It uses two Mana to soften a Lower Pumpworks pressure burst. The circle stays with you as you move. The regular Breeze staff keeps its wider reach and more forgiving Ward.
+
+# December 3 — a closer ranged option
+
+Recover the Flooded Archive chart to learn the Hedgerow Repeater. Make it at the Dry-side forge with two Scrap, two Supplies and 45 minutes. Fire three quick shots, then reload while moving. Taking a hit or choosing Brace can interrupt the reload. The field bow reaches farther.
+
+# December 3 — lighter first-town downloads
+
+The saw’s animation sheets load when a resident learns the saw or has relevant carpentry progress. The finishing rack and study pages load their illustrations where you see them.
+
+# December 3 — a print for the pond watch
+
+Visit all three Founders’ Pond shores on a shared town account and keep the illustrated print. Preview it in your Journal and choose whether your visitors can see it on your wall.
+
+# December 3 — life on Founders’ Pond
+
+A red-billed moorhen swims along the reeds at Founders’ Pond. It stays still with reduced motion. The shared workbench also suggests a nearby outing while a long job runs.
+
+# December 3 — shared Riverwalk notebooks
+
+Borrow a rod at the Riverwalk on a shared-town account. Each cast takes twelve seconds. Leave to do something else, return through the Journal and record one illustrated find at each of three spots. The notebook follows your resident across reloads. Record all three finds to earn a Waterline Pin you can wear in town.
+
+# December 3 — reach and light armor
+
+The Dry-side forge offers the Ditch-Keeper’s Pike after you file the Pumpworks survey and finish a riveted vest. It takes one prepared Pine bundle, one Scrap and one Supply. Use the longer reach to attack during an opening. Step back if the enemy crowds the point.
+
+Learn the Hedgehide Jerkin pattern by completing both woodland repairs. The lighter armor wears more slowly on glancing hits. The woodland work desk can send you to the sewing table, and the finished jerkin opens directly in Gear.
+
+# December 3 — a shirt to make and a yard to arrange
+
+Once you collect a Trail kerchief, you can sew a Market shirt in 15 minutes. Preview Clay, Moss or Indigo at the sewing table and wear the shirt from Gear. Nearby residents see your chosen color whenever you wear it.
+
+Move placed yard items directly to an empty spot, or review a replacement to pack the old item and place the new one together. The First Pressing print unlocks Mabel’s Orchard Trellis, an hour-long job using Pine bundles and a cut Marigold. Collect it from the workshop bench and place it outside your home.
+
+# December 2 — gear quality and where it came from
+
+Equipment and expedition rewards use color, a written rarity tier and an acquisition label. A common survey item, a crafted piece, a trail reward and a rare trophy remain separate at a glance.
+
+# December 2 — inspect Gear without equipping it
+
+Hover or focus a gear tile to see its key facts and matching socket. Packed weapons show changed values beside the equipped weapon’s values. Tap on a phone for the item’s details and explicit actions. Hold and move to drag.
+
+# December 2 — a character paper doll in Gear
+
+Equipment shows the character’s layered outfit beside the named gear sockets. Character stats and the training shortcut sit between the outfit and packed items. The usual drop targets and equip actions still use the existing saved loadout.
+
+# December 2 — see which homes are under construction
+
+A vacant lot stays empty until actual work is recorded for the lot. New building sites then gain a timber frame. A ready site has a door panel and a signed notice. The neighborhood’s Places search shows the public construction stage.
+
+# December 2 — directions for worn field gear
+
+Equipment describes the service available for a worn or broken vest. Open the nearby station, walk to it from town or check the exit route from lower Pumpworks. The repair or exchange still happens at the station when you choose it.
+
+# December 2 — find an unlocked dungeon chest
+
+After a guard falls, the Journal puts its unclaimed chest near the top and opens the Route card at its destination. The player still chooses to walk and then open it. The ordinary report and map distinguish guarded, ready and collected chests.
+
+# December 2 — different currents in Mossbank and Hidden Valley
+
+The Mossbank millrace runs blue-green with brighter riffles below each bridge. Hidden Valley has a shallower-looking irrigation stream with softer reflections and visible shelf plants. Places shows the same shoreline as the playable region. Both keep the existing crossings and reduced-motion behavior.
+
+# December 2 — preview an expedition keepsake on your wall
+
+The Collector’s gauge and Flooded Archive chart open the existing wall preview from their Journal cards inside your own home. Displaying a keepsake for visitors still requires confirmation.
+
+# December 2 — a river and two distinct ponds
+
+The Ledgerwick river has uneven banks, shallow edges and a current that runs downstream. The orchard pond has a clearer blue-green basin. Founders’ pond is a sheltered reed pool with lily pads and slower ripples. The water keeps its existing boundaries and can be viewed with reduced motion.
+
+# December 2 — connected town roads
+
+Town Square and the main street use worn stone setts. A gravel lane reaches the river, and the orchard and meadow have less formal dirt paths. The street and its turnoffs share a continuous edge at each junction. The path to the meadow bends around the welcome bed.
+
+# December 2 — read the machinery before it swings
+
+The Valve crawler raises a bronze rake toward the marked sweep. The Collector leans before a lunge, opens its side vents during a pressure warning and exposes a brass valve during a counter window. The shapes follow the same confirmed fight phases as the floor markers, with still poses in reduced-motion mode.
+
+# December 2 — fit every staff action on a narrow phone
+
+Cast, Brace, Ward and Eat fit in four distinct tap areas, including at enlarged text. The small-screen staff row sizes its labels to the space available.
+
+# December 2 — see more of the dungeon in a short playfield
+
+Lower Pumpworks gives short playfields a wider fixed view and a little more headroom for tall foes and their warnings. The label size stays legible, and the controls stay in place as attacks change.
+
+# December 2 — see whose home you’re visiting at larger text
+
+Narrow home visits keep the household name on a short location plaque when text is enlarged. The weather details stay in the field guide.
+
+# December 2 — know what you’re about to read in a home
+
+The action button says “Read sunroom notebook” or “Read drafting board” when you’re close enough. Both match the familiar furniture in the room, and each opens the same owner or visitor view. The room’s signs have room to breathe on phones with Sound alongside the field guide.
+
+# December 2 — a clear combat view on narrow phones
+
+Sound moves next to the field guide when you enter Lower Pumpworks on a narrow phone. The playfield is clear of the control while you watch enemies and move.
+
+# December 2 — steady combat controls on narrow phones
+
+The combat readout holds room for longer warnings. Strike and Brace stay in place when a short cue changes to a wrapped one. The dungeon’s first map hint fits the narrow feedback strip at doubled text.
+
+# December 2 — a clearer next step in quiet dungeon rooms
+
+The quiet combat strip points out uncollected salvage, a newly unlocked chest, a useful rest or the lower stairs where each is relevant. An active enemy or rematch keeps its own cues.
+
+# December 2 — field gear actions closer at hand
+
+The Bag shows Equip or Pack directly beneath the field item’s name and short description. Short landscape gives Equipment more width. Enlarged drag cues use the open side of the pointer so the full instruction stays visible.
+
+# December 2 — learn from the whole first fight
+
+A first clear in Lower Pumpworks records one weapon practice mark for each landed hit or two for each counter, up to eight per enemy. The server saves the fight’s practice and the first clear together. Misses and rematches add no marks.
+
+# December 2 — more distinct rooms in the Pumpworks
+
+Stores and the lower walking bridge use timber, the Silt kiln has warm masonry, and the Valve gallery and Collector chamber are laid in metal plates. Quiet floor detail leaves the route markings and warnings readable.
+
+# December 2 — a more readable filter mite
+
+The filter mite scuttles as it closes in, crouches before its lunge and opens its shell in recovery. The poses follow the confirmed encounter. Reduced motion keeps the chase pose still.
+
+# December 2 — a clearer first trip through town
+
+The opening note names the three depots for a new resident and shows a useful action when returning. Routine connection no longer replaces that note. After a saved starter collection, the next walk comes into view with its receipt. The Registry has its own path into the square and clears the obsolete housing study sign.
+
+# December 2 — light on the wet stone
+
+A few spots of reflected water light give the Flooded archive, Sluice bend and Spillway some movement. The reflections hold still in reduced-motion mode. Hidden Valley's wave button names the correct town.
+
+# December 2 — maps at hand and a visible brace
+
+Places puts the Town map directly below the suggested destinations. The Search key focuses the first result and keeps the panel open. In short landscape, the Pumpworks Route card shows the map beside the destination list. A confirmed brace lights the action and draws a shield mark at your feet.
+
+# December 2 — follow the stairs trail
+
+The stairs trail crosses Stores and the west passage. The Route card shows the same trail and identifies the current chamber. [Wayfinding handoff](idle-hands-2/handoffs/2026-12-02-pumpworks-wayfinding.md)
+
+# December 2 — see a chest open
+
+A freshly claimed Lower Pumpworks chest gives a brief glint above its raised lid. Previously opened chests stay empty, and reduced motion keeps the same still result.
+
+# December 2 — clearer routes through the Pumpworks
+
+After recovering, walk to the workshop door from the first-aid panel. The Journal leads to the lower hatch or to lost property when your field satchel is waiting. An exclamation mark brings an unclaimed satchel or replacement to your attention. The shelf has a raised label and painted turn arrows. Follow the Route card to the lower stairs without waking an uncleared encounter. Inspect, pick up or descend when you arrive. [Expedition handoff](idle-hands-2/handoffs/2026-12-02-lower-sluice.md)
+
+# November 30 — reuse the engine after updates
+
+Ordinary game updates can reuse the unchanged Phaser engine in the browser cache. Room artwork still loads as players reach it.
+
+# November 30 — make the Bag easier to scroll on touch screens
+
+Swipe over item tiles to scroll a long Bag. Hold briefly to pick up an item before dragging it to another row or a gear slot.
+
+# November 30 — show when a weapon is ready again
+
+The Lower Pumpworks attack button shows attack recovery without shifting the combat controls. The next available strike follows the existing server timing.
+
+# November 30 — make outfit items recognizable
+
+The Trail kerchief has a cloth icon that follows its saved dye, tie and trim. Wear or pack a saved kerchief without reopening its dye controls. Café and post rewards open their item directly in the Bag.
+
+# November 30 — follow finished work into the Bag
+
+Open the Bag from a collection receipt to see the kit, easel or planter you just picked up. The item is already selected and furniture has its existing placement action within reach.
+
+# November 30 — illustrated Bag loadout candidate
+
+Move items by their pictures and equip gear by dropping it into a compatible slot. Packed items stay together, and tapping an illustration opens its existing actions and details. A packed field oatcake has its own tile and shows its healing and satchel status. Keep the original keyboard controls and ownership rules. [Tactile Bag handoff](idle-hands-2/handoffs/2026-11-30-tactile-bag.md)
+
+# November 30 — ring the Collector bell
+
+After claiming the Overdue Gauge, ring the bell near the Spillway for another private fight. Enter the chamber when ready. The original reward and weapon practice stay yours, and the rematch awards no duplicate prize. [Combined handoff](idle-hands-2/handoffs/2026-11-30-playable-expedition.md)
+
+# November 30 — workshop first aid
+
+In the connected Upper Pumpworks, a defeat sends the resident to a private bed. Wake there and step back out at the workshop door. The existing lost-property deadline, gear and practice carry through the trip. The Journal gives first-time surveyors a way back to the entrance and the dry side of the footbridge. [First-aid handoff](idle-hands-2/handoffs/2026-11-30-first-aid.md)
+
+# November 30 — Archive Waterline Chart
+
+The Flooded Archive chest earns an original chart for the Journal and your wall at home. Visitors inside can see it on display. [Reward handoff](idle-hands-2/handoffs/2026-11-30-archive-waterline-chart.md)
+
+# November 30 — Wheelhouse cut-through and combat reads
+
+A railed passage between the Kiln and Spillway opens a walking loop through the Lower Pumpworks. The fight HUD shows when the weapon is in reach, phone buttons keep their full labels, and visible chest names stay in the camera. [Review handoff](idle-hands-2/handoffs/2026-11-30-wheelhouse.md)
+
+# November 30 — nearby field equipment
+
+The Nearby outfits panel can show a resident’s equipped field weapon. It updates when the weapon is switched or packed, with the rest of the outfit still visible. [Field gear handoff](idle-hands-2/handoffs/2026-11-30-nearby-field-gear.md)
+
+# November 30 — timed satchel recovery
+
+A fall in Upper Pumpworks adds a thirty-minute timer to the lost satchel. Return before expiry to rescue its ration or get an empty replacement from the dry bench afterward. Bag and Journal update while open, and earned gear and skills stay with the resident. [Lost-property handoff](idle-hands-2/handoffs/2026-11-30-lost-property.md)
+
+# November 30 — clearing blade and second-touch field controls
+
+The review adds a short-range clearing blade for residents who file their first Pumpworks survey. The equipped blade appears in hand and trains Bladework. Lower Pumpworks combat buttons also respond to a second touch while the first steers. [Field gear handoff](idle-hands-2/handoffs/2026-11-30-clearing-blade.md)
+
+# November 30 — the Flooded Archive and expedition tools
+
+The connected review adds the optional valve crawler and Archive chest, a two-floor Route card, and confirmed chest progress in Journal. Existing weapon skill applies below, first clears give bounded practice, and the carried oatcake can heal an injured resident during a descent. [Playtest handoff](idle-hands-2/handoffs/2026-11-30-pumpworks-expedition.md)
+
+# November 25 — playable Lower Pumpworks
+
+The local review opens the two floors of Lower Pumpworks in connected practice. Dodge the filter mite, collect the side chests or take on the optional Collector for a brass gauge you can display at home. [Handoff](idle-hands-2/handoffs/2026-11-25-lower-pumpworks.md).
+
+# November 25 — server-verified combat and use-based trades
+
+The local review candidate adds private real-time Pumpworks combat in the practice town. Finished smithing and tailoring work teaches skills and unlocks brass armor and gold-edged cloth that nearby residents can see. [Handoff and validation](idle-hands-2/handoffs/2026-11-25-shared-combat-and-trades.md).
+
+# November 25 — outfit and training review candidate
+
+The Pumpworks trial adds independent weapon practice, directional attacks and wearable vest finishes. Its forge can be revisited from the Journal. Hidden Valley and the shared kerchief are included in the review branch. This entry records local review work. See the [handoff and validation](idle-hands-2/handoffs/2026-11-25-exploration-combat.md#weapon-practice-and-independent-armor-finishes).
+
 # November 23 — Bag equipment accepted
 
 PR #107 merged as `168e85720d680dd125d6204e84a12e455bf14878`. Its exact main checks passed 593 domain/database tests and 254 browser cases. [Verification](evidence/IH2-191/EXACT_CI.json).

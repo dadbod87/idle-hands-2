@@ -1,17 +1,36 @@
+import {favoritePlaces} from './places-favorites.ts';
+import {nearbyOutfitList,type OutfitScope} from './nearby-outfits.ts';
 import {placesView} from '../game/places-view.ts';
 import type {WorkshopState} from '../game/live-workshop.ts';
 import type {Point, Room, Stop} from '../game/world.ts';
 import {townMap,type MapResident} from './town-map.ts';
+import {regionalMap} from './mossbank-map.ts';
+import {isLowerRoom} from '../game/lower-pumpworks-room.ts';
+import type {LowerProgress} from '../game/lower-pumpworks.ts';
+import {lowerPumpworksMap} from './lower-pumpworks-map.ts';
+type PlacesRefresh=(peers:readonly MapResident[]|null,lowerProgress?:LowerProgress)=>void;
 
 export function renderPlaces(body: HTMLElement, options: {
  room: Room; position: Point; stops: Stop[]; state: WorkshopState; goal: {id: string; destination?: string};
- now: number; wave?:()=>Promise<void>; peers?:readonly MapResident[]|null; neighborhood?: {districtId: string; ownerPlotId?: string}; walk: (stop: Stop) => void;
-}) {
+ now: number; wave?:()=>Promise<void>; peers?:readonly MapResident[]|null; neighborhood?: {districtId: string; ownerPlotId?: string}; walk: (stop: Stop) => void; inspectOutfit?:(id:string)=>void; outfitScope?:OutfitScope;
+ lowerProgress?:LowerProgress;
+ focusDestination?:string;
+ favoriteOwner?:string;
+}):PlacesRefresh {
+ if(isLowerRoom(options.room)){
+  const chart=lowerPumpworksMap(options.room,options.position,options.stops,options.lowerProgress??null,options.walk);
+  body.append(chart.element);
+  if(options.focusDestination)chart.focusStop(options.focusDestination);
+  return (_peers,progress)=>{if(progress)chart.updateProgress(progress);};
+ }
  const view = placesView(options.room, options.stops, options.state, options.goal, options.now, options.neighborhood);
- const intro = document.createElement('p');
- intro.className = 'places-intro';
- intro.textContent = 'Choose a place to walk. Inspect or enter when you arrive.';
- body.append(intro);
+ const regionalRoom=options.room==='mossbank'||options.room==='hidden-valley'?options.room:null;
+ if(!regionalRoom){
+  const intro = document.createElement('p');
+  intro.className = 'places-intro';
+  intro.textContent = 'Choose a place to walk. Inspect or enter when you arrive.';
+  body.append(intro);
+ }
 
  const appendStops = (host: HTMLElement, stops: Stop[]) => {
   for (const stop of stops) {
@@ -26,6 +45,18 @@ export function renderPlaces(body: HTMLElement, options: {
  };
 
  const browse = document.createElement('div');
+ const favorites=options.room==='square'&&options.favoriteOwner
+  ?favoritePlaces(options.stops,options.favoriteOwner,options.walk):undefined;
+ if(favorites)browse.append(favorites.shortcuts);
+ const regional=regionalRoom?regionalMap(regionalRoom,options.position,options.stops,options.walk,options.peers,options.wave):undefined;
+ if(regional)browse.append(regional.element);
+ const outfits=options.inspectOutfit?nearbyOutfitList(options.room,options.position,options.outfitScope??{},options.inspectOutfit):undefined;
+ if(outfits){outfits.update(options.peers);browse.append(outfits.section);}
+ const updateResidents=(peers:readonly MapResident[]|null)=>{
+  outfits?.update(peers);
+  regional?.updateResidents(peers);
+  map?.updateResidents(peers);
+ };
  if (view.primary.length) {
   const heading = document.createElement('h3');
   heading.textContent = view.heading;
@@ -35,6 +66,8 @@ export function renderPlaces(body: HTMLElement, options: {
   appendStops(primary, view.primary);
   browse.append(heading, primary);
  }
+ const map = options.room==='square'?townMap(options.position,options.stops,options.walk,options.peers,options.wave):undefined;
+ if (map) browse.append(map.element);
  for (const group of view.groups) {
   const detail = document.createElement('details');
   const summary = document.createElement('summary');
@@ -45,11 +78,10 @@ export function renderPlaces(body: HTMLElement, options: {
   appendStops(detail, group.stops);
   browse.append(detail);
  }
- const map = options.room==='square'?townMap(options.position,options.stops,options.walk,options.peers,options.wave):undefined;
- if (map) browse.append(map.element);
+ if(favorites)browse.append(favorites.editor);
  body.append(browse);
 
- if (!view.groups.length) return map?.updateResidents;
+ if (!view.groups.length) return updateResidents;
  const label = document.createElement('label');
  label.className = 'places-search';
  label.textContent = 'Find a place';
@@ -82,6 +114,14 @@ export function renderPlaces(body: HTMLElement, options: {
  results.addEventListener('focusin', keepFocusInView);
  browse.addEventListener('focusin', keepFocusInView);
 
+ // This field belongs to a dialog form. Its Search key should stay within
+ // the results, with walking still a separate action.
+ input.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.isComposing) return;
+  event.preventDefault();
+  if (!results.hidden) results.querySelector('button')?.focus();
+ });
+
  const searchKey = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
  const searchable = options.stops.map(stop => ({stop, name: searchKey(stop.name)}));
  input.addEventListener('input', () => {
@@ -101,5 +141,5 @@ export function renderPlaces(body: HTMLElement, options: {
  body.insertBefore(label, browse);
  body.insertBefore(status, browse);
  body.insertBefore(results, browse);
- return map?.updateResidents;
+ return updateResidents;
 }

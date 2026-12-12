@@ -1,15 +1,14 @@
 /** Disposable isolated audit world. Never targets protected ih2_preview or cloud. */
 import assert from 'node:assert/strict';
-import {database,migrate} from '../server/db.ts';
+import {migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
 import {runCoupledNeighborhood} from './coupled-neighborhood-model.ts';
 import {isCurrentWorkshop} from '../src/game/workshop.ts';
 import {worlds} from '../src/game/world.ts';
 import {BRIDGE_BUILD_MS,PLOT_CLAIM_KITS,PLOT_UPGRADE_KITS} from '../src/game/town-rules.ts';
 import {CARPENTRY_RULES} from '../src/game/carpentry.ts';
-import {browserEnvironmentTarget} from './browser-target.ts';
-const url=browserEnvironmentTarget();
-const pool=database(url);assert.equal((await pool.query('select current_database() as name')).rows[0].name,'ih2_browser');
+import {openBrowserDatabase} from './browser-target.ts';
+const {pool}=await openBrowserDatabase();assert.equal((await pool.query('select current_database() as name')).rows[0].name,'ih2_browser');
 await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
 const now=Date.now(),hour=3600000,owner=runCoupledNeighborhood({schedule:'regular',policy:'request-aware',box:'box-first',days:19,startAt:now-(18*24+21)*hour-65000}).finalState;
 assert.equal(isCurrentWorkshop(owner),true);assert.ok(owner.bridgeKits>=PLOT_CLAIM_KITS+PLOT_UPGRADE_KITS);assert.equal(owner.owned.letterbox,1);

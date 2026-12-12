@@ -1,0 +1,976 @@
+import {bagPocket,inspectBagItem} from './bag-ui.ts';
+import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
+import {expect,test,type Page} from '@playwright/test';
+import {mkdirSync} from 'node:fs';
+import {PUMPWORKS_FRONT,HOPPER_FEET,PRACTICE_BELL} from '../src/game/pumpworks-room.ts';
+import type {BowDraw,BowTrace,RodSweep,StaffPulse} from '../src/game/field-weapons.ts';
+import type {PumpworksState} from '../src/game/pumpworks.ts';
+import {HOPPER_MOVEMENT,type FieldImpact,type HopperMotion} from '../src/game/pumpworks-chase.ts';
+import type {Point} from '../src/game/world.ts';
+
+const output=process.env.QA_EVIDENCE_DIR??'test-results/browser';
+const close=(page:Page)=>page.getByRole('button',{name:'Close panel',exact:true});
+type Pilot={
+ snapshot():{room:string;nearby:string|null;position:Point;walking:boolean};
+ pumpworks():PumpworksState;
+ pumpworksMotion():{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null};
+ screenPoint(x:number,y:number):Point;
+ metrics():{visual:{facing:string;fieldArmorArt?:string|null;fieldArmorWearArt?:string|null;fieldArmorFrame?:{name:string|number;width:number}|null;workshopPrint:string|null;fieldEquipment:{vest:boolean;kerchief:string|null;blade:boolean}}};
+};
+const read=(page:Page)=>page.evaluate(()=>{
+ const pilot=(window as Window&{__pilot?:Pilot}).__pilot;
+ return pilot?{...pilot.snapshot(),state:pilot.pumpworks(),combat:pilot.pumpworksMotion()}:null;
+});
+
+for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},{name:'phone',width:320,height:640,text:100,touch:true},{name:'short200',width:844,height:390,text:200,touch:true}]){
+ test('Pumpworks real-time chase, dodge, equipment and field seal · '+shape.name,async({browser,browserName})=>{
+  test.setTimeout(120000);
+  mkdirSync(output,{recursive:true});
+  const recording=process.env.QA_RECORD_PUMPWORKS==='1'&&shape.name==='phone'?{dir:output+'/raw-motion',size:{width:320,height:640}}:undefined;
+  const context=await browser.newContext({viewport:{width:shape.width,height:shape.height},hasTouch:shape.touch,recordVideo:recording});
+  const page=await context.newPage();
+  const errors:string[]=[],requests:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/'))requests.push(request.url());});
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  const press=async(name:string)=>{if(shape.touch)await button(name).tap();else await button(name).click();};
+  const capture=(id:string)=>page.screenshot({path:output+'/pumpworks-'+shape.name+'-'+id+'.png'});
+  const walk=async(id:string)=>{
+   await press('Places');
+   const destination=page.locator('[data-destination="'+id+'"]');
+   if(shape.touch)await destination.tap();else await destination.click();
+  };
+  const station=async(id:string)=>{
+   await walk(id);
+   await expect.poll(async()=>(await read(page))?.nearby,{timeout:23000}).toBe(id);
+   await page.locator('#interact').click();
+  };
+  async function ready(room:string){
+   await expect(page.locator('canvas')).toBeVisible();
+   await expect(page.locator('#location')).toHaveAttribute('data-room',room);
+   await page.evaluate(text=>document.documentElement.style.fontSize=text+'%',shape.text);
+  }
+  async function move(point:Point){
+   const position=await page.evaluate(point=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(point.x,point.y),point);
+   const canvas=page.locator('canvas');
+   if(shape.touch)await canvas.tap({position});else await canvas.click({position});
+  }
+  async function drag(point:Point){
+   if(browserName!=='chromium'){await move(point);return;}
+   const device=await context.newCDPSession(page);
+   const canvas=(await page.locator('canvas').boundingBox())!;
+   const {position}=(await read(page))!;
+   const dx=point.x-position.x,dy=point.y-position.y,length=Math.hypot(dx,dy);
+   const x=canvas.x+canvas.width*.46,y=canvas.y+canvas.height*.58;
+   try{
+    await device.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x,y}]});
+    await device.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:x+38*dx/length,y:y+38*dy/length}]});
+    const ring=page.locator('.field-touch-ring');
+    await expect(ring).toBeVisible();
+    const brace=(await button('Brace').boundingBox())!;
+    // A second thumb can brace without canceling the live steering gesture.
+    await device.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+     {id:1,x:x+38*dx/length,y:y+38*dy/length},
+     {id:2,x:brace.x+brace.width/2,y:brace.y+brace.height/2},
+    ]});
+    await expect.poll(async()=>(await read(page))!.combat.hopper.guard,{timeout:450,intervals:[20]}).toBeGreaterThan(0);
+    await expect(ring).toBeVisible();
+    await capture('steering');
+    await expect.poll(async()=>{
+     const live=(await read(page))!.position;
+     return (live.x-position.x)*dx/length+(live.y-position.y)*dy/length;
+    },{timeout:950,intervals:[20]}).toBeGreaterThan(length-.13);
+   }finally{
+    await device.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await device.detach();
+   }
+   await expect(page.locator('.field-touch-ring')).toBeHidden();
+  }
+  async function outmaneuver(){
+   await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{timeout:7500,intervals:[35]}).toBe('windup');
+   const before=(await read(page))!;
+   const {aim,origin}=before.combat.hopper;
+   const vector={x:aim!.x-origin!.x,y:aim!.y-origin!.y};
+   const magnitude=Math.hypot(vector.x,vector.y)||1;
+   const perpendicular={x:vector.y/magnitude,y:-vector.x/magnitude};
+   const points=[1,-1].map(s=>({x:aim!.x+perpendicular.x*1.45*s,y:aim!.y+perpendicular.y*1.45*s}));
+   const target=points.find(p=>p.x>13&&p.x<18.9&&p.y>4.7&&p.y<12.3)??{x:15,y:6.4};
+   await move(target);
+   await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{timeout:4500,intervals:[35]}).toBe('recover');
+   expect((await read(page))!.state.health).toBe(before.state.health);
+  }
+  async function fight(){
+   for(let turns=0;turns<48;turns++){
+    const live=(await read(page))!;
+    if(live.state.cleared)return;
+    expect(live.room).toBe('pumpworks');
+    if(live.combat.hopper.phase==='windup'&&live.combat.hopper.braceCooldown===0){
+     if(shape.touch)await press('Brace');else await page.keyboard.press('Shift');
+    }
+    if(live.state.oatcake==='packed'&&live.state.health<=5&&live.state.satchel==='carried'&&await button('Eat oatcake · +3 health').isEnabled()){
+     await press('Eat oatcake · +3 health');
+    }
+    const feet=live.combat.hopper.feet;
+    const dx=live.position.x-feet.x,dy=live.position.y-feet.y;
+    const distance=Math.hypot(dx,dy);
+    if(distance>HOPPER_MOVEMENT.reach&&live.combat.hopper.phase==='recover'){
+     await move({x:feet.x+dx/distance*1.1,y:feet.y+dy/distance*1.1});
+    }else if(distance<=HOPPER_MOVEMENT.reach&&await button('Strike').isEnabled()){
+     if(shape.touch)await press('Strike');else await page.keyboard.press('Space');
+    }
+    await page.waitForTimeout(130);
+   }
+   expect((await read(page))!.state.cleared).toBe(true);
+  }
+  try{
+   // Only starting feet and cosmetic lighting are seeded. Enemy motion and
+   // actions use the real browser clock with no API or action interception.
+   await page.addInitScript(point=>{
+    if(!localStorage.getItem('ih2:pilot-position:v1')){
+     localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:point}));
+    }
+   },PUMPWORKS_FRONT);
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   await ready('square');
+   const workshop=await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+   await capture('hatch');
+   await press('Enter the Pumpworks');
+   await ready('pumpworks');
+   await expect(page.locator('#pump-health')).toContainText('Health 8 / 8');
+   const patrolStart=(await read(page))!.combat.hopper.feet;
+   await expect.poll(async()=>{
+    const live=(await read(page))!;
+    expect(live.state.fight).toBeNull();
+    const feet=live.combat.hopper.feet;
+    return Math.hypot(feet.x-patrolStart.x,feet.y-patrolStart.y);
+   },{timeout:3500,intervals:[55]}).toBeGreaterThan(.12);
+   await capture('arrival');
+   await station('pumpworks-locker');
+   await press('Equip rod and take kit');
+   await expect(page.locator('[data-pumpworks=locker]')).toContainText('Sounding rod equipped.');
+   expect((await read(page))!.state.rod).toBe('equipped');
+   if(shape.name==='desktop'){
+    await press('Open Bag');
+    await expect(page.locator('[data-bag-pocket=equipment]')).toHaveAttribute('aria-pressed','true');
+    const gear=page.getByRole('list',{name:'Equipment'}).locator('[data-pump-bag=rod]');
+    await expect(gear.locator('.bag-stack-count')).toHaveText('1');
+    await expect(gear).toContainText('Equipped');
+    const ration=button('Inspect Oatcake');
+    const furniture=page.locator('.bag-arrangement');
+    await expect(furniture).toBeHidden();
+    await bagPocket(page,'furniture').click();
+    await expect(furniture).toBeVisible();
+    await bagPocket(page,'equipment').click();
+    await expect(furniture).toBeHidden();
+    const beforeInspection=(await read(page))!.state;
+    await ration.scrollIntoViewIfNeeded();
+    await page.mouse.move(3,3);
+    await ration.hover();
+    await expect(page.getByRole('tooltip')).toContainText(/Oatcake ×1 · restores up to/);
+    await inspectBagItem(page,'Oatcake');
+    await expect(page.locator('.pump-oatcake')).toBeVisible();
+    expect((await read(page))!.state).toEqual(beforeInspection);
+    await capture('bag-ration');
+    await inspectBagItem(page,'Sounding rod');
+    await press('Pack sounding rod');
+    await expect(gear).toContainText('Packed');
+    await press('Equip sounding rod');
+    await expect(gear).toContainText('Equipped');
+    await capture('bag');
+   }
+   await close(page).click();
+
+   await walk('pumpworks-bell');
+   await expect.poll(async()=>(await read(page))?.nearby).toBe('pumpworks-bell');
+   // From east of the bell, the walking pose points east. Strike must turn
+   // west, toward the bell rather than the hopper across the canal.
+   await move({x:PRACTICE_BELL.x+.78,y:PRACTICE_BELL.y});
+   await expect.poll(async()=>{const live=await read(page);return live&&!live.walking&&live.position.x>PRACTICE_BELL.x+.55;}).toBe(true);
+   await expect(page.locator('#pump-controls')).toContainText('Try a swing');
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceBandWeapon)).toBe('rod');
+   const beforePractice=(await read(page))!.state;
+   if(shape.touch)await press('Strike');else await page.keyboard.press('Space');
+   await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[20]}).toBe('bell');
+   expect((await read(page))!.state).toEqual(beforePractice);
+   await expect.poll(()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.facing)).toBe('west');
+   await expect(page.locator('dialog')).toBeHidden();
+   await capture('practice');
+   // Accepted hits train the weapon; this dry-side swing left all marks alone.
+   expect(beforePractice.weaponPractice).toBeUndefined();
+
+   await walk('pumpworks-hopper');
+   await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{timeout:15000,intervals:[40]}).toBe('windup');
+   const first=(await read(page))!;
+   expect(first.combat.hopper.feet).not.toEqual(HOPPER_FEET);
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceBandWeapon)).toBeNull();
+   await expect(page.locator('dialog')).toBeHidden();
+   await capture('lunge');
+   if(shape.name==='short200'){
+    for(const name of ['Strike','Brace','Eat oatcake · +3 health','Places','Bag','Journal'])await expect(button(name)).toBeInViewport({ratio:1});
+    await expect(page.locator('#interact')).toBeInViewport({ratio:1});
+    expect(await page.locator('canvas').evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThan(145);
+    // Deliver lifecycle events without depending on headless window management.
+    await page.evaluate(()=>{
+     document.dispatchEvent(new Event('freeze'));
+     window.dispatchEvent(new Event('blur'));
+    });
+    const frozen=(await read(page))!;
+    await page.waitForTimeout(1400);
+    await page.evaluate(()=>document.dispatchEvent(new Event('resume')));
+    await page.waitForTimeout(160);
+    const unfocused=(await read(page))!;
+    expect(unfocused.combat.hopper).toEqual(frozen.combat.hopper);
+    expect(unfocused.state).toEqual(frozen.state);
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await expect.poll(async()=>(await read(page))!.combat.hopper).not.toEqual(frozen.combat.hopper);
+    await press('Journal');
+    const paused=(await read(page))!;
+    await page.setViewportSize({width:820,height:390});
+    await page.waitForTimeout(1350);
+    const afterResize=(await read(page))!;
+    expect(afterResize.combat.hopper).toEqual(paused.combat.hopper);
+    expect(afterResize.state).toEqual(paused.state);
+    const canvas=page.locator('canvas');
+    await expect(canvas).toBeInViewport({ratio:1});
+    await close(page).tap();
+    await expect.poll(async()=>(await read(page))!.combat.hopper).not.toEqual(paused.combat.hopper);
+   }
+   if(shape.name==='desktop'){
+    await move({x:12.45,y:11.55});
+    await expect.poll(async()=>(await read(page))?.state.fight,{timeout:4500}).toBeNull();
+    await expect(page.locator('#pump-controls')).toContainText('Cross the bridge');
+    await capture('retreat');
+    await walk('pumpworks-hopper');
+    await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{timeout:11000,intervals:[40]}).toBe('windup');
+    await expect.poll(async()=>(await read(page))?.state.health,{intervals:[30]}).toBe(5);
+    await page.keyboard.press('f');
+    await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[20]}).toBe('heal');
+    const restored=(await read(page))!.state;
+    expect(restored.health).toBe(8);
+    expect(restored.oatcake).toBe('used');
+    await capture('heal');
+    await expect(button('Eat oatcake · +3 health')).toBeDisabled();
+    // Standing still through several lunges is a genuine loss condition.
+    await expect(page.locator('[data-pumpworks=bed]')).toBeVisible({timeout:19000});
+    await ready('lodging');
+    await page.reload();
+    await ready('lodging');
+    await expect(page.locator('#pump-health')).toContainText('Health 0 / 8');
+    await capture('bed');
+    await press('Get up and recover');
+    await expect(page.locator('[data-pumpworks=bed]')).toContainText('Health restored');
+    await close(page).click();
+    await station('lodging-exit');
+    await ready('square');
+    await page.locator('#journal').click();
+    await expect(button('Find the lost satchel')).toBeVisible();
+    await press('Find the lost satchel');
+    await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks',{timeout:45000});
+    await ready('pumpworks');
+    await page.locator('#journal').click();
+    await press('Find the lost satchel');
+    await expect(page.locator('[data-pumpworks=cache]')).toBeVisible({timeout:23000});
+    await press('Recover your field satchel');
+    await expect(page.locator('[data-pumpworks=cache]')).toContainText('Field satchel recovered');
+    await close(page).click();
+    await walk('pumpworks-hopper');
+    await expect.poll(async()=>(await read(page))?.state.fight,{timeout:14000}).not.toBeNull();
+   }else if(shape.name==='phone'){
+    await outmaneuver();
+    await capture('opening');
+    const before=(await read(page))!.combat.enemyHealth!;
+    await press('Strike');
+    await expect.poll(async()=>(await read(page))?.combat.enemyHealth,{intervals:[25]}).toBe(before-4);
+    expect((await read(page))!.combat.impact?.kind).toBe('counter');
+    await capture('counter');
+    await expect(page.getByRole('meter',{name:'Silt hopper health'})).toHaveJSProperty('value',before-4);
+    expect((await read(page))!.combat.hopper.counterUsed).toBe(true);
+    await expect.poll(async()=>(await read(page))?.combat.hopper.strikeCooldown,{intervals:[25]}).toBe(0);
+    await press('Strike');
+    await expect.poll(async()=>(await read(page))?.combat.enemyHealth,{intervals:[25]}).toBe(before-5);
+    await capture('after-dodge');
+    await expect.poll(async()=>{
+     const motion=(await read(page))?.combat.hopper;
+     return motion?.phase==='windup'?motion.pattern:null;
+    },{timeout:7500,intervals:[40]}).toBe('splash');
+    const start=(await read(page))!;
+    const center=start.combat.hopper.aim!;
+    const radius=HOPPER_MOVEMENT.splashRadius+.4;
+    const target=Array.from({length:8},(_,index)=>({
+     x:center.x+Math.cos(index*Math.PI/4)*radius,
+     y:center.y+Math.sin(index*Math.PI/4)*radius,
+    })).filter(p=>p.x>13&&p.x<18.9&&p.y>4.7&&p.y<12.3).sort((a,b)=>
+     Math.hypot(a.x-start.position.x,a.y-start.position.y)-Math.hypot(b.x-start.position.x,b.y-start.position.y)
+    )[0];
+    await capture('splash');
+    await drag(target);
+    await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{timeout:4500,intervals:[35]}).toBe('recover');
+    expect((await read(page))!.state.health).toBe(start.state.health);
+   }
+   await fight();
+   const earned=(await read(page))!.state.weaponPractice;
+   expect(earned?.rod).toBeGreaterThanOrEqual(4);
+   expect(earned?.bow).toBeUndefined();
+   expect(earned?.staff).toBeUndefined();
+   await press('Bag');
+   if(shape.touch)await bagPocket(page,'equipment').tap();else await bagPocket(page,'equipment').click();
+   await inspectBagItem(page,'Sounding rod',shape.touch);
+   const practiceCard=page.locator('[data-pump-bag=rod] .pump-weapon-skill');
+   await expect(practiceCard).toContainText('Rodwork');
+   await practiceCard.scrollIntoViewIfNeeded();
+   await capture('skills');
+   await close(page).click();
+   await page.reload();
+   await ready('pumpworks');
+   expect((await read(page))!.state.weaponPractice).toEqual(earned);
+   await station('pumpworks-report');
+   await press('Take the field seal');
+   await close(page).click();
+   await press('Journal');
+   await expect(page.locator('[data-pump-journal]')).toContainText('Field seal');
+   await capture('seal');
+   expect(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+   if(shape.name==='phone'){
+    expect(await page.evaluate(()=>localStorage.getItem('ih2:river-print:v1'))).toBeNull();
+    await press('Preview field seal');
+    await expect(page.getByLabel('Choose a workshop print')).toHaveValue('pumpworks-seal');
+    const preview=page.locator('.workshop-print-preview');
+    await expect(preview).toHaveAttribute('src','/art/pumpworks/field-seal.svg');
+    await expect.poll(()=>preview.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+    await capture('seal-preview');
+    await press('Display print');
+    await expect(page.getByText('On display · Pumpworks inspection seal')).toBeVisible();
+    await press('See it in the workshop');
+    await expect(page.locator('#location')).toHaveAttribute('data-room','workshop',{timeout:60000});
+    const display=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.workshopPrint);
+    await expect.poll(display).toBe('pumpworks-seal');
+    await capture('workshop-seal');
+    await page.reload();
+    await ready('workshop');
+    await expect.poll(display).toBe('pumpworks-seal');
+    await press('Journal');
+    await press('Preview field seal');
+    await expect(page.getByText('On display · Pumpworks inspection seal')).toBeVisible();
+    await press('Take print down');
+    await expect(page.getByText('No print on display.')).toBeVisible();
+    await expect(page.getByLabel('Choose a workshop print').locator('option[value="pumpworks-seal"]')).toHaveCount(1);
+   }
+   if(shape.name==='desktop'){
+    await close(page).click();
+    await station('pumpworks-bench');
+    await press('Start a rematch');
+    await expect(page.locator('[data-pumpworks=bench]')).toContainText('The hopper is patrolling again');
+    await close(page).click();
+    await page.reload();
+    await ready('pumpworks');
+    expect((await read(page))!.state).toMatchObject({reported:true,cleared:false,rematch:true,oatcake:'used'});
+    await walk('pumpworks-hopper');
+    await expect.poll(async()=>(await read(page))?.state.fight,{timeout:13000}).not.toBeNull();
+    await fight();
+    expect((await read(page))!.state).toMatchObject({reported:true,cleared:true,rematch:false,oatcake:'used'});
+    await press('Journal');
+    await expect(button('Preview field seal')).toBeVisible();
+    await capture('rematch-seal');
+   }
+   expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toEqual(workshop);
+   expect(requests).toEqual([]);
+   expect(errors).toEqual([]);
+  }finally{
+   const video=page.video();
+   await context.close();
+   if(video)await video.saveAs(output+'/pumpworks-phone-playthrough.webm');
+  }
+ });
+}
+
+test('Pausing while a lunge is waiting to save preserves the pending contact',async({page})=>{
+ const feet={x:15,y:9};
+ await page.addInitScript(position=>{
+  if(localStorage.getItem('ih2:pumpworks:v1'))return;
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position}));
+  localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+   version:1,revision:1,health:8,rod:'equipped',oatcake:'packed',satchel:'carried',
+   fight:{health:9},recovering:false,cleared:false,reported:false,rematch:false,
+  }));
+ },feet);
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[20]}).toBe('windup');
+ // Another holder delays the real persistence lock until after focus is lost.
+ await page.evaluate(()=>new Promise<void>(acquired=>{
+  const harness=window as Window&{releaseCombatLock?:()=>void};
+  void navigator.locks.request('ih2:pumpworks:v1',()=>new Promise<void>(released=>{
+   harness.releaseCombatLock=released;
+   acquired();
+  }));
+ }));
+ await expect.poll(async()=>(await read(page))?.combat.hopper.contact,{intervals:[20]}).toBe(true);
+ await page.evaluate(()=>{
+  window.dispatchEvent(new Event('blur'));
+  (window as Window&{releaseCombatLock?:()=>void}).releaseCombatLock!();
+ });
+ await expect.poll(async()=>(await read(page))?.combat.hopper.contact,{timeout:1000,intervals:[20]}).toBe(false);
+ const paused=(await read(page))!;
+ expect(paused.state.health).toBe(8);
+ expect(paused.state.revision).toBe(1);
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await expect.poll(async()=>(await read(page))?.state.health,{timeout:850,intervals:[20]}).toBe(5);
+ expect((await read(page))!.state.revision).toBe(2);
+});
+
+for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:320,height:640,touch:true,name:'phone'}]){
+ test('Field bow and vest · ranged shots, armor and a dyed kerchief · '+shape.name,async({browser})=>{
+  test.setTimeout(65000);
+  mkdirSync(output,{recursive:true});
+  const context=await browser.newContext({viewport:{width:shape.width,height:shape.height},hasTouch:shape.touch});
+  const page=await context.newPage();
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  const activate=async(control:ReturnType<typeof button>)=>shape.touch?control.tap():control.click();
+  const go=async(id:string)=>{
+   await activate(button('Places'));
+   await activate(page.locator('[data-destination="'+id+'"]'));
+   await expect.poll(async()=>(await read(page))?.nearby,{timeout:14000,intervals:[25,40,60]}).toBe(id);
+  };
+  // A locator click waits for two stable animation frames. At low frame
+  // rates that delay can consume the entire 380 ms practice window.
+  const aimAt=async(point:Point)=>{
+   const {x,y}=await page.evaluate(target=>{
+    const local=(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(target.x,target.y);
+    const box=document.querySelector('canvas')!.getBoundingClientRect();
+    const x=box.left+local.x,y=box.top+local.y;
+    if(document.elementFromPoint(x,y)?.tagName!=='CANVAS')throw Error('Walking target is obscured');
+    return {x,y};
+   },point);
+   return ()=>shape.touch?page.touchscreen.tap(x,y):page.mouse.click(x,y);
+  };
+  const shoot=()=>shape.touch?activate(button('Shoot')):page.keyboard.press('Space');
+  const arriveAtBell=async()=>{
+   await go('pumpworks-bell');
+   await expect.poll(async()=>{
+    const current=await read(page);
+    return current?.nearby==='pumpworks-bell'&&!current.walking;
+   }).toBe(true);
+   await expect(button('Shoot')).toBeEnabled();
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceBandWeapon)).toBe('bow');
+  };
+  try{
+   await page.addInitScript(()=>{
+    if(localStorage.getItem('ih2:pilot-position:v1'))return;
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:5.05,y:9.45}}));
+   });
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+   await expect.poll(async()=>(await read(page))?.nearby).toBe('pumpworks-locker');
+   await activate(page.locator('#interact'));
+   await activate(button('Equip rod and take kit'));
+   await activate(button('Borrow padded vest'));
+   await expect(page.locator('[data-pumpworks=locker]')).toContainText('Padded vest equipped.');
+   await activate(button('Try a field bow'));
+   await expect(page.locator('[data-pumpworks=locker]')).toContainText('Field bow equipped.');
+   await activate(button('Open Bag'));
+   const bow=page.locator('[data-pump-bag=bow]'),rod=page.locator('[data-pump-bag=rod]');
+   const vest=page.locator('[data-pump-bag=vest]');
+   await expect(vest).toContainText('Equipped · 1 Armor');
+   await inspectBagItem(page,'Padded vest',shape.touch);
+   await activate(button('Pack padded vest'));
+   await expect(vest).toContainText('Packed');
+   await activate(button('Equip padded vest'));
+   await expect(vest).toContainText('Equipped');
+   await expect(bow).toContainText('Equipped');
+   await expect(rod).toContainText('Packed');
+   for(const item of [bow,rod,vest]){
+    await expect.poll(()=>item.locator('.bag-slot-art img').evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
+   }
+   await page.screenshot({path:output+'/field-bow-'+shape.name+'-bag.png'});
+   await inspectBagItem(page,'Sounding rod',shape.touch);
+   await activate(button('Equip sounding rod'));
+   await expect(bow).toContainText('Packed');
+   await expect(rod).toContainText('Equipped');
+   await inspectBagItem(page,'Field bow',shape.touch);
+   await activate(button('Equip field bow'));
+   await expect(bow).toContainText('Equipped');
+   await expect(rod).toContainText('Packed');
+   await expect(vest).toContainText('Equipped');
+   await inspectBagItem(page,'Trail kerchief',shape.touch);
+   const kerchief=page.locator('[data-field-kerchief]');
+   const kerchiefTile=button('Inspect Trail kerchief');
+   const icon=kerchiefTile.locator('[data-kerchief-icon]');
+   await expect(icon).toHaveAttribute('data-dye','none');
+   const color=kerchief.getByLabel('Kerchief color');
+   await color.selectOption('fern');
+   await expect(kerchief.getByRole('img',{name:'Fern kerchief preview'})).toBeVisible();
+   const packedLook=(await read(page))!.state;
+   expect(packedLook.kerchief).toBe('none');
+   await color.selectOption('indigo');
+   const tie=kerchief.getByLabel('Kerchief tie');
+   await tie.selectOption('wrap');
+   await expect(kerchief.locator('.outfit-preview')).toHaveAttribute('data-tie','wrap');
+   await expect(kerchief.locator('[data-outfit-layer=armor]')).toBeVisible();
+   expect((await read(page))!.state).toEqual(packedLook);
+   await expect(icon).toHaveAttribute('data-dye','none');
+   await activate(button('Save kerchief'));
+   await expect(kerchief).toContainText('Indigo kerchief worn');
+   const slot=page.locator('[data-bag-gear-slot=kerchief]');
+   const packed=page.getByRole('group',{name:'Packed items'});
+   await expect(slot.getByRole('button',{name:'Inspect Trail kerchief',exact:true})).toBeVisible();
+   await expect(icon).toHaveAttribute('data-dye','indigo');
+   await expect(icon).toHaveAttribute('data-tie','wrap');
+   await expect(button('Save kerchief')).toBeDisabled();
+   const wear=kerchief.getByLabel('Wear kerchief');
+   await wear.uncheck();
+   await activate(button('Save kerchief'));
+   await expect(kerchief).toContainText('Indigo · Packed');
+   expect((await read(page))!.state).toMatchObject({kerchief:'none',kerchiefDye:'indigo',kerchiefTie:'wrap',vest:'equipped',bow:'equipped'});
+   await expect(color).toHaveValue('indigo');
+   await expect(tie).toHaveValue('wrap');
+   await wear.check();
+   await activate(button('Save kerchief'));
+   await expect(kerchief).toContainText('Indigo kerchief worn');
+   await activate(button('Pack trail kerchief'));
+   await expect(packed.getByRole('button',{name:'Inspect Trail kerchief',exact:true})).toBeVisible();
+   expect((await read(page))!.state).toMatchObject({kerchief:'none',kerchiefDye:'indigo',kerchiefTie:'wrap'});
+   await activate(button('Wear trail kerchief'));
+   await expect(slot.getByRole('button',{name:'Inspect Trail kerchief',exact:true})).toBeVisible();
+   await kerchief.locator('.outfit-preview').scrollIntoViewIfNeeded();
+   await page.screenshot({path:output+'/field-kerchief-'+shape.name+'-bag.png'});
+   await activate(close(page));
+   await expect(button('Shoot')).toBeInViewport({ratio:1});
+   const layers=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.fieldEquipment);
+   await expect.poll(layers).toEqual({vest:true,kerchief:expect.stringMatching(/:wrap:indigo$/),blade:false});
+   await expect(page.locator('.pump-armor')).toHaveText('Armor 1');
+   await expect(page.locator('.pump-armor')).toBeInViewport({ratio:1});
+
+   await arriveAtBell();
+   const practice=(await read(page))!.state;
+   const interrupt=await aimAt({x:6.6,y:8.15});
+   await shoot();
+   await expect.poll(async()=>(await read(page))?.combat.draw?.practice,{intervals:[15]}).toBe(true);
+   await interrupt();
+   await expect.poll(async()=>(await read(page))?.combat.draw,{intervals:[20]}).toBeNull();
+   expect((await read(page))!.combat.shot).toBeNull();
+   expect((await read(page))!.state).toEqual(practice);
+
+   await arriveAtBell();
+   await shoot();
+   await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[20]}).toBe('bell');
+   await page.screenshot({path:output+'/field-bow-'+shape.name+'-practice.png'});
+   expect((await read(page))!.state).toEqual(practice);
+
+   await go('pumpworks-hopper');
+   // Use the feet and aim from the same frame. A second snapshot and the
+   // default one-second poll interval could consume the entire windup.
+   const windup=await page.waitForFunction(()=>{
+    const pilot=(window as Window&{__pilot?:Pilot}).__pilot!;
+    const hopper=pilot.pumpworksMotion().hopper;
+    if(hopper.phase!=='windup')return false;
+    return {position:pilot.snapshot().position,aim:hopper.aim,origin:hopper.origin};
+   });
+   const approach=await windup.jsonValue();
+   const {aim,origin}=approach;
+   const angle=Math.atan2(aim!.y-origin!.y,aim!.x-origin!.x);
+   // A lane near the wall can rule out a perpendicular step. Pick an open
+   // sidestep that ends outside rod range and can be reached during the tell.
+   const sidesteps=[90,-90,65,-65,115,-115,45,-45,135,-135].map(degrees=>{
+    const rotation=angle+degrees*Math.PI/180;
+    return {x:aim!.x+Math.cos(rotation)*2.18,y:aim!.y+Math.sin(rotation)*2.18};
+   }).filter(p=>p.x>13.1&&p.x<18.8&&p.y>4.65&&p.y<12.25);
+   expect(sidesteps.length).toBeGreaterThan(0);
+   const target=sidesteps.sort((a,b)=>Math.hypot(a.x-approach.position.x,a.y-approach.position.y)
+    -Math.hypot(b.x-approach.position.x,b.y-approach.position.y))[0];
+   await (await aimAt(target))();
+   await expect.poll(async()=>{
+    const live=(await read(page))!;
+    const gap=Math.hypot(live.position.x-live.combat.hopper.feet.x,live.position.y-live.combat.hopper.feet.y);
+    return live.combat.hopper.phase==='recover'&&!live.walking&&gap>HOPPER_MOVEMENT.reach;
+   },{intervals:[20]}).toBe(true);
+   const before=(await read(page))!;
+   await shoot();
+   await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[25]}).toBe('counter');
+   const after=(await read(page))!;
+   expect(after.state.fight?.health).toBe(6);
+   expect(after.state.health).toBe(8);
+   expect(after.state.revision).toBe(before.state.revision+1);
+   await expect(page.locator('dialog')).toBeHidden();
+   await page.screenshot({path:output+'/field-bow-'+shape.name+'-ranged.png'});
+   await expect.poll(async()=>(await read(page))?.state.health,{timeout:7800,intervals:[25]}).toBe(6);
+   await expect(page.locator('#feedback')).toHaveText('Hit by the lunge · lost 2 health.');
+   await page.screenshot({path:output+'/padded-vest-'+shape.name+'-hit.png'});
+   await page.reload();
+   await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+   await expect(button('Shoot')).toBeVisible();
+   expect((await read(page))!.state.bow).toBe('equipped');
+   await expect(page.locator('.pump-armor')).toHaveText('Armor 1');
+   expect((await read(page))!.state.vest).toBe('equipped');
+   expect((await read(page))!.state.kerchief).toBe('indigo');
+   await expect.poll(layers).toEqual({vest:true,kerchief:expect.stringMatching(/:wrap:indigo$/),blade:false});
+  }finally{await context.close();}
+ });
+}
+
+test('A short-screen staff pulse trades damage for room to move',async({browser})=>{
+ test.setTimeout(40000);
+ mkdirSync(output,{recursive:true});
+ const context=await browser.newContext({viewport:{width:844,height:390},hasTouch:true});
+ const page=await context.newPage();
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const go=async(id:string)=>{
+  await button('Places').tap();
+  await page.locator('[data-destination="'+id+'"]').tap();
+  await expect.poll(async()=>(await read(page))?.nearby,{timeout:12000}).toBe(id);
+ };
+ try{
+  await page.addInitScript(()=>{
+   if(localStorage.getItem('ih2:pilot-position:v1'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:5.05,y:9.45}}));
+  });
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await expect.poll(async()=>(await read(page))?.nearby).toBe('pumpworks-locker');
+  await page.locator('#interact').tap();
+  await button('Equip rod and take kit').tap();
+  await button('Try a breeze staff').tap();
+  await expect(page.locator('[data-pumpworks=locker]')).toContainText('Breeze staff equipped.');
+  await close(page).tap();
+  await go('pumpworks-bell');
+  const stored=(await read(page))!.state;
+  expect(stored.rod).toBe('packed');
+  await button('Pulse').tap();
+  await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[15]}).toBe('bell');
+  expect((await read(page))!.state).toEqual(stored);
+  await page.screenshot({path:output+'/breeze-staff-short200-practice.png'});
+  await go('pumpworks-hopper');
+  await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[25]}).toBe('windup');
+  await button('Brace').tap();
+  await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[25]}).toBe('recover');
+  const before=(await read(page))!;
+  // After a lunge the hopper is adjacent. One small step gives the pulse
+  // an unambiguous direction and still leaves time to hit its opening.
+  const step={x:before.position.x-.65,y:before.position.y+.35};
+  const position=await page.evaluate(target=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(target.x,target.y),step);
+  await page.locator('canvas').tap({position});
+  await expect.poll(async()=>(await read(page))!.position.y,{timeout:500,intervals:[20]}).toBeGreaterThan(before.position.y+.16);
+  await expect(button('Pulse')).toBeInViewport({ratio:1});
+  await button('Pulse').tap();
+  await expect.poll(async()=>(await read(page))?.state.fight?.health,{intervals:[20],timeout:700}).toBe(7);
+  const after=(await read(page))!;
+  const moved=Math.hypot(after.combat.hopper.feet.x-before.combat.hopper.feet.x,after.combat.hopper.feet.y-before.combat.hopper.feet.y);
+  expect(moved).toBeGreaterThan(.5);
+  expect(after.state.health).toBe(before.state.health);
+  await expect(page.locator('#feedback')).toHaveText('The pulse pushes the hopper back.');
+  await page.screenshot({path:output+'/breeze-staff-short200-counter.png'});
+ }finally{await context.close();}
+});
+
+
+test('Dry-side forge finishes one independent order and the armor shows outside the field',async({browser})=>{
+ test.setTimeout(90000);
+ mkdirSync(output,{recursive:true});
+ const context=await browser.newContext({viewport:{width:844,height:390},hasTouch:true});
+ const page=await context.newPage();
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const room=(name:string)=>expect(page.locator('#location')).toHaveAttribute('data-room',name,{timeout:15000});
+ const artwork=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.fieldArmorArt);
+ const route=async(id:string)=>{
+  await button('Places').tap();
+  await page.locator('[data-destination="'+id+'"]').tap();
+  await expect.poll(async()=>(await read(page))?.nearby,{timeout:16000}).toBe(id);
+ };
+ try{
+  // Only starting feet, daylight and a synthetic wall clock for the 30-minute
+  // order. Progress, world movement, real input and storage are exercised.
+  await page.addInitScript(()=>{
+   if(!localStorage.getItem('ih2:pilot-position:v1'))localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({
+    version:1,room:'pumpworks',position:{x:4.55,y:9.6},
+   }));
+  });
+  const now=Date.UTC(2026,10,25,18,30);
+  await page.clock.setFixedTime(now);
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  await room('pumpworks');
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const holdings=await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+  await button('Inspect Survey locker').tap();
+  await button('Equip rod and take kit').tap();
+  await button('Borrow padded vest').tap();
+  await close(page).tap();
+  await route('pumpworks-forge');
+  await button('Inspect Dry-side forge').tap();
+  const offer=page.locator('[data-pumpworks=forge]');
+  await expect(offer).toContainText('One supplied blank · 30 minutes');
+  await expect(button('Start riveted vest')).toBeInViewport({ratio:1});
+  await page.screenshot({path:output+'/dry-forge-short200-offer.png'});
+  await button('Start riveted vest').tap();
+  await expect(offer).toContainText('Ready in 30:00');
+  await expect(button('Collect and equip vest')).toHaveCount(0);
+  await page.clock.setFixedTime(now+FORGE_ORDER_MS-1);
+  await expect(offer).toContainText('Ready in 0:01');
+  await expect(button('Collect and equip vest')).toHaveCount(0);
+  await close(page).tap();
+  await route('pumpworks-exit');
+  await button('Return to Willow meadow').tap();
+  await room('square');
+  await page.reload();
+  await room('square');
+  expect((await read(page))!.state.forge?.readyAt).toBe(now+FORGE_ORDER_MS);
+  await page.clock.setFixedTime(now+FORGE_ORDER_MS);
+  await button('Journal').tap();
+  await expect(page.locator('[data-forge-journal]')).toContainText('Ready to collect.');
+  await button('Walk to the forge').tap();
+  await room('pumpworks');
+  await expect(button('Collect and equip vest')).toBeInViewport({ratio:1,timeout:18000});
+  await button('Collect and equip vest').tap();
+  await expect(offer).toContainText('Riveted vest collected and equipped.');
+  await expect(button('Start riveted vest')).toHaveCount(0);
+  await close(page).tap();
+  await expect.poll(artwork).toBe('pumpworks-riveted-vest-poses');
+  await expect(page.locator('.pump-armor')).toHaveText('Armor 1');
+  await button('Bag').tap();
+  await bagPocket(page,'equipment').tap();
+  const padded=page.locator('[data-pump-bag=vest]'),riveted=page.locator('[data-pump-bag=riveted]');
+  await inspectBagItem(page,'Padded vest',true);
+  await page.getByRole('combobox',{name:'Padded vest finish'}).selectOption('blackberry');
+  await expect(padded.locator('img')).toHaveAttribute('src','/art/pumpworks/padded-vest-blackberry.svg');
+  expect((await read(page))!.state.armorFinishes).toBeUndefined();
+  await button('Save padded vest finish').tap();
+  await expect(padded).toContainText('Armor finish saved.');
+  await expect.poll(artwork).toBe('pumpworks-riveted-vest-poses');
+  await inspectBagItem(page,'Riveted vest',true);
+  await page.getByRole('combobox',{name:'Riveted vest finish'}).selectOption('dusk');
+  await button('Save riveted vest finish').tap();
+  await expect(riveted).toContainText('Armor finish saved.');
+  await expect.poll(artwork).toBe('pumpworks-riveted-vest-dusk-poses');
+  const armorFrame=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.fieldArmorFrame);
+  await expect.poll(armorFrame).toMatchObject({width:64});
+  expect(String((await armorFrame())?.name)).toMatch(/^[0-3]$/);
+  await inspectBagItem(page,'Trail kerchief',true);
+  await page.getByLabel('Kerchief color').selectOption('fern');
+  await page.getByLabel('Kerchief tie').selectOption('wrap');
+  await button('Save kerchief').tap();
+  const outfit=page.locator('[data-field-kerchief] .outfit-preview');
+  await expect(outfit.locator('[data-outfit-layer=armor]')).toHaveAttribute('href','/art/pumpworks/riveted-vest-dusk-poses.svg');
+  await expect(outfit).toHaveAttribute('data-tie','wrap');
+  await outfit.scrollIntoViewIfNeeded();
+  await page.screenshot({path:output+'/vest-finish-outfit-short200.png'});
+  await inspectBagItem(page,'Padded vest',true);
+  await button('Equip padded vest').tap();
+  await expect.poll(artwork).toBe('pumpworks-padded-vest-blackberry-poses');
+  await inspectBagItem(page,'Riveted vest',true);
+  await button('Equip riveted vest').tap();
+  await expect.poll(artwork).toBe('pumpworks-riveted-vest-dusk-poses');
+  await close(page).tap();
+  await expect(page.locator('.pump-armor')).toHaveText('Armor 1');
+  await route('pumpworks-exit');
+  await button('Return to Willow meadow').tap();
+  await room('square');
+  await expect.poll(artwork).toBe('pumpworks-riveted-vest-dusk-poses');
+  await page.reload();
+  await room('square');
+  await expect.poll(artwork).toBe('pumpworks-riveted-vest-dusk-poses');
+  const state=(await read(page))!.state;
+  expect(state).toMatchObject({vest:'packed',forge:{phase:'equipped',startedAt:now,readyAt:now+FORGE_ORDER_MS},armorFinishes:{padded:'blackberry',riveted:'dusk'},kerchief:'fern',kerchiefTie:'wrap'});
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(holdings);
+ }finally{await context.close();}
+});
+
+test('Forge readiness lights Journal and updates its open entry without moving or settling inventory',async({page})=>{
+ const now=Date.UTC(2026,10,25,18,30),readyAt=now+1750;
+ await page.clock.setFixedTime(now);
+ await page.addInitScript(({startedAt,readyAt})=>{
+  if(localStorage.getItem('ih2:pumpworks:v1'))return;
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:6.3,y:5.85}}));
+  localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+   version:1,revision:2,health:8,rod:'equipped',oatcake:'packed',satchel:'carried',
+   fight:null,recovering:false,cleared:false,reported:false,forge:{phase:'working',startedAt,readyAt},
+  }));
+ },{startedAt:readyAt-FORGE_ORDER_MS,readyAt});
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const mark=page.locator('#journal-ready-mark');
+ const journal=page.locator('[data-forge-journal]');
+ const storage=()=>page.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
+ const before=await storage();
+ await expect(mark).toBeHidden();
+ await button('Journal').click();
+ const status=journal.getByRole('status');
+ const localDeadline=await page.evaluate(at=>new Intl.DateTimeFormat(undefined,{
+  month:'short',day:'numeric',hour:'numeric',minute:'2-digit',
+ }).format(at),readyAt);
+ await expect(status).toHaveText('Ready '+localDeadline+'.');
+ await expect(status.locator('time')).toHaveAttribute('datetime',new Date(readyAt).toISOString());
+ await page.clock.setFixedTime(readyAt-1);
+ await expect(status).toHaveText('Ready '+localDeadline+'.');
+ await expect(mark).toBeHidden();
+ await page.clock.setFixedTime(readyAt);
+ await expect(journal.getByRole('status')).toHaveText('Ready to collect.');
+ await expect(mark).toBeVisible();
+ expect(await storage()).toBe(before);
+ await button('Walk to the forge').click();
+ await button('Collect and equip vest').click();
+ await expect(mark).toBeHidden();
+ await close(page).click();
+ await button('Journal').click();
+ await expect(journal).toHaveCount(0);
+});
+
+test('Condition marks distinguish a worn vest and clear after an actual loan exchange',async({browser},info)=>{
+ const phone=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const worn=await phone.newPage(),broken=await desktop.newPage();
+ const game=process.env.IH2_WEAR_TEST_GAME_URL??'http://127.0.0.1:4208';
+ const errors:string[]=[];
+ const action=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+ const mark=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.fieldArmorWearArt);
+ async function join(page:Page,resident:string){
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await action(page,resident).click();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+ }
+ try{
+  await join(worn,'Thread');
+  await expect.poll(()=>mark(worn)).toMatch(/^Worn:/);
+  await expect(worn.locator('#pump-controls .pump-condition')).toContainText('Worn');
+  await worn.screenshot({path:info.outputPath('phone-worn-vest.png')});
+  await action(worn,'Bag').tap();
+  await bagPocket(worn,'equipment').tap();
+  await expect(worn.locator('[data-pump-bag=vest]')).toContainText('Cushions one more hit.');
+  await inspectBagItem(worn,'Padded vest',true);
+  const doll=worn.getByRole('img',{name:'Your equipped outfit'});
+  await expect(doll.locator('[data-outfit-layer=armor]')).toBeVisible();
+  await action(worn,'Pack padded vest').tap();
+  await expect(doll.locator('[data-outfit-layer=armor]')).toBeHidden();
+  await expect(worn.locator('[data-pump-bag=vest]')).toContainText('Packed');
+  await close(worn).tap();
+  await expect.poll(()=>mark(worn)).toBeNull();
+
+  await join(broken,'Snap');
+  await expect.poll(()=>mark(broken)).toMatch(/^Broken:/);
+  await expect(broken.locator('#pump-controls .pump-condition')).toHaveText('Vest broken');
+  await broken.screenshot({path:info.outputPath('desktop-broken-vest.png')});
+  await action(broken,'Bag').click();
+  await bagPocket(broken,'equipment').click();
+  await inspectBagItem(broken,'Padded vest');
+  const exchangeRoute=action(broken,'Open survey locker');
+  await expect(exchangeRoute).toBeInViewport();
+  await expect(broken.locator('[data-pump-bag=vest]')).toContainText('Free exchange');
+  await exchangeRoute.press('Enter');
+  await expect(broken.locator('#pump-controls .pump-condition')).toHaveText('Vest broken');
+  await action(broken,'Exchange broken loan vest').click();
+  await expect(broken.getByRole('dialog')).toContainText('Loan vest exchanged.');
+  await close(broken).click();
+  await expect.poll(()=>mark(broken)).toBeNull();
+  await expect(broken.locator('#pump-controls .pump-condition')).toHaveText('Vest 24/24');
+  await broken.screenshot({path:info.outputPath('desktop-restored-vest.png')});
+  expect(errors).toEqual([]);
+ }finally{
+  await phone.close();
+  await desktop.close();
+ }
+});
+
+test('A worn riveted vest leads from the Bag to an explicit forge repair',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const page=await context.newPage();
+ const game=process.env.IH2_WEAR_TEST_GAME_URL??'http://127.0.0.1:4208';
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const repairs:string[]=[];
+ page.on('request',request=>{
+  if(request.method()==='POST'&&request.url().endsWith('/api/town/field')&&request.postData()?.includes('repair-riveted'))
+   repairs.push(request.postDataJSON().id);
+ });
+ try{
+  await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await button('Mend').tap();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+  await expect(page.locator('#pump-controls .pump-condition')).toHaveText('Vest 20/100 · Worn');
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await button('Bag').tap();
+  await bagPocket(page,'equipment').tap();
+  await inspectBagItem(page,'Riveted vest',true);
+  const route=button('Walk to the Dry-side forge');
+  const crafted=page.locator('[data-pump-bag=riveted] [data-quality=uncommon]');
+  await expect(crafted).toContainText('Uncommon');
+  await expect(crafted).toContainText('Crafted at the Dry-side forge');
+  await expect(page.locator('[data-pump-bag=riveted]')).toContainText('Forge repair gives 80/80 for 1 Scrap.');
+  await route.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('phone-gear-service.png')});
+  await route.tap();
+  const repair=button('Repair to 80/80 · 1 Scrap');
+  await expect(repair).toBeVisible({timeout:15000});
+  expect(repairs).toEqual([]);
+  await expect(page.locator('#pump-controls .pump-condition')).toHaveText('Vest 20/100 · Worn');
+  await repair.tap();
+  await expect(page.getByRole('dialog')).toContainText('Vest repaired to 80/80.');
+  expect(repairs).toHaveLength(1);
+  await close(page).tap();
+  await expect(page.locator('#pump-controls .pump-condition')).toHaveText('Vest 80/80');
+  await page.reload();
+  await expect(page.locator('#pump-controls .pump-condition')).toHaveText('Vest 80/80');
+ } finally {await context.close();}
+});
+
+test('The Equipment Bag compares learned counter, reach and Dexterity on a phone',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const page=await context.newPage();
+ const game=process.env.IH2_WEAPON_STATS_TEST_GAME_URL??'http://127.0.0.1:4208';
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ const action=(name:string)=>page.getByRole('button',{name,exact:true});
+ const first=page.locator('[data-pump-bag=rod]');
+ const blade=page.locator('[data-pump-bag=blade]');
+ const values=(card:typeof first)=>card.locator('.weapon-facts dd strong');
+ try{
+  await page.goto(game+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await action('Tilly').tap();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+  await expect.poll(async()=>(await read(page))?.state?.training?.dexterity).toBe(2);
+  await action('Bag').tap();
+  await bagPocket(page,'equipment').tap();
+  const sheet=page.locator('.bag-paper-stats');
+  const stats=sheet.locator('dl');
+  const outfit=page.getByRole('img',{name:'Your equipped outfit'});
+  await expect(outfit).toBeVisible();
+  await expect(outfit.locator('[data-outfit-layer=weapon]')).toHaveAttribute('href','/art/pumpworks/sounding-rod.svg');
+  await sheet.locator('summary').tap();
+  await expect(stats.locator('dt')).toHaveText(['Health','Armor','Base damage','Strength','Dexterity','Intelligence']);
+  await expect(stats.locator('dd')).toHaveText(['8/8','0','1','0','2','0']);
+  await sheet.locator('summary').scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('phone-character-sheet.png')});
+  await sheet.locator('summary').tap();
+  await inspectBagItem(page,'Sounding rod',true);
+  await expect(first.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
+  await expect(values(first)).toHaveText(['1','5','1.95 tiles','0.41 s']);
+  await expect(values(page.locator('[data-pump-bag=bow]'))).toHaveText(['1','4','3.6 tiles','0.74 s']);
+  const staff=page.locator('[data-pump-bag=staff]');
+  await expect(staff.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery','Ward']);
+  await expect(values(staff)).toHaveText(['1','2','2.65 tiles','0.7 s','1 Mana · 2.2 s · blocks up to 1 damage from the next hit']);
+  await expect(values(blade)).toHaveText(['2','3','1.35 tiles','0.36 s']);
+  await first.locator('.weapon-facts').scrollIntoViewIfNeeded();
+  await expect(first.locator('.weapon-facts')).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('phone-weapon-stats.png')});
+
+  await page.setViewportSize({width:1440,height:900});
+  await inspectBagItem(page,'Clearing blade',true);
+  await blade.locator('.weapon-facts').scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('desktop-weapon-stats.png')});
+  await page.setViewportSize({width:844,height:390});
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const equip=action('Equip clearing blade');
+  await equip.scrollIntoViewIfNeeded();
+  await expect(equip).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('short-weapon-equip.png')});
+  await equip.press('Enter');
+  await expect(action('Pack clearing blade')).toBeVisible();
+  await expect(outfit.locator('[data-outfit-layer=weapon]')).toHaveAttribute('href','/art/pumpworks/clearing-blade.svg');
+  await expect(stats.locator('dd')).toHaveText(['8/8','0','2','0','2','0']);
+  await expect(values(blade)).toHaveText(['2','3','1.35 tiles','0.36 s']);
+  await inspectBagItem(page,'Sounding rod',true);
+  await expect(action('Equip sounding rod')).toBeVisible();
+  const training=action('Open field training');
+  await training.scrollIntoViewIfNeeded();
+  await training.press('Enter');
+  await expect(page.getByRole('heading',{name:'Training',exact:true})).toBeFocused();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+ }finally{await context.close();}
+});

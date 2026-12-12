@@ -93,8 +93,18 @@ test('mixed-produce requests after cafe retain both debits, their independent de
  const refused=d.state;assert.equal(d.garden({action:'submit-request'},false).state,refused);assert.equal(d.state.owned.teapot,1);
  assert.equal(d.serve().teapotAwarded,false);assert.equal(d.state.garden.consumed.cafe.radish,4);assert.equal(d.state.garden.produce.radish,7);assert.equal(d.state.garden.requests,1);assert.equal(d.state.garden.nextRequestAt,d.now+D);assert.equal(d.state.cafe.nextServeAt,d.now+4*H);assert.equal(d.state.owned.teapot,1);
 });
-test('shared executable rule bodies still match the recorded pre-refactor functions',async()=>{
- const {transformWithOxc}=await import('vite');const proof=JSON.parse(readFileSync('docs/evidence/IH2-107/rule-body-proof.json','utf8'));
+test('archived workshop rules and nine unchanged shared bodies match the recorded executable proof',async()=>{
+ const {transformWithOxc}=await import('vite');
+ const proof=JSON.parse(readFileSync('docs/evidence/IH2-107/rule-body-proof.json','utf8'));
+ const sourceManifest=JSON.parse(readFileSync('docs/evidence/IH2-107/validator-refactor.json','utf8'));
  assert.equal(proof.functions.length,10);
- for(const f of proof.functions){const source=readFileSync(f.path,'utf8'),start=source.indexOf('function '+f.name+'('),end=source.indexOf('\n}',start);assert.ok(start>=0&&end>start);const executable=(await transformWithOxc(source.slice(start,end+2),'rules.ts')).code;assert.equal(executable,f.executable,f.name);}
+ for(const f of proof.functions){
+  // The broadened recipe reducer is covered by the golden histories and bench regression.
+  // Its original body remains independently verifiable against the immutable archive.
+  const path=f.name==='applyWorkshop'?sourceManifest.historical[f.path].snapshot:f.path;
+  const source=readFileSync(path,'utf8'),start=source.indexOf('function '+f.name+'('),end=source.indexOf('\n}',start);
+  assert.ok(start>=0&&end>start);
+  const executable=(await transformWithOxc(source.slice(start,end+2),'rules.ts')).code;
+  assert.equal(executable,f.executable,f.name);
+ }
 });

@@ -1,14 +1,32 @@
-import { NATURALIST_KEEPSAKE } from './home-keepsake.ts';
-import { TILE, worlds, canStand, clearSegment, routeTo, type Room, type Point, type Stop,type World } from './world.ts';
-import { LODGING_BEDSIDE, LODGING_FRONT, LODGING_ROOM, squareWithLodging } from './lodging.ts';
+import {LOWER_RECOVERY_STOP} from './lower-recovery.ts';
+import {BRIAR_HOLLOW,HOLLOW_START} from './briar-hollow-room.ts';
+import {DEPTHS_HATCH, START, LOWER_START, isLowerRoom} from './lower-pumpworks-room.ts';
+import {MOSSBANK_VALLEY_ROAD,VALLEY_ENTRY} from './hidden-valley-room.ts';
+import {SEWING_TABLE} from './tailoring.ts';
+import {MOSSBANK_ENTRY,MOSSBANK_STOPS} from './mossbank-room.ts';
+import {PUMPWORKS_ENTRY} from './pumpworks-room.ts';
+import {WINDOWSILL_STOP} from './home-windowsill.ts';
+import {HOME_GUESTBOOK_STOP} from './home-guestbook.ts';
+import {GLASSHOUSE_ENTRY} from './glasshouse-room.ts';
+import { HOME_KEEPSAKES, HOME_DISPLAY_FRAMES, HOME_DISPLAY_STOP_IDS, NATURALIST_KEEPSAKE, NOTICE_HANGING, type HomeKeepsake } from './home-keepsake.ts';
+import { WORKSHOP_PRINT_STOP } from './workshop-print.ts';
+import { SHARED_FIRST_AID_STOPS,TILE,practiceRoom,worlds, canStand, clearSegment, routeTo, type Room, type Point, type Stop,type World } from './world.ts';
+import { LODGING_BEDSIDE, LODGING_FRONT, squareWithLodging } from './lodging.ts';
 
 export type SavedPosition = { version: 1; room: Room; position: Point };
-const spawn: Record<Room, Point> = { lodging:LODGING_BEDSIDE, neighborhood:{x:31.5,y:2.5}, square: { x: 24, y: 25 }, workshop: { x: 9, y: 11 }, home: {x:9,y:11}, 'home-expanded': {x:9,y:11},trail:{x:9,y:22},garden:{x:9,y:14} };
+const spawn: Record<Room, Point> = {[BRIAR_HOLLOW]:HOLLOW_START,'pumpworks-depths':START,'pumpworks-sluice':LOWER_START, 'hidden-valley':VALLEY_ENTRY, mossbank:MOSSBANK_ENTRY, pumpworks:PUMPWORKS_ENTRY, glasshouse:GLASSHOUSE_ENTRY, lodging:LODGING_BEDSIDE, neighborhood:{x:31.5,y:2.5}, square: { x: 24, y: 25 }, workshop: { x: 9, y: 11 }, home: {x:9,y:11}, 'home-expanded': {x:9,y:11},trail:{x:9,y:22},garden:{x:9,y:14} };
 const frame=NATURALIST_KEEPSAKE.frame;
 const keepsakeStop:Stop={
  id:'home-keepsake',name:NATURALIST_KEEPSAKE.name,text:NATURALIST_KEEPSAKE.story,
  point:{x:frame.x/TILE-.5,y:(frame.y+42)/TILE-.5},
  doorArea:[(frame.x-frame.width/2)/TILE,(frame.y-frame.height/2)/TILE,frame.width/TILE,(frame.height+13)/TILE],
+};
+const workroomFrame=HOME_DISPLAY_FRAMES.workroom;
+const workroomDisplayStop:Stop={
+ id:HOME_DISPLAY_STOP_IDS.workroom,name:NATURALIST_KEEPSAKE.name,text:NATURALIST_KEEPSAKE.story,
+ point:{x:workroomFrame.x/TILE-.5,y:(workroomFrame.y+42)/TILE-.5},
+ doorArea:[(workroomFrame.x-workroomFrame.width/2)/TILE,(workroomFrame.y-workroomFrame.height/2)/TILE,
+  workroomFrame.width/TILE,(workroomFrame.height+13)/TILE],
 };
 export const WALK_SPEED = 5; // World tiles per second; the actor is never snapped to them.
 export class Session {
@@ -20,33 +38,78 @@ export class Session {
   private moving = false;
   private pendingStop: string | null = null;
   private squareStops: readonly Stop[] = worlds.square.stops;
+  private readonly workshopBaseStops:readonly Stop[];
+  private workshopStops:readonly Stop[];
   private readonly squareLayout?: World;
   readonly recoveredLodgingFootprint: boolean = false;
   private extraSquareStops?:readonly Stop[];
+  private mossbankValleyStops:readonly Stop[]|undefined;
+  sharedPumpworks=false;
+  private readonly sharedFieldStops = [...worlds.pumpworks.stops,DEPTHS_HATCH];
+  private permitsPracticeRoom(room:Room){
+    if(room==='hidden-valley')return this.hasLodging||!!this.mossbankValleyStops;
+    return isLowerRoom(room) ? this.sharedPumpworks : this.hasLodging || (room==='pumpworks'||room==='lodging')&&this.sharedPumpworks;
+  }
   get hasLodging(): boolean { return !!this.squareLayout; }
   private roomGeometry(room: Room = this.room): World | undefined {
     if (room==='square') return this.squareLayout;
-    if (room==='lodging'&&this.hasLodging) return LODGING_ROOM;
+    if (practiceRoom(room)&&this.permitsPracticeRoom(room)) return worlds[room];
     if (room==='neighborhood') return this.geometry;
   }
   private homeStops={home:worlds.home.stops,'home-expanded':worlds['home-expanded'].stops};
-  private keepsakeShown=false;
+  private keepsakeShown:HomeKeepsake|null=null;
+  private workroomKeepsakeShown:HomeKeepsake|null=null;
   private roomNote:Stop|null=null;
-  setHomeStops(keepsake:boolean,note:Stop|null){
-    if(keepsake===this.keepsakeShown&&note===this.roomNote)return;
+  private windowsillShown=false;
+  private guestbookShown=false;
+  setHomeStops(keepsake:HomeKeepsake|null,note:Stop|null,windowsill=false,workroomKeepsake:HomeKeepsake|null=null,guestbook=false){
+    if(keepsake===this.keepsakeShown&&workroomKeepsake===this.workroomKeepsakeShown&&note===this.roomNote&&windowsill===this.windowsillShown&&guestbook===this.guestbookShown)return;
     this.keepsakeShown=keepsake;
+    this.workroomKeepsakeShown=workroomKeepsake;
     this.roomNote=note;
-    const common=keepsake?[keepsakeStop]:[];
+    this.windowsillShown=windowsill;
+    this.guestbookShown=guestbook;
+    const point=keepsake==='notice-hanging'?
+      {x:(frame.x+NOTICE_HANGING.approach.xOffset)/TILE-.5,y:(frame.y+NOTICE_HANGING.approach.yOffset)/TILE-.5}:
+      keepsakeStop.point;
+    const common=[...(keepsake?[{...keepsakeStop,point,name:HOME_KEEPSAKES[keepsake].name,text:HOME_KEEPSAKES[keepsake].story}]:[]),...(windowsill?[WINDOWSILL_STOP]:[]),...(guestbook?[HOME_GUESTBOOK_STOP]:[])];
+    const second=workroomKeepsake
+      ?[{...workroomDisplayStop,name:HOME_KEEPSAKES[workroomKeepsake].name,text:HOME_KEEPSAKES[workroomKeepsake].story}]:[];
     this.homeStops={
       home:[...worlds.home.stops,...common],
-      'home-expanded':[...worlds['home-expanded'].stops,...common,...(note?[note]:[])],
+      'home-expanded':[...worlds['home-expanded'].stops,...common,...second,...(note?[note]:[])],
     };
     if(this.pendingStop&&!this.stops.some(stop=>stop.id===this.pendingStop))this.stop();
   }
+  private lowerRecovery:Stop|null=null;
+  setLowerRecovery(stop:Stop|null){
+    const previous=this.lowerRecovery;
+    if(previous?.name===stop?.name&&previous?.point.x===stop?.point.x&&previous?.point.y===stop?.point.y)return false;
+    this.lowerRecovery=stop;
+    if(this.pendingStop===LOWER_RECOVERY_STOP)this.stop();
+    return true;
+  }
   get stops(): readonly Stop[] {
     if(this.room==='square')return this.squareStops;
+    if(this.room==='workshop')return this.workshopStops;
+    if(this.room==='mossbank')return this.mossbankValleyStops??(this.hasLodging?MOSSBANK_STOPS:worlds.mossbank.stops);
     if(this.room==='home'||this.room==='home-expanded')return this.homeStops[this.room];
-    return worlds[this.room].stops;
+    if(this.room==='lodging'&&!this.hasLodging&&this.sharedPumpworks)return SHARED_FIRST_AID_STOPS;
+    if(this.room==='pumpworks'&&this.sharedPumpworks)return this.sharedFieldStops;
+    const stops=worlds[this.room].stops;
+    return this.lowerRecovery&&isLowerRoom(this.room)?[...stops,this.lowerRecovery]:stops;
+  }
+  setWorkshopPrint(shown:boolean){
+    const available=this.workshopStops!==this.workshopBaseStops;
+    if(shown===available)return;
+    this.workshopStops=shown?[...this.workshopBaseStops,WORKSHOP_PRINT_STOP]:this.workshopBaseStops;
+    if(!shown&&this.pendingStop===WORKSHOP_PRINT_STOP.id)this.stop();
+  }
+  setHiddenValleyRoad(open:boolean){
+    if(open===!!this.mossbankValleyStops)return;
+    const stops=this.hasLodging?MOSSBANK_STOPS:worlds.mossbank.stops;
+    this.mossbankValleyStops=open?[...stops,MOSSBANK_VALLEY_ROAD]:undefined;
+    if(!open&&this.pendingStop===MOSSBANK_VALLEY_ROAD.id)this.stop();
   }
   setSquareStops(extra?:readonly Stop[]){
     if(this.extraSquareStops===extra)return;
@@ -55,6 +118,8 @@ export class Session {
     this.squareStops=extra?.length?[...base,...extra]:base;
   }
   constructor(saved?: unknown, extraSquareStops?: readonly Stop[], localLodging = false) {
+    this.workshopBaseStops=localLodging?worlds.workshop.stops.filter(stop=>stop.id!==SEWING_TABLE.id):worlds.workshop.stops;
+    this.workshopStops=this.workshopBaseStops;
     if(localLodging){
       this.squareLayout=squareWithLodging(worlds.square);
       this.squareStops=this.squareLayout.stops;
@@ -63,7 +128,7 @@ export class Session {
     if (!saved || typeof saved !== 'object') return;
     const s = saved as Partial<SavedPosition>;
     if (s.version !== 1 || !s.position) return;
-    if (s.room === 'square' || s.room === 'workshop' || s.room === 'garden' || (localLodging && s.room === 'lodging')) {
+    if (s.room === 'square' || s.room === 'workshop' || s.room === 'garden' || (localLodging && s.room && (practiceRoom(s.room)||s.room==='mossbank'))) {
       if (canStand(s.room, s.position, this.roomGeometry(s.room))) {
         this.room = s.room; this.position = { ...s.position };
       } else if (localLodging && s.room === 'square' && canStand(s.room, s.position)) {
@@ -79,6 +144,14 @@ export class Session {
     this.stop(); this.path = routeTo(this.room, this.position, to,this.roomGeometry());
     return this.path.length > 0;
   }
+  walkPath(path: readonly Point[]): boolean {
+    if (this.locked || !path.length) return false;
+    const geometry = this.roomGeometry();
+    if (!path.every((point, index) => clearSegment(this.room, path[index - 1] ?? this.position, point, geometry))) return false;
+    this.stop();
+    this.path = path.map(point => ({ ...point }));
+    return true;
+  }
   point(to: Point): boolean {
     if (this.locked) return false;
     const target = this.stops.find(stop => {
@@ -93,7 +166,7 @@ export class Session {
     if(!target||this.locked)return false;
     const accepted=this.walk(target.point);if(accepted)this.pendingStop=target.id;return accepted;
   }
-  private canInspect(stop:Stop):boolean {
+  canInspect(stop:Stop):boolean {
     if (Math.hypot(this.position.x-stop.point.x,this.position.y-stop.point.y)>1.25) return false;
     const needsClearSight=this.extraSquareStops?.includes(stop)||stop.id==='lodging-door';
     return !needsClearSight||clearSegment(this.room,this.position,stop.point,this.roomGeometry());
@@ -141,7 +214,7 @@ export class Session {
   }
   nearby(): Stop | undefined { return this.stops.find(stop=>this.canInspect(stop)); }
   enter(room: Room, arrival: Point = spawn[room]): void {
-    if (room==='lodging' && !this.hasLodging) throw new Error('The boarding house belongs to browser practice.');
+    if (practiceRoom(room) && !this.permitsPracticeRoom(room)) throw new Error('This room belongs to browser practice.');
     if (!canStand(room, arrival,this.roomGeometry(room))) throw new Error('Transition arrival must be collision-safe.');
     this.stop(); this.room = room; this.position = { ...arrival };
   }

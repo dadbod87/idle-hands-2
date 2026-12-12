@@ -15,7 +15,15 @@
 #town-sky{display:block;font:0.6875rem/1.35 'Courier New',monospace;max-width:30ch;margin-top:3px;color:#43533f} @media(max-width:650px){#town-sky{font-size:.625rem;max-width:28ch;line-height:1.25}} @media(max-height:480px){#town-sky{font-size:.5625rem;max-width:28ch}}
 
 /* Enlarge text without covering the door: optional location/sky details remain in the guide. */
-@media(max-width:650px){.shell.large-text .location-tag{display:none}}
+@media(max-width:650px){
+ .shell.large-text .location-tag{display:none}
+ .shell.large-text #location:is([data-room=home],[data-room=home-expanded]){
+  display:block;top:4px;left:8px;max-width:min(48%,calc(100% - 110px));
+  padding:3px 6px;font-size:.64rem;line-height:1.15;transform:none;overflow-wrap:anywhere;
+ }
+ .shell.large-text #location:is([data-room=home],[data-room=home-expanded]) > :is(span,small){display:none}
+}
+@media(max-height:480px) and (min-width:651px){.shell.large-text .location-tag #town-sky{display:none}}
 #guide-sky{padding:.65rem;background:#e3e8d6;border:1px solid #7b8060;color:#343c36}
 
 /* Keep changing field notes from resizing the playfield. Longer notes scroll. */
@@ -58,6 +66,15 @@
  margin: 0;
 }
 
+.places-favorites { margin: .7rem 0; }
+.places-favorites [aria-label^="Remove"] { min-width: 44px; min-height: 44px; }
+.places-favorites > div > div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .4rem; margin-block: .35rem; }
+.places-favorites .destination { width: 100%; min-height: 44px; margin: 0; text-align: left; }
+.places-favorite-editor label { display: grid; gap: .25rem; margin-bottom: .5rem; }
+.places-favorite-editor select { width: 100%; min-height: 44px; font: inherit; }
+.places-favorite-editor > button { min-height: 44px; }
+.places-favorite-editor [role="status"]:empty { display: none; }
+
 .places-map figure { margin: 0 0 .65rem; }
 .town-map-sketch {
  position: relative;
@@ -92,6 +109,10 @@
  font-weight: bold;
  line-height: 1.2;
  white-space: nowrap;
+}
+.town-map-landmark[data-preview-landmark] { cursor:pointer; }
+@media (hover:hover) {
+ .town-map-landmark[data-preview-landmark]:hover { border-color:#35483e; background:#ffedaa; }
 }
 .town-map-landmark[data-landmark='commons-green'] { transform: translate(-58%, .65rem); }
 .town-map-landmark.map-destination {
@@ -182,6 +203,8 @@
 }
 .town-map-route select {
  width: 100%;
+ /* Keep WebKit's native option painting inside the measured control at enlarged text. */
+ overflow: clip;
  min-height: 46px;
  padding: .3rem;
  border: 2px solid var(--line);
@@ -231,3 +254,33 @@
 }
 #wake-resident { position: absolute; bottom: 14px; right: 14px; min-width: 118px; }
 .first-morning-resting .location-tag #town-sky { display: none; }
+
+/* Small indoor rooms keep just their title on very short enlarged screens. */
+@media (max-height: 480px) and (min-width: 651px) {
+ .shell.large-text #location[data-room='glasshouse'] > :is(span, small) { display: none; }
+ .shell.large-text #location[data-room='glasshouse'] { max-width: calc(100% - 80px); }
+}
+
+#world > [data-room-frame] { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+
+#panel:has(.nearby-chat,.sewing-hanging) { overflow:hidden; }
+#panel:has(.nearby-chat,.sewing-hanging)>form {
+ display:flex;flex-direction:column;max-block-size:calc(100dvh - 32px);
+}
+#panel:has(.nearby-chat,.sewing-hanging) .dialog-head { position:static;flex:none; }
+#panel:has(.nearby-chat,.sewing-hanging) #panel-body {
+ min-block-size:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:12px;
+}
+
+.visually-hidden { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* The sky moves this painted pool with the lamp's world coordinates. */
+.furniture-light {
+ position:absolute;
+ width:144px;
+ height:131px;
+ margin:-57px 0 0 -72px;
+ background:
+  radial-gradient(ellipse 63px 51px at 50% 43%, rgba(255,218,141,.46), rgba(247,186,100,.15) 58%, transparent 100%),
+  radial-gradient(ellipse 67px 29px at 50% 79%, rgba(255,211,131,.24), transparent 100%);
+}

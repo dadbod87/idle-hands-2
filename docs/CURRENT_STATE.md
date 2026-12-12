@@ -1,3 +1,7 @@
+## December 11 · neighborhood consolidation
+
+PRs #108 and #109 passed on main in order through b3a35780. The integrated December source, fresh-start fixes, traveler, Gear, combat feedback and local solo launcher are together on review/december-neighborhood. Check [IH2-243](idle-hands-2/handoffs/2026-12-11-neighborhood.md) and the [December plan](idle-hands-2/DECEMBER_PLAYABILITY.md) before resuming. Use GitHub for final acceptance of this candidate. Earlier queue and checkout instructions below are historical.
+
 # November 23 — Bag equipment accepted
 
 PR #107 merged as `168e85720d680dd125d6204e84a12e455bf14878`. Its exact main checks passed 593 domain/database tests and 254 browser cases. [Verification](evidence/IH2-191/EXACT_CI.json).

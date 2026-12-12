@@ -1,3 +1,424 @@
+## December 11 · neighborhood consolidation
+
+PRs #108 and #109 passed on main in order through b3a35780. The integrated December source, fresh-start fixes, traveler, Gear, combat feedback and local solo launcher are together on review/december-neighborhood. Check [IH2-243](handoffs/2026-12-11-neighborhood.md) and the [December plan](DECEMBER_PLAYABILITY.md) before resuming. Use GitHub for final acceptance of this candidate. Earlier queue and checkout instructions below are historical.
+
+## December 11 · continuation closeout
+
+Start with the [December 11 repository closeout](handoffs/2026-12-11-continue-idle-hands-2.md). It records the verified GitHub queue, the exact playable checkpoint, the remaining browser checks, and what to build after acceptance.
+
+## December 4 closeout · next acceptance candidate
+
+Use `review/dec04-next-acceptance` for the [next acceptance handoff](handoffs/2026-12-04-next-acceptance.md). It combines the afternoon review with the complete first-planter hint, distinct addresses for matching saved names, and the ordered test's real walk back from earlier residents' saved doorsteps. The earlier exact review stays available.
+
+## December 4 late session · bench, homes and field recovery
+
+Use [the latest local playability handoff](handoffs/2026-12-04-late-playability.md) on `review/dec04-late-playability`. The [Journal bench return handoff](handoffs/2026-12-04-journal-bench-return.md) describes a confirmed job’s direct walk. Keep the afternoon and complete-browser checkpoints available. The evidence branch records the exact source and test scope for each checkpoint.
+
+## December 4 afternoon · returning to work and to neighbors
+
+Use [the afternoon playability handoff](handoffs/2026-12-04-afternoon-playability.md) on `review/dec04-afternoon-playability`. It adds searchable saved homes, clearer forge and sewing deadlines, optional Riverwalk cues and the batched command write. The separate `feat/dec04-pond-return-outing` checkpoint has the connected streets, rare lantern, house handover and bench return. Check each exact gate in the dated evidence. Keep the saved previews and databases stopped and preserve the standing PR order.
+
+## December 4 · Combined neighborhood and combat review
+
+Use [the integrated playability handoff](handoffs/2026-12-04-integrated-playability.md) on `review/dec04-integrated-playability`. It connects optional first-morning setup, the shared cider batch, a craftable dungeon furnishing, and a private wide-sweep practice drill. It also adds the recoverable Lower Pumpworks ration, Commons workers, the Pond Watch chime, the home-building Journal return and measured reductions in idle dungeon work. Check the dated evidence for exact gate results. Preserve the standing PR order and keep the saved previews and databases stopped.
+
+## December 4 · Breeze staff, workbench outings and dungeon routes
+
+Use [the route and spell handoff](handoffs/2026-12-04-breeze-and-routes.md) with `feat/dec04-dungeon-route-pins` for the candidate after the crew and neighborhood checkpoint. Local synthetic verification only. Keep the saved previews and databases stopped.
+
+## December 4 · Riverwalk crew and neighborhood life
+
+Use `review/dec04-crew-and-neighborhood` for the [latest local walkthrough and acceptance order](handoffs/2026-12-04-crew-and-neighborhood.md). A smaller starting point is the verified sewing candidate. Keep saved previews and databases stopped.
+
+## December 4 · Makers’ Fair and Survey Annex
+
+Use `review/dec04-market-and-annex` for the [combined local review and next acceptance steps](handoffs/2026-12-04-market-and-annex.md). Start with the already verified sewing candidate if you need a smaller checkpoint. Keep saved previews and databases stopped, and leave the two standing PRs in their current acceptance order.
+
+# December 4 — sewing, field gear and Garden Bag review
+
+Use `review/dec04-sewing-field-and-garden` for the combined candidate. It keeps the smaller sewing branch available while its exact browser gate runs. The [wardrobe errand from a visited home](handoffs/2026-12-04-home-to-sewing.md) checks the doorstep before continuing to the correct color selector. Garden packets now [lead to their planting controls](handoffs/2026-12-04-seed-bag-route.md). The Collector readout [shows server-confirmed Health and Condition lost](handoffs/2026-12-04-collector-hit-readout.md), and [Gear names the next service threshold](handoffs/2026-12-04-armor-service.md).
+
+The worked examples use fictional residents and local isolated databases. Keep saved previews and databases stopped, retain all hosted coverage and check the existing review queue before updating a pull request.
+
+# December 4 — sewing and wardrobe walkthrough
+
+Use `review/dec04-sewing-playability` for the combined [sewing playability handoff](handoffs/2026-12-04-sewing-playability.md). It includes Gear-to-dye travel, full outfit color previews, private order status at the table and round-trip Supply walks. The dated native and browser results apply only to the source recorded there. Keep saved previews and databases stopped and preserve the hosted review order.
+
+# December 4 — field equipment and harvest timing
+
+Use `review/dec04-field-and-harvest` for the follow-up after the frozen home and woodland candidate. Staff inspections give their protective windows and the Journal records new confirmed weapon ranks. The armor inspection can compare Health and Condition lost from the same example hit. The trellis recipe shows when its marigold is ready and walks to the right bed.
+
+See the [dated verification report](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-overnight-evidence/docs/evidence/2026-12-04-playable/REPORT.md) for exact-source checks. Keep the prior candidate available, leave saved previews and databases stopped, and keep all existing hosted gates and PRs. The next whole-player walkthrough should compare the lighter armor and plate in the same live dungeon stretch, then check whether the repair trip makes the choice worthwhile. A casual-wardrobe route is a separate feature.
+
+# December 3–4 — home, crafting and woodland review
+
+Use the [overnight browser and native evidence](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-overnight-evidence/docs/evidence/2026-12-04-playable/REPORT.md) for the exact baseline and candidate outcomes. The latest playable work lives on `review/dec04-playable-continuation`.
+
+- [Visit a guestbook inside a shared home](handoffs/2026-12-04-physical-guestbook.md) and [recover optional artwork after a disconnect](handoffs/2026-12-04-home-art-reconnect.md).
+- [Follow the trellis ingredients](handoffs/2026-12-04-trellis-material-routes.md) or [earn the cabinet pattern at the café](handoffs/2026-12-04-cafe-cabinet-route.md) and return to the same workbench recipe.
+- [Replay Briar practice at the safe post](handoffs/2026-12-04-briar-practice-post.md) or [visit the path on a clear night](handoffs/2026-12-04-briar-night-path.md).
+- [Read your field rations](handoffs/2026-12-04-field-ration-readout.md) and [choose from each unlocked guarded chest](handoffs/2026-12-04-dungeon-reward-routes.md) in Lower Pumpworks.
+
+Keep saved previews and databases stopped. The exact local gate and any earlier hosted acceptance apply only to the source named in the evidence. Finish the complete browser run before considering a batched pull request. Preserve the current Actions policy and review queue.
+
+# December 3 — crafting and Lower Pumpworks review
+
+Start with `review/dec03-crafting-and-depths-final` and the [combined handoff](handoffs/2026-12-03-crafting-and-depths.md) for the newest local candidate. It follows the 354-case neighborhood baseline. Use the dated evidence for the exact local result and release coverage. Keep the saved previews and databases stopped. Read the Actions usage policy before any hosted checks or merge.
+
+# December 2 — first item collection review
+
+## December 3 playable candidates
+
+The `review/dec03-playtest` batch brings the [Copperwork Gloves](handoffs/2026-12-03-copperwork-gloves.md), [quiet workbench refresh](handoffs/2026-12-03-workbench-refresh.md), [Briar fight feedback](handoffs/2026-12-03-briar-fight-feedback.md), and [woodland art](handoffs/2026-12-03-briar-woodland-art.md) together. See the dated evidence before selecting a release candidate. Keep both saved previews and their database stopped throughout local review.
+
+Use `feat/copperwork-gloves` for the [Copperwork Gloves handoff](handoffs/2026-12-03-copperwork-gloves.md). The original handwear pattern has its own Gear slot, three leather finishes and a shared outfit layer. Keep it separate from the full follow-up browser run until the connected work and exact branch checks are recorded.
+
+The follow-up on review/dec03-playable-followup saves the first woodland win before calling it complete, adds reachable counter cues and a Journal return, and combines the [placed lamp light](handoffs/2026-12-03-placed-lamp-light.md). Verify the source and fixture results independently of the earlier town candidate.
+
+Use review/dec03-playable-neighborhood as the combined playability candidate. It links the [first-craft receipt route](handoffs/2026-12-03-shared-starter-route.md), the [Briar Hollow print](handoffs/2026-12-03-briar-outdoors-print.md), and the [on-demand home artwork](handoffs/2026-12-03-home-frame-art.md). The dated evidence gives the latest exact local and hosted status. Keep saved previews and databases stopped and retain the existing required checks.
+
+Use the [dated playable evidence](https://github.com/dadbod87/idle-hands-2/blob/docs/dec03-playable-checkpoints/docs/evidence/2026-12-03-playable/REPORT.md) to see which exact source revisions passed. The [Repeater handoff](handoffs/2026-12-03-hedgerow-repeater.md) records the local ranged-combat candidate. The [Stormglass handoff](handoffs/2026-12-03-stormglass-caster.md) records the next local shield candidate and its test fixtures. The same review batch includes a [craftable town clock](handoffs/2026-12-03-workshop-timekeeper.md), [armor comparisons in Gear](handoffs/2026-12-03-armor-bag-comparison.md) a [return trip from recipes to material depots](handoffs/2026-12-03-recipe-material-walks.md), and [weapon practice reach](handoffs/2026-12-03-field-practice-range.md). The next local batch connects [Briar Hollow](handoffs/2026-12-03-briar-hollow-practice.md) to Inkwood using private server-confirmed practice. Keep saved previews and databases stopped and preserve the hosted acceptance queue.
+
+The first review batch combines Gear and item tooltips, the Collector’s Blue Enamel Dial and housing display, the Rain Clerk’s Cape, the Wicket Buckler, the Gatekeeper’s Maul, Mosswalk Boots, the Two-Person Bench and the Damp-Boot Rack. The [item roster](design/FIRST_ARC_ITEM_ROUTES.md) records the first-arc breadth and planned acquisition routes. The [dated verification report](https://github.com/dadbod87/idle-hands-2/blob/docs/dec02-overnight-evidence/docs/evidence/2026-12-02-item-collection/REPORT.md) tracks exact local checkpoints and test fixtures. Keep saved previews and databases stopped. Check the two older open PRs before any hosted validation or merge. Continue with a measured leather-versus-plate encounter and a distinct casual wardrobe once this candidate has passed its own acceptance checks.
+
+# December 2 — crafted items, quest rewards and rare finds
+
+Use `feat/item-rarity-labels` for the visual item-quality and source labels. The [rarity handoff](handoffs/2026-12-02-item-rarity.md) describes what the current labels mean and the proposed first repeatable rare find.
+
+# December 2 — item previews and equipment targets
+
+Use `feat/paper-doll-item-previews` to review richer Gear inspection. The [item preview handoff](handoffs/2026-12-02-paper-doll-item-previews.md) records the visual comparisons, gestures and evidence.
+
+# December 2 — equip from the character paper doll
+
+Use `feat/gear-paper-doll` for the playable Gear view. The [paper doll handoff](handoffs/2026-12-02-gear-paper-doll.md) records the layout and verified actions.
+
+# December 2 — active homesites and ready notices
+
+Use `feat/readable-housing-construction` for the construction street candidate. The [homesite handoff](handoffs/2026-12-02-housing-construction-stage.md) describes the public stages, owner and visitor behavior, and exact local acceptance.
+
+# December 2 — see the repair before walking to the forge
+
+The [gear service handoff](handoffs/2026-12-02-gear-service.md) explains costs, exit routes and the local acceptance path. Use `feat/gear-service-directions` for the current source review.
+
+# December 2 — find the chest you unlocked
+
+Use `feat/pumpworks-ready-rewards` for the Journal’s private route to guarded loot. The [dungeon reward handoff](handoffs/2026-12-02-pumpworks-ready-rewards.md) records the conditions and browser acceptance path.
+
+# December 2 — regional waterways
+
+Use `feat/regional-waterways` for the Mossbank millrace and Hidden Valley irrigation art. The [regional waterways handoff](handoffs/2026-12-02-regional-waterways.md) records the visual choices, source, and checks to resume.
+
+# December 2 — preview expedition keepsakes from the Journal
+
+The [Journal-to-home handoff](handoffs/2026-12-02-journal-keepsake-preview.md) records the new owner preview and the separate public confirmation. Start from `feat/journal-keepsake-preview`. The previously verified water build and hosted acceptance queue remain available.
+
+# December 2 — give the river and ponds distinct views
+
+Use `feat/living-town-water` for the integrated road, water and Lower Pumpworks review. The [water handoff](handoffs/2026-12-02-living-town-water.md) describes how to check the main river and both ponds. Keep the saved previews and databases stopped and accept hosted checks in their existing order.
+
+# December 2 — connect the town’s roads
+
+Use `feat/connected-town-roads` for the main-town junction and surface review. The [road handoff](handoffs/2026-12-02-connected-town-roads.md) describes the original road art and exact local checks. This branch includes the visual and accessibility work already prepared for Lower Pumpworks. Keep the saved services stopped and preserve the hosted acceptance queue.
+
+# December 2 — readable windup poses in Lower Pumpworks
+
+Use `feat/collector-warning-poses` for the original crawler and Collector artwork after the compact framing and staff controls. The [compact dungeon handoff](handoffs/2026-12-02-compact-dungeon-framing.md#foe-poses) describes the poses and how to compare them. Keep the separate verified checkpoints available and retain the hosted acceptance queue.
+
+# December 2 — readable staff actions on the smallest phone
+
+Use `fix/staff-phone-controls` for the final compact-framing follow-up. At enlarged text the four existing staff actions now fit in their separate targets. Use the [compact camera handoff](handoffs/2026-12-02-compact-dungeon-framing.md) for matched screenshots, staff labels and the exact local suites. Preserve the source acceptance queue.
+
+# December 2 — compact dungeon framing comparison
+
+Use `fix/compact-dungeon-framing` for the separate review after the fully verified polish candidate. Use the [compact dungeon handoff](handoffs/2026-12-02-compact-dungeon-framing.md) for the viewport measurements, real touch check and physical-phone review.
+
+# December 2 — keep the home name in sight
+
+Use `fix/home-large-text-identity` for the separate home plaque follow-up. In enlarged narrow home views, the location keeps just the household name so a visitor knows where they arrived. The [home actions handoff](handoffs/2026-12-02-home-actions.md) has the final plaque layout and focused review. Use this branch for the exact combined local gate.
+
+# December 2 — label the nearby home action
+
+Use `fix/home-readable-actions` for the follow-up to the combined combat candidate. The existing action button names the drafting board or sunroom notebook so a visitor can match the control to the room. The [home actions handoff](handoffs/2026-12-02-home-actions.md) records the existing stop and privacy behavior. This is separately reviewable from the combat checkpoint.
+
+# December 2 — unobstructed phone combat view
+
+Use `fix/pumpworks-phone-clear-view` for the combined local review. In portrait combat the Sound control moves beside the field guide, so neither covers the pressure ring or opponent. The [phone combat handoff](handoffs/2026-12-02-pumpworks-phone-combat.md) records the cue stability and large-text review.
+
+# December 2 — steady combat controls on a phone
+
+Use `fix/pumpworks-stable-phone-combat` for the local follow-up above the chamber guidance. The [phone combat handoff](handoffs/2026-12-02-pumpworks-phone-combat.md) records the measured movement and the narrow layout changes. Collect the exact batched checks and keep the hosted acceptance queue.
+
+# December 2 — smaller, clearer dungeon guidance
+
+Use `fix/pumpworks-chamber-guidance` for the local dungeon HUD follow-up above the Bag checkpoint. The [chamber guidance handoff](handoffs/2026-12-02-pumpworks-chamber-guidance.md) records the verified progress, combat priority and local fixture review boundary.
+
+# December 2 — shorter Bag equipment inspection
+
+Use `fix/bag-gear-action-visibility` for the local follow-up to the exact combined candidate. The [Bag handoff](handoffs/2026-12-02-bag-field-gear.md) records the short Gear layout, oversized drag cue and focused Chrome and WebKit cases. Keep the previous candidate’s check isolated from this work.
+
+# December 2 — practice across a first fight
+
+Use `feat/lower-fight-weapon-practice` for the combined local review candidate. It includes the [first-fight practice change](handoffs/2026-12-02-lower-weapon-practice.md), original room treatments and monster cues, and the [town and first-craft polish](handoffs/2026-12-02-first-craft-polish.md). Finish exact local checks and retain the existing hosted acceptance queue. Continue to keep the saved previews and databases stopped.
+
+# December 2 — navigation, first craft and combat readability
+
+Review `feat/pumpworks-mite-poses` for the combined local candidate. It includes the [Pumpworks trail, short Route card, brace and monster poses](handoffs/2026-12-02-pumpworks-wayfinding.md), the [first-craft and return polish](handoffs/2026-12-02-first-craft-polish.md), and keyboard search in Places. Use the browser and database fixture runners for checks. Keep the saved previews and databases stopped. The exact hosted results for PR #108 and draft #109 are independent and still available.
+
+# December 2 — first collection and Registry approach
+
+Use `feat/town-square-approach` after the [Pumpworks wayfinding and combat follow-up](handoffs/2026-12-02-pumpworks-wayfinding.md). It removes the outdated study fence behind the Registry, makes the first instruction fit the short playfield, and reveals the next starter collection action. See the [first-craft handoff](handoffs/2026-12-02-first-craft-polish.md) for the remaining reviews.
+
+# December 2 — town map, short Route card and brace feedback
+
+Use `feat/pumpworks-route-polish` for the follow-up to the [stairs trail](handoffs/2026-12-02-pumpworks-wayfinding.md). This starts the Town map higher in Places, keeps the stairs button next to the map on short screens, and makes the server-confirmed brace visible without leaving the fight. The handoff holds the local check boundary and preserves the hosted queue.
+
+# December 2 — Pumpworks map and trail wayfinding
+
+Use `feat/pumpworks-wayfinding` for the next expedition candidate after the [verified recovery and chest checkpoint](../evidence/IH2-203/REPORT.md). The [wayfinding handoff](handoffs/2026-12-02-pumpworks-wayfinding.md) identifies what to check at the map and on foot. Keep the hosted review order and saved services stopped.
+
+# December 2 — expedition review evidence
+
+Use the [expedition evidence](../evidence/IH2-203/REPORT.md) to resume the local recovery and chest review. It identifies the exact playable sources and the isolated practice drill. The documentation branch records their results. Keep the existing hosted acceptance queue and leave saved previews and databases stopped.
+
+# December 2 — fresh chest receipt animation
+
+Use `feat/pumpworks-chest-glint` for the next locally testable candidate above the recovery and Journal batch. The [chest handoff](handoffs/2026-12-02-chest-glint.md) records the visible feedback and quiet states. Collect its focused browser evidence and full integrated check. The earlier branch remains available for independent navigation review. Keep saved previews and databases stopped.
+
+# December 2 — lost-property cue and expedition review
+
+Use `feat/pumpworks-journal-cue` for the follow-up to the packaged safe-route candidate. The [Journal handoff](handoffs/2026-12-02-journal-lost-property.md) records the personal notice, expired replacement, evidence boundary and reviewed Actions timings. Complete its exact focused and integrated checks and preserve the existing hosted acceptance queue. Keep saved previews and databases stopped.
+
+# December 2 — safe stair route and field recovery
+
+Use `feat/pumpworks-sluice-route` for the combined recovery, shelf signs and lower-stairs candidate. See the [sluice handoff](handoffs/2026-12-02-lower-sluice.md) for the planned walk around active encounters. Use the full local suite on the exact revision. Keep both saved previews and databases stopped, preserve the existing PR queue and batch future hosted checks.
+
+# December 2 — shelf signs and lower bridge turn
+
+Use `feat/pumpworks-field-signs` for the combined recovery and wayfinding candidate. The [satchel handoff](handoffs/2026-12-02-satchel-route.md) records the route, raised sign and original arrows. Check the exact connected result after the preceding integrated local run. Preserve the required hosted gates and keep saved services stopped.
+
+# December 2 — guide the satchel pickup
+
+Use `feat/pumpworks-satchel-route` for the combined return candidate. The [satchel handoff](handoffs/2026-12-02-satchel-route.md) records the upper safe path and fixture boundary. Run the full local gate at the combined revision before considering any hosted batch. Keep saved previews and databases stopped.
+
+# December 2 — return to Lower Pumpworks
+
+Use `feat/lower-pumpworks-return` for the recovery navigation candidate. The [return route handoff](handoffs/2026-12-02-lower-return.md) records the bed exit, the route across town and the explicit hatch action. Keep saved previews and databases stopped. Preserve the complete local and exact hosted checks for acceptance.
+
+# November 30 — open first-aid panel refresh
+
+Use `fix/first-aid-panel-sync` for the current source and final exact local checks. On return to an already open bed panel, the confirmed state reaches the controls as well as the player record. Keep saved previews and databases stopped. Exact browser coverage and the usual hosted gates remain required before acceptance.
+
+# November 30 — first aid across tabs
+
+Use `fix/first-aid-reconnect` for the exact integrated candidate. The updated first-aid stream and Get up request handle returning tabs and protect two residents at the same saved revision. The [first-aid handoff](handoffs/2026-11-30-dungeon-first-aid.md) records the changed protocol and test boundary. Keep saved previews and databases stopped. Collect the focused recovery case before all three final local browser groups and retain every hosted check.
+
+# November 30 — keep Bag icons visible while inspecting
+
+Use `fix/bag-preview-clearance` for the current integrated source, including the focused and full fixture safeguards. The first row of items can use clear space above the grid for previews. First-aid server behavior is locally verified through the parent, with its connected browser and the exact three-group run still to collect. Keep saved previews and databases stopped.
+
+# November 30 — explicit test fixture targets
+
+Use `tools/explicit-test-targets` for the combined candidate. The focused browser launcher and the older server and restart commands use the [disposable fixture rules](ACTIONS_USAGE_POLICY.md#focus-one-connected-browser-check-locally). Keep saved previews and databases stopped. Verify the exact integrated candidate locally and leave the complete hosted gates in the existing queue.
+
+# November 30 — focused connected checks
+
+Use `tools/focused-browser-fixtures` for the latest combined source and the local focused runner. Run individual connected cases with the [disposable browser instructions](ACTIONS_USAGE_POLICY.md#focus-one-connected-browser-check-locally). Review the dungeon first-aid case, then run all three local groups on the exact final candidate. Keep saved previews and databases stopped and retain the exact hosted gates for acceptance.
+
+# November 30 — dungeon first aid
+
+Use `feat/dungeon-first-aid` for the new [Lower Pumpworks recovery loop](handoffs/2026-11-30-dungeon-first-aid.md). The previous complete browser candidate runs on `feat/readable-dungeon-chests`. Keep the saved previews and databases stopped. The first-aid branch needs both its focused connected checks and the exact integrated local and hosted gates.
+
+# November 30 — Hidden Valley music
+
+Use `feat/hidden-valley-score` for the combined Bag follow-ups and the [original Hidden Valley score](handoffs/2026-11-30-hidden-valley-score.md). The regional browser check passed in Chromium and WebKit against a fictional local practice resident. Preserve the full exact local and hosted gates. Keep saved previews and databases stopped.
+
+# November 30 — readable Bag previews
+
+Use `fix/bag-preview-hover` for the focused Bag follow-up to the combined dungeon chest candidate. The player can move the pointer from an item onto its preview, leave to dismiss it, and use the same tap and keyboard paths. Batch this branch with the next exact local and hosted validation after the chest candidate’s full checks. See the [Bag handoff](handoffs/2026-11-30-tactile-bag.md).
+
+# November 30 — readable dungeon chest states
+
+Use `feat/readable-dungeon-chests` for the combined local candidate after the [dungeon chest art follow-up](handoffs/2026-11-30-dungeon-chests.md). Keep the saved previews and databases stopped. Record the exact integrated local browser and database results before choosing the next hosted validation batch.
+
+# November 30 — engine caching and combined acceptance
+
+Use `perf/engine-cache-study` for the current integrated source. It includes the touch Bag, collection and wardrobe links, refresh and resize fixes, field recovery cue and verified browser fixture targets. The [room artwork handoff](handoffs/2026-11-30-room-art.md) includes the same-origin engine caching measurements. Run the full local browser groups on this exact revision with saved services stopped. Retain every database, browser and exact hosted check for any later merge.
+
+# November 30 — touch scrolling and exact integrated candidate
+
+Use `feat/bag-touch-scroll` as the latest combined candidate. It separates a quick vertical swipe from a touch drag, and retains the loadout, direct award links, deferred room artwork, stable Bag notice and indicated attack recovery. Keep the saved previews and databases stopped. Finish all three exact-source browser groups and record the connected cooldown and wardrobe cases before requesting hosted checks. The emulated touch checks do not replace the first handset playtest.
+
+# November 30 — appearance, combat cues and stable Bag status
+
+Use `feat/readable-strike-recovery` for the successor to the combined Bag, room loading and recipe receipt revision. This branch adds the kerchief cloth icon, direct café and post reward links, and a visible Lower Pumpworks attack reset cue. The Bag reserves room for an in-progress confirmation without moving its close button. The earlier browser run exposed this shift and a stale Riverwalk heading assertion. Preserve the completed evidence, finish the local exact-source coverage and keep saved services stopped. The [Bag handoff](handoffs/2026-11-30-tactile-bag.md) and [expedition handoff](handoffs/2026-11-30-pumpworks-expedition.md) record the planned player checks.
+
+# November 30 — item receipts and combined checks
+
+Use `feat/crafted-bag-focus` for the combined candidate after the [Bag](handoffs/2026-11-30-tactile-bag.md) and [room artwork](handoffs/2026-11-30-room-art.md) passes. The ordinary bench opens the item just collected, including bridge kits in Materials. The finishing rack opens the easel in Furniture. The oatcake is inspectable in Gear with a read-only healing and satchel status. Keep the saved previews and databases stopped. Retain the exact final source and all three local browser groups before any hosted acceptance.
+
+# November 30 — room artwork follow-up
+
+The [room artwork handoff](handoffs/2026-11-30-room-art.md) records the first-load comparison, the held doorway test and the remaining connected checks. Keep the source changes separate while finishing the Bag check and batch the integrated validation.
+
+# November 30 — tactile Bag follow-up
+
+Continue on feat/tactile-bag for the [item handling and loadout handoff](handoffs/2026-11-30-tactile-bag.md). Keep the saved game and databases stopped. Use disposable fixtures for the integrated connected and browser checks. The review gate on the consolidated parent remains separate from accepting the Bag.
+
+# November 30 — consolidated candidate and local database checks
+
+Use `feat/disposable-server-checks` and the [local verification handoff](handoffs/2026-11-30-disposable-server-checks.md) for the newest integrated candidate. Keep saved previews and databases stopped and retain all exact hosted requirements through the existing PR queue.
+
+# November 30 — weapon comparisons in the Equipment Bag
+
+Use `feat/weapon-readout` and the [weapon readout handoff](handoffs/2026-11-30-weapon-readout.md). This combines the day's connected gameplay candidates, including the guestbook scope fixes. Keep saved previews and databases stopped and preserve exact integrated validation.
+
+# November 30 — guestbooks for home visits
+
+Use `feat/home-guestbook` and the [guestbook handoff](handoffs/2026-11-30-home-guestbook.md). This retains the expedition, tailoring, gallery and armor work. Keep saved previews and databases stopped and finish exact validation before acceptance.
+
+# November 30 — visible wear on field vests
+
+Use `feat/vest-wear-art` and the [vest wear handoff](handoffs/2026-11-30-vest-wear-art.md). This is the integrated expedition, coat, expanded-home, salvage and armor candidate. Keep saved previews and databases stopped and complete exact validation before acceptance.
+
+# November 30 — spare parts from Collector rematches
+
+Use `feat/collector-salvage` and the [salvage tray handoff](handoffs/2026-11-30-collector-salvage.md). The one-part tray gives a modest repeatable source for the Dry-side Forge. Keep saved previews and databases stopped and preserve exact integrated validation.
+
+# November 30 — a second display for expanded homes
+
+Use `feat/expanded-home-gallery` and the [home display handoff](handoffs/2026-11-30-expanded-home-display.md). The owner can share two distinct earned keepsakes, preview either frame and move an item between them. Keep saved previews and databases stopped and preserve the integrated exact-source checks.
+
+# November 30 — a fourth Tailoring project and a wearable coat
+
+Use `feat/workshop-coat` and the [coat handoff](handoffs/2026-11-30-workshop-coat.md). The workshop coat layers under armor and kerchiefs, keeps its own dye, and appears on nearby residents only while worn. Keep saved previews and databases stopped, and run the integrated acceptance queue on exact source.
+
+# November 30 — packed orchard snacks in the lower works
+
+Use `feat/orchard-field-snack` and the [field snack handoff](handoffs/2026-11-30-orchard-field-snack.md) after the expedition readiness review. Residents can eat their orchard snacks after using their starter oatcake. Keep saved previews and databases stopped and preserve exact integrated acceptance.
+
+# November 30 — expedition preparation and supply shelf follow-up
+
+Use `fix/expedition-readiness` and the [expedition and shelf handoff](handoffs/2026-11-30-expedition-readiness.md). This combines the field progression, town additions and supply favors. Keep saved previews and databases stopped. Finish exact integrated checks through the existing acceptance queue.
+
+# November 30 — private supply favors
+
+Use `feat/supply-favors` and the [supply favor handoff](handoffs/2026-11-30-supply-favors.md). Residents can offer a single workshop material from the café parcel shelf. The Journal shows offers away from the café and can guide the recipient there. Keep saved previews and databases stopped, and batch exact checks with the existing acceptance queue.
+
+# November 30 — Collector training milestone
+
+Use `feat/collector-training-milestone` and the [training handoff](handoffs/2026-11-30-collector-training.md). The Collector’s original trophy opens one more training allocation. Keep the two-tier attribute effects, the saved preview boundary and the exact combined-check queue.
+
+# November 30 — an earned inspection lantern
+
+Use `feat/field-lantern` and the [lantern handoff](handoffs/2026-11-30-inspection-lantern.md). It adds the first practical Smithing rank 3 project and preserves the existing armor and weapon slots. The combined review and its local browser run are on `fix/readable-field-condition`. Keep saved previews and databases stopped.
+
+# November 30 — readable field condition and combined visual follow-up
+
+Use `fix/readable-field-condition` and the [readability handoff](handoffs/2026-11-30-field-condition-readability.md). This candidate includes the connected field, orchard, chat and tailoring lineage. Batch exact current-source checks and keep the saved previews and databases stopped.
+
+# November 30 — a wall hanging for Tailoring rank 3
+
+Use `feat/tailored-notice-hanging` and the [tailoring handoff](handoffs/2026-11-30-tailored-notice-hanging.md). The sewing table offers a higher-rank project and its earned art can be shown to visitors. Keep the saved previews and databases stopped while validating the combined lineage locally.
+
+# November 30 — Nearby chat
+
+Use `feat/nearby-town-chat` and the [chat handoff](handoffs/2026-11-30-nearby-chat.md). Fictional connected residents within earshot have optional world speech and a separate timestamped chat journal. Work remains in the review branches. Keep the saved previews and databases stopped.
+
+# November 30 — Cider court canopy
+
+Use `feat/valley-court-canopy` and the [canopy handoff](handoffs/2026-11-30-valley-court-canopy.md). This adds a shared orchard improvement and a direct Journal route back to an established graft. Keep it downstream of the field and orchard review and batch validation with the existing acceptance queue. Saved practice services stay stopped.
+
+# November 30 — Hidden Valley’s First Pressing
+
+Use `feat/valley-first-pressing` and the [pressing handoff](handoffs/2026-11-30-valley-first-pressing.md). The connected nursery now leads to a timed return to the Cider court and a print residents can show at home. Keep the existing acceptance queue and saved practice services undisturbed.
+
+# November 30 — Mabel’s first shared graft
+
+Use `feat/shared-valley-graft` and the [orchard handoff](handoffs/2026-11-30-shared-valley-graft.md). This follows the shared ridge road and adds a saved choice among three varieties. Review first-person route length and the wait before adding another orchard economy. Saved practice services remain stopped. The source review branches preserve the existing acceptance queue.
+
+# November 30 — connected Hidden Valley road
+
+Use `feat/connected-hidden-valley` and the [ridge road handoff](handoffs/2026-11-30-connected-hidden-valley.md). The earned ridge road out of Mossbank now reaches the illustrated terraces in shared practice. Keep it downstream of the field progression review. The next contained step is a server-owned first graft. Saved previews and databases stay stopped.
+
+# November 30 — staff Ward and Intelligence playtest
+
+Use `feat/staff-ward-pilot` and the [Ward handoff](handoffs/2026-11-30-staff-ward.md). The connected prototype adds the first optional spell and Mana to Lower Pumpworks. Keep it downstream of the expedition, training and armor variants while those checks finish. Saved previews and databases stay stopped.
+
+# November 30 — field armor condition prototype
+
+Use `feat/field-armor-repair-pilot` and the [armor handoff](handoffs/2026-11-30-field-armor-pilot.md). Connected practice has per-vest condition, forge repair and replacement, and a free loan exchange. Keep it separate while the exact expedition checks run. First-player pricing and lifetime balance, full connected validation, and hosted acceptance remain open. Saved previews and databases stay stopped.
+
+# November 30 — earned attributes prototype
+
+Use `feat/earned-training-pilot` and the [training handoff](handoffs/2026-11-30-earned-training.md) after the expedition review. Connected Strength and Dexterity can be earned and reassigned at the workshop bench. Intelligence, Mana and armor condition stay in design. Keep the saved previews and databases stopped, and batch validation through the existing acceptance queue.
+
+# November 30 — playable Pumpworks expedition
+
+Use `review/nov30-playable-expedition` and the [combined handoff](handoffs/2026-11-30-playable-expedition.md). It contains the Wheelhouse, Archive Chart, first-aid bed, satchel route and optional Collector rematch. The [attributes](design/ADVENTURER_ATTRIBUTES.md) and [armor condition](design/FIELD_ARMOR_CONDITION.md) designs are queued separately from runtime. Keep saved previews and databases stopped and finish the exact candidate checks through the existing acceptance queue.
+
+# November 30 — workshop first-aid room
+
+Use `feat/shared-bed-recovery` and the [first-aid handoff](handoffs/2026-11-30-first-aid.md) after the combined Pumpworks review. Connected Upper Pumpworks defeats end in a private bed with a confirmed exit at the workshop doorstep. Older dry-bench saves remain supported. Keep the saved previews and databases stopped. Exact hosted acceptance is pending.
+
+# November 30 — combined Pumpworks review
+
+Use `review/nov30-pumpworks-playtest` and the [Wheelhouse handoff](handoffs/2026-11-30-wheelhouse.md). The earlier expedition, blade, recovery and nearby gear reviews are included. The [Archive Waterline Chart](handoffs/2026-11-30-archive-waterline-chart.md) is earned through the existing Archive receipt and has connected owner and visitor coverage. The route and fight cues have connected fixture coverage. Preserve the saved previews and databases, and finish exact checks through the existing acceptance queue.
+
+# November 30 — nearby field gear
+
+Use `feat/nearby-field-gear` and the [nearby field gear handoff](handoffs/2026-11-30-nearby-field-gear.md). Nearby outfits show confirmed equipped weapons and refresh when they are packed. Saved previews and databases stay stopped. Exact hosted checking remains pending.
+
+# November 30 — Pumpworks lost property
+
+Use `feat/pumpworks-lost-property` and the [lost-property handoff](handoffs/2026-11-30-lost-property.md). A dropped Upper Pumpworks satchel has a thirty-minute recovery window. The dry bench can replace it once that window ends. Saved previews and databases stay stopped. Hosted acceptance is pending.
+
+# November 30 — clearing blade
+
+Use `feat/pumpworks-clearing-blade` and the [field gear handoff](handoffs/2026-11-30-clearing-blade.md). A completed survey earns an optional close-range blade, its own Bladework practice and a handheld sprite. The earlier Flooded Archive review and hosted acceptance queue remain open.
+
+# November 30 — Flooded Archive, dungeon routes and field rations
+
+Start with `feat/pumpworks-route-journal` and the [expedition handoff](handoffs/2026-11-30-pumpworks-expedition.md). The connected review adds a guarded salvage detour, a two-floor Route card, durable Journal progress, first-clear weapon practice, distinct ranged impacts and use of the existing field ration. The saved previews and databases stay stopped. The exact hosted gate remains pending with the earlier acceptance queue.
+
+# November 25 — playable Lower Pumpworks
+
+Use `feat/lower-pumpworks-outing` and the [Lower Pumpworks handoff](handoffs/2026-11-25-lower-pumpworks.md). The local review adds the two-floor outing, filter mite, Collector, one-time chests, lift, and a gauge you can display at home. Keep saved previews and databases stopped. Apply this review after the earlier batch and verify the exact candidate before merging.
+
+# November 25 — shared Pumpworks and trade practice
+
+Start from `feat/nov25-trade-practice` and the [shared combat and trade handoff](handoffs/2026-11-25-shared-combat-and-trades.md). Private server-driven combat, a riveted vest and brass finish, and a gold-edged kerchief are ready for local review. The Lower Pumpworks has a separate walkable route study. Keep the saved previews and databases stopped. Complete the batched exact-head checks before merging.
+
+# November 25 — weapon practice, finished vests and playable routes
+
+Start with `feat/nov25-outfit-training-review` and the [outfit and training review](handoffs/2026-11-25-exploration-combat.md#weapon-practice-and-independent-armor-finishes). This combines Hidden Valley, the orchard graft, field smithing, shared visible clothing, three weapons and a local learn-by-doing trial. The protected previews and databases stay stopped. Check the exact review state, current PRs and Actions policy before hosted validation.
+
+# November 25 — field smithing, nearby outfits and the Hidden Valley orchard
+
+Use `feat/nov25-game-review` and the [latest review and acceptance notes](handoffs/2026-11-25-exploration-combat.md#field-smithing-nearby-outfits-and-a-living-orchard). This combines the pressed souvenir, movement-based combat, clothing layers, nearby outfit inspection, a finite smithing trial and the local orchard graft. Keep saved previews and databases stopped. Review the exact source and recorded checks before opening or updating a PR.
+
+# November 25 — Hidden Valley and layered wardrobe
+
+Continue from `feat/nov25-valley-press` and the [latest exploration handoff](handoffs/2026-11-25-exploration-combat.md#hidden-valley-and-layered-wardrobe). Hidden Valley is walkable in browser practice after Wren's survey. A two-resident shared practice check verified the independently dyed and tied kerchief. This is local review work. Start from a disposable browser state and keep saved previews and databases stopped.
+
+# November 25 — real-time encounter, regional travel and layered field gear
+
+Start with `feat/nov25-breeze-staff` and the [exploration and combat handoff](handoffs/2026-11-25-exploration-combat.md#real-time-combat-regional-travel-and-layered-gear-checkpoint). Pumpworks practice now has rod, bow, staff, a padded vest and a dyeable kerchief. Mossbank's cold arrival retains the painted frame. Hidden Valley is a future town in the world atlas. Keep saved previews and databases stopped.
+
+# November 25 — real-time Pumpworks and shared Mossbank
+
+The [exploration and active combat handoff](handoffs/2026-11-25-exploration-combat.md) records the playable candidate, device checks, boundaries and next work. Start with the later combined candidate on `fix/nov25-mossbank-return`. The hopper chases nearby players in browser practice. The connected Mossbank route and visitor-visible swatch use the isolated shared town. Keep saved previews and databases stopped.
+
+# November 25 — connected Glasshouse and first Inkmint finish
+
+The [Inkmint handoff](handoffs/2026-11-25-inkmint.md) records the separate connected candidate. The Glasshouse passed focused PostgreSQL checks. The first pigment loop is playable locally from the seed drawers through a visitor-visible finish. Hosted acceptance and a human playtest remain open. Keep saved previews and databases stopped.
+
+# November 25 — local overnight review candidate
+
+The [overnight handoff](handoffs/2026-11-25-overnight-play.md) identifies the exact combined local source, independently backed-up candidates, completed real-duration receipts and next steps. Accepted main and the existing PRs remain separate. Keep saved previews and databases stopped. Use runtime `d64d51f` from `study/nov25-pr-compat` for local review. The new shared gameplay still needs its complete connected validation.
+
+Follow the [long-session workflow](BUILD_SYSTEM.md#faster-development-during-long-sessions). The next playable goal is connected Glasshouse validation. After acceptance, build one pigment loop from growing a crop to making a finish, applying it to an earned decoration and verifying that a visitor sees the result. Keep the existing Swatch Book study separate until integration.
+
 # November 23 — shared-town and practice batches
 
 The [current handoff](handoffs/2026-11-23-shared-town-and-practice.md) records the two batches and their check boundaries. Main is `168e857`. Exact green PR #108 is open. `perf/mount-nearby-residents` contains the shared-town batch on top of it. `feat/browser-practice-journal` combines the separate Riverwalk and Journal experiences. Keep saved previews and databases stopped.

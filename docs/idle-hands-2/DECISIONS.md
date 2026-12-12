@@ -327,3 +327,25 @@ Explicit complete file groups balance diagnosed20-minute CI work without changin
 Owner requested nostalgic UO MIDI music such as Stones in suitable places/actions. Exact redistribution rights for those tracks have not been established; none are imported. The existing free-assets policy and [EA primary policy](https://help.ea.com/en/articles/security-and-rules/ea-content-policy/) do not by themselves clear this independent game soundtrack. Revisit if actual permission/license is supplied.
 
 Agent-selected reversible next step:129original eight-bar town/woodland/home-café scores and six accents, authored/synthesized independently rather than described as UO recordings. The study is separate from the game, no added dependency/service or asset purchase. Explicit playback, separate real gain controls, bounded voices/cache, silence on hidden/return and clean idle matter for phones and an office setting. Numerical/controller/still checks do not establish musical taste or physical-device audio. Human feedback can steer the next separate integration slice. [Study](../evidence/IH2-129/REPORT.md).
+
+
+## November 25 — shared field authority and trade practice
+
+The local shared town adjudicates private Pumpworks encounters from its own clock, confirmed feet, and ordered player inputs. Permanent field state and completed action receipts share the same write. The dry bench is the first defeat recovery site.
+
+Finished original items and distinct follow-up techniques teach the first two ranks of each trade. Optional styling stays reusable and preserves rank. Trade progression should reward a broader repertoire of useful things as the catalog grows. Only confirmed worn clothing is visible in the shared town. [Shared combat and trade handoff](handoffs/2026-11-25-shared-combat-and-trades.md).
+
+
+## November 30 — Wheelhouse and readable field combat
+
+The Wheelhouse joins two existing lower-floor branches using additive geometry. A fixed path, in-world signs and the Route card teach the shortcut without another switch, resource, timer or save field. The close-range blade provides a different choice alongside the rod, bow and staff. Keep combat cues tied to server-confirmed readiness. The timed satchel candidate applies a thirty-minute loss window to its ration while preserving earned gear and skill. The balance choice remains open for playtesting. [Review handoff](handoffs/2026-11-30-wheelhouse.md)
+
+## December 11 · first session before coastal expansion
+
+Nick requested a responsive world, higher-quality traveler and backpack, impactful combat and a playable game by year end if possible. The [proposed sequence](DECEMBER_PLAYABILITY.md) treats December 31 as a local playtest target. The worn pack plus Bag improvements, route, dates and scope are planning choices. Preserve long progression, free-first limits and separate hosting approval.
+
+## December 11 · first neighborhood
+
+Prioritize a complete first day and a trustworthy return over expanding the map. Preserve the existing illustrated characters and continuous movement. Use an everyday pack distinct from lost field property. Draw ground responses from actual travel and combat response from confirmed results. Keep item comparisons next to the decision, including training. [Fittings and progression](design/BUILD_AND_LOOT.md) remain proposals until their choices can be tried without risking earned items.
+
+Keep the solo save on its own loopback origin. Invited play requires its own access and recovery review. For hosted checks split the three existing groups into six isolated jobs and check their identities against full collection. See [measurements and reasons](ACTIONS_USAGE_POLICY.md).

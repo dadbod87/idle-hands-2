@@ -1,0 +1,29 @@
+# Items you can pick up in the Bag
+
+Pull an item by its illustration to rearrange its pocket. The item follows the pointer, and the next slot gets an outline. Holding the item near the Bag’s top or bottom scrolls the pocket. On touch screens, a quick vertical swipe can also scroll directly from an item tile. A short hold starts a diagonal or vertical drag. A tap still opens details. Desktop hover and keyboard focus show a short preview by the item. Pick an item to read its full details or use its existing action. Phone taps go straight to those details. Four pockets keep furniture, materials, garden goods and equipment apart. The furniture, materials and garden pockets show illustrations and counts first. The selected item expands in place for its name, placement totals and actions. Choose **Move stacks** or **Reorder gear** for a keyboard path.
+
+Equipment has an illustrated set of worn slots and a separate packed area. Pick up a weapon, vest, saw, lantern, earned hat, or saved outfit piece to move it between the two. A compatible slot highlights and shows a short pickup, packing or swapping cue before a drop. A confirmed weapon change returns the previous weapon to the Bag. Drag a worn item back into the packed area to put it away. Tab to a tile and open it to reach the ordinary equip or pack button. Color and fit still have their original previews. An undyed kerchief offers its style action first.
+
+The Trail kerchief tile shows the folded fabric itself, together with its saved dye and cut. The oversized outfit view stays in the style details. Local practice also lets a resident wear or pack the saved kerchief from the slot without redoing the dye. Café and letterbox receipts select their earned item in the Bag. Neither selection changes the saved reward or its placement.
+
+The field oatcake has its own illustrated tile under Gear. Inspect it for its healing amount and current satchel status. The existing Eat control still handles the actual action. A delayed receipt keeps the last confirmed quantity visible until it arrives. Used rations are absent on the next Bag visit.
+
+Arrangement is a browser preference keyed to the resident. Dragging over an incompatible slot or releasing outside cancels. The existing gear requests still confirm ownership, timing, combat restrictions and saved changes. The Bag reserves the same small area for its pending notice and typical confirmed state so a refresh does not move the item tiles or Close button. A pending or unavailable action keeps gear where the last confirmed state puts it. Current item art, counts, workshop placement and any equipped piece keep using their existing records.
+
+## Acceptance in progress
+
+The working branch feat/tactile-bag is based on 17a6b54, the consolidated Pumpworks and town candidate. The disposable PostgreSQL and browser fixtures are the only test services. The saved previews and databases stay stopped.
+
+First-pass Chromium and WebKit cases cover direct mouse rearrangement, touch inspection and use of the real local saw. Chromium also executes real touch-pointer drags through browser emulation. The two engines passed 26 focused cases covering the icon grid, hover and keyboard previews, touch edge scrolling in Chromium, keyboard or pointer rearrangement, the first planter and the existing forge route. The WebKit keyboard cases use Option+Tab to focus every control. A visual review prompted compact phone tabs, clearer drop cues and more room around labels. The workshop accessibility scan prompted a follow-up to let the responsive pocket labels match their spoken names and to expose quantity badges as descriptions. All three ordinary workshop viewport checks passed with that correction. Chromium and WebKit also passed the selected-item and loadout heading-order checks. The archive and clearing blade browser journeys open the corresponding item tile before reading its details. Complete the connected equipment and tailoring paths and the exact three browser groups before merge. Actual phone feel remains a playtest question.
+
+Next, have a player place a newly collected craft, switch weapons, and pack a tool without reading instructions. Check whether they find the gear slots and can scroll while holding an item on a small phone. Give packing and inspection priority over additional rules for splitting or dropping stacks.
+
+## Hover follow-up
+
+A pointer can enter the preview and stay there to read it. A short allowance covers the gap from the item. Leaving both dismisses the preview, and Escape still closes the preview first. Tap opens the item’s full controls. The compiled browser test passed in Chromium and WebKit using a fictional workshop snapshot, including pointer travel onto the tooltip, keyboard dismissal, and compact phone inspection. Chromium additionally exercises the native emulated touch drag. This focused proof follows the separate combined candidate. Keep the next complete exact check batched.
+
+## Short Equipment inspection
+
+Opening a gear tile now keeps the item's heading below the sticky Bag header. Keyboard activation focuses the heading so Tab can continue into the item actions. A short 844 × 390 window at double text size verifies the heading is in view and focused. The combined six Chromium and WebKit cases also cover preview dismissal, touch inspection, placing a saw in its Tool slot and packed gear persistence. These checks use original local practice rules with fictional starting equipment.
+
+Terra’s saved-capture review found the original tooltip readable but covering the adjacent icons. The updated first-row preview uses the blank strip when it fits below the pocket caption, message and header. At short double-size text the gear heading has a visible focus outline and Tab reaches the Equip action. Six Chromium and WebKit practice checks passed on this presentation change. The browser report uses emulated touch and fictional saves.

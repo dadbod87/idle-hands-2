@@ -169,3 +169,39 @@ Reuses all18original112silhouette SVGs and6exact existinglegacyfacades without c
 ## IH2-116 matched housing candidate
 
 Six original code-authored256×336house SVGs match frozen v1body sizes and shared128,304door feet, preserve the194accepted originals exactly and add bounded window lighting/chimney anchors. Do not replace or redraw legacy facades. Yard items remain0.6tile/nonblocking and render above boundary fences; street construction markers add no collision or authority. Expanded choices currently share one connected eight-nook room; future interior themes/conveniences must be honestly labelled. Terra V3actual-game native captures show no sampled visual blocker; source/CI/actual preview acceptance remains separate in116report.
+
+## December 2 — Upper Pumpworks lost property
+
+The lost-property shelf has three brass hooks, a sign fixed to the wall above the resident’s head and two small painted arrows on the lower route. These use the existing location and illustrated material palette. The sign stays with the shelf as the camera follows the resident. The floor marks are visual guidance and do not change navigation geometry or hand the player a reward. Compiled browser captures keep the label clear at 320 × 640, 844 × 390 and 1440 × 900. The narrow camera crops some of the bridge and hopper while the shelf, arrows and Inspect action remain visible.
+
+## Connected Ledgerwick roads
+
+Treat the square and its surroundings as one road network. Lay the verges first and the interiors over them, so the grassy perimeter stays outlined and crossings stay continuous. Use scattered worn setts in the civic area, gravel along the river and a quieter grain with gentler bends for dirt tracks near gardens and meadow. Fade material density as lanes branch. Paths indicate plausible routes around existing scenery and carry no walking-speed or movement rule. Original procedural artwork and the distinct grass and river plate use the same world coordinates. Review the wide town composition and the junction from foot level on a narrow phone.
+
+## Ledgerwick water
+
+Give moving water direction. The river uses a long clay and reed bank, layers of shallow and deeper water and uneven streaks that travel with the current. Standing water should respond to its setting. The orchard has clearer, deeper water and a stonier shore. Founders’ pond is sheltered and reedier, with clusters of small lily pads. Keep the original blocked water areas readable and let bank detail taper into the ground. Draw motion in world space, limit it to ten updates a second and keep the static depth and reflection cues with reduced motion. The surfaces carry no swimming or traversal rules.
+
+## Mossbank and Hidden Valley water
+
+Mossbank’s millrace uses cool teal, submerged stones and short bright riffles downstream of the bridge decks. Hidden Valley’s irrigation water uses warmer shallow edges, scattered shelf plants and longer pauses between moving reflections. Keep current and bank details inside the authored shoreline and preserve clear bridge decks and bank silhouettes. Use the same scenery on the map card and in the world.
+
+## Housing progress on the street
+
+The empty lot retains its fenced Future Home sign. On first-home construction, framing and loose boards show work underway. At the ready stage, a fitted door and a signed notice with a checkmark show what changed. For remodels, use a small notice beside the furnished house and retain its frontage. Keep the street passable, the sign out of the resident’s path and the neighborhood plaque compact on phones.
+
+## December 3 — furnished room light
+
+The original Bright idea shade anchors a warm pool on the furniture’s actual floor coordinates. Use the cosmetic day/night strength. Keep outlines readable and the pool local. The light follows the saved move, disappears when packed or when leaving the room, and never changes the art bytes or lighting across the HUD.
+
+### Residential street surfaces
+
+Clover Court uses worn setts, Copper Row uses warm brick, Birch Bend uses light gravel and Larkspur Lane uses a dirt track. A common road edge joins each street to the center lane. The material fades at crossings and curves gently into the existing home approaches. Small verge plants mark the street character without taking an owned yard slot. The ground illustration derives from the existing address grid. Plot numbers, safe walkways and entry points use their established coordinates.
+
+In Lower Pumpworks, the gold outline marks an opening. Two pale diamonds beside the foe appear only when the confirmed strike is in range and usable. Keep the lunge, sweep and pressure warnings unmodified so the resident can watch the fight and act without scanning the text strip. The two shapes hold still with reduced motion.
+
+The Lower Pumpworks recovery parcel sits beside the pickup point when there is clear floor. Test both sides before using the tighter original position in a confined passage. The checked pickup point and the recovery action stay tied to the same floor coordinates.
+
+## December 11 · market reference
+
+Use the [gameplay comparison and remaining priorities](evidence/IH2-244/VISUAL_REVIEW.md) for the next street and traveler review. MarketArt.ts is original procedural canvas artwork by this project, drawn from primitives with the existing system font. Keep silhouettes, ground contact and visibility ahead of additional decoration.

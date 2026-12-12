@@ -1,3 +1,4 @@
+import {isBenchFurnishing} from '../src/game/bench-furnishings.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -57,15 +58,15 @@ test('public appearance excludes inventory, costs, quotes, paid history and priv
  const first=book(housingFixture('first',0),'pocket-cottage-1').a;assert.equal(publicHousing(first,start)!.planId,null);assert.equal(publicHousing(first,start)!.construction,'building');assert.equal(housingVisit(first,'first'),null);const a=book(housingFixture()).a,p=publicHousing(a,start)!;assert.deepEqual(Object.keys(p).sort(),['address','construction','indoor','legacyExterior','letterboxMotif','level','ownerId','pennantOwned','planId','plotId','yard']);assert.equal('workshop'in p,false);assert.equal('build'in p,false);assert.equal(p.construction,'building');assert.equal(publicHousing(a,start+6*H)!.construction,'ready');
  for(const [w,h]of [[2560,1440],[3840,2160],[320,640],[844,390]]){const f=residentialFrame(w,h,1);assert.ok(f.width>=w&&f.height>=h);assert.deepEqual(f.walkable,{x:0,y:0,width:2048,height:2048});}
  const a2=structuredClone(a);a2.home!.yard['front-left']='stool';assert.equal(housingAccountSchema.safeParse(a2).success,false);
- for(const p of PROP_IDS)assert.equal(allocatedCopies(a,p)<=a.workshop.owned[p],true);
+ for(const p of PROP_IDS)assert.equal(allocatedCopies(a,p)<=(a.workshop.owned[p]??0),true);
 });
 
 import {earnedHousingFixture} from '../tools/earned-housing-fixture.ts';
 test('all nine ordinarily earned prop families conserve rental/home/workroom/yard copies and owner/visitor door intent',()=>{
- let a=earnedHousingFixture(),at=a.workshop.observedAt;const original=structuredClone(a),props=PROP_IDS.filter(p=>p!=='letterbox');
+ let a=earnedHousingFixture(),at=a.workshop.observedAt;const original=structuredClone(a),existingProps=PROP_IDS.filter(p=>!isBenchFurnishing(p)),props=existingProps.filter(p=>p!=='letterbox');
  for(const [i,p]of props.entries()){const slot=i<6?PLACEMENT_SLOTS[i].id:i===6?'workroom-north':'workroom-south';const r=move(a,p,{area:'indoor',slot},undefined,at);assert.ok(r.ok,r.message);a=r.account;}
  const box=move(a,'letterbox',{area:'yard',slot:'front-left'},undefined,at);assert.ok(box.ok,box.message);a=box.account;assert.equal(move(a,'letterbox',{area:'yard',slot:'front-right'},undefined,at).ok,false);assert.equal(move(a,'teapot',{area:'rental',slot:'north-west'},undefined,at).ok,false);
- for(const p of PROP_IDS){assert.ok(original.workshop.owned[p]>=1,p);assert.equal(allocatedCopies(a,p),1,p);}assert.deepEqual(a.workshop.owned,original.workshop.owned);assert.deepEqual(a.workshop.garden,original.workshop.garden);assert.deepEqual(a.workshop.carpentry,original.workshop.carpentry);assert.deepEqual(a.workshop.commission,original.workshop.commission);assert.deepEqual(a.workshop.cafe,original.workshop.cafe);assert.equal(publicHousing(a,at,{pennantOwned:true})!.letterboxMotif,a.workshop.commission.motif);assert.equal(publicHousing(a,at,{pennantOwned:true})!.pennantOwned,true);const putAway=arrangeHousing(a,{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:a.workshop.revision,action:'remove',to:{area:'yard',slot:'front-left'}},at);assert.ok(putAway.ok);assert.equal(publicHousing(putAway.account,at)!.letterboxMotif,null);
+ for(const p of existingProps){assert.ok(original.workshop.owned[p]>=1,p);assert.equal(allocatedCopies(a,p),1,p);}assert.deepEqual(a.workshop.owned,original.workshop.owned);assert.deepEqual(a.workshop.garden,original.workshop.garden);assert.deepEqual(a.workshop.carpentry,original.workshop.carpentry);assert.deepEqual(a.workshop.commission,original.workshop.commission);assert.deepEqual(a.workshop.cafe,original.workshop.cafe);assert.equal(publicHousing(a,at,{pennantOwned:true})!.letterboxMotif,a.workshop.commission.motif);assert.equal(publicHousing(a,at,{pennantOwned:true})!.pennantOwned,true);const putAway=arrangeHousing(a,{version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:a.workshop.revision,action:'remove',to:{area:'yard',slot:'front-left'}},at);assert.ok(putAway.ok);assert.equal(publicHousing(putAway.account,at)!.letterboxMotif,null);
  const owner=housingVisit(a,'earned')!,visitor=housingVisit(a,'friend')!;assert.equal(owner.mayArrange,true);assert.equal(visitor.mayArrange,false);assert.equal(visitor.mayHarvestPrivateGarden,false);assert.deepEqual(owner.entry,visitor.entry);assert.deepEqual(visitor.exit.position,PARCELS[0].front);assert.equal(visitor.exit.districtId,'2');assert.equal(visitor.entry.homePlotId,'25');assert.deepEqual(housingAccountSchema.parse(JSON.parse(JSON.stringify(a))),a);
 });
 
@@ -83,4 +84,39 @@ test('accepted-v1 catalog bytes, costs and six exact legacy facades are immutabl
  assert.equal(HOUSING_V1.version,HOUSING_CATALOG_VERSION);assert.deepEqual(HOUSING_V1_PLANS,HOUSING_PLANS);assert.ok(Object.isFrozen(HOUSING_V1)&&Object.isFrozen(HOUSING_V1.plans[0].yard));
  for(let plot=1;plot<=100;plot++)for(const tier of [1,2] as const)assert.equal(legacyExteriorV1(String(plot),tier),homeExteriorForPlot(String(plot),tier).id);
  assert.throws(()=>{(HOUSING_V1 as any).starterKits=0;});
+});
+
+test('a full yard can replace one expected furnishing from the Bag without losing either item',()=>{
+ let account=earnedHousingFixture();
+ const at=account.workshop.observedAt;
+ // The isolated resident owns a second planter. No copies are added by arranging.
+ account.workshop.owned.planter=2;
+ for(const slot of ['front-left','front-right']){
+  const placed=move(account,'planter',{area:'yard',slot},undefined,at);
+  assert.ok(placed.ok,placed.message);
+  account=placed.account;
+ }
+ const fresh={
+  version:1,catalogVersion:HOUSING_CATALOG_VERSION,expectedRevision:account.workshop.revision,
+  action:'replace',to:{area:'yard',slot:'front-left'},prop:'letterbox',replacing:'planter',
+ };
+ const before=structuredClone(account);
+ for(const rejected of [{...fresh,expectedRevision:0},{...fresh,replacing:'letterbox'},{...fresh,prop:'planter'}]){
+  const result=arrangeHousing(account,rejected,at);
+  assert.equal(result.ok,false);
+  assert.strictEqual(result.account,account);
+  assert.deepEqual(account,before);
+ }
+ const replaced=arrangeHousing(account,fresh,at);
+ assert.ok(replaced.ok,replaced.message);
+ assert.deepEqual(replaced.bagReturns,[{slot:'front-left',prop:'planter'}]);
+ assert.equal(replaced.account.home?.yard['front-left'],'letterbox');
+ assert.equal(replaced.account.home?.yard['front-right'],'planter');
+ assert.equal(replaced.account.workshop.revision,before.workshop.revision+1);
+ assert.deepEqual(replaced.account.workshop.owned,before.workshop.owned);
+ assert.deepEqual(replaced.account.workshop.inventory,before.workshop.inventory);
+ assert.equal(allocatedCopies(replaced.account,'letterbox'),1);
+ assert.equal(allocatedCopies(replaced.account,'planter'),1);
+ assert.equal(arrangeHousing(replaced.account,{...fresh,
+  expectedRevision:replaced.account.workshop.revision,to:{area:'yard',slot:'front-right'}},at).ok,false);
 });

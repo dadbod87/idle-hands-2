@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 
 const out='test-results/browser/wardrobe-preview';
 const residents=['Aster','Bea','Casey','Devon'];
-const hats=['clerk','inkwood'];
+const hats=['clerk','inkwood','brass'];
 
 test('illustrated headwear keeps all original feet and changes the head in every pose',async({page})=>{
  await page.goto('/');
@@ -30,7 +30,7 @@ test('illustrated headwear keeps all original feet and changes the head in every
     const variant=await pixels(id+'-'+hat);
     for(let frame=0;frame<28;frame++){
      let identical=true,changed=false;
-     if(hat==='clerk'&&frame<7){
+     if(hat!=='inkwood'&&frame<7){
       const same=[27,37].every(eye=>[21,22].every(y=>{
        const start=(y*1792+frame*64+eye)*4;
        return source.slice(start,start+4).every((channel,i)=>channel===variant[start+i]);
@@ -52,7 +52,7 @@ test('illustrated headwear keeps all original feet and changes the head in every
   }
   return {unchangedLower,changedHead,unchangedFrontEyes};
  },{residents,hats});
- expect(result).toEqual({unchangedLower:224,changedHead:224,unchangedFrontEyes:28});
+ expect(result).toEqual({unchangedLower:336,changedHead:336,unchangedFrontEyes:56});
 });
 
 for(const size of [
@@ -99,6 +99,11 @@ for(const size of [
    await expect(page.getByRole('status')).toHaveText('Walk preview complete.');
   }
   await page.screenshot({path:out+'/'+size.name+'-hood.png',fullPage:true});
+  if(size.touch)await page.getByText('Brass Visor',{exact:true}).tap();
+  else await page.getByRole('radio',{name:'Brass Visor'}).press('Space');
+  await facing.selectOption('south');
+  await expect(actor).toHaveAccessibleName(/Brass Visor · Front/);
+  await page.screenshot({path:out+'/'+size.name+'-brass-visor.png',fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(await page.evaluate(()=>localStorage.length+sessionStorage.length)).toBe(0);
   expect(requests).toEqual([]);

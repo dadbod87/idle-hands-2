@@ -8,6 +8,13 @@ export function gardenSideActivity(s:GardenState):'field'|'errand'|'display'{
  if(!s.errand.assembled)return'errand';
  return'display';
 }
+export function nextCropBed(state:GardenState,crop:CropId):number{
+ let earliest=-1;
+ for(const [index,bed] of state.beds.entries()){
+  if(bed?.crop===crop&&(earliest<0||bed.readyAt<state.beds[earliest]!.readyAt))earliest=index;
+ }
+ return earliest;
+}
 export function gardenBedView(s:GardenState,index:number,seed:CropId,now:number){
  if(!Number.isInteger(index)||index<0||index>=GARDEN_RULES.beds)throw new Error('Unknown garden bed.');
  const bed=s.beds[index],crop=bed?.crop??seed,durationMs=bed?bed.readyAt-bed.plantedAt:crop==='radish'&&!s.firstRadishUsed?GARDEN_RULES.firstRadishMs:CROP_DEFS[crop].durationMs;

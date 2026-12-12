@@ -1,0 +1,119 @@
+import {canStand,clearSegment,type Point} from './world.ts';
+import {distance,warningHits,type LowerWarning} from './lower-pumpworks.ts';
+import {FIELD_WEAPONS,fieldReach} from './field-weapons.ts';
+
+import {HOLLOW_WORLD,HOLLOW_START,HOLLOW_POSTS,HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} from './briar-hollow-room.ts';
+export {HOLLOW_WORLD,HOLLOW_START,HOLLOW_POSTS,HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} from './briar-hollow-room.ts';
+
+const patrol:readonly Point[]=[{x:12.5,y:8.1},{x:14.2,y:8.5},{x:13.4,y:9.2},{x:11.4,y:8.8}];
+const notice=5.2,trigger=2.55,playerSpeed=4.25;
+const warningMs=1160,openingMs=1650;
+const readyWeapon=FIELD_WEAPONS.rod;
+
+export type BriarVariant='mossward';
+type Phase='patrol'|'chase'|'warning'|'opening'|'cleared';
+type HollowFoe={position:Point;health:number;phase:Phase;until:number;target:number;
+ variant?:BriarVariant;
+ warning:Extract<LowerWarning,{kind:'lunge'|'sweep'}>|null};
+export type BriarState={
+ player:Point;facing:Point;health:number;snack:boolean;foe:HollowFoe;
+ at:number;attackAt:number;effectUntil:number;wins:number;
+ message:string;
+};
+
+const readyFoe=(variant?:BriarVariant):HollowFoe=>({position:patrol[0]!,health:HOLLOW_FOE_HEALTH,phase:'patrol',
+ until:0,target:1,warning:null,...(variant?{variant}:{})});
+export function startHollow(at=0,variant?:BriarVariant):BriarState{
+ return {player:HOLLOW_START,facing:{x:0,y:-1},health:HOLLOW_HEALTH,snack:true,foe:readyFoe(variant),
+  at,attackAt:0,effectUntil:0,wins:0,message:'Cross the posts if you want to spar.'};
+}
+
+export function inHollow({x,y}:Point){
+ return x>=HOLLOW_POSTS.left&&x<=HOLLOW_POSTS.right&&y>=4.25&&y<HOLLOW_POSTS.y;
+}
+
+export function briarBoutFinished(field:{health:number;foe:{phase:Phase}}){
+ return field.health===0||field.foe.phase==='cleared';
+}
+
+function moving(from:Point,to:Point,max:number):Point{
+ const gap=distance(from,to);
+ if(!gap)return from;
+ const progress=Math.min(1,max/gap);
+ const next={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress};
+ return canStand('trail',next,HOLLOW_WORLD)?next:from;
+}
+
+export function stepHollow(state:BriarState,at:number,direction:Point):BriarState{
+ if(!Number.isFinite(at)||at<state.at)return state;
+ const elapsed=Math.min(.05,(at-state.at)/1000);
+ const length=Math.hypot(direction.x,direction.y);
+ const facing=length&&Number.isFinite(length)?{x:direction.x/length,y:direction.y/length}:state.facing;
+ const movement=length&&Number.isFinite(length)&&state.health>0;
+ const player=movement?moving(state.player,
+  {x:state.player.x+facing.x,y:state.player.y+facing.y},playerSpeed*elapsed):state.player;
+ return stepHollowAt(state,at,player,facing);
+}
+
+export function stepHollowAt(state:BriarState,at:number,player:Point,facing=state.facing):BriarState{
+ if(!Number.isFinite(at)||at<state.at||!canStand('trail',player,HOLLOW_WORLD))return state;
+ const elapsed=Math.min(.05,(at-state.at)/1000);
+ const view={...state,at,facing,player};
+ const foe=state.foe;
+ if(foe.phase==='cleared'||!state.health)return view;
+ if(!inHollow(player)&&foe.phase!=='patrol'){
+  return {...view,foe:readyFoe(foe.variant),message:'Back on the safe path.'};
+ }
+ if(foe.phase==='warning'){
+  if(at<foe.until)return view;
+  const sweep=foe.warning?.kind==='sweep';
+  const hit=!!foe.warning&&warningHits(player,foe.warning,.72)&&
+   (!sweep||clearSegment('trail',foe.position,player,HOLLOW_WORLD));
+  const health=hit?Math.max(0,state.health-2):state.health;
+  const position=sweep?foe.position:foe.warning?.target??foe.position;
+  return {...view,health,foe:{...foe,position,phase:'opening',until:at+(sweep?1850:openingMs),warning:null},
+   message:!health?'Try again at the practice post.':hit?(sweep?'Caught in the sweep. You can still counter.':'Caught in the rush. You can still counter.'):
+    'Clear! Swing during the opening.'};
+ }
+ if(foe.phase==='opening'&&at<foe.until)return view;
+ const gap=distance(foe.position,player),clear=clearSegment('trail',foe.position,player,HOLLOW_WORLD);
+ const mossward=foe.variant==='mossward';
+ if(inHollow(player)&&clear&&gap<=(mossward?2.9:trigger)){
+  return {...view,foe:{...foe,phase:'warning',until:at+(mossward?1620:warningMs),
+   warning:{kind:mossward?'sweep':'lunge',from:foe.position,target:player}},
+   message:mossward?'Wide sweep. Back out or circle behind.':'Rush incoming. Step sideways.'};
+ }
+ if(inHollow(player)&&clear&&(foe.phase!=='patrol'||gap<notice)){
+  return {...view,foe:{...foe,phase:'chase',warning:null,position:moving(foe.position,player,elapsed*2.2)},
+   message:foe.phase==='patrol'?(mossward?'The Mossward spotted you.':'The Bailiff spotted you.'):view.message};
+ }
+ const target=patrol[foe.target]!;
+ const position=moving(foe.position,target,elapsed*1.2);
+ return {...view,foe:{...foe,phase:'patrol',position,until:0,warning:null,
+  target:distance(position,target)<.1?(foe.target+1)%patrol.length:foe.target}};
+}
+
+export function briarStrikeInReach(player:Point,foe:Point){
+ return inHollow(player)&&fieldReach('rod',distance(player,foe),0)==='ready'&&
+  clearSegment('trail',player,foe,HOLLOW_WORLD);
+}
+
+export function strikeHollow(state:BriarState):BriarState{
+ const {foe,player,at,attackAt}=state;
+ if(!state.health||foe.phase==='cleared'||at<attackAt)return state;
+ if(!inHollow(player)||foe.phase==='patrol')return {...state,message:'Walk into the clearing to spar.'};
+ const contact=briarStrikeInReach(player,foe.position);
+ const swing={...state,attackAt:at+readyWeapon.cooldown*1000,effectUntil:at+270};
+ if(!contact)return {...swing,message:'Too far. Move closer to reach.'};
+ const opening=foe.phase==='opening';
+ if(foe.variant==='mossward'&&!opening)return {...swing,message:'The shell is closed. Wait out the sweep.'};
+ const health=Math.max(0,foe.health-(opening?readyWeapon.counter:readyWeapon.damage));
+ if(health)return {...swing,foe:{...foe,health},message:opening?'Counter landed.':'Hit landed.'};
+ return {...swing,foe:{...foe,health,phase:'cleared',warning:null},wins:state.wins+1,
+  message:foe.variant==='mossward'?'Mossward drill passed. Recorded in your Journal.':'Bailiff bested. Pull a print below the posts.'};
+}
+
+export function snackHollow(state:BriarState):BriarState{
+ if(!state.health||state.health>=HOLLOW_HEALTH||!state.snack)return state;
+ return {...state,snack:false,health:Math.min(HOLLOW_HEALTH,state.health+2),message:'Restored 2 Health.'};
+}

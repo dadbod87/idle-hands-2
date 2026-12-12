@@ -3,6 +3,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {PUBLIC_REFRESH_WINDOW_MS,TownClient,type TownHooks,type TownSnapshot} from '../src/ui/town-client.ts';
 import {createWorkshop} from '../src/game/live-workshop.ts';
+import {freshPumpworks} from '../src/game/pumpworks.ts';
+import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
+import {WORKSHOP_FRONT} from '../src/game/world.ts';
 
 // Transport-only fixtures have full garden banks and no pending economy deadlines.
 // A separate test below covers real garden deadline and retry-timer coexistence.
@@ -340,5 +343,35 @@ test('an already scheduled public read yields to a command and catches up after 
   assert.equal((await saving).workshop.revision,11);
   assert.equal(reads,0);assert.equal(f.delays.at(-1),PUBLIC_REFRESH_WINDOW_MS);
   f.fire();await drain();assert.equal(reads,1);assert.equal(f.client.snapshot!.serverTime,1300);
+ }finally{await f.close();}
+});
+
+
+test('a delayed town reply cannot move a recovered resident back into a retired room',async()=>{
+ const f=fixture();
+ try{
+  const field={...value(),sharedPumpworks:true as const,position:{room:'pumpworks' as const,position:{x:15,y:9}}};
+  f.set(field);
+  await f.client.login('aster');
+  const held=deferred<Response>();
+  f.handle(request=>{assert.equal(request.path,'snapshot');return held.promise;});
+  const inFlight=f.client.load();
+  const asleep={...freshPumpworks(),health:0,recovering:true,revision:4};
+  const frame={playerId:'aster',serverInstance:'A',sequence:1,serverAt:1100,state:asleep,returnTo:FIRST_AID_CHECKPOINT};
+  f.stream().emit('field',frame);
+  assert.deepEqual(f.client.snapshot!.position,FIRST_AID_CHECKPOINT);
+  held.resolve(json({snapshot:{...field,serverTime:1070,workshop:{...field.workshop,revision:11}}}));
+  assert.deepEqual((await inFlight).position,FIRST_AID_CHECKPOINT);
+  assert.equal(f.client.snapshot!.workshop.revision,11);
+
+  f.stream().emit('field',{...frame,sequence:2,state:{...asleep,health:8,recovering:false,revision:5},returnTo:null});
+  const earlierBed=deferred<Response>(),outside={room:'square',position:WORKSHOP_FRONT} as const;
+  f.handle(request=>request.path==='snapshot'?earlierBed.promise:json({ok:true,position:outside}));
+  const readFromBed=f.client.load();
+  await f.client.movement(outside);
+  earlierBed.resolve(json({snapshot:{...field,serverTime:1200,position:FIRST_AID_CHECKPOINT,workshop:{...field.workshop,revision:11}}}));
+  assert.deepEqual((await readFromBed).position,outside);
+  f.stream().emit('field',frame);
+  assert.deepEqual(f.client.snapshot!.position,outside);
  }finally{await f.close();}
 });

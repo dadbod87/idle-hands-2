@@ -8,3 +8,17 @@ test('vacant versus occupied site art stays distinct and only real building wind
  const root='public/art/neighborhood',catalog=JSON.parse(readFileSync(root+'/catalog.json','utf8'));for(const a of catalog.assets){const svg=readFileSync(root+'/'+a.file,'utf8');assert.ok(svg.includes(`viewBox="0 0 ${a.width} ${a.height}"`));for(const rect of svg.matchAll(/<rect\s[^>]*>/g)){const n=(key:string)=>Number(new RegExp('\\b'+key+'="([\\d.]+)"').exec(rect[0])?.[1]??0);assert.ok(n('x')+n('width')<=a.width,rect[0]);assert.ok(n('y')+n('height')<=a.height,rect[0]);}if(a.id!=='neighborhood-ground')assert.deepEqual(a.foot,{x:104,y:240});}
  const vacant=catalog.assets.find((a:any)=>a.id==='future-home-site'),boundary=catalog.assets.find((a:any)=>a.id==='home-site-boundary'),registry=catalog.assets.find((a:any)=>a.id==='housing-registry');assert.deepEqual(vacant.lightingWindows,[]);assert.deepEqual(boundary.lightingWindows,[]);assert.equal(registry.lightingWindows.length,2);assert.match(readFileSync(root+'/'+vacant.file,'utf8'),/FUTURE HOME/);assert.doesNotMatch(readFileSync(root+'/'+boundary.file,'utf8'),/FUTURE HOME/);assert.match(readFileSync(root+'/'+registry.file,'utf8'),/HOUSING REGISTRY/);
 });
+
+test('connected street surfaces are reproducible and retain their own runtime artwork',()=>{
+ const street='public/art/neighborhood/connected-streets.svg';
+ const original=readFileSync('public/art/neighborhood/neighborhood-ground.svg');
+ const expected=readFileSync(street);
+ execFileSync(process.execPath,['--experimental-strip-types','tools/create-neighborhood-streets.ts']);
+ assert.deepEqual(readFileSync(street),expected);
+ assert.deepEqual(readFileSync('public/art/neighborhood/neighborhood-ground.svg'),original);
+ for(const surface of ['court-setts','copper-setts','birch-gravel','larkspur-track'])assert.ok(expected.includes('url(#'+surface+')'));
+ const manifest=JSON.parse(readFileSync('src/game/asset-manifest.json','utf8'));
+ const provenance=JSON.parse(readFileSync('licenses/asset-provenance.json','utf8'));
+ assert.ok(manifest.assets.some((asset:any)=>asset.id==='connected-streets'&&asset.path===street.replace('public/','')));
+ assert.equal(provenance.original.find((asset:any)=>asset.id==='connected-streets').sha256,hash(expected));
+});

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="120" viewBox="0 0 180 120" role="img" aria-label="Pressed amber leaf on a green and cream woodland print">
+  <rect x="2" y="2" width="176" height="116" rx="6" fill="#5d6345" stroke="#303c2e" stroke-width="4"/>
+  <rect x="10" y="9" width="160" height="100" rx="3" fill="#d5c291" stroke="#eaddb4" stroke-width="2"/>
+  <path d="M23 18h134l7 7v71H17V25z" fill="#f4e9c8" stroke="#83906a" stroke-width="2"/>
+  <path d="M60 77c16-7 28-18 43-40M63 72c-1-7-5-12-10-13m20 11 13 1m-8-11-4-12m15 8 13-3" fill="none" stroke="#584d37" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M58 78c-1-8 4-21 14-30l2 4c5-10 15-19 26-22l-1 4 16-7-6 17 4-1c-2 10-11 19-22 25l5 1c-12 9-25 12-38 9Z" fill="#c6924d" stroke="#765c37" stroke-width="2.2"/>
+  <path d="M54 83c21-9 32-23 52-46M65 75l-2-14m12 7 12-1m-4-8-6-14m15 9 12-3m-5-5-1-8" fill="none" stroke="#694d32" stroke-width="1.7" stroke-linecap="round"/>
+  <circle cx="128" cy="70" r="15" fill="#be785a" stroke="#794c42" stroke-width="2"/>
+  <path d="m121 70 4 4 9-9" fill="none" stroke="#f6ddad" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M30 92h119" stroke="#a49570" stroke-width="1.1"/>
+  <path d="M31 100h27m7 0h31m7 0h24m7 0h14" stroke="#6d7c58" stroke-width="2" stroke-linecap="round"/>
+</svg>

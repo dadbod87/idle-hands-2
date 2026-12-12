@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && tsc -p tsconfig.server.json && tsc -p tsconfig.design.json && vite build",
+    "play:solo": "npm run build && node tools/solo-preview.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.ts",
     "test:browser": "playwright test",

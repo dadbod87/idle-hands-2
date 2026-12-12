@@ -52,6 +52,7 @@ All names and IDs here are **candidates**. The runtime room `square` is not rena
 | `inkwood` · Inkwood | Readable woodland paths, species-specific resources, orchard edge and an optional encounter clearing | Restored Ledgerwick bridge leads to one small trail | Safe marked path reaches noncombat resources; roaming enemies have readable threat/leash boundaries. |
 | `pumpworks` · The Pumpworks | Optional small authored cooperative PvE space; flooded maintenance machinery and questionable inspection notes | Clearly warned entrance from Inkwood | One compact encounter/return loop before procedural generation, raids or many floors. |
 | `mossbank` · Mossbank | Forestry settlement with a distinct wood/service/housing language | One later repaired route from Inkwood | Not a second full starter town in the first neighborhood milestone. |
+| `hidden-valley` · Hidden Valley | Future inland town built around hillside homes, terraces and orchard stewardship | An optional road survey beyond Mossbank, after the forestry route is established | Explore one lane and restore one useful shared place before offering another housing district. |
 | `bellwether-quay` · Bellwether Quay | Later coastal/trade city, regional goods and another property style | Later bounded road/ferry restoration | No player market, shipping simulation or enormous city library is implied. |
 
 Author a small route graph: named exits have stable portal IDs, destination region/instance, access predicate and collision-safe arrival point. Tap a door once to approach and enter when close; do not add a second compulsory Enter press. Exit onto the correct side of that doorway, not the center of the square. Interiors preserve identity and private ownership; they do not become shared rooms because their art is similar.
@@ -59,6 +60,14 @@ Author a small route graph: named exits have stable portal IDs, destination regi
 Server transition contract: validate actor identity, current room/position/revision, portal proximity and access; accept one transition ID and return confirmed room, instance and feet. No client-supplied arbitrary destination is trusted. A repeated transition returns its receipt; competing transition intents choose one current revision. Cancel before submission stops the approach. If the response is lost, resolve that transition before a conflicting move. Client camera fades/door poses are optional presentation after confirmation; reduced motion uses a brief static state change.
 
 Dungeon rooms require explicit instance IDs and entrance/exit/respawn anchors. Do not close an instance containing a recoverable corpse without a reachable recovery alternative. Route art must not advertise an explorable destination when the authoritative route still ends at an inspection panel.
+
+### Hidden Valley
+
+Keep Ledgerwick as the starting town. Beyond Mossbank, use a narrow wooded approach that opens onto an overlook. From there the player can see the orchard terraces, a cluster of hillside homes and the path down to the meeting green. Give the approach, residential lane and open green distinct silhouettes so players can find their way by sight. Leave room around the doorways for phone navigation and returning visitors.
+
+The first visit should have one useful trip: learn an orchard graft at the nursery, carry it back to a personal garden, and see the result after it grows. During that wait, players can work on the existing sawmill route or help repair Hidden Valley's communal cider press. An open press should give the town a repeatable shared use for surplus fruit. Start with one soil bed and one recipe to validate the loop. Let the dry terrace walls and old survey posts carry the humor. A sign beside the same bend that the path goes around could read “Scenic bypass. The original road was promoted.”
+
+The road and orchard are safe, and home visits follow ordinary owner-controlled visibility. Optional exploration beyond the terraces can have enemies once there is a tested return route. The first playable slice does not allocate a second property or transfer a player's existing one. Keep layout, prices, crop timers and road requirements as design candidates until measured play and saved-state tests support them.
 
 ## Homes remain a slow, safe source of identity
 
@@ -100,6 +109,82 @@ Show current/max health as numbers, a bar and explicit hit/heal/incapacitated te
 Food connects cooking, hospitality and expedition preparation: show consumed quantity, health/buff effect, duration, cap and cooldown. No hunger decay or mandatory daily feeding tax in the first design. Do not consume food on a failed target/range/capacity check. Buff stacking and combat output need simulation; no final damage, heal or percent bonus is set here.
 
 Damage/effect/loot contract: authenticated actor, encounter/target ID, action ID, expected combat revision, equipped tool, range/cooldown and server time. Resolve damage, health transition, consumption, XP, quest progress and any fixed-once loot result atomically as appropriate. A cosmetic swing does not authorize repeated attacks. Disconnect/reconnect and replay cannot reroll a defeated enemy; retries return the original receipt. Server-owned encounter RNG, if introduced, is committed once with its outcome and never controls required access. Shared encounters must have visible participation/assistance rules; personal reward entitlement and global defeat are distinct records.
+
+### Playfield combat checkpoint, November 25
+
+In the browser-practice Pumpworks, the hopper patrols and notices nearby movement. The resident can steer around a lunge, get outside a splash, brace in place or close the distance during an opening. The safe practice bell teaches Strike with the same controls and no state change. The attack line, splash ring, shell posture, counter brackets and impact shapes carry the important information in the playfield. Equipment and recovery still have short explicit screens. This gives players something to read in the world itself before asking them to learn more actions.
+
+For the first connected trial, scope one encounter to its room and validate feet, equipped gear, time and a short-lived action ID on the server. Replicate an advance warning and the same footprint the server will resolve. Keep active movement and temporary cues in bounded memory, with durable writes for real state boundaries and rewards. Unconnected or late participants need a clear safe entrance. Evaluate timeout, retry, departure and re-entry before experimenting with shared loot.
+
+A scripted latency sensitivity check used the same hopper rules across 72 combinations per strategy. A fixed 250 ms added delivery allowance preserved all scripted movement wins. At 400 ms the default 1.18-second windows fell to 48 of 72 movement wins. A study with a 1.30-second windup and 1.30-second recovery restored 72 of 72 under that modeled allowance. Those numbers describe the script and its reaction choices. A real shared-browser playtest with measured latency, jitter and room changes is still needed to choose timing. The browser-practice tuning stays at its current values.
+
+### Resident attributes
+
+The [earned attributes design](ADVENTURER_ATTRIBUTES.md) adds Strength for maximum Health, Dexterity for weapon recovery, and Intelligence for Mana once spells use it. Distinct milestones award a bounded pool of training points alongside the existing use-based weapon skills.
+
+### Weapons, layers and maker specialties
+
+Keep the basic comparison to **Health, Armor, and Damage**. Show the actual difference in a short equipment card. The verb, reach and windup of a weapon are as important as the number. Keep damage legible on the floor and keep essential exploration safe for a player who never fights.
+
+| Gear experiment | Why a player might choose it | First constraints |
+| --- | --- | --- |
+| Sounding rod | Fast close strike, strong counter when the shell opens | Get within reach and keep moving between opportunities. |
+| Field bow | Hit from farther away and pick a safe place to draw | Stand briefly to draw, bow can be interrupted, weaker opening damage than the rod. Try it as a safe loan before making recipes or broad loot. |
+| Magic staff | Line up a deliberate pulse or offer a teammate a short protective effect | One obvious cast tell and a lateral escape. No mana or spell-tree interface in the first test. |
+| Armor | Choose more protection for close engagements | Start with one small flat reduction and a minimum hit. No surprising movement tax or mandatory crafting track. |
+
+The [field armor condition design](FIELD_ARMOR_CONDITION.md) proposes wear on landed hits, repairs with a declining ceiling, and eventual replacement. A starter loan keeps the basic expedition reachable.
+
+For each item, separate **what is worn**, **what is visible**, and **what it does**. A base shirt and trousers can show beneath armor; real protection follows equipped armor. A coat, belt, hood or cloak can be layered over compatible equipment. The visible parts depend on authored masks and fixed front/back draw order. A crafted garment can deliberately reveal a cuff or shoulder beneath its outer layer. A chosen cosmetic skin can change the look of gear without changing numbers. Other players see the approved visible layers and colors, with no access to private holdings. Keep visible weapon and combat warnings readable at phone scale.
+
+Dye applies to a garment or outer finish via its authored color channels. Preserve lining, trim, metal highlights and material texture unless that item allows changing them. Show the character preview from several directions before committing. Begin with a few colors and one existing frame family; shipping all rigs requires idle, walk, equip and fight coverage. Use pigments from gathering, the Glasshouse and future orchards. Pricing and whether dyes can be reclaimed remain open. Never spend a pigment if the item or dye has changed during confirmation.
+
+Tailoring and smithing are optional play styles. Let a tailor make one visibly useful garment and one furnishing from related inputs, for example a weatherproof coat and a stitched wall hanging. Let a smith make a protective vest or sturdy tool and a decorative lantern bracket. Let short practice lead to specializations and new designs. A player can learn both over time, rely on a normal supplier, or use offers from neighbors once crafting-for-others is authoritative. No single training choice blocks housing or story. Start by making, wearing and dyeing one original cloak, and by making, equipping and displaying one actual protection item. Build direct gifts or orders as a separate atomic transfer of existing items, with retry and capacity checks before adding a market.
+
+The wardrobe prototype now proves a trail knot and a shoulder wrap on the same garment. Its saved look includes dye and tie even when packed. The loaned padded vest and earned riveted vest each have an original finish, Blackberry and Dusk blue. Quilting or rivets show through each finish. Armor, the outer cloth and headwear keep separate wear choices. The Bag shows those layers on the player's actual rig. Shared practice publishes the visible kerchief and headwear. The connected workshop has no shared combat or armor inventory yet.
+
+For the next maker slice, use a short route between the smith's station and the test bell. Let the player try the same model on loan before spending. A candidate **riveted vest** costs 2 Scrap and 1 Supplies after the first ordinary planter has been placed. One start and one finish give a single vest after a provisional 30-minute independent order. Keep its protection at Armor 1 for the initial comparison with the loaned padded vest. The trade-off is the material cost and a different look, with no advantage required to enter a region. Separate the 30-minute recipe from the 8-hour regular planter and 12-hour bridge kit. Repeat orders and later refinements need their own prices and capacity before becoming available.
+
+Keep the station card to a picture, **2 Scrap · 1 Supplies · 30 min**, **Armor 1**, and one action. The fitting preview, a real swing at the bell, or a walk to the orchard give the player something to do while waiting. Offer a next-day choice between a usable item and a home piece before introducing skill levels. Record mastery for distinct completed patterns and optional practice challenges. Avoid rewarding players for manufacturing and discarding the same cheap piece. A maker's signature is a small visible origin detail, with the receiver free to choose future dye and fit. Inspired by the separate [tailoring](https://uo.com/wiki/ultima-online-wiki/skills/tailoring/) and [blacksmithing](https://uo.com/wiki/ultima-online-wiki/skills/blacksmithing/) roles in Ultima Online.
+
+Before gifts to other players, give each transferable piece an owned instance ID separate from its original order. Preserve the personal crafting receipt under the maker's character. Putting a piece in an offer temporarily prevents re-equipping, dye spending or a second offer. Accepting checks receiver space and atomically transfers that instance and its saved dye. Decline, expiry and cancellation return the same instance; a replay can only report that settlement. A maker can learn both skills, borrow ordinary field gear or wear an accepted gift without choosing a permanent class.
+
+### Shared training and early variety
+
+A successful action teaches its own skill. The Pumpworks practice ladder grants a mark for a hit and two for a timed counter. The first ranks arrive during ordinary play. Spacing and opponent openings decide hits, and rank gives a modest margin. Beginners can use every loaned weapon and clear every starter objective. The hopper stops teaching at rank 4, leaving higher ranks for genuinely different foes. Treat the ten-rank ladder and its pace as provisional until people play it.
+
+For the first shared trial, give each entrant a server-assigned practice encounter, confirmed feet and one immutable room/encounter identity. Entry starts a patrol. Each telegraph carries a phase, target footprint and decision deadline. A strike carries an action identifier and the encounter identifier. The encounter resolves it against authoritative feet, equipped weapon, cooldown and announced phase. A durable accepted contact commits damage and training marks together with a replayable result. A closed room or a late action cannot grant a second result. An old or replayed input never advances another character or a later rematch. Keep aim, pose and frequent movement snapshots outside durable inventory writes. Gear swaps, cloth dyes and practice-bell taps do not write training.
+
+Test the same encounter with a novice rod, a ranged player and a resident who leaves after the first warning. Simultaneous retries should settle once. A mid-fight reload or disconnect should preserve confirmed practice gains, while clearing unsafe pending input. Confirm low-latency, jittered and short-screen cases with the playfield and a read-only receipt. Scope the first shared trial to that room and defer party loot, PvP, unrestricted trade and corpse item loss until they can be tested independently.
+
+For the next melee style, a sword should occupy the same hand and teach its own craft. A slightly slower, wider sweep offers a different spacing choice from the quick close rod. In smithing and tailoring, a completed meaningful recipe or commission can teach the work. A familiar basic recipe can remain useful once it stops advancing skill. Later specialist effects should open additional patterns, finishes and tools without creating a mandatory global production multiplier. This leaves room for a worker who plays alone, a maker who sells or gifts work, and a group that takes on a tougher outing. Aim for two good recipes or techniques and a visibly different reward per added specialty before expanding the catalog.
+
+## Lower Pumpworks dungeon
+
+November 25 owner direction is to make dungeons large enough to explore, with weaker monsters, hidden chests, and bosses with better loot. The upper Pumpworks is the short combat lesson. The Lower Pumpworks is the first two-floor dungeon in the connected review candidate, reached from its own marked door. The layout starts with two levels, eight destinations, a spillway connector and a visible route back to town. A first trip should reveal a choice of routes within two minutes. Target roughly 8–12 minutes for a deliberate first descent and 15–20 for side passages as initial playtest ranges.
+
+```mermaid
+flowchart LR
+  Town[Willow meadow] --- Landing[1. Lamplit landing]
+  Landing --- Gallery[2. Valve gallery]
+  Landing --- Stores[3. Stores and tool chest]
+  Stores --- Archive[4. Flooded archive]
+  Gallery --- Bend[5. Sluice bend]
+  Archive --- Bend
+  Bend --- Junction[6. Lower walking bridge]
+  Junction --- Kiln[7. Silt kiln and optional chest]
+  Junction --- Chamber[8. Collector chamber]
+  Junction -. Open from below .-> Landing
+```
+
+- **Explore by landmarks.** Follow warm lamps to the descent, a painted inspection stripe back to safety, and sounds from the machinery toward the boss. A side route through the Stores and Archive rejoins the main route. A return shortcut opens from below. Keep at least one safe rail or turning area in each important combat room. A first-timer can find one chest and leave with something useful without fighting the boss.
+- **Teach enemies separately.** A small filter mite telegraphs one short dash with a clear sideways escape. A valve crawler has a slow sweep and a visible recovery. One optional fight combines their patterns in a wider room. The Collector boss alternates a readable rush, a wider pressure burst, and a longer vulnerable opening. Change the floor and timing to teach each move. Armor, food, bow distance and staff push each have a use.
+- **Reward the detour and the win.** A found tool chest offers a little salvage or thread. The optional kiln encounter may leave a distinctive material or furnishing pattern. A first Collector clear guarantees an original display trophy or blueprint plus a stronger material reward. Rare variants support repeat trips as publishable keepsakes. Use a clearly capped reward cadence for repeat clears. Keep gifts, neighbors' progress, housing and the main story independent of random loot.
+- **Give players a clean exit.** Gear, supplies and short encounters should support a solo trip. Party play can follow with visible assistance credit and personal claims. Separate the player’s saved discovery, reward receipt and any party’s shared defeat. Make each chest and boss reward owner-scoped and settled once, including full Bag, reconnect, retry and instance closure. Keep other players' inventories private. Follow the recovery policy below before risking persistent items.
+
+The [walkable layout study](../../../tools/lower-pumpworks-study/index.html) established the routes, chests and freight lift. The [connected candidate](../handoffs/2026-11-25-lower-pumpworks.md) now uses that geometry in game. The Stores chest gives Scrap and the Kiln chest gives Timber and Supplies. The Collector has a warning line, a pressure ring, and a one-counter opening. Its first-clear chest gives a larger stock parcel and the Collector’s Overdue Gauge, a wall ornament that perpetually reads “Inspection pending.” Evaluate time spent making choices, how often players find a side path without prompting, and whether they can tell where to return to safety. Evaluate loot by whether a player uses or displays the item on a later visit.
+
+The November 30 review adds the Flooded Archive’s valve crawler, an optional fan-sweep encounter and a one-supply salvage chest. The west passage keeps the stairs reachable without fighting it. Places gives residents a Route card, while Journal shows confirmed outcomes and a way back. Existing weapon ranks and a carried oatcake support the descent, and first clears give bounded practice with the equipped weapon. [Expedition handoff](../handoffs/2026-11-30-pumpworks-expedition.md)
 
 ## Death, waking and corpse recovery: provisional, protected and testable
 
@@ -184,8 +269,9 @@ This is a dependency proposal for later roadmap updates, not new active work. Ea
 7. **Food/tool/action slice:** one equipped weapon/tool and one usable food, complete directional art and accessible actions, server consumption/effect receipts. Add safe noncombat uses first.
 8. **Optional woodland PvE slice:** one readable roaming enemy/clearing, health/heal/retreat, fixed-once outcome and no property gate. Synthetic non-destructive death preview until recovery policy is reviewed.
 9. **Recovery slice:** settle the open loss/grace rules, implement one death/bed/corpse loop and all replay/ownership/expiry/instance tests. Only then enable real loss in an invited test.
-10. **Pumpworks party slice:** one small dungeon with usable entry/exit, cooperative entitlement, corpse accessibility and party privacy; no procedural city-sized content promise.
-11. **Mossbank connection:** a distinct service/material/housing style after the existing region remains meaningful. Bellwether Quay follows only if travel, collaboration, property migration and operating costs support it.
+10. **Lower Pumpworks slice:** prove the explorable [dungeon route, side chests and boss](#lower-pumpworks-dungeon), then add party participation and cooperative entitlement after the recovery and privacy gates.
+11. **Mossbank connection:** a distinct forestry service and material style after the existing region remains meaningful.
+12. **Hidden Valley:** test one safe lane, orchard graft and shared project. Revisit additional housing only after travel, collaboration, property migration and operating costs are understood. Bellwether Quay remains a later coastal candidate.
 
 Gifting/buffs/pranks are separate bounded social slices, not automatic extras to chat or combat. Keep provider choices, native packaging and cloud costs behind existing readiness gates. The browser/phone-first client, possible PWA and later wrapper are delivery options, not solutions to server load or a promise of a native rewrite.
 

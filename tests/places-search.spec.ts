@@ -1,7 +1,8 @@
 import {test, expect} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
 
-test('Places title search uses current room stops and preserves native travel', async ({browser}) => {
+test('Places title search uses current room stops and preserves native travel', async ({browser,browserName}) => {
+ const tab=browserName==='webkit'&&process.platform==='darwin'?'Alt+Tab':'Tab';
  test.setTimeout(90000);
  const output = 'test-results/browser/places-search';
  mkdirSync(output, {recursive: true});
@@ -38,7 +39,12 @@ test('Places title search uses current room stops and preserves native travel', 
    await search.fill('definitely nowhere');
    await expect(page.locator('.places-search-status')).toHaveText('No matching places here.');
    await expect(results.getByRole('button')).toHaveCount(0);
+   await search.press('Enter');
+   await expect(page.getByRole('dialog',{name:'Places to go'})).toBeVisible();
+   await expect(search).toBeFocused();
    await search.fill('');
+   await search.press('Enter');
+   await expect(page.getByRole('dialog',{name:'Places to go'})).toBeVisible();
    await expect(townGroup).toHaveAttribute('open', '');
    await expect(page.locator('.places-primary')).toBeVisible();
    await search.fill('workshop');
@@ -54,21 +60,26 @@ test('Places title search uses current room stops and preserves native travel', 
    expect(button.y + button.height).toBeLessThanOrEqual(size.height);
    if (!size.touch) {
     await search.focus();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(workshop).toBeFocused();
+    await expect(page.getByRole('dialog',{name:'Places to go'})).toBeVisible();
+    await page.keyboard.press('Shift+'+tab);
+    await expect(search).toBeFocused();
+    await page.keyboard.press(tab);
     await expect(workshop).toBeFocused();
    }
    if (size.name === 'short') {
     await search.focus();
     const second = results.getByRole('button').nth(1);
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
+    await page.keyboard.press(tab);
     await expect(second).toBeFocused();
     const secondBounds = (await second.boundingBox())!;
     const headerBounds = (await page.locator('.dialog-head').boundingBox())!;
     expect(secondBounds.y).toBeGreaterThanOrEqual(headerBounds.y + headerBounds.height);
     expect(secondBounds.y + secondBounds.height).toBeLessThanOrEqual(size.height);
     await page.screenshot({path: output + '/short-second.png'});
-    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+'+tab);
     await expect(workshop).toBeFocused();
    }
    await page.screenshot({path: output + '/' + size.name + '.png'});
@@ -118,6 +129,7 @@ test('assisted walks can be stopped by touch or Escape without activating the de
    await p.goto('/?sky-study=1&phase=day&weather=clear');
    await expect.poll(() => p.evaluate(() => (window as any).__pilot?.metrics().ready)).toBe(true);
    await p.evaluate(n => document.documentElement.style.fontSize = n + '%', shape.text);
+   if (shape.text === 200) await expect(p.locator('.shell')).toHaveClass(/large-text/);
    await expect(stop).toBeHidden();
    expect((await feet()).position).toEqual({x:104,y:45});
    const playfield = await world.boundingBox();

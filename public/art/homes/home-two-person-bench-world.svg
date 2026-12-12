@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="92" viewBox="0 0 128 92">
+<title>Two-Person Bench</title>
+<ellipse cx="64" cy="83" rx="59" ry="7" fill="#47574335"/>
+<g stroke="#373e35" stroke-width="2.6" stroke-linejoin="round">
+ <path fill="#947054" d="M13 25l8-7h86l8 7-4 51-8 4-4-27H29l-5 27-8-4z"/>
+ <path fill="#c79762" d="M21 34V19q0-8 8-9 35-7 70 0 8 1 8 9v15l-7 15H28z"/>
+ <path fill="#68846e" d="M27 22q0-5 7-6 30-5 60 0 7 1 7 6v24H27z"/>
+ <path d="M64 17v24M31 24q15-4 29-1m8 0q15-3 29 1" fill="none" stroke="#a1aa77" stroke-width="1.5"/>
+ <path fill="#b88e60" d="M16 31h10l7 18h61l7-18h11l7 5-4 29H13L9 36z"/>
+ <path fill="#52735f" d="M29 42q17-6 35 0 19-6 36 0l5 13q-20 4-41 0-20 4-41 0z"/>
+ <path d="M64 43v11m-42 8h84" fill="none" stroke="#b9b87d" stroke-width="1.5"/>
+ <path d="M19 70h88l-3 5H22z" fill="#785947"/>
+</g>
+</svg>

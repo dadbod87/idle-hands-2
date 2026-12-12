@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Idle Hands 2 · Furnishing study</title>
+ <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+ <main>
+  <header><h1>Furnish the cottage</h1><p>Try a room layout.</p></header>
+  <div class="fitting">
+   <section aria-label="Room preview">
+    <div class="room">
+     <img src="/art/homes/home-starter-interior.svg" alt="">
+     <div id="placed"></div>
+    </div>
+    <div id="nooks" aria-label="Choose an area in the room"></div>
+   </section>
+   <section class="catalog" aria-labelledby="choices">
+    <h2 id="choices">Furnishings</h2>
+    <div id="catalog"></div>
+    <p id="description"></p>
+    <p id="result" role="status"></p>
+    <div class="actions"><button id="place" type="button"></button><button id="clear" type="button">Clear this area</button></div>
+   </section>
+  </div>
+ </main>
+ <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,20 +1,30 @@
 import{test,expect,type Page,type Locator}from'@playwright/test';import{mkdirSync,writeFileSync}from'node:fs';import{revealPlace}from'./helpers/places.ts';
+import {RECIPES,createWorkshop} from '../src/game/live-workshop.ts';
+import {worlds} from '../src/game/world.ts';
+import {LODGING_DOOR} from '../src/game/lodging.ts';
+import {MOSSBANK_ROAD} from '../src/game/mossbank-room.ts';
+import {ORCHARD_STOPS} from '../src/game/orchard.ts';
+import {POND_WATCH_STOPS} from '../src/game/pond-watch.ts';
+import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
+
+const expectedPlaces=[...worlds.square.stops,LODGING_DOOR,...ORCHARD_STOPS,...POND_WATCH_STOPS,PUMPWORKS_DOOR,MOSSBANK_ROAD]
+ .map(stop=>stop.id).sort();
+
 const out='test-results/browser',state=(p:Page)=>p.evaluate(()=>(window as any).__pilot.workshop()),scene=(p:Page)=>p.evaluate(()=>(window as any).__pilot.snapshot());
-for(const shape of[{name:'desktop',width:1440,height:900,touch:false},{name:'phone',width:360,height:640,touch:true}])test('crafting clarity '+shape.name+': native grouped travel, exact first output, stable real readiness and visible claimed Bag handoff',async({browser})=>{
+for(const shape of[{name:'desktop',width:1440,height:900,touch:false},{name:'phone',width:360,height:640,touch:true}])test('crafting clarity '+shape.name+': native grouped travel, exact first output, stable real readiness and visible claimed Bag handoff',async({browser,browserName})=>{
  mkdirSync(out,{recursive:true});const c=await browser.newContext({viewport:{width:shape.width,height:shape.height},hasTouch:shape.touch}),p=await c.newPage(),errors:string[]=[],api:string[]=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url());});const press=async(l:Locator)=>shape.touch?l.tap():l.click();
  async function close(){await press(p.getByRole('button',{name:'Close panel'}));}
  async function visit(id:string){await press(p.locator('#places'));await press(await revealPlace(p,'[data-destination="'+id+'"]'));await expect.poll(async()=>(await scene(p)).walking,{timeout:process.env.CI?30000:12000}).toBe(false);await expect.poll(async()=>(await scene(p)).nearby).toBe(id);await press(p.locator('#interact'));}
  try{
-  await p.goto('/');await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);const initial=await state(p);await press(p.locator('#places'));await expect(p.locator('[data-destination]')).toHaveCount(40);
+  await p.goto('/');await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);const initial=await state(p);await press(p.locator('#places'));await expect.poll(()=>p.locator('[data-destination]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-destination')).sort())).toEqual(expectedPlaces);
   await expect(p.locator('[data-places-group=town] [data-destination=lodging-door]')).toHaveCount(1);
-  await expect(p.locator('[data-destination]:not([data-destination^=outing-],[data-destination^=orchard-branch-],[data-destination=lodging-door])')).toHaveCount(32);
   for(const id of ['low-branch','two-forks','over-the-path'])await expect(p.locator('[data-destination="orchard-branch-'+id+'"]')).toHaveCount(1);for(const id of['outing-desk','outing-crossing','outing-detour','outing-post'])await expect(p.locator('[data-destination="'+id+'"]')).toHaveCount(1);await expect(p.locator('[data-destination]:visible')).toHaveCount(3);await expect(p.locator('.places-primary')).toContainText('Scrap depot');await expect(p.locator('.places-primary')).toContainText('Timber depot');await expect(p.locator('.places-primary')).toContainText('Supply depot');await p.screenshot({path:out+'/craft-'+shape.name+'-places.png'});const group=p.locator('[data-places-group=work]');await group.locator('summary').focus();await p.keyboard.press('Enter');await expect(group).toHaveAttribute('open','');expect((await state(p)).inventory).toEqual(initial.inventory);await close();
   await visit('workshop');await expect.poll(async()=>(await scene(p)).room).toBe('workshop');await visit('bench');await expect(p.locator('[data-claim]')).toBeHidden();await expect(p.locator('[data-craft=planter]')).toBeDisabled();await expect(p.locator('[data-recipe-reason=planter]')).toContainText('Need 2 scrap + 2 timber + 1 supplies');await expect(p.locator('[data-recipe-card=planter]')).toContainText('1 Optimistic planter');await expect(p.locator('[data-recipe-card=planter]')).toContainText('Bag · Furniture');await expect(p.locator('[data-recipe-time=planter]')).toHaveText('5 seconds · first planter');await p.screenshot({path:out+'/craft-'+shape.name+'-empty.png'});await close();await visit('door');await expect.poll(async()=>(await scene(p)).room).toBe('square');
   for(const id of['scrap','timber','supplies']){await visit(id);await press(p.locator('[data-collect]'));await expect.poll(async()=>(await state(p)).inventory[id]).toBe(6);await close();}
   await visit('workshop');await expect.poll(async()=>(await scene(p)).room).toBe('workshop');await visit('bench');await expect(p.locator('[data-craft=planter]')).toBeEnabled();await expect(p.locator('[data-recipe-reason="bridge-kit"]')).toContainText('Place your first planter');await p.screenshot({path:out+'/craft-'+shape.name+'-recipe.png'});await press(p.getByRole('button',{name:'Make Optimistic planter',exact:true}));const started=await state(p),job=started.job;expect(job.readyAt-job.startedAt).toBe(5000);expect(started.inventory).toEqual({scrap:4,timber:4,supplies:5});expect(started.owned.planter).toBe(0);await expect(p.locator('[data-bench-title]')).toBeFocused();await expect(p.locator('[data-bench-title]')).toBeInViewport();const claim=p.locator('[data-claim]');await expect(claim).toBeDisabled();const held=(await claim.boundingBox())!;await p.screenshot({path:out+'/craft-'+shape.name+'-working.png'});
   if(!shape.touch){await p.mouse.move(held.x+held.width/2,held.y+held.height/2);await p.mouse.down();}
-  await expect(claim).toBeEnabled({timeout:9000});expect(await claim.boundingBox()).toEqual(held);expect((await state(p)).owned.planter).toBe(0);expect((await state(p)).job).toEqual(job);await p.screenshot({path:out+'/craft-'+shape.name+'-ready.png'});if(!shape.touch){await p.mouse.move(1,1);await p.mouse.up();expect((await state(p)).owned.planter).toBe(0);}await press(claim);await expect(claim).toBeHidden();await expect(claim).toBeDisabled();const bag=p.locator('[data-bench-bag]');await expect(bag).toBeFocused();await expect(bag).toBeInViewport();expect(await bag.boundingBox()).toEqual(held);await expect(p.locator('[data-bench-work] [data-job]')).toContainText('Collected');await expect(p.locator('[data-bench-work] [data-job]')).toBeInViewport();const claimed=await state(p);expect(claimed.owned.planter).toBe(1);expect(claimed.job).toBe(null);expect(claimed.inventory).toEqual(started.inventory);await expect(p.locator('[data-recipe-time=planter]')).toHaveText('8 real hours');await p.screenshot({path:out+'/craft-'+shape.name+'-collected.png'});if(shape.touch){await p.setViewportSize({width:320,height:640});await p.evaluate(()=>document.documentElement.style.fontSize='200%');await bag.focus();await expect(bag).toBeInViewport();const word=await p.locator('[data-bench-title]').evaluate(el=>{const text=el.firstChild!,start=text.textContent!.indexOf('Optimistic'),r=document.createRange();r.setStart(text,start);r.setEnd(text,start+10);return r.getClientRects().length;});expect(word).toBe(1);await p.screenshot({path:out+'/craft-phone-collected200.png'});await p.evaluate(()=>document.documentElement.style.fontSize='100%');await p.setViewportSize({width:shape.width,height:shape.height});}await press(bag);await expect(p.locator('[data-bag-item=planter] h4')).toHaveText('Optimistic planter');await expect(p.locator('[data-bag-item=planter] .bag-stack-count')).toHaveText('1');await p.screenshot({path:out+'/craft-'+shape.name+'-bag.png'});
-  if(shape.touch){await close();await press(p.locator('#journal'));await press(p.locator('[data-activity-open=bench]'));for(const s of[{name:'narrow',width:320,height:640,text:100},{name:'short200',width:844,height:390,text:200},{name:'narrow200',width:320,height:640,text:200}]){await p.setViewportSize({width:s.width,height:s.height});await p.evaluate(n=>document.documentElement.style.fontSize=n+'%',s.text);expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const word=await p.locator('[data-recipe-card=planter] h4').evaluate(el=>{const text=el.firstChild!,start=text.textContent!.indexOf('Optimistic'),r=document.createRange();r.setStart(text,start);r.setEnd(text,start+'Optimistic'.length);return r.getClientRects().length;});expect(word,'item name must wrap at a word boundary').toBe(1);await p.getByRole('button',{name:'Close panel'}).focus();await p.keyboard.press('Tab');await expect(p.locator('[data-craft=planter]')).toBeFocused();const a=(await p.locator('[data-craft=planter]').boundingBox())!,head=(await p.locator('.dialog-head').boundingBox())!;expect(a.y).toBeGreaterThanOrEqual(head.y+head.height);expect(a.y+a.height).toBeLessThanOrEqual(s.height);const measurements=await p.locator('#panel-body').evaluate(root=>{
+  await expect(claim).toBeEnabled({timeout:9000});expect(await claim.boundingBox()).toEqual(held);expect((await state(p)).owned.planter).toBe(0);expect((await state(p)).job).toEqual(job);await p.screenshot({path:out+'/craft-'+shape.name+'-ready.png'});if(!shape.touch){await p.mouse.move(1,1);await p.mouse.up();expect((await state(p)).owned.planter).toBe(0);}await press(claim);await expect(claim).toBeHidden();await expect(claim).toBeDisabled();const bag=p.locator('[data-bench-bag]');await expect(bag).toBeFocused();await expect(bag).toBeInViewport();expect(await bag.boundingBox()).toEqual(held);await expect(p.locator('[data-bench-work] [data-job]')).toContainText('Collected');await expect(p.locator('[data-bench-work-detail]')).toHaveText('Place it to unlock bridge kits.');await expect(p.locator('[data-bench-work] [data-job]')).toBeInViewport();const claimed=await state(p);expect(claimed.owned.planter).toBe(1);expect(claimed.job).toBe(null);expect(claimed.inventory).toEqual(started.inventory);await expect(p.locator('[data-recipe-time=planter]')).toHaveText('8 real hours');await p.screenshot({path:out+'/craft-'+shape.name+'-collected.png'});if(shape.touch){await p.setViewportSize({width:320,height:640});await p.evaluate(()=>document.documentElement.style.fontSize='200%');await bag.focus();await expect(bag).toBeInViewport();expect(await p.locator('[data-bench-work-detail]').evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);const word=await p.locator('[data-bench-title]').evaluate(el=>{const text=el.firstChild!,start=text.textContent!.indexOf('Optimistic'),r=document.createRange();r.setStart(text,start);r.setEnd(text,start+10);return r.getClientRects().length;});expect(word).toBe(1);await p.screenshot({path:out+'/craft-phone-collected200.png'});await p.evaluate(()=>document.documentElement.style.fontSize='100%');await p.setViewportSize({width:shape.width,height:shape.height});}await press(bag);await expect(p.locator('[data-bag-item=planter]').getByRole('heading',{name:'Optimistic planter',exact:true})).toBeVisible();await expect(p.locator('[data-bag-item=planter] .bag-stack-count')).toHaveText('1');await p.screenshot({path:out+'/craft-'+shape.name+'-bag.png'});
+  if(shape.touch){await close();await press(p.locator('#journal'));await press(p.locator('[data-activity-open=bench]'));for(const s of[{name:'narrow',width:320,height:640,text:100},{name:'short200',width:844,height:390,text:200},{name:'narrow200',width:320,height:640,text:200}]){await p.setViewportSize({width:s.width,height:s.height});await p.evaluate(n=>document.documentElement.style.fontSize=n+'%',s.text);expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const word=await p.locator('[data-recipe-card=planter] h4').evaluate(el=>{const text=el.firstChild!,start=text.textContent!.indexOf('Optimistic'),r=document.createRange();r.setStart(text,start);r.setEnd(text,start+'Optimistic'.length);return r.getClientRects().length;});expect(word,'item name must wrap at a word boundary').toBe(1);await p.getByRole('button',{name:'Close panel'}).focus();await p.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');await expect(p.locator('[data-craft=planter]')).toBeFocused();const a=(await p.locator('[data-craft=planter]').boundingBox())!,head=(await p.locator('.dialog-head').boundingBox())!;expect(a.y).toBeGreaterThanOrEqual(head.y+head.height);expect(a.y+a.height).toBeLessThanOrEqual(s.height);const measurements=await p.locator('#panel-body').evaluate(root=>{
     const closed=[...root.querySelectorAll<HTMLDetailsElement>('details:not([open])')];
     // A closed HTML disclosure can report zero bounds for its descendants.
     // Measure the real controls after revealing them, then restore the panel.
@@ -37,8 +47,126 @@ for(const shape of[{name:'desktop',width:1440,height:900,touch:false},{name:'pho
 test('shared crafting: pending server response preserves start and collection focus, closed panel stays closed',async({page:p})=>{
  const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('/?town=1');await p.getByRole('button',{name:'Ivy',exact:true}).click();await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.town()?.playerId)).toBe('craft-maker');
  const close=()=>p.getByRole('button',{name:'Close panel'}).click();async function visit(id:string){await p.locator('#places').click();await(await revealPlace(p,'[data-destination="'+id+'"]')).click();await expect.poll(async()=>(await scene(p)).walking,{timeout:process.env.CI?30000:12000}).toBe(false);await expect.poll(async()=>(await scene(p)).nearby).toBe(id);await p.locator('#interact').click();}
- expect((await state(p)).inventory).toEqual({scrap:0,timber:0,supplies:0});for(const id of['scrap','timber','supplies']){await visit(id);await p.locator('[data-collect]').click();await expect.poll(async()=>(await state(p)).inventory[id]).toBe(6);await close();}
- await visit('workshop');await expect.poll(async()=>(await scene(p)).room).toBe('workshop');await visit('bench');await p.locator('[data-craft=planter]').click();await expect(p.locator('[data-bench-title]')).toBeFocused();const job=(await state(p)).job;expect(job.readyAt-job.startedAt).toBe(5000);expect((await state(p)).owned.planter).toBe(0);const head=(await p.locator('.dialog-head').boundingBox())!,title=(await p.locator('[data-bench-title]').boundingBox())!;expect(title.y).toBeGreaterThanOrEqual(head.y+head.height);await expect(p.locator('[data-claim]')).toBeEnabled({timeout:9000});expect((await state(p)).owned.planter).toBe(0);await p.locator('[data-claim]').click();await expect(p.locator('[data-bench-bag]')).toBeFocused();expect((await state(p)).owned.planter).toBe(1);
+ expect((await state(p)).inventory).toEqual({scrap:0,timber:0,supplies:0});
+ await visit('workshop');
+ await expect.poll(async()=>(await scene(p)).room).toBe('workshop');
+ await visit('bench');
+ await p.locator('[data-recipe-depot=planter]').click();
+ await expect(p.getByRole('dialog',{name:'Scrap depot'})).toBeVisible();
+ expect((await state(p)).inventory.scrap).toBe(0);
+ await p.locator('[data-collect=scrap]').click();
+ await expect.poll(async()=>(await state(p)).inventory.scrap).toBeGreaterThanOrEqual(2);
+ await p.getByRole('button',{name:'Walk back to the work bench',exact:true}).click();
+ await expect(p.getByRole('dialog',{name:'Your work bench'})).toBeVisible();
+ await expect(p.locator('[data-recipe-depot=planter]')).toHaveText('Find timber depot');
+ for(const id of ['timber','supplies']){
+  await p.getByRole('button',{name:'Find '+id+' depot',exact:true}).click();
+  await p.locator('[data-collect='+id+']').click();
+  await expect.poll(async()=>(await state(p)).inventory[id]).toBe(6);
+  await p.getByRole('button',{name:'Walk back to the work bench',exact:true}).click();
+  await expect(p.getByRole('dialog',{name:'Your work bench'})).toBeVisible();
+ }
+ await p.locator('[data-craft=planter]').click();await expect(p.locator('[data-bench-title]')).toBeFocused();const job=(await state(p)).job;expect(job.readyAt-job.startedAt).toBe(5000);expect((await state(p)).owned.planter).toBe(0);const head=(await p.locator('.dialog-head').boundingBox())!,title=(await p.locator('[data-bench-title]').boundingBox())!;expect(title.y).toBeGreaterThanOrEqual(head.y+head.height);await expect(p.locator('[data-claim]')).toBeEnabled({timeout:9000});expect((await state(p)).owned.planter).toBe(0);await p.locator('[data-claim]').click();await expect(p.locator('[data-bench-bag]')).toBeFocused();expect((await state(p)).owned.planter).toBe(1);
  let release!:()=>void,received!:()=>void;const held=new Promise<void>(r=>release=r),seen=new Promise<void>(r=>received=r);await p.route('**/api/town/command',async route=>{if(route.request().postDataJSON().kind!=='craft')return route.continue();const response=await route.fetch();expect(response.ok()).toBe(true);received();await held;await route.fulfill({response}).catch(()=>{});});
  try{await p.locator('[data-craft=planter]').click();await seen;await close();release();await expect.poll(async()=>(await state(p)).job?.recipe).toBe('planter');await expect(p.getByRole('dialog')).toBeHidden();await expect(p.locator('[data-bench-title]')).toBeHidden();expect(await p.evaluate(()=>document.activeElement?.matches('[data-bench-title],[data-bench-bag]'))).toBe(false);const after=await state(p);expect(after.job.readyAt-after.job.startedAt).toBe(8*60*60*1000);expect(after.inventory).toEqual({scrap:2,timber:2,supplies:4});expect(after.owned.planter).toBe(1);expect(errors).toEqual([]);mkdirSync(out,{recursive:true});writeFileSync(out+'/craft-shared-proof.json',JSON.stringify({disclosure:'Fresh fictional Ivy on real disposable ih2_browser HTTP/SQL; native gathering and real5secondcraft, explicit claim. Second real server craft reply held unchanged until panel closed. No stock, clock or position injection. Aster/Bea/Casey48kit/2planter existing seeds unused.',firstJob:job,secondJob:after.job,inventory:after.inventory,ownedPlanter:after.owned.planter,closedPanelNotReopened:true,errors},null,2)+'\n');}finally{release();}
+});
+
+test('a missing recipe ingredient offers a round trip on a narrow phone',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ try{
+  const page=await context.newPage(),control=(name:string)=>page.getByRole('button',{name,exact:true});
+  await page.goto('/');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  const initial=await state(page);
+  await control('Places').tap();
+  await (await revealPlace(page,'[data-destination=workshop]')).tap();
+  await expect.poll(async()=>(await scene(page)).nearby).toBe('workshop');
+  await page.locator('#interact').tap();
+  await expect.poll(async()=>(await scene(page)).room).toBe('workshop');
+  await control('Places').tap();
+  await page.locator('[data-destination=bench]').tap();
+  await expect.poll(async()=>(await scene(page)).nearby).toBe('bench');
+  await page.locator('#interact').tap();
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const card=page.locator('[data-recipe-card=planter]');
+  await expect(card).toContainText('Need 2 scrap + 2 timber + 1 supplies.');
+  const depot=card.getByRole('button',{name:'Find scrap depot',exact:true});
+  const reason=card.locator('[data-recipe-reason]');
+  await reason.focus();
+  await expect(depot).toBeInViewport({ratio:1});
+  await expect(depot).toHaveAccessibleDescription('Need 2 scrap + 2 timber + 1 supplies.');
+  expect(await reason.evaluate(node=>{
+   const title=node.closest('dialog')?.querySelector('header')?.getBoundingClientRect();
+   return !!title&&node.getBoundingClientRect().top>=title.bottom&&node.scrollHeight<=node.clientHeight;
+  })).toBe(true);
+  const size=await depot.boundingBox();
+  expect(size?.width).toBeGreaterThanOrEqual(44);
+  expect(size?.height).toBeGreaterThanOrEqual(44);
+  expect(await page.locator('#panel').evaluate(panel=>panel.scrollWidth<=panel.clientWidth)).toBe(true);
+  await page.screenshot({path:info.outputPath('phone-material-route-200.png')});
+  await depot.tap();
+  await expect(page.getByRole('dialog',{name:'Scrap depot'})).toBeVisible();
+  const arrived=await state(page);
+  expect(arrived.inventory).toEqual(initial.inventory);
+  expect(arrived.job).toBeNull();
+  await control('Collect available scrap').tap();
+  await expect.poll(async()=>(await state(page)).inventory.scrap).toBeGreaterThanOrEqual(2);
+  await control('Walk back to the work bench').tap();
+  await expect(page.getByRole('dialog',{name:'Your work bench'})).toBeVisible();
+  await expect(card.getByRole('button',{name:'Find timber depot',exact:true})).toBeVisible();
+  expect((await state(page)).job).toBeNull();
+ }finally{await context.close();}
+});
+
+
+test('workbench keeps recipe controls quiet as the clock advances',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:646},hasTouch:true});
+ try{
+  const page=await context.newPage();
+  const save=createWorkshop(Date.now()-1500);
+  save.inventory={...RECIPES.planter.cost};
+  await page.addInitScript(saved=>localStorage.setItem('ih2:workshop:v2',JSON.stringify(saved)),save);
+  await page.goto('/');
+  await expect(page.locator('.pilot-tag span')).toContainText('saved here');
+  await page.getByRole('button',{name:'Journal',exact:true}).tap();
+  await page.locator('[data-activity-open=bench]').tap();
+  const craft=page.locator('[data-craft=planter]');
+  await expect(craft).toBeEnabled();
+  await craft.tap();
+  const clock=page.locator('[data-job]');
+  const work=page.locator('[data-bench-work]');
+  const claim=page.locator('[data-claim]');
+  await expect(work).toHaveAttribute('data-phase','running');
+  await expect(claim).toBeDisabled();
+  await page.evaluate(()=>{
+   const panel=document.querySelector('#panel-body')!;
+   const targets='[data-recipe-card],[data-bench-title],[data-bench-work-detail],[data-bench-work],[data-claim],[data-bench-bag]';
+   const count={recipes:0,workSummary:0,clock:0};
+   const monitor=new MutationObserver(records=>{
+    for(const record of records){
+     const target=record.target instanceof Element?record.target:record.target.parentElement;
+     if(target?.closest('[data-job]'))count.clock++;
+     else if(target?.closest('[data-recipe-card]'))count.recipes++;
+     else if(target?.matches(targets))count.workSummary++;
+    }
+   });
+   monitor.observe(panel,{childList:true,subtree:true,characterData:true,attributes:true});
+   Object.defineProperty(window,'__benchRefresh',{get:()=>({...count})});
+   const finish=new MutationObserver(()=>{if(panel.querySelector('[data-bench-work]')?.getAttribute('data-phase')==='ready'){monitor.disconnect();finish.disconnect();}});
+   finish.observe(panel.querySelector('[data-bench-work]')!,{attributes:true,attributeFilter:['data-phase']});
+  });
+  const starting=await clock.textContent();
+  await expect(clock).not.toHaveText(starting!);
+  const counts=await page.evaluate(()=>(window as Window&{__benchRefresh?:Record<string,number>}).__benchRefresh);
+  expect(counts?.clock,'The countdown still moves in the running phase.').toBeGreaterThan(0);
+  await info.attach('stable-workbench-dom',{body:JSON.stringify(counts),contentType:'application/json'});
+  expect(counts?.recipes,'Recipe controls remain untouched while the same job runs.').toBe(0);
+  expect(counts?.workSummary,'The job summary stays put while the timer changes.').toBe(0);
+  await expect(claim).toBeEnabled({timeout:8000});
+  await expect(clock).toHaveText('✓ Ready to collect');
+  await claim.tap();
+  await expect(page.locator('[data-bench-bag]')).toBeVisible();
+  await expect(clock).toHaveText('✓ Collected');
+  await expect(page.locator('[data-recipe-time=planter]')).toContainText('8 real hours');
+ }finally{await context.close();}
 });

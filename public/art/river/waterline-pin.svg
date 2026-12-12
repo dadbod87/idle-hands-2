@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<title>Riverwalk Waterline Pin</title>
+<path d="M24 4 43 14v19L24 44 5 33V14Z" fill="#d2ad6d" stroke="#303e36" stroke-width="3" stroke-linejoin="round"/>
+<path d="m24 10 13 7v12l-13 8-13-8V17Z" fill="#457d7c" stroke="#564b36" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M11 22c4 2 8 2 12 0s8-2 14 1v5c-6-3-10-3-14-1s-8 2-12 0Z" fill="#dce8c8"/>
+<circle cx="25" cy="15" r="2.3" fill="#efd198"/>
+<path d="m16 34 8 4 8-4" fill="none" stroke="#f1ca88" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

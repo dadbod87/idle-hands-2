@@ -22,7 +22,9 @@ async function scheduled(options:{playerClock?:number;projectClock?:number;after
    return{rows:[{credits:1,observed_at:options.projectClock??start,funded_at:null,ready_at:null,opened_at:null}]};
   }
   if(sql.startsWith('update ih2.cafe_project ')){projectWrite=args;return{rows:[]};}
-  if(sql.startsWith('update ih2.players set workshop=')){written=args[1];return{rows:[]};}
+  if(sql.trimStart().startsWith('with saved as (')&&sql.includes('insert into ih2.command_receipts(')){
+   written=args[1];receipt=args[5];throw stop;
+  }
   if(sql.startsWith('insert into ih2.command_receipts(')){receipt=args[3];throw stop;}
   if(sql.startsWith('update ih2.bridge ')||sql.startsWith('update ih2.noticeboard ')||sql.startsWith('select payload_hash,result ')||sql.startsWith('select id::text,owner_id,level,placements,workroom_placements,plan_id,yard ')||sql.startsWith('select id::text,level,placements,workroom_placements,plan_id,yard ')||sql.startsWith('select build from ih2.housing_builds '))return{rows:[]};
   throw Error('Unmodelled transaction query: '+sql);

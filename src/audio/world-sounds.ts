@@ -1,4 +1,14 @@
-export type WorldCue = 'door' | 'gather' | 'craft';
+import {FIELD_CUES,renderFieldCue,type FieldCue} from './combat-cues.ts';
+
+import {RIVER_CUES,renderRiverCue,type RiverCue} from './river-cues.ts';
+
+export type WorldCue = 'door' | 'gather' | 'craft' | FieldCue | RiverCue;
+
+export function fieldEquipCue(action:unknown):'equip'|undefined{
+ if(typeof action!=='string')return;
+ if(action==='equip'||action.startsWith('equip-')||action.startsWith('fit-')||
+  action==='borrow-vest'||action==='borrow-blade'||action==='borrow-bow'||action==='borrow-staff')return 'equip';
+}
 
 export function rewardCue(command: Record<string, unknown>): WorldCue | undefined {
   const action = (value: unknown) => (value as { action?: string } | undefined)?.action;
@@ -14,6 +24,20 @@ export function rewardCue(command: Record<string, unknown>): WorldCue | undefine
       if (action(command.carpentryAction) === 'gather-pine') return 'gather';
       if (action(command.carpentryAction) === 'claim-easel') return 'craft';
       break;
+    case 'wear-mosswalk-boots':
+    case 'wear-waterline-pin':
+      if(command.wear===true)return 'equip';
+      break;
+    case 'wear-headwear':
+      if(typeof command.item==='string'&&command.item!=='none')return 'equip';
+      break;
+    case 'tailoring': {
+      const fit=command.action as {kind?:string;wear?:unknown;color?:unknown}|undefined;
+      if(fit?.wear===true&&['wear-shirt','wear-trousers','wear-gloves','style','style-coat','style-cape'].includes(fit.kind??''))
+        return 'equip';
+      if(fit?.kind==='wear'&&typeof fit.color==='string'&&fit.color!=='none')return 'equip';
+      break;
+    }
     case 'commission':
       if (action(command.commissionAction) === 'complete') return 'craft';
       break;
@@ -27,14 +51,21 @@ export class WorldSounds {
   private context?: AudioContext;
   private gain?: GainNode;
   private voice?: AudioBufferSourceNode;
+  private rainVoice?: {source: AudioBufferSourceNode; gain: GainNode};
+  private rainBuffer?: AudioBuffer;
+  private rainHere = false;
+  private rainPreferred = false;
   private readonly clips = new Map<WorldCue, AudioBuffer>();
 
-  constructor(private readonly changed: () => void) {}
+  private readonly changed: () => void;
+
+  constructor(changed: () => void) { this.changed = changed; }
 
   setVolume(value: number) {
     if (!Number.isFinite(value) || value < 0 || value > 1) return;
     this.volume = value;
     if (this.gain) this.gain.gain.value = value;
+    this.syncRain();
     this.changed();
   }
 
@@ -62,16 +93,21 @@ export class WorldSounds {
       gain.gain.value = this.volume;
       gain.connect(context.destination);
       this.gain = gain;
-      for (const cue of ['door', 'gather', 'craft'] as const) {
-        const samples = renderAccent(cue);
-        const buffer = context.createBuffer(1, samples.length, AUDIO_RATE);
+      const output=context;
+      const add=(cue:WorldCue,samples:Float32Array<ArrayBuffer>)=>{
+
+        const buffer = output.createBuffer(1, samples.length, AUDIO_RATE);
         buffer.copyToChannel(samples, 0);
         this.clips.set(cue, buffer);
-      }
+      };
+      for(const cue of ['door','gather','craft'] as const)add(cue,renderAccent(cue));
+      for(const cue of FIELD_CUES)add(cue,renderFieldCue(cue,AUDIO_RATE));
+      for(const cue of RIVER_CUES)add(cue,renderRiverCue(cue,AUDIO_RATE));
       context.onstatechange = () => {
         if (this.context === context && context?.state !== 'running') this.disable();
       };
       this.enabled = true;
+      this.syncRain();
       this.changed();
     } catch {
       if (!context || this.context === context) {
@@ -102,6 +138,78 @@ export class WorldSounds {
     }
   }
 
+  setRainPreference(enabled: boolean) {
+    this.rainPreferred = enabled;
+    this.syncRain();
+  }
+
+  setOutdoorDrizzle(active: boolean) {
+    if (this.rainHere === active) return;
+    this.rainHere = active;
+    this.syncRain();
+  }
+
+  private makeRain(context: AudioContext) {
+    const rate = 12_000;
+    const buffer = context.createBuffer(1, rate * 8, rate);
+    const samples = buffer.getChannelData(0);
+    let random = 104107;
+    let soft = 0;
+    let slow = 0;
+    for (let i = 0; i < samples.length; i++) {
+      random = (Math.imul(1664525, random) + 1013904223) >>> 0;
+      const noise = random / 2147483648 - 1;
+      soft += (noise - soft) * .46;
+      slow += (soft - slow) * .04;
+      // A short taper joins the loop without a click.
+      const seam = Math.min(1, i / 360, (samples.length - i - 1) / 360);
+      samples[i] = (soft - slow) * seam;
+    }
+    return buffer;
+  }
+
+  private syncRain() {
+    const context = this.context;
+    if (!this.rainHere || !this.rainPreferred || !this.volume || document.hidden ||
+        !this.enabled || context?.state !== 'running' || !this.gain) {
+      this.stopRain();
+      return;
+    }
+    if (this.rainVoice) return;
+    const source = context.createBufferSource();
+    this.rainBuffer ??= this.makeRain(context);
+    source.buffer = this.rainBuffer;
+    source.loop = true;
+    const gain = context.createGain();
+    const time = context.currentTime;
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(.075, time + .2);
+    source.connect(gain);
+    gain.connect(this.gain);
+    this.rainVoice = {source, gain};
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start();
+  }
+
+  private stopRain(immediate = false) {
+    const rain = this.rainVoice;
+    this.rainVoice = undefined;
+    if (!rain || !this.context) return;
+    const time = this.context.currentTime;
+    rain.gain.gain.cancelScheduledValues(time);
+    if (immediate) {
+      rain.gain.disconnect();
+      rain.source.stop();
+      return;
+    }
+    // A short fade makes a doorway or weather change a soft transition.
+    rain.gain.gain.setTargetAtTime(0, time, .035);
+    rain.source.stop(time + .16);
+  }
+
   private stopVoice() {
     const voice = this.voice;
     this.voice = undefined;
@@ -114,6 +222,7 @@ export class WorldSounds {
   disable() {
     this.enabled = false;
     this.stopVoice();
+    this.stopRain(true);
     this.gain?.disconnect();
     this.gain = undefined;
     const context = this.context;

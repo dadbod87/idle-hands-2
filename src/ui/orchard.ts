@@ -11,6 +11,7 @@ const unavailable = 'The browser cannot safely save orchard progress here.';
 type Host = {
  open:(title:string)=>void; close:()=>void; body:HTMLElement; feedback:(text:string)=>void;
  walk:(stop:Stop)=>void; at:(stop:Stop)=>boolean; pick:(branch:BranchId)=>void;
+ packed?:()=>void;
 };
 
 type OrchardResult=ReturnType<typeof writeOrchard>&{fresh?:boolean};
@@ -86,6 +87,7 @@ export class OrchardUI {
   const details=document.createElement('p');
   details.textContent=branch?'Branches ripen in eight real hours. Pack two apples at Orchard walk.':'Two apples make one snack. Packing takes 30 real minutes.';
   details.className='orchard-note';
+  if(shared&&!branch)details.textContent+=' Bring a packed snack to Lower Pumpworks to restore Health after your oatcake is gone.';
 
   let ready = this.current;
   let saving = false;
@@ -173,6 +175,7 @@ export class OrchardUI {
      ready=owner.current={status:'ready',raw:result.raw,state:result.state};
      if (!present()) return;
      owner.host.feedback(result.message);
+     if (!shared && action?.kind==='pack') owner.host.packed?.();
      if (action?.kind==='pick' && result.fresh!==false) {
       owner.host.close();
       owner.host.pick(action.branch);

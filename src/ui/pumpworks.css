@@ -1,0 +1,327 @@
+.pump-health {
+ position:absolute;
+ right:12px;
+ bottom:12px;
+ width:min(11rem,calc(100% - 24px));
+ max-width:48%;
+ padding:6px 10px;
+ background:#f8f1df;
+ border:1px solid #4c6258;
+ box-shadow:2px 2px 0 #39463a3d;
+ pointer-events:none;
+ font-size:.82rem;
+}
+.pump-armor { display:block; margin-top:2px; }
+.pump-health label,.pumpworks-panel label { display:grid; gap:3px; }
+.pump-health progress,.pumpworks-panel progress { width:100%; height:.65rem; accent-color:#637f63; }
+.pumpworks-panel { display:grid; gap:.55rem; }
+#panel-body .pumpworks-panel p { margin:0; }
+.pumpworks-panel .destination { min-height:44px; margin:0; }
+.pumpworks-panel .destination[hidden] { display:none; }
+#panel-body .pumpworks-panel [role=status]:empty { display:none; }
+.pump-controls {
+ display:grid;gap:4px;min-width:0;padding:5px 8px;border:1px solid #819582;background:#e6ebd7;
+ font-size:.8rem;align-self:stretch;
+}
+.pump-controls[hidden] { display:none; }
+.pump-action-row { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px; }
+.pump-action-row button { min-width:0;min-height:44px;padding:6px 9px;font-size:.9rem; }
+.pump-controls[data-phase=windup] { background:#f5d9a6;border-color:#8a6445; }
+.pump-controls[data-phase=recover] { background:#e0ead4;border-color:#587250; }
+#depths-controls[data-opening-in-reach] .pump-action-row button:first-child {
+ border-color:#3c6446;background:#d2e6a6;box-shadow:inset 0 0 0 1px #3c6446;
+}
+#depths-controls .pump-action-row button[aria-pressed=true] {
+ border-color:#315750;background:#cae2d5;box-shadow:inset 0 0 0 2px #315750;
+}
+#depths-controls [data-weapon-resetting]{position:relative}
+#depths-controls [data-weapon-resetting]::after{
+ content:'';position:absolute;inset:auto 7px 3px;height:3px;border-radius:2px;
+ background:repeating-linear-gradient(115deg,#605843 0 3px,transparent 3px 6px);
+}
+.pump-control-status { font-weight:bold; }
+#panel-body .bag-slots .pump-armor-condition { grid-column:1/-1;font-size:.82rem; }
+.pump-armor-condition strong { display:block; }
+#panel-body .pump-armor-example { grid-column:1/-1;font-size:.82rem; }
+.pump-armor-example summary { padding:.35rem 0;cursor:pointer; }
+.pump-armor-example p { margin:.2rem 0; }
+
+.pump-armor-service { grid-column:1/-1;min-height:44px;overflow-wrap:anywhere; }
+.pump-armor-service[hidden] { display:none; }
+.pump-armor-finish { grid-column:1/-1;display:grid;gap:6px;min-width:0; }
+.pump-armor-finish label { display:grid;gap:4px;font-size:.82rem; }
+.pump-armor-finish :is(select,button) { min-height:44px;min-width:0;font:inherit; }
+.pump-armor-finish button { margin:0; }
+.pump-weapon-skill { grid-column:1/-1;display:grid;gap:3px;min-width:0;font-size:.82rem;color:#344e41; }
+.pump-weapon-skill progress { display:block;width:100%;height:.65rem;accent-color:#637f63; }
+#panel-body .pump-weapon-skill p { margin:0; }
+.weapon-facts {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr));gap:4px;
+ margin:2px 0 5px;
+}
+.weapon-facts > div { background:#ede4c9;border:1px solid #b1a382;border-radius:3px;padding:4px 7px; }
+.weapon-facts .weapon-defense-facts { grid-column:1/-1; }
+.weapon-facts dt,.weapon-facts dd { margin:0;overflow-wrap:anywhere; }
+.weapon-facts dd { font-weight:bold;font-variant-numeric:tabular-nums;color:#24372d;font-size:.9rem; }
+
+
+@media(max-width:650px), (max-height:480px) {
+ #location[data-room=pumpworks] { padding:5px 8px; }
+ #location[data-room=pumpworks] > :is(span,small) { display:none; }
+}
+@media(max-width:650px) {
+ .pump-health { top:66px;bottom:auto;right:10px;width:100px; }
+ .game-controls .pump-controls { flex:1 0 100%; }
+}
+@media(max-height:480px) and (min-width:651px) {
+ .pump-health { top:6px;bottom:auto;right:9px;width:135px;font-size:.62rem; }
+ #location[data-room=pumpworks] { top:6px;left:8px;max-width:38%;font-size:.74rem; }
+ #panel:has(.pumpworks-panel) { width:min(680px,calc(100vw - 24px)); }
+ #panel:has(.pumpworks-panel) .dialog-head { padding:6px 12px; }
+ #panel:has(.pumpworks-panel) .dialog-head h2 { font-size:1.12rem; }
+ #panel-body:has(.pumpworks-panel) { padding:10px 12px; }
+ .pumpworks-panel { gap:7px; }
+ #panel-body .pumpworks-panel p { line-height:1.25; }
+ .pumpworks-panel .destination { padding:6px 12px; }
+ .game-controls .pump-controls { flex:1 0 100%; }
+ .pump-controls { padding:2px 6px; }
+}
+
+.pump-action-row kbd { display:block;opacity:.83;font:500 .68em/1.3 'Courier New',monospace; }
+@media(pointer:coarse),(max-height:480px) { .pump-action-row kbd { display:none; } }
+
+.pump-controls .pump-health {
+ position:static;width:auto;max-width:none;padding:0;
+ background:transparent;box-shadow:none;border:0;
+ font-size:.85em;
+}
+.pump-controls .pump-health label { gap:2px; }
+.pump-controls .pump-health progress { height:.45rem; }
+.pump-readout { min-width:0; }
+.pump-enemy-meter { position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden; }
+@media(max-width:650px),(max-height:480px) {
+ .game-controls .pump-controls { display:flex;align-items:center;gap:8px; }
+ .game-controls .pump-controls[hidden] { display:none; }
+ .pump-readout { flex:1 1 auto; }
+ .pump-action-row { flex:0 0 57%; }
+ .pump-action-row button { min-height:44px; }
+}
+
+.world-wrap:has(#location[data-room=pumpworks]) #stop-assisted-walk {
+ min-height:44px;padding:6px 9px;font-size:.8rem;
+}
+@media(max-height:480px) and (min-width:651px) {
+ .shell:has(.pump-controls:not([hidden])) {
+  height:100dvh;min-height:0;grid-template-rows:auto minmax(112px,1fr) auto;
+ }
+ .shell:has(.pump-controls:not([hidden])) > header { padding:3px 8px; }
+ .shell:has(.pump-controls:not([hidden])) > header :is(.brand-mark,.pilot-tag) { display:none; }
+ .shell:has(.pump-controls:not([hidden])) > header .brand h1 { font-size:1.25rem; }
+ .shell:has(.pump-controls:not([hidden])) > footer { display:grid;grid-template-columns:minmax(110px,.26fr) minmax(0,1fr);gap:6px;padding:4px 8px; }
+ .shell:has(.pump-controls:not([hidden])) > footer #feedback {
+  display:block;height:3.9em;min-height:0;margin:0;overflow:auto;
+ }
+ .shell:has(.pump-controls:not([hidden])) .game-controls {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+ }
+ .shell:has(.pump-controls:not([hidden])) .pump-controls { grid-column:1/-1; }
+}
+
+.field-touch-ring {
+ position:absolute;width:58px;height:58px;transform:translate(-50%,-50%);border-radius:50%;
+ border:2px solid #d5d8bd;background:#2d40323c;box-shadow:0 0 0 1px #304137aa;pointer-events:none;
+}
+.field-touch-ring::after {
+ content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;
+ transform:translate(calc(-50% + var(--thumb-x)),calc(-50% + var(--thumb-y)));
+ border-radius:50%;border:2px solid #52684d;background:#f2e8b5;
+}
+
+#panel-body .field-kerchief label { grid-column:1/-1; display:grid; gap:4px; font-size:.84rem; }
+#panel-body .field-kerchief .sewing-wear { display:flex; }
+#panel-body .field-kerchief select { max-width:100%; min-height:44px; padding:6px 9px; font:inherit; }
+.field-kerchief > .outfit-preview {
+ grid-column:1/-1;
+ justify-self:center;
+ width:76px;
+ height:100px;
+ background:#e5d8ae;
+ border:1px solid #938774;
+ border-radius:3px;
+}
+.forge-profile {
+ display:grid;
+ grid-template-columns:64px minmax(0,1fr);
+ grid-template-rows:auto auto;
+ column-gap:10px;
+ align-items:center;
+}
+.forge-profile img { grid-row:1/3; }
+.forge-profile h3 { margin:0; }
+[data-forge-recipe] { min-width:0; row-gap:4px; }
+[data-forge-recipe] > :nth-child(n+4) { grid-column:1/-1; }
+[data-forge-recipe] > button { min-width:0; overflow-wrap:anywhere; }
+.forge-profile[data-current-forge-order] {
+ gap:6px 10px;
+ padding:7px;
+ border:1px solid #9a966f;
+ border-radius:5px;
+ background:#e3e7cf;
+}
+
+
+@media(max-width:650px) {
+ .world-wrap:has(#location[data-room=pumpworks]) #stop-assisted-walk {
+  top:56px;left:12px;right:auto;bottom:auto;
+ }
+}
+
+@media(max-width:650px),(max-height:480px) {
+ #location:is([data-room=pumpworks-depths],[data-room=pumpworks-sluice]) { padding:5px 8px; max-width:52%; }
+ #location:is([data-room=pumpworks-depths],[data-room=pumpworks-sluice]) > :is(span,small) { display:none; }
+}
+
+.depths-journal {
+ display:grid;grid-template-columns:minmax(50px,72px) minmax(0,1fr);gap:4px 10px;
+ align-items:start;padding:8px;border:1px solid #94805f;background:#f4ead2;
+}
+.depths-journal img { grid-row:1/3;width:100%; }
+.depths-journal .destination { grid-column:2;min-height:44px; }
+#panel-body .depths-journal :is(h3,p) { margin:0; }
+.depths-journal-report dl {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ gap:.35rem .6rem;
+ margin:0;
+ padding:.7rem;
+ border:1px solid #94805f;
+ background:#f4ead2;
+ font-size:.9rem;
+}
+.depths-journal-report dd { margin:0; text-align:right; }
+
+@media(max-width:650px) {
+ .game-controls #depths-controls { flex-wrap:wrap; }
+ #depths-controls .pump-readout { flex:1 1 6em; }
+ #depths-controls .pump-action-row { flex:1 1 max(54%,9.8rem); grid-template-columns:repeat(3,minmax(min-content,1fr)); }
+ #depths-controls .pump-action-row button { padding-inline:3px; overflow-wrap:normal; }
+}
+
+[data-pump-journal] > .destination[hidden] { display: none; }
+
+.pump-condition { margin-top:2px; font-size:.75rem; }
+.pump-condition[hidden] { display:none; }
+
+.pump-mana { display:block; margin-top:2px; font-size:.75rem; }
+.pump-mana[hidden], #depths-controls button[hidden] { display:none; }
+.pump-food-face { font-size:inherit; white-space:nowrap; }
+.pump-food-face small { font:700 .7em/1 'Courier New',monospace; }
+.pump-food-clock { display:block;font:700 .65em/1.1 'Courier New',monospace; }
+.pump-food-clock[hidden], .pump-action-row [data-snack-wait] kbd { display:none; }
+.game-controls #depths-controls [data-snack-wait] {
+ flex-direction:column;gap:1px;padding-block:3px;line-height:1.08;
+}
+#depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-action-row {
+ grid-template-columns:repeat(4,minmax(0,1fr));
+}
+@media(max-width:430px) {
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-action-row { flex-basis:100%; container-type:inline-size; }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-action-row button { font-size:min(.9rem,7cqi); }
+ #depths-controls .pump-readout { container:field-readout / inline-size; }
+ #depths-controls .pump-control-status { display:block; min-block-size:3lh; }
+ @container field-readout (min-width:8rem) {
+  #depths-controls .pump-control-status { min-block-size:2lh; }
+ }
+}
+@media(max-height:480px) and (min-width:651px) {
+ .shell:has(#depths-controls:not([hidden])) .game-controls > button {
+  min-height:44px; padding:4px 6px; font-size:.72rem; line-height:1.15;
+ }
+ #depths-controls .pump-action-row button { font-size:.78rem; }
+ .shell:has(#depths-controls:is([data-ward-equipped],[data-repeater-equipped]):not([hidden])) #location { font-size:.64rem; }
+ .shell:has(#depths-controls:is([data-ward-equipped],[data-repeater-equipped]):not([hidden])) #feedback { font-size:.72rem; height:3em; }
+}
+
+.pump-condition-alert {
+ position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;
+}
+.pump-armor-line { display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .45em;min-width:0; }
+.pump-condition {
+ display:block;min-block-size:1.2em;font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+.pump-condition[data-stage=Worn], .pump-condition[data-stage=Broken] { color:#813323;font-weight:700; }
+@media(max-width:650px),(max-height:480px) {
+ .pump-armor-line .pump-condition, #depths-controls .pump-condition {
+  font-size:clamp(10px,.68rem,13px);
+ }
+}
+@media(max-width:400px) {
+ .shell:has(#depths-controls:not([hidden])) > footer #feedback {
+  height:min(2em,42px);min-height:0;margin:0;overflow:auto;
+ }
+ .shell:has(:is(#depths-controls,#pump-controls[data-repeater-equipped]):not([hidden])) .game-controls > button :is(svg,[aria-hidden=true]) {
+  display:none;
+ }
+ .shell:has(#depths-controls:not([hidden])) .game-controls > button {
+  min-height:44px;
+ }
+}
+@media(max-height:480px) and (min-width:651px) {
+ .shell:has(#depths-controls:not([hidden])) > footer {
+  grid-template-columns:minmax(100px,.16fr) minmax(0,1fr);
+ }
+ .shell:has(#depths-controls:not([hidden])) .game-controls {
+  grid-template-columns:repeat(3,minmax(0,1fr)) minmax(160px,1.25fr);
+ }
+ .shell:has(#depths-controls:not([hidden])) #interact::before { content:none; }
+ .shell:has(#depths-controls:not([hidden])) #feedback {
+  font-size:.75rem;height:3.6em;line-height:1.17;
+ }
+ #depths-controls .pump-action-row { flex-basis:47%; }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-action-row { flex-basis:53%; }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-action-row button { padding-inline:4px;font-size:.75rem; }
+ #depths-controls .pump-readout {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;
+  font-size:.77rem;line-height:1.12;
+ }
+ #depths-controls .pump-control-status { grid-column:1/-1; }
+ #depths-controls .pump-condition { grid-column:2;grid-row:2; }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-control-status { grid-column:1; }
+ #depths-controls:is([data-ward-equipped],[data-repeater-equipped]) .pump-mana { grid-column:2;grid-row:1;margin:0; }
+ .shell:has(#depths-controls:not([hidden])) #places span[aria-hidden] { font-size:.9em;line-height:1; }
+ .shell:has(#depths-controls:not([hidden])) #location {
+  font-size:min(.76rem,19px);max-width:38%;
+ }
+}
+
+.bag-slots .bag-slot[data-pump-bag=lantern][hidden] { display:none; }
+
+#pump-controls[data-repeater-equipped] .pump-action-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#pump-controls button[hidden] { display:none; }
+@media(max-width:430px) {
+ .shell:has(#pump-controls[data-repeater-equipped]:not([hidden])) > footer #feedback {
+  min-height:0;height:2.45em;font-size:.75rem;overflow:auto;
+ }
+ .game-controls #pump-controls[data-repeater-equipped]:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
+ }
+ #pump-controls[data-repeater-equipped] .pump-readout {
+  display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;
+ }
+ #pump-controls[data-repeater-equipped] .pump-health:not([hidden]) {
+  display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:center;gap:2px 8px;
+ }
+ #pump-controls[data-repeater-equipped] .pump-health label { flex:1 1 6em; }
+ #pump-controls[data-repeater-equipped] .pump-mana { margin:0;white-space:nowrap; }
+ #pump-controls[data-repeater-equipped] .pump-action-row { container-type:inline-size; }
+ #pump-controls[data-repeater-equipped] .pump-action-row button { padding-inline:2px;font-size:min(.9rem,6.2cqi); }
+}
+
+.weapon-compare {
+ color:#354c40;
+ font-weight:bold;
+ overflow-wrap:anywhere;
+}
+.weapon-facts .weapon-prior { color:#645540;font-weight:normal; }
+.weapon-facts dd strong { color:#234639; }

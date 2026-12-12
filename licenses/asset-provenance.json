@@ -3,6 +3,696 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "night-shift-lantern",
+      "path": "public/art/pumpworks/night-shift-lantern.svg",
+      "sha256": "f42214c5fa58502bf007add4e6542691beef916d7a77d6260d6429fb7b5ff413",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/night-shift-lantern.svg",
+      "date": "2026-12-04",
+      "modifications": "Original teal cage, copper trim and pale glass for the earned Night Shift lantern lens."
+    },
+    {
+      "id": "night-shift-lantern-glow",
+      "path": "public/art/pumpworks/night-shift-lantern-glow.svg",
+      "sha256": "0fd239e67826423099136b27cbcb19637b8c7a5fa7e28301ad1aca2064c09460",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/night-shift-lantern-glow.svg",
+      "date": "2026-12-04",
+      "modifications": "The Night Shift lens uses a cooler hue with the same ellipse size and opacities as the standard inspection light."
+    },
+    {
+      "id": "river-crew-card",
+      "path": "public/art/river/river-crew-card.svg",
+      "sha256": "6154979eccc7d799b895c269496052d97c472b65ada461a165bb3a5a6194bf4e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/river/river-crew-card.svg",
+      "date": "2026-12-04",
+      "modifications": "The original two-bank crew card is also available for opt-in home display."
+    },
+    {
+      "id": "mossward-plaque",
+      "path": "public/art/briar/mind-the-sweep.svg",
+      "sha256": "1db9fec7f79b06388ee4122e0aa6877ca5233ec4187069d57aaf42bbc7da00f4",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/briar/mind-the-sweep.svg",
+      "date": "2026-12-04",
+      "modifications": "Carved frame with a shell and a swept arrow for the Mossward practice award."
+    },
+    {
+      "id": "neighborhood-tab",
+      "path": "public/art/identity/neighborhood-tab.svg",
+      "sha256": "feda9c62e46883b690cc97e1be134c5d9e71124891bf67bdf5c9351c4c72b235",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/identity/neighborhood-tab.svg",
+      "date": "2026-12-04",
+      "modifications": "Path-drawn numeral and badge based on the existing sequel header emblem."
+    },
+    {
+      "id": "home-guestbook-paper-duck",
+      "path": "public/art/homes/guestbook-paper-duck.svg",
+      "sha256": "5237e8b892fb5e42ee9edf730bdbca73ee626913189c1c7f25c9f5499c7b0e7c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/guestbook-paper-duck.svg",
+      "date": "2026-12-04",
+      "modifications": "Folded paper duck for the home guestbook."
+    },
+    {
+      "id": "home-committee-wind-chime-world",
+      "path": "public/art/homes/home-committee-wind-chime-world.svg",
+      "sha256": "af648c0078191dbaee95e68ba24217d465121fd61754c503a8a414c35805c47e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-committee-wind-chime-world.svg",
+      "date": "2026-12-04",
+      "modifications": "Original yard post, brass reeds and copper fish for the Pond Watch furnishing."
+    },
+    {
+      "id": "home-kiln-patchwork-screen-world",
+      "path": "public/art/homes/home-kiln-patchwork-screen-world.svg",
+      "sha256": "2eab775ab860744baeff6e0c84d3ac2a7dca794ed1d723419ed8390cf8cc1520",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-kiln-patchwork-screen-world.svg",
+      "date": "2026-12-04",
+      "modifications": "Original three-panel cloth screen and illustrated inventory icon."
+    },
+    {
+      "id": "home-committee-wind-chime-icon",
+      "path": "public/art/homes/home-committee-wind-chime-icon.svg",
+      "sha256": "07953c8aa86df572e0f6117c2835f008e17c7fd412fefb83146b88abf3463748",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-committee-wind-chime-icon.svg",
+      "date": "2026-12-04",
+      "modifications": "Original yard post, brass reeds and copper fish for the Pond Watch furnishing."
+    },
+    {
+      "id": "home-kiln-patchwork-screen-icon",
+      "path": "public/art/homes/home-kiln-patchwork-screen-icon.svg",
+      "sha256": "d7f8b41af1eaddf1484b9671d88b20c65e3137654ac312ee54e1e8ecb6f70530",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-kiln-patchwork-screen-icon.svg",
+      "date": "2026-12-04",
+      "modifications": "Original three-panel cloth screen and illustrated inventory icon."
+    },
+    {
+      "id": "filter-mite-key",
+      "path": "public/art/pumpworks/filter-mite-key.svg",
+      "sha256": "486ec470ddddafd87fc918feb197a9cd1f2cb37fec780f3340191225b8de51f5",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "Original vector artwork",
+      "date": "2026-12-03",
+      "modifications": "Hand-authored wall illustration of a crooked brass key on a felt mount."
+    },
+    {
+      "id": "home-river-reed-runner-world",
+      "path": "public/art/homes/home-river-reed-runner-world.svg",
+      "sha256": "341fc1d97fcb83eab01b288f27444eecc334aac516ee38f9b5fb42cb250a3cac",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-river-reed-runner-world.svg",
+      "date": "2026-12-03",
+      "modifications": "Original teal reed-and-water floor runner with a brass-colored woven border."
+    },
+    {
+      "id": "home-river-reed-runner-icon",
+      "path": "public/art/homes/home-river-reed-runner-icon.svg",
+      "sha256": "9e512ad39cd4f7d2e1ca710fb6b6c52c422be6dc77c6d1a473647fc99f8b2364",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-river-reed-runner-icon.svg",
+      "date": "2026-12-03",
+      "modifications": "Original compact inventory illustration of the River Reed Runner."
+    },
+    {
+      "id": "hidden-valley-ground-water",
+      "path": "public/art/hidden-valley/ground-water.svg",
+      "sha256": "bfa103a6cdb9c6fa7293efb6c784e7df8c7e8527276140339e23e3c73b854463",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-regional-water.py",
+      "date": "2026-12-02",
+      "modifications": "Original regional ground with new clipped river detail. Land and crossings are retained."
+    },
+    {
+      "id": "mossbank-ground-water",
+      "path": "public/art/mossbank/ground-water.svg",
+      "sha256": "000574b0d0b4de61c9057d1b1fa4e501a285a5f8963cb3db5b5593aa8b14a0c2",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-regional-water.py",
+      "date": "2026-12-02",
+      "modifications": "Original regional ground with new clipped river detail. Land and crossings are retained."
+    },
+    {
+      "id": "rain-cape-moss-back",
+      "path": "public/art/tailoring/rain-cape-moss-back.svg",
+      "sha256": "f214f4f0a2bf9d27c91664df155bf5ae7093a233b9b51e13a782b776316c23a0",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "rain-cape-moss-shoulder",
+      "path": "public/art/tailoring/rain-cape-moss-shoulder.svg",
+      "sha256": "056c58e04b9c4ceca991922908968b5c9dd313335f229c3895f391e649f6bdd1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "rain-cape-mulberry-back",
+      "path": "public/art/tailoring/rain-cape-mulberry-back.svg",
+      "sha256": "68e7bdb1b7036c95cc7910b51f3c25b55bf8d4deca89408190c4a7f7700883b3",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "rain-cape-mulberry-shoulder",
+      "path": "public/art/tailoring/rain-cape-mulberry-shoulder.svg",
+      "sha256": "c665540f81108ee43f4cfafc5a39528ba0d506bddbb532880fdba23698aee5c7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "rain-cape-storm-back",
+      "path": "public/art/tailoring/rain-cape-storm-back.svg",
+      "sha256": "9247d9b100edb9db17332d41aba0fc9a64412e84f66a7b7320d2e8558034ca8c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "rain-cape-storm-shoulder",
+      "path": "public/art/tailoring/rain-cape-storm-shoulder.svg",
+      "sha256": "6d3e58b7cbcd678d88cac5f23aa078507c378479bce5291b83d44b019b448073",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-rain-cape-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Four-facing cape masks from the original Rain Clerk\u2019s Cape fitting."
+    },
+    {
+      "id": "collector-blue-enamel-dial",
+      "path": "public/art/pumpworks/collector-blue-enamel-dial.svg",
+      "sha256": "88a746851f992b48c9fecca2831c010895b650e86b4575ef35ad75ab462cc1c5",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "Original vector artwork",
+      "date": "2026-12-02",
+      "modifications": "Original dial on a brass wall plate. No external art or production registration."
+    },
+    {
+      "id": "collector-overdue-gauge",
+      "path": "public/art/pumpworks/collector-overdue-gauge.svg",
+      "sha256": "ede237e0c631083c6ac347f3e7b0431cc1a4545593952644c0f953cd204a5dc1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "Original vector artwork",
+      "date": "2026-11-25",
+      "modifications": "New brass dial and wood plaque for the Collector\u2019s first-clear keepsake."
+    },
+    {
+      "id": "pumpworks-riveted-vest-brass",
+      "path": "public/art/pumpworks/riveted-vest-brass.svg",
+      "sha256": "4f1545ef94731aaefd99b77fbf2e5a2f6c9d10bf8218055c6402d59f24bc9d51",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/riveted-vest.svg",
+      "date": "2026-11-25",
+      "modifications": "Original brass finish for the riveted vest. Retains the four pose frames and the distinct metalwork."
+    },
+    {
+      "id": "pumpworks-riveted-vest-brass-poses",
+      "path": "public/art/pumpworks/riveted-vest-brass-poses.svg",
+      "sha256": "8f4df6df63cbd9797fe54f176dfdf16ed246828c4954b308adfa33ac6a1fe086",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/riveted-vest-poses.svg",
+      "date": "2026-11-25",
+      "modifications": "Original brass finish for the riveted vest. Retains the four pose frames and the distinct metalwork."
+    },
+    {
+      "id": "pumpworks-padded-vest-blackberry-poses",
+      "path": "public/art/pumpworks/padded-vest-blackberry-poses.svg",
+      "sha256": "e4a6434a4353f91a6c2127b728d514c88340034206da7e06b2522a4d9e136ef7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/padded-vest-poses.svg",
+      "date": "2026-11-25",
+      "modifications": "Recolored the cloth and seams. Retained original stitching or rivets, outlines and four-direction shapes."
+    },
+    {
+      "id": "pumpworks-padded-vest-blackberry",
+      "path": "public/art/pumpworks/padded-vest-blackberry.svg",
+      "sha256": "00b9d373ff42f4730844c05245534a6579ca8c499086d4ae971c389a4490b3dc",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/padded-vest.svg",
+      "date": "2026-11-25",
+      "modifications": "Recolored the cloth and seams. Retained original stitching or rivets, outlines and four-direction shapes."
+    },
+    {
+      "id": "pumpworks-padded-vest-dusk-poses",
+      "path": "public/art/pumpworks/padded-vest-dusk-poses.svg",
+      "sha256": "6e9f89e1f49aec70d489ff34de1670919d21a6ba9a03fe204cb3b3834054de15",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/padded-vest-poses.svg",
+      "date": "2026-11-25",
+      "modifications": "Recolored the cloth and seams. Retained original stitching or rivets, outlines and four-direction shapes."
+    },
+    {
+      "id": "pumpworks-padded-vest-dusk",
+      "path": "public/art/pumpworks/padded-vest-dusk.svg",
+      "sha256": "06d06ddce8a6d3a6a1e22f99d514faf0af5b1e9f22b185bc1ce383a60f922022",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/padded-vest.svg",
+      "date": "2026-11-25",
+      "modifications": "Recolored the cloth and seams. Retained original stitching or rivets, outlines and four-direction shapes."
+    },
+    {
+      "id": "pumpworks-riveted-vest-blackberry-poses",
+      "path": "public/art/pumpworks/riveted-vest-blackberry-poses.svg",
+      "sha256": "29c659384008a1f00bde3fd84e8ba2e53579303e07a4b393969e49874630bafe",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/riveted-vest-poses.svg",
+      "date": "2026-11-25",
+      "modifications": "Recolored the cloth and seams. Retained original stitching or rivets, outlines and four-direction shapes."
+    },
+    {
+      "id": "pumpworks-riveted-vest-blackberry",
+      "path": "public/art/pumpworks/riveted-vest-blackberry.svg",
+      "sha256": "537789e7667996c8f3624dfb6f52c4885d9390b342f57d647067d0b8296b6908",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/riveted-vest.svg",
+      "date": "2026-11-25",
+      "modifications": "Recolored the cloth and seams. Retained original stitching or rivets, outlines and four-direction shapes."
+    },
+    {
+      "id": "pumpworks-riveted-vest-dusk-poses",
+      "path": "public/art/pumpworks/riveted-vest-dusk-poses.svg",
+      "sha256": "e7a042bcb9eedfa3e07dcf4417e772d59b1e5c7846024833eccc111844578197",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/riveted-vest-poses.svg",
+      "date": "2026-11-25",
+      "modifications": "Recolored the cloth and seams. Retained original stitching or rivets, outlines and four-direction shapes."
+    },
+    {
+      "id": "pumpworks-riveted-vest-dusk",
+      "path": "public/art/pumpworks/riveted-vest-dusk.svg",
+      "sha256": "2dfeb21c63932a4a495913a1d470c5f31a088f650e6134a238c29713a4e4e19c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/riveted-vest.svg",
+      "date": "2026-11-25",
+      "modifications": "Recolored the cloth and seams. Retained original stitching or rivets, outlines and four-direction shapes."
+    },
+    {
+      "id": "valley-graft-sapling",
+      "path": "public/art/hidden-valley/graft-sapling.svg",
+      "sha256": "7a52f45a8e72d62c1541d3d8bfd16392a2a629c0e7fa008dd4718441238a35a6",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/hidden-valley/graft-sapling.svg",
+      "date": "2026-11-25",
+      "modifications": "Original Hidden Valley graft artwork."
+    },
+    {
+      "id": "valley-graft-candlewick",
+      "path": "public/art/hidden-valley/graft-candlewick.svg",
+      "sha256": "2cfc507c20f9591b30ee07a533874deb721a670d14f2c550c929ead7af13c4c2",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/hidden-valley/graft-candlewick.svg",
+      "date": "2026-11-25",
+      "modifications": "Original Hidden Valley graft artwork."
+    },
+    {
+      "id": "valley-graft-inkspotted",
+      "path": "public/art/hidden-valley/graft-inkspotted.svg",
+      "sha256": "52fc7792af073d8f2f51f4638d764992ef26d85a683f2e83c7fdae05762608fd",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/hidden-valley/graft-inkspotted.svg",
+      "date": "2026-11-25",
+      "modifications": "Original Hidden Valley graft artwork."
+    },
+    {
+      "id": "valley-graft-rivergreen",
+      "path": "public/art/hidden-valley/graft-rivergreen.svg",
+      "sha256": "c359d80e5951c37f925ac41b54416b3403bd7c083c8f30c81ed4db19f3947e87",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/hidden-valley/graft-rivergreen.svg",
+      "date": "2026-11-25",
+      "modifications": "Original Hidden Valley graft artwork."
+    },
+    {
+      "id": "valley-grafting-basket",
+      "path": "public/art/hidden-valley/grafting-basket.svg",
+      "sha256": "fee47c382f14a64f5e6e63b81005091fdacdda33153af6b8d83cd64e7c952510",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/hidden-valley/grafting-basket.svg",
+      "date": "2026-11-25",
+      "modifications": "Original orchard keeper accessory."
+    },
+    {
+      "id": "pumpworks-dry-forge",
+      "path": "public/art/pumpworks/dry-forge.svg",
+      "sha256": "75cc5d4398c97551e515687564b5f4bac4b8687cd6c8227bb03f3f9aada9c8e7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/dry-forge.svg",
+      "date": "2026-11-25",
+      "modifications": "Original dry-side forge and wearable riveted vest art."
+    },
+    {
+      "id": "pumpworks-riveted-vest",
+      "path": "public/art/pumpworks/riveted-vest.svg",
+      "sha256": "022e144dff6cf3c7e86efee8b825803b7e96b4b97391c7ccca8001fb6a41e250",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/riveted-vest.svg",
+      "date": "2026-11-25",
+      "modifications": "Original dry-side forge and wearable riveted vest art."
+    },
+    {
+      "id": "pumpworks-riveted-vest-poses",
+      "path": "public/art/pumpworks/riveted-vest-poses.svg",
+      "sha256": "23fd1cc6c06791006f303d13f3e371d88ff2bca68cb329ce47d4327a373a7c50",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/riveted-vest-poses.svg",
+      "date": "2026-11-25",
+      "modifications": "Original dry-side forge and wearable riveted vest art."
+    },
+    {
+      "id": "valley-cider-print",
+      "path": "public/art/hidden-valley/cider-print.svg",
+      "sha256": "4d8bf8be17f819aaa8193cbd66f2550f69b59b8a2b1b6288dcc5304dd11103a2",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/hidden-valley/cider-print.svg",
+      "date": "2026-11-25",
+      "modifications": "Original press rubbing and orchard mark."
+    },
+    {
+      "id": "valley-terrace-roofs",
+      "path": "public/art/hidden-valley/terrace-roofs.svg",
+      "sha256": "31e780f90838e90365f04b57cfd45f7d1252b7eb358c337be4c91beb4deec05f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/hidden-valley/terrace-roofs.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored Hidden Valley landscape and buildings. No imported media."
+    },
+    {
+      "id": "valley-ground",
+      "path": "public/art/hidden-valley/ground.svg",
+      "sha256": "74a7326356b2fcc4e160a521220bd32ab9125512fbf9e754b4b92356732cc246",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/hidden-valley/ground.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored Hidden Valley landscape and buildings. No imported media."
+    },
+    {
+      "id": "valley-grafting-house",
+      "path": "public/art/hidden-valley/grafting-house.svg",
+      "sha256": "8cd514122cb3d23a219f3e0128855da422bd47bc477051ff9d92027d3b7944ad",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/hidden-valley/grafting-house.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored Hidden Valley landscape and buildings. No imported media."
+    },
+    {
+      "id": "valley-cider-press",
+      "path": "public/art/hidden-valley/cider-press.svg",
+      "sha256": "d8692b843cba6dad0794475f8938fa81ac36a10b7450df6e661f3f262fc52d1a",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/hidden-valley/cider-press.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored Hidden Valley landscape and buildings. No imported media."
+    },
+    {
+      "id": "pumpworks-breeze-staff",
+      "path": "public/art/pumpworks/breeze-staff.svg",
+      "sha256": "5e90252ddd94ee77349a7acf70f7c97d25812e4963e2cede0a732febff146946",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/breeze-staff.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored isolated magic staff silhouette and icon. No imported media."
+    },
+    {
+      "id": "pumpworks-padded-vest-poses",
+      "path": "public/art/pumpworks/padded-vest-poses.svg",
+      "sha256": "6be844cd8293d85d54c97f79d9f27bc6554f5d82ea201d7d5024ea7c41ed5794",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/padded-vest-poses.svg",
+      "date": "2026-11-25",
+      "modifications": "Original quilted body armor layer for the field. No imported media."
+    },
+    {
+      "id": "pumpworks-padded-vest",
+      "path": "public/art/pumpworks/padded-vest.svg",
+      "sha256": "6b62ae6682b89d5524ec1019eaf0195e76620f6dad27fac9a7f6f67cda26c91b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/padded-vest.svg",
+      "date": "2026-11-25",
+      "modifications": "Original quilted body armor layer for the field. No imported media."
+    },
+    {
+      "id": "pumpworks-field-bow",
+      "path": "public/art/pumpworks/field-bow.svg",
+      "sha256": "af3d00b8c64df5135d899f1490c4283b97e8bb0fd2275434fa19c4aade0a9452",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/field-bow.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored field bow for the equipped sprite and Bag. No imported media."
+    },
+    {
+      "id": "mossbank-ripple",
+      "path": "public/art/mossbank/ripple.svg",
+      "sha256": "06bf58f4e618e9ced3d6f675d87bc7e4e95c90a2764801df3d376875f6663565",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/mossbank/ripple.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration. No imported media."
+    },
+    {
+      "id": "mossbank-wren",
+      "path": "public/art/mossbank/wren.svg",
+      "sha256": "b5951ee55a11bd6dba95ff210d4edef162eb20b2493693c55dc03250510f17f9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/mossbank/wren.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration. No imported media."
+    },
+    {
+      "id": "pumpworks-practice-bell",
+      "path": "public/art/pumpworks/practice-bell.svg",
+      "sha256": "2facc3a0a9b48800c31782557fcd42ccace522bd3d82a638bcae21b27ed04667",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/practice-bell.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored illustrated bell. No imported media."
+    },
+    {
+      "id": "pumpworks-field-seal",
+      "path": "public/art/pumpworks/field-seal.svg",
+      "sha256": "659720c4463ae537ae341f00da617051d85f6fed54c79223ff38c5affca9cb45",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/field-seal.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration for the earned workshop display. No imported media."
+    },
+    {
+      "id": "mossbank-road-inkwood",
+      "path": "public/art/mossbank/road-inkwood.svg",
+      "sha256": "2f9d0ab807c14cd69ff1ba936417a25d9be318da8aac5ea9dbf978aa7aa4af65",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/mossbank/road-inkwood.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "pumpworks-oatcake",
+      "path": "public/art/pumpworks/oatcake.svg",
+      "sha256": "d45fc6204808930237332eae9a6ec223606180e1f1cb43a6c8235b5755de8df8",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/oatcake.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "mossbank-fir",
+      "path": "public/art/mossbank/fir.svg",
+      "sha256": "444a4ef51a1cc8a219cc638334e9ef00ff857f67a5e0735184fc4b7dda8df98e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/mossbank/fir.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "mossbank-alder-swatch",
+      "path": "public/art/mossbank/alder-swatch.svg",
+      "sha256": "30818741fd09a9fb5cc02d79e961c106bc22c0ab944a685bcdbdfb34fa15d490",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/mossbank/alder-swatch.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "mossbank-alder",
+      "path": "public/art/mossbank/alder.svg",
+      "sha256": "a21b14ad4ff0ef89c2d5b75d16fa31b29edbdab074dc9c62c1024f55827eeed8",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/mossbank/alder.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "mossbank-ground",
+      "path": "public/art/mossbank/ground.svg",
+      "sha256": "680dd71daab012cb647e705604b472443aca5caa84290396c96fcbd02e83b328",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/mossbank/ground.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "mossbank-road-sign",
+      "path": "public/art/mossbank/road-sign.svg",
+      "sha256": "42095eac9c008e72f880c9a42015d0bbdbd387c26062cd2164ea4e967f785a15",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/mossbank/road-sign.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "mossbank-road-west",
+      "path": "public/art/mossbank/road-west.svg",
+      "sha256": "6df2b1f180552f7f1431300118c66b7bda6886fce296489a2c8ac3e699e0cb6a",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/mossbank/road-west.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "mossbank-sawmill",
+      "path": "public/art/mossbank/sawmill.svg",
+      "sha256": "91f9d5ae7e8d2e80b22710dff957eaf4fbdedc9b1645c14dff85446475353e85",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/mossbank/sawmill.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "pumpworks-floor",
+      "path": "public/art/pumpworks/floor.svg",
+      "sha256": "071bb81f2ec4b0e01ae32f1d377b820b68995fbf489a9f7ba68b655b1b0e08cf",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/floor.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "pumpworks-hatch",
+      "path": "public/art/pumpworks/hatch.svg",
+      "sha256": "a18737704e1b1fff848aba0a5f088cf4308221991fcbf45d02b9697af111b80d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/hatch.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "pumpworks-silt-hopper",
+      "path": "public/art/pumpworks/silt-hopper.svg",
+      "sha256": "7662790b5a25a197ff04fb57a176c5b8110ba1988e682364da9303bc2442741e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/silt-hopper.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "pumpworks-sounding-rod",
+      "path": "public/art/pumpworks/sounding-rod.svg",
+      "sha256": "c4396c0bdd1c04a96138adcd0861cb3210e9099805af7a16bcb894fc7634458b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/sounding-rod.svg",
+      "date": "2026-11-25",
+      "modifications": "Hand-authored vector illustration; no imported image source."
+    },
+    {
+      "id": "pumpworks-clearing-blade",
+      "path": "public/art/pumpworks/clearing-blade.svg",
+      "sha256": "a84435d41bc90cac032e8c04834f008b586a2bc1cab7626ca6623a91ecd4fd73",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/clearing-blade.svg",
+      "date": "2026-11-30",
+      "modifications": "Hand-authored clearing blade for the Bag and held field sprite. No imported media."
+    },
+    {
+      "id": "pumpworks-archive-waterline-chart",
+      "path": "public/art/pumpworks/archive-waterline-chart.svg",
+      "sha256": "4e9b7ca5fa08a87781fac2c31bbf4ac73e30739f05524e89b0d8798f7ce8dad0",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/archive-waterline-chart.svg",
+      "date": "2026-11-30",
+      "modifications": "Hand-authored framed diagram for the Flooded Archive receipt. No imported media."
+    },
+    {
       "id": "bench",
       "path": "public/art/original/bench.svg",
       "sha256": "b47a00f02175e4b2b8cb985fd42446d5fd8078b357f6e27d7d04eb6e70d5887e",
@@ -421,6 +1111,16 @@
       "source": "tools/create-town-variety.py",
       "date": "2026-11-10",
       "modifications": "Original silhouette/material/pose illustration. No imported media."
+    },
+    {
+      "id": "variety-town-terrain",
+      "path": "public/art/variety/town-terrain.svg",
+      "sha256": "e3c5a2d07195b04cc41d96a5cdeae78364be884071072d75d5112aac48df54a9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-town-terrain.py",
+      "date": "2026-12-02",
+      "modifications": "Playable grass plate derived from the original town square. Current roads and water are drawn together with the town scenery."
     },
     {
       "id": "variety-ground-square",
@@ -1773,6 +2473,16 @@
       "modifications": "Original registry, roads, bounded site fence/foundation. No imported media; original home silhouettes retained."
     },
     {
+      "id": "connected-streets",
+      "path": "public/art/neighborhood/connected-streets.svg",
+      "sha256": "b6b84eee1abe11101dcb17f01f12f9485f26b0cc1d8016fc22d92e36e0afc40e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-neighborhood-streets.ts",
+      "date": "2026-12-04",
+      "modifications": "Connected original neighborhood roads with worn setts, brick, gravel, dirt tracks and street-specific verge planting."
+    },
+    {
       "id": "residential-brick-expanded",
       "path": "public/art/residential/residential-brick-expanded.svg",
       "sha256": "b9c532196f752c764573521d66cf069cfe9b3727d2f58322921cf889062f44ef",
@@ -2241,6 +2951,686 @@
       "source": "public/art/lodging/rented-room.svg",
       "date": "2026-11-19",
       "modifications": "Original boarding-house study adapted to the browser practice map and its walkable footprints."
+    },
+    {
+      "id": "glasshouse-overgrown",
+      "path": "public/art/glasshouse/overgrown.svg",
+      "sha256": "17221f4b0c2c4d437200352adf589d007fa8ac54789d72de9d8938b1f250c07d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/glasshouse/overgrown.svg",
+      "date": "2026-11-23",
+      "modifications": "Original code-authored ruined facade with the established trail footprint."
+    },
+    {
+      "id": "glasshouse-under-repair",
+      "path": "public/art/glasshouse/under-repair.svg",
+      "sha256": "7cfc776ebb2fb234cc6fafd04c9c305b5d81b0cf065d2c4d16083015d28ff56c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/glasshouse/under-repair.svg",
+      "date": "2026-11-24",
+      "modifications": "Original repair and restored facade from the Inkwood expansion study, sized for the existing doorway and colliders."
+    },
+    {
+      "id": "glasshouse-restored",
+      "path": "public/art/glasshouse/restored.svg",
+      "sha256": "65e03c5cdf2104c9438ff67f62fba1d8191da91d2dcf8dc9ec15eacef039f0ad",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/glasshouse/restored.svg",
+      "date": "2026-11-24",
+      "modifications": "Original repair and restored facade from the Inkwood expansion study, sized for the existing doorway and colliders."
+    },
+    {
+      "id": "glasshouse-interior",
+      "path": "public/art/glasshouse/interior.svg",
+      "sha256": "43412ac8987fc0a3968a49c8e7381205a31b4a762dd7d43c7922290501c88a38",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/glasshouse/interior.svg",
+      "date": "2026-11-24",
+      "modifications": "Restored room adapted from the original IH2-233 interior study, with the validated doors and usable aisles."
+    },
+    {
+      "id": "committee-fern",
+      "path": "public/art/glasshouse/committee-fern.svg",
+      "sha256": "84205242640167807857cee8537ef8d6d578e2cfb9f527a090507766aea8afec",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/glasshouse/committee-fern.svg",
+      "date": "2026-11-24",
+      "modifications": "Original illustrated potted plant from the IH2-233 tour design."
+    },
+    {
+      "id": "committee-fern-inkmint",
+      "path": "public/art/glasshouse/committee-fern-inkmint.svg",
+      "sha256": "0d2db6f1933288d4fedcd962db4aad03ceb2f39498f788c0d8722a8aa945a86f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/glasshouse/committee-fern.svg",
+      "date": "2026-11-25",
+      "modifications": "Inkmint material pattern applied only to the original pot body. Leaves, silhouette, rim and marks remain."
+    },
+    {
+      "id": "very-patient-sundew",
+      "path": "public/art/glasshouse/very-patient-sundew.svg",
+      "sha256": "c5a2e3e8f063385e23cd7cffd906e25d1da6ec458cd57ecd6312324f7177269d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/glasshouse/very-patient-sundew.svg",
+      "date": "2026-11-24",
+      "modifications": "Original illustrated potted plant from the IH2-233 tour design."
+    },
+    {
+      "id": "very-patient-sundew-inkmint",
+      "path": "public/art/glasshouse/very-patient-sundew-inkmint.svg",
+      "sha256": "fe83d8643cbd11789cb53fab520055c1a4928d0bd85dd0acf509861c4e9f1c0a",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/glasshouse/very-patient-sundew.svg",
+      "date": "2026-11-25",
+      "modifications": "Inkmint material pattern applied only to the original pot body. Leaves, silhouette, rim and marks remain."
+    },
+    {
+      "id": "garden-pressed-marigold",
+      "path": "public/art/garden/pressed-marigold.svg",
+      "sha256": "892eb2b153dea7b31eccc9fd050a4dff3ab7cb7afb931c7436644ef4f0eb2e8c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/garden/pressed-marigold.svg",
+      "date": "2026-11-24",
+      "modifications": "Original pressed-flower workshop print, drawn for the first marigold harvest. No imported media."
+    },
+    {
+      "id": "river-perch",
+      "path": "public/art/river/perch.svg",
+      "sha256": "1b7a5351c2bb92c01b102011e1f830ab9b22fb9668e8b37c2a9f51a4cc9d42cf",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/river/perch.svg",
+      "date": "2026-11-23",
+      "modifications": "Original illustrated browser-practice field record. No imported media or game items."
+    },
+    {
+      "id": "river-pondweed",
+      "path": "public/art/river/pondweed.svg",
+      "sha256": "a12493159f02daea4fd6b1b77f1854a0d9cb1129882b846e2bd3814567ecf06d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/river/pondweed.svg",
+      "date": "2026-11-23",
+      "modifications": "Original illustrated browser-practice field record. No imported media or game items."
+    },
+    {
+      "id": "river-wet-boot",
+      "path": "public/art/river/wet-boot.svg",
+      "sha256": "9aef4f7881abadefe848b5dd463febccbcfb676c8af8f1c0a6add75aa67d4e06",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/river/wet-boot.svg",
+      "date": "2026-11-23",
+      "modifications": "Original illustrated browser-practice field record. No imported media or game items."
+    },
+    {
+      "id": "pond-bank-clue",
+      "path": "public/art/pond/bank-clue.svg",
+      "sha256": "263044575a4ee60f9f486326a349b519e274b83da3db6127c3fa03449bc42312",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pond/bank-clue.svg",
+      "date": "2026-11-24",
+      "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media."
+    },
+    {
+      "id": "briar-print",
+      "path": "public/art/briar/officially-outdoors.svg",
+      "sha256": "40fd696a99dd1bdbac281efc7f6ddf2d541260c23eefc5c7f4efc992a0b5f733",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/briar/officially-outdoors.svg",
+      "date": "2026-12-03",
+      "modifications": "Original pressed-leaf woodland reward with an illustrated approval stamp. Intrinsic sizing supports the home frame."
+    },
+    {
+      "id": "pond-print",
+      "path": "public/art/pond/pond-print.svg",
+      "sha256": "9ff6958edea53cc06ba87f96d726139b09fcd32c34538b4b6c2273759a157942",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pond/pond-print.svg",
+      "date": "2026-11-24",
+      "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media. Explicit intrinsic texture size for the in-game frame."
+    },
+    {
+      "id": "pond-reed-clue",
+      "path": "public/art/pond/reed-clue.svg",
+      "sha256": "6be04b17acc3ec52093509bf61dbeeab7aca67f0e039f37b37e2a29becbb4e15",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pond/reed-clue.svg",
+      "date": "2026-11-24",
+      "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media."
+    },
+    {
+      "id": "pond-water-clue",
+      "path": "public/art/pond/water-clue.svg",
+      "sha256": "3829a0780461488dde33c5e03e1faf8618e5815be819a7c6dbf55ca2cbca5b35",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pond/water-clue.svg",
+      "date": "2026-11-24",
+      "modifications": "Original colored illustration for the Founders\u2019 Pond field walk. No imported media."
+    },
+    {
+      "id": "headwear-valve",
+      "path": "public/art/headwear/valve.svg",
+      "sha256": "bd169ad0bdf9c22ddcbd6fc0fea31d46225df86889a7525db4c70cb16efb4697",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/wardrobe-study/create.py",
+      "date": "2026-12-04",
+      "modifications": "Original open waterworks helmet. Four directions and seven poses on the existing headwear anchors."
+    },
+    {
+      "id": "headwear-brass",
+      "path": "public/art/headwear/brass.svg",
+      "sha256": "d91bfd3a0f16cbdd5ed35d52c6a2d4a4be1f4e31b12b34de31f96cf3a2b95d4a",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/wardrobe-study/create.py",
+      "date": "2026-12-02",
+      "modifications": "An original open visor adapted from the fitting study across four directions and seven poses."
+    },
+    {
+      "id": "home-orchard-trellis-icon",
+      "path": "public/art/homes/home-orchard-trellis-icon.svg",
+      "sha256": "ee5916040337ce577c6ca92f514ce7293b40e88e8b664ff725554553f0e541db",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/yard-trellis-study/trellis.svg at 946a5f7",
+      "date": "2026-12-03",
+      "modifications": "Original arched blossoming trellis fitted to the yard; simplified silhouette drawn for the Bag."
+    },
+    {
+      "id": "home-orchard-trellis-world",
+      "path": "public/art/homes/home-orchard-trellis-world.svg",
+      "sha256": "12c698f5694e6449854d638a1010d7082f137668087051efc8f32e2ed00e8911",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/yard-trellis-study/trellis.svg at 946a5f7",
+      "date": "2026-12-03",
+      "modifications": "Original arched blossoming trellis fitted to the yard; simplified silhouette drawn for the Bag."
+    },
+    {
+      "id": "home-workshop-timekeeper-world",
+      "path": "public/art/homes/home-workshop-timekeeper-world.svg",
+      "sha256": "9e4efb9826ac5a2d1bcaa834fe49043e2d4f043c9ad0dac1673486dfb6325a52",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-workshop-timekeeper-world.svg",
+      "date": "2026-12-02",
+      "modifications": "Original illustrated wooden cabinet clock and brass dial for the shared town."
+    },
+    {
+      "id": "home-apothecary-cabinet-world",
+      "path": "public/art/homes/home-apothecary-cabinet-world.svg",
+      "sha256": "b4def9486b8e8f9a0621316907340eba73856b5c0a474f53138cc70db76aad63",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/cabinet.svg at 2fe8b4a",
+      "date": "2026-12-02",
+      "modifications": "Original painted bottle cabinet fitted to the room and Bag apertures."
+    },
+    {
+      "id": "home-workshop-timekeeper-icon",
+      "path": "public/art/homes/home-workshop-timekeeper-icon.svg",
+      "sha256": "f91914f3a8605329d56df94f63bcceb6ccfbaaaa537dbf04766adba309958192",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/homes/home-workshop-timekeeper-icon.svg",
+      "date": "2026-12-02",
+      "modifications": "Original illustrated wooden cabinet clock and brass dial for the shared town."
+    },
+    {
+      "id": "home-apothecary-cabinet-icon",
+      "path": "public/art/homes/home-apothecary-cabinet-icon.svg",
+      "sha256": "d6556b92386c8af39e4030cd34d713493715664d422d55ab227447640d3ef8eb",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/cabinet.svg at 2fe8b4a",
+      "date": "2026-12-02",
+      "modifications": "Original painted bottle cabinet fitted to the room and Bag apertures."
+    },
+    {
+      "id": "home-damp-boot-rack-world",
+      "path": "public/art/homes/home-damp-boot-rack-world.svg",
+      "sha256": "ffe8f84797be2edf2dd9df43588c0fa2ef2d4d0ff656a8bcda36327e98d2f7d6",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/boot-rack.svg at 2fe8b4a",
+      "date": "2026-12-02",
+      "modifications": "Original boot-rack illustration fitted to the room and Bag apertures."
+    },
+    {
+      "id": "home-damp-boot-rack-icon",
+      "path": "public/art/homes/home-damp-boot-rack-icon.svg",
+      "sha256": "2837072cc8362001489240cced41df6d04c918b9b7d6b47c56b228f895a99644",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/boot-rack.svg at 2fe8b4a",
+      "date": "2026-12-02",
+      "modifications": "Original boot-rack illustration fitted to the room and Bag apertures."
+    },
+    {
+      "id": "home-two-person-bench-world",
+      "path": "public/art/homes/home-two-person-bench-world.svg",
+      "sha256": "c6ad402cafe4b1b4bb349c6d739cd2fae7e4215c82c811813e5dfa549d0b9210",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/settle.svg",
+      "date": "2026-12-02",
+      "modifications": "Adapted the original paired-cushion bench for the room sprite and Bag icon."
+    },
+    {
+      "id": "home-two-person-bench-icon",
+      "path": "public/art/homes/home-two-person-bench-icon.svg",
+      "sha256": "d71d8e5cefdaa398bd1acc2cd32f2ef3b72540fed3fdd5683fee0269cd7b5f81",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/furnishing-study/art/settle.svg",
+      "date": "2026-12-02",
+      "modifications": "Adapted the original paired-cushion bench for the room sprite and Bag icon."
+    },
+    {
+      "id": "wicket-buckler",
+      "path": "public/art/pumpworks/wicket-buckler.svg",
+      "sha256": "cf238479a3047ece5b8264261f77b2ce500d892afde5cb7ef186bd4323060c36",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/wicket-buckler.svg",
+      "date": "2026-12-02",
+      "modifications": "Original small offhand shield with a center badge and contrasting wood edge."
+    },
+    {
+      "id": "riverwalk-waterline-pin",
+      "path": "public/art/river/waterline-pin.svg",
+      "sha256": "96981fe5b305823431f03c0e27bf1aa78586485b2257d3a29b6ca955f94cbf77",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/river/waterline-pin.svg",
+      "date": "2026-12-03",
+      "modifications": "Original illustrated brass and enamel lapel pin, reused in the Bag and world layers."
+    },
+    {
+      "id": "stormglass-caster",
+      "path": "public/art/pumpworks/stormglass-caster.svg",
+      "sha256": "411cbec64c612fddef95046624887546c94073ff9adb31fd917f35f29b954f77",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/stormglass-caster.svg",
+      "date": "2026-12-03",
+      "modifications": "Original quartz and copper staff from the project\u2019s defensive magic study."
+    },
+    {
+      "id": "hedgerow-repeater",
+      "path": "public/art/pumpworks/hedgerow-repeater.svg",
+      "sha256": "76c19981914563992b8073237e452377d978c272e36af871c389522ebdc0fcbd",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/hedgerow-repeater.svg",
+      "date": "2026-12-03",
+      "modifications": "Original from the project\u2019s three-shot field drill with explicit raster dimensions."
+    },
+    {
+      "id": "ditch-keeper-pike",
+      "path": "public/art/pumpworks/ditch-keeper-pike.svg",
+      "sha256": "add388fd2e98fb650ee6c1c794a428aba3cb22c1754ac452a1d56e619ad6967e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/ditch-keeper-pike.svg",
+      "date": "2026-12-03",
+      "modifications": "Original field pike icon and wielded outline."
+    },
+    {
+      "id": "gatekeepers-maul",
+      "path": "public/art/pumpworks/gatekeepers-maul.svg",
+      "sha256": "e6600ee363876a9f5ed698ee5b383089b670c000cc849ed52df2883a25f83ab6",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/gatekeepers-maul.svg",
+      "date": "2026-12-02",
+      "modifications": "Original two-handed field maul icon and held outline."
+    },
+    {
+      "id": "mosswalk-boots-icon",
+      "path": "public/art/outfitting/mosswalk-boots-icon.svg",
+      "sha256": "84ee6f416e507f264984a98b0b7850efea4bf461a2be5142a6b6301375e2388d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-mosswalk-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Original leather boot pair over the shared directional walking frames."
+    },
+    {
+      "id": "mosswalk-boots-worn",
+      "path": "public/art/outfitting/mosswalk-boots-worn.svg",
+      "sha256": "7a05800488b4649dba11c3ee3d5d7ba20fd06c6366eee1f1e1c095a14bd21dc1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-mosswalk-art.ts",
+      "date": "2026-12-02",
+      "modifications": "Original leather boot pair over the shared directional walking frames."
+    },
+    {
+      "id": "jerkin-vest",
+      "path": "public/art/pumpworks/jerkin-vest.svg",
+      "sha256": "4f173dba8b46893f6aed817f919951673caf002775f1017ce88c30080a948635",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/wardrobe-depth-study/art/jerkin-poses.svg at 4f91971",
+      "date": "2026-12-03",
+      "modifications": "Original woodland armor shape on a four-facing walking atlas and matching Bag icon."
+    },
+    {
+      "id": "jerkin-vest-poses",
+      "path": "public/art/pumpworks/jerkin-vest-poses.svg",
+      "sha256": "aa171536afddbffb4908969aeb108ba8b03c26e73278517492725ed195975e2c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/wardrobe-depth-study/art/jerkin-poses.svg at 4f91971",
+      "date": "2026-12-03",
+      "modifications": "Original woodland armor shape on a four-facing walking atlas and matching Bag icon."
+    },
+    {
+      "id": "market-shirt-moss",
+      "path": "public/art/tailoring/market-shirt-moss.svg",
+      "sha256": "d93598a37f0d6b1806a73643a3fc7986a900bf210f1aa1c2830f2501c49b44d9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original dyed stripe variants retain the Market shirt silhouette and collar."
+    },
+    {
+      "id": "market-shirt-moss-icon",
+      "path": "public/art/tailoring/market-shirt-moss-icon.svg",
+      "sha256": "883b8c50243e82ce8f0b2c536199965fb558c6b35e1235773770b56d8804fff9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original dyed stripe variants retain the Market shirt silhouette and collar."
+    },
+    {
+      "id": "market-shirt-indigo",
+      "path": "public/art/tailoring/market-shirt-indigo.svg",
+      "sha256": "6ad1f2bb1b09f7178020312e91bc25554a2752b99fffe67973771d6e7bbbaf28",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original dyed stripe variants retain the Market shirt silhouette and collar."
+    },
+    {
+      "id": "market-shirt-indigo-icon",
+      "path": "public/art/tailoring/market-shirt-indigo-icon.svg",
+      "sha256": "dfaa1213ab00c6937220f82e506d1b65fe7abdfc6344858e2316aa0ab8da3f5c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original dyed stripe variants retain the Market shirt silhouette and collar."
+    },
+    {
+      "id": "market-shirt",
+      "path": "public/art/tailoring/market-shirt.svg",
+      "sha256": "c5821eedb8bf5d15af6b9f832db21d40ff8d696986b0b8050f201569de7eaa73",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original striped fabric and layered outfit art."
+    },
+    {
+      "id": "market-shirt-icon",
+      "path": "public/art/tailoring/market-shirt-icon.svg",
+      "sha256": "e96ae28d0f1f3da727f855174bbac02138227eee019ec1d332224c22f86d4173",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-market-shirt-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original striped fabric and layered outfit art."
+    },
+    {
+      "id": "work-trousers-brick-icon",
+      "path": "public/art/tailoring/work-trousers-brick-icon.svg",
+      "sha256": "1bf83066d662b6dee17e7d5c1a3f1f7fd694c4107d0317e4e3c404004d4cedce",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "work-trousers-brick",
+      "path": "public/art/tailoring/work-trousers-brick.svg",
+      "sha256": "10e3f32e9332093bb0074a30a8255941c20a122256eac48d19430fe8e4369731",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "work-trousers-oat-icon",
+      "path": "public/art/tailoring/work-trousers-oat-icon.svg",
+      "sha256": "1ee40077d0d0ddc2e7262b0fe7f76eb6731fd55cc565907bbfe92382f79b9839",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "work-trousers-oat",
+      "path": "public/art/tailoring/work-trousers-oat.svg",
+      "sha256": "d340c223993b662bf5b40caf692ca18e59b760138bf0d95dde56f201fd01631f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "work-trousers-slate-icon",
+      "path": "public/art/tailoring/work-trousers-slate-icon.svg",
+      "sha256": "f51e990bc57dd02bef62d4daba8082edbaa1f0e1454c8ce5e27ce37e91798228",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "work-trousers-slate",
+      "path": "public/art/tailoring/work-trousers-slate.svg",
+      "sha256": "5999298096af42218d8cf72970f0de6c9541afa6e683d65436205736a3c5c300",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-work-trousers-art.ts",
+      "date": "2026-12-03",
+      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+    },
+    {
+      "id": "pumpworks-plate-vest",
+      "path": "public/art/pumpworks/plate-vest.svg",
+      "sha256": "cc7316cc587b412c27bead72bcd66a3bc0aa605bda993cf38d91c67e036e9c0f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-plate-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original layered armor study adapted to four world facings and a Gear icon. No imported media."
+    },
+    {
+      "id": "pumpworks-plate-vest-poses",
+      "path": "public/art/pumpworks/plate-vest-poses.svg",
+      "sha256": "6290219dc78873df22c5cb06a2fc32810f0dd611d54d05585141302a0497efc5",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-plate-art.py",
+      "date": "2026-12-03",
+      "modifications": "Original layered armor study adapted to four world facings and a Gear icon. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-ink-aster",
+      "path": "public/art/tailoring/copperwork-gloves-ink-aster.svg",
+      "sha256": "1e3c76b58a876142d9ba3eecc9478322637d405f9792c7f7cd073f4178d8da25",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-ink-bea",
+      "path": "public/art/tailoring/copperwork-gloves-ink-bea.svg",
+      "sha256": "afc754b9647f09af0cd0326a348f6a67dde26d94d965e8f096d33e06eda46d6c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-ink-casey",
+      "path": "public/art/tailoring/copperwork-gloves-ink-casey.svg",
+      "sha256": "be9afecfbdbed5b7c0046439323f839da19959f2f4ec63d04cc3224b4bec6684",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-ink-devon",
+      "path": "public/art/tailoring/copperwork-gloves-ink-devon.svg",
+      "sha256": "29a7236e6ab272e523bfa9c0bb4068de04878f48122ad87c2d05cabe6442a730",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-ink-icon",
+      "path": "public/art/tailoring/copperwork-gloves-ink-icon.svg",
+      "sha256": "092f545024b2eb901720dd60fdc4f6fd010648dfb4469f03efe3366d9588d2b6",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-plum-aster",
+      "path": "public/art/tailoring/copperwork-gloves-plum-aster.svg",
+      "sha256": "bff8e887f07300c780e5ed33829416c951f17951135e7e0cc64cecde12ff2e32",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-plum-bea",
+      "path": "public/art/tailoring/copperwork-gloves-plum-bea.svg",
+      "sha256": "decb7d2c45a37c9c1f7ede904b9053dc5eaec644e1a7a75f1fc609aa4aadf79f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-plum-casey",
+      "path": "public/art/tailoring/copperwork-gloves-plum-casey.svg",
+      "sha256": "003841d7c7d43723a3155932531ac3f5805b411ef04a2041d2c07241c9d28dcf",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-plum-devon",
+      "path": "public/art/tailoring/copperwork-gloves-plum-devon.svg",
+      "sha256": "9d285468bd824e53945d5a4834e2c8d0bdebe73d37bd694796fb12091b44adeb",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-plum-icon",
+      "path": "public/art/tailoring/copperwork-gloves-plum-icon.svg",
+      "sha256": "0ce54c8603a12894a4d3d003205c11c865b42df11f685fbdf783618b56c87a79",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-saddle-aster",
+      "path": "public/art/tailoring/copperwork-gloves-saddle-aster.svg",
+      "sha256": "1c27284741ae704f39b6f65cc967612db5a390658a312250720b7a21635939da",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-saddle-bea",
+      "path": "public/art/tailoring/copperwork-gloves-saddle-bea.svg",
+      "sha256": "bf12b49aa35169343c115a0ca382d038f55abed921cb69d0e243e0120f7ca9ac",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-saddle-casey",
+      "path": "public/art/tailoring/copperwork-gloves-saddle-casey.svg",
+      "sha256": "0cca1ac43099169b60f622efbc64dc3321ccabfb5fa7ffb31ee0273b1bbdc45c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-saddle-devon",
+      "path": "public/art/tailoring/copperwork-gloves-saddle-devon.svg",
+      "sha256": "88b558d2b91c41346bcc8b84dd4d5a9c266f150f8ccd23bb580515f9d853dd51",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "copperwork-gloves-saddle-icon",
+      "path": "public/art/tailoring/copperwork-gloves-saddle-icon.svg",
+      "sha256": "45b61a9cdbe8a7915253c2337d846a3b948fadd9b24372b35d61af8b70dcac7d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-copperwork-gloves.py",
+      "date": "2026-12-03",
+      "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
     }
   ],
   "comparison": {

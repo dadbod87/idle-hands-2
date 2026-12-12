@@ -59,7 +59,7 @@
     },
     {
       "path": "src/game/carpentry.ts",
-      "sha256": "eb8da9660bbf7877e1c65a57ae70f802af35a0a609cd40586559c75fe9fc19a1"
+      "sha256": "46bc05dc0c4b6d568862a61932402f1fb16945517aeec28fa18d1d7c6ec05472"
     },
     {
       "path": "src/game/garden.ts",

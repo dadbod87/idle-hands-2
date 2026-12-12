@@ -29,3 +29,28 @@ A four-hour refill or twelve-hour craft can support a workday game only when the
 Candidate connected outing: grow food → a neighbor prepares supplies → a short pump-station objective → bring home a recognizable keepsake/blueprint → asynchronous contributions restore a useful route. This is a design example, not accepted combat, edible-food, party, blueprint or restoration content.
 
 Next after IH2-117: audit/reproduce the saturated player's actual options, then select one repeatable woodland activity with a visible use/payoff. Do not automatically accelerate existing jobs, create infinite resource income, add all systems at once or promise retention. An invited playtest must distinguish agent-tested functionality from whether coworkers voluntarily return, cooperate and share stories.
+
+## Town layouts and small references, November 25
+
+Keep the useful spatial ideas and draw original towns. The [official Britain guide](https://uo.com/wiki/ultima-online-wiki/world/cities-and-towns/cities-and-towns-britain/) describes services and shared gathering spots close enough for visits to cross. The [official travel guide](https://uo.com/wiki/ultima-online-wiki/beginning-the-adventure/movement-and-travel/) describes marking a place for a later return. These are design references across the game's history. They do not establish a specific 1997 layout or ruleset.
+
+- Put a regular service, a recognizable meeting spot and a sign toward home along the same traveled route. Let one walk work for errands, neighbor visits and a chance encounter.
+- Put wilderness danger beyond a recognizable threshold, with sight lines and a safe way around it. In a dungeon, teach by showing footwork and consequences on the floor. Keep hints short and the controls close.
+- Hidden Valley uses a wooded approach, terrace houses, an orchard and a cider court around a common green. Give the town an optional loop past the gardens and back to the green before extending the road. The housing lane and road geometry are original.
+- A small carved return stone now sits at the foot of the Mossbank exit signs. It points to the existing road. It is an original visual nod to marked travel stones, and walking remains the way home. Future regions can share this wayfinding motif. Prefer small things that an old player can recognize without prompting a lore lesson.
+
+Use original art, layout geometry, dialogue, audio and names. Keep the present [sound decision](../DECISIONS.md) for legacy recordings.
+
+## Use-based weapon training and visible equipment
+
+Nick wants passive training through normal use, a slower climb at higher skill and a hard cap. A good hit teaches the active weapon. Armor, hats, clothing and the held weapon have distinct jobs and independent slots. A tailor or smith should eventually make usable and visually distinctive gear that other players can wear. An item keeps its dye and selected style when packed. Dye, style and surface finish are cosmetic. Visible layers should never disclose what somebody carries.
+
+Classic UO's documented system rewards successful use, with relevant difficulty important to its guaranteed gains. Outlands retains practical training and adds separate weapon progression with weapon-linked stances. We can learn from both without adding an extra progression book or asking players to reroll their builds. [UO skill gain](https://uo.com/wiki/ultima-online-wiki/technical/skill-gain-systems/) · [Outlands practical skills](https://wiki.uooutlands.com/Skills_%26_Stats) · [Outlands weapon progression](https://wiki.uooutlands.com/Arcane_Codex). UO Forever gives more training credit in dungeons. Idle Hands can use encounter ceilings and stronger challenges to make new regions worth learning. [UO Forever skill gain](https://uoforever.com/wiki/index.php/Skill_Gain)
+
+The Pumpworks prototype uses predictable practice marks for accepted hits and rewards a timed counter with two marks. Marks are stored with the field encounter result. Dry-side practice, misses, shelled attacks, waiting, and wearing the item alone leave progress unchanged. Progress is per weapon family and survives a retreat, defeat and reload. Rank 2 adds counter damage. Rank 3 gives a small margin at the edge of a clean hit. Direct input, movement, spacing and enemy openings still decide whether the attack connects. Keeping useful progress readable in Bag gives players room to focus on combat. The Pumpworks stops teaching at rank 4 of a provisional ten. Future regions can add challenges for higher ranks. Calibration needs real players and varied encounters.
+
+The local shared Pumpworks candidate confirms contact and training from the server's clock, equipped weapon and confirmed positions. Its first smithing and tailoring ranks come from collecting finished work at the proper station. A different follow-up technique teaches Rank 2 and unlocks a visible finish. Dyeing, packing and reusing the finish preserve rank. Keep later training tied to varied useful work, and let ease of finding and making ingredients steer the pace. Higher ranks, swords, resident trades and furniture specialties remain future work. Review the [shared combat and trade handoff](../handoffs/2026-11-25-shared-combat-and-trades.md).
+
+## 1998–99 item depth
+
+The [Second Age item-depth plan](SECOND_AGE_ITEM_DEPTH.md) ties its item families, wardrobe layers and first craft/quest/loot goals to Origin’s period manual and 1999 publishes. It records the playable starting point separately from original future items and recommends one new cape as the first complete layer integration.

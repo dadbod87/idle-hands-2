@@ -7,7 +7,7 @@ for(const shape of [
  {name:'phone-owner',width:320,height:640,level:2 as const,visitor:false},
  {name:'phone-visitor',width:360,height:640,level:2 as const,visitor:true},
  {name:'short200-visitor',width:844,height:390,level:1 as const,visitor:true}
-])test('lived-in cottage '+shape.name+' preserves stock and shows chosen identity',async({browser})=>{
+])test('lived-in cottage '+shape.name+' preserves stock and shows chosen identity',async({browser,browserName})=>{
  const context=await browser.newContext({viewport:shape,hasTouch:shape.width<=360});const page=await context.newPage(),errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
  try{
@@ -29,7 +29,7 @@ for(const shape of [
    await expect(page.locator('[data-home-copy-note]')).toContainText('indoors');
    await page.getByRole('combobox',{name:'Owned furniture for plot'}).selectOption('stool');
    await expect(page.locator('[data-home-copy-note]')).toContainText('Placing moves one from another home nook');
-   await page.getByRole('combobox',{name:'Plot furniture position'}).focus();await page.keyboard.press('Tab');
+   await page.getByRole('combobox',{name:'Plot furniture position'}).focus();await page.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');
    await expect(page.locator('[data-home-action=place]')).toBeFocused();
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -131,8 +131,9 @@ test('unchanged interior furniture stays still while the foreground clears the w
    let repeated = 0;
    JSON.stringify = function (...args: Parameters<typeof JSON.stringify>) {
     const [value] = args;
-    if (Array.isArray(value) && value.length === 2 && value[0] &&
-      typeof value[0] === 'object' && Object.hasOwn(value[0], 'workroom-north')) repeated++;
+    if (Array.isArray(value) && value.some(entry =>
+      Array.isArray(entry)&&entry.length===2&&entry[0]==='workroom-south'&&typeof entry[1]==='string'
+    )) repeated++;
     return Reflect.apply(stringify, JSON, args);
    };
    return () => ({ repeated, frames: (window as any).__pilot.metrics().presentation.renderedFrames as number });
@@ -147,18 +148,26 @@ test('unchanged interior furniture stays still while the foreground clears the w
   expect(crossing.frames).toBeGreaterThan(start.frames + 12);
   expect(crossing.repeated).toBe(start.repeated);
   const beforeTexture = (await view()).texture;
-  await control.invalidate();
-  await expect.poll(async () => (await view())?.texture).not.toBe(beforeTexture);
+  const nextTexture='letterbox-'+(beforeTexture==='letterbox-moth-closed'?'sun':'moth')+'-closed';
+  let releaseTexture!:()=>void;
+  const held=new Promise<void>(resolve=>releaseTexture=resolve);
+  await page.route('**/'+nextTexture+'.svg',async route=>{await held;await route.continue();});
+  try {
+   await control.invalidate();
+   await expect.poll(view).toBeUndefined();
+   await expect.poll(async()=>(await observe.evaluate(read=>read())).repeated).toBe(crossing.repeated+1);
+  } finally {releaseTexture();}
+  await expect.poll(async () => (await view())?.texture).toBe(nextTexture);
   await expect.poll(async () => (await view())?.alpha).toBe(0.5);
   await steer('ArrowLeft', feet => feet.x < 16);
   await expect.poll(async () => (await view())?.alpha).toBe(1);
   const after = await observe.evaluate(read => read());
-  expect(after.repeated).toBe(crossing.repeated + 1);
+  expect(after.repeated).toBe(crossing.repeated + 2);
   expect(control.commands).toEqual([]);
   expect(control.saved().layout).toEqual(layout);
   expect(errors).toEqual([]);
   writeFileSync('test-results/browser/furniture-native-counts.json', JSON.stringify({
-   classification:'Native Chromium walking, with intercepted fictional snapshots and an ordinary motif invalidation',
+   classification:'Native browser walking, intercepted fictional snapshots, and one delayed motif asset passed through unchanged',
    start, crossing, after, restoredOpacity:true, noEditCommands:true, errors,
   },null,2)+'\n');
  } finally {
@@ -196,7 +205,7 @@ test('the Sunroom notebook opens by touch and keeps the owner’s allotment priv
     const walk = page.getByRole('button', {name: /Walk to Sunroom notebook/});
     await walk.focus();
     await page.keyboard.press('Enter');
-    const inspect = page.getByRole('button', {name:'Inspect Sunroom notebook',exact:true});
+    const inspect = page.getByRole('button', {name:'Read sunroom notebook',exact:true});
     await expect(inspect).toBeEnabled();
     await inspect.focus();
     await page.keyboard.press('Enter');
@@ -210,6 +219,24 @@ test('the Sunroom notebook opens by touch and keeps the owner’s allotment priv
    await page.screenshot({path:'test-results/browser/sunroom-notebook-'+(visitor?'visitor':'owner')+'.png'});
    if (visitor) {
     await expect(open).toHaveCount(0);
+    await expect(notebook).toContainText('garden notes are private');
+    await page.getByRole('button',{name:'Close panel'}).tap();
+    const read=page.getByRole('button',{name:'Read sunroom notebook',exact:true});
+    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    await expect(read).toHaveText('Read sunroom notebook');
+    await expect(read).toBeInViewport({ratio:1});
+    expect(await read.evaluate(button=>button.scrollWidth<=button.clientWidth)).toBe(true);
+    const sound=page.locator('.header-actions #place-sound');
+    await expect(sound).toBeVisible();
+    expect(await sound.evaluate(button=>button.getBoundingClientRect().bottom<=
+      document.querySelector('#world')!.getBoundingClientRect().top)).toBe(true);
+    const plaque=page.locator('#location');
+    await expect(plaque).toContainText('Aster’s home');
+    await expect(plaque).toBeInViewport({ratio:1});
+    await expect(plaque.locator('#town-sky')).toBeHidden();
+    await page.screenshot({path:'test-results/browser/sunroom-visitor-action-large.png'});
+    await read.tap();
+    await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
     await expect(notebook).toContainText('garden notes are private');
     await control.setPlan('porch-house-2');
     await expect(notebook).toBeHidden();
@@ -286,10 +313,16 @@ test('the Lodge drafting board previews the owner’s confirmed work and guides 
    await expect.poll(() => page.evaluate(() => (window as any).__pilot.metrics().visual.home.interiorTexture)).toBe('workshop-lodge-interior');
    await page.locator('#places').click();
    await page.getByRole('button',{name:/Walk to Drafting board/}).click();
-   const inspect=page.getByRole('button',{name:'Inspect Drafting board',exact:true});
+   const inspect=page.getByRole('button',{name:'Read drafting board',exact:true});
    await expect(inspect).toBeEnabled({timeout:process.env.CI?40000:15000});
-   if(visitor)await inspect.tap();
-   else{
+   await expect(inspect).toHaveText('Read drafting board');
+   await expect(page.locator('#feedback')).toHaveText('At the drafting board.');
+   await expect(inspect).toBeInViewport({ratio:1});
+   if(visitor){
+    mkdirSync('test-results/browser',{recursive:true});
+    await page.screenshot({path:'test-results/browser/lodge-visitor-action.png'});
+    await inspect.tap();
+   } else{
     await inspect.focus();
     await page.keyboard.press('Enter');
    }

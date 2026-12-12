@@ -1,8 +1,13 @@
+import {KILN_SCREEN_ID} from './kiln-screen.ts';
+import {RIVER_RUNNER_ID} from './river-reed-runner.ts';
+import {TIMEKEEPER_ID} from './workshop-timekeeper.ts';
+import {BENCH_FURNISHING_IDS,BENCH_FURNISHING_RECIPES,BOOT_RACK_ID,CABINET_ID,TRELLIS_ID,POND_CHIME_ID,furnishingRecipeLock,isYardOnlyFurnishing} from './bench-furnishings.ts';
+import {BENCH_ID} from './two-person-bench.ts';
 import { z } from 'zod';
 import { gardenBaseSchema, refineGardenLedger, GARDEN_TIME_MAX } from './garden.ts';
 import {
   workshopBaseSchema, refineWorkshopLedger, migrateWorkshopCandidateInput,
-  isCurrentWorkshop, PLACEMENT_SLOTS, PROP_IDS
+  isCurrentWorkshop, PLACEMENT_SLOTS, PROP_IDS,RECIPES,RECIPE_IDS,ITEM_LIMIT
 } from './workshop.ts';
 
 /** Isolated pure candidate. Not registered with the live save, command, UI or server.
@@ -27,20 +32,34 @@ export const emptyCafeLedger = (): CafeLedger => ({ version: 1, totalServes: 0, 
 
 const gardenCandidateSchema = z.object({
   ...gardenBaseSchema.shape, version: z.literal(4),
-  consumed: gardenBaseSchema.shape.consumed.extend({ cafe: z.object({ radish: serveCount, marigold: zero }).strict() })
-}).strict().superRefine((s, ctx) => refineGardenLedger(s, ctx, s.consumed.cafe));
-const prop = z.enum([...PROP_IDS, 'teapot']).nullable();
+  consumed: gardenBaseSchema.shape.consumed.extend({ cafe: z.object({ radish: serveCount, marigold: zero }).strict(),trellisMarigolds:z.number().int().min(1).max(99).optional() })
+}).strict().superRefine((s, ctx) => refineGardenLedger(s, ctx, {radish:s.consumed.cafe.radish,marigold:s.consumed.trellisMarigolds??0}));
+export const CAFE_PROPS=[...PROP_IDS,'teapot',...BENCH_FURNISHING_IDS] as const;
+export const CAFE_RECIPE_IDS=[...RECIPE_IDS,...BENCH_FURNISHING_IDS] as const;
+export const CAFE_RECIPES={...RECIPES,...BENCH_FURNISHING_RECIPES};
+export const INDOOR_PROPS=CAFE_PROPS.filter(id=>!isYardOnlyFurnishing(id));
+const prop = z.enum(INDOOR_PROPS).nullable();
+const furnishingCount=z.number().int().min(1).max(ITEM_LIMIT).optional();
 const placements = z.object(Object.fromEntries(PLACEMENT_SLOTS.map(s => [s.id, prop])) as Record<typeof PLACEMENT_SLOTS[number]['id'], typeof prop>).strict();
 export const cafeWorkshopSchema = z.object({
   ...workshopBaseSchema.shape, sketches: workshopBaseSchema.shape.sketches.removeDefault(), version: z.literal(3), garden: gardenCandidateSchema,
-  cafe: cafeLedgerSchema, owned: workshopBaseSchema.shape.owned.extend({ teapot: z.number().int().min(0).max(1) }),
-  placements
+  cafe: cafeLedgerSchema, owned: workshopBaseSchema.shape.owned.extend({ teapot: z.number().int().min(0).max(1),[BENCH_ID]:furnishingCount,[BOOT_RACK_ID]:furnishingCount,[CABINET_ID]:furnishingCount,[TRELLIS_ID]:furnishingCount,[TIMEKEEPER_ID]:furnishingCount,[RIVER_RUNNER_ID]:furnishingCount,[KILN_SCREEN_ID]:furnishingCount,[POND_CHIME_ID]:furnishingCount }),
+  placements,job:workshopBaseSchema.shape.job.unwrap().extend({recipe:z.enum(CAFE_RECIPE_IDS)}).nullable()
 }).strict().superRefine((s, ctx) => {
-  refineWorkshopLedger(s, ctx);
+  refineWorkshopLedger(s, ctx, CAFE_RECIPES);
   const issue = (message: string) => ctx.addIssue({ code: 'custom', message });
   if (s.garden.consumed.cafe.radish !== s.cafe.totalServes) issue('Café costs do not conserve successful serves.');
   if (s.owned.teapot !== (s.cafe.totalServes >= CAFE_RULES.personalGoal ? 1 : 0)) issue('The one-time teapot entitlement does not match tastings.');
   if (Object.values(s.placements).filter(p => p === 'teapot').length > s.owned.teapot) issue('Placed teapot is not available.');
+  for(const id of BENCH_FURNISHING_IDS){
+    if(Object.values(s.placements).filter(prop=>prop===id).length>(s.owned[id]??0))issue('Placed furnishing is not available.');
+    const lock=furnishingRecipeLock(id,s);
+    if(lock&&(s.job?.recipe===id||s.owned[id]!==undefined))issue(lock);
+  }
+  const trellises=(s.owned[TRELLIS_ID]??0)+(s.job?.recipe===TRELLIS_ID?1:0);
+  if((s.carpentry.trellisPine??0)!==trellises*BENCH_FURNISHING_RECIPES[TRELLIS_ID].materials.pine||
+     (s.garden.consumed.trellisMarigolds??0)!==trellises*BENCH_FURNISHING_RECIPES[TRELLIS_ID].materials.marigold)
+   issue('Trellis crafting must conserve pine and harvested marigolds.');
   if (s.cafe.lastServeAt !== null && s.cafe.lastServeAt > s.observedAt) issue('Tasting clock is ahead of the save.');
 });
 export type CafeWorkshopCandidate = z.infer<typeof cafeWorkshopSchema>;

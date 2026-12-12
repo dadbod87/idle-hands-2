@@ -1,7 +1,18 @@
+import type {GloveDye} from '../game/copperwork-gloves.ts';
+import type {TrousersDye} from '../game/work-trousers.ts';
+import type {MarketShirtDye} from '../game/market-shirt.ts';
+import type {CapeColor} from '../game/rain-cape.ts';
 import {COMMONS_PATHS, COMMONS_PONDS, COMMONS_STOPS, COMMONS_TREES, TOWN_SIZE, townDistrict} from '../game/town-expansion.ts';
+import type {FieldKerchief,KerchiefTie,WornArmor} from '../game/field-appearance.ts';
+import type {WorkshopOuterwear} from '../game/workshop-coat.ts';
+import type {FieldWeapon} from '../game/field-weapons.ts';
+import type {Headwear} from '../art/headwear.ts';
 import type {Point, Stop} from '../game/world.ts';
 
-export type MapResident = {name:string; room:string; position:Point};
+export type MapResident = {
+ id?:string; name:string; room:string; position:Point; homePlotId?:string; districtId?:string;
+ headwear?:Headwear; kerchief?:FieldKerchief; kerchiefTie?:KerchiefTie; kerchiefGoldEdge?:true; wornArmor?:WornArmor; wornWeapon?:FieldWeapon; workshopCoat?:WorkshopOuterwear; rainCape?:CapeColor; marketShirt?:MarketShirtDye; workTrousers?:TrousersDye; copperworkGloves?:GloveDye; wornBuckler?:true; wornMosswalkBoots?:true;wornWaterlinePin?:true;
+};
 
 const x = (value: number) => 100 * value / TOWN_SIZE.width + '%';
 const y = (value: number) => 100 * value / TOWN_SIZE.height + '%';
@@ -57,6 +68,7 @@ export function townMap(position: Point, stops: Stop[], walk: (stop: Stop) => vo
     id:stop.id,name:stop.name,
     point:stop.id==='commons-pond'?{x:pondLeft+pondWidth/2,y:pondTop+pondHeight/2}:stop.point,
    })),
+   ...stops.filter(stop=>stop.id==='pumpworks-door'||stop.id==='mossbank-road'),
   ]) {
    const pin = placed('town-map-landmark', point.x + .5, point.y + .5);
    pin.dataset.landmark = id;
@@ -162,16 +174,26 @@ export function townMap(position: Point, stops: Stop[], walk: (stop: Stop) => vo
    button.disabled = true;
 
    let selected: Stop | undefined;
-   select.onchange = () => {
+   const preview = () => {
     if (selected) pins.get(selected.id)?.classList.remove('map-destination');
     selected = landmarks.find(stop => stop.id === select.value);
     if (selected) pins.get(selected.id)?.classList.add('map-destination');
     button.disabled = !selected;
     button.textContent = selected?'Walk to '+selected.name:'Walk there';
    };
+   select.onchange = preview;
+   for(const stop of landmarks){
+    const pin=pins.get(stop.id);
+    if(!pin)continue;
+    pin.dataset.previewLandmark='';
+    pin.onclick=()=>{
+     select.value=stop.id;
+     preview();
+    };
+   }
    button.onclick = () => { if (selected) walk(selected); };
    controls.append(label, button);
-   details.append(controls);
+   figure.after(controls);
   }
   const dialog = details.closest('dialog');
   const header = dialog?.querySelector('.dialog-head');

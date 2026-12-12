@@ -1,0 +1,120 @@
+import {weaponRecovery,type TrainingAllocation} from './adventurer-attributes.ts';
+import {fieldReach,FIELD_WEAPONS,STAFF_PUSH,type FieldWeapon} from './field-weapons.ts';
+import {HOPPER_FEET,PRACTICE_BELL} from './pumpworks-room.ts';
+import type {Point} from './world.ts';
+
+export const HOPPER_MOVEMENT={
+ awareness:4.8,windupRange:2.25,reach:FIELD_WEAPONS.rod.reach,impactRadius:.87,splashRadius:2.55,lowHealth:4,
+ patrolSeconds:9.6,chaseSpeed:1.75,windupSeconds:1.18,chargeSeconds:.28,restSeconds:1.18,
+ strikeCooldown:FIELD_WEAPONS.rod.cooldown,braceSeconds:1.45,braceCooldown:2.2,
+} as const;
+type Phase='idle'|'chase'|'windup'|'charge'|'recover';
+export type FieldImpactKind='strike'|'counter'|'damage'|'blocked'|'bell'|'shell'|'heal';
+export type FieldImpact={kind:FieldImpactKind;point:Point;until:number};
+export const FIELD_IMPACT_MS=450;
+export type HopperMotion={
+ feet:Point;phase:Phase;pattern:'lunge'|'splash';elapsed:number;aim:Point|null;origin:Point|null;
+ contact:boolean;counterUsed:boolean;guard:number;braceCooldown:number;strikeCooldown:number;
+};
+export type HopperStep={motion:HopperMotion;impact:'braced'|'hit'|'splash'|null};
+
+export const freshHopper=():HopperMotion=>({
+ feet:HOPPER_FEET,phase:'idle',pattern:'lunge',elapsed:0,aim:null,origin:null,
+ contact:false,counterUsed:false,guard:0,braceCooldown:0,strikeCooldown:0,
+});
+
+const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
+const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
+export const HOPPER_LEASH={west:12.75,east:19.15,north:4.35,south:12.6} as const;
+const inside=(p:Point)=>p.x>=HOPPER_LEASH.west&&p.x<=HOPPER_LEASH.east&&p.y>=HOPPER_LEASH.north&&p.y<=HOPPER_LEASH.south;
+const bounded=(p:Point):Point=>({x:clamp(p.x,HOPPER_LEASH.west,HOPPER_LEASH.east),y:clamp(p.y,HOPPER_LEASH.north,HOPPER_LEASH.south)});
+const mix=(a:Point,b:Point,t:number):Point=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+
+export const hopperLeash=inside;
+export const inPracticeReach=(player:Point,weapon:FieldWeapon='rod')=>fieldReach(weapon,distance(player,PRACTICE_BELL))==='ready';
+export function practiceReachHint(player:Point,weapon:FieldWeapon){
+ const gap=distance(player,PRACTICE_BELL);
+ return gap<FIELD_WEAPONS[weapon].reach+.9?fieldReach(weapon,gap):null;
+}
+export const hopperNotices=(player:Point,hopperFeet:Point=HOPPER_FEET)=>
+ inside(player)&&distance(player,hopperFeet)<=HOPPER_MOVEMENT.awareness;
+
+export function patrolHopper(state:HopperMotion,seconds:number):HopperMotion{
+ const idle=state.phase==='idle'?state:freshHopper();
+ const elapsed=(idle.elapsed+clamp(seconds,0,.15))%HOPPER_MOVEMENT.patrolSeconds;
+ const angle=elapsed/HOPPER_MOVEMENT.patrolSeconds*Math.PI*2;
+ return {...idle,elapsed,feet:{
+  x:HOPPER_FEET.x+.7*Math.sin(angle),
+  y:HOPPER_FEET.y+.4*(1-Math.cos(angle)),
+ }};
+}
+
+function segmentDistance(p:Point,a:Point,b:Point){
+ const dx=b.x-a.x,dy=b.y-a.y,length=dx*dx+dy*dy;
+ const along=length>0?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/length,0,1):0;
+ return distance(p,mix(a,b,along));
+}
+function setPhase(state:HopperMotion,phase:Phase,more:Partial<HopperMotion>={}):HopperMotion{
+ return {...state,phase,elapsed:0,...more};
+}
+
+export function stepHopper(state:HopperMotion,player:Point,seconds:number,enemyHealth=9,timing:{windupSeconds:number;restSeconds:number}=HOPPER_MOVEMENT):HopperStep{
+ const dt=clamp(seconds,0,.065),rules=HOPPER_MOVEMENT;
+ const active={...state,
+  elapsed:state.elapsed+dt,guard:Math.max(0,state.guard-dt),
+  braceCooldown:Math.max(0,state.braceCooldown-dt),strikeCooldown:Math.max(0,state.strikeCooldown-dt),
+ };
+ const result=(motion:HopperMotion,impact:HopperStep['impact']=null)=>({motion,impact});
+ if(!inside(player))return result(freshHopper());
+ switch(active.phase){
+  case 'idle':return result(setPhase(active,'chase'));
+  case 'chase':{
+   const remaining=distance(active.feet,player);
+   if(remaining<=rules.windupRange){
+    const pattern=enemyHealth<=rules.lowHealth&&active.pattern!=='splash'?'splash':'lunge';
+    const aim=pattern==='splash'?active.feet:bounded(player);
+    return result(setPhase(active,'windup',{pattern,aim,origin:active.feet,contact:false}));
+   }
+   return result({...active,feet:mix(active.feet,player,Math.min(1,dt*rules.chaseSpeed/remaining))});
+  }
+  case 'windup':
+   return result(active.elapsed>=timing.windupSeconds?setPhase(active,'charge'):active);
+  case 'charge':{
+   const next=mix(active.origin!,active.aim!,Math.min(1,active.elapsed/rules.chargeSeconds));
+   const splash=active.pattern==='splash';
+   const meets=splash?distance(player,next)<=rules.splashRadius:segmentDistance(player,active.feet,next)<=rules.impactRadius;
+   const landed=!active.contact&&meets;
+   const nextState={...active,feet:next,contact:active.contact||landed};
+   return result(active.elapsed>=rules.chargeSeconds?setPhase(nextState,'recover',{aim:null,origin:null,counterUsed:false}):nextState,
+    landed?(active.guard>0?'braced':splash?'splash':'hit'):null);
+  }
+  case 'recover':return result(active.elapsed>=timing.restSeconds?setPhase(active,'chase'):active);
+ }
+}
+
+export const hopperOpen=(state:HopperMotion)=>state.phase==='recover'&&!state.counterUsed;
+
+export function swingAtHopper(state:HopperMotion,player:Point,wielding:boolean){
+ return wielding?swingFieldWeapon(state,player,'rod'):null;
+}
+export function swingFieldWeapon(state:HopperMotion,player:Point,weapon:FieldWeapon,marks=0,training?:TrainingAllocation){
+ if(state.phase==='idle'||state.strikeCooldown>0||!inside(player))return null;
+ const profile=FIELD_WEAPONS[weapon];
+ const reach=fieldReach(weapon,distance(player,state.feet),marks);
+ const withinReach=reach==='ready';
+ const deflected=withinReach&&(state.phase==='windup'||state.phase==='charge');
+ const counter=withinReach&&hopperOpen(state);
+ const motion={...state,counterUsed:counter||state.counterUsed,strikeCooldown:weaponRecovery(profile.cooldown,training)/1000};
+ const hit=withinReach&&!deflected?(counter?'counter' as const:'strike' as const):null;
+ return {motion,hit,deflected,tooClose:reach==='too-close'};
+}
+export function braceForHopper(state:HopperMotion,player:Point):HopperMotion|null{
+ if(state.phase==='idle'||state.braceCooldown>0||!inside(player))return null;
+ return {...state,guard:HOPPER_MOVEMENT.braceSeconds,braceCooldown:HOPPER_MOVEMENT.braceCooldown};
+}
+
+export function pushHopper(state:HopperMotion,player:Point):HopperMotion{
+ const dx=state.feet.x-player.x,dy=state.feet.y-player.y,reach=Math.hypot(dx,dy);
+ if(reach<.01)return state;
+ return {...state,feet:bounded({x:state.feet.x+dx/reach*STAFF_PUSH,y:state.feet.y+dy/reach*STAFF_PUSH})};
+}

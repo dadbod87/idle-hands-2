@@ -1,0 +1,133 @@
+import {test,expect,type Page} from '@playwright/test';
+
+test.use({baseURL:process.env.IH2_CHAT_TEST_GAME_URL??'http://127.0.0.1:4208'});
+
+const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+const login=async(page:Page,name:string,baseURL:string|undefined,touch=false)=>{
+ // Both fictional residents stay subscribed while browser control alternates between contexts.
+ await page.addInitScript(()=>{
+  if(!sessionStorage.getItem('respect-browser-visibility'))
+   Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});
+ });
+ await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
+ await (touch?button(page,name).tap():button(page,name).click());
+ await expect(button(page,'Chat')).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+};
+const bubble=async(page:Page,name:string)=>page.evaluate(id=>{
+ const m=(window as any).__pilot?.metrics();
+ return m?.visual?.nearbySpeech.find((entry:{id:string})=>entry.id===id)??null;
+},name);
+const journal=(page:Page)=>page.getByRole('list',{name:'Recent nearby messages'});
+
+test('Nearby chat shows literal speech, one retried receipt and a journal after the bubble fades',async({browser,baseURL},info)=>{
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const mobile=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const nell=await desktop.newPage(),box=await mobile.newPage();
+ const errors:string[]=[];
+ try{
+  for(const page of [nell,box])page.on('pageerror',error=>errors.push(error.message));
+  await login(nell,'Nell',baseURL);
+  await login(box,'Box',baseURL,true);
+  for(const page of [nell,box])await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await button(nell,'Chat').click();
+  const input=nell.getByRole('textbox',{name:'Say something nearby'});
+  const reply='The clipboard formed a committee. <b>Probably.</b>';
+  const feet=()=>nell.evaluate(()=>(window as any).__pilot.snapshot().position);
+  const before=await feet();
+  let attempts=0;
+  await nell.route('**/api/town/chat',async route=>{
+   if(route.request().method()==='POST'&&++attempts===1){const accepted=await route.fetch();expect(accepted.ok()).toBe(true);await route.abort();return;}
+   await route.continue();
+  });
+  await input.pressSequentially(reply);
+  expect(await feet()).toEqual(before);
+  await input.press('Enter');
+  await expect(journal(nell)).toContainText(reply);
+  await expect.poll(()=>attempts).toBe(2);
+  await expect(journal(nell).locator('b')).toHaveCount(0);
+  await expect(journal(nell).locator('time')).toHaveCount(1);
+  await expect.poll(()=>bubble(box,'nearby-nell')).not.toBe(null);
+  const inside=await box.evaluate(()=>{
+   const visual=(window as any).__pilot.metrics().visual;
+   const b=visual.nearbySpeech[0].bounds,w=visual.camera.worldView;
+   return b.left>=w.x&&b.right<=w.x+w.width&&b.top>=w.y&&b.bottom<=w.y+w.height;
+  });
+  expect(inside).toBe(true);
+  await box.screenshot({path:info.outputPath('phone-nearby-speech.png')});
+  await button(nell,'Close panel').click();
+  await expect(button(nell,'Chat')).toBeFocused();
+  await expect.poll(()=>bubble(box,'nearby-nell'),{timeout:11000}).toBe(null);
+  await button(box,'Journal').tap();
+  await expect(box.locator('.journal-activities').getByRole('button',{name:'Nearby chat',exact:true})).toBeVisible();
+  await expect(box.locator('.journal-activities').getByRole('button',{name:'Check supply favors',exact:true})).toBeVisible();
+  await button(box,'Nearby chat').tap();
+  await expect(journal(box)).toContainText(reply);
+  await expect(journal(box).locator('time')).toHaveCount(1);
+  await expect(box.getByLabel('Hide speech bubbles')).toBeVisible();
+  await box.screenshot({path:info.outputPath('phone-nearby-journal.png')});
+  await box.getByText('Mute nearby speakers',{exact:true}).tap();
+  const speaker=box.getByLabel('Recent speaker',{exact:true});
+  await speaker.selectOption('nearby-nell');
+  const mute=button(box,'Mute speaker');
+  await mute.scrollIntoViewIfNeeded();
+  await expect(mute).toBeInViewport({ratio:1});
+  await mute.tap();
+  await expect(journal(box)).toContainText('Messages from muted speakers are hidden.');
+  await expect(journal(box)).not.toContainText(reply);
+  await box.screenshot({path:info.outputPath('phone-muted-speaker.png')});
+  await button(box,'Close panel').tap();
+  await button(nell,'Chat').click();
+  await input.fill('This also stays hidden for Box.');
+  await input.press('Enter');
+  await expect(journal(nell)).toContainText('This also stays hidden for Box.');
+  expect(await bubble(box,'nearby-nell')).toBe(null);
+  await box.bringToFront();
+  await box.evaluate(()=>{
+   sessionStorage.setItem('respect-browser-visibility','true');
+   Reflect.deleteProperty(document,'hidden');
+  });
+  await box.reload();
+  await button(box,'Chat').tap();
+  await expect(journal(box)).not.toContainText(reply);
+  await box.getByText('Mute nearby speakers',{exact:true}).tap();
+  await speaker.selectOption('nearby-nell');
+  await button(box,'Unmute speaker').tap();
+  await expect(journal(box)).toContainText(reply);
+  await expect(journal(box)).toContainText('This also stays hidden for Box.');
+  expect(errors).toEqual([]);
+ }finally{await desktop.close();await mobile.close();}
+});
+
+test('Another room sees no earlier message, and the enlarged short composer stays inside its panel',async({browser,baseURL},info)=>{
+ const context=await browser.newContext({viewport:{width:844,height:390}});
+ const sender=await context.newPage();
+ const awayContext=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const away=await awayContext.newPage();
+ try{
+  await login(sender,'Nell',baseURL);
+  await login(away,'Fern',baseURL,true);
+  await sender.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await button(sender,'Chat').click();
+  const composer=sender.getByRole('textbox');
+  await composer.scrollIntoViewIfNeeded();
+  await composer.focus();
+  const header=await sender.locator('#panel .dialog-head').boundingBox();
+  const input=await composer.boundingBox();
+  expect(input?.y).toBeGreaterThanOrEqual((header?.y??0)+(header?.height??0));
+  await composer.fill('This joke is staying in the square.');
+  await button(sender,'Send').scrollIntoViewIfNeeded();
+  await expect(button(sender,'Send')).toBeInViewport({ratio:1});
+  expect(await sender.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await sender.screenshot({path:info.outputPath('short-nearby-composer.png')});
+  await button(sender,'Send').click();
+  await expect(journal(sender)).toContainText('This joke is staying in the square.');
+  const activity=button(sender,'Activity journal');
+  await activity.scrollIntoViewIfNeeded();
+  await expect(activity).toBeInViewport({ratio:1});
+  await button(away,'Chat').tap();
+  await expect(journal(away)).toContainText('No nearby messages yet.');
+  await expect(button(away,'Send')).toBeDisabled();
+  expect(await bubble(away,'nearby-nell')).toBe(null);
+ }finally{await context.close();await awayContext.close();}
+});

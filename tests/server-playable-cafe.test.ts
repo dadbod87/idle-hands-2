@@ -1,3 +1,5 @@
+import {CABINET_ID,CABINET_RECIPE} from '../src/game/bench-furnishings.ts';
+import {isDisposableNative,nativeSqlRoundTrip,verifyDisposableNative} from './helpers/native-sql-scope.ts';
 import { expectedMigrationLedger } from './pg-fixture-tools.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import{spawnSync}from'node:child_process';
@@ -6,10 +8,12 @@ import{migrate,localDatabaseUrl}from'../server/db.ts';import{TownStore,type Town
 import{createWorkshop as legacyWorkshop}from'../src/game/workshop.ts';import{createWorkshop,PROP_IDS}from'../src/game/live-workshop.ts';import{tastingFixture}from'./helpers/playable-cafe.ts';import{canStand,routeTo}from'../src/game/world.ts';
 const url=process.env.IH2_TEST_DATABASE_URL,H=3600_000,start=Date.UTC(2026,10,13,18),counter:TownPosition={room:'square',position:{x:30,y:22}},housing:TownPosition={room:'square',position:{x:30,y:29}};
 
-test('current café counter is a reachable real stop, not the candidate spawn binding',()=>{assert.ok(canStand('square',counter.position));const r=routeTo('square',{x:24,y:25},counter.position);assert.ok(r.length>0);assert.notDeepEqual(counter.position,{x:24,y:25});assert.equal(PROP_IDS.length,9);});
+test('current café counter is a reachable real stop, not the candidate spawn binding',()=>{assert.ok(canStand('square',counter.position));const r=routeTo('square',{x:24,y:25},counter.position);assert.ok(r.length>0);assert.notDeepEqual(counter.position,{x:24,y:25});assert.deepEqual(PROP_IDS.slice(0,9),['planter','stool','rug','lamp','crate','shelf','easel','letterbox','teapot']);});
 
 test('registered café current PostgreSQL authority',{skip:!url},async t=>{
  const parsed=new URL(localDatabaseUrl(url));assert.equal(parsed.pathname,'/ih2_test');const pool=new Pool({connectionString:url,max:12});let now=start,store:TownStore;
+ const native=isDisposableNative(parsed);
+ await verifyDisposableNative(pool,url,'ih2_test');
  async function seed(id:string,count=0){await store.ensurePlayer(id,id);const f=tastingFixture(now,count);await pool.query('update ih2.players set workshop=$2,position=$3 where id=$1',[id,f.state,counter]);return f;}
  async function act(id:string,body:Record<string,unknown>,position=counter){const s=await store.snapshot(id);return store.execute(id,{id:randomUUID(),expectedRevision:s.workshop.revision,...body},position);}
  async function construct(id:string,target:string){let r=await act(id,{kind:'housing-quote',target,plotId:(await store.snapshot(id)).plot?.id??(await store.snapshot(id)).housing.nextPlotId},housing);assert.ok(r.ok,r.message);r=await act(id,{kind:'housing-confirm',quoteId:r.snapshot.housing.quote.id},housing);assert.ok(r.ok,r.message);now+=6*H;r=await act(id,{kind:'housing-finish'},housing);assert.ok(r.ok,r.message);return r;}
@@ -44,6 +48,44 @@ test('registered café current PostgreSQL authority',{skip:!url},async t=>{
   });
   await t.test('final credit and third rewards conserve both residents, one deadline and useful late progress',async()=>{
    for(let i=0;i<5;i++){await seed('helper-'+i);assert.ok((await serve('helper-'+i)).ok);}now+=4*H;for(let i=0;i<4;i++)assert.ok((await serve('helper-'+i)).ok);now+=4*H;for(let i=0;i<2;i++)assert.ok((await serve('helper-'+i)).ok);const r=await Promise.all([serve('helper-2'),serve('helper-3')]);assert.ok(r.every(v=>v.ok&&v.teapotAwarded));assert.equal(r.filter(v=>v.publicChanged).length,1);const p=(await store.snapshot('aster')).cafe;assert.equal(p.credits,12);assert.equal((await pool.query('select funded_at from ih2.cafe_project')).rows[0].funded_at,String(now));assert.equal(p.readyAt,now+4*H);now=p.readyAt!;assert.equal((await store.snapshot('aster')).cafe.phase,'open');for(let i=0;i<3;i++){const x=await serve();assert.ok(x.ok);assert.equal(x.snapshot.cafe.credits,12);now+=4*H;}assert.equal((await raw()).owned.teapot,1);const before=await raw();assert.equal((await serve()).ok,false);assert.deepEqual(await raw(),before);now+=30*24*H;store=new TownStore(pool,{now:()=>now});assert.deepEqual(await raw(),before);assert.equal((await store.snapshot('aster')).cafe.readyAt,p.readyAt);
+  });
+  await t.test('the third confirmed tasting unlocks a cabinet recipe without consuming its teapot',async()=>{
+   const atBench:TownPosition={room:'workshop',position:{x:5,y:5}},nearNook:TownPosition={room:'workshop',position:{x:9,y:11}};
+   const stocked=(await store.snapshot('aster')).workshop;
+   stocked.inventory={scrap:6,timber:6,supplies:6};
+   await pool.query('update ih2.players set workshop=$2 where id=$1',['aster',stocked]);
+   const craft=(recipe:string)=>act('aster',{kind:'craft',recipe},atBench);
+   assert.ok((await craft('planter')).ok);
+   now+=5000;
+   assert.ok((await act('aster',{kind:'claim'},atBench)).ok);
+   assert.ok((await act('aster',{kind:'place',prop:'planter',slot:'north-west'},nearNook)).ok);
+   for(let tasting=0;tasting<2;tasting++){assert.ok((await serve()).ok);now+=4*H;}
+   const before=await store.snapshot('aster');
+   const locked=await craft(CABINET_ID);
+   assert.equal(locked.ok,false);
+   assert.match(locked.message,/Brave teapot/);
+   assert.deepEqual(locked.snapshot.workshop,before.workshop);
+   const third=await serve();
+   assert.ok(third.ok&&third.teapotAwarded);
+   const ordered=await craft(CABINET_ID);
+   assert.ok(ordered.ok,ordered.message);
+   assert.equal(ordered.snapshot.workshop.job!.readyAt,now+CABINET_RECIPE.durationMs);
+   for(const [resource,amount] of Object.entries(CABINET_RECIPE.cost)){
+    const id=resource as keyof typeof CABINET_RECIPE.cost;
+    assert.equal(ordered.snapshot.workshop.inventory[id],third.snapshot.workshop.inventory[id]-amount);
+   }
+   assert.equal((await act('aster',{kind:'claim'},atBench)).ok,false);
+   now+=CABINET_RECIPE.durationMs;
+   const collected=await act('aster',{kind:'claim'},atBench);
+   assert.ok(collected.ok,collected.message);
+   assert.equal(collected.snapshot.workshop.owned[CABINET_ID],1);
+   assert.equal(collected.snapshot.workshop.owned.teapot,1);
+   assert.equal(collected.snapshot.cafe.credits,third.snapshot.cafe.credits);
+   const place=await act('aster',{kind:'place',slot:'north-east',prop:CABINET_ID},nearNook);
+   assert.ok(place.ok,place.message);
+   store=new TownStore(pool,{now:()=>now});
+   assert.equal((await store.snapshot('aster')).workshop.placements['north-east'],CABINET_ID);
+   assert.equal((await store.snapshot('bea')).workshop.owned[CABINET_ID],undefined);
   });
   await t.test('queued shared cafe lock samples actual commit-side time and preserves both residents, receipts and fixed cooldown',async()=>{
    const q=queuedClock(),body={id:randomUUID(),expectedRevision:0,kind:'cafe-serve',presentation:'slices'};
@@ -90,15 +132,19 @@ test('registered café current PostgreSQL authority',{skip:!url},async t=>{
    }finally{await app.close();}
   });
   await t.test('current populated cafe dump and restore preserve the paid UUID, fixed opening, queued work and placed teapot',async()=>{
-   const container=process.env.IH2_PG_CONTAINER;if(!container)throw Error('Current recovery proof requires the isolated PostgreSQL container.');assert.match(container,/^[a-zA-Z0-9_-]+$/);
+   const container=process.env.IH2_PG_CONTAINER;if(!native){if(!container)throw Error('Current recovery proof requires the isolated PostgreSQL container.');assert.match(container,/^[a-zA-Z0-9_-]+$/);}
    await seed('aster',2);let state=await raw();state.observedAt=now;state.job={recipe:'bridge-kit',startedAt:now,readyAt:now+12*H};await pool.query('update ih2.players set workshop=$2 where id=$1',['aster',state]);
    for(let i=0;i<11;i++)await pool.query('update ih2.cafe_project set credits=credits+1 where id=1');const body={id:randomUUID(),expectedRevision:state.revision,kind:'cafe-serve',presentation:'slices'};assert.ok((await store.execute('aster',body,counter)).teapotAwarded);assert.ok((await act('aster',{kind:'place',prop:'teapot',slot:'north-west'},{room:'workshop',position:{x:9,y:11}})).ok);
    const before=await store.snapshot('aster'),stored=await raw(),checks=(await pool.query('select * from ih2_meta.migrations order by version')).rows;
    const name='ih2_cafe_live_restore';if(!(await pool.query('select 1 from pg_database where datname=$1',[name])).rowCount)await pool.query('create database '+name);
    const target=new URL(url!);target.pathname='/'+name;const restored=new Pool({connectionString:target.href});try{
+    await verifyDisposableNative(restored,target.href,name);
     await restored.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');
-    const dump=spawnSync('docker',['exec',container,'pg_dump','-U','ih2','-d','ih2_test','--schema=ih2','--schema=ih2_meta','--no-owner','--no-acl'],{encoding:'utf8',maxBuffer:8*1024*1024});assert.equal(dump.status,0,dump.stderr);
-    const load=spawnSync('docker',['exec','-i',container,'psql','-v','ON_ERROR_STOP=1','-U','ih2','-d',name],{encoding:'utf8',input:dump.stdout,maxBuffer:8*1024*1024});assert.equal(load.status,0,load.stderr);
+    if(native)nativeSqlRoundTrip(url!,target.href,['ih2','ih2_meta']);
+    else{
+    const dump=spawnSync('docker',['exec',container!,'pg_dump','-U','ih2','-d','ih2_test','--schema=ih2','--schema=ih2_meta','--no-owner','--no-acl'],{encoding:'utf8',maxBuffer:8*1024*1024});assert.equal(dump.status,0,dump.stderr);
+    const load=spawnSync('docker',['exec','-i',container!,'psql','-v','ON_ERROR_STOP=1','-U','ih2','-d',name],{encoding:'utf8',input:dump.stdout,maxBuffer:8*1024*1024});assert.equal(load.status,0,load.stderr);
+    }
     const recovered=new TownStore(restored,{now:()=>now});assert.deepEqual((await restored.query("select workshop from ih2.players where id='aster'")).rows[0].workshop,stored);assert.deepEqual((await restored.query('select * from ih2_meta.migrations order by version')).rows,checks);assert.deepEqual((await recovered.snapshot('aster')).cafe,before.cafe);assert.equal((await recovered.snapshot('aster')).workshop.placements['north-west'],'teapot');assert.ok((await recovered.execute('aster',body,counter)).replayed);now+=4*H;assert.equal((await recovered.snapshot('aster')).cafe.phase,'open');assert.equal((await recovered.snapshot('aster')).workshop.job!.readyAt,stored.job.readyAt);
    }finally{await restored.end();}
   });

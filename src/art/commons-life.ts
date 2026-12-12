@@ -1,5 +1,5 @@
 /** View-only world coordinates. No collision, progression or game-clock state. */
-import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_TREES} from '../game/town-expansion.ts';
+import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_TREES,TOWN_SIZE} from '../game/town-expansion.ts';
 export type ViewPoint={x:number;y:number};
 const TAU=Math.PI*2;
 export const COMMONS_MEADOWS=[
@@ -43,6 +43,56 @@ export function commonsWingPose(ms:number,enabled:boolean){
 export function commonsFrame(p:ViewPoint,width:number,height:number){
  const weight=Math.max(0,Math.min(1,(6-Math.hypot(p.x-69,p.y-68))/4));
  return{x:width<600?Math.min(128,Math.max(0,width/2-48))*weight:0,y:width<1000&&height<520?Math.min(64,Math.max(0,height/2-24))*weight:0,weight};
+}
+
+// A shallow loop along the eastern reeds stays in the water and in sight
+// from the Founder’s Pond sign. This is a view-only pose, not a mobile actor.
+export const MOORHEN_LANE={left:60.42*32,top:64.18*32,right:62.18*32,bottom:66.04*32};
+export function moorhenPose(ms:number,motion:boolean){
+ const phase=motion?Math.max(0,ms)/28_000*TAU:0;
+ const bend=Math.sin(phase);
+ const x=(61.3+.58*Math.cos(phase))*32;
+ const y=(65.12+.61*bend)*32;
+ return {x,y,facing:bend>0?-1:1,dip:motion?Math.max(0,Math.cos(phase*3-.8)-.6)*2.5:0};
+}
+
+export const STRIDER_LANE={left:60.9*32,top:62.92*32,right:62.48*32,bottom:64.64*32};
+export const DRAGONFLY_PERCH={x:59.1*32,y:68.88*32};
+export const DRAGONFLY_LANE={left:57.7*32,top:67.2*32,right:60.35*32,bottom:69.35*32};
+export function striderPose(ms:number,motion:boolean){
+ const cycle=motion?Math.max(0,ms)/7000*TAU:0;
+ const push=motion?(Math.sin(cycle*3)+1)/2:0;
+ return {x:(61.72+.32*Math.sin(cycle))*32,y:(63.76+.25*Math.sin(cycle*2))*32,push};
+}
+export function dragonflyPose(ms:number,motion:boolean){
+ const beat=motion?Math.max(0,ms)%14_000:0;
+ const flight=Math.max(0,(beat-6400)/7600);
+ const lift=Math.sin(flight*Math.PI);
+ return {
+  x:DRAGONFLY_PERCH.x+28*Math.sin(flight*TAU)*lift,
+  y:DRAGONFLY_PERCH.y-7-21*lift,
+  wing:flight>0?4.5+1.5*Math.sin(flight*TAU*15):5.5,
+ };
+}
+
+export function riverCenter(x:number){
+ return 352+3.6*Math.sin(x/142)+2.4*Math.sin(x/99+.45);
+}
+
+/** Paint the same moving streaks at a world point regardless of camera position. */
+export function riverCurrents(ms:number,left:number,right:number){
+ const limit=TOWN_SIZE.width*32;
+ const streaks:Array<{x:number;y:number;length:number;alpha:number}>=[];
+ for(const [lane,spacing] of [79,111,137].entries()){
+  const offset=ms/(31+lane*10)+lane*29;
+  const first=Math.floor((Math.max(0,left)-offset)/spacing)-1;
+  for(let i=first;i*spacing+offset<Math.min(right,limit);i++){
+   const x=i*spacing+offset,length=12+Math.abs(i*11+lane*3)%15;
+   if(x<0||x+length<left||x+length>limit)continue;
+   streaks.push({x,y:riverCenter(x)+(lane-1)*11,length,alpha:.30+.21*Math.sin(i*2+lane+ms/940)**2});
+  }
+ }
+ return streaks;
 }
 
 /** Hand-cut shoreline, strictly inside its existing physical water rectangle. */

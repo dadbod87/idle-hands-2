@@ -1,0 +1,38 @@
+:root{background:#d8ccbb;color:#2d382f;font-family:Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;padding:14px}
+main{max-width:64rem;margin:auto;border:2px solid #343e35;background:#f6edda;border-radius:8px}
+header{padding:18px 20px;background:#36463d;color:#fff4dd}
+h1,h2,p{margin:0}
+header p{margin-block-start:4px}
+.fitting{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;padding:16px}
+.room{position:relative;background:#cfbd96;overflow:hidden;border:1px solid #6a6754}
+.room>img{display:block;width:100%}
+#placed img{position:absolute;transform:translate(-50%,-88%);width:17%;height:auto;pointer-events:none}
+#placed img[data-item=settle]{width:22%}
+#placed img[data-nook=left]{left:36%;top:55%}
+#placed img[data-nook=window]{left:74%;top:37%}
+#placed img[data-nook=door]{left:71%;top:77%}
+#placed .ghost{opacity:.62;filter:drop-shadow(1px 0 #fff4d0) drop-shadow(-1px 0 #fff4d0)}
+#nooks,#catalog,.actions{display:flex;flex-wrap:wrap;gap:7px;margin-block:10px}
+button{font:inherit;background:#fbf4e4;color:inherit;border:1px solid #6a6754;border-radius:5px;min-height:44px;padding:.32em .6em;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+button[aria-pressed=true]{background:#dbe4ce;border:2px solid #496149}
+button:disabled{opacity:.62;cursor:default}
+button:focus-visible{outline:3px solid #9f492d;outline-offset:2px}
+#catalog>*{flex:1 1 85px;min-width:0}
+#catalog img{display:block;width:100%;height:64px;margin-bottom:6px}
+#catalog strong{display:block}
+#description{line-height:1.4}
+#result{margin-block-start:8px}
+#result:empty{display:none}
+@media(max-width:780px){.fitting{grid-template-columns:1fr}}
+@media(max-width:380px){body{padding:6px}.fitting{padding:9px}header{padding:12px}}
+.fitting > section{min-width:0}
+@media(max-width:540px){
+ h1{font-size:1.3rem;line-height:1.1}
+ h2{font-size:1.15rem}
+ header p{font-size:.85rem}
+ #catalog{display:grid;grid-template-columns:1fr}
+ #catalog button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center}
+ #catalog img{height:40px;margin:0}
+}

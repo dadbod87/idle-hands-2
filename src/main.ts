@@ -1,10 +1,89 @@
-import {activeWave} from './game/town-wave.ts';
-import {INKWOOD_HOOD,CLERK_CAP,ownsHeadwear} from './game/earned-headwear.ts';
-import {headwearName} from './art/headwear.ts';
+import {LOWER_RECOVERY_STOP,lowerRecoverySite,recoveryName} from './game/lower-recovery.ts';
+import {KILN_SCREEN_ID} from './game/kiln-screen.ts';
+import {tradePracticeLabel} from './game/trade-practice.ts';
+import {CIDER_PRESS_MS,CIDER_WINDOW_MS,ciderPhase,ciderJournalStatus} from './game/cider-court-batch.ts';
+import {showCiderBatch,showCiderJournal} from './ui/cider-court-batch.ts';
+import {browserCafePublic} from './game/cafe-public.ts';
+import {CREW_SIDES,RIVER_GAUGES,ownsRiverCrewCard,type CrewSide} from './game/river-crew.ts';
+import {crewJournal,showRiverCrew} from './ui/river-crew.ts';
+import {ALDER_RACK,readyAlderTitle} from './game/alder-joinery.ts';
+import {makeAlderCard,showAlderJoinery,showBirdBoxPlacement} from './ui/alder-joinery.ts';
+import {ANNEX_ACTIONS,ANNEX_STOPS,DRAINAGE_PERMIT,emptyAnnex,type AnnexAction} from './game/survey-annex.ts';
+import {showSurveyAnnex,surveyAnnexJournal} from './ui/survey-annex.ts';
+import {marketFairOpen} from './game/market-fair.ts';
+import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
+import {showMarketShelter} from './ui/market-shelter.ts';
+import {wornGloves} from './game/copperwork-gloves.ts';
+import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout,wonMosswardDrill} from './game/briar-print.ts';
+import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH,MOSSWARD_POST} from './game/briar-hollow-room.ts';
+import {briarBoutFinished} from './game/briar-hollow.ts';
+import {weaponRankNotes} from './game/weapon-practice.ts';
+import {BriarControls} from './ui/briar-controls.ts';
+import './ui/briar-controls.css';
+import {wornTrousers} from './game/work-trousers.ts';
+import {POND_CHIME_ID} from './game/bench-furnishings.ts';
+import {wornMarketShirt} from './game/market-shirt.ts';
+import {waterlinePin} from './game/waterline-pin.ts';
+import {waterlinePinCard} from './ui/waterline-pin.ts';
+import {mosswalkBootsCard} from './ui/mosswalk-boots.ts';
+import {wornRainCape} from './game/rain-cape.ts';
+import {GUARANTEED_WIN,type CollectorDialSummary} from './game/collector-dial.ts';
+import {itemOrigin,originLabel} from './ui/item-origin.ts';
+import type {PaperDollView} from './ui/bag-paper-doll.ts';
+import {equippedFieldWeapon,FIELD_WEAPONS} from './game/field-weapons.ts';
+import {constructionPhaseLabel} from './ui/housing-construction-view.ts';
+import {wornWorkshopOuterwear} from './game/tailoring.ts';
+import {showSupplyFavors} from './ui/supply-favors.ts';
+import {NearbyChatView} from './ui/nearby-chat.ts';
+import './ui/nearby-chat.css';
+import {valleyCourtPhase} from './game/valley-court.ts';
+import {showValleyCourt} from './ui/valley-court.ts';
+import {trainingHealth} from './game/adventurer-attributes.ts';
+import {mountFieldTraining} from './ui/field-training.ts';
+import {armorCondition} from './game/armor-condition.ts';
+import {FILTER_MITE_KEY} from './game/filter-mite-key.ts';
+import {collectorSalvageRemaining, LOWER_LOOT, type LowerClaim} from './game/lower-pumpworks.ts';
+import {isFieldRoute, isLowerRoom, lowerAreaAt, lowerTransitionLabel, COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, LIFT_BOTTOM_ID, LIFT_TOP_ID} from './game/lower-pumpworks-room.ts';
+import {setupDepths} from './ui/lower-pumpworks.ts';
+import {orchardFirstPreference} from './ui/ration-preference.ts';
+import {graftReady,readValleyGraft,startValleyGraft,VALLEY_GRAFT_KEY,VALLEY_GRAFT_STOP_ID,type GraftId} from './game/valley-graft.ts';
+import {showFirstPressing,showValleyGraft,valleyGraftJournal} from './ui/valley-graft.ts';
+import {nearbyOutfits,residentOutfit} from './ui/nearby-outfits.ts';
+import {ownsFirstPressing,earnedValleyPrint,takeValleyPrint,VALLEY_PRINT_KEY,VALLEY_PRINT_STOP_ID} from './game/valley-print.ts';
+import {MOSSBANK_VALLEY_ROAD,VALLEY_STOPS} from './game/hidden-valley-room.ts';
+import {SEWING_TABLE,sewingJob,sewingReady} from './game/tailoring.ts';
+import {refreshSewingJournal,refreshSewnClothing,sewingJournal,showCape,showTailoring,showWorkshopCoat,tailoringBagCards,type DyeableGarment,type SewingOrderStart} from './ui/tailoring.ts';
+import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD} from './game/mossbank-room.ts';
+import {MOSSBANK_KEY,mossbankFromAwards,readMossbank,type SurveyPlace} from './game/mossbank.ts';
+import {createMossbank} from './ui/mossbank.ts';
+import {FORGE_STOP,LOST_PROPERTY_SHELF,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
+import {satchelShelfPath} from './game/pumpworks-satchel-route.ts';
+import {routeToLowerSluice} from './game/lower-sluice-route.ts';
+import {FIELD_HEALTH,fieldSewingOrder,equippedArmor,fieldArmor,readPumpworks,satchelExpired,type PumpworksPlace, fieldArmorFinish } from './game/pumpworks.ts';
+import {LODGING_BEDSIDE} from './game/lodging.ts';
+import {createPumpworks} from './ui/pumpworks.ts';
+import {INKMINT_STATIONS} from './game/nursery-inkmint.ts';
+import {showInkmint} from './ui/nursery-inkmint.ts';
+import {freshGlasshouseOpening} from './game/glasshouse.ts';
+import {WINDOWSILL_STOP} from './game/home-windowsill.ts';
+import {HOME_GUESTBOOK_STOP} from './game/home-guestbook.ts';
+import {showHomeWindowsill} from './ui/home-windowsill.ts';
+import {showNurseryKeeper} from './ui/glasshouse-plants.ts';
+import {GlasshouseBoard} from './ui/glasshouse.ts';
+import {newPondWatch,POND_WATCH,POND_WATCH_IDS,POND_WATCH_KEY,POND_WATCH_STOPS,completePondWatch,pondWatchId,readPondWatch,recordPondWatch,type PondWatchId} from './game/pond-watch.ts';
+import {mountPondWatch} from './ui/pond-watch.ts';
+import {newRiverSurvey,readRiverSurvey,RIVER_SURVEY_KEY,type RiverSurvey,type RiverSpot} from './game/river-survey.ts';
+import {earnedFieldCertificate} from './game/outing.ts';
+import {showRiverSurvey,type SharedRiverPort} from './ui/river-survey.ts';
+import {WORKSHOP_PRINT_KEY,WORKSHOP_PRINT_STOP,WORKSHOP_PRINTS,earnedWorkshopPrints,selectedWorkshopPrint,setWorkshopPrint,type WorkshopPrint} from './game/workshop-print.ts';
+import {RecentFieldNotes} from './game/recent-field-notes.ts';
+import {activeWave,waveRoom} from './game/town-wave.ts';
+import {INKWOOD_HOOD,BRASS_VISOR,VALVE_HELMET,ownsHeadwear} from './game/earned-headwear.ts';
+import {headwearName,isHeadwear} from './art/headwear.ts';
 import { WORKSHOP_LODGE_BOARD } from './game/home-lodge.ts';
 import { benchWork } from './game/crafting-view.ts';
 import { SUNROOM_NOTEBOOK } from './game/home-sunroom.ts';
-import { NATURALIST_KEEPSAKE } from './game/home-keepsake.ts';
+import { displayedHomeKeepsake, HOME_DISPLAY_STOP_IDS, type HomeDisplaySlot, HOME_KEEPSAKES, COLLECTOR_GAUGE, COLLECTOR_DIAL, ARCHIVE_CHART } from './game/home-keepsake.ts';
 import {FIRST_MORNING_KEY,readFirstMorning,saveFirstMorning,type MorningRead} from './game/first-morning.ts';
 import {mountDoorLight} from './ui/door-light.ts';
 import {ARRIVAL_STORIES} from './game/arrival-stories.ts';
@@ -21,25 +100,26 @@ import {townDistrict} from './game/town-expansion.ts';
 import {CafeUI} from './ui/cafe.ts';
 import{addressForPlot,plotAtAddress,frontForPlot,exitForHome,HOME_SITE_PREFIX}from'./game/neighborhood.ts';
 import {renderPlaces} from './ui/places.ts';
+import {lowerPumpworksJournal,readyGuardedChests} from './ui/lower-pumpworks-journal.ts';
 import {freshBridgeOpening} from './game/bridge-ceremony.ts';
 import {mountBrowserResident} from './ui/browser-resident.ts';
 import {OrchardUI} from './ui/orchard.ts';
 import {sharedOrchard} from './ui/town-orchard.ts';
-import {ORCHARD_BRANCHES,ORCHARD_STOPS,orchardBranchFromStop} from './game/orchard.ts';
+import {ORCHARD_BRANCHES,ORCHARD_STOPS,orchardBranchFromStop,type BranchId} from './game/orchard.ts';
 import {homeDisplay} from './game/live-home-layout.ts';
 import {CommissionUI} from './ui/commission.ts';
 import {commissionLocation,type RecipientId} from './game/commission.ts';
 import {CarpentryUI} from './ui/carpentry.ts';
 import {carpentryActionLocations,PINE_STATIONS,createNoticeboard,settleNoticeboard,type NoticeboardState} from './game/carpentry.ts';
 import {GardenUI} from './ui/garden.ts';
-import {gardenActionLocations,STAKE_IDS,type StakeId} from './game/garden.ts';
-import {surveyId,SURVEYS,type SurveyId} from './game/fieldwork.ts';
+import {gardenActionLocations,STAKE_IDS,type CropId,type StakeId} from './game/garden.ts';
+import {surveyId,SURVEYS,SURVEY_IDS,type SurveyId} from './game/fieldwork.ts';
 import Phaser from 'phaser';
 import { Session } from './game/session.ts';
-import { worlds,TRAIL_LANDMARK_IDS,type Stop,type Room } from './game/world.ts';
+import { worlds,INKWOOD_GLASSHOUSE,TRAIL_LANDMARK_IDS,type Point,type Stop,type Room } from './game/world.ts';
 import { WorldScene } from './phaser/WorldScene.ts';
 import './ui/style.css';
-import {questStep} from './game/live-workshop.ts';
+import {questStep,RECIPES,type PropId,type WorkshopState} from './game/live-workshop.ts';
 import {sharedObjective} from './game/shared-guidance.ts';
 import {PLOT_CLAIM_KITS,PLOT_UPGRADE_KITS} from './game/town-rules.ts';
 import {climateFixture} from './game/town-climate.ts';
@@ -47,13 +127,17 @@ import {dialogueFor,type DialogueContext} from './game/town-people.ts';
 import {visitBaseline,parseVisit,type VisitBaseline} from './game/return-summary.ts';
 import {TownClient,TownUI,type TownSnapshot} from './ui/town.ts';
 import type { TownPlot } from './ui/town-client.ts';
-import {WorkshopUI} from './ui/workshop.ts';
-import { renderStudy, renderVarietyStudy } from './art/study.ts';
+import {WorkshopUI,duration} from './ui/workshop.ts';
+import {contractPlan} from './design/housing-contract.ts';
 import {fieldGuideContents} from './ui/field-guide.ts';
 import './ui/field-guide.css';
-if(new URLSearchParams(location.search).has('variety-study')) { renderVarietyStudy(); } else if(new URLSearchParams(location.search).has('art-study')) { renderStudy(); } else {
+const launchParams=new URLSearchParams(location.search);
+const varietyStudy=launchParams.has('variety-study');
+if(varietyStudy||launchParams.has('art-study')){
+  void import('./art/study.ts').then(study=>varietyStudy?study.renderVarietyStudy():study.renderStudy());
+}else{
 
-const townMode=new URLSearchParams(window.location.search).has('town');
+const townMode=launchParams.has('town');
 const saveKey = 'ih2:pilot-position:v1';
 let stored: unknown;
 try { stored = townMode?null:JSON.parse(localStorage.getItem(saveKey) ?? 'null'); } catch { stored = null; }
@@ -64,19 +148,76 @@ const morningStorage={
 let morning:MorningRead=townMode?{status:'unavailable',record:null}:readFirstMorning(morningStorage);
 let morningWriting=false;
 const resting=()=>morning.record?.phase==='bed';
-const session = new Session(townMode?null:morning.record?.saved??stored,townMode?undefined:ORCHARD_STOPS,!townMode);
+const session = new Session(townMode?null:morning.record?.saved??stored,townMode?undefined:[...ORCHARD_STOPS,...POND_WATCH_STOPS,PUMPWORKS_DOOR,MOSSBANK_ROAD],!townMode);
+session.sharedPumpworks=townMode;
+const fieldSave=townMode?null:readPumpworks(morningStorage);
+if(fieldSave?.ok&&fieldSave.state.recovering)session.enter('lodging',LODGING_BEDSIDE);
 if(resting())session.lock(true);
+const FIRST_DEPOT_HINT='Tap a material depot to gather.';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
 <main class="shell ${townMode?'town-mode':''}">
- <header><div class="brand-mark" aria-hidden="true">II</div><div class="brand"><p class="eyebrow">THE PATRON GROUP · A NEW CHAPTER</p><h1>Idle Hands <span>2</span></h1></div><div class="pilot-tag">${townMode?'NEIGHBORHOOD STUDY':'<strong id="local-resident-badge" dir="auto">NEIGHBORHOOD STUDY</strong>'}<span>Local workshop · saved here</span></div>${townMode?'<button id="resident" type="button" aria-label="Choose practice resident">Resident</button>':''}<button id="field-guide" aria-label="Open field guide" title="Town field guide"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></header>
- <section class="world-wrap" aria-label="Neighborhood playfield"><div id="world"></div><div id="door-light" aria-hidden="true"></div><div class="location-tag" id="location">Town square<span>Under new mismanagement.</span></div><button id="place-sound" class="sound-icon" type="button" aria-label="Sound settings"></button><button id="stop-assisted-walk" type="button" aria-keyshortcuts="Escape" hidden>Stop walking</button><button id="wake-resident" class="primary" type="button" hidden>Get up</button><p class="world-note" id="instructions">Tap the floor to walk.<span>WASD / arrows · E to interact</span></p><p class="boot" id="boot" role="status">Opening the town. Finding the keys.</p></section>
- <footer><div class="context"><span class="eyebrow">FIELD NOTES</span><p id="feedback" role="status" aria-live="polite" tabindex="0" data-ui-scroll="true" title="Scroll field notes to read longer messages.">Tap the three material depots below you. Your first planter starts here.</p></div><nav class="game-controls" aria-label="Game controls"><button id="places"><span aria-hidden="true">⌖</span> Places</button><button id="bag" title="Bag (B)" aria-keyshortcuts="B"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l1 14H4ZM8 12h8v5H8Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Bag</button><button id="journal" title="Journal (J)" aria-keyshortcuts="J"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3h14v18H5ZM3 7h4m-4 5h4m-4 5h4m3-10h6m-6 5h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Journal</button><button id="interact" class="primary" data-size-label="Enter workshop" disabled><span id="interaction-label">Nothing nearby</span></button></nav><span class="town-wave-announcement" role="status" aria-live="polite"></span></footer>
+ <header><div class="brand-mark" aria-hidden="true">II</div><div class="brand"><p class="eyebrow">THE PATRON GROUP · A NEW CHAPTER</p><h1>Idle Hands <span>2</span></h1></div><div class="pilot-tag">${townMode?'NEIGHBORHOOD STUDY':'<strong id="local-resident-badge" dir="auto">NEIGHBORHOOD STUDY</strong>'}<span>Local workshop · saved here</span></div><div class="header-actions">${townMode?'<button id="resident" type="button" aria-label="Choose practice resident">Resident</button><button id="nearby-chat-toggle" type="button" hidden>Chat</button>':''}<button id="field-guide" aria-label="Open field guide" title="Town field guide"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></header>
+ <section class="world-wrap" aria-label="Neighborhood playfield"><div id="world"></div><div id="door-light" aria-hidden="true"></div><div class="location-tag" id="location">Town square<span>Under new mismanagement.</span></div><button id="place-sound" class="sound-icon" type="button" aria-label="Sound settings"></button><button id="stop-assisted-walk" type="button" aria-keyshortcuts="Escape" hidden>Stop walking</button><button id="wake-resident" class="primary" type="button" hidden>Get up</button><aside class="pump-health" id="pump-health" aria-label="Field health" hidden></aside><p class="world-note" id="instructions">Tap the floor to walk.<span>WASD / arrows · E to interact</span></p><p class="boot" id="boot" role="status">Opening the town. Finding the keys.</p></section>
+ <footer><div class="context"><span class="eyebrow">FIELD NOTES</span><p id="feedback" role="status" aria-live="polite" tabindex="0" data-ui-scroll="true" title="Scroll field notes to read longer messages.">${FIRST_DEPOT_HINT}</p></div><nav class="game-controls" aria-label="Game controls"><section class="pump-controls" id="pump-controls" aria-label="Combat controls" hidden></section><section class="pump-controls" id="depths-controls" aria-label="Lower Pumpworks combat" hidden></section><section class="pump-controls" id="briar-controls" aria-label="Woodland practice controls" hidden></section><button id="places"><span aria-hidden="true">⌖</span> Places</button><button id="bag" title="Bag (B) · Gear (C)" aria-keyshortcuts="B C"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l1 14H4ZM8 12h8v5H8Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Bag</button><button id="journal" title="Journal (J)" aria-keyshortcuts="J"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3h14v18H5ZM3 7h4m-4 5h4m-4 5h4m3-10h6m-6 5h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Journal<span class="journal-ready-mark" id="journal-ready-mark" aria-hidden="true" hidden></span></button><button id="interact" class="primary" data-size-label="Enter workshop" disabled><span id="interaction-label">Nothing nearby</span></button></nav><span id="journal-ready-description" hidden>Work is ready to check in the Journal.</span><span class="town-wave-announcement" role="status" aria-live="polite"></span>${townMode?'<span id="town-connection" class="visually-hidden" role="status" aria-label="Town connection"></span>':''}</footer>
 </main>
 <dialog id="panel" aria-labelledby="panel-title"><form method="dialog"><header class="dialog-head"><div><p class="eyebrow">TOWN INFORMATION SERVICES</p><h2 id="panel-title">Places to go</h2></div><div class="dialog-actions"><button id="quick-music" class="sound-icon" type="button" hidden></button><button aria-label="Close panel" value="close">×</button></div></header><div id="panel-body"></div></form></dialog>`;
 const panel = document.querySelector<HTMLDialogElement>('#panel')!;
 const title = document.querySelector<HTMLElement>('#panel-title')!;
 const body = document.querySelector<HTMLDivElement>('#panel-body')!;
+const journalButton=document.querySelector<HTMLButtonElement>('#journal')!;
+const journalReadyMark=document.querySelector<HTMLElement>('#journal-ready-mark')!;
+const journalReadyDescription=document.querySelector<HTMLElement>('#journal-ready-description')!;
+const nearbyChatToggle=document.querySelector<HTMLButtonElement>('#nearby-chat-toggle');
+let nearbyChat:NearbyChatView|undefined;
+let ordinaryJournalReady=false,forgeJournalReady=false,valleyJournalReady=false,makerJournalReady=false;
+function waitingSupplyFavor(){
+ return !!town&&town.snapshot?.supplyFavors===true&&
+  Number.isSafeInteger(town.snapshot.incomingFavorUntil)&&(town.snapshot.incomingFavorUntil??0)>town.serverNow();
+}
+function paintJournalReady(ready=ordinaryJournalReady){
+ ordinaryJournalReady=ready;
+ const fieldSewing=fieldSewingOrder(town?.fieldView?.state);
+ const workReady=ready||forgeJournalReady||valleyJournalReady||!!town&&(sewingReady(town.snapshot?.tailoring,town.serverNow())||
+  !!fieldSewing&&fieldSewing.readyAt<=town.serverNow());
+ const field=town?.fieldView;
+ const lost=field?.state.satchel==='at-pump'&&!field.state.recovering&&field.playerId===town?.snapshot?.playerId;
+ const awards=town?.snapshot?.quest.awarded;
+ const printReady=wonBriarBout(awards)&&!ownsBriarPrint(awards);
+ const favorWaiting=waitingSupplyFavor();
+ const marketReady=!!town?.snapshot&&makerJournalReady;
+ const housingBuild=town?.snapshot?.housing?.build;
+ const houseReady=!!town&&!!housingBuild&&housingBuild.readyAt<=town.serverNow();
+ const crewReady=town?.snapshot?.riverCrew?.own==='ready';
+ const ciderReady=ciderJournalState()==='ready';
+ const alderTitle=town?readyAlderTitle(town.snapshot?.alderJoinery,town.serverNow()):null;
+ const kind=lost?(satchelExpired(field.state,town?.serverNow()??Date.now())?'replacement':'satchel'):
+  houseReady?'house':workReady?'work':printReady?'briar':marketReady?'market':crewReady?'crew':alderTitle?'alder':ciderReady?'cider':favorWaiting?'favor':'';
+ const description=kind==='satchel'?'Lost property has your field satchel. Check its timer in the Journal.':
+  kind==='replacement'?'Find a replacement satchel in the Journal.':
+  kind==='house'?'Your home is ready to finish. Open the Journal.':
+  kind==='briar'?'Woodland print ready to collect. Open the Journal.':
+  kind==='market'?'Makers’ ribbon ready to collect. Open the Journal.':
+  kind==='crew'?'Riverwalk crew card ready. Open the Journal.':
+  kind==='alder'?alderTitle+'. Open the Journal.':
+  kind==='cider'?'Cider ready at the court. Open the Journal.':
+  kind==='favor'?'A supply favor is waiting at the café. Open the Journal.':'Work is ready to check in the Journal.';
+ const accessible=description+((lost||kind==='house')&&workReady?' Work is also ready.':'')+
+  (houseReady&&kind!=='house'?' Your home is ready to finish.':'')+
+  (printReady&&kind!=='briar'?' Woodland print is also ready.':'')+
+  (marketReady&&kind!=='market'?' Makers’ ribbon is also ready.':'')+
+  (crewReady&&kind!=='crew'?' Riverwalk crew card is also ready.':'')+
+  (alderTitle&&kind!=='alder'?' '+alderTitle+'.':'')+
+  (ciderReady&&kind!=='cider'?' Cider is also ready.':'')+
+  (favorWaiting&&kind!=='favor'?' A supply favor is waiting at the café.':'');
+ if(journalReadyDescription.textContent!==accessible)journalReadyDescription.textContent=accessible;
+ if((journalReadyMark.dataset.kind??'')===kind)return;
+ journalReadyMark.dataset.kind=kind;
+ journalReadyMark.hidden=!kind;
+ if(kind)journalButton.setAttribute('aria-describedby','journal-ready-description');
+ else journalButton.removeAttribute('aria-describedby');
+}
+
 const music = mountPlaceMusic({
   room: session.room,
   position: session.position,
@@ -94,9 +235,14 @@ function confirmedDoor() {
 }
 
 const feedback = document.querySelector<HTMLElement>('#feedback')!;
+const townConnection=document.querySelector<HTMLElement>('#town-connection');
+const fieldNotes=new RecentFieldNotes();
+let fieldNoteOwner:string|null=townMode?null:'local';
+fieldNotes.record(fieldNoteOwner,feedback.textContent,Date.now());
 const stopWalkButton = document.querySelector<HTMLButtonElement>('#stop-assisted-walk')!;
-new MutationObserver(()=>{feedback.scrollTop=0;}).observe(feedback,{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{feedback.scrollTop=0;fieldNotes.record(fieldNoteOwner,feedback.textContent,Date.now());}).observe(feedback,{childList:true,characterData:true,subtree:true});
 if(session.room==='lodging')feedback.textContent=resting()?'Your first morning in Ledgerwick. Get up when you’re ready.':'Read the note by the bed, or step outside to find Marlow.';
+if(session.room==='hidden-valley')feedback.textContent='Follow the orchard path to the grafting house or the cider court.';
 if(session.recoveredLodgingFootprint){
  feedback.textContent='You’re by the boarding house. The new front steps are just behind you.';
  save();
@@ -123,10 +269,16 @@ const sky = document.createElement('small');
 sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
+scene.workshopPrintEnabled=!townMode;
+scene.pondWatchEnabled=!townMode;
 scene.resting=resting();
 const residentBadge=document.querySelector('#local-resident-badge');
 let localResident:BrowserResident|null=null;
-const showBrowserResident=townMode?null:mountBrowserResident({open:openPanel,body,appearance:profile=>{
+const showBrowserResident=townMode?null:mountBrowserResident({
+ open:openPanel,body,
+ firstMorning:{available:()=>morning.status==='ready'&&!morning.record&&!morningWriting,
+  start:()=>changeMorning('start')},
+ appearance:profile=>{
  localResident=profile;
  scene.residentId=profile?.look??'devon';
  scene.headwear=profile&&profile.version!==1?profile.headwear:null;
@@ -160,6 +312,8 @@ let worldResizePending=false;
 game.events.on(Phaser.Core.Events.STEP,()=>{
  if(!worldResizePending)return;
  worldResizePending=false;
+ // Apply text-mode changes outside ResizeObserver because they can resize the world.
+ updateTextMode();
  // Measure after Phaser's own scale check. Apply any remaining change in the
  // game step so the cleared canvas is redrawn in that same frame.
  const {width,height}=worldContainer.getBoundingClientRect();
@@ -168,7 +322,6 @@ game.events.on(Phaser.Core.Events.STEP,()=>{
  }
 });
 const worldResize=new ResizeObserver(entries=>{
- updateTextMode();
  const {width,height}=entries[0].contentRect;
  if(!game.isBooted||width<=0||height<=0)return;
  worldResizePending=true;
@@ -177,16 +330,149 @@ const worldResize=new ResizeObserver(entries=>{
  else wakeRender();
 });
 worldResize.observe(worldContainer);
+let glasshouseUI:GlasshouseBoard|undefined;
 let cafeUI:CafeUI|undefined;let snackShelfUI:SnackShelfUI|undefined;let gardenUI:GardenUI|undefined;let carpentryUI:CarpentryUI|undefined;let commissionUI:CommissionUI|undefined;
-let namedWalk:{room:Room;stopId:string;startedRoom:string;owner:string}|null=null;
+let namedWalk:{room:Room;stopId:string;startedRoom:string;owner:string;arrive?:()=>void}|null=null;
 let placeWalk:{room:Room;stopId:string;owner:string}|null=null;
 let ready = false;
+let riverSurvey:RiverSurvey|null=null;
+let workshopPrint:WorkshopPrint|null=null;
+function readLocalPondWatch(){
+ if(townMode)return null;
+ try{return readPondWatch(localStorage.getItem(POND_WATCH_KEY));}
+ catch{return null;}
+}
+const readMossbankSurvey=()=>townMode?null:readMossbank(morningStorage)?.state??null;
+let mossbankSurvey=readMossbankSurvey();
+session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
+scene.mossbankSurvey=()=>mossbankSurvey;
+const printRights={marigold:false,woodland:false,pond:completePondWatch(readLocalPondWatch()),alder:mossbankSurvey?.finished===true,pumpworks:!!(fieldSave?.ok&&fieldSave.state.reported),valley:!townMode&&earnedValleyPrint(morningStorage)};
+function refreshValleyPrint(){
+ printRights.valley=earnedValleyPrint(morningStorage);
+ refreshWorkshopPrint();
+}
+function canPullValleyPrint(stop:Stop|undefined){
+ return !townMode&&session.room==='hidden-valley'&&stop?.id===VALLEY_PRINT_STOP_ID&&mossbankSurvey?.finished===true&&!printRights.valley;
+}
+let graftWake=0;
+let refreshValleyPanel:(()=>void)|undefined;
+let refreshValleyJournal:(()=>void)|undefined;
+let refreshCiderJournal:(()=>void)|undefined;
+let refreshFirstPressing:(()=>void)|undefined;
+let refreshValleyCourt:(()=>void)|undefined;
+let refreshCiderBatch:(()=>void)|undefined;
+let canopyWake:number|undefined;
+let marketFairWake:number|undefined;
+let cafeFrontWake:number|undefined;
+function paintCafeFront(){
+ window.clearTimeout(cafeFrontWake);
+ let phase=town?.snapshot?.cafe?.phase??'collecting';
+ if(!townMode){
+  const now=Date.now(),project=browserCafePublic(workshop.state,now);
+  phase=project.phase;
+  if(phase==='opening'&&project.readyAt!==null){
+   cafeFrontWake=window.setTimeout(paintCafeFront,Math.max(50,project.readyAt-now+5));
+  }
+ }
+ const nearby=session.room==='square'&&Math.hypot(session.position.x-30,session.position.y-22)<12;
+ if(scene.setCafeFront(phase,nearby)&&ready&&session.room==='square')wakeRender();
+}
+const localGraft=()=>{const saved=readValleyGraft(morningStorage);return saved.ok?saved.order:null;};
+function paintGraft(){
+ window.clearTimeout(graftWake);
+ refreshValleyJournal?.();
+ refreshFirstPressing?.();
+ const order=townMode?town?.snapshot?.valleyGraft??null:localGraft();
+ const now=Math.floor(townMode?town?.serverNow()??Date.now():Date.now());
+ const readyForPress=!!townMode&&!!order&&graftReady(order,now)&&!ownsFirstPressing(town?.snapshot?.quest.awarded);
+ if(valleyJournalReady!==readyForPress){
+  valleyJournalReady=readyForPress;
+  paintJournalReady();
+ }
+ const art=order?(graftReady(order,now)?order.variety:'sapling'):null;
+ if(scene.setValleyGraft(art)&&ready&&session.room==='hidden-valley')refreshMenuFrame(2);
+ if(order&&art==='sapling'){
+  graftWake=window.setTimeout(paintGraft,Math.min(2_147_483_647,Math.max(50,order.readyAt-now+5)));
+ }
+}
+if(!townMode)paintGraft();
+function paintMarketFair(){
+ window.clearTimeout(marketFairWake);
+ const fair=town?.snapshot?.marketFair;
+ const now=town?.serverNow()??Date.now();
+ const open=marketFairOpen(fair,now);
+ const reveal=open&&fair?.readyAt!=null&&now-fair.readyAt<2000;
+ if(scene.setMarketBunting(open,reveal)&&ready&&session.room==='square')wakeRender();
+ if(fair?.readyAt!=null&&!open){
+  marketFairWake=window.setTimeout(paintMarketFair,Math.max(50,fair.readyAt-now+5));
+ }
+}
+function ciderJournalState(){
+ if(!town||needResync||session.room!=='hidden-valley')return null;
+ return ciderJournalStatus(town.snapshot?.ciderBatch,town.snapshot?.orchard,town.serverNow());
+}
+function paintValleyCanopy(){
+ if(canopyWake!==undefined)window.clearTimeout(canopyWake);
+ const court=session.room==='hidden-valley'?town?.snapshot?.valleyCourt:undefined;
+ const now=town?.serverNow()??Date.now();
+ const installed=!!court&&valleyCourtPhase(court,now)==='open';
+ const timely=installed&&court?.readyAt!=null&&now-court.readyAt<2000;
+ const batch=installed?town?.snapshot?.ciderBatch??null:null;
+ const phase=ciderPhase(batch,now);
+ const tray=batch&&phase!=='available'?{batchId:batch.id,pressing:phase==='pressing',
+  servings:phase==='serving'?batch.remaining:0}:null;
+ const visibleFinish=!!batch&&phase==='serving'&&!needResync&&!panel.open&&now-batch.startedAt-CIDER_PRESS_MS<2500;
+ const trayChanged=scene.setCiderTray(tray,visibleFinish);
+ const canopyChanged=scene.setValleyCanopy(installed,timely);
+ if((canopyChanged||trayChanged)&&ready&&session.room==='hidden-valley')wakeRender();
+ refreshValleyCourt?.();
+ refreshCiderBatch?.();
+ refreshCiderJournal?.();
+ if(session.room==='hidden-valley')paintJournalReady();
+ const deadlines=[court?.readyAt,batch&&batch.startedAt+CIDER_PRESS_MS,batch&&batch.startedAt+CIDER_WINDOW_MS];
+ const next=Math.min(...deadlines.filter((at):at is number=>typeof at==='number'&&at>now));
+ if(Number.isFinite(next))canopyWake=window.setTimeout(paintValleyCanopy,Math.max(50,next-now+5));
+}
+function refreshMossbankPrint(){
+ mossbankSurvey=readMossbankSurvey();
+ session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
+ printRights.alder=mossbankSurvey?.finished===true;
+ scene.paintMossbankSurvey();
+ refreshWorkshopPrint();
+}
+function refreshPondPrint(){
+ printRights.pond=completePondWatch(readLocalPondWatch());
+ refreshWorkshopPrint();
+}
+function refreshWorkshopPrint(){
+ try{workshopPrint=selectedWorkshopPrint(localStorage.getItem(WORKSHOP_PRINT_KEY),riverSurvey,printRights);}
+ catch{workshopPrint=null;}
+ session.setWorkshopPrint(workshopPrint!==null);
+ if(scene.setWorkshopPrint(workshopPrint)&&ready){refreshMenuFrame(2);wakeRender();}
+}
+function refreshRiverCast(){
+ try{riverSurvey=readRiverSurvey(localStorage.getItem(RIVER_SURVEY_KEY));}
+ catch{riverSurvey=null;}
+ scene.riverCast=riverSurvey?.cast??null;
+ refreshWorkshopPrint();
+ if(ready)wakeRender();
+}
+if(!townMode){
+ refreshRiverCast();
+ window.addEventListener('storage',event=>{if(event.key===VALLEY_GRAFT_KEY||event.key===null)paintGraft();if(event.key===VALLEY_PRINT_KEY||event.key===null)refreshValleyPrint();if(event.key===POND_WATCH_KEY||event.key===null)refreshPondPrint();if(event.key===MOSSBANK_KEY||event.key===null)refreshMossbankPrint();if(event.key===RIVER_SURVEY_KEY||event.key===null)refreshRiverCast();else if(event.key===WORKSHOP_PRINT_KEY)refreshWorkshopPrint();});
+ window.addEventListener('pageshow',event=>{if(event.persisted){refreshPondPrint();refreshMossbankPrint();refreshValleyPrint();paintGraft();refreshRiverCast();}});
+}
 let lastContext = '';
 let lastDistrictHint='';
 let portalIntent=0;
 let menuRenderPaused=false,menuFrameBudget=0;
 function pauseMenuRender(){if(!ready||!panel.open)return;menuRenderPaused=true;scene.resetPresentationFrame(false);game.pause();}
 function resumeMenuRender(){wakeRender();if(!menuRenderPaused)return;menuRenderPaused=false;menuFrameBudget=0;scene.resetPresentationFrame();game.resume();}
+scene.onHomeArtReady=()=>{
+  if(!ready||document.hidden)return;
+  refreshMenuFrame(2);
+  wakeRender();
+};
 function refreshMenuFrame(frames=1){
   if(!menuRenderPaused||!panel.open||document.hidden)return;
   // Resize can recreate WebGL targets; allow its resize/update cycle plus complete
@@ -249,20 +535,33 @@ async function changeMorning(kind:'start'|'wake'|'leave'){
   finally{morningWriting=false;wakeButton.disabled=false;unlockWorld();}
 }
 function focusWorld() { document.querySelector('canvas')?.focus(); }
-function unlockWorld(){if(!resting()&&!morningWriting&&session.locked&&!panel.open&&!transitionBusy&&!gardenUI?.isSaving&&!carpentryUI?.isSaving&&!commissionUI?.isSaving&&(!townMode||!!town?.snapshot&&!needResync&&!town.retryAvailable))session.lock(false);}
+function sharedBedResting(){return session.room==='lodging'&&town?.fieldView?.state.recovering===true;}
+function unlockWorld(){if(!resting()&&!sharedBedResting()&&!morningWriting&&session.locked&&!panel.open&&!transitionBusy&&!gardenUI?.isSaving&&!carpentryUI?.isSaving&&!commissionUI?.isSaving&&(!townMode||!!town?.snapshot&&!needResync&&!town.retryAvailable))session.lock(false);}
 let pendingExplicitPanelCloses=0;
+let cleanupRiverSurvey:(()=>void)|undefined;
+let cleanupInkmint:(()=>void)|undefined;
+let cleanupWindowsill:(()=>void)|undefined;
+function closeGlasshouseDetail(){
+ cleanupInkmint?.();cleanupInkmint=undefined;
+ cleanupWindowsill?.();cleanupWindowsill=undefined;
+}
+function closeRiverSurvey(){cleanupRiverSurvey?.();cleanupRiverSurvey=undefined;}
 function restorePanelFocus() {
-  if (title.textContent === 'Sound settings') document.querySelector<HTMLButtonElement>('#place-sound')?.focus();
+  if (title.textContent === 'Nearby chat'&&nearbyChatToggle&&!nearbyChatToggle.hidden)nearbyChatToggle.focus();
+  else if (title.textContent === 'Sound settings') document.querySelector<HTMLButtonElement>('#place-sound')?.focus();
   else focusWorld();
 }
-let refreshPlaces:ReturnType<typeof renderPlaces>;
+let refreshPlaces:ReturnType<typeof renderPlaces>|undefined;
+let supplyFavorPanel:ReturnType<typeof showSupplyFavors>;
+function closeSupplyFavorPanel(){supplyFavorPanel?.close();supplyFavorPanel=undefined;}
+let refreshTraining:ReturnType<typeof mountFieldTraining>|undefined;
 const waveAnnouncement=document.querySelector<HTMLElement>('.town-wave-announcement')!;
 const heardWaves=new Map<string,number>();
-function closePanel() { refreshPlaces=undefined; orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed(); if(panel.open)pendingExplicitPanelCloses++;panel.close();resumeMenuRender();unlockWorld(); restorePanelFocus(); }
+function closePanel() { closeSupplyFavorPanel();refreshCiderJournal=undefined;refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed(); if(panel.open)pendingExplicitPanelCloses++;panel.close();resumeMenuRender();unlockWorld(); restorePanelFocus(); }
 panel.addEventListener('submit', event => { event.preventDefault(); closePanel(); });
-panel.addEventListener('close', () => {const explicit=pendingExplicitPanelCloses>0;if(explicit)pendingExplicitPanelCloses--;if(panel.open)return; refreshPlaces=undefined; orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close();gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();resumeMenuRender();unlockWorld(); if(!explicit)restorePanelFocus(); });
+panel.addEventListener('close', () => {const explicit=pendingExplicitPanelCloses>0;if(explicit)pendingExplicitPanelCloses--;if(panel.open)return;closeSupplyFavorPanel();refreshCiderJournal=undefined; refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close();gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();resumeMenuRender();unlockWorld(); if(!explicit)restorePanelFocus(); });
 panel.addEventListener('cancel', event => {event.preventDefault();closePanel();});
-function openPanel(heading: string) { refreshPlaces=undefined; orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); namedWalk=null;placeWalk=null;gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();body.classList.remove('outing-panel','garden-panel','carpentry-panel','commission-panel','home-arrangement-panel');body.removeAttribute('aria-busy');pendingHomePlotId=undefined;pendingDistrictId=undefined;portalIntent++; session.lock(true); title.textContent = heading; body.replaceChildren(); panel.showModal();panel.scrollTop=0;pauseMenuRender(); }
+function openPanel(heading: string) { closeSupplyFavorPanel();refreshCiderJournal=undefined;refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); namedWalk=null;placeWalk=null;gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();body.classList.remove('outing-panel','garden-panel','carpentry-panel','commission-panel','home-arrangement-panel');body.removeAttribute('aria-busy');pendingHomePlotId=undefined;pendingDistrictId=undefined;portalIntent++; session.lock(true); title.textContent = heading; body.replaceChildren(); panel.showModal();panel.scrollTop=0;pauseMenuRender(); }
 function paragraph(text: string) { const p = document.createElement('p'); p.textContent = text; return p; }
 let townUI:TownUI|undefined;
 let pendingHomePlotId:string|undefined,pendingDistrictId:string|undefined;
@@ -279,43 +578,273 @@ scene.movementBudget=()=>!townMode?Infinity:!town?.snapshot||town.retryAvailable
 scene.onSteer=()=>{namedWalk=null;placeWalk=null;pendingHomePlotId=undefined;pendingDistrictId=undefined;};
 scene.onMovement=distance=>{if(townMode)walkedDistance+=distance;};
 function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
+ const choosingResident=residentId!==snapshot.playerId;
  const entered=throughDoor&&contextKey(snapshot.position.room,snapshot.position.homePlotId,snapshot.position.districtId)!==confirmedContext;
  if (residentId !== snapshot.playerId) music.pause();
  music.setLocation(snapshot.position.room,snapshot.position.position);
+ scene.resting=resting()||snapshot.position.room==='lodging'&&town?.fieldView?.state.recovering===true;
  namedWalk=null;placeWalk=null;
  portalIntent++;scene.residents=[];scene.localWaveUntil=0;heardWaves.clear();refreshPlaces?.(scene.residents);homePlotId=snapshot.position.homePlotId;districtId=snapshot.position.districtId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??'1');session.enter(snapshot.position.room,snapshot.position.position);walkedDistance=0;confirmedDistance=0;confirmedContext=contextKey(snapshot.position.room,homePlotId);movementEpoch++;residentId=snapshot.playerId;lastContext='';serverInstance=snapshot.serverInstance??serverInstance;needResync=false;lastSent=JSON.stringify(snapshot.position);scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);unlockWorld();
+ if(choosingResident)feedback.textContent=openingFieldNote(snapshot.workshop,snapshot.serverTime);
  if(entered)confirmedDoor();
 }
+let fieldRecoveryHandled='';
+let depthsRecoveryHandled='';
+let depthsDrawHandled='';
+const lowerClaimByStop=new Map<string,LowerClaim>(Object.entries(LOWER_LOOT).map(([key,loot])=>[loot.stop,key as LowerClaim] as const));
+function salvageWaitLabel(wait:number){
+ const isHour=wait>=60*60_000;
+ const count=Math.ceil(wait/(isHour?60*60_000:60_000));
+ const unit=isHour?'hour':'minute';
+ return {short:count+(isHour?'h':'m'),spoken:count+' '+unit+(count===1?'':'s')};
+}
+function salvageTrayText(){
+ const view=town?.depthsView;
+ if(view?.room!=='pumpworks-sluice')return 'Checking the salvage tray…';
+ if(!view.progress.collectorClaim)return 'Collect the Collector’s trophy to unlock practice salvage.';
+ if(view.collectorChallenge?.salvagePending)return '1 Scrap is waiting. Confirm pickup before leaving the floor.';
+ if(view.progress.rematchSalvage?.ready)return '1 Scrap is ready in the salvage tray.';
+ const wait=collectorSalvageRemaining(view.progress,view.serverAt);
+ if(wait===0)return 'Win a Collector rematch to leave 1 Scrap in the tray.';
+ return 'Next salvage in about '+salvageWaitLabel(wait).spoken+'. You can still ring the bell for practice.';
+}
+function currentLowerRecovery(){
+ const snapshot=town?.snapshot;
+ if(!snapshot||!town)return;
+ const view=town.depthsView;
+ const active=view?.room===session.room&&view.playerId===snapshot.playerId?view:null;
+ return lowerRecoverySite(active?active.progress.recovery:snapshot.lowerRecovery,active?.serverAt??town.serverNow());
+}
+function collectorDialAction(view=town?.depthsView){
+ if(view?.collectorDialPending)return 'Confirm dial record';
+ if(view?.collectorDial?.status==='recovery-ready')return 'Recover Blue Enamel Dial';
+}
+function openSalvageChoices(dialAction:string){
+ openPanel('Salvage tray');
+ for(const [name,collect] of [['Collect 1 Scrap',depths.collectSalvage],[dialAction,depths.collectDial]] as const){
+  const option=document.createElement('button');
+  option.type='button';option.className='destination';option.textContent=name;
+  option.onclick=()=>{closePanel();void collect();};
+  body.append(option);
+ }
+}
+const depthsAtControl=()=>isLowerRoom(session.room)&&!panel.open&&!session.locked&&scene.roomReady&&!document.hidden;
+const orchardFirst=orchardFirstPreference(()=>town?.snapshot?.playerId,morningStorage);
+const depths=setupDepths({
+ root:document.querySelector<HTMLElement>('#depths-controls')!,
+ view:()=>town?.depthsView?.room===session.room?town.depthsView:null,
+ canAct:()=>depthsAtControl(),
+ orchardFirst:orchardFirst.read,
+ send:async input=>{
+  if(!town)throw Error('Choose a resident first.');
+  await flushMovement(true);
+  const reply=await town.sendDepths(input);
+  if(reply.ok&&!reply.replayed){
+   if(input.kind==='ring-collector-bell')music.cue('bell');
+   else if(input.kind==='recover-oatcake'||input.kind==='recover-field-dressing')music.cue('gather');
+   else if(reply.stockChanged){
+    music.cue('craft');
+    if(reply.view.room===session.room&&reply.view.playerId===town.snapshot?.playerId&&!document.hidden&&scene.revealDepthsChest(input.kind))wakeRender();
+   }
+  }
+  return reply;
+ },
+ message:message=>feedback.textContent=message,
+});
+let briarPrintBusy=false,briarRestartBusy=false,lastBriarNotice='';
 const town=townMode?new TownClient({
+ onGuestbookScope:()=>{townUI?.revokeGuestbook();scene.setPaperDuck();},
+ onBriar:view=>{
+  if(!view)lastBriarNotice='';
+  if(session.room===BRIAR_HOLLOW){
+   const foe=view?.field.foe;
+   const message=foe?.phase==='cleared'&&!foe.variant&&town&&ownsBriarPrint(town.snapshot?.quest.awarded)
+    ?'Officially Outdoors is saved in your Journal.':view?.field.message;
+   const notice=view&&message?view.encounter+':'+message:'';
+   if(!briarPrintBusy&&message&&notice!==lastBriarNotice){
+    lastBriarNotice=notice;
+    if(feedback.textContent!==message)feedback.textContent=message;
+   }
+   wakeRender();
+  }
+ },
+ onField:(view,previous)=>{
+  pumpworks?.syncRemote();
+  workshop?.refreshPaperDoll();
+  refreshTraining?.();
+  if(view.playerId!==town?.snapshot?.playerId)return;
+  if(!previous||previous.playerId!==view.playerId||previous.state.revision!==view.state.revision)refreshSewingJournal(body,town);
+  if(previous?.playerId===view.playerId&&previous.serverInstance===view.serverInstance&&
+     view.state.revision>previous.state.revision){
+   for(const note of weaponRankNotes(previous.state.weaponPractice,view.state.weaponPractice))
+    fieldNotes.record(view.playerId,note,view.serverAt);
+  }
+  if(session.room==='pumpworks'&&view.state.fight&&panel.open){
+   closePanel();
+   feedback.textContent='The hopper is active. Step back across the footbridge to use menus.';
+  }
+  if(!view.returnTo){
+   if(session.room==='lodging'){
+    scene.resting=false;
+    unlockWorld();
+    refreshMenuFrame(2);
+   }
+   return;
+  }
+  const key=view.playerId+':'+view.serverInstance+':'+view.state.revision;
+  if(key===fieldRecoveryHandled)return;
+  fieldRecoveryHandled=key;
+  if(panel.open)closePanel();
+  adoptTownPosition(town.snapshot);
+  if(view.returnTo.room==='lodging'){
+   scene.resting=true;
+   session.lock(true);
+  }
+  openRecovery=true;
+ },
+ onDepths:view=>{
+  workshop?.refreshPaperDoll();
+  refreshTraining?.();
+  if(!isLowerRoom(session.room))return;
+  if(view.room===session.room&&panel.open)refreshPlaces?.(scene.residents,view.progress);
+  if(view.room===session.room&&view.drawResult){
+   const key=view.playerId+':'+view.serverInstance+':'+view.drawResult.id;
+   if(key!==depthsDrawHandled){
+    depthsDrawHandled=key;
+    feedback.textContent=view.drawResult.message;
+   }
+  }
+  if(view.room===session.room&&view.enemy&&panel.open){
+   closePanel();feedback.textContent='Step away from the fight to use menus.';
+  }
+  if(view.returnTo&&view.room&&view.playerId===town?.snapshot?.playerId){
+   const key=view.playerId+':'+view.serverInstance+':'+view.progress.revision;
+   if(depthsRecoveryHandled===key)return;
+   depthsRecoveryHandled=key;
+   if(panel.open)closePanel();
+   adoptTownPosition({...town.snapshot,position:{room:view.room,position:view.returnTo}});
+   feedback.textContent='First aid brought you back to the lamplit landing.';
+  }
+ },
  onConfirmedCommand:(command,reward)=>{
   const cue=reward.teapot?'craft':command.kind==='gather'&&!reward.collection?undefined:rewardCue(command);
   if(cue)music.cue(cue);
  },
  onSnapshot:(snapshot,previous)=>{
+  makerJournalReady=!ownsMakersRibbon(snapshot.quest.awarded)&&
+   marketProofs(snapshot.workshop).filter(proof=>proof.done).length>=MARKET_PROOFS_REQUIRED;
+ const survey=snapshot.riverSurvey;
+ scene.riverCast=survey&&survey!=='unavailable'?survey.cast:null;
+ const pin=waterlinePin(survey).worn;
+ if(scene.waterlinePin!==pin){scene.waterlinePin=pin;refreshMenuFrame(2);}
+ body.querySelector('[data-waterline-pin]')?.dispatchEvent(new Event('confirmed-waterline-pin'));
+ mossbankSurvey=mossbankFromAwards(snapshot.quest.awarded);
+ session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
+ scene.paintMossbankSurvey();
+ const readyAt=snapshot.valleyGraft?.readyAt;
+ if(previous?.valleyGraft?.startedAt!==snapshot.valleyGraft?.startedAt||previous?.playerId!==snapshot.playerId||
+  readyAt!==undefined&&(previous?.serverTime??0)<readyAt&&snapshot.serverTime>=readyAt){
+  paintGraft();
+  refreshValleyPanel?.();
+ }
+ if(ownsFirstPressing(previous?.quest.awarded)!==ownsFirstPressing(snapshot.quest.awarded)){
+  refreshFirstPressing?.();
+  paintGraft();
+ }
  const headwear=snapshot.headwear,worn=headwear?.worn;
- scene.headwear=headwear&&(worn===INKWOOD_HOOD||worn===CLERK_CAP)&&ownsHeadwear(headwear,worn)?worn:null;
- session.setSquareStops(snapshot.orchard!==undefined?ORCHARD_STOPS:undefined);
+ scene.headwear=headwear&&isHeadwear(worn)&&ownsHeadwear(headwear,worn)?worn:null;
+ fieldNoteOwner=snapshot.playerId;fieldNotes.read(fieldNoteOwner);
+  if(scene.setGlasshousePhase(snapshot.glasshouse?.project.phase??'overgrown'))refreshMenuFrame(2);
+  if(!needResync&&!panel.open&&freshGlasshouseOpening(previous,snapshot)&&scene.playGlasshouseOpening())
+   feedback.textContent='The Glasshouse is open. The vines have filed a complaint.';
+  glasshouseUI?.refresh();
+  if(town){refreshSewingJournal(body,town);refreshSewnClothing(body,town);}
+  refreshTraining?.();
+  const boots=snapshot.mosswalkBoots?.worn===true;
+  if(scene.mosswalkBoots!==boots){scene.mosswalkBoots=boots;refreshMenuFrame(2);}
+  body.querySelector('[data-mosswalk-gear]')?.dispatchEvent(new Event('confirmed-boots'));
+  const cloth=snapshot.tailoring?.worn??'none',tie=cloth==='none'?'knot':snapshot.tailoring?.tie??'knot';
+  const goldEdge=cloth!=='none'&&snapshot.tailoring?.goldEdge===true;
+  const coat=wornWorkshopOuterwear(snapshot.tailoring);
+  if(scene.workshopCoat!==coat){scene.workshopCoat=coat;refreshMenuFrame(2);}
+  const shirt=wornMarketShirt(snapshot.tailoring?.shirt);
+  if(scene.marketShirt!==shirt){scene.marketShirt=shirt;refreshMenuFrame(2);}
+  const trousers=wornTrousers(snapshot.tailoring?.trousers);
+  if(scene.workTrousers!==trousers){scene.workTrousers=trousers;refreshMenuFrame(2);}
+  const gloves=wornGloves(snapshot.tailoring?.gloves);
+  if(scene.copperworkGloves!==gloves){scene.copperworkGloves=gloves;refreshMenuFrame(2);}
+  const cape=wornRainCape(snapshot.tailoring?.cape);
+  if(scene.rainCape!==cape){scene.rainCape=cape;refreshMenuFrame(2);}
+
+  if(scene.sharedKerchief!==cloth||scene.sharedKerchiefTie!==tie||scene.sharedKerchiefGoldEdge!==goldEdge){
+   scene.sharedKerchief=cloth;
+   scene.sharedKerchiefTie=tie;
+   scene.sharedKerchiefGoldEdge=goldEdge;
+   refreshMenuFrame(2);
+  }
+ session.setSquareStops([
+  ...POND_WATCH_STOPS,
+  ...(snapshot.orchard!==undefined?ORCHARD_STOPS:[]),
+  ...(snapshot.sharedPumpworks?[PUMPWORKS_DOOR]:[]),
+ ]);
+ if(snapshot.sharedPumpworks&&!town?.fieldView)void town?.loadField().catch(()=>{});
  const celebrateBridge=!needResync&&freshBridgeOpening(previous??null,snapshot);
  skyOffset=snapshot.serverTime-Date.now();const identityChanged=residentId!==snapshot.playerId;const expandedInPlace=session.room==='home'&&snapshot.position.room==='home-expanded'&&snapshot.position.homePlotId===homePlotId;
  // Ordinary snapshots can race acknowledged movement. Only explicit entry/resume or an in-place forward expansion adopts feet.
  if(identityChanged||needResync||expandedInPlace||(snapshot.serverInstance&&snapshot.serverInstance!==serverInstance))adoptTownPosition(snapshot);
- scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
+ workshop?.refreshPaperDoll();
+ scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);scene.setPaperDuck(snapshot.homeGuestbook?.plotId,snapshot.homeGuestbook?.duck?.active);scene.houseLevel=Number(snapshot.plot?.level??snapshot.plots[0]?.level??0);scene.residentId=snapshot.playerId;scene.bridgeRestored=snapshot.bridge.restored;scene.bridgePhase=snapshot.bridge.phase;scene.bridgeReadyAt=snapshot.bridge.readyAt??null;if(celebrateBridge&&!panel.open&&scene.playBridgeCeremony())feedback.textContent='Inkwood is open. The bridge has filed its paperwork.';scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();scene.refreshOuting();outingUI?.refresh();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();paintGuideObjective();townUI?.refresh();paintValleyCanopy();paintMarketFair();paintCafeFront();scene.setSurveyAnnex(snapshot.surveyAnnex??emptyAnnex);scene.riverCrewHold=snapshot.riverCrew?.hold??null;paintJournalReady();if(snapshot.workshop.revision!==previous?.workshop.revision||snapshot.playerId!==previous.playerId||snapshot.serverInstance!==previous.serverInstance)supplyFavorPanel?.repaint();if(nearbyChatToggle)nearbyChatToggle.hidden=!nearbyChat?.enabled();const residentButton=document.querySelector('#resident');if(residentButton)residentButton.textContent=snapshot.name;const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=snapshot.name+' · practice town';},
+ onNearbyChat:entry=>{nearbyChat?.receive(entry);if(nearbyChat?.liveSpeech().length)refreshMenuFrame(2);},
+ onChatReconnect:()=>nearbyChat?.refresh(),
+ onSupplyFavors:offered=>{
+  supplyFavorPanel?.refresh();
+  if(offered&&!supplyFavorPanel)feedback.textContent='A supply favor is waiting at the café. Check your Journal.';
+ },
  onPresence:presence=>{
   scene.residents=Array.isArray(presence)?presence:[];
   refreshPlaces?.(scene.residents);
   const waved:string[]=[],at=town?.serverNow()??Date.now();
-  if(session.room==='square')for(const peer of scene.residents){
-   if(peer.room==='square'&&activeWave(peer.waveUntil,at)&&heardWaves.get(peer.id)!==peer.waveUntil){
+  if(waveRoom(session.room))for(const peer of scene.residents){
+   if(peer.room===session.room&&activeWave(peer.waveUntil,at)&&heardWaves.get(peer.id)!==peer.waveUntil){
     heardWaves.set(peer.id,peer.waveUntil);
     waved.push(peer.name);
    }
   }
   if(waved.length)waveAnnouncement.textContent=waved.join(', ')+(waved.length===1?' waves hello.':' wave hello.');
  },
- onConnection:message=>{feedback.textContent=message;if(message.includes('interrupted')){needResync=true;session.lock(true);scene.residents=[];scene.localWaveUntil=0;refreshPlaces?.(null);}},
+ onConnection:message=>{
+  if(message==='Connected · practice town'){
+   if(townConnection)townConnection.textContent=message;
+   if(feedback.textContent?.startsWith('Connection interrupted.'))feedback.textContent='Connection restored.';
+   return;
+  }
+  if(townConnection&&message.startsWith('Connection interrupted.'))townConnection.textContent='';
+  feedback.textContent=message;
+  if(message.includes('interrupted')){needResync=true;session.lock(true);scene.residents=[];scene.localWaveUntil=0;refreshPlaces?.(null);}
+ },
  beforeCommand:()=>flushMovement(true)
 }):null;
-if(town)scene.waveTime=town.serverNow;
+if(town){
+ scene.waveTime=town.serverNow;
+ scene.depthsView=()=>town.depthsView;
+ nearbyChat=new NearbyChatView(town,{body,open:()=>openPanel('Nearby chat'),room:()=>session.room,
+  ready:()=>!needResync&&!transitionBusy&&contextKey(session.room,homePlotId)===confirmedContext,
+  activity:()=>personalTool('journal'),
+ });
+ nearbyChatToggle?.addEventListener('click',()=>nearbyChat?.show());
+ scene.nearbySpeech=()=>nearbyChat?.liveSpeech()??[];
+
+}
+document.addEventListener('keydown',event=>{
+ if(!depthsAtControl()||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
+ if(event.target instanceof HTMLElement&&event.target.closest('button,input,select,textarea'))return;
+ if(event.code==='Space'){event.preventDefault();void depths.attack('strike');}
+ if(event.key==='Shift')void depths.attack('brace');
+ if(event.code==='KeyF')void depths.eat();
+ if(event.code==='KeyG')void depths.attack('ward');
+ if(event.code==='KeyR')void depths.reload();
+});
+
 async function flushMovement(force=false):Promise<void>{
  if(!town?.snapshot)return;if(movement){if(!force)return;await movement;}
  if(!town.snapshot)return;
@@ -323,18 +852,150 @@ async function flushMovement(force=false):Promise<void>{
  const value={room:session.room,position:{...session.position},...(session.room.startsWith('home')&&homePlotId?{homePlotId}:{}),...(districtId?{districtId}:{})},hash=JSON.stringify(value);if(hash===lastSent){if(!movement&&!needResync&&contextKey(value.room,homePlotId)===confirmedContext)confirmedDistance=walkedDistance;return;}
  const sentDistance=walkedDistance,epoch=movementEpoch,sentPlayerId=town.snapshot.playerId;
  lastMove=Date.now();
- const action=town.movement(value).then(()=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;lastSent=hash;confirmedDistance=Math.max(confirmedDistance,sentDistance);const nextContext=contextKey(value.room,value.homePlotId,value.districtId);if(nextContext!==confirmedContext)confirmedDoor();confirmedContext=nextContext;music.setLocation(value.room,value.position);moveBackoff=0;}).catch(async error=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;moveBackoff=Date.now()+2000;needResync=true;session.lock(true);feedback.textContent='Movement could not be confirmed. Reconnecting to the local town…';try{const snapshot=await town.load();if(snapshot.playerId!==sentPlayerId||town.snapshot?.playerId!==sentPlayerId)return;homePlotId=snapshot.position.homePlotId;districtId=snapshot.position.districtId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??'1');session.enter(snapshot.position.room,snapshot.position.position);lastSent=JSON.stringify(snapshot.position);}catch{/* SSE reconnect reloads the authoritative position. */}if(force)throw error;}).finally(()=>{if(movement===action)movement=null;});
+ const action=town.movement(value).then(()=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;lastSent=hash;confirmedDistance=Math.max(confirmedDistance,sentDistance);const nextContext=contextKey(value.room,value.homePlotId,value.districtId);if(nextContext!==confirmedContext)confirmedDoor();confirmedContext=nextContext;music.setLocation(value.room,value.position);moveBackoff=0;}).catch(async error=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;moveBackoff=Date.now()+2000;needResync=true;session.lock(true);feedback.textContent='Movement could not be confirmed. Reconnecting to the local town…';try{const snapshot=await town.load();if(epoch!==movementEpoch||snapshot.playerId!==sentPlayerId||town.snapshot?.playerId!==sentPlayerId)return;adoptTownPosition(snapshot);}catch{/* SSE reconnect reloads the authoritative position. */}if(force)throw error;}).finally(()=>{if(movement===action)movement=null;});
  movement=action;await action;
 }
+if(town)glasshouseUI=new GlasshouseBoard({
+ open:()=>openPanel(INKWOOD_GLASSHOUSE.name),body,
+ atDoor:()=>session.room==='trail'&&session.nearby()?.id===INKWOOD_GLASSHOUSE.id,
+ enter:()=>{closePanel();activate(INKWOOD_GLASSHOUSE);},
+},town);
 const remoteWorkshop=town?.workshopAdapter();
-const outingUI=new OutingUI({open:openPanel,body,position:()=>({room:session.room,position:session.position}),go:id=>goNamedDestination('square',id),changed:()=>{scene.refreshOuting();refreshMenuFrame(2);},feedback:message=>feedback.textContent=message},town);
+function refreshWoodlandCertificate(){
+ if(townMode)return;
+ const earned=earnedFieldCertificate(outingUI.snapshot().journal);
+ if(earned===printRights.woodland)return;
+ printRights.woodland=earned;
+ refreshWorkshopPrint();
+}
+const outingUI=new OutingUI({open:openPanel,body,position:()=>({room:session.room,position:session.position}),go:id=>goNamedDestination('square',id),changed:()=>{scene.refreshOuting();refreshWoodlandCertificate();refreshMenuFrame(2);},feedback:message=>feedback.textContent=message,previewCertificate:townMode?undefined:()=>workshop.showJournal('woodland-certificate'),openJerkin:town?()=>goNamedDestination('workshop',SEWING_TABLE.id,()=>pumpworks.show('sewing-table')):undefined},town);
 scene.outingState=()=>outingUI.snapshot();
+refreshWoodlandCertificate();
 const orchardTable=worlds.square.stops.find(stop=>stop.id==='commons-orchard')!;
+const emptyPondWatch=newPondWatch();
+function readSharedPondWatch(){
+ const snapshot=town?.snapshot;
+ if(!snapshot||snapshot.pondWatch==='unavailable')return null;
+ return snapshot.pondWatch??emptyPondWatch;
+}
+function resumePondWatchTrip(){
+ const record=townMode?readSharedPondWatch():readLocalPondWatch();
+ if(!record?.recorded.length)return;
+ const next=POND_WATCH_IDS.find(id=>!record.recorded.includes(id));
+ if(!next)return;
+ return {
+  text:'Pond Watch · '+record.recorded.length+' of 3 observations saved.',
+  label:'Walk to '+POND_WATCH[next].name,
+  walk:()=>goNamedDestination('square',next),
+ };
+}
+function pondChimeRoute(){
+ if(!town||isLowerRoom(session.room)||workshop.state.owned[POND_CHIME_ID]||workshop.state.job?.recipe===POND_CHIME_ID)return;
+ const ready=workshop.state.stats.planterPlacedAfterCraft;
+ return {
+  label:ready?'Walk to the chime recipe':'Finish your first planter to make the chime',
+  walk:()=>goNamedDestination('workshop','bench',()=>workshop.showBench(ready?POND_CHIME_ID:'planter')),
+ };
+}
+function previewPondPrint(){
+ if(!town){workshop.showJournal('pond');return;}
+ previewFieldPrint('pond-print');
+}
+function previewFieldPrint(id:'pond-print'|'briar-print'|'mossward-plaque'|'river-crew-card'){
+ const snapshot=town?.snapshot,plot=snapshot?.plot;
+ const earned=id==='pond-print'?completePondWatch(snapshot?.pondWatch):
+  id==='mossward-plaque'?wonMosswardDrill(snapshot?.quest.awarded):
+  id==='river-crew-card'?ownsRiverCrewCard(snapshot?.quest.awarded):ownsBriarPrint(snapshot?.quest.awarded);
+ if(!snapshot||!earned)return;
+ if(plot&&plot.ownerId===snapshot.playerId&&session.room.startsWith('home')&&homePlotId===plot.id){
+  townUI?.previewOwnKeepsake(id);return;
+ }
+ const print=HOME_KEEPSAKES[id];
+ openPanel(print.name);
+ const art=document.createElement('img');
+ art.className='workshop-print-preview';art.dataset.fieldPrintPreview='';art.src=print.art;art.alt=print.alt;
+ art.width=180;art.height=120;
+ const next=document.createElement('button');next.type='button';next.className='destination';
+ next.textContent=plot?'Find my home':'Walk to Housing Registry';
+ next.onclick=()=>plot?townUI?.showPlots(plot.id):goNamedDestination('square','plot');
+ body.append(art,paragraph(print.story),next);
+}
+function briarPrintAvailable(){
+ return town?.activeBriar?.field.foe.phase==='cleared'||wonBriarBout(town?.snapshot?.quest.awarded);
+}
+async function pullBriarPrint(){
+ const snapshot=town?.snapshot,view=town?.activeBriar;
+ if(!town||!snapshot||!view||session.room!==BRIAR_HOLLOW||briarPrintBusy)return;
+ if(ownsBriarPrint(snapshot.quest.awarded)){previewFieldPrint('briar-print');return;}
+ if(!briarPrintAvailable()){
+  openPanel(BRIAR_PRINT_STOP.name);body.append(paragraph(BRIAR_PRINT_STOP.text));return;
+ }
+ briarPrintBusy=true;
+ feedback.textContent='Pressing the woodland print…';
+ try{
+  await flushMovement(true);
+  if(session.room!==BRIAR_HOLLOW||needResync||transitionBusy||town.snapshot?.playerId!==snapshot.playerId)return;
+  const result=await town.briarPractice({id:crypto.randomUUID(),encounter:view.encounter,action:'press-print'});
+  if(!result.ok){feedback.textContent=result.message;return;}
+  const confirmed=await town.load();
+  if(confirmed.playerId!==snapshot.playerId||session.room!==BRIAR_HOLLOW)return;
+  if(!ownsBriarPrint(confirmed.quest.awarded)){feedback.textContent='The print is being checked. Open Journal after the town updates.';return;}
+  if(result.firstPrint)music.cue('craft');
+  feedback.textContent=result.message;
+  previewFieldPrint('briar-print');
+ }catch(error){if(town.snapshot?.playerId===snapshot.playerId)feedback.textContent=(error as Error).message;}
+ finally{briarPrintBusy=false;}
+}
+function briarPostAction(){
+ const view=town?.activeBriar;
+ return view&&briarBoutFinished(view.field)?'Start another bout':'Check practice post';
+}
+async function useBriarPracticePost(mossward=false){
+ const view=town?.activeBriar,owner=town?.snapshot?.playerId;
+ if(!town||!view||!owner||briarRestartBusy||!routeAvailable())return;
+ if(mossward&&!wonBriarBout(town.snapshot?.quest.awarded)){
+  feedback.textContent=MOSSWARD_POST.text;
+  return;
+ }
+ if(!briarBoutFinished(view.field)&&(!mossward||view.field.foe.phase!=='patrol')){
+  feedback.textContent=BRIAR_PRACTICE_POST.text;
+  return;
+ }
+ briarRestartBusy=true;
+ try{
+  await flushMovement(true);
+  if(session.room!==BRIAR_HOLLOW||needResync||transitionBusy||town.snapshot?.playerId!==owner)return;
+  const result=await town.briarPractice({id:crypto.randomUUID(),encounter:view.encounter,action:mossward?'practice-mossward':'restart'});
+  if(session.room===BRIAR_HOLLOW&&town.snapshot?.playerId===owner)feedback.textContent=result.message;
+ }catch(error){
+  if(session.room===BRIAR_HOLLOW&&town.snapshot?.playerId===owner)feedback.textContent=(error as Error).message;
+ }finally{briarRestartBusy=false;}
+}
 const orchardAvailable=()=>!town||town.snapshot?.orchard!==undefined;
+if(town)scene.riverNow=town.serverNow;
+const emptyRiverSurvey=newRiverSurvey();
+const readSharedRiver=()=>{
+ const snapshot=town?.snapshot;
+ if(!snapshot||snapshot.riverSurvey==='unavailable')return null;
+ return snapshot.riverSurvey??emptyRiverSurvey;
+};
+const riverPort:SharedRiverPort|undefined=town?{
+ read:readSharedRiver,
+ now:town.serverNow,
+ ready:()=>!!town.snapshot,
+ canWrite:()=>!!town.snapshot&&!needResync&&!transitionBusy&&!town.isSaving&&!town.retryAvailable,
+ retryAvailable:()=>town.riverRetryAvailable,
+ save:(action,present)=>town.riverCommand(action,present),
+ subscribe:listener=>town.subscribe(listener),
+ openPin:()=>workshop.showFieldGear('river-pin'),
+ walkToRunner:()=>goNamedDestination('workshop','bench'),
+ canMakeRunner:()=>town.snapshot?.workshop.stats.planterPlacedAfterCraft===true,
+}:undefined;
 const orchardPort=town?sharedOrchard(town,()=>!needResync&&!transitionBusy&&contextKey(session.room,homePlotId)===confirmedContext):undefined;
 const orchardUI=new OrchardUI({
  open:openPanel,close:closePanel,body,feedback:message=>feedback.textContent=message,walk:walkToPlace,
  at:stop=>session.room==='square'&&session.nearby()?.id===stop.id,
+ packed:save,
  pick:id=>{
   const branch=ORCHARD_BRANCHES.find(branch=>branch.id===id)!;
   scene.playOrchardPick(branch);
@@ -343,58 +1004,766 @@ const orchardUI=new OrchardUI({
 },orchardTable,orchardPort);
 scene.orchardState=()=>orchardAvailable()?orchardUI.state:undefined;
 scene.orchardNow=orchardPort?.now??Date.now;
-const workshop=new WorkshopUI({townHeadwear:()=>town?.snapshot?.headwear,wardrobe:showBrowserResident?()=>({label:scene.headwear?headwearName[scene.headwear]:'Original look',open:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),cue:music.cue,outings:()=>outingUI.show(),owner:()=>town?.snapshot?.playerId??'local',rig:()=>scene.residentId,commission:()=>commissionUI?.showPip(),finishing:()=>carpentryUI?.showRack(),carpentry:()=>carpentryUI?.showDesk(),garden:()=>gardenUI?.showBeds(),walkToStudy:(id:SurveyId)=>goNamedDestination('square','survey-'+id),walkToAllotment:()=>goNamedDestination('garden','garden-beds'),open:openPanel,body,feedback:message=>feedback.textContent=message,inside:()=>session.room==='workshop',changed:()=>{scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();cafeUI?.refresh();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();},...(town?{cafeParcels:()=>showCafeParcelNote({open:openPanel,body,walk:()=>goNamedDestination('square','cafe')},town),objective:()=>currentObjective(),kitUse:()=>town.snapshot&&town.snapshot.bridge.contributed>=town.snapshot.bridge.target?'Bridge funding is complete. Save ordinary kits for housing: '+PLOT_CLAIM_KITS+' to claim, '+PLOT_UPGRADE_KITS+' more to expand.':'Bring a finished ordinary kit to the collecting bridge committee.',teaching:()=>townUI?.showLesson(),discoveries:()=>townUI?.showTrail(),returns:()=>town?.snapshot&&townUI?.showReturns(previousVisit(town.snapshot.playerId)),homeAvailable:()=>session.room.startsWith('home'),home:()=>{if(session.room.startsWith('home'))townUI?.showPlots(homePlotId);else feedback.textContent='Enter a house to arrange or inspect its furnishings.';}}:{})},remoteWorkshop);
+function nurseryPlantForBag(){
+ const snapshot=town?.snapshot,plant=snapshot?.glasshousePlant;
+ if(!plant)return;
+ const ownerHere=snapshot.plantWindowsill===true&&session.room.startsWith('home')&&
+  snapshot.plot?.id===homePlotId&&session.stops.some(stop=>stop.id===WINDOWSILL_STOP.id);
+ return {plant,striped:snapshot.inkmint?.phase==='applied',...(ownerHere?{walk:()=>{
+  if(town?.snapshot?.playerId!==snapshot.playerId||homePlotId!==snapshot.plot?.id||
+     !session.stops.some(stop=>stop.id===WINDOWSILL_STOP.id))return;
+  goNamedDestination(session.room,WINDOWSILL_STOP.id);
+ }}:{})};
+}
+function inkmintForJournal(){
+ const snapshot=town?.snapshot;
+ if(!snapshot?.inkmint)return;
+ const home=snapshot.plot;
+ return {
+  state:snapshot.inkmint,
+  tray:()=>goNamedDestination('glasshouse',INKMINT_STATIONS.tray),
+  pottery:()=>goNamedDestination('glasshouse',INKMINT_STATIONS.pottery),
+  ...(home?{home:()=>{
+   if(town?.snapshot?.plot?.id!==home.id)return;
+   const atHome=nurseryPlantForBag()?.walk;
+   if(atHome)atHome();
+   else if(session.room==='neighborhood')void enterHome(home.id);
+   else goNamedDestination('square','home-front');
+  }}:{}),
+ };
+}
+const fieldStations:Record<string,PumpworksPlace>={
+ 'pumpworks-locker':'locker','pumpworks-bench':'bench',[FORGE_STOP.id]:'forge',[SEWING_TABLE.id]:'sewing-table',
+ 'pumpworks-cache':'cache','pumpworks-report':'desk','lodging-note':'bed',
+};
+const atFieldStation=(place:PumpworksPlace)=>session.stops.some(stop=>fieldStations[stop.id]===place&&session.canInspect(stop));
+let openRecovery=!!(fieldSave?.ok&&fieldSave.state.recovering);
+const pumpworks=createPumpworks({
+ body,hud:document.querySelector('#pump-health')!,controls:document.querySelector('#pump-controls')!,
+ open:openPanel,atStation:atFieldStation,wakeFrame:wakeRender,cue:music.cue,
+ walkToBedExit:()=>{const exit=session.stops.find(stop=>stop.id==='lodging-exit');if(exit)walkToPlace(exit);},
+ combat:()=>({
+  inRoom:session.room==='pumpworks',
+  able:session.room==='pumpworks'&&scene.roomReady&&!panel.open&&!session.locked&&!document.hidden,
+  position:session.position,
+ }),
+ equipment:item=>workshop.showFieldGear(item),
+ dressing:{
+  inDepths:()=>isLowerRoom(session.room)&&town?.depthsView?.room===session.room?town.depthsView.fieldDressing===true:undefined,
+  status:()=>{
+   if(!isLowerRoom(session.room))return 'Use it in Lower Pumpworks.';
+   const view=town?.depthsView;
+   if(!view||view.room!==session.room)return 'Checking your Health…';
+   if(view.enemy)return 'Step away from the fight first.';
+   return view.progress.health>=(view.maxHealth??FIELD_HEALTH)?'Your Health is full.':'';
+  },
+  use:()=>{
+   if(!routeAvailable())return;
+   closePanel();
+   void depths.applyDressing();
+  },
+ },
+ garmentPractice:()=>town?.snapshot?.tailoring?.practiceMarks??0,
+ platePattern:()=>town?.snapshot?.collectorGaugeOwned===true,
+ repeaterPattern:()=>town?.snapshot?.archiveChartOwned===true,
+ stormglassPattern:()=>mossbankFromAwards(town?.snapshot?.quest.awarded)?.finished===true,
+ jerkinPattern:()=>({
+  learned:earnedFieldCertificate(town?.snapshot?.outing?.journal??[]),
+  sewingBusy:!!sewingJob(town?.snapshot?.tailoring),
+ }),
+ armorService:armor=>{
+  const place=armor==='jerkin'?'sewing-table':armor==='padded'?'locker':'forge';
+  if(isLowerRoom(session.room))return {label:'Open exit routes',open:showLowerExitRoutes};
+  if(place==='sewing-table')return {
+   label:atFieldStation(place)?'Open sewing table':'Walk to the sewing table',
+   open:()=>atFieldStation(place)?pumpworks.show(place):goNamedDestination('workshop',SEWING_TABLE.id,()=>pumpworks.show(place)),
+  };
+  if(atFieldStation(place))return {
+   label:place==='locker'?'Open survey locker':'Open Dry-side forge',
+   open:()=>pumpworks.show(place),
+  };
+  return {
+   label:place==='locker'?'Walk to the survey locker':'Walk to the Dry-side forge',
+   open:()=>goNamedDestination('pumpworks',place==='locker'?'pumpworks-locker':FORGE_STOP.id),
+  };
+ },
+ lowerArmorCondition:()=>isLowerRoom(session.room)&&town?.depthsView?.room===session.room?town.depthsView.armorCondition:undefined,
+ look:()=>({rig:scene.residentId,headwear:scene.headwear}),
+ reward:()=>music.cue('craft'),
+ forgeReminder:ready=>{forgeJournalReady=ready;paintJournalReady();},
+ feedback:message=>feedback.textContent=message,
+ update:record=>{
+  const earned=record.ok&&record.state.reported;
+  if(!townMode&&earned!==printRights.pumpworks){
+   printRights.pumpworks=earned;
+   refreshWorkshopPrint();
+  }
+  scene.paintPumpworks();refreshMenuFrame(2);
+ },
+ moveToBed:()=>{
+  closePanel();
+  session.enter('lodging',LODGING_BEDSIDE);
+  music.setLocation('lodging',LODGING_BEDSIDE);
+  save();focusWorld();openRecovery=true;
+ },
+},morningStorage,town?{
+ view:()=>town.fieldView,
+ now:town.serverNow,
+ materials:()=>{
+  const workshop=town.snapshot?.workshop;
+  return {scrap:workshop?.inventory.scrap??0,supplies:workshop?.inventory.supplies??0,pine:workshop?.carpentry.pine.carried??0};
+ },
+ downstairs:()=>isLowerRoom(session.room),
+ ready:()=>!!town.snapshot?.sharedPumpworks&&!needResync&&!transitionBusy&&!town.retryAvailable&&!town.isSaving,
+ beforeInput:async()=>{await flushMovement(true);},
+ send:input=>town.sendField(input),
+}:undefined);
+scene.pumpworksState=pumpworks.current;
+scene.pumpworksEncounter=pumpworks.encounter;
+scene.fieldArmorCondition=armor=>{
+ if(!town)return;
+ if(isLowerRoom(session.room))return town.depthsView?.room===session.room?town.depthsView.armorCondition:undefined;
+ return town.fieldView?armorCondition(town.fieldView.state.armorCondition,armor):undefined;
+};
+window.addEventListener('keydown',event=>{
+ if(!pumpworks||session.room!=='pumpworks'||!scene.roomReady||panel.open||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
+ if(event.target instanceof HTMLElement&&event.target.closest('input,textarea,select,summary,[contenteditable]'))return;
+ if(event.code==='Space'&&(!(event.target instanceof HTMLElement)||!event.target.closest('button'))){
+  event.preventDefault();pumpworks.strike();
+ }else if(event.key==='Shift')pumpworks.brace();
+ else if(event.key.toLowerCase()==='f')pumpworks.eat();
+ else if(event.code==='KeyR')pumpworks.reload();
+});
+const mossbank=createMossbank({
+ open:openPanel,body,place:()=>session.room==='mossbank'?session.nearby()?.id:undefined,
+ feedback:message=>feedback.textContent=message,
+ valley:()=>goNamedDestination('hidden-valley',VALLEY_STOPS[1].id),
+ saved:()=>{if(!townMode)refreshMossbankPrint();},inMossbank:()=>session.room==='mossbank',observationCue:()=>music.cue('gather'),
+ preview:townMode?undefined:()=>workshop.showJournal('mossbank-swatch'),
+ walk:place=>{
+  if(place==='mossbank-road'&&!townMode)goNamedDestination('square',place);
+  else goNamedDestination('mossbank',place==='mossbank-road'?'mossbank-mill':place);
+ },
+},morningStorage,town?{
+ read:()=>{
+  const snapshot=town.snapshot,state=mossbankFromAwards(snapshot?.quest.awarded);
+  return snapshot&&state?{state,raw:snapshot.playerId+':'+snapshot.workshop.revision}:null;
+ },
+ save:async(action,expected,present)=>{
+  const snapshot=town.snapshot;
+  if(!present()||!snapshot||expected!==snapshot.playerId+':'+snapshot.workshop.revision){
+   return {ok:false,message:'The route card changed. Open the updated card and try again.'};
+  }
+  if(town.retryAvailable){showPendingRequest();return {ok:false,message:'Confirm the previous request first.'};}
+  if(town.isSaving||needResync)return {ok:false,message:'Wait for the town to confirm your position.'};
+  try{return await town.saveMossbankSurvey(action,snapshot.workshop.revision,present);}
+  catch(error){
+   if(town.snapshot?.playerId===snapshot.playerId&&town.retryAvailable)showPendingRequest();
+   return {ok:false,message:error instanceof Error?error.message:'The route card could not be confirmed.'};
+  }
+ },
+}:undefined);
+function showLowerExitRoutes(){
+ const stop=session.room==='pumpworks-sluice'
+  ?town?.depthsView?.progress.liftOpen?LIFT_BOTTOM_ID:'depths-stairs-up'
+  :'depths-exit';
+ showPlaces(stop);
+}
+const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves}),armor:()=>{
+ const field=pumpworks.current(),armor=field?equippedArmor(field):null;
+ return armor?{armor,finish:fieldArmorFinish(field,armor)}:null;
+},walkToSupplies:(order:SewingOrderStart)=>goNamedDestination('square','supplies',()=>workshop.showResource('supplies',{
+ label:'Walk back to the sewing table',
+ walk:()=>goNamedDestination('workshop',SEWING_TABLE.id,()=>{if(town)showTailoring(sewingHost,town,false,{order});}),
+})),openShirt:()=>workshop.showTailoringGear('shirt'),openTrousers:()=>workshop.showTailoringGear('trousers'),openGloves:()=>workshop.showTailoringGear('gloves'),openApron:()=>workshop.showTailoringGear('apron'),openJerkin:()=>pumpworks.show('sewing-table'),openDressing:()=>pumpworks.show('sewing-table',true),atTable:()=>session.room==='workshop'&&session.nearby()?.id===SEWING_TABLE.id&&!needResync,cue:()=>music.cue('craft')};
+function gardenSeedRoute(crop:CropId){
+ if(isLowerRoom(session.room))return {label:'Open exit routes',open:showLowerExitRoutes};
+ const atBeds=()=>session.room==='garden'&&session.nearby()?.id==='garden-beds';
+ return {
+  label:atBeds()?'Plan planting':'Walk to the allotment beds',
+  open:()=>{
+   const plan=()=>gardenUI?.showBeds(undefined,crop,true);
+   if(atBeds()){
+    if(routeAvailable())plan();
+   }else goNamedDestination('garden','garden-beds',plan);
+  },
+ };
+}
+function sewingDyeRoute(item:DyeableGarment){
+ if(isLowerRoom(session.room))return {label:'Open exit routes',open:showLowerExitRoutes};
+ const atTable=sewingHost.atTable();
+ return {
+  label:atTable?'Choose a color at the sewing table':'Walk to the sewing table to dye',
+  open:()=>{
+   if(!town)return;
+   const openPicker=()=>showTailoring(sewingHost,town,false,{dye:item});
+   if(sewingHost.atTable()){
+    if(routeAvailable())openPicker();
+   }else goNamedDestination('workshop',SEWING_TABLE.id,openPicker);
+  },
+ };
+}
+function paintHousingJournal(){
+ const entry=body.querySelector<HTMLElement>('[data-journal-housing]');
+ if(!entry||!town)return;
+ const build=town.snapshot?.housing?.build;
+ entry.hidden=!build;
+ if(!build)return;
+ const remaining=build.readyAt-town.serverNow();
+ const heading=entry.querySelector('h3')!,detail=entry.querySelector('p')!,action=entry.querySelector('button')!;
+ const name=contractPlan(build.target).name;
+ const title=remaining>0?name+' · builders working':name+' · ready to finish';
+ const status=remaining>0?'Ready in '+duration(remaining)+'.':'Finish at the Housing Registry whenever you’re ready.';
+ const atHome=session.room.startsWith('home')&&homePlotId===town.snapshot?.plot?.id;
+ const label=isLowerRoom(session.room)?'Open exit route':atHome?'Open your building plans':'Walk to Housing Registry';
+ if(heading.textContent!==title)heading.textContent=title;
+ if(detail.textContent!==status)detail.textContent=status;
+ if(action.textContent!==label)action.textContent=label;
+}
+function mountHousingJournal(container:HTMLElement){
+ if(!town?.snapshot?.housing?.build)return;
+ const entry=document.createElement('section');
+ entry.className='journal-ready-return';entry.dataset.journalHousing='';
+ const action=document.createElement('button');
+ action.type='button';action.className='destination';
+ action.onclick=()=>{
+  if(isLowerRoom(session.room)){showLowerExitRoutes();return;}
+  const open=()=>townUI?.showHousingFinish();
+  if(session.room.startsWith('home')&&homePlotId===town?.snapshot?.plot?.id){if(routeAvailable())open();return;}
+  goNamedDestination('square','plot',open);
+ };
+ entry.append(document.createElement('h3'),document.createElement('p'),action);
+ container.insertBefore(entry,container.querySelector('[data-journal-guidance]'));
+ paintHousingJournal();
+}
+function readPaperDoll():PaperDollView{
+ const state=town?town.fieldView?.state:pumpworks.current();
+ const depths=town?.depthsView?.room===session.room?town.depthsView:undefined;
+ const vest=state?equippedArmor(state):null;
+ const weapon=depths?depths.weapon:state?equippedFieldWeapon(state):null;
+ const maxHealth=depths?.maxHealth??trainingHealth(state?.training);
+ return {
+  look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves},
+  coat:scene.workshopCoat,
+  cape:scene.rainCape,
+  boots:scene.mosswalkBoots,
+  pin:scene.waterlinePin,
+  vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
+  nightLantern:state?.lantern?.finish==='night-shift',
+  finish:vest?fieldArmorFinish(state,vest):undefined,
+  kerchief:town?scene.sharedKerchief:state?.kerchief,
+  tie:town?scene.sharedKerchiefTie:state?.kerchiefTie,
+  goldEdge:town?scene.sharedKerchiefGoldEdge:false,
+  health:depths?depths.progress.health+'/'+maxHealth:state?state.health+'/'+maxHealth:undefined,
+  mana:depths?.maxMana===undefined?undefined:(depths.progress.mana??depths.maxMana)+'/'+depths.maxMana,
+  armor:depths?.armor??(state?fieldArmor(state):undefined),
+  damage:weapon?FIELD_WEAPONS[weapon].damage:undefined,
+  training:town&&state?state.training??{strength:0,dexterity:0}:state?.training,
+  fieldTraining:town?.snapshot?.sharedPumpworks?()=>{
+   workshop.showJournal();
+   body.querySelector<HTMLElement>('[data-field-training] h3')?.focus();
+  }:undefined,
+ };
+}
+const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
+ alderBag:()=>town?.snapshot?.alderJoinery?{state:town.snapshot.alderJoinery,installed:town.snapshot.plot?.birdBox===true}:undefined,
+ alderRack:walkToAlderRack,birdBox:arrangeAlderBirdBox,
+ marketTrip:recipe=>town?.snapshot&&makerJournalReady?{
+  text:'Your makers’ ribbon is ready while this runs.',
+  label:'Walk to claim your ribbon',
+  walk:()=>walkToMarket(()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe))),
+ }:undefined,orchardFirst:town?orchardFirst:undefined,benchAccess:town?{
+ at:()=>{
+  if(session.room!=='workshop')return false;
+  const bench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
+  return Math.hypot(session.position.x-bench.point.x,session.position.y-bench.point.y)<=1.4;
+ },
+ directReturn:()=>session.room==='square'||session.room==='garden'||session.room==='workshop',
+ label:()=>isLowerRoom(session.room)?'Open the route card':'Walk to the work bench',
+ walk:()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('workshop','bench'),
+}:undefined,paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?{open:openSupplyFavorPanel,waiting:waitingSupplyFavor()}:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
+ const field=pumpworks.gear()??[];
+ const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town),sewingDyeRoute)??[]:[];
+ return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
+},fieldJournal:body=>{
+ mountHousingJournal(body);
+ const briarAwards=town?.snapshot?.quest.awarded;
+ const printOwned=ownsBriarPrint(briarAwards);
+ const canWalkToPress=['square','workshop','trail',BRIAR_HOLLOW].some(room=>room===session.room);
+ if(printOwned||wonBriarBout(briarAwards)){
+  const entry=document.createElement('section');entry.className='journal-ready-return';entry.dataset.briarPrintJournal='';
+  const name=document.createElement('h3');name.textContent=printOwned?BRIAR_PRINT.name:'Woodland print ready';
+  entry.append(name);
+  if(printOwned||canWalkToPress){
+   const action=document.createElement('button');action.type='button';action.className='destination';
+   action.textContent=printOwned?'Preview woodland print':'Walk to the woodland print press';
+   action.onclick=printOwned?()=>previewFieldPrint('briar-print'):()=>goNamedDestination(BRIAR_HOLLOW,BRIAR_PRINT_STOP.id,()=>{
+    feedback.textContent='At the print press. Choose Pull woodland print.';
+   });
+   entry.append(action);
+  }else entry.append(paragraph('The press is below the safe posts in Briar Hollow.'));
+  if(printOwned)body.append(entry);
+  else body.insertBefore(entry,body.querySelector('[data-journal-guidance]'));
+ }
+ if(wonBriarBout(briarAwards)){
+  const drill=document.createElement('section');
+  drill.className='journal-ready-return';
+  drill.dataset.mosswardJournal='';
+  const title=document.createElement('h3');
+  const passed=wonMosswardDrill(briarAwards);
+  title.textContent=passed?'Mossward drill passed':'Mossward drill unlocked';
+  drill.append(title);
+  if(passed){
+   const preview=document.createElement('button');
+   preview.type='button';preview.className='destination';
+   preview.textContent='Preview Mind the Sweep';
+   preview.onclick=()=>previewFieldPrint('mossward-plaque');
+   drill.append(preview);
+  }else if(canWalkToPress){
+   const action=document.createElement('button');
+   action.type='button';action.className='destination';
+   action.textContent='Walk to Mossward practice';
+   action.onclick=()=>goNamedDestination(BRIAR_HOLLOW,MOSSWARD_POST.id,()=>{
+    feedback.textContent='At the wide-sweep post. Choose Start Mossward drill when ready.';
+   });
+   drill.append(action);
+  }
+  body.append(drill);
+ }
+ const pond=town?.snapshot?.pondWatch;
+ if(pond&&pond!=='unavailable'&&pond.recorded.length){
+  const next=POND_WATCH_IDS.find(id=>!pond.recorded.includes(id));
+  const entry=document.createElement('section');
+  entry.className='journal-ready-return';
+  entry.dataset.pondWatchJournal='';
+  const heading=document.createElement('h3');heading.textContent='Pond Watch';
+  const button=document.createElement('button');button.type='button';button.className='destination';
+  button.textContent=next?'Walk to '+POND_WATCH[next].name:'Preview your pond print';
+  button.onclick=next?()=>goNamedDestination('square',next):previewPondPrint;
+  entry.append(heading,paragraph(pond.recorded.length+' of 3 observations saved.'),button);
+  const route=next?undefined:pondChimeRoute();
+  if(route){
+   const chime=document.createElement('button');chime.type='button';chime.className='destination';
+   chime.textContent=route.label;chime.onclick=route.walk;entry.append(chime);
+  }
+  body.append(entry);
+ }
+ if(town?.snapshot?.sharedPumpworks){
+  const directTrainingRoute=session.room==='square'||session.room==='workshop';
+  refreshTraining=mountFieldTraining({
+   body,read:()=>town.fieldView?.state,load:()=>town.loadField(),
+   pipCompleted:()=>town.snapshot?.workshop.commission.completedAt!=null,
+   gaugeClaimed:()=>town.snapshot?.collectorGaugeOwned===true||town.depthsView?.progress.collectorClaim!=null,
+   atBench:()=>session.room==='workshop'&&session.nearby()?.id==='bench'&&!needResync&&!transitionBusy,
+   walkLabel:directTrainingRoute?'Walk to the training bench':'Open Places',
+   walk:()=>directTrainingRoute?goNamedDestination('workshop','bench',()=>{
+    workshop.showJournal();
+    body.querySelector<HTMLElement>('[data-field-training] h3')?.focus();
+   }):showPlaces(),
+   change:async(action,revision)=>{
+    await flushMovement(true);
+    return town.sendField({kind:'station',action,revision,id:crypto.randomUUID()});
+   },
+  });
+  const inside=isLowerRoom(session.room);
+  const report=lowerPumpworksJournal({
+   progress:town.depthsView?.progress??null,load:()=>town.loadDepths(),room:session.room,
+   position:{...session.position},stops:session.stops,
+   focusReward:stop=>{
+    const progress=town.depthsView?.room===session.room?town.depthsView.progress:null;
+    showPlaces(readyGuardedChests(session.room,progress).some(chest=>chest.stop===stop)?stop:undefined);
+   },
+   returnLabel:inside?'Open route card':'Walk to the lower hatch',
+   go:()=>{
+    if(inside){showPlaces();return;}
+    if(session.room==='pumpworks'){walkToPlace(DEPTHS_HATCH);return;}
+    goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
+   },
+  });
+  body.prepend(report.ready);
+  body.append(report.card);
+  if(town.snapshot.kilnScreenPattern&&!workshop.state.owned[KILN_SCREEN_ID]&&workshop.state.job?.recipe!==KILN_SCREEN_ID){
+   const screen=document.createElement('section');
+   screen.className='journal-ready-return';
+   const heading=document.createElement('h3');
+   heading.textContent='Kiln Patchwork Screen pattern learned';
+   const action=document.createElement('button');
+   action.type='button';action.className='destination';
+   action.textContent=inside?'Open exit route':'Walk to the screen recipe';
+   action.onclick=()=>inside?showLowerExitRoutes():goNamedDestination('workshop','bench',()=>workshop.showBench(KILN_SCREEN_ID));
+   screen.append(heading,action);body.append(screen);
+  }
+  const annex=surveyAnnexJournal(town,()=>{
+   if(session.room==='pumpworks-depths')showPlaces(ANNEX_STOPS.intake.id);
+   else if(session.room==='pumpworks-sluice')showLowerExitRoutes();
+   else if(session.room==='pumpworks')walkToPlace(DEPTHS_HATCH);
+   else goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
+  });
+  if(annex)body.append(annex);
+  const ration=currentLowerRecovery();
+  if(ration){
+   const card=document.createElement('section');
+   card.className='journal-ready-return';
+   card.dataset.lowerRecovery='';
+   const heading=document.createElement('h3');heading.textContent=ration.stop.name;
+   const route=document.createElement('button');route.type='button';route.className='destination';
+   route.textContent=isLowerRoom(session.room)?'Open the recovery route':'Walk to the Lower Pumpworks hatch';
+   route.onclick=()=>isLowerRoom(session.room)?showPlaces(
+    currentLowerRecovery()?.room===session.room?LOWER_RECOVERY_STOP:
+      session.room==='pumpworks-depths'?'depths-stairs-down':'depths-stairs-up',
+   ):goNamedDestination('pumpworks',DEPTHS_HATCH.id,()=>walkToPlace(DEPTHS_HATCH));
+   const item=recoveryName(ration.item);
+   const detail=paragraph(ration.expired?'First aid moved your '+item+' to the lamplit landing.':
+    'One '+item+' · '+(ration.room==='pumpworks-depths'?'Lower Pumpworks':'Lower sluice')+' · floor pickup until '+
+    new Date(ration.expiresAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+
+    '. After that, collect it at the lamplit landing.');
+   card.append(heading,detail,route);
+   body.firstElementChild?.after(card);
+  }
+  const crew=crewJournal(town,()=>walkToRiverGauge('upstream'),()=>previewFieldPrint('river-crew-card'));
+  if(crew)body.insertBefore(crew,town.snapshot?.riverCrew?.own==='ready'?body.querySelector('[data-journal-guidance]'):null);
+  const alder=makeAlderCard(town,walkToAlderRack,arrangeAlderBirdBox);
+  if(alder){
+   if(readyAlderTitle(town.snapshot?.alderJoinery,town.serverNow()))body.insertBefore(alder,body.querySelector('[data-journal-guidance]'));
+   else body.append(alder);
+  }
+ }
+ pumpworks.journal(body,()=>{
+  const state=pumpworks.current();
+  if(state?.recovering){
+   pumpworks.show(session.room==='lodging'?'bed':'bench');
+   return;
+  }
+  if(isLowerRoom(session.room)){showPlaces();return;}
+  const lost=state?.satchel==='at-pump';
+  const expired=lost&&satchelExpired(state,town?.serverNow()??Date.now());
+  if(town&&lost){
+   if(expired){goNamedDestination('pumpworks','pumpworks-bench');return;}
+   if(session.room==='pumpworks')walkToSatchelShelf();
+   else goNamedDestination('pumpworks','pumpworks-exit',walkToSatchelShelf);
+   return;
+  }
+  if(session.room==='pumpworks'){
+   const station=lost?(expired?'pumpworks-bench':LOST_PROPERTY_SHELF.id):
+    state?.cleared?'pumpworks-report':state?.rod==='unissued'?'pumpworks-locker':'pumpworks-hopper';
+   goNamedDestination('pumpworks',station);
+  }else goNamedDestination('square',PUMPWORKS_DOOR.id);
+ },()=>workshop.showJournal('pumpworks-seal'),
+  ()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('pumpworks',FORGE_STOP.id),
+  isLowerRoom(session.room));
+ mossbank.journal(body);
+ const dialUnlocked=town?.snapshot?.collectorGaugeOwned===true||town?.depthsView?.progress.collectorClaim!=null;
+ const dial:CollectorDialSummary|undefined=town?.depthsView?.collectorDial??town?.snapshot?.collectorDial??
+  (dialUnlocked?{status:'hunting',notes:0,nextAt:null}:undefined);
+ if(dial){
+  const entry=document.createElement('section');
+  entry.className='depths-journal';
+  entry.dataset.collectorDial='';
+  const title=document.createElement('h3');
+  title.textContent=COLLECTOR_DIAL.name;
+  const art=document.createElement('img');
+  art.src=COLLECTOR_DIAL.art;
+  art.alt=COLLECTOR_DIAL.alt;
+  const wait=dial.status==='hunting'&&dial.nextAt!==null?Math.max(0,dial.nextAt-(town?.serverNow()??Date.now())):0;
+  const detail=dial.status==='owned'?
+   (dial.route==='drop'?'Found in a Collector rematch.':'Recovered from five Collector notes.'):
+   dial.status==='recovery-ready'?'Recover your dial at the Lower Pumpworks salvage tray.':
+   dial.notes+' of '+GUARANTEED_WIN+' recovery notes. '+(wait?'Next chance in about '+salvageWaitLabel(wait).spoken+'.':'A rematch can drop the dial or add a recovery note.');
+  entry.append(art,title,paragraph(detail));
+  entry.append(originLabel({quality:'rare',source:dial.status==='owned'&&dial.route==='recovery'?'Collector recovery notes':'Collector rematch'}));
+  if(dial.status==='recovery-ready'&&session.room==='pumpworks-sluice'){
+   const route=document.createElement('button');
+   route.type='button';route.className='destination';route.textContent='Walk to the salvage tray';
+   route.onclick=()=>walkToPlace(COLLECTOR_SALVAGE_TRAY);
+   entry.append(route);
+  }
+  const snapshot=town?.snapshot,plot=snapshot?.plot;
+  if(dial.status==='owned'&&plot&&snapshot?.playerId===plot.ownerId&&
+     snapshot.homeKeepsakes===true&&session.room.startsWith('home')&&homePlotId===plot.id){
+   const preview=document.createElement('button');preview.type='button';preview.className='destination';
+   preview.textContent='Preview on the wall';
+   preview.setAttribute('aria-label','Preview '+COLLECTOR_DIAL.name+' on the wall');
+   preview.onclick=()=>{
+    if(town?.snapshot?.playerId!==snapshot.playerId||homePlotId!==plot.id||!session.room.startsWith('home'))return;
+    if(town?.retryAvailable){showPendingRequest();return;}
+    townUI?.previewOwnKeepsake('collector-dial');
+   };
+   entry.append(preview);
+  }
+  body.append(entry);
+ }
+ const awardOwner=town?.snapshot;
+ for(const item of [VALVE_HELMET,BRASS_VISOR]){
+  if(!awardOwner?.headwear||!ownsHeadwear(awardOwner.headwear,item))continue;
+  const inspect=document.createElement('button');
+  inspect.type='button';inspect.className='destination';inspect.textContent=headwearName[item]+' · Open in Gear';
+  inspect.onclick=()=>{
+   const current=town?.snapshot;
+   if(!town||current?.playerId!==awardOwner.playerId||!current.headwear||!ownsHeadwear(current.headwear,item))return;
+   if(town.retryAvailable){showPendingRequest();return;}
+   workshop.showHeadwear(item);
+  };
+  body.append(inspect);
+ }
+ const atOwnDisplay=!!awardOwner?.plot&&awardOwner.plot.ownerId===awardOwner.playerId&&
+  awardOwner.homeKeepsakes===true&&session.room.startsWith('home')&&homePlotId===awardOwner.plot.id;
+ if(town?.snapshot&&makerJournalReady){
+  const card=document.createElement('section');
+  card.className='journal-ready-return';
+  card.dataset.marketJournal='';
+  const heading=document.createElement('h3');
+  heading.textContent='Makers’ ribbon ready';
+  const action=document.createElement('button');
+  action.type='button';action.className='destination';
+  const downstairs=isLowerRoom(session.room);
+  action.textContent=downstairs?'Open exit routes':'Walk to the Market Shelter';
+  action.onclick=downstairs?showLowerExitRoutes:()=>walkToMarket();
+  card.append(heading,action);
+  body.insertBefore(card,body.querySelector('[data-journal-guidance]'));
+ }
+ const rewardBefore=atOwnDisplay?body.querySelector('[data-journal-guidance]')?.nextSibling??null:null;
+ for(const {id,owned,item,marker,note} of [
+  {id:'drainage-permit',owned:awardOwner?.surveyAnnex?.permit,item:DRAINAGE_PERMIT,marker:'drainagePermit',note:'Restored the Survey Annex.'},
+  {id:'makers-ribbon',owned:ownsMakersRibbon(awardOwner?.quest.awarded),item:MAKERS_RIBBON,marker:'makersRibbon',note:'Earned at the Market Shelter.'},
+  {id:'collector-gauge',owned:awardOwner?.collectorGaugeOwned,item:COLLECTOR_GAUGE,marker:'collectorKeepsake',note:'Lower Pumpworks cleared.'},
+  {id:'archive-chart',owned:awardOwner?.archiveChartOwned,item:ARCHIVE_CHART,marker:'archiveKeepsake',note:'Recovered from the Flooded Archive.'},
+  {id:'filter-mite-key',owned:awardOwner?.filterMiteKeyOwned,item:FILTER_MITE_KEY,marker:'filterMiteKeepsake',note:'Found in the Valve gallery.'},
+ ] as const){
+  if(!owned)continue;
+  const reward=document.createElement('section');
+  reward.className='depths-journal';
+  reward.dataset[marker]='';
+  const heading=document.createElement('h3');heading.textContent=item.name;
+  const art=document.createElement('img');art.src=item.art;art.alt=item.alt;
+  reward.append(art,heading,paragraph(atOwnDisplay?note:note+' Display it from the Journal inside your own home.'));
+  const origin=itemOrigin(id);
+  if(origin)reward.append(originLabel(origin));
+  if(atOwnDisplay){
+   const preview=document.createElement('button');
+   preview.type='button';
+   preview.className='destination';
+   preview.textContent='Preview on the wall';
+   preview.setAttribute('aria-label','Preview '+item.name+' on the wall');
+   preview.onclick=()=>{
+    if(town?.snapshot?.playerId!==awardOwner.playerId||homePlotId!==awardOwner.plot?.id||!session.room.startsWith('home'))return;
+    if(town?.retryAvailable){showPendingRequest();return;}
+    townUI?.previewOwnKeepsake(id);
+   };
+   reward.append(preview);
+  }
+  body.insertBefore(reward,rewardBefore);
+ }
+ const inDepths=isLowerRoom(session.room);
+ const practiced=town?.fieldView?.playerId===awardOwner?.playerId?town?.fieldView?.state:undefined;
+ const garmentPractice=awardOwner?.tailoring?.practiceMarks;
+ if((practiced&&practiced.rod!=='unissued')||garmentPractice){
+  const notes=document.createElement('details');
+  notes.className='journal-progress';
+  const heading=document.createElement('summary');
+  heading.textContent='Trade practice';
+  notes.append(heading,paragraph(tradePracticeLabel('smithing',practiced?.tradePractice)),
+   paragraph(tradePracticeLabel('tailoring',practiced?.tradePractice,garmentPractice)));
+  body.append(notes);
+ }
+ if(town&&session.room==='hidden-valley'){
+  refreshCiderJournal=showCiderJournal(body,ciderJournalState,()=>goNamedDestination('hidden-valley',VALLEY_PRINT_STOP_ID));
+ }
+ if(town)sewingJournal(body,town,inDepths?showPlaces:()=>goNamedDestination('workshop',SEWING_TABLE.id,()=>{
+  if(town.fieldView?.state.fieldDressing?.phase==='working')pumpworks.show('sewing-table',true);
+  else activate(SEWING_TABLE);
+ }),
+  inDepths?'Open Places':'Walk to sewing table');
+ refreshValleyJournal=valleyGraftJournal(body,()=>town?town.snapshot?.valleyGraft??null:localGraft(),
+  inDepths?showPlaces:()=>goNamedDestination('hidden-valley',VALLEY_GRAFT_STOP_ID),
+  town?.serverNow,inDepths?'Open Places':'Walk to the grafting house',
+  ()=>ownsFirstPressing(town?.snapshot?.quest.awarded),
+  town&&!inDepths?()=>goNamedDestination('hidden-valley',VALLEY_PRINT_STOP_ID):undefined);
+},inkmint:inkmintForJournal,nurseryPlant:nurseryPlantForBag,townHeadwear:()=>town?.snapshot?.headwear,recentFieldNotes:()=>fieldNotes.read(townMode?town?.snapshot?.playerId??null:fieldNoteOwner),river:{read:()=>town?readSharedRiver():riverSurvey,walk:()=>goNamedDestination('square','commons-riverwalk')},
+ savedMarigold:!town?(earned)=>{
+  if(earned===printRights.marigold)return;
+  printRights.marigold=earned;
+  refreshWorkshopPrint();
+ }:undefined,
+ prints:!town?{earned:()=>earnedWorkshopPrints(riverSurvey,printRights),selected:()=>workshopPrint,choose:print=>{
+  try{
+   const saved=setWorkshopPrint(localStorage,print,printRights);
+   refreshWorkshopPrint();
+   return saved;
+  }catch{return false;}
+ }}:undefined,wardrobe:showBrowserResident?()=>({label:scene.headwear?headwearName[scene.headwear]:'Original look',open:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),walkToOrchardBranch:(id:BranchId)=>{const stop=ORCHARD_STOPS.find(site=>orchardBranchFromStop(site.id)===id);if(stop)goNamedDestination('square',stop.id);},cue:music.cue,outings:()=>outingUI.show(),pondWatch:townMode?undefined:()=>goNamedDestination('square','commons-pond'),pondTrip:resumePondWatchTrip,woodlandTrip:()=>outingUI.benchTrip(),walkToWorkshop:()=>goNamedDestination('square','workshop'),readyWork:paintJournalReady,materialRoute:{depot:(id,arrive)=>goNamedDestination('square',id,arrive),bench:()=>goNamedDestination('workshop','bench'),
+ furnishing:(target,recipe)=>{
+  const back=()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe));
+  if(target==='cafe')goNamedDestination('square','cafe',()=>cafeUI?.show(back));
+  else if(target==='nella'||target==='saw')goNamedDestination('square','carpentry-desk',()=>carpentryUI?.showDesk(back));
+  else if(target==='pine')goNamedDestination('square','pine-crooked',()=>carpentryUI?.showPine('crooked',back));
+  else goNamedDestination('garden','garden-beds',()=>gardenUI?.showBeds(back,'marigold'));
+ }},
+ walkToStarter:target=>target==='bench'?goNamedDestination('workshop','bench'):goNamedDestination('square',target),owner:()=>town?.snapshot?.playerId??'local',rig:()=>scene.residentId,commission:()=>commissionUI?.showPip(),finishing:()=>carpentryUI?.showRack(),carpentry:()=>carpentryUI?.showDesk(),garden:()=>gardenUI?.showBeds(),walkToStudy:(id:SurveyId)=>goNamedDestination('square','survey-'+id),walkToAllotment:()=>goNamedDestination('garden','garden-beds'),open:openPanel,body,feedback:message=>feedback.textContent=message,inside:()=>session.room==='workshop',changed:()=>{scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();cafeUI?.refresh();paintCafeFront();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();},...(town?{cafeParcels:()=>showCafeParcelNote({open:openPanel,body,walk:()=>goNamedDestination('square','cafe')},town),objective:()=>currentObjective(),kitUse:()=>town.snapshot&&town.snapshot.bridge.contributed>=town.snapshot.bridge.target?'Bridge funding is complete. Save ordinary kits for housing: '+PLOT_CLAIM_KITS+' to claim, '+PLOT_UPGRADE_KITS+' more to expand.':'Bring a finished ordinary kit to the collecting bridge committee.',teaching:()=>townUI?.showLesson(),discoveries:()=>townUI?.showTrail(),returns:()=>town?.snapshot&&townUI?.showReturns(previousVisit(town.snapshot.playerId)),yard:yardBagAction,homeAvailable:()=>session.room.startsWith('home'),home:()=>{if(session.room.startsWith('home'))townUI?.showPlots(homePlotId);else feedback.textContent='Enter a house to arrange or inspect its furnishings.';}}:{})},remoteWorkshop);
 const atCafe=()=>session.room==='square'&&Math.hypot(session.position.x-30,session.position.y-22)<=1.4;
-if(town)snackShelfUI=new SnackShelfUI({open:openPanel,body,canUse:atCafe,counter:()=>cafeUI?.show()},town);
-cafeUI=new CafeUI({open:openPanel,body,owner:()=>town?.snapshot?.playerId??'local',rig:()=>scene.residentId,headwear:()=>scene.headwear,canUse:atCafe,parcelShelf:snackShelfUI?()=>snackShelfUI?.show():undefined,project:()=>town?.snapshot?.cafe,shared:townMode,bag:()=>workshop.showInventory(),garden:()=>goNamedDestination('square','allotment'),feedback:message=>feedback.textContent=message},workshop);
-gardenUI=new GardenUI({open:openPanel,body,feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:()=>town?.snapshot?.gardenTown,changed:()=>{scene.refreshGarden();refreshMenuFrame(2);unlockWorld();},canUse:action=>gardenActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='plant')scene.playGardenAction('sow');else if(action.action==='harvest')scene.playGardenAction('harvest');else if(action.action==='observe')scene.playGardenAction('inspect');}},workshop);
+function openSupplyFavorPanel(){
+ if(!town)return;
+ const at=atCafe(),inDepths=isLowerRoom(session.room);
+ supplyFavorPanel=showSupplyFavors({
+  open:openPanel,body,atShelf:atCafe,back:()=>at?snackShelfUI?.show():personalTool('journal'),
+  backLabel:at?'Back to café parcel shelf':'Back to Journal',
+  walk:()=>inDepths?showPlaces():goNamedDestination('square','cafe',openSupplyFavorPanel),
+  walkLabel:inDepths?'Open Places':'Walk to café shelf',
+ },town);
+}
+if(town)snackShelfUI=new SnackShelfUI({open:openPanel,body,canUse:atCafe,counter:()=>cafeUI?.show(),materials:openSupplyFavorPanel},town);
+cafeUI=new CafeUI({open:openPanel,body,owner:()=>town?.snapshot?.playerId??'local',rig:()=>scene.residentId,headwear:()=>scene.headwear,canUse:atCafe,parcelShelf:snackShelfUI?()=>snackShelfUI?.show():undefined,project:()=>town?.snapshot?.cafe,shared:townMode,bag:received=>workshop.showInventory(false,received?'teapot':undefined),garden:()=>goNamedDestination('square','allotment'),feedback:message=>feedback.textContent=message},workshop);
+gardenUI=new GardenUI({open:openPanel,body,showFlowerPrint:townMode?undefined:()=>workshop.showJournal('marigold'),feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:()=>town?.snapshot?.gardenTown,changed:()=>{scene.refreshGarden();refreshMenuFrame(2);unlockWorld();},canUse:action=>gardenActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='plant')scene.playGardenAction('sow');else if(action.action==='harvest')scene.playGardenAction('harvest');else if(action.action==='observe')scene.playGardenAction('inspect');}},workshop);
 scene.ordinaryJob=()=>workshop.confirmedBenchJob();
+scene.sewingDeadline=()=>fieldSewingOrder(town?.fieldView?.state)?.readyAt??sewingJob(town?.snapshot?.tailoring)?.readyAt;
 scene.gardenState=()=>workshop.state.garden;scene.gardenNow=()=>workshop.gardenClock();scene.welcomeCredits=()=>town?.snapshot?.gardenTown?.credits??Math.min(6,workshop.state.garden?.requests??0);
 function currentNoticeboard():NoticeboardState|undefined{if(town)return town.snapshot?.noticeboard;const s=workshop.state.carpentry;return s.recorded<6?{...createNoticeboard(),credits:s.recorded}:settleNoticeboard({credits:6,phase:'installing',startedAt:s.sixthRecordAt,readyAt:s.sixthRecordAt!+24*3600_000,openedAt:null},Math.max(workshop.gardenClock(),s.sixthRecordAt!));}
 carpentryUI=new CarpentryUI({open:openPanel,body,feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:currentNoticeboard,changed:()=>{scene.refreshCarpentry();refreshMenuFrame(2);unlockWorld();},canUse:action=>carpentryActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='gather-pine')scene.playCarpentryAction('saw');else if(action.action==='start-easel'||action.action==='claim-easel')scene.playCarpentryAction('finish');else if(action.action==='deliver-hamper')scene.playCarpentryAction('deliver');for(const ms of [250,500])window.setTimeout(()=>refreshMenuFrame(2),ms);}},workshop);
 commissionUI=new CommissionUI({open:openPanel,body,feedback:message=>feedback.textContent=message,changed:()=>{scene.refreshDecorations();refreshMenuFrame(2);unlockWorld();},owner:()=>town?.snapshot?.playerId??'local',shared:townMode,styles:()=>town?town.snapshot?.commissionTown?.styles:workshop.state.commission.published?[{ownerId:'local',ownerName:'Your local resident',motif:workshop.state.commission.motif}]:[],canUse:action=>{const location=commissionLocation(action),stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;},go:goNamedDestination},workshop);
 scene.carpentryState=()=>workshop.state.carpentry;scene.noticeboardState=currentNoticeboard;
+scene.starterDepot=resource=>{
+ const state=town?.snapshot?.workshop??(!town?workshop.state:null);
+ return !!state&&!state.stats.plantersCrafted&&!state.job&&state.inventory[resource]<RECIPES.planter.cost[resource];
+};
+
 function routeAvailable(){
- if(resting()||morningWriting){feedback.textContent=resting()?'Get up before walking.':'Saving your room…';return false;}
+ if(resting()||sharedBedResting()||morningWriting){feedback.textContent=morningWriting?'Saving your room…':'Get up before walking.';return false;}
  if(town?.isSaving){feedback.textContent='Finish confirming the current change before walking.';return false;}
  if(town&&(town.retryAvailable||needResync||transitionBusy||!town.snapshot)){showPendingRequest('Confirm your current location or pending request before walking.');return false;}
  if(gardenUI?.isSaving||carpentryUI?.isSaving||commissionUI?.isSaving){feedback.textContent='Finish confirming the current change before walking.';return false;}
  return true;
 }
-function goNamedDestination(room:Room,stopId:string){
+function yardBagAction(){
+ if(!town?.snapshot?.housing||isLowerRoom(session.room)||session.room==='lodging')return;
+ const owner=town.snapshot.playerId;
+ return (prop:PropId)=>{
+  if(!town?.snapshot||town.snapshot.playerId!==owner)return;
+  const open=()=>{if(town?.snapshot?.playerId===owner)townUI?.showYard(prop);};
+  if(session.room.startsWith('home')&&homePlotId===town.snapshot.plot?.id){if(routeAvailable())open();return;}
+  goNamedDestination('square','plot',open);
+ };
+}
+function goNamedDestination(room:Room,stopId:string,arrive?:()=>void){
  if(!routeAvailable())return;closePanel();placeWalk=null;
- namedWalk={room,stopId,startedRoom:'',owner:town?.snapshot?.playerId??'local'};followNamedWalk();
+ namedWalk={room,stopId,startedRoom:'',owner:town?.snapshot?.playerId??'local',arrive};followNamedWalk();
 }
 function followNamedWalk(){
  if(!namedWalk||!ready||!scene.roomReady||panel.open||session.locked||transitionBusy||townMode&&(!town?.snapshot||needResync||contextKey(session.room,homePlotId)!==confirmedContext))return;
  if(namedWalk.owner!==(town?.snapshot?.playerId??'local')){namedWalk=null;return;}
  if(namedWalk.startedRoom===session.room)return;
- const target=namedWalk,portal=target.room==='garden'?'allotment':target.room==='workshop'?'workshop':null;
- const stop=session.room===target.room?session.stops.find(s=>s.id===target.stopId):session.room==='square'?(portal?worlds.square.stops.find(s=>s.id===portal):undefined):worlds[session.room].stops.find(s=>s.transition==='square');
+ const target=namedWalk;
+ const fromInkwoodSide=session.room==='glasshouse'||session.room===BRIAR_HOLLOW||(townMode&&session.room==='mossbank');
+ const toNursery=target.room==='glasshouse',toMossbank=townMode&&target.room==='mossbank',toBriar=townMode&&target.room===BRIAR_HOLLOW;
+ const toPumpworks=target.room==='pumpworks'&&(!townMode||town?.snapshot?.sharedPumpworks===true);
+ const toValley=target.room==='hidden-valley'&&mossbankSurvey?.finished===true;
+ const squarePortal=toValley?(townMode?'trail-gate':MOSSBANK_ROAD.id):toPumpworks?PUMPWORKS_DOOR.id:target.room==='garden'?'allotment':target.room==='workshop'?'workshop':toNursery||toMossbank||toBriar?'trail-gate':null;
+ const stop=session.room===target.room?session.stops.find(s=>s.id===target.stopId)
+  :session.room.startsWith('home')?session.stops.find(s=>s.id==='home-door')
+  :session.room==='neighborhood'?session.stops.find(s=>s.id==='neighborhood-exit')
+  :session.room==='square'?session.stops.find(s=>s.id===squarePortal)
+  :session.room==='trail'&&toNursery?INKWOOD_GLASSHOUSE
+  :session.room==='trail'&&toBriar?INKWOOD_BRIAR_PATH
+  :session.room==='trail'&&(toMossbank||toValley)?INKWOOD_MOSSBANK_ROAD
+  :session.room==='mossbank'&&toValley?session.stops.find(stop=>stop.id===MOSSBANK_VALLEY_ROAD.id)
+  :session.stops.find(s=>s.transition===(fromInkwoodSide?'trail':session.room==='hidden-valley'?'mossbank':'square'));
  if(!stop){namedWalk=null;feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
  if(Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.25){
-  if(session.room===target.room&&stop.id===target.stopId)namedWalk=null;
-  activate(stop);return;
+  finishNamedArrival(stop);return;
  }
  if(!session.approach(stop.id)){namedWalk=null;feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
  target.startedRoom=session.room;feedback.textContent='Walking to '+stop.name+'.';
 }
+// A short final stride can land between movement broadcasts. The panel
+// must not promise a usable bench until the server also sees us in range.
+async function confirmBenchArrival(stop:Stop,open:()=>void){
+ const owner=town?.snapshot?.playerId,epoch=movementEpoch;
+ if(!owner||needResync||transitionBusy)return;
+ transitionBusy=true;
+ session.lock(true);
+ try{
+  await flushMovement(true);
+ }catch{
+  // flushMovement owns the reconnect and any authoritative correction.
+  return;
+ }finally{
+  transitionBusy=false;
+  unlockWorld();
+ }
+ if(epoch!==movementEpoch||owner!==town?.snapshot?.playerId||needResync||panel.open||
+    document.hidden||session.locked||session.room!=='workshop'||!session.canInspect(stop))return;
+ open();
+}
+function finishNamedArrival(stop:Stop){
+ const target=namedWalk?.room===session.room&&namedWalk.stopId===stop.id?namedWalk:null;
+ if(target)namedWalk=null;
+ const open=target?.arrive??(()=>activate(stop));
+ if(town&&session.room==='workshop'&&stop.id==='bench'){
+  void confirmBenchArrival(stop,open);
+  return;
+ }
+ open();
+}
+const pumpworksExitLabel='Return to Willow meadow';
+function homeReadingAction(stop?:Stop){
+ return stop?.id===HOME_GUESTBOOK_STOP.id?'Open guestbook':
+  stop?.id===SUNROOM_NOTEBOOK.id?'Read sunroom notebook':
+  stop?.id===WORKSHOP_LODGE_BOARD.id?'Read drafting board':undefined;
+}
+function lowerChestAction(claim:LowerClaim,collected:boolean){
+ const {name}=LOWER_LOOT[claim];
+ return collected?name+' collected':'Open '+name;
+}
 function placeArrival(stop:Stop){
+ if(stop.id===LOWER_RECOVERY_STOP){feedback.textContent='At your pickup. Choose Recover '+recoveryName(currentLowerRecovery()?.item??'oatcake')+'.';return;}
  stop=resolvedStop(stop);if(stop.id==='home-door'&&stop.transition==='neighborhood'){feedback.textContent='At the front door. Choose Enter street.';return;}
  if(stop.id==='lodging-door'){feedback.textContent='At the boarding house. Choose Enter lodging.';return;}
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
+ if(stop.id==='pumpworks-exit'){feedback.textContent='You’re at the exit to Willow meadow.';return;}
+ if(stop.id===BRIAR_PRACTICE_POST.id){
+  feedback.textContent='At the practice post. Choose '+briarPostAction()+'.';
+  return;
+ }
+ if(homeReadingAction(stop)){feedback.textContent='At the '+stop.name.toLowerCase()+'.';return;}
+ const claim=lowerClaimByStop.get(stop.id);
+ if(claim){
+  const collected=!!town?.depthsView?.progress[LOWER_LOOT[claim].field];
+  feedback.textContent=collected?lowerChestAction(claim,true)+'.':'At '+stop.name+'. Choose '+lowerChestAction(claim,false)+'.';
+  return;
+ }
+ const depthsAction=lowerTransitionLabel(stop);
+ if(stop.id===COLLECTOR_SALVAGE_TRAY.id){feedback.textContent=salvageTrayText();return;}
+ if(stop.id===COLLECTOR_BELL.id||depthsAction){feedback.textContent=stop.text;return;}
  const next=stop.id==='trail-gate'&&!scene.bridgeRestored?'Inspect the bridge committee':stop.transition?'Enter':'Inspect';
  feedback.textContent='At '+stop.name+'. Choose '+next+'.';
 }
-function walkToPlace(stop:Stop){
+function walkToSatchelShelf(){
  if(!routeAvailable())return;
+ const state=pumpworks.current();
+ if(state?.satchel!=='at-pump')return;
+ if(satchelExpired(state,town?.serverNow()??Date.now())){goNamedDestination('pumpworks','pumpworks-bench');return;}
+ const path=satchelShelfPath(session.position);
+ if(!path){feedback.textContent='Move back to the footbridge or down to the lower walkway to reach the shelf.';closePanel();return;}
+ walkToPlace(LOST_PROPERTY_SHELF,path);
+}
+function walkToPlace(stop:Stop,path?:readonly Point[]){
+ if(!routeAvailable())return;
+ if(stop.id===LOWER_RECOVERY_STOP){
+  const site=currentLowerRecovery();
+  if(!site||site.room!==session.room||Math.hypot(site.stop.point.x-stop.point.x,site.stop.point.y-stop.point.y)>.01){
+   feedback.textContent='The pickup changed. Check your Journal.';
+   closePanel();return;
+  }
+ }
  if(stop.id==='residential-gate'&&town){void enterNeighborhood(town.snapshot?.plot?addressForPlot(town.snapshot.plot.id).block:'1');return;}
  if(session.room==='neighborhood'&&districtId&&stop.id.startsWith(HOME_SITE_PREFIX)&&town){const id=plotAtAddress(districtId,Number(stop.id.slice(HOME_SITE_PREFIX.length)));if(town.snapshot?.plots.some(p=>p.id===id)){void enterHome(id);return;}}
  closePanel();namedWalk=null;
  const owner=town?.snapshot?.playerId??'local',room=session.room;
  // Interaction ranges overlap: arrival must agree with the Inspect target.
  if(session.nearby()?.id===stop.id&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.25){placeArrival(stop);return;}
- if(!session.walk(stop.point)){feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
+ if(session.room==='pumpworks-depths'&&stop.id==='depths-stairs-down'){
+  path=routeToLowerSluice(session.position,stop.point,town?.depthsView?.progress);
+  if(!path.length){feedback.textContent='Move out of the chamber to find a clear route to the lower stairs.';return;}
+ }
+ if(!(path?session.walkPath(path):session.walk(stop.point))){feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
  placeWalk={room,stopId:stop.id,owner};feedback.textContent='Walking to '+stop.name+'.';
 }
 function canStopAssistedWalk() {
@@ -422,14 +1791,83 @@ function paintPlaceArrival(){
  if(stop&&session.nearby()?.id===stop.id&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.25)placeArrival(stop);
  else feedback.textContent='The walk stopped before the destination. Choose a clear nearby stop.';
 }
-if(town){townUI=new TownUI({room:()=>session.room,showEquipment:()=>workshop.showHeadwear(INKWOOD_HOOD),open:openPanel,body,feedback:message=>feedback.textContent=message,changed:()=>scene.refreshDecorations(),go:goNamedDestination,enterHome,enterNeighborhood,enterTrail:()=>{if(!town.snapshot?.bridge.restored){feedback.textContent='The bridge is still under inspection.';return;}if(session.room!=='square'){feedback.textContent='You are already beyond the town bridge. Use Places for the local landmarks.';return;}closePanel();const gate=worlds.square.stops.find(stop=>stop.id==='trail-gate')!;session.point(gate.point);feedback.textContent='Walking into Inkwood trail.';}},town);document.querySelector('#resident')!.addEventListener('click',()=>void townUI!.showLogin(()=>closePanel()));}
+let pendingHomeOpening:{playerId:string;plotId:string;instance:string|undefined}|undefined;
+function paintHomeOpening(){
+ const pending=pendingHomeOpening,snapshot=town?.snapshot;
+ if(!pending)return;
+ if(!snapshot||snapshot.playerId!==pending.playerId||snapshot.serverInstance!==pending.instance){
+  pendingHomeOpening=undefined;return;
+ }
+ if(panel.open||needResync||transitionBusy||homePlotId!==pending.plotId||!session.room.startsWith('home'))return;
+ if(scene.playHomeOpening()){
+  pendingHomeOpening=undefined;
+  feedback.textContent='The keys are yours. The committee left before cleanup.';
+  music.cue('craft');
+ }
+}
+if(town){townUI=new TownUI({room:()=>session.room,
+ homeFinished:plotId=>{
+  const snapshot=town.snapshot;
+  if(snapshot)pendingHomeOpening={plotId,playerId:snapshot.playerId,instance:snapshot.serverInstance};
+ },
+ atGuestbook:()=>session.nearby()?.id===HOME_GUESTBOOK_STOP.id,
+ walkGuestbook:()=>{
+  const target=homePlotId;
+  if(target&&session.room.startsWith('home'))goNamedDestination(session.room,HOME_GUESTBOOK_STOP.id,()=>townUI?.showGuestbook(target));
+ },showEquipment:()=>workshop.showHeadwear(INKWOOD_HOOD),open:openPanel,body,feedback:message=>feedback.textContent=message,changed:()=>scene.refreshDecorations(),go:goNamedDestination,enterHome,enterNeighborhood,enterTrail:()=>{if(!town.snapshot?.bridge.restored){feedback.textContent='The bridge is still under inspection.';return;}if(session.room!=='square'){feedback.textContent='You are already beyond the town bridge. Use Places for the local landmarks.';return;}closePanel();const gate=worlds.square.stops.find(stop=>stop.id==='trail-gate')!;session.point(gate.point);feedback.textContent='Walking into Inkwood trail.';}},town);document.querySelector('#resident')!.addEventListener('click',()=>void townUI!.showLogin(()=>closePanel()));}
 scene.letterboxMotif=()=>session.room.startsWith('home')?town?.snapshot?.plots.find(plot=>plot.id===homePlotId)?.letterboxMotif??null:workshop.state.commission.motif;
 scene.decorations=()=>{if(!session.room.startsWith('home'))return workshop.state.placements;const plot=town?.snapshot?.plots.find(plot=>plot.id===homePlotId);return plot?homeDisplay(plot):{};};
-function personalTool(tool:'bag'|'journal'){if(town?.retryAvailable){showPendingRequest();return;}if(tool==='bag')workshop.showInventory();else workshop.showJournal();}
+function personalTool(tool:'bag'|'journal'|'equipment'){
+ if(town?.retryAvailable){showPendingRequest();return;}
+ if(tool==='bag')workshop.showInventory();
+ else if(tool==='equipment')workshop.showEquipment();
+ else workshop.showJournal();
+}
 document.querySelector('#bag')!.addEventListener('click',()=>personalTool('bag'));
-document.querySelector('#journal')!.addEventListener('click',()=>personalTool('journal'));
-window.addEventListener('keydown',event=>{if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey||panel.open||transitionBusy||!!town&&needResync)return;const target=event.target;if(target instanceof HTMLElement&&target.closest('input,textarea,select,button,summary,[contenteditable]'))return;const key=event.key.toLowerCase();if(key==='b'||key==='j'){event.preventDefault();personalTool(key==='b'?'bag':'journal');}});
+journalButton.addEventListener('click',()=>personalTool('journal'));
+window.addEventListener('keydown',event=>{if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey||panel.open||transitionBusy||!!town&&needResync)return;const target=event.target;if(target instanceof HTMLElement&&target.closest('input,textarea,select,button,summary,[contenteditable]'))return;const key=event.key.toLowerCase();if(key==='b'||key==='j'||key==='c'){event.preventDefault();personalTool(key==='c'?'equipment':key==='b'?'bag':'journal');}});
+const briarControls=new BriarControls(document.querySelector('#briar-controls')!,{
+ view:()=>town?.activeBriar??null,
+ active:()=>session.room===BRIAR_HOLLOW&&!!town,
+ now:()=>town?.serverNow()??Date.now(),
+ cue:music.cue,
+ canAct:()=>!panel.open&&!session.locked&&!transitionBusy&&!needResync&&!document.hidden,
+ run:async intent=>{
+  if(!town)throw Error('Enter shared practice first.');
+  await flushMovement(true);
+  if(session.room!==BRIAR_HOLLOW||needResync||transitionBusy)throw Error('The clearing changed. Try again after arrival.');
+  return town.briarPractice(intent);
+ },
+});
+scene.briarView=()=>town?.activeBriar??null;
+scene.briarPrintReady=()=>briarPrintAvailable()&&!ownsBriarPrint(town?.snapshot?.quest.awarded);
+scene.briarNow=()=>town?.serverNow()??Date.now();
+window.addEventListener('keydown',event=>briarControls.keyPress(event));
 function currentObjective(){return town?.snapshot?sharedObjective(town.snapshot,town.serverNow()):questStep(workshop.state);}
+function workshopArrivalNote(state=workshop.state):string {
+  const {job,stats}=state;
+  if(job)return 'Your workshop. Open the bench to check your work.';
+  if(stats.plantersCrafted>0)return 'Your workshop. Open the bench to see what you can make.';
+  return 'Your workshop. Tap the bench to make your first planter.';
+}
+function openingFieldNote(state:WorkshopState,now:number):string{
+  const {room,position}=session;
+  if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
+  if(isLowerRoom(room))return 'Map in Places.';
+  if(room===BRIAR_HOLLOW)return 'Cross the posts if you want to spar.';
+  if(room==='pumpworks')return 'Check your field gear in Bag.';
+  if(room!=='square'&&room!=='workshop')return 'Open Places to find nearby stops.';
+  if(state.job&&state.job.readyAt<=now)return 'Work ready. Open Journal.';
+  if(room==='workshop')return workshopArrivalNote(state);
+  const district=townDistrict(position);
+  if(district.name!=='Town square')return district.hint;
+  if(state.job)return 'Your bench is working. Check Journal.';
+  const step=questStep(state);
+  if(step.id==='gather')return FIRST_DEPOT_HINT;
+  if(step.id==='craft')return 'Make a planter at the workshop bench.';
+  if(step.id==='place')return 'Open Bag to place your planter.';
+  return 'Check Journal for your next outing.';
+}
 function paintGuideObjective(){
   const title=body.querySelector<HTMLElement>('[data-guide-title]');
   const detail=body.querySelector<HTMLElement>('[data-guide-detail]');
@@ -449,6 +1887,7 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
   openPanel('Town field guide');
   body.innerHTML=fieldGuideContents(session.room==='workshop',townMode,session.room!=='square'&&session.room!=='workshop');
   paintGuideObjective();
+  if(session.room===BRIAR_HOLLOW)body.prepend(paragraph('Tap or drag to dodge. Move with WASD or arrow keys, and swing with Space.'));
   body.querySelector('#guide-places')!.addEventListener('click',showMaterialDepots);
   const guideJournal=body.querySelector<HTMLButtonElement>('#guide-journal')!;
   guideJournal.addEventListener('click',()=>{
@@ -500,26 +1939,57 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
   body.querySelector('#guide-workshop')!.addEventListener('click',()=>{
    if(session.room==='square'){goNamedDestination('square','workshop');return;}
    if(session.room==='workshop'){goNamedDestination('workshop','bench');return;}
+   if(session.room==='glasshouse'||session.room==='mossbank'){goNamedDestination('square','workshop');return;}
    const exit=worlds[session.room].stops.find(stop=>stop.transition==='square');if(exit)goNamedDestination(session.room,exit.id);
   });
 });
-async function waveToSquare(){
- if(!town?.snapshot||needResync||session.room!=='square')throw new Error('Enter the shared square to wave.');
- const map=body.querySelector('.places-map');
+async function waveHere(){
+ const room=session.room,player=town?.snapshot?.playerId;
+ if(!town||!player||needResync||!waveRoom(room))throw new Error('Enter the shared square or Mossbank to wave.');
+ const map=body.querySelector('.places-map,.mossbank-map');
  const until=await town.wave();
- if(session.room!=='square'||needResync)return;
+ if(session.room!==room||town.snapshot?.playerId!==player||needResync)return;
  scene.localWaveUntil=until;
  if(map?.isConnected)closePanel();
  wakeRender();
  feedback.textContent='You waved hello. Informally, no paperwork required.';
 }
-document.querySelector('#places')!.addEventListener('click', () => {
-  openPanel('Places to go');
-  refreshPlaces=renderPlaces(body,{room:session.room,position:session.position,wave:town?.snapshot?waveToSquare:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace});
-});
+function showPlaces(focusDestination?:string){
+  openPanel(isLowerRoom(session.room)?'Route card':'Places to go');
+  const lowerProgress=town?.depthsView?.room===session.room?town.depthsView.progress:undefined;
+  refreshPlaces=renderPlaces(body,{room:session.room,position:session.position,lowerProgress,focusDestination,favoriteOwner:townMode?town?.snapshot?.playerId:'local',wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:{homePlotId,districtId}});
+}
+document.querySelector('#places')!.addEventListener('click',()=>showPlaces());
+function showPeerOutfit(id:string){
+ const context=contextKey(session.room,homePlotId),owner=town?.snapshot?.playerId;
+ if(!owner||needResync)return;
+ const current=()=>contextKey(session.room,homePlotId)===context&&town?.snapshot?.playerId===owner&&!needResync
+  ?nearbyOutfits(scene.residents,session.room,session.position,{homePlotId,districtId}).find(peer=>peer.id===id):undefined;
+ const peer=current();
+ if(!peer)return;
+ openPanel(peer.name+'’s outfit');
+ const display=residentOutfit(body,showPlaces);
+ refreshPlaces=()=>display(current());
+ refreshPlaces(scene.residents);
+}
 function openSharedTownChoice(heading:string,intro='Homes live in shared practice. Your browser-only workshop stays saved here; shared town progress is separate.'){openPanel(heading);body.append(paragraph(intro));const enter=document.createElement('button');enter.type='button';enter.className='destination';enter.dataset.openTown='';enter.textContent='Open shared practice town';enter.onclick=()=>{const url=new URL(window.location.href);url.searchParams.set('town','1');window.location.assign(url);};body.append(enter);}
-function resolvedStop(stop:Stop):Stop{if(stop.id==='home-door'&&districtId){const exit=exitForHome({homePlotId,districtId});return{...stop,name:'Front door',transition:exit.room,arrival:exit.position};}return stop;}
-function currentStops():Stop[]{return session.stops.map(stop=>{if(session.room!=='neighborhood'||!districtId||!stop.id.startsWith(HOME_SITE_PREFIX))return resolvedStop(stop);const id=plotAtAddress(districtId,Number(stop.id.slice(HOME_SITE_PREFIX.length))),plot=town?.snapshot?.plots.find(p=>p.id===id);return{...stop,name:stop.name+' · '+(plot?plot.ownerName??'Resident':'Future home site')};});}
+function resolvedStop(stop:Stop):Stop{
+ if(stop.id===INKWOOD_MOSSBANK_ROAD.id&&!townMode)return{...stop,transition:undefined,arrival:undefined};
+ if(stop.id===INKWOOD_BRIAR_PATH.id&&!townMode)return {...stop,transition:undefined,arrival:undefined};
+ if(stop.id===INKWOOD_GLASSHOUSE.id&&town?.snapshot?.glasshouse?.project.phase!=='open')return{...stop,transition:undefined,arrival:undefined};
+ if(stop.id==='home-door'&&districtId){const exit=exitForHome({homePlotId,districtId});return{...stop,name:'Front door',transition:exit.room,arrival:exit.position};}return stop;}
+function currentStops():Stop[]{
+ const snapshot=town?.snapshot;
+ return session.stops.map(stop=>{
+  if(session.room!=='neighborhood'||!districtId||!stop.id.startsWith(HOME_SITE_PREFIX))return resolvedStop(stop);
+  const id=plotAtAddress(districtId,Number(stop.id.slice(HOME_SITE_PREFIX.length)));
+  const plot=snapshot?.plots.find(p=>p.id===id);
+  const site=snapshot?.housingSites?.find(p=>p.plotId===id);
+  const owner=plot?.ownerName??site?.ownerName??(plot?'Resident':'Future home site');
+  const phase=site?' · '+constructionPhaseLabel(site.phase):'';
+  return {...stop,name:stop.name+' · '+owner+phase};
+ });
+}
 async function enterNeighborhood(block:string,homeAfter?:string){
  if(!town?.snapshot||!routeAvailable())return;const source=worlds[session.room].stops.find(s=>s.id===(session.room==='square'?'residential-gate':'neighborhood-directory'));
  if(!source){feedback.textContent='Leave the building before choosing a neighborhood.';return;}
@@ -534,23 +2004,67 @@ function showPendingRequest(message='Resolve the previous request before walking
 }
 async function enterHome(plotId:string){
  if(town?.isSaving){feedback.textContent='Finish confirming the current change before entering.';return;}
- if(!town?.snapshot||needResync||transitionBusy)return;if(!routeAvailable())return;if(town.retryAvailable){showPendingRequest();return;}const a=addressForPlot(plotId);if(session.room==='square'&&town.snapshot.housing){await enterNeighborhood(a.block,plotId);return;}if(session.room==='neighborhood'&&districtId!==a.block){await enterNeighborhood(a.block,plotId);return;}const front=session.room==='neighborhood'?worlds.neighborhood.stops.find(stop=>stop.id===HOME_SITE_PREFIX+a.slot)!:worlds.square.stops.find(stop=>stop.id==='home-front')!;if((session.room==='square'||session.room==='neighborhood')&&Math.hypot(session.position.x-front.point.x,session.position.y-front.point.y)>1.25){closePanel();pendingHomePlotId=plotId;if(!session.approach(front.id)){pendingHomePlotId=undefined;feedback.textContent='The house door could not be reached.';}else feedback.textContent='Walking to the house door.';return;}closePanel();const intent=++portalIntent,playerId=town.snapshot.playerId,epoch=movementEpoch;transitionBusy=true;session.lock(true);feedback.textContent='Confirming the house door…';
+ if(!town?.snapshot||needResync||transitionBusy)return;if(!routeAvailable())return;if(town.retryAvailable){showPendingRequest();return;}
+ if(session.room.startsWith('home')){
+  if(homePlotId!==plotId)goNamedDestination('square','residential-gate',()=>void enterHome(plotId));
+  return;
+ }
+ const a=addressForPlot(plotId);if(session.room==='square'&&town.snapshot.housing){await enterNeighborhood(a.block,plotId);return;}if(session.room==='neighborhood'&&districtId!==a.block){await enterNeighborhood(a.block,plotId);return;}const front=session.room==='neighborhood'?worlds.neighborhood.stops.find(stop=>stop.id===HOME_SITE_PREFIX+a.slot)!:worlds.square.stops.find(stop=>stop.id==='home-front')!;if((session.room==='square'||session.room==='neighborhood')&&Math.hypot(session.position.x-front.point.x,session.position.y-front.point.y)>1.25){closePanel();pendingHomePlotId=plotId;if(!session.approach(front.id)){pendingHomePlotId=undefined;feedback.textContent='The house door could not be reached.';}else feedback.textContent='Walking to the house door.';return;}closePanel();const intent=++portalIntent,playerId=town.snapshot.playerId,epoch=movementEpoch;transitionBusy=true;session.lock(true);feedback.textContent='Confirming the house door…';
  try{await flushMovement(true);if(intent!==portalIntent||epoch!==movementEpoch||town.snapshot?.playerId!==playerId||needResync)return;const snapshot=await town.command({kind:'enter-home',plotId});if(town.snapshot?.playerId===playerId&&snapshot.position.homePlotId===plotId){adoptTownPosition(snapshot,true);feedback.textContent=scene.homeOwnerName+'’s home. Owned work stays here through weekly scores.';focusWorld();}else feedback.textContent=town.lastMessage;}catch(error){
   feedback.textContent='House entry could not be confirmed. Resolve the same request before walking.';showPendingRequest((error as Error).message);
  }finally{transitionBusy=false;unlockWorld();}
 }
 async function enterRemotePortal(stop:Stop){
  if(!town?.snapshot||!stop.transition||needResync)return;
+ if(stop.id===MOSSBANK_VALLEY_ROAD.id&&!mossbankSurvey?.finished){
+  feedback.textContent='Finish Wren’s Mossbank survey before taking the ridge road.';return;
+ }
+ if(stop.id===LIFT_TOP_ID&&!town.depthsView?.progress.liftOpen){
+  feedback.textContent='The freight lift latch opens from below.';return;
+ }
  const intent=++portalIntent,epoch=movementEpoch,playerId=town.snapshot.playerId,sourceRoom=session.room,targetRoom=stop.transition;
  transitionBusy=true;session.lock(true);feedback.textContent='Confirming your arrival before entering…';
  try{
   // Confirm the final source-room approach before the separate portal request.
   await flushMovement(true);
   if(intent!==portalIntent||epoch!==movementEpoch||town.snapshot?.playerId!==playerId||session.room!==sourceRoom||panel.open||needResync)return;
+  if(isFieldRoute(targetRoom)||isFieldRoute(sourceRoom)||sourceRoom==='lodging'||targetRoom==='mossbank'||sourceRoom==='mossbank'||targetRoom===BRIAR_HOLLOW||sourceRoom===BRIAR_HOLLOW){
+   const destination={room:targetRoom,position:stop.arrival!};
+   const receipt=await town.movement(destination);
+   if(intent!==portalIntent||epoch!==movementEpoch||town.snapshot?.playerId!==playerId||session.room!==sourceRoom||panel.open||needResync)return;
+   if(receipt.ok!==true||receipt.position?.room!==targetRoom)throw new Error('Road arrival was not confirmed.');
+   session.enter(targetRoom,receipt.position.position);
+   lastSent=JSON.stringify(destination);confirmedContext=contextKey(targetRoom);
+   scene.residents=[];music.setLocation(targetRoom,receipt.position.position);confirmedDoor();focusWorld();
+   if(targetRoom===BRIAR_HOLLOW||sourceRoom===BRIAR_HOLLOW){
+    feedback.textContent=targetRoom===BRIAR_HOLLOW?'Cross the posts if you want to spar.':'Back on the Inkwood trail.';
+    return;
+   }
+   if(isLowerRoom(targetRoom)){
+    feedback.textContent=targetRoom==='pumpworks-depths'?'Follow the floor trail to the stairs.':'Head toward the spillway or take the lift back up.';
+    void town.loadDepths().catch(()=>{});
+    return;
+   }
+   feedback.textContent=isLowerRoom(sourceRoom)?'Back upstairs by the survey locker.':targetRoom==='pumpworks'?'Pick up a survey kit at the locker. Your hopper encounter is private.':sourceRoom==='pumpworks'?'Back in Willow meadow.':sourceRoom==='lodging'?'Back at the workshop doorstep.':targetRoom==='hidden-valley'?'Hidden Valley. Follow the ridge path to the terraces.':sourceRoom==='hidden-valley'?'Back above the Mossbank sawmill.':targetRoom==='mossbank'?'Mossbank outskirts. The sawmill is up the road.':'Back on the Inkwood trail.';
+   if(targetRoom==='pumpworks')void town.loadField().then(()=>pumpworks.syncRemote()).catch(()=>{});
+   if(targetRoom==='hidden-valley')town.refreshAfterRoomChange();
+   else if(sourceRoom==='hidden-valley')paintValleyCanopy();
+   return;
+  }
   session.enter(targetRoom,stop.arrival);districtId=targetRoom==='neighborhood'?districtId:undefined;scene.districtId=districtId;if(!targetRoom.startsWith('home')){homePlotId=undefined;scene.homePlotId=undefined;}save();focusWorld();
-  feedback.textContent=targetRoom==='neighborhood'?'Back in neighborhood '+districtId+'. Each door leads to its own home.':targetRoom==='trail'?'Inkwood trail. Three landmarks, one extremely official field notebook.':targetRoom==='garden'?'Your allotment. Inspect the three beds or visit the attendant.':targetRoom==='workshop'?'Your workshop. Tap the bench to make your first planter.':(scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
+  feedback.textContent=targetRoom==='neighborhood'?'Back in neighborhood '+districtId+'. Each door leads to its own home.':targetRoom==='glasshouse'?'The nursery is open. Walk up to a bench or meet the keeper.':sourceRoom==='glasshouse'?'Back on the Glasshouse front step.':targetRoom==='trail'?'Inkwood trail. Three landmarks, one extremely official field notebook.':targetRoom==='garden'?'Your allotment. Inspect the three beds or visit the attendant.':targetRoom==='workshop'?workshopArrivalNote():(scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
  }catch{
-  if(intent===portalIntent&&epoch===movementEpoch&&town.snapshot?.playerId===playerId&&!needResync)feedback.textContent='Entry could not be confirmed. Try the door again.';
+  if(intent===portalIntent&&epoch===movementEpoch&&town.snapshot?.playerId===playerId&&!needResync){
+   if(isFieldRoute(targetRoom)||isFieldRoute(sourceRoom)||sourceRoom==='lodging'||targetRoom==='mossbank'||sourceRoom==='mossbank'||targetRoom===BRIAR_HOLLOW||sourceRoom===BRIAR_HOLLOW){
+    needResync=true;
+    try{
+     const snapshot=await town.load();
+     if(snapshot.playerId!==playerId)return;
+     if(needResync)adoptTownPosition(snapshot);
+     feedback.textContent=snapshot.position.room===targetRoom?'Road arrival recovered.':'Still at the road. Try entering again.';
+    }catch{showPendingRequest('Refresh the last confirmed road position before walking.');}
+   }else feedback.textContent='Entry could not be confirmed. Try the door again.';
+  }
  }finally{
   transitionBusy=false;
   unlockWorld();
@@ -574,15 +2088,22 @@ function paintLodgeWork(target:HTMLElement,snapshot:TownSnapshot){
 }
 
 function syncHomeStops(plot:TownPlot|undefined,snapshot:TownSnapshot){
- const keepsake=plot?.keepsake==='naturalist';
+ const keepsake=displayedHomeKeepsake(plot);
+ const workroom=displayedHomeKeepsake(plot,'workroom');
  const note=noteForHome(plot);
- session.setHomeStops(keepsake,note);
- if(scene.setHomeKeepsake(keepsake))refreshMenuFrame(2);
+ const windowsill=snapshot.plantWindowsill===true&&!!plot&&(!!plot.windowsillPlant||plot.ownerId===snapshot.playerId&&!!snapshot.glasshousePlant);
+ const guestbook=!!plot&&snapshot.position.homePlotId===plot.id;
+ session.setHomeStops(keepsake,note,windowsill,workroom,guestbook);
+ if(scene.setWindowsillPlant(windowsill?plot?.windowsillPlant:undefined,windowsill&&plot?.windowsillStriped===true))refreshMenuFrame(2);
+ if(scene.setHomeKeepsake(keepsake,workroom))refreshMenuFrame(2);
  if(!panel.open)return;
  const notebook=body.querySelector<HTMLElement>('[data-home-plan-note]');
- const removedCertificate=!keepsake&&body.querySelector('[data-reading-keepsake]');
+ const certificate=body.querySelector<HTMLElement>('[data-reading-keepsake]');
+ const changedCertificate=certificate&&certificate.dataset.readingKeepsake!==(certificate.dataset.readingDisplay==='workroom'?workroom:keepsake);
  const changedNotebook=notebook&&(notebook.dataset.homePlanNote!==note?.id||notebook.dataset.plot!==plot?.id||notebook.dataset.owner!==String(plot?.ownerId===snapshot.playerId));
- if(removedCertificate||changedNotebook){closePanel();return;}
+ const sillPanel=body.querySelector<HTMLElement>('[data-home-windowsill]');
+ const changedSill=sillPanel&&(!windowsill||sillPanel.dataset.homeWindowsill!==plot?.id);
+ if(changedCertificate||changedNotebook||changedSill){closePanel();return;}
  const board=notebook?.querySelector<HTMLElement>('[data-lodge-work]');
  if(board&&plot?.ownerId===snapshot.playerId)paintLodgeWork(board,snapshot);
 }
@@ -626,24 +2147,334 @@ function readHomePlanNote(note:Stop){
  body.append(view);
 }
 
-function readHomeKeepsake(){
- if(!session.stops.some(stop=>stop.id==='home-keepsake'))return;
- openPanel(NATURALIST_KEEPSAKE.name);
+function readHomeKeepsake(slot:HomeDisplaySlot){
+ const choice=displayedHomeKeepsake(town?.snapshot?.plots.find(plot=>plot.id===homePlotId),slot);
+ if(!choice||!session.stops.some(stop=>stop.id===HOME_DISPLAY_STOP_IDS[slot]))return;
+ const keepsake=HOME_KEEPSAKES[choice];
+ openPanel(keepsake.name);
  const card=document.createElement('figure');
  card.className='reading-keepsake';
- card.dataset.readingKeepsake='';
+ card.dataset.readingKeepsake=choice;
+ card.dataset.readingDisplay=slot;
  const art=document.createElement('img');
- art.src=NATURALIST_KEEPSAKE.art;
- art.alt='Neighborhood Naturalist certificate with two leaves and a gold seal';
+ art.src=keepsake.art;
+ art.alt=keepsake.alt;
  art.width=300;art.height=200;
  const caption=document.createElement('figcaption');
- caption.textContent=NATURALIST_KEEPSAKE.story;
+ caption.textContent=keepsake.story;
  card.append(art,caption);
  body.append(card);
 }
+async function savePondObservation(id:PondWatchId,choice:string,active:()=>boolean){
+ try{
+  if(!navigator.locks)return 'This browser cannot coordinate field note saves.';
+  return await navigator.locks.request(POND_WATCH_KEY,()=>{
+   if(townMode||!active()||session.room!=='square'||session.nearby()?.id!==id)return 'Return to this shore to record the observation.';
+   const current=readLocalPondWatch();
+   if(!current)return 'The saved field notes could not be read. They were kept.';
+   const result=recordPondWatch(current,id,choice);
+   if(!result.changed)return result.message;
+   const recorded=JSON.stringify(result.state);
+   try{localStorage.setItem(POND_WATCH_KEY,recorded);}
+   catch(error){if(localStorage.getItem(POND_WATCH_KEY)!==recorded)throw error;}
+   refreshPondPrint();
+   save();
+   return result.message;
+  });
+ }catch{return 'The observation could not be saved. Your earlier notes are safe.';}
+}
+function walkToMarketProof(proof:MarketProof){
+ if(proof==='make'){
+  goNamedDestination('workshop','bench',()=>workshop.showBench('planter'));
+ }else if(proof==='grow'){
+  goNamedDestination('garden','garden-beds');
+ }else{
+  const next=SURVEY_IDS.find(id=>!workshop.state.sketches.includes(id));
+  if(next)goNamedDestination('square','survey-'+next);
+ }
+}
+function openMarket(returnToBench?:VoidFunction){
+ if(!town)openSharedTownChoice(MARKET_SHELTER.name,'The makers’ board records your shared-town work.');
+ else showMarketShelter({open:openPanel,body,
+  atMarket:()=>session.room==='square'&&session.nearby()?.id===MARKET_SHELTER.id,
+  walk:walkToMarketProof,journal:()=>workshop.showJournal(),pending:showPendingRequest,returnToBench,
+ },town);
+}
+function walkToMarket(returnToBench?:VoidFunction){
+ goNamedDestination('square',MARKET_SHELTER.id,()=>openMarket(returnToBench));
+}
+function openAnnex(action:AnnexAction){
+ if(!town){openSharedTownChoice('Survey Annex','Use the Archive Waterline Chart to set the two wheels in shared practice.');return;}
+ showSurveyAnnex({
+  open:openPanel,body,
+  atStation:target=>session.room==='pumpworks-depths'&&session.nearby()?.id===ANNEX_STOPS[target].id,
+  walk:target=>goNamedDestination('pumpworks-depths',ANNEX_STOPS[target].id,()=>openAnnex(target)),
+  pending:showPendingRequest,
+ },town,action);
+}
+function openAlderRack(){
+ if(!town){openSharedTownChoice(ALDER_RACK.name,'Wren’s alder is available in shared practice.');return;}
+ showAlderJoinery({
+  open:openPanel,body,atRack:()=>session.room==='mossbank'&&session.nearby()?.id===ALDER_RACK.id,
+  wren:()=>goNamedDestination('mossbank','mossbank-mill'),
+  supplies:()=>goNamedDestination('square','supplies',()=>workshop.showResource('supplies',{
+   label:'Walk back to Wren’s rack',walk:walkToAlderRack,
+  })),pending:showPendingRequest,
+ },town);
+}
+function walkToAlderRack(){
+ if(isLowerRoom(session.room)){showLowerExitRoutes();return;}
+ goNamedDestination('mossbank',ALDER_RACK.id,openAlderRack);
+}
+function arrangeAlderBirdBox(){
+ if(town?.snapshot?.alderJoinery?.collected==null)return;
+ if(isLowerRoom(session.room)){showLowerExitRoutes();return;}
+ const owner=town.snapshot.playerId;
+ const atDisplay=()=>town.snapshot?.playerId===owner&&(session.room.startsWith('home')&&homePlotId===town.snapshot.plot?.id||
+  session.room==='square'&&session.nearby()?.id==='plot');
+ const open=()=>{
+  if(town.snapshot?.playerId!==owner)return;
+  if(!town.snapshot.plot){townUI?.showPlots();return;}
+  showBirdBoxPlacement({open:openPanel,body,atDisplay,pending:showPendingRequest},town);
+ };
+ if(atDisplay()&&routeAvailable())open();
+ else goNamedDestination('square','plot',open);
+}
+function walkToRiverGauge(side:CrewSide){
+ if(isLowerRoom(session.room)){showLowerExitRoutes();return;}
+ goNamedDestination('square',RIVER_GAUGES[side].id,()=>openRiverGauge(side));
+}
+function openRiverGauge(side:CrewSide){
+ if(!town){openSharedTownChoice(RIVER_GAUGES[side].name,'A paired reading takes two residents in shared practice.');return;}
+ showRiverCrew({
+  open:openPanel,body,at:target=>session.room==='square'&&session.nearby()?.id===RIVER_GAUGES[target].id,
+  walk:walkToRiverGauge,survey:()=>goNamedDestination('square','commons-riverwalk'),pending:showPendingRequest,
+ },town,side);
+}
 function activate(stop: Stop) {
+ const gauge=CREW_SIDES.find(side=>RIVER_GAUGES[side].id===stop.id);
+ if(gauge){openRiverGauge(gauge);return;}
+ if(stop.id===ALDER_RACK.id){openAlderRack();return;}
+ const annexAction=ANNEX_ACTIONS.find(action=>ANNEX_STOPS[action].id===stop.id);
+ if(annexAction){openAnnex(annexAction);return;}
+  if(stop.id===MARKET_SHELTER.id){openMarket();return;}
+  if(stop.id===BRIAR_PRACTICE_POST.id||stop.id===MOSSWARD_POST.id){void useBriarPracticePost(stop.id===MOSSWARD_POST.id);return;}
+  if(stop.id===BRIAR_PRINT_STOP.id){void pullBriarPrint();return;}
+  if(stop.id===INKWOOD_BRIAR_PATH.id&&!town){
+    openSharedTownChoice('Briar Hollow','The Bailiff’s clearing is open in shared practice. The Inkwood trail stays safe.');
+    return;
+  }
+  if(session.room==='hidden-valley'&&!stop.transition){
+    if(stop.id===VALLEY_GRAFT_STOP_ID){
+      const eligible=()=>session.room==='hidden-valley'&&session.nearby()?.id===VALLEY_GRAFT_STOP_ID&&mossbankSurvey?.finished===true;
+      if(!eligible())return;
+      openPanel('Grafting house');
+      if(town){
+       const resident=town.snapshot?.playerId;
+       refreshValleyPanel=showValleyGraft(body,{read:()=>({ok:true,order:town.snapshot?.valleyGraft??null}),now:town.serverNow,
+        start:async(variety,present)=>{
+         if(!present()||!eligible()||!resident||town.snapshot?.playerId!==resident)
+          return {ok:false,message:'Return to Mabel before setting the graft.'};
+         if(town.retryAvailable){
+          showPendingRequest();
+          return {ok:false,message:'Confirm the previous request before setting a graft.'};
+         }
+         try{
+          const confirmed=await town.valleyCommand({kind:'valley-graft',variety},present);
+          const order=confirmed.snapshot.valleyGraft;
+          if(confirmed.ok&&order&&confirmed.playerId===resident&&order.variety===variety){
+           if(!confirmed.replayed)music.cue('craft');
+           return {ok:true,order};
+          }
+          return {ok:false,message:confirmed.message||'This graft could not be confirmed.'};
+         }catch(error){
+          if(town.snapshot?.playerId===resident&&town.retryAvailable)showPendingRequest();
+          return {ok:false,message:(error as Error).message};
+         }
+        }});
+       return;
+      }
+      showValleyGraft(body,{read:()=>readValleyGraft(morningStorage),start:async(id:GraftId,present)=>{
+        if(!navigator.locks)return {ok:false,message:'This browser cannot safely save the graft across tabs.'};
+        return navigator.locks.request(VALLEY_GRAFT_KEY,()=>{
+          const result=startValleyGraft(morningStorage,id,present()&&eligible(),Date.now());
+          if(result.ok){paintGraft();music.cue('craft');}
+          return result;
+        });
+      }});
+      return;
+    }
+    if(town&&stop.id===VALLEY_PRINT_STOP_ID){
+      const owner=town.snapshot?.playerId;
+      openPanel(stop.name);
+      refreshFirstPressing=showFirstPressing(body,{
+       read:()=>({order:town.snapshot?.valleyGraft??null,owned:ownsFirstPressing(town.snapshot?.quest.awarded)}),
+       now:town.serverNow,walk:()=>goNamedDestination('hidden-valley',VALLEY_GRAFT_STOP_ID),
+       pull:async present=>{
+        if(!present()||!owner||town.snapshot?.playerId!==owner||session.room!=='hidden-valley'||session.nearby()?.id!==stop.id)
+         return {ok:false,message:'Walk to the Cider court first.'};
+        if(town.retryAvailable){
+         showPendingRequest();
+         return {ok:false,message:'Confirm the previous request before using the press.'};
+        }
+        try{
+         const result=await town.valleyCommand({kind:'valley-press'},present);
+         if(result.ok&&!result.replayed&&ownsFirstPressing(result.snapshot.quest.awarded))music.cue('craft');
+         return {ok:result.ok,message:result.message};
+        }catch(error){
+         if(town.snapshot?.playerId===owner&&town.retryAvailable)showPendingRequest();
+         return {ok:false,message:(error as Error).message};
+        }
+       },
+      });
+      refreshValleyCourt=showValleyCourt(body,{
+       read:()=>({state:town.snapshot?.valleyCourt,timber:town.snapshot?.workshop.inventory.timber??0,
+        supplies:town.snapshot?.workshop.inventory.supplies??0}),
+       now:town.serverNow,
+       lend:async present=>{
+        if(!present()||town.snapshot?.playerId!==owner||session.room!=='hidden-valley'||session.nearby()?.id!==stop.id)
+         return 'Walk to the Cider court first.';
+        if(town.retryAvailable){
+         showPendingRequest();
+         return 'Confirm the previous request before contributing.';
+        }
+        try{
+         const result=await town.valleyCommand({kind:'valley-court'},present);
+         if(result.ok&&!result.replayed)music.cue('craft');
+         return result.message;
+        }catch(error){
+         if(town.snapshot?.playerId===owner&&town.retryAvailable)showPendingRequest();
+         return (error as Error).message;
+        }
+       },
+      });
+      refreshCiderBatch=showCiderBatch(body,{
+       read:()=>{
+        const snapshot=town.snapshot,canopy=snapshot?.valleyCourt;
+        return {open:!!canopy&&valleyCourtPhase(canopy,town.serverNow())==='open',
+         batch:snapshot?.ciderBatch??null,pantry:snapshot?.orchard??null,pending:town.retryAvailable};
+       },
+       now:town.serverNow,
+       openBag:()=>workshop.showInventory(false,'orchard-snack'),
+       send:async(command,present)=>{
+        if(!present()||!owner||town.snapshot?.playerId!==owner||session.room!=='hidden-valley'||session.nearby()?.id!==stop.id)
+         return 'Walk to the Cider court first.';
+        if(town.retryAvailable){
+         showPendingRequest();
+         return 'Confirm the previous request before using the press.';
+        }
+        try{
+         const result=await town.valleyCommand(command,present);
+         if(result.ok&&!result.replayed)music.cue('craft');
+         return result.message;
+        }catch(error){
+         if(town.snapshot?.playerId===owner&&town.retryAvailable)showPendingRequest();
+         return (error as Error).message;
+        }
+       },
+      });
+      return;
+    }
+    if(canPullValleyPrint(stop)){
+      const saved=takeValleyPrint(morningStorage,session.nearby()?.id===VALLEY_PRINT_STOP_ID);
+      if(saved){refreshValleyPrint();music.cue('craft');}
+      feedback.textContent=saved?'Cider press print added to your Journal. The apples unanimously abstained.':'Your print could not be saved. Try the press again here.';
+    }else feedback.textContent=stop.text;
+    return;
+  }
+  if(session.room==='mossbank'&&stop.id.startsWith('mossbank-')&&!stop.transition){
+    mossbank.show(stop.id as SurveyPlace);
+    return;
+  }
+  if(town&&stop.id===SEWING_TABLE.id){
+    showTailoring(sewingHost,town);
+    return;
+  }
+  if(isLowerRoom(session.room)){
+  if(stop.id===LOWER_RECOVERY_STOP){void depths.recoverPack();return;}
+  if(stop.id===LANDING_BENCH.id){void depths.rest();return;}
+  if(stop.id===COLLECTOR_BELL.id){void depths.ringCollector();return;}
+  if(stop.id===COLLECTOR_SALVAGE_TRAY.id){
+   const view=town?.depthsView;
+   const ordinary=view?.progress.rematchSalvage?.ready||view?.collectorChallenge?.salvagePending;
+   const dialAction=collectorDialAction(view);
+   if(ordinary&&dialAction)openSalvageChoices(dialAction);
+   else if(dialAction)void depths.collectDial();
+   else if(ordinary)void depths.collectSalvage();
+   else feedback.textContent=salvageTrayText();
+   return;
+  }
+  const claim=lowerClaimByStop.get(stop.id);
+  if(claim){
+   if(town?.depthsView?.progress[LOWER_LOOT[claim].field])feedback.textContent='You already collected this chest.';
+   else void depths.openChest(claim);
+   return;
+  }
+ }
+ if(pumpworks&&session.room==='pumpworks'&&stop.id==='pumpworks-bell'){
+    const field=pumpworks.current();
+    feedback.textContent=field?.pike==='equipped'?'Stand between the two floor marks, then Thrust at the bell.':
+     field?.repeater==='equipped'?'Shoot at the bell, then try reloading while you walk.':
+     field?.bow==='equipped'?'Hold still and Shoot at the bell.':field?.staff==='equipped'||field?.stormglass==='equipped'?'Try Pulse on the bell.':
+     field?.rod==='equipped'||field?.blade==='equipped'||field?.maul==='equipped'?'Try Strike on the bell.':'Equip a weapon to ring the bell.';
+    return;
+  }
+  if(pumpworks&&session.room==='pumpworks'&&stop.id==='pumpworks-hopper'){
+    feedback.textContent='Dodge the marked lunge. Space or Strike attacks in reach. Shift or Brace reduces the hit.';
+    return;
+  }
+  if(pumpworks&&session.room==='pumpworks'&&fieldStations[stop.id]){
+    pumpworks.show(fieldStations[stop.id]);return;
+  }
+  if(pumpworks?.current()?.recovering&&stop.id==='lodging-exit'){
+    goNamedDestination('lodging','lodging-note');return;
+  }
+  const pond=pondWatchId(stop.id);
+  if(pond||stop.id==='commons-pond'){
+    feedback.textContent='At '+stop.name+'.';
+    stopWalkButton.hidden=true;
+    openPanel(stop.name);
+    mountPondWatch(body,{
+     read:town?readSharedPondWatch:readLocalPondWatch,
+     save:town?async(observation,choice,active)=>(await town.savePondWatch({observation,choice},active)).message:savePondObservation,
+     walk:id=>goNamedDestination('square',id),
+     previewPrint:previewPondPrint,chimeRoute:pondChimeRoute,
+     needsRetry:town?()=>town.pondRetryAvailable:undefined,
+     retry:town?async active=>(await town.savePondWatch(null,active)).message:undefined,
+    },pond);
+    return;
+  }
+  if(stop.id===WORKSHOP_PRINT_STOP.id){
+    if(townMode||!workshopPrint||session.room!=='workshop')return;
+    const print=WORKSHOP_PRINTS[workshopPrint];
+    openPanel(print.name);
+    const inspection=document.createElement('div');
+    inspection.className='workshop-print-inspection';
+    const artwork=document.createElement('img');
+    artwork.src=print.art;
+    artwork.alt='';
+    artwork.width=108;
+    artwork.height=90;
+    inspection.append(artwork,paragraph(print.story));
+    body.append(inspection);
+    return;
+  }
   if(stop.id===SUNROOM_NOTEBOOK.id||stop.id===WORKSHOP_LODGE_BOARD.id){readHomePlanNote(stop);return;}
-  if(stop.id==='home-keepsake'){readHomeKeepsake();return;}
+  if(stop.id===HOME_GUESTBOOK_STOP.id){
+    if(homePlotId&&town?.snapshot?.position.homePlotId===homePlotId&&session.room.startsWith('home')){
+      townUI?.showGuestbook(homePlotId);
+    }
+    return;
+  }
+  if(stop.id===WINDOWSILL_STOP.id&&town&&homePlotId){
+    const plotId=homePlotId;
+    openPanel(WINDOWSILL_STOP.name);
+    cleanupWindowsill=showHomeWindowsill(body,town,plotId,()=>plotId===homePlotId&&session.nearby()?.id===stop.id);
+    return;
+  }
+  if(stop.id===HOME_DISPLAY_STOP_IDS.entry||stop.id===HOME_DISPLAY_STOP_IDS.workroom){
+    readHomeKeepsake(stop.id===HOME_DISPLAY_STOP_IDS.workroom?'workroom':'entry');return;
+  }
   if(orchardAvailable()){
    if(stop.id===orchardTable.id){orchardUI.showTable();return;}
    const branch=orchardBranchFromStop(stop.id);
@@ -654,7 +2485,28 @@ function activate(stop: Stop) {
   stop=resolvedStop(stop);
   if(stop.id==='residential-gate'){if(town)void enterNeighborhood(pendingDistrictId??(town.snapshot?.plot?addressForPlot(town.snapshot.plot.id).block:'1'),pendingHomePlotId);else openSharedTownChoice('Homes & neighbors');return;}
   if(session.room==='neighborhood'&&town&&stop.id==='neighborhood-directory'){if(pendingDistrictId){const id=pendingDistrictId,home=pendingHomePlotId;pendingDistrictId=undefined;pendingHomePlotId=undefined;void enterNeighborhood(id,home);}else townUI!.showNeighborhoods();return;}
-  if(session.room==='neighborhood'&&districtId&&town&&stop.id.startsWith(HOME_SITE_PREFIX)){const id=plotAtAddress(districtId,Number(stop.id.slice(HOME_SITE_PREFIX.length)));pendingHomePlotId=undefined;if(town.snapshot?.plots.some(p=>p.id===id))void enterHome(id);else{openPanel(stop.name);body.append(paragraph('Future home site. Homes are assigned a permanent address when earned at the Housing Registry.'));const b=document.createElement('button');b.type='button';b.className='destination';b.textContent='Walk to Housing Registry';b.onclick=()=>goNamedDestination('square','plot');body.append(b);}return;}
+  if(session.room==='neighborhood'&&districtId&&town&&stop.id.startsWith(HOME_SITE_PREFIX)){
+   const id=plotAtAddress(districtId,Number(stop.id.slice(HOME_SITE_PREFIX.length)));
+   const snapshot=town.snapshot;
+   pendingHomePlotId=undefined;
+   if(snapshot?.plots.some(plot=>plot.id===id)){void enterHome(id);return;}
+   const site=snapshot?.housingSites?.find(site=>site.plotId===id);
+   openPanel(stop.name);
+   if(site){
+    body.append(paragraph(constructionPhaseLabel(site.phase)+' · '+site.ownerName));
+    body.append(paragraph(site.phase==='ready'
+     ?'The owner can finish at the Housing Registry. Visits open after they collect the keys.'
+     :'Work is underway. Visits open after the owner collects the keys.'));
+    if(site.ownerId!==snapshot?.playerId)return;
+   }else body.append(paragraph('Future home site. Homes are assigned a permanent address when earned at the Housing Registry.'));
+   const registry=document.createElement('button');
+   registry.type='button';
+   registry.className='destination';
+   registry.textContent='Walk to Housing Registry';
+   registry.onclick=()=>goNamedDestination('square','plot');
+   body.append(registry);
+   return;
+  }
   feedback.textContent='At '+stop.name+'.';
   if(stop.id==='carpentry-desk'){carpentryUI!.showDesk();commissionUI?.addNpcLink('carpentry-desk');return;}
   if(stop.id==='finishing-rack'){carpentryUI!.showRack();return;}
@@ -671,8 +2523,7 @@ function activate(stop: Stop) {
   const dialogue=dialogueFor(stop.id,{room:session.room==='square'?'square':'workshop',questStage:objective.id as DialogueContext['questStage'],job:job?.recipe??'none',jobReady:!!job&&job.readyAt<=(remoteWorkshop?.now()??Date.now()),bridgeRestored:scene.bridgeRestored,bridgePhase:scene.bridgePhase,trailStamps:town?.snapshot?.trail?.stamps.length??0,pennantOwned:town?.snapshot?.trail?.pennantOwned??false,maintenanceSatisfied:!!(town?.snapshot?.lesson?.redeemed||town?.snapshot?.lesson?.legacySatisfied),...(town?.snapshot?{guidance:sharedObjective(town.snapshot,town.serverNow())}:{}),shared:townMode,phase:scene.climateState()?.phase??'day'});
   if(dialogue){
     openPanel(dialogue.title);for(const line of dialogue.lines)body.append(paragraph(line));
-    if(['courier','clerk','caretaker'].includes(stop.id))commissionUI?.addNpcLink(stop.id as RecipientId|'courier');
-    if(stop.id==='clerk'&&!townMode&&objective.id==='gather'){
+    if(stop.id==='clerk'&&objective.id==='gather'){
       const depots=document.createElement('button');
       depots.type='button';
       depots.className='destination primary';
@@ -680,6 +2531,7 @@ function activate(stop: Stop) {
       depots.onclick=showMaterialDepots;
       body.append(depots);
     }
+    if(['courier','clerk','caretaker'].includes(stop.id))commissionUI?.addNpcLink(stop.id as RecipientId|'courier');
     if(dialogue.action){const action=dialogue.action,button=document.createElement('button');button.type='button';button.className='destination';button.dataset.npcAction=action.destination;button.textContent=action.label;button.addEventListener('click',()=>{if(action.destination==='journal'){workshop.showJournal();return;}const target=worlds[session.room].stops.find(s=>s.id===action.destination||(action.destination==='workshop'&&s.id==='bench'));if(target)walkToPlace(target);});body.append(button);}
     if(stop.id==='caretaker'&&orchardAvailable()){
       const pantry=orchardUI.state;
@@ -709,14 +2561,52 @@ function activate(stop: Stop) {
     else openSharedTownChoice('Bridge committee', 'Help repair the bridge and explore Inkwood in shared practice. Your workshop in this browser has its own save.');
     return;
   }
+  if(stop.id===INKWOOD_GLASSHOUSE.id&&!stop.transition){
+    if(town?.snapshot?.glasshouse&&glasshouseUI)glasshouseUI.show();
+    else{openPanel(stop.name);body.append(paragraph(stop.text));}
+    return;
+  }
+  if(stop.id==='glasshouse-keeper'&&town){
+    openPanel(stop.name);
+    showNurseryKeeper(body,town,()=>session.room==='glasshouse'&&session.nearby()?.id===stop.id,
+      ()=>goNamedDestination('glasshouse',INKMINT_STATIONS.tray));
+    return;
+  }
+  if(town?.snapshot?.inkmint&&session.room==='glasshouse'&&(stop.id===INKMINT_STATIONS.tray||stop.id===INKMINT_STATIONS.pottery)){
+    const station=stop.id===INKMINT_STATIONS.tray?'tray':'pottery';
+    const next=station==='tray'?INKMINT_STATIONS.pottery:INKMINT_STATIONS.tray;
+    openPanel(stop.name);
+    cleanupInkmint=showInkmint(body,town,station,()=>session.room==='glasshouse'&&session.nearby()?.id===stop.id,
+      ()=>goNamedDestination('glasshouse',next),inkmintForJournal()?.home);
+    return;
+  }
+  if(session.room==='glasshouse'&&!stop.transition){
+    openPanel(stop.name);body.append(paragraph(stop.text));return;
+  }
   if(town&&session.room==='trail'&&(TRAIL_LANDMARK_IDS as readonly string[]).includes(stop.id)){townUI!.showTrail(stop.id);return;}
   if(!town&&(stop.id==='plot'||stop.id==='home-front')){openSharedTownChoice(stop.id==='plot'?'Housing Registry':'Home visits',stop.id==='plot'?stop.text:'Earned homes and their front doors are in shared practice. Your browser-only workshop stays saved separately.');return;}
   if(town&&stop.id==='plot'){townUI!.showPlots();return;}
   if(town&&stop.id==='home-front'){const target=pendingHomePlotId??town.snapshot?.plot?.id;pendingHomePlotId=undefined;if(target)void enterHome(target);else townUI!.showPlots();return;}
   if(['scrap','timber','supplies'].includes(stop.id)){workshop.showResource(stop.id as 'scrap'|'timber'|'supplies');return;}
   if(stop.id==='bench'){workshop.showBench();return;}
-  if(stop.id.startsWith('commons-')){openPanel(stop.name);body.append(paragraph(stop.text));const back=document.createElement('button');back.type='button';back.textContent='Walk to the old square';back.onclick=()=>goNamedDestination('square','workshop');body.append(back);return;}
+  if(stop.id.startsWith('commons-')){
+    openPanel(stop.name);
+    const walkBack=()=>goNamedDestination('square','workshop');
+    if(stop.id==='commons-riverwalk'){
+     cleanupRiverSurvey=showRiverSurvey(body,action=>{
+      if(!town){if(action.kind==='cast')save();refreshRiverCast();}
+      else wakeRender();
+     },walkBack,riverPort,music.cue);
+     return;
+    }
+    body.append(paragraph(stop.text));
+    const back=document.createElement('button');back.type='button';
+    back.textContent='Walk to the old square';back.onclick=walkBack;body.append(back);
+    return;
+  }
   if (stop.id==='lodging-note') {
+    const field=pumpworks?.current();
+    if(!resting()&&field&&field.health<trainingHealth(field.training)){pumpworks?.show('bed');return;}
     openPanel(stop.name);
     const note=document.createElement('div');
     note.className='lodging-note';
@@ -742,7 +2632,8 @@ function activate(stop: Stop) {
   if (stop.transition) {
     if(stop.id==='lodging-exit'&&morning.record?.phase==='awake'){void changeMorning('leave');return;}
     if(town){void enterRemotePortal(stop);return;}
-    session.enter(stop.transition, stop.arrival); music.setLocation(stop.transition,stop.arrival); confirmedDoor(); save(); focusWorld(); feedback.textContent = stop.id==='lodging-exit'?'Follow the path east to Marlow.':stop.transition==='lodging'?'One room, two adequate blankets. Look for the note by the bed.':stop.transition==='garden'?'Your allotment. Inspect the beds or visit the attendant.':stop.transition === 'workshop' ? 'Your workshop. Tap the bench to make your first planter.' : (scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
+    if(stop.id===MOSSBANK_VALLEY_ROAD.id&&!mossbankSurvey?.finished)return;
+    session.enter(stop.transition, stop.arrival); music.setLocation(stop.transition,stop.arrival); confirmedDoor(); save(); focusWorld(); feedback.textContent = stop.id===MOSSBANK_VALLEY_ROAD.id?'Hidden Valley. Follow the road up to the orchard or down to the cider court.':stop.id==='valley-mossbank-road'?'Back above the Mossbank sawmill.':stop.id==='pumpworks-door'?'Gear up at the locker. The hopper guards the far bank.':stop.id==='mossbank-road'?'Mossbank outskirts. See Wren at the sawmill.':stop.id==='mossbank-return'?'Back by the Ledgerwick orchard.':stop.id==='pumpworks-exit'?'Back in Willow meadow.':stop.id==='lodging-exit'?'Follow the path east to Marlow.':stop.transition==='lodging'?'One room, two adequate blankets. Look for the note by the bed.':stop.transition==='garden'?'Your allotment. Inspect the beds or visit the attendant.':stop.transition === 'workshop' ? workshopArrivalNote() : (scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
   } else {
     openPanel(stop.name); body.append(paragraph(stop.text));
     const note = paragraph(townMode?'Shared practice keeps your town projects and home progress.':'This workshop is saved in this browser. Shared bridge donations and plot ownership use the separate shared-practice town.'); note.className = 'disclosure'; body.append(note);
@@ -751,6 +2642,7 @@ function activate(stop: Stop) {
 function interact() {
   if (!scene.roomReady) return;
   if (resting()&&!panel.open){void changeMorning('wake');return;}
+  if (sharedBedResting()&&!panel.open){pumpworks.show('bed');return;}
   if (session.locked) return;
   const stop = session.nearby();
   if (stop){namedWalk=null;placeWalk=null;session.stop();activate(stop);}
@@ -758,17 +2650,23 @@ function interact() {
 wakeButton.addEventListener('click', interact);
 interactButton.addEventListener('click', interact);
 document.addEventListener('keydown', e => {
-  if (e.repeat || (session.locked&&!resting()) || !(e.key === 'e' || e.key === 'E' || e.key === 'Enter')) return;
+  if (e.repeat || (session.locked&&!resting()&&!sharedBedResting()) || !(e.key === 'e' || e.key === 'E' || e.key === 'Enter')) return;
   if (e.target instanceof HTMLElement && e.target.closest('button,input,dialog,[data-ui-scroll]')) return;
   e.preventDefault(); interact();
 });
 scene.onFrame = () => {
-  frameLimit(!ready||panel.open||performance.now()<wakeRenderUntil||scene.needsFullRate()?0:10);
-  if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();}}
+  const now=performance.now();
+  pumpworks?.tick(now);
+  briarControls.paint();
+  paintHomeOpening();
+  if(town)paintJournalReady();
+  frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!town?.activeBriar?.field.health&&town.activeBriar.field.foe.phase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
+  if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();paintHousingJournal();}}
   if(town&&!document.hidden)void flushMovement().catch(()=>{});
   else if(!town)music.setLocation(session.room,session.position);
   if (!ready) {
     ready = true; document.querySelector('#boot')?.remove();
+    if(!town&&feedback.textContent===FIRST_DEPOT_HINT)feedback.textContent=openingFieldNote(workshop.state,Date.now());
     const canvas = document.querySelector('canvas')!; canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Walkable neighborhood. Use Places for named destinations.'); canvas.setAttribute('aria-describedby', 'instructions'); focusWorld();
     if(town){needResync=true;session.lock(true);void town.load().then(()=>{
       // A coalesced load may already have delivered its snapshot before this first frame.
@@ -776,8 +2674,16 @@ scene.onFrame = () => {
       if(needResync&&town.snapshot)adoptTownPosition(town.snapshot);town.connect();
     }).catch(()=>townUI!.showLogin(()=>closePanel()));}
   }
+  pumpworks?.paintHealth(session.room==='pumpworks'||(session.room==='lodging'&&!!pumpworks.current()?.recovering),session.room==='pumpworks');
+  if(openRecovery&&scene.roomReady&&!panel.open){
+    if(session.room==='lodging'||townMode&&session.room==='pumpworks'){
+     openRecovery=false;
+     if(session.room==='lodging'&&townMode)feedback.textContent='Back at the workshop. Get up when you’re ready.';
+     pumpworks.show(session.room==='lodging'?'bed':'bench');
+    }
+  }
   const arrival = session.takeArrival();
-  if(arrival){if(namedWalk?.room===session.room&&namedWalk.stopId===arrival.id)namedWalk=null;activate(arrival);}
+  if(arrival)finishNamedArrival(arrival);
   followNamedWalk();paintPlaceArrival();
   const hideStopWalk = !canStopAssistedWalk();
   if (stopWalkButton.hidden !== hideStopWalk) {
@@ -785,33 +2691,78 @@ scene.onFrame = () => {
     stopWalkButton.hidden = hideStopWalk;
     if (shouldRestoreFocus) focusWorld();
   }
+  const ration=isLowerRoom(session.room)?currentLowerRecovery():undefined;
+  if(session.setLowerRecovery(ration?.room===session.room?ration.stop:null)&&placeWalk?.stopId===LOWER_RECOVERY_STOP){
+   session.stop();placeWalk=null;feedback.textContent='The pickup changed. Check your Journal.';
+  }
   const nearby=session.nearby(),stop=nearby?resolvedStop(nearby):undefined;
   const district=session.room==='square'?townDistrict(session.position):null;
-  const state = (district?.name??'')+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting());
+  const lowerFloor=isLowerRoom(session.room)?(session.room==='pumpworks-depths'?'Lower Pumpworks':'Lower sluice'):null;
+  const lowerArea=isLowerRoom(session.room)?lowerAreaAt(session.room,session.position)?.name:null;
+  depths.paint(lowerFloor!==null,lowerArea??null);
+  const pullValleyPrint=canPullValleyPrint(stop);
+  const claim=stop?lowerClaimByStop.get(stop.id):undefined;
+  const chestClaimed=claim&&!!town?.depthsView?.progress[LOWER_LOOT[claim].field];
+  const recoveringInBed=sharedBedResting();
+  const challenge=town?.depthsView?.collectorChallenge?.status;
+  const bellAction=stop?.id===COLLECTOR_BELL.id?(challenge==='available'||challenge==='won'||challenge==='ended'?'Ring for rematch':'Inspect bell'):undefined;
+  const trayNearby=stop?.id===COLLECTOR_SALVAGE_TRAY.id;
+  const trayView=trayNearby&&town?.depthsView?.room==='pumpworks-sluice'?town.depthsView:null;
+  const trayChecking=trayNearby&&!trayView;
+  const reserved=trayView?.progress.rematchSalvage?.ready||trayView?.collectorChallenge?.salvagePending;
+  const trayWait=trayView&&!reserved?collectorSalvageRemaining(trayView.progress,trayView.serverAt):0;
+  const trayClock=trayWait?salvageWaitLabel(trayWait):null;
+  const dialAction=trayView?collectorDialAction(trayView):undefined;
+  const trayAction=trayNearby?
+   (trayChecking?'Checking salvage tray…':dialAction&&reserved?'Open salvage tray':dialAction??(reserved?'Collect 1 Scrap':trayClock?'Salvage in '+trayClock.short:'Inspect salvage tray')):undefined;
+  const trayActionLabel=trayClock&&!dialAction?'Inspect salvage tray. Next salvage in about '+trayClock.spoken:trayAction;
+  const briarPress=stop?.id===BRIAR_PRINT_STOP.id?
+   ownsBriarPrint(town?.snapshot?.quest.awarded)?'Preview woodland print':
+   briarPrintAvailable()?'Pull woodland print':'Inspect woodland print press':undefined;
+  const mosswardReady=stop?.id===MOSSWARD_POST.id&&wonBriarBout(town?.snapshot?.quest.awarded);
+  const state = String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
   if (state !== lastContext) {
     lastContext = state;
-    const roomName=session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room==='trail'?'Inkwood trail':session.room==='garden'?'Your allotment':session.room==='lodging'?'Boarding house':session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
-    const hint=session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room==='trail'?'A path worth the paperwork.':session.room==='garden'?'Ready plants wait safely.':session.room==='lodging'?'Your rented room. Nothing due today.':session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.';
-    if(district&&district.name!=='Town square'&&(feedback.textContent?.startsWith('Tap the three material depots')||feedback.textContent===lastDistrictHint)){feedback.textContent=district.hint;lastDistrictHint=district.hint;}
+    const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
+    const cafeApproach=stop?.id==='cafe'&&session.room==='square';
+    const roomName=atMarket?MARKET_SHELTER.name:cafeApproach?'The café':lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room===BRIAR_HOLLOW?'Briar Hollow':session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
+    const hint=atMarket?'Makers’ board and town fair.':cafeApproach?'Tastings and the parcel shelf.':lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
+    if(district&&district.name!=='Town square'&&(feedback.textContent===FIRST_DEPOT_HINT||feedback.textContent===lastDistrictHint)){feedback.textContent=district.hint;lastDistrictHint=district.hint;}
+    if(location.dataset.room!==session.room)location.dataset.room=session.room;
+    location.toggleAttribute('data-compact-landmark',atMarket||cafeApproach||session.room===BRIAR_HOLLOW||session.room.startsWith('home'));
     if (locationTitle.data !== roomName) locationTitle.data = roomName;
     if (locationHint.textContent !== hint) locationHint.textContent = hint;
     if (practiceLabel) {
       const label = 'Practice town · ' + (town?.snapshot?.name ?? 'choose a resident');
       if (practiceLabel.textContent !== label) practiceLabel.textContent = label;
     }
-    interactLabel.textContent = stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby';
+    const claimLabel=claim?lowerChestAction(claim,!!chestClaimed):undefined;
+    const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
+    const homeAction=stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
+     stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':
+     stop?.id===BRIAR_PRACTICE_POST.id?briarPostAction():
+     stop?.id===MOSSWARD_POST.id?(mosswardReady?'Start Mossward drill':'Inspect Mossward post'):
+     briarPress??homeReadingAction(stop);
+    interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
+    if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';
+    const pickupAction=stop?.id===LOWER_RECOVERY_STOP?'Recover '+recoveryName(ration?.item??'oatcake'):undefined;
+    if(pickupAction)interactLabel.textContent=pickupAction;
+    if(recoveringInBed)interactLabel.textContent='Get up';
+    if(pullValleyPrint)interactLabel.textContent='Pull a cider print';
     if(stop?.id==='lodging-door')interactLabel.textContent='Enter lodging';
     if(stop?.id==='lodging-exit')interactLabel.textContent='Step outside';
+    if(stop?.id==='pumpworks-exit')interactLabel.textContent=pumpworksExitLabel;
     if(stop&&orchardAvailable()&&orchardBranchFromStop(stop.id))interactLabel.textContent='Inspect branch';
     if(stop?.id==='trail-gate'&&!scene.bridgeRestored)interactLabel.textContent='Inspect bridge';
 
-    interactButton.setAttribute('aria-label', stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby');
+    interactButton.setAttribute('aria-label',pickupAction??(recoveringInBed?'Get up at the first-aid bed':trayActionLabel??depthsAction??homeAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby')));
   }
   // A named stop can be visible while its restored shared position is still syncing.
   // Keep Inspect unavailable until the same input guard would accept its click.
-  const disabled = !stop || session.locked || !scene.roomReady;
+  const disabled = !stop || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
   if (interactButton.disabled !== disabled) interactButton.disabled = disabled;
   const climate = scene.climateState();
+  music.setOutdoorDrizzle(!!climate && !climate.interior && climate.weather === 'drizzle');
   if (climate) {
     const hour = String(Math.floor(climate.minute / 60)).padStart(2, '0');
     const minute = String(climate.minute % 60).padStart(2, '0');
@@ -833,6 +2784,12 @@ Object.defineProperty(window, '__pilot', { value: Object.freeze({
   snapshot: () => session.snapshot(),
   town:()=>town?.snapshot?JSON.parse(JSON.stringify(town.snapshot)):null,
   workshop:()=>workshop.snapshot(),
+  pumpworks:()=>pumpworks?.current()??null,
+  pumpworksMotion:()=>pumpworks.encounter(),
+  sharedField:()=>town?.fieldView??null,
+  sharedDepths:()=>town?.depthsView??null,
+  briarPractice:()=>session.room===BRIAR_HOLLOW?town?.activeBriar??null:null,
+  briarAtmosphere:()=>scene.briarAtmosphere(),
   metrics: () => {
     const samples = scene.frameSamples.slice().sort((a, b) => a - b);
     return { climate:scene.climateState(), ready, presentation:{menuBackdropPaused:menuRenderPaused,renderedFrames,idleFrameLimit:game.loop.fpsLimit,frameSamplePolicy:'Visible mixed normal and 10Hz idle intervals; modal gaps excluded'}, frameSamples: samples.length, p95FrameMs: samples[Math.floor(samples.length * .95)] ?? null, renderer: game.renderer?.type, renderOptions:{textureSmoothing:game.config.antialias,contextAntialias:game.renderer?.type===Phaser.WEBGL?(game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl.getContextAttributes()?.antialias:null}, phaser: Phaser.VERSION, visual:scene.visualState() };

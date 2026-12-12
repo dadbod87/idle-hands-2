@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Field fitting · Idle Hands 2</title>
+ <link rel="stylesheet" href="../cape-layer-study/style.css">
+ <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+ <header>
+  <p>Idle Hands 2 · Field fitting</p>
+  <h1>A hand for the job</h1>
+  <p>Try field loadouts. This study saves no changes.</p>
+ </header>
+ <section class="equipped" aria-label="Equipped items">
+  <p>Weapon <strong id="main-hand"></strong></p>
+  <p>Off hand <strong id="off-hand"></strong></p>
+ </section>
+ <div class="kit" aria-label="Field items"></div>
+ <section class="fit" hidden aria-labelledby="fit-title">
+  <h2 id="fit-title" tabindex="-1"></h2>
+  <p id="equip-effect"></p>
+  <button id="confirm" type="button">Equip</button>
+  <button id="cancel" type="button">Cancel</button>
+ </section>
+ <p id="equip-status" role="status"></p>
+</main>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

@@ -17,7 +17,7 @@ export const TOWN_PEOPLE: readonly TownPerson[] = [
 export type DialogueContext = {
   room: 'square' | 'workshop';
   questStage: 'gather' | 'craft' | 'place' | 'bridge' | 'complete';
-  job: 'none' | 'planter' | 'bridge-kit';
+  job: 'none' | import('./live-workshop.ts').RecipeId;
   jobReady: boolean;
   bridgeRestored: boolean;
   guidance?:SharedObjective;

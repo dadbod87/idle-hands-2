@@ -1,7 +1,10 @@
+import {MARKET_SHELTER} from './market-shelter.ts';
+
 /** Additive first-town geography. Existing saved coordinates/doors never move. */
 export const TOWN_SIZE={width:128,height:96} as const;
 export const COMMONS_STOPS=[
- {id:'commons-riverwalk',name:'Riverwalk',point:{x:70,y:17},doorArea:[69,15.5,2,2],text:'The riverwalk is open. Fishing is not implemented yet; the fish have requested a longer consultation period.'},
+ MARKET_SHELTER,
+ {id:'commons-riverwalk',name:'Riverwalk',point:{x:70,y:17},doorArea:[69,15.5,2,2],text:'Borrow a rod and survey the bank. The fish have requested anonymity.'},
  {id:'commons-green',name:'East Commons',point:{x:65,y:30},doorArea:[64,28.5,2,2],text:'A public green between the old square and the orchard. Plenty of room for future town projects. No donations are being collected here yet.'},
  {id:'commons-orchard',name:'Orchard walk',point:{x:104,y:45},doorArea:[103,43.5,2,2],text:'A long walk among the fruit trees. Take the east path through the commons.'},
  {id:'commons-pond',name:'Founders’ pond',point:{x:69,y:68},doorArea:[68,66.5,2,2],text:'A quiet spot on the southern loop. The founders commissioned a pond because a second committee would have cost more.'},
@@ -26,6 +29,8 @@ export function outdoorZoom(width:number,height:number,worldWidth:number,worldHe
 export function townDistrict(p:{x:number;y:number}){
  if(p.x<48&&p.y<48)return{name:'Town square',hint:'Under new mismanagement.'};
  if(p.y<22)return{name:'Riverwalk',hint:'Old square southwest · orchard southeast.'};
+ if(Math.abs(p.x-MARKET_SHELTER.point.x)<5&&Math.abs(p.y-MARKET_SHELTER.point.y)<2.5)
+  return{name:MARKET_SHELTER.name,hint:'Old square west · orchard east.'};
  if(p.y>=55)return{name:p.x<45?'Willow meadow':p.x<83?'Founders’ pond':'South meadow',hint:'Follow the loop north for the old square. Places can guide you.'};
  return{name:p.x<80?'East Commons':'Orchard walk',hint:'Old square west · riverwalk north · meadow south.'};
 }

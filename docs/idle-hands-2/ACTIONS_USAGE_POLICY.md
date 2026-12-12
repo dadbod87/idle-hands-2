@@ -33,6 +33,8 @@ Prior statements below about the private billing refusal and suggested budgets a
 5. Before a hosted run, check recent usage, the applicable billing cycle and the owner's confirmed cap if accessible. If not accessible, record usage as unknown, not zero. For paid/private execution, at90%of included usage or upon quota/payment/budget refusal, hold new billable runs unless usable allowance or a capped paid budget is confirmed. Standard free public runner checks are covered by the explicit public-source authorization above; verify the actual runner/repository before treating a run as free. Do not repeatedly ask when the owner is already resolving the hold.
 6. At closeout, record the candidate SHA, run IDs, job results, retries and their reasons, approximate summed runner-minutes, and whether further hosted runs are held. Preserve actual artifacts and the next source/handoff pointer. Give the next chat enough information to avoid duplicating work.
 
+November 30 local browser option. Use the [disposable native launcher](BUILD_SYSTEM.md#faster-development-during-long-sessions) to execute complete browser shards while the saved game, saved database and Docker stay stopped. It can reveal broad regressions before opening a batched PR and leaves hosted commands and acceptance gates in place.
+
 ## Mandatory release gates remain
 
 Before merging, domain-build-plan, all three disjoint browser shards and browser-playtest must succeed on the exact final candidate, with the repository's complete applicable coverage and artifact/recovery/preview requirements. Local success, a skipped job, an old green commit or a documentation label does not satisfy this gate. The current full main-push regression run remains enabled. Inspect it after merge and stop further release steps on failure.
@@ -45,7 +47,18 @@ As inspected November 13, sequel-ci.yml triggers on PRs targeting main, main pus
 
 Prioritize local-first batching and avoiding duplicate/transient reruns now. Browser-download caching, selective documentation checks and a narrower post-merge job are future optimizations to measure and review. They are NOT implemented or exemptions from today's required gates. Documentation path filters must not strand required checks or bypass code validation; any future change needs an explicit always-reported gate design and validation before adoption. Do not cache mutable test databases, credentials, sessions or signing keys.
 
+The November 23 [PR 109 gate](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583) used 51 aggregate job-minutes. Assigned browser cases occupied 43m 58s. Chromium and Ubuntu setup took 20–36 seconds per shard, and the four builds consumed 12 seconds total. Profile the longest browser files with the local summary before proposing changes. Those timings favor batching and investigating slow journey cases before adding a shared build or browser cache. The exact three groups and database gate still run on the standard hosted runner.
+
+The November 30 local third-group diagnostic took 22.2 minutes, including five failures. The independent local journeys for Mossbank, landmarks and Places search accounted for about 156, 140 and 19 seconds. The earlier first and second groups took 13.3 and 12.8 minutes. Move landmarks and Places search to group 1 and Mossbank to group 2. Keep the ordered shared-town fixture together. The redistribution is intended to give the busiest group room under the existing 20-minute cap. It preserves every test and does not claim a verified hosted timing or lower total runner minutes.
+
+
 The historical audit estimated 1,969 job-minutes across117 latest-attempt runs from November9–13. It is not an invoice or a current balance, and excludes reconciliation of other repositories, prior attempts and billing dates. See [usage audit](handoffs/2026-11-13-actions-usage.md). Emails, local tests and Codex usage are separate from hosted Actions minutes.
+
+## December 4 local shard headroom
+
+The latest inspected hosted run, [45232892583](https://github.com/dadbod87/idle-hands-2/actions/runs/45232892583), spent 13m39s to 16m20s in browser cases per shard, 20–36s installing Chromium, and 3–4s building each browser bundle. Repeated build setup is a small part of hosted time. This checkpoint measured no new hosted minutes.
+
+Two newer exact local runs on `653cd25` and `a1b6eb2` took 21.3 and 21.6 minutes for shard 3. The failing assertions remain recorded. The Pumpworks browser file used 154.8–158.3 seconds across those runs and the town overview file used 41.5–50.6 seconds. Move Pumpworks to group 1 and town overview to group 2. The affected Pumpworks field fixtures have their own residents, and the ordered shared-town family stays in group 2. This aims to reduce timeout risk within the existing 20-minute hosted cap. All cases, full PostgreSQL coverage, three Ubuntu jobs, and the exact-commit checks remain required. Measure the new full group results before claiming headroom. Moving cases between groups does not reduce aggregate runner time on its own.
 
 ## Owner billing reference
 
@@ -68,3 +81,32 @@ After main6cc2f96 group1cancelled twice at the unchanged20minute cap (second att
 ## November18 delayed PR event registration
 
 PR62was created19:49:37UTC, but its automatic workflow registered only19:51:01UTC. An inspected-empty-run manual dispatch raced that delayed event; cancel the duplicate promptly and retain its consumed26public job-minutes/partial evidence. For a newly created PR with no run visible, allow up to three minutes for registration with bounded spaced inspections before considering a manual exact-head full gate. Inspect again immediately before dispatch, record the reason, and check for a late duplicate. Never use an empty commit, repeated dispatch or premature rerun to probe registration. Existing exact-source/full-coverage/cap and paid-resource gates remain unchanged.
+
+## Native database checks with saved services stopped
+
+Use `bash tools/check-server-disposable.sh` for the full local test suite and the disposable PostgreSQL process restart when PostgreSQL 16 tools are available locally. Set `IH2_NATIVE_PG_BIN` to the server binaries, with `IH2_NATIVE_PG_CLIENT_BIN` and `IH2_NATIVE_CREATEDB` when the client tools are installed separately. The script creates a private temporary fixture, rejects an occupied disposable port, uses a fresh password, verifies the guarded database boundary and shuts down its own process. It records the source commit and whether tracked files were clean. The native browser runner separately covers all three groups. The complete hosted database job, its container recovery proof and exact final PR and main gates remain required. Browser specs that write SQL must use the verified disposable browser target. They require explicit fixture configuration, even when run individually. Never fall back to a saved preview database.
+
+
+## Focus one connected browser check locally
+
+With the normal native browser environment configured, use `bash tools/check-browser-disposable.sh focus tests/lower-pumpworks.spec.ts 'Dungeon first aid'` to verify one behavior. The final argument is a literal title fragment. Omit it for the selected file. The command builds from the current checkout, starts its own verified disposable fixture, and saves a focus report next to the source commit record. The report belongs to focused iteration. Run the complete three-group suite at the integrated boundary and preserve the required current PR and main checks.
+
+For completed local browser evidence, run `node tools/summarize-browser-evidence.mjs <run-directory>`. It reads the file assignments from the exact recorded Git commit and checks them against all three reports. A later branch’s changed shard map cannot invalidate the older run or turn it into proof for another commit. The command uses local Git objects. It records incomplete reports or an unclean source without starting GitHub Actions.
+
+The old `npm run test:server` shortcut and the restart proof also require explicit disposable fixture targets. The restart proof uses the verified native cluster or an explicit disposable container from the hosted job. Neither command falls back to the saved preview port or container.
+
+## December 4 — Independent walks and test headroom
+
+The December 4 complete local browser run used 40.0 of 45 seconds for a chained group of optional walks. After adding one route, the next run hit the same limit while the resident was in the orchard. Separate cases now run the same walks and preserve every arrival and save assertion. Keep the per-route waits, standard runners, full database checks and all three exact-commit browser groups. A combined file or test approaching its time limit can justify checking its actual phases before a new branch or workflow run. Required elapsed-time proofs, such as the first resident's real sixty-second maintenance job, still need an ordinary clock. [Measured December 4 examples](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/REPORT.md#interrupted-return-and-timed-cases)
+
+## December 11 · keeping 383 cases inside the job limit
+
+The [December 4 complete local measurements](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/REPORT.md) reached 20.4, 19.0 and 21.0 minutes at 374 cases. The current neighborhood collects 383. GitHub's 20 minutes include installation, build and evidence upload. This is a scheduling risk inferred from local measurements, not a claim that a hosted run timed out.
+
+Keep the three canonical groups and the single-worker local suite. For hosted validation each group has a primary and companion job, both required by browser-playtest. Each job uses its own temporary PostgreSQL service. Split whole spec files by measured weight, keeping the four ordered town files together in group 2 primary. Use the same standard Ubuntu, browser, Node, timeout, assertion and database settings. This adds three setup phases and can increase aggregate runner minutes. Local Playwright collection verified exact identity equality with the unsplit groups (87+50, 79+39, 85+43). Recheck the distribution after adding files.
+
+Each job independently collects its full group and checks every assigned case for exactly one pass, then retains the collection and result with the existing evidence. Review **all six** results plus domain-build-plan and browser-playtest on both PR and main. Inspect the same raw evidence for any retry. Full native group runs still use the three original assignments unchanged.
+
+## December 11 · sizing from the first hosted run
+
+[48926880843](https://github.com/dadbod87/idle-hands-2/actions/runs/48926880843) finished group 3 primary in 17m24s for 10m11s of local case time. Group 1 primary was only at case 53 of 88 after 12 minutes. Reserve up to 26 minutes for each browser job including setup and artifact upload. This changes the outer ceiling only. Keep one worker and zero retries. Collect every failure in the assigned files, including after the first failed case, to diagnose the next batch in one run. This may use more free public runner time on failure. Any failing case still fails the entire gate. Keep the default fast stop in other CI modes.

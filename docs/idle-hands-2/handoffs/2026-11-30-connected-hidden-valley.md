@@ -1,0 +1,7 @@
+# The shared road to Hidden Valley
+
+The connected candidate on `feat/connected-hidden-valley` gives the existing terraces, hillside houses, orchard and cider court a real shared route. Complete Wren’s Mossbank route card. From the card, choose **Follow the road to Hidden Valley**, or walk up to the marked ridge road. The return reaches the Mossbank trailhead above the sawmill. Players in the same valley can see and wave to each other.
+
+The server checks the authored departure, line of sight, fixed arrival and the owner’s saved Mossbank survey before accepting the ridge road. It saves the doorway checkpoint before confirming entry and return. Movement through the valley uses its authored collision geometry. The road grants no stock or workshop progress. Visitors can meet Mabel at the grafting house. Her private, timed orchard order remains the next slice.
+
+Native PostgreSQL fixtures exercised the existing Mossbank route and survey plus both Hidden Valley checkpoints, an unfinished resident and same-room presence. A restarted service reopened at the confirmed arrival. Desktop and touch checks used fictional residents who had completed the survey in a disposable database. They covered reload and the real return with a 2560 × 1440 desktop and 320 × 640 touch viewport. The phone check used Places to visit the grafting house. Physical phone acceptance and the exact full release gates remain open.

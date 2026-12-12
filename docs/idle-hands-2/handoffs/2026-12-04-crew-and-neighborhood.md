@@ -1,0 +1,11 @@
+# Crew and neighborhood review
+
+The [Market and Annex checkpoint](2026-12-04-market-and-annex.md) feeds this candidate. Keep the protected previews and saved databases stopped. Use disposable fixtures and the standard three browser shards.
+
+- Finish Wren’s survey in Mossbank. The alder rack offers one offcut now and its second after a day. Two offcuts and one Supply fund a 45-minute bird-box order. Both pieces of wood and the completed box use the usual movable Bag stacks. The Journal points out a dry offcut or a finished box. An owned box can be previewed and mounted from your own home or the Housing Registry. Neighbors see the box and a small daytime sparrow when it is mounted.
+- An open guestbook can separately invite paper ducks. An invited guest walks up to the book and leaves the duck with one press. It stays in the visited home for 30 minutes and one can be accepted per 12 hours. The homeowner can remove it or close the invitation. It has no cost or gameplay penalty.
+- Two residents with a Riverwalk survey finding can take a paired reading. Either raises a flag at one gauge. A different resident at the other gauge has a minute to read, while the first remains in place. Each stamps their own crew card. A resident who already earned the card can help a new reader. The team activity neither grants stock nor changes either resident’s skill or combat progress.
+
+Focused connected browser runs used synthetic residents and native PostgreSQL. The two waits at the alder rack and the paper duck departure were advanced with a fixture clock. The native suite on `b08e3857` passed 769 cases. Terra checked the reed gauges, paper duck, bird box and mobile decisions. The final candidate keeps the raised flag and duck away from the resident and the room labels. Full exact-candidate browser acceptance remains open.
+
+See [December 4 evidence](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/REPORT.md) for independent source checkpoints. Preserve the outstanding hosted PR order and leave billing alone. After acceptance, compare combat spell choices with a 320px and short-landscape controller and preserve the same number of combat controls.

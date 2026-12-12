@@ -8,7 +8,8 @@ IH2-054 design package, 2026-11-10. **Design candidates, not implemented feature
 
 - [Owner direction and decision boundaries](OWNER_DIRECTIONS.md)
 - [World and systems design](WORLD_AND_SYSTEMS_DESIGN.md): opening, homes, construction, exploration, combat/recovery and social contracts
-- [World concept map](WORLD_CONCEPT.svg) and [region data](REGION_PLAN.json): candidate connections and distinct services; not a playable map or travel-time measurement
+- [World atlas](WORLD_CONCEPT.svg) and [regional design](WORLD_AND_SYSTEMS_DESIGN.md#world-structure-one-route-before-five-cities) show the candidate connections and Hidden Valley. The [dated region data](REGION_PLAN.json) pairs with the original design catalog for the historical study checks.
+- [Bellwether Quay’s first outing](BELLWETHER_QUAY_FIRST_OUTING.md) proposes one safe coastal loop, separately earned chart and shared ferry opening after the current neighborhood.
 - [Item/art production plan](ASSET_PRODUCTION_PLAN.md) and [candidate content catalog](CONTENT_CATALOG.json): current gaps, production batches and required representations
 - [Phone storyboards](PHONE_STORYBOARDS.svg): proposed interaction, not gameplay screenshots
 - [Pacing experiment](PACING_EXPERIMENT.md): assumptions, spending, cohorts, construction and recovery tradeoffs
@@ -20,7 +21,7 @@ The map and storyboards explain the direction; they are not a substitute for art
 
 Return to a bed or workshop, see what finished, choose one useful personal goal, help a neighbor, and decide whether to explore. Gather, cook or craft; improve a home or contribute to a public project; queue something worth returning for. A short visit must leave a clear result. A longer visit offers more exploration and choices, without infinite click income or multiplying every production bonus.
 
-Town creation and home ownership remain useful without mandatory combat. Wilderness and dungeons add optional risk, materials, stories and decoration. Chat, gifts, buffs and reversible jokes connect the same people across these activities. Permanent creative work stays outside corpse loot and weekly score rollover.
+Town creation and home ownership remain useful without mandatory combat. Wilderness and dungeons add optional risk, materials, stories and decoration. Chat, gifts, buffs and reversible jokes connect the same people across these activities. Permanent creative work stays outside corpse loot and weekly score rollover. The [Lower Pumpworks dungeon plan](WORLD_AND_SYSTEMS_DESIGN.md#lower-pumpworks-dungeon) maps the first deeper outing, including side routes, chests and an optional boss.
 
 ## What the next implementation actually includes
 
@@ -122,3 +123,13 @@ November11 owner refinement: [ACTIVITY_DEPTH](../ACTIVITY_DEPTH.md) audits long-
 [118guidance plan](../../evidence/IH2-118/PLAN.md) addresses two reproduced usability faults. [119playable outing brief](../../evidence/IH2-119/PLAN.md) selects the next bounded content prototype. The immutable [active-play audit](https://github.com/dadbod87/idle-hands-2/blob/a4f5ed8f9368139812adaab4c0b0357101c279c3/docs/idle-hands-2/design/ACTIVE_PLAY_REVIEW.md) and [outing integration contract](https://github.com/dadbod87/idle-hands-2/blob/9cc9c52a94eb0928bcc148b146da6899039540c3/docs/idle-hands-2/design/OUTING_INTEGRATION_CONTRACT.md) remain design evidence, not implemented reward/skill/cooperation systems. Source acceptance of homes is recorded in117; actual119work starts only after118acceptance.
 
 [Original place-music audition study](../../evidence/IH2-129/REPORT.md), IH2-129: three independent original scores/six accents and a file-openable quiet-by-default listening page. Candidate source acceptance is tracked in129evidence; no UO assets or game audio integration is implied.
+
+[Earned adventurer attributes](ADVENTURER_ATTRIBUTES.md) tracks the proposed Strength, Dexterity and Intelligence system and the order for testing it.
+
+[Field armor condition](FIELD_ARMOR_CONDITION.md) tracks wear, declining repair ceilings, and replacements as a proposed crafting loop.
+
+[Gear, wardrobe and home depth from the Second Age era](SECOND_AGE_ITEM_DEPTH.md) records the original item families, phased catalog targets, wardrobe compatibility, confirmed acquisition routes, and the first real layering trial. The [first-arc item roster](FIRST_ARC_ITEM_ROUTES.md) marks which acquisition routes are playable, which are in review, and which are design studies.
+
+## December 11 · builds and rewards
+
+[How a find changes the next trip](BUILD_AND_LOOT.md) ties the current locker choices to equipment comparisons, skill practice and proposed reversible fittings. The proposed fittings and apron pockets remain design experiments.

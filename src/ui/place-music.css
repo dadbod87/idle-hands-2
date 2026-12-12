@@ -11,13 +11,15 @@
 
 .world-wrap:has(#place-sound) .location-tag { max-width: calc(100% - 110px); }
 
-.shell > header > #place-sound {
+.shell > header .header-actions > #place-sound {
   flex: none;
   min-width: 44px;
-  width: auto;
-  height: auto;
-  padding: 2px 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
 }
+
+.header-actions > #place-sound .sound-label { display: none; }
 
 .sound-icon,
 .dialog-head .sound-icon {
@@ -41,6 +43,17 @@
 #panel-body .place-music-controls p { margin: 0; }
 .place-music-controls label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
 .place-music-controls input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--sage); }
+
+.place-music-controls .rain-setting {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.place-music-controls .rain-setting input { width: 24px; min-height: 24px; flex: none; }
+.place-music-controls .rain-setting small { display: block; }
 
 .sound-label {
   font: 700 0.6875rem/1 Georgia, serif;

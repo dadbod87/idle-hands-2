@@ -1,4 +1,9 @@
-import {SCORE_FRAMES} from '../src/audio/score.ts';
+import {SCORE_FRAMES,SCORE_NAMES,scoreForRoom} from '../src/audio/score.ts';
+import {MOSSBANK_FRONT} from '../src/game/mossbank-room.ts';
+import {MOSSBANK_VALLEY_FRONT} from '../src/game/hidden-valley-room.ts';
+import {MOSSBANK_KEY} from '../src/game/mossbank.ts';
+import {PUMPWORKS_FRONT} from '../src/game/pumpworks-room.ts';
+import {LODGING_FRONT} from '../src/game/lodging.ts';
 import {createWorkshop} from '../src/game/live-workshop.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -9,7 +14,7 @@ mkdirSync(output, { recursive: true });
 
 async function instrument(page: Page) {
   await page.addInitScript(({ orchard:orchardFrames, lodging:lodgingFrames }) => {
-    const evidence = { contexts: 0, workers: 0, terminated: 0, starts: 0, stops: 0, frames: 0, effects: [] as number[], scoreHash: "", orchardHash: "", lodgingHash: "" };
+    const evidence = { contexts: 0, workers: 0, terminated: 0, starts: 0, stops: 0, frames: 0, effects: [] as number[], rainStarts: 0, rainStops: 0, scoreHash: "", orchardHash: "", lodgingHash: "" };
     Object.assign(window, { __musicEvidence: evidence });
     const NativeContext = window.AudioContext;
     window.AudioContext = class extends NativeContext {
@@ -28,6 +33,7 @@ async function instrument(page: Page) {
       evidence.starts++;
       evidence.frames = this.buffer?.length ?? 0;
       if (!this.loop) evidence.effects.push(evidence.frames);
+      if (this.loop && this.buffer?.sampleRate === 12_000) evidence.rainStarts++;
       if (this.buffer && evidence.frames === 745630) {
         const samples = this.buffer.getChannelData(0).slice(0, 569230);
         void crypto.subtle.digest('SHA-256', samples.buffer).then(hash => {
@@ -51,6 +57,7 @@ async function instrument(page: Page) {
     const stop = AudioBufferSourceNode.prototype.stop;
     AudioBufferSourceNode.prototype.stop = function (...args: Parameters<typeof stop>) {
       evidence.stops++;
+      if (this.loop && this.buffer?.sampleRate === 12_000) evidence.rainStops++;
       return stop.apply(this, args);
     };
   }, SCORE_FRAMES);
@@ -125,7 +132,7 @@ test('place music loads once on a gesture, pauses from Bag, and stays silent aft
   expect(errors).toEqual([]);
 });
 
-test('place music controls fit narrow touch and enlarged landscape layouts', async ({ browser }) => {
+test('place music controls fit narrow touch and enlarged landscape layouts', async ({ browser,browserName }) => {
   for (const layout of [{ name: 'phone', width: 320, height: 640, text: '100%' },
     { name: 'landscape', width: 844, height: 390, text: '200%' }]) {
     const context = await browser.newContext({ viewport: layout, hasTouch: true });
@@ -134,12 +141,22 @@ test('place music controls fit narrow touch and enlarged landscape layouts', asy
       await ready(page);
       await page.evaluate(size => document.documentElement.style.fontSize = size, layout.text);
       const sound = page.getByRole('button', { name: 'Sound settings', exact: true });
-      const box = (await sound.boundingBox())!;
+      const word = sound.locator('.sound-label');
+      if (layout.name === 'landscape') await expect(word).toBeHidden();
+      else await expect(word).toBeVisible();
+      await expect(sound.locator('svg')).toBeVisible();
+      // Text zoom can move the header between separate browser calls.
+      const {box,glyph,label,location} = await sound.evaluate(button=>({
+        box:button.getBoundingClientRect().toJSON(),
+        glyph:button.querySelector('svg')!.getBoundingClientRect().toJSON(),
+        label:button.querySelector('.sound-label')!.getBoundingClientRect().toJSON(),
+        location:document.getElementById('location')?.getBoundingClientRect().toJSON(),
+      }));
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
-      const label = (await sound.locator('.sound-label').boundingBox())!;
-      expect(label.y + label.height).toBeLessThan(box.y + box.height);
-      const location = await page.locator('#location').boundingBox();
+      if (layout.name === 'phone') expect(label.y + label.height).toBeLessThan(box.y + box.height);
+      expect(glyph.y).toBeGreaterThanOrEqual(box.y);
+      expect(glyph.y + glyph.height).toBeLessThanOrEqual(box.y + box.height);
       if (location) expect(location.x + location.width).toBeLessThan(box.x);
       await page.screenshot({ path: output + '/' + layout.name + '-world.png' });
       await sound.tap();
@@ -148,16 +165,16 @@ test('place music controls fit narrow touch and enlarged landscape layouts', asy
       await expect(sheet.getByRole('status')).toContainText('Playing');
       const volume = page.locator('#place-music-volume');
       await sheet.getByRole('button', { name: 'Pause music' }).focus();
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');
       await expect(volume).toBeFocused();
       const slider = (await volume.boundingBox())!;
       expect(slider.y + slider.height).toBeLessThanOrEqual(layout.height);
       await page.keyboard.press('Home');
       await expect(volume).toHaveValue('0');
       await page.screenshot({ path: output + '/' + layout.name + '-settings.png' });
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');
       await expect(page.locator('#toggle-effects')).toBeFocused();
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');
       const effectsVolume = page.getByRole('slider', { name: 'Effects volume' });
       await expect(effectsVolume).toBeFocused();
       await expect(effectsVolume).toBeInViewport();
@@ -633,4 +650,167 @@ test('short landscape puts the same Sound control beside the field guide and cle
   } finally {
     await context.close();
   }
+});
+
+
+test('regional music is opt-in, follows real entries, and restores the cached previous theme',async({browser})=>{
+ test.setTimeout(80000);
+ const places=[
+  {room:'mossbank',from:'square',front:MOSSBANK_FRONT,enter:'Enter Mossbank',exit:'mossbank-return'},
+  {room:'pumpworks',from:'square',front:PUMPWORKS_FRONT,enter:'Enter the Pumpworks',exit:'pumpworks-exit'},
+  {room:'hidden-valley',from:'mossbank',front:MOSSBANK_VALLEY_FRONT,enter:'Enter Hidden Valley',exit:'valley-mossbank-road'},
+ ] as const;
+ for(const place of places){
+  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+  const page=await context.newPage();
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  try{
+   await instrument(page);
+   const previousScore=scoreForRoom(place.from);
+   await page.addInitScript(({from,front,key})=>{
+    if(!localStorage.getItem('ih2:pilot-position:v1')){
+     localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:from,position:front}));
+     if(from==='mossbank')localStorage.setItem(key,JSON.stringify({version:1,joined:true,windrow:true,flume:true,finished:true}));
+    }
+   },{from:place.from,front:place.front,key:MOSSBANK_KEY});
+   await ready(page);
+   const button=(name:string)=>page.getByRole('button',{name,exact:true});
+   const sound=button('Sound settings'),status=page.locator('.place-music-controls').getByRole('status');
+   await sound.tap();
+   await expect(status).toHaveText('Music is off.');
+   expect(await evidence(page)).toMatchObject({contexts:0,workers:0,starts:0});
+   await button('Play music').tap();
+   await expect(status).toHaveText('Playing · '+SCORE_NAMES[previousScore]);
+   await button('Close panel').tap();
+   await button(place.enter).tap();
+   await expect(page.locator('#location')).toHaveAttribute('data-room',place.room);
+   await expect.poll(async()=>(await evidence(page)).frames).toBe(SCORE_FRAMES[place.room]+176400);
+   await sound.tap();
+   await expect(status).toHaveText('Playing · '+SCORE_NAMES[place.room]);
+   expect(await evidence(page)).toMatchObject({contexts:1,workers:2,starts:2,effects:[]});
+   await page.screenshot({path:output+'/'+place.room+'-regional-phone.png'});
+   await button('Close panel').tap();
+   await button('Places').tap();
+   await (await revealPlace(page,'[data-destination="'+place.exit+'"]')).tap();
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe(place.exit);
+   await page.locator('#interact').tap();
+   await expect(page.locator('#location')).toHaveAttribute('data-room',place.from);
+   await expect.poll(async()=>(await evidence(page)).frames).toBe(SCORE_FRAMES[previousScore]+176400);
+   expect(await evidence(page)).toMatchObject({contexts:1,workers:2,starts:3,effects:[]});
+   expect(errors).toEqual([]);
+  }finally{await context.close();}
+ }
+});
+
+
+test('optional rain shares effects volume, stays sheltered, and needs a gesture after reload', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 640 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  try {
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await instrument(page);
+    await page.addInitScript(front => {
+      if (!localStorage.getItem('ih2:pilot-position:v1')) {
+        localStorage.setItem('ih2:pilot-position:v1', JSON.stringify({ version: 1, room: 'square', position: front }));
+      }
+    }, LODGING_FRONT);
+    const sound = page.getByRole('button', { name: 'Sound settings', exact: true });
+    const rain = page.getByRole('checkbox', { name: 'Outdoor rain', exact: true });
+    const enableEffects = page.getByRole('button', { name: 'Turn on effects', exact: true });
+    const close = page.getByRole('button', { name: 'Close panel', exact: true });
+    const stats = () => evidence(page);
+    await page.goto('/?sky-study=1&phase=day&weather=drizzle');
+    await expect(page.locator('#location')).toContainText('Light drizzle');
+    await sound.tap();
+    await expect(rain).not.toBeChecked();
+    await enableEffects.tap();
+    await expect(page.getByRole('button', { name: 'Turn off effects' })).toBeVisible();
+    expect(await stats()).toMatchObject({ contexts: 1, starts: 0, rainStarts: 0, workers: 0 });
+    await rain.tap();
+    await expect.poll(async () => (await stats()).rainStarts).toBe(1);
+    await expect(rain).toBeChecked();
+    const level = page.getByLabel('Effects volume');
+    await level.focus();
+    await page.keyboard.press('Home');
+    await expect.poll(async () => (await stats()).rainStops).toBe(1);
+    await page.keyboard.press('End');
+    await expect.poll(async () => (await stats()).rainStarts).toBe(2);
+    await page.screenshot({ path: output + '/outdoor-rain-phone.png' });
+    await close.tap();
+    await page.getByRole('button', { name: 'Enter boarding house', exact: true }).tap();
+    await expect(page.locator('#location')).toHaveAttribute('data-room', 'lodging');
+    await expect.poll(async () => (await stats()).rainStops).toBe(2);
+    expect(await stats()).toMatchObject({ rainStarts: 2, workers: 0 });
+    await page.getByRole('button', { name: 'Inspect A note by the bed' }).tap();
+    await page.getByRole('button', { name: 'Step outside', exact: true }).tap();
+    await expect(page.locator('#location')).toHaveAttribute('data-room', 'square');
+    await expect.poll(async () => (await stats()).rainStarts).toBe(3);
+    await page.reload();
+    await expect(page.locator('#location')).toContainText('Light drizzle');
+    await sound.tap();
+    await expect(rain).toBeChecked();
+    expect(await stats()).toMatchObject({ contexts: 0, starts: 0, rainStarts: 0 });
+    await enableEffects.tap();
+    await expect.poll(async () => (await stats()).rainStarts).toBe(1);
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
+    await expect(enableEffects).toBeVisible();
+    await expect.poll(async () => (await stats()).rainStops).toBe(1);
+    await ready(page);
+    await sound.tap();
+    await enableEffects.tap();
+    await expect(page.getByRole('button', { name: 'Turn off effects' })).toBeVisible();
+    expect(await stats()).toMatchObject({ contexts: 1, starts: 0, rainStarts: 0, workers: 0 });
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test('Riverwalk cues follow the confirmed cast and dip once, respecting Effects volume',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
+ try{
+  const page=await context.newPage();
+  await instrument(page);
+  await page.addInitScript(()=>{
+   if(!localStorage.getItem('ih2:pilot-position:v1'))
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:70,y:17}}));
+  });
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  const close=button('Close panel');
+  await ready(page);
+  await button('Sound settings').tap();
+  expect(await evidence(page)).toMatchObject({contexts:0,effects:[]});
+  await button('Turn on effects').tap();
+  await expect(button('Turn off effects')).toBeVisible();
+  await close.tap();
+  await button('Inspect Riverwalk').tap();
+  await button('Cast at Reed bank').tap();
+  const clock=page.locator('.river-survey-clock');
+  await expect(clock).toContainText('Check the float');
+  expect(await evidence(page)).toMatchObject({contexts:1,effects:[5733],workers:0});
+  await expect(button('Reel in and record')).toBeEnabled({timeout:17_000});
+  await expect.poll(async()=>(await evidence(page)).effects).toEqual([5733,4190]);
+  await page.screenshot({path:info.outputPath('phone-river-dip.png')});
+  await close.tap();
+  await button('Inspect Riverwalk').tap();
+  await expect(button('Reel in and record')).toBeEnabled();
+  expect(await evidence(page)).toMatchObject({contexts:1,effects:[5733,4190],workers:0});
+  await button('Reel in and record').tap();
+  await expect(page.locator('[data-river-find=reeds]')).toBeVisible();
+  await close.tap();
+  await button('Sound settings').tap();
+  const volume=page.getByLabel('Effects volume');
+  await volume.focus();
+  await page.keyboard.press('Home');
+  await expect(volume).toHaveValue('0');
+  await close.tap();
+  await button('Inspect Riverwalk').tap();
+  await button('Cast at Bridge shadow').tap();
+  await expect(clock).toContainText('Check the float');
+  expect(await evidence(page)).toMatchObject({contexts:1,effects:[5733,4190],workers:0});
+ }finally{await context.close();}
 });

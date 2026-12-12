@@ -1,7 +1,8 @@
-import{loadWorkshop}from'../src/game/live-workshop.ts';import{test,expect}from'@playwright/test';import{Pool}from'pg';import{mkdirSync,writeFileSync}from'node:fs';import{busyGuidanceFixture}from'./helpers/busy-guidance.ts';
+import {openBrowserDatabase} from '../tools/browser-target.ts';
+import{loadWorkshop}from'../src/game/live-workshop.ts';import{test,expect}from'@playwright/test';import{mkdirSync,writeFileSync}from'node:fs';import{busyGuidanceFixture}from'./helpers/busy-guidance.ts';
 const out='test-results/browser';
 test('woodland shared: native phone walk and repair, lost completion reply and exact once-only retry',async({page})=>{
- const u=new URL(process.env.IH2_BROWSER_DATABASE_URL!);expect(['127.0.0.1','localhost']).toContain(u.hostname);expect(u.pathname).toBe('/ih2_browser');const pool=new Pool({connectionString:u.href,max:2}),errors:string[]=[],requests:any[]=[];
+ const {pool}=await openBrowserDatabase(),errors:string[]=[],requests:any[]=[];
  page.on('pageerror',e=>errors.push(e.message));mkdirSync(out,{recursive:true});
  try{
  const state=busyGuidanceFixture(Date.now());await pool.query("insert into ih2.players(id,name,workshop,position) values('outing-walker','Wren',$1,$2) on conflict(id) do update set workshop=excluded.workshop,position=excluded.position",[state,{room:'square',position:{x:48,y:42}}]);

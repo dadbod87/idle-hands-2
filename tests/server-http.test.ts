@@ -1,8 +1,10 @@
+import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
+import {SUPPLY_FAVOR_MS} from '../src/game/supply-favors.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {SURVEY_IDS,SURVEYS} from '../src/game/fieldwork.ts';
 import {STAKE_IDS,STAKE_STUDIES} from '../src/game/garden.ts';
 import {test} from 'node:test';
-import {createHmac} from 'node:crypto';
+import {createHmac,randomUUID} from 'node:crypto';
 import {request as httpRequest} from 'node:http';
 import {createWorkshop} from '../src/game/live-workshop.ts';
 import {mkdirSync,writeFileSync} from 'node:fs';
@@ -11,7 +13,7 @@ import {spawn,type ChildProcess} from 'node:child_process';
 import {expectedMigrationLedger,fixturePgTool} from './pg-fixture-tools.ts';
 import {Pool} from 'pg';
 import {database,migrate} from '../server/db.ts';
-import {createTownServer} from '../server/http.ts';
+import {createTownServer,MAX_FIXTURE_RESIDENTS} from '../server/http.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
 import {routeTo,worlds} from '../src/game/world.ts';
 const fetch:typeof globalThis.fetch=(input,init)=>{const headers=new Headers(init?.headers);headers.set('X-IH2-Schema',TOWN_SCHEMA);return globalThis.fetch(input,{...init,headers});};
@@ -38,13 +40,13 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
  await t.test('cached unversioned shared clients are refused before snapshots, login or mutation touch progress',async()=>{
   const before=await pool.query('select count(*)::int n from ih2.players');
   for(const[path,value]of [['snapshot',undefined],['events',undefined],['login',{fixtureId:'aster'}],['command',{kind:'gather',resource:'scrap',id:'cached-request',expectedRevision:0}]]as const){const response=await globalThis.fetch(base+'/api/town/'+path,{method:value?'POST':'GET',headers:{Origin:base,'Content-Type':'application/json'},body:value?JSON.stringify(value):undefined});assert.equal(response.status,426);const data=await response.json();assert.equal(data.requiredSchema,TOWN_SCHEMA);assert.equal(data.snapshot,undefined);assert.match(data.message,/saved progress has not been changed/);}
-  for(const stale of ['1','2','3','4','5','6','7','8'])for(const path of ['snapshot','events?schema='+stale])assert.equal((await globalThis.fetch(base+'/api/town/'+path,{headers:{'X-IH2-Schema':stale}})).status,426);
+  for(const stale of ['1','2','3','4','5','6','7','8','19','20','21','22'])for(const path of ['snapshot','events?schema='+stale])assert.equal((await globalThis.fetch(base+'/api/town/'+path,{headers:{'X-IH2-Schema':stale}})).status,426);
   for(const stale of['3','4','5','6','7','8'])for(const path of ['login','command']){const response=await globalThis.fetch(base+'/api/town/'+path,{method:'POST',headers:{'X-IH2-Schema':stale,Origin:base,'Content-Type':'application/json'},body:JSON.stringify(path==='login'?{fixtureId:'aster'}:{kind:'gather',resource:'scrap',id:'cached-'+stale,expectedRevision:0})});assert.equal(response.status,426);}
   assert.equal((await pool.query('select count(*)::int n from ih2.players')).rows[0].n,before.rows[0].n);assert.equal((await pool.query('select count(*)::int n from ih2.command_receipts')).rows[0].n,0);assert.equal(app.metrics.transport.activeStreams,0);
   const actor=await login('aster');assert.equal((await globalThis.fetch(base+'/api/town/events',{headers:{Cookie:actor.cookie}})).status,426);assert.equal(app.metrics.transport.activeStreams,0);const controller=new AbortController(),stream=await globalThis.fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:actor.cookie},signal:controller.signal});assert.equal(stream.status,200);assert.equal(app.metrics.transport.activeStreams,1);controller.abort();await stream.body?.cancel().catch(()=>{});for(let n=0;n<100&&Number(app.metrics.transport.activeStreams)!==0;n++)await new Promise(r=>setTimeout(r,2));assert.equal(app.metrics.transport.activeStreams,0);
  });
  await t.test('fixture configuration rejects invalid rosters and preserves the default three identities',async()=>{
-  for(const fixtureResidents of [[],Array.from({length:33},(_,n)=>({id:'resident-'+n,name:'Resident'})),[{id:'drew',name:'Drew'},{id:'drew',name:'Other'}],[{id:'Drew',name:'Drew'}],[{id:'../drew',name:'Drew'}],[{id:'a'.repeat(33),name:'Drew'}],[{id:'drew',name:'   '}],[{id:'drew',name:'x'.repeat(41)}],[{id:'drew',name:'x'.repeat(65)}]])assert.throws(()=>createTownServer({pool,secret,fixtureResidents}),/./);
+  for(const fixtureResidents of [[],Array.from({length:MAX_FIXTURE_RESIDENTS+1},(_,n)=>({id:'resident-'+n,name:'Resident'})),[{id:'drew',name:'Drew'},{id:'drew',name:'Other'}],[{id:'Drew',name:'Drew'}],[{id:'../drew',name:'Drew'}],[{id:'a'.repeat(33),name:'Drew'}],[{id:'drew',name:'   '}],[{id:'drew',name:'x'.repeat(41)}],[{id:'drew',name:'x'.repeat(65)}]])assert.throws(()=>createTownServer({pool,secret,fixtureResidents}),/./);
   const listed=await(await fetch(base+'/api/town/fixtures')).json();assert.deepEqual(listed.fixtures,[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'}]);
   assert.equal((await post('login',{fixtureId:'drew'})).status,400);assert.equal((await pool.query('select count(*)::int as count from ih2.players')).rows[0].count,0);
  });
@@ -96,6 +98,156 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
   for(let n=1;n<=3;n++){const r=await post('movement',{room:'square',position:{x:24+n*.55,y:25}},a.cookie);if(n===1)assert.equal(r.status,200);else assert.equal(r.status,409);}
   assert.equal((await post('movement',{room:'workshop',position:{x:9,y:11}},a.cookie)).status,409);
   await move(a.cookie,{room:'square',position:{x:20,y:22}});await move(a.cookie,{room:'workshop',position:{x:9,y:11}});assert.equal((await snapshot(a.cookie)).position.room,'workshop');assert.equal(app.metrics.positionCheckpoints,1);
+ });
+ await t.test('Nearby chat delivers and recovers a receipt only for the original authenticated audience',async()=>{
+  const subscribe=async(cookie:string)=>{
+   const abort=new AbortController(),frames:string[]=[];
+   const response=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:abort.signal});
+   assert.equal(response.status,200);
+   void response.body?.pipeTo(new WritableStream({write(bytes){frames.push(new TextDecoder().decode(bytes));}})).catch(()=>{});
+   return {abort,frames};
+  };
+  // Casey starts in the workshop even though all three have valid sessions.
+  await app.store.ensurePlayer('casey','Casey');
+  await app.store.savePosition('casey',{room:'workshop',position:{x:9,y:11}});
+  const [author,listener,away]=await Promise.all([login(),login('bea'),login('casey')]);
+  const [a,b,c]=await Promise.all([author,listener,away].map(actor=>subscribe(actor.cookie)));
+  const history=async(cookie:string)=>{
+   const response=await fetch(base+'/api/town/chat',{headers:{Cookie:cookie}});
+   assert.equal(response.status,200);
+   return (await response.json()).messages;
+  };
+  try{
+   const input={id:crypto.randomUUID(),room:'square',text:'Bring a spare clipboard <please>.',serverInstance:author.snapshot.serverInstance};
+   assert.equal((await post('chat',input)).status,401);
+   assert.equal((await post('chat',{...input,senderName:'A different resident'},author.cookie)).status,400);
+   assert.equal((await post('chat',{...input,serverInstance:crypto.randomUUID()},author.cookie)).status,409);
+   assert.equal((await post('chat',input,away.cookie)).status,409);
+   const before=app.metrics.snapshots;
+   const sent=await post('chat',input,author.cookie);
+   assert.equal(sent.status,200);
+   const {entry}=await sent.json();
+   assert.equal(entry.senderName,'Aster');
+   assert.equal(entry.text,input.text);
+   const repeat=await post('chat',input,author.cookie);
+   assert.deepEqual((await repeat.json()).entry,entry);
+   assert.equal((await post('chat',{...input,text:'Different words'},author.cookie)).status,409);
+   assert.deepEqual(await history(author.cookie),[entry]);
+   assert.deepEqual(await history(listener.cookie),[entry]);
+   assert.deepEqual(await history(away.cookie),[]);
+   assert.equal(app.metrics.snapshots,before);
+   for(let count=0;count<20&&!b.frames.join('').includes('event: nearby-chat');count++)
+    await new Promise(resolve=>setTimeout(resolve,20));
+   assert.equal(b.frames.join('').split('event: nearby-chat').length,2);
+   assert.equal(c.frames.join('').includes('event: nearby-chat'),false);
+   assert.ok((await post('logout',{},listener.cookie)).ok);
+   b.abort.abort();
+   clock+=3000;
+   assert.ok((await post('chat',{...input,id:crypto.randomUUID(),text:'While Bea is away'},author.cookie)).ok);
+   assert.deepEqual(await history(listener.cookie),[entry]);
+   clock+=30*60_000;
+   assert.deepEqual(await history(listener.cookie),[]);
+  }finally{for(const stream of [a,b,c])stream.abort.abort();}
+ });
+ await t.test('Supply favors transfer only on consent and survive failed, repeated and expired requests',async()=>{
+  const onShelf={room:'square',position:{x:30,y:22}} as const;
+  await Promise.all(['aster','bea','casey'].map(async id=>{
+   const current=await app.store.ensurePlayer(id,id);
+   current.workshop.inventory.timber=id==='aster'?2:0;
+   await pool.query('update ih2.players set workshop=$2 where id=$1',[id,current.workshop]);
+   await app.store.savePosition(id,onShelf);
+  }));
+  const [a,b,c]=await Promise.all([login(),login('bea'),login('casey')]);
+  const read=async(cookie:string)=>{
+   const reply=await fetch(base+'/api/town/supply-favors',{headers:{Cookie:cookie}});
+   assert.equal(reply.status,200);
+   return (await reply.json()).favors;
+  };
+  const command=async(actor:{cookie:string;snapshot:{playerId:string}},action:Record<string,unknown>)=>({
+   kind:'supply-favor',id:crypto.randomUUID(),expectedPlayerId:actor.snapshot.playerId,
+   expectedRevision:(await read(actor.cookie)).revision,action,
+  });
+  const ready={kind:'offer',recipientId:'bea',resource:'timber'};
+  const offered=await command(a,ready);
+  const posted=await(await post('command',offered,a.cookie)).json();
+  assert.equal(posted.ok,true);
+  const waiting=await read(b.cookie);
+  assert.equal(waiting.incoming.length,1);
+  assert.equal(waiting.incoming[0].expiresAt-waiting.incoming[0].placedAt,SUPPLY_FAVOR_MS);
+  assert.equal((await snapshot(b.cookie)).incomingFavorUntil,waiting.incoming[0].expiresAt);
+  assert.equal((await snapshot(a.cookie)).incomingFavorUntil,undefined);
+  assert.equal((await snapshot(c.cookie)).incomingFavorUntil,undefined);
+  const id=waiting.incoming[0].id;
+  assert.equal((await read(a.cookie)).outgoing.id,id);
+  assert.deepEqual((await read(c.cookie)).incoming,[]);
+  assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,2);
+  assert.equal((await snapshot(b.cookie)).workshop.inventory.timber,0);
+  const accept={kind:'accept',offerId:id};
+  const intrusion=await command(c,accept);
+  assert.equal((await(await post('command',intrusion,c.cookie)).json()).ok,false);
+  await move(b.cookie,{room:'square',position:{x:30,y:25}});
+  assert.equal((await read(b.cookie)).incoming[0].id,id);
+  const tooFar=await(await post('command',await command(b,accept),b.cookie)).json();
+  assert.equal(tooFar.ok,false);
+  assert.match(tooFar.message,/Walk to the café shelf/);
+  await move(b.cookie,onShelf);
+  const [fromBag,toBag]=await Promise.all([snapshot(a.cookie),snapshot(b.cookie)]);
+  const setBag=(id:string,state:unknown)=>pool.query('update ih2.players set workshop=$2 where id=$1',[id,state]);
+  await setBag('aster',{...fromBag.workshop,inventory:{...fromBag.workshop.inventory,timber:0}});
+  const spent=await(await post('command',await command(b,accept),b.cookie)).json();
+  assert.equal(spent.ok,false);
+  assert.match(spent.message,/sender used/);
+  await setBag('aster',fromBag.workshop);
+  await setBag('bea',{...toBag.workshop,inventory:{scrap:60,timber:0,supplies:0}});
+  const full=await(await post('command',await command(b,accept),b.cookie)).json();
+  assert.equal(full.ok,false);
+  assert.match(full.message,/Make room/);
+  assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,2);
+  await setBag('bea',toBag.workshop);
+  const own=await command(b,accept);
+  const abortFunction="ih2.favor_receipt_failure";
+  await pool.query(`create function ${abortFunction}() returns trigger language plpgsql as
+   $$begin raise exception 'isolated favor receipt failure';end$$;
+   create trigger favor_receipt_failure before insert on ih2.command_receipts
+   for each row when (new.player_id='bea') execute function ${abortFunction}()`);
+  try{
+   assert.equal((await post('command',own,b.cookie)).status,500);
+   assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,2);
+   assert.equal((await snapshot(b.cookie)).workshop.inventory.timber,0);
+   assert.equal((await read(b.cookie)).incoming[0].id,id);
+  }finally{await pool.query(`drop function ${abortFunction}() cascade`);}
+  const accepted=await(await post('command',own,b.cookie)).json();
+  assert.equal(accepted.ok,true);
+  assert.equal(accepted.snapshot.workshop.inventory.timber,1);
+  assert.equal(accepted.snapshot.incomingFavorUntil,undefined);
+  assert.equal(accepted.favorPeerId,undefined);
+  assert.equal(accepted.favorStockChanged,undefined);
+  assert.equal((await(await post('command',own,b.cookie)).json()).replayed,true);
+  assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,1);
+  assert.equal((await snapshot(b.cookie)).workshop.inventory.timber,1);
+  assert.deepEqual((await read(b.cookie)).incoming,[]);
+  assert.equal((await read(a.cookie)).outgoing,null);
+  assert.equal((await(await post('command',await command(a,ready),a.cookie)).json()).ok,true);
+  const second=(await read(b.cookie)).incoming[0];
+  clock+=SUPPLY_FAVOR_MS;
+  assert.deepEqual((await read(b.cookie)).incoming,[]);
+  assert.equal((await snapshot(b.cookie)).incomingFavorUntil,undefined);
+  const expired=await command(b,{kind:'accept',offerId:second.id});
+  assert.equal((await(await post('command',expired,b.cookie)).json()).ok,false);
+  assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,1);
+  assert.equal((await snapshot(b.cookie)).workshop.inventory.timber,1);
+  assert.equal((await(await post('command',await command(a,ready),a.cookie)).json()).ok,true);
+  const finalOffer=(await read(b.cookie)).incoming[0];
+  assert.ok(finalOffer);
+  const [decline,withdraw]=await Promise.all([
+   command(b,{kind:'decline',offerId:finalOffer.id}),
+   command(a,{kind:'withdraw',offerId:finalOffer.id}),
+  ]);
+  const race=await Promise.all([post('command',decline,b.cookie),post('command',withdraw,a.cookie)]);
+  assert.equal((await Promise.all(race.map(reply=>reply.json()))).filter(result=>result.ok).length,1);
+  assert.equal((await snapshot(a.cookie)).workshop.inventory.timber,1);
+  assert.equal((await snapshot(b.cookie)).workshop.inventory.timber,1);
+  assert.equal((await pool.query("select relrowsecurity from pg_class where oid='ih2.supply_favors'::regclass")).rows[0].relrowsecurity,true);
  });
  await t.test('movement and command rate limits bound repeated input without changing progress',async()=>{
   const a=await login(),before=await snapshot(a.cookie);for(let n=0;n<10;n++)assert.equal((await post('movement',before.position,a.cookie)).status,200);assert.equal((await post('movement',before.position,a.cookie)).status,429);
@@ -252,6 +404,81 @@ test('local authoritative HTTP lifecycle and isolation',{skip:!enabled},async t=
    const paid=await postAction({action:'make',motif:'moth'});assert.equal(paid.result.ok,true);assert.equal(paid.result.snapshot.workshop.owned.letterbox,1);const replay=await(await post('command',paid.dto,a.cookie)).json();assert.equal(replay.replayed,true);assert.equal(replay.snapshot.workshop.carpentry.pine.carried,4);await new Promise(r=>setTimeout(r,25));assert.equal(events(),0,'Private deliveries and owned rental box do not broadcast.');assert.deepEqual((await snapshot(b.cookie)).commissionTown.styles,[]);
    assert.equal((await postAction({action:'publish',enabled:true})).result.ok,true);for(let i=0;i<100&&events()<1;i++)await new Promise(r=>setTimeout(r,2));assert.equal(events(),1);assert.deepEqual((await snapshot(b.cookie)).commissionTown.styles,[{ownerId:'aster',ownerName:'Aster',motif:'moth'}]);assert.equal((await postAction({action:'publish',enabled:false})).result.ok,true);for(let i=0;i<100&&events()<2;i++)await new Promise(r=>setTimeout(r,2));assert.equal(events(),2);assert.equal((await postAction({action:'style',motif:'sun'})).result.ok,true);await new Promise(r=>setTimeout(r,25));assert.equal(events(),2);assert.deepEqual((await snapshot(b.cookie)).commissionTown.styles,[]);
   }finally{controller.abort();await reader.cancel().catch(()=>{});await pump;}
+ });
+ await t.test('the Brass Visor requires both private expeditions and swaps headwear once',async()=>{
+  const owner=await login('aster'),guest=await login('bea');
+  const command=async(cookie:string,item:'brass'|null,id:string)=>{
+   const before=await snapshot(cookie);
+   const raw={id,expectedRevision:before.workshop.revision,kind:'wear-headwear',item};
+   const response=await post('command',raw,cookie);
+   assert.equal(response.status,200);
+   return {raw,result:await response.json()};
+  };
+  const stage=async(archive:boolean)=>{
+   const state={...freshLowerProgress(),revision:2,collectorCleared:true,collectorClaim:randomUUID(),
+    ...(archive?{crawlerCleared:true,archiveClaim:randomUUID()}:{}),
+   };
+   await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2) on conflict(player_id) do update set progress=excluded.progress',['aster',state]);
+  };
+  assert.equal((await command(owner.cookie,'brass','before-survey')).result.ok,false);
+  await stage(false);
+  assert.equal((await command(owner.cookie,'brass','one-find')).result.ok,false);
+  const before=(await snapshot(owner.cookie)).workshop;
+  await stage(true);
+  assert.equal((await snapshot(owner.cookie)).headwear.brassOwned,true);
+  assert.equal((await snapshot(guest.cookie)).headwear.brassOwned,undefined);
+  assert.equal((await command(guest.cookie,'brass','another-resident')).result.ok,false);
+  const fitted=await command(owner.cookie,'brass','fit-brass');
+  assert.ok(fitted.result.ok,fitted.result.message);
+  assert.equal(fitted.result.snapshot.headwear.worn,'brass');
+  const retry=await(await post('command',fitted.raw,owner.cookie)).json();
+  assert.ok(retry.replayed);
+  assert.deepEqual(retry.snapshot.workshop.owned,before.owned);
+  const after=await new TownStore(pool,{now:()=>clock}).snapshot('aster');
+  assert.equal(after.headwear?.worn,'brass');
+  const packed=await command(owner.cookie,null,'pack-brass');
+  assert.ok(packed.result.ok);
+  assert.equal(packed.result.snapshot.headwear.worn,null);
+  assert.equal(packed.result.snapshot.headwear.brassOwned,true);
+ });
+ await t.test('the Valve-runner Helmet follows only the owner’s confirmed Mite cache',async()=>{
+  const owner=await login('aster'),guest=await login('bea');
+  const command=async(cookie:string,item:'valve'|null,id:string)=>{
+   const before=await snapshot(cookie);
+   const raw={id,expectedRevision:before.workshop.revision,kind:'wear-headwear',item};
+   const response=await post('command',raw,cookie);
+   assert.equal(response.status,200);
+   return {raw,result:await response.json()};
+  };
+  const store=new TownStore(pool,{now:()=>clock});
+  const initial=await snapshot(owner.cookie);
+  const before=initial.workshop;
+  const previous=(await pool.query('select progress from ih2.lower_pumpworks_outings where player_id=$1',['aster'])).rows[0]?.progress;
+  const defeated={...freshLowerProgress(),revision:1,miteCleared:true};
+  const cache={...defeated,revision:2,miteKeyClaim:randomUUID()};
+  try{
+   await pool.query('insert into ih2.lower_pumpworks_outings(player_id,progress) values($1,$2) on conflict(player_id) do update set progress=excluded.progress',['aster',defeated]);
+   assert.equal((await command(owner.cookie,'valve','mite-only')).result.ok,false);
+   await pool.query('update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1',['aster',cache]);
+   assert.equal((await snapshot(owner.cookie)).headwear.valveOwned,true);
+   assert.equal((await snapshot(guest.cookie)).headwear.valveOwned,undefined);
+   assert.equal((await command(guest.cookie,'valve','not-your-helmet')).result.ok,false);
+   const fitted=await command(owner.cookie,'valve','fit-valve');
+   assert.ok(fitted.result.ok,fitted.result.message);
+   assert.equal(fitted.result.snapshot.headwear.worn,'valve');
+   const replay=await(await post('command',fitted.raw,owner.cookie)).json();
+   assert.equal(replay.replayed,true);
+   assert.deepEqual(replay.snapshot.workshop.inventory,before.inventory);
+   assert.deepEqual(replay.snapshot.workshop.owned,before.owned);
+   assert.equal((await store.snapshot('aster')).headwear?.worn,'valve');
+   assert.equal((await command(owner.cookie,null,'pack-valve')).result.snapshot.headwear.worn,null);
+   assert.equal((await store.snapshot('aster')).headwear?.valveOwned,true);
+   assert.deepEqual((await pool.query('select progress from ih2.lower_pumpworks_outings where player_id=$1',['aster'])).rows[0].progress,cache);
+  }finally{
+   await pool.query('update ih2.players set worn_headwear=$2 where id=$1',['aster',initial.headwear.worn]);
+   if(previous)await pool.query('update ih2.lower_pumpworks_outings set progress=$2 where player_id=$1',['aster',previous]);
+   else await pool.query('delete from ih2.lower_pumpworks_outings where player_id=$1',['aster']);
+  }
  });
  await t.test('fresh service restart preserves identity, committed costs and deterministic retry receipts',async()=>{
   const a=await login();await move(a.cookie,{room:'square',position:{x:21,y:30}});const command={kind:'gather',resource:'scrap',id:'restart-receipt',expectedRevision:0};const grant=(await(await post('command',command,a.cookie)).json()).collection;assert.equal(grant.quantity,6);const before=await snapshot(a.cookie);await app.close();await start();const replay=await(await post('command',command,a.cookie)).json();assert.equal(replay.replayed,true);assert.deepEqual(replay.collection,grant);assert.deepEqual(replay.snapshot.workshop,before.workshop);assert.equal(replay.snapshot.playerId,'aster');

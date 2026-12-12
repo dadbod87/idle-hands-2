@@ -51,3 +51,7 @@ Direct owner request: preserve the liked neighborhood, vary exterior sizes, add 
 ## November16 — continuous player-experience judgment
 
 Owner asks that actual game visuals be inspected with Terra6.1, including desktop/mobile, while continuing the design previews and implementation. Always evaluate current/planned systems for fun, intuitive choices, attractive presentation and easy enjoyable use. This directs routine product judgment; it is not permission for fake rewards, paid services, player resets or untested deployments. Task evidence should briefly explain player benefit, friction removed and remaining opportunity.
+
+## December 11 · creative direction
+
+Nick added Diablo IV and Path of Exile 2 as inspiration for builds, progression, items, rarity and inventory alongside Ultima Online. He delegated creative judgment, prioritized consolidation and validation, and wants commercial-quality play for coworkers. See [the original build and reward direction](BUILD_AND_LOOT.md). Preserve the existing separate authorization for public access and expense.

@@ -224,7 +224,7 @@ export async function runSessionProfile(options: Options) {
     assert.equal(idle.activeStreamsAfter, 20); assert.equal(idle.activeRequestsAfter, 0);
     assert.deepEqual(sse.errors, []); assert.equal(waves.length, 5);
     mark('verification'); await app.phase('verification'); conservation = await app.verify();
-    assert.equal(conservation.all17TablesEveryFieldMatchCheckpoint, true);
+    assert.equal(conservation.allTablesMatchCheckpoint, true);
     completed = true;
   } catch (error) {failure = error; failureStage = stage;}
   finally {

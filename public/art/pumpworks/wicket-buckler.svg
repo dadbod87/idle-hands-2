@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<title>Wicket Buckler</title>
+<path fill="#4c51431d" d="M4 58q28-6 56 0-28 9-56 0Z"/>
+<path stroke="#353d35" stroke-width="2.6" stroke-linejoin="round" fill="#91704c" d="M9 12q22-9 46 0l-2 27Q49 53 32 60 15 53 11 39Z"/>
+<path stroke="#3e4b40" stroke-width="2.4" stroke-linejoin="round" fill="#7b9179" d="M15 16q16-6 34 0l-2 22Q43 49 32 53 20 49 17 38Z"/>
+<path d="M22 19l3 25m17-25-3 24" stroke="#a4aa7c" stroke-width="2" stroke-linecap="round"/>
+<path d="M20 37q12 3 24 0" fill="none" stroke="#4d6355" stroke-width="2"/>
+<path d="M27 28l5-4 5 4v7l-5 4-5-4Z" fill="#d6b371" stroke="#464635" stroke-width="2"/>
+<path d="M12 14h2m36 0h2M31 54h2" stroke="#f4d78c" stroke-width="2.3" stroke-linecap="round"/>
+<path d="m30 30 2-2 2 2" fill="none" stroke="#f9e0a1" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

@@ -1,8 +1,106 @@
 {
   "schema_version": 1,
-  "updated": "2026-11-19",
+  "updated": "2026-12-11",
   "authority": "docs/idle-hands-2/README.md",
   "tasks": [
+    {
+      "id": "IH2-243",
+      "title": "Verify the December neighborhood and first session",
+      "status": "in_progress",
+      "depends_on": [
+        "IH2-030"
+      ],
+      "goal": "Read docs/idle-hands-2/DECEMBER_PLAYABILITY.md. Establish a clean baseline on 08a1a39b and identify blockers before expansion.",
+      "acceptance": [
+        "Run the disposable three-group browser suite on the exact source and summarize unique results. Retain traces and fix any repeatable failures on a separate branch.",
+        "Record fresh closed-bridge and progressed routes, desktop and phone movement and combat, and preserve the #108 then #109 review order."
+      ],
+      "exclusions": [
+        "No saved services, hosting, new region or inferred acceptance."
+      ],
+      "evidence": [
+        "docs/evidence/IH2-243/REVIEW.md"
+      ],
+      "owner_branch": "review/december-neighborhood",
+      "progress_note": "Review the recorded baseline and verify both exact hosted runs before closing."
+    },
+    {
+      "id": "IH2-244",
+      "title": "Make the traveler and market respond to movement",
+      "status": "queued",
+      "depends_on": [
+        "IH2-243"
+      ],
+      "goal": "Prove the character silhouette, worn pack and ground contact on the market road.",
+      "acceptance": [
+        "Compare four directions, stopping, collisions, gear layers and peer appearance at gameplay scale.",
+        "Verify terrain and one worker react to movement without idle, network or reduced-motion regressions."
+      ],
+      "exclusions": [
+        "No change to reach, inventory capacity or satchel ownership."
+      ],
+      "evidence": [
+        "docs/evidence/IH2-243/REVIEW.md"
+      ],
+      "progress_note": "First pack, worker and ground responses in review. Check remaining directions and crowded outfits."
+    },
+    {
+      "id": "IH2-245",
+      "title": "Keep the traveler visible while using Bag",
+      "status": "queued",
+      "depends_on": [
+        "IH2-244"
+      ],
+      "goal": "Make inspecting, comparing and wearing a find easy to follow.",
+      "acceptance": [
+        "Match world and Gear appearances and preserve slot, focus and scroll.",
+        "Verify narrow touch, keyboard, delayed and rejected actions without accidental use."
+      ],
+      "exclusions": [
+        "No inventory migration or economy changes."
+      ],
+      "evidence": [
+        "docs/evidence/IH2-243/REVIEW.md"
+      ],
+      "progress_note": "Gear comparisons in review. Bag focus, visible traveler and return remain."
+    },
+    {
+      "id": "IH2-246",
+      "title": "Make a Pumpworks exchange readable in motion",
+      "status": "queued",
+      "depends_on": [
+        "IH2-245"
+      ],
+      "goal": "Teach timing through a practice strike and a moving enemy.",
+      "acceptance": [
+        "Verify distinct miss, block, hit and counter with sound muted and reduced motion.",
+        "Compare playback and confirm a repeated reply cannot double the impact or delay input."
+      ],
+      "exclusions": [
+        "No simulation pause, damage tuning or new enemy."
+      ],
+      "evidence": [
+        "docs/evidence/IH2-243/REVIEW.md"
+      ],
+      "progress_note": "Counter and bell reactions in review. Check motion, missed and guarded strikes and duplicate response."
+    },
+    {
+      "id": "IH2-247",
+      "title": "Prove a repeatable local neighborhood build",
+      "status": "queued",
+      "depends_on": [
+        "IH2-246"
+      ],
+      "goal": "Deliver a reproducible local playtest with startup and recovery instructions.",
+      "acceptance": [
+        "Repeat fresh, returning and two-resident routes with persistence, restart, performance and device evidence.",
+        "Confirm final PR and main gates in order, reconcile implemented tracker cards and document remaining release limits."
+      ],
+      "exclusions": [
+        "No invitations, paid services, public launch or new expansion."
+      ],
+      "evidence": []
+    },
     {
       "id": "IH2-000",
       "title": "Choose architecture and establish the build system",
@@ -247,7 +345,7 @@
       "depends_on": [
         "IH2-040"
       ],
-      "goal": "Apply Nick\u2019s approved visual direction with recognizable varied people, trees, buildings and ground, plus restrained life on phones.",
+      "goal": "Apply Nick’s approved visual direction with recognizable varied people, trees, buildings and ground, plus restrained life on phones.",
       "acceptance": [
         "Original coherent variations: at least three tree silhouettes and four residents with varied builds, clothing and hair, retaining readable shared scale.",
         "Workshop, cafe and future house samples have distinct footprints, height/roof shapes and material textures beyond signage; land/paths have intentional variation without visual noise.",
@@ -510,7 +608,7 @@
         "Versioned old-save defaults, server proximity/ownership, UUID replay/revision/concurrent atomic harvest/recovery/request, full storage, absence, restart/backup and existing-job preservation pass using isolated fixtures. Required local checks and exact-head both CI/artifact review before source merge."
       ],
       "exclusions": [
-        "No extra crop families, caf\u00e9 economy, trade, combat, chat, paid assets, hosted accounts, real-player data or weather production bonus. No claim of continuous hours of activity or physical-phone validation from emulation."
+        "No extra crop families, café economy, trade, combat, chat, paid assets, hosted accounts, real-player data or weather production bonus. No claim of continuous hours of activity or physical-phone validation from emulation."
       ],
       "evidence": [
         "docs/idle-hands-2/GARDEN_RUNTIME.md",
@@ -559,7 +657,7 @@
       "depends_on": [
         "IH2-066"
       ],
-      "goal": "Implement one practical original resource/tool/recipe family connecting private progress, visible d\u00e9cor and optional town help.",
+      "goal": "Implement one practical original resource/tool/recipe family connecting private progress, visible décor and optional town help.",
       "acceptance": [
         "Implement bound recoverable/equippable saw, one renewable personal pine pool/reserved stock, one independent12hfinishing job and recognizable kept easel. Preserve original timber/material IDs, costs, bench jobs, skills and property. No auto-repeat or old-currency conversion.",
         "Add versioned explicit garden consumed-by-use accounting for easel/optional hamper, cumulative private carpentry progress and deliberate cost/goal preview. Daily requests cannot invisibly consume the saved craft goal. Retain literal storage/cooldown/retry/recovery explanations.",
@@ -689,9 +787,9 @@
       "goal": "Evaluate the combined accepted neighborhood for meaningful active choices, useful returns, material opportunity costs and visible personal/cooperative expression before selecting another bounded expansion.",
       "acceptance": [
         "Use exact accepted071artifact and current rules. Observe fresh, returning, both-jobs-busy, full-capacity/saturated, late-newcomer and owned-home situations across desktop/narrow/short200views, disclosing each elapsed/position/house fixture and preserving practice.",
-        "Record actual short return and10\u201320minute active observation timelines, meaningful verbs and persistent choices, NPC first/repeat reactions, route/scroll/wait/next-goal burden. Agent speed is not human enjoyment; three handovers are not three new verbs.",
+        "Record actual short return and10–20minute active observation timelines, meaningful verbs and persistent choices, NPC first/repeat reactions, route/scroll/wait/next-goal burden. Agent speed is not human enjoyment; three handovers are not three new verbs.",
         "Execute coupled ordinary/garden/pine/commission/easel/hamper/welcome-request policies for daily/regular/active/absence schedules; conserve all ledgers and quantify housing pace, optional reward opportunity costs and finite-content limits without changing rates.",
-        "Review no-helper/already-funded newcomer purpose and owner\u2192visitor arrangement/motif/register/remove/reload visibility using isolated fixtures. Keep actual ownership and recognizable item identity separate from a gallery sample.",
+        "Review no-helper/already-funded newcomer purpose and owner→visitor arrangement/motif/register/remove/reload visibility using isolated fixtures. Keep actual ownership and recognizable item identity separate from a gallery sample.",
         "Publish ranked reproducible findings/current-runtime-versus-candidate coverage, screenshot/evidence links and one bounded next recommendation. Keep older reports dated; do not claim candidate shops/food/chat/regions are implemented.",
         "Required checks plus both exact-final-headCI/artifact/source gates; unchanged game build174files verified. No automatic economy/runtime/art/hosting feature in this audit."
       ],
@@ -1406,14 +1504,14 @@
     },
     {
       "id": "IH2-099",
-      "title": "Caf\u00e9 hospitality feasibility and concise service study",
+      "title": "Café hospitality feasibility and concise service study",
       "status": "done",
       "depends_on": [
         "IH2-090"
       ],
-      "goal": "Choose a useful small caf\u00e9 activity that works alongside occupied benches, before introducing another crop, timer or inventory; prove a concise phone-first concept without gameplay changes.",
+      "goal": "Choose a useful small café activity that works alongside occupied benches, before introducing another crop, timer or inventory; prove a concise phone-first concept without gameplay changes.",
       "acceptance": [
-        "Audit actual accepted090 versus48candidate catalog and pending091\u2013098presentation; compare existing-produce, herb/food and scenery-only alternatives using current scarce-material, flower-goal and busy/full/late-newcomer constraints. Record selected defaults and unresolved assumptions as non-executable design.",
+        "Audit actual accepted090 versus48candidate catalog and pending091–098presentation; compare existing-produce, herb/food and scenery-only alternatives using current scarce-material, flower-goal and busy/full/late-newcomer constraints. Record selected defaults and unresolved assumptions as non-executable design.",
         "Reproducible schedule/capacity/conservation experiment with brief, daily, active, absence and solo/group cases; reject resource/waiting inflation without a meaningful use. If a viable slice is selected, supply bounded original-art desktop/phone/short/enlarged menu/room study with one clear named next action and optional details; native/Terra inspection and art provenance.",
         "All accepted090204runtime files/198art/API5and protected/Tour13tablefields/keys/checksums/54studies remain unchanged. Study has no game saves/API/state, runtime/economy implementation or accepted-preview effect; normal exact-head source gates remain required."
       ],
@@ -1443,14 +1541,14 @@
       "depends_on": [
         "IH2-090"
       ],
-      "goal": "Prove one original Aster serving gesture at real display scale before expanding the actor family or integrating a caf\u00e9 action.",
+      "goal": "Prove one original Aster serving gesture at real display scale before expanding the actor family or integrating a café action.",
       "acceptance": [
         "Twenty original Aster cells across four facings/fiveposes,64x80/foot32,72,unchanged final idle and guardedoriginalriginputs; meaningful hand/plate contact and tucked recovery, no face/body/crop loss; exact source/output provenance, other three rigs explicitly unfinished.",
         "Separate concise native gallery with bounded replay/static inspection and reduced/hidden resets; actual compositor/raster foot/crop and desktop/320/360/short200keyboard/touch checks plus bounded Terra motion/anatomy review. No metadata-only or physical-device claim.",
         "All204accepted090client/198art bytes, acceptedAPI/data/keys/checksums/54studies,099V1/V2and098heldreview remain unchanged; strict build/design/plan/pinned/fullrelevant checks and normal exact-head source/artifact gates."
       ],
       "exclusions": [
-        "No actual caf\u00e9/food/item/reward/action/authority/room/command/server/protocol/schema/dependency/public/expense or original-game change. No accepted-preview replacement or billing/runner workaround. No bulk all-rig production before first-rig review."
+        "No actual café/food/item/reward/action/authority/room/command/server/protocol/schema/dependency/public/expense or original-game change. No accepted-preview replacement or billing/runner workaround. No bulk all-rig production before first-rig review."
       ],
       "evidence": [
         "docs/evidence/IH2-100/PLAN.md",
@@ -1513,15 +1611,15 @@
       "depends_on": [
         "IH2-090"
       ],
-      "goal": "Prepare one reviewable private source candidate that retains all locally reviewed menu fixes and independent caf\u00e9/serving studies, without bypassing source acceptance or changing the current game artifact.",
+      "goal": "Prepare one reviewable private source candidate that retains all locally reviewed menu fixes and independent café/serving studies, without bypassing source acceptance or changing the current game artifact.",
       "acceptance": [
-        "After101localcloseout, start an isolated branch from its final unaccepted source; retain all091\u2013098/101UI assertions, recovery/focus and corrected geometry. Import099analytical tools/tests and100serving tools/tests explicitly, preserving original frozen evidence and every branch-specific assertion/time limit.",
+        "After101localcloseout, start an isolated branch from its final unaccepted source; retain all091–098/101UI assertions, recovery/focus and corrected geometry. Import099analytical tools/tests and100serving tools/tests explicitly, preserving original frozen evidence and every branch-specific assertion/time limit.",
         "Audit actual reproducibility inputs:099was authored against accepted090while the menu candidate changes world presentation fingerprints. Export a clearly named current-candidate revalidation into102evidence, with explicit unaccepted source context; never rewrite099dated artifacts or pretend changed fingerprints are accepted. Preserve all48catalog declarations/null prices, art bytes, gameplay rules and old study checks.",
         "Strict build/design/plan/pinned/whitespace and full actual combined system/browser suites with zero hidden skips, disjoint shard coverage and ordered shared family. Inspect real raw study packaging plus actual208client/202art identity against101, actual local/native review as appropriate, source input/commit map and preservation evidence.",
         "Normal exact-final-head GitHub four-job/rawuploadedartifact/source/accepted-preview gates remain required. No new PR/run/merge/accepted update while owner billing resolution remains absent; coherent local source is preparation only."
       ],
       "exclusions": [
-        "No new caf\u00e9 service/food/reward/room/command/state/migration/economy/authority/public hosting/paid asset/billing/runner changes or current-game edits. No removal of old test assertions, timeout inflation or historical artifact overwrite. No runtime change beyond already locally reviewed101input."
+        "No new café service/food/reward/room/command/state/migration/economy/authority/public hosting/paid asset/billing/runner changes or current-game edits. No removal of old test assertions, timeout inflation or historical artifact overwrite. No runtime change beyond already locally reviewed101input."
       ],
       "evidence": [
         "docs/evidence/IH2-102/PLAN.md",
@@ -1537,12 +1635,12 @@
     },
     {
       "id": "IH2-103",
-      "title": "Caf\u00e9 authority and durable local-save contract",
+      "title": "Café authority and durable local-save contract",
       "status": "done",
       "depends_on": [
         "IH2-090"
       ],
-      "goal": "Record an implementation-ready small caf\u00e9 persistence/authority plan from actual current code without rushing a new runtime before the7amstop.",
+      "goal": "Record an implementation-ready small café persistence/authority plan from actual current code without rushing a new runtime before the7amstop.",
       "acceptance": [
         "Read-only audit of current strict schemas, consumed sinks, local single-writer/save/quota semantics, server transaction/UUID/proximity/protocol and six immutable migrations. Distinguish current facts from design decisions and record independent domain review.",
         "Choose an atomic private/public/local projection boundary, exact old-save migration/cached-writer protection, forward placement constraint path, funded-versus-open refusal rule, fixed deadlines and UI receipt/focus/cooldown contract; no invented implementation claims.",
@@ -1564,12 +1662,12 @@
     },
     {
       "id": "IH2-104",
-      "title": "Pure caf\u00e9 ledger and exact migration candidate",
+      "title": "Pure café ledger and exact migration candidate",
       "status": "done",
       "depends_on": [
         "IH2-090"
       ],
-      "goal": "Implement a strict serializable caf\u00e9 ledger/migration candidate outside live entrypoints, following103contract and reusing099analytical findings without claiming them runtime authority.",
+      "goal": "Implement a strict serializable café ledger/migration candidate outside live entrypoints, following103contract and reusing099analytical findings without claiming them runtime authority.",
       "acceptance": [
         "Read actual current103contract and source; implement pure candidate state/transition/projection and recognized migration adapter without changing live writer/root/protocol/PROP_IDS/room/server/UI or accepted previews. Reuse/factor current pure validation where safe; preserve all existing behavior and corruption refusal.",
         "Prove harvest/consume/held conservation, one-radish immediate serve,4hcappedcooldown, personal3/teapot-once, public12/fixedopening, no-useful-goal no-spend, late entitlement, stable immutable inputs, malformed/unknown/partial migration refusal and exact populated old-data preservation. These are pure proofs, not SQL/durability/network claims.",
@@ -1597,7 +1695,7 @@
     },
     {
       "id": "IH2-105",
-      "title": "Quota-safe staged local caf\u00e9 commit candidate",
+      "title": "Quota-safe staged local café commit candidate",
       "status": "done",
       "depends_on": [
         "IH2-090"
@@ -1633,7 +1731,7 @@
       "depends_on": [
         "IH2-090"
       ],
-      "goal": "Complete the remaining original serving rigs and readable Bag/world teapot assets in an isolated family gallery before coherent caf\u00e9 integration. This art work is independent of105source acceptance.",
+      "goal": "Complete the remaining original serving rigs and readable Bag/world teapot assets in an isolated family gallery before coherent café integration. This art work is independent of105source acceptance.",
       "acceptance": [
         "Read100Aster evidence,103authority contract,105save-protection handoff, current rig/art direction and Actions usage policy; preserve original099/100study files and all accepted data/art.",
         "Build all four facing/phase families for the four current rigs using original vector sources; prove exact feet/final idle, handedness/contact/crop at actual game scale, bounded replay/reduced/hidden behavior and measured payload. Keep dated Aster artifacts unchanged.",
@@ -1695,16 +1793,16 @@
     },
     {
       "id": "IH2-108",
-      "title": "One coordinated candidate writer for ordinary actions and caf\u00e9",
+      "title": "One coordinated candidate writer for ordinary actions and café",
       "status": "done",
       "depends_on": [
         "IH2-090"
       ],
-      "goal": "Prove one isolated writer coordinator that preserves ordinary unsaved practice and caf\u00e9 progress without nested locks or partial live registration. Local continuation from held105/107is authorized, not source acceptance.",
+      "goal": "Prove one isolated writer coordinator that preserves ordinary unsaved practice and café progress without nested locks or partial live registration. Local continuation from held105/107is authorized, not source acceptance.",
       "acceptance": [
         "Read final107and105evidence/103contract/usage policy; inspect actual lifetime writer and staged adapter. Keep existing live writer/root/protocol/props/UI/server unchanged.",
-        "Coordinate ordinary and caf\u00e9 candidate actions under one lifetime lease/current save key. Explicitly preserve unsaved ordinary progress; no silent reload or rebase around it. Guard storage/locks acquisition and stage writes before confirmation.",
-        "Prove quota/migration/raw-corruption/stale-cache/two-window/BFCache/retry/cancel/lease release behavior with isolated synthetic data and native browser capabilities. No nested lock or second caf\u00e9 key.",
+        "Coordinate ordinary and café candidate actions under one lifetime lease/current save key. Explicitly preserve unsaved ordinary progress; no silent reload or rebase around it. Guard storage/locks acquisition and stage writes before confirmation.",
+        "Prove quota/migration/raw-corruption/stale-cache/two-window/BFCache/retry/cancel/lease release behavior with isolated synthetic data and native browser capabilities. No nested lock or second café key.",
         "Run full appropriate local checks and preserve accepted data/artifacts. Record remaining SQL/UUID/protocol/home-allocation/coherent counter/menu/art/reward gates."
       ],
       "exclusions": [
@@ -1732,7 +1830,7 @@
       "depends_on": [
         "IH2-090"
       ],
-      "goal": "Accept locally verified held091\u2013108source through exact public GitHub gates, preserve complete artifacts/data and refresh actual matched local previews. Public source/free CI explicitly owner-authorized; no public game launch.",
+      "goal": "Accept locally verified held091–108source through exact public GitHub gates, preserve complete artifacts/data and refresh actual matched local previews. Public source/free CI explicitly owner-authorized; no public game launch.",
       "acceptance": [
         "Inspect final108local evidence, exact source/PR/main/public runner state and current usage policy. No obsolete billing probe; no weak or skipped checks.",
         "Require exact-final-head domain, both disjoint browser shards and browser-playtest. Verify raw artifacts/403system/146browser coverage and immutable studies/source, then merge and inspect main-push regression.",
@@ -1740,7 +1838,7 @@
         "Root/appropriate Terra actual desktop/phone review; disclose synthetic/elapsed/intercepted fixtures, emulation, source versus preview acceptance. Update blocked task statuses only when their recorded gates are actually met, close genuinely supersededPR39and record exact continuation."
       ],
       "exclusions": [
-        "No original-game runtime/data, public/cloud sequel launch, paid resources or billing changes, real users/grants/resets. No partial caf\u00e9 UI/root/protocol registration; isolated candidates remain unregistered."
+        "No original-game runtime/data, public/cloud sequel launch, paid resources or billing changes, real users/grants/resets. No partial café UI/root/protocol registration; isolated candidates remain unregistered."
       ],
       "evidence": [
         "docs/evidence/IH2-109/PLAN.md",
@@ -1751,14 +1849,14 @@
     },
     {
       "id": "IH2-110",
-      "title": "Atomic shared caf\u00e9 transaction candidate",
+      "title": "Atomic shared café transaction candidate",
       "status": "done",
       "depends_on": [
         "IH2-109"
       ],
-      "goal": "Prove conserved private caf\u00e9 costs/rewards and the finite shared12-credit fixed-deadline project in one isolated UUID transaction, reusing existing authority patterns before coherent live registration.",
+      "goal": "Prove conserved private café costs/rewards and the finite shared12-credit fixed-deadline project in one isolated UUID transaction, reusing existing authority patterns before coherent live registration.",
       "acceptance": [
-        "Read accepted109source,103authority contract and104\u2013108ledger/writer/art proofs. Use a dedicated isolated synthetic DB; preserve all protected data and old migration checksums.",
+        "Read accepted109source,103authority contract and104–108ledger/writer/art proofs. Use a dedicated isolated synthetic DB; preserve all protected data and old migration checksums.",
         "Lock player/public project, validate identity/location/server clock/revision, migrate exact supported tuples and atomically debit/reward/cooldown/credit/receipt. No restored produce or arbitrary client ledgers.",
         "Prove concurrent final credit/third reward, late progress/completion, UUID replay/mismatch/lost reply, rollback, deadline/restart/dump-restore, existing ordinary work and read-only snapshot boundaries. Label any synthetic target geometry.",
         "Keep candidate SQL outside active migration discovery and preserve default protocol5/root2/live writer/props/UI. Run full applicable local/public CI checks and record remaining coherent cache/protocol/counter/home-allocation/art integration gates."
@@ -1784,12 +1882,12 @@
     },
     {
       "id": "IH2-111",
-      "title": "Playable caf\u00e9 with coherent saves and town authority",
+      "title": "Playable café with coherent saves and town authority",
       "status": "done",
       "depends_on": [
         "IH2-110"
       ],
-      "goal": "Integrate the proved caf\u00e9 candidates as one complete durable local/shared tasting loop with actual reachable counter, confirmed reward, art and conserved home allocation.",
+      "goal": "Integrate the proved café candidates as one complete durable local/shared tasting loop with actual reachable counter, confirmed reward, art and conserved home allocation.",
       "acceptance": [
         "Read accepted110proofs/103contract and inventory every writer/cache/protocol/save/SQL/rental/starter/expanded-home boundary before coherent registration.",
         "Implement forward tuple/protocol/writer/SQL and every teapot allocation map together; prove actual old clients refuse and preserve existing progress, unsaved work, keys and checksums.",
@@ -1825,7 +1923,7 @@
       "goal": "Expand the actual walkable first town into connected scenic districts and cover 2560/3840 desktop canvases without stretching sprites or relocating saved homes.",
       "acceptance": [
         "A larger continuous square with authored full-world ground and river, distinct connected commons and readable destinations; existing activities and addresses retain coordinates.",
-        "Native 2560\u00d71440,3840\u00d72160,narrow phone and short viewport checks cover resize, edge coverage, direct travel, keyboard movement, collision, menus and reload.",
+        "Native 2560×1440,3840×2160,narrow phone and short viewport checks cover resize, edge coverage, direct travel, keyboard movement, collision, menus and reload.",
         "Required local, exact final PR/main checks and matched preview update preserve protected data, signing keys and historical study bytes."
       ],
       "exclusions": [
@@ -2054,7 +2152,7 @@
       "goal": "Reduce measured database round-trip amplification and connection occupancy while preserving exact authoritative snapshots.",
       "acceptance": [
         "Exact same-clock snapshot equivalence for all existing player/public/private/home/cafe/outing/quest/timer fields, including populated homes and concurrent writers; no stale private data or in-memory authority.",
-        "Reduce measured query/transaction occupancy against the retained 27\u201328-query command baseline, with the same20clients,500msbudgets,durability,replay/conservation/privacy and declared added-latency fixtures; retain failed as well as passing runs.",
+        "Reduce measured query/transaction occupancy against the retained 27–28-query command baseline, with the same20clients,500msbudgets,durability,replay/conservation/privacy and declared added-latency fixtures; retain failed as well as passing runs.",
         "Full existing exact-head PR/main/raw/browser and preserved-preview gates; original nine migration files and economy/timers/progress/house allocation remain unchanged."
       ],
       "exclusions": [
@@ -3668,10 +3766,73 @@
       "progress_note": "PR #107 and exact main 168e857 passed 593 domain/database tests and 254 browser cases."
     },
     {
+      "id": "IH2-198",
+      "title": "Try a short Riverwalk survey between workshop jobs",
+      "status": "queued",
+      "owner_branch": "feat/riverwalk-practice",
+      "goal": "Give a browser-practice resident a quiet side activity and an obvious return route without adding an economy.",
+      "depends_on": [
+        "IH2-145"
+      ],
+      "acceptance": [
+        "Verify the existing Riverwalk route, one durable cast, three unique local entries, stale or failed saves and unchanged workshop progress.",
+        "Review the optional activity and Journal return route on desktop and narrow touch layouts."
+      ],
+      "exclusions": [
+        "No shared-town fishing, inventory grant, real-player changes or saved-preview restart."
+      ],
+      "evidence": [
+        "docs/evidence/IH2-198/PLAN.md"
+      ],
+      "progress_note": "Independent browser-practice candidate on feat/riverwalk-practice. Hosted acceptance pending."
+    },
+    {
+      "id": "IH2-199",
+      "title": "Read recent field notes in the Journal",
+      "status": "queued",
+      "owner_branch": "feat/recent-field-notes",
+      "goal": "Let short-screen players recover the full notice and timestamp without covering more of the game.",
+      "depends_on": [
+        "IH2-084"
+      ],
+      "acceptance": [
+        "Verify actual note text with timestamps, ordered capped history, duplicate suppression and resident switching.",
+        "Review stable desktop, narrow touch and 200% short landscape layouts without adding network work."
+      ],
+      "exclusions": [
+        "No stored transcripts, free-form messaging, saved-preview or database restart."
+      ],
+      "evidence": [
+        "docs/evidence/IH2-199/PLAN.md"
+      ],
+      "progress_note": "Independent Journal candidate based on accepted main. Local tests prepared for the later hosted batch."
+    },
+    {
+      "id": "IH2-208",
+      "title": "Show the set Riverwalk float in the world",
+      "status": "queued",
+      "owner_branch": "feat/riverwalk-float",
+      "goal": "Give the browser practice cast a visible shore-level trace and truthful readiness while keeping the Journal route.",
+      "depends_on": [
+        "IH2-198"
+      ],
+      "acceptance": [
+        "Verify actual cast, reload, camera/movement, reduced motion, short crop, reel and unchanged inventory."
+      ],
+      "exclusions": [
+        "No shared fishing, currency, item rewards, server or saved-service change."
+      ],
+      "evidence": [
+        "docs/evidence/IH2-208/PLAN.md"
+      ],
+      "progress_note": "Local presentation follow-up. Batch with Riverwalk practice."
+    },
+    {
       "id": "IH2-192",
       "title": "Earn and wear a visible Inkwood hood",
-      "status": "in_progress",
+      "status": "done",
       "owner_branch": "feat/inkwood-hood",
+      "progress_note": "Accepted through PR #108 and main 401b904c.",
       "goal": "Reward personal trail completion with a wearable, visible cosmetic and a short route from the last stamp to Equipment.",
       "depends_on": [
         "IH2-191"
@@ -3684,13 +3845,14 @@
         "No saved-preview restart, production deployment, paid services, real accounts or additional gear."
       ],
       "evidence": [
-        "docs/evidence/IH2-192/PLAN.md"
+        "docs/evidence/IH2-192/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ]
     },
     {
       "id": "IH2-193",
       "title": "Earn and switch to the Clerk cap",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/clerk-cap",
       "goal": "Give carpenters a visible earned style and prove a single interchangeable headwear slot.",
       "depends_on": [
@@ -3704,14 +3866,15 @@
         "No regional access, economy rewards, paid services or saved-preview restart."
       ],
       "evidence": [
-        "docs/evidence/IH2-193/PLAN.md"
+        "docs/evidence/IH2-193/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "A dependent candidate is saved on feat/clerk-cap. Local desktop and touch checks are complete. Hosted acceptance waits for the Inkwood base and the next batched gate."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-194",
       "title": "Animate nearby residents and headwear through confirmed steps",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/neighbor-walk-cycles",
       "goal": "Show walking neighbors and aligned headwear without more server calls or waking the idle loop for off-screen movement.",
       "depends_on": [
@@ -3725,14 +3888,15 @@
         "No server, economy, real-player or saved-preview change."
       ],
       "evidence": [
-        "docs/evidence/IH2-194/PLAN.md"
+        "docs/evidence/IH2-194/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "Presentation candidate on feat/neighbor-walk-cycles. Exact hosted acceptance waits for the equipment candidates."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-195",
       "title": "Find other residents on the shared town map",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/map-neighbors",
       "goal": "Help players meet in an existing district without chasing a moving pin or adding a server request.",
       "depends_on": [
@@ -3746,14 +3910,15 @@
         "No new networking, public user data, paid services, saved-preview or database restart."
       ],
       "evidence": [
-        "docs/evidence/IH2-195/PLAN.md"
+        "docs/evidence/IH2-195/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "Staged locally behind the headwear and nearby resident motion batch."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-196",
       "title": "Let residents wave hello in the square",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/town-wave",
       "goal": "Give shared residents a small friendly greeting with a clear action and receipt.",
       "depends_on": [
@@ -3767,14 +3932,15 @@
         "No chat, free-form text, economy effect, public release or saved-preview restart."
       ],
       "evidence": [
-        "docs/evidence/IH2-196/PLAN.md"
+        "docs/evidence/IH2-196/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "Staged locally behind the shared town map. Exact hosted acceptance waits for the headwear base and the next batched gate."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-197",
       "title": "Confirm a deliberate tap before walking on touch screens",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "fix/confirm-touch-walk",
       "goal": "Avoid accidental travel while a phone player swipes, pinches, holds or resizes the world.",
       "depends_on": [
@@ -3788,14 +3954,15 @@
         "No route, server, economy or saved-preview changes."
       ],
       "evidence": [
-        "docs/evidence/IH2-197/PLAN.md"
+        "docs/evidence/IH2-197/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "Focused browser acceptance passed locally on fix/confirm-touch-walk. Exact hosted acceptance waits for the combined batch."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-200",
       "title": "Mount nearby residents instead of distant canvas objects",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "perf/mount-nearby-residents",
       "goal": "Keep renderer work proportional to nearby company while preserving visibility and full map presence.",
       "depends_on": [
@@ -3810,10 +3977,727 @@
         "No server presence, gameplay authority, economy, paid resources or saved-preview changes."
       ],
       "evidence": [
-        "docs/evidence/IH2-200/PLAN.md"
+        "docs/evidence/IH2-200/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "Local renderer candidate staged behind touch and social visibility. Full hosted acceptance awaits the batched PR."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
+    },
+    {
+      "id": "IH2-201",
+      "title": "Verify shared Pumpworks combat and the first smithing and tailoring techniques",
+      "status": "queued",
+      "owner_branch": "feat/nov25-trade-practice",
+      "goal": "Make a movement-based encounter authoritative and give optional makers lasting, visible rewards for finishing distinct work.",
+      "depends_on": [
+        "IH2-196",
+        "IH2-197",
+        "IH2-200"
+      ],
+      "acceptance": [
+        "Verify server timing, movement, retries, independent residents, recovery, and saved training.",
+        "Verify exact craft deadlines, distinct uses, equipped layering, nearby visibility, and workshop independence.",
+        "Run full applicable database and all three browser shards on the exact combined candidate before merging."
+      ],
+      "exclusions": [
+        "No shared-target or player-versus-player combat, gear trading, paid resources, public deployment or saved-preview restart."
+      ],
+      "evidence": [
+        "docs/idle-hands-2/handoffs/2026-11-25-shared-combat-and-trades.md"
+      ],
+      "progress_note": "Playable local review work on feat/nov25-trade-practice. The earlier acceptance queue stays active, and the combined candidate needs the exact hosted gates."
+    },
+    {
+      "id": "IH2-202",
+      "title": "Turn the Lower Pumpworks side route into a playable dungeon outing",
+      "status": "queued",
+      "owner_branch": "feat/pumpworks-route-journal",
+      "goal": "Give residents an optional two-floor expedition with side discoveries, different enemy tells, a boss with visibly better loot, and a meaningful return shortcut.",
+      "depends_on": [
+        "IH2-201"
+      ],
+      "acceptance": [
+        "Find the tool chest and return to town without fighting the Collector. Reach the second floor by either upper route, then open the freight lift from below.",
+        "Use motion-based combat with one distinct weak enemy before shipping the optional Collector. Test keyboard and touch reads for its rush, pressure burst and recovery.",
+        "Verify each chest and boss reward against a server-owned encounter and owner-scoped receipt, including full Bag, concurrent retry, disconnect and instance closure.",
+        "Test whether first-time players notice a side route, recognize a safe exit and use or display its reward on a later visit."
+      ],
+      "exclusions": [
+        "No party loot, open player combat, unapproved loss of persistent gear, or dependency from housing and the main story."
+      ],
+      "evidence": [
+        "docs/idle-hands-2/design/WORLD_AND_SYSTEMS_DESIGN.md",
+        "tools/lower-pumpworks-study/index.html",
+        "docs/idle-hands-2/handoffs/2026-11-25-lower-pumpworks.md",
+        "docs/idle-hands-2/handoffs/2026-11-30-pumpworks-expedition.md"
+      ],
+      "progress_note": "Playable local candidate has the filter mite and valve crawler, four owner-scoped chests, optional Collector, freight lift, and visitor-visible Overdue Gauge. The Route card, Journal, first-clear practice and field ration complete the next review batch. Exact hosted checks and first-time player acceptance remain pending."
+    },
+    {
+      "id": "IH2-203",
+      "title": "Improve Pumpworks recovery, combat reads and the lower-floor return",
+      "status": "queued",
+      "owner_branch": "review/nov30-pumpworks-playtest",
+      "goal": "Make a second trip easier to plan, give the different weapons readable openings, and make the return loop discoverable on a phone.",
+      "depends_on": ["IH2-202"],
+      "acceptance": [
+        "Clear the first survey and borrow the blade. Confirm the earned weapon, recovery timing and scoped outfit inspection.",
+        "Walk the Wheelhouse in both directions using touch and keyboard. Keep the Collector reward gated by its encounter.",
+        "Check real desktop and narrow phone framing, then run the complete database and three browser groups on the exact review head."
+      ],
+      "exclusions": [
+        "No persistent gear loss, party loot or public release."
+      ],
+      "evidence": [
+        "docs/idle-hands-2/handoffs/2026-11-30-wheelhouse.md",
+        "docs/idle-hands-2/handoffs/2026-11-30-archive-waterline-chart.md",
+        "docs/idle-hands-2/handoffs/2026-11-30-dungeon-first-aid.md",
+        "docs/idle-hands-2/handoffs/2026-12-02-lower-return.md",
+        "docs/idle-hands-2/handoffs/2026-12-02-satchel-route.md",
+        "docs/idle-hands-2/handoffs/2026-12-02-lower-sluice.md",
+        "docs/idle-hands-2/handoffs/2026-12-02-journal-lost-property.md",
+        "docs/idle-hands-2/handoffs/2026-12-02-chest-glint.md",
+        "docs/evidence/IH2-203/REPORT.md",
+        "docs/idle-hands-2/handoffs/2026-12-02-pumpworks-wayfinding.md"
+      ],
+      "progress_note": "The expedition candidate adds first-aid and satchel navigation, a readable shelf sign, a Journal cue, a stair walk around uncleared encounters and a confirmed chest reveal. Exact hosted checks and a first-player outing remain open."
+    },
+    {
+      "id": "IH2-204",
+      "title": "Playtest earned Strength, Dexterity and Intelligence",
+      "status": "queued",
+      "owner_branch": "design/earned-attributes",
+      "goal": "Earn long-term build choices through distinct milestones and preserve weapon-specific practice.",
+      "depends_on": ["IH2-203"],
+      "acceptance": [
+        "Compare baseline and trained Health and recovery across real encounters on desktop and touch.",
+        "Prove one-time attribute progression on both old and new saves, and conserve allocated and unspent points through retries.",
+        "Introduce Intelligence with a usable spell and readable Mana once the Health and Dexterity playtest is complete."
+      ],
+      "exclusions": [
+        "No repeatable-rematch or payment grants, forced build choices, combat respec, or production rollout in the design slice."
+      ],
+      "evidence": [
+        "docs/idle-hands-2/design/ADVENTURER_ATTRIBUTES.md",
+        "docs/idle-hands-2/handoffs/2026-11-30-staff-ward.md"
+      ],
+      "progress_note": "Separate connected candidates implement Strength, Dexterity and Intelligence with a Lower Pumpworks staff Ward. Player balance and exact integrated release validation remain open."
+    },
+    {
+      "id": "IH2-205",
+      "title": "Playtest field armor wear and forge service",
+      "status": "queued",
+      "owner_branch": "feat/field-armor-repair-pilot",
+      "goal": "Make a crafted vest worth maintaining while preserving a practical fallback and earned finishes.",
+      "depends_on": ["IH2-203"],
+      "acceptance": [
+        "Compare the durable riveted vest with a free loan across repeat outings. Verify that players notice the warning and understand what a repair costs and how much life it restores.",
+        "Verify hit settlement, diminishing repair ceilings, material conservation, stale reads, retries and the defeat checkpoint. Review on desktop and touch.",
+        "Finish the full database and three browser groups on the exact integrated revision before merging."
+      ],
+      "exclusions": [
+        "No trading, salvaging, crafted-copy inventory, paid items or rollout from the isolated pilot."
+      ],
+      "evidence": [
+        "docs/idle-hands-2/design/FIELD_ARMOR_CONDITION.md",
+        "docs/idle-hands-2/handoffs/2026-11-30-field-armor-pilot.md"
+      ],
+      "progress_note": "Connected practice candidate. The replacement economy and actual repair frequency still need a first-player playtest."
+    },
+    {
+      "id": "IH2-206",
+      "title": "Connect Hidden Valley to the shared town",
+      "status": "queued",
+      "owner_branch": "feat/connected-hidden-valley",
+      "goal": "Make the terraced orchard and meeting green a safe shared destination with an earned two-way road.",
+      "depends_on": ["IH2-203"],
+      "acceptance": [
+        "Finish Wren’s route card and take the real Mossbank ridge road. Confirm entry and the exact return checkpoint without changing workshop holdings.",
+        "Verify that an unfinished neighbor cannot enter, that current residents see each other only in the same valley, and that reloading restores the correct place.",
+        "Walk the ridge, map and house approach on desktop and phones. Finish exact integrated checks before hosting the candidate."
+      ],
+      "exclusions": [
+        "No orchard rewards, town projects, housing allocation, saved practice restart or deployment from this travel slice."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-connected-hidden-valley.md"],
+      "progress_note": "The connected road is playable with a completed route card. The saved graft follows on its own candidate."
+    },
+    {
+      "id": "IH2-207",
+      "title": "Give the shared orchard its first timed graft",
+      "status": "queued",
+      "owner_branch": "feat/shared-valley-graft",
+      "goal": "Let Mabel teach one meaningful choice that grows into the resident’s own illustrated result on a later visit.",
+      "depends_on": ["IH2-206"],
+      "acceptance": [
+        "Verify a real phone selection, exact server deadline and a return to the established tree. Keep current work and materials intact during the wait.",
+        "Verify two tabs, concurrent choices, a lost reply, a failed saved-state write and owner privacy.",
+        "Run exact integrated database and browser release checks before connecting more nursery rewards."
+      ],
+      "exclusions": [
+        "No personal fruit economy, second home grant, trading, public deployment or saved-preview restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-shared-valley-graft.md"],
+      "progress_note": "Connected practice has three graft varieties and a private Journal record. The first-pressing keepsake follows on a downstream candidate."
+    },
+    {
+      "id": "IH2-209",
+      "title": "Give the first orchard return a displayable reward",
+      "status": "queued",
+      "owner_branch": "feat/valley-first-pressing",
+      "goal": "Turn the graft’s established stage into a second short town visit and one keeper print.",
+      "depends_on": ["IH2-207"],
+      "acceptance": [
+        "Deny a young graft, then earn the single print at the actual Cider court after its fixed deadline.",
+        "Verify private Journal ownership, rollback and replay, and the visitor view only after explicit display.",
+        "Finish the full exact connected acceptance gates before expanding the shared press."
+      ],
+      "exclusions": [
+        "No repeated fruit rewards, paid inventory, market, housing grant, deployment or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-valley-first-pressing.md"],
+      "progress_note": "Native and both browser engines verified the first pressing and visitor-visible print. First-player pacing and integrated release checks are pending."
+    },
+    {
+      "id": "IH2-210",
+      "title": "Give the Cider court a shared improvement",
+      "status": "queued",
+      "owner_branch": "feat/valley-court-canopy",
+      "goal": "Let residents make a visible change at the orchard together and give players a clear route back when a first graft is ready.",
+      "depends_on": ["IH2-209"],
+      "acceptance": [
+        "Verify one debit per contribution, a single final kit, a fixed opening time, and room-scoped updates.",
+        "Play through contribution on a phone, see the same opening on a second resident, and clear graft readiness after claiming the print.",
+        "Complete exact integrated checks before source acceptance."
+      ],
+      "exclusions": [
+        "No fruit economy, housing entitlement, additional currency, deployment or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-valley-court-canopy.md"],
+      "progress_note": "The source candidate adds the shared canopy, scoped updates, and Journal shortcut. First-player pacing and exact hosted acceptance remain due."
+    },
+    {
+      "id": "IH2-211",
+      "title": "Playtest nearby speech and a timestamped chat journal",
+      "status": "queued",
+      "owner_branch": "feat/nearby-town-chat",
+      "depends_on": ["IH2-210"],
+      "goal": "Let nearby fictional residents talk while exploring the square, Mossbank or Hidden Valley.",
+      "acceptance": [
+        "Resolve sender and nearby audience on the service and keep other rooms and disconnected residents outside the delivery.",
+        "Show typed speech and a separate timestamped journal on a phone, retry a dropped response once and verify the original audience after refresh.",
+        "Retain standard browser groups and obtain complete exact source acceptance before release."
+      ],
+      "exclusions": [
+        "No hosted chat, real accounts, private messages, party scopes or message monitoring."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-nearby-chat.md"],
+      "progress_note": "The bounded local practice candidate delivers literal public speech nearby and preserves only recent entries each recipient heard. Device review and real social operations remain open."
+    },
+    {
+      "id": "IH2-212",
+      "title": "Give Tailoring a third technique and a displayable hanging",
+      "status": "queued",
+      "owner_branch": "feat/tailored-notice-hanging",
+      "goal": "Let a resident practice edging, sew an original decoration and optionally show it to visitors.",
+      "depends_on": ["IH2-211"],
+      "acceptance": [
+        "Verify prior technique, fitting station, 30-minute deadline, one material debit and idempotent collection.",
+        "Preview and collect in the real sewing panel; a visitor can inspect only an explicitly displayed home item.",
+        "Finish the exact integrated acceptance with the ordinary server and browser groups."
+      ],
+      "exclusions": [
+        "No item trade, reset, local save import, hosting or actual player inventory changes."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-tailored-notice-hanging.md"],
+      "progress_note": "The connected candidate adds original visual art, a third technique and a reusable home display. Assumptions on pacing and first-device play remain open."
+    },
+    {
+      "id": "IH2-213",
+      "title": "Show wear in the combat readout and refine recently added panels",
+      "status": "queued",
+      "owner_branch": "fix/readable-field-condition",
+      "goal": "Give residents a clear wear warning during combat and keep unfamiliar new controls usable at enlarged text.",
+      "depends_on": ["IH2-212"],
+      "acceptance": [
+        "Check three- and four-action combat layouts, condition warnings and the existing Collector journey.",
+        "Verify the chat composer, sewing project and canopy detail remain usable on narrow and short viewports.",
+        "Run the complete current browser groups and exact hosted gates before acceptance."
+      ],
+      "exclusions": [
+        "No combat-rule, repair-price, live player, hosted billable usage or saved-service changes."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-field-condition-readability.md"],
+      "progress_note": "The review combines the latest source and fixes two regressions in the earlier required browser checks. Full exact integrated acceptance is pending."
+    },
+    {
+      "id": "IH2-214",
+      "title": "Forge an optional inspection lantern",
+      "status": "queued",
+      "owner_branch": "feat/field-lantern",
+      "goal": "Give advanced smithing a tangible accessory that changes the look of field exploration.",
+      "depends_on": ["IH2-213"],
+      "acceptance": [
+        "Verify the earlier technique, proximity, one debit, exact fixed deadline, and receipt replay.",
+        "Collect and pack in the real game, compare the lit and packed frames, and confirm a lower-floor reload.",
+        "Retain exact full integrated checks and the unlit playable route."
+      ],
+      "exclusions": [
+        "No combat bonus, fuel economy, mandatory darkness gate, public deployment or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-inspection-lantern.md"],
+      "progress_note": "Connected practice renders a belt lantern and world glow. First-player pacing and complete integration gates remain due."
+    },
+    {
+      "id": "IH2-215",
+      "title": "Earn an additional training point from the Collector’s original trophy",
+      "status": "queued",
+      "owner_branch": "feat/collector-training-milestone",
+      "goal": "Make the optional dungeon milestone useful across several character builds.",
+      "depends_on": ["IH2-214"],
+      "acceptance": [
+        "One saved Collector claim adds one point while an unclaimed victory and a rematch add none.",
+        "Check allocation, individual tier limits, keyboard and touch controls, and persisted state.",
+        "Complete exact combined checks before release."
+      ],
+      "exclusions": [
+        "No healing grant, new per-stat effect or threshold, paid service, saved-service restart or live player mutation."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-collector-training.md"],
+      "progress_note": "The connected prototype accepts a third allocated point from the original trophy while keeping each attribute capped at two tiers."
+    },
+    {
+      "id": "IH2-216",
+      "title": "Let neighbors offer a workshop material from the café",
+      "status": "queued",
+      "owner_branch": "feat/supply-favors",
+      "goal": "Make a small act of help possible with a private invitation and a clear choice to accept.",
+      "depends_on": ["IH2-215"],
+      "acceptance": [
+        "A private offer holds no material out of circulation. Acceptance conserves stock and checks capacity and location.",
+        "A recipient sees a private notification, reads the offer off-site, and can walk to the shelf to respond.",
+        "Verify a dropped response, expiry and rollback, then run all exact browser groups and hosted gates."
+      ],
+      "exclusions": [
+        "No public market, sell orders, currency trade, real inventory changes or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-supply-favors.md"],
+      "progress_note": "The connected prototype has a café shelf, private Journal notices and a confirmed transfer between fictional residents."
+    },
+    {
+      "id": "IH2-217",
+      "title": "Make expedition readiness and neighbor offers easier to read",
+      "status": "queued",
+      "owner_branch": "fix/expedition-readiness",
+      "goal": "Explain vest life and training choices before the next outing and make the shelf dependable across tabs.",
+      "depends_on": ["IH2-216"],
+      "acceptance": [
+        "Confirm the last protected hit, Forge and Bag estimates, and the first saved Collector claim cue.",
+        "Check the three attributes with keyboard, touch and enlarged text and keep offer context with the response controls.",
+        "Verify second-tab revision refresh and recover from an interrupted shelf read, then finish all exact integrated gates."
+      ],
+      "exclusions": [
+        "No new stat effects, wear rules, prices, hosted check costs, saved-service startup or real player changes."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-expedition-readiness.md"],
+      "progress_note": "The review candidate combines the field and town changes with clearer readiness and a shelf failure recovery path."
+    },
+    {
+      "id": "IH2-218",
+      "title": "Eat a packed orchard snack during a lower outing",
+      "status": "queued",
+      "owner_branch": "feat/orchard-field-snack",
+      "goal": "Give cooking and café kindness a practical use after the starter ration is gone.",
+      "depends_on": ["IH2-217"],
+      "acceptance": [
+        "Accept a real café parcel and debit the established pantry only with a successful health and receipt write.",
+        "Refuse full Health and repeated eating during the server cooldown. Preserve health, stock and exact count across retries and restart.",
+        "Use the existing Eat slot and keep short controls readable and walkable. Complete exact integrated gates."
+      ],
+      "exclusions": [
+        "No hunger decay, multiple active bonuses, new material, real inventory change, hosting or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-orchard-field-snack.md"],
+      "progress_note": "The connected candidate accepts home-packed and gifted food through the existing pantry. It keeps the starter oatcake as the first option."
+    },
+    {
+      "id": "IH2-219",
+      "title": "Sew a dyeable workshop coat and show the layered outfit",
+      "status": "queued",
+      "owner_branch": "feat/workshop-coat",
+      "goal": "Give tailors another wearable with a distinct shape, a saved dye and room for the resident's existing gear.",
+      "depends_on": ["IH2-218"],
+      "acceptance": [
+        "Spend supplies once after the hanging, honor the exact deadline, and preserve earlier layers and display rights.",
+        "Preview the coat with existing layers before committing. Only the worn dye reaches current nearby residents.",
+        "Keep an already-open Bag, fitting panel and Journal current across tabs. Finish exact integrated local and hosted gates."
+      ],
+      "exclusions": [
+        "No weather or armor stat change, new wearable trading, real inventory change, saved-service restart or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-workshop-coat.md"],
+      "progress_note": "The connected prototype uses an original four-facing coat and three fabric colors. Open fit drafts refresh before saving over another tab."
+    },
+    {
+      "id": "IH2-220",
+      "title": "Share two earned keepsakes in an expanded home",
+      "status": "queued",
+      "owner_branch": "feat/expanded-home-gallery",
+      "goal": "Give residents another visible reason to expand and decorate their home.",
+      "depends_on": ["IH2-219"],
+      "acceptance": [
+        "Let the owner privately preview each frame, place two different earned items and move one item without duplicating it.",
+        "Show both confirmed keepsakes and their stories to current visitors only. Keep the workroom display reachable on a narrow phone.",
+        "Preserve existing entry displays and ownership. Complete exact integrated validation."
+      ],
+      "exclusions": [
+        "No extra charge, new purchase or entitlement, saved-service restart or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-expanded-home-display.md"],
+      "progress_note": "The connected expansion has a wall mount near the workroom approach. Putting a keepsake into an occupied frame returns the previous keepsake to the owner's collection."
+    },
+    {
+      "id": "IH2-221",
+      "title": "Give optional Collector rematches one repeatable forge material",
+      "status": "queued",
+      "owner_branch": "feat/collector-salvage",
+      "goal": "Give players a reason to revisit the Collector and a modest second route to repair a vest.",
+      "depends_on": ["IH2-220"],
+      "acceptance": [
+        "Stage one Scrap after a confirmed rematch win and credit the stock and receipt atomically at the tray.",
+        "Cap the tray at one piece and require one day after pickup before another win pays. Leave unpaid practice available.",
+        "Keep won fights and salvage recoverable during transient write failure. Check the route and direct interaction on phone and short screens."
+      ],
+      "exclusions": [
+        "No repeated trophy or training credit, paid reward, modification of saved services or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-collector-salvage.md"],
+      "progress_note": "A guarded native extension covers failed staging and pickup, a full Bag, maximum record revision, replay, cooldown and another eligible win. Connected browser checks use a synthetic resident with pending salvage."
+    },
+    {
+      "id": "IH2-222",
+      "title": "Show physical vest wear during connected play",
+      "status": "queued",
+      "owner_branch": "feat/vest-wear-art",
+      "goal": "Let a resident see their vest becoming worn or broken in the world.",
+      "depends_on": ["IH2-221"],
+      "acceptance": [
+        "Place distinct original wear and break marks on the four existing vest poses, including while walking.",
+        "Drive the art from the confirmed active condition. Remove damage marks after repair, exchange or packing.",
+        "Retain conspicuous textual condition information and confirm it in connected touch and desktop play."
+      ],
+      "exclusions": [
+        "No armor rules, purchases, other resident disclosures, saved-service restart or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-vest-wear-art.md"],
+      "progress_note": "The connected build draws a small owner-only broken tear or two worn scuffs. A narrow HUD and Equipment still show readable labels and exact remaining protection."
+    },
+    {
+      "id": "IH2-223",
+      "title": "Leave an optional preset note when visiting a home",
+      "status": "queued",
+      "owner_branch": "feat/home-guestbook",
+      "goal": "Give visits a warm and low-friction social gesture alongside displays.",
+      "depends_on": ["IH2-222"],
+      "acceptance": [
+        "Start closed. Let homeowners open or close their own book, read saved stamps privately and moderate them.",
+        "Preview the full preset before signing. Save one note per visitor and allow that visitor to withdraw it.",
+        "Keep notes inside the visited home. Conserve existing stock, support exact receipts and check real desktop and narrow touch interaction."
+      ],
+      "exclusions": [
+        "No free-form writing, external message, currency or skill reward, saved-service restart or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-home-guestbook.md"],
+      "progress_note": "The candidate keeps up to twelve notes per home and uses the existing visit and room-scoped invalidation channels."
+    },
+    {
+      "id": "IH2-224",
+      "title": "Compare practical weapon statistics in Equipment",
+      "status": "queued",
+      "owner_branch": "feat/weapon-readout",
+      "goal": "Help players pick a weapon before an expedition with simple facts and readable phone controls.",
+      "depends_on": ["IH2-223"],
+      "acceptance": [
+        "Show normal damage, counter damage, reach and attack recovery alongside each owned weapon.",
+        "Use current confirmed practice and Dexterity from the same calculations as combat.",
+        "Verify the numbers and an actual equip action on desktop, narrow touch and short enlarged text."
+      ],
+      "exclusions": [
+        "No new combat rules, equipment attributes, training award, saved-service restart or hosting."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-weapon-readout.md"],
+      "progress_note": "The Bag compares each owned weapon and keeps the existing skill meter, equip action and one-weapon rule."
+    },
+    {
+      "id": "IH2-225",
+      "title": "Run more database checks locally on a disposable native fixture",
+      "status": "queued",
+      "owner_branch": "feat/disposable-server-checks",
+      "goal": "Keep effective local validation available with the saved services and Docker stopped.",
+      "depends_on": ["IH2-224"],
+      "acceptance": [
+        "Create and verify a dedicated PostgreSQL 16 fixture, run the complete test suite and one guarded process restart with exact source evidence.",
+        "Check every shipped durable table during both settlement and the browser conservation exercise.",
+        "Leave required hosted checks and their Docker-specific recovery coverage in place."
+      ],
+      "exclusions": [
+        "No changes to paid usage, billing, branch protection, repository visibility or saved services."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-11-30-disposable-server-checks.md"],
+      "progress_note": "The native runner adds full local domain and connected checks, the café and housing archives, both twenty-resident load suites, and a real disposable database restart."
+    },
+    {
+      "id": "IH2-226",
+      "title": "Count useful attacks across the first lower-floor fight",
+      "status": "queued",
+      "owner_branch": "feat/lower-fight-weapon-practice",
+      "goal": "Make players learn from fighting well throughout a first outing, with a bounded single save.",
+      "depends_on": ["IH2-203"],
+      "acceptance": [
+        "Give practice for each confirmed qualifying contact on first clear, with a per-enemy and per-weapon cap.",
+        "Verify nonlethal contacts, replay, stale-clear rollback, private ownership, and no practice on rematches.",
+        "Inspect a real rod or blade receipt and its Bag progress on touch and desktop. Complete exact local and hosted gates."
+      ],
+      "exclusions": [
+        "No repeated skill farming, new permanent rank cap, hosted game, real player changes or saved-service restart."
+      ],
+      "evidence": [
+        "docs/idle-hands-2/handoffs/2026-12-02-lower-weapon-practice.md",
+        "docs/idle-hands-2/handoffs/2026-12-02-bag-field-gear.md"
+      ],
+      "progress_note": "The combined local review accumulates confirmed hits during a first fight and settles their credit with the clear. Acceptance and player balance review are pending."
+    },
+    {
+      "id": "IH2-227",
+      "title": "Name the nearby reading action in a home",
+      "status": "queued",
+      "owner_branch": "fix/home-readable-actions",
+      "goal": "Help a visitor connect the main button to the notebook or drafting board they just approached.",
+      "depends_on": ["IH2-180", "IH2-182"],
+      "acceptance": [
+        "Show matching visible labels and accessible names beside each existing stop.",
+        "Verify actual desktop keyboard use and narrow touch use with enlarged text and the existing owner and visitor views.",
+        "Keep the household name readable in the narrow enlarged home without crowding the visit action.",
+        "Keep navigation, reach, ownership, private work and saved layouts intact. Apply the ordinary exact acceptance checks."
+      ],
+      "exclusions": [
+        "No new rooms, rewards, navigation commands, hosted changes or real player data."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-home-actions.md"],
+      "progress_note": "Follow-up developed separately while the combined combat checkpoint runs its exact local gate."
+    },
+    {
+      "id": "IH2-228",
+      "title": "Give short dungeon views enough room for enemy cues",
+      "status": "queued",
+      "owner_branch": "fix/compact-dungeon-framing",
+      "goal": "Expose more of the dangerous footprint and the full foe without asking players to chase a changing camera.",
+      "depends_on": ["IH2-203"],
+      "acceptance": [
+        "Compare the visible pressure ring, player and Collector at enlarged portrait and landscape sizes.",
+        "Verify the camera holds its scale across encounter phases, ordinary sizes keep their framing, labels stay readable, and a real tap reaches the intended location after resize.",
+        "Keep each real staff action within its own touch target at enlarged text.",
+        "Give the crawler and Collector readable poses derived from their existing confirmed warnings and opening, including with reduced motion.",
+        "Keep the original game positions, collision, combat timing and full acceptance checks."
+      ],
+      "exclusions": [
+        "No attack changes, phase-driven zoom, paid assets, gameplay preview release or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-compact-dungeon-framing.md"],
+      "progress_note": "A separate follow-up to the fully verified December 2 polish candidate. The compact view is ready for exact local and physical-phone checks."
+    },
+    {
+      "id": "IH2-229",
+      "title": "Draw continuous roads with distinct surfaces in Ledgerwick",
+      "status": "queued",
+      "owner_branch": "feat/connected-town-roads",
+      "goal": "Distinguish the civic street, river lane and country paths while removing internal borders at crossings.",
+      "depends_on": ["IH2-228"],
+      "acceptance": [
+        "Compare the old and new main crossing at phone and 4K sizes, including a real crossing tap and position reload.",
+        "Give the orchard and meadow visibly less formal dirt lanes that skirt existing scenery.",
+        "Preserve authored destinations, geometry, saves and the exact local and hosted checks."
+      ],
+      "exclusions": [
+        "No road-speed bonuses, collision or map-coordinate edits, paid assets, hosted game, real data or saved-service restart."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-connected-town-roads.md"],
+      "progress_note": "Original art follow-up to the owner's road screenshot, with responsive crossing and seam evidence."
+    },
+    {
+      "id": "IH2-230",
+      "title": "Give the river and standing water different identities",
+      "status": "queued",
+      "owner_branch": "feat/living-town-water",
+      "goal": "Give the main-town river a legible current and make the orchard and Founders’ ponds recognizable from the bank.",
+      "depends_on": ["IH2-229"],
+      "acceptance": [
+        "Use continuous irregular banks, depth and shoreline details without creating false crossings.",
+        "Verify actual day and night rendering, world-anchored current and the existing reduced-motion behavior on desktop and phones.",
+        "Preserve existing collisions, bridges, walk routes, river survey and saved progress, and run the exact acceptance checks."
+      ],
+      "exclusions": [
+        "No swimming, new access or reward rules, saved-service restart, paid assets or rollout to other regions."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-living-town-water.md"],
+      "progress_note": "Original main-town scenery with matched native view and bank checks."
+    },
+    {
+      "id": "IH2-231",
+      "title": "Preview an earned expedition keepsake from the Journal",
+      "status": "queued",
+      "owner_branch": "feat/journal-keepsake-preview",
+      "goal": "Make the connection between bringing a trophy home and showing it to a visitor easy to find.",
+      "depends_on": ["IH2-220", "IH2-230"],
+      "acceptance": [
+        "Open the existing keepsake preview with the earned item selected from a confirmed personal home.",
+        "Check desktop keyboard and narrow touch focus, free cancel, explicit confirmation, retry and the visitor view.",
+        "Preserve identity, ownership, arrival, display slots and server-side validation."
+      ],
+      "exclusions": [
+        "No new awards, purchases, automatic placement, travel or paid usage."
+      ],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-journal-keepsake-preview.md"]
+    },
+    {
+      "id": "IH2-232",
+      "title": "Give Mossbank and Hidden Valley distinct waterways",
+      "status": "queued",
+      "owner_branch": "feat/regional-waterways",
+      "goal": "Use the current and shoreline to distinguish a working millrace from a quiet irrigation stream.",
+      "depends_on": ["IH2-230"],
+      "acceptance": [
+        "Retain original regional banks, terrain and bridge art while varying the visible water and its pace.",
+        "Confirm native regional routes, resting and moving water, and the Places map on desktop and phone."
+      ],
+      "exclusions": ["No new crossings, physical changes, resources or paid assets."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-regional-waterways.md"]
+    },
+    {
+      "id": "IH2-233",
+      "title": "Help players find the dungeon loot they unlocked",
+      "status": "queued",
+      "owner_branch": "feat/pumpworks-ready-rewards",
+      "goal": "Let a successful fight lead to an obvious next action without moving or collecting on the player's behalf.",
+      "depends_on": ["IH2-226", "IH2-231"],
+      "acceptance": [
+        "Show a current-floor guarded chest when the guard is down and the chest is unclaimed.",
+        "Focus the existing route destination for keyboard and touch; keep movement and claiming separate.",
+        "Verify guarded, ready and collected states and unchanged loot across reload."
+      ],
+      "exclusions": ["No changes to combat, progression, currency, rewards or routing permissions."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-pumpworks-ready-rewards.md"]
+    },
+    {
+      "id": "IH2-234",
+      "title": "Give worn field gear an understandable service route",
+      "status": "queued",
+      "owner_branch": "feat/gear-service-directions",
+      "goal": "Tell a player what service their vest can receive and lead them to the correct station.",
+      "depends_on": ["IH2-205", "IH2-233"],
+      "acceptance": [
+        "Show a free locker exchange for a broken loan vest and a matching riveted repair or replacement quote.",
+        "Use explicit station confirmation and keep lower-floor routes separate from direct travel.",
+        "Check narrow touch repair arrival, condition after reload and the broken loan exchange."
+      ],
+      "exclusions": ["No new materials, costs, automatic service or condition rules."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-gear-service.md"]
+    },
+    {
+      "id": "IH2-235",
+      "title": "Show housing construction and ready stages on the street and in Places",
+      "status": "queued",
+      "owner_branch": "feat/readable-housing-construction",
+      "goal": "Make an active housing project visibly different from an empty lot and from a home you can visit.",
+      "depends_on": ["IH2-223", "IH2-234"],
+      "acceptance": [
+        "Render construction framing and a different ready shape from the public confirmed stage.",
+        "Show the same stage in Places and when inspecting a site. Keep ready first homes closed until formal completion.",
+        "Check desktop and narrow homeowner and visitor views with honest fixture labeling."
+      ],
+      "exclusions": ["No changes to timers, parcels, deeds, payments, ownership or collision."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-housing-construction-stage.md"]
+    },
+    {
+      "id": "IH2-236",
+      "title": "Put a character paper doll and stats in Gear",
+      "status": "queued",
+      "owner_branch": "feat/gear-paper-doll",
+      "goal": "Let a player understand the outfit, correct gear destination and current stats from one Equipment panel.",
+      "depends_on": ["IH2-219", "IH2-224", "IH2-234"],
+      "acceptance": [
+        "Show only the current worn layers and confirmed statistics. Provide a shortcut into existing field training.",
+        "Keep packed objects and labeled gear sockets actionable via drag, touch and keyboard.",
+        "Compare desktop, phone and enlarged text and preserve the existing equipment commands."
+      ],
+      "exclusions": ["No new slots, skill rules, equipment authority, portrait asset licenses or currency."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-gear-paper-doll.md"]
+    },
+    {
+      "id": "IH2-239",
+      "title": "Read Gear facts quickly on mouse, keyboard and touch",
+      "status": "queued",
+      "owner_branch": "feat/paper-doll-item-previews",
+      "goal": "Let players check an item’s destination, role and facts before deciding what to wear.",
+      "depends_on": ["IH2-236"],
+      "acceptance": [
+        "Hover and focus show key facts and point to the matching socket. Escape dismisses the preview.",
+        "Tap opens a legible action card on a phone. Hold and move still starts a deliberate drag.",
+        "Read stats from the same confirmed item view and preserve loadout, counts and position during inspection."
+      ],
+      "exclusions": ["No new equipment bonuses, ability rules, networks or imported visuals."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-paper-doll-item-previews.md"]
+    },
+    {
+      "id": "IH2-240",
+      "title": "Give crafted items and encounter rewards independent rarity and source labels",
+      "status": "queued",
+      "owner_branch": "feat/item-rarity-labels",
+      "goal": "Identify rare finds with a readable color and label while preserving the reason each item is special.",
+      "depends_on": ["IH2-239", "IH2-219", "IH2-202"],
+      "acceptance": [
+        "Show common, uncommon and rare labels and retain the actual method of acquisition.",
+        "Use color with text and keep gear actions, combat values, ownership and chest rules unchanged."
+      ],
+      "exclusions": ["No new drop rates, grants, required items, transactions or changes to combat stats."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-02-item-rarity.md"]
+    },
+    {
+      "id": "IH2-241",
+      "title": "Rehearse monster, quest and crafted collection rewards",
+      "status": "queued",
+      "owner_branch": "design/collector-reward-routes",
+      "goal": "Make lucky drops exciting while keeping useful solo and crafting routes predictable.",
+      "depends_on": [
+        "IH2-240"
+      ],
+      "acceptance": [
+        "Play through a lucky dial drop and a full recovery streak on desktop and phone.",
+        "Show that a Forge order can be Rare and that the Riverwalk quest has its own item.",
+        "Confirm repeated claims and retries neither duplicate nor replace awards."
+      ],
+      "exclusions": [
+        "Study only. No shared state, production timers, drop rate changes or live item grants."
+      ],
+      "evidence": [
+        "docs/idle-hands-2/handoffs/2026-12-02-collector-reward-routes.md"
+      ]
+    },
+    {
+      "id": "IH2-242",
+      "title": "Sew and wear independent Work trousers",
+      "status": "blocked",
+      "blocked_reason": "Implemented with local proof. Reconcile with combined source acceptance after #108 and #109. Do not rebuild.",
+      "owner_branch": "feat/tailored-work-trousers",
+      "goal": "Give two early crafting choices and an independent leg slot that players can see alongside worn shoes, shirt and armor.",
+      "depends_on": ["IH2-030"],
+      "acceptance": [
+        "Use the actual shared sewing table to start, collect, color and wear Work trousers while an ordinary bench job continues.",
+        "Prove one material debit, no early collection, durable color and fit, and public appearance only when worn.",
+        "Verify action size and visible layering on desktop and narrow phones. Keep all existing equipment and saves compatible."
+      ],
+      "exclusions": ["No armor bonus, progression modifier, extra station capacity, game hosting or saved-service restart."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-03-work-trousers.md"]
     }
   ],
-  "source_status_note": "PR #107 is accepted on main. Inkwood headwear and trail guidance form the next candidate."
+  "source_status_note": "PRs #108 and #109 accepted in order. IH2-243 tracks the integrated December source. Older queued items can have implementations already present. Audit their evidence before adding or rewriting functionality."
 }

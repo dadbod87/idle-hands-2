@@ -1,3 +1,4 @@
+import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {preCommissionWorkshop} from './legacy-workshop.ts';
 import {test,expect,type Page} from '@playwright/test';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
@@ -8,16 +9,49 @@ const state=(p:Page)=>p.evaluate(()=>(window as any).__pilot.workshop());
 const feet=(p:Page)=>p.evaluate(()=>(window as any).__pilot.snapshot());
 async function ready(p:Page){await p.goto('/');await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);}
 async function close(p:Page){await p.getByRole('button',{name:'Close panel',exact:true}).click();}
-test('phone garden: direct beds, free preview/cancel, stable planting controls, original action and short enlarged layout',async({browser})=>{
- const context=await browser.newContext({viewport:{width:360,height:640},hasTouch:true}),page=await context.newPage();const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1'||u.protocol==='data:')return route.continue();external.push(u.origin);return route.abort();});
+test('phone garden: seed stack walks, direct beds, free preview, stable planting and short enlarged layout',async({browser,baseURL},info)=>{
+ const origin=new URL(baseURL!).origin;
+ const context=await browser.newContext({viewport:{width:360,height:640},hasTouch:true}),page=await context.newPage();const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin||u.protocol==='data:')return route.continue();external.push(u.origin);return route.abort();});
  try{
-  await ready(page);const base=await state(page);await page.locator('#journal').click();await page.getByRole('button',{name:'Your allotment · crops, markers & quests',exact:true}).click();await page.getByRole('button',{name:'Walk to the beds',exact:true}).click();await expect.poll(async()=>(await feet(page)).room,{timeout:process.env.CI?40000:15000}).toBe('garden');await expect(page.getByRole('dialog')).toBeVisible();await expect(page.locator('#panel-title')).toHaveText('Your rented allotment');await close(page);await page.screenshot({path:dir+'/garden-phone-empty.png'});
+  await ready(page);const base=await state(page);
+  await page.locator('#bag').tap();
+  await bagPocket(page,'garden').tap();
+  await inspectBagItem(page,'Radish seeds',true);
+  const route=page.getByRole('button',{name:'Walk to the allotment beds · Radish seeds',exact:true});
+  await expect(route).toBeVisible();
+  await route.tap();
+  await expect.poll(async()=>(await feet(page)).room,{timeout:process.env.CI?40000:20000}).toBe('garden');
+  await expect(page.locator('#panel-title')).toHaveText('Your rented allotment');
+  const preview=page.locator('[data-garden-action=preview-plant]');
+  await expect(preview).toBeFocused();
+  await page.setViewportSize({width:320,height:640});
+  await expect(preview).toHaveAccessibleName('Preview radish planting · free');
+  await expect(preview).toBeInViewport({ratio:1});
+  await expect(page.getByRole('radio',{name:'Radish with ambitions'})).toBeChecked();
+  expect((await state(page)).garden.seeds).toEqual(base.garden.seeds);
+  await page.screenshot({path:info.outputPath('phone-bag-to-radish-bed.png')});
+  await page.setViewportSize({width:360,height:640});
+  await close(page);await page.screenshot({path:dir+'/garden-phone-empty.png'});
   const point=await page.evaluate(()=>(window as any).__pilot.screenPoint(9,10)),box=(await page.locator('canvas').boundingBox())!;expect(point.x).toBeGreaterThan(0);expect(point.y).toBeGreaterThan(0);expect(point.x).toBeLessThan(box.width);expect(point.y).toBeLessThan(box.height);await page.touchscreen.tap(box.x+point.x,box.y+point.y);await expect(page.getByRole('dialog')).toBeVisible();
   await page.locator('[data-garden-action=preview-plant]').click();await page.locator('[data-garden-action=cancel-preview]').click();expect((await state(page)).garden.planted).toBe(0);
   await page.locator('[data-garden-action=preview-plant]').click();const harvest=page.locator('[data-garden-action=harvest]');await harvest.scrollIntoViewIfNeeded();const before=(await harvest.boundingBox())!;await page.locator('[data-garden-action=plant]').click();await expect.poll(async()=>(await state(page)).garden.planted).toBe(1);await harvest.scrollIntoViewIfNeeded();const after=(await harvest.boundingBox())!;expect(Math.abs(after.y-before.y)).toBeLessThan(2);await expect(harvest).toBeDisabled();
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.garden.lastAction?.renderedFrames??0)).toBeGreaterThan(0);const action=await page.evaluate(()=>(window as any).__pilot.metrics().visual.garden.lastAction);expect(action.action).toBe('sow');
-  await page.locator('[data-garden-bed="2"]').click();await page.getByLabel(/Out-of-office marigold/).check();await page.locator('[data-garden-action=preview-plant]').click();await page.locator('[data-garden-action=plant]').click();await expect.poll(async()=>(await state(page)).garden.planted).toBe(2);const planted=await state(page);expect(planted.garden.beds[0].readyAt-planted.garden.beds[0].plantedAt).toBe(300000);expect(planted.garden.beds[2].readyAt-planted.garden.beds[2].plantedAt).toBe(4*3600000);
-  for(const key of ['inventory','owned','placements','job','stats','skills','bridgeKits'])expect(planted[key]).toEqual(base[key]);await page.screenshot({path:dir+'/garden-phone-planted-controls.png'});await close(page);await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.garden.bedTextures.length)).toBe(3);await page.screenshot({path:dir+'/garden-phone-planted-world.png'});
+  await close(page);
+  await page.locator('#bag').tap();
+  await bagPocket(page,'garden').tap();
+  await inspectBagItem(page,'Marigold seeds',true);
+  await page.getByRole('button',{name:'Plan planting · Marigold seeds',exact:true}).tap();
+  await expect(preview).toBeFocused();
+  await expect(preview).toHaveAccessibleName('Preview marigold planting · free');
+  await expect(page.getByRole('radio',{name:'Out-of-office marigold'})).toBeChecked();
+  await page.locator('[data-garden-bed="2"]').click();await page.locator('[data-garden-action=preview-plant]').click();await page.locator('[data-garden-action=plant]').click();await expect.poll(async()=>(await state(page)).garden.planted).toBe(2);const planted=await state(page);expect(planted.garden.beds[0].readyAt-planted.garden.beds[0].plantedAt).toBe(300000);expect(planted.garden.beds[2].readyAt-planted.garden.beds[2].plantedAt).toBe(4*3600000);
+  for(const key of ['inventory','owned','placements','job','stats','skills','bridgeKits'])expect(planted[key]).toEqual(base[key]);
+  const receipt=page.locator('[data-planting-receipt]');
+  await expect(receipt).toContainText('Bed 3 planted · 1 bound seed used.');
+  await expect(receipt.locator('[data-garden-action=plant]')).toBeHidden();
+  await receipt.getByRole('button',{name:'Close planting receipt'}).evaluate(button=>button.scrollIntoView({block:'center'}));
+  await expect(receipt.getByRole('button',{name:'Close planting receipt'})).toBeInViewport({ratio:1});
+  await page.screenshot({path:dir+'/garden-phone-planted-controls.png'});await close(page);await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.garden.bedTextures.length)).toBe(3);await page.screenshot({path:dir+'/garden-phone-planted-world.png'});
   await page.reload();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);expect((await feet(page)).room).toBe('garden');expect((await state(page)).garden.beds.map((b:any)=>b?.readyAt??null)).toEqual(planted.garden.beds.map((b:any)=>b?.readyAt??null));await page.locator('#journal').click();await page.getByRole('button',{name:'Your allotment · crops, markers & quests',exact:true}).click();await page.setViewportSize({width:844,height:390});await page.evaluate(()=>document.documentElement.style.fontSize='200%');await expect.poll(()=>page.locator('#panel-body').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);const nav=page.getByRole('button',{name:'Walk to the beds',exact:true});await nav.focus();await expect(nav).toBeFocused();expect((await nav.boundingBox())!.height).toBeGreaterThanOrEqual(44);await page.screenshot({path:dir+'/garden-short-text-200.png'});await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).not.toBeVisible();const x=(await feet(page)).position.x;await page.keyboard.down('ArrowRight');await expect.poll(async()=>(await feet(page)).position.x).toBeGreaterThan(x+.15);await page.keyboard.up('ArrowRight');await page.locator('#field-guide').click();await page.locator('#guide-workshop').click();await expect.poll(async()=>(await feet(page)).room,{timeout:process.env.CI?40000:15000}).toBe('square');expect((await feet(page)).position).toEqual({x:17,y:36.3});
   expect(errors).toEqual([]);expect(external).toEqual([]);writeFileSync(dir+'/garden-phone.json',JSON.stringify({disclosure:'Actual local input, real first5m/four-hour deadlines observed without waiting for harvest. No time, position or inventory grants. Emulated touch/short200%, not a physical phone.',action,protectedKeys:['inventory','owned','placements','job','stats','skills','bridgeKits'],errors,external},null,2));
  }finally{await context.close();}

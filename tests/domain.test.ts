@@ -1,21 +1,70 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import {isLowerRoom, lowerMarker, LOWER_ROOMS, LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
+import {insideTerritory, LOWER_ENEMIES, lowerProgressSchema, lowerStrikeContact, resolveLowerStrike, SWEEP_RADIUS, warningHits, type LowerEnemy} from '../src/game/lower-pumpworks.ts';
+import {WEAPON_RANK_MARKS} from '../src/game/weapon-practice.ts';
 import { Session } from '../src/game/session.ts';
-import { worlds, walkable, pathTo, canStand, clearSegment, routeTo, type Room } from '../src/game/world.ts';
+import { worlds, practiceRoom, walkable, pathTo, canStand, clearSegment, routeTo, type Room } from '../src/game/world.ts';
 
 test('every named destination has a walkable route and never crosses blocked cells', () => {
  for (const room of Object.keys(worlds) as Room[]) {
-  const localRoom=room==='lodging';
-  const geometry=localRoom?worlds.lodging:undefined;
-  const session=new Session(undefined,undefined,localRoom);session.enter(room);const start={...session.position};
+  const localRoom=practiceRoom(room);
+  const geometry=localRoom?worlds[room]:undefined;
+  const session=new Session(undefined,undefined,localRoom&&!isLowerRoom(room));
+  session.sharedPumpworks=isLowerRoom(room);session.enter(room);const start={...session.position};
   for (const stop of worlds[room].stops) {
-   if(!Number.isInteger(stop.point.x)||!Number.isInteger(stop.point.y)){const route=routeTo(room,start,stop.point,geometry);assert.ok(route.length,room+':'+stop.id);let previous=start;for(const point of route){assert.ok(clearSegment(room,previous,point,geometry));previous=point;}assert.deepEqual(previous,stop.point);continue;}
+   if(!Number.isInteger(start.x)||!Number.isInteger(start.y)||!Number.isInteger(stop.point.x)||!Number.isInteger(stop.point.y)){const route=routeTo(room,start,stop.point,geometry);assert.ok(route.length,room+':'+stop.id);let previous=start;for(const point of route){assert.ok(clearSegment(room,previous,point,geometry));previous=point;}assert.deepEqual(previous,stop.point);continue;}
    const path=pathTo(room,start,stop.point,geometry); assert.ok(path.length,room+':'+stop.id);
    let previous=start;
    for(const p of path){ assert.ok(walkable(room,p,geometry));assert.equal(Math.abs(previous.x-p.x)+Math.abs(previous.y-p.y),1);previous=p; }
    assert.deepEqual(previous,stop.point);
   }
  }
+});
+test('the Lower Pumpworks geometry is reserved for the connected session',()=>{
+ const local=new Session(undefined,undefined,true);
+ for(const room of LOWER_ROOMS)assert.throws(()=>local.enter(room));
+});
+test('the Wheelhouse links the Kiln to the Spillway without opening a wall into the Collector',()=>{
+ const room=LOWER_ROOMS[1],world=LOWER_WORLDS[room];
+ const kiln=lowerMarker(room,'kiln-chest')!.point,spillway={x:21,y:14};
+ for(const [from,to] of [[kiln,spillway],[spillway,kiln]] as const){
+  const route=routeTo(room,from,to,world);
+  assert.ok(route.some(point=>point.x>=29&&point.x<32&&point.y>=17&&point.y<23),'The route cuts through the Wheelhouse.');
+  let previous=from;
+  for(const point of route){
+   assert.ok(clearSegment(room,previous,point,world));
+   for(let step=0;step<=40;step++){
+    const fraction=step/40;
+    assert.ok(!insideTerritory('collector',{
+     x:previous.x+(point.x-previous.x)*fraction,y:previous.y+(point.y-previous.y)*fraction,
+    }));
+   }
+   previous=point;
+  }
+  assert.deepEqual(previous,to);
+ }
+ assert.equal(clearSegment(room,{x:35,y:17.8},{x:35,y:22.1},world),false);
+});
+test('a prior Pumpworks record preserves its health, rewards and shortcut with new features unset',()=>{
+ const old={version:1,revision:14,health:5,miteCleared:true,liftOpen:true,
+  toolClaim:'12345678-1234-4123-8234-123456789abc',kilnClaim:null,collectorCleared:false,collectorClaim:null};
+ assert.deepEqual(lowerProgressSchema.parse(old),{...old,crawlerCleared:false,archiveClaim:null,oatcakeReceipt:null});
+});
+test('the crawler sweep has a safe flank and confirmed weapon ranks affect dungeon reach',()=>{
+ const {origin,room}=LOWER_ENEMIES.crawler;
+ const west={x:origin.x-1,y:origin.y};
+ const sweep={kind:'sweep',from:origin,target:west} as const;
+ assert.ok(warningHits(west,sweep,0));
+ assert.ok(!warningHits({x:origin.x,y:origin.y-1.55},sweep,0));
+ assert.ok(!warningHits({x:origin.x-SWEEP_RADIUS-.01,y:origin.y},sweep,0));
+ const enemy:LowerEnemy={id:'crawler',position:origin,phase:'opening',health:8,maxHealth:8,until:1000,warning:null};
+ const reach={x:origin.x-1.88,y:origin.y};
+ assert.equal(lowerStrikeContact(room,enemy,reach,'rod',WEAPON_RANK_MARKS[2]),'out-of-range');
+ assert.equal(lowerStrikeContact(room,enemy,reach,'rod',WEAPON_RANK_MARKS[3]),'ready');
+ assert.equal(resolveLowerStrike(room,enemy,reach,'rod',WEAPON_RANK_MARKS[2]),0);
+ assert.equal(resolveLowerStrike(room,enemy,reach,'rod',WEAPON_RANK_MARKS[3]),5);
+ assert.equal(resolveLowerStrike(room,enemy,west,'rod',0),4);
 });
 test('blocked and out-of-world taps cannot create a movement route', () => {
  assert.deepEqual(pathTo('square',{x:24,y:25},{x:20,y:18}),[]);

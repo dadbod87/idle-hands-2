@@ -8,17 +8,17 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {chromium,type Browser,type BrowserContext,type Page} from '@playwright/test';
-import {sessionTarget,safeDiagnosticError} from './session-target.ts';
+import {publicRefreshTarget,safeDiagnosticError} from './session-target.ts';
 import {startSessionServer} from './session-process.ts';
 import {installPublicModels,type PublicModelEnvironment,type PublicModelActor} from './public-client.ts';
 import {SessionResources} from './session-resources.ts';
 import {distribution} from './load-profile.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
-type Options={url:string|undefined;reset:string|undefined;container?:string;ci?:string;output:string;mode:'smoke'|'observation';browser?:Browser};
+type Options={url:string|undefined;reset:string|undefined;container?:string;ci?:string;nativeBrowserData?:string;output:string;mode:'smoke'|'observation';browser?:Browser};
 const until=async(predicate:()=>boolean|Promise<boolean>,label:string,ms=15000)=>{const end=performance.now()+ms;while(!await predicate()){assert.ok(performance.now()<end,label);await delay(25);}};
 export async function runPublicRefresh(options:Options){
- const target=sessionTarget(options.url,options.reset,{ci:options.ci,container:options.container});
- assert.ok(options.ci==='true'&&new URL(target.url).port==='5432','This independent study accepts the explicit ephemeral CI service only; no local Docker start.');
+ if(options.nativeBrowserData&&options.mode!=='smoke')throw Error('Native validation is available for the browser smoke test only.');
+ publicRefreshTarget(options.url,options.reset,options);
  assert.ok(options.mode==='smoke'||options.mode==='observation');assert.equal(process.version,'v24.22.2');
  const output=resolve(options.output);assert.ok(!existsSync(output)||readdirSync(output).length===0,'Preserve complete or partial observations; choose an unused output.');mkdirSync(output,{recursive:true});
  const fetchHttp=globalThis.fetch;let phase='setup',completed=false,failure:unknown,stage='setup';
@@ -33,9 +33,20 @@ export async function runPublicRefresh(options:Options){
  const provenance={head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),files:Object.fromEntries(sourceFiles.map(p=>[p,createHash('sha256').update(readFileSync(p)).digest('hex')]))};
  try{
   child=await startSessionServer({...options,workload:'public'});
-  vite=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4251','--strictPort'],{stdio:'ignore',env:{PATH:process.env.PATH??'',IH2_API_PORT:String(child.port)}});
-  viteExit=new Promise(r=>{vite!.once('close',(code,signal)=>r({code,signal}));vite!.once('error',()=>r({code:null,signal:'SIGTERM'}));});
-  await until(async()=>{try{return(await fetchHttp('http://127.0.0.1:4251/',{signal:AbortSignal.timeout(1000)})).ok;}catch{return false;}},'Isolated Vite startup');
+  vite=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4251','--strictPort'],{
+   stdio:['ignore','pipe','ignore'],env:{PATH:process.env.PATH??'',IH2_API_PORT:String(child.port),NO_COLOR:'1'},
+  });
+  let viteOutput='',viteClosed=false;
+  vite.stdout!.on('data',chunk=>{viteOutput=(viteOutput+String(chunk)).slice(-2048);});
+  viteExit=new Promise(r=>{
+   vite!.once('close',(code,signal)=>{viteClosed=true;r({code,signal});});
+   vite!.once('error',()=>{viteClosed=true;r({code:null,signal:'SIGTERM'});});
+  });
+  await until(async()=>{
+   assert.ok(!viteClosed,'The isolated Vite process stopped before readiness.');
+   if(!viteOutput.includes('http://127.0.0.1:4251/'))return false;
+   try{return(await fetchHttp('http://127.0.0.1:4251/',{signal:AbortSignal.timeout(1000)})).ok;}catch{return false;}
+  },'Isolated Vite startup');
   browser??=await chromium.launch({headless:true,args:['--mute-audio']});
   environment=installPublicModels(child.base,()=>phase,at);
   for(let n=0;n<18;n++)actors.push(environment.actor());

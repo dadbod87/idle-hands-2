@@ -1,0 +1,67 @@
+{
+  "spacingTiles": 0.5,
+  "segmentSpacingTiles": 0.1,
+  "checks": [
+    {
+      "room": "pumpworks",
+      "walkable": 1002,
+      "eligibleStarts": 566,
+      "completed": 566,
+      "declined": 0,
+      "guardedDeclined": 436,
+      "declinedExamples": [],
+      "problems": []
+    },
+    {
+      "room": "pumpworks-depths",
+      "walkable": 3204,
+      "eligibleStarts": 2394,
+      "completed": 2254,
+      "declined": 140,
+      "guardedDeclined": 810,
+      "declinedExamples": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 5.5,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 6.5,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4.5
+        },
+        {
+          "x": 5.5,
+          "y": 4.5
+        },
+        {
+          "x": 6,
+          "y": 4.5
+        },
+        {
+          "x": 6.5,
+          "y": 4.5
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 5.5,
+          "y": 5
+        }
+      ],
+      "problems": []
+    }
+  ]
+}

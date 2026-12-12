@@ -17,7 +17,7 @@ ART = ROOT / 'public/art'
 ORIGINAL = ART / 'variety'
 SOURCE = ROOT / 'tools/wardrobe-study'
 FACINGS = ('south', 'north', 'east', 'west')
-HATS = ('none', 'clerk', 'inkwood')
+HATS = ('none', 'clerk', 'inkwood', 'brass')
 RIGS = run_path(str(ROOT / 'tools/create-town-variety.py'))
 INK = '#343c36'
 ACTIVITIES = {
@@ -80,8 +80,59 @@ def trail_hood(facing):
     )
 
 
+def brass_visor(facing):
+    rim = '#9d7643'
+    brass = '#c79f56'
+    light = '#f0cb7d'
+    if facing == 'north':
+        return (
+            path('M16 29V19Q16 8 25 5Q33 2 42 7Q48 11 48 19V29L43 35H21Z', brass)
+            + path('M17 25Q32 29 47 25L46 31L43 35H21L18 31Z', rim, width=1.0)
+            + path('M31 6Q29 17 31 26M21 12Q24 8 28 8', stroke=light, width=1.25)
+            + path('M32 29v4', stroke='#5d704f', width=2.7)
+        )
+    if facing in ('east', 'west'):
+        return (
+            path('M16 28V18Q17 8 26 5Q35 3 42 8Q47 12 48 17L43 18L39 17L33 20L32 26L37 34L31 36L21 33Z', brass)
+            + path('M39 15L50 16L48 20L36 20L33 23L29 21Z', rim, width=1.1)
+            + path('M22 13Q26 8 33 8M36 17L46 17', stroke=light, width=1.25)
+            + path('M26 20h3', stroke='#465956', width=2.8)
+        )
+    return (
+        path('M16 30V19Q16 8 25 5Q33 2 42 7Q48 11 48 19V30L43 34L39 32L42 24V18Q32 15 22 18V24L25 32L21 34Z', brass)
+        + path('M18 17Q32 12 46 17L44 19Q32 16 20 19Z', rim, width=1.0)
+        + path('M22 12Q27 7 32 7M41 19l3 8M21 19l-3 8', stroke=light, width=1.2)
+        + path('M30 11l2-2l2 2-2 2Z', '#546963', width=.8)
+    )
+
+
+def valve_helmet(facing):
+    shell,metal,light = '#63968a','#3e6967','#b0ccb0'
+    if facing == 'north':
+        return (
+            path('M15 26L16 17Q17 7 26 5Q35 2 44 9L49 19L48 28Q32 36 15 26Z', shell)
+            + path('M17 23Q32 27 47 23L47 28Q32 34 17 27Z', metal, width=1.1)
+            + path('M31 6Q29 14 31 25M23 10L19 16', stroke=light, width=1.2)
+            + path('M23 24l1 3M28 25l1 3M34 25l-1 3M40 24l-1 3', stroke=INK, width=1.5)
+        )
+    if facing in ('east', 'west'):
+        return (
+            path('M14 25L15 17Q16 7 25 5Q37 1 46 12L49 18L46 22L37 21L30 25L25 30Z', shell)
+            + path('M16 23L23 27L30 23L39 18L53 18L52 22L40 23L32 29L24 33L19 30Z', metal, width=1.35)
+            + path('M22 13Q26 7 34 7M31 16l4-3', stroke=light, width=1.4)
+            + path('M26 19l3 1v4l-3 2-3-2v-4Z', '#dc9c62', width=1.05)
+        )
+    return (
+        path('M14 25L16 17Q18 7 26 5Q34 2 43 8Q49 13 50 25L44 28L40 23Q32 21 24 23L20 28Z', shell)
+        + path('M16 21Q32 16 48 21L49 24L42 26Q32 21 22 26L15 24Z', metal, width=1.35)
+        + path('M21 14Q24 9 29 8M35 8q5 1 8 6', stroke=light, width=1.4)
+        + path('M30 12l3-1.5 3 1.5v4l-3 1.5-3-1.5Z', '#dc9c62', width=1.0)
+        + path('M33 12.7v2.6', stroke=INK, width=1.1)
+    )
+
+
 def overlay(hat, facing, pose):
-    facing_art = clerk_cap(facing) if hat == 'clerk' else trail_hood(facing)
+    facing_art = {'clerk': clerk_cap, 'inkwood': trail_hood, 'brass': brass_visor, 'valve': valve_helmet}[hat](facing)
     if facing == 'west':
         facing_art = f'<g transform="translate(64 0) scale(-1 1)">{facing_art}</g>'
     bob = abs(sin(2 * pi * (pose - 1) / 6)) * .8 if pose else 0
@@ -125,7 +176,7 @@ def create(destination):
         else:
             (assets / name).write_text(opening_sheet(rig, hat))
         generated[name] = sha256((assets / name).read_bytes()).hexdigest()
-    for hat in ('clerk', 'inkwood'):
+    for hat in HATS[1:]:
         name = f'overlay-{hat}.svg'
         (assets / name).write_text(overlay_sheet(hat))
         generated[name] = sha256((assets / name).read_bytes()).hexdigest()
@@ -150,7 +201,7 @@ if __name__ == '__main__':
     if args.promote_overlays:
         destination=ART / 'headwear'
         destination.mkdir(parents=True, exist_ok=True)
-        for hat in ('clerk', 'inkwood'):
+        for hat in HATS[1:]:
             (destination / f'{hat}.svg').write_text(overlay_sheet(hat))
     else:
         create(args.out)

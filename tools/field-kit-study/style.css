@@ -1,0 +1,26 @@
+.equipped,.kit {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.55rem;margin-top:.65rem}
+.equipped p,.fit {margin:0;padding:.6rem;background:#f0ead1;border:1px solid #766b54;border-radius:.45rem}
+.equipped strong {display:block;margin-top:.18rem}
+.kit button,.fit button {
+ font:inherit;color:inherit;padding:.45rem;min-height:44px;border:1px solid #615742;background:#fff5df;border-radius:.4rem;cursor:pointer;
+}
+.kit button {text-align:left;display:grid;gap:.3rem}
+.kit img,.kit [aria-hidden=true] {width:60px;height:60px;display:block;object-fit:contain;max-width:100%;margin-inline:auto}
+.kit .maul {
+ background:linear-gradient(#535e59,#303d38) center 20%/65% 26% no-repeat,
+ linear-gradient(#b38d5b,#775638) center 68%/13% 63% no-repeat;
+ transform:rotate(16deg);
+}
+.kit .buckler {
+ border-radius:45% 45% 55% 55%;clip-path:polygon(12% 4%,88% 4%,95% 49%,80% 78%,50% 98%,20% 78%,5% 49%);
+ background:radial-gradient(circle at 50% 42%,#d7b271 0 13%,#4f5943 14% 17%,#809566 18% 46%,#364b3e 47% 60%,#ad8650 61% 65%,#394139 66%);
+}
+.kit strong {font-size:1.07rem}
+.kit em {font-style:normal;color:#4d3c59;font-size:.86rem}
+.kit button[aria-pressed=true] {outline:2px solid #54715d;outline-offset:-3px}
+.fit {margin-top:.65rem}
+.fit h2 {font-size:1.15rem;margin:0}
+.fit p {margin-block:.45rem}
+.fit button {margin:.15rem .25rem .15rem 0}
+.fit button[aria-disabled=true] {opacity:.7;cursor:default}
+#equip-status:empty {display:none}

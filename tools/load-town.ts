@@ -1,3 +1,4 @@
+import {verifyDisposableNative} from '../tests/helpers/native-sql-scope.ts';
 import {LoadProfile,profileTarget} from './load-profile.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 /** Bounded ordinary-player HTTP/SSE exercise. Never targets the practice town. */
@@ -43,6 +44,7 @@ export async function loadTown(options:{url:string;resetSynthetic:boolean;output
  const postgresSamples:Array<{phase:string;cpuPercent?:string;memory?:string;unavailable?:boolean}>=[],postgresProbes:Promise<void>[]=[];let pgSampler:ReturnType<typeof setInterval>|undefined;
  try{
   await profile?.startObserver();
+  await verifyDisposableNative(pool,url,'ih2_load');
   await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');await migrate(pool);
   const storageSql="select relname,pg_total_relation_size(c.oid)::bigint::text as bytes from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='ih2' and c.relkind='r' order by relname";
   const storageBefore=(await pool.query(storageSql)).rows;

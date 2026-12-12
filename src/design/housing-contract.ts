@@ -1,6 +1,7 @@
 /** IH2-115 isolated contract. Not imported by any live command, store or scene. */
 import {z} from 'zod';
 import {cafeWorkshopSchema} from '../game/cafe-candidate.ts';
+import {TRELLIS_ID,POND_CHIME_ID,YARD_ONLY_FURNISHING,isYardOnlyFurnishing} from '../game/bench-furnishings.ts';
 import {PROP_IDS,PLACEMENT_SLOTS,type PropId} from '../game/live-workshop.ts';
 import {homeLayoutSchema,emptyWorkroom,homeAllocation,type HomeLayout,HOME_SLOTS} from '../game/live-home-layout.ts';
 import {addressForPlot,PARCELS,type LayoutPoint} from '../game/neighborhood.ts';
@@ -13,9 +14,10 @@ export const HOUSING_QUOTE_MS=HOUSING_V1.quoteMs;
 export const REMODEL_KITS=HOUSING_V1.remodelKits;
 export const YARD_SLOTS=['front-left','front-right','side-left','side-right','rear'] as const;
 export type YardSlot=typeof YARD_SLOTS[number];
-export const YARD_PROPS=['planter','letterbox'] as const;
+export const YARD_PROPS=['planter','letterbox',TRELLIS_ID,POND_CHIME_ID] as const;
+export const isYardProp=(prop:unknown):prop is typeof YARD_PROPS[number]=>YARD_PROPS.some(yardProp=>yardProp===prop);
 /** Bounded existing art at small-garden scale. Yard cosmetics never add a collider. */
-export const YARD_ART={planter:{art:'home-planter-world',width:.6,height:.75,groundRadius:.22,collides:false},letterbox:{art:'letterbox-leaf-closed',width:.6,height:.84,groundRadius:.22,collides:false}} as const;
+export const YARD_ART={planter:{art:'home-planter-world',width:.6,height:.75,groundRadius:.22,collides:false},letterbox:{art:'letterbox-leaf-closed',width:.6,height:.84,groundRadius:.22,collides:false},[TRELLIS_ID]:{art:'home-orchard-trellis-world',width:1.12,height:1.05,groundRadius:.24,collides:false},[POND_CHIME_ID]:{art:'home-committee-wind-chime-world',width:1.07,height:1.5,groundRadius:.22,collides:false}} as const;
 const id=z.string().regex(/^[a-zA-Z0-9:_-]{1,80}$/);
 const plotId=z.string().regex(/^[1-9][0-9]{0,17}$/);
 const time=z.number().int().min(0).max(Number.MAX_SAFE_INTEGER-86_400_000);
@@ -47,9 +49,9 @@ export const housingAccountSchema=accountBase.superRefine((a,ctx)=>{
   const legacy=p.legacy?legacyExteriorV1(a.home.plotId,a.home.layout.level):null;
   if(a.home.legacyExterior!==legacy)issue('Legacy facade identity must remain exact.');
   const allowed=yardAnchors(p.id).map(p=>p.slot);
-  for(const s of YARD_SLOTS)if(a.home.yard[s]!==null&&(!allowed.includes(s)||!YARD_PROPS.includes(a.home.yard[s] as typeof YARD_PROPS[number])))issue('Unsupported yard placement.');
+  for(const s of YARD_SLOTS)if(a.home.yard[s]!==null&&(!allowed.includes(s)||!isYardProp(a.home.yard[s]!)))issue('Unsupported yard placement.');
  }
- for(const p of PROP_IDS)if(Object.values(a.workshop.placements).filter(v=>v===p).length+(a.home?homeAllocation(a.home.layout,p)+Object.values(a.home.yard).filter(v=>v===p).length:0)>a.workshop.owned[p])issue('A furnishing cannot be allocated twice.');
+ for(const p of PROP_IDS)if(Object.values(a.workshop.placements).filter(v=>v===p).length+(a.home?homeAllocation(a.home.layout,p)+Object.values(a.home.yard).filter(v=>v===p).length:0)>(a.workshop.owned[p]??0))issue('A furnishing cannot be allocated twice.');
  if(a.build){
   const b=a.build,target=contractPlan(b.target),tier=a.home?.layout.level??0;
   if(target.legacy||b.startedAt>a.workshop.observedAt||b.readyAt!==b.startedAt+PROPOSED_BUILD_MS||b.readyAt>Number.MAX_SAFE_INTEGER-86_400_000)issue('Construction history or fixed deadline is invalid.');
@@ -118,7 +120,10 @@ export function finishHousingBuild(input:HousingAccount,now:number,occupants:rea
 }
 export type AllocationSlot={area:'rental'|'indoor'|'yard';slot:string};
 const allocationSlotSchema=z.object({area:z.enum(['rental','indoor','yard']),slot:z.string().max(32)}).strict();
-export const arrangeHousingSchema=z.object({version:z.literal(1),catalogVersion:z.literal(HOUSING_CATALOG_VERSION),expectedRevision:count,action:z.enum(['place','remove']),to:allocationSlotSchema,prop:z.enum(PROP_IDS).optional(),from:allocationSlotSchema.optional()}).strict();
+export const arrangeHousingSchema=z.object({version:z.literal(1),catalogVersion:z.literal(HOUSING_CATALOG_VERSION),expectedRevision:count,action:z.enum(['place','remove','replace']),to:allocationSlotSchema,prop:z.enum(PROP_IDS).optional(),from:allocationSlotSchema.optional(),
+ replacing:z.enum(YARD_PROPS).optional()}).strict().refine(request=>request.action==='replace'
+  ?request.to.area==='yard'&&request.replacing!==undefined&&request.from===undefined
+  :request.replacing===undefined);
 function getMap(a:HousingAccount,s:AllocationSlot):Record<string,PropId|null>{
  if(s.area==='rental'&&PLACEMENT_SLOTS.some(p=>p.id===s.slot))return a.workshop.placements;
  if(!a.home)throw Error('Earn a home before using its nooks or yard.');
@@ -131,21 +136,27 @@ export function allocatedCopies(a:HousingAccount,p:PropId){return Object.values(
 export function arrangeHousing(input:HousingAccount,raw:unknown,now:number):HousingOutcome{
  const a=housingAccountSchema.parse(input),r=arrangeHousingSchema.parse(raw);
  if(!clockValid(a,now)||r.expectedRevision!==a.workshop.revision||a.workshop.revision>=1_000_000)return refusal(input,'Your belongings changed. Review them before arranging again.');
- const next=structuredClone(a);let message:string;
- if(r.action==='place'&&next.workshop.stats.placed>=1_000_000)return refusal(input,'The placement counter is full. Nothing was moved.');
+ const next=structuredClone(a),bagReturns:Array<{slot:YardSlot;prop:PropId}>=[];let message:string;
+ if(r.action!=='remove'&&next.workshop.stats.placed>=1_000_000)return refusal(input,'The placement counter is full. Nothing was moved.');
  try{
   const to=getMap(next,r.to);
   if(r.action==='remove'){
    if(r.from||r.prop||!to[r.to.slot])return refusal(input,'Choose a placed item to return to your bag.');
    to[r.to.slot]=null;message='Returned to your bag. Nothing spent.';
   }else{
-   if(!r.prop||to[r.to.slot]||r.to.area==='yard'&&!YARD_PROPS.includes(r.prop as typeof YARD_PROPS[number]))return refusal(input,'Choose an empty position and an appropriate owned furnishing.');
+   if(isYardOnlyFurnishing(r.prop)&&r.to.area!=='yard')return refusal(input,YARD_ONLY_FURNISHING);
+   if(!r.prop||r.to.area==='yard'&&!isYardProp(r.prop))return refusal(input,'Choose an appropriate owned furnishing.');
+   const occupied=to[r.to.slot];
+   if(r.action==='replace'){
+    if(!occupied||occupied!==r.replacing||r.prop===occupied)return refusal(input,'That yard spot changed. Review what is there before replacing it.');
+    bagReturns.push({slot:r.to.slot as YardSlot,prop:occupied});
+   }else if(occupied)return refusal(input,'Choose an empty position and an appropriate owned furnishing.');
    if(r.from){const from=getMap(next,r.from);if(from[r.from.slot]!==r.prop)return refusal(input,'That item is no longer there.');from[r.from.slot]=null;}
-   else if(allocatedCopies(a,r.prop)>=a.workshop.owned[r.prop])return refusal(input,'All owned copies are already placed. Move one or return it to the bag.');
-   to[r.to.slot]=r.prop;next.workshop.stats.placed++;if(r.prop==='planter'&&next.workshop.stats.plantersCrafted>0&&(r.to.area==='rental'||r.to.area==='yard'))next.workshop.stats.planterPlacedAfterCraft=true;message='Placed. No materials spent.';
+   else if(allocatedCopies(a,r.prop)>=(a.workshop.owned[r.prop]??0))return refusal(input,'All owned copies are already placed. Move one or return it to the bag.');
+   to[r.to.slot]=r.prop;next.workshop.stats.placed++;if(r.prop==='planter'&&next.workshop.stats.plantersCrafted>0&&(r.to.area==='rental'||r.to.area==='yard'))next.workshop.stats.planterPlacedAfterCraft=true;message=r.action==='replace'?'Yard item replaced. The previous furnishing is in your Bag.':'Placed. No materials spent.';
   }
  }catch(e){return refusal(input,(e as Error).message);}
- const result=revised(next,now,message);return{ok:true,account:housingAccountSchema.parse(result),message,bagReturns:[]};
+ const result=revised(next,now,message);return{ok:true,account:housingAccountSchema.parse(result),message,bagReturns};
 }
 /** Public appearance only. Never spread a private workshop/quote/build receipt. */
 export function publicHousing(a:HousingAccount,now:number,appearance:{pennantOwned:boolean}={pennantOwned:false}){

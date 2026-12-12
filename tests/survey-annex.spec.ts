@@ -1,0 +1,55 @@
+import {expect,test} from '@playwright/test';
+import {revealPlace} from './helpers/places.ts';
+import {ANNEX_STOPS,DRAINAGE_PERMIT} from '../src/game/survey-annex.ts';
+import type {TownSnapshot} from '../src/ui/town-client.ts';
+const read=(page:import('@playwright/test').Page)=>page.evaluate(()=>(window as Window&{__pilot?:{town:()=>TownSnapshot}}).__pilot?.town());
+test('The Survey Annex leads from Stores to a private drainage permit',async({browser,browserName},info)=>{
+ test.setTimeout(110_000);
+ const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true,reducedMotion:'reduce'});
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const [owner,visitor]=await Promise.all([phone.newPage(),desktop.newPage()]);
+ const act=(p:typeof owner,name:string)=>p.getByRole('button',{name,exact:true});
+ const start=async(p:typeof owner,name:string)=>{
+  if(browserName==='chromium')await p.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+  const port=process.env.IH2_HOUSING_REVIEW==='1'?4241:4231;
+  await p.goto('http://127.0.0.1:'+port+'/?town=1&sky-study=1&phase=day&weather=clear');
+  await act(p,name).click();
+  await expect(p.locator('#location')).toHaveAttribute('data-room','pumpworks-depths',{timeout:15_000});
+ };
+ try{
+  await start(owner,'Surveyor Avery');
+  const before=(await read(owner))!;
+  await act(owner,'Places').tap();
+  await (await revealPlace(owner,'[data-destination="'+ANNEX_STOPS.intake.id+'"]')).tap();
+  const inspect=act(owner,'Inspect Intake wheel');
+  await expect(inspect).toBeEnabled({timeout:30_000});
+  await expect(owner.locator('#location')).toContainText('Survey Annex');
+  await owner.screenshot({path:info.outputPath('phone-annex-arrival.png')});
+  await inspect.tap();
+  await act(owner,'Set the intake wheel').tap();
+  await expect.poll(async()=>(await read(owner))?.surveyAnnex?.intake).toBe(true);
+  await act(owner,'Walk to the drain wheel').tap();
+  await expect(owner.locator('#panel-title')).toHaveText('Drain wheel',{timeout:18_000});
+  await act(owner,'Open the drain wheel').tap();
+  await expect.poll(async()=>(await read(owner))?.surveyAnnex?.drain).toBe(true);
+  await act(owner,'Walk to the survey desk').tap();
+  await expect(owner.locator('#panel-title')).toHaveText('Survey desk',{timeout:18_000});
+  await act(owner,'Take the drainage permit').tap();
+  await expect(owner.getByAltText(DRAINAGE_PERMIT.alt)).toBeVisible();
+  await expect.poll(async()=>(await read(owner))?.surveyAnnex?.permit).toBe(true);
+  expect((await read(owner))?.workshop.inventory).toEqual(before.workshop.inventory);
+  await owner.screenshot({path:info.outputPath('phone-annex-permit.png')});
+  await owner.reload();
+  await expect.poll(async()=>(await read(owner))?.surveyAnnex?.permit).toBe(true);
+  await act(owner,'Journal').tap();
+  const item=owner.getByAltText(DRAINAGE_PERMIT.alt);
+  await item.scrollIntoViewIfNeeded();
+  await expect(item).toBeInViewport();
+  await start(visitor,'Surveyor Fern');
+  await visitor.screenshot({path:info.outputPath('desktop-annex-locked.png')});
+  await act(visitor,'Inspect Intake wheel').click();
+  await expect(visitor.locator('.survey-annex')).toContainText('Find the Archive Waterline Chart');
+  await expect(act(visitor,'Set the intake wheel')).toHaveCount(0);
+  expect((await read(visitor))?.surveyAnnex).toBeUndefined();
+ }finally{await Promise.all([phone.close(),desktop.close()]);}
+});

@@ -6,6 +6,34 @@ test('2K and 4K: authored ground covers the native viewport; direct eastbound tr
  test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:2560,height:1440});await page.goto('/?sky-study=1&phase=day&weather=clear');await ready(page);await coverage(page);
  const original=await page.evaluate(()=>(window as any).__pilot.workshop());await page.screenshot({path:dir+'/town-2k-square.png'});
  await page.setViewportSize({width:3840,height:2160});await coverage(page);await page.screenshot({path:dir+'/town-4k-square.png'});
+ // The former north/south road border ran through the east road at this point.
+ // Isolated dark setts can remain, but an interior stripe must not cross the junction.
+ const junction=await page.evaluate(()=>{
+  const pilot=(window as any).__pilot;
+  return {start:pilot.screenPoint(67.4,26.1),end:pilot.screenPoint(68.25,27.65)};
+ });
+ const field=(await page.locator('canvas').boundingBox())!;
+ const band=await page.screenshot({clip:{
+  x:Math.ceil(field.x+junction.start.x),y:Math.ceil(field.y+junction.start.y),
+  width:Math.round(junction.end.x-junction.start.x),height:Math.round(junction.end.y-junction.start.y),
+ }});
+ const stripe=await page.evaluate(async encoded=>{
+  const bitmap=await fetch('data:image/png;base64,'+encoded).then(res=>res.blob()).then(createImageBitmap);
+  const sample=document.createElement('canvas');sample.width=bitmap.width;sample.height=bitmap.height;
+  const context=sample.getContext('2d')!;context.drawImage(bitmap,0,0);bitmap.close();
+  const {width,height}=sample,data=context.getImageData(0,0,width,height).data;
+  let longest=0;
+  for(let x=0;x<width;x++){
+   let dark=0;
+   for(let y=0;y<height;y++){
+    const i=(y*width+x)*4;
+    if(data[i]<207&&data[i+1]<191&&data[i+2]<151)dark++;
+   }
+   longest=Math.max(longest,dark);
+  }
+  return longest/height;
+ },band.toString('base64'));
+ expect(stripe,'the road verge never bisects the junction').toBeLessThan(.6);
  const b=(await page.locator('canvas').boundingBox())!,target=await page.evaluate(()=>(window as any).__pilot.screenPoint(65,29));await page.mouse.click(b.x+target.x,b.y+target.y);
  await expect(page.locator('#panel-title')).toHaveText('East Commons',{timeout:30000});const arrived=await state(page);expect(arrived.position.x).toBeCloseTo(65,1);await page.keyboard.down('ArrowRight');await page.waitForTimeout(250);await page.keyboard.up('ArrowRight');expect((await state(page)).position).toEqual(arrived.position);await page.getByRole('button',{name:'Close panel'}).click();
  await page.locator('#places').click();await(await revealPlace(page,'[data-destination="commons-pond"]')).click();await expect.poll(async()=>(await state(page)).nearby,{timeout:30000}).toBe('commons-pond');await page.locator('#interact').click();await expect(page.locator('#panel-title')).toHaveText('Founders’ pond');await page.getByRole('button',{name:'Close panel'}).click();await coverage(page);await page.screenshot({path:dir+'/town-4k-pond.png'});
@@ -31,4 +59,76 @@ for(const shape of [{name:'phone320',width:320,height:640},{name:'phone360',widt
 test('new civic roof softens behind the player while its solid footprint remains blocked',async({page:p})=>{
  await p.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:86,y:22.2}})));
  await p.goto('/?sky-study=1&phase=day&weather=clear');await ready(p);await expect.poll(()=>p.evaluate(()=>(window as any).__pilot.metrics().visual.commons.shelters[0].alpha)).toBe(.55);const before=await state(p);await p.keyboard.down('ArrowDown');await p.waitForTimeout(500);await p.keyboard.up('ArrowDown');expect((await state(p)).position.y).toBeLessThan(22.27);expect((await state(p)).position.y).toBeGreaterThanOrEqual(before.position.y);await p.screenshot({path:dir+'/town-market-occlusion.png'});
+});
+
+test('deferred workshop art loads on entry while a resized playfield keeps its painted frame',async({browser},info)=>{
+ const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true});
+ const page=await context.newPage();
+ const artwork:string[]=[];
+ const issues:string[]=[];
+ page.on('request',request=>{
+  const path=new URL(request.url()).pathname;
+  if(path.startsWith('/art/'))artwork.push(path);
+ });
+ page.on('pageerror',error=>issues.push(error.message));
+ page.on('console',message=>{if(/texture.*(?:not found|missing|does not exist)/i.test(message.text()))issues.push(message.text());});
+ page.on('response',response=>{if(response.status()>=400)issues.push(String(response.status())+' '+new URL(response.url()).pathname);});
+ const route='**/art/homes/home-stool-world.svg';
+ const {promise:released,resolve:release}=Promise.withResolvers<void>();
+ try{
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  await ready(page);
+  const before=await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+  expect(artwork).toContain('/art/neighborhood/housing-registry.svg');
+  expect(artwork).toContain('/art/trail/trail-bridge-collecting.svg');
+  expect(artwork).not.toContain('/art/homes/home-stool-world.svg');
+  expect(artwork).not.toContain('/art/trail/trail-ground.svg');
+  expect(artwork).not.toContain('/art/homes/home-starter-interior.svg');
+  expect(artwork).not.toContain('/art/neighborhood/neighborhood-ground.svg');
+  expect(artwork).not.toContain('/art/neighborhood/connected-streets.svg');
+  await page.route(route,async request=>{
+   await released;
+   await request.continue();
+  });
+  async function enter(id:string,label:string){
+   await page.locator('#places').tap();
+   await(await revealPlace(page,'[data-destination="'+id+'"]')).tap();
+   await page.getByRole('button',{name:label,exact:true}).tap();
+  }
+  await enter('workshop','Enter workshop');
+  await expect.poll(()=>artwork.filter(path=>path.endsWith('/home-stool-world.svg')).length).toBe(1);
+  await expect(page.locator('[data-room-frame]')).toBeVisible();
+  for(const size of [{width:320,height:640},{width:844,height:390},{width:1440,height:900}]){
+   await page.setViewportSize(size);
+   const rendered=await page.locator('#world').screenshot({path:info.outputPath('workshop-art-held-'+size.width+'.png')});
+   const colors=await page.evaluate(async encoded=>{
+    const bitmap=await fetch('data:image/png;base64,'+encoded).then(response=>response.blob()).then(createImageBitmap);
+    const canvas=document.createElement('canvas');canvas.width=20;canvas.height=14;
+    const render=canvas.getContext('2d')!;
+    render.drawImage(bitmap,0,0,20,14);
+    bitmap.close();
+    const data=render.getImageData(1,1,18,12).data;
+    const colors=new Set<string>();
+    for(let i=0;i<data.length;i+=4)colors.add([data[i]>>4,data[i+1]>>4,data[i+2]>>4].join(','));
+    return colors.size;
+   },rendered.toString('base64'));
+   expect(colors).toBeGreaterThan(8);
+  }
+  release();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','workshop');
+  await expect(page.locator('[data-room-frame]')).toHaveCount(0);
+  await page.screenshot({path:info.outputPath('workshop-art-arrived.png')});
+  await enter('door','Enter town square');
+  await expect(page.locator('#location')).toHaveAttribute('data-room','square');
+  await expect(page.locator('[data-room-frame]')).toHaveCount(0);
+  await enter('workshop','Enter workshop');
+  await expect(page.locator('#location')).toHaveAttribute('data-room','workshop');
+  await expect(page.locator('[data-room-frame]')).toHaveCount(0);
+  expect(artwork.filter(path=>path.endsWith('/home-stool-world.svg'))).toHaveLength(1);
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(before);
+  expect(issues).toEqual([]);
+ }finally{
+  release();
+  await context.close();
+ }
 });

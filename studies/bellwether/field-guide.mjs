@@ -1,0 +1,82 @@
+// Embed only known game captures. Never include launcher output or private seat URLs.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {chances} from './policy.ts';
+import {DIAL_DROP_CHANCE,DIAL_INTERVAL_MS,GUARANTEED_WIN} from '../../src/game/collector-dial.ts';
+import {boats} from './procession.ts';
+import {BUILD_MS} from './ferry.ts';
+const folder=resolve(process.argv[2]??'.local');
+const src=id=>'data:image/png;base64,'+readFileSync(resolve(folder,id+'.png')).toString('base64');
+function shot(id,alt,caption=''){
+ return `<figure><img src="${src(id)}" alt="${alt}" loading="lazy">${caption?'<figcaption>'+caption+'</figcaption>':''}</figure>`;
+}
+const scenes=[
+ ['kiln390','A gold star in a five by five grid','02 · Fire a panel','Match each row and column total. Your design can differ from the original. Pick a tint and check the price before firing. Look for your glass at home and on the pier.'],
+ ['fleet-hold320','The four marked groups of cargo crates','03 · Pack a boat','Each ledger from the third funds one voyage. Fill out each letter into a group of three connected by edges. Help me load leaves you the final square.'],
+ ['fleet-boat320','The Madder Swallow with its lanterns lit','04 · Launch','Choose one supply to bring home. The camera cuts to the boat, then returns to the bench. You can keep working from where you stood.'],
+ ['fleet-sails320','Two unlocked rig designs in the collection','05 · Change sails','The first '+boats+' voyages each unlock a sail. Bring back an old favorite for free or clear the mooring. Later voyages keep paying a supply of your choice.']
+];
+const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<title>Idle Hands 2 · From the square to the sound</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173a36;background:#f6efd9;font:17px/1.55 system-ui,sans-serif}
+main,nav,header>div,footer>div{max-width:1140px;margin:auto;padding:0 clamp(18px,4vw,54px)}
+header,footer{background:#103e3c;color:#fff3ce;padding:36px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:16px;margin-bottom:18px}
+a{color:inherit;font-weight:650;text-underline-offset:5px;padding:9px 0}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal;line-height:1.08;margin:12px 0}
+h1{font-size:clamp(36px,6vw,76px);letter-spacing:-.03em}h2{font-size:clamp(30px,4vw,50px)}h3{font-size:26px}
+p{margin:10px 0;max-width:69ch}small{font:bold 13px/1.6 system-ui;text-transform:uppercase;letter-spacing:.12em;color:#835126}
+header small,footer small{color:#f5cb82}
+section{border-top:1px solid #bcaa80;padding:34px 0}
+figure{margin:0}img{display:block;width:100%;border-radius:8px}
+figcaption{font-size:14px;margin-top:9px}
+.pair,.tour,.cards{display:grid;gap:26px;align-items:start;margin:22px 0}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tour{grid-template-columns:1.7fr 1fr;align-items:center}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cards img{height:clamp(282px,32vw,390px);object-fit:contain}
+.cards p{font-size:16px}
+aside{background:#e4e7cc;border-left:4px solid #26695d;padding:14px 20px;margin:22px 0}
+details{border-bottom:1px solid #bca978;padding:12px 0}
+summary{cursor:pointer;font-weight:bold;min-height:36px}
+@media(max-width:840px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tour{grid-template-columns:1fr}}
+@media(max-width:600px){.pair,.cards{grid-template-columns:1fr}.cards img{height:380px}.cards article{border-bottom:1px solid #cabc94;padding:12px 0}}
+@media print{section,figure,article{break-inside:avoid}nav{display:none}}
+</style></head><body id="top">
+<header><div><small>Idle Hands II &nbsp; / &nbsp; December 12 playtest</small>
+<h1>From the square to the sound</h1>
+<p>Grow a radish, put a handmade window on the pier, or enlist a second captain to recover a stolen bell.</p></div></header>
+<nav><a href="#square">First morning</a><a href="#quay">Bellwether</a><a href="#crew">Two captains</a><a href="#land">Homes</a><a href="#rewards">Loot rules</a></nav>
+<main><section id="square"><small>Solo · Offline edition</small><h2>Leave something growing</h2>
+<div class="tour">${shot('portable-start1440','The town square, with depots, resident and Places control')}<div>
+<p>Extract the entire offline ZIP. Keep its folder in one place. Open <b>Play.html</b> in a regular Chrome window.</p>
+<p>Choose <b>Bag → Gear</b> and fit a seed pocket. Open your Journal and follow its shortcut. Plant a radish. The first one takes five real minutes and waits for you.</p></div></div>
+<p>Visit the three material depots in Places. Back at the workbench, make an Optimistic planter. Open your bag to choose a spot. Set another job running and fit the joiner’s pocket to follow it.</p>
+<aside>Use one tab, one browser profile and the same file location. Save data stays in that browser. Moving the folder or clearing site data can leave you starting over. The Node kit has a separate save.</aside>
+</section>
+<section id="quay"><small>Solo · A trip from Places</small><h2>Make your mark on Bellwether</h2>
+${shot('arrival1440','A map of the three coastal estates, the bench and the vault','Start at the gold markers. The low-water chart returns with you to the neighborhood Journal.')}
+<h3>01 · Bind a ledger</h3>
+<p>Search for Quay in Places. Survey the Breakwater, Old mooring and Beacon. Choose a home, then visit Iona. Make and deliver lenses, hinges and wicks. Bind the ledger and pick a garden design.</p>
+<p>The sorting rack supplies materials without a fight. In the Tide vault, leave enough air to collect two seals and reach the exit. Take a charter for an extra challenge. The coast has its own accelerated crafting, supplies and estates.</p>
+<div class="cards">${scenes.map(([id,alt,title,desc])=>'<article>'+shot(id,alt)+'<h3>'+title+'</h3><p>'+desc+'</p></article>').join('')}</div>
+</section>
+<section id="crew"><small>Bellwatch · Local kit with Node.js 24</small><h2>Read the wave together</h2>
+<p>In the kit’s Bellwatch folder, run Play.command on Mac or Play.cmd on Windows. Open both private seat links in separate windows on the same computer. Keep the links private. This rehearsal has its own saves.</p>
+<div class="pair">${shot('bellwatch','The crew faces a crushing wave at Bell reef','One guards while the other strikes. Trade places on the next wave. A repeated guard only blocks two.')}${shot('bellclear','A recovered bell and a private hold ready for collection','Use Tune against armor. Strike together when the shell opens. Collect your own finds at the reef, even after a rematch.')}</div>
+</section>
+<section id="land"><small>Bellwatch · Land office</small><h2>One deed across both shores</h2>
+<div class="pair">${shot('land-office','Three homes on the quay and the ferry project','The first deed costs six cargo. A move releases your old lot and brings your trees and lights.')}${shot('island-estates','Two island properties with stone arches, trees and water','Saltglass Retreat and Mistwater Hall after the crossing. This capture used a simulated completed ferry.')}</div>
+<p>Contribute six timber and four brass together. The crossing opens ${BUILD_MS/3600000} hours after the final delivery. Board at Tide steps and sketch the island. A free room on each discovered shore records lodging rights. Rooms add no production or land.</p>
+<p>These five properties are illustrated deed previews. The shared practice town has its own one-plot-per-player rule and starter homes.</p>
+</section>
+<section id="rewards"><small>Reward rules</small><h2>Who gets the drop?</h2>
+<details open><summary>Bellwatch · Both players helped</summary><p>Each contributor earns three cargo on a win. Pearl chances are ${chances.map(n=>n+'%').join(', ')} by depth. Both may win a pearl, one may win, or neither may win. Collecting first never changes your partner’s result. A special sail dye also costs fifteen cargo, so five paid victories cover it without a pearl if you save up.</p></details>
+<details open><summary>Shared practice town · Collector rematches</summary><p>The dial has a personal ${DIAL_DROP_CHANCE*100}% chance per eligible rematch win. Wait ${DIAL_INTERVAL_MS/3600000} hours between eligible wins. After ${GUARANTEED_WIN} misses, redeem your notes at the salvage tray. Other residents cannot take your dial. This requires the separate development server.</p></details>
+<details><summary>What about a third player?</summary><p>The design credits damage, effective defense, support and objectives once per participant. Standing nearby earns nothing. Three-player reward logic has rule tests. The playable Bellwatch rehearsal has two seats.</p></details>
+</section></main>
+<footer><div><small>What to notice</small><p>Where did you need directions? What did you leave running? Which thing did you want to show someone else?</p><a href="#top">Back to the square ↑</a></div></footer></body></html>`;
+writeFileSync(resolve(process.argv[3]??'.local/Field-Guide.html'),html);

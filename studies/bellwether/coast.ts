@@ -1,3 +1,4 @@
+import {achieved,offer} from './charter.ts';
 import {chances} from './policy.ts';
 export const pearls=['Seafoam','Sunset','Moonrise'] as const;
 export const colors=['#79f1cf','#ff946d','#c6a3ff'] as const;
@@ -10,8 +11,8 @@ export const marks=['Breakwater','Old mooring','Beacon'] as const;
 export const tides=['Slack water','Spring surge','King tide'] as const;
 export const artisans=['Iona','Bram','Sorrel'] as const;
 export type Trio=[number,number,number];
-export type Dive={seed:number;depth:number;room:number;air:number;visited:number[];haul:Trio;keys:number;relic:boolean};
-export type State={pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
+export type Dive={charter:number;seed:number;depth:number;room:number;air:number;visited:number[];haul:Trio;keys:number;relic:boolean};
+export type State={medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
  goods:Trio;choice:boolean;designs:number[];display:number[];dives:number;wins:Trio;relics:number;restored:number;gathers:number;dive:Dive|null};
 export type Move=
  |{type:'survey'|'home'|'make'|'ship'|'choose'|'display'|'dive'|'step'|'light'|'exchange';id:number}
@@ -19,7 +20,7 @@ export type Move=
  |{type:'leave';roll:number}
  |{type:'restore'|'bind'|'abort'};
 export function empty():State{
- return {pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
+ return {medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
 }
 export function rand(seed:number){
  let x=seed>>>0;
@@ -92,6 +93,9 @@ export function act(before:State,move:Move,revision=before.rev):State{
   else if(move.type==='leave'&&valid(move.roll,100)&&d.room===3&&d.keys===2){
    s.stock=add(s.stock,add(d.haul,[1,1,1]));s.wins[d.depth]++;
    if(d.relic)s.relics++;
+   if(achieved(d,board(d.seed,d.depth))){
+    s.medals[d.depth]++;s.relics++;
+   }
    if(move.roll<chances[d.depth]){
     if(s.pearls[d.depth]++)s.relics+=2;
     else s.glow=d.depth;
@@ -131,7 +135,8 @@ export function act(before:State,move:Move,revision=before.rev):State{
   case 'dive':
    if(!valid(i,3)||!depthOpen(s,i)||s.survey.length!==3)return before;
    s.dives++;
-   s.dive={seed:(Math.imul(s.dives,2654435761)+i*12347)>>>0,room:12,depth:i,air:10-i,keys:0,visited:[12],haul:[0,0,0],relic:false};
+   const seed=(Math.imul(s.dives,2654435761)+i*12347)>>>0;
+   s.dive={seed,charter:offer(board(seed,i),10-i,seed),room:12,depth:i,air:10-i,keys:0,visited:[12],haul:[0,0,0],relic:false};
    break;
   case 'make':{
    if(!valid(i,3)||s.survey.length!==3||s.shipped.includes(i)||s.choice)return before;

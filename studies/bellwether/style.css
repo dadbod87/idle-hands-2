@@ -61,3 +61,4 @@ dialog::backdrop{background:#0a2b29a1}
  .wing{transform-origin:2px -8px}
  .airborne .wing{animation:flap .22s ease-in-out infinite alternate}
 }
+.charter{border-left:3px solid #a47730;background:#efdfb7;font:600 15px Georgia;padding:7px 10px}

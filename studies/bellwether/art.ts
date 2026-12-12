@@ -160,7 +160,11 @@ export function additions(s:State){
   const lamps=color?[-1,1].map(sign=>g(39*sign,0,
    line('M0 0V-33',ink,4)+ellipse(0,-29,18,18,color+'55')+
    path('M-9-29L0-45 9-29 0-18Z',color,ink)+ellipse(-2,-32,2,4,'white'))).join(''):'';
-  svg+=g(x,y,lamps+(on(0)?flag(-83,-29,'#d45131'):'')+
+  const badges=s.medals.map((count,i)=>count===0?'':g(-100+i*19,-9,
+   path('M-8-17H8V-2L0 5-8-2Z',colors[i],ink)+
+   ellipse(0,-8,5,5,count>=12?'#f8c14d':count>=5?'#eceeed':'#b97a4f')+
+   line('M-4-8h8M0-12v8',ink,1.4))).join('');
+  svg+=g(x,y,badges+lamps+(on(0)?flag(-83,-29,'#d45131'):'')+
    (on(1)?lantern(-46,-25)+lantern(46,-25):'')+
    (on(2)?use('tree0',-121,-15,.85):'')+
    (on(3)?g(104,0,ellipse(0,0,26,12,'#616650')+ellipse(0,-4,24,11,'#8ecbc1')+line('M0-2Q-6-41-15-14M0-4Q5-38 15-16','#ecffe8',3)):'')+

@@ -1,3 +1,4 @@
+import {achieved,challenges} from './charter.ts';
 import {chances} from './policy.ts';
 import {pearls,colors,act,empty,materials,goods,artisans,tides,titles,rank,works,price,quantity,prizes,loom,fits,board,depthOpen,canStep,type Move} from './coast.ts';
 import {wildlife,scenery,additions} from './art.ts';
@@ -100,7 +101,7 @@ function show(page:string){
  screen=page;
  if(page==='log')return panel('Offline study · '+storage,'Harbor log',`<p class="sign">${titles[rank(s)]} · ${s.book} ledgers bound</p>${pile(s.stock)}
  <h3>Trade</h3>${goods.map((m,i)=>s.goods[i]+' '+m).join(' · ')}
- <h3>Expeditions</h3>${tides.map((t,i)=>t+' × '+s.wins[i]).join(' · ')}
+ <h3>Expeditions</h3>${tides.map((t,i)=>t+' × '+s.wins[i]+' ('+s.medals[i]+' charters)').join(' · ')}
  <h3>Waterfront · ${s.relics} stars</h3>${works.map((w,i)=>(s.restored>i?'✓ ':'')+w).join(' · ')}
  <h3>${s.home===null?'No estate':labels[s.home+3]}</h3>${s.designs.length} of 6 designs earned
  <p class="muted">This solo preview has its own progress. No currency or property carries into town. Use Places or walk the roads with arrow keys.</p>`);
@@ -111,12 +112,12 @@ function show(page:string){
  if(s.survey.length<3)return panel('Uncharted',labels[at],'Finish your low-water chart first.'+go(hint()));
  if(at<=5){
   const [x,y]=points[at],owned=s.home===at-3;
-  return panel(owned?'Your estate':'Coastal estates',labels[at],`<svg class="art" viewBox="${x-166} ${y-211} 332 232"><use href="#base"/><use href="#changes"/></svg><p>${homes[at-3]}</p>`+
+  return panel(owned?'Your estate':'Coastal estates',labels[at],`<svg class="art" viewBox="${x-166} ${y-229} 332 254"><use href="#base"/><use href="#changes"/></svg><p>${homes[at-3]}</p>`+
    (owned?(s.designs.map(i=>btn((s.display.includes(i)?'Put away ':'Place ')+prizes[i],'display',i)).join('')||'Earn garden designs at Iona’s bench.'):
     (s.home!==null?`<p>Moving releases ${labels[s.home+3]}. All designs move with you.</p>`:'One estate across all towns. Moves are free here.')+btn(s.home===null?'Settle here':'Confirm move','home',at-3,true,true))+
     (owned?'<h3>Gate lights · '+s.relics+' stars</h3><p class="muted">Find a pearl in the vault or trade five stars. Extra finds give two stars each.</p>'+ids.map(i=>s.pearls[i]?btn(jewel(i)+(s.glow===i?' · Extinguish':' · Light'),'light',i):btn(jewel(i)+' · 5 stars','exchange',i,s.relics>=5)).join(''):'')+go(3+(at-2)%3)+go(7));
  }
- if(at===6)return panel('Repeatable expedition','Tide vault','<p>Find both seals, then surface at the arch. Keep all finds and one of each supply on escape. Retreat costs only this dive’s haul.</p>'+tides.map((t,i)=>'<div class="card">'+jewel(i)+' · '+chances[i]+'% on escape'+btn(t+' · '+(depthOpen(s,i)?(10-i)+' air · '+s.wins[i]+' clears':'Clear '+tides[i-1]+' twice'),'dive',i,depthOpen(s,i))+'</div>').join(''));
+ if(at===6)return panel('Repeatable expedition','Tide vault','<p>Find both seals, then surface at the arch. Keep all finds and one of each supply on escape. Retreat costs only this dive’s haul. A bonus charter pays a star on escape. Complete 1, 5 and 12 per tier to upgrade your estate badges.</p>'+tides.map((t,i)=>'<div class="card">'+jewel(i)+' · '+chances[i]+'% on escape'+btn(t+' · '+(depthOpen(s,i)?(10-i)+' air · '+s.wins[i]+' clears':'Clear '+tides[i-1]+' twice'),'dive',i,depthOpen(s,i))+'</div>').join(''));
  if(at===7)return bench();
  return panel('Pier works · '+s.relics+' stars','Rebuild the quay','<p>Bring stars from vaults or bound ledgers.</p>'+works.map((w,i)=>btn(w+(s.restored>i?' ✓':' · '+price[i]+' stars'),'restore',-1,s.restored===i&&s.relics>=price[i])).join('')+go(7)+go(6));
 }
@@ -140,15 +141,18 @@ function rack(){
 function divePanel(){
  const d=s.dive!;
  const rooms=board(d.seed,d.depth);
+ const met=achieved(d,rooms);
+ const charter=`<div class="charter">${met?'★':'☆'} ${challenges[d.charter]} · +1 star on escape</div>`;
  const tiles=rooms.map((kind,i)=>{
   const here=d.room===i,seen=d.visited.includes(i),hot=canStep(d,i);
   const label=here?'You':seen&&kind!=='surge'?'Used':({seal:'Seal',relic:'Star',cache:'Cache',air:'+3 air',surge:'−2 air',channel:'Water',entry:'Entry',exit:'Exit'})[kind];
   return `<button data-action="step" data-id="${i}" class="tile ${here?'here':hot?'hot':seen?'seen':''}" ${hot?'':'disabled'}>${icon(here?'here':seen&&kind!=='surge'?'channel':kind)}${label}</button>`;
  }).join('');
- panel(tides[d.depth]+' · '+d.keys+'/2 seals',d.room===3?'The way is clear':d.air+' air left',`<p>Move one square for 1 air. Orange waves cost 2. Take both seals to open the exit.</p><div class="grid">${tiles}</div>`+
+ panel(tides[d.depth]+' · '+d.keys+'/2 seals',d.room===3?'The way is clear':d.air+' air left',`<p>Move one square for 1 air. Orange waves cost 2. Take both seals to open the exit.</p>${charter}<div class="grid">${tiles}</div>`+
  pile(d.haul)+(d.relic?'★ Star aboard':'')+(d.room===3?btn('Surface and bank haul','leave',-1,true,true):(rooms.some((_,i)=>canStep(d,i))?'':'<p>No moves left.</p>')+btn('Retreat · lose this haul','abort')));
 }
 function commit(move:Move){
+ const charterWon=s.dive&&move.type==='leave'&&achieved(s.dive,board(s.dive.seed,s.dive.depth));
  const bonus=s.dive&&move.type==='leave'&&move.roll<chances[s.dive.depth]?
   (s.pearls[s.dive.depth]?'Duplicate pearl · +2 stars':pearls[s.dive.depth]+' pearl · Gate lights unlocked'):'';
  const next=act(s,move);
@@ -163,7 +167,7 @@ function commit(move:Move){
  }
  history.push(move);s=next;refresh();path=[];
  if(['home','survey','choose','restore','leave','abort'].includes(move.type)){
-  modal.close();notice(({home:'Welcome to '+labels[at],survey:s.survey.length===3?'Chart complete · Homes, orders and vault open':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:bonus||'Surfaced · Supplies stored'+(s.relics>0?' · '+s.relics+' stars':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
+  modal.close();notice(({home:'Welcome to '+labels[at],survey:s.survey.length===3?'Chart complete · Homes, orders and vault open':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:(bonus||'Surfaced · Supplies stored')+(charterWon?' · Charter earned ★':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
  }
  show(s.dive?'dive':'site');
 }

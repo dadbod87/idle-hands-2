@@ -1,3 +1,4 @@
+import {achieved} from './charter.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {act,empty,board,canStep,fits,type State,type Move} from './coast.ts';
@@ -112,7 +113,7 @@ test('a pearl lights the estate, duplicates convert, failed escapes never roll',
   s=act(s,{type:'dive',id:0});
   assert.equal(act(s,{type:'leave',roll}),s);
   for(const id of solve(s)!)s=act(s,{type:'step',id});
-  const stars=s.relics+Number(s.dive!.relic);
+  const stars=s.relics+Number(s.dive!.relic)+Number(achieved(s.dive!,board(s.dive!.seed,0)));
   s=act(s,{type:'leave',roll});
   assert.equal(s.glow,0);
   assert.equal(s.relics,stars+(roll===0?2:0));
@@ -121,4 +122,29 @@ test('a pearl lights the estate, duplicates convert, failed escapes never roll',
  s.relics=5;
  s=act(s,{type:'exchange',id:2});
  assert.equal(s.glow,2);assert.equal(s.relics,0);
+});
+test('each issued charter can be completed through normal movement',()=>{
+ const seen=new Set<number>();
+ for(let i=0;i<150;i++){
+  const s=start();s.wins=[2,2,2];s.dives=i;
+  const first=act(s,{type:'dive',id:i%3});
+  seen.add(first.dive!.charter);
+  const queue=[first],visited=new Set<string>();
+  let won=false;
+  for(const current of queue){
+   const d=current.dive!;
+   if(d.room===3){
+    if(act(current,{type:'leave',roll:99}).medals[d.depth]===1){won=true;break}
+    continue;
+   }
+   for(const id of [d.room+1,d.room-4,d.room-1,d.room+4]){
+    if(!canStep(d,id))continue;
+    const next=act(current,{type:'step',id}),step=next.dive!;
+    const key=[id,step.air,...[...step.visited].sort()].join(',');
+    if(!visited.has(key)){visited.add(key);queue.push(next)}
+   }
+  }
+  assert(won,'No route on dive '+i);
+ }
+ assert.equal(seen.size,7);
 });

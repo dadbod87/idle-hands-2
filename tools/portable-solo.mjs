@@ -47,7 +47,7 @@ const transform={
     "frame.srcdoc=portableShore.replace('OUTFIT_TOKEN',residentArt(rig)+'/'+(hat??''));");
    code=adapt(code,"chart.src='/assets/low-water.svg';","chart.src='./low-water.svg';");
   }
-  return {code:code.replace(/(["'\x60])\/art\//g,'$1./art/'),map:null};
+  return {code:code.replaceAll('url(/art/','url(./art/').replace(/(["'\x60])\/art\//g,'$1./art/'),map:null};
  }
 };
 const built=await build({configFile:false,plugins:[transform],base:'./',publicDir:false,logLevel:'error',
@@ -62,6 +62,7 @@ const startup='const sheets='+JSON.stringify(data)+';function portableSvg(loader
 let html=readFileSync('index.html','utf8').replace('href="/art/','href="./art/')
  .replace('<head>',()=>'<head><meta name="ih2-coast" content="1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: file:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; worker-src blob:; frame-src \'self\' about:; media-src blob: data:"><style>'+css+'</style>');
 html=adapt(html,'<script type="module" src="/src/main.ts"></script>','<script>'+(startup+script).replace(/<\/script/gi,'<\\/script')+'</script>');
+assert(!/(?<!\.)\/art\//.test(html),'An absolute artwork URL survived the offline build');
 writeFileSync(output+'/Play.html',html);
 cpSync('public/art',output+'/art',{recursive:true});
 cpSync('public/licenses',output+'/licenses',{recursive:true});

@@ -18,6 +18,19 @@ try{
    await page.goto(address);
    await page.waitForFunction(()=>window.__pilot?.metrics().ready);
    await snap('start');
+   await page.getByRole('button',{name:'Open field guide'}).click();
+   await page.getByRole('button',{name:'Edit your resident'}).click();
+   const urls=await page.locator('.resident-profile-art').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundImage));
+   assert.equal(urls.length,4);
+   assert(urls.every(u=>u.startsWith('url("file:')&&u.includes('/art/travelers/resident-')));
+   await page.evaluate(async sources=>{
+    await Promise.all(sources.map(source=>{
+     const img=new Image();img.src=source.slice(5,-2);return img.decode();
+    }));
+   },urls);
+   await snap('editor');
+   await page.reload();
+   await page.waitForFunction(()=>window.__pilot?.metrics().ready);
    await page.click('#places');
    await page.click('[data-coastal-trip]');
    const frame=page.frameLocator('iframe');

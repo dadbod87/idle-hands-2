@@ -46,3 +46,7 @@ After your first Tide vault escape, try the Kelp bellows. Notice the air counter
 For solo farming, bind a ledger, choose a design and open Farm & market in the coastal Logbook. Plant berries. Visit Mossbank and complete a delivery to bring home the produce you passed. Visit the farm to harvest. Sell a single ingredient or keep a set for a premium order. Buy growing space or exchange crowns for supplies.
 
 In Bellwatch, go to Tide steps and scroll to Quay market. Each seat starts with enough supplies for one order. Plant a crop and fill that first order together. Compare the paired bonus, then have one resident add a bed and the other sell a pear and buy cargo. Check both balances on return. Beds grow with time or shared reef victories. The games keep separate accounts.
+
+## The waterfront after dark
+
+At Tide steps in Bellwatch, look under Market upgrades for the Night fair. Try funding a lantern from one window while watching the other. Each stage has its own price and crop. The first completed fair keeps the decorations lit through future rounds.

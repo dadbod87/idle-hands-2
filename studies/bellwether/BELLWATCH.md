@@ -41,3 +41,7 @@ Bronze, silver and gold mark your highest successful depth for each goal. You ca
 At Tide steps scroll to Quay market. Open the first order with the fruit in your welcome crate, or plant berries first. Each seat owns its stock, crowns and beds. You can close the game while food grows. A reef victory counts toward both players’ planted crops. The market checks for readiness every fifteen seconds while connected. Plants never spoil.
 
 Finish one order each to earn six additional crowns each. If one player does several first, the other can catch up later. The bonus applies to every matched pair. Your partner sees your order count and stall title. Buy two more beds, then an awning and bell title, or spend 18 crowns for one cargo. Six cargo can pay for the first home without a fight. These accounts stay on the local rehearsal server. They are independent of the solo game.
+
+## Night fair
+
+Look beneath Market upgrades at Tide steps. Each gift spends your own crowns and produce. Both residents see the same project and can contribute at different times. Complete six lanterns, eight kites, ten barge contributions and twelve sky contributions. A whole fair costs 680 crowns and 36 crops between you. Completing it keeps the waterfront lit and changes the color and requested fruit for the next round. There is no deadline, combat bonus or penalty for skipping a round.

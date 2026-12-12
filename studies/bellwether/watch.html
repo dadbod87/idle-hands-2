@@ -147,6 +147,34 @@ const sites={steps:'Tide steps',pier:'Pier works',reef:'Bell reef',landing:'Salt
 const cues=['Crushing wave','Open shell','Barnacle shell','Rising tide'];
 const button=(name,type,arg='',off=false,style='')=>`<button type="button" data-action="${type}" data-arg="${arg}" class="${style}" ${off?'disabled':''}>${name}</button>`;
 const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+function pageant(f){
+ if(!f.lights)return '';
+ const tint=['#ffd883','#84eddb','#ef98ba','#b8aaff'][f.season%4];
+ const stage=f.season?4:f.stage;
+ const lamps=stage?6:f.done;
+ const flag=Math.min(8,stage>1?8:f.stage===1?f.done:0);
+ const craft=stage>=3?5:f.stage===2?Math.ceil(f.done/2):0;
+ const stars=stage>=4?4:f.stage===3?Math.ceil(f.done/3):0;
+ return `<g data-night-fair="${f.lights}">
+ ${many(f.lights%36,i=>`<circle cx="${27+i*8}" cy="186" r="3" fill="${tint}" stroke="none"/>`)}
+ ${stage>=4?'<rect width="800" height="260" fill="#241550" opacity=".32" stroke="none"/>':''}
+ <path d="M26 194V84Q159 154 295 84V194" stroke="#573831" fill="none" stroke-width="6"/>
+ ${many(lamps,i=>{
+  const u=(i+.5)/6;
+  return `<g transform="translate(${26+269*u} ${85+140*u*(1-u)})"><circle cy="14" r="23" stroke="none" fill="${tint}" opacity=".32"/><path d="M0 0V9M0 24V34"/><rect x="-9" y="6" width="18" height="20" rx="6" fill="${i%2?tint:'#fb9664'}"/><path d="M-2 10V22" stroke="#fff5bf"/></g>`;
+ })}
+ ${many(flag,i=>`<g transform="translate(${305+i*54} ${32+18*(i%3)}) rotate(${i%2?12:-14})"><path d="M0 16Q-15 25 1 45T-2 72" fill="none" stroke="#ffedd3" stroke-width="2"/><path d="M-13-4L0-17L14-4L0 18Z" fill="${i%2?'#e56c55':tint}"/><path d="M-11-4H11L0 14Z" fill="#754c80" stroke="none"/></g>`)}
+ ${many(craft,i=>`<g transform="translate(${354+i*92} ${213-27*(i%2)})"><ellipse rx="34" ry="4" fill="#133447" stroke="none"/><path d="M-29-14H29L17 0H-18Z" fill="#b55840"/>${many(5,k=>`<circle cx="${(k-2)*9}" cy="${-17-k%2*7}" r="6" fill="${k%2?'#fd947f':tint}" stroke-width="1"/>`)}</g>`)}
+ ${many(stars,i=>`<g transform="translate(${195+i*179} ${56+i%2*37})" stroke="${i%2?tint:'#fff3c5'}">${many(12,k=>`<path transform="rotate(${k*30})" d="M0-9V-${21+k%2*9}"/>`)}<circle r="4" fill="#fff"/></g>`)}
+ </g>`;
+}
+function festival(s){
+ const f=s.fair,m=s.market;
+ const spend=q=>button('Give '+q+' '+f.fruit+' + '+(f.price*q)+' crowns','pledge',f.lights+':'+q,m.stock[f.supply]<q||m.coins<q*f.price);
+ return '<h3>Night fair · '+(f.season+1)+'</h3><p>'+f.title+' · '+f.done+' / '+f.goal+'</p>'+
+ '<progress max="'+f.goal+'" value="'+f.done+'"></progress><p>Your gifts build a shared waterfront display. Both players keep the completed displays. The next fair changes color and crops.</p>'+
+ spend(1)+(f.remaining>1?spend(Math.min(5,f.remaining)):'');
+}
 function coast(s,impact){
  const reef=s.me.site==='reef',isle=s.me.site==='landing';
  const claw=`<g class="claw"><path d="M0 0Q-45 2-48-34L-30-69-28-38-3-64Q14-44-9-20L7-6Z" fill="#d65638"/><path d="M-40-31Q-39-16-24-15" stroke="#ffbd74" fill="none" stroke-width="6"/></g>`;
@@ -181,6 +209,7 @@ function coast(s,impact){
  <path d="M-26-9L-17-82H17L24-9Z" fill="#f6e8bb"/><path d="M-20-63H20L22-44H-22Z" fill="#c75938"/>
  <path d="M-20-82V-103H20V-82Z" fill="#ffda6e"/><path d="M-27-103L0-122 27-103Z" fill="#b05636"/>
  <path d="M-27-81H27M-7-101V-82M7-101V-82"/></g>
+ ${s.me.site==='steps'?pageant(s.fair):''}
  ${reef&&s.boss?crab:''}
  ${reef||s.phase==='open'?boat:''}
  ${!reef?`<g transform="translate(0 194)"><path d="M0 0H${s.phase==='collecting'?320:420}V20H0Z" fill="#b27c47"/>
@@ -233,7 +262,7 @@ function farm(s){
  '<p>Each time both of you finish another order, you each earn 6 extra crowns. You can finish ahead. Your partner can catch up later.</p>'+
  '<h3>Market upgrades</h3>'+(b.upgrade?deal(b.upgrade[0]+' · '+b.upgrade[1]+' crowns','buy',m.level,m.coins<b.upgrade[1]):'All upgrades complete.')+
  '<p>Grow up to three beds. Your partner sees your stall title. Exchange crowns for cargo to fund homes and fittings.</p>'+
- deal('1 cargo · 18 crowns','bundle',0,m.coins<18)+'</div></div>';
+ deal('1 cargo · 18 crowns','bundle',0,m.coins<18)+festival(s)+'</div></div>';
 }
 function render(s){
  if(state&&s.rev<state.rev)return;
@@ -334,7 +363,7 @@ document.onclick=async e=>{
   return;
  }
  if(type==='cancel'){$('quote').replaceChildren();return}
- const action=type==='market'?{type,job:arg.split(':')[0],id:Number(arg.split(':')[1]),quote:Number(arg.split(':')[2])}:type==='settle'?{type,lot:Number(arg),release:state.mineHome.lot}:
+ const action=type==='pledge'?{type,light:Number(arg.split(':')[0]),quantity:Number(arg.split(':')[1])}:type==='market'?{type,job:arg.split(':')[0],id:Number(arg.split(':')[1]),quote:Number(arg.split(':')[2])}:type==='settle'?{type,lot:Number(arg),release:state.mineHome.lot}:
   type==='room'?{type,town:arg}:type==='landscape'?{type,feature:arg}:type==='fit'?{type,item:arg}:type==='dye'?{type,id:Number(arg.split(':')[0]),payment:arg.split(':')[1]}:type==='walk'?{type,to:arg}:type==='play'?{type,move:arg,round:state.round,run:state.run,actions:state.me.actions}:type==='fund'?{type,material:arg.split(':')[0],count:Number(arg.split(':')[1])}:{type};
  tone(390,275,.07,.045);sending=true;$('notice').textContent='';
  try{

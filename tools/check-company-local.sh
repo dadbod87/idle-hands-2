@@ -30,6 +30,10 @@ unset IH2_PUBLIC_ORIGIN
 IH2_INVITE=$(secret)
 IH2_TEST_PASSWORD=$(secret)
 export IH2_INVITE IH2_TEST_PASSWORD
+if [[ "${1:-}" == '--bridge' ]]; then
+ node --experimental-strip-types tools/check-company-bridge.mjs
+ exit 0
+fi
 start_host() {
  node --experimental-strip-types server/company-host.ts > "$work/host.log" 2>&1 &
  host=$!

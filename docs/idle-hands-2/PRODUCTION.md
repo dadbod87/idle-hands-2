@@ -25,7 +25,7 @@ When finishing a task, record the branch or revision, test, save state and evide
 | C · Season one | Three distinctive regions, multiple viable trades and builds, a campaign ending and long projects | Observe real week 4, 8 and 12 returns. Measure content exhaustion separately for explorers, makers and combat players. |
 | D · Wider release | Stable operations, accessible controls, polished presentation, balanced economy and sustainable updates | Pass launch review, rights audit, capacity limits and support rehearsal. Decide separately whether to open beyond the ten. |
 
-**Next work in order** — Take the first ten through a shared repair. Prove cross-device inventory and recovery. Integrate the first riverbank transformation into the walkable town. Run the private pilot after the hosting gate.
+**Next work in order** — Have real players build the bridge from unprepared inventories. Prove cross-device inventory and recovery. Integrate the first riverbank transformation into the walkable town. Run the private pilot after the hosting gate.
 
 ## A1 · Accounts, multiplayer and recovery
 
@@ -34,7 +34,8 @@ Related IH2 tasks 070, 211, 216, 225, 247.
 - [x] Register ten original residents with individual passwords and appearances. Each of ten Chrome contexts receives nine distinct peers. See [company evidence](../evidence/company/README.md).
 - [x] Refuse an eleventh registration, wrong password and practice identity. Sign out, reject the old cookie and recover the same chart in another browser after host restart. See [company evidence](../evidence/company/README.md).
 - [x] Reject a wrong invite before enrollment, case variations of existing names, anonymous charts and practice roster access. See [registration test](../../tools/check-company.mjs).
-- [ ] Test simultaneous claims on the final seat, session replacement, idle expiry and abandoned sign-ups.
+- [x] Race two registrations for the final seat. Refuse a replaced login and a session older than 24 hours. See [concurrency proof](../evidence/company/README.md).
+- [ ] Recover abandoned sign-ups after a disconnect between enrollment and the first town snapshot.
 - [ ] Keep practice profiles and solo saves separate. Check a shared computer, two tabs, two devices and a browser with no previous storage.
 - [ ] Verify inventory, currency, equipped gear, quest state, construction deadlines, housing and map on a fresh device after full database restart.
 - [ ] Resume from a safe checkpoint after a crash during crafting, combat, trade or travel. Repeat every interrupted command without a second charge.
@@ -128,6 +129,7 @@ Related IH2 tasks 202, 203, 204, 213, 215, 226, 228, 246.
 Related IH2 tasks 210, 220, 223, 227, 235.
 
 - [ ] Make nearby speech, wave, party invite, mute, block and report easy to find. Prevent private room chat and account details leaking to bystanders.
+- [x] Resolve ten concurrent pledges against three required bridge kits, preserve the other seven, replay a receipt and verify opening on the simulated deadline. See [shared repair](../evidence/company/README.md).
 - [ ] Show shared goals, last contributions, materials still needed and the next useful action. Give new arrivals ways to help completed towns.
 - [ ] Start with one primary home per account. Test one optional regional holding per unlocked settlement, moving, storage transfer and occupied plots before adopting the rule.
 - [ ] Offer dense starter lots, waterfront cottages, orchard estates and remote land with different trees, paths, water features, gardens and room budgets.

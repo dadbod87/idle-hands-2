@@ -48,6 +48,12 @@ For a fresh local run, build first and execute `bash tools/check-company-local.s
 4. Run `tools/check-company-wick.mjs` and `tools/check-company-lesson.mjs` on the disposable database only. The wick test changes that test resident’s crop deadline to simulate elapsed time. Screenshots are written under the ignored local proof folder.
 5. Run `node --experimental-strip-types --test tests/company-garden.test.ts` for the four isolated rules checks.
 
+## Shared repair and final seat
+
+Run `bash tools/check-company-local.sh --bridge` for the separate HTTP and PostgreSQL concurrency check. Nine residents enrolled first. Of two simultaneous requests for the remaining seat, one succeeded. A new login replaced the first session and the old cookie was refused. The test placed each account at the committee with one test kit after a restart. Ten simultaneous pledges paid for the three required kits. Seven stayed in their original inventories. Retrying a winning command returned its previous receipt.
+
+All ten accounts observed construction one millisecond before the deadline and opening at the deadline using a controlled server clock. The test then advanced beyond session expiry and the server refused the old cookie. This proves accounting and timing. Ten people still need to play the complete gathering, construction and opening sequence without prepared kits.
+
 ## Six-hour ferry study
 
 The separate `studies/bellwether/ferry-clock.mjs` rehearsal remained in construction after 21,540,010 ms and opened at 21,600,001 ms. Its assertions checked both directions, an invalid location, missing access and contribution replay. The live town still needs the project and physical dock integrated.

@@ -218,10 +218,10 @@ export class TownStore {
     if (!Number.isSafeInteger(now) || now < 0 || now > Number.MAX_SAFE_INTEGER - 86400_000) throw new Error('Invalid server clock.');
     return now;
   }
-  async ensurePlayer(id: string, name = id, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
+  async ensurePlayer(id: string, name = id, confirmedPosition?: () => TownPosition | undefined, arrival:TownPosition=initialPosition): Promise<TownSnapshot> {
     idSchema.parse(id); if (!name || name.length > 40) throw new Error('Invalid synthetic player name.');
     const now = this.clock();
-    await this.pool.query('insert into ih2.players(id,name,workshop,position) values($1,$2,$3,$4) on conflict(id) do nothing', [id, name, createWorkshop(now), initialPosition]);
+    await this.pool.query('insert into ih2.players(id,name,workshop,position) values($1,$2,$3,$4) on conflict(id) do nothing', [id, name, createWorkshop(now), arrival]);
     await this.pool.query('insert into ih2.maintenance_lessons(player_id) values($1) on conflict do nothing',[id]);
     return this.snapshot(id,confirmedPosition);
   }

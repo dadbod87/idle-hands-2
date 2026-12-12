@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Isolate both browser passes on a fresh cluster. No access to regular town saves.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+pg=${IH2_NATIVE_PG_BIN:?Set IH2_NATIVE_PG_BIN to PostgreSQL 16 binaries}
+createdb=${IH2_NATIVE_CREATEDB:-createdb}
+umask 077
+work=$(mktemp -d /tmp/ih2-company.XXXXXX)
+host=''
+stop_host() {
+ if [[ -n "$host" ]]; then
+  kill -TERM "$host" 2>/dev/null || true
+  wait "$host" || true
+  host=''
+ fi
+}
+finish() {
+ stop_host
+ if [[ -s "$work/data/postmaster.pid" ]]; then "$pg/pg_ctl" -D "$work/data" -m fast -w stop; fi
+}
+trap finish EXIT
+secret() { node -e 'console.log(require("node:crypto").randomBytes(24).toString("hex"))'; }
+secret > "$work/password"
+"$pg/initdb" -D "$work/data" -U ih2 --auth=scram-sha-256 --pwfile="$work/password" --no-locale > "$work/init.log"
+"$pg/pg_ctl" -D "$work/data" -l "$work/pg.log" -o "-h 127.0.0.1 -p 56379 -k $work" -w start
+PGPASSWORD="$(cat "$work/password")" "$createdb" -h 127.0.0.1 -p 56379 -U ih2 ih2_company_test
+export IH2_DATABASE_URL="postgres://ih2:$(cat "$work/password")@127.0.0.1:56379/ih2_company_test"
+export IH2_PORT=4298
+unset IH2_PUBLIC_ORIGIN
+IH2_INVITE=$(secret)
+IH2_TEST_PASSWORD=$(secret)
+export IH2_INVITE IH2_TEST_PASSWORD
+start_host() {
+ node --experimental-strip-types server/company-host.ts > "$work/host.log" 2>&1 &
+ host=$!
+ for i in {1..100}; do
+  if ! kill -0 "$host" 2>/dev/null; then cat "$work/host.log"; exit 1; fi
+  if grep -q 'Company town ready' "$work/host.log"; then return; fi
+  sleep .15
+ done
+ exit 1
+}
+start_host
+node --experimental-strip-types tools/check-company.mjs
+stop_host
+start_host
+node --experimental-strip-types tools/check-company-story.mjs
+node --experimental-strip-types tools/check-company.mjs --return

@@ -48,6 +48,12 @@ try{
  for(let i=1;i<10;i+=3)pages.push(...await Promise.all([join(i),join(i+1),join(i+2)]));
  await Promise.all(pages.map(page=>page.waitForFunction(()=>window.neighbors?.length===9,null,{timeout:20000})));
  for(const [i,page] of pages.entries())assert.deepEqual(await page.evaluate(()=>window.neighbors.map(n=>n.name).sort()),names.filter((_,j)=>j!==i).sort());
+ if(!returning){
+  const positions=await Promise.all(pages.map(async page=>(await (await page.request.get(base+'/api/town/snapshot',{headers})).json())));
+  assert.equal(new Set(positions.map(data=>JSON.stringify((data.snapshot??data).position.position))).size,10);
+  await p.waitForTimeout(700);
+  await p.screenshot({path:folder+'/arrivals.png'});
+ }
  console.log('10 independent contexts, each sees 9 other names');
  const post=data=>p.request.post(base+'/api/town/login',{headers,data});
  for(const data of [{fixtureId:'aster'},{name:'Eleventh',password,invite,look:'bea'},{name:'Linden',password:password+'x'}])assert.equal((await post(data)).status(),403);

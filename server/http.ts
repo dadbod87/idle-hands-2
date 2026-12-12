@@ -46,7 +46,7 @@ import {GlasshouseClosed,MossbankClosed,HiddenValleyClosed,TownStore,isHome,cano
 import {canStand,clearSegment,routeTo,SHARED_FIRST_AID_STOPS,worlds} from '../src/game/world.ts';
 const DEFAULT_FIXTURES=[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'}];
 const positionSchema=z.object({room:z.enum(['square','workshop','home','home-expanded','trail','garden','neighborhood','glasshouse','mossbank','hidden-valley','pumpworks','lodging',BRIAR_HOLLOW,...LOWER_ROOMS]),districtId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),homePlotId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),position:z.object({x:z.number().finite(),y:z.number().finite()}).strict()}).strict().refine(positionContextValid);
-import type {Company} from './company.ts';
+import {companyArrival,type Company} from './company.ts';
 const waveSchema=z.object({}).strict();
 function json(res:ServerResponse,status:number,data:unknown){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
 async function body(req:IncomingMessage){let text='';for await(const chunk of req){text+=chunk;if(Buffer.byteLength(text)>16384)throw new Error('Body too large');}return JSON.parse(text||'{}') as unknown;}
@@ -286,7 +286,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     const zFixture=company?null:z.object({fixtureId:z.string().refine(id=>fixtures.some(f=>f.id===id))}).strict().parse(await payload).fixtureId;
     const fixture=company?await company.authenticate(await payload):fixtures.find(f=>f.id===zFixture)!;
     if(!fixture)return json(res,403,{message:'Could not enter. Check your details or try again in a minute. Registration also requires a free seat and an unused name.'});
-    if(!admission.memberRate('login',fixture.id))return throttled(res);const snapshot=await store.ensurePlayer(fixture.id,fixture.name,()=>residents.get(fixture.id)?.value);cacheHomes(snapshot);const current=await resident(fixture.id);alignSnapshotPosition(snapshot,current.value);
+    if(!admission.memberRate('login',fixture.id))return throttled(res);const snapshot=await store.ensurePlayer(fixture.id,fixture.name,()=>residents.get(fixture.id)?.value,company?companyArrival(fixture.id):undefined);cacheHomes(snapshot);const current=await resident(fixture.id);alignSnapshotPosition(snapshot,current.value);
     if(company){
      await company.visit(fixture.id,current.value);
      for(const c of connections)if(c.id===fixture.id)c.stream.close();

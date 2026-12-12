@@ -13,6 +13,11 @@ const derive=(password:string,salt:string)=>new Promise<Buffer>((resolve,reject)
  scrypt(password,salt,64,{N:32768,r:8,p:2,maxmem:64*1024*1024},(err,key)=>err?reject(err):resolve(key)));
 type Location={room:string;position:{x:number;y:number}};
 type Member={id:string;name:string;marks:string[]};
+export function companyArrival(id:string){
+ const seat=Number(id.split('-').at(-1))-1;
+ if(!Number.isInteger(seat)||seat<0||seat>=10)throw Error('Invalid arrival seat');
+ return {room:'square' as const,position:{x:[20,22.5,24.5,28.5,30.5][seat%5],y:seat<5?23.5:27}};
+}
 export function discoveries({room,position:{x,y}}:Location){
  if(room==='workshop'&&Math.hypot(x-5,y-5)<=2)return ['workshop','bench'];
  if(room!=='square')return [room];

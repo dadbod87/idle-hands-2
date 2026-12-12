@@ -2,6 +2,8 @@
 
 December 12, 2026 · Local browser playtest. [Production checklist](../../idle-hands-2/PRODUCTION.md)
 
+![Ten separate browser residents in the same square, with a gold ring around the local character](arrivals.png)
+
 ![Walking across Ledgerwick from the workshop toward the Market Shelter](ledgerwick.png)
 
 ![After the investigation and the fairground survey, the map still hides unvisited sectors](atlas.png)
@@ -24,7 +26,7 @@ This validates one local machine and the scripted paths. It does not establish i
 
 ## Repeatable proof
 
-Use a fresh disposable `ih2_company_test` database with synthetic credentials and installed Chrome. Set the test environment for both the server and scripts with `IH2_DATABASE_URL`, `IH2_PORT=4298`, a test-only `IH2_INVITE` and a test-only `IH2_TEST_PASSWORD` of at least ten characters. Start the host. Run each script with Node 24 and `--experimental-strip-types`.
+For a fresh local run, build first and execute `bash tools/check-company-local.sh` with `IH2_NATIVE_PG_BIN` and `IH2_NATIVE_CREATEDB` set. This creates a disposable cluster, saves local evidence and stops both services. To reproduce the steps manually, use a fresh disposable `ih2_company_test` database with synthetic credentials and installed Chrome. Set the test environment for both the server and scripts with `IH2_DATABASE_URL`, `IH2_PORT=4298`, a test-only `IH2_INVITE` and a test-only `IH2_TEST_PASSWORD` of at least ten characters. Start the host. Run each script with Node 24 and `--experimental-strip-types`.
 
 1. `tools/check-company.mjs` registers all ten synthetic accounts and reaches the first clue.
 2. Stop and restart the host using the same test database. Run `tools/check-company-story.mjs` to complete the walks, log out and verify progress.

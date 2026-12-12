@@ -403,6 +403,7 @@ export class WorldScene extends Phaser.Scene {
     }
   }
   waveTime=Date.now;
+  private playerRing?:Phaser.GameObjects.Ellipse;
   private localWaveLabel?:Phaser.GameObjects.Text;
   private clearPeerStep=(from:{x:number;y:number},to:{x:number;y:number})=>clearSegment(this.session.room,from,to,this.session.room==='neighborhood'?this.session.geometry:undefined);
   private bridgeView?:Phaser.GameObjects.Image;
@@ -1692,7 +1693,7 @@ export class WorldScene extends Phaser.Scene {
     this.furnitureOccluders=[];
     this.decorationsDirty=true;
     this.pack=undefined;this.footfalls=undefined;
-    this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.speechLabels.clear();
+    this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.playerRing=undefined;this.speechLabels.clear();
     this.bridgeView=undefined;
     this.occluders = [];this.commonsLife=undefined;this.commonsSigns=[];
     this.frame = 0; this.facing = 'south'; this.travelled = 0;
@@ -2583,6 +2584,10 @@ export class WorldScene extends Phaser.Scene {
     const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE;
     if(this.actor.x!==x||this.actor.y!==y)this.actor.setPosition(x,y);
     if(this.actor.depth!==y)this.actor.setDepth(y);
+    if(this.residentId.startsWith('crew-')){
+      this.playerRing??=this.add.ellipse(0,0,37,15,0x19382f,.44).setStrokeStyle(2,0xffdf81);
+      this.playerRing.setPosition(x,y-2).setDepth(y-.5).setVisible(this.actor.visible);
+    }
     const friend=companionRoom(this.room)&&!this.resting?this.coastalFriend?.():null;
     if(friend!=null){
       this.follower??=new CoastalFriend(this,friend);

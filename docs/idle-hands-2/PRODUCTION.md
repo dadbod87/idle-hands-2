@@ -19,7 +19,7 @@ When finishing a task, record the branch or revision, test, save state and evide
 | C · Season one | Three distinctive regions, multiple viable trades and builds, a campaign ending and long projects | Observe real week 4, 8 and 12 returns. Measure content exhaustion separately for explorers, makers and combat players. |
 | D · Wider release | Stable operations, accessible controls, polished presentation, balanced economy and sustainable updates | Pass launch review, rights audit, capacity limits and support rehearsal. Decide separately whether to open beyond the ten. |
 
-**Next work in order** — Spread arrivals around the square and highlight the player. Make the first investigation teach gathering and making. Take the first ten through a shared repair. Prove cross-device inventory and recovery. Integrate the first riverbank transformation into the walkable town. Run the private pilot after the hosting gate.
+**Next work in order** — Make the first investigation teach gathering and making. Take the first ten through a shared repair. Prove cross-device inventory and recovery. Integrate the first riverbank transformation into the walkable town. Run the private pilot after the hosting gate.
 
 ## A1 · Accounts, multiplayer and recovery
 
@@ -37,6 +37,7 @@ Related IH2 tasks 070, 211, 216, 225, 247.
 ## A2 · Arrival, story and instruction
 
 - [x] Present the ferry story, choose one of four looks, name the resident and walk to a first clue. See [company evidence](../evidence/company/README.md).
+- [x] Spawn ten characters in ten clear spots and mark the local player with a gold ring. See [town square](../evidence/company/arrivals.png).
 - [ ] Let ten arrivals identify themselves immediately. Keep names clear of faces and show friends approaching from offscreen.
 - [ ] Teach walking, interaction, gathering, crafting, equipping, selling and contribution through one useful delivery. Check actual actions before advancing.
 - [ ] Let returning players skip explanations, replay instructions and resume any interrupted step without sacrificing the reward.

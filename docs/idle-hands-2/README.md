@@ -2,6 +2,10 @@ Public source verified November13 at https://github.com/dadbod87/idle-hands-2 af
 
 # Idle Hands 2.0 — planning and build home
 
+## December 12 · Verified local playtest
+
+Read the [local handoff](handoffs/2026-12-12-local-rehearsal.md) for game a73fe0f4, the offline package, save checks and remaining player observations. Main is still ffd41f50.
+
 ## December 11 · consolidated neighborhood accepted
 
 [PR #110](https://github.com/dadbod87/idle-hands-2/pull/110) merged at ffd41f50. The candidate and main both passed 789 game/database checks, real restart and 385 distinct browser cases. See the [acceptance record](handoffs/2026-12-11-accepted.md) before resuming IH2-244. This record supersedes earlier queue instructions. Solo play is local. Shared invitations still need access, recovery and physical-device review.

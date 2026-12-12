@@ -1,3 +1,9 @@
+# December 12 · Local playtest
+
+Check the return arrow beside your portrait when inspecting gear. It takes you back to the item, even after you equip it. You can see which choice reaches farther or recovers faster. In the Pumpworks, watch the hopper close its shell and open up after a rush. At the market, look for sealed envelopes at Supplies and green straps at Timber.
+
+The [solo ZIP](../README.md#prebuilt-local-playtest) runs on one computer. Keep using the same browser profile to return to your workshop.
+
 # December 11 · walking through the market
 
 Your pack moves with your stride. Cross grass and paving to see different footfalls, and watch a passing worker notice you. Try the practice bell, then watch how a counter moves your opponent. Gear now shows how a swap changes your trained stats and how far you are from the next rank. Returning to a connected workbench waits for your last step to save, so a quick reload should keep you in reach.

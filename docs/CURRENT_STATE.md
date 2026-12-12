@@ -1,3 +1,7 @@
+## December 12 · Verified local playtest
+
+Read the [local handoff](idle-hands-2/handoffs/2026-12-12-local-rehearsal.md) for game a73fe0f4, the offline package, save checks and remaining player observations. Main is still ffd41f50.
+
 ## December 11 · local playtest candidate
 
 Start with the [local playtest handoff](idle-hands-2/handoffs/2026-12-11-local-playtest.md). The accepted neighborhood is on main. The newer traveler, gear, combat and prebuilt solo package are in local validation. Keep hosted runs batched.

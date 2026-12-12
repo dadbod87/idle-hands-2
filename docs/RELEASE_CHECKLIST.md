@@ -1,3 +1,13 @@
+# December 12 · Local game a73fe0f4
+
+The clean local [rehearsal](evidence/IH2-247/REHEARSAL.md) passed. The current file set adds review tools and evidence beyond that commit.
+
+- [x] Verify the extracted package, returned work in progress, isolated restart, 20 fictional residents and the full local browser case ledger.
+- [x] Compare keyboard, pointer, emulated touch, muted combat, reduced motion and larger text. Preserve the [software rendering gap](evidence/IH2-247/PERFORMANCE.md).
+- [ ] Observe an uncoached maker and a progressed player. Test a physical phone before inviting anyone.
+- [ ] Consolidate review changes, inspect the remote and existing checks, and follow the [Actions policy](idle-hands-2/ACTIONS_USAGE_POLICY.md) for the final candidate and main. Local rehearsal alone cannot close those gates.
+- [ ] Review hosting, account access, operational recovery and costs separately before connecting coworkers.
+
 # November 18 — browser CI repair, corrected observations and original music
 
 PR #63 passed its final PR and main regression runs and both corrected observation windows. PR #64 added optional original music and passed 549 domain tests and 201 browser cases on both its final PR and main runs. The saved local previews and databases remain stopped. [Closeout](idle-hands-2/handoffs/2026-11-18-music-and-ci.md)

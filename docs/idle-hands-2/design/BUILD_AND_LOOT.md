@@ -32,6 +32,25 @@ Compare both fittings with bare gear at zero and capped practice. Check the real
 
 Before implementation, unify the displayed and applied profile across practice, shared encounters, lower floors and saves. The server validates entitlement, fit and revision once. Reject mid-fight swaps, stale revisions and duplicate requests. Prove reconnect, refund, replay, migration and recovery before adding another family. A visual effect can never award a second hit.
 
+### December 12 · Do not ship the first Brass echo tuning
+
+[Offline sample](../../evidence/IH2-247/fitting-study.json) · [Reproduction script](../../../tools/study-bell-fittings.ts)
+
+At point-blank range, Brass echo scored higher than the common rod in 40 of 80 matched opening samples and tied in 40. The recovery cost rarely took enough away to matter. In four of 16 configurations an eager repeat from windup actually dealt more damage than responding 200 ms after the opening. All four used two Dexterity points at a simulated 30 steps per second. The game does not grant this fitting.
+
+Keep the bell as a safe way to learn the trade. For a second design study, let the fitting ring only if the player waited through the shell without a deflection. Give the player a clear audio and visual indication when the note is available. Try an extra 200 ms of recovery in place of 120 ms. The item card can say “Wait for the shell to open for +1 counter damage. Recovery takes 0.2 s longer.” Avoid an additional split-second input requirement.
+
+| Solo example, no marks or Dexterity, 60 steps/s | Input at opening | After 200 ms | After 400 ms | Repeat from windup |
+| --- | ---: | ---: | ---: | ---: |
+| Common rod | 6 | 6 | 5 | 5 |
+| Original Brass echo proposal | 7 | 6 | 6 | 6 |
+| Clean echo study | 6 | 6 | 6 | 4 |
+| Reed wrap | 5 | 5 | 4 | 4 |
+
+The clean version beat the common rod in 20 samples and tied in 60. Repeating from windup lost to a 200 ms response in all 16 configurations. This still favors the fitting for a patient player at close range. Before committing to it, compare moving targets and missed openings, measure full encounter time and damage taken, and test whether someone understands a lost note with sound off. Reed wrap gives up one damage when already in range. Its intended advantage needs a route that actually uses the extra 0.3 tiles.
+
+Run `node --experimental-strip-types tools/study-bell-fittings.ts` with the pinned Node. The study uses the real hopper phases and cooldown checks with a stationary resident in reach. It models one recovery window, ordinary follow-ups at the first possible step, zero or 38 marks, zero or two Dexterity points, 30 or 60 steps/s, and solo or shared timing. Each comparison uses delays of 0, 100, 200, 300 and 400 ms. The eager case issues repeated attempts from windup. This excludes travel, network delay, survival and later openings. The figures describe test cases rather than player probabilities.
+
 ## A parallel maker choice
 
 Prototype a work apron with one swappable pocket. A seed pocket surfaces the next ready bed. A joiner's pocket surfaces the current work order and route back. Both use already confirmed information and neither advances a timer. Make the fitted detail visible in the outfit. A neighbor can recognize a specialist without seeing private supplies.

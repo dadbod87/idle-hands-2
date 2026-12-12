@@ -22,7 +22,9 @@ Use the repository's pinned Node and local PostgreSQL setup in [BUILD_SYSTEM](..
 * Production build, plan, 40 pinned files and design checks passed. ZIP SHA-256 `48443fbd82b259673c083ce2adb9a93de76a73ee19747274f4c67f1c894ada01`. Verified 430 served files and rejected non-game routes. The old pilot README is byte-exact again. The distributed copy carries current credits and three dependency notices.
 * 796 game and database checks passed without skips. PostgreSQL 16.16 restarted as a real local process. The test verified housing, jobs, receipts, outing, journal, session and service reconnection.
 * All ten extracted-package journeys passed in Chrome. An additional local package run covered all 16 cases in depot-art, town-variety and town-rhythm. Nine daytime oak samples showed 93.8–95.3% leaf coverage against the unchanged 85% threshold. The desktop door fixture measured 619,618 decoded bytes across 19 unique observed SVGs in the tracked art directories. This is not total download size.
-* Full browser coverage is tracked separately. No hosted checks or merge for these changes. Browser touch emulation leaves real phones, Windows launch behavior, assistive technology and uncoached play unverified.
+* The [full browser report](browser-summary.json) covers 387 distinct cases on the clean commit. The groups passed 141, 118 and 128 cases with zero failures, skips or flakes. The standalone package journeys are overlapping checks. Do not add them to 387.
+* An earlier 386/387 run on 560699b3 caught a stale artwork interceptor. The corrected test now catches both historical and current paths, expects only current traveler sheets and checks delayed completions, three failed attempts, movement fallback and recovery on reload. It passed alone and in the full run.
+* [Performance and shared-town evidence](PERFORMANCE.md) includes six layouts, hardware and software desktop comparisons and 20 synthetic residents. No hosted checks or merge for these changes. Browser touch emulation leaves real phones, Windows launch behavior, assistive technology and uncoached play unverified.
 
 ## Returning with work in progress
 

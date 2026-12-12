@@ -1,3 +1,4 @@
+import {drawPocket,pocketPicker,readPocket} from './maker-pocket.ts';
 import {portraitStraps} from '../art/travel-pack.ts';
 import type {CapeColor} from '../game/rain-cape.ts';
 import type {TrainingAllocation} from '../game/adventurer-attributes.ts';
@@ -8,6 +9,7 @@ import {appendOutfitGear,kerchiefPreview,type OutfitLook} from './kerchief-previ
 import './bag-paper-doll.css';
 
 export type PaperDollView={
+  makerPocket?:boolean;
   look:OutfitLook;
   coat?:WorkshopOuterwear;
   cape?:CapeColor;
@@ -41,6 +43,7 @@ export class BagPaperDoll{
   private readonly health=document.createElement('span');
   private readonly armor=document.createElement('span');
   private readonly facts=document.createElement('dl');
+  private picker?:HTMLDetailsElement;
   private appearance='';
   private values='';
 
@@ -65,10 +68,16 @@ export class BagPaperDoll{
 
   paint(){
     const data=this.read();
+    if(data.makerPocket&&!this.picker){
+      this.picker=pocketPicker(()=>this.paint());
+      this.tools.append(this.picker);
+    }
+    if(this.picker)this.picker.hidden=!data.makerPocket;
+    const pocket=data.makerPocket?readPocket():'plain';
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining??null;
     const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler}=data;
-    const appearance=JSON.stringify([look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
+    const appearance=JSON.stringify([pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
     if(appearance!==this.appearance){
       this.appearance=appearance;
       const avatar=kerchiefPreview(look);
@@ -76,6 +85,7 @@ export class BagPaperDoll{
       avatar.element.setAttribute('aria-label','Your equipped outfit');
       if(!cape)portraitStraps(avatar.element,look.rig);
       appendOutfitGear(avatar.element,{weapon,buckler,lantern,nightLantern,pin});
+      drawPocket(avatar.element,pocket);
       this.display.replaceChildren(avatar.element);
       // Reuse the confirmed outfit, never the selected item's proposed gear.
       const current=avatar.element.cloneNode(true) as SVGSVGElement;

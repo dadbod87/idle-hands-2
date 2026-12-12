@@ -1129,3 +1129,35 @@ test('bag: crafted furniture names its source in desktop previews and narrow tou
   }finally{await context.close();}
  }
 });
+
+test('maker pocket pins a personal route, swaps freely and survives reload',async({browser},info)=>{
+ for(const [width,height,kind] of [[1440,900,'bench'],[320,640,'garden']] as const){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<500});
+  const errors:string[]=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  try{
+   await page.goto('/');
+   await ready(page);
+   const saved=()=>page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+   await page.click('#bag');await bagPocket(page,'equipment').click();
+   const panel=page.locator('.maker-pocket');
+   await panel.locator('summary').click();
+   const baseline=await saved();
+   for(const id of ['bench','garden','plain',kind]){
+    const choice=panel.locator('[data-pocket="'+id+'"]');
+    if(width===320)await choice.tap();else await choice.click();
+    await expect(choice).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('.bag-paper-portrait [data-worn-pocket]')).toHaveCount(id==='plain'?0:1);
+   }
+   expect(await saved()).toEqual(baseline);
+   await page.screenshot({path:info.outputPath('pocket-'+width+'.png')});
+   await page.reload();await ready(page);
+   await page.click('#journal');
+   const route=page.locator('[data-pocket-route]');
+   await expect(route).toContainText(kind==='bench'?'Bench available':'Your beds are empty');
+   await route.locator('button').click();
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:20000}).toBe(kind==='bench'?'bench':'garden-beds');
+   expect(errors).toEqual([]);
+  }finally{await page.close()}
+ }
+});

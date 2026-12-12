@@ -1,3 +1,5 @@
+import {pocketNote,pocketNames} from '../game/maker-pocket.ts';
+import {readPocket} from './maker-pocket.ts';
 import type {AlderBag} from '../game/bag.ts';
 import {KILN_SCREEN_ID} from '../game/kiln-screen.ts';
 import {RIVER_RUNNER_ID} from '../game/river-reed-runner.ts';
@@ -365,10 +367,11 @@ export class WorkshopUI {
   const owner=this.host.owner?.();
   const present=()=>this.bag===bag&&owner===this.host.owner?.();
   const preference=this.host.orchardFirst;
+  const paperDoll=this.host.paperDoll;
   const bag=new BagView(this.state,this.host.orchard?.()!==undefined?()=>this.host.orchard?.()??null:undefined,chooseFurniture,owner,{
    alder:this.host.alderBag,alderRack:this.host.alderRack,birdBox:this.host.birdBox,
    orchardFirst:preference&&{read:preference.read,set:value=>present()&&preference.set(value)},
-   seedRoute:this.host.seedRoute,fieldGear:this.host.fieldGear?.(),paperDoll:this.host.paperDoll,wardrobe:this.host.wardrobe?.(),openSawLesson:this.host.carpentry,backToWork:equipment?.backToWork,
+   seedRoute:this.host.seedRoute,fieldGear:this.host.fieldGear?.(),paperDoll:paperDoll&&!this.remote?()=>({...paperDoll(),makerPocket:true}):paperDoll,wardrobe:this.host.wardrobe?.(),openSawLesson:this.host.carpentry,backToWork:equipment?.backToWork,
    townHeadwear:this.remote?{trail:this.host.discoveries,carpentry:this.host.carpentry,wear:item=>{
     const owned=this.host.townHeadwear?.();
     const target=item??owned?.worn;
@@ -452,6 +455,15 @@ export class WorkshopUI {
    ?this.remote.hasSnapshot?.()===true&&!this.remoteError&&!this.remote.canRetry()
    :this.saved&&!this.localReadOnlyReason;
   const notes=confirmed?activityNotes(this.state,now):[];
+  if(!this.remote&&readPocket()!=='plain'){
+   const entry=document.createElement('section');
+   entry.className='journal-ready-return';
+   entry.dataset.pocketRoute='';
+   const name=document.createElement('h3');
+   entry.append(name,this.p(''),this.button('',()=>{},'destination'));
+   b.insertBefore(entry,guidance);
+   this.refreshPocket(this.gardenClock());
+  }
   this.host.fieldJournal?.(b);
   if(this.host.inkmint){
    const entry=document.createElement('section');
@@ -674,7 +686,29 @@ export class WorkshopUI {
   button.hidden=!walk;
   button.onclick=walk??null;
  }
+ private refreshPocket(now:number){
+  if(this.remote)return;
+  const entry=this.host.body.querySelector<HTMLElement>('[data-pocket-route]');
+  if(!entry)return;
+  const kind=readPocket();
+  entry.hidden=kind==='plain';
+  if(kind==='plain')return;
+  const text=entry.querySelector('p')!,name=entry.querySelector('h3')!,button=entry.querySelector('button')!;
+  const note=this.saved&&this.ownsSave&&!this.localReadOnlyReason?pocketNote(this.state,kind,now):null;
+  const label=note?note.text+(note.readyAt===null?'':' · '+Math.ceil((note.readyAt-now)/60000)+' min left'):'Waiting for confirmed workshop data.';
+  if(text.textContent!==label)text.textContent=label;
+  if(name.textContent!==pocketNames[kind])name.textContent=pocketNames[kind];
+  const target=kind==='bench'?'Walk to the work bench':'Walk to your allotment';
+  if(button.textContent!==target)button.textContent=target;
+  button.hidden=!note;
+  button.onclick=()=>{
+   if(!this.saved||!this.ownsSave||this.localReadOnlyReason||kind!==readPocket())return;
+   if(kind==='bench')this.host.walkToStarter?.('bench');
+   else this.host.walkToAllotment?.();
+  };
+ }
  private updateClocks(){
+  if(this.notebook)this.refreshPocket(this.gardenClock());
   if(this.host.readyWork)this.host.readyWork(this.hasReadyActivity(this.gardenClock()));
   if(this.bag){
    const allocations=Object.fromEntries(PROP_IDS.map(id=>[id,this.remote?.allocatedElsewhere?.(id)??0]));

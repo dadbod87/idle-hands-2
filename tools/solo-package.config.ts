@@ -7,7 +7,7 @@ const baseURL='http://127.0.0.1:4289';
 export default defineConfig({
  testDir:'../tests',
  testMatch:['pilot.spec.ts','first-morning.spec.ts','pumpworks.spec.ts','town-variety.spec.ts','bag.spec.ts'],
- grep:/walk, collision, UI lock|optional opening wakes|denied wake|fresh touch resident can follow|Muted reduced-motion Pumpworks|Closer outdoor view|paper doll gear previews/,
+ grep:/walk, collision, UI lock|optional opening wakes|denied wake|fresh touch resident can follow|Muted reduced-motion Pumpworks|Closer outdoor view|paper doll gear previews|maker pocket pins/,
  workers:1,
  timeout:90000,
  outputDir:'../.local/package-check',

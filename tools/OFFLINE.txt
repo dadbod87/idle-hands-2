@@ -1,0 +1,25 @@
+IDLE HANDS 2    /    December 12 neighborhood playtest
+
+Extract this whole folder to a permanent location. Open Play.html in a
+regular Chrome window. No install or connection is needed. Leave the art
+and licenses folders and low-water.svg alongside Play.html.
+
+Your save stays with this browser profile and file location. Moving the
+folder, changing browsers, private browsing or clearing site data can
+leave you with a fresh game. Keep one tab open. For longer playtests,
+the separate Node kit provides a stable local address. Saves do not
+automatically follow you between editions. This edition is solo only.
+
+Try these in any order from the square.
+
+* Open Bag, then Gear. Fit a seed pocket. Open Journal and follow the
+  pocket to your beds. Preview a planting, then confirm it. Your first
+  radish takes five real minutes. It waits safely until harvested.
+* Visit the three material depots in Places. Try a planter at the bench.
+  Fit a joiner's pocket to follow a job instead. Changing pockets is free.
+* Find Quay in Places. Survey three gold markers for a Journal chart.
+  Choose a home and fill Iona's orders. Two ledgers unlock glassmaking.
+  The coast runs at playtest speed and keeps its own goods.
+
+To send feedback, describe the first thing that surprised you, what you
+expected to happen, and your screen size. Don't send browser storage.

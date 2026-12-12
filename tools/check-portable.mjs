@@ -1,0 +1,63 @@
+import {chromium} from 'playwright';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {strict as assert} from 'node:assert';
+const address=pathToFileURL(resolve(process.argv[2]??'.local/Portable/Play.html')).href;
+const browser=await chromium.launch({channel:'chrome'});
+try{
+ for(const [width,height] of [[1440,900],[320,640]]){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<500,reducedMotion:'reduce'});
+  const errors=[];
+  page.setDefaultTimeout(12000);
+  page.on('pageerror',err=>errors.push(String(err).slice(0,250)));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,250))});
+  page.on('requestfailed',r=>errors.push(r.url().slice(0,160)));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+  const snap=name=>page.screenshot({path:'.local/portable-'+name+width+'.png'});
+  try{
+   await page.goto(address);
+   await page.waitForFunction(()=>window.__pilot?.metrics().ready);
+   await snap('start');
+   await page.click('#places');
+   await page.click('[data-coastal-trip]');
+   const frame=page.frameLocator('iframe');
+   for(let i=0;i<3;i++){
+    await frame.locator('#go').click();
+    await frame.locator('[data-action=survey]').click();
+   }
+   await snap('coast');
+   await page.getByRole('button',{name:'Return to Places'}).click();
+   assert.match(await page.locator('[data-coastal-trip]').innerText(),/Chart earned/);
+   await page.click('[aria-label="Close panel"]');
+   await page.click('#bag');
+   await page.click('[data-bag-pocket=equipment]');
+   await page.click('.maker-pocket summary');
+   await page.click('[data-pocket=garden]');
+   await page.reload();
+   await page.waitForFunction(()=>window.__pilot?.metrics().ready);
+   await page.click('#journal');
+   await page.click('[data-coastal-journal] summary');
+   await page.locator('[data-coastal-journal] img').evaluate(img=>img.decode());
+   await page.click('[data-pocket-route] button');
+   await page.waitForFunction(()=>window.__pilot.snapshot().nearby==='garden-beds',null,{timeout:20000});
+   await page.waitForFunction(()=>!window.__pilot.snapshot().walking);
+   await page.click('[data-garden-action=preview-plant]');
+   await page.click('[data-garden-action=plant]');
+   await page.waitForFunction(()=>window.__pilot.workshop().garden.beds[0]?.crop==='radish');
+   await snap('garden');
+   const bed=()=>page.evaluate(()=>window.__pilot.workshop().garden.beds[0]);
+   const planted=await bed();
+   assert.equal(planted.readyAt-planted.plantedAt,300000);
+   await page.reload();
+   await page.waitForFunction(()=>window.__pilot?.metrics().ready);
+   assert.deepEqual(await bed(),planted);
+   assert.deepEqual(errors,[]);
+   console.log('PASS',width,'offline, chart, pocket, reload, garden');
+  }catch(e){
+   await snap('failed');
+   console.error(errors.slice(0,6));
+   console.error(await page.evaluate(()=>[location.protocol,document.title,document.body.innerText.slice(0,180)]));
+   throw e;
+  }finally{await page.close()}
+ }
+}finally{await browser.close()}

@@ -1,0 +1,33 @@
+"""Ship only public assets, notices, the playable page and its instructions."""
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from tempfile import TemporaryDirectory
+from hashlib import sha256
+
+root = Path(__file__).resolve().parents[1]
+out = root / '.local'
+portable = out / 'Portable'
+files = {'Play.html': portable/'Play.html', 'START HERE.txt': root/'tools/OFFLINE.txt',
+         'low-water.svg': root/'studies/bellwether/low-water.svg'}
+for folder in ('art','licenses'):
+    for path in sorted((root/'public'/folder).rglob('*')):
+        if path.is_file():
+            key = path.relative_to(root/'public').as_posix()
+            assert not path.is_symlink() and not any(p.startswith('.') for p in Path(key).parts)
+            assert path.read_bytes() == (portable/key).read_bytes()
+            files[key] = path
+assert 'licenses/phaser-LICENSE.txt' in files and len(files)>400
+name = 'Idle-Hands-2-Offline'
+archive = out / (name+'.zip')
+with ZipFile(archive,'w') as z:
+    for key,path in files.items():
+        entry = ZipInfo(name+'/'+key,(2026,12,12,0,0,0))
+        entry.create_system = 3
+        entry.external_attr = 0o100644 << 16
+        z.writestr(entry,path.read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=9)
+with TemporaryDirectory(dir=out) as test, ZipFile(archive) as z:
+    assert z.testzip() is None and len(z.namelist())==len(files)
+    z.extractall(test)
+    for key,path in files.items():
+        assert (Path(test)/name/key).read_bytes()==path.read_bytes()
+print(len(files),'files extracted and checked',sha256(archive.read_bytes()).hexdigest())

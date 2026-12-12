@@ -11,9 +11,9 @@ Open the Idle-Hands-2 folder. Double-click Play.command on a Mac or Play.cmd on 
 3. From the square, open Places and search for “Quay”. Survey all three gold markers. Return to Places. The Low-Water Chart should now be in the Journal.
 4. Revisit the coast. Choose a home, deliver all three of Iona’s orders and bind your first ledger. The sorting rack supplies another order without diving. The second ledger unlocks the glassworks.
 5. Try Bellwether’s Tide vault. Two seals unlock the exit. A charter is optional. A successful escape guarantees supplies. The higher tiers have less air, larger caches and different pearl colors.
-6. Return to the neighborhood and check the order you left running.
+6. Return to the neighborhood and check the order you left running. In Bag, open Gear and fit the joiner's pocket. Open Journal to follow that job. Switch to the seed pocket and plant a radish. Check back after five minutes. Swapping pockets is free and keeps your work intact.
 
-The coast has accelerated progression and its own inventory. The Journal chart is cosmetic. Use the same browser, profile, address and a single solo tab to resume. The separate standalone HTML uses a different save. Avoid clearing site data.
+The coast has accelerated progression and its own inventory. The Journal chart is cosmetic. Use the same browser, profile, address and a single solo tab to resume. The separate offline Play.html edition and standalone coastal study each use different saves. Keep Play.html in the same folder if using that edition. Avoid clearing site data.
 
 ## Try cooperative play
 

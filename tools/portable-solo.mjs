@@ -1,0 +1,69 @@
+// Build a file:// edition. No file server, browser extensions or runtime dependencies.
+// All adaptations are scoped to this build, leaving the ordinary game loader intact.
+
+import {build} from 'vite';
+import {readdirSync,readFileSync,writeFileSync,mkdirSync,cpSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+
+const output=resolve('.local/Portable');
+mkdirSync(output,{recursive:true});
+const data={};
+for(const path of readdirSync('public/art',{recursive:true})){
+ if(path.endsWith('.svg'))data['./art/'+path]='data:image/svg+xml;base64,'+readFileSync('public/art/'+path).toString('base64');
+}
+assert(Object.keys(data).length>390);
+const shore=resolve('.local/trip.html');
+execFileSync(process.execPath,['studies/bellwether/build.mjs',shore,'--package']);
+const coast=readFileSync(shore,'utf8').replace('location.hash.slice(1)','document.body.dataset.outfit').replace('<body data-packaged>','<body data-packaged data-outfit="OUTFIT_TOKEN">')
+ .replaceAll('/art/','./art/').replace("img-src data: 'self'","img-src data: file:");
+assert(!coast.includes('"/art/'));
+assert(coast.includes('document.body.dataset.outfit'));
+function adapt(code,from,to){
+ assert.equal(code.split(from).length,2,'Expected one match for '+from);
+ return code.replace(from,()=>to);
+}
+function resolveSvg(code){
+ const count=code.split('this.load.svg(').length-1;
+ assert.equal(count,25);
+ return code.replaceAll('this.load.svg(','portableSvg(this.load,');
+}
+const transform={
+ name:'ih2-portable',enforce:'pre',
+ transform(code,id){
+  if(!id.startsWith(resolve('src')+'/')||!id.endsWith('.ts'))return;
+  if(id.endsWith('/phaser/WorldScene.ts'))code=resolveSvg(code,id);
+  if(id.endsWith('/main.ts')){
+   code=adapt(code,"const townMode=launchParams.has('town');","const townMode=false;");
+   code=adapt(code,"enter.textContent='Open shared practice town';","enter.disabled=true;enter.textContent='Shared practice needs a local server';");
+  }
+  if(id.endsWith('/audio/place-music.ts')){
+   code="import MusicWorker from './score-worker.ts?worker&inline';\n"+adapt(code,
+    "new Worker(new URL('./score-worker.ts', import.meta.url), { type: 'module' })","new MusicWorker()");
+  }
+  if(id.endsWith('/ui/coastal-trip.ts')){
+   code=adapt(code,"frame.src='/assets/bellwether.html#'+residentArt(rig)+'/'+(hat??'');",
+    "frame.srcdoc=portableShore.replace('OUTFIT_TOKEN',residentArt(rig)+'/'+(hat??''));");
+   code=adapt(code,"chart.src='/assets/low-water.svg';","chart.src='./low-water.svg';");
+  }
+  return {code:code.replace(/(["'\x60])\/art\//g,'$1./art/'),map:null};
+ }
+};
+const built=await build({configFile:false,plugins:[transform],base:'./',publicDir:false,logLevel:'error',
+ build:{write:false,cssCodeSplit:false,rolldownOptions:{input:resolve('src/main.ts'),output:{codeSplitting:false,format:'iife'}}}});
+const chunks=built.output.filter(f=>f.type==='chunk');
+assert.equal(chunks.length,1);
+const css=built.output.filter(f=>f.fileName.endsWith('.css')).map(f=>f.source).join('\n').replaceAll('url(/art/','url(./art/');
+assert(css.length>1000);
+const script=chunks[0].code;
+assert(script.includes('portableSvg(')&&script.includes('portableShore'));
+const startup='const sheets='+JSON.stringify(data)+';function portableSvg(loader,id,key,...args){return loader.svg(id,sheets[key]??key,...args)};const portableShore='+JSON.stringify(coast)+';';
+let html=readFileSync('index.html','utf8').replace('href="/art/','href="./art/')
+ .replace('<head>',()=>'<head><meta name="ih2-coast" content="1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: file:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; worker-src blob:; frame-src \'self\' about:; media-src blob: data:"><style>'+css+'</style>');
+html=adapt(html,'<script type="module" src="/src/main.ts"></script>','<script>'+(startup+script).replace(/<\/script/gi,'<\\/script')+'</script>');
+writeFileSync(output+'/Play.html',html);
+cpSync('public/art',output+'/art',{recursive:true});
+cpSync('public/licenses',output+'/licenses',{recursive:true});
+cpSync('studies/bellwether/low-water.svg',output+'/low-water.svg');
+console.log('Portable build',html.length,'characters',Object.keys(data).length,'inline scene sources');

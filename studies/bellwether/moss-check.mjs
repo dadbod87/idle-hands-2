@@ -35,7 +35,7 @@ try{
    assert.equal(await c.locator('.here').getAttribute('data-id'),'1');
    for(const id of route(0).slice(2))await tap('trail',id);
    await tap('deliver');
-   await c.locator('summary').first().click();
+   await c.locator('.wood summary').first().click();
    await shot('prize');
    await c.locator('[data-nursery="0"]').waitFor({state:'attached'});
    await tap('plant',-1);

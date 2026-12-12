@@ -41,3 +41,13 @@ They wait outside combat and never change the odds of a drop.
 After your first Tide vault escape, open Dive gear. Extra air, cheaper
 currents and larger first caches each have a cost. Equipment is free to
 swap between dives. Guild seals can unlock every kit through crafting.
+
+MOSSBANK    /    Woodland expedition preview
+
+Bind your first ledger at Iona’s bench, then open Logbook → Mossbank.
+Start at the mill. Visit both stars in either order and finish at the
+nursery. The number on each reachable stop shows how much light the
+next step costs. The fog moves after every step. Undo and Hint are free.
+Your first delivery plants a Copper maple at your coastal home. Open
+Nursery to switch trees. This build writes new expedition progress, so
+extract it separately and keep using this version for that save.

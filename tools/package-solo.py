@@ -81,7 +81,9 @@ def main():
         if not re.fullmatch(r'index\.html|(?:assets|art|licenses)/[a-zA-Z0-9_./-]+\.(?:css|js|json|png|svg|txt)',name):
             raise ValueError('Unexpected distribution file: '+name)
         files[name] = path.read_bytes()
-    for name in ['index.html','licenses/phaser-LICENSE.txt','licenses/eventemitter3-LICENSE.txt','licenses/zod-LICENSE.txt']:
+    # The archived pilot README is pinned by the original artwork audit.
+    files['licenses/README.txt'] = files.pop('licenses/PLAYTEST.txt')
+    for name in ['index.html','licenses/README.txt','licenses/phaser-LICENSE.txt','licenses/eventemitter3-LICENSE.txt','licenses/zod-LICENSE.txt']:
         if not files.get(name):
             raise ValueError('Missing '+name)
     manifest = {'source':source,'files':{name:sha256(data).hexdigest() for name,data in files.items()}}

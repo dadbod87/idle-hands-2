@@ -1,3 +1,4 @@
+import type {Point} from '../game/world.ts';
 import {CommonsWorkers} from './CommonsWorkers.ts';
 import type Phaser from 'phaser';
 import type {RiverSpot,RiverSurvey} from '../game/river-survey.ts';
@@ -67,8 +68,8 @@ export class TownCommonsLife{
   if(ready)view.lineStyle(2,0xffedb9,.95).lineBetween(-10,-10,-14,-14).lineBetween(10,-10,14,-14);
   this.riverFloat={spot:cast.spot,...point,ready,motion,offset};
  }
- update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle){
-  this.workers.update(ms,enabled,camera);
+ update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle,player?:Point){
+  this.workers.update(ms,enabled,camera,player);
   const visiblePondLife=document.hidden?0:visibleMask(camera,pondLifeAreas);
   const visibleRings=enabled?visibleMask(camera,pondRingAreas):0;
   const visibleWings=enabled?visibleMask(camera,wingAreas):0;

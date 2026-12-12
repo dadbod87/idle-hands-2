@@ -66,3 +66,27 @@ test('two Commons workers use different paths and rest in place with reduced mot
   }finally{await context.close();}
  }
 });
+
+test('market footfalls follow real movement and disappear under reduced motion',async({page},info)=>{
+ await page.setViewportSize({width:360,height:640});
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',
+  JSON.stringify({version:1,room:'square',position:{x:87,y:30.5}})));
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const steps=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.footfalls);
+ expect((await steps()).contacts).toBe(0);
+ await page.keyboard.down('w');
+ try{
+  await expect.poll(async()=>(await steps()).active,{intervals:[25]}).toContain('grass');
+  await expect.poll(async()=>(await steps()).active,{intervals:[25]}).toContain('stone');
+  await page.screenshot({path:info.outputPath('market-pack.png')});
+ }finally{await page.keyboard.up('w');}
+ await expect.poll(async()=>(await steps()).active).toEqual([]);
+ const atRest=await steps();
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const start=await page.evaluate(()=>(window as any).__pilot.snapshot().position.y);
+ await page.keyboard.down('s');
+ try{await page.waitForFunction(y=>(window as any).__pilot.snapshot().position.y>y+1,start);}
+ finally{await page.keyboard.up('s');}
+ expect(await steps()).toEqual(atRest);
+});

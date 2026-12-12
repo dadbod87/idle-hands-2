@@ -1,3 +1,4 @@
+import {portraitStraps} from '../art/travel-pack.ts';
 import type {CapeColor} from '../game/rain-cape.ts';
 import type {TrainingAllocation} from '../game/adventurer-attributes.ts';
 import type {FieldArmor,FieldKerchief,KerchiefTie,VestFinish} from '../game/field-appearance.ts';
@@ -70,6 +71,7 @@ export class BagPaperDoll{
       const avatar=kerchiefPreview(look);
       avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat,cape,boots);
       avatar.element.setAttribute('aria-label','Your equipped outfit');
+      if(!cape)portraitStraps(avatar.element,look.rig);
       appendOutfitGear(avatar.element,{weapon,buckler,lantern,nightLantern,pin});
       this.display.replaceChildren(avatar.element);
     }

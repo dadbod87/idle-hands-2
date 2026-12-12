@@ -99,3 +99,11 @@ export function drawTownRoads(ground:Phaser.GameObjects.Graphics){
   }
  }
 }
+
+// Sample the same geometry used by drawTownRoads, only at a footfall.
+export function roadSurface(x:number,y:number){
+ if(paved.some(surface=>inRoundedBox(x,y,surface,4)))return 'stone';
+ if(broad.some(surface=>inRoundedBox(x,y,surface,4))||
+   tracks.some(path=>trackDistanceSquared(x,y,path)<(path.width/2-4)**2))return 'earth';
+ return 'grass';
+}

@@ -32,6 +32,35 @@ function pose(worker:Worker,ms:number,animated:boolean){
   return {x,y,direction,walking:move,frame:residentFrame(direction,walkFrame(pixels,move,!animated))};
 }
 
+// The worker keeps a private animation clock. Pause the route itself so
+// the first frame after a greeting never jumps ahead by a full stride.
+export class WorkerReaction {
+  private paused=0;
+  private since=-Infinity;
+  private near=false;
+  leave(){this.near=false;}
+  sample(spec:Worker,now:number,animated:boolean,player?:Point){
+    if(!animated)return pose(spec,0,false);
+    const held=Math.max(0,600-(now-this.since));
+    const frame=pose(spec,now-this.paused+held,true);
+    if(!player)return frame;
+    const dx=foot(player.x)-frame.x,dy=foot(player.y)-frame.y;
+    const range=Math.hypot(dx,dy);
+    if(range<64&&!this.near&&now-this.since>=6000){
+      this.since=now;
+      this.paused+=600;
+    }
+    if(range<64)this.near=true;
+    if(range>96)this.leave();
+    if(now-this.since<600){
+      frame.direction=facingFor(dx,dy,frame.direction);
+      frame.frame=residentFrame(frame.direction,0);
+      frame.walking=false;
+    }
+    return frame;
+  }
+}
+
 export class CommonsWorkers {
   private readonly workers;
   private shown:Array<{id:Worker['id'];x:number;y:number;frame:number;walking:boolean}>=[];
@@ -49,11 +78,11 @@ export class CommonsWorkers {
         cargo.lineStyle(1.3,0x5a553b).beginPath().arc(0,-2,4,Math.PI,2*Math.PI).strokePath();
         cargo.fillStyle(0xb56d55).fillCircle(-3,-2,2.4).fillCircle(2,-2,2.4);
       }
-      return {spec,person,cargo};
+      return {spec,person,cargo,reaction:new WorkerReaction()};
     });
   }
 
-  update(ms:number,animated:boolean,view:Phaser.Geom.Rectangle){
+  update(ms:number,animated:boolean,view:Phaser.Geom.Rectangle,player?:Point){
     const mask=this.workers.map(({spec})=>view.right>=foot(spec.from.x)-20&&view.left<=foot(spec.to.x)+20&&
       view.bottom>=foot(spec.from.y)-65&&view.top<=foot(spec.from.y)+10&&!document.hidden);
     const tick=animated&&mask.some(Boolean)?Math.floor(ms/FRAME_MS):0;
@@ -61,12 +90,13 @@ export class CommonsWorkers {
     if(key===this.last)return;
     this.last=key;
     this.shown=[];
-    for(const [index,{spec,person,cargo}] of this.workers.entries()){
+    for(const [index,worker] of this.workers.entries()){
+      const {spec,person,cargo}=worker;
       const show=mask[index];
       person.setVisible(show);
       cargo.setVisible(show);
-      if(!show)continue;
-      const frame=pose(spec,tick*FRAME_MS,animated);
+      if(!show){worker.reaction.leave();continue;}
+      const frame=worker.reaction.sample(spec,tick*FRAME_MS,animated,player);
       person.setPosition(frame.x,frame.y).setFrame(frame.frame);
       cargo.setPosition(frame.x+(frame.direction==='east'?8:frame.direction==='west'?-8:4),frame.y-23);
       if(person.depth!==frame.y)person.setDepth(frame.y);

@@ -1,3 +1,5 @@
+import {TravelPack} from '../art/travel-pack.ts';
+import {Footfalls} from './Footfalls.ts';
 import {CafeFrontArt,type CafeFrontPhase} from './CafeFrontArt.ts';
 import {RiverCrewArt} from './RiverCrewArt.ts';
 import type {RiverCrew} from '../game/river-crew.ts';
@@ -333,7 +335,9 @@ export class WorldScene extends Phaser.Scene {
   private gestureOffset=0;
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopOuterwear;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
-  private residentViews=new Map<string,{image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image;gloves?:Phaser.GameObjects.Image}>();
+  private pack?:TravelPack;
+  private footfalls?:Footfalls;
+  private residentViews=new Map<string,{pack?:TravelPack;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image;gloves?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
   nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
@@ -1599,6 +1603,7 @@ export class WorldScene extends Phaser.Scene {
     this.timekeepers=[];
     this.furnitureOccluders=[];
     this.decorationsDirty=true;
+    this.pack=undefined;this.footfalls=undefined;
     this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.speechLabels.clear();
     this.bridgeView=undefined;
     this.occluders = [];this.commonsLife=undefined;this.commonsSigns=[];
@@ -1622,7 +1627,7 @@ export class WorldScene extends Phaser.Scene {
         this.add.image((x+.5)*TILE,y*TILE,'pumpworks-hatch').setOrigin(.5,.96).setDepth(y*TILE);
         label(x+.5,y+.85,'The Pumpworks');
       }
-      this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled));this.commonsLife=new TownCommonsLife(this);
+      this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled));this.commonsLife=new TownCommonsLife(this);this.footfalls=new Footfalls(this);
       this.riverCrewArt=new RiverCrewArt(this);
       this.marketBunting=drawMarketBunting(this).setVisible(this.marketBuntingOpen);
       for(const [key,x,y,labelText]of [['garden-gate',17.5,36.5,'Allotment'],['garden-registry',20.5,36.5,'Displays'],['garden-field',12.5,37.5,'Field clippings'],['garden-stake-forked',11.5,26.5,'Forked stake'],['garden-stake-striped',18.5,39.5,'Marked stake'],['garden-stake-notched',35.5,39.5,'Notched stake']] as const){const meta=gardenArt(key),foot=meta.foot!;this.add.image(x*TILE,y*TILE,key).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(y*TILE);label(x,y+.55,labelText);}
@@ -2282,7 +2287,7 @@ export class WorldScene extends Phaser.Scene {
     },
     valleyGraft:this.graftTree?.visible?this.graftTree.texture.key:null,
     valleyCanopy:!!this.valleyCanopy?.visible,
-    ciderTray:this.ciderTray?.metrics()??null,
+    footfalls:this.footfalls?.snapshot(),ciderTray:this.ciderTray?.metrics()??null,
     marketBunting:!!this.marketBunting?.visible,
     cafeFront:this.cafeFront?.metrics()??null,
     paperDuck:!!this.paperDuckView?.visible,
@@ -2357,7 +2362,7 @@ export class WorldScene extends Phaser.Scene {
     this.paintPaperDuck();
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood',
       this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140);
-    this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView);
+    this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView,this.session.locked?undefined:this.session.position);
     this.commonsLife?.showRiverFloat(this.riverCast,this.cameras.main.worldView,this.ambientMs,this.ambientEnabled,this.riverCast?this.riverNow():0);
     if(this.room==='square'||this.room==='hidden-valley'){
       const camera=this.cameras.main;
@@ -2465,6 +2470,7 @@ export class WorldScene extends Phaser.Scene {
     const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE;
     if(this.actor.x!==x||this.actor.y!==y)this.actor.setPosition(x,y);
     if(this.actor.depth!==y)this.actor.setDepth(y);
+    this.footfalls?.update(time,this.travelled,dx,dy,x,y,!reduced&&!document.hidden&&!this.session.locked);
     const leftHand=this.facing==='west', handX=x+(leftHand?-14:14);
     const propDepth=y+(this.facing==='north'?-.25:1);
     this.placeHandProp(this.soundingRod,handX,y-3,propDepth,leftHand);
@@ -2480,6 +2486,8 @@ export class WorldScene extends Phaser.Scene {
       actionFacing??this.facing,x,y,rig,actionFacing?0:this.frame);
     const armor=!this.resting&&practiceGear?equippedArmor(practiceGear):null;
     const armorFacing=actionFacing??this.facing;
+    this.pack??=new TravelPack(this);
+    this.pack.update(x,y,rig,armorFacing,actionFacing?0:this.frame,!this.resting&&!this.rainCape);
     this.fieldVest=this.drawFieldArmor(this.fieldVest,armor,armor?fieldArmorFinish(practiceGear,armor):undefined,
       armorFacing,x,y,rig,actionFacing?0:this.frame);
     this.paintVestWear(armorFacing,armor?this.fieldArmorCondition?.(armor):undefined);
@@ -2559,7 +2567,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const nearPeers=new Set(peers.map(peer=>peer.id));
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
-      view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
+      view.pack?.destroy();view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
     }
     const waveNow=this.waveTime();
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
@@ -2594,6 +2602,8 @@ export class WorldScene extends Phaser.Scene {
       const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow);
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df');
+      view.pack??=new TravelPack(this);
+      view.pack.update(px,py,peer.id,view.motion.facing,frame%7,!validCapeColor(peer.rainCape));
       view.shirt=this.paintMarketShirt(validMarketShirtDye(peer.marketShirt)?peer.marketShirt:undefined,view.shirt,px,py,view.motion.facing,peer.id,frame%7);
       view.coat=this.drawWorkshopCoat(view.coat,validWorkshopOuterwear(peer.workshopCoat)?peer.workshopCoat:undefined,
         view.motion.facing,px,py,peer.id,frame%7);

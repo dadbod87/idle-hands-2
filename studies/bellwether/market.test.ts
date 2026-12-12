@@ -82,3 +82,25 @@ test('Malformed trades do not touch balances',()=>{
  for(const id of [-1,1.1,42,NaN])assert.equal(trade(m,{type:'market',job:'sow',id,time:100,quote:0},0),false);
  assert.deepEqual(m,newMarket());
 });
+
+test('A hundred deliveries under opposite seed rolls give identical market progress and replay cleanly',()=>{
+ const results=[];
+ for(const roll of [0,99]){
+  const {doIt,deal,read,replay}=world();
+  const market=()=>read().moss.market;
+  const farm=(job:Trade['job'],id:number)=>doIt(deal(job,id,1000+100*read().rev));
+  for(let round=0;round<100;round++){
+   if(market().beds.includes(null))farm('sow',round%3);
+   for(const id of route(round).slice(1))doIt({type:'trail',id});
+   doIt({type:'deliver',round,roll});
+   for(const [i,p] of market().beds.entries())if(p&&p.trip<=round+1)farm('harvest',i);
+   if(commission(market()).ready)farm('order',market().orders);
+   if(market().coins>=[14,38,58,110][market().level])farm('buy',market().level);
+  }
+  assert.deepEqual(replay(),read());
+  assert.equal(market().level,4);
+  assert(market().orders>=30);
+  results.push(market());
+ }
+ assert.deepEqual(results[0],results[1]);
+});

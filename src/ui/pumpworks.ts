@@ -1,3 +1,4 @@
+import {FieldEffect} from '../art/field-effect.ts';
 import {BIND_MANA,isBreezePreparation} from '../game/breeze-spells.ts';
 import {FIELD_DRESSING_ART,FIELD_DRESSING_COST,FIELD_DRESSING_HEAL,FIELD_DRESSING_NAME,FIELD_DRESSING_TIME,isFieldDressingAction} from '../game/field-dressing.ts';
 import {defensiveCast,isStormglassAction,STORMGLASS_COST,STORMGLASS_ORDER_MS,STORMGLASS_PROFILE} from '../game/stormglass-caster.ts';
@@ -259,6 +260,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(action==='counter'&&result.state.staff==='equipped'&&!result.state.cleared){
      hopper=pushHopper(hopper,host.combat().position);
     }
+    if(action==='strike'||action==='counter')host.cue(action==='strike'?'contact':'counter');
     if(action==='guard')host.cue('block');
     if(action==='eat')host.cue('heal');
    }
@@ -297,8 +299,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  let remoteRevision='';
  let refreshFieldGear:(()=>void)|undefined;
  let refreshRecoveryPanel:(()=>void)|undefined;
- let recentImpact:number|null=null;
- let recentProp:number|null=null;
+ const impacts=new FieldEffect<FieldImpact>();
+ const shots=new FieldEffect<BowTrace>();
+ const sweeps=new FieldEffect<RodSweep>();
+ const pulses=new FieldEffect<StaffPulse>();
  let remoteMessage='';
  function syncRemote(){
   if(!remote)return;
@@ -315,22 +319,23 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(hopper.phase!=='windup'&&view.hopper.phase==='windup'&&host.combat().inRoom)host.cue(view.hopper.pattern);
   hopper=view.hopper;
   draw=view.draw;
-  const localize=<T extends {until:number}>(effect:T|null)=>effect?{...effect,until:performance.now()+Math.max(0,effect.until-wallNow())}:null;
-  impact=localize(view.impact);shot=localize(view.shot);sweep=localize(view.sweep);pulse=localize(view.pulse);
-  practiceReadyAt=performance.now()+Math.max(0,view.practiceReadyAt-wallNow());
-  if(view.impact&&view.impact.until!==recentImpact){
-   recentImpact=view.impact.until;
-   const kind=view.impact.kind;
+  const owner=JSON.stringify([view.playerId,view.serverInstance,view.encounter]);
+  const now=performance.now(),serverNow=Math.max(view.serverAt,wallNow());
+  const hit=impacts.sample(owner,view.impact,serverNow,now,FIELD_IMPACT_MS);
+  const arrow=shots.sample(owner,view.shot,serverNow,now,BOW_TRACE_MS);
+  const arc=sweeps.sample(owner,view.sweep,serverNow,now,ROD_SWEEP_MS);
+  const cast=pulses.sample(owner,view.pulse,serverNow,now,STAFF_PULSE_MS);
+  impact=hit.effect;shot=arrow.effect;sweep=arc.effect;pulse=cast.effect;
+  practiceReadyAt=now+Math.max(0,view.practiceReadyAt-serverNow);
+  if(hit.fresh&&impact){
+   const kind=impact.kind;
    if(kind==='bell')host.cue('bell');
    if(kind==='damage')host.cue('thud');
-   if(kind==='blocked')host.cue('block');
+   if(kind==='blocked'||kind==='shell')host.cue('block');
    if(kind==='heal')host.cue('heal');
+   if(kind==='strike'||kind==='counter')host.cue(kind==='strike'?'contact':'counter');
   }
-  const activeProp=view.shot??view.sweep??view.pulse;
-  if(activeProp&&activeProp.until!==recentProp){
-   recentProp=activeProp.until;
-   host.cue(view.shot?'bow':view.pulse?'staff':'swing');
-  }
+  if(arrow.fresh||arc.fresh||cast.fresh)host.cue(arrow.fresh?'bow':cast.fresh?'staff':'swing');
   if(view.message!==remoteMessage){
    remoteMessage=view.message;
    if(remoteMessage&&host.combat().inRoom)host.feedback(remoteMessage);
@@ -362,13 +367,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const profile=FIELD_WEAPONS[weapon];
   const target=practice?PRACTICE_BELL:hopper.feet;
   const marks=practice?0:current()?.weaponPractice?.[weapon]??0;
+  const range=Math.hypot(target.x-position.x,target.y-position.y);
+  const reach=profile.reach+learnedReach(marks);
+  const scale=range>reach?reach/range:1;
+  const to={x:position.x+(target.x-position.x)*scale,y:position.y+(target.y-position.y)*scale};
   if(weapon==='rod'||weapon==='blade'){
-   sweep={from:{...position},to:{...target},until:now+ROD_SWEEP_MS};
+   sweep={from:{...position},to,until:now+ROD_SWEEP_MS};
   }else{
-   const range=Math.hypot(target.x-position.x,target.y-position.y);
-   const reach=profile.reach+learnedReach(marks);
-   const scale=range>reach?reach/range:1;
-   const to={x:position.x+(target.x-position.x)*scale,y:position.y+(target.y-position.y)*scale};
    if(weapon==='bow'){
     shot={from:{...position},to,until:now+BOW_TRACE_MS};
     host.cue('bow');
@@ -391,8 +396,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(attack.hit)void combatAction(attack.hit,previous);
   else if(attack.deflected){
    impact={kind:'shell',point:{...hopper.feet},until:now+FIELD_IMPACT_MS};
+   host.cue('block');
    host.feedback('The shell deflected it.');
-  }else host.feedback('Out of reach. Get closer after it lands.');
+  }else{
+   impact={kind:'miss',point:to,until:now+FIELD_IMPACT_MS};
+   host.feedback('Out of reach. Get closer after it lands.');
+  }
  }
  function input(action:'strike'|'brace'|'eat'|'reload'){
   const context=host.combat(),state=current();

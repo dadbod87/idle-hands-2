@@ -1,10 +1,12 @@
-export const FIELD_CUES=['lunge','splash','briar-rustle','swing','thud','block','bell','heal','bow','staff','equip'] as const;
+export const FIELD_CUES=['lunge','splash','briar-rustle','swing','thud','block','bell','heal','bow','staff','equip','contact','counter'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
  lunge:{body:145,tail:225,seconds:.17,noise:.24,gain:.09},
  splash:{body:199,tail:285,seconds:.17,noise:.68,gain:.11},
  'briar-rustle':{body:155,tail:313,seconds:.18,noise:.53,gain:.115},
+ contact:{body:185,tail:83,seconds:.095,noise:.35,gain:.14},
+ counter:{body:315,tail:64,seconds:.17,noise:.22,gain:.17},
  swing:{body:238,tail:104,seconds:.12,noise:.44,gain:.11},
  thud:{body:114,tail:67,seconds:.15,noise:.31,gain:.18},
  block:{body:345,tail:194,seconds:.11,noise:.13,gain:.13},

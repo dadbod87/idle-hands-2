@@ -974,3 +974,48 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });
+
+test('Muted reduced-motion Pumpworks distinguishes a short swing, shell, guard, counter and follow-up',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.setViewportSize({width:360,height:640});
+ await page.addInitScript(()=>{
+  const close=sessionStorage.getItem('near-hopper')==='1';
+  const position=close?{x:15,y:9}:{x:13,y:6};
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position}));
+  localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+   version:1,revision:1,health:8,rod:'equipped',oatcake:'packed',satchel:'carried',
+   fight:{health:9},recovering:false,cleared:false,reported:false,rematch:false,
+  }));
+ });
+ const pose=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.hopperPose);
+ const impact=async(kind:FieldImpact['kind'])=>{
+  await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[16]}).toBe(kind);
+  await page.screenshot({path:info.outputPath(kind+'.png')});
+ };
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[16]}).toBe('chase');
+ await page.keyboard.press('Space');
+ await impact('miss');
+ expect(await pose()).toBe(0);
+ expect((await read(page))?.combat.enemyHealth).toBe(9);
+ await page.evaluate(()=>sessionStorage.setItem('near-hopper','1'));
+ await page.reload();
+ await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[16]}).toBe('windup');
+ await page.keyboard.press('Space');
+ await page.keyboard.press('Shift');
+ await impact('shell');
+ expect(await pose()).toBe(1);
+ expect((await read(page))?.combat.enemyHealth).toBe(9);
+ await impact('blocked');
+ expect((await read(page))?.state.health).toBe(7);
+ await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[16]}).toBe('recover');
+ await expect.poll(pose,{intervals:[16]}).toBe(2);
+ await page.screenshot({path:info.outputPath('open.png')});
+ await page.keyboard.press('Space');
+ await impact('counter');
+ expect((await read(page))?.combat.enemyHealth).toBe(5);
+ await expect.poll(async()=>(await read(page))?.combat.hopper.strikeCooldown,{intervals:[16]}).toBe(0);
+ await page.keyboard.press('Space');
+ await impact('strike');
+ expect((await read(page))?.combat.enemyHealth).toBe(4);
+});

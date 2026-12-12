@@ -1863,6 +1863,11 @@
       "id": "traveler-saw-equipped-devon",
       "path": "art/travelers/saw-equipped-devon.svg",
       "kind": "original-svg"
+    },
+    {
+      "id": "pumpworks-silt-hopper-poses",
+      "path": "art/pumpworks/silt-hopper-poses.svg",
+      "kind": "original-svg"
     }
   ],
   "comparison_only": [

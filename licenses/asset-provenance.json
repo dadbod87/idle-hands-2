@@ -3831,6 +3831,16 @@
       "source": "tools/create-travelers.py",
       "date": "2026-12-11",
       "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "pumpworks-silt-hopper-poses",
+      "path": "public/art/pumpworks/silt-hopper-poses.svg",
+      "sha256": "c4ad59628c0cb98b800f6c46e1e58a8e06dea0a17f2da9512094c80a64b45d9c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/silt-hopper-poses.svg",
+      "date": "2026-12-11",
+      "modifications": "Hand-drawn vector poses for watching, guarding and a brief opening."
     }
   ],
   "comparison": {

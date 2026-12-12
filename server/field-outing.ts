@@ -216,7 +216,7 @@ export class SharedField {
     run.impact={kind:swing.hit,point:target,until:now+FIELD_IMPACT_MS};
    }else{
     run.message=swing.deflected?'The shell deflected it.':swing.tooClose?'Too close for the pike. Step back.':'Out of reach. Move in when it opens.';
-    if(swing.deflected)run.impact={kind:'shell',point:target,until:now+FIELD_IMPACT_MS};
+    run.impact={kind:swing.deflected?'shell':'miss',point:swing.deflected?target:to,until:now+FIELD_IMPACT_MS};
    }
    run.hopper=weapon==='staff'&&swing.hit==='counter'&&run.record.state.fight
     ?pushHopper(swing.motion,point):swing.motion;

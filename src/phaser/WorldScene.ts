@@ -1274,9 +1274,12 @@ export class WorldScene extends Phaser.Scene {
     this.hopper.setPosition(x,y-(reduced?0:hop)).setDepth(y).setVisible(visible);
     const open=!!motion&&hopperOpen(motion);
     const closed=motion?.phase==='windup'||motion?.phase==='charge';
+    // Keep phase information legible when motion and audio are both off.
+    const pose=closed?1:open?2:0;
+    if(String(this.hopper.frame.name)!==String(pose))this.hopper.setFrame(pose);
     const recoil=closed?0:impactPose(encounter?.impact,performance.now(),reduced);
     // Hinge at the foot anchor. The hitbox, feet and warning geometry stay fixed.
-    this.hopper.setScale(1+recoil*.14,!reduced&&closed?.72:1-recoil*.2);
+    this.hopper.setScale(1+recoil*.14,!reduced&&closed?.91:1-recoil*.2);
     this.hopper.setRotation(recoil*.15*(feet.x<this.session.position.x?-1:1));
     const health=encounter?.enemyHealth;
     const engaged=visible&&health!=null&&motion?.phase!=='idle';
@@ -1284,7 +1287,7 @@ export class WorldScene extends Phaser.Scene {
     const ink=this.combatInk;
     ink.clear();
     if(engaged){
-      const meterY=y-75-(reduced?0:hop);
+      const meterY=y-80-(reduced?0:hop);
       ink.fillStyle(0x344239,1).fillRoundedRect(x-26,meterY,52,9,3);
       ink.fillStyle(0xffedc2,1).fillRect(x-23,meterY+2,46*health/HOPPER_HEALTH,5);
     }
@@ -1309,9 +1312,37 @@ export class WorldScene extends Phaser.Scene {
         const rise=reduced?0:12*(1-remaining/FIELD_IMPACT_MS),up=iy-22-rise;
         ink.lineStyle(7,0x30483c,alpha).lineBetween(ix-9,up,ix+9,up).lineBetween(ix,up-9,ix,up+9);
         ink.lineStyle(3,0xf1f0ba,alpha).lineBetween(ix-9,up,ix+9,up).lineBetween(ix,up-9,ix,up+9);
-      }else if(impact.kind==='blocked'||impact.kind==='shell'){
-        ink.lineStyle(5,0x3b3b31,alpha).strokeRoundedRect(ix-extent,iy-extent,extent*2,extent*2,6);
-        ink.lineStyle(2,color,alpha).strokeRoundedRect(ix-extent,iy-extent,extent*2,extent*2,6);
+      }else if(impact.kind==='miss'){
+        // Short broken air trails stop at maximum reach, never on the foe.
+        const drift=reduced?0:extent-15;
+        for(const width of [5,2]){
+          ink.lineStyle(width,width===5?0x374039:0xe6e7ce,alpha*.85);
+          for(const side of [-1,1]){
+            const dx=side*(4+drift);
+            ink.lineBetween(ix+dx,iy-5,ix+dx+side*10,iy-9);
+            ink.lineBetween(ix+dx,iy+4,ix+dx+side*6,iy+6);
+          }
+        }
+      }else if(impact.kind==='blocked'){
+        // A closed shield means the player held their guard.
+        for(const width of [6,3]){
+          ink.lineStyle(width,width===6?0x283938:color,alpha);
+          ink.beginPath().moveTo(ix,iy-extent).lineTo(ix+extent*.8,iy-extent*.65)
+            .lineTo(ix+extent*.65,iy+extent*.35).lineTo(ix,iy+extent)
+            .lineTo(ix-extent*.65,iy+extent*.35).lineTo(ix-extent*.8,iy-extent*.65)
+            .closePath().strokePath();
+          ink.lineBetween(ix,iy-7,ix,iy+7);
+        }
+      }else if(impact.kind==='shell'){
+        // The hopper turned the attack aside. Keep the center clear.
+        for(const width of [6,3]){
+          ink.lineStyle(width,width===6?0x283938:color,alpha);
+          ink.beginPath().arc(ix,iy,extent,-Math.PI*.94,-Math.PI*.06).strokePath();
+          for(const side of [-1,1]){
+            ink.lineBetween(ix+side*extent,iy-12,ix+side*(extent+8),iy-21);
+            ink.lineBetween(ix+side*(extent+3),iy-5,ix+side*(extent+12),iy-9);
+          }
+        }
       }else{
         if(impact.kind==='bell'){
           // A pair of traveling sound waves, distinct even with audio muted.
@@ -1460,7 +1491,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     const fieldGearArt=['sounding-rod','field-bow','breeze-staff','clearing-blade'];
-    const fieldArt=this.loadingRoom&&isLowerRoom(this.loadingRoom)?fieldGearArt:this.loadingRoom==='pumpworks'?['floor','silt-hopper','practice-bell','dry-forge',...fieldGearArt]:this.loadingRoom==='square'&&(this.session.hasLodging||this.session.sharedPumpworks)?['hatch']:[];
+    const fieldArt=this.loadingRoom&&isLowerRoom(this.loadingRoom)?fieldGearArt:this.loadingRoom==='pumpworks'?['floor','silt-hopper-poses','practice-bell','dry-forge',...fieldGearArt]:this.loadingRoom==='square'&&(this.session.hasLodging||this.session.sharedPumpworks)?['hatch']:[];
     if(this.loadingRoom==='pumpworks'||isLowerRoom(this.loadingRoom))
       fieldArt.push('inspection-lantern','inspection-lantern-glow');
     const practiceGear=this.pumpworksState?.();
@@ -2005,7 +2036,9 @@ export class WorldScene extends Phaser.Scene {
       station(21.7,5.95,83,36,0x9a7959,'Inspection desk');
       label(4.25,17.05,'Willow meadow ↓');
       const hx=(HOPPER_FEET.x+.5)*TILE,hy=(HOPPER_FEET.y+.5)*TILE;
-      this.hopper=this.add.image(hx,hy,'pumpworks-silt-hopper').setOrigin(.5,.94).setDepth(hy);
+      const poses=this.textures.get('pumpworks-silt-hopper-poses');
+      if(!poses.has('0'))this.textures.addSpriteSheet('',poses,{frameWidth:94,frameHeight:76});
+      this.hopper=this.add.image(hx,hy,poses,0).setOrigin(.5,.94).setDepth(hy);
       this.hopperName=label(HOPPER_FEET.x+.5,HOPPER_FEET.y+.82,'Silt hopper').setDepth(hy+1);
       this.hopperWarning=this.add.graphics().setDepth(2);
       this.combatInk=this.add.graphics().setDepth(1100);
@@ -2378,6 +2411,7 @@ export class WorldScene extends Phaser.Scene {
     wornShirts:{own:this.shirtLayer?.visible?this.shirtLayer.frame.name:null,
       peers:[...this.residentViews].flatMap(([id,view])=>view.shirt?.visible?[{id,frame:view.shirt.frame.name}]:[])},
     pikePracticeBand:this.practiceBandWeapon==='pike',
+    hopperPose:this.hopper?.visible?Number(this.hopper.frame.name):null,
     practiceBandWeapon:this.practiceBandWeapon,
     wornWaterlinePins:{own:this.localPin?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pin?.visible?[id]:[])},
     wornStormglass:{own:this.localStormglass?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.stormglass?.visible?[id]:[])},

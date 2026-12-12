@@ -1,3 +1,4 @@
+import {browserPart} from './browser-parts.mjs';
 import {lstatSync,readFileSync,readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {basename,dirname,resolve} from 'node:path';
@@ -45,7 +46,10 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
  if(focus?flags.length<1||flags.length>2||!process.env.IH2_NATIVE_BROWSER_CASES:
     !['1','2','3'].includes(shard)||flags.some(f=>!['--list','--reporter=json'].includes(f)))
   throw Error('Use shard 1, 2 or 3. Focused mode is for the disposable local runner.');
- const patterns=focus?browserFocus(flags[0],flags[1],groups):groups[shard].map(f=>'tests/'+escapePattern(f)+'$');
+ const part=process.env.IH2_BROWSER_PART;
+ if(part!==undefined&&focus)throw Error('A browser part cannot run a focused case.');
+ const files=part===undefined?groups[shard]:browserPart(groups,shard,part);
+ const patterns=focus?browserFocus(flags[0],flags[1],groups):files.map(f=>'tests/'+escapePattern(f)+'$');
  const output=nativeShardOutput(shard,process.env.IH2_NATIVE_BROWSER_CASES);
  const reporter=focus?['--reporter=json']:flags;
  const args=['node_modules/@playwright/test/cli.js','test',...patterns,...reporter,...output];

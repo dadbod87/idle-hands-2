@@ -1,3 +1,4 @@
+import {browserPart,verifyBrowserPart} from '../tools/browser-parts.mjs';
 import {execFileSync} from 'node:child_process';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -101,4 +102,36 @@ test('browser evidence uses the recorded revision even after the shard map chang
   assert.deepEqual(recordedBrowserShards(original,root),old);
   assert.throws(()=>recordedBrowserShards('HEAD',root),/full Git commit/);
  }finally{rmSync(root,{force:true,recursive:true});}
+});
+
+test('two isolated jobs per shard cover every file exactly once and keep ordered residents together',()=>{
+ const groups=browserShards();
+ for(const [shard,files] of Object.entries(groups)){
+  const primary=browserPart(groups,shard,'primary');
+  const companion=browserPart(groups,shard,'companion');
+  assert.ok(primary.length&&companion.length);
+  assert.deepEqual([...primary,...companion].sort(),[...files as string[]].sort());
+  if(shard==='2'){
+   const family=['shared-town.spec.ts','starter-homes.spec.ts','trail.spec.ts','z-first-visit.spec.ts'];
+   assert.deepEqual(primary.filter((name:string)=>family.includes(name)),family);
+  }
+ }
+ assert.throws(()=>browserPart(groups,'3','other'),/existing browser/);
+ assert.throws(()=>browserPart({...groups,'3':['only.spec.ts']},'3','companion'),/Reconcile/);
+});
+
+test('split evidence requires one actual pass per independently collected case',()=>{
+ const result={status:'passed'};
+ const entry={projectId:'',expectedStatus:'passed',status:'expected',results:[result]};
+ const spec={id:'one',file:'town.spec.ts',tests:[entry]};
+ const two={...spec,id:'two'};
+ const report=(...specs:unknown[])=>({errors:[],suites:[{suites:[{specs}]}]});
+ const check=(...specs:unknown[])=>verifyBrowserPart([spec.file],report(spec,two,{...spec,file:'other.spec.ts'}),report(...specs));
+ assert.equal(check(two,spec),2);
+ assert.throws(()=>check(spec),/identities/);
+ assert.throws(()=>check(spec,spec),/duplicate/);
+ assert.throws(()=>check(spec,{...two,file:'other.spec.ts'}),/Unexpected/);
+ assert.throws(()=>check(spec,{...two,tests:[{...entry,results:[]}]}),/one pass/);
+ assert.throws(()=>check(spec,{...two,tests:[{...entry,results:[result,result]}]}),/one pass/);
+ assert.throws(()=>check(spec,{...two,tests:[{...entry,status:'flaky'}]}),/one pass/);
 });

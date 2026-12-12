@@ -157,7 +157,7 @@ Native current12kit purchase,2kit remodel/returned copy,24kit expansion with a36
 - Fetch current source, read AGENTS/current handoff/task and ACTIONS_USAGE_POLICY, inspect concurrent work, and use an isolated branch. Reversible delegated choices do not need routine reapproval. Current public source permits standard free Ubuntu checks; it does not approve spending or hosting.
 - Run applicable system tests, strict build, full browser suite, design validation for catalog/design changes, plan/tracker, pinned upstream integrity and whitespace checks. Use explicit dedicated fixture overrides; never reset/reseed/restart protected55432. Preserve raw server evidence outside Playwright output before browser startup.
 - Retain every existing regression, pixel/provenance/deadline/input assertion and required job. Targeted checks do not replace the full required gates; disclose failures/retries and their actual reasons. Do not shorten waits, enlarge timeouts, skip coverage or configure billing to evade a gate.
-- Require domain-build-plan, both disjoint browser shards and browser-playtest to succeed on the exact final candidate. Inspect raw reports for complete coverage/zero failures/skips/flakes/errors, final images and built bytes. Verify main's full run after merge before any preview update. Preserve source/tree/run/artifact identity; backup branches and green old commits are not acceptance.
+- Require domain-build-plan, all disjoint browser jobs and browser-playtest to succeed on the exact final candidate. Inspect raw reports for complete coverage/zero failures/skips/flakes/errors, final images and built bytes. Verify main's full run after merge before any preview update. Preserve source/tree/run/artifact identity; backup branches and green old commits are not acceptance.
 
 ## Authority and persistence
 
@@ -182,3 +182,7 @@ Native current12kit purchase,2kit remodel/returned copy,24kit expansion with a36
 - [ ] Complete the existing real-phone gate before hosted beta. Report Safari, low-device and hosted/WAN/load limits truthfully and obtain the corresponding evidence before making those claims. Current Chrome emulation and local20protocol clients do not satisfy later real-device/hosted claims.
 
 Detailed historical per-feature acceptance criteria and fulfilled checkpoints remain in [the archived checklist](https://github.com/dadbod87/idle-hands-2/blob/3bff040ffdb2c539a19f6301df6125ba68ed9f80/docs/RELEASE_CHECKLIST.md) and their task evidence. This consolidation does not waive any existing check or manual release gate.
+
+## December review · current browser gate
+
+For the integrated December neighborhood, use [the updated job layout](idle-hands-2/ACTIONS_USAGE_POLICY.md#december-11--keeping-383-cases-inside-the-job-limit). Require both parts of all three groups, the browser gate and the domain job on the exact PR head and on main. No skipped cases or implicit permission to update a preview.

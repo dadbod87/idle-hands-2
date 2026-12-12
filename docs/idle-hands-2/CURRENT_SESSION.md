@@ -1,3 +1,7 @@
+## December 12 · Cooperative market and Night fair
+
+Start with the [market handoff](handoffs/2026-12-12-market.md) for the farm, local two-seat server and balance results. Latest kit 62b3838856, offline market 7ee60726. No change to main.
+
 ## December 12 · Mossbank and the coastal playtest
 
 Start with the [Lantern handoff](handoffs/2026-12-12-lantern.md). The standard local build is ef32268eca. The optional woodland preview is 0d9020c3bc on feat/mossbank. Keep their saves and evidence separate. Neither changes main.

@@ -10,7 +10,7 @@ import {kits,kitArt} from './dive-kit.ts';
 const folder=resolve(process.argv[2]??'.local');
 const crew=resolve(process.argv[4]??folder);
 const forest=resolve(process.argv[5]??'.local');
-const src=id=>'data:image/png;base64,'+readFileSync(resolve((id.startsWith('moss-')||id.startsWith('pair-market'))?forest:['bellwatch','bellclear','land-office','island-estates'].includes(id)?crew:folder,id+'.png')).toString('base64');
+const src=id=>'data:image/png;base64,'+readFileSync(resolve((id.startsWith('moss-')||id.startsWith('pair-market')||id.startsWith('fair-'))?forest:['bellwatch','bellclear','land-office','island-estates'].includes(id)?crew:folder,id+'.png')).toString('base64');
 function shot(id,alt,caption=''){
  return `<figure><img src="${src(id)}" alt="${alt}" loading="lazy">${caption?'<figcaption>'+caption+'</figcaption>':''}</figure>`;
 }
@@ -89,6 +89,9 @@ ${shot('sky1440','Wet cobbles and lit windows on the quay','Night drizzle shown 
 <div class="cards">${shot('moss-farm320','A berry bed with its growth deadline','Crops finish by elapsed time or deliveries, whichever comes first.')}${shot('moss-counter320','A farm with a second bed','Fill Mira’s order for eleven crowns. Sell one pear for four. The second bed costs fourteen.')}<article><h3>Short trips</h3><p>Brambleberry yields three after five minutes or one delivery. Mint yields six after half an hour or three deliveries.</p></article><article><h3>Long trips</h3><p>Gold pears yield nine after four hours or six deliveries. The fifth order in each set of five pays ten extra crowns. The recipe size stops growing after twelve orders.</p></article></div>
 <h2>Two stalls, one delivery</h2><small>Bellwatch · Two browser seats</small>
 <div class="tour">${shot('pair-market0','Bellwatch Quay market with private crop beds, partner progress and order board','The count of completed orders is shared. Stock and balances belong to each grower.')}<div><p>Visit Tide steps. Plant a crop, then each use your welcome crate to fill Mira’s order. Each player earns eleven crowns for the order and six more when both finish.</p><p>Orders can be hours apart. You can grow by real time or shared reef wins. Exchange eighteen crowns for one cargo. Six cargo pays for a first home.</p></div></div>
+<h3>Light the Night fair</h3>
+${shot('fair-view','Lanterns, flower boats, kites and stars at Tide steps','A completed fair in the two-seat browser test. The last gift came from Finn. Earlier gifts were set up with simulated farm visits.')}
+<p>Plant berries for the lanterns, mint for the kite pavilion and pears for the flower barges. Save more berries for the sky display. Split the costs however you like. The whole first fair takes 680 crowns and 36 crops between you. Decorations stay up for the next round, when colors and crops change.</p>
 <aside>Solo and Bellwatch keep separate saves and balances. The offline ZIP is single player. For two seats use Bellwatch in the Market Kit on one computer.</aside></section>
 <section id="crew"><small>Bellwatch · Local kit with Node.js 24</small><h2>Read the wave together</h2>
 <p>In the kit’s Bellwatch folder, run Play.command on Mac or Play.cmd on Windows. Open both private seat links in separate windows on the same computer. Keep the links private. This rehearsal has its own saves.</p>

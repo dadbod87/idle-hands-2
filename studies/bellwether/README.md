@@ -1,0 +1,42 @@
+# Bellwether Quay • 12 December 2026
+
+A standalone, accelerated design study on feat/bellwether-landfall-study. The December playtest and its saves are separate. This island does not ship a new region to the server, skip a ferry timer, or change the release tracker.
+
+## Play
+
+Open the built HTML in Chrome. Survey the three gold markers by clicking their labels or the suggested destination. Places reaches offscreen locations. Arrow keys take a connecting road. Reduced motion skips the walk. The Logbook shows local progress. Use one tab. File URL storage can vary by browser and path. The action log is for small solo playtests, with no authority over shared inventory.
+
+- Visit a cottage to settle. Tour all three sites. Moving explicitly releases the previous estate and carries the designs and gate lamps.
+- At Iona’s bench, make and deliver all three batches. Bind the ledger and select a new decoration. Later books rotate which craft costs extra. Gather by following five adjacent symbols on the sorting rack. Undo a dead end. Each complete ledger grants a star, or two after all six designs. Titles change at 1, 3, 6 and 12 books.
+- The vault opens after the survey. Reach both seals and the exit, with optional detours for air, caches and a star. A seal or cache only pays once. Exit awards one of each supply plus finds. Each pair of clears unlocks the next tier until King tide. The layout sequence is seeded. A separate browser random draw on successful exit gives a tier-colored pearl at 10%, 15% or 20%. Duplicates grant two stars. Exchange five stars at home for a chosen missing color. No combat power is gated by a roll.
+- Spend 2, 4 and 6 stars in order at Pier works for the pier, lights and garden. These are personal visual changes here. The ferry illustration does not open a route.
+
+## Shared world proposal
+
+Today the Pumpworks uses per-resident progress and fixed rewards. One resident owns at most one plot worldwide. The rules below are experiments for future co-op, outside both game builds.
+
+Freeze the encounter roster on the server at resolution. Count meaningful damage, protection, effective aid and objectives while participating. Mere proximity gives nothing. Keep earned credit when someone falls or briefly disconnects. Credit qualification still needs encounter-specific thresholds and abuse tests. Never trust client credit flags. The corpse can be a shared landmark. Each eligible resident sees only their own unclaimed items. Give everyone the same guaranteed baseline and a separate independent roll on the published tier table. Party size, last hit and claim order have no effect. No division of a shared pot. Stash pending awards durably for reconnects or full bags. Manual gifts or dropped possessions need a separate explicit transfer policy.
+
+Persist one settlement per encounter, one receipt per resident and encounter. Authenticate the claimant from the session. Do not deliver a party-wide receipt list to a client. Debit the pending receipt and credit the bag in one transaction. The SQL exercise uses a synthetic closed roster and infinite supply storage. It does not test network authorization, full bags or actual combat.
+
+Keep one permanent primary estate worldwide and offer up to two small, nonexclusive inn rooms, one per discovered town. Rooms do not reserve building land or add production. Keep layouts and upgrades with the resident. Preview the destination, confirm release and swap the deed atomically. If the destination is taken or the old revision changes, keep the former deed. Never evict for absence. Before shared integration, test a full town, a waiting list, unplaceable furniture returned to storage, and account-level limits for alts. The room policy is modeled only in policy.ts.
+
+## Reproduce locally
+
+With repository dependencies and Node 24, run at repository root.
+
+```
+mkdir -p .local
+node studies/bellwether/build.mjs
+node --experimental-strip-types --test studies/bellwether/rules.test.ts
+node studies/bellwether/check.mjs
+node --experimental-strip-types studies/bellwether/race.mjs
+```
+
+The browser test uses local Chrome with isolated contexts. The optional race test needs IH2_NATIVE_PG_BIN pointing to initdb, pg_ctl and postgres. It creates and stops its own socket-only cluster. No hosted services are needed.
+
+Art provenance • Original authored SVG geometry in art.ts and icons.ts. The resident is the existing Idle Hands 2 Devon sheet from public/art/travelers/resident-devon.svg. No third-party game art, web fonts or network requests.
+
+## Local evidence
+
+On December 12, strict TypeScript and seven Node tests passed, including 1,500 solvable layouts with salvage, a twelve-ledger crafting route, duplicate protection and property limits. Chrome passed at 1440×900, 390×844, 320×568 and 844×390 with survey, crafting, moving, dive reload and escape, retreat, ordinary movement and damaged save preservation. These are simulated viewports. PostgreSQL returned three personal draws for 24 competing resolutions, three deposits for 60 claim attempts after a simulated rollback, one winning deed and preservation of the losing resident’s home and design. Physical mobile, multiplayer UI, real player pacing and launch acceptance remain open.

@@ -1,0 +1,198 @@
+import {chances} from './policy.ts';
+import {pearls,colors,act,empty,materials,goods,artisans,tides,titles,rank,works,price,quantity,prizes,loom,fits,board,depthOpen,canStep,type Move} from './coast.ts';
+import {scenery,additions} from './art.ts';
+import {labels,route,points,distance,links,type XY} from './geography.ts';
+import {icon} from './icons.ts';
+const el=(id:string)=>document.getElementById(id)!;
+const modal=document.querySelector('dialog')!;
+const key='ih2.study.bellwether.v1';
+let s=empty(),history:Move[]=[],saved:string|null=null,storage='Saved in this browser';
+try{
+ saved=localStorage.getItem(key);
+ if(saved!==null){
+  const log=JSON.parse(saved);
+  if(!Array.isArray(log))throw Error();
+  let draft=empty();
+  for(const move of log){
+   const next=act(draft,move);
+   if(next===draft)throw Error();
+   draft=next;
+  }
+  s=draft;history=log;
+ }
+}catch{storage='Session only · unavailable or invalid save left untouched'}
+let timer=0;
+function notice(msg:string){
+ el('notice').textContent=msg;
+ clearTimeout(timer);timer=window.setTimeout(()=>el('notice').textContent='',3200);
+}
+let at=s.dive?6:9,pos=points[at],walking=false,zoom=1,frame=0,path:number[]=[],screen='',feedback='';
+const ids=[0,1,2];
+const hint=()=>ids.find(i=>!s.survey.includes(i))??(s.choice?7:s.home===null?3:s.book===0?7:s.restored<3&&s.relics>=price[s.restored]?8:6);
+const pile=(values:number[])=>`<div class="pile">${materials.map((m,i)=>`<span>${icon(m)}${values[i]} ${m}</span>`).join('')}</div>`;
+function refresh(){
+ const next=hint();
+ el('changes').innerHTML=additions(s);
+ el('stats').innerHTML=materials.map((m,i)=>`<span>${icon(m)}${s.stock[i]} ${m}</span>`).join('')+`<span>${icon('relic')}${s.relics} Stars</span>`;
+ el('chapter').textContent=s.dive?tides[s.dive.depth]:next<3?`Low-water chart · ${s.survey.length} / 3`:titles[rank(s)]+' · '+s.book+' ledgers';
+ el('task').textContent=s.dive?'Recover both seals and reach the exit.':next<3?'Survey the three gold markers.':next===3?'Choose a coastal home.':next===7?'Complete Iona’s harbor orders.':next===8?'Fund a change on the waterfront.':'Explore the vault or visit Iona for more work.';
+ el('go').textContent=s.dive?'Resume dive':next===3?'Tour homes':labels[next];
+ el('spots').innerHTML=points.slice(0,9).map(([x,y],i)=>`<button class="spot ${i<3&&!s.survey.includes(i)||i===next?'quest':s.survey.includes(i)||s.home===i-3?'done':''} ${at===i?'near':''}" style="left:${x/14.4}%;top:calc(${y/9.4}% + 26px)" data-to="${i}"><span class="label">${s.survey.includes(i)?'✓ ':s.home===i-3?'⌂ ':''}${labels[i]}</span></button>`).join('');
+}
+function draw(){
+ const w=el('window').clientWidth,h=el('window').clientHeight;
+ const k=Math.max(w/1440,h/940,w<600?.84:.65)*zoom;
+ const offset=(v:number,length:number,n:number)=>Math.min(0,Math.max(v-length*k,v/2-n*k));
+ Object.assign(el('map').style,{width:1440*k+'px',height:940*k+'px',transform:`translate(${offset(w,1440,pos[0])}px,${offset(h,940,pos[1])}px)`});
+ el('hero').setAttribute('x',String(pos[0]-32));el('hero').setAttribute('y',String(pos[1]-72));
+ el('hero').setAttribute('viewBox',frame*64+' 0 64 80');
+ el('shadow').innerHTML=`<ellipse cx="${pos[0]}" cy="${pos[1]}" rx="17" ry="6" fill="#25383377"/>`;
+}
+function walk(target:number){
+ if(walking)return;
+ modal.close();el('notice').textContent='';
+ if(s.dive)return show('dive');
+ const trail=route(at,target);
+ walking=true;
+ function leg(){
+  if(!trail.length){
+   walking=false;frame=0;draw();refresh();el('route').setAttribute('points','');
+   if(at<9)show('site');
+   return;
+  }
+  el('route').setAttribute('points',[at,...trail].map(i=>points[i].join(',')).join(' '));
+  const from=points[at],to=points[trail.shift()!],dx=to[0]-from[0],dy=to[1]-from[1];
+  const direction=Math.abs(dx)>Math.abs(dy)?dx>0?14:21:dy>0?0:7;
+  const start=performance.now();
+  function tick(now:number){
+   const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(now-start)*.48/distance(from,to)));
+   pos=[from[0]+dx*t,from[1]+dy*t];frame=direction+1+Math.floor(now/85)%6;draw();
+   if(t<1)requestAnimationFrame(tick);
+   else{at=points.indexOf(to);leg()}
+  }
+  requestAnimationFrame(tick);
+ }
+ leg();
+}
+function btn(text:string,action:string,id=-1,enabled=true,primary=false){
+ return `<button class="${primary?'primary':''}" data-action="${action}" data-id="${id}" ${enabled?'':'disabled'}>${text}</button>`;
+}
+const go=(id:number)=>btn(labels[id],'travel',id);
+function panel(tag:string,title:string,body:string){
+ el('tag').textContent=tag;el('heading').textContent=title;
+ el('body').innerHTML=body+(feedback?`<div class="card" role="status">${feedback}</div>`:'');
+ if(!modal.open)modal.showModal();
+}
+const jewel=(i:number)=>`<span class="pearl" style="background-color:${colors[i]}"></span> ${pearls[i]} pearl`;
+function percent(){
+ const cell=new Uint8Array(1);
+ do{crypto.getRandomValues(cell)}while(cell[0]>=200);
+ return cell[0]%100;
+}
+const homes=['A pear orchard on the west bank, sheltered by a stream.','A quiet northern retreat between the trees.','A high garden above the beacon road.'];
+function show(page:string){
+ if(screen!==page){modal.scrollTop=0;feedback='';path=[]}
+ screen=page;
+ if(page==='log')return panel('Offline study · '+storage,'Harbor log',`<p class="sign">${titles[rank(s)]} · ${s.book} ledgers bound</p>${pile(s.stock)}
+ <h3>Trade</h3>${goods.map((m,i)=>s.goods[i]+' '+m).join(' · ')}
+ <h3>Expeditions</h3>${tides.map((t,i)=>t+' × '+s.wins[i]).join(' · ')}
+ <h3>Waterfront · ${s.relics} stars</h3>${works.map((w,i)=>(s.restored>i?'✓ ':'')+w).join(' · ')}
+ <h3>${s.home===null?'No estate':labels[s.home+3]}</h3>${s.designs.length} of 6 designs earned
+ <p class="muted">This solo preview has its own progress. No currency or property carries into town. Use Places or walk the roads with arrow keys.</p>`);
+ if(page==='places')return panel('Select a destination','Quay roads',labels.slice(0,9).map((_,i)=>go(i)).join(''));
+ if(s.dive)return divePanel();
+ if(page==='rack')return rack();
+ if(at<3)return panel('Survey · '+(at+1)+'/3',labels[at],`<p class="sign">${['A pale line of ground glass catches the sun.','The mooring ring hums as the tide slips away.','A scrap of sailcloth points across the sound.'][at]}</p>`+(s.survey.includes(at)?'Charted. Supplies collected.':btn(icon(materials[at])+' Mark the tide · +2 '+materials[at],'survey',at,true,true)));
+ if(s.survey.length<3)return panel('Uncharted',labels[at],'Finish your low-water chart first.'+go(hint()));
+ if(at<=5){
+  const [x,y]=points[at],owned=s.home===at-3;
+  return panel(owned?'Your estate':'Coastal estates',labels[at],`<svg class="art" viewBox="${x-166} ${y-211} 332 232"><use href="#base"/><use href="#changes"/></svg><p>${homes[at-3]}</p>`+
+   (owned?(s.designs.map(i=>btn((s.display.includes(i)?'Put away ':'Place ')+prizes[i],'display',i)).join('')||'Earn garden designs at Iona’s bench.'):
+    (s.home!==null?`<p>Moving releases ${labels[s.home+3]}. All designs move with you.</p>`:'One estate across all towns. Moves are free here.')+btn(s.home===null?'Settle here':'Confirm move','home',at-3,true,true))+
+    (owned?'<h3>Gate lights · '+s.relics+' stars</h3><p class="muted">Find a pearl in the vault or trade five stars. Extra finds give two stars each.</p>'+ids.map(i=>s.pearls[i]?btn(jewel(i)+(s.glow===i?' · Extinguish':' · Light'),'light',i):btn(jewel(i)+' · 5 stars','exchange',i,s.relics>=5)).join(''):'')+go(3+(at-2)%3)+go(7));
+ }
+ if(at===6)return panel('Repeatable expedition','Tide vault','<p>Find both seals, then surface at the arch. Keep all finds and one of each supply on escape. Retreat costs only this dive’s haul.</p>'+tides.map((t,i)=>'<div class="card">'+jewel(i)+' · '+chances[i]+'% on escape'+btn(t+' · '+(depthOpen(s,i)?(10-i)+' air · '+s.wins[i]+' clears':'Clear '+tides[i-1]+' twice'),'dive',i,depthOpen(s,i))+'</div>').join(''));
+ if(at===7)return bench();
+ return panel('Pier works · '+s.relics+' stars','Rebuild the quay','<p>Bring stars from vaults or bound ledgers.</p>'+works.map((w,i)=>btn(w+(s.restored>i?' ✓':' · '+price[i]+' stars'),'restore',-1,s.restored===i&&s.relics>=price[i])).join('')+go(7)+go(6));
+}
+function bench(){
+ if(s.choice)return panel('Ledger complete · +1 star','Choose a garden design',prizes.map((p,i)=>s.designs.includes(i)?'':btn(p,'choose',i)).join(''));
+ const orders=goods.map((g,i)=>{
+  const n=quantity(s.book,i),done=s.shipped.includes(i);
+  return `<div class="row card"><div><strong>${artisans[i]} · ${n} ${g}</strong><div class="muted">${done?'Delivered':s.packed[i]?'Packed':n+' '+materials[i]+' needed'}</div></div>${done?'✓':s.packed[i]?btn('Deliver','ship',i,true,true):btn('Make','make',i,s.stock[i]>=n)}</div>`;
+ }).join('');
+ panel('Iona’s bench · Ledger '+(s.book+1),'Harbor orders',pile(s.stock)+orders+
+ btn(s.designs.length<6?'Bind for a design and a star':'Bind for two stars','bind',-1,s.shipped.length===3,true)+btn('Gather supplies · sorting rack','rack')+go(6));
+}
+function rack(){
+ const {slots,order}=loom(s.gathers);
+ panel('Supply shed','Sorting rack',`<p>Follow the sequence below. Start anywhere. Move one slot horizontally or vertically. Use each slot once.</p><div class="pile">${order.map((v,i)=>`<span aria-label="${materials[v]}">${i<path.length?'✓':i+1}${icon(materials[v])}</span>`).join('')}</div><div class="grid loom">`+
+ slots.map((v,i)=>{
+  const hot=fits(s.gathers,[...path,i]);
+  return `<button class="tile ${hot?'hot':path.includes(i)?'chosen':''}" data-action="pick" data-id="${i}" ${hot?'':'disabled'}>${icon(materials[v])}${materials[v]}</button>`;
+ }).join('')+'</div>'+btn('Undo','undo',-1,path.length>0)+btn('Collect all three · bonus '+materials[s.gathers%3],'weave',-1,path.length===5,true)+btn('Return to orders','site'));
+}
+function divePanel(){
+ const d=s.dive!;
+ const rooms=board(d.seed,d.depth);
+ const tiles=rooms.map((kind,i)=>{
+  const here=d.room===i,seen=d.visited.includes(i),hot=canStep(d,i);
+  const label=here?'You':seen&&kind!=='surge'?'Used':({seal:'Seal',relic:'Star',cache:'Cache',air:'+3 air',surge:'−2 air',channel:'Water',entry:'Entry',exit:'Exit'})[kind];
+  return `<button data-action="step" data-id="${i}" class="tile ${here?'here':hot?'hot':seen?'seen':''}" ${hot?'':'disabled'}>${icon(here?'here':seen&&kind!=='surge'?'channel':kind)}${label}</button>`;
+ }).join('');
+ panel(tides[d.depth]+' · '+d.keys+'/2 seals',d.room===3?'The way is clear':d.air+' air left',`<p>Move one square for 1 air. Orange waves cost 2. Take both seals to open the exit.</p><div class="grid">${tiles}</div>`+
+ pile(d.haul)+(d.relic?'★ Star aboard':'')+(d.room===3?btn('Surface and bank haul','leave',-1,true,true):(rooms.some((_,i)=>canStep(d,i))?'':'<p>No moves left.</p>')+btn('Retreat · lose this haul','abort')));
+}
+function commit(move:Move){
+ const bonus=s.dive&&move.type==='leave'&&move.roll<chances[s.dive.depth]?
+  (s.pearls[s.dive.depth]?'Duplicate pearl · +2 stars':pearls[s.dive.depth]+' pearl · Gate lights unlocked'):'';
+ const next=act(s,move);
+ if(next===s)return;
+ if(storage.startsWith('Saved')){
+  try{
+   if(localStorage.getItem(key)!==saved){
+    modal.close();notice('Another tab changed the save. Reload to continue.');return;
+   }
+   saved=JSON.stringify([...history,move]);localStorage.setItem(key,saved);
+  }catch{storage='Session only · could not save';notice(storage)}
+ }
+ history.push(move);s=next;refresh();path=[];
+ if(['home','survey','choose','restore','leave','abort'].includes(move.type)){
+  modal.close();notice(({home:'Welcome to '+labels[at],survey:s.survey.length===3?'Chart complete · Homes, orders and vault open':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:bonus||'Surfaced · Supplies stored'+(s.relics>0?' · '+s.relics+' stars':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
+ }
+ show(s.dive?'dive':'site');
+}
+el('body').onclick=e=>{
+ const button=(e.target as Element).closest('button');
+ if(!button||button.disabled)return;
+ const id=Number(button.dataset.id),type=button.dataset.action!;
+ if(type==='travel')return walk(id);
+ if(type==='rack'||type==='site')return show(type);
+ if(type==='pick'||type==='undo'){
+  if(type==='pick')path.push(id);else path.pop();
+  return rack();
+ }
+ commit(type==='leave'?{type,roll:percent()}:type==='weave'?{type,path}:{type,id} as Move);
+};
+modal.onclose=()=>{if(!modal.open){screen='';path=[]}};
+el('spots').onclick=e=>{const b=(e.target as Element).closest('button');if(b)walk(Number(b.dataset.to))};
+el('close').onclick=()=>modal.close();
+el('go').onclick=()=>walk(hint());
+el('places').onclick=()=>{if(!walking)show(s.dive?'dive':'places')};
+el('journal').onclick=()=>{if(!walking)show('log')};
+el('closer').onclick=()=>{zoom=Math.min(2,zoom+.25);draw()};
+el('farther').onclick=()=>{zoom=Math.max(1,zoom-.25);draw()};
+window.onresize=draw;
+window.onkeydown=e=>{
+ if(modal.open||walking||s.dive||e.altKey||e.ctrlKey||e.metaKey)return;
+ const delta:Record<string,XY>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]};
+ if(!delta[e.key])return;
+ const [a,b]=delta[e.key];
+ const options=links.filter(l=>l.includes(at)).map(l=>l[0]===at?l[1]:l[0]);
+ const score=(i:number)=>((points[i][0]-pos[0])*a+(points[i][1]-pos[1])*b)/distance(points[i],pos);
+ const best=options.sort((x,y)=>score(y)-score(x))[0];
+ if(score(best)>0)walk(best);
+};
+el('base').innerHTML=scenery();refresh();draw();
+if(s.dive)show('dive');
+if(!storage.startsWith('Saved'))notice(storage);

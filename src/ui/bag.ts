@@ -298,7 +298,12 @@ export class BagView {
    action.type=find.type='button';
    action.className=find.className='bag-headwear-action';
    action.dataset.bagEquipToggle='';
-   action.onclick=()=>wear(action.dataset.worn==='true'?null:item);
+   action.onclick=()=>{
+    // Native disabling can throw keyboard focus out of the dialog while
+    // a request is pending. Park it on the same item, away from actions.
+    if(document.activeElement===action)title.focus({preventScroll:true});
+    wear(action.dataset.worn==='true'?null:item);
+   };
    find.textContent=item===INKWOOD_HOOD?'Open trail journal':'Open Nella’s workshop';
    find.onclick=()=>{if(item===INKWOOD_HOOD)trail?.();else carpentry?.();};
    notice.setAttribute('role','status');

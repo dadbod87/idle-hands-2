@@ -33,6 +33,7 @@ export type PaperDollView={
 export class BagPaperDoll{
   readonly figure=document.createElement('figure');
   readonly tools=document.createElement('div');
+  readonly portrait=document.createElement('span');
   private readonly stats=document.createElement('details');
   private readonly training=document.createElement('button');
   private readonly display=document.createElement('div');
@@ -45,6 +46,8 @@ export class BagPaperDoll{
 
   constructor(private readonly read:()=>PaperDollView){
     this.figure.className='bag-paper-doll';
+    this.portrait.className='bag-return-portrait';
+    this.portrait.setAttribute('aria-hidden','true');
     this.display.className='bag-paper-portrait';
     this.caption.append(this.health,this.armor);
     this.figure.append(this.display,this.caption);
@@ -74,6 +77,11 @@ export class BagPaperDoll{
       if(!cape)portraitStraps(avatar.element,look.rig);
       appendOutfitGear(avatar.element,{weapon,buckler,lantern,nightLantern,pin});
       this.display.replaceChildren(avatar.element);
+      // Reuse the confirmed outfit, never the selected item's proposed gear.
+      const current=avatar.element.cloneNode(true) as SVGSVGElement;
+      current.removeAttribute('aria-label');
+      current.removeAttribute('role');
+      this.portrait.replaceChildren(current);
     }
 
     const list:Array<[string,string|number]>=[];

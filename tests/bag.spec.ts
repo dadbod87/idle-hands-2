@@ -399,6 +399,8 @@ test('shared earned headwear switches a single slot and renders on a visible nei
    const position={room:'square',position:{x:24,y:25}};
    let workshop=createWorkshop(Date.now()),logged=false,owned=false,clerkOwned=false,worn:null|'inkwood'|'clerk'=null;
    const snapshot=()=>({playerId:'aster',name:'Aster',workshop,position,headwear:{owned,clerkOwned,worn},quest:{contentVersion:1,awarded:[]},bridge:{contributed:3,target:3,restored:true,phase:'open'},trail:{stamps:owned?['trailhead','old-sign','lookout']:[],pennantOwned:owned},plot:null,plots:[],seasonKey:'2026-11-20',scores:[],serverTime:Date.now(),serverInstance:'headwear-visual-fixture'});
+   let rejectChange=false,release!:()=>void;
+   const delayed=new Promise<void>(resolve=>{release=resolve;});
    const commands:{kind:string;item:string|null}[]=[];
    page.on('pageerror',error=>errors.push(error.message));
    await page.addInitScript(()=>{
@@ -419,6 +421,10 @@ test('shared earned headwear switches a single slot and renders on a visible nei
      const command=route.request().postDataJSON();
      commands.push(command);
      if(command.kind==='wear-headwear'&&(command.item===null||(command.item==='inkwood'?owned:clerkOwned))){
+      if(rejectChange){
+       await delayed;
+       return route.fulfill({json:{ok:false,message:'Outfit changed elsewhere. Check your gear.',snapshot:snapshot()}});
+      }
       worn=command.item;
       workshop={...workshop,revision:workshop.revision+1};
       return route.fulfill({json:{ok:true,message:'Headwear saved.',snapshot:snapshot()}});
@@ -529,6 +535,30 @@ test('shared earned headwear switches a single slot and renders on a visible nei
     await expect.poll(async()=>(await visual()).peerMotion.map((peer:{id:string})=>peer.id)).toEqual(['bea']);
    }
 
+   if(shape==='phone'){
+    rejectChange=true;
+    await bag.tap();await equipment.tap();
+    await inspectBagItem(page,'Clerk cap',true);
+    const change=cap.getByRole('button',{name:'Wear Clerk cap',exact:true});
+    const portrait=page.locator('.bag-return [data-outfit-layer=headwear]');
+    await expect(portrait).toHaveAttribute('href',/inkwood/);
+    await change.focus();await page.keyboard.press('Enter');
+    try{
+     await expect(change).toBeDisabled();
+     await expect(cap.locator('h4')).toBeFocused();
+     await expect(cap).toContainText('Saving headwear');
+     await expect(portrait).toHaveAttribute('href',/inkwood/);
+     await page.keyboard.press('Enter');
+     await expect.poll(()=>commands.length).toBe(5);
+    }finally{release();}
+    await expect(cap).toContainText('Outfit changed elsewhere');
+    await expect(change).toBeEnabled();
+    await expect(portrait).toHaveAttribute('href',/inkwood/);
+    expect((await visual()).headwear?.texture).toBe('headwear-inkwood');
+    await page.getByRole('button',{name:'Back to Clerk cap'}).tap();
+    await expect(page.getByRole('button',{name:'Inspect Clerk cap'})).toBeFocused();
+    expect(commands).toHaveLength(5);
+   }
    expect(errors).toEqual([]);
   }finally{await context.close();}
  }
@@ -989,6 +1019,36 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await expect(bow).toBeFocused();
    }
    expect(await storage()).toBe(before);
+   const back=page.getByRole('button',{name:'Back to Field bow',exact:true});
+   if(!shape.touch)await page.keyboard.press('Enter');
+   await expect(back).toBeInViewport();
+   const held=back.locator('[data-outfit-layer=weapon]');
+   await expect(held).toHaveAttribute('href',/sounding-rod/);
+   if(shape.touch)await back.tap();
+   else{await back.focus();await page.keyboard.press('Enter');}
+   await expect(bow).toBeFocused();
+   await expect(bow).toBeInViewport();
+   await expect(bow).toHaveAttribute('aria-expanded','false');
+   await expect(tooltip).toBeHidden();
+   expect(await storage()).toBe(before);
+   await inspectBagItem(page,'Field bow',shape.touch);
+   const equip=gear.getByRole('button',{name:'Equip field bow',exact:true});
+   if(shape.touch)await equip.tap();
+   else{await equip.focus();await page.keyboard.press('Enter');}
+   await expect(held).toHaveAttribute('href',/field-bow/);
+   await expect(page.locator('.bag-paper-doll [data-outfit-layer=weapon]')).toHaveAttribute('href',/field-bow/);
+   await expect(page.locator('[data-bag-gear-slot=weapon] button')).toHaveAccessibleName('Inspect Field bow');
+   await page.screenshot({path:info.outputPath(shape.name+'-bow-confirmed.png')});
+   if(shape.touch){
+    await page.addStyleTag({content:'html {font-size:200%!important}'});
+    await expect(back).toBeInViewport();
+    await back.tap();
+   }else await back.click();
+   await expect(bow).toBeFocused();
+   await expect(bow).toBeInViewport();
+   expect(await page.locator('#panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   await bagPocket(page,'materials').click();
+   await expect(page.locator('.bag-return')).toHaveCount(0);
   }finally{await context.close();}
  }
 });

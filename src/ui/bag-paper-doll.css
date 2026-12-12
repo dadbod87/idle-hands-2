@@ -132,3 +132,31 @@
   }
   body:has(.shell.large-text) .bag-paper-portrait { height:64px; }
 }
+
+/* Keep the equipped traveler beside the panel title during inspection.
+   The whole portrait is a return target, outside the item action area. */
+#panel .dialog-head .bag-return {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-inline-start:auto;
+  gap:2px;
+  height:48px;
+  padding:0 5px 0 2px;
+  font-size:18px;
+  background:#f7efd3;
+  color:#35463c;
+  border:1px solid #687862;
+  border-radius:6px;
+}
+#panel:not(:has(.canvas-bag[data-bag-pocket-view=equipment])) .bag-return {display:none}
+.bag-return-portrait,.bag-return-portrait svg {
+  display:block;
+  width:37px;
+  height:46px;
+  pointer-events:none;
+}
+@media(max-width:375px),(max-height:450px){
+  #panel .dialog-head .bag-return{height:44px;gap:0;padding:0 2px;font-size:15px}
+  .bag-return-portrait,.bag-return-portrait svg{width:32px;height:40px}
+}

@@ -29,7 +29,7 @@
       "id": "IH2-244",
       "title": "Make the traveler and market respond to movement",
       "status": "in_progress",
-      "owner_branch": "feat/market-traveler-244",
+      "owner_branch": "feat/local-playtest-247",
       "depends_on": [
         "IH2-243"
       ],
@@ -45,7 +45,7 @@
         "docs/evidence/IH2-243/REVIEW.md",
         "docs/evidence/IH2-244/VISUAL_REVIEW.md"
       ],
-      "progress_note": "Initial art and movement responses are on main. Review silhouette, equipment combinations and the camera before closing."
+      "progress_note": "Local walking, work poses, shared gait and optional camera implemented. Cross-check equipment and visual review at the final candidate before acceptance."
     },
     {
       "id": "IH2-245",
@@ -63,9 +63,10 @@
         "No inventory migration or economy changes."
       ],
       "evidence": [
-        "docs/evidence/IH2-243/REVIEW.md"
+        "docs/evidence/IH2-243/REVIEW.md",
+        "docs/evidence/IH2-245/INSPECTION.md"
       ],
-      "progress_note": "Gear comparisons in review. Bag focus, visible traveler and return remain."
+      "progress_note": "Local header portrait and return to original or re-equipped slot passed targeted keyboard, touch and deferred refusal checks. Full candidate review remains."
     },
     {
       "id": "IH2-246",
@@ -83,9 +84,10 @@
         "No simulation pause, damage tuning or new enemy."
       ],
       "evidence": [
-        "docs/evidence/IH2-243/REVIEW.md"
+        "docs/evidence/IH2-243/REVIEW.md",
+        "docs/evidence/IH2-246/EXCHANGE.md"
       ],
-      "progress_note": "Counter and bell reactions in review. Check motion, missed and guarded strikes and duplicate response."
+      "progress_note": "Local hopper defense, contact, guard, miss and counter cues have focused coverage. Replay and full review remain."
     },
     {
       "id": "IH2-247",
@@ -102,7 +104,11 @@
       "exclusions": [
         "No invitations, paid services, public launch or new expansion."
       ],
-      "evidence": []
+      "evidence": [
+        "README.md",
+        "tools/solo-package.config.ts"
+      ],
+      "progress_note": "A local prebuilt solo archive includes launchers, checksums and a Chrome rehearsal. Shared play, device testing and release gates remain separate."
     },
     {
       "id": "IH2-000",

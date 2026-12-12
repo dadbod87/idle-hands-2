@@ -1,3 +1,7 @@
+## December 11 · local playtest candidate
+
+Start with the [local playtest handoff](idle-hands-2/handoffs/2026-12-11-local-playtest.md). The accepted neighborhood is on main. The newer traveler, gear, combat and prebuilt solo package are in local validation. Keep hosted runs batched.
+
 ## December 11 · consolidated neighborhood accepted
 
 [PR #110](https://github.com/dadbod87/idle-hands-2/pull/110) merged at ffd41f50. The candidate and main both passed 789 game/database checks, real restart and 385 distinct browser cases. See the [acceptance record](idle-hands-2/handoffs/2026-12-11-accepted.md) before resuming IH2-244. This record supersedes earlier queue instructions. Solo play is local. Shared invitations still need access, recovery and physical-device review.

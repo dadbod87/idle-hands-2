@@ -4,9 +4,11 @@ December 11 review · Working target for December 31, 2026
 
 Give someone a fresh character and let them find their way without coaching. They should recognize their character, leave a visible mark on the town, and have a reason to come back tomorrow. Aim first for a reproducible local build with fictional residents. Invited online play needs the separate [preview decision](PRIVATE_PREVIEW_PLAN.md). The dates below are targets for active development sessions.
 
-## What already works in the candidate
+## Current playable checkpoint
 
-Use [the December 11 source and acceptance record](handoffs/2026-12-11-continue-idle-hands-2.md). The playable source is **08a1a39b**. The December 11 handoff a5990510 changes only documentation. Main at 168e8572 ends with Bag equipment. The difference in src, server and tests alone spans 362 files. Check for existing behavior before implementing any old queued card. Work trousers already have [local proof](handoffs/2026-12-03-work-trousers.md). Keep their source acceptance open.
+[Main ffd41f50](handoffs/2026-12-11-accepted.md) passed the neighborhood acceptance checks. It includes the original version of the travel pack, market reactions, character comparisons and practice combat. This replaces the earlier 08a1a39b review baseline. The 753-commit gap is closed.
+
+The next local playtest combines [the traveler and view](../evidence/IH2-244/VISUAL_REVIEW.md), [returning to gear](../evidence/IH2-245/INSPECTION.md), [reading the hopper](../evidence/IH2-246/EXCHANGE.md) and the [prebuilt solo package](../../README.md#prebuilt-local-playtest). These changes are ahead of main. Prioritize a full clean local run and two uncoached player observations before adding a new region. Preserve the current playtest while investigating any failure.
 
 - The optional first morning, gathering, timed work, placement and Journal return give the first session a purpose. Shared restoration, outings, homes, sewing and the Pumpworks give later sessions depth. The recorded new-resident walkthrough pre-opened the bridge. Test a truly empty district before assuming a lone player will progress.
 - The [market](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/desktop-market-carrier.png) has a clear road and landmark. The small frontal figure and carrier compete at a similar scale. Walking through the open foreground should reveal who moved and what they crossed. Town workers, waterways and birds already animate. Tie a few responses directly to the player.
@@ -19,8 +21,8 @@ From a fresh arrival, gather the required materials, make and place a planter, t
 
 | Target | Build and verify | Stop condition |
 | --- | --- | --- |
-| Dec 11–14 · 243 | Preserve exact 08a1a39b in a clean checkout. Run all three disposable browser groups, retain reports, trace failures. Record the two routes above, time to first independent action and first point of confusion. | Identify every prerequisite, dead end and test failure. Fix blockers first. |
-| Dec 15–18 · 244 | Compare the current traveler with one redesigned walking rig at gameplay size. Add pack and responsive ground on the market stretch. | A new observer can point out the player, facing and terrain change without labels. |
+| Dec 11–14 · 243 | Completed in PR #110. Preserve the accepted main and diagnostic records. | Reopen only for a demonstrated regression. |
+| Dec 15–18 · 244 | Compare the four updated travelers, ground contacts, pack and worker greeting in both camera modes. | A new observer can point out the player, facing and terrain change without labels. |
 | Dec 19–21 · 245 | Carry the same outfit into Gear. Pick up, inspect, compare, wear, pack and return to the same slot on phone and desktop. | The player can tell what changed without hunting through the list. |
 | Dec 22–24 · 246 | Practice bell, then one moving enemy. Read the windup, step clear, turn and land a counter. | A muted replay distinguishes miss, block, hit and counter and explains damage taken. |
 | Dec 25–31 · 247 | Freeze additions, fix regressions and repeat the fresh, returning and two-resident routes against the release build. | Verify exact source, restart, compatibility and playability. Record unresolved issues and a known good rollback point. |

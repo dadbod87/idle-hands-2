@@ -252,6 +252,11 @@ test.describe('Outdoor camera',()=>{
   await point(page,19.5,21.5,true);
   await expect.poll(async()=>(await session(page)).room,{timeout:arrivalTimeout}).toBe('workshop');
   await expect.poll(zoom).toBe(1);
+  // Room state and zoom can already be current while the previous room's
+  // cover is still being shown. Read the door from a painted camera.
+  await expect(page.locator('[data-room-frame]')).toHaveCount(0);
+  const rendered=await page.evaluate(()=>(window as any).__pilot.metrics().presentation.renderedFrames);
+  await page.waitForFunction(frame=>(window as any).__pilot.metrics().presentation.renderedFrames>frame,rendered);
   await point(page,9,13.5,true);
   await expect.poll(async()=>(await session(page)).room,{timeout:arrivalTimeout}).toBe('square');
   await expect.poll(zoom).toBeGreaterThan(1);

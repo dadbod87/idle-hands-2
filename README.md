@@ -10,6 +10,21 @@ Pick a name in the Field Guide and try the first morning. Gather from the three 
 
 Solo progress stays in this browser. Clearing site data loses it. Private windows and other ports do not share the same save. This launcher never starts or connects to a shared database. Shared projects, neighbor visits and connected-only gear require a separate practice service.
 
+## Prebuilt local playtest
+
+The solo package needs Node.js 24 on the player's machine. It runs without npm, a source checkout or PostgreSQL. It uses the same loopback address and browser saves as the developer launcher. For a fresh playtest, use another normal browser profile. Keep the profile you already play in.
+
+1. From a committed checkout with dependencies installed, run `python3 tools/package-solo.py`. The build prints a zip path and SHA-256 digest. The zip contains the browser game, notices, a file manifest, instructions and local launchers.
+2. Extract the whole directory. Read **START-HERE.txt**. On a Mac use **Play.command**, on Windows use **Play.cmd**, or run `node start.mjs` from the extracted folder. The web server binds to 127.0.0.1 on port 4289. Close the tab and press Control+C to stop. A port conflict means another copy may already be open.
+3. Before distributing any candidate, verify the extracted folder from the repository root. Set `IH2_SOLO_EXTRACTED` to the full path ending in `Idle-Hands-2`. With no other player on this port, run the following in a terminal.
+
+```sh
+node "$IH2_SOLO_EXTRACTED/start.mjs" --check
+node node_modules/@playwright/test/cli.js test -c tools/solo-package.config.ts
+```
+
+The first command verifies the packaged bytes served over loopback. The second launches the extracted player in isolated Chrome contexts. These are local solo checks. The separate full browser and database suites cover shared practice. No build is uploaded or published by these commands.
+
 ## Development
 
 After installing dependencies run `npm run dev` and use the address printed by Vite. That development address has a separate browser save. The opt-in shared mode uses `/?town=1` with the dedicated local service and fictional residents. Follow the release checklist before starting a shared preview.

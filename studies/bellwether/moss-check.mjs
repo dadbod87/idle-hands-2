@@ -35,7 +35,7 @@ try{
    assert.equal(await c.locator('.here').getAttribute('data-id'),'1');
    for(const id of route(0).slice(2))await tap('trail',id);
    await tap('deliver');
-   await c.locator('.wood summary').first().click();
+   await c.locator('.nursery summary').first().click();
    await shot('prize');
    await c.locator('[data-nursery="0"]').waitFor({state:'attached'});
    await tap('plant',-1);
@@ -43,6 +43,21 @@ try{
    await tap('plant',0);await p.reload();await enter();
    assert.match(await c.locator('.receipt').innerText(),/Copper maple/);
    await c.locator('[data-nursery="0"]').waitFor({state:'attached'});
+   assert.match(await c.locator('.naturalist summary').innerText(),/2 \/ 10/);
+   if(width===1440||width===320){
+    for(let r=1;r<=6;r++){
+     for(const id of route(r).slice(1))await tap('trail',id);
+     await tap('deliver');
+    }
+    await c.locator('.naturalist summary').click();
+    await c.locator('[data-field-owl]').waitFor({state:'attached'});
+    await tap('owl',0);
+    assert.equal(await c.locator('[data-field-owl]').count(),0);
+    await tap('owl',1);
+    await p.reload();await enter();
+    await c.locator('[data-field-owl]').waitFor({state:'attached'});
+    await c.locator('.naturalist summary').click();await shot('notes');
+   }
    assert.deepEqual(errors,[]);
    console.log('PASS Mossbank',width);
   }catch(e){await shot('error');console.error(errors);throw e}

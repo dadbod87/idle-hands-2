@@ -224,11 +224,12 @@ function commit(move:Move){
  if(['home','survey','choose','restore','leave','abort'].includes(move.type)){
   modal.close();notice(({home:'Welcome to '+labels[at],survey:s.survey.length===3?'Chart complete · Meet Pipkin in Logbook':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:(bonus||'Surfaced · Supplies stored')+(charterWon?' · Charter earned ★':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
  }
- if(['trail','deliver','plant','rewind','restart'].includes(move.type)){
+ if(['owl','trail','deliver','plant','rewind','restart'].includes(move.type)){
   show('moss');
-  if(move.type==='plant'){
-   el('body').querySelector('details')!.open=true;
-   el('body').querySelector('summary')!.focus();
+  if(move.type==='plant'||move.type==='owl'){
+   const list=el('body').querySelector<HTMLDetailsElement>(move.type==='plant'?'.nursery':'.naturalist')!;
+   list.open=true;
+   list.querySelector('summary')!.focus();
   }else{
    modal.scrollTop=0;
    el('body').querySelector<HTMLElement>('[data-action=deliver],.trailmap button:enabled,[data-action=rewind]:enabled')?.focus({preventScroll:true});
@@ -276,6 +277,7 @@ el('body').onclick=e=>{
  const button=(e.target as Element).closest('button');
  if(!button||button.disabled)return;
  const id=Number(button.dataset.id),type=button.dataset.action!;
+ if(type==='owl')return commit({type,show:id===1});
  if(type==='moss')return show('moss');
  if(type==='hint')return panel('Woodland trail · Delivery '+(s.moss.runs+1),'Mossbank',woodlandPanel(s.moss,materials,true));
  if(type==='trail'||type==='plant')return commit({type,id});

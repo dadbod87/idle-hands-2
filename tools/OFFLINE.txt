@@ -51,3 +51,7 @@ next step costs. The fog moves after every step. Undo and Hint are free.
 Your first delivery plants a Copper maple at your coastal home. Open
 Nursery to switch trees. This build writes new expedition progress, so
 extract it separately and keep using this version for that save.
+
+The pencil symbol marks wildlife you can still sketch. A delivery saves
+your sketches. Look in Field notes to see what you found. The wooden
+owl appears at your coastal home when all ten entries are complete.

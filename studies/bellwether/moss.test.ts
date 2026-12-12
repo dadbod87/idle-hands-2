@@ -48,3 +48,23 @@ test('Fog charges before shifting, light cannot go negative and the last move is
  assert(s.moss.path.length<=budget(0)+1);
  assert.notEqual(act(s,{type:'rewind'}),s);
 });
+
+test('Only delivered detours are inked. A full journal grants a reversible estate carving once.',()=>{
+ let s=sponsorLog(1).s;
+ assert.equal(act(s,{type:'owl',show:true}),s);
+ const off=act(s,{type:'trail',id:4});
+ assert.deepEqual(act(off,{type:'rewind'}).moss.sketches,[]);
+ for(let r=0;r<10;r++){
+  for(const id of route(r).slice(1))s=act(s,{type:'trail',id});
+  s=act(s,{type:'deliver',round:r,roll:99});
+  if(!r)assert.deepEqual(s.moss.sketches,[5,7]);
+  if(r===6){
+   assert.equal(s.moss.owl,true);
+   s=act(s,{type:'owl',show:false});
+  }
+ }
+ assert.equal(new Set(s.moss.sketches).size,10);
+ assert.equal(s.moss.sketches.length,10);
+ assert.equal(s.moss.owl,false);
+ assert.equal(act(s,{type:'owl',show:true}).moss.owl,true);
+});

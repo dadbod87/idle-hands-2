@@ -202,6 +202,16 @@ window.onkeydown=e=>{
  const best=options.sort((x,y)=>score(y)-score(x))[0];
  if(score(best)>0)walk(best);
 };
+if(document.body.hasAttribute('data-packaged')){
+ const [rig,hat]=location.hash.slice(1).split('/');
+ const base=el('hero').querySelector('image')!;
+ if(['aster','bea','casey','devon'].includes(rig))base.setAttribute('href','/art/travelers/resident-'+rig+'.svg');
+ if(['clerk','inkwood','brass','valve'].includes(hat)){
+  const overlay=base.cloneNode() as SVGImageElement;
+  overlay.setAttribute('href','/art/headwear/'+hat+'.svg');
+  el('hero').append(overlay);
+ }
+}
 el('base').innerHTML=scenery();refresh();draw();
 if(s.dive)show('dive');
 if(!storage.startsWith('Saved'))notice(storage);

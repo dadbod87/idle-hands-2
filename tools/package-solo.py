@@ -6,6 +6,7 @@ import subprocess
 import json
 import os
 import re
+import argparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
@@ -65,12 +66,17 @@ def write_entry(archive, name, data, executable=False):
 
 def main():
     os.chdir(ROOT)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--coast', action='store_true', help='Add the optional solo Bellwether trip')
+    coast = parser.parse_args().coast
+    if coast and git('status','--porcelain','--','studies/bellwether'):
+        raise SystemExit('Commit Bellwether inputs before packaging.')
     if git('status','--porcelain','--untracked-files=normal','--','src','public','tools','index.html','vite.config.ts','package.json','package-lock.json'):
         raise SystemExit('Commit build inputs before preparing a labeled playtest.')
     source = git('rev-parse','HEAD')
     subprocess.run(['npm.cmd' if os.name=='nt' else 'npm','run','build'],check=True)
     OUTPUT.mkdir(parents=True,exist_ok=True)
-    target = OUTPUT / ('Idle-Hands-2-'+source[:10]+'.zip')
+    target = OUTPUT / ('Idle-Hands-2-'+source[:10]+('-coast' if coast else '')+'.zip')
     files = {}
     for path in sorted(DIST.rglob('*')):
         if path.is_symlink():
@@ -81,6 +87,21 @@ def main():
         if not re.fullmatch(r'index\.html|(?:assets|art|licenses)/[a-zA-Z0-9_./-]+\.(?:css|js|json|png|svg|txt)',name):
             raise ValueError('Unexpected distribution file: '+name)
         files[name] = path.read_bytes()
+    guide = GUIDE
+    if coast:
+        preview = OUTPUT / 'bellwether.html'
+        subprocess.run(['node','studies/bellwether/build.mjs',str(preview),'--package'],check=True)
+        files['assets/bellwether.html'] = preview.read_bytes()
+        files['assets/low-water.svg'] = (ROOT/'studies/bellwether/low-water.svg').read_bytes()
+        files['index.html'] = files['index.html'].replace(b'<head>', b'<head><meta name="ih2-coast" content="1">', 1)
+        guide += '''
+Bellwether Quay
+Open Places in the square and select Visit Bellwether Quay.
+Survey the three gold markers. Return to Places, then open Journal
+to see your Low-Water Chart. The trip uses a separate solo save
+in this browser. Gear, materials and land stay in their own region.
+Use the same browser and a single tab to resume an unfinished dive.
+'''
     # The archived pilot README is pinned by the original artwork audit.
     files['licenses/README.txt'] = files.pop('licenses/PLAYTEST.txt')
     for name in ['index.html','licenses/README.txt','licenses/phaser-LICENSE.txt','licenses/eventemitter3-LICENSE.txt','licenses/zod-LICENSE.txt']:
@@ -88,7 +109,7 @@ def main():
             raise ValueError('Missing '+name)
     manifest = {'source':source,'files':{name:sha256(data).hexdigest() for name,data in files.items()}}
     with ZipFile(target.with_suffix('.tmp'),'w') as archive:
-        write_entry(archive,'START-HERE.txt',GUIDE)
+        write_entry(archive,'START-HERE.txt',guide)
         write_entry(archive,'Play.command',MAC,True)
         write_entry(archive,'Play.cmd',WINDOWS.replace('\n','\r\n'))
         write_entry(archive,'start.mjs',(ROOT/'tools/solo-player.mjs').read_bytes())

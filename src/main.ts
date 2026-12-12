@@ -99,6 +99,7 @@ import{housingWorld}from'./game/housing-world.ts';
 import {townDistrict} from './game/town-expansion.ts';
 import {CafeUI} from './ui/cafe.ts';
 import{addressForPlot,plotAtAddress,frontForPlot,exitForHome,HOME_SITE_PREFIX}from'./game/neighborhood.ts';
+import {coastalJournal,coastalRoad} from './ui/coastal-trip.ts';
 import {renderPlaces} from './ui/places.ts';
 import {lowerPumpworksJournal,readyGuardedChests} from './ui/lower-pumpworks-journal.ts';
 import {freshBridgeOpening} from './game/bridge-ceremony.ts';
@@ -1289,6 +1290,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },fieldJournal:body=>{
  mountHousingJournal(body);
+ if(!townMode)coastalJournal(body);
  const briarAwards=town?.snapshot?.quest.awarded;
  const printOwned=ownsBriarPrint(briarAwards);
  const canWalkToPress=['square','workshop','trail',BRIAR_HOLLOW].some(room=>room===session.room);
@@ -1967,6 +1969,7 @@ async function waveHere(){
 function showPlaces(focusDestination?:string){
   openPanel(isLowerRoom(session.room)?'Route card':'Places to go');
   const lowerProgress=town?.depthsView?.room===session.room?town.depthsView.progress:undefined;
+  if(!townMode&&session.room==='square')coastalRoad(body,scene.residentId,scene.headwear);
   refreshPlaces=renderPlaces(body,{room:session.room,position:session.position,lowerProgress,focusDestination,favoriteOwner:townMode?town?.snapshot?.playerId:'local',wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:{homePlotId,districtId}});
 }
 document.querySelector('#places')!.addEventListener('click',()=>showPlaces());

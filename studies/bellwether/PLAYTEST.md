@@ -32,3 +32,7 @@ Record the first unclear choice, any time an action seemed to spend the wrong it
 ## A longer craft route
 
 Each bound ledger from number three sponsors one launch in the Lantern procession. Try a manual loading plan at Iona's bench, choose a supply and launch. For your next boat, try Help me load. Reopen the coast to check that your chosen sail stayed at the pier. The first twelve voyages unlock all the sails. Keep each save on its current or newer version.
+
+## Leave your mark on the coast
+
+Open Logbook after the third survey. Invite Pipkin under Companions. Open Guild orders to check seals for past work. Try a different dye and emblem at your estate. Visit again after dark or in a shower to see the lights and puddles. Weather never alters a reward.

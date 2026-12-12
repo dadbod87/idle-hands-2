@@ -1,3 +1,9 @@
+import {guildDesk} from './guild-ui.ts';
+import {seals,guildJobs} from './guild.ts';
+const desk=guildDesk();
+import {shoreSky} from './shore-sky.ts';
+import {friends,portrait,unlocked} from './companions.ts';
+const sky=shoreSky();
 import {dock} from './procession-ui.ts';
 import {sponsors,boats,name as sailName} from './procession.ts';
 const pier=dock();
@@ -65,6 +71,7 @@ function admire(){
  draw();
 }
 function draw(){
+ sky.follow(pos,s.friend,walking);
  for(const {node,x,y} of gulls)node.classList.toggle('airborne',Math.hypot(x-pos[0],y-pos[1])<92);
  const w=el('window').clientWidth,h=el('window').clientHeight;
  const k=vista?Math.max(w/1440,h/940,Math.min(1.6,w/315,h/280)):Math.max(w/1440,h/940,w<600?.84:.65)*zoom;
@@ -122,7 +129,19 @@ function show(page:string){
  leaveVista();
  if(screen!==page){modal.scrollTop=0;path=[]}
  screen=page;
- if(page==='log')return panel('Offline study · '+storage,'Harbor log',`<p class="sign">${titles[rank(s)]} · ${s.book} ledgers bound</p>${pile(s.stock)}
+ if(!s.dive&&page==='guild')return panel(seals(s)+' earned seals','Quay guilds',desk.jobs(s));
+ if(!s.dive&&page==='colors')return panel(seals(s)+' earned seals','House colors',desk.wardrobe(s));
+ if(page==='friends'){
+  const open=unlocked(s);
+  return panel('Coastal companions · '+open.filter(Boolean).length+' / '+friends.length,'Travel together',
+   '<p>Take one friend on the coastal roads. They never change your drops or costs.</p>'+
+   friends.map(([name,goal,story],i)=>`<div class="friend"><svg viewBox="-26 -21 52 42" aria-hidden="true">${portrait(i)}</svg><div><h3>${name}</h3><p>${open[i]?story:goal+' to meet this friend.'}</p>${open[i]?btn(s.friend===i?'Walking with you':'Invite '+name,'companion',i,s.friend!==i):''}</div></div>`).join('')+
+   (s.friend===null?'':btn('Walk alone','companion',-1))+btn('Back to logbook','log'));
+ }
+ if(page==='log')return panel('Offline study · '+storage,'Harbor log',`<p id="sky-label" class="muted">${sky.report()}</p>
+ ${s.dive?'':btn('Guild orders · '+guildJobs(s).filter(j=>j.ready).length+' ready','guild')}
+ ${s.dive?'':btn('Companions · '+(s.friend===null?unlocked(s).filter(Boolean).length+' met':friends[s.friend][0]),'friends')}
+ <p class="sign">${titles[rank(s)]} · ${s.book} ledgers bound</p>${pile(s.stock)}
  <h3>Trade</h3>${goods.map((m,i)=>s.goods[i]+' '+m).join(' · ')}
  <h3>Lantern procession</h3>${s.book<3?'Bind three ledgers to sponsor a boat.':s.fleet.launched+' voyages · '+Math.min(boats,s.fleet.launched)+' sails · '+sponsors(s.book,s.fleet)+' launches available at Iona’s bench'}
  <h3>Expeditions</h3>${tides.map((t,i)=>t+' × '+s.wins[i]+' ('+s.medals[i]+' charters)').join(' · ')}
@@ -139,6 +158,7 @@ function show(page:string){
  if(at<=5){
   const [x,y]=points[at],owned=s.home===at-3;
   return panel(owned?'Your estate':'Coastal estates',labels[at],`<svg class="art" viewBox="${x-166} ${y-229} 332 254"><use href="#base"/><use href="#changes"/></svg><p>${homes[at-3]}</p>`+
+   (owned?btn('House colors · design a banner','colors'):'')+
    (owned?(s.designs.map(i=>btn((s.display.includes(i)?'Put away ':'Place ')+prizes[i],'display',i)).join('')||'Earn garden designs at Iona’s bench.'):
     (s.home!==null?`<p>Moving releases ${labels[s.home+3]}. All designs move with you.</p>`:'One estate across all towns. Moves are free here.')+btn(s.home===null?'Settle here':'Confirm move','home',at-3,true,true))+
     (owned?'<h3>Gate lights · '+s.relics+' stars</h3><p class="muted">Find a pearl in the vault or trade five stars. Extra finds give two stars each.</p>'+ids.map(i=>s.pearls[i]?btn(jewel(i)+(s.glow===i?' · Extinguish':' · Light'),'light',i):btn(jewel(i)+' · 5 stars','exchange',i,s.relics>=5)).join(''):'')+go(3+(at-2)%3)+go(7));
@@ -193,7 +213,23 @@ function commit(move:Move){
  }
  history.push(move);s=next;refresh();path=[];
  if(['home','survey','choose','restore','leave','abort'].includes(move.type)){
-  modal.close();notice(({home:'Welcome to '+labels[at],survey:s.survey.length===3?'Chart complete · Homes, orders and vault open':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:(bonus||'Surfaced · Supplies stored')+(charterWon?' · Charter earned ★':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
+  modal.close();notice(({home:'Welcome to '+labels[at],survey:s.survey.length===3?'Chart complete · Meet Pipkin in Logbook':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:(bonus||'Surfaced · Supplies stored')+(charterWon?' · Charter earned ★':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
+ }
+ if(move.type==='sign'){
+  show('guild');
+  const result=document.createElement('p');result.className='sign';result.setAttribute('role','status');
+  result.textContent='Order sealed · +1 '+materials[move.bonus]+' · '+seals(s)+' seals';
+  el('body').prepend(result);modal.scrollTop=0;
+  return;
+ }
+ if(move.type==='fly'){
+  modal.close();
+  if(s.home!==null)walk(s.home+3);
+  return;
+ }
+ if(move.type==='companion'){
+  modal.close();draw();
+  notice(s.friend===null?'Walking alone':friends[s.friend][0]+' joined you.');return;
  }
  if(move.type==='launch'||move.type==='moor'){
   modal.close();admire();notice((s.fleet.moored===null?'Mooring cleared':sailName(s.fleet.moored)+' at the west pier')+(move.type==='launch'?' · +1 '+materials[move.bonus]:''));
@@ -220,6 +256,17 @@ el('body').onclick=e=>{
  const button=(e.target as Element).closest('button');
  if(!button||button.disabled)return;
  const id=Number(button.dataset.id),type=button.dataset.action!;
+ if(type==='colors'){desk.start(s);return show('colors')}
+ if(type==='guild')return show('guild');
+ if(type==='sign')return commit(desk.claim(s,id));
+ if(type==='fly')return commit(desk.fly(id));
+ if(['supply','dye','cut','mark'].includes(type)){
+  const top=modal.scrollTop;
+  desk.update(type,id);show(type==='supply'?'guild':'colors');
+  el('body').querySelector<HTMLElement>('[data-action="'+type+'"][data-id="'+id+'"]')?.focus({preventScroll:true});
+  modal.scrollTop=top;return;
+ }
+ if(type==='friends'||type==='log')return show(type);
  if(type==='fleet')return show('fleet');
  if(type==='launch')return commit(pier.action());
  if(['paint','stow','cargo','assist','clearhold'].includes(type)){

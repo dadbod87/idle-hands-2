@@ -1,3 +1,5 @@
+import {guildJobs,permits,seals,type Livery} from './guild.ts';
+import {companion} from './companions.ts';
 import {fleet,launch,boats,type Fleet} from './procession.ts';
 import {freshGlass,fire,type Glass} from './glass.ts';
 import {achieved,offer} from './charter.ts';
@@ -14,19 +16,22 @@ export const tides=['Slack water','Spring surge','King tide'] as const;
 export const artisans=['Iona','Bram','Sorrel'] as const;
 export type Trio=[number,number,number];
 export type Dive={charter:number;seed:number;depth:number;room:number;air:number;visited:number[];haul:Trio;keys:number;relic:boolean};
-export type State={fleet:Fleet;glass:Glass;medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
+export type State={guild:Trio;livery:Livery|null;friend:number|null;fleet:Fleet;glass:Glass;medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
  goods:Trio;choice:boolean;designs:number[];display:number[];dives:number;wins:Trio;relics:number;restored:number;gathers:number;dive:Dive|null};
 export type Move=
  |{type:'survey'|'home'|'make'|'ship'|'choose'|'display'|'dive'|'step'|'light'|'exchange';id:number}
  |{type:'fire';job:number;bits:string;finish:number}
  |{type:'launch';round:number;cells:number[];bonus:number}
+ |{type:'sign';id:number;order:number;bonus:number}
+ |{type:'fly';style:Livery|null}
+ |{type:'companion';id:number}
  |{type:'moor';id:number}
  |{type:'hang';id:number}
  |{type:'weave';path:number[]}
  |{type:'leave';roll:number}
  |{type:'restore'|'bind'|'abort'};
 export function empty():State{
- return {fleet:fleet(),glass:freshGlass(),medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
+ return {guild:[0,0,0],livery:null,friend:null,fleet:fleet(),glass:freshGlass(),medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
 }
 export function rand(seed:number){
  let x=seed>>>0;
@@ -165,6 +170,22 @@ export function act(before:State,move:Move,revision=before.rev):State{
    s.fleet=next;
    s.stock[move.bonus]++;
    break;
+  }
+  case 'sign':
+   if(!valid(i,3)||!valid(move.bonus,3)||s.guild[i]!==move.order||!guildJobs(s)[i].ready)return before;
+   s.guild[i]++;s.stock[move.bonus]++;break;
+  case 'fly':{
+   const l=move.style;
+   if(s.home===null)return before;
+   if(l===null){if(!s.livery)return before;s.livery=null;break}
+   if(!permits(l,seals(s)))return before;
+   if(s.livery&&s.livery.cut===l.cut&&s.livery.mark===l.mark&&s.livery.dye===l.dye)return before;
+   s.livery={mark:l.mark,cut:l.cut,dye:l.dye};break;
+  }
+  case 'companion':{
+   const chosen=companion(s,i);
+   if(chosen===s)return before;
+   s.friend=chosen.friend;break;
   }
   case 'moor':
    if(i===-1&&s.fleet.moored!==null)s.fleet.moored=null;

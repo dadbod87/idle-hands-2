@@ -5,7 +5,9 @@ import {resolve} from 'node:path';
 import {mkdtempSync} from 'node:fs';
 import {setTimeout as wait} from 'node:timers/promises';
 import assert from 'node:assert/strict';
-const profile=resolve(mkdtempSync('.local/return-chrome-'));
+const resume=process.argv[3];
+if(resume)assert(/^return-chrome-[A-Za-z0-9]{6}$/.test(resume),'Use only a disposable garden test profile name');
+const profile=resolve(resume?'.local/'+resume:mkdtempSync('.local/return-chrome-'));
 const url=pathToFileURL(resolve(process.argv[2]??'.local/Portable/Play.html')).href;
 async function visit(label,action){
  const ctx=await chromium.launchPersistentContext(profile,{channel:'chrome',viewport:{width:360,height:720},hasTouch:true,reducedMotion:'reduce',offline:true});
@@ -33,7 +35,20 @@ async function visit(label,action){
  }finally{await ctx.close()}
 }
 let beds;
-await visit('start',async(p,travel,garden)=>{
+if(resume){
+ await visit('resume',async(p,travel,garden)=>{
+  const state=await garden();
+  beds=state.beds;
+  const expected=[['radish',300000],['radish',1800000],['marigold',14400000]];
+  assert.equal(beds.length,3);
+  for(const [i,bed] of beds.entries()){
+   if(bed)assert.deepEqual([bed.crop,bed.readyAt-bed.plantedAt],expected[i]);
+  }
+  assert.equal(state.produce.radish,beds.slice(0,2).filter(b=>!b).length);
+  assert.equal(state.produce.marigold,Number(!beds[2]));
+  console.log('Reopened',state.produce,beds);
+ });
+}else await visit('start',async(p,travel,garden)=>{
  await p.tap('#bag');
  await p.tap('[data-bag-pocket=equipment]');
  await p.tap('.maker-pocket summary');
@@ -53,6 +68,7 @@ await visit('start',async(p,travel,garden)=>{
  assert.deepEqual(beds.map(b=>b.readyAt-b.plantedAt),[300000,1800000,14400000]);
 });
 for(const [i,bed] of beds.entries()){
+ if(!bed)continue;
  while(Date.now()<bed.readyAt)await wait(Math.min(60000,bed.readyAt-Date.now()));
  await visit('return'+i,async(p,travel,garden)=>{
   assert.deepEqual((await garden()).beds[i],bed);

@@ -71,3 +71,13 @@ The separate `ferry-clock.mjs` fixture records observed time at funding and on l
 Starting with the third bound ledger, each ledger sponsors a launch at Iona's bench, including ledgers you already finished. Match the four marked crates with two more each, sharing edges. The masts are fixed. Any connected loading plan works. Help me load fills all but one square at no penalty. Drafts stay local to the open trip. Nothing is consumed until launch. A completed voyage grants one chosen supply and displays its boat. The first twelve launches unlock all combinations of four dyes and three rigs. Later voyages keep awarding supplies. Change or clear the mooring freely. The camera visits the boat without moving the resident.
 
 Run the coast rules with Node 24 from the repository root using `node --experimental-strip-types --test studies/bellwether/*.test.ts`. The procession cases include 5,000 generated plans, an alternate answer, invalid inputs and an eighteen-ledger replay. The Chrome check uses an isolated, progressed save created by replaying legal moves. Run `node --experimental-strip-types studies/bellwether/check-procession.mjs path/to/Play.html`. Do not open newer saves with older builds that lack the new commands.
+
+### Weather, companions and guilds
+
+Open Logbook during a coastal visit. The same 48-minute sky clock as the neighborhood drives coastal window lights, night fireflies, drizzle and rain rings. Reduced motion disables falling streaks and moving trails. Weather has no effect on rewards or completion clocks.
+
+Companions travel with you on the quay and can be changed freely. The survey, first ledger, first fired panel, a successful charter, first procession, all waterfront projects and the twelfth boat each earn a distinct friend. They stay at the coast when you return to the neighborhood.
+
+Each guild tracks work you have already done. The Chandlers count bound ledgers, the Glaziers count fired panes and the Sounders count escapes plus completed charters. A single path can earn every design. Claim each qualifying order once for a seal and your choice of one supply. The first eighteen seals open eight cloth colors, eight emblems and three cuts. Your selection follows your deed. Later orders keep paying supplies.
+
+Run the isolated checks from the repository root with Node 24. Use `node studies/bellwether/build.mjs` after creating .local, then `node studies/bellwether/sky-check.mjs`. Run `node tools/portable-solo.mjs` before `node --experimental-strip-types studies/bellwether/guild-check.mjs`. The four sky previews use cosmetic fixtures. The guild check replays four valid ledger histories as one progressed resident and verifies the spending and estate screens.

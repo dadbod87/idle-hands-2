@@ -89,3 +89,33 @@ dialog::backdrop{background:#0a2b29a1}
 #window.vista #notice{bottom:4px;width:max-content;padding:5px 10px;font-size:14px}
 dialog:has(.fleet){scroll-padding-top:96px}
 @media(max-height:480px){dialog:has(.fleet){scroll-padding-top:6px}}
+.friend{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #c7af80}
+.friend h3{margin:0 0 4px}.friend p{font-size:.94rem}.friend svg{width:100%;background:#e4ddb6;border:1px solid #b19a65;border-radius:50%}
+#shore-sky,#halo,#pal,#surface{pointer-events:none}
+#surface ellipse,#shore-rings ellipse{transform-box:fill-box;transform-origin:center}
+#surface ellipse{fill:none;stroke:#dcffff;stroke-width:2}
+@keyframes shower{to{transform:translate(-160px,480px)}}
+@keyframes plink{0%{transform:scale(.08);opacity:0}20%{opacity:.96}100%{transform:scale(1.1);opacity:0}}
+@keyframes drift{0%,100%{opacity:.18}50%{opacity:1;transform:translate(6px,-11px)}}
+@keyframes flutter{50%{transform:scaleX(.4)}}
+@keyframes trot{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:no-preference){
+ #sky-rain{animation:shower 1.3s linear infinite}
+ #shore-rings ellipse{animation:plink 1.85s linear infinite}
+ #surface ellipse{animation:plink .49s ease-out forwards}
+ #fireflies circle{animation:drift 3s ease-in-out infinite}
+ #pal .hovering{animation:bob 1.8s ease-in-out infinite}
+ #pal.travelling .trotting{animation:trot .32s ease-in-out infinite}
+ #pal .fin{animation:flutter .49s ease-in-out infinite}
+}
+@media(prefers-reduced-motion:reduce){#surface{display:none}#shore-rings,#sky-rain{opacity:.5}}
+.guild .order{padding:7px 0;border-bottom:1px solid #b39d6b}
+.guild progress{width:100%;accent-color:#246455}
+.guild .swatches,.guild .supplies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+#body .guild .swatches button,#body .guild .supplies button{margin:0;padding:6px 2px;overflow-wrap:anywhere;min-width:0}
+.guild .swatches svg{display:block;height:55px;width:100%;margin:auto}
+.guild [aria-pressed=true]{outline:3px solid #24554c;background:#fbd07b}
+.guild [aria-pressed=true]:focus-visible{outline:3px dashed #2a5b8b}
+.guild .sample{display:grid;grid-template-columns:minmax(50px,25%) 1fr;gap:10px;align-items:center;background:#ede1bd;border-radius:8px;padding:10px;margin-bottom:12px}
+.guild .sample svg{width:100%;max-height:104px}
+.guild .swatches button:disabled{opacity:.78;background:#e7dcc5}

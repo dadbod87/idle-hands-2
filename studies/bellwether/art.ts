@@ -1,3 +1,4 @@
+import {banner} from './guild.ts';
 import {vessel} from './procession.ts';
 import {pane} from './glass.ts';
 import {points,links} from './geography.ts';
@@ -159,6 +160,7 @@ export function additions(s:State){
  if(s.restored>2)svg+=many(34,i=>use('bush',682+i*9,686+Math.sin(i*.4)*12,.73)+g(682+i*9,681+Math.sin(i*.4)*12,'<g color="#fce491">'+use('flower',0,0)+'</g>'));
  if(s.home!==null){
   const [x,y]=points[s.home+3];
+  if(s.livery)svg+=g(x+121,y-12,line('M0 0V-122',ink,5)+line('M0 0V-122','#daae76',2)+g(0,-81,banner(s.livery),1.05));
   const on=(i:number)=>s.display.includes(i);
   const color=s.glow===null?'':colors[s.glow];
   const lamps=color?[-1,1].map(sign=>g(39*sign,0,

@@ -356,31 +356,39 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await peer.setViewportSize({width:1440,height:900});
   await peer.locator('canvas').focus();
   await peer.keyboard.down('ArrowUp');
+  // The patrol can rush diagonally from either side. Moving right by a
+  // fixed amount can still leave us inside the angled lane. Move away
+  // from its origin and measure displacement from the marked endpoint.
+  const lane=await (async()=>{
+   try{
+    const handle=await peer.waitForFunction(()=>{
+     const foe=window.__pilot?.briarPractice()?.field.foe;
+     return foe?.phase==='warning'&&foe.warning?foe.warning:null;
+    },undefined,{timeout:6500});
+    return handle.jsonValue();
+   }finally{await peer.keyboard.up('ArrowUp');}
+  })();
+  const direction=lane.from.x>lane.target.x?-1:1;
+  const key=direction<0?'ArrowLeft':'ArrowRight';
+  await peer.keyboard.down(key);
   try{
-   await peer.waitForFunction(()=>window.__pilot?.briarPractice()?.field.foe.phase==='warning',undefined,{timeout:6500});
-  }finally{await peer.keyboard.up('ArrowUp');}
-  // End the sidestep by displacement. A fixed key duration plus remote
-  // input latency could leave the player beyond the actual counter reach.
-  await peer.keyboard.down('ArrowRight');
-  try{
-   await peer.waitForFunction(()=>{
-    const pilot=window.__pilot!,warning=pilot.briarPractice()?.field.foe.warning;
-    return warning&&pilot.snapshot().position.x>=warning.target.x+.95;
-   },undefined,{timeout:1100});
-  }finally{await peer.keyboard.up('ArrowRight');}
-  // If a slow frame carried the player too far, walk back alongside the
-  // rush target using the visible floor, without crossing the charge lane.
-  const adjustment=await peer.evaluate(()=>{
-   const pilot=window.__pilot!,foe=pilot.briarPractice()!.field.foe;
-   const target=foe.warning?.target??foe.position;
-   const pos=pilot.snapshot().position;
+   await peer.waitForFunction(({target,direction})=>{
+    const pilot=window.__pilot!;
+    return pilot.briarPractice()?.field.foe.phase==='warning'&&
+     direction*(pilot.snapshot().position.x-target.x)>=1.05;
+   },{target:lane.target,direction},{timeout:1100});
+  }finally{await peer.keyboard.up(key);}
+  // Stay on the safe side of the same lane if a slow frame carried us
+  // beyond counter reach.
+  const adjustment=await peer.evaluate(({target,direction})=>{
+   const pilot=window.__pilot!,pos=pilot.snapshot().position;
    if(Math.hypot(pos.x-target.x,pos.y-target.y)<1.6)return null;
-   const point=pilot.screenPoint(target.x+1.15,target.y);
+   const point=pilot.screenPoint(target.x+direction*1.15,target.y);
    const canvas=document.querySelector('canvas')!,box=canvas.getBoundingClientRect();
    const x=box.left+point.x,y=box.top+point.y;
    if(document.elementFromPoint(x,y)!==canvas)throw Error('Return step is covered');
    return {x,y};
-  });
+  },{target:lane.target,direction});
   if(adjustment)await peer.mouse.click(adjustment.x,adjustment.y);
   await peer.waitForFunction(()=>window.__pilot?.briarPractice()?.field.foe.phase==='opening'&&
    document.querySelector('#briar-controls button[data-counter]:enabled')!==null,undefined,{timeout:3500});

@@ -104,24 +104,50 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await press(owner,'Close panel',true);
   await expect(owner.locator('.briar-health')).toHaveText('6 / 6 HP');
   await expect(owner.locator('.briar-health-meter')).toHaveCSS('height',/^[1-9]/);
+  // Keep the peer connected at phone size after checking the wide views.
+  // Give the active touch surface foreground frame scheduling.
+  await peer.setViewportSize({width:390,height:844});
+  await owner.bringToFront();
   await walk(owner,{x:12.5,y:13.35});
   await expect.poll(async()=>(await feet(owner))?.position.y).toBeLessThan(13.6);
   await walk(owner,{x:12.5,y:10.9});
-  await expect.poll(async()=>(await get(owner))?.field.foe.phase,{timeout:7000,intervals:[25]}).toBe('warning');
-  const readyAt=(await get(owner))!.field.foe.until;
-  const where=(await feet(owner))!.position;
-  await walk(owner,{x:where.x+1.17,y:where.y});
+  // Read the warning, feet and open canvas in one frame. Waiting for a
+  // stable locator after the warning used up the full 1160 ms on Linux.
+  const warning=await owner.waitForFunction(()=>{
+   const pilot=window.__pilot!,foe=pilot.briarPractice()?.field.foe;
+   if(foe?.phase!=='warning')return false;
+   const feet=pilot.snapshot().position;
+   const at=pilot.screenPoint(feet.x+1.17,feet.y);
+   const canvas=document.querySelector('canvas')!,box=canvas.getBoundingClientRect();
+   const x=box.left+at.x,y=box.top+at.y;
+   if(document.elementFromPoint(x,y)!==canvas)throw Error('Dodge target is covered');
+   return {readyAt:foe.until,x,y};
+  },undefined,{timeout:7000});
+  const {readyAt,x,y}=await warning.jsonValue();
+  await owner.touchscreen.tap(x,y);
   await owner.screenshot({path:info.outputPath('phone-briar-200-warning.png')});
-  await expect.poll(async()=>(await get(owner))?.field.foe.phase,{timeout:3800,intervals:[25]}).toBe('opening');
-  expect((await get(owner))?.serverAt).toBeGreaterThanOrEqual(readyAt);
-  expect((await get(owner))?.field.health).toBe(6);
+  const opening=await owner.waitForFunction(()=>{
+   const state=window.__pilot!.briarPractice();
+   if(state?.field.foe.phase!=='opening')return false;
+   const swing=document.querySelector<HTMLButtonElement>('#briar-controls button[data-counter]');
+   if(!swing||swing.disabled)return false;
+   const box=swing.getBoundingClientRect();
+   const x=box.left+box.width/2,y=box.top+box.height/2;
+   if(!swing.contains(document.elementFromPoint(x,y)))throw Error('Counter is covered');
+   return {x,y,health:state.field.health,at:state.serverAt,label:swing.getAttribute('aria-label'),
+    phase:document.querySelector('.briar-phase')?.textContent,counter:swing.getAttribute('data-counter')};
+  },undefined,{timeout:3800});
+  const cue=await opening.jsonValue();
+  expect(cue.at).toBeGreaterThanOrEqual(readyAt);
+  expect(cue.health).toBe(6);
+  expect(cue.phase).toBe('Open · hit');
+  expect(cue.label).toBe('Swing');
+  expect(cue.counter).toBe('');
+  await owner.screenshot({path:info.outputPath('phone-briar-counter-opening.png')});
+  await owner.touchscreen.tap(cue.x,cue.y);
   const warningFrames=renderFieldCue('briar-rustle',AUDIO_RATE).length;
   expect((await played(owner)).filter(frames=>frames===warningFrames)).toHaveLength(1);
   expect(await played(peer)).toEqual([]);
-  await expect(owner.locator('.briar-phase')).toHaveText('Open · hit');
-  await expect(button(owner,'Swing')).toHaveAttribute('data-counter','');
-  await owner.screenshot({path:info.outputPath('phone-briar-counter-opening.png')});
-  await press(owner,'Swing',true);
   await expect.poll(async()=>(await get(owner))?.field.foe.health,{intervals:[30]}).toBe(3);
   await owner.waitForTimeout(500);
   await press(owner,'Swing',true);

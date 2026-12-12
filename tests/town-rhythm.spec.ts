@@ -133,6 +133,12 @@ test('town rhythm skips redundant rain style work and resumes the visible pass',
   await openSky(page,'day','clear');
   await arm();
   const clear=await sample(true);
+  // The duration of twelve frames varies by renderer. Start the second
+  // lighting fixture at the original door regardless of that walking time.
+  await page.addInitScript(()=>{
+    if(location.search.includes('weather=drizzle'))localStorage.setItem('ih2:pilot-position:v1',
+      JSON.stringify({version:1,room:'square',position:{x:20,y:23.5}}));
+  });
   await openSky(page,'night','drizzle');
   await expect.poll(async()=>(await climate(page)).precipitation.enabled).toBe(true);
   await arm();

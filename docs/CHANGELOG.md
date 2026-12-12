@@ -1,3 +1,9 @@
+# December 11 · walking through the market
+
+Your pack moves with your stride. Cross grass and paving to see different footfalls, and watch a passing worker notice you. Try the practice bell, then watch how a counter moves your opponent. Gear now shows how a swap changes your trained stats and how far you are from the next rank. Returning to a connected workbench waits for your last step to save, so a quick reload should keep you in reach.
+
+On Mac you can open a solo game with Play-Idle-Hands-2.command in a prepared checkout. The solo browser save is separate from the shared town.
+
 # December 4 — another morning in town
 
 Go straight from setting up a character to the optional first morning. Pick a destination from the town map, join a Riverwalk reading with a neighbor, or share a cider batch after restoring the valley canopy. The Valley Journal can guide you back once the cider is ready. Speak at the café or mute an individual speaker from your nearby chat.

@@ -1,6 +1,6 @@
-## December 11 · playability review
+## December 11 · neighborhood consolidation
 
-On planning/astra-year-end start with [the December plan](DECEMBER_PLAYABILITY.md) and IH2-243. Preserve the December 11 closeout below or in CURRENT_SESSION for exact source verification. Prioritize the first session, responsive movement, traveler, Bag and combat before Bellwether Quay. Main remains at #107 at review time.
+PRs #108 and #109 passed on main in order through b3a35780. The integrated December source, fresh-start fixes, traveler, Gear, combat feedback and local solo launcher are together on review/december-neighborhood. Check [IH2-243](handoffs/2026-12-11-neighborhood.md) and the [December plan](DECEMBER_PLAYABILITY.md) before resuming. Use GitHub for final acceptance of this candidate. Earlier queue and checkout instructions below are historical.
 
 ## December 11 · continuation closeout
 

@@ -43,3 +43,7 @@ If time slips, cut the second terrain effect, extra fittings and additional enem
 ## Review record · December 11
 
 Reviewed the source, GitHub heads and runs, December 4 captures and prior handoffs. No runtime change or fresh live playthrough. On a5990510, npm run build passed with a chunk size warning. The system Node 26 run failed three pinned-runtime checks. Running the same test files with Node 24.22.2 passed 563 with 85 skipped. No database or browser acceptance claimed. The December 4 record lists 383 collected browser cases across three groups. The review branch passed npm run check:plan (194 tasks and ten tracker tests), python3 tools/verify-game-skills.py and git diff --check. The generated prompt selects IH2-243. No hosted runs or retries requested.
+
+## Later December 11 implementation
+
+The [neighborhood handoff](handoffs/2026-12-11-neighborhood.md) supersedes the initial branch and queue status above. The pack, ground contacts, worker greeting, counter feedback, Gear comparison and solo launch are now implemented in the candidate. Keep the remaining acceptance checks in the table. Review the [build and loot proposal](design/BUILD_AND_LOOT.md) after those checks.

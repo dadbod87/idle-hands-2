@@ -6,7 +6,7 @@
     {
       "id": "IH2-243",
       "title": "Verify the December neighborhood and first session",
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "IH2-030"
       ],
@@ -18,7 +18,11 @@
       "exclusions": [
         "No saved services, hosting, new region or inferred acceptance."
       ],
-      "evidence": []
+      "evidence": [
+        "docs/evidence/IH2-243/REVIEW.md"
+      ],
+      "owner_branch": "review/december-neighborhood",
+      "progress_note": "Review the recorded baseline and verify both exact hosted runs before closing."
     },
     {
       "id": "IH2-244",
@@ -35,7 +39,10 @@
       "exclusions": [
         "No change to reach, inventory capacity or satchel ownership."
       ],
-      "evidence": []
+      "evidence": [
+        "docs/evidence/IH2-243/REVIEW.md"
+      ],
+      "progress_note": "First pack, worker and ground responses in review. Check remaining directions and crowded outfits."
     },
     {
       "id": "IH2-245",
@@ -52,7 +59,10 @@
       "exclusions": [
         "No inventory migration or economy changes."
       ],
-      "evidence": []
+      "evidence": [
+        "docs/evidence/IH2-243/REVIEW.md"
+      ],
+      "progress_note": "Gear comparisons in review. Bag focus, visible traveler and return remain."
     },
     {
       "id": "IH2-246",
@@ -69,7 +79,10 @@
       "exclusions": [
         "No simulation pause, damage tuning or new enemy."
       ],
-      "evidence": []
+      "evidence": [
+        "docs/evidence/IH2-243/REVIEW.md"
+      ],
+      "progress_note": "Counter and bell reactions in review. Check motion, missed and guarded strikes and duplicate response."
     },
     {
       "id": "IH2-247",
@@ -3817,9 +3830,9 @@
     {
       "id": "IH2-192",
       "title": "Earn and wear a visible Inkwood hood",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/inkwood-hood",
-      "progress_note": "The integrated candidate exercises the hood locally. Source acceptance stays in the existing hosted review queue.",
+      "progress_note": "Accepted through PR #108 and main 401b904c.",
       "goal": "Reward personal trail completion with a wearable, visible cosmetic and a short route from the last stamp to Equipment.",
       "depends_on": [
         "IH2-191"
@@ -3832,13 +3845,14 @@
         "No saved-preview restart, production deployment, paid services, real accounts or additional gear."
       ],
       "evidence": [
-        "docs/evidence/IH2-192/PLAN.md"
+        "docs/evidence/IH2-192/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ]
     },
     {
       "id": "IH2-193",
       "title": "Earn and switch to the Clerk cap",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/clerk-cap",
       "goal": "Give carpenters a visible earned style and prove a single interchangeable headwear slot.",
       "depends_on": [
@@ -3852,14 +3866,15 @@
         "No regional access, economy rewards, paid services or saved-preview restart."
       ],
       "evidence": [
-        "docs/evidence/IH2-193/PLAN.md"
+        "docs/evidence/IH2-193/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "A dependent candidate is saved on feat/clerk-cap. Local desktop and touch checks are complete. Hosted acceptance waits for the Inkwood base and the next batched gate."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-194",
       "title": "Animate nearby residents and headwear through confirmed steps",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/neighbor-walk-cycles",
       "goal": "Show walking neighbors and aligned headwear without more server calls or waking the idle loop for off-screen movement.",
       "depends_on": [
@@ -3873,14 +3888,15 @@
         "No server, economy, real-player or saved-preview change."
       ],
       "evidence": [
-        "docs/evidence/IH2-194/PLAN.md"
+        "docs/evidence/IH2-194/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "Presentation candidate on feat/neighbor-walk-cycles. Exact hosted acceptance waits for the equipment candidates."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-195",
       "title": "Find other residents on the shared town map",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/map-neighbors",
       "goal": "Help players meet in an existing district without chasing a moving pin or adding a server request.",
       "depends_on": [
@@ -3894,14 +3910,15 @@
         "No new networking, public user data, paid services, saved-preview or database restart."
       ],
       "evidence": [
-        "docs/evidence/IH2-195/PLAN.md"
+        "docs/evidence/IH2-195/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "Staged locally behind the headwear and nearby resident motion batch."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-196",
       "title": "Let residents wave hello in the square",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/town-wave",
       "goal": "Give shared residents a small friendly greeting with a clear action and receipt.",
       "depends_on": [
@@ -3915,14 +3932,15 @@
         "No chat, free-form text, economy effect, public release or saved-preview restart."
       ],
       "evidence": [
-        "docs/evidence/IH2-196/PLAN.md"
+        "docs/evidence/IH2-196/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "Staged locally behind the shared town map. Exact hosted acceptance waits for the headwear base and the next batched gate."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-197",
       "title": "Confirm a deliberate tap before walking on touch screens",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "fix/confirm-touch-walk",
       "goal": "Avoid accidental travel while a phone player swipes, pinches, holds or resizes the world.",
       "depends_on": [
@@ -3936,14 +3954,15 @@
         "No route, server, economy or saved-preview changes."
       ],
       "evidence": [
-        "docs/evidence/IH2-197/PLAN.md"
+        "docs/evidence/IH2-197/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "Focused browser acceptance passed locally on fix/confirm-touch-walk. Exact hosted acceptance waits for the combined batch."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-200",
       "title": "Mount nearby residents instead of distant canvas objects",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "perf/mount-nearby-residents",
       "goal": "Keep renderer work proportional to nearby company while preserving visibility and full map presence.",
       "depends_on": [
@@ -3958,9 +3977,10 @@
         "No server presence, gameplay authority, economy, paid resources or saved-preview changes."
       ],
       "evidence": [
-        "docs/evidence/IH2-200/PLAN.md"
+        "docs/evidence/IH2-200/PLAN.md",
+        "docs/evidence/IH2-243/REVIEW.md"
       ],
-      "progress_note": "Local renderer candidate staged behind touch and social visibility. Full hosted acceptance awaits the batched PR."
+      "progress_note": "Accepted through PR #109 and main b3a35780."
     },
     {
       "id": "IH2-201",
@@ -4679,5 +4699,5 @@
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-03-work-trousers.md"]
     }
   ],
-  "source_status_note": "PR #107 is accepted on main. The combined local review preserves PR #108 and #109 in the acceptance queue."
+  "source_status_note": "PRs #108 and #109 accepted in order. IH2-243 tracks the integrated December source. Older queued items can have implementations already present. Audit their evidence before adding or rewriting functionality."
 }

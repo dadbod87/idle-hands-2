@@ -28,3 +28,17 @@ The hero is still small on a wide desktop. Next compare a modest camera adjustme
 - [Path of Exile 2 community build example](https://pathofexile2.com/build/d2X2Ix) connects equipment to skill choices over time. The [fitting experiment](../../idle-hands-2/design/BUILD_AND_LOOT.md) proposes a reversible choice on an existing tool. It remains a proposal.
 - [Sucker Punch on environmental motion](https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/) informed the relationship between ground and motion. Use our own road geometry and the foot's actual movement.
 - [Guerrilla on enemy behavior and combat cues](https://blog.playstation.com/?p=357719) informed the visible distinction between an opening and an impact. Keep the existing timing and add a brief response to a confirmed event. The procedural shapes and motion code are original work for this game.
+
+## Consolidation and return to work
+
+[Main b3a35780](main-after-109.json) passed 596 game/database checks with zero skips and 257 distinct browser cases. Both post-merge runs succeeded on attempt one. The two runs used 54 + 54 job minutes rounded up per job. Neither required a duplicate, retry or dispatch. The prior PR runs were reused.
+
+On 08a1a39b the progressed newcomer reached the workbench via the Journal and could open it. After immediate reload Inspect was disabled. The trace showed the last posted feet near (6.00, 6.49), about 1.80 units from the bench at (5, 5), outside its 1.25 reach. A short final stride can fall between the normal 150 ms broadcasts. On a connected arrival, settle pending movement and send any remaining step before opening. Check identity, epoch, visibility and reach again. The regression checks the server position before reload and the actual nearby stop afterwards. Keep the real maintenance minute, queued bridge kit and existing participation assertions.
+
+The additional closed-bridge route uses Tess, a separate empty test resident in the browser fixture only. Its contract is to make and place a planter, start a kit and return to unchanged bridge state with no grants or clock jumps. The progressed route checks a different condition on the other side of restoration.
+
+## Clean baseline result
+
+[Full 08a1a39b summary](baseline.json) from an unmodified worktree with disposable PostgreSQL and Chrome. The three groups ran 383 unique cases, 381 passed, two failed as described above, none skipped or flaky. The longest group took 20.95 minutes. Splitting the measured file durations into the six proposed jobs gives 11.01 / 8.71, 10.03 / 7.67 and 10.18 / 10.51 minutes before setup and new tests. The updated collection is 88 + 51, 79 + 39 and 85 + 43. Hosted timing is measured separately.
+
+The targeted Chrome rerun at 3c2efa6b passed **6/6** across both first visits and the cooperative town, starter home and trail prerequisites. [Before donations](closed-bridge-arrival.png) Tess took 14.91 seconds from starting selection to queuing the kit. [After reload](closed-bridge-return.png) the Journal correctly distinguishes the 12-hour kit from the separate minute of maintenance. On the restored route Drew queued work in 14.69 seconds and recorded participation at 81.88 seconds with a confirmed bench position and immediate reload. These are automated input times. The dense return paragraph merits a first-time reader check.

@@ -2,6 +2,12 @@ Public source verified November13 at https://github.com/dadbod87/idle-hands-2 af
 
 # Idle Hands 2.0 — planning and build home
 
+## December 11 · neighborhood consolidation
+
+PRs #108 and #109 passed on main in order through b3a35780. The integrated December source, fresh-start fixes, traveler, Gear, combat feedback and local solo launcher are together on review/december-neighborhood. Check [IH2-243](handoffs/2026-12-11-neighborhood.md) and the [December plan](DECEMBER_PLAYABILITY.md) before resuming. Use GitHub for final acceptance of this candidate. Earlier queue and checkout instructions below are historical.
+
+## Earlier milestones
+
 Status, November 23: **persistent local town prototype** with shared crafting, housing, woodland outings and café work. [PR #107](https://github.com/dadbod87/idle-hands-2/pull/107) added Bag equipment on main `168e857`. Its exact checks passed 593 domain and database tests and 254 browser cases. The sequel source is public. The playable town runs locally with fictional practice residents.
 
 **Next review: Inkwood hood and trail guidance.** The [current session](CURRENT_SESSION.md) identifies accepted main and the [November 23 handoff](handoffs/2026-11-23-inkwood-hood.md) covers the candidate and test boundaries. Verify both remote pointers when resuming. The [Clerk Cap follow-up](../evidence/IH2-193/PLAN.md) is staged separately on top of the hood.

@@ -343,3 +343,9 @@ The Wheelhouse joins two existing lower-floor branches using additive geometry. 
 ## December 11 · first session before coastal expansion
 
 Nick requested a responsive world, higher-quality traveler and backpack, impactful combat and a playable game by year end if possible. The [proposed sequence](DECEMBER_PLAYABILITY.md) treats December 31 as a local playtest target. The worn pack plus Bag improvements, route, dates and scope are planning choices. Preserve long progression, free-first limits and separate hosting approval.
+
+## December 11 · first neighborhood
+
+Prioritize a complete first day and a trustworthy return over expanding the map. Preserve the existing illustrated characters and continuous movement. Use an everyday pack distinct from lost field property. Draw ground responses from actual travel and combat response from confirmed results. Keep item comparisons next to the decision, including training. [Fittings and progression](design/BUILD_AND_LOOT.md) remain proposals until their choices can be tried without risking earned items.
+
+Keep the solo save on its own loopback origin. Invited play requires its own access and recovery review. For hosted checks split the three existing groups into six isolated jobs and check their identities against full collection. See [measurements and reasons](ACTIONS_USAGE_POLICY.md).

@@ -121,7 +121,9 @@ export function paintPumpworksMasonry(ink:Phaser.GameObjects.Graphics,room:Lower
    }
    if(wall(column,row+1)){
     ink.fillStyle(INK,1).fillRect(x,y+TILE,TILE,8);
-    ink.fillStyle(FRONT,1).fillRect(x,y+TILE,TILE,4);
+    // Keep the stone face visible at half-tile camera offsets on phones.
+    // Preserve two pixels of dark trim inside the existing eight-pixel band.
+    ink.fillStyle(FRONT,1).fillRect(x,y+TILE,TILE,6);
     ink.lineStyle(1,CAP,.75).lineBetween(x,y+TILE,x+TILE,y+TILE);
    }
    if(wall(column,row-1)){

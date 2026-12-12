@@ -201,3 +201,7 @@ Clover Court uses worn setts, Copper Row uses warm brick, Birch Bend uses light 
 In Lower Pumpworks, the gold outline marks an opening. Two pale diamonds beside the foe appear only when the confirmed strike is in range and usable. Keep the lunge, sweep and pressure warnings unmodified so the resident can watch the fight and act without scanning the text strip. The two shapes hold still with reduced motion.
 
 The Lower Pumpworks recovery parcel sits beside the pickup point when there is clear floor. Test both sides before using the tighter original position in a confined passage. The checked pickup point and the recovery action stay tied to the same floor coordinates.
+
+## December 11 · market reference
+
+Use the [gameplay comparison and remaining priorities](evidence/IH2-244/VISUAL_REVIEW.md) for the next street and traveler review. MarketArt.ts is original procedural canvas artwork by this project, drawn from primitives with the existing system font. Keep silhouettes, ground contact and visibility ahead of additional decoration.

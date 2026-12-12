@@ -1,3 +1,4 @@
+import {quoteSurplus,sellSurplus} from './surplus.ts';
 import {district,freshTown,restore,validTown,type Restoration,type Repair} from './restoration.ts';
 import {fairPlan,sponsor,type Fair,type Pledge} from './fair.ts';
 import {starter,inspectMarket,validMarket,visitMarket,type StallAction} from './harbor-market.ts';
@@ -52,7 +53,7 @@ export function view(s:Watch,who:Name,now:number){
  const peer=other(who);
  const mine=s.players[who].home??vacant(),theirs=s.players[peer].home??vacant();
  const market=s.players[who].market??starter(),peerMarket=s.players[peer].market;
- return {town:district(s.town??freshTown(),who==='Mara'?0:1,now),serverTime:now,fair:fairPlan(s.fair?.lights??0),market,board:inspectMarket(market,now,s.victories),peerOrders:peerMarket?.orders??0,peerStall:peerMarket?.level??0,rev:s.rev,who,lots,goals,honors:s.honors??fresh(),
+ return {surplus:quoteSurplus(market,s.town??freshTown(),now),town:district(s.town??freshTown(),who==='Mara'?0:1,now),serverTime:now,fair:fairPlan(s.fair?.lights??0),market,board:inspectMarket(market,now,s.victories),peerOrders:peerMarket?.orders??0,peerStall:peerMarket?.level??0,rev:s.rev,who,lots,goals,honors:s.honors??fresh(),
   roles:contribution(s.credits,who),peerRoles:contribution(s.credits,peer),mineHome:mine,neighbor:{lot:theirs.lot,trees:theirs.trees,lights:theirs.lights},fittings,dyes,peerFitting:s.players[peer].fitting,
   peerSail:s.players[peer].sail,block:strength(s.players[who]),peerBlock:strength(s.players[peer]),me:{...s.players[who],market:undefined},peer,site:s.players[peer].site,
   waiting:s.moves[peer]!==null,mine:s.moves[who],run:s.run,round:s.round,tier:tier(s),
@@ -61,6 +62,7 @@ export function view(s:Watch,who:Name,now:number){
   remaining:s.project.deadline===null?null:Math.max(0,s.project.deadline-now)};
 }
 export type Action=Deal|StallAction|Pledge|Repair
+ |{type:'surplus';key:string}
  |{type:'fit';item:Fitting}
  |{type:'dye';id:number;payment:'cargo'|'pearl'|'free'}
  |{type:'walk';to:'pier'|'steps'|'reef'}
@@ -114,6 +116,9 @@ export function apply(s:Watch,who:Name,rev:number,move:Action,now:number,percent
  if(rev!==s.rev&&!(move.type==='play'&&move.round===s.round&&move.run===s.run&&move.actions===s.players[who].actions))return s;
  const next=structuredClone(s),p=next.players[who];
  switch(move.type){
+  case 'surplus':
+   if(p.site!=='steps'||!sellSurplus(p.market??=starter(),next.town??freshTown(),now,move.key))return s;
+   break;
   case 'repair':case 'produce':{
    if(p.site!=='steps'||!p.market||!restore(next.town??=freshTown(),p.market,who==='Mara'?0:1,move,now))return s;
    if(move.type==='produce'&&move.site===0)p.cargo++;

@@ -58,7 +58,21 @@ try{
     const saved=JSON.parse(readFileSync(save,'utf8'));
     assert.equal(saved.players.Mara.cargo,1);
     assert.equal(saved.players.Finn.market.coins,s.players.Finn.market.coins+38);
-    assert.equal(await b.locator('.turning').evaluate(e=>e.getAnimations().length),0);
+    assert.equal(await b.locator('#ward .turning').evaluate(e=>e.getAnimations().length),0);
+   }
+   if(count===0||count===36){
+    await a.locator('#scene').screenshot({path:'.local/skyline-'+count+'.png'});
+    assert.equal(await b.locator('#scene [data-bank-rank]').getAttribute('data-bank-rank'),count?'6':'0');
+   }
+   if(count===0){
+    const offer=await b.evaluate(()=>state.surplus);
+    const old=await b.evaluate(()=>state.market.coins);
+    await b.locator('[data-action=surplus]').click();
+    await b.waitForFunction(n=>state.market.coins===n&&!sending,old+offer.total);
+    assert.equal(await b.locator('[data-action=surplus]').count(),0);
+    assert.deepEqual(await b.evaluate(()=>state.market.stock),offer.reserved);
+    await b.reload();await b.locator('#farm').waitFor();
+    assert.deepEqual(await b.evaluate(()=>state.market.stock),offer.reserved);
    }
    for(const p of [a,b])await p.locator('#ward').screenshot({path:'.local/ward-'+count+'-'+p.viewportSize().width+'.png'});
    assert.deepEqual(errors,[]);

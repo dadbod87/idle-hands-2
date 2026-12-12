@@ -51,3 +51,7 @@ Look beneath Market upgrades at Tide steps. Each gift spends your own crowns and
 Visit Tide steps. Choose the Old Tide Mill or Saltglass Conservatory. Each repair button names the full cost of one shift. Both residents can help either project. You get one shift per six real hours across the district. No missed shift ever undoes work. Complete four, six and eight shifts for the three stages of each building. Crews take another 12, 24 and 36 hours after each stage is funded. Work continues with the launcher closed. The server checks the saved time when you return.
 
 Each site costs 320 crowns and 40 produce across 18 shifts. A pair with all supplies needs at least four days and twelve hours to open one building. A single player needs at least six days and eighteen hours. Alternate sites during construction or spend that time rebuilding the ferry, running the reef or stocking the farm. Once the mill opens, turn berries, mint and pears into cargo. The conservatory presses syrup for crowns. Each batch uses the maker’s stock and pays the maker. Both players see production totals.
+
+## Sell the surplus
+
+At Quay market, check the Sell and Keep quantities before selling. The server reserves what you have toward your current order and one shift at each unfinished site, including the next stage when a crew is building. The rest sells at the same price as individual sales. If you need the goods for the Night fair or a finished workshop, use the single sales instead.

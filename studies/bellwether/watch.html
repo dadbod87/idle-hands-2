@@ -211,6 +211,10 @@ function coast(s,impact){
  <path fill="#356664" stroke="none" d="M0 87Q118 81 182 130Q286 80 400 142Q602 129 653 90Q698 100 800 71V155H0Z"/>
  <path d="M0 136H800V260H0Z" fill="url(#sea)" stroke="none"/>
  <g class="swell" stroke="#9dd9bf" opacity=".5">${many(52,i=>`<path d="M${i*149%800} ${141+i*53%115}h${8+i%6*7}"/>`)}</g>
+ ${s.me.site==='steps'?`<g data-bank-rank="${s.town.rank}">
+ <path d="M171 140Q268 108 371 132L480 144H166ZM519 141Q605 108 712 132L749 143Z" fill="#759152"/>
+ ${s.town.properties.map((b,i)=>`<g transform="translate(${i?516:199} 47) scale(.65)">${riverside(i,b,true)}</g>`).join('')}
+ </g>`:''}
  <g transform="translate(${isle?310:104} 141)"><path d="M-125 13Q-55-43 31-16L79 8Z" fill="#677556"/>
  <path d="M-26-9L-17-82H17L24-9Z" fill="#f6e8bb"/><path d="M-20-63H20L22-44H-22Z" fill="#c75938"/>
  <path d="M-20-82V-103H20V-82Z" fill="#ffda6e"/><path d="M-27-103L0-122 27-103Z" fill="#b05636"/>
@@ -244,7 +248,7 @@ function remaining(){
  const ms=Math.max(0,state.remaining-(Date.now()-received));
  return ms?Math.floor(ms/3600000)+'h '+Math.floor(ms%3600000/60000)+'m '+Math.ceil(ms%60000/1000)+'s':'Checking the tide…';
 }
-function riverside(id,b){
+function riverside(id,b,mini=false){
  const mill=id===0,open=b.stage===3,roof=b.stage>=2,base=b.stage>=1;
  const sky=mill?'#e7b27f':'#8ac3c3',trim=mill?'#963e2c':'#22585b';
  const cross=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-12-24H12V1H-12Z" fill="${open?'#ffdc79':'#475257'}"/><path d="M0-24V1M-12-11H12" stroke="#744636"/></g>`;
@@ -258,13 +262,7 @@ function riverside(id,b){
  </g>`;
  const wreck='<g transform="translate(238 137) rotate(19)"><path d="M-30 12A33 33 0 1 1 31 10M-24-23L18 20M-25 13L20-21M0 0V-32" fill="none" stroke="#573c2e" stroke-width="8"/><circle r="7" fill="#aa7741"/></g>';
  const wheel=`<g transform="translate(236 131)"><g class="${open?'turning':''}"><circle r="39" fill="none" stroke="#6d4027" stroke-width="9"/>${many(10,i=>`<g transform="rotate(${36*i})"><path d="M0 0V-42" stroke="#89482b" stroke-width="5"/><path d="M-7-44H7V-35H-7Z" fill="#d58e4f"/></g>`)}<circle r="9" fill="#d6a165"/></g></g>`;
- return `<svg role="img" aria-label="${b.name}, ${b.step}" viewBox="0 0 360 192" stroke="#3f4039" stroke-width="2.4" stroke-linejoin="round">
- <rect width="360" height="192" fill="${sky}" stroke="none"/><circle cx="${mill?270:78}" cy="40" r="26" fill="#ffecb8" stroke="none"/>
- <path d="M0 90L68 34L121 84L174 67L209 79L300 23L360 76V150H0Z" fill="#6c8881" stroke="none"/>
- ${many(19,i=>`<path transform="translate(${i*21-10} ${88+(i*13)%31})" d="M-21 36L-8 8H-15L0-42L18 8H9L24 36Z" fill="${i%2?'#316458':'#27504c'}" stroke="none"/>`)}
- <path d="M0 128Q85 108 227 125T360 124V192H0Z" fill="#93a052" stroke="none"/>
- <path d="M0 173Q130 142 238 152T360 143V192H0Z" fill="#377782" stroke="none"/>
- ${many(23,i=>`<path d="M${i*47%360} ${161+i*11%32}h${9+i%3*6}" stroke="#82c4b0"/>`)}
+ const structures=`
  <path d="M69 124H248V145H69Z" fill="#766951"/>${many(8,i=>`<path d="M${74+21*i} 127h17v10h-17Z" fill="#c0ab84"/>`)}
  ${!mill?dome:roof?`<path d="M82 126V70L151 28L235 70V126Z" fill="#e9b572"/>
  <path d="M65 74L149 18L251 74L237 83L150 38L78 83Z" fill="${trim}"/>
@@ -278,6 +276,16 @@ function riverside(id,b){
  ${!base?many(11-b.paid*2,i=>`<path transform="translate(${65+17*i} ${134+8*(i%3)}) rotate(${i%2?23:-24})" d="M-16 0L-6-12H14L22 0Z" fill="#807469"/>`):''}
  ${!open&&(base||b.paid)?'<path d="M49 149V49M113 149V49M43 62H119M43 95H119M49 143L113 63M49 63L113 143" stroke="#aa6c39" fill="none" stroke-width="6"/>':''}
  ${open?'<path d="M46 149V62" stroke-width="5"/><path d="M47 61H88L74 73L88 86H47Z" fill="#ee7248"/><circle cx="61" cy="73" r="6" fill="#ffe1a4"/>':''}
+`;
+ if(mini)return structures;
+ return `<svg role="img" aria-label="${b.name}, ${b.step}" viewBox="0 0 360 192" stroke="#3f4039" stroke-width="2.4" stroke-linejoin="round">
+ <rect width="360" height="192" fill="${sky}" stroke="none"/><circle cx="${mill?270:78}" cy="40" r="26" fill="#ffecb8" stroke="none"/>
+ <path d="M0 90L68 34L121 84L174 67L209 79L300 23L360 76V150H0Z" fill="#6c8881" stroke="none"/>
+ ${many(19,i=>`<path transform="translate(${i*21-10} ${88+(i*13)%31})" d="M-21 36L-8 8H-15L0-42L18 8H9L24 36Z" fill="${i%2?'#316458':'#27504c'}" stroke="none"/>`)}
+ <path d="M0 128Q85 108 227 125T360 124V192H0Z" fill="#93a052" stroke="none"/>
+ <path d="M0 173Q130 142 238 152T360 143V192H0Z" fill="#377782" stroke="none"/>
+ ${many(23,i=>`<path d="M${i*47%360} ${161+i*11%32}h${9+i%3*6}" stroke="#82c4b0"/>`)}
+ ${structures}
  </svg>`;
 }
 function ward(s){
@@ -295,6 +303,13 @@ function ward(s){
     '<p>Stage '+(b.stage+1)+' / 3 · '+b.paid+' / '+b.work+' shifts · '+b.wait+'h build</p><progress max="'+b.work+'" value="'+b.paid+'"></progress><p>When open · '+b.craft+' for '+b.reward+'</p>'+(waiting?'':'<p>In stock · '+m.stock[b.crop]+'/'+b.quantity+' '+b.ingredient+'</p>'))+action+'</article>';
  }).join('');
  return '<small>Riverbank · '+t.rank+' / 6 stages</small><h2>'+t.title+'</h2><p>One shift per resident every six hours across both sites. Crews work while you’re away. Both buildings stay open once restored.</p><div class="sale" role="status">'+m.coins+' crowns · '+t.personal+' shifts by you · '+status+'</div><div class="tradegrid">'+cards+'</div>';
+}
+function surplus(s){
+ const q=s.surplus;
+ const describe=items=>items.map((n,i)=>n?n+' '+s.board.crops[i].name:'').filter(Boolean).join(' · ');
+ const kept=s.market.stock.map((n,i)=>n-q.items[i]);
+ return '<div class="crop"><h3>Surplus harvest</h3><p>Keep enough for the current order and one shift at each unfinished building. Other produce, including fair and workshop ingredients, can be sold.</p>'+
+  (q.total?'<p>Sell · '+describe(q.items)+'</p><p>Keep · '+(describe(kept)||'Nothing')+'</p>'+button('Sell surplus · '+q.total+' crowns','surplus',q.key):'<p>No surplus to sell.</p>')+'</div>';
 }
 function farm(s){
  const m=s.market,b=s.board,o=b.order;
@@ -314,7 +329,7 @@ function farm(s){
  '<div class="tradegrid"><div><h3>My beds</h3>'+garden+
  '<p>Seeds are free. Grow while away or win together at the reef. Ripe crops wait for you.</p>'+
  b.crops.map((c,i)=>'<div class="crop"><b>'+c.name+' × '+m.stock[i]+'</b> · '+c.minutes+' min or '+c.trips+(c.trips===1?' win':' wins')+' · yields '+c.yield+'<br>'+deal('Plant','sow',i,!m.beds.includes(null))+deal('Sell 1 · '+c.price+' crowns','sell',i,!m.stock[i])+'</div>').join('')+
- '</div><div><h3>'+o.name+'</h3><p>'+o.need.map((n,i)=>n?b.crops[i].name+' '+m.stock[i]+'/'+n:'').filter(Boolean).join(' · ')+'</p>'+
+ surplus(s)+'</div><div><h3>'+o.name+'</h3><p>'+o.need.map((n,i)=>n?b.crops[i].name+' '+m.stock[i]+'/'+n:'').filter(Boolean).join(' · ')+'</p>'+
  deal('Fill order · '+o.price+' crowns','order',m.orders,!o.ready)+
  '<h3>Paired deliveries · '+paired+'</h3><p>'+s.peer+' · '+s.peerOrders+(s.peerOrders===1?' order · ':' orders · ')+sign(s.peerStall)+'</p>'+
  '<p>Each time both of you finish another order, you each earn 6 extra crowns. You can finish ahead. Your partner can catch up later.</p>'+
@@ -429,7 +444,7 @@ document.onclick=async e=>{
   return;
  }
  if(type==='cancel'){$('quote').replaceChildren();return}
- const action=type==='repair'?{type,site:Number(arg.split(':')[0]),ticket:Number(arg.split(':')[1])}:type==='produce'?{type,site:Number(arg.split(':')[0]),quote:Number(arg.split(':')[1])}:type==='pledge'?{type,light:Number(arg.split(':')[0]),quantity:Number(arg.split(':')[1])}:type==='market'?{type,job:arg.split(':')[0],id:Number(arg.split(':')[1]),quote:Number(arg.split(':')[2])}:type==='settle'?{type,lot:Number(arg),release:state.mineHome.lot}:
+ const action=type==='surplus'?{type,key:arg}:type==='repair'?{type,site:Number(arg.split(':')[0]),ticket:Number(arg.split(':')[1])}:type==='produce'?{type,site:Number(arg.split(':')[0]),quote:Number(arg.split(':')[1])}:type==='pledge'?{type,light:Number(arg.split(':')[0]),quantity:Number(arg.split(':')[1])}:type==='market'?{type,job:arg.split(':')[0],id:Number(arg.split(':')[1]),quote:Number(arg.split(':')[2])}:type==='settle'?{type,lot:Number(arg),release:state.mineHome.lot}:
   type==='room'?{type,town:arg}:type==='landscape'?{type,feature:arg}:type==='fit'?{type,item:arg}:type==='dye'?{type,id:Number(arg.split(':')[0]),payment:arg.split(':')[1]}:type==='walk'?{type,to:arg}:type==='play'?{type,move:arg,round:state.round,run:state.run,actions:state.me.actions}:type==='fund'?{type,material:arg.split(':')[0],count:Number(arg.split(':')[1])}:{type};
  tone(390,275,.07,.045);sending=true;$('notice').textContent='';
  try{

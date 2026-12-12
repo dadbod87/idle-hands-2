@@ -1,3 +1,4 @@
+import {freshGlass,fire,type Glass} from './glass.ts';
 import {achieved,offer} from './charter.ts';
 import {chances} from './policy.ts';
 export const pearls=['Seafoam','Sunset','Moonrise'] as const;
@@ -12,15 +13,17 @@ export const tides=['Slack water','Spring surge','King tide'] as const;
 export const artisans=['Iona','Bram','Sorrel'] as const;
 export type Trio=[number,number,number];
 export type Dive={charter:number;seed:number;depth:number;room:number;air:number;visited:number[];haul:Trio;keys:number;relic:boolean};
-export type State={medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
+export type State={glass:Glass;medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
  goods:Trio;choice:boolean;designs:number[];display:number[];dives:number;wins:Trio;relics:number;restored:number;gathers:number;dive:Dive|null};
 export type Move=
  |{type:'survey'|'home'|'make'|'ship'|'choose'|'display'|'dive'|'step'|'light'|'exchange';id:number}
+ |{type:'fire';job:number;bits:string;finish:number}
+ |{type:'hang';id:number}
  |{type:'weave';path:number[]}
  |{type:'leave';roll:number}
  |{type:'restore'|'bind'|'abort'};
 export function empty():State{
- return {medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
+ return {glass:freshGlass(),medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
 }
 export function rand(seed:number){
  let x=seed>>>0;
@@ -113,6 +116,20 @@ export function act(before:State,move:Move,revision=before.rev):State{
    }
   }else return before;
  }else switch(move.type){
+  case 'fire':{
+   if(s.stock[0]<2||s.stock[1]<1)return before;
+   const result=fire(s.glass,s.book,move.job,move);
+   if(result===s.glass)return before;
+   s.glass=result;s.stock[0]-=2;s.stock[1]--;
+   s.relics++;
+   break;
+  }
+  case 'hang':{
+   if(!valid(i,s.glass.gallery.length))return before;
+   const piece=s.glass.gallery[i];
+   if(piece===s.glass.front)return before;
+   s.glass.front=piece;break;
+  }
   case 'survey':
    if(!valid(i,3)||s.survey.includes(i))return before;
    s.survey.push(i);s.stock[i]+=2;

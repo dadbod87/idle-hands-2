@@ -1,3 +1,4 @@
+import {pane} from './glass.ts';
 import {points,links} from './geography.ts';
 import {colors,rand,type State} from './coast.ts';
 
@@ -151,6 +152,7 @@ export function scenery(){
 export function additions(s:State){
  let svg='';
  if(s.restored>0)svg+=g(685,795,rect(0,0,178,37,'#654633',2,ink)+many(16,i=>rect(i*11,1,10,35,'#c2925b'))+post(164,1)+post(164,34)+flag(164,35,'#34776a'))+g(774,854,skiff(),.71);
+ if(s.glass.front)svg+=g(769,625,pane(s.glass.front),.79);
  if(s.restored>1)svg+=many(6,i=>g(410+i*104,640+Math.sin(i)*23,line('M0 0V-38',ink,4)+lantern(0,-40)));
  if(s.restored>2)svg+=many(34,i=>use('bush',682+i*9,686+Math.sin(i*.4)*12,.73)+g(682+i*9,681+Math.sin(i*.4)*12,'<g color="#fce491">'+use('flower',0,0)+'</g>'));
  if(s.home!==null){
@@ -164,7 +166,8 @@ export function additions(s:State){
    path('M-8-17H8V-2L0 5-8-2Z',colors[i],ink)+
    ellipse(0,-8,5,5,count>=12?'#f8c14d':count>=5?'#eceeed':'#b97a4f')+
    line('M-4-8h8M0-12v8',ink,1.4))).join('');
-  svg+=g(x,y,badges+lamps+(on(0)?flag(-83,-29,'#d45131'):'')+
+  const glass=s.glass.front?g(76,-59,pane(s.glass.front),.72):'';
+  svg+=g(x,y,glass+badges+lamps+(on(0)?flag(-83,-29,'#d45131'):'')+
    (on(1)?lantern(-46,-25)+lantern(46,-25):'')+
    (on(2)?use('tree0',-121,-15,.85):'')+
    (on(3)?g(104,0,ellipse(0,0,26,12,'#616650')+ellipse(0,-4,24,11,'#8ecbc1')+line('M0-2Q-6-41-15-14M0-4Q5-38 15-16','#ecffe8',3)):'')+

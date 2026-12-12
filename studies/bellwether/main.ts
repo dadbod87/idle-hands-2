@@ -1,3 +1,6 @@
+import {makeKiln} from './glass-ui.ts';
+import {order} from './glass.ts';
+const kiln=makeKiln();
 import {achieved,challenges} from './charter.ts';
 import {chances} from './policy.ts';
 import {pearls,colors,act,empty,materials,goods,artisans,tides,titles,rank,works,price,quantity,prizes,loom,fits,board,depthOpen,canStep,type Move} from './coast.ts';
@@ -108,6 +111,7 @@ function show(page:string){
  if(page==='places')return panel('Select a destination','Quay roads',labels.slice(0,9).map((_,i)=>go(i)).join(''));
  if(s.dive)return divePanel();
  if(page==='rack')return rack();
+ if(page==='kiln')return panel('Glassworks · Panel '+(s.glass.completed+1),order(s.glass.completed).name,kiln.form(s));
  if(at<3)return panel('Survey · '+(at+1)+'/3',labels[at],`<p class="sign">${['A pale line of ground glass catches the sun.','The mooring ring hums as the tide slips away.','A scrap of sailcloth points across the sound.'][at]}</p>`+(s.survey.includes(at)?'Charted. Supplies collected.':btn(icon(materials[at])+' Mark the tide · +2 '+materials[at],'survey',at,true,true)));
  if(s.survey.length<3)return panel('Uncharted',labels[at],'Finish your low-water chart first.'+go(hint()));
  if(at<=5){
@@ -127,7 +131,7 @@ function bench(){
   const n=quantity(s.book,i),done=s.shipped.includes(i);
   return `<div class="row card"><div><strong>${artisans[i]} · ${n} ${g}</strong><div class="muted">${done?'Delivered':s.packed[i]?'Packed':n+' '+materials[i]+' needed'}</div></div>${done?'✓':s.packed[i]?btn('Deliver','ship',i,true,true):btn('Make','make',i,s.stock[i]>=n)}</div>`;
  }).join('');
- panel('Iona’s bench · Ledger '+(s.book+1),'Harbor orders',pile(s.stock)+orders+
+ panel('Iona’s bench · Ledger '+(s.book+1),'Harbor orders',pile(s.stock)+(s.book>=2?btn('Glassworks · '+s.glass.completed+' fired','kiln'):'<p class="muted">Bind two ledgers to open the glassworks.</p>')+orders+
  btn(s.designs.length<6?'Bind for a design and a star':'Bind for two stars','bind',-1,s.shipped.length===3,true)+btn('Gather supplies · sorting rack','rack')+go(6));
 }
 function rack(){
@@ -169,12 +173,30 @@ function commit(move:Move){
  if(['home','survey','choose','restore','leave','abort'].includes(move.type)){
   modal.close();notice(({home:'Welcome to '+labels[at],survey:s.survey.length===3?'Chart complete · Homes, orders and vault open':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:(bonus||'Surfaced · Supplies stored')+(charterWon?' · Charter earned ★':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
  }
+ if(move.type==='fire'||move.type==='hang'){
+  modal.close();notice(move.type==='fire'?'Glass fired · +1 star · Now at the pier':'New panel on display');return;
+ }
  show(s.dive?'dive':'site');
 }
+function editPanel(type:string,id:number){
+ const scroll=modal.scrollTop;
+ kiln.update(type,id);
+ show('kiln');
+ const target=type==='tile'?'[data-action=tile][data-id="'+id+'"]':type==='finish'?'#finish':'[data-action=reset]';
+ el('body').querySelector<HTMLElement>(target)?.focus({preventScroll:true});
+ modal.scrollTop=scroll;
+}
+el('body').onchange=e=>{
+ const target=e.target;
+ if(target instanceof HTMLSelectElement&&target.id==='finish')editPanel('finish',Number(target.value));
+};
 el('body').onclick=e=>{
  const button=(e.target as Element).closest('button');
  if(!button||button.disabled)return;
  const id=Number(button.dataset.id),type=button.dataset.action!;
+ if(type==='kiln')return show('kiln');
+ if(type==='tile'||type==='reset')return editPanel(type,id);
+ if(type==='fire')return commit(kiln.action());
  if(type==='travel')return walk(id);
  if(type==='rack'||type==='site')return show(type);
  if(type==='pick'||type==='undo'){

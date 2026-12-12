@@ -2,6 +2,8 @@ import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import assert from 'node:assert/strict';
+import {fits} from './coast.ts';
+import {order} from './glass.ts';
 import {createWorkshop} from '../../src/game/live-workshop.ts';
 
 const address='http://127.0.0.1:4289/';
@@ -66,6 +68,7 @@ try{
   await p.waitForFunction(()=>window.__pilot?.metrics().ready);
   await p.click('#places');
   assert.match(await p.locator('[data-coastal-trip]').innerText(),/Chart earned/);
+  await exerciseKiln(p,coast,enter,back,snap);
   assert.deepEqual(errors,[]);
   console.log(width,'passed',look,headwear);
   await p.close();
@@ -73,4 +76,45 @@ try{
 }finally{
  server.kill();
  await browser?.close();
+}
+function solve(round,path=[]){
+ if(path.length===5)return path;
+ for(let i=0;i<9;i++){
+  const next=[...path,i];
+  if(!fits(round,next))continue;
+  const route=solve(round,next);
+  if(route)return route;
+ }
+}
+async function exerciseKiln(p,coast,enter,back,snap){
+ // Replay legal inputs to reach the artisan tier with dedicated test supplies.
+ const commands=[{type:'home',id:0}];
+ for(let i=0;i<5;i++)commands.push({type:'weave',path:solve(i)});
+ for(let book=0;book<2;book++){
+  for(let id=0;id<3;id++)commands.push({type:'make',id},{type:'ship',id});
+  commands.push({type:'bind'},{type:'choose',id:book});
+ }
+ await p.evaluate(cmds=>{
+  const key='ih2.study.bellwether.v1';
+  localStorage.setItem(key,JSON.stringify([...JSON.parse(localStorage.getItem(key)),...cmds]));
+ },commands);
+ const action=(name,id)=>coast.locator('[data-action="'+name+'"]'+(id==null?'':'[data-id="'+id+'"]'));
+ const open=async()=>{
+  await enter();
+  await coast.locator('#places').click();
+  await action('travel',7).click();
+  await action('kiln').click();
+ };
+ await open();
+ assert(await action('fire').isDisabled());
+ await coast.locator('#finish').selectOption('1');
+ for(const [id,value] of Array.from(order(0).bits).entries())if(value==='1')await action('tile',id).click();
+ await snap('kiln');
+ assert(await coast.locator('dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await action('fire').click();
+ await coast.locator('dialog').waitFor({state:'hidden'});
+ await back();
+ await open();
+ assert.match(await coast.locator('.gallery').innerText(),/Displayed/);
+ await back();
 }

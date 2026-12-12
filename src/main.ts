@@ -1672,13 +1672,35 @@ function followNamedWalk(){
  if(!session.approach(stop.id)){namedWalk=null;feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
  target.startedRoom=session.room;feedback.textContent='Walking to '+stop.name+'.';
 }
-function finishNamedArrival(stop:Stop){
- if(namedWalk?.room===session.room&&namedWalk.stopId===stop.id){
-  const arrive=namedWalk.arrive;
-  namedWalk=null;
-  if(arrive){arrive();return;}
+// A short final stride can land between movement broadcasts. The panel
+// must not promise a usable bench until the server also sees us in range.
+async function confirmBenchArrival(stop:Stop,open:()=>void){
+ const owner=town?.snapshot?.playerId,epoch=movementEpoch;
+ if(!owner||needResync||transitionBusy)return;
+ transitionBusy=true;
+ session.lock(true);
+ try{
+  await flushMovement(true);
+ }catch{
+  // flushMovement owns the reconnect and any authoritative correction.
+  return;
+ }finally{
+  transitionBusy=false;
+  unlockWorld();
  }
- activate(stop);
+ if(epoch!==movementEpoch||owner!==town?.snapshot?.playerId||needResync||panel.open||
+    document.hidden||session.locked||session.room!=='workshop'||!session.canInspect(stop))return;
+ open();
+}
+function finishNamedArrival(stop:Stop){
+ const target=namedWalk?.room===session.room&&namedWalk.stopId===stop.id?namedWalk:null;
+ if(target)namedWalk=null;
+ const open=target?.arrive??(()=>activate(stop));
+ if(town&&session.room==='workshop'&&stop.id==='bench'){
+  void confirmBenchArrival(stop,open);
+  return;
+ }
+ open();
 }
 const pumpworksExitLabel='Return to Willow meadow';
 function homeReadingAction(stop?:Stop){

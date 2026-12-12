@@ -26,6 +26,31 @@ const played=(page:Page)=>page.evaluate(()=>(window as Window&{__briarAudio?:num
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
 const press=(page:Page,name:string,touch:boolean)=>touch?button(page,name).tap():button(page,name).click();
 
+async function swingCue(owner:Page){
+  const opening=await owner.waitForFunction(()=>{
+   const state=window.__pilot!.briarPractice();
+   if(state?.field.foe.phase!=='opening')return false;
+   const swing=document.querySelector<HTMLButtonElement>('#briar-controls button[data-counter]');
+   if(!swing||swing.disabled)return false;
+   const box=swing.getBoundingClientRect();
+   const x=box.left+box.width/2,y=box.top+box.height/2;
+   if(!swing.contains(document.elementFromPoint(x,y)))throw Error('Counter is covered');
+   return {x,y,health:state.field.health,at:state.serverAt,label:swing.getAttribute('aria-label'),
+    phase:document.querySelector('.briar-phase')?.textContent,counter:swing.getAttribute('data-counter')};
+  },undefined,{timeout:3800});
+  const cue=await opening.jsonValue();
+  expect(cue.phase).toBe('Open · hit');
+  expect(cue.label).toBe('Swing');
+  expect(cue.counter).toBe('');
+  return cue;
+}
+async function counterPair(owner:Page,cue:Point){
+  await owner.touchscreen.tap(cue.x,cue.y);
+  await expect.poll(async()=>(await get(owner))?.field.foe.health,{intervals:[30]}).toBe(3);
+  await owner.waitForTimeout(500);
+  await owner.touchscreen.tap(cue.x,cue.y);
+}
+
 async function walk(page:Page,to:Point){
  const at=await page.evaluate(({x,y})=>window.__pilot!.screenPoint(x,y),to);
  const canvas=page.locator('canvas'),box=(await canvas.boundingBox())!;
@@ -126,33 +151,14 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   const {readyAt,x,y}=await warning.jsonValue();
   await owner.touchscreen.tap(x,y);
   await owner.screenshot({path:info.outputPath('phone-briar-200-warning.png')});
-  const opening=await owner.waitForFunction(()=>{
-   const state=window.__pilot!.briarPractice();
-   if(state?.field.foe.phase!=='opening')return false;
-   const swing=document.querySelector<HTMLButtonElement>('#briar-controls button[data-counter]');
-   if(!swing||swing.disabled)return false;
-   const box=swing.getBoundingClientRect();
-   const x=box.left+box.width/2,y=box.top+box.height/2;
-   if(!swing.contains(document.elementFromPoint(x,y)))throw Error('Counter is covered');
-   return {x,y,health:state.field.health,at:state.serverAt,label:swing.getAttribute('aria-label'),
-    phase:document.querySelector('.briar-phase')?.textContent,counter:swing.getAttribute('data-counter')};
-  },undefined,{timeout:3800});
-  const cue=await opening.jsonValue();
+  const cue=await swingCue(owner);
   expect(cue.at).toBeGreaterThanOrEqual(readyAt);
   expect(cue.health).toBe(6);
-  expect(cue.phase).toBe('Open · hit');
-  expect(cue.label).toBe('Swing');
-  expect(cue.counter).toBe('');
   // Let the capture run alongside the input. Keep both taps on the
   // measured button, with the actual cooldown and no intervening UI scans.
   await Promise.all([
    owner.screenshot({path:info.outputPath('phone-briar-counter-opening.png')}),
-   (async()=>{
-    await owner.touchscreen.tap(cue.x,cue.y);
-    await expect.poll(async()=>(await get(owner))?.field.foe.health,{intervals:[30]}).toBe(3);
-    await owner.waitForTimeout(500);
-    await owner.touchscreen.tap(cue.x,cue.y);
-   })(),
+   counterPair(owner,cue),
   ]);
   await expect.poll(async()=>(await get(owner))?.field.foe.phase).toBe('cleared');
   const warningFrames=renderFieldCue('briar-rustle',AUDIO_RATE).length;
@@ -295,11 +301,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect.poll(async()=>(await get(owner))?.field.foe.warning?.kind,{intervals:[35]}).toBe('sweep');
   await expect(button(owner,'Swing')).toBeDisabled();
   await owner.screenshot({path:info.outputPath('phone-mossward-warning.png')});
-  await expect.poll(async()=>(await get(owner))?.field.foe.phase,{intervals:[35]}).toBe('opening');
-  await press(owner,'Swing',true);
-  await expect.poll(async()=>(await get(owner))?.field.foe.health,{intervals:[35]}).toBe(3);
-  await owner.waitForTimeout(525);
-  await press(owner,'Swing',true);
+  await counterPair(owner,await swingCue(owner));
   await expect.poll(()=>hasAward(owner,MOSSWARD_WIN_AWARD)).toBe(true);
   expect(await hasAward(peer,MOSSWARD_WIN_AWARD)).toBe(false);
   if(browserName==='chromium'){

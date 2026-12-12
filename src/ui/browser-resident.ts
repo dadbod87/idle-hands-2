@@ -77,7 +77,7 @@ export function mountBrowserResident(host:Host) {
    preview.setAttribute('aria-hidden','true');
    const art=document.createElement('span');
    art.className='resident-profile-art';
-   art.style.backgroundImage='url(/art/variety/resident-'+look+'.svg)';
+   art.style.backgroundImage='url(/art/travelers/resident-'+look+'.svg)';
    const top=document.createElement('span');
    top.className='resident-profile-headwear';
    art.append(top);

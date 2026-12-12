@@ -28,7 +28,8 @@
     {
       "id": "IH2-244",
       "title": "Make the traveler and market respond to movement",
-      "status": "queued",
+      "status": "in_progress",
+      "owner_branch": "feat/market-traveler-244",
       "depends_on": [
         "IH2-243"
       ],

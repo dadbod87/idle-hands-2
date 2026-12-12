@@ -117,7 +117,7 @@ export function kerchiefPreview(look?:OutfitLook){
  const capeBack=capeFrame('back'),capeShoulder=capeFrame('shoulder');
  if(rig){
   preview.classList.add('outfit-preview');
-  const character=sheet('/art/variety/resident-'+rig+'.svg',1792,80);
+  const character=sheet('/art/travelers/resident-'+rig+'.svg',1792,80);
   character.dataset.outfitLayer='base';
   preview.append(character);
   if(look?.workTrousers){

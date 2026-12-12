@@ -85,7 +85,7 @@ test('the first town frame defers indoor garden files and the named walk waits f
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
   expect(requests.has('/art/garden/garden-gate.svg')).toBe(true);
   expect(requests.has('/art/garden/garden-registry.svg')).toBe(true);
-  expect([...requests].some(path=>path.startsWith('/art/allotment/')||
+  expect([...requests].some(path=>path.startsWith('/art/allotment/')||path.startsWith('/art/travelers/garden-actions-')||
    /^\/art\/garden\/garden-(ground|bed|actions|radish|marigold)/.test(path))).toBe(false);
   await page.route('**/art/garden/garden-ground.svg',async route=>{
    held=true;
@@ -103,10 +103,10 @@ test('the first town frame defers indoor garden files and the named walk waits f
   await expect.poll(async()=>(await visual(page)).garden.bedTextures).toEqual(Array(3).fill('garden-bed-empty'));
   await page.unrouteAll({behavior:'wait'});
   for(const asset of [
-   '/art/garden/garden-ground.svg','/art/garden/garden-actions-devon.svg','/art/garden/garden-radish-ready.svg',
+   '/art/garden/garden-ground.svg','/art/travelers/garden-actions-devon.svg','/art/garden/garden-radish-ready.svg',
    '/art/garden/garden-marigold-ready.svg','/art/allotment/study-meadow-detail.svg',
   ])expect(requests.has(asset)).toBe(true);
-  expect(requests.has('/art/garden/garden-actions-aster.svg')).toBe(false);
+  expect(requests.has('/art/travelers/garden-actions-aster.svg')).toBe(false);
   expect([...requests].some(path=>path.startsWith('/api/'))).toBe(false);
   expect(errors).toEqual([]);
  }finally{release();await context.close();}

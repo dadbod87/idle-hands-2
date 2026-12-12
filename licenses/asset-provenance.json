@@ -3315,12 +3315,12 @@
     {
       "id": "mosswalk-boots-worn",
       "path": "public/art/outfitting/mosswalk-boots-worn.svg",
-      "sha256": "7a05800488b4649dba11c3ee3d5d7ba20fd06c6366eee1f1e1c095a14bd21dc1",
+      "sha256": "2053dcd9eef12062fb2aa37c0bb36edb00b1bcb1d38b7d359a80664b43c85d20",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-mosswalk-art.ts",
       "date": "2026-12-02",
-      "modifications": "Original leather boot pair over the shared directional walking frames."
+      "modifications": "Original walking layer aligned to the shared traveler gait and mirrored profile."
     },
     {
       "id": "jerkin-vest",
@@ -3415,12 +3415,12 @@
     {
       "id": "work-trousers-brick",
       "path": "public/art/tailoring/work-trousers-brick.svg",
-      "sha256": "10e3f32e9332093bb0074a30a8255941c20a122256eac48d19430fe8e4369731",
+      "sha256": "4ea6719143ae9e0c7f91747b02f2586772593dbd05c586f5086b373762ba3439",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-work-trousers-art.ts",
       "date": "2026-12-03",
-      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+      "modifications": "Original walking layer aligned to the shared traveler gait and mirrored profile."
     },
     {
       "id": "work-trousers-oat-icon",
@@ -3435,12 +3435,12 @@
     {
       "id": "work-trousers-oat",
       "path": "public/art/tailoring/work-trousers-oat.svg",
-      "sha256": "d340c223993b662bf5b40caf692ca18e59b760138bf0d95dde56f201fd01631f",
+      "sha256": "b8ec8bfd7ddabd45f329ec5d4d932ac21a5316dcf3ddbe707a50b35ffae36ea6",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-work-trousers-art.ts",
       "date": "2026-12-03",
-      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+      "modifications": "Original walking layer aligned to the shared traveler gait and mirrored profile."
     },
     {
       "id": "work-trousers-slate-icon",
@@ -3455,12 +3455,12 @@
     {
       "id": "work-trousers-slate",
       "path": "public/art/tailoring/work-trousers-slate.svg",
-      "sha256": "5999298096af42218d8cf72970f0de6c9541afa6e683d65436205736a3c5c300",
+      "sha256": "8ac7051006e21c9db95827c6a5499f4734692c8b296819fb0329ac47b20ecf76",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-work-trousers-art.ts",
       "date": "2026-12-03",
-      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+      "modifications": "Original walking layer aligned to the shared traveler gait and mirrored profile."
     },
     {
       "id": "pumpworks-plate-vest",
@@ -3631,6 +3631,206 @@
       "source": "tools/create-copperwork-gloves.py",
       "date": "2026-12-03",
       "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "traveler-aster-picking",
+      "path": "public/art/travelers/aster-picking.svg",
+      "sha256": "7da673c39ef6fbe16c6e2183527a962edd3da6cdc30e4d638dcb46f0778b86e3",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-bea-picking",
+      "path": "public/art/travelers/bea-picking.svg",
+      "sha256": "3cf225a008ae969e3dd279b09c8204086a092bbad5b2cc4f4460c6a4d14cf76b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-carpentry-actions-aster",
+      "path": "public/art/travelers/carpentry-actions-aster.svg",
+      "sha256": "d06281e0e0aa87ee2b5896ec03fc14198399ecd5d15cb2b8f5707aa7f8036250",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-carpentry-actions-bea",
+      "path": "public/art/travelers/carpentry-actions-bea.svg",
+      "sha256": "28ecd8acc148bf9a2783c93c87fd157a3cddffaad6c3f78b2d551f344d6cec17",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-carpentry-actions-casey",
+      "path": "public/art/travelers/carpentry-actions-casey.svg",
+      "sha256": "a7b61e6dca870a6fd1453029b8ce5daa7d727e688c8e47ceeaa1c2507f35805a",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-carpentry-actions-devon",
+      "path": "public/art/travelers/carpentry-actions-devon.svg",
+      "sha256": "67f5824a966215d87fc5847e2a6362d2bf1378589d76b53e741975636f56958c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-casey-picking",
+      "path": "public/art/travelers/casey-picking.svg",
+      "sha256": "3e8f2d17f646c0ee431d3583ec7ed62dd89e33cd138842de63035e8503ab2e0e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-devon-picking",
+      "path": "public/art/travelers/devon-picking.svg",
+      "sha256": "ed78af0b9bd8796393fc0640eda7ebf955168b21e7ff4fad44fd63c17a03b57f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-garden-actions-aster",
+      "path": "public/art/travelers/garden-actions-aster.svg",
+      "sha256": "eb6162e39ac018ea02218189dd160e10175df858905c84a9f2bb37065052c6a8",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-garden-actions-bea",
+      "path": "public/art/travelers/garden-actions-bea.svg",
+      "sha256": "b550192dbdab7cb4f9aa0be509f8de8782b17d048cec192e67f78310b02fc306",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-garden-actions-casey",
+      "path": "public/art/travelers/garden-actions-casey.svg",
+      "sha256": "5e759a879f6979b4412889db6f761bc573c1f62e31082156baac6a06e4d1c2ca",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-garden-actions-devon",
+      "path": "public/art/travelers/garden-actions-devon.svg",
+      "sha256": "2ef3d9f93d4ca886ac807d38adab259a3022c235e8ca808d4da19bd48a4f3645",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-resident-aster",
+      "path": "public/art/travelers/resident-aster.svg",
+      "sha256": "6e6a4738198854c53801dd846cc01b9d670d63a06cde262953417601d6fcc31f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-resident-bea",
+      "path": "public/art/travelers/resident-bea.svg",
+      "sha256": "e61b7b7dfca686f0a2189e7cbb62bf9d8638e6b574e906853b46be76659c6dc3",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-resident-casey",
+      "path": "public/art/travelers/resident-casey.svg",
+      "sha256": "1e6b9fd3590c65b3e371567db708f25e584abdda6cf633bf79f1bc47a4ed07af",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-resident-devon",
+      "path": "public/art/travelers/resident-devon.svg",
+      "sha256": "3ce43598cacb2732fe3cc398550e1e9d35ea172235008851c6a9a62efaa1d0a3",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-saw-equipped-aster",
+      "path": "public/art/travelers/saw-equipped-aster.svg",
+      "sha256": "11e536106020354c2ae320cc4ffbabadbc0cdaaab9849db443cc9ba9d46f2f5c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-saw-equipped-bea",
+      "path": "public/art/travelers/saw-equipped-bea.svg",
+      "sha256": "caa13800cec8fc00d5d5d9acf58bd75761f8ff8e4ac915568c57206930f574e7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-saw-equipped-casey",
+      "path": "public/art/travelers/saw-equipped-casey.svg",
+      "sha256": "0380a78cc043b18e8a065313ae8ecc0e97873b9b5d1848c5d94fd3a53b4b860c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+    },
+    {
+      "id": "traveler-saw-equipped-devon",
+      "path": "public/art/travelers/saw-equipped-devon.svg",
+      "sha256": "acd078156858e56f5f1c9c87eea21f36f55a60d3c7e985c4289bcb9ec351865d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-11",
+      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
     }
   ],
   "comparison": {

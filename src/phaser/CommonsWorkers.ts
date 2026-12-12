@@ -67,8 +67,8 @@ export class CommonsWorkers {
   private last='';
   constructor(scene:Phaser.Scene){
     this.workers=COMMONS_WORKERS.map(spec=>{
-      const person=scene.add.image(0,0,'variety-resident-'+spec.rig,0)
-        .setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(.77).setVisible(false);
+      const person=scene.add.image(0,0,'variety-resident-'+spec.rig,0);
+      person.setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(.77*64/person.frame.width).setVisible(false);
       const cargo=scene.add.graphics().setVisible(false);
       if(spec.parcel==='crate'){
         cargo.lineStyle(2,0x384139).fillStyle(0xb98755).fillRoundedRect(-7,-4,14,11,2).strokeRoundedRect(-7,-4,14,11,2);

@@ -269,6 +269,8 @@ const sky = document.createElement('small');
 sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
+const cameraKey='ih2:close-outdoors:v1';
+try{scene.closeOutdoors=localStorage.getItem(cameraKey)==='1';}catch{/* Storage may be disabled. */}
 scene.workshopPrintEnabled=!townMode;
 scene.pondWatchEnabled=!townMode;
 scene.resting=resting();
@@ -1887,6 +1889,14 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
   openPanel('Town field guide');
   body.innerHTML=fieldGuideContents(session.room==='workshop',townMode,session.room!=='square'&&session.room!=='workshop');
   paintGuideObjective();
+  const viewButton=body.querySelector<HTMLButtonElement>('#guide-view')!;
+  const showView=()=>viewButton.setAttribute('aria-pressed',String(scene.closeOutdoors));
+  showView();
+  viewButton.addEventListener('click',()=>{
+    scene.closeOutdoors=!scene.closeOutdoors;
+    showView();
+    try{localStorage.setItem(cameraKey,scene.closeOutdoors?'1':'0');}catch{/* Session only. */}
+  });
   if(session.room===BRIAR_HOLLOW)body.prepend(paragraph('Tap or drag to dodge. Move with WASD or arrow keys, and swing with Space.'));
   body.querySelector('#guide-places')!.addEventListener('click',showMaterialDepots);
   const guideJournal=body.querySelector<HTMLButtonElement>('#guide-journal')!;

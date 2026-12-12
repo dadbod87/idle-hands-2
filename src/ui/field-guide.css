@@ -19,3 +19,8 @@
 @media(max-height:500px) and (min-width:651px){
  #panel:has(.guide-actions){width:min(660px,calc(100vw - 24px))}
 }
+#guide-view{margin-top:.8rem;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+#guide-view::before{content:'○ ';font-weight:bold}
+#guide-view[aria-pressed=true]{background:#345348;color:#fff8da}
+#guide-view[aria-pressed=true]::before{content:'✓ '}
+#panel-body #view-help{font-size:.9em;line-height:1.4;margin:.35rem 0}

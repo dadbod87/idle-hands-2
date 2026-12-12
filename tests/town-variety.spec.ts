@@ -92,7 +92,7 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
    const errors:string[]=[],requests:string[]=[],external:string[]=[],assetBytes=new Map<string,number>(),bodyReads:Promise<void>[]=[];
    page.on('pageerror',error=>errors.push(error.message));
    page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
-   page.on('response',response=>{const path=new URL(response.url()).pathname;if((path.startsWith('/art/original/')||path.startsWith('/art/variety/'))&&path.endsWith('.svg'))bodyReads.push(response.body().then(body=>{assetBytes.set(path,body.byteLength);}).catch(()=>{}));});
+   page.on('response',response=>{const path=new URL(response.url()).pathname;if((path.startsWith('/art/original/')||path.startsWith('/art/variety/')||path.startsWith('/art/travelers/'))&&path.endsWith('.svg'))bodyReads.push(response.body().then(body=>{assetBytes.set(path,body.byteLength);}).catch(()=>{}));});
    await page.route('**/*',route=>{
     const url=new URL(route.request().url());
     if(url.protocol==='data:'||url.protocol==='blob:'&&url.origin===appOrigin)return route.continue();
@@ -107,6 +107,7 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
    const first=await visual(page);
    expect(first.variety.actorId).toBe('devon');
    expect(first.variety.actorTexture).toBe('variety-resident-devon');
+   expect([1,2]).toContain(first.variety.actorDensity);
    expect(first.variety.actorSize).toEqual({width:64,height:80});
    expect(first.variety.residentFramesReady).toBe(true);
    expect([...new Set(first.variety.treeKinds)]).toEqual(expect.arrayContaining(['oak','birch','fruit']));
@@ -134,7 +135,7 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
    const metrics=await page.evaluate(()=>(window as any).__pilot.metrics());
    expect(metrics.frameSamples).toBeGreaterThan(beforeSample);
    await Promise.allSettled(bodyReads);
-   const gameAssets={requests:requests.length,originalSVGRequests:requests.filter(path=>path.startsWith('/art/original/')).length,varietySVGRequests:requests.filter(path=>path.startsWith('/art/variety/')).length,uniqueGameSVGs:assetBytes.size,decodedGameSVGBytes:[...assetBytes.values()].reduce((sum,value)=>sum+value,0)};
+   const gameAssets={requests:requests.length,originalSVGRequests:requests.filter(path=>path.startsWith('/art/original/')).length,varietySVGRequests:requests.filter(path=>path.startsWith('/art/variety/')).length,travelerSVGRequests:requests.filter(path=>path.startsWith('/art/travelers/')).length,uniqueGameSVGs:assetBytes.size,decodedGameSVGBytes:[...assetBytes.values()].reduce((sum,value)=>sum+value,0)};
    expect(requests.some(path=>path.startsWith('/api/'))).toBe(false);
    expect(requests.some(path=>path.startsWith('/art/evaluation/'))).toBe(false);
    await page.goto('/?variety-study=1');
@@ -195,7 +196,7 @@ for(const shape of [
    const page=await context.newPage();
    const artFailures:string[]=[];
    page.on('requestfailed',request=>{
-    if(new URL(request.url()).pathname.startsWith('/art/variety/'))artFailures.push(request.url());
+    if(/^\/art\/(variety|travelers)\//.test(new URL(request.url()).pathname))artFailures.push(request.url());
    });
    const outdoor=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(entry=>
     /\/art\/variety\/(town-terrain|building-[^/]+|tree-[^/]+)\.svg$/.test(entry.name)
@@ -227,3 +228,37 @@ for(const shape of [
   }finally{await context.close();}
  });
 }
+
+test.describe('Outdoor camera',()=>{
+ test.use({hasTouch:true});
+ test('Closer outdoor view persists, keeps touch aligned and leaves the workshop at normal scale',async({page})=>{
+  await page.setViewportSize({width:360,height:640});
+  await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:20,y:23.5}})));
+  await page.goto('/');await ready(page);
+  const zoom=async()=>(await visual(page)).camera.zoom;
+  const toggle=async(pressed:boolean)=>{
+   await page.locator('#field-guide').click();
+   const control=page.locator('#guide-view');
+   await expect(control).toHaveAttribute('aria-pressed',String(!pressed));
+   await control.tap();
+   await expect(control).toHaveAttribute('aria-pressed',String(pressed));
+   await page.locator('#panel [aria-label="Close panel"]').click();
+  };
+  expect(await zoom()).toBe(1);
+  await toggle(true);
+  await expect.poll(zoom).toBeGreaterThan(1);
+  await page.reload();await ready(page);
+  await expect.poll(zoom).toBeGreaterThan(1);
+  await point(page,19.5,21.5,true);
+  await expect.poll(async()=>(await session(page)).room,{timeout:arrivalTimeout}).toBe('workshop');
+  await expect.poll(zoom).toBe(1);
+  await point(page,9,13.5,true);
+  await expect.poll(async()=>(await session(page)).room,{timeout:arrivalTimeout}).toBe('square');
+  await expect.poll(zoom).toBeGreaterThan(1);
+  await page.setViewportSize({width:844,height:390});
+  await page.addStyleTag({content:'html{font-size:200%!important}'});
+  await toggle(false);
+  await expect.poll(zoom).toBe(1);
+  expect((await session(page)).position).toEqual({x:19.5,y:22.3});
+ });
+});

@@ -1763,6 +1763,106 @@
       "id": "copperwork-gloves-saddle-icon",
       "path": "art/tailoring/copperwork-gloves-saddle-icon.svg",
       "kind": "original-svg"
+    },
+    {
+      "id": "traveler-aster-picking",
+      "path": "art/travelers/aster-picking.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-bea-picking",
+      "path": "art/travelers/bea-picking.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-carpentry-actions-aster",
+      "path": "art/travelers/carpentry-actions-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-carpentry-actions-bea",
+      "path": "art/travelers/carpentry-actions-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-carpentry-actions-casey",
+      "path": "art/travelers/carpentry-actions-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-carpentry-actions-devon",
+      "path": "art/travelers/carpentry-actions-devon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-casey-picking",
+      "path": "art/travelers/casey-picking.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-devon-picking",
+      "path": "art/travelers/devon-picking.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-garden-actions-aster",
+      "path": "art/travelers/garden-actions-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-garden-actions-bea",
+      "path": "art/travelers/garden-actions-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-garden-actions-casey",
+      "path": "art/travelers/garden-actions-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-garden-actions-devon",
+      "path": "art/travelers/garden-actions-devon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-resident-aster",
+      "path": "art/travelers/resident-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-resident-bea",
+      "path": "art/travelers/resident-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-resident-casey",
+      "path": "art/travelers/resident-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-resident-devon",
+      "path": "art/travelers/resident-devon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-saw-equipped-aster",
+      "path": "art/travelers/saw-equipped-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-saw-equipped-bea",
+      "path": "art/travelers/saw-equipped-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-saw-equipped-casey",
+      "path": "art/travelers/saw-equipped-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-saw-equipped-devon",
+      "path": "art/travelers/saw-equipped-devon.svg",
+      "kind": "original-svg"
     }
   ],
   "comparison_only": [

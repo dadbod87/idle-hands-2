@@ -1,3 +1,4 @@
+import {footPair} from './traveler-gait.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {FACINGS,type Facing} from '../src/art/kit.ts';
 import {TROUSERS_COLORS,TROUSERS_DYES,trousersLayerKey,type TrousersDye} from '../src/game/work-trousers.ts';
@@ -15,10 +16,10 @@ function garment(facing:Facing,pose:number,dye:TrousersDye){
  const [cloth,seam,patch]=palettes[dye];
  const side=facing==='east'||facing==='west';
  const hips=side?[30,36]:[27,37];
- const swing=pose?Math.sin(2*Math.PI*(pose-1)/6)*4:0;
+ const feet=footPair(facing,pose);
  const legs=hips.map((hip,i)=>{
-  const step=i===0?swing:-swing;
-  const ankle=hip+step*.45,hem=67-Math.abs(step)*.4;
+  const [ankle,sole]=feet[i];
+  const hem=sole-4;
   return `<path d="M${hip} 54 L${n(ankle)} ${n(hem)}" fill="none" stroke="${ink}" stroke-width="8.8" stroke-linecap="round"/><path d="M${hip} 54 L${n(ankle)} ${n(hem-.4)}" fill="none" stroke="${cloth}" stroke-width="7.1" stroke-linecap="round"/><path d="M${hip-1} 59 L${n(ankle-1)} ${n(hem-1)}" fill="none" stroke="${seam}" stroke-width="1.1" stroke-linecap="round"/>`;
  }).join('');
  const clothShape=legs+`<path d="M${hips[0]-3.9} 53 h${hips[1]-hips[0]+7.8} l-.6 4 h-${hips[1]-hips[0]+6.6}Z" fill="${cloth}" stroke="${ink}" stroke-width="1.1" stroke-linejoin="round"/><path d="M${hips[0]+1} 59 h3.8 v4 h-3.8Z" fill="${patch}" stroke="${ink}" stroke-width=".65" stroke-linejoin="round"/>`;

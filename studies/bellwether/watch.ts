@@ -1,3 +1,4 @@
+import {consistent,vacant,lots,transact,type Estate,type Deal} from './estates.ts';
 import {boardFerry,contribute,newPier,phase,type Project} from './ferry.ts';
 import {settle,chances,type Contribution} from './policy.ts';
 
@@ -15,7 +16,7 @@ type Fitting=keyof typeof fittings;
 export const dyes=['#de7352','#6df2c9','#ed99de','#fed865'] as const;
 export const cues=['Crushing wave','Open shell','Barnacle shell','Rising tide'] as const;
 export type Shore='steps'|'landing'|'pier'|'reef';
-type Resident={braced:boolean;actions:number;owned:Fitting[];fitting:Fitting|null;colors:number[];sail:number;site:Shore;cargo:number;pearls:number;charts:number;haul:{run:number;pearl:boolean}[]};
+type Resident={home?:Estate;braced:boolean;actions:number;owned:Fitting[];fitting:Fitting|null;colors:number[];sail:number;site:Shore;cargo:number;pearls:number;charts:number;haul:{run:number;pearl:boolean}[]};
 type Pair<T>=Record<Name,T>;
 export type Watch={
  version:1;rev:number;project:Project;players:Pair<Resident>;run:number;victories:number;round:number;
@@ -44,14 +45,15 @@ export const ended=(s:Watch)=>s.hull===0||s.boss===0;
 export const other=(who:Name)=>who==='Finn'?'Mara':'Finn';
 export function view(s:Watch,who:Name,now:number){
  const peer=other(who);
- return {rev:s.rev,who,fittings,dyes,peerFitting:s.players[peer].fitting,
+ const mine=s.players[who].home??vacant(),theirs=s.players[peer].home??vacant();
+ return {rev:s.rev,who,lots,mineHome:mine,neighbor:{lot:theirs.lot,trees:theirs.trees,lights:theirs.lights},fittings,dyes,peerFitting:s.players[peer].fitting,
   peerSail:s.players[peer].sail,block:strength(s.players[who]),peerBlock:strength(s.players[peer]),me:s.players[who],peer,site:s.players[peer].site,
   waiting:s.moves[peer]!==null,mine:s.moves[who],run:s.run,round:s.round,tier:tier(s),
   chance:chances[tier(s)],hull:s.hull,boss:s.boss,cue:cue(s),message:s.message,
   bank:s.project.stock[who],funded:s.project.funded,phase:phase(s.project,now),
   remaining:s.project.deadline===null?null:Math.max(0,s.project.deadline-now)};
 }
-export type Action=
+export type Action=Deal
  |{type:'fit';item:Fitting}
  |{type:'dye';id:number;payment:'cargo'|'pearl'|'free'}
  |{type:'walk';to:'pier'|'steps'|'reef'}
@@ -101,6 +103,15 @@ export function apply(s:Watch,who:Name,rev:number,move:Action,now:number,percent
  if(rev!==s.rev&&!(move.type==='play'&&move.round===s.round&&move.run===s.run&&move.actions===s.players[who].actions))return s;
  const next=structuredClone(s),p=next.players[who];
  switch(move.type){
+  case 'settle':
+  case 'room':
+  case 'landscape':{
+   if(p.site!=='steps'&&p.site!=='landing')return s;
+   if(p.site==='landing'&&!p.charts)return s;
+   const result=transact(p.home??vacant(),next.players[other(who)].home??vacant(),move,p.site==='steps'?'quay':'isle',p.cargo);
+   if(!result)return s;
+   p.home=result.home;p.cargo=result.cargo;break;
+  }
   case 'fit':
    if(p.site!=='pier'||typeof move.item!=='string'||!Object.hasOwn(fittings,move.item)||p.fitting===move.item)return s;
    if(!p.owned.includes(move.item)){
@@ -174,8 +185,12 @@ export function validSave(s:Watch):boolean{
   }
   if(JSON.stringify(project)!==JSON.stringify(s.project))return false;
   if(s.players.Mara.actions+s.players.Finn.actions!==s.rev)return false;
+  const a=s.players.Mara.home?.lot;
+  if(a!=null&&a===s.players.Finn.home?.lot)return false;
   return crew.every(name=>{
    const p=s.players[name];
+   if(p.home!==undefined&&(!consistent(p.home)||!p.charts&&(p.home.rooms.includes('isle')||
+      p.home.lot!==null&&lots[p.home.lot].town==='isle')))return false;
    if(!['pier','landing','steps','reef'].includes(p.site)||typeof p.braced!=='boolean'||!nat(p.actions)||
       !nat(p.cargo)||!nat(p.pearls)||!nat(p.charts)||p.charts>1||
       !Array.isArray(p.owned)||p.owned.some(id=>!Object.hasOwn(fittings,id))||

@@ -53,6 +53,15 @@ hr{border:0;border-top:1px solid #93ad9259;margin:12px 0}
 .dye{display:inline-block;width:22px;height:22px;vertical-align:middle;border-radius:4px;border:1px solid #fff;margin-right:6px}
 #message{min-height:2.7em}
 @media(max-width:480px){#portrait{margin-left:auto}#sound{padding:6px}#hint{top:auto;bottom:2px;font-size:11px}}
+.property{border-top:1px solid #ac946d;margin-top:14px;padding:14px 0 3px}
+.property img{width:100%;border-radius:9px;display:block;margin-bottom:10px}
+.property button{margin:3px 0}
+#office{margin-bottom:18px}
+#office .plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
+#office .property p{font-size:15px}
+#office .property h3{font-size:19px}
+#office .property button{font-size:15px}
+#office .property button:disabled{color:#fff3c9}
 </style>
 <main>
 <header><div><small>Idle Hands II · Bellwether</small><h1>Bellwatch</h1></div><div id="portrait"><strong id="name">Connecting…</strong><div id="status" role="status"></div></div></header>
@@ -60,7 +69,7 @@ hr{border:0;border-top:1px solid #93ad9259;margin:12px 0}
 <div id="scene"></div>
 <div id="notice" role="alert"></div>
 <div id="hud"><section id="panel">Open a private seat link from the local launcher.</section><aside id="side"></aside></div>
-<div class="line"><small>Local rehearsal · two seats</small><span id="pack"></span><button id="sound" aria-pressed="false">Sound off</button></div>
+<section id="office" hidden></section><div class="line"><small>Local rehearsal · two seats</small><span id="pack"></span><button id="sound" aria-pressed="false">Sound off</button></div>
 </main>
 <script>
 const icons=/* ART */;
@@ -165,6 +174,23 @@ function coast(s,impact){
  <path d="M-10 234 Q90 218 180 239T370 235T560 233T820 220V280H-10Z" fill="#1e5b6e" stroke="#80c9bb" stroke-width="5"/>
  </svg><canvas id="foam" width="800" height="260"></canvas><div id="hint">${sites[s.me.site]} · ${reef?'Run '+s.run:'Ferry '+s.phase}</div>`;
 }
+function office(s){
+ const island=s.me.site==='landing',town=island?'isle':'quay';
+ const home=s.mineHome;
+ if(island&&!s.me.charts)return '<p>Sketch the coast before looking for a home here.</p>';
+ const current=home.lot===null?'No primary estate':s.lots[home.lot].name;
+ const sign=home.rooms.includes(town)?'Room reserved':button('Reserve inn room · free','room',town);
+ return '<h2>Land office</h2><p>One primary estate across both shores. First deed costs 6 cargo. Moves are free. Each discovered shore offers a private room that takes no plot.</p>'+
+ '<p><strong>'+current+'</strong> · '+home.rooms.length+'/2 rooms</p>'+sign+'<div class="plots">'+
+ s.lots.map((lot,i)=>{
+  if(lot.town!==town)return '';
+  const mine=home.lot===i,taken=s.neighbor.lot===i;
+  const decor=taken?s.neighbor:home;
+  const action=mine?['trees','lights'].map(t=>button((t==='trees'?'Orchard':'Lighting')+(home[t]?' installed':' · 3 cargo'),'landscape',t,home[t]||s.me.cargo<3)).join(' '):
+   taken?'<strong>'+s.peer+' lives here</strong>':button(home.lot===null?'Review deed · 6 cargo':'Review move','tour',i,home.lot===null&&s.me.cargo<6);
+  return '<div class="property"><img alt="'+lot.name+'" src="/estates/'+i+Number(decor.trees)+Number(decor.lights)+'.svg"><h3>'+lot.name+(mine?' · Home':'')+'</h3><p>'+lot.note+'</p>'+action+'<div id="deal'+i+'"></div></div>';
+ }).join('')+'</div>'+(!island?'<p>Two more properties await across the water. Take the ferry when the pier opens.</p>':'');
+}
 function remaining(){
  const ms=Math.max(0,state.remaining-(Date.now()-received));
  return ms?Math.floor(ms/3600000)+'h '+Math.floor(ms%3600000/60000)+'m '+Math.ceil(ms%60000/1000)+'s':'Checking the tide…';
@@ -234,6 +260,8 @@ function render(s){
   body='<small>Two-resident rehearsal</small><h2>Take the watch</h2><p>Open both seat links in separate tabs on this computer. Meet at Bell reef to challenge the bell crab. Your choices resolve together.</p>'+button('Walk to Bell reef','walk','reef',false,'gold');
   side+='<h2>Ferry · '+s.phase+'</h2><p>Help rebuild the pier. The reef stays open during construction.</p>'+(s.phase==='open'?button('Board for Saltglass Isle','board'):button('Go to the pier','walk','pier'));
  }
+ $('office').hidden=site!=='steps'&&site!=='landing';
+ $('office').innerHTML=$('office').hidden?'':office(s);
  if(s.phase==='building'&&site!=='reef')side='<p id="countdown">'+remaining()+' until opening</p>'+side;
  if(site==='reef')side+='<hr>Block strength · You '+s.block+' / '+s.peer+' '+s.peerBlock+'<hr>Yours · '+(s.fittings[s.me.fitting]?.title??'Standard')+'<br>'+s.peer+' · '+(s.fittings[s.peerFitting]?.title??'Standard')+'<p>Trade your cargo for fittings at Pier works.</p>';
  $('panel').innerHTML=body;$('side').innerHTML=side;
@@ -244,6 +272,15 @@ document.onclick=async e=>{
  const b=e.target.closest('button[data-action]');
  if(!b||b.disabled||sending||!state||!connected)return;
  const {action:type,arg}=b.dataset;
+ if(type==='tour'){
+  const old=state.mineHome.lot;
+  document.querySelectorAll('[id^=deal]').forEach(node=>node.replaceChildren());
+  const quote=$('deal'+arg);
+  quote.innerHTML='<p>'+(old===null?'Spend 6 cargo to claim ': 'Release '+state.lots[old].name+' and transfer your improvements to ')+state.lots[arg].name+'?</p>'+button('Confirm deed','settle',arg,false,'gold')+button('Keep current home','keep',arg);
+  quote.querySelector('button').focus();
+  return;
+ }
+ if(type==='keep'){$('deal'+arg).replaceChildren();return}
  if(type==='offer'){
   const i=arg==='timber'?0:1;
   const count=Math.min(state.bank[arg],state.needs[i]-state.funded[i]);
@@ -251,7 +288,8 @@ document.onclick=async e=>{
   return;
  }
  if(type==='cancel'){$('quote').replaceChildren();return}
- const action=type==='fit'?{type,item:arg}:type==='dye'?{type,id:Number(arg.split(':')[0]),payment:arg.split(':')[1]}:type==='walk'?{type,to:arg}:type==='play'?{type,move:arg,round:state.round,run:state.run,actions:state.me.actions}:type==='fund'?{type,material:arg.split(':')[0],count:Number(arg.split(':')[1])}:{type};
+ const action=type==='settle'?{type,lot:Number(arg),release:state.mineHome.lot}:
+  type==='room'?{type,town:arg}:type==='landscape'?{type,feature:arg}:type==='fit'?{type,item:arg}:type==='dye'?{type,id:Number(arg.split(':')[0]),payment:arg.split(':')[1]}:type==='walk'?{type,to:arg}:type==='play'?{type,move:arg,round:state.round,run:state.run,actions:state.me.actions}:type==='fund'?{type,material:arg.split(':')[0],count:Number(arg.split(':')[1])}:{type};
  tone(390,275,.07,.045);sending=true;$('notice').textContent='';
  try{
   const r=await fetch('/act',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({rev:state.rev,action})});

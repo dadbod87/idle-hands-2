@@ -23,3 +23,9 @@ Each contributing resident gets three cargo and their own chance of a pearl, 10%
 At Pier works the crew needs six timber and four brass combined. Check each quote and confirm. Every resident has enough for their share. Six hours after the final contribution, board at Tide steps to sketch Saltglass Isle and return. The clock uses your machine's wall time. The deadline is saved even while the launcher is closed. Revisit the reef during construction.
 
 The illustrated scene is original SVG. The local server resolves choices, keeps pending actions and unclaimed finds private to each seat, and persists before acknowledging changes. This is a test of the cooperative rules. It does not use real game accounts or production storage.
+
+## Choose a home
+
+Visit Land office at Tide steps. A deed costs six cargo once. Confirm the illustrated property before paying. Orchard trees and lighting cost three cargo each. The other seat sees your claimed lot and improvements. A move names the home you release, costs nothing and carries both upgrades with you. There is one primary home per seat across both shores. Each seat can also reserve one room per discovered shore for free. Rooms record a private lodging right only. They have no interior or extra production.
+
+Finish the pier project, take the ferry and sketch Saltglass Isle to see two more homes. Returning home never removes the chart. These property previews test limited plot claims and transfers, not walkable interiors or the main game's housing economy.

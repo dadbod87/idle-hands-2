@@ -1,8 +1,10 @@
 import {chromium} from 'playwright';
 import {pathToFileURL} from 'node:url';
 import './cargo-export.mjs';
-import {host} from './harbor.mjs';
-import {mkdtempSync,readFileSync} from 'node:fs';
+const {host}=process.argv.includes('--kit')?
+ await import(pathToFileURL(resolve('.local/kit-qa/Idle-Hands-2-Kit/Bellwatch/harbor.mjs')).href):
+ await import('./harbor.mjs');
+import {mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -88,7 +90,51 @@ try{
  assert.equal(read().players.Finn.cargo,0);
  assert.equal(await a.evaluate(()=>state.peerFitting),'wind');
  await snap(b,'bellfittings');
+ await perform(b,'walk','reef');
+ for(let run=0;run<3;run++){
+  while(read().hull&&read().boss){
+   const signal=await a.evaluate(()=>state.cue);
+   const moves=signal===1?['strike','strike']:signal===2?['tune','strike']:
+    read().players.Mara.braced?['strike','guard']:['guard','strike'];
+   const before=read().round;
+   await Promise.all([click(a,'play',moves[0]),click(b,'play',moves[1])]);
+   await a.waitForFunction(n=>state.round>n,before);await sync();
+  }
+  assert.equal(read().boss,0);
+  await perform(a,'collect');
+  if(run<2)await perform(b,'again');
+ }
+ await perform(a,'walk','steps');
+ await perform(a,'room','quay');
+ await click(a,'tour','0');
+ await perform(a,'settle','0');
+ await perform(a,'landscape','trees');
+ await perform(a,'landscape','lights');
+ await perform(b,'walk','steps');
+ assert.match(await b.locator('#office').innerText(),/Mara lives here/);
+ await a.locator('.property img').evaluateAll(items=>Promise.all(items.map(item=>item.decode())));
+ await snap(a,'land-office');
+ // Separate synthetic after-deadline fixture, not the real clock rehearsal.
+ await a.goto('about:blank');await b.goto('about:blank');await app.close();
+ const open=read(),after=mkdtempSync(resolve('.local/isle-'));
+ for(const r of open.project.receipts)r.at-=7*3600000;
+ open.project.deadline-=7*3600000;
+ writeFileSync(after+'/watch.json',JSON.stringify(open));
+ app=await host(after,0);await login();
+ const advance=async(p,type,arg)=>{
+  const rev=await p.evaluate(()=>state.rev);
+  await click(p,type,arg);
+  for(const page of [a,b])await page.waitForFunction(n=>state.rev>n&&!sending,rev);
+ };
+ await advance(a,'board');await advance(a,'survey');await advance(a,'room','isle');
+ await click(a,'tour','4');await advance(a,'settle','4');
+ await a.locator('.property img').evaluateAll(items=>Promise.all(items.map(item=>item.decode())));
+ await snap(a,'island-estates');
+ assert.deepEqual(await a.evaluate(()=>state.mineHome),{lot:4,rooms:['quay','isle'],trees:true,lights:true});
+ assert.equal(await b.evaluate(()=>state.me.charts),0);
+ await advance(a,'board');
+ assert(await a.locator('[data-action=tour][data-arg="0"]').count());
  for(const p of [a,b])assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);
- console.log('PASS · private seats, funding, coordinated fight, two claims, rematch, server restart, preserved deadline');
+ console.log('PASS · private seats, funding, coordinated fight, two claims, rematch, server restart, preserved deadline, five estates and simulated island transfer');
 }finally{await browser?.close();await app.close()}

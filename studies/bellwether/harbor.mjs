@@ -7,6 +7,7 @@ import {homedir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {once} from 'node:events';
 import {launch,apply,view,crew,validSave} from './watch.ts';
+import {elevation} from './estate-art.mjs';
 import {cargo,svg} from './cargo-art.mjs';
 import {needs} from './ferry.ts';
 
@@ -28,12 +29,14 @@ export async function host(dir,port=4294){
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
-  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'");
   function send(status,data='',type='text/plain'){
    res.writeHead(status,{'Content-Type':type+'; charset=utf-8'});res.end(data);
   }
   if('http://'+req.headers.host!==base||req.headers.origin&&req.headers.origin!==base)return send(403);
   if(req.method==='GET'&&req.url==='/')return send(200,html,'text/html');
+  const house=/^\/estates\/([0-4])([01])([01])\.svg$/.exec(req.url);
+  if(req.method==='GET'&&house)return send(200,elevation(Number(house[1]),house[2]==='1',house[3]==='1'),'image/svg+xml');
   if(req.url==='/favicon.ico')return send(204);
   const name=crew.find(n=>'Bearer '+keys[n]===req.headers.authorization);
   if(!name)return send(403);

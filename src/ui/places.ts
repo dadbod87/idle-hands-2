@@ -16,6 +16,7 @@ export function renderPlaces(body: HTMLElement, options: {
  lowerProgress?:LowerProgress;
  focusDestination?:string;
  favoriteOwner?:string;
+ coastalTrip?:HTMLElement;
 }):PlacesRefresh {
  if(isLowerRoom(options.room)){
   const chart=lowerPumpworksMap(options.room,options.position,options.stops,options.lowerProgress??null,options.walk);
@@ -66,6 +67,9 @@ export function renderPlaces(body: HTMLElement, options: {
   appendStops(primary, view.primary);
   browse.append(heading, primary);
  }
+ const trip=options.coastalTrip;
+ const berth=document.createElement('div');
+ if(trip){berth.append(trip);browse.append(berth)}
  const map = options.room==='square'?townMap(options.position,options.stops,options.walk,options.peers,options.wave):undefined;
  if (map) browse.append(map.element);
  for (const group of view.groups) {
@@ -130,12 +134,16 @@ export function renderPlaces(body: HTMLElement, options: {
   results.hidden = !query;
   results.replaceChildren();
   if (!query) {
+   if(trip)berth.append(trip);
    status.textContent = '';
    return;
   }
   const terms = query.split(/\s+/);
   const matches = searchable.filter(({name}) => terms.every(term => name.includes(term)));
-  status.textContent = matches.length === 0 ? 'No matching places here.' : matches.length === 1 ? '1 place found' : matches.length + ' places found';
+  const coast=trip&&terms.every(term=>'bellwether quay coast tide survey chart'.includes(term));
+  const count=matches.length+Number(!!coast);
+  status.textContent = count === 0 ? 'No matching places here.' : count === 1 ? '1 place found' : count + ' places found';
+  if(coast)results.append(trip);
   appendStops(results, matches.map(({stop}) => stop));
  });
  body.insertBefore(label, browse);

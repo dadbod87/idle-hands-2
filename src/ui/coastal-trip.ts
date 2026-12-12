@@ -33,8 +33,9 @@ function trip(trigger:HTMLButtonElement,rig:string,hat:Headwear|null){
  };
  panel.showModal();
 }
-export function coastalRoad(host:HTMLElement,rig:string,hat:Headwear|null){
+export function coastalRoad(rig:string,hat:Headwear|null){
  if(!included())return;
+ const host=document.createElement('section');
  const button=document.createElement('button');
  button.type='button';
  button.className='destination';
@@ -45,6 +46,7 @@ export function coastalRoad(host:HTMLElement,rig:string,hat:Headwear|null){
  note.className='places-intro';
  note.textContent='Optional solo trip. Bring a chart back to your Journal. Supplies, estates and rewards stay at the coast.';
  host.append(button,note);
+ return host;
 }
 export function coastalJournal(host:HTMLElement){
  if(!included())return;

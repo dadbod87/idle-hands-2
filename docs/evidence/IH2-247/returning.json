@@ -1,0 +1,32 @@
+[
+  {
+    "label": "upgrade",
+    "scripts": [
+      "/assets/index-YBX-qb-d.js",
+      "/assets/engine-C831z-fk.js"
+    ],
+    "planter": "planter",
+    "revision": 7,
+    "duration": 28800000
+  },
+  {
+    "label": "rollback",
+    "scripts": [
+      "/assets/index-DelkLHKn.js",
+      "/assets/engine-C831z-fk.js"
+    ],
+    "planter": "planter",
+    "revision": 7,
+    "duration": 28800000
+  },
+  {
+    "label": "resume",
+    "scripts": [
+      "/assets/index-YBX-qb-d.js",
+      "/assets/engine-C831z-fk.js"
+    ],
+    "planter": "planter",
+    "revision": 7,
+    "duration": 28800000
+  }
+]

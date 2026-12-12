@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "authority": "docs/idle-hands-2/README.md",
   "tasks": [
     {
@@ -29,7 +29,7 @@
       "id": "IH2-244",
       "title": "Make the traveler and market respond to movement",
       "status": "in_progress",
-      "owner_branch": "feat/local-playtest-247",
+      "owner_branch": "feat/gear-readability-245",
       "depends_on": [
         "IH2-243"
       ],
@@ -43,9 +43,10 @@
       ],
       "evidence": [
         "docs/evidence/IH2-243/REVIEW.md",
-        "docs/evidence/IH2-244/VISUAL_REVIEW.md"
+        "docs/evidence/IH2-244/VISUAL_REVIEW.md",
+        "docs/evidence/IH2-247/REHEARSAL.md"
       ],
-      "progress_note": "Local walking, work poses, shared gait and optional camera implemented. Cross-check equipment and visual review at the final candidate before acceptance."
+      "progress_note": "Local traveler, greeting scale, contact, camera and town art checked in motion. See the combined rehearsal for comparison captures and remaining player review."
     },
     {
       "id": "IH2-245",
@@ -64,9 +65,10 @@
       ],
       "evidence": [
         "docs/evidence/IH2-243/REVIEW.md",
-        "docs/evidence/IH2-245/INSPECTION.md"
+        "docs/evidence/IH2-245/INSPECTION.md",
+        "docs/evidence/IH2-247/REHEARSAL.md"
       ],
-      "progress_note": "Local header portrait and return to original or re-equipped slot passed targeted keyboard, touch and deferred refusal checks. Full candidate review remains."
+      "progress_note": "A confirmed outfit stays visible through swaps. Preview and inspection explain trained tradeoffs in words and return to the original item. Verify with a new player."
     },
     {
       "id": "IH2-246",
@@ -85,9 +87,10 @@
       ],
       "evidence": [
         "docs/evidence/IH2-243/REVIEW.md",
-        "docs/evidence/IH2-246/EXCHANGE.md"
+        "docs/evidence/IH2-246/EXCHANGE.md",
+        "docs/evidence/IH2-247/REHEARSAL.md"
       ],
-      "progress_note": "Local hopper defense, contact, guard, miss and counter cues have focused coverage. Replay and full review remain."
+      "progress_note": "Compared the shell, guard, counter and follow-up on desktop and phone layouts. Both builds retained identical health outcomes. Check opening recognition with an uncoached player."
     },
     {
       "id": "IH2-247",
@@ -106,9 +109,10 @@
       ],
       "evidence": [
         "README.md",
-        "tools/solo-package.config.ts"
+        "tools/solo-package.config.ts",
+        "docs/evidence/IH2-247/REHEARSAL.md"
       ],
-      "progress_note": "A local prebuilt solo archive includes launchers, checksums and a Chrome rehearsal. Shared play, device testing and release gates remain separate."
+      "progress_note": "The local ZIP, interrupted job continuity across builds, desktop and touch journeys, and database restart have evidence. Physical devices, hosted candidate gates and main acceptance remain open."
     },
     {
       "id": "IH2-000",

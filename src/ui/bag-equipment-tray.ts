@@ -40,8 +40,8 @@ function readCue(term:HTMLElement|null):Fact['cue']{
 
 function weaponFacts(card:HTMLElement):Fact[]{
  return Array.from(card.querySelectorAll('.weapon-facts > div'),row=>({
-  label:row.querySelector('dt')?.textContent??'',
-  cue:readCue(row.querySelector('dt')),
+  label:row.querySelector('dt')?.firstChild?.textContent??'',
+  cue:readCue(row.querySelector('[data-change]')),
   value:row.querySelector('dd strong')?.textContent??'',
  })).filter(({label,value})=>label&&value);
 }

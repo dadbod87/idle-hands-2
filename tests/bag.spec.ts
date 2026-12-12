@@ -983,7 +983,7 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await expect(bow).toHaveAttribute('aria-expanded','true');
     await expect(tooltip).toBeHidden();
     await expect(gear.locator('[data-quality=common]')).toContainText('Survey locker');
-    await expect(gear.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
+    await expect(gear.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage Lower','Reach Farther','Attack recovery Slower']);
     await expect(gear.locator('.weapon-compare')).toHaveText('Sounding rod → Field bow');
     await expect(gear.locator('.weapon-facts dd')).toHaveText(['1','4 → 3','1.8 tiles → 3.6 tiles','0.46 s → 0.82 s']);
     await expect(gear.locator('.pump-weapon-skill')).toContainText('4 more marks to rank 1');
@@ -996,9 +996,9 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await expect(tooltip).toContainText('Equipped: Sounding rod');
     await expect(tooltip.locator('[data-quality=common]')).toContainText('Common');
     await expect(tooltip.locator('[data-quality=common]')).toContainText('Survey locker');
-    await expect(tooltip.locator('dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
+    await expect(tooltip.locator('dt')).toHaveText(['Damage','Counter damage Lower','Reach Farther','Attack recovery Slower']);
     await expect(tooltip.locator('dd').nth(2)).toContainText('→');
-    await expect(tooltip.locator('dt').nth(3)).toHaveAccessibleName('Attack recovery · Slower');
+    await expect(tooltip.locator('[data-tone=cost]')).toHaveText(['Lower','Slower']);
     await expect(bow).toHaveAttribute('aria-describedby',/bag-item-preview/);
     await expect(page.locator('[data-bag-gear-slot=weapon]')).toHaveAttribute('data-bag-preview-target','');
     await expect(bow).toHaveAttribute('aria-expanded','false');
@@ -1023,11 +1023,9 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
    const back=page.getByRole('button',{name:'Back to Field bow',exact:true});
    if(!shape.touch)await page.keyboard.press('Enter');
    await expect(back).toBeInViewport();
-   const terms=gear.locator('.weapon-facts dt');
-   await expect(terms.nth(1)).toHaveAccessibleName('Counter damage · Lower');
-   await expect(terms.nth(2)).toHaveAccessibleName('Reach · Farther');
-   await expect(terms.nth(3)).toHaveAccessibleName('Attack recovery · Slower');
-   expect(await terms.nth(3).evaluate(el=>getComputedStyle(el,'::after').content)).toContain('Slower');
+   await expect(gear.locator('.weapon-facts [data-tone=gain]')).toHaveText('Farther');
+   await expect(gear.locator('.weapon-facts [data-tone=cost]')).toHaveText(['Lower','Slower']);
+   await expect(gear.locator('.weapon-facts [data-change=Slower]')).toBeVisible();
    const held=back.locator('[data-outfit-layer=weapon]');
    await expect(held).toHaveAttribute('href',/sounding-rod/);
    if(shape.touch)await back.tap();

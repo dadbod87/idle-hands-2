@@ -41,7 +41,9 @@ export function fieldComparison(id:FieldWeapon,marks:number,training:TrainingAll
 }
 
 export function labelChange(term:HTMLElement,cue:ComparisonCue){
- term.dataset.change=cue.text;
- term.dataset.tone=cue.tone;
- term.setAttribute('aria-label',term.textContent+' · '+cue.text);
+ const tag=document.createElement('span');
+ tag.dataset.change=cue.text;
+ tag.dataset.tone=cue.tone;
+ tag.textContent=cue.text;
+ term.append(' ',tag);
 }

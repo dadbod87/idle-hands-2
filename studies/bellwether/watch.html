@@ -71,6 +71,12 @@ hr{border:0;border-top:1px solid #93ad9259;margin:12px 0}
 #farm button{margin:5px 5px 0 0}
 .sale{color:#ffe09f;background:#193737;padding:10px;border-left:3px solid #efb656}
 @media(max-width:700px){.tradegrid{grid-template-columns:1fr;gap:8px}}
+#ward{margin:18px 0}
+#ward svg{display:block;width:100%;border-radius:9px;margin-top:14px}
+#ward article{min-width:0}
+#ward progress,#ward button{width:100%}
+@keyframes waterwheel{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){.turning{animation:waterwheel 15s linear infinite}}
 </style>
 <main>
 <header><div><small>Idle Hands II · Bellwether</small><h1>Bellwatch</h1></div><div id="portrait"><strong id="name">Connecting…</strong><div id="status" role="status"></div></div></header>
@@ -78,7 +84,7 @@ hr{border:0;border-top:1px solid #93ad9259;margin:12px 0}
 <div id="scene"></div>
 <div id="notice" role="alert"></div>
 <div id="hud"><section id="panel">Open a private seat link from the local launcher.</section><aside id="side"></aside></div>
-<section id="farm" hidden></section><section id="office" hidden></section><div class="line"><small>Local rehearsal · two seats</small><span id="pack"></span><button id="sound" aria-pressed="false">Sound off</button></div>
+<section id="ward" hidden></section><section id="farm" hidden></section><section id="office" hidden></section><div class="line"><small>Local rehearsal · two seats</small><span id="pack"></span><button id="sound" aria-pressed="false">Sound off</button></div>
 </main>
 <script>
 const icons=/* ART */;
@@ -238,6 +244,58 @@ function remaining(){
  const ms=Math.max(0,state.remaining-(Date.now()-received));
  return ms?Math.floor(ms/3600000)+'h '+Math.floor(ms%3600000/60000)+'m '+Math.ceil(ms%60000/1000)+'s':'Checking the tide…';
 }
+function riverside(id,b){
+ const mill=id===0,open=b.stage===3,roof=b.stage>=2,base=b.stage>=1;
+ const sky=mill?'#e7b27f':'#8ac3c3',trim=mill?'#963e2c':'#22585b';
+ const cross=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-12-24H12V1H-12Z" fill="${open?'#ffdc79':'#475257'}"/><path d="M0-24V1M-12-11H12" stroke="#744636"/></g>`;
+ const dome=`<g stroke="#224948" stroke-width="4">
+ <path d="M72 125V96Q75 34 159 23Q243 34 246 96V125Z" fill="${open?'#8adaca':'#4f7775'}" fill-opacity="${open?'.94':'.27'}" stroke-dasharray="${roof?'none':'74 21'}"/>
+ ${open?'<path d="M84 78Q97 38 148 36L89 103H78ZM170 38L185 43L118 117H104ZM214 57L223 67L170 121H158Z" fill="#e5ffe8" opacity=".52" stroke="none"/>':''}
+ <path d="M110 125V85Q110 49 159 23Q207 49 207 85V125M159 23V92M73 89H245M159 24V10" fill="none" stroke-dasharray="${base?'none':'51 35'}"/>
+ <circle cx="159" cy="11" r="5" fill="#f4c758"/>
+ <path d="M144 125V92Q159 72 174 92V125Z" fill="#81533c"/>
+ ${!roof?'<path d="M107 89L89 98L104 113ZM183 58L199 83L170 84Z" fill="#b0f2df" stroke-width="2"/><path d="M233 113q-13-40-32-19q-6 13 8 16" stroke="#a7b953" fill="none"/>':''}
+ </g>`;
+ const wreck='<g transform="translate(238 137) rotate(19)"><path d="M-30 12A33 33 0 1 1 31 10M-24-23L18 20M-25 13L20-21M0 0V-32" fill="none" stroke="#573c2e" stroke-width="8"/><circle r="7" fill="#aa7741"/></g>';
+ const wheel=`<g transform="translate(236 131)"><g class="${open?'turning':''}"><circle r="39" fill="none" stroke="#6d4027" stroke-width="9"/>${many(10,i=>`<g transform="rotate(${36*i})"><path d="M0 0V-42" stroke="#89482b" stroke-width="5"/><path d="M-7-44H7V-35H-7Z" fill="#d58e4f"/></g>`)}<circle r="9" fill="#d6a165"/></g></g>`;
+ return `<svg role="img" aria-label="${b.name}, ${b.step}" viewBox="0 0 360 192" stroke="#3f4039" stroke-width="2.4" stroke-linejoin="round">
+ <rect width="360" height="192" fill="${sky}" stroke="none"/><circle cx="${mill?270:78}" cy="40" r="26" fill="#ffecb8" stroke="none"/>
+ <path d="M0 90L68 34L121 84L174 67L209 79L300 23L360 76V150H0Z" fill="#6c8881" stroke="none"/>
+ ${many(19,i=>`<path transform="translate(${i*21-10} ${88+(i*13)%31})" d="M-21 36L-8 8H-15L0-42L18 8H9L24 36Z" fill="${i%2?'#316458':'#27504c'}" stroke="none"/>`)}
+ <path d="M0 128Q85 108 227 125T360 124V192H0Z" fill="#93a052" stroke="none"/>
+ <path d="M0 173Q130 142 238 152T360 143V192H0Z" fill="#377782" stroke="none"/>
+ ${many(23,i=>`<path d="M${i*47%360} ${161+i*11%32}h${9+i%3*6}" stroke="#82c4b0"/>`)}
+ <path d="M69 124H248V145H69Z" fill="#766951"/>${many(8,i=>`<path d="M${74+21*i} 127h17v10h-17Z" fill="#c0ab84"/>`)}
+ ${!mill?dome:roof?`<path d="M82 126V70L151 28L235 70V126Z" fill="#e9b572"/>
+ <path d="M65 74L149 18L251 74L237 83L150 38L78 83Z" fill="${trim}"/>
+ ${cross(106,110)+cross(199,110)+cross(151,78)}
+ <path d="M80 78V121M232 78V121M121 66V121M181 66V121M90 83H220" stroke="#874834" stroke-width="4" fill="none"/>
+ <path d="M135 126V89Q151 75 167 89V126Z" fill="#65362b"/><circle cx="159" cy="106" r="3" fill="#ffcb72"/>`:
+ `<path d="M79 125V${base?72:98}L107 82L132 98V125ZM180 125V94L215 72L234 93V125Z" fill="#8f7557"/>
+ <path d="M81 116L142 44L224 101M142 44L161 58" stroke="#65442c" stroke-width="9" fill="none" stroke-dasharray="${base?'none':'55 23'}"/>`}
+ ${mill?(roof?wheel:wreck):''}
+ ${!mill&&open?many(12,i=>`<g transform="translate(${81+i*11+(i>=6?47:0)} ${135-i*11%13})"><path d="M0 0V-17" stroke="#295642"/><circle cy="-20" r="7" fill="${['#f9826b','#f3bb5d','#fff3c1'][i%3]}"/></g>`):''}
+ ${!base?many(11-b.paid*2,i=>`<path transform="translate(${65+17*i} ${134+8*(i%3)}) rotate(${i%2?23:-24})" d="M-16 0L-6-12H14L22 0Z" fill="#807469"/>`):''}
+ ${!open&&(base||b.paid)?'<path d="M49 149V49M113 149V49M43 62H119M43 95H119M49 143L113 63M49 63L113 143" stroke="#aa6c39" fill="none" stroke-width="6"/>':''}
+ ${open?'<path d="M46 149V62" stroke-width="5"/><path d="M47 61H88L74 73L88 86H47Z" fill="#ee7248"/><circle cx="61" cy="73" r="6" fill="#ffe1a4"/>':''}
+ </svg>`;
+}
+function ward(s){
+ const t=s.town,m=s.market;
+ const format=n=>Math.floor(n/60)+'h '+n%60+'m';
+ const status=t.rank===6?'Both workshops open':t.properties.every(p=>p.stage===3||p.until)?'Crews at work':t.minutes?'Next shift in '+format(t.minutes):'Shift available';
+ const cards=t.properties.map((b,i)=>{
+  const finished=b.stage===3,waiting=!!b.until;
+  const supplies=b.needs.map((n,k)=>s.board.crops[k].name+' '+m.stock[k]+'/'+n).join(' · ');
+  const action=finished?button(b.craft+' · +'+b.reward,'produce',i+':'+m.serial,b.needs.some((n,k)=>m.stock[k]<n)):
+   waiting?'<p class="sale">Crew at work · '+format(Math.ceil((b.until-s.serverTime)/60000))+' remaining</p>':
+    button('Work a shift · '+b.cost+' crowns + '+b.quantity+' '+b.ingredient,'repair',i+':'+t.ticket,!!t.minutes||m.coins<b.cost||m.stock[b.crop]<b.quantity);
+  return '<article data-building="'+i+'">'+riverside(i,b)+'<h3>'+b.name+'</h3><p>'+(finished?(i?'The keeper is pressing pears again. Bring fruit and herbs for a batch of syrup.':'The miller is back at work. Bring produce to pack a shipment for the pier.'):b.story)+'</p><b>'+b.step+'</b>'+
+   (finished?'<p>'+supplies+'</p><p>'+b.made+(b.made===1?' batch':' batches')+' made together</p>':
+    '<p>Stage '+(b.stage+1)+' / 3 · '+b.paid+' / '+b.work+' shifts · '+b.wait+'h build</p><progress max="'+b.work+'" value="'+b.paid+'"></progress><p>When open · '+b.craft+' for '+b.reward+'</p>'+(waiting?'':'<p>In stock · '+m.stock[b.crop]+'/'+b.quantity+' '+b.ingredient+'</p>'))+action+'</article>';
+ }).join('');
+ return '<small>Riverbank · '+t.rank+' / 6 stages</small><h2>'+t.title+'</h2><p>One shift per resident every six hours across both sites. Crews work while you’re away. Both buildings stay open once restored.</p><div class="sale" role="status">'+m.coins+' crowns · '+t.personal+' shifts by you · '+status+'</div><div class="tradegrid">'+cards+'</div>';
+}
 function farm(s){
  const m=s.market,b=s.board,o=b.order;
  const deal=(label,job,id,disabled=false)=>button(label,'market',[job,id,m.serial].join(':'),disabled);
@@ -268,7 +326,8 @@ function render(s){
  if(state&&s.rev<state.rev)return;
  const prior=state;
  state=s;received=Date.now();
- if(prior&&s.rev===prior.rev&&s.phase===prior.phase&&JSON.stringify(s.board.beds)===JSON.stringify(prior.board.beds))return;
+ const wardKey=x=>[x.town.minutes,...x.town.properties.map(b=>b.stage+'-'+Math.ceil(Math.max(0,b.until-x.serverTime)/60000))].join('/');
+ if(prior&&wardKey(prior)===wardKey(s)&&s.rev===prior.rev&&s.phase===prior.phase&&JSON.stringify(s.board.beds)===JSON.stringify(prior.board.beds))return;
  const site=s.me.site;
  const ended=!s.hull||!s.boss;
  const focused=document.activeElement?.dataset;
@@ -333,6 +392,9 @@ function render(s){
   body='<small>Two-resident rehearsal</small><h2>Take the watch</h2><p>Open both seat links in separate tabs on this computer. Meet at Bell reef to challenge the bell crab. Your choices resolve together.</p>'+button('Walk to Bell reef','walk','reef',false,'gold');
   side+='<h2>Ferry · '+s.phase+'</h2><p>Help rebuild the pier. The reef stays open during construction.</p>'+(s.phase==='open'?button('Board for Saltglass Isle','board'):button('Go to the pier','walk','pier'));
  }
+ if(site==='steps')body+=button('Riverbank · '+s.town.rank+' / 6 restored','visit','ward')+button('Quay market','visit','farm');
+ $('ward').hidden=site!=='steps';
+ $('ward').innerHTML=site==='steps'?ward(s):'';
  $('farm').hidden=site!=='steps';
  $('farm').innerHTML=site==='steps'?farm(s):'';
  $('office').hidden=site!=='steps'&&site!=='landing';
@@ -347,6 +409,10 @@ document.onclick=async e=>{
  const b=e.target.closest('button[data-action]');
  if(!b||b.disabled||sending||!state||!connected)return;
  const {action:type,arg}=b.dataset;
+ if(type==='visit'&&(arg==='ward'||arg==='farm')){
+  const target=$(arg);
+  target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});return;
+ }
  if(type==='tour'){
   const old=state.mineHome.lot;
   document.querySelectorAll('[id^=deal]').forEach(node=>node.replaceChildren());
@@ -363,7 +429,7 @@ document.onclick=async e=>{
   return;
  }
  if(type==='cancel'){$('quote').replaceChildren();return}
- const action=type==='pledge'?{type,light:Number(arg.split(':')[0]),quantity:Number(arg.split(':')[1])}:type==='market'?{type,job:arg.split(':')[0],id:Number(arg.split(':')[1]),quote:Number(arg.split(':')[2])}:type==='settle'?{type,lot:Number(arg),release:state.mineHome.lot}:
+ const action=type==='repair'?{type,site:Number(arg.split(':')[0]),ticket:Number(arg.split(':')[1])}:type==='produce'?{type,site:Number(arg.split(':')[0]),quote:Number(arg.split(':')[1])}:type==='pledge'?{type,light:Number(arg.split(':')[0]),quantity:Number(arg.split(':')[1])}:type==='market'?{type,job:arg.split(':')[0],id:Number(arg.split(':')[1]),quote:Number(arg.split(':')[2])}:type==='settle'?{type,lot:Number(arg),release:state.mineHome.lot}:
   type==='room'?{type,town:arg}:type==='landscape'?{type,feature:arg}:type==='fit'?{type,item:arg}:type==='dye'?{type,id:Number(arg.split(':')[0]),payment:arg.split(':')[1]}:type==='walk'?{type,to:arg}:type==='play'?{type,move:arg,round:state.round,run:state.run,actions:state.me.actions}:type==='fund'?{type,material:arg.split(':')[0],count:Number(arg.split(':')[1])}:{type};
  tone(390,275,.07,.045);sending=true;$('notice').textContent='';
  try{

@@ -50,3 +50,7 @@ In Bellwatch, go to Tide steps and scroll to Quay market. Each seat starts with 
 ## The waterfront after dark
 
 At Tide steps in Bellwatch, look under Market upgrades for the Night fair. Try funding a lantern from one window while watching the other. Each stage has its own price and crop. The first completed fair keeps the decorations lit through future rounds.
+
+## Riverbank
+
+In Bellwatch at Tide steps, choose Riverbank. Your first market order pays eleven crowns. Plant a berry before filling the order, then harvest to supply a mill shift. One shift costs eight crowns and one berry at the start. The second player can work on the same building right away. Watch the scaffolding appear. Both sites share your personal six-hour shift timer. Each stage starts its construction clock on the last contribution. The finished buildings provide permanent recipes.

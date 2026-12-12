@@ -45,3 +45,9 @@ Finish one order each to earn six additional crowns each. If one player does sev
 ## Night fair
 
 Look beneath Market upgrades at Tide steps. Each gift spends your own crowns and produce. Both residents see the same project and can contribute at different times. Complete six lanterns, eight kites, ten barge contributions and twelve sky contributions. A whole fair costs 680 crowns and 36 crops between you. Completing it keeps the waterfront lit and changes the color and requested fruit for the next round. There is no deadline, combat bonus or penalty for skipping a round.
+
+## Reclaim the riverbank
+
+Visit Tide steps. Choose the Old Tide Mill or Saltglass Conservatory. Each repair button names the full cost of one shift. Both residents can help either project. You get one shift per six real hours across the district. No missed shift ever undoes work. Complete four, six and eight shifts for the three stages of each building. Crews take another 12, 24 and 36 hours after each stage is funded. Work continues with the launcher closed. The server checks the saved time when you return.
+
+Each site costs 320 crowns and 40 produce across 18 shifts. A pair with all supplies needs at least four days and twelve hours to open one building. A single player needs at least six days and eighteen hours. Alternate sites during construction or spend that time rebuilding the ferry, running the reef or stocking the farm. Once the mill opens, turn berries, mint and pears into cargo. The conservatory presses syrup for crowns. Each batch uses the maker’s stock and pays the maker. Both players see production totals.

@@ -350,17 +350,41 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await press(owner,'Journal',true);
   await press(owner,'Preview woodland print',true);
   await expect(print).toBeVisible();
+  await peer.bringToFront();
+  await peer.setViewportSize({width:1440,height:900});
   await peer.locator('canvas').focus();
   await peer.keyboard.down('ArrowUp');
   try{
-   await expect.poll(async()=>(await get(peer))?.field.foe.phase,{timeout:6500,intervals:[25]}).toBe('warning');
+   await peer.waitForFunction(()=>window.__pilot?.briarPractice()?.field.foe.phase==='warning',undefined,{timeout:6500});
   }finally{await peer.keyboard.up('ArrowUp');}
+  // End the sidestep by displacement. A fixed key duration plus remote
+  // input latency could leave the player beyond the actual counter reach.
   await peer.keyboard.down('ArrowRight');
-  try{await peer.waitForTimeout(250);}finally{await peer.keyboard.up('ArrowRight');}
-  await expect.poll(async()=>(await get(peer))?.field.foe.phase,{timeout:3500,intervals:[25]}).toBe('opening');
+  try{
+   await peer.waitForFunction(()=>{
+    const pilot=window.__pilot!,warning=pilot.briarPractice()?.field.foe.warning;
+    return warning&&pilot.snapshot().position.x>=warning.target.x+.95;
+   },undefined,{timeout:1100});
+  }finally{await peer.keyboard.up('ArrowRight');}
+  // If a slow frame carried the player too far, walk back alongside the
+  // rush target using the visible floor, without crossing the charge lane.
+  const adjustment=await peer.evaluate(()=>{
+   const pilot=window.__pilot!,foe=pilot.briarPractice()!.field.foe;
+   const target=foe.warning?.target??foe.position;
+   const pos=pilot.snapshot().position;
+   if(Math.hypot(pos.x-target.x,pos.y-target.y)<1.6)return null;
+   const point=pilot.screenPoint(target.x+1.15,target.y);
+   const canvas=document.querySelector('canvas')!,box=canvas.getBoundingClientRect();
+   const x=box.left+point.x,y=box.top+point.y;
+   if(document.elementFromPoint(x,y)!==canvas)throw Error('Return step is covered');
+   return {x,y};
+  });
+  if(adjustment)await peer.mouse.click(adjustment.x,adjustment.y);
+  await peer.waitForFunction(()=>window.__pilot?.briarPractice()?.field.foe.phase==='opening'&&
+   document.querySelector('#briar-controls button[data-counter]:enabled')!==null,undefined,{timeout:3500});
   expect((await get(peer))?.field.health).toBe(6);
-  expect(await played(peer)).toEqual([]);
   await peer.keyboard.press('Space');
+  expect(await played(peer)).toEqual([]);
   await expect.poll(async()=>(await get(peer))?.field.foe.health).toBe(3);
   await peer.screenshot({path:info.outputPath('desktop-briar-keyboard-counter.png')});
   expect(errors).toEqual([]);

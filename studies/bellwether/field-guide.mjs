@@ -10,7 +10,7 @@ import {kits,kitArt} from './dive-kit.ts';
 const folder=resolve(process.argv[2]??'.local');
 const crew=resolve(process.argv[4]??folder);
 const forest=resolve(process.argv[5]??'.local');
-const src=id=>'data:image/png;base64,'+readFileSync(resolve((id.startsWith('moss-')||id.startsWith('pair-market')||id.startsWith('fair-'))?forest:['bellwatch','bellclear','land-office','island-estates'].includes(id)?crew:folder,id+'.png')).toString('base64');
+const src=id=>'data:image/png;base64,'+readFileSync(resolve((id.startsWith('moss-')||id.startsWith('pair-market')||id.startsWith('fair-')||id.startsWith('ward-'))?forest:['bellwatch','bellclear','land-office','island-estates'].includes(id)?crew:folder,id+'.png')).toString('base64');
 function shot(id,alt,caption=''){
  return `<figure><img src="${src(id)}" alt="${alt}" loading="lazy">${caption?'<figcaption>'+caption+'</figcaption>':''}</figure>`;
 }
@@ -54,7 +54,7 @@ summary{cursor:pointer;font-weight:bold;min-height:36px}
 <header><div><small>Idle Hands II &nbsp; / &nbsp; December 12 playtest</small>
 <h1>From the square to the sound</h1>
 <p>Grow a radish, put a handmade window on the pier, or enlist a second captain to recover a stolen bell.</p></div></header>
-<nav><a href="#square">First morning</a><a href="#quay">Bellwether</a><a href="#friends">Companions</a><a href="#guild">Guilds &amp; diving</a><a href="#forest">Mossbank</a><a href="#market">Farm &amp; market</a><a href="#crew">Two captains</a><a href="#land">Homes</a><a href="#rewards">Loot rules</a></nav>
+<nav><a href="#square">First morning</a><a href="#quay">Bellwether</a><a href="#friends">Companions</a><a href="#guild">Guilds &amp; diving</a><a href="#forest">Mossbank</a><a href="#market">Farm &amp; market</a><a href="#crew">Two captains</a><a href="#river">Riverbank</a><a href="#land">Homes</a><a href="#rewards">Loot rules</a></nav>
 <main><section id="square"><small>Solo · Offline edition</small><h2>Leave something growing</h2>
 <div class="tour">${shot('portable-start1440','The town square, with depots, resident and Places control')}<div>
 <p>Extract the entire offline ZIP. Keep its folder in one place. Open <b>Play.html</b> in a regular Chrome window.</p>
@@ -78,7 +78,7 @@ ${shot('sky1440','Wet cobbles and lit windows on the quay','Night drizzle shown 
 <div class="cards">${shot('guild-orders320','Guild order progress','Keep signing orders for supplies even after the last unlock.')}${shot('guild-design320','Banner designer','At 18 seals, mix eight dyes, eight crests and three cuts.')}${shot('locker320','Diving equipment','You can earn every kit through guild work.')}${shot('dive320','Tide vault','Check the trip back before detouring for a cache.')}</div>
 <h3>Choose your trade-off</h3><div class="collection">${kits.map((k,i)=>`<article>${kitArt(i)}<h3>${k.name}</h3><p>${k.note}</p><b>${k.source}</b></article>`).join('')}</div></section>
 <section id="forest"><small>Woodland expedition · Market editions</small><h2>Follow the fog into Mossbank</h2>
-<aside>Choose Idle-Hands-2-Market.zip for the solo neighborhood, quay and woodland. Extract it separately and keep using the same Play.html for that save. The Market Kit includes a Node version of this solo trip and the separate two-seat Bellwatch rehearsal.</aside>
+<aside>Choose Idle-Hands-2-Market.zip for the solo neighborhood, quay and woodland. Extract it separately and keep using the same Play.html for that save. The Riverbank Kit includes a Node version of this solo trip and the separate two-seat Bellwatch rehearsal.</aside>
 <div class="tour">${shot('moss-map1440','A forest map showing the mill, two marked stops and the nursery','The mill is in the northwest. The nursery is in the southeast. The two gold stars move between trips.')}<div>
 <h3>One ledger opens the road</h3><p>Survey the quay and bind a ledger at Iona’s bench. Choose your design, then open Logbook → Mossbank. Reach both stars and deliver the seeds to the nursery.</p>
 <p>Tap a neighboring stop with a gold border. Its number is the light you’ll spend. Fog moves every step. Undo and Hint are free.</p></div></div>
@@ -92,12 +92,19 @@ ${shot('sky1440','Wet cobbles and lit windows on the quay','Night drizzle shown 
 <h3>Light the Night fair</h3>
 ${shot('fair-view','Lanterns, flower boats, kites and stars at Tide steps','A completed fair in the two-seat browser test. The last gift came from Finn. Earlier gifts were set up with simulated farm visits.')}
 <p>Plant berries for the lanterns, mint for the kite pavilion and pears for the flower barges. Save more berries for the sky display. Split the costs however you like. The whole first fair takes 680 crowns and 36 crops between you. Decorations stay up for the next round, when colors and crops change.</p>
-<aside>Solo and Bellwatch keep separate saves and balances. The offline ZIP is single player. For two seats use Bellwatch in the Market Kit on one computer.</aside></section>
+<aside>Solo and Bellwatch keep separate saves and balances. The offline ZIP is single player. For two seats use Bellwatch in the Riverbank Kit on one computer.</aside></section>
 <section id="crew"><small>Bellwatch · Local kit with Node.js 24</small><h2>Read the wave together</h2>
 <p>In the kit’s Bellwatch folder, run Play.command on Mac or Play.cmd on Windows. Open both private seat links in separate windows on the same computer. Keep the links private. This rehearsal has its own saves.</p>
 <div class="pair">${shot('bellwatch','The crew faces a crushing wave at Bell reef','One guards while the other strikes. Trade places on the next wave. A repeated guard only blocks two.')}${shot('bellclear','A recovered bell and a private hold ready for collection','Use Tune against armor. Strike together when the shell opens. Collect your own finds at the reef, even after a rematch.')}</div>
 <h3>Bring home a crew medal</h3><p>Win with seven hull to spare, finish within three rounds, or each contribute in two different ways. Your best depth determines the medal color for each challenge. You can earn all three on separate runs. The medals appear on the boat and leave personal loot unchanged.</p>
 </section>
+<section id="river"><small>Bellwatch · Shared town restoration</small><h2>Bring the riverbank back to life</h2>
+<p>At Tide steps, choose Riverbank. You can restore either building first. Work at the mill if you want cargo for a home. Restore the conservatory to earn crowns pressing syrup. Both buildings serve the whole town.</p>
+<div class="cards">${shot('ward-0-320','A broken wheel and cracked glass dome','01 · One player has cleared rubble. The other can help immediately.')}${shot('ward-3-320','Four completed shifts and twelve hours of work remaining','02 · Crews start automatically after the last shift. They keep working while you are away.')}${shot('ward-4-320','The millrace has been cleared','03 · The timber frame needs mint and crowns.')}${shot('ward-10-320','New roof and mill wheel behind scaffolding','04 · Bring pears for the mill’s final stage.')}</div>
+<aside>For a first shift, plant a berry at Quay market. Fill the first order with your starter produce. Harvest the new berries after five minutes or one reef victory, then spend one berry and eight crowns on the mill.</aside>
+<h3>Plan a shift</h3><p>Each resident has one shift every six hours across both sites. The whole town shares the repairs. Stockpiling supplies helps, but no one can pay to skip construction. No progress is lost if you miss a day.</p>
+<div class="collection"><article><h3>Clear the site</h3>4 shifts at 8 crowns and 1 crop each. Construction takes 12 hours.</article><article><h3>Rebuild the frame</h3>6 shifts at 16 crowns and 2 crops each. Construction takes 24 hours.</article><article><h3>Finish the workshop</h3>8 shifts at 24 crowns and 3 crops each. Construction takes 36 hours.</article></div>
+<details><summary>See both workshops after all six stages</summary>${shot('ward-36-1280','Completed mill and domed conservatory with the cargo and syrup recipes','Test profiles used simulated prior shifts to reach this point. The mill makes one cargo per ration batch. Each syrup batch pays 38 crowns.')}<p>Each building takes 320 crowns and 40 crops. With enough supplies and perfectly timed visits, one building takes at least 4 days 12 hours together or 6 days 18 hours alone.</p></details></section>
 <section id="land"><small>Bellwatch · Land office</small><h2>One deed across both shores</h2>
 <div class="pair">${shot('land-office','Three homes on the quay and the ferry project','The first deed costs six cargo. A move releases your old lot and brings your trees and lights.')}${shot('island-estates','Two island properties with stone arches, trees and water','Saltglass Retreat and Mistwater Hall after the crossing. This capture used a simulated completed ferry.')}</div>
 <p>Contribute six timber and four brass together. The crossing opens ${BUILD_MS/3600000} hours after the final delivery. Board at Tide steps and sketch the island. A free room on each discovered shore records lodging rights. Rooms add no production or land.</p>

@@ -109,6 +109,12 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
    expect(first.variety.actorTexture).toBe('variety-resident-devon');
    expect([1,2]).toContain(first.variety.actorDensity);
    expect(first.variety.actorSize).toEqual({width:64,height:80});
+   // Check the displayed size after ambient gestures have run. The texture
+   // frame alone cannot detect a worker drawn twice as large as the player.
+   const {player,locals}=first.residentHeights;
+   expect(player).toBeCloseTo(72);
+   expect(locals.length).toBeGreaterThan(0);
+   for(const height of locals)expect(Math.abs(height-player)).toBeLessThan(1);
    expect(first.variety.residentFramesReady).toBe(true);
    expect([...new Set(first.variety.treeKinds)]).toEqual(expect.arrayContaining(['oak','birch','fruit']));
    expect([...new Set(first.variety.buildingKinds)]).toEqual(expect.arrayContaining(['workshop','cafe']));

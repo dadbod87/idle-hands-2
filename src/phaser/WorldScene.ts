@@ -2411,6 +2411,7 @@ export class WorldScene extends Phaser.Scene {
     wornShirts:{own:this.shirtLayer?.visible?this.shirtLayer.frame.name:null,
       peers:[...this.residentViews].flatMap(([id,view])=>view.shirt?.visible?[{id,frame:view.shirt.frame.name}]:[])},
     pikePracticeBand:this.practiceBandWeapon==='pike',
+    residentHeights:{player:this.actor?.displayHeight,locals:this.townfolk.map(({image})=>image.displayHeight)},
     hopperPose:this.hopper?.visible?Number(this.hopper.frame.name):null,
     practiceBandWeapon:this.practiceBandWeapon,
     wornWaterlinePins:{own:this.localPin?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pin?.visible?[id]:[])},
@@ -2491,7 +2492,16 @@ export class WorldScene extends Phaser.Scene {
       const show=Phaser.Math.Distance.Squared(x,y,this.actor.x,this.actor.y)<100**2;
       if(label.visible!==show)label.setVisible(show);
     }
-    for(const [index,person] of this.townfolk.entries()){const p=ambientPose(this.ambientMs,this.ambientEnabled&&visible(person.image.x,person.image.y),index*1.7);person.image.setScale(ART.actorScale,ART.actorScale+p.gesture*.004);const d=Math.hypot(person.image.x-this.actor.x,person.image.y-this.actor.y);person.label.setVisible(d<(person.id==='clerk'?255:100));}
+    for(const [index,person] of this.townfolk.entries()){
+      const {image,label,id}=person;
+      const p=ambientPose(this.ambientMs,this.ambientEnabled&&visible(image.x,image.y),index*1.7);
+      // The standing scale already includes the SVG raster density.
+      // A gesture only changes height, including after returning indoors.
+      const height=(ART.actorScale+p.gesture*.004)/this.travelerDensity;
+      if(image.scaleY!==height)image.scaleY=height;
+      const distance=Math.hypot(image.x-this.actor.x,image.y-this.actor.y);
+      label.setVisible(distance<(id==='clerk'?255:100));
+    }
   }
   private placeHandProp(image:Phaser.GameObjects.Image|undefined,x:number,y:number,depth:number,flipped:boolean){
     if(!image)return;

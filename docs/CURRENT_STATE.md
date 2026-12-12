@@ -1,6 +1,6 @@
-## December 11 · neighborhood consolidation
+## December 11 · consolidated neighborhood accepted
 
-PRs #108 and #109 passed on main in order through b3a35780. The integrated December source, fresh-start fixes, traveler, Gear, combat feedback and local solo launcher are together on review/december-neighborhood. Check [IH2-243](idle-hands-2/handoffs/2026-12-11-neighborhood.md) and the [December plan](idle-hands-2/DECEMBER_PLAYABILITY.md) before resuming. Use GitHub for final acceptance of this candidate. Earlier queue and checkout instructions below are historical.
+[PR #110](https://github.com/dadbod87/idle-hands-2/pull/110) merged at ffd41f50. The candidate and main both passed 789 game/database checks, real restart and 385 distinct browser cases. See the [acceptance record](idle-hands-2/handoffs/2026-12-11-accepted.md) before resuming IH2-244. This record supersedes earlier queue instructions. Solo play is local. Shared invitations still need access, recovery and physical-device review.
 
 # November 23 — Bag equipment accepted
 

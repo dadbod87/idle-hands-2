@@ -6,7 +6,7 @@
     {
       "id": "IH2-243",
       "title": "Verify the December neighborhood and first session",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "IH2-030"
       ],
@@ -19,10 +19,11 @@
         "No saved services, hosting, new region or inferred acceptance."
       ],
       "evidence": [
-        "docs/evidence/IH2-243/REVIEW.md"
+        "docs/evidence/IH2-243/REVIEW.md",
+        "docs/evidence/IH2-243/COVERAGE.md"
       ],
       "owner_branch": "review/december-neighborhood",
-      "progress_note": "Review the recorded baseline and verify both exact hosted runs before closing."
+      "progress_note": "Accepted on main ffd41f50 via #110. See the task evidence and exact combined case ledger."
     },
     {
       "id": "IH2-244",
@@ -40,9 +41,10 @@
         "No change to reach, inventory capacity or satchel ownership."
       ],
       "evidence": [
-        "docs/evidence/IH2-243/REVIEW.md"
+        "docs/evidence/IH2-243/REVIEW.md",
+        "docs/evidence/IH2-244/VISUAL_REVIEW.md"
       ],
-      "progress_note": "First pack, worker and ground responses in review. Check remaining directions and crowded outfits."
+      "progress_note": "Initial art and movement responses are on main. Review silhouette, equipment combinations and the camera before closing."
     },
     {
       "id": "IH2-245",
@@ -3768,7 +3770,7 @@
     {
       "id": "IH2-198",
       "title": "Try a short Riverwalk survey between workshop jobs",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/riverwalk-practice",
       "goal": "Give a browser-practice resident a quiet side activity and an obvious return route without adding an economy.",
       "depends_on": [
@@ -3782,14 +3784,15 @@
         "No shared-town fishing, inventory grant, real-player changes or saved-preview restart."
       ],
       "evidence": [
-        "docs/evidence/IH2-198/PLAN.md"
+        "docs/evidence/IH2-198/PLAN.md",
+        "docs/evidence/IH2-243/COVERAGE.md"
       ],
-      "progress_note": "Independent browser-practice candidate on feat/riverwalk-practice. Hosted acceptance pending."
+      "progress_note": "Accepted on main ffd41f50 via #110. See the task evidence and exact combined case ledger."
     },
     {
       "id": "IH2-199",
       "title": "Read recent field notes in the Journal",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/recent-field-notes",
       "goal": "Let short-screen players recover the full notice and timestamp without covering more of the game.",
       "depends_on": [
@@ -3803,14 +3806,15 @@
         "No stored transcripts, free-form messaging, saved-preview or database restart."
       ],
       "evidence": [
-        "docs/evidence/IH2-199/PLAN.md"
+        "docs/evidence/IH2-199/PLAN.md",
+        "docs/evidence/IH2-243/COVERAGE.md"
       ],
-      "progress_note": "Independent Journal candidate based on accepted main. Local tests prepared for the later hosted batch."
+      "progress_note": "Accepted on main ffd41f50 via #110. See the task evidence and exact combined case ledger."
     },
     {
       "id": "IH2-208",
       "title": "Show the set Riverwalk float in the world",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/riverwalk-float",
       "goal": "Give the browser practice cast a visible shore-level trace and truthful readiness while keeping the Journal route.",
       "depends_on": [
@@ -3823,9 +3827,10 @@
         "No shared fishing, currency, item rewards, server or saved-service change."
       ],
       "evidence": [
-        "docs/evidence/IH2-208/PLAN.md"
+        "docs/evidence/IH2-208/PLAN.md",
+        "docs/evidence/IH2-243/COVERAGE.md"
       ],
-      "progress_note": "Local presentation follow-up. Batch with Riverwalk practice."
+      "progress_note": "Accepted on main ffd41f50 via #110. See the task evidence and exact combined case ledger."
     },
     {
       "id": "IH2-192",
@@ -3985,7 +3990,7 @@
     {
       "id": "IH2-201",
       "title": "Verify shared Pumpworks combat and the first smithing and tailoring techniques",
-      "status": "queued",
+      "status": "done",
       "owner_branch": "feat/nov25-trade-practice",
       "goal": "Make a movement-based encounter authoritative and give optional makers lasting, visible rewards for finishing distinct work.",
       "depends_on": [
@@ -4002,9 +4007,10 @@
         "No shared-target or player-versus-player combat, gear trading, paid resources, public deployment or saved-preview restart."
       ],
       "evidence": [
-        "docs/idle-hands-2/handoffs/2026-11-25-shared-combat-and-trades.md"
+        "docs/idle-hands-2/handoffs/2026-11-25-shared-combat-and-trades.md",
+        "docs/evidence/IH2-243/COVERAGE.md"
       ],
-      "progress_note": "Playable local review work on feat/nov25-trade-practice. The earlier acceptance queue stays active, and the combined candidate needs the exact hosted gates."
+      "progress_note": "Accepted on main ffd41f50 via #110. See the task evidence and exact combined case ledger."
     },
     {
       "id": "IH2-202",
@@ -4685,19 +4691,26 @@
     {
       "id": "IH2-242",
       "title": "Sew and wear independent Work trousers",
-      "status": "blocked",
-      "blocked_reason": "Implemented with local proof. Reconcile with combined source acceptance after #108 and #109. Do not rebuild.",
+      "status": "done",
       "owner_branch": "feat/tailored-work-trousers",
       "goal": "Give two early crafting choices and an independent leg slot that players can see alongside worn shoes, shirt and armor.",
-      "depends_on": ["IH2-030"],
+      "depends_on": [
+        "IH2-030"
+      ],
       "acceptance": [
         "Use the actual shared sewing table to start, collect, color and wear Work trousers while an ordinary bench job continues.",
         "Prove one material debit, no early collection, durable color and fit, and public appearance only when worn.",
         "Verify action size and visible layering on desktop and narrow phones. Keep all existing equipment and saves compatible."
       ],
-      "exclusions": ["No armor bonus, progression modifier, extra station capacity, game hosting or saved-service restart."],
-      "evidence": ["docs/idle-hands-2/handoffs/2026-12-03-work-trousers.md"]
+      "exclusions": [
+        "No armor bonus, progression modifier, extra station capacity, game hosting or saved-service restart."
+      ],
+      "evidence": [
+        "docs/idle-hands-2/handoffs/2026-12-03-work-trousers.md",
+        "docs/evidence/IH2-243/COVERAGE.md"
+      ],
+      "progress_note": "Accepted on main ffd41f50 via #110. See the task evidence and exact combined case ledger."
     }
   ],
-  "source_status_note": "PRs #108 and #109 accepted in order. IH2-243 tracks the integrated December source. Older queued items can have implementations already present. Audit their evidence before adding or rewriting functionality."
+  "source_status_note": "Through PR #110, main ffd41f50 has the December neighborhood. Start with IH2-244. Older queued cards include implemented features that still need individual acceptance review. Use the named evidence and the December ledger before editing."
 }

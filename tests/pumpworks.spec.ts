@@ -428,7 +428,7 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
   const go=async(id:string)=>{
    await activate(button('Places'));
    await activate(page.locator('[data-destination="'+id+'"]'));
-   await expect.poll(async()=>(await read(page))?.nearby,{timeout:14000}).toBe(id);
+   await expect.poll(async()=>(await read(page))?.nearby,{timeout:14000,intervals:[25,40,60]}).toBe(id);
   };
   // A locator click waits for two stable animation frames. At low frame
   // rates that delay can consume the entire 380 ms practice window.
@@ -556,9 +556,16 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    expect((await read(page))!.state).toEqual(practice);
 
    await go('pumpworks-hopper');
-   await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[20]}).toBe('windup');
-   const approach=(await read(page))!;
-   const {aim,origin}=approach.combat.hopper;
+   // Use the feet and aim from the same frame. A second snapshot and the
+   // default one-second poll interval could consume the entire windup.
+   const windup=await page.waitForFunction(()=>{
+    const pilot=(window as Window&{__pilot?:Pilot}).__pilot!;
+    const hopper=pilot.pumpworksMotion().hopper;
+    if(hopper.phase!=='windup')return false;
+    return {position:pilot.snapshot().position,aim:hopper.aim,origin:hopper.origin};
+   });
+   const approach=await windup.jsonValue();
+   const {aim,origin}=approach;
    const angle=Math.atan2(aim!.y-origin!.y,aim!.x-origin!.x);
    // A lane near the wall can rule out a perpendicular step. Pick an open
    // sidestep that ends outside rod range and can be reached during the tell.

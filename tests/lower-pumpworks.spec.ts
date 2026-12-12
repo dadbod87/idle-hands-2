@@ -196,31 +196,39 @@ for(const device of [
       await move({x:miteOrigin.x-4.4,y:miteOrigin.y+.25});
       await expect.poll(()=>mitePose(page),{timeout:8000,intervals:[25]}).toMatch(/^scuttle-/);
       await screenshot('mite-chase');
-      await expect.poll(async()=>(await view(page))?.enemy?.phase,{timeout:16000,intervals:[40]}).toBe('windup');
-      const warning=(await view(page))!.enemy!;
-      await expect.poll(()=>mitePose(page),{intervals:[25]}).toBe('coiled');
-      await screenshot('mite-warning');
       if(device.touch){
         await page.setViewportSize({width:844,height:390});
         const controls=page.locator('#depths-controls');
         for(const name of ['Strike','Brace'])await expect(controls.getByRole('button',{name,exact:true})).toBeInViewport({ratio:1});
         await screenshot('short-combat');
       }
+      await expect.poll(async()=>(await view(page))?.enemy?.phase,{timeout:16000,intervals:[40]}).toBe('windup');
+      const warning=(await view(page))!.enemy!;
+      await expect.poll(()=>mitePose(page),{intervals:[25]}).toBe('coiled');
+      await screenshot('mite-warning');
       // Watch for the server-confirmed brace before the lunge resolves.
       await expect(button('Brace')).toHaveAttribute('aria-pressed','false');
       expect(await braceActive(page)).toBe(false);
       const started=performance.now();
       let sawBrace=false,sawOpening=false;
-      while(!(await view(page))?.progress.miteCleared&&performance.now()-started<17000){
+      // Sample the server state, button and rendered guard together. A
+      // lunge clears the guard, so consecutive RPCs can straddle the hit.
+      const guarding=()=>button('Brace').evaluate(brace=>{
+        const pilot=(window as Window&{__pilot?:Pilot}).__pilot!;
+        return pilot.sharedDepths()?.braced===true&&pilot.metrics().visual.depthsBraceActive&&
+          brace.getAttribute('aria-pressed')==='true';
+      });
+      while(performance.now()-started<17000){
         const next=await view(page);
+        if(next?.progress.miteCleared)break;
         if(next?.enemy?.phase==='windup'&&!next.braced){
           if(device.touch)await act('Brace');else await page.keyboard.press('Shift');
         }
-        if(!sawBrace&&await button('Brace').getAttribute('aria-pressed')==='true'&&await braceActive(page)===true){
+        if(!sawBrace&&await guarding()){
           sawBrace=true;
           await screenshot('brace');
         }
-        if(next?.enemy?.phase==='opening'&&await button('Strike').isEnabled()){
+        if(sawBrace&&next?.enemy?.phase==='opening'&&await button('Strike').isEnabled()){
           if(!sawOpening&&await mitePose(page)==='open'){
             sawOpening=true;
             await screenshot('mite-opening');

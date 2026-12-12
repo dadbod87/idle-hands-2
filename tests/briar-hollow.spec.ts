@@ -143,15 +143,21 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   expect(cue.phase).toBe('Open · hit');
   expect(cue.label).toBe('Swing');
   expect(cue.counter).toBe('');
-  await owner.screenshot({path:info.outputPath('phone-briar-counter-opening.png')});
-  await owner.touchscreen.tap(cue.x,cue.y);
+  // Let the capture run alongside the input. Keep both taps on the
+  // measured button, with the actual cooldown and no intervening UI scans.
+  await Promise.all([
+   owner.screenshot({path:info.outputPath('phone-briar-counter-opening.png')}),
+   (async()=>{
+    await owner.touchscreen.tap(cue.x,cue.y);
+    await expect.poll(async()=>(await get(owner))?.field.foe.health,{intervals:[30]}).toBe(3);
+    await owner.waitForTimeout(500);
+    await owner.touchscreen.tap(cue.x,cue.y);
+   })(),
+  ]);
+  await expect.poll(async()=>(await get(owner))?.field.foe.phase).toBe('cleared');
   const warningFrames=renderFieldCue('briar-rustle',AUDIO_RATE).length;
   expect((await played(owner)).filter(frames=>frames===warningFrames)).toHaveLength(1);
   expect(await played(peer)).toEqual([]);
-  await expect.poll(async()=>(await get(owner))?.field.foe.health,{intervals:[30]}).toBe(3);
-  await owner.waitForTimeout(500);
-  await press(owner,'Swing',true);
-  await expect.poll(async()=>(await get(owner))?.field.foe.phase).toBe('cleared');
   await expect(owner.locator('#briar-controls')).toContainText('Cleared');
   const swingFrames=renderFieldCue('swing',AUDIO_RATE).length;
   await expect.poll(async()=>(await played(owner)).filter(frames=>frames===swingFrames).length).toBe(2);

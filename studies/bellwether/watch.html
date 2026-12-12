@@ -17,7 +17,7 @@ nav{margin:14px 0;gap:7px}
 nav button{flex:1}nav [aria-current=true],button.gold:disabled,.gold{background:#f2c475;color:#2e3932;border-color:#c7954f;opacity:1}
 #portrait{border-left:2px solid #d29d5d;padding-left:14px}
 #scene{overflow:hidden;border-radius:15px;border:2px solid #ba995b;position:relative;background:#569e9f}
-svg{display:block;width:100%;height:auto}
+#scene svg{display:block;width:100%;height:auto}.item{display:inline-block;vertical-align:middle;margin-right:6px}.item svg{display:block;width:29px;height:29px}.gear button .item{float:left;margin:0 10px 0 0}.gear button .item svg{width:42px;height:42px}
 #hint{position:absolute;left:14px;top:11px;background:#122e35e8;padding:5px 10px;border-radius:6px;font:bold 16px Georgia}
 #hud{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin:14px 0}
 section{border-radius:13px;background:#f6ebcf;color:#273f3b;padding:17px 20px;border-top:4px solid #d59951}
@@ -63,6 +63,8 @@ hr{border:0;border-top:1px solid #93ad9259;margin:12px 0}
 <div class="line"><small>Local rehearsal · two seats</small><span id="pack"></span><button id="sound" aria-pressed="false">Sound off</button></div>
 </main>
 <script>
+const icons=/* ART */;
+const art=id=>'<span class="item" aria-hidden="true">'+icons[id]+'</span>';
 const $=id=>document.getElementById(id);
 const token=location.hash.slice(1)||sessionStorage.getItem('watch-seat');
 if(token){sessionStorage.setItem('watch-seat',token);history.replaceState(null,'','/')}
@@ -179,7 +181,7 @@ function render(s){
  $('places').innerHTML=['steps','pier','reef'].map(to=>button(sites[to],'walk',to,!!s.mine||site==='landing'||site===to,site===to?'gold':'')).join('');
  $('scene').innerHTML=coast(s,!!prior&&prior.run===s.run&&s.boss<prior.boss);
  if(site==='reef'&&prior&&prior.run===s.run&&s.round>prior.round)splash(s,prior);
- $('pack').textContent=s.me.cargo+' cargo · '+s.me.pearls+' pearls'+(s.me.charts?' · Isle chart':'');
+ $('pack').innerHTML=art('cargo')+s.me.cargo+' cargo · '+art('pearl')+s.me.pearls+' pearls'+(s.me.charts?' · '+art('chart')+'Isle chart':'');
  let body='',side=`<strong>${s.peer}</strong> · ${sites[s.site]}<hr>`;
  if(site==='reef'){
   const forecast=[6,1,2,4][s.cue]+s.tier;
@@ -198,19 +200,19 @@ function render(s){
   side+=`<small>${s.waiting?'Partner ready':'Crew watch'}</small><p>Crab · ${s.boss}</p><div class="bar"><i style="width:${100*s.boss/(14+2*s.tier)}%"></i></div><p>Hull · ${s.hull}</p><div class="bar boat"><i style="width:${s.hull*10}%"></i></div>`;
   if(s.me.haul.length){
    const first=s.me.haul[0];
-   body+=`<hr><h3>Private hold · ${s.me.haul.length} waiting</h3><p>Run ${first.run} · 3 cargo${first.pearl?' and a pearl':''}</p>`+button('Collect my haul','collect','',false,'gold');
+   body+=`<hr><h3>Private hold · ${s.me.haul.length} waiting</h3><p>Run ${first.run} · ${art('cargo')}3 cargo${first.pearl?' and '+art('pearl')+'a pearl':''}</p>`+button('Collect my haul','collect','',false,'gold');
   }
   side+=`<hr>Each contributor earns 3 cargo and a personal ${s.chance}% pearl chance. Damage, blocking, useful repairs and breaking armor count. Drops stay in your hold between runs.`;
  }else if(site==='pier'){
   body='<small>Town project</small><h2>Repair the ferry</h2><p>Each resident brings four timber and two brass. Work starts once both targets are met.</p>';
   for(const [i,m] of ['timber','brass'].entries()){
    const n=Math.min(s.bank[m],s.needs[i]-s.funded[i]);
-   body+=`<div class="line"><strong>${s.funded[i]} / ${s.needs[i]} ${m}</strong>${n?button('Offer '+n+' '+m,'offer',m):s.bank[m]+' left in pack'}</div>`;
+   body+=`<div class="line"><strong>${art(i?'brass':'oak')}${s.funded[i]} / ${s.needs[i]} ${m}</strong>${n?button('Offer '+n+' '+m,'offer',m):s.bank[m]+' left in pack'}</div>`;
   }
   body+='<div id="quote"></div><hr><h3>Shipwright</h3><p>Equip one fitting. New fittings cost 3 cargo. Switch owned fittings for free.</p><div class="gear">';
   for(const [id,item] of Object.entries(s.fittings)){
    const owned=s.me.owned.includes(id),equipped=s.me.fitting===id;
-   body+=button(item.title+' · '+(equipped?'Equipped':owned?'Equip':'Buy for 3 cargo')+'<span>'+item.perk+'</span>','fit',id,equipped||!owned&&s.me.cargo<3);
+   body+=button(art(id)+item.title+' · '+(equipped?'Equipped':owned?'Equip':'Buy for 3 cargo')+'<span>'+item.perk+'</span>','fit',id,equipped||!owned&&s.me.cargo<3);
   }
   body+='</div>';
   side+='<h2>'+s.phase+'</h2><p>Construction takes six real hours. The deadline survives restarts. Return to Tide steps to board.</p>';

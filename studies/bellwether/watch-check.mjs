@@ -1,4 +1,6 @@
 import {chromium} from 'playwright';
+import {pathToFileURL} from 'node:url';
+import './cargo-export.mjs';
 import {host} from './harbor.mjs';
 import {mkdtempSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -10,6 +12,15 @@ let app=await host(dir,0),browser;
 try{
  const errors=[];
  browser=await chromium.launch({channel:'chrome'});
+ const sheet=await browser.newPage({viewport:{width:1024,height:900}});
+ await sheet.goto(pathToFileURL(resolve('.local/Bellwether-Art/Catalog.html')).href);
+ assert.equal(await sheet.locator('article svg').count(),24);
+ await sheet.screenshot({path:'.local/stock.png',fullPage:true});
+ await sheet.check('#paper');
+ await sheet.selectOption('select','24');
+ assert.equal(await sheet.locator('svg').first().evaluate(e=>e.getBoundingClientRect().width),24);
+ await sheet.screenshot({path:'.local/stock-small.png',fullPage:true});
+ await sheet.close();
  const seats={};
  for(const [name,width,height] of [['Mara',1280,850],['Finn',360,720]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:width<500});

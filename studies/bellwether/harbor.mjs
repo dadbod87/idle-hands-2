@@ -7,12 +7,14 @@ import {homedir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {once} from 'node:events';
 import {launch,apply,view,crew,validSave} from './watch.ts';
+import {cargo,svg} from './cargo-art.mjs';
 import {needs} from './ferry.ts';
 
 export async function host(dir,port=4294){
  mkdirSync(dir,{recursive:true,mode:0o700});
  const save=join(dir,'watch.json');
- const html=readFileSync(new URL('watch.html',import.meta.url),'utf8');
+ const icons=Object.fromEntries(cargo.map(item=>[item[0],svg(item)]));
+ const html=readFileSync(new URL('watch.html',import.meta.url),'utf8').replace('/* ART */',()=>JSON.stringify(icons));
  const keys=Object.fromEntries(crew.map(name=>[name,randomBytes(24).toString('hex')]));
  let game=existsSync(save)?JSON.parse(readFileSync(save,'utf8')):launch();
  if(!validSave(game))throw Error('Cannot load rehearsal save. Original file retained.');

@@ -43,5 +43,21 @@ try{
   await p.locator('#farm').screenshot({path:'.local/pair-market'+i+'.png'});
  }
  assert.deepEqual(errors,[]);
+ if(process.argv.includes('--return')){
+  const due=await a.evaluate(()=>state.market.beds[0].ready);
+  console.log('Bed saved. Due',new Date(due).toISOString());
+  await app.close();
+  for(const tab of pages)await tab.goto('about:blank');
+  while(Date.now()<due)await new Promise(done=>setTimeout(done,Math.min(30000,due-Date.now())));
+  app=await host(dir,0);await login();
+  await click(a,'harvest',0,7);
+  assert.deepEqual(await a.evaluate(()=>state.market.stock),[3,0,0]);
+  assert.deepEqual(await b.evaluate(()=>state.market.stock),[0,0,1]);
+  await app.close();app=await host(dir,0);await login();
+  assert.equal(await a.locator('[data-arg^="harvest:"]').count(),0);
+  assert.deepEqual(await a.evaluate(()=>state.market.stock),[3,0,0]);
+  assert.deepEqual(errors,[]);
+  console.log('PASS actual five-minute harvest after server shutdown, separate partner inventory and one payment');
+ }
  console.log('PASS two connected seats, paired bonus, personal crop and upgrade, exchange and server restart');
 }finally{await browser?.close();await app.close()}

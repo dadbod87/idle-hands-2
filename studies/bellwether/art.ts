@@ -53,7 +53,7 @@ function house(kind:number){
  g(0,-128,roof(w-3,58,tile,light))+
  (shop?many(9,i=>g(-73+i*16,-68,path('M0 0h16l2 18q-10 14-18 0Z',i%2?'#2e7971':'#f7d38b',ink,1.6)))+rect(-62,-22,124,23,'#9c5c36',2,ink)+line('M-62-23H62','#e2ae65',5)+lantern(-36,-35)+lantern(35,-35):gable)+
  (lodge?rect(-98,-15,196,13,'#ab7849',2,ink)+many(6,i=>rect(-90+(i<3?i*21:80+i*20-15),-39,6,26,timber,1,ink)):'')+
- lantern(-29,-46)+(kind===2?flag(55,-124,'#c75434'):'');
+ lantern(-29,-46)+(kind===2?flag(-59,-124,'#c75434'):'');
 }
 function definitions(){
  return `<defs>
@@ -109,7 +109,7 @@ function yard(k:number){
  const left=k===0?-123:-118;
  return g(x,y-18,ellipse(4,-4,114,30,'#947f4d38')+fence(left,-82,3,-6)+fence(43,-82,3,7)+
  (k===0?g(-107,-33,many(4,i=>g(0,i*12,rect(-16,-7,32,11,'#9b703b',3)+use('bush',-6,0,.4)+use('bush',7,0,.4)))):k===1?use('fir',-97,-9,.75):use('stone',-98,0,1.2))+
- use('house'+k,0,-10,k===1?.94:1)+
+ use('house'+k,0,-10,k===1?.94:1)+estateDetail(k)+
  fence(-110,11,3,5)+fence(44,17,3,-5)+use('bush',-61,9,.8)+use('bush',67,10,.9)+
  many(9,i=>g(i<5?i*8-77:33+i*5,10+i%3*3,'<g color="#fff3ac">'+use('flower',0,0,.81)+'</g>')));
 }
@@ -169,4 +169,46 @@ export function additions(s:State){
    rect(-21,-7,42,10,'#1b746a',2,ink)+line('M-15-2h30','#eac574'));
  }
  return svg;
+}
+
+// Three different silhouettes and water features read from walking height.
+function estateDetail(kind:number){
+ if(kind===0)return g(-130,-26,
+  ellipse(0,0,35,14,'#887b53')+ellipse(0,-3,31,12,'#76c7be')+
+  line('M-21-4h18M4 0h16','#e4ffe4')+
+  rect(-14,-38,9,34,'#8d623e',1,ink)+rect(-20,-47,20,15,'#bc8051',2,ink)+
+  line('M-7-37Q14-42 15-10','#63a8a4',7)+line('M-7-38Q13-41 15-10','#ccf6eb',3)+
+  ellipse(15,-7,6,2,'#d7f6e0')+use('bush',-21,7,.48));
+ if(kind===1)return g(0,-36,
+  path('M-58-60L0-154 58-60Z','#915b38',ink,3)+
+  many(7,i=>line(`M${-10-i*6} ${-125+i*10} h${20+i*12}`,'#613c2b',3))+
+  line('M-66-53L0-161 66-53',ink,15)+line('M-66-56L0-164 66-56','#588b82',8)+
+  ellipse(0,-98,17,17,'#382f28')+ellipse(0,-98,13,13,'#ffd882')+
+  line('M0-112v28M-14-98H14','#623c2a',3)+
+  line('M-48-4V-63H48V-4',ink,10)+line('M-48-5V-63H48V-5','#c38d56',5)+
+  line('M-48-42l20-20M48-42L28-62','#754324',6))+
+  g(118,-7,ellipse(0,0,45,21,'#887e59')+ellipse(0,-2,41,18,'#418886')+
+   ellipse(0,0,37,13,'#75bfb3')+line('M-23-5h13M7 4h17','#c3f7ef')+
+   many(4,i=>ellipse(-22+i*8,6+Math.sin(i)*3,7,4,'#738f3e'))+
+   path('M-9 7l-5-6 6 2 2-6 2 6 6-2-4 6Z','#ffd0b7')+
+   many(5,i=>g(18+i*4,-7+Math.sin(i)*4,line('M0 0v-16','#4e753a',2)+ellipse(0,-18,2,6,'#84462e'))));
+ if(kind!==2)return '';
+ return g(69,-30,ellipse(0,0,33,9,'#5c513964')+
+  path('M-23 0V-113H23V0Q0 9-23 0','#fff0cd',ink,3)+
+  path('M9 2V-110H22V0Z','#dac28f')+
+  many(5,i=>line('M-22 '+(-4-i*11)+'h44','#c6a671',1.3))+
+  windowPane(0,-36)+rect(-25,-100,50,36,'#30545a',2,ink)+
+  many(3,i=>rect(-21+i*15,-96,12,27,'#ffda85',2,ink))+
+  rect(-31,-66,62,7,'#56867b',2,ink)+
+  path('M-34-99L0-158 34-99Z','#34706c',ink,3)+
+  path('M-31-101L0-154-7-101Z','#72a397')+
+  line('M-24-112h48M-15-129h30',ink)+ellipse(0,-158,5,5,'#eebe68'));
+}
+export function wildlife(){
+ return [[395,601],[588,756],[655,779],[1152,637],[808,679],[288,415]].map(([x,y],i)=>
+ g(x,y,`<g class="gull" data-x="${x}" data-y="${y}">`+
+ line('M-4-4v6M2-4v6','#9e5227',2)+
+ path('M-15-10Q2-11 4-13C2-23 17-21 13-11Q9 1-4-4Z','#fff9e8',ink,1.4)+
+ ellipse(10,-15,1.4,1.4,ink)+path('M13-15l7 2-7 2Z','#e78d39')+
+ '<g class="wing">'+path('M3-10Q-8-13-15-8Q-7-3 3-7Z','#93a7a7',ink,1.2)+'</g></g>',.8+i%2*.16)).join('');
 }

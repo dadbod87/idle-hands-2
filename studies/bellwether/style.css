@@ -54,3 +54,10 @@ dialog::backdrop{background:#0a2b29a1}
 @media(max-width:360px){.book{display:none}h1{font-size:19px}.tile{font-size:12px}.tile .icon{width:25px;height:25px}}
 @media(max-height:480px){header{padding:5px 12px}.book,header small,#stats{display:none}footer{flex-direction:row;padding:6px 12px;gap:9px;align-items:center}#task{font-size:14px}.actions{flex-shrink:0}.head{position:static}}
 .pearl{display:inline-block;width:18px;height:18px;border:1px solid #583f2f;border-radius:50%;vertical-align:middle;background-image:radial-gradient(circle at 35% 28%,white 7%,transparent 30%,#23164277 90%)}
+@keyframes flap{to{transform:rotate(63deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .gull{transition:transform 1.3s ease-in-out}
+ .gull.airborne{transform:translate(82px,-86px);transition-duration:.65s}
+ .wing{transform-origin:2px -8px}
+ .airborne .wing{animation:flap .22s ease-in-out infinite alternate}
+}

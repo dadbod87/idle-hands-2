@@ -10,7 +10,7 @@ for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390]]){
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
- page.setDefaultTimeout(2400);
+ page.setDefaultTimeout(5000);
  await page.goto(url);
  const click=selector=>page.locator(selector).click();
  const action=(name,id)=>click('[data-action="'+name+'"]'+(id==null?'':'[data-id="'+id+'"]'));
@@ -23,7 +23,7 @@ for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390]]){
  await click('#go');await page.locator('[data-action=make]').first().waitFor();await fit();await snap('orders');
  for(let n=0;n<3;n++){await action('make',n);await action('ship',n)}
  await action('bind');await action('choose',3);
- await travel(4);await action('home',1);
+ await travel(4);await snap('lodge');await action('home',1);await travel(5);await snap('tower');await click('#close');
  await travel(7);await action('rack');await fit();await snap('rack');
  await click('#close');await travel(6);await action('dive',0);await fit();await snap('dive');
  await page.reload();
@@ -35,7 +35,7 @@ for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390]]){
  assert.match(await page.locator('#body').innerText(),/Slack water × 1/);
  await click('#close');
  await page.emulateMedia({reducedMotion:'no-preference'});
- await travel(3);await click('#close');
+ await travel(3);await click('#close');assert(await page.locator('.gull.airborne').count()>0);
  await page.evaluate(()=>localStorage.setItem('ih2.study.bellwether.v1','broken'));
  await page.reload();
  assert.equal(await page.evaluate(()=>localStorage.getItem('ih2.study.bellwether.v1')),'broken');

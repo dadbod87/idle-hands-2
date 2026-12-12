@@ -1,6 +1,6 @@
 import {chances} from './policy.ts';
 import {pearls,colors,act,empty,materials,goods,artisans,tides,titles,rank,works,price,quantity,prizes,loom,fits,board,depthOpen,canStep,type Move} from './coast.ts';
-import {scenery,additions} from './art.ts';
+import {wildlife,scenery,additions} from './art.ts';
 import {labels,route,points,distance,links,type XY} from './geography.ts';
 import {icon} from './icons.ts';
 const el=(id:string)=>document.getElementById(id)!;
@@ -26,7 +26,7 @@ function notice(msg:string){
  el('notice').textContent=msg;
  clearTimeout(timer);timer=window.setTimeout(()=>el('notice').textContent='',3200);
 }
-let at=s.dive?6:9,pos=points[at],walking=false,zoom=1,frame=0,path:number[]=[],screen='',feedback='';
+let at=s.dive?6:9,pos=points[at],walking=false,zoom=1,frame=0,path:number[]=[],screen='';
 const ids=[0,1,2];
 const hint=()=>ids.find(i=>!s.survey.includes(i))??(s.choice?7:s.home===null?3:s.book===0?7:s.restored<3&&s.relics>=price[s.restored]?8:6);
 const pile=(values:number[])=>`<div class="pile">${materials.map((m,i)=>`<span>${icon(m)}${values[i]} ${m}</span>`).join('')}</div>`;
@@ -39,11 +39,16 @@ function refresh(){
  el('go').textContent=s.dive?'Resume dive':next===3?'Tour homes':labels[next];
  el('spots').innerHTML=points.slice(0,9).map(([x,y],i)=>`<button class="spot ${i<3&&!s.survey.includes(i)||i===next?'quest':s.survey.includes(i)||s.home===i-3?'done':''} ${at===i?'near':''}" style="left:${x/14.4}%;top:calc(${y/9.4}% + 26px)" data-to="${i}"><span class="label">${s.survey.includes(i)?'✓ ':s.home===i-3?'⌂ ':''}${labels[i]}</span></button>`).join('');
 }
+el('birds').innerHTML=wildlife();
+const gulls=Array.from(el('birds').querySelectorAll<SVGGElement>('.gull')).map(node=>({
+ node,x:Number(node.dataset.x),y:Number(node.dataset.y)
+}));
 function draw(){
+ for(const {node,x,y} of gulls)node.classList.toggle('airborne',Math.hypot(x-pos[0],y-pos[1])<92);
  const w=el('window').clientWidth,h=el('window').clientHeight;
  const k=Math.max(w/1440,h/940,w<600?.84:.65)*zoom;
  const offset=(v:number,length:number,n:number)=>Math.min(0,Math.max(v-length*k,v/2-n*k));
- Object.assign(el('map').style,{width:1440*k+'px',height:940*k+'px',transform:`translate(${offset(w,1440,pos[0])}px,${offset(h,940,pos[1])}px)`});
+ Object.assign(el('map').style,{width:1440*k+'px',height:940*k+'px',transform:`translate(${offset(w,1440,pos[0])}px,${offset(h,940,pos[1]-Math.min(90,h/k*.18))}px)`});
  el('hero').setAttribute('x',String(pos[0]-32));el('hero').setAttribute('y',String(pos[1]-72));
  el('hero').setAttribute('viewBox',frame*64+' 0 64 80');
  el('shadow').innerHTML=`<ellipse cx="${pos[0]}" cy="${pos[1]}" rx="17" ry="6" fill="#25383377"/>`;
@@ -80,7 +85,7 @@ function btn(text:string,action:string,id=-1,enabled=true,primary=false){
 const go=(id:number)=>btn(labels[id],'travel',id);
 function panel(tag:string,title:string,body:string){
  el('tag').textContent=tag;el('heading').textContent=title;
- el('body').innerHTML=body+(feedback?`<div class="card" role="status">${feedback}</div>`:'');
+ el('body').innerHTML=body;
  if(!modal.open)modal.showModal();
 }
 const jewel=(i:number)=>`<span class="pearl" style="background-color:${colors[i]}"></span> ${pearls[i]} pearl`;
@@ -89,9 +94,9 @@ function percent(){
  do{crypto.getRandomValues(cell)}while(cell[0]>=200);
  return cell[0]%100;
 }
-const homes=['A pear orchard on the west bank, sheltered by a stream.','A quiet northern retreat between the trees.','A high garden above the beacon road.'];
+const homes=['A pear orchard on the west bank, sheltered by a stream.','A timber lodge beside a lily pond, sheltered by the pines.','A lantern tower and a high garden above the beacon road.'];
 function show(page:string){
- if(screen!==page){modal.scrollTop=0;feedback='';path=[]}
+ if(screen!==page){modal.scrollTop=0;path=[]}
  screen=page;
  if(page==='log')return panel('Offline study · '+storage,'Harbor log',`<p class="sign">${titles[rank(s)]} · ${s.book} ledgers bound</p>${pile(s.stock)}
  <h3>Trade</h3>${goods.map((m,i)=>s.goods[i]+' '+m).join(' · ')}

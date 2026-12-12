@@ -110,3 +110,7 @@ Each job independently collects its full group and checks every assigned case fo
 ## December 11 · sizing from the first hosted run
 
 [48926880843](https://github.com/dadbod87/idle-hands-2/actions/runs/48926880843) finished group 3 primary in 17m24s for 10m11s of local case time. Group 1 primary was only at case 53 of 88 after 12 minutes. Reserve up to 26 minutes for each browser job including setup and artifact upload. This changes the outer ceiling only. Keep one worker and zero retries. Collect every failure in the assigned files, including after the first failed case, to diagnose the next batch in one run. This may use more free public runner time on failure. Any failing case still fails the entire gate. Keep the default fast stop in other CI modes.
+
+### Resuming an interrupted local browser run
+
+If a complete group already produced its JSON report, preserve it. Use the disposable launcher with the missing group number for each unfinished group. Run `node tools/summarize-browser-evidence.mjs --resume <first-directory> <second-directory> <third-directory>` with the actual directories once each. The report shows the origin of every group. Sources must have clean checkouts at one commit. Missing reports, conflicting copies and failed or skipped tests prevent a clean result. Record any earlier failures separately. A local report never starts a hosted run.

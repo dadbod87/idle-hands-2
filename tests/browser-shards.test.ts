@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {recordedBrowserShards,summarizeBrowserEvidence} from '../tools/summarize-browser-evidence.mjs';
+import {recordedBrowserShards,summarizeBrowserEvidence,resumedBrowserEvidence} from '../tools/summarize-browser-evidence.mjs';
 import {browserFocus,browserShards,nativeShardOutput} from '../tools/run-browser-shard.mjs';
 
 test('browser groups cover all files exactly once and retain the ordered real-town journey',()=>{
@@ -134,4 +134,25 @@ test('split evidence requires one actual pass per independently collected case',
  assert.throws(()=>check(spec,{...two,tests:[{...entry,results:[]}]}),/one pass/);
  assert.throws(()=>check(spec,{...two,tests:[{...entry,results:[result,result]}]}),/one pass/);
  assert.throws(()=>check(spec,{...two,tests:[{...entry,status:'flaky'}]}),/one pass/);
+});
+
+test('resumed browser evidence refuses stale, duplicate, missing or dirty shard sources',()=>{
+ const root=mkdtempSync(join(tmpdir(),'ih2-resume-'));
+ try{
+  const a=join(root,'a'),b=join(root,'b');
+  mkdirSync(a);mkdirSync(b);
+  const stamp=(dir:string,commit:string,trackedClean=true)=>
+   writeFileSync(join(dir,'checkout.json'),JSON.stringify({commit,trackedClean}));
+  const hash='a'.repeat(40);
+  stamp(a,hash);stamp(b,hash);
+  const check=()=>resumedBrowserEvidence([a,b]);
+  assert.throws(check,/No finished/);
+  writeFileSync(join(a,'shard-1.json'),'{}');
+  writeFileSync(join(b,'shard-1.json'),'{}');
+  assert.throws(check,/Duplicate/);
+  stamp(b,hash,false);
+  assert.throws(check,/clean/);
+  stamp(b,'b'.repeat(40));
+  assert.throws(check,/different commits/);
+ }finally{rmSync(root,{recursive:true,force:true})}
 });

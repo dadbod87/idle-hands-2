@@ -1,3 +1,4 @@
+import {CoastalFriend,loadFriends,companionRoom} from './CoastalFriend.ts';
 import {impactPose} from '../art/impact-pose.ts';
 import {TravelPack} from '../art/travel-pack.ts';
 import {Footfalls} from './Footfalls.ts';
@@ -157,6 +158,8 @@ export class WorldScene extends Phaser.Scene {
     return true;
   }
   actor!: Phaser.GameObjects.Image;
+  coastalFriend?:()=>number|null;
+  private follower?:CoastalFriend;
   bridgeRestored=false;bridgePhase?:'collecting'|'building'|'open';bridgeReadyAt:number|null=null;homePennantOwned=false;
   private pennantView?:Phaser.GameObjects.Image;
   private keepsakeFrames:Partial<Record<HomeDisplaySlot,{root:Phaser.GameObjects.Container;art:Phaser.GameObjects.Image}>>={};
@@ -1480,6 +1483,7 @@ export class WorldScene extends Phaser.Scene {
       if(url.startsWith('/art/grove/'))this.load.svg(key,url,{scale:2});
       else this.load.svg(key,url);
     };
+    if(companionRoom(room)&&this.coastalFriend)loadFriends(loadRoomArt);
     const regionalArt=this.loadingRoom==='mossbank'?['ground','sawmill','alder','fir','wren','ripple',this.session.hasLodging?'road-west':'road-inkwood']
             :this.loadingRoom==='hidden-valley'?['fir','ripple']
       :this.loadingRoom==='square'&&this.session.hasLodging||this.loadingRoom==='trail'&&!this.session.hasLodging?['road-sign']:[];
@@ -2163,6 +2167,7 @@ export class WorldScene extends Phaser.Scene {
     this.walkMark.lineStyle(2, 0x394d42, .9).fillStyle(0xf7edcb, .9);
     this.walkMark.fillEllipse(0, 0, 21, 14).strokeEllipse(0, 0, 21, 14);
     this.walkMark.lineStyle(2, 0x50694d).lineBetween(-4, 0, 4, 0).lineBetween(0, -3, 0, 3);
+    this.events.once('shutdown',()=>{this.follower=undefined});
     this.actor=this.add.image(0,0,'variety-resident-'+residentArt(this.residentId),0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale/this.travelerDensity);
     this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : this.room==='trail'?'#87966f':this.room===BRIAR_HOLLOW?'#a6b58a':'#c5b28d');
     this.cameras.main.setBounds(0, 0, w.width * TILE, w.height * TILE);
@@ -2383,6 +2388,7 @@ export class WorldScene extends Phaser.Scene {
     },
     valleyGraft:this.graftTree?.visible?this.graftTree.texture.key:null,
     valleyCanopy:!!this.valleyCanopy?.visible,
+    companion:this.follower?.snapshot()??null,
     footfalls:this.footfalls?.snapshot(),ciderTray:this.ciderTray?.metrics()??null,
     marketBunting:!!this.marketBunting?.visible,
     cafeFront:this.cafeFront?.metrics()??null,
@@ -2577,6 +2583,11 @@ export class WorldScene extends Phaser.Scene {
     const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE;
     if(this.actor.x!==x||this.actor.y!==y)this.actor.setPosition(x,y);
     if(this.actor.depth!==y)this.actor.setDepth(y);
+    const friend=companionRoom(this.room)&&!this.resting?this.coastalFriend?.():null;
+    if(friend!=null){
+      this.follower??=new CoastalFriend(this,friend);
+      this.follower.paint(friend,x,y,moving,reduced);
+    }else if(this.follower){this.follower.destroy();this.follower=undefined}
     this.footfalls?.update(time,this.travelled,dx,dy,x,y,!reduced&&!document.hidden&&!this.session.locked);
     const leftHand=this.facing==='west', handX=x+(leftHand?-14:14);
     const propDepth=y+(this.facing==='north'?-.25:1);

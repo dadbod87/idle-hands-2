@@ -33,3 +33,7 @@ Visit Logbook on the coast to meet companions and claim guild seals.
 Choose a supply before claiming an order. All three guild paths unlock
 the same banner designs. Use House colors at your estate to fly one.
 The banner moves with you. Weather never changes your earnings.
+
+A friend you invite follows you in the town square, workshop and garden.
+The chart in Journal lets you leave them at the quay or bring them along.
+They wait outside combat and never change the odds of a drop.

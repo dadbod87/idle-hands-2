@@ -76,7 +76,7 @@ Run the coast rules with Node 24 from the repository root using `node --experime
 
 Open Logbook during a coastal visit. The same 48-minute sky clock as the neighborhood drives coastal window lights, night fireflies, drizzle and rain rings. Reduced motion disables falling streaks and moving trails. Weather has no effect on rewards or completion clocks.
 
-Companions travel with you on the quay and can be changed freely. The survey, first ledger, first fired panel, a successful charter, first procession, all waterfront projects and the twelfth boat each earn a distinct friend. They stay at the coast when you return to the neighborhood.
+Companions travel with you on the quay and can be changed freely. The survey, first ledger, first fired panel, a successful charter, first procession, all waterfront projects and the twelfth boat each earn a distinct friend. In the packaged solo game they follow your route through the square, garden and workshop. The chart in Journal lets you leave them at the quay or bring them back. They never enter combat or change your rewards.
 
 Each guild tracks work you have already done. The Chandlers count bound ledgers, the Glaziers count fired panes and the Sounders count escapes plus completed charters. A single path can earn every design. Claim each qualifying order once for a seal and your choice of one supply. The first eighteen seals open eight cloth colors, eight emblems and three cuts. Your selection follows your deed. Later orders keep paying supplies.
 

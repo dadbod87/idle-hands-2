@@ -99,7 +99,7 @@ import{housingWorld}from'./game/housing-world.ts';
 import {townDistrict} from './game/town-expansion.ts';
 import {CafeUI} from './ui/cafe.ts';
 import{addressForPlot,plotAtAddress,frontForPlot,exitForHome,HOME_SITE_PREFIX}from'./game/neighborhood.ts';
-import {coastalJournal,coastalRoad} from './ui/coastal-trip.ts';
+import {coastalJournal,coastalRoad,refreshCompanion,currentCompanion} from './ui/coastal-trip.ts';
 import {renderPlaces} from './ui/places.ts';
 import {lowerPumpworksJournal,readyGuardedChests} from './ui/lower-pumpworks-journal.ts';
 import {freshBridgeOpening} from './game/bridge-ceremony.ts';
@@ -270,6 +270,9 @@ const sky = document.createElement('small');
 sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
+if(!townMode&&document.querySelector('meta[name="ih2-coast"]')){
+ refreshCompanion();scene.coastalFriend=currentCompanion;
+}
 const cameraKey='ih2:close-outdoors:v1';
 try{scene.closeOutdoors=localStorage.getItem(cameraKey)==='1';}catch{/* Storage may be disabled. */}
 scene.workshopPrintEnabled=!townMode;

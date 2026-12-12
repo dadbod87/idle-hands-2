@@ -39,9 +39,19 @@ try{
     await frame.locator('[data-action=survey]').click();
    }
    await snap('coast');
+   await frame.locator('#journal').click();
+   await frame.locator('[data-action=friends]').click();
+   await frame.locator('[data-action=companion][data-id="0"]').click();
    await page.getByRole('button',{name:'Return to Places'}).click();
    assert.match(await page.locator('[data-coastal-trip]').innerText(),/Chart earned/);
    await page.click('[aria-label="Close panel"]');
+   await page.waitForFunction(()=>window.__pilot.metrics().visual.companion?.id===0);
+   const follower=()=>page.evaluate(()=>window.__pilot.metrics().visual.companion);
+   const first=await follower();
+   await snap('pair');
+   await page.keyboard.down('d');
+   try{await page.waitForFunction(x=>window.__pilot.metrics().visual.companion.x>x+8,first.x)}
+   finally{await page.keyboard.up('d')}
    await page.click('#bag');
    await page.click('[data-bag-pocket=equipment]');
    await page.click('.maker-pocket summary');
@@ -51,6 +61,14 @@ try{
    await page.click('#journal');
    await page.click('[data-coastal-journal] summary');
    await page.locator('[data-coastal-journal] img').evaluate(img=>img.decode());
+   await page.click('[data-town-companion]');
+   await page.click('[aria-label="Close panel"]');
+   await page.waitForFunction(()=>window.__pilot.metrics().visual.companion===null);
+   await page.reload();await page.waitForFunction(()=>window.__pilot?.metrics().ready);
+   assert.equal(await follower(),null);
+   await page.click('#journal');
+   await page.click('[data-coastal-journal] summary');
+   await page.click('[data-town-companion]');
    await page.click('[data-pocket-route] button');
    await page.waitForFunction(()=>window.__pilot.snapshot().nearby==='garden-beds',null,{timeout:20000});
    await page.waitForFunction(()=>!window.__pilot.snapshot().walking);
@@ -58,12 +76,16 @@ try{
    await page.click('[data-garden-action=plant]');
    await page.waitForFunction(()=>window.__pilot.workshop().garden.beds[0]?.crop==='radish');
    await snap('garden');
+   await page.click('[aria-label="Close panel"]');
+   await page.waitForFunction(()=>window.__pilot.metrics().visual.companion?.id===0);
+   await snap('garden-pair');
    const bed=()=>page.evaluate(()=>window.__pilot.workshop().garden.beds[0]);
    const planted=await bed();
    assert.equal(planted.readyAt-planted.plantedAt,300000);
    await page.reload();
    await page.waitForFunction(()=>window.__pilot?.metrics().ready);
    assert.deepEqual(await bed(),planted);
+   await page.waitForFunction(()=>window.__pilot.metrics().visual.companion?.id===0);
    assert.deepEqual(errors,[]);
    console.log('PASS',width,'offline, chart, pocket, reload, garden');
   }catch(e){

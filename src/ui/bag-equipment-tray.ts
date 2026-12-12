@@ -141,6 +141,8 @@ export class BagEquipmentTray {
   }else this.root.append(this.rack);
   if(appearance)this.root.append(appearance);
   this.root.append(this.packed);
+  // Keep drag sources close to their slots on narrow screens, even with the picker open.
+  if(this.doll)this.root.append(this.doll.picker);
 
   this.observer=new MutationObserver(()=>{if(this.active)this.paint();});
   for(const card of cards){

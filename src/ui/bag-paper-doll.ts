@@ -43,7 +43,7 @@ export class BagPaperDoll{
   private readonly health=document.createElement('span');
   private readonly armor=document.createElement('span');
   private readonly facts=document.createElement('dl');
-  private picker?:HTMLDetailsElement;
+  readonly picker=pocketPicker(()=>this.paint());
   private appearance='';
   private values='';
 
@@ -64,15 +64,12 @@ export class BagPaperDoll{
     this.training.textContent='Training';
     this.training.setAttribute('aria-label','Open field training');
     this.tools.append(this.stats,this.training);
+    this.picker.hidden=true;
   }
 
   paint(){
     const data=this.read();
-    if(data.makerPocket&&!this.picker){
-      this.picker=pocketPicker(()=>this.paint());
-      this.tools.append(this.picker);
-    }
-    if(this.picker)this.picker.hidden=!data.makerPocket;
+    this.picker.hidden=!data.makerPocket;
     const pocket=data.makerPocket?readPocket():'plain';
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining??null;

@@ -119,3 +119,21 @@ dialog:has(.fleet){scroll-padding-top:96px}
 .guild .sample{display:grid;grid-template-columns:minmax(50px,25%) 1fr;gap:10px;align-items:center;background:#ede1bd;border-radius:8px;padding:10px;margin-bottom:12px}
 .guild .sample svg{width:100%;max-height:104px}
 .guild .swatches button:disabled{opacity:.78;background:#e7dcc5}
+
+dialog:has(.wood){max-width:min(710px,95vw)}
+.trailmap,.trailtools,.groves,.brief{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.trailmap{position:relative;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;aspect-ratio:640/420;min-height:236px;overflow:hidden;border-radius:10px;background:#325949}
+.trailmap svg{position:absolute;width:100%;height:100%}
+#body .trailmap button{position:relative;display:flex;justify-content:center;align-items:flex-end;min-width:0;padding:0 0 4px;background:none;box-shadow:none;border:2px solid transparent;border-radius:12px;color:#fff5ce;opacity:1;font:600 clamp(11px,2.55vw,16px) system-ui}
+#body .trailmap button:enabled{border-color:#ffe792;background:#ffdd6c22}
+#body .trailmap button:focus-visible{outline-offset:-5px;outline-color:#fff}
+.trailmap span,.trailmap b{background:#123533ed;border-radius:5px;padding:2px 4px}
+.trailmap b{position:absolute;top:6%;right:5%;color:#ffda53;font-size:1.15em}
+.trailmap .here b,.trailmap button:enabled span{background:#ffe096;color:#462d28}
+.wood .brief{display:flex;flex-wrap:wrap;justify-content:space-between;margin:9px 0}
+.wood p,.wood [role=status]{font-size:15px}
+.wood .receipt{background:#d9e5bd;padding:8px;margin:6px 0}
+.wood summary{padding:12px 0;cursor:pointer;font-weight:bold}
+#body .wood :is(.groves,.trailtools) button{min-width:0;padding:3px;overflow-wrap:anywhere}
+.groves svg{width:100%;height:65px;display:block}
+@media(max-width:460px){.groves{grid-template-columns:1fr 1fr}.wood .brief{font-size:14px}.trailmap span{padding:2px 1px}}

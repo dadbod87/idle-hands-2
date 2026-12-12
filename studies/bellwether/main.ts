@@ -1,3 +1,4 @@
+import {woodlandPanel} from './moss-ui.ts';
 import {kits,kitAccess,airAt,kitArt} from './dive-kit.ts';
 import {guildDesk} from './guild-ui.ts';
 import {seals,guildJobs} from './guild.ts';
@@ -132,6 +133,7 @@ function show(page:string){
  screen=page;
  if(!s.dive&&page==='guild')return panel(seals(s)+' earned seals','Quay guilds',desk.jobs(s));
  if(!s.dive&&page==='colors')return panel(seals(s)+' earned seals','House colors',desk.wardrobe(s));
+ if(!s.dive&&page==='moss')return panel('Woodland trail · Delivery '+(s.moss.runs+1),'Mossbank',woodlandPanel(s.moss,materials));
  if(page==='friends'){
   const open=unlocked(s);
   return panel('Coastal companions · '+open.filter(Boolean).length+' / '+friends.length,'Travel together',
@@ -142,6 +144,7 @@ function show(page:string){
  if(page==='log')return panel('Offline study · '+storage,'Harbor log',`<p id="sky-label" class="muted">${sky.report()}</p>
  ${s.dive?'':btn('Guild orders · '+guildJobs(s).filter(j=>j.ready).length+' ready','guild')}
  ${s.dive?'':btn('Companions · '+(s.friend===null?unlocked(s).filter(Boolean).length+' met':friends[s.friend][0]),'friends')}
+ ${s.dive?'':btn(s.book?'Mossbank · Woodland trail':'Mossbank · Bind a ledger to travel','moss',-1,s.book>0)}
  <p class="sign">${titles[rank(s)]} · ${s.book} ledgers bound</p>${pile(s.stock)}
  <h3>Trade</h3>${goods.map((m,i)=>s.goods[i]+' '+m).join(' · ')}
  <h3>Lantern procession</h3>${s.book<3?'Bind three ledgers to sponsor a boat.':s.fleet.launched+' voyages · '+Math.min(boats,s.fleet.launched)+' sails · '+sponsors(s.book,s.fleet)+' launches available at Iona’s bench'}
@@ -221,6 +224,17 @@ function commit(move:Move){
  if(['home','survey','choose','restore','leave','abort'].includes(move.type)){
   modal.close();notice(({home:'Welcome to '+labels[at],survey:s.survey.length===3?'Chart complete · Meet Pipkin in Logbook':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:(bonus||'Surfaced · Supplies stored')+(charterWon?' · Charter earned ★':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
  }
+ if(['trail','deliver','plant','rewind','restart'].includes(move.type)){
+  show('moss');
+  if(move.type==='plant'){
+   el('body').querySelector('details')!.open=true;
+   el('body').querySelector('summary')!.focus();
+  }else{
+   modal.scrollTop=0;
+   el('body').querySelector<HTMLElement>('[data-action=deliver],.trailmap button:enabled,[data-action=rewind]:enabled')?.focus({preventScroll:true});
+  }
+  return;
+ }
  if(move.type==='sign'){
   show('guild');
   const result=document.createElement('p');result.className='sign';result.setAttribute('role','status');
@@ -262,6 +276,11 @@ el('body').onclick=e=>{
  const button=(e.target as Element).closest('button');
  if(!button||button.disabled)return;
  const id=Number(button.dataset.id),type=button.dataset.action!;
+ if(type==='moss')return show('moss');
+ if(type==='hint')return panel('Woodland trail · Delivery '+(s.moss.runs+1),'Mossbank',woodlandPanel(s.moss,materials,true));
+ if(type==='trail'||type==='plant')return commit({type,id});
+ if(type==='rewind'||type==='restart')return commit({type});
+ if(type==='deliver')return commit({type,round:id,roll:percent()});
  if(type==='locker')return show('locker');
  if(type==='colors'){desk.start(s);return show('colors')}
  if(type==='guild')return show('guild');

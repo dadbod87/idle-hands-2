@@ -1,3 +1,4 @@
+import {forest,woodland,type Forest,type WoodlandMove} from './moss.ts';
 import {kits,kitAccess,contents,airAt} from './dive-kit.ts';
 import {guildJobs,permits,seals,type Livery} from './guild.ts';
 import {companion} from './companions.ts';
@@ -17,9 +18,9 @@ export const tides=['Slack water','Spring surge','King tide'] as const;
 export const artisans=['Iona','Bram','Sorrel'] as const;
 export type Trio=[number,number,number];
 export type Dive={kit:number;charter:number;seed:number;depth:number;room:number;air:number;visited:number[];haul:Trio;keys:number;relic:boolean};
-export type State={kit:number;guild:Trio;livery:Livery|null;friend:number|null;fleet:Fleet;glass:Glass;medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
+export type State={moss:Forest;kit:number;guild:Trio;livery:Livery|null;friend:number|null;fleet:Fleet;glass:Glass;medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
  goods:Trio;choice:boolean;designs:number[];display:number[];dives:number;wins:Trio;relics:number;restored:number;gathers:number;dive:Dive|null};
-export type Move=
+export type Move=WoodlandMove
  |{type:'survey'|'home'|'make'|'ship'|'choose'|'display'|'dive'|'step'|'light'|'exchange';id:number}
  |{type:'fire';job:number;bits:string;finish:number}
  |{type:'launch';round:number;cells:number[];bonus:number}
@@ -33,7 +34,7 @@ export type Move=
  |{type:'leave';roll:number}
  |{type:'restore'|'bind'|'abort'};
 export function empty():State{
- return {kit:0,guild:[0,0,0],livery:null,friend:null,fleet:fleet(),glass:freshGlass(),medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
+ return {moss:forest(),kit:0,guild:[0,0,0],livery:null,friend:null,fleet:fleet(),glass:freshGlass(),medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
 }
 export function rand(seed:number){
  let x=seed>>>0;
@@ -140,6 +141,10 @@ export function act(before:State,move:Move,revision=before.rev):State{
    if(piece===s.glass.front)return before;
    s.glass.front=piece;break;
   }
+  case 'trail':case 'plant':case 'rewind':case 'restart':case 'deliver':
+   if(s.survey.length!==3||!s.book||!woodland(s.moss,move))return before;
+   if(move.type==='deliver')s.stock[move.round%3]++;
+   break;
   case 'survey':
    if(!valid(i,3)||s.survey.includes(i))return before;
    s.survey.push(i);s.stock[i]+=2;

@@ -1,7 +1,7 @@
 import {itemOrigin,originLabel} from './item-origin.ts';
 import {BagPaperDoll,type PaperDollView} from './bag-paper-doll.ts';
 import {bindBagDrag} from './bag-drag.ts';
-import type {BagItemPreview} from './bag-item-preview.ts';
+import type {BagItemPreview,Fact} from './bag-item-preview.ts';
 
 const GEAR_SLOTS={
  weapon:'Weapon',
@@ -33,9 +33,15 @@ const FILTER_MINIMUM_ITEMS=8;
 
 const gearOrigin=(card:HTMLElement,id:string)=>itemOrigin(card.hasAttribute('data-night-lantern')?'field:night-lantern':id);
 
-function weaponFacts(card:HTMLElement){
+function readCue(term:HTMLElement|null):Fact['cue']{
+ const text=term?.dataset.change,tone=term?.dataset.tone;
+ if(text&&(tone==='gain'||tone==='cost'||tone==='mixed'))return {text,tone};
+}
+
+function weaponFacts(card:HTMLElement):Fact[]{
  return Array.from(card.querySelectorAll('.weapon-facts > div'),row=>({
   label:row.querySelector('dt')?.textContent??'',
+  cue:readCue(row.querySelector('dt')),
   value:row.querySelector('dd strong')?.textContent??'',
  })).filter(({label,value})=>label&&value);
 }

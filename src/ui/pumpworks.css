@@ -325,3 +325,17 @@
 }
 .weapon-facts .weapon-prior { color:#645540;font-weight:normal; }
 .weapon-facts dd strong { color:#234639; }
+
+:is(.weapon-facts,.bag-item-preview) dt[data-change]::after {
+ content:attr(data-change);
+ display:inline-block;
+ margin-inline-start:.45em;
+ padding:0 .34em;
+ border-radius:.25em;
+ font-size:.84em;
+ font-weight:bold;
+ color:#403c33;
+ background:#ded6bf;
+}
+:is(.weapon-facts,.bag-item-preview) dt[data-tone=gain]::after { color:#1b4834;background:#cee4c7; }
+:is(.weapon-facts,.bag-item-preview) dt[data-tone=cost]::after { color:#712e1d;background:#f6d7bc; }

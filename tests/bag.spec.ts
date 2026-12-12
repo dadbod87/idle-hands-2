@@ -998,6 +998,7 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await expect(tooltip.locator('[data-quality=common]')).toContainText('Survey locker');
     await expect(tooltip.locator('dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
     await expect(tooltip.locator('dd').nth(2)).toContainText('→');
+    await expect(tooltip.locator('dt').nth(3)).toHaveAccessibleName('Attack recovery · Slower');
     await expect(bow).toHaveAttribute('aria-describedby',/bag-item-preview/);
     await expect(page.locator('[data-bag-gear-slot=weapon]')).toHaveAttribute('data-bag-preview-target','');
     await expect(bow).toHaveAttribute('aria-expanded','false');
@@ -1022,6 +1023,11 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
    const back=page.getByRole('button',{name:'Back to Field bow',exact:true});
    if(!shape.touch)await page.keyboard.press('Enter');
    await expect(back).toBeInViewport();
+   const terms=gear.locator('.weapon-facts dt');
+   await expect(terms.nth(1)).toHaveAccessibleName('Counter damage · Lower');
+   await expect(terms.nth(2)).toHaveAccessibleName('Reach · Farther');
+   await expect(terms.nth(3)).toHaveAccessibleName('Attack recovery · Slower');
+   expect(await terms.nth(3).evaluate(el=>getComputedStyle(el,'::after').content)).toContain('Slower');
    const held=back.locator('[data-outfit-layer=weapon]');
    await expect(held).toHaveAttribute('href',/sounding-rod/);
    if(shape.touch)await back.tap();
@@ -1036,6 +1042,7 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
    if(shape.touch)await equip.tap();
    else{await equip.focus();await page.keyboard.press('Enter');}
    await expect(held).toHaveAttribute('href',/field-bow/);
+   await expect(gear.locator('[data-change]')).toHaveCount(0);
    await expect(page.locator('.bag-paper-doll [data-outfit-layer=weapon]')).toHaveAttribute('href',/field-bow/);
    await expect(page.locator('[data-bag-gear-slot=weapon] button')).toHaveAccessibleName('Inspect Field bow');
    await page.screenshot({path:info.outputPath(shape.name+'-bow-confirmed.png')});

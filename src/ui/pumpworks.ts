@@ -1,3 +1,4 @@
+import {fieldComparison,labelChange} from './field-comparison.ts';
 import {FieldEffect} from '../art/field-effect.ts';
 import {BIND_MANA,isBreezePreparation} from '../game/breeze-spells.ts';
 import {FIELD_DRESSING_ART,FIELD_DRESSING_COST,FIELD_DRESSING_HEAL,FIELD_DRESSING_NAME,FIELD_DRESSING_TIME,isFieldDressingAction} from '../game/field-dressing.ts';
@@ -12,10 +13,10 @@ import {BUCKLER_ART,BUCKLER_COST,BUCKLER_NAME,BUCKLER_ORDER_MS} from '../game/wi
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady,NIGHT_LANTERN_NAME,NIGHT_LANTERN_ART,NIGHT_LANTERN_COST,NIGHT_LANTERN_MS,isNightLanternAction} from '../game/field-lantern.ts';
 import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition,isPlateCondition,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
-import {trainingHealth,trainingMana,weaponRecovery} from '../game/adventurer-attributes.ts';
+import {trainingHealth,trainingMana} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady,tradePracticeLabel} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
-import {learnedCounter,learnedReach,MAX_WEAPON_RANK,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
+import {learnedReach,MAX_WEAPON_RANK,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
 import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type FieldArmor,type VestFinish} from '../game/field-appearance.ts';
@@ -1218,26 +1219,16 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      const facts=document.createElement('dl');
      facts.className='weapon-facts';
      facts.setAttribute('aria-label',weapon.name+' combat stats');
-     const profileStats=(id:FieldWeapon,points:number)=>{
-      const profile=FIELD_WEAPONS[id];
-      return [
-       ['Damage',String(profile.damage)],
-       ['Counter damage',String(profile.counter+learnedCounter(points))],
-       ['Reach',(id==='pike'?attackUnits.format(PIKE_PROFILE.minimumReach)+'–':'')+attackUnits.format(profile.reach+learnedReach(points))+' tiles'],
-       ['Attack recovery',attackUnits.format(weaponRecovery(profile.cooldown,live.training)/1000)+' s'],
-      ];
-     };
-     const before=compare?new Map(profileStats(compare,previousMarks).map(([k,v])=>[k,v] as const)):null;
-     for(const [label,value] of [
-      ...profileStats(item,marks),
-      ...(item==='repeater'?[['Magazine',REPEATER_CAPACITY+' bolts'],['Reload',REPEATER_RELOAD_MS/1000+' s']]:[]),
-      ...defense,
-     ]){
+     const rows=fieldComparison(item,marks,live.training,compare,previousMarks);
+     if(item==='repeater')rows.push({label:'Magazine',value:REPEATER_CAPACITY+' bolts'},
+      {label:'Reload',value:REPEATER_RELOAD_MS/1000+' s'});
+     for(const [label,value] of defense)rows.push({label,value});
+     for(const {label,value,prior:old,cue} of rows){
       const row=document.createElement('div');
       if(label==='Bind'||label===spell?.name)row.className='weapon-defense-facts';
       const term=document.createElement('dt'),number=document.createElement('dd');
       term.textContent=label;
-      const old=before?.get(label);
+      if(cue)labelChange(term,cue);
       if(old!==undefined&&old!==value){
        const prior=document.createElement('span');
        prior.className='weapon-prior';

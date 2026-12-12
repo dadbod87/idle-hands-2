@@ -1,3 +1,7 @@
+## December 11 · playability review
+
+On planning/astra-year-end start with [the December plan](DECEMBER_PLAYABILITY.md) and IH2-243. Preserve the December 11 closeout below or in CURRENT_SESSION for exact source verification. Prioritize the first session, responsive movement, traveler, Bag and combat before Bellwether Quay. Main remains at #107 at review time.
+
 ## December 11 · continuation closeout
 
 Start with the [December 11 repository closeout](handoffs/2026-12-11-continue-idle-hands-2.md). It records the verified GitHub queue, the exact playable checkpoint, the remaining browser checks, and what to build after acceptance.

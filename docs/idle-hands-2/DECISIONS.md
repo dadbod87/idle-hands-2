@@ -339,3 +339,7 @@ Finished original items and distinct follow-up techniques teach the first two ra
 ## November 30 — Wheelhouse and readable field combat
 
 The Wheelhouse joins two existing lower-floor branches using additive geometry. A fixed path, in-world signs and the Route card teach the shortcut without another switch, resource, timer or save field. The close-range blade provides a different choice alongside the rod, bow and staff. Keep combat cues tied to server-confirmed readiness. The timed satchel candidate applies a thirty-minute loss window to its ration while preserving earned gear and skill. The balance choice remains open for playtesting. [Review handoff](handoffs/2026-11-30-wheelhouse.md)
+
+## December 11 · first session before coastal expansion
+
+Nick requested a responsive world, higher-quality traveler and backpack, impactful combat and a playable game by year end if possible. The [proposed sequence](DECEMBER_PLAYABILITY.md) treats December 31 as a local playtest target. The worn pack plus Bag improvements, route, dates and scope are planning choices. Preserve long progression, free-first limits and separate hosting approval.

@@ -1,3 +1,7 @@
+## December 11 · playability review
+
+On planning/astra-year-end start with [the December plan](idle-hands-2/DECEMBER_PLAYABILITY.md) and IH2-243. Preserve the December 11 closeout below or in CURRENT_SESSION for exact source verification. Prioritize the first session, responsive movement, traveler, Bag and combat before Bellwether Quay. Main remains at #107 at review time.
+
 # November 23 — Bag equipment accepted
 
 PR #107 merged as `168e85720d680dd125d6204e84a12e455bf14878`. Its exact main checks passed 593 domain/database tests and 254 browser cases. [Verification](evidence/IH2-191/EXACT_CI.json).

@@ -1,8 +1,93 @@
 {
   "schema_version": 1,
-  "updated": "2026-11-30",
+  "updated": "2026-12-11",
   "authority": "docs/idle-hands-2/README.md",
   "tasks": [
+    {
+      "id": "IH2-243",
+      "title": "Verify the December neighborhood and first session",
+      "status": "queued",
+      "depends_on": [
+        "IH2-030"
+      ],
+      "goal": "Read docs/idle-hands-2/DECEMBER_PLAYABILITY.md. Establish a clean baseline on 08a1a39b and identify blockers before expansion.",
+      "acceptance": [
+        "Run the disposable three-group browser suite on the exact source and summarize unique results. Retain traces and fix any repeatable failures on a separate branch.",
+        "Record fresh closed-bridge and progressed routes, desktop and phone movement and combat, and preserve the #108 then #109 review order."
+      ],
+      "exclusions": [
+        "No saved services, hosting, new region or inferred acceptance."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IH2-244",
+      "title": "Make the traveler and market respond to movement",
+      "status": "queued",
+      "depends_on": [
+        "IH2-243"
+      ],
+      "goal": "Prove the character silhouette, worn pack and ground contact on the market road.",
+      "acceptance": [
+        "Compare four directions, stopping, collisions, gear layers and peer appearance at gameplay scale.",
+        "Verify terrain and one worker react to movement without idle, network or reduced-motion regressions."
+      ],
+      "exclusions": [
+        "No change to reach, inventory capacity or satchel ownership."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IH2-245",
+      "title": "Keep the traveler visible while using Bag",
+      "status": "queued",
+      "depends_on": [
+        "IH2-244"
+      ],
+      "goal": "Make inspecting, comparing and wearing a find easy to follow.",
+      "acceptance": [
+        "Match world and Gear appearances and preserve slot, focus and scroll.",
+        "Verify narrow touch, keyboard, delayed and rejected actions without accidental use."
+      ],
+      "exclusions": [
+        "No inventory migration or economy changes."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IH2-246",
+      "title": "Make a Pumpworks exchange readable in motion",
+      "status": "queued",
+      "depends_on": [
+        "IH2-245"
+      ],
+      "goal": "Teach timing through a practice strike and a moving enemy.",
+      "acceptance": [
+        "Verify distinct miss, block, hit and counter with sound muted and reduced motion.",
+        "Compare playback and confirm a repeated reply cannot double the impact or delay input."
+      ],
+      "exclusions": [
+        "No simulation pause, damage tuning or new enemy."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IH2-247",
+      "title": "Prove a repeatable local neighborhood build",
+      "status": "queued",
+      "depends_on": [
+        "IH2-246"
+      ],
+      "goal": "Deliver a reproducible local playtest with startup and recovery instructions.",
+      "acceptance": [
+        "Repeat fresh, returning and two-resident routes with persistence, restart, performance and device evidence.",
+        "Confirm final PR and main gates in order, reconcile implemented tracker cards and document remaining release limits."
+      ],
+      "exclusions": [
+        "No invitations, paid services, public launch or new expansion."
+      ],
+      "evidence": []
+    },
     {
       "id": "IH2-000",
       "title": "Choose architecture and establish the build system",
@@ -4580,7 +4665,8 @@
     {
       "id": "IH2-242",
       "title": "Sew and wear independent Work trousers",
-      "status": "in_progress",
+      "status": "blocked",
+      "blocked_reason": "Implemented with local proof. Reconcile with combined source acceptance after #108 and #109. Do not rebuild.",
       "owner_branch": "feat/tailored-work-trousers",
       "goal": "Give two early crafting choices and an independent leg slot that players can see alongside worn shoes, shirt and armor.",
       "depends_on": ["IH2-030"],

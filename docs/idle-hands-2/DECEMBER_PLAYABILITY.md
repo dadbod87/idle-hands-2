@@ -1,0 +1,45 @@
+# Idle Hands 2 · December playable build
+
+December 11 review · Working target for December 31, 2026
+
+Give someone a fresh character and let them find their way without coaching. They should recognize their character, leave a visible mark on the town, and have a reason to come back tomorrow. Aim first for a reproducible local build with fictional residents. Invited online play needs the separate [preview decision](PRIVATE_PREVIEW_PLAN.md). The dates below are targets for active development sessions.
+
+## What already works in the candidate
+
+Use [the December 11 source and acceptance record](handoffs/2026-12-11-continue-idle-hands-2.md). The playable source is **08a1a39b**. The December 11 handoff a5990510 changes only documentation. Main at 168e8572 ends with Bag equipment. The difference in src, server and tests alone spans 362 files. Check for existing behavior before implementing any old queued card. Work trousers already have [local proof](handoffs/2026-12-03-work-trousers.md). Keep their source acceptance open.
+
+- The optional first morning, gathering, timed work, placement and Journal return give the first session a purpose. Shared restoration, outings, homes, sewing and the Pumpworks give later sessions depth. The recorded new-resident walkthrough pre-opened the bridge. Test a truly empty district before assuming a lone player will progress.
+- The [market](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/desktop-market-carrier.png) has a clear road and landmark. The small frontal figure and carrier compete at a similar scale. Walking through the open foreground should reveal who moved and what they crossed. Town workers, waterways and birds already animate. Tie a few responses directly to the player.
+- [Gear](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/phone-night-shift-gear.png) shows useful individual icons and the selected lantern. [Bag](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/phone-pond-chime-bag.png) spends much of a narrow screen on one item's details and extra destinations. Keep the grid anchored while inspecting and returning. Give the traveler a recognizable worn pack as well.
+- In the [archive](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/phone-archive-strike-opening.png) the opening is announced below the character. In [Briar Hollow](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/phone-briar-two-thumb.png) the controls take a large share of the screen. Keep accessible text and make the target's pose tell the same story. Still captures cannot establish timing, latency or enjoyment. Review recorded motion and play it by hand.
+
+## One route to prove first
+
+From a fresh arrival, gather the required materials, make and place a planter, then start another job. Walk past the market while it runs. Try a safe practice exchange **if unlocked** or help the bridge. Return by Journal, collect once and reload. Tomorrow the planter should be where it was left and unfinished work should make sense. Run a second, explicitly progressed resident through a live Pumpworks encounter, recovery and return. Never accelerate progression to fit the demo.
+
+| Target | Build and verify | Stop condition |
+| --- | --- | --- |
+| Dec 11–14 · 243 | Preserve exact 08a1a39b in a clean checkout. Run all three disposable browser groups, retain reports, trace failures. Record the two routes above, time to first independent action and first point of confusion. | Identify every prerequisite, dead end and test failure. Fix blockers first. |
+| Dec 15–18 · 244 | Compare the current traveler with one redesigned walking rig at gameplay size. Add pack and responsive ground on the market stretch. | A new observer can point out the player, facing and terrain change without labels. |
+| Dec 19–21 · 245 | Carry the same outfit into Gear. Pick up, inspect, compare, wear, pack and return to the same slot on phone and desktop. | The player can tell what changed without hunting through the list. |
+| Dec 22–24 · 246 | Practice bell, then one moving enemy. Read the windup, step clear, turn and land a counter. | A muted replay distinguishes miss, block, hit and counter and explains damage taken. |
+| Dec 25–31 · 247 | Freeze additions, fix regressions and repeat the fresh, returning and two-resident routes against the release build. | Verify exact source, restart, compatibility and playability. Record unresolved issues and a known good rollback point. |
+
+## Implementation notes
+
+1. **Movement and identity.** Keep Phaser and the original illustrated style. Prototype on Aster with four facings and all seven frame indices from src/art/variety.ts. Use a clearer shoulder silhouette, planted feet, alternating arm swing and a small settle on stopping. Give the pack a flap and contrasting clasp from behind, one strap from the side and straps in front. Compare against the existing scale before changing camera zoom. Keep foot anchor, reach and collision fixed. Reuse one pose description for local, nearby and Gear rendering. Check the other three residents, coat, cape, lantern, headwear and seated/crafting poses before making it universal. A cosmetic pack must never imply possession of the recoverable field satchel.
+2. **Cause and effect.** Drive contact from actual displacement after collision resolution. Sample the same ground geometry used by TownRoads. Alternate a small grass bend with a dry path scuff and opt-in sound. Let one nearby worker glance up, then resume carrying after the player passes. Give the worker a cooldown and test standing at the boundary. No emissions against a wall, on teleport, menu, hidden tab or room load. Pool effects locally, cull offscreen and avoid new network traffic or idle work. Keep muted and reduced-motion equivalents.
+3. **Bag.** Reuse existing inventory IDs, arrangement, server checks and keyboard focus. Keep worn and carried states distinct by shape and text. Put the most relevant action next to the selected item, show the consequence before committing and preserve explicit use. Restore focus, scroll and selection after returning. Verify a full bag, duplicate stacks, delayed confirmation and a rejected action.
+4. **Combat.** Extend existing WorldScene impact, combat-cues and enemy opening logic. Show immediate anticipation on input. Synchronize recoil, contact shape and optional sound with the confirmed outcome once. Try a 50 ms pose hold on a heavy counter only. Never pause simulation, extend an opening or displace authoritative feet. Compare against no hold in motion. Keep warnings clear of thumbs and effects. Test late and repeated replies, misses, defeat, recovery, muted play and reduced motion.
+
+## Shipping discipline
+
+Start local experiments from the same candidate while verification runs. Keep a separate unmodified checkout for evidence. Review #108, then draft #109 when ready, then reconcile the combined candidate and the polish changes. Recheck exact heads and new main after each merge. Batch related fixes before hosted runs. Follow [Actions policy](ACTIONS_USAGE_POLICY.md). No change to spending, saved services or the original game.
+
+Use 1440×900, 390×844, 360×640, 320-wide, 844×390 and 200% text. Record a comparable walk and fight before and after. Check touch, pointer, keyboard, readable targets and half the viewport available for play. Measure desktop p95 frame time against 20 ms, initial compressed transfer against 5 MB and sustained physical-phone performance against 30 fps. Label emulation explicitly. Require physical-phone review before invited beta. Keep the existing database, restart, concurrency, visibility and exact CI gates.
+
+If time slips, cut the second terrain effect, extra fittings and additional enemies first. Protect movement, the first craft, honest combat feedback, save recovery and a repeatable startup. If acceptance slips, report a local candidate with its remaining gaps. Park Bellwether Quay, chart, ferry, new regions, more recipes and wider combat progression until this route passes. Resume the safe coastal walk first.
+
+## Review record · December 11
+
+Reviewed the source, GitHub heads and runs, December 4 captures and prior handoffs. No runtime change or fresh live playthrough. On a5990510, npm run build passed with a chunk size warning. The system Node 26 run failed three pinned-runtime checks. Running the same test files with Node 24.22.2 passed 563 with 85 skipped. No database or browser acceptance claimed. The December 4 record lists 383 collected browser cases across three groups. The review branch passed npm run check:plan (194 tasks and ten tracker tests), python3 tools/verify-game-skills.py and git diff --check. The generated prompt selects IH2-243. No hosted runs or retries requested.

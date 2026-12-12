@@ -41,3 +41,17 @@ Art provenance • Original authored SVG geometry in art.ts and icons.ts. The re
 ## Local evidence
 
 On December 12, strict TypeScript and eight Node tests passed, including 1,500 solvable layouts with salvage, 150 charter solutions through ordinary movements covering all seven challenge types, a twelve-ledger crafting route, duplicate protection and property limits. Chrome passed at 1440×900, 390×844, 320×568 and 844×390 with survey, crafting, moving, dive reload and escape, retreat, ordinary movement and damaged save preservation. These are simulated viewports. PostgreSQL returned three personal draws for 24 competing resolutions, three deposits for 60 claim attempts after a simulated rollback, one winning deed and preservation of the losing resident’s home and design. Physical mobile, multiplayer UI, real player pacing and launch acceptance remain open.
+
+## Solo package follow-up · December 12
+
+Build with `python3 tools/package-solo.py --coast`. Without the option, the ordinary solo package is unchanged in scope. The optional package adds a coast entry after the starter objectives under square Places and matches Quay, tide and survey searches. An embedded solo trip borrows the base traveler and headwear. Other equipment stays in town. Its return button restores Places without reloading the town. The Journal reads the three surveyed markers for a cosmetic chart only. No inventory, land or credits transfer. The coast save belongs to this origin and browser, separate from standalone file URLs. Use one tab. Local files are not authenticated multiplayer receipts.
+
+Two ledgers unlock the glassworks at Iona’s bench. Light a 5×5 panel to satisfy the row and column totals. Alternative designs count. A completed panel costs two glass and one brass and earns one star. Twelve briefs rotate through four orientations, then repeat. The gallery retains the last twelve pieces. Six finishes unlock through ledger ten. Selected art appears at the estate and on the pier. Drafts are temporary until fired.
+
+### Evidence
+
+- 32043cd831 passed the 796-test disposable local runner including a PostgreSQL restart. The phone return ticket then exposed an asynchronous stale label.
+- c9be73f1b3 refreshes the ticket synchronously. All ten existing packaged journeys passed. The focused shared-town Collector test confirmed recovery, private Journal visibility and the new odds text. The art and design input checks passed after reviewing the entry point and updating the current hash only.
+- f99b05ce10 passed all 432 package file checks and 12 isolated coast tests. Four Chrome layouts used four different resident and hat pairings. Each verified search, partial return, survey completion, unchanged town data, decoded chart, reload, glass firing and reopening the gallery. Artisan tests replay legal synthetic actions to reach ledger two. No physical Windows or mobile devices were tested.
+
+Re-run `IH2_SOLO_EXTRACTED=/path/to/Idle-Hands-2 node --experimental-strip-types studies/bellwether/package-check.mjs` with the solo player closed.

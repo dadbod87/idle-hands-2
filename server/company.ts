@@ -1,0 +1,77 @@
+import {randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
+import type {Pool} from 'pg';
+import {z} from 'zod';
+import {COMMONS_STOPS} from '../src/game/town-expansion.ts';
+
+const looks=['aster','bea','casey','devon'] as const;
+const credentials=z.object({
+ name:z.string().trim().regex(/^[A-Za-z][A-Za-z0-9_-]{2,19}$/),
+ password:z.string().min(10).max(128)
+}).strict();
+const request=z.union([credentials,credentials.extend({invite:z.string().min(1).max(64),look:z.enum(looks)}).strict()]);
+const derive=(password:string,salt:string)=>new Promise<Buffer>((resolve,reject)=>
+ scrypt(password,salt,64,{N:32768,r:8,p:2,maxmem:64*1024*1024},(err,key)=>err?reject(err):resolve(key)));
+type Location={room:string;position:{x:number;y:number}};
+type Member={id:string;name:string;marks:string[]};
+export function discoveries({room,position:{x,y}}:Location){
+ if(room==='workshop'&&Math.hypot(x-5,y-5)<=2)return ['workshop','bench'];
+ if(room!=='square')return [room];
+ const marks=['square'];
+ for(const stop of COMMONS_STOPS)if(Math.hypot(stop.point.x-x,stop.point.y-y)<=3)marks.push(stop.id);
+ for(let j=0;j<12;j++)for(let i=0;i<16;i++)
+  if(Math.hypot(i*8+4-x,j*8+4-y)<12)marks.push(String(j*16+i));
+ return marks;
+}
+
+export async function createCompany(pool:Pool,invite:string){
+ if(!invite.trim()||invite.length>64)throw Error('A private invitation is required.');
+ await pool.query('create schema if not exists ih2_company; revoke all on schema ih2_company from public; create table if not exists ih2_company.members (seat integer primary key check(seat between 1 and 10), id text unique not null, name text not null, salt text not null, digest bytea not null, marks text[] not null default array[]::text[]); create unique index if not exists member_handle on ih2_company.members (lower(name));');
+ const members=new Map<string,Member>();
+ for(const row of (await pool.query<Member>('select id,name,marks from ih2_company.members')).rows)members.set(row.id,row);
+ const sessions=new Map<string,string>();
+ const attempts:number[]=[];
+ return {
+  // Stable IDs let the existing game resolve the right sprite even for offline owners.
+  roster:looks.flatMap(look=>Array.from({length:10},(_,i)=>({id:'crew-'+look+'-'+(i+1),name:'Traveler'}))),
+  member:(id:string)=>members.get(id),
+  issue(id:string){const token=randomBytes(24).toString('hex');sessions.set(id,token);return token;},
+  valid:(id:string,key:unknown)=>typeof key==='string'&&sessions.get(id)===key,
+  revoke:(id:string)=>sessions.delete(id),
+  async visit(id:string,location:Location){
+   const member=members.get(id)!;
+   const fresh=discoveries(location).filter(mark=>!member.marks.includes(mark));
+   if(!fresh.length)return;
+   await pool.query('update ih2_company.members set marks=array(select distinct unnest(marks || $2::text[])) where id=$1',[id,fresh]);
+   member.marks.push(...fresh);
+  },
+  async authenticate(input:unknown){
+   const parsed=request.safeParse(input);
+   if(!parsed.success)return null;
+   const data=parsed.data;
+   const now=Date.now();
+   while(attempts.length&&attempts[0]<now-60_000)attempts.shift();
+   if(attempts.length>=30)return null;
+   attempts.push(now);
+   if('invite' in data){
+    if(data.invite!==invite)return null;
+    const salt=randomBytes(16).toString('hex'),digest=await derive(data.password,salt);
+    const client=await pool.connect();
+    try{
+     await client.query('begin');
+     await client.query('lock table ih2_company.members in share row exclusive mode');
+     const result=await client.query<Member>(
+      "insert into ih2_company.members(seat,id,name,salt,digest) select n,'crew-'||$1::text||'-'||n,$2,$3,$4 from generate_series(1,10) n where not exists(select 1 from ih2_company.members where seat=n) order by n limit 1 on conflict do nothing returning id,name,marks",
+      [data.look,data.name,salt,digest]);
+     await client.query('commit');
+     const member=result.rows[0];
+     if(member)members.set(member.id,member);
+     return member??null;
+    }catch(error){await client.query('rollback');throw error;}finally{client.release();}
+   }
+   const {rows:[row]}=await pool.query('select id,salt,digest from ih2_company.members where lower(name)=lower($1)',[data.name]);
+   const digest=await derive(data.password,row?.salt??randomBytes(16).toString('hex'));
+   return row&&timingSafeEqual(row.digest,digest)?members.get(row.id):null;
+  }
+ };
+}
+export type Company=Awaited<ReturnType<typeof createCompany>>;

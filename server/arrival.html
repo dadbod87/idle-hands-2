@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Idle Hands II · The Last Ferry</title>
+<link rel="icon" href="/art/identity/neighborhood-tab.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ffeccb;background:radial-gradient(ellipse at 15% 95%,#315952,transparent 70%),#101d26;font:16px/1.5 system-ui;min-height:100svh;display:grid;place-items:center;padding:4vw}
+main{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6vw;max-width:960px}
+article{padding:clamp(18px,3vw,36px);background:#10242a;border:1px solid #a18d64;border-radius:18px;box-shadow:0 20px 60px #07151a88}
+h1,h2{font:normal clamp(44px,6vw,80px)/1 Georgia;margin:16px 0}h2{font-size:30px}
+small{color:#f5c47f;text-transform:uppercase;letter-spacing:.18em;font-weight:700}
+p{max-width:40ch;color:#c4d9d0}label{display:block;margin:12px 0;font-size:14px}
+input,button,a{font:inherit;color:inherit;width:100%;padding:11px;border-radius:8px;border:1px solid #607c78;background:#0e191d}
+button,a{display:block;background:#ecc27c;font-weight:700;color:#172c2f;cursor:pointer;text-align:center}
+button:disabled{opacity:.6}#switch{background:transparent;border:0;color:#c9dedb;margin-top:6px}fieldset{display:flex;border:none;padding:0;justify-content:space-between;margin:0 0 14px}fieldset label{padding:2px;border:1px solid transparent;border-radius:8px;cursor:pointer;display:grid;justify-items:center}fieldset label:has(:checked){background:#294143;border-color:#eac780}i{width:64px;height:80px;display:block;background-size:1792px 80px}
+[hidden]{display:none!important}#message{color:#ffdb98}
+@media(max-width:740px){main{display:block}i{zoom:.8}section p{margin:9px 0}h1{margin:8px 0}article{margin:18px auto}}
+</style></head>
+<body><main><section><small>Idle Hands II &nbsp; / &nbsp; Ledgerwick</small>
+<h1>The last ferry</h1><p>The ferryman hands you a brass bell with no clapper. “My sister rang this every night to bring the boats home. Three nights ago the river rose, and she vanished.”</p>
+<p>Inside the bell, someone has scratched a message in fresh wax. <em>Find my bench. Follow the blue thread.</em></p>
+</section><article><small>Company of ten</small>
+<a href="/play?town&company" hidden>Continue your journey</a>
+<form><h2>Sign in</h2>
+<label>Resident name<input name="name" required minlength="3" maxlength="20" pattern="[A-Za-z][A-Za-z0-9_\-]{2,19}" autocomplete="username" title="Start with a letter. Use 3–20 letters, digits, underscores or dashes."></label>
+<label>Password · 10 or more characters<input type="password" name="password" required minlength="10" maxlength="128" autocomplete="current-password"></label>
+<div hidden id="new"><label>Invitation code<input name="invite" type="password" autocomplete="off" maxlength="64" disabled required></label>
+<fieldset><legend>Choose your appearance</legend></fieldset></div>
+<button>Board the ferry</button><button type="button" id="switch">Create a resident</button></form>
+<div role="status" id="message"></div>
+</article></main>
+<script>
+const form=document.querySelector('form'), toggle=document.querySelector('#switch'), box=document.querySelector('#new'), message=document.querySelector('#message'), headers={'X-IH2-Schema':'__SCHEMA__','Content-Type':'application/json'};
+for(const [look,title] of Object.entries({aster:'Teal jacket',bea:'Apron',casey:'Olive vest',devon:'Blue cap'})){
+ const label=document.createElement('label');
+ label.innerHTML='<i style="background-image:url(/art/travelers/resident-'+look+'.svg)"></i><input type="radio" name="look" value="'+look+'" aria-label="'+title+'" '+(look==='aster'?'checked':'')+'>';
+ form.querySelector('fieldset').append(label);
+}
+fetch('/api/town/atlas',{headers}).then(r=>{if(r.ok)document.querySelector('a').hidden=false}).catch(()=>{});
+toggle.onclick=()=>{
+ box.hidden=!box.hidden;form.elements.invite.disabled=box.hidden;
+ form.elements.password.autocomplete=box.hidden?'current-password':'new-password';
+ document.querySelector('h2').textContent=box.hidden?'Sign in':'Create a resident';
+ toggle.textContent=box.hidden?'Create a resident':'I have a resident';
+ message.textContent='';
+};
+form.onsubmit=async e=>{
+ e.preventDefault();const data=new FormData(form);if(box.hidden)data.delete('look');
+ const submit=form.querySelector('button');submit.disabled=true;message.textContent='Checking the passenger book…';
+ try{
+  const r=await fetch('/api/town/login',{method:'POST',headers,body:JSON.stringify(Object.fromEntries(data))});
+  if(!r.ok){message.textContent=(await r.json()).message;return}
+  location.replace('/play?town&company'+(box.hidden?'':'&arrival'));
+ }catch{message.textContent='Town is out of reach. Check your connection and sign in again.'}
+ finally{submit.disabled=false}
+};
+</script></body></html>

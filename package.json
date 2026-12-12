@@ -21,7 +21,8 @@
     "check:design": "tsc -p tsconfig.design.json && node --experimental-strip-types tools/check-design-plan.ts",
     "test:browser:shard": "node tools/run-browser-shard.mjs",
     "profile:shared": "node --experimental-strip-types tools/profile-shared-loop.ts",
-    "profile:sessions": "node --experimental-strip-types tools/session-profile.ts"
+    "profile:sessions": "node --experimental-strip-types tools/session-profile.ts",
+    "town:company": "node --experimental-strip-types server/company-host.ts"
   },
   "dependencies": {
     "pg": "8.16.3",

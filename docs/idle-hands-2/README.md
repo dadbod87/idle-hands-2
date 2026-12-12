@@ -2,6 +2,8 @@ Public source verified November13 at https://github.com/dadbod87/idle-hands-2 af
 
 # Idle Hands 2.0 — planning and build home
 
+[Production checklist](PRODUCTION.md) · [Ten-player browser test and screenshots](../evidence/company/README.md)
+
 ## December 12 · Verified local playtest
 
 Read the [local handoff](handoffs/2026-12-12-local-rehearsal.md) for game a73fe0f4, the offline package, save checks and remaining player observations. Main is still ffd41f50.

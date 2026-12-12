@@ -1,0 +1,35 @@
+# Ledgerwick · Company of Ten
+
+December 12, 2026 · Local browser playtest. [Production checklist](../../idle-hands-2/PRODUCTION.md)
+
+![Walking across Ledgerwick from the workshop toward the Market Shelter](ledgerwick.png)
+
+![After the investigation and the fairground survey, the map still hides unvisited sectors](atlas.png)
+
+## What ran
+
+The private host serves the built Phaser browser game and the existing online town from one loopback origin. Ten separate Chrome contexts registered against an isolated PostgreSQL database. Each received nine other names over the presence stream. An eleventh account, the old practice identity form and a wrong password were refused. A new resident reached the bench from the opening.
+
+After stopping and restarting the Node host, the resident signed in again and retained the bench clue. The guided route reached the Market Shelter, orchard, pond and Riverwalk, then the two meadows and East Commons. The chart in this run recorded 100 of 192 sectors. A signed-out cookie was refused. A fresh browser recovered the identical discovery set. All ten users subsequently signed back in and each received nine other names again.
+
+This validates one local machine and the scripted paths. It does not establish internet capacity, ten human playtesters, every save field across devices or a production service. Personal workshops and private interiors have separate visibility rules. The riverbank activity study still runs separately.
+
+## Local setup
+
+1. Use Node 24, PostgreSQL 16, a dedicated empty database named `ih2_company` on loopback and a role that owns the database and can run the existing migrations. Keep it separate from test, practice and solo data.
+2. Install the lockfile dependencies with `npm ci` and run `npm run build`. Set `IH2_DATABASE_URL` privately for that database. Supply `IH2_INVITE` through the host environment or a user-readable-only `.local/club-invite` file. Never commit credentials.
+3. Run `npm run town:company` from the repository root. Open [the local entrance](http://127.0.0.1:4199/). Create a resident with an original handle, appearance and separate password. Only registration needs the invitation. Ten **registered** seats exist. Signing out keeps the seat. Replacing a login invalidates its previous session. Host restart requires signing back in.
+4. Atlas opens the chart, active investigation, optional survey and sign out. The shared town stores the workshop on the server. Solo browser saves are separate. Room transitions checkpoint position. Exact walking coordinates can roll back to the last checkpoint.
+5. Keep this host on loopback. Before remote use, complete the hosting checks in the production list. A future HTTPS proxy must preserve Origin, rewrite Host to the loopback upstream, stream events without buffering and set `IH2_PUBLIC_ORIGIN` to the exact external HTTPS origin on the server. Run only one town process. No external URL has been deployed.
+
+## Repeatable proof
+
+Use a fresh disposable `ih2_company_test` database with synthetic credentials and installed Chrome. Set the test environment for both the server and scripts with `IH2_DATABASE_URL`, `IH2_PORT=4298`, a test-only `IH2_INVITE` and a test-only `IH2_TEST_PASSWORD` of at least ten characters. Start the host. Run each script with Node 24 and `--experimental-strip-types`.
+
+1. `tools/check-company.mjs` registers all ten synthetic accounts and reaches the first clue.
+2. Stop and restart the host using the same test database. Run `tools/check-company-story.mjs` to complete the walks, log out and verify progress.
+3. Run `tools/check-company.mjs --return` for ten returning accounts. Screenshots are written under the ignored local proof folder.
+
+## Six-hour ferry study
+
+The separate `studies/bellwether/ferry-clock.mjs` rehearsal remained in construction after 21,540,010 ms and opened at 21,600,001 ms. Its assertions checked both directions, an invalid location, missing access and contribution replay. The live town still needs the project and physical dock integrated.

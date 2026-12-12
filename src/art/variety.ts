@@ -3,7 +3,7 @@ export const RESIDENT_IDS=['aster','bea','casey','devon'] as const;
 export type ResidentId=typeof RESIDENT_IDS[number];
 export const TREE_KINDS=['oak','birch','fruit'] as const;
 export const BUILDING_KINDS=['workshop','cafe'] as const;
-export function residentArt(id:string):ResidentId{return RESIDENT_IDS.includes(id as ResidentId)?id as ResidentId:'devon';}
+export function residentArt(id:string):ResidentId{id=/^crew-([a-z]+)-(?:[1-9]|10)$/.exec(id)?.[1]??id;return RESIDENT_IDS.includes(id as ResidentId)?id as ResidentId:'devon';}
 export function residentFrame(facing:Facing,frame:number){return FACINGS.indexOf(facing)*7+Math.max(0,Math.min(6,Math.floor(frame)));}
 // Keep10Hz idle motion on real elapsed time; bound a long resume gap.
 export const cosmeticStep=(delta:number)=>Number.isFinite(delta)?Math.min(150,Math.max(0,delta)):0;

@@ -1,0 +1,79 @@
+import {TOWN_SCHEMA} from '../game/protocol-version.ts';
+import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_STOPS,COMMONS_TREES} from '../game/town-expansion.ts';
+import type {Room,Point} from '../game/world.ts';
+
+const headers={'X-IH2-Schema':TOWN_SCHEMA,'Content-Type':'application/json'};
+const chapters=[
+ ['bench','The blue thread','Walk with WASD or tap open ground. Follow the path to the workshop and stand by the work bench. Use the action button to inspect it. Your Bag holds supplies and the Journal tracks work.'],
+ ['commons-market','A maker’s mark','Blue thread knots a receipt to the bench. “Mara. One brass clapper. Paid in pears.” Someone has stamped the Market Shelter seal on the back.'],
+ ['commons-orchard','The missing delivery','The market keeper remembers Mara. “She didn’t buy that clapper. She traded it for rope. Took the entire coil east to the orchard.”'],
+ ['commons-pond','A line in the water','At the last tree the rope runs south, heavy with wet leaves. A wooden float bears the crest of Founders’ pond.'],
+ ['commons-riverwalk','The night crossing','In the reeds, a salvaged skiff. Ten tiny handprints on the hull. A note under the seat reads “All safe. Meet us at Riverwalk.”'],
+] as const;
+const side=[['commons-west','Willow meadow'],['commons-meadow','South meadow'],['commons-green','East Commons']] as const;
+function chart(marks:Set<string>,point?:Point){
+ const canvas=document.createElement('canvas');
+ canvas.width=768;canvas.height=576;canvas.style.cssText='display:block;width:100%;max-width:440px;margin:10px auto;border:2px solid #a78550;border-radius:10px';
+ const g=canvas.getContext('2d')!;
+ g.scale(6,6);g.fillStyle='#182e37';g.fillRect(0,0,128,96);
+ g.strokeStyle='#415156';g.lineWidth=.15;g.beginPath();
+ for(let i=0;i<192;i++){
+  const x=i%16*8,y=Math.floor(i/16)*8;
+  g.strokeRect(x,y,8,8);if(marks.has(String(i)))g.rect(x,y,8,8);
+ }
+ g.save();g.clip();g.fillStyle='#88ae79';g.fillRect(0,0,128,96);
+ g.fillStyle='#debe82';for(const rect of COMMONS_PATHS)g.fillRect(rect[0],rect[1],rect[2],rect[3]);
+ g.fillStyle='#478c9b';for(const rect of COMMONS_PONDS)g.fillRect(rect[0],rect[1],rect[2],rect[3]);
+ g.fillStyle='#355f4c';for(const p of COMMONS_TREES){g.beginPath();g.arc(p.x,p.y,.9,0,Math.PI*2);g.fill();}
+ g.restore();
+ const labels=[];
+ for(const stop of COMMONS_STOPS)if(marks.has(stop.id)){
+  labels.push(stop.name);const {x,y}=stop.point;
+  g.fillStyle='#ffe69d';g.fillRect(x-1,y-1,2,2);
+  g.font='bold 3.2px Georgia';g.textAlign='center';g.strokeStyle='#162c33';g.lineWidth=1;
+  g.strokeText(stop.name,x,y-2);g.fillText(stop.name,x,y-2);
+ }
+ if(point){g.beginPath();g.arc(point.x,point.y,1.7,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle='#a33620';g.lineWidth=.8;g.stroke();}
+ canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Discovered landmarks · '+(labels.join(', ')||'none yet'));
+ return canvas;
+}
+export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>void,point?:Point){
+ const page=document.createElement('section');body.append(page);
+ const note=(text:string,tag='p')=>{const p=document.createElement(tag);p.textContent=text;page.append(p);return p;};
+ const action=(label:string,fn:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;page.append(b);};
+ const status=note('Opening your chart…');
+ try{
+  const response=await fetch('/api/town/atlas',{headers,cache:'no-store'});
+  if(response.status===401){window.location.replace('/');return;}
+  if(!response.ok)throw Error();
+  const {name,marks}=await response.json();
+  if(!page.isConnected)return;
+  const seen=new Set<string>(marks);
+  const index=chapters.findIndex(([id])=>!seen.has(id));
+  status.textContent=name+' · '+(index<0?'The last ferry · Epilogue':'The last ferry · '+(index+1)+' of '+chapters.length);
+  if(index<0){
+   note('Keeper of the Crossing','h3');
+   note('Mara is teaching ten children to tie knots on the bank. She grins when she sees your bell. “Keep it. My brother will hear us coming.” The children strike the hull in unison. A ferry answers from the fog.');
+  }else{
+   const [id,title,text]=chapters[index];
+   note(title,'h3');note(text);
+   action('Walk to '+(id==='bench'?'the work bench':COMMONS_STOPS.find(s=>s.id===id)!.name),()=>go(id==='bench'?'workshop':'square',id));
+   note('Follow the guided walk or explore on your own and check Atlas for clues.');
+  }
+  const count=marks.filter((m:string)=>/^\d+$/.test(m)).length;
+  note('Ledgerwick · '+count+' / 192 sectors','h3');
+  page.append(chart(seen,point));
+  note(point?'The white marker shows your position. Dark squares are unexplored.':'Step outside into town to see your position.');
+  const next=side.find(([id])=>!seen.has(id));
+  if(next){
+   note('Side quest · A place for the fair','h3');
+   note('Scout both meadows and the green for a new fairground. '+side.filter(([id])=>seen.has(id)).length+' of 3 surveyed.');
+   action('Walk to '+next[1],()=>go('square',next[0]));
+  }else note('Fairground scout · The committee chose East Commons. They liked the shade. And the short walk to lunch.');
+  note('Your town workshop, home and discoveries follow your account. The separate solo game uses this browser.');
+  action('Sign out',async()=>{
+   try{const r=await fetch('/api/town/logout',{method:'POST',headers,body:'{}'});if(r.ok||r.status===401){window.location.replace('/');return;}}catch{}
+   note('Could not confirm sign out. Try again.');
+  });
+ }catch{status.textContent='Your chart could not be loaded. Reopen Atlas to retry.';}
+}

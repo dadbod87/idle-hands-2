@@ -36,3 +36,7 @@ Each bound ledger from number three sponsors one launch in the Lantern processio
 ## Leave your mark on the coast
 
 Open Logbook after the third survey. Invite Pipkin under Companions. Open Guild orders to check seals for past work. Try a different dye and emblem at your estate. Visit again after dark or in a shower to see the lights and puddles. Weather never alters a reward.
+
+## Compare two dive kits
+
+After your first Tide vault escape, try the Kelp bellows. Notice the air counter and what you get from a cache. Would you go back to the original kit on deeper dives? Reef fins trade vent refills for easier currents. The Wrecker’s satchel rewards shorter routes. You can also unlock every kit through guild seals.

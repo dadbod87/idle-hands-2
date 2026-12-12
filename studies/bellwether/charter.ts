@@ -1,3 +1,4 @@
+import {kits} from './dive-kit.ts';
 // Optional mastery objectives. Only advertise a contract if an escape route exists.
 import type {Room,Dive} from './coast.ts';
 export const challenges=[
@@ -25,7 +26,7 @@ export function achieved(d:Dive,rooms:Room[]){
  const seen=d.visited.map(i=>rooms[i]);
  return qualifies(d.charter,seen.filter(k=>k==='cache').length,d.relic,seen.includes('air'),d.air);
 }
-export function offer(rooms:Room[],air:number,seed:number){
+export function offer(rooms:Room[],air:number,seed:number,kit=0){
  // Dominance pruning: for the same room and picked-up items more air always wins.
  const best=new Map<number,number>(),possible=new Set<number>();
  function visit(at:number,mask:number,left:number,seals:number,caches:number,star:boolean,vent:boolean){
@@ -39,11 +40,11 @@ export function offer(rooms:Room[],air:number,seed:number){
   if(left===0)return;
   for(const n of [at+1,at-1,at+4,at-4]){
    if(n<0||n>15||Math.abs(n%4-at%4)>1)continue;
-   const tile=rooms[n],remaining=left-(tile==='surge'?2:1);
+   const tile=rooms[n],remaining=left-(tile==='surge'?kits[kit].wave:1);
    if(remaining<0)continue;
    const bit=1<<n;
    const fresh=!(mask&bit)&&['seal','cache','relic','air'].includes(tile);
-   visit(n,fresh?mask|bit:mask,remaining+Number(fresh&&tile==='air')*3,
+   visit(n,fresh?mask|bit:mask,remaining+Number(fresh&&tile==='air')*kits[kit].vent,
     seals+Number(fresh&&tile==='seal'),caches+Number(fresh&&tile==='cache'),
     star||tile==='relic',vent||tile==='air');
   }

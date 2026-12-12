@@ -29,7 +29,14 @@ for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390]]){
  await page.reload();
  for(const id of [8,9,10,11,7,3])await action('step',id);
  await action('leave');
- await travel(6);await action('dive',0);await action('abort');
+ await travel(6);await action('locker');await fit();await snap('locker');
+ await action('kit',1);
+ assert.match(await page.locator('[data-action=dive][data-id="0"]').innerText(),/12 air/);
+ await action('dive',0);
+ await page.reload();
+ assert.match(await page.locator('#heading').innerText(),/12 air left/);
+ assert.match(await page.locator('#body').innerText(),/Kelp bellows/);
+ await action('abort');
 
  await click('#journal');assert.match(await page.locator('#body').innerText(),/Heron Lodge/);
  assert.match(await page.locator('#body').innerText(),/Slack water × 1/);

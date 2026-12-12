@@ -37,3 +37,7 @@ The banner moves with you. Weather never changes your earnings.
 A friend you invite follows you in the town square, workshop and garden.
 The chart in Journal lets you leave them at the quay or bring them along.
 They wait outside combat and never change the odds of a drop.
+
+After your first Tide vault escape, open Dive gear. Extra air, cheaper
+currents and larger first caches each have a cost. Equipment is free to
+swap between dives. Guild seals can unlock every kit through crafting.

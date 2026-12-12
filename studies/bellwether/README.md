@@ -81,3 +81,7 @@ Companions travel with you on the quay and can be changed freely. The survey, fi
 Each guild tracks work you have already done. The Chandlers count bound ledgers, the Glaziers count fired panes and the Sounders count escapes plus completed charters. A single path can earn every design. Claim each qualifying order once for a seal and your choice of one supply. The first eighteen seals open eight cloth colors, eight emblems and three cuts. Your selection follows your deed. Later orders keep paying supplies.
 
 Run the isolated checks from the repository root with Node 24. Use `node studies/bellwether/build.mjs` after creating .local, then `node studies/bellwether/sky-check.mjs`. Run `node tools/portable-solo.mjs` before `node --experimental-strip-types studies/bellwether/guild-check.mjs`. The four sky previews use cosmetic fixtures. The guild check replays four valid ledger histories as one progressed resident and verifies the spending and estate screens.
+
+### Tide vault loadouts
+
+Open Dive gear before entering the vault. The default Harbor issue kit preserves old runs. The first escape or two guild seals opens Kelp bellows, with more air but shallow caches. Two charters or four seals open Reef fins, which save air on waves but refill less at vents. Two Spring surge escapes or seven seals open the Wrecker’s satchel, a larger first cache in exchange for one starting air. Issued charter checks use the equipped movement and vent costs. Equipment stays fixed until escape or retreat. The individual pearl roll stays unchanged.

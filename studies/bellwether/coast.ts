@@ -1,3 +1,4 @@
+import {kits,kitAccess,contents,airAt} from './dive-kit.ts';
 import {guildJobs,permits,seals,type Livery} from './guild.ts';
 import {companion} from './companions.ts';
 import {fleet,launch,boats,type Fleet} from './procession.ts';
@@ -15,13 +16,14 @@ export const marks=['Breakwater','Old mooring','Beacon'] as const;
 export const tides=['Slack water','Spring surge','King tide'] as const;
 export const artisans=['Iona','Bram','Sorrel'] as const;
 export type Trio=[number,number,number];
-export type Dive={charter:number;seed:number;depth:number;room:number;air:number;visited:number[];haul:Trio;keys:number;relic:boolean};
-export type State={guild:Trio;livery:Livery|null;friend:number|null;fleet:Fleet;glass:Glass;medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
+export type Dive={kit:number;charter:number;seed:number;depth:number;room:number;air:number;visited:number[];haul:Trio;keys:number;relic:boolean};
+export type State={kit:number;guild:Trio;livery:Livery|null;friend:number|null;fleet:Fleet;glass:Glass;medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
  goods:Trio;choice:boolean;designs:number[];display:number[];dives:number;wins:Trio;relics:number;restored:number;gathers:number;dive:Dive|null};
 export type Move=
  |{type:'survey'|'home'|'make'|'ship'|'choose'|'display'|'dive'|'step'|'light'|'exchange';id:number}
  |{type:'fire';job:number;bits:string;finish:number}
  |{type:'launch';round:number;cells:number[];bonus:number}
+ |{type:'kit';id:number}
  |{type:'sign';id:number;order:number;bonus:number}
  |{type:'fly';style:Livery|null}
  |{type:'companion';id:number}
@@ -31,7 +33,7 @@ export type Move=
  |{type:'leave';roll:number}
  |{type:'restore'|'bind'|'abort'};
 export function empty():State{
- return {guild:[0,0,0],livery:null,friend:null,fleet:fleet(),glass:freshGlass(),medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
+ return {kit:0,guild:[0,0,0],livery:null,friend:null,fleet:fleet(),glass:freshGlass(),medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
 }
 export function rand(seed:number){
  let x=seed>>>0;
@@ -66,7 +68,7 @@ export function board(seed:number,depth:number):Room[]{
  return result;
 }
 export function cost(d:Dive,id:number){
- return board(d.seed,d.depth)[id]==='surge'?2:1;
+ return board(d.seed,d.depth)[id]==='surge'?kits[d.kit].wave:1;
 }
 export function canStep(d:Dive,id:number){
  if(d.room===3||!Number.isInteger(id)||!adjacent(d.room,id)||id<0||id>15)return false;
@@ -118,8 +120,8 @@ export function act(before:State,move:Move,revision=before.rev):State{
    if(!d.visited.includes(i)){
     d.visited.push(i);
     if(kind==='seal')d.keys++;
-    if(kind==='air')d.air+=3;
-    if(kind==='cache')d.haul[(i+d.seed)%3]+=1+d.depth;
+    if(kind==='air')d.air+=kits[d.kit].vent;
+    if(kind==='cache')d.haul[(i+d.seed)%3]+=contents(d.kit,d.depth,!d.haul.some(Boolean));
     if(kind==='relic')d.relic=true;
    }
   }else return before;
@@ -157,11 +159,15 @@ export function act(before:State,move:Move,revision=before.rev):State{
   case 'home':
    if(!valid(i,3)||s.survey.length!==3||s.home===i)return before;
    s.home=i;break;
+  case 'kit':
+   if(!valid(i,kits.length)||s.survey.length!==3||s.kit===i||!kitAccess(s)[i])return before;
+   s.kit=i;break;
   case 'dive':
    if(!valid(i,3)||!depthOpen(s,i)||s.survey.length!==3)return before;
    s.dives++;
    const seed=(Math.imul(s.dives,2654435761)+i*12347)>>>0;
-   s.dive={seed,charter:offer(board(seed,i),10-i,seed),room:12,depth:i,air:10-i,keys:0,visited:[12],haul:[0,0,0],relic:false};
+   const air=airAt(s.kit,i);
+   s.dive={kit:s.kit,seed,charter:offer(board(seed,i),air,seed,s.kit),room:12,depth:i,air,keys:0,visited:[12],haul:[0,0,0],relic:false};
    break;
   case 'launch':{
    if(!valid(move.bonus,3))return before;

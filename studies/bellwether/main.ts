@@ -1,3 +1,4 @@
+import {kits,kitAccess,airAt,kitArt} from './dive-kit.ts';
 import {guildDesk} from './guild-ui.ts';
 import {seals,guildJobs} from './guild.ts';
 const desk=guildDesk();
@@ -151,6 +152,11 @@ function show(page:string){
  if(page==='places')return panel('Select a destination','Quay roads',labels.slice(0,9).map((_,i)=>go(i)).join(''));
  if(s.dive)return divePanel();
  if(page==='fleet')return panel('Voyage '+(s.fleet.launched+1),'Lantern procession',pier.form(s));
+ if(page==='locker'&&s.survey.length===3){
+  const open=kitAccess(s);
+  return panel('Choose before diving','Dive gear','<p>Equipment stays with you even if you retreat. Switch freely between dives. Pearl odds stay the same.</p>'+
+   kits.map((item,i)=>`<div class="friend">${kitArt(i)}<div><h3>${item.name}</h3><p>${item.note}</p>${open[i]?btn(s.kit===i?'Equipped':'Equip '+item.name,'kit',i,i!==s.kit):'<p class="muted">'+item.source+'.</p>'}</div></div>`).join('')+btn('Back to vault','site'));
+ }
  if(page==='rack')return rack();
  if(page==='kiln')return panel('Glassworks · Panel '+(s.glass.completed+1),order(s.glass.completed).name,kiln.form(s));
  if(at<3)return panel('Survey · '+(at+1)+'/3',labels[at],`<p class="sign">${['A pale line of ground glass catches the sun.','The mooring ring hums as the tide slips away.','A scrap of sailcloth points across the sound.'][at]}</p>`+(s.survey.includes(at)?'Charted. Supplies collected.':btn(icon(materials[at])+' Mark the tide · +2 '+materials[at],'survey',at,true,true)));
@@ -163,7 +169,7 @@ function show(page:string){
     (s.home!==null?`<p>Moving releases ${labels[s.home+3]}. All designs move with you.</p>`:'One estate across all towns. Moves are free here.')+btn(s.home===null?'Settle here':'Confirm move','home',at-3,true,true))+
     (owned?'<h3>Gate lights · '+s.relics+' stars</h3><p class="muted">Find a pearl in the vault or trade five stars. Extra finds give two stars each.</p>'+ids.map(i=>s.pearls[i]?btn(jewel(i)+(s.glow===i?' · Extinguish':' · Light'),'light',i):btn(jewel(i)+' · 5 stars','exchange',i,s.relics>=5)).join(''):'')+go(3+(at-2)%3)+go(7));
  }
- if(at===6)return panel('Repeatable expedition','Tide vault','<p>Find both seals, then surface at the arch. Keep all finds and one of each supply on escape. Retreat costs only this dive’s haul. A bonus charter pays a star on escape. Complete 1, 5 and 12 per tier to upgrade your estate badges.</p>'+tides.map((t,i)=>'<div class="card">'+jewel(i)+' · '+chances[i]+'% on escape'+btn(t+' · '+(depthOpen(s,i)?(10-i)+' air · '+s.wins[i]+' clears':'Clear '+tides[i-1]+' twice'),'dive',i,depthOpen(s,i))+'</div>').join(''));
+ if(at===6)return panel('Repeatable expedition','Tide vault','<p>Find both seals, then surface at the arch. Keep all finds and one of each supply on escape. Retreat costs only this dive’s haul. A bonus charter pays a star on escape. Complete 1, 5 and 12 per tier to upgrade your estate badges.</p>'+btn('Dive gear · '+kits[s.kit].name,'locker')+'<p class="muted">'+kits[s.kit].note+'</p>'+tides.map((t,i)=>'<div class="card">'+jewel(i)+' · '+chances[i]+'% on escape'+btn(t+' · '+(depthOpen(s,i)?airAt(s.kit,i)+' air · '+s.wins[i]+' clears':'Clear '+tides[i-1]+' twice'),'dive',i,depthOpen(s,i))+'</div>').join(''));
  if(at===7)return bench();
  return panel('Pier works · '+s.relics+' stars','Rebuild the quay','<p>Bring stars from vaults or bound ledgers.</p>'+works.map((w,i)=>btn(w+(s.restored>i?' ✓':' · '+price[i]+' stars'),'restore',-1,s.restored===i&&s.relics>=price[i])).join('')+go(7)+go(6));
 }
@@ -191,10 +197,10 @@ function divePanel(){
  const charter=`<div class="charter">${met?'★':'☆'} ${challenges[d.charter]} · +1 star on escape</div>`;
  const tiles=rooms.map((kind,i)=>{
   const here=d.room===i,seen=d.visited.includes(i),hot=canStep(d,i);
-  const label=here?'You':seen&&kind!=='surge'?'Used':({seal:'Seal',relic:'Star',cache:'Cache',air:'+3 air',surge:'−2 air',channel:'Water',entry:'Entry',exit:'Exit'})[kind];
+  const label=here?'You':seen&&kind!=='surge'?'Used':({seal:'Seal',relic:'Star',cache:'Cache',air:'+'+kits[d.kit].vent+' air',surge:'−'+kits[d.kit].wave+' air',channel:'Water',entry:'Entry',exit:'Exit'})[kind];
   return `<button data-action="step" data-id="${i}" class="tile ${here?'here':hot?'hot':seen?'seen':''}" ${hot?'':'disabled'}>${icon(here?'here':seen&&kind!=='surge'?'channel':kind)}${label}</button>`;
  }).join('');
- panel(tides[d.depth]+' · '+d.keys+'/2 seals',d.room===3?'The way is clear':d.air+' air left',`<p>Move one square for 1 air. Orange waves cost 2. Take both seals to open the exit.</p>${charter}<div class="grid">${tiles}</div>`+
+ panel(tides[d.depth]+' · '+d.keys+'/2 seals',d.room===3?'The way is clear':d.air+' air left',`<p>${kits[d.kit].name} · Move one square for 1 air. Orange waves cost ${kits[d.kit].wave}. Take both seals to open the exit.</p>${charter}<div class="grid">${tiles}</div>`+
  pile(d.haul)+(d.relic?'★ Star aboard':'')+(d.room===3?btn('Surface and bank haul','leave',-1,true,true):(rooms.some((_,i)=>canStep(d,i))?'':'<p>No moves left.</p>')+btn('Retreat · lose this haul','abort')));
 }
 function commit(move:Move){
@@ -256,6 +262,7 @@ el('body').onclick=e=>{
  const button=(e.target as Element).closest('button');
  if(!button||button.disabled)return;
  const id=Number(button.dataset.id),type=button.dataset.action!;
+ if(type==='locker')return show('locker');
  if(type==='colors'){desk.start(s);return show('colors')}
  if(type==='guild')return show('guild');
  if(type==='sign')return commit(desk.claim(s,id));

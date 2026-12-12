@@ -1527,7 +1527,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if(room==='square'){
       for(const id of ['desk','wind','soft-bank','detour','post-broken','post-aligned','post-pinned','post-repaired'])loadRoomArt('outing-'+id,'/art/outing/'+id+'.svg');
-      for(const key of DEPOT_ASSETS)loadRoomArt(key,'/art/depots/'+key+'.svg');
+      for(const key of DEPOT_ASSETS)loadRoomArt(key,'/art/grove/'+key+'.svg');
       const bridge=TRAIL_ART.bridge;
       for(const key of [bridge.collecting,bridge.building,bridge.ready,bridge.open])loadRoomArt(key,'/art/trail/'+key+'.svg');
     }
@@ -1610,7 +1610,10 @@ export class WorldScene extends Phaser.Scene {
     for(const key of varietyArt){
       if(key.startsWith('resident-')){
         if(!this.textures.exists('variety-'+key))this.loadTraveler('variety-'+key,key);
-      }else loadRoomArt('variety-'+key,'/art/variety/'+key+'.svg');
+      }else{
+        const directory=key.startsWith('tree-')?'grove':'variety';
+        loadRoomArt('variety-'+key,`/art/${directory}/${key}.svg`);
+      }
     }
   }
   create() {

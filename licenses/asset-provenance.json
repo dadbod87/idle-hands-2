@@ -3841,6 +3841,96 @@
       "source": "public/art/pumpworks/silt-hopper-poses.svg",
       "date": "2026-12-11",
       "modifications": "Hand-drawn vector poses for watching, guarding and a brief opening."
+    },
+    {
+      "id": "grove-depot-scrap",
+      "path": "public/art/grove/depot-scrap.svg",
+      "sha256": "0454b8ec2cb5779672cb7d07184536b35d193bb0198f4c0750557db4921e48c7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/depot-scrap.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "grove-depot-supplies",
+      "path": "public/art/grove/depot-supplies.svg",
+      "sha256": "aac11c2d6790ce0618b595a97a14327f1127b03af4da23bf5f844afd6a4ec313",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/depot-supplies.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "grove-depot-timber",
+      "path": "public/art/grove/depot-timber.svg",
+      "sha256": "48464541e0e2326a6a5557df6ef3b3f34f0847825eca26a96312e0f17c34b2c5",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/depot-timber.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-birch-canopy",
+      "path": "public/art/grove/tree-birch-canopy.svg",
+      "sha256": "817a66a2e36f5e0ab4ab5f682ee14508673b147fd4eeb577c41da61192493b4a",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-birch-canopy.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-birch-trunk",
+      "path": "public/art/grove/tree-birch-trunk.svg",
+      "sha256": "b97ac9e81135b349e70f34a247df21f94d4d3dd5cf07e6a9ec18057d15801aea",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-birch-trunk.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-fruit-canopy",
+      "path": "public/art/grove/tree-fruit-canopy.svg",
+      "sha256": "e9cec903f4446bdd8bad69a4a531c9b21c29a2992b87497751fef5ef98af128e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-fruit-canopy.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-fruit-trunk",
+      "path": "public/art/grove/tree-fruit-trunk.svg",
+      "sha256": "9e07fca3ab64619d767ebae5bcb85c004bf8ebb2c005d2f1b3a09c37a0cc61a1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-fruit-trunk.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-oak-canopy",
+      "path": "public/art/grove/tree-oak-canopy.svg",
+      "sha256": "08472973f934b8c59045314358c3eec67c233235350b2130c7acac0c08bf6f3e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-oak-canopy.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-oak-trunk",
+      "path": "public/art/grove/tree-oak-trunk.svg",
+      "sha256": "caf7b0f0dbd73313dfbe8e41621a151335259a02f114e53dfbbaff4148b58e0d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-oak-trunk.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
     }
   ],
   "comparison": {

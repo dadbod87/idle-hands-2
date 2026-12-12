@@ -6,7 +6,7 @@ test('depot vectors rasterize into three distinct unclipped material silhouettes
  const rasters=await page.evaluate(async()=>{
   const rows=[];
   for(const resource of ['scrap','timber','supplies']){
-   const img=new Image();img.src='/art/depots/depot-'+resource+'.svg';await img.decode();
+   const img=new Image();img.src='/art/grove/depot-'+resource+'.svg';await img.decode();
    const c=document.createElement('canvas');c.width=56;c.height=48;const ctx=c.getContext('2d')!;ctx.drawImage(img,0,0);const data=ctx.getImageData(0,0,56,48).data,solid:number[]=[],bounds={left:56,top:48,right:0,bottom:0};
    for(let y=0;y<48;y++)for(let x=0;x<56;x++)if(data[(y*56+x)*4+3]>150){solid.push(y*56+x);bounds.left=Math.min(bounds.left,x);bounds.top=Math.min(bounds.top,y);bounds.right=Math.max(bounds.right,x);bounds.bottom=Math.max(bounds.bottom,y);}
    rows.push({resource,width:img.naturalWidth,height:img.naturalHeight,solid,bounds});

@@ -92,7 +92,7 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
    const errors:string[]=[],requests:string[]=[],external:string[]=[],assetBytes=new Map<string,number>(),bodyReads:Promise<void>[]=[];
    page.on('pageerror',error=>errors.push(error.message));
    page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
-   page.on('response',response=>{const path=new URL(response.url()).pathname;if((path.startsWith('/art/original/')||path.startsWith('/art/variety/')||path.startsWith('/art/travelers/'))&&path.endsWith('.svg'))bodyReads.push(response.body().then(body=>{assetBytes.set(path,body.byteLength);}).catch(()=>{}));});
+   page.on('response',response=>{const path=new URL(response.url()).pathname;if((path.startsWith('/art/original/')||path.startsWith('/art/variety/')||path.startsWith('/art/grove/')||path.startsWith('/art/travelers/'))&&path.endsWith('.svg'))bodyReads.push(response.body().then(body=>{assetBytes.set(path,body.byteLength);}).catch(()=>{}));});
    await page.route('**/*',route=>{
     const url=new URL(route.request().url());
     if(url.protocol==='data:'||url.protocol==='blob:'&&url.origin===appOrigin)return route.continue();
@@ -141,7 +141,7 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
    const metrics=await page.evaluate(()=>(window as any).__pilot.metrics());
    expect(metrics.frameSamples).toBeGreaterThan(beforeSample);
    await Promise.allSettled(bodyReads);
-   const gameAssets={requests:requests.length,originalSVGRequests:requests.filter(path=>path.startsWith('/art/original/')).length,varietySVGRequests:requests.filter(path=>path.startsWith('/art/variety/')).length,travelerSVGRequests:requests.filter(path=>path.startsWith('/art/travelers/')).length,uniqueGameSVGs:assetBytes.size,decodedGameSVGBytes:[...assetBytes.values()].reduce((sum,value)=>sum+value,0)};
+   const gameAssets={requests:requests.length,originalSVGRequests:requests.filter(path=>path.startsWith('/art/original/')).length,varietySVGRequests:requests.filter(path=>path.startsWith('/art/variety/')).length,groveSVGRequests:requests.filter(path=>path.startsWith('/art/grove/')).length,travelerSVGRequests:requests.filter(path=>path.startsWith('/art/travelers/')).length,uniqueGameSVGs:assetBytes.size,decodedGameSVGBytes:[...assetBytes.values()].reduce((sum,value)=>sum+value,0)};
    expect(requests.some(path=>path.startsWith('/api/'))).toBe(false);
    expect(requests.some(path=>path.startsWith('/art/evaluation/'))).toBe(false);
    await page.goto('/?variety-study=1');
@@ -202,10 +202,10 @@ for(const shape of [
    const page=await context.newPage();
    const artFailures:string[]=[];
    page.on('requestfailed',request=>{
-    if(/^\/art\/(variety|travelers)\//.test(new URL(request.url()).pathname))artFailures.push(request.url());
+    if(/^\/art\/(variety|travelers|grove)\//.test(new URL(request.url()).pathname))artFailures.push(request.url());
    });
    const outdoor=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(entry=>
-    /\/art\/variety\/(town-terrain|building-[^/]+|tree-[^/]+)\.svg$/.test(entry.name)
+    /\/art\/(variety\/(town-terrain|building-[^/]+)|grove\/tree-[^/]+)\.svg$/.test(entry.name)
    ).map(entry=>{
     const resource=entry as PerformanceResourceTiming;
     return {name:new URL(resource.name).pathname.split('/').at(-1),decoded:resource.decodedBodySize,transferred:resource.transferSize};

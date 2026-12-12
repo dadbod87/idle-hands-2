@@ -296,7 +296,22 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
    }
    const session=identity(req);if(!session)return json(res,401,{message:'Choose a synthetic practice resident to continue.'});
    const {id}=session;
-   if(company&&path==='/api/town/atlas'&&req.method==='GET')return json(res,200,company.member(id));
+   if(company&&path==='/api/town/atlas'&&req.method==='GET'){
+    if(!rate(id,'atlas',30,10000))return throttled(res);
+    const current=await resident(id);
+    return json(res,200,{...company.member(id),garden:await company.garden(id),location:current.value,now:now()});
+   }
+   if(company&&path==='/api/town/wick'&&req.method==='POST'){
+    if(!rate(id,'wick',6,10000))return throttled(res);
+    const input=await payload;
+    const current=await resident(id);
+    return await serial(id,res,async()=>{
+     if(!identity(req))return json(res,401,{message:'Sign in again.'});
+     const garden=await company.tend(id,current.value,now(),input);
+     if(!garden)return json(res,409,{message:'Check your location and reopen the Atlas for the latest garden state.'});
+     return json(res,200,{garden});
+    },false);
+   }
    if(path==='/api/town/snapshot'&&req.method==='GET'){if(!admission.rate('snapshot',id))return throttled(res);const release=admission.acquire('snapshot',id);if(!release)return throttled(res);try{const current=await resident(id);if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});metrics.snapshots++;const snapshot=await store.snapshot(id,()=>current.value);cacheHomes(snapshot);alignSnapshotPosition(snapshot,current.value);return json(res,200,{snapshot:clientSnapshot(snapshot)});}finally{release();}}
    if(path==='/api/town/briar-practice'&&req.method==='POST'){
     if(!admission.rate('depths',id))return throttled(res);

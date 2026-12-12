@@ -16,11 +16,25 @@ After stopping and restarting the Node host, the resident signed in again and re
 
 This validates one local machine and the scripted paths. It does not establish internet capacity, ten human playtesters, every save field across devices or a production service. Personal workshops and private interiors have separate visibility rules. The riverbank activity study still runs separately.
 
+## The keeper’s garden
+
+![Grave blooms beside the path in Willow meadow](bloom.png)
+
+![The bound lantern after lighting the first crossing at Founders’ pond](lantern.png)
+
+Visit Willow meadow and inspect the sign or scroll to the garden in Atlas. A personal bloom grows for 45 minutes and never spoils. Bind the first flower into a lantern at the workshop. Subsequent flowers reveal memories at the pond, orchard and Riverwalk. Three color changes mark the first three memories. Repeats currently cycle these stories. No additional navigable dungeon has opened yet.
+
+Chrome completed two cycles using simulated elapsed time in an isolated test database. An early harvest was refused. Of two simultaneous cuts at the same revision, one succeeded and one was refused. The bench consumed the first bloom. The second lit the pond memory. Four domain tests cover all ten arrivals and four appearances, fog boundaries, growth and the repeating memory sequence.
+
+The optional **A window for Mara** lesson in Atlas guided a different test resident through the three depots, the first planter recipe, collection and workshop placement. A separate browser signed into that account and recovered the furnished nook. Wrong invites, case-insensitive duplicate names, anonymous map access and roster access were also refused.
+
 ## Local setup
+
+On the prepared Mac, run `tools/Company.command` to reopen the local server after it stops. The launcher starts the prepared database if needed. It never initializes a replacement save. For a new checkout, follow the setup below.
 
 1. Use Node 24, PostgreSQL 16, a dedicated empty database named `ih2_company` on loopback and a role that owns the database and can run the existing migrations. Keep it separate from test, practice and solo data.
 2. Install the lockfile dependencies with `npm ci` and run `npm run build`. Set `IH2_DATABASE_URL` privately for that database. Supply `IH2_INVITE` through the host environment or a user-readable-only `.local/club-invite` file. Never commit credentials.
-3. Run `npm run town:company` from the repository root. Open [the local entrance](http://127.0.0.1:4199/). Create a resident with an original handle, appearance and separate password. Only registration needs the invitation. Ten **registered** seats exist. Signing out keeps the seat. Replacing a login invalidates its previous session. Host restart requires signing back in.
+3. Run `npm run town:company` from the repository root. Open [the local entrance](http://127.0.0.1:4297/). Create a resident with an original handle, appearance and separate password. Only registration needs the invitation. Ten **registered** seats exist. Signing out keeps the seat. Replacing a login invalidates its previous session. Host restart requires signing back in.
 4. Atlas opens the chart, active investigation, optional survey and sign out. The shared town stores the workshop on the server. Solo browser saves are separate. Room transitions checkpoint position. Exact walking coordinates can roll back to the last checkpoint.
 5. Keep this host on loopback. Before remote use, complete the hosting checks in the production list. A future HTTPS proxy must preserve Origin, rewrite Host to the loopback upstream, stream events without buffering and set `IH2_PUBLIC_ORIGIN` to the exact external HTTPS origin on the server. Run only one town process. No external URL has been deployed.
 
@@ -30,7 +44,9 @@ For a fresh local run, build first and execute `bash tools/check-company-local.s
 
 1. `tools/check-company.mjs` registers all ten synthetic accounts and reaches the first clue.
 2. Stop and restart the host using the same test database. Run `tools/check-company-story.mjs` to complete the walks, log out and verify progress.
-3. Run `tools/check-company.mjs --return` for ten returning accounts. Screenshots are written under the ignored local proof folder.
+3. Run `tools/check-company.mjs --return` for ten returning accounts.
+4. Run `tools/check-company-wick.mjs` and `tools/check-company-lesson.mjs` on the disposable database only. The wick test changes that test resident’s crop deadline to simulate elapsed time. Screenshots are written under the ignored local proof folder.
+5. Run `node --experimental-strip-types --test tests/company-garden.test.ts` for the four isolated rules checks.
 
 ## Six-hour ferry study
 

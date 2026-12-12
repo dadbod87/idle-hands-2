@@ -17,7 +17,7 @@ const company=await createCompany(pool,invite);
 const types:Record<string,string>={'.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.json':'application/json'};
 const entry=await readFile('dist/index.html');
 const landing=(await readFile('server/arrival.html','utf8')).replace('__SCHEMA__',TOWN_SCHEMA);
-const app=createTownServer({pool,company,origin,secret:randomBytes(32).toString('hex'),port:Number(process.env.IH2_PORT??4199),
+const app=createTownServer({pool,company,origin,secret:randomBytes(32).toString('hex'),port:Number(process.env.IH2_PORT??4297),
  async web(path,res){
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');

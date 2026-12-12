@@ -4,6 +4,12 @@ December 12, 2026 · Working on the Company of Ten branch. [Browser evidence and
 
 **Goal** — Ten friends can share one persistent world from a browser. A ten-minute visit can finish something worthwhile. A long evening can uncover a secret, finish a difficult encounter or change a neighborhood. Three months later there should still be a place to discover, a skill to master and a project worth inviting friends to see.
 
+## Design direction
+
+Take the daily rhythm and neighbor relationships of Stardew Valley, the idea of tending a strange supernatural garden, the trade and housing freedom of Ultima Online, and the build choices and exciting finds of Diablo IV and Path of Exile 2 as inspiration. Give Ledgerwick its own places, stories, items and rules. Each substantial addition should connect at least two activities.
+
+A first example is the keeper’s garden. Plant at a grave, turn its flower into a light at the workshop, then return with new blooms to uncover lost stories. A later chapter can make the drowned path physically crossable, recover a seed from a submerged ruin and let a gardener grow a new variant for another player. Prefer rewards that unlock choices and change the world. Never punish a player for taking time off.
+
 ## How to use this list
 
 Start each session with the first unfinished release gate. Fix lost progress, unfair rewards, broken routes and unreadable controls before adding content. When a real timer is running, choose independent art, content or testing from the same milestone. Keep one playable branch. A checked item means the stated behavior has evidence at the stated scope. Leave anything broader unchecked. Each numbered reference expands to an IH2 task in ROADMAP.json with its own acceptance tests. Preserve historical task status until reviewed.
@@ -19,7 +25,7 @@ When finishing a task, record the branch or revision, test, save state and evide
 | C · Season one | Three distinctive regions, multiple viable trades and builds, a campaign ending and long projects | Observe real week 4, 8 and 12 returns. Measure content exhaustion separately for explorers, makers and combat players. |
 | D · Wider release | Stable operations, accessible controls, polished presentation, balanced economy and sustainable updates | Pass launch review, rights audit, capacity limits and support rehearsal. Decide separately whether to open beyond the ten. |
 
-**Next work in order** — Make the first investigation teach gathering and making. Take the first ten through a shared repair. Prove cross-device inventory and recovery. Integrate the first riverbank transformation into the walkable town. Run the private pilot after the hosting gate.
+**Next work in order** — Take the first ten through a shared repair. Prove cross-device inventory and recovery. Integrate the first riverbank transformation into the walkable town. Run the private pilot after the hosting gate.
 
 ## A1 · Accounts, multiplayer and recovery
 
@@ -27,7 +33,8 @@ Related IH2 tasks 070, 211, 216, 225, 247.
 
 - [x] Register ten original residents with individual passwords and appearances. Each of ten Chrome contexts receives nine distinct peers. See [company evidence](../evidence/company/README.md).
 - [x] Refuse an eleventh registration, wrong password and practice identity. Sign out, reject the old cookie and recover the same chart in another browser after host restart. See [company evidence](../evidence/company/README.md).
-- [ ] Test simultaneous claims on the final seat, duplicate handles with different casing, wrong invitation, session replacement, idle expiry and abandoned sign-ups.
+- [x] Reject a wrong invite before enrollment, case variations of existing names, anonymous charts and practice roster access. See [registration test](../../tools/check-company.mjs).
+- [ ] Test simultaneous claims on the final seat, session replacement, idle expiry and abandoned sign-ups.
 - [ ] Keep practice profiles and solo saves separate. Check a shared computer, two tabs, two devices and a browser with no previous storage.
 - [ ] Verify inventory, currency, equipped gear, quest state, construction deadlines, housing and map on a fresh device after full database restart.
 - [ ] Resume from a safe checkpoint after a crash during crafting, combat, trade or travel. Repeat every interrupted command without a second charge.
@@ -39,6 +46,7 @@ Related IH2 tasks 070, 211, 216, 225, 247.
 - [x] Present the ferry story, choose one of four looks, name the resident and walk to a first clue. See [company evidence](../evidence/company/README.md).
 - [x] Spawn ten characters in ten clear spots and mark the local player with a gold ring. See [town square](../evidence/company/arrivals.png).
 - [ ] Let ten arrivals identify themselves immediately. Keep names clear of faces and show friends approaching from offscreen.
+- [x] Guide a character through three depots, five-second first craft, collection and furnishing placement. Reload their workshop on a fresh browser. See [lesson](../evidence/company/README.md).
 - [ ] Teach walking, interaction, gathering, crafting, equipping, selling and contribution through one useful delivery. Check actual actions before advancing.
 - [ ] Let returning players skip explanations, replay instructions and resume any interrupted step without sacrificing the reward.
 - [ ] Introduce attack timing, avoidance, recovery and retreat in a forgiving encounter with a clear return route.
@@ -80,6 +88,9 @@ Related IH2 tasks 219, 222, 236, 239, 244, 245.
 
 Related IH2 tasks 205, 207, 209, 212, 214, 218.
 
+- [x] Plant a personal grave bloom, refuse early collection, resolve two simultaneous harvests once, craft a lantern and light the first crossing in a controlled-time browser test. See [garden](../evidence/company/README.md).
+- [ ] Repeat the bloom route on a real 45-minute clock with a disconnect and restart. Confirm the player can collect exactly once.
+- [ ] Give the three recollections a lasting consequence. Open the drowned path, recover a second seed variety and show its lineage in the garden.
 - [ ] Trace every recipe from renewable source to tool, station, time, yield, use and sale. Remove resource loops that trap a player with no money.
 - [ ] Give carpentry, tailoring, cooking, gardening, fishing and metalwork a starter product, specialization, social demand and mastery reward each.
 - [ ] Show recipe previews, missing material sources, storage destination, timers, cancel rules and accurate settlement receipts.

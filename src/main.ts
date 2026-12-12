@@ -1,4 +1,4 @@
-import {companyBook} from './ui/company.ts';
+import {companyBook,readWick} from './ui/company.ts';
 import {LOWER_RECOVERY_STOP,lowerRecoverySite,recoveryName} from './game/lower-recovery.ts';
 import {KILN_SCREEN_ID} from './game/kiln-screen.ts';
 import {tradePracticeLabel} from './game/trade-practice.ts';
@@ -141,12 +141,13 @@ if(varietyStudy||launchParams.has('art-study')){
 
 const townMode=launchParams.has('town');
 const companyMode=townMode&&launchParams.has('company');
-function atlas(){
+function atlas(gardenFocus=false){
  openPanel('Atlas & adventures');
  void companyBook(body,(room,id)=>goNamedDestination(room,id,async()=>{
   if(room==='square')await flushMovement(true).catch(()=>{});
-  if(!panel.open&&!needResync)atlas();
- }),session.room==='square'?session.position:undefined);
+  if(!panel.open&&!needResync){feedback.textContent='Arrived. Check Atlas for the next clue.';atlas(gardenFocus);}
+ }),session.room==='square'?session.position:undefined,garden=>{scene.wick=garden;},
+ town?.snapshot?{work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool}:undefined,gardenFocus);
 }
 const saveKey = 'ih2:pilot-position:v1';
 let stored: unknown;
@@ -1843,7 +1844,7 @@ if(town){townUI=new TownUI({room:()=>session.room,
  if(companyMode){
   residentButton.textContent='Atlas';
   residentButton.setAttribute('aria-label','Atlas & adventures');
-  residentButton.addEventListener('click',atlas);
+  residentButton.addEventListener('click',()=>atlas());
  }else residentButton.addEventListener('click',()=>void townUI!.showLogin(()=>closePanel()));}
 scene.letterboxMotif=()=>session.room.startsWith('home')?town?.snapshot?.plots.find(plot=>plot.id===homePlotId)?.letterboxMotif??null:workshop.state.commission.motif;
 scene.decorations=()=>{if(!session.room.startsWith('home'))return workshop.state.placements;const plot=town?.snapshot?.plots.find(plot=>plot.id===homePlotId);return plot?homeDisplay(plot):{};};
@@ -2292,6 +2293,10 @@ function openRiverGauge(side:CrewSide){
  },town,side);
 }
 function activate(stop: Stop) {
+ if(companyMode&&stop.id==='commons-west'){
+  void flushMovement(true).then(()=>{if(!needResync&&!panel.open)atlas(true);}).catch(()=>{});
+  return;
+ }
  const gauge=CREW_SIDES.find(side=>RIVER_GAUGES[side].id===stop.id);
  if(gauge){openRiverGauge(gauge);return;}
  if(stop.id===ALDER_RACK.id){openAlderRack();return;}
@@ -2712,7 +2717,10 @@ scene.onFrame = () => {
       // A coalesced load may already have delivered its snapshot before this first frame.
       // Reuse only the client's confirmed current snapshot to finish the pending resume.
       if(needResync&&town.snapshot)adoptTownPosition(town.snapshot);town.connect();
-     if(companyMode&&launchParams.has('arrival')){
+     if(companyMode){
+       void readWick().then(g=>{scene.wick=g;}).catch(()=>{});
+      }
+      if(companyMode&&launchParams.has('arrival')){
        window.history.replaceState(null,'','/play?town&company');
        atlas();
       }

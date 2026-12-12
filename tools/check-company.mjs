@@ -40,7 +40,19 @@ async function join(i){
  return page;
 }
 try{
+ if(!returning){
+  const guest=await browser.newContext();
+  const login=await guest.request.post(base+'/api/town/login',{headers,data:{name:'Uninvited',password,invite:invite+'x',look:'bea'}});
+  assert.equal(login.status(),403);
+  assert.equal((await guest.request.get(base+'/api/town/fixtures',{headers})).status(),401);
+  assert.equal((await guest.request.get(base+'/api/town/atlas',{headers})).status(),401);
+  await guest.close();
+ }
  const p=await join(0);
+ if(!returning){
+  const duplicate=await p.request.post(base+'/api/town/login',{headers,data:{name:'lINden',password,invite,look:'bea'}});
+  assert.equal(duplicate.status(),403);
+ }
  await p.waitForTimeout(1200);
  await p.screenshot({path:folder+'/town.png'});
  console.log('Town loaded');

@@ -1,3 +1,5 @@
+import {wickTarget,closeToWick,WICK_ROUTES,type WickGarden} from '../game/wick-garden.ts';
+import {questStep,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_STOPS,COMMONS_TREES} from '../game/town-expansion.ts';
 import type {Room,Point} from '../game/world.ts';
@@ -37,7 +39,13 @@ function chart(marks:Set<string>,point?:Point){
  canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Discovered landmarks · '+(labels.join(', ')||'none yet'));
  return canvas;
 }
-export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>void,point?:Point){
+export async function readWick():Promise<WickGarden>{
+ const r=await fetch('/api/town/atlas',{headers,cache:'no-store'});
+ if(!r.ok)throw Error();
+ return (await r.json()).garden;
+}
+type Lesson={work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void};
+export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false){
  const page=document.createElement('section');body.append(page);
  const note=(text:string,tag='p')=>{const p=document.createElement(tag);p.textContent=text;page.append(p);return p;};
  const action=(label:string,fn:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;page.append(b);};
@@ -46,7 +54,8 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
   const response=await fetch('/api/town/atlas',{headers,cache:'no-store'});
   if(response.status===401){window.location.replace('/');return;}
   if(!response.ok)throw Error();
-  const {name,marks}=await response.json();
+  const {name,marks,garden,location,now}=await response.json();
+  onGarden(garden);
   if(!page.isConnected)return;
   const seen=new Set<string>(marks);
   const index=chapters.findIndex(([id])=>!seen.has(id));
@@ -60,6 +69,33 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
    action('Walk to '+(id==='bench'?'the work bench':COMMONS_STOPS.find(s=>s.id===id)!.name),()=>go(id==='bench'?'workshop':'square',id));
    note('Follow the guided walk or explore on your own and check Atlas for clues.');
   }
+  if(lesson){
+   const work=lesson.work;
+   const step=questStep(work);
+   if(!work.stats.planterPlacedAfterCraft){
+    note('First trade · A window for Mara','h3');
+    note('The ferryman wants something living in his sister’s window. Make a planter and give it a spot in your workshop until she returns.');
+    const missing=RESOURCE_IDS.filter(id=>work.inventory[id]<RECIPES.planter.cost[id]);
+    if(step.id==='gather'){
+     note(RESOURCE_IDS.map(id=>id+' '+Math.min(work.inventory[id],RECIPES.planter.cost[id])+'/'+RECIPES.planter.cost[id]).join(' · '));
+     const id=missing.find(resource=>work.nodes[resource].stock>0);
+     if(id)action('Gather at the '+id+' depot',()=>lesson.walk('square',id));
+     else note('Your depots are resting. Check Journal for replenishment while you explore.');
+    }else if(step.id==='place'){
+     note('Choose Arrange furniture in your Bag and find a nook for the planter.');
+     action('Open my Bag',()=>lesson.open('bag'));
+    }else if(work.job){
+     note('Your bench is busy. Collect the finished work before starting another piece.');
+     action('Check the Journal',()=>lesson.open('journal'));
+    }else{
+     note('Make the Optimistic planter and collect it after five seconds. Future planters take eight hours.');
+     action('Make my first planter',()=>lesson.walk('workshop','bench'));
+    }
+   }else if(!work.stats.bridgeJobsStarted){
+    note('A window for Mara · Complete. Your next project can help the bridge crew.');
+    action('See town work',()=>lesson.open('journal'));
+   }
+  }
   const count=marks.filter((m:string)=>/^\d+$/.test(m)).length;
   note('Ledgerwick · '+count+' / 192 sectors','h3');
   page.append(chart(seen,point));
@@ -70,6 +106,32 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
    note('Scout both meadows and the green for a new fairground. '+side.filter(([id])=>seen.has(id)).length+' of 3 surveyed.');
    action('Walk to '+next[1],()=>go('square',next[0]));
   }else note('Fairground scout · The committee chose East Commons. They liked the shade. And the short walk to lunch.');
+  if(seen.has('commons-west')){
+   const g:WickGarden=garden;
+   const target=wickTarget(g,now);
+   const gardenHeading=note('The keeper’s garden','h3');
+   if(gardenFocus)requestAnimationFrame(()=>gardenHeading.scrollIntoView({block:'start'}));
+   note(g.lantern?'Lantern bound · '+g.flowers+' bloom · '+g.memories+' crossings lit':'Mara left a packet of seeds beside a weathered grave in Willow meadow. Grow a bloom, then bind its light at the work bench.');
+   if(g.memories>0)note(WICK_ROUTES[(g.memories-1)%WICK_ROUTES.length].memory);
+   if(target.action==='kindle')note(target.text+' · Follow your lantern to '+target.name+'.');
+   if(target.action==='wait'){
+    note('Ready in '+Math.ceil((g.readyAt!-now)/60000)+' min. It keeps growing while you are away and never wilts.');
+    action('Check growth',()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);});
+   }else if(closeToWick(g,now,location)){
+    if(target.action==='sow')note('A bloom takes 45 minutes. Each plant leaves a seed for the next one.');
+    let busy=false;
+    action(target.label,async()=>{
+     if(busy)return;
+     busy=true;
+     try{
+      const reply=await fetch('/api/town/wick',{headers,method:'POST',body:JSON.stringify({action:target.action,revision:g.revision})});
+      if(!reply.ok)throw Error();
+      onGarden((await reply.json()).garden);
+      if(page.isConnected){page.remove();void companyBook(body,go,point,onGarden,lesson,true);}
+     }catch{note('Reopen Atlas to check your garden before trying again.');busy=false;}
+    });
+   }else action('Garden route · '+target.name,()=>go(target.room,target.id));
+  }
   note('Your town workshop, home and discoveries follow your account. The separate solo game uses this browser.');
   action('Sign out',async()=>{
    try{const r=await fetch('/api/town/logout',{method:'POST',headers,body:'{}'});if(r.ok||r.status===401){window.location.replace('/');return;}}catch{}

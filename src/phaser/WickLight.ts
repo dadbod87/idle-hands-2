@@ -1,0 +1,56 @@
+import type Phaser from 'phaser';
+import type {WickGarden} from '../game/wick-garden.ts';
+import {TILE} from '../game/world.ts';
+
+export class WickLight{
+ private stone:Phaser.GameObjects.Graphics;
+ private lamp:Phaser.GameObjects.Graphics;
+ private light:Phaser.GameObjects.Graphics;
+ private phase='';
+ constructor(scene:Phaser.Scene){
+  this.stone=scene.add.graphics().setPosition(23.2*TILE,62.5*TILE).setDepth(62.5*TILE);
+  this.lamp=scene.add.graphics();
+  this.light=scene.add.graphics().setPosition(this.stone.x,this.stone.y).setDepth(this.stone.depth+1);
+  const s=this.stone;
+  s.fillStyle(0x456141,.22).fillEllipse(-8,6,122,52);
+  s.fillStyle(0x486642,.55).fillEllipse(-4,1,85,33);
+  for(const [a,b] of [[-44,3],[-37,11],[-27,17],[-15,20],[0,21],[14,19],[27,13],[36,6]]){
+   s.fillStyle(0x425443).fillEllipse(a,b,12,9);
+   s.fillStyle(0x9caa82).fillEllipse(a,b-2,10,6);
+  }
+  for(const [a,b] of [[-53,-9],[-47,12],[-31,-5],[29,-9],[41,-3],[32,17],[-20,26]]){
+   s.lineStyle(2,0x3f6246).lineBetween(a,b,a-2,b-8);
+   s.fillStyle(0xf5dca5).fillCircle(a-2,b-8,2);
+  }
+  s.fillStyle(0x23382f,.28).fillEllipse(1,3,56,15);
+  s.fillStyle(0x384942).fillRoundedRect(-16,-39,32,42,12).fillRect(-19,-7,38,10);
+  s.fillStyle(0x738579).fillRoundedRect(-13,-36,26,37,10);
+  s.fillStyle(0xb4b49b).fillRoundedRect(-13,-36,22,33,9).fillRect(-16,-5,32,5);
+  s.lineStyle(2,0x566258).strokeCircle(-2,-24,5).lineBetween(-8,-15,4,-15).lineBetween(-6,-11,2,-11);
+  for(const x of [-20,-14,11,17,22])s.lineStyle(3,0x456441).lineBetween(x,4,x-4,-6).lineBetween(x,4,x+4,-3);
+ }
+ paint(g:WickGarden,x:number,y:number,time:number,reduced:boolean){
+  const phase=g.readyAt===null?'empty':Date.now()>=g.readyAt?'bloom':'sprout';
+  if(this.phase!==phase){
+   this.phase=phase;const l=this.light.clear();
+   if(phase!=='empty')for(const [a,b] of [[-19,-11],[-12,-17],[16,-12]]){
+    l.lineStyle(2,0x29644d).lineBetween(a,3,a,b);
+    l.fillStyle(0x64a989).fillEllipse(a+3,b+5,7,4);
+    if(phase==='bloom'){
+     l.fillStyle(0x8fffea,.25).fillCircle(a,b,11);
+     l.fillStyle(0xc1fff3).fillEllipse(a,b,5,12).fillEllipse(a,b,12,5);
+     l.fillStyle(0xffca70).fillCircle(a,b,2);
+    }
+   }
+  }
+  this.lamp.setVisible(g.lantern);
+  if(!g.lantern)return;
+  const tint=[0x88ffdd,0xffcf73,0xafaaff,0xff91ae][Math.min(3,g.memories)];
+  const f=this.lamp.clear().setPosition(x+20,y-31+(reduced?0:Math.sin(time/450)*3)).setDepth(y+1);
+  f.fillStyle(tint,.16).fillCircle(0,0,16).fillStyle(tint,.24).fillCircle(0,0,10);
+  f.lineStyle(2,0x413d32).strokeCircle(0,-8,3);
+  f.fillStyle(0x413d32).fillRoundedRect(-5,-6,10,14,2).fillRect(-6,-6,12,2);
+  f.fillStyle(tint).fillRect(-3,-4,6,9).fillStyle(0xfffee0).fillEllipse(0,1,3,6);
+ }
+ destroy(){this.stone.destroy();this.light.destroy();this.lamp.destroy();}
+}

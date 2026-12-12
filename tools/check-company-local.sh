@@ -46,3 +46,5 @@ stop_host
 start_host
 node --experimental-strip-types tools/check-company-story.mjs
 node --experimental-strip-types tools/check-company.mjs --return
+node --experimental-strip-types tools/check-company-wick.mjs
+node --experimental-strip-types tools/check-company-lesson.mjs

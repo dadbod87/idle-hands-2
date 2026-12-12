@@ -1,3 +1,4 @@
+import {emptyWickGarden,tendWick,type WickGarden} from '../src/game/wick-garden.ts';
 import {randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
 import type {Pool} from 'pg';
 import {z} from 'zod';
@@ -31,6 +32,7 @@ export function discoveries({room,position:{x,y}}:Location){
 export async function createCompany(pool:Pool,invite:string){
  if(!invite.trim()||invite.length>64)throw Error('A private invitation is required.');
  await pool.query('create schema if not exists ih2_company; revoke all on schema ih2_company from public; create table if not exists ih2_company.members (seat integer primary key check(seat between 1 and 10), id text unique not null, name text not null, salt text not null, digest bytea not null, marks text[] not null default array[]::text[]); create unique index if not exists member_handle on ih2_company.members (lower(name));');
+ await pool.query('create table if not exists ih2_company.gardens (id text primary key references ih2_company.members(id), state jsonb not null)');
  const members=new Map<string,Member>();
  for(const row of (await pool.query<Member>('select id,name,marks from ih2_company.members')).rows)members.set(row.id,row);
  const sessions=new Map<string,string>();
@@ -42,6 +44,22 @@ export async function createCompany(pool:Pool,invite:string){
   issue(id:string){const token=randomBytes(24).toString('hex');sessions.set(id,token);return token;},
   valid:(id:string,key:unknown)=>typeof key==='string'&&sessions.get(id)===key,
   revoke:(id:string)=>sessions.delete(id),
+  async garden(id:string):Promise<WickGarden>{
+   const result=await pool.query('select state from ih2_company.gardens where id=$1',[id]);
+   return result.rows[0]?.state??emptyWickGarden();
+  },
+  async tend(id:string,location:Location,now:number,payload:unknown){
+   const data=z.object({revision:z.number().int().nonnegative(),action:z.enum(['sow','cut','make','kindle'])}).strict().parse(payload);
+   const member=members.get(id);
+   if(!member?.marks.includes('commons-west'))return null;
+   const before=await this.garden(id);
+   const after=tendWick(before,now,location,data.action,data.revision);
+   if(!after)return null;
+   const saved=before.revision===0?
+    await pool.query('insert into ih2_company.gardens(id,state) values ($1,$2) on conflict do nothing',[id,after]):
+    await pool.query('update ih2_company.gardens set state=$2 where id=$1 and state=$3::jsonb',[id,after,before]);
+   return saved.rowCount===1?after:null;
+  },
   async visit(id:string,location:Location){
    const member=members.get(id)!;
    const fresh=discoveries(location).filter(mark=>!member.marks.includes(mark));

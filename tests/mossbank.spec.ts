@@ -326,7 +326,14 @@ for(const shape of [{name:'2k',width:2560,height:1440,touch:false},{name:'phone'
    const still=await keeper();
    await capture('grafts');
    await page.emulateMedia({reducedMotion:'no-preference'});
-   await expect.poll(keeper,{timeout:6000}).not.toEqual(still);
+   // Mabel rests for 4100 ms of animation time. Under software rendering
+   // the game caps each animation step. Check actual travel, including on
+   // slow frames, without accepting a disappearing actor or a frame flicker.
+   expect(still).toBeTruthy();
+   await expect.poll(async()=>{
+    const live=await keeper();
+    return live&&still?Math.hypot(live.x-still.x,live.y-still.y):0;
+   },{timeout:15000,intervals:[100,200,300]}).toBeGreaterThan(1);
    await route('Mossbank road','valley-mossbank-road');
    await press('Enter Mossbank');
    await room('mossbank');

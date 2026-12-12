@@ -430,10 +430,17 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    await activate(page.locator('[data-destination="'+id+'"]'));
    await expect.poll(async()=>(await read(page))?.nearby,{timeout:14000}).toBe(id);
   };
-  const move=async(point:Point)=>{
-   const position=await page.evaluate(target=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(target.x,target.y),point);
-   const canvas=page.locator('canvas');
-   if(shape.touch)await canvas.tap({position});else await canvas.click({position});
+  // A locator click waits for two stable animation frames. At low frame
+  // rates that delay can consume the entire 380 ms practice window.
+  const aimAt=async(point:Point)=>{
+   const {x,y}=await page.evaluate(target=>{
+    const local=(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(target.x,target.y);
+    const box=document.querySelector('canvas')!.getBoundingClientRect();
+    const x=box.left+local.x,y=box.top+local.y;
+    if(document.elementFromPoint(x,y)?.tagName!=='CANVAS')throw Error('Walking target is obscured');
+    return {x,y};
+   },point);
+   return ()=>shape.touch?page.touchscreen.tap(x,y):page.mouse.click(x,y);
   };
   const shoot=()=>shape.touch?activate(button('Shoot')):page.keyboard.press('Space');
   const arriveAtBell=async()=>{
@@ -534,9 +541,10 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
 
    await arriveAtBell();
    const practice=(await read(page))!.state;
+   const interrupt=await aimAt({x:6.6,y:8.15});
    await shoot();
    await expect.poll(async()=>(await read(page))?.combat.draw?.practice,{intervals:[15]}).toBe(true);
-   await move({x:6.6,y:8.15});
+   await interrupt();
    await expect.poll(async()=>(await read(page))?.combat.draw,{intervals:[20]}).toBeNull();
    expect((await read(page))!.combat.shot).toBeNull();
    expect((await read(page))!.state).toEqual(practice);
@@ -561,7 +569,7 @@ for(const shape of [{width:1440,height:900,touch:false,name:'desktop'},{width:32
    expect(sidesteps.length).toBeGreaterThan(0);
    const target=sidesteps.sort((a,b)=>Math.hypot(a.x-approach.position.x,a.y-approach.position.y)
     -Math.hypot(b.x-approach.position.x,b.y-approach.position.y))[0];
-   await move(target);
+   await (await aimAt(target))();
    await expect.poll(async()=>{
     const live=(await read(page))!;
     const gap=Math.hypot(live.position.x-live.combat.hopper.feet.x,live.position.y-live.combat.hopper.feet.y);

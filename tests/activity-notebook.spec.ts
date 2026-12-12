@@ -138,12 +138,17 @@ test('Journal keeps the full recent field note after it has left the playfield',
    if(touch)await workshop.tap();else await workshop.press('Enter');
    await expect(feedback).toContainText(/Walking to.*workshop/i);
    const note=await feedback.innerText();
+   // Finish the short walk before opening the Journal. Otherwise a fast
+   // arrival can legitimately replace the walking message at index zero.
+   const arrival='At Workshop. Choose Enter.';
+   await expect(feedback).toContainText(arrival);
    await page.locator('#journal').click();
    const history=page.locator('.journal-recent-notes'),summary=history.locator('summary');
    await expect(history).not.toHaveAttribute('open');
    if(touch)await summary.tap();else await summary.press('Enter');
    const log=page.getByRole('list',{name:'Recent field notes'});
-   await expect(log.getByRole('listitem').first()).toContainText(note);
+   await expect(log.getByRole('listitem').first()).toContainText(arrival);
+   await expect(log.getByRole('listitem').nth(1)).toContainText(note);
    await expect(log).toContainText(first);
    const stamp=await log.locator('time').first().getAttribute('datetime');
    expect(Date.parse(stamp??'')).toBeGreaterThan(0);

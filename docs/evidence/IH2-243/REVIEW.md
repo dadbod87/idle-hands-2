@@ -42,3 +42,16 @@ The additional closed-bridge route uses Tess, a separate empty test resident in 
 [Full 08a1a39b summary](baseline.json) from an unmodified worktree with disposable PostgreSQL and Chrome. The three groups ran 383 unique cases, 381 passed, two failed as described above, none skipped or flaky. The longest group took 20.95 minutes. Splitting the measured file durations into the six proposed jobs gives 11.01 / 8.71, 10.03 / 7.67 and 10.18 / 10.51 minutes before setup and new tests. The updated collection is 88 + 51, 79 + 39 and 85 + 43. Hosted timing is measured separately.
 
 The targeted Chrome rerun at 3c2efa6b passed **6/6** across both first visits and the cooperative town, starter home and trail prerequisites. [Before donations](closed-bridge-arrival.png) Tess took 14.91 seconds from starting selection to queuing the kit. [After reload](closed-bridge-return.png) the Journal correctly distinguishes the 12-hour kit from the separate minute of maintenance. On the restored route Drew queued work in 14.69 seconds and recorded participation at 81.88 seconds with a confirmed bench position and immediate reload. These are automated input times. The dense return paragraph merits a first-time reader check.
+
+## First integrated hosted attempt
+
+[054733b5](https://github.com/dadbod87/idle-hands-2/actions/runs/48926880843) used 68 rounded job minutes with no retry. Domain and two browser jobs passed. Four failed. The next candidate addresses all four.
+
+- The Journal could legitimately record arrival before the test opened history. Finish the short walk and require both the arrival and the prior message in order.
+- The orchard keeper waits at her first post for 4.1 seconds of capped animation time. Allow software-rendered frames to advance, and require measurable travel after disabling reduced motion. A missing sprite or frame change alone cannot pass.
+- On the Stores phone capture the wall probe read ink (35,54,49) beside void (32,49,47). Give the stone face six of its existing eight pixels and keep the same contrast assertions.
+- In the desktop interruption test the 380 ms practice draw completed before the locator finished clicking. Resolve an unobscured canvas destination before starting the draw and send normal pointer input immediately after confirming the draw. Keep the cancellation, no-shot, unchanged state and live counter assertions.
+
+See the [market review](../IH2-244/VISUAL_REVIEW.md) for the rendered comparison. Earlier screenshots here describe the first traveler pass.
+
+Five focused checks passed in local Chrome with a disposable cluster after the graphics revision. Journal history, Stores on phone, Market Shelter award and home display, 2K orchard and roof fade/collision all passed. The timed interruption change awaits the hosted suite. No fixture services retained.

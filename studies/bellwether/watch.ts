@@ -1,3 +1,5 @@
+import {starter,inspectMarket,validMarket,visitMarket,type StallAction} from './harbor-market.ts';
+import type {Market} from './market.ts';
 import {contribution,score,goals,fresh,validHonors,type Honors} from './honors.ts';
 import {consistent,vacant,lots,transact,type Estate,type Deal} from './estates.ts';
 import {boardFerry,contribute,newPier,phase,type Project} from './ferry.ts';
@@ -17,7 +19,7 @@ type Fitting=keyof typeof fittings;
 export const dyes=['#de7352','#6df2c9','#ed99de','#fed865'] as const;
 export const cues=['Crushing wave','Open shell','Barnacle shell','Rising tide'] as const;
 export type Shore='steps'|'landing'|'pier'|'reef';
-type Resident={home?:Estate;braced:boolean;actions:number;owned:Fitting[];fitting:Fitting|null;colors:number[];sail:number;site:Shore;cargo:number;pearls:number;charts:number;haul:{run:number;pearl:boolean}[]};
+type Resident={market?:Market;home?:Estate;braced:boolean;actions:number;owned:Fitting[];fitting:Fitting|null;colors:number[];sail:number;site:Shore;cargo:number;pearls:number;charts:number;haul:{run:number;pearl:boolean}[]};
 type Pair<T>=Record<Name,T>;
 export type Watch={
  honors?:Honors;version:1;rev:number;project:Project;players:Pair<Resident>;run:number;victories:number;round:number;
@@ -47,15 +49,16 @@ export const other=(who:Name)=>who==='Finn'?'Mara':'Finn';
 export function view(s:Watch,who:Name,now:number){
  const peer=other(who);
  const mine=s.players[who].home??vacant(),theirs=s.players[peer].home??vacant();
- return {rev:s.rev,who,lots,goals,honors:s.honors??fresh(),
+ const market=s.players[who].market??starter(),peerMarket=s.players[peer].market;
+ return {market,board:inspectMarket(market,now,s.victories),peerOrders:peerMarket?.orders??0,peerStall:peerMarket?.level??0,rev:s.rev,who,lots,goals,honors:s.honors??fresh(),
   roles:contribution(s.credits,who),peerRoles:contribution(s.credits,peer),mineHome:mine,neighbor:{lot:theirs.lot,trees:theirs.trees,lights:theirs.lights},fittings,dyes,peerFitting:s.players[peer].fitting,
-  peerSail:s.players[peer].sail,block:strength(s.players[who]),peerBlock:strength(s.players[peer]),me:s.players[who],peer,site:s.players[peer].site,
+  peerSail:s.players[peer].sail,block:strength(s.players[who]),peerBlock:strength(s.players[peer]),me:{...s.players[who],market:undefined},peer,site:s.players[peer].site,
   waiting:s.moves[peer]!==null,mine:s.moves[who],run:s.run,round:s.round,tier:tier(s),
   chance:chances[tier(s)],hull:s.hull,boss:s.boss,cue:cue(s),message:s.message,
   bank:s.project.stock[who],funded:s.project.funded,phase:phase(s.project,now),
   remaining:s.project.deadline===null?null:Math.max(0,s.project.deadline-now)};
 }
-export type Action=Deal
+export type Action=Deal|StallAction
  |{type:'fit';item:Fitting}
  |{type:'dye';id:number;payment:'cargo'|'pearl'|'free'}
  |{type:'walk';to:'pier'|'steps'|'reef'}
@@ -109,6 +112,13 @@ export function apply(s:Watch,who:Name,rev:number,move:Action,now:number,percent
  if(rev!==s.rev&&!(move.type==='play'&&move.round===s.round&&move.run===s.run&&move.actions===s.players[who].actions))return s;
  const next=structuredClone(s),p=next.players[who];
  switch(move.type){
+  case 'market':{
+   if(p.site!=='steps')return s;
+   const partner=next.players[other(who)];
+   if(!visitMarket(p.market??=starter(),partner.market??=starter(),move,now,s.victories))return s;
+   if(move.job==='bundle')p.cargo++;
+   break;
+  }
   case 'settle':
   case 'room':
   case 'landscape':{
@@ -197,6 +207,7 @@ export function validSave(s:Watch):boolean{
   if(a!=null&&a===s.players.Finn.home?.lot)return false;
   return crew.every(name=>{
    const p=s.players[name];
+   if(p.market!==undefined&&!validMarket(p.market,p.actions,s.victories))return false;
    if(p.home!==undefined&&(!consistent(p.home)||!p.charts&&(p.home.rooms.includes('isle')||
       p.home.lot!==null&&lots[p.home.lot].town==='isle')))return false;
    if(!['pier','landing','steps','reef'].includes(p.site)||typeof p.braced!=='boolean'||!nat(p.actions)||

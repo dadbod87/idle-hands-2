@@ -40,3 +40,9 @@ Open Logbook after the third survey. Invite Pipkin under Companions. Open Guild 
 ## Compare two dive kits
 
 After your first Tide vault escape, try the Kelp bellows. Notice the air counter and what you get from a cache. Would you go back to the original kit on deeper dives? Reef fins trade vent refills for easier currents. The Wrecker’s satchel rewards shorter routes. You can also unlock every kit through guild seals.
+
+## Two routes to market
+
+For solo farming, bind a ledger, choose a design and open Farm & market in the coastal Logbook. Plant berries. Visit Mossbank and complete a delivery to bring home the produce you passed. Visit the farm to harvest. Sell a single ingredient or keep a set for a premium order. Buy growing space or exchange crowns for supplies.
+
+In Bellwatch, go to Tide steps and scroll to Quay market. Each seat starts with enough supplies for one order. Plant a crop and fill that first order together. Compare the paired bonus, then have one resident add a bed and the other sell a pear and buy cargo. Check both balances on return. Beds grow with time or shared reef victories. The games keep separate accounts.

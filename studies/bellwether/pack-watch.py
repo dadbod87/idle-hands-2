@@ -22,7 +22,7 @@ def put(z,name,data,mode=0o644):
     item.external_attr=(0o100000|mode)<<16
     z.writestr(item,data,compress_type=ZIP_DEFLATED,compresslevel=9)
 with ZipFile(dest,'w') as z:
-    for name in ['estates.ts','estate-art.mjs','ferry.ts','policy.ts','honors.ts','watch.ts','harbor.mjs','watch.html','BELLWATCH.md','cargo-art.mjs']:
+    for name in ['market.ts','harbor-market.ts','estates.ts','estate-art.mjs','ferry.ts','policy.ts','honors.ts','watch.ts','harbor.mjs','watch.html','BELLWATCH.md','cargo-art.mjs']:
         put(z,name,(base/name).read_bytes())
     put(z,'Play.command',mac,0o755)
     put(z,'Play.cmd',win.replace('\n','\r\n'))

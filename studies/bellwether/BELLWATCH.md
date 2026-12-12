@@ -35,3 +35,9 @@ Finish the pier project, take the ferry and sketch Saltglass Isle to see two mor
 Earn three medals together. Both people must make a useful contribution and win. Crossed oars asks each of you to help in at least two ways, such as blocking and striking. Fair weather asks you to return with seven or more hull. Swift passage asks you to win in three rounds or fewer. You can chase these in separate encounters.
 
 Bronze, silver and gold mark your highest successful depth for each goal. You can earn gold directly if the early depths have passed. The best medals stay on your ship. They never affect damage, cargo or the odds of a pearl. The role count updates after a round resolves, keeping the next choices hidden.
+
+## Grow for the quay
+
+At Tide steps scroll to Quay market. Open the first order with the fruit in your welcome crate, or plant berries first. Each seat owns its stock, crowns and beds. You can close the game while food grows. A reef victory counts toward both players’ planted crops. The market checks for readiness every fifteen seconds while connected. Plants never spoil.
+
+Finish one order each to earn six additional crowns each. If one player does several first, the other can catch up later. The bonus applies to every matched pair. Your partner sees your order count and stall title. Buy two more beds, then an awning and bell title, or spend 18 crowns for one cargo. Six cargo can pay for the first home without a fight. These accounts stay on the local rehearsal server. They are independent of the solo game.

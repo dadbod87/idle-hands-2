@@ -63,6 +63,14 @@ hr{border:0;border-top:1px solid #93ad9259;margin:12px 0}
 #office .property button{font-size:15px}
 #office .property button:disabled{color:#fff3c9}
 .honor{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #83b4a690}.honor strong{color:#ffdf92}
+#farm{margin:16px 0}
+.tradegrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.crop,.plot{border-top:1px solid #446865;padding:9px 0}
+.plot{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.plot svg{width:58px}
+#farm button{margin:5px 5px 0 0}
+.sale{color:#ffe09f;background:#193737;padding:10px;border-left:3px solid #efb656}
+@media(max-width:700px){.tradegrid{grid-template-columns:1fr;gap:8px}}
 </style>
 <main>
 <header><div><small>Idle Hands II · Bellwether</small><h1>Bellwatch</h1></div><div id="portrait"><strong id="name">Connecting…</strong><div id="status" role="status"></div></div></header>
@@ -70,7 +78,7 @@ hr{border:0;border-top:1px solid #93ad9259;margin:12px 0}
 <div id="scene"></div>
 <div id="notice" role="alert"></div>
 <div id="hud"><section id="panel">Open a private seat link from the local launcher.</section><aside id="side"></aside></div>
-<section id="office" hidden></section><div class="line"><small>Local rehearsal · two seats</small><span id="pack"></span><button id="sound" aria-pressed="false">Sound off</button></div>
+<section id="farm" hidden></section><section id="office" hidden></section><div class="line"><small>Local rehearsal · two seats</small><span id="pack"></span><button id="sound" aria-pressed="false">Sound off</button></div>
 </main>
 <script>
 const icons=/* ART */;
@@ -201,11 +209,37 @@ function remaining(){
  const ms=Math.max(0,state.remaining-(Date.now()-received));
  return ms?Math.floor(ms/3600000)+'h '+Math.floor(ms%3600000/60000)+'m '+Math.ceil(ms%60000/1000)+'s':'Checking the tide…';
 }
+function farm(s){
+ const m=s.market,b=s.board,o=b.order;
+ const deal=(label,job,id,disabled=false)=>button(label,'market',[job,id,m.serial].join(':'),disabled);
+ const paired=Math.min(m.orders,s.peerOrders);
+ const report=m.receipt.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const sign=level=>level>=4?'Gilded bell':level>=3?'Striped awning':'Farm cart';
+ const garden=m.beds.map((bed,i)=>{
+  const plot=b.beds[i],c=bed?b.crops[bed.crop]:null;
+  const tint=bed?['#e76866','#86deb6','#ffc45c'][bed.crop]:'#a08161';
+  const plant=bed?'<path d="M40 44V13M40 36Q20 42 17 20Q38 18 40 36M40 29Q42 9 63 12Q62 28 40 29" fill="#69ba70" stroke="#204942" stroke-width="3"/><circle cx="39" cy="13" r="'+(plot.ready?11:6)+'" fill="'+tint+'"/>':'';
+  const art='<svg viewBox="0 0 80 60" aria-hidden="true"><path fill="#8b4937" d="M4 33H76L70 58H10Z"/><ellipse cx="40" cy="35" rx="36" ry="8" fill="#462e2b"/>'+plant+'<path d="M9 46H71" stroke="#db945b" stroke-width="4"/></svg>';
+  return '<div class="plot">'+art+'<div><b>Bed '+(i+1)+' · '+(bed?c.name:'Empty')+'</b><br>'+(bed?plot.ready?'Ready':plot.minutes+' min or '+plot.wins+' reef '+(plot.wins===1?'win':'wins'):'Choose a crop below')+'</div>'+(bed?deal('Harvest '+c.yield,'harvest',i,!plot.ready):'')+'</div>';
+ }).join('');
+ return '<div class="line"><h2>Quay market</h2><strong>'+m.coins+' crowns</strong></div>'+
+ '<p>'+b.rank+' · '+m.orders+(m.orders===1?' order · ':' orders · ')+sign(m.level)+'</p><p role="status" class="sale">'+report+'</p>'+
+ '<div class="tradegrid"><div><h3>My beds</h3>'+garden+
+ '<p>Seeds are free. Grow while away or win together at the reef. Ripe crops wait for you.</p>'+
+ b.crops.map((c,i)=>'<div class="crop"><b>'+c.name+' × '+m.stock[i]+'</b> · '+c.minutes+' min or '+c.trips+(c.trips===1?' win':' wins')+' · yields '+c.yield+'<br>'+deal('Plant','sow',i,!m.beds.includes(null))+deal('Sell 1 · '+c.price+' crowns','sell',i,!m.stock[i])+'</div>').join('')+
+ '</div><div><h3>'+o.name+'</h3><p>'+o.need.map((n,i)=>n?b.crops[i].name+' '+m.stock[i]+'/'+n:'').filter(Boolean).join(' · ')+'</p>'+
+ deal('Fill order · '+o.price+' crowns','order',m.orders,!o.ready)+
+ '<h3>Paired deliveries · '+paired+'</h3><p>'+s.peer+' · '+s.peerOrders+(s.peerOrders===1?' order · ':' orders · ')+sign(s.peerStall)+'</p>'+
+ '<p>Each time both of you finish another order, you each earn 6 extra crowns. You can finish ahead. Your partner can catch up later.</p>'+
+ '<h3>Market upgrades</h3>'+(b.upgrade?deal(b.upgrade[0]+' · '+b.upgrade[1]+' crowns','buy',m.level,m.coins<b.upgrade[1]):'All upgrades complete.')+
+ '<p>Grow up to three beds. Your partner sees your stall title. Exchange crowns for cargo to fund homes and fittings.</p>'+
+ deal('1 cargo · 18 crowns','bundle',0,m.coins<18)+'</div></div>';
+}
 function render(s){
  if(state&&s.rev<state.rev)return;
  const prior=state;
  state=s;received=Date.now();
- if(prior&&s.rev===prior.rev&&s.phase===prior.phase)return;
+ if(prior&&s.rev===prior.rev&&s.phase===prior.phase&&JSON.stringify(s.board.beds)===JSON.stringify(prior.board.beds))return;
  const site=s.me.site;
  const ended=!s.hull||!s.boss;
  const focused=document.activeElement?.dataset;
@@ -270,6 +304,8 @@ function render(s){
   body='<small>Two-resident rehearsal</small><h2>Take the watch</h2><p>Open both seat links in separate tabs on this computer. Meet at Bell reef to challenge the bell crab. Your choices resolve together.</p>'+button('Walk to Bell reef','walk','reef',false,'gold');
   side+='<h2>Ferry · '+s.phase+'</h2><p>Help rebuild the pier. The reef stays open during construction.</p>'+(s.phase==='open'?button('Board for Saltglass Isle','board'):button('Go to the pier','walk','pier'));
  }
+ $('farm').hidden=site!=='steps';
+ $('farm').innerHTML=site==='steps'?farm(s):'';
  $('office').hidden=site!=='steps'&&site!=='landing';
  $('office').innerHTML=$('office').hidden?'':office(s);
  if(s.phase==='building'&&site!=='reef')side='<p id="countdown">'+remaining()+' until opening</p>'+side;
@@ -298,7 +334,7 @@ document.onclick=async e=>{
   return;
  }
  if(type==='cancel'){$('quote').replaceChildren();return}
- const action=type==='settle'?{type,lot:Number(arg),release:state.mineHome.lot}:
+ const action=type==='market'?{type,job:arg.split(':')[0],id:Number(arg.split(':')[1]),quote:Number(arg.split(':')[2])}:type==='settle'?{type,lot:Number(arg),release:state.mineHome.lot}:
   type==='room'?{type,town:arg}:type==='landscape'?{type,feature:arg}:type==='fit'?{type,item:arg}:type==='dye'?{type,id:Number(arg.split(':')[0]),payment:arg.split(':')[1]}:type==='walk'?{type,to:arg}:type==='play'?{type,move:arg,round:state.round,run:state.run,actions:state.me.actions}:type==='fund'?{type,material:arg.split(':')[0],count:Number(arg.split(':')[1])}:{type};
  tone(390,275,.07,.045);sending=true;$('notice').textContent='';
  try{

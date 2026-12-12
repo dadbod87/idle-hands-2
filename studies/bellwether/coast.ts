@@ -141,8 +141,9 @@ export function act(before:State,move:Move,revision=before.rev):State{
    if(piece===s.glass.front)return before;
    s.glass.front=piece;break;
   }
-  case 'owl':case 'trail':case 'plant':case 'rewind':case 'restart':case 'deliver':
+  case 'market':case 'owl':case 'trail':case 'plant':case 'rewind':case 'restart':case 'deliver':
    if(s.survey.length!==3||!s.book||!woodland(s.moss,move))return before;
+   if(move.type==='market'&&move.job==='bundle')s.stock=add(s.stock,[1,1,1]);
    if(move.type==='deliver')s.stock[move.round%3]++;
    break;
   case 'survey':

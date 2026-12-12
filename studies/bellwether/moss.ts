@@ -1,3 +1,4 @@
+import {newMarket,trade,deliverProduce,type Market,type Trade} from './market.ts';
 import {fieldTotal} from './field-notes.ts';
 export const places=['Mill','Bracken','Apiary','Spire','Spring','Old oak','Hollow','Falls','Cairn','Arch','Fen','Nursery'];
 export const trees=[
@@ -5,9 +6,9 @@ export const trees=[
  ['Rose birch','#a7426c','#ffacb3'],['Lemon ash','#83a441','#fae67c'],
  ['Violet gum','#74588b','#e6acff'],['Star pine','#254a74','#6ac6ef']
 ] as const;
-export type Forest={sketches:number[];owl:boolean;runs:number;path:number[];seeds:number[];planted:number|null;dry:number;best:number;last:number|null};
-export const forest=():Forest=>({sketches:[],owl:false,runs:0,path:[0],seeds:[],planted:null,dry:0,best:0,last:null});
-export type WoodlandMove={type:'owl';show:boolean}|{type:'trail'|'plant';id:number}|{type:'rewind'|'restart'}|{type:'deliver';round:number;roll:number};
+export type Forest={market:Market;sketches:number[];owl:boolean;runs:number;path:number[];seeds:number[];planted:number|null;dry:number;best:number;last:number|null};
+export const forest=():Forest=>({market:newMarket(),sketches:[],owl:false,runs:0,path:[0],seeds:[],planted:null,dry:0,best:0,last:null});
+export type WoodlandMove=Trade|{type:'owl';show:boolean}|{type:'trail'|'plant';id:number}|{type:'rewind'|'restart'}|{type:'deliver';round:number;roll:number};
 const pairs=[[1,6],[4,9],[2,7],[5,10],[3,8],[9,7],[4,3],[8,6],[1,10],[2,9]];
 export const targets=(round:number)=>pairs[round%pairs.length];
 export const adjacent=(a:number,b:number)=>Number.isInteger(b)&&b>=0&&b<12&&
@@ -41,6 +42,7 @@ export function sightings(f:Forest){
 export function woodland(f:Forest,m:WoodlandMove):boolean{
  const {runs:r,path}=f;
  switch(m.type){
+  case 'market':return trade(f.market,m,r);
   case 'trail':
    if(!adjacent(path.at(-1)!,m.id)||trailCost(r,[...path,m.id])>budget(r)||arrived(path,r))return false;
    path.push(m.id);return true;
@@ -67,6 +69,7 @@ export function woodland(f:Forest,m:WoodlandMove):boolean{
      if(!r)f.planted=f.last;
     }else f.dry++;
    }
+   deliverProduce(f.market,path);
    f.runs++;f.path=[0];return true;
   }
   default:return false;

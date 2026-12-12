@@ -15,6 +15,7 @@ try{
   const c=p.frameLocator('iframe');
   const shot=label=>p.screenshot({path:'.local/moss-'+label+width+'.png'});
   const tap=(type,id)=>c.locator('[data-action="'+type+'"]'+(id==null?'':'[data-id="'+id+'"]')).first().click();
+  const job=(name,id)=>c.locator('[data-job="'+name+'"][data-id="'+id+'"]').click();
   const enter=async(fresh=false)=>{
    await p.waitForFunction(()=>window.__pilot?.metrics().ready);
    await p.click('#places');await p.click('[data-coastal-trip]');
@@ -37,12 +38,22 @@ try{
    await p.goto(pathToFileURL(resolve(process.argv[2]??'.local/Portable/Play.html')).href);
    await enter(true);await shot('map');
    assert(await c.locator('dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   await tap('shop');
+   await job('sow',0);
+   assert(await c.locator('[data-job=harvest]').isDisabled());
+   assert(await c.locator('dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   await shot('farm');await tap('moss');
    await tap('hint');assert.match(await c.locator('.wood').innerText(),/Try Bracken/);
    await tap('trail',1);await tap('rewind');await tap('trail',1);
    await p.reload();await enter();
    assert.equal(await c.locator('.here').getAttribute('data-id'),'1');
    for(const id of route(0).slice(2))await tap('trail',id);
    await tap('deliver');
+   await tap('shop');await job('harvest',0);await job('order',0);
+   assert.match(await c.locator('#tag').innerText(),/13 crowns/i);
+   await job('sell',2);await job('buy',0);await job('sow',1);
+   assert.equal(await c.locator('[data-bed]').count(),2);
+   await shot('counter');await tap('moss');
    await c.locator('.nursery summary').first().click();
    await shot('prize');
    await c.locator('[data-nursery="0"]').waitFor({state:'attached'});
@@ -57,6 +68,9 @@ try{
      for(const id of route(r).slice(1))await tap('trail',id);
      await tap('deliver');
     }
+    await tap('shop');await job('harvest',0);
+    assert.match(await c.locator('.market .receipt').innerText(),/River mint/);
+    await job('order',1);await job('bundle',0);await tap('moss');
     await c.locator('.naturalist summary').click();
     await c.locator('[data-field-owl]').waitFor({state:'attached'});
     await tap('owl',0);

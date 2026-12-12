@@ -1,3 +1,4 @@
+import {fleet,launch,boats,type Fleet} from './procession.ts';
 import {freshGlass,fire,type Glass} from './glass.ts';
 import {achieved,offer} from './charter.ts';
 import {chances} from './policy.ts';
@@ -13,17 +14,19 @@ export const tides=['Slack water','Spring surge','King tide'] as const;
 export const artisans=['Iona','Bram','Sorrel'] as const;
 export type Trio=[number,number,number];
 export type Dive={charter:number;seed:number;depth:number;room:number;air:number;visited:number[];haul:Trio;keys:number;relic:boolean};
-export type State={glass:Glass;medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
+export type State={fleet:Fleet;glass:Glass;medals:Trio;pearls:Trio;glow:number|null;rev:number;survey:number[];home:number|null;stock:Trio;packed:Trio;book:number;shipped:number[];
  goods:Trio;choice:boolean;designs:number[];display:number[];dives:number;wins:Trio;relics:number;restored:number;gathers:number;dive:Dive|null};
 export type Move=
  |{type:'survey'|'home'|'make'|'ship'|'choose'|'display'|'dive'|'step'|'light'|'exchange';id:number}
  |{type:'fire';job:number;bits:string;finish:number}
+ |{type:'launch';round:number;cells:number[];bonus:number}
+ |{type:'moor';id:number}
  |{type:'hang';id:number}
  |{type:'weave';path:number[]}
  |{type:'leave';roll:number}
  |{type:'restore'|'bind'|'abort'};
 export function empty():State{
- return {glass:freshGlass(),medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
+ return {fleet:fleet(),glass:freshGlass(),medals:[0,0,0],pearls:[0,0,0],glow:null,rev:0,survey:[],home:null,stock:[0,0,0],packed:[0,0,0],book:0,shipped:[],goods:[0,0,0],choice:false,designs:[],display:[],dives:0,wins:[0,0,0],relics:0,restored:0,gathers:0,dive:null};
 }
 export function rand(seed:number){
  let x=seed>>>0;
@@ -154,6 +157,19 @@ export function act(before:State,move:Move,revision=before.rev):State{
    s.dives++;
    const seed=(Math.imul(s.dives,2654435761)+i*12347)>>>0;
    s.dive={seed,charter:offer(board(seed,i),10-i,seed),room:12,depth:i,air:10-i,keys:0,visited:[12],haul:[0,0,0],relic:false};
+   break;
+  case 'launch':{
+   if(!valid(move.bonus,3))return before;
+   const next=launch(s.fleet,s.book,move.round,move.cells);
+   if(next===s.fleet)return before;
+   s.fleet=next;
+   s.stock[move.bonus]++;
+   break;
+  }
+  case 'moor':
+   if(i===-1&&s.fleet.moored!==null)s.fleet.moored=null;
+   else if(valid(i,Math.min(boats,s.fleet.launched))&&i!==s.fleet.moored)s.fleet.moored=i;
+   else return before;
    break;
   case 'make':{
    if(!valid(i,3)||s.survey.length!==3||s.shipped.includes(i)||s.choice)return before;

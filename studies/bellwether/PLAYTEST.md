@@ -28,3 +28,7 @@ Open Bellwether-Art/Catalog.html. Try 24 and 72 pixels, then switch to paper. Th
 ## Useful playtest notes
 
 Record the first unclear choice, any time an action seemed to spend the wrong item, and which route you chose after the first ledger. During co-op, note whether the fight made you change your plan and whether either player felt pressured to grab a drop. Report the build name and screen size. Never share private seat links or browser storage.
+
+## A longer craft route
+
+Each bound ledger from number three sponsors one launch in the Lantern procession. Try a manual loading plan at Iona's bench, choose a supply and launch. For your next boat, try Help me load. Reopen the coast to check that your chosen sail stayed at the pier. The first twelve voyages unlock all the sails. Keep each save on its current or newer version.

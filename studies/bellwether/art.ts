@@ -1,3 +1,4 @@
+import {vessel} from './procession.ts';
 import {pane} from './glass.ts';
 import {points,links} from './geography.ts';
 import {colors,rand,type State} from './coast.ts';
@@ -151,6 +152,7 @@ export function scenery(){
 }
 export function additions(s:State){
  let svg='';
+ if(s.fleet.moored!==null)svg+='<g class="boat" data-procession="'+s.fleet.moored+'">'+g(456,807,vessel(s.fleet.moored),1.22)+'</g>';
  if(s.restored>0)svg+=g(685,795,rect(0,0,178,37,'#654633',2,ink)+many(16,i=>rect(i*11,1,10,35,'#c2925b'))+post(164,1)+post(164,34)+flag(164,35,'#34776a'))+g(774,854,skiff(),.71);
  if(s.glass.front)svg+=g(769,625,pane(s.glass.front),.79);
  if(s.restored>1)svg+=many(6,i=>g(410+i*104,640+Math.sin(i)*23,line('M0 0V-38',ink,4)+lantern(0,-40)));

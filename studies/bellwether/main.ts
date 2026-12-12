@@ -1,3 +1,6 @@
+import {dock} from './procession-ui.ts';
+import {sponsors,boats,name as sailName} from './procession.ts';
+const pier=dock();
 import {makeKiln} from './glass-ui.ts';
 import {order} from './glass.ts';
 const kiln=makeKiln();
@@ -47,17 +50,33 @@ el('birds').innerHTML=wildlife();
 const gulls=Array.from(el('birds').querySelectorAll<SVGGElement>('.gull')).map(node=>({
  node,x:Number(node.dataset.x),y:Number(node.dataset.y)
 }));
+let vista=0;
+function leaveVista(){
+ if(!vista)return;
+ window.clearTimeout(vista);vista=0;
+ el('window').classList.remove('vista');
+ draw();
+}
+function admire(){
+ leaveVista();
+ if(s.fleet.moored===null)return;
+ el('window').classList.add('vista');
+ vista=window.setTimeout(leaveVista,4800);
+ draw();
+}
 function draw(){
  for(const {node,x,y} of gulls)node.classList.toggle('airborne',Math.hypot(x-pos[0],y-pos[1])<92);
  const w=el('window').clientWidth,h=el('window').clientHeight;
- const k=Math.max(w/1440,h/940,w<600?.84:.65)*zoom;
+ const k=vista?Math.max(w/1440,h/940,Math.min(1.6,w/315,h/280)):Math.max(w/1440,h/940,w<600?.84:.65)*zoom;
+ const viewX=vista?456:pos[0],viewY=vista?784:pos[1]-Math.min(90,h/k*.18);
  const offset=(v:number,length:number,n:number)=>Math.min(0,Math.max(v-length*k,v/2-n*k));
- Object.assign(el('map').style,{width:1440*k+'px',height:940*k+'px',transform:`translate(${offset(w,1440,pos[0])}px,${offset(h,940,pos[1]-Math.min(90,h/k*.18))}px)`});
+ Object.assign(el('map').style,{width:1440*k+'px',height:940*k+'px',transform:`translate(${offset(w,1440,viewX)}px,${offset(h,940,viewY)}px)`});
  el('hero').setAttribute('x',String(pos[0]-32));el('hero').setAttribute('y',String(pos[1]-72));
  el('hero').setAttribute('viewBox',frame*64+' 0 64 80');
  el('shadow').innerHTML=`<ellipse cx="${pos[0]}" cy="${pos[1]}" rx="17" ry="6" fill="#25383377"/>`;
 }
 function walk(target:number){
+ leaveVista();
  if(walking)return;
  modal.close();el('notice').textContent='';
  if(s.dive)return show('dive');
@@ -100,16 +119,19 @@ function percent(){
 }
 const homes=['A pear orchard on the west bank, sheltered by a stream.','A timber lodge beside a lily pond, sheltered by the pines.','A lantern tower and a high garden above the beacon road.'];
 function show(page:string){
+ leaveVista();
  if(screen!==page){modal.scrollTop=0;path=[]}
  screen=page;
  if(page==='log')return panel('Offline study · '+storage,'Harbor log',`<p class="sign">${titles[rank(s)]} · ${s.book} ledgers bound</p>${pile(s.stock)}
  <h3>Trade</h3>${goods.map((m,i)=>s.goods[i]+' '+m).join(' · ')}
+ <h3>Lantern procession</h3>${s.book<3?'Bind three ledgers to sponsor a boat.':s.fleet.launched+' voyages · '+Math.min(boats,s.fleet.launched)+' sails · '+sponsors(s.book,s.fleet)+' launches available at Iona’s bench'}
  <h3>Expeditions</h3>${tides.map((t,i)=>t+' × '+s.wins[i]+' ('+s.medals[i]+' charters)').join(' · ')}
  <h3>Waterfront · ${s.relics} stars</h3>${works.map((w,i)=>(s.restored>i?'✓ ':'')+w).join(' · ')}
  <h3>${s.home===null?'No estate':labels[s.home+3]}</h3>${s.designs.length} of 6 designs earned
  <p class="muted">This solo preview has its own progress. No currency or property carries into town. Use Places or walk the roads with arrow keys.</p>`);
  if(page==='places')return panel('Select a destination','Quay roads',labels.slice(0,9).map((_,i)=>go(i)).join(''));
  if(s.dive)return divePanel();
+ if(page==='fleet')return panel('Voyage '+(s.fleet.launched+1),'Lantern procession',pier.form(s));
  if(page==='rack')return rack();
  if(page==='kiln')return panel('Glassworks · Panel '+(s.glass.completed+1),order(s.glass.completed).name,kiln.form(s));
  if(at<3)return panel('Survey · '+(at+1)+'/3',labels[at],`<p class="sign">${['A pale line of ground glass catches the sun.','The mooring ring hums as the tide slips away.','A scrap of sailcloth points across the sound.'][at]}</p>`+(s.survey.includes(at)?'Charted. Supplies collected.':btn(icon(materials[at])+' Mark the tide · +2 '+materials[at],'survey',at,true,true)));
@@ -131,7 +153,7 @@ function bench(){
   const n=quantity(s.book,i),done=s.shipped.includes(i);
   return `<div class="row card"><div><strong>${artisans[i]} · ${n} ${g}</strong><div class="muted">${done?'Delivered':s.packed[i]?'Packed':n+' '+materials[i]+' needed'}</div></div>${done?'✓':s.packed[i]?btn('Deliver','ship',i,true,true):btn('Make','make',i,s.stock[i]>=n)}</div>`;
  }).join('');
- panel('Iona’s bench · Ledger '+(s.book+1),'Harbor orders',pile(s.stock)+(s.book>=2?btn('Glassworks · '+s.glass.completed+' fired','kiln'):'<p class="muted">Bind two ledgers to open the glassworks.</p>')+orders+
+ panel('Iona’s bench · Ledger '+(s.book+1),'Harbor orders',pile(s.stock)+(s.book>=3?btn('Lantern procession · '+sponsors(s.book,s.fleet)+' launches','fleet'):'')+(s.book>=2?btn('Glassworks · '+s.glass.completed+' fired','kiln'):'<p class="muted">Bind two ledgers to open the glassworks.</p>')+orders+
  btn(s.designs.length<6?'Bind for a design and a star':'Bind for two stars','bind',-1,s.shipped.length===3,true)+btn('Gather supplies · sorting rack','rack')+go(6));
 }
 function rack(){
@@ -173,6 +195,10 @@ function commit(move:Move){
  if(['home','survey','choose','restore','leave','abort'].includes(move.type)){
   modal.close();notice(({home:'Welcome to '+labels[at],survey:s.survey.length===3?'Chart complete · Homes, orders and vault open':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:(bonus||'Surfaced · Supplies stored')+(charterWon?' · Charter earned ★':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
  }
+ if(move.type==='launch'||move.type==='moor'){
+  modal.close();admire();notice((s.fleet.moored===null?'Mooring cleared':sailName(s.fleet.moored)+' at the west pier')+(move.type==='launch'?' · +1 '+materials[move.bonus]:''));
+  return;
+ }
  if(move.type==='fire'||move.type==='hang'){
   modal.close();notice(move.type==='fire'?'Glass fired · +1 star · Now at the pier':'New panel on display');return;
  }
@@ -194,6 +220,15 @@ el('body').onclick=e=>{
  const button=(e.target as Element).closest('button');
  if(!button||button.disabled)return;
  const id=Number(button.dataset.id),type=button.dataset.action!;
+ if(type==='fleet')return show('fleet');
+ if(type==='launch')return commit(pier.action());
+ if(['paint','stow','cargo','assist','clearhold'].includes(type)){
+  const top=modal.scrollTop;
+  pier.update(type,id);
+  show('fleet');
+  el('body').querySelector<HTMLElement>('[data-action="'+type+'"][data-id="'+id+'"]')?.focus({preventScroll:true});
+  modal.scrollTop=top;return;
+ }
  if(type==='kiln')return show('kiln');
  if(type==='tile'||type==='reset')return editPanel(type,id);
  if(type==='fire')return commit(kiln.action());
@@ -211,8 +246,8 @@ el('close').onclick=()=>modal.close();
 el('go').onclick=()=>walk(hint());
 el('places').onclick=()=>{if(!walking)show(s.dive?'dive':'places')};
 el('journal').onclick=()=>{if(!walking)show('log')};
-el('closer').onclick=()=>{zoom=Math.min(2,zoom+.25);draw()};
-el('farther').onclick=()=>{zoom=Math.max(1,zoom-.25);draw()};
+el('closer').onclick=()=>{leaveVista();zoom=Math.min(2,zoom+.25);draw()};
+el('farther').onclick=()=>{leaveVista();zoom=Math.max(1,zoom-.25);draw()};
 window.onresize=draw;
 window.onkeydown=e=>{
  if(modal.open||walking||s.dive||e.altKey||e.ctrlKey||e.metaKey)return;

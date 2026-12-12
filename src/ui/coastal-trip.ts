@@ -25,12 +25,16 @@ function trip(trigger:HTMLButtonElement,rig:string,hat:Headwear|null){
  frame.src='/assets/bellwether.html#'+residentArt(rig)+'/'+(hat??'');
  panel.append(back,frame);
  document.body.append(panel);
- back.onclick=()=>panel.close();
- panel.onclose=()=>{
+ function finish(){
+  if(!panel.isConnected)return;
+  panel.close();
   panel.remove();
   trigger.textContent='Visit Bellwether Quay · '+stamp(progress());
   trigger.focus({preventScroll:true});
- };
+ }
+ back.onclick=finish;
+ panel.oncancel=event=>{event.preventDefault();finish()};
+ panel.onclose=finish;
  panel.showModal();
 }
 export function coastalRoad(rig:string,hat:Headwear|null){

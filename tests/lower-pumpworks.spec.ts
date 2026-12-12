@@ -1005,6 +1005,13 @@ test('A rare dial recovery stays separate from Scrap and only its owner sees it 
   expect(claimed.stockChanged).toBeUndefined();
   await button(phone,'Journal').tap();
   await expect(journal(phone)).toContainText('Recovered from five Collector notes.');
+  const odds=journal(phone).locator('details').filter({hasText:'Personal drop'});
+  await odds.locator('summary').tap();
+  await expect(odds).toContainText('12.5% chance');
+  await expect(odds).toContainText('wait 6 hours');
+  await expect(odds).toContainText('Exchange 5 notes');
+  await expect(odds).toContainText('Other residents cannot take your drop.');
+  await odds.locator('summary').tap();
   await expect(journal(phone).locator('[data-quality=rare]')).toContainText('Collector recovery notes');
   await journal(phone).scrollIntoViewIfNeeded();
   await phone.screenshot({path:info.outputPath('phone-recovered-dial.png')});

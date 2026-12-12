@@ -27,7 +27,7 @@ import {waterlinePin} from './game/waterline-pin.ts';
 import {waterlinePinCard} from './ui/waterline-pin.ts';
 import {mosswalkBootsCard} from './ui/mosswalk-boots.ts';
 import {wornRainCape} from './game/rain-cape.ts';
-import {GUARANTEED_WIN,type CollectorDialSummary} from './game/collector-dial.ts';
+import {DIAL_INTERVAL_MS,DIAL_DROP_CHANCE,GUARANTEED_WIN,type CollectorDialSummary} from './game/collector-dial.ts';
 import {itemOrigin,originLabel} from './ui/item-origin.ts';
 import type {PaperDollView} from './ui/bag-paper-doll.ts';
 import {equippedFieldWeapon,FIELD_WEAPONS} from './game/field-weapons.ts';
@@ -1474,6 +1474,15 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
    dial.status==='recovery-ready'?'Recover your dial at the Lower Pumpworks salvage tray.':
    dial.notes+' of '+GUARANTEED_WIN+' recovery notes. '+(wait?'Next chance in about '+salvageWaitLabel(wait).spoken+'.':'A rematch can drop the dial or add a recovery note.');
   entry.append(art,title,paragraph(detail));
+  const odds=document.createElement('details');
+  const oddsTitle=document.createElement('summary');
+  oddsTitle.textContent='Personal drop · '+(DIAL_DROP_CHANCE*100)+'% chance';
+  odds.append(oddsTitle,paragraph(
+   'Only your own Collector rematch wins count. Other residents cannot take your drop. '+
+   'After each eligible win, wait '+(DIAL_INTERVAL_MS/3_600_000)+' hours for the next chance. '+
+   'Each miss earns one note. Exchange '+GUARANTEED_WIN+' notes at the salvage tray for the dial. You can own one.'
+  ));
+  entry.append(odds);
   entry.append(originLabel({quality:'rare',source:dial.status==='owned'&&dial.route==='recovery'?'Collector recovery notes':'Collector rematch'}));
   if(dial.status==='recovery-ready'&&session.room==='pumpworks-sluice'){
    const route=document.createElement('button');

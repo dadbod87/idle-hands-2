@@ -691,13 +691,13 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   await expect.poll(()=>otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook?.open)).toBe(true);
   const events='**/api/town/events?*';
   await otherTab.route(events,route=>route.abort());
-  const rawSnapshot=otherTab.waitForResponse(result=>result.ok()&&result.url().endsWith('/api/town/snapshot'));
-  await otherTab.reload();
-  expect((await (await rawSnapshot).json()).snapshot.homeGuestbook).toMatchObject({open:true,notes:[{stamp:'decor'}]});
-  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','home-expanded');
-  expect(await otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook)).toBeUndefined();
+  // Install the gate before navigation. Room arrival may launch another
+  // snapshot before Playwright sees the location change. Returning to the
+  // tab shares that in-flight read, so a late gate can wait forever.
+  let bootRead=true;
   let holdingOffline=true;
   await otherTab.route('**/api/town/snapshot',async route=>{
+   if(bootRead){bootRead=false;return route.continue();}
    if(holdingOffline){
     holdingOffline=false;
     const openSnapshot=await route.fetch();
@@ -711,6 +711,11 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
     await route.continue();
    }
   });
+  const rawSnapshot=otherTab.waitForResponse(result=>result.ok()&&result.url().endsWith('/api/town/snapshot'));
+  await otherTab.reload();
+  expect((await (await rawSnapshot).json()).snapshot.homeGuestbook).toMatchObject({open:true,notes:[{stamp:'decor'}]});
+  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','home-expanded');
+  expect(await otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook)).toBeUndefined();
   const resume=()=>otherTab.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   await resume();
   await offlineRead;

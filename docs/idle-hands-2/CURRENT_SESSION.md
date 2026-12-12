@@ -1,3 +1,7 @@
+## December 11 · continuation closeout
+
+Start with the [December 11 repository closeout](handoffs/2026-12-11-continue-idle-hands-2.md). It records the verified GitHub queue, the exact playable checkpoint, the remaining browser checks, and what to build after acceptance.
+
 ## December 4 closeout · next acceptance candidate
 
 Use `review/dec04-next-acceptance` for the [next acceptance handoff](handoffs/2026-12-04-next-acceptance.md). It combines the afternoon review with the complete first-planter hint, distinct addresses for matching saved names, and the ordered test's real walk back from earlier residents' saved doorsteps. The earlier exact review stays available.

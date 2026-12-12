@@ -776,8 +776,14 @@ test('Forge readiness lights Journal and updates its open entry without moving o
  const before=await storage();
  await expect(mark).toBeHidden();
  await button('Journal').click();
- await expect(journal.getByRole('status')).toHaveText('At the forge.');
+ const status=journal.getByRole('status');
+ const localDeadline=await page.evaluate(at=>new Intl.DateTimeFormat(undefined,{
+  month:'short',day:'numeric',hour:'numeric',minute:'2-digit',
+ }).format(at),readyAt);
+ await expect(status).toHaveText('Ready '+localDeadline+'.');
+ await expect(status.locator('time')).toHaveAttribute('datetime',new Date(readyAt).toISOString());
  await page.clock.setFixedTime(readyAt-1);
+ await expect(status).toHaveText('Ready '+localDeadline+'.');
  await expect(mark).toBeHidden();
  await page.clock.setFixedTime(readyAt);
  await expect(journal.getByRole('status')).toHaveText('Ready to collect.');

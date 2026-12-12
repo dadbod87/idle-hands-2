@@ -49,7 +49,7 @@ function refresh(){
  const next=hint();
  el('changes').innerHTML=additions(s);
  el('stats').innerHTML=materials.map((m,i)=>`<span>${icon(m)}${s.stock[i]} ${m}</span>`).join('')+`<span>${icon('relic')}${s.relics} Stars</span>`;
- el('chapter').textContent=s.dive?tides[s.dive.depth]:next<3?`Low-water chart · ${s.survey.length} / 3`:titles[rank(s)]+' · '+s.book+' ledgers';
+ el('chapter').textContent=s.dive?tides[s.dive.depth]:next<3?`Low-water chart · ${s.survey.length} / 3`:titles[rank(s)]+' · '+s.book+(s.book===1?' ledger':' ledgers');
  el('task').textContent=s.dive?'Recover both seals and reach the exit.':next<3?'Survey the three gold markers.':next===3?'Choose a coastal home.':next===7?'Complete Iona’s harbor orders.':next===8?'Fund a change on the waterfront.':'Explore the vault or visit Iona for more work.';
  el('go').textContent=s.dive?'Resume dive':next===3?'Tour homes':labels[next];
  el('spots').innerHTML=points.slice(0,9).map(([x,y],i)=>`<button class="spot ${i<3&&!s.survey.includes(i)||i===next?'quest':s.survey.includes(i)||s.home===i-3?'done':''} ${at===i?'near':''}" style="left:${x/14.4}%;top:calc(${y/9.4}% + 26px)" data-to="${i}"><span class="label">${s.survey.includes(i)?'✓ ':s.home===i-3?'⌂ ':''}${labels[i]}</span></button>`).join('');
@@ -145,7 +145,7 @@ function show(page:string){
  ${s.dive?'':btn('Guild orders · '+guildJobs(s).filter(j=>j.ready).length+' ready','guild')}
  ${s.dive?'':btn('Companions · '+(s.friend===null?unlocked(s).filter(Boolean).length+' met':friends[s.friend][0]),'friends')}
  ${s.dive?'':btn(s.book?'Mossbank · Woodland trail':'Mossbank · Bind a ledger to travel','moss',-1,s.book>0)}
- <p class="sign">${titles[rank(s)]} · ${s.book} ledgers bound</p>${pile(s.stock)}
+ <p class="sign">${titles[rank(s)]} · ${s.book} ${s.book===1?"ledger":"ledgers"} bound</p>${pile(s.stock)}
  <h3>Trade</h3>${goods.map((m,i)=>s.goods[i]+' '+m).join(' · ')}
  <h3>Lantern procession</h3>${s.book<3?'Bind three ledgers to sponsor a boat.':s.fleet.launched+' voyages · '+Math.min(boats,s.fleet.launched)+' sails · '+sponsors(s.book,s.fleet)+' launches available at Iona’s bench'}
  <h3>Expeditions</h3>${tides.map((t,i)=>t+' × '+s.wins[i]+' ('+s.medals[i]+' charters)').join(' · ')}

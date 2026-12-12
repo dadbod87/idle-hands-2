@@ -1,11 +1,10 @@
 import {chromium} from 'playwright';
-import {sponsorLog} from './orders-fixture.ts';
 import {route} from './moss.ts';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({channel:'chrome'});
-const {moves}=sponsorLog(1);
+
 try{
  for(const [width,height] of [[320,568],[1440,900],[844,390],[390,844]]){
   const p=await browser.newPage({viewport:{width,height},offline:true,reducedMotion:'reduce',hasTouch:width<900});
@@ -13,21 +12,30 @@ try{
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.on('requestfailed',r=>errors.push(r.url().slice(0,90)));
-  await p.addInitScript(moves=>{
-   const key='ih2.study.bellwether.v1';
-   if(window===top&&!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(moves));
-  },moves);
   const c=p.frameLocator('iframe');
   const shot=label=>p.screenshot({path:'.local/moss-'+label+width+'.png'});
   const tap=(type,id)=>c.locator('[data-action="'+type+'"]'+(id==null?'':'[data-id="'+id+'"]')).first().click();
-  const enter=async()=>{
+  const enter=async(fresh=false)=>{
    await p.waitForFunction(()=>window.__pilot?.metrics().ready);
    await p.click('#places');await p.click('[data-coastal-trip]');
+   if(fresh){
+    const click=id=>c.locator('#'+id).click();
+    await click('journal');
+    assert(await c.locator('[data-action=moss]').isDisabled());
+    await click('close');
+    for(let i=0;i<3;i++){await click('go');await tap('survey',i)}
+    await click('go');await tap('home',0);
+    await click('journal');
+    assert(await c.locator('[data-action=moss]').isDisabled());
+    await click('close');await click('go');
+    for(let i=0;i<3;i++){await tap('make',i);await tap('ship',i)}
+    await tap('bind');await tap('choose',3);
+   }
    await c.locator('#journal').click();await tap('moss');
   };
   try{
    await p.goto(pathToFileURL(resolve(process.argv[2]??'.local/Portable/Play.html')).href);
-   await enter();await shot('map');
+   await enter(true);await shot('map');
    assert(await c.locator('dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
    await tap('hint');assert.match(await c.locator('.wood').innerText(),/Try Bracken/);
    await tap('trail',1);await tap('rewind');await tap('trail',1);
@@ -57,6 +65,13 @@ try{
     await p.reload();await enter();
     await c.locator('[data-field-owl]').waitFor({state:'attached'});
     await c.locator('.naturalist summary').click();await shot('notes');
+    await c.locator('#close').click();await c.locator('#places').click();await tap('travel',3);
+    await c.locator('dialog[open]').waitFor();await c.locator('#close').click();
+    await shot('estate');
+    await c.locator('#places').click();await tap('travel',4);await tap('home',1);
+    await c.locator('[data-field-owl]').waitFor({state:'attached'});
+    await c.locator('[data-nursery="0"]').waitFor({state:'attached'});
+    await shot('moved');
    }
    assert.deepEqual(errors,[]);
    console.log('PASS Mossbank',width);

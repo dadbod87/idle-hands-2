@@ -1,3 +1,4 @@
+import {impactPose} from '../art/impact-pose.ts';
 import {TravelPack} from '../art/travel-pack.ts';
 import {Footfalls} from './Footfalls.ts';
 import {CafeFrontArt,type CafeFrontPhase} from './CafeFrontArt.ts';
@@ -1261,7 +1262,10 @@ export class WorldScene extends Phaser.Scene {
     this.hopper.setPosition(x,y-(reduced?0:hop)).setDepth(y).setVisible(visible);
     const open=!!motion&&hopperOpen(motion);
     const closed=motion?.phase==='windup'||motion?.phase==='charge';
-    this.hopper.setScale(1,!reduced&&closed?.72:1);
+    const recoil=closed?0:impactPose(encounter?.impact,performance.now(),reduced);
+    // Hinge at the foot anchor. The hitbox, feet and warning geometry stay fixed.
+    this.hopper.setScale(1+recoil*.14,!reduced&&closed?.72:1-recoil*.2);
+    this.hopper.setRotation(recoil*.15*(feet.x<this.session.position.x?-1:1));
     const health=encounter?.enemyHealth;
     const engaged=visible&&health!=null&&motion?.phase!=='idle';
     this.hopperName.setPosition(x,y+15).setDepth(y+1).setVisible(visible&&!engaged);
@@ -1297,10 +1301,24 @@ export class WorldScene extends Phaser.Scene {
         ink.lineStyle(5,0x3b3b31,alpha).strokeRoundedRect(ix-extent,iy-extent,extent*2,extent*2,6);
         ink.lineStyle(2,color,alpha).strokeRoundedRect(ix-extent,iy-extent,extent*2,extent*2,6);
       }else{
-        const n=impact.kind==='counter'||impact.kind==='bell'?8:impact.kind==='damage'?4:6;
+        if(impact.kind==='bell'){
+          // A pair of traveling sound waves, distinct even with audio muted.
+          for(const center of [0,Math.PI]){
+            for(const width of [5,2]){
+              ink.lineStyle(width,width===5?0x433c30:0xffdf91,alpha);
+              for(const radius of [extent+2,extent+9])
+                ink.beginPath().arc(ix,iy,radius,center-.48,center+.48).strokePath();
+            }
+          }
+        }else if(impact.kind==='counter'){
+          // Broad spokes and a bright core distinguish a counter at rest too.
+          ink.fillStyle(0xfff0b4,alpha).fillCircle(ix,iy,reduced?5:Math.max(0,9-(FIELD_IMPACT_MS-remaining)/12));
+        }
+        const n=impact.kind==='bell'?0:impact.kind==='counter'?8:impact.kind==='damage'?4:6;
         for(let i=0;i<n;i++){
           const a=(i+.5)*Math.PI*2/n,dx=Math.cos(a),dy=Math.sin(a);
-          const segment=[ix+dx*extent*.7,iy+dy*extent*.7,ix+dx*(extent+8),iy+dy*(extent+8)] as const;
+          const tip=extent+(impact.kind==='counter'&&i%2===0?15:8);
+          const segment=[ix+dx*extent*.7,iy+dy*extent*.7,ix+dx*tip,iy+dy*tip] as const;
           ink.lineStyle(6,0x3b3b31,alpha).lineBetween(...segment);
           ink.lineStyle(3,color,alpha).lineBetween(...segment);
         }

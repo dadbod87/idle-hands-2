@@ -1,0 +1,70 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const base='http://127.0.0.1:4298';
+assert(process.env.IH2_DATABASE_URL?.endsWith('/ih2_company_test'));
+const score=JSON.parse(readFileSync('public/audio/ferry/score.json'));
+const browser=await chromium.launch({channel:'chrome'});
+const p=await browser.newPage({viewport:{width:1280,height:800}});
+const errors=[];
+p.on('pageerror',e=>errors.push(e.message));
+p.on('request',request=>assert.equal(new URL(request.url()).origin,base));
+await p.addInitScript(()=>{
+ const Original=window.Audio;
+ window.Audio=class extends Original{constructor(){super();window.narrator=this;}};
+});
+try{
+ await p.goto(base);
+ const play=p.locator('.voice-controls button').first();
+ await play.waitFor();
+ await p.screenshot({path:'.local/company-proof/ferry.png'});
+ const small=await browser.newPage({viewport:{width:375,height:760},reducedMotion:'reduce'});
+ await small.goto(base);
+ await small.locator('#switch').click();
+ await small.locator('.voice-controls button').first().click();
+ await small.locator(".voice-now").waitFor();
+ assert.equal(await small.locator('[data-spoken] span[style*="hidden"]').count(),0);
+ assert(await small.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await small.screenshot({path:'.local/company-proof/ferry-phone.png',fullPage:true});
+ await small.close();
+ const original=await p.locator('[data-spoken]').allTextContents();
+ await play.click();
+ await p.waitForFunction(()=>window.narrator.currentTime>.6);
+ assert(await p.locator('.voice-now').count());
+ assert(await p.locator('[data-spoken] span[style*="hidden"]').count()>0);
+ await play.click();
+ const t=await p.evaluate(()=>window.narrator.currentTime);
+ await p.waitForTimeout(300);
+ assert.equal(await p.evaluate(()=>window.narrator.currentTime),t);
+ await play.click();
+ await p.waitForFunction(()=>window.narrator.src.includes('bell-1'));
+ await p.screenshot({path:'.local/company-proof/narration.png'});
+ await p.waitForFunction(()=>window.narrator.src.includes('wax-1'));
+ await p.getByText('↻ Replay',{exact:true}).waitFor();
+ assert.deepEqual(await p.locator('[data-spoken]').allTextContents(),original);
+ await play.click();await p.getByText('Show all').click();
+ assert.deepEqual(await p.locator('[data-spoken]').allTextContents(),original);
+ const count=await p.evaluate(async score=>{
+  const ctx=new AudioContext();
+  let n=0;
+  for(const take of Object.values(score).flat()){
+   const clip=await ctx.decodeAudioData(await (await fetch('/audio/ferry/'+take.name+'.mp3')).arrayBuffer());
+   if(take.times.length!==take.line.split(/\s+/).length||take.times.some((t,i)=>t<0||t>=clip.duration*1000||(i&&t<take.times[i-1])))throw Error(take.name);
+   n++;
+  }
+  await ctx.close();return n;
+ },score);
+ console.log(count,'decoded clips, word cues, opening handoffs, pause, replay and skip passed');
+ await p.locator('[name=name]').fill('Nettle');
+ await p.locator('[name=password]').fill(process.env.IH2_TEST_PASSWORD);
+ await p.locator('form button').first().click();
+ await p.waitForURL('**/play?**');
+ await p.locator('#world canvas').first().waitFor();
+ await p.waitForTimeout(900);await p.locator('#resident').click();
+ await p.locator('#panel .voice-controls button').first().click();
+ await p.waitForFunction(()=>window.narrator.currentTime>.25);
+ await p.keyboard.press('Escape');
+ await p.waitForFunction(()=>window.narrator.paused);
+ assert.deepEqual(errors,[]);
+ console.log('Atlas playback and dialog cancellation passed');
+}finally{await browser.close();}

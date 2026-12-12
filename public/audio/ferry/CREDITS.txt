@@ -1,0 +1,12 @@
+Idle Hands II • The Last Ferry
+Original English game dialogue. Synthetic voice performances generated using ElevenLabs, Eleven v4.
+Brian — narrator
+Bill — ferryman
+Lily — Mara
+Sarah — workshop guide and receipt
+Laura — market keeper
+George — planter lesson
+Callum — lantern memories
+
+The score contains word starts in milliseconds measured from each individual recording.
+No player text or credentials are passed to a voice service during gameplay.

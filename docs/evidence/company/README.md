@@ -8,6 +8,16 @@ December 12, 2026 · Local browser playtest. [Production checklist](../../idle-h
 
 ![After the investigation and the fairground survey, the map still hides unvisited sectors](atlas.png)
 
+## The Last Ferry · spoken stories
+
+![Moonlit ferry and sign-in screen](ferry.png)
+
+Choose **Listen to the story** at the entrance or **Listen** beside a passage in Atlas. The recording drives the word reveal. Pause, resume, replay or choose **Show all** to end narration and read immediately. Reduced motion keeps the text visible while highlighting the current word. [Phone registration with reduced motion](ferry-phone.png).
+
+Twenty prerecorded clips cover the opening, five main clues, the ending, the first planter lesson and three lantern memories. See [cast](../../../public/audio/ferry/CREDITS.txt). These are synthetic performances. No service key is shipped to the browser. Record once, then serve the clips locally. The player ignores passages that no longer match the recording. Add a new authored passage by setting its data-spoken attribute to a unique score key, then supplying the matching ordered recordings, exact text and per-word starts in milliseconds. No chat or names are read aloud.
+
+Run `node tools/check-company-voice.mjs` against the running synthetic company on port 4298 after enrollment. Chrome decoded each MP3, checked all cue ranges and exercised speaker changes, pause, resume, replay, skip, mobile reduced motion and Atlas dismissal. No credits are used by this check.
+
 ## What ran
 
 The private host serves the built Phaser browser game and the existing online town from one loopback origin. Ten separate Chrome contexts registered against an isolated PostgreSQL database. Each received nine other names over the presence stream. An eleventh account, the old practice identity form and a wrong password were refused. A new resident reached the bench from the opening.

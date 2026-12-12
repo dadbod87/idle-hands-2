@@ -142,6 +142,8 @@ Related IH2 tasks 210, 220, 223, 227, 235.
 
 - [ ] Keep the world visible while inspecting gear, comparing loot or reading a clue. Make every primary control fit phone portrait, short landscape, desktop and high density displays.
 - [ ] Support keyboard-only navigation, visible focus, scalable text, non-color rarity cues, touch targets and assistive names. Keep modal focus and shortcuts predictable.
+- [x] Voice the introduction, first five clues, ending, planter lesson and lantern memories. Verify clip timing, cancellation, reduced motion and replay. See [narration proof](../evidence/company/README.md).
+- [ ] Audit every speaking role, casting, pronunciation, audio level and missing caption. Add distinct town and creature performances, keeping the story clear with sound muted.
 - [ ] Provide separate music, weather, interface and action volume. Remember mute, motion reduction, camera shake and flashing preferences.
 - [ ] Give each region an original soundscape and each material a distinct footstep. Keep combat cues audible above weather and crowded workshops.
 - [ ] Set and measure cold launch, memory, frame time and network budgets on reference devices. Aim for 60 fps desktop and 30 fps on the lowest supported phone.

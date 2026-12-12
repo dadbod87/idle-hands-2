@@ -62,10 +62,10 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
   status.textContent=name+' · '+(index<0?'The last ferry · Epilogue':'The last ferry · '+(index+1)+' of '+chapters.length);
   if(index<0){
    note('Keeper of the Crossing','h3');
-   note('Mara is teaching ten children to tie knots on the bank. She grins when she sees your bell. “Keep it. My brother will hear us coming.” The children strike the hull in unison. A ferry answers from the fog.');
+   note('Mara is teaching ten children to tie knots on the bank. She grins when she sees your bell. “Keep it. My brother will hear us coming.” The children strike the hull in unison. A ferry answers from the fog.').dataset.spoken='ending';
   }else{
    const [id,title,text]=chapters[index];
-   note(title,'h3');note(text);
+   note(title,'h3');note(text).dataset.spoken='chapter'+index;
    action('Walk to '+(id==='bench'?'the work bench':COMMONS_STOPS.find(s=>s.id===id)!.name),()=>go(id==='bench'?'workshop':'square',id));
    note('Follow the guided walk or explore on your own and check Atlas for clues.');
   }
@@ -74,7 +74,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
    const step=questStep(work);
    if(!work.stats.planterPlacedAfterCraft){
     note('First trade · A window for Mara','h3');
-    note('The ferryman wants something living in his sister’s window. Make a planter and give it a spot in your workshop until she returns.');
+    note('The ferryman wants something living in his sister’s window. Make a planter and give it a spot in your workshop until she returns.').dataset.spoken='lesson';
     const missing=RESOURCE_IDS.filter(id=>work.inventory[id]<RECIPES.planter.cost[id]);
     if(step.id==='gather'){
      note(RESOURCE_IDS.map(id=>id+' '+Math.min(work.inventory[id],RECIPES.planter.cost[id])+'/'+RECIPES.planter.cost[id]).join(' · '));
@@ -112,7 +112,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
    const gardenHeading=note('The keeper’s garden','h3');
    if(gardenFocus)requestAnimationFrame(()=>gardenHeading.scrollIntoView({block:'start'}));
    note(g.lantern?'Lantern bound · '+g.flowers+' bloom · '+g.memories+' crossings lit':'Mara left a packet of seeds beside a weathered grave in Willow meadow. Grow a bloom, then bind its light at the work bench.');
-   if(g.memories>0)note(WICK_ROUTES[(g.memories-1)%WICK_ROUTES.length].memory);
+   if(g.memories>0)note(WICK_ROUTES[(g.memories-1)%WICK_ROUTES.length].memory).dataset.spoken='echo'+((g.memories-1)%WICK_ROUTES.length);
    if(target.action==='kindle')note(target.text+' · Follow your lantern to '+target.name+'.');
    if(target.action==='wait'){
     note('Ready in '+Math.ceil((g.readyAt!-now)/60000)+' min. It keeps growing while you are away and never wilts.');

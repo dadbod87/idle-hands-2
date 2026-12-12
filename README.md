@@ -2,14 +2,17 @@
 
 Public source: [dadbod87/idle-hands-2](https://github.com/dadbod87/idle-hands-2). A separate local game with persistent creative progress, slower progression and a cooperative town. The original live Idle Hands and its real accounts remain separate and unchanged. No public sequel deployment or cloud backend exists.
 
-The accepted illustrated pilot has continuous movement, direct-tap destinations, doorway entry/exit, a field guide, material gathering, crafting, skills, six furnishing types and saved timed jobs. Default mode saves in this browser. Opt-in `/?town=1` uses an isolated local authoritative service: fictional residents cooperate on a bridge, own/upgrade plots, decorate and retain progress through weekly score rollover.
+## Play a solo game
 
-```sh
-npm ci --ignore-scripts
-npm run dev
-```
+Use Node 24.22.2 for the same environment as the regression tests. In a fresh checkout run `npm ci --ignore-scripts` once. Then run `npm run play:solo` or double-click **Play-Idle-Hands-2.command** on a Mac. This builds the game and opens your default browser at http://127.0.0.1:4289/. Keep the terminal open and press Control+C when you finish. If the port is busy, check for an existing solo game window. The launcher refuses a different port because saves belong to one browser profile and address.
 
-Open the loopback URL printed by Vite. Keyboard: WASD/arrows, E/Enter to interact, Escape to close. Touch/mouse: tap the floor or use Places. Menus block walking. For shared practice mode and its separate database, follow [local setup](docs/LOCAL_TOWN.md). Ordinary fictional residents begin with no kits; automated tests seed supplies only in isolated fixture databases.
+Pick a name in the Field Guide and try the first morning. Gather from the three depots, craft a planter, place it and decide what to leave on the bench. Visit the market while your next job runs. If you want a fight, visit the Pumpworks locker and try the practice bell before approaching the hopper. Keyboard movement uses WASD or the arrow keys. Use E or Enter to interact and Escape to close. With touch or mouse, tap the ground or choose a destination in Places.
+
+Solo progress stays in this browser. Clearing site data loses it. Private windows and other ports do not share the same save. This launcher never starts or connects to a shared database. Shared projects, neighbor visits and connected-only gear require a separate practice service.
+
+## Development
+
+After installing dependencies run `npm run dev` and use the address printed by Vite. That development address has a separate browser save. The opt-in shared mode uses `/?town=1` with the dedicated local service and fictional residents. Follow the release checklist before starting a shared preview.
 
 Run the checks listed in [release checklist](docs/RELEASE_CHECKLIST.md), including the database setup for server/browser tests. Current screenshots/metrics go to ignored `test-results/`; committed evidence lives under `docs/evidence/`.
 

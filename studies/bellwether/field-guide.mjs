@@ -10,7 +10,7 @@ import {kits,kitArt} from './dive-kit.ts';
 const folder=resolve(process.argv[2]??'.local');
 const crew=resolve(process.argv[4]??folder);
 const forest=resolve(process.argv[5]??'.local');
-const src=id=>'data:image/png;base64,'+readFileSync(resolve((id.startsWith('moss-')||id.startsWith('pair-market')||id.startsWith('fair-')||id.startsWith('ward-'))?forest:['bellwatch','bellclear','land-office','island-estates'].includes(id)?crew:folder,id+'.png')).toString('base64');
+const src=id=>'data:image/png;base64,'+readFileSync(resolve((id.startsWith('moss-')||id.startsWith('pair-market')||id.startsWith('fair-')||id.startsWith('ward-')||id.startsWith('skyline-'))?forest:['bellwatch','bellclear','land-office','island-estates'].includes(id)?crew:folder,id+'.png')).toString('base64');
 function shot(id,alt,caption=''){
  return `<figure><img src="${src(id)}" alt="${alt}" loading="lazy">${caption?'<figcaption>'+caption+'</figcaption>':''}</figure>`;
 }
@@ -102,6 +102,9 @@ ${shot('fair-view','Lanterns, flower boats, kites and stars at Tide steps','A co
 <p>At Tide steps, choose Riverbank. You can restore either building first. Work at the mill if you want cargo for a home. Restore the conservatory to earn crowns pressing syrup. Both buildings serve the whole town.</p>
 <div class="cards">${shot('ward-0-320','A broken wheel and cracked glass dome','01 · One player has cleared rubble. The other can help immediately.')}${shot('ward-3-320','Four completed shifts and twelve hours of work remaining','02 · Crews start automatically after the last shift. They keep working while you are away.')}${shot('ward-4-320','The millrace has been cleared','03 · The timber frame needs mint and crowns.')}${shot('ward-10-320','New roof and mill wheel behind scaffolding','04 · Bring pears for the mill’s final stage.')}</div>
 <aside>For a first shift, plant a berry at Quay market. Fill the first order with your starter produce. Harvest the new berries after five minutes or one reef victory, then spend one berry and eight crowns on the mill.</aside>
+<h3>Watch the shore change</h3>
+<div class="pair">${shot('skyline-0','Ruined buildings on the riverbank','The first shift puts up scaffolding beside the broken wheel.')}${shot('skyline-36','A restored mill and winter garden on the shore','The finished waterfront in a test town with simulated prior shifts.')}</div>
+<p>At Quay market, Sell surplus keeps ingredients for the current order and one shift at each unfinished building. While crews work it reserves the next stage’s crops. Check the Sell and Keep lines before you commit. Save extra ingredients for fair gifts or production by selling separately.</p>
 <h3>Plan a shift</h3><p>Each resident has one shift every six hours across both sites. The whole town shares the repairs. Stockpiling supplies helps, but no one can pay to skip construction. No progress is lost if you miss a day.</p>
 <div class="collection"><article><h3>Clear the site</h3>4 shifts at 8 crowns and 1 crop each. Construction takes 12 hours.</article><article><h3>Rebuild the frame</h3>6 shifts at 16 crowns and 2 crops each. Construction takes 24 hours.</article><article><h3>Finish the workshop</h3>8 shifts at 24 crowns and 3 crops each. Construction takes 36 hours.</article></div>
 <details><summary>See both workshops after all six stages</summary>${shot('ward-36-1280','Completed mill and domed conservatory with the cargo and syrup recipes','Test profiles used simulated prior shifts to reach this point. The mill makes one cargo per ration batch. Each syrup batch pays 38 crowns.')}<p>Each building takes 320 crowns and 40 crops. With enough supplies and perfectly timed visits, one building takes at least 4 days 12 hours together or 6 days 18 hours alone.</p></details></section>

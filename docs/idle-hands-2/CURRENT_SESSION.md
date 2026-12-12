@@ -1,6 +1,6 @@
 ## December 12 · Riverbank
 
-The [Riverbank handoff](handoffs/2026-12-12-riverbank.md) covers the latest Bellwatch browser kit at 0417c2226d, staged town repairs, verification and remaining limitations. The public feature branch is feat/quay-restoration. Main remains separate.
+The [Riverbank handoff](handoffs/2026-12-12-riverbank.md) covers the latest Bellwatch browser kit at 6faeec9f9f, staged town repairs, verification and remaining limitations. The public feature branch is feat/quay-restoration. Main remains separate.
 
 ## December 12 · Cooperative market and Night fair
 

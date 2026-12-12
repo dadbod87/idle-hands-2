@@ -1868,6 +1868,51 @@
       "id": "pumpworks-silt-hopper-poses",
       "path": "art/pumpworks/silt-hopper-poses.svg",
       "kind": "original-svg"
+    },
+    {
+      "id": "grove-depot-scrap",
+      "path": "art/grove/depot-scrap.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-depot-supplies",
+      "path": "art/grove/depot-supplies.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-depot-timber",
+      "path": "art/grove/depot-timber.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-birch-canopy",
+      "path": "art/grove/tree-birch-canopy.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-birch-trunk",
+      "path": "art/grove/tree-birch-trunk.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-fruit-canopy",
+      "path": "art/grove/tree-fruit-canopy.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-fruit-trunk",
+      "path": "art/grove/tree-fruit-trunk.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-oak-canopy",
+      "path": "art/grove/tree-oak-canopy.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-oak-trunk",
+      "path": "art/grove/tree-oak-trunk.svg",
+      "kind": "original-svg"
     }
   ],
   "comparison_only": [

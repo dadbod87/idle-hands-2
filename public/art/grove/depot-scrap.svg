@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="48" viewBox="0 0 56 48" stroke-linejoin="round" stroke-linecap="round">
+<title>Patched blue bin with a brass cog and bent pipe</title>
+<ellipse cx="28" cy="43" rx="25" ry="3" fill="#394536" opacity=".25"/>
+<path d="M6 21L16 16H42L50 21V26L46 41H10L6 26Z" fill="#496063" stroke="#38483d" stroke-width="2"/>
+<path d="M14 23L7 10 18 5 21 10 15 13 22 23Z" fill="#90a6a1" stroke="#38483d" stroke-width="2"/>
+<path d="M33 20L39 5 46 8 42 23Z" fill="#b7714c" stroke="#38483d" stroke-width="2"/>
+<path d="M16 20L17 15 21 15 21 10 27 9 29 13 33 11 37 15 35 18 39 21 37 26H18Z" fill="#e1b456" stroke="#38483d" stroke-width="2"/>
+<path d="M23 21A4 4 0 1 1 31 21A4 4 0 1 1 23 21Z" fill="#5b6156" stroke="#38483d" stroke-width="1.6"/>
+<path d="M7 24H49L46 41H10Z" fill="#6d9192" stroke="#38483d" stroke-width="1.6"/>
+<path d="M12 26H28L23 39H14Z" fill="#8db0ac" stroke="none" stroke-width="1.6"/>
+<path d="M5 21H51V26H5Z" fill="#9cb5ae" stroke="#38483d" stroke-width="2"/>
+<path d="M32 30H45L44 38H31Z" fill="#cb875d" stroke="#38483d" stroke-width="1.4"/>
+<path d="M34 33h1M41 35h1M14 30h1M15 36h1" fill="none" stroke="#38483d" stroke-width="2"/>
+</svg>

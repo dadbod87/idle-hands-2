@@ -1476,7 +1476,9 @@ export class WorldScene extends Phaser.Scene {
     const room=this.loadingRoom=this.session.room;
     const isHome=room.startsWith('home');
     const loadRoomArt=(key:string,url:string)=>{
-      if(!this.textures.exists(key))this.load.svg(key,url);
+      if(this.textures.exists(key))return;
+      if(url.startsWith('/art/grove/'))this.load.svg(key,url,{scale:2});
+      else this.load.svg(key,url);
     };
     const regionalArt=this.loadingRoom==='mossbank'?['ground','sawmill','alder','fir','wren','ripple',this.session.hasLodging?'road-west':'road-inkwood']
             :this.loadingRoom==='hidden-valley'?['fir','ripple']
@@ -1527,7 +1529,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if(room==='square'){
       for(const id of ['desk','wind','soft-bank','detour','post-broken','post-aligned','post-pinned','post-repaired'])loadRoomArt('outing-'+id,'/art/outing/'+id+'.svg');
-      for(const key of DEPOT_ASSETS)loadRoomArt(key,'/art/depots/'+key+'.svg');
+      for(const key of DEPOT_ASSETS)loadRoomArt(key,'/art/grove/'+key+'.svg');
       const bridge=TRAIL_ART.bridge;
       for(const key of [bridge.collecting,bridge.building,bridge.ready,bridge.open])loadRoomArt(key,'/art/trail/'+key+'.svg');
     }
@@ -1610,7 +1612,10 @@ export class WorldScene extends Phaser.Scene {
     for(const key of varietyArt){
       if(key.startsWith('resident-')){
         if(!this.textures.exists('variety-'+key))this.loadTraveler('variety-'+key,key);
-      }else loadRoomArt('variety-'+key,'/art/variety/'+key+'.svg');
+      }else{
+        const directory=key.startsWith('tree-')?'grove':'variety';
+        loadRoomArt('variety-'+key,`/art/${directory}/${key}.svg`);
+      }
     }
   }
   create() {
@@ -1734,7 +1739,7 @@ export class WorldScene extends Phaser.Scene {
           this.steam=this.add.graphics().setPosition(left+162.5,top+9).setDepth(22*TILE+1);this.steamBaseY=top+9;this.steam.fillStyle(0xf8f1df).fillEllipse(0,0,13,19).fillEllipse(-5,-12,17,16).fillEllipse(2,-25,20,14);}
       }
       for(const [resource,x,name] of [['scrap',21,'Scrap'],['timber',23,'Timber'],['supplies',25,'Supplies']] as const){
-        const meta=depotArt(resource),prop=this.add.image((x+.5)*TILE,29*TILE,meta.id).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(29*TILE);
+        const meta=depotArt(resource),prop=this.add.image((x+.5)*TILE,29*TILE,meta.id).setDisplaySize(meta.width,meta.height).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(29*TILE);
         const plate=this.add.text((x+.5)*TILE,27.8*TILE,name,{fontFamily:'Georgia',fontSize:11,color:'#202f28',backgroundColor:'#f8f1df',padding:{x:3,y:3}}).setOrigin(.5).setDepth(30*TILE);
         const marker=this.add.graphics().setPosition(plate.x,plate.y-14).setDepth(plate.depth+1).setVisible(false);
         marker.fillStyle(0xffdc86,1).fillTriangle(-5,-3,5,-3,0,4);
@@ -1762,7 +1767,7 @@ export class WorldScene extends Phaser.Scene {
       const plantings=[[17,26,'oak'],[34,26,'birch'],[14,17,'fruit'],[37,19,'oak'],[13,30,'birch'],[37,33,'fruit'],...COMMONS_TREES.map(p=>[p.x-1,p.y-2,p.kind] as const)] as const;
       for(const [index,[x,y,kind]] of plantings.entries()){
         const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!,footX=(x+1)*TILE,footY=(y+2)*TILE+4;
-        for(const layer of ['trunk','canopy']){const tree=this.add.image(footX,footY,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(footY+(layer==='canopy'?.1:0));
+        for(const layer of ['trunk','canopy']){const tree=this.add.image(footX,footY,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(footY+(layer==='canopy'?.1:0));
          if(layer==='canopy'){this.canopies.push({key:kind,image:tree,phase:index*1.7,baseX:footX});const bounds=meta.occlusion??{x:4,y:0,width:meta.width-8,height:foot.y};this.occluders.push({image:tree,x:footX-foot.x+bounds.x,y:footY-foot.y+bounds.y+bounds.height,width:bounds.width,height:bounds.height});}}
       }
       for(const id of SURVEY_IDS){
@@ -1777,7 +1782,7 @@ export class WorldScene extends Phaser.Scene {
       for(const p of PARCELS){const x=p.foot.x*TILE,y=p.foot.y*TILE;const boundary=this.add.image(x,y,'home-site-boundary').setOrigin(.5,240/248).setDepth(y-.2).setVisible(false);const home=this.add.image(x,y,'future-home-site').setOrigin(.5,240/248).setDepth(y);this.occluders.push({image:home,x:x-104,y,width:208,height:240});const tag=this.add.text(x,(p.front.y+1.1)*TILE,'',{fontFamily:'Georgia',fontSize:12,color:'#253c34',backgroundColor:'#f8f1df',padding:{x:5,y:4},align:'center',wordWrap:{width:210}}).setOrigin(.5,0).setDepth(y+2);this.streetViews.push({slot:p.slot,plotId:null,image:home,boundary,label:tag});}
       for(const[row,street]of STREETS.entries())label(31.5,18+row*13,street);
       const sign=gardenArt('garden-registry');this.add.image(30*TILE,4.8*TILE,sign.id).setOrigin(sign.foot!.x/sign.width,sign.foot!.y/sign.height).setDepth(4.8*TILE);label(29.5,5.25,'Street directory');label(31.5,1.1,'Town square ↑');
-      for(const[index,[x,y,kind]]of NEIGHBORHOOD_TREES.entries()){const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;for(const layer of['trunk','canopy']){const view=this.add.image(x*TILE,y*TILE,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(y*TILE+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:view,phase:index*1.7,baseX:x*TILE});this.occluders.push({image:view,x:x*TILE-50,y:y*TILE,width:100,height:105});}}}
+      for(const[index,[x,y,kind]]of NEIGHBORHOOD_TREES.entries()){const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;for(const layer of['trunk','canopy']){const view=this.add.image(x*TILE,y*TILE,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(y*TILE+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:view,phase:index*1.7,baseX:x*TILE});this.occluders.push({image:view,x:x*TILE-50,y:y*TILE,width:100,height:105});}}}
       this.drawNeighborhood();
     } else if(this.room==='garden') {
       image('study-meadow-detail',0,0,-990);
@@ -1809,7 +1814,7 @@ export class WorldScene extends Phaser.Scene {
         this.add.image((x+.5)*TILE,y*TILE,'mossbank-road-sign').setOrigin(.5,.83).setScale(.58).setDepth(y*TILE);
         label(x-.7,y+.83,'Road to Mossbank').setFontSize(11);
       }
-      for(const [index,planting] of TRAIL_ART.treePlacements.entries()){const kind=planting.kind,meta=art('tree-'+kind+'-canopy'),foot=meta.foot!,footX=(planting.tileX+1)*TILE,footY=(planting.tileY+2)*TILE;for(const layer of ['trunk','canopy']){const tree=this.add.image(footX,footY,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(footY+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:tree,phase:index*1.7,baseX:footX});const bounds=meta.occlusion??{x:4,y:0,width:meta.width-8,height:foot.y};this.occluders.push({image:tree,x:footX-foot.x+bounds.x,y:footY-foot.y+bounds.y+bounds.height,width:bounds.width,height:bounds.height});}}}
+      for(const [index,planting] of TRAIL_ART.treePlacements.entries()){const kind=planting.kind,meta=art('tree-'+kind+'-canopy'),foot=meta.foot!,footX=(planting.tileX+1)*TILE,footY=(planting.tileY+2)*TILE;for(const layer of ['trunk','canopy']){const tree=this.add.image(footX,footY,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(footY+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:tree,phase:index*1.7,baseX:footX});const bounds=meta.occlusion??{x:4,y:0,width:meta.width-8,height:foot.y};this.occluders.push({image:tree,x:footX-foot.x+bounds.x,y:footY-foot.y+bounds.y+bounds.height,width:bounds.width,height:bounds.height});}}}
       for(const meta of Object.values(TRAIL_ART.landmarks)){const x=(meta.point.x+.5)*TILE,y=meta.point.y*TILE;this.add.image(x,y,meta.key).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(y);label(meta.point.x+.5,meta.point.y+1.1,'Field note');}
       const glasshouse=INKWOOD_GLASSHOUSE.point;
       const threshold=(glasshouse.y-.75)*TILE;
@@ -1827,7 +1832,7 @@ export class WorldScene extends Phaser.Scene {
         }else{
           const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;
           for(const layer of ['trunk','canopy']){
-            const tree=this.add.image(px,py,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(py);
+            const tree=this.add.image(px,py,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(py);
             if(layer==='canopy')this.canopies.push({key:kind,image:tree,phase:index*1.7,baseX:px});
           }
         }
@@ -1902,7 +1907,7 @@ export class WorldScene extends Phaser.Scene {
         const size=kind==='fruit'?.86:index%3===0?1.04:.95;
         for(const layer of ['trunk','canopy']){
           const tree=this.add.image(px,py,'variety-tree-'+kind+'-'+layer)
-            .setOrigin(foot.x/meta.width,foot.y/meta.height).setScale(size).setDepth(py);
+            .setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width*size,meta.height*size).setDepth(py);
           if(layer==='canopy')this.canopies.push({key:kind,image:tree,phase:index*1.7,baseX:px});
         }
       }
@@ -2068,7 +2073,7 @@ export class WorldScene extends Phaser.Scene {
         const py=(y+.5)*TILE,px=(x+.5)*TILE;
         for(const layer of ['trunk','canopy']){
           this.add.image(px,py,'variety-tree-'+kind+'-'+layer)
-            .setOrigin(foot.x/meta.width,foot.y/meta.height).setScale(.78).setDepth(py+(layer==='canopy'?.03:0));
+            .setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width*.78,meta.height*.78).setDepth(py+(layer==='canopy'?.03:0));
         }
       }
       label(11.1,HOLLOW_POSTS.y+1.03,'Safe trail').setFontSize(12);
@@ -2411,6 +2416,7 @@ export class WorldScene extends Phaser.Scene {
     wornShirts:{own:this.shirtLayer?.visible?this.shirtLayer.frame.name:null,
       peers:[...this.residentViews].flatMap(([id,view])=>view.shirt?.visible?[{id,frame:view.shirt.frame.name}]:[])},
     pikePracticeBand:this.practiceBandWeapon==='pike',
+    residentHeights:{player:this.actor?.displayHeight,locals:this.townfolk.map(({image})=>image.displayHeight)},
     hopperPose:this.hopper?.visible?Number(this.hopper.frame.name):null,
     practiceBandWeapon:this.practiceBandWeapon,
     wornWaterlinePins:{own:this.localPin?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pin?.visible?[id]:[])},
@@ -2491,7 +2497,16 @@ export class WorldScene extends Phaser.Scene {
       const show=Phaser.Math.Distance.Squared(x,y,this.actor.x,this.actor.y)<100**2;
       if(label.visible!==show)label.setVisible(show);
     }
-    for(const [index,person] of this.townfolk.entries()){const p=ambientPose(this.ambientMs,this.ambientEnabled&&visible(person.image.x,person.image.y),index*1.7);person.image.setScale(ART.actorScale,ART.actorScale+p.gesture*.004);const d=Math.hypot(person.image.x-this.actor.x,person.image.y-this.actor.y);person.label.setVisible(d<(person.id==='clerk'?255:100));}
+    for(const [index,person] of this.townfolk.entries()){
+      const {image,label,id}=person;
+      const p=ambientPose(this.ambientMs,this.ambientEnabled&&visible(image.x,image.y),index*1.7);
+      // The standing scale already includes the SVG raster density.
+      // A gesture only changes height, including after returning indoors.
+      const height=(ART.actorScale+p.gesture*.004)/this.travelerDensity;
+      if(image.scaleY!==height)image.scaleY=height;
+      const distance=Math.hypot(image.x-this.actor.x,image.y-this.actor.y);
+      label.setVisible(distance<(id==='clerk'?255:100));
+    }
   }
   private placeHandProp(image:Phaser.GameObjects.Image|undefined,x:number,y:number,depth:number,flipped:boolean){
     if(!image)return;

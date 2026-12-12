@@ -1,5 +1,7 @@
 # Idle Hands 2 · December playable build
 
+[December 12 local checkpoint](handoffs/2026-12-12-lantern.md) · Test the core first. The woodland expedition is an optional local prototype outside the December release requirements.
+
 December 12 review · Working target for December 31, 2026
 
 Give someone a fresh character and let them find their way without coaching. They should recognize their character, leave a visible mark on the town, and have a reason to come back tomorrow. Aim first for a reproducible local build with fictional residents. Invited online play needs the separate [preview decision](PRIVATE_PREVIEW_PLAN.md). The dates below are targets for active development sessions.

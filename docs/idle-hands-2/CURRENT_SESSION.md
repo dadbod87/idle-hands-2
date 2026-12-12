@@ -1,3 +1,7 @@
+## December 12 · Mossbank and the coastal playtest
+
+Start with the [Lantern handoff](handoffs/2026-12-12-lantern.md). The standard local build is ef32268eca. The optional woodland preview is 2eb4642853 on feat/mossbank. Keep their saves and evidence separate. Neither changes main.
+
 ## December 12 · Verified local playtest
 
 Read the [local handoff](handoffs/2026-12-12-local-rehearsal.md) for game a73fe0f4, the offline package, save checks and remaining player observations. Main is still ffd41f50.

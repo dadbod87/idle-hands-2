@@ -9,7 +9,8 @@ import {friends,portrait} from './companions.ts';
 import {kits,kitArt} from './dive-kit.ts';
 const folder=resolve(process.argv[2]??'.local');
 const crew=resolve(process.argv[4]??folder);
-const src=id=>'data:image/png;base64,'+readFileSync(resolve(['bellwatch','bellclear','land-office','island-estates'].includes(id)?crew:folder,id+'.png')).toString('base64');
+const forest=resolve(process.argv[5]??'.local');
+const src=id=>'data:image/png;base64,'+readFileSync(resolve(id.startsWith('moss-')?forest:['bellwatch','bellclear','land-office','island-estates'].includes(id)?crew:folder,id+'.png')).toString('base64');
 function shot(id,alt,caption=''){
  return `<figure><img src="${src(id)}" alt="${alt}" loading="lazy">${caption?'<figcaption>'+caption+'</figcaption>':''}</figure>`;
 }
@@ -53,7 +54,7 @@ summary{cursor:pointer;font-weight:bold;min-height:36px}
 <header><div><small>Idle Hands II &nbsp; / &nbsp; December 12 playtest</small>
 <h1>From the square to the sound</h1>
 <p>Grow a radish, put a handmade window on the pier, or enlist a second captain to recover a stolen bell.</p></div></header>
-<nav><a href="#square">First morning</a><a href="#quay">Bellwether</a><a href="#friends">Companions</a><a href="#guild">Guilds &amp; diving</a><a href="#crew">Two captains</a><a href="#land">Homes</a><a href="#rewards">Loot rules</a></nav>
+<nav><a href="#square">First morning</a><a href="#quay">Bellwether</a><a href="#friends">Companions</a><a href="#guild">Guilds &amp; diving</a><a href="#forest">Mossbank</a><a href="#crew">Two captains</a><a href="#land">Homes</a><a href="#rewards">Loot rules</a></nav>
 <main><section id="square"><small>Solo · Offline edition</small><h2>Leave something growing</h2>
 <div class="tour">${shot('portable-start1440','The town square, with depots, resident and Places control')}<div>
 <p>Extract the entire offline ZIP. Keep its folder in one place. Open <b>Play.html</b> in a regular Chrome window.</p>
@@ -76,6 +77,12 @@ ${shot('sky1440','Wet cobbles and lit windows on the quay','Night drizzle shown 
 <p>Take bound ledgers to the Chandlers, fired panels to the Glaziers or vault points to the Sounders. Open Logbook → Guild orders to claim credit for earlier work. Choose a supply before signing. Seals stay with you when you change designs.</p>
 <div class="cards">${shot('guild-orders320','Guild order progress','Keep signing orders for supplies even after the last unlock.')}${shot('guild-design320','Banner designer','At 18 seals, mix eight dyes, eight crests and three cuts.')}${shot('locker320','Diving equipment','You can earn every kit through guild work.')}${shot('dive320','Tide vault','Check the trip back before detouring for a cache.')}</div>
 <h3>Choose your trade-off</h3><div class="collection">${kits.map((k,i)=>`<article>${kitArt(i)}<h3>${k.name}</h3><p>${k.note}</p><b>${k.source}</b></article>`).join('')}</div></section>
+<section id="forest"><small>Woodland expedition · Mossbank ZIP only</small><h2>Follow the fog into Mossbank</h2>
+<aside>Choose the Mossbank ZIP for this trip. It includes the solo neighborhood and quay. Extract it separately. Keep using its own Play.html for the same save. The standard offline ZIP and Node kit stop at the coast.</aside>
+<div class="tour">${shot('moss-map1440','A forest map showing the mill, two marked stops and the nursery','The mill is in the northwest. The nursery is in the southeast. The two gold stars move between trips.')}<div>
+<h3>One ledger opens the road</h3><p>Survey the quay and bind a ledger at Iona’s bench. Choose your design, then open Logbook → Mossbank. Reach both stars and deliver the seeds to the nursery.</p>
+<p>Tap a neighboring stop with a gold border. Its number is the light you’ll spend. Fog moves every step. Undo and Hint are free.</p></div></div>
+<div class="cards">${shot('moss-map320','The first route on a small phone','On the first trip, try Bracken and the Old oak. Look for the owl in the bark.')}${shot('moss-prize320','First delivery receipt','Your first delivery plants a Copper maple at your coastal home. Open Nursery to switch trees.')}${shot('moss-notes320','Completed field notes on a narrow screen','Visit pencil marks and deliver to save the sketches. All ten earn a carved owl.')}<article><h3>Perfect or curious?</h3><p>Match the lowest possible light cost for a 50% seed chance. A longer trip gives you 25% and a chance to spot more wildlife. After three misses your next missing tree is guaranteed.</p><p>Collect six trees. Return for supplies even after the nursery is full.</p></article></div></section>
 <section id="crew"><small>Bellwatch · Local kit with Node.js 24</small><h2>Read the wave together</h2>
 <p>In the kit’s Bellwatch folder, run Play.command on Mac or Play.cmd on Windows. Open both private seat links in separate windows on the same computer. Keep the links private. This rehearsal has its own saves.</p>
 <div class="pair">${shot('bellwatch','The crew faces a crushing wave at Bell reef','One guards while the other strikes. Trade places on the next wave. A repeated guard only blocks two.')}${shot('bellclear','A recovered bell and a private hold ready for collection','Use Tune against armor. Strike together when the shell opens. Collect your own finds at the reef, even after a rematch.')}</div>

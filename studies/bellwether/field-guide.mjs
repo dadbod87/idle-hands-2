@@ -6,7 +6,8 @@ import {DIAL_DROP_CHANCE,DIAL_INTERVAL_MS,GUARANTEED_WIN} from '../../src/game/c
 import {boats} from './procession.ts';
 import {BUILD_MS} from './ferry.ts';
 const folder=resolve(process.argv[2]??'.local');
-const src=id=>'data:image/png;base64,'+readFileSync(resolve(folder,id+'.png')).toString('base64');
+const crew=resolve(process.argv[4]??folder);
+const src=id=>'data:image/png;base64,'+readFileSync(resolve(['bellwatch','bellclear','land-office','island-estates'].includes(id)?crew:folder,id+'.png')).toString('base64');
 function shot(id,alt,caption=''){
  return `<figure><img src="${src(id)}" alt="${alt}" loading="lazy">${caption?'<figcaption>'+caption+'</figcaption>':''}</figure>`;
 }
@@ -67,6 +68,7 @@ ${shot('arrival1440','A map of the three coastal estates, the bench and the vaul
 <section id="crew"><small>Bellwatch · Local kit with Node.js 24</small><h2>Read the wave together</h2>
 <p>In the kit’s Bellwatch folder, run Play.command on Mac or Play.cmd on Windows. Open both private seat links in separate windows on the same computer. Keep the links private. This rehearsal has its own saves.</p>
 <div class="pair">${shot('bellwatch','The crew faces a crushing wave at Bell reef','One guards while the other strikes. Trade places on the next wave. A repeated guard only blocks two.')}${shot('bellclear','A recovered bell and a private hold ready for collection','Use Tune against armor. Strike together when the shell opens. Collect your own finds at the reef, even after a rematch.')}</div>
+<h3>Bring home a crew medal</h3><p>Win with seven hull to spare, finish within three rounds, or each contribute in two different ways. Your best depth determines the medal color for each challenge. You can earn all three on separate runs. The medals appear on the boat and leave personal loot unchanged.</p>
 </section>
 <section id="land"><small>Bellwatch · Land office</small><h2>One deed across both shores</h2>
 <div class="pair">${shot('land-office','Three homes on the quay and the ferry project','The first deed costs six cargo. A move releases your old lot and brings your trees and lights.')}${shot('island-estates','Two island properties with stone arches, trees and water','Saltglass Retreat and Mistwater Hall after the crossing. This capture used a simulated completed ferry.')}</div>

@@ -74,6 +74,15 @@ try{
   await perform(b,'play','strike');
  }
  assert.equal(read().boss,0);
+ const best=read().honors;
+ assert(best.some(rank=>rank>0));
+ for(const p of [a,b]){
+  assert.equal(await p.locator('.honor').count(),3);
+  assert.equal(await p.locator('[data-honor]').count(),best.filter(Boolean).length);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.deepEqual(await p.evaluate(()=>state.honors),best);
+ }
+ await snap(b,'honors-phone');
  await snap(a,'bellclear');
  await perform(a,'collect');
  assert.equal(read().players.Finn.haul.length,1);
@@ -82,6 +91,7 @@ try{
  await app.close();app=await host(dir,0);
  await login();
  assert.equal(read().project.deadline,deadline);
+ assert.deepEqual(read().honors,best);
  await perform(b,'collect');
  assert.equal(read().players.Finn.cargo,3);
  assert.equal(read().players.Mara.cargo,3);

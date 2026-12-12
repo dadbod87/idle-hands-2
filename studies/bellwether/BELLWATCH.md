@@ -29,3 +29,9 @@ The illustrated scene is original SVG. The local server resolves choices, keeps 
 Visit Land office at Tide steps. A deed costs six cargo once. Confirm the illustrated property before paying. Orchard trees and lighting cost three cargo each. The other seat sees your claimed lot and improvements. A move names the home you release, costs nothing and carries both upgrades with you. There is one primary home per seat across both shores. Each seat can also reserve one room per discovered shore for free. Rooms record a private lodging right only. They have no interior or extra production.
 
 Finish the pier project, take the ferry and sketch Saltglass Isle to see two more homes. Returning home never removes the chart. These property previews test limited plot claims and transfers, not walkable interiors or the main game's housing economy.
+
+## Crew honors
+
+Earn three medals together. Both people must make a useful contribution and win. Crossed oars asks each of you to help in at least two ways, such as blocking and striking. Fair weather asks you to return with seven or more hull. Swift passage asks you to win in three rounds or fewer. You can chase these in separate encounters.
+
+Bronze, silver and gold mark your highest successful depth for each goal. You can earn gold directly if the early depths have passed. The best medals stay on your ship. They never affect damage, cargo or the odds of a pearl. The role count updates after a round resolves, keeping the next choices hidden.

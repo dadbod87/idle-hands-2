@@ -62,6 +62,7 @@ hr{border:0;border-top:1px solid #93ad9259;margin:12px 0}
 #office .property h3{font-size:19px}
 #office .property button{font-size:15px}
 #office .property button:disabled{color:#fff3c9}
+.honor{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #83b4a690}.honor strong{color:#ffdf92}
 </style>
 <main>
 <header><div><small>Idle Hands II · Bellwether</small><h1>Bellwatch</h1></div><div id="portrait"><strong id="name">Connecting…</strong><div id="status" role="status"></div></div></header>
@@ -130,6 +131,10 @@ function splash(s,prior){
  }
  requestAnimationFrame(tick);
 }
+function badge(rank,i){
+ const symbol=['<path d="M-7-7L7 7M7-7L-7 7M-8 4L-4 8M8 4L4 8"/>','<circle r="5"/><path d="M0-8V-10M0 8V10M-8 0H-10M8 0H10"/>','<path d="M-7-6L-1 0-7 6M1-6L7 0 1 6"/>'][i];
+ return `<path d="M-11 5L-13 24-2 19 11 24 9 5" fill="#973e38"/><circle r="14" fill="${['#abd0c3','#d99967','#cae2ed','#ffdb66'][rank]}"/><g stroke="#193330" fill="none" stroke-width="3" stroke-linecap="round">${symbol}</g>`;
+}
 const sites={steps:'Tide steps',pier:'Pier works',reef:'Bell reef',landing:'Saltglass Isle'};
 const cues=['Crushing wave','Open shell','Barnacle shell','Rising tide'];
 const button=(name,type,arg='',off=false,style='')=>`<button type="button" data-action="${type}" data-arg="${arg}" class="${style}" ${off?'disabled':''}>${name}</button>`;
@@ -154,6 +159,7 @@ function coast(s,impact){
  <path d="M-5-113Q-20-67-62-30L-5-37Z" fill="#ffedb1"/><path d="M6-99Q50-63 55-39L6-36Z" fill="${s.dyes[s.me.sail]}"/>
  <path d="M0-125L32-111 0-105Z" fill="${s.dyes[s.peerSail]}"/>
  <path d="M-95-26L92-23 61 16H-66Z" fill="#825038"/><path d="M-85-14H83" stroke="#e6a04f" stroke-width="7"/>
+ ${s.honors.map((rank,i)=>rank?`<g data-honor="${i}" transform="translate(${(i-1)*42} -13)">${badge(rank,i)}</g>`:'').join('')}
  ${many(4,i=>`<circle cx="${-45+i*30}" cy="0" r="5" fill="#fcd88a"/>`)}</g></g>`;
  return `<svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="#283b36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7dbebf"/><stop offset="1" stop-color="#f9d79a"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#59aba4"/><stop offset="1" stop-color="#215665"/></linearGradient></defs>
@@ -229,6 +235,10 @@ function render(s){
    body+=`<hr><h3>Private hold · ${s.me.haul.length} waiting</h3><p>Run ${first.run} · ${art('cargo')}3 cargo${first.pearl?' and '+art('pearl')+'a pearl':''}</p>`+button('Collect my haul','collect','',false,'gold');
   }
   side+=`<hr>Each contributor earns 3 cargo and a personal ${s.chance}% pearl chance. Damage, blocking, useful repairs and breaking armor count. Drops stay in your hold between runs.`;
+  side+=`<hr><small>Crew honors · ${s.honors.reduce((a,b)=>a+b,0)} / 9</small>
+  <p>${s.roles?'You contributed.':ended?'No contribution this time.':'Contribute to earn a share.'} Roles this run · You ${s.roles} / ${s.peer} ${s.peerRoles}</p>
+  <p>Win together with both players contributing. Best depth sets the medal color. Your haul stays separate.</p>`+
+  s.goals.map(([title,goal],i)=>`<div class="honor"><svg aria-hidden="true" viewBox="-17 -17 34 44" width="36" height="46" stroke="#173b39" stroke-width="2">${badge(s.honors[i],i)}</svg><div><strong>${title}</strong> · ${['Open','Bronze','Silver','Gold'][s.honors[i]]}<br>${goal}</div></div>`).join('');
  }else if(site==='pier'){
   body='<small>Town project</small><h2>Repair the ferry</h2><p>Each resident brings four timber and two brass. Work starts once both targets are met.</p>';
   for(const [i,m] of ['timber','brass'].entries()){

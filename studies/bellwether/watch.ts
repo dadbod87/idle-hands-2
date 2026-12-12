@@ -1,3 +1,4 @@
+import {contribution,score,goals,fresh,validHonors,type Honors} from './honors.ts';
 import {consistent,vacant,lots,transact,type Estate,type Deal} from './estates.ts';
 import {boardFerry,contribute,newPier,phase,type Project} from './ferry.ts';
 import {settle,chances,type Contribution} from './policy.ts';
@@ -19,7 +20,7 @@ export type Shore='steps'|'landing'|'pier'|'reef';
 type Resident={home?:Estate;braced:boolean;actions:number;owned:Fitting[];fitting:Fitting|null;colors:number[];sail:number;site:Shore;cargo:number;pearls:number;charts:number;haul:{run:number;pearl:boolean}[]};
 type Pair<T>=Record<Name,T>;
 export type Watch={
- version:1;rev:number;project:Project;players:Pair<Resident>;run:number;victories:number;round:number;
+ honors?:Honors;version:1;rev:number;project:Project;players:Pair<Resident>;run:number;victories:number;round:number;
  moves:Pair<Move|null>;credits:Contribution[];hull:number;boss:number;message:string;
 };
 const seat=():Resident=>({braced:false,actions:0,owned:[],fitting:null,colors:[0],sail:0,site:'steps',cargo:0,pearls:0,charts:0,haul:[]});
@@ -46,7 +47,8 @@ export const other=(who:Name)=>who==='Finn'?'Mara':'Finn';
 export function view(s:Watch,who:Name,now:number){
  const peer=other(who);
  const mine=s.players[who].home??vacant(),theirs=s.players[peer].home??vacant();
- return {rev:s.rev,who,lots,mineHome:mine,neighbor:{lot:theirs.lot,trees:theirs.trees,lights:theirs.lights},fittings,dyes,peerFitting:s.players[peer].fitting,
+ return {rev:s.rev,who,lots,goals,honors:s.honors??fresh(),
+  roles:contribution(s.credits,who),peerRoles:contribution(s.credits,peer),mineHome:mine,neighbor:{lot:theirs.lot,trees:theirs.trees,lights:theirs.lights},fittings,dyes,peerFitting:s.players[peer].fitting,
   peerSail:s.players[peer].sail,block:strength(s.players[who]),peerBlock:strength(s.players[peer]),me:s.players[who],peer,site:s.players[peer].site,
   waiting:s.moves[peer]!==null,mine:s.moves[who],run:s.run,round:s.round,tier:tier(s),
   chance:chances[tier(s)],hull:s.hull,boss:s.boss,cue:cue(s),message:s.message,
@@ -91,8 +93,12 @@ function clash(s:Watch,percent:()=>number){
    const p=s.players[receipt.resident as Name];
    p.haul.push({run:s.run,pearl:receipt.pearl});
   }
+  const prior=s.honors??fresh();
+  s.honors=score(prior,crew,s.credits,s.round,s.hull,difficulty+1);
+  const improved=goals.filter((_,i)=>s.honors![i]>prior[i]);
   s.victories++;
   s.message+=' The buoy is free!';
+  if(improved.length)s.message+=' Crew best · '+improved.map(g=>g[0]).join(' · ');
  }
  if(s.hull===0)s.message+=' The crab keeps the bell. No stored cargo was lost.';
 }
@@ -176,6 +182,8 @@ export function validSave(s:Watch):boolean{
    !nat(s.victories)||s.victories>s.run||!nat(s.hull)||s.hull>10||!nat(s.boss)||s.boss>18||
    typeof s.message!=='string'||!Array.isArray(s.credits)||s.credits.length>40||
    !Array.isArray(s.project.receipts)||s.project.receipts.length>10)return false;
+  if(s.honors!==undefined&&!validHonors(s.honors,s.victories))return false;
+  if(s.credits.some(e=>!crew.includes(e.resident as Name)||e.active!==true||!['damage','guard','aid','objective'].includes(e.credit)))return false;
   let project=launch().project;
   for(const receipt of s.project.receipts){
    if(!crew.includes(receipt.owner as Name))return false;

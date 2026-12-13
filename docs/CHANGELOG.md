@@ -2,6 +2,10 @@
 
 In Briar Hollow, watch the Bailiff lower its shoulders and step clear of the painted lane. In South Meadow, leave your last casting spot to dodge a counter. Use 1 for Spark, 2 for Shelter and 3 for Echo while moving. Dodge the Pumpworks hopper and strike during its recovery. The practice launcher opens all three fights with temporary characters. Win in Briar Hollow and ask for a rematch to see the Bailiff’s new sweep. He calls it an appeal.
 
+Chalk footprints show where to dodge and counter. The Mossward keeps its shell shut if the sweep catches you. Win all three bouts untouched to give the Bailiff something to investigate. Open the Journal to see this session’s streak.
+
+The wardrobe lets you edit a full rack, undo a removal or save your looks without changing clothes. Nearby outfits show worn colors. The names you give your looks stay private.
+
 # December 12 · Local playtest
 
 Check the return arrow beside your portrait when inspecting gear. It takes you back to the item, even after you equip it. You can see which choice reaches farther or recovers faster. In the Pumpworks, watch the hopper close its shell and open up after a rush. At the market, look for sealed envelopes at Supplies and green straps at Timber.

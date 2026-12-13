@@ -25,3 +25,9 @@ The 360 movement cases in tests/briar-footwork.test.ts use 20 fence approaches, 
 ## Collector poses
 
 [Idle, lunge, pressure and opening](collector-poses.png) show the original boiler illustrations at three times scale. A centered traveler hid the former pressure pose in the earlier Chrome capture. Both new side vents reach beyond the silhouette. The gauge and stamped receipt sit above the traveler. A drawing-command check caught the receipt touching the underside of the health strip. Lowering the pressure pose by three pixels restored its gap. The game still uses the original contact point and attack timing. Verify the composed result in a new phone browser run.
+
+## Portable Briar Hollow
+
+Run `npm run build:briar` and open `.local/Briar-Hollow.html` in a regular browser. Choose **Practice** to switch drills. No server, town account or internet connection is used. Portable runs have no rewards. The same combat simulation and Phaser painters are used in both editions. Keyboard steering interrupts a tap route. Press Escape to pause and return to the practice menu. Effects start muted.
+
+Check the amber fan by deliberately standing still, then try a chalk footprint. Only the second attempt should open the shell. The appeal teaches two different responses in one round. A visitor who wants another challenge can try all three without a scratch. The optional scorecard forgets everything when the page closes. Verify the tap location at 320 CSS pixels, the two buttons while rotating the phone, and the sound toggle during an opening before accepting the portable build.

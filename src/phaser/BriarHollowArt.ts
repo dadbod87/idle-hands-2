@@ -1,3 +1,4 @@
+import {hollowCount} from '../art/hollow-count.ts';
 import {bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
 import {briarBoundary} from './BriarBoundary.ts';
 import {chalkSteps} from './ChalkSteps.ts';
@@ -47,6 +48,7 @@ export class BriarHollowArt {
  private landedAt:number|null=null;
  private counter=false;
  private beat=0;
+ private beatsLeft=0;
  private stride=0;
  private look=0;
  constructor(scene:Phaser.Scene){
@@ -214,7 +216,16 @@ export class BriarHollowArt {
    paintFallenMossward(ink);
    return;
   }
-  if(foe.phase==='chase'){
+  if(this.beatsLeft){
+   // Keep the release cue next to the bear, above the health bar. Each
+   // pair closes in place. No flashing, moving target or color dependency.
+   for(const d of [-1,1])for(let i=0;i<this.beatsLeft;i++){
+    const x=d*(5+8*i);
+    const tip=i===0?7:4;
+    ink.lineStyle(5,0x472716).lineBetween(x+3*d,-65-tip,x-1*d,-65).lineBetween(x-d,-65,x+3*d,-65+tip);
+    ink.lineStyle(2,i===0?0xffecaf:0xffab73).lineBetween(x+3*d,-65-tip,x-d,-65).lineBetween(x-d,-65,x+3*d,-65+tip);
+   }
+  }else if(foe.phase==='chase'){
    ink.lineStyle(6,0x3a2518).lineBetween(0,-74,0,-65).fillStyle(0x3a2518).fillCircle(0,-60,3);
    ink.lineStyle(3,0xffc960).lineBetween(0,-74,0,-65).fillStyle(0xffc960).fillCircle(0,-60,1.6);
   }else if(foe.phase==='returning'){
@@ -246,7 +257,9 @@ export class BriarHollowArt {
   }
   const foe=value.field.foe;
   const beat=foe.variant?0:bailiffBeat(foe.phase,now,foe.until-now,reduced);
-  const changed=beat!==this.beat;
+  const count=hollowCount(foe.warning?.kind,foe.until-now);
+  const changed=beat!==this.beat||count!==this.beatsLeft;
+  this.beatsLeft=count;
   this.beat=beat;
   const same=this.previous?.encounter===value.encounter;
   const counter=foe.phase==='opening'&&now<foe.until&&now>=(value.field.readyAt??0)&&

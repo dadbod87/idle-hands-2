@@ -114,6 +114,7 @@ Related IH2 tasks 217, 224, 231, 233, 234, 240, 241.
 - [ ] Create a ledger for gold and materials by source and sink. Measure net hourly earnings for gatherers, fighters, makers and traders at three skill levels.
 - [ ] Show quantity, value, origin, rarity, actual stat changes, binding, condition and intended use. Support search, stack splitting, sorting and favorite protection.
 - [ ] Test storage overflow, delivery inbox, buyback, repair, salvage and accidental disposal. Preserve identity of unique items across every transfer.
+- [x] Check ten independent Collector dial rolls, stale retries, six-hour limits, missed-roll recovery and a spectator against [in-memory store fixtures](../../tests/personal-dial.test.ts).
 - [ ] Give each eligible player an independent monster roll. Define support participation, distance, disconnect grace, shared gathering and explicitly dropped item ownership.
 - [ ] Test solo, pair, three-player and ten-player kills including late arrivals. No player can claim another player’s reward or double collect on retry.
 - [ ] Add trade confirmation on both sides, cancel on changes and recover cleanly on disconnect. Show fees and settled balances.

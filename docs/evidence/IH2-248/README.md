@@ -60,3 +60,19 @@ The full local Node run passed 800 cases with 85 database-dependent skips and no
 The solo control test replaces the DOM, audio device and Phaser camera. It drives a click, drag, pause, warning samples, 70% practice, a complete One oatcake run, a Bare paws loss and replay, and Pip's testimony. Separately, the Bare paws tests move perpendicular to the visible attack direction after 350 ms without consulting the chalk position function for their input. Both entry offsets passed all four bouts at 16, 33, 50 and 80 ms per frame. The simulation reads coordinates directly. This does not measure human reaction, drawing, physical touch or audio quality.
 
 The browser captures above and earlier disposable PostgreSQL checks predate this gameplay revision. Current browser, server, real-device and uncoached acceptance remain open.
+
+### Matched reaction trials
+
+[Per-encounter results](reaction-413.json) for `node --experimental-strip-types tools/briar/footwork-study.mjs 2000 413` and the same command with `--slow`. Each cell shows untouched clears out of 8,000 scripted bouts. The script aims near a valid footprint after the specified delay, jitters frame length and adds up to 0.17 tile of tap error. A reaction time here is a simulated delay after observing a warning. This test does not establish how easy a player finds the fight.
+
+| Delay | Full speed | 70% practice |
+| --- | ---: | ---: |
+| 300 ms | 8,000 | 8,000 |
+| 500 ms | 8,000 | 8,000 |
+| 700 ms | 7,990 | 8,000 |
+| 800 ms | 7,505 | 8,000 |
+| 900 ms | 6,095 | 8,000 |
+| 1000 ms | 2,591 | 8,000 |
+| 1100 ms | 2,101 | 7,914 |
+
+None of the 112,000 trials exceeded the 45-second limit. These independent simulated bouts are separate from the real-time replay checks.

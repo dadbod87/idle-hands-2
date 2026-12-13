@@ -23,6 +23,7 @@ try{
    await page.goto(url);
    await page.locator('canvas').waitFor();
    await page.locator('.briar-phase').filter({hasText:'Safe trail'}).waitFor();
+   const trailMs=Math.round(await page.evaluate(()=>performance.now()));
    await snap('start');
    await click('#menu');
    await click('#mixer > summary');
@@ -33,6 +34,19 @@ try{
    await click('#master');
    await click('#mixer > summary');
    await click('#resume');
+   // Observe animation-frame cadence during the actual first bout, including
+   // screenshot and input overhead. The game clock is never replaced.
+   const frames=await page.evaluateHandle(()=>{
+    const gaps=[];
+    let last=0,frame=0;
+    function sample(now){
+     if(last)gaps.push(now-last);
+     last=now;
+     frame=requestAnimationFrame(sample);
+    }
+    frame=requestAnimationFrame(sample);
+    return {finish:()=>{cancelAnimationFrame(frame);return gaps;}};
+   });
    const box=await page.locator('canvas').boundingBox();
    const scale=Math.min(box.width/448,box.height/464);
    if(phone)await page.touchscreen.tap(box.x+box.width/2-scale*16,box.y+box.height/2+scale*32);
@@ -69,6 +83,10 @@ try{
     if(phone)await click(counter);else await page.keyboard.press('Space');
    }
    await click('#next');
+   const gaps=(await frames.evaluate(log=>log.finish())).sort((a,b)=>a-b);
+   await frames.dispose();
+   const at=p=>Math.round(gaps[Math.floor((gaps.length-1)*p)]*10)/10;
+   console.log('CADENCE',JSON.stringify({width,height,trailMs,frames:gaps.length,medianMs:at(.5),p95Ms:at(.95),maxMs:at(1)}));
    assert.match(await page.locator('#score').innerText(),/Untouched/);
    await click('#press > summary');
    const print=page.locator('#souvenir');

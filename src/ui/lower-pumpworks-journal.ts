@@ -1,3 +1,4 @@
+import {lowerReturn} from '../game/lower-return.ts';
 import {LOWER_LOOT, type LowerProgress, type LowerView} from '../game/lower-pumpworks.ts';
 import {isLowerRoom} from '../game/lower-pumpworks-room.ts';
 import type {Point,Room,Stop} from '../game/world.ts';
@@ -9,7 +10,8 @@ export function readyGuardedChests(room:Room,progress:LowerProgress|null){
 }
 
 export function lowerPumpworksJournal(options:{
-  progress:LowerProgress|null;
+  view:LowerView|null;
+  now:()=>number;
   load:()=>Promise<LowerView>;
   room:Room;
   position:Point;
@@ -29,7 +31,8 @@ export function lowerPumpworksJournal(options:{
     return point?Math.hypot(point.x-options.position.x,point.y-options.position.y):Infinity;
   };
 
-  function render(progress:LowerProgress){
+  function render(view:LowerView){
+    const progress=view.progress;
     if(!isLowerRoom(options.room)&&progress.revision===0)return;
     const available=readyGuardedChests(options.room,progress).sort((a,b)=>distanceTo(a.stop)-distanceTo(b.stop));
     for(const chest of available){
@@ -68,11 +71,28 @@ export function lowerPumpworksJournal(options:{
     route.className='destination';
     route.textContent=options.returnLabel;
     route.onclick=options.go;
-    card.append(summary,route,list,note,restore);
+    const resume=document.createElement('section');
+    resume.setAttribute('aria-label','Expedition notes');
+    const update=()=>{
+      const lines=lowerReturn(view,options.now());
+      resume.replaceChildren(...lines.map(text=>{
+        const line=document.createElement('p');
+        line.textContent=text;
+        return line;
+      }));
+    };
+    card.ontoggle=()=>{if(card.open)update();};
+    card.append(summary,route,resume,list,note,restore);
     card.hidden=false;
   }
 
-  if(options.progress)render(options.progress);
-  else void options.load().then(view=>{if(card.isConnected)render(view.progress);}).catch(()=>{});
+  if(options.view)render(options.view);
+  else void options.load().then(view=>{if(card.isConnected)render(view);}).catch(()=>{
+    if(!card.isConnected)return;
+    const retry=document.createElement('summary');
+    retry.textContent='Lower Pumpworks · Reopen Journal to retry loading your route';
+    card.append(retry);
+    card.hidden=false;
+  });
   return {card,ready};
 }

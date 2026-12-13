@@ -1417,7 +1417,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   });
   const inside=isLowerRoom(session.room);
   const report=lowerPumpworksJournal({
-   progress:town.depthsView?.progress??null,load:()=>town.loadDepths(),room:session.room,
+   view:town.depthsView??null,now:()=>town.serverNow(),load:()=>town.loadDepths(),room:session.room,
    position:{...session.position},stops:session.stops,
    focusReward:stop=>{
     const progress=town.depthsView?.room===session.room?town.depthsView.progress:null;

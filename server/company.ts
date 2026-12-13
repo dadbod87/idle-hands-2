@@ -1,3 +1,4 @@
+import {withinSurvey} from '../src/game/ledgerwick-survey.ts';
 import {pondMarks,watersComplete} from '../src/game/two-waters.ts';
 import {POST_ACTIONS} from '../src/game/night-post.ts';
 import {newMill,millPhase,millSignal,millOrder,workMill,type MillState} from '../src/game/river-mill.ts';
@@ -28,8 +29,8 @@ export function discoveries({room,position:{x,y}}:Location){
  if(room!=='square')return [room];
  const marks=['square',...pondMarks({x,y})];
  for(const stop of COMMONS_STOPS)if(Math.hypot(stop.point.x-x,stop.point.y-y)<=3)marks.push(stop.id);
- for(let j=0;j<12;j++)for(let i=0;i<16;i++)
-  if(Math.hypot(i*8+4-x,j*8+4-y)<12)marks.push(String(j*16+i));
+ const here={x,y};
+ for(let i=0;i<192;i++)if(withinSurvey(i,here))marks.push(String(i));
  return marks;
 }
 

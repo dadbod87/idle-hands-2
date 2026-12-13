@@ -1,3 +1,4 @@
+import {surveyCompass,surveyBearing,withinSurvey} from './game/ledgerwick-survey.ts';
 import {meadowHud} from './ui/meadow-hud.ts';
 import {nearStorm} from './game/stormhart.ts';
 import {meadowCue} from './art/storm-weather.ts';
@@ -144,6 +145,24 @@ if(varietyStudy||launchParams.has('art-study')){
 
 const townMode=launchParams.has('town');
 const companyMode=townMode&&launchParams.has('company');
+let surveyPin:{owner:string;sector:number}|undefined;
+function currentSurvey(){
+ return surveyPin&&surveyPin.owner===town?.snapshot?.playerId?surveyPin.sector:undefined;
+}
+function trackSurvey(sector?:number){
+ const owner=town?.snapshot?.playerId;
+ if(!owner)return;
+ surveyPin=sector===undefined?undefined:{owner,sector};
+ closePanel();focusWorld();
+ feedback.textContent=sector===undefined?'Survey bearing cleared.':'Follow the compass on foot. Clear your bearing from the Atlas map.';
+}
+function confirmSurvey(room:Room,position:Point){
+ const sector=currentSurvey();
+ if(room!=='square'||sector===undefined||!withinSurvey(sector,position))return;
+ surveyPin=undefined;
+ feedback.textContent=surveyBearing([sector],position)!.grid+' charted · Check Cartographer’s prints in your Atlas.';
+ music.cue('gather');
+}
 function atlas(gardenFocus=false,millFocus=false,postFocus=false,letter=false){
  openPanel(letter?'Ledgerwick':'Atlas & adventures');
  void companyBook(body,(room,id,postRoute)=>goNamedDestination(room,id,async()=>{
@@ -152,7 +171,7 @@ function atlas(gardenFocus=false,millFocus=false,postFocus=false,letter=false){
   if(id==='commons-meadow'&&!needResync){feedback.textContent='The antlers flash gold before lightning. Use Shelter.';return;}
   if(!panel.open&&!needResync){feedback.textContent=millFocus?'Arrived at the mill stop.':'Arrived. Check Atlas for the next clue.';atlas(gardenFocus,millFocus,postRoute,letter);}
  }),session.room==='square'?session.position:undefined,garden=>{scene.wick=garden;},
- town?.snapshot?{work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue,
+ town?.snapshot?{pin:{sector:currentSurvey(),set:trackSurvey},work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue,
  millWalk:id=>goNamedDestination('square',id,async()=>{
   await flushMovement(true).catch(()=>{});
   if(!panel.open&&!needResync)atlas(false,true);
@@ -911,7 +930,7 @@ async function flushMovement(force=false):Promise<void>{
  const value={room:session.room,position:{...session.position},...(session.room.startsWith('home')&&homePlotId?{homePlotId}:{}),...(districtId?{districtId}:{})},hash=JSON.stringify(value);if(hash===lastSent){if(!movement&&!needResync&&contextKey(value.room,homePlotId)===confirmedContext)confirmedDistance=walkedDistance;return;}
  const sentDistance=walkedDistance,epoch=movementEpoch,sentPlayerId=town.snapshot.playerId;
  lastMove=Date.now();
- const action=town.movement(value).then(()=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;lastSent=hash;confirmedDistance=Math.max(confirmedDistance,sentDistance);const nextContext=contextKey(value.room,value.homePlotId,value.districtId);if(nextContext!==confirmedContext)confirmedDoor();confirmedContext=nextContext;music.setLocation(value.room,value.position);moveBackoff=0;}).catch(async error=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;moveBackoff=Date.now()+2000;needResync=true;session.lock(true);feedback.textContent='Movement could not be confirmed. Reconnecting to the local town…';try{const snapshot=await town.load();if(epoch!==movementEpoch||snapshot.playerId!==sentPlayerId||town.snapshot?.playerId!==sentPlayerId)return;adoptTownPosition(snapshot);}catch{/* SSE reconnect reloads the authoritative position. */}if(force)throw error;}).finally(()=>{if(movement===action)movement=null;});
+ const action=town.movement(value).then(()=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;lastSent=hash;confirmedDistance=Math.max(confirmedDistance,sentDistance);const nextContext=contextKey(value.room,value.homePlotId,value.districtId);if(nextContext!==confirmedContext)confirmedDoor();confirmedContext=nextContext;music.setLocation(value.room,value.position);moveBackoff=0;confirmSurvey(value.room,value.position);}).catch(async error=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;moveBackoff=Date.now()+2000;needResync=true;session.lock(true);feedback.textContent='Movement could not be confirmed. Reconnecting to the local town…';try{const snapshot=await town.load();if(epoch!==movementEpoch||snapshot.playerId!==sentPlayerId||town.snapshot?.playerId!==sentPlayerId)return;adoptTownPosition(snapshot);}catch{/* SSE reconnect reloads the authoritative position. */}if(force)throw error;}).finally(()=>{if(movement===action)movement=null;});
  movement=action;await action;
 }
 if(town)glasshouseUI=new GlasshouseBoard({
@@ -2840,7 +2859,9 @@ scene.onFrame = () => {
    ownsBriarPrint(town?.snapshot?.quest.awarded)?'Preview woodland print':
    briarPrintAvailable()?'Pull woodland print':'Inspect woodland print press':undefined;
   const mosswardReady=stop?.id===MOSSWARD_POST.id&&wonBriarBout(town?.snapshot?.quest.awarded);
-  const state = String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
+  const survey=session.room==='square'?currentSurvey():undefined;
+  const compass=survey===undefined?'':surveyCompass(survey,session.position);
+  const state = compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
   if (state !== lastContext) {
     lastContext = state;
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
@@ -2850,7 +2871,8 @@ scene.onFrame = () => {
     if(district&&district.name!=='Town square'&&(feedback.textContent===FIRST_DEPOT_HINT||feedback.textContent===lastDistrictHint)){feedback.textContent=district.hint;lastDistrictHint=district.hint;}
     if(location.dataset.room!==session.room)location.dataset.room=session.room;
     location.toggleAttribute('data-compact-landmark',atMarket||cafeApproach||session.room===BRIAR_HOLLOW||session.room.startsWith('home'));
-    if (locationTitle.data !== roomName) locationTitle.data = roomName;
+    const label=compass||roomName;
+    if (locationTitle.data !== label) locationTitle.data = label;
     if (locationHint.textContent !== hint) locationHint.textContent = hint;
     if (practiceLabel) {
       const label = (companyMode?'Ledgerwick · ':'Practice town · ') + (town?.snapshot?.name ?? 'choose a resident');

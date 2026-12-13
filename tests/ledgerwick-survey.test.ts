@@ -52,3 +52,17 @@ test('Two Waters accepts either shore first and never counts repeats or indoor c
   assert.match(shoreStory(new Set([...first,...last])),/fastens/);
  }
 });
+
+import {surveyCompass,withinSurvey} from '../src/game/ledgerwick-survey.ts';
+test('the survey needle turns as you skirt a pond, with credit only inside the server radius',()=>{
+ const k4=58;
+ assert.equal(surveyCompass(k4,{x:84,y:40.7}),'↑ K4 · north');
+ assert.equal(surveyCompass(k4,{x:92,y:40.7}),'↖ K4 · northwest');
+ assert.equal(surveyCompass(k4,{x:92,y:35}),'K4 · In reach');
+ for(const y of [40.01,40,39.99]){
+  const position={x:84,y};
+  assert.equal(withinSurvey(k4,position),y<40);
+  assert.equal(discoveries({room:'square',position}).includes('58'),y<40);
+ }
+ for(const id of [NaN,-1,0.5,192])assert.equal(withinSurvey(id,{x:0,y:0}),false);
+});

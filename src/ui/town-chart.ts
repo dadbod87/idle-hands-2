@@ -1,9 +1,9 @@
-import {surveyBook} from './survey-book.ts';
+import {surveyBook,type SurveyPin} from './survey-book.ts';
 import {chartRoute,destinations,markedStop} from '../game/atlas-route.ts';
 import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_TREES} from '../game/town-expansion.ts';
 import type {Point} from '../game/world.ts';
 
-export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:string)=>void){
+export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:string)=>void,pin?:SurveyPin){
  const group=document.createElement('section');
  const viewport=document.createElement('div');
  viewport.style.cssText='overflow:auto;overflow-anchor:none;scroll-margin-top:72px;max-height:45vh;border:2px solid #a78550;border-radius:10px;margin:10px auto;max-width:520px';
@@ -25,7 +25,7 @@ export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:strin
   sector=id;
   if(id!==undefined)select.value='';
   paint();if(expanded)center();
- });
+ },pin);
  group.append(book);
  function center(){
   const target=sector!==undefined?{x:sector%16*8+4,y:Math.floor(sector/16)*8+4}:stops.find(s=>s.id===select.value)?.point??point??{x:64,y:48};

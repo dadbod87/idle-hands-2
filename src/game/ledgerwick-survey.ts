@@ -39,3 +39,16 @@ export function surveyBearing(missing:readonly number[],from:Point){
  const direction=['east','southeast','south','southwest','west','northwest','north','northeast'][index];
  return {sector,direction,grid:String.fromCharCode(65+sector%16)+(1+Math.floor(sector/16))};
 }
+
+// A bearing points at the sector center. The player only needs to reach its
+// discovery radius, even if the center lies underwater or inside a building.
+export function withinSurvey(sector:number,p:Point){
+ return Number.isInteger(sector)&&sector>=0&&sector<192&&
+  Math.hypot(sector%16*8+4-p.x,Math.floor(sector/16)*8+4-p.y)<12;
+}
+const arrows:Record<string,string>={east:'→',southeast:'↘',south:'↓',southwest:'↙',west:'←',northwest:'↖',north:'↑',northeast:'↗'};
+export function surveyCompass(sector:number,p:Point){
+ const bearing=surveyBearing([sector],p)!;
+ return withinSurvey(sector,p)?bearing.grid+' · In reach':
+  arrows[bearing.direction]+' '+bearing.grid+' · '+bearing.direction;
+}

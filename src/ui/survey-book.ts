@@ -16,7 +16,8 @@ const cuts=[
  'M17 32 12 9M22 33l4-23M7 34h26M17 27 8 19m15 8 9-10M11 6l2 10m14-9-2 10',
  'M23 5 9 23h10l-2 12 15-20H21ZM8 8l4 5m18 14 4 5'
 ];
-export function surveyBook(marks:Set<string>,point:Point|undefined,focus:(sector?:number)=>void){
+export type SurveyPin={sector?:number;set:(sector?:number)=>void};
+export function surveyBook(marks:Set<string>,point:Point|undefined,focus:(sector?:number)=>void,pin?:SurveyPin){
  const sheets=surveySheets(marks),earned=sheets.filter(s=>s.print).length;
  const book=document.createElement('details'),title=document.createElement('summary');
  title.textContent='Cartographer’s prints · '+earned+' / 12';
@@ -27,6 +28,9 @@ export function surveyBook(marks:Set<string>,point:Point|undefined,focus:(sector
  grid.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px';
  const note=document.createElement('p');note.setAttribute('role','status');note.style.marginTop='10px';
  book.append(title,intro,grid,note);
+ const track=document.createElement('button');
+ track.type='button';track.hidden=true;track.style.minHeight='44px';
+ if(pin)book.append(track);
  const buttons:HTMLButtonElement[]=[];
  function choose(i:number){
   const s=sheets[i],bearing=point&&surveyBearing(s.missing,point);
@@ -38,6 +42,13 @@ export function surveyBook(marks:Set<string>,point:Point|undefined,focus:(sector
   note.textContent=s.print?s.print.name+' · '+s.print.story:bearing?
    'Look '+bearing.direction+' toward '+bearing.grid+'. Explore near the outlined square, then reopen the Atlas.':
    'Return outdoors in Ledgerwick for a bearing.';
+  if(pin){
+   track.hidden=!bearing;
+   if(bearing){
+    track.textContent='Track '+bearing.grid+' on foot';
+    track.onclick=()=>pin.set(bearing.sector);
+   }
+  }
   focus(bearing?.sector);
  }
  for(const s of sheets){
@@ -51,7 +62,8 @@ export function surveyBook(marks:Set<string>,point:Point|undefined,focus:(sector
  }
  book.ontoggle=()=>{
   if(!book.open){focus();return;}
-  const closest=point&&surveyBearing(sheets.flatMap(s=>s.missing),point);
+  const missing=sheets.flatMap(s=>s.missing);
+  const closest=point&&surveyBearing(missing,point);
   choose(closest?sheets.find(s=>s.missing.includes(closest.sector))!.index:0);
  };
  return book;

@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "9a368dbd302921aa4bedbff244a0a9195281ebb7a554bb7be1ec93052b25a5e8",
-    "src/main.ts": "a3e39cf31d57831d24e544e614ada319666603682254a2e2fbafab86f7d0f23c",
+    "src/main.ts": "4cefc5da636fc22d32973f7f851dc74cba2a5fcf71abdb904d412ce350a18449",
     "src/phaser/WorldScene.ts": "3638d67d9e369ff85c7bff3a7840f0921f69d03dec34ec3ca051de766fec4f50",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "Reviewed nearby resident markers, peer name placement, Pumpworks contact labels and the residential visitor position passed to the daylight bird animation in WorldScene. Historical study results remain unchanged. Reviewed the Lower Pumpworks journal receiving the existing depth view and town clock in main.ts. Verified WorldScene reads the combined local and device reduced motion preference through its existing change listener. Reviewed personal and peer travel-pack charms from the verified two-pond discovery event."
+  "currentTask": "Reviewed nearby resident markers, peer name placement, Pumpworks contact labels and the residential visitor position passed to the daylight bird animation in WorldScene. Historical study results remain unchanged. Reviewed the Lower Pumpworks journal receiving the existing depth view and town clock in main.ts. Verified WorldScene reads the combined local and device reduced motion preference through its existing change listener. Reviewed personal and peer travel-pack charms from the verified two-pond discovery event. Reviewed Atlas survey bearing in the company HUD and its accepted movement callback."
 }

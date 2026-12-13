@@ -2625,7 +2625,7 @@ export class WorldScene extends Phaser.Scene {
     const armor=!this.resting&&practiceGear?equippedArmor(practiceGear):null;
     const armorFacing=actionFacing??this.facing;
     this.pack??=new TravelPack(this);
-    this.pack.update(x,y,rig,armorFacing,actionFacing?0:this.frame,!this.resting&&!this.rainCape);
+    this.pack.update(x,y,rig,armorFacing,actionFacing?0:this.frame,!this.resting&&!this.rainCape,this.mill?.pins?.[this.residentId]);
     this.fieldVest=this.drawFieldArmor(this.fieldVest,armor,armor?fieldArmorFinish(practiceGear,armor):undefined,
       armorFacing,x,y,rig,actionFacing?0:this.frame);
     this.paintVestWear(armorFacing,armor?this.fieldArmorCondition?.(armor):undefined);
@@ -2741,7 +2741,7 @@ export class WorldScene extends Phaser.Scene {
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df');
       view.pack??=new TravelPack(this);
-      view.pack.update(px,py,peer.id,view.motion.facing,frame%7,!validCapeColor(peer.rainCape));
+      view.pack.update(px,py,peer.id,view.motion.facing,frame%7,!validCapeColor(peer.rainCape),this.mill?.pins?.[peer.id]);
       view.shirt=this.paintMarketShirt(validMarketShirtDye(peer.marketShirt)?peer.marketShirt:undefined,view.shirt,px,py,view.motion.facing,peer.id,frame%7);
       view.coat=this.drawWorkshopCoat(view.coat,validWorkshopOuterwear(peer.workshopCoat)?peer.workshopCoat:undefined,
         view.motion.facing,px,py,peer.id,frame%7);

@@ -75,6 +75,8 @@ Related IH2 tasks 219, 222, 236, 239, 244, 245.
 - [ ] Offer independent hair, complexion, outfit colors and earned embellishments. Let players change appearance without losing history or gear.
 - [ ] Review harvesting, carrying, sewing, smithing, fishing, planting, waving, injury and rest animations at normal and reduced motion.
 
+- [x] Verify three earned pack pins across four traveler builds and directions, including stationary promotions, walking and hidden capes in [pack tests](../../tests/pack-pins.test.ts). Check late arrivals in [mill tests](../../tests/river-mill.test.ts).
+
 ## A5 · Environment art and a living town
 
 - [ ] Replace repeated empty grass with authored edges, worn shortcuts, flower patches, working yards and region-specific materials. Preserve walkable cues.

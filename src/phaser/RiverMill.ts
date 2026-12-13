@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import {TILE} from '../game/world.ts';
-import type {millPhase} from '../game/river-mill.ts';
-export type MillView=ReturnType<typeof millPhase>;
+import type {millSignal} from '../game/river-mill.ts';
+export type MillView=ReturnType<typeof millSignal>;
 
 export class RiverMill{
  private walls:Phaser.GameObjects.Graphics;

@@ -42,8 +42,11 @@ try{
   assert.equal((await response).status(),200);
   await worker.waitForFunction(v=>window.mill?.version===v,step+1);
   await peer.waitForFunction(v=>window.mill?.version===v,step+1);
+  await worker.locator('details[data-mill-ticket="'+(step+1)+'"]').waitFor();
   await worker.getByText('Your deliveries · '+Number(step===2),{exact:false}).waitFor();
  }
+ await worker.getByText(/Copper rivet pinned/).waitFor();
+ assert.deepEqual(await peer.evaluate(()=>Object.values(window.mill.pins)),[1]);
  assert.equal((await read(worker)).available,false);
  assert.equal((await read(peer)).total,1);
  assert.equal((await read(peer)).leg,0);

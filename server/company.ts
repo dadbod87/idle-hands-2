@@ -1,4 +1,4 @@
-import {newMill,millPhase,millOrder,workMill,type MillState} from '../src/game/river-mill.ts';
+import {newMill,millPhase,millSignal,millOrder,workMill,type MillState} from '../src/game/river-mill.ts';
 import {emptyWickGarden,tendWick,type WickGarden} from '../src/game/wick-garden.ts';
 import {randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
 import type {Pool} from 'pg';
@@ -49,7 +49,7 @@ export async function createCompany(pool:Pool,invite:string){
   issue(id:string){const token=randomBytes(24).toString('hex');sessions.set(id,token);return token;},
   valid:(id:string,key:unknown)=>typeof key==='string'&&sessions.get(id)===key,
   revoke:(id:string)=>sessions.delete(id),
-  millPhase:(now:number)=>millPhase(mill,now),
+  millSignal:(now:number)=>millSignal(mill,now),
   millView(id:string,now:number){
    const crew=Object.entries(mill.workers).filter(([,w])=>w.count).map(([actor,w])=>({name:members.get(actor)?.name??'Traveler',count:w.count}));
    return {...millOrder(mill,id,now),crew};

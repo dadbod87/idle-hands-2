@@ -1,9 +1,9 @@
-import {millStop,MILL_STAGES,nearMillTask,type MillOrder,type MillPlace} from '../game/river-mill.ts';
+import {millRank,MILL_PINS,millStop,MILL_STAGES,nearMillTask,type MillOrder,type MillPlace} from '../game/river-mill.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 
 type Board=MillOrder&{crew:{name:string;count:number}[]};
 export function showMill(page:HTMLElement,order:Board,here:MillPlace,focus:boolean,walk:(id:string)=>void,refresh:()=>void){
- const box=document.createElement('details');box.open=focus;
+ const box=document.createElement('details');box.open=focus;box.dataset.millTicket=String(order.ticket);
  const summary=document.createElement('summary');
  summary.style.cssText='cursor:pointer;padding:12px 0;font-weight:bold';
  summary.textContent='Riverwalk mill · '+(order.open?'Open for orders':order.total+' / 18 loads');
@@ -24,7 +24,13 @@ export function showMill(page:HTMLElement,order:Board,here:MillPlace,focus:boole
    meter.setAttribute('aria-label',MILL_STAGES[i]);meter.style.cssText='display:block;width:100%;accent-color:#397865';line.append(meter);
   }
  }else note('The wheel is turning. New grave blooms take 35 minutes and tide lilies take 70. Supply runs now keep the mill stocked and add to your record.');
- note('Your deliveries · '+order.count+' · '+(order.count>=6?'Millwright':order.count>=3?'River porter':order.count?'Crew hand':'New volunteer'));
+ const rank=millRank(order.count),pin=MILL_PINS[rank],next=MILL_PINS[rank+1];
+ note('Your deliveries · '+order.count+' · '+pin.title);
+ if(rank)note(pin.name+' pinned to your pack. Other travelers can see it when your cape is off.');
+ if(next){
+  const left=next.at-order.count;
+  note(next.name+' · '+left+' more '+(left===1?'delivery':'deliveries')+' to earn this pin.');
+ }
  if(order.leg)note('Carrying '+order.cargo.toLowerCase()+' · '+order.leg+' / 2 stops. Your load is saved.');
  if(!order.available){
   note('Your next shift opens '+when(Math.max(order.deadline,order.nextAt))+'.');

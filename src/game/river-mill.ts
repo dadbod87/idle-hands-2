@@ -43,3 +43,18 @@ export function workMill(s:MillState,id:string,p:MillPlace,now:number,expected:n
  const worker={count:o.count+Number(done),nextAt:done?now+MILL_SHIFT:o.nextAt,leg:done?0:o.leg+1,route:o.route};
  return {version:s.version+1,deliveries,deadline,workers:{...s.workers,[id]:worker}};
 }
+
+export const MILL_PINS=[
+ {at:0,title:'New volunteer',name:''},
+ {at:1,title:'Crew hand',name:'Copper rivet'},
+ {at:3,title:'River porter',name:'Silver pennant'},
+ {at:6,title:'Millwright',name:'Gilded wheel'}
+] as const;
+export function millRank(count:number){
+ return count>=MILL_PINS[3].at?3:count>=MILL_PINS[2].at?2:count>=MILL_PINS[1].at?1:0;
+}
+export function millSignal(s:MillState,now:number){
+ const pins:Record<string,number>={};
+ for(const [id,w] of Object.entries(s.workers))if(w.count)pins[id]=millRank(w.count);
+ return {...millPhase(s,now),pins};
+}

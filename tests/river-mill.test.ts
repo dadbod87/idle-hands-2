@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {MILL_BUILD,MILL_SHIFT,millOrder,millPhase,millStop,newMill,workMill,type MillState} from '../src/game/river-mill.ts';
+import {millSignal,MILL_BUILD,MILL_SHIFT,millOrder,millPhase,millStop,newMill,workMill,type MillState} from '../src/game/river-mill.ts';
 import {emptyWickGarden,tendWick} from '../src/game/wick-garden.ts';
 import {canStand} from '../src/game/world.ts';
 
@@ -75,4 +75,19 @@ test('mill compost applies only to new plantings, including late joiners',()=>{
  assert.equal(tendWick(old,35*60000,willow,'cut',1,true),null);
  assert.equal(tendWick(emptyWickGarden(),0,willow,'sow',0,true)?.readyAt,35*60000);
  assert.equal(tendWick({...emptyWickGarden(),tideSeed:true},0,willow,'plant-lily',0,true)?.readyAt,70*60000);
+});
+
+test('late arrivals earn visible pins from deliveries without exposing cargo or timers',()=>{
+ let s={...newMill(),deliveries:18};
+ const id=players[9];
+ s=step(s,id,0);
+ assert.deepEqual(millSignal(s,0).pins,{});
+ s=step(step(s,id,0),id,0);
+ for(const [i,rank] of [1,1,2,2,2,3,3].entries()){
+  if(i)s=complete(s,id,i*MILL_SHIFT);
+  const view=millSignal(JSON.parse(JSON.stringify(s)),i*MILL_SHIFT);
+  assert.deepEqual(view.pins,{[id]:rank});
+  assert.equal(view.total,18);
+  assert(!('workers' in view));
+ }
 });

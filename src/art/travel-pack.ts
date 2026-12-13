@@ -27,14 +27,16 @@ export function portraitStraps(avatar:SVGSVGElement,rig:string){
 
 export class TravelPack{
  private facing?:Facing;
+ private pin=0;
  private readonly ink:Phaser.GameObjects.Graphics;
  constructor(scene:Phaser.Scene){this.ink=scene.add.graphics();}
  destroy(){this.ink.destroy();}
- update(x:number,y:number,rig:string,facing:Facing,frame:number,visible:boolean){
+ update(x:number,y:number,rig:string,facing:Facing,frame:number,visible:boolean,pin=0){
   const g=this.ink;
   if(g.visible!==visible)g.setVisible(visible);
   if(!visible)return;
-  if(this.facing!==facing){
+  if(this.facing!==facing||this.pin!==pin){
+   this.pin=pin;
    this.facing=facing;
    g.clear();
    if(facing==='south'){
@@ -61,6 +63,21 @@ export class TravelPack{
     if(side)g.fillStyle(brass).fillCircle(left+4,12,1.65)
      .lineStyle(2.5,leather).lineBetween(-10,2,-3,0);
     else for(const a of [-7,7])g.fillStyle(leather).fillRect(a-1.5,-2,3,7);
+   }
+   if(pin){
+    const cx=facing==='south'?8:facing==='north'?6:-15;
+    const cy=facing==='south'?10:13;
+    g.fillStyle(ink).fillCircle(cx,cy,3.6);
+    if(pin===1){
+     g.fillStyle(0xe98c54).fillCircle(cx,cy,2.5).fillStyle(0xffe6ab).fillCircle(cx-.7,cy-.8,.95);
+    }else if(pin===2){
+     g.fillStyle(0x234766).fillTriangle(cx-3,cy,cx+3,cy,cx,cy+7)
+      .fillStyle(0xc3e9ed).fillTriangle(cx-2.7,cy-1.8,cx+2.7,cy-1.8,cx,cy+3.8);
+    }else{
+     g.lineStyle(1.4,brass).strokeCircle(cx,cy,2.7)
+      .lineStyle(1,brass).lineBetween(cx-3,cy,cx+3,cy).lineBetween(cx,cy-3,cx,cy+3)
+      .fillStyle(0xa4f5e4).fillCircle(cx,cy,1.3);
+    }
    }
   }
   const phase=frame?(frame-1)*Math.PI/3:0;

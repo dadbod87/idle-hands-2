@@ -1362,6 +1362,7 @@ function readPaperDoll():PaperDollView{
   mana:depths?.maxMana===undefined?undefined:(depths.progress.mana??depths.maxMana)+'/'+depths.maxMana,
   armor:depths?.armor??(state?fieldArmor(state):undefined),
   damage:weapon?FIELD_WEAPONS[weapon].damage:undefined,
+  practiceMarks:state?.weaponPractice,
   marks:weapon&&state?state.weaponPractice?.[weapon]??0:undefined,
   training:town&&state?state.training??{strength:0,dexterity:0}:state?.training,
   fieldTraining:town?.snapshot?.sharedPumpworks?()=>{

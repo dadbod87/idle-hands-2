@@ -1,4 +1,4 @@
-import {equippedPractice} from './equipped-practice.ts';
+import {equippedPractice,skillHistory} from './equipped-practice.ts';
 import {portraitStyle} from '../art/traveler-style.ts';
 import type {Dress} from '../game/traveler-style.ts';
 import {drawPocket,pocketPicker,readPocket} from './maker-pocket.ts';
@@ -34,6 +34,7 @@ export type PaperDollView={
   armor?:number;
   damage?:number;
   marks?:number;
+  practiceMarks?:Partial<Record<FieldWeapon,number>>;
   training?:TrainingAllocation;
   fieldTraining?:()=>void;
 };
@@ -52,6 +53,8 @@ export class BagPaperDoll{
   private readonly health=document.createElement('span');
   private readonly armor=document.createElement('span');
   private readonly practice=document.createElement('div');
+  private readonly history=document.createElement('details');
+  private readonly skills=document.createElement('ul');
   private readonly facts=document.createElement('dl');
   readonly picker=pocketPicker(()=>this.paint());
   private appearance='';
@@ -75,7 +78,11 @@ export class BagPaperDoll{
     const summary=document.createElement('summary');
     summary.textContent='Character stats';
     this.practice.className='equipped-practice';
-    this.stats.append(summary,this.facts,this.practice);
+    const historyLabel=document.createElement('summary');
+    historyLabel.textContent='Field skills';
+    this.history.className='skill-history';
+    this.history.append(historyLabel,this.skills);
+    this.stats.append(summary,this.facts,this.practice,this.history);
     this.tools.className='bag-paper-tools';
     this.training.type='button';
     this.training.className='destination';
@@ -149,9 +156,23 @@ export class BagPaperDoll{
     );
     const skill=weapon&&data.marks!==undefined?equippedPractice(weapon,data.marks,data.training):null;
     if(skill)for(const row of skill.facts)list.push([row.label,row.value]);
-    const values=JSON.stringify([list,skill]);
+    const history=skillHistory(data.practiceMarks??{},weapon);
+    const values=JSON.stringify([list,skill,history]);
     if(values===this.values)return;
     this.values=values;
+    this.history.hidden=!history.length;
+    this.skills.replaceChildren(...history.map(row=>{
+      const li=document.createElement('li'),title=document.createElement('strong');
+      title.textContent=row.name+' · Rank '+row.rank+(row.active?' · Equipped':'');
+      li.append(title);
+      for(const line of [row.marks+(row.marks===1?' mark':' marks'),row.bonuses,row.goal]){
+        if(!line)continue;
+        const text=document.createElement('span');
+        text.textContent=line;
+        li.append(text);
+      }
+      return li;
+    }));
     this.practice.hidden=!skill;
     this.practice.replaceChildren();
     if(skill){

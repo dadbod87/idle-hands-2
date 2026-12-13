@@ -215,3 +215,37 @@ test('workbench keeps recipe controls quiet as the clock advances',async({browse
   await expect(page.locator('[data-recipe-time=planter]')).toContainText('8 real hours');
  }finally{await context.close();}
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Bench project pools new jobs without reserving stock at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+  try{
+   const save=createWorkshop(Date.now()-1500);
+   save.inventory={...RECIPES.planter.cost};
+   await page.addInitScript(saved=>localStorage.setItem('ih2:workshop:v2',JSON.stringify(saved)),save);
+   await page.goto('/');
+   await expect(page.locator('.pilot-tag span')).toContainText('saved here');
+   await page.getByRole('button',{name:'Journal',exact:true}).tap();
+   await page.locator('[data-activity-open=bench]').tap();
+   const initial=await state(page);
+   const plan=page.locator('.bench-plan');
+   await plan.locator('summary').tap();
+   await plan.locator('select').selectOption('planter');
+   const add=plan.getByRole('button',{name:'Add to plan'});
+   await add.tap();
+   await add.tap();
+   await expect(plan).toContainText('8h 5s at the bench · +2 Making XP');
+   await expect(plan).toContainText('4 scrap · 2 held · Need 2');
+   await plan.locator('[role=status]').scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('plan-'+width+'.png')});
+   await plan.getByRole('button',{name:/Remove one/}).tap();
+   await expect(plan).toContainText('2 scrap · 2 held · Ready');
+   await plan.getByRole('button',{name:'Clear plan'}).tap();
+   await expect(plan.locator('select')).toBeFocused();
+   const after=await state(page);
+   expect(after.inventory).toEqual(initial.inventory);
+   expect(after.job).toBeNull();
+   expect(after.revision).toBe(initial.revision);
+  }finally{await page.close();}
+ });
+}

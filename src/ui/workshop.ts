@@ -1,3 +1,4 @@
+import {benchPlan,type Project} from './bench-plan.ts';
 import {roomPreview} from './workshop-plan.ts';
 import {workshopRugs,type RugControls} from './workshop-rugs.ts';
 import {RecipePin,nextIngredient} from './recipe-pin.ts';
@@ -279,6 +280,8 @@ export class WorkshopUI {
   b.append(this.p('Each depot holds at most 6. One unit returns every 4 real hours, for up to 24 real hours per absence. Bag capacity: 60 materials. Returning often does not speed it up.','disclosure'),this.disclosure());this.updateClocks();queueMicrotask(()=>{if(this.collectionCurrent(view,owner,rig))view.focus();});
  };this.begin(names[resource]+' depot',render);}
 
+ private project:Project=new Map();
+ private planner?:ReturnType<typeof benchPlan>;
  showBench(focusRecipe?:RecipeId){const render=()=>{
   const b=this.host.body;b.replaceChildren();b.classList.add('bench-panel');
   const access=this.remote?this.host.benchAccess:undefined;
@@ -325,6 +328,8 @@ export class WorkshopUI {
    cards.push({name:recipeWords(view),section,heading:name,action:craft});
    b.append(section);
   }
+  this.planner=benchPlan(()=>this.state,cards.map(c=>c.section.dataset.recipeCard as RecipeId),this.project);
+  recipeHeading.before(this.planner.root);
   if(this.state.stats.planterPlacedAfterCraft&&cards.length>=6){
    const label=document.createElement('label');label.className='bench-find-recipe';label.textContent='Find a recipe';
    const search=document.createElement('input');search.type='search';search.autocomplete='off';search.enterKeyHint='search';
@@ -1090,6 +1095,7 @@ export class WorkshopUI {
   const claimDisabled=pending||away||!work.canClaim;
   if(claim&&claim.disabled!==claimDisabled)claim.disabled=claimDisabled;
   if(claimFocused&&workCard&&work.phase==='idle')workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!.focus({preventScroll:true});
+  if(this.planner?.root.isConnected&&this.planner.root.open)this.planner.render();
   let stockChanged=false;
   for(const button of b.querySelectorAll<HTMLButtonElement>('[data-craft]')){
    const id=button.dataset.craft as RecipeId,view=recipeView(this.state,id);

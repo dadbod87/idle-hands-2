@@ -1,0 +1,35 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {benchEstimate,type Project} from '../src/ui/bench-plan.ts';
+import {createWorkshop,RECIPES,ITEM_LIMIT} from '../src/game/live-workshop.ts';
+import {TRELLIS_ID} from '../src/game/bench-furnishings.ts';
+
+test('A mixed bench plan counts the tutorial once, pools costs and previews the level without spending',()=>{
+ const s=createWorkshop(100);
+ s.skills.making=28;
+ s.inventory.scrap=1;
+ const before=structuredClone(s);
+ const plan:Project=new Map([['planter',2],[TRELLIS_ID,1]]);
+ const r=benchEstimate(s,plan);
+ assert.equal(r.ms,5000+RECIPES.planter.durationMs+RECIPES[TRELLIS_ID].durationMs);
+ assert.equal(r.jobs,3);
+ assert.equal(r.level,1);
+ assert.equal(r.after,2);
+ assert.equal(r.needs.find(n=>n.key==='scrap')?.missing,3);
+ assert.equal(r.needs.find(n=>n.key==='pine')?.total,2);
+ assert.equal(r.needs.find(n=>n.key==='marigold')?.total,1);
+ assert.deepEqual(s,before);
+});
+test('A paid planter reserves space, never grants another tutorial and does not duplicate the bill',()=>{
+ const s=createWorkshop(100);
+ s.job={recipe:'planter',startedAt:100,readyAt:5100};
+ s.owned.planter=ITEM_LIMIT-1;
+ s.inventory.scrap=58;
+ s.skills.making=29;
+ const r=benchEstimate(s,new Map([['planter',2]]));
+ assert.equal(r.ms,2*RECIPES.planter.durationMs);
+ assert.equal(r.level,2);
+ assert.deepEqual(r.blocked,[RECIPES.planter.name]);
+ assert.equal(r.multipleLoads,true);
+ assert.equal(r.needs.find(n=>n.key==='scrap')?.total,4);
+});

@@ -608,3 +608,10 @@
 #panel-body .bag-finder section {display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:5px;min-width:0;}
 #panel-body .bag-finder .bag-star {text-align:center;padding:0;font-size:1.45rem;}
 #panel-body .bag-finder .bag-star[aria-pressed=true] {background:#4b301a;color:#ffda7b;border-color:#c49444;}
+#panel-body .bench-plan {min-width:0;overflow-wrap:anywhere;padding:0 9px;border:1px solid #876446;border-radius:6px;background:#fbefd4;color:#322b21;}
+#panel-body .bench-plan summary {padding:11px 0;min-height:44px;box-sizing:border-box;cursor:pointer;font-weight:bold;}
+#panel-body .bench-plan select,#panel-body .bench-plan button {box-sizing:border-box;display:block;width:100%;font:inherit;min-width:0;min-height:44px;margin:4px 0;}
+#panel-body .bench-plan-row:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) 3.4rem;gap:.35rem;align-items:center;}
+#panel-body .bench-plan p {margin:.45rem 0;}
+#panel-body .bench-plan [role=status] p:first-child {color:#244d40;font-weight:bold;}
+#panel-body .bench-plan button[hidden],#panel-body .bench-plan-row[hidden] {display:none;}

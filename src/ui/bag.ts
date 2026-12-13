@@ -25,7 +25,7 @@ type BagActions={
  paperDoll?:()=>PaperDollView;
  openSawLesson?:()=>void;
  backToWork?:()=>void;
- wardrobe?:{label:string;open:()=>void};
+ wardrobe?:{clothes?:boolean;label:string;open:()=>void};
  townHeadwear?:{wear:(item:TownHeadwear['worn'])=>void;trail?:()=>void;carpentry?:()=>void};
 };
 
@@ -268,10 +268,10 @@ export class BagView {
    appearance=document.createElement('section');
    appearance.className='bag-appearance bag-wardrobe-shortcut';
    const title=document.createElement('h3'),look=document.createElement('p'),edit=document.createElement('button');
-   title.textContent='Headwear';
+   title.textContent=wardrobe.clothes?'Town outfit':'Headwear';
    look.textContent=wardrobe.label;
    edit.type='button';
-   edit.textContent='Edit headwear';
+   edit.textContent=wardrobe.clothes?'Wardrobe':'Edit headwear';
    edit.onclick=wardrobe.open;
    const current=document.createElement('div');
    current.append(title,look);

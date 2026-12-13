@@ -92,6 +92,21 @@ try{
  streams.abort();streams=new AbortController();
  await app.close();app=null;await start();await login();
  for(const read of await see())assert.deepEqual(await read(1),expected);
+ streams.abort();streams=new AbortController();
+ const suits=await Promise.all(cookies.map(c=>subscribe(c,'outfits')));
+ for(const read of suits)assert.deepEqual(await read(0),[]);
+ const outfit={head:'wizard',coat:'warrior',hand:'crafter'};
+ const changeDress=()=>send('wardrobe',{revision:0,outfit},cookies[0]);
+ const attempts=await Promise.all([changeDress(),changeDress()]);
+ assert.deepEqual(attempts.map(r=>r.status).sort(),[200,409]);
+ for(const read of suits)assert.deepEqual(await read(1),[[id,outfit]]);
+ assert.equal((await send('wardrobe',{revision:1,outfit:{...outfit,damage:50}},cookies[0])).status,400);
+ assert.equal((await send('wardrobe',null,cookies[1])).body.revision,0);
+ streams.abort();streams=new AbortController();
+ await app.close();app=null;await start();await login();
+ assert.deepEqual((await send('wardrobe',null,cookies[0])).body,{revision:1,outfit});
+ for(const cookie of cookies)assert.deepEqual(await (await subscribe(cookie,'outfits'))(1),[[id,outfit]]);
+ console.log('PASS wardrobe selection, two live streams, competing saves, bad payload, bystander and restart.');
  console.log('PASS lantern color and crown, private garden, stale selection rejected and both streams restored.');
  console.log('PASS two banks, two live streams, one public charm, private discoveries and restart.');
 }finally{streams.abort();await app?.close();await pool.end();}

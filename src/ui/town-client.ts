@@ -1,3 +1,4 @@
+import {readOutfits,type Dress} from '../game/traveler-style.ts';
 import {readLights,type LanternLook} from '../game/lantern-look.ts';
 import {meadowSignal} from '../art/storm-weather.ts';
 import {lowerRecoverySchema,type LowerRecovery} from '../game/lower-recovery.ts';
@@ -50,7 +51,7 @@ export type TownPlot={birdBox?:true;id:string;ownerId:string|null;ownerName?:str
 export type TownLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
 export type TownSnapshot={lowerRecovery?:LowerRecovery;ciderBatch?:CiderBatch;marketFair?:MarketFair;riverCrew?:RiverCrew;surveyAnnex?:SurveyAnnex;alderJoinery?:AlderJoinery;marketExhibition?:MarketExhibition;mosswalkBoots?:ReturnType<typeof townMosswalkBoots>;homeGuestbook?:HomeGuestbook;supplyFavors?:true;incomingFavorUntil?:number;nearbyChat?:true;sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;kilnScreenPattern?:true;filterMiteKeyOwned?:true;collectorDial?:CollectorDialSummary;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;riverSurvey?:SharedRiverSurvey;pondWatch?:SharedPondWatch;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
 export type TownCommand=Record<string,unknown>&{kind:string;id?:string;expectedRevision?:number};
-export type TownHooks={onLights?:(looks:Map<string,LanternLook>)=>void;onPondCharms?:(ids:string[])=>void;onMill?:(phase:import('../phaser/RiverMill.ts').MillView)=>void;onGuestbookScope?:()=>void;onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView,previous:SharedFieldView|null)=>void;onDepths?:(view:LowerView)=>void;onBriar?:(view:BriarPracticeView|null)=>void;onConnection?:(state:string)=>void};
+export type TownHooks={onOutfits?:(looks:Map<string,Dress>)=>void;onLights?:(looks:Map<string,LanternLook>)=>void;onPondCharms?:(ids:string[])=>void;onMill?:(phase:import('../phaser/RiverMill.ts').MillView)=>void;onGuestbookScope?:()=>void;onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView,previous:SharedFieldView|null)=>void;onDepths?:(view:LowerView)=>void;onBriar?:(view:BriarPracticeView|null)=>void;onConnection?:(state:string)=>void};
 type CommandOutcome={snapshot:TownSnapshot;message:string;ok:boolean;replayed:boolean;command:TownCommand;playerId:string;collection?:CollectionGrant};
 type Provenance={generation:number;epoch:number;playerId?:string;positionEpoch?:number;guestbookEpoch?:number};
 type TownRequestError=Error&{definite?:boolean;staleBoot?:boolean};
@@ -566,6 +567,13 @@ export class TownClient {
   this.guestbookEpoch++;
   this.guestbookStream=true;
   this.cancelStreamRetry(true);if(!this.pending)this.notify('Connected · practice town');this.refreshFromEvent(true);this.hooks.onChatReconnect?.();this.hooks.onSupplyFavors?.();};source.onerror=()=>{if(!current())return;this.clearBriar();this.guestbookStream=false;this.revokeGuestbook();if(!this.pending)this.notify('Connection interrupted. Reconnecting; changes require server confirmation.');if(source.readyState===2){this.cancelPublicRefresh();source.close();this.events=null;this.retryClosedStream(generation,epoch);}};source.addEventListener('invalidate',reload);
+ source.addEventListener('outfits',event=>{
+  if(!current())return;
+  try{
+   const looks=readOutfits(JSON.parse((event as MessageEvent).data));
+   if(looks)this.hooks.onOutfits?.(looks);
+  }catch{/* Cosmetic state is resent on connection. */}
+ });
  source.addEventListener('lantern-looks',event=>{
   if(!current())return;
   try{

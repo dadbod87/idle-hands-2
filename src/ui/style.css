@@ -287,3 +287,13 @@
 
 /* Keep the folded chart and its bookmarks aligned when the dialog grows. */
 dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
+
+.traveler-style{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.traveler-style canvas{display:block;width:100%;background:radial-gradient(ellipse at center,#608477,#203e42);border:2px solid #aa854c;border-radius:10px}
+.traveler-style .style-sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.traveler-style button,.traveler-style select{min-height:44px;margin:0}
+.traveler-style button[aria-pressed=true]{background:#234b40;color:#ffe4a2}
+.traveler-style fieldset{min-width:0;display:grid;gap:5px;border:1px solid #b69a67;border-radius:8px;padding:8px}
+.traveler-style label{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:center;font-weight:bold}
+.traveler-style select{width:100%;font:inherit;padding:4px;color:#253b35;background:#fff9e9;border-radius:5px}
+#panel-body .traveler-style p{margin:0}

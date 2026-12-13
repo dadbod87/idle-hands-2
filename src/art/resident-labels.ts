@@ -1,7 +1,7 @@
 // All coordinates are world pixels. Placements use the interpolated actors
 // the traveler actually sees, including travelers on the same tile.
 export type LabelBounds={left:number;right:number;top:number;bottom:number};
-type Feet={x:number;y:number};
+type Feet={x:number;y:number;clearance?:number};
 type Resident=Feet&{id:string;width:number;height:number;wave:boolean;priority?:number;hidden?:boolean};
 function clear(a:LabelBounds,b:LabelBounds){
  return a.left>=b.right+3||a.right<=b.left-3||a.top>=b.bottom+3||a.bottom<=b.top-3;
@@ -10,17 +10,18 @@ export function residentLabels(camera:LabelBounds,local:Feet,residents:Resident[
  const targets=new Map<string,Feet>();
  const occupied=[...speech];
  for(const actor of [local,...residents]){
-  occupied.push({left:actor.x-18,right:actor.x+18,top:actor.y-57,bottom:actor.y+4});
+  occupied.push({left:actor.x-18,right:actor.x+18,top:actor.y-(actor.clearance??57),bottom:actor.y+4});
  }
  // Waves take priority. Stable identity order keeps titles from swapping
  // every frame as two neighbors pass one another.
  const ordered=residents.slice().sort((a,b)=>(b.priority??0)-(a.priority??0)||Number(b.wave)-Number(a.wave)||a.id.localeCompare(b.id));
- for(const {id,x,y,width,height,hidden} of ordered){
+ for(const {id,x,y,width,height,hidden,clearance=57} of ordered){
   if(hidden||x<camera.left||x>camera.right||y<camera.top||y-52>camera.bottom)continue;
   const half=width/2;
   const cx=Math.max(camera.left+half+5,Math.min(camera.right-half-5,x));
   if(Math.abs(cx-x)>half||cx+half>camera.right-5)continue;
-  for(const bottom of [y-63,y+height+8,y-66-height,y-69-2*height,y+2*height+11]){
+  const top=y-clearance;
+  for(const bottom of [top-6,y+height+8,top-9-height,top-12-2*height,y+2*height+11]){
    const bounds={left:cx-half,right:cx+half,top:bottom-height,bottom};
    if(bounds.top<camera.top+5||bounds.bottom>camera.bottom-5||occupied.some(other=>!clear(bounds,other)))continue;
    occupied.push(bounds);

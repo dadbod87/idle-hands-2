@@ -1,3 +1,5 @@
+import {wardrobe} from './ui/traveler-style.ts';
+import {outfitName,dressSet} from './game/traveler-style.ts';
 import {surveyCompass,surveyBearing,withinSurvey} from './game/ledgerwick-survey.ts';
 import {meadowHud} from './ui/meadow-hud.ts';
 import {nearStorm} from './game/stormhart.ts';
@@ -865,6 +867,7 @@ const town=townMode?new TownClient({
   supplyFavorPanel?.refresh();
   if(offered&&!supplyFavorPanel)feedback.textContent='A supply favor is waiting at the café. Check your Journal.';
  },
+ onOutfits:looks=>{scene.outfits=looks;workshop?.refreshPaperDoll();},
  onLights:looks=>{scene.peerLights=looks;},
  onPondCharms:ids=>{
   if(!companyMode)return;
@@ -1322,6 +1325,7 @@ function readPaperDoll():PaperDollView{
  const weapon=depths?depths.weapon:state?equippedFieldWeapon(state):null;
  const maxHealth=depths?.maxHealth??trainingHealth(state?.training);
  return {
+  outfit:scene.dressFor(scene.residentId),
   look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves},
   coat:scene.workshopCoat,
   cape:scene.rainCape,
@@ -1679,7 +1683,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
    refreshWorkshopPrint();
    return saved;
   }catch{return false;}
- }}:undefined,wardrobe:showBrowserResident?()=>({label:scene.headwear?headwearName[scene.headwear]:'Original look',open:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),walkToOrchardBranch:(id:BranchId)=>{const stop=ORCHARD_STOPS.find(site=>orchardBranchFromStop(site.id)===id);if(stop)goNamedDestination('square',stop.id);},cue:music.cue,outings:()=>outingUI.show(),pondWatch:townMode?undefined:()=>goNamedDestination('square','commons-pond'),pondTrip:resumePondWatchTrip,woodlandTrip:()=>outingUI.benchTrip(),walkToWorkshop:()=>goNamedDestination('square','workshop'),readyWork:paintJournalReady,materialRoute:{depot:(id,arrive)=>goNamedDestination('square',id,arrive),bench:()=>goNamedDestination('workshop','bench'),
+ }}:undefined,wardrobe:companyMode?()=>({clothes:true,label:outfitName(scene.outfits.get(scene.residentId)??dressSet('plain')),open:openWardrobe}):showBrowserResident?()=>({label:scene.headwear?headwearName[scene.headwear]:'Original look',open:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),walkToOrchardBranch:(id:BranchId)=>{const stop=ORCHARD_STOPS.find(site=>orchardBranchFromStop(site.id)===id);if(stop)goNamedDestination('square',stop.id);},cue:music.cue,outings:()=>outingUI.show(),pondWatch:townMode?undefined:()=>goNamedDestination('square','commons-pond'),pondTrip:resumePondWatchTrip,woodlandTrip:()=>outingUI.benchTrip(),walkToWorkshop:()=>goNamedDestination('square','workshop'),readyWork:paintJournalReady,materialRoute:{depot:(id,arrive)=>goNamedDestination('square',id,arrive),bench:()=>goNamedDestination('workshop','bench'),
  furnishing:(target,recipe)=>{
   const back=()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe));
   if(target==='cafe')goNamedDestination('square','cafe',()=>cafeUI?.show(back));
@@ -1911,6 +1915,16 @@ if(town){townUI=new TownUI({room:()=>session.room,
  }else residentButton.addEventListener('click',()=>void townUI!.showLogin(()=>closePanel()));}
 scene.letterboxMotif=()=>session.room.startsWith('home')?town?.snapshot?.plots.find(plot=>plot.id===homePlotId)?.letterboxMotif??null:workshop.state.commission.motif;
 scene.decorations=()=>{if(!session.room.startsWith('home'))return workshop.state.placements;const plot=town?.snapshot?.plots.find(plot=>plot.id===homePlotId);return plot?homeDisplay(plot):{};};
+function openWardrobe(){
+ const id=town?.snapshot?.playerId;
+ if(!companyMode||!id)return;
+ openPanel('Wardrobe');
+ void wardrobe(body,id,dress=>{
+  if(town?.snapshot?.playerId!==id)return;
+  scene.outfits.set(id,dress);
+  closePanel();focusWorld();feedback.textContent=outfitName(dress)+' · Outfit saved.';
+ });
+}
 function personalTool(tool:'bag'|'journal'|'equipment'){
  if(town?.retryAvailable){showPendingRequest();return;}
  if(tool==='bag')workshop.showInventory();

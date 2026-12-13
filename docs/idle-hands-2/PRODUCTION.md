@@ -77,6 +77,7 @@ Related IH2 tasks 219, 222, 236, 239, 244, 245.
 - [ ] Set a consistent silhouette, palette, outlines, light direction, contact shadow and scale across every character, animal and monster.
 - [ ] Animate pack sway, straps and hand contact. Check hair, hat, coat, apron, gloves, trousers, tools and cape for clipping on every rig.
 - [ ] Show matching outfit and worn condition in world, character sheet, peer inspection and previews before purchase. Preserve cosmetics after reconnect.
+- [x] Offer mixable Wizard, Warrior and Crafter town looks. Show the selection in the Bag and to other residents. [Wardrobe checks](../../tests/traveler-style.test.ts)
 - [ ] Offer independent hair, complexion, outfit colors and earned embellishments. Let players change appearance without losing history or gear.
 - [ ] Review harvesting, carrying, sewing, smithing, fishing, planting, waving, injury and rest animations at normal and reduced motion.
 

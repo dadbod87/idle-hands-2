@@ -302,6 +302,21 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
    }
    const session=identity(req);if(!session)return json(res,401,{message:'Choose a synthetic practice resident to continue.'});
    const {id}=session;
+   if(company&&path==='/api/town/wardrobe'){
+    if(!rate(id,'wardrobe',12,5000))return throttled(res);
+    if(req.method==='GET')return json(res,200,company.wearing(id));
+    if(req.method==='POST'){
+     const input=await payload;
+     return await serial(id,res,async()=>{
+      if(!identity(req))return json(res,401,{message:'Sign in again.'});
+      const result=await company.changeOutfit(id,input);
+      if(!result)return json(res,409,company.wearing(id));
+      const looks=company.outfits();
+      for(const peer of connections)send(peer,'outfits',looks);
+      return json(res,200,result);
+     },false);
+    }
+   }
    if(company&&path==='/api/town/atlas'&&req.method==='GET'){
     if(!rate(id,'atlas',30,10000))return throttled(res);
     const current=await resident(id);
@@ -481,6 +496,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     if(reason==='expired')metrics.sseExpired++;if(reason==='backpressure')metrics.sseBackpressure++;if(reason==='oversize')metrics.sseOversize++;});connections.add(connection);dirty=true;req.on('close',()=>connection.stream.close());res.on('error',()=>connection.stream.close());send(connection,'ready',{synthetic:true});
     if(company){
      send(connection,'river-mill',company.millSignal(now()));
+     send(connection,'outfits',company.outfits());
      send(connection,'lantern-looks',company.lights());
      send(connection,'pond-charms',company.pondCharms());
     }

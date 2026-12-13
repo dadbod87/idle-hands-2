@@ -1,3 +1,5 @@
+import {Outfit} from './Outfit.ts';
+import type {Dress} from '../game/traveler-style.ts';
 import {gameMotion} from '../ui/motion-preference.ts';
 import {neighborMarkers,residentLabels} from '../art/resident-labels.ts';
 import {HitLabel} from './HitLabel.ts';
@@ -379,9 +381,18 @@ export class WorldScene extends Phaser.Scene {
   private gestureOffset=0;
   private reducedMotion=gameMotion();
   residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopOuterwear;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
+  outfits=new Map<string,Dress>();
+  private styleLayers?:Outfit;
+  private headClearance(id:string){
+   const hat=this.dressFor(id)?.head;
+   return hat==='wizard'?80:hat==='warrior'?75:hat==='crafter'?69:57;
+  }
+  dressFor(id:string){
+   return this.room==='square'||this.room==='workshop'||this.room==='neighborhood'||this.room.startsWith('home')?this.outfits.get(id):undefined;
+  }
   private pack?:TravelPack;
   private footfalls?:Footfalls;
-  private residentViews=new Map<string,{light?:TravelerLight;pack?:TravelPack;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image;gloves?:Phaser.GameObjects.Image}>();
+  private residentViews=new Map<string,{style?:Outfit;light?:TravelerLight;pack?:TravelPack;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image;gloves?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
   nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
@@ -1754,7 +1765,7 @@ export class WorldScene extends Phaser.Scene {
     this.timekeepers=[];
     this.furnitureOccluders=[];
     this.decorationsDirty=true;
-    this.pack=undefined;this.footfalls=undefined;
+    this.styleLayers=undefined;this.pack=undefined;this.footfalls=undefined;
     this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.neighborInk=undefined;this.ownName=undefined;this.playerRing=undefined;this.wickLight=undefined;this.riverMill=undefined;this.speechLabels.clear();
     this.bridgeView=undefined;
     this.occluders = [];this.commonsLife=undefined;this.commonsSigns=[];
@@ -2725,7 +2736,11 @@ export class WorldScene extends Phaser.Scene {
       actionFacing??this.facing,x,y,rig,actionFacing?0:this.frame,this.sharedKerchiefTie,this.sharedKerchiefGoldEdge);
     const outfitFrame=residentFrame(actionFacing??this.facing,actionFacing?0:this.frame);
     this.localPin=this.paintWaterlinePin(this.localPin,!this.resting&&this.waterlinePin,armorFacing,x,y,actionFacing?0:this.frame);
-    this.headwearLayer=this.paintHeadwear(this.resting?null:this.headwear,this.headwearLayer,x,y,outfitFrame);
+    const dress=this.resting?undefined:this.dressFor(this.residentId);
+    const occupied=!!actionFacing||!!saw||practiceGear?.buckler?.phase==='equipped'||practiceGear?.maul==='equipped'||practiceGear?.pike==='equipped'||practiceGear?.stormglass==='equipped'||practiceGear?.repeater==='equipped';
+    if(dress)this.styleLayers??=new Outfit();
+    this.styleLayers?.paint(this,dress,rig,armorFacing,x,y,actionFacing?0:this.frame,occupied);
+    this.headwearLayer=this.paintHeadwear(this.resting||dress&&dress.head!=='plain'?null:this.headwear,this.headwearLayer,x,y,outfitFrame);
     this.trousersLayer=this.paintTrousers(this.resting?undefined:this.workTrousers,this.trousersLayer,x,y,outfitFrame);
     this.gloveLayer=this.paintGloves(this.resting||actionFacing?undefined:this.copperworkGloves,
       this.gloveLayer,x,y,outfitFrame,this.residentId);
@@ -2763,7 +2778,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const nearPeers=new Set(peers.map(peer=>peer.id));
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
-      view.light?.destroy();view.pack?.destroy();view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
+      view.style?.destroy();view.light?.destroy();view.pack?.destroy();view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
     }
     const waveNow=this.waveTime();
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
@@ -2798,7 +2813,7 @@ export class WorldScene extends Phaser.Scene {
       const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow);
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df');
-      names.push({label:view.label,id:peer.id,x:px,y:py,width:view.label.width,height:view.label.height,wave:waving});
+      names.push({label:view.label,id:peer.id,clearance:this.headClearance(peer.id),x:px,y:py,width:view.label.width,height:view.label.height,wave:waving});
       const light=this.room==='square'&&visible?this.peerLights.get(peer.id):undefined;
       if(light)view.light??=new TravelerLight(this);
       view.light?.paint(light,px,py,time,reduced,view.motion.facing);
@@ -2822,7 +2837,10 @@ export class WorldScene extends Phaser.Scene {
       view.trousers=this.paintTrousers(validTrousersDye(peer.workTrousers)?peer.workTrousers:undefined,view.trousers,px,py,frame);
       view.gloves=this.paintGloves(validGloveDye(peer.copperworkGloves)?peer.copperworkGloves:undefined,view.gloves,px,py,frame,peer.id);
       view.boots=this.paintBoots(peer.wornMosswalkBoots===true,view.boots,px,py,frame);
-      view.headwear=this.paintHeadwear(isHeadwear(peer.headwear)?peer.headwear:null,view.headwear,px,py,frame);
+      const dress=this.dressFor(peer.id);
+      if(dress)view.style??=new Outfit();
+      view.style?.paint(this,dress,peer.id,view.motion.facing,px,py,frame%7,!!peer.wornWeapon||!!peer.wornBuckler);
+      view.headwear=this.paintHeadwear((!dress||dress.head==='plain')&&isHeadwear(peer.headwear)?peer.headwear:null,view.headwear,px,py,frame);
     }
     this.drawNearbySpeech(x,y);
     const markerBounds=[];
@@ -2845,7 +2863,7 @@ export class WorldScene extends Phaser.Scene {
     if(crowd){
       const label=this.ownName??=this.add.text(0,0,'You',{fontFamily:'Georgia',fontStyle:'bold',fontSize:12,
         color:'#342610',backgroundColor:'#ffdf81',padding:{x:5,y:3}}).setOrigin(.5,1);
-      names.push({id:'self',label,x,y,width:label.width,height:label.height,wave:false,priority:2});
+      names.push({id:'self',label,x,y,clearance:this.headClearance(this.residentId),width:label.width,height:label.height,wave:false,priority:2});
     }else if(this.ownName?.visible)this.ownName.setVisible(false);
     for(const {id,image,label} of this.townfolk){
       const hidden=Math.hypot(image.x-x,image.y-y)>=(id==='clerk'?255:100);
@@ -2855,7 +2873,7 @@ export class WorldScene extends Phaser.Scene {
     if(names.length){
       const bubbles=Array.from(this.speechLabels.values(),s=>s.label.getBounds());
       if(this.localWaveLabel?.visible)bubbles.push(this.localWaveLabel.getBounds());
-      const positions=residentLabels(cameraView,{x,y},names,[...bubbles,...markerBounds]);
+      const positions=residentLabels(cameraView,{x,y,clearance:this.headClearance(this.residentId)},names,[...bubbles,...markerBounds]);
       for(const {id,label} of names){
         const position=positions.get(id);
         if(label.visible!==!!position)label.setVisible(!!position);

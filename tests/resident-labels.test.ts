@@ -52,3 +52,9 @@ test('an offscreen neighbor never covers a visible neighbor at the edge',()=>{
  assert.equal(neighborMarkers(view,[edge,{x:120,y:42}]).length,0);
  assert.equal(neighborMarkers(view,[edge,{x:170,y:42}]).length,1);
 });
+
+test('a wizard hat reserves space above the usual hairline',()=>{
+ const wizard={...party[1],clearance:80};
+ const label=residentLabels(camera,party[0],[wizard],[]).get(wizard.id)!;
+ assert.ok(label.y<=wizard.y-83);
+});

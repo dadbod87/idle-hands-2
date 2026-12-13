@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "9a368dbd302921aa4bedbff244a0a9195281ebb7a554bb7be1ec93052b25a5e8",
-    "src/main.ts": "7ca50aeda1e620c931f15ff21b90c7cf13957ec1ae8119bccdc2f1de00b6ef3c",
-    "src/phaser/WorldScene.ts": "fe7d635c03048a7dd4a69b83e47098de1675482f1b91cd93944eb514b01272c0",
+    "src/main.ts": "88528d5863ae9a4753d83c1d0a696fb91a426d59237358d3b94f811515fda7a6",
+    "src/phaser/WorldScene.ts": "d0b92ad020fbd9bbe22477184805c4d8444d84a006b57e5166e06c649abd0e36",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "Reviewed nearby resident markers, peer name placement, Pumpworks contact labels and the residential visitor position passed to the daylight bird animation in WorldScene. Historical study results remain unchanged. Reviewed the Lower Pumpworks journal receiving the existing depth view and town clock in main.ts. Verified WorldScene reads the combined local and device reduced motion preference through its existing change listener. Reviewed personal and peer travel-pack charms from the verified two-pond discovery event. Reviewed Atlas survey bearing in the company HUD and its accepted movement callback. Reviewed the read-only traveler facing accessor and passing the current direction to the map. Reviewed passing traveler direction to the cosmetic garden light. Reviewed public cosmetic-only garden light rendering and cleanup for nearby peers."
+  "currentTask": "Reviewed nearby resident markers, peer name placement, Pumpworks contact labels and the residential visitor position passed to the daylight bird animation in WorldScene. Historical study results remain unchanged. Reviewed the Lower Pumpworks journal receiving the existing depth view and town clock in main.ts. Verified WorldScene reads the combined local and device reduced motion preference through its existing change listener. Reviewed personal and peer travel-pack charms from the verified two-pond discovery event. Reviewed Atlas survey bearing in the company HUD and its accepted movement callback. Reviewed the read-only traveler facing accessor and passing the current direction to the map. Reviewed passing traveler direction to the cosmetic garden light. Reviewed public cosmetic-only garden light rendering and cleanup for nearby peers. Reviewed cosmetic town outfits, actual facing and equipped portrait projection."
 }

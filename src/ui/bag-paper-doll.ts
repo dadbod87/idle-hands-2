@@ -1,3 +1,5 @@
+import {portraitStyle} from '../art/traveler-style.ts';
+import type {Dress} from '../game/traveler-style.ts';
 import {drawPocket,pocketPicker,readPocket} from './maker-pocket.ts';
 import {portraitStraps} from '../art/travel-pack.ts';
 import type {CapeColor} from '../game/rain-cape.ts';
@@ -9,6 +11,7 @@ import {appendOutfitGear,kerchiefPreview,type OutfitLook} from './kerchief-previ
 import './bag-paper-doll.css';
 
 export type PaperDollView={
+  outfit?:Dress;
   makerPocket?:boolean;
   look:OutfitLook;
   coat?:WorkshopOuterwear;
@@ -74,14 +77,16 @@ export class BagPaperDoll{
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining??null;
     const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler}=data;
-    const appearance=JSON.stringify([pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
+    const appearance=JSON.stringify([data.outfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
     if(appearance!==this.appearance){
       this.appearance=appearance;
-      const avatar=kerchiefPreview(look);
+      const avatar=kerchiefPreview(data.outfit&&data.outfit.head!=='plain'?{...look,headwear:null}:look);
       avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat,cape,boots);
       avatar.element.setAttribute('aria-label','Your equipped outfit');
-      if(!cape)portraitStraps(avatar.element,look.rig);
+
       appendOutfitGear(avatar.element,{weapon,buckler,lantern,nightLantern,pin});
+      if(data.outfit)portraitStyle(avatar.element,look.rig,data.outfit,!!buckler||!!weapon&&['stormglass','pike','maul','repeater'].includes(weapon));
+      if(!cape)portraitStraps(avatar.element,look.rig);
       drawPocket(avatar.element,pocket);
       this.display.replaceChildren(avatar.element);
       // Reuse the confirmed outfit, never the selected item's proposed gear.

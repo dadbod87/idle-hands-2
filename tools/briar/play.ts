@@ -1,5 +1,5 @@
 import {HollowMusic} from './music.ts';
-import {Steering} from './steering.ts';
+import {Steering,CursorSteering} from './steering.ts';
 import {BriarStatement} from '../../src/game/briar-statement.ts';
 import {witnessSection} from '../../src/ui/briar-statement.ts';
 import Phaser from 'phaser';
@@ -18,8 +18,10 @@ const get=(id:string)=>document.getElementById(id)!;
 const field=get('field'),feedback=get('feedback'),panel=document.querySelector('dialog')!;
 const keys=new Set<string>();
 const steering=new Steering();
+const cursor=new CursorSteering();
 const ring=get('ring');
 function stopSteering(){
+ if(cursor.finish())bout.stop();
  steering.cancel();ring.hidden=true;
 }
 window.addEventListener('resize',stopSteering);
@@ -196,13 +198,22 @@ class Clearing extends Phaser.Scene{
   canvas.addEventListener('pointerdown',e=>{
    if(!canAct()||e.button!==0)return;
    canvas.focus({preventScroll:true});
-   if(e.pointerType!=='touch'){tap(e);return;}
+   if(e.pointerType!=='touch'){
+    cursor.start(e);canvas.setPointerCapture(e.pointerId);
+    tap(e);return;
+   }
+   cursor.finish();
    e.preventDefault();
    if(!e.isPrimary){stopSteering();return;}
    steering.start(e);canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
-   if(!canAct()||e.pointerType!=='touch')return;
+   if(!canAct())return;
+   if(e.pointerType!=='touch'){
+    if(!(e.buttons&1)){if(cursor.finish(e.pointerId))bout.stop();}
+    else if(cursor.move(e))tap(e);
+    return;
+   }
    steering.move(e);
    if(!steering.dragging||!steering.anchor)return;
    bout.stop();
@@ -214,11 +225,12 @@ class Clearing extends Phaser.Scene{
    ring.hidden=false;
   });
   canvas.addEventListener('pointerup',e=>{
-   if(e.pointerType!=='touch')return;
+   if(e.pointerType!=='touch'){if(cursor.finish(e.pointerId))bout.stop();return;}
    if(steering.finish(e)&&canAct()&&document.elementFromPoint(e.clientX,e.clientY)===canvas)tap(e);
    ring.hidden=!steering.dragging;
   });
   for(const event of ['pointercancel','lostpointercapture'] as const)canvas.addEventListener(event,e=>{
+   if(cursor.finish(e.pointerId))bout.stop();
    steering.cancel(e.pointerId);ring.hidden=!steering.dragging;
   });
   ready=true;

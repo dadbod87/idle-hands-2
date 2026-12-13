@@ -62,7 +62,7 @@ try{
    }
    await click('#next');
    assert.match(await page.locator('#score').innerText(),/Untouched/);
-   await click('summary');await click('#testimony button:nth-child(2)');
+   await click('#incident > summary');await click('#testimony button:nth-child(2)');
    assert.match(await page.locator('#replies').innerText(),/percussion/);
    await snap('statement');
    await click('#moss');

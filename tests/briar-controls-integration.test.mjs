@@ -79,6 +79,18 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   const tick=async()=>{scene.update(0,40);await Promise.resolve();};
   await tick();
   assert.equal(sources.length,0);
+  const mouse=(type,x,buttons)=>canvas.fire(type,{pointerType:'mouse',pointerId:2,button:0,buttons,clientX:x,clientY:400,timeStamp:1});
+  const startX=snapshot.field.player.x;
+  mouse('pointerdown',250,1);mouse('pointermove',240,1);
+  await tick();
+  assert.ok(snapshot.field.player.x<startX);
+  mouse('pointerup',240,0);
+  const planted=snapshot.field.player;
+  await tick();
+  assert.deepEqual(snapshot.field.player,planted);
+  mouse('pointerdown',450,1);mouse('pointerup',450,0);
+  await tick();
+  assert.ok(snapshot.field.player.x>planted.x);
   get('menu').click();
   get('rushSample').click();
   assert.match(get('sampleStatus').textContent,/Sound on/);

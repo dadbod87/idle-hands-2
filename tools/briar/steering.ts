@@ -35,3 +35,26 @@ export class Steering {
   this.id=undefined;this.anchor=undefined;this.dragging=false;this.direction=undefined;
  }
 }
+
+// A click keeps its path. After a deliberate drag the destination follows
+// the cursor and releasing the button plants the player's feet.
+export class CursorSteering{
+ private origin?:Pick<Finger,'clientX'|'clientY'|'pointerId'>;
+ private dragging=false;
+ start(e:Finger){
+  this.origin={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};
+  this.dragging=false;
+ }
+ move(e:Finger){
+  if(!this.origin||this.origin.pointerId!==e.pointerId)return false;
+  if(Math.hypot(e.clientX-this.origin.clientX,e.clientY-this.origin.clientY)>6)this.dragging=true;
+  return this.dragging;
+ }
+ finish(id?:number){
+  if(!this.origin||id!==undefined&&id!==this.origin.pointerId)return false;
+  const stop=this.dragging;
+  this.origin=undefined;
+  this.dragging=false;
+  return stop;
+ }
+}

@@ -1,0 +1,75 @@
+// Run after npm run build:briar. Drive only visible controls and rendered pixels.
+import {chromium} from 'playwright';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {mkdir} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const root='.local/briar-browser';
+await mkdir(root,{recursive:true});
+const url=pathToFileURL(resolve('.local/Briar-Hollow.html')).href;
+const browser=await chromium.launch({channel:'chrome'});
+try{
+ for(const [width,height] of [[1280,800],[320,640],[390,844],[667,375],[844,390]]){
+  const phone=width<1000;
+  const page=await browser.newPage({viewport:{width,height},hasTouch:phone,offline:true,reducedMotion:phone?'reduce':'no-preference'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,150));});
+  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url());});
+  page.setDefaultTimeout(6500);
+  const snap=label=>page.screenshot({path:root+'/'+width+'-'+label+'.png'});
+  const click=async selector=>phone?page.locator(selector).tap():page.locator(selector).click();
+  try{
+   await page.goto(url);
+   await page.locator('canvas').waitFor();
+   await page.locator('.briar-phase').filter({hasText:'Safe trail'}).waitFor();
+   await snap('start');
+   await click('#menu');await click('#resume');
+   const box=await page.locator('canvas').boundingBox();
+   const scale=Math.min(box.width/448,box.height/464);
+   if(phone)await page.touchscreen.tap(box.x+box.width/2-scale*16,box.y+box.height/2+scale*32);
+   else await page.keyboard.down('w');
+   // The dark teal chalk discs have light soles. Use color segmentation on
+   // the actual painted canvas, not hidden actor positions or a test hook.
+   const point=await page.waitForFunction(()=>{
+    if(document.querySelector('#briar-controls')?.dataset.phase!=='windup')return false;
+    const canvas=document.querySelector('canvas'),box=canvas.getBoundingClientRect();
+    const {width,height}=canvas;
+    const pixels=canvas.getContext('2d').getImageData(0,0,width,height).data;
+    const scale=Math.min(width/448,height/464);
+    const candidates=[];
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+     const i=(y*width+x)*4;
+     if(Math.abs(pixels[i]-20)>21||Math.abs(pixels[i+1]-60)>17||Math.abs(pixels[i+2]-56)>15)continue;
+     let group=candidates.find(g=>Math.hypot(x-g.x/g.n,y-g.y/g.n)<14*scale);
+     if(!group){group={x:0,y:0,n:0};candidates.push(group);}
+     group.x+=x;group.y+=y;group.n++;
+    }
+    const disc=candidates.filter(c=>c.n>90*scale*scale&&c.n<400*scale*scale).sort((a,b)=>b.n-a.n)[0];
+    if(!disc)return false;
+    return {x:box.left+disc.x/disc.n*box.width/width,y:box.top+disc.y/disc.n*box.height/height};
+   },undefined,{timeout:3500});
+   if(!phone)await page.keyboard.up('w');
+   const {x,y}=await point.jsonValue();
+   if(phone)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
+   await snap('sidestep');
+   const counter='#briar-controls [data-counter]:enabled';
+   await page.locator(counter).waitFor();
+   assert.match(await page.locator('.briar-health').innerText(),/6 \/ 6/);
+   for(let i=0;i<2;i++){
+    await page.locator(counter).waitFor();
+    if(phone)await click(counter);else await page.keyboard.press('Space');
+   }
+   await click('#next');
+   assert.match(await page.locator('#score').innerText(),/Untouched/);
+   await click('summary');await click('#testimony button:nth-child(2)');
+   assert.match(await page.locator('#replies').innerText(),/percussion/);
+   await snap('statement');
+   await click('#moss');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   assert.deepEqual(errors,[]);
+   console.log('PASS',width,height);
+  }catch(e){await snap('failure');throw e;}
+  finally{await page.close();}
+ }
+}finally{await browser.close();}

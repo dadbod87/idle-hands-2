@@ -6,13 +6,7 @@ import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_STOPS,COMMONS_TREES} from '../game/t
 import type {Room,Point} from '../game/world.ts';
 
 const headers={'X-IH2-Schema':TOWN_SCHEMA,'Content-Type':'application/json'};
-const chapters=[
- ['bench','The blue thread','Walk with WASD or tap open ground. Follow the path to the workshop and stand by the work bench. Use the action button to inspect it. Your Bag holds supplies and the Journal tracks work.'],
- ['commons-market','A maker’s mark','Blue thread knots a receipt to the bench. “Mara. One brass clapper. Paid in pears.” Someone has stamped the Market Shelter seal on the back.'],
- ['commons-orchard','The missing delivery','The market keeper remembers Mara. “She didn’t buy that clapper. She traded it for rope. Took the entire coil east to the orchard.”'],
- ['commons-pond','A line in the water','At the last tree the rope runs south, heavy with wet leaves. A wooden float bears the crest of Founders’ pond.'],
- ['commons-riverwalk','The night crossing','In the reeds, a salvaged skiff. Ten tiny handprints on the hull. A note under the seat reads “All safe. Meet us at Riverwalk.”'],
-] as const;
+import {chapters,storyArchive} from '../game/ferry-archive.ts';
 const side=[['commons-west','Willow meadow'],['commons-meadow','South meadow'],['commons-green','East Commons']] as const;
 function chart(marks:Set<string>,point?:Point){
  const canvas=document.createElement('canvas');
@@ -69,6 +63,27 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
    note(title,'h3');note(text).dataset.spoken='chapter'+index;
    action('Walk to '+(id==='bench'?'the work bench':COMMONS_STOPS.find(s=>s.id===id)!.name),()=>go(id==='bench'?'workshop':'square',id));
    note('Follow the guided walk or explore on your own and check Atlas for clues.');
+  }
+  const letters=storyArchive(seen,garden.memories);
+  if(letters.length){
+   const archive=document.createElement('details');
+   const label=document.createElement('summary');
+   label.textContent='Ferry letters · '+letters.length+' unlocked';
+   label.style.cssText='cursor:pointer;padding:10px 0;font-weight:bold';
+   const menu=document.createElement('select');
+   menu.setAttribute('aria-label','Choose a past letter');
+   menu.style.cssText='width:100%;min-height:44px;font:inherit;padding:6px';
+   for(const letter of letters)menu.add(new Option(letter.title,letter.key));
+   const reader=document.createElement('div');
+   const read=()=>{
+    const letter=letters[menu.selectedIndex];
+    const text=document.createElement('p');
+    text.textContent=letter.text;text.dataset.spoken=letter.key;
+    reader.replaceChildren(text);
+   };
+   menu.onchange=read;
+   archive.ontoggle=()=>{if(archive.open)read();else reader.replaceChildren();};
+   archive.append(label,menu,reader);page.append(archive);
   }
   if(lesson){
    const work=lesson.work;

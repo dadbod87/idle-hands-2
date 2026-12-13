@@ -167,6 +167,7 @@ Related IH2 tasks 080.
 - [x] Finish the five-stop ferry investigation and scout three fair sites through the browser. See [company evidence](../evidence/company/README.md).
 - [ ] Give Mara, the ferryman and the children visible roles and dialogue in the town. Tie the rescue to the first shared ferry repair.
 - [ ] Write a beginning, reversal and ending across districts. Give each chapter a trade route and an adventure route with comparable rewards.
+- [x] Preserve unlocked ferry clues and three unique lantern memories for replay. Check out-of-order discoveries and timed dialogue against the [voice catalog](../../tests/ferry-archive.test.ts).
 - [ ] Track objectives, recaps, decisions, hand-ins, party credit, abandonment and replay. Keep early exploration from skipping story text or duplicating rewards.
 - [ ] Give each settlement an optional character arc, local secret, repeatable order and lasting consequence. Show reactions to earlier choices.
 - [ ] Complete and revisit the ending with both a maker and explorer. Leave a playable world and a clear next goal after the credits.

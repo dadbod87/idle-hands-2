@@ -1,5 +1,5 @@
 import {matchesRecipe,recipeWords} from './recipe-search.ts';
-import {orientationMaterials,paintSkills} from './workshop-progress.ts';
+import {orientationMaterials,paintSkills,tradePromotion} from './workshop-progress.ts';
 import {pocketNote,pocketNames} from '../game/maker-pocket.ts';
 import {readPocket} from './maker-pocket.ts';
 import type {AlderBag} from '../game/bag.ts';
@@ -117,11 +117,12 @@ export class WorkshopUI {
   if(!this.remote||this.remoteBusy)return failed('A change is still being confirmed.');
   if(command&&this.remote.canRetry()){this.remoteError='Retry the previous request before making another change.';this.remoteNotice();return failed(this.remoteError);}
   const placementFocus=document.activeElement?.closest('#placement');
-  const benchOrigin=this.host.body.querySelector<HTMLElement>('[data-bench-work]');const before=this.state.revision;this.remoteBusy=true;this.remoteError='';this.updateClocks();const focusAnchor=document.activeElement;let reveal:(()=>void)|undefined;
+  const benchOrigin=this.host.body.querySelector<HTMLElement>('[data-bench-work]');const prior=this.state,before=prior.revision;this.remoteBusy=true;this.remoteError='';this.updateClocks();const focusAnchor=document.activeElement;let reveal:(()=>void)|undefined;
   try{
    const receipt:RemoteOutcome=command?await this.remote.command(command,this.collectionView?()=>false:present):this.remote.canRetry()?await this.remote.retry(this.collectionView?()=>false:present):{state:await this.remote.load(),message:'Town state refreshed.',ok:false};
    if(!present()){this.finishCollection(receipt);return failed('The submitting panel changed. Confirmed state is kept.');}
-   this.acceptRemote(receipt.state);const shown=this.finishCollection(receipt);if(this.collectionView&&!shown)this.collectionView.message(receipt.command?.kind==='gather'?'Original request resolved. '+receipt.message:receipt.message);this.host.feedback(receipt.message);this.remoteMessage=receipt.message;if(this.status&&!this.collectionView)this.status.textContent=receipt.message;this.preview=null;
+   const message=receipt.message+(command&&receipt.ok?tradePromotion(prior,receipt.state,command.kind):'');
+   this.acceptRemote(receipt.state);const shown=this.finishCollection(receipt);if(this.collectionView&&!shown)this.collectionView.message(receipt.command?.kind==='gather'?'Original request resolved. '+receipt.message:receipt.message);this.host.feedback(message);this.remoteMessage=message;if(this.status&&!this.collectionView)this.status.textContent=message;this.preview=null;
    const placement=this.host.body.querySelector('#placement');
    if(placement)this.renderPlacement(placement===placementFocus);
    reveal=()=>{if(present())this.revealBenchWork(benchOrigin,receipt.ok??receipt.state.revision>before,receipt.command??command,focusAnchor);};return{ok:receipt.ok??receipt.state.revision>before,state:this.state,message:receipt.message,retry:false};
@@ -161,7 +162,8 @@ export class WorkshopUI {
   if(this.remote){void this.remoteDispatch(command);return;}
   if(!this.ownsSave){const message=this.localReadOnlyReason||'Workshop open in another tab, or local-save coordination unavailable. Close other game tabs and reload this one to continue.';this.host.feedback(message);if(this.status)this.status.textContent=message;return{ok:false,message};}
   const benchOrigin=this.host.body.querySelector<HTMLElement>('[data-bench-work]');const before=this.state,id=typeof command.id==='string'?command.id:crypto.randomUUID();
-  const receipt=this.localWriter!.command({...command,id,expectedRevision:typeof command.expectedRevision==='number'?command.expectedRevision:this.state.revision});this.acceptLocal(receipt);const message=receipt.message;this.host.feedback(message);this.host.changed();
+  const receipt=this.localWriter!.command({...command,id,expectedRevision:typeof command.expectedRevision==='number'?command.expectedRevision:this.state.revision});this.acceptLocal(receipt);
+  const message=receipt.message+(receipt.status==='saved'&&receipt.ordinaryAccepted?tradePromotion(before,this.state,command.kind):'');this.host.feedback(message);this.host.changed();
   // Keep the action controls stable: update quantities/timers without rebuilding the form.
   const grant=receipt.ordinaryAccepted&&command.kind==='gather'?collectionGrant(id,this.host.owner?.()??'local',command.resource,before,this.state):undefined;
   if(receipt.status==='saved'&&receipt.ordinaryAccepted&&(command.kind!=='gather'||grant)){

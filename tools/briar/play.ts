@@ -1,0 +1,127 @@
+import Phaser from 'phaser';
+import {SoloBout,type Mode} from './session.ts';
+import {BriarHollowArt} from '../../src/phaser/BriarHollowArt.ts';
+import {BriarControls} from '../../src/ui/briar-controls.ts';
+import {ART,facingFor,walkFrame,type Facing} from '../../src/art/kit.ts';
+import {residentFrame} from '../../src/art/variety.ts';
+import {renderFieldCue,type FieldCue} from '../../src/audio/combat-cues.ts';
+import {TILE} from '../../src/game/world.ts';
+
+declare const TRAVELER:string;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const get=(id:string)=>document.getElementById(id)!;
+const field=get('field'),feedback=get('feedback'),panel=document.querySelector('dialog')!;
+const keys=new Set<string>();
+const bout=new SoloBout();
+bout.start('bear');
+const hero=new Image();
+let ready=false,view=bout.view(),sound:AudioContext|undefined,audible=false;
+const canAct=()=>ready&&!panel.open&&!document.hidden;
+function cue(id:FieldCue){
+ if(!audible||!sound)return;
+ const samples=renderFieldCue(id,sound.sampleRate);
+ const buffer=sound.createBuffer(1,samples.length,sound.sampleRate);
+ buffer.getChannelData(0).set(samples);
+ const source=sound.createBufferSource();
+ source.buffer=buffer;source.connect(sound.destination);source.start();
+}
+get('sound').onclick=async()=>{
+ get('sound').blur();
+ try{
+  sound??=new AudioContext();await sound.resume();
+  audible=!audible;get('sound').setAttribute('aria-pressed',String(audible));cue('bell');
+ }catch{get('sound').textContent='Muted';}
+};
+const hud=new BriarControls(get('briar-controls'),{
+ printed:()=>false,walk:()=>{},view:()=>view,active:()=>!bout.done,now:()=>bout.state.at,canAct,cue,
+ run:async intent=>{
+  if(canAct()&&intent.encounter===view.encounter&&(intent.action==='strike'||intent.action==='eat')){
+   bout.act(intent.action);view=bout.view();
+   if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
+  }
+  return {ok:true,message:view.field.message};
+ },
+});
+function pause(){
+ keys.clear();bout.stop();
+ if(panel.open||!ready)return;
+ get('resume').hidden=bout.done;
+ get('result').textContent=bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
+ const report=bout.report;
+ get('score').textContent=report?[report.summary,report.streak,report.goal].join('\n'):'';
+ panel.showModal();hud.paint();
+}
+get('next').onclick=get('menu').onclick=pause;
+get('resume').onclick=()=>panel.close();
+panel.onclose=()=>{field.querySelector('canvas')?.focus({preventScroll:true});};
+for(const mode of ['bear','moss','appeal'] as Mode[])get(mode).onclick=()=>{
+ bout.start(mode);view=bout.view();panel.close();hud.paint();
+};
+const movement=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+window.addEventListener('keydown',event=>{
+ if(!canAct()||event.metaKey||event.ctrlKey||event.altKey)return;
+ if(event.code==='Escape'){event.preventDefault();pause();return;}
+ if(movement.includes(event.code)){
+  event.preventDefault();keys.add(event.code);
+  if(event.target instanceof HTMLButtonElement)event.target.blur();
+ }else hud.keyPress(event);
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>{if(!bout.done)pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!bout.done)pause();});
+const down=(a:string,b:string)=>Number(keys.has(a)||keys.has(b));
+class Clearing extends Phaser.Scene{
+ private art!:BriarHollowArt;
+ private player!:Phaser.GameObjects.Image;
+ private facing:Facing='north';
+ private walked=0;
+ create(){
+  this.art=new BriarHollowArt(this);
+  this.textures.addSpriteSheet('traveler',hero,{frameWidth:64,frameHeight:80});
+  this.player=this.add.image(0,0,'traveler',0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale);
+  const fit=()=>{
+   const camera=this.cameras.main;
+   camera.setZoom(Math.min(camera.width/448,camera.height/464)).centerOn(13.5*TILE,9.5*TILE);
+  };
+  fit();this.scale.on('resize',fit);
+  const canvas=this.game.canvas;
+  canvas.tabIndex=0;canvas.setAttribute('aria-label','Walk with arrow keys or WASD. Space to hit. R to eat. Escape to pause.');
+  canvas.addEventListener('pointerdown',e=>{
+   if(!canAct()||e.button!==0)return;
+   canvas.focus({preventScroll:true});
+   const box=canvas.getBoundingClientRect();
+   const p=this.cameras.main.getWorldPoint((e.clientX-box.left)*canvas.width/box.width,(e.clientY-box.top)*canvas.height/box.height);
+   bout.walk({x:Phaser.Math.Clamp(p.x/TILE-.5,7.5,18.5),y:Phaser.Math.Clamp(p.y/TILE-.5,4.25,15.6)});
+  });
+  ready=true;
+ }
+ update(_time:number,delta:number){
+  if(!canAct())return;
+  const before=bout.state.player;
+  bout.tick(delta,{x:down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),y:down('KeyS','ArrowDown')-down('KeyW','ArrowUp')});
+  view=bout.view();
+  hud.paint();
+  const {player,foe,message,effectUntil}=view.field;
+  const dx=player.x-before.x,dy=player.y-before.y;
+  const distance=Math.hypot(dx,dy)*TILE;
+  this.walked+=distance;
+  this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);
+  this.player.setFrame(residentFrame(this.facing,walkFrame(this.walked,distance>.001,reduced.matches)))
+   .setPosition((player.x+.5)*TILE,(player.y+.5)*TILE).setDepth((player.y+.5)*TILE+.01);
+  this.art.paint(view,bout.state.at,delta,reduced.matches,false);
+  if(bout.done&&get('next').hidden){
+   const score=bout.report;
+   get('next').textContent=score?score.summary+' · Next bout':'Next bout';
+  }
+  if(feedback.textContent!==message)feedback.textContent=message;
+  get('next').hidden=!bout.done;
+ }
+}
+hero.onerror=()=>{feedback.textContent='Could not load the traveler. Reopen the practice file.';};
+hero.onload=()=>{
+ const game=new Phaser.Game({type:Phaser.CANVAS,parent:field,backgroundColor:'#85966f',
+  scale:{mode:Phaser.Scale.RESIZE,width:field.clientWidth,height:field.clientHeight},
+  audio:{noAudio:true},input:{keyboard:false,mouse:false,touch:false},scene:Clearing,banner:false});
+ new ResizeObserver(()=>game.scale.resize(field.clientWidth,field.clientHeight)).observe(field);
+};
+hero.src=TRAVELER;

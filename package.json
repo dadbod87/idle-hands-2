@@ -12,6 +12,7 @@
     "play:solo": "npm run build && node tools/solo-preview.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.ts",
+    "build:briar": "node tools/briar/build.mjs",
     "test:browser": "playwright test",
     "check:plan": "python3 tools/idle-hands-2.py check && python3 tests/idle-hands-2-tracker.test.py",
     "town:db": "node --experimental-strip-types tools/town-db.ts start",

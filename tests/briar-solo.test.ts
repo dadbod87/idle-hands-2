@@ -1,0 +1,54 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {SoloBout} from '../tools/briar/session.ts';
+import {counterSteps,briarStrikeInReach} from '../src/game/briar-hollow.ts';
+
+const idle={x:0,y:0};
+for(const mode of ['bear','appeal','moss'] as const){
+ test('portable '+mode+' supports a full tap route with finger error and variable frame pacing',()=>{
+  for(const dt of [16,33,50,80])for(const side of [0,1])for(const [dx,dy] of [[0,0],[.17,0],[-.17,0],[0,.17],[0,-.17]]){
+   const bout=new SoloBout();
+   bout.start(mode);
+   bout.walk({x:12.5,y:10});
+   let answered=0,seen=0,impacts=0;
+   for(let t=0;t<15000&&!bout.done;t+=dt){
+    bout.tick(dt,idle);
+    const {field,serverAt}=bout.view(),{foe}=field;
+    if(foe.warning&&foe.until!==answered){
+     if(!seen)seen=serverAt;
+     if(serverAt-seen>=400){
+      const steps=counterSteps(foe.warning);
+      const p=steps[side]??steps[0];
+      assert.ok(p);
+      bout.walk({x:p.x+dx,y:p.y+dy});
+      answered=foe.until;seen=0;
+     }
+    }
+    if(foe.phase==='opening'&&field.readyAt!<=serverAt&&briarStrikeInReach(field.player,foe.position)){
+     bout.act('strike');impacts++;
+    }
+   }
+   const where=JSON.stringify({mode,dt,side,dx,dy});
+   assert.equal(bout.state.wins,1,where);
+   assert.equal(bout.state.health,6,where);
+   assert.equal(impacts,2,where);
+   assert.match(bout.view().field.message,/Bailiff|Appeal|Mossward/);
+   assert.match(bout.report!.summary,/Untouched/);
+   bout.start('bear');
+   assert.equal(bout.state.rematch,undefined);
+   assert.equal(bout.state.foe.variant,undefined);
+   assert.equal(bout.state.snack,true);
+  }
+ });
+}
+test('manual steering cancels a tap and stopping clears the previous route',()=>{
+ const bout=new SoloBout();
+ bout.walk({x:12.5,y:10});
+ bout.tick(50,{x:1,y:0});
+ const player=bout.state.player;
+ assert.ok(player.x>12.5);
+ bout.tick(100,idle);
+ assert.deepEqual(bout.state.player,player);
+ bout.walk({x:13,y:9});bout.stop();bout.tick(50,idle);
+ assert.deepEqual(bout.state.player,player);
+});

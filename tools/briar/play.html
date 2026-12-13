@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>Idle Hands 2 | Briar Hollow</title>
+<style>
+/*HUD*/
+*{box-sizing:border-box}
+:root{color:#ffefd0;background:#192f2b;font:16px system-ui,sans-serif}
+body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overscroll-behavior:none}
+header,footer{padding:9px max(12px,env(safe-area-inset-left));background:#203e37}
+header,nav,#briar-controls{display:flex;align-items:center;gap:8px;justify-content:space-between}
+h1{margin:0;font:600 clamp(18px,3vw,27px) Georgia,serif}
+small{display:block;font:bold 10px system-ui;letter-spacing:.18em;color:#ebc67d;text-transform:uppercase}
+button{font:600 15px system-ui;min-height:44px;padding:5px 14px;color:#193930;background:#ffe2a6;border:1px solid #b38c53;border-radius:8px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:3px solid #4be1d2;outline-offset:-3px}
+button[aria-pressed=true]{background:#a6ebd1}
+#field{min-height:0;overflow:hidden;touch-action:none;background:#85966f;position:relative}
+canvas{touch-action:none;display:block}
+footer{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(310px,36%);gap:12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+p{margin:0;line-height:1.35}
+#feedback{font:18px/1.3 Georgia,serif;min-height:2.6em}
+#briar-controls button{font-size:16px;min-width:74px}
+.briar-readout{font-size:15px;gap:5px}
+.briar-health-meter{background:linear-gradient(90deg,#9ee3ac var(--health,0%),#172724 var(--health,0%))}
+.visually-hidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+dialog{width:min(410px,94%);background:#fbefd2;color:#233831;border:2px solid #936837;border-radius:16px;padding:22px;box-shadow:0 16px 40px #13282066}
+dialog::backdrop{background:#0a231eb3}
+dialog h2{font:700 25px Georgia,serif;margin:0 0 10px}
+dialog p{margin:10px 0}
+dialog button{width:100%;margin-top:6px}
+#resume{background:#215543;color:white}
+#score{font-size:14px;border-block:1px solid #987f50;padding:10px 0;white-space:pre-line}
+#score:empty,[hidden]{display:none!important}
+@media(max-width:740px){footer{grid-template-columns:1fr;gap:4px}#feedback{font-size:15px;min-height:3.9em}#briar-controls{display:grid;grid-template-columns:1fr 1.1fr}#briar-controls button{min-width:0}.briar-readout{font-size:13px}header{padding:5px 8px}nav{gap:4px}button{font-size:13px;padding:4px 10px}}
+@media(max-height:480px) and (orientation:landscape){body{grid-template-columns:1fr 182px;grid-template-rows:auto 1fr}#field{grid-area:1/1/3/2}header{flex-wrap:wrap;justify-content:center}footer{grid-template-columns:1fr;align-content:center;padding:6px;gap:4px}#feedback{font-size:14px;min-height:6.5em}#briar-controls{display:grid;grid-template-columns:1fr;gap:6px}#briar-controls button{min-width:0}.briar-readout{font-size:13px}small{display:none}button{padding:4px 9px}}
+</style></head><body>
+<header><h1><small>Idle Hands 2</small>Briar Hollow</h1><nav><button id="sound" aria-pressed="false">Sound</button><button id="menu">Practice</button></nav></header>
+<main id="field" aria-label="Practice clearing"></main>
+<footer><p id="feedback" role="status">Opening the clearing…</p><div id="briar-controls"></div><button id="next" hidden>Next bout</button></footer>
+<dialog aria-labelledby="heading">
+<h2 id="heading">Briar Hollow</h2>
+<p id="result"></p>
+<p id="score"></p>
+<p>Walk with WASD, arrow keys or a tap. Cross the posts, dodge onto a pair of footprints, then press Space or tap Hit. Press R to eat once.</p>
+<button id="resume">Resume</button>
+<button id="bear">Bailiff · Rush</button>
+<button id="appeal">Appeal · Sweep and rush</button>
+<button id="moss">Mossward · Wide sweep</button>
+<p>Solo practice. The clerk forgets everything when you close the page. Your town save stays separate.</p>
+</dialog>
+<script>/*PLAY*/</script></body></html>

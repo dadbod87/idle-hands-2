@@ -1,6 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "include": [
+    "tools/briar/play.ts",
+    "tests/briar-solo.test.ts",
     "tests/personal-tools.spec.ts",
     "tests/bag.test.ts",
     "tests/bag.spec.ts",

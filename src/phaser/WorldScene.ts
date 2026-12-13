@@ -2597,7 +2597,7 @@ export class WorldScene extends Phaser.Scene {
     }else if(this.riverMill){this.riverMill.destroy();this.riverMill=undefined;}
     if(this.wick&&this.room==='square'){
       this.wickLight??=new WickLight(this);
-      this.wickLight.paint(this.wick,x,y,time,reduced);
+      this.wickLight.paint(this.wick,x,y,time,reduced,this.skyNow());
     }else if(this.wickLight){this.wickLight.destroy();this.wickLight=undefined;}
     if(this.residentId.startsWith('crew-')){
       this.playerRing??=this.add.ellipse(0,0,37,15,0x19382f,.44).setStrokeStyle(2,0xffdf81);

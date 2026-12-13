@@ -1,7 +1,7 @@
 import {advanceCrossing,launchDive,shadeLantern,DIRECTIONS,type Crossing,type Direction} from './drowned-path.ts';
 import {COMMONS_STOPS} from './town-expansion.ts';
 
-export type WickGarden={revision:number;readyAt:number|null;flowers:number;lantern:boolean;memories:number;crossing?:Crossing;tideSeed?:boolean;tideGrowing?:boolean;tideHarvests?:number;dives?:number;diving?:boolean;glass?:number;best?:Record<number,number>};
+export type WickGarden={revision:number;plantedAt?:number;readyAt:number|null;flowers:number;lantern:boolean;memories:number;crossing?:Crossing;tideSeed?:boolean;tideGrowing?:boolean;tideHarvests?:number;dives?:number;diving?:boolean;glass?:number;best?:Record<number,number>};
 export const emptyWickGarden=():WickGarden=>({revision:0,readyAt:null,flowers:0,lantern:false,memories:0});
 export const WICK_GROWTH=45*60_000;
 export type WickAction=Direction|'dive'|'glass0'|'glass1'|'glass2'|'glass3'|'plant-lily'|'sow'|'cut'|'make'|'kindle';
@@ -35,15 +35,24 @@ export function tendWick(g:WickGarden,now:number,p:WickPlace,action:WickAction,r
  if(Object.hasOwn(DIRECTIONS,action))return advanceCrossing(g,p,action as Direction);
  if(action==='plant-lily'){
   if(!g.tideSeed||wickTarget(g,now).action!=='sow'||!closeToWick(g,now,p))return null;
-  return {...g,revision:revision+1,readyAt:now+growth*2,tideGrowing:true};
+  return {...g,revision:revision+1,plantedAt:now,readyAt:now+growth*2,tideGrowing:true};
  }
  if(action!==wickTarget(g,now).action||!closeToWick(g,now,p))return null;
  const updated={...g,revision:revision+1};
  switch(action){
-  case 'sow':return {...updated,readyAt:now+growth};
-  case 'cut':if(g.tideGrowing)return {...updated,readyAt:null,flowers:2,tideGrowing:false,tideHarvests:(g.tideHarvests??0)+1};
+  case 'sow':return {...updated,plantedAt:now,readyAt:now+growth};
+  case 'cut':delete updated.plantedAt;
+   if(g.tideGrowing)return {...updated,readyAt:null,flowers:2,tideGrowing:false,tideHarvests:(g.tideHarvests??0)+1};
    return {...updated,readyAt:null,flowers:1};
   case 'make':return {...updated,flowers:0,lantern:true};
   case 'kindle':return {...updated,flowers:g.flowers-1,memories:g.memories+1};
  }
+}
+
+export function wickPhase(g:WickGarden,now:number){
+ if(g.readyAt===null)return 'empty';
+ if(now>=g.readyAt)return 'bloom';
+ const start=g.plantedAt??g.readyAt-WICK_GROWTH*(g.tideGrowing?2:1);
+ const fraction=(now-start)/(g.readyAt-start);
+ return fraction<.25?'sprout':fraction<.75?'leaf':'bud';
 }

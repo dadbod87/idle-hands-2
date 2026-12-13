@@ -1,6 +1,6 @@
 import {showMill} from './river-mill.ts';
 import {drownedPath} from './drowned-path.ts';
-import {wickTarget,closeToWick,WICK_ROUTES,type WickGarden} from '../game/wick-garden.ts';
+import {wickPhase,wickTarget,closeToWick,WICK_ROUTES,type WickGarden} from '../game/wick-garden.ts';
 import {questStep,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_STOPS,COMMONS_TREES} from '../game/town-expansion.ts';
@@ -144,7 +144,23 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
    if(g.memories>=3)drownedPath(page,g,location,()=>go('square','commons-pond'),send,()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);},lesson?.cue);
    if(target.action==='kindle')note(target.text+' · Follow your lantern to '+target.name+'.');
    if(target.action==='wait'){
-    note((g.tideGrowing?'Tide lily · ':'')+'Ready in '+Math.ceil((g.readyAt!-now)/60000)+' min. It keeps growing while you are away and never wilts.');
+    const clock=note(''),started=performance.now();
+    const update=()=>{
+     if(!clock.isConnected)return;
+     const current=now+performance.now()-started;
+     const remaining=g.readyAt!-current;
+     const phase=wickPhase(g,current);
+     const name=g.tideGrowing?'Tide lily':'Grave bloom';
+     if(remaining<=0){
+      clock.setAttribute('role','status');
+      clock.textContent=name+' is ready. Check growth to gather it at Willow meadow.';
+      return;
+     }
+     const stage=phase==='sprout'?'Sprouting':phase==='leaf'?'Leafing out':'In bud';
+     clock.textContent=name+' · '+stage+' · Ready in '+Math.ceil(remaining/60000)+' min. It keeps growing while you are away and never wilts.';
+     window.setTimeout(update,Math.min(10000,remaining));
+    };
+    update();
     action('Check growth',()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);});
    }else if(closeToWick(g,now,location)){
     if(target.action==='sow')note('A bloom takes '+(mill?.open?35:45)+' minutes. Each plant leaves a seed for the next one.');

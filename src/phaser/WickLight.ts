@@ -1,6 +1,6 @@
 import {TIDES} from '../game/drowned-path.ts';
 import type Phaser from 'phaser';
-import type {WickGarden} from '../game/wick-garden.ts';
+import {wickPhase,type WickGarden} from '../game/wick-garden.ts';
 import {TILE} from '../game/world.ts';
 
 export class WickLight{
@@ -8,6 +8,7 @@ export class WickLight{
  private lamp:Phaser.GameObjects.Graphics;
  private light:Phaser.GameObjects.Graphics;
  private phase='';
+ private tint=-1;
  constructor(scene:Phaser.Scene){
   this.stone=scene.add.graphics().setPosition(23.2*TILE,62.5*TILE).setDepth(62.5*TILE);
   this.lamp=scene.add.graphics();
@@ -30,17 +31,25 @@ export class WickLight{
   s.lineStyle(2,0x566258).strokeCircle(-2,-24,5).lineBetween(-8,-15,4,-15).lineBetween(-6,-11,2,-11);
   for(const x of [-20,-14,11,17,22])s.lineStyle(3,0x456441).lineBetween(x,4,x-4,-6).lineBetween(x,4,x+4,-3);
  }
- paint(g:WickGarden,x:number,y:number,time:number,reduced:boolean){
-  const phase=g.readyAt===null?'empty':Date.now()>=g.readyAt?'bloom':'sprout';
+ paint(g:WickGarden,x:number,y:number,time:number,reduced:boolean,now:number){
+  const phase=wickPhase(g,now);
   const key=phase+(g.tideGrowing?'lily':'');
   if(this.phase!==key){
    this.phase=key;const l=this.light.clear();
-   if(phase!=='empty')for(const [a,b] of [[-19,-11],[-12,-17],[16,-12]]){
+   if(phase!=='empty')for(const [a,height] of [[-23,-13],[-13,-21],[19,-15]]){
+    const b=phase==='sprout'?-4:phase==='leaf'?Math.round(height*.65):height;
+    const petal=g.tideGrowing?0xffc4e4:0xc1fff3;
     l.lineStyle(2,0x29644d).lineBetween(a,3,a,b);
-    l.fillStyle(0x64a989).fillEllipse(a+3,b+5,7,4);
+    l.fillStyle(0x64a989).fillEllipse(a+3,b+2,7,4);
+    if(phase!=='sprout')l.fillStyle(0x347d64).fillEllipse(a-3,b+5,8,4);
+    if(phase==='bud')l.fillStyle(0x28634e).fillEllipse(a,b,7,10).fillStyle(petal).fillEllipse(a,b-1,4,7);
     if(phase==='bloom'){
      l.fillStyle(0x8fffea,.25).fillCircle(a,b,11);
-     l.fillStyle(g.tideGrowing?0xffc4e4:0xc1fff3).fillEllipse(a,b,5,12).fillEllipse(a,b,12,5);
+     l.fillStyle(petal);
+     if(g.tideGrowing){
+      for(const i of [-1,0,1])l.fillEllipse(a+i*4,b+Math.abs(i)*2,5,12);
+      l.fillStyle(0xae5077).fillEllipse(a,b+4,10,4);
+     }else l.fillEllipse(a,b,5,12).fillEllipse(a,b,12,5);
      l.fillStyle(0xffca70).fillCircle(a,b,2);
     }
    }
@@ -48,8 +57,10 @@ export class WickLight{
   this.lamp.setVisible(g.lantern);
   if(!g.lantern)return;
   const tint=g.tideSeed?TIDES[g.glass??0].tint:[0x88ffdd,0xffcf73,0xafaaff,0xff91ae][Math.min(3,g.memories)];
-  const f=this.lamp.clear().setPosition(x+20,y-31+(reduced?0:Math.sin(time/450)*3)).setDepth(y+1);
-  f.fillStyle(tint,.16).fillCircle(0,0,16).fillStyle(tint,.24).fillCircle(0,0,10);
+  const f=this.lamp.setPosition(x+20,y-31+(reduced?0:Math.sin(time/450)*3)).setDepth(y+1);
+  if(this.tint===tint)return;
+  this.tint=tint;
+  f.clear().fillStyle(tint,.16).fillCircle(0,0,16).fillStyle(tint,.24).fillCircle(0,0,10);
   f.lineStyle(2,0x413d32).strokeCircle(0,-8,3);
   f.fillStyle(0x413d32).fillRoundedRect(-5,-6,10,14,2).fillRect(-6,-6,12,2);
   f.fillStyle(tint).fillRect(-3,-4,6,9).fillStyle(0xfffee0).fillEllipse(0,1,3,6);

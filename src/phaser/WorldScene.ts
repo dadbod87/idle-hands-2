@@ -1,3 +1,4 @@
+import {neighborMarkers,residentLabels} from '../art/resident-labels.ts';
 import {HitLabel} from './HitLabel.ts';
 import {contactText} from '../game/field-contact.ts';
 import {hopperLabels} from '../art/combat-readout.ts';
@@ -438,6 +439,8 @@ export class WorldScene extends Phaser.Scene {
   private riverMill?:RiverMill;
   wick?:WickGarden;
   private wickLight?:WickLight;
+  private neighborInk?:Phaser.GameObjects.Graphics;
+  private ownName?:Phaser.GameObjects.Text;
   private playerRing?:Phaser.GameObjects.Ellipse;
   private localWaveLabel?:Phaser.GameObjects.Text;
   private clearPeerStep=(from:{x:number;y:number},to:{x:number;y:number})=>clearSegment(this.session.room,from,to,this.session.room==='neighborhood'?this.session.geometry:undefined);
@@ -1748,7 +1751,7 @@ export class WorldScene extends Phaser.Scene {
     this.furnitureOccluders=[];
     this.decorationsDirty=true;
     this.pack=undefined;this.footfalls=undefined;
-    this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.playerRing=undefined;this.wickLight=undefined;this.riverMill=undefined;this.speechLabels.clear();
+    this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.neighborInk=undefined;this.ownName=undefined;this.playerRing=undefined;this.wickLight=undefined;this.riverMill=undefined;this.speechLabels.clear();
     this.bridgeView=undefined;
     this.occluders = [];this.commonsLife=undefined;this.commonsSigns=[];
     this.frame = 0; this.facing = 'south'; this.travelled = 0;
@@ -2564,14 +2567,13 @@ export class WorldScene extends Phaser.Scene {
       if(label.visible!==show)label.setVisible(show);
     }
     for(const [index,person] of this.townfolk.entries()){
-      const {image,label,id}=person;
+      const {image}=person;
       const p=ambientPose(this.ambientMs,this.ambientEnabled&&visible(image.x,image.y),index*1.7);
       // The standing scale already includes the SVG raster density.
       // A gesture only changes height, including after returning indoors.
       const height=(ART.actorScale+p.gesture*.004)/this.travelerDensity;
       if(image.scaleY!==height)image.scaleY=height;
-      const distance=Math.hypot(image.x-this.actor.x,image.y-this.actor.y);
-      label.setVisible(distance<(id==='clerk'?255:100));
+      // Nearby names are positioned together after peer motion is sampled.
     }
   }
   private placeHandProp(image:Phaser.GameObjects.Image|undefined,x:number,y:number,depth:number,flipped:boolean){
@@ -2769,6 +2771,7 @@ export class WorldScene extends Phaser.Scene {
     }else if(this.localWaveLabel?.visible)this.localWaveLabel.setVisible(false);
     if(!waveRoom(this.room))this.localWaveUntil=0;
     this.visiblePeerWalking=false;
+    const names=[];
     for(const peer of peers){
       let view=this.residentViews.get(peer.id);
       if(!view){
@@ -2785,13 +2788,13 @@ export class WorldScene extends Phaser.Scene {
       if(String(view.image.frame.name)!==String(frame))view.image.setFrame(frame);
       if(view.image.x!==px||view.image.y!==py){
         view.image.setPosition(px,py);
-        view.label.setPosition(px,py-63);
       }
       if(view.image.depth!==py)view.image.setDepth(py);
-      if(view.label.depth!==py+1)view.label.setDepth(py+1);
+
       const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow);
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df');
+      names.push({label:view.label,id:peer.id,x:px,y:py,width:view.label.width,height:view.label.height,wave:waving});
       view.pack??=new TravelPack(this);
       view.pack.update(px,py,peer.id,view.motion.facing,frame%7,!validCapeColor(peer.rainCape),this.mill?.pins?.[peer.id]);
       view.shirt=this.paintMarketShirt(validMarketShirtDye(peer.marketShirt)?peer.marketShirt:undefined,view.shirt,px,py,view.motion.facing,peer.id,frame%7);
@@ -2815,6 +2818,44 @@ export class WorldScene extends Phaser.Scene {
       view.headwear=this.paintHeadwear(isHeadwear(peer.headwear)?peer.headwear:null,view.headwear,px,py,frame);
     }
     this.drawNearbySpeech(x,y);
+    const markerBounds=[];
+    if(this.neighborInk?.visible)this.neighborInk.clear().setVisible(false);
+    if(this.room==='square'&&this.residentId.startsWith('crew-')&&names.length&&!this.session.locked){
+      for(const {x:cx,y:cy,dx,dy,count} of neighborMarkers(cameraView,names)){
+        markerBounds.push({left:cx-15,right:cx+15,top:cy-15,bottom:cy+15});
+        const ink=this.neighborInk??=this.add.graphics().setDepth(89000);
+        ink.setVisible(true).fillStyle(0x163a3b,.9).fillCircle(cx,cy,10);
+        ink.lineStyle(1.5,0xb8f0d5).strokeCircle(cx,cy,10);
+        ink.fillStyle(0xb8f0d5).fillTriangle(cx+15*dx,cy+15*dy,
+          cx+8*dx-4*dy,cy+8*dy+4*dx,cx+8*dx+4*dy,cy+8*dy-4*dx);
+        for(const offset of count>1?[-4,4]:[0]){
+          ink.fillStyle(0xffefbd).fillCircle(cx+offset,cy-3,2.6).fillEllipse(cx+offset,cy+3,7,5);
+        }
+      }
+    }
+    const crowd=this.residentId.startsWith('crew-')&&this.room==='square'&&!this.localWaveLabel?.visible&&
+      names.some(peer=>Math.hypot(peer.x-x,peer.y-y)<155);
+    if(crowd){
+      const label=this.ownName??=this.add.text(0,0,'You',{fontFamily:'Georgia',fontStyle:'bold',fontSize:12,
+        color:'#342610',backgroundColor:'#ffdf81',padding:{x:5,y:3}}).setOrigin(.5,1);
+      names.push({id:'self',label,x,y,width:label.width,height:label.height,wave:false,priority:2});
+    }else if(this.ownName?.visible)this.ownName.setVisible(false);
+    for(const {id,image,label} of this.townfolk){
+      const hidden=Math.hypot(image.x-x,image.y-y)>=(id==='clerk'?255:100);
+      if(hidden&&label.visible)label.setVisible(false);
+      names.push({id:'town:'+id,label,x:image.x,y:image.y,width:label.width,height:label.height,wave:false,hidden,priority:-1});
+    }
+    if(names.length){
+      const bubbles=Array.from(this.speechLabels.values(),s=>s.label.getBounds());
+      if(this.localWaveLabel?.visible)bubbles.push(this.localWaveLabel.getBounds());
+      const positions=residentLabels(cameraView,{x,y},names,[...bubbles,...markerBounds]);
+      for(const {id,label} of names){
+        const position=positions.get(id);
+        if(label.visible!==!!position)label.setVisible(!!position);
+        if(label.depth!==90000)label.setDepth(90000);
+        if(position&&(label.x!==position.x||label.y!==position.y))label.setPosition(position.x,position.y);
+      }
+    }
     this.onFrame?.();
     if(this.room==='pumpworks')this.paintPumpworks();
     if(this.depthsArt){

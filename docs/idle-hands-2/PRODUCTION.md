@@ -46,7 +46,8 @@ Related IH2 tasks 070, 211, 216, 225, 247.
 
 - [x] Present the ferry story, choose one of four looks, name the resident and walk to a first clue. See [company evidence](../evidence/company/README.md).
 - [x] Spawn ten characters in ten clear spots and mark the local player with a gold ring. See [town square](../evidence/company/arrivals.png).
-- [ ] Let ten arrivals identify themselves immediately. Keep names clear of faces and show friends approaching from offscreen.
+- [x] Add a gold local marker, [face-aware name placement](../../tests/resident-labels.test.ts) and indicators for nearby offscreen travelers. Verify with a browser and nine simulated neighbors.
+- [ ] Ask ten people to identify their characters on arrival. Check the longest names, busy depot signs, narrow phones and group waves.
 - [x] Guide a character through three depots, five-second first craft, collection and furnishing placement. Reload their workshop on a fresh browser. See [lesson](../evidence/company/README.md).
 - [ ] Teach walking, interaction, gathering, crafting, equipping, selling and contribution through one useful delivery. Check actual actions before advancing.
 - [ ] Let returning players skip explanations, replay instructions and resume any interrupted step without sacrificing the reward.

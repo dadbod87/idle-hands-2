@@ -217,3 +217,7 @@ Run `node --experimental-strip-types tools/briar/footwork-study.mjs 320 293 --fr
 | 1100 ms | 1 | 273 | 1,920 |
 
 At 900 ms the 24 contacts after Step were all rushes. At 1,100 ms that strategy lost 1,254 bouts at normal speed. Keep the slower practice option easy to find. In the first human session watch whether the shoulder cue reads soon enough for a late dodge. These inputs already know the safe marks and cannot measure discovery.
+
+### Browser verification
+
+The [clean candidate report](browser-day.json) from `bash tools/check-browser-disposable.sh all` and `node tools/summarize-browser-evidence.mjs` covers 402 unique cases on e912cf98. All 152, 119 and 131 passed without skips or flaky results. The [phone chat capture](chat-filter.png) shows the speaker filter after muting a matched player. The [illustrated field guide](FIELD-GUIDE.md) follows the separate bear drill, a solo sidestep and the workshop payoff. Offer the guide after an uncoached attempt so the first read of the encounter remains observable.

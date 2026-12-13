@@ -6,6 +6,8 @@ export function paperWindow(width:number,height:number){
 }
 
 export function verdict(summary:string){
+ if(summary.startsWith('Acorn audit'))return 'All figures verified by a squirrel in a waistcoat.';
+ if(summary.startsWith('Paw shuffle'))return 'He shuffled twice and still drew the short paw.';
  if(summary.includes('scratch'))return 'The scratches were present when we rented it.';
  if(summary.startsWith('Mossward'))return 'The hedge has requested a desk job.';
  if(summary.startsWith('Final'))return 'The court is out of appeals. And chairs.';
@@ -48,8 +50,15 @@ export function pullPrint(scene:HTMLCanvasElement,summary:string,health:number,c
  };
  oval(0,4,65,65,'#612c24');oval(0,0,65,65,'#bc5031');
  oval(0,0,55,55,gold);oval(0,0,51,51,'#933421');
+ if(summary.startsWith('Acorn audit')){
+  oval(0,7,20,26,gold);
+  block(-3,-34,7,14,cream);
+  oval(0,-13,26,11,cream);
+  oval(-9,9,3,8,cream);
+ }else{
  oval(0,15,24,17,cream);
  for(const i of [-3,-1,1,3])oval(i*9,Math.abs(i)*6-31,7,10,cream);
+ }
  pen.restore();
  line(summary,480,1102,'bold 48px Georgia, serif',ink,760);
  line(verdict(summary),480,1158,'italic 33px Georgia, serif',ink,818);
@@ -67,7 +76,7 @@ export class WoodlandPress{
   this.last=png;
   const image=document.getElementById('souvenir') as HTMLImageElement;
   image.src=png;
-  image.alt='Briar Hollow · '+summary+' · '+health+' HP left. '+verdict(summary);
+  image.alt='Briar Hollow · '+summary+' · '+(circuit?circuit+' · ':'')+health+' HP left. '+verdict(summary);
   const save=document.getElementById('keepPrint') as HTMLAnchorElement;
   save.href=png;
   document.getElementById('press')!.hidden=false;

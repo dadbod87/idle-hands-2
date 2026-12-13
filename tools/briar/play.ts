@@ -1,3 +1,4 @@
+import {acornChime} from './acorn-chime.ts';
 import {Rehearsal} from './rehearsal.ts';
 import {WoodlandPress} from './press.ts';
 import {reviewHit} from './review.ts';
@@ -99,12 +100,12 @@ for(const [button,id,tip] of [['rushSample','briar-rustle','Rush · Step sideway
   if(audible&&effectsVolume)cue(id);
  };
 }
-const clips=new Map<FieldCue,AudioBuffer>();
-function cue(id:FieldCue){
+const clips=new Map<FieldCue|number,AudioBuffer>();
+function cue(id:FieldCue|number){
  if(!audible||!sound||!effects||!effectsVolume)return;
  let buffer=clips.get(id);
  if(!buffer){
-  const samples=renderFieldCue(id,sound.sampleRate);
+  const samples=typeof id==='number'?acornChime(id,sound.sampleRate):renderFieldCue(id,sound.sampleRate);
   buffer=sound.createBuffer(1,samples.length,sound.sampleRate);
   buffer.getChannelData(0).set(samples);
   clips.set(id,buffer);
@@ -235,7 +236,7 @@ function pause(){
  album.open=false;
  if(!drillNote&&report&&bout.state.foe.phase==='cleared'){
   const canvas=field.querySelector('canvas');
-  if(canvas)press.keep(canvas,report.summary,bout.state.health,bout.challenge?bout.replayName:'');
+  if(canvas)press.keep(canvas,report.summary,bout.state.health,bout.auditing?bout.acorns+'/4 ACORNS':bout.challenge?bout.replayName:'');
  }
  get('score').textContent=report&&bout.done?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();
@@ -287,7 +288,24 @@ class Clearing extends Phaser.Scene{
  private wake!:StepTrail;
  private player!:Phaser.GameObjects.Image;
  private nut!:Phaser.GameObjects.Graphics;
- private paintAcorn(){
+ private sparks!:Phaser.GameObjects.Graphics;
+ private collectedAt=-Infinity;
+ private paintAcorn(previous:number){
+  const sparks=this.sparks.clear();
+  if(previous<bout.acorns){
+   this.collectedAt=bout.state.at;
+   sparks.setPosition(this.nut.x,this.nut.y);
+   cue(bout.acorns);
+  }
+  const progress=(bout.state.at-this.collectedAt)/300;
+  if(bout.auditing&&progress>=0&&progress<1&&!reduced.matches){
+   for(let i=0;i<7;i++){
+    const a=i*Math.PI*2/7,r=16+24*progress;
+    const x=r*Math.cos(a),y=r*Math.sin(a)-10*progress;
+    sparks.lineStyle(2,0xffed97,1-progress).lineBetween(x-3,y,x+3,y).lineBetween(x,y-4,x,y+4);
+   }
+  }
+
   const mark=bout.acorn;
   this.nut.setVisible(!!mark);
   if(mark)this.nut.setPosition((mark.x+.5)*TILE,(mark.y+.5)*TILE);
@@ -321,6 +339,7 @@ class Clearing extends Phaser.Scene{
   woodland(this);
   this.wake=new StepTrail(this);
   // Leave the footprint visible. The cap points to the centre of the ring.
+  this.sparks=this.add.graphics().setDepth(500);
   this.nut=this.add.graphics().setDepth(2).setVisible(false);
   this.nut.lineStyle(5,0x301a09).strokeCircle(0,0,16).lineStyle(2,0xffda57).strokeCircle(0,0,16);
   this.nut.fillStyle(0x301a09).fillEllipse(0,-20,18,22).fillRoundedRect(-11,-29,22,10,4);
@@ -394,6 +413,7 @@ class Clearing extends Phaser.Scene{
   mix();
   if(!canAct())return;
   const before=bout.state.player;
+  const previous=bout.acorns;
   const queued=bout.stepQueued;
   bout.tick(delta,direction());
   if(drill?.outcome){
@@ -408,7 +428,7 @@ class Clearing extends Phaser.Scene{
   const dx=player.x-before.x,dy=player.y-before.y;
   const distance=Math.hypot(dx,dy)*TILE;
   this.walked+=distance;
-  this.paintDestination();this.paintAcorn();
+  this.paintDestination();this.paintAcorn(previous);
   this.wake.paint(bout.stepping,{x:(before.x+.5)*TILE,y:(before.y+.5)*TILE},
    {x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},reduced.matches);
   this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);

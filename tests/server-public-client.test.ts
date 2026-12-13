@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-import {createServer,type ServerResponse} from 'node:http';
+import {createServer,type Server,type ServerResponse} from 'node:http';
 import {setTimeout as delay} from 'node:timers/promises';
 import {installPublicModels} from '../tools/public-client.ts';
 import {createWorkshop} from '../src/game/live-workshop.ts';
@@ -12,6 +12,18 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 const until=async(fn:()=>boolean)=>{const end=performance.now()+3000;while(!fn()){assert.ok(performance.now()<end);await delay(10);}};
+
+// macOS can assign the local database ports even when requesting an ephemeral listener.
+// Release those immediately so a rejected fixture cannot hold the test process open.
+async function listenForModels(server:Server){
+ for(let attempt=0;attempt<8;attempt++){
+  await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const {port}=server.address() as {port:number};
+  if(![4175,4176,4186,4188,55432,55434].includes(port))return 'http://127.0.0.1:'+port;
+  await new Promise<void>(resolve=>server.close(()=>resolve()));
+ }
+ throw new Error('Could not allocate an ephemeral model test port');
+}
 
 test('public model transport keeps actual clients in separate real HTTP cookie jars across SSE, hidden return and relogin',async()=>{
  const streams=new Map<string,ServerResponse>(),cookies:string[]=[],errors:string[]=[],reads=new Map<string,number>();
@@ -26,7 +38,7 @@ test('public model transport keeps actual clients in separate real HTTP cookie j
    assert.equal(req.headers['x-ih2-schema'],TOWN_SCHEMA);reads.set(id,(reads.get(id)??0)+1);res.setHeader('Content-Type','application/json');res.end(JSON.stringify(snapshot(id)));
   }catch(e){errors.push((e as Error).message);res.statusCode=500;res.end('{}');}
  });
- await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+(server.address()as{port:number}).port;
+ const base=await listenForModels(server);
  const oldFetch=globalThis.fetch,environment=installPublicModels(base),a=environment.actor(),b=environment.actor();
  try{
   await Promise.all([a.run(()=>a.client.login('aster')),b.run(()=>b.client.login('bea'))]);await until(()=>streams.size===2&&a.counts.active===0&&b.counts.active===0);
@@ -44,7 +56,7 @@ test('public model transport keeps actual clients in separate real HTTP cookie j
 test('public model transport retains unexpected SSE EOF and restores globals after closing',async()=>{
  const oldFetch=globalThis.fetch;
  const server=createServer((req,res)=>{res.setHeader('Content-Type','text/event-stream');res.end('event: invalidate\ndata: {}\n\n');});
- await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const e=installPublicModels('http://127.0.0.1:'+(server.address()as{port:number}).port),a=e.actor();
+ const e=installPublicModels(await listenForModels(server)),a=e.actor();
  try{a.run(()=>a.client.connect());await until(()=>a.counts.errors.includes('UNEXPECTED_SSE_EOF'));assert.equal(a.counts.streams,0);}
  finally{await e.dispose();server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));assert.equal(globalThis.fetch,oldFetch);}
 });

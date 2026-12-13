@@ -1,3 +1,4 @@
+import {isLooks,type Look} from '../src/game/saved-looks.ts';
 import {visibleDress,earnedDyes,canWearDyes} from '../src/game/dye-tub.ts';
 import {dressSet,isDress,type Dress} from '../src/game/traveler-style.ts';
 import {lanternLook,type LanternLook} from '../src/game/lantern-look.ts';
@@ -48,9 +49,10 @@ export async function createCompany(pool:Pool,invite:string){
  const members=new Map<string,Member>();
  for(const row of (await pool.query<Member>('select id,name,marks from ih2_company.members')).rows)members.set(row.id,row);
  await pool.query('create table if not exists ih2_company.wardrobe (id text primary key references ih2_company.members(id), revision integer not null, outfit jsonb not null)');
- const clothes=new Map<string,{revision:number;outfit:Dress}>();
- for(const row of (await pool.query('select id,revision,outfit from ih2_company.wardrobe')).rows){
-  if(isDress(row.outfit))clothes.set(row.id,{revision:row.revision,outfit:row.outfit});
+ await pool.query("alter table ih2_company.wardrobe add column if not exists looks jsonb not null default '[]'::jsonb");
+ const clothes=new Map<string,{revision:number;outfit:Dress;looks?:Look[]}>();
+ for(const row of (await pool.query('select id,revision,outfit,looks from ih2_company.wardrobe')).rows){
+  if(isDress(row.outfit))clothes.set(row.id,{revision:row.revision,outfit:row.outfit,...(isLooks(row.looks)&&row.looks.length?{looks:row.looks}:{})});
  }
  const lights=new Map<string,LanternLook>();
  for(const row of (await pool.query('select id,state from ih2_company.gardens')).rows){
@@ -72,14 +74,19 @@ export async function createCompany(pool:Pool,invite:string){
    return earnedDyes(watersComplete(members.get(id)?.marks??[]),storm.stormView(id,now).record.wins,garden.post?.completed??0,garden.songs??0);
   },
   async changeOutfit(id:string,input:unknown,now:number){
-   const {revision,outfit}=z.object({revision:z.number().int().nonnegative().max(2147483646),outfit:z.custom<Dress>(isDress)}).strict().parse(input);
+   const {revision,outfit,looks=clothes.get(id)?.looks??[]}=z.object({revision:z.number().int().nonnegative().max(2147483646),outfit:z.custom<Dress>(isDress),looks:z.custom<Look[]>(isLooks).optional()}).strict().parse(input);
    if(!members.has(id))return null;
-   if(outfit.dyes&&!canWearDyes(outfit,await this.pigments(id,now)))return 'locked';
+   const dresses=[outfit,...looks.map(look=>look.dress)];
+   if(dresses.some(d=>d.dyes)){
+    const earned=await this.pigments(id,now);
+    if(!dresses.every(d=>canWearDyes(d,earned)))return 'locked';
+   }
+   const book=JSON.stringify(looks);
    const saved=revision===0?
-    await pool.query('insert into ih2_company.wardrobe(id,revision,outfit) values($1,1,$2) on conflict do nothing',[id,outfit]):
-    await pool.query('update ih2_company.wardrobe set revision=revision+1,outfit=$2 where id=$1 and revision=$3',[id,outfit,revision]);
+    await pool.query('insert into ih2_company.wardrobe(id,revision,outfit,looks) values($1,1,$2,$3) on conflict do nothing',[id,outfit,book]):
+    await pool.query('update ih2_company.wardrobe set revision=revision+1,outfit=$2,looks=$4 where id=$1 and revision=$3',[id,outfit,revision,book]);
    if(saved.rowCount!==1)return null;
-   const state={revision:revision+1,outfit};
+   const state={revision:revision+1,outfit,...(looks.length?{looks}:{})};
    clothes.set(id,state);
    return state;
   },

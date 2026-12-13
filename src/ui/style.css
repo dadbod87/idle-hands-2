@@ -317,3 +317,8 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
 .dye-swatches button[hidden]{display:none}
 .dye-swatches.rare-dyes{grid-template-columns:repeat(4,minmax(0,1fr))}
 .dye-swatches.rare-dyes button:last-child{grid-column:1/-1}
+.saved-looks input{box-sizing:border-box;width:100%;min-height:44px;padding:6px;font:inherit;background:#fff9e9;color:#253b35;border:1px solid #b69a67;border-radius:6px}
+.saved-looks .look-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
+.saved-looks button{overflow-wrap:anywhere}
+.saved-looks>button{width:100%;margin:6px 0}
+.traveler-style .saved-looks[hidden],.saved-looks [hidden]{display:none}

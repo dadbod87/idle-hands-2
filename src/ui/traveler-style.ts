@@ -1,6 +1,6 @@
 import {dyeTub} from './dye-tub.ts';
 import {isLooks,LOOK_LIMIT,recallLook,type Look} from '../game/saved-looks.ts';
-import {sameDress,visibleDress} from '../game/dye-tub.ts';
+import {sameDress,visibleDress,DYES,dyeOf} from '../game/dye-tub.ts';
 import {paintStyle} from '../art/traveler-style.ts';
 import {residentArt,residentFrame} from '../art/variety.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
@@ -72,7 +72,12 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void,
    name.hidden=add.hidden=looks.length>=LOOK_LIMIT;
    name.disabled=add.disabled=pending;
   }
-  root.replaceChildren(preview,row,controls,tub.root,book,status);
+  let comparing=false;
+  const compare=button(root,'',()=>{comparing=!comparing;updatePreview();});
+  compare.className='compare-look';
+  const chip=document.createElement('span');
+  compare.append(preview,chip);
+  root.replaceChildren(compare,row,controls,tub.root,book,status);
   book.ontoggle=tub.root.ontoggle=()=>{
    book.hidden=tub.root.open;tub.root.hidden=book.open;
    row.hidden=controls.hidden=tub.root.open||book.open;
@@ -96,14 +101,15 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void,
   });
   save.className='primary';root.append(help);
   function paint(){
+   const shown:Dress=comparing?saved.outfit:draft;
    g.clearRect(0,0,480,208);
    if(!base.naturalWidth)return;
    for(const [i,direction] of (['south','east','north'] as const).entries()){
     g.save();g.scale(2,2);g.translate(40+80*i,24);
     const draw=()=>g.drawImage(base,64*residentFrame(direction,0),0,64,80,-32,0,64,80);
-    if(direction==='north')paintStyle(g,rig,direction,draft,'hand');
+    if(direction==='north')paintStyle(g,rig,direction,shown,'hand');
     draw();
-    for(const slot of SLOTS)if(slot!=='hand'||direction!=='north')paintStyle(g,rig,direction,draft,slot);
+    for(const slot of SLOTS)if(slot!=='hand'||direction!=='north')paintStyle(g,rig,direction,shown,slot);
     g.restore();
    }
   }
@@ -114,12 +120,27 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void,
     button.disabled=pending;
     button.setAttribute('aria-pressed',String(SLOTS.every(k=>draft[k]===STYLES[i])));
    });
-   const description=SLOTS.map(k=>sets[draft[k]][k]).join(', ');
-   preview.setAttribute('aria-label','Front, side and back · '+description);
+   comparing=false;
+   updatePreview();
+  }
+  function updatePreview(){
+   const shown:Dress=comparing?saved.outfit:draft;
+   const description=SLOTS.map(k=>{
+    const color=k==='hand'?undefined:dyeOf(shown,k);
+    return sets[shown[k]][k]+(color?' in '+DYES[color][0]:'');
+   }).join(', ');
+   const label='Front, side and back · '+description;
+   preview.setAttribute('aria-label',label);
+   compare.disabled=pending||sameDress(visibleDress(draft),visibleDress(saved.outfit));
+   chip.hidden=compare.disabled;
+   chip.textContent=comparing?'Show preview':'Compare';
+   compare.setAttribute('aria-label',(compare.disabled?'':chip.textContent+' · ')+label);
+   compare.setAttribute('aria-pressed',String(comparing));
+   add.disabled=pending||comparing;
    const changed=JSON.stringify(looks)!==JSON.stringify(saved.looks??[]);
    save.textContent=changed?(sameDress(draft,saved.outfit)?'Save looks':'Save looks and wear'):'Wear outfit';
-   save.disabled=pending||(!changed&&sameDress(draft,saved.outfit));
-   status.textContent=outfitName(draft)+(sameDress(draft,saved.outfit)?' · Wearing':' · Preview')+(changed?' · Unsaved looks':'');
+   save.disabled=pending||comparing||(!changed&&sameDress(draft,saved.outfit));
+   status.textContent=outfitName(shown)+(comparing||sameDress(draft,saved.outfit)?' · Wearing':' · Preview')+(changed?' · Unsaved looks':'');
    paint();
   }
   base.onload=paint;base.onerror=()=>{status.textContent='Preview unavailable. Reopen Wardrobe to retry.';};

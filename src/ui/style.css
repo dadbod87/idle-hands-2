@@ -328,3 +328,12 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
  .traveler-style:has(.dye-tub[open]) .dye-tub{padding:2px 7px 6px}
  .traveler-style:has(.dye-tub[open]) .dye-tub p{line-height:1.2}
 }
+.traveler-style button.compare-look,.traveler-style button.compare-look:disabled,.traveler-style button.compare-look[aria-pressed]{
+ display:block;position:relative;width:100%;border:0;padding:0;background:transparent;opacity:1;box-shadow:none;filter:none
+}
+.compare-look span{position:absolute;right:4px;top:2px;font-size:12px;line-height:1.3;padding:2px 6px;border-radius:5px;color:#fff4c6;background:#12272f}
+.traveler-style .compare-look canvas{box-sizing:border-box;padding-top:17px}
+.compare-look[aria-pressed=true] canvas{border-color:#ffde86}
+@media(max-width:419px){
+ .traveler-style:has(.dye-tub[open]) .compare-look canvas{max-height:16vh}
+}

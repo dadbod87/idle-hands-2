@@ -1,0 +1,62 @@
+import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST} from '../game/briar-hollow-room.ts';
+import type {Room} from '../game/world.ts';
+
+type Access={room:Room;shared:boolean;company:boolean;bridge:boolean;pumpworks:boolean;won:boolean};
+type Walk={room:Room;id:string;label:string;arrival:string};
+type Entry={title:string;tip:string;walk?:Walk};
+
+export function footworkEntries(access:Access):Entry[]{
+ const {room,shared,company,bridge,pumpworks,won}=access;
+ const fromTown=room==='square'||room==='workshop'||room==='trail';
+ const entries:Entry[]=[];
+ if(shared){
+  if(bridge||room===BRIAR_HOLLOW){
+   entries.push({
+    title:won?'Briar Hollow · The appeal':'Briar Hollow · The Bailiff',
+    tip:won?'Win a bout and use the practice post for a rematch. Circle the raised paw, then sidestep the rush. One counter per dodge. The judge is also the defendant.':
+     'Cross the posts when ready. When the bear lowers his shoulders, sidestep and wait for the rush to pass. Move close and hit. The safe side is exempt from jury duty.',
+    walk:fromTown?{room:BRIAR_HOLLOW,id:BRIAR_PRACTICE_POST.id,label:'Walk to the safe posts',
+     arrival:'You’re on the safe side. Cross the posts to spar with the Bailiff.'}:undefined
+   });
+  }else entries.push({title:'Briar Hollow · Across the bridge',
+   tip:'The bridge to Inkwood must open first. The Bailiff has agreed to wait. It was his plan for the winter anyway.',
+   walk:fromTown?{room:'square',id:'bridge',label:'Walk to the bridge',arrival:'Inspect the bridge to check the crew’s progress.'}:undefined});
+ }
+ if(pumpworks)entries.push({
+  title:'Pumpworks · Silt hopper',
+  tip:'Get equipped at the survey locker. Test a swing at the bell before crossing. Sidestep a lunge, back out of a splash, then close in while the shell is open.',
+  walk:fromTown?{room:'pumpworks',id:'pumpworks-locker',label:'Walk to the survey locker',
+   arrival:'The locker and practice bell are on the safe bank. Cross the footbridge when ready.'}:undefined
+ });
+ if(company)entries.push({
+  title:'South meadow · Stormhart',
+  tip:'Cast, move out of your last ring and cast again. Stay inside the meadow. Shelter helps when the antlers flash gold.',
+  walk:fromTown?{room:'square',id:'commons-meadow',label:'Walk to South meadow',
+   arrival:'Cast and step clear of your ring. Use Shelter when the antlers flash gold.'}:undefined
+ });
+ return entries;
+}
+
+export function footworkGuide(access:Access,go:(walk:Walk)=>void){
+ const guide=document.createElement('details');
+ guide.className='guide-reference footwork-guide';
+ const summary=document.createElement('summary');
+ summary.textContent='Dodging and countering';
+ guide.append(summary);
+ for(const {title,tip,walk} of footworkEntries(access)){
+  const name=document.createElement('h4'),text=document.createElement('p');
+  name.textContent=title;text.textContent=tip;
+  guide.append(name,text);
+  if(walk){
+   const button=document.createElement('button');
+   button.type='button';button.className='destination';button.textContent=walk.label;
+   button.onclick=()=>go(walk);
+   guide.append(button);
+  }
+ }
+ const help=document.createElement('p');
+ help.textContent='Move with WASD, arrow keys or a drag. Use the on-screen actions as you move. Space swings and Shift braces in the Pumpworks.'+
+  (access.company?' In the meadow, use 1 for Spark, 2 for Shelter and 3 for Echo.':'');
+ guide.append(help);
+ return guide;
+}

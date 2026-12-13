@@ -137,6 +137,7 @@ import {TownClient,TownUI,type TownSnapshot} from './ui/town.ts';
 import type { TownPlot } from './ui/town-client.ts';
 import {WorkshopUI,duration} from './ui/workshop.ts';
 import {contractPlan} from './design/housing-contract.ts';
+import {footworkGuide} from './ui/footwork-guide.ts';
 import {fieldGuideContents} from './ui/field-guide.ts';
 import './ui/field-guide.css';
 const launchParams=new URLSearchParams(location.search);
@@ -165,15 +166,21 @@ function confirmSurvey(room:Room,position:Point){
  feedback.textContent=surveyBearing([sector],position)!.grid+' charted · Check Cartographer’s prints in your Atlas.';
  music.cue('gather');
 }
+function practiceGuide(){
+ return footworkGuide({
+  room:session.room,shared:townMode,company:companyMode,bridge:scene.bridgeRestored,
+  pumpworks:!townMode||town?.snapshot?.sharedPumpworks===true,won:wonBriarBout(town?.snapshot?.quest.awarded),
+ },walk=>goNamedDestination(walk.room,walk.id,()=>{feedback.textContent=walk.arrival;}));
+}
 function atlas(gardenFocus=false,millFocus=false,postFocus=false,letter=false){
  openPanel(letter?'Ledgerwick':'Atlas & adventures');
  void companyBook(body,(room,id,postRoute)=>goNamedDestination(room,id,async()=>{
   if(letter||room==='square')await flushMovement(true).catch(()=>{});
   if(letter&&id==='commons-west'&&!panel.open&&!needResync){atlas(true);return;}
-  if(id==='commons-meadow'&&!needResync){feedback.textContent='The antlers flash gold before lightning. Use Shelter.';return;}
+  if(id==='commons-meadow'&&!needResync){feedback.textContent='Cast, then step clear of your ring. Shelter when the antlers flash gold.';return;}
   if(!panel.open&&!needResync){feedback.textContent=millFocus?'Arrived at the mill stop.':'Arrived. Check Atlas for the next clue.';atlas(gardenFocus,millFocus,postRoute,letter);}
  }),session.room==='square'?session.position:undefined,garden=>{scene.wick=garden;},
- town?.snapshot?{pin:{sector:currentSurvey(),set:trackSurvey},heading:scene.mapFacing,work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue,
+ town?.snapshot?{practiceGuide,pin:{sector:currentSurvey(),set:trackSurvey},heading:scene.mapFacing,work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue,
  millWalk:id=>goNamedDestination('square',id,async()=>{
   await flushMovement(true).catch(()=>{});
   if(!panel.open&&!needResync)atlas(false,true);
@@ -1999,6 +2006,7 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
   body.innerHTML=fieldGuideContents(session.room==='workshop',townMode,session.room!=='square'&&session.room!=='workshop');
   paintGuideObjective();
   const viewButton=body.querySelector<HTMLButtonElement>('#guide-view')!;
+  viewButton.before(practiceGuide());
   const showView=()=>viewButton.setAttribute('aria-pressed',String(scene.closeOutdoors));
   showView();
   viewButton.addEventListener('click',()=>{

@@ -1,3 +1,4 @@
+import {equippedPractice} from './equipped-practice.ts';
 import {portraitStyle} from '../art/traveler-style.ts';
 import type {Dress} from '../game/traveler-style.ts';
 import {drawPocket,pocketPicker,readPocket} from './maker-pocket.ts';
@@ -32,6 +33,7 @@ export type PaperDollView={
   mana?:string;
   armor?:number;
   damage?:number;
+  marks?:number;
   training?:TrainingAllocation;
   fieldTraining?:()=>void;
 };
@@ -46,6 +48,7 @@ export class BagPaperDoll{
   private readonly caption=document.createElement('figcaption');
   private readonly health=document.createElement('span');
   private readonly armor=document.createElement('span');
+  private readonly practice=document.createElement('div');
   private readonly facts=document.createElement('dl');
   readonly picker=pocketPicker(()=>this.paint());
   private appearance='';
@@ -61,7 +64,8 @@ export class BagPaperDoll{
     this.stats.className='bag-paper-stats';
     const summary=document.createElement('summary');
     summary.textContent='Character stats';
-    this.stats.append(summary,this.facts);
+    this.practice.className='equipped-practice';
+    this.stats.append(summary,this.facts,this.practice);
     this.tools.className='bag-paper-tools';
     this.training.type='button';
     this.training.className='destination';
@@ -107,9 +111,26 @@ export class BagPaperDoll{
       ['Dexterity',data.training.dexterity],
       ['Intelligence',data.training.intelligence??0],
     );
-    const values=JSON.stringify(list);
+    const skill=weapon&&data.marks!==undefined?equippedPractice(weapon,data.marks,data.training):null;
+    if(skill)for(const row of skill.facts)list.push([row.label,row.value]);
+    const values=JSON.stringify([list,skill]);
     if(values===this.values)return;
     this.values=values;
+    this.practice.hidden=!skill;
+    this.practice.replaceChildren();
+    if(skill){
+      const title=document.createElement('strong');
+      title.textContent=skill.title;
+      this.practice.append(title);
+      if(skill.progress){
+        const bar=document.createElement('progress');
+        bar.max=skill.progress.max;
+        bar.value=skill.progress.value;
+        bar.setAttribute('aria-label','Marks toward the next rank');
+        this.practice.append(bar);
+      }
+      this.practice.append(document.createTextNode(skill.note));
+    }
     this.health.hidden=data.health===undefined;
     this.health.textContent=data.health?'HP '+data.health:'';
     this.armor.textContent=data.armor===undefined?'Your outfit':'Armor '+data.armor;

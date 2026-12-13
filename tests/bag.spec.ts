@@ -466,6 +466,13 @@ test('shared earned headwear switches a single slot and renders on a visible nei
    await expect(card).toContainText('Wearing · visible to nearby residents');
    expect(commands).toHaveLength(1);
    expect(commands[0]).toMatchObject({kind:'wear-headwear',item:'inkwood'});
+   await bagPocket(page,'materials').click();
+   await page.getByText('Find in all pockets',{exact:true}).click();
+   await page.getByRole('searchbox',{name:'Search bag'}).fill('worn headwear');
+   await page.getByRole('button',{name:'Inkwood hood · Equipment · Worn',exact:true}).click();
+   await expect(equipment).toHaveAttribute('aria-pressed','true');
+   await expect(putAway).toBeVisible();
+   expect(commands).toHaveLength(1);
    await putAway.scrollIntoViewIfNeeded();
    await page.screenshot({path:out+'/inkwood-equipment-'+shape+'.png'});
    await page.getByRole('button',{name:'Close panel',exact:true}).click();

@@ -1,3 +1,4 @@
+import {searchableGear} from './bag-finder.ts';
 import {itemOrigin,originLabel} from './item-origin.ts';
 import {BagPaperDoll,type PaperDollView} from './bag-paper-doll.ts';
 import {bindBagDrag} from './bag-drag.ts';
@@ -259,7 +260,9 @@ export class BagEquipmentTray {
  }
 
  findableGear(){
-  return this.items.filter(item=>!item.card.hidden&&this.owned(item)).map(item=>({
+  return this.items.filter(({card})=>searchableGear(Boolean(card.hidden),card.dataset.bagInventoryOwned,
+   card.hasAttribute('data-earned-headwear'))).map(item=>({
+   keywords:[item.slot&&GEAR_SLOTS[item.slot],item.card.dataset.bagEquipped==='true'?'worn equipped':'packed'].join(' '),
    name:item.title.textContent??'',
    amount:item.card.dataset.bagEquipped==='true'?'Worn':'Packed',
    open:()=>{

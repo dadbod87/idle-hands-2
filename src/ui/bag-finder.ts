@@ -1,10 +1,16 @@
-export type BagResult={name:string;pocket:string;amount:string;open:()=>void};
+export type BagResult={name:string;pocket:string;amount:string;keywords?:string;open:()=>void};
+// Earned hats hide their detail cards outside Equipment. Their inventory
+// flag remains authoritative even while another pocket is on screen.
+export function searchableGear(hidden:boolean,owned:string|undefined,earnedHat:boolean){
+ return earnedHat?owned==='true':!hidden&&owned!=='false';
+}
+
 const plain=(text:string)=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
 
 export function bagMatches(query:string,items:BagResult[]){
  const words=plain(query).split(/\s+/);
  return items.filter(item=>{
-  const haystack=plain(item.name+' '+item.pocket);
+  const haystack=plain([item.name,item.pocket,item.keywords].join(' '));
   return words.every(word=>haystack.includes(word));
  }).sort((a,b)=>Number(plain(b.name).startsWith(words[0]))-Number(plain(a.name).startsWith(words[0]))
   ||a.name.localeCompare(b.name));
@@ -18,7 +24,7 @@ export function bagFinder(read:()=>BagResult[]){
  const input=document.createElement('input');
  input.type='search';
  input.maxLength=64;
- input.placeholder='Item or pocket name';
+ input.placeholder='Item, pocket, slot or worn';
  input.setAttribute('aria-label','Search bag');
  const status=document.createElement('p');
  status.setAttribute('role','status');

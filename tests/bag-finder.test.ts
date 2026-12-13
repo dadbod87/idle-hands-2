@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {bagMatches} from '../src/ui/bag-finder.ts';
+import {bagMatches,searchableGear} from '../src/ui/bag-finder.ts';
 
 test('bag search respects accents and pocket words without changing stack order or using items',()=>{
  const entries=['Optimistic planter','Planter stand','Café stool'].map(name=>({name,pocket:'Furniture',amount:'1',open:()=>assert.fail()}));
@@ -10,4 +10,16 @@ test('bag search respects accents and pocket words without changing stack order 
  assert.deepEqual(bagMatches('equipment',entries),[]);
  assert.deepEqual(bagMatches('[',entries),[]);
  assert.deepEqual(entries,before);
+});
+
+test('cross-pocket lookup finds earned hats, never locked rewards or hidden field gear',()=>{
+ for(const hidden of [true,false]){
+  assert.equal(searchableGear(hidden,'true',true),true);
+  assert.equal(searchableGear(hidden,'false',true),false);
+  assert.equal(searchableGear(hidden,undefined,true),false);
+  assert.equal(searchableGear(hidden,'true',false),!hidden);
+ }
+ const hat={name:'Inkwood hood',pocket:'Equipment',amount:'Worn',keywords:'Headwear worn equipped',open:()=>assert.fail()};
+ assert.deepEqual(bagMatches('worn head',[hat]),[hat]);
+ assert.deepEqual(bagMatches('packed',[hat]),[]);
 });

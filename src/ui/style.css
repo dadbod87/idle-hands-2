@@ -322,3 +322,9 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
 .saved-looks button{overflow-wrap:anywhere}
 .saved-looks>button{width:100%;margin:6px 0}
 .traveler-style .saved-looks[hidden],.saved-looks [hidden]{display:none}
+@media(max-width:419px){
+ .rare-dyes button:last-child{grid-column:1/-1}
+ .traveler-style:has(.dye-tub[open]) .dye-swatches{margin:6px 0}
+ .traveler-style:has(.dye-tub[open]) .dye-tub{padding:2px 7px 6px}
+ .traveler-style:has(.dye-tub[open]) .dye-tub p{line-height:1.2}
+}

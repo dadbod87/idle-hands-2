@@ -1,9 +1,9 @@
 import {isLooks,type Look} from '../src/game/saved-looks.ts';
-import {visibleDress,earnedDyes,canWearDyes} from '../src/game/dye-tub.ts';
+import {visibleDress,pigmentStatus,canWearDyes} from '../src/game/dye-tub.ts';
 import {dressSet,isDress,type Dress} from '../src/game/traveler-style.ts';
 import {lanternLook,type LanternLook} from '../src/game/lantern-look.ts';
 import {withinSurvey} from '../src/game/ledgerwick-survey.ts';
-import {pondMarks,watersComplete} from '../src/game/two-waters.ts';
+import {pondMarks,watersComplete,SHORES} from '../src/game/two-waters.ts';
 import {POST_ACTIONS} from '../src/game/night-post.ts';
 import {newMill,millPhase,millSignal,millOrder,workMill,type MillState} from '../src/game/river-mill.ts';
 import {openStorm} from './storm-store.ts';
@@ -71,14 +71,15 @@ export async function createCompany(pool:Pool,invite:string){
   wearing:(id:string)=>clothes.get(id)??{revision:0,outfit:dressSet('plain')},
   async pigments(id:string,now:number){
    const garden=await this.garden(id);
-   return earnedDyes(watersComplete(members.get(id)?.marks??[]),storm.stormView(id,now).record.wins,garden.post?.completed??0,garden.songs??0);
+   const marks=members.get(id)?.marks??[];
+   return pigmentStatus(SHORES.filter(mark=>marks.includes(mark)).length,storm.stormView(id,now).record.wins,garden.post?.completed??0,garden.songs??0);
   },
   async changeOutfit(id:string,input:unknown,now:number){
    const {revision,outfit,looks=clothes.get(id)?.looks??[]}=z.object({revision:z.number().int().nonnegative().max(2147483646),outfit:z.custom<Dress>(isDress),looks:z.custom<Look[]>(isLooks).optional()}).strict().parse(input);
    if(!members.has(id))return null;
    const dresses=[outfit,...looks.map(look=>look.dress)];
    if(dresses.some(d=>d.dyes)){
-    const earned=await this.pigments(id,now);
+    const {pigments:earned}=await this.pigments(id,now);
     if(!dresses.every(d=>canWearDyes(d,earned)))return 'locked';
    }
    const book=JSON.stringify(looks);

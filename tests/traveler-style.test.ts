@@ -58,3 +58,9 @@ test('rare recipes are permanent milestones and still checked for stored unworn 
  assert.equal(canWearDyes(stored,earnedDyes(false,3,0,0)),true);
  assert.equal(canWearDyes(dip(dressSet('tide'),'head','rose'),[]),true);
 });
+
+import {pigmentStatus} from '../src/game/dye-tub.ts';
+test('pigment progress uses the same personal thresholds as wardrobe permission',()=>{
+ assert.deepEqual(pigmentStatus(1,2,0,1),{progress:{kingfisher:1,aurora:2,gilt:0,pearl:1},pigments:[]});
+ assert.deepEqual(pigmentStatus(2,3,40,2),{progress:{kingfisher:2,aurora:3,gilt:3,pearl:2},pigments:['kingfisher','aurora','gilt']});
+});

@@ -43,7 +43,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void,
   }
   const help=document.createElement('p');
   help.textContent='Cosmetic only. Armor fits over clothing. Hand props stay packed during field combat.';
-  const tub=dyeTub(()=>draft,next=>{draft=next;refresh();},saved.pigments??[]);
+  const tub=dyeTub(()=>draft,next=>{draft=next;refresh();},saved.pigments??[],saved.progress,()=>saved.outfit);
   let looks:Look[]=saved.looks??[];
   const book=document.createElement('details');book.className='dye-tub saved-looks';
   const summary=document.createElement('summary');
@@ -119,7 +119,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void,
    const changed=JSON.stringify(looks)!==JSON.stringify(saved.looks??[]);
    save.textContent=changed?(sameDress(draft,saved.outfit)?'Save looks':'Save looks and wear'):'Wear outfit';
    save.disabled=pending||(!changed&&sameDress(draft,saved.outfit));
-   status.textContent=outfitName(draft)+(save.disabled?' · Wearing':' · Preview');
+   status.textContent=outfitName(draft)+(sameDress(draft,saved.outfit)?' · Wearing':' · Preview')+(changed?' · Unsaved looks':'');
    paint();
   }
   base.onload=paint;base.onerror=()=>{status.textContent='Preview unavailable. Reopen Wardrobe to retry.';};

@@ -55,13 +55,19 @@ export const RARE_DYES={
  pearl:'Finish the three bell songs in the Drowned Path.'
 } as const;
 export type RareDye=keyof typeof RARE_DYES;
+export const DYE_GOALS={kingfisher:2,aurora:3,gilt:3,pearl:3} as const;
+export type DyeProgress=Record<RareDye,number>;
+export function pigmentStatus(banks:number,wins:number,orders:number,songs:number){
+ const progress={kingfisher:banks,aurora:wins,gilt:orders,pearl:songs};
+ const pigments:RareDye[]=[];
+ for(const key of Object.keys(DYE_GOALS) as RareDye[]){
+  progress[key]=Math.min(DYE_GOALS[key],Math.max(0,Math.floor(progress[key])));
+  if(progress[key]===DYE_GOALS[key])pigments.push(key);
+ }
+ return {progress,pigments};
+}
 export function earnedDyes(bothBanks:boolean,wins:number,orders:number,songs:number){
- const result:RareDye[]=[];
- if(bothBanks)result.push('kingfisher');
- if(wins>=3)result.push('aurora');
- if(orders>=3)result.push('gilt');
- if(songs>=3)result.push('pearl');
- return result;
+ return pigmentStatus(bothBanks?2:0,wins,orders,songs).pigments;
 }
 export function canWearDyes(d:Dress,earned:readonly RareDye[]){
  return Object.values(d.dyes??{}).every(color=>!Object.hasOwn(RARE_DYES,color)||earned.includes(color as RareDye));

@@ -1,7 +1,7 @@
-import {RARE_DYES,type RareDye,DYES,dip,dyeOf,type Dye,type Fabric} from '../game/dye-tub.ts';
+import {DYE_GOALS,type DyeProgress,RARE_DYES,type RareDye,DYES,dip,dyeOf,type Dye,type Fabric} from '../game/dye-tub.ts';
 import {sets,type Dress} from '../game/traveler-style.ts';
 
-export function dyeTub(read:()=>Dress,change:(outfit:Dress)=>void,earned:RareDye[]){
+export function dyeTub(read:()=>Dress,change:(outfit:Dress)=>void,earned:RareDye[],progress:DyeProgress|undefined,original:()=>Dress){
  const root=document.createElement('details');root.className='dye-tub';
  const summary=document.createElement('summary');summary.textContent='Dye tub';
  const row=document.createElement('div');row.className='dye-target';
@@ -27,7 +27,9 @@ export function dyeTub(read:()=>Dress,change:(outfit:Dress)=>void,earned:RareDye
   const [name,shade,color,highlight]=DYES[dye];
   const b=button(swatches,name,()=>{
    if(Object.hasOwn(RARE_DYES,dye)&&!earned.includes(dye as RareDye)){
-    hints.textContent=name+' · '+RARE_DYES[dye as RareDye];reveal();return;
+    const key=dye as RareDye;
+    const count=progress?progress[key]+' / '+DYE_GOALS[key]+' · ':'';
+    hints.textContent=name+' · '+count+RARE_DYES[key];return;
    }
    change(dip(read(),slot,dye));reveal();
   });
@@ -36,7 +38,7 @@ export function dyeTub(read:()=>Dress,change:(outfit:Dress)=>void,earned:RareDye
  });
  const clear=button(swatches,'Original',()=>{change(dip(read(),slot));reveal();});
  const guidance=document.createElement('p');
- guidance.textContent='Wear outfit saves each piece’s dye. Metal keeps its finish.';
+ guidance.textContent='Reusable dyes · Cloth only';
  root.append(summary,row,vessel,line,toggle,swatches,hints,guidance);
  function render(busy:boolean){
   pending=busy;
@@ -45,7 +47,7 @@ export function dyeTub(read:()=>Dress,change:(outfit:Dress)=>void,earned:RareDye
   targets.forEach((b,i)=>{b.disabled=busy;b.setAttribute('aria-pressed',String(i===(slot==='head'?0:1)));});
   toggle.textContent=rare?'Back to common dyes':'Rare dyes · '+earned.length+' / 4';
   toggle.disabled=busy;
-  hints.textContent=rare?'Choose a locked swatch to learn how to earn it.':'';
+  hints.textContent=rare?(earned.length===4?'All four rare dyes are yours.':'Select ? to check your progress.'):'';
   guidance.hidden=rare;
   swatches.classList.toggle('rare-dyes',rare);
   for(const [i,b] of colors.entries()){
@@ -60,7 +62,10 @@ export function dyeTub(read:()=>Dress,change:(outfit:Dress)=>void,earned:RareDye
   }
   clear.disabled=busy||!dye;
   vessel.style.setProperty('--bath',tint?.[2]??'#88aba4');
-  line.textContent=plain?'Choose a wardrobe piece first.':sets[d[slot]][slot]+' · '+(tint?.[0]??'Original');
+  const before=dyeOf({...original(),[slot]:d[slot]},slot);
+  const from=before===dye?'':(before?DYES[before][0]:'Original')+' → ';
+  line.textContent=plain?'Choose a wardrobe piece first.':sets[d[slot]][slot]+' · '+from+(tint?.[0]??'Original');
+  clear.setAttribute('aria-pressed',String(!plain&&!dye));
  }
  return {root,render};
 }

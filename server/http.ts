@@ -304,7 +304,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
    const {id}=session;
    if(company&&path==='/api/town/wardrobe'){
     if(!rate(id,'wardrobe',12,5000))return throttled(res);
-    if(req.method==='GET')return json(res,200,{...company.wearing(id),pigments:await company.pigments(id,now())});
+    if(req.method==='GET')return json(res,200,{...company.wearing(id),...await company.pigments(id,now())});
     if(req.method==='POST'){
      const input=await payload;
      return await serial(id,res,async()=>{

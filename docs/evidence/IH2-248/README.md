@@ -33,3 +33,16 @@ Run `npm run build:briar` and open `.local/Briar-Hollow.html` in a regular brows
 Check the amber fan by deliberately standing still, then try a chalk footprint. Only the second attempt should open the shell. The appeal teaches two different responses in one round. A visitor who wants another challenge can try all three without a scratch. The optional scorecard forgets everything when the page closes. Verify the tap location at 320 CSS pixels, the two buttons while rotating the phone, and the sound toggle during an opening before accepting the portable build.
 
 [Final Mossward pose](mossward-finish.png) uses the software graphics diagnostic at 3×. The last frame shows the folded trunk and surviving shoot after the 720 ms landing. The sheet checks the shape only. It does not demonstrate camera, animation or audio in a browser.
+
+### Reaction study and optional practice speed
+
+Run `node --experimental-strip-types tools/briar/footwork-study.mjs 1000 127`, then repeat with `--slow` appended. This exercises actual Solo movement and counter geometry at four frame intervals plus jitter. Each trial taps a suggested spot with up to 0.17 tiles of random radial error after the specified delay. A second reaction delay governs the counter. Identical seed schedules for each speed. No browser, network, human reaction data or account state.
+
+| Final Appeal response | Untouched at full speed | Untouched at 70% |
+| --- | --- | --- |
+| 800 ms | 876 / 1000 | 1000 / 1000 |
+| 900 ms | 474 / 1000 | 1000 / 1000 |
+| 1000 ms | 13 / 1000 | 1000 / 1000 |
+| 1100 ms | 0 / 1000 | 975 / 1000 |
+
+These measure a scripted route. The results motivated an optional learning speed in Solo only. Both actor movement and warning windows use the same scaled clock. It never changes town combat, saves or rewards.

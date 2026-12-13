@@ -69,3 +69,10 @@
 .place-music-controls summary { cursor:pointer;min-height:44px;padding-block:12px;font-weight:bold; }
 .place-music-controls details { min-width:0; }
 .place-music-controls details output { font-variant-numeric:tabular-nums; }
+
+html[data-reduce-motion] :is(#panel,.world-wrap,.game-controls) *,
+html[data-reduce-motion] :is(#panel,.world-wrap,.game-controls) *::before,
+html[data-reduce-motion] :is(#panel,.world-wrap,.game-controls) *::after {
+ animation-duration:.001ms!important;animation-iteration-count:1!important;
+ transition-duration:.001ms!important;scroll-behavior:auto!important;
+}

@@ -1,3 +1,4 @@
+import {gameMotion,saveMotion} from './motion-preference.ts';
 import { EFFECT_CHANNELS,WorldSounds } from '../audio/world-sounds.ts';
 import { PlaceMusic, type MusicStatus } from '../audio/place-music.ts';
 import { SCORE_NAMES, scoreJourney } from '../audio/score.ts';
@@ -70,7 +71,7 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
 
   function paint() {
     settings.dataset.on = String(music.active || effects.enabled);
-    settings.title = music.active || effects.enabled ? 'Sound settings · sound on' : 'Sound settings · sound off';
+    settings.title = music.active || effects.enabled ? 'Sound and motion · sound on' : 'Sound and motion · sound off';
     quick.hidden = music.status === 'off';
     quick.dataset.on = String(music.active);
     const action = music.active ? 'Pause music' : 'Play music';
@@ -178,6 +179,19 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
       mix.append(label,slider);
     }
     root.append(mix);
+    const reduce=document.createElement('label');
+    reduce.className='rain-setting';
+    const checkbox=document.createElement('input');
+    checkbox.type='checkbox';
+    checkbox.checked=gameMotion().optedIn;
+    checkbox.addEventListener('change',()=>saveMotion(checkbox.checked));
+    const note=document.createElement('span');
+    note.textContent='Reduce motion';
+    const detail=document.createElement('small');
+    detail.textContent='Quiet scenery and effects. Your device’s reduced motion setting always applies.';
+    note.append(detail);
+    reduce.append(checkbox,note);
+    root.append(reduce);
     body.append(root);
     paint();
   });

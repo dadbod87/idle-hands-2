@@ -1,3 +1,4 @@
+import {gameMotion} from '../ui/motion-preference.ts';
 import {RECIPIENT_IDS,RECIPIENTS,MOTIFS,MOTIF_NAMES,routeCaption,type RecipientId,type LetterboxMotif,type CommissionAction} from '../game/commission.ts';
 import {WorkshopUI} from './workshop.ts';
 import './commission.css';
@@ -31,7 +32,7 @@ export class CommissionUI{
   const focused=document.activeElement,owner=this.owner,generation=this.generation,status=this.status;
   const current=()=>owner===this.host.owner()&&generation===this.generation&&status===this.status&&this.active!==null;
   this.busy=true;if(status)status.textContent='Confirming this change…';this.refresh();this.host.changed();
-  try{const r=await this.workshop.runCommission(a,revision,current);if(!current())return;if(status)status.textContent=r.message;this.host.feedback(r.message);if(r.ok){this.quoteRevision=null;if(a.action==='make'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){this.revealUntil=performance.now()+600;setTimeout(()=>{if(current())this.refresh();},650);}}}
+  try{const r=await this.workshop.runCommission(a,revision,current);if(!current())return;if(status)status.textContent=r.message;this.host.feedback(r.message);if(r.ok){this.quoteRevision=null;if(a.action==='make'&&!gameMotion().matches){this.revealUntil=performance.now()+600;setTimeout(()=>{if(current())this.refresh();},650);}}}
   finally{this.busy=false;this.refresh();this.host.changed();if(current()&&focused instanceof HTMLButtonElement&&(focused.disabled||focused.hidden||!focused.isConnected||focused.closest('[hidden]')))status?.focus({preventScroll:true});}
  }
 

@@ -1,6 +1,7 @@
+import {gameMotion} from '../ui/motion-preference.ts';
 /** A brief compositor fade for an already accepted doorway. */
 export function mountDoorLight(layer: HTMLElement) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = gameMotion();
   let current: Animation | undefined;
   const stop = () => {
     current?.cancel();

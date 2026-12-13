@@ -1,3 +1,4 @@
+import {gameMotion} from '../ui/motion-preference.ts';
 import type {RiverCue} from '../audio/river-cues.ts';
 import {applyRiverSurvey,readRiverSurvey,RIVER_SPOT_IDS,RIVER_SPOTS,RIVER_SURVEY_KEY,type RiverAction,type RiverSpot,type RiverSurvey} from '../game/river-survey.ts';
 import './river-survey.css';
@@ -74,7 +75,7 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
  let note='';
  let showReceipt=false;
  let motion:Animation|undefined;
- const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const reducedMotion=gameMotion();
  function animate(action:'cast'|'dip'|'record',target:HTMLElement){
   motion?.cancel();
   if(document.hidden||reducedMotion.matches||!target.getClientRects().length)return;

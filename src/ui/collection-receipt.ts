@@ -1,3 +1,4 @@
+import {gameMotion} from '../ui/motion-preference.ts';
 import {residentArt} from '../art/variety.ts';
 import type {CollectionGrant} from '../game/collection-receipt.ts';
 type Asset={url:string}|null;
@@ -8,7 +9,7 @@ export class CollectionReceiptView {
  readonly root=document.createElement('section');readonly collect=document.createElement('button');readonly retry=document.createElement('button');readonly status=document.createElement('p');
  private next=document.createElement('button');
  private actor=document.createElement('div');private empty=document.createElement('span');private note=document.createElement('p');private region=document.createElement('div');
- private media=matchMedia('(prefers-reduced-motion: reduce)');private timers:number[]=[];private generation=0;private destroyed=false;private asset:Asset= null;private loaded=false;private confirmed=false;private pendingId='';private seen=new Set<string>();
+ private media=gameMotion();private timers:number[]=[];private generation=0;private destroyed=false;private asset:Asset= null;private loaded=false;private confirmed=false;private pendingId='';private seen=new Set<string>();
  constructor(readonly resource:CollectionGrant['resource'],rig:string,private current:()=>boolean,onCollect:()=>void,onRetry:()=>void,reserveFollowup=false){
   this.root.className='collection-receipt';this.root.dataset.collectionArt='loading';this.root.dataset.collectionAnimating='false';this.root.dataset.collectionResource=resource;const row=document.createElement('div');row.className='collection-action';this.collect.type='button';this.collect.className='primary collection-control';this.collect.dataset.collect=resource;this.collect.textContent='Collect available '+resource;this.collect.onclick=()=>{if(this.collect.getAttribute('aria-disabled')!=='true')onCollect();};
   const art=document.createElement('div');art.className='collection-art';art.setAttribute('aria-hidden','true');this.empty.textContent='—';this.actor.className='collection-actor';this.actor.hidden=true;art.append(this.empty,this.actor);row.append(this.collect,art);

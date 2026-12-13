@@ -1,3 +1,4 @@
+import {gameMotion} from '../ui/motion-preference.ts';
 import {stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,movePower,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {stormArt} from './storm-art.ts';
@@ -38,7 +39,7 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
     const growth=next&&old&&fresh.hunt===view.hunt?next.max-old.max:0;
     impact.textContent=(growth?'New arrival +'+growth+' · ':'')+(cleared?'Storm broken':combo?'Echo released':next?.echo?'Echo primed':'Storm weakened')+' · −'+hit;
     impactUntil=performance.now()+3000;
-    if(typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(typeof matchMedia==='function'&&!gameMotion().matches){
      art.animate?.([{transform:'scale(1)'},{transform:'scale(.975)',filter:'brightness(1.35)'},{transform:'scale(1)'}],{duration:310});
     }
    }

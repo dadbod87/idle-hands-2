@@ -1,3 +1,4 @@
+import {gameMotion} from '../ui/motion-preference.ts';
 import {neighborMarkers,residentLabels} from '../art/resident-labels.ts';
 import {HitLabel} from './HitLabel.ts';
 import {contactText} from '../game/field-contact.ts';
@@ -376,7 +377,7 @@ export class WorldScene extends Phaser.Scene {
   private ambientMs=0;
   private ambientEnabled=false;
   private gestureOffset=0;
-  private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  private reducedMotion=gameMotion();
   residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopOuterwear;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
   private pack?:TravelPack;
   private footfalls?:Footfalls;

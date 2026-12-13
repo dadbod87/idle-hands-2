@@ -1,3 +1,4 @@
+import {BriarScorecard} from './game/briar-scorecard.ts';
 import {lowerWarningSound} from './audio/lower-warning.ts';
 import {wardrobe} from './ui/traveler-style.ts';
 import {outfitName,dressSet} from './game/traveler-style.ts';
@@ -289,6 +290,7 @@ function confirmedDoor() {
 const feedback = document.querySelector<HTMLElement>('#feedback')!;
 const townConnection=document.querySelector<HTMLElement>('#town-connection');
 const fieldNotes=new RecentFieldNotes();
+const briarScores=new BriarScorecard();
 let fieldNoteOwner:string|null=townMode?null:'local';
 fieldNotes.record(fieldNoteOwner,feedback.textContent,Date.now());
 const stopWalkButton = document.querySelector<HTMLButtonElement>('#stop-assisted-walk')!;
@@ -732,6 +734,7 @@ const town=townMode?new TownClient({
  onGuestbookScope:()=>{townUI?.revokeGuestbook();scene.setPaperDuck();},
  onBriar:view=>{
   if(!view)lastBriarNotice='';
+  else briarScores.observe(town?.snapshot?.playerId,view);
   if(session.room===BRIAR_HOLLOW){
    const foe=view?.field.foe;
    const message=foe?.phase==='cleared'&&!foe.variant&&!view?.field.rematch&&town&&ownsBriarPrint(town.snapshot?.quest.awarded)
@@ -831,7 +834,7 @@ const town=townMode?new TownClient({
  }
  const headwear=snapshot.headwear,worn=headwear?.worn;
  scene.headwear=headwear&&isHeadwear(worn)&&ownsHeadwear(headwear,worn)?worn:null;
- fieldNoteOwner=snapshot.playerId;fieldNotes.read(fieldNoteOwner);
+ fieldNoteOwner=snapshot.playerId;fieldNotes.read(fieldNoteOwner);briarScores.select(snapshot.playerId);
   if(scene.setGlasshousePhase(snapshot.glasshouse?.project.phase??'overgrown'))refreshMenuFrame(2);
   if(!needResync&&!panel.open&&freshGlasshouseOpening(previous,snapshot)&&scene.playGlasshouseOpening())
    feedback.textContent='The Glasshouse is open. The vines have filed a complaint.';
@@ -1386,6 +1389,13 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
  mountHousingJournal(body);
  if(!townMode)coastalJournal(body);
  const briarAwards=town?.snapshot?.quest.awarded;
+ const score=briarScores.report(town?.snapshot?.playerId);
+ if(score){
+  const record=document.createElement('section');record.className='journal-ready-return';
+  const heading=document.createElement('h3');heading.textContent='Briar Hollow · This session';
+  record.append(heading,paragraph(score.summary+' · '+score.detail),paragraph(score.streak),paragraph(score.goal));
+  body.append(record);
+ }
  const printOwned=ownsBriarPrint(briarAwards);
  const canWalkToPress=['square','workshop','trail',BRIAR_HOLLOW].some(room=>room===session.room);
  if(printOwned||wonBriarBout(briarAwards)){

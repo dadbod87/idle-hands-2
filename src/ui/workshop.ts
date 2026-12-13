@@ -1,3 +1,4 @@
+import {matchesRecipe,recipeWords} from './recipe-search.ts';
 import {orientationMaterials,paintSkills} from './workshop-progress.ts';
 import {pocketNote,pocketNames} from '../game/maker-pocket.ts';
 import {readPocket} from './maker-pocket.ts';
@@ -289,25 +290,34 @@ export class WorkshopUI {
     },'destination recipe-depot');
     depot.dataset.recipeDepot=id;depot.hidden=true;depot.setAttribute('aria-describedby',reason.id);section.append(depot);
    }
-   cards.push({name:view.name.toLowerCase(),section,heading:name,action:craft});
+   cards.push({name:recipeWords(view),section,heading:name,action:craft});
    b.append(section);
   }
   if(this.state.stats.planterPlacedAfterCraft&&cards.length>=6){
    const label=document.createElement('label');label.className='bench-find-recipe';label.textContent='Find a recipe';
    const search=document.createElement('input');search.type='search';search.autocomplete='off';search.enterKeyHint='search';
    const result=this.p('','bench-search-status');result.setAttribute('role','status');
-   label.append(search);recipeHeading.after(label,result);
+   search.placeholder='Name, ingredient, indoor or yard';
+   const stock=document.createElement('select');
+   stock.setAttribute('aria-label','Filter by materials');
+   stock.className='bench-stock';
+   stock.append(new Option('All recipes','all'),new Option('Enough materials','enough'),new Option('Missing materials','short'));
+   label.append(search);recipeHeading.after(label,stock,result);
    const filter=()=>{
     const query=search.value.toLowerCase().trim();
-    const words=query.split(/\s+/);
+
     let matches=0;
     for(const {name,section} of cards){
-     section.hidden=!words.every(word=>name.includes(word));
+     const visible=matchesRecipe(name,query,stock.value,section.dataset.missing==='yes');
+     if(section.hidden===visible)section.hidden=!visible;
      if(!section.hidden)matches++;
     }
-    result.textContent=!query?'':matches?matches+' '+(matches===1?'recipe':'recipes')+' found.':'No recipes match.';
+    const message=!query&&stock.value==='all'?'':matches?matches+' '+(matches===1?'recipe':'recipes')+' found.':'No recipes match.';
+    if(result.textContent!==message)result.textContent=message;
    };
    search.oninput=filter;
+   stock.onchange=filter;
+   stock.addEventListener('stockchange',filter);
    search.onkeydown=event=>{
     if(event.isComposing)return;
     if(event.key==='Enter'){
@@ -319,10 +329,10 @@ export class WorkshopUI {
       target.focus({preventScroll:true});
       target.scrollIntoView({block:'center'});
      }
-    }else if(event.key==='Escape'&&search.value){
+    }else if(event.key==='Escape'&&(search.value||stock.value!=='all')){
      event.preventDefault();
      event.stopPropagation();
-     search.value='';filter();
+     search.value='';stock.value='all';filter();
     }
    };
   }
@@ -917,9 +927,12 @@ export class WorkshopUI {
   const claimDisabled=pending||away||!work.canClaim;
   if(claim&&claim.disabled!==claimDisabled)claim.disabled=claimDisabled;
   if(claimFocused&&workCard&&work.phase==='idle')workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!.focus({preventScroll:true});
+  let stockChanged=false;
   for(const button of b.querySelectorAll<HTMLButtonElement>('[data-craft]')){
    const id=button.dataset.craft as RecipeId,view=recipeView(this.state,id);
    const section=button.parentElement;
+   const missing=view.missing.length?'yes':'no';
+   if(section&&section.dataset.missing!==missing){section.dataset.missing=missing;stockChanged=true;}
    const disabled=pending||away||!!view.reason;
    if(button.disabled!==disabled)button.disabled=disabled;
    const reason=this.remoteError?'Connection needs attention. Retry below.':
@@ -943,6 +956,7 @@ export class WorkshopUI {
     if(label&&depot.textContent!==label)depot.textContent=label;
    }
   }
+  if(stockChanged)b.querySelector('.bench-stock')?.dispatchEvent(new Event('stockchange'));
   const job=b.querySelector('[data-job]');
   if(job){
    const active=this.state.job;

@@ -550,3 +550,4 @@
 [data-lesson-materials] span {display:block;padding:4px 7px;background:#e4dbb9;color:#324635;border-radius:4px;font-variant-numeric:tabular-nums;}
 [data-skills] span {display:block;font-weight:600;margin:6px 0;}
 [data-skills] progress {display:block;width:100%;accent-color:#386554;margin:4px 0;}
+#panel-body .bench-stock {width:100%;min-width:0;min-height:44px;font:inherit;box-sizing:border-box;padding:4px;margin-bottom:5px;}

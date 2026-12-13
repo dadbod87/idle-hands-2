@@ -379,6 +379,13 @@ test('find an earned bench recipe without hiding the current job or spending on 
    await search.press('Escape');
    await expect(search).toBeFocused();
    await expect(cards).toHaveCount(total);
+   await search.fill('repair kit timber');
+   const materialFilter=page.getByRole('combobox',{name:'Filter by materials'});
+   await materialFilter.selectOption('short');
+   await expect(cards).toHaveCount(0);
+   await materialFilter.selectOption('enough');
+   await expect(cards).toHaveCount(1);
+   await materialFilter.selectOption('all');
    await search.fill('repair kit');
    const card=page.locator('[data-recipe-card=bridge-kit]');
    await expect(cards).toHaveCount(1);

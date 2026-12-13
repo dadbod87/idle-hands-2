@@ -1,3 +1,4 @@
+import {HopperFall,hopperContact} from './HopperFall.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
 import {Outfit} from './Outfit.ts';
@@ -980,6 +981,7 @@ export class WorldScene extends Phaser.Scene {
   }
   pumpworksState?:()=>PumpworksState|null;
   pumpworksEncounter?:()=>{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null;recovering:boolean};
+  private hopperFall?:HopperFall;
   private hopper?:Phaser.GameObjects.Image;
   private hopperWarning?:Phaser.GameObjects.Graphics;
   private fieldNumbers?:{player:HitLabel;enemy:HitLabel;last:number};
@@ -1365,6 +1367,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     const impact=encounter?.impact;
+    this.hopperFall?.paint(this,state?.cleared,impact,reduced,performance.now());
     const numbers=this.fieldNumbers;
     if(numbers){
       const now=performance.now();
@@ -1375,7 +1378,8 @@ export class WorldScene extends Phaser.Scene {
           const self=['damage','blocked','heal'].includes(impact.kind);
           const feet=this.session.position;
           const player={x:(feet.x+.5)*TILE,y:(feet.y+.5)*TILE};
-          const labels=hopperLabels(player,{x,y},TILE);
+          const hit=hopperContact(impact,motion?.feet??HOPPER_FEET);
+          const labels=hopperLabels(player,{x:(hit.x+.5)*TILE,y:(hit.y+.5)*TILE},TILE);
           const color=impact.kind==='heal'?'#9bffd5':impact.kind==='damage'?'#ff9580':
             impact.kind==='blocked'?'#aee4ff':impact.kind==='shell'||impact.kind==='miss'?'#eef6ff':'#ffe294';
           const anchor=impact.kind==='miss'?{x:(impact.point.x+.5)*TILE,y:(impact.point.y+.5)*TILE-48}:self?labels.player:labels.enemy;
@@ -1765,7 +1769,7 @@ export class WorldScene extends Phaser.Scene {
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
-    this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
+    this.hopperFall=undefined;this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
     this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
@@ -2130,6 +2134,7 @@ export class WorldScene extends Phaser.Scene {
       if(!poses.has('0'))this.textures.addSpriteSheet('',poses,{frameWidth:94,frameHeight:76});
       this.hopper=this.add.image(hx,hy,poses,0).setOrigin(.5,.94).setDepth(hy);
       this.hopperName=label(HOPPER_FEET.x+.5,HOPPER_FEET.y+.82,'Silt hopper').setDepth(hy+1);
+      this.hopperFall=new HopperFall();
       this.hopperWarning=this.add.graphics().setDepth(2);
       this.fieldNumbers={player:new HitLabel(this),enemy:new HitLabel(this),last:-Infinity};
       this.combatInk=this.add.graphics().setDepth(1100);

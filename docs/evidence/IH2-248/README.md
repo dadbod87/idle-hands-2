@@ -50,3 +50,5 @@ These measure a scripted route. The results motivated an optional learning speed
 ### One hour of in-process timing
 
 [Ten simulated residents](bailiff-hour.json) completed 71,181 server ticks in 3,600 seconds at 1b9fe183. Each client had a fixed simulated delay of 0 to 180 ms on view updates. Action submission was immediate and repeated with the same ID to check receipt handling. Every ninth round paused on a warning. The largest measured gap was 97 ms. The run registered 11,369 wins, 11,369 receipts, 1,417 intentional pauses and zero expired pending counters. Two fired counters had not resulted in wins at shutdown and one more was queued. This tests the earlier initial bout and local event loop. It supplies no database, browser or external network evidence. On newer revisions pass --bear-only to isolate that mode.
+
+[Hopper landing](hopper-fall.png) shows local shapes at 0, 290, 575 and 960 ms. Diagnostic renderer at 3× with opaque fills. The live version uses a translucent shadow, fades after settling, and skips straight to the resting pose in reduced motion. Contact numbers and the landing both use confirmed feet from the final impact.

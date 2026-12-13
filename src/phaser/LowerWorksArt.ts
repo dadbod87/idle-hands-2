@@ -1,3 +1,4 @@
+import {LowerFall} from './LowerFall.ts';
 import {paintCollector,type CollectorPose} from './Collector.ts';
 import {chargeLane} from './ChargeLane.ts';
 import {lowerRecoverySite} from '../game/lower-recovery.ts';
@@ -42,6 +43,7 @@ function diamond(ink:Phaser.GameObjects.Graphics,x:number,y:number,radius:number
 }
 
 export class LowerWorksArt {
+  private readonly fall:LowerFall;
   private readonly floor:Phaser.GameObjects.Graphics;
   private annex?:Phaser.GameObjects.Graphics;
   private readonly waterLight:Phaser.GameObjects.Graphics;
@@ -67,6 +69,7 @@ export class LowerWorksArt {
   private bellLabel?:Phaser.GameObjects.Text;
   private tray?:{label:Phaser.GameObjects.Text;part:Phaser.GameObjects.Graphics};
   constructor(private readonly scene:Phaser.Scene, private readonly room:LowerRoom){
+    this.fall=new LowerFall(scene);
     this.floor=scene.add.graphics().setDepth(-1000);
     this.waterLight=scene.add.graphics().setDepth(-999).setVisible(false);
     this.cue=scene.add.graphics().setDepth(0);
@@ -507,6 +510,7 @@ export class LowerWorksArt {
       if(this.tray.label.text!==label)this.tray.label.setText(label);
       this.positionLandmarkLabel(this.tray.label,SALVAGE_TRAY_ART,feet,12);
     }
+    this.fall.paint(this.lastView,current,reduced);
     if(current===this.lastView&&reduced===this.lastReducedMotion)return;
     this.lastView=current;
     this.lastReducedMotion=reduced;

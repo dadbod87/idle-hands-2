@@ -388,7 +388,7 @@ export class WorldScene extends Phaser.Scene {
    return hat==='wizard'||hat==='tide'?80:hat==='warrior'||hat==='sage'?75:hat==='crafter'?69:57;
   }
   dressFor(id:string){
-   return this.room==='square'||this.room==='workshop'||this.room==='neighborhood'||this.room.startsWith('home')?this.outfits.get(id):undefined;
+   return this.outfits.get(id);
   }
   private pack?:TravelPack;
   private footfalls?:Footfalls;
@@ -2749,9 +2749,9 @@ export class WorldScene extends Phaser.Scene {
     const outfitFrame=residentFrame(actionFacing??this.facing,actionFacing?0:this.frame);
     this.localPin=this.paintWaterlinePin(this.localPin,!this.resting&&this.waterlinePin,armorFacing,x,y,actionFacing?0:this.frame);
     const dress=this.resting?undefined:this.dressFor(this.residentId);
-    const occupied=!!actionFacing||!!saw||practiceGear?.buckler?.phase==='equipped'||practiceGear?.maul==='equipped'||practiceGear?.pike==='equipped'||practiceGear?.stormglass==='equipped'||practiceGear?.repeater==='equipped';
+    const occupied=isFieldRoute(this.room)||this.room===BRIAR_HOLLOW||!!actionFacing||!!saw||practiceGear?.buckler?.phase==='equipped'||practiceGear?.maul==='equipped'||practiceGear?.pike==='equipped'||practiceGear?.stormglass==='equipped'||practiceGear?.repeater==='equipped';
     if(dress)this.styleLayers??=new Outfit();
-    this.styleLayers?.paint(this,dress,rig,armorFacing,x,y,actionFacing?0:this.frame,occupied);
+    this.styleLayers?.paint(this,dress,rig,armorFacing,x,y,actionFacing?0:this.frame,occupied,!!armor);
     this.headwearLayer=this.paintHeadwear(this.resting||dress&&dress.head!=='plain'?null:this.headwear,this.headwearLayer,x,y,outfitFrame);
     this.trousersLayer=this.paintTrousers(this.resting?undefined:this.workTrousers,this.trousersLayer,x,y,outfitFrame);
     this.gloveLayer=this.paintGloves(this.resting||actionFacing?undefined:this.copperworkGloves,
@@ -2851,7 +2851,8 @@ export class WorldScene extends Phaser.Scene {
       view.boots=this.paintBoots(peer.wornMosswalkBoots===true,view.boots,px,py,frame);
       const dress=this.dressFor(peer.id);
       if(dress)view.style??=new Outfit();
-      view.style?.paint(this,dress,peer.id,view.motion.facing,px,py,frame%7,!!peer.wornWeapon||!!peer.wornBuckler);
+      view.style?.paint(this,dress,peer.id,view.motion.facing,px,py,frame%7,
+       isFieldRoute(this.room)||this.room===BRIAR_HOLLOW||!!peer.wornBuckler||!!peer.wornWeapon&&['maul','pike','repeater','stormglass'].includes(peer.wornWeapon),!!vest);
       view.headwear=this.paintHeadwear((!dress||dress.head==='plain')&&isHeadwear(peer.headwear)?peer.headwear:null,view.headwear,px,py,frame);
     }
     this.drawNearbySpeech(x,y);

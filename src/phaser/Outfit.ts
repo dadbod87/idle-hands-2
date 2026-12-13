@@ -14,7 +14,7 @@ let serial=0;
 export class Outfit{
  private layers:Partial<Record<Slot,Layer>>={};
  destroy(){for(const layer of Object.values(this.layers))layer.image.destroy();}
- paint(scene:Phaser.Scene,d:Dress|undefined,id:string,facing:Facing,x:number,y:number,frame:number,busy:boolean){
+ paint(scene:Phaser.Scene,d:Dress|undefined,id:string,facing:Facing,x:number,y:number,frame:number,busy:boolean,armored=false){
   const rig=residentArt(id);
   const phase=frame?(frame-1)*Math.PI/3:0;
   for(const slot of SLOTS){
@@ -45,7 +45,7 @@ export class Outfit{
    }
    const {image}=layer;
    if(!image.visible)image.setVisible(true);
-   const depth=y+(slot==='head'?.88:slot==='coat'?.6:facing==='north'?-.1:.92);
+   const depth=y+(slot==='head'?.88:slot==='coat'?(armored?.44:.6):facing==='north'?-.1:.92);
    const top=y-Math.abs(Math.sin(phase))*ART.actorScale;
    const left=x+(slot==='hand'?Math.sin(phase)*1.6:0);
    if(image.x!==left||image.y!==top)image.setPosition(left,top);

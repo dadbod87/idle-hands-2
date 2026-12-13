@@ -12,6 +12,7 @@ import './bag-paper-doll.css';
 
 export type PaperDollView={
   outfit?:Dress;
+  fieldOutfit?:boolean;
   makerPocket?:boolean;
   look:OutfitLook;
   coat?:WorkshopOuterwear;
@@ -77,7 +78,7 @@ export class BagPaperDoll{
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining??null;
     const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler}=data;
-    const appearance=JSON.stringify([data.outfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
+    const appearance=JSON.stringify([data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
     if(appearance!==this.appearance){
       this.appearance=appearance;
       const avatar=kerchiefPreview(data.outfit&&data.outfit.head!=='plain'?{...look,headwear:null}:look);
@@ -85,7 +86,7 @@ export class BagPaperDoll{
       avatar.element.setAttribute('aria-label','Your equipped outfit');
 
       appendOutfitGear(avatar.element,{weapon,buckler,lantern,nightLantern,pin});
-      if(data.outfit)portraitStyle(avatar.element,look.rig,data.outfit,!!buckler||!!weapon&&['stormglass','pike','maul','repeater'].includes(weapon));
+      if(data.outfit)portraitStyle(avatar.element,look.rig,data.outfit,!!data.fieldOutfit||!!buckler||!!weapon&&['stormglass','pike','maul','repeater'].includes(weapon));
       if(!cape)portraitStraps(avatar.element,look.rig);
       drawPocket(avatar.element,pocket);
       this.display.replaceChildren(avatar.element);

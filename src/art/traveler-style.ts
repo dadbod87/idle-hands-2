@@ -150,6 +150,8 @@ export function portraitStyle(avatar:SVGSVGElement,rig:string,d:Dress,busy:boole
  image.setAttribute('href',canvas.toDataURL());
  image.setAttribute('x','-8');image.setAttribute('y','-24');
  image.setAttribute('width','80');image.setAttribute('height','104');
- image.dataset.outfitLayer='town-clothes';avatar.append(image);
+ image.dataset.outfitLayer='town-clothes';
+ const armor=avatar.querySelector('[data-outfit-layer="armor"]');
+ if(armor)avatar.insertBefore(image,armor);else avatar.append(image);
  avatar.setAttribute('viewBox','0 -18 64 98');
 }

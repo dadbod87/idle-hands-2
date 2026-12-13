@@ -87,3 +87,20 @@ test('a direct rush lands beside the traveler and leaves a reachable counter',()
  assert.equal(s.foe.phase,'warning');
  assert.notDeepEqual(s.foe.warning?.from,s.foe.warning?.target);
 });
+
+import {rushLanding} from '../src/game/pursuit.ts';
+test('vertical rushes settle beside the traveler without changing spacing or an escaped target',()=>{
+ const player={x:12,y:10};
+ for(const spacing of [1.28,1.35])for(const y of [7,13]){
+  const from={x:12,y};
+  const hit=rushLanding(from,player,player,()=>true,spacing);
+  assert.ok(Math.abs(hit.x-player.x)>1);
+  assert.ok(Math.abs(Math.hypot(hit.x-player.x,hit.y-player.y)-spacing)<1e-8);
+  const other=rushLanding(from,player,player,p=>p.x<12,spacing);
+  assert.ok(other.x<12);
+  const narrow=rushLanding(from,player,player,p=>Math.abs(p.x-12)<.01,spacing);
+  assert.equal(narrow.x,12);
+  assert.deepEqual(rushLanding(from,player,player,()=>false,spacing),from);
+  assert.deepEqual(rushLanding(from,player,{x:17,y:10},()=>true,spacing),player);
+ }
+});

@@ -41,7 +41,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void,
    label.append(select);controls.append(label);selectors.set(slot,select);
   }
   const help=document.createElement('p');
-  help.textContent='Town clothes only. No stat changes. Your usual gear returns in the field. Equipped tools and shields take priority over props.';
+  help.textContent='Cosmetic only. Armor fits over clothing. Hand props stay packed during field combat.';
   const tub=dyeTub(()=>draft,next=>{draft=next;refresh();},saved.pigments??[]);
   root.replaceChildren(preview,row,controls,tub.root,status);
   tub.root.ontoggle=()=>{
@@ -91,7 +91,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void,
    paint();
   }
   base.onload=paint;base.onerror=()=>{status.textContent='Preview unavailable. Reopen Wardrobe to retry.';};
-  base.src='/art/variety/resident-'+rig+'.svg';refresh();
+  base.src='/art/travelers/resident-'+rig+'.svg';refresh();
   if(openTub){
    if(draft.coat==='plain'&&draft.head==='plain')status.textContent='Choose a piece, then open the dye tub.';
    else tub.root.open=true;

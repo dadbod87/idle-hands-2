@@ -268,7 +268,7 @@ export class BagView {
    appearance=document.createElement('section');
    appearance.className='bag-appearance bag-wardrobe-shortcut';
    const title=document.createElement('h3'),look=document.createElement('p'),edit=document.createElement('button');
-   title.textContent=wardrobe.clothes?'Town outfit':'Headwear';
+   title.textContent=wardrobe.clothes?'Outfit':'Headwear';
    look.textContent=wardrobe.label;
    edit.type='button';
    edit.textContent=wardrobe.clothes?'Wardrobe':'Edit headwear';

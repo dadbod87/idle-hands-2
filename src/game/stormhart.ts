@@ -21,7 +21,8 @@ export type Storm={version:number;hunt:number;restUntil:number;fight?:Fight;reco
 export type StormPlace={room:string;position:{x:number;y:number}};
 export const emptyStorm=():Storm=>({version:0,hunt:0,restUntil:0,records:{}});
 const beginner=():Trophy=>({wins:0,shards:0,misses:0,prisms:0,lastHunt:0,lastRare:false});
-export const nearStorm=(p:StormPlace)=>p.room==='square'&&Math.hypot(p.position.x-MEADOW.point.x,p.position.y-MEADOW.point.y)<=2;
+export const MEADOW_RADIUS=2;
+export const nearStorm=(p:StormPlace)=>p.room==='square'&&Math.hypot(p.position.x-MEADOW.point.x,p.position.y-MEADOW.point.y)<=MEADOW_RADIUS;
 // Deeds are credited once per victory day. Shared fights can straddle midnight.
 const COUNTER=1,RESOUND=2,SPARK=4;
 export const WATCHES=[

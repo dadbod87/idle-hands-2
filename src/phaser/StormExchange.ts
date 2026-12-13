@@ -1,9 +1,12 @@
 import type Phaser from 'phaser';
-import {clearMark,STORM_RADIUS} from '../game/stormhart.ts';
+import {dodgeSteps} from '../art/meadow-steps.ts';
+import {clearMark,STORM_RADIUS,MEADOW_RADIUS} from '../game/stormhart.ts';
 import {center,counterMark,currentCast,meadowLoot} from '../art/storm-weather.ts';
 import type {Point} from '../game/world.ts';
 
 export class StormExchange{
+ private lastMark?:Point;
+ private steps:Point[]=[];
  private ground:Phaser.GameObjects.Graphics;
  private effects:Phaser.GameObjects.Graphics;
  private enemy:Phaser.GameObjects.Text;
@@ -48,15 +51,29 @@ export class StormExchange{
     .setPosition(x,y-99).setVisible(age>=900);
   }
   const mark=counterMark(now);
-  if(mark&&Math.hypot((player.x+.5)*32-center.x,(player.y+.5)*32-center.y)<=64&&(!cast||cast.age>=1150)){
+  if(mark&&Math.hypot((player.x+.5)*32-center.x,(player.y+.5)*32-center.y)<=MEADOW_RADIUS*32&&(!cast||cast.age>=1150)){
    const x=(mark.x+.5)*32,y=(mark.y+.5)*32,r=STORM_RADIUS*32;
    const safe=clearMark(mark,player),tone=safe?0x95ffe2:0xffcf75;
    this.ground.fillStyle(0xc84626,safe?.10:.23).fillCircle(x,y,r);
    this.ground.lineStyle(4,0x312637,.72).strokeCircle(x,y,r);
    this.ground.lineStyle(2,tone,1).strokeCircle(x,y,r);
-   for(const sign of [-1,1]){
-    const a=x+sign*(r+4);
-    this.ground.lineStyle(3,tone,1).lineBetween(a,y-5,a+sign*6,y).lineBetween(a+sign*6,y,a,y+5);
+   if(mark.x!==this.lastMark?.x||mark.y!==this.lastMark?.y){
+    this.lastMark=mark;
+    this.steps=dodgeSteps(mark);
+   }
+   // The broken white perimeter is the meadow. The solid ring is the next hit.
+   for(let i=0;i<24;i++){
+    const a=i*Math.PI/12,b=a+.12;
+    this.ground.lineStyle(2,0xfff3cc,.72).beginPath().arc(center.x,center.y,MEADOW_RADIUS*32,a,b).strokePath();
+   }
+   if(!safe)for(const step of this.steps){
+    const u=(step.x+.5)*32,v=(step.y+.5)*32;
+    const dx=Math.sign(step.x-mark.x),dy=Math.sign(step.y-mark.y);
+    for(const [width,color] of [[5,0x312637],[2,tone]]){
+     this.ground.lineStyle(width,color,1)
+      .lineBetween(u-6*dx-5*dy,v-6*dy+5*dx,u,v)
+      .lineBetween(u,v,u-6*dx+5*dy,v-6*dy-5*dx);
+    }
    }
   }
   if(!cast)return;

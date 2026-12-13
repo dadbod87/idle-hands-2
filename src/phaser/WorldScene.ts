@@ -825,6 +825,7 @@ export class WorldScene extends Phaser.Scene {
     }
   }
   private facing: Facing = 'south';
+  get mapFacing(){return this.facing;}
   private travelled = 0;
   private frame = 0;
   riverCast:RiverSurvey['cast']=null;

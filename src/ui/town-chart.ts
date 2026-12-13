@@ -1,9 +1,11 @@
+import {chartLabels} from './chart-label.ts';
+import type {Facing} from '../art/kit.ts';
 import {surveyBook,type SurveyPin} from './survey-book.ts';
 import {chartRoute,destinations,markedStop} from '../game/atlas-route.ts';
 import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_TREES} from '../game/town-expansion.ts';
 import type {Point} from '../game/world.ts';
 
-export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:string)=>void,pin?:SurveyPin){
+export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:string)=>void,pin?:SurveyPin,heading?:Facing){
  const group=document.createElement('section');
  const viewport=document.createElement('div');
  viewport.style.cssText='overflow:auto;overflow-anchor:none;scroll-margin-top:72px;max-height:45vh;border:2px solid #a78550;border-radius:10px;margin:10px auto;max-width:520px';
@@ -87,7 +89,8 @@ export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:strin
   g.fillText(String.fromCharCode(65+sector%16)+(1+Math.floor(sector/16)),x+4,y+5,6.8);
  }
  const labels=[];
- for(const stop of stops){
+ const place=chartLabels(point,sector);
+ for(const stop of [...stops].sort((a,b)=>Number(b.id===select.value)-Number(a.id===select.value))){
   labels.push(stop.name);const {x,y}=stop.point;
   g.fillStyle='#263748';g.fillRect(x-1.1,y-1.1,2.2,2.2);
   g.fillStyle='#ffe69d';g.fillRect(x-.78,y-.78,1.56,1.56);
@@ -96,10 +99,28 @@ export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:strin
   }
   if(!stop.id.startsWith('commons-')&&stop.id!==select.value)continue;
   g.font='bold 3.2px Georgia';g.textAlign='center';g.strokeStyle='#162c33';g.lineWidth=1;
-  g.strokeText(stop.name,x,y-2);g.fillText(stop.name,x,y-2);
+  const label=place(stop.point,g.measureText(stop.name).width);
+  if(label){
+   g.textBaseline='middle';
+   g.strokeText(stop.name,label.x,label.y);g.fillText(stop.name,label.x,label.y);
+   g.textBaseline='alphabetic';
+  }
  }
- if(point){g.beginPath();g.arc(point.x,point.y,1.7,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle='#a33620';g.lineWidth=.8;g.stroke();}
- canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Discovered landmarks · '+(labels.join(', ')||'none yet'));
+ if(point){
+  g.save();g.translate(point.x,point.y);
+  g.fillStyle='#fff8dc';g.strokeStyle='#291d16';g.lineWidth=.7;g.lineJoin='round';
+  if(heading){
+   g.rotate(({north:0,east:1,south:2,west:3})[heading]*Math.PI/2);
+   // The long point faces the same direction as the traveler sprite.
+   g.beginPath();g.moveTo(0,-4);g.lineTo(2.7,2.6);g.lineTo(0,1.55);g.lineTo(-2.7,2.6);
+   g.closePath();g.fill();g.stroke();
+   g.fillStyle='#9d3522';g.beginPath();g.moveTo(0,-2.35);g.lineTo(1.35,1.25);g.lineTo(-1.35,1.25);g.fill();
+  }else{
+   g.beginPath();g.arc(0,0,1.7,0,Math.PI*2);g.fill();g.stroke();
+  }
+  g.restore();
+ }
+ canvas.setAttribute('role','img');canvas.setAttribute('aria-label',(point&&heading?'Facing '+heading+'. North is up. ':'')+'Discovered landmarks · '+(labels.join(', ')||'none yet'));
  }
  paint();
  return group;

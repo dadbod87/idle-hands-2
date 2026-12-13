@@ -21,7 +21,7 @@ export async function readWick():Promise<WickGarden>{
  if(!r.ok)throw Error();
  return (await r.json()).garden;
 }
-type Lesson={pin?:import('./survey-book.ts').SurveyPin;millWalk:(id:string)=>void;work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void;cue:(kind:PondNote|'gather')=>void};
+type Lesson={heading?:import('../art/kit.ts').Facing;pin?:import('./survey-book.ts').SurveyPin;millWalk:(id:string)=>void;work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void;cue:(kind:PondNote|'gather')=>void};
 export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,postRoute?:boolean)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false,millFocus=false,postFocus=false,explore?:()=>void,postConflict=false){
  const page=document.createElement('section');body.append(page);
  const note=(text:string,tag='p')=>{const p=document.createElement(tag);p.textContent=text;page.append(p);return p;};
@@ -108,10 +108,10 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
   note('Ledgerwick · '+count+' / 192 sectors','h3');
   bookmark('Map');
   if(lesson?.pin?.sector!==undefined)action('Clear survey bearing',()=>lesson.pin?.set());
-  const chart=townChart(seen,point,id=>go('square',id),lesson?.pin);
+  const chart=townChart(seen,point,id=>go('square',id),lesson?.pin,lesson?.heading);
   page.append(chart);
   bookmark('Cartographer’s prints',chart.querySelector('details'));
-  note(point?'The white marker shows your position. Dark squares are unexplored.':'Step outside into town to see your position.');
+  note(point?(lesson?.heading?'Facing '+lesson.heading+' · North is up. Dark squares are unexplored.':'The white marker shows your position. Dark squares are unexplored.'):'Step outside into town to see your position.');
   if(storm)stormPanel(page,storm,location,()=>go('square','commons-meadow'));
   if(storm)bookmark('Stormhart');
   bookmark('Side quests',note('Field notes','h3'));

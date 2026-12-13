@@ -38,3 +38,22 @@ test('all 15 destinations are selectable and 210 directed routes clear walls',()
  }
  assert.equal(total,210);
 });
+
+import {chartLabels} from '../src/ui/chart-label.ts';
+test('the chart leaves room for a turning traveler at all 15 destinations',()=>{
+ for(const stop of destinations(all)){
+  const place=chartLabels(stop.point);
+  const label=place(stop.point,32);
+  assert.ok(label,stop.name);
+  assert.ok(label.x>=17&&label.x<=111);
+  assert.ok(label.y>=2.5&&label.y<=93.5);
+  assert.ok(Math.abs(label.y-stop.point.y)>=7,stop.name);
+ }
+});
+test('charted names do not cover the outlined sector or other names',()=>{
+ const place=chartLabels(undefined,0);
+ const label=place({x:4,y:4},22)!;
+ assert.ok(label.y>10);
+ const second=place({x:5,y:10},22)!;
+ assert.ok(Math.abs(second.y-label.y)>4.8);
+});

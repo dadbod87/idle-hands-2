@@ -171,7 +171,7 @@ function atlas(gardenFocus=false,millFocus=false,postFocus=false,letter=false){
   if(id==='commons-meadow'&&!needResync){feedback.textContent='The antlers flash gold before lightning. Use Shelter.';return;}
   if(!panel.open&&!needResync){feedback.textContent=millFocus?'Arrived at the mill stop.':'Arrived. Check Atlas for the next clue.';atlas(gardenFocus,millFocus,postRoute,letter);}
  }),session.room==='square'?session.position:undefined,garden=>{scene.wick=garden;},
- town?.snapshot?{pin:{sector:currentSurvey(),set:trackSurvey},work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue,
+ town?.snapshot?{pin:{sector:currentSurvey(),set:trackSurvey},heading:scene.mapFacing,work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue,
  millWalk:id=>goNamedDestination('square',id,async()=>{
   await flushMovement(true).catch(()=>{});
   if(!panel.open&&!needResync)atlas(false,true);

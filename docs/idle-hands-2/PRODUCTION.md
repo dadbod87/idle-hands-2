@@ -62,7 +62,8 @@ Related IH2 tasks 206, 229, 230, 232.
 - [x] Check selection, fog secrecy and all 210 directed routes between 15 [Atlas destinations](../../tests/atlas-route.test.ts).
 - [x] Confirm [every sector is reachable from arrival](../../tests/ledgerwick-survey.test.ts), unlock 12 illustrated survey prints from earlier exploration and outline a missing sector without revealing its terrain.
 - [x] Pin an unknown sector from the print book, follow a compass and clear the bearing on accepted movement. Tested from the lily pond to Market Shelter in Chrome.
-- [ ] Check landmark selection, zoom, keyboard and touch on physical screens. Add player heading and verify guided walking, secret paths and locked doors in the browser.
+- [x] Match the map arrow and text to the traveler’s facing. Reserve label space around the player, selected gap and other place names. [Route tests](../../tests/atlas-route.test.ts)
+- [ ] Check landmark selection, zoom, keyboard and touch on physical screens. Verify guided walking, secret paths and locked doors in the browser.
 - [ ] Extend charts to Inkwood, Mossbank, the valley, underground floors and neighborhood districts. Separate terrain knowledge from temporary party markers.
 - [ ] Give every route a walking option, cancel control, accessible text directions and an explanation for locked passages.
 - [ ] Walk every transition both ways with a fresh and advanced save. Check no blank edge, impassable spawn, unintended shortcut or stranded character.

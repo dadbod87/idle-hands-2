@@ -23,6 +23,7 @@ export class BriarHollowPractice {
   const attempt=this.attempts.get(resident);
   if(!attempt||attempt.state.foe.phase==='cleared'||attempt.state.foe.phase==='patrol')return;
   attempt.resumeAt=null;
+  if(attempt.state.pairStep)attempt.state.pairStep=1;
   attempt.state={...attempt.state,effectUntil:0,foe:{
    ...startHollow(0,attempt.state.foe.variant).foe,health:attempt.state.foe.health,
   },message:'The practice creature backed away during the interruption.'};
@@ -54,7 +55,7 @@ export class BriarHollowPractice {
   attempt.sentAt=at;
   attempt.sentPhase=phase;
   return {encounter:attempt.id,sequence:++this.sequence,serverAt:at,
-   field:{player,health,snack,...(attempt.state.rematch?{rematch:true as const}:{}),
+   field:{player,health,snack,...(attempt.state.pairStep?{pairStep:attempt.state.pairStep}:{}),...(attempt.state.rematch?{rematch:true as const}:{}),
     ...(attempt.state.attackAt>at?{readyAt:attempt.state.attackAt}:{}),
     foe:{position,health:foeHealth,phase,until,warning,...(variant?{variant}:{})},effectUntil,message}};
  }
@@ -109,7 +110,8 @@ export class BriarHollowPractice {
    const next=newAttempt(now,feet.position,mossward?'mossward':undefined);
    const advanced=!mossward&&attempt.state.foe.phase==='cleared'&&!attempt.state.foe.variant;
    if(advanced)next.state.rematch='sweep';
-   const message=advanced?'Another round is ready. Dodge the paw sweep, then the rush. One counter per dodge.':
+   if(advanced&&attempt.state.rematch){next.state.rematch='lunge';next.state.pairStep=1;}
+   const message=next.state.pairStep?'Final appeal. Dodge the rush and sweep before each counter. The second pair reverses.':advanced?'Another round is ready. Dodge the paw sweep, then the rush. One counter per dodge.':
     mossward?'Mossward ready. Dodge the amber fan to open the shell. Aim for the chalk footprints.':anotherRound;
    next.state.message=message;
    next.restartedFrom={id:intent.id,encounter:attempt.id,action:intent.action,message};

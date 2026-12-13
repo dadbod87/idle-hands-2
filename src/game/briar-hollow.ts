@@ -21,6 +21,7 @@ type HollowFoe={position:Point;health:number;phase:Phase;until:number;target:num
 export type BriarState={
  // Server-only pattern. The public warning geometry remains the source of truth.
  rematch?:'sweep'|'lunge';
+ pairStep?:1|2;
  player:Point;facing:Point;health:number;snack:boolean;foe:HollowFoe;
  at:number;attackAt:number;effectUntil:number;wins:number;
  message:string;
@@ -87,6 +88,7 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
  const intent=pursuitIntent(foe.position,player,notice,inHollow(player),foe.phase!=='patrol',
   clear||foe.phase==='warning'||foe.phase==='opening'&&at<foe.until);
  if(foe.phase==='returning'||intent==='return'){
+  if(view.pairStep&&!inHollow(player))view.pairStep=1;
   const home=patrol[0]!;
   const next=routeTo('trail',foe.position,home,HOLLOW_WORLD)[0]??foe.position;
   const position=advanceTowards(foe.position,next,elapsed*4.5);
@@ -115,6 +117,14 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   }
   if(state.rematch){
    const rematch=sweep?'lunge':'sweep';
+   if(state.pairStep){
+    if(hit)return {...view,rematch,pairStep:1,health,foe:{...foe,position,phase:'chase',until:at+510,warning:null},
+     message:health?'Caught. Dodge two in a row to open the guard.':retry};
+    if(state.pairStep===1)return {...view,rematch,pairStep:2,foe:{...foe,position,phase:'chase',until:at+310,warning:null},
+     message:sweep?'First dodge! Watch for the rush.':'First dodge! Watch for the sweep.'};
+    return {...view,rematch,pairStep:1,foe:{...foe,position,phase:'opening',until:at+briarOpeningMs(sweep),warning:null},
+     message:'Two clean dodges. Counter now!'};
+   }
    if(hit)return {...view,rematch,health,foe:{...foe,position,phase:'chase',until:0,warning:null},
     message:health?'Caught! Dodge the next attack to open the guard.':retry};
    return {...view,rematch,foe:{...foe,position,phase:'opening',until:at+briarOpeningMs(sweep),warning:null},
@@ -163,11 +173,13 @@ export function strikeHollow(state:BriarState):BriarState{
  if(foe.variant==='mossward'&&!opening)return {...swing,message:'The shell is closed. Wait out the sweep.'};
  if(state.rematch&&!opening)return {...swing,message:'Guarded. Dodge the sweep or rush to counter.'};
  const health=Math.max(0,foe.health-(opening?readyWeapon.counter:readyWeapon.damage));
+ if(health&&state.pairStep)return {...swing,rematch:state.rematch==='lunge'?'sweep':'lunge',pairStep:1,
+  foe:{...foe,health,phase:'chase',until:at+460,warning:null},message:'Counter landed. Same two moves in reverse. The bear has been rehearsing.'};
  if(health&&state.rematch)return {...swing,foe:{...foe,health,phase:'chase',until:0,warning:null},
   message:state.rematch==='lunge'?'Counter landed. Watch for the rush.':'Counter landed. Watch for the paw sweep.'};
  if(health)return {...swing,foe:{...foe,health},message:opening?'Counter landed.':'Hit landed.'};
  const untouched=state.health===HOLLOW_HEALTH&&state.snack;
- const verdict=state.rematch
+ const verdict=state.pairStep?'Final appeal denied. The Bailiff has run out of courts. And ink.':state.rematch
   ? untouched?'Perfect dodge. Appeal denied. The Bailiff is taking this to a higher tree.':'Appeal denied. The Bailiff demands a jury of his bears.'
   : untouched?'Bailiff bested without a scratch. Pull a print below the posts. He wants a recount.':'Bailiff bested. Pull a print below the posts. He insists you caught him on his lunch break.';
  return {...swing,foe:{...foe,health,phase:'cleared',warning:null},wins:state.wins+1,

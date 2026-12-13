@@ -209,3 +209,48 @@ test('returning under the bear gets breathing room before a fresh full warning',
  assert.equal(next.field.health,6);
  assert.equal(practice.snapshot('close',at,32060)!.field.health,4);
 });
+
+import {counterSteps} from '../src/game/briar-hollow.ts';
+import {queueCounter} from '../src/game/briar-counter.ts';
+test('the final appeal unlocks on a rematch win and reverses two full warnings without early swings',async()=>{
+ const game=new BriarHollowPractice();
+ let now=0,writes=0;
+ const pay=async()=>{writes++;};
+ const center=feet({x:12.5,y:10});
+ const post=feet(BRIAR_PRACTICE_POST.point);
+ let view=game.snapshot('a',center,now)!;
+ for(const [round,pattern] of [['first',['lunge']],['appeal',['sweep','lunge']],['final',['lunge','sweep','sweep','lunge']]] as const){
+  const two=round==='final';
+  assert.equal(view.field.pairStep,two?1:undefined);
+  let here=center;
+  for(const [i,kind] of pattern.entries()){
+   for(let n=0;n<60&&!view.field.foe.warning;n++)view=game.snapshot('a',here,now+=50)!;
+   const {warning,until}=view.field.foe;
+   assert.equal(warning?.kind,kind);
+   const safe=counterSteps(warning!)[0]!;
+   here=feet(safe);
+   view=game.snapshot('a',here,now=until-80)!;
+   assert.equal(briarPracticeViewSchema.safeParse(view).success,true);
+   const follow=two&&i%2===0;
+   assert.equal(!!queueCounter(view,now),!follow);
+   view=game.snapshot('a',here,now=until)!;
+   assert.equal(view.field.health,6);
+   if(follow){
+    assert.equal(view.field.foe.phase,'chase');
+    assert.equal(view.field.pairStep,2);
+    assert.equal(game.snapshot('a',here,now+=309)!.field.foe.warning,null);
+    continue;
+   }
+   assert.equal(view.field.foe.phase,'opening');
+   for(let hit=0;hit<(round==='first'?2:1);hit++){
+    const request={id:randomUUID(),encounter:view.encounter,action:'strike'};
+    view=(await game.submit('a',here,now+=470,request,pay)).view!;
+    assert.equal((await game.submit('a',here,now,request,pay)).replayed,true);
+   }
+  }
+  assert.equal(view.field.foe.phase,'cleared');
+  view=(await game.submit('a',post,now+=900,{id:randomUUID(),encounter:view.encounter,action:'restart'},pay)).view!;
+ }
+ assert.equal(writes,3);
+ assert.equal(view.field.pairStep,1);
+});

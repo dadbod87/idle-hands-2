@@ -6,7 +6,7 @@ import type {BriarPracticeView} from './briar-practice-protocol.ts';
 export type PendingCounter={encounter:string;contact:number;health:number};
 export function queueCounter(view:BriarPracticeView,now:number):PendingCounter|null{
  const {player,health,foe}=view.field;
- if(foe.phase!=='warning'||!health||!foe.warning||foe.until-now>180||now>foe.until+60||
+ if(view.field.pairStep===1||foe.phase!=='warning'||!health||!foe.warning||foe.until-now>180||now>foe.until+60||
     briarThreat(player,foe.warning))return null;
  const landing=foe.warning.kind==='sweep'?foe.position:foe.warning.target;
  if(!briarStrikeInReach(player,landing))return null;

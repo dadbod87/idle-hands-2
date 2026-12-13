@@ -4,7 +4,7 @@ import {SoloBout} from '../tools/briar/session.ts';
 import {counterSteps,briarStrikeInReach} from '../src/game/briar-hollow.ts';
 
 const idle={x:0,y:0};
-for(const mode of ['bear','appeal','moss'] as const){
+for(const mode of ['bear','appeal','moss','final'] as const){
  test('portable '+mode+' supports a full tap route with finger error and variable frame pacing',()=>{
   for(const dt of [16,33,50,80])for(const side of [0,1])for(const [dx,dy] of [[0,0],[.17,0],[-.17,0],[0,.17],[0,-.17]]){
    const bout=new SoloBout();
@@ -32,7 +32,7 @@ for(const mode of ['bear','appeal','moss'] as const){
    assert.equal(bout.state.wins,1,where);
    assert.equal(bout.state.health,6,where);
    assert.equal(impacts,2,where);
-   assert.match(bout.view().field.message,/Bailiff|Appeal|Mossward/);
+   assert.match(bout.view().field.message,/Bailiff|Appeal|Mossward|Final appeal/);
    assert.match(bout.report!.summary,/Untouched/);
    bout.start('bear');
    assert.equal(bout.state.rematch,undefined);
@@ -51,4 +51,33 @@ test('manual steering cancels a tap and stopping clears the previous route',()=>
  assert.deepEqual(bout.state.player,player);
  bout.walk({x:13,y:9});bout.stop();bout.tick(50,idle);
  assert.deepEqual(bout.state.player,player);
+});
+
+test('a second hit breaks the final appeal chain and a fresh pair is required',()=>{
+ const bout=new SoloBout();
+ bout.start('final');bout.walk({x:12.5,y:10});
+ const wait=(check:()=>boolean)=>{
+  for(let t=0;t<6000&&!check();t+=20)bout.tick(20,idle);
+  assert.ok(check());
+ };
+ const avoid=()=>{
+  const warning=bout.state.foe.warning!;
+  bout.walk(counterSteps(warning)[0]!);
+  wait(()=>!bout.state.foe.warning);
+ };
+ wait(()=>!!bout.state.foe.warning);avoid();
+ assert.equal(bout.state.pairStep,2);
+ wait(()=>!!bout.state.foe.warning);
+ wait(()=>!bout.state.foe.warning);
+ assert.equal(bout.state.health,4);
+ assert.equal(bout.state.pairStep,1);
+ assert.equal(bout.state.foe.phase,'chase');
+ bout.act('strike');
+ assert.equal(bout.state.foe.health,7);
+ wait(()=>!!bout.state.foe.warning);avoid();
+ assert.equal(bout.state.pairStep,2);
+ assert.equal(bout.state.foe.phase,'chase');
+ wait(()=>!!bout.state.foe.warning);avoid();
+ assert.equal(bout.state.foe.phase,'opening');
+ assert.equal(bout.state.health,4);
 });

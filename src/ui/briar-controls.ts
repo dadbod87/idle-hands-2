@@ -129,9 +129,11 @@ export class BriarControls {
   const dodge=warning?.kind==='sweep'
    ? sweepHasRoom(warning.from,warning.target)?'Sweep · back out':'Sweep · circle'
    : 'Rush · sidestep';
+  const pair=view?.pairStep;
+  const step=pair?(warning?.kind==='sweep'?'Sweep':'Rush')+' · '+pair+'/2':dodge;
   const label=this.pending?'Hit ready':!view?'Connecting':!view.health?(mossward?'Retry at drill':'Retry at post'):
-   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?'Clear · wait':dodge):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':'Recovering'):
-   phase==='returning'?'Heading home':phase==='chase'?(guarded?'Guard up':'In pursuit'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
+   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?pair===1?'Clear · hold':'Clear · wait':step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':'Recovering'):
+   phase==='returning'?'Heading home':phase==='chase'?(pair===2?'One more!':guarded?'Guard up':'In pursuit'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
   const swing=canAct&&ready&&(phase==='opening'?open:canQueue||(!guarded&&(phase==='chase'||phase==='warning')));
   const eat=canAct&&view.health<HOLLOW_HEALTH&&view.snack;

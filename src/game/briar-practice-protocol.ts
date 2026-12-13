@@ -17,7 +17,7 @@ export const briarPracticeViewSchema=z.object({
    position:point,health:z.number().int().min(0).max(HOLLOW_FOE_HEALTH),
    phase:z.enum(['patrol','returning','chase','warning','opening','cleared']),until:z.number().finite(),warning:rush.nullable(),
   }).strict(),
-  rematch:z.literal(true).optional(),readyAt:z.number().finite().optional(),
+  pairStep:z.union([z.literal(1),z.literal(2)]).optional(),rematch:z.literal(true).optional(),readyAt:z.number().finite().optional(),
   effectUntil:z.number().finite(),message:z.string().max(100),
  }).strict(),
 }).strict();

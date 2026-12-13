@@ -13,7 +13,7 @@ export function footworkEntries(access:Access):Entry[]{
   if(bridge||room===BRIAR_HOLLOW){
    entries.push({
     title:won?'Briar Hollow · The appeal':'Briar Hollow · The Bailiff',
-    tip:won?'Win a bout and use the practice post for a rematch. Circle the raised paw, then sidestep the rush. One counter per dodge. The judge is also the defendant.':
+    tip:won?'Win a bout and use the practice post for a rematch. Circle the raised paw, then sidestep the rush. One counter per dodge. Win again for the final appeal, where you dodge twice per counter. The judge is also the defendant.':
      'Cross the posts when ready. When the bear lowers his shoulders, sidestep and wait for the rush to pass. Move close and hit. The safe side is exempt from jury duty.',
     walk:fromTown?{room:BRIAR_HOLLOW,id:BRIAR_PRACTICE_POST.id,label:'Walk to the safe posts',
      arrival:'You’re on the safe side. Cross the posts to spar with the Bailiff.'}:undefined

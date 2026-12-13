@@ -72,7 +72,7 @@ function pause(){
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();
 panel.onclose=()=>{field.querySelector('canvas')?.focus({preventScroll:true});};
-for(const mode of ['bear','moss','appeal'] as Mode[])get(mode).onclick=()=>{
+for(const mode of ['bear','moss','appeal','final'] as Mode[])get(mode).onclick=()=>{
  bout.start(mode);view=bout.view();panel.close();hud.paint();
 };
 const movement=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];

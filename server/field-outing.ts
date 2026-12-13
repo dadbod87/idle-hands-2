@@ -13,11 +13,10 @@ import {type PumpworksAction,type PumpworksPlace} from '../src/game/pumpworks.ts
 import {FORGE_STOP,PRACTICE_BELL,PUMPWORKS_ROOM,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
 import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,equippedFieldWeapon,FIELD_WEAPONS,ROD_SWEEP_MS,STAFF_PULSE_MS,
  type BowDraw,type FieldWeapon} from '../src/game/field-weapons.ts';
-import {braceForHopper,FIELD_IMPACT_MS,freshHopper,hopperLeash,hopperNotices,retreatHopper,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingFieldWeapon} from '../src/game/pumpworks-chase.ts';
+import {SHARED_HOPPER_TIMING,braceForHopper,FIELD_IMPACT_MS,freshHopper,hopperLeash,hopperNotices,retreatHopper,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingFieldWeapon} from '../src/game/pumpworks-chase.ts';
 import {learnedReach} from '../src/game/weapon-practice.ts';
 import {clearSegment,worlds,type Point} from '../src/game/world.ts';
 
-const sharedTiming={windupSeconds:1.3,restSeconds:1.3};
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;place:PumpworksPlace}>>={
  issue:{id:'pumpworks-locker',place:'locker'},'borrow-bow':{id:'pumpworks-locker',place:'locker'},
@@ -168,7 +167,7 @@ export class SharedField {
    // Bound catch-up so a stalled service never skips an entire telegraph.
    const substeps=Math.ceil(dt/.055);
    for(let step=0;step<substeps&&run.record.state.fight;step++){
-    const next=stepHopper(run.hopper,point,dt/substeps,run.record.state.fight.health,sharedTiming);
+    const next=stepHopper(run.hopper,point,dt/substeps,run.record.state.fight.health,SHARED_HOPPER_TIMING);
     if(next.impact){
      const contact=next.impact==='braced'?'guard':next.impact==='splash'?'splash-hit':'hit';
      const before=run.record.state;
@@ -262,7 +261,7 @@ export class SharedField {
   };
   const point=position.position,state=run.record.state,weapon=equippedFieldWeapon(state);
   if(input.action==='brace'){
-   const motion=state.fight?braceForHopper(run.hopper,point):null;
+   const motion=state.fight?braceForHopper(run.hopper,point,SHARED_HOPPER_TIMING):null;
    if(!motion)return remember(false,'Brace when the hopper approaches.');
    run.draw=null;run.magazine=interruptRepeater(run.magazine,now);run.hopper=motion;return remember(true,'Braced.');
   }

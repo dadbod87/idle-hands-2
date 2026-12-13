@@ -28,7 +28,7 @@ import {
  type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
 import {
  braceForHopper,freshHopper,hopperLeash,hopperNotices,retreatHopper,hopperOpen,inPracticeReach,practiceReachHint,pushHopper,
- HOPPER_MOVEMENT,stepHopper,swingFieldWeapon,patrolHopper,FIELD_IMPACT_MS,type FieldImpact,type HopperMotion,
+ hopperWindow,stepHopper,swingFieldWeapon,patrolHopper,FIELD_IMPACT_MS,type FieldImpact,type HopperMotion,
 } from '../game/pumpworks-chase.ts';
 import {PRACTICE_BELL} from '../game/pumpworks-room.ts';
 import type {Point} from '../game/world.ts';
@@ -515,17 +515,24 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const strikeDisabled=unavailable||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
   const braceDisabled=disabled||hopper.braceCooldown>0;
   const eatDisabled=disabled||state?.oatcake!=='packed'||state?.satchel!=='carried'||state.health===trainingHealth(state.training);
-  const text=state?.cleared?'Cleared':hopper.returning?'Heading home':hopper.phase==='windup'?(hopper.pattern==='splash'?'Splash coming':'Lunge coming'):
-   hopper.phase==='charge'?(hopper.pattern==='splash'?'Splashing':'Lunging'):
-   hopper.phase==='recover'?(hopperOpen(hopper)?'Open to strike':'Recovering'):hopper.phase==='chase'?'Chasing':'Cross the bridge';
+  const windowCue=unavailable?null:hopperWindow(hopper,!!remote);
+  const mode=windowCue?.kind??'none';
+  if(host.controls.dataset.window!==mode)host.controls.dataset.window=mode;
+  const width=Math.round(100*(windowCue?.fraction??0))+'%';
+  if(fieldReadout.style.getPropertyValue('--window-left')!==width)fieldReadout.style.setProperty('--window-left',width);
+  const text=state?.cleared?'Cleared':hopper.returning?'Heading home':
+   hopper.phase==='recover'?'Recovering':hopper.phase==='chase'?'Chasing':'Cross the bridge';
   const bellReach=weapon&&state&&!state.fight&&!state.recovering?practiceReachHint(position,weapon):null;
-  const pikeContact=weapon==='pike'&&state?.fight&&hopperOpen(hopper)?
-   fieldReach(weapon,Math.hypot(position.x-hopper.feet.x,position.y-hopper.feet.y),state.weaponPractice?.pike):null;
-  const status=unavailable?'Confirming field':hopper.phase==='windup'||hopper.phase==='charge'?text:
+  const reach=weapon&&state?.fight&&hopperOpen(hopper)?
+   fieldReach(weapon,Math.hypot(position.x-hopper.feet.x,position.y-hopper.feet.y),state.weaponPractice?.[weapon]):null;
+  const counter=!weapon?'Equip gear':reach==='too-close'?'Step back':reach==='out-of-range'?'Move closer':
+   loading||magazine?.rounds===0?'Reload':hopper.strikeCooldown>0?'Recovering':'Counter now';
+  const status=unavailable?'Confirming field':windowCue&&windowCue.kind!=='counter'?windowCue.text:
    draw?'Drawing bow':practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
    bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
-   hopper.guard>0?'Braced':pikeContact==='too-close'?'Pike too close · step back':
-   pikeContact==='ready'?'In reach · thrust now':pikeContact==='out-of-range'?'Opening · get closer':text;
+   windowCue?.kind==='counter'?counter:hopper.guard>0?'Braced':text;
+  const hint=!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
+  if(host.controls.hasAttribute('data-counter-ready')!==hint)host.controls.toggleAttribute('data-counter-ready',hint);
   const enemyHealth=hopper.phase!=='idle'?state?.fight?.health:null;
   const key=[status,weapon,strikeDisabled,braceDisabled,eatDisabled,hopper.phase,enemyHealth,magazine?.rounds,loading,unavailable,busy].join(':');
   if(renderedControls===key)return;

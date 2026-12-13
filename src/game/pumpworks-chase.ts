@@ -9,6 +9,8 @@ export const HOPPER_MOVEMENT={
  patrolSeconds:9.6,chaseSpeed:1.75,windupSeconds:1.18,chargeSeconds:.28,restSeconds:1.18,
  strikeCooldown:FIELD_WEAPONS.rod.cooldown,braceSeconds:1.45,braceCooldown:2.2,
 } as const;
+export const SHARED_HOPPER_TIMING={windupSeconds:1.3,restSeconds:1.3} as const;
+const MAX_STEP=.065;
 type Phase='idle'|'chase'|'windup'|'charge'|'recover';
 export type FieldImpactKind='strike'|'counter'|'damage'|'blocked'|'bell'|'shell'|'heal'|'miss';
 export type FieldImpact={kind:FieldImpactKind;amount?:number;point:Point;until:number};
@@ -69,7 +71,7 @@ function setPhase(state:HopperMotion,phase:Phase,more:Partial<HopperMotion>={}):
 }
 
 export function stepHopper(state:HopperMotion,player:Point,seconds:number,enemyHealth=9,timing:{windupSeconds:number;restSeconds:number}=HOPPER_MOVEMENT):HopperStep{
- const dt=clamp(seconds,0,.065),rules=HOPPER_MOVEMENT;
+ const dt=clamp(seconds,0,MAX_STEP),rules=HOPPER_MOVEMENT;
  const active={...state,
   elapsed:state.elapsed+dt,guard:Math.max(0,state.guard-dt),
   braceCooldown:Math.max(0,state.braceCooldown-dt),strikeCooldown:Math.max(0,state.strikeCooldown-dt),
@@ -122,13 +124,32 @@ export function swingFieldWeapon(state:HopperMotion,player:Point,weapon:FieldWea
  const hit=withinReach&&!deflected?(counter?'counter' as const:'strike' as const):null;
  return {motion,hit,deflected,tooClose:reach==='too-close'};
 }
-export function braceForHopper(state:HopperMotion,player:Point):HopperMotion|null{
+export function braceForHopper(state:HopperMotion,player:Point,timing:{windupSeconds:number}=HOPPER_MOVEMENT):HopperMotion|null{
  if(state.phase==='idle'||state.braceCooldown>0||!inside(player))return null;
- return {...state,guard:HOPPER_MOVEMENT.braceSeconds,braceCooldown:HOPPER_MOVEMENT.braceCooldown};
+ // Each phase can round up by one simulation tick. Protect this telegraph
+ // through contact without extending a guard started before the warning.
+ const throughImpact=state.phase==='windup'?timing.windupSeconds-state.elapsed+HOPPER_MOVEMENT.chargeSeconds+2*MAX_STEP:0;
+ return {...state,guard:Math.max(HOPPER_MOVEMENT.braceSeconds,throughImpact),braceCooldown:HOPPER_MOVEMENT.braceCooldown};
 }
 
 export function pushHopper(state:HopperMotion,player:Point):HopperMotion{
  const dx=state.feet.x-player.x,dy=state.feet.y-player.y,reach=Math.hypot(dx,dy);
  if(reach<.01)return state;
  return {...state,feet:bounded({x:state.feet.x+dx/reach*STAFF_PUSH,y:state.feet.y+dy/reach*STAFF_PUSH})};
+}
+
+// The rail follows confirmed movement time. It never predicts a hit while disconnected.
+export function hopperWindow(m:HopperMotion,connected:boolean){
+ const timing=connected?SHARED_HOPPER_TIMING:HOPPER_MOVEMENT;
+ const left=(duration:number)=>clamp(1-m.elapsed/duration,0,1);
+ if(m.returning)return null;
+ if(m.phase==='windup'||m.phase==='charge'){
+  const threat=m.pattern==='splash'?'Splash':'Lunge';
+  const escape=m.pattern==='splash'?'move out':'sidestep';
+  const safe=m.guard>0;
+  return {kind:safe?'guard':'danger',text:threat+' · '+(safe?'braced':escape),
+   fraction:m.phase==='windup'?left(timing.windupSeconds):0};
+ }
+ if(hopperOpen(m))return {kind:'counter',text:'Counter',fraction:left(timing.restSeconds)};
+ return null;
 }

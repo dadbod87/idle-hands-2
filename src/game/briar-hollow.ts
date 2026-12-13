@@ -1,6 +1,6 @@
 import {advanceTowards,pursuitIntent,rushLanding} from './pursuit.ts';
 import {canStand,clearSegment,routeTo,type Point} from './world.ts';
-import {distance,warningHits,SWEEP_RADIUS,type LowerWarning} from './lower-pumpworks.ts';
+import {distance,warningHits,sweepHeading,SWEEP_RADIUS,type LowerWarning} from './lower-pumpworks.ts';
 import {FIELD_WEAPONS,fieldReach} from './field-weapons.ts';
 
 import {HOLLOW_WORLD,HOLLOW_START,HOLLOW_POSTS,HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} from './briar-hollow-room.ts';
@@ -16,7 +16,7 @@ const readyWeapon=FIELD_WEAPONS.rod;
 export type BriarVariant='mossward';
 type Phase='returning'|'patrol'|'chase'|'warning'|'opening'|'cleared';
 type HollowFoe={position:Point;health:number;phase:Phase;until:number;target:number;
- variant?:BriarVariant;
+ yieldSpace?:true;variant?:BriarVariant;
  warning:Extract<LowerWarning,{kind:'lunge'|'sweep'}>|null};
 export type BriarState={
  // Server-only pattern. The public warning geometry remains the source of truth.
@@ -30,7 +30,7 @@ const readyFoe=(variant?:BriarVariant):HollowFoe=>({position:patrol[0]!,health:H
  until:0,target:1,warning:null,...(variant?{variant}:{})});
 export function startHollow(at=0,variant?:BriarVariant):BriarState{
  return {player:HOLLOW_START,facing:{x:0,y:-1},health:HOLLOW_HEALTH,snack:true,foe:readyFoe(variant),
-  at,attackAt:0,effectUntil:0,wins:0,message:'Cross the posts if you want to spar.'};
+  at,attackAt:0,effectUntil:0,wins:0,message:'Cross the posts to spar. Step on the chalk footprints to dodge, then counter.'};
 }
 
 export function inHollow({x,y}:Point){
@@ -90,8 +90,13 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   const home=patrol[0]!;
   const next=routeTo('trail',foe.position,home,HOLLOW_WORLD)[0]??foe.position;
   const position=advanceTowards(foe.position,next,elapsed*4.5);
+  if(foe.yieldSpace&&inHollow(player)){
+   // A courtesy retreat is not an abandoned bout. Preserve damage and the next attack.
+   if(distance(position,home)<.001)return {...view,foe:{...readyFoe(foe.variant),health:foe.health}};
+   return {...view,foe:{...foe,position}};
+  }
   if(distance(position,home)<.001)return {...view,foe:readyFoe(foe.variant),message:'The clearing is quiet again.'};
-  return {...view,foe:{...foe,phase:'returning',position,until:0,warning:null},message:'Lost pursuit. The creature is heading home.'};
+  return {...view,foe:{...foe,phase:'returning',position,until:0,warning:null,yieldSpace:undefined},message:'Lost pursuit. The creature is heading home.'};
  }
  if(foe.phase==='warning'){
   const hit=briarThreat(player,foe.warning);
@@ -122,9 +127,14 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
  if((foe.phase==='opening'||foe.phase==='chase')&&at<foe.until)return view;
  const gap=distance(foe.position,player);
  const mossward=foe.variant==='mossward',wide=mossward||state.rematch==='sweep';
- if(inHollow(player)&&clear&&gap<=(wide?2.9:trigger)){
-  return {...view,foe:{...foe,phase:'warning',until:at+(wide?1620:warningMs),
-   warning:{kind:wide?'sweep':'lunge',from:foe.position,target:player}},
+ if(inHollow(player)&&clear&&gap<=(wide?2.9:trigger)+1e-9){
+  const warning:NonNullable<HollowFoe['warning']>={kind:wide?'sweep':'lunge',from:foe.position,target:player};
+  if(!counterSteps(warning).length){
+   // Never issue a locked attack in a pinch point with no safe return.
+   return {...view,foe:{...foe,phase:'returning',until:0,warning:null,yieldSpace:true},
+    message:'Too tight to dodge here. Move toward the center of the clearing.'};
+  }
+  return {...view,foe:{...foe,phase:'warning',until:at+(wide?1620:warningMs),warning},
    message:wide?sweepHint(foe.position,player):'Rush incoming. Step sideways.'};
  }
  if(intent==='follow'){
@@ -168,4 +178,26 @@ export function snackHollow(state:BriarState):BriarState{
  if(!state.health||state.health>=HOLLOW_HEALTH||!state.snack)return state;
  const heal=Math.min(2,HOLLOW_HEALTH-state.health);
  return {...state,snack:false,health:state.health+heal,message:'Restored '+heal+' Health. You kept the crumbs for emergencies.'};
+}
+
+// Fixed chalk marks around the landing. Never steer the player or move the
+// suggestions with their feet. Allow some error when aiming with a thumb.
+export function counterSteps(warning:NonNullable<HollowFoe['warning']>){
+ const {from,target,kind}=warning;
+ const landing=kind==='sweep'?from:target;
+ const heading=sweepHeading(from,target);
+ const result:Point[]=[];
+ for(const side of [-1,1]){
+  for(const degrees of [90,105,75,120,135,60,45,150,165,30,15]){
+   const a=heading+side*degrees*Math.PI/180;
+   const p={x:landing.x+1.32*Math.cos(a),y:landing.y+1.32*Math.sin(a)};
+   if(Math.hypot(p.x-target.x,p.y-target.y)>(kind==='sweep'?3.85:1.5))continue;
+   if(result.some(other=>Math.hypot(other.x-p.x,other.y-p.y)<1))continue;
+   if(!clearSegment('trail',target,p,HOLLOW_WORLD))continue;
+   if(![p,{x:p.x+.2,y:p.y},{x:p.x-.2,y:p.y},{x:p.x,y:p.y+.2},{x:p.x,y:p.y-.2}]
+    .every(q=>!briarThreat(q,warning)&&briarStrikeInReach(q,landing)&&clearSegment('trail',target,q,HOLLOW_WORLD)))continue;
+   result.push(p);break;
+  }
+ }
+ return result;
 }

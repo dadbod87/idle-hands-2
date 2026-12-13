@@ -102,7 +102,7 @@ export class BriarHollowPractice {
    const advanced=!mossward&&attempt.state.foe.phase==='cleared'&&!attempt.state.foe.variant;
    if(advanced)next.state.rematch='sweep';
    const message=advanced?'Another round is ready. Dodge the paw sweep, then the rush. One counter per dodge.':
-    mossward?'Mossward ready. Dodge the amber fan. Counter when the leaves droop.':anotherRound;
+    mossward?'Mossward ready. Dodge the amber fan to open the shell. Aim for the chalk footprints.':anotherRound;
    next.state.message=message;
    next.restartedFrom={id:intent.id,encounter:attempt.id,action:intent.action,message};
    this.attempts.set(resident,next);

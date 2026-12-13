@@ -4,7 +4,7 @@ import {paintBailiff} from './Bailiff.ts';
 import {HitLabel} from './HitLabel.ts';
 import {bailiffRush,combatReadout,contactLabels} from '../art/combat-readout.ts';
 import {SWEEP_HALF_ANGLE,SWEEP_RADIUS,sweepHeading} from '../game/lower-pumpworks.ts';
-import {RUSH_RADIUS,briarStrikeInReach} from '../game/briar-hollow.ts';
+import {RUSH_RADIUS,briarStrikeInReach,counterSteps} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
 import {cosmeticStep} from '../art/variety.ts';
 import {BRIAR_PRINT_STOP,HOLLOW_POSTS,HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
@@ -294,6 +294,16 @@ export class BriarHollowArt {
       for(const d of [.15,.33,.51,.69,.87]){
        this.lane.lineStyle(3,0xf8dc9f,1).lineBetween(source.x+(target.x-source.x)*d,source.y+(target.y-source.y)*d,
         source.x+(target.x-source.x)*(d+.07),source.y+(target.y-source.y)*(d+.07));
+      }
+     }
+     // A pair of chalk soles marks a safe return, distinct from the amber attack.
+     for(const step of counterSteps(foe.warning)){
+      const {x,y}=pixel(step);
+      this.lane.fillStyle(0x143c38,.9).fillCircle(x,y,11);
+      this.lane.lineStyle(1.5,0xafffe3,1).strokeCircle(x,y,11);
+      for(const d of [-1,1]){
+       this.lane.fillStyle(0xddffe9,1).fillEllipse(x+d*3,y+d*1.5-2,4,6)
+        .fillCircle(x+d*3,y+d*1.5+3,1.7);
       }
      }
     }

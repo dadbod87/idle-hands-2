@@ -11,3 +11,9 @@ These are captures of the compiled local game at the rematch checkpoint. Charact
 | [Silt hopper](hopper-1280-clear.png) | The player has crossed the edge of the locked lunge. The field strip reads clear. |
 
 To repeat, run npm run build followed by bash Play-Combat.command --check with the local PostgreSQL 16 tools and Chrome. Check the browser responses and the pictures together. A clear warning is provisional until the server resolves the attack. The [handoff](../../idle-hands-2/handoffs/2026-12-12-footwork.md) records test scope and remaining checks.
+
+## Bailiff poses
+
+[Patrol, lowered rush, raised paw, recovery and appeal](bailiff-poses.png) show the five poses drawn by the local Bailiff painter. This is a three-times-scale software rendering of the same drawing commands against a flat background. It omits Phaser compositing, player overlap, the ground, HP and lane cues. The earlier game screenshots above predate the shoulder, muzzle and paperwork pass.
+
+The 360 movement cases in tests/briar-footwork.test.ts use 20 fence approaches, two attack types, three fixed movement intervals and three reaction delays. Each tests all eight keyboard directions. At least two must escape, stay inside the clearing and allow a return counter. Standing still must take a hit. These tests use local simulation. They do not measure real device latency or player enjoyment.

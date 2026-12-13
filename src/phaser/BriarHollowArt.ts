@@ -199,6 +199,11 @@ export class BriarHollowArt {
   const ink=this.enemy;
   ink.clear();
   if(foe.phase==='cleared'){
+   if(!foe.variant){
+    ink.fillStyle(0x4d6048,.32).fillEllipse(0,8,53,18);
+    paintBailiff(ink,'cleared',0,0);
+    return;
+   }
    ink.fillStyle(0x789259,1).fillEllipse(-10,0,17,9).fillEllipse(8,-5,20,10).fillEllipse(2,7,15,8);
    ink.lineStyle(2,0x576d43,.9).lineBetween(-15,1,0,-2).lineBetween(0,1,15,-5);
    return;
@@ -244,6 +249,8 @@ export class BriarHollowArt {
   }
   const foe=value.field.foe;
   const same=this.previous?.encounter===value.encounter;
+  const counter=foe.phase==='opening'&&now<foe.until&&now>=(value.field.readyAt??0)&&
+   value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
   if(!same||value.sequence>this.sequence){
    const first=!same||!this.view||this.view.variant!==foe.variant;
    if(first){this.residentHit.clear();this.enemyHit.clear();}
@@ -257,11 +264,13 @@ export class BriarHollowArt {
     if(result.enemy)this.enemyHit.show(now,labels.enemy,result.enemy,'#ffdf84');
    }
    this.view=foe;this.sequence=value.sequence;
-   const counter=foe.phase==='opening'&&value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
+   const overlap=foe.phase==='cleared'&&!foe.variant&&
+    Math.abs(value.field.player.x-foe.position.x)*TILE<40&&Math.abs(value.field.player.y-foe.position.y)*TILE<48;
+   this.enemy.setAlpha(overlap ? .42 : 1);
    const moving=['patrol','chase','returning'].includes(foe.phase);
    const stride=reduced||foe.variant||!moving?0:Math.round(2*Math.sin(now/(foe.phase==='chase'?72:124)));
    const dx=(foe.warning?.target??value.field.player).x-foe.position.x;
-   const look=foe.variant||Math.abs(dx)<.6?0:Math.sign(dx);
+   const look=foe.variant||foe.phase==='cleared'||Math.abs(dx)<.6?0:Math.sign(dx);
    const pose=stride!==this.stride||look!==this.look;
    this.stride=stride;this.look=look;
    if(first||pose||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){
@@ -305,6 +314,10 @@ export class BriarHollowArt {
     this.swing.clear().setPosition(from.x,from.y).setDepth(from.y+2);
     this.swing.lineStyle(4,0xefd495,1).beginPath().arc(0,0,19,angle-.55,angle+.55).strokePath();
    }
+  }else if(counter!==this.counter){
+   // Local cooldown boundaries can fall between two authoritative snapshots.
+   this.counter=counter;
+   this.paintEnemy(foe,counter);
   }
   this.residentHit.paint(now,reduced);this.enemyHit.paint(now,reduced);
   if(!reduced&&foe.warning?.kind==='lunge'&&foe.until-now<=210){

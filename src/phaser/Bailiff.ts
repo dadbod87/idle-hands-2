@@ -6,7 +6,8 @@ type Foe=BriarPracticeView['field']['foe'];
 // dip into the windup. A brass town seal fastens the Bailiff's green collar.
 export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],stride:number,look:number,sweep=false){
  const dark=0x352526,umber=0x593531,fur=0x995239,honey=0xd88643,cream=0xffd488;
- const low=phase==='warning'&&!sweep,tired=phase==='opening',lift=low?7:tired?5:Math.abs(stride);
+ const seated=phase==='cleared',low=phase==='warning'&&!sweep,tired=phase==='opening';
+ const lift=low?7:tired?5:seated?3:Math.abs(stride);
  const oval=(color:number,x:number,y:number,w:number,h:number)=>g.fillStyle(color,1).fillEllipse(x,y,w,h);
  const shape=(color:number,...pts:number[])=>{
   g.fillStyle(color,1).beginPath().moveTo(pts[0],pts[1]);
@@ -14,17 +15,26 @@ export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],st
   g.closePath().fillPath();
  };
  const line=(color:number,w:number,x:number,y:number,u:number,v:number)=>g.lineStyle(w,color,1).lineBetween(x,y,u,v);
- const x=look*4,y=-29+lift;
+ const x=seated?0:look*5,y=-29+lift;
  for(const s of [-1,1]){
   oval(dark,s*18,-9,19,26);oval(umber,s*18,-9,15,22);
  }
  oval(dark,0,-19+lift,52,44-lift);oval(umber,0,-19+lift,48,40-lift);
  oval(fur,0,-24+lift,45,28);
+ // A high shoulder hump, catching the light above the ears.
+ oval(dark,-look*4,-30+lift,40,30);
+ oval(umber,-look*4,-29+lift,37,28);
+ shape(fur,-14,-38+lift,-6,-44+lift,-6,-41+lift,2,-45+lift,1,-42+lift,11,-44+lift,16,-36+lift);
  for(const s of [-1,1]){
   const raised=sweep&&s===(look||1);
-  const px=s*(raised?29:low?21:tired?19:16),py=raised?-25:4+stride*s;
+  const px=s*(raised?29:low?21:tired?19:seated?20:16),py=raised?-25:4+stride*s;
   line(dark,17,s*17,y+10,px,py-3);
   line(fur,12,s*17,y+10,px,py-3);
+  if(!raised){
+   const elbow=s*(low?21:17);
+   oval(fur,elbow,y+14,13,14);
+   shape(umber,elbow-6,y+13,elbow-1,y+17,elbow+5,y+13,elbow+4,y+17,elbow-1,y+20,elbow-5,y+17);
+  }
   oval(dark,px,py,17,11);oval(umber,px,py-1,13,8);
   if(raised){
    oval(0xd38962,px,py,8,6);
@@ -42,17 +52,34 @@ export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],st
   p(dark,14,-9,24,3,20,3,23,10,12,14,5,8);
   p(fur,13,-8,20,1,17,1,20,9,11,12,4,7);
   p(honey,11,-8,16,-1,12,-3,10,1,4,-3);
-  p(umber,3,0,15,-4,13,5,7,7);
-  if(tired)line(dark,2,x+s*6,y+2,x+s*12,y+3);
+  p(umber,4,0,13,-2,11,4,7,5);
+  if(seated){oval(dark,x+s*8,y+2,4,5);line(dark,1.6,x+s*5,y-4,x+s*11,y-2);}
+  else if(tired)line(dark,2,x+s*6,y+2,x+s*12,y+3);
   else{
    oval(dark,x+s*8,y+1,7,7);oval(low?0xffab28:cream,x+s*8,y+1,4,4);
    oval(dark,x+s*7,y+1,2,3);line(dark,2.6,x+s*4,y,x+s*13,y-(low?5:3));
   }
  }
- oval(dark,x,y+8,22,15);oval(cream,x,y+7,19,12);
+ const nose=x+(seated?0:look*3);
+ oval(dark,nose,y+8,23,16);oval(cream,nose,y+8,20,13);
  if(low){
-  oval(dark,x,y+11,15,9);oval(0xd86c63,x,y+13,8,3);
-  for(const s of [-1,1])shape(0xfff5cd,x+s*3,y+8,x+s*7,y+8,x+s*5,y+12);
- }else line(umber,1.7,x-3,y+11,x+3,y+11);
- oval(dark,x,y+5,11,7);oval(0xad8780,x-1,y+3,5,1.6);
+  oval(dark,nose,y+11,15,9);oval(0xd86c63,nose,y+13,8,3);
+  for(const s of [-1,1])shape(0xfff5cd,nose+s*3,y+8,nose+s*7,y+8,nose+s*5,y+12);
+ }else{
+  line(umber,1.5,nose,y+7,nose,y+11);
+  for(const s of [-1,1])line(umber,1.6,nose,y+11,nose+s*4,y+(seated?13:10));
+ }
+ oval(dark,nose,y+5,12,7);oval(0xad8780,nose-1,y+3,5,1.6);
+ if(seated){
+  // No health bar or warning pose. Court is adjourned for paperwork.
+  shape(dark,-17,-10,10,-7,7,10,-19,7);
+  shape(0xffedbc,-15,-8,8,-5,5,8,-17,5);
+  for(const dy of [-4,-1,2])line(0x946045,1,-11,dy,-3,dy+1);
+  oval(0xb64530,2,4,5,5);
+  oval(dark,-15,-3,10,9);oval(fur,-15,-3,7,6);
+  shape(dark,10,-3,15,-18,27,-26,25,-15,19,-8);
+  shape(cream,13,-6,17,-17,25,-23,23,-16,19,-14,22,-14,18,-10);
+  line(dark,1.8,3,0,21,-17);
+  oval(dark,11,-5,11,10);oval(fur,11,-5,8,7);
+ }
 }

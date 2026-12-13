@@ -160,6 +160,7 @@ export const lowerViewSchema=z.object({
     until:z.number().int().nonnegative(),warning:warning.nullable(),
   }).strict().nullable(),
   strikeCue:z.enum(['ready','out-of-range','too-close','blocked','closed','resetting','unarmed']).optional(),
+  clearOfWarning:z.literal(true).optional(),
   collectorCounterUsed:z.boolean(),
   collectorChallenge:z.object({
     token:z.uuid(),status:z.enum(['available','armed','fighting','won','ended']),salvagePending:z.literal(true).optional(),
@@ -204,6 +205,12 @@ export function warningHits(feet:Point,warning:LowerWarning,radius:number){
   const dx=target.x-from.x,dy=target.y-from.y;
   const fraction=Math.max(0,Math.min(1,((feet.x-from.x)*dx+(feet.y-from.y)*dy)/Math.max(.0001,dx*dx+dy*dy)));
   return Math.hypot(feet.x-from.x-dx*fraction,feet.y-from.y-dy*fraction)<=radius;
+}
+
+// Use the same locked geometry and occlusion for the warning and impact.
+export function lowerThreat(room:LowerRoom,feet:Point,warning:LowerWarning,id:LowerEnemyId){
+  return warningHits(feet,warning,LOWER_ENEMIES[id].radius)&&
+    clearSegment(room,warning.from,feet,LOWER_WORLDS[room]);
 }
 
 export function sweepHeading(from:Point,target:Point){

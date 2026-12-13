@@ -13,7 +13,7 @@ import {equippedArmor, fieldArmor, OATCAKE_HEAL} from '../src/game/pumpworks.ts'
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
 import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import {advanceLowerEnemy, collectorSalvageRemaining, clearedField, distance, enemiesIn, insideTerritory, LOWER_ENEMIES, LOWER_LOOT,
-  lowerStrikeContact, resolveLowerStrike, orchardSnackRemaining, ORCHARD_SNACK_HEAL, validDraw, warningHits, type LowerClaim, type LowerEnemy, type LowerEnemyId,
+  lowerStrikeContact, resolveLowerStrike, orchardSnackRemaining, ORCHARD_SNACK_HEAL, validDraw, lowerThreat, type LowerClaim, type LowerEnemy, type LowerEnemyId,
   type LowerInput, type LowerProgress, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {clearSegment, type Point, type Stop} from '../src/game/world.ts';
 import {lowerContactPractice, WEAPON_SKILL_NAMES, weaponRank} from '../src/game/weapon-practice.ts';
@@ -79,6 +79,9 @@ export class LowerWorksOuting {
   }
   view(playerId:string,outing:Outing,feet:Point,now:number):LowerView{
     const strikeCue=this.strikeCue(outing,feet,now);
+    const {enemy,room}=outing;
+    const clear=room&&enemy?.phase==='windup'&&enemy.warning&&now<enemy.until&&
+      !lowerThreat(room,feet,enemy.warning,enemy.id);
     const {collectorDial,...progress}=outing.progress;
     return {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
@@ -93,6 +96,7 @@ export class LowerWorksOuting {
       ...(this.bindTarget(outing,feet,now)?{bindReady:true as const}:{}),
       ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
       ...(outing.armorCondition?{armorCondition:outing.armorCondition}:{}),
+      ...(clear?{clearOfWarning:true as const}:{}),
       ...(strikeCue?{strikeCue}:{}),
       ...(outing.room===LOWER_ROOMS[1]&&outing.progress.collectorClaim?{collectorChallenge:{...outing.challenge,...(outing.salvagePending?{salvagePending:true as const}:{})}}:{}),
       encounter:outing.encounter,turn:outing.turn,collectorCounterUsed:outing.enemy?.id==='collector'&&outing.counterUsed,drawUntil:outing.draw?.until??null,
@@ -249,7 +253,7 @@ export class LowerWorksOuting {
     const config=LOWER_ENEMIES[enemy.id];
     if(enemy.phase==='windup'&&now>=enemy.until){
       const warning=enemy.warning!;
-      const hit=warningHits(feet,warning,config.radius)&&clearSegment(room,warning.from,feet,LOWER_WORLDS[room]);
+      const hit=lowerThreat(room,feet,warning,enemy.id);
       // A brace absorbs a charge. The pressure ring rewards actually leaving its radius.
       const guarded=braceCoversCharge(outing.braceAt-BRACE_RECOVERY_MS,outing.braceUntil,enemy.until,warning.kind==='pressure');
       if(hit&&!guarded){

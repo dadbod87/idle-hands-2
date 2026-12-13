@@ -1,3 +1,4 @@
+import {chargeLane} from './ChargeLane.ts';
 import {lowerRecoverySite} from '../game/lower-recovery.ts';
 import {ANNEX_STOPS,emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import type Phaser from 'phaser';
@@ -593,7 +594,7 @@ export class LowerWorksArt {
     if(engaged&&warning?.kind==='lunge'){
       const {from,target}=warning;
       const x=pixel(target.x),y=pixel(target.y),radius=LOWER_ENEMIES[engaged.id].radius*TILE;
-      cue.lineStyle(radius*2,0xd79453,.55).lineBetween(pixel(from.x),pixel(from.y),x,y);
+      chargeLane(cue,pixel(from.x),pixel(from.y),x,y,radius);
       cue.lineStyle(3,0x6e3928,1).strokeCircle(x,y,radius);
       cue.lineBetween(x-10,y,x+10,y).lineBetween(x,y-10,x,y+10);
     }else if(warning?.kind==='sweep'){

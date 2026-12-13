@@ -212,7 +212,7 @@ export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsU
     const inReach=phase==='opening'&&strikeCue==='ready';
     root.toggleAttribute('data-opening-in-reach',inReach);
     say(status,!active?'Checking the passage…':phase==='windup'?
-      (binding&&active.bindReady&&mana>=BIND_MANA?'Windup · Bind now':enemy?.warning?.kind==='pressure'?'Pressure burst · step out':
+      (active.clearOfWarning?'Clear · wait for the opening':binding&&active.bindReady&&mana>=BIND_MANA?'Windup · Bind now':enemy?.warning?.kind==='pressure'?'Pressure burst · step out':
         enemy?.warning?.kind==='sweep'?'Sweep · move out of the fan':'Lunge · move aside'):
       active.drawUntil?'Drawing bow · hold still':
       phase==='opening'?(active.collectorCounterUsed?'Shell recovering':

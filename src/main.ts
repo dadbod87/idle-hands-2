@@ -1,6 +1,6 @@
 import {tradePracticeGuide} from './ui/trade-lesson.ts';
 import {BriarStatement} from './game/briar-statement.ts';
-import {witnessSection} from './ui/briar-statement.ts';
+import {caseJournal,witnessSection} from './ui/briar-statement.ts';
 import {BriarScorecard} from './game/briar-scorecard.ts';
 import {lowerWarningSound} from './audio/lower-warning.ts';
 import {wardrobe} from './ui/traveler-style.ts';
@@ -1399,6 +1399,9 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   const record=document.createElement('section');record.className='journal-ready-return';
   const heading=document.createElement('h3');heading.textContent='Briar Hollow · This session';
   record.append(heading,paragraph(score.summary+' · '+score.detail),paragraph(score.streak),paragraph(score.goal));
+  const owner=town?.snapshot?.playerId;
+  if(owner)caseJournal(record,witnessBook,owner,['square','workshop','trail',BRIAR_HOLLOW].includes(session.room)?
+   id=>goNamedDestination('square',id):undefined);
   body.append(record);
  }
  const printOwned=ownsBriarPrint(briarAwards);

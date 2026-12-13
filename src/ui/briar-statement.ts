@@ -4,6 +4,7 @@ export function witnessSection(host:HTMLElement,person:string,book:BriarStatemen
  if(person!=='courier'&&person!=='clerk'&&person!=='caretaker')return;
  const choice=book.read(owner);
  if(!choice&&person!=='courier')return;
+ if(!afterAnswer)book.visit(owner,person);
  const section=document.createElement('section');
  section.className='journal-ready-return';
  const heading=document.createElement('h3');
@@ -11,6 +12,16 @@ export function witnessSection(host:HTMLElement,person:string,book:BriarStatemen
  const line=document.createElement('p');
  line.textContent=choice?choice[person]:'Pip unfolds a damp form. “For the record, what exactly happened out there?”';
  section.append(heading,line);
+ const update=()=>{
+  if(afterAnswer)return;
+  const file=book.caseFile(owner);
+  if(!file)return;
+  const status=document.createElement('p');
+  status.textContent=file.line;
+  if(file.done)heading.textContent='Case closed · The People v. Your Shoes';
+  section.append(status);
+ };
+ if(choice)update();
  if(!choice){
   const answers=document.createElement('div');
   for(const option of statements){
@@ -18,7 +29,7 @@ export function witnessSection(host:HTMLElement,person:string,book:BriarStatemen
    button.type='button';button.className='destination';button.textContent=option.answer;
    button.onclick=()=>{
     if(!section.isConnected||!book.answer(owner,option))return;
-    answers.remove();
+    answers.remove();update();
     line.textContent=option.courier;
     line.tabIndex=-1;line.focus();afterAnswer?.();
    };
@@ -27,4 +38,23 @@ export function witnessSection(host:HTMLElement,person:string,book:BriarStatemen
   section.append(answers);
  }
  host.append(section);
+}
+
+
+export function caseJournal(host:HTMLElement,book:BriarStatement,owner:string,walk?:(id:string)=>void){
+ const file=book.caseFile(owner);
+ if(!file)return;
+ const heading=document.createElement('h4'),line=document.createElement('p');
+ heading.textContent=file.done?'The People v. Your Shoes · Case closed':'The People v. Your Shoes';
+ line.textContent=file.line;
+ host.append(heading,line);
+ for(const id of file.stops){
+  if(!walk)break;
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='destination';
+  button.textContent='Walk to '+(id==='clerk'?'Marlow':id==='caretaker'?'Jun':'Pip');
+  button.onclick=()=>{if(host.isConnected&&book.caseFile(owner)?.stops.some(stop=>stop===id))walk(id);};
+  host.append(button);
+ }
 }

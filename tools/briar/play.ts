@@ -32,7 +32,7 @@ function letters(){
  const choice=book.read('solo');
  if(!choice)return;
  const replies=get('replies');
- for(const [name,message] of [['Marlow',choice.clerk],['Jun',choice.caretaker]]){
+ for(const [name,message] of [['Marlow',choice.clerk],['Jun',choice.caretaker],['Pip’s verdict',choice.verdict]]){
   const p=document.createElement('p');
   p.textContent=name+' · '+message;replies.append(p);
  }

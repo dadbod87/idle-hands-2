@@ -112,7 +112,8 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
    assert.equal(panel.open,true);
    if(!round){
     get('testimony').children[0].children[2].children[1].click();
-    assert.equal(get('replies').children.length,2);
+    assert.equal(get('replies').children.length,3);
+    assert.match(get('replies').children[2].textContent,/waltz/);
    }
    if(round<3){
     assert.equal(get('continue').hidden,false);

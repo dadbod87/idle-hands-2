@@ -1,0 +1,85 @@
+import {chartRoute,destinations,markedStop} from '../game/atlas-route.ts';
+import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_TREES} from '../game/town-expansion.ts';
+import type {Point} from '../game/world.ts';
+
+export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:string)=>void){
+ const group=document.createElement('section');
+ const viewport=document.createElement('div');
+ viewport.style.cssText='overflow:auto;max-height:45vh;border:2px solid #a78550;border-radius:10px;margin:10px auto;max-width:520px';
+ const canvas=document.createElement('canvas');
+ canvas.width=768;canvas.height=576;canvas.style.cssText='display:block;width:100%;max-width:none';
+ const select=document.createElement('select');
+ select.setAttribute('aria-label','Charted destination');
+ select.style.cssText='display:block;width:100%;min-height:44px;font:inherit;padding:6px';
+ select.add(new Option('Choose a discovered place',''));
+ const stops=destinations(marks);
+ for(const s of stops)select.add(new Option(s.name,s.id));
+ const zoom=document.createElement('button'),go=document.createElement('button');
+ for(const b of [zoom,go]){b.type='button';b.style.cssText='margin:4px 4px 0 0;min-height:44px;white-space:normal';}
+ const caption=document.createElement('p');caption.setAttribute('role','status');
+ viewport.append(canvas);group.append(viewport,select,zoom,go,caption);
+ zoom.textContent='Zoom in';
+ let expanded=false;
+ function center(){
+  const target=stops.find(s=>s.id===select.value)?.point??point??{x:64,y:48};
+  viewport.scrollLeft=target.x/128*canvas.clientWidth-viewport.clientWidth/2;
+  viewport.scrollTop=target.y/96*canvas.clientHeight-viewport.clientHeight/2;
+ }
+ zoom.onclick=()=>{
+  expanded=!expanded;
+  canvas.style.width=expanded?'220%':'100%';
+  zoom.textContent=expanded?'Zoom out':'Zoom in';
+  center();
+ };
+ canvas.onclick=e=>{
+  const r=canvas.getBoundingClientRect();
+  const id=markedStop(marks,{x:128*(e.clientX-r.left)/r.width,y:96*(e.clientY-r.top)/r.height},Math.max(2,128*16/r.width));
+  if(id){select.value=id;paint();}
+ };
+ select.onchange=()=>{paint();center();};
+ go.onclick=()=>{if(select.value)walk(select.value);};
+ function paint(){
+ const route=chartRoute(marks,point,select.value);
+ const chosen=stops.find(s=>s.id===select.value);
+ go.hidden=!chosen;
+ go.disabled=!!point&&!route;
+ go.textContent='Guide me to '+(chosen?.name??'');
+ caption.textContent=!chosen?'Gold squares mark familiar places. Tap a square or choose a destination above.':
+  route?'Dotted line to '+chosen.name+' · Hidden stretches stay dark. Move manually to cancel the walk.':
+  point?'No clear route from here. Step onto open ground and try again.':'Return to Ledgerwick to preview this route.';
+ const g=canvas.getContext('2d')!;
+ g.setTransform(6,0,0,6,0,0);g.fillStyle='#182e37';g.fillRect(0,0,128,96);
+ g.strokeStyle='#415156';g.lineWidth=.15;g.beginPath();
+ for(let i=0;i<192;i++){
+  const x=i%16*8,y=Math.floor(i/16)*8;
+  g.strokeRect(x,y,8,8);if(marks.has(String(i)))g.rect(x,y,8,8);
+ }
+ g.save();g.clip();g.fillStyle='#88ae79';g.fillRect(0,0,128,96);
+ g.fillStyle='#debe82';for(const rect of COMMONS_PATHS)g.fillRect(rect[0],rect[1],rect[2],rect[3]);
+ g.fillStyle='#478c9b';for(const rect of COMMONS_PONDS)g.fillRect(rect[0],rect[1],rect[2],rect[3]);
+ g.fillStyle='#355f4c';for(const p of COMMONS_TREES){g.beginPath();g.arc(p.x,p.y,.9,0,Math.PI*2);g.fill();}
+ if(route&&point){
+  g.beginPath();g.moveTo(point.x,point.y);
+  for(const p of route.path)g.lineTo(p.x,p.y);
+  g.strokeStyle='#163b44';g.lineWidth=1.45;g.stroke();
+  g.strokeStyle='#ffefb5';g.lineWidth=.8;g.setLineDash([1.5,1]);g.stroke();
+ }
+ g.restore();
+ const labels=[];
+ for(const stop of stops){
+  labels.push(stop.name);const {x,y}=stop.point;
+  g.fillStyle='#263748';g.fillRect(x-1.1,y-1.1,2.2,2.2);
+  g.fillStyle='#ffe69d';g.fillRect(x-.78,y-.78,1.56,1.56);
+  if(stop.id===select.value){
+   g.beginPath();g.arc(x,y,3.1,0,Math.PI*2);g.strokeStyle='#ffdf75';g.lineWidth=.85;g.stroke();
+  }
+  if(!stop.id.startsWith('commons-')&&stop.id!==select.value)continue;
+  g.font='bold 3.2px Georgia';g.textAlign='center';g.strokeStyle='#162c33';g.lineWidth=1;
+  g.strokeText(stop.name,x,y-2);g.fillText(stop.name,x,y-2);
+ }
+ if(point){g.beginPath();g.arc(point.x,point.y,1.7,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle='#a33620';g.lineWidth=.8;g.stroke();}
+ canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Discovered landmarks · '+(labels.join(', ')||'none yet'));
+ }
+ paint();
+ return group;
+}

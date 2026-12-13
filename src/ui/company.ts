@@ -5,38 +5,13 @@ import {drownedPath} from './drowned-path.ts';
 import {wickPhase,wickTarget,closeToWick,WICK_ROUTES,type WickGarden} from '../game/wick-garden.ts';
 import {questStep,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
-import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_STOPS,COMMONS_TREES} from '../game/town-expansion.ts';
+import {townChart} from './town-chart.ts';
+import {COMMONS_STOPS} from '../game/town-expansion.ts';
 import type {Room,Point} from '../game/world.ts';
 
 const headers={'X-IH2-Schema':TOWN_SCHEMA,'Content-Type':'application/json'};
 import {chapters,storyArchive} from '../game/ferry-archive.ts';
 const side=[['commons-west','Willow meadow'],['commons-meadow','South meadow'],['commons-green','East Commons']] as const;
-function chart(marks:Set<string>,point?:Point){
- const canvas=document.createElement('canvas');
- canvas.width=768;canvas.height=576;canvas.style.cssText='display:block;width:100%;max-width:440px;margin:10px auto;border:2px solid #a78550;border-radius:10px';
- const g=canvas.getContext('2d')!;
- g.scale(6,6);g.fillStyle='#182e37';g.fillRect(0,0,128,96);
- g.strokeStyle='#415156';g.lineWidth=.15;g.beginPath();
- for(let i=0;i<192;i++){
-  const x=i%16*8,y=Math.floor(i/16)*8;
-  g.strokeRect(x,y,8,8);if(marks.has(String(i)))g.rect(x,y,8,8);
- }
- g.save();g.clip();g.fillStyle='#88ae79';g.fillRect(0,0,128,96);
- g.fillStyle='#debe82';for(const rect of COMMONS_PATHS)g.fillRect(rect[0],rect[1],rect[2],rect[3]);
- g.fillStyle='#478c9b';for(const rect of COMMONS_PONDS)g.fillRect(rect[0],rect[1],rect[2],rect[3]);
- g.fillStyle='#355f4c';for(const p of COMMONS_TREES){g.beginPath();g.arc(p.x,p.y,.9,0,Math.PI*2);g.fill();}
- g.restore();
- const labels=[];
- for(const stop of COMMONS_STOPS)if(marks.has(stop.id)){
-  labels.push(stop.name);const {x,y}=stop.point;
-  g.fillStyle='#ffe69d';g.fillRect(x-1,y-1,2,2);
-  g.font='bold 3.2px Georgia';g.textAlign='center';g.strokeStyle='#162c33';g.lineWidth=1;
-  g.strokeText(stop.name,x,y-2);g.fillText(stop.name,x,y-2);
- }
- if(point){g.beginPath();g.arc(point.x,point.y,1.7,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle='#a33620';g.lineWidth=.8;g.stroke();}
- canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Discovered landmarks · '+(labels.join(', ')||'none yet'));
- return canvas;
-}
 export async function readWick():Promise<WickGarden>{
  const r=await fetch('/api/town/atlas',{headers,cache:'no-store'});
  if(!r.ok)throw Error();
@@ -120,7 +95,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
   }
   const count=marks.filter((m:string)=>/^\d+$/.test(m)).length;
   note('Ledgerwick · '+count+' / 192 sectors','h3');
-  page.append(chart(seen,point));
+  page.append(townChart(seen,point,id=>go('square',id)));
   note(point?'The white marker shows your position. Dark squares are unexplored.':'Step outside into town to see your position.');
   const next=side.find(([id])=>!seen.has(id));
   if(next){

@@ -58,7 +58,8 @@ Related IH2 tasks 070, 211, 216, 225, 247.
 Related IH2 tasks 206, 229, 230, 232.
 
 - [x] Reveal sectors only near accepted movement, retain dark outlined territory and persist discoveries per account. See [company evidence](../evidence/company/README.md).
-- [ ] Add square streets, doors, depots, a legend, player heading, zoom and selectable discovered destinations. Hide secret paths and undiscovered rewards.
+- [x] Check selection, fog secrecy and all 210 directed routes between 15 [Atlas destinations](../../tests/atlas-route.test.ts).
+- [ ] Check landmark selection, zoom, keyboard and touch on physical screens. Add player heading and verify guided walking, secret paths and locked doors in the browser.
 - [ ] Extend charts to Inkwood, Mossbank, the valley, underground floors and neighborhood districts. Separate terrain knowledge from temporary party markers.
 - [ ] Give every route a walking option, cancel control, accessible text directions and an explanation for locked passages.
 - [ ] Walk every transition both ways with a fresh and advanced save. Check no blank edge, impassable spawn, unintended shortcut or stranded character.

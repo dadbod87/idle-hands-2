@@ -43,7 +43,19 @@ try{
  }
  await p.getByText('Keeper of the Crossing',{exact:true}).waitFor({timeout:2000});
  await p.getByText(/Fairground scout/).waitFor({timeout:2000});
+ const chart=p.getByRole('combobox',{name:'Charted destination'});
+ await chart.selectOption('commons-pond');
+ await p.getByRole('button',{name:'Zoom in',exact:true}).click();
+ const canvas=p.locator('canvas[aria-label^="Discovered landmarks"]');
+ assert(await canvas.evaluate(el=>el.clientWidth>el.parentElement.clientWidth));
+ await shot('charted-route');
+ await p.getByRole('button',{name:'Zoom out',exact:true}).click();
+ await p.getByRole('button',{name:'Guide me to Founders’ pond',exact:true}).click();
+ await chart.waitFor({timeout:60000});
  const complete=await atlas(p);
+ assert.equal(complete.location.room,'square');
+ const feet=complete.location.position;
+ assert(Math.hypot(feet.x-69,feet.y-68)<2);
  const cookies=await p.context().cookies(base+'/api/town/atlas');
  const token=cookies.find(c=>c.name==='ih2_company');
  assert(token?.httpOnly);

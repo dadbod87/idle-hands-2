@@ -1,12 +1,14 @@
 import {RiverMill} from '../src/phaser/RiverMill.ts';
-import {millPhase,newMill} from '../src/game/river-mill.ts';
+import {millSignal,newMill,MILL_EXTENSIONS} from '../src/game/river-mill.ts';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 // Capture the real drawing calls. This isolates the artwork from camera and terrain.
 const color=n=>'#'+n.toString(16).padStart(6,'0');
 class Layer {
- parts=[];degrees=0;
+ parts=[];degrees=0;visible=true;alpha=1;
+ setVisible(v){this.visible=v;return this;}
+ setAlpha(a){assert(a>=0&&a<=1);this.alpha=a;return this;}
  clear(){this.parts=[];return this;}
  setPosition(x,y){this.x=x;this.y=y;return this;}
  setDepth(d){this.depth=d;return this;}
@@ -28,20 +30,35 @@ class Layer {
 }
 const layers=[];
 const mill=new RiverMill({add:{graphics(){const layer=new Layer();layers.push(layer);return layer;}}});
-const scene=()=>layers.map(l=>'<g transform="translate('+(l.x-layers[0].x)+' '+(l.y-layers[0].y)+') rotate('+l.degrees+')">'+l.parts.join('')+'</g>').join('');
+const [walls,beacon,wheel]=layers;
+assert(walls.depth<wheel.depth&&wheel.depth<beacon.depth);
+const scene=()=>layers.filter(l=>l.visible).sort((a,b)=>a.depth-b.depth).map(l=>'<g opacity="'+l.alpha+'" transform="translate('+(l.x-layers[0].x)+' '+(l.y-layers[0].y)+') rotate('+l.degrees+')">'+l.parts.join('')+'</g>').join('');
 const images=[];
 for(let deliveries=0;deliveries<=18;deliveries++){
  const state={...newMill(),deliveries,deadline:deliveries&&deliveries%6===0?3000:0};
- mill.paint(millPhase(state,1000),1000,false);
+ mill.paint(millSignal(state,1000),1000,false);
  const before=scene();
- mill.paint(millPhase(state,3000),3000,false);
+ mill.paint(millSignal(state,3000),3000,false);
  if(state.deadline)assert.notEqual(scene(),before);
- assert.equal(layers[1].parts.length>0,deliveries===18);
+ assert.equal(wheel.parts.length>0,deliveries===18);
  images.push(scene());
 }
 assert.equal(new Set(images).size,19);
-mill.paint(millPhase({...newMill(),deliveries:18},6000),6000,true);
-assert.equal(layers[1].degrees,0);
+mill.paint(millSignal({...newMill(),deliveries:18},6000),6000,true);
+assert.equal(wheel.degrees,0);
+const expanded=new Set([scene()]);
+for(const extension of MILL_EXTENSIONS){
+ const state={...newMill(),deliveries:18,workers:{a:{count:18+extension.at,nextAt:0,leg:0,route:0}}};
+ mill.paint(millSignal(state,6000),6000,true);
+ assert.equal(beacon.visible,extension.name==='Ferry beacon');
+ assert.equal(wheel.degrees,0);
+ expanded.add(scene());
+}
+assert.equal(expanded.size,4);
+assert.equal(beacon.alpha,1);
+mill.paint(millSignal({...newMill(),deliveries:18},9000),9000,false);
+assert.equal(beacon.visible,false);
+assert.equal(wheel.degrees,180);
 mill.destroy();assert(layers.every(l=>l.parts.length===0));
 const stages=['Ruins','Footings','Timber frame','Open mill'];
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 340" width="1040" height="340">
@@ -60,4 +77,4 @@ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 340" width=
 </svg>`;
 await mkdir('.local',{recursive:true});
 await writeFile('.local/Riverwalk-Mill.svg',svg);
-console.log('All 19 delivery counts differ. Three deadlines, wheel, reduced motion and cleanup passed.');
+console.log('All 19 delivery counts differ. Three deadlines, wheel, all extensions, beacon, reduced motion and cleanup passed.');

@@ -165,7 +165,10 @@ export class BriarControls {
   if(!this.hooks.canAct())return;
   if(warning&&field.foe.until-this.hooks.now()>120)this.hooks.cue(field.foe.warning?.kind==='sweep'?'sweep':'briar-rustle');
   else if(same&&field.health<previous.field.health)this.hooks.cue('thud');
-  else if(same&&field.foe.health<previous.field.foe.health)this.hooks.cue('swing');
+  else if(same&&field.foe.health<previous.field.foe.health){
+   this.hooks.cue('swing');
+   if(field.foe.phase==='cleared')this.hooks.cue(field.foe.variant?'seedpod':'stamp');
+  }
   else if(same&&field.health>previous.field.health)this.hooks.cue('heal');
  }
  keyPress(event:KeyboardEvent){

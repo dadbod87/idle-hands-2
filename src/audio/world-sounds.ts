@@ -12,7 +12,7 @@ export function effectChannel(cue:WorldCue):EffectChannel{
 }
 export function cueLane(cue:WorldCue){
   if(cue==='lunge'||cue==='splash'||cue==='briar-rustle'||cue==='sweep'||cue==='pressure')return 'warning';
-  if(cue==='contact'||cue==='block'||cue==='thud'||cue==='counter')return 'impact';
+  if(cue==='stamp'||cue==='seedpod'||cue==='contact'||cue==='block'||cue==='thud'||cue==='counter')return 'impact';
   return effectChannel(cue);
 }
 

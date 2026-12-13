@@ -66,3 +66,26 @@ export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:n
   path(ivory,x-3,chin+1,x+3,chin+1,x,chin+4);
  }else line(amber,2.5,-12,chin-5,12,chin-5);
 }
+
+// The keeper folds into a hollow stump. A last green shoot survives the bout.
+export function paintFallenMossward(g:Phaser.GameObjects.Graphics){
+ const oval=(color:number,x:number,y:number,w:number,h:number)=>g.fillStyle(color,1).fillEllipse(x,y,w,h);
+ oval(0x243b31,0,1,54,22);
+ oval(0x624333,0,0,49,18);
+ for(const x of [-18,-9,1,12,20])
+  g.lineStyle(2,0x362e25).lineBetween(x,-4,x-2,6-Math.abs(x)*.16);
+ oval(0x273e32,0,-6,50,19);
+ oval(0x87a75c,0,-7,45,15);
+ oval(0xd2a96a,0,-7,36,13);
+ oval(0x80543b,0,-7,28,10);
+ oval(0xcc965c,0,-7,23,7);
+ oval(0x3e3027,0,-7,16,5);
+ for(const s of [-1,1]){
+  oval(0x34563d,s*20,4,16,9);
+  oval(0x8eaf5e,s*22,2,11,5);
+  oval(0xf4b746,s*15,6,6,4);
+ }
+ g.lineStyle(3,0x274834).lineBetween(-1,-7,2,-20);
+ oval(0x274834,-4,-18,13,8);oval(0xa3c65f,-4,-19,10,5);
+ oval(0x274834,7,-21,13,9);oval(0xd4e984,7,-22,10,6);
+}

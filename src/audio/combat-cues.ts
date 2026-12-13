@@ -1,7 +1,9 @@
-export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter'] as const;
+export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
+ stamp:{body:156,tail:51,seconds:.178,noise:.22,gain:.15},
+ seedpod:{body:450,tail:174,seconds:.174,noise:.33,gain:.14},
  lunge:{body:145,tail:225,seconds:.17,noise:.24,gain:.09},
  splash:{body:199,tail:285,seconds:.17,noise:.68,gain:.11},
  'briar-rustle':{body:155,tail:313,seconds:.18,noise:.53,gain:.115},
@@ -33,7 +35,14 @@ export function renderFieldCue(cue:FieldCue,rate:number){
   phase+=2*Math.PI*(body+(tail-body)*part)/rate;
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   const grain=(seed/4294967296-.5)*2;
-  clip[i]=i===frames-1?0:fade*gain*(Math.sin(phase)*(1-noise)+grain*noise);
+  let sample=fade*(Math.sin(phase)*(1-noise)+grain*noise);
+  if(cue==='stamp'||cue==='seedpod'){
+   // A wooden knock followed by a small brass ring or two dry seeds.
+   const after=Math.max(0,(part-.32)/.68);
+   const ring=cue==='stamp'?Math.sin(2*Math.PI*850*i/rate):Math.sin(2*phase)*Math.cos(3*Math.PI*after);
+   sample=.78*sample+.4*ring*Math.sin(Math.PI*after)**2;
+  }
+  clip[i]=i===frames-1?0:gain*sample;
  }
  return clip;
 }

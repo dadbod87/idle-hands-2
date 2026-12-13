@@ -1,7 +1,8 @@
 import {briarBoundary} from './BriarBoundary.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
-import {paintMossward} from './Mossward.ts';
+import {hollowFinish} from '../art/hollow-finish.ts';
+import {paintMossward,paintFallenMossward} from './Mossward.ts';
 import {paintBailiff} from './Bailiff.ts';
 import {HitLabel} from './HitLabel.ts';
 import {bailiffRush,combatReadout,contactLabels,confirmedSwing,swingPose} from '../art/combat-readout.ts';
@@ -37,6 +38,7 @@ export class BriarHollowArt {
  private sequence=0;
  private warningKey='';
  private lastSwing=0;
+ private landedAt:number|null=null;
  private counter=false;
  private stride=0;
  private look=0;
@@ -196,8 +198,7 @@ export class BriarHollowArt {
     paintBailiff(ink,'cleared',0,0);
     return;
    }
-   ink.fillStyle(0x789259,1).fillEllipse(-10,0,17,9).fillEllipse(8,-5,20,10).fillEllipse(2,7,15,8);
-   ink.lineStyle(2,0x576d43,.9).lineBetween(-15,1,0,-2).lineBetween(0,1,15,-5);
+   paintFallenMossward(ink);
    return;
   }
   if(foe.phase==='chase'){
@@ -242,6 +243,10 @@ export class BriarHollowArt {
    const freshSwing=value.field.effectUntil!==this.lastSwing&&value.field.effectUntil>now;
    const contact=freshSwing?confirmedSwing(this.previous,snapshot,briarStrikeInReach(value.field.player,foe.position),
     foe.phase!=='opening'):undefined;
+   if(first||foe.phase!=='cleared'){
+    this.landedAt=null;
+    this.enemy.setRotation(0).setScale(1);
+   }else if(this.phase!=='cleared'&&foe.phase==='cleared'&&!reduced)this.landedAt=now;
    this.previous=snapshot;
    if(result.player||result.enemy||contact){
     const labels=contactLabels(pixel(value.field.player),pixel(foe.position));
@@ -251,7 +256,7 @@ export class BriarHollowArt {
      this.enemyHit.show(now,labels.enemy,contact==='miss'?'Miss':'Guarded','#fff1cf');
    }
    this.view=foe;this.sequence=value.sequence;
-   const overlap=foe.phase==='cleared'&&!foe.variant&&
+   const overlap=foe.phase==='cleared'&&
     Math.abs(value.field.player.x-foe.position.x)*TILE<40&&Math.abs(value.field.player.y-foe.position.y)*TILE<48;
    this.enemy.setAlpha(overlap ? .42 : 1);
    const moving=['patrol','chase','returning'].includes(foe.phase);
@@ -329,6 +334,26 @@ export class BriarHollowArt {
    const target=pixel(foe.position),fraction=Math.min(1,delta/105);
    const x=Phaser.Math.Linear(this.enemy.x,target.x,fraction),y=Phaser.Math.Linear(this.enemy.y,target.y,fraction);
    if(x!==this.enemy.x||y!==this.enemy.y)this.enemy.setPosition(x,y).setDepth(y);
+  }
+  if(this.landedAt!==null){
+   const moss=!!foe.variant;
+   const f=hollowFinish(now-this.landedAt,moss,reduced);
+   const ink=this.enemy,{x,y}=pixel(foe.position);
+   ink.clear().setPosition(x,y-f.lift).setDepth(y).setRotation(f.tilt).setScale(1+.09*f.dip,1-.24*f.dip);
+   if(f.fallen)this.paintEnemy(foe,false);
+   else if(moss)paintMossward(ink,'opening',0,0);
+   else paintBailiff(ink,'opening',0,0);
+   if(f.done)this.landedAt=null;
+   else for(let i=0;i<6;i++){
+    const side=i%2?1:-1;
+    const u=side*(7+(20+3*i)*f.distance),v=-4-(16+i*5)*f.scatter;
+    ink.fillStyle(moss?[0xbddd67,0xedaa44,0x548040][i%3]:0xffedbc,f.scatter);
+    if(moss)ink.fillEllipse(u,v,8,4);
+    else{
+     ink.fillRect(u-3,v-4,6,8);
+     ink.lineStyle(1,0x864c31,f.scatter).lineBetween(u-2,v-1,u+2,v-1);
+    }
+   }
   }
   const pose=swingPose(value.field.effectUntil-now,reduced);
   if(pose)this.swing.setRotation(pose.turn).setScale(pose.scale).setAlpha(pose.alpha);

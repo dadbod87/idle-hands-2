@@ -1,3 +1,4 @@
+import {atlasIndex,revealAtlasPage} from './atlas-index.ts';
 import {shoreStory} from '../game/two-waters.ts';
 import {ferryLetter} from './ferry-letter.ts';
 import type {PondNote} from '../audio/pond-bells.ts';
@@ -39,6 +40,8 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
    ferryLetter(page,index,go,explore);
    return;
   }
+  const bookmark=atlasIndex(page);
+  bookmark('The last ferry',status);
   status.textContent=name+' · '+(index<0?'The last ferry · Epilogue':'The last ferry · '+(index+1)+' of '+chapters.length);
   if(index<0){
    note('Keeper of the Crossing','h3');
@@ -52,6 +55,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
   if(mill&&lesson)showMill(page,mill,location,millFocus,lesson.millWalk,()=>{
    page.remove();void companyBook(body,go,point,onGarden,lesson,false,true);
   });
+  if(mill&&lesson)bookmark('Riverwalk mill');
   const letters=storyArchive(seen,garden.memories);
   if(letters.length){
    const archive=document.createElement('details');
@@ -71,13 +75,13 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
    };
    menu.onchange=read;
    archive.ontoggle=()=>{if(archive.open)read();else reader.replaceChildren();};
-   archive.append(label,menu,reader);page.append(archive);
+   archive.append(label,menu,reader);page.append(archive);bookmark('Ferry letters');
   }
   if(lesson){
    const work=lesson.work;
    const step=questStep(work);
    if(!work.stats.planterPlacedAfterCraft){
-    note('First trade · A window for Mara','h3');
+    bookmark('First trade',note('First trade · A window for Mara','h3'));
     note('The ferryman wants something living in his sister’s window. Make a planter and give it a spot in your workshop until she returns.').dataset.spoken='lesson';
     const missing=RESOURCE_IDS.filter(id=>work.inventory[id]<RECIPES.planter.cost[id]);
     if(step.id==='gather'){
@@ -102,9 +106,12 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
   }
   const count=marks.filter((m:string)=>/^\d+$/.test(m)).length;
   note('Ledgerwick · '+count+' / 192 sectors','h3');
+  bookmark('Map');
   page.append(townChart(seen,point,id=>go('square',id)));
   note(point?'The white marker shows your position. Dark squares are unexplored.':'Step outside into town to see your position.');
   if(storm)stormPanel(page,storm,location,()=>go('square','commons-meadow'));
+  if(storm)bookmark('Stormhart');
+  bookmark('Side quests',note('Field notes','h3'));
   if(seen.has('commons-market')||seen.has('pond-lily')||seen.has('pond-reed'))note(shoreStory(seen));
   const next=side.find(([id])=>!seen.has(id));
   if(next){
@@ -124,11 +131,10 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
     return latest;
    };
    const gardenHeading=note('The keeper’s garden','h3');
-   if(gardenFocus&&!postFocus)requestAnimationFrame(()=>gardenHeading.scrollIntoView({block:'start'}));
+   bookmark('Keeper’s garden',gardenHeading);
+   if(gardenFocus&&!postFocus)revealAtlasPage(gardenHeading);
    note(g.lantern?'Lantern bound · '+g.flowers+(g.flowers===1?' bloom · ':' blooms · ')+g.memories+' crossings lit':'Mara left a packet of seeds beside a weathered grave in Willow meadow. Grow a bloom, then bind its light at the work bench.');
    if(g.memories>0)note(WICK_ROUTES[(g.memories-1)%WICK_ROUTES.length].memory).dataset.spoken='echo'+((g.memories-1)%WICK_ROUTES.length);
-   if(g.memories>=3)drownedPath(page,g,location,()=>go('square','commons-pond'),send,()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);},lesson?.cue);
-   if(g.memories>=3)nightPostPanel(page,g,location,(room,id)=>go(room,id,true),send,conflict=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true,false,true,undefined,conflict);},postFocus,mill?.level??0,postConflict);
    const minutes=(lily=false)=>plantingMinutes(!!mill?.open,mill?.level??0,!!g.warmSoil,lily);
    if(g.warmSoil)note('Warm soil · next planting grows faster.');
    if(target.action==='kindle')note(target.text+' · Follow your lantern to '+target.name+'.');
@@ -165,8 +171,15 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
     plant(target.label,target.action);
     if(target.action==='sow'&&g.tideSeed)plant('Plant tide lily · '+minutes(true)+' min · 2 blooms','plant-lily');
    }else action('Garden route · '+target.name,()=>go(target.room,target.id));
+   if(g.memories>=3){
+    drownedPath(page,g,location,()=>go('square','commons-pond'),send,()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);},lesson?.cue);
+    bookmark('Drowned path');
+    nightPostPanel(page,g,location,(room,id)=>go(room,id,true),send,conflict=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true,false,true,undefined,conflict);},postFocus,mill?.level??0,postConflict);
+    bookmark('Night post');
+   }
   }
   note('Your town workshop, home and discoveries follow your account. The separate solo game uses this browser.');
+  bookmark('Account');
   action('Sign out',async()=>{
    try{const r=await fetch('/api/town/logout',{method:'POST',headers,body:'{}'});if(r.ok||r.status===401){window.location.replace('/');return;}}catch{}
    note('Could not confirm sign out. Try again.');

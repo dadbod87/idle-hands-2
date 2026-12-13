@@ -1,3 +1,4 @@
+import {revealAtlasPage} from './atlas-index.ts';
 import {REQUESTS,postSignature,postRequest,postTitle,postBook,postOptions,type PostAction} from '../game/night-post.ts';
 import type {WickGarden,WickPlace} from '../game/wick-garden.ts';
 
@@ -9,7 +10,7 @@ export function nightPostPanel(page:HTMLElement,g:WickGarden,p:WickPlace,go:(roo
  summary.textContent='Night post · '+b.cards+' / 6 cards · '+b.seals+' seals';
  panel.append(summary);page.append(panel);
  panel.open=focus;
- if(focus)requestAnimationFrame(()=>summary.scrollIntoView({block:'start'}));
+ if(focus)revealAtlasPage(summary);
  const note=(line:string)=>{const el=document.createElement('p');el.textContent=line;panel.append(el);return el;};
  if(conflict)note('That action was declined. Here’s the latest saved balance.').setAttribute('role','status');
  if(!b.letters&&!b.albums)note('“The ferry takes no mail. But press a flower between two pages and my sister can smell the orchard.” — Mara');

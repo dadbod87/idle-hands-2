@@ -284,3 +284,6 @@
   radial-gradient(ellipse 63px 51px at 50% 43%, rgba(255,218,141,.46), rgba(247,186,100,.15) 58%, transparent 100%),
   radial-gradient(ellipse 67px 29px at 50% 79%, rgba(255,211,131,.24), transparent 100%);
 }
+
+/* Keep the folded chart and its bookmarks aligned when the dialog grows. */
+dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}

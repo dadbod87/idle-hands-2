@@ -10,6 +10,7 @@ class ElementStub{
  style={};textContent='';open=false;isConnected=true;scrolled=false;
  onclick?:()=>Promise<void>|void;
  append(el:ElementStub){this.children.push(el);}
+ closest(){return null;}
  scrollIntoView(){this.scrolled=true;}
  setAttribute(){}
 }

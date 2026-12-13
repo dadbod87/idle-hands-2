@@ -1,3 +1,4 @@
+import {revealAtlasPage} from './atlas-index.ts';
 import {gameMotion} from '../ui/motion-preference.ts';
 import {AWAKEN,awakening,trials,stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,stormPreview,stormCredit,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
@@ -157,7 +158,7 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
  }
  page.append(box);
  box.open=local;
- if(local&&!channel)requestAnimationFrame(()=>{if(box.isConnected)title.scrollIntoView({block:'start'});});
+ if(local&&!channel)revealAtlasPage(title);
  const sync=(e:Event)=>receive((e as CustomEvent<StormView>).detail);
  events.addEventListener('ih2-storm',sync);
  box.ontoggle=paint;

@@ -1,3 +1,4 @@
+import {revealAtlasPage} from './atlas-index.ts';
 import {plantingMinutes} from '../game/wick-garden.ts';
 import {albumSeals} from '../game/night-post.ts';
 import {millRank,MILL_EXTENSIONS,MILL_PINS,millStop,MILL_STAGES,nearMillTask,type MillOrder,type MillPlace} from '../game/river-mill.ts';
@@ -10,7 +11,7 @@ export function showMill(page:HTMLElement,order:Board,here:MillPlace,focus:boole
  summary.style.cssText='cursor:pointer;padding:12px 0;font-weight:bold';
  summary.textContent='Riverwalk mill · '+(order.open?'Open for orders':order.total+' / 18 loads');
  box.append(summary);page.append(box);
- if(focus)requestAnimationFrame(()=>summary.scrollIntoView({block:'start'}));
+ if(focus)revealAtlasPage(summary);
  const note=(line:string)=>{const p=document.createElement('p');p.textContent=line;box.append(p);return p;};
  const button=(label:string,run:()=>void)=>{
   const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=run;

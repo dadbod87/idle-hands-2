@@ -5,7 +5,7 @@ import {residentArt,residentFrame} from '../art/variety.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {dressSet,isDress,outfitName,SLOTS,STYLES,sets,type Dress} from '../game/traveler-style.ts';
 
-export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void){
+export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void,openTub=false){
  const root=document.createElement('section');
  root.className='traveler-style';body.append(root);
  const status=document.createElement('p');
@@ -92,5 +92,9 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void)
   }
   base.onload=paint;base.onerror=()=>{status.textContent='Preview unavailable. Reopen Wardrobe to retry.';};
   base.src='/art/variety/resident-'+rig+'.svg';refresh();
+  if(openTub){
+   if(draft.coat==='plain'&&draft.head==='plain')status.textContent='Choose a piece, then open the dye tub.';
+   else tub.root.open=true;
+  }
  }catch{status.textContent='Could not load your outfit. Reopen Wardrobe to retry.';}
 }

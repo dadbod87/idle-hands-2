@@ -19,7 +19,7 @@ import {KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,type KerchiefDye,type KerchiefTie,typ
 import type {TownClient} from './town-client.ts';
 import './tailoring.css';
 
-type Host={open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:(order:SewingOrderStart)=>void;openShirt:()=>void;openTrousers:()=>void;openGloves:()=>void;openApron:()=>void;openJerkin?:()=>void;openDressing?:()=>void};
+type Host={dyeTub?:()=>void;open:(title:string)=>void;body:HTMLElement;atTable:()=>boolean;cue:()=>void;look:()=>OutfitLook;armor:()=>WornArmor|null;walkToSupplies:(order:SewingOrderStart)=>void;openShirt:()=>void;openTrousers:()=>void;openGloves:()=>void;openApron:()=>void;openJerkin?:()=>void;openDressing?:()=>void};
 export type DyeableGarment='shirt'|'trousers'|'gloves';
 export type SewingOrderStart=Extract<TailoringAction,{kind:`start${string}`}>['kind'];
 type DyeRoute={label:string;open:()=>void};
@@ -28,6 +28,11 @@ export function showTailoring(host:Host,town:TownClient,fromBag=false,focus?:{dy
  if(!player||town.snapshot?.tailoring===undefined||!fromBag&&!host.atTable())return;
  if(fromBag&&town.snapshot?.tailoring?.collectedAt==null)return;
  host.open(fromBag?'Style kerchief':'Sewing table');
+ if(host.dyeTub&&!fromBag&&!focus){
+  const tub=document.createElement('button');
+  tub.type='button';tub.textContent='Use dye tub';tub.onclick=host.dyeTub;
+  host.body.append(tub);
+ }
  const section=document.createElement('section');section.className='sewing-order';
  host.body.append(section);
  const image=kerchiefPreview(host.look());image.element.classList.add('sewing-preview');image.element.style.display='none';

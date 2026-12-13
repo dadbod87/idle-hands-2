@@ -1251,7 +1251,7 @@ function showLowerExitRoutes(){
   :'depths-exit';
  showPlaces(stop);
 }
-const sewingHost={open:openPanel,body,look:()=>({rig:scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves}),armor:()=>{
+const sewingHost={open:openPanel,body,dyeTub:companyMode?()=>openWardrobe(true):undefined,look:()=>({rig:scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves}),armor:()=>{
  const field=pumpworks.current(),armor=field?equippedArmor(field):null;
  return armor?{armor,finish:fieldArmorFinish(field,armor)}:null;
 },walkToSupplies:(order:SewingOrderStart)=>goNamedDestination('square','supplies',()=>workshop.showResource('supplies',{
@@ -1683,7 +1683,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
    refreshWorkshopPrint();
    return saved;
   }catch{return false;}
- }}:undefined,wardrobe:companyMode?()=>({clothes:true,label:outfitName(scene.outfits.get(scene.residentId)??dressSet('plain')),open:openWardrobe}):showBrowserResident?()=>({label:scene.headwear?headwearName[scene.headwear]:'Original look',open:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),walkToOrchardBranch:(id:BranchId)=>{const stop=ORCHARD_STOPS.find(site=>orchardBranchFromStop(site.id)===id);if(stop)goNamedDestination('square',stop.id);},cue:music.cue,outings:()=>outingUI.show(),pondWatch:townMode?undefined:()=>goNamedDestination('square','commons-pond'),pondTrip:resumePondWatchTrip,woodlandTrip:()=>outingUI.benchTrip(),walkToWorkshop:()=>goNamedDestination('square','workshop'),readyWork:paintJournalReady,materialRoute:{depot:(id,arrive)=>goNamedDestination('square',id,arrive),bench:()=>goNamedDestination('workshop','bench'),
+ }}:undefined,wardrobe:companyMode?()=>({clothes:true,label:outfitName(scene.outfits.get(scene.residentId)??dressSet('plain')),open:()=>openWardrobe()}):showBrowserResident?()=>({label:scene.headwear?headwearName[scene.headwear]:'Original look',open:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),walkToOrchardBranch:(id:BranchId)=>{const stop=ORCHARD_STOPS.find(site=>orchardBranchFromStop(site.id)===id);if(stop)goNamedDestination('square',stop.id);},cue:music.cue,outings:()=>outingUI.show(),pondWatch:townMode?undefined:()=>goNamedDestination('square','commons-pond'),pondTrip:resumePondWatchTrip,woodlandTrip:()=>outingUI.benchTrip(),walkToWorkshop:()=>goNamedDestination('square','workshop'),readyWork:paintJournalReady,materialRoute:{depot:(id,arrive)=>goNamedDestination('square',id,arrive),bench:()=>goNamedDestination('workshop','bench'),
  furnishing:(target,recipe)=>{
   const back=()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe));
   if(target==='cafe')goNamedDestination('square','cafe',()=>cafeUI?.show(back));
@@ -1915,7 +1915,7 @@ if(town){townUI=new TownUI({room:()=>session.room,
  }else residentButton.addEventListener('click',()=>void townUI!.showLogin(()=>closePanel()));}
 scene.letterboxMotif=()=>session.room.startsWith('home')?town?.snapshot?.plots.find(plot=>plot.id===homePlotId)?.letterboxMotif??null:workshop.state.commission.motif;
 scene.decorations=()=>{if(!session.room.startsWith('home'))return workshop.state.placements;const plot=town?.snapshot?.plots.find(plot=>plot.id===homePlotId);return plot?homeDisplay(plot):{};};
-function openWardrobe(){
+function openWardrobe(tub=false){
  const id=town?.snapshot?.playerId;
  if(!companyMode||!id)return;
  openPanel('Wardrobe');
@@ -1923,7 +1923,7 @@ function openWardrobe(){
   if(town?.snapshot?.playerId!==id)return;
   scene.outfits.set(id,dress);
   closePanel();focusWorld();feedback.textContent=outfitName(dress)+' · Outfit saved.';
- });
+ },tub);
 }
 function personalTool(tool:'bag'|'journal'|'equipment'){
  if(town?.retryAvailable){showPendingRequest();return;}

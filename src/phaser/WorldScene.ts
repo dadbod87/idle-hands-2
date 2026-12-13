@@ -2219,7 +2219,19 @@ export class WorldScene extends Phaser.Scene {
         seam.lineBetween(x-25,y-2,x-25,y+6).lineBetween(x+25,y-2,x+25,y+6);
         seam.fillStyle(0xbf7563).fillRoundedRect(x-24,y-19,30,12,2);
         seam.lineStyle(1,0xf4d7ad).lineBetween(x-21,y-16,x+2,y-16);
-        seam.fillStyle(0xe1c37d).fillCircle(x+19,y-17,6);
+        if(this.residentId.startsWith('crew-')){
+          // Dye bath and brass hoops sit inside the existing sewing table hit area.
+          const tub=seam;
+          tub.fillStyle(0x462d27).fillEllipse(x+18,y-10,29,8)
+            .fillStyle(0x9e5f38).lineStyle(2,0x3c2b2a)
+            .fillRoundedRect(x+5,y-30,26,20,5).strokeRoundedRect(x+5,y-30,26,20,5);
+          for(const dx of [10,15,21,26])tub.lineStyle(1,0x603e2b).lineBetween(x+dx,y-26,x+dx,y-12);
+          for(const dy of [-20,-14])tub.lineStyle(2,0xe5b457).lineBetween(x+6,y+dy,x+30,y+dy);
+          tub.fillStyle(0x673528).fillEllipse(x+18,y-30,29,12)
+            .fillStyle(0xb67bea).fillEllipse(x+18,y-30,23,8)
+            .lineStyle(2,0xffcdff).lineBetween(x+11,y-30,x+16,y-29)
+            .lineStyle(3,0x60402e).lineBetween(x+22,y-31,x+29,y-42);
+        }else seam.fillStyle(0xe1c37d).fillCircle(x+19,y-17,6);
         this.sewingTableTag=label(SEWING_TABLE.point.x+.5,SEWING_TABLE.point.y+1.5,SEWING_TABLE.name).setFontSize(12).setAlign('center').setDepth(y+8);
         this.paintSewingTable();
       }

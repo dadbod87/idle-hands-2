@@ -1,3 +1,4 @@
+import {chatFind} from './chat-find.ts';
 import {ChatUnread} from './chat-unread.ts';
 import {chatDrafts,appendDraft,recentNames,addressDraft} from './chat-drafts.ts';
 import {
@@ -65,7 +66,7 @@ export class NearbyChatView {
  }
  private entries:NearbyMessage[]=[];
  private bubbles=new Map<string,NearbyMessage>();
- private view?:{names:HTMLElement;drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
+ private view?:{find:ReturnType<typeof chatFind>;names:HTMLElement;drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
  private hiddenSpeech=false;
  private resident='';
  private muted=new Map<string,string>();
@@ -212,8 +213,9 @@ export class NearbyChatView {
   const names=element('div',undefined,'chat-names');
   drafts.append(element('summary','Quick phrases'),element('p','Add to your draft. Edit before sending.'),names);
   drafts.ontoggle=()=>{if(drafts.open)this.paintNames();};
-  root.append(audience,list,jump,settings,this.speakerMutes(),drafts,label,composer,status,activity);
-  this.view={names,drafts,jump,root,list,input,send,status,audience};
+  const find=chatFind(list,()=>this.client.serverNow());
+  root.append(audience,find.root,list,jump,settings,this.speakerMutes(),drafts,label,composer,status,activity);
+  this.view={find,names,drafts,jump,root,list,input,send,status,audience};
   this.host.body.append(root);
   this.paint();
   this.refresh();
@@ -353,6 +355,7 @@ export class NearbyChatView {
   });
   view.list.replaceChildren(...(rows.length?rows:[element('li',this.entries.length?
    'Messages from muted speakers are hidden.':'No nearby messages yet.')]));
+  view.find.refresh();
   this.paintMutes();this.paintNames();
   if(pinned){view.list.scrollTop=view.list.scrollHeight;view.jump.hidden=true;}
   else{

@@ -79,6 +79,12 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await button(box,'Address Nell').tap();
   await expect(draft).toHaveValue('Nell, Tea?');
   await expect(journal(box).locator('time')).toHaveCount(1);
+  await box.getByText('Find a message',{exact:true}).tap();
+  const find=box.getByRole('searchbox',{name:'Find in recent chat'});
+  await find.fill('NELL');
+  await find.press('Enter');
+  await expect(journal(box).locator('[data-found]')).toContainText(reply);
+  await expect(draft).toHaveValue('Nell, Tea?');
   await draft.fill('');
   await box.getByText('Mute nearby speakers',{exact:true}).tap();
   const speaker=box.getByLabel('Recent speaker',{exact:true});
@@ -87,6 +93,7 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await mute.scrollIntoViewIfNeeded();
   await expect(mute).toBeInViewport({ratio:1});
   await mute.tap();
+  await expect(box.locator('.chat-find span')).toHaveText('No matches in recent chat.');
   await expect(journal(box)).toContainText('Messages from muted speakers are hidden.');
   await expect(journal(box)).not.toContainText(reply);
   await box.screenshot({path:info.outputPath('phone-muted-speaker.png')});

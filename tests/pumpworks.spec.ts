@@ -967,7 +967,7 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await equip.press('Enter');
   await expect(action('Pack clearing blade')).toBeVisible();
   await expect(outfit.locator('[data-outfit-layer=weapon]')).toHaveAttribute('href','/art/pumpworks/clearing-blade.svg');
-  await expect(stats.locator('dd')).toHaveText(['8/8','0','2','0','2','0']);
+  await expect(stats.locator('dd')).toHaveText(['8/8','0','2','0','2','0','3','1.35 tiles','0.36 s']);
   await expect(values(blade)).toHaveText(['2','3','1.35 tiles','0.36 s']);
   await inspectBagItem(page,'Sounding rod',true);
   await expect(action('Equip sounding rod')).toBeVisible();

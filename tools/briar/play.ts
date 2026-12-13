@@ -1,3 +1,4 @@
+import {HollowMusic} from './music.ts';
 import {Steering} from './steering.ts';
 import {BriarStatement} from '../../src/game/briar-statement.ts';
 import {witnessSection} from '../../src/ui/briar-statement.ts';
@@ -38,6 +39,20 @@ function letters(){
 }
 let ready=false,view=bout.view(),sound:AudioContext|undefined,audible=false;
 const canAct=()=>ready&&!panel.open&&!document.hidden;
+const scoreMusic=new HollowMusic();
+let musicEnabled=true;
+function mix(){
+ const phase=bout.state.foe.phase;
+ scoreMusic.mix(!audible||!musicEnabled||!canAct()?'silent':bout.done?'finish':
+  phase==='warning'?'warning':phase==='chase'||phase==='opening'?'fight':'trail');
+}
+get('music').onclick=()=>{
+ musicEnabled=!musicEnabled;
+ get('music').setAttribute('aria-pressed',String(musicEnabled));
+ get('music').textContent=musicEnabled?'Music on when Sound is on':'Music off';
+ if(musicEnabled&&sound&&audible)scoreMusic.start(sound);
+ mix();
+};
 const clips=new Map<FieldCue,AudioBuffer>();
 function cue(id:FieldCue){
  if(!audible||!sound)return;
@@ -55,7 +70,8 @@ get('sound').onclick=async()=>{
  get('sound').blur();
  try{
   sound??=new AudioContext();await sound.resume();
-  audible=!audible;get('sound').setAttribute('aria-pressed',String(audible));cue('bell');
+  if(!audible&&musicEnabled)scoreMusic.start(sound);
+  audible=!audible;mix();get('sound').setAttribute('aria-pressed',String(audible));cue('bell');
  }catch{get('sound').textContent='Muted';}
 };
 const hud=new BriarControls(get('briar-controls'),{
@@ -83,7 +99,7 @@ function pause(){
  get('continue').hidden=!bout.continuing;
  get('circuit').textContent=bout.challenge?'Restart circuit · Four bouts':'One oatcake · Four bouts';
  get('score').textContent=report?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
- panel.showModal();panel.scrollTop=0;hud.paint();
+ panel.showModal();mix();panel.scrollTop=0;hud.paint();
  if(bout.continuing)get('continue').focus({preventScroll:true});
 }
 get('next').onclick=get('menu').onclick=pause;
@@ -111,7 +127,8 @@ window.addEventListener('keydown',event=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>{if(!bout.done)pause();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!bout.done)pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!bout.done)pause();mix();});
+window.addEventListener('pagehide',()=>scoreMusic.mix('silent'));
 const down=(a:string,b:string)=>Number(keys.has(a)||keys.has(b));
 class Clearing extends Phaser.Scene{
  private art!:BriarHollowArt;
@@ -165,6 +182,7 @@ class Clearing extends Phaser.Scene{
   ready=true;
  }
  update(_time:number,delta:number){
+  mix();
   if(!canAct())return;
   const before=bout.state.player;
   bout.tick(delta,steering.direction??{x:down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),y:down('KeyS','ArrowDown')-down('KeyW','ArrowUp')});

@@ -16,7 +16,8 @@ Try these in any order from the square.
   opens a separate practice tab. Try a sidestep, a sweep and the final
   appeal. Practice offers 70% speed and One oatcake, a four-bout run
   with one health bar and a single snack. Use Next bout and Continue
-  circuit between rounds. Choosing a single bout ends that run.
+  circuit between rounds. Sound starts muted. In Practice, turn music
+  off to keep combat cues by themselves. Choosing a single bout ends that run.
   After the first bout, open Pip’s incident report. Close that
   tab to return to your solo traveler. Sparring does not spend inventory,
   write a town save or grant rewards. Open Briar-Hollow.html directly if

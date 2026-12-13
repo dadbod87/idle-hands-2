@@ -1,0 +1,132 @@
+// Node-only control integration. The Phaser camera is an identity transform and
+// no pixels are rendered. Real browser verification lives in tools/briar/browser.mjs.
+import {test} from 'node:test';
+import * as modules from 'node:module';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {counterSteps} from '../src/game/briar-hollow.ts';
+import {TILE} from '../src/game/world.ts';
+
+class Element {
+ children=[];hidden=false;open=false;isConnected=true;dataset={};attributes={};style={setProperty(){}};
+ events=new Map();
+ append(...items){this.children.push(...items);}
+ replaceChildren(...items){this.children=items;}
+ addEventListener(name,fn){this.events.set(name,fn);}
+ fire(name,event){this.events.get(name)?.({preventDefault(){},...event});}
+ setAttribute(k,v){this.attributes[k]=v;}
+ toggleAttribute(k,v){if(v)this.attributes[k]='';else delete this.attributes[k];}
+ getAttribute(k){return this.attributes[k];}
+ focus(){document.activeElement=this;}
+ blur(){document.activeElement=null;}
+ click(){if(!this.disabled&&!this.hidden)this.onclick?.();}
+ showModal(){this.open=true;}
+ close(){this.open=false;this.onclose?.();}
+ closest(){return null;}
+ querySelector(k){return k==='canvas'?canvas:null;}
+ remove(){this.isConnected=false;}
+ setPointerCapture(){}
+ width=448;height=464;clientWidth=448;clientHeight=464;
+ getBoundingClientRect(){return {width:this.width,height:this.height,top:0,left:0};}
+}
+class Button extends Element{}
+const canvas=new Element(),panel=new Element();
+const controls=new Map();
+const markup=readFileSync(new URL('../tools/briar/play.html',import.meta.url),'utf8');
+for(const [tag,name] of markup.matchAll(/<\w+ [^>]*?id="([^"]+)"[^>]*>/g)){
+ const node=tag.startsWith('<button')?new Button():new Element();
+ node.hidden=tag.includes(' hidden');
+ controls.set(name,node);
+}
+const get=name=>{assert.ok(controls.has(name),name);return controls.get(name);};
+const actor={setOrigin(){return this;},setScale(){return this;},setFrame(){return this;},setPosition(){return this;},setDepth(){return this;}};
+let scene,snapshot;
+class Scene{
+ game={canvas};scale={on(){}};textures={addSpriteSheet(){}};add={image:()=>actor};
+ cameras={main:{width:448,height:464,setZoom(){return this;},centerOn(){},getWorldPoint:(x,y)=>({x,y})}};
+}
+const phaser={Scene,Math:{Clamp:(n,lo,hi)=>Math.max(lo,Math.min(hi,n))},Scale:{},
+ Game:class{constructor(opts){scene=new opts.scene();scene.create();}}};
+const tap=({x,y})=>{
+ const event={clientX:(x+.5)*TILE,clientY:(y+.5)*TILE,pointerId:1,pointerType:'touch',isPrimary:true,button:0,timeStamp:5};
+ canvas.fire('pointerdown',event);canvas.fire('pointerup',{...event,timeStamp:45});
+};
+test('Solo controls complete four rounds across pause, slow motion, healing and testimony',{skip:!modules.registerHooks},async()=>{
+ const sources=[],volumes=[];
+ class AudioContext{
+  currentTime=0;sampleRate=22050;
+  async resume(){}
+  createBuffer(_,size){return {getChannelData:()=>new Float32Array(size)};}
+  createGain(){return {context:this,connect(){},gain:{cancelScheduledValues(){},setTargetAtTime(level){volumes.push(level);}}};}
+  createBufferSource(){return {connect(){},start(){sources.push(!!this.loop);}};}
+ }
+ const fakeDocument=Object.assign(new Element(),{getElementById:get,querySelector:()=>panel,
+  elementFromPoint:()=>canvas,createElement:tag=>tag==='button'?new Button():new Element()});
+ const original=new Map();
+ for(const [key,value] of Object.entries({AudioContext,HTMLElement:Element,HTMLButtonElement:Button,window:new Element(),document:fakeDocument,
+   matchMedia:()=>({matches:false}),TRAVELER:'fixture',ResizeObserver:class{observe(){}},Image:class{set src(_){this.onload();}},
+   testPhaser:phaser,testArt:class{paint(view){snapshot=view;}}})){
+  original.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
+  Object.defineProperty(globalThis,key,{configurable:true,value});
+ }
+ const hooks=modules.registerHooks({resolve(specifier,context,next){
+  const source=specifier==='phaser'?'export default globalThis.testPhaser':
+   specifier.endsWith('/BriarHollowArt.ts')?'export const BriarHollowArt=globalThis.testArt':null;
+  return source?{shortCircuit:true,url:'data:text/javascript,'+encodeURIComponent(source)}:next(specifier,context);
+ }});
+ try{
+  await import('../tools/briar/play.ts');
+  const tick=async()=>{scene.update(0,40);await Promise.resolve();};
+  await tick();
+  assert.equal(sources.length,0);
+  await get('sound').onclick();
+  assert.deepEqual(sources,[true,true,false]);
+  get('menu').click();
+  assert.deepEqual(volumes.slice(-2),[0,0]);
+  const before=snapshot.serverAt;
+  await tick();
+  assert.equal(snapshot.serverAt,before);
+  get('slow').click();
+  get('circuit').click();
+  await tick();
+  assert.equal(snapshot.serverAt-before,28);
+  const [hit,eat]=get('briar-controls').children[1].children;
+  for(let round=0;round<4;round++){
+   tap({x:12.5,y:10});
+   let last=0,skip=round===0;
+   for(let n=0;n<800&&get('next').hidden;n++){
+    await tick();
+    const {foe,health}=snapshot.field;
+    if(health===4&&!eat.disabled)eat.click();
+    if(foe.warning&&foe.until!==last){
+     last=foe.until;
+     if(skip)skip=false;
+     else tap(counterSteps(foe.warning)[0]);
+    }
+    if(foe.phase==='opening'&&!hit.disabled)hit.click();
+   }
+   assert.equal(get('next').hidden,false,get('feedback').textContent);
+   assert.equal(snapshot.field.foe.phase,'cleared');
+   assert.equal(snapshot.field.snack,false);
+   get('next').click();
+   assert.equal(panel.open,true);
+   if(!round){
+    get('testimony').children[0].children[2].children[1].click();
+    assert.equal(get('replies').children.length,2);
+   }
+   if(round<3){
+    assert.equal(get('continue').hidden,false);
+    get('continue').click();
+    await tick();
+    assert.equal(get('next').hidden,true);
+   }
+  }
+  assert.equal(sources.filter(Boolean).length,2);
+  assert.ok(sources.filter(v=>!v).length>16);
+  assert.match(get('challenge').textContent,/Circuit won/);
+  assert.equal(get('continue').hidden,true);
+ }finally{
+  hooks.deregister();
+  for(const [key,value] of original)if(value)Object.defineProperty(globalThis,key,value);else delete globalThis[key];
+ }
+});

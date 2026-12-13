@@ -317,3 +317,19 @@ The [ordinary aim study](ordinary-aim.json) compares Step, walking, tap centerin
 | 0.55 tile | 40,347 | 41,372 | 47,402 | 48,635 |
 
 At 70% speed with 0.17 tile error, walking and centering cost four clean wins compared with walking alone. With 0.55 tile error in the same mode, centering improved the count by 1,509. Keep the choice visible to players.
+
+### Full browser run and reproducible delivery
+
+The [full run](browser-afternoon.json) completed 423 distinct Chrome cases at 9f426826. The three groups passed 164, 122 and 137 with zero retries marked flaky, zero skipped and zero unexpected outcomes. The earlier 67a95e43 run passed 416 of 417. Its keyboard expectation went straight from Close to Pin a recipe. That missed the new bench planner. The updated check visits the planner, the pin and then the first craft action in order, including the 200% text layouts. Earlier, the seven-ribbon expectation also failed the broader server and offline runs. The eight-ribbon check and both broader runs now pass.
+
+A separate worktree at 6ff0f459 reproduced all three downloads byte for byte. The runtime was unchanged from 9f426826. To regenerate from the repository root using Node 24 and Python 3, run the following commands. The default packer keeps the original enclosing directory, while the solo layout is the download used here.
+
+```sh
+npm run build
+npm run build:briar
+node tools/portable-solo.mjs
+python3 tools/pack-portable.py --solo
+python3 tools/field-book.py
+```
+
+The files are written under .local. Keep the entire extracted directory together and use the same Chrome profile and path to revisit the town. The field book and standalone spar are independently usable.

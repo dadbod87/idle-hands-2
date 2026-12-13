@@ -27,3 +27,47 @@ test('the actual ferry signs residents in and retains the matching game after a 
  assert.doesNotMatch(a.landing,/Score preview|Hear the combat theme|__SCHEMA__/);
  for(const page of [a.entry,a.landing])assert.equal(page.match(/ferry\/player.js/g)?.length,1);
 });
+
+import {readFile} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
+
+test('the ferry switches an interrupted registration to sign-in and never resends the invitation',async()=>{
+ const html=await readFile('server/arrival.html','utf8');
+ const source=html.split('<script>').at(-1)!.split('</script>')[0];
+ const submit={disabled:false},toggle={disabled:false,onclick:()=>{}};
+ const box={hidden:true},message={textContent:''},invite={disabled:true,value:''};
+ const form={
+  elements:{invite,password:{autocomplete:''}},
+  querySelector:(name:string)=>name==='button'?submit:{append(){}},
+  onsubmit:async(_event:unknown)=>{},
+ };
+ const parts:Record<string,unknown>={form,'#switch':toggle,'#message':message,'#new':box,h2:{}};
+ const requests:Record<string,string>[]=[];
+ let target='';
+ runInNewContext(source,{
+  document:{querySelector:(id:string)=>parts[id],createElement:()=>({})},
+  FormData:class extends Map<string,string>{
+   constructor(){super([['name','Hazel'],['password','test-resident'],['look','bea']]);if(!invite.disabled)this.set('invite',invite.value);}
+  },
+  location:{replace:(url:string)=>{target=url;}},AbortSignal,
+  fetch:async(path:string,init:{body:string})=>{
+   if(path.endsWith('/atlas'))return {ok:false};
+   requests.push(JSON.parse(init.body));
+   if(requests.length===1)throw Error('offline');
+   return {ok:true,status:200,json:async()=>({snapshot:{}})};
+  }
+ });
+ toggle.onclick();invite.value='test-invitation';
+ const event={preventDefault(){}};
+ await Promise.all([form.onsubmit(event),form.onsubmit(event)]);
+ assert.equal(requests.length,1);
+ assert.equal(requests[0].look,'bea');
+ assert.equal(requests[0].invite,'test-invitation');
+ assert.equal(target,'');
+ assert.ok(box.hidden&&invite.disabled&&!submit.disabled&&!toggle.disabled);
+ assert.equal(invite.value,'');
+ assert.match(message.textContent,/Sign in with the same name/);
+ await form.onsubmit(event);
+ assert.deepEqual(Object.keys(requests[1]).sort(),['name','password']);
+ assert.equal(target,'/play?town&company&arrival');
+});

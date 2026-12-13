@@ -220,21 +220,43 @@ for(const [look,title] of Object.entries({aster:'Teal jacket',bea:'Apron',casey:
  form.querySelector('fieldset').append(label);
 }
 fetch('/api/town/atlas',{headers}).then(r=>{if(r.ok)document.querySelector('a').hidden=false}).catch(()=>{});
-toggle.onclick=()=>{
- box.hidden=!box.hidden;form.elements.invite.disabled=box.hidden;
- form.elements.password.autocomplete=box.hidden?'current-password':'new-password';
- document.querySelector('h2').textContent=box.hidden?'Sign in':'Create a resident';
- toggle.textContent=box.hidden?'Create a resident':'I have a resident';
+const submit=form.querySelector('button');
+let interruptedName='';
+function mode(signIn){
+ box.hidden=signIn;form.elements.invite.disabled=signIn;
+ if(signIn)form.elements.invite.value='';
+ form.elements.password.autocomplete=signIn?'current-password':'new-password';
+ document.querySelector('h2').textContent=signIn?'Sign in':'Create a resident';
+ toggle.textContent=signIn?'Create a resident':'I have a resident';
  message.textContent='';
-};
+}
+toggle.onclick=()=>mode(!box.hidden);
 form.onsubmit=async e=>{
- e.preventDefault();const data=new FormData(form);if(box.hidden)data.delete('look');
- const submit=form.querySelector('button');submit.disabled=true;message.textContent='Checking the passenger book…';
+ e.preventDefault();
+ if(submit.disabled)return;
+ const creating=!box.hidden,data=new FormData(form);
+ if(!creating)data.delete('look');
+ const name=String(data.get('name')).toLowerCase();
+ submit.disabled=toggle.disabled=true;
+ message.textContent='Checking the passenger book…';
  try{
-  const r=await fetch('/api/town/login',{method:'POST',headers,body:JSON.stringify(Object.fromEntries(data))});
-  if(!r.ok){message.textContent=(await r.json()).message;return}
-  location.replace('/play?town&company'+(box.hidden?'':'&arrival'));
- }catch{message.textContent='Town is out of reach. Check your connection and sign in again.'}
- finally{submit.disabled=false}
+  const r=await fetch('/api/town/login',{method:'POST',headers,body:JSON.stringify(Object.fromEntries(data)),signal:AbortSignal.timeout(20000)});
+  if(r.status>=500)throw Error();
+  const reply=await r.json();
+  if(!r.ok){
+   message.textContent=r.status===403&&name===interruptedName?
+    'Check the name and password. If registration never finished, choose Create a resident and use the same name.':reply.message;
+   return;
+  }
+  if(!reply.snapshot)throw Error();
+  const guided=creating||reply.firstArrival||name===interruptedName;
+  location.replace('/play?town&company'+(guided?'&arrival':''));
+ }catch{
+  if(creating){
+   interruptedName=name;mode(true);
+   message.textContent='The crossing was interrupted. Your resident may already be saved. Sign in with the same name and password to continue.';
+  }else message.textContent='Town is out of reach. Check your connection and sign in again.';
+ }
+ finally{submit.disabled=toggle.disabled=false}
 };
 </script></body></html>

@@ -35,7 +35,7 @@ Related IH2 tasks 070, 211, 216, 225, 247.
 - [x] Refuse an eleventh registration, wrong password and practice identity. Sign out, reject the old cookie and recover the same chart in another browser after host restart. See [company evidence](../evidence/company/README.md).
 - [x] Reject a wrong invite before enrollment, case variations of existing names, anonymous charts and practice roster access. See [registration test](../../tools/check-company.mjs).
 - [x] Race two registrations for the final seat. Refuse a replaced login and a session older than 24 hours. See [concurrency proof](../evidence/company/README.md).
-- [ ] Recover abandoned sign-ups after a disconnect between enrollment and the first town snapshot.
+- [x] Recover after a disconnect between enrollment and the first town snapshot. [Local recovery test](../../tools/check-arrival-recovery.mjs) verifies one seat, the original character and one guided arrival.
 - [ ] Keep practice profiles and solo saves separate. Check a shared computer, two tabs, two devices and a browser with no previous storage.
 - [ ] Verify inventory, currency, equipped gear, quest state, construction deadlines, housing and map on a fresh device after full database restart.
 - [ ] Resume from a safe checkpoint after a crash during crafting, combat, trade or travel. Repeat every interrupted command without a second charge.

@@ -287,11 +287,14 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     const fixture=company?await company.authenticate(await payload):fixtures.find(f=>f.id===zFixture)!;
     if(!fixture)return json(res,403,{message:'Could not enter. Check your details or try again in a minute. Registration also requires a free seat and an unused name.'});
     if(!admission.memberRate('login',fixture.id))return throttled(res);const snapshot=await store.ensurePlayer(fixture.id,fixture.name,()=>residents.get(fixture.id)?.value,company?companyArrival(fixture.id):undefined);cacheHomes(snapshot);const current=await resident(fixture.id);alignSnapshotPosition(snapshot,current.value);
+    // Enrollment may have committed before a failed first snapshot. Only a
+    // password-authenticated resident with no visits resumes the guided landing.
+    const firstArrival=company?.member(fixture.id)?.marks.length===0;
     if(company){
      await company.visit(fixture.id,current.value);
      for(const c of connections)if(c.id===fixture.id)c.stream.close();
     }
-    res.setHeader('Set-Cookie',`${COOKIE}=${cookie(fixture.id)}; HttpOnly; SameSite=Strict; Path=/api/town; Max-Age=86400${secure}`);return json(res,200,{snapshot:clientSnapshot(snapshot)});
+    res.setHeader('Set-Cookie',`${COOKIE}=${cookie(fixture.id)}; HttpOnly; SameSite=Strict; Path=/api/town; Max-Age=86400${secure}`);return json(res,200,{snapshot:clientSnapshot(snapshot),...(firstArrival?{firstArrival:true}:{})});
     }finally{release();}
    }
    const session=identity(req);if(!session)return json(res,401,{message:'Choose a synthetic practice resident to continue.'});

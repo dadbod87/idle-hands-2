@@ -118,3 +118,7 @@ The Last Ferry is an original 36-second opening in six. The Brass Watch answers 
 Company starts music on interaction and remembers explicit pauses. The opening and the world are separate documents. Interact in the world to unlock its audio. Narration lowers the music. Pumpworks pursuit, lower encounters and active Briar Hollow fights take priority over regional music. A 2.4-second hold smooths short pauses. Changing rooms cancels that hold. The field effects and rain controls stay independent.
 
 The [score tests](../../../tests/crossing-score.test.ts) run without speakers. The isolated Company browser suite includes a voice and music pass. Actual playback on desktop and phone remains pending for the new score.
+
+### Company host restart and harvest · December 12, 2026 Pacific
+
+[Garden return check](../../../tools/check-garden-return.mjs) reached the December 13 03:26:07.911 UTC crop deadline with 2,700,224 ms elapsed on a real clock. An authenticated synthetic character planted via HTTP. Early collection failed, the game server stopped during growth, and a fresh login after server restart returned the original garden. Two concurrent cuts gave one HTTP 200 and one 409. A second game-server restart and login preserved exactly one flower and refused a late replay. PostgreSQL remained available during the exercise. This tests a game-server restart separately from database process recovery.

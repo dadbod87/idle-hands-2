@@ -221,3 +221,14 @@ At 900 ms the 24 contacts after Step were all rushes. At 1,100 ms that strategy 
 ### Browser verification
 
 The [clean candidate report](browser-day.json) from `bash tools/check-browser-disposable.sh all` and `node tools/summarize-browser-evidence.mjs` covers 402 unique cases on e912cf98. All 152, 119 and 131 passed without skips or flaky results. The [phone chat capture](chat-filter.png) shows the speaker filter after muting a matched player. The [illustrated field guide](FIELD-GUIDE.md) follows the separate bear drill, a solo sidestep and the workshop payoff. Offer the guide after an uncoached attempt so the first read of the encounter remains observable.
+
+### Four-hour combat watch
+
+[Sixteen sequential samples](day.json) used ten simulated clients with view delays of 0 to 180 ms, deliberate cancellations and duplicate submissions. There were 25,829 wins, 25,829 victory callbacks, 0 expired counters and 747 deliberate pauses over 14,298 simulated seconds. The largest tick gap was 68 ms. Every focused test batch passed without retries. Each window records the checkout at its start. Edits continued between samples. This measures the local practice loop, without HTTP or human input.
+
+| Starting revision | Windows | Wins | Callbacks | Expired |
+| --- | ---: | ---: | ---: | ---: |
+| 6829e609 | 5 | 8,082 | 8,082 | 0 |
+| 4cc819d3 | 2 | 3,232 | 3,232 | 0 |
+| e912cf98 | 6 | 9,701 | 9,701 | 0 |
+| 877f2bcd | 3 | 4,814 | 4,814 | 0 |

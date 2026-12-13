@@ -67,7 +67,9 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   createBufferSource(){return {connect(){},start(){sources.push(!!this.loop);}};}
  }
  const fakeDocument=Object.assign(new Element(),{getElementById:get,querySelector:()=>panel,
-  elementFromPoint:()=>canvas,createElement:tag=>tag==='button'?new Button():new Element()});
+  elementFromPoint:()=>canvas,createElement:tag=>tag==='button'?new Button():tag==='canvas'?{
+   getContext:()=>new Proxy({},{get:()=>()=>{}}),toDataURL:()=>'data:image/png;base64,fixture',
+  }:new Element()});
  const original=new Map();
  for(const [key,value] of Object.entries({AudioContext,HTMLElement:Element,HTMLButtonElement:Button,window:new Element(),document:fakeDocument,
    matchMedia:()=>({matches:false}),TRAVELER:'fixture',ResizeObserver:class{observe(){}},Image:class{set src(_){this.onload();}},
@@ -150,6 +152,9 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
    get('next').click();
    assert.equal(panel.open,true);
    assert.equal(get('rounds').hidden,false);
+   assert.equal(get('press').hidden,false);
+   assert.equal(get('keepPrint').href,get('souvenir').src);
+   assert.match(get('souvenir').alt,/HP left/);
    assert.equal(get('recap').textContent.split('\n').length,round+1);
    assert.match(get('score').textContent,round?/Untouched/:/scratch/);
    if(!round){

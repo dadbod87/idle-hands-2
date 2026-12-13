@@ -59,6 +59,9 @@ dialog button{width:100%;margin-top:6px}
 #review svg{display:block;width:100%;height:clamp(126px,29vh,240px);border-radius:8px;background:#132925}
 #scrub{width:100%;min-height:44px;accent-color:#a6ebd1;margin:0}
 #instant{display:block;font-variant-numeric:tabular-nums;color:#6b3825;text-align:center}
+#souvenir{width:100%;height:auto;display:block}
+#keepPrint{display:block;min-height:44px;text-align:center;color:#164137;padding:12px 0;font-weight:bold}
+#press p{font-size:.9rem}
 </style></head><body>
 <header><h1><small id="pace">Idle Hands 2</small>Briar Hollow</h1><nav><button id="sound" aria-pressed="false">Sound</button><button id="menu">Practice</button></nav></header>
 <main id="field" aria-label="Practice clearing"><div class="field-touch-ring" aria-hidden="true" id="ring" hidden></div></main>
@@ -86,6 +89,11 @@ dialog button{width:100%;margin-top:6px}
 </details>
 <details id="rounds" hidden><summary>Round by round</summary><p id="recap"></p></details>
 <p id="score"></p>
+<details id="press" hidden><summary>Woodland press · Last win</summary>
+<img id="souvenir" width="960" height="1280" alt="">
+<a id="keepPrint" download="Briar-Hollow.png">Save print as PNG</a>
+<p>Each win replaces this print. Save it before the ink gets ideas.</p>
+</details>
 <p id="earned" hidden></p>
 <details><summary id="ribbonCount">Ribbons this visit</summary><ul id="ribbonList"></ul></details>
 <p>Use WASD or arrows. Click or tap to walk. Drag to steer and release to stop. Cross the posts, step outside the attack (footprints suggest safe spots), then press Space or tap Hit. Press R to eat once.</p>

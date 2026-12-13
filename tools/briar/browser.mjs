@@ -62,6 +62,16 @@ try{
    }
    await click('#next');
    assert.match(await page.locator('#score').innerText(),/Untouched/);
+   await click('#press > summary');
+   const print=page.locator('#souvenir');
+   await print.evaluate(img=>img.decode());
+   assert.deepEqual(await print.evaluate(img=>[img.naturalWidth,img.naturalHeight]),[960,1280]);
+   assert.match(await print.getAttribute('alt'),/Bailiff · Untouched/);
+   const href=await page.locator('#keepPrint').getAttribute('href');
+   assert.ok(href.startsWith('data:image/png;base64,')&&href.length>30000);
+   assert.equal(href,await print.getAttribute('src'));
+   await print.screenshot({path:root+'/'+width+'-print.png'});
+   await click('#press > summary');
    await click('#incident > summary');await click('#testimony button:nth-child(2)');
    assert.match(await page.locator('#replies').innerText(),/percussion/);
    await snap('statement');
@@ -74,7 +84,12 @@ try{
    await page.locator('.quickstep:disabled').waitFor({timeout:900});
    await snap('quickstep');
    await page.locator('.quickstep:enabled').waitFor({timeout:2500});
-   await click('#menu');
+   // The woodland press is to the left of the starting path. Tap it
+   // after a win and verify the same card is still available.
+   const pressAt=[box.x+box.width/2-2.45*32*scale,box.y+box.height/2+(5.35*32-15)*scale];
+   if(phone)await page.touchscreen.tap(...pressAt);else await page.mouse.click(...pressAt);
+   await print.waitFor();
+   assert.equal(await print.getAttribute('src'),href);
    await click('#bare');
    await page.locator('.briar-health').filter({hasText:'2 / 6'}).waitFor();
    await snap('bare');

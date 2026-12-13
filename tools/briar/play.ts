@@ -1,3 +1,5 @@
+import {WoodlandPress} from './press.ts';
+import {BRIAR_PRINT_STOP} from '../../src/game/briar-hollow-room.ts';
 import {reviewHit} from './review.ts';
 import {woodland} from './woodland.ts';
 import {StepTrail} from './step-trail.ts';
@@ -29,6 +31,7 @@ function stopSteering(){
  steering.cancel();ring.hidden=true;
 }
 window.addEventListener('resize',stopSteering);
+const press=new WoodlandPress();
 const bout=new SoloBout(score=>book.record('solo',score));
 bout.start('bear');
 const hero=new Image();
@@ -200,6 +203,12 @@ function pause(){
   item.append(title,note);
   return item;
  }));
+ const album=get('press') as HTMLDetailsElement;
+ album.open=false;
+ if(report&&bout.state.foe.phase==='cleared'){
+  const canvas=field.querySelector('canvas');
+  if(canvas)press.keep(canvas,report.summary,bout.state.health,bout.challenge?bout.replayName:'');
+ }
  get('score').textContent=report&&bout.done?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();
  get(bout.continuing?'continue':bout.done?'replay':'resume').focus({preventScroll:true});
@@ -256,9 +265,18 @@ class Clearing extends Phaser.Scene{
   fit();this.scale.on('resize',fit);
   const canvas=this.game.canvas;
   canvas.tabIndex=0;canvas.setAttribute('aria-label','Walk with arrow keys or WASD. Q to quickstep. Space to hit. R to eat. Escape to pause.');
-  const tap=(e:PointerEvent)=>{
+  const tap=(e:PointerEvent,allowPress=true)=>{
    const box=canvas.getBoundingClientRect();
    const p=this.cameras.main.getWorldPoint((e.clientX-box.left)*canvas.width/box.width,(e.clientY-box.top)*canvas.height/box.height);
+   const spot=BRIAR_PRINT_STOP.point;
+   if(allowPress&&press.ready&&bout.state.player.y>=HOLLOW_POSTS.y&&
+    Math.abs(p.x-(spot.x+.5)*TILE)<=27&&Math.abs(p.y-(spot.y+.5)*TILE+15)<=26){
+    pause();
+    const album=get('press') as HTMLDetailsElement;
+    album.open=true;album.scrollIntoView({block:'start'});
+    get('keepPrint').focus({preventScroll:true});
+    return;
+   }
    bout.walk({x:Phaser.Math.Clamp(p.x/TILE-.5,HOLLOW_POSTS.left,HOLLOW_POSTS.right),y:Phaser.Math.Clamp(p.y/TILE-.5,HOLLOW_NORTH,HOLLOW_START.y)});
   };
   canvas.addEventListener('pointerdown',e=>{
@@ -277,7 +295,7 @@ class Clearing extends Phaser.Scene{
    if(!canAct())return;
    if(e.pointerType!=='touch'){
     if(!(e.buttons&1)){if(cursor.finish(e.pointerId))bout.stop();}
-    else if(cursor.move(e))tap(e);
+    else if(cursor.move(e))tap(e,false);
     return;
    }
    steering.move(e);
@@ -318,7 +336,7 @@ class Clearing extends Phaser.Scene{
   this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);
   this.player.setFrame(residentFrame(this.facing,walkFrame(this.walked,distance>.001,reduced.matches)))
    .setPosition((player.x+.5)*TILE,(player.y+.5)*TILE).setDepth((player.y+.5)*TILE+.01);
-  this.art.paint(view,bout.state.at,delta,reduced.matches,false,!bout.suddenDeath);
+  this.art.paint(view,bout.state.at,delta,reduced.matches,press.ready&&!bout.done&&player.y>=HOLLOW_POSTS.y,!bout.suddenDeath);
   if(bout.done&&get('next').hidden){
    stopSteering();
    const score=bout.report;

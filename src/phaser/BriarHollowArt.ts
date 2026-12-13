@@ -1,7 +1,8 @@
+import {paintBailiff} from './Bailiff.ts';
 import {HitLabel} from './HitLabel.ts';
 import {combatReadout,contactLabels} from '../art/combat-readout.ts';
 import {SWEEP_HALF_ANGLE,SWEEP_RADIUS,sweepHeading} from '../game/lower-pumpworks.ts';
-import {briarStrikeInReach} from '../game/briar-hollow.ts';
+import {RUSH_RADIUS,briarStrikeInReach} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
 import {cosmeticStep} from '../art/variety.ts';
 import {BRIAR_PRINT_STOP,HOLLOW_POSTS,HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
@@ -33,6 +34,8 @@ export class BriarHollowArt {
  private warningKey='';
  private lastSwing=0;
  private counter=false;
+ private stride=0;
+ private look=0;
  constructor(scene:Phaser.Scene){
   this.residentHit=new HitLabel(scene);
   this.enemyHit=new HitLabel(scene);
@@ -201,12 +204,11 @@ export class BriarHollowArt {
   }
   const warning=foe.phase==='warning',open=foe.phase==='opening';
   if(foe.phase==='chase'){
-   ink.lineStyle(6,0x3a2518).lineBetween(0,-65,0,-56).fillStyle(0x3a2518).fillCircle(0,-51,3);
-   ink.lineStyle(3,0xffc960).lineBetween(0,-65,0,-56).fillStyle(0xffc960).fillCircle(0,-51,1.6);
+   ink.lineStyle(6,0x3a2518).lineBetween(0,-74,0,-65).fillStyle(0x3a2518).fillCircle(0,-60,3);
+   ink.lineStyle(3,0xffc960).lineBetween(0,-74,0,-65).fillStyle(0xffc960).fillCircle(0,-60,1.6);
   }else if(foe.phase==='returning'){
-   ink.lineStyle(3,0xb6e3dc).lineBetween(-7,-56,7,-56).lineBetween(-7,-56,-2,-61).lineBetween(-7,-56,-2,-51);
+   ink.lineStyle(3,0xb6e3dc).lineBetween(-7,-63,7,-63).lineBetween(-7,-63,-2,-68).lineBetween(-7,-63,-2,-58);
   }
-  const coat=warning?0xba7a4b:0x815f42;
   ink.fillStyle(0x4d6048,.32).fillEllipse(0,8,53,18);
   if(foe.variant==='mossward'){
    ink.lineStyle(4,0x3c4c3a).lineBetween(-14,-8,-23,6).lineBetween(14,-8,23,6);
@@ -220,17 +222,7 @@ export class BriarHollowArt {
    }
    if(warning)ink.lineStyle(2,0xffe0a8).lineBetween(-14,-5,14,-5);
   }else{
-  for(const side of [-1,1]){
-   ink.lineStyle(4,0x534230,1).lineBetween(side*14,-10,side*22,6);
-   ink.fillStyle(0x8b744e,1).fillCircle(side*18,-30,8);
-   ink.lineStyle(2.5,0x4f402d,1).strokeCircle(side*18,-30,8);
-  }
-  ink.fillStyle(coat,1).fillEllipse(0,-12,53,warning?31:39);
-  ink.lineStyle(2.6,0x483c2c,1).strokeEllipse(0,-12,53,warning?31:39);
-  ink.fillStyle(open?0xe1b06b:0xb6965b,1).fillEllipse(0,-10,26,25);
-  ink.lineStyle(2,0x5e4c33,1).strokeEllipse(0,-10,26,25);
-  ink.fillStyle(0x333328,1).fillCircle(-6,-14,2.4).fillCircle(6,-14,2.4);
-  ink.lineStyle(2,0x61482e,1).lineBetween(-4,-6,4,-6);
+   paintBailiff(ink,foe.phase,this.stride,this.look);
   }
   if(counter){
    // The paired corners show reachable counter space without hiding the feet.
@@ -240,8 +232,8 @@ export class BriarHollowArt {
    }
   }
   const barWidth=39;
-  ink.fillStyle(0x534b33,1).fillRoundedRect(-barWidth/2,-46,barWidth,7,2);
-  ink.fillStyle(0xd5ad6d,1).fillRect(-barWidth/2+2,-44,(barWidth-4)*foe.health/7,3);
+  ink.fillStyle(0x534b33,1).fillRoundedRect(-barWidth/2,-55,barWidth,7,2);
+  ink.fillStyle(0xd5ad6d,1).fillRect(-barWidth/2+2,-53,(barWidth-4)*foe.health/7,3);
  }
  paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean){
   if(this.pressMark.visible!==printReady)this.pressMark.setVisible(printReady);
@@ -265,7 +257,13 @@ export class BriarHollowArt {
    }
    this.view=foe;this.sequence=value.sequence;
    const counter=foe.phase==='opening'&&value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
-   if(first||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){
+   const moving=['patrol','chase','returning'].includes(foe.phase);
+   const stride=reduced||foe.variant||!moving?0:Math.round(2*Math.sin(now/(foe.phase==='chase'?72:124)));
+   const dx=(foe.warning?.target??value.field.player).x-foe.position.x;
+   const look=foe.variant||Math.abs(dx)<.6?0:Math.sign(dx);
+   const pose=stride!==this.stride||look!==this.look;
+   this.stride=stride;this.look=look;
+   if(first||pose||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){
     this.phase=foe.phase;this.health=foe.health;this.counter=counter;this.paintEnemy(foe,counter);
    }
    if(first||reduced||foe.phase==='opening'){
@@ -291,7 +289,12 @@ export class BriarHollowArt {
         source.x+radius*.91*Math.cos(angle),source.y+radius*.91*Math.sin(angle));
       }
      }else{
-      this.lane.lineStyle(1.4*TILE,0xaf6748,.64).lineBetween(source.x,source.y,target.x,target.y);
+      const r=RUSH_RADIUS*TILE,angle=Math.atan2(target.y-source.y,target.x-source.x);
+      const start=angle-Math.PI/2,end=angle+Math.PI/2;
+      this.lane.fillStyle(0xb34025,.54).lineStyle(2,0xffe6a0,1).beginPath()
+       .moveTo(target.x+r*Math.cos(start),target.y+r*Math.sin(start))
+       .arc(target.x,target.y,r,start,end).arc(source.x,source.y,r,end,start+2*Math.PI)
+       .closePath().fillPath().strokePath();
       for(const d of [.15,.33,.51,.69,.87]){
        this.lane.lineStyle(3,0xf8dc9f,1).lineBetween(source.x+(target.x-source.x)*d,source.y+(target.y-source.y)*d,
         source.x+(target.x-source.x)*(d+.07),source.y+(target.y-source.y)*(d+.07));

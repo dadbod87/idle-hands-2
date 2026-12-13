@@ -8,6 +8,7 @@ export {HOLLOW_WORLD,HOLLOW_START,HOLLOW_POSTS,HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} 
 
 const patrol:readonly Point[]=[{x:12.5,y:8.1},{x:14.2,y:8.5},{x:13.4,y:9.2},{x:11.4,y:8.8}];
 const notice=5.2,trigger=2.55,playerSpeed=4.25;
+export const RUSH_RADIUS=.72;
 const warningMs=1160,openingMs=1650;
 const readyWeapon=FIELD_WEAPONS.rod;
 
@@ -42,6 +43,11 @@ function moving(from:Point,to:Point,max:number):Point{
  return canStand('trail',next,HOLLOW_WORLD)?next:from;
 }
 
+export function briarThreat(player:Point,warning:HollowFoe['warning']){
+ return !!warning&&warningHits(player,warning,RUSH_RADIUS)&&
+  (warning.kind!=='sweep'||clearSegment('trail',warning.from,player,HOLLOW_WORLD));
+}
+
 export function stepHollow(state:BriarState,at:number,direction:Point):BriarState{
  if(!Number.isFinite(at)||at<state.at)return state;
  const elapsed=Math.min(.05,(at-state.at)/1000);
@@ -71,10 +77,10 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   return {...view,foe:{...foe,phase:'returning',position,until:0,warning:null},message:'Lost pursuit. The creature is heading home.'};
  }
  if(foe.phase==='warning'){
-  if(at<foe.until)return view;
+  const hit=briarThreat(player,foe.warning);
+  if(at<foe.until)return {...view,message:!hit?'Clear of the attack. Stay outside the mark.':
+   foe.warning?.kind==='sweep'?'Wide sweep. Back out or circle behind.':'Rush incoming. Step sideways.'};
   const sweep=foe.warning?.kind==='sweep';
-  const hit=!!foe.warning&&warningHits(player,foe.warning,.72)&&
-   (!sweep||clearSegment('trail',foe.position,player,HOLLOW_WORLD));
   const health=hit?Math.max(0,state.health-2):state.health;
   const locked=foe.warning?.target??foe.position;
   const position=sweep?foe.position:hit?rushLanding(foe.position,locked,player,point=>

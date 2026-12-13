@@ -71,3 +71,12 @@ test('the fallen brush blocks straight travel but leaves an actual walkable deto
  assert.ok(course.every((point,i)=>clearSegment('trail',i?course[i-1]!:from,point,HOLLOW_WORLD)));
  assert.equal(inHollow({x:HOLLOW_POSTS.left+.1,y:HOLLOW_POSTS.y+.2}),false);
 });
+
+test('sidestepping clears the warning but walking back into it before contact still costs health',()=>{
+ const start=approach(),side=advance(start,300,{x:1,y:0});
+ assert.match(side.message,/Clear of/);
+ const back=advance(side,300,{x:-1,y:0});
+ assert.match(back.message,/Step sideways/);
+ assert.equal(advance(back,start.foe.until-back.at).health,4);
+ assert.equal(advance(side,start.foe.until-side.at).health,6);
+});

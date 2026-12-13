@@ -107,13 +107,13 @@ export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsU
   const say=(part:HTMLElement,text:string)=>{if(part.textContent!==text)part.textContent=text;};
   async function perform(input:LowerInput){
     if(working||!canAct())return;
-    queued=null;working=true;paint(!root.hidden);
+    queued=null;working=true;root.setAttribute('aria-busy','true');paint(!root.hidden);
     try{
       const reply=await send(input);
       message(reply.view.drawResult?.id===input.id?reply.view.drawResult.message:reply.message);
     }
     catch(error){message(error instanceof Error?error.message:'The action was interrupted.');}
-    finally{working=false;paint(!root.hidden);}
+    finally{working=false;root.setAttribute('aria-busy','false');paint(!root.hidden);}
   }
   function attack(action:'strike'|'brace'|'ward'){
     const active=view();

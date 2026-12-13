@@ -794,11 +794,11 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     });
     const resetProbe=await button('Strike').evaluateHandle(control=>({seen:new Promise<LowerView['impact']|undefined>(resolve=>{
       const section=control.closest('#depths-controls')!;
-      const brace=section.querySelector<HTMLButtonElement>('button[aria-keyshortcuts=Shift]')!;
       const watch=new MutationObserver(()=>{
-        // A live frame can arrive before the original reply. Wait until Brace
-        // is usable, so the normal pending guard alone cannot pass the check.
-        if(!control.hasAttribute('data-weapon-resetting')||brace.disabled)return;
+        // A live frame can arrive before the reply. Wait for the request to
+        // settle directly. Brace now has its own 2.2 s recovery, which can
+        // outlast the entire 400 ms strike reset.
+        if(!control.hasAttribute('data-weapon-resetting')||section.getAttribute('aria-busy')!=='false')return;
         watch.disconnect();
         if(!(control as HTMLButtonElement).disabled){resolve(undefined);return;}
         const impact=(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths()?.impact;
@@ -806,7 +806,7 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
         document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true,cancelable:true}));
         resolve(impact);
       });
-      watch.observe(section,{subtree:true,attributes:true,attributeFilter:['data-weapon-resetting','disabled']});
+      watch.observe(section,{subtree:true,attributes:true,attributeFilter:['data-weapon-resetting','aria-busy','disabled']});
     })}));
     await button('Strike').evaluate(control=>{
       const options={bubbles:true,cancelable:true,pointerId:11,pointerType:'touch',isPrimary:false};

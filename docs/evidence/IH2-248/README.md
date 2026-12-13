@@ -201,3 +201,19 @@ The handoff uses the extracted portable files at the ZIP root with START HERE.tx
 | --- | ---: | --- |
 | Briar-Hollow.html | 1,787,822 | 433b787d5caa0829068da0312d110269797b8bbe7a5d336ea51d640a79b8dd6b |
 | Idle-Hands-2-Solo.zip | 2,130,579 | e92c0e0fd984ab180d75a85091ad1395e152e53919d376586003f2191898d776 |
+
+### How late can the player react?
+
+Run `node --experimental-strip-types tools/briar/footwork-study.mjs 320 293 --fractional --shuffle` in the local checkout. Repeat with `--step`, then with `--step --slow`. The [40,320 bouts](deal-reaction.json) use the same starting seeds, four base frame durations, small changes in frame time and tap error of up to 0.17 tile. A simulated fighter always chooses a marked escape and strikes when in reach. Rows use the six deal indices in shuffle.ts. Figures below count untouched wins out of 1,920 at each fixed delay.
+
+| Delay after warning | Walk | Tap and Step | Tap and Step at 70% speed |
+| --- | ---: | ---: | ---: |
+| 300 ms | 1,920 | 1,920 | 1,920 |
+| 500 ms | 1,920 | 1,920 | 1,920 |
+| 700 ms | 1,920 | 1,920 | 1,920 |
+| 800 ms | 1,799 | 1,920 | 1,920 |
+| 900 ms | 1,447 | 1,896 | 1,920 |
+| 1000 ms | 25 | 1,630 | 1,920 |
+| 1100 ms | 1 | 273 | 1,920 |
+
+At 900 ms the 24 contacts after Step were all rushes. At 1,100 ms that strategy lost 1,254 bouts at normal speed. Keep the slower practice option easy to find. In the first human session watch whether the shoulder cue reads soon enough for a late dodge. These inputs already know the safe marks and cannot measure discovery.

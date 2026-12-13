@@ -16,13 +16,16 @@ function random(){
  return seed/4294967296;
 }
 const idle={x:0,y:0};
-for(const mode of ['bear','appeal','moss','final']){
+// Compare the same aim noise and frame schedules across every pair order.
+const modes=process.argv.includes('--shuffle')?[0,1,2,3,4,5]:['bear','appeal','moss','final'];
+for(const mode of modes){
  for(const reaction of [300,500,700,800,900,1000,1100]){
   const row={mode,reaction,slow,runs,...(step?{steps:0}:{}),...(fractional?{fractional}:{}),clean:0,wounded:0,lost:0,timeout:0,missedRush:0,missedSweep:0};
   for(let i=0;i<runs;i++){
    seed=initial+i*7919;
    const game=new SoloBout();
-   game.start(mode);
+   if(typeof mode==='number')game.startShuffle(mode);
+   else game.start(mode);
    game.setSlow(slow);
    game.walk({x:12.5+random()*2-1,y:9.8+random()*.6});
    let seen=0,answer=0,hitAt=0,real=0;

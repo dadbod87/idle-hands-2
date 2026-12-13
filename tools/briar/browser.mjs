@@ -78,7 +78,15 @@ try{
    await click('#bare');
    await page.locator('.briar-health').filter({hasText:'2 / 6'}).waitFor();
    await snap('bare');
-   await click('#menu');
+   const aim=[box.x+box.width/2-scale*16,box.y+box.height/2+scale*32];
+   if(phone)await page.touchscreen.tap(...aim);else await page.mouse.click(...aim);
+   await click('#next');
+   await click('#reviewTitle');
+   assert.match(await page.locator('#instant').innerText(),/Impact/);
+   await page.locator('#scrub').press('Home');
+   assert.match(await page.locator('#instant').innerText(),/ms to impact/);
+   await page.locator('#chart').scrollIntoViewIfNeeded();
+   await snap('last-hit');
    await click('#bear');
    await page.locator('.briar-health').filter({hasText:'6 / 6'}).waitFor();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

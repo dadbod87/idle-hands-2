@@ -17,6 +17,7 @@ import {HOLLOW_NORTH,HOLLOW_POSTS,HOLLOW_START} from '../../src/game/briar-hollo
 
 declare const TRAVELER:string;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+import {reviewHit} from './review.ts';
 const get=(id:string)=>document.getElementById(id)!;
 const field=get('field'),feedback=get('feedback'),panel=document.querySelector('dialog')!;
 const keys=new Set<string>();
@@ -169,6 +170,7 @@ const hud=new BriarControls(get('briar-controls'),{
 function pause(){
  keys.clear();bout.stop();stopSteering();
  if(panel.open||!ready)return;
+ reviewHit(bout.lastHit);
  get('resume').hidden=bout.done;
  get('result').textContent=bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
  get('replay').hidden=!bout.done||bout.continuing;

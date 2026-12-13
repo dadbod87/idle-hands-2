@@ -1,3 +1,4 @@
+import {Footage} from './review.ts';
 import {onCamera} from './clearing-bounds.ts';
 import {Quickstep} from './quickstep.ts';
 import {RibbonBook} from './ribbons.ts';
@@ -15,6 +16,8 @@ export class SoloBout{
  private book=new RibbonBook();
  get ribbons(){return this.book.list;}
  newRibbons:string[]=[];
+ private footage=new Footage();
+ get lastHit(){return this.footage.last;}
  private step=new Quickstep();
  get stepWait(){return this.step.remaining(this.state.at);}
  get stepping(){return this.step.active(this.state.at)&&!this.done;}
@@ -111,6 +114,7 @@ export class SoloBout{
  get report(){return this.scores.report('solo');}
  get done(){return briarBoutFinished(this.state);}
  start(mode:Mode){
+  this.footage=new Footage();
   this.step=new Quickstep();
   this.newRibbons=[];
   this.barefoot=false;this.stage=-1;this.mode=mode;this.roundHits=0;
@@ -140,6 +144,7 @@ export class SoloBout{
    if(target&&Math.hypot(direction.x,direction.y)<.06){this.route.shift();continue;}
    const before=this.state;
    this.state=dashing?this.step.advance(before,dt):stepHollow(before,at+dt,direction,onCamera);
+   this.footage.observe(before,this.state);
    if(before.foe.phase==='warning'&&before.foe.until<=this.state.at){
     if(this.state.health<before.health){this.hitsTaken++;this.roundHits++;}
     else if(this.state.foe.phase==='opening'||this.state.foe.phase==='chase')this.dodges++;

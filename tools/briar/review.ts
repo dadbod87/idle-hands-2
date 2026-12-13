@@ -1,0 +1,83 @@
+import {briarThreat,counterSteps,RUSH_RADIUS,type BriarState} from '../../src/game/briar-hollow.ts';
+import {SWEEP_HALF_ANGLE,SWEEP_RADIUS,sweepHeading} from '../../src/game/lower-pumpworks.ts';
+import type {Point} from '../../src/game/world.ts';
+
+type Warning=NonNullable<BriarState['foe']['warning']>;
+type Sample={at:number;feet:Point};
+export type Incident={warning:Warning;frames:Sample[]};
+
+// Only keep the current windup and the last one that cost health.
+// Sample at simulation boundaries so high-refresh displays cannot grow the log.
+export class Footage{
+ private active?:Incident;
+ last?:Incident;
+ observe(before:BriarState,after:BriarState){
+  const warning=after.foe.warning;
+  if(after.foe.phase==='warning'&&warning){
+   if(!this.active||this.active.warning!==warning)this.active={warning,frames:[]};
+   const frames=this.active.frames;
+   if(!frames.length||after.at-frames.at(-1)!.at>=25)frames.push({at:after.at,feet:after.player});
+  }else if(this.active){
+   if(after.health<before.health){
+    this.active.frames.push({at:after.at,feet:after.player});
+    this.last=this.active;
+   }
+   this.active=undefined;
+  }
+ }
+}
+
+export function shotDiagram({warning,frames}:Incident){
+ const {from,target,kind}=warning;
+ const arc=kind==='sweep',aim=sweepHeading(from,target);
+ const pair=({x,y}:Point)=>x+' '+y;
+ const end=(a:number)=>pair({x:from.x+SWEEP_RADIUS*Math.cos(a),y:from.y+SWEEP_RADIUS*Math.sin(a)});
+ const area=arc?'M '+pair(from)+' L '+end(aim-SWEEP_HALF_ANGLE)+' A '+SWEEP_RADIUS+' '+SWEEP_RADIUS+' 0 0 1 '+end(aim+SWEEP_HALF_ANGLE)+' Z':
+  'M '+pair(from)+' L '+pair(target);
+ const safe=counterSteps(warning);
+ const positions=[from,target,...safe,...frames.map(f=>f.feet)];
+ const xs=positions.map(p=>p.x),ys=positions.map(p=>p.y);
+ const extent=arc?SWEEP_RADIUS:RUSH_RADIUS;
+ const left=Math.min(from.x-extent,...xs)-.95,right=Math.max(from.x+extent,...xs)+.95;
+ const top=Math.min(from.y-extent,...ys)-.95,bottom=Math.max(from.y+extent,...ys)+.95;
+ return {area,arc,safe,viewBox:[left,top,right-left,bottom-top].join(' '),path:frames.map(f=>pair(f.feet)).join(' ')};
+}
+
+export function reviewHit(hit?:Incident){
+ const get=(id:string)=>document.getElementById(id)!;
+ const panel=get('review') as HTMLDetailsElement;
+ panel.hidden=!hit;
+ panel.open=false;
+ if(!hit)return;
+ const {warning,frames}=hit;
+ const {area,arc,safe,viewBox,path}=shotDiagram(hit);
+ const zone=get('danger');
+ get('chart').setAttribute('viewBox',viewBox);
+ zone.setAttribute('d',area);
+ zone.setAttribute('stroke-width',String(arc ? .055 : 2*RUSH_RADIUS));
+ zone.setAttribute('fill',arc?'#a94e3d':'none');
+ get('track').setAttribute('points',path);
+ const move=(id:string,p:Point)=>get(id).setAttribute('transform','translate('+p.x+' '+p.y+')');
+ move('origin',warning.from);
+ for(let i=0;i<2;i++){
+  const p=safe[i],id='escape'+i;
+  get(id).setAttribute('visibility',p?'visible':'hidden');
+  if(p)move(id,p);
+ }
+ const tip=arc?'Circle past the edge of the fan.':'Step across the lane. The round end counts too.';
+ get('lesson').textContent=tip+' Try a mint diamond. The white dot is you.';
+ get('reviewTitle').textContent='Last hit · '+(arc?'Sweep':'Rush');
+ const slider=get('scrub') as HTMLInputElement;
+ slider.max=String(frames.length-1);
+ slider.value=slider.max;
+ const draw=()=>{
+  const {at,feet}=frames[Number(slider.value)]!;
+  move('feet',feet);
+  const time=Math.round(frames.at(-1)!.at-at);
+  const label=time?time+' ms to impact · '+(briarThreat(feet,warning)?'In danger':'Clear'):'Impact · −2 HP';
+  get('instant').textContent=label;
+  slider.setAttribute('aria-valuetext',label);
+ };
+ slider.oninput=draw;
+ draw();
+}

@@ -1,3 +1,4 @@
+import {meadowHud} from './ui/meadow-hud.ts';
 import {nearStorm} from './game/stormhart.ts';
 import {meadowCue} from './art/storm-weather.ts';
 import {companyBook,readWick} from './ui/company.ts';
@@ -147,6 +148,7 @@ function atlas(gardenFocus=false,millFocus=false,postFocus=false){
  openPanel('Atlas & adventures');
  void companyBook(body,(room,id,postRoute)=>goNamedDestination(room,id,async()=>{
   if(room==='square')await flushMovement(true).catch(()=>{});
+  if(id==='commons-meadow'&&!needResync){feedback.textContent='The antlers flash gold before lightning. Use Shelter.';return;}
   if(!panel.open&&!needResync){feedback.textContent=millFocus?'Arrived at the mill stop.':'Arrived. Check Atlas for the next clue.';atlas(gardenFocus,millFocus,postRoute);}
  }),session.room==='square'?session.position:undefined,garden=>{scene.wick=garden;},
  town?.snapshot?{work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue,
@@ -2303,6 +2305,10 @@ function openRiverGauge(side:CrewSide){
  },town,side);
 }
 function activate(stop: Stop) {
+ if(companyMode&&stop.id==='commons-meadow'){
+  feedback.textContent='Spark strikes. Echo adds four to the next hit. Shelter counters lightning.';
+  return;
+ }
  if(companyMode&&stop.id==='commons-west'){
   void flushMovement(true).then(()=>{if(!needResync&&!panel.open)atlas(true);}).catch(()=>{});
   return;
@@ -2720,7 +2726,11 @@ document.addEventListener('keydown', e => {
   if (e.target instanceof HTMLElement && e.target.closest('button,input,dialog,[data-ui-scroll]')) return;
   e.preventDefault(); interact();
 });
+const paintMeadow=companyMode?meadowHud(document.querySelector<HTMLElement>('.world-wrap')!,async()=>{
+ await flushMovement(true);if(needResync||!nearStorm(session))throw Error('Position changed');
+},cue=>music.cue(cue)):null;
 scene.onFrame = () => {
+  paintMeadow?.(ready&&!session.locked&&!panel.open&&!needResync&&!!town?.snapshot&&nearStorm(session));
   const now=performance.now();
   pumpworks?.tick(now);
   briarControls.paint();

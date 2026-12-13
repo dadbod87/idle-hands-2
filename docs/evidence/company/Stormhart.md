@@ -23,3 +23,9 @@ The UTC Meadow Watch rotates through a lightning counter, Echo plus Spark, and E
 The two Commons ponds have drifting broken reflections that change with lamp strength. Drizzle adds ripple rings. Outdoor windows vary gently when motion is enabled. The meadow ring changes shape one beat ahead of lightning and shows branching marks on a surge. The scenery reads public timing only. Disabling ambient movement keeps the warning shape without its pulse.
 
 The weather checks sample 60 seconds of each pond for in-bounds highlights, count rain marks and check transitions and stale notifications. Inspect placement in a running scene before marking art accepted.
+
+### South meadow combat in the town client
+
+Follow the thunder from Atlas. On arrival the map remains visible. The meadow has its own stag, action buttons, shared strength and private hunt health. Only a confirmed personal move starts the projectile, pulse or shield and counter. A passerby takes no damage. The last change stays beside the health bar. A finishing strike prevents retaliation. Hunt HP resets between encounters.
+
+In the local Chrome town build with a prepared character, Spark took strength from 32 to 28 and HP from 100 to 88. On a fresh hunt Echo left 30 strength and 94 HP. Shelter during lightning left 19 strength and restored 6 HP. Reduced motion and end-of-exchange label cleanup have automated coverage. The separate ten-session PostgreSQL exercise used HTTP, live event streams and a controlled clock. Independent devices, the full sign-in and travel path, mobile layout and sound balance remain unverified for this pass.

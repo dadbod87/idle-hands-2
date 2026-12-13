@@ -5,7 +5,7 @@ export const BEAT=5000,ABANDON=90_000,REST=60_000,GRACE=30_000;
 export const MOVES=['spark','shelter','echo'] as const;
 export type Move=typeof MOVES[number];
 export type StormInput={hunt:number;beat:number;move:Move};
-type Member={deeds?:number;last:number;at:number;turns:number;stun:number;move:Move};
+type Member={health?:number;dealt?:number;change?:number;deeds?:number;last:number;at:number;turns:number;stun:number;move:Move};
 export const SIGILS=['dawn','chorus','aurora'] as const;
 export type Sigil=typeof SIGILS[number];
 export const STONES={
@@ -51,6 +51,17 @@ export function stormView(s:Storm,id:string,now:number,name:(key:string)=>string
   fight:f?{start:f.start,last:f.last,hp:f.hp,max:f.max,echo:f.echo,crew,you:f.party[id]}:undefined};
 }
 export type StormView=ReturnType<typeof stormView>;
+export const HUNT_HP=100;
+export function huntHealth(member:Member|undefined,beat:number){
+ if(member?.health===0&&beat>=member.stun)return 60;
+ return member?.health??HUNT_HP;
+}
+// One counter per accepted move. Walking past, reading or losing connection never causes damage.
+export function resolveCounter(hp:number,move:Move,surge:boolean){
+ const change=move==='shelter'?(surge?20:12):surge?(move==='spark'?-36:-22):move==='echo'?-6:-12;
+ const health=Math.max(0,Math.min(HUNT_HP,hp+change));
+ return {health,change:health-hp};
+}
 export function fightStorm(s:Storm,id:string,p:StormPlace,now:number,input:StormInput,draw:(id:string)=>number):Storm|null{
  const phase=stormPhase(s,now);
  if(!nearStorm(p)||!phase.ready||phase.hunt!==input.hunt||phase.beat!==input.beat)return null;
@@ -70,9 +81,12 @@ export function fightStorm(s:Storm,id:string,p:StormPlace,now:number,input:Storm
  const boost=f.echo&&move!=='echo'&&damage>0;
  if(boost)f.echo=false;
  if(move==='echo')f.echo=true;
- f.hp=Math.max(0,f.hp-damage-(boost?4:0));
+ const dealt=Math.min(f.hp,damage+(boost?4:0));
+ f.hp-=dealt;
+ const health=huntHealth(last,beat);
+ const response=f.hp?resolveCounter(health,move,surge):{health,change:0};
  const deed=move==='shelter'&&surge?COUNTER:move==='echo'?RESOUND:move==='spark'&&!surge?SPARK:0;
- f.party[id]={deeds:(last?.deeds??0)|deed,last:beat,at:damage?now:last?.at??-1,turns:(last?.turns??0)+Number(damage>0),stun:exposed?beat+2:0,move};
+ f.party[id]={...response,dealt,deeds:(last?.deeds??0)|deed,last:beat,at:damage?now:last?.at??-1,turns:(last?.turns??0)+Number(damage>0),stun:response.health===0?beat+3:exposed?beat+2:0,move};
  const next:Storm={...s,hunt,version:s.version+1,fight:f};
  if(f.hp>0)return next;
  delete next.fight;

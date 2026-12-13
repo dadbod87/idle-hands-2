@@ -122,3 +122,44 @@ test('Meadow watch credits one eligible win per UTC day, keeps missed days and s
  assert(!('seals' in other.fight!.crew[0]));
  assert.equal(watchTitle(7),'Antler Keeper');assert.equal(watchTitle(14),'Voice of Thunder');
 });
+
+import {huntHealth,resolveCounter} from '../src/game/stormhart.ts';
+test('Stormhart counters only the actor, blocks heal, surge knockdown persists across reconnect',()=>{
+ const [a,b]=names;
+ let s=play(emptyStorm(),a,0);
+ assert.equal(s.fight!.party[a].health,88);
+ s=play(s,b,0,'echo');
+ assert.equal(s.fight!.party[b].health,94);
+ assert.equal(s.fight!.party[a].health,88);
+ assert.equal(stormView(s,b,0,x=>x).fight!.crew.some(c=>'health' in c),false);
+ s=play(s,a,BEAT,'shelter');
+ assert.equal(s.fight!.party[a].health,100);
+ s=play(s,a,BEAT*2);
+ assert.equal(s.fight!.party[a].health,64);
+ s=play(s,a,BEAT*5);
+ assert.equal(s.fight!.party[a].health,28);
+ s=play(s,a,BEAT*8);
+ const down=s.fight!.party[a];
+ assert.equal(down.health,0);assert.equal(down.change,-28);
+ assert.equal(huntHealth(down,10),0);
+ assert.equal(fightStorm(s,a,place,10*BEAT,{hunt:1,beat:10,move:'shelter'},Math.random),null);
+ assert.equal(huntHealth(down,11),60);
+ s=play(s,a,BEAT*11,'shelter');
+ assert.equal(s.fight!.party[a].health,80);
+ assert.deepEqual(resolveCounter(92,'shelter',true),{health:100,change:8});
+ assert.equal(s.fight!.party[b].health,94);
+});
+
+test('Echo into lightning Shelter spends the echo once and reports actual healing',()=>{
+ const id=names[0];
+ const state=play(emptyStorm(),id,0,'echo');
+ const first=state.fight!;
+ assert.equal(first.hp,30);
+ assert.equal(first.party[id].health,94);
+ const next=play(state,id,2*BEAT,'shelter').fight!;
+ assert.equal(next.hp,19);
+ assert.equal(next.echo,false);
+ assert.equal(next.party[id].dealt,11);
+ assert.equal(next.party[id].change,6);
+ assert.equal(next.party[id].health,100);
+});

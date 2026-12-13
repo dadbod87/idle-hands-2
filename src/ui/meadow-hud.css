@@ -1,0 +1,28 @@
+#meadow-fight{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:min(355px,95%);padding:8px 10px;background:#102f36f5;color:#fff0ce;border:1px solid #dac08b;box-shadow:0 4px 14px #13262252;border-radius:12px;z-index:5;font:600 14px/1.3 system-ui}
+#meadow-fight[hidden],#meadow-fight nav[hidden],.world-wrap:has(#meadow-fight:not([hidden])) #instructions{display:none}
+#meadow-fight div,#meadow-fight nav{display:flex;align-items:center;gap:6px}
+#meadow-fight strong{font:600 18px Georgia}
+#meadow-fight progress{flex:1;min-width:0;height:13px;accent-color:#87e3c8}
+#meadow-fight output{display:block;text-align:center;margin:3px 0 5px;color:#bbe9da}
+#meadow-fight button{flex:1;min-width:0;min-height:44px;padding:4px 1px;font:600 14px system-ui;color:#152e32;background:#f7e9c7;border:1px solid #ffe4a6;border-radius:7px}
+#meadow-fight.surge button:nth-child(2){background:#ffc152}
+#meadow-fight.surge output{color:#ffd070}
+#meadow-fight button:disabled{opacity:.58}
+@media(max-height:540px){#meadow-fight{left:auto;right:4px;bottom:3px;transform:none;width:29%;font-size:11px}#meadow-fight strong{font-size:14px}#meadow-fight nav{flex-wrap:wrap}#meadow-fight button{font-size:12px;flex-basis:46%}}
+#meadow-fight>div strong{min-width:87px}
+#meadow-fight>div span{font-variant-numeric:tabular-nums;text-align:right;min-width:68px}
+#meadow-fight .vitality strong{color:#ffb1a7}
+#meadow-fight .vitality progress{accent-color:#f4786e}
+#meadow-fight progress{width:0}
+#meadow-fight .vitality{margin-top:3px}
+#meadow-fight.hurt .vitality,#meadow-fight.low .vitality{background:#923943;border-radius:4px}
+#meadow-fight button:first-child{background:#ffcb89}
+#meadow-fight button:nth-child(2){background:#9cdec1}
+#meadow-fight button:last-child{background:#d4bdff}
+#meadow-fight.surge button:nth-child(2){background:#ffcd5f;box-shadow:0 0 10px #ffca59aa}
+@media(max-height:540px){#meadow-fight>div strong{min-width:0}#meadow-fight>div span{min-width:0}#meadow-fight{width:32%}}
+#meadow-fight small{font:700 13px system-ui;color:#ffb1a7}
+#meadow-fight small.guarded{color:#98ffd8}
+#meadow-fight button:enabled:hover,#meadow-fight button:focus-visible{outline:2px solid #fff3c8;outline-offset:1px}
+#meadow-fight button b,#meadow-fight button em{display:block}
+#meadow-fight button em{font:600 11px/1.2 system-ui}

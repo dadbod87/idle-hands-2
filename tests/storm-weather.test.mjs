@@ -32,7 +32,7 @@ test('weather stays per scene and reflections stay inside each pond',()=>{
  assert.equal(trace.filter(x=>x==='lineBetween').length,12);
  trace.length=0;
  paintStorm(ink,'none',0);assert.equal(trace.length,0);
- paintStorm(ink,'surge',0);assert.equal(trace.filter(x=>x==='lineBetween').length,24);
+ paintStorm(ink,'surge',0);assert.equal(trace.filter(x=>x==='lineBetween').length,49); // 24 fork segments and 25 rain streaks
 });
 test('storm beacon warns one beat ahead, expires, and ignores older updates',()=>{
  const start=100_000;
@@ -46,4 +46,38 @@ test('storm beacon warns one beat ahead, expires, and ignores older updates',()=
  meadowSignal({version:4,clock:start,restUntil:0},0);
  assert.equal(meadowCue(2999),'calm');
  assert.equal(meadowCue(3000),'waiting');
+});
+
+import {StormExchange} from '../src/phaser/StormExchange.ts';
+import {castInMeadow} from '../src/art/storm-weather.ts';
+
+test('distinct meadow casts, incoming numbers, reduced motion and lethal strikes',()=>{
+ const trace=[],labels=[],player={x:5,y:9};
+ const ink=new Proxy({}, {get:(_,key)=>()=>{trace.push(key);return ink}});
+ const scene={add:{graphics:()=>ink,text(){
+  const label={setDepth(){return this},setOrigin(){return this},setColor(){return this},setPosition(){return this},
+   setVisible(v){this.visible=v;return this},setText(t){this.text=t;return this}};
+  labels.push(label);return label;
+ }}};
+ const effect=new StormExchange(scene);
+ for(const [move,change,shape] of [['spark',-12,'lineBetween'],['echo',-6,'strokeEllipse'],['shelter',12,'fillEllipse']]){
+  castInMeadow({move,change,dealt:4,start:0,won:false,surge:false});
+  trace.length=0;
+  effect.draw(player,true,480);
+  assert.ok(trace.includes(shape));
+  assert.equal(labels[0].text,'−4');
+  assert.equal(labels[1].visible,false);
+  effect.draw(player,true,1000);
+  assert.ok(trace.includes('strokePath'));
+  assert.equal(labels[1].text,change>0?'Blocked +12':'−'+Math.abs(change)+' HP');
+  trace.length=0;
+  effect.draw(player,false,1100);
+  assert.deepEqual(trace,['clear']);
+  assert.equal(labels[1].visible,true);
+  effect.draw(player,false,1800);
+  assert.ok(labels.every(l=>!l.visible));
+ }
+ castInMeadow({move:'spark',change:0,dealt:2,start:0,won:true,surge:false});
+ effect.draw(player,true,1000);
+ assert.equal(labels[1].visible,false);
 });

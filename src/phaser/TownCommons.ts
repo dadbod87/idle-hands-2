@@ -1,3 +1,5 @@
+import {meadowStones} from './StormScenery.ts';
+import {center} from '../art/storm-weather.ts';
 import {marketHall,wildflowers} from './MarketArt.ts';
 import {MARKET_SHELTER} from '../game/market-shelter.ts';
 import {POND_WATCH_STOPS} from '../game/pond-watch.ts';
@@ -55,13 +57,18 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
   const bench=scene.add.graphics().setPosition((x===73?x-1.2:x)*TILE,y*TILE).setDepth(y*TILE);
   bench.lineStyle(3,0x343c36).fillStyle(0xa78b62).fillRoundedRect(-45,-22,90,17,3).strokeRoundedRect(-45,-22,90,17,3).fillRoundedRect(-45,-42,90,12,3).strokeRoundedRect(-45,-42,90,12,3).lineBetween(-34,-5,-34,9).lineBetween(34,-5,34,9);
  }
+ const verge=scene.add.graphics().setDepth(-991);
+ meadowStones(verge);
+ for(const [dx,dy,seed] of [[-240,-89,3],[-146,-80,5],[130,-91,4],[-74,69,7],[57,78,1],[167,75,2]]){
+  wildflowers(scene,center.x+dx,center.y+dy,seed);
+ }
  for(const stop of pondWatch?[...COMMONS_STOPS,...POND_WATCH_STOPS]:COMMONS_STOPS){
   if(stop.id===MARKET_SHELTER.id)continue;
-  const layout=commonsSignLayout(stop.id,stop.name,stop.point),b=layout.board;signs.push(layout);
+  const layout=commonsSignLayout(stop.id,stop.name,stop.id==='commons-meadow'?{x:stop.point.x-4.1,y:stop.point.y-.9}:stop.point),b=layout.board;signs.push(layout);
   const sign=scene.add.graphics().setDepth(layout.baseY-36);sign.fillStyle(0x967b56).fillRect(layout.x-3,b.y+b.height-2,6,layout.baseY-b.y-b.height+2);sign.fillStyle(0xf3e6c5).fillRoundedRect(b.x,b.y,b.width,b.height,4).lineStyle(2,0x343c36).strokeRoundedRect(b.x,b.y,b.width,b.height,4);
   scene.add.text(layout.x,b.y+b.height/2,layout.title,{fontFamily:'Georgia',fontSize:12,color:'#343c36',align:'center'}).setOrigin(.5).setDepth(layout.baseY-35);
  }
- for(const [x,y,text]of [[40,25,'East Commons →'],[69,20,'Riverwalk ↑'],[71,46,'Orchard →'],[49,76,'Old square ↑'],[104,76,'South meadow ↓']] as const)scene.add.text(x*TILE,y*TILE,text,{fontFamily:'Georgia',fontSize:14,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:8,y:5}}).setDepth(y*TILE);
+ for(const [x,y,text]of [[40,25,'East Commons →'],[69,20,'Riverwalk ↑'],[71,46,'Orchard →'],[49,76,'Old square ↑']] as const)scene.add.text(x*TILE,y*TILE,text,{fontFamily:'Georgia',fontSize:14,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:8,y:5}}).setDepth(y*TILE);
  return occluders;
 }
 

@@ -1,4 +1,4 @@
-import {ABANDON,BEAT,MEADOW,type StormView} from '../game/stormhart.ts';
+import {ABANDON,BEAT,MEADOW,type Move,type StormView} from '../game/stormhart.ts';
 
 // Share cosmetic light and weather across scene layers without retaining stopped scenes.
 type Weather={light:number;rain:boolean};
@@ -10,10 +10,12 @@ export function townLight(scene:object,light:number,rain:boolean){
 export const surfaceLight=(scene:object)=>conditions.get(scene)??daylight;
 
 // Project only public timing into the scenery. Never broadcast balances or local names.
-let signal:{version:number;offset:number;start:number;last:number;rest:number;active:boolean}|undefined;
+let signal:{strength:number;version:number;offset:number;start:number;last:number;rest:number;active:boolean}|undefined;
 export function meadowSignal(view:StormView,elapsed:number){
  if(signal&&view.version<signal.version)return;
- signal={version:view.version,offset:view.clock-elapsed,start:view.fight?.start??0,
+ const strength=view.fight?view.fight.max-view.fight.hp:0;
+ if(signal&&view.version>signal.version&&strength>signal.strength)strikeAt=elapsed;
+ signal={strength,version:view.version,offset:view.clock-elapsed,start:view.fight?.start??0,
   last:view.fight?.last??0,rest:view.restUntil,active:!!view.fight};
 }
 export const center={x:MEADOW.point.x*32+16,y:MEADOW.point.y*32+16};
@@ -35,4 +37,19 @@ export function reflections(ms:number,x:number,y:number,w:number,h:number,weathe
   rows.push({x:cx-half,y:cy,width:half*2,alpha:(night?.31:.13)+.065*Math.sin(phase),color:night?0xffe2a2:0xe4fff6});
  }
  return rows;
+}
+
+let strikeAt=-Infinity;
+export function stormStrike(elapsed:number){
+ const progress=(elapsed-strikeAt)/540;
+ return progress>=0&&progress<1?{progress}:undefined;
+}
+
+// Only an accepted local command may originate a cast from this traveler.
+type Exchange={move:Move;start:number;dealt:number;change:number;won:boolean;surge:boolean};
+let exchange:Exchange|undefined;
+export function castInMeadow(event:Exchange){exchange=event}
+export function currentCast(now:number){
+ if(!exchange||now<exchange.start||now-exchange.start>=1800)return;
+ return {...exchange,age:now-exchange.start};
 }

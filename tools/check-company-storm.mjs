@@ -44,13 +44,14 @@ async function enter(name,phone=false){
   await panel.locator('summary').first().click();
   await panel.getByRole('button',{name:/Follow the thunder/}).click();
  }
- await p.locator('.ih2-storm[open]').getByRole('button',{name:/^Spark/}).waitFor({timeout:90000});
+ else await p.keyboard.press('Escape');
+ await p.locator('#meadow-fight').getByRole('button',{name:/^Spark/}).waitFor({timeout:90000});
  assert(nearStorm((await read(p)).location));
- assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ assert(await p.locator('#meadow-fight').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  return p;
 }
 async function move(p,skill){
- const action=p.locator('.ih2-storm').getByRole('button',{name:new RegExp('^'+skill)});
+ const action=p.locator('#meadow-fight').getByRole('button',{name:new RegExp('^'+skill)});
  const pending=p.waitForResponse(r=>r.url()===base+'/api/town/storm',{timeout:13000});
  await action.click({timeout:11000});
  const reply=await pending;
@@ -70,7 +71,7 @@ try{
   const replay=await a.request.post(base+'/api/town/storm',{headers,data:first.sent});
   assert.equal(replay.status(),409);
   assert.equal((await replay.json()).version,2);
-  await b.locator('.ih2-storm').screenshot({path:folder+'/storm-phone.png'});
+  await b.locator('.world-wrap').screenshot({path:folder+'/storm-phone.png'});
   for(let beat=1;beat<=6;beat++){
    const surge=beat%3===2;
    const one=await move(a,surge?'Shelter':'Echo');
@@ -79,7 +80,7 @@ try{
    if(!two.view.fight)break;
   }
   await Promise.all([a,b].map(p=>p.waitForFunction(()=>window.storm?.record?.wins===1)));
-  await a.locator('.ih2-storm').screenshot({path:folder+'/storm-win.png'});
+  await a.locator('.world-wrap').screenshot({path:folder+'/storm-win.png'});
  }
  for(const p of [a,b]){
   const {storm}=await read(p);

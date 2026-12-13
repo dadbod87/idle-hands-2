@@ -1,4 +1,4 @@
-import {meadowWatch,watchTitle,SIGILS,STONES,movePower,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
+import {huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,movePower,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {stormArt} from './storm-art.ts';
 
@@ -87,7 +87,7 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
  const guide=document.createElement('details');
  const help=document.createElement('summary');help.textContent='How to calm the storm';
  const advice=document.createElement('p');
- advice.textContent='Act once every five seconds. Use Spark for 4 strength, or Echo for 2 and add 4 to the next successful Spark or Shelter from anyone. Every third beat brings lightning. Shelter counters it for 7. Spark during lightning leaves you stunned for the next beat. Early arrivals strengthen the storm. If everyone stops for 90 seconds it disperses.';
+ advice.textContent='Act once every five seconds. Use Spark for 4 strength, or Echo for 2 and add 4 to the next successful Spark or Shelter from anyone. Every third beat brings lightning. Shelter counters it for 7. Spark during lightning leaves you stunned for the next beat. Antlers hit back for 12 HP after Spark or 6 after Echo. Lightning increases those hits to 36 or 22. Shelter blocks and heals 12 HP, or 20 in lightning. Early arrivals strengthen the storm. If everyone stops for 90 seconds it disperses.';
  guide.append(help,advice);box.append(guide);
  function paint(){
   if(impact.textContent&&performance.now()>=impactUntil)impact.textContent='';
@@ -130,6 +130,7 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   result.textContent=!phase.ready&&r.lastHunt===view.hunt?'Your reward · 1 storm shard'+(r.lastRare?' and a rare prism!':'.'):'';
   roster.textContent=f?'Crew · '+f.crew.map(m=>m.name+(m.title?' · '+m.title:'')+(m.sigil?' · '+STONES[m.sigil].name:'')+' ('+skills[m.move]+')').join(' · '):'';
   track.textContent=r.wins+(r.wins===1?' win':' wins')+' · '+r.shards+(r.shards===1?' storm shard':' storm shards')+' · '+r.prisms+(r.prisms===1?' prism':' prisms')+' · '+(r.wins>=3?'Shelter mastered (+1)':(3-r.wins)+(r.wins===2?' win':' wins')+' to improve Shelter');
+  if(me)beatLine.textContent+=' · Your HP '+huntHealth(me,phase.beat)+' / '+HUNT_HP;
   rules.textContent='Contribute in the final 30 seconds to earn a personal reward, even if disconnected. Prism chance 15%. Guaranteed within '+(5-r.misses)+(r.misses===4?' rewarded win.':' rewarded wins.');
  }
  page.append(box);

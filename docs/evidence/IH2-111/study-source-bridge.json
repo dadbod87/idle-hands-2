@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "9a368dbd302921aa4bedbff244a0a9195281ebb7a554bb7be1ec93052b25a5e8",
-    "src/main.ts": "46033ae1ad68e01b00c6bff05bf9bb11dbcde57f0161fd27ea4e8985b68844dc",
+    "src/main.ts": "687135138e5a2360742af2480920342767180fdba5b55c9508c8bad878fa2797",
     "src/phaser/WorldScene.ts": "c7012229ce1ffdf48e1c938ce8f102cb45a065c1db33d785fef3c4e5f4697dfc",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "Reviewed the addition of South meadow battle music during active Stormhart beats. Existing room score routing stays intact."
+  "currentTask": "Reviewed South meadow arrival, in-world controls, interaction hint and combat music routing. Other stop handlers remain unchanged."
 }

@@ -24,7 +24,15 @@ try{
    await page.locator('canvas').waitFor();
    await page.locator('.briar-phase').filter({hasText:'Safe trail'}).waitFor();
    await snap('start');
-   await click('#menu');await click('#resume');
+   await click('#menu');
+   await click('#mixer > summary');
+   await click('#master');
+   assert.equal(await page.locator('#master').getAttribute('aria-pressed'),'true');
+   await click('#openSample');
+   assert.match(await page.locator('#sampleStatus').innerText(),/counter/);
+   await click('#master');
+   await click('#mixer > summary');
+   await click('#resume');
    const box=await page.locator('canvas').boundingBox();
    const scale=Math.min(box.width/448,box.height/464);
    if(phone)await page.touchscreen.tap(box.x+box.width/2-scale*16,box.y+box.height/2+scale*32);
@@ -104,6 +112,26 @@ try{
    await snap('last-hit');
    await click('#bear');
    await page.locator('.briar-health').filter({hasText:'6 / 6'}).waitFor();
+   if(phone){
+    const cdp=await page.context().newCDPSession(page);
+    const start={id:1,x:box.x+box.width*.55,y:box.y+box.height*.62};
+    const drag={...start,x:start.x+39};
+    const action=await step.boundingBox();
+    const finger={id:2,x:action.x+action.width/2,y:action.y+action.height/2};
+    try{
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[drag]});
+     await page.locator('#ring').waitFor();
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[drag,finger]});
+     await page.locator('.quickstep:disabled').waitFor({timeout:900});
+     assert.ok(await page.locator('#ring').isVisible());
+     await snap('two-thumbs');
+    }finally{
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+     await cdp.detach();
+    }
+    await page.locator('#ring').waitFor({state:'hidden'});
+   }
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.deepEqual(errors,[]);
    console.log('PASS',width,height);

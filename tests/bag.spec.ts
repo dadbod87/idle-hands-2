@@ -9,7 +9,14 @@ test('bag: native claimed craft stacks, placed copies leave the bag, returned co
  mkdirSync(out,{recursive:true});const s=queuedSecond();await page.addInitScript(save=>{if(!sessionStorage.getItem('bag-fixture')){localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));sessionStorage.setItem('bag-fixture','1');}},s);await page.goto('/');await ready(page);await page.locator('#bag').click();await expect(count(page,'planter')).toHaveText('1');await page.getByRole('button',{name:'Open journal',exact:true}).click();await page.locator('[data-activity-open=bench]').click();await page.getByRole('button',{name:'Collect finished work',exact:true}).click();await page.getByRole('button',{name:'Close panel'}).click();await page.locator('#bag').click();await expect(count(page,'planter')).toHaveText('2');await expect(count(page,'planter')).toHaveAttribute('aria-label','Optimistic planter: 2 available to place');await expect(page.locator('.bag-count-key')).toHaveText('Unplaced copies');await page.screenshot({path:out+'/bag-desktop-stacked.png'});
  await bagPocket(page,'materials').click();
  await page.getByText('Find in all pockets',{exact:true}).click();
- await page.getByRole('searchbox',{name:'Search bag'}).fill('planter furniture');
+ const finder=page.getByRole('searchbox',{name:'Search bag'});
+ await page.getByLabel('Show bag items').selectOption('Furniture');
+ await expect(page.getByRole('button',{name:'Optimistic planter · Furniture · 2'})).toBeVisible();
+ await finder.fill('planter furniture');
+ await finder.press('ArrowDown');
+ await expect(page.getByRole('button',{name:'Optimistic planter · Furniture · 2'})).toBeFocused();
+ await page.keyboard.press('ArrowUp');
+ await expect(finder).toBeFocused();
  await page.getByRole('button',{name:'Optimistic planter · Furniture · 2'}).click();
  await expect(stack(page,'planter')).toHaveAttribute('data-bag-item-inspected','');
  await expect(count(page,'planter')).toHaveText('2');
@@ -477,6 +484,8 @@ test('shared earned headwear switches a single slot and renders on a visible nei
    expect(commands[0]).toMatchObject({kind:'wear-headwear',item:'inkwood'});
    await bagPocket(page,'materials').click();
    await page.getByText('Find in all pockets',{exact:true}).click();
+   await page.getByLabel('Show bag items').selectOption('Worn');
+   await expect(page.getByRole('button',{name:'Inkwood hood · Equipment · Worn',exact:true})).toBeVisible();
    await page.getByRole('searchbox',{name:'Search bag'}).fill('worn headwear');
    await page.getByRole('button',{name:'Inkwood hood · Equipment · Worn',exact:true}).click();
    await expect(equipment).toHaveAttribute('aria-pressed','true');

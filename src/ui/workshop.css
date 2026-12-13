@@ -541,7 +541,8 @@
 
 #panel-body .bag-finder {min-width:0;overflow-wrap:anywhere;}
 #panel-body .bag-finder summary {cursor:pointer;min-height:44px;padding:11px 4px;font-weight:bold;}
-#panel-body .bag-finder input {font:inherit;min-height:44px;width:100%;min-width:0;padding:6px;}
+#panel-body .bag-finder select {margin-bottom:4px;}
+#panel-body .bag-finder select,#panel-body .bag-finder input {box-sizing:border-box;font:inherit;min-height:44px;width:100%;min-width:0;padding:6px;}
 #panel-body .bag-finder p {font-size:.86rem;margin:5px 0;}
 #panel-body .bag-finder div {max-height:min(36dvh,16rem);overflow:auto;overscroll-behavior:contain;}
 #panel-body .bag-finder button {display:block;width:100%;margin:0 0 4px;text-align:left;min-height:44px;white-space:normal;}

@@ -23,3 +23,11 @@ test('cross-pocket lookup finds earned hats, never locked rewards or hidden fiel
  assert.deepEqual(bagMatches('worn head',[hat]),[hat]);
  assert.deepEqual(bagMatches('packed',[hat]),[]);
 });
+
+test('gear views use actual worn state, even when an item name says otherwise',()=>{
+ const items=['Packed','Worn'].map(amount=>({name:'Worn boots',pocket:'Equipment',amount,open:()=>assert.fail()}));
+ assert.deepEqual(bagMatches('',items,'Packed'),[items[0]]);
+ assert.deepEqual(bagMatches('boots',items,'Worn'),[items[1]]);
+ assert.deepEqual(bagMatches('',items,'Furniture'),[]);
+ assert.deepEqual(bagMatches('belt',items,'Equipment'),[]);
+});

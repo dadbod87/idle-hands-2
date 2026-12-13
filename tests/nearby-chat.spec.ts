@@ -53,6 +53,8 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await expect(journal(nell).locator('b')).toHaveCount(0);
   await expect(journal(nell).locator('time')).toHaveCount(1);
   await expect.poll(()=>bubble(box,'nearby-nell')).not.toBe(null);
+  await expect(button(box,'Chat')).toHaveAttribute('data-unread','1');
+  await expect(button(nell,'Chat')).not.toHaveAttribute('data-unread',/.+/);
   const inside=await box.evaluate(()=>{
    const visual=(window as any).__pilot.metrics().visual;
    const b=visual.nearbySpeech[0].bounds,w=visual.camera.worldView;
@@ -94,6 +96,7 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   });
   await box.reload();
   await button(box,'Chat').tap();
+  await expect(button(box,'Chat')).not.toHaveAttribute('data-unread',/.+/);
   await expect(journal(box)).not.toContainText(reply);
   await box.getByText('Mute nearby speakers',{exact:true}).tap();
   await speaker.selectOption('nearby-nell');

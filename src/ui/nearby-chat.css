@@ -48,3 +48,17 @@
 #panel-body .chat-drafts button {margin:4px 6px 0 0;}
 .chat-drafts[hidden],.chat-jump[hidden] {display:none;}
 .chat-history {overflow-anchor:none;}
+#nearby-chat-toggle[data-unread]{position:relative;overflow:visible;}
+#nearby-chat-toggle[data-unread]::after{
+ content:attr(data-unread) / "";
+ pointer-events:none;
+ position:absolute;
+ inset:-5px -4px auto auto;
+ min-inline-size:18px;
+ padding:1px 3px;
+ border-radius:10px;
+ font:bold 12px/15px system-ui,sans-serif;
+ background:#ffe3a3;
+ color:#35290e;
+ border:1px solid #634823;
+}

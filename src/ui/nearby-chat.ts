@@ -1,3 +1,4 @@
+import {ChatUnread} from './chat-unread.ts';
 import {chatDrafts,appendDraft} from './chat-drafts.ts';
 import {
  CHAT_BUBBLE_MS,CHAT_HISTORY_LIMIT,CHAT_HISTORY_MS,CHAT_MAX_LENGTH,chatInputSchema,chatRoom,
@@ -40,6 +41,28 @@ function element<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string,class
 
 export class NearbyChatView {
  private identity='';
+ private unread=new ChatUnread();
+ private expiry?:number;
+ private badge(){
+  window.clearTimeout(this.expiry);
+  const toggle=document.querySelector<HTMLButtonElement>('#nearby-chat-toggle');
+  if(!toggle)return;
+  const now=this.client.serverNow();
+  const {count,until}=this.unread.check(now,this.entries);
+  if(count&&until!==null){
+   toggle.setAttribute('aria-label','Chat');
+   toggle.dataset.unread=count>9?'9+':String(count);
+   const hint=count+(count===1?' unread nearby message':' unread nearby messages');
+   toggle.setAttribute('aria-description',hint);
+   toggle.title=hint;
+   this.expiry=window.setTimeout(()=>this.badge(),Math.max(1,until-now));
+  }else{
+   delete toggle.dataset.unread;
+   toggle.removeAttribute('aria-label');
+   toggle.removeAttribute('aria-description');
+   toggle.removeAttribute('title');
+  }
+ }
  private entries:NearbyMessage[]=[];
  private bubbles=new Map<string,NearbyMessage>();
  private view?:{drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
@@ -66,6 +89,7 @@ export class NearbyChatView {
    }
    this.muteView=undefined;
    this.entries=[];
+   this.unread.clear();this.badge();
    this.bubbles.clear();
    this.draft='';
    this.retry=undefined;
@@ -87,6 +111,9 @@ export class NearbyChatView {
   this.sync();
   if(!this.identity||this.entries.some(candidate=>candidate.sequence===entry.sequence))return;
   this.merge([entry]);
+  const reading=!!this.view?.root.isConnected&&!!this.view.root.closest('dialog[open]');
+  this.unread.receive(entry,this.client.serverNow(),this.resident,this.muted.has(entry.senderId),reading);
+  this.badge();
   this.confirm(entry);
   if(!this.muted.has(entry.senderId)&&entry.room===this.host.room()&&entry.sentAt+CHAT_BUBBLE_MS>this.client.serverNow())
    this.bubbles.set(entry.senderId,entry);
@@ -125,6 +152,7 @@ export class NearbyChatView {
  show(){
   if(!this.enabled())return;
   this.host.open();
+  this.unread.clear();this.badge();
   const root=element('section',undefined,'nearby-chat');
   const audience=element('p',undefined,'chat-audience');
   const list=element('ol',undefined,'chat-history');

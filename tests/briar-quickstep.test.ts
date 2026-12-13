@@ -110,3 +110,14 @@ test('Step honors both short and distant tap destinations while steering overrid
  for(let i=0;i<50;i++)game.tick(16.667,idle);
  assert.ok(Math.abs(game.state.player.x-p.x+1.36)<.001);
 });
+
+test('the destination marker judges the tapped spot against the locked lane and clears on manual input',()=>{
+ const bout=warning();
+ const warningAim=bout.state.foe.warning!;
+ bout.walk(warningAim.target);
+ assert.equal(bout.destination?.danger,true);
+ bout.walk({x:warningAim.target.x+1.4,y:warningAim.target.y});
+ assert.equal(bout.destination?.danger,false);
+ bout.tick(20,{x:1,y:0});
+ assert.equal(bout.destination,undefined);
+});

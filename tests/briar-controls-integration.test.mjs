@@ -48,7 +48,7 @@ const wake={visible:false,setVisible(v){this.visible=v;return this;},clear(){ret
  setPosition(){return this;},setDepth(){return this;},setRotation(){return this;},setAlpha(){return this;},
  lineStyle(){return this;},lineBetween(){wakeLines++;return this;},fillStyle(){return this;},fillCircle(){return this;}};
 class Scene{
- game={canvas};scale={on(){}};textures={addSpriteSheet(){}};add={image:()=>actor,graphics:()=>layer++?wake:scenery};
+ game={canvas};scale={on(){}};textures={addSpriteSheet(){}};add={image:()=>actor,graphics:()=>layer++===1?wake:scenery};
  cameras={main:{width:448,height:464,setZoom(){return this;},centerOn(){},getWorldPoint:(x,y)=>({x,y})}};
 }
 const phaser={Scene,Math:{Clamp:(n,lo,hi)=>Math.max(lo,Math.min(hi,n))},Scale:{},

@@ -2,7 +2,7 @@ import {Footage} from './review.ts';
 import {onCamera} from './clearing-bounds.ts';
 import {Quickstep} from './quickstep.ts';
 import {RibbonBook} from './ribbons.ts';
-import {startHollow,stepHollow,snackHollow,strikeHollow,briarBoutFinished,HOLLOW_WORLD} from '../../src/game/briar-hollow.ts';
+import {briarThreat,startHollow,stepHollow,snackHollow,strikeHollow,briarBoutFinished,HOLLOW_WORLD} from '../../src/game/briar-hollow.ts';
 import type {BriarPracticeView} from '../../src/game/briar-practice-protocol.ts';
 import {BriarScorecard,type BoutScore} from '../../src/game/briar-scorecard.ts';
 import {routeTo,type Point} from '../../src/game/world.ts';
@@ -128,6 +128,11 @@ export class SoloBout{
   this.state.message=mode==='final'?'Dodge twice, then hit once. Rush and sweep first, then sweep and rush.':mode==='bear'?'Cross the posts. Dodge onto the footprints. Hit twice when he stops.':
    mode==='moss'?'Dodge the fan to open the shell. Please do not prune the instructor.':
    'Dodge the raised paw, then the rush. One hit per dodge. The bear has filed an appeal.';
+ }
+ get destination(){
+  const point=this.route.at(-1);
+  if(!point||this.done)return;
+  return {point,danger:briarThreat(point,this.state.foe.warning)};
  }
  walk(point:Point){this.route=routeTo('trail',this.state.player,point,HOLLOW_WORLD);}
  stop(){this.route=[];}

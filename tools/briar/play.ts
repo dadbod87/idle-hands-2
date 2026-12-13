@@ -1,5 +1,4 @@
 import {WoodlandPress} from './press.ts';
-import {BRIAR_PRINT_STOP} from '../../src/game/briar-hollow-room.ts';
 import {reviewHit} from './review.ts';
 import {woodland} from './woodland.ts';
 import {StepTrail} from './step-trail.ts';
@@ -16,7 +15,7 @@ import {ART,facingFor,walkFrame,type Facing} from '../../src/art/kit.ts';
 import {residentFrame} from '../../src/art/variety.ts';
 import {renderFieldCue,type FieldCue} from '../../src/audio/combat-cues.ts';
 import {TILE} from '../../src/game/world.ts';
-import {HOLLOW_NORTH,HOLLOW_POSTS,HOLLOW_START} from '../../src/game/briar-hollow-room.ts';
+import {BRIAR_PRINT_STOP,HOLLOW_NORTH,HOLLOW_POSTS,HOLLOW_START} from '../../src/game/briar-hollow-room.ts';
 
 declare const TRAVELER:string;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -250,12 +249,31 @@ class Clearing extends Phaser.Scene{
  private art!:BriarHollowArt;
  private wake!:StepTrail;
  private player!:Phaser.GameObjects.Image;
+ private marker!:Phaser.GameObjects.Graphics;
+ private danger?:boolean;
+ private paintDestination(){
+  const target=bout.destination;
+  if(!target){this.marker.setVisible(false);return;}
+  const {point,danger}=target;
+  const ink=this.marker.setPosition((point.x+.5)*TILE,(point.y+.5)*TILE).setVisible(true);
+  if(this.danger===danger)return;
+  this.danger=danger;ink.clear();
+  // Keep the centre open so that a tap never covers the suggested feet.
+  for(const rim of [true,false]){
+   ink.lineStyle(rim?4:2,rim?0x422e22:danger?0xffc191:0xfff1b4);
+   for(const x of [-1,1])for(const y of [-1,1]){
+    ink.lineBetween(x*9,y*13,x*14,y*9);
+    if(danger)ink.lineBetween(x*4,y*4,0,0);
+   }
+  }
+ }
  private facing:Facing='north';
  private walked=0;
  create(){
   this.art=new BriarHollowArt(this);
   woodland(this);
   this.wake=new StepTrail(this);
+  this.marker=this.add.graphics().setDepth(1).setVisible(false);
   this.textures.addSpriteSheet('traveler',hero,{frameWidth:64,frameHeight:80});
   this.player=this.add.image(0,0,'traveler',0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale);
   const fit=()=>{
@@ -331,6 +349,7 @@ class Clearing extends Phaser.Scene{
   const dx=player.x-before.x,dy=player.y-before.y;
   const distance=Math.hypot(dx,dy)*TILE;
   this.walked+=distance;
+  this.paintDestination();
   this.wake.paint(bout.stepping,{x:(before.x+.5)*TILE,y:(before.y+.5)*TILE},
    {x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},reduced.matches);
   this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);

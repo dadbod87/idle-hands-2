@@ -16,3 +16,5 @@ The isolated JavaScript checks exercised the rules and two simulated panels. Run
 - Verify two independent browsers see the same strength and only their own reward. Inspect mobile, reduced motion, keyboard focus and cleanup.
 - Restart during a hunt and after payout. Confirm progress, beat and prize survive, including one client returning after the final action.
 - Review arrival and combat music transitions when integrating the newer local score.
+
+The focused browser command is `bash tools/check-company-local.sh --storm` after building the matching client. It creates a disposable town, establishes ten synthetic accounts, signs two back in, walks to South meadow and checks a shared fight. It then restarts the host to check both personal balances. The script is prepared and awaits a local browser and PostgreSQL run.

@@ -34,14 +34,37 @@ export class WickLight{
  }
  paint(g:WickGarden,x:number,y:number,time:number,reduced:boolean,now:number){
   const phase=wickPhase(g,now);
-  const key=phase+(g.tideGrowing?'lily':'')+(g.post?.garland?'lights':'')+(g.warmSoil?'warm':'');
+  const key=phase+(g.post?.moonlit?'moon':'')+(g.post?.spire?'dovecote':'')+(g.tideGrowing?'lily':'')+(g.post?.garland?'lights':'')+(g.warmSoil?'warm':'');
   if(this.phase!==key){
    this.phase=key;const l=this.light.clear();
+   if(g.post?.spire){
+    const x=-65;
+    l.fillStyle(0x344638,.35).fillEllipse(x,3,34,10);
+    l.lineStyle(6,0x4a352e).lineBetween(x,2,x,-49).lineStyle(3,0xbd8d50).lineBetween(x,1,x,-49);
+    l.fillStyle(0x533b2f).fillRoundedRect(x-13,-57,26,30,3).fillStyle(0xfad598).fillRect(x-11,-55,22,25);
+    l.fillStyle(0x29383c).fillCircle(x,-45,5).fillTriangle(x-18,-54,x,-72,x+18,-54);
+    l.fillStyle(0x449288).fillTriangle(x-13,-56,x,-68,x+13,-56);
+    l.fillStyle(0xfdd684).fillCircle(x,-71,3);
+    l.fillStyle(0x5d3930).fillRect(x-15,-36,30,3);
+    l.fillStyle(0xf8edd3).fillEllipse(x+10,-40,12,8).fillCircle(x+6,-45,4);
+    l.fillStyle(0xf6ac4b).fillTriangle(x,-44,x+4,-46,x+4,-43);
+    l.fillStyle(0x2c4044).fillCircle(x+5,-46,1);
+   }
    if(g.post?.garland){
     for(const x of [-40,40])l.lineStyle(3,0x65442e).lineBetween(x,0,x,-61);
     for(let x=-40;x<=40;x+=10){
      const y=-48-x*x/160;
      if(x<40)l.lineStyle(1.5,0x473932).lineBetween(x,y,x+10,-48-(x+10)**2/160);
+     if(g.post.moonlit){
+      const glow=x%20===0?0xd6bcff:0x83dfff;
+      l.fillStyle(glow,.24).fillCircle(x,y+5,10).fillStyle(0x34274d).fillEllipse(x,y+5,10,8);
+      for(const side of [-1,1]){
+       l.fillStyle(glow).fillTriangle(x,y+5,x+side*5,y+1,x+side*3,y+7);
+       l.fillStyle(0xfff7db).fillCircle(x+side*2,y+7,1.4);
+      }
+      l.fillStyle(0xffdc87).fillRect(x-1,y+2,2,6);
+      continue;
+     }
      const color=x%20===0?0xffc56f:0x88ffe6;
      l.fillStyle(color,.22).fillCircle(x,y+4,9).fillStyle(0x453831).fillRoundedRect(x-3,y,6,8,2)
       .fillStyle(color).fillRect(x-2,y+2,4,5);

@@ -20,7 +20,7 @@ export async function readWick():Promise<WickGarden>{
  return (await r.json()).garden;
 }
 type Lesson={millWalk:(id:string)=>void;work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void;cue:(kind:PondNote|'gather')=>void};
-export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,postRoute?:boolean)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false,millFocus=false,postFocus=false,explore?:()=>void){
+export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,postRoute?:boolean)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false,millFocus=false,postFocus=false,explore?:()=>void,postConflict=false){
  const page=document.createElement('section');body.append(page);
  const note=(text:string,tag='p')=>{const p=document.createElement(tag);p.textContent=text;page.append(p);return p;};
  const action=(label:string,fn:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;page.append(b);};
@@ -116,7 +116,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
    let latest=g;
    const send=async(kind:string)=>{
     const reply=await fetch('/api/town/wick',{headers,method:'POST',body:JSON.stringify({action:kind,revision:latest.revision})});
-    if(!reply.ok)throw Error();
+    if(!reply.ok)throw Object.assign(Error(),{status:reply.status});
     latest=(await reply.json()).garden;
     onGarden(latest);
     return latest;
@@ -126,7 +126,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
    note(g.lantern?'Lantern bound · '+g.flowers+(g.flowers===1?' bloom · ':' blooms · ')+g.memories+' crossings lit':'Mara left a packet of seeds beside a weathered grave in Willow meadow. Grow a bloom, then bind its light at the work bench.');
    if(g.memories>0)note(WICK_ROUTES[(g.memories-1)%WICK_ROUTES.length].memory).dataset.spoken='echo'+((g.memories-1)%WICK_ROUTES.length);
    if(g.memories>=3)drownedPath(page,g,location,()=>go('square','commons-pond'),send,()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);},lesson?.cue);
-   if(g.memories>=3)nightPostPanel(page,g,location,(room,id)=>go(room,id,true),send,()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true,false,true);},postFocus,mill?.level??0);
+   if(g.memories>=3)nightPostPanel(page,g,location,(room,id)=>go(room,id,true),send,conflict=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true,false,true,undefined,conflict);},postFocus,mill?.level??0,postConflict);
    const minutes=(lily=false)=>plantingMinutes(!!mill?.open,mill?.level??0,!!g.warmSoil,lily);
    if(g.warmSoil)note('Warm soil · next planting grows faster.');
    if(target.action==='kindle')note(target.text+' · Follow your lantern to '+target.name+'.');

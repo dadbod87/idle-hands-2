@@ -77,3 +77,92 @@ test('warm soil stacks with the mill once, never shortens an active crop and can
   assert.equal(g.warmSoil,false);
  }
 });
+
+import {postRequest,postTitle} from '../src/game/night-post.ts';
+test('an embossed eight-card job banks partial fills across harvests, pays once and unlocks the dovecote',()=>{
+ let g=act(batch(6),market,'send-pair');
+ g=act(g,market,'take-large');
+ assert.equal(tendWick(g,0,market,'take-small',g.revision),null);
+ assert.equal(tendWick(g,0,market,'pass-order',g.revision),null);
+ g=act(g,bench,'fill-order');
+ assert.equal(g.post!.order!.filled,4);
+ assert.equal(g.post!.cards,0);
+ const destination={room:'square',position:postRequest(g.post!).destination.point};
+ assert.equal(tendWick(g,0,destination,'deliver-order',g.revision),null);
+ for(let i=0;i<3;i++){
+  g=act(g,meadow,'plant-lily',i*1e7);
+  g=act(g,meadow,'cut',g.readyAt!);
+  if(i<2){
+   g=act(act(g,bench,'press-card'),bench,'press-card');
+   g=act(g,bench,'fill-order');
+  }
+ }
+ g=act(g,bench,'emboss-order');
+ assert.equal(g.flowers,1);
+ assert.equal(tendWick(g,0,bench,'emboss-order',g.revision),null);
+ assert.equal(tendWick(g,0,market,'deliver-order',g.revision),null);
+ g=act(g,destination,'deliver-order');
+ assert.equal(g.post!.seals,19);
+ assert.equal(g.post!.marks,4);
+ assert.equal(g.post!.order,undefined);
+ assert.equal(postTitle(g.post!.marks!),'Letterbinder');
+ assert.equal(tendWick(g,0,destination,'deliver-order',g.revision),null);
+ g=act(g,market,'buy-spire');
+ assert.equal(g.post!.seals,7);
+ assert.equal(g.post!.marks,4);
+ assert.equal(tendWick({...g,post:{...g.post!,seals:25}},0,market,'buy-spire',g.revision),null);
+});
+test('a new customer costs a seal, small requests bind only what is needed and leave ordinary post usable',()=>{
+ let g=batch(6);
+ assert.equal(tendWick(g,0,market,'take-small',g.revision),null);
+ g=act(g,market,'send-pair');
+ g=act(g,market,'pass-order');
+ assert.equal(g.post!.seals,1);
+ assert.equal(postRequest(g.post!).destination.id,'commons-pond');
+ g=act(g,market,'take-small');
+ g=act(g,bench,'fill-order');
+ assert.equal(g.post!.cards,1);
+ assert.equal(g.post!.order!.filled,3);
+ assert.equal(tendWick(g,0,bench,'fill-order',g.revision),null);
+ g=act(g,{room:'square',position:millStop('commons-pond').point},'deliver-order');
+ assert.equal(g.post!.seals,6);
+ assert.equal(g.post!.marks,1);
+ assert.equal(postRequest(g.post!).destination.id,'commons-riverwalk');
+ assert.equal(tendWick(g,0,market,'buy-spire',g.revision),null);
+});
+test('catalog honors rank, equipment, remaining seals and free pattern changes',()=>{
+ let g:WickGarden={...start(),flowers:1,post:{...postBook(start()),letters:2,seals:60,marks:11,cards:3}};
+ const change=(update:Partial<ReturnType<typeof postBook>>)=>({...g,post:{...g.post!,...update}});
+ const denied=(action:WickAction)=>assert.equal(tendWick(g,0,market,action,g.revision),null);
+ denied('buy-stamp');
+ g=change({marks:12});
+ g=act(g,market,'buy-stamp');
+ assert.equal(g.post!.seals,36);
+ denied('buy-stamp');
+ g=act(g,market,'take-small');
+ g=act(g,bench,'fill-order');
+ g=act(g,bench,'emboss-order');
+ g=act(g,{room:'square',position:postRequest(g.post!).destination.point},'deliver-order');
+ assert.deepEqual(g.post!.receipt,{customer:'The pear keeper',marks:2,seals:8});
+ assert.equal(g.post!.marks,14);
+ g=change({marks:30});
+ denied('buy-pattern');
+ g=act(g,market,'buy-garland');
+ g=change({marks:29});
+ denied('buy-pattern');
+ g=change({marks:30,seals:35});
+ denied('buy-pattern');
+ g=change({seals:36});
+ g=act(g,market,'buy-pattern');
+ assert.equal(g.post!.moonlit,true);
+ assert.equal(g.post!.seals,0);
+ g=change({seals:36});
+ denied('buy-pattern');
+ denied('switch-pattern');
+ g=act(g,meadow,'switch-pattern');
+ assert.equal(g.post!.moonlit,false);
+ g=act(g,meadow,'switch-pattern');
+ assert.equal(g.post!.moonlit,true);
+ assert.equal(g.post!.seals,36);
+ assert.equal(postTitle(g.post!.marks!),'Keeper of the night post');
+});

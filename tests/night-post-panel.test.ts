@@ -29,9 +29,10 @@ test('Night post opens on arrival, groups market trips and submits only one payo
  const g={...base,lantern:true,memories:3,post:{...postBook(base),cards:6}};
  const page=new ElementStub();
  const calls:string[]=[];
+ let conflict=false;
  function open(room:string,position:{x:number;y:number},focus:boolean){
   nightPostPanel(page as unknown as HTMLElement,g,{room,position},(room,id)=>calls.push(room+'/'+id),
-   async a=>calls.push(a),()=>calls.push('refresh'),focus);
+   async a=>{if(conflict)throw Object.assign(Error(),{status:409});return calls.push(a);},stale=>calls.push(stale?'recover':'refresh'),focus);
   return page.children.at(-1)!;
  }
  const away=open('workshop',{x:5,y:5},false);
@@ -46,4 +47,8 @@ test('Night post opens on arrival, groups market trips and submits only one payo
  assert.equal(buttons.length,2);
  await Promise.all([buttons[1].onclick!(),buttons[0].onclick!()]);
  assert.deepEqual(calls,['square/commons-market','send-album','refresh']);
+ conflict=true;
+ const other=open('square',MARKET_SHELTER.point,true);
+ await other.children.find(c=>c.textContent.startsWith('Two letters'))!.onclick!();
+ assert.deepEqual(calls,['square/commons-market','send-album','refresh','recover']);
 });

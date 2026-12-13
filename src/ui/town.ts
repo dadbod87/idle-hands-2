@@ -1,3 +1,4 @@
+import {homeFloor} from './home-floor.ts';
 import {PAPER_DUCK_ART,PAPER_DUCK_MINUTES} from '../game/paper-duck.ts';
 import {ownsRiverCrewCard} from '../game/river-crew.ts';
 import {ownsMakersRibbon} from '../game/market-shelter.ts';
@@ -581,7 +582,7 @@ export class TownUI {
     const positionLabel=document.createElement('label');positionLabel.append('Position',slot);
     const place=this.button('Place owned furniture here',()=>this.placePlot(plot.id,prop.value,slot.value,rerender));place.dataset.homeAction='place';
     const remove=this.button('Return furniture to bag',()=>void this.action({kind:'edit-plot',plotId:plot.id,action:'remove',slot:slot.value},rerender));remove.dataset.homeAction='remove';
-    controls.append(row,positionLabel,place,remove,copies);
+    controls.append(row,positionLabel,place,remove,copies,homeFloor(plot,s.workshop.commission.motif,slot,prop));
     section.addEventListener('keydown',event=>{if(event.key==='Tab')this.homeKeyboard=true;});
     section.addEventListener('pointerdown',()=>this.homeKeyboard=false);
     section.addEventListener('focusin',event=>{if(this.homeKeyboard&&event.target instanceof HTMLElement)requestAnimationFrame(()=>this.revealHomeFocus(event.target as HTMLElement));});

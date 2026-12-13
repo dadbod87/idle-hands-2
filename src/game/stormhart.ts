@@ -91,6 +91,16 @@ function exchange(hp:number,crew:number,opening:boolean,beat:number,move:Move,re
  const response=remaining&&!evaded?resolveCounter(health,move,surge):{health,change:0};
  return {extra,damage,boost,dealt,remaining,response,evaded};
 }
+// While controls are cooling, forecast the earliest legal action using the current
+// party and footing. A new crew event can change those conditions before the beat.
+export function stormActionTime(view:StormView,now:number){
+ const phase=stormPhase(view,now);
+ const you=phase.active?view.fight?.you:undefined;
+ if(!you||!view.fight)return now;
+ const first=Math.max(you.last+1,you.stun);
+ return Math.max(now,view.fight.start+first*BEAT);
+}
+
 export function stormPreview(view:StormView,now:number,move:Move,feet?:Footing){
  const phase=stormPhase(view,now);
  const fight=phase.active?view.fight:undefined;

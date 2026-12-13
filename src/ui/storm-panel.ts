@@ -1,6 +1,6 @@
 import {revealAtlasPage} from './atlas-index.ts';
 import {gameMotion} from '../ui/motion-preference.ts';
-import {AWAKEN,awakening,trials,stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,stormPreview,stormCredit,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
+import {AWAKEN,awakening,trials,stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,stormActionTime,stormPreview,stormCredit,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {stormArt} from './storm-art.ts';
 
@@ -133,13 +133,15 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   }
   const heading='Stormhart · '+(f?f.hp+' / '+f.max+' strength':phase.ready?'South meadow':'Resting');
   if(title.textContent!==heading)title.textContent=heading;
-  box.dataset.surge=String(phase.surge);
-  const message=!phase.ready?'The storm has lifted.':!f?'A white hart carries a thunderhead in its antlers.':stunned?'Stunned · wait for the next beat.':phase.surge?'Lightning! Shelter or step out of the ring in the meadow.':phase.beat%3===1?'Lightning next beat.':'Clear skies · use Spark or Echo.';
+  const actionTime=stormActionTime(view,now);
+  const next=stormPhase(view,actionTime);
+  box.dataset.surge=String(next.surge);
+  const message=!phase.ready?'The storm has lifted.':!f?'A white hart carries a thunderhead in its antlers.':stunned?'Stunned · recover in '+Math.ceil((actionTime-now)/1000)+'s.':spent&&next.surge?'Lightning next. Step clear or prepare Shelter.':next.surge?'Lightning! Shelter or step out of the ring in the meadow.':phase.beat%3===1?'Lightning next beat.':'Clear skies · use Spark or Echo.';
   if(cue.textContent!==message)cue.textContent=message;
   meter.max=f?.max??32;meter.value=f?.hp??(phase.ready?32:0);
   beatLine.textContent=!phase.ready?'Returns in '+left+'s':f?'Beat '+(phase.beat+1)+' · '+left+'s'+(spent?' · Move made':'')+(f.echo?' · Echo ready +4':''):local?'Choose a move to begin. Friends can join at the meadow.':'Play alone or join up to nine others.';
   for(const [move,button] of buttons){
-   const hit=stormPreview(view,now,move,place.position);
+   const hit=stormPreview(view,actionTime,move,place.position);
    const label=skills[move]+' · '+(move==='echo'&&f?.echo?'Primed':(hit.dealt||'stun')+' · '+hit.hint+(move==='echo'&&hit.remaining?' · +4 next':''));
    if(button.textContent!==label)button.textContent=label;
    button.disabled=pending||spent||stunned||!phase.ready||!!f?.echo&&move==='echo';

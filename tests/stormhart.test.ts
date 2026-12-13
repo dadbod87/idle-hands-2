@@ -308,3 +308,23 @@ test('older hunts set the first private mark without retroactive dodge credit an
  assert.equal(fresh.evaded,false);
  assert.equal(fresh.response.health,88);
 });
+
+import {stormActionTime} from '../src/game/stormhart.ts';
+test('a spent move previews lightning and a stun previews the next legal action, including movement',()=>{
+ const id=names[0];
+ const start=play(emptyStorm(),id,0);
+ const before=stormView(start,id,BEAT,String);
+ assert.equal(stormActionTime(before,BEAT),BEAT);
+ const second=play(start,id,BEAT);
+ const spent=stormView(second,id,BEAT+25,String);
+ const next=stormActionTime(spent,BEAT+25);
+ assert.equal(next,2*BEAT);
+ assert.match(stormPreview(spent,next,'spark',place.position).hint,/Stun/);
+ assert.equal(stormPreview(spent,next,'spark',{...place.position,x:place.position.x-1.3}).hint,'Dodge');
+ const stunned=play(second,id,next);
+ const view=stormView(stunned,id,next,String);
+ assert.equal(stormActionTime(view,next),4*BEAT);
+ assert.equal(stormActionTime(view,3*BEAT+1),4*BEAT);
+ assert.equal(stormActionTime(view,4*BEAT+1),4*BEAT+1);
+ assert.equal(stormActionTime(stormView(stunned,names[1],next,String),next),next);
+});

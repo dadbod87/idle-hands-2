@@ -1,5 +1,5 @@
 import {allowSecondaryTouch} from './secondary-touch.ts';
-import {clearMark,awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
+import {stormActionTime,clearMark,awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
 import {showMeadowLoot,castInMeadow,currentCast,meadowSignal} from '../art/storm-weather.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import './meadow-hud.css';
@@ -15,6 +15,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
  const delta=bar.querySelector('small')!;
  let priorHP=100;
  let view:StormView|undefined,anchor=0,busy=false,message='',until=0,visible=false;
+ let currentFeet:{x:number;y:number}|undefined;
  const clock=()=>view!.clock+performance.now()-anchor;
  const flash=(text:string)=>{message=text;until=performance.now()+1700};
  const receive=(next:StormView)=>{
@@ -81,6 +82,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
  });
  function paint(show:boolean,feet?:{x:number;y:number}){
   visible=show;
+  currentFeet=show?feet??currentFeet:undefined;
   if(!show||!view){if(!bar.hidden)bar.hidden=true;return;}
   if(bar.hidden)bar.hidden=false;
   const now=clock(),phase=stormPhase(view,now),f=phase.active?view.fight:undefined;
@@ -103,17 +105,20 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   if(hp.value!==value)hp.value=value;
   const count=value+' / '+max;
   if(strength.textContent!==count)strength.textContent=count;
-  const clear=clearMark(self?.mark,feet);
-  const step=clear?(spent?'Clear · ready next beat':'Clear · attack safely'):'Step out of the ring';
+  const actionTime=stormActionTime(view,now);
+  const lightning=stormPhase(view,actionTime).surge;
+  const clear=clearMark(self?.mark,currentFeet);
+  const step=clear?(spent?(lightning?'Clear · lightning next':'Clear · ready next beat'):'Clear · attack safely'):
+   spent&&lightning?'Lightning next · step out':'Step out of the ring';
   const cue=!phase.ready?(r.lastHunt===view.hunt?'+1 shard'+(r.lastRare?' · +1 prism':'')+(r.lastSeal?' · +1 seal':''):'Calm')+' · Returns in '+left+'s':
     !f?'Strike, guard, or prime the next hit':stun?(health?'Stunned':'Down · recover at 60 HP')+' · '+(left+5*(self!.stun-phase.beat-1))+'s':
     (self?.mark?(phase.surge&&!spent&&!clear?'Lightning · dodge or Shelter':step):phase.surge?'Lightning · Shelter':phase.beat%3===1?'Lightning next':f.echo?'Echo ready +4':'Clear')+' · '+left+'s';
   const text=cast&&!cast.won&&cast.age>=900?(cast.evaded?'Dodged · no damage':cast.move==='shelter'?'Blocked'+(cast.change?' · +'+cast.change+' HP':''):(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):phase.ready&&!phase.surge&&performance.now()<until?message:cue;
   if(hint.textContent!==text)hint.textContent=text;
-  bar.classList.toggle('surge',phase.surge);
+  bar.classList.toggle('surge',lightning);
   if(bar.querySelector('nav')!.hidden===phase.ready)bar.querySelector('nav')!.hidden=!phase.ready;
   buttons.forEach(({b,name,risk},i)=>{
-   const move=MOVES[i],hit=stormPreview(view!,now,move,feet);
+   const move=MOVES[i],hit=stormPreview(view!,actionTime,move,currentFeet);
    const label=labels[move]+' '+(hit.dealt||'⚠');
    const blocked=!!f?.echo&&move==='echo';
    const preview=blocked?'Primed':hit.hint;

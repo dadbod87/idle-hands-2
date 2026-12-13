@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {stormPreview,stormCredit,GRACE,ABANDON,BEAT,MEADOW,REST,newStormReward,stormReceipt,emptyStorm,attune,fightStorm,stormPhase,stormView,type Storm,type Move} from '../src/game/stormhart.ts';
+import {awakening,awaken,movePower,stormPreview,stormCredit,GRACE,ABANDON,BEAT,MEADOW,REST,newStormReward,stormReceipt,emptyStorm,attune,fightStorm,stormPhase,stormView,type Storm,type Move} from '../src/game/stormhart.ts';
 
 const place={room:'square',position:MEADOW.point};
 const names=Array.from({length:10},(_,i)=>'crew-bea-'+(i+1));
@@ -225,4 +225,41 @@ test('every legal preview matches the next confirmed exchange for arrivals, ligh
    }else assert.equal(confirmed.records[id].finisherDamage,preview.dealt);
   }
  }
+});
+
+test('Aurora needs five qualifying victories and one purchase survives a gear swap',()=>{
+ const id='Lantern';
+ let s=emptyStorm();
+ s.records[id]={wins:8,shards:12,prisms:2,misses:0,lastHunt:0,lastRare:true};
+ s=attune(s,id,place,0,'aurora',0)!;
+ const playHunt=(counter:boolean)=>{
+  const start=s.restUntil;
+  for(let i=0;i<40;i++){
+   const move=i%3===2&&counter?'shelter':i%3===2?'echo':'spark';
+   s=play(s,id,start+i*BEAT,move);
+   if(!s.fight)return;
+  }
+  assert.fail('hunt stalled');
+ };
+ playHunt(false);
+ assert.equal(awakening(s.records[id])?.wins,0);
+ for(let i=0;i<5;i++){
+  assert.equal(awaken(s,id,place,s.restUntil,'aurora',1),null);
+  playHunt(true);
+  assert.equal(awakening(s.records[id])?.wins,i+1);
+ }
+ const old=s.records[id];
+ assert.equal(awaken(s,id,{...place,room:'workshop'},s.restUntil,'aurora',1),null);
+ assert.equal(awaken(play(s,id,s.restUntil),id,place,s.restUntil,'aurora',1),null);
+ const next=awaken(s,id,place,s.restUntil,'aurora',1)!;
+ assert.equal(next.records[id].shards,old.shards-6);
+ assert.equal(next.records[id].prisms,old.prisms-1);
+ assert.equal(awaken(next,id,place,s.restUntil,'aurora',1),null);
+ assert.equal(awaken(next,id,place,s.restUntil,'aurora',2),null);
+ s=attune(next,id,place,s.restUntil,'dawn',2)!;
+ assert.equal(awakening(s.records[id])?.wins,0);
+ s=attune(s,id,place,s.restUntil,'aurora',3)!;
+ assert(awakening(s.records[id])?.done);
+ assert.equal(movePower('shelter',s.records[id],true,false),11);
+ assert.equal(movePower('shelter',s.records[id],false,false),1);
 });

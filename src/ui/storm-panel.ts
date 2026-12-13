@@ -1,5 +1,5 @@
 import {gameMotion} from '../ui/motion-preference.ts';
-import {stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,stormPreview,stormCredit,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
+import {AWAKEN,awakening,trials,stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,stormPreview,stormCredit,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {stormArt} from './storm-art.ts';
 
@@ -46,10 +46,10 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   }
   view=fresh;anchor=performance.now();paint();
  }
- async function act(move:Move|Sigil){
+ async function act(move:Move|Sigil,upgrade=false){
   if(pending||!local)return;
   const {hunt,beat}=stormPhase(view,clock());
-  const input=Object.hasOwn(STONES,move)?{action:'attune',sigil:move,revision:view.record.kit?.revision??0}:{hunt,beat,move};
+  const input=Object.hasOwn(STONES,move)?{action:upgrade?'awaken':'attune',sigil:move,revision:view.record.kit?.revision??0}:{hunt,beat,move};
   pending=true;note.textContent='';paint();
   try{
    const {ok,data}=await (channel?.submit??submitMove)(input);
@@ -84,6 +84,10 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   button.onclick=()=>act(sigil);sockets.set(sigil,button);
   kit.append(card,button);
  }
+ const trial=document.createElement('p'),upgrade=document.createElement('button');
+ upgrade.type='button';upgrade.style.cssText='min-height:44px;white-space:normal';
+ upgrade.onclick=()=>{if(view.record.kit)void act(view.record.kit.worn,true);};
+ kit.append(trial,upgrade);
  box.append(kit);
  const guide=document.createElement('details');
  const help=document.createElement('summary');help.textContent='How to calm the storm';
@@ -105,6 +109,18 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   const honors=(daily.title?daily.title+' · ':'')+daily.seals+(daily.seals===1?' seal':' seals')+(goal?' · '+watchTitle(goal)+' at '+goal:' · All titles earned');
   if(watchGoal.textContent!==honors)watchGoal.textContent=honors;
   const worn=r.kit?.worn;
+  const mastery=awakening(r);
+  trial.hidden=!mastery;
+  upgrade.hidden=!mastery||mastery.done;
+  if(mastery){
+   const name=STONES[mastery.sigil].name;
+   const progress=mastery.done?name+' awakened · +1 damage on its special move.':
+    'To awaken '+name+', '+trials[mastery.sigil]+' and win with it equipped. '+mastery.wins+' / '+AWAKEN.wins+' wins. Gain +1 damage on its special move and a crest.';
+   if(trial.textContent!==progress)trial.textContent=progress;
+   const cost='Awaken '+name+' · '+AWAKEN.shards+' shards + '+AWAKEN.prisms+' prism';
+   if(upgrade.textContent!==cost)upgrade.textContent=cost;
+   upgrade.disabled=!mastery.ready||pending||!local||!!me;
+  }
   box.dataset.sigil=worn??'none';
   const caption=worn?'Equipped · '+STONES[worn].name:'Sigils · Choose a gift';
   if(kitTitle.textContent!==caption)kitTitle.textContent=caption;
@@ -130,7 +146,7 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   const receipt=stormReceipt(r);
   const saved=receipt?'Your reward · '+receipt+' · Credited automatically.':'Each contributor earns a separate roll. No need to race for drops.';
   if(result.textContent!==saved)result.textContent=saved;
-  roster.textContent=f?'Crew · '+f.crew.map(m=>m.name+(m.title?' · '+m.title:'')+(m.sigil?' · '+STONES[m.sigil].name:'')+' ('+skills[m.move]+')').join(' · '):'';
+  roster.textContent=f?'Crew · '+f.crew.map(m=>m.name+(m.title?' · '+m.title:'')+(m.sigil?' · '+STONES[m.sigil].name+(m.awakened?' ✦':''):'')+' ('+skills[m.move]+')').join(' · '):'';
   track.textContent=r.wins+(r.wins===1?' win':' wins')+' · '+r.shards+(r.shards===1?' storm shard':' storm shards')+' · '+r.prisms+(r.prisms===1?' prism':' prisms')+' · '+(r.wins>=3?'Shelter mastered (+1)':(3-r.wins)+(r.wins===2?' win':' wins')+' to improve Shelter');
   if(me){
    const credit=stormCredit(me,now);

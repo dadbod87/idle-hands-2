@@ -56,6 +56,16 @@ export class StormExchange{
    const text=block?change?'Blocked +'+change:'Blocked':'−'+Math.abs(change)+' HP';
    this.self.setText(text).setColor(block?'#8ff9d2':'#ff9b88').setPosition(sx-18,sy-51-(motion?(age-900)/36:0)).setVisible(true);
   }
+  if(cast.crest&&age<1150){
+   const gold=0xffdf82,opacity=motion?Math.min(1,age/130,(1150-age)/240):1;
+   const crestY=sy+16;
+   g.lineStyle(2,gold,opacity*.8).strokeEllipse(sx,crestY,72,32);
+   for(let i=0;i<6;i++){
+    const angle=i*Math.PI/3+(motion?age/700:0);
+    const x=sx+36*Math.cos(angle),y=crestY+16*Math.sin(angle);
+    g.fillStyle(gold,opacity).fillTriangle(x,y-6,x-3,y,x+3,y).fillTriangle(x,y+6,x-3,y,x+3,y);
+   }
+  }
   if(!motion)return;
   if(move==='spark'&&age<850){
    const x=sx+(tx-sx)*phase,y=sy+(ty-sy)*phase-Math.sin(Math.PI*phase)*28;

@@ -1,4 +1,4 @@
-import {newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
+import {awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
 import {showMeadowLoot,castInMeadow,currentCast,meadowSignal} from '../art/storm-weather.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import './meadow-hud.css';
@@ -45,7 +45,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
     const me=next.fight?.you,won=!next.fight;
     const start=performance.now();
     priorHP=initial;
-    castInMeadow({move,start,surge,won,dealt:me?.dealt??next.record.finisherDamage??before?.hp??0,change:me?.change??0});
+    castInMeadow({crest:awakening(next.record)?.done,move,start,surge,won,dealt:me?.dealt??next.record.finisherDamage??before?.hp??0,change:me?.change??0});
     sound(move==='spark'?'staff':move==='echo'?'pond-mid':'block');
     setTimeout(()=>{
      if(!visible||document.hidden||currentCast(performance.now())?.start!==start)return;

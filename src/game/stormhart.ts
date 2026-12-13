@@ -13,7 +13,7 @@ export const STONES={
  chorus:{name:'Chorus',cost:2,prisms:0,description:'Every Echo deals 1 more.'},
  aurora:{name:'Aurora',cost:5,prisms:1,description:'Shelter counters lightning for 2 more.'}
 } as const;
-type Kit={revision:number;worn:Sigil;owned:Sigil[]};
+type Kit={awakened?:Sigil[];practice?:Partial<Record<Sigil,number>>;revision:number;worn:Sigil;owned:Sigil[]};
 type Trophy={lastSeal?:boolean;finisherDamage?:number;seals?:number;lastDay?:number;kit?:Kit;wins:number;shards:number;misses:number;prisms:number;lastHunt:number;lastRare:boolean};
 type Fight={start:number;last:number;hp:number;max:number;party:Record<string,Member>;echo:boolean};
 export type Storm={version:number;hunt:number;restUntil:number;fight?:Fight;records:Record<string,Trophy>};
@@ -28,6 +28,16 @@ export const WATCHES=[
  {name:'Answer the hills',task:'Use Echo and land a Spark in the same hunt.',mask:RESOUND|SPARK},
  {name:'The quiet eye',task:'Use Echo and counter lightning in the same hunt.',mask:RESOUND|COUNTER}
 ];
+export const AWAKEN={wins:5,shards:6,prisms:1} as const;
+const disciplines={dawn:SPARK,chorus:RESOUND,aurora:COUNTER};
+export const trials={dawn:'land a clear Spark',chorus:'prime Echo',aurora:'block lightning'};
+export function awakening(record:Trophy){
+ const sigil=record.kit?.worn;
+ if(!sigil)return;
+ const wins=record.kit?.practice?.[sigil]??0;
+ const done=!!record.kit?.awakened?.includes(sigil);
+ return {sigil,wins,done,ready:!done&&wins>=AWAKEN.wins&&record.shards>=AWAKEN.shards&&record.prisms>=AWAKEN.prisms};
+}
 export function watchTitle(seals=0){
  return seals>=14?'Voice of Thunder':seals>=7?'Antler Keeper':seals>=3?'Raincaller':'';
 }
@@ -46,7 +56,7 @@ export function stormPhase(s:Storm|StormView,now:number){
 }
 export function stormView(s:Storm,id:string,now:number,name:(key:string)=>string){
  const f=s.fight;
- const crew=Object.entries(f?.party??{}).sort(([a],[b])=>a.localeCompare(b)).map(([key,m])=>({name:name(key),title:watchTitle(s.records[key]?.seals),sigil:s.records[key]?.kit?.worn,turns:m.turns,move:m.move,at:m.at}));
+ const crew=Object.entries(f?.party??{}).sort(([a],[b])=>a.localeCompare(b)).map(([key,m])=>({name:name(key),title:watchTitle(s.records[key]?.seals),sigil:s.records[key]?.kit?.worn,awakened:awakening(s.records[key]??beginner())?.done,turns:m.turns,move:m.move,at:m.at}));
  return {version:s.version,hunt:s.hunt,restUntil:s.restUntil,clock:now,record:s.records[id]??beginner(),
   fight:f?{start:f.start,last:f.last,hp:f.hp,max:f.max,echo:f.echo,crew,you:f.party[id]}:undefined};
 }
@@ -115,7 +125,10 @@ export function fightStorm(s:Storm,id:string,p:StormPlace,now:number,input:Storm
   const rare=old.misses>=4||draw(key)<.15;
   const watch=meadowWatch(now,old,m);
   const award=watch.complete&&!watch.claimed?{seals:watch.seals+1,lastDay:watch.day}:{};
-  next.records[key]={...old,...award,wins:old.wins+1,shards:old.shards+1,misses:rare?0:old.misses+1,
+  const worn=old.kit?.worn,progress=awakening(old);
+  const practice=worn&&progress&&!progress.done&&((m.deeds??0)&disciplines[worn])?
+   {kit:{...old.kit!,practice:{...old.kit?.practice,[worn]:Math.min(AWAKEN.wins,progress.wins+1)}}}:{};
+  next.records[key]={...old,...award,...practice,wins:old.wins+1,shards:old.shards+1,misses:rare?0:old.misses+1,
    prisms:old.prisms+Number(rare),lastHunt:hunt,lastRare:rare,lastSeal:!!award.seals,finisherDamage:key===id?dealt:0};
  }
  return next;
@@ -123,9 +136,10 @@ export function fightStorm(s:Storm,id:string,p:StormPlace,now:number,input:Storm
 
 export function movePower(move:Move,record:Trophy,surge:boolean,opening:boolean){
  const sigil=record.kit?.worn;
- if(move==='echo')return sigil==='chorus'?3:2;
- if(move==='shelter')return surge?7+Number(record.wins>=3)+(sigil==='aurora'?2:0):1;
- return surge?0:4+(sigil==='dawn'&&opening?3:0);
+ const extra=Number(!!sigil&&!!record.kit?.awakened?.includes(sigil));
+ if(move==='echo')return sigil==='chorus'?3+extra:2;
+ if(move==='shelter')return surge?7+Number(record.wins>=3)+(sigil==='aurora'?2+extra:0):1;
+ return surge?0:4+(sigil==='dawn'&&opening?3+extra:0);
 }
 export function attune(s:Storm,id:string,p:StormPlace,now:number,sigil:Sigil,revision:number):Storm|null{
  const old=s.records[id];
@@ -136,8 +150,17 @@ export function attune(s:Storm,id:string,p:StormPlace,now:number,sigil:Sigil,rev
  const shards=old.shards-(free?0:STONES[sigil].cost);
  const prisms=old.prisms-(free?0:STONES[sigil].prisms);
  if(shards<0||prisms<0)return null;
- const kit={revision:revision+1,worn:sigil,owned:free?owned:[...owned,sigil]};
+ const kit={...old.kit,revision:revision+1,worn:sigil,owned:free?owned:[...owned,sigil]};
  return {...s,version:s.version+1,records:{...s.records,[id]:{...old,kit,shards,prisms}}};
+}
+
+export function awaken(s:Storm,id:string,p:StormPlace,now:number,sigil:Sigil,revision:number):Storm|null{
+ const record=s.records[id],kit=record?.kit;
+ if(!nearStorm(p)||!kit||kit.worn!==sigil||kit.revision!==revision||!awakening(record)?.ready)return null;
+ if(stormPhase(s,now).active&&s.fight?.party[id])return null;
+ const next={...record,shards:record.shards-AWAKEN.shards,prisms:record.prisms-AWAKEN.prisms,
+  kit:{...kit,revision:revision+1,awakened:[...(kit.awakened??[]),sigil]}};
+ return {...s,version:s.version+1,records:{...s.records,[id]:next}};
 }
 
 // Read only the local resident's confirmed payout. A first snapshot or a

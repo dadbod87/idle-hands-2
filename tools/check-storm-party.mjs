@@ -115,4 +115,30 @@ try{
  await checkPush();
  console.log('Ten live event streams match each private Atlas after payout and binding.');
  console.log('Pair cleared. Eight spectators received no extra roll. Duplicate sigil purchase charged once.');
+ streams.abort();
+ // Six wins supply six shards and the five-win prism guarantee. No inventory grants.
+ for(let hunt=3;hunt<=8;hunt++){
+  now+=REST;
+  for(let beat=0;beat<12;beat++){
+   if(beat)now+=BEAT;
+   const result=await move(0,hunt,beat,beat%3===2?'shelter':'spark');
+   assert.equal(result.status,200);
+   if(!result.body.fight)break;
+  }
+ }
+ states=await views();
+ const before=states[0].record;
+ assert.equal(before.kit.practice.dawn,5);
+ assert.equal(before.shards,6);
+ assert(before.prisms>=1);
+ const awaken=()=>send('storm',{action:'awaken',sigil:'dawn',revision:1},cookies[0]);
+ assert.deepEqual((await Promise.all([awaken(),awaken()])).map(r=>r.status).sort(),[200,409]);
+ await app.close();app=null;await start();await login();
+ const saved=await views();
+ assert.deepEqual(saved[0].record.kit.awakened,['dawn']);
+ assert.equal(saved[0].record.shards,0);
+ assert.equal(saved[0].record.prisms,before.prisms-1);
+ assert.deepEqual(saved.slice(1).map(v=>v.record),states.slice(1).map(v=>v.record));
+ assert.equal((await awaken()).status,409);
+ console.log('Six further solo wins, concurrent awakening and restart preserved one spend and nine bystanders.');
 }finally{streams.abort();await app?.close();await pool.end();}

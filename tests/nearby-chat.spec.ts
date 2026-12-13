@@ -40,6 +40,11 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
    if(route.request().method()==='POST'&&++attempts===1){const accepted=await route.fetch();expect(accepted.ok()).toBe(true);await route.abort();return;}
    await route.continue();
   });
+  await nell.getByText('Quick phrases',{exact:true}).click();
+  await button(nell,'Briar Hollow').click();
+  await expect(input).toHaveValue(/owe the bear/);
+  expect(attempts).toBe(0);
+  await input.fill('');
   await input.pressSequentially(reply);
   expect(await feet()).toEqual(before);
   await input.press('Enter');

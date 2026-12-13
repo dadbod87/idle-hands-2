@@ -1,3 +1,4 @@
+import {chatDrafts,appendDraft} from './chat-drafts.ts';
 import {
  CHAT_BUBBLE_MS,CHAT_HISTORY_LIMIT,CHAT_HISTORY_MS,CHAT_MAX_LENGTH,chatInputSchema,chatRoom,
  type ChatInput,type NearbyMessage,
@@ -41,7 +42,7 @@ export class NearbyChatView {
  private identity='';
  private entries:NearbyMessage[]=[];
  private bubbles=new Map<string,NearbyMessage>();
- private view?:{root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
+ private view?:{drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
  private hiddenSpeech=false;
  private resident='';
  private muted=new Map<string,string>();
@@ -168,8 +169,21 @@ export class NearbyChatView {
   const activity=element('button','Activity journal','chat-activity');
   activity.type='button';
   activity.onclick=this.host.activity;
-  root.append(audience,list,settings,this.speakerMutes(),label,composer,status,activity);
-  this.view={root,list,input,send,status,audience};
+  const jump=element('button','Jump to latest','chat-jump');
+  jump.type='button';
+  jump.hidden=true;
+  list.onscroll=()=>{
+   if(list.scrollHeight-list.clientHeight-list.scrollTop<22)jump.hidden=true;
+  };
+  jump.onclick=()=>{
+   list.scrollTop=list.scrollHeight;
+   jump.hidden=true;
+   list.focus({preventScroll:true});
+  };
+  const drafts=element('details',undefined,'chat-drafts');
+  drafts.append(element('summary','Quick phrases'),element('p','Add to your draft. Edit before sending.'));
+  root.append(audience,list,jump,settings,this.speakerMutes(),drafts,label,composer,status,activity);
+  this.view={drafts,jump,root,list,input,send,status,audience};
   this.host.body.append(root);
   this.paint();
   this.refresh();
@@ -234,6 +248,26 @@ export class NearbyChatView {
   const room=this.host.room(),allowed=chatRoom(room);
   view.audience.textContent=allowed?ROOM_NAMES[room]+' · Residents within earshot.':'You can talk in the town square, Mossbank or Hidden Valley.';
   view.input.readOnly=this.sending;
+  view.drafts.hidden=!allowed||this.sending||!!this.retry;
+  if(allowed&&view.drafts.dataset.room!==room){
+   view.drafts.dataset.room=room;
+   view.drafts.querySelectorAll('button').forEach(button=>button.remove());
+   for(const [label,line] of chatDrafts(room)){
+    const add=element('button',label);
+    add.type='button';
+    add.onclick=()=>{
+     if(this.sending||this.retry||room!==this.host.room()||this.view!==view)return;
+     const next=appendDraft(this.draft,line);
+     if(next===null){view.status.textContent='That phrase won’t fit. Shorten your draft first.';return;}
+     view.input.value=this.draft=next;
+     view.drafts.open=false;
+     view.status.textContent='Draft updated. Press Send when ready.';
+     this.paintControls();
+     view.input.focus();
+    };
+    view.drafts.append(add);
+   }
+  }
   view.send.disabled=this.sending||!allowed||!this.draft.trim()||!this.host.ready();
   view.send.textContent=this.sending?'Sending…':this.retry?'Retry':'Send';
  }
@@ -241,8 +275,13 @@ export class NearbyChatView {
   const view=this.view;
   if(!view?.root.isConnected)return;
   const pinned=view.list.scrollHeight-view.list.clientHeight-view.list.scrollTop<22;
+  const oldTop=view.list.getBoundingClientRect().top;
+  const anchor=pinned?undefined:Array.from(view.list.children).find(row=>row.getBoundingClientRect().bottom>oldTop);
+  const offset=anchor?anchor.getBoundingClientRect().top-oldTop:0;
+  const last=view.list.lastElementChild?.getAttribute('data-sequence');
   const rows=this.entries.filter(entry=>!this.muted.has(entry.senderId)).map(entry=>{
    const row=element('li');
+   row.dataset.sequence=String(entry.sequence);
    const label=element('div',undefined,'chat-meta');
    const name=element('strong',entry.senderName);
    name.dir='auto';
@@ -257,7 +296,13 @@ export class NearbyChatView {
   view.list.replaceChildren(...(rows.length?rows:[element('li',this.entries.length?
    'Messages from muted speakers are hidden.':'No nearby messages yet.')]));
   this.paintMutes();
-  if(pinned)view.list.scrollTop=view.list.scrollHeight;
+  if(pinned){view.list.scrollTop=view.list.scrollHeight;view.jump.hidden=true;}
+  else{
+   const same=rows.find(row=>row.dataset.sequence===anchor?.getAttribute('data-sequence'));
+   if(same)view.list.scrollTop+=same.getBoundingClientRect().top-oldTop-offset;
+   else view.list.scrollTop=0;
+   if(Number(rows.at(-1)?.dataset.sequence)>Number(last))view.jump.hidden=false;
+  }
   this.paintControls();
  }
  private async post(){

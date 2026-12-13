@@ -42,3 +42,9 @@
 .chat-mute-controls button { margin:0; min-height:44px; }
 #panel-body .chat-mute-controls p { margin:0; overflow-wrap:anywhere; }
 #panel-body .chat-mute-controls p:empty { display:none; }
+.chat-drafts {min-width:0;}
+.chat-drafts summary {cursor:pointer;min-height:44px;padding:.56rem .65rem;}
+.chat-drafts button,.chat-jump {min-height:44px;max-width:100%;overflow-wrap:anywhere;}
+#panel-body .chat-drafts button {margin:4px 6px 0 0;}
+.chat-drafts[hidden],.chat-jump[hidden] {display:none;}
+.chat-history {overflow-anchor:none;}

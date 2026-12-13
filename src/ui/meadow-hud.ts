@@ -1,4 +1,4 @@
-import {awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
+import {clearMark,awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
 import {showMeadowLoot,castInMeadow,currentCast,meadowSignal} from '../art/storm-weather.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import './meadow-hud.css';
@@ -45,11 +45,11 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
     const me=next.fight?.you,won=!next.fight;
     const start=performance.now();
     priorHP=initial;
-    castInMeadow({crest:awakening(next.record)?.done,move,start,surge,won,dealt:me?.dealt??next.record.finisherDamage??before?.hp??0,change:me?.change??0});
+    castInMeadow({evaded:me?.evaded,mark:before?.you?.mark,crest:awakening(next.record)?.done,move,start,surge,won,dealt:me?.dealt??next.record.finisherDamage??before?.hp??0,change:me?.change??0});
     sound(move==='spark'?'staff':move==='echo'?'pond-mid':'block');
     setTimeout(()=>{
      if(!visible||document.hidden||currentCast(performance.now())?.start!==start)return;
-     sound(won?'bell':move==='shelter'?'counter':'thud');
+     sound(won?'bell':me?.evaded?'pond-mid':move==='shelter'?'counter':'thud');
     },won?420:930);
    }
    if(!r.ok)flash('Check your footing and the next beat.');
@@ -62,13 +62,22 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   shelter:'<path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6z" fill="#9be1cd"/><path d="m7 12 5-5 5 5m-5-5v10"/>',
   echo:'<path d="M9 6Q3 12 9 18M15 6q6 6 0 12M6 2Q-3 12 6 22M18 2q9 10 0 20"/><path d="m12 8 2 4-2 4-2-4z" fill="#d4b1ff"/>'
  };
- const buttons=MOVES.map(move=>{
+ const buttons=MOVES.map((move,i)=>{
   const b=document.createElement('button');b.type='button';b.onclick=()=>void act(move);
   b.dataset.move=move;
+  b.setAttribute('aria-keyshortcuts',String(i+1));
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+marks[move]+'</svg><b></b><em></em>';
   bar.querySelector('nav')!.append(b);return {b,name:b.querySelector('b')!,risk:b.lastElementChild!};
  });
- function paint(show:boolean){
+ document.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||
+     !visible||bar.hidden||document.querySelector('dialog[open]')||!['1','2','3'].includes(event.key))return;
+  if(event.target instanceof HTMLElement&&!bar.contains(event.target)&&
+    event.target.closest('input,textarea,select,button,summary,[contenteditable],[role="textbox"]'))return;
+  const button=buttons[Number(event.key)-1].b;
+  if(!button.disabled){event.preventDefault();button.click();}
+ });
+ function paint(show:boolean,feet?:{x:number;y:number}){
   visible=show;
   if(!show||!view){if(!bar.hidden)bar.hidden=true;return;}
   if(bar.hidden)bar.hidden=false;
@@ -92,21 +101,23 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   if(hp.value!==value)hp.value=value;
   const count=value+' / '+max;
   if(strength.textContent!==count)strength.textContent=count;
+  const clear=clearMark(self?.mark,feet);
+  const step=clear?(spent?'Clear · ready next beat':'Clear · attack safely'):'Step out of the ring';
   const cue=!phase.ready?(r.lastHunt===view.hunt?'+1 shard'+(r.lastRare?' · +1 prism':'')+(r.lastSeal?' · +1 seal':''):'Calm')+' · Returns in '+left+'s':
     !f?'Strike, guard, or prime the next hit':stun?(health?'Stunned':'Down · recover at 60 HP')+' · '+(left+5*(self!.stun-phase.beat-1))+'s':
-    (phase.surge?'Lightning · Shelter':phase.beat%3===1?'Lightning next':f.echo?'Echo ready +4':'Clear')+' · '+left+'s';
-  const text=cast&&!cast.won&&cast.age>=900?(cast.move==='shelter'?'Blocked'+(cast.change?' · +'+cast.change+' HP':''):(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):phase.ready&&!phase.surge&&performance.now()<until?message:cue;
+    (self?.mark?(phase.surge&&!spent&&!clear?'Lightning · dodge or Shelter':step):phase.surge?'Lightning · Shelter':phase.beat%3===1?'Lightning next':f.echo?'Echo ready +4':'Clear')+' · '+left+'s';
+  const text=cast&&!cast.won&&cast.age>=900?(cast.evaded?'Dodged · no damage':cast.move==='shelter'?'Blocked'+(cast.change?' · +'+cast.change+' HP':''):(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):phase.ready&&!phase.surge&&performance.now()<until?message:cue;
   if(hint.textContent!==text)hint.textContent=text;
   bar.classList.toggle('surge',phase.surge);
   if(bar.querySelector('nav')!.hidden===phase.ready)bar.querySelector('nav')!.hidden=!phase.ready;
   buttons.forEach(({b,name,risk},i)=>{
-   const move=MOVES[i],hit=stormPreview(view!,now,move);
+   const move=MOVES[i],hit=stormPreview(view!,now,move,feet);
    const label=labels[move]+' '+(hit.dealt||'⚠');
    const blocked=!!f?.echo&&move==='echo';
    const preview=blocked?'Primed':hit.hint;
-   const help=blocked?'Use Spark or Shelter to release the Echo.':hit.dealt+' damage · '+preview+
+   const help='['+(i+1)+'] '+(blocked?'Use Spark or Shelter to release the Echo.':hit.dealt+' damage · '+preview+
     (move==='echo'&&hit.remaining?' · +4 to the next damaging Spark or Shelter':'')+
-    (hit.extra?' · Joining adds '+hit.extra+' storm strength':'');
+    (hit.extra?' · Joining adds '+hit.extra+' storm strength':''));
    if(b.title!==help)b.title=help;
    if(name.textContent!==label)name.textContent=label;
    if(risk.textContent!==preview)risk.textContent=preview;

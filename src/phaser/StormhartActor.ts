@@ -1,9 +1,9 @@
 import type Phaser from 'phaser';
 import type {Point} from '../game/world.ts';
-import {center,meadowCue,stormStrike,currentCast} from '../art/storm-weather.ts';
+import {meadowCue,stormStrike,currentCast} from '../art/storm-weather.ts';
 
 // World pixels, facing west. The ring is a gathering spot, not a collision tile.
-export function drawHart(g:Phaser.GameObjects.Graphics,ms:number,motion:boolean,player:Point|undefined){
+export function drawHart(g:Phaser.GameObjects.Graphics,ms:number,motion:boolean,hartRest:Point){
  const cue=meadowCue(performance.now());
  g.clear();
  const cast=currentCast(performance.now());
@@ -14,7 +14,7 @@ export function drawHart(g:Phaser.GameObjects.Graphics,ms:number,motion:boolean,
  const gold=cue==='surge',warn=cue==='warning';
  const light=gold?0xffc551:warn?0xffe490:0x83ffea;
  const ink=0x223e48,blue=0x629494,ice=0xc2e2d4,white=0xfff7dc;
- const x=center.x+92+recoil*12-lunge*19+Math.sin(t*.84)*4,y=center.y-5;
+ const x=hartRest.x+recoil*12-lunge*19+Math.sin(t*.84)*4,y=hartRest.y;
  const lift=Math.sin(t*2)*1.6+recoil*4;
  const head=(gold?9:warn?-5:Math.sin(t*1.6)*3)+lunge*12;
  const line=(width:number,color:number,alpha:number,...a:number[])=>{

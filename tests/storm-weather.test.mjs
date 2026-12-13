@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {meadowCue,meadowSignal,reflections,townLight,surfaceLight} from '../src/art/storm-weather.ts';
+import {hartAnchor,meadowCue,meadowSignal,reflections,townLight,surfaceLight} from '../src/art/storm-weather.ts';
 import {paintWater,paintStorm} from '../src/phaser/StormScenery.ts';
 import {ABANDON,BEAT} from '../src/game/stormhart.ts';
 import {COMMONS_PONDS} from '../src/game/town-expansion.ts';
@@ -63,22 +63,22 @@ test('distinct meadow casts, incoming numbers, reduced motion and lethal strikes
  for(const [move,change,shape] of [['spark',-12,'lineBetween'],['echo',-6,'strokeEllipse'],['shelter',12,'fillEllipse']]){
   castInMeadow({move,change,dealt:4,start:0,won:false,surge:false});
   trace.length=0;
-  effect.draw(player,true,480);
+  effect.draw(player,true,hartAnchor(0),480);
   assert.ok(trace.includes(shape));
   assert.equal(labels[0].text,'−4');
   assert.equal(labels[1].visible,false);
-  effect.draw(player,true,1000);
+  effect.draw(player,true,hartAnchor(0),1000);
   assert.ok(trace.includes('strokePath'));
   assert.equal(labels[1].text,change>0?'Blocked +12':'−'+Math.abs(change)+' HP');
   trace.length=0;
-  effect.draw(player,false,1100);
-  assert.deepEqual(trace,['clear']);
+  effect.draw(player,false,hartAnchor(0),1100);
+  assert.deepEqual(trace,['clear','clear']); // Foreground effects and ground marker.
   assert.equal(labels[1].visible,true);
-  effect.draw(player,false,1800);
+  effect.draw(player,false,hartAnchor(0),1800);
   assert.ok(labels.every(l=>!l.visible));
  }
  castInMeadow({move:'spark',change:0,dealt:2,start:0,won:true,surge:false});
- effect.draw(player,true,1000);
+ effect.draw(player,true,hartAnchor(0),1000);
  assert.equal(labels[1].visible,false);
 });
 
@@ -94,11 +94,11 @@ test('personal drops wait for impact, display in reduced motion and clear automa
  const effect=new StormExchange(scene),player={x:101,y:80};
  showMeadowLoot({start:5000,rare:true,seal:true});
  assert.equal(meadowLoot(5549),undefined);
- effect.draw(player,true,5700);
+ effect.draw(player,true,hartAnchor(0),5700);
  assert.ok(trace.includes('fillTriangle')&&trace.includes('strokeCircle'));
- effect.draw(player,false,6700);
+ effect.draw(player,false,hartAnchor(0),6700);
  assert.equal(labels[2].text,'Rare prism saved');
  assert.equal(labels[2].visible,true);
- effect.draw(player,false,8350);
+ effect.draw(player,false,hartAnchor(0),8350);
  assert.ok(labels.every(l=>!l.visible));
 });

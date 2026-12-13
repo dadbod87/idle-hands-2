@@ -72,9 +72,25 @@ try{
   assert.equal(replay.status(),409);
   assert.equal((await replay.json()).version,2);
   await b.locator('.world-wrap').screenshot({path:folder+'/storm-phone.png'});
+  // Move away from the last cast with actual steering and wait for the
+  // server response before checking health. The other player stays put.
+  await a.waitForFunction(()=>document.querySelector('#meadow-fight output')?.textContent.includes('Step out'));
+  await a.locator('.world-wrap').screenshot({path:folder+'/storm-locked.png'});
+  const mark=first.view.fight.you.mark;
+  const key=mark.x>101?'ArrowLeft':'ArrowRight';
+  await a.keyboard.down(key);
+  try{
+   await a.waitForFunction(()=>document.querySelector('#meadow-fight output')?.textContent.includes('Clear ·'),null,{timeout:3500});
+  } finally {await a.keyboard.up(key);}
+  await a.locator('.world-wrap').screenshot({path:folder+'/storm-clear.png'});
   for(let beat=1;beat<=6;beat++){
    const surge=beat%3===2;
    const one=await move(a,surge?'Shelter':'Echo');
+   if(beat===1){
+    assert.equal(one.view.fight.you.evaded,true);
+    assert.equal(one.view.fight.you.health,first.view.fight.you.health);
+    assert.equal(one.view.fight.you.change,0);
+   }
    if(!one.view.fight)break;
    const two=await move(b,surge?'Shelter':'Spark');
    if(!two.view.fight)break;

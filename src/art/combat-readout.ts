@@ -29,3 +29,10 @@ export function hopperLabels(player:{x:number;y:number},enemy:{x:number;y:number
  const ceiling=Math.min(enemy.y-108,player.y-108-1.28*tile);
  return {player:{x:player.x-67,y:ceiling},enemy:{x:player.x+67,y:ceiling-6}};
 }
+
+// Anticipation and the final leap share the server's deadline. The actor
+// stops short while waiting for confirmation, never predicting a hit.
+export function bailiffRush(remainingMs:number){
+ const t=Math.max(0,Math.min(1,1-remainingMs/210));
+ return .84*t*t*(3-2*t);
+}

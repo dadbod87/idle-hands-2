@@ -22,7 +22,7 @@ export function paintStorm(g:Ink,cue:ReturnType<typeof meadowCue>,ms:number){
  const {x,y}=center;
  const surge=cue==='surge',warning=cue==='warning',calm=cue==='calm';
  const color=surge?0xffab54:warning?0xffdf86:calm?0xc9ee96:0x96eee2;
- const pulse=Math.sin(ms/520);
+
  if(surge||warning||cue==='clear'){
   for(let r=0;r<5;r++)g.fillStyle(0x1b3650,.045).fillEllipse(x+36,y-20,490-60*r,305-37*r);
   for(let j=0;j<25;j++){
@@ -37,13 +37,15 @@ export function paintStorm(g:Ink,cue:ReturnType<typeof meadowCue>,ms:number){
    g.fillStyle(0xffed9c,.85).fillCircle(x+Math.cos(a)*74,y-25+Math.sin(a)*45,2.3);
   }
  }
- g.fillStyle(0x1e3e49,.18).fillEllipse(x,y,115,50);
- g.lineStyle(4,0x183f48,.75).strokeEllipse(x,y,111,47);
- g.lineStyle(2,color,.88).strokeEllipse(x,y,111,47);
- if(warning||surge)g.lineStyle(2,color,.62).strokeEllipse(x,y,135+pulse*7,57+pulse*3);
+ // During a fight the only closed ring is the personal counter.
+ if(cue==='waiting'){
+  g.fillStyle(0x1e3e49,.18).fillEllipse(x,y,115,50);
+  g.lineStyle(4,0x183f48,.75).strokeEllipse(x,y,111,47);
+  g.lineStyle(2,color,.88).strokeEllipse(x,y,111,47);
+ }
  for(let i=0;i<8;i++){
   const a=i*Math.PI/4;
-  const dx=x+55*Math.cos(a),dy=y+23*Math.sin(a);
+  const dx=x+64*Math.cos(a),dy=y+64*Math.sin(a);
   g.fillStyle(color,.75).fillCircle(dx,dy,2.3);
   if(surge)g.lineStyle(2,color,.9).lineBetween(dx,dy,dx+5,dy-8).lineBetween(dx+5,dy-8,dx-2,dy-7).lineBetween(dx-2,dy-7,dx+3,dy-15);
   if(calm||warning)g.fillStyle(color,.67).fillCircle(dx+Math.cos(i+ms*.002)*5,dy-12-Math.sin(a+ms*.002)*7,1.8);

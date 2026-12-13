@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {combatReadout,contactLabels,hopperLabels} from '../src/art/combat-readout.ts';
+import {bailiffRush,combatReadout,contactLabels,hopperLabels} from '../src/art/combat-readout.ts';
 
 const warning={encounter:'a',sequence:1,hp:6,enemy:7,warning:true,opening:false};
 const open={...warning,sequence:2,warning:false,opening:true};
@@ -37,4 +37,19 @@ test('a hopper crossing the player between brace and counter cannot flip the tex
  assert.ok(brace.y<160-100);
  assert.ok(counter.y<160-100);
  assert.equal(hopperLabels(player,{x:425,y:200},32).enemy.x,425);
+});
+
+test('Bailiff pushes off late and waits for confirmed contact at every frame rate',()=>{
+ assert.equal(bailiffRush(1160),0);
+ assert.equal(bailiffRush(210),0);
+ assert.equal(bailiffRush(105),.42);
+ for(const step of [16,33,100]){
+  let previous=0;
+  for(let remaining=300;remaining>=-250;remaining-=step){
+   const fraction=bailiffRush(remaining);
+   assert.ok(fraction>=previous&&fraction<1);
+   previous=fraction;
+  }
+  assert.equal(previous,.84);
+ }
 });

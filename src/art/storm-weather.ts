@@ -10,15 +10,24 @@ export function townLight(scene:object,light:number,rain:boolean){
 export const surfaceLight=(scene:object)=>conditions.get(scene)??daylight;
 
 // Project only public timing into the scenery. Never broadcast balances or local names.
-let signal:{strength:number;version:number;offset:number;start:number;last:number;rest:number;active:boolean}|undefined;
+type Mark={x:number;y:number};
+let signal:{mark?:Mark;strength:number;version:number;offset:number;start:number;last:number;rest:number;active:boolean}|undefined;
 export function meadowSignal(view:StormView,elapsed:number){
  if(signal&&view.version<signal.version)return;
  const strength=view.fight?view.fight.max-view.fight.hp:0;
  if(signal&&view.version>signal.version&&strength>signal.strength)strikeAt=elapsed;
- signal={strength,version:view.version,offset:view.clock-elapsed,start:view.fight?.start??0,
+ signal={mark:view.fight?.you?.mark,strength,version:view.version,offset:view.clock-elapsed,start:view.fight?.start??0,
   last:view.fight?.last??0,rest:view.restUntil,active:!!view.fight};
 }
+export function counterMark(now:number){
+ if(signal?.active&&now+signal.offset<signal.last+ABANDON)return signal.mark;
+}
 export const center={x:MEADOW.point.x*32+16,y:MEADOW.point.y*32+16};
+// In a short viewport leave room above the forked antlers. Keep the
+// counter on the ground even when the animal moves for framing.
+export function hartAnchor(top:number){
+ return {x:center.x+107,y:Math.min(center.y+15,Math.max(center.y-36,top+130))};
+}
 export function meadowCue(elapsed:number){
  if(!signal)return 'none';
  const now=elapsed+signal.offset;
@@ -46,7 +55,7 @@ export function stormStrike(elapsed:number){
 }
 
 // Only an accepted local command may originate a cast from this traveler.
-type Exchange={crest?:boolean;move:Move;start:number;dealt:number;change:number;won:boolean;surge:boolean};
+type Exchange={mark?:Mark;evaded?:boolean;crest?:boolean;move:Move;start:number;dealt:number;change:number;won:boolean;surge:boolean};
 let exchange:Exchange|undefined;
 export function castInMeadow(event:Exchange){exchange=event}
 export function currentCast(now:number){

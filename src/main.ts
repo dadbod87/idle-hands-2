@@ -2795,7 +2795,7 @@ const paintMeadow=companyMode?meadowHud(document.querySelector<HTMLElement>('.wo
  await flushMovement(true);if(needResync||!nearStorm(session))throw Error('Position changed');
 },cue=>music.cue(cue)):null;
 scene.onFrame = () => {
-  paintMeadow?.(ready&&!session.locked&&!panel.open&&!needResync&&!!town?.snapshot&&nearStorm(session));
+  paintMeadow?.(ready&&!session.locked&&!panel.open&&!needResync&&!!town?.snapshot&&nearStorm(session),session.position);
   const now=performance.now();
   pumpworks?.tick(now);
   briarControls.paint();

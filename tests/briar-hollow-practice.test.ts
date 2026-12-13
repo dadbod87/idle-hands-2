@@ -172,3 +172,15 @@ test('Mossward is a separate unlocked drill, blocks early hits, and opens after 
  assert.equal((await practice.submit('a',feet(front),end+630,final,finish,true)).replayed,true);
  assert.deepEqual(credits,['mossward']);
 });
+
+test('opening a safe trail keeps the invitation but a disconnected rush is canceled',()=>{
+ const practice=new BriarHollowPractice();
+ const start=practice.snapshot('visitor',feet(HOLLOW_START),0)!;
+ practice.pause('visitor');
+ assert.equal(practice.snapshot('visitor',feet(HOLLOW_START),100)!.field.message,start.field.message);
+ const rush=drawRush(practice);
+ practice.pause('a');
+ const after=practice.snapshot('a',feet(HOLLOW_START),rush.field.foe.until+100)!;
+ assert.equal(after.field.health,rush.field.health);
+ assert.equal(after.field.foe.warning,null);
+});

@@ -2,7 +2,7 @@ import {PondSchool} from '../art/pond-shoal.ts';
 import {drawFish} from './PondFish.ts';
 import {StormExchange} from './StormExchange.ts';
 import {drawHart} from './StormhartActor.ts';
-import {center,currentCast,meadowLoot,meadowCue} from '../art/storm-weather.ts';
+import {center,hartAnchor,counterMark,currentCast,meadowLoot,meadowCue} from '../art/storm-weather.ts';
 import {paintStorm,paintWater} from './StormScenery.ts';
 import type {Point} from '../game/world.ts';
 import {CommonsWorkers} from './CommonsWorkers.ts';
@@ -49,6 +49,7 @@ export class TownCommonsLife{
  private butterflies:ReturnType<typeof commonsWingPose>=[];
  private riverFloat:{spot:RiverSpot;x:number;y:number;ready:boolean;motion:boolean;offset:number}|null=null;
  private showingCast=false;
+ private hartY=0;
  private exchange?:StormExchange;
  private hart?:Phaser.GameObjects.Graphics;
  private cue:ReturnType<typeof meadowCue>='none';
@@ -92,8 +93,9 @@ export class TownCommonsLife{
   const dynamic=enabled&&(cue!=='none'||visiblePondLife!==0||visibleRings!==0||visibleWings!==0||riverVisible);
   // Static damage labels still have to appear and expire with motion off.
   const showingCast=visible&&!!(currentCast(performance.now())||meadowLoot(performance.now()));
-  const bucket=dynamic||showingCast?Math.floor(ms/100):0;
-  if(showingCast===this.showingCast&&cue===this.cue&&bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
+  const bucket=dynamic||showingCast||visible&&counterMark(performance.now())?Math.floor(ms/100):0;
+  const rest=hartAnchor(camera.top);
+  if((!visible||this.hartY===rest.y)&&showingCast===this.showingCast&&cue===this.cue&&bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
      visibleRings===this.visibleRings&&visibleWings===this.visibleWings&&riverVisible===this.riverVisible)return;
   this.showingCast=showingCast;
   this.bucket=bucket;this.enabled=enabled;this.visiblePondLife=visiblePondLife;
@@ -104,11 +106,12 @@ export class TownCommonsLife{
   }
   if(visibleRings&&enabled)paintWater(this.view,ms,visibleRings,this.surface);
   if(cue!=='none'){
-   this.hart??=this.surface.add.graphics().setDepth(center.y-5);
-   drawHart(this.hart,ms,enabled,player);
+   this.hart??=this.surface.add.graphics().setDepth(center.y-72);
+   this.hartY=rest.y;
+   drawHart(this.hart,ms,enabled,rest);
    this.exchange??=new StormExchange(this.surface);
-   this.exchange.draw(player,enabled);
-  }else {this.hart?.clear();this.exchange?.draw(undefined,false);}
+   this.exchange.draw(player,enabled,rest);
+  }else {this.hart?.clear();this.exchange?.draw(undefined,false,rest);}
   if(cue!=='none')paintStorm(this.view,cue,enabled?ms:0);
   this.moorhen=visiblePondLife&1?moorhenPose(ms,enabled):null;
   this.strider=visiblePondLife&2?striderPose(ms,enabled):null;

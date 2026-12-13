@@ -43,3 +43,11 @@
  #meadow-fight button[data-move] { grid-template-columns:minmax(0,1fr);padding-inline:1px;font-size:13px; }
  #meadow-fight button svg { display:none; }
 }
+@media(pointer:fine) and (min-width:700px) and (min-height:541px){
+ #meadow-fight button[data-move]{position:relative}
+ #meadow-fight button[data-move]::after{
+  content:attr(aria-keyshortcuts);position:absolute;top:-6px;left:-3px;
+  font:700 10px/15px system-ui;width:15px;border-radius:5px;
+  background:#153c41;color:#fff2c7;border:1px solid #e0bc77
+ }
+}

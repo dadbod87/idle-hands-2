@@ -7,7 +7,7 @@ class El{
  style={};children=[];dataset={};isConnected=true;
  append(...items){this.children.push(...items);}
  setAttribute(){} closest(){return this.isConnected?this:null;}
- scrollIntoView(){}
+ querySelector(){return null;} scrollIntoView(){}
  *all(){yield this;for(const c of this.children)yield* c.all();}
 }
 test('two panels share a beat, update and collect different loot, then release their subscriptions',async()=>{

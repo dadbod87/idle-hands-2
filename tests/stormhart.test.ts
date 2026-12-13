@@ -263,3 +263,26 @@ test('Aurora needs five qualifying victories and one purchase survives a gear sw
  assert.equal(movePower('shelter',s.records[id],true,false),11);
  assert.equal(movePower('shelter',s.records[id],false,false),1);
 });
+
+test('Stormhart locks a private counter at the last cast and rewards a real dodge on lightning',()=>{
+ const id=names[0],other=names[1],start=play(emptyStorm(),id,0);
+ const aside={room:'square',position:{x:place.position.x+1.2,y:place.position.y}};
+ const view=stormView(start,id,BEAT,String);
+ assert.equal(stormPreview(view,BEAT,'spark',{...place.position,x:place.position.x+1.05}).response.change,-12);
+ assert.equal(stormPreview(view,BEAT,'spark',aside.position).hint,'Dodge');
+ const next=fightStorm(start,id,aside,BEAT,{hunt:1,beat:1,move:'spark'},()=>1)!;
+ assert.equal(next.fight!.party[id].health,88);
+ assert.equal(next.fight!.party[id].evaded,true);
+ assert.deepEqual(next.fight!.party[id].mark,aside.position);
+ assert.equal(JSON.stringify(stormView(next,other,BEAT,String)).includes('"mark"'),false);
+ const surge=stormView(next,id,BEAT*2,String);
+ assert.equal(stormPreview(surge,BEAT*2,'spark',aside.position).dealt,0);
+ const preview=stormPreview(surge,BEAT*2,'spark',place.position);
+ const dodge=play(next,id,BEAT*2).fight!.party[id];
+ assert.equal(preview.dealt,4);
+ assert.equal(dodge.health,preview.response.health);
+ assert.equal(dodge.stun,0);
+ assert.equal(dodge.dealt,preview.dealt);
+ assert.equal(fightStorm(next,id,{...aside,position:{...aside.position,x:105}},BEAT*2,{hunt:1,beat:2,move:'spark'},()=>1),null);
+ assert.equal(play(next,id,BEAT*2,'shelter').fight!.party[id].health,100);
+});

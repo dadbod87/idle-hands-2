@@ -1,6 +1,6 @@
 import {paintBailiff} from './Bailiff.ts';
 import {HitLabel} from './HitLabel.ts';
-import {combatReadout,contactLabels} from '../art/combat-readout.ts';
+import {bailiffRush,combatReadout,contactLabels} from '../art/combat-readout.ts';
 import {SWEEP_HALF_ANGLE,SWEEP_RADIUS,sweepHeading} from '../game/lower-pumpworks.ts';
 import {RUSH_RADIUS,briarStrikeInReach} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
@@ -311,7 +311,12 @@ export class BriarHollowArt {
    }
   }
   this.residentHit.paint(now,reduced);this.enemyHit.paint(now,reduced);
-  if(!reduced&&foe.phase!=='opening'){
+  if(!reduced&&foe.warning?.kind==='lunge'&&foe.until-now<=210){
+   const from=pixel(foe.warning.from),to=pixel(foe.warning.target);
+   const amount=bailiffRush(foe.until-now);
+   const x=from.x+(to.x-from.x)*amount,y=from.y+(to.y-from.y)*amount;
+   this.enemy.setPosition(x,y).setDepth(y);
+  }else if(!reduced&&foe.phase!=='opening'){
    const target=pixel(foe.position),fraction=Math.min(1,delta/105);
    const x=Phaser.Math.Linear(this.enemy.x,target.x,fraction),y=Phaser.Math.Linear(this.enemy.y,target.y,fraction);
    if(x!==this.enemy.x||y!==this.enemy.y)this.enemy.setPosition(x,y).setDepth(y);

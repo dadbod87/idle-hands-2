@@ -21,7 +21,7 @@ export class BriarHollowPractice {
  leave(resident:string){this.attempts.delete(resident);}
  pause(resident:string){
   const attempt=this.attempts.get(resident);
-  if(!attempt||attempt.state.foe.phase==='cleared')return;
+  if(!attempt||attempt.state.foe.phase==='cleared'||attempt.state.foe.phase==='patrol')return;
   attempt.state={...attempt.state,foe:{
    ...startHollow(0,attempt.state.foe.variant).foe,health:attempt.state.foe.health,
   },message:'The practice creature backed away during the interruption.'};

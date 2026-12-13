@@ -1,21 +1,24 @@
 import type Phaser from 'phaser';
-import {center,currentCast,meadowLoot} from '../art/storm-weather.ts';
+import {clearMark,STORM_RADIUS} from '../game/stormhart.ts';
+import {center,counterMark,currentCast,meadowLoot} from '../art/storm-weather.ts';
 import type {Point} from '../game/world.ts';
 
 export class StormExchange{
+ private ground:Phaser.GameObjects.Graphics;
  private effects:Phaser.GameObjects.Graphics;
  private enemy:Phaser.GameObjects.Text;
  private receipt:Phaser.GameObjects.Text;
  private self:Phaser.GameObjects.Text;
  constructor(scene:Phaser.Scene){
+  this.ground=scene.add.graphics().setDepth(center.y-74);
   this.effects=scene.add.graphics().setDepth(center.y+140);
   const number=()=>scene.add.text(0,0,'',{fontFamily:'Georgia',fontStyle:'bold',fontSize:'19px',stroke:'#12212a',strokeThickness:4}).setOrigin(.5).setDepth(center.y+145).setVisible(false);
   this.enemy=number();this.self=number();this.receipt=number();
  }
- draw(player:Point|undefined,motion:boolean,now=performance.now()){
+ draw(player:Point|undefined,motion:boolean,hartRest:Point,now=performance.now()){
   const cast=currentCast(now),g=this.effects;
   this.enemy.setVisible(false);this.self.setVisible(false);g.clear();
-  this.receipt.setVisible(false);
+  this.receipt.setVisible(false);this.ground.clear();
   if(!player)return;
   const drops=meadowLoot(now);
   if(drops){
@@ -25,8 +28,8 @@ export class StormExchange{
    const fly=motion?Math.max(0,Math.min(1,(age-1200)/720)):0;
    const fade=motion?1-fly:1;
    items.forEach((item,i)=>{
-    const a=center.x+88+(i-(items.length-1)/2)*31;
-    const b=center.y-18-(motion?Math.sin(age/210+i)*3:0);
+    const a=hartRest.x+(i-(items.length-1)/2)*31;
+    const b=hartRest.y-13-(motion?Math.sin(age/210+i)*3:0);
     const px=a+(x-a)*fly,py=b+(y-28-b)*fly-42*Math.sin(Math.PI*fly);
     const color=item==='Shard'?0x65eff5:item==='Prism'?0xcf90ff:0xffc249;
     g.fillStyle(color,.24*fade).fillCircle(px,py,17);
@@ -44,17 +47,29 @@ export class StormExchange{
    this.receipt.setText(rare?'Rare prism saved':seal?'Watch seal saved':'Shard saved').setColor(rare?'#edd1ff':'#a6fffa')
     .setPosition(x,y-99).setVisible(age>=900);
   }
+  const mark=counterMark(now);
+  if(mark&&Math.hypot((player.x+.5)*32-center.x,(player.y+.5)*32-center.y)<=64&&(!cast||cast.age>=1150)){
+   const x=(mark.x+.5)*32,y=(mark.y+.5)*32,r=STORM_RADIUS*32;
+   const safe=clearMark(mark,player),tone=safe?0x95ffe2:0xffcf75;
+   this.ground.fillStyle(0xc84626,safe?.10:.23).fillCircle(x,y,r);
+   this.ground.lineStyle(4,0x312637,.72).strokeCircle(x,y,r);
+   this.ground.lineStyle(2,tone,1).strokeCircle(x,y,r);
+   for(const sign of [-1,1]){
+    const a=x+sign*(r+4);
+    this.ground.lineStyle(3,tone,1).lineBetween(a,y-5,a+sign*6,y).lineBetween(a+sign*6,y,a,y+5);
+   }
+  }
   if(!cast)return;
   const {age,change,move,dealt,won}=cast;
-  const sx=(player.x+.5)*32,sy=(player.y+.5)*32-26,tx=center.x+90,ty=center.y-47;
+  const sx=(player.x+.5)*32,sy=(player.y+.5)*32-26,tx=hartRest.x,ty=hartRest.y-42;
   const phase=Math.min(1,age/420),fade=Math.max(0,1-age/850);
   const block=move==='shelter';
   if(age>=300&&age<1260){
    this.enemy.setText(dealt?'−'+dealt:'Miss').setColor('#fff0a8').setPosition(tx+30,ty-45-(motion?(age-300)/35:0)).setVisible(true);
   }
   if(!won&&age>=900){
-   const text=block?change?'Blocked +'+change:'Blocked':'−'+Math.abs(change)+' HP';
-   this.self.setText(text).setColor(block?'#8ff9d2':'#ff9b88').setPosition(sx-18,sy-51-(motion?(age-900)/36:0)).setVisible(true);
+   const text=cast.evaded?'Dodge':block?change?'Blocked +'+change:'Blocked':'−'+Math.abs(change)+' HP';
+   this.self.setText(text).setColor(block||cast.evaded?'#8ff9d2':'#ff9b88').setPosition(sx-18,sy-51-(motion?(age-900)/36:0)).setVisible(true);
   }
   if(cast.crest&&age<1150){
    const gold=0xffdf82,opacity=motion?Math.min(1,age/130,(1150-age)/240):1;
@@ -99,8 +114,9 @@ export class StormExchange{
   }
   if(!won&&age>640&&age<1210){
    const p=Math.min(1,(age-640)/310),a=Math.min(1,(1210-age)/260);
-   const ex=sx+(block?33:0),ey=sy-4;
-   const fromX=cast.surge?sx:tx-40,fromY=cast.surge?sy-145:ty-32;
+   const missed=cast.evaded&&cast.mark;
+   const ex=missed?(missed.x+.5)*32:sx+(block?33:0),ey=missed?(missed.y+.5)*32:sy-4;
+   const fromX=cast.surge?ex:tx-40,fromY=cast.surge?ey-145:ty-32;
    for(const [width,color] of [[9,0xc04244],[3,0xffebba]]){
     g.lineStyle(width,color,width===9?a*.65:a).beginPath().moveTo(fromX,fromY);
     for(let i=1;i<=7;i++){

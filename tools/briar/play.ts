@@ -131,6 +131,8 @@ function pause(){
  if(panel.open||!ready)return;
  get('resume').hidden=bout.done;
  get('result').textContent=bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
+ get('replay').hidden=!bout.done||bout.continuing;
+ get('replay').textContent=(bout.state.health?'Play again · ':'Retry · ')+bout.replayName;
  const report=bout.report;
  if(report&&get('incident').hidden){
   get('incident').hidden=false;
@@ -155,9 +157,9 @@ function pause(){
   item.append(title,note);
   return item;
  }));
- get('score').textContent=report?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
+ get('score').textContent=report&&bout.done?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();
- if(bout.continuing)get('continue').focus({preventScroll:true});
+ get(bout.continuing?'continue':bout.done?'replay':'resume').focus({preventScroll:true});
 }
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();
@@ -169,6 +171,7 @@ get('slow').onclick=()=>{
 };
 get('bare').onclick=()=>{bout.startCircuit(true);view=bout.view();panel.close();hud.paint();};
 get('circuit').onclick=()=>{bout.startCircuit();view=bout.view();panel.close();hud.paint();};
+get('replay').onclick=()=>{if(bout.replay()){view=bout.view();panel.close();hud.paint();}};
 get('continue').onclick=()=>{if(bout.advance()){view=bout.view();panel.close();hud.paint();}};
 for(const mode of ['bear','moss','appeal','final'] as Mode[])get(mode).onclick=()=>{
  bout.start(mode);view=bout.view();panel.close();hud.paint();

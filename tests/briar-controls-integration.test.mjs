@@ -174,6 +174,15 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.equal(get('earned').hidden,true);
   assert.match(get('ribbonCount').textContent,/4\/6/);
   assert.equal(get('continue').hidden,true);
+  assert.equal(document.activeElement,get('replay'));
+  assert.equal(get('replay').textContent,'Retry · Bare paws');
+  get('replay').click();
+  await tick();
+  assert.equal(snapshot.field.health,2);
+  assert.equal(showSteps,false);
+  get('menu').click();
+  assert.equal(document.activeElement,get('resume'));
+  assert.equal(get('score').textContent,'');
   get('bear').click();
   await tick();
   assert.equal(showSteps,true);

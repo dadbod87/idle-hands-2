@@ -35,6 +35,15 @@ export class SoloBout{
  }
  private dodges=0;
  private counters=0;
+ get replayName(){
+  return this.stage<0?opponents[this.mode]:this.barefoot?'Bare paws':'One oatcake';
+ }
+ replay(){
+  if(!this.done||this.continuing)return false;
+  if(this.stage<0)this.start(this.mode);
+  else this.startCircuit(this.barefoot);
+  return true;
+ }
  get continuing(){return this.stage>=0&&this.stage<circuit.length-1&&this.state.foe.phase==='cleared';}
  get challenge(){
   if(this.stage<0)return '';

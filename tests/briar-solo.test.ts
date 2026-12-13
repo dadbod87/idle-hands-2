@@ -156,7 +156,7 @@ test('slow practice scales movement and warning clocks together and can be turne
  assert.deepEqual(slow.state,regular.state);
 });
 
-test('Bare paws can be cleared through all four rounds with a single hit of health and no food',()=>{
+for(const dt of [16,33,50,80])for(const edge of [-1,1])test('Bare paws without chalk lookups, '+dt+' ms frames, side '+edge,()=>{
  const game=new SoloBout();
  game.startCircuit(true);
  for(let round=0;round<4;round++){
@@ -164,16 +164,28 @@ test('Bare paws can be cleared through all four rounds with a single hit of heal
   game.act('eat');
   assert.equal(game.state.health,2);
   assert.equal(game.state.snack,false);
-  game.walk({x:12.5,y:10});
-  let last=0;
-  for(let i=0;i<500&&!game.done;i++){
-   game.tick(40,idle);
+  game.walk({x:12.5+edge*.45,y:10});
+  let last=0,reactAt=0;
+  for(let i=0;i<15000/dt&&!game.done;i++){
+   game.tick(dt,idle);
    const {foe,player,at,attackAt}=game.state;
    if(foe.warning&&foe.until!==last){
-    last=foe.until;
-    game.walk(counterSteps(foe.warning)[0]!);
+    last=foe.until;reactAt=at+350;
    }
-   if(foe.phase==='opening'&&at>=attackAt&&briarStrikeInReach(player,foe.position))game.act('strike');
+   if(foe.warning&&reactAt&&at>=reactAt){
+    // Read only the lane or fan. Walk perpendicular to its centerline,
+    // favoring the side closer to the middle of the clearing.
+    const {from,target,kind}=foe.warning;
+    const angle=Math.atan2(target.y-from.y,target.x-from.x);
+    const anchor=kind==='sweep'?from:target;
+    const choices=[-1,1].map(side=>({
+     x:anchor.x-side*1.2*Math.sin(angle),y:anchor.y+side*1.2*Math.cos(angle),
+    }));
+    const center=(p:typeof player)=>Math.hypot(p.x-13,p.y-8);
+    game.walk(choices.sort((a,b)=>center(a)-center(b))[0]!);
+    reactAt=0;
+   }
+   if(foe.phase==='opening'&&at>=attackAt)game.act('strike');
    game.view();
   }
   assert.match(game.report!.summary,/Untouched/);

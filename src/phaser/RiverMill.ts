@@ -6,16 +6,23 @@ export type MillView=ReturnType<typeof millSignal>;
 export class RiverMill{
  private walls:Phaser.GameObjects.Graphics;
  private wheel:Phaser.GameObjects.Graphics;
+ private beacon:Phaser.GameObjects.Graphics;
  private last='';
  constructor(scene:Phaser.Scene){
   const x=74*TILE,y=11.9*TILE;
   this.walls=scene.add.graphics().setPosition(x,y).setDepth(y);
+  this.beacon=scene.add.graphics().setPosition(x-10,y-142).setDepth(y+2).setVisible(false);
+  for(const radius of [38,26,18,10])this.beacon.fillStyle(0xffb137,.13).fillCircle(0,0,radius);
+  this.beacon.fillStyle(0xfff3ae).fillEllipse(0,0,8,14);
   this.wheel=scene.add.graphics().setPosition(x+58,y-28).setDepth(y+1);
  }
  paint(data:MillView,now:number,reduced:boolean){
   const curing=data.deadline>now;
   const stage=Math.floor(data.total/6)-Number(curing);
-  const key=stage+'-'+data.total;
+  const level=stage===3?data.level??0:0;
+  const key=stage+'-'+data.total+'-'+level;
+  this.beacon.setVisible(level>=3);
+  if(level>=3)this.beacon.setAlpha(reduced?1:.85+.1*Math.sin(now/385)+.05*Math.sin(now/83));
   if(key!==this.last){
    this.last=key;
    const g=this.walls.clear(),w=this.wheel.clear();
@@ -52,6 +59,34 @@ export class RiverMill{
     g.fillStyle(0x48382f).fillCircle(-10,-93,10).fillStyle(0xd5a455).fillCircle(-10,-93,6);
    }
    if(stage===3){
+    if(level>=1){
+     // The bindery leans against the west gable, with an envelope on its sign.
+     g.fillStyle(0x42332c).fillRoundedRect(-118,-53,54,53,3);
+     g.fillStyle(0xc58b51).fillRect(-114,-48,46,43);
+     g.fillStyle(0x44312b).fillRect(-109,-35,35,30).fillStyle(0xffdd87).fillRect(-105,-31,27,21);
+     for(const x of [-99,-91,-83])g.fillStyle(0x50362e).fillRect(x,-32,2,24);
+     g.fillStyle(0x263a3c).fillTriangle(-127,-44,-92,-75,-57,-44);
+     g.fillStyle(0x457a71).fillTriangle(-120,-47,-92,-70,-64,-47);
+     g.fillStyle(0x553731).fillRoundedRect(-106,-57,28,19,3).fillStyle(0xffebc9).fillRect(-103,-54,22,13);
+     g.lineStyle(2,0x985340).lineBetween(-103,-54,-92,-46).lineBetween(-92,-46,-81,-54);
+     g.fillStyle(0xba4632).fillCircle(-92,-46,3);
+    }
+    if(level>=2){
+     for(const left of [-117,-57]){
+      g.fillStyle(0x372d29).fillRoundedRect(left,-10,36,14,3).fillStyle(0x965333).fillRect(left+2,-8,32,10);
+      for(let i=0;i<3;i++){
+       const x=left+7+i*11,y=-12-(i%2)*4;
+       g.fillStyle(0x275844).fillEllipse(x,-10,14,8).fillStyle(0x64a575).fillEllipse(x-3,-12,8,4);
+       g.fillStyle(0xb9dcff).fillEllipse(x,y,10,5).fillEllipse(x,y-2,5,8).fillStyle(0xffd45f).fillCircle(x,y,2);
+      }
+     }
+    }
+    if(level>=3){
+     g.fillStyle(0x452c29).fillRect(-22,-156,24,36).fillStyle(0xd69946).fillRect(-19,-152,18,26);
+     g.fillStyle(0x65392a).fillRect(-26,-128,32,5).fillTriangle(-30,-154,-10,-173,10,-154);
+     g.fillStyle(0x317a75).fillTriangle(-24,-156,-10,-169,4,-156);
+     g.fillStyle(0xf0c06b).fillCircle(-10,-171,3);
+    }
     for(let i=0;i<12;i++){
      const angle=i*Math.PI/6,x=Math.cos(angle),y=Math.sin(angle);
      w.lineStyle(4,0x583729).lineBetween(0,0,x*30,y*30);
@@ -74,5 +109,5 @@ export class RiverMill{
   }
   if(stage===3)this.wheel.setRotation(reduced?0:(now%18000)*Math.PI/9000);
  }
- destroy(){this.walls.destroy();this.wheel.destroy();}
+ destroy(){this.walls.destroy();this.wheel.destroy();this.beacon.destroy();}
 }

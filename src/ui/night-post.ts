@@ -1,7 +1,7 @@
 import {postBook,postOptions,type PostAction} from '../game/night-post.ts';
 import type {WickGarden,WickPlace} from '../game/wick-garden.ts';
 
-export function nightPostPanel(page:HTMLElement,g:WickGarden,p:WickPlace,go:(room:'workshop'|'square',id:string)=>void,submit:(a:PostAction)=>Promise<unknown>,refresh:()=>void,focus=false){
+export function nightPostPanel(page:HTMLElement,g:WickGarden,p:WickPlace,go:(room:'workshop'|'square',id:string)=>void,submit:(a:PostAction)=>Promise<unknown>,refresh:()=>void,focus=false,level=0){
  const b=postBook(g);
  const panel=document.createElement('details');
  const summary=document.createElement('summary');
@@ -16,7 +16,7 @@ export function nightPostPanel(page:HTMLElement,g:WickGarden,p:WickPlace,go:(roo
  if(b.letters||b.albums)note('Delivered · '+b.letters+' letters · '+b.albums+' family albums');
  const routes=new Set<string>();
  let pending=false;
- for(const o of postOptions(g,p)){
+ for(const o of postOptions(g,p,level)){
   if(o.action==='buy-garland'&&b.garland){note('Lantern garland hung at your Willow meadow garden.');continue;}
   if(o.action==='warm-soil'&&g.warmSoil){note('Soil warmed for the next planting.');continue;}
   if(!o.near||!o.enabled)note(o.label);

@@ -91,3 +91,45 @@ test('late arrivals earn visible pins from deliveries without exposing cargo or 
   assert(!('workers' in view));
  }
 });
+
+test('post-opening work restores the bindery, nursery and beacon from the saved crew ledger',()=>{
+ const id=players[0];
+ let state:MillState={...newMill(),deliveries:18,workers:{[id]:{count:18,nextAt:0,leg:0,route:1}}};
+ const cargos=new Set<string>();
+ for(let load=1;load<=73;load++){
+  const time=load*MILL_SHIFT;
+  cargos.add(millOrder(state,id,time).cargo);
+  state=complete(state,id,time);
+  const signal=millSignal(state,time);
+  assert.equal(signal.total,18);
+  assert.equal(signal.loads,load);
+  assert.equal(signal.level,load>=72?3:load>=36?2:load>=12?1:0);
+  assert.equal(millOrder(state,players[1],time).level,signal.level);
+  assert.equal(millOrder(state,id,time+MILL_SHIFT-1).available,false);
+ }
+ assert.deepEqual(cargos,new Set(['Rag paper','Lily baskets','Beacon oil']));
+});
+test('opening preserves a construction load that is already on its way',()=>{
+ const id=players[1];
+ const state=step(newMill(),id,0);
+ const old=millOrder(state,id,0);
+ const open={...state,deliveries:18};
+ assert.equal(millOrder(open,id,1).cargo,old.cargo);
+ assert.equal(millOrder(open,id,1).destination,old.destination);
+ const finished=step(step(open,id,1),id,2);
+ assert.equal(millOrder(finished,id,MILL_SHIFT+2).cargo,'Beacon oil');
+});
+test('mill improvements never move an existing harvest or allow double album payments',()=>{
+ const willow={room:'square',position:millStop('commons-west').point};
+ const market={room:'square',position:millStop('commons-market').point};
+ const g={...emptyWickGarden(),tideSeed:true,lantern:true,memories:3,post:{cards:6,letters:0,albums:0,seals:0,garland:false}};
+ const planted=tendWick(g,0,willow,'plant-lily',0,true,0)!;
+ assert.equal(tendWick(planted,60*60000,willow,'cut',1,true,3),null);
+ for(const [level,album,lily,bloom] of [[0,8,70,35],[1,9,70,35],[2,9,60,35],[3,10,60,30]]){
+  const paid=tendWick(g,0,market,'send-album',0,true,level)!;
+  assert.equal(paid.post?.seals,album);
+  assert.equal(tendWick(paid,0,market,'send-album',0,true,level),null);
+  assert.equal(tendWick(g,0,willow,'sow',0,true,level)?.readyAt,bloom*60000);
+  assert.equal(tendWick({...g,warmSoil:true},0,willow,'plant-lily',0,true,level)?.readyAt,(lily-10)*60000);
+ }
+});

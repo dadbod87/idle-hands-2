@@ -77,7 +77,8 @@ export async function createCompany(pool:Pool,invite:string){
    const member=members.get(id);
    if(!member?.marks.includes('commons-west'))return null;
    const before=await this.garden(id);
-   const after=tendWick(before,now,location,data.action,data.revision,millPhase(mill,now).open);
+   const phase=millPhase(mill,now);
+   const after=tendWick(before,now,location,data.action,data.revision,phase.open,phase.level);
    if(!after)return null;
    const saved=before.revision===0?
     await pool.query('insert into ih2_company.gardens(id,state) values ($1,$2) on conflict do nothing',[id,after]):

@@ -28,16 +28,21 @@ export function closeToWick(g:WickGarden,now:number,p:WickPlace){
  const target=wickTarget(g,now);
  return p.room===target.room&&Math.hypot(target.point.x-p.position.x,target.point.y-p.position.y)<=2;
 }
-export function tendWick(g:WickGarden,now:number,p:WickPlace,action:WickAction,revision:number,millOpen=false):WickGarden|null{
- const growth=(millOpen?35*60_000:WICK_GROWTH)-(g.warmSoil?5*60_000:0);
+export function plantingMinutes(open:boolean,level:number,warm:boolean,lily=false){
+ const improved=open&&level>=(lily?2:3);
+ const base=improved?30:open?35:45;
+ return (base-(warm?5:0))*(lily?2:1);
+}
+export function tendWick(g:WickGarden,now:number,p:WickPlace,action:WickAction,revision:number,millOpen=false,level=0):WickGarden|null{
+ const growth=plantingMinutes(millOpen,level,!!g.warmSoil,action==='plant-lily')*60_000;
  if(revision!==g.revision)return null;
- if(POST_ACTIONS.some(a=>a===action))return nightPost(g,p,action as PostAction);
+ if(POST_ACTIONS.some(a=>a===action))return nightPost(g,p,action as PostAction,millOpen?level:0);
  if(action==='dive'||action==='song')return launchDive(g,p,action==='song');
  if(/^glass[0-3]$/.test(action))return shadeLantern(g,Number(action.at(-1)));
  if(Object.hasOwn(DIRECTIONS,action))return advanceCrossing(g,p,action as Direction);
  if(action==='plant-lily'){
   if(!g.tideSeed||wickTarget(g,now).action!=='sow'||!closeToWick(g,now,p))return null;
-  return {...g,revision:revision+1,warmSoil:false,plantedAt:now,readyAt:now+growth*2,tideGrowing:true};
+  return {...g,revision:revision+1,warmSoil:false,plantedAt:now,readyAt:now+growth,tideGrowing:true};
  }
  if(action!==wickTarget(g,now).action||!closeToWick(g,now,p))return null;
  const updated={...g,revision:revision+1};

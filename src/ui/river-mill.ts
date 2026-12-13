@@ -1,4 +1,6 @@
-import {millRank,MILL_PINS,millStop,MILL_STAGES,nearMillTask,type MillOrder,type MillPlace} from '../game/river-mill.ts';
+import {plantingMinutes} from '../game/wick-garden.ts';
+import {albumSeals} from '../game/night-post.ts';
+import {millRank,MILL_EXTENSIONS,MILL_PINS,millStop,MILL_STAGES,nearMillTask,type MillOrder,type MillPlace} from '../game/river-mill.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 
 type Board=MillOrder&{crew:{name:string;count:number}[]};
@@ -23,7 +25,21 @@ export function showMill(page:HTMLElement,order:Board,here:MillPlace,focus:boole
    const meter=document.createElement('progress');meter.max=6;meter.value=n;
    meter.setAttribute('aria-label',MILL_STAGES[i]);meter.style.cssText='display:block;width:100%;accent-color:#397865';line.append(meter);
   }
- }else note('The wheel is turning. New grave blooms take 35 minutes and tide lilies take 70. Supply runs now keep the mill stocked and add to your record.');
+ }else{
+  note('The wheel is turning. The crew has brought in '+(order.loads??0)+' supply loads since opening.');
+  const level=order.level??0;
+  note('Town benefits · Grave bloom '+plantingMinutes(true,level,false)+' min · Tide lily '+plantingMinutes(true,level,false,true)+' min · Album '+albumSeals(level)+' seals');
+  note('“Leave a light on the roof. My sister still looks for this bend from the ferry.” — Mara');
+  for(const extension of MILL_EXTENSIONS){
+   const n=Math.min(order.loads??0,extension.at);
+   const line=note(extension.name+' · '+(n===extension.at?'Built':n+' / '+extension.at)+' · '+extension.reward);
+   if(n<extension.at){
+    const meter=document.createElement('progress');meter.max=extension.at;meter.value=n;
+    meter.setAttribute('aria-label',extension.name);meter.style.cssText='display:block;width:100%;accent-color:#397865';line.append(meter);
+   }
+  }
+  note('All residents benefit. Plants already growing keep their original harvest time.');
+ }
  const rank=millRank(order.count),pin=MILL_PINS[rank],next=MILL_PINS[rank+1];
  note('Your deliveries · '+order.count+' · '+pin.title);
  if(rank)note(pin.name+' pinned to your pack. Other travelers can see it when your cape is off.');

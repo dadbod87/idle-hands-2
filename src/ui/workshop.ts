@@ -56,6 +56,7 @@ export class WorkshopUI {
  private serialized='';
  private active:(()=>void)|null=null;
  private recipePin=new RecipePin();
+ private receiptPin?:RecipeId;
  private selected:string='planter';
  private preview:SlotId|null=null;
  private status:HTMLElement|null=null;
@@ -234,7 +235,29 @@ export class WorkshopUI {
   const needed=RESOURCE_IDS.filter(resource=>this.state.inventory[resource]<RECIPES.planter.cost[resource]);
   return needed.length?needed.find(resource=>resource!==view.resource&&this.state.nodes[resource].stock>0):'bench';
  }
+ private openRecipeDepot(resource:typeof RESOURCE_IDS[number],recipe:RecipeId){
+  const route=this.host.materialRoute,owner=this.host.owner?.()??'local';
+  if(!route)return;
+  route.depot(resource,()=>{
+   if((this.host.owner?.()??'local')!==owner)return;
+   this.showResource(resource,{label:'Walk back to the work bench',walk:route.bench,recipe});
+  });
+ }
  private offerStarterRoute(view:CollectionReceiptView){
+  const id=this.receiptPin,route=this.host.materialRoute,owner=this.host.owner?.()??'local';
+  if(id&&route&&this.recipePin.read(owner)===id){
+   const next=nextIngredient(this.state,id,!!route.furnishing);
+   if(next.action.kind!=='depot'||next.action.id===view.resource){view.clearNext();return;}
+   const target=next.action.id;
+   view.offerNext('Next · '+names[target]+' depot',()=>{
+    const ready=this.remote?this.remote.hasSnapshot?.()&&!this.remote.canRetry()&&!this.remoteBusy&&!this.remote.busy?.():this.ownsSave&&this.saved;
+    if(!ready||owner!==(this.host.owner?.()??'local')||this.recipePin.read(owner)!==id)return;
+    const current=nextIngredient(this.state,id,!!route.furnishing).action;
+    if(current.kind!=='depot'||current.id!==target){this.offerStarterRoute(view);return;}
+    this.openRecipeDepot(target,id);
+   },!this.remote);
+   return;
+  }
   const walk=this.host.walkToStarter,next=this.starterDestination(view);
   if(!walk||!next){view.clearNext();return;}
   view.offerNext(next==='bench'?'Walk to the work bench':'Walk to '+names[next]+' depot',()=>{
@@ -244,10 +267,11 @@ export class WorkshopUI {
    walk(next);
   },!this.remote);
  }
- showResource(resource:typeof RESOURCE_IDS[number],returnRoute?:{label:string;walk:VoidFunction}){const render=()=>{
+ showResource(resource:typeof RESOURCE_IDS[number],returnRoute?:{label:string;walk:VoidFunction;recipe?:RecipeId}){const render=()=>{
   this.collectionView?.destroy();const b=this.host.body;b.replaceChildren();b.classList.add('collection-panel');b.closest('dialog')?.classList.add('collection-dialog');b.append(this.p('Rescued from the company’s extremely ambitious disposal policy.'),this.resources());
   const stock=this.p('');stock.dataset.node=resource;b.append(stock);const owner=this.host.owner?.()??'local',rig=residentArt(this.host.rig?.()??'devon');
-  const reserveRoute=!returnRoute&&!!this.host.walkToStarter&&!this.state.stats.plantersCrafted&&!this.state.job;
+  this.receiptPin=returnRoute?.recipe===this.recipePin.read(owner)?returnRoute?.recipe:undefined;
+  const reserveRoute=!!this.receiptPin||!returnRoute&&!!this.host.walkToStarter&&!this.state.stats.plantersCrafted&&!this.state.job;
   const view=new CollectionReceiptView(resource,rig,()=>this.collectionCurrent(view,owner,rig),()=>this.gather(resource,view),()=>void this.remoteDispatch(null,()=>this.collectionCurrent(view,owner,rig)),reserveRoute||!!this.remote);
   this.collectionView=view;b.append(view.root);this.status=view.status;
   if(returnRoute){const back=this.button(returnRoute.label,returnRoute.walk,'destination');back.dataset.depotReturn='';b.append(back);}
@@ -292,7 +316,7 @@ export class WorkshopUI {
    if(route){
     const depot=this.button('',()=>{
      const resource=recipeView(this.state,id).depot;
-     if(resource)route.depot(resource,()=>this.showResource(resource,{label:'Walk back to the work bench',walk:route.bench}));
+     if(resource)this.openRecipeDepot(resource,id);
      else{const target=recipeView(this.state,id).furnishingRoute;if(target)route.furnishing?.(target,id);}
     },'destination recipe-depot');
     depot.dataset.recipeDepot=id;depot.hidden=true;depot.setAttribute('aria-describedby',reason.id);section.append(depot);
@@ -494,7 +518,7 @@ export class WorkshopUI {
     const {action}=nextIngredient(this.state,pin,!!route.furnishing);
     if(action.kind==='bench')route.bench();
     else if(action.kind==='errand')route.furnishing?.(action.id,pin);
-    else route.depot(action.id,()=>this.showResource(action.id,{label:'Walk back to the work bench',walk:route.bench}));
+    else this.openRecipeDepot(action.id,pin);
    },'destination');
    const unpin=this.button('Unpin recipe',()=>{
     if(!active())return;

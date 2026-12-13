@@ -118,6 +118,7 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   expect(arrived.job).toBeNull();
   await control('Collect available scrap').tap();
   await expect.poll(async()=>(await state(page)).inventory.scrap).toBeGreaterThanOrEqual(2);
+  await expect(control('Next · Timber depot')).toBeVisible();
   await control('Walk back to the work bench').tap();
   await expect(page.getByRole('dialog',{name:'Your work bench'})).toBeVisible();
   await expect(card.getByRole('button',{name:'Find timber depot',exact:true})).toBeVisible();
@@ -138,6 +139,18 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   await pin.getByRole('button',{name:'Walk to the timber depot'}).tap();
   await expect(page.getByRole('dialog',{name:'Timber depot'})).toBeVisible();
   expect((await state(page)).inventory).toEqual(inventory);
+  expect((await state(page)).job).toBeNull();
+  await control('Collect available timber').tap();
+  await expect(control('Next · Supplies depot')).toBeVisible();
+  const timber=(await state(page)).inventory;
+  await control('Next · Supplies depot').tap();
+  await expect(page.getByRole('dialog',{name:'Supplies depot'})).toBeVisible({timeout:15000});
+  expect((await state(page)).inventory).toEqual(timber);
+  await control('Collect available supplies').tap();
+  await expect.poll(async()=>(await state(page)).inventory.supplies).toBeGreaterThan(0);
+  await expect(page.getByRole('button',{name:/Next ·/})).toHaveCount(0);
+  await control('Walk back to the work bench').tap();
+  await expect(page.getByRole('dialog',{name:'Your work bench'})).toBeVisible({timeout:15000});
   expect((await state(page)).job).toBeNull();
  }finally{await context.close();}
 });

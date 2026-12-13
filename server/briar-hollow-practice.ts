@@ -97,7 +97,10 @@ export class BriarHollowPractice {
     return {ok:false,message,view:this.details(attempt)};
    }
    const next=newAttempt(now,feet.position,mossward?'mossward':undefined);
-   const message=mossward?'Mossward ready. Back out of the wide sweep, then counter.':anotherRound;
+   const advanced=!mossward&&attempt.state.foe.phase==='cleared'&&!attempt.state.foe.variant;
+   if(advanced)next.state.rematch='sweep';
+   const message=advanced?'Another round is ready. Dodge the paw sweep, then the rush. One counter per dodge.':
+    mossward?'Mossward ready. Back out of the wide sweep, then counter.':anotherRound;
    next.state.message=message;
    next.restartedFrom={id:intent.id,encounter:attempt.id,action:intent.action,message};
    this.attempts.set(resident,next);

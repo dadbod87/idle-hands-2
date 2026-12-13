@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {revealPlace} from '../tests/helpers/places.ts';
 import {mkdir} from 'node:fs/promises';
 const root='http://127.0.0.1:4396',errors=[];
 const browser=await chromium.launch({channel:'chrome'});
@@ -21,6 +22,28 @@ try{
    await shot('start');
    assert.equal(await page.locator('dialog[open]').count(),0);
    assert(await hud.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+   if(path==='bear'&&width===1280){
+    const approach=async()=>{
+     await page.keyboard.down('w');
+     try{await page.locator('#briar-controls[data-phase=windup]').waitFor({timeout:7000});}
+     finally{await page.keyboard.up('w');}
+    };
+    await approach();
+    await page.locator('#briar-controls [data-counter]:enabled').waitFor({timeout:4000});
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(630);
+    await page.keyboard.press('Space');
+    await page.locator('.briar-phase').filter({hasText:'Cleared'}).waitFor({timeout:3500});
+    await page.locator('#places').click();
+    await (await revealPlace(page,'[data-destination=briar-practice-post]')).click();
+    await page.getByRole('button',{name:'Start another bout'}).click();
+    await page.locator('#feedback').filter({hasText:'Another round is ready'}).waitFor({timeout:4000});
+    await approach();
+    await page.locator('.briar-phase').filter({hasText:'Sweep'}).waitFor({timeout:1300});
+    await shot('rematch');
+    await page.locator('.briar-phase').filter({hasText:'Rush'}).waitFor({timeout:4500});
+    await shot('followup');
+   }
    if(path==='hopper'&&width===1280){
     await page.keyboard.down('d');
     try{await page.waitForTimeout(390);}finally{await page.keyboard.up('d');}

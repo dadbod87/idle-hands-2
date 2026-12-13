@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "9a368dbd302921aa4bedbff244a0a9195281ebb7a554bb7be1ec93052b25a5e8",
-    "src/main.ts": "3a2e3a27a9809dcec6c52fac57c9385d5828d8bab8d7c59e609bfb69312823d6",
+    "src/main.ts": "535f12c7e4856f14778714a56f3d45eb4e8fe146041beee86a744cfc299fc79c",
     "src/phaser/WorldScene.ts": "3e75874f3b0ce5ddf9f59e27fccb1521cf690834a0b6a8aa5aab752d2e15d526",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "IH2-248 reviewed the local feet passed to the meadow HUD, the keyboard focus exception for both combat strips, the hidden shelf label during combat, and the remaining Pumpworks charge path after motion and contact. Historical art, café registration and allotment inputs are unchanged."
+  "currentTask": "IH2-248 reviewed Briar post focus after an accepted restart, the local feet passed to the meadow HUD, the keyboard focus exception for both combat strips, the hidden shelf label during combat, and the remaining Pumpworks charge path after motion and contact. Historical art, café registration and allotment inputs are unchanged."
 }

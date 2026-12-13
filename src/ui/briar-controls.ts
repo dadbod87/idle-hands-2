@@ -73,7 +73,7 @@ export class BriarControls {
   const counter=!!view&&phase==='opening'&&view.health>0&&briarStrikeInReach(view.player,view.foe.position);
   const mossward=view?.foe.variant==='mossward';
   const label=this.pending?'Hit ready':!view?'Connecting':!view.health?'Rest at the practice post':
-   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?'Clear · wait':mossward?'Sweep · back out':'Rush · sidestep'):phase==='opening'?(counter?'Open · hit':'Step closer'):
+   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?'Clear · wait':view.foe.warning?.kind==='sweep'?'Sweep · back out':'Rush · sidestep'):phase==='opening'?(counter?'Open · hit':'Step closer'):
    phase==='returning'?'Heading home':phase==='chase'?'In pursuit':phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
   const swing=canAct&&(!mossward||phase==='opening'||!!next&&phase==='warning'&&!!queueCounter(next,this.hooks.now()))&&phase!=='cleared'&&phase!=='patrol'&&phase!=='returning'&&phase!==undefined;

@@ -18,6 +18,8 @@ type HollowFoe={position:Point;health:number;phase:Phase;until:number;target:num
  variant?:BriarVariant;
  warning:Extract<LowerWarning,{kind:'lunge'|'sweep'}>|null};
 export type BriarState={
+ // Server-only pattern. The public warning geometry remains the source of truth.
+ rematch?:'sweep'|'lunge';
  player:Point;facing:Point;health:number;snack:boolean;foe:HollowFoe;
  at:number;attackAt:number;effectUntil:number;wins:number;
  message:string;
@@ -85,17 +87,24 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   const locked=foe.warning?.target??foe.position;
   const position=sweep?foe.position:hit?rushLanding(foe.position,locked,player,point=>
    inHollow(point)&&clearSegment('trail',foe.position,point,HOLLOW_WORLD)&&clearSegment('trail',player,point,HOLLOW_WORLD)):locked;
+  if(state.rematch){
+   const rematch=sweep?'lunge':'sweep';
+   if(hit)return {...view,rematch,health,foe:{...foe,position,phase:'chase',until:0,warning:null},
+    message:health?'Caught! Dodge the next attack to open the guard.':'Try again at the practice post.'};
+   return {...view,rematch,foe:{...foe,position,phase:'opening',until:at+(sweep?1850:openingMs),warning:null},
+    message:'Dodged! Land one counter before the Bailiff turns.'};
+  }
   return {...view,health,foe:{...foe,position,phase:'opening',until:at+(sweep?1850:openingMs),warning:null},
    message:!health?'Try again at the practice post.':hit?(sweep?'Caught in the sweep. You can still counter.':'Caught in the rush. You can still counter.'):
     'Clear! Swing during the opening.'};
  }
  if(foe.phase==='opening'&&at<foe.until)return view;
  const gap=distance(foe.position,player);
- const mossward=foe.variant==='mossward';
- if(inHollow(player)&&clear&&gap<=(mossward?2.9:trigger)){
-  return {...view,foe:{...foe,phase:'warning',until:at+(mossward?1620:warningMs),
-   warning:{kind:mossward?'sweep':'lunge',from:foe.position,target:player}},
-   message:mossward?'Wide sweep. Back out or circle behind.':'Rush incoming. Step sideways.'};
+ const mossward=foe.variant==='mossward',wide=mossward||state.rematch==='sweep';
+ if(inHollow(player)&&clear&&gap<=(wide?2.9:trigger)){
+  return {...view,foe:{...foe,phase:'warning',until:at+(wide?1620:warningMs),
+   warning:{kind:wide?'sweep':'lunge',from:foe.position,target:player}},
+   message:wide?'Wide sweep. Back out or circle behind.':'Rush incoming. Step sideways.'};
  }
  if(intent==='follow'){
   return {...view,foe:{...foe,phase:'chase',warning:null,position:moving(foe.position,player,elapsed*2.2)},
@@ -121,7 +130,10 @@ export function strikeHollow(state:BriarState):BriarState{
  if(!contact)return {...swing,message:'Too far. Move closer to reach.'};
  const opening=foe.phase==='opening';
  if(foe.variant==='mossward'&&!opening)return {...swing,message:'The shell is closed. Wait out the sweep.'};
+ if(state.rematch&&!opening)return {...swing,message:'Guarded. Dodge the sweep or rush to counter.'};
  const health=Math.max(0,foe.health-(opening?readyWeapon.counter:readyWeapon.damage));
+ if(health&&state.rematch)return {...swing,foe:{...foe,health,phase:'chase',until:0,warning:null},
+  message:state.rematch==='lunge'?'Counter landed. Watch for the rush.':'Counter landed. Watch for the paw sweep.'};
  if(health)return {...swing,foe:{...foe,health},message:opening?'Counter landed.':'Hit landed.'};
  return {...swing,foe:{...foe,health,phase:'cleared',warning:null},wins:state.wins+1,
   message:foe.variant==='mossward'?'Mossward drill passed. Recorded in your Journal.':'Bailiff bested. Pull a print below the posts.'};

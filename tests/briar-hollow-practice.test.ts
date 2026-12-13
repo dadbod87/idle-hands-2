@@ -95,6 +95,10 @@ test('invalid practice actions and a failed victory save keep the current attemp
  assert.equal((await submit('a',post,end+1010,{...fresh,id:randomUUID()})).ok,false);
  assert.equal((await submit('a',post,end+1020,{...fresh,id:randomUUID(),encounter:again.view?.encounter})).ok,false);
  assert.equal(winWrites,2,'Restarting does not commit another victory.');
+ const nextTell=practice.snapshot('a',feet({x:12.5,y:10}),end+1200)!;
+ assert.equal(nextTell.field.foe.warning?.kind,'sweep');
+ assert.equal(nextTell.field.foe.variant,undefined);
+ assert.ok(briarPracticeViewSchema.safeParse(nextTell).success);
  practice.leave('a');
  const next=practice.snapshot('a',feet(HOLLOW_START),end+2000)!;
  assert.notEqual(rush.encounter,next.encounter);

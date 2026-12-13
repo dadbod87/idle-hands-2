@@ -80,3 +80,31 @@ test('sidestepping clears the warning but walking back into it before contact st
  assert.equal(advance(back,start.foe.until-back.at).health,4);
  assert.equal(advance(side,start.foe.until-side.at).health,6);
 });
+
+test('the earned rematch alternates a raised paw and rush and needs two deliberate dodges',()=>{
+ const from={x:12.5,y:8.1};
+ const initial:BriarState={...startHollow(),player:{x:12.5,y:10},rematch:'sweep'};
+ const sweep=stepHollow(initial,0,idle);
+ assert.equal(sweep.foe.warning?.kind,'sweep');
+ assert.equal(strikeHollow(sweep).foe.health,7);
+ const caught=advance(sweep,1620);
+ assert.equal(caught.health,4);
+ assert.equal(caught.foe.phase,'chase');
+ assert.equal(strikeHollow(caught).foe.health,7);
+ // Move around the shoulder while the paw is raised.
+ const side=advance(advance(sweep,300,{x:1,y:0}),450,north);
+ const open=advance(side,1620-side.at);
+ assert.deepEqual(open.foe.position,from);
+ assert.equal(open.health,6);
+ assert.equal(open.foe.phase,'opening');
+ const first=strikeHollow(open);
+ assert.equal(first.foe.health,3);
+ const rush=advance(first,20);
+ assert.equal(rush.foe.warning?.kind,'lunge');
+ assert.equal(strikeHollow(advance(rush,480)).foe.health,3);
+ const dodged=advance(rush,300,{x:0,y:1});
+ const finish=strikeHollow(advance(dodged,rush.foe.until-dodged.at));
+ assert.equal(finish.health,6);
+ assert.equal(finish.foe.phase,'cleared');
+ assert.equal(finish.wins,1);
+});

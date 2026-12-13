@@ -1048,6 +1048,9 @@ async function useBriarPracticePost(mossward=false){
   await flushMovement(true);
   if(session.room!==BRIAR_HOLLOW||needResync||transitionBusy||town.snapshot?.playerId!==owner)return;
   const result=await town.briarPractice({id:crypto.randomUUID(),encounter:view.encounter,action:mossward?'practice-mossward':'restart'});
+  // The post keeps a real button for keyboard access. Release that button
+  // after acceptance so WASD and Space immediately return to the clearing.
+  if(result.ok&&session.room===BRIAR_HOLLOW&&town.snapshot?.playerId===owner&&document.activeElement===interactButton)interactButton.blur();
   if(session.room===BRIAR_HOLLOW&&town.snapshot?.playerId===owner)feedback.textContent=result.message;
  }catch(error){
   if(session.room===BRIAR_HOLLOW&&town.snapshot?.playerId===owner)feedback.textContent=(error as Error).message;

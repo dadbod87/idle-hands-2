@@ -4,9 +4,9 @@ import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 type Foe=BriarPracticeView['field']['foe'];
 // Keep the paws on the simulation anchor. Only the shoulders, ruff and head
 // dip into the windup. A brass town seal fastens the Bailiff's green collar.
-export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],stride:number,look:number){
+export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],stride:number,look:number,sweep=false){
  const dark=0x352526,umber=0x593531,fur=0x995239,honey=0xd88643,cream=0xffd488;
- const low=phase==='warning',tired=phase==='opening',lift=low?7:tired?5:Math.abs(stride);
+ const low=phase==='warning'&&!sweep,tired=phase==='opening',lift=low?7:tired?5:Math.abs(stride);
  const oval=(color:number,x:number,y:number,w:number,h:number)=>g.fillStyle(color,1).fillEllipse(x,y,w,h);
  const shape=(color:number,...pts:number[])=>{
   g.fillStyle(color,1).beginPath().moveTo(pts[0],pts[1]);
@@ -21,11 +21,16 @@ export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],st
  oval(dark,0,-19+lift,52,44-lift);oval(umber,0,-19+lift,48,40-lift);
  oval(fur,0,-24+lift,45,28);
  for(const s of [-1,1]){
-  const px=s*(low?21:tired?19:16),py=4+stride*s;
+  const raised=sweep&&s===(look||1);
+  const px=s*(raised?29:low?21:tired?19:16),py=raised?-25:4+stride*s;
   line(dark,17,s*17,y+10,px,py-3);
   line(fur,12,s*17,y+10,px,py-3);
   oval(dark,px,py,17,11);oval(umber,px,py-1,13,8);
-  for(const d of [-4,0,4])line(cream,1.6,px+d,py+1,px+d+s,py+4);
+  if(raised){
+   oval(0xd38962,px,py,8,6);
+   for(const d of [-5,0,5])line(cream,2.5,px+d,py-3,px+d+2*s,py-10);
+   for(const d of [0,5])line(0xffdf94,2,px+9*s,py-9+d,px+13*s,py+d);
+  }else for(const d of [-4,0,4])line(cream,1.6,px+d,py+1,px+d+s,py+4);
   oval(dark,x+s*14,y-10,15,15);oval(honey,x+s*14,y-10,11,11);oval(umber,x+s*14,y-10,7,7);
  }
  shape(dark,-19,y+7,19,y+7,13,y+18,0,y+25,-13,y+18);

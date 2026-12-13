@@ -223,7 +223,7 @@ export class BriarHollowArt {
    }
    if(warning)ink.lineStyle(2,0xffe0a8).lineBetween(-14,-5,14,-5);
   }else{
-   paintBailiff(ink,foe.phase,this.stride,this.look);
+   paintBailiff(ink,foe.phase,this.stride,this.look,foe.warning?.kind==='sweep');
   }
   if(counter){
    // The paired corners show reachable counter space without hiding the feet.

@@ -1,3 +1,5 @@
+import {BriarStatement} from '../../src/game/briar-statement.ts';
+import {witnessSection} from '../../src/ui/briar-statement.ts';
 import Phaser from 'phaser';
 import {SoloBout,type Mode} from './session.ts';
 import {BriarHollowArt} from '../../src/phaser/BriarHollowArt.ts';
@@ -15,6 +17,17 @@ const keys=new Set<string>();
 const bout=new SoloBout();
 bout.start('bear');
 const hero=new Image();
+const book=new BriarStatement();
+book.select('solo');
+function letters(){
+ const choice=book.read('solo');
+ if(!choice)return;
+ const replies=get('replies');
+ for(const [name,message] of [['Marlow',choice.clerk],['Jun',choice.caretaker]]){
+  const p=document.createElement('p');
+  p.textContent=name+' · '+message;replies.append(p);
+ }
+}
 let ready=false,view=bout.view(),sound:AudioContext|undefined,audible=false;
 const canAct=()=>ready&&!panel.open&&!document.hidden;
 function cue(id:FieldCue){
@@ -48,6 +61,10 @@ function pause(){
  get('resume').hidden=bout.done;
  get('result').textContent=bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
  const report=bout.report;
+ if(report&&get('incident').hidden){
+  get('incident').hidden=false;
+  witnessSection(get('testimony'),'courier',book,'solo',letters);
+ }
  get('score').textContent=report?[report.summary,report.streak,report.goal].join('\n'):'';
  panel.showModal();hud.paint();
 }

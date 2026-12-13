@@ -1,3 +1,5 @@
+import {BriarStatement} from './game/briar-statement.ts';
+import {witnessSection} from './ui/briar-statement.ts';
 import {BriarScorecard} from './game/briar-scorecard.ts';
 import {lowerWarningSound} from './audio/lower-warning.ts';
 import {wardrobe} from './ui/traveler-style.ts';
@@ -291,6 +293,7 @@ const feedback = document.querySelector<HTMLElement>('#feedback')!;
 const townConnection=document.querySelector<HTMLElement>('#town-connection');
 const fieldNotes=new RecentFieldNotes();
 const briarScores=new BriarScorecard();
+const witnessBook=new BriarStatement();
 let fieldNoteOwner:string|null=townMode?null:'local';
 fieldNotes.record(fieldNoteOwner,feedback.textContent,Date.now());
 const stopWalkButton = document.querySelector<HTMLButtonElement>('#stop-assisted-walk')!;
@@ -834,7 +837,7 @@ const town=townMode?new TownClient({
  }
  const headwear=snapshot.headwear,worn=headwear?.worn;
  scene.headwear=headwear&&isHeadwear(worn)&&ownsHeadwear(headwear,worn)?worn:null;
- fieldNoteOwner=snapshot.playerId;fieldNotes.read(fieldNoteOwner);briarScores.select(snapshot.playerId);
+ fieldNoteOwner=snapshot.playerId;fieldNotes.read(fieldNoteOwner);briarScores.select(snapshot.playerId);witnessBook.select(snapshot.playerId);
   if(scene.setGlasshousePhase(snapshot.glasshouse?.project.phase??'overgrown'))refreshMenuFrame(2);
   if(!needResync&&!panel.open&&freshGlasshouseOpening(previous,snapshot)&&scene.playGlasshouseOpening())
    feedback.textContent='The Glasshouse is open. The vines have filed a complaint.';
@@ -2724,6 +2727,8 @@ function activate(stop: Stop) {
         body.querySelector('p')?.after(card);
       }
     }
+    const witness=town?.snapshot?.playerId;
+    if(witness&&briarScores.report(witness))witnessSection(body,stop.id,witnessBook,witness);
     return;
   }
   const study=stop.id.startsWith('survey-')?surveyId(stop.id.slice(7)):undefined;if(study){workshop.showSketchbook(study);return;}

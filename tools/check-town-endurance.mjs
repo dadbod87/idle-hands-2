@@ -7,6 +7,8 @@ import {createCompany} from '../server/company.ts';
 import {createTownServer} from '../server/http.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {BEAT,MEADOW,stormPhase} from '../src/game/stormhart.ts';
+import {emptyWickGarden} from '../src/game/wick-garden.ts';
+import {millStop} from '../src/game/river-mill.ts';
 const url=new URL(process.env.IH2_DATABASE_URL);
 assert.equal(url.hostname,'127.0.0.1');
 assert.match(url.pathname,/^\/ih2_storm_test_[a-z]{12}$/);
@@ -26,7 +28,19 @@ const names=Array.from({length:10},(_,i)=>'Hazel'+i);
 const duration=Number(process.argv[2]??25);
 assert(Number.isInteger(duration)&&duration>=10&&duration<=7200);
 const clients=names.map(name=>({name,cookie:'',frames:0,bytes:0}));
-const counters={walks:0,chat:0,hits:0,reconnects:0,unexpectedEnds:0};
+const mixed=process.argv.includes('--mixed');
+const hunters=mixed?clients.slice(0,8):clients;
+const [printer,grower]=clients.slice(8);
+const willow=millStop('commons-west').point;
+const location=c=>mixed&&c===printer?{room:'workshop',position:{x:5,y:5.6}}:
+ mixed&&c===grower?{room:'square',position:willow}:{room:'square',position:MEADOW.point};
+async function databaseStats(){
+ const {rows:[row]}=await pool.query(`select numbackends, xact_commit, xact_rollback, blks_read, blks_hit,
+ tup_inserted, tup_updated, deadlocks, pg_database_size(datname) as bytes
+ from pg_stat_database where datname=current_database()`);
+ return row;
+}
+const counters={crafted:0,planted:0,harvested:0,walks:0,chat:0,hits:0,reconnects:0,unexpectedEnds:0};
 const latency=[];
 async function action(c,path,data){
  const start=performance.now();
@@ -69,7 +83,14 @@ try{
   assert.equal(r.status,200);c.id=r.body.snapshot.playerId;
  }
  await app.close();app=null;
- for(const c of clients)await pool.query('update ih2.players set position=$1 where id=$2',[{room:'square',position:MEADOW.point},c.id]);
+ for(const c of clients)await pool.query('update ih2.players set position=$1 where id=$2',[location(c),c.id]);
+ if(mixed){
+  await pool.query('update ih2_company.members set marks=$1 where id=$2',[['commons-west'],printer.id]);
+  const initial={...emptyWickGarden(),revision:20,flowers:2,memories:3,lantern:true,post:{
+    letters:2,albums:0,garland:false,cards:6,seals:2,order:{large:true,filled:0,embossed:false}}};
+  await pool.query('insert into ih2_company.gardens(id,state) values($1,$2)',[printer.id,initial]);
+ }
+ const crafting=['fill-order','press-card','press-card','fill-order'];
  await start();
  await Promise.all(clients.map(connect));
  const begin=Date.now();
@@ -85,23 +106,41 @@ try{
    const after=await action(peer,'atlas');
    assert.deepEqual(after.storm.record,prior.storm.record);
    assert.deepEqual(after.location,prior.location);
+   assert.deepEqual(after.garden,prior.garden);
    counters.reconnects++;nextReconnect+=120;
   }
-  const point={x:MEADOW.point.x+((step%20)<10?.35:-.35),y:MEADOW.point.y+(i-4.5)*.12};
-  await action(c,'movement',{room:'square',position:point});counters.walks++;
+  const {room,position}=location(c);
+  const point={x:position.x+((step%20)<10?.35:-.35),y:position.y+(i-4.5)*.12};
+  await action(c,'movement',{room,position:point});counters.walks++;
   if(elapsed>=nextChat){
    const id=randomUUID();
-   await action(c,'chat',{room:'square',serverInstance:c.instance,id,text:'Meadow roll call '+step});
-   const other=await action(clients[(i+1)%10],'chat');
+   await action(hunters[i%hunters.length],'chat',{room:'square',serverInstance:hunters[i%hunters.length].instance,id,text:'Meadow roll call '+step});
+   const other=await action(hunters[(i+1)%hunters.length],'chat');
    assert(other.messages.some(m=>m.id===id));
    counters.chat++;nextChat+=25;
   }
-  const {storm}=await action(c,'atlas');
+  const {storm}=await action(hunters[i%hunters.length],'atlas');
+  if(mixed&&crafting.length&&elapsed>=Math.min(5,duration/5)+counters.crafted*duration/4){
+   const {garden}=await action(printer,'atlas');
+   const result=await action(printer,'wick',{revision:garden.revision,action:crafting.shift()});
+   assert.equal(result.garden.revision,garden.revision+1);
+   counters.crafted++;
+   if(!crafting.length)assert.equal(result.garden.post.order.filled,8);
+  }
+  if(mixed&&(!step||c===grower)){
+   const {garden,now}=await action(grower,'atlas');
+   if(!garden.readyAt&&!garden.flowers){
+    await action(grower,'wick',{revision:garden.revision,action:'sow'});counters.planted++;
+   }else if(garden.readyAt&&now>=garden.readyAt){
+    const result=await action(grower,'wick',{revision:garden.revision,action:'cut'});
+    assert.equal(result.garden.flowers,1);counters.harvested++;
+   }
+  }
   const phase=stormPhase(storm,storm.clock);
   if(phase.ready){
    // Serialize the finishing beat, so a late action cannot start a second fight.
    let current=storm;
-   for(const member of clients){
+   for(const member of hunters){
     const p=stormPhase(current,current.clock);
     if(!p.ready)break;
     if(current.fight?.crew.some(actor=>actor.name===member.name&&actor.at>=current.fight.start+p.beat*BEAT))continue;
@@ -112,11 +151,20 @@ try{
   }
   for(const member of clients)if(member.failure)throw member.failure;
   assert.equal(counters.unexpectedEnds,0);
-  if(elapsed>=nextLog){console.log(Math.floor(elapsed),summary());nextLog+=300;}
+  if(elapsed>=nextLog){console.log(Math.floor(elapsed),summary(),await databaseStats());nextLog+=300;}
   await delay(Math.min(1800,Math.max(0,begin+duration*1000-Date.now())));
  }
  assert(clients.every(c=>c.frames>0));
  const wins=await Promise.all(clients.map(async c=>(await action(c,'atlas')).storm.record.wins));
+ if(mixed&&duration>=25){
+  assert(wins.slice(0,8).every(n=>n>0));
+  assert.deepEqual(wins.slice(8),[0,0]);
+  assert.equal(counters.crafted,4);
+  assert.equal(counters.planted,1);
+  assert.equal((await action(printer,'atlas')).garden.post.order.filled,8);
+  if(duration>=3000)assert.equal(counters.harvested,1);
+ }
+ console.log('Final database counters',await databaseStats());
  console.log('PASS',Date.now()-begin,'ms',summary(),'wins',wins);
 }finally{
  for(const c of clients)c.controller?.abort();

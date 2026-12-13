@@ -26,9 +26,25 @@
       "progress_note": "Accepted on main ffd41f50 via #110. See the task evidence and exact combined case ledger."
     },
     {
+      "id": "IH2-248",
+      "title": "Make moving, dodging and countering worth learning",
+      "status": "in_progress",
+      "owner_branch": "feat/stormhart-footwork",
+      "depends_on": ["IH2-243"],
+      "goal": "Make enemy intent readable from the creature and the ground. Reward movement through real combat outcomes while keeping deliberate guard play viable.",
+      "acceptance": [
+        "Play the Briar Hollow bear on keyboard and touch. Check charge limits, retreat, dodge, counter, recovery and a muted reduced-motion view.",
+        "Show two South Meadow players different private targets and confirm that stepping clear avoids the counter. Check old saves, lightning, late inputs, reward replay and restarts.",
+        "Check the Pumpworks chase for similar movement and timing opportunities, then observe an uncoached player using the cues."
+      ],
+      "exclusions": ["No automatic damage to passersby, paid services, hosted launch or changes to Idle Hands 1."],
+      "evidence": ["docs/idle-hands-2/handoffs/2026-12-12-footwork.md"],
+      "progress_note": "December 12 owner priority. Keep the previous traveler review queued for its remaining acceptance checks."
+    },
+    {
       "id": "IH2-244",
       "title": "Make the traveler and market respond to movement",
-      "status": "in_progress",
+      "status": "queued",
       "owner_branch": "feat/gear-readability-245",
       "depends_on": [
         "IH2-243"

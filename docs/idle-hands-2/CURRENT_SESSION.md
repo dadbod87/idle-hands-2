@@ -1,3 +1,7 @@
+## December 12 · Moving combat
+
+Resume [IH2-248](handoffs/2026-12-12-footwork.md) on local feat/stormhart-footwork. This includes the later Riverbank wardrobe through 92660601. Check local status and the latest commits before continuing.
+
 ## December 12 · Riverbank
 
 The [Riverbank handoff](handoffs/2026-12-12-riverbank.md) covers the latest Bellwatch browser kit at 6faeec9f9f, staged town repairs, verification and remaining limitations. The public feature branch is feat/quay-restoration. Main remains separate.

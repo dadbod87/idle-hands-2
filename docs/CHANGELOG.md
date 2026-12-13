@@ -1,3 +1,7 @@
+## December 12 · Combat practice
+
+In Briar Hollow, watch the Bailiff lower its shoulders and step clear of the painted lane. In South Meadow, leave your last casting spot to dodge a counter. Use 1 for Spark, 2 for Shelter and 3 for Echo while moving. The practice launcher opens either fight with a temporary character.
+
 # December 12 · Local playtest
 
 Check the return arrow beside your portrait when inspecting gear. It takes you back to the item, even after you equip it. You can see which choice reaches farther or recovers faster. In the Pumpworks, watch the hopper close its shell and open up after a rush. At the market, look for sealed envelopes at Supplies and green straps at Timber.

@@ -1,3 +1,6 @@
+import {portraitStyle} from '../art/traveler-style.ts';
+import {publicOutfit,garmentNames} from '../game/public-outfit.ts';
+import type {Dress} from '../game/traveler-style.ts';
 import {GLOVE_COLORS,GLOVES_NAME,validGloveDye} from '../game/copperwork-gloves.ts';
 import {PLATE_NAME} from '../game/sluicekeepers-plate.ts';
 import {TROUSERS_COLORS,TROUSERS_NAME,validTrousersDye} from '../game/work-trousers.ts';
@@ -17,7 +20,10 @@ import {appendOutfitGear,kerchiefPreview,rainCapeIcon,workshopCoatIcon} from './
 import type {MapResident} from './town-map.ts';
 import './nearby-outfits.css';
 
-export type OutfitScope={homePlotId?:string;districtId?:string};
+export type OutfitScope={homePlotId?:string;districtId?:string;field?:boolean;dressFor?:(id:string)=>Dress|undefined};
+function wornStyle(peer:MapResident,scope:OutfitScope){
+ return peer.id?publicOutfit(scope.dressFor?.(peer.id),!!scope.field,peer.wornBuckler===true,peer.wornWeapon):undefined;
+}
 export function nearbyOutfits(
  peers:readonly MapResident[]|null|undefined,room:string,feet:Point,scope:OutfitScope,
 ){
@@ -25,7 +31,7 @@ export function nearbyOutfits(
   &&(!room.startsWith('home')||!!scope.homePlotId&&peer.homePlotId===scope.homePlotId)
   &&(room!=='neighborhood'||!!scope.districtId&&peer.districtId===scope.districtId)
   &&Math.hypot(peer.position?.x-feet.x,peer.position?.y-feet.y)<=OUTFIT_INSPECTION_RADIUS
-  &&(isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||peer.wornMosswalkBoots===true||peer.wornWaterlinePin===true||validCapeColor(peer.rainCape)||validMarketShirtDye(peer.marketShirt)||validTrousersDye(peer.workTrousers)||validGloveDye(peer.copperworkGloves)||validWorkshopOuterwear(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
+  &&(wornStyle(peer,scope)||isHeadwear(peer.headwear)||validWornArmor(peer.wornArmor)||isFieldWeapon(peer.wornWeapon)||peer.wornBuckler===true||peer.wornMosswalkBoots===true||peer.wornWaterlinePin===true||validCapeColor(peer.rainCape)||validMarketShirtDye(peer.marketShirt)||validTrousersDye(peer.workTrousers)||validGloveDye(peer.copperworkGloves)||validWorkshopOuterwear(peer.workshopCoat)||validKerchief(peer.kerchief)&&peer.kerchief!=='none'));
 }
 
 export function nearbyOutfitList(room:string,position:Point,scope:OutfitScope,inspect:(id:string)=>void){
@@ -56,7 +62,7 @@ export function nearbyOutfitList(room:string,position:Point,scope:OutfitScope,in
  }};
 }
 
-export function residentOutfit(body:HTMLElement,back:()=>void){
+export function residentOutfit(body:HTMLElement,back:()=>void,scope:OutfitScope={}){
  const section=document.createElement('section');
  section.className='resident-outfit';
  const appearance=document.createElement('div');
@@ -68,7 +74,8 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
  section.append(appearance,itemList,status,go);body.append(section);
  return (peer:MapResident|undefined)=>{
   if(!section.isConnected)return;
-  const hat=isHeadwear(peer?.headwear)?peer.headwear:null;
+  const dress=peer&&wornStyle(peer,scope);
+  const hat=(!dress||dress.head==='plain')&&isHeadwear(peer?.headwear)?peer.headwear:null;
   const color=validKerchief(peer?.kerchief)?peer.kerchief:'none';
   const tie=peer?.kerchiefTie==='wrap'?'wrap':'knot';
   const vest=validWornArmor(peer?.wornArmor)?peer.wornArmor:null;
@@ -83,7 +90,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   const boots=peer?.wornMosswalkBoots===true;
   const pin=peer?.wornWaterlinePin===true;
   const goldEdge=color!=='none'&&peer?.kerchiefGoldEdge===true;
-  const state=peer?JSON.stringify([peer.id,peer.name,hat,vest,color,tie,goldEdge,coat,cape,buckler,boots,pin,marketShirt,workTrousers,copperworkGloves,weapon?.name]):'away';
+  const state=peer?JSON.stringify([peer.id,peer.name,dress,hat,vest,color,tie,goldEdge,coat,cape,buckler,boots,pin,marketShirt,workTrousers,copperworkGloves,weapon?.name]):'away';
   if(state===section.dataset.outfit)return;
   section.dataset.outfit=state;
   appearance.replaceChildren();itemList.replaceChildren();
@@ -92,6 +99,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
   const preview=kerchiefPreview({rig:peer.id!,headwear:hat,marketShirt,workTrousers,copperworkGloves});
   preview.paint(color,vest?.armor??null,tie,vest?.finish,goldEdge,coat,cape,boots);
   appendOutfitGear(preview.element,{weapon:weaponId,buckler,pin});
+  if(dress)portraitStyle(preview.element,peer.id!,dress,false);
   preview.element.setAttribute('aria-label',peer.name+'’s outfit');
   appearance.append(preview.element);
   if(coat){
@@ -107,6 +115,7 @@ export function residentOutfit(body:HTMLElement,back:()=>void){
    itemList.append(item);
   }
   for(const name of [
+   ...(dress?garmentNames(dress):[]),
    ...(hat?[headwearName[hat]]:[]),
    ...(boots?[MOSSWALK_BOOTS]:[]),
    ...(pin?[WATERLINE_PIN_NAME]:[]),

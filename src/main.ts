@@ -878,7 +878,7 @@ const town=townMode?new TownClient({
   supplyFavorPanel?.refresh();
   if(offered&&!supplyFavorPanel)feedback.textContent='A supply favor is waiting at the café. Check your Journal.';
  },
- onOutfits:looks=>{scene.outfits=looks;workshop?.refreshPaperDoll();},
+ onOutfits:looks=>{scene.outfits=looks;workshop?.refreshPaperDoll();if(panel.open)refreshPlaces?.(needResync?null:scene.residents);},
  onLights:looks=>{scene.peerLights=looks;},
  onPondCharms:ids=>{
   if(!companyMode)return;
@@ -2099,18 +2099,22 @@ function showPlaces(focusDestination?:string){
   const lowerProgress=town?.depthsView?.room===session.room?town.depthsView.progress:undefined;
   refreshPlaces=renderPlaces(body,{
     coastalTrip:!townMode&&session.room==='square'?coastalRoad(scene.residentId,scene.headwear):undefined,
-    room:session.room,position:session.position,lowerProgress,focusDestination,favoriteOwner:townMode?town?.snapshot?.playerId:'local',wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:{homePlotId,districtId}});
+    room:session.room,position:session.position,lowerProgress,focusDestination,favoriteOwner:townMode?town?.snapshot?.playerId:'local',wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:inspectionScope()});
 }
 document.querySelector('#places')!.addEventListener('click',()=>showPlaces());
+function inspectionScope(){
+ return {homePlotId,districtId,field:isFieldRoute(session.room)||session.room===BRIAR_HOLLOW,
+  dressFor:companyMode?(id:string)=>scene.dressFor(id):undefined};
+}
 function showPeerOutfit(id:string){
  const context=contextKey(session.room,homePlotId),owner=town?.snapshot?.playerId;
  if(!owner||needResync)return;
  const current=()=>contextKey(session.room,homePlotId)===context&&town?.snapshot?.playerId===owner&&!needResync
-  ?nearbyOutfits(scene.residents,session.room,session.position,{homePlotId,districtId}).find(peer=>peer.id===id):undefined;
+  ?nearbyOutfits(scene.residents,session.room,session.position,inspectionScope()).find(peer=>peer.id===id):undefined;
  const peer=current();
  if(!peer)return;
  openPanel(peer.name+'’s outfit');
- const display=residentOutfit(body,showPlaces);
+ const display=residentOutfit(body,showPlaces,inspectionScope());
  refreshPlaces=()=>display(current());
  refreshPlaces(scene.residents);
 }

@@ -1,3 +1,4 @@
+import {chargeLane} from './ChargeLane.ts';
 import {paintBailiff} from './Bailiff.ts';
 import {HitLabel} from './HitLabel.ts';
 import {bailiffRush,combatReadout,contactLabels} from '../art/combat-readout.ts';
@@ -289,12 +290,7 @@ export class BriarHollowArt {
         source.x+radius*.91*Math.cos(angle),source.y+radius*.91*Math.sin(angle));
       }
      }else{
-      const r=RUSH_RADIUS*TILE,angle=Math.atan2(target.y-source.y,target.x-source.x);
-      const start=angle-Math.PI/2,end=angle+Math.PI/2;
-      this.lane.fillStyle(0xb34025,.54).lineStyle(2,0xffe6a0,1).beginPath()
-       .moveTo(target.x+r*Math.cos(start),target.y+r*Math.sin(start))
-       .arc(target.x,target.y,r,start,end).arc(source.x,source.y,r,end,start+2*Math.PI)
-       .closePath().fillPath().strokePath();
+      chargeLane(this.lane,source.x,source.y,target.x,target.y,RUSH_RADIUS*TILE);
       for(const d of [.15,.33,.51,.69,.87]){
        this.lane.lineStyle(3,0xf8dc9f,1).lineBetween(source.x+(target.x-source.x)*d,source.y+(target.y-source.y)*d,
         source.x+(target.x-source.x)*(d+.07),source.y+(target.y-source.y)*(d+.07));

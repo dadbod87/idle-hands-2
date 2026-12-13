@@ -36,3 +36,28 @@ test('bracing before a warning still costs the normal cooldown and grants no ext
  assert.equal(guard.guard,HOPPER_MOVEMENT.braceSeconds);
  assert.equal(guard.braceCooldown,HOPPER_MOVEMENT.braceCooldown);
 });
+
+test('a sidestep or a cut behind clears only the remaining path and releases a clean counter',()=>{
+ const start={...freshHopper(),phase:'charge' as const,origin:{x:14,y:8},feet:{x:15.5,y:8},aim:{x:16,y:8},elapsed:.27,strikeCooldown:.4};
+ const behind={x:14.6,y:8},near={x:16,y:8};
+ assert.equal(hopperWindow(start,true,behind)?.kind,'clear');
+ assert.equal(hopperWindow(start,true,near)?.kind,'danger');
+ assert.equal(hopperWindow({...start,contact:true},true,behind),null);
+ for(const dt of [.016,.033,.065]){
+  const escaped=stepHopper(start,behind,dt);
+  assert.equal(escaped.impact,null);
+  assert.equal(escaped.motion.phase,'recover');
+  assert.equal(escaped.motion.strikeCooldown,0);
+  for(const guard of [0,1]){
+   const caught=stepHopper({...start,guard},near,dt);
+   assert.equal(caught.impact,guard?'braced':'hit');
+   assert.ok(caught.motion.strikeCooldown>0);
+   assert.ok(stepHopper({...start,contact:true},behind,dt).motion.strikeCooldown>0);
+  }
+ }
+});
+test('splash safety uses the full radius and stepping back inside cancels the clear cue',()=>{
+ const splash={...freshHopper(),pattern:'splash' as const,phase:'windup' as const,feet:player,aim:player,origin:player};
+ assert.equal(hopperWindow(splash,false,{x:16.6,y:8.3})?.kind,'clear');
+ assert.equal(hopperWindow(splash,false,{x:16.54,y:8.3})?.kind,'danger');
+});

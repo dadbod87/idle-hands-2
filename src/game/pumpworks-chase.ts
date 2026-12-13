@@ -66,6 +66,14 @@ function segmentDistance(p:Point,a:Point,b:Point){
  const along=length>0?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/length,0,1):0;
  return distance(p,mix(a,b,along));
 }
+// Assess only the path still ahead. A player can cut behind a passing
+// lunge, but cannot erase contact that was confirmed on an earlier step.
+export function clearOfHopper(m:HopperMotion,feet:Point){
+ if(!m.aim||!m.origin||m.contact||m.returning||!inside(feet)||
+    (m.phase!=='windup'&&m.phase!=='charge'))return false;
+ return m.pattern==='splash'?distance(feet,m.aim)>HOPPER_MOVEMENT.splashRadius:
+  segmentDistance(feet,m.feet,m.aim)>HOPPER_MOVEMENT.impactRadius;
+}
 function setPhase(state:HopperMotion,phase:Phase,more:Partial<HopperMotion>={}):HopperMotion{
  return {...state,phase,elapsed:0,...more};
 }
@@ -101,7 +109,12 @@ export function stepHopper(state:HopperMotion,player:Point,seconds:number,enemyH
    const feet=active.elapsed>=rules.chargeSeconds&&contact&&!splash
     ?rushLanding(active.origin!,next,player,inside,1.28):next;
    const nextState={...active,feet,contact};
-   return result(active.elapsed>=rules.chargeSeconds?setPhase(nextState,'recover',{aim:null,origin:null,counterUsed:false}):nextState,
+   return result(active.elapsed>=rules.chargeSeconds?setPhase(nextState,'recover',{
+    aim:null,origin:null,counterUsed:false,
+    // Completing a clean dodge cancels the tail of a missed swing.
+    // Contact, including a block, keeps its ordinary recovery.
+    strikeCooldown:contact?active.strikeCooldown:0,
+   }):nextState,
     landed?(active.guard>0?'braced':splash?'splash':'hit'):null);
   }
   case 'recover':return result(active.elapsed>=timing.restSeconds?setPhase(active,'chase'):active);
@@ -139,13 +152,14 @@ export function pushHopper(state:HopperMotion,player:Point):HopperMotion{
 }
 
 // The rail follows confirmed movement time. It never predicts a hit while disconnected.
-export function hopperWindow(m:HopperMotion,connected:boolean){
+export function hopperWindow(m:HopperMotion,connected:boolean,feet?:Point){
  const timing=connected?SHARED_HOPPER_TIMING:HOPPER_MOVEMENT;
  const left=(duration:number)=>clamp(1-m.elapsed/duration,0,1);
- if(m.returning)return null;
+ if(m.returning||m.phase==='charge'&&m.contact)return null;
  if(m.phase==='windup'||m.phase==='charge'){
   const threat=m.pattern==='splash'?'Splash':'Lunge';
   const escape=m.pattern==='splash'?'move out':'sidestep';
+  if(feet&&clearOfHopper(m,feet))return {kind:'clear',text:threat+' · clear',fraction:m.phase==='windup'?left(timing.windupSeconds):0};
   const safe=m.guard>0;
   return {kind:safe?'guard':'danger',text:threat+' · '+(safe?'braced':escape),
    fraction:m.phase==='windup'?left(timing.windupSeconds):0};

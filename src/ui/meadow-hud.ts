@@ -1,3 +1,4 @@
+import {allowSecondaryTouch} from './secondary-touch.ts';
 import {clearMark,awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
 import {showMeadowLoot,castInMeadow,currentCast,meadowSignal} from '../art/storm-weather.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
@@ -64,6 +65,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
  };
  const buttons=MOVES.map((move,i)=>{
   const b=document.createElement('button');b.type='button';b.onclick=()=>void act(move);
+  allowSecondaryTouch(b);
   b.dataset.move=move;
   b.setAttribute('aria-keyshortcuts',String(i+1));
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+marks[move]+'</svg><b></b><em></em>';

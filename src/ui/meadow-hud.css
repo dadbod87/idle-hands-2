@@ -51,3 +51,8 @@
   background:#153c41;color:#fff2c7;border:1px solid #e0bc77
  }
 }
+@media(max-height:540px) and (min-width:720px){
+ #meadow-fight nav{flex-wrap:nowrap}
+ #meadow-fight button[data-move]{flex:1 1 0;font-size:12px}
+ #meadow-fight button em{font-size:10px}
+}

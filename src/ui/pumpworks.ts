@@ -515,13 +515,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const strikeDisabled=unavailable||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
   const braceDisabled=disabled||hopper.braceCooldown>0;
   const eatDisabled=disabled||state?.oatcake!=='packed'||state?.satchel!=='carried'||state.health===trainingHealth(state.training);
-  const windowCue=unavailable?null:hopperWindow(hopper,!!remote);
+  const windowCue=unavailable?null:hopperWindow(hopper,!!remote,position);
   const mode=windowCue?.kind??'none';
   if(host.controls.dataset.window!==mode)host.controls.dataset.window=mode;
   const width=Math.round(100*(windowCue?.fraction??0))+'%';
   if(fieldReadout.style.getPropertyValue('--window-left')!==width)fieldReadout.style.setProperty('--window-left',width);
   const text=state?.cleared?'Cleared':hopper.returning?'Heading home':
-   hopper.phase==='recover'?'Recovering':hopper.phase==='chase'?'Chasing':'Cross the bridge';
+   hopper.phase==='charge'&&hopper.contact?'Impact':hopper.phase==='recover'?'Recovering':hopper.phase==='chase'?'Chasing':'Cross the bridge';
   const bellReach=weapon&&state&&!state.fight&&!state.recovering?practiceReachHint(position,weapon):null;
   const reach=weapon&&state?.fight&&hopperOpen(hopper)?
    fieldReach(weapon,Math.hypot(position.x-hopper.feet.x,position.y-hopper.feet.y),state.weaponPractice?.[weapon]):null;

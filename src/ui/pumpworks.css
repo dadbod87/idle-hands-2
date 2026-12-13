@@ -357,3 +357,4 @@
 #pump-controls .pump-health progress { height:.6rem;accent-color:#246345; }
 #pump-controls .pump-health[data-critical] label { color:#8a2019; }
 #pump-controls .pump-health[data-critical] progress { accent-color:#a22b21; }
+#pump-controls[data-window=clear] { --window-ink:#136859; }

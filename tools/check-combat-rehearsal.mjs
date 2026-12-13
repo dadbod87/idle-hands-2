@@ -6,7 +6,7 @@ const browser=await chromium.launch({channel:'chrome'});
 const out='.local/combat-proof/';
 await mkdir(out,{recursive:true});
 try{
- for(const [path,width,height] of [['bear',1280,800],['hart',1280,800],['bear',390,844],['hart',390,844],['hart',844,390]]){
+ for(const [path,width,height] of [['bear',1280,800],['hart',1280,800],['bear',390,844],['hart',390,844],['hart',844,390],['hopper',1280,800],['hopper',390,844]]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:width<1000?'reduce':'no-preference'});
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])});
@@ -14,13 +14,25 @@ try{
   await page.waitForURL('**/play?**');
   const shot=label=>page.screenshot({path:out+path+'-'+width+'-'+label+'.png'});
   try{
-   const hud=page.locator(path==='bear'?'#briar-controls':'#meadow-fight');
+   const hud=page.locator(path==='bear'?'#briar-controls':path==='hopper'?'#pump-controls':'#meadow-fight');
    await hud.waitFor({timeout:15000});
    await page.locator('canvas').first().waitFor();
    await page.waitForTimeout(800);
    await shot('start');
    assert.equal(await page.locator('dialog[open]').count(),0);
    assert(await hud.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+   if(path==='hopper'&&width===1280){
+    await page.keyboard.down('d');
+    try{await page.waitForTimeout(390);}finally{await page.keyboard.up('d');}
+    await page.locator('#pump-controls[data-phase=windup]').waitFor({timeout:6500});
+    await shot('lunge');
+    await page.keyboard.down('d');
+    try{await page.locator('#pump-controls[data-window=clear]').waitFor({timeout:1700});}
+    finally{await page.keyboard.up('d');}
+    await shot('clear');
+    await page.locator('#pump-controls[data-phase=recover]').waitFor({timeout:3000});
+    await shot('opening');
+   }
    if(path==='hart'&&width===1280){
     const fire=async()=>{
      const pending=page.waitForResponse(r=>r.url()===root+'/api/town/storm'&&r.request().method()==='POST',{timeout:5000});

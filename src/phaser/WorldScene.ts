@@ -1,3 +1,4 @@
+import {chargeLane} from './ChargeLane.ts';
 import {Outfit} from './Outfit.ts';
 import type {Dress} from '../game/traveler-style.ts';
 import {gameMotion} from '../ui/motion-preference.ts';
@@ -1323,6 +1324,9 @@ export class WorldScene extends Phaser.Scene {
     const state=this.pumpworksState?.(),encounter=this.pumpworksEncounter?.(),motion=encounter?.hopper;
     const weapon=state&&!state.fight&&!state.recovering?equippedFieldWeapon(state):null;
     this.paintPracticeRange(weapon&&practiceReachHint(this.session.position,weapon)?weapon:null);
+    // The shelf is behind the last safe sidestep on the bridge.
+    // Its label can obscure a moving resident, but is needed after recovery.
+    this.lostPropertySign?.setVisible(!state?.fight);
     const feet=motion?.feet??HOPPER_FEET;
     const x=(feet.x+.5)*TILE,y=(feet.y+.5)*TILE;
     const visible=!state?.cleared;
@@ -1491,19 +1495,19 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.fieldStaff?.setRotation(!reduced&&pulse?.until&&pulse.until>performance.now()?-handedness*.37:0);
-    const danger=visible&&motion?.aim&&motion.origin&&(motion.phase==='windup'||motion.phase==='charge');
+    const danger=visible&&!motion?.contact&&motion?.aim&&motion.origin&&(motion.phase==='windup'||motion.phase==='charge');
     const warning=this.hopperWarning;
     warning.clear();
     if(danger&&motion?.aim&&motion.origin){
       const ax=(motion.aim.x+.5)*TILE,ay=(motion.aim.y+.5)*TILE;
-      const ox=(motion.origin.x+.5)*TILE,oy=(motion.origin.y+.5)*TILE;
+      const ox=(motion.feet.x+.5)*TILE,oy=(motion.feet.y+.5)*TILE;
       const radius=(motion.pattern==='splash'?HOPPER_MOVEMENT.splashRadius:HOPPER_MOVEMENT.impactRadius)*TILE;
       if(motion.pattern==='splash'){
         warning.fillStyle(0xeaa651,motion.phase==='charge'?.48:.26).fillCircle(ax,ay,radius);
         warning.lineStyle(3,0x563e32,1).strokeCircle(ax,ay,radius).strokeCircle(ax,ay,radius-9);
         warning.lineStyle(2,0xffedbd,1).strokeCircle(ax,ay,radius-4);
       }else{
-        warning.lineStyle(radius*2,0x8a4c36,.37).lineBetween(ox,oy,ax,ay);
+        chargeLane(warning,ox,oy,ax,ay,radius);
         warning.lineStyle(2,0x392e2a,1).lineBetween(ox,oy,ax,ay);
         warning.fillStyle(0xf1a54f,.64).fillCircle(ax,ay,radius);
         warning.lineStyle(3,0x502f28,1).strokeCircle(ax,ay,radius);

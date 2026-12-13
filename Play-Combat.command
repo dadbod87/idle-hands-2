@@ -12,9 +12,15 @@ show(){
  if [[ -z "$choice" ]]; then
   echo "1    Briar Hollow    Dodge the bear and counter with Space"
   echo "2    South Meadow    Step out of the ring and cast with 1, 2 or 3"
-  read -rp 'Choose 1 or 2 and press Return: ' choice
+  echo "3    Pumpworks      Cross the bridge, sidestep and strike with Space or brace with Shift"
+  read -rp 'Choose 1, 2 or 3 and press Return: ' choice
  fi
- if [[ "$choice" == 2 ]]; then open "$url/hart"; else open "$url/bear"; fi
+ case "$choice" in
+  1) open "$url/bear";;
+  2) open "$url/hart";;
+  3) open "$url/hopper";;
+  *) echo 'Choose 1, 2 or 3.'; return 1;;
+ esac
 }
 if ready; then show "${1:-}"; exit 0; fi
 if [[ ! -x "$pg/pg_ctl" || ! -f dist/index.html || ! -d node_modules ]]; then

@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "9a368dbd302921aa4bedbff244a0a9195281ebb7a554bb7be1ec93052b25a5e8",
-    "src/main.ts": "c6be4607b21a767734751cbc6f4771b5b78fde9bdffd01301af7625cba7e99aa",
-    "src/phaser/WorldScene.ts": "3aa79b6acdc2765b5ddf748a65965799313d0242db0b8224410901a37f2ff917",
+    "src/main.ts": "3a2e3a27a9809dcec6c52fac57c9385d5828d8bab8d7c59e609bfb69312823d6",
+    "src/phaser/WorldScene.ts": "3e75874f3b0ce5ddf9f59e27fccb1521cf690834a0b6a8aa5aab752d2e15d526",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "Reviewed nearby resident markers, peer name placement, Pumpworks contact labels and the residential visitor position passed to the daylight bird animation in WorldScene. Historical study results remain unchanged. Reviewed the Lower Pumpworks journal receiving the existing depth view and town clock in main.ts. Verified WorldScene reads the combined local and device reduced motion preference through its existing change listener. Reviewed personal and peer travel-pack charms from the verified two-pond discovery event. Reviewed Atlas survey bearing in the company HUD and its accepted movement callback. Reviewed the read-only traveler facing accessor and passing the current direction to the map. Reviewed passing traveler direction to the cosmetic garden light. Reviewed public cosmetic-only garden light rendering and cleanup for nearby peers. Reviewed cosmetic town outfits, actual facing and equipped portrait projection. Reviewed nameplate clearance for the two new hat silhouettes. Reviewed the company sewing table dye bath art and route into the wardrobe. Reviewed the local Two Waters dye unlock toast. Reviewed field clothing, hand visibility and portrait routing."
+  "currentTask": "IH2-248 reviewed the local feet passed to the meadow HUD, the keyboard focus exception for both combat strips, the hidden shelf label during combat, and the remaining Pumpworks charge path after motion and contact. Historical art, café registration and allotment inputs are unchanged."
 }

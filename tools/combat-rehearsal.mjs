@@ -9,6 +9,7 @@ import {createTownServer} from '../server/http.ts';
 import {companyPage} from '../server/company-page.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {BRIAR_HOLLOW,HOLLOW_START} from '../src/game/briar-hollow-room.ts';
+import {freshPumpworks} from '../src/game/pumpworks.ts';
 import {MEADOW} from '../src/game/stormhart.ts';
 
 const url=new URL(process.env.IH2_DATABASE_URL);
@@ -22,6 +23,7 @@ const secret=()=>randomBytes(24).toString('hex');
 const invite=secret(),password=secret(),port=4396,origin='http://127.0.0.1:'+port;
 const types={'.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.json':'application/json'};
 const seats=[
+ {name:'Fern',path:'/hopper',room:'pumpworks',position:{x:12.42,y:11.85}},
  {name:'Rowan',path:'/bear',room:BRIAR_HOLLOW,position:HOLLOW_START},
  {name:'Hazel',path:'/hart',room:'square',position:MEADOW.point}
 ];
@@ -45,6 +47,10 @@ try{
  await app.close();app=undefined;
  await pool.query("update ih2.bridge set contributed=target,phase='open',grandfathered=true where id=1");
  for(const {room,position,id} of seats){
+  if(room==='pumpworks'){
+   await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
+    id,{...freshPumpworks(),rod:'equipped',oatcake:'packed',satchel:'carried'}]);
+  }
   assert.equal((await pool.query('update ih2.players set position=$1 where id=$2',[{room,position},id])).rowCount,1);
  }
  await start(async(path,res)=>{
@@ -67,6 +73,6 @@ try{
   }
   res.writeHead(404).end();
  });
- console.log('Briar Hollow '+origin+'/bear\nSouth Meadow '+origin+'/hart');
+ console.log('Briar Hollow '+origin+'/bear\nSouth Meadow '+origin+'/hart\nPumpworks '+origin+'/hopper');
  await new Promise(done=>{for(const signal of ['SIGTERM','SIGINT','SIGHUP'])process.once(signal,done);});
 }finally{await app?.close();await pool.end();}

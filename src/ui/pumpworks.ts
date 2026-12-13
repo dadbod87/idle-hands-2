@@ -1,3 +1,4 @@
+import {tradePracticeGuide} from './trade-lesson.ts';
 import {contactAmount} from '../game/field-contact.ts';
 import {fieldComparison,labelChange} from './field-comparison.ts';
 import {FieldEffect} from '../art/field-effect.ts';
@@ -579,7 +580,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const trade=place==='forge'?'smithing':'tailoring';
     const practice=paragraph(tradePracticeLabel(trade,state.tradePractice,host.garmentPractice?.()));
     practice.dataset.fieldTrade=trade;
-    panel.append(practice);
+    panel.append(practice,tradePracticeGuide(trade,state.tradePractice,host.garmentPractice?.()));
    }
    const add=(label:string,action:PumpworksAction)=>{
     const control=button(label,()=>void submit(action));

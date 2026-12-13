@@ -354,3 +354,9 @@
   box-shadow:inset 0 -4px #bf7412,inset 0 -6px #ffe6a6;
   border-color:#70481a;
 }
+
+#panel-body .practice-guide {margin:4px 0 8px;padding:0 8px;border-left:3px solid #7c8658;background:#f5ecd3;color:#283f36;overflow-wrap:anywhere;}
+#panel-body .practice-guide summary {min-height:44px;padding:10px 0;cursor:pointer;font-weight:600;}
+#panel-body .practice-guide p,#panel-body .practice-guide ul {margin:0;padding-bottom:8px;font-size:.9rem;}
+#panel-body .practice-guide ul {padding-left:1.3em;}
+#panel-body .practice-guide time {font-weight:600;font-variant-numeric:tabular-nums;}

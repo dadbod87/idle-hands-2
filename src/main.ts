@@ -1,3 +1,4 @@
+import {tradePracticeGuide} from './ui/trade-lesson.ts';
 import {BriarStatement} from './game/briar-statement.ts';
 import {witnessSection} from './ui/briar-statement.ts';
 import {BriarScorecard} from './game/briar-scorecard.ts';
@@ -1683,7 +1684,9 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
   const heading=document.createElement('summary');
   heading.textContent='Trade practice';
   notes.append(heading,paragraph(tradePracticeLabel('smithing',practiced?.tradePractice)),
-   paragraph(tradePracticeLabel('tailoring',practiced?.tradePractice,garmentPractice)));
+   paragraph(tradePracticeLabel('tailoring',practiced?.tradePractice,garmentPractice)),
+   tradePracticeGuide('smithing',practiced?.tradePractice),
+   tradePracticeGuide('tailoring',practiced?.tradePractice,garmentPractice));
   body.append(notes);
  }
  if(town&&session.room==='hidden-valley'){

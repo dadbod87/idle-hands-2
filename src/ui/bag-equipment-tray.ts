@@ -252,7 +252,7 @@ export class BagEquipmentTray {
  open(active:boolean){
   this.active=active;
   this.root.hidden=!active;
-  if(!active){this.returnButton.remove();this.source=undefined;this.setReorder(false);return;}
+  if(!active){this.doll?.enlarge(false);this.returnButton.remove();this.source=undefined;this.setReorder(false);return;}
   this.paint();
   const visible=this.items.filter(item=>!item.card.hidden);
   if(!this.inspected&&visible.length===1)this.inspect(visible[0]!,false);
@@ -448,6 +448,14 @@ export class BagEquipmentTray {
  private paint(){
   this.refreshPaperDoll();
   this.paintFilter();
+  this.doll?.worn(this.items.flatMap(item=>{
+   if(item.card.hidden||!item.slot||item.card.dataset.bagEquipped!=='true')return [];
+   return [{slot:GEAR_SLOTS[item.slot],name:item.title.textContent??'',open:()=>{
+    if(!this.active||item.card.hidden||item.card.dataset.bagEquipped!=='true')return;
+    this.setReorder(false);
+    this.inspectCard(item.card,true);
+   }}];
+  }));
   for(const item of this.items){
    this.updateArmorComparison(item);
    const {card,picture,title,tile,thumbnail,tileName,slot}=item;

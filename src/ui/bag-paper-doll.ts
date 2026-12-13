@@ -45,6 +45,9 @@ export class BagPaperDoll{
   private readonly stats=document.createElement('details');
   private readonly training=document.createElement('button');
   private readonly display=document.createElement('div');
+  private readonly zoom=document.createElement('button');
+  private readonly wardrobe=document.createElement('div');
+  private wornKey='';
   private readonly caption=document.createElement('figcaption');
   private readonly health=document.createElement('span');
   private readonly armor=document.createElement('span');
@@ -60,7 +63,14 @@ export class BagPaperDoll{
     this.portrait.setAttribute('aria-hidden','true');
     this.display.className='bag-paper-portrait';
     this.caption.append(this.health,this.armor);
-    this.figure.append(this.display,this.caption);
+    this.zoom.type='button';
+    this.zoom.className='portrait-zoom';
+    this.zoom.onclick=()=>this.enlarge(this.zoom.getAttribute('aria-expanded')!=='true');
+    this.wardrobe.className='portrait-worn';
+    this.wardrobe.setAttribute('role','group');
+    this.wardrobe.setAttribute('aria-label','Currently worn items');
+    this.figure.append(this.display,this.zoom,this.caption,this.wardrobe);
+    this.enlarge(false);
     this.stats.className='bag-paper-stats';
     const summary=document.createElement('summary');
     summary.textContent='Character stats';
@@ -73,6 +83,32 @@ export class BagPaperDoll{
     this.training.setAttribute('aria-label','Open field training');
     this.tools.append(this.stats,this.training);
     this.picker.hidden=true;
+  }
+
+  enlarge(open:boolean){
+    this.figure.classList.toggle('portrait-expanded',open);
+    this.zoom.setAttribute('aria-expanded',String(open));
+    this.zoom.setAttribute('aria-label',open?'Shrink equipped portrait':'Enlarge equipped portrait');
+    this.zoom.textContent=open?'−':'+';
+    this.wardrobe.hidden=!open;
+  }
+
+  worn(entries:{slot:string;name:string;open:()=>void}[]){
+    const key=JSON.stringify(entries.map(item=>[item.slot,item.name]));
+    if(key===this.wornKey)return;
+    this.wornKey=key;
+    const heading=document.createElement('strong');
+    heading.textContent=entries.length?'Worn gear':'No gear equipped';
+    this.wardrobe.replaceChildren(heading);
+    for(const entry of entries){
+      const button=document.createElement('button');
+      const slot=document.createElement('span');
+      slot.textContent=entry.slot;
+      button.type='button';
+      button.append(slot,document.createTextNode(entry.name));
+      button.onclick=entry.open;
+      this.wardrobe.append(button);
+    }
   }
 
   paint(){

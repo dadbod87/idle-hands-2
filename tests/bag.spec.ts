@@ -1057,6 +1057,15 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
    await expect(bow).toBeFocused();
    await expect(bow).toBeInViewport();
    expect(await page.locator('#panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   const equippedSave=await storage();
+   const portrait=page.getByRole('button',{name:'Enlarge equipped portrait'});
+   if(shape.touch)await portrait.tap();else await portrait.press('Enter');
+   const wornBow=page.getByRole('group',{name:'Currently worn items'}).getByRole('button',{name:/Field bow/i});
+   await expect(wornBow).toBeVisible();
+   expect(await page.locator('#panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   if(shape.touch)await wornBow.tap();else await wornBow.press('Enter');
+   await expect(bow).toHaveAttribute('aria-expanded','true');
+   expect(await storage()).toBe(equippedSave);
    await bagPocket(page,'materials').click();
    await expect(page.locator('.bag-return')).toHaveCount(0);
   }finally{await context.close();}

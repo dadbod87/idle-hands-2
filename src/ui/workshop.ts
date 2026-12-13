@@ -1,3 +1,4 @@
+import {roomSample} from './workshop-plan.ts';
 import {journalRound} from './journal-round.ts';
 import {benchPlan,type Project} from './bench-plan.ts';
 import {roomPreview} from './workshop-plan.ts';
@@ -550,7 +551,7 @@ export class WorkshopUI {
       preview.append(this.p('Choose an empty nook to preview this recipe. No materials spent.'));
       return;
      }
-     const plan=roomPreview(this.state,selected,furnishing,this.host.rugs?.read()??'hearth',()=>'bag');
+     const plan=roomPreview(this.state,selected,furnishing,this.host.rugs?.read()??'hearth',()=>'bag',this.host.prints?.selected());
      plan.root.open=true;
      preview.append(this.p('Mock-up only. After crafting, choose a spot from Bag to review this nook. The plan lasts this visit.'),plan.root);
     };
@@ -650,6 +651,7 @@ export class WorkshopUI {
    const heading=document.createElement('summary');
    heading.textContent='Workshop prints';
    this.prints=new WorkshopPrintControls({
+    renderRoom:print=>roomSample(this.state,this.host.rugs?.read()??'hearth',print),
     choose:print=>{
      const saved=prints.choose(print);
      this.prints?.update(prints.earned(),prints.selected());
@@ -659,7 +661,7 @@ export class WorkshopUI {
    });
    folio.append(heading,this.prints.root);
    b.append(folio);
-   if(this.host.rugs)b.append(workshopRugs(this.host.rugs,this.host.walkToWorkshop,this.host.inside()));
+   if(this.host.rugs)b.append(workshopRugs(this.host.rugs,this.host.walkToWorkshop,this.host.inside(),rug=>roomSample(this.state,rug,prints.selected())));
   }
   if(this.host.recentFieldNotes){
    const notes=document.createElement('details');notes.className='journal-recent-notes';
@@ -793,7 +795,7 @@ export class WorkshopUI {
    markSource();
   }
   if(this.preview&&this.host.inside()){
-   const plan=roomPreview(this.state,this.preview,this.selected as PropId,this.host.rugs?.read()??'hearth',()=>origin.value);
+   const plan=roomPreview(this.state,this.preview,this.selected as PropId,this.host.rugs?.read()??'hearth',()=>origin.value,this.host.prints?.selected());
    plan.root.dataset.layout=JSON.stringify(this.state.placements);
    origin.addEventListener('change',plan.refresh);
    area.append(plan.root);

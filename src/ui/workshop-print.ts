@@ -1,7 +1,8 @@
+import {previewToggle} from './workshop-plan.ts';
 import {albumPages} from './field-album.ts';
 import { WORKSHOP_PRINTS, type WorkshopPrint } from '../game/workshop-print.ts';
 
-type Prints = { choose: (spot: WorkshopPrint | null) => boolean; visit: () => void; inWorkshop: () => boolean };
+type Prints = { renderRoom:(id:WorkshopPrint)=>HTMLElement; choose: (spot: WorkshopPrint | null) => boolean; visit: () => void; inWorkshop: () => boolean };
 
 export class WorkshopPrintControls {
   readonly root = document.createElement('section');
@@ -13,6 +14,7 @@ export class WorkshopPrintControls {
   private readonly mounted = document.createElement('p');
   private readonly preview = document.createElement('img');
   private earned = '';
+  private sample:ReturnType<typeof previewToggle>;
   private album = document.createElement('section');
   private caption = document.createElement('button');
   private pages = document.createElement('div');
@@ -54,7 +56,8 @@ export class WorkshopPrintControls {
       this.caption.setAttribute('aria-expanded',String(!this.pages.hidden));
       this.showAlbum();
     };
-    this.root.append(title, this.mounted, label, this.select, this.preview, controls, this.status, this.visit,this.album);
+    this.sample=previewToggle(()=>actions.renderRoom(this.select.value as WorkshopPrint));
+    this.root.append(title, this.mounted, label, this.select, this.preview, this.sample.root, controls, this.status, this.visit,this.album);
   }
 
   private showAlbum(){
@@ -92,6 +95,7 @@ export class WorkshopPrintControls {
   private previewChoice() {
     const print = WORKSHOP_PRINTS[this.select.value as WorkshopPrint];
     this.preview.hidden = !print;
+    if(print)this.sample.refresh();
     if (print && this.preview.getAttribute('src') !== print.art) this.preview.src = print.art;
   }
 

@@ -49,6 +49,13 @@ for(const [width,height] of [[320,640],[390,844],[667,375],[1280,800]]){
    await page.screenshot({path:info.outputPath('preview-'+width+'.png')});
    expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
    expect(await selection()).toBeNull();
+   await press('Try in my room');
+   await expect(panel.locator('.room-plan-art')).toHaveAccessibleName(new RegExp(label));
+   await panel.locator('.room-plan-art img').evaluateAll(items=>Promise.all(items.map(item=>(item as HTMLImageElement).decode())));
+   await panel.locator('.room-plan-art').scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('floor-'+width+'.png')});
+   expect(await selection()).toBeNull();
+   await press('Hide room preview');
    await press('Lay this rug');
    expect(await selection()).toBe(full?'laundry':maker?'marigold':'sluice');
    await page.reload();
@@ -135,6 +142,12 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    await page.screenshot({path:info.outputPath('album-'+width+'.png')});
    await album.getByRole('button',{name:'Preview on the stand'}).tap();
    await expect(page.locator('#river-print-choice')).toHaveValue('bridge');
+   const panel=page.locator('[data-workshop-prints]');
+   await panel.getByRole('button',{name:'Try in my room'}).tap();
+   await expect(panel.locator('.plan-easel img')).toHaveAttribute('src','/art/river/wet-boot.svg');
+   await panel.locator('.room-plan-art img').evaluateAll(items=>Promise.all(items.map(item=>(item as HTMLImageElement).decode())));
+   await panel.locator('.room-plan-art').scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('stand-'+width+'.png')});
    expect(await page.evaluate(()=>localStorage.getItem('ih2:river-print:v1'))).toBeNull();
    await page.getByRole('button',{name:'Display print',exact:true}).tap();
    expect(await page.evaluate(()=>localStorage.getItem('ih2:river-print:v1'))).toBe('bridge');

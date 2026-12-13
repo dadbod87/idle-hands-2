@@ -18,6 +18,20 @@ Tap a safe spot and use **Step**. On a keyboard, hold a direction and press **Q*
 
 To see what happened, open **Practice** and scrub **Last hit**. The white dot is you. The mint diamonds show places you could have gone. Try the same deal again before asking for a new one. A clean victory earns **Well dealt**. Your ribbons last until you close or reload this tab.
 
+### Appeal a particularly rude paw
+
+Choose **Practice last dodge** to face the move that just caught you. Step is ready. You can try that dodge again without changing the original fight. A successful rehearsal leaves the original defeat on the record. The court is petty like that.
+
+In Practice, **Center footprint taps** aims taps inside the chalk at its center. It starts off and does nothing in Bare paws. A tap on Step up to 140 milliseconds before it becomes ready can carry through recovery. Tap a different destination to change your mind.
+
+### Audit the acorns
+
+Choose **Acorn audit**. One safe footprint gets a gold acorn. Have your feet there as the paw lands. Dodge twice and hit once. Repeat for the other pair. The easier exit still saves your health if you give up on an acorn. Each move can pay once, even if the pair repeats. Leaving the ring gives the squirrels their money back.
+
+Collect four and win for **Nut accountant**. Look for a seal and your total on the Woodland press print. Ribbons last for the visit.
+
+![Gold ring and acorn beside the rush lane.](gold-mark.png)
+
 ## Bring the footwork to town
 
 Extract the entire solo ZIP. Open **Play.html** in a regular Chrome window. Keep the same folder and browser profile for your save. Open **Sound settings** and try **Learn combat sounds** if you want to hear the difference between a lunge and a splash. Each cue also has a written explanation.
@@ -41,3 +55,11 @@ Open **Journal** and expand **Dry Socks Society**. After your first stamp, choos
 ## Prefer gardening?
 
 Pin the planter recipe and follow the next stocked depot as you collect supplies. Return to the work bench to make the planter. Finish it to unlock **Marigold field**. Find your planter again in **Bag → Find in all pockets → Furniture**. Inspecting it leaves it in the bag. Your plants now have a rug. Whether they appreciate it is between you and the plants.
+
+## Give those socks a proper home
+
+After a Pumpworks rematch, check which stamp slipped away and why. Collect all four Dry Socks stamps to unlock the Royal laundry rug. Open the room comparison before moving furniture. Inspect both versions and check which copy you are taking.
+
+Pin a furniture recipe in the Journal and try an empty spot before crafting. The plan lasts for this visit. In the Bag, choose a spot and confirm when you are ready. Nothing moves during a preview.
+
+Star an item in **Find in all pockets** and switch to **Favorites** to find it again. For gear, inspect your portrait and explore the next ranks in Field skills. No promotion ceremony is required. The committee ran out of chairs.

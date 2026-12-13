@@ -1,0 +1,13 @@
+# Footwork playtest · December 12
+
+These are captures of the compiled local game at the rematch checkpoint. Characters and progress are synthetic. The portrait and short landscape sizes are emulated in Chrome.
+
+| Encounter | What to look for |
+| --- | --- |
+| [Briar Hollow on a phone](bear-390-start.png) | The patrol stays above the posts. The player can choose to approach. |
+| [Bailiff rematch](bear-1280-rematch.png) | One paw lifts. The sweep stays aimed at the place the player left. |
+| [Stormhart counter](hart-1280-dodge.png) | The bolt lands at the previous casting spot while the player keeps 88 HP. |
+| [Short landscape](hart-844-start.png) | Check the antler tips, all three actions and the lightning cue. |
+| [Silt hopper](hopper-1280-clear.png) | The player has crossed the edge of the locked lunge. The field strip reads clear. |
+
+To repeat, run npm run build followed by bash Play-Combat.command --check with the local PostgreSQL 16 tools and Chrome. Check the browser responses and the pictures together. A clear warning is provisional until the server resolves the attack. The [handoff](../../idle-hands-2/handoffs/2026-12-12-footwork.md) records test scope and remaining checks.

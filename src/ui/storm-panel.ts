@@ -1,4 +1,4 @@
-import {MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
+import {SIGILS,STONES,movePower,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {stormArt} from './storm-art.ts';
 
@@ -21,12 +21,13 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   if(fresh.version<view.version||fresh.version===view.version&&fresh.clock<view.clock)return;
   view=fresh;anchor=performance.now();paint();
  }
- async function act(move:Move){
+ async function act(move:Move|Sigil){
   if(pending||!local)return;
   const {hunt,beat}=stormPhase(view,clock());
+  const input=Object.hasOwn(STONES,move)?{action:'attune',sigil:move,revision:view.record.kit?.revision??0}:{hunt,beat,move};
   pending=true;note.textContent='';paint();
   try{
-   const reply=await fetch('/api/town/storm',{method:'POST',headers:{'Content-Type':'application/json','X-IH2-Schema':TOWN_SCHEMA},body:JSON.stringify({hunt,beat,move})});
+   const reply=await fetch('/api/town/storm',{method:'POST',headers:{'Content-Type':'application/json','X-IH2-Schema':TOWN_SCHEMA},body:JSON.stringify(input)});
    if(!reply.ok&&reply.status!==409)throw Error();
    const data=await reply.json();
    if(!Number.isInteger(data.version))throw Error();
@@ -38,12 +39,26 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
  if(local){
   for(const move of MOVES){
    const button=document.createElement('button');button.type='button';
-   button.onclick=()=>void act(move);buttons.set(move,button);controls.append(button);
+   button.onclick=()=>act(move);buttons.set(move,button);controls.append(button);
   }
  }else{
   const route=document.createElement('button');route.type='button';
   route.textContent='Follow the thunder to South meadow';route.onclick=walk;controls.append(route);
  }
+ const kit=document.createElement('details'),kitTitle=document.createElement('summary');
+ const sockets=new Map<Sigil,HTMLButtonElement>();
+ kit.append(kitTitle);
+ const terms=document.createElement('p');
+ terms.textContent='Bind one sigil at South meadow. Switch between owned sigils free before joining a hunt. Your choice stays equipped after victory.';
+ kit.append(terms);
+ for(const sigil of SIGILS){
+  const card=document.createElement('p');
+  card.textContent=STONES[sigil].name+' · '+STONES[sigil].description;
+  const button=document.createElement('button');button.type='button';button.style.cssText='min-height:44px;white-space:normal';
+  button.onclick=()=>act(sigil);sockets.set(sigil,button);
+  kit.append(card,button);
+ }
+ box.append(kit);
  const guide=document.createElement('details');
  const help=document.createElement('summary');help.textContent='How to calm the storm';
  const advice=document.createElement('p');
@@ -54,7 +69,16 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   const f=phase.active?view.fight:undefined,me=f?.you,r=view.record;
   const spent=me?.last===phase.beat,stunned=!!me&&me.stun>phase.beat;
   const left=Math.max(0,Math.ceil((phase.until-now)/1000));
-  const counter=r.wins>=3?8:7;
+  const worn=r.kit?.worn;
+  box.dataset.sigil=worn??'none';
+  const caption=worn?'Equipped · '+STONES[worn].name:'Sigils · Choose a gift';
+  if(kitTitle.textContent!==caption)kitTitle.textContent=caption;
+  for(const [sigil,button] of sockets){
+   const owned=r.kit?.owned.includes(sigil),stone=STONES[sigil];
+   const label=worn===sigil?'Equipped':owned?'Equip '+stone.name:'Bind for '+stone.cost+' shards'+(stone.prisms?' + 1 prism':'');
+   if(button.textContent!==label)button.textContent=label;
+   button.disabled=pending||!local||!!me||worn===sigil||!owned&&(r.shards<stone.cost||r.prisms<stone.prisms);
+  }
   const heading='Stormhart · '+(f?f.hp+' / '+f.max+' strength':phase.ready?'South meadow':'Resting');
   if(title.textContent!==heading)title.textContent=heading;
   box.dataset.surge=String(phase.surge);
@@ -64,12 +88,13 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   beatLine.textContent=!phase.ready?'Returns in '+left+'s':f?'Beat '+(phase.beat+1)+' · '+left+'s'+(spent?' · Move made':'')+(f.echo?' · Echo ready +4':''):local?'Choose a move to begin. Friends can join at the meadow.':'Play alone or join up to nine others.';
   for(const [move,button] of buttons){
    const boost=f?.echo?4:0;
-   const label=skills[move]+' · '+(move==='spark'?(phase.surge?'stun':4+boost):move==='shelter'?(phase.surge?counter:1)+boost:'2 + buff');
+   const points=movePower(move,r,phase.surge,!me);
+   const label=skills[move]+' · '+(!points?'stun':move==='echo'?points+' + buff':points+boost);
    if(button.textContent!==label)button.textContent=label;
    button.disabled=pending||spent||stunned||!phase.ready||!!f?.echo&&move==='echo';
   }
   result.textContent=!phase.ready&&r.lastHunt===view.hunt?'Your reward · 1 storm shard'+(r.lastRare?' and a rare prism!':'.'):'';
-  roster.textContent=f?'Crew · '+f.crew.map(m=>m.name+' ('+skills[m.move]+')').join(' · '):'';
+  roster.textContent=f?'Crew · '+f.crew.map(m=>m.name+(m.sigil?' · '+STONES[m.sigil].name:'')+' ('+skills[m.move]+')').join(' · '):'';
   track.textContent=r.wins+' wins · '+r.shards+' storm shards · '+r.prisms+' prisms · '+(r.wins>=3?'Shelter mastered (+1)':(3-r.wins)+' wins to improve Shelter');
   rules.textContent='Contribute in the final 30 seconds to earn a personal reward, even if disconnected. Prism chance 15%. Guaranteed within '+(5-r.misses)+' rewarded wins.';
  }

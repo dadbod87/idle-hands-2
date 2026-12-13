@@ -10,6 +10,9 @@ export const stormArt=`
 .ih2-storm .commands{display:flex;gap:6px;flex-wrap:wrap}
 .ih2-storm .commands button{min-height:46px;flex:1 1 85px;white-space:normal;padding:8px;background:#d6efd9;color:#112629;font-weight:600}
 .ih2-storm .commands button:disabled{opacity:.58}
+.ih2-storm[data-sigil=dawn] .rack{stroke:#ffb277}
+.ih2-storm[data-sigil=chorus] .rack{stroke:#b2b1ff}
+.ih2-storm[data-sigil=aurora] .rack{stroke:#ffb1e0}
 .ih2-storm .flash{opacity:0}
 .ih2-storm[data-surge=true] .flash{opacity:1}
 .ih2-storm[data-surge=true] .rack{stroke:#ffcb77}

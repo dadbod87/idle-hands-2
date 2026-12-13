@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ABANDON,BEAT,MEADOW,REST,emptyStorm,fightStorm,stormPhase,stormView,type Storm,type Move} from '../src/game/stormhart.ts';
+import {ABANDON,BEAT,MEADOW,REST,emptyStorm,attune,fightStorm,stormPhase,stormView,type Storm,type Move} from '../src/game/stormhart.ts';
 
 const place={room:'square',position:MEADOW.point};
 const names=Array.from({length:10},(_,i)=>'crew-bea-'+(i+1));
@@ -69,4 +69,30 @@ test('the fifth clear guarantees a prism, mastery strengthens shelter',()=>{
   assert.equal(s.records[names[1]].prisms,hunt===5?1:0);
   now+=REST;
  }
+});
+test('earned sigils spend once, swap freely, survive a win and lock during a hunt',()=>{
+ const id=names[0];
+ let s=emptyStorm();
+ s.records[id]={wins:9,shards:9,prisms:1,misses:0,lastHunt:0,lastRare:true};
+ assert.equal(attune(s,id,{...place,room:'workshop'},0,'dawn',0),null);
+ assert.equal(attune(s,names[1],place,0,'dawn',0),null);
+ s=attune(s,id,place,0,'dawn',0)!;
+ assert.equal(attune(s,id,place,0,'chorus',0),null);
+ s=attune(s,id,place,0,'chorus',1)!;
+ assert.equal(s.records[id].shards,5);
+ const chorus=play(s,id,0,'echo');
+ assert.equal(chorus.fight!.hp,29);
+ assert.equal(attune(chorus,id,place,1,'dawn',2),null);
+ s=attune(s,id,place,0,'aurora',2)!;
+ assert.equal(s.records[id].prisms,0);
+ const ward=play(play(s,id,0),id,BEAT*2,'shelter');
+ assert.equal(ward.fight!.hp,18);
+ s=attune(s,id,place,0,'dawn',3)!;
+ assert.equal(s.records[id].shards,0);
+ s=play(s,id,0);
+ assert.equal(s.fight!.hp,25);
+ for(let i=1;i<12&&s.fight;i++)s=play(s,id,i*BEAT,i%3===2?'shelter':'spark');
+ assert.equal(s.records[id].wins,10);
+ assert.equal(s.records[id].kit!.owned.length,3);
+ assert.equal(s.records[id].shards,1);
 });

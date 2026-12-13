@@ -4,7 +4,7 @@ import {stormPanel} from '../src/ui/storm-panel.ts';
 import {BEAT,MEADOW,emptyStorm,fightStorm,stormView} from '../src/game/stormhart.ts';
 
 class El{
- children=[];dataset={};isConnected=true;
+ style={};children=[];dataset={};isConnected=true;
  append(...items){this.children.push(...items);}
  setAttribute(){} closest(){return this.isConnected?this:null;}
  scrollIntoView(){}

@@ -6,7 +6,7 @@ This isolated feature branch starts at the voiced ferry checkpoint 903bdbcb. Int
 
 Open Atlas, follow the thunder and choose a move in South meadow. One town shares one encounter. Friends need no party setup. Each resident acts at most once per five-second beat. Start with Spark or lend the next player an Echo. Shelter on every third beat. A failed Spark leaves its user stunned for the next beat. Additional early arrivals add nine strength apiece. A quiet fight lapses after 90 seconds. Victories leave a minute of calm.
 
-Every player who contributed within 30 seconds of victory earns one personal shard. A server-side 15% draw awards a prism with a guarantee on the fifth eligible win without a drop. Three wins increase Shelter from seven to eight during a surge. Balances persist with the encounter, including disconnected contributors. No manual claim or shared ground item is required. These are personal collectibles. Spending and trade are future work.
+Every player who contributed within 30 seconds of victory earns one personal shard. A server-side 15% draw awards a prism with a guarantee on the fifth eligible win without a drop. Three wins increase Shelter from seven to eight during a surge. Balances persist with the encounter, including disconnected contributors. No manual claim or shared ground item is required. Spend personal shards in South meadow to bind Dawn or Chorus for two shards each, or Aurora for five shards and a prism. Dawn boosts an opening Spark, Chorus improves Echo and Aurora improves Shelter during lightning. The antlers reflect the equipped sigil. Switching between owned sigils is free before joining a hunt. There is no player trade.
 
 ## Evidence and remaining checks
 

@@ -1,11 +1,13 @@
 import {randomInt} from 'node:crypto';
 import type {Pool} from 'pg';
 import {z} from 'zod';
-import {emptyStorm,stormView,fightStorm,MOVES,type Storm,type StormPlace} from '../src/game/stormhart.ts';
+import {emptyStorm,stormView,fightStorm,MOVES,attune,SIGILS,type Storm,type StormPlace} from '../src/game/stormhart.ts';
 
-const command=z.object({
+const command=z.union([
+ z.object({action:z.literal('attune'),sigil:z.enum(SIGILS),revision:z.number().int().nonnegative()}).strict(),
+ z.object({
  hunt:z.number().int().positive(),beat:z.number().int().nonnegative(),move:z.enum(MOVES)
-}).strict();
+}).strict()]);
 
 export async function openStorm(pool:Pool,name:(key:string)=>string){
  await pool.query('create table if not exists ih2_company.storm (singleton boolean primary key check(singleton),state jsonb not null)');
@@ -17,7 +19,7 @@ export async function openStorm(pool:Pool,name:(key:string)=>string){
   async stormMove(id:string,location:StormPlace,now:number,payload:unknown){
    const input=command.parse(payload);
    const before=storm;
-   const next=fightStorm(before,id,location,now,input,()=>randomInt(10000)/10000);
+   const next='action' in input?attune(before,id,location,now,input.sigil,input.revision):fightStorm(before,id,location,now,input,()=>randomInt(10000)/10000);
    if(!next)return false;
    const saved=await pool.query('update ih2_company.storm set state=$1 where singleton and state=$2::jsonb',[next,before]);
    const confirmed=saved.rowCount===1?next:await read();

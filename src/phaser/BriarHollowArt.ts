@@ -1,3 +1,4 @@
+import {counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
 import {briarBoundary} from './BriarBoundary.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
@@ -23,6 +24,9 @@ const fireflyAnchors=[
 
 export class BriarHollowArt {
  private readonly enemy:Phaser.GameObjects.Graphics;
+ private readonly sweep:Phaser.GameObjects.Graphics;
+ private recoilAt=-Infinity;
+ private recoilSide=0;
  private readonly lane:Phaser.GameObjects.Graphics;
  private readonly dust:Phaser.GameObjects.Graphics;
  private dodgedAt=-Infinity;
@@ -64,6 +68,7 @@ export class BriarHollowArt {
   this.pressMark.fillStyle(0xf2cb7d,1).fillTriangle(-7,-7,7,-7,0,0);
   this.pressMark.lineStyle(2,0x705435,1).strokeTriangle(-7,-7,7,-7,0,0);
   this.lane=scene.add.graphics().setDepth(0);
+  this.sweep=scene.add.graphics().setDepth(.1).setVisible(false);
   this.enemy=scene.add.graphics().setVisible(false);
   this.dust=scene.add.graphics().setVisible(false);
   for(const side of [-1,1]){
@@ -234,6 +239,7 @@ export class BriarHollowArt {
  paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean){
   if(this.pressMark.visible!==printReady)this.pressMark.setVisible(printReady);
   if(!value){
+   if(this.sweep.visible)this.sweep.setVisible(false);
    if(this.view){this.previous=undefined;this.enemyHit.clear();this.residentHit.clear();this.enemy.setVisible(false);this.dust.setVisible(false);this.swing.setVisible(false);this.lane.clear();this.view=null;this.sequence=0;this.warningKey='';}
    return;
   }
@@ -243,7 +249,7 @@ export class BriarHollowArt {
    value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
   if(!same||value.sequence>this.sequence){
    const first=!same||!this.view||this.view.variant!==foe.variant;
-   if(first){this.dodgedAt=-Infinity;this.residentHit.clear();this.enemyHit.clear();}
+   if(first){this.recoilAt=-Infinity;this.dodgedAt=-Infinity;this.residentHit.clear();this.enemyHit.clear();}
    const snapshot={encounter:value.encounter,sequence:value.sequence,hp:value.field.health,
     enemy:foe.health,warning:foe.phase==='warning',opening:foe.phase==='opening',
     pairStep:value.field.pairStep,chasing:foe.phase==='chase'};
@@ -251,6 +257,10 @@ export class BriarHollowArt {
    const freshSwing=value.field.effectUntil!==this.lastSwing&&value.field.effectUntil>now;
    const contact=freshSwing?confirmedSwing(this.previous,snapshot,briarStrikeInReach(value.field.player,foe.position),
     foe.phase!=='opening'):undefined;
+   if(!first&&!reduced&&contact==='counter'&&foe.health>0){
+    this.recoilAt=now;
+    this.recoilSide=foe.position.x-value.field.player.x;
+   }
    if(first||foe.phase!=='cleared'){
     this.landedAt=null;
     this.enemy.setRotation(0).setScale(1);
@@ -351,6 +361,24 @@ export class BriarHollowArt {
    const target=pixel(foe.position),fraction=Math.min(1,delta/105);
    const x=Phaser.Math.Linear(this.enemy.x,target.x,fraction),y=Phaser.Math.Linear(this.enemy.y,target.y,fraction);
    if(x!==this.enemy.x||y!==this.enemy.y)this.enemy.setPosition(x,y).setDepth(y);
+  }
+  const wave=foe.warning?.kind==='sweep'?sweepTrail(foe.until-now,reduced):null;
+  if(wave&&foe.warning){
+   const anchor=pixel(foe.warning.from),heading=sweepHeading(foe.warning.from,foe.warning.target);
+   const ink=this.sweep.clear().setVisible(true).setPosition(anchor.x,anchor.y).setRotation(heading).setAlpha(wave.alpha);
+   const color=foe.variant?0xdbf79b:0xffedbc;
+   for(let i=0;i<3;i++){
+    const radius=SWEEP_RADIUS*TILE*(.63+i*.13);
+    ink.lineStyle(5,0x4d3321,.52).beginPath().arc(0,0,radius,wave.tail,wave.tip).strokePath();
+    ink.lineStyle(2,color,.94).beginPath().arc(0,0,radius,wave.tail,wave.tip).strokePath();
+    if(foe.variant)ink.fillStyle(color,.96).fillEllipse(Math.cos(wave.tip)*radius,Math.sin(wave.tip)*radius,8,4);
+   }
+  }else if(this.sweep.visible)this.sweep.setVisible(false);
+  if(this.recoilAt!==-Infinity&&foe.phase!=='cleared'){
+   const age=now-this.recoilAt;
+   const {turn,dip}=counterRecoil(age,this.recoilSide,reduced);
+   this.enemy.setRotation(turn).setScale(1+dip*.6,1-dip);
+   if(reduced||age>=185)this.recoilAt=-Infinity;
   }
   if(this.landedAt!==null){
    const moss=!!foe.variant;

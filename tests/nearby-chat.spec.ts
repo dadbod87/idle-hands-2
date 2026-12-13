@@ -62,6 +62,9 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   });
   expect(inside).toBe(true);
   await box.screenshot({path:info.outputPath('phone-nearby-speech.png')});
+  await nell.getByText('Find a message',{exact:true}).click();
+  await nell.getByLabel('Search messages from').selectOption('mine');
+  await expect(journal(nell).locator('[data-found]')).toContainText(reply);
   await button(nell,'Close panel').click();
   await expect(button(nell,'Chat')).toBeFocused();
   await expect.poll(()=>bubble(box,'nearby-nell'),{timeout:11000}).toBe(null);
@@ -81,6 +84,11 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await expect(journal(box).locator('time')).toHaveCount(1);
   await box.getByText('Find a message',{exact:true}).tap();
   const find=box.getByRole('searchbox',{name:'Find in recent chat'});
+  const scope=box.getByLabel('Search messages from');
+  await scope.selectOption('mine');
+  await expect(box.locator('.chat-find span')).toHaveText('No matches in recent chat.');
+  await scope.selectOption('others');
+  await expect(journal(box).locator('[data-found]')).toContainText(reply);
   await find.fill('NELL');
   await find.press('Enter');
   await expect(journal(box).locator('[data-found]')).toContainText(reply);

@@ -11,3 +11,15 @@ test('Nearby search combines speaker, place and literal terms inside the history
  assert.equal(match('bear',CHAT_HISTORY_MS),false);
  for(const query of ['  ','jun marlow','.*','mossbank','['])assert.equal(match(query),false);
 });
+
+test('Nearby speaker scope uses identity even for identical names and observes expiry',()=>{
+ const match=(scope:string,mine:boolean,query='',age=1)=>
+  matchesChat(query,['Nell','Nell, Tea?'],0,age,scope,mine);
+ for(const mine of [true,false]){
+  assert.equal(match('mine',mine),mine);
+  assert.equal(match('others',mine,'nell'),!mine);
+  assert.equal(match('mine',mine,'coffee'),false);
+  assert.equal(match('others',mine,'',CHAT_HISTORY_MS),false);
+  assert.equal(match('mine',mine,'tea',CHAT_HISTORY_MS),false);
+ }
+});

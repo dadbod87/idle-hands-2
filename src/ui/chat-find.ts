@@ -1,9 +1,12 @@
 import {CHAT_HISTORY_MS} from '../game/nearby-chat.ts';
 
 const fold=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
-export function matchesChat(query:string,fields:string[],sentAt:number,now:number){
+export function matchesChat(query:string,fields:string[],sentAt:number,now:number,
+ scope='all',mine=false){
  const words=fold(query);
- if(!words||!Number.isFinite(sentAt)||sentAt+CHAT_HISTORY_MS<=now)return false;
+ if(!Number.isFinite(sentAt)||sentAt+CHAT_HISTORY_MS<=now)return false;
+ if(scope==='mine'&&!mine||scope==='others'&&mine)return false;
+ if(!words)return scope==='mine'||scope==='others';
  const text=fold(fields.join(' '));
  return words.split(/\s+/).every(word=>text.includes(word));
 }
@@ -19,6 +22,11 @@ export function chatFind(list:HTMLOListElement,now:()=>number){
  input.type='search';input.autocomplete='off';input.maxLength=80;
  input.placeholder='Name, place or words';
  input.setAttribute('aria-label','Find in recent chat');
+ const scope=document.createElement('select');
+ scope.setAttribute('aria-label','Search messages from');
+ scope.add(new Option('Everyone','all'));
+ scope.add(new Option('Just me','mine'));
+ scope.add(new Option('Other players','others'));
  const status=document.createElement('span');
  status.role='status';
  const older=document.createElement('button'),newer=document.createElement('button');
@@ -27,13 +35,13 @@ export function chatFind(list:HTMLOListElement,now:()=>number){
  let selected:string|undefined;
  const refresh=(step=0,reveal=false)=>{
   list.querySelector('[data-found]')?.removeAttribute('data-found');
-  if(!root.open||!input.value.trim()){
+  if(!root.open||(!input.value.trim()&&scope.value==='all')){
    status.textContent='';older.hidden=newer.hidden=true;selected=undefined;return;
   }
   const time=now();
   const rows=Array.from(list.querySelectorAll<HTMLElement>('li[data-sequence]')).filter(row=>
    matchesChat(input.value,Array.from(row.querySelectorAll('strong,span,p'),node=>node.textContent??''),
-    Date.parse(row.querySelector('time')?.dateTime??''),time));
+    Date.parse(row.querySelector('time')?.dateTime??''),time,scope.value,row.hasAttribute('data-mine')));
   const previous=rows.findIndex(row=>row.dataset.sequence===selected);
   const index=Math.min(rows.length-1,Math.max(0,(previous<0?rows.length-1:previous)+step));
   older.hidden=newer.hidden=rows.length<2;
@@ -48,7 +56,7 @@ export function chatFind(list:HTMLOListElement,now:()=>number){
    list.scrollIntoView({block:'nearest'});
   }
  };
- input.oninput=()=>{selected=undefined;refresh(0,true);};
+ scope.onchange=input.oninput=()=>{selected=undefined;refresh(0,true);};
  input.onkeydown=e=>{
   if(e.isComposing)return;
   if(e.key==='Enter'){e.preventDefault();e.stopPropagation();refresh(e.shiftKey?1:-1,true);}
@@ -56,9 +64,9 @@ export function chatFind(list:HTMLOListElement,now:()=>number){
  };
  older.onclick=()=>refresh(-1,true);newer.onclick=()=>refresh(1,true);
  root.ontoggle=()=>{
-  if(root.open)input.focus();else input.value='';
+  if(root.open)input.focus();else {input.value='';scope.value='all';}
   refresh();
  };
- root.append(toggle,input,status,older,newer);
+ root.append(toggle,scope,input,status,older,newer);
  return {root,refresh};
 }

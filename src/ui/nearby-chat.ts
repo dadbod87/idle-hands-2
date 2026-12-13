@@ -342,6 +342,7 @@ export class NearbyChatView {
   const rows=this.entries.filter(entry=>!this.muted.has(entry.senderId)).map(entry=>{
    const row=element('li');
    row.dataset.sequence=String(entry.sequence);
+   if(entry.senderId===this.resident)row.dataset.mine='';
    const label=element('div',undefined,'chat-meta');
    const name=element('strong',entry.senderName);
    name.dir='auto';

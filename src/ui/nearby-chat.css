@@ -64,7 +64,8 @@
 }
 .chat-find{min-width:0}
 .chat-find summary{min-height:44px;padding:.55rem .65rem;cursor:pointer}
-.chat-find input{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:inherit}
+.chat-find select{margin-block-end:4px}
+.chat-find select,.chat-find input{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:inherit}
 .chat-find span{display:block;overflow-wrap:anywhere}
 .chat-find button{min-height:44px;margin-inline-end:4px}
 .chat-history [data-found]{background:#fff0b3;box-shadow:inset 4px 0 #79501d;padding-inline-start:8px}

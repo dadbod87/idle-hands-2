@@ -1,3 +1,4 @@
+import {orientationMaterials,paintSkills} from './workshop-progress.ts';
 import {pocketNote,pocketNames} from '../game/maker-pocket.ts';
 import {readPocket} from './maker-pocket.ts';
 import type {AlderBag} from '../game/bag.ts';
@@ -29,7 +30,7 @@ import type {CommissionAction} from '../game/commission.ts';
 import type {CarpentryAction} from '../game/carpentry.ts';
 import type {CropId,GardenAction} from '../game/garden.ts';
 import {SURVEY_IDS,SURVEYS,SURVEY_CHOICES,CHOICE_LABELS,type SurveyId} from '../game/fieldwork.ts';
-import { createWorkshop, loadWorkshop, settleWorkshop, applyWorkshop, questStep, RECIPES, RECIPE_IDS, type RecipeId, RESOURCE_IDS, PROP_IDS, INDOOR_PROPS, PROPS, PLACEMENT_SLOTS, type WorkshopState, type WorkshopCommand, type PropId, type SlotId, skillLevel } from '../game/live-workshop.ts';
+import { createWorkshop, loadWorkshop, settleWorkshop, applyWorkshop, questStep, RECIPES, RECIPE_IDS, type RecipeId, RESOURCE_IDS, PROP_IDS, INDOOR_PROPS, PROPS, PLACEMENT_SLOTS, type WorkshopState, type WorkshopCommand, type PropId, type SlotId } from '../game/live-workshop.ts';
 import './workshop.css';
 export const WORKSHOP_SAVE_KEY='ih2:workshop:v2';
 const SAVE_KEY=WORKSHOP_SAVE_KEY,LEGACY_SAVE_KEY='ih2:workshop:v1';
@@ -454,6 +455,11 @@ export class WorkshopUI {
   const confirmed=this.remote
    ?this.remote.hasSnapshot?.()===true&&!this.remoteError&&!this.remote.canRetry()
    :this.saved&&!this.localReadOnlyReason;
+  if(confirmed&&orientationMaterials(this.state)){
+   const supplies=document.createElement('div');
+   supplies.dataset.lessonMaterials='';
+   guidance.append(supplies);
+  }
   const notes=confirmed?activityNotes(this.state,now):[];
   if(!this.remote&&readPocket()!=='plain'){
    const entry=document.createElement('section');
@@ -953,7 +959,30 @@ export class WorkshopUI {
    const guidance=b.querySelector<HTMLElement>('[data-journal-guidance]'),completed=b.querySelector<HTMLDetailsElement>('[data-completed-orientation]');
    if(guidance&&completed){const done=objective.complete===true,target=done?completed:guidance;if(quest.parentElement!==target)target.append(quest);guidance.hidden=done;completed.hidden=!done;}
   }
-  const skills=b.querySelector('[data-skills]');if(skills)skills.textContent=`Gathering L${skillLevel(this.state.skills.gathering)} (${this.state.skills.gathering} XP) · Making L${skillLevel(this.state.skills.making)} (${this.state.skills.making} XP). Skills are persistent practice progress; no speed bonus yet.`;
+  const skills=b.querySelector<HTMLElement>('[data-skills]');
+  if(skills)paintSkills(skills,this.state.skills);
+  const supply=b.querySelector<HTMLElement>('[data-lesson-materials]');
+  if(supply){
+   const lesson=orientationMaterials(this.state);
+   const key=JSON.stringify(lesson)??'done';
+   if(supply.dataset.lessonMaterials!==key){
+    supply.dataset.lessonMaterials=key;
+    supply.replaceChildren();
+    if(lesson){
+     for(const {id,required,held,missing} of lesson.needs){
+      const item=document.createElement('span');
+      item.textContent=names[id]+' '+held+'/'+required+(missing?' · need '+missing:' ✓');
+      supply.append(item);
+     }
+     const target=lesson.target;
+     if(target&&this.host.walkToStarter){
+      supply.append(this.button(target==='bench'?'Go to the planter bench':'Find '+names[target],()=>{
+       if(orientationMaterials(this.state)?.target===target)this.host.walkToStarter?.(target);
+      },'destination'));
+     }else if(!target)supply.append('The bins are refilling. Even scrap needs a break.');
+    }
+   }
+  }
   const kits=b.querySelector('[data-kits]');if(kits)kits.textContent=`Bridge supplies in storage: ${this.state.bridgeKits}. ${this.host.kitUse?.()??(this.remote?'Visit the bridge committee to contribute.':'Shared practice has separate resources and bridge donations; stock from this browser is not imported.')}`;
  }
 }

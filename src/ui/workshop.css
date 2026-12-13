@@ -545,3 +545,8 @@
 #panel-body .bag-finder p {font-size:.86rem;margin:5px 0;}
 #panel-body .bag-finder div {max-height:min(36dvh,16rem);overflow:auto;overscroll-behavior:contain;}
 #panel-body .bag-finder button {display:block;width:100%;margin:0 0 4px;text-align:left;min-height:44px;white-space:normal;}
+
+[data-lesson-materials] {display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+[data-lesson-materials] span {display:block;padding:4px 7px;background:#e4dbb9;color:#324635;border-radius:4px;font-variant-numeric:tabular-nums;}
+[data-skills] span {display:block;font-weight:600;margin:6px 0;}
+[data-skills] progress {display:block;width:100%;accent-color:#386554;margin:4px 0;}

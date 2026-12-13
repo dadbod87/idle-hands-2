@@ -21,3 +21,7 @@ The 360 movement cases in tests/briar-footwork.test.ts use 20 fence approaches, 
 ## Mossward poses
 
 [Patrol, sweep facing left and right, opening and pursuit](mossward-poses.png) use the same diagnostic renderer as the Bailiff sheet. The Mossward splays both forelegs, folds its neck and raises the leaf crest while guarding. During recovery the fronds collapse, showing a much lower silhouette. Reduced motion retains these distinct poses and suppresses the foot cycle. Compare the first and fourth silhouettes before relying on color. These original Phaser shapes have no external art dependencies.
+
+## Collector poses
+
+[Idle, lunge, pressure and opening](collector-poses.png) show the original boiler illustrations at three times scale. A centered traveler hid the former pressure pose in the earlier Chrome capture. Both new side vents reach beyond the silhouette. The gauge and stamped receipt sit above the traveler. A drawing-command check caught the receipt touching the underside of the health strip. Lowering the pressure pose by three pixels restored its gap. The game still uses the original contact point and attack timing. Verify the composed result in a new phone browser run.

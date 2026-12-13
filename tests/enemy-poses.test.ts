@@ -1,0 +1,49 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import type Phaser from 'phaser';
+import {paintCollector} from '../src/phaser/Collector.ts';
+import {paintBailiff} from '../src/phaser/Bailiff.ts';
+import {paintMossward} from '../src/phaser/Mossward.ts';
+
+// Probe the original drawing commands, including the outer edges of ellipses
+// and strokes. A stationary player must still be able to distinguish poses.
+function outline(draw:(g:Phaser.GameObjects.Graphics)=>void){
+ const x:number[]=[],y:number[]=[];
+ const point=(u:number,v:number,rx=0,ry=rx)=>{x.push(u-rx,u+rx);y.push(v-ry,v+ry);return g;};
+ let radius=0;
+ const g={
+  fillStyle(){return g;},lineStyle(width:number){radius=width/2;return g;},
+  beginPath(){return g;},closePath(){return g;},fillPath(){return g;},
+  moveTo(u:number,v:number){return point(u,v);},lineTo(u:number,v:number){return point(u,v);},
+  fillEllipse(u:number,v:number,w:number,h:number){return point(u,v,w/2,h/2);},
+  lineBetween(u:number,v:number,a:number,b:number){point(u,v,radius);return point(a,b,radius);},
+ };
+ draw(g as unknown as Phaser.GameObjects.Graphics);
+ assert.ok(x.length&&x.every(Number.isFinite)&&y.every(Number.isFinite));
+ return {left:Math.min(...x),right:Math.max(...x),top:Math.min(...y),bottom:Math.max(...y)};
+}
+
+test('the raised paw and fanned leaves read without animation and leave their health bars clear',()=>{
+ for(const facing of [-1,0,1]){
+  const rush=outline(g=>paintBailiff(g,'warning',0,facing,false));
+  const sweep=outline(g=>paintBailiff(g,'warning',0,facing,true));
+  const wide=outline(g=>paintMossward(g,'warning',0,facing));
+  const rest=outline(g=>paintMossward(g,'opening',0,facing));
+  assert.ok(sweep.right-sweep.left>rush.right-rush.left);
+  assert.ok(wide.left<rest.left&&wide.right>rest.right&&wide.top<rest.top);
+  for(const box of [sweep,rush,wide,rest,outline(g=>paintBailiff(g,'patrol',0,facing))]){
+   assert.ok(box.top>-48&&box.bottom<=12,JSON.stringify(box));
+  }
+ }
+});
+
+test('pressure has two visible side vents beyond a centered traveler, and an exposed core sits lower',()=>{
+ const burst=outline(g=>paintCollector(g,'pressure',1));
+ const open=outline(g=>paintCollector(g,'open',1));
+ assert.ok(burst.left<-60&&burst.right>60&&burst.top<open.top);
+ for(const facing of [-1,1]){
+  const rush=outline(g=>paintCollector(g,'lunge',facing));
+  assert.ok(rush.left>burst.left&&rush.right<burst.right);
+  for(const box of [rush,burst,open])assert.ok(box.top>-87&&box.bottom<=8,JSON.stringify(box));
+ }
+});

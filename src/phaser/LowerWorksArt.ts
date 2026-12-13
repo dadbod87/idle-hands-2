@@ -1,3 +1,4 @@
+import {paintCollector,type CollectorPose} from './Collector.ts';
 import {chargeLane} from './ChargeLane.ts';
 import {lowerRecoverySite} from '../game/lower-recovery.ts';
 import {ANNEX_STOPS,emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
@@ -27,7 +28,6 @@ const waterLights={
   'pumpworks-sluice':[{x:11.8,y:11.5},{x:14.7,y:16.2},{x:21.5,y:9.4},{x:23,y:18.5}],
 } satisfies Record<LowerRoom,readonly Point[]>;
 type MitePose='still'|'scuttle-left'|'scuttle-right'|'coiled'|'open';
-type CollectorPose='still'|'lunge'|'pressure'|'open';
 type ChestAppearance='closed'|'locked'|'open';
 type FoeArt={ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;appearance?:string};
 
@@ -479,39 +479,8 @@ export class LowerWorksArt {
   private drawCollector(art:FoeArt,feet:Point,engaged:boolean,pose:CollectorPose,side:number){
     const x=pixel(feet.x),y=pixel(feet.y);
     const ink=art.ink.clear().setDepth(y);
-    const open=pose==='open',pressure=pose==='pressure';
-    const lean=pose==='lunge'?side*7:0;
-    const bodyX=x+lean,bodyY=y+(pose==='lunge'?8:open?4:0);
-    ink.fillStyle(outline,.40).fillEllipse(x,y+2,88,23);
-    if(pressure){
-      for(const direction of [-1,1]){
-        const vent=x+direction*43;
-        hardware(ink,vent-9,y-49,18,14,0xbd825c);
-        ink.lineStyle(2,outline,1).lineBetween(vent-5,y-42,vent+5,y-42);
-        diamond(ink,x+direction*58,y-42,6,0xffdf9b,1);
-      }
-    }
-    hardware(ink,bodyX-33,bodyY-62,66,55,0xa65c43);
-    if(lean)ink.fillStyle(0xe9ad73,1).beginPath().moveTo(bodyX+lean*2,bodyY-58)
-      .lineTo(bodyX+lean*4,bodyY-54).lineTo(bodyX+lean*2,bodyY-51).closePath().fillPath();
-    hardware(ink,x-39-(pressure?5:0),y-31,18,28,0x555b4c);
-    hardware(ink,x+21+(pressure?5:0),y-31,18,28,0x555b4c);
-    ink.fillStyle(outline,1).fillRoundedRect(bodyX-22,bodyY-56,44,24,4);
-    ink.fillStyle(pressure?0xf7e69a:0xe19a60,1).fillRect(bodyX-15,bodyY-50,30,pose==='lunge'?5:9);
-    if(open){
-      hardware(ink,x-28,y-28,13,16,0x6a3d30);
-      hardware(ink,x+15,y-28,13,16,0x6a3d30);
-      ink.fillStyle(outline,1).fillCircle(x,y-21,13);
-      ink.fillStyle(0xf4d383,1).fillCircle(x,y-21,9);
-      ink.lineStyle(2,0x80583a,1).lineBetween(x-6,y-21,x+6,y-21).lineBetween(x,y-27,x,y-15);
-    }else{
-      ink.fillStyle(0x6a3d30,1).fillRoundedRect(bodyX-17,bodyY-29,34,16,4);
-      if(pressure)ink.lineStyle(2,0xf7e69a,1).lineBetween(x-10,y-21,x+10,y-21);
-    }
-    const neckX=bodyX-16,neckY=bodyY-66,tipX=bodyX+7,tipY=bodyY-80;
-    ink.lineStyle(7,outline,1).lineBetween(neckX,neckY,neckX,tipY).lineBetween(neckX,tipY,tipX,tipY);
-    ink.lineStyle(3,0xc3875e,1).lineBetween(neckX,neckY,neckX,tipY).lineBetween(neckX,tipY,tipX,tipY);
-    ink.fillStyle(0xedd18e,1).fillCircle(tipX+2,tipY,3);
+    ink.setPosition(x,y).fillStyle(outline,.40).fillEllipse(0,2,88,23);
+    paintCollector(ink,pose,side);
     art.label.setPosition(x,y+11).setDepth(y+13).setVisible(!engaged);
   }
   paint(view:LowerView|null,feet:Point,reduced:boolean){

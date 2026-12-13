@@ -543,6 +543,36 @@
       "modifications": "Hand-authored vector illustration for the earned workshop display. No imported media."
     },
     {
+      "id": "rug-hearth",
+      "path": "public/art/interiors/rug-hearth.svg",
+      "sha256": "af598317a9b8069d32db88a27ff1ec615ef8da93fd3e5a21c8084a14ea9e3001",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Workshop weave for the floor and Journal. No imported media."
+    },
+    {
+      "id": "rug-marigold",
+      "path": "public/art/interiors/rug-marigold.svg",
+      "sha256": "fff505a3805bf00043849c64334c5a4d5d5f315c34d4f65332839e4ea703647d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Workshop weave for the floor and Journal. No imported media."
+    },
+    {
+      "id": "rug-sluice",
+      "path": "public/art/interiors/rug-sluice.svg",
+      "sha256": "9adb328a57e4c2bd864624528ba6f7e31f7553dfb7115db2cc7d1692ea15e18a",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Workshop weave for the floor and Journal. No imported media."
+    },
+    {
       "id": "joinery-room",
       "path": "public/art/interiors/joinery-room.svg",
       "sha256": "91d1379d446eb74f9e9ed8805f955e9e27f9df7d52b0716980d29f179c9bbe57",

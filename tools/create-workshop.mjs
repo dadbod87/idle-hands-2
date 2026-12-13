@@ -36,15 +36,16 @@ const leaves=row(7,i=>at(0,0,path('M0 0Q-9-5 0-16Q9-7 0 0','#78a373','#274c40',1
  path('M-9 0H9L6 14H-6Z','#b86142')+box(-11,-2,22,5,'#e39a55',2);
 const lamp=path('M0 0v12')+oval(0,21,12,14,'#ffcb6644')+box(-7,13,14,17,'#ffcd65',4)+box(-4,17,8,10,'#fff1a4',2,'none')+
  path('M-9 14l5-5h8l5 5ZM-7 30H7','#93563b');
-const rug=box(2,4,224,116,'#67442d55',5,'none')+
- row(18,i=>path('M-6 '+(4+6.3*i)+'h234','none','#fae1b0',2.8))+
- box(0,0,222,116,'#994d39',4,'#633e32',2)+box(5,5,212,106,'#bf7450',1,'#ffd899',1.5)+
+const fringe=box(2,4,224,116,'#67442d55',5,'none')+
+ row(18,i=>path('M-6 '+(4+6.3*i)+'h234','none','#fae1b0',2.8));
+const weaveBase=box(0,0,222,116,'#994d39',4,'#633e32',2)+box(5,5,212,106,'#bf7450',1,'#ffd899',1.5)+
  box(15,15,192,86,'#315955',3,'#734131')+box(19,19,184,78,'#346962',2,'#edb673',2)+
  row(13,i=>[10,106].map(y=>at(21+15*i,y,path('M-5 0L0-3L5 0L0 3Z',i%2?'#843d31':pale,'none'))).join(''))+
  row(2,i=>at(42+138*i,58,path('M-17 0L0-21L17 0L0 21Z','#e5ac6d','#193f3c')+path('M-9 0L0-12L9 0L0 12Z','#963f32','none')+oval(0,0,4,4,pale)))+
  at(111,58,path('M-48 0L-29-12L-23-12L0-32L23-12L29-12L48 0L27 12L21 12L0 32L-21 12L-27 12Z','#bd6645','#ffd594',2)+
  path('M-28 0L0-22L28 0L0 22Z','#244d48','#e8aa66',2)+path('M0-16L4-5L16 0L4 5L0 16L-4 5L-16 0L-4-5Z',gold,'none')+oval(0,0,4,4,pale))+
  row(4,i=>at(i%2?190:32,i<2?30:86,oval(0,0,3,3,pale)));
+const rug=fringe+weaveBase;
 const room=definitions+box(11,19,555,482,'#533e3433',12,'none')+box(15,17,546,479,'#76472e',10)+
  box(23,26,530,462,'url(#wood)',6)+box(24,30,528,457,'url(#shade)',4,'none')+
  path('M24 94H552V110H24Z','#4c383533','none')+wall+at(241,28,windowPane)+at(120,41,jars)+at(359,40,jars)+
@@ -74,3 +75,28 @@ const crate=box(1,6,40,41,'#885034',2)+box(4,11,34,31,'#b67e46',1)+
  box(14,19,14,13,'#f7d695',1,'#634329',1.2)+path('M21 28v-6m-3 3 3-3 3 3','none','#825634',1.5);
 paint('joinery-crates',72,72,oval(36,64,33,7,'#4c36284d')+at(2,18,crate)+at(32,1,crate,'scale(.91)')+
  at(50,24,oval(1,5,9,3,'#69443055')+path('M-9-3H9L6 5H-6Z',pine)+oval(0,-3,9,3,'#ddd9a3',ink),'rotate(7)'));
+
+// Every replaceable textile covers exactly the original 222 × 116 weave.
+// The room beneath supplies the tassels and cast shadow.
+const weave=(id,background,edge,woven,thread,motif)=>{
+ const textile=box(0,0,222,116,edge,4,ink,2)+box(5,5,212,106,background,2,thread,1.6)+
+ box(14,14,194,88,woven,1,edge,2)+box(18,18,186,80,'none',1,thread,1.5)+
+ row(15,i=>[10,106].map(y=>at(20+i*13,y,path('M-4 0L0-3L4 0L0 3Z',i%2?edge:thread,'none'))).join(''))+
+ row(5,i=>[9,213].map(x=>at(x,27+i*16,oval(0,0,2.5,3,thread))).join(''))+motif;
+ paint('rug-'+id,224,118,at(1,1,textile));
+};
+paint('rug-hearth',224,118,at(1,1,weaveBase));
+const bloom=at(0,0,row(8,i=>at(0,0,path('M0-4Q-11-12 0-24Q11-12 0-4',i%2?'#ee9e3d':'#ffd578','#783b32',1.6),'rotate('+i*45+')'))+oval(0,0,8,8,'#903e35',pale));
+weave('marigold','#8d9c63','#3b493e','#53644c','#f9d798',
+ row(2,i=>at(111,58,path('M16 0Q32-31 54-15T86-26M16 0Q32 31 54 15T86 26','none','#e7bc6a',2)+
+ path('M38-19Q31-32 21-30Q23-18 38-19M38 19Q31 32 21 30Q23 18 38 19M73-14Q82-8 86-18ZM73 14Q82 8 86 18Z','#b3c471','#324837',1.4)+at(56,0,bloom,'scale(.65)'),i?'scale(-1 1)':''))+
+ at(111,58,bloom,'scale(1.33)'));
+const lily=path('M0 0L10-9Q-4-20-14-6Q-21 8-6 12Q10 17 16 4Q19-2 14-5Z','#87a773','#123e45')+
+ path('M-8 0l-4-6M-8 4l-5 3M0 5v5M5 4l5 3','none','#c1cf82',1.2);
+weave('sluice','#367a87','#183b4b','#265767','#f4d28a',
+ row(5,i=>at(23,29+i*14,path('M0 0q7-7 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0','none','#629b9d',2)))+
+ at(54,54,lily,'rotate(35)')+at(168,60,lily,'rotate(180)')+
+ at(111,58,path('M-35 0L0-33L35 0L0 33Z','#173a45','#f9d798')+
+ path('M-23 8Q-21-17-10-15L0-11L10-15Q21-17 23 8L0 15Z','#7c9b5f','#122f36')+
+ path('M-17-7L-4 0Q-16 6-17-7ZM17-7L4 0Q16 6 17-7Z','#ffd281','#203c3d')+
+ path('M-6 8Q0 5 6 8','none','#203c3d',2)));

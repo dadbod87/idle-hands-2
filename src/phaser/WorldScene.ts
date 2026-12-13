@@ -1,3 +1,4 @@
+import {RUGS,type Rug} from '../game/workshop-rugs.ts';
 import {HopperFall,hopperContact} from './HopperFall.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
@@ -288,6 +289,14 @@ export class WorldScene extends Phaser.Scene {
     };
   }
 
+  workshopRug?:()=>Rug;
+  private rugView?:Phaser.GameObjects.Image;
+  paintRug(){
+    if(!this.rugView||!this.workshopRug)return;
+    const rug=this.workshopRug();
+    this.rugView.setVisible(rug!=='hearth');
+    if(rug!=='hearth')this.rugView.setTexture('rug-'+rug);
+  }
   workshopPrintEnabled = false;
   pondWatchEnabled = false;
   private workshopPrint: WorkshopPrint | null = null;
@@ -1691,6 +1700,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if(room==='neighborhood')loadRoomArt('connected-streets','/art/neighborhood/connected-streets.svg');
     if(room==='workshop'){
+      if(this.workshopRug)for(const rug of RUGS)if(rug.id!=='hearth')loadRoomArt('rug-'+rug.id,rug.art);
       for(const [key,art] of [['ground-workshop','room'],['bench','bench'],['crates','crates']] as const)loadRoomArt(key,`/art/interiors/joinery-${art}.svg`);
     }
     const varietyArt=RESIDENT_IDS.map(id=>'resident-'+id);
@@ -1720,6 +1730,7 @@ export class WorldScene extends Phaser.Scene {
     this.glasshouseView=undefined;
     this.glasshouseGlint=undefined;
     this.glasshouseRevealAt=null;
+    this.rugView=undefined;
     this.workshopPrintFrame=undefined;
     this.workshopPrintArt=undefined;
     this.bedPose=undefined;this.bedQuilt=undefined;this.lodgingLabels=[];
@@ -2217,6 +2228,10 @@ export class WorldScene extends Phaser.Scene {
       this.paintHomeKeepsake();
       this.pennantView=this.add.image(15*TILE,5.5*TILE,TRAIL_ART.pennant.world).setOrigin(TRAIL_ART.pennant.foot.x/TRAIL_ART.pennant.width,TRAIL_ART.pennant.foot.y/TRAIL_ART.pennant.height).setDepth(2*TILE).setVisible(this.homePennantOwned);
     } else {
+      if(this.workshopRug){
+        this.rugView=image('__WHITE',177,229,-999);
+        this.paintRug();
+      }
       image('bench',3*TILE,3*TILE,5*TILE).setDisplaySize(5*TILE,3*TILE);
       label(5.6,3.2,'Work bench').setDepth(6*TILE+2).setFontSize(12).setPadding(5,3,5,3);
       this.benchPiece=this.add.image(4.75*TILE,3.48*TILE,HOME_ART.materials.timber).setDepth(5*TILE+1).setVisible(false);

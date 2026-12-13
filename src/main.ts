@@ -1,3 +1,4 @@
+import {currentRug,saveRug,type Rug,type RugRights} from './game/workshop-rugs.ts';
 import {tradePracticeGuide} from './ui/trade-lesson.ts';
 import {BriarStatement} from './game/briar-statement.ts';
 import {caseJournal,witnessSection} from './ui/briar-statement.ts';
@@ -1380,7 +1381,17 @@ function readPaperDoll():PaperDollView{
   }:undefined,
  };
 }
-const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
+const rugRights=():RugRights=>({planter:workshop.state.stats.plantersCrafted>0,stamp:printRights.drySocks});
+const rugs={
+ rights:rugRights,
+ read:():Rug=>currentRug(morningStorage,rugRights()),
+ apply:(id:Rug):boolean=>{
+  if(townMode||!saveRug(morningStorage,rugRights(),id))return false;
+  scene.paintRug();wakeRender();music.cue('craft');
+  return true;
+ },
+};
+const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined:rugs,
  alderBag:()=>town?.snapshot?.alderJoinery?{state:town.snapshot.alderJoinery,installed:town.snapshot.plot?.birdBox===true}:undefined,
  alderRack:walkToAlderRack,birdBox:arrangeAlderBirdBox,
  marketTrip:recipe=>town?.snapshot&&makerJournalReady?{
@@ -1752,6 +1763,7 @@ cafeUI=new CafeUI({open:openPanel,body,owner:()=>town?.snapshot?.playerId??'loca
 gardenUI=new GardenUI({open:openPanel,body,showFlowerPrint:townMode?undefined:()=>workshop.showJournal('marigold'),feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:()=>town?.snapshot?.gardenTown,changed:()=>{scene.refreshGarden();refreshMenuFrame(2);unlockWorld();},canUse:action=>gardenActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='plant')scene.playGardenAction('sow');else if(action.action==='harvest')scene.playGardenAction('harvest');else if(action.action==='observe')scene.playGardenAction('inspect');}},workshop);
 scene.ordinaryJob=()=>workshop.confirmedBenchJob();
 scene.sewingDeadline=()=>fieldSewingOrder(town?.fieldView?.state)?.readyAt??sewingJob(town?.snapshot?.tailoring)?.readyAt;
+if(!townMode)scene.workshopRug=rugs.read;
 scene.gardenState=()=>workshop.state.garden;scene.gardenNow=()=>workshop.gardenClock();scene.welcomeCredits=()=>town?.snapshot?.gardenTown?.credits??Math.min(6,workshop.state.garden?.requests??0);
 function currentNoticeboard():NoticeboardState|undefined{if(town)return town.snapshot?.noticeboard;const s=workshop.state.carpentry;return s.recorded<6?{...createNoticeboard(),credits:s.recorded}:settleNoticeboard({credits:6,phase:'installing',startedAt:s.sixthRecordAt,readyAt:s.sixthRecordAt!+24*3600_000,openedAt:null},Math.max(workshop.gardenClock(),s.sixthRecordAt!));}
 carpentryUI=new CarpentryUI({open:openPanel,body,feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:currentNoticeboard,changed:()=>{scene.refreshCarpentry();refreshMenuFrame(2);unlockWorld();},canUse:action=>carpentryActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='gather-pine')scene.playCarpentryAction('saw');else if(action.action==='start-easel'||action.action==='claim-easel')scene.playCarpentryAction('finish');else if(action.action==='deliver-hamper')scene.playCarpentryAction('deliver');for(const ms of [250,500])window.setTimeout(()=>refreshMenuFrame(2),ms);}},workshop);

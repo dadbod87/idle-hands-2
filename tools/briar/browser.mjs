@@ -116,12 +116,15 @@ try{
     const cdp=await page.context().newCDPSession(page);
     const start={id:1,x:box.x+box.width*.55,y:box.y+box.height*.62};
     const drag={...start,x:start.x+39};
-    const action=await step.boundingBox();
-    const finger={id:2,x:action.x+action.width/2,y:action.y+action.height/2};
+    await page.locator('#next').waitFor({state:'hidden'});
+    await page.locator('.quickstep:enabled').waitFor();
     try{
      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[drag]});
      await page.locator('#ring').waitFor();
+     const action=await step.boundingBox();
+     const finger={id:2,x:action.x+action.width/2,y:action.y+action.height/2};
+     assert.ok(await step.evaluate((node,{x,y})=>node.contains(document.elementFromPoint(x,y)),finger));
      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[drag,finger]});
      await page.locator('.quickstep:disabled').waitFor({timeout:900});
      assert.ok(await page.locator('#ring').isVisible());

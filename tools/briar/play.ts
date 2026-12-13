@@ -214,7 +214,13 @@ function pause(){
 }
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();
-panel.onclose=()=>{get('pace').textContent=(bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
+panel.onclose=()=>{
+ if(!bout.done){
+  get('next').hidden=true;
+  feedback.textContent=bout.state.message;
+  paintStep();
+ }
+ get('pace').textContent=(bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
 get('slow').onclick=()=>{
  bout.setSlow(!bout.slow);
  get('slow').setAttribute('aria-pressed',String(bout.slow));

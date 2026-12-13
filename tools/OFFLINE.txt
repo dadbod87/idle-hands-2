@@ -28,6 +28,10 @@ Try these in any order from the square.
   Sound starts muted. Listen for a rising pair of notes when the enemy
   opens up. Open Practice after a hit and drag the Last hit slider.
   The white dot shows your feet. Mint diamonds show possible escapes.
+  Practice last dodge replays the exact attack with Step ready. Try a
+  different route without spending health or losing your original bout.
+  Press Step just before it is ready and the game holds that one input
+  for up to 140 ms. A new destination cancels it.
 
   Next bout opens your result, Pip’s incident report and the Woodland
   press. Answer Pip and try the extra challenge in the postscript.
@@ -53,6 +57,8 @@ Try these in any order from the square.
   Strike during recovery. After reporting, check the dry bench for a
   rematch. Win with counters alone and take no hits for a Dry Socks
   Society stamp. Collect all four in the Pumpworks Journal entry.
+  Look there before reloading for your last rematch breakdown. The
+  report lasts this visit. Earned stamps stay with the town save.
   Your first stamp unlocks The last dry pair. Preview it in Journal
   and choose Display print to put it in your workshop.
 

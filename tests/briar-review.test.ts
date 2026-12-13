@@ -1,3 +1,4 @@
+import {Rehearsal} from '../tools/briar/rehearsal.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SoloBout} from '../tools/briar/session.ts';
@@ -27,3 +28,36 @@ for(const mode of ['bear','moss','appeal','final'] as const)for(const slow of [f
   assert.equal(bout.lastHit,undefined);
  });
 }
+
+
+test('one-dodge rehearsal copies a locked attack and never mutates the original visit',()=>{
+ for(const mode of ['bear','moss','appeal','final','shuffle','bare'] as const){
+  for(const slow of [false,true]){
+   let scores=0;
+   const live=new SoloBout(()=>scores++);
+   if(mode==='shuffle')live.startShuffle(4);
+   else if(mode==='bare')live.startCircuit(true);
+   else live.start(mode);
+   live.walk({x:12.5,y:10});
+   const idle={x:0,y:0};
+   for(let i=0;!live.lastHit&&i<600;i++)live.tick(17,idle);
+   assert.ok(live.lastHit);
+   const snapshot=JSON.stringify(live);
+   for(const clear of [false,true]){
+    const drill=new Rehearsal(live.lastHit,slow);
+    const game=drill.attempt;
+    assert.deepEqual(game.state.foe.warning,live.lastHit.warning);
+    assert.equal(game.stepWait,0);
+    if(clear){
+     game.walk(shotDiagram(live.lastHit).safe[0]!);
+     assert.ok(game.requestStep(idle));
+    }
+    for(let n=0;n<300&&!drill.outcome;n++)game.tick(16.67,idle);
+    assert.equal(drill.outcome,clear?'clear':'caught',mode);
+    assert.equal(game.ribbons.filter(r=>r.earned).length,0);
+    assert.equal(JSON.stringify(live),snapshot);
+    assert.equal(scores,0);
+   }
+  }
+ }
+});

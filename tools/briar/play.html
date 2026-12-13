@@ -57,6 +57,12 @@ dialog button{width:100%;margin-top:6px}
 #briar-controls .quickstep{font-variant-numeric:tabular-nums;background:#b2eadc}
 @media(max-width:740px) and (orientation:portrait){#briar-controls{grid-template-columns:minmax(0,1fr) minmax(146px,1.35fr)}}
 #review svg{display:block;width:100%;height:clamp(126px,29vh,240px);border-radius:8px;background:#132925}
+#drill{border-block:1px solid #b49463;padding:8px 0;margin-block:8px}
+#drill small{display:block;padding-block:5px;line-height:1.35}
+#verdict:empty{display:none}
+#verdict{color:#244836;font-weight:bold}
+body[data-rehearsing] #briar-controls .briar-actions button:not(.quickstep){display:none}
+body[data-rehearsing] #briar-controls .briar-actions{grid-template-columns:1fr}
 #scrub{width:100%;min-height:44px;accent-color:#a6ebd1;margin:0}
 #instant{display:block;font-variant-numeric:tabular-nums;color:#6b3825;text-align:center}
 #souvenir{display:block;margin-inline:auto;width:min(100%,56vh);width:min(100%,56dvh);height:auto}
@@ -75,6 +81,11 @@ dialog button{width:100%;margin-top:6px}
 <button id="replay" hidden>Try again</button>
 <button id="redeal" hidden>New deal</button>
 <button id="continue" hidden>Continue circuit</button>
+<aside id="drill" hidden>
+<p id="verdict" role="status"></p>
+<button id="rehearse">Practice last dodge</button>
+<small>One attack with Step ready. Your bout stays paused.</small>
+</aside>
 <details id="review" hidden><summary id="reviewTitle">Last hit</summary>
 <p id="lesson"></p>
 <svg id="chart" aria-hidden="true">

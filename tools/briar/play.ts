@@ -1,3 +1,4 @@
+import {Rehearsal} from './rehearsal.ts';
 import {WoodlandPress} from './press.ts';
 import {reviewHit} from './review.ts';
 import {woodland} from './woodland.ts';
@@ -31,7 +32,9 @@ function stopSteering(){
 }
 window.addEventListener('resize',()=>{bout.cancelStep();stopSteering();});
 const press=new WoodlandPress();
-const bout=new SoloBout(score=>book.record('solo',score));
+const original=new SoloBout(score=>book.record('solo',score));
+let bout=original;
+let drill:Rehearsal|undefined;
 bout.start('bear');
 const hero=new Image();
 const book=new BriarStatement();
@@ -162,16 +165,35 @@ dodge.onclick=quickstep;
 const hud=new BriarControls(get('briar-controls'),{
  quickstep:dodge,printed:()=>false,walk:()=>{},view:()=>view,active:()=>!bout.done,now:()=>bout.state.at,canAct,cue,
  run:async intent=>{
-  if(canAct()&&intent.encounter===view.encounter&&(intent.action==='strike'||intent.action==='eat')){
+  if(!drill&&canAct()&&intent.encounter===view.encounter&&(intent.action==='strike'||intent.action==='eat')){
    bout.act(intent.action);view=bout.view();
    if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
   }
   return {ok:true,message:view.field.message};
  },
 });
+get('rehearse').onclick=()=>{
+ if(!original.lastHit||drill)return;
+ drill=new Rehearsal(original.lastHit,original.slow);
+ bout=drill.attempt;
+ view=bout.view();
+ document.body.dataset.rehearsing='';
+ panel.close();
+ hud.paint();
+};
 function pause(){
  keys.clear();bout.cancelStep();bout.stop();stopSteering();
  if(panel.open||!ready)return;
+ const drillNote=drill?.note;
+ if(drill){
+  bout=original;
+  drill=undefined;
+  delete document.body.dataset.rehearsing;
+  view=bout.view();
+ }
+ get('drill').hidden=!bout.lastHit;
+ get('verdict').textContent=drillNote??'';
+ get('rehearse').textContent=drillNote?'Try that dodge again':'Practice last dodge';
  reviewHit(bout.lastHit);
  get('resume').hidden=bout.done;
  get('heading').textContent=bout.shuffled?'Paw shuffle':'Briar Hollow';
@@ -210,13 +232,14 @@ function pause(){
  }));
  const album=get('press') as HTMLDetailsElement;
  album.open=false;
- if(report&&bout.state.foe.phase==='cleared'){
+ if(!drillNote&&report&&bout.state.foe.phase==='cleared'){
   const canvas=field.querySelector('canvas');
   if(canvas)press.keep(canvas,report.summary,bout.state.health,bout.challenge?bout.replayName:'');
  }
  get('score').textContent=report&&bout.done?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();
- get(bout.continuing?'continue':bout.done?'replay':'resume').focus({preventScroll:true});
+ get(drillNote?'rehearse':bout.continuing?'continue':bout.done?'replay':'resume').focus({preventScroll:true});
+ if(drillNote)get('drill').scrollIntoView({block:'nearest'});
 }
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();
@@ -226,7 +249,7 @@ panel.onclose=()=>{
   feedback.textContent=bout.state.message;
   paintStep();
  }
- get('pace').textContent=(bout.shuffled?'Paw shuffle':bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
+ get('pace').textContent=(drill?'Dodge drill':bout.shuffled?'Paw shuffle':bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
 get('slow').onclick=()=>{
  bout.setSlow(!bout.slow);
  get('slow').setAttribute('aria-pressed',String(bout.slow));
@@ -251,7 +274,7 @@ window.addEventListener('keydown',event=>{
  if(movement.includes(event.code)){
   event.preventDefault();keys.add(event.code);
   if(event.target instanceof HTMLButtonElement)event.target.blur();
- }else hud.keyPress(event);
+ }else if(!drill)hud.keyPress(event);
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>{if(!bout.done)pause();});
@@ -300,7 +323,7 @@ class Clearing extends Phaser.Scene{
    const box=canvas.getBoundingClientRect();
    const p=this.cameras.main.getWorldPoint((e.clientX-box.left)*canvas.width/box.width,(e.clientY-box.top)*canvas.height/box.height);
    const spot=BRIAR_PRINT_STOP.point;
-   if(allowPress&&press.ready&&bout.state.player.y>=HOLLOW_POSTS.y&&
+   if(!drill&&allowPress&&press.ready&&bout.state.player.y>=HOLLOW_POSTS.y&&
     Math.abs(p.x-(spot.x+.5)*TILE)<=27&&Math.abs(p.y-(spot.y+.5)*TILE+15)<=26){
     pause();
     const album=get('press') as HTMLDetailsElement;
@@ -356,6 +379,10 @@ class Clearing extends Phaser.Scene{
   const before=bout.state.player;
   const queued=bout.stepQueued;
   bout.tick(delta,direction());
+  if(drill?.outcome){
+   pause();
+   return;
+  }
   if(queued&&bout.stepping)cue('quickstep');
   paintStep();
   view=bout.view();

@@ -4,7 +4,7 @@ import type {Point} from '../../src/game/world.ts';
 
 type Warning=NonNullable<BriarState['foe']['warning']>;
 type Sample={at:number;feet:Point};
-export type Incident={warning:Warning;frames:Sample[]};
+export type Incident={warning:Warning;frames:Sample[];lock:BriarState};
 
 // Only keep the current windup and the last one that cost health.
 // Sample at simulation boundaries so high-refresh displays cannot grow the log.
@@ -14,7 +14,7 @@ export class Footage{
  observe(before:BriarState,after:BriarState){
   const warning=after.foe.warning;
   if(after.foe.phase==='warning'&&warning){
-   if(!this.active||this.active.warning!==warning)this.active={warning,frames:[]};
+   if(!this.active||this.active.warning!==warning)this.active={warning,frames:[],lock:after};
    const frames=this.active.frames;
    if(!frames.length||after.at-frames.at(-1)!.at>=25)frames.push({at:after.at,feet:after.player});
   }else if(this.active){

@@ -95,7 +95,7 @@ export class TownCommonsLife{
   const showingCast=visible&&!!(currentCast(performance.now())||meadowLoot(performance.now()));
   const bucket=dynamic||showingCast||visible&&counterMark(performance.now())?Math.floor(ms/100):0;
   const rest=hartAnchor(camera.top);
-  if((!visible||this.hartY===rest.y)&&showingCast===this.showingCast&&cue===this.cue&&bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
+  if((cue==='none'||this.hartY===rest.y)&&showingCast===this.showingCast&&cue===this.cue&&bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
      visibleRings===this.visibleRings&&visibleWings===this.visibleWings&&riverVisible===this.riverVisible)return;
   this.showingCast=showingCast;
   this.bucket=bucket;this.enabled=enabled;this.visiblePondLife=visiblePondLife;

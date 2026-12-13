@@ -1,8 +1,18 @@
+import {queueCounter,checkCounter,type PendingCounter} from '../game/briar-counter.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {HOLLOW_HEALTH} from '../game/briar-hollow-room.ts';
 import {briarThreat,briarStrikeInReach,inHollow} from '../game/briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from '../game/briar-practice-protocol.ts';
+
+type BriarHooks={
+  view:()=>BriarPracticeView|null;
+  active:()=>boolean;
+  now:()=>number;
+  cue:(cue:FieldCue)=>void;
+  canAct:()=>boolean;
+  run:(intent:BriarIntent)=>Promise<{ok:boolean;message:string}>;
+ };
 
 export class BriarControls {
  private readonly state=document.createElement('span');
@@ -13,17 +23,14 @@ export class BriarControls {
  private readonly rationCount=document.createElement('span');
  private readonly status=document.createElement('span');
  private busy=false;
+ private pending:PendingCounter|null=null;
  private key='';
  private playedWarning=0;
  private lastView:BriarPracticeView|null=null;
- constructor(private root:HTMLElement,private hooks:{
-  view:()=>BriarPracticeView|null;
-  active:()=>boolean;
-  now:()=>number;
-  cue:(cue:FieldCue)=>void;
-  canAct:()=>boolean;
-  run:(intent:BriarIntent)=>Promise<{ok:boolean;message:string}>;
- }){
+ private readonly root:HTMLElement;
+ private readonly hooks:BriarHooks;
+ constructor(root:HTMLElement,hooks:BriarHooks){
+  this.root=root;this.hooks=hooks;
   this.state.className='briar-phase';this.state.role='status';
   this.health.className='briar-health';
   const healthLine=document.createElement('div');
@@ -55,18 +62,21 @@ export class BriarControls {
  paint(){
   const active=this.hooks.active();
   if(this.root.hidden===active)this.root.hidden=!active;
-  if(!active){this.key='';this.lastView=null;this.playedWarning=0;return;}
+  if(!active){this.pending=null;this.key='';this.lastView=null;this.playedWarning=0;return;}
   const next=this.hooks.view();
   if(next)this.paintSound(next);
+  const decision=this.pending&&this.hooks.canAct()&&!this.busy?checkCounter(this.pending,next,this.hooks.now()):'cancel';
+  if(decision!=='wait')this.pending=null;
+  if(decision==='swing'){void this.act('strike',true);return;}
   const view=next?.field;
   const phase=view?.foe.phase;
   const counter=!!view&&phase==='opening'&&view.health>0&&briarStrikeInReach(view.player,view.foe.position);
   const mossward=view?.foe.variant==='mossward';
-  const label=!view?'Connecting':!view.health?'Rest at the practice post':
+  const label=this.pending?'Hit ready':!view?'Connecting':!view.health?'Rest at the practice post':
    phase==='warning'?(!briarThreat(view.player,view.foe.warning)?'Clear · wait':mossward?'Sweep · back out':'Rush · sidestep'):phase==='opening'?(counter?'Open · hit':'Step closer'):
    phase==='returning'?'Heading home':phase==='chase'?'In pursuit':phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
-  const swing=canAct&&(!mossward||phase==='opening')&&phase!=='cleared'&&phase!=='patrol'&&phase!=='returning'&&phase!==undefined;
+  const swing=canAct&&(!mossward||phase==='opening'||!!next&&phase==='warning'&&!!queueCounter(next,this.hooks.now()))&&phase!=='cleared'&&phase!=='patrol'&&phase!=='returning'&&phase!==undefined;
   const eat=canAct&&view.health<HOLLOW_HEALTH&&view.snack;
   const text=view?view.health+' / '+HOLLOW_HEALTH+' HP':'– HP';
   const key=[label,text,view?.snack,swing,eat].join(':');
@@ -104,10 +114,16 @@ export class BriarControls {
   event.preventDefault();
   void this.act(action);
  }
- private async act(action:'strike'|'eat'){
+ private async act(action:'strike'|'eat',confirmed=false){
   const view=this.hooks.view();
   if(!view||this.busy||!this.hooks.canAct()||!this.hooks.active()||
-     (action==='strike'?this.attack.disabled:this.snack.disabled))return;
+     (!confirmed&&(action==='strike'?this.attack.disabled:this.snack.disabled)))return;
+  if(!confirmed&&action==='strike'){
+   if(this.pending)return;
+   this.pending=queueCounter(view,this.hooks.now());
+   if(this.pending){this.paint();return;}
+  }
+  this.pending=null;
   this.busy=true;
   this.paint();
   try{

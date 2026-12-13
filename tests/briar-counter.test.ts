@@ -1,0 +1,67 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {checkCounter,queueCounter} from '../src/game/briar-counter.ts';
+import type {BriarPracticeView} from '../src/game/briar-practice-protocol.ts';
+
+const from={x:12,y:8},target={x:12,y:10};
+const warning:BriarPracticeView={encounter:'one',sequence:1,serverAt:900,field:{
+ player:{x:13.2,y:10},health:6,snack:true,message:'',effectUntil:0,
+ foe:{health:7,position:from,phase:'warning',until:1000,warning:{from,target,kind:'lunge'}}
+}};
+const open:BriarPracticeView={...warning,sequence:2,serverAt:1010,field:{...warning.field,
+ foe:{...warning.field.foe,position:target,phase:'opening',warning:null,until:2650}}};
+test('a late sidestep holds one deliberate swing until confirmed contact',()=>{
+ assert.equal(queueCounter(warning,819),null);
+ assert.equal(queueCounter(warning,1061),null);
+ const queued=queueCounter(warning,820)!;
+ assert.equal(checkCounter(queued,warning,980),'wait');
+ assert.equal(checkCounter(queued,warning,1061),'wait');
+ assert.equal(checkCounter(queued,open,1010),'swing');
+ assert.equal(checkCounter(queued,open,1200),'swing');
+ assert.equal(checkCounter(queued,open,1201),'cancel');
+});
+test('no automatic attacks after a hit, leaving reach, a retreat or a different encounter',()=>{
+ const queued=queueCounter(warning,950)!;
+ for(const player of [target,{x:16,y:10}]){
+  const unsafe={...warning,field:{...warning.field,player}};
+  assert.equal(queueCounter(unsafe,950),null);
+  assert.equal(checkCounter(queued,unsafe,950),'cancel');
+ }
+ assert.equal(checkCounter(queued,null,1010),'cancel');
+ assert.equal(checkCounter(queued,{...open,encounter:'other'},1010),'cancel');
+ assert.equal(checkCounter(queued,{...open,field:{...open.field,health:4}},1010),'cancel');
+ assert.equal(checkCounter(queued,{...open,field:{...open.field,player:{x:16,y:10}}},1010),'cancel');
+});
+
+import {BriarControls} from '../src/ui/briar-controls.ts';
+test('two taps during one leap send one counter, and interruption clears a pending tap',async()=>{
+ const old=Object.getOwnPropertyDescriptor(globalThis,'document');
+ class Control {
+  hidden=true;dataset={};style={setProperty(){}};
+  append(){} setAttribute(){} toggleAttribute(){} addEventListener(){}
+  onclick?:()=>void;
+ }
+ const buttons:Control[]=[];
+ Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement(tag:string){
+  const element=new Control();
+  if(tag==='button')buttons.push(element);
+  return element;
+ }}});
+ try{
+  let current=warning,available=true,requests=0;
+  const controls=new BriarControls(new Control() as unknown as HTMLElement,{
+   view:()=>current,active:()=>true,now:()=>current.serverAt,cue:()=>{},canAct:()=>available,
+   run:async intent=>{assert.equal(intent.action,'strike');requests++;return {ok:true,message:'Counter landed.'};}
+  });
+  controls.paint();buttons[0].onclick!();buttons[0].onclick!();
+  assert.equal(requests,0);
+  available=false;controls.paint();available=true;current=open;controls.paint();
+  assert.equal(requests,0);
+  current=warning;controls.paint();buttons[0].onclick!();buttons[0].onclick!();
+  current=open;controls.paint();controls.paint();
+  await Promise.resolve();controls.paint();
+  assert.equal(requests,1);
+ }finally{
+  if(old)Object.defineProperty(globalThis,'document',old);else Reflect.deleteProperty(globalThis,'document');
+ }
+});

@@ -1,9 +1,9 @@
-import {Rehearsal} from '../tools/briar/rehearsal.ts';
+import {Rehearsal,warmup} from '../tools/briar/rehearsal.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SoloBout} from '../tools/briar/session.ts';
 import {shotDiagram,drillFeet} from '../tools/briar/review.ts';
-import {briarThreat,briarWindupMs} from '../src/game/briar-hollow.ts';
+import {briarThreat,briarWindupMs,counterSteps} from '../src/game/briar-hollow.ts';
 
 for(const mode of ['bear','moss','appeal','final'] as const)for(const slow of [false,true]){
  test('Last hit starts at lock, ends on damage, and clears on restart · '+mode+' · '+slow,()=>{
@@ -69,3 +69,19 @@ test('one-dodge rehearsal copies a locked attack and never mutates the original 
   }
  }
 });
+
+for(const kind of ['rush','sweep'] as const)for(const slow of [true,false]){
+ test('Footwork school offers a reachable dodge before the first hit · '+kind+' · '+slow,()=>{
+  const trial=warmup(kind,slow)!;
+  assert.equal(trial.kind.toLowerCase(),kind);
+  assert.equal(trial.attempt.slow,slow);
+  const mark=counterSteps(trial.attempt.state.foe.warning!)[0]!;
+  assert.ok(mark);
+  trial.attempt.walk(mark);
+  for(let i=0;i<300&&!trial.outcome;i++)trial.attempt.tick(13,{x:0,y:0});
+  assert.equal(trial.outcome,'clear');
+  const again=warmup(kind,slow)!;
+  for(let i=0;i<300&&!again.outcome;i++)again.attempt.tick(13,{x:0,y:0});
+  assert.equal(again.outcome,'caught');
+ });
+}

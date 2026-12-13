@@ -39,3 +39,16 @@ export class Rehearsal{
   }
  }
 }
+
+// Let a new player see a real lock before taking damage. Walk a throwaway
+// traveler into the first warning so tuning changes carry into the lesson.
+export function warmup(kind:'rush'|'sweep',slow:boolean){
+ const walker=new SoloBout();
+ walker.start(kind==='rush'?'bear':'moss');
+ walker.walk({x:12.5,y:10});
+ for(let i=0;i<800&&!walker.lastHit;i++)walker.tick(13,{x:0,y:0});
+ if(!walker.lastHit)return;
+ const drill=new Rehearsal(walker.lastHit,slow);
+ drill.attempt.state.message=kind==='rush'?'Step sideways out of the stripe.':'Back out of the fan or circle behind.';
+ return drill;
+}

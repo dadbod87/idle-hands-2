@@ -1,5 +1,5 @@
 import {acornChime} from './acorn-chime.ts';
-import {Rehearsal} from './rehearsal.ts';
+import {Rehearsal,warmup} from './rehearsal.ts';
 import {WoodlandPress} from './press.ts';
 import {reviewHit} from './review.ts';
 import {woodland} from './woodland.ts';
@@ -36,6 +36,8 @@ const press=new WoodlandPress();
 const original=new SoloBout(score=>book.record('solo',score));
 let bout=original;
 let drill:Rehearsal|undefined;
+let lessonKind:'rush'|'sweep'|undefined;
+const passes={rush:0,sweep:0};
 bout.start('bear');
 const hero=new Image();
 const book=new BriarStatement();
@@ -175,17 +177,29 @@ const hud=new BriarControls(get('briar-controls'),{
 });
 get('rehearse').onclick=()=>{
  if(!original.lastHit||drill)return;
- drill=new Rehearsal(original.lastHit,original.slow);
+ beginDrill(new Rehearsal(original.lastHit,original.slow));
+};
+for(const kind of ['rush','sweep'] as const)get(kind).onclick=()=>{
+ if(drill)return;
+ const example=warmup(kind,original.slow);
+ if(example)beginDrill(example,kind);
+ else get('tuition').textContent='Instructor out to lunch. Try another lesson.';
+};
+function beginDrill(attempt:Rehearsal,kind?:'rush'|'sweep'){
+ lessonKind=kind;
+ drill=attempt;
  bout=drill.attempt;
  view=bout.view();
  document.body.dataset.rehearsing='';
  panel.close();
  hud.paint();
-};
+}
 function pause(){
  keys.clear();bout.cancelStep();bout.stop();stopSteering();
  if(panel.open||!ready)return;
- const comparison=drill?.comparison;
+ const school=drill&&lessonKind;
+ if(school&&drill?.outcome==='clear')passes[school]++;
+ const comparison=school?undefined:drill?.comparison;
  const drillNote=drill?.note;
  if(drill){
   bout=original;
@@ -194,8 +208,10 @@ function pause(){
   view=bout.view();
  }
  get('drill').hidden=!bout.lastHit;
- get('verdict').textContent=drillNote??'';
- get('rehearse').textContent=drillNote?'Try that dodge again':'Practice last dodge';
+ (get('warm') as HTMLDetailsElement).open=!!school;
+ get('tuition').textContent=[school?drillNote:'',passes.rush||passes.sweep?'Dodged this visit · Rush '+passes.rush+' · Sweep '+passes.sweep:''].filter(Boolean).join(' ');
+ get('verdict').textContent=school?'':drillNote??'';
+ get('rehearse').textContent=drillNote&&!school?'Try that dodge again':'Practice last dodge';
  reviewHit(bout.lastHit,comparison);
  get('resume').hidden=bout.done;
  get('heading').textContent=drillNote?'Dodge drill':bout.shuffled?bout.replayName:'Briar Hollow';
@@ -241,7 +257,7 @@ function pause(){
  }
  get('score').textContent=report&&bout.done?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();
- get(drillNote?'rehearse':bout.continuing?'continue':bout.done?'replay':'resume').focus({preventScroll:true});
+ get(school??(drillNote?'rehearse':bout.continuing?'continue':bout.done?'replay':'resume')).focus({preventScroll:true});
  if(drillNote)panel.scrollTop=0;
 }
 get('next').onclick=get('menu').onclick=pause;

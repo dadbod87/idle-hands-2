@@ -26,6 +26,18 @@ try{
    const trailMs=Math.round(await page.evaluate(()=>performance.now()));
    await snap('start');
    await click('#menu');
+   await click('#warm > summary');
+   await click('#sweep');
+   await page.locator('#tuition').filter({hasText:'Sweep caught you'}).waitFor();
+   await click('#rush');
+   await page.locator('body[data-rehearsing]').waitFor();
+   await page.keyboard.down('d');
+   await page.getByRole('button',{name:'Quickstep',exact:true}).click();
+   await page.keyboard.up('d');
+   await page.locator('#tuition').filter({hasText:'Rush 1 · Sweep 0'}).waitFor();
+   assert.equal(await page.locator('#review').isVisible(),false);
+   await snap('school');
+   await click('#warm > summary');
    await click('#mixer > summary');
    await click('#master');
    assert.equal(await page.locator('#master').getAttribute('aria-pressed'),'true');

@@ -1,4 +1,4 @@
-import { WorldSounds } from '../audio/world-sounds.ts';
+import { EFFECT_CHANNELS,WorldSounds } from '../audio/world-sounds.ts';
 import { PlaceMusic, type MusicStatus } from '../audio/place-music.ts';
 import { SCORE_NAMES, scoreJourney } from '../audio/score.ts';
 import { isLowerRoom } from '../game/lower-pumpworks-room.ts';
@@ -53,9 +53,15 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
   const music = new PlaceMusic(journey.score, paint);
   const effects = new WorldSounds(paint);
   let rainPreferred = false;
+  let effectsPreferred=false;
   try {
+    effectsPreferred=localStorage.getItem('ih2:world-effects')==='on';
     rainPreferred = localStorage.getItem('ih2:outdoor-rain-sound') === 'on';
     effects.setRainPreference(rainPreferred);
+    for(const channel of EFFECT_CHANNELS){
+      const saved=localStorage.getItem('ih2:mix:'+channel);
+      if(saved?.trim())effects.setLevel(channel,Number(saved));
+    }
     const effectLevel = localStorage.getItem('ih2:effects-volume');
     if (effectLevel !== null) effects.setVolume(Number(effectLevel));
     const level = localStorage.getItem('ih2:music-volume');
@@ -85,16 +91,17 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
   let preferred=autoMusic;
   if(autoMusic){
     try{preferred=localStorage.getItem('ih2:company-music')!=='off';}catch{}
-    const unlock=(e:Event)=>{
-      if(!e.isTrusted||!preferred||music.active||document.hidden||!music.volume)return;
-      if(e.target instanceof Node&&(settings.contains(e.target)||quick.contains(e.target)||controls?.root.contains(e.target)))return;
-      void music.play();
-    };
-    document.addEventListener('pointerdown',unlock,true);
-    document.addEventListener('keydown',unlock,true);
-    document.addEventListener('click',unlock,true);
     document.addEventListener('ih2-narrating',e=>music.narration((e as CustomEvent).detail===true));
   }
+  const unlock=(e:Event)=>{
+    if(!e.isTrusted||document.hidden)return;
+    if(e.target instanceof Node&&(settings.contains(e.target)||quick.contains(e.target)||controls?.root.contains(e.target)))return;
+    if(effectsPreferred&&!effects.enabled&&effects.volume)void effects.enable();
+    if(autoMusic&&preferred&&!music.active&&music.volume)void music.play();
+  };
+  document.addEventListener('pointerdown',unlock,true);
+  document.addEventListener('keydown',unlock,true);
+  document.addEventListener('click',unlock,true);
   function toggle() {
     preferred=!music.active;
     if(autoMusic)try{localStorage.setItem('ih2:company-music',preferred?'on':'off');}catch{}
@@ -127,7 +134,14 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
     const effectsRange = root.querySelector<HTMLInputElement>('#effects-volume')!;
     effectsRange.value = String(Math.round(effects.volume * 100));
     effectsControls = { button: effectsButton, level: root.querySelector('output[for="effects-volume"]')! };
-    effectsButton.addEventListener('click', () => void effects.toggle());
+    effectsButton.addEventListener('click', async()=>{
+      effectsButton.disabled=true;
+      try{
+        await effects.toggle();
+        effectsPreferred=effects.enabled;
+        try{localStorage.setItem('ih2:world-effects',effectsPreferred?'on':'off');}catch{}
+      }finally{effectsButton.disabled=false;}
+    });
     effectsRange.addEventListener('input', () => {
       effects.setVolume(effectsRange.valueAsNumber / 100);
       try { localStorage.setItem('ih2:effects-volume', String(effects.volume)); } catch { /* Optional preference. */ }
@@ -139,6 +153,31 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
       effects.setRainPreference(rainPreferred);
       try { localStorage.setItem('ih2:outdoor-rain-sound', rainPreferred ? 'on' : 'off'); } catch { /* Optional preference. */ }
     });
+    const mix=document.createElement('details');
+    const summary=document.createElement('summary');
+    summary.textContent='Fine-tune sound effects';
+    mix.append(summary);
+    const labels={combat:'Combat and warnings',activity:'Doors, crafting and equipment',weather:'Rain volume'};
+    for(const channel of EFFECT_CHANNELS){
+      const label=document.createElement('label');
+      const slider=document.createElement('input');
+      const output=document.createElement('output');
+      slider.type='range';slider.min='0';slider.max='100';slider.step='1';
+      slider.id='mix-'+channel;
+      slider.value=String(Math.round(effects.level(channel)*100));
+      label.htmlFor=slider.id;
+      output.setAttribute('aria-hidden','true');
+      output.htmlFor.add(slider.id);
+      output.value=slider.value+'%';
+      label.append(labels[channel],output);
+      slider.addEventListener('input',()=>{
+        effects.setLevel(channel,slider.valueAsNumber/100);
+        output.value=slider.value+'%';
+        try{localStorage.setItem('ih2:mix:'+channel,String(effects.level(channel)));}catch{}
+      });
+      mix.append(label,slider);
+    }
+    root.append(mix);
     body.append(root);
     paint();
   });

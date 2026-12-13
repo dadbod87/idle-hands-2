@@ -5,6 +5,17 @@ import {RIVER_CUES,renderRiverCue,type RiverCue} from './river-cues.ts';
 
 export type WorldCue = 'door' | 'gather' | 'craft' | FieldCue | RiverCue | PondNote;
 
+export const EFFECT_CHANNELS=['combat','activity','weather'] as const;
+export type EffectChannel=typeof EFFECT_CHANNELS[number];
+export function effectChannel(cue:WorldCue):EffectChannel{
+  return cue!=='equip'&&FIELD_CUES.some(c=>c===cue)?'combat':'activity';
+}
+export function cueLane(cue:WorldCue){
+  if(cue==='lunge'||cue==='splash'||cue==='briar-rustle')return 'warning';
+  if(cue==='contact'||cue==='block'||cue==='thud'||cue==='counter')return 'impact';
+  return effectChannel(cue);
+}
+
 export function fieldEquipCue(action:unknown):'equip'|undefined{
  if(typeof action!=='string')return;
  if(action==='equip'||action.startsWith('equip-')||action.startsWith('fit-')||
@@ -51,7 +62,19 @@ export class WorldSounds {
   error = false;
   private context?: AudioContext;
   private gain?: GainNode;
-  private voice?: AudioBufferSourceNode;
+  private readonly voices=new Map<ReturnType<typeof cueLane>,AudioBufferSourceNode>();
+  private readonly channels=new Map<EffectChannel,GainNode>();
+  private readonly levels:Record<EffectChannel,number>={combat:1,activity:1,weather:1};
+
+  level(channel:EffectChannel){return this.levels[channel];}
+
+  setLevel(channel:EffectChannel,value:number){
+    if(!Number.isFinite(value)||value<0||value>1)return;
+    this.levels[channel]=value;
+    const bus=this.channels.get(channel);
+    if(bus&&this.context)bus.gain.setTargetAtTime(value,this.context.currentTime,.015);
+    if(channel==='weather')this.syncRain();
+  }
   private rainVoice?: {source: AudioBufferSourceNode; gain: GainNode};
   private rainBuffer?: AudioBuffer;
   private rainHere = false;
@@ -68,6 +91,11 @@ export class WorldSounds {
     if (this.gain) this.gain.gain.value = value;
     this.syncRain();
     this.changed();
+  }
+
+  // Several trusted input events can arrive before the audio context resumes.
+  async enable(){
+    if(!this.context&&!this.error)await this.toggle();
   }
 
   async toggle() {
@@ -94,6 +122,12 @@ export class WorldSounds {
       gain.gain.value = this.volume;
       gain.connect(context.destination);
       this.gain = gain;
+      for(const channel of EFFECT_CHANNELS){
+        const bus=context.createGain();
+        bus.gain.value=this.levels[channel];
+        bus.connect(gain);
+        this.channels.set(channel,bus);
+      }
       const output=context;
       const add=(cue:WorldCue,samples:Float32Array<ArrayBuffer>)=>{
 
@@ -124,13 +158,17 @@ export class WorldSounds {
     const clip = this.clips.get(cue);
     if (!this.enabled || !this.volume || document.hidden || context?.state !== 'running' || !clip || !this.gain) return;
     try {
-      this.stopVoice();
+      const channel=effectChannel(cue);
+      const bus=this.channels.get(channel);
+      if(!bus||!this.levels[channel])return;
+      const lane=cueLane(cue);
+      this.stopVoice(lane);
       const voice = context.createBufferSource();
-      this.voice = voice;
+      this.voices.set(lane,voice);
       voice.buffer = clip;
-      voice.connect(this.gain);
+      voice.connect(bus);
       voice.onended = () => {
-        if (this.voice === voice) this.voice = undefined;
+        if(this.voices.get(lane)===voice)this.voices.delete(lane);
         voice.disconnect();
       };
       voice.start();
@@ -172,7 +210,8 @@ export class WorldSounds {
 
   private syncRain() {
     const context = this.context;
-    if (!this.rainHere || !this.rainPreferred || !this.volume || document.hidden ||
+    const weather=this.channels.get('weather');
+    if (!weather || !this.levels.weather || !this.rainHere || !this.rainPreferred || !this.volume || document.hidden ||
         !this.enabled || context?.state !== 'running' || !this.gain) {
       this.stopRain();
       return;
@@ -187,7 +226,7 @@ export class WorldSounds {
     gain.gain.setValueAtTime(0, time);
     gain.gain.linearRampToValueAtTime(.075, time + .2);
     source.connect(gain);
-    gain.connect(this.gain);
+    gain.connect(weather);
     this.rainVoice = {source, gain};
     source.onended = () => {
       source.disconnect();
@@ -212,9 +251,9 @@ export class WorldSounds {
     rain.source.stop(time + .16);
   }
 
-  private stopVoice() {
-    const voice = this.voice;
-    this.voice = undefined;
+  private stopVoice(lane:ReturnType<typeof cueLane>) {
+    const voice=this.voices.get(lane);
+    this.voices.delete(lane);
     if (!voice) return;
     voice.onended = null;
     try { voice.stop(); } catch { /* The source may not have started. */ }
@@ -223,8 +262,10 @@ export class WorldSounds {
 
   disable() {
     this.enabled = false;
-    this.stopVoice();
+    for(const lane of this.voices.keys())this.stopVoice(lane);
     this.stopRain(true);
+    for(const bus of this.channels.values())bus.disconnect();
+    this.channels.clear();
     this.gain?.disconnect();
     this.gain = undefined;
     const context = this.context;

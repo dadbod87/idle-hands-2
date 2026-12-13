@@ -65,3 +65,7 @@
   #panel-body:has(.place-music-controls) { padding: 12px; }
   .place-music-controls { gap: 8px; }
 }
+
+.place-music-controls summary { cursor:pointer;min-height:44px;padding-block:12px;font-weight:bold; }
+.place-music-controls details { min-width:0; }
+.place-music-controls details output { font-variant-numeric:tabular-nums; }

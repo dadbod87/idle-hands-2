@@ -337,3 +337,9 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
 @media(max-width:419px){
  .traveler-style:has(.dye-tub[open]) .compare-look canvas{max-height:16vh}
 }
+.saved-looks .look-editor{display:grid;gap:6px;min-width:0}
+.saved-looks .look-editor label{grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:center;min-height:44px}
+.saved-looks .look-editor input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;accent-color:#234b40}
+.saved-looks .look-editor [role=alert]:empty{display:none}
+.saved-looks .look-editor [role=alert]{color:#7a3025}
+.saved-looks .look-editor[hidden],.saved-looks .look-editor label[hidden],.traveler-style>button[hidden]{display:none}

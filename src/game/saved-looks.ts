@@ -23,3 +23,18 @@ export function recallLook(current:Dress,look:Look){
  for(const slot of ['head','coat'] as const)result=dip(result,slot,dyeOf(look.dress,slot));
  return result;
 }
+
+// Edit the private book separately from the outfit the town sees. Never copy
+// dyes from garments that are not part of the preview into a saved look.
+export function reviseLook(looks:readonly Look[],index:number,name:string,dress?:Dress){
+ if(!Number.isInteger(index)||index<0||index>looks.length)return null;
+ const previous=looks[index];
+ if(!previous&&!dress)return null;
+ const next=looks.slice();
+ next[index]={name:name.trim(),dress:dress?visibleDress(dress):previous.dress};
+ return isLooks(next)?next:null;
+}
+
+export function wardrobeChange(revision:number,worn:Dress,preview:Dress,looks:Look[],wear:boolean){
+ return {revision,outfit:wear?preview:worn,looks};
+}

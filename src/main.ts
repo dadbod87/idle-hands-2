@@ -1933,10 +1933,10 @@ function openWardrobe(tub=false){
  const id=town?.snapshot?.playerId;
  if(!companyMode||!id)return;
  openPanel('Wardrobe');
- void wardrobe(body,id,dress=>{
+ void wardrobe(body,id,(dress,wornChanged)=>{
   if(town?.snapshot?.playerId!==id)return;
   scene.outfits.set(id,dress);
-  closePanel();focusWorld();feedback.textContent=outfitName(dress)+' · Outfit saved.';
+  closePanel();focusWorld();feedback.textContent=wornChanged?outfitName(dress)+' · Outfit saved.':'Private looks saved. Still wearing '+outfitName(dress)+'.';
  },tub);
 }
 function personalTool(tool:'bag'|'journal'|'equipment'){

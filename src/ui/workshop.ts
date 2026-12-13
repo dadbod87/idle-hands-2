@@ -1,3 +1,5 @@
+import {workshopSources} from './workshop-placement.ts';
+import {furnishingIcon} from '../game/home-identity.ts';
 import {matchesRecipe,recipeWords} from './recipe-search.ts';
 import {orientationMaterials,paintSkills,tradePromotion} from './workshop-progress.ts';
 import {pocketNote,pocketNames} from '../game/maker-pocket.ts';
@@ -611,19 +613,55 @@ export class WorkshopUI {
   const prop=this.state.placements[slot.id];
   return `${slot.label}: ${prop?names[prop]:'empty'}${this.preview===slot.id?(prop?' · selected':' · preview '+names[this.selected]):''}`;
  }
+ private paintFurnitureSlot(control:HTMLButtonElement,slot:(typeof PLACEMENT_SLOTS)[number]){
+  const item=this.state.placements[slot.id];
+  const proposal=!item&&this.preview===slot.id;
+  const shown=item||(proposal?this.selected as PropId:null);
+  const label=this.placementSlotText(slot);
+  const key=JSON.stringify([shown,label,this.state.commission.motif]);
+  if(control.dataset.slotAppearance===key)return;
+  control.dataset.slotAppearance=key;
+  control.setAttribute('aria-pressed',String(this.preview===slot.id));
+  control.replaceChildren();
+  if(shown){
+   const art=document.createElement('img');
+   art.alt='';
+   art.width=art.height=32;
+   art.src=furnishingIcon(shown,this.state.commission.motif);
+   art.className=proposal?'proposal':'placed';
+   control.append(art);
+  }
+  control.append(document.createTextNode(label));
+ }
  private renderPlacement(focusSlot=false){
   const area=this.host.body.querySelector('#placement');if(!area)return;const restoreFocus=focusSlot||area.contains(document.activeElement);area.replaceChildren();
-  const owned=this.p(this.placementCountText());owned.dataset.owned=this.selected;const picture=document.createElement('img');picture.src=this.selected==='teapot'?'/art/cafe/teapot-icon.svg':this.selected==='letterbox'?'/art/commission/letterbox-'+this.state.commission.motif+'-closed.svg':'/art/homes/home-'+this.selected+'-icon.svg';picture.alt=names[this.selected];picture.width=64;picture.height=64;picture.className='furniture-preview';area.append(picture,owned);
+  const owned=this.p(this.placementCountText());owned.dataset.owned=this.selected;const picture=document.createElement('img');picture.src=furnishingIcon(this.selected as PropId,this.state.commission.motif);picture.alt=names[this.selected];picture.width=64;picture.height=64;picture.className='furniture-preview';area.append(picture,owned);
   const hint=this.p('','placement-hint');
   hint.dataset.placementHint='';
   hint.tabIndex=-1;
   hint.setAttribute('role','status');
   area.append(hint);
   const grid=document.createElement('div');grid.className='placement-grid';grid.setAttribute('aria-label','Workshop furniture positions');
-  for(const slot of PLACEMENT_SLOTS){const button=this.button(this.placementSlotText(slot),()=>{this.preview=slot.id;this.lastSlot=slot.id;this.renderPlacement();});button.disabled=!this.host.inside();button.dataset.slot=slot.id;if(this.preview===slot.id)button.classList.add('preview');grid.append(button);}area.append(grid);
+  for(const slot of PLACEMENT_SLOTS){const button=this.button(this.placementSlotText(slot),()=>{this.preview=slot.id;this.lastSlot=slot.id;this.renderPlacement();});button.disabled=!this.host.inside();button.dataset.slot=slot.id;this.paintFurnitureSlot(button,slot);if(this.preview===slot.id)button.classList.add('preview');grid.append(button);}area.append(grid);
+  const choices=()=>workshopSources(this.state,this.selected as PropId,this.remote?.allocatedElsewhere?.(this.selected)??0);
+  const sources=choices();
+  const origin=document.createElement('select');
+  const markSource=()=>{
+   for(const button of grid.querySelectorAll<HTMLButtonElement>('[data-slot]'))
+    button.toggleAttribute('data-moving-from',button.dataset.slot===origin.value);
+  };
+  if(this.preview&&!this.state.placements[this.preview]&&sources.length){
+   for(const source of sources)origin.append(new Option(source.label,source.key));
+   const label=document.createElement('label');
+   label.className='placement-origin';
+   if(sources.length>1)label.append('Take furniture from',origin);
+   else label.textContent=sources[0]!.key==='bag'?'From your bag':'Moving from '+sources[0]!.label;
+   origin.onchange=markSource;
+   area.append(label);
+   markSource();
+  }
   const apply=this.button('Place here',()=>{
    if(!this.preview||!this.host.inside()||this.state.placements[this.preview])return;
-   const placed=Object.entries(this.state.placements).filter(([,prop])=>prop===this.selected);
    const available=(this.state.owned[this.selected as PropId]??0)-(this.remote?.allocatedElsewhere?.(this.selected)??0);
    if(this.remote&&available<=0){
     const message=(this.state.owned[this.selected as PropId]??0)===0?'Make or acquire this furniture before placing it.':'All copies are in your house plot. Return one to the bag there before placing it here.';
@@ -632,7 +670,12 @@ export class WorkshopUI {
     if(this.status)this.status.textContent=message;
     return;
    }
-   const fromSlot=placed.length>=available?placed[0]?.[0]:undefined;
+   if(origin.value&&!choices().some(source=>source.key===origin.value)){
+    hint.hidden=false;
+    hint.textContent='That copy moved. Select the nook again to refresh the preview.';
+    return;
+   }
+   const fromSlot=origin.value&&origin.value!=='bag'?origin.value:undefined;
    this.dispatch({kind:'place',prop:this.selected,slot:this.preview,...(fromSlot?{fromSlot}:{})});
    if(!this.remote){this.preview=null;this.renderPlacement(true);}
   },'primary');
@@ -819,8 +862,7 @@ export class WorkshopUI {
    for(const control of b.querySelectorAll<HTMLButtonElement>('[data-slot]')){
     const slot=PLACEMENT_SLOTS.find(slot=>slot.id===control.dataset.slot);
     if(!slot)continue;
-    const label=this.placementSlotText(slot);
-    if(control.textContent!==label)control.textContent=label;
+    this.paintFurnitureSlot(control,slot);
    }
   }
   for(const el of b.querySelectorAll<HTMLElement>('[data-node]')){const node=this.state.nodes[el.dataset.node as typeof RESOURCE_IDS[number]];el.textContent=`${node.stock} available · ${node.stock>=6?'depot full':`next unit in ${duration(node.lastAt+4*3600_000-now)}`}`;}

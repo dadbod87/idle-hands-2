@@ -553,3 +553,12 @@
 #panel-body .bench-stock {width:100%;min-width:0;min-height:44px;font:inherit;box-sizing:border-box;padding:4px;margin-bottom:5px;}
 
 [data-skills] small {display:block;font-weight:400;overflow-wrap:anywhere;}
+
+#placement{container-type:inline-size}
+.placement-grid button img{width:32px;height:32px;float:left;margin:0 6px 2px 0;object-fit:contain}
+.placement-grid button img.proposal{opacity:.6}
+.placement-grid button[data-moving-from]{outline:2px dashed #854225;outline-offset:-4px}
+.placement-grid button[data-moving-from]:focus-visible{outline:3px solid #19605d;outline-offset:2px}
+.placement-origin{display:block;font-size:.9rem;overflow-wrap:anywhere;margin-bottom:6px}
+.placement-origin select{display:block;width:100%;min-height:44px;font-size:1rem}
+@container (min-width: 25rem){.placement-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

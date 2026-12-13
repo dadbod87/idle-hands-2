@@ -17,13 +17,23 @@ Try these in any order from the square.
   Move with WASD or arrows, tap or click to walk, or drag to steer.
   In Briar Hollow, press Q or tap Step while moving to quickstep.
   From rest you sidestep right relative to the way you face. The button
-  counts down until your next step. You can still get hit mid-step.
+  counts down until your next step. Tap before Step to dash toward
+  that spot, then finish the walk. An X on a destination means the
+  attack covers it. You can still get hit mid-step.
   Cross the fence. Step sideways out of the lane, wait for the rush
   to pass, then press Space or tap Hit twice. R eats your oatcake.
 
   Choose Practice to pause. Start with the Bailiff at 70% speed.
   Under Volume & attack sounds, turn on Sound to hear both tells.
-  It starts muted. Next bout opens the results and Pip’s incident report.
+  Sound starts muted. Listen for a rising pair of notes when the enemy
+  opens up. Open Practice after a hit and drag the Last hit slider.
+  The white dot shows your feet. Mint diamonds show possible escapes.
+
+  Next bout opens your result, Pip’s incident report and the Woodland
+  press. Answer Pip and try the extra challenge in the postscript.
+  Open the press to save your last win as a PNG. Between fights you
+  can also tap the press left of the path from the safe side of the
+  posts. The next win replaces your picture.
 
   One oatcake carries your health and snack through four rounds.
   Choose Next bout and Continue circuit between rounds. Bare paws
@@ -45,7 +55,11 @@ Try these in any order from the square.
   pocket to your beds. Preview a planting, then confirm it. Your first
   radish takes five real minutes. It waits safely until harvested.
 * Visit the three material depots in Places. Try a planter at the bench.
-  Fit a joiner's pocket to follow a job instead. Changing pockets is free.
+  Pin a recipe to Journal to find the next ingredient for this visit.
+  It spends nothing. Fit a joiner's pocket to follow a job instead.
+  Changing pockets is free.
+* Inside the workshop, preview furniture in a nook before placing it.
+  When you have more than one copy, pick the bag or a specific nook.
 * Find Quay in Places. Survey three gold markers for a Journal chart.
   Choose a home and fill Iona's orders. Two ledgers unlock glassmaking.
   The coast runs at playtest speed and keeps its own goods.

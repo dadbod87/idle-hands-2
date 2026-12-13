@@ -8,13 +8,17 @@ December 12, 2026 · Local browser playtest. [Production checklist](../../idle-h
 
 ![After the investigation and the fairground survey, the map still hides unvisited sectors](atlas.png)
 
+## Follow the blue thread
+
+New residents receive one illustrated clue at a time. Follow the guided walk or explore freely and use Atlas to catch up. Steer away during a walk to stop and use **Resume** in Field notes to continue. After Riverwalk, follow the thunder to South meadow or plant your first grave bloom in Willow meadow.
+
 ## The Last Ferry · spoken stories
 
 ![Moonlit ferry and sign-in screen](ferry.png)
 
-Choose **Listen to the story** at the entrance or **Listen** beside a passage in Atlas. The recording drives the word reveal. Pause, resume, replay or choose **Show all** to end narration and read immediately. Reduced motion keeps the text visible while highlighting the current word. [Phone registration with reduced motion](ferry-phone.png).
+Choose **Begin your adventure** to part the mist and start the narrated crossing. Choose **Listen** beside a letter or passage in Atlas. The recording drives the word reveal. Pause, resume, replay or choose **Show all** to end narration and read immediately. Reduced motion keeps the text visible while highlighting the current word. [Phone registration with reduced motion](ferry-phone.png).
 
-Ferry letters in Atlas stores completed chapters in order and each distinct lantern memory once. Select a letter to read or replay the performance. Exploring ahead does not reveal unearned chapters.
+The Ferry letters section in Atlas stores completed chapters in order and each distinct lantern memory once. Select a letter to read or replay the performance. Exploring ahead does not reveal unearned chapters.
 
 Twenty prerecorded clips cover the opening, five main clues, the ending, the first planter lesson and three lantern memories. See [cast](../../../public/audio/ferry/CREDITS.txt). These are synthetic performances. No service key is shipped to the browser. Record once, then serve the clips locally. The player ignores passages that no longer match the recording. Add a new authored passage by setting its data-spoken attribute to a unique score key, then supplying the matching ordered recordings, exact text and per-word starts in milliseconds. No chat or names are read aloud.
 

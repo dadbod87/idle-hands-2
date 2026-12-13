@@ -360,7 +360,7 @@ const worldResize=new ResizeObserver(entries=>{
 worldResize.observe(worldContainer);
 let glasshouseUI:GlasshouseBoard|undefined;
 let cafeUI:CafeUI|undefined;let snackShelfUI:SnackShelfUI|undefined;let gardenUI:GardenUI|undefined;let carpentryUI:CarpentryUI|undefined;let commissionUI:CommissionUI|undefined;
-let namedWalk:{room:Room;stopId:string;startedRoom:string;owner:string;arrive?:()=>void}|null=null;
+let namedWalk:{room:Room;stopId:string;startedRoom:string;legName?:string;owner:string;arrive?:()=>void}|null=null;
 let placeWalk:{room:Room;stopId:string;owner:string}|null=null;
 let ready = false;
 let riverSurvey:RiverSurvey|null=null;
@@ -603,7 +603,25 @@ let walkedDistance=0,confirmedDistance=0,movementEpoch=0,confirmedContext=contex
 // Predict a short visible walk, then wait for confirmation without cancelling the route.
 // Keep the existing server's two-tile burst limit and movement rate checks authoritative.
 scene.movementBudget=()=>!townMode?Infinity:!town?.snapshot||town.retryAvailable||contextKey(session.room,homePlotId)!==confirmedContext?0:Math.max(0,1.5-(walkedDistance-confirmedDistance));
-scene.onSteer=()=>{namedWalk=null;placeWalk=null;pendingHomePlotId=undefined;pendingDistrictId=undefined;};
+scene.showGuidedTrail=()=>companyMode&&!!namedWalk;
+scene.onSteer=()=>{
+ const interrupted=namedWalk;
+ namedWalk=null;placeWalk=null;pendingHomePlotId=undefined;pendingDistrictId=undefined;
+ if(!companyMode||!interrupted?.legName||feedback.textContent!=='Walking to '+interrupted.legName+'.')return;
+ const room=session.room;
+ const destination=interrupted.legName;
+ const resume=document.createElement('button');
+ resume.type='button';resume.className='resume-thread';
+ resume.textContent='Resume · '+destination;
+ resume.onclick=()=>{
+  if(!resume.isConnected||panel.open||needResync||session.locked)return;
+  if(town?.snapshot?.playerId!==interrupted.owner||session.room!==room){
+   feedback.textContent='Choose a fresh route in Atlas.';return;
+  }
+  goNamedDestination(interrupted.room,interrupted.stopId,interrupted.arrive);
+ };
+ feedback.replaceChildren(resume);
+};
 scene.onMovement=distance=>{if(townMode)walkedDistance+=distance;};
 function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
  const choosingResident=residentId!==snapshot.playerId;
@@ -1711,7 +1729,7 @@ function followNamedWalk(){
   finishNamedArrival(stop);return;
  }
  if(!session.approach(stop.id)){namedWalk=null;feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
- target.startedRoom=session.room;feedback.textContent='Walking to '+stop.name+'.';
+ target.startedRoom=session.room;target.legName=stop.name;feedback.textContent='Walking to '+stop.name+'.';
 }
 // A short final stride can land between movement broadcasts. The panel
 // must not promise a usable bench until the server also sees us in range.

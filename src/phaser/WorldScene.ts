@@ -1,3 +1,4 @@
+import {threadStitches} from '../art/blue-thread.ts';
 import {RiverMill,type MillView} from './RiverMill.ts';
 import {WickLight} from './WickLight.ts';
 import type {WickGarden} from '../game/wick-garden.ts';
@@ -318,17 +319,41 @@ export class WorldScene extends Phaser.Scene {
   // A menu can retain a quiet world frame without accumulating held input or
   // counting its intentional redraw interval as playable-world frame latency.
   private samplePresentationFrames=true;
+  showGuidedTrail?:()=>boolean;
+  private thread?:Phaser.GameObjects.Graphics;
+  private threadFrame=-1;
   private walkMark?: Phaser.GameObjects.Graphics;
 
   private paintWalkMark() {
     if (!this.walkMark) return;
     const target = this.session.locked || document.hidden ? undefined : this.session.path.at(-1);
     this.walkMark.setVisible(!!target);
+    if(this.thread){
+      const visible=!!target&&!!this.showGuidedTrail?.();
+      if(visible){
+        const frame=Math.floor(performance.now()/100);
+        if(!this.thread.visible||this.threadFrame!==frame){
+          this.thread.clear();this.threadFrame=frame;
+          for(const {point,dx,dy,index,distance} of threadStitches(this.session.position,this.session.path)){
+            const x=(point.x+.5)*TILE,y=(point.y+.5)*TILE;
+            const glow=!this.reducedMotion.matches&&(index+Math.floor(frame/2))%6===0;
+            const fade=Math.min(1,(11-distance)/3);
+            for(const [width,color] of [[5,0x174c60],[2,glow?0xffe79a:0x96f4fb]] as const){
+              this.thread.lineStyle(width,color,fade*.95);
+              this.thread.lineBetween(x-5*dx,y-5*dy,x+5*dx,y+5*dy);
+              if(index%3===0)for(const side of [-1,1])
+                this.thread.lineBetween(x+5*dx,y+5*dy,x-dx+side*4*dy,y-dy-side*4*dx);
+            }
+          }
+        }
+      }
+      this.thread.setVisible(visible);
+    }
     if (target) this.walkMark.setPosition((target.x + .5) * TILE, (target.y + .5) * TILE);
   }
   resetPresentationFrame(activePlay=true){
     this.samplePresentationFrames=activePlay;this.keys.clear();this.movementReset=true;this.lastFrame=0;
-    if (!activePlay) { this.walkMark?.setVisible(false); this.orchardMotion=null; }
+    if (!activePlay) { this.walkMark?.setVisible(false);this.thread?.setVisible(false); this.orchardMotion=null; }
   }
   private canopyTransformWrites=0;
   private canopies:Array<{key:string;image:Phaser.GameObjects.Image;phase:number;baseX:number}>=[];
@@ -2171,6 +2196,7 @@ export class WorldScene extends Phaser.Scene {
       label(9.5,14,'Square ↓');
     }
     // A single static chalk mark. It follows the accepted world target, below the actor.
+    this.thread=this.add.graphics().setDepth(-.6).setVisible(false);
     this.walkMark = this.add.graphics().setDepth(-.5).setVisible(false);
     this.walkMark.lineStyle(2, 0x394d42, .9).fillStyle(0xf7edcb, .9);
     this.walkMark.fillEllipse(0, 0, 21, 14).strokeEllipse(0, 0, 21, 14);
@@ -2240,7 +2266,9 @@ export class WorldScene extends Phaser.Scene {
       touch=null;this.fieldSteering=null;
       if(touchRing)touchRing.hidden=true;
     };
-    const clear = () => { cancelTouch();this.orchardMotion=null;this.gardenMotion=null;this.carpentryMotion=null;this.noticeReveal=0;this.noticeboardView?.setAlpha(1);this.movementReset=true;this.keys.clear(); this.session.stop();this.walkMark?.setVisible(false);this.clearBridgeCeremony();this.clearHomeOpening();this.ciderTray?.settle();this.updateAmbient(0); };
+    const clear = () => {
+      if(this.session.path.length&&this.showGuidedTrail?.())this.onSteer?.();
+      cancelTouch();this.orchardMotion=null;this.gardenMotion=null;this.carpentryMotion=null;this.noticeReveal=0;this.noticeboardView?.setAlpha(1);this.movementReset=true;this.keys.clear(); this.session.stop();this.walkMark?.setVisible(false);this.thread?.setVisible(false);this.clearBridgeCeremony();this.clearHomeOpening();this.ciderTray?.settle();this.updateAmbient(0); };
     const readingFocus=(event:FocusEvent)=>{
       if(!(event.target instanceof HTMLElement))return;
       if(event.target.closest('dialog'))cancelTouch();

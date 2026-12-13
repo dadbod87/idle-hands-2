@@ -16,3 +16,5 @@
 #panel .ferry-letter .voice-controls{justify-content:center;color:#fff2cf}
 #panel .ferry-letter .voice-controls button{color:inherit;background:transparent}
 @media(max-height:560px){#panel .ferry-letter svg{display:none}#panel .ferry-letter p{font-size:14px}#panel:has(.ferry-letter){margin:auto}}
+#feedback .resume-thread{max-width:100%;min-height:32px;padding:4px 10px;border:1px solid #32707b;background:#e0f2ec;color:#123d4a;border-radius:8px;font:600 14px system-ui;cursor:pointer;white-space:normal}
+#feedback .resume-thread:hover,#feedback .resume-thread:focus-visible{background:#c3e5e2;text-decoration:underline}

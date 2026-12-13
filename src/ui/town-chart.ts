@@ -1,3 +1,4 @@
+import {surveyBook} from './survey-book.ts';
 import {chartRoute,destinations,markedStop} from '../game/atlas-route.ts';
 import {COMMONS_PATHS,COMMONS_PONDS,COMMONS_TREES} from '../game/town-expansion.ts';
 import type {Point} from '../game/world.ts';
@@ -5,9 +6,9 @@ import type {Point} from '../game/world.ts';
 export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:string)=>void){
  const group=document.createElement('section');
  const viewport=document.createElement('div');
- viewport.style.cssText='overflow:auto;max-height:45vh;border:2px solid #a78550;border-radius:10px;margin:10px auto;max-width:520px';
+ viewport.style.cssText='overflow:auto;overflow-anchor:none;scroll-margin-top:72px;max-height:45vh;border:2px solid #a78550;border-radius:10px;margin:10px auto;max-width:520px';
  const canvas=document.createElement('canvas');
- canvas.width=768;canvas.height=576;canvas.style.cssText='display:block;width:100%;max-width:none';
+ canvas.width=768;canvas.height=576;canvas.style.cssText='display:block;width:100%;max-width:none;touch-action:pan-x pan-y';
  const select=document.createElement('select');
  select.setAttribute('aria-label','Charted destination');
  select.style.cssText='display:block;width:100%;min-height:44px;font:inherit;padding:6px';
@@ -19,24 +20,38 @@ export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:strin
  const caption=document.createElement('p');caption.setAttribute('role','status');
  viewport.append(canvas);group.append(viewport,select,zoom,go,caption);
  zoom.textContent='Zoom in';
- let expanded=false;
+ let expanded=false,sector:number|undefined;
+ const book=surveyBook(marks,point,id=>{
+  sector=id;
+  if(id!==undefined)select.value='';
+  paint();if(expanded)center();
+ });
+ group.append(book);
  function center(){
-  const target=stops.find(s=>s.id===select.value)?.point??point??{x:64,y:48};
+  const target=sector!==undefined?{x:sector%16*8+4,y:Math.floor(sector/16)*8+4}:stops.find(s=>s.id===select.value)?.point??point??{x:64,y:48};
   viewport.scrollLeft=target.x/128*canvas.clientWidth-viewport.clientWidth/2;
   viewport.scrollTop=target.y/96*canvas.clientHeight-viewport.clientHeight/2;
  }
+ // Narration and the dialog scrollbar can both resize the chart after a
+ // selection. Follow those layout changes, without fighting manual pans.
+ const layout=new ResizeObserver(()=>{
+  if(!group.isConnected){layout.disconnect();return;}
+  if(expanded)center();
+ });
+ layout.observe(viewport);
  zoom.onclick=()=>{
   expanded=!expanded;
   canvas.style.width=expanded?'220%':'100%';
   zoom.textContent=expanded?'Zoom out':'Zoom in';
-  center();
+  viewport.scrollIntoView({block:'nearest'});
+  requestAnimationFrame(center);
  };
  canvas.onclick=e=>{
   const r=canvas.getBoundingClientRect();
   const id=markedStop(marks,{x:128*(e.clientX-r.left)/r.width,y:96*(e.clientY-r.top)/r.height},Math.max(2,128*16/r.width));
-  if(id){select.value=id;paint();}
+  if(id){book.open=false;sector=undefined;select.value=id;paint();}
  };
- select.onchange=()=>{paint();center();};
+ select.onchange=()=>{book.open=false;sector=undefined;paint();center();};
  go.onclick=()=>{if(select.value)walk(select.value);};
  function paint(){
  const route=chartRoute(marks,point,select.value);
@@ -44,7 +59,7 @@ export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:strin
  go.hidden=!chosen;
  go.disabled=!!point&&!route;
  go.textContent='Guide me to '+(chosen?.name??'');
- caption.textContent=!chosen?'Gold squares mark familiar places. Tap a square or choose a destination above.':
+ caption.textContent=sector!==undefined?'The outlined sector is still uncharted. Walk toward it to reveal the land.':!chosen?'Gold squares mark familiar places. Tap a square or choose a destination above.':
   route?'Dotted line to '+chosen.name+' · Hidden stretches stay dark. Move manually to cancel the walk.':
   point?'No clear route from here. Step onto open ground and try again.':'Return to Ledgerwick to preview this route.';
  const g=canvas.getContext('2d')!;
@@ -65,6 +80,12 @@ export function townChart(marks:Set<string>,point:Point|undefined,walk:(id:strin
   g.strokeStyle='#ffefb5';g.lineWidth=.8;g.setLineDash([1.5,1]);g.stroke();
  }
  g.restore();
+ if(sector!==undefined){
+  const x=sector%16*8,y=Math.floor(sector/16)*8;
+  g.lineWidth=.7;g.strokeStyle='#ffdc7c';g.strokeRect(x+.4,y+.4,7.2,7.2);
+  g.font='bold 3.4px Georgia';g.textAlign='center';g.fillStyle='#ffdc7c';
+  g.fillText(String.fromCharCode(65+sector%16)+(1+Math.floor(sector/16)),x+4,y+5,6.8);
+ }
  const labels=[];
  for(const stop of stops){
   labels.push(stop.name);const {x,y}=stop.point;

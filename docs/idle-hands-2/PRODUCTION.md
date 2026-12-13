@@ -60,6 +60,7 @@ Related IH2 tasks 206, 229, 230, 232.
 
 - [x] Reveal sectors only near accepted movement, retain dark outlined territory and persist discoveries per account. See [company evidence](../evidence/company/README.md).
 - [x] Check selection, fog secrecy and all 210 directed routes between 15 [Atlas destinations](../../tests/atlas-route.test.ts).
+- [x] Confirm [every sector is reachable from arrival](../../tests/ledgerwick-survey.test.ts), unlock 12 illustrated survey prints from earlier exploration and outline a missing sector without revealing its terrain.
 - [ ] Check landmark selection, zoom, keyboard and touch on physical screens. Add player heading and verify guided walking, secret paths and locked doors in the browser.
 - [ ] Extend charts to Inkwood, Mossbank, the valley, underground floors and neighborhood districts. Separate terrain knowledge from temporary party markers.
 - [ ] Give every route a walking option, cancel control, accessible text directions and an explanation for locked passages.

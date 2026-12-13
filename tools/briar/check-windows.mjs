@@ -1,7 +1,7 @@
 // On-demand local simulation only. No game server, saved state, or scheduler.
 // Run from the repository root with Node 24, e.g. 7200 seconds in 900 s windows.
 import {spawnSync} from 'node:child_process';
-import {mkdirSync,mkdtempSync,readdirSync,writeFileSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readdirSync,renameSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
@@ -48,10 +48,16 @@ export function retry(attempt,record){
  }
 }
 
+// Refresh discovery for each window. New files and renames can arrive
+// between samples when a detached worktree is advanced to a new commit.
+export function focusedTests(names){
+ const group=/^(briar-|monster-pursuit|bag-|nearby-chat|recipe-pin|workshop-(placement|album|plan-jobs)|field-training|weapon-practice|sluice-step)/;
+ return names.filter(f=>group.test(f)&&/^[a-z0-9-]+\.test\.(ts|mjs)$/.test(f))
+  .sort().map(f=>'tests/'+f);
+}
+
 async function run(){
  const chunks=windows(Number(process.argv[2]??900),Number(process.argv[3]??900));
- const inputs=readdirSync('tests').filter(f=>/^(briar-|monster-pursuit|bag-|nearby-chat|recipe-pin|workshop-placement|field-training|weapon-practice)/.test(f)&&/\.test\.(ts|mjs)$/.test(f)).sort().map(f=>'tests/'+f);
- assert.ok(inputs.length>0);
  const parent='.local/footwork-checks';
  mkdirSync(parent,{recursive:true});
  const out=mkdtempSync(join(parent,'run-'));
@@ -61,13 +67,15 @@ async function run(){
   const row={at:new Date().toISOString(),...info};
   console.log(JSON.stringify(row));
   records.push(row);
-  writeFileSync(join(out,'summary.json'),JSON.stringify(records,null,2)+'\n');
+  const pending=join(out,'summary.tmp');
+  writeFileSync(pending,JSON.stringify(records,null,2)+'\n');
+  renameSync(pending,join(out,'summary.json'));
  };
  let end=performance.now(),failed=false;
  for(const [i,duration] of chunks.entries()){
   end+=duration*1000;
   const commit=spawnSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).stdout?.trim();
-  record({window:i+1,commit,duration});
+  record({window:i+1,commit,duration,counter:'continuous'});
   const execute=(label,n,args,timeout)=>{
    assert.ok(timeout>0,'Window exhausted');
    const r=spawnSync(process.execPath,['--experimental-strip-types',...args],{
@@ -80,7 +88,12 @@ async function run(){
    return r.stdout;
   };
   try{
-   retry(n=>execute('tests',n,['--test',...inputs],Math.min(70000,end-performance.now()-6500)),record);
+   retry(n=>{
+    const inputs=focusedTests(readdirSync('tests'));
+    assert.ok(inputs.length>0,'No focused tests found');
+    writeFileSync(join(out,[i+1,'inputs',n].join('-')+'.json'),JSON.stringify(inputs,null,2)+'\n');
+    return execute('tests',n,['--test',...inputs],Math.min(70000,end-performance.now()-6500));
+   },record);
    const result=retry(n=>{
     const left=end-performance.now(),seconds=Math.floor((left-1200)/1000);
     assert.ok(seconds>=5,'Too little time for trial');

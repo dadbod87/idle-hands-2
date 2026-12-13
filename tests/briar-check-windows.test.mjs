@@ -27,3 +27,11 @@ test('receipt checks reject compensating errors across clients even if global to
  clients[0].receipts--;clients[1].receipts++;
  assert.throws(read);
 });
+
+test('each check discovers new practice and workshop tests without running browser specs',async()=>{
+ const {focusedTests}=await import('../tools/briar/check-windows.mjs');
+ const names=['briar-review.test.ts','briar-review.spec.ts','briar-test.txt','briar-check-windows.test.mjs','bag-../../example.test.ts'];
+ assert.deepEqual(focusedTests(names),['tests/briar-check-windows.test.mjs','tests/briar-review.test.ts']);
+ names.splice(0,1,'workshop-plan-jobs.test.ts','workshop-album.test.ts','sluice-step.test.ts');
+ assert.deepEqual(focusedTests(names),['tests/briar-check-windows.test.mjs','tests/sluice-step.test.ts','tests/workshop-album.test.ts','tests/workshop-plan-jobs.test.ts']);
+});

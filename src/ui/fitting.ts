@@ -38,14 +38,14 @@ export class FittingMirror{
   this.forget.textContent='Clear comparison';
   this.status.role='status';
   this.keep.onclick=()=>{
-   const data=this.read(),art=this.portrait.querySelector('svg');
+   const data=read(),art=this.portrait.querySelector('svg');
    if(!data.fitting||!art)return;
    data.fitting.kept={art:art.cloneNode(true) as SVGSVGElement,facts:outfitFacts(data)};
    this.paint(data);
    this.status.textContent='Outfit kept for this visit. Change gear to compare.';
   };
   this.forget.onclick=()=>{
-   const data=this.read();
+   const data=read();
    if(data.fitting)delete data.fitting.kept;
    this.paint(data);
    this.keep.focus();

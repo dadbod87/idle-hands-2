@@ -28,6 +28,7 @@
     "woodland-certificate.spec.ts",
     "woodland-shared.spec.ts",
     "workbench-outing.spec.ts",
+    "workshop-rugs.spec.ts",
     "workshop.spec.ts"
   ],
   "2": [

@@ -24,10 +24,12 @@ Try these in any order from the square.
   to pass, then press Space or tap Hit twice. R eats your oatcake.
 
   Choose Practice to pause. Start with the Bailiff at 70% speed.
+  Open Footwork school to try one rush or sweep before your first
+  real fight. Your instructor has tenure. Sadly, so does his paw.
   Under Volume & attack sounds, turn on Sound to hear both tells.
   Sound starts muted. Listen for a rising pair of notes when the enemy
   opens up. Open Practice after a hit and drag the Last hit slider.
-  The white dot shows your feet. Mint diamonds show possible escapes.
+  The white dot shows your feet. Gold tracks your retry. Mint diamonds show possible escapes.
   Practice last dodge replays the exact attack with Step ready. Try a
   different route without spending health or losing your original bout.
   Press Step just before it is ready and the game holds that one input
@@ -130,4 +132,16 @@ this preview save as a source of shared town balances.
 
 In Journal, open Workshop rugs. Finish a planter for Marigold field
 or earn a Dry Socks stamp for Under the bridge. Preview any design.
-Choose Lay this rug to change the floor. Hearth star is always available.
+Earn all four stamps for Royal laundry. Choose Lay this rug to change
+the floor. Hearth star is always available.
+
+WORKSHOP TIPS
+
+* Use the bench planner to total materials and check bag space before
+  ordering anything. Pin a recipe and try it in an empty nook first.
+* In Journal, save up to three errands. Look under Workshop prints
+  after your first print to see your museum sets and clues for missing
+  pictures. Try a print in your room before hanging it.
+* Star favorite items in Bag. On the enlarged character portrait,
+  choose Keep outfit to compare. Change gear, then reopen the portrait
+  to see the changes. The mirror forgets when you end your visit.

@@ -159,3 +159,11 @@ The [planter shopping list](phone-pinned-planter.png) shows the next available i
 From the game root on Node 24, `node tools/briar/check-windows.mjs 7200 900` starts two hours of focused tests and ten-client simulation in 15-minute windows. It creates a fresh local evidence directory, records the checked revision and saves each attempt separately. A failed subprocess can retry once within the remaining window. A second error stays visible and the overall command fails after the remaining windows. This foreground process cannot resume a closed app or a sleeping machine. It starts no recurring service.
 
 A two-window smoke test with 42 and 21 seconds as arguments completed twice with 21 wins and 21 receipts each. Three standalone tests verify bounded windows, retry behavior and rejection of mismatched receipts even when aggregate totals coincide. These checks are additional to the 1,043 at the gameplay checkpoint.
+
+### December 13 · Two-hour local run
+
+[Per-window results and gameplay revisions](morning.json) cover eight starts from 06:23 to 08:08 Pacific. The final window was shortened to finish by 08:22:36. A local supervisor ran focused tests before each timed trial. All eight batches passed on their first attempt with one database-only skip per batch. The separate disposable PostgreSQL run above covers the database cases.
+
+Across 7,072 seconds of simulation, the ten clients completed 139,135 ticks, 12,774 wins and 12,774 victory callbacks. There were 362 deliberate pauses and 0 expired queued counters. The largest observed tick gap was 70 ms. Simulated view delays ranged from 0 to 180 ms. The trial replays submissions to check deduplication without a network connection.
+
+The reusable command added at 059a0016 also completed two 300-second windows with 84 passing checks in each and 535 matching wins and callbacks in each. Those overlapping trials are excluded from the two-hour totals. No background job was installed.

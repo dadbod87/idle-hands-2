@@ -40,7 +40,7 @@ for(const [tag,name] of markup.matchAll(/<\w+ [^>]*?id="([^"]+)"[^>]*>/g)){
 }
 const get=name=>{assert.ok(controls.has(name),name);return controls.get(name);};
 const actor={setOrigin(){return this;},setScale(){return this;},setFrame(){return this;},setPosition(){return this;},setDepth(){return this;}};
-let scene,snapshot;
+let scene,snapshot,showSteps;
 class Scene{
  game={canvas};scale={on(){}};textures={addSpriteSheet(){}};add={image:()=>actor};
  cameras={main:{width:448,height:464,setZoom(){return this;},centerOn(){},getWorldPoint:(x,y)=>({x,y})}};
@@ -65,7 +65,7 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
  const original=new Map();
  for(const [key,value] of Object.entries({AudioContext,HTMLElement:Element,HTMLButtonElement:Button,window:new Element(),document:fakeDocument,
    matchMedia:()=>({matches:false}),TRAVELER:'fixture',ResizeObserver:class{observe(){}},Image:class{set src(_){this.onload();}},
-   testPhaser:phaser,testArt:class{paint(view){snapshot=view;}}})){
+   testPhaser:phaser,testArt:class{paint(view,_at,_dt,_reduced,_print,steps){snapshot=view;showSteps=steps;}}})){
   original.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
   Object.defineProperty(globalThis,key,{configurable:true,value});
  }
@@ -159,6 +159,21 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.ok(sources.filter(v=>!v).length>16);
   assert.match(get('challenge').textContent,/Circuit won/);
   assert.equal(get('continue').hidden,true);
+  get('bare').click();
+  await tick();
+  assert.equal(showSteps,false);
+  assert.equal(snapshot.field.health,2);
+  assert.equal(snapshot.field.snack,false);
+  tap({x:12.5,y:10});
+  for(let i=0;i<300&&get('next').hidden;i++)await tick();
+  assert.equal(snapshot.field.health,0);
+  get('next').click();
+  assert.match(get('challenge').textContent,/Out on round 1/);
+  assert.equal(get('continue').hidden,true);
+  get('bear').click();
+  await tick();
+  assert.equal(showSteps,true);
+  assert.equal(snapshot.field.health,6);
  }finally{
   hooks.deregister();
   for(const [key,value] of original)if(value)Object.defineProperty(globalThis,key,value);else delete globalThis[key];

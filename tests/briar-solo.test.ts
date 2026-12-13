@@ -153,3 +153,33 @@ test('slow practice scales movement and warning clocks together and can be turne
  regular.tick(50,idle);
  assert.deepEqual(slow.state,regular.state);
 });
+
+test('Bare paws can be cleared through all four rounds with a single hit of health and no food',()=>{
+ const game=new SoloBout();
+ game.startCircuit(true);
+ for(let round=0;round<4;round++){
+  assert.equal(game.suddenDeath,true);
+  game.act('eat');
+  assert.equal(game.state.health,2);
+  assert.equal(game.state.snack,false);
+  game.walk({x:12.5,y:10});
+  let last=0;
+  for(let i=0;i<500&&!game.done;i++){
+   game.tick(40,idle);
+   const {foe,player,at,attackAt}=game.state;
+   if(foe.warning&&foe.until!==last){
+    last=foe.until;
+    game.walk(counterSteps(foe.warning)[0]!);
+   }
+   if(foe.phase==='opening'&&at>=attackAt&&briarStrikeInReach(player,foe.position))game.act('strike');
+   game.view();
+  }
+  assert.match(game.report!.summary,/Untouched/);
+  assert.equal(game.advance(),round!==3);
+ }
+ assert.match(game.challenge,/Bare paws won/);
+ game.startCircuit();
+ assert.equal(game.suddenDeath,false);
+ assert.equal(game.state.health,6);
+ assert.equal(game.state.snack,true);
+});

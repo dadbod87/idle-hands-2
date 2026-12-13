@@ -46,7 +46,7 @@ export class BriarScorecard{
   const {kind,result}=this.latest;
   const missing=(Object.keys(titles) as Bout[]).filter(k=>k!=='final'&&!this.clean.has(k));
   const verdict=result==='clean'?'Untouched':result==='lost'?'Defeat':'Won with a scratch';
-  const hint=kind==='final'?'Dodge both attacks. Wait for the second footprint pair before hitting.':kind==='first'?'Step sideways as the bear lowers his shoulders.':
+  const hint=kind==='final'?'Dodge both attacks. Wait for the second attack to pass before hitting.':kind==='first'?'Step sideways as the bear lowers his shoulders.':
    kind==='rematch'?'Circle past the paw, then sidestep the rush.':'Slip past the fan before the leaves fold.';
   return {
    summary:titles[kind]+' · '+verdict,

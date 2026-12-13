@@ -113,7 +113,7 @@ get('master').onclick=get('sound').onclick=async()=>{
   cue('bell');
  }catch{
   get('sound').textContent='Muted';
-  get('sampleStatus').textContent='Audio unavailable. Follow the footprints and warning bar.';
+  get('sampleStatus').textContent='Audio unavailable. Follow the warning area and bar.';
  }finally{changingSound=false;}
 };
 const hud=new BriarControls(get('briar-controls'),{
@@ -141,20 +141,21 @@ function pause(){
  get('continue').hidden=!bout.continuing;
  get('rounds').hidden=!bout.recap;
  get('recap').textContent=bout.recap;
- get('circuit').textContent=bout.challenge?'Restart circuit · Four bouts':'One oatcake · Four bouts';
+ get('bare').textContent=bout.suddenDeath?'Restart Bare paws':'Bare paws · One hit ends it';
+ get('circuit').textContent=bout.challenge&&!bout.suddenDeath?'Restart circuit · Four bouts':'One oatcake · Four bouts';
  get('score').textContent=report?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();
  if(bout.continuing)get('continue').focus({preventScroll:true});
 }
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();
-panel.onclose=()=>{mix();field.querySelector('canvas')?.focus({preventScroll:true});};
+panel.onclose=()=>{get('pace').textContent=(bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
 get('slow').onclick=()=>{
  bout.setSlow(!bout.slow);
  get('slow').setAttribute('aria-pressed',String(bout.slow));
  get('slow').textContent=bout.slow?'Slow practice on · Return to full speed':'Slow practice · 70%';
- get('pace').textContent=bout.slow?'Practice · 70%':'Idle Hands 2';
 };
+get('bare').onclick=()=>{bout.startCircuit(true);view=bout.view();panel.close();hud.paint();};
 get('circuit').onclick=()=>{bout.startCircuit();view=bout.view();panel.close();hud.paint();};
 get('continue').onclick=()=>{if(bout.advance()){view=bout.view();panel.close();hud.paint();}};
 for(const mode of ['bear','moss','appeal','final'] as Mode[])get(mode).onclick=()=>{
@@ -249,7 +250,7 @@ class Clearing extends Phaser.Scene{
   this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);
   this.player.setFrame(residentFrame(this.facing,walkFrame(this.walked,distance>.001,reduced.matches)))
    .setPosition((player.x+.5)*TILE,(player.y+.5)*TILE).setDepth((player.y+.5)*TILE+.01);
-  this.art.paint(view,bout.state.at,delta,reduced.matches,false);
+  this.art.paint(view,bout.state.at,delta,reduced.matches,false,!bout.suddenDeath);
   if(bout.done&&get('next').hidden){
    stopSteering();
    const score=bout.report;

@@ -236,7 +236,7 @@ export class BriarHollowArt {
   ink.fillStyle(0x534b33,1).fillRoundedRect(-barWidth/2,-55,barWidth,7,2);
   ink.fillStyle(0xd5ad6d,1).fillRect(-barWidth/2+2,-53,(barWidth-4)*foe.health/7,3);
  }
- paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean){
+ paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean,showSteps=true){
   if(this.pressMark.visible!==printReady)this.pressMark.setVisible(printReady);
   if(!value){
    if(this.sweep.visible)this.sweep.setVisible(false);
@@ -296,7 +296,7 @@ export class BriarHollowArt {
     this.enemy.setPosition(x,y).setDepth(y);
    }
    this.enemy.setVisible(true);
-   const key=foe.warning?JSON.stringify(foe.warning):'';
+   const key=foe.warning?String(showSteps)+JSON.stringify(foe.warning):'';
    if(this.warningKey!==key){
     this.warningKey=key;this.lane.clear();
     if(foe.warning){
@@ -320,7 +320,7 @@ export class BriarHollowArt {
         source.x+(target.x-source.x)*(d+.07),source.y+(target.y-source.y)*(d+.07));
       }
      }
-     chalkSteps(this.lane,counterSteps(foe.warning));
+     if(showSteps)chalkSteps(this.lane,counterSteps(foe.warning));
     }
    }
    if(first||this.lastSwing!==value.field.effectUntil){

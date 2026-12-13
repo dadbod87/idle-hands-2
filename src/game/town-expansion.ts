@@ -9,7 +9,7 @@ export const COMMONS_STOPS=[
  {id:'commons-orchard',name:'Orchard walk',point:{x:104,y:45},doorArea:[103,43.5,2,2],text:'A long walk among the fruit trees. Take the east path through the commons.'},
  {id:'commons-pond',name:'Founders’ pond',point:{x:69,y:68},doorArea:[68,66.5,2,2],text:'A quiet spot on the southern loop. The founders commissioned a pond because a second committee would have cost more.'},
  {id:'commons-west',name:'Willow meadow',point:{x:27,y:62},doorArea:[26,60.5,2,2],text:'The quiet western end of the southern loop. Officially designated a thinking space. Thinking remains optional.'},
- {id:'commons-meadow',name:'South meadow',point:{x:101,y:80},doorArea:[100,78.5,2,2],text:'Room to grow. Future neighborhood projects belong in deliberate spaces, not on top of somebody’s front door.'}
+ {id:'commons-meadow',name:'South meadow',point:{x:101,y:80},doorArea:[100,78.5,2,2],text:'A ring of scorched grass. The shepherds count to three when the clouds gather, then duck.'}
 ] as const;
 export const COMMONS_PATHS=[
  [24,44,3,38], [24,79,87,3], [36,26,82,3], [68,16,3,66], [46,44,71,3], [46,44,3,38], [46,79,65,3], [109,27,3,55], [68,16,43,3]

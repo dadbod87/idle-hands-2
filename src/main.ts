@@ -1,3 +1,5 @@
+import {nearStorm} from './game/stormhart.ts';
+import {meadowCue} from './art/storm-weather.ts';
 import {companyBook,readWick} from './ui/company.ts';
 import {LOWER_RECOVERY_STOP,lowerRecoverySite,recoveryName} from './game/lower-recovery.ts';
 import {KILN_SCREEN_ID} from './game/kiln-screen.ts';
@@ -2725,7 +2727,9 @@ scene.onFrame = () => {
   paintHomeOpening();
   if(town)paintJournalReady();
   const briarPhase=session.room===BRIAR_HOLLOW?town?.activeBriar?.field.foe.phase:undefined;
-  music.battle(session.room==='pumpworks'&&!!pumpworks?.encounterActive()||
+  const thunder=town&&nearStorm(session)?meadowCue(performance.now()):'none';
+  music.battle(thunder==='clear'||thunder==='warning'||thunder==='surge'||
+    session.room==='pumpworks'&&!!pumpworks?.encounterActive()||
     isLowerRoom(session.room)&&town?.depthsView?.room===session.room&&!!town.depthsView.enemy||
     !!briarPhase&&briarPhase!=='patrol'&&briarPhase!=='cleared',now);
   frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!town?.activeBriar?.field.health&&town.activeBriar.field.foe.phase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);

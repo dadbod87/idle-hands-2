@@ -54,6 +54,13 @@ start_host
 node --experimental-strip-types tools/check-company.mjs
 stop_host
 start_host
+if [[ "${1:-}" == '--storm' ]]; then
+ node --experimental-strip-types tools/check-company-storm.mjs
+ stop_host
+ start_host
+ node --experimental-strip-types tools/check-company-storm.mjs --return
+ exit 0
+fi
 node --experimental-strip-types tools/check-company-story.mjs
 node --experimental-strip-types tools/check-company.mjs --return
 node --experimental-strip-types tools/check-company-wick.mjs

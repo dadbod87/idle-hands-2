@@ -88,6 +88,9 @@ Related IH2 tasks 219, 222, 236, 239, 244, 245.
 - [ ] Show scaffolds, deliveries, crews and finished services in the playable scene. Verify collision, map and interaction zones at every stage.
 - [ ] Capture before and after from the same walkable camera. Label activity panels, standalone studies and simulated states separately.
 
+- [x] Verify Stormhart with ten HTTP clients, session restarts, separate rewards and ten live streams. Check [local results and limitations](../evidence/company/Stormhart.md).
+- [ ] Walk from the ferry to South meadow with two independent devices. Confirm weather, sound and reward presentation after rejoining.
+
 ## A6 · Crafting, gathering and useful work
 
 Related IH2 tasks 205, 207, 209, 212, 214, 218.

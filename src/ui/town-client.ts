@@ -1,3 +1,4 @@
+import {meadowSignal} from '../art/storm-weather.ts';
 import {lowerRecoverySchema,type LowerRecovery} from '../game/lower-recovery.ts';
 import {ciderBatchSchema,type CiderBatch,type CiderCommand} from '../game/cider-court-batch.ts';
 import {riverCrewSchema,type RiverCrew} from '../game/river-crew.ts';
@@ -567,6 +568,11 @@ export class TownClient {
  source.addEventListener('river-mill',event=>{
   if(!current())return;
   try{this.hooks.onMill?.(JSON.parse((event as MessageEvent).data));}catch{/* The next stream handshake restores the mill. */}
+ });
+ source.addEventListener('stormhart',event=>{
+  if(!current()||typeof document==='undefined')return;
+  try{const detail=JSON.parse((event as MessageEvent).data);meadowSignal(detail,performance.now());document.dispatchEvent(new CustomEvent('ih2-storm',{detail}));}
+  catch{/* A new stream or Atlas read restores the fight. */}
  });
  source.addEventListener('guestbook-scope',event=>{
   if(!current())return;

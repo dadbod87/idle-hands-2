@@ -1,3 +1,5 @@
+import {center,meadowCue} from '../art/storm-weather.ts';
+import {paintStorm,paintWater} from './StormScenery.ts';
 import type {Point} from '../game/world.ts';
 import {CommonsWorkers} from './CommonsWorkers.ts';
 import type Phaser from 'phaser';
@@ -41,7 +43,10 @@ export class TownCommonsLife{
  private riverVisible=false;
  private butterflies:ReturnType<typeof commonsWingPose>=[];
  private riverFloat:{spot:RiverSpot;x:number;y:number;ready:boolean;motion:boolean;offset:number}|null=null;
+ private cue:ReturnType<typeof meadowCue>='none';
+ private readonly surface:Phaser.Scene;
  constructor(scene:Phaser.Scene){
+  this.surface=scene;
   this.view=scene.add.graphics().setDepth(-980);
   this.workers=new CommonsWorkers(scene);
  }
@@ -74,13 +79,17 @@ export class TownCommonsLife{
   const visibleRings=enabled?visibleMask(camera,pondRingAreas):0;
   const visibleWings=enabled?visibleMask(camera,wingAreas):0;
   const riverVisible=enabled&&camera.top<385&&camera.bottom>=319;
-  const dynamic=enabled&&(visiblePondLife!==0||visibleRings!==0||visibleWings!==0||riverVisible);
+  const visible=!document.hidden&&camera.left<center.x+90&&camera.right>center.x-90&&camera.top<center.y+60&&camera.bottom>center.y-60;
+  const cue=visible?meadowCue(performance.now()):'none';
+  const dynamic=enabled&&(cue!=='none'||visiblePondLife!==0||visibleRings!==0||visibleWings!==0||riverVisible);
   const bucket=dynamic?Math.floor(ms/100):0;
-  if(bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
+  if(cue===this.cue&&bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
      visibleRings===this.visibleRings&&visibleWings===this.visibleWings&&riverVisible===this.riverVisible)return;
   this.bucket=bucket;this.enabled=enabled;this.visiblePondLife=visiblePondLife;
   this.visibleRings=visibleRings;this.visibleWings=visibleWings;this.riverVisible=riverVisible;
-  this.draws++;this.view.clear();
+  this.draws++;this.view.clear();this.cue=cue;
+  if(visibleRings)paintWater(this.view,ms,visibleRings,this.surface);
+  if(cue!=='none')paintStorm(this.view,cue,enabled?ms:0);
   this.moorhen=visiblePondLife&1?moorhenPose(ms,enabled):null;
   this.strider=visiblePondLife&2?striderPose(ms,enabled):null;
   this.dragonfly=visiblePondLife&4?dragonflyPose(ms,enabled):null;

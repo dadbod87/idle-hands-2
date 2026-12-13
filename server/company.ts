@@ -1,5 +1,6 @@
 import {POST_ACTIONS} from '../src/game/night-post.ts';
 import {newMill,millPhase,millSignal,millOrder,workMill,type MillState} from '../src/game/river-mill.ts';
+import {openStorm} from './storm-store.ts';
 import {emptyWickGarden,tendWick,type WickGarden} from '../src/game/wick-garden.ts';
 import {randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
 import type {Pool} from 'pg';
@@ -41,11 +42,13 @@ export async function createCompany(pool:Pool,invite:string){
  let mill=await readMill();
  const members=new Map<string,Member>();
  for(const row of (await pool.query<Member>('select id,name,marks from ih2_company.members')).rows)members.set(row.id,row);
+ const storm=await openStorm(pool,id=>members.get(id)?.name??'Traveler');
  const sessions=new Map<string,string>();
  const attempts:number[]=[];
  return {
   // Stable IDs let the existing game resolve the right sprite even for offline owners.
   roster:looks.flatMap(look=>Array.from({length:10},(_,i)=>({id:'crew-'+look+'-'+(i+1),name:'Traveler'}))),
+  ...storm,
   member:(id:string)=>members.get(id),
   issue(id:string){const token=randomBytes(24).toString('hex');sessions.set(id,token);return token;},
   valid:(id:string,key:unknown)=>typeof key==='string'&&sessions.get(id)===key,

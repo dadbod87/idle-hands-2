@@ -84,7 +84,7 @@ async function run(){
    const result=retry(n=>{
     const left=end-performance.now(),seconds=Math.floor((left-1200)/1000);
     assert.ok(seconds>=5,'Too little time for trial');
-    const log=execute('trial',n,['tools/briar/timing.mjs',String(seconds),'--circuit'],left);
+    const log=execute('trial',n,['tools/briar/timing.mjs',String(seconds),'--circuit','--continuous'],left);
     return totals(log.trim().split('\n').at(-1));
    },record);
    record({window:i+1,...result});

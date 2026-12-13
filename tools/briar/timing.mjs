@@ -7,10 +7,11 @@ import assert from 'node:assert/strict';
 import {BriarHollowPractice} from '../../server/briar-hollow-practice.ts';
 import {BRIAR_HOLLOW,HOLLOW_START,BRIAR_PRACTICE_POST,MOSSWARD_POST} from '../../src/game/briar-hollow-room.ts';
 import {counterSteps} from '../../src/game/briar-hollow.ts';
-import {checkCounter,queueCounter} from '../../src/game/briar-counter.ts';
+import {checkCounter,pollCounter,queueCounter} from '../../src/game/briar-counter.ts';
 import {advanceTowards} from '../../src/game/pursuit.ts';
 import {briarPracticeViewSchema} from '../../src/game/briar-practice-protocol.ts';
 
+const decide=process.argv.includes('--continuous')?pollCounter:checkCounter;
 const seconds=Number(process.argv[2]??15);
 assert.ok(seconds>=5&&seconds<=3600);
 const start=performance.now(),deadline=start+seconds*1000;
@@ -94,7 +95,7 @@ async function tick(c,now){
   c.pending=queueCounter(c.view,now);
   if(c.pending)c.queued++;
  }
- const decision=c.pending?checkCounter(c.pending,c.view,now):null;
+ const decision=c.pending?decide(c.pending,c.view,now):null;
  if(decision==='cancel'){c.pending=null;c.expired++;}
  if(decision==='swing'){c.fired++;c.pending=null;}
  if(decision==='swing'||foe.phase==='opening'&&now>=(c.view.field.readyAt??0)&&!c.pending){

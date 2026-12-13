@@ -142,3 +142,24 @@ test('warning underline follows both real attack durations and clamps stale or i
   assert.equal(warningPercent(NaN,sweep),0);
  }
 });
+
+import {pollCounter} from '../src/game/briar-counter.ts';
+test('Only live observation carries a pending tap through late delivery of an early opening',()=>{
+ const continuous=()=>{
+  const queued=queueCounter(warning,950)!;
+  for(let t=950;t<=1350;t+=50)assert.equal(pollCounter(queued,warning,t),'wait');
+  return queued;
+ };
+ assert.equal(pollCounter(continuous(),open,1420),'swing');
+ assert.equal(pollCounter(continuous(),open,1421),'cancel');
+ assert.equal(pollCounter(continuous(),{...open,serverAt:1261},1400),'cancel');
+ assert.equal(pollCounter(continuous(),{...open,encounter:'fresh'},1400),'cancel');
+ assert.equal(pollCounter(continuous(),{...open,field:{...open.field,health:4}},1400),'cancel');
+ assert.equal(pollCounter(continuous(),{...open,field:{...open.field,readyAt:1410}},1400),'cancel');
+ assert.equal(pollCounter(continuous(),{...open,field:{...open.field,player:{x:17,y:10}}},1400),'cancel');
+ assert.equal(pollCounter(continuous(),null,1400),'cancel');
+ assert.equal(pollCounter(queueCounter(warning,950)!,open,1270),'cancel');
+ const stopped=queueCounter(warning,950)!;
+ assert.equal(pollCounter(stopped,warning,1200),'wait');
+ assert.equal(pollCounter(stopped,open,1301),'cancel');
+});

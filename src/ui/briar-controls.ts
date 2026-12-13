@@ -1,4 +1,4 @@
-import {queueCounter,checkCounter,type PendingCounter} from '../game/briar-counter.ts';
+import {queueCounter,pollCounter,type PendingCounter} from '../game/briar-counter.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {HOLLOW_HEALTH} from '../game/briar-hollow-room.ts';
@@ -121,7 +121,7 @@ export class BriarControls {
   const next=this.hooks.view();
   this.paintWalks(next);
   if(next)this.paintSound(next);
-  const decision=this.pending&&this.hooks.canAct()&&!this.busy?checkCounter(this.pending,next,this.hooks.now()):'cancel';
+  const decision=this.pending&&this.hooks.canAct()&&!this.busy?pollCounter(this.pending,next,this.hooks.now()):'cancel';
   if(decision!=='wait')this.pending=null;
   if(decision==='swing'){void this.act('strike',true);return;}
   const view=next?.field;

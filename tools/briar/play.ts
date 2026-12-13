@@ -174,7 +174,11 @@ function pause(){
  if(panel.open||!ready)return;
  reviewHit(bout.lastHit);
  get('resume').hidden=bout.done;
- get('result').textContent=bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
+ get('heading').textContent=bout.shuffled?'Paw shuffle':'Briar Hollow';
+ get('redeal').hidden=!bout.shuffled||!bout.done;
+ get('shuffle').hidden=bout.shuffled&&bout.done;
+ const lesson=bout.lastHit?.warning.kind==='sweep'?'Circle behind the raised paw.':'Sidestep when his shoulders drop.';
+ get('result').textContent=bout.done&&!bout.state.health?'Down for the count. '+lesson:bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
  get('replay').hidden=!bout.done||bout.continuing;
  get('replay').textContent=(bout.state.health?'Play again · ':'Retry · ')+bout.replayName;
  const report=bout.report;
@@ -228,7 +232,7 @@ get('slow').onclick=()=>{
  get('slow').setAttribute('aria-pressed',String(bout.slow));
  get('slow').textContent=bout.slow?'Slow practice on · Return to full speed':'Slow practice · 70%';
 };
-get('shuffle').onclick=()=>{bout.startShuffle();view=bout.view();panel.close();hud.paint();};
+get('redeal').onclick=get('shuffle').onclick=()=>{bout.startShuffle();view=bout.view();panel.close();hud.paint();};
 get('bare').onclick=()=>{bout.startCircuit(true);view=bout.view();panel.close();hud.paint();};
 get('circuit').onclick=()=>{bout.startCircuit();view=bout.view();panel.close();hud.paint();};
 get('replay').onclick=()=>{if(bout.replay()){view=bout.view();panel.close();hud.paint();}};

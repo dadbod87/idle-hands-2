@@ -24,7 +24,7 @@ try{
  for(let i=0;i<rounds;i++){
   const [width,height]=sizes[i%sizes.length];
   await page.setViewportSize({width,height});
-  await tap(i%2?'replay':'shuffle');
+  await tap(!i?'shuffle':i%2?'replay':'redeal');
   await page.locator('#pace').filter({hasText:'Paw shuffle'}).waitFor();
   await page.locator('.briar-phase').filter({hasText:'Safe trail'}).waitFor();
   await page.waitForFunction(()=>document.querySelector('canvas').clientWidth===document.querySelector('#field').clientWidth);

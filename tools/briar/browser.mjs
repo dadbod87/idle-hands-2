@@ -140,6 +140,7 @@ try{
    assert.match(await page.locator('#next').innerText(),/Paw shuffle · Defeat/);
    await click('#next');
    assert.match(await page.locator('#score').innerText(),/×/);
+   assert.ok(await page.locator('#redeal').isVisible());
    await snap('shuffle');
    await click('#replay');
    await page.locator('.briar-health').filter({hasText:'6 / 6'}).waitFor();

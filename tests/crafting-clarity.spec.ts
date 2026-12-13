@@ -125,7 +125,14 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   await control('Journal').tap();
   const pin=page.locator('[data-tracked-recipe=planter]');
   await expect(pin).toContainText('Need 2 timber + 1 supplies.');
-  await pin.scrollIntoViewIfNeeded();
+  await pin.evaluate(node=>node.scrollIntoView({block:'start'}));
+  const heading=await pin.locator('h3').boundingBox();
+  const header=await page.locator('.dialog-head').boundingBox();
+  expect(heading!.y).toBeGreaterThanOrEqual(header!.y+header!.height);
+  const [go,unpin]=await pin.locator('button').evaluateAll(nodes=>nodes.map(node=>{
+   const {top,bottom}=node.getBoundingClientRect();return {top,bottom};
+  }));
+  expect(unpin.top-go.bottom).toBeGreaterThanOrEqual(7);
   await page.screenshot({path:info.outputPath('phone-pinned-planter.png')});
   const inventory=(await state(page)).inventory;
   await pin.getByRole('button',{name:'Walk to the timber depot'}).tap();

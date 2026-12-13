@@ -96,6 +96,11 @@ try{
    const href=await page.locator('#keepPrint').getAttribute('href');
    assert.ok(href.startsWith('data:image/png;base64,')&&href.length>30000);
    assert.equal(href,await print.getAttribute('src'));
+   await print.evaluate(img=>img.scrollIntoView({block:'center'}));
+   assert.ok(await print.evaluate(img=>{
+    const rect=img.getBoundingClientRect(),dialog=img.closest('dialog').getBoundingClientRect();
+    return rect.top>=dialog.top&&rect.bottom<=dialog.bottom&&Math.abs(rect.width/rect.height-.75)<.01;
+   }));
    await print.screenshot({path:root+'/'+width+'-print.png'});
    await click('#press > summary');
    await click('#incident > summary');await click('#testimony button:nth-child(2)');

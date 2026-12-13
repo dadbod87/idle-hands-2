@@ -3,14 +3,17 @@ import {MARKET_SHELTER} from './market-shelter.ts';
 import {COMMONS_STOPS} from './town-expansion.ts';
 
 export const REQUESTS=[
- {id:'commons-orchard',name:'The pear keeper',note:'Press the petals flat. My father still opens every book looking for spring.'},
- {id:'commons-pond',name:'The stonecutters',note:'One for every name we found under the water. Please leave the backs blank.'},
- {id:'commons-riverwalk',name:'The night crossing',note:'The children have learned to read. We need a card for each bunk.'},
- {id:'commons-green',name:'The fair committee',note:'Make them bright. We are inviting the whole street this year.'}
+ {id:'commons-orchard',name:'The pear keeper',source:'commons-west',finish:'Willow leaf rubbing',note:'Press the petals flat. My father still opens every book looking for spring.'},
+ {id:'commons-pond',name:'The stonecutters',source:'commons-riverwalk',finish:'River clay border',note:'One for every name we found under the water. Please leave the backs blank.'},
+ {id:'commons-riverwalk',name:'The night crossing',source:'commons-pond',finish:'Water lily watermark',note:'The children have learned to read. We need a card for each bunk.'},
+ {id:'commons-green',name:'The fair committee',source:'commons-orchard',finish:'Pear blossom ink',note:'Make them bright. We are inviting the whole street this year.'}
 ] as const;
-export type PostOrder={large:boolean;filled:number;embossed:boolean};
-export type PostBook={receipt?:{customer:string;seals:number;marks:number};stamp?:boolean;moonPattern?:boolean;moonlit?:boolean;order?:PostOrder;completed?:number;passed?:number;marks?:number;spire?:boolean;cards:number;seals:number;letters:number;albums:number;garland:boolean};
-export const POST_ACTIONS=['press-card','send-pair','send-album','buy-garland','warm-soil','take-small','take-large','pass-order','fill-order','emboss-order','deliver-order','buy-spire','buy-stamp','buy-pattern','switch-pattern'] as const;
+export type PostOrder={large:boolean;filled:number;embossed:boolean;finished?:boolean};
+export type PostBook={
+ signature?:number;
+ proofs?:string[];
+ receipt?:{customer:string;signature?:string;finish?:string;seals:number;marks:number};stamp?:boolean;moonPattern?:boolean;moonlit?:boolean;order?:PostOrder;completed?:number;passed?:number;marks?:number;spire?:boolean;cards:number;seals:number;letters:number;albums:number;garland:boolean};
+export const POST_ACTIONS=['press-card','send-pair','send-album','buy-garland','warm-soil','take-small','take-large','pass-order','fill-order','emboss-order','deliver-order','buy-spire','buy-stamp','buy-pattern','switch-pattern','finish-order','sign-apprentice','sign-binder','sign-master','sign-keeper','sign-auto'] as const;
 export type PostAction=typeof POST_ACTIONS[number];
 export const postBook=(g:WickGarden):PostBook=>g.post??{cards:0,seals:0,letters:0,albums:0,garland:false};
 const willow=COMMONS_STOPS.find(s=>s.id==='commons-west')!;
@@ -21,12 +24,18 @@ export function postRequest(b:PostBook){
  const goal=b.order?.large?8:3,filled=b.order?.filled??0;
  const deposit=Math.min(b.cards,goal-filled);
  const destination=COMMONS_STOPS.find(stop=>stop.id===request.id)!;
+ const source=COMMONS_STOPS.find(stop=>stop.id===request.source)!;
+ const premium=Number(!!b.order?.finished);
  const bonus=Number(!!b.order?.embossed);
- return {request,goal,filled,deposit,destination,seals:(goal===8?15:5)+bonus*(b.stamp?3:2),marks:(goal===8?3:1)+bonus};
+ return {source,request,goal,filled,deposit,destination,seals:(goal===8?15:5)+bonus*(b.stamp?3:2)+premium*3,marks:(goal===8?3:1)+bonus+premium};
 }
 export function postTitle(marks:number){
  return marks>=30?'Keeper of the night post':marks>=12?'Master printer':marks>=4?'Letterbinder':'Apprentice printer';
 }
+const signatures=[
+ [0,'sign-apprentice'],[4,'sign-binder'],[12,'sign-master'],[30,'sign-keeper']
+] as const;
+export const postSignature=(b:PostBook)=>postTitle(Math.min(b.signature??Infinity,b.marks??0));
 export function postOptions(g:WickGarden,p:WickPlace,level=0){
  if(!g.lantern||g.memories<3)return [];
  const b=postBook(g);
@@ -37,7 +46,7 @@ export function postOptions(g:WickGarden,p:WickPlace,level=0){
  }
  const jobs:ReturnType<typeof offer>[]=[];
  if(b.letters||b.albums){
-  const {goal,filled,deposit,destination,seals,marks}=postRequest(b);
+  const {source,request,goal,filled,deposit,destination,seals,marks}=postRequest(b);
   if(!b.order){
    jobs.push(offer('take-small','Accept 3 cards · 5 seals and 1 mark',MARKET_SHELTER,true),
     offer('take-large','Accept 8 cards · 15 seals and 3 marks',MARKET_SHELTER,true),
@@ -45,9 +54,16 @@ export function postOptions(g:WickGarden,p:WickPlace,level=0){
   }else{
    if(filled<goal)jobs.push(offer('fill-order',deposit?'Bind '+deposit+(deposit===1?' card':' cards')+' into this order':'Press more cards to fill the order',bench,deposit>0));
    if(!b.order.embossed)jobs.push(offer('emboss-order','Emboss · 1 extra bloom for '+(b.stamp?3:2)+' seals and 1 mark',bench,g.flowers>0));
+   if((b.completed??0)>0&&filled===goal&&!b.order.finished)
+    jobs.push(offer('finish-order',request.finish+' · +3 seals and 1 mark on delivery',source,true));
    if(filled===goal)jobs.push(offer('deliver-order','Deliver to '+destination.name+' · '+seals+' seals and '+marks+(marks===1?' mark':' marks'),destination,true));
   }
   const marksEarned=b.marks??0;
+  if(marksEarned>=4){
+   for(const [rank,action] of signatures)if(marksEarned>=rank&&b.signature!==rank)
+    jobs.push(offer(action,'Sign as '+postTitle(rank),MARKET_SHELTER,true));
+   if(b.signature!==undefined)jobs.push(offer('sign-auto','Use highest earned title',MARKET_SHELTER,true));
+  }
   if(!b.stamp)jobs.push(offer('buy-stamp','Copper stamp · 24 seals · requires 12 marks · +1 seal per embossed order',MARKET_SHELTER,b.seals>=24&&marksEarned>=12));
   if(b.moonPattern)jobs.push(offer('switch-pattern',b.moonlit?'Hang the original lights':'Hang the moon moth lights',willow,true));
   else jobs.push(offer('buy-pattern','Moon moth pattern · 36 seals · requires garland and 30 marks',MARKET_SHELTER,b.garland&&b.seals>=36&&marksEarned>=30));
@@ -66,6 +82,10 @@ export function nightPost(g:WickGarden,p:WickPlace,action:PostAction,level=0):Wi
  const b={...postBook(g)};
  const next={...g,revision:g.revision+1,post:b};
  switch(action){
+  case 'sign-apprentice':case 'sign-binder':case 'sign-master':case 'sign-keeper':
+   b.signature=signatures.find(([,key])=>key===action)![0];break;
+  case 'sign-auto':delete b.signature;break;
+  case 'finish-order':b.order={...b.order!,finished:true};break;
   case 'take-small':case 'take-large':
    b.order={large:action==='take-large',filled:0,embossed:false};break;
   case 'pass-order':b.passed=(b.passed??0)+1;b.seals--;break;
@@ -76,7 +96,11 @@ export function nightPost(g:WickGarden,p:WickPlace,action:PostAction,level=0):Wi
   case 'emboss-order':next.flowers--;b.order={...b.order!,embossed:true};break;
   case 'deliver-order':{
    const {seals,marks,request}=postRequest(b);
-   b.receipt={customer:request.name,seals,marks};
+   b.receipt={customer:request.name,seals,marks,signature:postSignature(b)};
+   if(b.order!.finished){
+    b.receipt.finish=request.finish;
+    b.proofs=[...new Set([...(b.proofs??[]),request.id])];
+   }
    b.seals+=seals;b.marks=(b.marks??0)+marks;b.completed=(b.completed??0)+1;
    delete b.order;break;
   }

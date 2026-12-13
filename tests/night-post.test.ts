@@ -143,7 +143,7 @@ test('catalog honors rank, equipment, remaining seals and free pattern changes',
  g=act(g,bench,'fill-order');
  g=act(g,bench,'emboss-order');
  g=act(g,{room:'square',position:postRequest(g.post!).destination.point},'deliver-order');
- assert.deepEqual(g.post!.receipt,{customer:'The pear keeper',marks:2,seals:8});
+ assert.deepEqual(g.post!.receipt,{customer:'The pear keeper',marks:2,seals:8,signature:'Master printer'});
  assert.equal(g.post!.marks,14);
  g=change({marks:30});
  denied('buy-pattern');
@@ -165,4 +165,31 @@ test('catalog honors rank, equipment, remaining seals and free pattern changes',
  assert.equal(g.post!.moonlit,true);
  assert.equal(g.post!.seals,36);
  assert.equal(postTitle(g.post!.marks!),'Keeper of the night post');
+});
+test('the four finishes reward distinct trips, never duplicate a proof, and preserve the chosen signature',()=>{
+ let g:WickGarden={...start(),post:{...postBook(start()),marks:4,letters:2,completed:1}};
+ assert.equal(tendWick(g,0,market,'sign-master',g.revision),null);
+ g=act(g,market,'sign-apprentice');
+ for(let i=0;i<5;i++){
+  g=act({...g,post:{...g.post!,cards:3}},market,'take-small');
+  const {source,destination,request}=postRequest(g.post!);
+  const trip={room:'square',position:source.point};
+  const end={room:'square',position:destination.point};
+  assert(canStand('square',source.point));
+  assert.equal(tendWick(g,0,trip,'finish-order',g.revision),null);
+  g=act(g,bench,'fill-order');
+  assert.equal(tendWick(g,0,end,'finish-order',g.revision),null);
+  g=act(g,trip,'finish-order');
+  assert.equal(tendWick(g,0,trip,'finish-order',g.revision),null);
+  assert.equal(g.post!.seals,i*8);
+  g=act(g,end,'deliver-order');
+  assert.equal(g.post!.proofs!.length,Math.min(i+1,4));
+  assert.equal(g.post!.receipt!.finish,request.finish);
+  assert.equal(g.post!.receipt!.signature,'Apprentice printer');
+ }
+ assert.equal(g.post!.seals,40);
+ assert.equal(g.post!.marks,14);
+ g=act(g,market,'sign-auto');
+ assert.equal(g.post!.signature,undefined);
+ assert.equal(g.post!.receipt!.signature,'Apprentice printer');
 });

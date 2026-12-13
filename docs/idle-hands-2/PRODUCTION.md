@@ -111,7 +111,7 @@ Related IH2 tasks 205, 207, 209, 212, 214, 218.
 - [x] Validate partial keepsake batches, pair and album payouts, one-time garland purchase, warm soil and retry handling with [Night post rules](../../tests/night-post.test.ts).
 - [ ] Fill and redeem both Night post orders in a saved browser account. Confirm pathfinding, reloads, two-tab conflict handling and garden art.
 - [x] Add three- and eight-card orders, partial fills, paid customer rotation, optional embossing, maker ranks, a copper stamp, a dovecote and switchable moon moth lights. See [rules](../../tests/night-post.test.ts) and [server check](../../tools/check-post-contracts.mjs).
-- [ ] Add customer-specific quality requirements and selectable printer titles. Current ranks display automatically in Night Post.
+- [x] Offer optional customer-specific finishes and selectable signatures. Test wrong stations, proof collection and saved receipts after restart.
 - [ ] Test a dedicated crafter for a week without combat. They can supply the town, earn money and unlock a new technique.
 
 ## A7 · Economy, inventory and loot

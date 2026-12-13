@@ -66,8 +66,24 @@ try{
  assert.equal(saved.post.seals,9);
  assert.equal(saved.post.marks,2);
  assert.equal(saved.post.completed,1);
- assert.deepEqual(saved.post.receipt,{customer:"The pear keeper",seals:7,marks:2});
+ assert.deepEqual(saved.post.receipt,{customer:"The pear keeper",seals:7,marks:2,signature:"Apprentice printer"});
  assert(!saved.post.order);
  assert.equal((await deliver()).status,409);
+ // Stage a returning printer with their next parcel already bound.
+ const returning={...saved,post:{...saved.post,marks:4,order:{large:true,filled:8,embossed:false}}};
+ await pool.query('update ih2_company.gardens set state=$1 where id=$2',[returning,id]);
+ g=await resume(market);
+ g=await order('sign-apprentice',g);
+ assert.equal((await send('wick',{action:'finish-order',revision:g.revision},cookie)).status,409);
+ g=await resume({room:'square',position:millStop('commons-riverwalk').point});
+ g=await order('finish-order',g);
+ assert.deepEqual(await resume({room:'square',position:millStop('commons-pond').point}),g);
+ g=await order('deliver-order',g);
+ assert.deepEqual(g.post.proofs,['commons-pond']);
+ assert.equal(g.post.receipt.finish,'River clay border');
+ assert.equal(g.post.receipt.signature,'Apprentice printer');
+ assert.equal(g.post.seals,27);
+ assert.deepEqual(await resume(market),g);
+ console.log('PASS saved signature, location-specific finish and large order proof after restart.');
  console.log('PASS partial job saved, embossed, redeemed once under concurrent delivery, balance retained after restart.');
 }finally{await app?.close();await pool.end();}

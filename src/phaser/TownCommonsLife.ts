@@ -17,7 +17,7 @@ const floatPoints:Record<RiverSpot,{x:number;y:number}>={
 type ViewBounds={left:number;top:number;right:number;bottom:number};
 const pondLifeAreas=[MOORHEN_LANE,STRIDER_LANE,DRAGONFLY_LANE];
 const pondRingAreas=COMMONS_PONDS.map(([x,y,w,h])=>({left:x*32,top:y*32,right:(x+w)*32,bottom:(y+h)*32}));
-const wingAreas=COMMONS_WINGS.map(({x,y})=>({left:x*32-28,top:y*32-16,right:x*32+28,bottom:y*32+16}));
+const wingAreas=COMMONS_WINGS.map(({x,y})=>({left:x*32-52,top:y*32-54,right:x*32+52,bottom:y*32+16}));
 
 function visibleMask(camera:ViewBounds,areas:readonly ViewBounds[]){
  let visible=0;
@@ -125,7 +125,7 @@ export class TownCommonsLife{
    }
   }
   if(!visibleWings)return;
-  for(const [i,p]of commonsWingPose(ms,true).entries()){
+  for(const [i,p]of commonsWingPose(ms,true,player).entries()){
    if(!(visibleWings&(1<<i)))continue;
    this.butterflies.push(p);
    this.view.fillStyle(i%2?0xd6ba72:0xc2a3b5,.85).fillEllipse(p.x-p.wing*.6,p.y,p.wing*1.5,4).fillEllipse(p.x+p.wing*.6,p.y,p.wing*1.5,4);

@@ -2525,7 +2525,7 @@ export class WorldScene extends Phaser.Scene {
     const minute=this.sky?.minuteOfDay()??720;
     this.paintPaperDuck();
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood',
-      this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140);
+      this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140,this.session.position);
     this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView,this.session.locked?undefined:this.session.position);
     this.commonsLife?.showRiverFloat(this.riverCast,this.cameras.main.worldView,this.ambientMs,this.ambientEnabled,this.riverCast?this.riverNow():0);
     if(this.room==='square'||this.room==='hidden-valley'){

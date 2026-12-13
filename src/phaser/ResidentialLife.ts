@@ -1,9 +1,10 @@
-import {BIRD_FRAME,YARD_BIRD_TEXTURE,baseBirdPose,writeBirdPose,type BirdPose} from '../art/yard-bird.ts';
+import {TILE,type Point} from '../game/world.ts';
+import {SparrowFlight,BIRD_FRAME,YARD_BIRD_TEXTURE,baseBirdPose,writeBirdPose,type BirdPose} from '../art/yard-bird.ts';
 import type Phaser from 'phaser';
 import {writeSmokePose,type SmokePose} from '../art/residential.ts';
 export type ChimneyAnchor={plotId:string;slot:number;x:number;y:number;depth:number};
 export type BirdAnchor={plotId:string;slot:number;x:number;y:number;depth:number};
-type Bird={anchor:BirdAnchor;image:Phaser.GameObjects.Image;pose:BirdPose};
+type Bird={flight:SparrowFlight;anchor:BirdAnchor;image:Phaser.GameObjects.Image;pose:BirdPose};
 type Puff={anchor:ChimneyAnchor;image:Phaser.GameObjects.Image;phase:number;pose:SmokePose};
 /** Only public house projection changes allocate quads; frame updates reuse every pose. */
 export class ResidentialLife {
@@ -17,21 +18,25 @@ export class ResidentialLife {
   if(roomBirds.length&&this.scene.textures.exists(YARD_BIRD_TEXTURE)){
    const texture=this.scene.textures.get(YARD_BIRD_TEXTURE);
    if(!texture.has('0'))this.scene.textures.addSpriteSheet('',texture,{frameWidth:BIRD_FRAME.width,frameHeight:BIRD_FRAME.height});
-   this.birds=roomBirds.map(anchor=>({anchor,pose:baseBirdPose(),image:this.scene.add.image(anchor.x,anchor.y,YARD_BIRD_TEXTURE,0)
+   this.birds=roomBirds.map(anchor=>({anchor,flight:new SparrowFlight(),pose:baseBirdPose(),image:this.scene.add.image(anchor.x,anchor.y,YARD_BIRD_TEXTURE,0)
      .setOrigin(.5,1).setScale(.75).setDepth(anchor.depth).setVisible(false)}));
   }
   for(const puff of this.puffs)puff.image.destroy();this.puffs=[];this.generation++;
   if(anchors.length>24)throw new Error('Residential life exceeds one authored block.');
   for(const anchor of anchors)for(let i=0;i<3;i++)this.puffs.push({anchor:{...anchor},image:this.scene.add.image(anchor.x,anchor.y,'residential-chimney-smoke').setDepth(anchor.depth).setAlpha(0).setVisible(false),phase:anchor.slot*.173+i/3,pose:{x:0,y:0,scale:.55,alpha:0}});
  }
- update(milliseconds:number,enabled:boolean,birdsAwake=false){
+ update(milliseconds:number,enabled:boolean,birdsAwake=false,visitor?:Point){
   const bounds=this.scene.cameras.main.worldView;
   for(const bird of this.birds){
    const {anchor,pose,image}=bird;
-   const visible=birdsAwake&&anchor.x>bounds.left-28&&anchor.x<bounds.right+28&&anchor.y>bounds.top-22&&anchor.y<bounds.bottom+22;
+   const visible=birdsAwake&&anchor.x>bounds.left-66&&anchor.x<bounds.right+66&&anchor.y>bounds.top-22&&anchor.y<bounds.bottom+64;
    if(image.visible!==visible)image.setVisible(visible);
-   if(!visible)continue;
+   if(!visible){
+    bird.flight.reset();
+    continue;
+   }
    writeBirdPose(pose,milliseconds,anchor.slot,enabled);
+   if(visitor)bird.flight.update(pose,milliseconds,(visitor.x+.5)*TILE-anchor.x,(visitor.y+.5)*TILE-anchor.y-33,enabled);
    const x=anchor.x+pose.x,y=anchor.y+pose.y;
    if(image.x!==x||image.y!==y)image.setPosition(x,y);
    if(String(image.frame.name)!==String(pose.frame))image.setFrame(pose.frame);

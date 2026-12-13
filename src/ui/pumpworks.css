@@ -339,9 +339,9 @@
 :is(.weapon-facts,.bag-item-preview) dt [data-tone=cost] { color:#712e1d;background:#f6d7bc; }
 
 /* Fixed footprint keeps the action targets still as the warning changes. */
-#pump-controls .pump-readout { position:relative;padding-bottom:6px; }
-#pump-controls .pump-readout::after {
- content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;
+#pump-controls .pump-control-status { display:block;position:relative;padding-bottom:7px; }
+#pump-controls .pump-control-status::after {
+ content:"";position:absolute;left:0;right:0;bottom:2px;height:3px;border-radius:2px;
  background:linear-gradient(to right,var(--window-ink) var(--window-left),#45372626 var(--window-left));
 }
 #pump-controls[data-window=danger] { --window-ink:#a6331b; }
@@ -352,3 +352,8 @@
  box-shadow:inset 0 0 0 2px var(--window-ink);
  background:#fff5d4;color:#262d27;
 }
+
+#pump-controls .pump-health label { font-weight:bold;font-variant-numeric:tabular-nums; }
+#pump-controls .pump-health progress { height:.6rem;accent-color:#246345; }
+#pump-controls .pump-health[data-critical] label { color:#8a2019; }
+#pump-controls .pump-health[data-critical] progress { accent-color:#a22b21; }

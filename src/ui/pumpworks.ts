@@ -1660,6 +1660,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(host.hud.dataset.readout!==key){
    host.hud.dataset.readout=key;
    host.hud.dataset.health=String(state.health);
+   host.hud.toggleAttribute('data-critical',state.health*3<=trainingHealth(state.training));
    host.hud.replaceChildren(meter('Health',state.health,trainingHealth(state.training)));
    if(armor||field&&remote){
     const info=document.createElement('div');info.className='pump-armor-line';

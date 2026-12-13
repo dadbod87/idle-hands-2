@@ -602,3 +602,6 @@
 #panel-body .room-plan-art img {position:absolute;display:block;max-width:none;max-height:none;margin:0;object-fit:fill;pointer-events:none;}
 .room-plan-art [data-focus] {position:absolute;width:22%;height:12%;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #215249;box-shadow:0 0 0 2px #fff1ac;z-index:2;background:#e9ffe24d;}
 .room-plan-art [data-focus=origin] {border-style:dashed;border-color:#7a3621;}
+.recipe-room {min-width:0;grid-column:1/-1;overflow-wrap:anywhere;}
+.recipe-room > summary {cursor:pointer;min-height:44px;box-sizing:border-box;padding-block:10px;font-weight:bold;}
+.recipe-room select {width:100%;min-width:0;max-width:100%;min-height:44px;display:block;font:inherit;margin-block:5px;}

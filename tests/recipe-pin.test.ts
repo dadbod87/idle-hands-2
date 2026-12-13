@@ -28,3 +28,22 @@ test('a live shopping list follows available stock and never spends materials',(
  assert.match(read().line,/Materials ready/);
  assert.doesNotMatch(nextIngredient(state,'bridge-kit',false).line,/Materials ready/);
 });
+
+test('a recipe mock-up remembers an empty spot only for that owner, recipe and visit',()=>{
+ const room=createWorkshop(1).placements;
+ const pin=new RecipePin();
+ pin.set('a','planter');
+ assert.equal(pin.plan('b','planter',room,'south-west'),false);
+ assert.ok(pin.plan('a','planter',room,'south-west'));
+ assert.equal(room['south-west'],null);
+ assert.equal(pin.planned('a','planter',room)?.label,'Left nook');
+ assert.equal(pin.planned('b','planter',room),undefined);
+ assert.equal(pin.planned('a','stool',room),undefined);
+ room['south-west']='lamp';
+ assert.equal(pin.planned('a','planter',room),undefined);
+ assert.equal(pin.plan('a','planter',room,'south-west'),false);
+ pin.set('a','bridge-kit');
+ assert.equal(pin.plan('a','bridge-kit',room,'north-east'),false);
+ room['south-west']=null;
+ assert.equal(pin.planned('a','planter',room),undefined);
+});

@@ -1,5 +1,5 @@
 import {recipeView,FURNISHING_ROUTES,type FurnishingRoute} from '../game/crafting-view.ts';
-import {type RecipeId,type WorkshopState,RECIPES,RESOURCE_IDS} from '../game/live-workshop.ts';
+import {PLACEMENT_SLOTS,INDOOR_PROPS,type SlotId,type RecipeId,type WorkshopState,RECIPES,RESOURCE_IDS} from '../game/live-workshop.ts';
 
 type PinAction={kind:'bench'}|{kind:'depot';id:typeof RESOURCE_IDS[number]}|{kind:'errand';id:FurnishingRoute};
 export function nextIngredient(state:WorkshopState,id:RecipeId,errands:boolean){
@@ -20,7 +20,18 @@ export function nextIngredient(state:WorkshopState,id:RecipeId,errands:boolean){
 }
 
 export class RecipePin{
- private pin?:{owner:string;id:RecipeId};
+ private pin?:{owner:string;id:RecipeId;slot?:SlotId};
+ plan(owner:string,id:RecipeId,room:WorkshopState['placements'],slot?:SlotId){
+  if(!this.pin||this.pin.owner!==owner||this.pin.id!==id||!INDOOR_PROPS.some(item=>item===id))return false;
+  if(slot&&(!PLACEMENT_SLOTS.some(s=>s.id===slot)||room[slot]))return false;
+  this.pin.slot=slot;
+  return true;
+ }
+ planned(owner:string,id:string,room:WorkshopState['placements']){
+  if(!this.pin||this.pin.owner!==owner||this.pin.id!==id||!this.pin.slot)return;
+  const slot=this.pin.slot;
+  if(!room[slot])return PLACEMENT_SLOTS.find(s=>s.id===slot);
+ }
  read(owner:string){return this.pin?.owner===owner?this.pin.id:undefined;}
  set(owner:string,id?:RecipeId){this.pin=id?{owner,id}:undefined;}
  picker(owner:string,recipes:RecipeId[]){

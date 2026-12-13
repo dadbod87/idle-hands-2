@@ -405,9 +405,10 @@ export class WorkshopUI {
   const chooseFurniture=this.host.inside()?(id:PropId)=>{
    this.selected=id;
    select.value=id;
-   this.preview=null;
+   const planned=this.recipePin.planned(this.host.owner?.()??'local',id,this.state.placements);
+   this.preview=planned?.id??null;
    this.renderPlacement();
-   const firstEmpty=this.firstEmptyWorkshopSlot();
+   const firstEmpty=planned??this.firstEmptyWorkshopSlot();
    this.bag?.arrange(firstEmpty?'[data-slot="'+firstEmpty.id+'"]':'[data-placement-hint]');
   }:undefined;
   this.bag?.destroy();
@@ -527,6 +528,44 @@ export class WorkshopUI {
     heading.tabIndex=-1;heading.focus();
    });
    section.append(title,note,go,unpin);
+   const furnishing=INDOOR_PROPS.find(id=>id===pin);
+   if(furnishing){
+    const room=document.createElement('details');
+    room.className='recipe-room';
+    const summary=document.createElement('summary');
+    summary.textContent='Try it in your workshop';
+    const label=document.createElement('label');
+    const slots=document.createElement('select');
+    label.append('Planned spot',slots);
+    const preview=document.createElement('div');
+    const update=(selected?:SlotId)=>{
+     preview.replaceChildren();
+     if(!selected||this.state.placements[selected]){
+      preview.append(this.p('Choose an empty nook to preview this recipe. No materials spent.'));
+      return;
+     }
+     const plan=roomPreview(this.state,selected,furnishing,this.host.rugs?.read()??'hearth',()=>'bag');
+     plan.root.open=true;
+     preview.append(this.p('Mock-up only. After crafting, choose a spot from Bag to review this nook. The plan lasts this visit.'),plan.root);
+    };
+    slots.onchange=()=>{
+     const spot=PLACEMENT_SLOTS.find(s=>s.id===slots.value);
+     if(active()&&this.recipePin.plan(owner,pin,this.state.placements,spot?.id))update(spot?.id);
+    };
+    room.ontoggle=()=>{
+     if(!room.open||!active())return;
+     const free=PLACEMENT_SLOTS.filter(s=>!this.state.placements[s.id]);
+     slots.replaceChildren(new Option(free.length?'No spot planned':'All nooks occupied',''),
+      ...free.map(s=>new Option(s.label,s.id)));
+     slots.disabled=!free.length;
+     const spot=this.recipePin.planned(owner,pin,this.state.placements);
+     slots.value=spot?.id??'';
+     if(!free.length)preview.replaceChildren(this.p('Return a furnishing to Bag to make room for this one.'));
+     else update(spot?.id);
+    };
+    room.append(summary,label,preview);
+    section.append(room);
+   }
    b.append(section);
   }
   const notes=confirmed?activityNotes(this.state,now):[];

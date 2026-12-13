@@ -136,6 +136,14 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   expect(unpin.top-go.bottom).toBeGreaterThanOrEqual(7);
   await page.screenshot({path:info.outputPath('phone-pinned-planter.png')});
   const inventory=(await state(page)).inventory;
+  await pin.locator('.recipe-room > summary').tap();
+  await pin.getByLabel('Planned spot').selectOption('south-west');
+  const envisioned=pin.locator('[data-plan-slot=south-west]');
+  await expect(envisioned).toBeVisible();
+  await envisioned.evaluate((img:HTMLImageElement)=>img.decode());
+  await envisioned.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('phone-planned-planter.png')});
+  expect((await state(page)).placements['south-west']).toBeNull();
   await pin.getByRole('button',{name:'Walk to the timber depot'}).tap();
   await expect(page.getByRole('dialog',{name:'Timber depot'})).toBeVisible();
   expect((await state(page)).inventory).toEqual(inventory);

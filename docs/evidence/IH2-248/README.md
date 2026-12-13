@@ -232,3 +232,24 @@ The [clean candidate report](browser-day.json) from `bash tools/check-browser-di
 | 4cc819d3 | 2 | 3,232 | 3,232 | 0 |
 | e912cf98 | 6 | 9,701 | 9,701 | 0 |
 | 877f2bcd | 3 | 4,814 | 4,814 | 0 |
+
+## December 13 · Acorn audit and practice recovery
+
+The [gold mark](gold-mark.png) tests whether a player can choose a particular safe exit. The other exit is still an honest dodge. A receipt is tied to one of four attack positions, never to a number of retries. A retreat resets the haul. Compare the [winning slip](audit-recap.png) and the [rehearsal result](dodge-rehearsal.png). Attempting the attack again leaves the original loss and souvenir intact. In 68aa2d60, the review shows the original and rehearsal on the same timeline. Samples use the last known position at the selected time, then the true final position for each impact.
+
+The Acorn audit study paired [raw taps](acorn-study.json) at fcf9e459 with [centered taps](center-study.json) at 45994eb9. Run node --experimental-strip-types tools/briar/footwork-study.mjs 1600 657 --fractional --audit --radius=0.35 once with and once without --center. Repeat with --step, --slow and both flags. Radii are 0.17, 0.35, 0.55 and 0.7 tiles. The seed, simulated reaction time and starting frame distribution are shared. Each build ran 1,075,200 bouts. The script knows the correct chalk mark, so these figures measure input tolerance and timing. Physical play and cue discovery remain open.
+
+| Full four-acorn wins in 9,600 attempts | Raw | Centered |
+| --- | ---: | ---: |
+| Walk, 500 ms, 0.35 tile | 9,339 | 9,600 |
+| Walk, 500 ms, 0.55 tile | 8,663 | 9,154 |
+| Step, 900 ms, 0.35 tile | 8,973 | 9,255 |
+| Step, 1,000 ms, 0.17 tile | 8,660 | 8,640 |
+
+Centering helps imprecise taps but can cost a late player a shorter escape. It stays optional and never changes strike reach, enemy damage, Step duration or recovery. No hidden targets are available during Bare paws.
+
+On 342c2ea8, node --experimental-strip-types tools/briar/mixed-input.mjs 100000 --audit --buffered executed 96,557,598 ticks, rejected 224,295 duplicate requests and saw 81,832 wins and 3,315 defeats. The remaining 14,853 trials ran to the frame limit. On 59fbfe79 the single-file Chrome test used the color of the painted acorn to aim touches through 100 untouched wins across all six orders. The page held 132 DOM elements at each fifth result. That count alone is not a memory profile.
+
+### Craft, dress and furnish
+
+Inspect the [earned honor](field-honor.png), [favorites](favorites.png), [rematch stamps](socks-recap.png), [future nook](nook.png) and [room comparison](room-comparison.png). The screenshots use emulated browser dimensions. A favorite saves an item key for this resident. It grants no ownership. The project list estimates several new jobs, accounts for the first short planter once, and leaves starting and collecting each job to the player. It is a scratch list for the visit. Check whether a new player expects the list to shrink on collection. Bench filter changes and the pinned recipe route must never start a job.

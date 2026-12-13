@@ -65,7 +65,9 @@ test('two taps during one leap send one counter, and interruption clears a pendi
    view:()=>current,active:()=>active,now:()=>current.serverAt,cue:id=>sounds.push(id),canAct:()=>available,
    run:async intent=>{assert.equal(intent.action,'strike');requests++;return {ok:true,message:'Counter landed.'};}
   });
-  controls.paint();buttons[0].onclick!();buttons[0].onclick!();
+  controls.paint();buttons[0].onclick!();
+  assert.equal(buttons[0].disabled,true);
+  buttons[0].onclick!();
   assert.equal(requests,0);
   available=false;controls.paint();available=true;current=open;controls.paint();
   assert.equal(requests,0);
@@ -126,4 +128,17 @@ test('finishing a bout replaces attacks with deliberate next walks and respects 
  assert.deepEqual(boutWalks(drill,true),['post','exit']);
  assert.deepEqual(boutWalks({...open,field:{...open.field,health:0}},false),['post','exit']);
  assert.deepEqual(boutWalks({...drill,field:{...drill.field,health:0}},true),['drill','exit']);
+});
+
+test('warning underline follows both real attack durations and clamps stale or invalid clocks',async()=>{
+ const {warningPercent,briarWindupMs}=await import('../src/game/briar-hollow.ts');
+ for(const sweep of [false,true]){
+  const total=briarWindupMs(sweep);
+  assert.equal(warningPercent(total+50,sweep),100);
+  assert.equal(warningPercent(total/2,sweep),50);
+  assert.equal(warningPercent(1,sweep),5);
+  assert.equal(warningPercent(0,sweep),0);
+  assert.equal(warningPercent(-1,sweep),0);
+  assert.equal(warningPercent(NaN,sweep),0);
+ }
 });

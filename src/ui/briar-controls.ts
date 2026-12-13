@@ -2,7 +2,7 @@ import {queueCounter,checkCounter,type PendingCounter} from '../game/briar-count
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {HOLLOW_HEALTH} from '../game/briar-hollow-room.ts';
-import {sweepHasRoom,briarOpeningMs,briarThreat,briarStrikeInReach,inHollow} from '../game/briar-hollow.ts';
+import {sweepHasRoom,briarOpeningMs,warningPercent,briarThreat,briarStrikeInReach,inHollow} from '../game/briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from '../game/briar-practice-protocol.ts';
 
 export type BriarWalk='post'|'press'|'drill'|'exit';
@@ -135,19 +135,22 @@ export class BriarControls {
    : 'Rush · sidestep';
   const pair=view?.pairStep;
   const step=pair?(warning?.kind==='sweep'?'Sweep':'Rush')+' · '+pair+'/2':dodge;
-  const label=this.pending?'Hit ready':!view?'Connecting':!view.health?(mossward?'Retry at drill':'Retry at post'):
-   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?pair===1?'Clear · hold':'Clear · wait':step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':'Recovering'):
-   phase==='returning'?'Heading home':phase==='chase'?(pair===2?'One more!':'Guard up'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
-  const swing=canAct&&ready&&(phase==='opening'?open&&counter:canQueue);
+  const swing=canAct&&ready&&!this.pending&&(phase==='opening'?open&&counter:canQueue);
+  const safe=pair===1?'Clear · hold':swing?'Queue hit':'Clear · wait';
+  const label=this.pending?'Hit queued':!view?'Connecting':!view.health?(mossward?'Retry at drill':'Retry at post'):
+   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?safe:step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':'Recovering'):
+   phase==='returning'?'Heading home':phase==='chase'?(pair===2?'One more!':'Guard up'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const eat=canAct&&view.health<HOLLOW_HEALTH&&view.snack;
   const text=view?view.health+' / '+HOLLOW_HEALTH+' HP':'– HP';
-  // A fixed time scale keeps the underline moving at the same rate for either attack.
-  const remaining=open?Math.min(100,Math.ceil((view.foe.until-now)/briarOpeningMs(true)*20)*5):0;
+  // Use the same windup as the simulation. A shared maximum scales the two openings.
+  const remaining=open?Math.min(100,Math.ceil((view.foe.until-now)/briarOpeningMs(true)*20)*5):
+   view&&warning?warningPercent(view.foe.until-now,warning.kind==='sweep'):0;
   const key=[label,text,view?.snack,swing,eat,counter,canQueue,phase,remaining].join(':');
   if(key===this.key)return;
   this.key=key;
-  this.state.textContent=label;this.health.textContent=text;
+  if(this.state.textContent!==label)this.state.textContent=label;
+  if(this.health.textContent!==text)this.health.textContent=text;
   this.meter.style.setProperty('--health',100*(view?.health??0)/HOLLOW_HEALTH+'%');
   this.root.dataset.phase=phase==='warning'?'windup':phase==='opening'?'recover':'';
   this.state.style.setProperty('--opening',remaining+'%');

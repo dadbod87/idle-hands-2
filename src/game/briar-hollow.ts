@@ -9,7 +9,11 @@ export {HOLLOW_WORLD,HOLLOW_START,HOLLOW_POSTS,HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} 
 const patrol:readonly Point[]=[{x:12.5,y:8.1},{x:14.2,y:8.5},{x:13.4,y:9.2},{x:11.4,y:8.8}];
 const notice=5.2,trigger=2.55,playerSpeed=4.25;
 export const RUSH_RADIUS=.72;
-const warningMs=1160;
+export const briarWindupMs=(sweep:boolean)=>sweep?1620:1160;
+export function warningPercent(remaining:number,sweep:boolean){
+ const fraction=remaining/briarWindupMs(sweep);
+ return Number.isFinite(fraction)?Math.min(100,Math.max(0,Math.ceil(fraction*20)*5)):0;
+}
 export const briarOpeningMs=(wide:boolean)=>wide?1850:1650;
 const readyWeapon=FIELD_WEAPONS.rod;
 
@@ -145,7 +149,7 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
    return {...view,foe:{...foe,phase:'returning',until:0,warning:null,yieldSpace:true},
     message:'Too tight to dodge here. Move toward the center of the clearing.'};
   }
-  return {...view,foe:{...foe,phase:'warning',until:at+(wide?1620:warningMs),warning},
+  return {...view,foe:{...foe,phase:'warning',until:at+briarWindupMs(wide),warning},
    message:wide?sweepHint(foe.position,player):'Rush incoming. Step sideways.'};
  }
  if(intent==='follow'){

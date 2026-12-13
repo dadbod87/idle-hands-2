@@ -61,11 +61,11 @@
 }
 
 /* Keep the text and touch targets still as the opening runs down. */
-#briar-controls[data-phase="recover"] .briar-phase {
+#briar-controls:is([data-phase="recover"],[data-phase="windup"]) .briar-phase {
   position:relative;
 }
 @media (prefers-reduced-motion:no-preference) {
-  html:not([data-reduce-motion]) #briar-controls[data-phase="recover"] .briar-phase::after {
+  html:not([data-reduce-motion]) #briar-controls:is([data-phase="recover"],[data-phase="windup"]) .briar-phase::after {
     content:"";
     position:absolute;
     inset:auto auto -2px 0;

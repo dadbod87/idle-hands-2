@@ -76,3 +76,9 @@ The browser captures above and earlier disposable PostgreSQL checks predate this
 | 1100 ms | 2,101 | 7,914 |
 
 None of the 112,000 trials exceeded the 45-second limit. These independent simulated bouts are separate from the real-time replay checks.
+
+### Overnight replay checks · December 12–13 Pacific
+
+[Window totals and checkpoints](overnight.json) cover 24 starts at approximately 15-minute intervals from 22:13 through 03:58, including one short final trial before 04:00. Each start ran focused Node checks, then a real-time simulation with ten clients. The first window exercised the Bailiff alone. The remaining windows exercised the Bailiff, Appeal, Final appeal and Mossward with simulated view delays from 0 through 180 ms. The runner submits duplicate actions to test replay and interrupts every ninth cycle during an attack warning.
+
+Across 403,615 ticks there were 38,345 wins, 38,345 victory callbacks, 1,359 deliberate pauses and 0 expired queued counters. The longest observed tick gap was 70 ms. All 24 regression batches finished without failures or a retry. Database-dependent checks were skipped. This is a test of the in-process practice logic, not a load test or a count of persisted rewards. Do not add the separate hour-long trial or scripted reaction trials to these totals.

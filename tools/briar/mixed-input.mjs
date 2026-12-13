@@ -2,15 +2,19 @@
 // Uses legal footsteps to steer. Some trials end at the frame limit, without
 // a decision. No renderer, sockets, files, or real player data.
 import assert from 'node:assert/strict';
+import {Rehearsal} from './rehearsal.ts';
+import {drillFeet,shotDiagram} from './review.ts';
 import {SoloBout} from './session.ts';
 import {canStand} from '../../src/game/world.ts';
 import {HOLLOW_WORLD,counterSteps,briarStrikeInReach} from '../../src/game/briar-hollow.ts';
 const count=Number(process.argv[2]||100);
 assert.ok(Number.isInteger(count)&&count>0&&count<=100000);
+const rehearse=process.argv.includes('--rehearse');
+const centered=process.argv.includes('--center');
 const audit=process.argv.includes('--audit');
 const shuffle=audit||process.argv.includes('--shuffle');
 const buffered=process.argv.includes("--buffered");
-const report={queued:0,bouts:0,ticks:0,steps:0,refused:0,heals:0,downs:0,wins:0,reviewed:0,interrupts:0};
+const report={drills:0,clears:0,queued:0,bouts:0,ticks:0,steps:0,refused:0,heals:0,downs:0,wins:0,reviewed:0,interrupts:0};
 for(let i=1;i<=count;i++){
  let state=i;
  function rnd(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/2**32;}
@@ -40,7 +44,8 @@ for(let i=1;i<=count;i++){
    const p=marks[Math.floor(rnd()*marks.length)];
    assert.ok(p);
    keys={x:0,y:0};
-   bout.walk({x:p.x+.26*(rnd()-.5),y:p.y+.26*(rnd()-.5)});
+   const wobble=centered ? .64 : .26;
+   bout.tap({x:p.x+wobble*(rnd()-.5),y:p.y+wobble*(rnd()-.5)},centered);
    if(rnd()<.86&&(buffered?bout.requestStep(keys):bout.quickstep(keys))){
     if(bout.stepQueued)report.queued++;
     report.steps++;
@@ -83,6 +88,36 @@ for(let i=1;i<=count;i++){
  if(bout.lastHit){
   assert.ok(bout.lastHit.frames.length<=70);
   report.reviewed++;
+  if(rehearse){
+   const prior=JSON.stringify(bout);
+   const retry=new Rehearsal(bout.lastHit,!bout.slow);
+   const aim=counterSteps(bout.lastHit.warning)[i%2]??counterSteps(bout.lastHit.warning)[0];
+   assert.ok(aim);
+   const copy=retry.attempt;
+   const idle={x:0,y:0};
+   const delay=i%11*90;
+   const frame=[16.67,33.3,50,70.9,100][i%5];
+   let moved=false;
+   for(let t=0;t<4000&&!retry.outcome;t+=frame){
+    if(!moved&&t>=delay){
+     moved=true;
+     copy.tap(aim,centered);
+     if(i%3)copy.requestStep(idle);
+    }
+    copy.tick(frame,idle);
+    retry.sample();
+   }
+   assert.ok(retry.comparison?.length>1&&retry.comparison.length<=72,'samples '+i);
+   const trail=retry.comparison;
+   assert.deepEqual(drillFeet(trail,bout.lastHit.lock.at),bout.lastHit.lock.player);
+   assert.deepEqual(drillFeet(trail,0,true),copy.state.player);
+   const chart=shotDiagram(bout.lastHit,trail);
+   assert.doesNotMatch(chart.viewBox,/NaN|Infinity/);
+   assert.equal(JSON.stringify(bout),prior);
+   assert.ok(!copy.ribbons.some(r=>r.earned));
+   report.drills++;
+   if(retry.outcome==='clear')report.clears++;
+  }
  }
  bout.view();bout.view();
  assert.equal(updates,bout.done&&!shuffle?1:0);

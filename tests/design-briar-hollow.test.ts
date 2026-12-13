@@ -48,7 +48,8 @@ test('staying in the warning costs Health; only an available oatcake can restore
  const warned=approach();
  const hit=advance(warned,warned.foe.until-warned.at+1);
  assert.equal(hit.health,4);
- assert.equal(hit.foe.phase,'opening');
+ assert.equal(hit.foe.phase,'chase');
+ assert.equal(strikeHollow(hit).foe.health,7,'Taking a hit does not open the guard');
  const eaten=snackHollow(hit);
  assert.equal(eaten.health,6);
  const almostFull=snackHollow({...hit,health:5});

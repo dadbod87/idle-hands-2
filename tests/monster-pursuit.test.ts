@@ -75,14 +75,16 @@ test('Hopper walks home after a pull, with no stale aim or repeat hit',()=>{
  assert.deepEqual(h,freshHopper());
 });
 
-test('a direct rush lands beside the traveler and leaves a reachable counter',()=>{
+test('a direct rush lands beside the traveler and resets before the next dodge',()=>{
  const point={x:12.5,y:10};
  let s=stepHollowAt(startHollow(),50,point);
  assert.equal(s.foe.phase,'warning');
  s=stepHollowAt(s,s.foe.until,point);
  assert.equal(s.health,4);
  assert.ok(Math.hypot(s.foe.position.x-point.x,s.foe.position.y-point.y)>1.2);
- assert.equal(strikeHollow(s).foe.health,3);
+ assert.equal(strikeHollow(s).foe.health,7);
+ assert.equal(s.foe.phase,'chase');
+ assert.equal(stepHollowAt(s,s.foe.until-1,point).foe.warning,null);
  s=stepHollowAt(s,s.foe.until,point);
  assert.equal(s.foe.phase,'warning');
  assert.notDeepEqual(s.foe.warning?.from,s.foe.warning?.target);

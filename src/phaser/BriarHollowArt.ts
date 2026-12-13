@@ -241,7 +241,7 @@ export class BriarHollowArt {
    const result=combatReadout(this.previous,snapshot);
    const freshSwing=value.field.effectUntil!==this.lastSwing&&value.field.effectUntil>now;
    const contact=freshSwing?confirmedSwing(this.previous,snapshot,briarStrikeInReach(value.field.player,foe.position),
-    !!foe.variant||!!value.field.rematch):undefined;
+    foe.phase!=='opening'):undefined;
    this.previous=snapshot;
    if(result.player||result.enemy||contact){
     const labels=contactLabels(pixel(value.field.player),pixel(foe.position));

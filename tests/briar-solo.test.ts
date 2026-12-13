@@ -81,3 +81,22 @@ test('a second hit breaks the final appeal chain and a fresh pair is required',(
  assert.equal(bout.state.foe.phase,'opening');
  assert.equal(bout.state.health,4);
 });
+
+test('standing in the first rush and mashing strike cannot wear down the Bailiff',()=>{
+ for(const y of [9.6,10,10.4]){
+  const bout=new SoloBout();
+  bout.start('bear');
+  bout.state.player={x:12.5,y};
+  const full=bout.state.foe.health;
+  for(let t=0;t<30000&&!bout.done;t+=50){
+   bout.tick(50,idle);
+   bout.act('strike');
+   if(bout.state.health===3)bout.act('eat');
+   assert.equal(bout.state.foe.health,full);
+  }
+  assert.equal(bout.state.health,0);
+  assert.equal(bout.state.wins,0);
+  bout.start('bear');
+  assert.equal(bout.state.health,6);
+ }
+});

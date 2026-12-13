@@ -130,9 +130,10 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
    return {...view,rematch,foe:{...foe,position,phase:'opening',until:at+briarOpeningMs(sweep),warning:null},
     message:'Dodged! Land one counter before the Bailiff turns.'};
   }
+  if(hit)return {...view,health,foe:{...foe,position,phase:'chase',until:at+1050,warning:null},
+   message:health?'Caught. Step sideways onto the footprints next time.'+(state.snack?' Eat an oatcake to heal.':''):retry};
   return {...view,health,foe:{...foe,position,phase:'opening',until:at+briarOpeningMs(sweep),warning:null},
-   message:!health?retry:hit?(sweep?'Caught in the sweep. You can still counter.':'Caught in the rush. You can still counter.'):
-    'Clear! Swing during the opening.'};
+   message:'Clear! Swing during the opening.'};
  }
  if((foe.phase==='opening'||foe.phase==='chase')&&at<foe.until)return view;
  const gap=distance(foe.position,player);
@@ -171,13 +172,13 @@ export function strikeHollow(state:BriarState):BriarState{
  if(!contact)return {...swing,message:'Too far. Move closer to reach.'};
  const opening=foe.phase==='opening';
  if(foe.variant==='mossward'&&!opening)return {...swing,message:'The shell is closed. Wait out the sweep.'};
- if(state.rematch&&!opening)return {...swing,message:'Guarded. Dodge the sweep or rush to counter.'};
- const health=Math.max(0,foe.health-(opening?readyWeapon.counter:readyWeapon.damage));
+ if(!opening)return {...swing,message:state.rematch?'Guarded. Dodge the sweep or rush to counter.':'Guarded. Sidestep the rush first.'};
+ const health=Math.max(0,foe.health-readyWeapon.counter);
  if(health&&state.pairStep)return {...swing,rematch:state.rematch==='lunge'?'sweep':'lunge',pairStep:1,
   foe:{...foe,health,phase:'chase',until:at+460,warning:null},message:'Counter landed. Same two moves in reverse. The bear has been rehearsing.'};
  if(health&&state.rematch)return {...swing,foe:{...foe,health,phase:'chase',until:0,warning:null},
   message:state.rematch==='lunge'?'Counter landed. Watch for the rush.':'Counter landed. Watch for the paw sweep.'};
- if(health)return {...swing,foe:{...foe,health},message:opening?'Counter landed.':'Hit landed.'};
+ if(health)return {...swing,foe:{...foe,health},message:'Counter landed. Hit once more before the guard closes.'};
  const untouched=state.health===HOLLOW_HEALTH&&state.snack;
  const verdict=state.pairStep?'Final appeal denied. The Bailiff has run out of courts. And ink.':state.rematch
   ? untouched?'Perfect dodge. Appeal denied. The Bailiff is taking this to a higher tree.':'Appeal denied. The Bailiff demands a jury of his bears.'

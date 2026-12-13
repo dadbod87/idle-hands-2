@@ -123,7 +123,6 @@ export class BriarControls {
   const now=this.hooks.now();
   const ready=now>=(view?.readyAt??0);
   const open=!!view&&phase==='opening'&&now<view.foe.until;
-  const guarded=mossward||view?.rematch;
   const canQueue=!!next&&phase==='warning'&&!!queueCounter(next,now);
   const warning=view?.foe.warning;
   const dodge=warning?.kind==='sweep'
@@ -133,9 +132,9 @@ export class BriarControls {
   const step=pair?(warning?.kind==='sweep'?'Sweep':'Rush')+' · '+pair+'/2':dodge;
   const label=this.pending?'Hit ready':!view?'Connecting':!view.health?(mossward?'Retry at drill':'Retry at post'):
    phase==='warning'?(!briarThreat(view.player,view.foe.warning)?pair===1?'Clear · hold':'Clear · wait':step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':'Recovering'):
-   phase==='returning'?'Heading home':phase==='chase'?(pair===2?'One more!':guarded?'Guard up':'In pursuit'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
+   phase==='returning'?'Heading home':phase==='chase'?(pair===2?'One more!':'Guard up'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
-  const swing=canAct&&ready&&(phase==='opening'?open:canQueue||(!guarded&&(phase==='chase'||phase==='warning')));
+  const swing=canAct&&ready&&(phase==='opening'?open&&counter:canQueue);
   const eat=canAct&&view.health<HOLLOW_HEALTH&&view.snack;
   const text=view?view.health+' / '+HOLLOW_HEALTH+' HP':'– HP';
   // A fixed time scale keeps the underline moving at the same rate for either attack.

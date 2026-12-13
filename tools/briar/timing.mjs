@@ -5,7 +5,7 @@ import {performance} from 'node:perf_hooks';
 import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import {BriarHollowPractice} from '../../server/briar-hollow-practice.ts';
-import {BRIAR_HOLLOW,HOLLOW_START} from '../../src/game/briar-hollow-room.ts';
+import {BRIAR_HOLLOW,HOLLOW_START,BRIAR_PRACTICE_POST,MOSSWARD_POST} from '../../src/game/briar-hollow-room.ts';
 import {counterSteps} from '../../src/game/briar-hollow.ts';
 import {checkCounter,queueCounter} from '../../src/game/briar-counter.ts';
 import {advanceTowards} from '../../src/game/pursuit.ts';
@@ -15,19 +15,44 @@ const seconds=Number(process.argv[2]??15);
 assert.ok(seconds>=5&&seconds<=3600);
 const start=performance.now(),deadline=start+seconds*1000;
 const practice=new BriarHollowPractice();
+// Longer checks exercise each post. Short smoke checks can isolate the first rush.
+const circuit=process.argv.includes('--circuit')||seconds>=60&&!process.argv.includes('--bear-only');
+const modes=['bear','appeal','final','moss'];
+const cleared={bear:0,appeal:0,final:0,moss:0};
 const clients=Array.from({length:10},(_,i)=>({id:'local-'+i,lag:i*20,wins:0,expired:0,fired:0,
  canceled:0,queued:0,receipts:0,round:0,mail:[]}));
 function reset(c,now){
  practice.leave(c.id);
- c.round++;
+ c.round++;c.mode=0;c.began=now;
  c.feet={room:BRIAR_HOLLOW,position:HOLLOW_START};
  c.target={x:12.5,y:10.15};
  c.last=now;c.pending=null;c.next=0;c.answered=0;c.mail=[];
  c.view=practice.snapshot(c.id,c.feet,now);
 }
+async function post(c,now){
+ const moss=c.mode===2;
+ const target=(moss?MOSSWARD_POST:BRIAR_PRACTICE_POST).point;
+ c.feet.position=advanceTowards(c.feet.position,target,Math.min(50,now-c.last)*.00425);
+ c.last=now;
+ if(Math.hypot(c.feet.position.x-target.x,c.feet.position.y-target.y)>.05)return;
+ const request={id:randomUUID(),encounter:c.view.encounter,action:moss?'practice-mossward':'restart'};
+ const submit=()=>practice.submit(c.id,c.feet,now,request,async()=>assert.fail('post granted a win'),true);
+ const result=await submit();
+ assert.equal(result.ok,true,result.message);
+ const replay=await submit();
+ assert.equal(replay.replayed,true);
+ assert.equal(replay.view.encounter,result.view.encounter);
+ c.view=briarPracticeViewSchema.parse(result.view);
+ c.mode++;c.began=now;
+ assert.equal(c.view.field.pairStep,c.mode===2?1:undefined);
+ assert.equal(c.view.field.foe.variant,moss?'mossward':undefined);
+ c.target={x:12.5,y:10.15};c.answered=0;c.pending=null;c.mail=[];
+}
 async function tick(c,now){
  if(!c.view||c.next&&now>=c.next)reset(c,now);
  if(c.next)return;
+ if(circuit&&now-c.began>25000)throw Error(JSON.stringify({lag:c.lag,mode:c.mode,field:c.view.field}));
+ if(circuit&&c.view.field.foe.phase==='cleared'&&c.mode<3)return post(c,now);
  c.feet.position=advanceTowards(c.feet.position,c.target,Math.min(50,now-c.last)*.00425);
  c.last=now;
  const sent=practice.tick(c.id,c.feet,now);
@@ -66,14 +91,15 @@ async function tick(c,now){
   assert.equal(response.ok,duplicate.ok);
   c.view=briarPracticeViewSchema.parse(duplicate.view);
   if(c.view.field.foe.phase==='cleared'){
-   c.wins++;c.next=now+120;
+   c.wins++;cleared[modes[c.mode]]++;
+   if(!circuit||c.mode===3)c.next=now+120;
    assert.equal(c.wins,c.receipts);
   }
  }
 }
 let ticks=0,last=start,maxGap=0,reportAt=start+60000;
 function report(){
- console.log(JSON.stringify({elapsed:Math.round((performance.now()-start)/1000),ticks,maxGap:Math.round(maxGap),
+ console.log(JSON.stringify({cleared,elapsed:Math.round((performance.now()-start)/1000),ticks,maxGap:Math.round(maxGap),
   clients:clients.map(({lag,wins,fired,expired,canceled,queued,receipts})=>({lag,wins,fired,expired,canceled,queued,receipts}))}));
 }
 while(performance.now()<deadline&&(!process.env.IH2_STOP_AT||Date.now()<Number(process.env.IH2_STOP_AT))){
@@ -83,6 +109,7 @@ while(performance.now()<deadline&&(!process.env.IH2_STOP_AT||Date.now()<Number(p
  await delay(Math.max(1,50-(performance.now()-now)));
 }
 report();
+if(circuit&&ticks>1000)for(const mode of modes)assert.ok(cleared[mode]>0,mode);
 for(const c of clients){
  assert.equal(c.wins,c.receipts);
  assert.ok(c.fired+c.expired<=c.queued);

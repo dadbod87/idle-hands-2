@@ -110,6 +110,9 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
    assert.equal(snapshot.field.snack,false);
    get('next').click();
    assert.equal(panel.open,true);
+   assert.equal(get('rounds').hidden,false);
+   assert.equal(get('recap').textContent.split('\n').length,round+1);
+   assert.match(get('score').textContent,round?/Untouched/:/scratch/);
    if(!round){
     get('testimony').children[0].children[2].children[1].click();
     assert.equal(get('replies').children.length,3);

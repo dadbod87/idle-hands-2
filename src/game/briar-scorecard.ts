@@ -26,13 +26,16 @@ export class BriarScorecard{
   this.lastEncounter=undefined;this.latest=undefined;
   this.clean.clear();this.streak=0;this.best=0;
  }
- observe(owner:string|undefined,view:BriarPracticeView|null){
+ observe(owner:string|undefined,view:BriarPracticeView|null,soloRoundHits?:number){
   this.select(owner);
   if(!owner||!view||view.encounter===this.lastEncounter)return;
   const {health,snack,foe,rematch}=view.field;
   if(health&&foe.phase!=='cleared')return;
   const kind=view.field.pairStep?'final':foe.variant?'mossward':rematch?'rematch':'first';
-  const result=!health?'lost':health===HOLLOW_HEALTH&&snack?'clean':'scratched';
+  // The solo circuit can carry missing health or a spent snack into a
+  // new bout. Shared practice starts each bout with both restored.
+  const clean=soloRoundHits===undefined?health===HOLLOW_HEALTH&&snack:soloRoundHits===0;
+  const result=!health?'lost':clean?'clean':'scratched';
   this.lastEncounter=view.encounter;this.latest={kind,result};
   if(result==='clean'){
    this.clean.add(kind);this.streak++;this.best=Math.max(this.best,this.streak);

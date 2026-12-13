@@ -15,6 +15,18 @@ export class SoloBout{
  }
  private mode:Mode='bear';
  private hitsTaken=0;
+ private roundHits=0;
+ private rounds:string[]=[];
+ get recap(){
+  if(this.stage<0)return '';
+  const rows=this.rounds.slice();
+  if(this.done)rows.push(this.roundSummary());
+  return rows.join('\n');
+ }
+ private roundSummary(){
+  const hits=this.roundHits;
+  return opponents[this.mode]+' · '+(!this.state.health?'Down':hits===0?'Untouched':hits===1?'1 hit':hits+' hits')+' · '+this.state.health+' HP left';
+ }
  private dodges=0;
  private counters=0;
  get continuing(){return this.stage>=0&&this.stage<circuit.length-1&&this.state.foe.phase==='cleared';}
@@ -29,6 +41,7 @@ export class SoloBout{
  startCircuit(){
   this.start('bear');
   this.stage=0;
+  this.rounds=[];
   this.hitsTaken=this.dodges=this.counters=0;
   this.state.message='Four bouts, one oatcake. Keep your health between bouts. First up, the Bailiff.';
  }
@@ -36,6 +49,7 @@ export class SoloBout{
   if(!this.continuing)return false;
   const {health,snack}=this.state;
   const next=this.stage+1;
+  this.rounds.push(this.roundSummary());
   this.start(circuit[next]!);
   this.stage=next;
   this.state.health=health;
@@ -51,7 +65,7 @@ export class SoloBout{
  get report(){return this.scores.report('solo');}
  get done(){return briarBoutFinished(this.state);}
  start(mode:Mode){
-  this.stage=-1;this.mode=mode;
+  this.stage=-1;this.mode=mode;this.roundHits=0;
   this.round++;
   this.route=[];
   this.state=startHollow(this.state.at,mode==='moss'?'mossward':undefined);
@@ -77,7 +91,7 @@ export class SoloBout{
    const before=this.state;
    this.state=stepHollow(before,at+dt,direction);
    if(this.stage>=0&&before.foe.phase==='warning'&&before.foe.until<=this.state.at){
-    if(this.state.health<before.health)this.hitsTaken++;
+    if(this.state.health<before.health){this.hitsTaken++;this.roundHits++;}
     else if(this.state.foe.phase==='opening'||this.state.foe.phase==='chase')this.dodges++;
    }
    if(!this.state.health){
@@ -104,7 +118,7 @@ export class SoloBout{
   const view:BriarPracticeView={encounter:String(this.round),sequence:++this.sequence,serverAt:at,
    field:{player,health,snack,foe:{position,health:foe.health,phase,until,warning,variant},
     effectUntil,message,pairStep:this.state.pairStep,readyAt:attackAt,rematch:rematch?true:undefined}};
-  this.scores.observe('solo',view);
+  this.scores.observe('solo',view,this.stage>=0?this.roundHits:undefined);
   return view;
  }
 }

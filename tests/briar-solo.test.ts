@@ -124,12 +124,18 @@ test('one oatcake carries damage, food and clean dodges across the circuit and f
     game.view();
    }
    assert.equal(game.state.wins,1,game.challenge);
+   assert.match(game.report!.summary,injured&&!round?/scratch/:/Untouched/);
+   assert.equal(game.recap.split('\n').length,round+1);
    assert.equal(game.advance(),round!==3);
   }
   assert.match(game.challenge,/Circuit won/);
+  assert.match(game.report!.streak,injured?/row · 3/:/row · 4/);
+  assert.match(game.recap,injured?/Bailiff · 1 hit · 4 HP left/:/Bailiff · Untouched · 6 HP left/);
+  assert.match(game.recap,/Mossward · Untouched · 6 HP left/);
   assert.ok(game.challenge.includes('8 dodges · 8 counters · '+Number(injured)+' hits taken'),game.challenge);
   game.start('final');
   assert.equal(game.challenge,'');
+  assert.equal(game.recap,'');
   assert.equal(game.state.snack,true);
  }
 });

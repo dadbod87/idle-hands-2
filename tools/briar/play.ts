@@ -97,6 +97,8 @@ function pause(){
  get('challenge').hidden=!bout.challenge;
  get('challenge').textContent=bout.challenge;
  get('continue').hidden=!bout.continuing;
+ get('rounds').hidden=!bout.recap;
+ get('recap').textContent=bout.recap;
  get('circuit').textContent=bout.challenge?'Restart circuit · Four bouts':'One oatcake · Four bouts';
  get('score').textContent=report?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();

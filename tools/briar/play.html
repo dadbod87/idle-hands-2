@@ -37,6 +37,7 @@ dialog p{margin:10px 0}
 dialog button{width:100%;margin-top:6px}
 #resume,#continue{background:#215543;color:white}
 #challenge{white-space:pre-line;font-weight:600;color:#385243}
+#recap{white-space:pre-line;font-variant-numeric:tabular-nums}
 #score{font-size:14px;border-block:1px solid #987f50;padding:10px 0;white-space:pre-line}
 #score:empty,[hidden]{display:none!important}
 @media(max-width:740px){footer{grid-template-columns:1fr;gap:4px}#feedback{font-size:15px;min-height:3.9em}#briar-controls{display:grid;grid-template-columns:1fr 1.1fr}#briar-controls button{min-width:0}.briar-readout{font-size:13px}header{padding:5px 8px}nav{gap:4px}button{font-size:13px;padding:4px 10px}}
@@ -50,6 +51,7 @@ dialog button{width:100%;margin-top:6px}
 <p id="result"></p>
 <p id="challenge" hidden></p>
 <button id="continue" hidden>Continue circuit</button>
+<details id="rounds" hidden><summary>Round by round</summary><p id="recap"></p></details>
 <p id="score"></p>
 <p>Use WASD or arrows. Tap to walk or drag to steer. Cross the posts, dodge onto a pair of footprints, then press Space or tap Hit. Press R to eat once.</p>
 <button id="resume">Resume</button>

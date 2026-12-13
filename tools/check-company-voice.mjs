@@ -11,7 +11,9 @@ p.on('pageerror',e=>errors.push(e.message));
 p.on('request',request=>assert.equal(new URL(request.url()).origin,base));
 await p.addInitScript(()=>{
  const Original=window.Audio;
- window.Audio=class extends Original{constructor(){super();window.narrator=this;}};
+ window.Audio=class extends Original{constructor(){super();window.narrator=this;
+  window.crossingLoads=0;
+  this.addEventListener('loadedmetadata',()=>window.crossingLoads++);}};
 });
 try{
  await p.goto(base);
@@ -23,6 +25,7 @@ try{
  await p.screenshot({path:'.local/company-proof/ferry.png'});
  const small=await browser.newPage({viewport:{width:375,height:760},reducedMotion:'reduce'});
  await small.goto(base);
+ await small.locator('#begin:enabled').press('Enter');
  await small.locator('#switch').click();
  await small.locator('[name=name]').click();
  await small.locator(".voice-now").waitFor();
@@ -32,7 +35,9 @@ try{
  await small.close();
  await p.bringToFront();
  await p.reload();await play.waitFor({state:"attached"});
- await p.locator('[name=name]').click();
+ assert(await p.locator('main').isHidden());
+ await p.locator('#begin').click();
+ await p.locator('.voice-now').waitFor();
  await p.waitForFunction(()=>window.narrator.currentTime>.6);
  await p.waitForFunction(()=>{const el=document.querySelector('#overture');return el.currentTime>0&&!el.paused&&el.volume<.15;});
  assert(await p.locator('.voice-now').count());
@@ -42,9 +47,11 @@ try{
  await p.waitForTimeout(300);
  assert.equal(await p.evaluate(()=>window.narrator.currentTime),t);
  await play.click();
- await p.waitForFunction(()=>window.narrator.src.includes('bell-1'));
+ await p.waitForFunction(()=>window.narrator.currentTime>7);
  await p.screenshot({path:'.local/company-proof/narration.png'});
- await p.waitForFunction(()=>window.narrator.src.includes('wax-1'));
+ await p.waitForFunction(()=>document.querySelector('.voice-now')?.textContent==='thread.');
+ assert.equal(await p.evaluate(()=>window.crossingLoads),1);
+ assert.equal(await p.locator('[data-spoken] span[style*="visible"]').count(),48);
  await p.getByText('↻ Replay',{exact:true}).waitFor();
  assert.deepEqual(await p.locator('[data-spoken]').allTextContents(),original);
  await p.waitForFunction(()=>document.querySelector('#overture').volume>.3);

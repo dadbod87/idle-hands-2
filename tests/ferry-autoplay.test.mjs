@@ -28,25 +28,26 @@ function visit(blocked){
    played.push(this.src);return Promise.resolve();
   }
  }
- const document={head:new El(),body:new El(),hidden:false,createElement:()=>new El(),querySelectorAll:()=>nodes,
+ const document={getElementById:()=>null,head:new El(),body:new El(),hidden:false,createElement:()=>new El(),querySelectorAll:()=>nodes,
   addEventListener:(k,f)=>listeners[k]=f,dispatchEvent(){}};
  runInNewContext(code,{score,dir:'https://example.invalid/',URL,Audio,document,window:{addEventListener(){}},
   MutationObserver:class{observe(){}},CustomEvent:class{},matchMedia:()=>({matches:false}),requestAnimationFrame(){},cancelAnimationFrame(){}});
  return {played,listeners,nodes,sound,play:nodes[1].controls.childNodes[0]};
 }
-for(const blocked of [false,true])test('automatic ferry narration '+(blocked?'on first interaction':'on load'),async()=>{
+for(const blocked of [false,true])test('ferry gesture and fallback, playback blocked = '+blocked,async()=>{
  const {played,listeners,nodes,sound,play}=visit(blocked);
+ assert.equal(played.length,0);
+ assert.equal(listeners.pointerdown,undefined);
+ listeners['ferry-begin']();
  await new Promise(resolve=>setImmediate(resolve));
  if(blocked){
-  assert.equal(played.length,0);assert(play.hidden);
+  assert.equal(played.length,0);
   assert.equal(nodes[0].childNodes[0],nodes[0].textContent);
-  listeners.keydown();
+  play.onclick();
  }
  assert.equal(played.length,1);
- assert(!play.hidden);assert.match(play.textContent,/Pause/);
- listeners.pointerdown();listeners.click();
+ assert.match(play.textContent,/Pause/);
  for(let i=0;i<4;i++)sound.onended();
  assert.deepEqual(played.map(url=>url.split('/').at(-1)),['bell-0.mp3','bell-1.mp3','wax-0.mp3','wax-1.mp3']);
  assert.match(play.textContent,/Replay/);
- listeners.click();assert.equal(played.length,4);
 });

@@ -35,9 +35,9 @@ test('opening waits for a gesture, lowers music during speech and respects mute 
  }
  const a=visit();
  assert(a.theme.paused);
- a.handlers.click({isTrusted:false});
+ assert.equal(a.handlers.click,undefined);
  assert(a.theme.paused);
- a.handlers.pointerdown({isTrusted:true});
+ a.handlers['ferry-begin']();
  await Promise.resolve();
  assert(!a.theme.paused);
  a.handlers['ih2-narrating']({detail:false});
@@ -50,7 +50,7 @@ test('opening waits for a gesture, lowers music during speech and respects mute 
  a.control.onclick();
  assert(a.theme.paused);
  const b=visit();
- b.handlers.keydown({isTrusted:true});
+ b.handlers['ferry-begin']();
  assert(b.theme.paused);
  b.control.onclick();
  assert(!b.theme.paused);

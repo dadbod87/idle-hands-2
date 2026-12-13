@@ -11,6 +11,7 @@ async function signIn(){
  const p=await browser.newPage({viewport:{width:1360,height:820}});
  p.on('pageerror',e=>console.log('Page error',e.message));
  await p.goto(base);
+ await p.locator('#begin').click();
  await p.locator('[name=name]').fill('Linden');
  await p.locator('[name=password]').fill(password);
  await p.locator('form button').first().click();

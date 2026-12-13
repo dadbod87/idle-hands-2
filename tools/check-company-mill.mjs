@@ -19,6 +19,7 @@ async function enter(name){
   };
  });
  await p.goto(base);
+ await p.locator('#begin').click();
  await p.locator('[name=name]').fill(name);
  await p.locator('[name=password]').fill(process.env.IH2_TEST_PASSWORD);
  await p.locator('form button').first().click();

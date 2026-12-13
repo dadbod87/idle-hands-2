@@ -21,6 +21,7 @@ async function join(i){
   window.EventSource=class extends Source{constructor(...args){super(...args);this.addEventListener('presence',e=>window.neighbors=JSON.parse(e.data));}};
  });
  await page.goto(base);
+ await page.locator('#begin').click();
  if(!returning){
   await page.locator('#switch').click();
   if(!i)await page.screenshot({path:folder+'/arrival.png'});

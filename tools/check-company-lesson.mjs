@@ -10,6 +10,7 @@ async function enter(){
  const p=await browser.newPage({viewport:{width:1160,height:740}});
  p.on('pageerror',e=>errors.push(e.message));
  await p.goto(base);
+ await p.locator('#begin').click();
  await p.locator('[name=name]').fill('Nettle');
  await p.locator('[name=password]').fill(process.env.IH2_TEST_PASSWORD);
  await p.locator('form button').first().click();

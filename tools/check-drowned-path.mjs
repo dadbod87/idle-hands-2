@@ -33,6 +33,7 @@ if(process.argv.includes('--seed')){
  await mkdir('.local/company-proof',{recursive:true});
  try{
   await p.goto(base);
+ await p.locator('#begin').click();
   await p.locator('[name=name]').fill(name);
   await p.locator('[name=password]').fill(password);
   await p.locator('form button').first().click();

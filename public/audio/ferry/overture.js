@@ -29,10 +29,7 @@ async function begin(){
  catch{control.title='Select Play music to retry.';}
  finally{starting=false;paint();}
 }
-function unlock(event){
- if(event.target!==control&&event.isTrusted)void begin();
-}
-for(const kind of ['click','keydown','pointerdown'])document.addEventListener(kind,unlock,true);
+document.addEventListener('ferry-begin',()=>void begin(),{once:true});
 control.onclick=()=>{
  enabled=theme.paused;
  if(enabled&&level===0){

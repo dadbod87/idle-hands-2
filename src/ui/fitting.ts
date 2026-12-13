@@ -29,7 +29,9 @@ export class FittingMirror{
  private forget=document.createElement('button');
  private result=document.createElement('div');
  private status=document.createElement('p');
- constructor(private read:()=>PaperDollView,private portrait:HTMLElement){
+ private portrait:HTMLElement;
+ constructor(read:()=>PaperDollView,portrait:HTMLElement){
+  this.portrait=portrait;
   this.root.className='fitting-mirror';
   this.root.setAttribute('aria-label','Outfit comparison');
   this.keep.type=this.forget.type='button';

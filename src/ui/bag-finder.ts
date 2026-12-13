@@ -119,6 +119,9 @@ export function bagFinder(read:()=>BagResult[],owner:string){
  };
  root.ontoggle=()=>{
   if(root.open){
+   // A touch or key change can refresh before the queued toggle event.
+   // Keep those rows and their current focus intact.
+   if(results.childElementCount||document.activeElement===scope||document.activeElement===input)return;
    refresh();
    if(!matchMedia('(pointer: coarse)').matches)input.focus();
   }

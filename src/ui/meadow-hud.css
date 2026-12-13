@@ -56,3 +56,27 @@
  #meadow-fight button[data-move]{flex:1 1 0;font-size:12px}
  #meadow-fight button em{font-size:10px}
 }
+
+/* Reserve the same two rows while lightning, damage and dodge messages swap. */
+#meadow-fight output {
+ display:grid;align-content:center;min-height:2.6em;position:relative;
+ font-variant-numeric:tabular-nums;
+}
+#meadow-fight.waiting output::after {
+ content:"";position:absolute;bottom:-3px;left:0;height:2px;width:var(--tempo,0%);
+ background:currentColor;border-radius:2px;
+}
+@media(prefers-reduced-motion:reduce){
+ #meadow-fight.waiting output::after{display:none}
+}
+html[data-reduce-motion] #meadow-fight.waiting output::after{display:none}
+@media(max-height:540px){
+ #meadow-fight{width:clamp(205px,29%,294px);max-width:calc(100% - 8px);padding:6px 7px}
+ #meadow-fight>div strong{min-width:68px;font-size:13px}
+ #meadow-fight>div span{min-width:52px}
+ #meadow-fight>div{gap:3px}
+ #meadow-fight small{font-size:11px}
+ #meadow-fight nav{flex-wrap:nowrap;gap:3px}
+ #meadow-fight button[data-move]{flex:1 1 0;font-size:11px}
+ #meadow-fight button em{font-size:10px}
+}

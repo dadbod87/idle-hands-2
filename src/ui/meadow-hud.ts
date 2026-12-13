@@ -1,3 +1,4 @@
+import {meadowTempo} from '../game/meadow-tempo.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import {stormActionTime,clearMark,awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
 import {showMeadowLoot,castInMeadow,currentCast,meadowSignal} from '../art/storm-weather.ts';
@@ -14,6 +15,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
  const number=bar.querySelector('.vitality span')!;
  const delta=bar.querySelector('small')!;
  let priorHP=100;
+ let lastTempo=-1;
  let view:StormView|undefined,anchor=0,busy=false,message='',until=0,visible=false;
  let currentFeet:{x:number;y:number}|undefined;
  const clock=()=>view!.clock+performance.now()-anchor;
@@ -106,6 +108,12 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   const count=value+' / '+max;
   if(strength.textContent!==count)strength.textContent=count;
   const actionTime=stormActionTime(view,now);
+  const tempo=meadowTempo(view,now);
+  if(lastTempo!==tempo.percent){
+   lastTempo=tempo.percent;
+   bar.style.setProperty('--tempo',tempo.percent+'%');
+  }
+  bar.classList.toggle('waiting',tempo.waiting);
   const lightning=stormPhase(view,actionTime).surge;
   const clear=clearMark(self?.mark,currentFeet);
   const step=clear?(spent?(lightning?'Clear · lightning next':'Clear · ready next beat'):'Clear · attack safely'):

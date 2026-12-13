@@ -328,3 +328,20 @@ test('a spent move previews lightning and a stun previews the next legal action,
  assert.equal(stormActionTime(view,4*BEAT+1),4*BEAT+1);
  assert.equal(stormActionTime(stormView(stunned,names[1],next,String),next),next);
 });
+
+import {meadowTempo} from '../src/game/meadow-tempo.ts';
+test('the meadow recovery line follows personal stun, clears between hunts and never signals ready early',()=>{
+ const id=names[0];
+ const begin=play(emptyStorm(),id,0);
+ const first=stormView(begin,id,0,String);
+ assert.deepEqual(meadowTempo(first,0),{waiting:true,percent:0});
+ assert.deepEqual(meadowTempo(first,BEAT/2),{waiting:true,percent:50});
+ assert.deepEqual(meadowTempo(first,BEAT-1),{waiting:true,percent:99});
+ assert.deepEqual(meadowTempo(first,BEAT),{waiting:false,percent:100});
+ const hit=play(begin,id,2*BEAT);
+ const stagger=stormView(hit,id,2*BEAT,String);
+ assert.deepEqual(meadowTempo(stagger,3*BEAT),{waiting:true,percent:50});
+ assert.deepEqual(meadowTempo(stagger,4*BEAT),{waiting:false,percent:100});
+ assert.deepEqual(meadowTempo(stagger,2*BEAT+ABANDON),{waiting:false,percent:0});
+ assert.deepEqual(meadowTempo(stormView(hit,names[1],2*BEAT,String),2*BEAT),{waiting:false,percent:0});
+});

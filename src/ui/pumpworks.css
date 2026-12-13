@@ -358,3 +358,7 @@
 #pump-controls .pump-health[data-critical] label { color:#8a2019; }
 #pump-controls .pump-health[data-critical] progress { accent-color:#a22b21; }
 #pump-controls[data-window=clear] { --window-ink:#136859; }
+#depths-controls button[data-brace-now]:enabled {
+  box-shadow:inset 0 -4px #bf7412,inset 0 -6px #ffe6a6;
+  border-color:#70481a;
+}

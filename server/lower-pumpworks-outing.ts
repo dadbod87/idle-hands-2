@@ -82,6 +82,12 @@ export class LowerWorksOuting {
     const {enemy,room}=outing;
     const clear=room&&enemy?.phase==='windup'&&enemy.warning&&now<enemy.until&&
       !lowerThreat(room,feet,enemy.warning,enemy.id);
+    const braceCue=enemy?.phase==='windup'&&enemy.warning&&now<enemy.until
+      ?enemy.warning.kind==='pressure'?'pressure'
+       :braceCoversCharge(outing.braceAt-BRACE_RECOVERY_MS,outing.braceUntil,enemy.until,false)?'covered'
+       :now<outing.braceAt?'recovering'
+       :braceCoversCharge(now,now+braceWindowMs(outing.buckler),enemy.until,false)?'ready':'early'
+      :enemy&&now<outing.braceAt?'recovering':undefined;
     const {collectorDial,...progress}=outing.progress;
     return {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
@@ -96,6 +102,7 @@ export class LowerWorksOuting {
       ...(this.bindTarget(outing,feet,now)?{bindReady:true as const}:{}),
       ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
       ...(outing.armorCondition?{armorCondition:outing.armorCondition}:{}),
+      ...(braceCue?{braceCue}:{}),
       ...(clear?{clearOfWarning:true as const}:{}),
       ...(strikeCue?{strikeCue}:{}),
       ...(outing.room===LOWER_ROOMS[1]&&outing.progress.collectorClaim?{collectorChallenge:{...outing.challenge,...(outing.salvagePending?{salvagePending:true as const}:{})}}:{}),

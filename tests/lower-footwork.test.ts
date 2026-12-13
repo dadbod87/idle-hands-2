@@ -1,3 +1,4 @@
+import {holdBrace,braceIntent} from '../src/game/lower-brace.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -24,6 +25,31 @@ for(const [id,kind] of [['mite','lunge'],['crawler','sweep'],['collector','press
   assert.ok(canStand(room,aside,LOWER_WORLDS[room]));
   const view=(position:typeof target,at:number)=>lowerViewSchema.parse(service.view('fern',state,position,at));
   assert.equal(view(target,100).clearOfWarning,undefined);
+  if(kind==='pressure'){
+   assert.equal(view(target,500).braceCue,'pressure');
+   assert.equal(holdBrace(view(target,500),0),null);
+  }else{
+   assert.equal(view(target,100).braceCue,'early','Exact expiry does not protect');
+   assert.equal(view(target,101).braceCue,'ready');
+   const early=view(target,100),ready=view(target,101);
+   const held=holdBrace(early,0)!;
+   assert.equal(braceIntent(held,early,80),'wait');
+   assert.equal(braceIntent(held,ready,100),'brace');
+   assert.equal(braceIntent(held,ready,451),'cancel');
+   assert.equal(braceIntent(held,view(aside,160),160),'cancel');
+   for(const stale of [null,{...ready,encounter:randomUUID()},{...ready,turn:ready.turn+1},
+    {...ready,playerId:'other'},{...ready,serverInstance:randomUUID()},
+    {...ready,enemy:{...ready.enemy!,until:3200}}])
+    assert.equal(braceIntent(held,stale,175),'cancel');
+   state.buckler=true;
+   assert.equal(view(target,50).braceCue,'ready');
+   state.buckler=false;
+   state.braceAt=2300;state.braceUntil=1600;
+   assert.equal(view(target,600).braceCue,'recovering');
+   state.braceUntil++;
+   assert.equal(view(target,600).braceCue,'covered');
+   state.braceAt=state.braceUntil=0;
+  }
   assert.equal(view(aside,500).clearOfWarning,true);
   assert.equal(view(target,900).clearOfWarning,undefined);
   assert.equal(view(aside,1599).clearOfWarning,true);

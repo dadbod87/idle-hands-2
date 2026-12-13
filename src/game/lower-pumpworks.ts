@@ -160,6 +160,7 @@ export const lowerViewSchema=z.object({
     until:z.number().int().nonnegative(),warning:warning.nullable(),
   }).strict().nullable(),
   strikeCue:z.enum(['ready','out-of-range','too-close','blocked','closed','resetting','unarmed']).optional(),
+  braceCue:z.enum(['early','ready','covered','recovering','pressure']).optional(),
   clearOfWarning:z.literal(true).optional(),
   collectorCounterUsed:z.boolean(),
   collectorChallenge:z.object({

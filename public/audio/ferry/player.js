@@ -39,7 +39,8 @@ async function prepareCrossing(){
  crossing={times,url:URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}))};
 }
 const words=s=>Array.from(s.matchAll(/\S+/gu),m=>m[0]);
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const deviceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const reduced={get matches(){return deviceMotion.matches||!!document.documentElement?.hasAttribute('data-reduce-motion');}};
 const style=document.createElement('style');
 style.textContent=`
 .voice-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
@@ -67,7 +68,7 @@ function reveal(c,clip){
  while(c.at<clip.times.length&&time>=clip.times[c.at]){
   const token=clip.nodes[c.at++];
   c.last?.classList.remove('voice-now');
-  token.style.visibility='visible';token.classList.add('voice-now');c.last=token;
+  token.style.visibility='visible';if(!reduced.matches)token.classList.add('voice-now');c.last=token;
  }
  c.frame=requestAnimationFrame(()=>reveal(c,clip));
 }

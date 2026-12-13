@@ -13,7 +13,7 @@ class El{
  after(node){this.controls=node;}
  closest(){return null;}
 }
-function visit(blocked){
+function visit(blocked,quiet=false){
  const listeners={},played=[];
  const nodes=['bell','wax'].map(key=>{
   const el=new El();el.dataset.spoken=key;el.textContent=score[key].map(t=>t.line).join(' ');el.append(el.textContent);return el;
@@ -28,7 +28,7 @@ function visit(blocked){
    played.push(this.src);return Promise.resolve();
   }
  }
- const document={getElementById:()=>null,head:new El(),body:new El(),hidden:false,createElement:()=>new El(),querySelectorAll:()=>nodes,
+ const document={documentElement:{hasAttribute:key=>quiet&&key==='data-reduce-motion'},getElementById:()=>null,head:new El(),body:new El(),hidden:false,createElement:()=>new El(),querySelectorAll:()=>nodes,
   addEventListener:(k,f)=>listeners[k]=f,dispatchEvent(){}};
  runInNewContext(code,{score,dir:'https://example.invalid/',URL,Audio,document,window:{addEventListener(){}},
   MutationObserver:class{observe(){}},CustomEvent:class{},matchMedia:()=>({matches:false}),requestAnimationFrame(){},cancelAnimationFrame(){}});
@@ -50,4 +50,16 @@ for(const blocked of [false,true])test('ferry gesture and fallback, playback blo
  for(let i=0;i<4;i++)sound.onended();
  assert.deepEqual(played.map(url=>url.split('/').at(-1)),['bell-0.mp3','bell-1.mp3','wax-0.mp3','wax-1.mp3']);
  assert.match(play.textContent,/Replay/);
+});
+
+test('the saved reduced motion setting keeps every caption visible without skipping narration',()=>{
+ const {played,listeners,nodes,sound}=visit(false,true);
+ listeners['ferry-begin']();
+ for(const passage of nodes){
+  const words=passage.childNodes[1].childNodes.filter(n=>typeof n!=='string');
+  assert(words.length>2);
+  assert(words.every(word=>word.style.visibility!=='hidden'));
+ }
+ for(let i=0;i<4;i++)sound.onended();
+ assert.equal(played.length,4);
 });

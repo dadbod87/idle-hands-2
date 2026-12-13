@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Idle Hands II · The Last Ferry</title>
 <link rel="icon" href="/art/identity/neighborhood-tab.svg">
+<script>try{if(localStorage.getItem('ih2:reduce-motion')==='on')document.documentElement.setAttribute('data-reduce-motion','')}catch{}</script>
 <style>
+html[data-reduce-motion] *,html[data-reduce-motion] *::before,html[data-reduce-motion] *::after{animation:none!important;transition:none!important}
+
 *{box-sizing:border-box}body{margin:0;color:#ffeccb;background:radial-gradient(ellipse at 15% 95%,#315952,transparent 70%),#101d26;font:16px/1.5 system-ui;min-height:100svh;display:grid;place-items:center;padding:4vw}
 main{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6vw;max-width:960px}
 article{padding:clamp(18px,3vw,36px);background:#10242a;border:1px solid #a18d64;border-radius:18px;box-shadow:0 20px 60px #07151a88}
@@ -216,7 +219,7 @@ h1{letter-spacing:-.045em;text-wrap:balance;color:#ffebc3;text-shadow:0 4px 20px
    title.tabIndex=-1;title.focus({preventScroll:true});
    setTimeout(()=>gate.remove(),1100);
   };
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)reveal();
+  if(document.documentElement.hasAttribute('data-reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches)reveal();
   else setTimeout(reveal,2100);
  },{once:true});
 })();

@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {emptyWickGarden,tendWick,type WickGarden,type WickPlace,type WickAction} from '../src/game/wick-garden.ts';
+import {postBook,POST_ACTIONS} from '../src/game/night-post.ts';
+import {millStop} from '../src/game/river-mill.ts';
+import {canStand} from '../src/game/world.ts';
+
+const meadow={room:'square',position:millStop('commons-west').point};
+const market={room:'square',position:millStop('commons-market').point};
+const bench={room:'workshop',position:{x:5,y:5}};
+const start=():WickGarden=>({...emptyWickGarden(),memories:3,lantern:true,tideSeed:true});
+function act(g:WickGarden,p:WickPlace,a:WickAction,t=0,mill=false){
+ const original=JSON.stringify(g);
+ const next=tendWick(g,t,p,a,g.revision,mill);
+ assert(next,a);
+ assert.equal(JSON.stringify(g),original);
+ assert.equal(next.revision,g.revision+1);
+ assert.equal(tendWick(next,t,p,a,g.revision,mill),null,'stale '+a);
+ return JSON.parse(JSON.stringify(next)) as WickGarden;
+}
+function batch(size:number){
+ let g=start(),now=0;
+ for(let i=0;i<size;i+=2){
+  g=act(g,meadow,'plant-lily',now);
+  now=g.readyAt!;
+  g=act(g,meadow,'cut',now);
+  g=act(g,bench,'press-card',now);
+  assert.equal(g.flowers,1);
+  g=act(g,bench,'press-card',now);
+  assert.equal(g.flowers,0);
+  assert.equal(postBook(g).cards,i+2);
+ }
+ return g;
+}
+test('night post protects story blooms, stations and card capacity',()=>{
+ assert(canStand('square',market.position));
+ assert(canStand('workshop',bench.position));
+ for(const a of POST_ACTIONS){
+  const early={...batch(6),memories:2,flowers:1};
+  for(const p of [meadow,market,bench])assert.equal(tendWick(early,0,p,a,early.revision),null);
+ }
+ const full=batch(6),pair=batch(2);
+ assert.equal(tendWick({...full,flowers:1},0,bench,'press-card',full.revision),null);
+ assert.equal(tendWick(pair,0,bench,'send-pair',pair.revision),null);
+ assert.equal(tendWick(pair,0,market,'send-album',pair.revision),null);
+ assert.equal(tendWick(pair,0,bench,'press-card',pair.revision),null);
+ assert.equal(tendWick({...pair,flowers:1},0,market,'press-card',pair.revision),null);
+});
+test('three small orders pay six seals, one family album pays eight and can buy permanent lights once',()=>{
+ let small=batch(6);
+ for(let i=1;i<=3;i++){
+  small=act(small,market,'send-pair');
+  assert.equal(small.post!.cards,6-2*i);
+  assert.equal(small.post!.seals,2*i);
+ }
+ assert.equal(tendWick(small,0,market,'send-pair',small.revision),null);
+ let big=act(batch(6),market,'send-album');
+ assert.deepEqual(big.post,{seals:8,albums:1,letters:0,cards:0,garland:false});
+ big=act(big,market,'buy-garland');
+ assert.equal(big.post!.seals,2);
+ assert(big.post!.garland);
+ assert.equal(tendWick({...big,post:{...big.post!,seals:10}},0,market,'buy-garland',big.revision),null);
+});
+test('warm soil stacks with the mill once, never shortens an active crop and cannot be bought twice',()=>{
+ for(const mill of [true,false])for(const lily of [true,false]){
+  let g=act(batch(2),market,'send-pair');
+  g=act(g,meadow,'sow',100,mill);
+  const due=g.readyAt!;
+  g=act(g,meadow,'warm-soil',200,mill);
+  assert.equal(g.readyAt,due);
+  assert.equal(g.post!.seals,1);
+  assert.equal(tendWick(g,201,meadow,'warm-soil',g.revision),null);
+  g=act(g,meadow,'cut',due,mill);
+  g=act(g,bench,'press-card',due,mill);
+  g=act(g,meadow,lily?'plant-lily':'sow',due,mill);
+  assert.equal(g.readyAt,due+(mill?30:40)*60000*(lily?2:1));
+  assert.equal(g.warmSoil,false);
+ }
+});

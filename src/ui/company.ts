@@ -1,3 +1,4 @@
+import {nightPostPanel} from './night-post.ts';
 import {showMill} from './river-mill.ts';
 import {drownedPath} from './drowned-path.ts';
 import {wickPhase,wickTarget,closeToWick,WICK_ROUTES,type WickGarden} from '../game/wick-garden.ts';
@@ -41,7 +42,7 @@ export async function readWick():Promise<WickGarden>{
  return (await r.json()).garden;
 }
 type Lesson={millWalk:(id:string)=>void;work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void;cue:(kind:'bell'|'gather')=>void};
-export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false,millFocus=false){
+export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,postRoute?:boolean)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false,millFocus=false,postFocus=false){
  const page=document.createElement('section');body.append(page);
  const note=(text:string,tag='p')=>{const p=document.createElement(tag);p.textContent=text;page.append(p);return p;};
  const action=(label:string,fn:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;page.append(b);};
@@ -138,10 +139,13 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
     return latest;
    };
    const gardenHeading=note('The keeper’s garden','h3');
-   if(gardenFocus)requestAnimationFrame(()=>gardenHeading.scrollIntoView({block:'start'}));
+   if(gardenFocus&&!postFocus)requestAnimationFrame(()=>gardenHeading.scrollIntoView({block:'start'}));
    note(g.lantern?'Lantern bound · '+g.flowers+(g.flowers===1?' bloom · ':' blooms · ')+g.memories+' crossings lit':'Mara left a packet of seeds beside a weathered grave in Willow meadow. Grow a bloom, then bind its light at the work bench.');
    if(g.memories>0)note(WICK_ROUTES[(g.memories-1)%WICK_ROUTES.length].memory).dataset.spoken='echo'+((g.memories-1)%WICK_ROUTES.length);
    if(g.memories>=3)drownedPath(page,g,location,()=>go('square','commons-pond'),send,()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);},lesson?.cue);
+   if(g.memories>=3)nightPostPanel(page,g,location,(room,id)=>go(room,id,true),send,()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true,false,true);},postFocus);
+   const minutes=(mill?.open?35:45)-(g.warmSoil?5:0);
+   if(g.warmSoil)note('Warm soil · next planting grows faster.');
    if(target.action==='kindle')note(target.text+' · Follow your lantern to '+target.name+'.');
    if(target.action==='wait'){
     const clock=note(''),started=performance.now();
@@ -163,7 +167,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
     update();
     action('Check growth',()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);});
    }else if(closeToWick(g,now,location)){
-    if(target.action==='sow')note('A bloom takes '+(mill?.open?35:45)+' minutes. Each plant leaves a seed for the next one.');
+    if(target.action==='sow')note('A bloom takes '+minutes+' minutes. Each plant leaves a seed for the next one.');
     let busy=false;
     const plant=(label:string,kind:string)=>action(label,async()=>{
      if(busy)return;
@@ -174,7 +178,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
      }catch{note('Reopen Atlas to check your garden before trying again.');busy=false;}
     });
     plant(target.label,target.action);
-    if(target.action==='sow'&&g.tideSeed)plant('Plant tide lily · '+(mill?.open?70:90)+' min · 2 blooms','plant-lily');
+    if(target.action==='sow'&&g.tideSeed)plant('Plant tide lily · '+(minutes*2)+' min · 2 blooms','plant-lily');
    }else action('Garden route · '+target.name,()=>go(target.room,target.id));
   }
   note('Your town workshop, home and discoveries follow your account. The separate solo game uses this browser.');

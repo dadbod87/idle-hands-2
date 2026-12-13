@@ -88,3 +88,9 @@ The Atlas and Riverwalk sign lead to three rotating freight routes. Each shift h
 The [four-stage drawing study](Riverwalk-Mill.svg) comes from the game graphics calls. Run `node tools/mill-proof.mjs` to verify 19 distinct load totals, motion preferences and cleanup. This proof omits terrain, actors and camera placement. The [rules tests](../../../tests/river-mill.test.ts) simulate earliest opening with one, three and ten punctual contributors at 162, 90 and 72 hours respectively. These figures exclude walking time.
 
 Pending live checks include the two-browser route in `tools/check-company-local.sh`, actual bank placement, reconnect across a deadline, and growth times in a restored town.
+
+## Night post and maker rewards
+
+After three lantern memories the Atlas offers Night post. A bloom can fund a dive, light another crossing or become one keepsake at the workshop bench. The player can store six cards across visits. Market Shelter accepts two cards for two seals or six for eight. Unspent seals persist. Six seals buy permanent garden lights. One at Willow meadow warms a future planting, saving five minutes per bloom or ten per lily. The bonus stacks once with mill compost and leaves any current crop alone.
+
+The [commission tests](../../../tests/night-post.test.ts) serialize after each action and retry stale requests. [Garden tests](../../../tests/wick-growth.test.ts) check four visual phases and unchanged harvest times. [Pack tests](../../../tests/pack-pins.test.ts) check the copper rivet, silver pennant and gilded wheel across builds and directions. Pins come from one, three and six Riverwalk deliveries. Live multiplayer placement and saves for this batch need a fresh server and browser pass.

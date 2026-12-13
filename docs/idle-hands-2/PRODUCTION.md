@@ -101,6 +101,8 @@ Related IH2 tasks 205, 207, 209, 212, 214, 218.
 - [ ] Show recipe previews, missing material sources, storage destination, timers, cancel rules and accurate settlement receipts.
 - [ ] Verify real elapsed growth, offline work, full storage, simultaneous collection and restart. No reward should require checking at an exact hour.
 - [ ] Make different woods, fibers, crops and metals change the crafting decision. Offer meaningful alternatives to a single best recipe.
+- [x] Validate partial keepsake batches, pair and album payouts, one-time garland purchase, warm soil and retry handling with [Night post rules](../../tests/night-post.test.ts).
+- [ ] Fill and redeem both Night post orders in a saved browser account. Confirm pathfinding, reloads, two-tab conflict handling and garden art.
 - [ ] Build small and large bulk orders with partial fills, quality targets, rerolls, maker marks and a redeemable catalog of tools, patterns, décor and titles.
 - [ ] Test a dedicated crafter for a week without combat. They can supply the town, earn money and unlock a new technique.
 

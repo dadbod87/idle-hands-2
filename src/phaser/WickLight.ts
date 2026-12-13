@@ -33,9 +33,20 @@ export class WickLight{
  }
  paint(g:WickGarden,x:number,y:number,time:number,reduced:boolean,now:number){
   const phase=wickPhase(g,now);
-  const key=phase+(g.tideGrowing?'lily':'');
+  const key=phase+(g.tideGrowing?'lily':'')+(g.post?.garland?'lights':'')+(g.warmSoil?'warm':'');
   if(this.phase!==key){
    this.phase=key;const l=this.light.clear();
+   if(g.post?.garland){
+    for(const x of [-40,40])l.lineStyle(3,0x65442e).lineBetween(x,0,x,-61);
+    for(let x=-40;x<=40;x+=10){
+     const y=-48-x*x/160;
+     if(x<40)l.lineStyle(1.5,0x473932).lineBetween(x,y,x+10,-48-(x+10)**2/160);
+     const color=x%20===0?0xffc56f:0x88ffe6;
+     l.fillStyle(color,.22).fillCircle(x,y+4,9).fillStyle(0x453831).fillRoundedRect(x-3,y,6,8,2)
+      .fillStyle(color).fillRect(x-2,y+2,4,5);
+    }
+   }
+   if(g.warmSoil)for(const a of [-16,-9,0,9,16])l.fillStyle(0xffc46f).fillCircle(a,9,1.6);
    if(phase!=='empty')for(const [a,height] of [[-23,-13],[-13,-21],[19,-15]]){
     const b=phase==='sprout'?-4:phase==='leaf'?Math.round(height*.65):height;
     const petal=g.tideGrowing?0xffc4e4:0xc1fff3;

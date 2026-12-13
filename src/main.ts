@@ -141,17 +141,17 @@ if(varietyStudy||launchParams.has('art-study')){
 
 const townMode=launchParams.has('town');
 const companyMode=townMode&&launchParams.has('company');
-function atlas(gardenFocus=false,millFocus=false){
+function atlas(gardenFocus=false,millFocus=false,postFocus=false){
  openPanel('Atlas & adventures');
- void companyBook(body,(room,id)=>goNamedDestination(room,id,async()=>{
+ void companyBook(body,(room,id,postRoute)=>goNamedDestination(room,id,async()=>{
   if(room==='square')await flushMovement(true).catch(()=>{});
-  if(!panel.open&&!needResync){feedback.textContent=millFocus?'Arrived at the mill stop.':'Arrived. Check Atlas for the next clue.';atlas(gardenFocus,millFocus);}
+  if(!panel.open&&!needResync){feedback.textContent=millFocus?'Arrived at the mill stop.':'Arrived. Check Atlas for the next clue.';atlas(gardenFocus,millFocus,postRoute);}
  }),session.room==='square'?session.position:undefined,garden=>{scene.wick=garden;},
  town?.snapshot?{work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue,
  millWalk:id=>goNamedDestination('square',id,async()=>{
   await flushMovement(true).catch(()=>{});
   if(!panel.open&&!needResync)atlas(false,true);
- })}:undefined,gardenFocus,millFocus);
+ })}:undefined,gardenFocus,millFocus,postFocus);
 }
 const saveKey = 'ih2:pilot-position:v1';
 let stored: unknown;

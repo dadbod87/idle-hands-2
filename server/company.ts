@@ -1,3 +1,4 @@
+import {POST_ACTIONS} from '../src/game/night-post.ts';
 import {newMill,millPhase,millSignal,millOrder,workMill,type MillState} from '../src/game/river-mill.ts';
 import {emptyWickGarden,tendWick,type WickGarden} from '../src/game/wick-garden.ts';
 import {randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
@@ -69,7 +70,7 @@ export async function createCompany(pool:Pool,invite:string){
    return result.rows[0]?.state??emptyWickGarden();
   },
   async tend(id:string,location:Location,now:number,payload:unknown){
-   const data=z.object({revision:z.number().int().nonnegative(),action:z.enum(['sow','cut','make','kindle','plant-lily','north','south','east','west','dive','glass0','glass1','glass2','glass3'])}).strict().parse(payload);
+   const data=z.object({revision:z.number().int().nonnegative(),action:z.enum(['sow','cut','make','kindle','plant-lily','north','south','east','west','dive','glass0','glass1','glass2','glass3',...POST_ACTIONS])}).strict().parse(payload);
    const member=members.get(id);
    if(!member?.marks.includes('commons-west'))return null;
    const before=await this.garden(id);

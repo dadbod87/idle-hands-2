@@ -1,0 +1,31 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {combatReadout,contactLabels} from '../src/art/combat-readout.ts';
+
+const warning={encounter:'a',sequence:1,hp:6,enemy:7,warning:true,opening:false};
+const open={...warning,sequence:2,warning:false,opening:true};
+
+test('confirmed rush outcomes distinguish hits, dodges, healing and counters',()=>{
+ assert.equal(combatReadout(warning,open).player,'Dodge');
+ const hit={...open,hp:4};
+ assert.equal(combatReadout(warning,hit).player,'−2 HP');
+ assert.equal(combatReadout(hit,{...open,sequence:3}).player,'+2 HP');
+ assert.equal(combatReadout(open,{...open,sequence:3,enemy:3}).enemy,'Counter −4');
+ assert.equal(combatReadout(warning,{...open,enemy:5}).enemy,'−2');
+});
+test('loading, retreat, repeated and stale views never invent hits',()=>{
+ assert.deepEqual(combatReadout(undefined,warning),{});
+ assert.deepEqual(combatReadout(open,warning),{});
+ assert.deepEqual(combatReadout(open,open),{});
+ assert.deepEqual(combatReadout(open,{...open,sequence:3,hp:2,encounter:'b'}),{});
+ assert.equal(combatReadout(warning,{...open,opening:false}).player,undefined);
+ assert.equal(combatReadout({...open,enemy:1},{...open,sequence:3}).enemy,undefined);
+});
+test('two close hits stay above both sprites and on opposite sides',()=>{
+ const player={x:100,y:130};
+ for(const enemy of [{x:100,y:175},{x:100,y:90},{x:62,y:140},{x:131,y:120}]){
+  const labels=contactLabels(player,enemy);
+  assert.ok(Math.abs(labels.enemy.x-labels.player.x)>=96);
+  assert.ok(Math.max(labels.enemy.y,labels.player.y)<Math.min(player.y,enemy.y)-60);
+ }
+});

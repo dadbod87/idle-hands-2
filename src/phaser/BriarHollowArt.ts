@@ -1,3 +1,5 @@
+import {HitLabel} from './HitLabel.ts';
+import {combatReadout,contactLabels} from '../art/combat-readout.ts';
 import {SWEEP_HALF_ANGLE,SWEEP_RADIUS,sweepHeading} from '../game/lower-pumpworks.ts';
 import {briarStrikeInReach} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
@@ -24,11 +26,16 @@ export class BriarHollowArt {
  private view:Foe|null=null;
  private phase:Foe['phase']|null=null;
  private health=0;
+ private previous?:Parameters<typeof combatReadout>[1];
+ private readonly residentHit:HitLabel;
+ private readonly enemyHit:HitLabel;
  private sequence=0;
  private warningKey='';
  private lastSwing=0;
  private counter=false;
  constructor(scene:Phaser.Scene){
+  this.residentHit=new HitLabel(scene);
+  this.enemyHit=new HitLabel(scene);
   this.ground(scene);
   this.thickets(scene);
   this.posts(scene);
@@ -239,12 +246,23 @@ export class BriarHollowArt {
  paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean){
   if(this.pressMark.visible!==printReady)this.pressMark.setVisible(printReady);
   if(!value){
-   if(this.view){this.enemy.setVisible(false);this.swing.setVisible(false);this.lane.clear();this.view=null;this.sequence=0;this.warningKey='';}
+   if(this.view){this.previous=undefined;this.enemyHit.clear();this.residentHit.clear();this.enemy.setVisible(false);this.swing.setVisible(false);this.lane.clear();this.view=null;this.sequence=0;this.warningKey='';}
    return;
   }
   const foe=value.field.foe;
-  if(value.sequence!==this.sequence){
-   const first=!this.view||this.view.variant!==foe.variant;
+  const same=this.previous?.encounter===value.encounter;
+  if(!same||value.sequence>this.sequence){
+   const first=!same||!this.view||this.view.variant!==foe.variant;
+   if(first){this.residentHit.clear();this.enemyHit.clear();}
+   const snapshot={encounter:value.encounter,sequence:value.sequence,hp:value.field.health,
+    enemy:foe.health,warning:foe.phase==='warning',opening:foe.phase==='opening'};
+   const result=combatReadout(this.previous,snapshot);
+   this.previous=snapshot;
+   if(result.player||result.enemy){
+    const labels=contactLabels(pixel(value.field.player),pixel(foe.position));
+    if(result.player)this.residentHit.show(now,labels.player,result.player,result.hurt?'#ff9580':'#96ffcf');
+    if(result.enemy)this.enemyHit.show(now,labels.enemy,result.enemy,'#ffdf84');
+   }
    this.view=foe;this.sequence=value.sequence;
    const counter=foe.phase==='opening'&&value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
    if(first||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){
@@ -289,6 +307,7 @@ export class BriarHollowArt {
     this.swing.lineStyle(4,0xefd495,1).beginPath().arc(0,0,19,angle-.55,angle+.55).strokePath();
    }
   }
+  this.residentHit.paint(now,reduced);this.enemyHit.paint(now,reduced);
   if(!reduced&&foe.phase!=='opening'){
    const target=pixel(foe.position),fraction=Math.min(1,delta/105);
    const x=Phaser.Math.Linear(this.enemy.x,target.x,fraction),y=Phaser.Math.Linear(this.enemy.y,target.y,fraction);

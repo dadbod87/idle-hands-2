@@ -53,6 +53,19 @@ export function stepHollow(state:BriarState,at:number,direction:Point):BriarStat
  return stepHollowAt(state,at,player,facing);
 }
 
+// Keep the locked hit test separate from where the creature settles after impact.
+// Prefer its approach side, then try the shoulders if a tree or a post is in the way.
+function rushLanding(from:Point,locked:Point,player:Point){
+ if(distance(locked,player)>=1.15)return locked;
+ const angle=Math.atan2(from.y-player.y,from.x-player.x);
+ for(const turn of [0,1,-1,2,-2,3,-3,4]){
+  const a=angle+turn*Math.PI/4;
+  const point={x:player.x+1.35*Math.cos(a),y:player.y+1.35*Math.sin(a)};
+  if(inHollow(point)&&clearSegment('trail',from,point,HOLLOW_WORLD)&&clearSegment('trail',player,point,HOLLOW_WORLD))return point;
+ }
+ return from;
+}
+
 export function stepHollowAt(state:BriarState,at:number,player:Point,facing=state.facing):BriarState{
  if(!Number.isFinite(at)||at<state.at||!canStand('trail',player,HOLLOW_WORLD))return state;
  const elapsed=Math.min(.05,(at-state.at)/1000);
@@ -76,7 +89,8 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   const hit=!!foe.warning&&warningHits(player,foe.warning,.72)&&
    (!sweep||clearSegment('trail',foe.position,player,HOLLOW_WORLD));
   const health=hit?Math.max(0,state.health-2):state.health;
-  const position=sweep?foe.position:foe.warning?.target??foe.position;
+  const locked=foe.warning?.target??foe.position;
+  const position=sweep?foe.position:hit?rushLanding(foe.position,locked,player):locked;
   return {...view,health,foe:{...foe,position,phase:'opening',until:at+(sweep?1850:openingMs),warning:null},
    message:!health?'Try again at the practice post.':hit?(sweep?'Caught in the sweep. You can still counter.':'Caught in the rush. You can still counter.'):
     'Clear! Swing during the opening.'};

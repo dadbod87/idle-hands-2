@@ -1,0 +1,22 @@
+// Compare consecutive confirmed views, never speculative button presses.
+type Readout={encounter:string;sequence:number;hp:number;enemy:number;warning:boolean;opening:boolean};
+export function combatReadout(previous:Readout|undefined,now:Readout){
+ if(!previous||previous.encounter!==now.encounter||now.sequence<=previous.sequence)return {};
+ const health=now.hp-previous.hp,damage=previous.enemy-now.enemy;
+ const dodge=previous.warning&&now.opening&&health===0&&now.hp>0;
+ const player=health>0?'+'+health+' HP':health<0?'−'+Math.abs(health)+' HP':dodge?'Dodge':undefined;
+ const enemy=damage>0?(previous.opening?'Counter −':'−')+damage:undefined;
+ return {player,enemy,hurt:health<0};
+}
+
+// Place simultaneous results on opposite sides, above the taller sprite.
+// A counter must not cover the traveler's face when the foe is directly below.
+export function contactLabels(player:{x:number;y:number},enemy:{x:number;y:number}){
+ const side=enemy.x>=player.x?1:-1;
+ const near=Math.hypot(enemy.x-player.x,enemy.y-player.y)<100;
+ const top=Math.min(player.y,enemy.y);
+ return {
+  player:{x:player.x-(near?36:0)*side,y:(near?top:player.y)-71},
+  enemy:{x:enemy.x+(near?60:0)*side,y:(near?top:enemy.y)-77},
+ };
+}

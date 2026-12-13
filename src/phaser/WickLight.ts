@@ -1,9 +1,30 @@
+import type {Facing} from '../art/kit.ts';
 import {TIDES} from '../game/drowned-path.ts';
 import type Phaser from 'phaser';
 import {wickPhase,type WickGarden} from '../game/wick-garden.ts';
 import {TILE} from '../game/world.ts';
 
+// Move around the far shoulder when turning, leaving the pack and face clear.
+// Continuous phase lets an interrupted turn reverse without a position jump.
+export class LanternOrbit{
+ private phase=0;
+ private last?:number;
+ pose(facing:Facing,time:number,reduced:boolean){
+  const goal=facing==='west'?1:0;
+  if(reduced||this.last===undefined||time<this.last||time-this.last>400)this.phase=goal;
+  else{
+   const step=(time-this.last)/320;
+   this.phase+=Math.max(-step,Math.min(step,goal-this.phase));
+  }
+  this.last=time;
+  const angle=this.phase*Math.PI;
+  const behind=Math.sin(angle);
+  return {x:Math.cos(angle)*22,y:-31-12*behind+(reduced?0:Math.sin(time/450)*2.5),depth:behind>.4?-1:1};
+ }
+}
+
 export class WickLight{
+ private orbit=new LanternOrbit();
  private stone:Phaser.GameObjects.Graphics;
  private lamp:Phaser.GameObjects.Graphics;
  private light:Phaser.GameObjects.Graphics;
@@ -32,7 +53,7 @@ export class WickLight{
   s.lineStyle(2,0x566258).strokeCircle(-2,-24,5).lineBetween(-8,-15,4,-15).lineBetween(-6,-11,2,-11);
   for(const x of [-20,-14,11,17,22])s.lineStyle(3,0x456441).lineBetween(x,4,x-4,-6).lineBetween(x,4,x+4,-3);
  }
- paint(g:WickGarden,x:number,y:number,time:number,reduced:boolean,now:number){
+ paint(g:WickGarden,x:number,y:number,time:number,reduced:boolean,now:number,facing:Facing='south'){
   const phase=wickPhase(g,now);
   const key=phase+(g.post?.moonlit?'moon':'')+(g.post?.spire?'dovecote':'')+(g.tideGrowing?'lily':'')+(g.post?.garland?'lights':'')+(g.warmSoil?'warm':'');
   if(this.phase!==key){
@@ -92,12 +113,15 @@ export class WickLight{
   this.lamp.setVisible(g.lantern);
   if(!g.lantern)return;
   const tint=g.tideSeed?TIDES[g.glass??0].tint:[0x88ffdd,0xffcf73,0xafaaff,0xff91ae][Math.min(3,g.memories)];
-  const f=this.lamp.setPosition(x+20,y-31+(reduced?0:Math.sin(time/450)*3)).setDepth(y+1);
+  const pose=this.orbit.pose(facing,time,reduced);
+  const f=this.lamp.setPosition(x+pose.x,y+pose.y).setDepth(y+pose.depth);
   const crowned=(g.songs??0)>=3;
   if(this.tint===tint&&this.crowned===crowned)return;
   this.crowned=crowned;
   this.tint=tint;
   f.clear().fillStyle(tint,.16).fillCircle(0,0,16).fillStyle(tint,.24).fillCircle(0,0,10);
+  // Two small glints taper below the lit glass.
+  f.fillStyle(tint,.7).fillCircle(-2,11,1.45).fillCircle(1,15,.85);
   f.lineStyle(2,0x413d32).strokeCircle(0,-8,3);
   f.fillStyle(0x413d32).fillRoundedRect(-5,-6,10,14,2).fillRect(-6,-6,12,2);
   if(crowned){

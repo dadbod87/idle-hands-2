@@ -43,3 +43,22 @@ test('the garden uses supplied town time and caches lamp art while moving',()=>{
  assert.deepEqual(draws,[0,2,4]);
  light.destroy();
 });
+
+import {LanternOrbit} from '../src/phaser/WickLight.ts';
+test('the garden lantern arcs behind the traveler on a turn and honors reduced motion',()=>{
+ for(const step of [8,16,32,80,160]){
+  const orbit=new LanternOrbit();
+  assert.equal(orbit.pose('east',0,false).x,22);
+  for(let t=step;t<=320;t+=step){
+   const p=orbit.pose('west',t,false);
+   if(Math.abs(p.x)<18)assert.ok(p.depth<0);
+   if(t===160){assert.ok(Math.abs(p.x)<.001);assert.ok(p.y<-40);}
+   if(t===320){assert.equal(p.x,-22);assert.equal(p.depth,1);}
+  }
+  const turn=orbit.pose('east',400,false);
+  assert.deepEqual(orbit.pose('west',400,false),turn);
+  assert.equal(orbit.pose('west',1000,false).x,-22);
+  assert.deepEqual(orbit.pose('east',1001,true),{x:22,y:-31,depth:1});
+  assert.deepEqual(orbit.pose('west',1002,true),{x:-22,y:-31,depth:1});
+ }
+});

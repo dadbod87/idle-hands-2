@@ -53,3 +53,23 @@ test('Bailiff pushes off late and waits for confirmed contact at every frame rat
   assert.equal(previous,.84);
  }
 });
+
+import {swingPose,confirmedSwing} from '../src/art/combat-readout.ts';
+test('the confirmed trail distinguishes guard, miss and contact without guessing on arrival',()=>{
+ assert.equal(confirmedSwing(undefined,warning,true,true),undefined);
+ assert.equal(confirmedSwing(open,warning,false,false),undefined);
+ assert.equal(confirmedSwing(warning,open,false,false),'miss');
+ assert.equal(confirmedSwing(warning,open,true,true),'guard');
+ assert.equal(confirmedSwing(warning,{...open,enemy:6},true,false),'hit');
+ assert.equal(confirmedSwing(open,{...open,sequence:3,enemy:3},true,true),'counter');
+});
+test('the strike follows a bounded arc and reduced motion gets one still',()=>{
+ for(const remaining of [-1,0,271,NaN])assert.equal(swingPose(remaining,false),undefined);
+ let previous=-1;
+ for(let remaining=270;remaining>0;remaining--){
+  const pose=swingPose(remaining,false)!;
+  assert.ok(pose.turn>=previous&&pose.turn<.56&&pose.scale>=.73&&pose.scale<=1.11&&pose.alpha>0&&pose.alpha<=1);
+  previous=pose.turn;
+  assert.deepEqual(swingPose(remaining,true),{turn:0,scale:1,alpha:1});
+ }
+});

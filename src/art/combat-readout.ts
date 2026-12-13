@@ -36,3 +36,18 @@ export function bailiffRush(remainingMs:number){
  const t=Math.max(0,Math.min(1,1-remainingMs/210));
  return .84*t*t*(3-2*t);
 }
+
+// The sweep trail is attached to the accepted swing. Its start and bearing
+// stay put if the traveler starts the next sidestep before the trail fades.
+export function swingPose(remaining:number,reduced:boolean){
+ if(!Number.isFinite(remaining)||remaining<=0||remaining>270)return;
+ if(reduced)return {turn:0,scale:1,alpha:1};
+ const t=1-remaining/270,ease=1-(1-t)**3;
+ return {turn:-.78+1.33*ease,scale:.73+.38*ease,alpha:Math.min(1,remaining/115)};
+}
+export function confirmedSwing(previous:Readout|undefined,next:Readout,reach:boolean,guarded:boolean){
+ if(!previous||previous.encounter!==next.encounter||next.sequence<=previous.sequence)return;
+ if(next.enemy<previous.enemy)return previous.opening?'counter':'hit';
+ if(!reach)return 'miss';
+ return guarded?'guard':undefined;
+}

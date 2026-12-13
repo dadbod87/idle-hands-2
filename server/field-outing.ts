@@ -1,3 +1,4 @@
+import {contactAmount} from '../src/game/field-contact.ts';
 import {isFieldDressingAction} from '../src/game/field-dressing.ts';
 import {interruptRepeater,readyRepeater,reloadRepeater,settleRepeater,spendRepeaterRound,type RepeaterMagazine} from '../src/game/hedgerow-repeater.ts';
 import {SEWING_TABLE} from '../src/game/tailoring.ts';
@@ -170,9 +171,11 @@ export class SharedField {
     const next=stepHopper(run.hopper,point,dt/substeps,run.record.state.fight.health,sharedTiming);
     if(next.impact){
      const contact=next.impact==='braced'?'guard':next.impact==='splash'?'splash-hit':'hit';
+     const before=run.record.state;
      const decided=await this.commit(id,run,contact,'arena',now);
      if(decided.ok){
-      run.impact={kind:contact==='guard'?'blocked':'damage',point,until:now+FIELD_IMPACT_MS};
+      const kind=contact==='guard'?'blocked':'damage';
+      run.impact={kind,amount:contactAmount(kind,before,run.record.state),point,until:now+FIELD_IMPACT_MS};
       run.draw=null;
       if(contact!=='guard')run.magazine=interruptRepeater(run.magazine,now);
      }
@@ -213,9 +216,10 @@ export class SharedField {
    const swing=swingFieldWeapon(run.hopper,point,weapon,marks,run.record.state.training);
    if(!swing)return false;
    if(swing.hit){
+    const before=run.record.state;
     const result=await this.commit(id,run,swing.hit,'arena',now,receipt);
     if(!result.ok)return false;
-    run.impact={kind:swing.hit,point:target,until:now+FIELD_IMPACT_MS};
+    run.impact={kind:swing.hit,amount:contactAmount(swing.hit,before,run.record.state),point:target,until:now+FIELD_IMPACT_MS};
    }else{
     run.message=swing.deflected?'The shell deflected it.':swing.tooClose?'Too close for the pike. Step back.':'Out of reach. Move in when it opens.';
     run.impact={kind:swing.deflected?'shell':'miss',point:swing.deflected?target:to,until:now+FIELD_IMPACT_MS};
@@ -265,7 +269,7 @@ export class SharedField {
   if(input.action==='eat'){
    if(!state.fight||!hopperLeash(point)||state.health>=trainingHealth(state.training))return remember(false,'Save your oatcake for a hurt resident in the chamber.');
    const healed=await this.commit(id,run,'eat','arena',now,receipt);
-   if(healed.ok){run.draw=null;run.impact={kind:'heal',point,until:now+FIELD_IMPACT_MS};}
+   if(healed.ok){run.draw=null;run.impact={kind:'heal',amount:contactAmount('heal',state,run.record.state),point,until:now+FIELD_IMPACT_MS};}
    return remember(healed.ok,healed.message);
   }
   if(input.action==='reload'){

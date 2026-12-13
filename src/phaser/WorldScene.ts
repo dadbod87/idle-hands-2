@@ -1,3 +1,6 @@
+import {HitLabel} from './HitLabel.ts';
+import {contactText} from '../game/field-contact.ts';
+import {hopperLabels} from '../art/combat-readout.ts';
 import {threadStitches} from '../art/blue-thread.ts';
 import {RiverMill,type MillView} from './RiverMill.ts';
 import {WickLight} from './WickLight.ts';
@@ -959,6 +962,7 @@ export class WorldScene extends Phaser.Scene {
   pumpworksEncounter?:()=>{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null;recovering:boolean};
   private hopper?:Phaser.GameObjects.Image;
   private hopperWarning?:Phaser.GameObjects.Graphics;
+  private fieldNumbers?:{player:HitLabel;enemy:HitLabel;last:number};
   private combatInk?:Phaser.GameObjects.Graphics;
   private hopperName?:Phaser.GameObjects.Text;
   private lostPropertySign?:Phaser.GameObjects.Text;
@@ -1338,6 +1342,25 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     const impact=encounter?.impact;
+    const numbers=this.fieldNumbers;
+    if(numbers){
+      const now=performance.now();
+      if(impact&&impact.until>now&&impact.until>numbers.last){
+        numbers.last=impact.until;
+        const text=contactText(impact);
+        if(text){
+          const self=['damage','blocked','heal'].includes(impact.kind);
+          const feet=this.session.position;
+          const player={x:(feet.x+.5)*TILE,y:(feet.y+.5)*TILE};
+          const labels=hopperLabels(player,{x,y},TILE);
+          const color=impact.kind==='heal'?'#9bffd5':impact.kind==='damage'?'#ff9580':
+            impact.kind==='blocked'?'#aee4ff':impact.kind==='shell'||impact.kind==='miss'?'#eef6ff':'#ffe294';
+          const anchor=impact.kind==='miss'?{x:(impact.point.x+.5)*TILE,y:(impact.point.y+.5)*TILE-48}:self?labels.player:labels.enemy;
+          (self?numbers.player:numbers.enemy).show(now,anchor,text,color);
+        }
+      }
+      numbers.player.paint(now,reduced);numbers.enemy.paint(now,reduced);
+    }
     if(impact){
       const remaining=Math.max(0,impact.until-performance.now());
       const ix=(impact.point.x+.5)*TILE,iy=(impact.point.y+.5)*TILE-(impact.kind==='bell'?33:16);
@@ -1718,7 +1741,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
     this.hopper=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
-    this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
+    this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.timekeepers=[];
@@ -2083,6 +2106,7 @@ export class WorldScene extends Phaser.Scene {
       this.hopper=this.add.image(hx,hy,poses,0).setOrigin(.5,.94).setDepth(hy);
       this.hopperName=label(HOPPER_FEET.x+.5,HOPPER_FEET.y+.82,'Silt hopper').setDepth(hy+1);
       this.hopperWarning=this.add.graphics().setDepth(2);
+      this.fieldNumbers={player:new HitLabel(this),enemy:new HitLabel(this),last:-Infinity};
       this.combatInk=this.add.graphics().setDepth(1100);
       this.soundingRod=this.add.image(0,0,'pumpworks-sounding-rod').setScale(.55).setOrigin(.5,1).setVisible(false);
       this.fieldBow=this.add.image(0,0,'pumpworks-field-bow').setScale(.49).setOrigin(.5,1).setVisible(false);

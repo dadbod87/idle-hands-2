@@ -1,3 +1,4 @@
+import {contactAmount} from '../game/field-contact.ts';
 import {fieldComparison,labelChange} from './field-comparison.ts';
 import {FieldEffect} from '../art/field-effect.ts';
 import {BIND_MANA,isBreezePreparation} from '../game/breeze-spells.ts';
@@ -237,6 +238,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }
   busy=true;
   try{
+   const before=record.state;
    const result=await navigator.locks.request(PUMPWORKS_KEY,()=>{
     if(!present()||(!onField&&place!=='elsewhere'&&!host.atStation(place))){
      return {ok:false as const,message:onField?'':'Return to the marked spot first.'};
@@ -251,7 +253,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      action==='guard'?'blocked':action==='hit'||action==='splash-hit'?'damage':action==='eat'?'heal':null;
     if(kind){
      const point=kind==='strike'||kind==='counter'?hopper.feet:host.combat().position;
-     impact={kind,point:{...point},until:performance.now()+FIELD_IMPACT_MS};
+     impact={kind,amount:contactAmount(kind,before,result.state),point:{...point},until:performance.now()+FIELD_IMPACT_MS};
      host.wakeFrame();
     }
     if(action==='hit'||action==='splash-hit'){

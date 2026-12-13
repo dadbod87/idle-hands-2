@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {combatReadout,contactLabels} from '../src/art/combat-readout.ts';
+import {combatReadout,contactLabels,hopperLabels} from '../src/art/combat-readout.ts';
 
 const warning={encounter:'a',sequence:1,hp:6,enemy:7,warning:true,opening:false};
 const open={...warning,sequence:2,warning:false,opening:true};
@@ -28,4 +28,13 @@ test('two close hits stay above both sprites and on opposite sides',()=>{
   assert.ok(Math.abs(labels.enemy.x-labels.player.x)>=96);
   assert.ok(Math.max(labels.enemy.y,labels.player.y)<Math.min(player.y,enemy.y)-60);
  }
+});
+test('a hopper crossing the player between brace and counter cannot flip the text lanes',()=>{
+ const player={x:200,y:200};
+ const brace=hopperLabels(player,{x:195,y:191},32).player;
+ const counter=hopperLabels(player,{x:210,y:160},32).enemy;
+ assert.ok(counter.x-brace.x>=125);
+ assert.ok(brace.y<160-100);
+ assert.ok(counter.y<160-100);
+ assert.equal(hopperLabels(player,{x:425,y:200},32).enemy.x,425);
 });

@@ -1,4 +1,4 @@
-import {advanceTowards,pursuitIntent} from './pursuit.ts';
+import {advanceTowards,pursuitIntent,rushLanding} from './pursuit.ts';
 import {weaponRecovery,type TrainingAllocation} from './adventurer-attributes.ts';
 import {fieldReach,FIELD_WEAPONS,STAFF_PUSH,type FieldWeapon} from './field-weapons.ts';
 import {HOPPER_FEET,PRACTICE_BELL} from './pumpworks-room.ts';
@@ -11,7 +11,7 @@ export const HOPPER_MOVEMENT={
 } as const;
 type Phase='idle'|'chase'|'windup'|'charge'|'recover';
 export type FieldImpactKind='strike'|'counter'|'damage'|'blocked'|'bell'|'shell'|'heal'|'miss';
-export type FieldImpact={kind:FieldImpactKind;point:Point;until:number};
+export type FieldImpact={kind:FieldImpactKind;amount?:number;point:Point;until:number};
 export const FIELD_IMPACT_MS=450;
 export type HopperMotion={
  returning?:boolean;feet:Point;phase:Phase;pattern:'lunge'|'splash';elapsed:number;aim:Point|null;origin:Point|null;
@@ -95,7 +95,10 @@ export function stepHopper(state:HopperMotion,player:Point,seconds:number,enemyH
    const splash=active.pattern==='splash';
    const meets=splash?distance(player,next)<=rules.splashRadius:segmentDistance(player,active.feet,next)<=rules.impactRadius;
    const landed=!active.contact&&meets;
-   const nextState={...active,feet:next,contact:active.contact||landed};
+   const contact=active.contact||landed;
+   const feet=active.elapsed>=rules.chargeSeconds&&contact&&!splash
+    ?rushLanding(active.origin!,next,player,inside,1.28):next;
+   const nextState={...active,feet,contact};
    return result(active.elapsed>=rules.chargeSeconds?setPhase(nextState,'recover',{aim:null,origin:null,counterUsed:false}):nextState,
     landed?(active.guard>0?'braced':splash?'splash':'hit'):null);
   }

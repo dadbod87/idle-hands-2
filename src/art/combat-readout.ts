@@ -20,3 +20,12 @@ export function contactLabels(player:{x:number;y:number},enemy:{x:number;y:numbe
   enemy:{x:enemy.x+(near?60:0)*side,y:(near?top:enemy.y)-77},
  };
 }
+
+// A lunge can cross the player between two confirmations. Pin the two
+// captions to stable lanes so their sides cannot flip mid-counter.
+export function hopperLabels(player:{x:number;y:number},enemy:{x:number;y:number},tile:number){
+ if(Math.hypot(enemy.x-player.x,enemy.y-player.y)>=100)
+  return {player:{x:player.x,y:player.y-71},enemy:{x:enemy.x,y:enemy.y-108}};
+ const ceiling=Math.min(enemy.y-108,player.y-108-1.28*tile);
+ return {player:{x:player.x-67,y:ceiling},enemy:{x:player.x+67,y:ceiling-6}};
+}

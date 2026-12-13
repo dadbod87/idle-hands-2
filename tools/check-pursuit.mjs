@@ -37,5 +37,10 @@ try{
  assert.ok(run.record.state.fight);
  assert.ok(!run.hopper.returning);
  assert.equal(run.impact,null);
- console.log('Server chase, persistent disengagement, visible retreat, no early pull and reacquisition passed.');
+ const health=run.record.state.health;
+ for(let t=1850;t<=7800&&!run.impact;t+=50)await field.tick(id,target,t);
+ assert.equal(run.impact?.kind,'damage');
+ assert.equal(run.impact.amount,3);
+ assert.equal((await store.read(id)).state.health,health-run.impact.amount);
+ console.log('Server chase, persistent disengagement, visible retreat, no early pull, reacquisition and saved hit amount passed.');
 }finally{await pool.end();}

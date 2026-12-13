@@ -185,6 +185,7 @@ get('rehearse').onclick=()=>{
 function pause(){
  keys.clear();bout.cancelStep();bout.stop();stopSteering();
  if(panel.open||!ready)return;
+ const comparison=drill?.comparison;
  const drillNote=drill?.note;
  if(drill){
   bout=original;
@@ -195,7 +196,7 @@ function pause(){
  get('drill').hidden=!bout.lastHit;
  get('verdict').textContent=drillNote??'';
  get('rehearse').textContent=drillNote?'Try that dodge again':'Practice last dodge';
- reviewHit(bout.lastHit);
+ reviewHit(bout.lastHit,comparison);
  get('resume').hidden=bout.done;
  get('heading').textContent=drillNote?'Dodge drill':bout.shuffled?bout.replayName:'Briar Hollow';
  get('redeal').hidden=!bout.shuffled||!bout.done;
@@ -422,6 +423,7 @@ class Clearing extends Phaser.Scene{
   const previous=bout.acorns;
   const queued=bout.stepQueued;
   bout.tick(delta,direction());
+  drill?.sample();
   if(drill?.outcome){
    pause();
    return;

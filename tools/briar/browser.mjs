@@ -148,6 +148,13 @@ try{
    assert.equal(await page.locator('#heading').innerText(),'Dodge drill');
    assert.match(await page.locator('#result').innerText(),/Original bout.*Defeat/);
    await snap('drill-result');
+   await click('#reviewTitle');
+   assert.match(await page.locator('#instant').innerText(),/Impact.*Drill clear/);
+   await page.locator('#chart').scrollIntoViewIfNeeded();
+   await snap('comparison');
+   await page.locator('#scrub').press('Home');
+   assert.match(await page.locator('#instant').innerText(),/Drill in danger/);
+   await click('#reviewTitle');
    await click('#chalk');
    assert.equal(await page.locator('#chalk').getAttribute('aria-pressed'),'true');
    await click('#audit');

@@ -27,7 +27,17 @@ export class Footage{
  }
 }
 
-export function shotDiagram({warning,frames}:Incident){
+// Both runs start at the same lock. Use the most recent observed feet at
+// each instant. Never interpolate through a wall or predict an early exit.
+export function drillFeet(samples:Sample[],at:number,end=false){
+ if(end)return samples.at(-1)?.feet;
+ for(let i=samples.length-1;i>=0;i--){
+  const sample=samples[i]!;
+  if(sample.at<=at)return sample.feet;
+ }
+}
+
+export function shotDiagram({warning,frames}:Incident,trial:Sample[]=[]){
  const {from,target,kind}=warning;
  const arc=kind==='sweep',aim=sweepHeading(from,target);
  const pair=({x,y}:Point)=>x+' '+y;
@@ -35,7 +45,7 @@ export function shotDiagram({warning,frames}:Incident){
  const area=arc?'M '+pair(from)+' L '+end(aim-SWEEP_HALF_ANGLE)+' A '+SWEEP_RADIUS+' '+SWEEP_RADIUS+' 0 0 1 '+end(aim+SWEEP_HALF_ANGLE)+' Z':
   'M '+pair(from)+' L '+pair(target);
  const safe=counterSteps(warning);
- const positions=[from,target,...safe,...frames.map(f=>f.feet)];
+ const positions=[from,target,...safe,...frames.map(f=>f.feet),...trial.map(f=>f.feet)];
  const xs=positions.map(p=>p.x),ys=positions.map(p=>p.y);
  const extent=arc?SWEEP_RADIUS:RUSH_RADIUS;
  const left=Math.min(from.x-extent,...xs)-.95,right=Math.max(from.x+extent,...xs)+.95;
@@ -43,20 +53,22 @@ export function shotDiagram({warning,frames}:Incident){
  return {area,arc,safe,viewBox:[left,top,right-left,bottom-top].join(' '),path:frames.map(f=>pair(f.feet)).join(' ')};
 }
 
-export function reviewHit(hit?:Incident){
+export function reviewHit(hit?:Incident,trial?:Sample[]){
  const get=(id:string)=>document.getElementById(id)!;
  const panel=get('review') as HTMLDetailsElement;
  panel.hidden=!hit;
  panel.open=false;
  if(!hit)return;
  const {warning,frames}=hit;
- const {area,arc,safe,viewBox,path}=shotDiagram(hit);
+ const {area,arc,safe,viewBox,path}=shotDiagram(hit,trial);
  const zone=get('danger');
  get('chart').setAttribute('viewBox',viewBox);
  zone.setAttribute('d',area);
  zone.setAttribute('stroke-width',String(arc ? .055 : 2*RUSH_RADIUS));
  zone.setAttribute('fill',arc?'#a94e3d':'none');
  get('track').setAttribute('points',path);
+ get('retryTrack').setAttribute('points',trial?.map(f=>f.feet.x+' '+f.feet.y).join(' ')??'');
+ get('retryFeet').setAttribute('visibility',trial?'visible':'hidden');
  const move=(id:string,p:Point)=>get(id).setAttribute('transform','translate('+p.x+' '+p.y+')');
  move('origin',warning.from);
  for(let i=0;i<2;i++){
@@ -66,7 +78,8 @@ export function reviewHit(hit?:Incident){
  }
  const tip=arc?'Circle past the edge of the fan.':'Step across the lane. The round end counts too.';
  get('lesson').textContent=tip+' Try a mint diamond. The white dot is you.';
- get('reviewTitle').textContent='Last hit · '+(arc?'Sweep':'Rush');
+ if(trial)get('lesson').textContent='White dot · original hit. Gold ring · practice dodge. Drag to compare both routes.';
+ get('reviewTitle').textContent=(trial?'Compare dodges · ':'Last hit · ')+(arc?'Sweep':'Rush');
  const slider=get('scrub') as HTMLInputElement;
  slider.max=String(frames.length-1);
  slider.value=slider.max;
@@ -74,7 +87,10 @@ export function reviewHit(hit?:Incident){
   const {at,feet}=frames[Number(slider.value)]!;
   move('feet',feet);
   const time=Math.round(frames.at(-1)!.at-at);
-  const label=time?time+' ms to impact · '+(briarThreat(feet,warning)?'In danger':'Clear'):'Impact · −2 HP';
+  const retry=trial&&drillFeet(trial,at,!time);
+  if(retry)move('retryFeet',retry);
+  let label=time?time+' ms to impact · '+(briarThreat(feet,warning)?'In danger':'Clear'):'Impact · −2 HP';
+  if(retry)label+=' · Drill '+(briarThreat(retry,warning)?'in danger':'clear');
   get('instant').textContent=label;
   slider.setAttribute('aria-valuetext',label);
  };

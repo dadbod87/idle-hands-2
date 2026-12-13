@@ -2,7 +2,7 @@ import {Rehearsal} from '../tools/briar/rehearsal.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SoloBout} from '../tools/briar/session.ts';
-import {shotDiagram} from '../tools/briar/review.ts';
+import {shotDiagram,drillFeet} from '../tools/briar/review.ts';
 import {briarThreat,briarWindupMs} from '../src/game/briar-hollow.ts';
 
 for(const mode of ['bear','moss','appeal','final'] as const)for(const slow of [false,true]){
@@ -52,7 +52,15 @@ test('one-dodge rehearsal copies a locked attack and never mutates the original 
      game.walk(shotDiagram(live.lastHit).safe[0]!);
      assert.ok(game.requestStep(idle));
     }
-    for(let n=0;n<300&&!drill.outcome;n++)game.tick(16.67,idle);
+    for(let n=0;n<300&&!drill.outcome;n++){game.tick(16.67,idle);drill.sample();}
+    const trail=drill.comparison!;
+    assert.ok(trail.length>10&&trail.length<72);
+    const lock=live.lastHit.lock;
+    assert.deepEqual(drillFeet(trail,lock.at),lock.player);
+    assert.equal(drillFeet(trail,lock.at-1),undefined);
+    assert.deepEqual(drillFeet(trail,lock.at,true),game.state.player);
+    assert.equal(briarThreat(trail.at(-1)!.feet,live.lastHit.warning),!clear);
+    assert.doesNotMatch(shotDiagram(live.lastHit,trail).viewBox,/NaN|Infinity/);
     assert.equal(drill.outcome,clear?'clear':'caught',mode);
     assert.equal(game.ribbons.filter(r=>r.earned).length,0);
     assert.equal(JSON.stringify(live),snapshot);

@@ -1,3 +1,9 @@
+## December 13 · The People v. Your Shoes
+
+Ask Pip about the incident after a Briar bout. Jun and Marlow have agreed to testify. Neither has agreed to be helpful.
+
+Try One Oatcake in Solo with optional music, a slower clock and clearer counter timing. Inspect worn gear from your portrait, search for “packed” in the Bag, and check your next trade title in the Journal.
+
 ## December 12 · The bear has filed an appeal
 
 Sidestep the first rush to get two swings. After the rematch, try Final Appeal. Two dodges buy one counter. When the paperwork flies, court is adjourned.

@@ -14,7 +14,7 @@ function play(bout:SoloBout,ms:number,avoid=true){
    if(!seen)seen=serverAt;
    if(serverAt-seen>=400){
     order+=foe.warning.kind==='sweep'?'S':'R';
-    if(avoid)bout.walk(counterSteps(foe.warning)[0]!);
+    if(avoid)bout.walk(bout.acorn??counterSteps(foe.warning)[0]!);
     answered=foe.until;seen=0;
    }
   }
@@ -55,4 +55,43 @@ test('A missed pair repeats and a loss earns no ribbon',()=>{
  assert.ok(bout.replay());
  assert.equal(play(bout,33),'RSSR');
  assert.match(bout.report!.streak,/Best 1/);
+});
+
+test('Acorn audit pays once per card, with separate practice records',()=>{
+ for(let i=0;i<6;i++)for(const ms of [16,33,50,80]){
+  const bout=new SoloBout(()=>assert.fail('audit wrote a court record'));
+  bout.startShuffle(i,true);
+  const hand=play(bout,ms);
+  assert.equal(bout.acorns,4);
+  assert.deepEqual(bout.newRibbons,['Nut accountant']);
+  assert.match(bout.report!.streak,/4\/4/);
+  assert.ok(bout.replay());
+  assert.equal(bout.acorns,0);
+  bout.setSlow(true);
+  assert.equal(play(bout,ms),hand);
+  assert.equal(bout.acorns,4);
+  assert.deepEqual(bout.newRibbons,[]);
+  bout.startShuffle(i);
+  assert.equal(bout.acorns,0);
+  play(bout,ms);
+  assert.deepEqual(bout.newRibbons,['Well dealt']);
+  assert.match(bout.report!.streak,/Best 1/);
+ }
+});
+
+test('Leaving court returns the acorns and a missed dodge never pays',()=>{
+ const bout=new SoloBout();
+ bout.startShuffle(0,true);
+ bout.walk({x:12.5,y:10});
+ for(let i=0;i<300&&!bout.acorns;i++){
+  bout.tick(33,idle);
+  if(bout.acorn)bout.walk(bout.acorn);
+ }
+ assert.equal(bout.acorns,1);
+ for(let i=0;i<100&&bout.acorns;i++)bout.tick(33,{x:0,y:1});
+ assert.equal(bout.acorns,0);
+ bout.startShuffle(0,true);
+ play(bout,33,false);
+ assert.equal(bout.acorns,0);
+ assert.deepEqual(bout.newRibbons,[]);
 });

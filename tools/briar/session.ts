@@ -20,14 +20,17 @@ export class SoloBout{
  private bestDeal=0;
  private cleanDeals=0;
  get shuffled(){return !!this.deal;}
- startShuffle(index?:number){
+ get auditing(){return !!this.deal?.audit;}
+ get acorn(){return this.deal?.acorn(this.state);}
+ get acorns(){return this.deal?.count??0;}
+ startShuffle(index?:number,audit=false){
   this.start('final');
   // A new deal differs from the last one. Retry intentionally keeps it.
   const next=this.lastDeal<0?Math.floor(Math.random()*6):(this.lastDeal+1+Math.floor(Math.random()*5))%6;
   this.lastDeal=index??next;
-  this.deal=new Shuffle(this.lastDeal);
+  this.deal=new Shuffle(this.lastDeal,audit);
   this.deal.prepare(this.state);
-  this.state.message='Two dodges per counter. Read each move. The Bailiff shuffled his notes.';
+  this.state.message=audit?'Dodge onto the gold acorn at impact. Two dodges, then hit.':'Two dodges per counter. Read each move. The Bailiff shuffled his notes.';
  }
  private book=new RibbonBook();
  get ribbons(){return this.book.list;}
@@ -84,12 +87,12 @@ export class SoloBout{
  private dodges=0;
  private counters=0;
  get replayName(){
-  if(this.deal)return 'Paw shuffle';
+  if(this.deal)return this.auditing?'Acorn audit':'Paw shuffle';
   return this.stage<0?opponents[this.mode]:this.barefoot?'Bare paws':'One oatcake';
  }
  replay(){
   if(!this.done||this.continuing)return false;
-  if(this.deal)this.startShuffle(this.lastDeal);
+  if(this.deal)this.startShuffle(this.lastDeal,this.auditing);
   else if(this.stage<0)this.start(this.mode);
   else this.startCircuit(this.barefoot);
   return true;
@@ -146,10 +149,10 @@ export class SoloBout{
   if(!this.deal)return this.scores.report('solo');
   if(!this.done)return;
   return {
-   summary:'Paw shuffle · '+(!this.state.health?'Defeat':this.roundHits?'Won':'Untouched'),
+   summary:this.replayName+' · '+(!this.state.health?'Defeat':this.roundHits?'Won':'Untouched'),
    detail:this.deal.recap,
-   streak:'Untouched deals in a row · '+this.cleanDeals+' · Best '+this.bestDeal,
-   goal:'Replay this deal or choose New deal to mix it up.',
+   streak:this.auditing?'Acorns · '+this.acorns+'/4':'Untouched deals in a row · '+this.cleanDeals+' · Best '+this.bestDeal,
+   goal:this.auditing?(this.state.health&&this.acorns===4?'Books balanced. The squirrel pleads the fifth.':'Land on all four acorns at impact and win.'):'Replay this deal or choose New deal to mix it up.',
   };
  }
  get done(){return briarBoutFinished(this.state);}
@@ -205,7 +208,7 @@ export class SoloBout{
    this.footage.observe(before,this.state);
    if(this.state.health<before.health)this.cancelStep();
    if(before.foe.phase==='warning'&&before.foe.until<=this.state.at){
-    if(this.state.health<before.health){if(this.deal)this.cleanDeals=0;this.hitsTaken++;this.roundHits++;}
+    if(this.state.health<before.health){if(this.deal&&!this.auditing)this.cleanDeals=0;this.hitsTaken++;this.roundHits++;}
     else if(this.state.foe.phase==='opening'||this.state.foe.phase==='chase')this.dodges++;
    }
    if(!this.state.health){
@@ -225,8 +228,8 @@ export class SoloBout{
   if(this.state.foe.health<previous.foe.health)this.counters++;
   if(this.done)this.cancelStep();
   if(this.done&&this.deal){
-   if(!this.roundHits)this.bestDeal=Math.max(this.bestDeal,++this.cleanDeals);
-   this.newRibbons=this.book.win({mode:'shuffle',roundHits:this.roundHits,snack:this.state.snack,circuit:null});
+   if(!this.roundHits&&!this.auditing)this.bestDeal=Math.max(this.bestDeal,++this.cleanDeals);
+   this.newRibbons=this.book.win({mode:this.auditing?'audit':'shuffle',acorns:this.acorns,roundHits:this.roundHits,snack:this.state.snack,circuit:null});
    return;
   }
   if(this.done){

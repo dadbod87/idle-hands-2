@@ -148,6 +148,13 @@ try{
    assert.equal(await page.locator('#heading').innerText(),'Dodge drill');
    assert.match(await page.locator('#result').innerText(),/Original bout.*Defeat/);
    await snap('drill-result');
+   await click('#audit');
+   await page.locator('#pace').filter({hasText:'Acorns 0/4'}).waitFor();
+   if(phone)await page.touchscreen.tap(...aim);else await page.mouse.click(...aim);
+   await page.waitForTimeout(1100);
+   await snap('audit');
+   await click('#menu');
+   assert.equal(await page.locator('#heading').innerText(),'Acorn audit');
    await click('#shuffle');
    await page.locator('#pace').filter({hasText:'Paw shuffle'}).waitFor();
    if(phone)await page.touchscreen.tap(...aim);else await page.mouse.click(...aim);

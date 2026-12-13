@@ -196,9 +196,10 @@ function pause(){
  get('rehearse').textContent=drillNote?'Try that dodge again':'Practice last dodge';
  reviewHit(bout.lastHit);
  get('resume').hidden=bout.done;
- get('heading').textContent=drillNote?'Dodge drill':bout.shuffled?'Paw shuffle':'Briar Hollow';
+ get('heading').textContent=drillNote?'Dodge drill':bout.shuffled?bout.replayName:'Briar Hollow';
  get('redeal').hidden=!bout.shuffled||!bout.done;
- get('shuffle').hidden=bout.shuffled&&bout.done;
+ get('shuffle').hidden=bout.shuffled&&!bout.auditing&&bout.done;
+ get('audit').hidden=bout.auditing&&bout.done;
  const lesson=bout.lastHit?.warning.kind==='sweep'?'Circle behind the raised paw.':'Sidestep when his shoulders drop.';
  get('result').textContent=drillNote?(bout.done?'Original bout · '+bout.replayName+' · '+(bout.state.health?'Won':'Defeat'):'Original bout paused · '+bout.state.health+' HP'):bout.done&&!bout.state.health?'Down for the count. '+lesson:bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
  get('replay').hidden=!bout.done||bout.continuing;
@@ -249,13 +250,13 @@ panel.onclose=()=>{
   feedback.textContent=bout.state.message;
   paintStep();
  }
- get('pace').textContent=(drill?'Dodge drill':bout.shuffled?'Paw shuffle':bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
+ get('pace').textContent=(drill?'Dodge drill':bout.shuffled?bout.replayName:bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
 get('slow').onclick=()=>{
  bout.setSlow(!bout.slow);
  get('slow').setAttribute('aria-pressed',String(bout.slow));
  get('slow').textContent=bout.slow?'Slow practice on · Return to full speed':'Slow practice · 70%';
 };
-get('redeal').onclick=get('shuffle').onclick=()=>{bout.startShuffle();view=bout.view();panel.close();hud.paint();};
+get('redeal').onclick=get('shuffle').onclick=get('audit').onclick=(event)=>{bout.startShuffle(undefined,event.currentTarget===get('audit')||event.currentTarget===get('redeal')&&bout.auditing);view=bout.view();panel.close();hud.paint();};
 get('bare').onclick=()=>{bout.startCircuit(true);view=bout.view();panel.close();hud.paint();};
 get('circuit').onclick=()=>{bout.startCircuit();view=bout.view();panel.close();hud.paint();};
 get('replay').onclick=()=>{if(bout.replay()){view=bout.view();panel.close();hud.paint();}};
@@ -285,6 +286,16 @@ class Clearing extends Phaser.Scene{
  private art!:BriarHollowArt;
  private wake!:StepTrail;
  private player!:Phaser.GameObjects.Image;
+ private nut!:Phaser.GameObjects.Graphics;
+ private paintAcorn(){
+  const mark=bout.acorn;
+  this.nut.setVisible(!!mark);
+  if(mark)this.nut.setPosition((mark.x+.5)*TILE,(mark.y+.5)*TILE);
+  if(bout.auditing){
+   const label='Acorns '+bout.acorns+'/4'+(bout.slow?' · 70%':'');
+   if(get('pace').textContent!==label)get('pace').textContent=label;
+  }
+ }
  private marker!:Phaser.GameObjects.Graphics;
  private danger?:boolean;
  private paintDestination(){
@@ -309,6 +320,12 @@ class Clearing extends Phaser.Scene{
   this.art=new BriarHollowArt(this);
   woodland(this);
   this.wake=new StepTrail(this);
+  // Leave the footprint visible. The cap points to the centre of the ring.
+  this.nut=this.add.graphics().setDepth(2).setVisible(false);
+  this.nut.lineStyle(5,0x301a09).strokeCircle(0,0,16).lineStyle(2,0xffda57).strokeCircle(0,0,16);
+  this.nut.fillStyle(0x301a09).fillEllipse(0,-20,18,22).fillRoundedRect(-11,-29,22,10,4);
+  this.nut.fillStyle(0xffb432).fillEllipse(0,-19,13,15).fillStyle(0x874012).fillRoundedRect(-9,-27,18,6,3);
+  this.nut.lineStyle(3,0xffdc75).lineBetween(0,-27,3,-32).lineBetween(-4,-19,-3,-16);
   this.marker=this.add.graphics().setDepth(1).setVisible(false);
   this.textures.addSpriteSheet('traveler',hero,{frameWidth:64,frameHeight:80});
   this.player=this.add.image(0,0,'traveler',0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale);
@@ -391,7 +408,7 @@ class Clearing extends Phaser.Scene{
   const dx=player.x-before.x,dy=player.y-before.y;
   const distance=Math.hypot(dx,dy)*TILE;
   this.walked+=distance;
-  this.paintDestination();
+  this.paintDestination();this.paintAcorn();
   this.wake.paint(bout.stepping,{x:(before.x+.5)*TILE,y:(before.y+.5)*TILE},
    {x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},reduced.matches);
   this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);

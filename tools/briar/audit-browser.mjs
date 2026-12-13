@@ -18,7 +18,12 @@ try{
  const sizes=[[320,640],[667,375],[390,844],[844,390],[1280,800]];
  const tap=id=>page.locator('#'+id).tap();
  await page.locator('.briar-phase').filter({hasText:'Safe trail'}).waitFor();
+ if(process.argv.includes('--audio')){
+  await tap('sound');
+  await page.locator('#sound[aria-pressed=true]').waitFor();
+ }
  await tap('menu');
+ if(process.argv.includes('--center'))await tap('chalk');
 
  const kinds=new Set();
  for(let i=0;i<rounds;i++){
@@ -55,7 +60,8 @@ try{
    },undefined,{timeout:4500});
    const {x,y}=await point.jsonValue();
    await point.dispose();
-   await page.touchscreen.tap(x,y);
+   const offset=process.argv.includes('--center')?(card%2?1:-1)*.31*32*scale:0;
+   await page.touchscreen.tap(x+offset,y);
    await page.locator('#pace').filter({hasText:'Acorns '+card+'/4'}).waitFor({timeout:3500});
    if(card%2===0)await page.locator('#briar-controls [data-counter]:enabled').tap();
   }
@@ -66,6 +72,10 @@ try{
   assert.equal(result.match(/Rush ✓/g)?.length,2);
   assert.equal(result.match(/Sweep ✓/g)?.length,2);
   kinds.add(result.match(/(?:Rush|Sweep) ✓/g).map(s=>s[0]).join(''));
+  if(process.argv.includes('--print')){
+   assert.match(await page.locator('#souvenir').getAttribute('alt'),/4\/4 ACORNS/);
+   assert.match(await page.locator('#souvenir').getAttribute('alt'),/squirrel/);
+  }
   if(!i)await page.screenshot({path:'.local/audit-win.png'});
   assert.deepEqual(errors,[]);
   if((i+1)%5===0||i===rounds-1)console.log(JSON.stringify({rounds:i+1,kinds:[...kinds],nodes:await page.locator('*').count()}));

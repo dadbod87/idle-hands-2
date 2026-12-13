@@ -1,3 +1,11 @@
+## December 13 · The last dry pair
+
+The Bailiff has shuffled his notes. Choose Paw shuffle in Briar Hollow, dodge twice, then counter. Read his shoulders again before you commit. Replay the same deal or draw a fresh one. A spotless win earns the seventh ribbon.
+
+In the solo Pumpworks, tap Step or press Q to slip past a lunge. Steer to pick your direction. When you see Queue hit, tap your attack once. Stay in reach to counter as the hopper lands. Keep running to get clear of a splash.
+
+After taking the seal, return to the dry bench. Win a rematch on counters alone without taking a hit to earn a Dry Socks Society stamp. Your first stamp comes with a framed print. Look in Journal to try it in your newly furnished workshop. In Journal, open Workshop rugs for a matching weave or earn Marigold field by finishing a planter. The hopper has lodged a formal complaint about the washing line.
+
 ## December 13 · The People v. Your Shoes
 
 In Solo Briar Hollow, steer and tap Step or press Q to dart sideways. Tap a destination first to keep walking after the burst. An X warns that your destination is in the marked attack. You still have to get clear. After a hit, open Practice and scrub Last hit. After a win, save your print at the woodland press. Pip has follow-up questions.

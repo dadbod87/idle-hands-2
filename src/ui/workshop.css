@@ -587,3 +587,7 @@
 .workshop-rugs button[aria-pressed=true] { color:#fff8e0;background:#275651;box-shadow:inset 0 0 0 2px #e6bd78; }
 .workshop-rugs .rug-options { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8em,100%),1fr)); }
 .workshop-rugs [hidden] { display:none; }
+@media(max-width:480px){
+ .workshop-rugs .rug-options { grid-template-columns:minmax(0,1fr); }
+ .workshop-rugs button { width:100%;margin:2px 0; }
+}

@@ -1,3 +1,9 @@
+## December 13 · Paw shuffle and the Dry Socks Society
+
+Resume IH2-248 on local feat/stormhart-footwork. The workshop and rematches are playable through 31788696. Open [the playtest notes](../evidence/IH2-248/README.md#december-13--paw-shuffle-and-the-dry-socks-society) for the follow-up checks. The new browser-backed stamps are for local Pumpworks only. The separate sparring file keeps its seven ribbons for one visit.
+
+Observe a player on an actual phone without coaching. Can they see the bear’s second windup, escape the lunge at the edge of the chamber, tell whether a counter was queued and find the print afterward? Preserve the ordinary guard and retreat routes. Keep shared movement and rewards server-owned.
+
 ## December 13 · Solo quickstep and workshop routes
 
 Continue [IH2-248](handoffs/2026-12-12-footwork.md) on local feat/stormhart-footwork. Gameplay 60820718 has the press, the last-hit viewer, directional Step, the Journal ingredient route, workshop origin picker and recent chat search. [Evidence and limitations](../evidence/IH2-248/README.md) separate the full baseline, later targeted browser runs and real PostgreSQL restarts. No deployment or main change.

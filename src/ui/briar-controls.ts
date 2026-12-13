@@ -109,7 +109,12 @@ export class BriarControls {
  paint(){
   const active=this.hooks.active();
   if(this.root.hidden===active)this.root.hidden=!active;
-  if(!active){this.pending=null;this.key='';this.lastView=null;this.playedWarning=0;return;}
+  if(!active){
+   // Solo hides the controls on the same tick that confirms the last blow.
+   const last=this.lastView&&this.hooks.view();
+   if(last&&(last.field.foe.phase==='cleared'||last.field.health===0))this.paintSound(last);
+   this.pending=null;this.key='';this.lastView=null;this.playedWarning=0;return;
+  }
   const next=this.hooks.view();
   this.paintWalks(next);
   if(next)this.paintSound(next);

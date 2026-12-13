@@ -38,11 +38,16 @@ function letters(){
 }
 let ready=false,view=bout.view(),sound:AudioContext|undefined,audible=false;
 const canAct=()=>ready&&!panel.open&&!document.hidden;
+const clips=new Map<FieldCue,AudioBuffer>();
 function cue(id:FieldCue){
  if(!audible||!sound)return;
- const samples=renderFieldCue(id,sound.sampleRate);
- const buffer=sound.createBuffer(1,samples.length,sound.sampleRate);
- buffer.getChannelData(0).set(samples);
+ let buffer=clips.get(id);
+ if(!buffer){
+  const samples=renderFieldCue(id,sound.sampleRate);
+  buffer=sound.createBuffer(1,samples.length,sound.sampleRate);
+  buffer.getChannelData(0).set(samples);
+  clips.set(id,buffer);
+ }
  const source=sound.createBufferSource();
  source.buffer=buffer;source.connect(sound.destination);source.start();
 }

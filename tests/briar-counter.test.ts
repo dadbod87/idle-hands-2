@@ -58,10 +58,11 @@ test('two taps during one leap send one counter, and interruption clears a pendi
  }}});
  try{
   let current=warning,available=true,requests=0,printed=false;
-  const walks:string[]=[];
+  const walks:string[]=[],sounds:string[]=[];
+  let active=true;
   const controls=new BriarControls(new Control() as unknown as HTMLElement,{
    printed:()=>printed,walk:target=>walks.push(target),
-   view:()=>current,active:()=>true,now:()=>current.serverAt,cue:()=>{},canAct:()=>available,
+   view:()=>current,active:()=>active,now:()=>current.serverAt,cue:id=>sounds.push(id),canAct:()=>available,
    run:async intent=>{assert.equal(intent.action,'strike');requests++;return {ok:true,message:'Counter landed.'};}
   });
   controls.paint();buttons[0].onclick!();buttons[0].onclick!();
@@ -100,6 +101,16 @@ test('two taps during one leap send one counter, and interruption clears a pendi
   current={...warning,encounter:'new'};controls.paint();buttons[5].onclick!();
   assert.deepEqual(walks,['post','drill'],'A previous victory cannot move a new character');
   assert.equal(requests,1);
+  for(const variant of [undefined,'mossward'] as const){
+   active=true;
+   current={...open,encounter:variant??'first'};
+   controls.paint();
+   sounds.length=0;
+   current={...current,sequence:3,field:{...open.field,foe:{...open.field.foe,phase:'cleared',health:0,variant}}};
+   active=false;
+   controls.paint();controls.paint();
+   assert.deepEqual(sounds,['swing',variant?'seedpod':'stamp']);
+  }
  }finally{
   if(oldWindow)Object.defineProperty(globalThis,'window',oldWindow);else Reflect.deleteProperty(globalThis,'window');
   if(old)Object.defineProperty(globalThis,'document',old);else Reflect.deleteProperty(globalThis,'document');

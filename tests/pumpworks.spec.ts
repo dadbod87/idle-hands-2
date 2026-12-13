@@ -1065,3 +1065,43 @@ for(const [width,height] of [[1280,800],[320,640],[390,844],[667,375],[844,390]]
   }finally{await page.close();}
  });
 }
+
+for(const width of [320,1280]){
+ test('Dry Socks Society stamps a clean rematch and keeps it in Journal · '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height:width===320?640:800},hasTouch:width===320});
+  try{
+   await page.addInitScript(()=>{
+    if(localStorage.getItem('ih2:pumpworks:v1'))return;
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:15,y:9}}));
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+     version:1,revision:22,health:8,rod:'equipped',oatcake:'packed',satchel:'carried',weaponPractice:{rod:10},
+     fight:null,recovering:false,cleared:false,reported:true,rematch:true,
+    }));
+   });
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   const phase=async()=>(await read(page))?.combat.hopper.phase;
+   const press=async(name:string)=>{
+    const button=page.getByRole('button',{name,exact:true});
+    if(width===320)await button.tap();else await button.click();
+   };
+   for(const health of [5,0]){
+    await expect.poll(phase,{intervals:[16]}).toBe('windup');
+    await press('Step');
+    await expect.poll(phase,{intervals:[16]}).toBe('recover');
+    await press('Strike');
+    await expect.poll(async()=>(await read(page))?.state.fight?.health??0).toBe(health);
+   }
+   expect((await read(page))!.state.drySocks).toEqual(['rod']);
+   await page.reload();
+   await press('Journal');
+   const card=page.locator('[data-pump-journal] .dry-socks');
+   await card.locator('summary').click();
+   await expect(card).toContainText('Dry Socks Society · 1/4');
+   await expect(card.locator('[data-stamped=true]')).toContainText('Sounding rod');
+   await expect(card.locator('li')).toHaveCount(4);
+   await card.scrollIntoViewIfNeeded();
+   expect(await card.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+   await page.screenshot({path:info.outputPath('stamps-'+width+'.png')});
+  }finally{await page.close();}
+ });
+}

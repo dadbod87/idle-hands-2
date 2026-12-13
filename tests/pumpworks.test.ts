@@ -804,3 +804,35 @@ test('the ration preference is resident scoped and preserves default fallback',(
  owner='ash';
  assert.equal(orchardFirstPreference(()=>owner,storage).read(),true);
 });
+
+test('Dry Socks rewards one clean counter-only rematch per kit and preserves old records',()=>{
+ const counter=(s:PumpworksState)=>play(s,'counter','arena');
+ const win=(s:PumpworksState)=>{while(s.fight)s=counter(s);return s;};
+ const first=win(play(prepared(),'begin','arena'));
+ assert.equal(first.drySocks,undefined);
+ const bench=play(play(first,'report','desk'),'rematch','bench');
+ const begin=(s:PumpworksState)=>play(s,'begin','arena');
+ const fresh=begin(bench);
+ const read=(s:PumpworksState)=>pumpworksRecordSchema.parse(JSON.parse(JSON.stringify(s)));
+ assert.ok(fresh.fight?.dry);
+ for(const action of ['hit','guard','splash-hit','strike'] as const){
+  const wet=read(play(fresh,action,'arena'));
+  assert.equal(win(wet).drySocks,undefined);
+  assert.deepEqual(win(begin(play(wet,'retreat','arena'))).drySocks,['rod']);
+ }
+ const legacy={...fresh,fight:{health:3}};
+ assert.equal(win(read(legacy)).drySocks,undefined);
+ const result=read(win(read(counter(fresh))));
+ assert.deepEqual(result.drySocks,['rod']);
+ assert.deepEqual(win(begin(play(result,'rematch','bench'))).drySocks,['rod']);
+ assert.equal(pumpworksRecordSchema.safeParse({...result,drySocks:['rod','rod']}).success,false);
+ assert.equal(pumpworksRecordSchema.safeParse({...result,drySocks:['blade']}).success,false);
+ let book=result;
+ for(const loan of ['borrow-bow','borrow-staff','borrow-blade'] as const){
+  const equipped=play(book,loan,'locker');
+  book=read(win(begin(play(equipped,'rematch','bench'))));
+ }
+ assert.deepEqual(book.drySocks,['rod','bow','staff','blade']);
+ const shared=applyPumpworks(bench,'begin','arena',0,{connected:true});
+ assert.ok(shared.ok&&!shared.state.fight?.dry);
+});

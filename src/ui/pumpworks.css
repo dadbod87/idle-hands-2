@@ -369,3 +369,20 @@
 #pump-controls[data-window=danger][data-pattern=lunge] [aria-keyshortcuts="Q"]:enabled {
  box-shadow:inset 0 0 0 2px #205757;background:#d9efe6;color:#1e4545;
 }
+
+.dry-socks {
+ margin-block:8px 2px;padding-inline:9px;border:1px solid #907654;
+ background:#fcf1d6;color:#36362a;overflow-wrap:anywhere;
+}
+.dry-socks summary { cursor:pointer;min-height:44px;box-sizing:border-box;padding-block:12px;font-weight:bold; }
+.dry-socks ul { list-style:none;padding:0;margin:8px 0;display:grid;gap:5px; }
+.dry-socks li {
+ display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;
+ border:1px dashed #987e58;padding:5px;column-gap:8px;
+}
+.dry-socks img { grid-row:1/3;object-fit:contain; }
+.dry-socks strong { font-size:.86em; }
+.dry-socks [data-stamped=true] {
+ background:#e1ead6;border:3px double #346452;padding:3px;
+}
+.dry-socks [data-stamped=true] strong { color:#225542;letter-spacing:.05em;text-transform:uppercase; }

@@ -1,3 +1,4 @@
+import {drySocksCard} from './dry-socks.ts';
 import {SLUICE_STEP,SluiceStep} from '../game/sluice-step.ts';
 import {tradePracticeGuide} from './trade-lesson.ts';
 import {contactAmount} from '../game/field-contact.ts';
@@ -1052,6 +1053,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }else if(place==='bench'&&state.reported&&state.cleared){
      panel.append(paragraph('Start at full health. Your inspection seal stays earned.'));
      add('Start a rematch','rematch');
+     if(!remote)panel.append(drySocksCard(state));
     }else if(state.health<trainingHealth(state.training)||state.fight){
      panel.append(paragraph('Rest here to restore health and reset an unfinished encounter.'));
      add('Rest and restore health','rest');
@@ -1615,7 +1617,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    description.prepend(art);
   }
   entry.append(title,description);
-  if(state.reported&&!remote)entry.append(button('Preview field seal',previewSeal));
+  if(state.reported&&!remote)entry.append(button('Preview field seal',previewSeal),drySocksCard(state));
   const returnButton=button('Walk to the Pumpworks',walkToDoor);
   entry.append(returnButton);
   const paintSatchel=()=>{

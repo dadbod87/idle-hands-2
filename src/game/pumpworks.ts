@@ -62,16 +62,20 @@ export const pumpworksRecordSchema=z.object({
  oatcake:z.enum(['unissued','packed','used']).default('unissued'),
  satchel:z.enum(['none','carried','at-pump']),
  satchelRecoverBy:z.number().int().nonnegative().optional(),
+ drySocks:z.array(z.enum(['rod','bow','staff','blade'])).min(1).max(4).optional(),
  fight:z.object({
+  dry:z.literal(true).optional(),
   health:z.number().int().min(1).max(HOPPER_HEALTH),
   tell:z.enum(['probe','rush','exposed']).optional(),
- }).strict().transform(({health})=>({health})).nullable(),
+ }).strict().transform(({health,dry})=>dry?{health,dry}:{health}).nullable(),
  recovering:z.boolean(),
  cleared:z.boolean(),
  reported:z.boolean(),
  rematch:z.boolean().default(false),
 }).strict().superRefine((state,ctx)=>{
  if(state.health>trainingHealth(state.training)||state.recovering!==(state.health===0)
+    ||state.fight?.dry&&!state.rematch
+    ||state.drySocks&&(!state.reported||new Set(state.drySocks).size!==state.drySocks.length||state.drySocks.some(id=>state[id]==='unissued'))
     ||state.rematch!==(state.reported&&!state.cleared)
     ||state.fight&&(state.recovering||state.cleared)
     ||state.stamp!==undefined&&(!state.forge||state.forge.phase==='working'||state.stamp.startedAt<state.forge.readyAt)
@@ -605,7 +609,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    return refuse('Check your current outing gear.');
   case 'begin':
    if(place!=='arena'||state.cleared||state.fight)return refuse('There is no new encounter here.');
-   return accept({fight:{health:HOPPER_HEALTH}},equippedFieldWeapon(state)?'The hopper spotted you.':'The hopper spotted you. The survey locker has a rod.');
+   return accept({fight:{health:HOPPER_HEALTH,...(state.rematch&&!options.connected?{dry:true as const}:{})}},equippedFieldWeapon(state)?'The hopper spotted you.':'The hopper spotted you. The survey locker has a rod.');
   case 'strike':
   case 'counter': {
    const weapon=equippedFieldWeapon(state);
@@ -618,6 +622,12 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    const progress=marks!==practiced?{weaponPractice:{...state.weaponPractice,[weapon]:marks}}:{};
    const damage=action==='counter'?profile.counter+learnedCounter(practiced):profile.damage;
    const remaining=state.fight.health-damage;
+   // Only a newly witnessed solo rematch can earn a stamp. Earlier saves have no contact history.
+   const dry=state.fight.dry&&action==='counter'&&!options.connected;
+   if(remaining<=0&&dry&&(weapon==='rod'||weapon==='blade'||weapon==='staff'||weapon==='bow')&&!state.drySocks?.includes(weapon)){
+    return accept({...progress,fight:null,cleared:true,rematch:false,drySocks:[...state.drySocks??[],weapon]},
+     'Dry Socks Society · '+profile.name+' stamp earned. Check your Journal.'+advance);
+   }
    if(remaining<=0)return accept({...progress,fight:null,cleared:true,rematch:false},(state.rematch
     ?'The hopper slipped away. Rematch complete.'
     :'The hopper slipped into the grate. The inspection desk is clear.')+advance);
@@ -627,7 +637,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
     weapon==='blade'?'The blade clips the hopper.':weapon==='maul'?'The maul rattles the hopper’s shell.':
     weapon==='pike'?'The pike catches the hopper.':weapon==='repeater'?'The bolt clips the hopper.':
     weapon==='stormglass'?'The Stormglass pulse catches the hopper.':'The rod clips the hopper.';
-   return accept({...progress,fight:{health:remaining}},contact+advance);
+   return accept({...progress,fight:{health:remaining,...(dry?{dry:true as const}:{})}},contact+advance);
   }
   case 'exchange-padded': {
    if(!options.wear)return refuse('Condition is available in connected practice.');
@@ -661,7 +671,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    },state.satchel==='none'?'You wake at the boarding house.':
     'You wake at the boarding house. Your field satchel is on the Pumpworks shelf.'+note,true);
    const contact=action==='guard'?'Braced':action==='splash-hit'?'Caught by the splash':'Hit by the lunge';
-   return accept({...wear,health},contact+' · lost '+damage+' health.'+note);
+   return accept({...wear,health,...(state.fight.dry?{fight:{health:state.fight.health}}:{})},contact+' · lost '+damage+' health.'+note);
   }
   case 'retreat':
    if(place!=='arena'||!state.fight)return refuse('There is no active encounter to leave.');

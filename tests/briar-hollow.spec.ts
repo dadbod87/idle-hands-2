@@ -289,16 +289,19 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await press(owner,'Close panel',true);
   // Use the same resident's real Bailiff win for the optional drill.
   await owner.evaluate(()=>document.documentElement.style.fontSize='100%');
-  await press(owner,'Places',true);
-  await (await revealPlace(owner,'[data-destination='+MOSSWARD_POST.id+']')).tap();
-  await press(owner,'Start Mossward drill',true);
-  await expect.poll(async()=>(await get(owner))?.field.foe.variant).toBe('mossward');
-  await walk(owner,{x:14.35,y:15.2});
-  await expect.poll(async()=>(await feet(owner))?.position.x).toBeLessThan(14.43);
-  await walk(owner,{x:12.45,y:13.3});
-  await expect.poll(async()=>(await feet(owner))?.position.x).toBeLessThan(12.53);
-  await walk(owner,{x:12.55,y:9.9});
-  await expect.poll(async()=>(await get(owner))?.field.foe.warning?.kind,{intervals:[35]}).toBe('sweep');
+  async function beginSweep(){
+   await press(owner,'Places',true);
+   await (await revealPlace(owner,'[data-destination='+MOSSWARD_POST.id+']')).tap();
+   await press(owner,'Start Mossward drill',true);
+   await expect.poll(async()=>(await get(owner))?.field.foe.variant).toBe('mossward');
+   await walk(owner,{x:14.35,y:15.2});
+   await expect.poll(async()=>(await feet(owner))?.position.x).toBeLessThan(14.43);
+   await walk(owner,{x:12.45,y:13.3});
+   await expect.poll(async()=>(await feet(owner))?.position.x).toBeLessThan(12.53);
+   await walk(owner,{x:12.55,y:9.9});
+   await expect.poll(async()=>(await get(owner))?.field.foe.warning?.kind,{intervals:[35]}).toBe('sweep');
+  }
+  await beginSweep();
   await expect(button(owner,'Swing')).toBeDisabled();
   // Move across the locked fan into swing range on its flank.
   const fan=(await get(owner))!.field.foe.warning!;
@@ -312,6 +315,11 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect.poll(()=>hasAward(owner,MOSSWARD_WIN_AWARD)).toBe(true);
   expect(await hasAward(peer,MOSSWARD_WIN_AWARD)).toBe(false);
   if(browserName==='chromium'){
+   // A clean win retires the combat bar. Take a real hit in a fresh drill
+   // so that the second finger has a usable snack while the first steers.
+   await expect(button(owner,'Eat oatcake, one left')).toHaveCount(0);
+   await beginSweep();
+   await expect.poll(async()=>(await get(owner))?.field.health,{intervals:[45]}).toBe(4);
    const device=await mobile.newCDPSession(owner);
    const canvas=(await owner.locator('canvas').boundingBox())!;
    const snack=button(owner,'Eat oatcake, one left');

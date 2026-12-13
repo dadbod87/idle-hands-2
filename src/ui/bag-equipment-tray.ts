@@ -140,8 +140,9 @@ export class BagEquipmentTray {
    worn.append(this.doll.figure,this.rack);
    this.root.append(worn,this.doll.tools);
   }else this.root.append(this.rack);
-  if(appearance)this.root.append(appearance);
+  // Keep the tool socket and its packed item within the same thumb drag.
   this.root.append(this.packed);
+  if(appearance)this.root.append(appearance);
   // Keep drag sources close to their slots on narrow screens, even with the picker open.
   if(this.doll)this.root.append(this.doll.picker);
 

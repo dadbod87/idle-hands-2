@@ -1,3 +1,4 @@
+import type {PondNote} from '../audio/pond-bells.ts';
 import {nightPostPanel} from './night-post.ts';
 import {showMill} from './river-mill.ts';
 import {drownedPath} from './drowned-path.ts';
@@ -41,7 +42,7 @@ export async function readWick():Promise<WickGarden>{
  if(!r.ok)throw Error();
  return (await r.json()).garden;
 }
-type Lesson={millWalk:(id:string)=>void;work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void;cue:(kind:'bell'|'gather')=>void};
+type Lesson={millWalk:(id:string)=>void;work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void;cue:(kind:PondNote|'gather')=>void};
 export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,postRoute?:boolean)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false,millFocus=false,postFocus=false){
  const page=document.createElement('section');body.append(page);
  const note=(text:string,tag='p')=>{const p=document.createElement(tag);p.textContent=text;page.append(p);return p;};

@@ -17,7 +17,7 @@ button:disabled{opacity:.36;cursor:default}button:not(:disabled):hover,button:fo
 <body><header><b>Idle Hands II · Preview</b><span id="stock"></span><button type="button" aria-pressed="false" id="sound">Sound off</button></header>
 <main></main>
 <footer><button id="restart" type="button">Restart preview</button><button id="refill" type="button" hidden>Refill preview blooms</button><small id="saved"></small></footer>
-<p><small>This solo preview starts at the pond with all three memories and three blooms. Choose a direction or use the arrow keys after selecting a move. Opening the vault unlocks three rotating dives. Progress stays separate from your town account.</small></p>
+<p><small>This solo preview starts at the pond with all three memories and three blooms. Choose a direction or use the arrow keys after selecting a move. Opening the vault unlocks three rotating dives. Finish those, then refill blooms to play the bell songs and unlock The last watch. Progress stays separate from your town account.</small></p>
 <script>${js.replaceAll('</script','<\\/script')}</script></body></html>`;
 await mkdir('.local',{recursive:true});
 await writeFile('.local/The-Drowned-Path.html',page);

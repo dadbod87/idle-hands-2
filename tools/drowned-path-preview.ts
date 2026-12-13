@@ -1,3 +1,4 @@
+import {renderPondBell,type PondNote} from '../src/audio/pond-bells.ts';
 import {drownedPath} from '../src/ui/drowned-path.ts';
 import {emptyWickGarden,tendWick,type WickGarden} from '../src/game/wick-garden.ts';
 import {TIDES} from '../src/game/drowned-path.ts';
@@ -9,12 +10,20 @@ const host=document.querySelector<HTMLElement>('main')!;
 const saved=document.querySelector<HTMLElement>('#saved')!;
 const sound=document.querySelector<HTMLButtonElement>('#sound')!;
 let audio:AudioContext|undefined;
-function chime(kind:'bell'|'gather'){
+function chime(kind:PondNote|'gather'){
  if(!audio||audio.state!=='running')return;
+ if(kind!=='gather'){
+  const samples=renderPondBell(kind,audio.sampleRate);
+  const clip=audio.createBuffer(1,samples.length,audio.sampleRate);
+  clip.copyToChannel(samples,0);
+  const player=audio.createBufferSource();
+  player.buffer=clip;player.connect(audio.destination);player.start();
+  return;
+ }
  const t=audio.currentTime;
  for(const [i,m] of [1,2.01,3.97].entries()){
   const tone=audio.createOscillator(),level=audio.createGain();
-  tone.frequency.value=(kind==='bell'?440:660)*m;
+  tone.frequency.value=660*m;
   level.gain.setValueAtTime(.0001,t);
   level.gain.exponentialRampToValueAtTime(.08/(1+i),t+.008);
   level.gain.exponentialRampToValueAtTime(.0001,t+1.8);
@@ -28,7 +37,7 @@ sound.onclick=async()=>{
   const enabled=audio.state==='running';
   sound.textContent=enabled?'Sound on':'Sound off';
   sound.setAttribute('aria-pressed',String(enabled));
-  if(enabled)chime('bell');
+  if(enabled)chime('pond-low');
  }catch{sound.textContent='Sound unavailable';sound.disabled=true;}
 };
 try{

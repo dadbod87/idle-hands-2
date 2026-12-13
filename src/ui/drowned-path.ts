@@ -1,18 +1,19 @@
+import {POND_NOTES,type PondNote} from '../audio/pond-bells.ts';
 import {bellHouse} from './bell-house.ts';
 import {atPond,TIDES,nextTide,nextSong,wantedBell,crossingHint,beside,DIRECTIONS,initialCrossing,stone,type Direction} from '../game/drowned-path.ts';
 import type {WickAction,WickGarden,WickPlace} from '../game/wick-garden.ts';
 
 const verses=[
  'Mara unfolds a wet timetable. Someone penciled a second departure between midnight and one.',
- '“That was my brother’s watch.” Mara holds the page to the light. A dozen tiny fingerprints shine through.',
- 'The last bell brings back his reply. “All twelve aboard. Tell my sister I kept the light.” Mara ties a brass crown around your lantern.'
+ '“That was my brother’s watch.” Mara holds the page to the light. Ten small handprints shine through, just like the ones on the skiff.',
+ 'The last bell brings back his reply. “All ten aboard. Tell my sister I kept the light.” Mara ties a brass crown around your lantern.'
 ];
 const prose=[
  'Behind the first bell, a mason has scratched ten names into the stone. One belongs to Mara.',
  'A rope trails from the second bell. The loose end is tied with the same knot the children learned.',
  'The deepest bell sounds underwater. Something stirs in the seed vault to the northeast.'
 ];
-export function drownedPath(host:HTMLElement,garden:WickGarden,place:WickPlace,walk:()=>void,move:(d:WickAction)=>Promise<WickGarden>,refresh:()=>void,cue?:(kind:'bell'|'gather')=>void){
+export function drownedPath(host:HTMLElement,garden:WickGarden,place:WickPlace,walk:()=>void,move:(d:WickAction)=>Promise<WickGarden>,refresh:()=>void,cue?:(kind:PondNote|'gather')=>void){
  const box=document.createElement('section');host.append(box);
  box.style.cssText='color:#fce7ae;background:linear-gradient(#152d3c,#124844);border:1px solid #968058;border-radius:14px;padding:14px;margin:12px 0';
  let state=garden;
@@ -54,6 +55,17 @@ export function drownedPath(host:HTMLElement,garden:WickGarden,place:WickPlace,w
      if(songs<=3)write(verses[songs-1]);
      write('Best for '+TIDES[last.chart!].name+' · '+last.score+' · '+state.songBest?.[last.chart+'-'+last.score]+' steps');
     }
+    if(songs){
+     const journal=document.createElement('details');
+     const summary=document.createElement('summary');
+     summary.textContent='The last watch · '+Math.min(songs,3)+' / 3 pages';
+     summary.style.cssText='cursor:pointer;padding:12px 0';
+     journal.append(summary);
+     for(const line of verses.slice(0,songs)){
+      const page=document.createElement('p');page.textContent=line;journal.append(page);
+     }
+     content.append(journal);
+    }
     const best=state.songBest?.[chart+'-'+nextSong(state)];
     if(best)write('Your record for the next song · '+best+' steps');
     write('Optional route · '+nextSong(state).split('').join(' → ')+'. Bells only ring in order. Other bells are safe to cross. Choose one route for one bloom.');
@@ -79,6 +91,22 @@ export function drownedPath(host:HTMLElement,garden:WickGarden,place:WickPlace,w
   heading.textContent=chart===0?'The Drowned Path':TIDES[chart].name;
   write('Move your light onto all three bells, then enter the vault in the northeast. Your path is saved after every step.');
   if(c.score)write('Bell song · '+c.score.split('').join(' → ')+' · '+(wantedBell(c)?'Find bell '+wantedBell(c):'Enter the vault'));
+  if(c.score&&cue){
+   const play=document.createElement('button');play.type='button';
+   play.textContent='Hear the sequence';
+   play.onclick=async()=>{
+    if(play.disabled)return;
+    play.disabled=true;
+    for(const n of c.score!){
+     if(!play.isConnected||document.hidden)break;
+     play.textContent='Bell '+n;
+     cue(POND_NOTES[Number(n)-1]);
+     await new Promise(resolve=>setTimeout(resolve,540));
+    }
+    play.textContent='Hear the sequence';play.disabled=false;
+   };
+   content.append(play);
+  }
   const board=document.createElement('div');board.setAttribute('aria-hidden','true');
   board.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:10px 0';
   for(let i=0;i<35;i++){
@@ -118,9 +146,10 @@ export function drownedPath(host:HTMLElement,garden:WickGarden,place:WickPlace,w
      state=await move(d);
      if(!box.isConnected)return;
      const rang=state.crossing!.bells!==c.bells;
-     if(rang)cue?.('bell');
+     if(rang)cue?.(POND_NOTES[Number(tile)-1]);
      if(state.tideSeed&&!state.diving)cue?.('gather');
-     draw(rang?(chart===0?prose[Number(tile)-1]:'A shard of '+TIDES[chart].glass+' glass answers the bell.')+(state.crossing!.bells===7?' The vault opens to the northeast.':''):'');
+     const silent=c.score&&!rang&&'123'.includes(tile)&&!(c.bells&(1<<(Number(tile)-1)));
+     draw(silent?'Bell '+tile+' stays quiet. Find bell '+wantedBell(c)+' first.':rang?(chart===0?prose[Number(tile)-1]:'A shard of '+TIDES[chart].glass+' glass answers the bell.')+(state.crossing!.bells===7?' The vault opens to the northeast.':''):'');
      const focus=content.querySelector<HTMLButtonElement>('button[data-step="'+d+'"]:not(:disabled)')??content.querySelector<HTMLButtonElement>('button[data-step]:not(:disabled)')??heading;
      focus.focus({preventScroll:true});
     }catch{status.textContent='Reopen Atlas to check your last confirmed step.';}

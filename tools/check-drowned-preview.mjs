@@ -67,4 +67,6 @@ for(let i=1;i<=3;i++){
  open();
 }
 assert(text(/Brass crown earned/));
+assert(text(/The last watch · 3/));
+assert(text(/All ten aboard/));
 console.log('Three ordered songs, reloads and the brass crown passed.');

@@ -1,3 +1,4 @@
+import {onCamera} from './clearing-bounds.ts';
 import {Quickstep} from './quickstep.ts';
 import {RibbonBook} from './ribbons.ts';
 import {startHollow,stepHollow,snackHollow,strikeHollow,briarBoutFinished,HOLLOW_WORLD} from '../../src/game/briar-hollow.ts';
@@ -136,7 +137,7 @@ export class SoloBout{
    const dt=Math.min(25,left);
    if(target&&Math.hypot(direction.x,direction.y)<.06){this.route.shift();continue;}
    const before=this.state;
-   this.state=dashing?this.step.advance(before,dt):stepHollow(before,at+dt,direction);
+   this.state=dashing?this.step.advance(before,dt):stepHollow(before,at+dt,direction,onCamera);
    if(before.foe.phase==='warning'&&before.foe.until<=this.state.at){
     if(this.state.health<before.health){this.hitsTaken++;this.roundHits++;}
     else if(this.state.foe.phase==='opening'||this.state.foe.phase==='chase')this.dodges++;

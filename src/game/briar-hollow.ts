@@ -70,7 +70,7 @@ function sweepHint(from:Point,target:Point){
  return sweepHasRoom(from,target)?'Wide sweep. Back out or circle behind.':'Wide sweep. Circle behind and stay inside the posts.';
 }
 
-export function stepHollow(state:BriarState,at:number,direction:Point):BriarState{
+export function stepHollow(state:BriarState,at:number,direction:Point,limit?:(point:Point)=>Point):BriarState{
  if(!Number.isFinite(at)||at<state.at)return state;
  const elapsed=Math.min(.05,(at-state.at)/1000);
  const length=Math.hypot(direction.x,direction.y);
@@ -78,7 +78,7 @@ export function stepHollow(state:BriarState,at:number,direction:Point):BriarStat
  const movement=length&&Number.isFinite(length)&&state.health>0;
  const player=movement?moving(state.player,
   {x:state.player.x+facing.x,y:state.player.y+facing.y},playerSpeed*elapsed):state.player;
- return stepHollowAt(state,at,player,facing);
+ return stepHollowAt(state,at,limit?limit(player):player,facing);
 }
 
 export function stepHollowAt(state:BriarState,at:number,player:Point,facing=state.facing):BriarState{

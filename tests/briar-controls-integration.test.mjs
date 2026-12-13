@@ -41,12 +41,14 @@ for(const [tag,name] of markup.matchAll(/<\w+ [^>]*?id="([^"]+)"[^>]*>/g)){
 const get=name=>{assert.ok(controls.has(name),name);return controls.get(name);};
 const actor={setOrigin(){return this;},setScale(){return this;},setFrame(){return this;},setPosition(){return this;},setDepth(){return this;}};
 let scene,snapshot,showSteps;
+const scenery=new Proxy({}, {get(){return ()=>scenery;}});
+let layer=0;
 let wakeLines=0;
 const wake={visible:false,setVisible(v){this.visible=v;return this;},clear(){return this;},
  setPosition(){return this;},setDepth(){return this;},setRotation(){return this;},setAlpha(){return this;},
  lineStyle(){return this;},lineBetween(){wakeLines++;return this;},fillStyle(){return this;},fillCircle(){return this;}};
 class Scene{
- game={canvas};scale={on(){}};textures={addSpriteSheet(){}};add={image:()=>actor,graphics:()=>wake};
+ game={canvas};scale={on(){}};textures={addSpriteSheet(){}};add={image:()=>actor,graphics:()=>layer++?wake:scenery};
  cameras={main:{width:448,height:464,setZoom(){return this;},centerOn(){},getWorldPoint:(x,y)=>({x,y})}};
 }
 const phaser={Scene,Math:{Clamp:(n,lo,hi)=>Math.max(lo,Math.min(hi,n))},Scale:{},

@@ -60,3 +60,23 @@ test('repeated steps cannot pass through the clearing walls or use a nonfinite d
  }
  assert.ok(game.state.player.x<21);
 });
+
+test('holding a movement key past the retreat posts never walks off the fixed Solo camera',()=>{
+ for(const move of [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}]){
+  const game=new SoloBout();
+  for(let i=0;i<90;i++){
+   if(i%21===0)game.quickstep(move);
+   game.tick(80,move);
+   const {x,y}=game.state.player;
+   assert.ok(x>6.5&&x<19.5&&y>3.4&&y<16);
+  }
+ }
+});
+
+test('the woodland silhouettes leave the playable rectangle clear',async()=>{
+ const {treeLine}=await import('../tools/briar/woodland.ts');
+ for(const [x,y,scale] of treeLine){
+  const half=36*scale/32;
+  assert.ok(x+half<7.5||x-half>19.5||y+.2<4.75||y-102*scale/32>16.35, 'Tree '+x+','+y+' enters the arena');
+ }
+});

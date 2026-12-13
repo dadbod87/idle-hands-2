@@ -1,3 +1,4 @@
+import {onCamera} from './clearing-bounds.ts';
 import {clearSegment,type Point} from '../../src/game/world.ts';
 import {HOLLOW_WORLD} from '../../src/game/briar-hollow-room.ts';
 import {stepHollowAt,type BriarState} from '../../src/game/briar-hollow.ts';
@@ -25,7 +26,7 @@ export class Quickstep{
   const next=Math.min(at+dt,this.began+duration);
   const travel=(time:number)=>distance*(1-(1-(time-this.began)/duration)**2);
   const delta=travel(next)-travel(at);
-  const to={x:player.x+delta*this.vector.x,y:player.y+delta*this.vector.y};
+  const to=onCamera({x:player.x+delta*this.vector.x,y:player.y+delta*this.vector.y});
   const clear=clearSegment('trail',player,to,HOLLOW_WORLD);
   return stepHollowAt(state,next,clear?to:player,this.vector);
  }

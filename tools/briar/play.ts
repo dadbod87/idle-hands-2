@@ -1,3 +1,4 @@
+import {woodland} from './woodland.ts';
 import {StepTrail} from './step-trail.ts';
 import {allowSecondaryTouch} from '../../src/ui/secondary-touch.ts';
 import {HollowMusic} from './music.ts';
@@ -229,6 +230,7 @@ class Clearing extends Phaser.Scene{
  private walked=0;
  create(){
   this.art=new BriarHollowArt(this);
+  woodland(this);
   this.wake=new StepTrail(this);
   this.textures.addSpriteSheet('traveler',hero,{frameWidth:64,frameHeight:80});
   this.player=this.add.image(0,0,'traveler',0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale);

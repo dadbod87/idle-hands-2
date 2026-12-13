@@ -1,3 +1,4 @@
+import {Steering} from './steering.ts';
 import {BriarStatement} from '../../src/game/briar-statement.ts';
 import {witnessSection} from '../../src/ui/briar-statement.ts';
 import Phaser from 'phaser';
@@ -15,6 +16,12 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const get=(id:string)=>document.getElementById(id)!;
 const field=get('field'),feedback=get('feedback'),panel=document.querySelector('dialog')!;
 const keys=new Set<string>();
+const steering=new Steering();
+const ring=get('ring');
+function stopSteering(){
+ steering.cancel();ring.hidden=true;
+}
+window.addEventListener('resize',stopSteering);
 const bout=new SoloBout();
 bout.start('bear');
 const hero=new Image();
@@ -57,7 +64,7 @@ const hud=new BriarControls(get('briar-controls'),{
  },
 });
 function pause(){
- keys.clear();bout.stop();
+ keys.clear();bout.stop();stopSteering();
  if(panel.open||!ready)return;
  get('resume').hidden=bout.done;
  get('result').textContent=bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
@@ -104,19 +111,45 @@ class Clearing extends Phaser.Scene{
   fit();this.scale.on('resize',fit);
   const canvas=this.game.canvas;
   canvas.tabIndex=0;canvas.setAttribute('aria-label','Walk with arrow keys or WASD. Space to hit. R to eat. Escape to pause.');
-  canvas.addEventListener('pointerdown',e=>{
-   if(!canAct()||e.button!==0)return;
-   canvas.focus({preventScroll:true});
+  const tap=(e:PointerEvent)=>{
    const box=canvas.getBoundingClientRect();
    const p=this.cameras.main.getWorldPoint((e.clientX-box.left)*canvas.width/box.width,(e.clientY-box.top)*canvas.height/box.height);
    bout.walk({x:Phaser.Math.Clamp(p.x/TILE-.5,HOLLOW_POSTS.left,HOLLOW_POSTS.right),y:Phaser.Math.Clamp(p.y/TILE-.5,HOLLOW_NORTH,HOLLOW_START.y)});
+  };
+  canvas.addEventListener('pointerdown',e=>{
+   if(!canAct()||e.button!==0)return;
+   canvas.focus({preventScroll:true});
+   if(e.pointerType!=='touch'){tap(e);return;}
+   e.preventDefault();
+   if(!e.isPrimary){stopSteering();return;}
+   steering.start(e);canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove',e=>{
+   if(!canAct()||e.pointerType!=='touch')return;
+   steering.move(e);
+   if(!steering.dragging||!steering.anchor)return;
+   bout.stop();
+   const rect=field.getBoundingClientRect();
+   ring.style.left=steering.anchor.x-rect.left+'px';
+   ring.style.top=steering.anchor.y-rect.top+'px';
+   ring.style.setProperty('--thumb-x',steering.thumb.x+'px');
+   ring.style.setProperty('--thumb-y',steering.thumb.y+'px');
+   ring.hidden=false;
+  });
+  canvas.addEventListener('pointerup',e=>{
+   if(e.pointerType!=='touch')return;
+   if(steering.finish(e)&&canAct()&&document.elementFromPoint(e.clientX,e.clientY)===canvas)tap(e);
+   ring.hidden=!steering.dragging;
+  });
+  for(const event of ['pointercancel','lostpointercapture'] as const)canvas.addEventListener(event,e=>{
+   steering.cancel(e.pointerId);ring.hidden=!steering.dragging;
   });
   ready=true;
  }
  update(_time:number,delta:number){
   if(!canAct())return;
   const before=bout.state.player;
-  bout.tick(delta,{x:down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),y:down('KeyS','ArrowDown')-down('KeyW','ArrowUp')});
+  bout.tick(delta,steering.direction??{x:down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),y:down('KeyS','ArrowDown')-down('KeyW','ArrowUp')});
   view=bout.view();
   hud.paint();
   const {player,foe,message,effectUntil}=view.field;
@@ -128,6 +161,7 @@ class Clearing extends Phaser.Scene{
    .setPosition((player.x+.5)*TILE,(player.y+.5)*TILE).setDepth((player.y+.5)*TILE+.01);
   this.art.paint(view,bout.state.at,delta,reduced.matches,false);
   if(bout.done&&get('next').hidden){
+   stopSteering();
    const score=bout.report;
    get('next').textContent=score?score.summary+' · Next bout':'Next bout';
   }

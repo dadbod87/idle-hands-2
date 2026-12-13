@@ -5,6 +5,8 @@
 <title>Idle Hands 2 | Briar Hollow</title>
 <style>
 /*HUD*/
+/*STICK*/
+#ring{z-index:2}
 *{box-sizing:border-box}
 :root{color:#ffefd0;background:#192f2b;font:16px system-ui,sans-serif}
 body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overscroll-behavior:none}
@@ -40,13 +42,13 @@ dialog button{width:100%;margin-top:6px}
 @media(max-height:480px) and (orientation:landscape){body{grid-template-columns:1fr 182px;grid-template-rows:auto 1fr}#field{grid-area:1/1/3/2}header{flex-wrap:wrap;justify-content:center}footer{grid-template-columns:1fr;align-content:center;padding:6px;gap:4px}#feedback{font-size:14px;min-height:6.5em}#briar-controls{display:grid;grid-template-columns:1fr;gap:6px}#briar-controls button{min-width:0}.briar-readout{font-size:13px}small{display:none}button{padding:4px 9px}}
 </style></head><body>
 <header><h1><small>Idle Hands 2</small>Briar Hollow</h1><nav><button id="sound" aria-pressed="false">Sound</button><button id="menu">Practice</button></nav></header>
-<main id="field" aria-label="Practice clearing"></main>
+<main id="field" aria-label="Practice clearing"><div class="field-touch-ring" aria-hidden="true" id="ring" hidden></div></main>
 <footer><p id="feedback" role="status">Opening the clearing…</p><div id="briar-controls"></div><button id="next" hidden>Next bout</button></footer>
 <dialog aria-labelledby="heading">
 <h2 id="heading">Briar Hollow</h2>
 <p id="result"></p>
 <p id="score"></p>
-<p>Walk with WASD, arrow keys or a tap. Cross the posts, dodge onto a pair of footprints, then press Space or tap Hit. Press R to eat once.</p>
+<p>Use WASD or arrows. Tap to walk or drag to steer. Cross the posts, dodge onto a pair of footprints, then press Space or tap Hit. Press R to eat once.</p>
 <button id="resume">Resume</button>
 <button id="bear">Bailiff · Rush</button>
 <button id="appeal">Appeal · Sweep and rush</button>

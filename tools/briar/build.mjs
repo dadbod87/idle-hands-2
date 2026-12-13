@@ -10,8 +10,9 @@ const result=await build({configFile:false,publicDir:false,logLevel:'error',defi
 const chunks=result.output.filter(f=>f.type==='chunk');
 assert.equal(chunks.length,1);
 const js=chunks[0].code.replace(/<\/script/gi,'<\\/script');
+const stick=read('src/ui/field-touch-ring.css');
 const html=read('tools/briar/play.html').replace('/*HUD*/',()=>read('src/ui/briar-controls.css'))
- .replace('/*PLAY*/',()=>js)+'\n<!-- Phaser\n'+read('node_modules/phaser/LICENSE.md')+'\n-->';
+ .replace('/*STICK*/',()=>stick).replace('/*PLAY*/',()=>js)+'\n<!-- Phaser\n'+read('node_modules/phaser/LICENSE.md')+'\n-->';
 assert(html.includes(src));
 assert.equal(html.match(/<\/script>/gi)?.length,1);
 assert(!/<(?:script|link|img)\s+[^>]*(?:href|src)=["']https?:/i.test(html));

@@ -4,7 +4,7 @@ These are captures of the compiled local game at the rematch checkpoint. Charact
 
 | Encounter | What to look for |
 | --- | --- |
-| [Briar Hollow on a phone](bear-390-start.png) | The patrol stays above the posts. The player can choose to approach. |
+| [Briar Hollow on a phone](bear-390-start.png) | After returning to the clearing, the player stands inside the rounded end of the charge lane. The lowered shoulders match the sidestep cue. |
 | [Bailiff rematch](bear-1280-rematch.png) | One paw lifts. The sweep stays aimed at the place the player left. |
 | [Stormhart counter](hart-1280-dodge.png) | The bolt lands at the previous casting spot while the player keeps 88 HP. |
 | [Short landscape](hart-844-start.png) | Check the antler tips, all three actions and the lightning cue. |

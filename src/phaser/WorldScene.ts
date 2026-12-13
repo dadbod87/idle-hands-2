@@ -2425,13 +2425,25 @@ export class WorldScene extends Phaser.Scene {
       if(!dragSteering||touch?.id===event.pointerId)cancelTouch();
     };
     window.addEventListener('pointercancel',cancelPointer,true);
-    this.scale.on(Phaser.Scale.Events.RESIZE,cancelTouch);
+    // A two-line warning can become one line when the other thumb braces.
+    // Phaser resizes the canvas in response. Keep the steering thumb anchored
+    // in client coordinates unless the actual viewport changes.
+    let viewportWidth=window.innerWidth,viewportHeight=window.innerHeight;
+    const resizeTouch=()=>{
+      const changed=viewportWidth!==window.innerWidth||viewportHeight!==window.innerHeight;
+      viewportWidth=window.innerWidth;viewportHeight=window.innerHeight;
+      if(changed||!touch?.steering||!touchRing){cancelTouch();return;}
+      const bounds=canvas.getBoundingClientRect();
+      touchRing.style.left=touch.x-bounds.left+'px';
+      touchRing.style.top=touch.y-bounds.top+'px';
+    };
+    this.scale.on(Phaser.Scale.Events.RESIZE,resizeTouch);
     this.events.once('shutdown',()=>{
       window.removeEventListener('pointerdown',startTouch,true);
       window.removeEventListener('pointermove',moveTouch,true);
       window.removeEventListener('pointerup',finishTouch,true);
       window.removeEventListener('pointercancel',cancelPointer,true);
-      this.scale.off(Phaser.Scale.Events.RESIZE,cancelTouch);
+      this.scale.off(Phaser.Scale.Events.RESIZE,resizeTouch);
       cancelTouch();touchRing?.remove();
     });
     this.revealRoom();

@@ -1,11 +1,14 @@
-export const STYLES=['plain','wizard','warrior','crafter'] as const;
+import {DYES,type DyeBook} from './dye-tub.ts';
+export const STYLES=['plain','wizard','warrior','crafter','sage','tide'] as const;
 export type Style=typeof STYLES[number];
 export const SLOTS=['head','coat','hand'] as const;
-export type Dress=Record<typeof SLOTS[number],Style>;
+export type Dress=Record<typeof SLOTS[number],Style>&{dyes?:DyeBook};
 export const sets:Record<Style,Record<typeof SLOTS[number],string>&{name:string}>={
  plain:{name:'Everyday',head:'Usual headwear',coat:'Usual clothes',hand:'No prop'},
  wizard:{name:'Wizard',head:'Moonfold hat',coat:'Midnight robe',hand:'Starwood staff'},
  warrior:{name:'Warrior',head:'Redcrest helm',coat:'Riveted mail',hand:'Sun guard'},
+ sage:{name:'Sage',head:'Cowl of reeds',coat:'Split mantle',hand:'Willow crook'},
+ tide:{name:'Tidecaller',head:'Tideweave brim',coat:'Wavecrest gown',hand:'Pearl scepter'},
  crafter:{name:'Crafter',head:'Copper goggles',coat:'Tool apron',hand:'Joiner’s mallet'}
 };
 export const dressSet=(style:Style):Dress=>({head:style,coat:style,hand:style});
@@ -14,7 +17,16 @@ export function outfitName(d:Dress){
 }
 export function isDress(value:unknown):value is Dress{
  if(!value||typeof value!=='object'||Array.isArray(value))return false;
- return Object.keys(value).length===3&&SLOTS.every(k=>Object.hasOwn(value,k)&&STYLES.includes((value as Dress)[k]));
+ const keys=Object.keys(value);
+ if(keys.includes('dyes')){
+  const book=(value as Dress).dyes;
+  if(!book||typeof book!=='object'||Array.isArray(book))return false;
+  for(const [key,hue] of Object.entries(book)){
+   if(!STYLES.some(c=>c!=='plain'&&(key==='coat-'+c||key==='head-'+c)))return false;
+   if(typeof hue!=='string'||!Object.hasOwn(DYES,hue))return false;
+  }
+ }
+ return keys.length===(keys.includes('dyes')?4:3)&&SLOTS.every(k=>Object.hasOwn(value,k)&&STYLES.includes((value as Dress)[k]));
 }
 export function readOutfits(data:unknown){
  if(!Array.isArray(data)||data.length>10)return;

@@ -1,3 +1,4 @@
+import {dyeOf} from '../game/dye-tub.ts';
 import type Phaser from 'phaser';
 import {paintStyle} from '../art/traveler-style.ts';
 import {ART,type Facing} from '../art/kit.ts';
@@ -16,7 +17,7 @@ export class Outfit{
     if(image?.visible)image.setVisible(false);
     continue;
    }
-   const key=['dress',slot,d[slot],rig,facing].join('-');
+   const key=['dress',slot,d[slot],rig,facing,slot==='hand'?'':dyeOf(d,slot)].join('-');
    if(!scene.textures.exists(key)){
     const texture=scene.textures.createCanvas(key,160,208);
     if(!texture)continue;

@@ -1,3 +1,4 @@
+import {DYES,dyeOf} from '../game/dye-tub.ts';
 import type {Dress,SLOTS} from '../game/traveler-style.ts';
 import type {Facing} from './kit.ts';
 import {KERCHIEF_RIG_WIDTH} from './field-kerchief.ts';
@@ -7,6 +8,9 @@ import {residentArt} from './variety.ts';
 // extended artboard leaves twenty-four pixels above the hair for tall hats.
 export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d:Dress,slot:typeof SLOTS[number]){
  const ink='#292533',gold='#ffce6f',steel='#bdcfda',navy='#282952',leather='#84432b';
+ const dye=slot==='hand'?undefined:dyeOf(d,slot);
+ const palette=dye?DYES[dye]:undefined;
+ const dark=palette?.[1],mid=palette?.[2],light=palette?.[3];
  const side=facing==='east'||facing==='west',back=facing==='north';
  c.save();c.lineJoin='round';c.lineCap='round';
  c.scale((facing==='west'?-1:1)*KERCHIEF_RIG_WIDTH[residentArt(rig)],1);
@@ -21,26 +25,37 @@ export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d
   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();c.lineWidth=1.2;c.strokeStyle=border;c.stroke();
  }
  if(slot==='head'){
-  if(d.head==='wizard'){
-   path('M-14 11 Q-8 0 -8 -8 L-16 -5 Q-10 -17 0 -14 Q9 -12 13 11Z',navy);
-   path('M-6 -10 Q3 -14 9 9 L1 7Z','#5458a4',ink,0);
-   path('M-13 5 Q0 8 12 5 L14 11 H-14Z','#86455d');
-   path('M-22 13 Q-14 8 0 9 Q17 8 22 13 Q16 18 0 16 Q-16 18 -22 13Z','#46427d');
+  if(d.head==='sage'){
+   path('M-16 24 Q-18 2 -4 -3 L-1 -7 Q15 -1 16 16 L16 30 L10 34 L9 17 Q0 8 -10 18 L-10 35 L-17 29Z',mid??'#477457');
+   line('M-13 29 Q-14 10 -2 11 Q12 11 13 28',light??'#bbd786',2);
+   if(back)path('M-11 14 L0 30 L11 14 Q0 9 -11 14',dark??'#204530');
+   else dot(-11,21,2.1,gold);
+  }else if(d.head==='tide'){
+   path('M-13 10 L-10 0 Q0 -4 9 0 L13 10Z',mid??'#2b728f');
+   path('M-23 7 Q-16 13 0 8 Q18 5 23 1 Q23 15 2 16 Q-22 18 -23 7Z',dark??'#133d5b');
+   line('M-21 10 Q0 19 21 5',light??'#83f2e4',2);
+   path('M-9 9 Q-23 -3 -14 -13 Q-8 -9 -9 9Z',light??'#a8e8de');
+   line('M-10 10 L-14 -9',gold,1.2);dot(-9,10,3,'#fff3ca');
+  }else if(d.head==='wizard'){
+   path('M-14 11 Q-8 0 -8 -8 L-16 -5 Q-10 -17 0 -14 Q9 -12 13 11Z',dark??navy);
+   path('M-6 -10 Q3 -14 9 9 L1 7Z',light??'#5458a4',ink,0);
+   path('M-13 5 Q0 8 12 5 L14 11 H-14Z',mid??'#86455d');
+   path('M-22 13 Q-14 8 0 9 Q17 8 22 13 Q16 18 0 16 Q-16 18 -22 13Z',mid??'#46427d');
    line('M-19 13 Q0 18 19 13',gold,1.3);
    if(!back){c.save();if(side)c.translate(9,0);path('M0 3 L4 9 L0 14 L-4 9Z',gold);dot(0,9,1.7,'#98fff3',navy);c.restore();}
    dot(-14,-6,1.8,gold);
   }else if(d.head==='warrior'){
-   path('M-9 3 Q-7 -10 4 -9 L9 -6 Q0 -5 2 4Z','#a43434');
-   line('M-6 0 Q-5 -6 4 -7','#fa8052',2);
+   path('M-9 3 Q-7 -10 4 -9 L9 -6 Q0 -5 2 4Z',mid??'#a43434');
+   line('M-6 0 Q-5 -6 4 -7',light??'#fa8052',2);
    path('M-14 17 Q-15 0 0 0 Q15 0 14 17 L10 26 L8 16 H-8 L-11 26Z','#5e7486');
    path('M-11 10 Q-8 0 0 2 L-2 11Z',steel,ink,0);
    path('M-14 12 Q0 9 14 12 L14 16 Q0 14 -14 16Z',gold);
    if(!back){const offset=side?10:0;c.save();c.translate(offset,0);path('M-2 3 L2 3 L2 19 L0 21 L-2 18Z',steel);c.restore();}
    if(back)line('M-11 19 H11 M-10 23 H10',steel);
   }else if(d.head==='crafter'){
-   path('M-13 12 Q-16 1 -5 0 Q10 -4 13 10 L16 13 H-13Z','#ae6034');
+   path('M-13 12 Q-16 1 -5 0 Q10 -4 13 10 L16 13 H-13Z',mid??'#ae6034');
    line('M-12 11 Q0 8 13 10',ink,5);
-   line('M-12 10 Q0 7 13 9','#e9aa58',2);
+   line('M-12 10 Q0 7 13 9',light??'#e9aa58',2);
    if(!back)for(const x of side?[8]:[-5,5]){
     dot(x,10,4.8,'#ca7939');dot(x,10,3.3,'#30696d');line('M'+(x-1.6)+' 10 l2 -2','#aafff0',1.4);
    }
@@ -48,25 +63,36 @@ export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d
  }
  if(slot==='coat'){
   if(side)c.scale(.79,1);
-  if(d.coat==='wizard'){
-   path('M-9 33 Q0 36 9 33 L11 48 L15 65 Q0 69 -15 65 L-11 48Z',navy);
-   path('M-6 35 L3 41 L0 65 L-11 64Z','#494588',ink,0);
+  if(d.coat==='sage'){
+   path('M-10 33 L10 33 L8 48 L12 65 L4 67 L0 54 L-5 67 L-12 64 L-8 49Z',dark??'#284b3b');
+   path('M-10 33 Q0 37 10 33 L16 47 L-2 54 L-15 44Z',mid??'#507748');
+   line('M-13 43 L-2 51 L13 46 M-9 61 L-6 63 M6 63 L9 61',light??'#c6dc83',2);
+   line('M-8 36 L4 53',leather,3);
+   dot(3,43,2.3,gold);
+  }else if(d.coat==='tide'){
+   path('M-10 32 Q0 38 10 32 L9 48 Q13 62 19 67 Q0 72 -19 67 Q-12 59 -9 48Z',mid??'#246580');
+   path('M-7 34 L6 39 L-9 64 L13 61 L17 67 Q0 71 -17 67 L-8 48Z',dark??'#17354f');
+   line('M-15 65 Q-10 60 -5 65 T5 65 T15 65 M-11 35 Q0 47 11 35',light??'#91e7dc',2);
+   line('M-8 49 L8 47',gold,3);dot(0,48,2.4,'#fff1c9');
+  }else if(d.coat==='wizard'){
+   path('M-9 33 Q0 36 9 33 L11 48 L15 65 Q0 69 -15 65 L-11 48Z',dark??navy);
+   path('M-6 35 L3 41 L0 65 L-11 64Z',mid??'#494588',ink,0);
    line('M-13 62 Q0 66 13 62 M-6 35 L2 42 L1 64',gold,1.6);
-   path('M-11 32 L0 38 L11 32 L12 37 L0 44 L-12 37Z','#7063a7');
+   path('M-11 32 L0 38 L11 32 L12 37 L0 44 L-12 37Z',light??'#7063a7');
    dot(0,41,2.5,'#8fffee');line('M-10 50 H10','#986050',3);
   }else if(d.coat==='warrior'){
-   path('M-11 33 L0 36 L11 33 L10 51 L12 58 L0 61 L-12 58 L-10 51Z','#566578');
+   path('M-11 33 L0 36 L11 33 L10 51 L12 58 L0 61 L-12 58 L-10 51Z',dark??'#566578');
    path('M-9 35 L0 38 L8 35 L8 45 L0 50 L-8 45Z',steel);
    line('M0 38 V48 M-8 45 L0 50 L8 45','#627d92',2);
    for(const k of [-1,1]){
     c.save();c.scale(k,1);
-    path('M7 35 Q15 30 17 41 L10 44 L6 39Z','#738da0');
+    path('M7 35 Q15 30 17 41 L10 44 L6 39Z',mid??'#738da0');
     line('M8 36 Q13 34 15 39',steel,2);dot(12,40,1.4,gold);c.restore();
    }
    line('M-10 53 H10',leather,4);path('M-3 51 H3 V55 H-3Z',gold);
   }else if(d.coat==='crafter'){
-   path('M-8 34 L-4 38 H4 L8 34 L10 37 L8 44 L12 61 Q0 64 -12 61 L-8 44 L-10 37Z',leather);
-   line('M-6 42 H6 V49 H-6Z M-9 59 H9','#edb66c',1.2);
+   path('M-8 34 L-4 38 H4 L8 34 L10 37 L8 44 L12 61 Q0 64 -12 61 L-8 44 L-10 37Z',mid??leather);
+   line('M-6 42 H6 V49 H-6Z M-9 59 H9',light??'#edb66c',1.2);
    line('M-10 51 H10',ink,4);
    path('M-8 50 H2 V58 H-8Z','#c9813a');dot(-3,53,1.5,gold);
    line('M6 56 L8 46',steel,2);line('M5 48 H10',gold,2);
@@ -76,7 +102,15 @@ export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d
   if(back)c.scale(-1,1);
   const hand=side?6:12;
   c.translate(hand,53);
-  if(d.hand==='wizard'){
+  if(d.hand==='sage'){
+   line('M-1 15 L5 -24 C5 -39 19 -31 12 -25',ink,5);
+   line('M-1 15 L5 -24 C5 -39 19 -31 12 -25','#c39158',2.4);
+   path('M5 -19 Q15 -21 15 -14 Q8 -12 5 -19Z','#a1d463');
+  }else if(d.hand==='tide'){
+   line('M0 9 L7 -22',ink,5);line('M0 9 L7 -22',gold,2.3);
+   path('M7 -17 L0 -24 L4 -30 L7 -24 L13 -28 L14 -22Z','#2b8398');
+   dot(7,-25,4,'#e3fffe');
+  }else if(d.hand==='wizard'){
    if(side)c.rotate(.32);
    line('M-1 15 L3 -24 L0 -30 M3 -24 L8 -29',ink,4.5);
    line('M-1 15 L3 -24 L0 -30 M3 -24 L8 -29','#ba814e',2.1);

@@ -106,6 +106,16 @@ try{
  await app.close();app=null;await start();await login();
  assert.deepEqual((await send('wardrobe',null,cookies[0])).body,{revision:1,outfit});
  for(const cookie of cookies)assert.deepEqual(await (await subscribe(cookie,'outfits'))(1),[[id,outfit]]);
+ streams.abort();streams=new AbortController();
+ const colors={head:'tide',coat:'sage',hand:'wizard',dyes:{'head-tide':'bone','coat-sage':'madder','coat-wizard':'iris'}};
+ const save=await send('wardrobe',{revision:1,outfit:colors},cookies[0]);
+ assert.equal(save.status,200);
+ await app.close();app=null;await start();await login();
+ assert.deepEqual((await send('wardrobe',null,cookies[0])).body,{revision:2,outfit:colors});
+ for(const cookie of cookies)assert.deepEqual(await (await subscribe(cookie,'outfits'))(1),[[id,{...colors,dyes:{'head-tide':'bone','coat-sage':'madder'}}]]);
+ assert.equal((await send('wardrobe',{revision:2,outfit:{...colors,dyes:{'head-tide':'unknown'}}},cookies[0])).status,400);
+ assert.deepEqual((await send('wardrobe',null,cookies[0])).body,{revision:2,outfit:colors});
+ console.log('PASS saved dyes restore across restart and unused garments remain private.');
  console.log('PASS wardrobe selection, two live streams, competing saves, bad payload, bystander and restart.');
  console.log('PASS lantern color and crown, private garden, stale selection rejected and both streams restored.');
  console.log('PASS two banks, two live streams, one public charm, private discoveries and restart.');

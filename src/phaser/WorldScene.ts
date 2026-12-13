@@ -385,7 +385,7 @@ export class WorldScene extends Phaser.Scene {
   private styleLayers?:Outfit;
   private headClearance(id:string){
    const hat=this.dressFor(id)?.head;
-   return hat==='wizard'?80:hat==='warrior'?75:hat==='crafter'?69:57;
+   return hat==='wizard'||hat==='tide'?80:hat==='warrior'||hat==='sage'?75:hat==='crafter'?69:57;
   }
   dressFor(id:string){
    return this.room==='square'||this.room==='workshop'||this.room==='neighborhood'||this.room.startsWith('home')?this.outfits.get(id):undefined;

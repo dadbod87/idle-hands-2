@@ -1,3 +1,5 @@
+import {dyeTub} from './dye-tub.ts';
+import {sameDress} from '../game/dye-tub.ts';
 import {paintStyle} from '../art/traveler-style.ts';
 import {residentArt,residentFrame} from '../art/variety.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
@@ -29,7 +31,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void)
   function button(host:HTMLElement,name:string,run:()=>void){
    const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=run;host.append(b);return b;
   }
-  const choices=STYLES.map(style=>button(row,sets[style].name,()=>{draft=dressSet(style);refresh();}));
+  const choices=STYLES.map(style=>button(row,sets[style].name,()=>{draft={...draft,...dressSet(style)};refresh();}));
   for(const slot of SLOTS){
    const label=document.createElement('label');
    label.textContent={head:'Head',coat:'Body',hand:'Hand'}[slot];
@@ -40,7 +42,13 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void)
   }
   const help=document.createElement('p');
   help.textContent='Town clothes only. No stat changes. Your usual gear returns in the field. Equipped tools and shields take priority over props.';
-  root.replaceChildren(preview,row,controls,status);
+  const tub=dyeTub(()=>draft,next=>{draft=next;refresh();});
+  root.replaceChildren(preview,row,controls,tub.root,status);
+  tub.root.ontoggle=()=>{
+   row.hidden=controls.hidden=tub.root.open;
+   const dialog=root.closest('dialog');
+   if(dialog)requestAnimationFrame(()=>{if(root.isConnected)dialog.scrollTop=0;});
+  };
   const save=button(root,'Wear outfit',async()=>{
    if(pending)return;
    pending=true;refresh();status.textContent='Saving…';
@@ -70,6 +78,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void)
    }
   }
   function refresh(){
+   tub.render(pending);
    selectors.forEach((el,k)=>{el.value=draft[k];el.disabled=pending;});
    choices.forEach((button,i)=>{
     button.disabled=pending;
@@ -77,7 +86,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void)
    });
    const description=SLOTS.map(k=>sets[draft[k]][k]).join(', ');
    preview.setAttribute('aria-label','Front, side and back · '+description);
-   save.disabled=pending||SLOTS.every(k=>draft[k]===saved.outfit[k]);
+   save.disabled=pending||sameDress(draft,saved.outfit);
    status.textContent=outfitName(draft)+(save.disabled?' · Wearing':' · Preview');
    paint();
   }

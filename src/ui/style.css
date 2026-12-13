@@ -297,3 +297,20 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
 .traveler-style label{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:center;font-weight:bold}
 .traveler-style select{width:100%;font:inherit;padding:4px;color:#253b35;background:#fff9e9;border-radius:5px}
 #panel-body .traveler-style p{margin:0}
+.dye-tub{padding:6px 10px 10px;border:1px solid #b79e74;border-radius:8px;background:#efe3ca}
+.dye-tub summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:bold}
+.dye-target,.dye-swatches{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dye-swatches{grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0;clear:both}
+.dye-swatches button{min-width:0;padding:0;border:2px solid #674729;border-radius:12px;font-size:20px;color:white;text-shadow:0 1px 3px #131722}
+.dye-swatches button:last-child{grid-column:span 3;font:inherit;color:var(--ink);text-shadow:none}
+.dye-swatches button[aria-pressed=true]{outline:2px solid #243935;outline-offset:1px}
+.dye-vessel{float:left;position:relative;margin:15px 12px 12px 2px;width:48px;height:28px;border-radius:4px 4px 12px 12px;border:2px solid #4c2e24;background:linear-gradient(transparent 45%,#614936 45% 65%,transparent 65%),repeating-linear-gradient(90deg,#a96939 0 6px,#6b3b24 6px 8px)}
+.dye-vessel:before{content:'';position:absolute;top:-7px;left:-3px;width:44px;height:12px;border-radius:50%;border:3px solid #5f3924;background:var(--bath);box-shadow:inset 2px 2px #ffffff70}
+#panel-body .dye-vessel+p{margin:10px 0;min-height:44px}
+@media(min-width:420px){.dye-swatches{grid-template-columns:repeat(5,minmax(0,1fr))}.dye-swatches button:last-child{grid-column:auto;font-size:.8rem}}
+.traveler-style .style-sets[hidden],.traveler-style fieldset[hidden]{display:none}
+.traveler-style .dye-tub[open] summary::after{content:' · Back to pieces';font-weight:normal}
+.traveler-style{overflow-anchor:none}
+.traveler-style:has(.dye-tub[open]) canvas{max-height:20vh;object-fit:contain}
+@media(max-width:420px){.traveler-style:has(.dye-tub[open]){gap:5px}.traveler-style .dye-tub p{font-size:.88rem}}
+.traveler-style:has(.dye-tub[open]) > p:last-child{display:none}

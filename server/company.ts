@@ -1,3 +1,4 @@
+import {visibleDress} from '../src/game/dye-tub.ts';
 import {dressSet,isDress,type Dress} from '../src/game/traveler-style.ts';
 import {lanternLook,type LanternLook} from '../src/game/lantern-look.ts';
 import {withinSurvey} from '../src/game/ledgerwick-survey.ts';
@@ -64,7 +65,7 @@ export async function createCompany(pool:Pool,invite:string){
   roster:looks.flatMap(look=>Array.from({length:10},(_,i)=>({id:'crew-'+look+'-'+(i+1),name:'Traveler'}))),
   ...storm,
   member:(id:string)=>members.get(id),
-  outfits:()=>Array.from(clothes,([id,state])=>[id,state.outfit]),
+  outfits:()=>Array.from(clothes,([id,state])=>[id,visibleDress(state.outfit)]),
   wearing:(id:string)=>clothes.get(id)??{revision:0,outfit:dressSet('plain')},
   async changeOutfit(id:string,input:unknown){
    const {revision,outfit}=z.object({revision:z.number().int().nonnegative().max(2147483646),outfit:z.custom<Dress>(isDress)}).strict().parse(input);

@@ -116,3 +116,14 @@ test('the earned rematch alternates a raised paw and rush and needs two delibera
  assert.doesNotMatch(healed.message,/Perfect dodge/);
  assert.equal(healed.wins,1);
 });
+
+test('a sweep aimed at the fence teaches circling instead of abandoning the bout',()=>{
+ const state=startHollow();
+ const near=stepHollow({...state,rematch:'sweep',player:{x:12.5,y:12.3},
+  foe:{...state.foe,position:{x:12.5,y:9.6}}},0,idle);
+ assert.match(near.message,/Circle behind/);
+ assert.equal(advance(near,100,north).message,near.message);
+ assert.equal(advance(near,100,{x:0,y:1}).foe.phase,'returning');
+ const center=stepHollow({...state,rematch:'sweep',player:{x:12.5,y:10}},0,idle);
+ assert.match(center.message,/Back out/);
+});

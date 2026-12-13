@@ -1,6 +1,6 @@
 import {advanceTowards,pursuitIntent,rushLanding} from './pursuit.ts';
 import {canStand,clearSegment,routeTo,type Point} from './world.ts';
-import {distance,warningHits,type LowerWarning} from './lower-pumpworks.ts';
+import {distance,warningHits,SWEEP_RADIUS,type LowerWarning} from './lower-pumpworks.ts';
 import {FIELD_WEAPONS,fieldReach} from './field-weapons.ts';
 
 import {HOLLOW_WORLD,HOLLOW_START,HOLLOW_POSTS,HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} from './briar-hollow-room.ts';
@@ -51,6 +51,20 @@ export function briarThreat(player:Point,warning:HollowFoe['warning']){
   (warning.kind!=='sweep'||clearSegment('trail',warning.from,player,HOLLOW_WORLD));
 }
 
+// Base the cue on the locked aim so it stays consistent during the dodge.
+// A step through the posts abandons the bout, even if it clears the sweep.
+export function sweepHasRoom(from:Point,target:Point){
+ const gap=distance(from,target);
+ if(gap<.01)return false;
+ const scale=(SWEEP_RADIUS+.35)/gap;
+ const out={x:from.x+(target.x-from.x)*scale,y:from.y+(target.y-from.y)*scale};
+ return inHollow(out)&&clearSegment('trail',target,out,HOLLOW_WORLD);
+}
+
+function sweepHint(from:Point,target:Point){
+ return sweepHasRoom(from,target)?'Wide sweep. Back out or circle behind.':'Wide sweep. Circle behind and stay inside the posts.';
+}
+
 export function stepHollow(state:BriarState,at:number,direction:Point):BriarState{
  if(!Number.isFinite(at)||at<state.at)return state;
  const elapsed=Math.min(.05,(at-state.at)/1000);
@@ -82,7 +96,7 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
  if(foe.phase==='warning'){
   const hit=briarThreat(player,foe.warning);
   if(at<foe.until)return {...view,message:!hit?'Clear of the attack. Stay outside the mark.':
-   foe.warning?.kind==='sweep'?'Wide sweep. Back out or circle behind.':'Rush incoming. Step sideways.'};
+   foe.warning?.kind==='sweep'?sweepHint(foe.warning.from,foe.warning.target):'Rush incoming. Step sideways.'};
   const sweep=foe.warning?.kind==='sweep';
   const retry=sweep&&foe.variant==='mossward'?'Try again at the Mossward post. Back out of the sweep.':sweep?'Try again at the practice post. Circle behind the raised paw.':'Try again at the practice post. Step sideways when the shoulders drop.';
   const health=hit?Math.max(0,state.health-2):state.health;
@@ -106,7 +120,7 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
  if(inHollow(player)&&clear&&gap<=(wide?2.9:trigger)){
   return {...view,foe:{...foe,phase:'warning',until:at+(wide?1620:warningMs),
    warning:{kind:wide?'sweep':'lunge',from:foe.position,target:player}},
-   message:wide?'Wide sweep. Back out or circle behind.':'Rush incoming. Step sideways.'};
+   message:wide?sweepHint(foe.position,player):'Rush incoming. Step sideways.'};
  }
  if(intent==='follow'){
   return {...view,foe:{...foe,phase:'chase',warning:null,position:moving(foe.position,player,elapsed*2.2)},

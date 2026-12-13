@@ -2,7 +2,7 @@ import {queueCounter,checkCounter,type PendingCounter} from '../game/briar-count
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {HOLLOW_HEALTH} from '../game/briar-hollow-room.ts';
-import {briarOpeningMs,briarThreat,briarStrikeInReach,inHollow} from '../game/briar-hollow.ts';
+import {sweepHasRoom,briarOpeningMs,briarThreat,briarStrikeInReach,inHollow} from '../game/briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from '../game/briar-practice-protocol.ts';
 
 type BriarHooks={
@@ -77,8 +77,12 @@ export class BriarControls {
   const open=!!view&&phase==='opening'&&now<view.foe.until;
   const guarded=mossward||view?.rematch;
   const canQueue=!!next&&phase==='warning'&&!!queueCounter(next,now);
+  const warning=view?.foe.warning;
+  const dodge=warning?.kind==='sweep'
+   ? sweepHasRoom(warning.from,warning.target)?'Sweep · back out':'Sweep · circle'
+   : 'Rush · sidestep';
   const label=this.pending?'Hit ready':!view?'Connecting':!view.health?'Rest at the practice post':
-   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?'Clear · wait':view.foe.warning?.kind==='sweep'?'Sweep · back out':'Rush · sidestep'):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':'Recovering'):
+   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?'Clear · wait':dodge):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':'Recovering'):
    phase==='returning'?'Heading home':phase==='chase'?(guarded?'Guard up':'In pursuit'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
   const swing=canAct&&ready&&(phase==='opening'?open:canQueue||(!guarded&&(phase==='chase'||phase==='warning')));

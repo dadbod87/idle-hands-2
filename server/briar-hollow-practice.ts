@@ -46,7 +46,9 @@ export class BriarHollowPractice {
   attempt.sentAt=at;
   attempt.sentPhase=phase;
   return {encounter:attempt.id,sequence:++this.sequence,serverAt:at,
-   field:{player,health,snack,foe:{position,health:foeHealth,phase,until,warning,...(variant?{variant}:{})},effectUntil,message}};
+   field:{player,health,snack,...(attempt.state.rematch?{rematch:true as const}:{}),
+    ...(attempt.state.attackAt>at?{readyAt:attempt.state.attackAt}:{}),
+    foe:{position,health:foeHealth,phase,until,warning,...(variant?{variant}:{})},effectUntil,message}};
  }
 
  snapshot(resident:string,feet:ConfirmedFeet,now:number){

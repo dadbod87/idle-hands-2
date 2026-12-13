@@ -725,7 +725,7 @@ const town=townMode?new TownClient({
   if(!view)lastBriarNotice='';
   if(session.room===BRIAR_HOLLOW){
    const foe=view?.field.foe;
-   const message=foe?.phase==='cleared'&&!foe.variant&&town&&ownsBriarPrint(town.snapshot?.quest.awarded)
+   const message=foe?.phase==='cleared'&&!foe.variant&&!view?.field.rematch&&town&&ownsBriarPrint(town.snapshot?.quest.awarded)
     ?'Officially Outdoors is saved in your Journal.':view?.field.message;
    const notice=view&&message?view.encounter+':'+message:'';
    if(!briarPrintBusy&&message&&notice!==lastBriarNotice){

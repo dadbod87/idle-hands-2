@@ -9,7 +9,8 @@ export {HOLLOW_WORLD,HOLLOW_START,HOLLOW_POSTS,HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} 
 const patrol:readonly Point[]=[{x:12.5,y:8.1},{x:14.2,y:8.5},{x:13.4,y:9.2},{x:11.4,y:8.8}];
 const notice=5.2,trigger=2.55,playerSpeed=4.25;
 export const RUSH_RADIUS=.72;
-const warningMs=1160,openingMs=1650;
+const warningMs=1160;
+export const briarOpeningMs=(wide:boolean)=>wide?1850:1650;
 const readyWeapon=FIELD_WEAPONS.rod;
 
 export type BriarVariant='mossward';
@@ -83,6 +84,7 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   if(at<foe.until)return {...view,message:!hit?'Clear of the attack. Stay outside the mark.':
    foe.warning?.kind==='sweep'?'Wide sweep. Back out or circle behind.':'Rush incoming. Step sideways.'};
   const sweep=foe.warning?.kind==='sweep';
+  const retry=sweep&&foe.variant==='mossward'?'Try again at the Mossward post. Back out of the sweep.':sweep?'Try again at the practice post. Circle behind the raised paw.':'Try again at the practice post. Step sideways when the shoulders drop.';
   const health=hit?Math.max(0,state.health-2):state.health;
   const locked=foe.warning?.target??foe.position;
   const position=sweep?foe.position:hit?rushLanding(foe.position,locked,player,point=>
@@ -90,12 +92,12 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   if(state.rematch){
    const rematch=sweep?'lunge':'sweep';
    if(hit)return {...view,rematch,health,foe:{...foe,position,phase:'chase',until:0,warning:null},
-    message:health?'Caught! Dodge the next attack to open the guard.':'Try again at the practice post.'};
-   return {...view,rematch,foe:{...foe,position,phase:'opening',until:at+(sweep?1850:openingMs),warning:null},
+    message:health?'Caught! Dodge the next attack to open the guard.':retry};
+   return {...view,rematch,foe:{...foe,position,phase:'opening',until:at+briarOpeningMs(sweep),warning:null},
     message:'Dodged! Land one counter before the Bailiff turns.'};
   }
-  return {...view,health,foe:{...foe,position,phase:'opening',until:at+(sweep?1850:openingMs),warning:null},
-   message:!health?'Try again at the practice post.':hit?(sweep?'Caught in the sweep. You can still counter.':'Caught in the rush. You can still counter.'):
+  return {...view,health,foe:{...foe,position,phase:'opening',until:at+briarOpeningMs(sweep),warning:null},
+   message:!health?retry:hit?(sweep?'Caught in the sweep. You can still counter.':'Caught in the rush. You can still counter.'):
     'Clear! Swing during the opening.'};
  }
  if(foe.phase==='opening'&&at<foe.until)return view;
@@ -108,7 +110,7 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
  }
  if(intent==='follow'){
   return {...view,foe:{...foe,phase:'chase',warning:null,position:moving(foe.position,player,elapsed*2.2)},
-   message:foe.phase==='patrol'?(mossward?'The Mossward spotted you.':'The Bailiff spotted you.'):view.message};
+   message:foe.phase==='opening'?'Opening closed. Watch for the next attack.':foe.phase==='patrol'?(mossward?'The Mossward spotted you.':'The Bailiff spotted you.'):view.message};
  }
  const target=patrol[foe.target]!;
  const position=moving(foe.position,target,elapsed*1.2);
@@ -135,8 +137,12 @@ export function strikeHollow(state:BriarState):BriarState{
  if(health&&state.rematch)return {...swing,foe:{...foe,health,phase:'chase',until:0,warning:null},
   message:state.rematch==='lunge'?'Counter landed. Watch for the rush.':'Counter landed. Watch for the paw sweep.'};
  if(health)return {...swing,foe:{...foe,health},message:opening?'Counter landed.':'Hit landed.'};
+ const untouched=state.health===HOLLOW_HEALTH&&state.snack;
+ const verdict=state.rematch
+  ? untouched?'Perfect dodge. Appeal denied. The Bailiff is taking this to a higher tree.':'Appeal denied. The Bailiff demands a jury of his bears.'
+  : untouched?'Bailiff bested without a scratch. Pull a print below the posts. He wants a recount.':'Bailiff bested. Pull a print below the posts. He insists you caught him on his lunch break.';
  return {...swing,foe:{...foe,health,phase:'cleared',warning:null},wins:state.wins+1,
-  message:foe.variant==='mossward'?'Mossward drill passed. Recorded in your Journal.':state.rematch?'Appeal denied. The Bailiff is taking this to a higher tree.':'Bailiff bested. Pull a print below the posts. He insists you caught him on his lunch break.'};
+  message:foe.variant==='mossward'?'Mossward drill passed. Recorded in your Journal.':verdict};
 }
 
 export function snackHollow(state:BriarState):BriarState{

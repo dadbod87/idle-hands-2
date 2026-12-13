@@ -37,7 +37,7 @@ import {BriarControls} from '../src/ui/briar-controls.ts';
 test('two taps during one leap send one counter, and interruption clears a pending tap',async()=>{
  const old=Object.getOwnPropertyDescriptor(globalThis,'document');
  class Control {
-  hidden=true;dataset={};style={setProperty(){}};
+  disabled=false;hidden=true;dataset={};style={setProperty(){}};
   append(){} setAttribute(){} toggleAttribute(){} addEventListener(){}
   onclick?:()=>void;
  }
@@ -61,6 +61,16 @@ test('two taps during one leap send one counter, and interruption clears a pendi
   current=open;controls.paint();controls.paint();
   await Promise.resolve();controls.paint();
   assert.equal(requests,1);
+  current={...warning,serverAt:500,field:{...warning.field,rematch:true}};
+  controls.paint();assert.equal(buttons[0].disabled,true);
+  current={...current,serverAt:900};
+  controls.paint();assert.equal(buttons[0].disabled,false);
+  current={...open,field:{...open.field,rematch:true,readyAt:1480}};
+  controls.paint();assert.equal(buttons[0].disabled,true);
+  current={...current,serverAt:1480};
+  controls.paint();assert.equal(buttons[0].disabled,false);
+  current={...current,serverAt:current.field.foe.until};
+  controls.paint();assert.equal(buttons[0].disabled,true);
  }finally{
   if(old)Object.defineProperty(globalThis,'document',old);else Reflect.deleteProperty(globalThis,'document');
  }

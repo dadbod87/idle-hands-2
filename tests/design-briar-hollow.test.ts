@@ -61,6 +61,7 @@ test('staying in the warning costs Health; only an available oatcake can restore
  assert.equal(snackHollow(startHollow()).snack,true);
  const defeated=advance(hit,9000);
  assert.equal(defeated.health,0);
+ assert.match(defeated.message,/Step sideways/);
  assert.equal(strikeHollow(defeated),defeated);
  assert.notEqual(startHollow(defeated.at).health,0);
 });
@@ -110,4 +111,8 @@ test('the earned rematch alternates a raised paw and rush and needs two delibera
  assert.equal(finish.health,6);
  assert.equal(finish.foe.phase,'cleared');
  assert.equal(finish.wins,1);
+ assert.match(finish.message,/Perfect dodge/);
+ const healed=strikeHollow({...advance(dodged,rush.foe.until-dodged.at),snack:false});
+ assert.doesNotMatch(healed.message,/Perfect dodge/);
+ assert.equal(healed.wins,1);
 });

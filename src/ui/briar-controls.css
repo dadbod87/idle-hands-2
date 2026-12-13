@@ -59,3 +59,19 @@
     overflow:auto;
   }
 }
+
+/* Keep the text and touch targets still as the opening runs down. */
+#briar-controls[data-phase="recover"] .briar-phase {
+  position:relative;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-reduce-motion]) #briar-controls[data-phase="recover"] .briar-phase::after {
+    content:"";
+    position:absolute;
+    inset:auto auto -2px 0;
+    height:2px;
+    width:var(--opening,0%);
+    background:currentColor;
+    pointer-events:none;
+  }
+}

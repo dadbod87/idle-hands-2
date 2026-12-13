@@ -63,6 +63,8 @@ test('invalid practice actions and a failed victory save keep the current attemp
  const hit=await submit('a',feet(at),end,strike);
  assert.equal(hit.ok,true);
  assert.equal(hit.view?.field.foe.health,3);
+ assert.ok((hit.view?.field.readyAt??0)>end);
+ assert.equal(hit.view?.field.rematch,undefined);
  assert.equal((await submit('a',feet(at),end,strike)).view?.field.foe.health,3);
  const finalStrike={...strike,id:randomUUID()};
  await assert.rejects(submit('a',feet(at),end+470,finalStrike),/Held victory save/);
@@ -86,6 +88,8 @@ test('invalid practice actions and a failed victory save keep the current attemp
  assert.equal(again.ok,true);
  assert.notEqual(again.view?.encounter,rush.encounter);
  assert.equal(again.view?.field.health,6);
+ assert.equal(again.view?.field.rematch,true);
+ assert.equal(again.view?.field.readyAt,undefined);
  assert.equal(again.view?.field.snack,true);
  assert.equal(again.view?.field.foe.health,7);
  assert.deepEqual(again.view?.field.player,post.position);

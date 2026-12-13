@@ -1,3 +1,9 @@
+## December 12 · The bear has filed an appeal
+
+Sidestep the first rush to get two swings. After the rematch, try Final Appeal. Two dodges buy one counter. When the paperwork flies, court is adjourned.
+
+Search all Bag pockets, inspect your equipped reach and recovery, and preview furniture on the room layout. The Journal tracks first-planter supplies, skill milestones and repeat crafting credit. Quick phrases in nearby chat stay in your draft until you send them.
+
 ## December 12 · Combat practice
 
 In Briar Hollow, watch the Bailiff lower its shoulders and step clear of the painted lane. In South Meadow, leave your last casting spot to dodge a counter. Use 1 for Spark, 2 for Shelter and 3 for Echo while moving. Dodge the Pumpworks hopper and strike during its recovery. The practice launcher opens all three fights with temporary characters. Win in Briar Hollow and ask for a rematch to see the Bailiff’s new sweep. He calls it an appeal.

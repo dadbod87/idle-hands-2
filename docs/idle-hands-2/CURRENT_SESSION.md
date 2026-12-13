@@ -1,4 +1,4 @@
-## December 12 · Moving combat
+## December 12 · Moving combat and overnight playtest
 
 Resume [IH2-248](handoffs/2026-12-12-footwork.md) on local feat/stormhart-footwork. This includes the later Riverbank wardrobe through 92660601. Check local status and the latest commits before continuing.
 

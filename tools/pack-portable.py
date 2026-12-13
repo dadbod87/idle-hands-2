@@ -1,9 +1,14 @@
 """Ship only public assets, notices, the playable page and its instructions."""
+from argparse import ArgumentParser
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from tempfile import TemporaryDirectory
 from hashlib import sha256
 
+cli = ArgumentParser(description=__doc__)
+cli.add_argument('--solo',action='store_true',
+                 help='Put Play.html and Readme.txt directly at the ZIP root for the solo handoff')
+solo = cli.parse_args().solo
 root = Path(__file__).resolve().parents[1]
 out = root / '.local'
 portable = out / 'Portable'
@@ -23,11 +28,17 @@ for folder in ('art','licenses'):
             assert path.read_bytes() == (portable/key).read_bytes()
             files[key] = path
 assert 'licenses/phaser-LICENSE.txt' in files and len(files)>400
-name = 'Idle-Hands-2-Offline'
+name = 'Idle-Hands-2-Solo' if solo else 'Idle-Hands-2-Offline'
+prefix = '' if solo else name+'/'
+if solo:
+    files = {('Readme.txt' if key=='START HERE.txt' else key): path for key,path in files.items()}
+    assert set(files)=={p.relative_to(portable).as_posix() for p in portable.rglob('*') if p.is_file()}
+    for key,path in files.items():
+        assert (portable/key).read_bytes()==path.read_bytes()
 archive = out / (name+'.zip')
 with ZipFile(archive,'w') as z:
     for key,path in files.items():
-        entry = ZipInfo(name+'/'+key,(2026,12,13,0,0,0))
+        entry = ZipInfo(prefix+key,(2026,12,13,0,0,0))
         entry.create_system = 3
         entry.external_attr = 0o100644 << 16
         z.writestr(entry,path.read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=9)
@@ -35,5 +46,5 @@ with TemporaryDirectory(dir=out) as test, ZipFile(archive) as z:
     assert z.testzip() is None and len(z.namelist())==len(files)
     z.extractall(test)
     for key,path in files.items():
-        assert (Path(test)/name/key).read_bytes()==path.read_bytes()
+        assert (Path(test)/prefix/key).read_bytes()==path.read_bytes()
 print(len(files),'files extracted and checked',sha256(archive.read_bytes()).hexdigest())

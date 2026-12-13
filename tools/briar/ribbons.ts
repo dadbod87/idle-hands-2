@@ -7,8 +7,9 @@ const ribbons=[
  ['Lunch break','Finish the One oatcake circuit.','Pip wants to know who catered.'],
  ['Leftovers','Finish One oatcake with the snack still in your bag.','The bear would like your address.'],
  ['Paw and order','Clear Bare paws.','The chalk has been returned. In poor condition.'],
+ ['Well dealt','Win Paw shuffle untouched.','The Bailiff is down to his last card. It is a library card.'],
 ] as const;
-type Finish={mode:Mode;roundHits:number;snack:boolean;circuit:'bare'|'oatcake'|null};
+type Finish={mode:Mode|'shuffle';roundHits:number;snack:boolean;circuit:'bare'|'oatcake'|null};
 
 // Records live only in this instance. No score or inventory writes.
 export class RibbonBook{
@@ -19,7 +20,7 @@ export class RibbonBook{
  win({mode,roundHits,snack,circuit}:Finish){
   const clean=roundHits===0;
   const flags=[mode==='bear',mode==='moss'&&clean,mode==='final'&&clean,
-   circuit==='oatcake',circuit==='oatcake'&&snack,circuit==='bare'];
+   circuit==='oatcake',circuit==='oatcake'&&snack,circuit==='bare',mode==='shuffle'&&clean];
   const fresh:string[]=[];
   for(const [i,won] of flags.entries())if(won&&!this.earned.has(i)){
    this.earned.add(i);

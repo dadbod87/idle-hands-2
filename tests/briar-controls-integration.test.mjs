@@ -175,8 +175,8 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.match(get('challenge').textContent,/Circuit won/);
   assert.match(get('postscript').textContent,/sense of rhythm/);
   assert.equal(get('hearing').hidden,true);
-  assert.match(get('ribbonCount').textContent,/4\/6/);
-  assert.equal(get('ribbonList').children.length,6);
+  assert.match(get('ribbonCount').textContent,/4\/7/);
+  assert.equal(get('ribbonList').children.length,7);
   assert.equal(get('continue').hidden,true);
   get('bare').click();
   await tick();
@@ -189,7 +189,7 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   get('next').click();
   assert.match(get('challenge').textContent,/Out on round 1/);
   assert.equal(get('earned').hidden,true);
-  assert.match(get('ribbonCount').textContent,/4\/6/);
+  assert.match(get('ribbonCount').textContent,/4\/7/);
   assert.equal(get('continue').hidden,true);
   assert.equal(document.activeElement,get('replay'));
   assert.equal(get('replay').textContent,'Retry · Bare paws');

@@ -133,6 +133,20 @@ try{
    assert.match(await page.locator('#instant').innerText(),/ms to impact/);
    await page.locator('#chart').scrollIntoViewIfNeeded();
    await snap('last-hit');
+   await click('#shuffle');
+   await page.locator('#pace').filter({hasText:'Paw shuffle'}).waitFor();
+   if(phone)await page.touchscreen.tap(...aim);else await page.mouse.click(...aim);
+   await page.locator('#next').waitFor({timeout:14000});
+   assert.match(await page.locator('#next').innerText(),/Paw shuffle · Defeat/);
+   await click('#next');
+   assert.match(await page.locator('#score').innerText(),/×/);
+   await snap('shuffle');
+   await click('#replay');
+   await page.locator('.briar-health').filter({hasText:'6 / 6'}).waitFor();
+   await click('#menu');
+   await click('#shuffle');
+   await page.locator('#pace').filter({hasText:'Paw shuffle'}).waitFor();
+   await click('#menu');
    await click('#bear');
    await page.locator('.briar-health').filter({hasText:'6 / 6'}).waitFor();
    if(phone){

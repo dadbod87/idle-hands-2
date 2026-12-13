@@ -1,3 +1,4 @@
+import {Shuffle} from './shuffle.ts';
 import {Footage} from './review.ts';
 import {onCamera} from './clearing-bounds.ts';
 import {Quickstep} from './quickstep.ts';
@@ -13,6 +14,20 @@ const opponents={bear:'Bailiff',moss:'Mossward',appeal:'Appeal',final:'Final app
 export class SoloBout{
  private readonly onScore?: (score:BoutScore)=>void;
  constructor(onScore?:(score:BoutScore)=>void){this.onScore=onScore;}
+ private deal?:Shuffle;
+ private lastDeal=-1;
+ private bestDeal=0;
+ private cleanDeals=0;
+ get shuffled(){return !!this.deal;}
+ startShuffle(index?:number){
+  this.start('final');
+  // A new deal differs from the last one. Retry intentionally keeps it.
+  const next=this.lastDeal<0?Math.floor(Math.random()*6):(this.lastDeal+1+Math.floor(Math.random()*5))%6;
+  this.lastDeal=index??next;
+  this.deal=new Shuffle(this.lastDeal);
+  this.deal.prepare(this.state);
+  this.state.message='Two dodges per counter. Read each move. The Bailiff shuffled his notes.';
+ }
  private book=new RibbonBook();
  get ribbons(){return this.book.list;}
  newRibbons:string[]=[];
@@ -57,11 +72,13 @@ export class SoloBout{
  private dodges=0;
  private counters=0;
  get replayName(){
+  if(this.deal)return 'Paw shuffle';
   return this.stage<0?opponents[this.mode]:this.barefoot?'Bare paws':'One oatcake';
  }
  replay(){
   if(!this.done||this.continuing)return false;
-  if(this.stage<0)this.start(this.mode);
+  if(this.deal)this.startShuffle(this.lastDeal);
+  else if(this.stage<0)this.start(this.mode);
   else this.startCircuit(this.barefoot);
   return true;
  }
@@ -113,9 +130,19 @@ export class SoloBout{
  private round=1;
  private route:Point[]=[];
  private scores=new BriarScorecard();
- get report(){return this.scores.report('solo');}
+ get report(){
+  if(!this.deal)return this.scores.report('solo');
+  if(!this.done)return;
+  return {
+   summary:'Paw shuffle · '+(!this.state.health?'Defeat':this.roundHits?'Won':'Untouched'),
+   detail:this.deal.recap,
+   streak:'Untouched deals in a row · '+this.cleanDeals+' · Best '+this.bestDeal,
+   goal:'Replay this deal or choose New deal to mix it up.',
+  };
+ }
  get done(){return briarBoutFinished(this.state);}
  start(mode:Mode){
+  this.deal=undefined;
   this.footage=new Footage();
   this.step=new Quickstep();
   this.newRibbons=[];
@@ -153,9 +180,10 @@ export class SoloBout{
    if(target&&Math.hypot(direction.x,direction.y)<.06){this.route.shift();continue;}
    const before=this.state;
    this.state=dashing?this.step.advance(before,dt):stepHollow(before,at+dt,direction,onCamera);
+   this.deal?.observe(before,this.state);
    this.footage.observe(before,this.state);
    if(before.foe.phase==='warning'&&before.foe.until<=this.state.at){
-    if(this.state.health<before.health){this.hitsTaken++;this.roundHits++;}
+    if(this.state.health<before.health){if(this.deal)this.cleanDeals=0;this.hitsTaken++;this.roundHits++;}
     else if(this.state.foe.phase==='opening'||this.state.foe.phase==='chase')this.dodges++;
    }
    if(!this.state.health){
@@ -171,7 +199,13 @@ export class SoloBout{
   if(this.done)return;
   const previous=this.state;
   this.state=action==='strike'?strikeHollow(previous):snackHollow(previous);
+  this.deal?.observe(previous,this.state);
   if(this.state.foe.health<previous.foe.health)this.counters++;
+  if(this.done&&this.deal){
+   if(!this.roundHits)this.bestDeal=Math.max(this.bestDeal,++this.cleanDeals);
+   this.newRibbons=this.book.win({mode:'shuffle',roundHits:this.roundHits,snack:this.state.snack,circuit:null});
+   return;
+  }
   if(this.done){
    this.newRibbons=this.book.win({mode:this.mode,roundHits:this.roundHits,snack:this.state.snack,
     circuit:this.stage===circuit.length-1?this.barefoot?'bare':'oatcake':null});
@@ -186,6 +220,7 @@ export class SoloBout{
   const view:BriarPracticeView={encounter:String(this.round),sequence:++this.sequence,serverAt:at,
    field:{player,health,snack,foe:{position,health:foe.health,phase,until,warning,variant},
     effectUntil,message,pairStep:this.state.pairStep,readyAt:attackAt,rematch:rematch?true:undefined}};
+  if(this.deal)return view;
   const score=this.scores.observe('solo',view,this.stage>=0?this.roundHits:undefined);
   if(score)this.onScore?.(score);
   return view;

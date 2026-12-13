@@ -64,6 +64,7 @@ export function footworkGuide(access:Access,go:(walk:Walk)=>void){
  }
  const help=document.createElement('p');
  help.textContent='Move with WASD, arrow keys or a drag. Use the on-screen actions as you move. Space swings and Shift braces in the Pumpworks.'+
+  (access.pumpworks&&!access.shared?' Press Q or tap Step to slip sideways, or steer to pick a direction. Keep running from a splash.':'')+
   (access.company?' In the meadow, use 1 for Spark, 2 for Shelter and 3 for Echo.':'');
  guide.append(help);
  return guide;

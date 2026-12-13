@@ -178,7 +178,7 @@ function pause(){
  get('replay').hidden=!bout.done||bout.continuing;
  get('replay').textContent=(bout.state.health?'Play again · ':'Retry · ')+bout.replayName;
  const report=bout.report;
- if(report&&get('incident').hidden){
+ if(report&&!bout.shuffled&&get('incident').hidden){
   get('incident').hidden=false;
   witnessSection(get('testimony'),'courier',book,'solo',letters);
  }
@@ -188,6 +188,8 @@ function pause(){
  get('continue').hidden=!bout.continuing;
  get('rounds').hidden=!bout.recap;
  get('recap').textContent=bout.recap;
+ get('shuffle').textContent=bout.shuffled?'New deal · Paw shuffle':'Paw shuffle · Mixed pairs';
+ if(bout.shuffled&&bout.done)get('replay').textContent='Replay this deal';
  get('bare').textContent=bout.suddenDeath?'Restart Bare paws':'Bare paws · One hit ends it';
  get('circuit').textContent=bout.challenge&&!bout.suddenDeath?'Restart circuit · Four bouts':'One oatcake · Four bouts';
  const ribbons=bout.ribbons;
@@ -220,12 +222,13 @@ panel.onclose=()=>{
   feedback.textContent=bout.state.message;
   paintStep();
  }
- get('pace').textContent=(bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
+ get('pace').textContent=(bout.shuffled?'Paw shuffle':bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
 get('slow').onclick=()=>{
  bout.setSlow(!bout.slow);
  get('slow').setAttribute('aria-pressed',String(bout.slow));
  get('slow').textContent=bout.slow?'Slow practice on · Return to full speed':'Slow practice · 70%';
 };
+get('shuffle').onclick=()=>{bout.startShuffle();view=bout.view();panel.close();hud.paint();};
 get('bare').onclick=()=>{bout.startCircuit(true);view=bout.view();panel.close();hud.paint();};
 get('circuit').onclick=()=>{bout.startCircuit();view=bout.view();panel.close();hud.paint();};
 get('replay').onclick=()=>{if(bout.replay()){view=bout.view();panel.close();hud.paint();}};

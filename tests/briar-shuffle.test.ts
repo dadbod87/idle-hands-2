@@ -1,0 +1,58 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {SoloBout} from '../tools/briar/session.ts';
+import {briarStrikeInReach,counterSteps} from '../src/game/briar-hollow.ts';
+
+const idle={x:0,y:0};
+function play(bout:SoloBout,ms:number,avoid=true){
+ bout.walk({x:12.5,y:10});
+ let answered=0,seen=0,order='';
+ for(let t=0;t<40000&&!bout.done;t+=ms){
+  bout.tick(ms,idle);
+  const {field,serverAt}=bout.view(),{foe}=field;
+  if(foe.warning&&foe.until!==answered){
+   if(!seen)seen=serverAt;
+   if(serverAt-seen>=400){
+    order+=foe.warning.kind==='sweep'?'S':'R';
+    if(avoid)bout.walk(counterSteps(foe.warning)[0]!);
+    answered=foe.until;seen=0;
+   }
+  }
+  if(foe.phase==='opening'&&serverAt>=field.readyAt!&&briarStrikeInReach(field.player,foe.position))bout.act('strike');
+ }
+ return order;
+}
+for(const [index,expected] of ['RRSS','RSRS','RSSR','SRRS','SRSR','SSRR'].entries()){
+ test('Paw shuffle · '+expected+' can be read, countered and replayed without advancing the appeal',()=>{
+  for(const ms of [16,33,50,80]){
+   const bout=new SoloBout(()=>assert.fail('practice leaked into court record'));
+   bout.startShuffle(index);
+   assert.equal(play(bout,ms),expected);
+   assert.equal(bout.state.foe.health,0);
+   assert.match(bout.report!.summary,/Untouched/);
+   assert.deepEqual(bout.newRibbons,['Well dealt']);
+   assert.equal(bout.replay(),true);
+   bout.setSlow(true);
+   assert.equal(play(bout,ms),expected);
+   assert.deepEqual(bout.newRibbons,[]);
+   assert.match(bout.report!.streak,/Best 2/);
+   bout.startShuffle();
+   assert.notEqual(play(bout,ms),expected);
+   bout.start('bear');
+   assert.equal(bout.shuffled,false);
+   assert.equal(bout.state.pairStep,undefined);
+  }
+ });
+}
+test('A missed pair repeats and a loss earns no ribbon',()=>{
+ const bout=new SoloBout();
+ bout.startShuffle(2);
+ assert.equal(play(bout,33,false),'RRR');
+ assert.equal(bout.state.health,0);
+ assert.equal(bout.lastHit?.warning.kind,'lunge');
+ assert.match(bout.report!.summary,/Defeat/);
+ assert.deepEqual(bout.newRibbons,[]);
+ assert.ok(bout.replay());
+ assert.equal(play(bout,33),'RSSR');
+ assert.match(bout.report!.streak,/Best 1/);
+});

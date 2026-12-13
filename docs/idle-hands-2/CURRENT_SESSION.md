@@ -1,3 +1,7 @@
+## December 13 · Footwork school and the fitting mirror
+
+Continue IH2-248 on local feat/stormhart-footwork. Playable checkpoint 9f426826 includes detached practice before the first hit, Acorn audit, delayed opening handling, outfit comparisons and workshop planning. See [checks and local downloads](../evidence/IH2-248/README.md#december-13--footwork-school-and-the-fitting-mirror). The newer sparring file offers eight ribbons. Test an uncoached first encounter on a physical phone before closing this task. Keep shared chat separate from the portable edition.
+
 ## December 13 · Combat sounds and field supplies
 
 Resume IH2-248 on local feat/stormhart-footwork. The playable checkpoint is e912cf98. [Checks and limits](../evidence/IH2-248/README.md#december-13--combat-sounds-and-field-supplies) cover the updated solo files, local multiplayer and practice drill. The workshop, bag and recipe routes are available offline. Nearby chat requires the shared practice town.

@@ -253,3 +253,49 @@ On 342c2ea8, node --experimental-strip-types tools/briar/mixed-input.mjs 100000 
 ### Craft, dress and furnish
 
 Inspect the [earned honor](field-honor.png), [favorites](favorites.png), [rematch stamps](socks-recap.png), [future nook](nook.png) and [room comparison](room-comparison.png). The screenshots use emulated browser dimensions. A favorite saves an item key for this resident. It grants no ownership. The project list estimates several new jobs, accounts for the first short planter once, and leaves starting and collecting each job to the player. It is a scratch list for the visit. Check whether a new player expects the list to shrink on collection. Bench filter changes and the pinned recipe route must never start a job.
+
+## December 13 · Footwork school and the fitting mirror
+
+The local playable source is 9f426826. See the [player guide](FIELD-GUIDE.md). **Footwork school** lets the player practice either move before getting hurt. It walks a disposable traveler into a real attack and copies the lock into the same rehearsal used by Last hit. Compare [the school](school.png), [four closing chevrons](rush-count.png) and [two paths at the same instant](retry-route.png). A school attempt cannot replace the actual incident. On a retry of that incident the gold ring is the rehearsal, the white dot is the original.
+
+See [six mixed input runs](rehearsal-stress.json) for the input and isolation checks. Across 600,000 synthetic bouts, 290,758 retries left the original state intact. The script aims at known exits. A trial that reaches its frame limit has no result and is excluded from the win and defeat counts.
+
+The [planner](bench-plan.png) and [fitting mirror](fitting.png) last for the visit. Changes to the equipped outfit leave the kept portrait alone. Check [errands](errands.png) after reloading with the same resident. In the [museum](museum.png), try an earned print [in the room](easel.png). The display decision is separate from the preview.
+
+### Download verification
+
+The single-file spar and the complete offline package were built from the same revision. Extract the package before opening Play.html. The offline files omit shared-town features such as nearby chat. Browser storage can depend on both the file path and the browser profile. This delivery is local and does not update any hosted world.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Briar-Hollow.html | 1,798,133 | c44a82939995342456f55b7869d25a2297a6202aba784ff21c615591007525f5 |
+| Idle-Hands-2-Solo.zip | 2,146,285 | 04c4f67b5c3c8f645af4cb969028e54df4502f5383e05ad776c826c7dd7040ca |
+
+The ZIP has 435 individual files at their extracted relative paths without an enclosing directory. Readme.txt contains the offline instructions. Compare all files to the portable build, verify CRCs and compare the enclosed spar with the standalone copy.
+
+Build the companion with python3 tools/field-book.py. Field-Book.html is 1,024,849 bytes, SHA-256 10d76bdf05f01b8c7e806ffd97c2867f5613a0c39a6735d27bd942009166a919. The offline Chrome check in tools/check-field-book.mjs expanded every hint, decoded all twelve images, followed all four chapters and marked all twelve actions at five sizes. No page overflow at 100%, 150% or 200% root text size. It does not know the player's save.
+
+### Timing a dodge
+
+The [lesson study](school-timing.json) tested 1,176,000 fresh starts, alternating available chalk marks with deterministic frame noise at 30, 60 and 120 Hz. Each cell shows the latest tested reaction delay with at least 950 clears in 1,000 trials at each frame rate. Inputs occur at the first simulation boundary after a delay, in 50 ms increments. These are timings for the specific opening lessons with a correct target, not advice to wait.
+
+| Lesson | Walk | Step | 70% walk | 70% Step |
+| --- | ---: | ---: | ---: | ---: |
+| Rush | 950 ms | 1,050 ms | 1,350 ms | 1,550 ms |
+| Sweep | 1,000 ms | 1,150 ms | 1,450 ms | 1,650 ms |
+
+### Counter delivery
+
+Compare the [fixed wait](queue-profile.json) with [continuous observation](continuous-profile.json). Each run used ten in-process clients for fifteen minutes per profile. The late profile assigns view delays from 150 to 285 ms. The ordinary range is 0 to 180 ms. Jitter adds up to 75 ms in either direction and discards out-of-order views. Actions are immediate. No HTTP, packet loss or physical touch delay was simulated. The reference revision identifies the logic under test. The baseline's last command ran after the candidate existed and explicitly used the unchanged default checkCounter path.
+
+| Snapshot delay | Baseline expired / queued | Revised expired / queued |
+| --- | ---: | ---: |
+| Ordinary with jitter | 75 / 2,433 | 0 / 2,433 |
+| Late | 1,043 / 2,354 | 0 / 2,354 |
+| Late with jitter | 1,085 / 2,355 | 0 / 2,355 |
+
+The client may wait up to 420 ms after contact only while it checks continuously with gaps of at most 100 ms, with server evidence dated no later than 260 ms after contact. The player must still press during the explicit input window, stay safe and remain within reach. An expired counter can still be followed by an ordinary attack in this script. Win totals alone would hide the lost input.
+
+### Candidate validation
+
+On 9f426826 all 1,091 server checks passed, including disposable PostgreSQL restarts. All 826 offline checks passed. The portable browser checked offline play, the chart, pocket, reload and garden at widths 1440 and 320. The standalone file passed five browser sizes from 320 × 640 to 1280 × 800, including two short landscape screens. These are emulated Chrome views. The additional real-device playtest is open.

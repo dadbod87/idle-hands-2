@@ -6,6 +6,10 @@ The Pumpworks will issue you a rod, a very official seal and, if you insist on s
 
 Open **Briar-Hollow.html** directly or use **Dodging and countering** in the town field guide. Pick **Practice** for a pause. If the first attack keeps catching you, switch on **Slow practice · 70%**. Your town save stays separate.
 
+For one move at a time, open **Footwork school** under Practice. Try the rush and the sweep. Each lesson starts with Step ready. Choose **Resume** to return to your fight. The school counts successful dodges for the visit. It cannot issue ribbons since the bursar ate the stationery.
+
+![A successful rush dodge in Footwork school.](school.png)
+
 ![The Bailiff lowers his shoulders over a marked rush lane. The two footprints sit outside it.](667-sidestep.png)
 
 | Watch or listen for | Try this |
@@ -63,3 +67,19 @@ After a Pumpworks rematch, check which stamp slipped away and why. Collect all f
 Pin a furniture recipe in the Journal and try an empty spot before crafting. The plan lasts for this visit. In the Bag, choose a spot and confirm when you are ready. Nothing moves during a preview.
 
 Star an item in **Find in all pockets** and switch to **Favorites** to find it again. For gear, inspect your portrait and explore the next ranks in Field skills. No promotion ceremony is required. The committee ran out of chairs.
+
+## Furnish a museum on a planter budget
+
+Open the bench plan and add a few jobs. Check the combined ingredients and space before you start one. Planning costs nothing. Remove a finished job from your list yourself, especially if the bench is about to produce your seventh identical planter.
+
+![A bench plan before placing an order.](bench-plan.png)
+
+Keep up to three errands in **Journal**. Once you earn your first print, look for **Workshop prints** there. Explore the three collections for clues. Try a print against the room to see if it suits the rug before you hang it.
+
+![Previewing an exhibit in a furnished room.](easel.png)
+
+## Dress for court
+
+Star your regular gear in **Bag**. Open the enlarged character portrait and choose **Keep outfit to compare**. Try different gear, return to the portrait and check the changes. The mirror remembers what you wore this visit. You still have to put it back on yourself.
+
+![Comparing the kept outfit with the one currently equipped.](fitting.png)

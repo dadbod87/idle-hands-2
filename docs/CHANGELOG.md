@@ -1,3 +1,11 @@
+## December 13 · School of hard paws
+
+The Bailiff now ducks his shoulders for a rush, raises a paw for a sweep and signs his own defeat. In Briar Hollow, open Practice and try either move in Footwork school. After a hit you can replay the exact dodge and compare your route before resuming. Try Acorn audit to earn Nut accountant. The squirrels insist this counts as a trade.
+
+Step can remember one tap just before recovery ends. In the shared sparring ring a counter can wait a little longer for a delayed opening. Taking damage, losing reach or leaving the encounter still cancels it.
+
+In town, open the bench plan to total supplies for several jobs. Try furniture in an empty nook, star favorite gear and keep an outfit in the fitting mirror to compare stats. Look in Journal for three errand shortcuts and a museum of prints. Four clean Pumpworks stamps earn Royal laundry. In shared chat, search recent messages by speaker.
+
 ## December 13 · An ear for trouble
 
 Open Sound settings and choose Learn combat sounds. Practice six cues, then try a round by ear. The captions work with sound off. The Bailiff insists his approach is silent. His knees disagree.

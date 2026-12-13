@@ -286,3 +286,25 @@ test('Stormhart locks a private counter at the last cast and rewards a real dodg
  assert.equal(fightStorm(next,id,{...aside,position:{...aside.position,x:105}},BEAT*2,{hunt:1,beat:2,move:'spark'},()=>1),null);
  assert.equal(play(next,id,BEAT*2,'shelter').fight!.party[id].health,100);
 });
+
+test('older hunts set the first private mark without retroactive dodge credit and never take idle damage',()=>{
+ const id=names[0],first=play(emptyStorm(),id,0);
+ delete first.fight!.party[id].mark;
+ delete first.fight!.party[id].evaded;
+ const old=JSON.parse(JSON.stringify(first)) as Storm;
+ const aside={room:'square',position:{x:place.position.x-1.3,y:place.position.y}};
+ const view=stormView(old,id,BEAT,String);
+ assert.equal(stormPreview(view,BEAT,'spark',aside.position).response.change,-12);
+ const step=fightStorm(old,id,aside,BEAT,{hunt:1,beat:1,move:'spark'},()=>1)!;
+ const me=step.fight!.party[id];
+ assert.equal(me.evaded,false);
+ assert.equal(me.health,76);
+ assert.deepEqual(me.mark,aside.position);
+ aside.position.x+=1.3;
+ assert.notDeepEqual(me.mark,aside.position);
+ assert.equal(fightStorm(step,id,aside,2*BEAT,{hunt:1,beat:1,move:'spark'},()=>1),null);
+ assert.equal(stormView(step,id,BEAT+ABANDON-1,String).fight!.you.health,76);
+ const fresh=stormPreview(stormView(step,id,BEAT+ABANDON,String),BEAT+ABANDON,'spark',aside.position);
+ assert.equal(fresh.evaded,false);
+ assert.equal(fresh.response.health,88);
+});

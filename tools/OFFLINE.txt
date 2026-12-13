@@ -1,4 +1,4 @@
-IDLE HANDS 2    /    December 12 neighborhood playtest
+IDLE HANDS 2    /    December 13 neighborhood playtest
 
 Extract this whole folder to a permanent location. Open Play.html in a
 regular Chrome window. No install or connection is needed. Leave the art
@@ -13,23 +13,31 @@ automatically follow you between editions. This edition is solo only.
 Try these in any order from the square.
 
 * Open the field guide, then Dodging and countering. Spar in Briar Hollow
-  opens a separate practice tab. Try a sidestep, a sweep and the final
-  appeal. Practice offers 70% speed and One oatcake, a four-bout run
-  with one health bar and a single snack. Use Next bout and Continue
-  circuit between rounds. Sound starts muted. In Practice, turn music
-  off to keep combat cues by themselves. Choosing a single bout ends that run.
-  After the first bout, open Pip’s incident report. Close that
-  tab to return to your solo traveler. Sparring does not spend inventory,
-  write a town save or grant rewards. Open Briar-Hollow.html directly if
-  the browser blocks a second tab.
+  opens a separate tab. You can also open Briar-Hollow.html directly.
+  Move with WASD or arrows, tap or click to walk, or drag to steer.
+  Cross the fence. Step sideways out of the lane, wait for the rush
+  to pass, then press Space or tap Hit twice. R eats your oatcake.
+
+  Choose Practice to pause. Start with the Bailiff at 70% speed.
+  Under Volume & attack sounds, turn on Sound to hear both tells.
+  It starts muted. Next bout opens the results and Pip’s incident report.
+
+  One oatcake carries your health and snack through four rounds.
+  Choose Next bout and Continue circuit between rounds. Bare paws
+  takes away the chalk and snack. One hit ends it. Starting a single
+  bout ends the current circuit. The six ribbons and Pip’s case last
+  until you close or reload this tab. Practice leaves town saves alone.
+
 * For a fight in the town itself, follow the same guide to the Pumpworks
   survey locker. Fit your gear and test it at the bell on the safe bank.
   Cross the bridge to meet the Silt Hopper. Aim for the chalk footprints
   when it lunges. Step out of the circle when it splashes.
 
-* In Bag, choose Find in all pockets. Enter a name like planter and
-  choose a result to inspect it. Empty stacks show zero. In Journal,
-  check what you need for your first planter and track skill progress.
+* In Bag, choose Find in all pockets. Search for planter, worn or
+  packed. Picking a result inspects it. Empty stacks show zero.
+  In Gear, enlarge the portrait to inspect worn items. Character stats
+  shows field skills as you train. In Journal, check what you need for
+  your first planter and track your Gathering and Making levels.
 * Open Bag, then Gear. Fit a seed pocket. Open Journal and follow the
   pocket to your beds. Preview a planting, then confirm it. Your first
   radish takes five real minutes. It waits safely until harvested.

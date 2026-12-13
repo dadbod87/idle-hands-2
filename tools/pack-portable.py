@@ -7,7 +7,13 @@ from hashlib import sha256
 root = Path(__file__).resolve().parents[1]
 out = root / '.local'
 portable = out / 'Portable'
-files = {'Play.html': portable/'Play.html', 'START HERE.txt': root/'tools/OFFLINE.txt',
+practice = portable/'Briar-Hollow.html'
+assert not practice.is_symlink() and practice.read_bytes() == (out/practice.name).read_bytes()
+assert practice.name in (portable/'Play.html').read_text(encoding='utf8')
+assert (portable/'Readme.txt').read_bytes() == (root/'tools/OFFLINE.txt').read_bytes()
+for lib in ('phaser','eventemitter3','zod'):
+    assert (root/'public/licenses'/(lib+'-LICENSE.txt')).read_bytes() in practice.read_bytes()
+files = {practice.name: practice, 'Play.html': portable/'Play.html', 'START HERE.txt': root/'tools/OFFLINE.txt',
          'low-water.svg': root/'studies/bellwether/low-water.svg'}
 for folder in ('art','licenses'):
     for path in sorted((root/'public'/folder).rglob('*')):
@@ -21,7 +27,7 @@ name = 'Idle-Hands-2-Offline'
 archive = out / (name+'.zip')
 with ZipFile(archive,'w') as z:
     for key,path in files.items():
-        entry = ZipInfo(name+'/'+key,(2026,12,12,0,0,0))
+        entry = ZipInfo(name+'/'+key,(2026,12,13,0,0,0))
         entry.create_system = 3
         entry.external_attr = 0o100644 << 16
         z.writestr(entry,path.read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=9)

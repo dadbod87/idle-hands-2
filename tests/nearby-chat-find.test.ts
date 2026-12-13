@@ -23,3 +23,12 @@ test('Nearby speaker scope uses identity even for identical names and observes e
   assert.equal(match('mine',mine,'tea',CHAT_HISTORY_MS),false);
  }
 });
+
+test('Named speaker search separates matching display names and never keeps expired messages',()=>{
+ const match=(id:string,mine=false,age=1)=>matchesChat('',['Nell','Town square','Tea?'],0,age,'speaker:a',mine,id);
+ assert.equal(match('a'),true);
+ assert.equal(match('b'),false);
+ assert.equal(match('a',true),false);
+ assert.equal(match('a',false,CHAT_HISTORY_MS),false);
+ assert.equal(matchesChat('tea',['Nell','Tea?'],0,1,'speaker:a',false,'b'),false);
+});

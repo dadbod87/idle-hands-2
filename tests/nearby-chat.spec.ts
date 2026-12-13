@@ -89,6 +89,8 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await expect(box.locator('.chat-find span')).toHaveText('No matches in recent chat.');
   await scope.selectOption('others');
   await expect(journal(box).locator('[data-found]')).toContainText(reply);
+  await scope.selectOption({label:'Nell'});
+  await expect(journal(box).locator('[data-found]')).toContainText(reply);
   await find.fill('NELL');
   await find.press('Enter');
   await expect(journal(box).locator('[data-found]')).toContainText(reply);
@@ -102,6 +104,8 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await expect(mute).toBeInViewport({ratio:1});
   await mute.tap();
   await expect(box.locator('.chat-find span')).toHaveText('No matches in recent chat.');
+  await expect(scope.locator('optgroup option')).toHaveCount(0);
+  await expect(scope).toHaveValue('all');
   await expect(journal(box)).toContainText('Messages from muted speakers are hidden.');
   await expect(journal(box)).not.toContainText(reply);
   await box.screenshot({path:info.outputPath('phone-muted-speaker.png')});

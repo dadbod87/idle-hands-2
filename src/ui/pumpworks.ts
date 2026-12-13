@@ -26,7 +26,7 @@ import {
  armorContactOutcome,armorProtection,fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
  type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
 import {
- braceForHopper,freshHopper,hopperLeash,hopperNotices,hopperOpen,inPracticeReach,practiceReachHint,pushHopper,
+ braceForHopper,freshHopper,hopperLeash,hopperNotices,retreatHopper,hopperOpen,inPracticeReach,practiceReachHint,pushHopper,
  HOPPER_MOVEMENT,stepHopper,swingFieldWeapon,patrolHopper,FIELD_IMPACT_MS,type FieldImpact,type HopperMotion,
 } from '../game/pumpworks-chase.ts';
 import {PRACTICE_BELL} from '../game/pumpworks-room.ts';
@@ -481,9 +481,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   else if(running&&!busy){
    if(!state.fight){
     hopper=patrolHopper(hopper,dt);
-    if(hopperNotices(context.position,hopper.feet)&&now>=retryAt)void combatAction('begin');
+    if(!hopper.returning&&hopperNotices(context.position,hopper.feet)&&now>=retryAt)void combatAction('begin');
    }else if(!hopperLeash(context.position)){
-    hopper=freshHopper();
+    hopper=retreatHopper(hopper);
     if(now>=retryAt)void combatAction('retreat');
    }else{
     const previous=hopper;
@@ -513,7 +513,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const strikeDisabled=unavailable||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
   const braceDisabled=disabled||hopper.braceCooldown>0;
   const eatDisabled=disabled||state?.oatcake!=='packed'||state?.satchel!=='carried'||state.health===trainingHealth(state.training);
-  const text=state?.cleared?'Cleared':hopper.phase==='windup'?(hopper.pattern==='splash'?'Splash coming':'Lunge coming'):
+  const text=state?.cleared?'Cleared':hopper.returning?'Heading home':hopper.phase==='windup'?(hopper.pattern==='splash'?'Splash coming':'Lunge coming'):
    hopper.phase==='charge'?(hopper.pattern==='splash'?'Splashing':'Lunging'):
    hopper.phase==='recover'?(hopperOpen(hopper)?'Open to strike':'Recovering'):hopper.phase==='chase'?'Chasing':'Cross the bridge';
   const bellReach=weapon&&state&&!state.fight&&!state.recovering?practiceReachHint(position,weapon):null;

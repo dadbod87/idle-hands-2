@@ -1,4 +1,5 @@
-import {canStand,clearSegment,type Point} from './world.ts';
+import {advanceTowards,pursuitIntent} from './pursuit.ts';
+import {canStand,clearSegment,routeTo,type Point} from './world.ts';
 import {distance,warningHits,type LowerWarning} from './lower-pumpworks.ts';
 import {FIELD_WEAPONS,fieldReach} from './field-weapons.ts';
 
@@ -11,7 +12,7 @@ const warningMs=1160,openingMs=1650;
 const readyWeapon=FIELD_WEAPONS.rod;
 
 export type BriarVariant='mossward';
-type Phase='patrol'|'chase'|'warning'|'opening'|'cleared';
+type Phase='returning'|'patrol'|'chase'|'warning'|'opening'|'cleared';
 type HollowFoe={position:Point;health:number;phase:Phase;until:number;target:number;
  variant?:BriarVariant;
  warning:Extract<LowerWarning,{kind:'lunge'|'sweep'}>|null};
@@ -37,10 +38,7 @@ export function briarBoutFinished(field:{health:number;foe:{phase:Phase}}){
 }
 
 function moving(from:Point,to:Point,max:number):Point{
- const gap=distance(from,to);
- if(!gap)return from;
- const progress=Math.min(1,max/gap);
- const next={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress};
+ const next=advanceTowards(from,to,max);
  return canStand('trail',next,HOLLOW_WORLD)?next:from;
 }
 
@@ -61,8 +59,16 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
  const view={...state,at,facing,player};
  const foe=state.foe;
  if(foe.phase==='cleared'||!state.health)return view;
- if(!inHollow(player)&&foe.phase!=='patrol'){
-  return {...view,foe:readyFoe(foe.variant),message:'Back on the safe path.'};
+ const clear=clearSegment('trail',foe.position,player,HOLLOW_WORLD);
+ // Finish an already committed swing even when the player dodges behind cover.
+ const intent=pursuitIntent(foe.position,player,notice,inHollow(player),foe.phase!=='patrol',
+  clear||foe.phase==='warning'||foe.phase==='opening'&&at<foe.until);
+ if(foe.phase==='returning'||intent==='return'){
+  const home=patrol[0]!;
+  const next=routeTo('trail',foe.position,home,HOLLOW_WORLD)[0]??foe.position;
+  const position=advanceTowards(foe.position,next,elapsed*4.5);
+  if(distance(position,home)<.001)return {...view,foe:readyFoe(foe.variant),message:'The clearing is quiet again.'};
+  return {...view,foe:{...foe,phase:'returning',position,until:0,warning:null},message:'Lost pursuit. The creature is heading home.'};
  }
  if(foe.phase==='warning'){
   if(at<foe.until)return view;
@@ -76,14 +82,14 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
     'Clear! Swing during the opening.'};
  }
  if(foe.phase==='opening'&&at<foe.until)return view;
- const gap=distance(foe.position,player),clear=clearSegment('trail',foe.position,player,HOLLOW_WORLD);
+ const gap=distance(foe.position,player);
  const mossward=foe.variant==='mossward';
  if(inHollow(player)&&clear&&gap<=(mossward?2.9:trigger)){
   return {...view,foe:{...foe,phase:'warning',until:at+(mossward?1620:warningMs),
    warning:{kind:mossward?'sweep':'lunge',from:foe.position,target:player}},
    message:mossward?'Wide sweep. Back out or circle behind.':'Rush incoming. Step sideways.'};
  }
- if(inHollow(player)&&clear&&(foe.phase!=='patrol'||gap<notice)){
+ if(intent==='follow'){
   return {...view,foe:{...foe,phase:'chase',warning:null,position:moving(foe.position,player,elapsed*2.2)},
    message:foe.phase==='patrol'?(mossward?'The Mossward spotted you.':'The Bailiff spotted you.'):view.message};
  }
@@ -100,7 +106,7 @@ export function briarStrikeInReach(player:Point,foe:Point){
 
 export function strikeHollow(state:BriarState):BriarState{
  const {foe,player,at,attackAt}=state;
- if(!state.health||foe.phase==='cleared'||at<attackAt)return state;
+ if(!state.health||foe.phase==='cleared'||foe.phase==='returning'||at<attackAt)return state;
  if(!inHollow(player)||foe.phase==='patrol')return {...state,message:'Walk into the clearing to spar.'};
  const contact=briarStrikeInReach(player,foe.position);
  const swing={...state,attackAt:at+readyWeapon.cooldown*1000,effectUntil:at+270};

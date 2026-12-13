@@ -193,6 +193,12 @@ export class BriarHollowArt {
    return;
   }
   const warning=foe.phase==='warning',open=foe.phase==='opening';
+  if(foe.phase==='chase'){
+   ink.lineStyle(6,0x3a2518).lineBetween(0,-65,0,-56).fillStyle(0x3a2518).fillCircle(0,-51,3);
+   ink.lineStyle(3,0xffc960).lineBetween(0,-65,0,-56).fillStyle(0xffc960).fillCircle(0,-51,1.6);
+  }else if(foe.phase==='returning'){
+   ink.lineStyle(3,0xb6e3dc).lineBetween(-7,-56,7,-56).lineBetween(-7,-56,-2,-61).lineBetween(-7,-56,-2,-51);
+  }
   const coat=warning?0xba7a4b:0x815f42;
   ink.fillStyle(0x4d6048,.32).fillEllipse(0,8,53,18);
   if(foe.variant==='mossward'){

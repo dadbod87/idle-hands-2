@@ -1,3 +1,4 @@
+import {advanceTowards,pursuitIntent} from './pursuit.ts';
 import {weaponRecovery,type TrainingAllocation} from './adventurer-attributes.ts';
 import {fieldReach,FIELD_WEAPONS,STAFF_PUSH,type FieldWeapon} from './field-weapons.ts';
 import {HOPPER_FEET,PRACTICE_BELL} from './pumpworks-room.ts';
@@ -13,7 +14,7 @@ export type FieldImpactKind='strike'|'counter'|'damage'|'blocked'|'bell'|'shell'
 export type FieldImpact={kind:FieldImpactKind;point:Point;until:number};
 export const FIELD_IMPACT_MS=450;
 export type HopperMotion={
- feet:Point;phase:Phase;pattern:'lunge'|'splash';elapsed:number;aim:Point|null;origin:Point|null;
+ returning?:boolean;feet:Point;phase:Phase;pattern:'lunge'|'splash';elapsed:number;aim:Point|null;origin:Point|null;
  contact:boolean;counterUsed:boolean;guard:number;braceCooldown:number;strikeCooldown:number;
 };
 export type HopperStep={motion:HopperMotion;impact:'braced'|'hit'|'splash'|null};
@@ -37,9 +38,18 @@ export function practiceReachHint(player:Point,weapon:FieldWeapon){
  return gap<FIELD_WEAPONS[weapon].reach+.9?fieldReach(weapon,gap):null;
 }
 export const hopperNotices=(player:Point,hopperFeet:Point=HOPPER_FEET)=>
- inside(player)&&distance(player,hopperFeet)<=HOPPER_MOVEMENT.awareness;
+ pursuitIntent(hopperFeet,player,HOPPER_MOVEMENT.awareness,inside(player),false)==='follow';
+
+export function retreatHopper(state:HopperMotion):HopperMotion{
+ return {...freshHopper(),feet:state.feet,returning:true};
+}
 
 export function patrolHopper(state:HopperMotion,seconds:number):HopperMotion{
+ if(state.returning){
+  const dt=clamp(seconds,0,.15);
+  const feet=advanceTowards(state.feet,HOPPER_FEET,dt*3.6);
+  return distance(feet,HOPPER_FEET)<.001?freshHopper():{...state,feet,elapsed:state.elapsed+dt};
+ }
  const idle=state.phase==='idle'?state:freshHopper();
  const elapsed=(idle.elapsed+clamp(seconds,0,.15))%HOPPER_MOVEMENT.patrolSeconds;
  const angle=elapsed/HOPPER_MOVEMENT.patrolSeconds*Math.PI*2;
@@ -65,7 +75,8 @@ export function stepHopper(state:HopperMotion,player:Point,seconds:number,enemyH
   braceCooldown:Math.max(0,state.braceCooldown-dt),strikeCooldown:Math.max(0,state.strikeCooldown-dt),
  };
  const result=(motion:HopperMotion,impact:HopperStep['impact']=null)=>({motion,impact});
- if(!inside(player))return result(freshHopper());
+ if(!inside(player))return result(retreatHopper(state));
+ if(state.returning)return result(patrolHopper(state,dt));
  switch(active.phase){
   case 'idle':return result(setPhase(active,'chase'));
   case 'chase':{
@@ -75,7 +86,7 @@ export function stepHopper(state:HopperMotion,player:Point,seconds:number,enemyH
     const aim=pattern==='splash'?active.feet:bounded(player);
     return result(setPhase(active,'windup',{pattern,aim,origin:active.feet,contact:false}));
    }
-   return result({...active,feet:mix(active.feet,player,Math.min(1,dt*rules.chaseSpeed/remaining))});
+   return result({...active,feet:advanceTowards(active.feet,player,dt*rules.chaseSpeed)});
   }
   case 'windup':
    return result(active.elapsed>=timing.windupSeconds?setPhase(active,'charge'):active);

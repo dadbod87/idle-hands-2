@@ -12,7 +12,7 @@ import {type PumpworksAction,type PumpworksPlace} from '../src/game/pumpworks.ts
 import {FORGE_STOP,PRACTICE_BELL,PUMPWORKS_ROOM,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
 import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,equippedFieldWeapon,FIELD_WEAPONS,ROD_SWEEP_MS,STAFF_PULSE_MS,
  type BowDraw,type FieldWeapon} from '../src/game/field-weapons.ts';
-import {braceForHopper,FIELD_IMPACT_MS,freshHopper,hopperLeash,hopperNotices,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingFieldWeapon} from '../src/game/pumpworks-chase.ts';
+import {braceForHopper,FIELD_IMPACT_MS,freshHopper,hopperLeash,hopperNotices,retreatHopper,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingFieldWeapon} from '../src/game/pumpworks-chase.ts';
 import {learnedReach} from '../src/game/weapon-practice.ts';
 import {clearSegment,worlds,type Point} from '../src/game/world.ts';
 
@@ -154,12 +154,14 @@ export class SharedField {
   const point=position.position;
   const dt=Math.min(.13,Math.max(0,(now-run.at)/1000));run.at=Math.max(run.at,now);
   if(run.record.state.fight&&!hopperLeash(point)){
+   const retreat=retreatHopper(run.hopper);
    await this.leave(id,now,true);
+   if(!run.record.state.fight)run.hopper=retreat;
    return run;
   }
   if(!run.record.state.fight){
    run.hopper=patrolHopper(run.hopper,dt);
-   if(hopperNotices(point,run.hopper.feet))await this.commit(id,run,'begin','arena',now);
+   if(!run.hopper.returning&&hopperNotices(point,run.hopper.feet))await this.commit(id,run,'begin','arena',now);
   }
   if(run.record.state.fight&&dt>0){
    // Bound catch-up so a stalled service never skips an entire telegraph.

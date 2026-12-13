@@ -118,3 +118,63 @@ test('every reachable chamber state has a recoverable route and the optional hin
  assert(orders.has('0-1')&&orders.has('0-2')&&orders.has('0-4'));
  console.log('Checked',states.size,'distinct position and bell combinations');
 });
+
+test('repeat dives consume one bloom, preserve progress and unlock glass in order',()=>{
+ const pond={room:'square',position:{x:69,y:68}};
+ let g:WickGarden={...emptyWickGarden(),lantern:true,tideSeed:true,memories:3,flowers:2};
+ assert.equal(tendWick(g,0,pond,'glass2',0),null);
+ assert.equal(tendWick({...g,flowers:0},0,pond,'dive',0),null);
+ assert.equal(tendWick(g,0,{...pond,room:'workshop'},'dive',0),null);
+ for(const chart of [1,2,3,1]){
+  const cost=g.flowers,revision=g.revision;
+  g=tendWick(g,0,pond,'dive',revision)!;
+  assert.equal(g.flowers,cost-1);
+  assert.equal(g.crossing?.chart,chart);
+  assert.equal(tendWick(g,0,pond,'dive',revision),null);
+  assert.equal(tendWick(g,0,pond,'dive',g.revision),null);
+  const oldest=g.best?.[chart]??Infinity;
+  for(let i=0;g.diving&&i<100;i++){
+   const step=crossingHint(g.crossing!);
+   assert(step,'chart '+chart);
+   const moved=tendWick(g,0,pond,step,g.revision);
+   assert(moved);g=JSON.parse(JSON.stringify(moved));
+  }
+  assert.equal(g.diving,false);
+  assert.equal(g.best?.[chart],Math.min(oldest,g.crossing!.steps!));
+  assert.equal(g.glass,chart);
+  assert(g.tideSeed);
+  if(g.flowers===0)g={...g,flowers:2};
+ }
+ assert.equal(g.dives,4);
+ for(const kind of ['glass0','glass2','glass3','glass1'] as const){
+  g=tendWick(g,0,pond,kind,g.revision)!;
+  assert.equal(g.glass,Number(kind.at(-1)));
+ }
+});
+
+test('all reachable replay states can reach the vault without a reset',()=>{
+ const pond={room:'square',position:{x:69,y:68}};
+ for(const chart of [1,2,3]){
+  const pending:WickGarden[]=[{...emptyWickGarden(),lantern:true,memories:3,tideSeed:true,diving:true,crossing:{...initialCrossing(),chart}}];
+  const visited=new Set<string>();
+  for(const g of pending){
+   const c=g.crossing!;
+   const id=c.at+'-'+c.bells;
+   if(visited.has(id))continue;
+   visited.add(id);
+   if(!g.diving){assert.equal(c.bells,7);continue;}
+   let next=g;
+   for(let i=0;i<100&&next.diving;i++){
+    const hint=crossingHint(next.crossing!);
+    assert(hint,'chart '+chart+' state '+id);
+    next=tendWick(next,0,pond,hint,next.revision)!;
+   }
+   assert(!next.diving);
+   for(const dir of Object.keys(DIRECTIONS) as Direction[]){
+    const move=tendWick(g,0,pond,dir,g.revision);
+    if(move)pending.push(move);
+   }
+  }
+  console.log('Chart',chart,'checked',visited.size,'states');
+ }
+});

@@ -122,7 +122,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
    if(gardenFocus)requestAnimationFrame(()=>gardenHeading.scrollIntoView({block:'start'}));
    note(g.lantern?'Lantern bound · '+g.flowers+(g.flowers===1?' bloom · ':' blooms · ')+g.memories+' crossings lit':'Mara left a packet of seeds beside a weathered grave in Willow meadow. Grow a bloom, then bind its light at the work bench.');
    if(g.memories>0)note(WICK_ROUTES[(g.memories-1)%WICK_ROUTES.length].memory).dataset.spoken='echo'+((g.memories-1)%WICK_ROUTES.length);
-   if(g.memories>=3)drownedPath(page,g,location,()=>go('square','commons-pond'),send,lesson?.cue);
+   if(g.memories>=3)drownedPath(page,g,location,()=>go('square','commons-pond'),send,()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);},lesson?.cue);
    if(target.action==='kindle')note(target.text+' · Follow your lantern to '+target.name+'.');
    if(target.action==='wait'){
     note((g.tideGrowing?'Tide lily · ':'')+'Ready in '+Math.ceil((g.readyAt!-now)/60000)+' min. It keeps growing while you are away and never wilts.');

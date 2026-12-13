@@ -30,7 +30,7 @@ test('pond controls survive reopening, ring once per bell and retire after the v
   drownedPath(view,structuredClone(garden),pond,()=>assert.fail('already at the pond'),async d=>{
    const next=tendWick(garden,Date.now(),pond,d,garden.revision);
    assert(next);garden=structuredClone(next);return next;
-  },cue=>tones.push(cue));
+  },show,cue=>tones.push(cue));
  }
  show();
  const get=fn=>[...view.all()].find(fn);

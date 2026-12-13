@@ -1,3 +1,4 @@
+import {TIDES} from '../game/drowned-path.ts';
 import type Phaser from 'phaser';
 import type {WickGarden} from '../game/wick-garden.ts';
 import {TILE} from '../game/world.ts';
@@ -46,7 +47,7 @@ export class WickLight{
   }
   this.lamp.setVisible(g.lantern);
   if(!g.lantern)return;
-  const tint=g.tideSeed?0x9ecaff:[0x88ffdd,0xffcf73,0xafaaff,0xff91ae][Math.min(3,g.memories)];
+  const tint=g.tideSeed?TIDES[g.glass??0].tint:[0x88ffdd,0xffcf73,0xafaaff,0xff91ae][Math.min(3,g.memories)];
   const f=this.lamp.clear().setPosition(x+20,y-31+(reduced?0:Math.sin(time/450)*3)).setDepth(y+1);
   f.fillStyle(tint,.16).fillCircle(0,0,16).fillStyle(tint,.24).fillCircle(0,0,10);
   f.lineStyle(2,0x413d32).strokeCircle(0,-8,3);

@@ -1,3 +1,4 @@
+import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
 import {Outfit} from './Outfit.ts';
 import type {Dress} from '../game/traveler-style.ts';
@@ -55,7 +56,7 @@ import {KERCHIEF_RIG_WIDTH,KERCHIEF_INK,KERCHIEF_OUTLINES,KERCHIEF_TRIM,KERCHIEF
 import {armorArtName,validWornArmor,type FieldArmor,type VestFinish,type WornArmor} from '../game/field-appearance.ts';
 import {BOW_DRAW_SECONDS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,FIELD_WEAPONS,equippedFieldWeapon,type FieldWeapon,type BowDraw,type BowTrace,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import type {MossbankSurvey} from '../game/mossbank.ts';
-import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperOpen,practiceReachHint,type FieldImpact,type HopperMotion} from '../game/pumpworks-chase.ts';
+import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperSteps,hopperOpen,practiceReachHint,type FieldImpact,type HopperMotion} from '../game/pumpworks-chase.ts';
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD,MOSSBANK_STOPS,MOSSBANK_TREES} from '../game/mossbank-room.ts';
 import {FORGE_STOP,HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR} from '../game/pumpworks-room.ts';
 import {HOPPER_HEALTH,type PumpworksState} from '../game/pumpworks.ts';
@@ -1508,6 +1509,8 @@ export class WorldScene extends Phaser.Scene {
         warning.lineStyle(2,0xffedbd,1).strokeCircle(ax,ay,radius-4);
       }else{
         chargeLane(warning,ox,oy,ax,ay,radius);
+        const kit=state?.fight&&equippedFieldWeapon(state);
+        if(kit)chalkSteps(warning,hopperSteps(motion,kit));
         warning.lineStyle(2,0x392e2a,1).lineBetween(ox,oy,ax,ay);
         warning.fillStyle(0xf1a54f,.64).fillCircle(ax,ay,radius);
         warning.lineStyle(3,0x502f28,1).strokeCircle(ax,ay,radius);

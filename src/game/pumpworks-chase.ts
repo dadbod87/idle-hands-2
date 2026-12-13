@@ -167,3 +167,28 @@ export function hopperWindow(m:HopperMotion,connected:boolean,feet?:Point){
  if(hopperOpen(m))return {kind:'counter',text:'Counter',fraction:left(timing.restSeconds)};
  return null;
 }
+
+// A lunge ends at the locked aim after a clean dodge. Use the full original
+// lane here so the two suggested steps stay fixed even after the leap starts.
+// The chamber inside the leash has no solid tiles. Test that property against
+// the room data. Splash attacks require backing out instead of a sidestep.
+export function hopperSteps(m:HopperMotion,weapon:FieldWeapon):Point[]{
+ const {aim,origin}=m;
+ if(!aim||!origin||m.pattern!=='lunge'||m.contact||m.returning||
+    (m.phase!=='windup'&&m.phase!=='charge'))return [];
+ const angle=Math.atan2(aim.y-origin.y,aim.x-origin.x);
+ const radius=weapon==='pike'?1.75:weapon==='blade'?1.14:1.32;
+ const steps:Point[]=[];
+ for(const side of [-1,1]){
+  for(const turn of [90,75,105,60,120,45,135,30,15,0]){
+   const a=angle+side*turn*Math.PI/180;
+   const point={x:aim.x+radius*Math.cos(a),y:aim.y+radius*Math.sin(a)};
+   if(steps.some(p=>distance(p,point)<1))continue;
+   if(![point,{...point,x:point.x-.18},{...point,x:point.x+.18},
+    {...point,y:point.y-.18},{...point,y:point.y+.18}].every(p=>inside(p)&&
+     segmentDistance(p,origin,aim)>HOPPER_MOVEMENT.impactRadius&&fieldReach(weapon,distance(p,aim))==='ready'))continue;
+   steps.push(point);break;
+  }
+ }
+ return steps;
+}

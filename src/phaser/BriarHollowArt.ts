@@ -1,3 +1,4 @@
+import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
 import {paintMossward} from './Mossward.ts';
 import {paintBailiff} from './Bailiff.ts';
@@ -296,16 +297,7 @@ export class BriarHollowArt {
         source.x+(target.x-source.x)*(d+.07),source.y+(target.y-source.y)*(d+.07));
       }
      }
-     // A pair of chalk soles marks a safe return, distinct from the amber attack.
-     for(const step of counterSteps(foe.warning)){
-      const {x,y}=pixel(step);
-      this.lane.fillStyle(0x143c38,.9).fillCircle(x,y,11);
-      this.lane.lineStyle(1.5,0xafffe3,1).strokeCircle(x,y,11);
-      for(const d of [-1,1]){
-       this.lane.fillStyle(0xddffe9,1).fillEllipse(x+d*3,y+d*1.5-2,4,6)
-        .fillCircle(x+d*3,y+d*1.5+3,1.7);
-      }
-     }
+     chalkSteps(this.lane,counterSteps(foe.warning));
     }
    }
    if(this.lastSwing!==value.field.effectUntil){

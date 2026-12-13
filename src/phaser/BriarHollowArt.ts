@@ -24,6 +24,8 @@ const fireflyAnchors=[
 export class BriarHollowArt {
  private readonly enemy:Phaser.GameObjects.Graphics;
  private readonly lane:Phaser.GameObjects.Graphics;
+ private readonly dust:Phaser.GameObjects.Graphics;
+ private dodgedAt=-Infinity;
  private readonly swing:Phaser.GameObjects.Graphics;
  private readonly pressMark:Phaser.GameObjects.Graphics;
  private readonly fireflies:Phaser.GameObjects.Graphics;
@@ -63,6 +65,11 @@ export class BriarHollowArt {
   this.pressMark.lineStyle(2,0x705435,1).strokeTriangle(-7,-7,7,-7,0,0);
   this.lane=scene.add.graphics().setDepth(0);
   this.enemy=scene.add.graphics().setVisible(false);
+  this.dust=scene.add.graphics().setVisible(false);
+  for(const side of [-1,1]){
+   this.dust.lineStyle(2,0xccffe1,.95).lineBetween(side*9,3,side*16,1).lineBetween(side*16,1,side*20,-3);
+   this.dust.fillStyle(0xffdfa4,.8).fillEllipse(side*12,-5,4,2).fillEllipse(side*22,3,3,2);
+  }
   this.swing=scene.add.graphics().setVisible(false);
  }
  paintFireflies(visible:boolean,motion:boolean,delta:number){
@@ -227,7 +234,7 @@ export class BriarHollowArt {
  paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean){
   if(this.pressMark.visible!==printReady)this.pressMark.setVisible(printReady);
   if(!value){
-   if(this.view){this.previous=undefined;this.enemyHit.clear();this.residentHit.clear();this.enemy.setVisible(false);this.swing.setVisible(false);this.lane.clear();this.view=null;this.sequence=0;this.warningKey='';}
+   if(this.view){this.previous=undefined;this.enemyHit.clear();this.residentHit.clear();this.enemy.setVisible(false);this.dust.setVisible(false);this.swing.setVisible(false);this.lane.clear();this.view=null;this.sequence=0;this.warningKey='';}
    return;
   }
   const foe=value.field.foe;
@@ -236,9 +243,10 @@ export class BriarHollowArt {
    value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
   if(!same||value.sequence>this.sequence){
    const first=!same||!this.view||this.view.variant!==foe.variant;
-   if(first){this.residentHit.clear();this.enemyHit.clear();}
+   if(first){this.dodgedAt=-Infinity;this.residentHit.clear();this.enemyHit.clear();}
    const snapshot={encounter:value.encounter,sequence:value.sequence,hp:value.field.health,
-    enemy:foe.health,warning:foe.phase==='warning',opening:foe.phase==='opening'};
+    enemy:foe.health,warning:foe.phase==='warning',opening:foe.phase==='opening',
+    pairStep:value.field.pairStep,chasing:foe.phase==='chase'};
    const result=combatReadout(this.previous,snapshot);
    const freshSwing=value.field.effectUntil!==this.lastSwing&&value.field.effectUntil>now;
    const contact=freshSwing?confirmedSwing(this.previous,snapshot,briarStrikeInReach(value.field.player,foe.position),
@@ -250,6 +258,11 @@ export class BriarHollowArt {
    this.previous=snapshot;
    if(result.player||result.enemy||contact){
     const labels=contactLabels(pixel(value.field.player),pixel(foe.position));
+    if(result.player?.startsWith('Dodge')&&!reduced){
+     const point=pixel(value.field.player);
+     this.dodgedAt=now;
+     this.dust.setPosition(point.x,point.y).setDepth(point.y-.1);
+    }
     if(result.player)this.residentHit.show(now,labels.player,result.player,result.hurt?'#ff9580':'#96ffcf');
     if(result.enemy)this.enemyHit.show(now,labels.enemy,result.enemy,'#ffdf84');
     else if(contact==='miss'||contact==='guard')
@@ -324,6 +337,10 @@ export class BriarHollowArt {
    this.counter=counter;
    this.paintEnemy(foe,counter);
   }
+  const dustAge=(now-this.dodgedAt)/260;
+  if(!reduced&&dustAge>=0&&dustAge<1){
+   this.dust.setVisible(true).setScale(.58+.78*dustAge).setAlpha(1-dustAge*dustAge);
+  }else if(this.dust.visible)this.dust.setVisible(false);
   this.residentHit.paint(now,reduced);this.enemyHit.paint(now,reduced);
   if(!reduced&&foe.warning?.kind==='lunge'&&foe.until-now<=210){
    const from=pixel(foe.warning.from),to=pixel(foe.warning.target);

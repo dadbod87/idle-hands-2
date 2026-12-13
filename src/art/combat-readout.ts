@@ -1,10 +1,12 @@
 // Compare consecutive confirmed views, never speculative button presses.
-type Readout={encounter:string;sequence:number;hp:number;enemy:number;warning:boolean;opening:boolean};
+type Readout={encounter:string;sequence:number;hp:number;enemy:number;warning:boolean;opening:boolean;pairStep?:1|2;chasing?:boolean};
 export function combatReadout(previous:Readout|undefined,now:Readout){
  if(!previous||previous.encounter!==now.encounter||now.sequence<=previous.sequence)return {};
  const health=now.hp-previous.hp,damage=previous.enemy-now.enemy;
- const dodge=previous.warning&&now.opening&&health===0&&now.hp>0;
- const player=health>0?'+'+health+' HP':health<0?'−'+Math.abs(health)+' HP':dodge?'Dodge':undefined;
+ const first=previous.pairStep===1&&now.pairStep===2&&now.chasing;
+ const dodge=previous.warning&&(now.opening||first)&&health===0&&now.hp>0;
+ const verdict=first?'Dodge 1/2':previous.pairStep===2?'Dodge 2/2':'Dodge';
+ const player=health>0?'+'+health+' HP':health<0?'−'+Math.abs(health)+' HP':dodge?verdict:undefined;
  const enemy=damage>0?(previous.opening?'Counter −':'−')+damage:undefined;
  return {player,enemy,hurt:health<0};
 }

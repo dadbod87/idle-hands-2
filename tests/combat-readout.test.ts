@@ -73,3 +73,13 @@ test('the strike follows a bounded arc and reduced motion gets one still',()=>{
   assert.deepEqual(swingPose(remaining,true),{turn:0,scale:1,alpha:1});
  }
 });
+
+test('paired attacks acknowledge each dodge without treating a reset or a hit as a dodge',()=>{
+ const first={...warning,pairStep:1 as const};
+ const middle={...open,pairStep:2 as const,opening:false,chasing:true};
+ assert.equal(combatReadout(first,middle).player,'Dodge 1/2');
+ assert.equal(combatReadout(first,{...middle,chasing:false}).player,undefined);
+ assert.equal(combatReadout(first,{...middle,pairStep:1}).player,undefined);
+ assert.equal(combatReadout(first,{...middle,hp:4}).player,'−2 HP');
+ assert.equal(combatReadout({...warning,pairStep:2},{...open,pairStep:1}).player,'Dodge 2/2');
+});

@@ -3,6 +3,11 @@ import {hollowMix,hollowScore,type MixState} from '../../src/audio/hollow-score.
 export class HollowMusic{
  private buses:GainNode[]=[];
  private state:MixState='silent';
+ private level=1;
+ setVolume(volume:number){
+  this.level=volume;
+  this.apply();
+ }
  start(context:AudioContext){
   if(this.buses.length)return;
   const {tune,beat}=hollowScore(22050);
@@ -24,11 +29,15 @@ export class HollowMusic{
  mix(next:MixState){
   if(next===this.state||!this.buses.length)return;
   this.state=next;
+  this.apply();
+ }
+ private apply(){
+  const next=this.state;
   const levels=hollowMix(next);
   for(const [index,bus] of this.buses.entries()){
    const time=bus.context.currentTime;
    bus.gain.cancelScheduledValues(time);
-   bus.gain.setTargetAtTime(levels[index]!,time,next==='silent' ? .008:next==='warning' ? .04:.22);
+   bus.gain.setTargetAtTime(levels[index]!*this.level,time,next==='silent' ? .008:next==='warning' ? .04:.22);
   }
  }
 }

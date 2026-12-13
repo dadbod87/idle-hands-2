@@ -53,9 +53,32 @@ get('music').onclick=()=>{
  if(musicEnabled&&sound&&audible)scoreMusic.start(sound);
  mix();
 };
+let effects:GainNode|undefined;
+let effectsVolume=1;
+for(const id of ['fx','song']){
+ const slider=get(id+'Volume') as HTMLInputElement;
+ slider.oninput=()=>{
+  const value=slider.valueAsNumber;
+  get(id+'Level').textContent=value+'%';
+  slider.setAttribute('aria-valuetext',value+'%');
+  const gain=(value/100)**2;
+  if(id==='song')scoreMusic.setVolume(gain);
+  else{
+   effectsVolume=gain;
+   if(effects)effects.gain.setTargetAtTime(audible?gain:0,effects.context.currentTime,.01);
+  }
+  get('sampleStatus').textContent='';
+ };
+}
+for(const [button,id,tip] of [['rushSample','briar-rustle','Rush · Step sideways.'],['sweepSample','sweep','Sweep · Circle out.']] as const){
+ get(button).onclick=()=>{
+  get('sampleStatus').textContent=!audible?'Turn Sound on above to listen.':!effectsVolume?'Raise Effects to hear the cue.':tip;
+  if(audible&&effectsVolume)cue(id);
+ };
+}
 const clips=new Map<FieldCue,AudioBuffer>();
 function cue(id:FieldCue){
- if(!audible||!sound)return;
+ if(!audible||!sound||!effects||!effectsVolume)return;
  let buffer=clips.get(id);
  if(!buffer){
   const samples=renderFieldCue(id,sound.sampleRate);
@@ -64,15 +87,32 @@ function cue(id:FieldCue){
   clips.set(id,buffer);
  }
  const source=sound.createBufferSource();
- source.buffer=buffer;source.connect(sound.destination);source.start();
+ source.buffer=buffer;source.connect(effects);source.start();
 }
-get('sound').onclick=async()=>{
+let changingSound=false;
+get('master').onclick=get('sound').onclick=async()=>{
+ if(changingSound)return;
+ changingSound=true;
  get('sound').blur();
  try{
   sound??=new AudioContext();await sound.resume();
+  if(!effects){
+   effects=sound.createGain();
+   effects.gain.value=0;
+   effects.connect(sound.destination);
+  }
+  effects.gain.setTargetAtTime(audible?0:effectsVolume,sound.currentTime,.008);
+  get('sampleStatus').textContent='';
   if(!audible&&musicEnabled)scoreMusic.start(sound);
-  audible=!audible;mix();get('sound').setAttribute('aria-pressed',String(audible));cue('bell');
- }catch{get('sound').textContent='Muted';}
+  audible=!audible;mix();
+  for(const id of ['sound','master'])get(id).setAttribute('aria-pressed',String(audible));
+  get('master').textContent=audible?'Sound on':'Sound off';
+  get('sound').textContent='Sound';
+  cue('bell');
+ }catch{
+  get('sound').textContent='Muted';
+  get('sampleStatus').textContent='Audio unavailable. Follow the footprints and warning bar.';
+ }finally{changingSound=false;}
 };
 const hud=new BriarControls(get('briar-controls'),{
  printed:()=>false,walk:()=>{},view:()=>view,active:()=>!bout.done,now:()=>bout.state.at,canAct,cue,
@@ -106,7 +146,7 @@ function pause(){
 }
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();
-panel.onclose=()=>{field.querySelector('canvas')?.focus({preventScroll:true});};
+panel.onclose=()=>{mix();field.querySelector('canvas')?.focus({preventScroll:true});};
 get('slow').onclick=()=>{
  bout.setSlow(!bout.slow);
  get('slow').setAttribute('aria-pressed',String(bout.slow));

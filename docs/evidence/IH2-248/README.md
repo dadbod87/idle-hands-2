@@ -147,3 +147,15 @@ The regular packing script verifies extraction and all 427 file contents. The de
 | --- | ---: | --- |
 | Briar-Hollow.html | 1,784,695 | be60c6ae6ffe954e3f1c2b989364203d8dee21496cbcd4abb30d4f95caee105e |
 | Idle-Hands-2-Solo.zip | 2,104,980 | 6b23e12b38fc23335fb587409e860d8376787ae178472b7dbeb14ca489e6fa24 |
+
+### Final browser coverage
+
+[Checked build IDs and results](morning-browser.json) separate the original full run at 604553fb, all 119 cases in the second group at 06928a40, and the final targeted runs at 60820718. Compare the spec ID and title in each Playwright JSON report. All six original failures passed among the 42 focused cases on the final gameplay build. The 42 comprise 18 bag, 11 workshop, 5 crafting clarity, 3 personal tools, 2 nearby chat and one each for Briar Hollow, Pumpworks and Lower Pumpworks. No focused case was skipped or marked flaky. The 119-case repeat was also clean. Counts overlap. The three complete groups still need a common candidate for the merge gate.
+
+The [planter shopping list](phone-pinned-planter.png) shows the next available ingredient after scrap, at 320 px and 200% text. Keyboard traversal includes the optional recipe pin. The full heading clears the fixed header and there is an 8 px gap between navigation and unpin. Test with a new player to see if they can follow the route after leaving the bench.
+
+### Running the local checks again
+
+From the game root on Node 24, `node tools/briar/check-windows.mjs 7200 900` starts two hours of focused tests and ten-client simulation in 15-minute windows. It creates a fresh local evidence directory, records the checked revision and saves each attempt separately. A failed subprocess can retry once within the remaining window. A second error stays visible and the overall command fails after the remaining windows. This foreground process cannot resume a closed app or a sleeping machine. It starts no recurring service.
+
+A two-window smoke test with 42 and 21 seconds as arguments completed twice with 21 wins and 21 receipts each. Three standalone tests verify bounded windows, retry behavior and rejection of mismatched receipts even when aggregate totals coincide. These checks are additional to the 1,043 at the gameplay checkpoint.

@@ -52,3 +52,11 @@ These measure a scripted route. The results motivated an optional learning speed
 [Ten simulated residents](bailiff-hour.json) completed 71,181 server ticks in 3,600 seconds at 1b9fe183. Each client had a fixed simulated delay of 0 to 180 ms on view updates. Action submission was immediate and repeated with the same ID to check receipt handling. Every ninth round paused on a warning. The largest measured gap was 97 ms. The run registered 11,369 wins, 11,369 receipts, 1,417 intentional pauses and zero expired pending counters. Two fired counters had not resulted in wins at shutdown and one more was queued. This tests the earlier initial bout and local event loop. It supplies no database, browser or external network evidence. On newer revisions pass --bear-only to isolate that mode.
 
 [Hopper landing](hopper-fall.png) shows local shapes at 0, 290, 575 and 960 ms. Diagnostic renderer at 3× with opaque fills. The live version uses a translucent shadow, fades after settling, and skips straight to the resting pose in reduced motion. Contact numbers and the landing both use confirmed feet from the final impact.
+
+### December 13 · Gameplay 11144320
+
+The full local Node run passed 800 cases with 85 database-dependent skips and no failures. Production compilation, offline checks, the 13-file café study, the 40 pinned game development files, ten planning checks and the whitespace check passed. Vite still warns about large bundles. The deterministic export extracted and compared all 427 files, including practice and the notices.
+
+The solo control test replaces the DOM, audio device and Phaser camera. It drives a click, drag, pause, warning samples, 70% practice, a complete One oatcake run, a Bare paws loss and replay, and Pip's testimony. Separately, the Bare paws tests move perpendicular to the visible attack direction after 350 ms without consulting the chalk position function for their input. Both entry offsets passed all four bouts at 16, 33, 50 and 80 ms per frame. The simulation reads coordinates directly. This does not measure human reaction, drawing, physical touch or audio quality.
+
+The browser captures above and earlier disposable PostgreSQL checks predate this gameplay revision. Current browser, server, real-device and uncoached acceptance remain open.

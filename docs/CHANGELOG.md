@@ -1,3 +1,9 @@
+## December 13 · The bear ate the chalk
+
+Try Bare paws in Solo practice. Four bouts, no footprints, no snack. One hit and you’re out. Check the six ribbons under Practice and listen to the rush and sweep before going back in. Click to walk, drag to steer and release to stop.
+
+Character stats now remembers practiced field skills even with the gear packed. In a shared home, open Room layout to choose which copy to move. Nearby chat can add a recent speaker’s name to a draft. Everyone within earshot still hears it when you send.
+
 ## December 13 · The People v. Your Shoes
 
 Ask Pip about the incident after a Briar bout. Jun and Marlow have agreed to testify. Neither has agreed to be helpful.

@@ -1,6 +1,8 @@
-## December 12 · Moving combat and overnight playtest
+## December 13 · Moving combat and overnight playtest
 
-Resume [IH2-248](handoffs/2026-12-12-footwork.md) on local feat/stormhart-footwork. This includes the later Riverbank wardrobe through 92660601. Check local status and the latest commits before continuing.
+Resume [IH2-248](handoffs/2026-12-12-footwork.md) on local feat/stormhart-footwork. This includes the later Riverbank wardrobe through 92660601. Gameplay checkpoint 11144320 includes Solo practice, Bare paws, the private incident quest, chat drafts, trade titles, gear history and a furniture source picker. Check local status and the latest commits before continuing.
+
+The next review is a fresh browser pass on this checkout and an uncoached player session. Keep the earlier traveler review open. See [local evidence](../evidence/IH2-248/README.md) for separate server, browser, simulated and diagnostic checks.
 
 ## December 12 · Riverbank
 

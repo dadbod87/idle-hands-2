@@ -1,3 +1,4 @@
+import {roomPreview} from './workshop-plan.ts';
 import {workshopRugs,type RugControls} from './workshop-rugs.ts';
 import {RecipePin,nextIngredient} from './recipe-pin.ts';
 import {workshopSources} from './workshop-placement.ts';
@@ -652,6 +653,11 @@ export class WorkshopUI {
   const occupied=this.preview!==null&&!!this.state.placements[this.preview];
   const label=area.querySelector<HTMLElement>('.placement-origin');
   const stale=!!this.preview&&!occupied&&area.getAttribute('data-sources')!==JSON.stringify(this.placementSources());
+  const plan=area.querySelector<HTMLDetailsElement>('.workshop-plan');
+  if(plan){
+   const hide=stale||!inside||plan.dataset.layout!==JSON.stringify(this.state.placements);
+   if(plan.hidden!==hide)plan.hidden=hide;
+  }
   if(label){
    const hidden=occupied||stale;
    if(label.hidden!==hidden)label.hidden=hidden;
@@ -727,6 +733,12 @@ export class WorkshopUI {
    origin.onchange=markSource;
    area.append(label);
    markSource();
+  }
+  if(this.preview&&this.host.inside()){
+   const plan=roomPreview(this.state,this.preview,this.selected as PropId,this.host.rugs?.read()??'hearth',()=>origin.value);
+   plan.root.dataset.layout=JSON.stringify(this.state.placements);
+   origin.addEventListener('change',plan.refresh);
+   area.append(plan.root);
   }
   const apply=this.button('Place here',()=>{
    if(!this.preview||!this.host.inside()||this.state.placements[this.preview])return;

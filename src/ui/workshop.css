@@ -592,3 +592,13 @@
  .workshop-rugs .rug-options { grid-template-columns:minmax(0,1fr); }
  .workshop-rugs button { width:100%;margin:2px 0; }
 }
+
+.workshop-plan {max-width:380px;margin:6px auto;background:#f7edcf;border:1px solid #927853;border-radius:6px;padding:0 8px;overflow-wrap:anywhere;}
+.workshop-plan summary {min-height:44px;display:list-item;cursor:pointer;font-weight:bold;padding-block:10px;box-sizing:border-box;}
+.workshop-plan p {margin-block:6px;font-size:.9rem;}
+#panel-body .workshop-plan button {width:100%;min-height:44px;white-space:normal;margin:4px 0 8px;}
+.workshop-plan [hidden],.workshop-plan[hidden]{display:none}
+.room-plan-art {aspect-ratio:358/302;position:relative;overflow:hidden;isolation:isolate;background:#cfa679;border-radius:4px;}
+#panel-body .room-plan-art img {position:absolute;display:block;max-width:none;max-height:none;margin:0;object-fit:fill;pointer-events:none;}
+.room-plan-art [data-focus] {position:absolute;width:22%;height:12%;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #215249;box-shadow:0 0 0 2px #fff1ac;z-index:2;background:#e9ffe24d;}
+.room-plan-art [data-focus=origin] {border-style:dashed;border-color:#7a3621;}

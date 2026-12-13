@@ -63,3 +63,53 @@ for(const [width,height] of [[320,640],[390,844],[667,375],[1280,800]]){
   }finally{await page.close();}
  });
 }
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Compare workshop layouts before moving a second copy · '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000});
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const save=createWorkshop(Date.now());
+  save.owned.stool=2;
+  save.placements['north-east']='stool';
+  save.placements['north-west']='lamp';
+  save.owned.lamp=1;
+  try{
+   await page.addInitScript(save=>{
+    if(localStorage.getItem('ih2:workshop:v2'))return;
+    localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:9,y:10}}));
+   },save);
+   await page.goto('/');
+   await expect(page.locator('#location')).toHaveAttribute('data-room','workshop');
+   await page.locator('#bag').click();
+   const press=async(name:string)=>{
+    const control=page.getByRole('button',{name,exact:true});
+    if(width<1000)await control.tap();else await control.click();
+   };
+   await press('Arrange furniture');
+   await page.getByLabel('Furniture to place').selectOption('stool');
+   await page.locator('[data-slot=south-west]').click();
+   const plan=page.locator('.workshop-plan');
+   await plan.locator('summary').click();
+   const shown=plan.locator('[data-plan-slot]');
+   await expect(shown).toHaveCount(3);
+   await page.locator('.placement-origin select').selectOption('north-east');
+   await expect(shown).toHaveCount(2);
+   await expect(plan.locator('[data-plan-slot=south-west]')).toBeVisible();
+   await press('Show current room');
+   await expect(plan.locator('[data-plan-slot=north-east]')).toBeVisible();
+   await expect(plan.locator('[data-plan-slot=south-west]')).toHaveCount(0);
+   await press('Show proposed room');
+   await plan.locator('img').evaluateAll(items=>Promise.all(items.map(item=>(item as HTMLImageElement).decode())));
+   await plan.locator('.room-plan-art').scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('compare-'+width+'.png')});
+   const placed=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ih2:workshop:v2')!).placements);
+   expect(await placed()).toEqual(save.placements);
+   expect(await plan.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   await press('Place here');
+   await expect.poll(placed).toEqual({...save.placements,'north-east':null,'south-west':'stool'});
+   expect(errors).toEqual([]);
+  }finally{await page.close();}
+ });
+}

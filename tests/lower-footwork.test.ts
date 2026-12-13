@@ -1,3 +1,4 @@
+import {lowerWarningSound} from '../src/audio/lower-warning.ts';
 import {holdBrace,braceIntent} from '../src/game/lower-brace.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,6 +25,13 @@ for(const [id,kind] of [['mite','lunge'],['crawler','sweep'],['collector','press
   state.enemy={id,position:from,health,maxHealth:health,phase:'windup',until:1600,warning};
   assert.ok(canStand(room,aside,LOWER_WORLDS[room]));
   const view=(position:typeof target,at:number)=>lowerViewSchema.parse(service.view('fern',state,position,at));
+  const sound=lowerWarningSound();
+  assert.equal(sound(view(target,100),100),kind);
+  assert.equal(sound(view(target,200),200),undefined);
+  assert.equal(sound(view(aside,500),500),undefined);
+  const late=lowerWarningSound();
+  assert.equal(late(view(target,1500),1500),undefined);
+  assert.equal(late(view(target,1500),1200),undefined,'Clock corrections cannot replay a stale cue');
   assert.equal(view(target,100).clearOfWarning,undefined);
   if(kind==='pressure'){
    assert.equal(view(target,500).braceCue,'pressure');

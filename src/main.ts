@@ -1,3 +1,4 @@
+import {lowerWarningSound} from './audio/lower-warning.ts';
 import {wardrobe} from './ui/traveler-style.ts';
 import {outfitName,dressSet} from './game/traveler-style.ts';
 import {surveyCompass,surveyBearing,withinSurvey} from './game/ledgerwick-survey.ts';
@@ -725,6 +726,7 @@ const depths=setupDepths({
  },
  message:message=>feedback.textContent=message,
 });
+const lowerWarning=lowerWarningSound();
 let briarPrintBusy=false,briarRestartBusy=false,lastBriarNotice='';
 const town=townMode?new TownClient({
  onGuestbookScope:()=>{townUI?.revokeGuestbook();scene.setPaperDuck();},
@@ -777,6 +779,8 @@ const town=townMode?new TownClient({
   openRecovery=true;
  },
  onDepths:view=>{
+  const warning=lowerWarning(view,town?.serverNow()??view.serverAt);
+  if(warning&&view.room===session.room&&depthsAtControl()&&!needResync)music.cue(warning);
   workshop?.refreshPaperDoll();
   refreshTraining?.();
   if(!isLowerRoom(session.room))return;

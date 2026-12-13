@@ -11,7 +11,7 @@ export function effectChannel(cue:WorldCue):EffectChannel{
   return cue!=='equip'&&FIELD_CUES.some(c=>c===cue)?'combat':'activity';
 }
 export function cueLane(cue:WorldCue){
-  if(cue==='lunge'||cue==='splash'||cue==='briar-rustle')return 'warning';
+  if(cue==='lunge'||cue==='splash'||cue==='briar-rustle'||cue==='sweep'||cue==='pressure')return 'warning';
   if(cue==='contact'||cue==='block'||cue==='thud'||cue==='counter')return 'impact';
   return effectChannel(cue);
 }

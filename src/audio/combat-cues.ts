@@ -1,10 +1,12 @@
-export const FIELD_CUES=['lunge','splash','briar-rustle','swing','thud','block','bell','heal','bow','staff','equip','contact','counter'] as const;
+export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
  lunge:{body:145,tail:225,seconds:.17,noise:.24,gain:.09},
  splash:{body:199,tail:285,seconds:.17,noise:.68,gain:.11},
  'briar-rustle':{body:155,tail:313,seconds:.18,noise:.53,gain:.115},
+ sweep:{body:510,tail:190,seconds:.179,noise:.32,gain:.128},
+ pressure:{body:258,tail:98,seconds:.176,noise:.06,gain:.14},
  contact:{body:185,tail:83,seconds:.095,noise:.35,gain:.14},
  counter:{body:315,tail:64,seconds:.17,noise:.22,gain:.17},
  swing:{body:238,tail:104,seconds:.12,noise:.44,gain:.11},
@@ -24,11 +26,14 @@ export function renderFieldCue(cue:FieldCue,rate:number){
  let phase=0,seed=9137;
  for(let i=0;i<frames;i++){
   const part=i/(frames-1);
-  const fade=Math.min(i/Math.max(1,.007*rate),1)*(1-part)**2;
+  // A double brush for the fan and a falling pulse for the pressure wave.
+  const brush=part<.5?part*2:(part-.5)*2;
+  const fade=cue==='sweep'?Math.sin(brush*Math.PI)**2:
+   cue==='pressure'?Math.sin(part*Math.PI)**2:Math.min(i/Math.max(1,.007*rate),1)*(1-part)**2;
   phase+=2*Math.PI*(body+(tail-body)*part)/rate;
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   const grain=(seed/4294967296-.5)*2;
-  clip[i]=fade*gain*(Math.sin(phase)*(1-noise)+grain*noise);
+  clip[i]=i===frames-1?0:fade*gain*(Math.sin(phase)*(1-noise)+grain*noise);
  }
  return clip;
 }

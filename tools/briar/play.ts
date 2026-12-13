@@ -143,6 +143,18 @@ function pause(){
  get('recap').textContent=bout.recap;
  get('bare').textContent=bout.suddenDeath?'Restart Bare paws':'Bare paws · One hit ends it';
  get('circuit').textContent=bout.challenge&&!bout.suddenDeath?'Restart circuit · Four bouts':'One oatcake · Four bouts';
+ const ribbons=bout.ribbons;
+ get('ribbonCount').textContent='Ribbons this visit · '+ribbons.filter(row=>row.earned).length+'/'+ribbons.length;
+ get('earned').textContent=bout.newRibbons.length?'New · '+bout.newRibbons.join(' · '):'';
+ get('earned').hidden=!bout.newRibbons.length;
+ get('ribbonList').replaceChildren(...ribbons.map(row=>{
+  const item=document.createElement('li'),title=document.createElement('strong'),note=document.createElement('p');
+  item.dataset.won=String(row.earned);
+  title.textContent=row.name+(row.earned?' · Earned':'');
+  note.textContent=row.goal+(row.earned?' '+row.note:'');
+  item.append(title,note);
+  return item;
+ }));
  get('score').textContent=report?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();
  if(bout.continuing)get('continue').focus({preventScroll:true});

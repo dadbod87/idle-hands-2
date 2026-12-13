@@ -158,6 +158,8 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.equal(sources.filter(Boolean).length,2);
   assert.ok(sources.filter(v=>!v).length>16);
   assert.match(get('challenge').textContent,/Circuit won/);
+  assert.match(get('ribbonCount').textContent,/4\/6/);
+  assert.equal(get('ribbonList').children.length,6);
   assert.equal(get('continue').hidden,true);
   get('bare').click();
   await tick();
@@ -169,6 +171,8 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.equal(snapshot.field.health,0);
   get('next').click();
   assert.match(get('challenge').textContent,/Out on round 1/);
+  assert.equal(get('earned').hidden,true);
+  assert.match(get('ribbonCount').textContent,/4\/6/);
   assert.equal(get('continue').hidden,true);
   get('bear').click();
   await tick();

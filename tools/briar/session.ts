@@ -1,3 +1,4 @@
+import {RibbonBook} from './ribbons.ts';
 import {startHollow,stepHollow,snackHollow,strikeHollow,briarBoutFinished,HOLLOW_WORLD} from '../../src/game/briar-hollow.ts';
 import type {BriarPracticeView} from '../../src/game/briar-practice-protocol.ts';
 import {BriarScorecard} from '../../src/game/briar-scorecard.ts';
@@ -7,6 +8,9 @@ export type Mode='bear'|'appeal'|'moss'|'final';
 const circuit=['bear','moss','appeal','final'] as const;
 const opponents={bear:'Bailiff',moss:'Mossward',appeal:'Appeal',final:'Final appeal'};
 export class SoloBout{
+ private book=new RibbonBook();
+ get ribbons(){return this.book.list;}
+ newRibbons:string[]=[];
  private stage=-1;
  private barefoot=false;
  get suddenDeath(){return this.barefoot;}
@@ -82,6 +86,7 @@ export class SoloBout{
  get report(){return this.scores.report('solo');}
  get done(){return briarBoutFinished(this.state);}
  start(mode:Mode){
+  this.newRibbons=[];
   this.barefoot=false;this.stage=-1;this.mode=mode;this.roundHits=0;
   this.round++;
   this.route=[];
@@ -107,7 +112,7 @@ export class SoloBout{
    if(target&&Math.hypot(direction.x,direction.y)<.06){this.route.shift();continue;}
    const before=this.state;
    this.state=stepHollow(before,at+dt,direction);
-   if(this.stage>=0&&before.foe.phase==='warning'&&before.foe.until<=this.state.at){
+   if(before.foe.phase==='warning'&&before.foe.until<=this.state.at){
     if(this.state.health<before.health){this.hitsTaken++;this.roundHits++;}
     else if(this.state.foe.phase==='opening'||this.state.foe.phase==='chase')this.dodges++;
    }
@@ -124,6 +129,8 @@ export class SoloBout{
   this.state=action==='strike'?strikeHollow(previous):snackHollow(previous);
   if(this.state.foe.health<previous.foe.health)this.counters++;
   if(this.done){
+   this.newRibbons=this.book.win({mode:this.mode,roundHits:this.roundHits,snack:this.state.snack,
+    circuit:this.stage===circuit.length-1?this.barefoot?'bare':'oatcake':null});
    if(this.mode==='bear')this.state.message='Bailiff bested. The bear is filling out a complaint about your feet.';
    if(this.mode==='moss')this.state.message='Mossward drill passed. The hedge has requested a transfer to Landscaping.';
    if(this.stage>=0)this.state.message=this.continuing?'Round won. Choose Next bout to face '+opponents[circuit[this.stage+1]!]+' with '+this.state.health+' HP.':this.barefoot?'Bare paws won! Four bouts without a scratch.':'Circuit won! Four bouts, one oatcake. Pip wants the recipe.';

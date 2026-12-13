@@ -129,6 +129,8 @@ test('one oatcake carries damage, food and clean dodges across the circuit and f
    assert.equal(game.advance(),round!==3);
   }
   assert.match(game.challenge,/Circuit won/);
+  assert.equal(game.ribbons.filter(row=>row.earned).length,injured?4:5);
+  assert.equal(game.newRibbons.includes('Leftovers'),!injured);
   assert.match(game.report!.streak,injured?/row · 3/:/row · 4/);
   assert.match(game.recap,injured?/Bailiff · 1 hit · 4 HP left/:/Bailiff · Untouched · 6 HP left/);
   assert.match(game.recap,/Mossward · Untouched · 6 HP left/);
@@ -178,6 +180,8 @@ test('Bare paws can be cleared through all four rounds with a single hit of heal
   assert.equal(game.advance(),round!==3);
  }
  assert.match(game.challenge,/Bare paws won/);
+ assert.ok(game.newRibbons.includes('Paw and order'));
+ assert.equal(game.newRibbons.includes('Lunch break'),false);
  game.startCircuit();
  assert.equal(game.suddenDeath,false);
  assert.equal(game.state.health,6);

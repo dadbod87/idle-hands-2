@@ -192,3 +192,20 @@ test('opening a safe trail keeps the invitation but a disconnected rush is cance
  assert.equal(after.field.health,rush.field.health);
  assert.equal(after.field.foe.warning,null);
 });
+
+test('returning under the bear gets breathing room before a fresh full warning',()=>{
+ const practice=new BriarHollowPractice();
+ const at=feet({x:12.5,y:10.1});
+ const old=practice.snapshot('close',at,0)!;
+ assert.equal(old.field.foe.warning?.kind,'lunge');
+ practice.pause('close');
+ const back=practice.snapshot('close',at,30000)!;
+ assert.equal(back.field.foe.warning,null);
+ assert.equal(back.field.health,6);
+ assert.equal(practice.snapshot('close',at,30899)!.field.foe.warning,null);
+ const next=practice.snapshot('close',at,30900)!;
+ assert.equal(next.field.foe.warning?.kind,'lunge');
+ assert.equal(next.field.foe.until,32060);
+ assert.equal(next.field.health,6);
+ assert.equal(practice.snapshot('close',at,32060)!.field.health,4);
+});

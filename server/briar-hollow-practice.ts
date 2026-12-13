@@ -5,7 +5,7 @@ import {canStand,clearSegment,type Point} from '../src/game/world.ts';
 import {briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState,type BriarVariant} from '../src/game/briar-hollow.ts';
 
 type Receipt={action:BriarIntent['action'];ok:boolean;message:string};
-type Attempt={id:string;state:BriarState;receipts:Map<string,Receipt>;sentAt:number;sentPhase:BriarState['foe']['phase'];restartedFrom?:{id:string;encounter:string;action:BriarIntent['action'];message:string}};
+type Attempt={resumeAt?:number|null;id:string;state:BriarState;receipts:Map<string,Receipt>;sentAt:number;sentPhase:BriarState['foe']['phase'];restartedFrom?:{id:string;encounter:string;action:BriarIntent['action'];message:string}};
 type ConfirmedFeet={room:string;position:Point};
 
 const anotherRound='Another round is ready. Cross the posts when you’re ready.';
@@ -22,7 +22,8 @@ export class BriarHollowPractice {
  pause(resident:string){
   const attempt=this.attempts.get(resident);
   if(!attempt||attempt.state.foe.phase==='cleared'||attempt.state.foe.phase==='patrol')return;
-  attempt.state={...attempt.state,foe:{
+  attempt.resumeAt=null;
+  attempt.state={...attempt.state,effectUntil:0,foe:{
    ...startHollow(0,attempt.state.foe.variant).foe,health:attempt.state.foe.health,
   },message:'The practice creature backed away during the interruption.'};
  }
@@ -36,6 +37,13 @@ export class BriarHollowPractice {
    return attempt;
   }
   if(now<attempt.state.at)return null;
+  // Measure grace from the first confirmed feet after reconnect, not from disconnect.
+  if(attempt.resumeAt===null)attempt.resumeAt=now+900;
+  if(attempt.resumeAt!==undefined&&now<attempt.resumeAt){
+   attempt.state={...attempt.state,at:now,player:feet.position,message:'Back in the clearing. Find your footing before the next attack.'};
+   return attempt;
+  }
+  attempt.resumeAt=undefined;
   attempt.state=stepHollowAt(attempt.state,now,feet.position);
   return attempt;
  }

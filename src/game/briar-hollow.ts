@@ -103,6 +103,11 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   const locked=foe.warning?.target??foe.position;
   const position=sweep?foe.position:hit?rushLanding(foe.position,locked,player,point=>
    inHollow(point)&&clearSegment('trail',foe.position,point,HOLLOW_WORLD)&&clearSegment('trail',player,point,HOLLOW_WORLD)):locked;
+  if(hit&&foe.variant==='mossward'){
+   // A landed sweep keeps the shell shut. Give feet time to reset before locking aim again.
+   return {...view,health,foe:{...foe,phase:'chase',until:at+650,warning:null},
+    message:health?'Shell shut. Circle past the leaves on the next sweep.':retry};
+  }
   if(state.rematch){
    const rematch=sweep?'lunge':'sweep';
    if(hit)return {...view,rematch,health,foe:{...foe,position,phase:'chase',until:0,warning:null},
@@ -114,7 +119,7 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
    message:!health?retry:hit?(sweep?'Caught in the sweep. You can still counter.':'Caught in the rush. You can still counter.'):
     'Clear! Swing during the opening.'};
  }
- if(foe.phase==='opening'&&at<foe.until)return view;
+ if((foe.phase==='opening'||foe.phase==='chase')&&at<foe.until)return view;
  const gap=distance(foe.position,player);
  const mossward=foe.variant==='mossward',wide=mossward||state.rematch==='sweep';
  if(inHollow(player)&&clear&&gap<=(wide?2.9:trigger)){

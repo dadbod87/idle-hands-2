@@ -127,3 +127,29 @@ test('a sweep aimed at the fence teaches circling instead of abandoning the bout
  const center=stepHollow({...state,rematch:'sweep',player:{x:12.5,y:10}},0,idle);
  assert.match(center.message,/Back out/);
 });
+
+test('the Mossward requires a clean dodge, pauses after a catch and leaves time for a two-hit return',()=>{
+ const initial={...startHollow(0,'mossward'),player:{x:12.5,y:10}};
+ const sweep=stepHollow(initial,0,idle);
+ const caught=advance(sweep,1620);
+ assert.equal(caught.health,4);
+ assert.equal(caught.foe.phase,'chase');
+ assert.equal(caught.foe.warning,null);
+ const spam=strikeHollow(caught);
+ assert.equal(spam.foe.health,7);
+ assert.equal(advance(spam,649).foe.warning,null);
+ const again=advance(spam,650);
+ assert.equal(again.foe.warning?.kind,'sweep');
+ const flank=advance(advance(again,300,{x:1,y:0}),450,north);
+ const opening=advance(flank,again.foe.until-flank.at);
+ assert.equal(opening.health,4);
+ assert.equal(opening.foe.phase,'opening');
+ const first=strikeHollow(opening);
+ assert.equal(first.foe.health,3);
+ assert.equal(strikeHollow(advance(first,480)).wins,1);
+ let planted=initial;
+ for(let tick=1;tick<=160;tick++)planted=strikeHollow(stepHollow(planted,tick*50,idle));
+ assert.equal(planted.health,0);
+ assert.equal(planted.foe.health,7);
+ assert.equal(planted.wins,0);
+});

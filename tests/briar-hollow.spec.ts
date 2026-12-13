@@ -300,8 +300,15 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await walk(owner,{x:12.55,y:9.9});
   await expect.poll(async()=>(await get(owner))?.field.foe.warning?.kind,{intervals:[35]}).toBe('sweep');
   await expect(button(owner,'Swing')).toBeDisabled();
+  // Move across the locked fan into swing range on its flank.
+  const fan=(await get(owner))!.field.foe.warning!;
+  const angle=Math.atan2(fan.target.y-fan.from.y,fan.target.x-fan.from.x);
+  const flank=angle+(fan.from.x<12.5?-1:1)*Math.PI/2;
+  await walk(owner,{x:fan.from.x+1.25*Math.cos(flank),y:fan.from.y+1.25*Math.sin(flank)});
   await owner.screenshot({path:info.outputPath('phone-mossward-warning.png')});
-  await counterPair(owner,await swingCue(owner));
+  const mossCue=await swingCue(owner);
+  expect(mossCue.health).toBe(6);
+  await counterPair(owner,mossCue);
   await expect.poll(()=>hasAward(owner,MOSSWARD_WIN_AWARD)).toBe(true);
   expect(await hasAward(peer,MOSSWARD_WIN_AWARD)).toBe(false);
   if(browserName==='chromium'){

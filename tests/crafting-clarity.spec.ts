@@ -104,6 +104,9 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   expect(size?.height).toBeGreaterThanOrEqual(44);
   expect(await page.locator('#panel').evaluate(panel=>panel.scrollWidth<=panel.clientWidth)).toBe(true);
   await page.screenshot({path:info.outputPath('phone-material-route-200.png')});
+  await page.locator('.bench-pin summary').tap();
+  await page.locator('.bench-pin select').selectOption('planter');
+  await expect(page.locator('.bench-pin summary')).toContainText('Pinned · Optimistic planter');
   await depot.tap();
   await expect(page.getByRole('dialog',{name:'Scrap depot'})).toBeVisible();
   const arrived=await state(page);
@@ -114,6 +117,16 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   await control('Walk back to the work bench').tap();
   await expect(page.getByRole('dialog',{name:'Your work bench'})).toBeVisible();
   await expect(card.getByRole('button',{name:'Find timber depot',exact:true})).toBeVisible();
+  await control('Close panel').tap();
+  await control('Journal').tap();
+  const pin=page.locator('[data-tracked-recipe=planter]');
+  await expect(pin).toContainText('Need 2 timber + 1 supplies.');
+  await pin.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('phone-pinned-planter.png')});
+  const inventory=(await state(page)).inventory;
+  await pin.getByRole('button',{name:'Walk to the timber depot'}).tap();
+  await expect(page.getByRole('dialog',{name:'Timber depot'})).toBeVisible();
+  expect((await state(page)).inventory).toEqual(inventory);
   expect((await state(page)).job).toBeNull();
  }finally{await context.close();}
 });

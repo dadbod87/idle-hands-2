@@ -1,3 +1,4 @@
+import {RecipePin,nextIngredient} from './recipe-pin.ts';
 import {workshopSources} from './workshop-placement.ts';
 import {furnishingIcon} from '../game/home-identity.ts';
 import {matchesRecipe,recipeWords} from './recipe-search.ts';
@@ -53,6 +54,7 @@ export class WorkshopUI {
  private localOutcome:WriterOutcome|null=null;
  private serialized='';
  private active:(()=>void)|null=null;
+ private recipePin=new RecipePin();
  private selected:string='planter';
  private preview:SlotId|null=null;
  private status:HTMLElement|null=null;
@@ -340,6 +342,10 @@ export class WorkshopUI {
     }
    };
   }
+  if(this.host.materialRoute&&cards.length){
+   const recipes=cards.map(card=>card.section.dataset.recipeCard as RecipeId);
+   cards[0]!.section.before(this.recipePin.picker(this.host.owner?.()??'local',recipes));
+  }
   if(this.host.teaching)b.append(this.button('Orientation maintenance',()=>this.host.teaching?.(),'destination'));
   const activities=document.createElement('details'),summary=document.createElement('summary');activities.className='bench-activities';summary.textContent='Other things to do';activities.append(summary);
   if(this.host.commission)activities.append(this.button('Pip’s post · route & letterbox',()=>this.host.commission!(),'destination'));
@@ -473,6 +479,29 @@ export class WorkshopUI {
    const supplies=document.createElement('div');
    supplies.dataset.lessonMaterials='';
    guidance.append(supplies);
+  }
+  const owner=this.host.owner?.()??'local',pin=this.recipePin.read(owner),route=this.host.materialRoute;
+  if(confirmed&&pin&&route){
+   const section=document.createElement('section');
+   section.className='journal-ready-return';section.dataset.trackedRecipe=pin;
+   const title=document.createElement('h3');
+   title.textContent='Pinned · '+RECIPES[pin].name;
+   const note=this.p('');
+   const active=()=>section.isConnected&&owner===(this.host.owner?.()??'local')&&this.recipePin.read(owner)===pin;
+   const go=this.button('',()=>{
+    if(!active())return;
+    const {action}=nextIngredient(this.state,pin,!!route.furnishing);
+    if(action.kind==='bench')route.bench();
+    else if(action.kind==='errand')route.furnishing?.(action.id,pin);
+    else route.depot(action.id,()=>this.showResource(action.id,{label:'Walk back to the work bench',walk:route.bench}));
+   },'destination');
+   const unpin=this.button('Unpin recipe',()=>{
+    if(!active())return;
+    this.recipePin.set(owner);section.remove();
+    heading.tabIndex=-1;heading.focus();
+   });
+   section.append(title,note,go,unpin);
+   b.append(section);
   }
   const notes=confirmed?activityNotes(this.state,now):[];
   if(!this.remote&&readPocket()!=='plain'){
@@ -1029,6 +1058,17 @@ export class WorkshopUI {
   const quest=b.querySelector('[data-quest]');if(quest){const objective=this.host.objective?.()??questStep(this.state);quest.textContent='Orientation: '+objective.title+' — '+objective.detail;
    const guidance=b.querySelector<HTMLElement>('[data-journal-guidance]'),completed=b.querySelector<HTMLDetailsElement>('[data-completed-orientation]');
    if(guidance&&completed){const done=objective.complete===true,target=done?completed:guidance;if(quest.parentElement!==target)target.append(quest);guidance.hidden=done;completed.hidden=!done;}
+  }
+  const tracked=b.querySelector<HTMLElement>('[data-tracked-recipe]');
+  if(tracked){
+   const id=this.recipePin.read(this.host.owner?.()??'local');
+   if(!id||id!==tracked.dataset.trackedRecipe)tracked.remove();
+   else{
+    const next=nextIngredient(this.state,id,!!this.host.materialRoute?.furnishing);
+    const text=tracked.querySelector('p')!,go=tracked.querySelector('button')!;
+    if(text.textContent!==next.line)text.textContent=next.line;
+    if(go.textContent!==next.label)go.textContent=next.label;
+   }
   }
   const skills=b.querySelector<HTMLElement>('[data-skills]');
   if(skills)paintSkills(skills,this.state.skills);

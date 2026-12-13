@@ -564,3 +564,6 @@
 @container (min-width: 25rem){.placement-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .placement-origin[hidden]{display:none}
+.bench-pin{min-width:0;margin:.4rem 0}
+.bench-pin summary{min-height:44px;padding:.65rem .3rem;cursor:pointer;overflow-wrap:anywhere;font-weight:bold}
+.bench-pin select{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:inherit}

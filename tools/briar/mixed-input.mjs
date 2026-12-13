@@ -7,6 +7,7 @@ import {canStand} from '../../src/game/world.ts';
 import {HOLLOW_WORLD,counterSteps,briarStrikeInReach} from '../../src/game/briar-hollow.ts';
 const count=Number(process.argv[2]||100);
 assert.ok(Number.isInteger(count)&&count>0&&count<=100000);
+const shuffle=process.argv.includes('--shuffle');
 const report={bouts:0,ticks:0,steps:0,refused:0,heals:0,downs:0,wins:0,reviewed:0,interrupts:0};
 for(let i=1;i<=count;i++){
  let state=i;
@@ -14,7 +15,8 @@ for(let i=1;i<=count;i++){
  let updates=0;
  const bout=new SoloBout(()=>updates++);
  bout.state.at=[0,1e4,24*3600e3,432e6][Math.floor(i/4)%4]+rnd();
- bout.start(['bear','moss','appeal','final'][i%4]);
+ if(shuffle)bout.startShuffle(Math.floor((i-1)/9)%6);
+ else bout.start(['bear','moss','appeal','final'][i%4]);
  bout.setSlow(!!(i%3));
  let keys={x:0,y:0},deadline=0,answered=false,goal=0;
  bout.walk({x:11.1+2.8*rnd(),y:9.5+rnd()});
@@ -71,7 +73,12 @@ for(let i=1;i<=count;i++){
   report.reviewed++;
  }
  bout.view();bout.view();
- assert.equal(updates,bout.done?1:0);
+ assert.equal(updates,bout.done&&!shuffle?1:0);
+ if(shuffle){
+  assert.equal(bout.report!==undefined,bout.done);
+  assert.equal(bout.ribbons.some(row=>row.earned&&row.name!=='Well dealt'),false);
+  if(bout.done&&bout.state.health)assert.equal(bout.state.foe.health,0);
+ }
  if(bout.done)bout.state.health?report.wins++:report.downs++;
  report.bouts++;
  if(i%2000===0)await new Promise(resolve=>setTimeout(resolve,80));

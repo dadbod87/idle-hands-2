@@ -135,7 +135,9 @@ export class SoloBout{
   if(this.done){this.state.at+=Math.min(100,ms);return;}
   let left=Math.min(100,ms)*this.practiceSpeed;
   if(keys.x||keys.y)this.stop();
-  while(left>0){
+  // A fractional frame minus two rounded timestamps can leave a positive
+  // remainder smaller than the simulation clock can represent.
+  while(left>1e-6){
    const {player,at}=this.state;
    const dashing=this.step.active(at);
    const target=dashing?undefined:this.route[0];
@@ -153,7 +155,9 @@ export class SoloBout{
     this.state.message=this.barefoot?'Bare paws ended. One hit was all it took. Choose Next bout to retry.':'Down for the count. Choose Next bout to try again.';
     break;
    }
-   left-=dashing?this.state.at-at:dt;
+   const elapsed=dashing?this.state.at-at:dt;
+   if(elapsed<=0)break;
+   left-=elapsed;
   }
  }
  act(action:'strike'|'eat'){

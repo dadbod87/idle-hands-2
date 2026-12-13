@@ -80,3 +80,15 @@ test('the woodland silhouettes leave the playable rectangle clear',async()=>{
   assert.ok(x+half<7.5||x-half>19.5||y+.2<4.75||y-102*scale/32>16.35, 'Tree '+x+','+y+' enters the arena');
  }
 });
+
+test('a fractional browser frame during quickstep always yields back to the renderer',()=>{
+ for(const slow of [false,true]){
+  const bout=new SoloBout();
+  bout.state.at=8432.314159;
+  bout.setSlow(slow);
+  assert.ok(bout.quickstep({x:1,y:0}));
+  for(let i=0;i<30;i++)bout.tick(1000/60+(i%3)*.017,idle);
+  assert.equal(bout.stepping,false);
+  assert.ok(Math.abs(bout.state.at-8432.314159-(500+.51)*(slow ? .7 : 1))<1e-6);
+ }
+});

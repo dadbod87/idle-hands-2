@@ -18,7 +18,10 @@ test('a late sidestep holds one deliberate swing until confirmed contact',()=>{
  assert.equal(checkCounter(queued,warning,1061),'wait');
  assert.equal(checkCounter(queued,open,1010),'swing');
  assert.equal(checkCounter(queued,open,1200),'swing');
- assert.equal(checkCounter(queued,open,1201),'cancel');
+ assert.equal(checkCounter(queued,open,1260),'swing');
+ assert.equal(checkCounter(queued,open,1261),'cancel');
+ assert.equal(checkCounter(queued,{...open,field:{...open.field,readyAt:1300}},1250),'cancel');
+ assert.equal(checkCounter(queued,{...open,field:{...open.field,foe:{...open.field.foe,until:1250}}},1250),'cancel');
 });
 test('no automatic attacks after a hit, leaving reach, a retreat or a different encounter',()=>{
  const queued=queueCounter(warning,950)!;

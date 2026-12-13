@@ -98,7 +98,7 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   if(at<foe.until)return {...view,message:!hit?'Clear of the attack. Stay outside the mark.':
    foe.warning?.kind==='sweep'?sweepHint(foe.warning.from,foe.warning.target):'Rush incoming. Step sideways.'};
   const sweep=foe.warning?.kind==='sweep';
-  const retry=sweep&&foe.variant==='mossward'?'Try again at the Mossward post. Back out of the sweep.':sweep?'Try again at the practice post. Circle behind the raised paw.':'Try again at the practice post. Step sideways when the shoulders drop.';
+  const retry=sweep&&foe.variant==='mossward'?'Try again at the Mossward post. Circle behind when its leaves fan out.':sweep?'Try again at the practice post. Circle behind the raised paw.':'Try again at the practice post. Step sideways when the shoulders drop.';
   const health=hit?Math.max(0,state.health-2):state.health;
   const locked=foe.warning?.target??foe.position;
   const position=sweep?foe.position:hit?rushLanding(foe.position,locked,player,point=>
@@ -156,7 +156,7 @@ export function strikeHollow(state:BriarState):BriarState{
   ? untouched?'Perfect dodge. Appeal denied. The Bailiff is taking this to a higher tree.':'Appeal denied. The Bailiff demands a jury of his bears.'
   : untouched?'Bailiff bested without a scratch. Pull a print below the posts. He wants a recount.':'Bailiff bested. Pull a print below the posts. He insists you caught him on his lunch break.';
  return {...swing,foe:{...foe,health,phase:'cleared',warning:null},wins:state.wins+1,
-  message:foe.variant==='mossward'?'Mossward drill passed. Recorded in your Journal.':verdict};
+  message:foe.variant==='mossward'?'Mossward drill passed. Check your Journal. The hedge has requested a transfer to Landscaping.':verdict};
 }
 
 export function snackHollow(state:BriarState):BriarState{

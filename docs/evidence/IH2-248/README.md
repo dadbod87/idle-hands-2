@@ -17,3 +17,7 @@ To repeat, run npm run build followed by bash Play-Combat.command --check with t
 [Patrol, lowered rush, raised paw, recovery and appeal](bailiff-poses.png) show the five poses drawn by the local Bailiff painter. This is a three-times-scale software rendering of the same drawing commands against a flat background. It omits Phaser compositing, player overlap, the ground, HP and lane cues. The earlier game screenshots above predate the shoulder, muzzle and paperwork pass.
 
 The 360 movement cases in tests/briar-footwork.test.ts use 20 fence approaches, two attack types, three fixed movement intervals and three reaction delays. Each tests all eight keyboard directions. At least two must escape, stay inside the clearing and allow a return counter. Standing still must take a hit. These tests use local simulation. They do not measure real device latency or player enjoyment.
+
+## Mossward poses
+
+[Patrol, sweep facing left and right, opening and pursuit](mossward-poses.png) use the same diagnostic renderer as the Bailiff sheet. The Mossward splays both forelegs, folds its neck and raises the leaf crest while guarding. During recovery the fronds collapse, showing a much lower silhouette. Reduced motion retains these distinct poses and suppresses the foot cycle. Compare the first and fourth silhouettes before relying on color. These original Phaser shapes have no external art dependencies.

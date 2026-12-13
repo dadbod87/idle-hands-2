@@ -1,4 +1,5 @@
 import {chargeLane} from './ChargeLane.ts';
+import {paintMossward} from './Mossward.ts';
 import {paintBailiff} from './Bailiff.ts';
 import {HitLabel} from './HitLabel.ts';
 import {bailiffRush,combatReadout,contactLabels} from '../art/combat-readout.ts';
@@ -208,7 +209,6 @@ export class BriarHollowArt {
    ink.lineStyle(2,0x576d43,.9).lineBetween(-15,1,0,-2).lineBetween(0,1,15,-5);
    return;
   }
-  const warning=foe.phase==='warning',open=foe.phase==='opening';
   if(foe.phase==='chase'){
    ink.lineStyle(6,0x3a2518).lineBetween(0,-74,0,-65).fillStyle(0x3a2518).fillCircle(0,-60,3);
    ink.lineStyle(3,0xffc960).lineBetween(0,-74,0,-65).fillStyle(0xffc960).fillCircle(0,-60,1.6);
@@ -217,16 +217,7 @@ export class BriarHollowArt {
   }
   ink.fillStyle(0x4d6048,.32).fillEllipse(0,8,53,18);
   if(foe.variant==='mossward'){
-   ink.lineStyle(4,0x3c4c3a).lineBetween(-14,-8,-23,6).lineBetween(14,-8,23,6);
-   ink.fillStyle(open?0xb8c79c:0x627c58).fillRoundedRect(-27,-36,54,42,19);
-   ink.lineStyle(2.4,0x374e3b).strokeRoundedRect(-27,-36,54,42,19);
-   ink.fillStyle(warning?0xcb9760:0x96a475).fillEllipse(0,-10,35,21);
-   ink.lineStyle(2,0x48583c).strokeEllipse(0,-10,35,21);
-   for(const side of [-1,1]){
-    ink.lineStyle(2,0x596e4b).lineBetween(side*8,-23,side*19,-28).lineBetween(side*19,-28,side*23,-21);
-    ink.fillStyle(0x2a3c2f).fillCircle(side*7,-13,2.6);
-   }
-   if(warning)ink.lineStyle(2,0xffe0a8).lineBetween(-14,-5,14,-5);
+   paintMossward(ink,foe.phase,this.stride,this.look);
   }else{
    paintBailiff(ink,foe.phase,this.stride,this.look,foe.warning?.kind==='sweep');
   }
@@ -268,9 +259,9 @@ export class BriarHollowArt {
     Math.abs(value.field.player.x-foe.position.x)*TILE<40&&Math.abs(value.field.player.y-foe.position.y)*TILE<48;
    this.enemy.setAlpha(overlap ? .42 : 1);
    const moving=['patrol','chase','returning'].includes(foe.phase);
-   const stride=reduced||foe.variant||!moving?0:Math.round(2*Math.sin(now/(foe.phase==='chase'?72:124)));
+   const stride=reduced||!moving?0:Math.round(2*Math.sin(now/(foe.phase==='chase'?72:124)));
    const dx=(foe.warning?.target??value.field.player).x-foe.position.x;
-   const look=foe.variant||foe.phase==='cleared'||Math.abs(dx)<.6?0:Math.sign(dx);
+   const look=foe.phase==='cleared'||Math.abs(dx)<.6?0:Math.sign(dx);
    const pose=stride!==this.stride||look!==this.look;
    this.stride=stride;this.look=look;
    if(first||pose||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){

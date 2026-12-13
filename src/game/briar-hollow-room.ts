@@ -25,7 +25,7 @@ export const BRIAR_PRINT_STOP={
 
 export const MOSSWARD_POST={
  id:'mossward-practice-post',name:'Mossward practice',point:{x:17.65,y:14.4},
- doorArea:[17.3,13.7,1.05,1.4],text:'Beat the Bailiff first. This drill teaches the wide sweep.',
+ doorArea:[17.3,13.7,1.05,1.4],text:'Beat the Bailiff first. Practice dodging a wide sweep. Please do not prune the instructor.',
 } as const satisfies Stop;
 
 export const BRIAR_PRACTICE_SIGN={x:15.9,y:14.25};

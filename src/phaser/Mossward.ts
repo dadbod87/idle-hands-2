@@ -1,0 +1,68 @@
+import type Phaser from 'phaser';
+import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
+
+type Phase=BriarPracticeView['field']['foe']['phase'];
+
+// The traveling topiary folds its neck and fans its amber fronds before a sweep.
+// Its feet, unlike the shell rim and crest, always straddle the ground anchor.
+export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:number,look:number){
+ const warning=phase==='warning',open=phase==='opening';
+ const ink=0x233831,bark=0x634c36,moss=0x49754c,sage=0x88ae5b,lime=0xcee281;
+ const amber=0xf2aa39,ivory=0xffebae;
+ const oval=(c:number,x:number,y:number,w:number,h:number)=>g.fillStyle(c,1).fillEllipse(x,y,w,h);
+ const path=(c:number,...p:number[])=>{
+  g.fillStyle(c,1).beginPath().moveTo(p[0],p[1]);
+  for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);
+  g.closePath().fillPath();
+ };
+ const line=(c:number,width:number,x:number,y:number,u:number,v:number)=>g.lineStyle(width,c,1).lineBetween(x,y,u,v);
+ const y=warning?-21:open?-12:-17+Math.abs(stride)*.5;
+ const x=look*(warning?1:4);
+ for(const side of [-1,1]){
+  const toe=side*(warning?23:open?22:18),foot=4+side*stride;
+  oval(ink,side*21,-8,14,17);oval(moss,side*21,-8,10,13);
+  line(ink,10,side*17,y+7,toe,foot-3);
+  line(moss,6,side*17,y+7,toe,foot-3);
+  oval(ink,toe,foot-3,15,15);oval(sage,toe,foot-3,11,11);
+  for(const d of [-3,1])line(ivory,2,toe+d,foot,toe+d+side,foot+3);
+  if(warning){
+   path(ink,side*17,-17,side*37,-27,side*33,-13,side*40,-14,side*33,-5,side*19,-3);
+   path(amber,side*20,-16,side*34,-23,side*30,-11,side*36,-12,side*31,-7,side*20,-5);
+   line(ivory,2,side*24,-13,side*31,-17);
+  }
+ }
+ oval(ink,0,y+4,55,37);oval(warning?amber:bark,0,y+4,51,33);
+ oval(ink,0,y,52,36);oval(open?moss:0x355b40,0,y,48,32);
+ for(const s of [-1,1]){
+  path(moss,3*s,y-11,12*s,y-13,21*s,y-6,23*s,y+2,13*s,y+7,3*s,y+2);
+  path(sage,10*s,y-11,17*s,y-9,20*s,y-4,14*s,y-6);
+  path(ink,13*s,y-3,20*s,y-1,15*s,y+3,6*s,y+1);
+  path(warning?amber:lime,12*s,y-1,17*s,y,14*s,y+1);
+ }
+ path(ink,0,y-18,12,y-10,10,y,0,y+5,-10,y,-12,y-10);
+ path(open?sage:moss,0,y-16,9,y-9,7,y-1,0,y+2,-7,y-1,-9,y-9);
+ path(warning?amber:lime,0,y-14,6,y-9,0,y-10,-6,y-9);
+ // Three leaves sprout from a single stalk. Drooping leaves read even when muted.
+ for(const s of [-1,1]){
+  const top=y-(open?11:warning?22:17),tip=s*(open?23:warning?18:14);
+  path(ink,0,y-12,s*7,top-2,tip,top-3,tip-s*3,top+4,s*6,y-11);
+  path(warning?amber:sage,s*4,y-13,s*8,top,tip-s*3,top-1,tip-s*5,top+2);
+ }
+ const crown=y-(warning?25:open?17:23);
+ path(ink,0,crown,-5,crown+5,-2,y-12,3,y-12,6,crown+5);
+ path(warning?ivory:lime,0,crown+2,-3,crown+6,1,y-14,4,crown+6);
+ const chin=warning?-11:open?0:-6;
+ oval(ink,x,chin,warning?24:29,warning?12:19);
+ oval(open?0xe1c277:0xb49b55,x,chin,warning?20:25,warning?8:15);
+ for(const s of [-1,1]){
+  if(open)line(ink,2,x+s*4,chin-1,x+s*9,chin);
+  else{
+   oval(ink,x+s*6,chin-1,6,6);
+   oval(warning?amber:ivory,x+s*6,chin-2,3,3);
+  }
+ }
+ if(!warning){
+  path(bark,x-4,chin+1,x+4,chin+1,x,chin+6);
+  path(ivory,x-3,chin+1,x+3,chin+1,x,chin+4);
+ }else line(amber,2.5,-12,chin-5,12,chin-5);
+}

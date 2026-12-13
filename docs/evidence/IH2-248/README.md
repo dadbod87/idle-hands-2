@@ -46,3 +46,7 @@ Run `node --experimental-strip-types tools/briar/footwork-study.mjs 1000 127`, t
 | 1100 ms | 0 / 1000 | 975 / 1000 |
 
 These measure a scripted route. The results motivated an optional learning speed in Solo only. Both actor movement and warning windows use the same scaled clock. It never changes town combat, saves or rewards.
+
+### One hour of in-process timing
+
+[Ten simulated residents](bailiff-hour.json) completed 71,181 server ticks in 3,600 seconds at 1b9fe183. Each client had a fixed simulated delay of 0 to 180 ms on view updates. Action submission was immediate and repeated with the same ID to check receipt handling. Every ninth round paused on a warning. The largest measured gap was 97 ms. The run registered 11,369 wins, 11,369 receipts, 1,417 intentional pauses and zero expired pending counters. Two fired counters had not resulted in wins at shutdown and one more was queued. This tests the earlier initial bout and local event loop. It supplies no database, browser or external network evidence. On newer revisions pass --bear-only to isolate that mode.

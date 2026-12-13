@@ -4,7 +4,40 @@ import {BriarScorecard} from '../../src/game/briar-scorecard.ts';
 import {routeTo,type Point} from '../../src/game/world.ts';
 
 export type Mode='bear'|'appeal'|'moss'|'final';
+const circuit=['bear','moss','appeal','final'] as const;
+const opponents={bear:'Bailiff',moss:'Mossward',appeal:'Appeal',final:'Final appeal'};
 export class SoloBout{
+ private stage=-1;
+ private mode:Mode='bear';
+ private hitsTaken=0;
+ private dodges=0;
+ private counters=0;
+ get continuing(){return this.stage>=0&&this.stage<circuit.length-1&&this.state.foe.phase==='cleared';}
+ get challenge(){
+  if(this.stage<0)return '';
+  const {health,snack,foe}=this.state;
+  const result=!health?'Out of court. The oatcake has declined to comment.':
+   this.stage===3&&foe.phase==='cleared'?'Circuit won! The court awards you custody of your own shoes.':
+   'One oatcake · '+(this.stage+1)+'/4 · '+opponents[this.mode];
+  return result+'\n'+health+' HP · '+(snack?'Oatcake kept':'Oatcake eaten')+' · '+this.dodges+' dodges · '+this.counters+' counters · '+this.hitsTaken+' hits taken';
+ }
+ startCircuit(){
+  this.start('bear');
+  this.stage=0;
+  this.hitsTaken=this.dodges=this.counters=0;
+  this.state.message='Four bouts, one oatcake. Keep your health between bouts. First up, the Bailiff.';
+ }
+ advance(){
+  if(!this.continuing)return false;
+  const {health,snack}=this.state;
+  const next=this.stage+1;
+  this.start(circuit[next]!);
+  this.stage=next;
+  this.state.health=health;
+  this.state.snack=snack;
+  this.state.message='Round '+(next+1)+'/4 · '+this.state.message;
+  return true;
+ }
  state=startHollow();
  private sequence=0;
  private round=1;
@@ -13,6 +46,7 @@ export class SoloBout{
  get report(){return this.scores.report('solo');}
  get done(){return briarBoutFinished(this.state);}
  start(mode:Mode){
+  this.stage=-1;this.mode=mode;
   this.round++;
   this.route=[];
   this.state=startHollow(this.state.at,mode==='moss'?'mossward':undefined);
@@ -33,12 +67,29 @@ export class SoloBout{
    const direction=target?{x:target.x-player.x,y:target.y-player.y}:keys;
    const dt=Math.min(25,left);
    if(target&&Math.hypot(direction.x,direction.y)<.06){this.route.shift();continue;}
-   this.state=stepHollow(this.state,at+dt,direction);
+   const before=this.state;
+   this.state=stepHollow(before,at+dt,direction);
+   if(this.stage>=0&&before.foe.phase==='warning'&&before.foe.until<=this.state.at){
+    if(this.state.health<before.health)this.hitsTaken++;
+    else if(this.state.foe.phase==='opening'||this.state.foe.phase==='chase')this.dodges++;
+   }
+   if(!this.state.health){
+    this.state.message='Down for the count. Choose Next bout to try again.';
+    break;
+   }
    left-=dt;
   }
  }
  act(action:'strike'|'eat'){
-  if(!this.done)this.state=action==='strike'?strikeHollow(this.state):snackHollow(this.state);
+  if(this.done)return;
+  const previous=this.state;
+  this.state=action==='strike'?strikeHollow(previous):snackHollow(previous);
+  if(this.state.foe.health<previous.foe.health)this.counters++;
+  if(this.done){
+   if(this.mode==='bear')this.state.message='Bailiff bested. The bear is filling out a complaint about your feet.';
+   if(this.mode==='moss')this.state.message='Mossward drill passed. The hedge has requested a transfer to Landscaping.';
+   if(this.stage>=0)this.state.message=this.continuing?'Round won. Choose Next bout to face '+opponents[circuit[this.stage+1]!]+' with '+this.state.health+' HP.':'Circuit won! Four bouts, one oatcake. Pip wants the recipe.';
+  }
  }
  view():BriarPracticeView{
   const {player,health,snack,foe,effectUntil,at,message,attackAt,rematch}=this.state;

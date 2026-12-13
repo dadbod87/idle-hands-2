@@ -35,7 +35,8 @@ summary{cursor:pointer;padding-block:12px;font-weight:bold}
 dialog h2{font:700 25px Georgia,serif;margin:0 0 10px}
 dialog p{margin:10px 0}
 dialog button{width:100%;margin-top:6px}
-#resume{background:#215543;color:white}
+#resume,#continue{background:#215543;color:white}
+#challenge{white-space:pre-line;font-weight:600;color:#385243}
 #score{font-size:14px;border-block:1px solid #987f50;padding:10px 0;white-space:pre-line}
 #score:empty,[hidden]{display:none!important}
 @media(max-width:740px){footer{grid-template-columns:1fr;gap:4px}#feedback{font-size:15px;min-height:3.9em}#briar-controls{display:grid;grid-template-columns:1fr 1.1fr}#briar-controls button{min-width:0}.briar-readout{font-size:13px}header{padding:5px 8px}nav{gap:4px}button{font-size:13px;padding:4px 10px}}
@@ -47,9 +48,13 @@ dialog button{width:100%;margin-top:6px}
 <dialog aria-labelledby="heading">
 <h2 id="heading">Briar Hollow</h2>
 <p id="result"></p>
+<p id="challenge" hidden></p>
+<button id="continue" hidden>Continue circuit</button>
 <p id="score"></p>
 <p>Use WASD or arrows. Tap to walk or drag to steer. Cross the posts, dodge onto a pair of footprints, then press Space or tap Hit. Press R to eat once.</p>
 <button id="resume">Resume</button>
+<button id="circuit">One oatcake · Four bouts</button>
+<p>Carry your health and one snack through all four fights. Starting a single bout ends the circuit.</p>
 <button id="bear">Bailiff · Rush</button>
 <button id="appeal">Appeal · Sweep and rush</button>
 <button id="moss">Mossward · Wide sweep</button>

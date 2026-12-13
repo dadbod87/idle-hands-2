@@ -78,12 +78,19 @@ function pause(){
   get('incident').hidden=false;
   witnessSection(get('testimony'),'courier',book,'solo',letters);
  }
- get('score').textContent=report?[report.summary,report.streak,report.goal].join('\n'):'';
- panel.showModal();hud.paint();
+ get('challenge').hidden=!bout.challenge;
+ get('challenge').textContent=bout.challenge;
+ get('continue').hidden=!bout.continuing;
+ get('circuit').textContent=bout.challenge?'Restart circuit · Four bouts':'One oatcake · Four bouts';
+ get('score').textContent=report?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
+ panel.showModal();panel.scrollTop=0;hud.paint();
+ if(bout.continuing)get('continue').focus({preventScroll:true});
 }
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();
 panel.onclose=()=>{field.querySelector('canvas')?.focus({preventScroll:true});};
+get('circuit').onclick=()=>{bout.startCircuit();view=bout.view();panel.close();hud.paint();};
+get('continue').onclick=()=>{if(bout.advance()){view=bout.view();panel.close();hud.paint();}};
 for(const mode of ['bear','moss','appeal','final'] as Mode[])get(mode).onclick=()=>{
  bout.start(mode);view=bout.view();panel.close();hud.paint();
 };

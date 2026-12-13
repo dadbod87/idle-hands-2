@@ -100,3 +100,36 @@ test('standing in the first rush and mashing strike cannot wear down the Bailiff
   assert.equal(bout.state.health,6);
  }
 });
+
+test('one oatcake carries damage, food and clean dodges across the circuit and forbids skipping a bout',()=>{
+ for(const injured of [false,true]){
+  const game=new SoloBout();
+  game.startCircuit();
+  for(let round=0;round<4;round++){
+   assert.equal(game.advance(),false);
+   assert.equal(game.state.health,injured&&round===1?4:6);
+   assert.equal(game.state.snack,!injured||round<2);
+   if(injured&&round===1)game.act('eat');
+   game.walk({x:12.5,y:10});
+   let skip=injured&&round===0,answered=0;
+   for(let n=0;n<400&&!game.done;n++){
+    game.tick(40,idle);
+    const {foe,player,at,attackAt}=game.state;
+    if(foe.warning&&foe.until!==answered){
+     answered=foe.until;
+     if(skip)skip=false;
+     else game.walk(counterSteps(foe.warning)[0]!);
+    }
+    if(foe.phase==='opening'&&at>=attackAt&&briarStrikeInReach(player,foe.position))game.act('strike');
+    game.view();
+   }
+   assert.equal(game.state.wins,1,game.challenge);
+   assert.equal(game.advance(),round!==3);
+  }
+  assert.match(game.challenge,/Circuit won/);
+  assert.ok(game.challenge.includes('8 dodges · 8 counters · '+Number(injured)+' hits taken'),game.challenge);
+  game.start('final');
+  assert.equal(game.challenge,'');
+  assert.equal(game.state.snack,true);
+ }
+});

@@ -1,3 +1,4 @@
+import type {SockReport} from '../game/sock-review.ts';
 import {FIELD_WEAPONS} from '../game/field-weapons.ts';
 import type {PumpworksState} from '../game/pumpworks.ts';
 
@@ -9,7 +10,7 @@ const verdicts=[
  'Chair of the Dry Socks Society. The chair is damp.',
 ];
 
-export function drySocksCard(state:PumpworksState){
+export function drySocksCard(state:PumpworksState,report?:SockReport){
  const stamps=state.drySocks??[];
  const card=document.createElement('details');
  card.className='dry-socks';
@@ -34,6 +35,18 @@ export function drySocksCard(state:PumpworksState){
   list.append(item);
  }
  card.append(title,note,list,rules);
+ if(report&&!state.fight){
+  const recap=document.createElement('section');
+  recap.className='sock-review';
+  recap.setAttribute('aria-label','Last rematch this visit');
+  const heading=document.createElement('strong');
+  heading.textContent='Last rematch · '+report.title;
+  const line=document.createElement('p'),tip=document.createElement('p');
+  line.textContent=report.line;
+  tip.textContent=report.tip;
+  recap.append(heading,line,tip);
+  title.after(recap);
+ }
  if(state.fight&&state.rematch){
   const live=document.createElement('p');
   live.textContent=state.fight.dry?'Still dry. Wait for the opening.':'No stamp this round. You can still win the rematch.';

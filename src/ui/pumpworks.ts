@@ -1,3 +1,4 @@
+import {SockReview} from '../game/sock-review.ts';
 import {drySocksCard} from './dry-socks.ts';
 import {SLUICE_STEP,SluiceStep} from '../game/sluice-step.ts';
 import {tradePracticeGuide} from './trade-lesson.ts';
@@ -134,6 +135,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  let busy=false;
  let hopper=freshHopper();
  const stride=new SluiceStep();
+ const laundry=new SockReview();
  let queued:HopperQueue|null=null;
  let impact:FieldImpact|null=null;
  let draw:BowDraw|null=null;
@@ -263,6 +265,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }
     return savePumpworks(storage,expected,action,place);
    });
+   const missed=result.ok?laundry.observe(before,action,result.state):undefined;
    if(result.ok&&(action==='collect-forge'||action==='collect-stamp'))host.reward();
    const equipped=result.ok?fieldEquipCue(action):undefined;
    if(equipped&&present())host.cue(equipped);
@@ -286,7 +289,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(action==='eat')host.cue('heal');
    }
    refresh();
-   if(action==='begin'&&result.ok&&equippedFieldWeapon(result.state))host.feedback('Step past the lunge, then strike.');
+   if(missed)host.feedback('No stamp · '+missed);
+   else if(action==='begin'&&result.ok&&equippedFieldWeapon(result.state))host.feedback(result.state.fight?.dry?
+    'Stay dry · Dodge every hit and counter only.':'Step past the lunge, then strike.');
    else if(result.message)host.feedback(result.message);
    if(result.ok&&result.returnToBed)host.moveToBed();
    return result.message;
@@ -1066,7 +1071,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }else if(place==='bench'&&state.reported&&state.cleared){
      panel.append(paragraph('Start at full health. Your inspection seal stays earned.'));
      add('Start a rematch','rematch');
-     if(!remote)panel.append(drySocksCard(state));
+     if(!remote)panel.append(drySocksCard(state,laundry.last));
     }else if(state.health<trainingHealth(state.training)||state.fight){
      panel.append(paragraph('Rest here to restore health and reset an unfinished encounter.'));
      add('Rest and restore health','rest');
@@ -1631,7 +1636,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }
   entry.append(title,description);
   if(state.reported&&!remote){
-   entry.append(button('Preview field seal',()=>previewPrint('pumpworks-seal')),drySocksCard(state));
+   entry.append(button('Preview field seal',()=>previewPrint('pumpworks-seal')),drySocksCard(state,laundry.last));
    if(state.drySocks?.length)entry.append(button('Preview The last dry pair',()=>previewPrint('dry-socks')));
   }
   const returnButton=button('Walk to the Pumpworks',walkToDoor);

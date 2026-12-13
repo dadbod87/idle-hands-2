@@ -1098,7 +1098,15 @@ for(const width of [320,1280]){
     await expect.poll(async()=>(await read(page))?.state.fight?.health??0).toBe(health);
    }
    expect((await read(page))!.state.drySocks).toEqual(['rod']);
+   await press('Journal');
+   await page.locator('[data-pump-journal] .dry-socks summary').click();
+   const report=page.getByLabel('Last rematch this visit');
+   await expect(report).toContainText('Stamp earned');
+   await expect(report).toContainText('2 counters · 0 contacts');
+   await report.scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('recap-'+width+'.png')});
    await page.reload();
+   await expect(report).toHaveCount(0);
    await press('Journal');
    const card=page.locator('[data-pump-journal] .dry-socks');
    await card.locator('summary').click();

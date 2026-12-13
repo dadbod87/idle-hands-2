@@ -386,3 +386,8 @@
  background:#e1ead6;border:3px double #346452;padding:3px;
 }
 .dry-socks [data-stamped=true] strong { color:#225542;letter-spacing:.05em;text-transform:uppercase; }
+.dry-socks .sock-review {
+ border-inline-start:4px solid #38644d;padding:.55rem .7rem;
+ background:#f9edc9;color:#302b21;overflow-wrap:anywhere;
+}
+.dry-socks .sock-review p { margin:.3rem 0 0; }

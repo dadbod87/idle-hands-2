@@ -1,3 +1,4 @@
+import {SockReview} from '../src/game/sock-review.ts';
 import {selectedFieldRation} from '../src/ui/lower-pumpworks.ts';
 import {orchardFirstPreference} from '../src/ui/ration-preference.ts';
 import {fieldTradePracticeSchema,practicedTrade,tradePracticeLabel,TRADE_PRACTICE_REPEAT_MS} from '../src/game/trade-practice.ts';
@@ -843,4 +844,34 @@ test('Workshop print needs a reported survey and a clean stamp, and keeps an exi
  assert.equal(selectedWorkshopPrint('dry-socks',null,{...rights,drySocks:false}),null);
  assert.equal(selectedWorkshopPrint('dry-socks',null,{...rights,pumpworks:false}),null);
  assert.equal(selectedWorkshopPrint('pumpworks-seal',null,rights),'pumpworks-seal');
+});
+
+test('the laundry records only confirmed rematches and explains the first broken rule',()=>{
+ let first=play(prepared(),'begin','arena');
+ while(first.fight)first=play(first,'counter','arena');
+ const bench=play(play(first,'report','desk'),'rematch','bench');
+ for(const [reason,word] of [['hit','lunge'],['splash-hit','splash'],['guard','block'],['strike','ordinary'],['counter','laundry']] as const){
+  const review=new SockReview();
+  let state=bench;
+  function run(action:PumpworksAction){
+   const before=state;
+   state=play(before,action,'arena');
+   return review.observe(before,action,state);
+  }
+  run('begin');
+  const tip=run(reason);
+  if(reason!=='counter'){
+   assert.ok(tip?.includes(word));
+   assert.equal(run('strike'),undefined);
+  }
+  while(state.fight)run('counter');
+  assert.equal(review.last?.title,reason==='counter'?'Stamp earned':'Rematch won');
+  assert.ok(review.last?.tip.includes(word));
+  assert.ok(review.last?.line.includes(reason==='strike'||reason==='counter'?'0 contacts':'1 contact'));
+ }
+ const review=new SockReview();
+ const begun=play(bench,'begin','arena');
+ review.observe(bench,'begin',begun);
+ review.observe(begun,'retreat',play(begun,'retreat','arena'));
+ assert.equal(review.last,undefined);
 });

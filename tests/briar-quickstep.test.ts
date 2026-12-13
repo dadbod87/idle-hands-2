@@ -92,3 +92,21 @@ test('a fractional browser frame during quickstep always yields back to the rend
   assert.ok(Math.abs(bout.state.at-8432.314159-(500+.51)*(slow ? .7 : 1))<1e-6);
  }
 });
+
+test('Step honors both short and distant tap destinations while steering overrides the route',()=>{
+ for(const distance of [.46,1.35,2.35]){
+  const game=new SoloBout(),p=game.state.player;
+  game.walk({x:p.x+distance,y:p.y});
+  assert.ok(game.quickstep(idle));
+  for(let i=0;i<50;i++){
+   game.tick(16.667,idle);
+   assert.ok(game.state.player.x<=p.x+distance+.06);
+  }
+  assert.ok(Math.abs(game.state.player.x-p.x-distance)<.06);
+ }
+ const game=new SoloBout(),p=game.state.player;
+ game.walk({x:p.x+2.3,y:p.y});
+ assert.ok(game.quickstep({x:-1,y:0}));
+ for(let i=0;i<50;i++)game.tick(16.667,idle);
+ assert.ok(Math.abs(game.state.player.x-p.x+1.36)<.001);
+});

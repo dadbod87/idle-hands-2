@@ -8,6 +8,8 @@ const runs=Number(process.argv[2]??50);
 assert.ok(Number.isInteger(runs)&&runs>=1&&runs<=2000);
 const initial=Number(process.argv[3]??127);
 const slow=process.argv.includes('--slow');
+const step=process.argv.includes('--step');
+const fractional=process.argv.includes('--fractional');
 let seed=initial;
 function random(){
  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
@@ -16,7 +18,7 @@ function random(){
 const idle={x:0,y:0};
 for(const mode of ['bear','appeal','moss','final']){
  for(const reaction of [300,500,700,800,900,1000,1100]){
-  const row={mode,reaction,slow,runs,clean:0,wounded:0,lost:0,timeout:0,missedRush:0,missedSweep:0};
+  const row={mode,reaction,slow,runs,...(step?{steps:0}:{}),...(fractional?{fractional}:{}),clean:0,wounded:0,lost:0,timeout:0,missedRush:0,missedSweep:0};
   for(let i=0;i<runs;i++){
    seed=initial+i*7919;
    const game=new SoloBout();
@@ -27,7 +29,7 @@ for(const mode of ['bear','appeal','moss','final']){
    const frame=[16,33,50,67][i%4];
    while(real<45000&&!game.done){
     const prior=game.state;
-    const dt=frame+Math.floor(random()*8);
+    const dt=frame+(fractional?random()*8:Math.floor(random()*8));
     real+=dt;game.tick(dt,idle);
     const {foe,at,player,attackAt,health}=game.state;
     if(health<prior.health){
@@ -43,7 +45,11 @@ for(const mode of ['bear','appeal','moss','final']){
      assert.ok(steps.length>0);
      const p=steps[Math.floor(random()*steps.length)];
      const angle=2*Math.PI*random(),error=.17*Math.sqrt(random());
-     game.walk({x:p.x+error*Math.cos(angle),y:p.y+error*Math.sin(angle)});
+     const aim={x:p.x+error*Math.cos(angle),y:p.y+error*Math.sin(angle)};
+     // A tap fixes the destination. Test pressing Step immediately after
+     // the tap, without repeating it or steering from internal coordinates.
+     game.walk(aim);
+     if(step&&game.quickstep(idle))row.steps++;
      answer=0;
     }
     if(foe.phase==='opening'&&briarStrikeInReach(player,foe.position)){

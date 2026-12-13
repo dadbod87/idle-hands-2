@@ -24,10 +24,12 @@ export class SoloBout{
  quickstep(direction:Point){
   if(this.done)return false;
   const {at,player,facing}=this.state;
-  const target=this.route[0];
+  const target=direction.x||direction.y?undefined:this.route[0];
   const aim=direction.x||direction.y?direction:target?{x:target.x-player.x,y:target.y-player.y}:{x:-facing.y,y:facing.x};
-  if(!this.step.begin(at,aim))return false;
-  this.stop();
+  if(!this.step.begin(at,aim,!!target))return false;
+  // A tap is a destination. Finish walking to it after the burst, unless
+  // the player actively steers away or taps somewhere else.
+  if(!target)this.stop();
   return true;
  }
  private stage=-1;

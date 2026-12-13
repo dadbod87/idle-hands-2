@@ -45,7 +45,7 @@ test('pond controls survive reopening, ring once per bell and retire after the v
   assert.equal(garden.revision,before+1);
   if(garden.revision===8)show();
  }
- assert.deepEqual(tones,['bell','bell','bell','gather']);
+ assert.deepEqual(tones,['pond-mid','pond-low','pond-high','gather']);
  show();
  assert(get(n=>n.textContent?.startsWith('Seed lineage')));
  assert(!get(n=>n.dataset.step));

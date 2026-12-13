@@ -148,6 +148,8 @@ Related IH2 tasks 210, 220, 223, 227, 235.
 
 ## A10 · Interface, accessibility, audio and performance
 
+- [x] Check the original ferry master, battle loop, opening gesture, narration mix, persistent mute, tab hide and regional score transitions in [offline score tests](../../tests/crossing-score.test.ts).
+- [ ] Listen on speakers and headphones through boarding, a crowded town, first encounter, victory and a return to town. Check actual levels and autoplay on mobile.
 - [ ] Keep the world visible while inspecting gear, comparing loot or reading a clue. Make every primary control fit phone portrait, short landscape, desktop and high density displays.
 - [ ] Support keyboard-only navigation, visible focus, scalable text, non-color rarity cues, touch targets and assistive names. Keep modal focus and shortcuts predictable.
 - [x] Voice the introduction, first five clues, ending, planter lesson and lantern memories. Verify clip timing, cancellation, reduced motion and replay. See [narration proof](../evidence/company/README.md).

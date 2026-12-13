@@ -3,6 +3,9 @@ const dir=new URL('./',import.meta.url);
 const score=await fetch(new URL('score.json',dir)).then(r=>r.json()).catch(()=>null);
 const sound=new Audio();
 sound.preload='none';
+const narrating=active=>document.dispatchEvent(new CustomEvent('ih2-narrating',{detail:active}));
+sound.addEventListener('playing',()=>narrating(true));
+sound.addEventListener('pause',()=>{if(!current||current.play.textContent==='▶ Resume')narrating(false);});
 let current;
 const words=s=>Array.from(s.matchAll(/\S+/gu),m=>m[0]);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,7 +23,7 @@ style.textContent=`
 document.head.append(style);
 function finish(message=''){
  const c=current;if(!c)return;
- current=null;
+ current=null;narrating(false);
  cancelAnimationFrame(c.frame);
  sound.onended=sound.onerror=null;
  sound.pause();sound.removeAttribute('src');sound.load();

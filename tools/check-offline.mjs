@@ -21,3 +21,4 @@ run('tools/check-production.mjs');
 run('tools/package-drowned-path.mjs');
 run('tools/check-drowned-preview.mjs');
 run('--experimental-strip-types','tools/mill-proof.mjs');
+run('--experimental-strip-types','tools/package-ferry.mjs');

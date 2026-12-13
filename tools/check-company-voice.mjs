@@ -15,6 +15,8 @@ await p.addInitScript(()=>{
 });
 try{
  await p.goto(base);
+ const theme=p.locator('#overture');
+ assert(await theme.evaluate(el=>el.paused));
  const play=p.locator('.voice-controls button').first();
  await play.waitFor();
  await p.screenshot({path:'.local/company-proof/ferry.png'});
@@ -30,6 +32,7 @@ try{
  const original=await p.locator('[data-spoken]').allTextContents();
  await play.click();
  await p.waitForFunction(()=>window.narrator.currentTime>.6);
+ await p.waitForFunction(()=>{const el=document.querySelector('#overture');return el.currentTime>0&&!el.paused&&el.volume<.15;});
  assert(await p.locator('.voice-now').count());
  assert(await p.locator('[data-spoken] span[style*="hidden"]').count()>0);
  await play.click();
@@ -42,7 +45,12 @@ try{
  await p.waitForFunction(()=>window.narrator.src.includes('wax-1'));
  await p.getByText('↻ Replay',{exact:true}).waitFor();
  assert.deepEqual(await p.locator('[data-spoken]').allTextContents(),original);
+ await p.waitForFunction(()=>document.querySelector('#overture').volume>.3);
+ await p.locator('#overture-control').click();
+ assert(await theme.evaluate(el=>el.paused));
  await play.click();await p.getByText('Show all').click();
+ assert(await theme.evaluate(el=>el.paused));
+ await p.locator('#overture-control').click();
  assert.deepEqual(await p.locator('[data-spoken]').allTextContents(),original);
  const count=await p.evaluate(async score=>{
   const ctx=new AudioContext();
@@ -61,6 +69,7 @@ try{
  await p.waitForURL('**/play?**');
  await p.locator('#world canvas').first().waitFor();
  await p.waitForTimeout(900);await p.locator('#resident').click();
+ await p.waitForFunction(()=>document.querySelector('#quick-music')?.dataset.on==='true');
  await p.locator('#panel .voice-controls button').first().click();
  await p.waitForFunction(()=>window.narrator.currentTime>.25);
  await p.keyboard.press('Escape');

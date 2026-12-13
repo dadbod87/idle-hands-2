@@ -1,6 +1,6 @@
 import { WorldSounds } from '../audio/world-sounds.ts';
 import { PlaceMusic, type MusicStatus } from '../audio/place-music.ts';
-import { SCORE_NAMES, scoreForLocation } from '../audio/score.ts';
+import { SCORE_NAMES, scoreJourney } from '../audio/score.ts';
 import { isLowerRoom } from '../game/lower-pumpworks-room.ts';
 import type { Point, Room } from '../game/world.ts';
 import './place-music.css';
@@ -15,7 +15,8 @@ const statusText: Record<MusicStatus, string> = {
 
 const speaker = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="sound-waves" d="M15 9q3 3 0 6m3-9q5 6 0 12" fill="none" stroke="currentColor" stroke-width="2"/><path class="sound-slash" d="m15 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 
-export function mountPlaceMusic({ room, position, settings, compactBefore, quick, body, open }: {
+export function mountPlaceMusic({ autoMusic=false, room, position, settings, compactBefore, quick, body, open }: {
+  autoMusic?:boolean;
   room: Room;
   position?: Point;
   settings: HTMLButtonElement;
@@ -48,7 +49,8 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
   });
   moveSoundControl();
   quick.innerHTML = speaker;
-  const music = new PlaceMusic(scoreForLocation(room,position), paint);
+  const journey=scoreJourney(room,position);
+  const music = new PlaceMusic(journey.score, paint);
   const effects = new WorldSounds(paint);
   let rainPreferred = false;
   try {
@@ -80,7 +82,22 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
     controls.level.value = Math.round(music.volume * 100) + '%';
   }
 
+  let preferred=autoMusic;
+  if(autoMusic){
+    try{preferred=localStorage.getItem('ih2:company-music')!=='off';}catch{}
+    const unlock=(e:Event)=>{
+      if(!e.isTrusted||!preferred||music.active||document.hidden||!music.volume)return;
+      if(e.target instanceof Node&&(settings.contains(e.target)||quick.contains(e.target)||controls?.root.contains(e.target)))return;
+      void music.play();
+    };
+    document.addEventListener('pointerdown',unlock,true);
+    document.addEventListener('keydown',unlock,true);
+    document.addEventListener('click',unlock,true);
+    document.addEventListener('ih2-narrating',e=>music.narration((e as CustomEvent).detail===true));
+  }
   function toggle() {
+    preferred=!music.active;
+    if(autoMusic)try{localStorage.setItem('ih2:company-music',preferred?'on':'off');}catch{}
     if (music.active) music.pause();
     else void music.play();
   }
@@ -141,7 +158,12 @@ export function mountPlaceMusic({ room, position, settings, compactBefore, quick
         visibleRoom = nextRoom;
         moveSoundControl();
       }
-      music.setPlace(scoreForLocation(nextRoom,nextPosition,music.score));
+      journey.move(nextRoom,nextPosition);
+      music.setPlace(journey.score);
+    },
+    battle:(active:boolean,now:number)=>{
+      journey.combat(active,now);
+      if(journey.score!==music.score)music.setPlace(journey.score);
     },
     pause,
     setOutdoorDrizzle: (active:boolean) => effects.setOutdoorDrizzle(active),

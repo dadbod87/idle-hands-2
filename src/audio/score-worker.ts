@@ -1,3 +1,4 @@
+import {renderCrossing} from './crossing-score.ts';
 import {isRegionalScore,renderRegionalScore} from './regional-score.ts';
 import { renderLodgingScore } from './lodging-score.ts';
 import {renderOrchardScore} from './orchard-score.ts';
@@ -16,7 +17,8 @@ worker.onmessage = ({ data }) => {
     return;
   }
   try {
-    const samples = data === 'orchard' ? renderOrchardScore()
+    const samples = data === 'battle' ? renderCrossing(true)
+      : data === 'orchard' ? renderOrchardScore()
       : data === 'lodging' ? renderLodgingScore()
       : isRegionalScore(data) ? renderRegionalScore(data)
       : renderTheme(data);

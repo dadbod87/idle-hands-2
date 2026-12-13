@@ -234,6 +234,7 @@ function paintJournalReady(ready=ordinaryJournalReady){
 }
 
 const music = mountPlaceMusic({
+  autoMusic:companyMode,
   room: session.room,
   position: session.position,
   settings: document.querySelector<HTMLButtonElement>('#place-sound')!,
@@ -2723,6 +2724,10 @@ scene.onFrame = () => {
   briarControls.paint();
   paintHomeOpening();
   if(town)paintJournalReady();
+  const briarPhase=session.room===BRIAR_HOLLOW?town?.activeBriar?.field.foe.phase:undefined;
+  music.battle(session.room==='pumpworks'&&!!pumpworks?.encounterActive()||
+    isLowerRoom(session.room)&&town?.depthsView?.room===session.room&&!!town.depthsView.enemy||
+    !!briarPhase&&briarPhase!=='patrol'&&briarPhase!=='cleared',now);
   frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!town?.activeBriar?.field.health&&town.activeBriar.field.foe.phase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
   if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();paintHousingJournal();}}
   if(town&&!document.hidden)void flushMovement().catch(()=>{});

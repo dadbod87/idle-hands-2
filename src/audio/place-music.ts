@@ -9,7 +9,16 @@ export class PlaceMusic {
 
   private context?: AudioContext;
   private gain?: GainNode;
+  private speaking=false;
+  private mix(){
+    return this.volume*(this.speaking?.23:1);
+  }
+  narration(active:boolean){
+    this.speaking=active;
+    if(this.gain&&this.context)this.gain.gain.setTargetAtTime(this.mix(),this.context.currentTime,active?.04:.22);
+  }
   private voice?: AudioBufferSourceNode;
+  private fade?: GainNode;
   private worker?: Worker;
   private preparationTimer?: ReturnType<typeof setTimeout>;
   private readonly cache = new Map<PlaceScore, AudioBuffer>();
@@ -32,7 +41,7 @@ export class PlaceMusic {
   setVolume(volume: number) {
     if (!Number.isFinite(volume) || volume < 0 || volume > 1) return;
     this.volume = volume;
-    if (this.gain) this.gain.gain.value = volume;
+    if (this.gain&&this.context) this.gain.gain.setTargetAtTime(this.mix(),this.context.currentTime,.025);
     this.changed();
   }
 
@@ -43,7 +52,7 @@ export class PlaceMusic {
       context = new AudioContext();
       this.context = context;
       this.gain = context.createGain();
-      this.gain.gain.value = this.volume;
+      this.gain.gain.value = this.mix();
       this.gain.connect(context.destination);
       this.status = 'preparing';
       this.changed();
@@ -71,7 +80,7 @@ export class PlaceMusic {
   }
 
   private prepare(context: AudioContext) {
-    this.stopVoice();
+    this.stopVoice(context);
     this.cancelPreparation();
     const score = this.score;
     const cached = this.cache.get(score);
@@ -106,7 +115,7 @@ export class PlaceMusic {
         this.cancelPreparation();
         try {
           // Give each phrase room to breathe before it repeats.
-          const buffer = context.createBuffer(1, SCORE_FRAMES[score] + 8 * SCORE_RATE, SCORE_RATE);
+          const buffer = context.createBuffer(1, SCORE_FRAMES[score] + (score==='battle'?0:8*SCORE_RATE), SCORE_RATE);
           buffer.copyToChannel(new Float32Array(data.pcm), 0);
           while (this.cache.size >= 2) this.cache.delete(this.cache.keys().next().value!);
           this.cache.set(score, buffer);
@@ -127,7 +136,12 @@ export class PlaceMusic {
       this.voice = voice;
       voice.buffer = buffer;
       voice.loop = true;
-      voice.connect(this.gain!);
+      const fade=context.createGain();
+      this.fade=fade;
+      fade.gain.setValueAtTime(0,context.currentTime);
+      fade.gain.linearRampToValueAtTime(1,context.currentTime+.18);
+      voice.connect(fade);fade.connect(this.gain!);
+      voice.onended=()=>fade.disconnect();
       voice.start();
       this.status = 'playing';
       this.changed();
@@ -147,10 +161,19 @@ export class PlaceMusic {
     }
   }
 
-  private stopVoice() {
+  private stopVoice(transition?:AudioContext) {
     const voice = this.voice;
     this.voice = undefined;
+    const fade=this.fade;
+    this.fade=undefined;
     if (!voice) return;
+    if(transition&&fade){
+      const time=transition.currentTime;
+      fade.gain.cancelScheduledValues(time);
+      fade.gain.setTargetAtTime(0,time,.045);
+      voice.stop(time+.24);
+      return;
+    }
     try { voice.stop(); } catch { /* The source may not have started. */ }
     voice.disconnect();
   }

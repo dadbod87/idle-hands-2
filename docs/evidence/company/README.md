@@ -106,3 +106,11 @@ Run the disposable browser route with `tools/check-company-local.sh --path` to e
 After three repeat dives, choose an ordinary dive or spend the same single bloom on a bell song. Cross bells in the indicated order. Out-of-order bells stay silent and remain walkable. Hints respect the next required note. The first three songs reveal the ferryman’s last watch and crown the player's lantern. Normal records and records for each chart and melody stay separate.
 
 The [song state test](../../../tests/bell-songs.test.ts) checks all 1,592 reachable position and bell states across 18 chart and song pairs. The standalone preview check reopens mid-song and finishes three songs. Those checks do not verify sound output, server persistence or rendered crown placement.
+
+## Ferry and combat score
+
+The Last Ferry is an original 36-second opening in six. The Brass Watch answers in four over 24 seconds. Both use one melodic theme. Run `node tools/render-ferry.mjs` to print audio metrics and reproduce the WAV. Run `node tools/package-ferry.mjs` for an offline opening with the four original recorded clips, music and a manual combat switch in place of login.
+
+Company starts music on interaction and remembers explicit pauses. The opening and the world are separate documents. Interact in the world to unlock its audio. Narration lowers the music. Pumpworks pursuit, lower encounters and active Briar Hollow fights take priority over regional music. A 2.4-second hold smooths short pauses. Changing rooms cancels that hold. The field effects and rain controls stay independent.
+
+The [score tests](../../../tests/crossing-score.test.ts) run without speakers. The isolated Company browser suite includes a voice and music pass. Actual playback on desktop and phone remains pending for the new score.

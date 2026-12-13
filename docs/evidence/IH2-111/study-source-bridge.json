@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "9a368dbd302921aa4bedbff244a0a9195281ebb7a554bb7be1ec93052b25a5e8",
-    "src/main.ts": "963a3bb5849189861789d1cd7e9cc5228b336615afcbcdc1f61a52b9e676115d",
+    "src/main.ts": "9bcea6d248b323276f6b5b40eafa877ab4f9e6b347493c75af746e28b89ef5b7",
     "src/phaser/WorldScene.ts": "c7012229ce1ffdf48e1c938ce8f102cb45a065c1db33d785fef3c4e5f4697dfc",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "Reviewed Atlas route callbacks retaining the Night post order at the bench, Market Shelter and Willow meadow."
+  "currentTask": "Reviewed the Company music gesture and combat state routing for the Pumpworks, lower rooms and Briar Hollow."
 }

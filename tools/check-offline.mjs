@@ -20,3 +20,4 @@ run('--experimental-strip-types','--test','--test-concurrency=2',...suites);
 run('tools/check-production.mjs');
 run('tools/package-drowned-path.mjs');
 run('tools/check-drowned-preview.mjs');
+run('--experimental-strip-types','tools/mill-proof.mjs');

@@ -141,13 +141,17 @@ if(varietyStudy||launchParams.has('art-study')){
 
 const townMode=launchParams.has('town');
 const companyMode=townMode&&launchParams.has('company');
-function atlas(gardenFocus=false){
+function atlas(gardenFocus=false,millFocus=false){
  openPanel('Atlas & adventures');
  void companyBook(body,(room,id)=>goNamedDestination(room,id,async()=>{
   if(room==='square')await flushMovement(true).catch(()=>{});
-  if(!panel.open&&!needResync){feedback.textContent='Arrived. Check Atlas for the next clue.';atlas(gardenFocus);}
+  if(!panel.open&&!needResync){feedback.textContent=millFocus?'Arrived at the mill stop.':'Arrived. Check Atlas for the next clue.';atlas(gardenFocus,millFocus);}
  }),session.room==='square'?session.position:undefined,garden=>{scene.wick=garden;},
- town?.snapshot?{work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue}:undefined,gardenFocus);
+ town?.snapshot?{work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue,
+ millWalk:id=>goNamedDestination('square',id,async()=>{
+  await flushMovement(true).catch(()=>{});
+  if(!panel.open&&!needResync)atlas(false,true);
+ })}:undefined,gardenFocus,millFocus);
 }
 const saveKey = 'ih2:pilot-position:v1';
 let stored: unknown;
@@ -815,6 +819,9 @@ const town=townMode?new TownClient({
  onSupplyFavors:offered=>{
   supplyFavorPanel?.refresh();
   if(offered&&!supplyFavorPanel)feedback.textContent='A supply favor is waiting at the café. Check your Journal.';
+ },
+ onMill:phase=>{
+  if(companyMode&&(!scene.mill||phase.version>=scene.mill.version))scene.mill=phase;
  },
  onPresence:presence=>{
   scene.residents=Array.isArray(presence)?presence:[];
@@ -2649,6 +2656,10 @@ function activate(stop: Stop) {
       if(!town){if(action.kind==='cast')save();refreshRiverCast();}
       else wakeRender();
      },walkBack,riverPort,music.cue);
+     if(companyMode){
+      const mill=document.createElement('button');mill.type='button';mill.textContent='Riverwalk mill · Crew ledger';
+      mill.onclick=()=>atlas(false,true);body.prepend(mill);
+     }
      return;
     }
     body.append(paragraph(stop.text));

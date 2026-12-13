@@ -1,3 +1,4 @@
+import {newMill,millPhase,millOrder,workMill,type MillState} from '../src/game/river-mill.ts';
 import {emptyWickGarden,tendWick,type WickGarden} from '../src/game/wick-garden.ts';
 import {randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
 import type {Pool} from 'pg';
@@ -33,6 +34,10 @@ export async function createCompany(pool:Pool,invite:string){
  if(!invite.trim()||invite.length>64)throw Error('A private invitation is required.');
  await pool.query('create schema if not exists ih2_company; revoke all on schema ih2_company from public; create table if not exists ih2_company.members (seat integer primary key check(seat between 1 and 10), id text unique not null, name text not null, salt text not null, digest bytea not null, marks text[] not null default array[]::text[]); create unique index if not exists member_handle on ih2_company.members (lower(name));');
  await pool.query('create table if not exists ih2_company.gardens (id text primary key references ih2_company.members(id), state jsonb not null)');
+ await pool.query('create table if not exists ih2_company.mill (singleton boolean primary key check(singleton),state jsonb not null)');
+ await pool.query('insert into ih2_company.mill(singleton,state) values(true,$1) on conflict do nothing',[newMill()]);
+ const readMill=async():Promise<MillState>=>(await pool.query('select state from ih2_company.mill where singleton')).rows[0].state;
+ let mill=await readMill();
  const members=new Map<string,Member>();
  for(const row of (await pool.query<Member>('select id,name,marks from ih2_company.members')).rows)members.set(row.id,row);
  const sessions=new Map<string,string>();
@@ -44,6 +49,21 @@ export async function createCompany(pool:Pool,invite:string){
   issue(id:string){const token=randomBytes(24).toString('hex');sessions.set(id,token);return token;},
   valid:(id:string,key:unknown)=>typeof key==='string'&&sessions.get(id)===key,
   revoke:(id:string)=>sessions.delete(id),
+  millPhase:(now:number)=>millPhase(mill,now),
+  millView(id:string,now:number){
+   const crew=Object.entries(mill.workers).filter(([,w])=>w.count).map(([actor,w])=>({name:members.get(actor)?.name??'Traveler',count:w.count}));
+   return {...millOrder(mill,id,now),crew};
+  },
+  async millWork(id:string,location:Location,now:number,input:unknown){
+   const {version}=z.object({version:z.number().int().nonnegative()}).strict().parse(input);
+   const before=mill;
+   const next=workMill(before,id,location,now,version);
+   if(!next)return false;
+   const saved=await pool.query('update ih2_company.mill set state=$1 where singleton and state=$2::jsonb',[next,before]);
+   const confirmed=saved.rowCount===1?next:await readMill();
+   if(confirmed.version>mill.version)mill=confirmed;
+   return saved.rowCount===1;
+  },
   async garden(id:string):Promise<WickGarden>{
    const result=await pool.query('select state from ih2_company.gardens where id=$1',[id]);
    return result.rows[0]?.state??emptyWickGarden();
@@ -53,7 +73,7 @@ export async function createCompany(pool:Pool,invite:string){
    const member=members.get(id);
    if(!member?.marks.includes('commons-west'))return null;
    const before=await this.garden(id);
-   const after=tendWick(before,now,location,data.action,data.revision);
+   const after=tendWick(before,now,location,data.action,data.revision,millPhase(mill,now).open);
    if(!after)return null;
    const saved=before.revision===0?
     await pool.query('insert into ih2_company.gardens(id,state) values ($1,$2) on conflict do nothing',[id,after]):

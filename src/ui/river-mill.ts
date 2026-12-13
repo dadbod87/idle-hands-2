@@ -1,0 +1,48 @@
+import {millStop,MILL_STAGES,nearMillTask,type MillOrder,type MillPlace} from '../game/river-mill.ts';
+import {TOWN_SCHEMA} from '../game/protocol-version.ts';
+
+type Board=MillOrder&{crew:{name:string;count:number}[]};
+export function showMill(page:HTMLElement,order:Board,here:MillPlace,focus:boolean,walk:(id:string)=>void,refresh:()=>void){
+ const box=document.createElement('details');box.open=focus;
+ const summary=document.createElement('summary');
+ summary.style.cssText='cursor:pointer;padding:12px 0;font-weight:bold';
+ summary.textContent='Riverwalk mill · '+(order.open?'Open for orders':order.total+' / 18 loads');
+ box.append(summary);page.append(box);
+ if(focus)requestAnimationFrame(()=>summary.scrollIntoView({block:'start'}));
+ const note=(line:string)=>{const p=document.createElement('p');p.textContent=line;box.append(p);return p;};
+ const button=(label:string,run:()=>void)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=run;
+  b.style.cssText='white-space:normal;min-height:44px;margin:3px';box.append(b);return b;
+ };
+ const when=(timestamp:number)=>new Date(timestamp).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'});
+ if(!order.open){
+  note('Mara’s crew needs six loads per stage. Each build takes a day. The finished mill grinds compost for every gardener.');
+  for(let i=0;i<3;i++){
+   const n=Math.max(0,Math.min(6,order.total-i*6));
+   const line=note(MILL_STAGES[i]+' · '+(order.stage>i?'Built':order.stage===i&&order.curing?'Building until '+when(order.deadline):n+' / 6'));
+   const meter=document.createElement('progress');meter.max=6;meter.value=n;
+   meter.setAttribute('aria-label',MILL_STAGES[i]);meter.style.cssText='display:block;width:100%;accent-color:#397865';line.append(meter);
+  }
+ }else note('The wheel is turning. New grave blooms take 35 minutes and tide lilies take 70. Supply runs now keep the mill stocked and add to your record.');
+ note('Your deliveries · '+order.count+' · '+(order.count>=6?'Millwright':order.count>=3?'River porter':order.count?'Crew hand':'New volunteer'));
+ if(order.leg)note('Carrying '+order.cargo.toLowerCase()+' · '+order.leg+' / 2 stops. Your load is saved.');
+ if(!order.available){
+  note('Your next shift opens '+when(Math.max(order.deadline,order.nextAt))+'.');
+ }else{
+  const stop=millStop(order.destination);
+  note(order.task+' at '+stop.name+'. Deliver to Riverwalk once every six hours.');
+  if(!nearMillTask(order,here))button('Mill route · '+stop.name,()=>walk(stop.id));
+  else{
+   const submit=button(order.task,async()=>{
+    submit.disabled=true;
+    try{
+     const r=await fetch('/api/town/mill',{method:'POST',headers:{'X-IH2-Schema':TOWN_SCHEMA,'Content-Type':'application/json'},body:JSON.stringify({version:order.ticket})});
+     if(!r.ok)throw Error();
+     if(box.isConnected)refresh();
+    }catch{note('The crew couldn’t confirm this step. Refresh to see your saved load.').setAttribute('role','status');}
+   });
+  }
+ }
+ button('Refresh mill orders',refresh);
+ if(order.crew.length)note('Crew ledger · '+order.crew.map(w=>w.name+' × '+w.count).join(' · '));
+}

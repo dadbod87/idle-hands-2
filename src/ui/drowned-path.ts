@@ -21,7 +21,7 @@ export function drownedPath(host:HTMLElement,garden:WickGarden,place:WickPlace,w
   content.replaceChildren(bellHouse(state.crossing?.bells??0,!!state.tideSeed&&!state.diving));
   if(state.tideSeed&&!state.diving){
    if(state.dives)write('Crossings completed · '+state.dives+' · Last dive '+(state.crossing?.steps??0)+' steps');
-   if(!state.dives)write('A silver pod splits in your palm. You learned to grow tide lilies. Return to Willow meadow and plant one for two blossoms in 90 minutes.');
+   if(!state.dives)write('A silver pod splits in your palm. You learned to grow tide lilies. Return to Willow meadow and plant one for two blossoms per harvest.');
    write('Seed lineage · Founders’ vault · '+(state.tideHarvests??0)+' lily harvests');
    const chart=nextTide(state),site=TIDES[chart];
    write('Lantern glass · '+TIDES[state.glass??0].glass);

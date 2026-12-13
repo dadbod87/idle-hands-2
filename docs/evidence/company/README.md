@@ -80,3 +80,11 @@ The older clean baseline at 0417c2226d completed all 388 browser cases across gr
 ## Offline puzzle preview
 
 Run `node tools/package-drowned-path.mjs` then `node tools/check-drowned-preview.mjs`. The resulting `.local/The-Drowned-Path.html` runs off disk with no server or account. The preview supplies three flowers and a refill so all four boards can be played without advancing a real character. It uses the same puzzle renderer, movements and reward rules as the game with its own local storage key. The bundle test exercises the actual compiled handlers in a minimal element tree, including reopens on every chart, replenishment and changing lantern glass. It does not measure browser rendering.
+
+## Riverwalk mill
+
+The Atlas and Riverwalk sign lead to three rotating freight routes. Each shift has two pickups and a delivery. Cargo is separate from workshop supplies and survives a full stage. Each player can finish one run every six hours. Six loads start a 24-hour build. After the third build everyone can plant faster crops. Existing timers keep their dates. Late arrivals can still earn personal credit.
+
+The [four-stage drawing study](Riverwalk-Mill.svg) comes from the game graphics calls. Run `node tools/mill-proof.mjs` to verify 19 distinct load totals, motion preferences and cleanup. This proof omits terrain, actors and camera placement. The [rules tests](../../../tests/river-mill.test.ts) simulate earliest opening with one, three and ten punctual contributors at 162, 90 and 72 hours respectively. These figures exclude walking time.
+
+Pending live checks include the two-browser route in `tools/check-company-local.sh`, actual bank placement, reconnect across a deadline, and growth times in a restored town.

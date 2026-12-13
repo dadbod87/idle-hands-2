@@ -1,3 +1,4 @@
+import {showMill} from './river-mill.ts';
 import {drownedPath} from './drowned-path.ts';
 import {wickTarget,closeToWick,WICK_ROUTES,type WickGarden} from '../game/wick-garden.ts';
 import {questStep,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
@@ -39,8 +40,8 @@ export async function readWick():Promise<WickGarden>{
  if(!r.ok)throw Error();
  return (await r.json()).garden;
 }
-type Lesson={work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void;cue:(kind:'bell'|'gather')=>void};
-export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false){
+type Lesson={millWalk:(id:string)=>void;work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void;cue:(kind:'bell'|'gather')=>void};
+export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false,millFocus=false){
  const page=document.createElement('section');body.append(page);
  const note=(text:string,tag='p')=>{const p=document.createElement(tag);p.textContent=text;page.append(p);return p;};
  const action=(label:string,fn:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;page.append(b);};
@@ -49,7 +50,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
   const response=await fetch('/api/town/atlas',{headers,cache:'no-store'});
   if(response.status===401){window.location.replace('/');return;}
   if(!response.ok)throw Error();
-  const {name,marks,garden,location,now}=await response.json();
+  const {name,marks,garden,mill,location,now}=await response.json();
   onGarden(garden);
   if(!page.isConnected)return;
   const seen=new Set<string>(marks);
@@ -64,6 +65,9 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
    action('Walk to '+(id==='bench'?'the work bench':COMMONS_STOPS.find(s=>s.id===id)!.name),()=>go(id==='bench'?'workshop':'square',id));
    note('Follow the guided walk or explore on your own and check Atlas for clues.');
   }
+  if(mill&&lesson)showMill(page,mill,location,millFocus,lesson.millWalk,()=>{
+   page.remove();void companyBook(body,go,point,onGarden,lesson,false,true);
+  });
   const letters=storyArchive(seen,garden.memories);
   if(letters.length){
    const archive=document.createElement('details');
@@ -143,7 +147,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
     note((g.tideGrowing?'Tide lily · ':'')+'Ready in '+Math.ceil((g.readyAt!-now)/60000)+' min. It keeps growing while you are away and never wilts.');
     action('Check growth',()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);});
    }else if(closeToWick(g,now,location)){
-    if(target.action==='sow')note('A bloom takes 45 minutes. Each plant leaves a seed for the next one.');
+    if(target.action==='sow')note('A bloom takes '+(mill?.open?35:45)+' minutes. Each plant leaves a seed for the next one.');
     let busy=false;
     const plant=(label:string,kind:string)=>action(label,async()=>{
      if(busy)return;
@@ -154,7 +158,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
      }catch{note('Reopen Atlas to check your garden before trying again.');busy=false;}
     });
     plant(target.label,target.action);
-    if(target.action==='sow'&&g.tideSeed)plant('Plant tide lily · 90 min · 2 blooms','plant-lily');
+    if(target.action==='sow'&&g.tideSeed)plant('Plant tide lily · '+(mill?.open?70:90)+' min · 2 blooms','plant-lily');
    }else action('Garden route · '+target.name,()=>go(target.room,target.id));
   }
   note('Your town workshop, home and discoveries follow your account. The separate solo game uses this browser.');

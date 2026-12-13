@@ -299,7 +299,18 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
    if(company&&path==='/api/town/atlas'&&req.method==='GET'){
     if(!rate(id,'atlas',30,10000))return throttled(res);
     const current=await resident(id);
-    return json(res,200,{...company.member(id),garden:await company.garden(id),location:current.value,now:now()});
+    return json(res,200,{...company.member(id),garden:await company.garden(id),mill:company.millView(id,now()),location:current.value,now:now()});
+   }
+   if(company&&path==='/api/town/mill'&&req.method==='POST'){
+    if(!rate(id,'mill',6,10000))return throttled(res);
+    const input=await payload;
+    const current=await resident(id);
+    return await serial(id,res,async()=>{
+     if(!identity(req))return json(res,401,{message:'Sign in again.'});
+     if(!await company.millWork(id,current.value,now(),input))return json(res,409,{message:'Check the latest mill order and your position.'});
+     for(const peer of connections)send(peer,'river-mill',company.millPhase(now()));
+     return json(res,200,{ok:true});
+    });
    }
    if(company&&path==='/api/town/wick'&&req.method==='POST'){
     if(!rate(id,'wick',12,1000))return throttled(res);
@@ -448,6 +459,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
      if(room===BRIAR_HOLLOW)briar.pause(id);
     }
     if(reason==='expired')metrics.sseExpired++;if(reason==='backpressure')metrics.sseBackpressure++;if(reason==='oversize')metrics.sseOversize++;});connections.add(connection);dirty=true;req.on('close',()=>connection.stream.close());res.on('error',()=>connection.stream.close());send(connection,'ready',{synthetic:true});
+    if(company)send(connection,'river-mill',company.millPhase(now()));
     if(current.value.room===BRIAR_HOLLOW){
      const view=briar.snapshot(id,current.value,now());
      if(view)send(connection,'briar-practice',briarView(id,view));

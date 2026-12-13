@@ -1,3 +1,4 @@
+import {RiverMill,type MillView} from './RiverMill.ts';
 import {WickLight} from './WickLight.ts';
 import type {WickGarden} from '../game/wick-garden.ts';
 import {CoastalFriend,loadFriends,companionRoom} from './CoastalFriend.ts';
@@ -405,6 +406,8 @@ export class WorldScene extends Phaser.Scene {
     }
   }
   waveTime=Date.now;
+  mill?:MillView;
+  private riverMill?:RiverMill;
   wick?:WickGarden;
   private wickLight?:WickLight;
   private playerRing?:Phaser.GameObjects.Ellipse;
@@ -1697,7 +1700,7 @@ export class WorldScene extends Phaser.Scene {
     this.furnitureOccluders=[];
     this.decorationsDirty=true;
     this.pack=undefined;this.footfalls=undefined;
-    this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.playerRing=undefined;this.wickLight=undefined;this.speechLabels.clear();
+    this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.playerRing=undefined;this.wickLight=undefined;this.riverMill=undefined;this.speechLabels.clear();
     this.bridgeView=undefined;
     this.occluders = [];this.commonsLife=undefined;this.commonsSigns=[];
     this.frame = 0; this.facing = 'south'; this.travelled = 0;
@@ -2588,6 +2591,10 @@ export class WorldScene extends Phaser.Scene {
     const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE;
     if(this.actor.x!==x||this.actor.y!==y)this.actor.setPosition(x,y);
     if(this.actor.depth!==y)this.actor.setDepth(y);
+    if(this.mill&&this.room==='square'){
+      this.riverMill??=new RiverMill(this);
+      this.riverMill.paint(this.mill,this.skyNow(),reduced);
+    }else if(this.riverMill){this.riverMill.destroy();this.riverMill=undefined;}
     if(this.wick&&this.room==='square'){
       this.wickLight??=new WickLight(this);
       this.wickLight.paint(this.wick,x,y,time,reduced);

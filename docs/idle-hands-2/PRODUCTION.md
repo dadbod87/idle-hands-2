@@ -137,7 +137,8 @@ Related IH2 tasks 210, 220, 223, 227, 235.
 - [ ] Offer dense starter lots, waterfront cottages, orchard estates and remote land with different trees, paths, water features, gardens and room budgets.
 - [ ] Save furniture, trophies, visitor rights and guestbooks. Test host departure, revoked visits and simultaneous decorating.
 - [ ] Integrate the ferry, ruined mill and conservatory into the online town. Require deliveries, work and elapsed construction stages. Publish benefits in the world.
-- [ ] Simulate one, three and ten contributors. Set a multi-day minimum for major repairs without excluding a solo town. Never erase progress during absence.
+- [x] Simulate one, three and ten contributors at Riverwalk. Verify the three-day floor, solo completion and retained cargo across stages in [mill tests](../../tests/river-mill.test.ts).
+- [ ] Walk the mill route in two browsers, check the bank and path at each stage, reconnect after construction and verify saved cargo and late arrivals.
 - [ ] Make at least one repaired landmark open a new job, recipe, route or resident story. Verify late joiners see the changed world.
 
 ## A10 · Interface, accessibility, audio and performance

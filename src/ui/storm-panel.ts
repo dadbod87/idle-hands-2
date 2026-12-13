@@ -1,0 +1,89 @@
+import {MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
+import {TOWN_SCHEMA} from '../game/protocol-version.ts';
+import {stormArt} from './storm-art.ts';
+
+export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,walk:()=>void){
+ let view=initial,anchor=performance.now(),pending=false;
+ const local=nearStorm(place);
+ const box=document.createElement('details');box.className='ih2-storm';
+ const title=document.createElement('summary');box.append(title);
+ const art=document.createElement('div');art.innerHTML=stormArt;box.append(art);
+ const line=()=>{const node=document.createElement('p');box.append(node);return node;};
+ const cue=line();cue.setAttribute('role','status');
+ const meter=document.createElement('progress');meter.setAttribute('aria-label','Storm strength');box.append(meter);
+ const beatLine=line();
+ const controls=document.createElement('div');controls.className='commands';box.append(controls);
+ const note=line(),result=line(),roster=line(),track=line(),rules=line();
+ const skills:Record<Move,string>={spark:'Spark',shelter:'Shelter',echo:'Echo'};
+ const buttons=new Map<Move,HTMLButtonElement>();
+ const clock=()=>view.clock+Math.max(0,performance.now()-anchor);
+ function receive(fresh:StormView){
+  if(fresh.version<view.version||fresh.version===view.version&&fresh.clock<view.clock)return;
+  view=fresh;anchor=performance.now();paint();
+ }
+ async function act(move:Move){
+  if(pending||!local)return;
+  const {hunt,beat}=stormPhase(view,clock());
+  pending=true;note.textContent='';paint();
+  try{
+   const reply=await fetch('/api/town/storm',{method:'POST',headers:{'Content-Type':'application/json','X-IH2-Schema':TOWN_SCHEMA},body:JSON.stringify({hunt,beat,move})});
+   if(!reply.ok&&reply.status!==409)throw Error();
+   const data=await reply.json();
+   if(!Number.isInteger(data.version))throw Error();
+   receive(data);
+   if(!reply.ok)note.textContent='That beat passed or the move was unavailable. Check the next cue and your position.';
+  }catch{note.textContent='Could not confirm the move. Reopen Atlas before retrying.';}
+  finally{pending=false;paint();}
+ }
+ if(local){
+  for(const move of MOVES){
+   const button=document.createElement('button');button.type='button';
+   button.onclick=()=>void act(move);buttons.set(move,button);controls.append(button);
+  }
+ }else{
+  const route=document.createElement('button');route.type='button';
+  route.textContent='Follow the thunder to South meadow';route.onclick=walk;controls.append(route);
+ }
+ const guide=document.createElement('details');
+ const help=document.createElement('summary');help.textContent='How to calm the storm';
+ const advice=document.createElement('p');
+ advice.textContent='Act once every five seconds. Use Spark for 4 strength, or Echo for 2 and add 4 to the next successful Spark or Shelter from anyone. Every third beat brings lightning. Shelter counters it for 7. Spark during lightning leaves you stunned for the next beat. Early arrivals strengthen the storm. If everyone stops for 90 seconds it disperses.';
+ guide.append(help,advice);box.append(guide);
+ function paint(){
+  const now=clock(),phase=stormPhase(view,now);
+  const f=phase.active?view.fight:undefined,me=f?.you,r=view.record;
+  const spent=me?.last===phase.beat,stunned=!!me&&me.stun>phase.beat;
+  const left=Math.max(0,Math.ceil((phase.until-now)/1000));
+  const counter=r.wins>=3?8:7;
+  const heading='Stormhart · '+(f?f.hp+' / '+f.max+' strength':phase.ready?'South meadow':'Resting');
+  if(title.textContent!==heading)title.textContent=heading;
+  box.dataset.surge=String(phase.surge);
+  const message=!phase.ready?'The storm has lifted.':!f?'A white hart carries a thunderhead in its antlers.':stunned?'Stunned · wait for the next beat.':phase.surge?'Lightning! Shelter now.':phase.beat%3===1?'Lightning next beat.':'Clear skies · use Spark or Echo.';
+  if(cue.textContent!==message)cue.textContent=message;
+  meter.max=f?.max??32;meter.value=f?.hp??(phase.ready?32:0);
+  beatLine.textContent=!phase.ready?'Returns in '+left+'s':f?'Beat '+(phase.beat+1)+' · '+left+'s'+(spent?' · Move made':'')+(f.echo?' · Echo ready +4':''):local?'Choose a move to begin. Friends can join at the meadow.':'Play alone or join up to nine others.';
+  for(const [move,button] of buttons){
+   const boost=f?.echo?4:0;
+   const label=skills[move]+' · '+(move==='spark'?(phase.surge?'stun':4+boost):move==='shelter'?(phase.surge?counter:1)+boost:'2 + buff');
+   if(button.textContent!==label)button.textContent=label;
+   button.disabled=pending||spent||stunned||!phase.ready||!!f?.echo&&move==='echo';
+  }
+  result.textContent=!phase.ready&&r.lastHunt===view.hunt?'Your reward · 1 storm shard'+(r.lastRare?' and a rare prism!':'.'):'';
+  roster.textContent=f?'Crew · '+f.crew.map(m=>m.name+' ('+skills[m.move]+')').join(' · '):'';
+  track.textContent=r.wins+' wins · '+r.shards+' storm shards · '+r.prisms+' prisms · '+(r.wins>=3?'Shelter mastered (+1)':(3-r.wins)+' wins to improve Shelter');
+  rules.textContent='Contribute in the final 30 seconds to earn a personal reward, even if disconnected. Prism chance 15%. Guaranteed within '+(5-r.misses)+' rewarded wins.';
+ }
+ page.append(box);
+ box.open=local;
+ if(local)requestAnimationFrame(()=>{if(box.isConnected)title.scrollIntoView({block:'start'});});
+ const sync=(e:Event)=>receive((e as CustomEvent<StormView>).detail);
+ document.addEventListener('ih2-storm',sync);
+ box.ontoggle=paint;
+ const timer=window.setInterval(()=>{
+  if(!box.isConnected||!box.closest('dialog[open]')){
+   document.removeEventListener('ih2-storm',sync);window.clearInterval(timer);return;
+  }
+  if(box.open&&!document.hidden)paint();
+ },250);
+ paint();
+}

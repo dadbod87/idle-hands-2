@@ -564,6 +564,11 @@ export class TownClient {
   this.guestbookEpoch++;
   this.guestbookStream=true;
   this.cancelStreamRetry(true);if(!this.pending)this.notify('Connected · practice town');this.refreshFromEvent(true);this.hooks.onChatReconnect?.();this.hooks.onSupplyFavors?.();};source.onerror=()=>{if(!current())return;this.clearBriar();this.guestbookStream=false;this.revokeGuestbook();if(!this.pending)this.notify('Connection interrupted. Reconnecting; changes require server confirmation.');if(source.readyState===2){this.cancelPublicRefresh();source.close();this.events=null;this.retryClosedStream(generation,epoch);}};source.addEventListener('invalidate',reload);
+ source.addEventListener('stormhart',event=>{
+  if(!current()||typeof document==='undefined')return;
+  try{document.dispatchEvent(new CustomEvent('ih2-storm',{detail:JSON.parse((event as MessageEvent).data)}));}
+  catch{/* A new stream or Atlas read restores the fight. */}
+ });
  source.addEventListener('guestbook-scope',event=>{
   if(!current())return;
   try{

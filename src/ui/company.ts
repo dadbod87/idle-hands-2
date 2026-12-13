@@ -1,3 +1,4 @@
+import {stormPanel} from './storm-panel.ts';
 import {wickTarget,closeToWick,WICK_ROUTES,type WickGarden} from '../game/wick-garden.ts';
 import {questStep,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
@@ -54,7 +55,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
   const response=await fetch('/api/town/atlas',{headers,cache:'no-store'});
   if(response.status===401){window.location.replace('/');return;}
   if(!response.ok)throw Error();
-  const {name,marks,garden,location,now}=await response.json();
+  const {name,marks,garden,storm,location,now}=await response.json();
   onGarden(garden);
   if(!page.isConnected)return;
   const seen=new Set<string>(marks);
@@ -100,6 +101,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
   note('Ledgerwick · '+count+' / 192 sectors','h3');
   page.append(chart(seen,point));
   note(point?'The white marker shows your position. Dark squares are unexplored.':'Step outside into town to see your position.');
+  if(storm)stormPanel(page,storm,location,()=>go('square','commons-meadow'));
   const next=side.find(([id])=>!seen.has(id));
   if(next){
    note('Side quest · A place for the fair','h3');

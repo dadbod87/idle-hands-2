@@ -1,0 +1,72 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {ABANDON,BEAT,MEADOW,REST,emptyStorm,fightStorm,stormPhase,stormView,type Storm,type Move} from '../src/game/stormhart.ts';
+
+const place={room:'square',position:MEADOW.point};
+const names=Array.from({length:10},(_,i)=>'crew-bea-'+(i+1));
+function play(s:Storm,id:string,now:number,move:Move='spark',draw=(key:string)=>key===names[0] ? .1 : .9){
+ const {hunt,beat}=stormPhase(s,now);
+ const input={hunt,beat,move};
+ const result=fightStorm(s,id,place,now,input,draw);
+ assert(result);
+ assert.equal(fightStorm(result,id,place,now,input,()=>assert.fail('redrew')),null);
+ return JSON.parse(JSON.stringify(result)) as Storm;
+}
+for(const count of [1,2,3,10])test('shared hunt for '+count+' residents, one personal roll each',()=>{
+ let s=emptyStorm(),rolls=0;
+ const draw=(key:string)=>{rolls++;return key===names[0] ? .1 : .9;};
+ for(let i=0;i<15&&!s.restUntil;i++){
+  for(const [j,id] of names.slice(0,count).entries()){
+   const now=i*BEAT;
+   const act=stormPhase(s,now).surge?'shelter':j===0&&count>1?'echo':'spark';
+   s=play(s,id,now,act,draw);
+   if(s.restUntil)break;
+  }
+ }
+ assert(s.restUntil>0);
+ assert.equal(rolls,count);
+ assert.equal(Object.keys(s.records).length,count);
+ for(const id of names.slice(0,count)){
+  const view=stormView(s,id,s.restUntil-1,x=>x);
+  assert.equal(view.record.wins,1);
+  assert.equal(view.record.prisms,Number(id===names[0]));
+  assert(!('records' in view));
+ }
+ assert.equal(stormView(s,'visitor',0,x=>x).record.wins,0);
+ assert(!stormPhase(s,s.restUntil-1).ready);
+ assert(stormPhase(s,s.restUntil).ready);
+});
+test('position, stale beats, support, surge, reconnect and abandonment',()=>{
+ const [a,b]=names;
+ const input={hunt:1,beat:0,move:'spark' as const};
+ for(const p of [{...place,room:'workshop'},{room:'square',position:{x:0,y:0}}]){
+  assert.equal(fightStorm(emptyStorm(),a,p,0,input,Math.random),null);
+ }
+ let s=play(emptyStorm(),a,0,'echo');
+ assert.equal(fightStorm(s,b,place,0,{...input,move:'echo'},Math.random),null);
+ assert.equal(fightStorm(s,b,place,BEAT,input,Math.random),null);
+ s=play(s,b,0);assert.equal(s.fight!.hp,31);
+ s=play(s,b,BEAT*2);assert.equal(s.fight!.hp,31);
+ assert.equal(fightStorm(s,b,place,BEAT*3,{...input,beat:3},Math.random),null);
+ s=play(s,a,BEAT*2,'shelter');assert.equal(s.fight!.hp,24);
+ const later=BEAT*2+ABANDON;
+ assert.equal(stormPhase(s,later).active,false);
+ s=play(s,b,later);assert.equal(s.hunt,2);
+ assert.equal(s.fight!.party[a],undefined);assert.deepEqual(s.records,{});
+});
+test('the fifth clear guarantees a prism, mastery strengthens shelter',()=>{
+ let s=emptyStorm(),now=0;
+ for(let hunt=1;hunt<=5;hunt++){
+  for(let i=0;i<12;i++){
+   const phase=stormPhase(s,now);
+   const hp=s.fight?.hp??32;
+   s=play(s,names[1],now,phase.surge?'shelter':'spark');
+   if(!s.fight)break;
+   if(phase.surge)assert.equal(hp-s.fight.hp,hunt>=4?8:7);
+   now+=BEAT;
+  }
+  assert.equal(s.records[names[1]].wins,hunt);
+  assert.equal(s.records[names[1]].prisms,hunt===5?1:0);
+  now+=REST;
+ }
+});

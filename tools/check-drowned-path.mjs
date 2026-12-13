@@ -64,10 +64,39 @@ if(process.argv.includes('--seed')){
   assert((await atlas()).tideSeed);
   await p.getByRole('button',{name:'Garden route · Willow meadow'}).click();
   await p.getByRole('button',{name:/Plant tide lily/}).click({timeout:35000});
-  await p.getByText(/Tide lily · Ready/).waitFor();
+  await p.getByText(/Tide lily · Sprouting · Ready in/).waitFor();
   assert((await atlas()).tideGrowing);
+  const {id,garden,now}=await (await p.request.get(base+'/api/town/atlas',{headers})).json();
+  const pool=database(url);
+  try{
+   // Only advance the disposable test player's lily. Never alter the town clock.
+   const result=await pool.query('update ih2_company.gardens set state=$1 where id=$2 and state=$3::jsonb',
+    [{...garden,plantedAt:now-91*60000,readyAt:now-1},id,garden]);
+   assert.equal(result.rowCount,1);
+  }finally{await pool.end();}
+  const click=name=>p.getByRole('button',{name,exact:true}).click({timeout:60000});
+  await click('Check growth');
+  await click('Gather the bloom');
+  const post=n=>p.locator('summary').filter({hasText:'Night post · '+n+' / 6 cards'});
+  await post(0).click();
+  await click('Post route · Work bench');
+  await click('Press a keepsake · 1 bloom');
+  await post(1).waitFor();
+  await p.keyboard.press('Escape');
+  await p.locator('#resident').click();
+  await post(1).click();
+  await click('Press a keepsake · 1 bloom');
+  await post(2).waitFor();
+  await click('Post route · Market Shelter');
+  const before=await atlas();
+  await click('Two letters · 2 cards for 2 seals');
+  await post(0).waitFor();
+  const replay=await p.request.post(base+'/api/town/wick',{headers,data:{revision:before.revision,action:'send-pair'}});
+  assert.equal(replay.status(),409);
+  assert.equal((await atlas()).post.seals,2);
+  await shot('night-post');
   assert.deepEqual(errors,[]);
-  console.log('PASS 22 moves, chart reopen, seed vault, return walk and lily planting');
+  console.log('PASS 22 moves, chart reopen, seed vault, return walk lily harvest, two keepsakes and one payout');
  }catch(e){await shot('path-error');console.log((await p.locator('body').innerText()).slice(-500));throw e;}
  finally{await browser.close();}
 }

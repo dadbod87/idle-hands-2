@@ -92,6 +92,7 @@ Related IH2 tasks 219, 222, 236, 239, 244, 245.
 Related IH2 tasks 205, 207, 209, 212, 214, 218.
 
 - [x] Plant a personal grave bloom, refuse early collection, resolve two simultaneous harvests once, craft a lantern and light the first crossing in a controlled-time browser test. See [garden](../evidence/company/README.md).
+- [x] Reconnect to PostgreSQL after 45 real minutes, authenticate and verify one successful cut from two requests. See [elapsed result](../evidence/company/README.md).
 - [ ] Repeat the bloom route on a real 45-minute clock with a disconnect and restart. Confirm the player can collect exactly once.
 - [x] Unlock the Drowned Path after three memories. Verify all 189 position and bell states, the reusable tide lily seed and two-flower harvest in [local rule tests](../../tests/company-garden.test.ts).
 - [x] Test three repeatable pond layouts, one-bloom entry, best route records and earned lantern glass across 434 additional [puzzle states](../../tests/company-garden.test.ts).

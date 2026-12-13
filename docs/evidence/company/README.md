@@ -94,3 +94,9 @@ Pending live checks include the two-browser route in `tools/check-company-local.
 After three lantern memories the Atlas offers Night post. A bloom can fund a dive, light another crossing or become one keepsake at the workshop bench. The player can store six cards across visits. Market Shelter accepts two cards for two seals or six for eight. Unspent seals persist. Six seals buy permanent garden lights. One at Willow meadow warms a future planting, saving five minutes per bloom or ten per lily. The bonus stacks once with mill compost and leaves any current crop alone.
 
 The [commission tests](../../../tests/night-post.test.ts) serialize after each action and retry stale requests. [Garden tests](../../../tests/wick-growth.test.ts) check four visual phases and unchanged harvest times. [Pack tests](../../../tests/pack-pins.test.ts) check the copper rivet, silver pennant and gilded wheel across builds and directions. Pins come from one, three and six Riverwalk deliveries. Live multiplayer placement and saves for this batch need a fresh server and browser pass.
+
+### Real elapsed garden return · December 12, 2026
+
+The isolated Company database test planted at 23:44:57.423 UTC and closed its connection pool. An early harvest failed. At the December 13 00:29:57.423 UTC deadline the same Node process opened a new pool and Company instance, authenticated again, matched the stored garden, then submitted two simultaneous cuts for the same revision. Exactly one succeeded. The reread balance was one bloom at 2,700,122 ms elapsed. No time override. This run used the code loaded at planting and predates warm soil and the new phase artwork. Browser and process restart remain separate checks.
+
+Run the disposable browser route with `tools/check-company-local.sh --path` to exercise the vault, lily harvest, card pressing, panel reopen, delivery and stale payout. It moves the test lily deadline for speed. The extended route is pending browser execution.

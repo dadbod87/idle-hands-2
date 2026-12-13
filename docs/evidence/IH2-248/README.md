@@ -82,3 +82,68 @@ None of the 112,000 trials exceeded the 45-second limit. These independent simul
 [Window totals and checkpoints](overnight.json) cover 24 starts at approximately 15-minute intervals from 22:13 through 03:58, including one short final trial before 04:00. Each start ran focused Node checks, then a real-time simulation with ten clients. The first window exercised the Bailiff alone. The remaining windows exercised the Bailiff, Appeal, Final appeal and Mossward with simulated view delays from 0 through 180 ms. The runner submits duplicate actions to test replay and interrupts every ninth cycle during an attack warning.
 
 Across 403,615 ticks there were 38,345 wins, 38,345 victory callbacks, 1,359 deliberate pauses and 0 expired queued counters. The longest observed tick gap was 70 ms. All 24 regression batches finished without failures or a retry. Database-dependent checks were skipped. This is a test of the in-process practice logic, not a load test or a count of persisted rewards. Do not add the separate hour-long trial or scripted reaction trials to these totals.
+
+## December 13 morning · Solo practice and town usability
+
+Play the local build at 60820718. The Solo clearing uses the same original bear painter and hit geometry as Briar practice. The fir and mushroom border, Step action, rewind diagram and print reward belong to the separate Solo page. A stepped path still collides, still costs health if it ends inside the attack, and still needs a deliberate counter. The shared town did not gain a client movement shortcut.
+
+| Observed in Chrome | Player benefit and remaining question |
+| --- | --- |
+| [Locked rush](solo-1280-sidestep.png) | The rounded edge counts. A tapped destination inside the warning gets a cross. Does a new player know to leave the whole lane? |
+| [Two thumbs](solo-320-two-thumbs.png) | The direction ring stays visible as Step starts its cooldown. Try it on actual hardware with the second thumb near the bezel. |
+| [Last hit](solo-320-last-hit.png) | Scrub from the locked aim through impact. The dots and diamonds use recorded feet and legal counter positions. The drawing shows the attack geometry and omits terrain. |
+| [Woodland press](solo-390-print.png) and [short landscape](solo-667-print.png) | A win produces a private 960 × 1,280 PNG of the clearing with a court note. Only the latest win stays in memory. The test decoded the local image and compared its save link, without writing to a user's Downloads folder. |
+| [Tool swap](phone-tool.png) | A 320 × 640 player can hold the saw and see the tool socket at the same time. Captured at 94dba268. |
+
+### Fractional frames
+
+A browser run exposed a positive time remainder too small to advance the Quickstep clock. The game discards sub-microsecond frame tails and breaks on zero progress. Tests include nonintegral frames and both practice speeds. A second movement trial found that a tap followed by Step could drop the remainder of the path. Short taps now cap the burst and longer taps finish by walking until overridden. In an initial 800 ms trial, 274 of 400 scripted bouts finished untouched before the destination fix and 400 afterwards.
+
+[Full-speed matched results](footwork-827.json) use gameplay 850e60c5. Reproduce with `node --experimental-strip-types tools/briar/footwork-study.mjs 2000 827 --fractional`, then add `--step`. The only change to the policy is pressing Step after a tap whenever ready. Each cell is untouched clears across 8,000 independent scripted bouts. The script knows legal footprints and adds a small aiming error. It does not estimate how frequently humans will win.
+
+| Delay | Tap | Tap then Step |
+| --- | ---: | ---: |
+| 300 ms | 8,000 | 8,000 |
+| 500 ms | 8,000 | 8,000 |
+| 700 ms | 8,000 | 8,000 |
+| 800 ms | 7,480 | 8,000 |
+| 900 ms | 6,034 | 7,902 |
+| 1,000 ms | 2,596 | 6,736 |
+| 1,100 ms | 2,101 | 3,089 |
+
+No trial timed out. At 1,100 ms even Step left 2,370 defeats. Timing and positioning still matter.
+
+### Browser measurements
+
+Run `npm run build:briar`, then `node tools/briar/browser.mjs` with Chrome available. The browser loads the single file offline. Time to Safe trail includes the automation wait from navigation. The sample spans first movement through the results menu, including screenshot overhead. Values are browser animation-frame timestamps. They cannot measure GPU presentation or promise phone performance. All phone views emulate touch and reduced motion. Audio checks exercise opt-in, sample playback and mute. Listening on a physical phone is still open.
+
+| CSS pixels | Safe trail | Frame intervals | Median | 95th percentile |
+| --- | ---: | ---: | ---: | ---: |
+| 1280 × 800 | 142 ms | 192 | 16.7 ms | 16.7 ms |
+| 320 × 640 | 137 ms | 200 | 16.7 ms | 16.8 ms |
+| 390 × 844 | 139 ms | 201 | 16.7 ms | 16.8 ms |
+| 667 × 375 | 161 ms | 200 | 16.7 ms | 16.7 ms |
+| 844 × 390 | 125 ms | 201 | 16.7 ms | 16.7 ms |
+
+### Repeated inputs
+
+`node --experimental-strip-types tools/briar/mixed-input.mjs 100000` runs 100,000 deterministic trials with a 1,700-frame cap per trial. Inputs include direction changes, taps, repeated Step, changing practice speed, canceled walks, healing, counters and a small fraction of frame gaps above 125 ms. Starting simulation clocks range from under a second to five days. The test checks legal positions and per-frame displacement, an advancing clock, bounded hit history, blocked second steps, health limits and one result per terminal bout.
+
+The run at 60820718 made 49,663,618 updates and 211,714 quicksteps. All 167,283 immediate repeated steps were refused. There were 97,101 wins, 674 defeats and 2,225 undecided trials at the frame cap. Incomplete trials include deliberate stops. There were no failed assertions. The checked-in tool uses the same simulation with repo-relative imports, a count guard and a single final output line.
+
+### What passed at each checkpoint
+
+The complete disposable browser run at 604553fb exercised 388 distinct cases. Shard results were 140/141, 116/119 and 126/128. The six failures exposed a real 320 px equipment drag issue and five test assumptions about navigation, nested disclosures, healing after a clean win and independent cooldowns. No automatic test retries were used to turn that baseline green. Later runs are separate evidence.
+
+At 94dba268 the live practice route and two nearby chat cases passed, as did all 11 workshop cases. The new planter trip reached the second depot from the pinned recipe on a 320 px phone at doubled text. Follow-up changes corrected the expected headwear order, the equipped blade stat list and keyboard navigation through the pin. At 06928a40 the equipment comparison, the lower chamber cooldown and three personal tools cases passed.
+
+At 60820718, npm run build, npm run build:briar, node tools/portable-solo.mjs, python3 tools/pack-portable.py, node tools/briar/browser.mjs, node tools/check-portable.mjs and npm run check:offline passed. The portable town covered the chart, pocket, planting and reload at 1440 and 320 px. bash tools/check-server-disposable.sh ran 1,043 checks on local PostgreSQL 16 with zero failures and zero skips. Real database restarts retained housing, job progress, the journal and the active outing. Vite still warns about large chunks. The checks use synthetic residents and no hosted town.
+
+### Portable artifacts
+
+The regular packing script verifies extraction and all 427 file contents. The delivered copy moves the files to the root of the ZIP and uses Readme.txt for START HERE.txt. Byte verification covers every uncompressed entry, including licenses. Use a stable folder and browser profile. The practice page keeps no persistent progress.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Briar-Hollow.html | 1,784,695 | be60c6ae6ffe954e3f1c2b989364203d8dee21496cbcd4abb30d4f95caee105e |
+| Idle-Hands-2-Solo.zip | 2,104,980 | 6b23e12b38fc23335fb587409e860d8376787ae178472b7dbeb14ca489e6fa24 |

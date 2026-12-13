@@ -1,3 +1,9 @@
+## December 13 · Solo quickstep and workshop routes
+
+Continue [IH2-248](handoffs/2026-12-12-footwork.md) on local feat/stormhart-footwork. Gameplay 60820718 has the press, the last-hit viewer, directional Step, the Journal ingredient route, workshop origin picker and recent chat search. [Evidence and limitations](../evidence/IH2-248/README.md) separate the full baseline, later targeted browser runs and real PostgreSQL restarts. No deployment or main change.
+
+Next, observe a new player on a physical phone. Check whether the tapped destination, Step, and counter cue make sense without coaching. Keep the existing traveler review open. Repeat the full browser gate on a single candidate before considering a merge.
+
 ## December 13 · Moving combat and overnight playtest
 
 Resume [IH2-248](handoffs/2026-12-12-footwork.md) on local feat/stormhart-footwork. This includes the later Riverbank wardrobe through 92660601. Gameplay checkpoint 11144320 includes Solo practice, Bare paws, the private incident quest, chat drafts, trade titles, gear history and a furniture source picker. Check local status and the latest commits before continuing.

@@ -1,3 +1,9 @@
+## December 13 · The People v. Your Shoes
+
+In Solo Briar Hollow, steer and tap Step or press Q to dart sideways. Tap a destination first to keep walking after the burst. An X warns that your destination is in the marked attack. You still have to get clear. After a hit, open Practice and scrub Last hit. After a win, save your print at the woodland press. Pip has follow-up questions.
+
+Pin one recipe at the bench and follow the ingredients in Journal during this visit. Workshop previews show the piece and its source. The Gear pocket keeps packed tools closer to their slots. In the shared practice town, find recent chat by resident, place or words. Muted speakers stay hidden.
+
 ## December 13 · The bear ate the chalk
 
 Try Bare paws in Solo practice. Four bouts, no footprints, no snack. One hit and you’re out. Check the six ribbons under Practice and listen to the rush and sweep before going back in. Click to walk, drag to steer and release to stop.

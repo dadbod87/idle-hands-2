@@ -1,5 +1,5 @@
 import {gameMotion} from '../ui/motion-preference.ts';
-import {stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,movePower,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
+import {stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,stormPreview,stormCredit,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {stormArt} from './storm-art.ts';
 
@@ -122,9 +122,8 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   meter.max=f?.max??32;meter.value=f?.hp??(phase.ready?32:0);
   beatLine.textContent=!phase.ready?'Returns in '+left+'s':f?'Beat '+(phase.beat+1)+' · '+left+'s'+(spent?' · Move made':'')+(f.echo?' · Echo ready +4':''):local?'Choose a move to begin. Friends can join at the meadow.':'Play alone or join up to nine others.';
   for(const [move,button] of buttons){
-   const boost=f?.echo?4:0;
-   const points=movePower(move,r,phase.surge,!me);
-   const label=skills[move]+' · '+(!points?'stun':move==='echo'?points+' · +4 next':points+boost);
+   const hit=stormPreview(view,now,move);
+   const label=skills[move]+' · '+(move==='echo'&&f?.echo?'Primed':(hit.dealt||'stun')+' · '+hit.hint+(move==='echo'&&hit.remaining?' · +4 next':''));
    if(button.textContent!==label)button.textContent=label;
    button.disabled=pending||spent||stunned||!phase.ready||!!f?.echo&&move==='echo';
   }
@@ -133,7 +132,11 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   if(result.textContent!==saved)result.textContent=saved;
   roster.textContent=f?'Crew · '+f.crew.map(m=>m.name+(m.title?' · '+m.title:'')+(m.sigil?' · '+STONES[m.sigil].name:'')+' ('+skills[m.move]+')').join(' · '):'';
   track.textContent=r.wins+(r.wins===1?' win':' wins')+' · '+r.shards+(r.shards===1?' storm shard':' storm shards')+' · '+r.prisms+(r.prisms===1?' prism':' prisms')+' · '+(r.wins>=3?'Shelter mastered (+1)':(3-r.wins)+(r.wins===2?' win':' wins')+' to improve Shelter');
-  if(me)beatLine.textContent+=' · Your HP '+huntHealth(me,phase.beat)+' / '+HUNT_HP;
+  if(me){
+   const credit=stormCredit(me,now);
+   beatLine.textContent+=' · Your HP '+huntHealth(me,phase.beat)+' / '+HUNT_HP+
+    (credit.eligible?' · Personal roll active · '+credit.seconds+'s':' · Deal damage to qualify for loot');
+  }
   rules.textContent='Contribute in the final 30 seconds to earn a personal reward, even if disconnected. Prism chance 15%. Guaranteed within '+(5-r.misses)+(r.misses===4?' rewarded win.':' rewarded wins.');
  }
  page.append(box);

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ABANDON,BEAT,MEADOW,REST,newStormReward,stormReceipt,emptyStorm,attune,fightStorm,stormPhase,stormView,type Storm,type Move} from '../src/game/stormhart.ts';
+import {stormPreview,stormCredit,GRACE,ABANDON,BEAT,MEADOW,REST,newStormReward,stormReceipt,emptyStorm,attune,fightStorm,stormPhase,stormView,type Storm,type Move} from '../src/game/stormhart.ts';
 
 const place={room:'square',position:MEADOW.point};
 const names=Array.from({length:10},(_,i)=>'crew-bea-'+(i+1));
@@ -181,4 +181,48 @@ test('a confirmed private drop is shown once and the receipt survives closing th
  assert.equal(newStormReward(before,late),undefined);
  assert.match(stormReceipt(late.record),/Hunt 1.*shard.*rare prism.*watch seal/);
  assert.equal(stormReceipt(spectator.record),'');
+});
+
+test('a finishing move at low health cannot preview a knockout or overheal',()=>{
+ const s=play(emptyStorm(),'a',0);
+ s.fight!.hp=2;
+ s.fight!.party.a.health=1;
+ const view=stormView(s,'a',BEAT,id=>id);
+ const hit=stormPreview(view,BEAT,'spark');
+ assert.equal(hit.hint,'Finish');
+ assert.equal(hit.dealt,2);
+ assert.equal(hit.response.change,0);
+ assert.equal(play(s,'a',BEAT,'spark').records.a.finisherDamage,2);
+ assert.equal(stormPreview(view,BEAT,'shelter').hint,'Heal +12');
+ const late=stormPreview(stormView(s,'b',BEAT,id=>id),BEAT,'spark');
+ assert.equal(late.extra,9);
+ assert.equal(late.remaining,7);
+ assert.equal(late.hint,'Risk −12');
+});
+test('a support contribution refreshes personal credit, a missed spark does not',()=>{
+ let s=play(emptyStorm(),'a',0,'echo');
+ assert.equal(stormCredit(undefined,0).eligible,false);
+ s=play(s,'a',BEAT,'shelter');
+ const miss=play(s,'a',2*BEAT,'spark');
+ const member=miss.fight!.party.a;
+ assert.deepEqual(stormCredit(member,BEAT+GRACE-1),{eligible:true,seconds:1});
+ assert.equal(stormCredit(member,BEAT+GRACE).eligible,true);
+ assert.equal(stormCredit(member,BEAT+GRACE+1).eligible,false);
+});
+test('every legal preview matches the next confirmed exchange for arrivals, lightning and Echo',()=>{
+ for(const hp of [1,4,7,20,32])for(const beat of [1,2,3])for(const primed of [true,false]){
+  const s=play(emptyStorm(),'a',0,primed?'echo':'spark');
+  s.fight!.hp=hp;
+  for(const id of ['a','b'])for(const move of ['spark','shelter','echo'] as const){
+   if(primed&&move==='echo')continue;
+   const now=beat*BEAT;
+   const preview=stormPreview(stormView(s,id,now,key=>key),now,move);
+   const confirmed=play(s,id,now,move);
+   assert.equal(confirmed.fight?.hp??0,preview.remaining);
+   if(confirmed.fight){
+    assert.equal(confirmed.fight.party[id].health,preview.response.health);
+    assert.equal(confirmed.fight.party[id].dealt,preview.dealt);
+   }else assert.equal(confirmed.records[id].finisherDamage,preview.dealt);
+  }
+ }
 });

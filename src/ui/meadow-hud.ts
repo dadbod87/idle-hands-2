@@ -1,4 +1,4 @@
-import {newStormReward,resolveCounter,huntHealth,HUNT_HP,MOVES,movePower,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
+import {newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
 import {showMeadowLoot,castInMeadow,currentCast,meadowSignal} from '../art/storm-weather.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import './meadow-hud.css';
@@ -57,10 +57,16 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   finally{busy=false;paint(visible);}
  }
  const labels={spark:'Spark',shelter:'Shelter',echo:'Echo'};
+ const marks:Record<Move,string>={
+  spark:'<path d="M13 1 4 14h6l-1 9 11-14h-7z" fill="#ffda64"/><path d="M4 3v4M2 5h4M19 17v4M17 19h4"/>',
+  shelter:'<path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6z" fill="#9be1cd"/><path d="m7 12 5-5 5 5m-5-5v10"/>',
+  echo:'<path d="M9 6Q3 12 9 18M15 6q6 6 0 12M6 2Q-3 12 6 22M18 2q9 10 0 20"/><path d="m12 8 2 4-2 4-2-4z" fill="#d4b1ff"/>'
+ };
  const buttons=MOVES.map(move=>{
   const b=document.createElement('button');b.type='button';b.onclick=()=>void act(move);
-  b.innerHTML='<b></b><em></em>';
-  bar.querySelector('nav')!.append(b);return {b,name:b.firstElementChild!,risk:b.lastElementChild!};
+  b.dataset.move=move;
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+marks[move]+'</svg><b></b><em></em>';
+  bar.querySelector('nav')!.append(b);return {b,name:b.querySelector('b')!,risk:b.lastElementChild!};
  });
  function paint(show:boolean){
   visible=show;
@@ -94,15 +100,19 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   bar.classList.toggle('surge',phase.surge);
   if(bar.querySelector('nav')!.hidden===phase.ready)bar.querySelector('nav')!.hidden=!phase.ready;
   buttons.forEach(({b,name,risk},i)=>{
-   const move=MOVES[i],points=movePower(move,r,phase.surge,!self);
-   const label=labels[move]+' '+(points?points+(f?.echo&&move!=='echo'?4:0):'⚠');
-   const help=move==='shelter'?'Block and heal '+(phase.surge?20:12)+' HP':move==='echo'?'Prime +4 damage · take '+(phase.surge?22:6)+' HP':phase.surge?'Lightning stuns you and costs 36 HP':'Strike · take 12 HP';
+   const move=MOVES[i],hit=stormPreview(view!,now,move);
+   const label=labels[move]+' '+(hit.dealt||'⚠');
+   const blocked=!!f?.echo&&move==='echo';
+   const preview=blocked?'Primed':hit.hint;
+   const help=blocked?'Use Spark or Shelter to release the Echo.':hit.dealt+' damage · '+preview+
+    (move==='echo'&&hit.remaining?' · +4 to the next damaging Spark or Shelter':'')+
+    (hit.extra?' · Joining adds '+hit.extra+' storm strength':'');
    if(b.title!==help)b.title=help;
    if(name.textContent!==label)name.textContent=label;
-   const {change,health:after}=resolveCounter(health,move,phase.surge);
-   const preview=move==='shelter'?change?'Heal +'+change:'Block':after===0?'Knockdown':move==='spark'&&phase.surge?'Stun −36':'Risk −'+Math.abs(change);
    if(risk.textContent!==preview)risk.textContent=preview;
-   const off=busy||!!cast||spent||stun||!phase.ready||!!f?.echo&&move==='echo';
+   const finish=!blocked&&!hit.remaining;
+   if(finish!==b.hasAttribute('data-finish'))b.toggleAttribute('data-finish',finish);
+   const off=busy||!!cast||spent||stun||!phase.ready||blocked;
    if(b.disabled!==off)b.disabled=off;
   });
  }

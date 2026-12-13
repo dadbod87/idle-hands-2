@@ -26,3 +26,20 @@
 #meadow-fight button:enabled:hover,#meadow-fight button:focus-visible{outline:2px solid #fff3c8;outline-offset:1px}
 #meadow-fight button b,#meadow-fight button em{display:block}
 #meadow-fight button em{font:600 11px/1.2 system-ui}
+
+#meadow-fight button[data-move] {
+ display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:auto auto;
+ align-content:center;align-items:center;column-gap:3px;padding-inline:4px;
+ background:linear-gradient(#fff6df,#efd3ab);border-bottom:3px solid #aa7853;
+}
+#meadow-fight button svg { grid-row:1 / 3;width:22px;height:22px; }
+#meadow-fight button[data-move=shelter] { background:linear-gradient(#efffef,#b3dccb);border-bottom-color:#578b79; }
+#meadow-fight button[data-move=echo] { background:linear-gradient(#fbf3ff,#d7c5ed);border-bottom-color:#85689c; }
+#meadow-fight.surge button[data-move=shelter],#meadow-fight button[data-finish]:enabled {
+ background:linear-gradient(#fff3ac,#ffc459);border-color:#fff4b5;border-bottom-color:#bc7931;
+}
+#meadow-fight button:is(:enabled:active) { box-shadow:inset 0 2px 5px #51381e44; }
+@media(max-width:389px),(max-height:540px){
+ #meadow-fight button[data-move] { grid-template-columns:minmax(0,1fr);padding-inline:1px;font-size:13px; }
+ #meadow-fight button svg { display:none; }
+}

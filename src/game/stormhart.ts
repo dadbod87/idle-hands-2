@@ -62,6 +62,31 @@ export function resolveCounter(hp:number,move:Move,surge:boolean){
  const health=Math.max(0,Math.min(HUNT_HP,hp+change));
  return {health,change:health-hp};
 }
+// Join scaling, primed Echo and lethal contact must match the displayed preview.
+function exchange(hp:number,crew:number,opening:boolean,beat:number,move:Move,record:Trophy,surge:boolean,echo:boolean,health:number){
+ const extra=opening&&crew>0&&beat<2?9:0;
+ const damage=movePower(move,record,surge,opening);
+ const boost=echo&&move!=='echo'&&damage>0;
+ const dealt=Math.min(hp+extra,damage+(boost?4:0));
+ const remaining=hp+extra-dealt;
+ const response=remaining?resolveCounter(health,move,surge):{health,change:0};
+ return {extra,damage,boost,dealt,remaining,response};
+}
+export function stormPreview(view:StormView,now:number,move:Move){
+ const phase=stormPhase(view,now);
+ const fight=phase.active?view.fight:undefined;
+ const health=huntHealth(fight?.you,phase.beat);
+ const hit=exchange(fight?.hp??32,fight?.crew.length??0,!fight?.you,phase.beat,move,view.record,phase.surge,!!fight?.echo,health);
+ const {change,health:after}=hit.response;
+ const hint=!hit.remaining?'Finish':move==='shelter'?change?'Heal +'+change:'Block':
+  after===0?'Knockdown':move==='spark'&&phase.surge?'Stun −'+Math.abs(change):'Risk −'+Math.abs(change);
+ return {...hit,hint};
+}
+export function stormCredit(member:{turns:number;at:number}|undefined,now:number){
+ if(!member?.turns)return {eligible:false,seconds:0};
+ const remaining=member.at+GRACE-now;
+ return {eligible:remaining>=0,seconds:Math.max(0,Math.ceil(remaining/1000))};
+}
 export function fightStorm(s:Storm,id:string,p:StormPlace,now:number,input:StormInput,draw:(id:string)=>number):Storm|null{
  const phase=stormPhase(s,now);
  if(!nearStorm(p)||!phase.ready||phase.hunt!==input.hunt||phase.beat!==input.beat)return null;
@@ -71,20 +96,12 @@ export function fightStorm(s:Storm,id:string,p:StormPlace,now:number,input:Storm
  if(last&&(last.last>=beat||last.stun>beat))return null;
  const size=Object.keys(prior?.party??{}).length;
  if(!last&&size>=10)return null;
- const extra=!last&&size&&beat<2?9:0;
- const f:Fight={start:prior?.start??now,last:now,hp:(prior?.hp??32)+extra,max:(prior?.max??32)+extra,
-  party:{...prior?.party},echo:prior?.echo??false};
  const record=s.records[id]??beginner();
  const exposed=surge&&move==='spark';
- if(move==='echo'&&f.echo)return null;
- const damage=movePower(move,record,surge,!last);
- const boost=f.echo&&move!=='echo'&&damage>0;
- if(boost)f.echo=false;
- if(move==='echo')f.echo=true;
- const dealt=Math.min(f.hp,damage+(boost?4:0));
- f.hp-=dealt;
- const health=huntHealth(last,beat);
- const response=f.hp?resolveCounter(health,move,surge):{health,change:0};
+ if(move==='echo'&&prior?.echo)return null;
+ const {extra,damage,boost,dealt,remaining,response}=exchange(prior?.hp??32,size,!last,beat,move,record,surge,!!prior?.echo,huntHealth(last,beat));
+ const f:Fight={start:prior?.start??now,last:now,hp:remaining,max:(prior?.max??32)+extra,
+  party:{...prior?.party},echo:move==='echo'||!!prior?.echo&&!boost};
  const deed=move==='shelter'&&surge?COUNTER:move==='echo'?RESOUND:move==='spark'&&!surge?SPARK:0;
  f.party[id]={...response,dealt,deeds:(last?.deeds??0)|deed,last:beat,at:damage?now:last?.at??-1,turns:(last?.turns??0)+Number(damage>0),stun:response.health===0?beat+3:exposed?beat+2:0,move};
  const next:Storm={...s,hunt,version:s.version+1,fight:f};
@@ -93,7 +110,7 @@ export function fightStorm(s:Storm,id:string,p:StormPlace,now:number,input:Storm
  next.restUntil=now+REST;
  next.records={...s.records};
  for(const [key,m] of Object.entries(f.party)){
-  if(!m.turns||now-m.at>GRACE)continue;
+  if(!stormCredit(m,now).eligible)continue;
   const old=s.records[key]??beginner();
   const rare=old.misses>=4||draw(key)<.15;
   const watch=meadowWatch(now,old,m);

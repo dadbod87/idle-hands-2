@@ -3,7 +3,7 @@ import {canStand,clearSegment,routeTo,type Point} from './world.ts';
 import {distance,warningHits,sweepHeading,SWEEP_RADIUS,type LowerWarning} from './lower-pumpworks.ts';
 import {FIELD_WEAPONS,fieldReach} from './field-weapons.ts';
 
-import {HOLLOW_WORLD,HOLLOW_START,HOLLOW_POSTS,HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} from './briar-hollow-room.ts';
+import {HOLLOW_NORTH,HOLLOW_WORLD,HOLLOW_START,HOLLOW_POSTS,HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} from './briar-hollow-room.ts';
 export {HOLLOW_WORLD,HOLLOW_START,HOLLOW_POSTS,HOLLOW_HEALTH,HOLLOW_FOE_HEALTH} from './briar-hollow-room.ts';
 
 const patrol:readonly Point[]=[{x:12.5,y:8.1},{x:14.2,y:8.5},{x:13.4,y:9.2},{x:11.4,y:8.8}];
@@ -34,7 +34,7 @@ export function startHollow(at=0,variant?:BriarVariant):BriarState{
 }
 
 export function inHollow({x,y}:Point){
- return x>=HOLLOW_POSTS.left&&x<=HOLLOW_POSTS.right&&y>=4.25&&y<HOLLOW_POSTS.y;
+ return x>=HOLLOW_POSTS.left&&x<=HOLLOW_POSTS.right&&y>=HOLLOW_NORTH&&y<HOLLOW_POSTS.y;
 }
 
 export function briarBoutFinished(field:{health:number;foe:{phase:Phase}}){

@@ -8,6 +8,7 @@ import {ART,facingFor,walkFrame,type Facing} from '../../src/art/kit.ts';
 import {residentFrame} from '../../src/art/variety.ts';
 import {renderFieldCue,type FieldCue} from '../../src/audio/combat-cues.ts';
 import {TILE} from '../../src/game/world.ts';
+import {HOLLOW_NORTH,HOLLOW_POSTS,HOLLOW_START} from '../../src/game/briar-hollow-room.ts';
 
 declare const TRAVELER:string;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -108,7 +109,7 @@ class Clearing extends Phaser.Scene{
    canvas.focus({preventScroll:true});
    const box=canvas.getBoundingClientRect();
    const p=this.cameras.main.getWorldPoint((e.clientX-box.left)*canvas.width/box.width,(e.clientY-box.top)*canvas.height/box.height);
-   bout.walk({x:Phaser.Math.Clamp(p.x/TILE-.5,7.5,18.5),y:Phaser.Math.Clamp(p.y/TILE-.5,4.25,15.6)});
+   bout.walk({x:Phaser.Math.Clamp(p.x/TILE-.5,HOLLOW_POSTS.left,HOLLOW_POSTS.right),y:Phaser.Math.Clamp(p.y/TILE-.5,HOLLOW_NORTH,HOLLOW_START.y)});
   });
   ready=true;
  }

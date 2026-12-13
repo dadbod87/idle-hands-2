@@ -3,6 +3,7 @@ import type {Point,Stop,World} from './world.ts';
 export const HOLLOW_HEALTH=6,HOLLOW_FOE_HEALTH=7;
 export const BRIAR_HOLLOW='briar-hollow' as const;
 export const HOLLOW_START={x:12.5,y:15.6} as const satisfies Point;
+export const HOLLOW_NORTH=4.25;
 export const HOLLOW_POSTS={left:7.5,right:18.5,y:12.5};
 export const HOLLOW_INKWOOD_FRONT={x:12.2,y:17.2} as const satisfies Point;
 

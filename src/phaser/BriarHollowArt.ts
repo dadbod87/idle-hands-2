@@ -1,3 +1,4 @@
+import {briarBoundary} from './BriarBoundary.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
 import {paintMossward} from './Mossward.ts';
@@ -8,7 +9,7 @@ import {SWEEP_HALF_ANGLE,SWEEP_RADIUS,sweepHeading} from '../game/lower-pumpwork
 import {RUSH_RADIUS,briarStrikeInReach,counterSteps} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
 import {cosmeticStep} from '../art/variety.ts';
-import {BRIAR_PRINT_STOP,HOLLOW_POSTS,HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
+import {BRIAR_PRINT_STOP,HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 import {TILE,type Point} from '../game/world.ts';
 
@@ -184,18 +185,7 @@ export class BriarHollowArt {
   }
  }
  private posts(scene:Phaser.Scene){
-  const {left,right,y}=HOLLOW_POSTS;
-  const row=(y+.5)*TILE,x=(left+.5)*TILE,end=(right+.5)*TILE;
-  const marks=scene.add.graphics().setDepth(-1);
-  for(let offset=x+5;offset<end;offset+=18){
-   const to=Math.min(end,offset+7);
-   marks.lineStyle(4,0x715b3d,.93).lineBetween(offset,row,to,row);
-   marks.lineStyle(1.5,0xe0c084,.9).lineBetween(offset,row-1,to,row-1);
-  }
-  for(const x of [left+.5,10.1,16.6,right+.5]){
-   marks.fillStyle(0xaf8f5b,1).fillRoundedRect(x*TILE-5,row-16,10,25,3);
-   marks.lineStyle(2,0x665137,1).strokeRoundedRect(x*TILE-5,row-16,10,25,3);
-  }
+  briarBoundary(scene.add.graphics().setDepth(-1));
  }
  private paintEnemy(foe:Foe,counter:boolean){
   const ink=this.enemy;

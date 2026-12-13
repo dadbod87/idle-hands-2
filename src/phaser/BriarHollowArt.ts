@@ -1,4 +1,4 @@
-import {counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
+import {bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
 import {briarBoundary} from './BriarBoundary.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
@@ -46,6 +46,7 @@ export class BriarHollowArt {
  private lastSwing=0;
  private landedAt:number|null=null;
  private counter=false;
+ private beat=0;
  private stride=0;
  private look=0;
  constructor(scene:Phaser.Scene){
@@ -207,7 +208,7 @@ export class BriarHollowArt {
   if(foe.phase==='cleared'){
    if(!foe.variant){
     ink.fillStyle(0x4d6048,.32).fillEllipse(0,8,53,18);
-    paintBailiff(ink,'cleared',0,0);
+    paintBailiff(ink,'cleared',0,0,false,this.beat);
     return;
    }
    paintFallenMossward(ink);
@@ -223,7 +224,7 @@ export class BriarHollowArt {
   if(foe.variant==='mossward'){
    paintMossward(ink,foe.phase,this.stride,this.look);
   }else{
-   paintBailiff(ink,foe.phase,this.stride,this.look,foe.warning?.kind==='sweep');
+   paintBailiff(ink,foe.phase,this.stride,this.look,foe.warning?.kind==='sweep',this.beat);
   }
   if(counter){
    // The paired corners show reachable counter space without hiding the feet.
@@ -244,6 +245,9 @@ export class BriarHollowArt {
    return;
   }
   const foe=value.field.foe;
+  const beat=foe.variant?0:bailiffBeat(foe.phase,now,foe.until-now,reduced);
+  const changed=beat!==this.beat;
+  this.beat=beat;
   const same=this.previous?.encounter===value.encounter;
   const counter=foe.phase==='opening'&&now<foe.until&&now>=(value.field.readyAt??0)&&
    value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
@@ -288,7 +292,7 @@ export class BriarHollowArt {
    const look=foe.phase==='cleared'||Math.abs(dx)<.6?0:Math.sign(dx);
    const pose=stride!==this.stride||look!==this.look;
    this.stride=stride;this.look=look;
-   if(first||pose||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){
+   if(first||changed||pose||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){
     this.phase=foe.phase;this.health=foe.health;this.counter=counter;this.paintEnemy(foe,counter);
    }
    if(first||reduced||foe.phase==='opening'){
@@ -342,7 +346,7 @@ export class BriarHollowArt {
      }
     }
    }
-  }else if(counter!==this.counter){
+  }else if(changed||counter!==this.counter){
    // Local cooldown boundaries can fall between two authoritative snapshots.
    this.counter=counter;
    this.paintEnemy(foe,counter);

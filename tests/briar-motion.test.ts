@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {counterRecoil,sweepTrail} from '../src/art/hollow-motion.ts';
+import {bailiffBeat,counterRecoil,sweepTrail} from '../src/art/hollow-motion.ts';
 import {SWEEP_HALF_ANGLE} from '../src/game/lower-pumpworks.ts';
 
 test('the moving sweep stays inside the locked fan and disappears by impact',()=>{
@@ -23,4 +23,11 @@ test('recoil tips away from the counter and returns to neutral without moving th
   assert.deepEqual(counterRecoil(t,1,true),idle);
  }
  assert.deepEqual(counterRecoil(185,1,false),idle);
+});
+
+test('six distinct warning beats lead into a quieter signing loop with static alternatives',()=>{
+ const beats=(phase:string,reduced=false)=>new Set(Array.from({length:2100},(_,ms)=>bailiffBeat(phase,ms,1620-ms,reduced)));
+ assert.equal(beats('warning').size,6);
+ assert.equal(beats('cleared').size,5);
+ for(const phase of ['patrol','chase','warning','opening','cleared'])assert.deepEqual([...beats(phase,true)],[0]);
 });

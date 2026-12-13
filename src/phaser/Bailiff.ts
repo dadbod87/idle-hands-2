@@ -4,10 +4,11 @@ import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 type Foe=BriarPracticeView['field']['foe'];
 // Keep the paws on the simulation anchor. Only the shoulders, ruff and head
 // dip into the windup. A brass town seal fastens the Bailiff's green collar.
-export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],stride:number,look:number,sweep=false){
+export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],stride:number,look:number,sweep=false,beat=0){
  const dark=0x352526,umber=0x593531,fur=0x995239,honey=0xd88643,cream=0xffd488;
  const seated=phase==='cleared',low=phase==='warning'&&!sweep,tired=phase==='opening';
- const lift=low?7:tired?5:seated?3:Math.abs(stride);
+ const load=low?[7,4,6,8,9,6,3][beat]??7:0;
+ const lift=low?load:tired?(beat===2?7:5):seated?(beat===4?5:3):Math.abs(stride);
  const oval=(color:number,x:number,y:number,w:number,h:number)=>g.fillStyle(color,1).fillEllipse(x,y,w,h);
  const shape=(color:number,...pts:number[])=>{
   g.fillStyle(color,1).beginPath().moveTo(pts[0],pts[1]);
@@ -27,7 +28,13 @@ export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],st
  shape(fur,-14,-38+lift,-6,-44+lift,-6,-41+lift,2,-45+lift,1,-42+lift,11,-44+lift,16,-36+lift);
  for(const s of [-1,1]){
   const raised=sweep&&s===(look||1);
-  const px=s*(raised?29:low?21:tired?19:seated?20:16),py=raised?-25:4+stride*s;
+  // Gather weight over the rear paws, then reach past the shoulders.
+  const reach=raised?[29,27,31,33,34,32,28][beat]??29:low?18+load*.45:tired?19:seated?20:16;
+  const px=s*reach,py=raised?[-25,-22,-27,-31,-29,-20,-11][beat]??-25:4+stride*s;
+  if(raised&&beat>=4){
+   line(honey,1.6,px+s*6,py-14,px+s*9,py-10);
+   line(cream,1.4,px+s*8,py-17,px+s*13,py-11);
+  }
   line(dark,17,s*17,y+10,px,py-3);
   line(fur,12,s*17,y+10,px,py-3);
   if(!raised){
@@ -54,7 +61,7 @@ export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],st
   p(honey,11,-8,16,-1,12,-3,10,1,4,-3);
   p(umber,4,0,13,-2,11,4,7,5);
   if(seated){oval(dark,x+s*8,y+2,4,5);line(dark,1.6,x+s*5,y-4,x+s*11,y-2);}
-  else if(tired)line(dark,2,x+s*6,y+2,x+s*12,y+3);
+  else if(tired||phase==='patrol'&&beat===1)line(dark,2,x+s*6,y+2,x+s*12,y+3);
   else{
    oval(dark,x+s*8,y+1,7,7);oval(low?0xffab28:cream,x+s*8,y+1,4,4);
    oval(dark,x+s*7,y+1,2,3);line(dark,2.6,x+s*4,y,x+s*13,y-(low?5:3));
@@ -77,9 +84,11 @@ export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],st
   for(const dy of [-4,-1,2])line(0x946045,1,-11,dy,-3,dy+1);
   oval(0xb64530,2,4,5,5);
   oval(dark,-15,-3,10,9);oval(fur,-15,-3,7,6);
-  shape(dark,10,-3,15,-18,27,-26,25,-15,19,-8);
-  shape(cream,13,-6,17,-17,25,-23,23,-16,19,-14,22,-14,18,-10);
-  line(dark,1.8,3,0,21,-17);
-  oval(dark,11,-5,11,10);oval(fur,11,-5,8,7);
+  // The quill, writing paw and pen tip move together across the report.
+  const u=[0,-5,-3,0,3][beat]??0,v=[0,-2,0,-1,1][beat]??0;
+  shape(dark,10+u,-3+v,15+u,-18+v,27+u,-26+v,25+u,-15+v,19+u,-8+v);
+  shape(cream,13+u,-6+v,17+u,-17+v,25+u,-23+v,23+u,-16+v,19+u,-14+v,22+u,-14+v,18+u,-10+v);
+  line(dark,1.8,3+u,v,21+u,-17+v);
+  oval(dark,11+u,-5+v,11,10);oval(fur,11+u,-5+v,8,7);
  }
 }

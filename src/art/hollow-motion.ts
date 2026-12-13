@@ -15,3 +15,19 @@ export function counterRecoil(elapsed:number,side:number,reduced:boolean){
  const force=Math.sin(Math.PI*t)*(1-t);
  return {turn:Math.sign(side)*.135*force,dip:.13*force};
 }
+
+// Integer poses keep one cached drawing between beats, including after the
+// last confirmed snapshot. A reduced-motion player sees the full tell.
+export function bailiffBeat(phase:string,now:number,left:number,reduced:boolean){
+ if(reduced||!Number.isFinite(now)||!Number.isFinite(left))return 0;
+ if(phase==='warning'){
+  if(left>870)return 1;
+  if(left>420)return 2;
+  if(left>210)return 3;
+  return left>130?4:left>65?5:6;
+ }
+ if(phase==='cleared')return [0,1,2,1,3,4,3,0,0,0,0,0][Math.floor(Math.max(0,now)/155)%12]!;
+ if(phase==='opening')return 1+Math.floor(Math.max(0,now)/220)%2;
+ if(phase==='patrol'&&Math.floor(Math.max(0,now)/118)%31===0)return 1;
+ return 0;
+}

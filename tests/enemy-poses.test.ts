@@ -47,3 +47,16 @@ test('pressure has two visible side vents beyond a centered traveler, and an exp
   for(const box of [rush,burst,open])assert.ok(box.top>-87&&box.bottom<=8,JSON.stringify(box));
  }
 });
+
+test('Bailiff keeps a high paw and planted feet through the swing and paperwork',()=>{
+ for(const look of [-1,0,1]){
+  for(let i=0;i<=6;i++){
+   const sweep=outline(g=>paintBailiff(g,'warning',0,look,true,i));
+   const rush=outline(g=>paintBailiff(g,'warning',0,look,false,i));
+   assert.ok(sweep.right-sweep.left>rush.right-rush.left);
+   for(const b of [sweep,rush,outline(g=>paintBailiff(g,'cleared',0,0,false,i))]){
+    assert.ok(b.top>-48&&b.bottom<=12,JSON.stringify(b));
+   }
+  }
+ }
+});

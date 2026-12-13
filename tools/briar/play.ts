@@ -89,6 +89,12 @@ function pause(){
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();
 panel.onclose=()=>{field.querySelector('canvas')?.focus({preventScroll:true});};
+get('slow').onclick=()=>{
+ bout.setSlow(!bout.slow);
+ get('slow').setAttribute('aria-pressed',String(bout.slow));
+ get('slow').textContent=bout.slow?'Slow practice on · Return to full speed':'Slow practice · 70%';
+ get('pace').textContent=bout.slow?'Practice · 70%':'Idle Hands 2';
+};
 get('circuit').onclick=()=>{bout.startCircuit();view=bout.view();panel.close();hud.paint();};
 get('continue').onclick=()=>{if(bout.advance()){view=bout.view();panel.close();hud.paint();}};
 for(const mode of ['bear','moss','appeal','final'] as Mode[])get(mode).onclick=()=>{

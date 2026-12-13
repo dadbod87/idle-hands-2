@@ -133,3 +133,17 @@ test('one oatcake carries damage, food and clean dodges across the circuit and f
   assert.equal(game.state.snack,true);
  }
 });
+
+test('slow practice scales movement and warning clocks together and can be turned off mid-bout',()=>{
+ const slow=new SoloBout(),regular=new SoloBout();
+ slow.setSlow(true);
+ for(let n=0;n<30;n++){
+  slow.tick(100,{x:0,y:-1});
+  regular.tick(70,{x:0,y:-1});
+  assert.deepEqual(slow.state,regular.state);
+ }
+ slow.setSlow(false);
+ slow.tick(50,idle);
+ regular.tick(50,idle);
+ assert.deepEqual(slow.state,regular.state);
+});

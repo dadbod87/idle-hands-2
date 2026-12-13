@@ -8,6 +8,11 @@ const circuit=['bear','moss','appeal','final'] as const;
 const opponents={bear:'Bailiff',moss:'Mossward',appeal:'Appeal',final:'Final appeal'};
 export class SoloBout{
  private stage=-1;
+ private practiceSpeed=1;
+ get slow(){return this.practiceSpeed!==1;}
+ setSlow(value:boolean){
+  this.practiceSpeed=value ? .7 : 1;
+ }
  private mode:Mode='bear';
  private hitsTaken=0;
  private dodges=0;
@@ -59,8 +64,10 @@ export class SoloBout{
  walk(point:Point){this.route=routeTo('trail',this.state.player,point,HOLLOW_WORLD);}
  stop(){this.route=[];}
  tick(ms:number,keys:Point){
+  // Scale feet, aim, cooldowns and the local input buffer on the same clock.
+  // Post-bout animation always finishes in real time.
   if(this.done){this.state.at+=Math.min(100,ms);return;}
-  let left=Math.min(100,ms);
+  let left=Math.min(100,ms)*this.practiceSpeed;
   if(keys.x||keys.y)this.stop();
   while(left>0){
    const target=this.route[0],{player,at}=this.state;

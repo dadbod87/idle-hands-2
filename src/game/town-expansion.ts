@@ -5,11 +5,11 @@ export const TOWN_SIZE={width:128,height:96} as const;
 export const COMMONS_STOPS=[
  MARKET_SHELTER,
  {id:'commons-riverwalk',name:'Riverwalk',point:{x:70,y:17},doorArea:[69,15.5,2,2],text:'Borrow a rod and survey the bank. The fish have requested anonymity.'},
- {id:'commons-green',name:'East Commons',point:{x:65,y:30},doorArea:[64,28.5,2,2],text:'A public green between the old square and the orchard. Plenty of room for future town projects. No donations are being collected here yet.'},
- {id:'commons-orchard',name:'Orchard walk',point:{x:104,y:45},doorArea:[103,43.5,2,2],text:'A long walk among the fruit trees. Take the east path through the commons.'},
+ {id:'commons-green',name:'East Commons',point:{x:65,y:30},doorArea:[64,28.5,2,2],text:'No donations here yet. The town voted to leave the green empty. The plaque arrives Thursday.'},
+ {id:'commons-orchard',name:'Orchard walk',point:{x:104,y:45},doorArea:[103,43.5,2,2],text:'Take the east path through the commons. If an apple hits you, Jun counts it as picked.'},
  {id:'commons-pond',name:'Founders’ pond',point:{x:69,y:68},doorArea:[68,66.5,2,2],text:'A quiet spot on the southern loop. The founders commissioned a pond because a second committee would have cost more.'},
  {id:'commons-west',name:'Willow meadow',point:{x:27,y:62},doorArea:[26,60.5,2,2],text:'The quiet western end of the southern loop. Officially designated a thinking space. Thinking remains optional.'},
- {id:'commons-meadow',name:'South meadow',point:{x:101,y:80},doorArea:[100,78.5,2,2],text:'A ring of scorched grass. The shepherds count to three when the clouds gather, then duck.'}
+ {id:'commons-meadow',name:'South meadow',point:{x:101,y:80},doorArea:[100,78.5,2,2],text:'Stormhart hunts here. Step out of your ring between casts. The last scarecrow is now a pencil.'}
 ] as const;
 export const COMMONS_PATHS=[
  [24,44,3,38], [24,79,87,3], [36,26,82,3], [68,16,3,66], [46,44,71,3], [46,44,3,38], [46,79,65,3], [109,27,3,55], [68,16,43,3]

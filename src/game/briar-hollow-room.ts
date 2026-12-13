@@ -9,7 +9,7 @@ export const HOLLOW_INKWOOD_FRONT={x:12.2,y:17.2} as const satisfies Point;
 export const INKWOOD_BRIAR_PATH={
  id:'inkwood-briar-path',name:'Briar Hollow',point:{x:13.4,y:17.05},
  doorArea:[12.8,16.3,1.6,1.45],transition:BRIAR_HOLLOW,arrival:HOLLOW_START,
- text:'A short path opens into the Bailiff’s clearing. Crossing the marked posts is optional.',
+ text:'Cross the posts to spar. The Bailiff is a bear. He ran unopposed.',
 } as const satisfies Stop;
 
 export const HOLLOW_EXIT={
@@ -31,7 +31,7 @@ export const MOSSWARD_POST={
 export const BRIAR_PRACTICE_SIGN={x:15.9,y:14.25};
 export const BRIAR_PRACTICE_POST={
  id:'briar-practice-post',name:'Practice post',point:{x:15,y:14.25},
- doorArea:[15.25,13.25,1.3,1.65],text:'Finish the current bout, then come back here for another round.',
+ doorArea:[15.25,13.25,1.3,1.65],text:'Finish your bout, then return for a rematch. The bear calls it an appeal.',
 } as const satisfies Stop;
 
 export const HOLLOW_WORLD:World={

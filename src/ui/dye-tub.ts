@@ -47,7 +47,7 @@ export function dyeTub(read:()=>Dress,change:(outfit:Dress)=>void,earned:RareDye
   targets.forEach((b,i)=>{b.disabled=busy;b.setAttribute('aria-pressed',String(i===(slot==='head'?0:1)));});
   toggle.textContent=rare?'Back to common dyes':'Rare dyes · '+earned.length+' / 4';
   toggle.disabled=busy;
-  hints.textContent=rare?(earned.length===4?'All four rare dyes are yours.':'Select ? to check your progress.'):'';
+  hints.textContent=rare?(earned.length===4?'All four rare dyes are yours. So is the stain on the ceiling.':'Select ? to check your progress.'):'';
   guidance.hidden=rare;
   swatches.classList.toggle('rare-dyes',rare);
   for(const [i,b] of colors.entries()){

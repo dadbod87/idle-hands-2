@@ -146,7 +146,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void,
   base.onload=paint;base.onerror=()=>{status.textContent='Preview unavailable. Reopen Wardrobe to retry.';};
   base.src='/art/travelers/resident-'+rig+'.svg';refresh();
   if(openTub){
-   if(draft.coat==='plain'&&draft.head==='plain')status.textContent='Choose a piece, then open the dye tub.';
+   if(draft.coat==='plain'&&draft.head==='plain')status.textContent='Choose a hat or coat first. We tried dyeing the traveler once.';
    else tub.root.open=true;
   }
  }catch{status.textContent='Could not load your outfit. Reopen Wardrobe to retry.';}

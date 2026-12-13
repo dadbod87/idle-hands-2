@@ -136,10 +136,11 @@ export function strikeHollow(state:BriarState):BriarState{
   message:state.rematch==='lunge'?'Counter landed. Watch for the rush.':'Counter landed. Watch for the paw sweep.'};
  if(health)return {...swing,foe:{...foe,health},message:opening?'Counter landed.':'Hit landed.'};
  return {...swing,foe:{...foe,health,phase:'cleared',warning:null},wins:state.wins+1,
-  message:foe.variant==='mossward'?'Mossward drill passed. Recorded in your Journal.':'Bailiff bested. Pull a print below the posts.'};
+  message:foe.variant==='mossward'?'Mossward drill passed. Recorded in your Journal.':state.rematch?'Appeal denied. The Bailiff is taking this to a higher tree.':'Bailiff bested. Pull a print below the posts. He insists you caught him on his lunch break.'};
 }
 
 export function snackHollow(state:BriarState):BriarState{
  if(!state.health||state.health>=HOLLOW_HEALTH||!state.snack)return state;
- return {...state,snack:false,health:Math.min(HOLLOW_HEALTH,state.health+2),message:'Restored 2 Health.'};
+ const heal=Math.min(2,HOLLOW_HEALTH-state.health);
+ return {...state,snack:false,health:state.health+heal,message:'Restored '+heal+' Health. You kept the crumbs for emergencies.'};
 }

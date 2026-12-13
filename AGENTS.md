@@ -12,6 +12,7 @@ Before any PR update, hosted rerun/dispatch or merge, read [ACTIONS_USAGE_POLICY
 
 ## Product requirements
 - Slow long-term progression, humor, deep systems and teamwork. Rapid onboarding is not rapid completion; avoid infinite click-to-money compounding.
+- Give Idle Hands 2 a sense of humor throughout play. Let residents remember earlier mishaps, let signs tell small stories and give everyday items personality. Lead with the useful action. Keep urgent cues, real costs, rewards and save information unambiguous.
 - Players should acquire personal house plots, upgrade homes and decorate them over time. Plot rights and creative work persist; weekly competition must not erase them.
 - Free assets only, original or verified CC0 first. Prefer GitHub + Vercel/Supabase where suitable. Modest extra hosting can be considered with a concrete cost estimate; no unlimited spending or silent billed setup.
 - Preserve the existing game's accounts/runtime; no imports, real data, credentials, production tests or unapproved cloud infrastructure. The isolated local Docker database is authorized for IH2-040.

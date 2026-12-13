@@ -51,6 +51,9 @@ test('staying in the warning costs Health; only an available oatcake can restore
  assert.equal(hit.foe.phase,'opening');
  const eaten=snackHollow(hit);
  assert.equal(eaten.health,6);
+ const almostFull=snackHollow({...hit,health:5});
+ assert.equal(almostFull.health,6);
+ assert.match(almostFull.message,/Restored 1 Health/);
  assert.equal(eaten.snack,false);
  assert.equal(snackHollow({...eaten,health:4}).health,4);
  assert.equal(stepHollow(hit,hit.at-1,north),hit);

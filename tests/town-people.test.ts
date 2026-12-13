@@ -66,3 +66,13 @@ test('shared clerk and cafe retain unfinished maintenance guidance while ordinar
  for(const id of ['clerk','cafe']){const context={...base,questStage:'complete' as const,job:'bridge-kit' as const,shared:true,guidance},before=structuredClone(context);const result=say(id,context);assert.match(result.lines.join(' '),/paid credit/);assert.equal(result.action!.destination,'workshop');assert.deepEqual(context,before);}
  const cafe=say('cafe',{...base,shared:true,guidance});assert.match(cafe.lines.join(' '),/No shop or indoor service is open yet/);assert.match(cafe.lines.join(' '),/no attendance window/);
 });
+
+test('Pip has a new story after the trail without displacing save guidance or directions', () => {
+  for (const shared of [false, true]) {
+    const first = say('courier', { ...base, shared });
+    const later = say('courier', { ...base, shared, trailStamps: 1 });
+    assert.notEqual(first.lines[1], later.lines[1]);
+    assert.deepEqual(first.lines.slice(2), later.lines.slice(2));
+    assert.deepEqual(first.action, later.action);
+  }
+});

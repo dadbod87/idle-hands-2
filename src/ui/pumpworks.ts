@@ -1433,7 +1433,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const carried=live.oatcake==='packed'&&!lost;
     if(snack.dataset.bagInventoryOwned!==String(carried))snack.dataset.bagInventoryOwned=String(carried);
     const label=live.oatcake==='used'?'Oatcake used':expired?'Oatcake expired with the lost satchel':
-     lost?'Oatcake in the lost satchel':'Oatcake ×1 · restores up to '+OATCAKE_HEAL+' health. Use Eat during a fight.';
+     lost?'Oatcake in the lost satchel':'Oatcake ×1 · restores up to '+OATCAKE_HEAL+' health. Use Eat during a fight. Baked to building code.';
     if(detail.textContent!==label)detail.textContent=label;
    };
    const updateSnack=()=>{

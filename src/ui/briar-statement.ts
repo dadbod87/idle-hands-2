@@ -1,5 +1,13 @@
 import {BriarStatement,statements} from '../game/briar-statement.ts';
 
+function postscript(host:HTMLElement,book:BriarStatement,owner:string){
+ const note=book.followUp(owner);
+ if(!note)return;
+ const text=document.createElement('p');
+ text.textContent=(note.done?'Postscript · ':'Optional · ')+note.line;
+ host.append(text);
+}
+
 export function witnessSection(host:HTMLElement,person:string,book:BriarStatement,owner:string,afterAnswer?:()=>void){
  if(person!=='courier'&&person!=='clerk'&&person!=='caretaker')return;
  const choice=book.read(owner);
@@ -20,6 +28,7 @@ export function witnessSection(host:HTMLElement,person:string,book:BriarStatemen
   status.textContent=file.line;
   if(file.done)heading.textContent='Case closed · The People v. Your Shoes';
   section.append(status);
+  postscript(section,book,owner);
  };
  if(choice)update();
  if(!choice){
@@ -48,6 +57,7 @@ export function caseJournal(host:HTMLElement,book:BriarStatement,owner:string,wa
  heading.textContent=file.done?'The People v. Your Shoes · Case closed':'The People v. Your Shoes';
  line.textContent=file.line;
  host.append(heading,line);
+ postscript(host,book,owner);
  for(const id of file.stops){
   if(!walk)break;
   const button=document.createElement('button');

@@ -153,6 +153,7 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
     get('testimony').children[0].children[2].children[1].click();
     assert.equal(get('replies').children.length,3);
     assert.match(get('replies').children[2].textContent,/waltz/);
+    assert.match(get('postscript').textContent,/two-step/);
    }
    if(round<3){
     assert.equal(get('continue').hidden,false);
@@ -164,6 +165,8 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.equal(sources.filter(Boolean).length,2);
   assert.ok(sources.filter(v=>!v).length>16);
   assert.match(get('challenge').textContent,/Circuit won/);
+  assert.match(get('postscript').textContent,/sense of rhythm/);
+  assert.equal(get('hearing').hidden,true);
   assert.match(get('ribbonCount').textContent,/4\/6/);
   assert.equal(get('ribbonList').children.length,6);
   assert.equal(get('continue').hidden,true);

@@ -28,14 +28,26 @@ function stopSteering(){
  steering.cancel();ring.hidden=true;
 }
 window.addEventListener('resize',stopSteering);
-const bout=new SoloBout();
+const bout=new SoloBout(score=>book.record('solo',score));
 bout.start('bear');
 const hero=new Image();
 const book=new BriarStatement();
 book.select('solo');
+function caseNote(){
+ const note=book.followUp('solo');
+ get('postscript').hidden=!note;
+ get('hearing').hidden=!note||note.done||!!bout.challenge&&(!bout.done||bout.continuing);
+ if(!note)return;
+ get('postscript').textContent=(note.done?'Postscript · ':'Optional · ')+note.line;
+ const mode=note.kind==='mossward'?'moss':note.kind==='rematch'?'appeal':'final';
+ get('hearing').textContent='Try '+(mode==='moss'?'Mossward':mode==='appeal'?'Appeal':'Final appeal');
+ get('hearing').onclick=()=>{bout.start(mode);view=bout.view();panel.close();hud.paint();};
+}
 function letters(){
  const choice=book.read('solo');
  if(!choice)return;
+ for(const id of ['clerk','caretaker','courier'])book.visit('solo',id);
+ caseNote();
  const replies=get('replies');
  for(const [name,message] of [['Marlow',choice.clerk],['Jun',choice.caretaker],['Pip’s verdict',choice.verdict]]){
   const p=document.createElement('p');
@@ -166,6 +178,7 @@ function pause(){
   get('incident').hidden=false;
   witnessSection(get('testimony'),'courier',book,'solo',letters);
  }
+ caseNote();
  get('challenge').hidden=!bout.challenge;
  get('challenge').textContent=bout.challenge;
  get('continue').hidden=!bout.continuing;

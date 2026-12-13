@@ -738,7 +738,11 @@ const town=townMode?new TownClient({
  onGuestbookScope:()=>{townUI?.revokeGuestbook();scene.setPaperDuck();},
  onBriar:view=>{
   if(!view)lastBriarNotice='';
-  else briarScores.observe(town?.snapshot?.playerId,view);
+  else{
+   const owner=town?.snapshot?.playerId;
+   const scored=briarScores.observe(owner,view);
+   if(owner&&scored)witnessBook.record(owner,scored);
+  }
   if(session.room===BRIAR_HOLLOW){
    const foe=view?.field.foe;
    const message=foe?.phase==='cleared'&&!foe.variant&&!view?.field.rematch&&town&&ownsBriarPrint(town.snapshot?.quest.awarded)

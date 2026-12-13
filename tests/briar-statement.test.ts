@@ -51,3 +51,27 @@ test('the case needs both signatures and another trip to Pip, in either order, i
  }
  assert.equal(endings.size,3);
 });
+
+test('a verdict unlocks a new challenge, with one private postscript from the appropriate witness',()=>{
+ const messages=new Set();
+ for(const choice of statements){
+  const book=new BriarStatement(),{kind,clean}=choice.challenge;
+  book.select('a');
+  book.answer('a',choice);
+  assert.equal(book.record('a',{kind,result:'clean'}),false);
+  assert.equal(book.followUp('a'),undefined);
+  for(const person of ['caretaker','clerk','courier'])book.visit('a',person);
+  assert.equal(book.followUp('a')?.line,choice.challenge.goal);
+  assert.equal(book.record('b',{kind,result:'clean'}),false);
+  assert.equal(book.record('a',{kind:'first',result:'clean'}),false);
+  assert.equal(book.record('a',{kind,result:'lost'}),false);
+  assert.equal(book.record('a',{kind,result:'scratched'}),!clean);
+  assert.equal(book.record('a',{kind,result:'clean'}),clean);
+  assert.equal(book.record('a',{kind,result:'clean'}),false);
+  assert.equal(book.followUp('a')?.line,choice.challenge.ending);
+  messages.add(book.followUp('a')?.line);
+  book.select('b');
+  assert.equal(book.followUp('b'),undefined);
+ }
+ assert.equal(messages.size,3);
+});

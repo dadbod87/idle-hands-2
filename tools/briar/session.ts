@@ -3,13 +3,15 @@ import {Quickstep} from './quickstep.ts';
 import {RibbonBook} from './ribbons.ts';
 import {startHollow,stepHollow,snackHollow,strikeHollow,briarBoutFinished,HOLLOW_WORLD} from '../../src/game/briar-hollow.ts';
 import type {BriarPracticeView} from '../../src/game/briar-practice-protocol.ts';
-import {BriarScorecard} from '../../src/game/briar-scorecard.ts';
+import {BriarScorecard,type BoutScore} from '../../src/game/briar-scorecard.ts';
 import {routeTo,type Point} from '../../src/game/world.ts';
 
 export type Mode='bear'|'appeal'|'moss'|'final';
 const circuit=['bear','moss','appeal','final'] as const;
 const opponents={bear:'Bailiff',moss:'Mossward',appeal:'Appeal',final:'Final appeal'};
 export class SoloBout{
+ private readonly onScore?: (score:BoutScore)=>void;
+ constructor(onScore?:(score:BoutScore)=>void){this.onScore=onScore;}
  private book=new RibbonBook();
  get ribbons(){return this.book.list;}
  newRibbons:string[]=[];
@@ -168,7 +170,8 @@ export class SoloBout{
   const view:BriarPracticeView={encounter:String(this.round),sequence:++this.sequence,serverAt:at,
    field:{player,health,snack,foe:{position,health:foe.health,phase,until,warning,variant},
     effectUntil,message,pairStep:this.state.pairStep,readyAt:attackAt,rematch:rematch?true:undefined}};
-  this.scores.observe('solo',view,this.stage>=0?this.roundHits:undefined);
+  const score=this.scores.observe('solo',view,this.stage>=0?this.roundHits:undefined);
+  if(score)this.onScore?.(score);
   return view;
  }
 }

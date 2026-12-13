@@ -4,7 +4,7 @@ import {HOLLOW_HEALTH} from './briar-hollow-room.ts';
 const titles={first:'Bailiff',rematch:'Appeal',mossward:'Mossward',final:'Final appeal'};
 type Bout=keyof typeof titles;
 type Result='scratched'|'clean'|'lost';
-type Score={kind:Bout;result:Result};
+export type BoutScore={kind:Bout;result:Result};
 const notes={
  final:'The court has adjourned to a very tall tree.',
  first:'The bear has asked to see the rulebook. He ate it on Tuesday.',
@@ -16,7 +16,7 @@ const notes={
 export class BriarScorecard{
  private owner?:string;
  private lastEncounter?:string;
- private latest?:Score;
+ private latest?:BoutScore;
  private clean=new Set<Bout>();
  private streak=0;
  private best=0;
@@ -40,6 +40,7 @@ export class BriarScorecard{
   if(result==='clean'){
    this.clean.add(kind);this.streak++;this.best=Math.max(this.best,this.streak);
   }else this.streak=0;
+  return this.latest;
  }
  report(owner:string|undefined){
   if(!owner||owner!==this.owner||!this.latest)return;

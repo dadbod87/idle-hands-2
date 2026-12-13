@@ -1,3 +1,4 @@
+import {fieldHonor,milestoneStrip} from './field-milestones.ts';
 import {equippedPractice,skillHistory} from './equipped-practice.ts';
 import {portraitStyle} from '../art/traveler-style.ts';
 import type {Dress} from '../game/traveler-style.ts';
@@ -51,6 +52,7 @@ export class BagPaperDoll{
   private wornKey='';
   private readonly caption=document.createElement('figcaption');
   private readonly health=document.createElement('span');
+  private readonly honor=document.createElement('span');
   private readonly armor=document.createElement('span');
   private readonly practice=document.createElement('div');
   private readonly history=document.createElement('details');
@@ -65,7 +67,8 @@ export class BagPaperDoll{
     this.portrait.className='bag-return-portrait';
     this.portrait.setAttribute('aria-hidden','true');
     this.display.className='bag-paper-portrait';
-    this.caption.append(this.health,this.armor);
+    this.honor.className='field-honor';
+    this.caption.append(this.health,this.armor,this.honor);
     this.zoom.type='button';
     this.zoom.className='portrait-zoom';
     this.zoom.onclick=()=>this.enlarge(this.zoom.getAttribute('aria-expanded')!=='true');
@@ -160,6 +163,10 @@ export class BagPaperDoll{
     const values=JSON.stringify([list,skill,history]);
     if(values===this.values)return;
     this.values=values;
+    const title=fieldHonor(weapon,data.marks??0);
+    this.honor.textContent=title?'✦ '+title:'';
+    this.honor.hidden=!title;
+    this.figure.toggleAttribute('data-honor',!!title);
     this.history.hidden=!history.length;
     this.skills.replaceChildren(...history.map(row=>{
       const li=document.createElement('li'),title=document.createElement('strong');
@@ -171,6 +178,7 @@ export class BagPaperDoll{
         text.textContent=line;
         li.append(text);
       }
+      li.append(milestoneStrip(row.id,row.marks));
       return li;
     }));
     this.practice.hidden=!skill;

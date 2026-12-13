@@ -1135,3 +1135,48 @@ for(const width of [320,1280]){
   }finally{await page.close();}
  });
 }
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
+ test('Field milestones · inspect ranks and display the equipped honor at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000});
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await page.addInitScript(()=>{
+    if(localStorage.getItem('ih2:pumpworks:v1'))return;
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+     version:1,revision:50,health:8,rod:'equipped',bow:'packed',oatcake:'packed',satchel:'carried',
+     weaponPractice:{rod:38,bow:9},fight:null,recovering:false,cleared:true,reported:true,rematch:false,
+    }));
+   });
+   await page.goto('/');
+   const snapshot=()=>page.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
+   const before=await snapshot();
+   await page.locator('#bag').click();
+   await bagPocket(page,'equipment').click();
+   const honor=page.locator('.field-honor');
+   await page.getByRole('button',{name:'Enlarge equipped portrait'}).click();
+   await expect(honor).toBeVisible();
+   await expect(honor).toContainText('Inspector of suspicious puddles');
+   await honor.scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('honor-'+width+'.png')});
+   await page.getByRole('button',{name:'Shrink equipped portrait'}).click();
+   await page.locator('.bag-paper-stats > summary').click();
+   await page.locator('.skill-history summary').click();
+   const rank=page.getByRole('button',{name:'Archery rank 2 preview',exact:true});
+   await expect(rank).toHaveAttribute('aria-pressed','true');
+   const row=page.locator('.field-milestones').filter({has:rank});
+   await expect(row).toContainText('1 Hopper counter from here.');
+   const next=row.getByRole('button',{name:'Archery rank 3 preview'});
+   if(width<1000)await next.tap();else await next.press('Enter');
+   await expect(row).toContainText('3.75 tiles');
+   await expect(row).toContainText('7 Hopper counters');
+   await row.scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('skills-'+width+'.png')});
+   if(width===320)await page.addStyleTag({content:'html{font-size:200%!important}'});
+   expect(await row.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   expect(await snapshot()).toEqual(before);
+   expect(errors).toEqual([]);
+  }finally{await page.close();}
+ });
+}

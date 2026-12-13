@@ -1,5 +1,5 @@
 import {clearSegment,worlds,type Point} from './world.ts';
-import {hopperLeash,type HopperMotion} from './pumpworks-chase.ts';
+import {clearOfHopper,hopperLeash,type HopperMotion} from './pumpworks-chase.ts';
 
 // Inside the blade's counter reach, outside the lunge. A splash still needs a running start.
 export const SLUICE_STEP={distance:1.26,ms:120,recoverMs:1650} as const;
@@ -11,12 +11,30 @@ export function stepHeading(player:Point,hopper:HopperMotion,steer:Point):Point|
  const stride=aimed?steer:hopper.pattern==='splash'?{x:player.x-from.x,y:player.y-from.y}:{x:-dy,y:dx};
  const length=Math.hypot(stride.x,stride.y);
  const heading=length?{x:stride.x/length,y:stride.y/length}:{x:0,y:1};
- for(const sign of aimed?[1]:[1,-1]){
-  const direction={x:heading.x*sign,y:heading.y*sign};
-  const end={x:player.x+direction.x*SLUICE_STEP.distance,y:player.y+direction.y*SLUICE_STEP.distance};
-  if((aimed||hopperLeash(end))&&clearSegment('pumpworks',player,end,worlds.pumpworks))return direction;
+ // Never reverse a held input. At the boundary, fan a neutral step toward
+ // the chamber and avoid crossing back into a lane the player already left.
+ const lunge=hopper.pattern==='lunge'&&!!hopper.aim&&!hopper.contact;
+ let fallback:Point|null=null;
+ let bestGap=Math.hypot(player.x-from.x,player.y-from.y);
+ for(let turn=0;turn<=(aimed?0:90);turn+=5){
+  for(const offset of turn?[turn,-turn]:[0]){
+   const a=offset*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+   for(const sign of aimed?[1]:[1,-1]){
+    const direction={x:(heading.x*c-heading.y*s)*sign,y:(heading.x*s+heading.y*c)*sign};
+    const end={x:player.x+direction.x*SLUICE_STEP.distance,y:player.y+direction.y*SLUICE_STEP.distance};
+    if(!aimed&&!hopperLeash(end)||!clearSegment('pumpworks',player,end,worlds.pumpworks))continue;
+    if(aimed)return direction;
+    if(lunge){
+     if(clearOfHopper(hopper,end))return direction;
+    }else{
+     const gap=Math.hypot(end.x-from.x,end.y-from.y);
+     if(gap>bestGap){bestGap=gap;fallback=direction;}
+     if(!turn&&sign===1&&fallback)return fallback;
+    }
+   }
+  }
  }
- return null;
+ return fallback;
 }
 
 export class SluiceStep {

@@ -49,3 +49,14 @@ test('No invulnerability, no guard stacking and no tunnelling through the east w
  assert.equal(clearOfHopper(splash,{...near,x:near.x-SLUICE_STEP.distance}),false);
  assert.equal(stepHeading({x:19.1,y:4.5},windup,{x:1,y:0}),null);
 });
+
+test('Neutral Step fans inward at a corner and preserves explicit steering',()=>{
+ const aim={x:12.75,y:4.35},origin={x:14,y:5.6};
+ const m={...windup,aim,origin,feet:origin};
+ const h=stepHeading(aim,m,zero)!;
+ assert.ok(h);
+ const end={x:aim.x+h.x*SLUICE_STEP.distance,y:aim.y+h.y*SLUICE_STEP.distance};
+ assert.ok(clearOfHopper(m,end));
+ assert.equal(swingFieldWeapon({...m,feet:aim,phase:'recover'},end,'blade')?.hit,'counter');
+ assert.deepEqual(stepHeading(aim,m,{x:1,y:0}),{x:1,y:0});
+});

@@ -1,3 +1,5 @@
+import {PondSchool} from '../art/pond-shoal.ts';
+import {drawFish} from './PondFish.ts';
 import {StormExchange} from './StormExchange.ts';
 import {drawHart} from './StormhartActor.ts';
 import {center,currentCast,meadowLoot,meadowCue} from '../art/storm-weather.ts';
@@ -41,6 +43,7 @@ export class TownCommonsLife{
  private dragonfly:ReturnType<typeof dragonflyPose>|null=null;
  private visiblePondLife=0;
  private visibleRings=0;
+ private schools=COMMONS_PONDS.map(()=>new PondSchool());
  private visibleWings=0;
  private riverVisible=false;
  private butterflies:ReturnType<typeof commonsWingPose>=[];
@@ -81,7 +84,7 @@ export class TownCommonsLife{
  update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle,player?:Point){
   this.workers.update(ms,enabled,camera,player);
   const visiblePondLife=document.hidden?0:visibleMask(camera,pondLifeAreas);
-  const visibleRings=enabled?visibleMask(camera,pondRingAreas):0;
+  const visibleRings=document.hidden?0:visibleMask(camera,pondRingAreas);
   const visibleWings=enabled?visibleMask(camera,wingAreas):0;
   const riverVisible=enabled&&camera.top<385&&camera.bottom>=319;
   const visible=!document.hidden&&camera.left<center.x+176&&camera.right>center.x-100&&camera.top<center.y+60&&camera.bottom>center.y-140;
@@ -96,7 +99,10 @@ export class TownCommonsLife{
   this.bucket=bucket;this.enabled=enabled;this.visiblePondLife=visiblePondLife;
   this.visibleRings=visibleRings;this.visibleWings=visibleWings;this.riverVisible=riverVisible;
   this.draws++;this.view.clear();this.cue=cue;
-  if(visibleRings)paintWater(this.view,ms,visibleRings,this.surface);
+  if(visibleRings)for(let i=0;i<this.schools.length;i++){
+   if(visibleRings&(1<<i))drawFish(this.view,this.schools[i].sample(i,ms,player,enabled),i===1);
+  }
+  if(visibleRings&&enabled)paintWater(this.view,ms,visibleRings,this.surface);
   if(cue!=='none'){
    this.hart??=this.surface.add.graphics().setDepth(center.y-5);
    drawHart(this.hart,ms,enabled,player);

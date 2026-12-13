@@ -83,6 +83,28 @@ function drawPond(ground:Ground,[tx,ty,tw,th]:(typeof COMMONS_PONDS)[number],ind
   const cx=x+w*(.13+(i*17%19)/28),cy=y+h*(.19+(i*7%21)/36);
   glint(ground,cx,cy,12+i%10,0xd2e2c9,wetland?.48:.58);
  }
+ // Wet shelves and broken stone clusters frame the open swimming lanes.
+ for(const [a,b,seed] of [[.09,.24,1],[.88,.14,3],[.17,.85,7],[.92,.76,9]]){
+  const px=x+w*a,py=y+h*b;
+  for(let i=0;i<5;i++){
+   const sx=px+Math.cos(seed+i*2.2)*i*5,sy=py+Math.sin(seed+i*2.2)*i*2.8;
+   const r=11-i*1.5;
+   ground.fillStyle(0x284e48,.32).fillEllipse(sx+1,sy+3,r*2,r);
+   ground.fillStyle(i%2?0x829584:0x667d72).fillEllipse(sx,sy,r*2,r*1.16);
+   ground.fillStyle(0xb6b997,.82).fillEllipse(sx-1,sy-2,r*1.55,r*.57);
+  }
+  reeds(ground,px+6,py-3,1.1,seed);
+ }
+ if(!wetland){
+  for(const [a,b] of [[.16,.32],[.77,.76],[.84,.7],[.25,.19]]){
+   const u=x+w*a,v=y+h*b;
+   ground.fillStyle(0x355f58,.7).fillEllipse(u,v+2,26,12);
+   ground.fillStyle(0x709953).fillEllipse(u,v,24,11);
+   ground.fillStyle(0x8bb8ad).fillTriangle(u,v,u+12,v-4,u+12,v);
+   for(const d of [-1,0,1])ground.fillStyle(d?0xffb9ab:0xffefe2).fillEllipse(u+d*4,v-5,6,d?6:10);
+   ground.fillStyle(0xe5a638).fillCircle(u,v-3,2);
+  }
+ }
  if(wetland){
   for(const [dx,dy,r] of [[.23,.34,9],[.29,.41,8],[.33,.29,6],[.73,.62,9],[.81,.69,6],[.78,.57,7]]){
    const cx=x+dx*w,cy=y+dy*h;

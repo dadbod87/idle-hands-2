@@ -192,3 +192,20 @@ export function hopperSteps(m:HopperMotion,weapon:FieldWeapon):Point[]{
  }
  return steps;
 }
+
+// Hold one deliberate close-range input for the last 180 ms of a clean leap.
+// No bow draw shortcuts, no aiming through a splash or a block.
+export function canQueueHopper(m:HopperMotion,player:Point,weapon:FieldWeapon|null,marks=0){
+ if(!m.aim||m.phase!=='charge'||m.pattern!=='lunge'||m.guard>0||m.strikeCooldown>0||
+    m.elapsed+.18<HOPPER_MOVEMENT.chargeSeconds||m.elapsed>HOPPER_MOVEMENT.chargeSeconds||
+    !clearOfHopper(m,player)||!weapon||!['rod','blade','staff'].includes(weapon))return false;
+ return fieldReach(weapon,distance(player,m.aim),marks)==='ready';
+}
+
+export type HopperQueue={revision:number;weapon:FieldWeapon;expires:number};
+export function resolveHopperQueue(queue:HopperQueue,m:HopperMotion,player:Point,now:number,revision:number,weapon:FieldWeapon|null,marks=0){
+ if(!weapon||weapon!==queue.weapon||revision!==queue.revision||now>queue.expires||m.contact||
+    m.returning||!hopperLeash(player)||m.guard>0||m.strikeCooldown>0)return 'cancel';
+ if(canQueueHopper(m,player,weapon,marks))return 'wait';
+ return hopperOpen(m)&&fieldReach(weapon,distance(player,m.feet),marks)==='ready'?'counter':'cancel';
+}

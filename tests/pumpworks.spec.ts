@@ -1056,9 +1056,15 @@ for(const [width,height] of [[1280,800],[320,640],[390,844],[667,375],[844,390]]
    expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
    expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(height);
    await page.screenshot({path:info.outputPath('clear-'+width+'.png')});
-   await expect.poll(phase,{intervals:[16]}).toBe('recover');
+   if(width===1280||width===390){
+    await page.waitForFunction(()=>document.querySelector('#pump-controls .pump-control-status')?.textContent==='Queue hit');
+    if(width===1280)await page.keyboard.press('Space');
+    else await page.getByRole('button',{name:'Strike',exact:true}).tap();
+   }else{
+    await expect.poll(phase,{intervals:[16]}).toBe('recover');
+    await page.getByRole('button',{name:'Strike',exact:true}).click();
+   }
    expect((await read(page))!.state.health).toBe(8);
-   await page.getByRole('button',{name:'Strike',exact:true}).click();
    await expect.poll(async()=>(await read(page))?.state.fight?.health).toBe(5);
    await expect(step).toBeEnabled();
    expect(errors).toEqual([]);

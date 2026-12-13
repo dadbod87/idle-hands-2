@@ -30,7 +30,7 @@ import {
  armorContactOutcome,armorProtection,fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
  type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
 import {
- braceForHopper,freshHopper,hopperLeash,hopperNotices,retreatHopper,hopperOpen,inPracticeReach,practiceReachHint,pushHopper,
+ canQueueHopper,resolveHopperQueue,type HopperQueue,braceForHopper,freshHopper,hopperLeash,hopperNotices,retreatHopper,hopperOpen,inPracticeReach,practiceReachHint,pushHopper,
  hopperWindow,stepHopper,swingFieldWeapon,patrolHopper,FIELD_IMPACT_MS,type FieldImpact,type HopperMotion,
 } from '../game/pumpworks-chase.ts';
 import {PRACTICE_BELL} from '../game/pumpworks-room.ts';
@@ -134,6 +134,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  let busy=false;
  let hopper=freshHopper();
  const stride=new SluiceStep();
+ let queued:HopperQueue|null=null;
  let impact:FieldImpact|null=null;
  let draw:BowDraw|null=null;
  let shot:BowTrace|null=null;
@@ -163,6 +164,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(remote||browserPaused||windowUnfocused||!context.able||busy||!state?.fight||state.recovering||!hopperLeash(context.position))return;
   if(!stride.start(performance.now(),context.position,hopper,host.steering()))return;
   draw=null;
+  queued=null;
   host.cue('quickstep');
   host.wakeFrame();
  });
@@ -213,7 +215,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  const refresh=()=>{record=readPumpworks(storage);updateForgeReminder();host.update(record);};
  updateForgeReminder();
  if(!remote)window.addEventListener('storage',event=>{if(event.key===PUMPWORKS_KEY||event.key===null)refresh();});
- const resetFrameClock=()=>{stride.cancel();priorAt=0;};
+ const resetFrameClock=()=>{queued=null;stride.cancel();priorAt=0;};
  const pauseBrowser=()=>{browserPaused=true;resetFrameClock();};
  const wakeClock=()=>{
   resetFrameClock();
@@ -436,20 +438,23 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }
   if(action==='strike'){
    const weapon=equippedFieldWeapon(state);
-   if(!weapon||draw)return;
+   if(!weapon||draw||queued)return;
    const now=performance.now();
    const practice=!state.fight&&inPracticeReach(context.position,weapon)&&now>=practiceReadyAt;
    if(!practice&&(!state.fight||hopper.phase==='idle'||hopper.strikeCooldown>0||!hopperLeash(context.position)))return;
-   if(weapon==='bow')draw={from:{...context.position},remaining:BOW_DRAW_SECONDS,practice};
+   if(state.fight&&canQueueHopper(hopper,context.position,weapon,state.weaponPractice?.[weapon])){
+    queued={weapon,revision:state.revision,expires:now+300};
+   }else if(weapon==='bow')draw={from:{...context.position},remaining:BOW_DRAW_SECONDS,practice};
    else attackWith(weapon,context.position,practice,now);
   }else if(state.fight&&action==='brace'){
    const next=braceForHopper(hopper,context.position);
    if(!next)return;
    draw=null;
-   stride.cancel();
+   queued=null;stride.cancel();
    hopper=next;
   }else if(state.fight&&action==='eat'&&state.oatcake==='packed'&&state.satchel==='carried'&&state.health<trainingHealth(state.training)&&hopperLeash(context.position)){
    draw=null;
+   queued=null;
    void combatAction('eat');
   }
   host.wakeFrame();
@@ -477,7 +482,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
 
  function tick(now:number){
   const context=host.combat(),state=current();
-  if(!context.able||!state?.fight||state.recovering)stride.cancel();
+  if(!context.able||!state?.fight||state.recovering){stride.cancel();queued=null;}
   if(!context.inRoom){
    if(!host.controls.hidden){
     host.controls.hidden=true;
@@ -516,6 +521,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }
    }
   }
+  if(queued){
+   const weapon=state&&equippedFieldWeapon(state);
+   const result=state?.fight&&running&&!busy&&weapon?resolveHopperQueue(queued,hopper,context.position,now,state.revision,weapon,state.weaponPractice?.[weapon]):'cancel';
+   if(result!=='wait')queued=null;
+   if(result==='counter'&&weapon)attackWith(weapon,context.position,false,now);
+  }
   if(running&&!busy)advanceDraw(context.position,dt,now);
   paintControls(state,context.position,now);
  }
@@ -531,7 +542,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const practice=!!state&&!state.fight&&!state.recovering&&!!weapon&&inPracticeReach(position,weapon);
   const magazine=weapon==='repeater'?remote?.view()?.magazine:undefined;
   const loading=magazine?.reloadAt!=null;
-  const strikeDisabled=unavailable||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
+  const strikeDisabled=unavailable||!!queued||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
   const offerStep=!remote&&!!state?.fight;
   if(offerStep){
    const left=Math.max(0,Math.ceil(100*(stride.readyAt-now)/SLUICE_STEP.recoverMs))+'%';
@@ -552,11 +563,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    fieldReach(weapon,Math.hypot(position.x-hopper.feet.x,position.y-hopper.feet.y),state.weaponPractice?.[weapon]):null;
   const counter=!weapon?'Equip gear':reach==='too-close'?'Step back':reach==='out-of-range'?'Move closer':
    loading||magazine?.rounds===0?'Reload':hopper.strikeCooldown>0?'Recovering':'Counter now';
-  const status=unavailable?'Confirming field':windowCue&&windowCue.kind!=='counter'?windowCue.text:
+  const canQueue=!remote&&state?.fight&&weapon&&!strikeDisabled&&canQueueHopper(hopper,position,weapon,state.weaponPractice?.[weapon]);
+  const status=unavailable?'Confirming field':queued?'Hit queued':canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
    draw?'Drawing bow':practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
    bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
    windowCue?.kind==='counter'?counter:hopper.guard>0?'Braced':text;
-  const hint=!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
+  const hint=!!canQueue||!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
+  if(hint&&!host.controls.hasAttribute('data-counter-ready')&&host.combat().able&&!browserPaused&&!windowUnfocused)host.cue('opening');
   if(host.controls.hasAttribute('data-counter-ready')!==hint)host.controls.toggleAttribute('data-counter-ready',hint);
   const enemyHealth=hopper.phase!=='idle'?state?.fight?.health:null;
   const key=[status,weapon,offerStep,stepDisabled,strikeDisabled,braceDisabled,eatDisabled,hopper.phase,enemyHealth,magazine?.rounds,loading,unavailable,busy].join(':');

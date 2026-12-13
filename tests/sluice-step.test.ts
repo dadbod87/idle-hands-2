@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {freshHopper,stepHopper,clearOfHopper,swingFieldWeapon,type HopperMotion} from '../src/game/pumpworks-chase.ts';
+import {canQueueHopper,resolveHopperQueue,freshHopper,stepHopper,clearOfHopper,swingFieldWeapon,type HopperMotion} from '../src/game/pumpworks-chase.ts';
 import {SLUICE_STEP,SluiceStep,stepHeading} from '../src/game/sluice-step.ts';
 
 const player={x:15,y:9},zero={x:0,y:0};
@@ -59,4 +59,23 @@ test('Neutral Step fans inward at a corner and preserves explicit steering',()=>
  assert.ok(clearOfHopper(m,end));
  assert.equal(swingFieldWeapon({...m,feet:aim,phase:'recover'},end,'blade')?.hit,'counter');
  assert.deepEqual(stepHeading(aim,m,{x:1,y:0}),{x:1,y:0});
+});
+
+test('Only a clean approach into reach can hold one swing for the final 180ms',()=>{
+ const feet={x:15,y:10.2},landing={...windup,phase:'charge' as const,elapsed:.101};
+ const pending={weapon:'rod' as const,revision:7,expires:300};
+ assert.equal(canQueueHopper({...landing,elapsed:.099},feet,'rod'),false);
+ assert.ok(canQueueHopper(landing,feet,'rod'));
+ assert.equal(canQueueHopper(landing,feet,'bow'),false);
+ assert.equal(canQueueHopper(landing,player,'rod'),false);
+ assert.equal(canQueueHopper({...landing,pattern:'splash'},feet,'rod'),false);
+ assert.equal(resolveHopperQueue(pending,landing,feet,20,7,'rod'),'wait');
+ const open={...landing,phase:'recover' as const,aim:null,origin:null,feet:player};
+ assert.equal(resolveHopperQueue(pending,open,feet,300,7,'rod'),'counter');
+ assert.equal(resolveHopperQueue(pending,open,feet,301,7,'rod'),'cancel');
+ assert.equal(resolveHopperQueue(pending,open,feet,200,8,'rod'),'cancel');
+ assert.equal(resolveHopperQueue(pending,open,feet,200,7,'blade'),'cancel');
+ assert.equal(resolveHopperQueue(pending,open,{x:15,y:11.5},200,7,'rod'),'cancel');
+ for(const motion of [{...open,contact:true},{...open,counterUsed:true},{...open,guard:.1},{...open,strikeCooldown:.1}])
+  assert.equal(resolveHopperQueue(pending,motion,feet,200,7,'rod'),'cancel');
 });

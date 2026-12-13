@@ -117,6 +117,9 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   get('sweepSample').click();
   get('rushSample').click();
   assert.equal(sources.length,5);
+  get('openSample').click();
+  assert.match(get('sampleStatus').textContent,/counter/);
+  assert.equal(sources.length,6);
   volume('song',0);
   assert.equal(get('songLevel').textContent,'0%');
   const before=snapshot.serverAt;

@@ -1,3 +1,4 @@
+import {reviewHit} from './review.ts';
 import {woodland} from './woodland.ts';
 import {StepTrail} from './step-trail.ts';
 import {allowSecondaryTouch} from '../../src/ui/secondary-touch.ts';
@@ -17,7 +18,6 @@ import {HOLLOW_NORTH,HOLLOW_POSTS,HOLLOW_START} from '../../src/game/briar-hollo
 
 declare const TRAVELER:string;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-import {reviewHit} from './review.ts';
 const get=(id:string)=>document.getElementById(id)!;
 const field=get('field'),feedback=get('feedback'),panel=document.querySelector('dialog')!;
 const keys=new Set<string>();
@@ -88,7 +88,7 @@ for(const id of ['fx','song']){
   get('sampleStatus').textContent='';
  };
 }
-for(const [button,id,tip] of [['rushSample','briar-rustle','Rush · Step sideways.'],['sweepSample','sweep','Sweep · Circle out.']] as const){
+for(const [button,id,tip] of [['rushSample','briar-rustle','Rush · Step sideways.'],['sweepSample','sweep','Sweep · Circle out.'],['openSample','opening','Opening · Get close and counter.']] as const){
  get(button).onclick=()=>{
   get('sampleStatus').textContent=!audible?'Turn Sound on above to listen.':!effectsVolume?'Raise Effects to hear the cue.':tip;
   if(audible&&effectsVolume)cue(id);
@@ -154,7 +154,7 @@ function quickstep(){
  if(!canAct()||!bout.quickstep(direction()))return;
  dodge.blur();
  paintStep();
- cue('swing');
+ cue('quickstep');
 }
 dodge.onclick=quickstep;
 const hud=new BriarControls(get('briar-controls'),{

@@ -181,6 +181,8 @@ export class BriarControls {
    if(field.foe.phase==='cleared')this.hooks.cue(field.foe.variant?'seedpod':'stamp');
   }
   else if(same&&field.health>previous.field.health)this.hooks.cue('heal');
+  else if(same&&previous.field.foe.phase==='warning'&&field.foe.phase==='opening'&&
+   field.health>0&&field.foe.until-this.hooks.now()>120)this.hooks.cue('opening');
  }
  keyPress(event:KeyboardEvent){
   const action=event.code==='Space'?'strike':event.key.toLowerCase()==='r'?'eat':null;

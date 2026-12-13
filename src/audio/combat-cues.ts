@@ -1,7 +1,9 @@
-export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod'] as const;
+export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
+ quickstep:{body:155,tail:78,seconds:.162,noise:.76,gain:.108},
+ opening:{body:659.25,tail:987.77,seconds:.179,noise:0,gain:.075},
  stamp:{body:156,tail:51,seconds:.178,noise:.22,gain:.15},
  seedpod:{body:450,tail:174,seconds:.174,noise:.33,gain:.14},
  lunge:{body:145,tail:225,seconds:.17,noise:.24,gain:.09},
@@ -25,7 +27,7 @@ const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number
 export function renderFieldCue(cue:FieldCue,rate:number){
  const {body,tail,seconds,noise,gain}=shape[cue];
  const frames=Math.round(rate*seconds),clip=new Float32Array(frames);
- let phase=0,seed=9137;
+ let phase=0,seed=9137,rustle=0;
  for(let i=0;i<frames;i++){
   const part=i/(frames-1);
   // A double brush for the fan and a falling pulse for the pressure wave.
@@ -36,7 +38,18 @@ export function renderFieldCue(cue:FieldCue,rate:number){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   const grain=(seed/4294967296-.5)*2;
   let sample=fade*(Math.sin(phase)*(1-noise)+grain*noise);
-  if(cue==='stamp'||cue==='seedpod'){
+  if(cue==='quickstep'){
+   // Filter the brush of dry leaves and give the boot a softer landing.
+   rustle+=(1-Math.exp(-2*Math.PI*1600/rate))*(grain-rustle);
+   const contact=Math.max(0,(part-.64)/.36);
+   sample=(rustle*1.65+.18*Math.sin(phase))*Math.sin(Math.PI*part)**2+
+    .42*Math.sin(phase)*Math.sin(Math.PI*contact)**2;
+  }else if(cue==='opening'){
+   // A rising wooden fifth, separate from both the warning and the swing.
+   const reply=Math.max(0,(part-.31)/.69);
+   sample=.68*Math.sin(Math.PI*part)*Math.sin(2*Math.PI*body*i/rate)*(1-part)+
+    .6*Math.sin(Math.PI*reply)**2*Math.sin(2*Math.PI*tail*i/rate);
+  }else if(cue==='stamp'||cue==='seedpod'){
    // A wooden knock followed by a small brass ring or two dry seeds.
    const after=Math.max(0,(part-.32)/.68);
    const ring=cue==='stamp'?Math.sin(2*Math.PI*850*i/rate):Math.sin(2*phase)*Math.cos(3*Math.PI*after);

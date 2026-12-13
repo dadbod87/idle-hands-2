@@ -31,21 +31,22 @@ export class WickLight{
  }
  paint(g:WickGarden,x:number,y:number,time:number,reduced:boolean){
   const phase=g.readyAt===null?'empty':Date.now()>=g.readyAt?'bloom':'sprout';
-  if(this.phase!==phase){
-   this.phase=phase;const l=this.light.clear();
+  const key=phase+(g.tideGrowing?'lily':'');
+  if(this.phase!==key){
+   this.phase=key;const l=this.light.clear();
    if(phase!=='empty')for(const [a,b] of [[-19,-11],[-12,-17],[16,-12]]){
     l.lineStyle(2,0x29644d).lineBetween(a,3,a,b);
     l.fillStyle(0x64a989).fillEllipse(a+3,b+5,7,4);
     if(phase==='bloom'){
      l.fillStyle(0x8fffea,.25).fillCircle(a,b,11);
-     l.fillStyle(0xc1fff3).fillEllipse(a,b,5,12).fillEllipse(a,b,12,5);
+     l.fillStyle(g.tideGrowing?0xffc4e4:0xc1fff3).fillEllipse(a,b,5,12).fillEllipse(a,b,12,5);
      l.fillStyle(0xffca70).fillCircle(a,b,2);
     }
    }
   }
   this.lamp.setVisible(g.lantern);
   if(!g.lantern)return;
-  const tint=[0x88ffdd,0xffcf73,0xafaaff,0xff91ae][Math.min(3,g.memories)];
+  const tint=g.tideSeed?0x9ecaff:[0x88ffdd,0xffcf73,0xafaaff,0xff91ae][Math.min(3,g.memories)];
   const f=this.lamp.clear().setPosition(x+20,y-31+(reduced?0:Math.sin(time/450)*3)).setDepth(y+1);
   f.fillStyle(tint,.16).fillCircle(0,0,16).fillStyle(tint,.24).fillCircle(0,0,10);
   f.lineStyle(2,0x413d32).strokeCircle(0,-8,3);

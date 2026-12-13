@@ -32,7 +32,7 @@ This validates one local machine and the scripted paths. It does not establish i
 
 ![The bound lantern after lighting the first crossing at Founders’ pond](lantern.png)
 
-Visit Willow meadow and inspect the sign or scroll to the garden in Atlas. A personal bloom grows for 45 minutes and never spoils. Bind the first flower into a lantern at the workshop. Subsequent flowers reveal memories at the pond, orchard and Riverwalk. Three color changes mark the first three memories. Repeats currently cycle these stories. No additional navigable dungeon has opened yet.
+Visit Willow meadow and inspect the sign or scroll to the garden in Atlas. A personal bloom grows for 45 minutes and never spoils. Bind the first flower into a lantern at the workshop. Subsequent flowers reveal memories at the pond, orchard and Riverwalk. Three color changes mark the first three memories. Repeats currently cycle these stories. Three memories unlock the Drowned Path in Atlas at Founders’ pond. This chart puzzle is personal and saved at each step. Ring the three bells in any order and reach the northeast vault to learn the tide lily. One 90-minute lily yields two flowers.
 
 Chrome completed two cycles using simulated elapsed time in an isolated test database. An early harvest was refused. Of two simultaneous cuts at the same revision, one succeeded and one was refused. The bench consumed the first bloom. The second lit the pond memory. Four domain tests cover all ten arrivals and four appearances, fog boundaries, growth and the repeating memory sequence.
 
@@ -67,3 +67,10 @@ All ten accounts observed construction one millisecond before the deadline and o
 ## Six-hour ferry study
 
 The separate `studies/bellwether/ferry-clock.mjs` rehearsal remained in construction after 21,540,010 ms and opened at 21,600,001 ms. Its assertions checked both directions, an invalid location, missing access and contribution replay. The live town still needs the project and physical dock integrated.
+
+
+## Drowned Path verification
+
+Run `node --experimental-strip-types --test tests/company-garden.test.ts tests/drowned-path-controls.test.mjs` locally. The rules explore 189 distinct position and bell combinations and verify a route from each. The element-tree test simulates the controls and duplicate clicks along a 22-step path with a reopen. Neither test renders a browser. The dedicated Chrome and PostgreSQL run is pending. Use `bash tools/check-company-local.sh --path` with the native PostgreSQL environment described above.
+
+The older clean baseline at 0417c2226d completed all 388 browser cases across groups of 141, 119 and 128 with zero failures, skips or flaky cases. This result predates the Company changes.

@@ -1,9 +1,10 @@
+import {advanceCrossing,DIRECTIONS,type Crossing,type Direction} from './drowned-path.ts';
 import {COMMONS_STOPS} from './town-expansion.ts';
 
-export type WickGarden={revision:number;readyAt:number|null;flowers:number;lantern:boolean;memories:number};
+export type WickGarden={revision:number;readyAt:number|null;flowers:number;lantern:boolean;memories:number;crossing?:Crossing;tideSeed?:boolean;tideGrowing?:boolean;tideHarvests?:number};
 export const emptyWickGarden=():WickGarden=>({revision:0,readyAt:null,flowers:0,lantern:false,memories:0});
 export const WICK_GROWTH=45*60_000;
-export type WickAction='sow'|'cut'|'make'|'kindle';
+export type WickAction=Direction|'plant-lily'|'sow'|'cut'|'make'|'kindle';
 export type WickPlace={room:string;position:{x:number;y:number}};
 export const WICK_ROUTES=[
  {id:'commons-pond',text:'The drowned path',memory:'A mason walks across the dry pond bed. His footprints form the first span of an invisible bridge.'},
@@ -27,12 +28,19 @@ export function closeToWick(g:WickGarden,now:number,p:WickPlace){
  return p.room===target.room&&Math.hypot(target.point.x-p.position.x,target.point.y-p.position.y)<=2;
 }
 export function tendWick(g:WickGarden,now:number,p:WickPlace,action:WickAction,revision:number):WickGarden|null{
- if(revision!==g.revision||action!==wickTarget(g,now).action||!closeToWick(g,now,p))return null;
+ if(revision!==g.revision)return null;
+ if(Object.hasOwn(DIRECTIONS,action))return advanceCrossing(g,p,action as Direction);
+ if(action==='plant-lily'){
+  if(!g.tideSeed||wickTarget(g,now).action!=='sow'||!closeToWick(g,now,p))return null;
+  return {...g,revision:revision+1,readyAt:now+WICK_GROWTH*2,tideGrowing:true};
+ }
+ if(action!==wickTarget(g,now).action||!closeToWick(g,now,p))return null;
  const updated={...g,revision:revision+1};
  switch(action){
   case 'sow':return {...updated,readyAt:now+WICK_GROWTH};
-  case 'cut':return {...updated,readyAt:null,flowers:1};
+  case 'cut':if(g.tideGrowing)return {...updated,readyAt:null,flowers:2,tideGrowing:false,tideHarvests:(g.tideHarvests??0)+1};
+   return {...updated,readyAt:null,flowers:1};
   case 'make':return {...updated,flowers:0,lantern:true};
-  case 'kindle':return {...updated,flowers:0,memories:g.memories+1};
+  case 'kindle':return {...updated,flowers:g.flowers-1,memories:g.memories+1};
  }
 }

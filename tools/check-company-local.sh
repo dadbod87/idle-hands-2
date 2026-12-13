@@ -44,6 +44,12 @@ start_host() {
  done
  exit 1
 }
+if [[ "${1:-}" == '--path' ]]; then
+ node --experimental-strip-types tools/check-drowned-path.mjs --seed
+ start_host
+ node --experimental-strip-types tools/check-drowned-path.mjs
+ exit 0
+fi
 start_host
 node --experimental-strip-types tools/check-company.mjs
 stop_host

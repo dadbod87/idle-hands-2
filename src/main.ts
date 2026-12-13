@@ -147,7 +147,7 @@ function atlas(gardenFocus=false){
   if(room==='square')await flushMovement(true).catch(()=>{});
   if(!panel.open&&!needResync){feedback.textContent='Arrived. Check Atlas for the next clue.';atlas(gardenFocus);}
  }),session.room==='square'?session.position:undefined,garden=>{scene.wick=garden;},
- town?.snapshot?{work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool}:undefined,gardenFocus);
+ town?.snapshot?{work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue}:undefined,gardenFocus);
 }
 const saveKey = 'ih2:pilot-position:v1';
 let stored: unknown;
@@ -2487,6 +2487,13 @@ function activate(stop: Stop) {
      needsRetry:town?()=>town.pondRetryAvailable:undefined,
      retry:town?async active=>(await town.savePondWatch(null,active)).message:undefined,
     },pond);
+    if(companyMode&&stop.id==='commons-pond'&&(scene.wick?.memories??0)>=3){
+     const dive=document.createElement('button');
+     dive.type='button';
+     dive.textContent=scene.wick?.tideSeed?'Inspect the tide lily seed':'Explore the Drowned Path';
+     dive.onclick=()=>atlas(true);
+     body.prepend(dive);
+    }
     return;
   }
   if(stop.id===WORKSHOP_PRINT_STOP.id){

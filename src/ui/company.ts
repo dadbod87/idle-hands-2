@@ -1,3 +1,4 @@
+import {drownedPath} from './drowned-path.ts';
 import {wickTarget,closeToWick,WICK_ROUTES,type WickGarden} from '../game/wick-garden.ts';
 import {questStep,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
@@ -44,7 +45,7 @@ export async function readWick():Promise<WickGarden>{
  if(!r.ok)throw Error();
  return (await r.json()).garden;
 }
-type Lesson={work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void};
+type Lesson={work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void;cue:(kind:'bell'|'gather')=>void};
 export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false){
  const page=document.createElement('section');body.append(page);
  const note=(text:string,tag='p')=>{const p=document.createElement(tag);p.textContent=text;page.append(p);return p;};
@@ -109,27 +110,36 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string)=>v
   if(seen.has('commons-west')){
    const g:WickGarden=garden;
    const target=wickTarget(g,now);
+   let latest=g;
+   const send=async(kind:string)=>{
+    const reply=await fetch('/api/town/wick',{headers,method:'POST',body:JSON.stringify({action:kind,revision:latest.revision})});
+    if(!reply.ok)throw Error();
+    latest=(await reply.json()).garden;
+    onGarden(latest);
+    return latest;
+   };
    const gardenHeading=note('The keeper’s garden','h3');
    if(gardenFocus)requestAnimationFrame(()=>gardenHeading.scrollIntoView({block:'start'}));
-   note(g.lantern?'Lantern bound · '+g.flowers+' bloom · '+g.memories+' crossings lit':'Mara left a packet of seeds beside a weathered grave in Willow meadow. Grow a bloom, then bind its light at the work bench.');
+   note(g.lantern?'Lantern bound · '+g.flowers+(g.flowers===1?' bloom · ':' blooms · ')+g.memories+' crossings lit':'Mara left a packet of seeds beside a weathered grave in Willow meadow. Grow a bloom, then bind its light at the work bench.');
    if(g.memories>0)note(WICK_ROUTES[(g.memories-1)%WICK_ROUTES.length].memory).dataset.spoken='echo'+((g.memories-1)%WICK_ROUTES.length);
+   if(g.memories>=3)drownedPath(page,g,location,()=>go('square','commons-pond'),send,lesson?.cue);
    if(target.action==='kindle')note(target.text+' · Follow your lantern to '+target.name+'.');
    if(target.action==='wait'){
-    note('Ready in '+Math.ceil((g.readyAt!-now)/60000)+' min. It keeps growing while you are away and never wilts.');
+    note((g.tideGrowing?'Tide lily · ':'')+'Ready in '+Math.ceil((g.readyAt!-now)/60000)+' min. It keeps growing while you are away and never wilts.');
     action('Check growth',()=>{page.remove();void companyBook(body,go,point,onGarden,lesson,true);});
    }else if(closeToWick(g,now,location)){
     if(target.action==='sow')note('A bloom takes 45 minutes. Each plant leaves a seed for the next one.');
     let busy=false;
-    action(target.label,async()=>{
+    const plant=(label:string,kind:string)=>action(label,async()=>{
      if(busy)return;
      busy=true;
      try{
-      const reply=await fetch('/api/town/wick',{headers,method:'POST',body:JSON.stringify({action:target.action,revision:g.revision})});
-      if(!reply.ok)throw Error();
-      onGarden((await reply.json()).garden);
+      await send(kind);
       if(page.isConnected){page.remove();void companyBook(body,go,point,onGarden,lesson,true);}
      }catch{note('Reopen Atlas to check your garden before trying again.');busy=false;}
     });
+    plant(target.label,target.action);
+    if(target.action==='sow'&&g.tideSeed)plant('Plant tide lily · 90 min · 2 blooms','plant-lily');
    }else action('Garden route · '+target.name,()=>go(target.room,target.id));
   }
   note('Your town workshop, home and discoveries follow your account. The separate solo game uses this browser.');

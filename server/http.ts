@@ -302,7 +302,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     return json(res,200,{...company.member(id),garden:await company.garden(id),location:current.value,now:now()});
    }
    if(company&&path==='/api/town/wick'&&req.method==='POST'){
-    if(!rate(id,'wick',6,10000))return throttled(res);
+    if(!rate(id,'wick',12,1000))return throttled(res);
     const input=await payload;
     const current=await resident(id);
     return await serial(id,res,async()=>{

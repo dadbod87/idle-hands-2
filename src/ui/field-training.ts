@@ -1,3 +1,4 @@
+import {previewTraining} from '../game/training-preview.ts';
 import {TRAINING_TIER_CAP,allocatedPoints,attackRecoveryReduction,trainingHealth,trainingMana,trainingPoints,untrained,type TrainingAction} from '../game/adventurer-attributes.ts';
 import type {PumpworksState} from '../game/pumpworks.ts';
 
@@ -52,16 +53,20 @@ export function mountFieldTraining(host:TrainingHost){
     const refund=button('Return point',()=>void change(`untrain-${attribute}`));
     action.setAttribute('aria-label','Train '+label);
     refund.setAttribute('aria-label','Return '+label+' point');
+    const gain=document.createElement('p'),cost=document.createElement('p');
+    gain.id='gain-'+attribute;cost.id='refund-'+attribute;
+    action.setAttribute('aria-describedby',gain.id);refund.setAttribute('aria-describedby',cost.id);
     const actions=document.createElement('div');
     actions.className='training-actions';
     actions.append(action,refund);
-    row.append(heading,tier,effect,actions);
+    row.append(heading,tier,effect,gain,cost,actions);
     stats.append(row);
-    return {attribute,actions,tier,effect,action,refund};
+    return {attribute,actions,tier,effect,action,refund,gain,cost};
   });
   const walk=button(host.walkLabel,host.walk);
   section.append(title,points,stats,nextPoint,walk,status);
 
+  let previewKey='';
   function paint(){
     const state=host.read();
     if(!state)return;
@@ -85,7 +90,15 @@ export function mountFieldTraining(host:TrainingHost){
     nextPoint.textContent=next;
     const atBench=host.atBench();
     walk.hidden=atBench;
-    for(const {attribute,actions,tier,effect,action,refund} of rows){
+    const key=[state.revision,earned,atBench,!!state.fight,state.recovering].join(':');
+    for(const {attribute,actions,tier,effect,action,refund,gain,cost} of rows){
+      if(key!==previewKey){
+        const up=atBench&&previewTraining(state,earned,`train-${attribute}`);
+        const down=atBench&&previewTraining(state,earned,`untrain-${attribute}`);
+        gain.hidden=!up;cost.hidden=!down;
+        gain.textContent=up?'Train · '+up:'';
+        cost.textContent=down?'Return · '+down:'';
+      }
       const allocated=allocation[attribute]??0;
       tier.textContent='Tier '+allocated+' of '+TRAINING_TIER_CAP;
       effect.textContent=effects[attribute];
@@ -94,6 +107,7 @@ export function mountFieldTraining(host:TrainingHost){
       refund.disabled=pending;
       action.disabled=pending||free<=0||allocated>=TRAINING_TIER_CAP;
     }
+    previewKey=key;
     status.hidden=!status.textContent;
   }
 

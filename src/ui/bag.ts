@@ -1,3 +1,4 @@
+import {bagFinder,type BagResult} from './bag-finder.ts';
 import {BIRD_BOX} from '../game/alder-joinery.ts';
 import {CROP_IDS,type CropId} from '../game/garden.ts';
 import {isYardOnlyFurnishing} from '../game/bench-furnishings.ts';
@@ -319,6 +320,25 @@ export class BagView {
   const movableGear=[...Array.from(equipmentList.children) as HTMLElement[],...Array.from(this.headwearCards.values(),entry=>entry.card)];
   this.gearTray=new BagEquipmentTray(this.root,movableGear,owner,this.previews,equipment?.paperDoll,appearance);
   equipmentList.before(this.gearTray.root);
+  filters.after(bagFinder(()=>{
+   const results:BagResult[]=[];
+   for(const [id,item] of this.items){
+    if(item.group==='equipment')continue;
+    const slot=this.slots.get(id)!;
+    const tile=slot.card.querySelector<HTMLButtonElement>('.bag-item-handle');
+    if(!tile||slot.card.hidden)continue;
+    results.push({name:item.name,pocket:POCKET_LABELS[item.group],amount:slot.count.textContent??'',open:()=>{
+     if(this.editing)this.setEditing(false);
+     this.openPocket(item.group);
+     this.inspect(id);
+     this.focusCardAction(slot.card,tile);
+    }});
+   }
+   for(const gear of this.gearTray.findableGear())results.push({
+    ...gear,pocket:POCKET_LABELS.equipment,open:()=>{this.openPocket('equipment');gear.open();},
+   });
+   return results;
+  }));
   this.note.className='bag-note';
   this.paintPocketNote('furniture');
   this.root.append(this.note,this.orderBar);

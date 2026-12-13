@@ -7,7 +7,12 @@ async function ready(p:Page){await expect.poll(()=>p.evaluate(()=>(window as any
 function queuedSecond(){const start=Date.now()-8*3600000-5000;let s=createWorkshop(start);for(const resource of ['scrap','timber','supplies'])s=applyWorkshop(s,{kind:'gather',resource,id:'bag-'+resource,expectedRevision:s.revision},start).state;for(const [kind,id,at]of [['craft','first',start],['claim','first-claim',start+5000],['craft','second',start+5000]] as const){const result=applyWorkshop(s,{kind,id,...(kind==='craft'?{recipe:'planter'}:{}),expectedRevision:s.revision},at);expect(result.ok).toBe(true);s=result.state;}expect(isCurrentWorkshop(s)).toBe(true);return s;}
 test('bag: native claimed craft stacks, placed copies leave the bag, returned copies and reload conserve ownership',async({page})=>{
  mkdirSync(out,{recursive:true});const s=queuedSecond();await page.addInitScript(save=>{if(!sessionStorage.getItem('bag-fixture')){localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));sessionStorage.setItem('bag-fixture','1');}},s);await page.goto('/');await ready(page);await page.locator('#bag').click();await expect(count(page,'planter')).toHaveText('1');await page.getByRole('button',{name:'Open journal',exact:true}).click();await page.locator('[data-activity-open=bench]').click();await page.getByRole('button',{name:'Collect finished work',exact:true}).click();await page.getByRole('button',{name:'Close panel'}).click();await page.locator('#bag').click();await expect(count(page,'planter')).toHaveText('2');await expect(count(page,'planter')).toHaveAttribute('aria-label','Optimistic planter: 2 available to place');await expect(page.locator('.bag-count-key')).toHaveText('Unplaced copies');await page.screenshot({path:out+'/bag-desktop-stacked.png'});
- await inspectBagItem(page,'Optimistic planter');
+ await bagPocket(page,'materials').click();
+ await page.getByText('Find in all pockets',{exact:true}).click();
+ await page.getByRole('searchbox',{name:'Search bag'}).fill('planter furniture');
+ await page.getByRole('button',{name:'Optimistic planter · Furniture · 2'}).click();
+ await expect(stack(page,'planter')).toHaveAttribute('data-bag-item-inspected','');
+ await expect(count(page,'planter')).toHaveText('2');
  const choose=page.getByRole('button',{name:'Choose a spot for Optimistic planter',exact:true});
  const originalViewport=page.viewportSize()!;
  for(const [layout,viewport,text]of [['desktop',originalViewport,'100%'],['short',{width:844,height:390},'200%']] as const){

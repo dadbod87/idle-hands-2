@@ -258,14 +258,25 @@ export class BagEquipmentTray {
   if(!this.inspected&&visible.length===1)this.inspect(visible[0]!,false);
  }
 
- inspectCard(card:HTMLElement){
+ findableGear(){
+  return this.items.filter(item=>!item.card.hidden&&this.owned(item)).map(item=>({
+   name:item.title.textContent??'',
+   amount:item.card.dataset.bagEquipped==='true'?'Worn':'Packed',
+   open:()=>{
+    this.setReorder(false);
+    this.inspectCard(item.card,true);
+   },
+  }));
+ }
+
+ inspectCard(card:HTMLElement,reveal=false){
   const item=this.items.find(entry=>entry.card===card);
   if(!item)return;
   if(!this.allows(item)){
    this.filter='all';
    this.paint();
   }
-  this.inspect(item,false);
+  this.inspect(item,reveal,reveal);
  }
 
  destroy(){

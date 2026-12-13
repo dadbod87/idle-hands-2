@@ -73,6 +73,13 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await expect(journal(box).locator('time')).toHaveCount(1);
   await expect(box.getByLabel('Hide speech bubbles')).toBeVisible();
   await box.screenshot({path:info.outputPath('phone-nearby-journal.png')});
+  const draft=box.getByRole('textbox',{name:'Say something nearby'});
+  await draft.fill('Tea?');
+  await box.getByText('Quick phrases',{exact:true}).tap();
+  await button(box,'Address Nell').tap();
+  await expect(draft).toHaveValue('Nell, Tea?');
+  await expect(journal(box).locator('time')).toHaveCount(1);
+  await draft.fill('');
   await box.getByText('Mute nearby speakers',{exact:true}).tap();
   const speaker=box.getByLabel('Recent speaker',{exact:true});
   await speaker.selectOption('nearby-nell');

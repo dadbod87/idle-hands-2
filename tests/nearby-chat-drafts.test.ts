@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {CHAT_ROOMS,CHAT_MAX_LENGTH,chatInputSchema} from '../src/game/nearby-chat.ts';
-import {appendDraft,chatDrafts} from '../src/ui/chat-drafts.ts';
+import {CHAT_ROOMS,CHAT_HISTORY_MS,CHAT_MAX_LENGTH,chatInputSchema} from '../src/game/nearby-chat.ts';
+import {appendDraft,chatDrafts,addressDraft,recentNames} from '../src/ui/chat-drafts.ts';
 
 test('nearby phrases fit the actual chat schema and never truncate existing text',()=>{
  for(const room of CHAT_ROOMS)for(const [,text] of chatDrafts(room)){
@@ -12,4 +12,15 @@ test('nearby phrases fit the actual chat schema and never truncate existing text
   assert.equal(appendDraft('a'.repeat(CHAT_MAX_LENGTH-text.length),text),null);
  }
  assert.match(chatDrafts('hidden-valley')[0][1],/Hidden Valley/);
+});
+
+test('addressing a nearby speaker respects room, recency, mute and the whole existing draft',()=>{
+ const entries=['Jun','Pip','Jun','Self','Away','Muted','Old','Bad\nName'].map(senderName=>({
+  id:crypto.randomUUID(),sequence:1,senderName,senderId:senderName.toLowerCase(),text:'hello',
+  sentAt:senderName==='Old'?0:1,room:senderName==='Away'?'mossbank' as const:'square' as const,
+ }));
+ assert.deepEqual(recentNames(entries,'self','square',new Map([['muted','Muted']]),CHAT_HISTORY_MS),['Jun','Pip']);
+ assert.equal(addressDraft('Need help?','Jun'),'Jun, Need help?');
+ assert.equal(addressDraft('Jun, Need help?','Jun'),'Jun, Need help?');
+ assert.equal(addressDraft('x'.repeat(178),'Jun'),null);
 });

@@ -1,5 +1,5 @@
 import {ChatUnread} from './chat-unread.ts';
-import {chatDrafts,appendDraft} from './chat-drafts.ts';
+import {chatDrafts,appendDraft,recentNames,addressDraft} from './chat-drafts.ts';
 import {
  CHAT_BUBBLE_MS,CHAT_HISTORY_LIMIT,CHAT_HISTORY_MS,CHAT_MAX_LENGTH,chatInputSchema,chatRoom,
  type ChatInput,type NearbyMessage,
@@ -65,7 +65,7 @@ export class NearbyChatView {
  }
  private entries:NearbyMessage[]=[];
  private bubbles=new Map<string,NearbyMessage>();
- private view?:{drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
+ private view?:{names:HTMLElement;drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
  private hiddenSpeech=false;
  private resident='';
  private muted=new Map<string,string>();
@@ -209,9 +209,11 @@ export class NearbyChatView {
    list.focus({preventScroll:true});
   };
   const drafts=element('details',undefined,'chat-drafts');
-  drafts.append(element('summary','Quick phrases'),element('p','Add to your draft. Edit before sending.'));
+  const names=element('div',undefined,'chat-names');
+  drafts.append(element('summary','Quick phrases'),element('p','Add to your draft. Edit before sending.'),names);
+  drafts.ontoggle=()=>{if(drafts.open)this.paintNames();};
   root.append(audience,list,jump,settings,this.speakerMutes(),drafts,label,composer,status,activity);
-  this.view={drafts,jump,root,list,input,send,status,audience};
+  this.view={names,drafts,jump,root,list,input,send,status,audience};
   this.host.body.append(root);
   this.paint();
   this.refresh();
@@ -270,6 +272,34 @@ export class NearbyChatView {
   view.toggle.disabled=!view.select.value;
   view.toggle.textContent=this.muted.has(view.select.value)?'Unmute speaker':'Mute speaker';
  }
+ private paintNames(){
+  const view=this.view,room=this.host.room();
+  if(!view?.root.isConnected||!chatRoom(room))return;
+  const recent=()=>recentNames(this.entries,this.resident,room,this.muted,this.client.serverNow());
+  const names=recent(),key=JSON.stringify([room,names]);
+  if(view.names.dataset.key===key)return;
+  view.names.dataset.key=key;
+  view.names.replaceChildren();
+  if(!names.length)return;
+  view.names.append(element('p','Address someone by name. Everyone within earshot can hear you.'));
+  for(const name of names){
+   const add=element('button','Address '+name);
+   add.type='button';
+   add.onclick=()=>{
+    if(this.sending||this.retry||this.view!==view||room!==this.host.room())return;
+    if(!recent().includes(name)){this.paintNames();return;}
+    const next=addressDraft(this.draft,name);
+    if(next===null){view.status.textContent='That name won’t fit. Shorten your draft first.';return;}
+    view.input.value=this.draft=next;
+    view.drafts.open=false;
+    view.status.textContent='Nearby draft only. Everyone within earshot can hear it if you send.';
+    this.paintControls();
+    view.input.focus();
+    view.input.setSelectionRange(next.length,next.length);
+   };
+   view.names.append(add);
+  }
+ }
  private paintControls(){
   const view=this.view;
   if(!view?.root.isConnected)return;
@@ -279,7 +309,7 @@ export class NearbyChatView {
   view.drafts.hidden=!allowed||this.sending||!!this.retry;
   if(allowed&&view.drafts.dataset.room!==room){
    view.drafts.dataset.room=room;
-   view.drafts.querySelectorAll('button').forEach(button=>button.remove());
+   view.drafts.querySelectorAll(':scope > button').forEach(button=>button.remove());
    for(const [label,line] of chatDrafts(room)){
     const add=element('button',label);
     add.type='button';
@@ -323,7 +353,7 @@ export class NearbyChatView {
   });
   view.list.replaceChildren(...(rows.length?rows:[element('li',this.entries.length?
    'Messages from muted speakers are hidden.':'No nearby messages yet.')]));
-  this.paintMutes();
+  this.paintMutes();this.paintNames();
   if(pinned){view.list.scrollTop=view.list.scrollHeight;view.jump.hidden=true;}
   else{
    const same=rows.find(row=>row.dataset.sequence===anchor?.getAttribute('data-sequence'));

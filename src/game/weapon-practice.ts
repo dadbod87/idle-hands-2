@@ -59,3 +59,12 @@ export function nextPumpworksPracticeBonus(marks:number){
  }
  return null;
 }
+
+export function practiceStatus(marks:number){
+ const rank=weaponRank(marks);
+ if(rank>=PUMPWORKS_TRAINING_RANK)return 'Pumpworks limit reached at rank '+PUMPWORKS_TRAINING_RANK+'.';
+ const remaining=WEAPON_RANK_MARKS[rank+1]-marks;
+ const counters=Math.ceil(remaining/contactPracticeMarks('counter'));
+ return remaining+' more '+(remaining===1?'mark':'marks')+' to rank '+(rank+1)+
+  ' · '+counters+' Hopper '+(counters===1?'counter':'counters');
+}

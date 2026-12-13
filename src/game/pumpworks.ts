@@ -624,7 +624,9 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    const contact=action==='counter'?
     (weapon==='staff'?'The pulse pushes the hopper back.':'Good timing. The hopper was open.'):
     weapon==='staff'?'The pulse clips the hopper.':weapon==='bow'?'The shot clips the hopper.':
-    weapon==='blade'?'The blade clips the hopper.':'The rod clips the hopper.';
+    weapon==='blade'?'The blade clips the hopper.':weapon==='maul'?'The maul rattles the hopper’s shell.':
+    weapon==='pike'?'The pike catches the hopper.':weapon==='repeater'?'The bolt clips the hopper.':
+    weapon==='stormglass'?'The Stormglass pulse catches the hopper.':'The rod clips the hopper.';
    return accept({...progress,fight:{health:remaining}},contact+advance);
   }
   case 'exchange-padded': {

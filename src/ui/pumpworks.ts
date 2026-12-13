@@ -17,7 +17,7 @@ import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition
 import {trainingHealth,trainingMana} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady,tradePracticeLabel} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
-import {learnedReach,MAX_WEAPON_RANK,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
+import {learnedReach,practiceStatus,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
 import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type FieldArmor,type VestFinish} from '../game/field-appearance.ts';
@@ -1252,14 +1252,13 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      }
      const heading=compare?paragraph(FIELD_WEAPONS[compare].name+' → '+weapon.name):null;
      if(heading)heading.className='weapon-compare';
-     skill.replaceChildren(...(heading?[heading]:[]),facts,paragraph(name+' · Rank '+rank+' of '+MAX_WEAPON_RANK));
+     skill.replaceChildren(...(heading?[heading]:[]),facts,paragraph(name+' · Rank '+rank+' · Pumpworks limit '+PUMPWORKS_TRAINING_RANK));
      if(rank<PUMPWORKS_TRAINING_RANK){
       const progress=document.createElement('progress');
       progress.max=WEAPON_RANK_MARKS[rank+1]!-WEAPON_RANK_MARKS[rank]!;
       progress.value=marks-WEAPON_RANK_MARKS[rank]!;
       progress.setAttribute('aria-label',name+' practice toward rank '+(rank+1));
-      const left=progress.max-progress.value;
-      const target=paragraph(left+' more '+(left===1?'mark':'marks')+' to rank '+(rank+1));
+      const target=paragraph(practiceStatus(marks));
       progress.setAttribute('aria-valuetext',target.textContent!);
       skill.append(progress,target);
       const bonus=nextPumpworksPracticeBonus(marks);
@@ -1272,7 +1271,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        progress.setAttribute('aria-describedby',hint.id);
        skill.append(hint);
       }
-     }else skill.append(paragraph('Pumpworks training complete'));
+     }else skill.append(paragraph(practiceStatus(marks)));
     }
    };
    const paint=(message='')=>{

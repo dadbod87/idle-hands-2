@@ -314,3 +314,6 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
 .traveler-style:has(.dye-tub[open]) canvas{max-height:20vh;object-fit:contain}
 @media(max-width:420px){.traveler-style:has(.dye-tub[open]){gap:5px}.traveler-style .dye-tub p{font-size:.88rem}}
 .traveler-style:has(.dye-tub[open]) > p:last-child{display:none}
+.dye-swatches button[hidden]{display:none}
+.dye-swatches.rare-dyes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dye-swatches.rare-dyes button:last-child{grid-column:1/-1}

@@ -30,6 +30,8 @@ export function nightPostPanel(page:HTMLElement,g:WickGarden,p:WickPlace,go:(roo
   const {source,request,goal,filled,destination,seals,marks}=postRequest(b);
   const title=note(postTitle(b.marks??0)+' · '+(b.marks??0)+(b.marks===1?' maker mark · ':' maker marks · ')+(b.completed??0)+(b.completed===1?' order delivered':' orders delivered'));
   title.style.fontWeight='bold';
+  if((b.completed??0)>=3)note('Gilt ink dye ready in your Wardrobe.');
+  else note('Gilt ink dye · '+(b.completed??0)+' / 3 custom orders');
   note(request.name+' · '+destination.name+' · “'+request.note+'”');
   if(b.completed){
    note('Optional finish · '+request.finish+' at '+source.name+' after binding. Earn 3 extra seals, 1 mark and a proof for your collection.');

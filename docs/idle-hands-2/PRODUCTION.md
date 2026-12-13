@@ -219,6 +219,7 @@ Related IH2 tasks 221.
 - [ ] Balance a ten-minute errand, a thirty-minute outing, a weekend build and a multi-week mastery project. Let players choose a goal without attendance streaks.
 - [ ] Maintain a rolling twelve-week calendar of bulk orders, village festivals, rare visitors, themed expeditions, community repairs and collection hunts.
 - [ ] Give completed towns rotating public works and festivals without undoing permanent improvements. Show past contributors and allow newcomers to earn recognition.
+- [x] Tie four reusable rare dyes to verified activity records, show the unlock clues and protect stored dyes with [server checks](../../tools/check-pond-charms.mjs).
 - [ ] Create long collections of regional recipes, fish, plants, home sets, lore, trophies and dyes. Display source clues and duplicate exchanges.
 - [ ] Provide catch-up routes for missed events and new accounts. Prevent seasonal rewards from permanently dominating regular progression.
 - [ ] At weeks 1, 4, 8 and 12 interview players about their next goal. Compare activity mix, wealth gaps, abandoned tasks and fatigue. Revise the weakest loop.

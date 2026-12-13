@@ -1,4 +1,4 @@
-import {DYES,dyeOf} from '../game/dye-tub.ts';
+import {DYES,dyeOf,RARE_DYES} from '../game/dye-tub.ts';
 import type {Dress,SLOTS} from '../game/traveler-style.ts';
 import type {Facing} from './kit.ts';
 import {KERCHIEF_RIG_WIDTH} from './field-kerchief.ts';
@@ -96,6 +96,15 @@ export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d
    line('M-10 51 H10',ink,4);
    path('M-8 50 H2 V58 H-8Z','#c9813a');dot(-3,53,1.5,gold);
    line('M6 56 L8 46',steel,2);line('M5 48 H10',gold,2);
+  }
+ }
+ if(dye&&Object.hasOwn(RARE_DYES,dye)&&light){
+  // The woven glint distinguishes earned trim even on similar fabric colors.
+  const y=slot==='head'?10:55;
+  for(const x of [-7,7]){
+   c.save();c.translate(x,y);
+   path('M0 -3 L1 -1 L3 0 L1 1 L0 3 L-1 1 L-3 0 L-1 -1Z',light,ink,.8);
+   c.restore();
   }
  }
  if(slot==='hand'){

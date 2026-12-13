@@ -148,7 +148,7 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   const saved=receipt?'Your reward · '+receipt+' · Credited automatically.':'Each contributor earns a separate roll. No need to race for drops.';
   if(result.textContent!==saved)result.textContent=saved;
   roster.textContent=f?'Crew · '+f.crew.map(m=>m.name+(m.title?' · '+m.title:'')+(m.sigil?' · '+STONES[m.sigil].name+(m.awakened?' ✦':''):'')+' ('+skills[m.move]+')').join(' · '):'';
-  track.textContent=r.wins+(r.wins===1?' win':' wins')+' · '+r.shards+(r.shards===1?' storm shard':' storm shards')+' · '+r.prisms+(r.prisms===1?' prism':' prisms')+' · '+(r.wins>=3?'Shelter mastered (+1)':(3-r.wins)+(r.wins===2?' win':' wins')+' to improve Shelter');
+  track.textContent=r.wins+(r.wins===1?' win':' wins')+' · '+r.shards+(r.shards===1?' storm shard':' storm shards')+' · '+r.prisms+(r.prisms===1?' prism':' prisms')+' · '+(r.wins>=3?'Shelter mastered (+1) · Storm aurora dye ready in your Wardrobe':(3-r.wins)+(r.wins===2?' win':' wins')+' to improve Shelter');
   if(me){
    const credit=stormCredit(me,now);
    beatLine.textContent+=' · Your HP '+huntHealth(me,phase.beat)+' / '+HUNT_HP+

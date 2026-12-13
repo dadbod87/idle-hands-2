@@ -42,7 +42,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress)=>void,
   }
   const help=document.createElement('p');
   help.textContent='Town clothes only. No stat changes. Your usual gear returns in the field. Equipped tools and shields take priority over props.';
-  const tub=dyeTub(()=>draft,next=>{draft=next;refresh();});
+  const tub=dyeTub(()=>draft,next=>{draft=next;refresh();},saved.pigments??[]);
   root.replaceChildren(preview,row,controls,tub.root,status);
   tub.root.ontoggle=()=>{
    row.hidden=controls.hidden=tub.root.open;

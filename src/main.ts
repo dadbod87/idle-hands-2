@@ -875,7 +875,7 @@ const town=townMode?new TownClient({
   scene.pondCharms=new Set(ids);
   const me=town?.snapshot?.playerId;
   if(me&&previous&&!previous.has(me)&&scene.pondCharms.has(me)){
-   feedback.textContent='Two waters · A copper fish now hangs from your pack. Read the story in Atlas.';
+   feedback.textContent='Two waters · Copper fish attached. Kingfisher dye unlocked in the Wardrobe.';
    music.cue('pond-high');
   }
  },

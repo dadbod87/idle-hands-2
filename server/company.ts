@@ -1,4 +1,4 @@
-import {visibleDress} from '../src/game/dye-tub.ts';
+import {visibleDress,earnedDyes,canWearDyes} from '../src/game/dye-tub.ts';
 import {dressSet,isDress,type Dress} from '../src/game/traveler-style.ts';
 import {lanternLook,type LanternLook} from '../src/game/lantern-look.ts';
 import {withinSurvey} from '../src/game/ledgerwick-survey.ts';
@@ -67,9 +67,14 @@ export async function createCompany(pool:Pool,invite:string){
   member:(id:string)=>members.get(id),
   outfits:()=>Array.from(clothes,([id,state])=>[id,visibleDress(state.outfit)]),
   wearing:(id:string)=>clothes.get(id)??{revision:0,outfit:dressSet('plain')},
-  async changeOutfit(id:string,input:unknown){
+  async pigments(id:string,now:number){
+   const garden=await this.garden(id);
+   return earnedDyes(watersComplete(members.get(id)?.marks??[]),storm.stormView(id,now).record.wins,garden.post?.completed??0,garden.songs??0);
+  },
+  async changeOutfit(id:string,input:unknown,now:number){
    const {revision,outfit}=z.object({revision:z.number().int().nonnegative().max(2147483646),outfit:z.custom<Dress>(isDress)}).strict().parse(input);
    if(!members.has(id))return null;
+   if(outfit.dyes&&!canWearDyes(outfit,await this.pigments(id,now)))return 'locked';
    const saved=revision===0?
     await pool.query('insert into ih2_company.wardrobe(id,revision,outfit) values($1,1,$2) on conflict do nothing',[id,outfit]):
     await pool.query('update ih2_company.wardrobe set revision=revision+1,outfit=$2 where id=$1 and revision=$3',[id,outfit,revision]);

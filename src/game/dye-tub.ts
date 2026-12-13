@@ -1,6 +1,10 @@
 import type {Dress,Style} from './traveler-style.ts';
 
 export const DYES={
+ kingfisher:['Kingfisher','#0c3645','#007788','#ff9856'],
+ aurora:['Storm aurora','#262158','#724bb7','#6fffd9'],
+ gilt:['Gilt ink','#35232c','#73303d','#ffd05c'],
+ pearl:['Bell pearl','#485b88','#abbce9','#ffffdf'],
  madder:['Madder red','#622037','#ac3542','#fa8052'],
  saffron:['Saffron','#704017','#c97b21','#ffe276'],
  fern:['Fern','#143f37','#30734e','#9fd782'],
@@ -42,4 +46,23 @@ export function visibleDress(d:Dress){
  let result:Dress={head:d.head,coat:d.coat,hand:d.hand};
  for(const slot of ['head','coat'] as const)result=dip(result,slot,dyeOf(d,slot));
  return result;
+}
+
+export const RARE_DYES={
+ kingfisher:'Discover both banks in Two Waters.',
+ aurora:'Earn credit for three Stormhart victories.',
+ gilt:'Deliver three custom Night Post orders.',
+ pearl:'Finish the three bell songs in the Drowned Path.'
+} as const;
+export type RareDye=keyof typeof RARE_DYES;
+export function earnedDyes(bothBanks:boolean,wins:number,orders:number,songs:number){
+ const result:RareDye[]=[];
+ if(bothBanks)result.push('kingfisher');
+ if(wins>=3)result.push('aurora');
+ if(orders>=3)result.push('gilt');
+ if(songs>=3)result.push('pearl');
+ return result;
+}
+export function canWearDyes(d:Dress,earned:readonly RareDye[]){
+ return Object.values(d.dyes??{}).every(color=>!Object.hasOwn(RARE_DYES,color)||earned.includes(color as RareDye));
 }

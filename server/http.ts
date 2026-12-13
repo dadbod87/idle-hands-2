@@ -304,12 +304,13 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
    const {id}=session;
    if(company&&path==='/api/town/wardrobe'){
     if(!rate(id,'wardrobe',12,5000))return throttled(res);
-    if(req.method==='GET')return json(res,200,company.wearing(id));
+    if(req.method==='GET')return json(res,200,{...company.wearing(id),pigments:await company.pigments(id,now())});
     if(req.method==='POST'){
      const input=await payload;
      return await serial(id,res,async()=>{
       if(!identity(req))return json(res,401,{message:'Sign in again.'});
-      const result=await company.changeOutfit(id,input);
+      const result=await company.changeOutfit(id,input,now());
+      if(result==='locked')return json(res,403,{message:'Earn that dye before applying it.'});
       if(!result)return json(res,409,company.wearing(id));
       const looks=company.outfits();
       for(const peer of connections)send(peer,'outfits',looks);

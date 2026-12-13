@@ -49,7 +49,7 @@ export function drownedPath(host:HTMLElement,garden:WickGarden,place:WickPlace,w
    write('Next dive · '+site.name+' · '+site.glass+' glass. Bring one bloom to the pond. Your lantern keeps your place between visits.');
    const songs=state.songs??0;
    if((state.dives??0)>=3){
-    write('Bell songs · '+songs+' completed · '+(songs>=3?'Brass crown earned':'Finish three to crown your lantern'));
+    write('Bell songs · '+songs+' completed · '+(songs>=3?'Brass crown earned · Bell pearl dye ready in your Wardrobe':'Finish three to crown your lantern'));
     if(songs&&state.crossing?.score){
      const last=state.crossing;
      if(songs<=3)write(verses[songs-1]);

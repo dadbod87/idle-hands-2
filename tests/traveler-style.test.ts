@@ -47,3 +47,14 @@ test('only known dye colors and dyeable pieces can be saved',()=>{
   assert.equal(isDress({...dressSet('sage'),dyes}),false);
  }
 });
+
+import {earnedDyes,canWearDyes} from '../src/game/dye-tub.ts';
+test('rare recipes are permanent milestones and still checked for stored unworn items',()=>{
+ assert.deepEqual(earnedDyes(false,2,2,2),[]);
+ assert.deepEqual(earnedDyes(true,3,3,3),['kingfisher','aurora','gilt','pearl']);
+ const aurora=dip(dressSet('wizard'),'coat','aurora');
+ const stored={...aurora,...dressSet('plain')};
+ assert.equal(canWearDyes(stored,earnedDyes(true,2,8,9)),false);
+ assert.equal(canWearDyes(stored,earnedDyes(false,3,0,0)),true);
+ assert.equal(canWearDyes(dip(dressSet('tide'),'head','rose'),[]),true);
+});

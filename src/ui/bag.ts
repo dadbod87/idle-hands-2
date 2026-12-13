@@ -327,7 +327,7 @@ export class BagView {
     const slot=this.slots.get(id)!;
     const tile=slot.card.querySelector<HTMLButtonElement>('.bag-item-handle');
     if(!tile||slot.card.hidden)continue;
-    results.push({name:item.name,pocket:POCKET_LABELS[item.group],amount:slot.count.textContent??'',open:()=>{
+    results.push({key:'stack:'+id,name:item.name,pocket:POCKET_LABELS[item.group],amount:slot.count.textContent??'',open:()=>{
      if(this.editing)this.setEditing(false);
      this.openPocket(item.group);
      this.inspect(id);
@@ -338,7 +338,7 @@ export class BagView {
     ...gear,pocket:POCKET_LABELS.equipment,open:()=>{this.openPocket('equipment');gear.open();},
    });
    return results;
-  }));
+  },owner));
   this.note.className='bag-note';
   this.paintPocketNote('furniture');
   this.root.append(this.note,this.orderBar);

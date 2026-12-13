@@ -1,4 +1,4 @@
-export type BagResult={name:string;pocket:string;amount:string;keywords?:string;open:()=>void};
+export type BagResult={key?:string;name:string;pocket:string;amount:string;keywords?:string;open:()=>void};
 // Earned hats hide their detail cards outside Equipment. Their inventory
 // flag remains authoritative even while another pocket is on screen.
 export function searchableGear(hidden:boolean,owned:string|undefined,earnedHat:boolean){
@@ -19,7 +19,18 @@ export function bagMatches(query:string,items:BagResult[],scope=''){
   ||a.name.localeCompare(b.name));
 }
 
-export function bagFinder(read:()=>BagResult[]){
+export function readFavourites(raw:string|null){
+ try{
+  const keys:unknown=JSON.parse(raw??'[]');
+  if(Array.isArray(keys))return new Set<string>(keys.filter(k=>typeof k==='string'&&/^(gear|stack):.{1,120}$/.test(k)));
+ }catch{/* Ignore broken browser preferences. */}
+ return new Set<string>();
+}
+
+export function bagFinder(read:()=>BagResult[],owner:string){
+ const storageKey='ih2:bag-stars:v1:'+owner;
+ let stars=new Set<string>();
+ try{stars=readFavourites(localStorage.getItem(storageKey));}catch{/* Still works this visit. */}
  const root=document.createElement('details');
  root.className='bag-finder';
  const toggle=document.createElement('summary');
@@ -32,6 +43,7 @@ export function bagFinder(read:()=>BagResult[]){
  const scope=document.createElement('select');
  scope.setAttribute('aria-label','Show bag items');
  scope.add(new Option('All pockets',''));
+ scope.add(new Option('★ Favorites','stars'));
  for(const label of ['Furniture','Garden','Materials','Equipment','Worn','Packed']){
   scope.add(new Option(label==='Worn'?'Worn gear':label==='Packed'?'Packed gear':label,label));
  }
@@ -40,10 +52,14 @@ export function bagFinder(read:()=>BagResult[]){
  const results=document.createElement('div');
  function refresh(){
   results.replaceChildren();
-  const matches=bagMatches(input.value,read(),scope.value);
+  const items=read();
+  const starred=(item:BagResult)=>!!item.key&&stars.has(item.key);
+  const matches=scope.value==='stars'?bagMatches(input.value,items.filter(starred)):
+   bagMatches(input.value,items,scope.value).sort((a,b)=>Number(starred(b))-Number(starred(a)));
   status.textContent=matches.length?matches.length+(matches.length===1?' match':' matches'):'No matches. Check the spelling or the laundry.';
   if(!input.value.trim())status.textContent=matches.length?
    matches.length+(matches.length===1?' item':' items')+' · Choose one to inspect.':'Nothing here yet.';
+  if(scope.value==='stars'&&!matches.length&&!input.value.trim())status.textContent='Tap a star in All pockets to keep an item here.';
   results.scrollTop=0;
   for(const result of matches){
    const button=document.createElement('button');
@@ -53,16 +69,45 @@ export function bagFinder(read:()=>BagResult[]){
     root.open=false;
     result.open();
    };
-   results.append(button);
+   const row=document.createElement('section');
+   row.append(button);
+   if(result.key){
+    const key=result.key;
+    const star=document.createElement('button');
+    star.type='button';
+    star.className='bag-star';
+    star.setAttribute('aria-label','Favorite '+result.name);
+    function paint(){
+     star.setAttribute('aria-pressed',String(stars.has(key)));
+     star.textContent=stars.has(key)?'★':'☆';
+    }
+    paint();
+    star.onclick=()=>{
+     if(stars.has(key))stars.delete(key);else stars.add(key);
+     let note=stars.has(key)?' added to Favorites.':' removed from Favorites.';
+     try{localStorage.setItem(storageKey,JSON.stringify([...stars]));}
+     catch{note+=' This change only lasts while the bag is open.';}
+     if(scope.value==='stars'){
+      const next=row.nextElementSibling??row.previousElementSibling;
+      row.remove();
+      (next?.querySelector<HTMLButtonElement>('.bag-star')??scope).focus();
+     }else paint();
+     status.textContent=result.name+note;
+    };
+    row.append(star);
+   }
+   results.append(row);
   }
  }
  scope.onchange=refresh;
  input.oninput=refresh;
  results.onkeydown=e=>{
   if(e.isComposing||!(e.target instanceof HTMLButtonElement))return;
-  const next=e.key==='ArrowUp'?e.target.previousElementSibling??input:
-   e.key==='ArrowDown'?e.target.nextElementSibling:
-   e.key==='Home'?results.firstElementChild:e.key==='End'?results.lastElementChild:null;
+  const row=e.target.parentElement!;
+  const selector=e.target.classList.contains('bag-star')?'.bag-star':'button';
+  const next=e.key==='ArrowUp'?row.previousElementSibling?.querySelector(selector)??input:
+   e.key==='ArrowDown'?row.nextElementSibling?.querySelector(selector):
+   e.key==='Home'?results.firstElementChild?.querySelector(selector):e.key==='End'?results.lastElementChild?.querySelector(selector):null;
   if(next instanceof HTMLElement){e.preventDefault();e.stopPropagation();next.focus();}
  };
  input.onkeydown=e=>{

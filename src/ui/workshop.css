@@ -605,3 +605,6 @@
 .recipe-room {min-width:0;grid-column:1/-1;overflow-wrap:anywhere;}
 .recipe-room > summary {cursor:pointer;min-height:44px;box-sizing:border-box;padding-block:10px;font-weight:bold;}
 .recipe-room select {width:100%;min-width:0;max-width:100%;min-height:44px;display:block;font:inherit;margin-block:5px;}
+#panel-body .bag-finder section {display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:5px;min-width:0;}
+#panel-body .bag-finder .bag-star {text-align:center;padding:0;font-size:1.45rem;}
+#panel-body .bag-finder .bag-star[aria-pressed=true] {background:#4b301a;color:#ffda7b;border-color:#c49444;}

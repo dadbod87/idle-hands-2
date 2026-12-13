@@ -31,3 +31,9 @@ test('gear views use actual worn state, even when an item name says otherwise',(
  assert.deepEqual(bagMatches('',items,'Furniture'),[]);
  assert.deepEqual(bagMatches('belt',items,'Equipment'),[]);
 });
+
+import {readFavourites} from '../src/ui/bag-finder.ts';
+test('favorite preferences never import names, commands or inventory records',()=>{
+ assert.deepEqual([...readFavourites('{')],[]);
+ assert.deepEqual([...readFavourites('["stack:pot",false,null,"stack:pot","gear:hat","bogus",{}]')],['stack:pot','gear:hat']);
+});

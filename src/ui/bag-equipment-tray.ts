@@ -263,6 +263,7 @@ export class BagEquipmentTray {
  findableGear(){
   return this.items.filter(({card})=>searchableGear(Boolean(card.hidden),card.dataset.bagInventoryOwned,
    card.hasAttribute('data-earned-headwear'))).map(item=>({
+   key:'gear:'+item.id,
    keywords:[item.slot&&GEAR_SLOTS[item.slot],item.card.dataset.bagEquipped==='true'?'worn equipped':'packed'].join(' '),
    name:item.title.textContent??'',
    amount:item.card.dataset.bagEquipped==='true'?'Worn':'Packed',

@@ -1200,3 +1200,32 @@ test('maker pocket pins a personal route, swaps freely and survives reload',asyn
   }finally{await page.close()}
  }
 });
+
+for(const width of [320,667,1280])test('Pocket favorites stay personal and never use an item at '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:width===667?320:720});
+ await page.addInitScript(save=>{
+  if(sessionStorage.getItem('star-loaded'))return;
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+  sessionStorage.setItem('star-loaded','yes');
+ },queuedSecond());
+ const open=async()=>{
+  await page.goto('/');
+  await ready(page);
+  await page.locator('#bag').click();
+  await page.getByText('Find in all pockets',{exact:true}).click();
+ };
+ await open();
+ const star=page.getByRole('button',{name:'Favorite Optimistic planter',exact:true});
+ await star.click();
+ await expect(star).toHaveAttribute('aria-pressed','true');
+ await open();
+ await page.getByLabel('Show bag items').selectOption('stars');
+ await expect(star).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.bag-finder section')).toHaveCount(1);
+ await star.scrollIntoViewIfNeeded();
+ await page.screenshot({path:info.outputPath('favorite-'+width+'.png')});
+ await star.click();
+ await expect(star).toHaveCount(0);
+ await expect(page.getByLabel('Show bag items')).toBeFocused();
+ await expect(count(page,'planter')).toHaveText('1');
+});

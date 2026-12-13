@@ -18,3 +18,9 @@ The isolated JavaScript checks exercised the rules and two simulated panels. Run
 - Review arrival and combat music transitions when integrating the newer local score.
 
 The focused browser command is `bash tools/check-company-local.sh --storm` after building the matching client. It creates a disposable town, establishes ten synthetic accounts, signs two back in, walks to South meadow and checks a shared fight. It then restarts the host to check both personal balances. The script is prepared and awaits a local browser and PostgreSQL run.
+
+### Town atmosphere
+
+The two Commons ponds have drifting broken reflections that change with lamp strength. Drizzle adds ripple rings. Outdoor windows vary gently when motion is enabled. The meadow ring changes shape one beat ahead of lightning and shows branching marks on a surge. The scenery reads public timing only. Disabling ambient movement keeps the warning shape without its pulse.
+
+The weather checks sample 60 seconds of each pond for in-bounds highlights, count rain marks and check transitions and stale notifications. Inspect placement in a running scene before marking art accepted.

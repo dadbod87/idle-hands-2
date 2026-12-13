@@ -1,3 +1,4 @@
+import {meadowSignal} from '../art/storm-weather.ts';
 import {lowerRecoverySchema,type LowerRecovery} from '../game/lower-recovery.ts';
 import {ciderBatchSchema,type CiderBatch,type CiderCommand} from '../game/cider-court-batch.ts';
 import {riverCrewSchema,type RiverCrew} from '../game/river-crew.ts';
@@ -566,7 +567,7 @@ export class TownClient {
   this.cancelStreamRetry(true);if(!this.pending)this.notify('Connected · practice town');this.refreshFromEvent(true);this.hooks.onChatReconnect?.();this.hooks.onSupplyFavors?.();};source.onerror=()=>{if(!current())return;this.clearBriar();this.guestbookStream=false;this.revokeGuestbook();if(!this.pending)this.notify('Connection interrupted. Reconnecting; changes require server confirmation.');if(source.readyState===2){this.cancelPublicRefresh();source.close();this.events=null;this.retryClosedStream(generation,epoch);}};source.addEventListener('invalidate',reload);
  source.addEventListener('stormhart',event=>{
   if(!current()||typeof document==='undefined')return;
-  try{document.dispatchEvent(new CustomEvent('ih2-storm',{detail:JSON.parse((event as MessageEvent).data)}));}
+  try{const detail=JSON.parse((event as MessageEvent).data);meadowSignal(detail,performance.now());document.dispatchEvent(new CustomEvent('ih2-storm',{detail}));}
   catch{/* A new stream or Atlas read restores the fight. */}
  });
  source.addEventListener('guestbook-scope',event=>{

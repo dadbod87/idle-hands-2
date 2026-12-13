@@ -1,3 +1,4 @@
+import {townLight} from '../art/storm-weather.ts';
 import type Phaser from 'phaser';
 import {rainLayer} from '../art/rain.ts';
 import {cosmeticStep} from '../art/variety.ts';
@@ -11,6 +12,7 @@ export class TownSky {
  private windowLights:HTMLDivElement;
  private furnitureLights:HTMLDivElement;
  private rain:HTMLDivElement;
+ private lampTime=0;private lampTick=-1;
  private offset=0;
  private enabled=false;
  private state:TownClimate=climateAt(0);
@@ -80,6 +82,7 @@ export class TownSky {
   const second=Math.floor(now/1000);
   if(second!==this.lastSecond||interior!==this.interior||!!fixture!==this.fixture){
    this.lastSecond=second;this.interior=interior;this.fixture=!!fixture;this.state=fixture??climateAt(now);
+   townLight(this.scene,this.state.lampStrength,this.state.weather==='drizzle');
    this.effectiveAlpha=this.state.tint.alpha*(interior?.25:1);
    const color=this.state.tint.color;this.shade.style.backgroundColor=`rgba(${(color>>16)&255},${(color>>8)&255},${color&255},${this.effectiveAlpha})`;
    this.windowLights.hidden=interior||this.state.lampStrength<=0;
@@ -91,6 +94,13 @@ export class TownSky {
   this.alignCamera();this.motion(delta,motion);
  }
  motion(delta:number,motion:boolean){
+  const strength=motion&&!this.interior&&this.state.lampStrength>0;
+  if(strength)this.lampTime+=cosmeticStep(delta);
+  const tick=strength?Math.floor(this.lampTime/160):-1;
+  if(tick!==this.lampTick){
+   this.lampTick=tick;
+   this.windowLights.style.opacity=strength?String(.94+.038*Math.sin(tick*.37)+.02*Math.sin(tick*.81)):'1';
+  }
   const wasEnabled=this.enabled;
   this.enabled=motion&&!this.interior&&this.state.weather==='drizzle';
   if(!this.enabled){

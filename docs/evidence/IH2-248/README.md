@@ -179,3 +179,25 @@ The [new workshop](joinery-desktop.png) retains the original occupied floor tile
 - Baseline 6829e609 shared a temporary wear fixture with a focused spec on another port. Three tests consumed the previously changed gear. Treat this run as contaminated. The anti-collision rule is to run the complete shared browser suite with exclusive fixture access, even when the focused preview uses a separate port. No saved town was used.
 
 Physical-phone observation and uncoached play are still needed before closing IH2-248.
+
+## December 13 · Combat sounds and field supplies
+
+- 0873c4f1 adds [six combat cues](ear-320.png), an optional listening game and text feedback with effects off. Opening and swing cues can overlap. Look for a raised paw or lowered shoulders in [landscape practice](667-sidestep.png).
+- 4cc819d3 offers the next stocked stop after a confirmed collection on a pinned route. [The bench at 200% text](phone-material-route-200.png) retains a named depot action. The player still collects, returns and crafts. A route cannot grant an item.
+- 239f7ca2 lets a player find recent lines by speaker identity within the existing visible history. There is no separate archive. a68f6747 lets players browse the bag before typing, filter by pocket or wear state, and move from the search box to a result and back with arrow keys.
+- The eight focused checks at 4cc819d3 passed in Chrome. The full database run there caught a missing entry for workshop-rugs.spec.ts. e912cf98 adds that file to group one. The earlier isolated run on 97b4640a passed 148 + 119 + 128 browser cases. It predates the rug selector, sound exercise, chat scope and bag filters.
+
+### Local candidate e912cf98
+
+The clean checkout passed the build, design, plan, skill and offline checks. The disposable server runner passed 1,063 tests with zero skips. Real PostgreSQL restarts preserved housing and receipts, outings and signed sessions, workshop decorations and active jobs. These runs used temporary local data.
+
+Run `node --experimental-strip-types tools/briar/sluice-cadence.mjs` for the movement check. At 920 ms into a lunge warning, a neutral Step begins at the target. Queue at the first eligible frame, advance through impact, then resolve the queued attack. All 29,511 combinations of eligible positions, angles, melee kits and update rates from 16 to 144 Hz cleared and countered. This scripted sequence uses ideal input timing.
+
+Standalone Chrome practice passed at 1280 × 800, 320 × 640, 390 × 844, 667 × 375 and 844 × 390. First-bout animation frame intervals in the local browser measured 16.7 ms median and 16.7–16.8 ms p95 across 192–203 samples per view. The portable check passed at 1440 and 320 pixels including a reload, chart, garden and pocket. Hardware and uncoached touch checks remain open.
+
+The handoff uses the extracted portable files at the ZIP root with START HERE.txt named Readme.txt. Open Play.html after extracting all 434 entries together. SHA-256 for the local handoff files follows.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Briar-Hollow.html | 1,787,822 | 433b787d5caa0829068da0312d110269797b8bbe7a5d336ea51d640a79b8dd6b |
+| Idle-Hands-2-Solo.zip | 2,130,579 | e92c0e0fd984ab180d75a85091ad1395e152e53919d376586003f2191898d776 |

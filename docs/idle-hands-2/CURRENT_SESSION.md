@@ -1,3 +1,9 @@
+## December 13 · Combat sounds and field supplies
+
+Resume IH2-248 on local feat/stormhart-footwork. The playable checkpoint is e912cf98. [Checks and limits](../evidence/IH2-248/README.md#december-13--combat-sounds-and-field-supplies) cover the updated solo files, local multiplayer and practice drill. The workshop, bag and recipe routes are available offline. Nearby chat requires the shared practice town.
+
+On a physical phone, watch someone try a first fight, recover from a miss and find an item without coaching. After that, offer the sound exercise and compare the next bout. Leave the traveler review open.
+
 ## December 13 · Paw shuffle and the Dry Socks Society
 
 Resume IH2-248 on local feat/stormhart-footwork. The workshop and rematches are playable through 31788696. Open [the playtest notes](../evidence/IH2-248/README.md#december-13--paw-shuffle-and-the-dry-socks-society) for the follow-up checks. The new browser-backed stamps are for local Pumpworks only. The separate sparring file keeps its seven ribbons for one visit.

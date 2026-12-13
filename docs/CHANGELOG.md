@@ -1,3 +1,11 @@
+## December 13 · An ear for trouble
+
+Open Sound settings and choose Learn combat sounds. Practice six cues, then try a round by ear. The captions work with sound off. The Bailiff insists his approach is silent. His knees disagree.
+
+Open Find in all pockets to browse before typing. Switch between packed gear and worn gear or pick a pocket. Pin a recipe and the next stocked depot appears after you collect an ingredient. You still decide what to gather and when to craft.
+
+In the shared practice town, open Find a message to browse just your own lines or everyone else's. You can narrow the results by name, place or words while you keep typing a reply.
+
 ## December 13 · The last dry pair
 
 The Bailiff has shuffled his notes. Choose Paw shuffle in Briar Hollow, dodge twice, then counter. Read his shoulders again before you commit. Replay the same deal or draw a fresh one. A spotless win earns the seventh ribbon.

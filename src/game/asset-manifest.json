@@ -185,6 +185,21 @@
       "kind": "original-svg"
     },
     {
+      "id": "joinery-room",
+      "path": "art/interiors/joinery-room.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "joinery-bench",
+      "path": "art/interiors/joinery-bench.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "joinery-crates",
+      "path": "art/interiors/joinery-crates.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "pumpworks-dry-socks",
       "path": "art/pumpworks/dry-socks.svg",
       "kind": "original-svg"

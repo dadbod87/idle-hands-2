@@ -1691,7 +1691,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if(room==='neighborhood')loadRoomArt('connected-streets','/art/neighborhood/connected-streets.svg');
     if(room==='workshop'){
-      for(const key of ['ground-workshop','bench','crates'])loadRoomArt(key,`/art/original/${key}.svg`);
+      for(const [key,art] of [['ground-workshop','room'],['bench','bench'],['crates','crates']] as const)loadRoomArt(key,`/art/interiors/joinery-${art}.svg`);
     }
     const varietyArt=RESIDENT_IDS.map(id=>'resident-'+id);
     if(room==='square')varietyArt.push('town-terrain',...BUILDING_KINDS.map(id=>'building-'+id));

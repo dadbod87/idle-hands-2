@@ -145,6 +145,8 @@ try{
    await page.locator('#verdict').filter({hasText:'Rush dodged'}).waitFor();
    assert.equal(await page.locator('#score').innerText(),beforeDrill);
    assert.equal(await print.getAttribute('src'),href);
+   assert.equal(await page.locator('#heading').innerText(),'Dodge drill');
+   assert.match(await page.locator('#result').innerText(),/Original bout.*Defeat/);
    await snap('drill-result');
    await click('#shuffle');
    await page.locator('#pace').filter({hasText:'Paw shuffle'}).waitFor();

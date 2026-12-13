@@ -196,11 +196,11 @@ function pause(){
  get('rehearse').textContent=drillNote?'Try that dodge again':'Practice last dodge';
  reviewHit(bout.lastHit);
  get('resume').hidden=bout.done;
- get('heading').textContent=bout.shuffled?'Paw shuffle':'Briar Hollow';
+ get('heading').textContent=drillNote?'Dodge drill':bout.shuffled?'Paw shuffle':'Briar Hollow';
  get('redeal').hidden=!bout.shuffled||!bout.done;
  get('shuffle').hidden=bout.shuffled&&bout.done;
  const lesson=bout.lastHit?.warning.kind==='sweep'?'Circle behind the raised paw.':'Sidestep when his shoulders drop.';
- get('result').textContent=bout.done&&!bout.state.health?'Down for the count. '+lesson:bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
+ get('result').textContent=drillNote?(bout.done?'Original bout · '+bout.replayName+' · '+(bout.state.health?'Won':'Defeat'):'Original bout paused · '+bout.state.health+' HP'):bout.done&&!bout.state.health?'Down for the count. '+lesson:bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
  get('replay').hidden=!bout.done||bout.continuing;
  get('replay').textContent=(bout.state.health?'Play again · ':'Retry · ')+bout.replayName;
  const report=bout.report;
@@ -209,7 +209,7 @@ function pause(){
   witnessSection(get('testimony'),'courier',book,'solo',letters);
  }
  caseNote();
- get('challenge').hidden=!bout.challenge;
+ get('challenge').hidden=!!drillNote||!bout.challenge;
  get('challenge').textContent=bout.challenge;
  get('continue').hidden=!bout.continuing;
  get('rounds').hidden=!bout.recap;
@@ -239,7 +239,7 @@ function pause(){
  get('score').textContent=report&&bout.done?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();
  get(drillNote?'rehearse':bout.continuing?'continue':bout.done?'replay':'resume').focus({preventScroll:true});
- if(drillNote)get('drill').scrollIntoView({block:'nearest'});
+ if(drillNote)panel.scrollTop=0;
 }
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();

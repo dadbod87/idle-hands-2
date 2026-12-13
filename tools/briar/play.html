@@ -13,7 +13,7 @@ body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto mi
 header,footer{padding:9px max(12px,env(safe-area-inset-left));background:#203e37}
 header,nav,#briar-controls{display:flex;align-items:center;gap:8px;justify-content:space-between}
 h1{margin:0;font:600 clamp(18px,3vw,27px) Georgia,serif}
-small{display:block;font:bold 10px system-ui;letter-spacing:.18em;color:#ebc67d;text-transform:uppercase}
+header small{display:block;font:bold 10px system-ui;letter-spacing:.18em;color:#ebc67d;text-transform:uppercase}
 button{font:600 15px system-ui;min-height:44px;padding:5px 14px;color:#193930;background:#ffe2a6;border:1px solid #b38c53;border-radius:8px;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.6;cursor:default}
 button:focus-visible,canvas:focus-visible{outline:3px solid #4be1d2;outline-offset:-3px}
@@ -58,7 +58,7 @@ dialog button{width:100%;margin-top:6px}
 @media(max-width:740px) and (orientation:portrait){#briar-controls{grid-template-columns:minmax(0,1fr) minmax(146px,1.35fr)}}
 #review svg{display:block;width:100%;height:clamp(126px,29vh,240px);border-radius:8px;background:#132925}
 #drill{border-block:1px solid #b49463;padding:8px 0;margin-block:8px}
-#drill small{display:block;padding-block:5px;line-height:1.35}
+#drill small{display:block;padding-block:6px;font:normal .9rem/1.35 system-ui;color:#3b493e}
 #verdict:empty{display:none}
 #verdict{color:#244836;font-weight:bold}
 body[data-rehearsing] #briar-controls .briar-actions button:not(.quickstep){display:none}
@@ -75,6 +75,7 @@ body[data-rehearsing] #briar-controls .briar-actions{grid-template-columns:1fr}
 <footer><p id="feedback" role="status">Opening the clearing…</p><div id="briar-controls"></div><button id="next" hidden>Next bout</button></footer>
 <dialog aria-labelledby="heading">
 <h2 id="heading">Briar Hollow</h2>
+<p id="verdict" role="status"></p>
 <p id="result"></p>
 <p id="challenge" hidden></p>
 <button id="resume">Resume</button>
@@ -82,7 +83,6 @@ body[data-rehearsing] #briar-controls .briar-actions{grid-template-columns:1fr}
 <button id="redeal" hidden>New deal</button>
 <button id="continue" hidden>Continue circuit</button>
 <aside id="drill" hidden>
-<p id="verdict" role="status"></p>
 <button id="rehearse">Practice last dodge</button>
 <small>One attack with Step ready. Your bout stays paused.</small>
 </aside>

@@ -76,3 +76,10 @@ html[data-reduce-motion] :is(#panel,.world-wrap,.game-controls) *::after {
  animation-duration:.001ms!important;animation-iteration-count:1!important;
  transition-duration:.001ms!important;scroll-behavior:auto!important;
 }
+
+.combat-ear[open] { display:grid;gap:8px; }
+.combat-ear > div { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:5px; }
+.combat-ear button { min-height:44px;overflow-wrap:anywhere; }
+.combat-ear button.guess { background:#dcebdc;color:#173e37; }
+.combat-ear p[aria-live]:not(:empty) { padding:8px;background:#fff5cf;border-left:4px solid #735836; }
+.combat-ear [hidden] { display:none; }

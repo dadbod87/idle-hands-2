@@ -814,3 +814,42 @@ test('Riverwalk cues follow the confirmed cast and dip once, respecting Effects 
   expect(await evidence(page)).toMatchObject({contexts:1,effects:[5733,4190],workers:0});
  }finally{await context.close();}
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Learn combat sounds · opt in, guess and mute at '+width,async({page},info)=>{
+  await page.setViewportSize({width,height});
+  await instrument(page);
+  await ready(page);
+  await page.getByRole('button',{name:'Sound settings',exact:true}).click();
+  const panel=page.locator('.combat-ear');
+  const click=(name:string)=>panel.getByRole('button',{name,exact:true}).click();
+  await panel.locator('summary').click();
+  await click('Hopper lunge');
+  await expect(panel).toContainText('Turn on effects');
+  await click('Test my ear');
+  expect((await evidence(page)).contexts).toBe(0);
+  await page.locator('#toggle-effects').click();
+  await expect(page.locator('#toggle-effects')).toHaveText('Turn off effects');
+  const before=(await evidence(page)).effects.length;
+  for(const name of ['Hopper lunge','Hopper splash','Bailiff rush','Paw sweep','Counter ready','Counter landed'])await click(name);
+  expect((await evidence(page)).effects.length).toBe(before+6);
+  await click('Test my ear');
+  await click('Hear it again');
+  const samples=(await evidence(page)).effects;
+  expect(samples.length).toBe(before+8);
+  expect(samples.at(-1)).toBe(samples.at(-2));
+  await click('Paw sweep');
+  await expect(panel).toContainText('of 1');
+  expect((await evidence(page)).effects.length).toBe(before+8);
+  await panel.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('ear-'+width+'.png')});
+  expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await click('End practice');
+  await page.getByText('Fine-tune sound effects',{exact:true}).click();
+  await page.locator('#mix-combat').focus();
+  await page.keyboard.press('Home');
+  await click('Counter ready');
+  await expect(panel).toContainText('Raise Combat and warnings');
+  expect((await evidence(page)).effects.length).toBe(before+8);
+ });
+}

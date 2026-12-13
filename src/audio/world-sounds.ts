@@ -11,6 +11,7 @@ export function effectChannel(cue:WorldCue):EffectChannel{
   return cue!=='equip'&&FIELD_CUES.some(c=>c===cue)?'combat':'activity';
 }
 export function cueLane(cue:WorldCue){
+  if(cue==='opening')return 'opening';
   if(cue==='lunge'||cue==='splash'||cue==='briar-rustle'||cue==='sweep'||cue==='pressure')return 'warning';
   if(cue==='stamp'||cue==='seedpod'||cue==='contact'||cue==='block'||cue==='thud'||cue==='counter')return 'impact';
   return effectChannel(cue);
@@ -172,6 +173,7 @@ export class WorldSounds {
         voice.disconnect();
       };
       voice.start();
+      return true;
     } catch {
       this.error = true;
       this.disable();

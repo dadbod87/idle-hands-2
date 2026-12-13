@@ -1,3 +1,4 @@
+import {combatEar} from './combat-ear.ts';
 import {gameMotion,saveMotion} from './motion-preference.ts';
 import { EFFECT_CHANNELS,WorldSounds } from '../audio/world-sounds.ts';
 import { PlaceMusic, type MusicStatus } from '../audio/place-music.ts';
@@ -178,7 +179,7 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
       });
       mix.append(label,slider);
     }
-    root.append(mix);
+    root.append(mix,combatEar(effects));
     const reduce=document.createElement('label');
     reduce.className='rain-setting';
     const checkbox=document.createElement('input');

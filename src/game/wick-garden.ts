@@ -2,10 +2,10 @@ import {nightPost,POST_ACTIONS,type PostBook,type PostAction} from './night-post
 import {advanceCrossing,launchDive,shadeLantern,DIRECTIONS,type Crossing,type Direction} from './drowned-path.ts';
 import {COMMONS_STOPS} from './town-expansion.ts';
 
-export type WickGarden={revision:number;post?:PostBook;warmSoil?:boolean;plantedAt?:number;readyAt:number|null;flowers:number;lantern:boolean;memories:number;crossing?:Crossing;tideSeed?:boolean;tideGrowing?:boolean;tideHarvests?:number;dives?:number;diving?:boolean;glass?:number;best?:Record<number,number>};
+export type WickGarden={revision:number;post?:PostBook;warmSoil?:boolean;plantedAt?:number;readyAt:number|null;flowers:number;lantern:boolean;memories:number;crossing?:Crossing;tideSeed?:boolean;tideGrowing?:boolean;tideHarvests?:number;dives?:number;songs?:number;songBest?:Record<string,number>;diving?:boolean;glass?:number;best?:Record<number,number>};
 export const emptyWickGarden=():WickGarden=>({revision:0,readyAt:null,flowers:0,lantern:false,memories:0});
 export const WICK_GROWTH=45*60_000;
-export type WickAction=PostAction|Direction|'dive'|'glass0'|'glass1'|'glass2'|'glass3'|'plant-lily'|'sow'|'cut'|'make'|'kindle';
+export type WickAction=PostAction|Direction|'dive'|'song'|'glass0'|'glass1'|'glass2'|'glass3'|'plant-lily'|'sow'|'cut'|'make'|'kindle';
 export type WickPlace={room:string;position:{x:number;y:number}};
 export const WICK_ROUTES=[
  {id:'commons-pond',text:'The drowned path',memory:'A mason walks across the dry pond bed. His footprints form the first span of an invisible bridge.'},
@@ -32,7 +32,7 @@ export function tendWick(g:WickGarden,now:number,p:WickPlace,action:WickAction,r
  const growth=(millOpen?35*60_000:WICK_GROWTH)-(g.warmSoil?5*60_000:0);
  if(revision!==g.revision)return null;
  if(POST_ACTIONS.some(a=>a===action))return nightPost(g,p,action as PostAction);
- if(action==='dive')return launchDive(g,p);
+ if(action==='dive'||action==='song')return launchDive(g,p,action==='song');
  if(/^glass[0-3]$/.test(action))return shadeLantern(g,Number(action.at(-1)));
  if(Object.hasOwn(DIRECTIONS,action))return advanceCrossing(g,p,action as Direction);
  if(action==='plant-lily'){

@@ -9,6 +9,7 @@ export class WickLight{
  private light:Phaser.GameObjects.Graphics;
  private phase='';
  private tint=-1;
+ private crowned=false;
  constructor(scene:Phaser.Scene){
   this.stone=scene.add.graphics().setPosition(23.2*TILE,62.5*TILE).setDepth(62.5*TILE);
   this.lamp=scene.add.graphics();
@@ -69,11 +70,18 @@ export class WickLight{
   if(!g.lantern)return;
   const tint=g.tideSeed?TIDES[g.glass??0].tint:[0x88ffdd,0xffcf73,0xafaaff,0xff91ae][Math.min(3,g.memories)];
   const f=this.lamp.setPosition(x+20,y-31+(reduced?0:Math.sin(time/450)*3)).setDepth(y+1);
-  if(this.tint===tint)return;
+  const crowned=(g.songs??0)>=3;
+  if(this.tint===tint&&this.crowned===crowned)return;
+  this.crowned=crowned;
   this.tint=tint;
   f.clear().fillStyle(tint,.16).fillCircle(0,0,16).fillStyle(tint,.24).fillCircle(0,0,10);
   f.lineStyle(2,0x413d32).strokeCircle(0,-8,3);
   f.fillStyle(0x413d32).fillRoundedRect(-5,-6,10,14,2).fillRect(-6,-6,12,2);
+  if(crowned){
+   f.fillStyle(0xffc35b).fillRect(-7,-9,14,3);
+   for(const i of [-5,0,5])f.fillTriangle(i-2,-9,i+2,-9,i,i===0?-16:-13);
+   f.fillStyle(0xffffcd).fillCircle(0,-10,1.5);
+  }
   f.fillStyle(tint).fillRect(-3,-4,6,9).fillStyle(0xfffee0).fillEllipse(0,1,3,6);
  }
  destroy(){this.stone.destroy();this.light.destroy();this.lamp.destroy();}

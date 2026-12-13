@@ -51,3 +51,20 @@ await text(/^Wear Moonstone/).onclick();
 assert.equal(state().glass,0);
 assert.equal(data.size,1);
 console.log('Offline bundle logic passed, including four reopens, preview refill and lantern customization.');
+for(let i=1;i<=3;i++){
+ await text(/^Play the bell song/).onclick();
+ let steps=0;
+ while(text(/^Listen for an echo/)){
+  text(/^Listen for an echo/).onclick();
+  const d=find(el=>el.role==='status').textContent.match(/leads (\w+)\./)[1];
+  await find(el=>el.dataset.step===d).onclick();
+  if(++steps===5)open();
+  assert(steps<120);
+ }
+ assert.equal(state().songs,i);
+ assert.equal(state().flowers,3-i);
+ assert.equal(state().songBest[i+'-'+state().crossing.score],steps);
+ open();
+}
+assert(text(/Brass crown earned/));
+console.log('Three ordered songs, reloads and the brass crown passed.');

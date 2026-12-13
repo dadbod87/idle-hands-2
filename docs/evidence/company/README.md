@@ -100,3 +100,9 @@ The [commission tests](../../../tests/night-post.test.ts) serialize after each a
 The isolated Company database test planted at 23:44:57.423 UTC and closed its connection pool. An early harvest failed. At the December 13 00:29:57.423 UTC deadline the same Node process opened a new pool and Company instance, authenticated again, matched the stored garden, then submitted two simultaneous cuts for the same revision. Exactly one succeeded. The reread balance was one bloom at 2,700,122 ms elapsed. No time override. This run used the code loaded at planting and predates warm soil and the new phase artwork. Browser and process restart remain separate checks.
 
 Run the disposable browser route with `tools/check-company-local.sh --path` to exercise the vault, lily harvest, card pressing, panel reopen, delivery and stale payout. It moves the test lily deadline for speed. The extended route is pending browser execution.
+
+## The last watch
+
+After three repeat dives, choose an ordinary dive or spend the same single bloom on a bell song. Cross bells in the indicated order. Out-of-order bells stay silent and remain walkable. Hints respect the next required note. The first three songs reveal the ferryman’s last watch and crown the player's lantern. Normal records and records for each chart and melody stay separate.
+
+The [song state test](../../../tests/bell-songs.test.ts) checks all 1,592 reachable position and bell states across 18 chart and song pairs. The standalone preview check reopens mid-song and finishes three songs. Those checks do not verify sound output, server persistence or rendered crown placement.

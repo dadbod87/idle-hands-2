@@ -182,6 +182,7 @@ Related IH2 tasks 080.
 
 Related IH2 tasks 221.
 
+- [x] Verify recovery and ordered bells for 18 optional expedition variants across 1,592 [reachable states](../../tests/bell-songs.test.ts). Check separate route records and crown unlock in the [preview](../../tools/check-drowned-preview.mjs).
 - [ ] Build the Pumpworks loop from entry and preparation through hazards, boss, individual chest, return and rematch. Verify interrupted runs and late joins.
 - [ ] Add three route layouts, encounter choices, optional rooms and rotating modifiers with readable risk and reward previews.
 - [ ] Create a deeper expedition with checkpoints, difficulty tiers, optional objectives, rare materials and cosmetic milestones.

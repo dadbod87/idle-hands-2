@@ -1,7 +1,12 @@
 import {bellHouse} from './bell-house.ts';
-import {atPond,TIDES,nextTide,crossingHint,beside,DIRECTIONS,initialCrossing,stone,type Direction} from '../game/drowned-path.ts';
+import {atPond,TIDES,nextTide,nextSong,wantedBell,crossingHint,beside,DIRECTIONS,initialCrossing,stone,type Direction} from '../game/drowned-path.ts';
 import type {WickAction,WickGarden,WickPlace} from '../game/wick-garden.ts';
 
+const verses=[
+ 'Mara unfolds a wet timetable. Someone penciled a second departure between midnight and one.',
+ '“That was my brother’s watch.” Mara holds the page to the light. A dozen tiny fingerprints shine through.',
+ 'The last bell brings back his reply. “All twelve aboard. Tell my sister I kept the light.” Mara ties a brass crown around your lantern.'
+];
 const prose=[
  'Behind the first bell, a mason has scratched ten names into the stone. One belongs to Mara.',
  'A rope trails from the second bell. The loose end is tied with the same knot the children learned.',
@@ -41,9 +46,24 @@ export function drownedPath(host:HTMLElement,garden:WickGarden,place:WickPlace,w
     if(i<=(state.dives??0)&&i!==(state.glass??0))choose('Wear '+tide.glass,('glass'+i) as WickAction);
    }
    write('Next dive · '+site.name+' · '+site.glass+' glass. Bring one bloom to the pond. Your lantern keeps your place between visits.');
+   const songs=state.songs??0;
+   if((state.dives??0)>=3){
+    write('Bell songs · '+songs+' completed · '+(songs>=3?'Brass crown earned':'Finish three to crown your lantern'));
+    if(songs&&state.crossing?.score){
+     const last=state.crossing;
+     if(songs<=3)write(verses[songs-1]);
+     write('Best for '+TIDES[last.chart!].name+' · '+last.score+' · '+state.songBest?.[last.chart+'-'+last.score]+' steps');
+    }
+    const best=state.songBest?.[chart+'-'+nextSong(state)];
+    if(best)write('Your record for the next song · '+best+' steps');
+    write('Optional route · '+nextSong(state).split('').join(' → ')+'. Bells only ring in order. Other bells are safe to cross. Choose one route for one bloom.');
+   }
    if(!state.flowers)write('Grow a grave bloom or tide lily at Willow meadow to dive again.');
    if(state.flowers>0){
-    if(atPond(place))choose('Dive into '+site.name+' · 1 bloom','dive');
+    if(atPond(place)){
+     choose('Dive into '+site.name+' · 1 bloom','dive');
+     if((state.dives??0)>=3)choose('Play the bell song · 1 bloom','song');
+    }
     else{
      const route=document.createElement('button');route.type='button';route.textContent='Take a bloom to the pond';route.onclick=walk;content.append(route);
     }
@@ -58,6 +78,7 @@ export function drownedPath(host:HTMLElement,garden:WickGarden,place:WickPlace,w
   const chart=c.chart??0;
   heading.textContent=chart===0?'The Drowned Path':TIDES[chart].name;
   write('Move your light onto all three bells, then enter the vault in the northeast. Your path is saved after every step.');
+  if(c.score)write('Bell song · '+c.score.split('').join(' → ')+' · '+(wantedBell(c)?'Find bell '+wantedBell(c):'Enter the vault'));
   const board=document.createElement('div');board.setAttribute('aria-hidden','true');
   board.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:10px 0';
   for(let i=0;i<35;i++){

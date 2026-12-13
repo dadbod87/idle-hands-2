@@ -1,3 +1,4 @@
+import type {Fitting} from './fitting.ts';
 import {roomSample} from './workshop-plan.ts';
 import {journalRound} from './journal-round.ts';
 import {benchPlan,type Project} from './bench-plan.ts';
@@ -72,6 +73,7 @@ export class WorkshopUI {
  private ticker:number;
  private notebook:ActivityNotebook|null=null;
  private recentNotes?:{panel:HTMLDetailsElement;list:HTMLOListElement;entries?:readonly FieldNote[]};
+ private fitting:Fitting={};
  private bag:BagView|null=null;
  private collectionView:CollectionReceiptView|null=null;
  private collectionIntent:{id:string;owner:string;rig:string;view:CollectionReceiptView}|null=null;
@@ -423,10 +425,12 @@ export class WorkshopUI {
   const present=()=>this.bag===bag&&owner===this.host.owner?.();
   const preference=this.host.orchardFirst;
   const paperDoll=this.host.paperDoll;
+  if(this.fitting.owner!==owner)this.fitting={owner};
+  const fitting=this.fitting;
   const bag=new BagView(this.state,this.host.orchard?.()!==undefined?()=>this.host.orchard?.()??null:undefined,chooseFurniture,owner,{
    alder:this.host.alderBag,alderRack:this.host.alderRack,birdBox:this.host.birdBox,
    orchardFirst:preference&&{read:preference.read,set:value=>present()&&preference.set(value)},
-   seedRoute:this.host.seedRoute,fieldGear:this.host.fieldGear?.(),paperDoll:paperDoll&&!this.remote?()=>({...paperDoll(),makerPocket:true}):paperDoll,wardrobe:this.host.wardrobe?.(),openSawLesson:this.host.carpentry,backToWork:equipment?.backToWork,
+   seedRoute:this.host.seedRoute,fieldGear:this.host.fieldGear?.(),paperDoll:paperDoll?()=>({...paperDoll(),...(!this.remote?{makerPocket:true}:{}),fitting}):undefined,wardrobe:this.host.wardrobe?.(),openSawLesson:this.host.carpentry,backToWork:equipment?.backToWork,
    townHeadwear:this.remote?{trail:this.host.discoveries,carpentry:this.host.carpentry,wear:item=>{
     const owned=this.host.townHeadwear?.();
     const target=item??owned?.worn;

@@ -273,3 +273,12 @@
 #panel-body .field-milestones button[aria-pressed=true]{background:#24483e;color:#ffedba;box-shadow:inset 0 0 0 2px #e2b35c;}
 .field-milestones [role=status]{background:#fff7df;padding:.5rem;margin-block-start:5px;overflow-wrap:anywhere;}
 .field-milestones [role=status] span:first-child{font-weight:bold;}
+#panel-body .bag-paper-doll:not(.portrait-expanded) .fitting-mirror,
+#panel-body .fitting-mirror[hidden],#panel-body .fitting-mirror button[hidden] {display:none;}
+#panel-body .fitting-mirror {grid-column:1/-1;min-width:0;width:100%;font-size:.92rem;line-height:1.3;color:#2d372f;}
+#panel-body .fitting-mirror button {width:100%;min-height:44px;white-space:normal;font:inherit;padding:6px 3px;}
+#panel-body .fitting-mirror p {font:inherit;margin:.3rem 0;}
+#panel-body .fitting-mirror p:empty {display:none;}
+.fitting-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0;}
+.fitting-pair div {padding:.3rem;background:#faf1d5;border:1px solid #ac9063;border-radius:6px;}
+#panel-body .fitting-pair svg {display:block;width:100%;height:clamp(96px,18dvh,172px);}

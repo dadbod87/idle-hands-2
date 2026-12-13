@@ -1,3 +1,4 @@
+import {FittingMirror,type Fitting} from './fitting.ts';
 import {fieldHonor,milestoneStrip} from './field-milestones.ts';
 import {equippedPractice,skillHistory} from './equipped-practice.ts';
 import {portraitStyle} from '../art/traveler-style.ts';
@@ -13,6 +14,7 @@ import {appendOutfitGear,kerchiefPreview,type OutfitLook} from './kerchief-previ
 import './bag-paper-doll.css';
 
 export type PaperDollView={
+  fitting?:Fitting;
   outfit?:Dress;
   fieldOutfit?:boolean;
   makerPocket?:boolean;
@@ -47,6 +49,7 @@ export class BagPaperDoll{
   private readonly stats=document.createElement('details');
   private readonly training=document.createElement('button');
   private readonly display=document.createElement('div');
+  private readonly mirror:FittingMirror;
   private readonly zoom=document.createElement('button');
   private readonly wardrobe=document.createElement('div');
   private wornKey='';
@@ -75,7 +78,8 @@ export class BagPaperDoll{
     this.wardrobe.className='portrait-worn';
     this.wardrobe.setAttribute('role','group');
     this.wardrobe.setAttribute('aria-label','Currently worn items');
-    this.figure.append(this.display,this.zoom,this.caption,this.wardrobe);
+    this.mirror=new FittingMirror(read,this.display);
+    this.figure.append(this.display,this.zoom,this.caption,this.wardrobe,this.mirror.root);
     this.enlarge(false);
     this.stats.className='bag-paper-stats';
     const summary=document.createElement('summary');
@@ -101,6 +105,7 @@ export class BagPaperDoll{
     this.zoom.setAttribute('aria-label',open?'Shrink equipped portrait':'Enlarge equipped portrait');
     this.zoom.textContent=open?'−':'+';
     this.wardrobe.hidden=!open;
+    if(open)this.mirror.paint(this.read());
   }
 
   worn(entries:{slot:string;name:string;open:()=>void}[]){
@@ -129,7 +134,8 @@ export class BagPaperDoll{
     this.training.onclick=data.fieldTraining??null;
     const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler}=data;
     const appearance=JSON.stringify([data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
-    if(appearance!==this.appearance){
+    const changed=appearance!==this.appearance;
+    if(changed){
       this.appearance=appearance;
       const avatar=kerchiefPreview(data.outfit&&data.outfit.head!=='plain'?{...look,headwear:null}:look);
       avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat,cape,boots);
@@ -161,6 +167,7 @@ export class BagPaperDoll{
     if(skill)for(const row of skill.facts)list.push([row.label,row.value]);
     const history=skillHistory(data.practiceMarks??{},weapon);
     const values=JSON.stringify([list,skill,history]);
+    if((changed||values!==this.values)&&this.figure.classList.contains('portrait-expanded'))this.mirror.paint(data);
     if(values===this.values)return;
     this.values=values;
     const title=fieldHonor(weapon,data.marks??0);

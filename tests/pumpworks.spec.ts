@@ -1180,3 +1180,41 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
   }finally{await page.close();}
  });
 }
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
+ test('Fitting mirror keeps one confirmed outfit through a gear change at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000});
+  try{
+   await page.addInitScript(()=>{
+    if(localStorage.getItem('ih2:pumpworks:v1'))return;
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+     version:1,revision:50,health:8,rod:'equipped',bow:'packed',oatcake:'packed',satchel:'carried',
+     weaponPractice:{rod:38,bow:9},fight:null,recovering:false,cleared:true,reported:true,rematch:false,
+    }));
+   });
+   await page.goto('/');
+   const button=(name:string)=>page.getByRole('button',{name,exact:true});
+   const snapshot=()=>page.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
+   const before=await snapshot();
+   await page.locator('#bag').click();
+   await bagPocket(page,'equipment').click();
+   await button('Enlarge equipped portrait').click();
+   await button('Keep outfit to compare').click();
+   const mirror=page.locator('.fitting-mirror');
+   await expect(mirror.locator('svg')).toHaveCount(2);
+   await expect(mirror).toContainText('Same field stats');
+   expect(await snapshot()).toBe(before);
+   await button('Shrink equipped portrait').click();
+   await inspectBagItem(page,'Field bow',width<1000);
+   await button('Equip field bow').click();
+   await button('Enlarge equipped portrait').click();
+   await expect(mirror).toContainText('Sounding rod → Field bow');
+   const equipped=await snapshot();
+   await mirror.locator('.fitting-pair').scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('mirror-'+width+'.png')});
+   await button('Clear comparison').click();
+   await expect(button('Keep outfit to compare')).toBeFocused();
+   expect(await snapshot()).toBe(equipped);
+  }finally{await page.close();}
+ });
+}

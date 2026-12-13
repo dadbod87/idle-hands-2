@@ -41,8 +41,12 @@ for(const [tag,name] of markup.matchAll(/<\w+ [^>]*?id="([^"]+)"[^>]*>/g)){
 const get=name=>{assert.ok(controls.has(name),name);return controls.get(name);};
 const actor={setOrigin(){return this;},setScale(){return this;},setFrame(){return this;},setPosition(){return this;},setDepth(){return this;}};
 let scene,snapshot,showSteps;
+let wakeLines=0;
+const wake={visible:false,setVisible(v){this.visible=v;return this;},clear(){return this;},
+ setPosition(){return this;},setDepth(){return this;},setRotation(){return this;},setAlpha(){return this;},
+ lineStyle(){return this;},lineBetween(){wakeLines++;return this;},fillStyle(){return this;},fillCircle(){return this;}};
 class Scene{
- game={canvas};scale={on(){}};textures={addSpriteSheet(){}};add={image:()=>actor};
+ game={canvas};scale={on(){}};textures={addSpriteSheet(){}};add={image:()=>actor,graphics:()=>wake};
  cameras={main:{width:448,height:464,setZoom(){return this;},centerOn(){},getWorldPoint:(x,y)=>({x,y})}};
 }
 const phaser={Scene,Math:{Clamp:(n,lo,hi)=>Math.max(lo,Math.min(hi,n))},Scale:{},
@@ -187,6 +191,21 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   await tick();
   assert.equal(showSteps,true);
   assert.equal(snapshot.field.health,6);
+  const step=get('briar-controls').children[1].children[2];
+  const start=snapshot.field.player;
+  window.fire('keydown',{code:'KeyQ',key:'q',target:canvas});
+  await tick();
+  assert.ok(snapshot.field.player.x>start.x);
+  assert.ok(step.disabled&&wakeLines>0);
+  for(let n=0;n<50;n++)await tick();
+  assert.equal(wake.visible,false);
+  assert.equal(step.disabled,false);
+  canvas.fire('pointerdown',{clientX:300,clientY:300,pointerId:5,pointerType:'touch',isPrimary:true,button:0,timeStamp:1});
+  canvas.fire('pointermove',{clientX:250,clientY:300,pointerId:5,pointerType:'touch',isPrimary:true,buttons:1,timeStamp:30});
+  const right=snapshot.field.player.x;
+  step.fire('pointerdown',{pointerType:'touch',isPrimary:false,pointerId:6});
+  await tick();
+  assert.ok(snapshot.field.player.x<right&&step.disabled);
  }finally{
   hooks.deregister();
   for(const [key,value] of original)if(value)Object.defineProperty(globalThis,key,value);else delete globalThis[key];

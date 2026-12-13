@@ -15,6 +15,9 @@ Try these in any order from the square.
 * Open the field guide, then Dodging and countering. Spar in Briar Hollow
   opens a separate tab. You can also open Briar-Hollow.html directly.
   Move with WASD or arrows, tap or click to walk, or drag to steer.
+  In Briar Hollow, press Q or tap Step while moving to quickstep.
+  From rest you sidestep right relative to the way you face. The button
+  counts down until your next step. You can still get hit mid-step.
   Cross the fence. Step sideways out of the lane, wait for the rush
   to pass, then press Space or tap Hit twice. R eats your oatcake.
 

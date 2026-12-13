@@ -21,6 +21,7 @@ const destinations={
 } as const;
 
 type BriarHooks={
+  quickstep?:HTMLButtonElement;
   printed:()=>boolean;
   walk:(target:BriarWalk)=>void;
   view:()=>BriarPracticeView|null;
@@ -76,6 +77,7 @@ export class BriarControls {
   const actions=this.actions;
   actions.className='briar-actions';
   actions.append(this.attack,this.snack);
+  if(hooks.quickstep)actions.append(hooks.quickstep);
   root.append(readout,actions,this.status);
  }
  private paintWalks(view:BriarPracticeView|null){
@@ -86,6 +88,7 @@ export class BriarControls {
   this.routeKey=key;
   if(!walks.length){
    this.actions.replaceChildren(this.attack,this.snack);
+   if(this.hooks.quickstep)this.actions.append(this.hooks.quickstep);
    return;
   }
   // Separate buttons ensure a pointer released after a strike cannot also start a walk.

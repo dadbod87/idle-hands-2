@@ -1,3 +1,4 @@
+import {Quickstep} from './quickstep.ts';
 import {RibbonBook} from './ribbons.ts';
 import {startHollow,stepHollow,snackHollow,strikeHollow,briarBoutFinished,HOLLOW_WORLD} from '../../src/game/briar-hollow.ts';
 import type {BriarPracticeView} from '../../src/game/briar-practice-protocol.ts';
@@ -11,6 +12,18 @@ export class SoloBout{
  private book=new RibbonBook();
  get ribbons(){return this.book.list;}
  newRibbons:string[]=[];
+ private step=new Quickstep();
+ get stepWait(){return this.step.remaining(this.state.at);}
+ get stepping(){return this.step.active(this.state.at)&&!this.done;}
+ quickstep(direction:Point){
+  if(this.done)return false;
+  const {at,player,facing}=this.state;
+  const target=this.route[0];
+  const aim=direction.x||direction.y?direction:target?{x:target.x-player.x,y:target.y-player.y}:{x:-facing.y,y:facing.x};
+  if(!this.step.begin(at,aim))return false;
+  this.stop();
+  return true;
+ }
  private stage=-1;
  private barefoot=false;
  get suddenDeath(){return this.barefoot;}
@@ -95,6 +108,7 @@ export class SoloBout{
  get report(){return this.scores.report('solo');}
  get done(){return briarBoutFinished(this.state);}
  start(mode:Mode){
+  this.step=new Quickstep();
   this.newRibbons=[];
   this.barefoot=false;this.stage=-1;this.mode=mode;this.roundHits=0;
   this.round++;
@@ -115,12 +129,14 @@ export class SoloBout{
   let left=Math.min(100,ms)*this.practiceSpeed;
   if(keys.x||keys.y)this.stop();
   while(left>0){
-   const target=this.route[0],{player,at}=this.state;
+   const {player,at}=this.state;
+   const dashing=this.step.active(at);
+   const target=dashing?undefined:this.route[0];
    const direction=target?{x:target.x-player.x,y:target.y-player.y}:keys;
    const dt=Math.min(25,left);
    if(target&&Math.hypot(direction.x,direction.y)<.06){this.route.shift();continue;}
    const before=this.state;
-   this.state=stepHollow(before,at+dt,direction);
+   this.state=dashing?this.step.advance(before,dt):stepHollow(before,at+dt,direction);
    if(before.foe.phase==='warning'&&before.foe.until<=this.state.at){
     if(this.state.health<before.health){this.hitsTaken++;this.roundHits++;}
     else if(this.state.foe.phase==='opening'||this.state.foe.phase==='chase')this.dodges++;
@@ -129,7 +145,7 @@ export class SoloBout{
     this.state.message=this.barefoot?'Bare paws ended. One hit was all it took. Choose Next bout to retry.':'Down for the count. Choose Next bout to try again.';
     break;
    }
-   left-=dt;
+   left-=dashing?this.state.at-at:dt;
   }
  }
  act(action:'strike'|'eat'){

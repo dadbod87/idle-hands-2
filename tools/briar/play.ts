@@ -1,3 +1,5 @@
+import {StepTrail} from './step-trail.ts';
+import {allowSecondaryTouch} from '../../src/ui/secondary-touch.ts';
 import {HollowMusic} from './music.ts';
 import {Steering,CursorSteering} from './steering.ts';
 import {BriarStatement} from '../../src/game/briar-statement.ts';
@@ -116,8 +118,33 @@ get('master').onclick=get('sound').onclick=async()=>{
   get('sampleStatus').textContent='Audio unavailable. Follow the warning area and bar.';
  }finally{changingSound=false;}
 };
+const dodge=document.createElement('button');
+dodge.type='button';
+dodge.className='quickstep';
+dodge.textContent='Step';
+dodge.setAttribute('aria-label','Quickstep');
+dodge.setAttribute('aria-keyshortcuts','Q');
+dodge.title='Q · Dash in your movement direction or sidestep right from rest';
+allowSecondaryTouch(dodge);
+function direction(){
+ return steering.direction??{x:down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),y:down('KeyS','ArrowDown')-down('KeyW','ArrowUp')};
+}
+function paintStep(){
+ const wait=bout.stepWait;
+ const disabled=!!wait||bout.done||!canAct();
+ if(dodge.disabled!==disabled)dodge.disabled=disabled;
+ const text=wait?(Math.ceil(wait/100)/10).toFixed(1)+'s':'Step';
+ if(dodge.textContent!==text)dodge.textContent=text;
+}
+function quickstep(){
+ if(!canAct()||!bout.quickstep(direction()))return;
+ dodge.blur();
+ paintStep();
+ cue('swing');
+}
+dodge.onclick=quickstep;
 const hud=new BriarControls(get('briar-controls'),{
- printed:()=>false,walk:()=>{},view:()=>view,active:()=>!bout.done,now:()=>bout.state.at,canAct,cue,
+ quickstep:dodge,printed:()=>false,walk:()=>{},view:()=>view,active:()=>!bout.done,now:()=>bout.state.at,canAct,cue,
  run:async intent=>{
   if(canAct()&&intent.encounter===view.encounter&&(intent.action==='strike'||intent.action==='eat')){
    bout.act(intent.action);view=bout.view();
@@ -179,6 +206,10 @@ for(const mode of ['bear','moss','appeal','final'] as Mode[])get(mode).onclick=(
 const movement=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
 window.addEventListener('keydown',event=>{
  if(!canAct()||event.metaKey||event.ctrlKey||event.altKey)return;
+ if(event.code==='KeyQ'){
+  if(!event.repeat&&!(event.target instanceof HTMLButtonElement))quickstep();
+  return;
+ }
  if(event.code==='Escape'){event.preventDefault();pause();return;}
  if(movement.includes(event.code)){
   event.preventDefault();keys.add(event.code);
@@ -192,11 +223,13 @@ window.addEventListener('pagehide',()=>scoreMusic.mix('silent'));
 const down=(a:string,b:string)=>Number(keys.has(a)||keys.has(b));
 class Clearing extends Phaser.Scene{
  private art!:BriarHollowArt;
+ private wake!:StepTrail;
  private player!:Phaser.GameObjects.Image;
  private facing:Facing='north';
  private walked=0;
  create(){
   this.art=new BriarHollowArt(this);
+  this.wake=new StepTrail(this);
   this.textures.addSpriteSheet('traveler',hero,{frameWidth:64,frameHeight:80});
   this.player=this.add.image(0,0,'traveler',0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale);
   const fit=()=>{
@@ -205,7 +238,7 @@ class Clearing extends Phaser.Scene{
   };
   fit();this.scale.on('resize',fit);
   const canvas=this.game.canvas;
-  canvas.tabIndex=0;canvas.setAttribute('aria-label','Walk with arrow keys or WASD. Space to hit. R to eat. Escape to pause.');
+  canvas.tabIndex=0;canvas.setAttribute('aria-label','Walk with arrow keys or WASD. Q to quickstep. Space to hit. R to eat. Escape to pause.');
   const tap=(e:PointerEvent)=>{
    const box=canvas.getBoundingClientRect();
    const p=this.cameras.main.getWorldPoint((e.clientX-box.left)*canvas.width/box.width,(e.clientY-box.top)*canvas.height/box.height);
@@ -255,13 +288,16 @@ class Clearing extends Phaser.Scene{
   mix();
   if(!canAct())return;
   const before=bout.state.player;
-  bout.tick(delta,steering.direction??{x:down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),y:down('KeyS','ArrowDown')-down('KeyW','ArrowUp')});
+  bout.tick(delta,direction());
+  paintStep();
   view=bout.view();
   hud.paint();
   const {player,foe,message,effectUntil}=view.field;
   const dx=player.x-before.x,dy=player.y-before.y;
   const distance=Math.hypot(dx,dy)*TILE;
   this.walked+=distance;
+  this.wake.paint(bout.stepping,{x:(before.x+.5)*TILE,y:(before.y+.5)*TILE},
+   {x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},reduced.matches);
   this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);
   this.player.setFrame(residentFrame(this.facing,walkFrame(this.walked,distance>.001,reduced.matches)))
    .setPosition((player.x+.5)*TILE,(player.y+.5)*TILE).setDepth((player.y+.5)*TILE+.01);

@@ -1,0 +1,32 @@
+import {clearSegment,type Point} from '../../src/game/world.ts';
+import {HOLLOW_WORLD} from '../../src/game/briar-hollow-room.ts';
+import {stepHollowAt,type BriarState} from '../../src/game/briar-hollow.ts';
+
+const duration=180;
+const distance=1.36;
+const recovery=1250;
+
+// Solo only. Pick a direction once. The ordinary simulation still decides
+// collision, crossing the posts, damage and whether a counter is available.
+export class Quickstep{
+ private began=-Infinity;
+ private vector:Point={x:0,y:0};
+ remaining(at:number){return Math.max(0,this.began+recovery-at);}
+ active(at:number){return at<this.began+duration;}
+ begin(at:number,aim:Point){
+  const length=Math.hypot(aim.x,aim.y);
+  if(this.remaining(at)||!Number.isFinite(length)||length<.001)return false;
+  this.vector={x:aim.x/length,y:aim.y/length};
+  this.began=at;
+  return true;
+ }
+ advance(state:BriarState,dt:number){
+  const {at,player}=state;
+  const next=Math.min(at+dt,this.began+duration);
+  const travel=(time:number)=>distance*(1-(1-(time-this.began)/duration)**2);
+  const delta=travel(next)-travel(at);
+  const to={x:player.x+delta*this.vector.x,y:player.y+delta*this.vector.y};
+  const clear=clearSegment('trail',player,to,HOLLOW_WORLD);
+  return stepHollowAt(state,next,clear?to:player,this.vector);
+ }
+}

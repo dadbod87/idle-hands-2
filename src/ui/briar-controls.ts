@@ -5,7 +5,24 @@ import {HOLLOW_HEALTH} from '../game/briar-hollow-room.ts';
 import {sweepHasRoom,briarOpeningMs,briarThreat,briarStrikeInReach,inHollow} from '../game/briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from '../game/briar-practice-protocol.ts';
 
+export type BriarWalk='post'|'press'|'drill'|'exit';
+export function boutWalks(view:BriarPracticeView,printed:boolean):BriarWalk[]{
+ const {health,foe}=view.field;
+ if(!health)return [foe.variant?'drill':'post','exit'];
+ if(foe.phase!=='cleared')return [];
+ return ['post',foe.variant?'exit':printed?'drill':'press'];
+}
+
+const destinations={
+ post:['Post','Walk to the practice post'],
+ press:['Print','Walk to the woodland print press'],
+ drill:['Drill','Walk to the wide-sweep post'],
+ exit:['Exit','Walk to the Inkwood exit'],
+} as const;
+
 type BriarHooks={
+  printed:()=>boolean;
+  walk:(target:BriarWalk)=>void;
   view:()=>BriarPracticeView|null;
   active:()=>boolean;
   now:()=>number;
@@ -22,6 +39,8 @@ export class BriarControls {
  private readonly snack=document.createElement('button');
  private readonly rationCount=document.createElement('span');
  private readonly status=document.createElement('span');
+ private readonly actions=document.createElement('div');
+ private routeKey='';
  private busy=false;
  private pending:PendingCounter|null=null;
  private key='';
@@ -54,16 +73,45 @@ export class BriarControls {
   this.snack.setAttribute('aria-keyshortcuts','R');
   this.attack.onclick=()=>void this.act('strike');
   this.snack.onclick=()=>void this.act('eat');
-  const actions=document.createElement('div');
+  const actions=this.actions;
   actions.className='briar-actions';
   actions.append(this.attack,this.snack);
   root.append(readout,actions,this.status);
+ }
+ private paintWalks(view:BriarPracticeView|null){
+  if(!this.routeKey&&(!view||view.field.health&&view.field.foe.phase!=='cleared'))return;
+  const walks=view?boutWalks(view,this.hooks.printed()):[];
+  const key=walks.length?view!.encounter+':'+walks.join(':'):'';
+  if(this.routeKey===key)return;
+  this.routeKey=key;
+  if(!walks.length){
+   this.actions.replaceChildren(this.attack,this.snack);
+   return;
+  }
+  // Separate buttons ensure a pointer released after a strike cannot also start a walk.
+  this.actions.replaceChildren(...walks.map(target=>{
+   const button=document.createElement('button');
+   button.type='button';
+   button.disabled=true;
+   window.setTimeout(()=>{if(button.isConnected)button.disabled=false;},280);
+   button.textContent=destinations[target][0];
+   button.setAttribute('aria-label',destinations[target][1]);
+   button.onclick=()=>{
+    const next=this.hooks.view();
+    if(button.disabled||!next||next.encounter!==view?.encounter||this.busy||!this.hooks.active()||
+       !this.hooks.canAct()||!boutWalks(next,this.hooks.printed()).includes(target))return;
+    button.blur();
+    this.hooks.walk(target);
+   };
+   return button;
+  }));
  }
  paint(){
   const active=this.hooks.active();
   if(this.root.hidden===active)this.root.hidden=!active;
   if(!active){this.pending=null;this.key='';this.lastView=null;this.playedWarning=0;return;}
   const next=this.hooks.view();
+  this.paintWalks(next);
   if(next)this.paintSound(next);
   const decision=this.pending&&this.hooks.canAct()&&!this.busy?checkCounter(this.pending,next,this.hooks.now()):'cancel';
   if(decision!=='wait')this.pending=null;
@@ -81,7 +129,7 @@ export class BriarControls {
   const dodge=warning?.kind==='sweep'
    ? sweepHasRoom(warning.from,warning.target)?'Sweep · back out':'Sweep · circle'
    : 'Rush · sidestep';
-  const label=this.pending?'Hit ready':!view?'Connecting':!view.health?'Rest at the practice post':
+  const label=this.pending?'Hit ready':!view?'Connecting':!view.health?(mossward?'Retry at drill':'Retry at post'):
    phase==='warning'?(!briarThreat(view.player,view.foe.warning)?'Clear · wait':dodge):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':'Recovering'):
    phase==='returning'?'Heading home':phase==='chase'?(guarded?'Guard up':'In pursuit'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
@@ -129,7 +177,7 @@ export class BriarControls {
  }
  private async act(action:'strike'|'eat',confirmed=false){
   const view=this.hooks.view();
-  if(!view||this.busy||!this.hooks.canAct()||!this.hooks.active()||
+  if(!view||this.routeKey||this.busy||!this.hooks.canAct()||!this.hooks.active()||
      (!confirmed&&(action==='strike'?this.attack.disabled:this.snack.disabled)))return;
   if(!confirmed&&action==='strike'){
    if(this.pending)return;

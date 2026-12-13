@@ -33,12 +33,18 @@ test('no automatic attacks after a hit, leaving reach, a retreat or a different 
  assert.equal(checkCounter(queued,{...open,field:{...open.field,player:{x:16,y:10}}},1010),'cancel');
 });
 
-import {BriarControls} from '../src/ui/briar-controls.ts';
+import {BriarControls,boutWalks} from '../src/ui/briar-controls.ts';
 test('two taps during one leap send one counter, and interruption clears a pending tap',async()=>{
  const old=Object.getOwnPropertyDescriptor(globalThis,'document');
+ const oldWindow=Object.getOwnPropertyDescriptor(globalThis,'window');
+ const timers:(()=>void)[]=[];
+ Object.defineProperty(globalThis,'window',{configurable:true,value:{
+  setTimeout:(fn:()=>void)=>timers.push(fn)
+ }});
  class Control {
+  isConnected=true;blur(){}
   disabled=false;hidden=true;dataset={};style={setProperty(){}};
-  append(){} setAttribute(){} toggleAttribute(){} addEventListener(){}
+  append(){} replaceChildren(){} setAttribute(){} toggleAttribute(){} addEventListener(){}
   onclick?:()=>void;
  }
  const buttons:Control[]=[];
@@ -48,8 +54,10 @@ test('two taps during one leap send one counter, and interruption clears a pendi
   return element;
  }}});
  try{
-  let current=warning,available=true,requests=0;
+  let current=warning,available=true,requests=0,printed=false;
+  const walks:string[]=[];
   const controls=new BriarControls(new Control() as unknown as HTMLElement,{
+   printed:()=>printed,walk:target=>walks.push(target),
    view:()=>current,active:()=>true,now:()=>current.serverAt,cue:()=>{},canAct:()=>available,
    run:async intent=>{assert.equal(intent.action,'strike');requests++;return {ok:true,message:'Counter landed.'};}
   });
@@ -71,7 +79,37 @@ test('two taps during one leap send one counter, and interruption clears a pendi
   controls.paint();assert.equal(buttons[0].disabled,false);
   current={...current,serverAt:current.field.foe.until};
   controls.paint();assert.equal(buttons[0].disabled,true);
+  assert.deepEqual(walks,[]);
+  current={...open,field:{...open.field,foe:{...open.field.foe,phase:'cleared',health:0}}};
+  controls.paint();
+  buttons[0].onclick!();buttons[2].onclick!();
+  assert.deepEqual(walks,[],'A second strike tap must not start a walk');
+  timers.splice(0).forEach(timer=>timer());
+  available=false;buttons[2].onclick!();available=true;
+  assert.deepEqual(walks,[],'An open menu blocks a walk');
+  buttons[2].onclick!();
+  assert.deepEqual(walks,['post']);
+  printed=true;controls.paint();buttons[3].onclick!();
+  assert.deepEqual(walks,['post'],'An old print shortcut cannot act after collection');
+  timers.splice(0).forEach(timer=>timer());
+  buttons[5].onclick!();
+  assert.deepEqual(walks,['post','drill']);
+  current={...warning,encounter:'new'};controls.paint();buttons[5].onclick!();
+  assert.deepEqual(walks,['post','drill'],'A previous victory cannot move a new character');
+  assert.equal(requests,1);
  }finally{
+  if(oldWindow)Object.defineProperty(globalThis,'window',oldWindow);else Reflect.deleteProperty(globalThis,'window');
   if(old)Object.defineProperty(globalThis,'document',old);else Reflect.deleteProperty(globalThis,'document');
  }
+});
+
+test('finishing a bout replaces attacks with deliberate next walks and respects a collected print',()=>{
+ const cleared:BriarPracticeView={...open,field:{...open.field,foe:{...open.field.foe,phase:'cleared',health:0}}};
+ const drill:BriarPracticeView={...cleared,field:{...cleared.field,foe:{...cleared.field.foe,variant:'mossward'}}};
+ assert.deepEqual(boutWalks(open,false),[]);
+ assert.deepEqual(boutWalks(cleared,false),['post','press']);
+ assert.deepEqual(boutWalks(cleared,true),['post','drill']);
+ assert.deepEqual(boutWalks(drill,true),['post','exit']);
+ assert.deepEqual(boutWalks({...open,field:{...open.field,health:0}},false),['post','exit']);
+ assert.deepEqual(boutWalks({...drill,field:{...drill.field,health:0}},true),['drill','exit']);
 });

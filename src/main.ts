@@ -1945,6 +1945,15 @@ document.querySelector('#bag')!.addEventListener('click',()=>personalTool('bag')
 journalButton.addEventListener('click',()=>personalTool('journal'));
 window.addEventListener('keydown',event=>{if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey||panel.open||transitionBusy||!!town&&needResync)return;const target=event.target;if(target instanceof HTMLElement&&target.closest('input,textarea,select,button,summary,[contenteditable]'))return;const key=event.key.toLowerCase();if(key==='b'||key==='j'||key==='c'){event.preventDefault();personalTool(key==='c'?'equipment':key==='b'?'bag':'journal');}});
 const briarControls=new BriarControls(document.querySelector('#briar-controls')!,{
+ printed:()=>ownsBriarPrint(town?.snapshot?.quest.awarded),
+ walk:target=>{
+  const stop={post:BRIAR_PRACTICE_POST,press:BRIAR_PRINT_STOP,drill:MOSSWARD_POST,exit:HOLLOW_EXIT}[target];
+  goNamedDestination(BRIAR_HOLLOW,stop.id,()=>{
+   if(target==='post')placeArrival(stop);
+   else feedback.textContent=target==='drill'?'At the wide-sweep post. Choose Start Mossward drill when ready.':
+    target==='press'?'At the print press. Choose Pull woodland print.':'Choose Return to Inkwood to leave the clearing.';
+  });
+ },
  view:()=>town?.activeBriar??null,
  active:()=>session.room===BRIAR_HOLLOW&&!!town,
  now:()=>town?.serverNow()??Date.now(),

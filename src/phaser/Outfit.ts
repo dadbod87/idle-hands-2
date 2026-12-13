@@ -1,36 +1,49 @@
-import {dyeOf} from '../game/dye-tub.ts';
+import {dyeOf,type Dye} from '../game/dye-tub.ts';
 import type Phaser from 'phaser';
 import {paintStyle} from '../art/traveler-style.ts';
 import {ART,type Facing} from '../art/kit.ts';
 import {residentArt} from '../art/variety.ts';
-import {SLOTS,type Dress} from '../game/traveler-style.ts';
+import {SLOTS,type Dress,type Style} from '../game/traveler-style.ts';
 
+type Slot=typeof SLOTS[number];
+type Layer={
+ image:Phaser.GameObjects.Image;texture:Phaser.Textures.CanvasTexture;
+ style?:Style;dye?:Dye;rig?:string;facing?:Facing;
+};
+let serial=0;
 export class Outfit{
- private layers:Partial<Record<typeof SLOTS[number],Phaser.GameObjects.Image>>={};
- destroy(){for(const image of Object.values(this.layers))image.destroy();}
+ private layers:Partial<Record<Slot,Layer>>={};
+ destroy(){for(const layer of Object.values(this.layers))layer.image.destroy();}
  paint(scene:Phaser.Scene,d:Dress|undefined,id:string,facing:Facing,x:number,y:number,frame:number,busy:boolean){
   const rig=residentArt(id);
   const phase=frame?(frame-1)*Math.PI/3:0;
   for(const slot of SLOTS){
-   let image=this.layers[slot];
+   let layer=this.layers[slot];
    if(!d||d[slot]==='plain'||(slot==='hand'&&busy)){
-    if(image?.visible)image.setVisible(false);
+    if(layer?.image.visible)layer.image.setVisible(false);
     continue;
    }
-   const key=['dress',slot,d[slot],rig,facing,slot==='hand'?'':dyeOf(d,slot)].join('-');
-   if(!scene.textures.exists(key)){
+   // One recyclable surface per occupied slot. A color change never creates
+   // a new texture, and scene shutdown releases the surfaces with the images.
+   if(!layer){
+    const key='dress-layer-'+(++serial);
     const texture=scene.textures.createCanvas(key,160,208);
     if(!texture)continue;
-    const c=texture.getContext();
+    const image=scene.add.image(x,y,key).setOrigin(.5,96/104).setScale(ART.actorScale/2);
+    const manager=scene.textures;
+    image.once('destroy',()=>{if(manager.exists(key))manager.remove(key);});
+    layer={image,texture};this.layers[slot]=layer;
+   }
+   const dye=slot==='hand'?undefined:dyeOf(d,slot);
+   if(layer.style!==d[slot]||layer.dye!==dye||layer.rig!==rig||layer.facing!==facing){
+    const c=layer.texture.getContext();
+    c.clearRect(0,0,160,208);
     c.save();c.scale(2,2);c.translate(40,24);
     paintStyle(c,rig,facing,d,slot);
-    c.restore();texture.refresh();
+    c.restore();layer.texture.refresh();
+    layer.style=d[slot];layer.dye=dye;layer.rig=rig;layer.facing=facing;
    }
-   if(!image){
-    image=scene.add.image(x,y,key).setOrigin(.5,96/104).setScale(ART.actorScale/2);
-    this.layers[slot]=image;
-   }
-   if(image.texture.key!==key)image.setTexture(key);
+   const {image}=layer;
    if(!image.visible)image.setVisible(true);
    const depth=y+(slot==='head'?.88:slot==='coat'?.6:facing==='north'?-.1:.92);
    const top=y-Math.abs(Math.sin(phase))*ART.actorScale;

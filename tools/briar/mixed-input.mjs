@@ -8,7 +8,8 @@ import {HOLLOW_WORLD,counterSteps,briarStrikeInReach} from '../../src/game/briar
 const count=Number(process.argv[2]||100);
 assert.ok(Number.isInteger(count)&&count>0&&count<=100000);
 const shuffle=process.argv.includes('--shuffle');
-const report={bouts:0,ticks:0,steps:0,refused:0,heals:0,downs:0,wins:0,reviewed:0,interrupts:0};
+const buffered=process.argv.includes("--buffered");
+const report={queued:0,bouts:0,ticks:0,steps:0,refused:0,heals:0,downs:0,wins:0,reviewed:0,interrupts:0};
 for(let i=1;i<=count;i++){
  let state=i;
  function rnd(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/2**32;}
@@ -35,11 +36,17 @@ for(let i=1;i<=count;i++){
    assert.ok(p);
    keys={x:0,y:0};
    bout.walk({x:p.x+.26*(rnd()-.5),y:p.y+.26*(rnd()-.5)});
-   if(rnd()<.86&&bout.quickstep(keys)){
+   if(rnd()<.86&&(buffered?bout.requestStep(keys):bout.quickstep(keys))){
+    if(bout.stepQueued)report.queued++;
     report.steps++;
-    assert.equal(bout.quickstep(keys),false);
+    assert.equal(buffered?bout.requestStep(keys):bout.quickstep(keys),false);
     report.refused++;
    }
+  }
+  if(buffered&&bout.canStep&&bout.stepWait&&rnd()<.12){
+   assert.ok(bout.requestStep(keys));
+   assert.ok(!bout.requestStep(keys));
+   report.queued++;
   }
   if(frame%48===0&&rnd()<.14){
    if(rnd()<.5)bout.stop();

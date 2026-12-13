@@ -121,3 +121,42 @@ test('the destination marker judges the tapped spot against the locked lane and 
  bout.tick(20,{x:1,y:0});
  assert.equal(bout.destination,undefined);
 });
+
+test('Step holds one late input through recovery without shortening it',()=>{
+ for(const slow of [false,true])for(const dt of [9,16.67,50,100]){
+  const game=new SoloBout();
+  game.setSlow(slow);
+  assert.ok(game.requestStep({x:1,y:0}));
+  while(game.stepWait>175)game.tick(20,idle);
+  assert.equal(game.requestStep(idle),false);
+  while(game.stepWait>130)game.tick(dt,idle);
+  const from=game.state.player.x;
+  assert.ok(game.requestStep({x:-1,y:0}));
+  assert.equal(game.requestStep({x:1,y:0}),false);
+  while(game.state.at<1250){
+   assert.equal(game.state.player.x,from);
+   game.tick(dt,idle);
+  }
+  if(game.state.at===1250)game.tick(dt,idle);
+  assert.ok(game.stepping);
+  assert.ok(game.state.player.x<from);
+  assert.equal(game.stepQueued,false);
+  assert.ok(Math.abs(game.state.at+game.stepWait-2500)<.0001);
+ }
+});
+
+test('a new tap, explicit cancel or new round disarms the buffered Step',()=>{
+ for(const reset of ['tap','pause','round']){
+  const game=new SoloBout();
+  game.requestStep({x:1,y:0});
+  for(let i=0;i<12;i++)game.tick(100,idle);
+  assert.ok(game.requestStep({x:-1,y:0}));
+  if(reset==='tap')game.walk(game.state.player);
+  if(reset==='pause')game.cancelStep();
+  if(reset==='round')game.start('moss');
+  game.tick(100,idle);
+  assert.equal(game.stepQueued,false);
+  assert.equal(game.stepping,false);
+  assert.equal(game.stepWait,0);
+ }
+});

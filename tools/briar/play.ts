@@ -29,7 +29,7 @@ function stopSteering(){
  if(cursor.finish())bout.stop();
  steering.cancel();ring.hidden=true;
 }
-window.addEventListener('resize',stopSteering);
+window.addEventListener('resize',()=>{bout.cancelStep();stopSteering();});
 const press=new WoodlandPress();
 const bout=new SoloBout(score=>book.record('solo',score));
 bout.start('bear');
@@ -147,16 +147,16 @@ function direction(){
 }
 function paintStep(){
  const wait=bout.stepWait;
- const disabled=!!wait||bout.done||!canAct();
+ const disabled=!bout.canStep||!canAct();
  if(dodge.disabled!==disabled)dodge.disabled=disabled;
- const text=wait?(Math.ceil(wait/100)/10).toFixed(1)+'s':'Step';
+ const text=bout.stepQueued?'Queued':wait&&!bout.canStep?(Math.ceil(wait/100)/10).toFixed(1)+'s':'Step';
  if(dodge.textContent!==text)dodge.textContent=text;
 }
 function quickstep(){
- if(!canAct()||!bout.quickstep(direction()))return;
+ if(!canAct()||!bout.requestStep(direction()))return;
  dodge.blur();
  paintStep();
- cue('quickstep');
+ if(!bout.stepQueued)cue('quickstep');
 }
 dodge.onclick=quickstep;
 const hud=new BriarControls(get('briar-controls'),{
@@ -170,7 +170,7 @@ const hud=new BriarControls(get('briar-controls'),{
  },
 });
 function pause(){
- keys.clear();bout.stop();stopSteering();
+ keys.clear();bout.cancelStep();bout.stop();stopSteering();
  if(panel.open||!ready)return;
  reviewHit(bout.lastHit);
  get('resume').hidden=bout.done;
@@ -354,7 +354,9 @@ class Clearing extends Phaser.Scene{
   mix();
   if(!canAct())return;
   const before=bout.state.player;
+  const queued=bout.stepQueued;
   bout.tick(delta,direction());
+  if(queued&&bout.stepping)cue('quickstep');
   paintStep();
   view=bout.view();
   hud.paint();

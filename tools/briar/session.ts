@@ -8,6 +8,7 @@ import type {BriarPracticeView} from '../../src/game/briar-practice-protocol.ts'
 import {BriarScorecard,type BoutScore} from '../../src/game/briar-scorecard.ts';
 import {routeTo,type Point} from '../../src/game/world.ts';
 
+export const STEP_BUFFER_MS=140;
 export type Mode='bear'|'appeal'|'moss'|'final';
 const circuit=['bear','moss','appeal','final'] as const;
 const opponents={bear:'Bailiff',moss:'Mossward',appeal:'Appeal',final:'Final appeal'};
@@ -34,6 +35,17 @@ export class SoloBout{
  private footage=new Footage();
  get lastHit(){return this.footage.last;}
  private step=new Quickstep();
+ private pending?:{direction:Point;target?:Point};
+ get stepQueued(){return !!this.pending;}
+ get canStep(){return !this.done&&!this.pending&&this.stepWait<=STEP_BUFFER_MS;}
+ cancelStep(){this.pending=undefined;}
+ requestStep(direction:Point){
+  if(!this.canStep||!Number.isFinite(Math.hypot(direction.x,direction.y)))return false;
+  if(!this.stepWait)return this.quickstep(direction);
+  // Keep a brief tap through recovery. A new destination replaces this intent.
+  this.pending={direction:{...direction},target:direction.x||direction.y?undefined:this.route[0]};
+  return true;
+ }
  get stepWait(){return this.step.remaining(this.state.at);}
  get stepping(){return this.step.active(this.state.at)&&!this.done;}
  quickstep(direction:Point){
@@ -144,7 +156,7 @@ export class SoloBout{
  start(mode:Mode){
   this.deal=undefined;
   this.footage=new Footage();
-  this.step=new Quickstep();
+  this.step=new Quickstep();this.cancelStep();
   this.newRibbons=[];
   this.barefoot=false;this.stage=-1;this.mode=mode;this.roundHits=0;
   this.round++;
@@ -161,27 +173,37 @@ export class SoloBout{
   if(!point||this.done)return;
   return {point,danger:briarThreat(point,this.state.foe.warning)};
  }
- walk(point:Point){this.route=routeTo('trail',this.state.player,point,HOLLOW_WORLD);}
+ walk(point:Point){this.cancelStep();this.route=routeTo('trail',this.state.player,point,HOLLOW_WORLD);}
  stop(){this.route=[];}
  tick(ms:number,keys:Point){
   // Scale feet, aim, cooldowns and the local input buffer on the same clock.
   // Post-bout animation always finishes in real time.
   if(this.done){this.state.at+=Math.min(100,ms);return;}
   let left=Math.min(100,ms)*this.practiceSpeed;
-  if(keys.x||keys.y)this.stop();
+  if(keys.x||keys.y){
+   this.stop();
+   if(this.pending)this.pending={direction:{...keys}};
+  }
   // A fractional frame minus two rounded timestamps can leave a positive
   // remainder smaller than the simulation clock can represent.
   while(left>1e-6){
    const {player,at}=this.state;
+   if(this.pending&&!this.stepWait){
+    const {direction,target}=this.pending;
+    this.cancelStep();
+    if(!target||target===this.route[0]&&Math.hypot(target.x-player.x,target.y-player.y)>=.06)
+     this.quickstep(direction);
+   }
    const dashing=this.step.active(at);
    const target=dashing?undefined:this.route[0];
    const direction=target?{x:target.x-player.x,y:target.y-player.y}:keys;
-   const dt=Math.min(25,left);
+   const dt=Math.min(25,left,this.pending?this.stepWait:Infinity);
    if(target&&Math.hypot(direction.x,direction.y)<.06){this.route.shift();continue;}
    const before=this.state;
    this.state=dashing?this.step.advance(before,dt):stepHollow(before,at+dt,direction,onCamera);
    this.deal?.observe(before,this.state);
    this.footage.observe(before,this.state);
+   if(this.state.health<before.health)this.cancelStep();
    if(before.foe.phase==='warning'&&before.foe.until<=this.state.at){
     if(this.state.health<before.health){if(this.deal)this.cleanDeals=0;this.hitsTaken++;this.roundHits++;}
     else if(this.state.foe.phase==='opening'||this.state.foe.phase==='chase')this.dodges++;
@@ -201,6 +223,7 @@ export class SoloBout{
   this.state=action==='strike'?strikeHollow(previous):snackHollow(previous);
   this.deal?.observe(previous,this.state);
   if(this.state.foe.health<previous.foe.health)this.counters++;
+  if(this.done)this.cancelStep();
   if(this.done&&this.deal){
    if(!this.roundHits)this.bestDeal=Math.max(this.bestDeal,++this.cleanDeals);
    this.newRibbons=this.book.win({mode:'shuffle',roundHits:this.roundHits,snack:this.state.snack,circuit:null});

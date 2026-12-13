@@ -61,7 +61,7 @@ Related IH2 tasks 206, 229, 230, 232.
 - [x] Reveal sectors only near accepted movement, retain dark outlined territory and persist discoveries per account. See [company evidence](../evidence/company/README.md).
 - [x] Check selection, fog secrecy and all 210 directed routes between 15 [Atlas destinations](../../tests/atlas-route.test.ts).
 - [x] Confirm [every sector is reachable from arrival](../../tests/ledgerwick-survey.test.ts), unlock 12 illustrated survey prints from earlier exploration and outline a missing sector without revealing its terrain.
-- [x] Pin an unknown sector from the print book, follow a compass and clear the bearing on accepted movement. Tested from the lily pond to Market Shelter in Chrome.
+- [x] Pin an unknown sector from the print book, follow a compass and clear the bearing on accepted movement. [Chrome walk from the lily pond to Market Shelter](handoffs/2026-12-12-pursuit.md) and [survey checks](../../tests/ledgerwick-survey.test.ts).
 - [x] Match the map arrow and text to the traveler’s facing. Reserve label space around the player, selected gap and other place names. [Route tests](../../tests/atlas-route.test.ts)
 - [ ] Check landmark selection, zoom, keyboard and touch on physical screens. Verify guided walking, secret paths and locked doors in the browser.
 - [ ] Extend charts to Inkwood, Mossbank, the valley, underground floors and neighborhood districts. Separate terrain knowledge from temporary party markers.
@@ -116,7 +116,7 @@ Related IH2 tasks 205, 207, 209, 212, 214, 218.
 - [x] Validate partial keepsake batches, pair and album payouts, one-time garland purchase, warm soil and retry handling with [Night post rules](../../tests/night-post.test.ts).
 - [ ] Fill and redeem both Night post orders in a saved browser account. Confirm pathfinding, reloads, two-tab conflict handling and garden art.
 - [x] Add three- and eight-card orders, partial fills, paid customer rotation, optional embossing, maker ranks, a copper stamp, a dovecote and switchable moon moth lights. See [rules](../../tests/night-post.test.ts) and [server check](../../tools/check-post-contracts.mjs).
-- [x] Offer optional customer-specific finishes and selectable signatures. Test wrong stations, proof collection and saved receipts after restart.
+- [x] Offer optional customer-specific finishes and selectable signatures. [Wrong stations and proof collection](../../tests/night-post.test.ts) and [saved receipts after restart](handoffs/2026-12-12-pursuit.md).
 - [ ] Test a dedicated crafter for a week without combat. They can supply the town, earn money and unlock a new technique.
 
 ## A7 · Economy, inventory and loot
@@ -134,8 +134,9 @@ Related IH2 tasks 217, 224, 231, 233, 234, 240, 241.
 
 ## A8 · Combat and progression
 
-Related IH2 tasks 202, 203, 204, 213, 215, 226, 228, 246.
+Related IH2 tasks 202, 203, 204, 213, 215, 226, 228, 246, 248.
 
+- [ ] Observe a new player dodging, returning to counter and trying the earned rematch. Check the [Briar Hollow, Stormhart and Hopper rehearsals](../evidence/IH2-248/README.md) on a physical phone.
 - [ ] Align attack tell, reach, hit moment, sound, reaction, recovery and reward. Show misses and blocks clearly without flooding the screen.
 - [ ] Keep enemy intent and danger areas visible under ten players. Verify touch targeting, retreat, movement during recovery and delayed connections.
 - [ ] Make enemies patrol, investigate, pursue, retreat and return without trapping entrances. Test solo, paired and group encounters.

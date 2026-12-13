@@ -305,3 +305,15 @@ On 9f426826 all 1,091 server checks passed, including disposable PostgreSQL rest
 The [planner comparison](planner-check.json) used node --experimental-strip-types tools/check-bench-estimate.mjs 1000. It exercised 90,000 planter and bridge kit projects including 59,399 starting with a paid planter. Fixtures set initial stock and skill counters and refill ingredients between jobs. The script sends real craft and claim commands and compares unblocked totals for materials, duration and final level. It also checks all 798,619 early claims, 858,018 duplicate receipts and 199,519 mid-job reloads. Of those projects, 8,889 stopped at a storage limit identified by the planner. This exercise does not simulate the time spent gathering.
 
 The [mix check](mix-check.json) used node --experimental-strip-types tools/briar/mix-check.mjs. At eleven sample rates the conservative peak bound for the selected overlapping sounds was below 0.54 at unit effects volume. Across possible start points of the score, the rush and sweep cues measured at least 9.4 and 14.6 dB above the settled warning mix. The rising opening cue measured at least 6.2 dB above the modeled return to the combat mix using the 220 ms time constant. These are unweighted digital energy ratios. They cannot establish what a player will hear on phone speakers, with custom volume settings or during arbitrary repeated sound previews.
+
+### Ordinary bouts with imprecise taps
+
+The [ordinary aim study](ordinary-aim.json) compares Step, walking, tap centering and both practice speeds on the four ordinary encounters, separately from Acorn audit. Each build of a scenario uses the same seeds. The script recognizes the safe marks, taps with random radial error and tests seven delays from 300 to 1,100 ms. It does not measure how quickly a new player notices the warning. Across all combinations there were 1,344,000 starts.
+
+| Clean wins at full speed in 56,000 attempts | Walk | Walk centered | Step | Step centered |
+| --- | ---: | ---: | ---: | ---: |
+| 0.17 tile | 42,227 | 42,279 | 49,757 | 49,777 |
+| 0.35 tile | 41,565 | 42,279 | 48,905 | 49,777 |
+| 0.55 tile | 40,347 | 41,372 | 47,402 | 48,635 |
+
+At 70% speed with 0.17 tile error, walking and centering cost four clean wins compared with walking alone. With 0.55 tile error in the same mode, centering improved the count by 1,509. Keep the choice visible to players.

@@ -24,7 +24,10 @@ const cleared={bear:0,appeal:0,final:0,moss:0};
 // jitter can reorder two packets, so discard stale sequences before display.
 const jitter=process.argv.includes('--jitter');
 const high=process.argv.includes('--late');
-let delivered=0,stale=0;
+// Losing a snapshot must not grant an opening. The client may need to
+// give up the queued input and submit an ordinary later strike instead.
+const loss=process.argv.includes('--loss');
+let dropped=0,delivered=0,stale=0;
 function delivery(c,sequence){
  const noise=jitter?((sequence*127+c.lag*31)%151)-75:0;
  return Math.max(0,c.lag+noise);
@@ -66,7 +69,8 @@ async function tick(c,now){
  c.feet.position=advanceTowards(c.feet.position,c.target,Math.min(50,now-c.last)*.00425);
  c.last=now;
  const sent=practice.tick(c.id,c.feet,now);
- if(sent){
+ if(sent&&loss&&(sent.sequence+c.lag)%7===0)dropped++;
+ else if(sent){
   c.mail.push({sent,due:now+delivery(c,sent.sequence)});
   if(jitter)c.mail.sort((a,b)=>a.due-b.due);
  }
@@ -115,7 +119,7 @@ async function tick(c,now){
 }
 let ticks=0,last=start,maxGap=0,reportAt=start+60000;
 function report(){
- console.log(JSON.stringify({cleared,...(jitter||high?{jitter,high,delivered,stale}:{}),elapsed:Math.round((performance.now()-start)/1000),ticks,maxGap:Math.round(maxGap),
+ console.log(JSON.stringify({cleared,...(loss?{dropped}:{}),...(jitter||high?{jitter,high,delivered,stale}:{}),elapsed:Math.round((performance.now()-start)/1000),ticks,maxGap:Math.round(maxGap),
   clients:clients.map(({lag,wins,fired,expired,canceled,queued,receipts})=>({lag,wins,fired,expired,canceled,queued,receipts}))}));
 }
 while(performance.now()<deadline&&(!process.env.IH2_STOP_AT||Date.now()<Number(process.env.IH2_STOP_AT))){

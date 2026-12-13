@@ -28,16 +28,17 @@ export function portraitStraps(avatar:SVGSVGElement,rig:string){
 export class TravelPack{
  private facing?:Facing;
  private pin=0;
- private fish=false;
+ private charm?:Phaser.GameObjects.Graphics;
  private readonly ink:Phaser.GameObjects.Graphics;
- constructor(scene:Phaser.Scene){this.ink=scene.add.graphics();}
- destroy(){this.ink.destroy();}
+ private readonly scene:Phaser.Scene;
+ constructor(scene:Phaser.Scene){this.scene=scene;this.ink=scene.add.graphics();}
+ destroy(){this.charm?.destroy();this.ink.destroy();}
  update(x:number,y:number,rig:string,facing:Facing,frame:number,visible:boolean,pin=0,fish=false){
   const g=this.ink;
   if(g.visible!==visible)g.setVisible(visible);
+  if(this.charm&&this.charm.visible!==(visible&&fish))this.charm.setVisible(visible&&fish);
   if(!visible)return;
-  if(this.facing!==facing||this.pin!==pin||this.fish!==fish){
-   this.fish=fish;
+  if(this.facing!==facing||this.pin!==pin){
    this.pin=pin;
    this.facing=facing;
    g.clear();
@@ -58,6 +59,11 @@ export class TravelPack{
       .fillStyle(ink).fillRoundedRect(-3,7,6,7,1)
       .fillStyle(brass).fillRect(-2,9,4,3);
     }
+    // Edge binding catches the light while the flap casts a narrow shadow.
+    g.lineStyle(1,0x66351f).lineBetween(left+2,12,left+width-2,12)
+     .lineStyle(1,0xf2bb77).lineBetween(left+1.5,6,left+1.5,9);
+    if(side)g.fillStyle(0x633720).fillRoundedRect(left+1,14,width-2,6,2)
+     .fillStyle(0xad6333).fillRoundedRect(left+1,14,width-2,3,1);
     // Rolled sage blanket and leather lashings.
     g.fillStyle(0x749584).lineStyle(1.6,ink).fillRoundedRect(left-1,-2,width+2,7,3)
      .strokeRoundedRect(left-1,-2,width+2,7,3)
@@ -65,15 +71,6 @@ export class TravelPack{
     if(side)g.fillStyle(brass).fillCircle(left+4,12,1.65)
      .lineStyle(2.5,leather).lineBetween(-10,2,-3,0);
     else for(const a of [-7,7])g.fillStyle(leather).fillRect(a-1.5,-2,3,7);
-   }
-   if(fish){
-    const a=facing==='south'?-8:facing==='north'?-7:-11;
-    const b=facing==='south'?15:21;
-    g.lineStyle(1.5,ink).lineBetween(a,b-8,a,b);
-    g.fillStyle(ink).fillEllipse(a,b,9,6).fillTriangle(a-2,b,a-7,b-4,a-7,b+4);
-    g.fillStyle(0xef9354).fillEllipse(a,b,7,4).fillTriangle(a-2,b,a-6,b-2,a-6,b+2);
-    g.fillStyle(brass).fillEllipse(a,b-1,4,1.4);
-    g.fillStyle(ink).fillCircle(a+2,b,.8);
    }
    if(pin){
     const cx=facing==='south'?8:facing==='north'?6:-15;
@@ -100,5 +97,26 @@ export class TravelPack{
   if(g.rotation!==angle)g.setRotation(angle);
   if(g.depth!==y+.68)g.setDepth(y+.68);
   if(g.scaleX!==sx)g.setScale(sx,scale);
+  if(!fish)return;
+  // Draw the pendant once. Rotate around the strap eyelet, never the fish.
+  if(!this.charm){
+   this.charm=this.scene.add.graphics();
+   this.charm.lineStyle(1.5,ink).lineBetween(0,0,0,8)
+    .fillStyle(brass).fillCircle(0,0,1.3)
+    .fillStyle(ink).fillEllipse(0,8,9,6).fillTriangle(-2,8,-7,4,-7,12)
+    .fillStyle(0xef9354).fillEllipse(0,8,7,4).fillTriangle(-2,8,-6,6,-6,10)
+    .fillStyle(brass).fillEllipse(0,7,4,1.4)
+    .fillStyle(ink).fillCircle(2,8,.8);
+  }
+  const charm=this.charm;
+  const hookX=(facing==='south'?-8:facing==='north'?-7:-11)*sx;
+  const hookY=(facing==='south'?7:13)*scale;
+  const cx=x+hookX*Math.cos(angle)-hookY*Math.sin(angle);
+  const cy=top+hookX*Math.sin(angle)+hookY*Math.cos(angle);
+  const swing=frame?Math.sin(phase-Math.PI/3)*.22:0;
+  if(charm.x!==cx||charm.y!==cy)charm.setPosition(cx,cy);
+  if(charm.rotation!==swing)charm.setRotation(swing);
+  if(charm.depth!==y+.69)charm.setDepth(y+.69);
+  if(charm.scaleX!==sx)charm.setScale(sx,scale);
  }
 }

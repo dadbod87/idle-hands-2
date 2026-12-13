@@ -148,6 +148,8 @@ try{
    assert.equal(await page.locator('#heading').innerText(),'Dodge drill');
    assert.match(await page.locator('#result').innerText(),/Original bout.*Defeat/);
    await snap('drill-result');
+   await click('#chalk');
+   assert.equal(await page.locator('#chalk').getAttribute('aria-pressed'),'true');
    await click('#audit');
    await page.locator('#pace').filter({hasText:'Acorns 0/4'}).waitFor();
    if(phone)await page.touchscreen.tap(...aim);else await page.mouse.click(...aim);

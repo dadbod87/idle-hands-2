@@ -252,6 +252,12 @@ panel.onclose=()=>{
   paintStep();
  }
  get('pace').textContent=(drill?'Dodge drill':bout.shuffled?bout.replayName:bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
+let centerTaps=false;
+get('chalk').onclick=()=>{
+ centerTaps=!centerTaps;
+ get('chalk').setAttribute('aria-pressed',String(centerTaps));
+ get('chalk').textContent='Center footprint taps · '+(centerTaps?'On':'Off');
+};
 get('slow').onclick=()=>{
  bout.setSlow(!bout.slow);
  get('slow').setAttribute('aria-pressed',String(bout.slow));
@@ -367,7 +373,7 @@ class Clearing extends Phaser.Scene{
     get('keepPrint').focus({preventScroll:true});
     return;
    }
-   bout.walk({x:Phaser.Math.Clamp(p.x/TILE-.5,HOLLOW_POSTS.left,HOLLOW_POSTS.right),y:Phaser.Math.Clamp(p.y/TILE-.5,HOLLOW_NORTH,HOLLOW_START.y)});
+   bout.tap({x:Phaser.Math.Clamp(p.x/TILE-.5,HOLLOW_POSTS.left,HOLLOW_POSTS.right),y:Phaser.Math.Clamp(p.y/TILE-.5,HOLLOW_NORTH,HOLLOW_START.y)},allowPress&&centerTaps);
   };
   canvas.addEventListener('pointerdown',e=>{
    if(!canAct()||e.button!==0)return;

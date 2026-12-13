@@ -95,3 +95,23 @@ test('Leaving court returns the acorns and a missed dodge never pays',()=>{
  assert.equal(bout.acorns,0);
  assert.deepEqual(bout.newRibbons,[]);
 });
+
+test('Optional centering respects the chosen side, outside taps and chalk-free rules',()=>{
+ for(const bare of [false,true]){
+  const bout=new SoloBout();
+  if(bare)bout.startCircuit(true);
+  bout.walk({x:12.5,y:10});
+  for(let i=0;i<250&&!bout.state.foe.warning;i++)bout.tick(20,idle);
+  const marks=counterSteps(bout.state.foe.warning!);
+  assert.equal(marks.length,2);
+  for(const mark of marks){
+   for(const dx of [.34,.52]){
+    const off={x:mark.x+dx,y:mark.y};
+    for(const assist of [false,true]){
+     bout.tap(off,assist);
+     assert.deepEqual(bout.destination?.point,!bare&&assist&&dx<.48?mark:off);
+    }
+   }
+  }
+ }
+});

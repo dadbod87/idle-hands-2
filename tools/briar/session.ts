@@ -3,7 +3,7 @@ import {Footage} from './review.ts';
 import {onCamera} from './clearing-bounds.ts';
 import {Quickstep} from './quickstep.ts';
 import {RibbonBook} from './ribbons.ts';
-import {briarThreat,startHollow,stepHollow,snackHollow,strikeHollow,briarBoutFinished,HOLLOW_WORLD} from '../../src/game/briar-hollow.ts';
+import {counterSteps,briarThreat,startHollow,stepHollow,snackHollow,strikeHollow,briarBoutFinished,HOLLOW_WORLD} from '../../src/game/briar-hollow.ts';
 import type {BriarPracticeView} from '../../src/game/briar-practice-protocol.ts';
 import {BriarScorecard,type BoutScore} from '../../src/game/briar-scorecard.ts';
 import {routeTo,type Point} from '../../src/game/world.ts';
@@ -175,6 +175,16 @@ export class SoloBout{
   const point=this.route.at(-1);
   if(!point||this.done)return;
   return {point,danger:briarThreat(point,this.state.foe.warning)};
+ }
+ tap(point:Point,assist:boolean){
+  const warning=this.state.foe.warning;
+  if(assist&&warning&&!this.suddenDeath){
+   // Center taps inside the chalk circle only. Never pick a side for a
+   // player, follow a changing target or turn a missed dodge into immunity.
+   const mark=counterSteps(warning).find(p=>Math.hypot(p.x-point.x,p.y-point.y)<=.48);
+   if(mark)point=mark;
+  }
+  this.walk(point);
  }
  walk(point:Point){this.cancelStep();this.route=routeTo('trail',this.state.player,point,HOLLOW_WORLD);}
  stop(){this.route=[];}

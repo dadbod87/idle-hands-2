@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 const runs=Number(process.argv[2]??50);
 assert.ok(Number.isInteger(runs)&&runs>=1&&runs<=2000);
 const initial=Number(process.argv[3]??127);
+const center=process.argv.includes('--center');
 const audit=process.argv.includes('--audit');
 const radius=Number(process.argv.find(a=>a.startsWith('--radius='))?.slice(9)??.17);
 assert.ok(Number.isFinite(radius)&&radius>=0&&radius<=1);
@@ -23,7 +24,7 @@ const idle={x:0,y:0};
 const modes=audit||process.argv.includes('--shuffle')?[0,1,2,3,4,5]:['bear','appeal','moss','final'];
 for(const mode of modes){
  for(const reaction of [300,500,700,800,900,1000,1100]){
-  const row={mode,reaction,slow,runs,...(audit?{radius,full:0,banked:0}:{}),...(step?{steps:0}:{}),...(fractional?{fractional}:{}),clean:0,wounded:0,lost:0,timeout:0,missedRush:0,missedSweep:0};
+  const row={mode,reaction,slow,runs,...(audit?{radius,center,full:0,banked:0}:{}),...(step?{steps:0}:{}),...(fractional?{fractional}:{}),clean:0,wounded:0,lost:0,timeout:0,missedRush:0,missedSweep:0};
   for(let i=0;i<runs;i++){
    seed=initial+i*7919;
    const game=new SoloBout();
@@ -55,7 +56,7 @@ for(const mode of modes){
      const aim={x:p.x+error*Math.cos(angle),y:p.y+error*Math.sin(angle)};
      // A tap fixes the destination. Test pressing Step immediately after
      // the tap, without repeating it or steering from internal coordinates.
-     game.walk(aim);
+     game.tap(aim,center);
      if(step&&game.quickstep(idle))row.steps++;
      answer=0;
     }

@@ -616,3 +616,9 @@
 #panel-body .bench-plan [role=status] p:first-child {color:#244d40;font-weight:bold;}
 #panel-body .bench-plan button[hidden],#panel-body .bench-plan-row[hidden] {display:none;}
 #panel-body .bench-plan .bench-plan-row button {padding-inline:2px;white-space:nowrap;overflow-wrap:normal;}
+#panel-body .journal-round {background:#f4e8c8;border-inline-start:4px solid #94703d;padding:0 10px;margin:6px 0;color:#302819;min-width:0;overflow-wrap:anywhere;}
+#panel-body .journal-round summary {min-height:44px;font-weight:bold;padding-block:10px;cursor:pointer;}
+#panel-body .journal-round ol {list-style:none;padding:0;margin:5px 0;}
+#panel-body .journal-round li {display:grid;grid-template-columns:minmax(0,1fr) 3rem;gap:6px;}
+#panel-body .journal-round button,#panel-body .journal-round select {min-height:44px;min-width:0;width:100%;font:inherit;box-sizing:border-box;margin:3px 0;}
+#panel-body .journal-round [hidden] {display:none;}

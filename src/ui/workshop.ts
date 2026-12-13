@@ -1,3 +1,4 @@
+import {journalRound} from './journal-round.ts';
 import {benchPlan,type Project} from './bench-plan.ts';
 import {roomPreview} from './workshop-plan.ts';
 import {workshopRugs,type RugControls} from './workshop-rugs.ts';
@@ -676,6 +677,19 @@ export class WorkshopUI {
   if(this.host.pondWatch)other.append(this.button('Pond field walk',this.host.pondWatch,'destination'));
   if(this.host.cafeParcels)other.append(this.button('Check for café parcels',()=>this.host.cafeParcels?.(),'destination'));
   if(this.host.commission)other.append(this.button('Pip’s post · route & letterbox',()=>this.host.commission!(),'destination'));if(this.host.outings)other.append(this.button('Woodland work · borrowed tools & journal',()=>this.host.outings!(),'destination'));other.append(this.button('Town sketchbook · optional fieldwork',()=>this.showSketchbook(),'destination'));if(this.host.carpentry)other.append(this.button('Pine workshop · tools, easels & hampers',()=>this.host.carpentry!(),'destination'));if(this.host.discoveries)other.append(this.button('Trail field notebook',()=>this.host.discoveries?.(),'destination'));b.append(other);
+  const round=journalRound(()=>this.host.owner?.()??'local',[
+   {id:'bench',name:'Work bench',open:()=>this.showBench()},
+   {id:'rack',name:'Pine rack',open:this.host.finishing},
+   {id:'crops',name:'Allotment',open:this.host.garden},
+   {id:'pond',name:'Pond Watch',open:this.host.pondWatch},
+   {id:'cafe',name:'Café parcels',open:this.host.cafeParcels},
+   {id:'post',name:'Pip’s post',open:this.host.commission},
+   {id:'woods',name:'Woodland work',open:this.host.outings},
+   {id:'sketch',name:'Town sketchbook',open:()=>this.showSketchbook()},
+   {id:'pine',name:'Pine workshop',open:this.host.carpentry},
+   {id:'trail',name:'Trail notebook',open:this.host.discoveries},
+  ]);
+  if(round.querySelector('li'))b.firstElementChild?.after(round);else other.before(round);
   const progress=document.createElement('details');progress.className='journal-progress';const title=document.createElement('summary');title.textContent='Skills & town progress';const skill=this.p('');skill.dataset.skills='';const kits=this.p('');kits.dataset.kits='';progress.append(title,skill,kits);if(this.host.orchard){const tasting=this.p('');tasting.dataset.orchardTasting='';progress.append(tasting);}if(this.host.returns)progress.append(this.button('Since your last visit',()=>this.host.returns?.(),'destination'));b.append(progress);this.notice();b.append(this.disclosure());this.updateClocks();
  };this.begin('Journal',render);
   if(print&&this.host.prints?.earned().includes(print)){

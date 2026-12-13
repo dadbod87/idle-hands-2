@@ -249,3 +249,35 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   }finally{await page.close();}
  });
 }
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Journal errands survive detours without starting work at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+  try{
+   const load=async()=>{
+    await page.goto('/');
+    await expect(page.locator('.pilot-tag span')).toContainText('saved here');
+    await page.getByRole('button',{name:'Journal',exact:true}).tap();
+    await page.locator('.journal-round summary').tap();
+   };
+   await load();
+   const round=page.locator('.journal-round'),select=round.locator('select');
+   for(const id of ['bench','sketch','crops']){
+    await select.selectOption(id);
+    await round.getByRole('button',{name:'Add stop'}).tap();
+   }
+   await expect(select).toBeHidden();
+   await round.getByRole('button',{name:'Visit Work bench'}).tap();
+   await expect(page.locator('[data-craft=planter]')).toBeVisible();
+   expect((await state(page)).job).toBeNull();
+   await load();
+   await expect(round.locator('li')).toHaveCount(3);
+   await page.screenshot({path:info.outputPath('errands-'+width+'.png')});
+   await round.getByRole('button',{name:'Cross off Work bench'}).tap();
+   await expect(select).toBeFocused();
+   await expect(round.locator('summary')).toContainText('Town sketchbook');
+   await load();
+   await expect(round.locator('li')).toHaveCount(2);
+  }finally{await page.close();}
+ });
+}

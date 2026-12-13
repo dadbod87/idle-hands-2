@@ -83,6 +83,7 @@ Related IH2 tasks 219, 222, 236, 239, 244, 245.
 ## A5 · Environment art and a living town
 
 - [ ] Replace repeated empty grass with authored edges, worn shortcuts, flower patches, working yards and region-specific materials. Preserve walkable cues.
+- [x] Make both Ledgerwick ponds react to walkers. Discover either bank first, restore both marks on login and show the earned copper fish on the pack. [Two-client check](../../tools/check-pond-charms.mjs)
 - [ ] Draw distinct river current, pond reflections, shore reeds and wet stones. Align transitions and occlusion at bridges, trees, walls and doorways.
 - [ ] Give each district a skyline, landmark and lighting palette. Compare actual gameplay at morning, noon, rain, dusk and night.
 - [ ] Let footfalls disturb leaves, puddles and birds. Have residents notice arrivals, relevant equipment, local repairs and returning neighbors.

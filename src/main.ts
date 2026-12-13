@@ -846,6 +846,16 @@ const town=townMode?new TownClient({
   supplyFavorPanel?.refresh();
   if(offered&&!supplyFavorPanel)feedback.textContent='A supply favor is waiting at the café. Check your Journal.';
  },
+ onPondCharms:ids=>{
+  if(!companyMode)return;
+  const previous=scene.pondCharms;
+  scene.pondCharms=new Set(ids);
+  const me=town?.snapshot?.playerId;
+  if(me&&previous&&!previous.has(me)&&scene.pondCharms.has(me)){
+   feedback.textContent='Two waters · A copper fish now hangs from your pack. Read the story in Atlas.';
+   music.cue('pond-high');
+  }
+ },
  onMill:phase=>{
   if(companyMode&&(!scene.mill||phase.version>=scene.mill.version))scene.mill=phase;
  },

@@ -1,3 +1,4 @@
+import {pondMarks,watersComplete} from '../src/game/two-waters.ts';
 import {POST_ACTIONS} from '../src/game/night-post.ts';
 import {newMill,millPhase,millSignal,millOrder,workMill,type MillState} from '../src/game/river-mill.ts';
 import {openStorm} from './storm-store.ts';
@@ -25,7 +26,7 @@ export function companyArrival(id:string){
 export function discoveries({room,position:{x,y}}:Location){
  if(room==='workshop'&&Math.hypot(x-5,y-5)<=2)return ['workshop','bench'];
  if(room!=='square')return [room];
- const marks=['square'];
+ const marks=['square',...pondMarks({x,y})];
  for(const stop of COMMONS_STOPS)if(Math.hypot(stop.point.x-x,stop.point.y-y)<=3)marks.push(stop.id);
  for(let j=0;j<12;j++)for(let i=0;i<16;i++)
   if(Math.hypot(i*8+4-x,j*8+4-y)<12)marks.push(String(j*16+i));
@@ -50,6 +51,7 @@ export async function createCompany(pool:Pool,invite:string){
   roster:looks.flatMap(look=>Array.from({length:10},(_,i)=>({id:'crew-'+look+'-'+(i+1),name:'Traveler'}))),
   ...storm,
   member:(id:string)=>members.get(id),
+  pondCharms:()=>Array.from(members.values()).filter(m=>watersComplete(m.marks)).map(m=>m.id),
   issue(id:string){const token=randomBytes(24).toString('hex');sessions.set(id,token);return token;},
   valid:(id:string,key:unknown)=>typeof key==='string'&&sessions.get(id)===key,
   revoke:(id:string)=>sessions.delete(id),
@@ -90,7 +92,10 @@ export async function createCompany(pool:Pool,invite:string){
    const fresh=discoveries(location).filter(mark=>!member.marks.includes(mark));
    if(!fresh.length)return;
    await pool.query('update ih2_company.members set marks=array(select distinct unnest(marks || $2::text[])) where id=$1',[id,fresh]);
-   member.marks.push(...fresh);
+   const hadCharm=watersComplete(member.marks);
+   // Another movement may have completed while this write was in flight.
+   for(const mark of fresh)if(!member.marks.includes(mark))member.marks.push(mark);
+   return !hadCharm&&watersComplete(member.marks);
   },
   async authenticate(input:unknown){
    const parsed=request.safeParse(input);

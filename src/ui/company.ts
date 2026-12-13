@@ -1,3 +1,4 @@
+import {shoreStory} from '../game/two-waters.ts';
 import {ferryLetter} from './ferry-letter.ts';
 import type {PondNote} from '../audio/pond-bells.ts';
 import {nightPostPanel} from './night-post.ts';
@@ -104,6 +105,7 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
   page.append(townChart(seen,point,id=>go('square',id)));
   note(point?'The white marker shows your position. Dark squares are unexplored.':'Step outside into town to see your position.');
   if(storm)stormPanel(page,storm,location,()=>go('square','commons-meadow'));
+  if(seen.has('commons-market')||seen.has('pond-lily')||seen.has('pond-reed'))note(shoreStory(seen));
   const next=side.find(([id])=>!seen.has(id));
   if(next){
    note('Side quest · A place for the fair','h3');

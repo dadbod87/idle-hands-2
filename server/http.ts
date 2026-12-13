@@ -291,7 +291,10 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     // password-authenticated resident with no visits resumes the guided landing.
     const firstArrival=company?.member(fixture.id)?.marks.length===0;
     if(company){
-     await company.visit(fixture.id,current.value);
+     if(await company.visit(fixture.id,current.value)){
+      const charms=company.pondCharms();
+      for(const peer of connections)send(peer,'pond-charms',charms);
+     }
      for(const c of connections)if(c.id===fixture.id)c.stream.close();
     }
     res.setHeader('Set-Cookie',`${COOKIE}=${cookie(fixture.id)}; HttpOnly; SameSite=Strict; Path=/api/town; Max-Age=86400${secure}`);return json(res,200,{snapshot:clientSnapshot(snapshot),...(firstArrival?{firstArrival:true}:{})});
@@ -473,7 +476,10 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
      if(room===BRIAR_HOLLOW)briar.pause(id);
     }
     if(reason==='expired')metrics.sseExpired++;if(reason==='backpressure')metrics.sseBackpressure++;if(reason==='oversize')metrics.sseOversize++;});connections.add(connection);dirty=true;req.on('close',()=>connection.stream.close());res.on('error',()=>connection.stream.close());send(connection,'ready',{synthetic:true});
-    if(company)send(connection,'river-mill',company.millSignal(now()));
+    if(company){
+     send(connection,'river-mill',company.millSignal(now()));
+     send(connection,'pond-charms',company.pondCharms());
+    }
     if(company)send(connection,'stormhart',company.stormView(id,now()));
     if(current.value.room===BRIAR_HOLLOW){
      const view=briar.snapshot(id,current.value,now());
@@ -608,7 +614,10 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
      metrics.positionCheckpoints++;
     }
     current.value=next;current.at=now();current.credit=next.room===previous.room?Math.max(0,credit-spent):1;dirty=true;metrics.movementAccepted++;
-    if(company)await company.visit(id,next);
+    if(company&&await company.visit(id,next)){
+     const charms=company.pondCharms();
+     for(const peer of connections)send(peer,'pond-charms',charms);
+    }
     if(crossing)waves.delete(id);
     if(usesBriar){
      briar.leave(id);

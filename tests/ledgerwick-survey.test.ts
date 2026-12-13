@@ -15,6 +15,7 @@ test('all twelve prints are earnable on foot from the actual ferry arrival',()=>
    visited.add(id);points.push(q);
   }
  }
+ assert(seen.has("pond-lily")&&seen.has("pond-reed"));
  const all=surveySheets(seen);
  assert.equal(all.filter(s=>s.print).length,12);
  assert.equal(new Set(all.map(s=>s.print?.name)).size,12);
@@ -34,4 +35,20 @@ test('old marks restore credit, with no spoilers or duplicate sectors',()=>{
  assert.deepEqual(surveyBearing(almost.missing,{x:80,y:28}),{direction:'west',sector:55,grid:'H4'});
  seen.add('55');
  assert.equal(surveySheets(seen)[1].print?.name,'Three nails');
+});
+
+import {pondMarks,watersComplete,shoreStory} from '../src/game/two-waters.ts';
+test('Two Waters accepts either shore first and never counts repeats or indoor coordinates',()=>{
+ const lily=pondMarks({x:84,y:41.5}),reed=pondMarks({x:57,y:69});
+ assert.deepEqual(lily,['pond-lily']);
+ assert.deepEqual(reed,['pond-reed']);
+ assert.deepEqual(pondMarks({x:84,y:41.7}),[]);
+ assert.deepEqual(pondMarks({x:91.2,y:41.2}),[]);
+ assert.deepEqual(discoveries({room:'workshop',position:{x:84,y:41}}),['workshop']);
+ for(const [first,last] of [[lily,reed],[reed,lily]]){
+  assert.equal(watersComplete([...first,...first]),false);
+  assert.doesNotMatch(shoreStory(new Set(first)),/fastens/);
+  assert.ok(watersComplete([...first,...last]));
+  assert.match(shoreStory(new Set([...first,...last])),/fastens/);
+ }
 });

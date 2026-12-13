@@ -1,0 +1,80 @@
+// Fresh, uniquely named local database only. Real HTTP and PostgreSQL, synthetic accounts and clock.
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {database,migrate} from '../server/db.ts';
+import {createCompany} from '../server/company.ts';
+import {createTownServer} from '../server/http.ts';
+import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
+const url=new URL(process.env.IH2_DATABASE_URL);
+assert.equal(url.hostname,'127.0.0.1');
+assert.match(url.pathname,/^\/ih2_storm_test_[a-z]{12}$/);
+const pool=database(url.href),key=()=>randomBytes(24).toString('hex'),invite=key(),password=key();
+let app,origin,now=Date.now();
+async function start(){
+ const company=await createCompany(pool,invite);
+ app=createTownServer({company,pool,secret:key(),port:0,now:()=>now});
+ origin='http://127.0.0.1:'+await app.listen();
+}
+async function send(path,data,cookie){
+ const r=await fetch(origin+'/api/town/'+path,{method:data?'POST':'GET',headers:{origin,'content-type':'application/json','x-ih2-schema':TOWN_SCHEMA,...(cookie?{cookie}:{})},body:data?JSON.stringify(data):undefined});
+ return {status:r.status,cookie:r.headers.get('set-cookie')?.split(';')[0],body:await r.json()};
+}
+const names=Array.from({length:2},(_,i)=>'Hazel'+i);
+let cookies=[];
+let streams=new AbortController();
+async function subscribe(cookie){
+ const r=await fetch(origin+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{cookie,origin},signal:streams.signal});
+ assert.equal(r.status,200);
+ const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();
+ let pending='';
+ return async target=>{
+  const timer=setTimeout(()=>streams.abort(),5000);
+  try{
+   for(;;){
+    const boundary=pending.indexOf('\n\n');
+    if(boundary<0){
+     const chunk=await reader.read();assert(!chunk.done);
+     pending+=chunk.value;continue;
+    }
+    const frame=pending.slice(0,boundary);pending=pending.slice(boundary+2);
+    if(!/^event: *pond-charms/m.test(frame))continue;
+    const state=JSON.parse(frame.match(/^data: *(.*)$/m)[1]);
+    if(state.length>=target)return state;
+   }
+  }finally{clearTimeout(timer);}
+ };
+}
+async function login(){
+ cookies=await Promise.all(names.map(async name=>{
+  const r=await send('login',{name,password});assert.equal(r.status,200);return r.cookie;
+ }));
+}
+try{
+ assert.equal((await pool.query("select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')")).rows[0].count,'0');
+ await migrate(pool);await start();
+ const joined=await Promise.all(names.map(name=>send('login',{name,password,invite,look:'bea'})));
+ assert(joined.every(r=>r.status===200));
+ const id=joined[0].body.snapshot.playerId;
+ // Stage two remote walks at the last step. Discovery always goes through the game.
+ async function bank(x,y){
+  await app.close();app=null;
+  await pool.query('update ih2.players set position=$1 where id=$2',[{room:'square',position:{x,y}},id]);
+  await start();await login();
+ }
+ await bank(57,68.7);
+ const atlas=async i=>(await send('atlas',null,cookies[i])).body.marks;
+ assert((await atlas(0)).includes('pond-reed'));
+ await bank(84,41.85);
+ const listeners=await Promise.all(cookies.map(subscribe));
+ for(const read of listeners)assert.deepEqual(await read(0),[]);
+ now+=1000;
+ const step=()=>send('movement',{room:'square',position:{x:84,y:40.9}},cookies[0]);
+ assert.equal((await step()).status,200);
+ for(const read of listeners)assert.deepEqual(await read(1),[id]);
+ assert((await atlas(0)).includes('pond-lily'));
+ assert(!(await atlas(1)).some(m=>m.startsWith('pond-')));
+ streams.abort();streams=new AbortController();
+ await app.close();app=null;await start();await login();
+ for(const cookie of cookies)assert.deepEqual(await (await subscribe(cookie))(1),[id]);
+ console.log('PASS two banks, two live streams, one public charm, private discoveries and restart.');
+}finally{streams.abort();await app?.close();await pool.end();}

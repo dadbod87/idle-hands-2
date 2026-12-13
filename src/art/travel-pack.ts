@@ -28,14 +28,16 @@ export function portraitStraps(avatar:SVGSVGElement,rig:string){
 export class TravelPack{
  private facing?:Facing;
  private pin=0;
+ private fish=false;
  private readonly ink:Phaser.GameObjects.Graphics;
  constructor(scene:Phaser.Scene){this.ink=scene.add.graphics();}
  destroy(){this.ink.destroy();}
- update(x:number,y:number,rig:string,facing:Facing,frame:number,visible:boolean,pin=0){
+ update(x:number,y:number,rig:string,facing:Facing,frame:number,visible:boolean,pin=0,fish=false){
   const g=this.ink;
   if(g.visible!==visible)g.setVisible(visible);
   if(!visible)return;
-  if(this.facing!==facing||this.pin!==pin){
+  if(this.facing!==facing||this.pin!==pin||this.fish!==fish){
+   this.fish=fish;
    this.pin=pin;
    this.facing=facing;
    g.clear();
@@ -63,6 +65,15 @@ export class TravelPack{
     if(side)g.fillStyle(brass).fillCircle(left+4,12,1.65)
      .lineStyle(2.5,leather).lineBetween(-10,2,-3,0);
     else for(const a of [-7,7])g.fillStyle(leather).fillRect(a-1.5,-2,3,7);
+   }
+   if(fish){
+    const a=facing==='south'?-8:facing==='north'?-7:-11;
+    const b=facing==='south'?15:21;
+    g.lineStyle(1.5,ink).lineBetween(a,b-8,a,b);
+    g.fillStyle(ink).fillEllipse(a,b,9,6).fillTriangle(a-2,b,a-7,b-4,a-7,b+4);
+    g.fillStyle(0xef9354).fillEllipse(a,b,7,4).fillTriangle(a-2,b,a-6,b-2,a-6,b+2);
+    g.fillStyle(brass).fillEllipse(a,b-1,4,1.4);
+    g.fillStyle(ink).fillCircle(a+2,b,.8);
    }
    if(pin){
     const cx=facing==='south'?8:facing==='north'?6:-15;

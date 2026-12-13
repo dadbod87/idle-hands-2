@@ -19,6 +19,18 @@ try{
    await page.waitForFunction(()=>window.__pilot?.metrics().ready);
    await snap('start');
    await page.getByRole('button',{name:'Open field guide'}).click();
+   const guide=page.locator('.footwork-guide');
+   await guide.locator('summary').click();
+   const link=guide.locator('.solo-briar-link');
+   assert.equal(await link.getAttribute('href'),'./Briar-Hollow.html');
+   assert.equal(await link.getAttribute('target'),'_blank');
+   const [practice]=await Promise.all([page.context().waitForEvent('page'),link.click()]);
+   try{
+    await practice.locator('.briar-phase').filter({hasText:'Safe trail'}).waitFor({timeout:10000});
+    assert.equal(await practice.evaluate(()=>window.opener===null),true);
+   }finally{await practice.close();}
+   await page.bringToFront();
+   await guide.locator('summary').click();
    await page.getByRole('button',{name:'Edit your resident'}).click();
    const urls=await page.locator('.resident-profile-art').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundImage));
    assert.equal(urls.length,4);

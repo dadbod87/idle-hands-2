@@ -43,6 +43,14 @@ export function footworkGuide(access:Access,go:(walk:Walk)=>void){
  const summary=document.createElement('summary');
  summary.textContent='Dodging and countering';
  guide.append(summary);
+ if(!access.shared&&document.querySelector('meta[name="ih2-briar-practice"][content="1"]')){
+  const link=document.createElement('a'),text=document.createElement('p');
+  link.className='solo-briar-link';
+  link.href='./Briar-Hollow.html';link.target='_blank';link.rel='noopener noreferrer';
+  link.textContent='Spar in Briar Hollow ↗';
+  text.textContent='Opens a separate practice tab. Close it to come back. No town progress or rewards carry over.';
+  guide.append(link,text);
+ }
  for(const {title,tip,walk} of footworkEntries(access)){
   const name=document.createElement('h4'),text=document.createElement('p');
   name.textContent=title;text.textContent=tip;

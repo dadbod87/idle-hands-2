@@ -2,7 +2,7 @@ IDLE HANDS 2    /    December 12 neighborhood playtest
 
 Extract this whole folder to a permanent location. Open Play.html in a
 regular Chrome window. No install or connection is needed. Leave the art
-and licenses folders and low-water.svg alongside Play.html.
+and licenses folders, Briar-Hollow.html and low-water.svg alongside Play.html.
 
 Your save stays with this browser profile and file location. Moving the
 folder, changing browsers, private browsing or clearing site data can
@@ -11,6 +11,17 @@ the separate Node kit provides a stable local address. Saves do not
 automatically follow you between editions. This edition is solo only.
 
 Try these in any order from the square.
+
+* Open the field guide, then Dodging and countering. Spar in Briar Hollow
+  opens a separate practice tab. Try a sidestep, a sweep and the final
+  appeal. After the first bout, open Pip’s incident report. Close that
+  tab to return to your solo traveler. Sparring does not spend inventory,
+  write a town save or grant rewards. Open Briar-Hollow.html directly if
+  the browser blocks a second tab.
+* For a fight in the town itself, follow the same guide to the Pumpworks
+  survey locker. Fit your gear and test it at the bell on the safe bank.
+  Cross the bridge to meet the Silt Hopper. Aim for the chalk footprints
+  when it lunges. Step out of the circle when it splashes.
 
 * Open Bag, then Gear. Fit a seed pocket. Open Journal and follow the
   pocket to your beds. Preview a planting, then confirm it. Your first

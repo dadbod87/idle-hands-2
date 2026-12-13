@@ -11,8 +11,10 @@ const chunks=result.output.filter(f=>f.type==='chunk');
 assert.equal(chunks.length,1);
 const js=chunks[0].code.replace(/<\/script/gi,'<\\/script');
 const stick=read('src/ui/field-touch-ring.css');
+const notices=['phaser','eventemitter3','zod'].map(name=>name+'\n'+read('public/licenses/'+name+'-LICENSE.txt')).join('\n');
+assert(!notices.includes('-->'));
 const html=read('tools/briar/play.html').replace('/*HUD*/',()=>read('src/ui/briar-controls.css'))
- .replace('/*STICK*/',()=>stick).replace('/*PLAY*/',()=>js)+'\n<!-- Phaser\n'+read('node_modules/phaser/LICENSE.md')+'\n-->';
+ .replace('/*STICK*/',()=>stick).replace('/*PLAY*/',()=>js)+'\n<!-- Idle Hands 2 · runtime licenses\n'+notices+'\n-->';
 assert(html.includes(src));
 assert.equal(html.match(/<\/script>/gi)?.length,1);
 assert(!/<(?:script|link|img)\s+[^>]*(?:href|src)=["']https?:/i.test(html));

@@ -9,6 +9,9 @@ import assert from 'node:assert/strict';
 
 const output=resolve('.local/Portable');
 mkdirSync(output,{recursive:true});
+execFileSync(process.execPath,['tools/briar/build.mjs']);
+cpSync('.local/Briar-Hollow.html',output+'/Briar-Hollow.html');
+cpSync('tools/OFFLINE.txt',output+'/Readme.txt');
 const data={};
 for(const path of readdirSync('public/art',{recursive:true})){
  if(path.endsWith('.svg'))data['./art/'+path]='data:image/svg+xml;base64,'+readFileSync('public/art/'+path).toString('base64');
@@ -60,9 +63,10 @@ const script=chunks[0].code;
 assert(script.includes('portableSvg(')&&script.includes('portableShore'));
 const startup='const sheets='+JSON.stringify(data)+';function portableSvg(loader,id,key,...args){return loader.svg(id,sheets[key]??key,...args)};const portableShore='+JSON.stringify(coast)+';';
 let html=readFileSync('index.html','utf8').replace('href="/art/','href="./art/')
- .replace('<head>',()=>'<head><meta name="ih2-coast" content="1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: file:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; worker-src blob:; frame-src \'self\' about:; media-src blob: data:"><style>'+css+'</style>');
+ .replace('<head>',()=>'<head><meta name="ih2-coast" content="1"><meta name="ih2-briar-practice" content="1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: file:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; worker-src blob:; frame-src \'self\' about:; media-src blob: data:"><style>'+css+'</style>');
 html=adapt(html,'<script type="module" src="/src/main.ts"></script>','<script>'+(startup+script).replace(/<\/script/gi,'<\\/script')+'</script>');
 assert(!/(?<!\.)\/art\//.test(html),'An absolute artwork URL survived the offline build');
+assert(html.includes('Briar-Hollow.html')&&html.includes('ih2-briar-practice'));
 writeFileSync(output+'/Play.html',html);
 cpSync('public/art',output+'/art',{recursive:true});
 cpSync('public/licenses',output+'/licenses',{recursive:true});

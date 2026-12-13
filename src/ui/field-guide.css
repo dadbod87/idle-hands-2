@@ -29,3 +29,9 @@
 .footwork-guide h4 {margin:10px 0 4px;}
 .footwork-guide p {margin:0 0 10px;}
 .footwork-guide button {max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;}
+.footwork-guide .solo-briar-link {
+ display:flex;align-items:center;justify-content:center;min-height:44px;
+ margin:8px 0;padding:6px 12px;border-radius:7px;color:#fff5d9;background:#235647;
+ text-align:center;font-weight:bold;overflow-wrap:anywhere;
+}
+.footwork-guide .solo-briar-link:focus-visible{outline:3px solid #864625;outline-offset:2px}

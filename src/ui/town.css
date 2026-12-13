@@ -214,3 +214,8 @@
 .home-floor button img[hidden] {display:none;}
 .home-floor .proposed {opacity:.65;}
 .home-floor p {overflow-wrap:anywhere;}
+
+.home-arrange .home-floor label[hidden]{display:none}
+.home-floor select{width:100%;margin-bottom:8px}
+#panel-body .home-floor button[data-origin]{outline:2px dashed #bf591b;outline-offset:-5px}
+#panel-body .home-floor button:focus-visible{outline:3px solid #1585b3;outline-offset:1px}

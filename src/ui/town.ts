@@ -1,4 +1,4 @@
-import {homeFloor} from './home-floor.ts';
+import {homeFloor,furnitureSources,sourceKey} from './home-floor.ts';
 import {PAPER_DUCK_ART,PAPER_DUCK_MINUTES} from '../game/paper-duck.ts';
 import {ownsRiverCrewCard} from '../game/river-crew.ts';
 import {ownsMakersRibbon} from '../game/market-shelter.ts';
@@ -580,9 +580,10 @@ export class TownUI {
     const furnitureLabel=document.createElement('label');furnitureLabel.append('Furniture',prop);
     const row=document.createElement('div');row.className='home-furniture-row';row.append(preview,furnitureLabel);
     const positionLabel=document.createElement('label');positionLabel.append('Position',slot);
-    const place=this.button('Place owned furniture here',()=>this.placePlot(plot.id,prop.value,slot.value,rerender));place.dataset.homeAction='place';
+    const floor=homeFloor(plot,s.workshop,!!s.housing,slot,prop);
+    const place=this.button('Place owned furniture here',()=>this.placePlot(plot.id,prop.value,slot.value,floor.source(),rerender));place.dataset.homeAction='place';
     const remove=this.button('Return furniture to bag',()=>void this.action({kind:'edit-plot',plotId:plot.id,action:'remove',slot:slot.value},rerender));remove.dataset.homeAction='remove';
-    controls.append(row,positionLabel,place,remove,copies,homeFloor(plot,s.workshop.commission.motif,slot,prop));
+    controls.append(row,positionLabel,place,remove,copies,floor.root);
     section.addEventListener('keydown',event=>{if(event.key==='Tab')this.homeKeyboard=true;});
     section.addEventListener('pointerdown',()=>this.homeKeyboard=false);
     section.addEventListener('focusin',event=>{if(this.homeKeyboard&&event.target instanceof HTMLElement)requestAnimationFrame(()=>this.revealHomeFocus(event.target as HTMLElement));});
@@ -718,7 +719,27 @@ export class TownUI {
   this.notice();
  }
  showLesson(){this.start('Orientation maintenance');this.panel='lesson';const s=this.client.snapshot;if(!s){void this.showLogin();return;}this.host.body.append(this.p('A useful first job. The committee insists it is not a shortcut to a house.'),this.p('Once only: 1 scrap + 1 timber + 1 supplies. 60 real seconds. Your ordinary bench job can run separately. This earns one nontradeable participation credit, never an inventory kit or currency.'));const quote=this.p('Current quote: '+((s.lessonQuote?.route??(s.bridge.contributed>=s.bridge.target?'upkeep':'construction'))==='construction'?'contribute to the collecting bridge repair.':'record a separate upkeep/inspection; the bridge is already funded or finished.')+' Cost: 1 scrap + 1 timber + 1 supplies, once. If this route changes before payment, nothing is spent and a refreshed quote is shown.');quote.className='quest-card';this.host.body.append(quote);const timer=this.p('');timer.dataset.lessonClock='';const start=this.button('Prepare orientation maintenance',()=>void this.action({kind:'start-lesson',route:s.lessonQuote?.route??(s.bridge.contributed>=s.bridge.target?'upkeep':'construction'),expectedBridgeContributed:s.lessonQuote?.expectedBridgeContributed??s.bridge.contributed},()=>this.showLesson()));start.dataset.lessonStart='';const complete=this.button('Collect maintenance credit',()=>void this.action({kind:'complete-lesson'},()=>this.showLesson()));complete.dataset.lessonComplete='';this.host.body.append(timer,start,complete,this.p('Bring the credit to the bridge committee. If repairs are already finished, record an upkeep inspection instead. Previously accepted bridge participation stays satisfied.'));this.notice();this.refresh();}
- private placePlot(plotId:string,prop:string,slot:string,refresh:()=>void){const snapshot=this.client.snapshot;if(!snapshot)return;const plot=snapshot.plots.find(plot=>plot.id===plotId);if(!plot)return;if(snapshot.housing){const used=Object.entries(homeDisplay(plot)).filter(([,v])=>v===prop);const yard=Object.entries(plot.yard??{}).find(([,v])=>v===prop),rental=Object.entries(snapshot.workshop.placements).find(([,v])=>v===prop);const allocated=used.length+Object.values(plot.yard??{}).filter(v=>v===prop).length+Object.values(snapshot.workshop.placements).filter(v=>v===prop).length;const from=allocated>=(snapshot.workshop.owned[prop as keyof WorkshopState['owned']]??0)?used.length?{area:'indoor',slot:used[0][0]}:yard?{area:'yard',slot:yard[0]}:rental?{area:'rental',slot:rental[0]}:undefined:undefined;void this.action({kind:'housing-arrange',arrangement:{version:1,catalogVersion:'housing-v1',expectedRevision:snapshot.workshop.revision,action:'place',to:{area:'indoor',slot},prop,...(from?{from}:{})}},refresh);return;}const elsewhere=Object.values(snapshot.workshop.placements).filter(value=>value===prop).length;const available=(snapshot.workshop.owned[prop as keyof WorkshopState['owned']]??0)-elsewhere;if(available<=0){const message='All copies are in your rental workshop. Return one to the bag there before placing it in your house plot.';if(this.status)this.status.textContent=message;this.host.feedback(message);return;}const placed=Object.entries(homeDisplay(plot)).filter(([,value])=>value===prop);void this.action({kind:'edit-plot',plotId,action:'place',slot,prop,...(placed.length>=available?{fromSlot:placed[0]?.[0]}:{})},refresh);}
+ private placePlot(plotId:string,prop:string,slot:string,origin:string,refresh:()=>void){
+  const snapshot=this.client.snapshot;
+  const plot=snapshot?.plots.find(plot=>plot.id===plotId);
+  if(!snapshot||!plot)return;
+  const source=prop?furnitureSources(snapshot.workshop,plot,prop as PropId,!!snapshot.housing)
+   .find(choice=>sourceKey(choice)===origin):undefined;
+  if(!source){
+   const message=!prop?'Choose a furnishing first.':origin?'That copy moved. Refresh plot information and choose a source again.':
+    'All copies are in your rental workshop. Return one to the bag there before placing it in your house plot.';
+   if(this.status)this.status.textContent=message;
+   this.host.feedback(message);
+   return;
+  }
+  if(snapshot.housing){
+   const from=source.area==='bag'?undefined:{area:source.area,slot:source.slot};
+   void this.action({kind:'housing-arrange',arrangement:{version:1,catalogVersion:'housing-v1',
+    expectedRevision:snapshot.workshop.revision,action:'place',to:{area:'indoor',slot},prop,...(from?{from}:{})}},refresh);
+   return;
+  }
+  void this.action({kind:'edit-plot',plotId,action:'place',slot,prop,...(source.area==='indoor'?{fromSlot:source.slot}:{})},refresh);
+ }
  private refreshTrail(s:TownSnapshot){
   const stamps=s.trail?.stamps??[];
   const progress=this.host.body.querySelector<HTMLElement>('[data-trail-progress]');

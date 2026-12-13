@@ -2,6 +2,8 @@
 
 [Production checklist](docs/idle-hands-2/PRODUCTION.md) · [Ten-player browser test and screenshots](docs/evidence/company/README.md)
 
+With dependencies installed, `npm run check:offline` runs the local rules, checklist and four-chart preview tests without launching Chrome, PostgreSQL or GitHub workflows. Use the separate shared-town checks before release.
+
 Public source: [dadbod87/idle-hands-2](https://github.com/dadbod87/idle-hands-2). A separate local game with persistent creative progress, slower progression and a cooperative town. The original live Idle Hands and its real accounts remain separate and unchanged. No public sequel deployment or cloud backend exists.
 
 ## Play a solo game

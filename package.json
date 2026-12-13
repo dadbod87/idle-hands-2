@@ -22,7 +22,8 @@
     "test:browser:shard": "node tools/run-browser-shard.mjs",
     "profile:shared": "node --experimental-strip-types tools/profile-shared-loop.ts",
     "profile:sessions": "node --experimental-strip-types tools/session-profile.ts",
-    "town:company": "node --experimental-strip-types server/company-host.ts"
+    "town:company": "node --experimental-strip-types server/company-host.ts",
+    "check:offline": "node tools/check-offline.mjs"
   },
   "dependencies": {
     "pg": "8.16.3",

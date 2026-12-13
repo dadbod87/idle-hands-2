@@ -6,7 +6,18 @@ sound.preload='none';
 const narrating=active=>document.dispatchEvent(new CustomEvent('ih2-narrating',{detail:active}));
 sound.addEventListener('playing',()=>narrating(true));
 sound.addEventListener('pause',()=>{if(!current||current.play.textContent==='▶ Resume')narrating(false);});
-let current;
+let current,waiting;
+function waitForOpening(c){
+ waiting=c;
+ c.play.hidden=true;
+ c.skip.hidden=true;
+}
+function unlockOpening(){
+ if(!waiting||document.hidden)return;
+ const c=waiting;waiting=null;
+ if(c.play.isConnected&&!current)start(c);
+}
+for(const event of ['pointerdown','keydown','click','touchend'])document.addEventListener(event,unlockOpening,true);
 const words=s=>Array.from(s.matchAll(/\S+/gu),m=>m[0]);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const style=document.createElement('style');
@@ -44,7 +55,12 @@ function playClip(c){
  const clip=c.clips.shift();
  if(!clip){finish();return;}
  c.clip=clip;c.at=0;
- const fail=()=>{if(current===c&&c.clip===clip)finish('Audio unavailable. Read the full passage above.');};
+ const fail=error=>{
+  if(current!==c||c.clip!==clip)return;
+  if(c.opening&&error?.name==='NotAllowedError'){
+   finish();waitForOpening(c);
+  }else finish('Audio unavailable. Read the full passage above.');
+ };
  sound.onerror=fail;
  sound.onended=()=>{
   if(current!==c||c.clip!==clip)return;
@@ -57,7 +73,7 @@ function playClip(c){
  reveal(c,clip);
 }
 function start(c){
- finish();current=c;c.restore=[];c.clips=[];c.last=null;
+ finish();waiting=null;c.play.hidden=false;current=c;c.restore=[];c.clips=[];c.last=null;
  c.play.textContent='Ⅱ Pause';c.skip.hidden=false;c.status.textContent='';
  for(const p of c.paragraphs){
   const original=[...p.childNodes];
@@ -84,9 +100,9 @@ function attach(p){
  for(const el of paragraphs)bound.add(el);
  const controls=document.createElement('div');controls.className='voice-controls';
  const play=document.createElement('button'),skip=document.createElement('button'),status=document.createElement('small');
- play.type=skip.type='button';play.textContent=paragraphs.length>1?'▶ Listen to the story':'▶ Listen';
+ play.type=skip.type='button';play.textContent='▶ Listen';
  skip.textContent='Show all';skip.hidden=true;status.setAttribute('role','status');
- const c={play,skip,status,paragraphs};
+ const c={play,skip,status,paragraphs,opening:p.dataset.spoken==='bell'};
  play.onclick=()=>{
   if(current!==c)return start(c);
   if(sound.paused){play.textContent='Ⅱ Pause';sound.play().catch(()=>{if(current===c)finish();});}
@@ -94,6 +110,7 @@ function attach(p){
  };
  skip.onclick=()=>{finish();play.focus();};
  controls.append(play,skip,status);paragraphs.at(-1).after(controls);
+ if(c.opening){waitForOpening(c);unlockOpening();}
 }
 function scan(){
  if(current&&(!current.play.isConnected||current.play.closest('dialog:not([open])')))finish();
@@ -103,5 +120,5 @@ if(score){
  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
  scan();
  window.addEventListener('pagehide',()=>finish());
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&current)finish();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&current)finish();else if(!document.hidden)unlockOpening();});
 }

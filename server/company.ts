@@ -1,3 +1,4 @@
+import {lanternLook,type LanternLook} from '../src/game/lantern-look.ts';
 import {withinSurvey} from '../src/game/ledgerwick-survey.ts';
 import {pondMarks,watersComplete} from '../src/game/two-waters.ts';
 import {POST_ACTIONS} from '../src/game/night-post.ts';
@@ -44,6 +45,11 @@ export async function createCompany(pool:Pool,invite:string){
  let mill=await readMill();
  const members=new Map<string,Member>();
  for(const row of (await pool.query<Member>('select id,name,marks from ih2_company.members')).rows)members.set(row.id,row);
+ const lights=new Map<string,LanternLook>();
+ for(const row of (await pool.query('select id,state from ih2_company.gardens')).rows){
+  const look=lanternLook(row.state);
+  if(look)lights.set(row.id,look);
+ }
  const storm=await openStorm(pool,id=>members.get(id)?.name??'Traveler');
  const sessions=new Map<string,string>();
  const attempts:number[]=[];
@@ -52,6 +58,7 @@ export async function createCompany(pool:Pool,invite:string){
   roster:looks.flatMap(look=>Array.from({length:10},(_,i)=>({id:'crew-'+look+'-'+(i+1),name:'Traveler'}))),
   ...storm,
   member:(id:string)=>members.get(id),
+  lights:()=>Array.from(lights.entries()),
   pondCharms:()=>Array.from(members.values()).filter(m=>watersComplete(m.marks)).map(m=>m.id),
   issue(id:string){const token=randomBytes(24).toString('hex');sessions.set(id,token);return token;},
   valid:(id:string,key:unknown)=>typeof key==='string'&&sessions.get(id)===key,
@@ -86,7 +93,10 @@ export async function createCompany(pool:Pool,invite:string){
    const saved=before.revision===0?
     await pool.query('insert into ih2_company.gardens(id,state) values ($1,$2) on conflict do nothing',[id,after]):
     await pool.query('update ih2_company.gardens set state=$2 where id=$1 and state=$3::jsonb',[id,after,before]);
-   return saved.rowCount===1?after:null;
+   if(saved.rowCount!==1)return null;
+   const look=lanternLook(after);
+   if(look)lights.set(id,look);else lights.delete(id);
+   return after;
   },
   async visit(id:string,location:Location){
    const member=members.get(id)!;

@@ -1,5 +1,5 @@
 import type {Facing} from '../art/kit.ts';
-import {TIDES} from '../game/drowned-path.ts';
+import {lanternLook,type LanternLook} from '../game/lantern-look.ts';
 import type Phaser from 'phaser';
 import {wickPhase,type WickGarden} from '../game/wick-garden.ts';
 import {TILE} from '../game/world.ts';
@@ -24,16 +24,15 @@ export class LanternOrbit{
 }
 
 export class WickLight{
- private orbit=new LanternOrbit();
+
  private stone:Phaser.GameObjects.Graphics;
- private lamp:Phaser.GameObjects.Graphics;
+ private lamp:TravelerLight;
  private light:Phaser.GameObjects.Graphics;
  private phase='';
- private tint=-1;
- private crowned=false;
+
  constructor(scene:Phaser.Scene){
   this.stone=scene.add.graphics().setPosition(23.2*TILE,62.5*TILE).setDepth(62.5*TILE);
-  this.lamp=scene.add.graphics();
+  this.lamp=new TravelerLight(scene);
   this.light=scene.add.graphics().setPosition(this.stone.x,this.stone.y).setDepth(this.stone.depth+1);
   const s=this.stone;
   s.fillStyle(0x456141,.22).fillEllipse(-8,6,122,52);
@@ -110,12 +109,26 @@ export class WickLight{
     }
    }
   }
-  this.lamp.setVisible(g.lantern);
-  if(!g.lantern)return;
-  const tint=g.tideSeed?TIDES[g.glass??0].tint:[0x88ffdd,0xffcf73,0xafaaff,0xff91ae][Math.min(3,g.memories)];
+  this.lamp.paint(lanternLook(g),x,y,time,reduced,facing);
+ }
+ destroy(){this.stone.destroy();this.light.destroy();this.lamp.destroy();}
+}
+
+// Peers use only the lamp, never the owner’s garden or its timers.
+export class TravelerLight{
+ private orbit=new LanternOrbit();
+ private lamp:Phaser.GameObjects.Graphics;
+ private tint=-1;
+ private crowned=false;
+ constructor(scene:Phaser.Scene){this.lamp=scene.add.graphics();}
+ destroy(){this.lamp.destroy();}
+ paint(look:LanternLook|undefined,x:number,y:number,time:number,reduced:boolean,facing:Facing){
+  this.lamp.setVisible(!!look);
+  if(!look)return;
+  const {tint,crowned}=look;
   const pose=this.orbit.pose(facing,time,reduced);
   const f=this.lamp.setPosition(x+pose.x,y+pose.y).setDepth(y+pose.depth);
-  const crowned=(g.songs??0)>=3;
+
   if(this.tint===tint&&this.crowned===crowned)return;
   this.crowned=crowned;
   this.tint=tint;
@@ -131,5 +144,4 @@ export class WickLight{
   }
   f.fillStyle(tint).fillRect(-3,-4,6,9).fillStyle(0xfffee0).fillEllipse(0,1,3,6);
  }
- destroy(){this.stone.destroy();this.light.destroy();this.lamp.destroy();}
 }

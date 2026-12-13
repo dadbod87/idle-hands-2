@@ -22,7 +22,7 @@ async function send(path,data,cookie){
 const names=Array.from({length:2},(_,i)=>'Hazel'+i);
 let cookies=[];
 let streams=new AbortController();
-async function subscribe(cookie){
+async function subscribe(cookie,event='pond-charms'){
  const r=await fetch(origin+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{cookie,origin},signal:streams.signal});
  assert.equal(r.status,200);
  const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -37,7 +37,7 @@ async function subscribe(cookie){
      pending+=chunk.value;continue;
     }
     const frame=pending.slice(0,boundary);pending=pending.slice(boundary+2);
-    if(!/^event: *pond-charms/m.test(frame))continue;
+    if(frame.match(/^event: *(.*)$/m)?.[1]!==event)continue;
     const state=JSON.parse(frame.match(/^data: *(.*)$/m)[1]);
     if(state.length>=target)return state;
    }
@@ -65,7 +65,7 @@ try{
  const atlas=async i=>(await send('atlas',null,cookies[i])).body.marks;
  assert((await atlas(0)).includes('pond-reed'));
  await bank(84,41.85);
- const listeners=await Promise.all(cookies.map(subscribe));
+ const listeners=await Promise.all(cookies.map(c=>subscribe(c)));
  for(const read of listeners)assert.deepEqual(await read(0),[]);
  now+=1000;
  const step=()=>send('movement',{room:'square',position:{x:84,y:40.9}},cookies[0]);
@@ -76,5 +76,22 @@ try{
  streams.abort();streams=new AbortController();
  await app.close();app=null;await start();await login();
  for(const cookie of cookies)assert.deepEqual(await (await subscribe(cookie))(1),[id]);
+ streams.abort();streams=new AbortController();
+ await app.close();app=null;
+ await pool.query("update ih2_company.members set marks=array_append(marks,'commons-west') where id=$1",[id]);
+ await pool.query('insert into ih2_company.gardens(id,state) values($1,$2)',[id,{revision:14,flowers:3,lantern:true,readyAt:null,memories:3,tideSeed:true,dives:3,songs:3}]);
+ await start();await login();
+ const see=()=>Promise.all(cookies.map(c=>subscribe(c,'lantern-looks')));
+ const lamps=await see();
+ for(const read of lamps)assert.deepEqual(await read(1),[[id,{tint:0x9ecaff,crowned:true}]]);
+ const change=()=>send('wick',{revision:14,action:'glass1'},cookies[0]);
+ assert.equal((await change()).status,200);
+ assert.equal((await change()).status,409);
+ const expected=[[id,{tint:0xff824b,crowned:true}]];
+ for(const read of lamps)assert.deepEqual(await read(1),expected);
+ streams.abort();streams=new AbortController();
+ await app.close();app=null;await start();await login();
+ for(const read of await see())assert.deepEqual(await read(1),expected);
+ console.log('PASS lantern color and crown, private garden, stale selection rejected and both streams restored.');
  console.log('PASS two banks, two live streams, one public charm, private discoveries and restart.');
 }finally{streams.abort();await app?.close();await pool.end();}

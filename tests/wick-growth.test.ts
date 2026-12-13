@@ -62,3 +62,13 @@ test('the garden lantern arcs behind the traveler on a turn and honors reduced m
   assert.deepEqual(orbit.pose('west',1002,true),{x:-22,y:-31,depth:1});
  }
 });
+
+import {lanternLook,readLights} from '../src/game/lantern-look.ts';
+test('only public color and crown reach a lantern view',()=>{
+ const base=emptyWickGarden();
+ assert.equal(lanternLook(base),undefined);
+ const look=lanternLook({...base,lantern:true,flowers:7,memories:3,songs:3,tideSeed:true,glass:1});
+ assert.deepEqual(look,{tint:0xff824b,crowned:true});
+ assert.deepEqual(readLights([['peer',{...look,flowers:7}]])?.get('peer'),look);
+ for(const bad of [null,{},[['id',null]],[['a',look],['a',look]],[['a',{tint:0,crowned:true}]],Array.from({length:11},(_,i)=>[String(i),look])])assert.equal(readLights(bad),undefined);
+});

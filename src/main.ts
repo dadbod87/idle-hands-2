@@ -865,6 +865,7 @@ const town=townMode?new TownClient({
   supplyFavorPanel?.refresh();
   if(offered&&!supplyFavorPanel)feedback.textContent='A supply favor is waiting at the café. Check your Journal.';
  },
+ onLights:looks=>{scene.peerLights=looks;},
  onPondCharms:ids=>{
   if(!companyMode)return;
   const previous=scene.pondCharms;

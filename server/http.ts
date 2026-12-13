@@ -335,8 +335,11 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     const current=await resident(id);
     return await serial(id,res,async()=>{
      if(!identity(req))return json(res,401,{message:'Sign in again.'});
+     const before=JSON.stringify(company.lights());
      const garden=await company.tend(id,current.value,now(),input);
      if(!garden)return json(res,409,{message:'Check your location and reopen the Atlas for the latest garden state.'});
+     const lights=company.lights();
+     if(before!==JSON.stringify(lights))for(const peer of connections)send(peer,'lantern-looks',lights);
      return json(res,200,{garden});
     },false);
    }
@@ -478,6 +481,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     if(reason==='expired')metrics.sseExpired++;if(reason==='backpressure')metrics.sseBackpressure++;if(reason==='oversize')metrics.sseOversize++;});connections.add(connection);dirty=true;req.on('close',()=>connection.stream.close());res.on('error',()=>connection.stream.close());send(connection,'ready',{synthetic:true});
     if(company){
      send(connection,'river-mill',company.millSignal(now()));
+     send(connection,'lantern-looks',company.lights());
      send(connection,'pond-charms',company.pondCharms());
     }
     if(company)send(connection,'stormhart',company.stormView(id,now()));

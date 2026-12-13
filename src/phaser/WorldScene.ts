@@ -5,7 +5,7 @@ import {contactText} from '../game/field-contact.ts';
 import {hopperLabels} from '../art/combat-readout.ts';
 import {threadStitches} from '../art/blue-thread.ts';
 import {RiverMill,type MillView} from './RiverMill.ts';
-import {WickLight} from './WickLight.ts';
+import {WickLight,TravelerLight} from './WickLight.ts';
 import type {WickGarden} from '../game/wick-garden.ts';
 import {CoastalFriend,loadFriends,companionRoom} from './CoastalFriend.ts';
 import {impactPose} from '../art/impact-pose.ts';
@@ -381,7 +381,7 @@ export class WorldScene extends Phaser.Scene {
   residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopOuterwear;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
   private pack?:TravelPack;
   private footfalls?:Footfalls;
-  private residentViews=new Map<string,{pack?:TravelPack;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image;gloves?:Phaser.GameObjects.Image}>();
+  private residentViews=new Map<string,{light?:TravelerLight;pack?:TravelPack;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image;gloves?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localWaveUntil=0;
   nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
@@ -436,6 +436,7 @@ export class WorldScene extends Phaser.Scene {
     }
   }
   waveTime=Date.now;
+  peerLights=new Map<string,import('../game/lantern-look.ts').LanternLook>();
   pondCharms?:Set<string>;
   mill?:MillView;
   private riverMill?:RiverMill;
@@ -2762,7 +2763,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const nearPeers=new Set(peers.map(peer=>peer.id));
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
-      view.pack?.destroy();view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
+      view.light?.destroy();view.pack?.destroy();view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
     }
     const waveNow=this.waveTime();
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
@@ -2798,6 +2799,9 @@ export class WorldScene extends Phaser.Scene {
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df');
       names.push({label:view.label,id:peer.id,x:px,y:py,width:view.label.width,height:view.label.height,wave:waving});
+      const light=this.room==='square'&&visible?this.peerLights.get(peer.id):undefined;
+      if(light)view.light??=new TravelerLight(this);
+      view.light?.paint(light,px,py,time,reduced,view.motion.facing);
       view.pack??=new TravelPack(this);
       view.pack.update(px,py,peer.id,view.motion.facing,frame%7,!validCapeColor(peer.rainCape),this.mill?.pins?.[peer.id],this.pondCharms?.has(peer.id));
       view.shirt=this.paintMarketShirt(validMarketShirtDye(peer.marketShirt)?peer.marketShirt:undefined,view.shirt,px,py,view.motion.facing,peer.id,frame%7);

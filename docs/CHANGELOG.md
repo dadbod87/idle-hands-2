@@ -1,6 +1,6 @@
 ## December 12 · Combat practice
 
-In Briar Hollow, watch the Bailiff lower its shoulders and step clear of the painted lane. In South Meadow, leave your last casting spot to dodge a counter. Use 1 for Spark, 2 for Shelter and 3 for Echo while moving. The practice launcher opens either fight with a temporary character.
+In Briar Hollow, watch the Bailiff lower its shoulders and step clear of the painted lane. In South Meadow, leave your last casting spot to dodge a counter. Use 1 for Spark, 2 for Shelter and 3 for Echo while moving. Dodge the Pumpworks hopper and strike during its recovery. The practice launcher opens all three fights with temporary characters. Win in Briar Hollow and ask for a rematch to see the Bailiff’s new sweep. He calls it an appeal.
 
 # December 12 · Local playtest
 

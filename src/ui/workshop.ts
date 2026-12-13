@@ -586,19 +586,31 @@ export class WorkshopUI {
  private firstEmptyWorkshopSlot(){
   return PLACEMENT_SLOTS.find(slot=>!this.state.placements[slot.id]);
  }
+ private placementSources(){
+  return workshopSources(this.state,this.selected as PropId,this.remote?.allocatedElsewhere?.(this.selected)??0);
+ }
  private refreshPlacementControls(area:Element){
   const hint=area.querySelector<HTMLElement>('[data-placement-hint]')!;
   const place=area.querySelector<HTMLButtonElement>('[data-placement-confirm]')!;
   const remove=area.querySelector<HTMLButtonElement>('[data-placement-return]')!;
   const inside=this.host.inside();
   const occupied=this.preview!==null&&!!this.state.placements[this.preview];
+  const label=area.querySelector<HTMLElement>('.placement-origin');
+  const stale=!!this.preview&&!occupied&&area.getAttribute('data-sources')!==JSON.stringify(this.placementSources());
+  if(label){
+   const hidden=occupied||stale;
+   if(label.hidden!==hidden)label.hidden=hidden;
+   if(hidden)area.querySelector('[data-moving-from]')?.removeAttribute('data-moving-from');
+   else if(label.dataset.origin)area.querySelector('[data-slot="'+label.dataset.origin+'"]:not([data-moving-from])')?.setAttribute('data-moving-from','');
+  }
   let message='';
-  if(inside&&occupied)message='Return this furniture to Bag to free the nook.';
+  if(inside&&stale)message='Furniture changed. Select the nook again to choose a copy.';
+  else if(inside&&occupied)message='Return this furniture to Bag to free the nook.';
   else if(inside&&!this.firstEmptyWorkshopSlot())message='Workshop full. Pick a nook.';
   if(hint.textContent!==message)hint.textContent=message;
   if(hint.hidden===!!message)hint.hidden=!message;
   if(remove.hidden===occupied)remove.hidden=!occupied;
-  for(const [button,disabled] of [[place,!inside||!this.preview||occupied],[remove,!inside||!occupied]] as const){
+  for(const [button,disabled] of [[place,!inside||!this.preview||occupied||stale],[remove,!inside||!occupied]] as const){
    // A pending town read or write still owns the temporary disabled state.
    if(button.dataset.remoteDisabled!==undefined){
     if(button.dataset.remoteDisabled!==String(disabled))button.dataset.remoteDisabled=String(disabled);
@@ -643,16 +655,17 @@ export class WorkshopUI {
   area.append(hint);
   const grid=document.createElement('div');grid.className='placement-grid';grid.setAttribute('aria-label','Workshop furniture positions');
   for(const slot of PLACEMENT_SLOTS){const button=this.button(this.placementSlotText(slot),()=>{this.preview=slot.id;this.lastSlot=slot.id;this.renderPlacement();});button.disabled=!this.host.inside();button.dataset.slot=slot.id;this.paintFurnitureSlot(button,slot);if(this.preview===slot.id)button.classList.add('preview');grid.append(button);}area.append(grid);
-  const choices=()=>workshopSources(this.state,this.selected as PropId,this.remote?.allocatedElsewhere?.(this.selected)??0);
-  const sources=choices();
+  const sources=this.placementSources();
+  area.setAttribute('data-sources',JSON.stringify(this.preview&&!this.state.placements[this.preview]?sources:null));
   const origin=document.createElement('select');
+  const label=document.createElement('label');
   const markSource=()=>{
+   label.dataset.origin=origin.value;
    for(const button of grid.querySelectorAll<HTMLButtonElement>('[data-slot]'))
     button.toggleAttribute('data-moving-from',button.dataset.slot===origin.value);
   };
   if(this.preview&&!this.state.placements[this.preview]&&sources.length){
    for(const source of sources)origin.append(new Option(source.label,source.key));
-   const label=document.createElement('label');
    label.className='placement-origin';
    if(sources.length>1)label.append('Take furniture from',origin);
    else label.textContent=sources[0]!.key==='bag'?'From your bag':'Moving from '+sources[0]!.label;
@@ -670,7 +683,7 @@ export class WorkshopUI {
     if(this.status)this.status.textContent=message;
     return;
    }
-   if(origin.value&&!choices().some(source=>source.key===origin.value)){
+   if(area.getAttribute('data-sources')!==JSON.stringify(this.placementSources())){
     hint.hidden=false;
     hint.textContent='That copy moved. Select the nook again to refresh the preview.';
     return;

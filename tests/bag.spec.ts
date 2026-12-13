@@ -202,6 +202,9 @@ test('bag: declared shared home allocation snapshots subtract placed copies with
  await arrangement.locator('[data-slot=south-west]').click();
  const place=arrangement.getByRole('button',{name:'Place here',exact:true});
  await expect(place).toBeEnabled();
+ await expect(arrangement.locator('[data-slot=north-east]')).toHaveAttribute('data-moving-from','');
+ await expect(arrangement.locator('[data-slot=south-west] img.proposal')).toHaveCount(1);
+ await expect(arrangement.locator('.placement-origin')).toContainText('Moving from Near the window');
  const moved=applyWorkshop(state,{kind:'place',id:'bag-fixture-move',expectedRevision:state.revision,prop:'stool',fromSlot:'north-east',slot:'south-west'},Date.now());
  expect(moved.ok,moved.message).toBe(true);
  state=moved.state;
@@ -211,6 +214,9 @@ test('bag: declared shared home allocation snapshots subtract placed copies with
  await expect(count(page,'rug')).toHaveText('1');
  await expect(arrangement.locator('[data-slot=north-east]')).toHaveText('Near the window: empty');
  await expect(arrangement.locator('[data-slot=south-west]')).toHaveText('Left nook: Committee stool · selected');
+ await expect(arrangement.locator('.placement-origin')).toBeHidden();
+ await expect(arrangement.locator('[data-moving-from]')).toHaveCount(0);
+ await expect(arrangement.locator('[data-slot=south-west] img.placed')).toHaveCount(1);
  await expect(place).toBeDisabled();
  await expect(arrangement.getByRole('button',{name:'Return this furniture to bag',exact:true})).toBeEnabled();
  expect(await page.evaluate(()=>(window as any).__bagHeld===document.querySelector('[data-bag-item=rug]'))).toBe(true);await expect(count(page,'stool')).toHaveText('0');expect(commands).toEqual([]);writeFileSync(out+'/bag-home-allocation-proof.json',JSON.stringify({fixture:'Explicitly intercepted shared snapshot/EventSource with donated stool in workshop and rug in fictional home. New snapshot returns the rug and moves the workshop stool through the pure placement rules. The browser sends no command.',stableSlot:true,arranged,commands},null,2)+'\n');

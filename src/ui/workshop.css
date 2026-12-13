@@ -562,3 +562,5 @@
 .placement-origin{display:block;font-size:.9rem;overflow-wrap:anywhere;margin-bottom:6px}
 .placement-origin select{display:block;width:100%;min-height:44px;font-size:1rem}
 @container (min-width: 25rem){.placement-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.placement-origin[hidden]{display:none}

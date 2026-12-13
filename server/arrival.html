@@ -97,6 +97,31 @@ h1{letter-spacing:-.045em;text-wrap:balance;color:#ffebc3;text-shadow:0 4px 20px
 @media(max-width:740px){#crossing{height:100svh;width:195%;left:-37%}body{padding-bottom:24vh}#invitation svg{max-height:18svh}}
 @media(max-height:390px){#invitation svg{height:16vh}#invitation small{margin:6px 0 15px}#invitation p{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){#departure *,#departure:before{transition:none}}
+/* Use the same seven poses per facing as the walking traveler. */
+#new fieldset{min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0}
+#new fieldset label{min-width:0;margin:6px 0 8px;overflow:hidden;background:#10232a;border-color:#486164;grid-template-columns:minmax(0,1fr);grid-template-rows:82px auto 24px;align-items:center}
+#new fieldset label:has(:checked){border-color:#f3cc80;background:radial-gradient(ellipse at 50% 35%,#57746a,#243d40 75%);color:#ffe5ac}
+#new fieldset label:focus-within{outline:2px solid #a9ece6;outline-offset:1px}
+#new fieldset input{padding:0;margin:0;width:15px;height:15px;accent-color:#f5c67e}
+#new fieldset span{min-width:0;max-width:100%;font-size:12px;line-height:1.25;text-align:center;min-height:2.5em;display:grid;align-items:center}
+#new i{justify-self:center;zoom:1;pointer-events:none;background-position-x:var(--pose,0px)}
+#new .view{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0 14px;color:#bdd2c9}
+#new select{min-height:39px;border:1px solid #607c78;background:#12252e;color:#ffebc3;padding:6px;border-radius:7px;font:inherit}
+#new:has(option[value="north"]:checked){--pose:-448px}
+#new:has(option[value="east"]:checked){--pose:-896px}
+#new:has(option[value="west"]:checked){--pose:-1344px}
+@keyframes traveler-walk{
+ from{background-position-x:calc(var(--pose,0px) - 64px)}
+ to{background-position-x:calc(var(--pose,0px) - 448px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #new label:has(:checked) i{animation:traveler-walk .62s steps(6,end) infinite}
+}
+@media(max-width:420px){
+ #new fieldset label{grid-template-rows:66px auto 22px}
+ #new fieldset span{font-size:11px;max-width:42px}
+ #new i{transform:scale(.8)}
+}
 </style></head>
 <body><svg id="crossing" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
 <defs>
@@ -208,7 +233,8 @@ h1{letter-spacing:-.045em;text-wrap:balance;color:#ffebc3;text-shadow:0 4px 20px
 <label>Resident name<input name="name" required minlength="3" maxlength="20" pattern="[A-Za-z][A-Za-z0-9_\-]{2,19}" autocomplete="username" title="Start with a letter. Use 3–20 letters, digits, underscores or dashes."></label>
 <label>Password · 10 or more characters<input type="password" name="password" required minlength="10" maxlength="128" autocomplete="current-password"></label>
 <div hidden id="new"><label>Invitation code<input name="invite" type="password" autocomplete="off" maxlength="64" disabled required></label>
-<fieldset><legend>Choose your appearance</legend></fieldset></div>
+<fieldset><legend>Choose your appearance</legend></fieldset>
+<label class="view">Traveler view<select aria-label="Traveler view"><option value="south">Front</option><option value="east">Right side</option><option value="north">Back</option><option value="west">Left side</option></select></label></div>
 <button>Board the ferry</button><button type="button" id="switch">Create a resident</button></form>
 <div role="status" id="message"></div>
 </article></main>
@@ -216,7 +242,7 @@ h1{letter-spacing:-.045em;text-wrap:balance;color:#ffebc3;text-shadow:0 4px 20px
 const form=document.querySelector('form'), toggle=document.querySelector('#switch'), box=document.querySelector('#new'), message=document.querySelector('#message'), headers={'X-IH2-Schema':'__SCHEMA__','Content-Type':'application/json'};
 for(const [look,title] of Object.entries({aster:'Teal jacket',bea:'Apron',casey:'Olive vest',devon:'Blue cap'})){
  const label=document.createElement('label');
- label.innerHTML='<i style="background-image:url(/art/travelers/resident-'+look+'.svg)"></i><input type="radio" name="look" value="'+look+'" aria-label="'+title+'" '+(look==='aster'?'checked':'')+'>';
+ label.innerHTML='<i style="background-image:url(/art/travelers/resident-'+look+'.svg)"></i><span aria-hidden="true">'+title+'</span><input type="radio" name="look" value="'+look+'" aria-label="'+title+'" '+(look==='aster'?'checked':'')+'>';
  form.querySelector('fieldset').append(label);
 }
 fetch('/api/town/atlas',{headers}).then(r=>{if(r.ok)document.querySelector('a').hidden=false}).catch(()=>{});

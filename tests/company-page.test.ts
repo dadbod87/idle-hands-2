@@ -71,3 +71,20 @@ test('the ferry switches an interrupted registration to sign-in and never resend
  assert.deepEqual(Object.keys(requests[1]).sort(),['name','password']);
  assert.equal(target,'/play?town&company&arrival');
 });
+
+import {FACINGS,ART} from '../src/art/kit.ts';
+test('the fitting view follows the in-game sheet and adds no field to enrollment',async()=>{
+ const html=await readFile('server/arrival.html','utf8');
+ const width=64,step=(ART.frames+1)*width;
+ for(const [i,facing] of FACINGS.entries()){
+  assert.ok(html.includes('<option value="'+facing+'">'));
+  if(i)assert.ok(html.includes('option[value="'+facing+'"]:checked){--pose:-'+step*i+'px}'));
+ }
+ assert.ok(html.includes('steps('+ART.frames+',end)'));
+ assert.ok(html.includes('prefers-reduced-motion:no-preference'));
+ assert.ok(html.includes('<select aria-label="Traveler view">'));
+ for(const look of ['bea','aster','casey','devon']){
+  const svg=await readFile('public/art/travelers/resident-'+look+'.svg','utf8');
+  assert.ok(svg.includes('width="'+step*FACINGS.length+'" height="80"'));
+ }
+});

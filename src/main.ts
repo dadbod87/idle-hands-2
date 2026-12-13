@@ -144,18 +144,21 @@ if(varietyStudy||launchParams.has('art-study')){
 
 const townMode=launchParams.has('town');
 const companyMode=townMode&&launchParams.has('company');
-function atlas(gardenFocus=false,millFocus=false,postFocus=false){
- openPanel('Atlas & adventures');
+function atlas(gardenFocus=false,millFocus=false,postFocus=false,letter=false){
+ openPanel(letter?'Ledgerwick':'Atlas & adventures');
  void companyBook(body,(room,id,postRoute)=>goNamedDestination(room,id,async()=>{
-  if(room==='square')await flushMovement(true).catch(()=>{});
+  if(letter||room==='square')await flushMovement(true).catch(()=>{});
+  if(letter&&id==='commons-west'&&!panel.open&&!needResync){atlas(true);return;}
   if(id==='commons-meadow'&&!needResync){feedback.textContent='The antlers flash gold before lightning. Use Shelter.';return;}
-  if(!panel.open&&!needResync){feedback.textContent=millFocus?'Arrived at the mill stop.':'Arrived. Check Atlas for the next clue.';atlas(gardenFocus,millFocus,postRoute);}
+  if(!panel.open&&!needResync){feedback.textContent=millFocus?'Arrived at the mill stop.':'Arrived. Check Atlas for the next clue.';atlas(gardenFocus,millFocus,postRoute,letter);}
  }),session.room==='square'?session.position:undefined,garden=>{scene.wick=garden;},
  town?.snapshot?{work:town.snapshot.workshop,walk:goNamedDestination,open:personalTool,cue:music.cue,
  millWalk:id=>goNamedDestination('square',id,async()=>{
   await flushMovement(true).catch(()=>{});
   if(!panel.open&&!needResync)atlas(false,true);
- })}:undefined,gardenFocus,millFocus,postFocus);
+ })}:undefined,gardenFocus,millFocus,postFocus,letter?()=>{
+  closePanel();feedback.textContent='Open Atlas to follow the blue thread.';
+ }:undefined);
 }
 const saveKey = 'ih2:pilot-position:v1';
 let stored: unknown;
@@ -2759,7 +2762,7 @@ scene.onFrame = () => {
       }
       if(companyMode&&launchParams.has('arrival')){
        window.history.replaceState(null,'','/play?town&company');
-       atlas();
+       atlas(false,false,false,true);
       }
     }).catch(()=>companyMode?window.location.replace('/'):townUI!.showLogin(()=>closePanel()));}
   }

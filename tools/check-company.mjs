@@ -35,7 +35,11 @@ async function join(i){
  catch(error){console.log(i,(await page.locator('body').innerText()).slice(0,380));throw error;}
  if(!returning){
   await page.getByText('Walk to the work bench',{exact:true}).waitFor({timeout:15000});
-  if(!i)await page.screenshot({path:folder+'/atlas.png'});
+  const letter=page.locator('.ferry-letter');
+  assert.equal(await letter.getByRole('button',{name:'Explore on my own'}).count(),1);
+  assert.equal(await letter.locator('[data-spoken="chapter0"]').count(),1);
+  assert.equal(await page.locator('#panel .ih2-storm').count(),0);
+  if(!i)await page.screenshot({path:folder+'/arrival-letter.png'});
   await page.getByRole('button',{name:'Close panel'}).click();
  }
  return page;

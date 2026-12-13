@@ -21,9 +21,9 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "9a368dbd302921aa4bedbff244a0a9195281ebb7a554bb7be1ec93052b25a5e8",
-    "src/main.ts": "687135138e5a2360742af2480920342767180fdba5b55c9508c8bad878fa2797",
+    "src/main.ts": "c6774b2818287a9827392270dc93b020b553693462b933e8d978316d96cb2c01",
     "src/phaser/WorldScene.ts": "c7012229ce1ffdf48e1c938ce8f102cb45a065c1db33d785fef3c4e5f4697dfc",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },
-  "currentTask": "Reviewed South meadow arrival, in-world controls, interaction hint and combat music routing. Other stop handlers remain unchanged."
+  "currentTask": "Reviewed guided arrival, deferred Atlas, confirmed walking, optional exploration, and the final choice between Willow and South meadow. Existing manual Atlas and sign-in paths remain available."
 }

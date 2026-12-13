@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {chapters,storyArchive} from '../src/game/ferry-archive.ts';
+import {chapters,crossingEnding,storyArchive} from '../src/game/ferry-archive.ts';
 
 test('out-of-order visits never spoil or permanently skip a voiced letter',()=>{
  const visited=new Set(['commons-pond','commons-riverwalk']);
@@ -19,6 +19,7 @@ test('out-of-order visits never spoil or permanently skip a voiced letter',()=>{
 
 test('each archived line exactly matches a timed recording on disk',()=>{
  const score=JSON.parse(readFileSync('public/audio/ferry/score.json','utf8'));
+ assert.equal(score.ending.map((clip:{line:string})=>clip.line).join(' '),crossingEnding);
  for(const r of storyArchive(new Set(chapters.map(([id])=>id)),3)){
   assert.equal(score[r.key].map((clip:{line:string})=>clip.line).join(' '),r.text);
  }

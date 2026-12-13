@@ -1,0 +1,18 @@
+#panel:has(.ferry-letter){width:min(400px,calc(100vw - 24px));margin:auto auto max(16px,5dvh);border:1px solid #b9975c;border-radius:17px;background:linear-gradient(162deg,#163e43,#10282e 73%);color:#fff2cf;box-shadow:0 12px 40px #12262466}
+#panel:has(.ferry-letter)::backdrop{background:#10292d26;backdrop-filter:none}
+#panel:has(.ferry-letter) .dialog-head{background:transparent;color:#eed39b;padding:7px 14px;border:0}
+#panel:has(.ferry-letter) .eyebrow{display:none}
+#panel:has(.ferry-letter) #panel-title{font:normal 16px Georgia;color:inherit}
+#panel:has(.ferry-letter) #panel-body{padding:0 20px 15px}
+#panel .ferry-letter{text-align:center;color:#fff2cf}
+#panel .ferry-letter svg{height:72px;width:100%;display:block;margin:-12px auto 2px}
+#panel .ferry-letter small{display:block;color:#bcd9d1;font:13px/1.35 system-ui}
+#panel .ferry-letter small:first-of-type{font:600 12px system-ui;text-transform:uppercase;letter-spacing:.14em;color:#edc37a}
+#panel .ferry-letter h3{font:normal 29px Georgia;color:#fff1c9;margin:5px auto}
+#panel .ferry-letter p{font:16px/1.45 Georgia;color:#e3efe7;margin:10px 0}
+#panel .ferry-letter>button{display:block;width:100%;font:600 15px system-ui;padding:10px;min-height:44px;color:#1a332e;background:#f3cb84;border:0;border-radius:9px;cursor:pointer}
+#panel .ferry-letter>button+button{background:transparent;color:#ffedc9}
+#panel .ferry-letter>button:hover{box-shadow:inset 0 0 0 2px #fae3b4}
+#panel .ferry-letter .voice-controls{justify-content:center;color:#fff2cf}
+#panel .ferry-letter .voice-controls button{color:inherit;background:transparent}
+@media(max-height:560px){#panel .ferry-letter svg{display:none}#panel .ferry-letter p{font-size:14px}#panel:has(.ferry-letter){margin:auto}}

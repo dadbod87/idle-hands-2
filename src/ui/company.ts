@@ -1,3 +1,4 @@
+import {ferryLetter} from './ferry-letter.ts';
 import type {PondNote} from '../audio/pond-bells.ts';
 import {nightPostPanel} from './night-post.ts';
 import {showMill} from './river-mill.ts';
@@ -11,7 +12,7 @@ import {COMMONS_STOPS} from '../game/town-expansion.ts';
 import type {Room,Point} from '../game/world.ts';
 
 const headers={'X-IH2-Schema':TOWN_SCHEMA,'Content-Type':'application/json'};
-import {chapters,storyArchive} from '../game/ferry-archive.ts';
+import {chapters,crossingEnding,storyArchive} from '../game/ferry-archive.ts';
 const side=[['commons-west','Willow meadow'],['commons-meadow','South meadow'],['commons-green','East Commons']] as const;
 export async function readWick():Promise<WickGarden>{
  const r=await fetch('/api/town/atlas',{headers,cache:'no-store'});
@@ -19,7 +20,7 @@ export async function readWick():Promise<WickGarden>{
  return (await r.json()).garden;
 }
 type Lesson={millWalk:(id:string)=>void;work:WorkshopState;walk:(room:Room,stop:string)=>void;open:(tool:'bag'|'journal')=>void;cue:(kind:PondNote|'gather')=>void};
-export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,postRoute?:boolean)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false,millFocus=false,postFocus=false){
+export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,postRoute?:boolean)=>void,point:Point|undefined,onGarden:(g:WickGarden)=>void,lesson?:Lesson,gardenFocus=false,millFocus=false,postFocus=false,explore?:()=>void){
  const page=document.createElement('section');body.append(page);
  const note=(text:string,tag='p')=>{const p=document.createElement(tag);p.textContent=text;page.append(p);return p;};
  const action=(label:string,fn:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;page.append(b);};
@@ -33,10 +34,14 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
   if(!page.isConnected)return;
   const seen=new Set<string>(marks);
   const index=chapters.findIndex(([id])=>!seen.has(id));
+  if(explore){
+   ferryLetter(page,index,go,explore);
+   return;
+  }
   status.textContent=name+' · '+(index<0?'The last ferry · Epilogue':'The last ferry · '+(index+1)+' of '+chapters.length);
   if(index<0){
    note('Keeper of the Crossing','h3');
-   note('Mara is teaching ten children to tie knots on the bank. She grins when she sees your bell. “Keep it. My brother will hear us coming.” The children strike the hull in unison. A ferry answers from the fog.').dataset.spoken='ending';
+   note(crossingEnding).dataset.spoken='ending';
   }else{
    const [id,title,text]=chapters[index];
    note(title,'h3');note(text).dataset.spoken='chapter'+index;

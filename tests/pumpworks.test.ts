@@ -836,3 +836,11 @@ test('Dry Socks rewards one clean counter-only rematch per kit and preserves old
  const shared=applyPumpworks(bench,'begin','arena',0,{connected:true});
  assert.ok(shared.ok&&!shared.state.fight?.dry);
 });
+
+test('Workshop print needs a reported survey and a clean stamp, and keeps an existing choice',()=>{
+ const rights={pond:false,marigold:false,woodland:false,pumpworks:true,drySocks:true};
+ assert.equal(selectedWorkshopPrint('dry-socks',null,rights),'dry-socks');
+ assert.equal(selectedWorkshopPrint('dry-socks',null,{...rights,drySocks:false}),null);
+ assert.equal(selectedWorkshopPrint('dry-socks',null,{...rights,pumpworks:false}),null);
+ assert.equal(selectedWorkshopPrint('pumpworks-seal',null,rights),'pumpworks-seal');
+});

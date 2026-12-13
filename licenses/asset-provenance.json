@@ -543,6 +543,16 @@
       "modifications": "Hand-authored vector illustration for the earned workshop display. No imported media."
     },
     {
+      "id": "pumpworks-dry-socks",
+      "path": "public/art/pumpworks/dry-socks.svg",
+      "sha256": "fedbf73f30a8c8b148035d71c092f0bc4e56f90c1ea420f4819361539c306812",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/dry-socks.svg",
+      "date": "2026-12-13",
+      "modifications": "Original vector game art for the Dry Socks Society workshop print. No imported media."
+    },
+    {
       "id": "mossbank-road-inkwood",
       "path": "public/art/mossbank/road-inkwood.svg",
       "sha256": "2f9d0ab807c14cd69ff1ba936417a25d9be318da8aac5ea9dbf978aa7aa4af65",

@@ -1108,6 +1108,22 @@ for(const width of [320,1280]){
    await card.scrollIntoViewIfNeeded();
    expect(await card.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
    await page.screenshot({path:info.outputPath('stamps-'+width+'.png')});
+   await press('Preview The last dry pair');
+   await expect(page.getByLabel('Choose a workshop print')).toHaveValue('dry-socks');
+   const preview=page.locator('.workshop-print-preview');
+   await expect(preview).toHaveAttribute('src','/art/pumpworks/dry-socks.svg');
+   await preview.evaluate((img:HTMLImageElement)=>img.decode());
+   await preview.screenshot({path:info.outputPath('dry-pair-'+width+'.png')});
+   expect(await page.evaluate(()=>localStorage.getItem('ih2:river-print:v1'))).toBeNull();
+   await press('Display print');
+   await expect(page.getByText('On display · The last dry pair')).toBeVisible();
+   await press('See it in the workshop');
+   await expect(page.locator('#location')).toHaveAttribute('data-room','workshop',{timeout:60000});
+   const onWall=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.workshopPrint);
+   await expect.poll(onWall).toBe('dry-socks');
+   await page.screenshot({path:info.outputPath('display-'+width+'.png')});
+   await page.reload();
+   await expect.poll(onWall).toBe('dry-socks');
   }finally{await page.close();}
  });
 }

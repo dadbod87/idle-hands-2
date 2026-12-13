@@ -1606,7 +1606,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   return [...cards,dye];
  }
 
- function journal(body:HTMLElement,walkToDoor:()=>void,previewSeal:()=>void,walkToForge:()=>void,inDepths:boolean){
+ function journal(body:HTMLElement,walkToDoor:()=>void,previewPrint:(print:'pumpworks-seal'|'dry-socks')=>void,walkToForge:()=>void,inDepths:boolean){
   const state=current();
   if(!state||state.rod==='unissued')return;
   const entry=document.createElement('section');entry.className='journal-ready-return';entry.dataset.pumpJournal='';
@@ -1630,7 +1630,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    description.prepend(art);
   }
   entry.append(title,description);
-  if(state.reported&&!remote)entry.append(button('Preview field seal',previewSeal),drySocksCard(state));
+  if(state.reported&&!remote){
+   entry.append(button('Preview field seal',()=>previewPrint('pumpworks-seal')),drySocksCard(state));
+   if(state.drySocks?.length)entry.append(button('Preview The last dry pair',()=>previewPrint('dry-socks')));
+  }
   const returnButton=button('Walk to the Pumpworks',walkToDoor);
   entry.append(returnButton);
   const paintSatchel=()=>{

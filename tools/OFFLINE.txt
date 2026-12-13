@@ -53,6 +53,8 @@ Try these in any order from the square.
   Strike during recovery. After reporting, check the dry bench for a
   rematch. Win with counters alone and take no hits for a Dry Socks
   Society stamp. Collect all four in the Pumpworks Journal entry.
+  Your first stamp unlocks The last dry pair. Preview it in Journal
+  and choose Display print to put it in your workshop.
 
 * In Bag, choose Find in all pockets. Search for planter, worn or
   packed. Picking a result inspects it. Empty stacks show zero.

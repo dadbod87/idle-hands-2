@@ -409,7 +409,7 @@ const readMossbankSurvey=()=>townMode?null:readMossbank(morningStorage)?.state??
 let mossbankSurvey=readMossbankSurvey();
 session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
 scene.mossbankSurvey=()=>mossbankSurvey;
-const printRights={marigold:false,woodland:false,pond:completePondWatch(readLocalPondWatch()),alder:mossbankSurvey?.finished===true,pumpworks:!!(fieldSave?.ok&&fieldSave.state.reported),valley:!townMode&&earnedValleyPrint(morningStorage)};
+const printRights={marigold:false,woodland:false,pond:completePondWatch(readLocalPondWatch()),alder:mossbankSurvey?.finished===true,pumpworks:!!(fieldSave?.ok&&fieldSave.state.reported),drySocks:!!(fieldSave?.ok&&fieldSave.state.drySocks?.length),valley:!townMode&&earnedValleyPrint(morningStorage)};
 function refreshValleyPrint(){
  printRights.valley=earnedValleyPrint(morningStorage);
  refreshWorkshopPrint();
@@ -1202,7 +1202,9 @@ const pumpworks=createPumpworks({
  feedback:message=>feedback.textContent=message,
  update:record=>{
   const earned=record.ok&&record.state.reported;
-  if(!townMode&&earned!==printRights.pumpworks){
+  const drySocks=!!(record.ok&&record.state.drySocks?.length);
+  if(!townMode&&(earned!==printRights.pumpworks||drySocks!==printRights.drySocks)){
+   printRights.drySocks=drySocks;
    printRights.pumpworks=earned;
    refreshWorkshopPrint();
   }
@@ -1572,7 +1574,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,
     state?.cleared?'pumpworks-report':state?.rod==='unissued'?'pumpworks-locker':'pumpworks-hopper';
    goNamedDestination('pumpworks',station);
   }else goNamedDestination('square',PUMPWORKS_DOOR.id);
- },()=>workshop.showJournal('pumpworks-seal'),
+ },print=>workshop.showJournal(print),
   ()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('pumpworks',FORGE_STOP.id),
   isLowerRoom(session.room));
  mossbank.journal(body);

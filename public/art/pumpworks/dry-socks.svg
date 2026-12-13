@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="138" viewBox="0 0 180 138">
+ <title>The last dry pair</title>
+ <desc>Two gold socks hang on a line over swirling water inside a carved oak frame. A very wet hopper watches from below.</desc>
+ <defs>
+  <linearGradient id="lake" x2="0" y2="1">
+   <stop stop-color="#132f37"/><stop offset="1" stop-color="#39736a"/>
+  </linearGradient>
+  <linearGradient id="wool" x2=".4" y2="1">
+   <stop stop-color="#fff3b2"/><stop offset=".55" stop-color="#f5be55"/><stop offset="1" stop-color="#ce7d32"/>
+  </linearGradient>
+  <g id="sock" stroke="#282d29" stroke-linejoin="round" stroke-width="2.2">
+   <path d="M-11 0H11V35Q11 43 5 46L-11 54C-24 60-32 46-21 39L-11 33Z" fill="url(#wool)"/>
+   <path d="M-11 13H11M-11 25H11" stroke="#963f31" stroke-width="3"/>
+   <path d="M-11 19L-6 15L0 20L6 15L11 19" fill="none" stroke="#b65032" stroke-width="3"/>
+   <path d="M-21 39Q-13 41-11 54C-24 60-32 46-21 39ZM11 33Q2 32 0 48L6 45Q12 41 11 33Z" fill="#b55238"/>
+   <rect x="-13" y="-2" width="26" height="10" rx="2" fill="#fff1c8"/>
+   <path d="M-8 0V6M-3 0V6M3 0V6M8 0V6" stroke="#d5a871" stroke-width="1.5"/>
+   <path d="M-2-7H2V4H-2Z" fill="#b7763f" stroke-width="1.5"/>
+  </g>
+  <path id="wave" d="M17 0q9-8 18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0" stroke-linecap="round" fill="none"/>
+  <g id="corner" stroke="#372b23" stroke-width="1.6">
+   <path d="M5 5H29L5 29Z" fill="#c79040"/><circle cx="12" cy="12" r="3" fill="#fff1a8"/>
+  </g>
+ </defs>
+ <rect x="8" y="8" width="168" height="126" rx="6" fill="#332e28" opacity=".35"/>
+ <rect x="5" y="5" width="168" height="126" rx="4" fill="#8a5131" stroke="#382d23" stroke-width="4"/>
+ <rect x="13" y="13" width="152" height="110" fill="url(#lake)" stroke="#e0ae56" stroke-width="3"/>
+ <use href="#corner"/><use href="#corner" transform="translate(178) scale(-1 1)"/>
+ <use href="#corner" transform="translate(0 136) scale(1 -1)"/><use href="#corner" transform="translate(178 136) scale(-1)"/>
+ <circle cx="89" cy="64" r="42" stroke="#d7bc75" stroke-dasharray="2 5" stroke-width="2" fill="none"/>
+ <path d="M16 26Q88 52 162 26" fill="none" stroke="#f1d495" stroke-width="2"/>
+ <use href="#sock" transform="translate(67 37) rotate(10)"/>
+ <use href="#sock" transform="translate(112 37) scale(-1 1) rotate(10)"/>
+ <path fill="#fff0a7" d="M32 46l2 6 4 2-4 2-2 6-2-6-4-2 4-2ZM146 54l2 7 5 2-5 2-2 7-2-7-5-2 5-2ZM89 48l2 5 4 2-4 2-2 5-2-5-4-2 4-2Z"/>
+ <use href="#wave" y="99" stroke="#87b7a5" stroke-width="2"/>
+ <path d="M65 110Q69 94 80 94L89 98 99 94Q110 96 113 110Z" stroke="#192f31" stroke-width="3" fill="#52785a"/>
+ <path d="M74 99L86 104Q76 111 74 99ZM104 99L92 104Q102 111 104 99Z" fill="#ffce60" stroke="#1b3636" stroke-width="1.5"/>
+ <use href="#wave" y="111" stroke="#244e51" stroke-width="6"/>
+ <use href="#wave" y="110" stroke="#e0e5bc" stroke-width="2"/>
+</svg>

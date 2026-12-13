@@ -252,7 +252,7 @@
  .shell:has(#depths-controls:not([hidden])) > footer #feedback {
   height:min(2em,42px);min-height:0;margin:0;overflow:auto;
  }
- .shell:has(:is(#depths-controls,#pump-controls[data-repeater-equipped]):not([hidden])) .game-controls > button :is(svg,[aria-hidden=true]) {
+ .shell:has(:is(#depths-controls,#pump-controls:is([data-repeater-equipped],[data-step])):not([hidden])) .game-controls > button :is(svg,[aria-hidden=true]) {
   display:none;
  }
  .shell:has(#depths-controls:not([hidden])) .game-controls > button {
@@ -289,25 +289,25 @@
 
 .bag-slots .bag-slot[data-pump-bag=lantern][hidden] { display:none; }
 
-#pump-controls[data-repeater-equipped] .pump-action-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#pump-controls:is([data-repeater-equipped],[data-step]) .pump-action-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #pump-controls button[hidden] { display:none; }
 @media(max-width:430px) {
- .shell:has(#pump-controls[data-repeater-equipped]:not([hidden])) > footer #feedback {
+ .shell:has(#pump-controls:is([data-repeater-equipped],[data-step]):not([hidden])) > footer #feedback {
   min-height:0;height:2.45em;font-size:.75rem;overflow:auto;
  }
- .game-controls #pump-controls[data-repeater-equipped]:not([hidden]) {
+ .game-controls #pump-controls:is([data-repeater-equipped],[data-step]):not([hidden]) {
   display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
  }
- #pump-controls[data-repeater-equipped] .pump-readout {
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-readout {
   display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;
  }
- #pump-controls[data-repeater-equipped] .pump-health:not([hidden]) {
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-health:not([hidden]) {
   display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:center;gap:2px 8px;
  }
- #pump-controls[data-repeater-equipped] .pump-health label { flex:1 1 6em; }
- #pump-controls[data-repeater-equipped] .pump-mana { margin:0;white-space:nowrap; }
- #pump-controls[data-repeater-equipped] .pump-action-row { container-type:inline-size; }
- #pump-controls[data-repeater-equipped] .pump-action-row button { padding-inline:2px;font-size:min(.9rem,6.2cqi); }
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-health label { flex:1 1 6em; }
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-mana { margin:0;white-space:nowrap; }
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-action-row { container-type:inline-size; }
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-action-row button { padding-inline:2px;font-size:min(.9rem,6.2cqi); }
 }
 
 .weapon-compare {
@@ -360,3 +360,12 @@
 #panel-body .practice-guide p,#panel-body .practice-guide ul {margin:0;padding-bottom:8px;font-size:.9rem;}
 #panel-body .practice-guide ul {padding-left:1.3em;}
 #panel-body .practice-guide time {font-weight:600;font-variant-numeric:tabular-nums;}
+
+#pump-controls[data-step] [aria-keyshortcuts="Q"] { position:relative; }
+#pump-controls[data-step] [aria-keyshortcuts="Q"]:disabled::after {
+ content:"";position:absolute;left:0;bottom:0;height:4px;
+ width:var(--step-left,0%);background:#185e62;
+}
+#pump-controls[data-window=danger][data-pattern=lunge] [aria-keyshortcuts="Q"]:enabled {
+ box-shadow:inset 0 0 0 2px #205757;background:#d9efe6;color:#1e4545;
+}

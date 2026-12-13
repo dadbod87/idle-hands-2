@@ -1,3 +1,4 @@
+import {SLUICE_STEP,SluiceStep} from '../game/sluice-step.ts';
 import {tradePracticeGuide} from './trade-lesson.ts';
 import {contactAmount} from '../game/field-contact.ts';
 import {fieldComparison,labelChange} from './field-comparison.ts';
@@ -62,6 +63,7 @@ const EQUIPMENT={
 const attackUnits=new Intl.NumberFormat('en',{maximumFractionDigits:2});
 
 type Host={
+ steering:()=>Point;
  body:HTMLElement;
  hud:HTMLElement;
  controls:HTMLElement;
@@ -130,6 +132,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  }
  let busy=false;
  let hopper=freshHopper();
+ const stride=new SluiceStep();
  let impact:FieldImpact|null=null;
  let draw:BowDraw|null=null;
  let shot:BowTrace|null=null;
@@ -154,6 +157,17 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  fieldReadout.append(fieldStatus,enemyMeter,armorAlert);
  const worldHud=host.hud.parentElement!;
  const strikeButton=button('Strike',()=>strike());
+ const stepButton=button('Step',()=>{
+  const context=host.combat(),state=current();
+  if(remote||browserPaused||windowUnfocused||!context.able||busy||!state?.fight||state.recovering||!hopperLeash(context.position))return;
+  if(!stride.start(performance.now(),context.position,hopper,host.steering()))return;
+  draw=null;
+  host.cue('quickstep');
+  host.wakeFrame();
+ });
+ stepButton.setAttribute('aria-keyshortcuts','Q');
+ stepButton.title='Hold a direction to Step, or let go to sidestep a lunge. Keep running from splashes.';
+ stepButton.hidden=true;
  const braceButton=button('Brace',()=>brace());
  const oatcakeButton=button('Eat',()=>eat());
  const reloadButton=button('Reload',()=>reload());
@@ -167,14 +181,14 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  braceButton.setAttribute('aria-keyshortcuts','Shift');
  oatcakeButton.setAttribute('aria-keyshortcuts','F');
  oatcakeButton.setAttribute('aria-label','Eat oatcake · +'+OATCAKE_HEAL+' health');
- for(const [action,label,key] of [[strikeButton,'Strike','Space'],[braceButton,'Brace','Shift'],[oatcakeButton,'Eat oatcake · +'+OATCAKE_HEAL+' health','F'],[reloadButton,'Reload','R']] as const){
+ for(const [action,label,key] of [[stepButton,'Step','Q'],[strikeButton,'Strike','Space'],[braceButton,'Brace','Shift'],[oatcakeButton,'Eat oatcake · +'+OATCAKE_HEAL+' health','F'],[reloadButton,'Reload','R']] as const){
   action.setAttribute('aria-label',label);
   allowSecondaryTouch(action);
   const hint=document.createElement('kbd');hint.setAttribute('aria-hidden','true');hint.textContent=key;
   action.append(hint);
  }
  const actionRow=document.createElement('div');actionRow.className='pump-action-row';
- actionRow.append(strikeButton,braceButton,reloadButton,oatcakeButton);
+ actionRow.append(strikeButton,braceButton,stepButton,reloadButton,oatcakeButton);
  const current=()=>remote?remote.view()?.state??null:record.ok?record.state:null;
  const token=()=>remote?String(remote.view()?.state.revision??''):record.ok?record.raw:null;
  let forgeReminderTimer=0;
@@ -198,7 +212,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  const refresh=()=>{record=readPumpworks(storage);updateForgeReminder();host.update(record);};
  updateForgeReminder();
  if(!remote)window.addEventListener('storage',event=>{if(event.key===PUMPWORKS_KEY||event.key===null)refresh();});
- const resetFrameClock=()=>{priorAt=0;};
+ const resetFrameClock=()=>{stride.cancel();priorAt=0;};
  const pauseBrowser=()=>{browserPaused=true;resetFrameClock();};
  const wakeClock=()=>{
   resetFrameClock();
@@ -269,7 +283,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(action==='eat')host.cue('heal');
    }
    refresh();
-   if(result.message)host.feedback(result.message);
+   if(action==='begin'&&result.ok&&equippedFieldWeapon(result.state))host.feedback('Step past the lunge, then strike.');
+   else if(result.message)host.feedback(result.message);
    if(result.ok&&result.returnToBed)host.moveToBed();
    return result.message;
   }catch{
@@ -430,6 +445,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const next=braceForHopper(hopper,context.position);
    if(!next)return;
    draw=null;
+   stride.cancel();
    hopper=next;
   }else if(state.fight&&action==='eat'&&state.oatcake==='packed'&&state.satchel==='carried'&&state.health<trainingHealth(state.training)&&hopperLeash(context.position)){
    draw=null;
@@ -460,6 +476,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
 
  function tick(now:number){
   const context=host.combat(),state=current();
+  if(!context.able||!state?.fight||state.recovering)stride.cancel();
   if(!context.inRoom){
    if(!host.controls.hidden){
     host.controls.hidden=true;
@@ -514,6 +531,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const magazine=weapon==='repeater'?remote?.view()?.magazine:undefined;
   const loading=magazine?.reloadAt!=null;
   const strikeDisabled=unavailable||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
+  const offerStep=!remote&&!!state?.fight;
+  if(offerStep){
+   const left=Math.max(0,Math.ceil(100*(stride.readyAt-now)/SLUICE_STEP.recoverMs))+'%';
+   if(stepButton.style.getPropertyValue('--step-left')!==left)stepButton.style.setProperty('--step-left',left);
+  }
+  const stepDisabled=disabled||hopper.guard>0||!!hopper.returning||now<stride.readyAt||!hopperLeash(position);
   const braceDisabled=disabled||hopper.braceCooldown>0;
   const eatDisabled=disabled||state?.oatcake!=='packed'||state?.satchel!=='carried'||state.health===trainingHealth(state.training);
   const windowCue=unavailable?null:hopperWindow(hopper,!!remote,position);
@@ -535,7 +558,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const hint=!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
   if(host.controls.hasAttribute('data-counter-ready')!==hint)host.controls.toggleAttribute('data-counter-ready',hint);
   const enemyHealth=hopper.phase!=='idle'?state?.fight?.health:null;
-  const key=[status,weapon,strikeDisabled,braceDisabled,eatDisabled,hopper.phase,enemyHealth,magazine?.rounds,loading,unavailable,busy].join(':');
+  const key=[status,weapon,offerStep,stepDisabled,strikeDisabled,braceDisabled,eatDisabled,hopper.phase,enemyHealth,magazine?.rounds,loading,unavailable,busy].join(':');
   if(renderedControls===key)return;
   renderedControls=key;
   fieldStatus.textContent=status;
@@ -553,6 +576,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   strikeButton.firstChild!.textContent=attackLabel;
   strikeButton.setAttribute('aria-label',attackLabel);
   strikeButton.disabled=strikeDisabled;
+  stepButton.hidden=!offerStep;
+  stepButton.disabled=stepDisabled;
+  host.controls.toggleAttribute('data-step',offerStep);
   braceButton.disabled=braceDisabled;
   oatcakeButton.disabled=eatDisabled;
  }
@@ -1678,5 +1704,6 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }
  }
 
- return {current,show,gear,journal,paintHealth,tick,encounter,encounterActive,strike,brace,eat,reload,syncRemote};
+ return {current,show,gear,journal,paintHealth,tick,encounter,encounterActive,strike,brace,eat,reload,syncRemote,
+  step:()=>stepButton.click(),consumeStep:(ms:number)=>stride.consume(ms)};
 }

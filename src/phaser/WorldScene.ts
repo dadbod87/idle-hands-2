@@ -2633,16 +2633,20 @@ export class WorldScene extends Phaser.Scene {
     if(image.depth!==depth)image.setDepth(depth);
     if(image.flipX!==flipped)image.setFlipX(flipped);
   }
+  consumeStep?:(ms:number)=>{ms:number;direction:Point;distance:number}|null;
+  travelDirection(){
+    const pressed = (...keys: string[]) => keys.some(key => this.keys.has(key));
+    return this.fieldSteering??{
+      x: Number(pressed('ArrowRight', 'd')) - Number(pressed('ArrowLeft', 'a')),
+      y: Number(pressed('ArrowDown', 's')) - Number(pressed('ArrowUp', 'w'))
+    };
+  }
   update(time: number, delta: number) {
     if(this.needsRoomReload()){
       this.startNextRoom();
       return;
     }
-    const pressed = (...keys: string[]) => keys.some(key => this.keys.has(key));
-    const direction = this.fieldSteering??{
-      x: Number(pressed('ArrowRight', 'd')) - Number(pressed('ArrowLeft', 'a')),
-      y: Number(pressed('ArrowDown', 's')) - Number(pressed('ArrowUp', 'w'))
-    };
+    const direction=this.travelDirection();
     if (this.session.locked) this.keys.clear();
     const before={...this.session.position};
     // Phaser smooths/replaces delayed deltas; visible walking follows bounded real elapsed time.
@@ -2650,7 +2654,14 @@ export class WorldScene extends Phaser.Scene {
     for(const step of movementFrameSteps(this.game.loop.rawDelta,!document.hidden,this.movementReset)){
       const budget=this.movementBudget?.()??Infinity;
       const allowedMs=budget>0.00001?Math.min(step,budget/WALK_SPEED*1000):0;
-      const prior={...this.session.position};this.session.tick(allowedMs,direction);
+      const prior={...this.session.position};
+      const stride=this.room==='pumpworks'&&!this.session.locked&&budget===Infinity?this.consumeStep?.(allowedMs):null;
+      if(stride){
+        // Same collision and path cancellation as walking, even on a slow frame.
+        let movementMs=stride.distance/WALK_SPEED*1000;
+        while(movementMs>0){this.session.tick(Math.min(50,movementMs),stride.direction);movementMs-=50;}
+      }
+      if(!stride||stride.ms<allowedMs)this.session.tick(allowedMs-(stride?.ms??0),direction);
       this.onMovement?.(Math.hypot(this.session.position.x-prior.x,this.session.position.y-prior.y));
     }
     this.movementReset=document.hidden;

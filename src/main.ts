@@ -1146,6 +1146,7 @@ const fieldStations:Record<string,PumpworksPlace>={
 const atFieldStation=(place:PumpworksPlace)=>session.stops.some(stop=>fieldStations[stop.id]===place&&session.canInspect(stop));
 let openRecovery=!!(fieldSave?.ok&&fieldSave.state.recovering);
 const pumpworks=createPumpworks({
+ steering:()=>scene.travelDirection(),
  body,hud:document.querySelector('#pump-health')!,controls:document.querySelector('#pump-controls')!,
  open:openPanel,atStation:atFieldStation,wakeFrame:wakeRender,cue:music.cue,
  walkToBedExit:()=>{const exit=session.stops.find(stop=>stop.id==='lodging-exit');if(exit)walkToPlace(exit);},
@@ -1225,6 +1226,7 @@ const pumpworks=createPumpworks({
  beforeInput:async()=>{await flushMovement(true);},
  send:input=>town.sendField(input),
 }:undefined);
+if(!townMode)scene.consumeStep=pumpworks.consumeStep;
 scene.pumpworksState=pumpworks.current;
 scene.pumpworksEncounter=pumpworks.encounter;
 scene.fieldArmorCondition=armor=>{
@@ -1240,6 +1242,7 @@ window.addEventListener('keydown',event=>{
  }else if(event.key==='Shift')pumpworks.brace();
  else if(event.key.toLowerCase()==='f')pumpworks.eat();
  else if(event.code==='KeyR')pumpworks.reload();
+ else if(event.code==='KeyQ'&&!townMode)pumpworks.step();
 });
 const mossbank=createMossbank({
  open:openPanel,body,place:()=>session.room==='mossbank'?session.nearby()?.id:undefined,
@@ -2011,7 +2014,7 @@ function openingFieldNote(state:WorkshopState,now:number):string{
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
   if(isLowerRoom(room))return 'Map in Places.';
   if(room===BRIAR_HOLLOW)return 'Cross the posts if you want to spar.';
-  if(room==='pumpworks')return 'Check your field gear in Bag.';
+  if(room==='pumpworks')return !townMode&&pumpworks.current()?.fight?'Step past the lunge, then strike.':'Check your field gear in Bag.';
   if(room!=='square'&&room!=='workshop')return 'Open Places to find nearby stops.';
   if(state.job&&state.job.readyAt<=now)return 'Work ready. Open Journal.';
   if(room==='workshop')return workshopArrivalNote(state);

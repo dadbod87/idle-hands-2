@@ -622,3 +622,12 @@
 #panel-body .journal-round li {display:grid;grid-template-columns:minmax(0,1fr) 3rem;gap:6px;}
 #panel-body .journal-round button,#panel-body .journal-round select {min-height:44px;min-width:0;width:100%;font:inherit;box-sizing:border-box;margin:3px 0;}
 #panel-body .journal-round [hidden] {display:none;}
+#panel-body .field-album {min-width:0;overflow-wrap:anywhere;border-top:1px solid #886943;margin-top:.6rem;}
+#panel-body .field-album > button {width:100%;white-space:normal;font-weight:bold;min-height:44px;cursor:pointer;padding-block:10px;}
+#panel-body .field-album h5 {font-size:1rem;margin:1rem 0 .35rem;}
+#panel-body .album-shelf {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(68px,100%),1fr));gap:5px;padding:6px;border-radius:6px;background:#503721;border-bottom:4px solid #996538;}
+#panel-body .album-shelf button {display:grid;place-items:center;box-sizing:border-box;font:bold 1.35rem Georgia,serif;min-width:0;min-height:68px;width:100%;background:#eed9ac;color:#634321;border:2px dashed #916a3d;padding:3px;}
+#panel-body .album-shelf button[aria-pressed=true] {background:#fff7d8;border:3px solid #13625c;}
+#panel-body .album-shelf img {display:block;width:100%;height:56px;object-fit:contain;}
+#panel-body .field-album blockquote {margin:6px 0;padding:.7rem;border-left:4px solid #c29754;background:#23483c;color:#fff5d9;font-style:italic;}
+#panel-body .field-album [hidden] {display:none;}

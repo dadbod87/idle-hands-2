@@ -1,3 +1,4 @@
+import {albumPages} from './field-album.ts';
 import { WORKSHOP_PRINTS, type WorkshopPrint } from '../game/workshop-print.ts';
 
 type Prints = { choose: (spot: WorkshopPrint | null) => boolean; visit: () => void; inWorkshop: () => boolean };
@@ -12,6 +13,10 @@ export class WorkshopPrintControls {
   private readonly mounted = document.createElement('p');
   private readonly preview = document.createElement('img');
   private earned = '';
+  private album = document.createElement('section');
+  private caption = document.createElement('button');
+  private pages = document.createElement('div');
+  private recorded:readonly WorkshopPrint[] = [];
 
   constructor(private readonly actions: Prints) {
     this.root.className = 'river-print-controls';
@@ -39,7 +44,24 @@ export class WorkshopPrintControls {
     const controls = document.createElement('div');
     controls.className = 'river-print-actions';
     controls.append(this.use, this.remove);
-    this.root.append(title, this.mounted, label, this.select, this.preview, controls, this.status, this.visit);
+    this.album.className='field-album';
+    this.album.append(this.caption,this.pages);
+    this.caption.type='button';
+    this.caption.setAttribute('aria-expanded','false');
+    this.pages.hidden=true;
+    this.caption.onclick=()=>{
+      this.pages.hidden=!this.pages.hidden;
+      this.caption.setAttribute('aria-expanded',String(!this.pages.hidden));
+      this.showAlbum();
+    };
+    this.root.append(title, this.mounted, label, this.select, this.preview, controls, this.status, this.visit,this.album);
+  }
+
+  private showAlbum(){
+    if(!this.pages.hidden&&this.pages.dataset.album!==this.earned){
+      this.pages.replaceChildren(albumPages(this.recorded,id=>this.focusPreview(id)));
+      this.pages.dataset.album=this.earned;
+    }
   }
 
   private choose(spot: WorkshopPrint | null) {
@@ -77,6 +99,9 @@ export class WorkshopPrintControls {
     const key = recorded.join(',');
     if (key !== this.earned) {
       this.earned = key;
+      this.recorded = [...recorded];
+      this.caption.textContent='Museum of Questionable Finds · '+recorded.length+'/10';
+      this.showAlbum();
       const current = this.select.value;
       this.select.replaceChildren(...recorded.map(spot => new Option(WORKSHOP_PRINTS[spot].name, spot)));
       if (recorded.some(spot => spot === current)) this.select.value = current;

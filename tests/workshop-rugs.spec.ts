@@ -113,3 +113,31 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   }finally{await page.close();}
  });
 }
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Museum clues, a completed river collection and a separate display choice at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+  try{
+   await page.addInitScript(()=>localStorage.setItem('ih2:river-survey:v1',JSON.stringify({version:1,recorded:['reeds','bridge','riffle'],cast:null})));
+   await page.goto('/');
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+   await page.locator('#journal').tap();
+   await page.locator('[data-workshop-prints] summary').tap();
+   const album=page.locator('.field-album');
+   await album.getByRole('button',{name:/Museum of Questionable Finds · 3\/10/}).tap();
+   await expect(album.locator('blockquote')).toHaveCount(1);
+   await expect(album.locator('img')).toHaveCount(3);
+   await album.getByRole('button',{name:'Clue 1 · Out of office'}).tap();
+   await expect(album).toContainText('Plant and harvest a marigold');
+   await album.getByRole('button',{name:'Read about An exceptionally wet boot'}).tap();
+   await expect(album).toContainText('Left foot.');
+   await album.locator('blockquote').scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('album-'+width+'.png')});
+   await album.getByRole('button',{name:'Preview on the stand'}).tap();
+   await expect(page.locator('#river-print-choice')).toHaveValue('bridge');
+   expect(await page.evaluate(()=>localStorage.getItem('ih2:river-print:v1'))).toBeNull();
+   await page.getByRole('button',{name:'Display print',exact:true}).tap();
+   expect(await page.evaluate(()=>localStorage.getItem('ih2:river-print:v1'))).toBe('bridge');
+  }finally{await page.close();}
+ });
+}

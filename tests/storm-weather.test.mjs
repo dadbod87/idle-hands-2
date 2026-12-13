@@ -81,3 +81,24 @@ test('distinct meadow casts, incoming numbers, reduced motion and lethal strikes
  effect.draw(player,true,1000);
  assert.equal(labels[1].visible,false);
 });
+
+import {showMeadowLoot,meadowLoot} from '../src/art/storm-weather.ts';
+test('personal drops wait for impact, display in reduced motion and clear automatically',()=>{
+ const labels=[],trace=[];
+ const ink=new Proxy({}, {get:(_,name)=>(...args)=>{assert(args.every(Number.isFinite));trace.push(name);return ink;}});
+ const scene={add:{graphics:()=>ink,text(){
+  const label={setDepth(){return this},setOrigin(){return this},setColor(){return this},setPosition(){return this},
+   setVisible(v){this.visible=v;return this},setText(t){this.text=t;return this}};
+  labels.push(label);return label;
+ }}};
+ const effect=new StormExchange(scene),player={x:101,y:80};
+ showMeadowLoot({start:5000,rare:true,seal:true});
+ assert.equal(meadowLoot(5549),undefined);
+ effect.draw(player,true,5700);
+ assert.ok(trace.includes('fillTriangle')&&trace.includes('strokeCircle'));
+ effect.draw(player,false,6700);
+ assert.equal(labels[2].text,'Rare prism saved');
+ assert.equal(labels[2].visible,true);
+ effect.draw(player,false,8350);
+ assert.ok(labels.every(l=>!l.visible));
+});

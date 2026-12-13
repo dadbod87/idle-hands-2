@@ -1,4 +1,4 @@
-import {huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,movePower,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
+import {stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,movePower,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {stormArt} from './storm-art.ts';
 
@@ -127,7 +127,9 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
    if(button.textContent!==label)button.textContent=label;
    button.disabled=pending||spent||stunned||!phase.ready||!!f?.echo&&move==='echo';
   }
-  result.textContent=!phase.ready&&r.lastHunt===view.hunt?'Your reward · 1 storm shard'+(r.lastRare?' and a rare prism!':'.'):'';
+  const receipt=stormReceipt(r);
+  const saved=receipt?'Your reward · '+receipt+' · Credited automatically.':'Each contributor earns a separate roll. No need to race for drops.';
+  if(result.textContent!==saved)result.textContent=saved;
   roster.textContent=f?'Crew · '+f.crew.map(m=>m.name+(m.title?' · '+m.title:'')+(m.sigil?' · '+STONES[m.sigil].name:'')+' ('+skills[m.move]+')').join(' · '):'';
   track.textContent=r.wins+(r.wins===1?' win':' wins')+' · '+r.shards+(r.shards===1?' storm shard':' storm shards')+' · '+r.prisms+(r.prisms===1?' prism':' prisms')+' · '+(r.wins>=3?'Shelter mastered (+1)':(3-r.wins)+(r.wins===2?' win':' wins')+' to improve Shelter');
   if(me)beatLine.textContent+=' · Your HP '+huntHealth(me,phase.beat)+' / '+HUNT_HP;

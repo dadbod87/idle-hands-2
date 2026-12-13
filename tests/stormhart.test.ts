@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ABANDON,BEAT,MEADOW,REST,emptyStorm,attune,fightStorm,stormPhase,stormView,type Storm,type Move} from '../src/game/stormhart.ts';
+import {ABANDON,BEAT,MEADOW,REST,newStormReward,stormReceipt,emptyStorm,attune,fightStorm,stormPhase,stormView,type Storm,type Move} from '../src/game/stormhart.ts';
 
 const place={room:'square',position:MEADOW.point};
 const names=Array.from({length:10},(_,i)=>'crew-bea-'+(i+1));
@@ -162,4 +162,23 @@ test('Echo into lightning Shelter spends the echo once and reports actual healin
  assert.equal(next.party[id].dealt,11);
  assert.equal(next.party[id].change,6);
  assert.equal(next.party[id].health,100);
+});
+
+test('a confirmed private drop is shown once and the receipt survives closing the meadow',()=>{
+ const [a,b]=names;
+ let s=play(emptyStorm(),a,0);
+ const before=stormView(s,a,0,x=>x);
+ const spectator=stormView(s,b,0,x=>x);
+ for(let i=1;i<12&&s.fight;i++)s=play(s,a,i*BEAT,i%3===2?'shelter':'spark');
+ const after=stormView(s,a,s.restUntil-REST,x=>x);
+ assert.ok(after.record.finisherDamage);
+ assert.deepEqual(newStormReward(before,after),{rare:true,seal:true});
+ assert.equal(newStormReward(undefined,after),undefined);
+ assert.equal(newStormReward(after,after),undefined);
+ assert.equal(newStormReward(after,before),undefined);
+ assert.equal(newStormReward(spectator,stormView(s,b,after.clock,x=>x)),undefined);
+ const late=stormView(s,a,s.restUntil,x=>x);
+ assert.equal(newStormReward(before,late),undefined);
+ assert.match(stormReceipt(late.record),/Hunt 1.*shard.*rare prism.*watch seal/);
+ assert.equal(stormReceipt(spectator.record),'');
 });

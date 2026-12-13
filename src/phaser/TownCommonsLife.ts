@@ -1,6 +1,6 @@
 import {StormExchange} from './StormExchange.ts';
 import {drawHart} from './StormhartActor.ts';
-import {center,currentCast,meadowCue} from '../art/storm-weather.ts';
+import {center,currentCast,meadowLoot,meadowCue} from '../art/storm-weather.ts';
 import {paintStorm,paintWater} from './StormScenery.ts';
 import type {Point} from '../game/world.ts';
 import {CommonsWorkers} from './CommonsWorkers.ts';
@@ -88,7 +88,7 @@ export class TownCommonsLife{
   const cue=visible?meadowCue(performance.now()):'none';
   const dynamic=enabled&&(cue!=='none'||visiblePondLife!==0||visibleRings!==0||visibleWings!==0||riverVisible);
   // Static damage labels still have to appear and expire with motion off.
-  const showingCast=visible&&!!currentCast(performance.now());
+  const showingCast=visible&&!!(currentCast(performance.now())||meadowLoot(performance.now()));
   const bucket=dynamic||showingCast?Math.floor(ms/100):0;
   if(showingCast===this.showingCast&&cue===this.cue&&bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
      visibleRings===this.visibleRings&&visibleWings===this.visibleWings&&riverVisible===this.riverVisible)return;

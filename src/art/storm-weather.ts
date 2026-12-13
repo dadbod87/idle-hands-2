@@ -53,3 +53,11 @@ export function currentCast(now:number){
  if(!exchange||now<exchange.start||now-exchange.start>=1800)return;
  return {...exchange,age:now-exchange.start};
 }
+
+type MeadowLoot={start:number;rare:boolean;seal:boolean};
+let loot:MeadowLoot|undefined;
+export function showMeadowLoot(event:MeadowLoot){loot=event;}
+export function meadowLoot(now:number){
+ if(!loot||now-loot.start<550||now-loot.start>=3350)return;
+ return {...loot,age:now-loot.start-550};
+}

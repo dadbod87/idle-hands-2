@@ -86,6 +86,7 @@ try{
  assert.deepEqual((await views()).map(v=>v.record),states.map(v=>v.record));
  console.log('Restart mid-fight and after victory preserved every balance. Late hit refused.');
  now+=REST;states=await views();
+ const previous=states.map(v=>v.record);
  const listeners=await Promise.all(cookies.map(subscribe));
  const checkPush=async()=>{
   const received=await Promise.all(listeners.map((next,i)=>next(states[i].version)));
@@ -104,6 +105,8 @@ try{
  assert.deepEqual(racing.map(r=>r.status).sort(),[200,409]);
  states=await views();await checkPush();
  assert(states.every((v,i)=>v.record.shards===(i<2?2:1)));
+ assert.equal(states.filter(v=>v.record.lastHunt===2&&v.record.finisherDamage>0).length,1);
+ assert.deepEqual(states.slice(2).map(v=>v.record),previous.slice(2));
  const bind=()=>send('storm',{action:'attune',sigil:'dawn',revision:0},cookies[0]);
  assert.deepEqual((await Promise.all([bind(),bind()])).map(r=>r.status).sort(),[200,409]);
  states=await views();

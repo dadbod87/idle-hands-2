@@ -1,5 +1,5 @@
-import {resolveCounter,huntHealth,HUNT_HP,MOVES,movePower,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
-import {castInMeadow,currentCast,meadowSignal} from '../art/storm-weather.ts';
+import {newStormReward,resolveCounter,huntHealth,HUNT_HP,MOVES,movePower,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
+import {showMeadowLoot,castInMeadow,currentCast,meadowSignal} from '../art/storm-weather.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import './meadow-hud.css';
 
@@ -23,7 +23,9 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
    const growth=f.max-prev.max,damage=prev.hp+growth-f.hp;
    if(damage>0)flash((growth?'Arrival +'+growth+' · ':'')+(f.echo?'Echo primed':prev.echo?'Echo released':'Hit')+' −'+damage);
   }
+  const reward=newStormReward(view,next);
   view=next;anchor=performance.now();meadowSignal(next,anchor);
+  if(reward&&visible&&!document.hidden)showMeadowLoot({...reward,start:anchor});
  };
  document.addEventListener('ih2-storm',e=>receive((e as CustomEvent<StormView>).detail));
  async function act(move:Move){
@@ -43,7 +45,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
     const me=next.fight?.you,won=!next.fight;
     const start=performance.now();
     priorHP=initial;
-    castInMeadow({move,start,surge,won,dealt:me?.dealt??before?.hp??0,change:me?.change??0});
+    castInMeadow({move,start,surge,won,dealt:me?.dealt??next.record.finisherDamage??before?.hp??0,change:me?.change??0});
     sound(move==='spark'?'staff':move==='echo'?'pond-mid':'block');
     setTimeout(()=>{
      if(!visible||document.hidden||currentCast(performance.now())?.start!==start)return;
@@ -84,7 +86,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   if(hp.value!==value)hp.value=value;
   const count=value+' / '+max;
   if(strength.textContent!==count)strength.textContent=count;
-  const cue=!phase.ready?(r.lastHunt===view.hunt?'+1 shard'+(r.lastRare?' · +1 prism':''):'Calm')+' · Returns in '+left+'s':
+  const cue=!phase.ready?(r.lastHunt===view.hunt?'+1 shard'+(r.lastRare?' · +1 prism':'')+(r.lastSeal?' · +1 seal':''):'Calm')+' · Returns in '+left+'s':
     !f?'Strike, guard, or prime the next hit':stun?(health?'Stunned':'Down · recover at 60 HP')+' · '+(left+5*(self!.stun-phase.beat-1))+'s':
     (phase.surge?'Lightning · Shelter':phase.beat%3===1?'Lightning next':f.echo?'Echo ready +4':'Clear')+' · '+left+'s';
   const text=cast&&!cast.won&&cast.age>=900?(cast.move==='shelter'?'Blocked'+(cast.change?' · +'+cast.change+' HP':''):(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):phase.ready&&!phase.surge&&performance.now()<until?message:cue;

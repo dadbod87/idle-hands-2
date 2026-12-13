@@ -14,7 +14,7 @@ export const STONES={
  aurora:{name:'Aurora',cost:5,prisms:1,description:'Shelter counters lightning for 2 more.'}
 } as const;
 type Kit={revision:number;worn:Sigil;owned:Sigil[]};
-type Trophy={seals?:number;lastDay?:number;kit?:Kit;wins:number;shards:number;misses:number;prisms:number;lastHunt:number;lastRare:boolean};
+type Trophy={lastSeal?:boolean;finisherDamage?:number;seals?:number;lastDay?:number;kit?:Kit;wins:number;shards:number;misses:number;prisms:number;lastHunt:number;lastRare:boolean};
 type Fight={start:number;last:number;hp:number;max:number;party:Record<string,Member>;echo:boolean};
 export type Storm={version:number;hunt:number;restUntil:number;fight?:Fight;records:Record<string,Trophy>};
 export type StormPlace={room:string;position:{x:number;y:number}};
@@ -99,7 +99,7 @@ export function fightStorm(s:Storm,id:string,p:StormPlace,now:number,input:Storm
   const watch=meadowWatch(now,old,m);
   const award=watch.complete&&!watch.claimed?{seals:watch.seals+1,lastDay:watch.day}:{};
   next.records[key]={...old,...award,wins:old.wins+1,shards:old.shards+1,misses:rare?0:old.misses+1,
-   prisms:old.prisms+Number(rare),lastHunt:hunt,lastRare:rare};
+   prisms:old.prisms+Number(rare),lastHunt:hunt,lastRare:rare,lastSeal:!!award.seals,finisherDamage:key===id?dealt:0};
  }
  return next;
 }
@@ -121,4 +121,17 @@ export function attune(s:Storm,id:string,p:StormPlace,now:number,sigil:Sigil,rev
  if(shards<0||prisms<0)return null;
  const kit={revision:revision+1,worn:sigil,owned:free?owned:[...owned,sigil]};
  return {...s,version:s.version+1,records:{...s.records,[id]:{...old,kit,shards,prisms}}};
+}
+
+// Read only the local resident's confirmed payout. A first snapshot or a
+// duplicate HTTP/stream reply must not launch another collection effect.
+export function newStormReward(previous:StormView|undefined,next:StormView){
+ const r=next.record;
+ if(!previous||next.version<=previous.version||next.fight||next.clock>=next.restUntil||
+    r.lastHunt!==next.hunt||r.lastHunt<=previous.record.lastHunt||r.wins<=previous.record.wins)return;
+ return {rare:r.lastRare,seal:!!r.lastSeal};
+}
+export function stormReceipt(r:Trophy){
+ if(!r.wins)return '';
+ return 'Hunt '+r.lastHunt+' · 1 storm shard'+(r.lastRare?' · 1 rare prism!':'')+(r.lastSeal?' · 1 watch seal':'');
 }

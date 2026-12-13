@@ -1,20 +1,50 @@
 import type Phaser from 'phaser';
-import {center,currentCast} from '../art/storm-weather.ts';
+import {center,currentCast,meadowLoot} from '../art/storm-weather.ts';
 import type {Point} from '../game/world.ts';
 
 export class StormExchange{
  private effects:Phaser.GameObjects.Graphics;
  private enemy:Phaser.GameObjects.Text;
+ private receipt:Phaser.GameObjects.Text;
  private self:Phaser.GameObjects.Text;
  constructor(scene:Phaser.Scene){
   this.effects=scene.add.graphics().setDepth(center.y+140);
   const number=()=>scene.add.text(0,0,'',{fontFamily:'Georgia',fontStyle:'bold',fontSize:'19px',stroke:'#12212a',strokeThickness:4}).setOrigin(.5).setDepth(center.y+145).setVisible(false);
-  this.enemy=number();this.self=number();
+  this.enemy=number();this.self=number();this.receipt=number();
  }
  draw(player:Point|undefined,motion:boolean,now=performance.now()){
   const cast=currentCast(now),g=this.effects;
   this.enemy.setVisible(false);this.self.setVisible(false);g.clear();
-  if(!player||!cast)return;
+  this.receipt.setVisible(false);
+  if(!player)return;
+  const drops=meadowLoot(now);
+  if(drops){
+   const {age,rare,seal}=drops;
+   const x=(player.x+.5)*32,y=(player.y+.5)*32;
+   const items=['Shard',...(rare?['Prism']:[]),...(seal?['Seal']:[])];
+   const fly=motion?Math.max(0,Math.min(1,(age-1200)/720)):0;
+   const fade=motion?1-fly:1;
+   items.forEach((item,i)=>{
+    const a=center.x+88+(i-(items.length-1)/2)*31;
+    const b=center.y-18-(motion?Math.sin(age/210+i)*3:0);
+    const px=a+(x-a)*fly,py=b+(y-28-b)*fly-42*Math.sin(Math.PI*fly);
+    const color=item==='Shard'?0x65eff5:item==='Prism'?0xcf90ff:0xffc249;
+    g.fillStyle(color,.24*fade).fillCircle(px,py,17);
+    if(item==='Seal'){
+     g.fillStyle(0x70442e,fade).fillCircle(px,py,11).fillStyle(color,fade).fillCircle(px,py,9);
+     g.lineStyle(2,0x995522,fade).strokeCircle(px,py,6).lineBetween(px,py-4,px,py+4);
+    }else{
+     const r=item==='Prism'?11:7;
+     g.fillStyle(0x233447,fade).fillTriangle(px-r-2,py,px,py-17,px+r+2,py).fillTriangle(px-r-2,py,px,py+14,px+r+2,py);
+     g.fillStyle(color,fade).fillTriangle(px-r,py,px,py-14,px+r,py).fillTriangle(px-r,py,px,py+11,px+r,py);
+     g.fillStyle(0xffffff,.8*fade).fillTriangle(px-r,py,px,py-14,px-1,py+2);
+     g.fillStyle(0x333274,.55*fade).fillTriangle(px-1,py+2,px+r,py,px,py+11);
+    }
+   });
+   this.receipt.setText(rare?'Rare prism saved':seal?'Watch seal saved':'Shard saved').setColor(rare?'#edd1ff':'#a6fffa')
+    .setPosition(x,y-99).setVisible(age>=900);
+  }
+  if(!cast)return;
   const {age,change,move,dealt,won}=cast;
   const sx=(player.x+.5)*32,sy=(player.y+.5)*32-26,tx=center.x+90,ty=center.y-47;
   const phase=Math.min(1,age/420),fade=Math.max(0,1-age/850);

@@ -3,13 +3,15 @@ export const RUGS=[
  {id:'hearth',name:'Hearth star',art:'/art/interiors/rug-hearth.svg',story:'Came with the room. So did the crumb under the left corner.'},
  {id:'marigold',name:'Marigold field',art:'/art/interiors/rug-marigold.svg',story:'Flowers you can forget to water. Extensively tested.'},
  {id:'sluice',name:'Under the bridge',art:'/art/interiors/rug-sluice.svg',story:'The hopper has agreed to be walked on. Under protest.'},
+ {id:'laundry',name:'Royal laundry',art:'/art/interiors/rug-laundry.svg',story:'Four pairs, no missing socks. The crown suspects witchcraft.'},
 ] as const;
 export type Rug=typeof RUGS[number]['id'];
-export type RugRights={planter:boolean;stamp:boolean};
+export type RugRights={planter:boolean;stamp:boolean;fullBook?:boolean};
 type Store=Pick<Storage,'getItem'|'setItem'>;
 export function rugLock(id:Rug,rights:RugRights){
  if(id==='marigold'&&!rights.planter)return 'Finish your first planter at the work bench.';
  if(id==='sluice'&&!rights.stamp)return 'Earn a Dry Socks stamp in a Pumpworks rematch.';
+ if(id==='laundry'&&(!rights.stamp||!rights.fullBook))return 'Collect all four Dry Socks stamps in Pumpworks rematches.';
  return '';
 }
 export function currentRug(store:Store,rights:RugRights):Rug{

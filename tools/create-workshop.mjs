@@ -100,3 +100,18 @@ weave('sluice','#367a87','#183b4b','#265767','#f4d28a',
  path('M-23 8Q-21-17-10-15L0-11L10-15Q21-17 23 8L0 15Z','#7c9b5f','#122f36')+
  path('M-17-7L-4 0Q-16 6-17-7ZM17-7L4 0Q16 6 17-7Z','#ffd281','#203c3d')+
  path('M-6 8Q0 5 6 8','none','#203c3d',2)));
+// Four pairs of socks are hung as heraldic charges around the laundry crown.
+const wine='#752e40',plum='#40243b',silk='#ffeab2',brass='#edb251';
+const sock=path('M-7-9H4V1L10 4Q12 9 5 10H-4L-7 7Z',silk,plum,1.7)+
+ path('M-7-9H4V-5H-7ZM5 3L10 4Q12 9 5 10Z','#64b5a1',plum,1.3);
+const flourish=path('M-32 0Q-54-23-66 0T-89 0M-32 0Q-54 23-66 0T-89 0','none',brass,1.8)+
+ path('M-62 0L-54-6L-46 0L-54 6Z',brass,plum,1.4)+
+ row(2,i=>at(-64,i?20:-20,at(-8,0,sock,'rotate(12)')+at(8,0,sock,'scale(-1 1) rotate(12)')));
+weave('laundry',wine,plum,'#913c47',silk,
+ at(111,58,flourish+at(0,0,flourish,'scale(-1 1)')+
+ path('M-37 0L0-35L37 0L0 35Z',plum,brass,2.8)+
+ path('M-30 0L0-28L30 0L0 28Z','#205753',silk,1.1)+
+ path('M-19-10L-8-4L0-19L8-4L19-10L13 7H-13Z',brass,plum)+
+ path('M-13 6H13V11H-13Z',silk,plum)+path('M0-6L4 0L0 5L-4 0Z',wine,plum,1.2)+
+ oval(0,-19,2.6,2.6,silk,plum)+oval(-18,-10,2.5,2.5,silk,plum)+oval(18,-10,2.5,2.5,silk,plum)+
+ path('M-6 15L0 19L6 15','none',brass,2)));

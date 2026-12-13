@@ -1381,7 +1381,8 @@ function readPaperDoll():PaperDollView{
   }:undefined,
  };
 }
-const rugRights=():RugRights=>({planter:workshop.state.stats.plantersCrafted>0,stamp:printRights.drySocks});
+const rugRights=():RugRights=>({planter:workshop.state.stats.plantersCrafted>0,stamp:printRights.drySocks,
+ fullBook:!townMode&&pumpworks.current()?.drySocks?.length===4});
 const rugs={
  rights:rugRights,
  read:():Rug=>currentRug(morningStorage,rugRights()),

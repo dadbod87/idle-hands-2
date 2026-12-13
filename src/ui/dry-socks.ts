@@ -19,7 +19,7 @@ export function drySocksCard(state:PumpworksState,report?:SockReport){
  const note=document.createElement('p');
  note.textContent=verdicts[stamps.length];
  const rules=document.createElement('p');
- rules.textContent='Win a rematch using only counters. Dodge every hit, even the splash. A braced hit still wets your socks. Retreat and cross again for a fresh try. Your first stamp earns a workshop print.';
+ rules.textContent='Win a rematch using only counters. Dodge every hit, even the splash. A braced hit still wets your socks. Retreat and cross again for a fresh try. Your first stamp earns a workshop print. All four unlock Royal laundry in Workshop rugs.';
  const list=document.createElement('ul');
  for(const id of ['rod','bow','staff','blade'] as const){
   const kit=FIELD_WEAPONS[id],stamped=stamps.includes(id);

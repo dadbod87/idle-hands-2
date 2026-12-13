@@ -200,6 +200,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "rug-laundry",
+      "path": "art/interiors/rug-laundry.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "joinery-room",
       "path": "art/interiors/joinery-room.svg",
       "kind": "original-svg"

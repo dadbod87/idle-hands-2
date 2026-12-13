@@ -573,6 +573,16 @@
       "modifications": "Workshop weave for the floor and Journal. No imported media."
     },
     {
+      "id": "rug-laundry",
+      "path": "public/art/interiors/rug-laundry.svg",
+      "sha256": "cf8cad129a00289d90bd0b378753fbf7c189b1cade3793d666a9659954d45b83",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Workshop weave for the floor and Journal. No imported media."
+    },
+    {
       "id": "joinery-room",
       "path": "public/art/interiors/joinery-room.svg",
       "sha256": "91d1379d446eb74f9e9ed8805f955e9e27f9df7d52b0716980d29f179c9bbe57",

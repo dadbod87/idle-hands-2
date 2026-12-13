@@ -23,3 +23,13 @@ test('Rug choices check the current reward, leave unrelated saves alone and surv
  assert.equal(currentRug(store,dry),'hearth');
  assert.equal(map.get('ih2:workshop:v2'),'untouched');
 });
+
+test('a full four-stamp book unlocks the crown and a missing book falls back safely',()=>{
+ const map=new Map<string,string>();
+ const store={getItem:(key:string)=>map.get(key)??null,setItem:(key:string,v:string)=>{map.set(key,v);}};
+ const complete={planter:false,stamp:true,fullBook:true};
+ assert.equal(saveRug(store,{...complete,stamp:false},'laundry'),false);
+ assert.equal(saveRug(store,complete,'laundry'),true);
+ assert.equal(currentRug(store,{...complete,fullBook:false}),'hearth');
+ assert.equal(currentRug(store,complete),'laundry');
+});

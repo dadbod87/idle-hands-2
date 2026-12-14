@@ -49,7 +49,7 @@ style.textContent=`
 .voice-controls button[hidden]{display:none}
 .voice-controls button:focus-visible{outline:3px solid #cc974e;outline-offset:3px}
 .voice-controls small{font:14px/1.3 system-ui;letter-spacing:normal;text-transform:none;color:inherit}
-.voice-now{background:#edbd6159;border-radius:3px}
+[data-spoken]:not([data-spoken="bell"]):not([data-spoken="wax"]) .voice-now{background:#edbd6159;border-radius:3px}
 .voice-transcript{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 `;
 document.head.append(style);
@@ -62,20 +62,44 @@ function finish(message=''){
  for(const [p,original] of c.restore)p.replaceChildren(...original);
  c.skip.hidden=true;c.play.textContent='↻ Replay';c.status.textContent=message;
 }
+// Let neighboring words overlap. The recording clock controls both opacity
+// and the spoken marker, so pausing mid-word freezes the fade as well.
+function crossingWords(c,clip,time){
+ if(reduced.matches&&!c.readable){
+  c.readable=true;
+  for(const take of [clip,...c.clips])for(const node of take.nodes){
+   node.style.visibility='visible';
+   node.style.opacity='1';
+  }
+ }
+ if(c.readable)return;
+ for(let i=c.settled;i<clip.times.length;i++){
+  const cue=clip.times[i],start=Math.max(0,cue-260);
+  if(time<start)break;
+  const t=Math.min(1,(time-start)/(cue+220-start));
+  const node=clip.nodes[i];
+  node.style.visibility='visible';
+  node.style.opacity=String(t*t*(3-2*t));
+  if(t===1)c.settled=i+1;
+ }
+}
 function reveal(c,clip){
  if(current!==c||c.clip!==clip)return;
  const time=sound.currentTime*1000;
+ if(c.opening)crossingWords(c,clip,time);
  while(c.at<clip.times.length&&time>=clip.times[c.at]){
   const token=clip.nodes[c.at++];
   c.last?.classList.remove('voice-now');
-  token.style.visibility='visible';if(!reduced.matches)token.classList.add('voice-now');c.last=token;
+  if(!c.opening)token.style.visibility='visible';
+  if(c.opening||!reduced.matches)token.classList.add('voice-now');
+  c.last=token;
  }
  c.frame=requestAnimationFrame(()=>reveal(c,clip));
 }
 function playClip(c){
  const clip=c.clips.shift();
  if(!clip){finish();return;}
- c.clip=clip;c.at=0;
+ c.clip=clip;c.at=0;c.settled=0;
  const fail=error=>{
   if(current!==c||c.clip!==clip)return;
   finish('Audio unavailable. Read the full passage above.');
@@ -84,7 +108,10 @@ function playClip(c){
  sound.onended=()=>{
   if(current!==c||c.clip!==clip)return;
   cancelAnimationFrame(c.frame);
-  for(const node of clip.nodes)node.style.visibility='visible';
+  for(const node of clip.nodes){
+   node.style.visibility='visible';
+   if(c.opening)node.style.opacity='1';
+  }
   playClip(c);
  };
  sound.src=clip.url??clipUrl(clip);
@@ -92,7 +119,7 @@ function playClip(c){
  reveal(c,clip);
 }
 function start(c){
- finish();c.play.hidden=false;current=c;c.restore=[];c.clips=[];c.last=null;
+ finish();c.play.hidden=false;current=c;c.restore=[];c.clips=[];c.last=null;c.readable=reduced.matches;
  c.play.textContent='Ⅱ Pause';c.skip.hidden=false;c.status.textContent='';
  for(const p of c.paragraphs){
   const original=[...p.childNodes];
@@ -102,7 +129,10 @@ function start(c){
   for(const take of score[p.dataset.spoken]){
    const nodes=words(take.line).map(word=>{
     const token=document.createElement('span');token.textContent=word;
-    if(!reduced.matches)token.style.visibility='hidden';
+    if(!c.readable){
+     token.style.visibility='hidden';
+     if(c.opening)token.style.opacity='0';
+    }
     if(line.firstChild)line.append(' ');
     line.append(token);return token;
    });

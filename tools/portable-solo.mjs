@@ -1,3 +1,4 @@
+import {portableFerry} from './portable-ferry.mjs';
 // Build a file:// edition. No file server, browser extensions or runtime dependencies.
 // All adaptations are scoped to this build, leaving the ordinary game loader intact.
 
@@ -68,6 +69,8 @@ html=adapt(html,'<script type="module" src="/src/main.ts"></script>','<script>'+
 assert(!/(?<!\.)\/art\//.test(html),'An absolute artwork URL survived the offline build');
 assert(html.includes('Briar-Hollow.html')&&html.includes('ih2-briar-practice'));
 writeFileSync(output+'/Play.html',html);
+writeFileSync(output+'/The-Last-Ferry.html',portableFerry());
+cpSync('public/audio/ferry/CREDITS.txt',output+'/Ferry-Credits.txt');
 cpSync('public/art',output+'/art',{recursive:true});
 cpSync('public/licenses',output+'/licenses',{recursive:true});
 cpSync('studies/bellwether/low-water.svg',output+'/low-water.svg');

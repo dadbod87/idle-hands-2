@@ -1,7 +1,10 @@
 IDLE HANDS 2    /    December 14 solo playtest
 
-Extract this whole folder to a permanent location. Open Play.html in a
-regular Chrome window. No install or connection is needed. Leave the art
+Extract this whole folder to a permanent location. Open The-Last-Ferry.html
+in a regular Chrome window for the narrated opening, then choose Enter
+Ledgerwick. Open Play.html directly whenever you want to skip the prologue.
+Use Bag → Equipment → Wardrobe to change your clothes and colors.
+No install or connection is needed. Leave the art
 and licenses folders, Briar-Hollow.html and low-water.svg alongside Play.html.
 
 Your save stays with this browser profile and file location. Moving the

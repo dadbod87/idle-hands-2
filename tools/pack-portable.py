@@ -19,6 +19,7 @@ assert (portable/'Readme.txt').read_bytes() == (root/'tools/OFFLINE.txt').read_b
 for lib in ('phaser','eventemitter3','zod'):
     assert (root/'public/licenses'/(lib+'-LICENSE.txt')).read_bytes() in practice.read_bytes()
 files = {practice.name: practice, 'Play.html': portable/'Play.html', 'START HERE.txt': root/'tools/OFFLINE.txt',
+         'The-Last-Ferry.html': portable/'The-Last-Ferry.html', 'Ferry-Credits.txt': root/'public/audio/ferry/CREDITS.txt',
          'low-water.svg': root/'studies/bellwether/low-water.svg'}
 for folder in ('art','licenses'):
     for path in sorted((root/'public'/folder).rglob('*')):

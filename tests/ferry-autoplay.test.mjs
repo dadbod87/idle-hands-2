@@ -19,9 +19,9 @@ function visit(blocked,quiet=false){
   const el=new El();el.dataset.spoken=key;el.textContent=score[key].map(t=>t.line).join(' ');el.append(el.textContent);return el;
  });
  nodes[0].nextElementSibling=nodes[1];
- let sound;
+ let sound,frame;
  class Audio{
-  constructor(){sound=this;}
+  constructor(){sound=this;this.currentTime=0;}
   addEventListener(){} pause(){} removeAttribute(){} load(){}
   play(){
    if(blocked){blocked=false;return Promise.reject({name:'NotAllowedError'});}
@@ -31,8 +31,8 @@ function visit(blocked,quiet=false){
  const document={documentElement:{hasAttribute:key=>quiet&&key==='data-reduce-motion'},getElementById:()=>null,head:new El(),body:new El(),hidden:false,createElement:()=>new El(),querySelectorAll:()=>nodes,
   addEventListener:(k,f)=>listeners[k]=f,dispatchEvent(){}};
  runInNewContext(code,{score,dir:'https://example.invalid/',URL,Audio,document,window:{addEventListener(){}},
-  MutationObserver:class{observe(){}},CustomEvent:class{},matchMedia:()=>({matches:false}),requestAnimationFrame(){},cancelAnimationFrame(){}});
- return {played,listeners,nodes,sound,play:nodes[1].controls.childNodes[0]};
+  MutationObserver:class{observe(){}},CustomEvent:class{},matchMedia:()=>({matches:false}),requestAnimationFrame(f){frame=f;},cancelAnimationFrame(){}});
+ return {tick:ms=>{sound.currentTime=ms/1000;frame();},played,listeners,nodes,sound,play:nodes[1].controls.childNodes[0]};
 }
 for(const blocked of [false,true])test('ferry gesture and fallback, playback blocked = '+blocked,async()=>{
  const {played,listeners,nodes,sound,play}=visit(blocked);
@@ -62,4 +62,25 @@ test('the saved reduced motion setting keeps every caption visible without skipp
  }
  for(let i=0;i<4;i++)sound.onended();
  assert.equal(played.length,4);
+});
+
+test('the opening blends adjacent words on media time and a paused frame cannot advance the line',()=>{
+ const {listeners,nodes,tick,sound}=visit(false);
+ listeners['ferry-begin']();
+ const words=nodes[0].childNodes[1].childNodes.filter(n=>typeof n!=='string');
+ const opacity=()=>words.map(token=>Number(token.style.opacity));
+ tick(120);
+ const [first,second,third]=opacity();
+ assert.ok(first<1&&first>second&&second>0);
+ assert.equal(third,0);
+ tick(240);
+ assert.equal(opacity()[0],1);
+ assert.ok(opacity()[1]>.5&&opacity()[1]<.65);
+ const still=opacity();
+ tick(240);assert.deepEqual(opacity(),still);
+ tick(1200);
+ assert.equal(opacity()[2],1);
+ assert.ok(opacity()[3]>opacity()[4]&&opacity()[4]>opacity()[5]&&opacity()[5]>0);
+ sound.onended();
+ assert.ok(opacity().slice(0,10).every(a=>a===1));
 });

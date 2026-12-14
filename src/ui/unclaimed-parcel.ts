@@ -1,3 +1,4 @@
+import {inkwoodNest} from '../art/inkwood-nest.ts';
 import {readParcel,recordParcel,type ParcelMark} from '../game/unclaimed-parcel.ts';
 
 type Host={
@@ -42,6 +43,7 @@ export class UnclaimedParcel{
   const marks=readParcel(storage);
   open(marks?.has('receipt')?'Signed for in Inkwood':'The unclaimed parcel');
   const say=(text:string)=>body.append(element('p',text));
+  if(!marks){say(error);return;}
   const status=element('p');status.setAttribute('role','status');
   const save=(mark:ParcelMark)=>{
    if(!recordParcel(storage,mark)){status.textContent=error;return false;}
@@ -49,12 +51,18 @@ export class UnclaimedParcel{
   };
   const travel=(id:'lookout'|'trailhead'|'old-sign',label:string)=>this.button(label,()=>walk('trail',id));
   const pip=()=>this.button('Walk to Pip',()=>walk('square','courier'));
-  const stamp=element('img');
-  stamp.src=marks?.has('receipt')?'/art/commission/letterbox-leaf-open.svg':
-   place==='trailhead'||place==='lookout'||place==='old-sign'?'/art/trail/trail-landmark-'+place+'.svg':'/art/commission/pip-work-surface.svg';
-  stamp.width=94;stamp.height=86;stamp.alt='';stamp.style.cssText='float:right;object-fit:contain;margin:0 0 6px 8px';
-  body.append(stamp);
-  if(!marks){say(error);return;}
+  if(marks?.has('delivered')||place==='old-sign'){
+   const art=element('canvas');
+   art.width=224;art.height=180;art.style.cssText='display:block;width:142px;max-width:100%;margin:4px auto';
+   art.setAttribute('role','img');art.setAttribute('aria-label',marks?.has('delivered')?'A wren and three eggs snug in the red wool liner':'A wren guards three eggs in a bare twig nest');
+   const brush=art.getContext('2d');
+   if(brush){brush.scale(2,2);inkwoodNest(brush,marks.has('delivered'));body.append(art);}
+  }else{
+   const stamp=element('img');
+   stamp.src=place==='trailhead'||place==='lookout'?'/art/trail/trail-landmark-'+place+'.svg':'/art/commission/pip-work-surface.svg';
+   stamp.width=94;stamp.height=86;stamp.alt='';stamp.style.cssText='float:right;object-fit:contain;margin:0 0 6px 8px';
+   body.append(stamp);
+  }
   if(!marks.has('pass')){
    say('Pip turns a parcel over. “To the third pine past the bridge. Forwarding address, wherever they put me.”');
    say('Inside is a knitted nest liner. The wren would like it delivered before her eggs hatch.');
@@ -66,7 +74,10 @@ export class UnclaimedParcel{
    say('INKWOOD POST  ·  SPECIAL DELIVERY');
    say('One nest liner. Delivered to the retired wayfinding post, formerly the third pine. Signed with two tiny feet.');
    say('Pip has filed this under “Branch transfers.”');
-   travel('old-sign','Visit the nest');
+   if(place==='old-sign'){
+    say('Three warm eggs. Two tiny signatures. One outstanding invoice for yarn.');
+    pip();
+   }else travel('old-sign','Visit the nest');
   }else if(marks.has('delivered')){
    say('A wren tucks the liner under three speckled eggs. She steps in the ink and walks across your docket.');
    if(place==='courier'){

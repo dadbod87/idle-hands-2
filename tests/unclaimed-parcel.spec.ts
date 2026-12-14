@@ -26,9 +26,17 @@ test('a solo letter crosses Inkwood, survives reload and returns to Pip without 
   await tap('Inkwood · follow the parcel');
   await tap('Look for the wren at the bird sign');
   await tap('Inspect the retired post');
+  await expect(page.getByRole('img',{name:/bare twig nest/})).toBeVisible({timeout:15000});
+  await tap('Close panel');
+  await page.screenshot({path:info.outputPath('bare.png')});
+  await page.locator('#interact').tap();
   await tap('In the hollow at the roots');
   await expect(page.locator('#panel-body')).toContainText('A vole');
   await tap('Between the arrows');
+  await expect(page.getByRole('img',{name:/red wool liner/})).toBeVisible();
+  await tap('Close panel');
+  await page.screenshot({path:info.outputPath('lined.png')});
+  await page.locator('#interact').tap();
   await tap('Walk to Pip');
   await tap('Inkwood · follow the parcel');
   await tap('Keep the signed receipt');

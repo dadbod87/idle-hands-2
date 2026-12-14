@@ -1,3 +1,4 @@
+import {inkwoodNest} from '../art/inkwood-nest.ts';
 import {meadowTap} from '../art/meadow-steps.ts';
 import {counterMark,currentCast,MARK_REVEAL_MS} from '../art/storm-weather.ts';
 import type {BorderFinish} from '../game/garden-fence.ts';
@@ -156,9 +157,11 @@ export class WorldScene extends Phaser.Scene {
   refreshOuting(){this.outingKey='';}
   private drawOuting(){const s=this.outingState?.();if(!s||!this.outingPost)return;const key=JSON.stringify([s.revision]);if(key===this.outingKey)return;this.outingKey=key;const stage=s.active?.stage??(s.journal.length?4:0);this.outingPost.setTexture('outing-post-'+(stage>=4?'repaired':stage===3?'pinned':stage>=2?'aligned':'broken'));this.outingCrossing?.setTexture('outing-'+(s.active?.variant??'wind'));}
   private trailStamps:readonly string[]=[];
+  private parcelNest?:Phaser.GameObjects.Image;
   private trailSeals=new Map<string,Phaser.GameObjects.Graphics>();
   setTrailStamps(stamps:readonly string[]){
     this.trailStamps=stamps;
+    this.parcelNest?.setTexture(stamps.includes('old-sign')?'parcel-wool':'parcel-twigs');
     for(const [id,seal] of this.trailSeals)seal.setVisible(stamps.includes(id));
   }
   private glasshousePhase:GlasshousePhase='overgrown';
@@ -1873,7 +1876,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.room.startsWith('home'))finishIllustration(this,homeGround,paintRoom);
     if(this.room==='lodging')finishIllustration(this,'lodging-rented-room',paintRoom);
     this.briarArt=undefined;
-    this.trailSeals.clear();
+    this.trailSeals.clear();this.parcelNest=undefined;
     if(!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
     if(this.room==='square') {
@@ -2010,6 +2013,15 @@ export class WorldScene extends Phaser.Scene {
       for(const id of Object.keys(names) as (keyof typeof names)[]){
         const meta=TRAIL_ART.landmarks[id],x=(meta.point.x+.5)*TILE,y=meta.point.y*TILE;
         this.add.image(x,y,meta.key).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(y);
+        if(id==='old-sign'&&this.session.hasLodging){
+          for(const key of ['parcel-wool','parcel-twigs']){
+            if(this.textures.exists(key))continue;
+            const tile=this.textures.createCanvas(key,112,90);
+            if(tile){inkwoodNest(tile.context,key==='parcel-wool');tile.refresh();}
+          }
+          const key=this.trailStamps.includes(id)?'parcel-wool':'parcel-twigs';
+          if(this.textures.exists(key))this.parcelNest=this.add.image(x+3,y-76,key).setOrigin(.5,.9).setScale(.47).setDepth(y+.1);
+        }
         const sign=trailSign(meta.point.x+.5,meta.point.y+1.93,names[id]);
         const seal=this.add.graphics().setPosition(x+sign.width/2,sign.y-9).setDepth(sign.depth+.1);
         seal.fillStyle(0x64342a).fillCircle(0,1,10).fillStyle(0xbb4936).fillCircle(0,0,9);

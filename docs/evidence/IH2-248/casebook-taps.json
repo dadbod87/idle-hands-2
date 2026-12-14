@@ -1,0 +1,578 @@
+[
+ {
+  "profile": ".17-step-normal-center",
+  "runs": 84000,
+  "full": 74412,
+  "seals": 220243,
+  "lost": 8014,
+  "clean": 69845,
+  "wounded": 6141,
+  "timeout": 0,
+  "cases": [
+   12053,
+   12054,
+   12086,
+   12766,
+   12758,
+   12695
+  ]
+ },
+ {
+  "profile": ".17-step-normal-manual",
+  "runs": 84000,
+  "full": 74214,
+  "seals": 220024,
+  "lost": 8026,
+  "clean": 69836,
+  "wounded": 6138,
+  "timeout": 0,
+  "cases": [
+   12020,
+   12017,
+   12031,
+   12746,
+   12735,
+   12665
+  ]
+ },
+ {
+  "profile": ".17-step-slow-center",
+  "runs": 84000,
+  "full": 84000,
+  "seals": 252000,
+  "lost": 0,
+  "clean": 84000,
+  "wounded": 0,
+  "timeout": 0,
+  "cases": [
+   14000,
+   14000,
+   14000,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".17-step-slow-manual",
+  "runs": 84000,
+  "full": 84000,
+  "seals": 252000,
+  "lost": 0,
+  "clean": 84000,
+  "wounded": 0,
+  "timeout": 0,
+  "cases": [
+   14000,
+   14000,
+   14000,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".17-walk-normal-center",
+  "runs": 84000,
+  "full": 58139,
+  "seals": 172428,
+  "lost": 23792,
+  "clean": 54081,
+  "wounded": 6127,
+  "timeout": 0,
+  "cases": [
+   9334,
+   9334,
+   9333,
+   10055,
+   10046,
+   10037
+  ]
+ },
+ {
+  "profile": ".17-walk-normal-manual",
+  "runs": 84000,
+  "full": 58110,
+  "seals": 172325,
+  "lost": 23802,
+  "clean": 54017,
+  "wounded": 6181,
+  "timeout": 0,
+  "cases": [
+   9335,
+   9336,
+   9333,
+   10046,
+   10035,
+   10025
+  ]
+ },
+ {
+  "profile": ".17-walk-slow-center",
+  "runs": 84000,
+  "full": 83499,
+  "seals": 251202,
+  "lost": 0,
+  "clean": 83703,
+  "wounded": 297,
+  "timeout": 0,
+  "cases": [
+   13833,
+   13833,
+   13833,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".17-walk-slow-manual",
+  "runs": 84000,
+  "full": 83514,
+  "seals": 251181,
+  "lost": 0,
+  "clean": 83667,
+  "wounded": 333,
+  "timeout": 0,
+  "cases": [
+   13838,
+   13838,
+   13838,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".35-step-normal-center",
+  "runs": 84000,
+  "full": 74412,
+  "seals": 220243,
+  "lost": 8014,
+  "clean": 69845,
+  "wounded": 6141,
+  "timeout": 0,
+  "cases": [
+   12053,
+   12054,
+   12086,
+   12766,
+   12758,
+   12695
+  ]
+ },
+ {
+  "profile": ".35-step-normal-manual",
+  "runs": 84000,
+  "full": 73423,
+  "seals": 218947,
+  "lost": 8083,
+  "clean": 69607,
+  "wounded": 6310,
+  "timeout": 0,
+  "cases": [
+   11862,
+   11864,
+   11905,
+   12619,
+   12615,
+   12558
+  ]
+ },
+ {
+  "profile": ".35-step-slow-center",
+  "runs": 84000,
+  "full": 84000,
+  "seals": 252000,
+  "lost": 0,
+  "clean": 84000,
+  "wounded": 0,
+  "timeout": 0,
+  "cases": [
+   14000,
+   14000,
+   14000,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".35-step-slow-manual",
+  "runs": 84000,
+  "full": 84000,
+  "seals": 251936,
+  "lost": 0,
+  "clean": 83936,
+  "wounded": 64,
+  "timeout": 0,
+  "cases": [
+   14000,
+   14000,
+   14000,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".35-walk-normal-center",
+  "runs": 84000,
+  "full": 58139,
+  "seals": 172428,
+  "lost": 23792,
+  "clean": 54081,
+  "wounded": 6127,
+  "timeout": 0,
+  "cases": [
+   9334,
+   9334,
+   9333,
+   10055,
+   10046,
+   10037
+  ]
+ },
+ {
+  "profile": ".35-walk-normal-manual",
+  "runs": 84000,
+  "full": 57981,
+  "seals": 171969,
+  "lost": 23831,
+  "clean": 53819,
+  "wounded": 6350,
+  "timeout": 0,
+  "cases": [
+   9309,
+   9311,
+   9313,
+   10020,
+   10013,
+   10015
+  ]
+ },
+ {
+  "profile": ".35-walk-slow-center",
+  "runs": 84000,
+  "full": 83499,
+  "seals": 251202,
+  "lost": 0,
+  "clean": 83703,
+  "wounded": 297,
+  "timeout": 0,
+  "cases": [
+   13833,
+   13833,
+   13833,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".35-walk-slow-manual",
+  "runs": 84000,
+  "full": 83499,
+  "seals": 250947,
+  "lost": 0,
+  "clean": 83448,
+  "wounded": 552,
+  "timeout": 0,
+  "cases": [
+   13833,
+   13833,
+   13833,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".48-step-normal-center",
+  "runs": 84000,
+  "full": 74412,
+  "seals": 220243,
+  "lost": 8014,
+  "clean": 69845,
+  "wounded": 6141,
+  "timeout": 0,
+  "cases": [
+   12053,
+   12054,
+   12086,
+   12766,
+   12758,
+   12695
+  ]
+ },
+ {
+  "profile": ".48-step-normal-manual",
+  "runs": 84000,
+  "full": 72373,
+  "seals": 217072,
+  "lost": 8223,
+  "clean": 68922,
+  "wounded": 6855,
+  "timeout": 0,
+  "cases": [
+   11679,
+   11694,
+   11703,
+   12451,
+   12446,
+   12400
+  ]
+ },
+ {
+  "profile": ".48-step-slow-center",
+  "runs": 84000,
+  "full": 84000,
+  "seals": 252000,
+  "lost": 0,
+  "clean": 84000,
+  "wounded": 0,
+  "timeout": 0,
+  "cases": [
+   14000,
+   14000,
+   14000,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".48-step-slow-manual",
+  "runs": 84000,
+  "full": 84000,
+  "seals": 251297,
+  "lost": 0,
+  "clean": 83297,
+  "wounded": 703,
+  "timeout": 0,
+  "cases": [
+   14000,
+   14000,
+   14000,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".48-walk-normal-center",
+  "runs": 84000,
+  "full": 58139,
+  "seals": 172428,
+  "lost": 23792,
+  "clean": 54081,
+  "wounded": 6127,
+  "timeout": 0,
+  "cases": [
+   9334,
+   9334,
+   9333,
+   10055,
+   10046,
+   10037
+  ]
+ },
+ {
+  "profile": ".48-walk-normal-manual",
+  "runs": 84000,
+  "full": 57774,
+  "seals": 171192,
+  "lost": 23877,
+  "clean": 53296,
+  "wounded": 6826,
+  "timeout": 1,
+  "cases": [
+   9267,
+   9273,
+   9253,
+   10000,
+   9982,
+   9999
+  ]
+ },
+ {
+  "profile": ".48-walk-slow-center",
+  "runs": 84000,
+  "full": 83499,
+  "seals": 251202,
+  "lost": 0,
+  "clean": 83703,
+  "wounded": 297,
+  "timeout": 0,
+  "cases": [
+   13833,
+   13833,
+   13833,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".48-walk-slow-manual",
+  "runs": 84000,
+  "full": 83403,
+  "seals": 250156,
+  "lost": 3,
+  "clean": 82756,
+  "wounded": 1241,
+  "timeout": 0,
+  "cases": [
+   13801,
+   13801,
+   13801,
+   14000,
+   14000,
+   14000
+  ]
+ },
+ {
+  "profile": ".55-step-normal-center",
+  "runs": 84000,
+  "full": 73218,
+  "seals": 218125,
+  "lost": 8210,
+  "clean": 69117,
+  "wounded": 6673,
+  "timeout": 0,
+  "cases": [
+   11837,
+   11830,
+   11846,
+   12607,
+   12583,
+   12515
+  ]
+ },
+ {
+  "profile": ".55-step-normal-manual",
+  "runs": 84000,
+  "full": 71796,
+  "seals": 215900,
+  "lost": 8383,
+  "clean": 68488,
+  "wounded": 7128,
+  "timeout": 1,
+  "cases": [
+   11588,
+   11590,
+   11587,
+   12377,
+   12337,
+   12317
+  ]
+ },
+ {
+  "profile": ".55-step-slow-center",
+  "runs": 84000,
+  "full": 83986,
+  "seals": 251410,
+  "lost": 0,
+  "clean": 83424,
+  "wounded": 576,
+  "timeout": 0,
+  "cases": [
+   13998,
+   13997,
+   13997,
+   13998,
+   13998,
+   13998
+  ]
+ },
+ {
+  "profile": ".55-step-slow-manual",
+  "runs": 84000,
+  "full": 83975,
+  "seals": 251026,
+  "lost": 0,
+  "clean": 83051,
+  "wounded": 949,
+  "timeout": 0,
+  "cases": [
+   13996,
+   13995,
+   13996,
+   13997,
+   13996,
+   13995
+  ]
+ },
+ {
+  "profile": ".55-walk-normal-center",
+  "runs": 84000,
+  "full": 57839,
+  "seals": 171501,
+  "lost": 23844,
+  "clean": 53507,
+  "wounded": 6648,
+  "timeout": 1,
+  "cases": [
+   9286,
+   9292,
+   9269,
+   10010,
+   9985,
+   9997
+  ]
+ },
+ {
+  "profile": ".55-walk-normal-manual",
+  "runs": 84000,
+  "full": 57521,
+  "seals": 170640,
+  "lost": 23897,
+  "clean": 53016,
+  "wounded": 7087,
+  "timeout": 0,
+  "cases": [
+   9224,
+   9224,
+   9199,
+   9966,
+   9939,
+   9969
+  ]
+ },
+ {
+  "profile": ".55-walk-slow-center",
+  "runs": 84000,
+  "full": 83327,
+  "seals": 250357,
+  "lost": 0,
+  "clean": 83030,
+  "wounded": 970,
+  "timeout": 0,
+  "cases": [
+   13784,
+   13781,
+   13782,
+   13995,
+   13990,
+   13995
+  ]
+ },
+ {
+  "profile": ".55-walk-slow-manual",
+  "runs": 84000,
+  "full": 83271,
+  "seals": 249678,
+  "lost": 6,
+  "clean": 82413,
+  "wounded": 1581,
+  "timeout": 0,
+  "cases": [
+   13773,
+   13759,
+   13762,
+   13992,
+   13994,
+   13991
+  ]
+ }
+]

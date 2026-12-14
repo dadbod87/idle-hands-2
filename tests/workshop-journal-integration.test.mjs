@@ -145,6 +145,27 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   page(8);design.button('Check recipe').click();assert.equal(destination,'apothecary-cabinet');
   assert.equal(submissions,1);
   s=staged;page(0);
+  const {roomDesigns}=await import('../src/game/room-plans.ts');
+  const {furnishAllDesigns}=await import('./helpers/furnish.ts');
+  const furnished=furnishAllDesigns();
+  const priorRoom=s;
+  s=furnished;
+  for(const [index,room] of roomDesigns.entries()){
+   s.placements={...room.layout};
+   page(3+index);
+   const guest=design.querySelector('section');
+   const seat=guest.button('Invite');
+   owner='other';seat.click();owner='ada';
+   assert.equal(residentDeeds(owner,s,undefined,true).find(d=>d.id==='open-house').goals[0].have,index);
+   seat.click();
+   assert.ok(seat.hidden);
+   assert.match(guest.querySelector('p').textContent,/—/);
+  }
+  assert.ok(residentDeeds(owner,s,undefined,true).find(d=>d.id==='open-house').earned);
+  assert.ok(!residentDeeds('other',s,undefined,true).find(d=>d.id==='open-house').earned);
+  assert.ok(!residentDeeds(owner,s).some(d=>d.id==='open-house'));
+  s=priorRoom;page(0);
+  assert.ok(!residentDeeds(owner,s,undefined,true).find(d=>d.id==='open-house').earned);
   const {titleOffice,selectedTitle}=await import('../src/ui/title-office.ts');
   const office=()=>titleOffice(host.owner,()=>residentDeeds(owner,s));
   const desk=office();

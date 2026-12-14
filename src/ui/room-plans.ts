@@ -1,3 +1,4 @@
+import {guestbook,signatures} from './open-house.ts';
 import {savedSlot} from './saved-slot.ts';
 import {roomDesigns,designProgress,arrangeRoom,parsePlan,planKey,type Layout} from '../game/room-plans.ts';
 import {RECIPES,RECIPE_IDS,type RecipeId,PLACEMENT_SLOTS,PROPS,type SlotId,type WorkshopState} from '../game/live-workshop.ts';
@@ -15,6 +16,7 @@ type Host={
 export function roomPlans(host:Host){
  const owner=host.owner();
  const pageKey='ih2:design-page:v1:'+encodeURIComponent(owner);
+ const book=guestbook();
  const slot=savedSlot('plan');
  const root=document.createElement('details');
  root.className='room-plans';
@@ -43,19 +45,27 @@ export function roomPlans(host:Host){
  }
  firstPage();
  function paint(message=''){
-  const design=roomDesigns[index-3];
-  heading.textContent=design?'Furniture plans · '+design.name:'Furniture plans';
-  const key=planKey(owner,index);
-  let raw:string|null;
+  const state=host.read();
+  const signed=signatures(owner,state);
+  let slots:HTMLOptionElement[]=[];
+  let raw:string|null=null;
   try{
-   raw=design?null:localStorage.getItem(key);
-   select.replaceChildren(...[0,1,2].map(i=>{
+   slots=[0,1,2].map(i=>{
     const value=localStorage.getItem(planKey(owner,i));
+    if(i===index)raw=value;
     return new Option((i+1)+' · '+(parsePlan(value)?.name??(value?'Unreadable':'Blank plan')),String(i));
-   }),...roomDesigns.map((r,i)=>new Option('Design · '+r.name,String(i+3))));
-  }catch{root.replaceChildren(heading,'Room plans need browser storage.');return;}
+   });
+  }catch{
+   if(index<3)index=3;
+   raw=null;
+   message='Browser storage unavailable. You can still try the designs.';
+  }
+  const design=roomDesigns[index-3];
+  const key=planKey(owner,index);
+  heading.textContent=design?'Furniture plans · '+design.name:'Furniture plans';
+  select.replaceChildren(...slots,...roomDesigns.map((r,i)=>new Option((signed[i]?'✓ ':'')+'Design · '+r.name,String(i+3))));
   select.value=String(index);
-  const plan=design??parsePlan(raw),state=host.read();
+  const plan=design??parsePlan(raw);
   const expected=JSON.stringify(state.placements);
   const inside=host.inside();
   const {moves,missing}=arrangeRoom(state,plan?.layout??state.placements);
@@ -73,7 +83,7 @@ export function roomPlans(host:Host){
   const locked=next==='apothecary-cabinet'&&!state.owned.teapot;
   const first=next&&!order&&!state.stats.planterPlacedAfterCraft&&host.planter?.();
   const outing=state.garden.produce.radish?host.cafe:host.garden;
-  const go=first?first.open:locked?outing:next&&host.recipe?()=>host.recipe!(next):move&&!inside?host.home:undefined;
+  const go=first?first.open:locked?outing:next&&host.recipe?()=>host.recipe!(next):(move||design)&&!inside?host.home:undefined;
   const extra=locked?'Serve three radish tastings for the Brave teapot · '+state.cafe.totalServes+'/3':'';
   recipe.hidden=!go;
   recipe.textContent=first?first.label:locked?(state.garden.produce.radish?'Walk to the café':'Walk to the garden beds'):
@@ -96,6 +106,7 @@ export function roomPlans(host:Host){
    paint('The room or plan changed. Check again.');
    return false;
   };
+  book.show(index-3,owner,state,inside,valid,paint);
   if(move){
    const prop=move.kind==='remove'?state.placements[move.slot]!:move.prop;
    const route=move.kind==='remove'?label(move.slot)+' → Bag':(move.fromSlot?label(move.fromSlot):'Bag')+' → '+label(move.slot);
@@ -141,6 +152,6 @@ export function roomPlans(host:Host){
  };
  swap.onclick=()=>{current=!current;paint();};
  cancel.onclick=()=>paint();
- root.append(heading,help,select,preview,status,swap,apply,recipe,input,slot.rename,save,slot.remove,cancel);
+ root.append(heading,help,select,preview,status,swap,apply,recipe,book.root,input,slot.rename,save,slot.remove,cancel);
  return root;
 }

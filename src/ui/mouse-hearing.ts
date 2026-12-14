@@ -1,3 +1,5 @@
+import {hostDeed} from '../game/open-house.ts';
+import {signatures} from './open-house.ts';
 import {witnessCard} from '../art/mouse-witness.ts';
 import {hearing,hearingKey} from '../game/mouse-hearing.ts';
 import type {WorkshopState} from '../game/live-workshop.ts';
@@ -7,8 +9,9 @@ import './mouse-hearing.css';
 function votes(owner:string){
  try{return localStorage.getItem(hearingKey(owner));}catch{return null;}
 }
-export function residentDeeds(owner:string,s:WorkshopState,field?:FieldDeeds){
+export function residentDeeds(owner:string,s:WorkshopState,field?:FieldDeeds,solo=false){
  const rows=titleDeeds(s,field);
+ if(solo)rows.push(hostDeed(signatures(owner,s)));
  const award=hearing(s,votes(owner)).award;
  if(award)rows.push(award);
  return rows;

@@ -4,3 +4,6 @@
 .room-plans :is(input,select) { padding:.35em; background:#fff9e8; border:1px solid #855d42; color:#2c392e; }
 .room-plans .room-plan-art { max-width:358px; margin:.6em auto; }
 .room-plans [role=status] { border-left:4px solid #32624b; padding-left:.5em; }
+.room-plans .guestbook { background:#fff5d9; border:1px solid #b3935e; padding:.6rem; margin:.5rem 0; border-radius:.4rem; }
+.room-plans .guestbook h4 { margin:0; font-size:1rem; color:#74451e; }
+.room-plans .guestbook p { font:italic 1rem/1.45 Georgia,serif; color:#203f39; }

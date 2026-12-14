@@ -26,16 +26,10 @@ export function supper(read:()=>boolean[]|undefined,visit:(i:number)=>void){
   const count=signed.filter(Boolean).length;
   title.textContent='Table talk · '+count+' of '+visitors.length+' guests';
   const options=(seat:HTMLSelectElement,exclude:number)=>{
+   const choices=visitors.map((_,i)=>i).filter(i=>i!==exclude&&(seat===second||signed[i]));
    const previous=seat.value;
-   seat.replaceChildren();
-   visitors.forEach(([name],i)=>{
-    if(i!==exclude&&(seat===second||signed[i]))seat.add(new Option(name+(signed[i]?'':' · invite first'),String(i)));
-   });
-   if(Array.from(seat.options).some(o=>o.value===previous))seat.value=previous;
-   else if(seat===second){
-    const available=Array.from(seat.options).find(o=>signed[Number(o.value)]);
-    if(available)seat.value=available.value;
-   }
+   seat.replaceChildren(...choices.map(i=>new Option(visitors[i][0]+(signed[i]?'':' · invite first'),String(i))));
+   seat.value=choices.some(i=>String(i)===previous)?previous:String(choices.find(i=>signed[i])??choices[0]);
   };
   options(first,-1);
   options(second,Number(first.value));

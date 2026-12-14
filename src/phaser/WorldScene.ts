@@ -1,3 +1,4 @@
+import {practiceMarker} from './BriarBoundary.ts';
 import {ECHO_CLEFT} from '../game/unclaimed-parcel.ts';
 import type {Portrait} from '../game/portrait.ts';
 import {paintTravelerSheet} from '../art/portrait.ts';
@@ -2314,17 +2315,12 @@ export class WorldScene extends Phaser.Scene {
       this.briarArt=new BriarHollowArt(this);
       const {x:postX,y:postY}=BRIAR_PRACTICE_SIGN;
       const post=this.add.graphics().setPosition((postX+.5)*TILE,(postY+.5)*TILE).setDepth((postY+.5)*TILE-1);
-      post.fillStyle(0x3d473b,.18).fillEllipse(0,1,28,8);
-      post.fillStyle(0x936e52).lineStyle(2,0x39473b).fillRect(-3,-32,6,34).strokeRect(-3,-32,6,34);
-      post.fillStyle(0x536d5a).fillRoundedRect(-15,-36,30,18,3).strokeRoundedRect(-15,-36,30,18,3);
-      post.lineStyle(2,0xe7d6aa).beginPath().moveTo(-7,-27).lineTo(7,-27).moveTo(2,-31).lineTo(7,-27).lineTo(2,-23).strokePath();
+      practiceMarker(post,false);
       const hollowSign=(x:number,y:number,title:string)=>wayplate(this,x*TILE,y*TILE,title);
       hollowSign(postX+.35,postY+.92,'Rematch');
       const mossward=this.add.graphics({x:(MOSSWARD_POST.point.x+.5)*TILE,y:(MOSSWARD_POST.point.y+.5)*TILE})
        .setDepth((MOSSWARD_POST.point.y+.5)*TILE-1);
-      mossward.fillStyle(0x785f42).fillRect(-2,-28,4,28);
-      mossward.fillStyle(0xa5ae79).lineStyle(2,0x3c513d).fillRoundedRect(-16,-32,32,20,3).strokeRoundedRect(-16,-32,32,20,3);
-      mossward.lineStyle(1.6,0x45593d).lineBetween(0,-17,-10,-25).lineBetween(0,-17,0,-28).lineBetween(0,-17,10,-25);
+      practiceMarker(mossward,true);
       hollowSign(MOSSWARD_POST.point.x+.82,MOSSWARD_POST.point.y+1.86,'Wide sweep');
       hollowSign(BRIAR_PRINT_STOP.point.x+.36,BRIAR_PRINT_STOP.point.y+1.03,'Print press');
       for(const [x,y,kind] of [[7.3,6.8,'birch'],[18.5,6.9,'oak'],[5.3,14.25,'oak'],[20.5,14.3,'fruit']] as const){

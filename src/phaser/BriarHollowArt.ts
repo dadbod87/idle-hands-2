@@ -64,7 +64,20 @@ export class BriarHollowArt {
   this.fireflies=scene.add.graphics().setDepth(-.15).setVisible(false);
   const press=pixel(BRIAR_PRINT_STOP.point);
   const stand=scene.add.graphics().setPosition(press.x,press.y).setDepth(press.y);
-  stand.fillStyle(0x687652,.38).fillEllipse(0,4,52,12);
+  stand.fillStyle(0x414930,.22).fillEllipse(7,5,67,16).fillEllipse(2,3,47,11);
+  // The roller sits behind the proof sheet. Keep the crank clear of the reward marker.
+  for(const x of [-18,18]){
+   stand.fillStyle(0x493629).fillRoundedRect(x-4,-40,8,46,2);
+   stand.fillStyle(0xba7944).fillRect(x-2,-38,4,15);
+   stand.fillStyle(0xfad383).fillRect(x-2,-38,2,10);
+  }
+  stand.fillStyle(0x423633).fillRoundedRect(-23,-42,46,11,4);
+  stand.fillStyle(0x49605a).fillRoundedRect(-21,-40,42,7,3);
+  stand.lineStyle(2,0x94ac93).lineBetween(-17,-39,17,-39);
+  stand.lineStyle(4,0x493629).lineBetween(22,-36,27,-36).lineBetween(27,-36,31,-46);
+  stand.fillStyle(0x493629).fillCircle(31,-46,5);
+  stand.fillStyle(0xd39145).fillCircle(31,-46,3.5);
+  stand.fillStyle(0xffe7a3).fillCircle(30,-47,1.6);
   stand.fillStyle(0x906a44,1).fillRoundedRect(-21,-22,42,24,4);
   stand.lineStyle(2,0x5d4932,1).strokeRoundedRect(-21,-22,42,24,4);
   stand.fillStyle(0xd9b888,1).fillRoundedRect(-25,-27,50,11,3);
@@ -77,7 +90,11 @@ export class BriarHollowArt {
   stand.fillStyle(0x91ab66).fillEllipse(0,-7,11,6);
   stand.lineStyle(1,0xffdf9e).lineBetween(-4,-5,4,-9);
   stand.lineStyle(1,0x977259).lineBetween(-6,-31,6,-31).lineBetween(-6,-28,1,-28);
-  this.pressMark=scene.add.graphics().setPosition(press.x,press.y-43).setDepth(press.y+1).setVisible(false);
+  for(const x of [-20,20]){
+   stand.fillStyle(0x573827).fillCircle(x,-21,2.6);
+   stand.fillStyle(0xf7ca73).fillCircle(x,-22,1.8);
+  }
+  this.pressMark=scene.add.graphics().setPosition(press.x,press.y-47).setDepth(press.y+1).setVisible(false);
   this.pressMark.fillStyle(0xf2cb7d,1).fillTriangle(-7,-7,7,-7,0,0);
   this.pressMark.lineStyle(2,0x705435,1).strokeTriangle(-7,-7,7,-7,0,0);
   this.highChalk=scene.add.graphics().setDepth(495);

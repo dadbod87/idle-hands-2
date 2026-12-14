@@ -16,6 +16,10 @@ export function briarBoundary(ink:Ink){
  // Short outside rails lead to the open center. Do not suggest a solid barrier.
  for(const side of [-1,1]){
   const start=side===1?x:end;
+  ink.fillStyle(0x39432f,.18).fillEllipse(start+side*33+6,y+5,94,11);
+  for(let radius=46;radius>=6;radius-=5){
+   ink.fillStyle(0xffce69,.055).fillCircle(start,y-30,radius);
+  }
   for(const offset of [-9,0]){
    ink.lineStyle(6,0x553e2d,1).lineBetween(start,y+offset,start+side*68,y+offset);
    ink.lineStyle(3,0xb87b44,1).lineBetween(start,y+offset-1,start+side*68,y+offset-1);
@@ -64,5 +68,39 @@ export function briarBoundary(ink:Ink){
     ink.fillStyle(0xf9d36e).fillCircle(px+n*7,tip,1.3);
    }
   }
+ }
+}
+
+// A carved return arrow and a leaf fan distinguish the posts even without color.
+export function practiceMarker(g:Ink,fan:boolean){
+ const y=fan?-23:-28;
+ g.fillStyle(0x384533,.2).fillEllipse(7,3,39,10).fillEllipse(1,1,20,7);
+ g.fillStyle(0x463932).fillRoundedRect(-5,y,10,2-y,2);
+ g.fillStyle(0x96613f).fillRect(-3,y,6,-y);
+ g.fillStyle(0xd49558).fillRect(-3,y,2,-y);
+ g.fillStyle(0x4c342b,.7).fillRect(-3,y+10,6,5);
+ g.fillStyle(0x433932).fillRoundedRect(-20,y-12,40,26,5);
+ g.fillStyle(0x805335).fillRoundedRect(-18,y-10,36,22,4);
+ g.fillStyle(0xe5b376).fillRoundedRect(-18,y-11,36,20,4);
+ g.fillStyle(0x553c31).fillRoundedRect(-17,y-9,34,18,3);
+ g.fillStyle(fan?0x556635:0x274e46).fillRoundedRect(-15,y-8,30,15,2);
+ g.lineStyle(1,0xffdc8e).lineBetween(-15,y-11,12,y-11);
+ for(const x of [-16,16]){
+  g.fillStyle(0x402e26).fillCircle(x,y,2.1);
+  g.fillStyle(0xf6c875).fillCircle(x,y-1,1.45);
+ }
+ if(fan){
+  for(const side of [-1,0,1]){
+   g.lineStyle(2.5,0xf4e4a8).lineBetween(0,y+5,side*9,y-(side?3:6));
+   g.fillStyle(0xfceabe).fillCircle(side*9,y-(side?3:6),1.7);
+  }
+  g.fillStyle(0xd78a42).fillCircle(0,y+4,2);
+ }else{
+  g.lineStyle(2.4,0xffe8ac).beginPath().arc(-1,y,6,.1,Math.PI*1.6).strokePath();
+  g.fillStyle(0xffe8ac).fillTriangle(-1,y-10,6,y-5,-2,y-2);
+ }
+ for(const side of [-1,1]){
+  g.fillStyle(0x526444).fillTriangle(side*5,2,side*11,2,side*14,-6);
+  g.fillStyle(0xa5b667).fillTriangle(side*5,2,side*9,1,side*7,-7);
  }
 }

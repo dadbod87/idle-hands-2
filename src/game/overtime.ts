@@ -4,9 +4,8 @@ import {HOPPER_MOVEMENT,stepHopper,type HopperMotion,type HopperStep} from './pu
 // Leave time to close the distance after retreating beyond the splash.
 export const OVERTIME_TIMING={windupSeconds:HOPPER_MOVEMENT.windupSeconds,restSeconds:1.7} as const;
 
-// In the optional solo shift every lunge lands before a fresh, stationary
-// splash warning begins. Give the player the entire warning to change course.
-// No recovery frame exists between these two attacks.
+// In Double Time the first lunge hands off to one further lunge.
+// Both shifts leave a full splash warning before the counter.
 export function overtimeStep(m:HopperMotion,player:Point,dt:number,doubleTime=false):HopperStep{
  const result=stepHopper(m,player,dt,9,OVERTIME_TIMING);
  const next=result.motion;
@@ -20,3 +19,11 @@ export function overtimeStep(m:HopperMotion,player:Point,dt:number,doubleTime=fa
 }
 
 export const shiftTitle=(award?:'bell'|'silent')=>award==='silent'?'Silent bell':award==='bell'?'Night bell':'Overtime';
+
+
+export const rushCue=(m:HopperMotion)=>m.secondRush?'double-croak':m.pattern;
+export function skimHint(m:HopperMotion){
+ const reset='Skim · Step ready again.';
+ if(m.phase!=='windup')return reset;
+ return reset+(m.secondRush?' Cross the new lane!':' Run clear of the splash!');
+}

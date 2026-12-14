@@ -1,5 +1,5 @@
 import {paintShiftBell} from '../art/shift-bell.ts';
-import {OVERTIME_TIMING,overtimeStep,shiftTitle} from '../game/overtime.ts';
+import {rushCue,skimHint,OVERTIME_TIMING,overtimeStep,shiftTitle} from '../game/overtime.ts';
 import {SockReview} from '../game/sock-review.ts';
 import {drySocksCard} from './dry-socks.ts';
 import {canSkim,SLUICE_STEP,SluiceStep} from '../game/sluice-step.ts';
@@ -543,10 +543,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const previous=hopper;
     const next=state.overtime?overtimeStep(previous,context.position,dt,state.doubleTime):stepHopper(previous,context.position,dt,state.fight.health);
     if(!next.impact||now>=retryAt){
-     if(previous.phase!=='windup'&&next.motion.phase==='windup')host.cue(next.motion.pattern);
+     if(previous.phase!=='windup'&&next.motion.phase==='windup')host.cue(rushCue(next.motion));
      if(stride.resolve(previous,next.motion,!!next.impact,context.position,now)){
       host.cue('skim');
-      host.feedback(next.motion.phase==='windup'?'Skim · Step ready again. Run clear of the splash!':'Skim · Step ready again.');
+      host.feedback(skimHint(next.motion));
      }
      hopper=next.motion;
      if(next.impact)void combatAction(next.impact==='braced'?'guard':next.impact==='splash'?'splash-hit':'hit',previous);

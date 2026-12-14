@@ -113,3 +113,23 @@ test('Double Time locks a fresh second rush before the splash with a single open
   assert.equal(swingFieldWeapon(m,{x:17,y:9.2},'rod')?.hit,'counter');
  }
 });
+
+import {rushCue,skimHint} from '../src/game/overtime.ts';
+import {renderFieldCue} from '../src/audio/combat-cues.ts';
+
+test('the first Double Time Skim calls a second rush before any splash instruction',()=>{
+ const second={...freshHopper(),phase:'windup' as const,secondRush:true as const};
+ assert.equal(rushCue(second),'double-croak');
+ assert.match(skimHint(second),/new lane/);
+ assert.doesNotMatch(skimHint(second),/splash/);
+ const splash={...second,pattern:'splash' as const,secondRush:undefined};
+ assert.equal(rushCue(splash),'splash');
+ assert.match(skimHint(splash),/splash/);
+ for(const rate of [22050,44100,48000]){
+  const clip=renderFieldCue('double-croak',rate);
+  const range=(a:number,b:number)=>clip.slice(Math.ceil(rate*a),Math.floor(rate*b));
+  assert.ok(range(.01,.07).some(x=>Math.abs(x)>.05));
+  assert.ok(range(.08,.097).every(x=>x===0));
+  assert.ok(range(.11,.17).some(x=>Math.abs(x)>.05));
+ }
+});

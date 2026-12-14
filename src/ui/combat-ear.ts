@@ -2,6 +2,7 @@ import type {WorldSounds} from '../audio/world-sounds.ts';
 
 const signals=[
  ['lunge','Hopper lunge','A low rising croak. Step to one side of the long mark.'],
+ ['double-croak','Second rush','Two short croaks. Cross the new lane. The splash comes next.'],
  ['splash','Hopper splash','A wet hiss. Keep moving until both feet leave the circle.'],
  ['briar-rustle','Bailiff rush','Leaves rustle as his shoulders drop. Dodge across the lane.'],
  ['sweep','Paw sweep','Two swishes. Circle behind the paw or move beyond the fan.'],

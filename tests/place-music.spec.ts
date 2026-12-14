@@ -831,16 +831,16 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   await page.locator('#toggle-effects').click();
   await expect(page.locator('#toggle-effects')).toHaveText('Turn off effects');
   const before=(await evidence(page)).effects.length;
-  for(const name of ['Hopper lunge','Hopper splash','Bailiff rush','Paw sweep','Counter ready','Counter landed'])await click(name);
-  expect((await evidence(page)).effects.length).toBe(before+6);
+  for(const name of ['Hopper lunge','Second rush','Hopper splash','Bailiff rush','Paw sweep','Counter ready','Counter landed'])await click(name);
+  expect((await evidence(page)).effects.length).toBe(before+7);
   await click('Test my ear');
   await click('Hear it again');
   const samples=(await evidence(page)).effects;
-  expect(samples.length).toBe(before+8);
+  expect(samples.length).toBe(before+9);
   expect(samples.at(-1)).toBe(samples.at(-2));
   await click('Paw sweep');
   await expect(panel).toContainText('of 1');
-  expect((await evidence(page)).effects.length).toBe(before+8);
+  expect((await evidence(page)).effects.length).toBe(before+9);
   await panel.scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('ear-'+width+'.png')});
   expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
@@ -850,6 +850,6 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   await page.keyboard.press('Home');
   await click('Counter ready');
   await expect(panel).toContainText('Raise Combat and warnings');
-  expect((await evidence(page)).effects.length).toBe(before+8);
+  expect((await evidence(page)).effects.length).toBe(before+9);
  });
 }

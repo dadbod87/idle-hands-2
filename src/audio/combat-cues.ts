@@ -1,4 +1,4 @@
-export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell'] as const;
+export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell','double-croak'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
@@ -9,6 +9,7 @@ const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number
  opening:{body:659.25,tail:987.77,seconds:.179,noise:0,gain:.075},
  stamp:{body:156,tail:51,seconds:.178,noise:.22,gain:.15},
  seedpod:{body:450,tail:174,seconds:.174,noise:.33,gain:.14},
+ 'double-croak':{body:184,tail:298,seconds:.18,noise:.1,gain:.1},
  lunge:{body:145,tail:225,seconds:.17,noise:.24,gain:.09},
  splash:{body:199,tail:285,seconds:.17,noise:.68,gain:.11},
  'briar-rustle':{body:155,tail:313,seconds:.18,noise:.53,gain:.115},
@@ -41,7 +42,15 @@ export function renderFieldCue(cue:FieldCue,rate:number){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   const grain=(seed/4294967296-.5)*2;
   let sample=fade*(Math.sin(phase)*(1-noise)+grain*noise);
-  if(cue==='skim'){
+  if(cue==='double-croak'){
+   // Two low calls, with a silent gap under the higher Skim sound.
+   const t=i/rate;
+   const reply=t>=.098;
+   const local=reply?t-.098:t;
+   const f=reply?tail:body;
+   const env=local<.078?Math.sin(Math.PI*local/.078)**2:0;
+   sample=env*(.7*Math.sin(2*Math.PI*f*local)+.24*Math.sin(4*Math.PI*f*local)+grain*noise);
+  }else if(cue==='skim'){
    // A tiny skip across the surface. Leave the low end to the splash.
    sample=Math.sin(phase)*Math.sin(Math.PI*part)**2*Math.exp(-2*part);
   }else if(cue==='night-bell'){

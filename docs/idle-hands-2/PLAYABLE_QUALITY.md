@@ -23,3 +23,6 @@ Keep variation stable across visits. Prefer bounded reused textures, visible-onl
 - Compare pausing on a sentence with reading the full page using reduced motion. Check the first line and final word on actual handheld speakers and headphones.
 - Follow a dyed Carpenter or Angler from the fitting room into the square and past another player. Check the hand prop at doorways, during a turn and on entering combat. Revisit any headwear that obscures an expression.
 - Try the short landscape wardrobe at enlarged text sizes. Test whether a first-time player discovers the lower pieces without prompting. The mirror and action should remain usable as the list grows.
+
+- Two local players now arrive apart and can step clear by keyboard or touch. Try a larger group and high latency. Three approach spots cannot guarantee separation for a crowd. Check manually steered crossings and names near the antlers.
+- After the Collector, compare the Flooded archive and Valve gallery with the illuminated iron floor. Maintain clear attack boundaries and uninterrupted routes. Verify on real phones in both orientations.

@@ -1,3 +1,7 @@
+## December 14 afternoon · Stormhart and the Collector
+
+Resume IH2-248 at 1bc37073 or a descendant. In the local company town, follow the thunder with two residents. On the first mark, try steering with the keyboard on one screen and tapping an arrow on the other. Watch the ward send lightning back. In the shared Lower Pumpworks, check the two-line reward at the wheelhouse, follow the Spillway and try the Collector on touch. These encounters need their respective local servers. See [Mac handoff](handoffs/2026-12-14-mac.md) and [evidence](../evidence/IH2-248/README.md).
+
 ## December 14 afternoon · The crossing and fitting room
 
 Continue IH2-248 at 18a7323b or newer on feat/stormhart-footwork. Read the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting any tests. The optional solo prologue and shared arrival follow the recorded voice. Try pausing between words. In solo, open your character and choose Wardrobe to compare a profession outfit, mix pieces and save a dyed look. Check the outdoor silhouette after closing the panel. See [local evidence](../evidence/IH2-248/README.md).

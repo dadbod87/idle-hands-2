@@ -35,6 +35,8 @@ type FoeArt={ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;appea
 function hardware(brush:Phaser.GameObjects.Graphics,x:number,y:number,w:number,h:number,fill:number){
   brush.fillStyle(outline,1).fillRoundedRect(x-3,y-3,w+6,h+6,3);
   brush.fillStyle(fill,1).fillRoundedRect(x,y,w,h,2);
+  brush.fillStyle(0xffedbd,.46).fillRect(x+2,y+1,w-4,2).fillRect(x+1,y+3,2,h-6);
+  brush.fillStyle(0x191c26,.36).fillRect(x+1,y+h-4,w-2,4).fillRect(x+w-4,y+2,4,h-6);
 }
 
 function diamond(ink:Phaser.GameObjects.Graphics,x:number,y:number,radius:number,color:number,alpha:number){
@@ -203,14 +205,26 @@ export class LowerWorksArt {
     const plates=finish?.surface==='plates';
     ink.fillStyle(outline,1).fillRoundedRect(x-5,y-5,w+10,h+10,6);
     ink.fillStyle(finish?.tone??stone[kind],1).fillRect(x,y,w,h);
+    // Paint a shallow return at the wall. Keep the walking surface free of
+    // bright bands that could read as warning rings or trail markings.
+    for(const edge of [5,12,23]){
+      ink.fillStyle(0x1b1b25,.085).fillRect(x,y,w,edge)
+        .fillRect(x,y+edge,edge,h-edge).fillRect(x+w-edge,y+edge,edge,h-edge);
+    }
+    ink.fillStyle(0xf3cc95,.25).fillRect(x+1,y+h-3,w-2,2);
     if(wood||brick){
       const course=wood?16:12,length=wood?113:46;
       for(let row=0;row*course<h;row++){
         const from=y+row*course,depth=Math.min(course,y+h-from);
         ink.fillStyle(row%2?0x392f24:0xf8dcab,.07).fillRect(x,from,w,depth);
         ink.lineStyle(1,0x4c4134,.38).lineBetween(x,from,x+w,from);
+        if(depth>2)ink.fillStyle(0xffeac1,.16).fillRect(x,from+1,w,1);
         for(let joint=x+length-(row%2?length*.5:0);joint<x+w;joint+=length){
           ink.lineBetween(joint,from,joint,from+depth);
+          if(wood&&joint+9<x+w){
+            ink.fillStyle(outline,.46).fillCircle(joint+5,from+5,1.5);
+            ink.fillStyle(0xf8d4a0,.36).fillRect(joint+4,from+4,2,1);
+          }
         }
       }
       return;
@@ -220,7 +234,15 @@ export class LowerWorksArt {
       ink.fillStyle((row+column)%2?0xefdfb1:0x352f27,plates ? .055 : .10).fillRect(tx+1,ty+1,TILE-2,TILE-2);
       if(plates){
         ink.lineStyle(1,outline,.24).strokeRect(tx+.5,ty+.5,TILE-1,TILE-1);
-        if((row+column)%2===0)ink.fillStyle(outline,.38).fillCircle(tx+5,ty+5,1.5).fillCircle(tx+TILE-5,ty+TILE-5,1.5);
+        ink.fillStyle(0xffeab8,.22).fillRect(tx+2,ty+1,TILE-4,1).fillRect(tx+1,ty+2,1,TILE-4);
+        ink.fillStyle(0x182330,.20).fillRect(tx+2,ty+TILE-3,TILE-3,2).fillRect(tx+TILE-3,ty+2,2,TILE-5);
+        if((row+column)%2===0){
+          ink.fillStyle(outline,.52).fillCircle(tx+5,ty+5,2).fillCircle(tx+TILE-5,ty+TILE-5,2);
+          ink.fillStyle(0xf3dbac,.68).fillCircle(tx+4.5,ty+4.5,1).fillCircle(tx+TILE-5.5,ty+TILE-5.5,1);
+        }
+        if((row*13+column*7)%9===0){
+          ink.lineStyle(1,0xffe1ab,.22).lineBetween(tx+9,ty+17,tx+16,ty+11).lineBetween(tx+14,ty+17,tx+17,ty+14);
+        }
       }else if((row*13+column*7)%11===0)ink.fillStyle(outline,.30).fillRect(tx+10,ty+8,8,2);
     }
     if(kind==='water'){
@@ -296,6 +318,7 @@ export class LowerWorksArt {
     const lamps=this.room===LOWER_ROOMS[0]?[[8,26],[12,19],[12,11],[24,9],[39,9],[49,10]]:[[18,33],[19,27],[18,21],[18,14],[30,13]];
     for(const [x,y] of lamps){
       const cx=pixel(x!),cy=pixel(y!);
+      this.floor.fillStyle(0xffc47a,.055).fillCircle(cx,cy,51).fillCircle(cx,cy,38).fillCircle(cx,cy,28);
       this.floor.fillStyle(0xffdd97,.13).fillCircle(cx,cy,19).fillCircle(cx,cy,11);
       this.floor.fillStyle(outline,1).fillCircle(cx,cy,5);
       this.floor.fillStyle(0xf8d683,1).fillCircle(cx,cy,3);

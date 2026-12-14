@@ -859,3 +859,7 @@ Three material bundles and seven furnishings now carry directional light, cast s
 The full run surfaced four historical artwork checks after 47f5e0c3. Restored the exact archived home and carpentry sources and vectors, leaving all four historical baselines intact. Twenty playable variants now live in public/art/joinery. Verified identical rendered source bytes to the new illustrations from 47f5e0c3 and added a clean regeneration, size and fingerprint check. Rechecked all four historical tests in a run with 970 passes and 86 skips. Plan and design checks passed. The browser request interception tests now target the playable paths.
 
 Reviewed the WorldScene loader changes and the single bench sign. It now switches among Work bench, In progress and Finished, returning to the name after collection. The 320px capture shows the whole status and the flower together. Four focused browser cases passed for Bag ownership, a full workshop, fallback icons and deferred workshop loads. Two bench checks passed before and after adding caption assertions. Shared home fixture coverage on this revision remains separate.
+
+### December 14 · Light below the stairs
+
+Beveled plates, rivets, brick courses, lamp spill and shaded chest edges in the Lower Pumpworks retain the existing routes and attack overlays. Checked the kiln mouth and Wheelhouse turn during the touch outing. Build and 57 focused checks passed. The complete touch result is pending.

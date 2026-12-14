@@ -1466,13 +1466,18 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    };
    await page.locator('[data-phase=windup][data-pattern=lunge]').waitFor();
    await walk({x:16.25,y:11.15});
-   await expect(page.locator('.pump-control-status:visible')).toHaveText('Move closer',{timeout:3000});
+   // Synchronize to the first visible frame. Backoff polling can spend
+   // most of a 1.18 s opening waiting to notice that it has begun.
+   const cue=(label:string,timeout:number)=>page.waitForFunction(label=>
+    [...document.querySelectorAll('.pump-control-status')].some(el=>el.getClientRects().length&&el.textContent===label),
+    label,{timeout,polling:'raf'});
+   await cue('Move closer',3000);
    const open=(await read(page))!;
    const spot=lungeReturn(open.combat.hopper,open.position,'rod');
    expect(spot).toBeTruthy();
    await page.screenshot({path:info.outputPath('return-'+width+'.png')});
    await walk(spot!);
-   await expect(page.locator('.pump-control-status:visible')).toHaveText('Counter now',{timeout:1200});
+   await cue('Counter now',1200);
    if(width<1000)await page.getByRole('button',{name:'Strike',exact:true}).tap();else await page.keyboard.press('Space');
    await expect.poll(async()=>(await read(page))?.combat.enemyHealth,{timeout:900,intervals:[16]}).toBe(5);
    expect((await read(page))?.state.health).toBe(8);

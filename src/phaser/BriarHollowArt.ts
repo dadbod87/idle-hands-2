@@ -1,3 +1,4 @@
+import {hollowCanopy} from './HollowCanopy.ts';
 import {hollowCount} from '../art/hollow-count.ts';
 import {hollowGait,mosswardBeat,bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
 import {briarBoundary} from './BriarBoundary.ts';
@@ -70,6 +71,12 @@ export class BriarHollowArt {
   stand.lineStyle(2,0x5d4932,1).strokeRoundedRect(-25,-27,50,11,3);
   stand.fillStyle(0xece0b5,1).fillRect(-10,-34,21,10);
   stand.lineStyle(2,0x907d51,1).strokeRect(-10,-34,21,10);
+  stand.fillStyle(0x50342b,.52).fillRect(-20,-16,40,4).fillRect(13,-13,7,14);
+  stand.lineStyle(2,0xffdf9e).lineBetween(-21,-25,19,-25).lineBetween(-17,-11,-17,-2);
+  stand.fillStyle(0x384c37).fillRoundedRect(-9,-12,18,11,2);
+  stand.fillStyle(0x91ab66).fillEllipse(0,-7,11,6);
+  stand.lineStyle(1,0xffdf9e).lineBetween(-4,-5,4,-9);
+  stand.lineStyle(1,0x977259).lineBetween(-6,-31,6,-31).lineBetween(-6,-28,1,-28);
   this.pressMark=scene.add.graphics().setPosition(press.x,press.y-43).setDepth(press.y+1).setVisible(false);
   this.pressMark.fillStyle(0xf2cb7d,1).fillTriangle(-7,-7,7,-7,0,0);
   this.pressMark.lineStyle(2,0x705435,1).strokeTriangle(-7,-7,7,-7,0,0);
@@ -127,27 +134,6 @@ export class BriarHollowArt {
    const mixed=Math.imul(seed^(seed>>>16),0x119de1f3);
    return ((mixed^(mixed>>>15))>>>0)/4294967296;
   };
-  // Distant trunks stay outside the playable ground. Their muted edges break up
-  // the outer color field without looking like additional destinations.
-  for(let i=0;i<63;i++){
-   const side=i<19?-1:i<38?1:0;
-   const x=side===0?(-23+scatter(i,5)*72)*TILE:
-    (side<0?-2-scatter(i,3)*25:28+scatter(i,3)*25)*TILE;
-   const y=(side===0?-1-scatter(i,4)*10:-8+scatter(i,4)*42)*TILE;
-   const scale=.55+scatter(i,6)*1.2;
-   ink.fillStyle(0x667961,.26).fillEllipse(x,y+5,76*scale,20*scale);
-   ink.fillStyle(0x78836a,.9).fillRoundedRect(x-4*scale,y-36*scale,8*scale,38*scale,2);
-   if(i%3===0){
-    ink.fillStyle(0x778d6d,.91).fillTriangle(x-36*scale,y-14*scale,x+36*scale,y-14*scale,x,y-89*scale);
-    ink.fillStyle(0x829675,1).fillTriangle(x-28*scale,y-37*scale,x+27*scale,y-37*scale,x,y-97*scale);
-    ink.fillStyle(0x94a37d,.62).fillTriangle(x-15*scale,y-68*scale,x+12*scale,y-68*scale,x,y-96*scale);
-   }else{
-    ink.fillStyle(0x778d6c,.92).fillEllipse(x-19*scale,y-35*scale,48*scale,40*scale)
-     .fillEllipse(x+21*scale,y-34*scale,51*scale,42*scale);
-    ink.fillStyle(0x849975,.96).fillEllipse(x,y-48*scale,73*scale,52*scale);
-    ink.fillStyle(0x95a37b,.72).fillEllipse(x-10*scale,y-58*scale,44*scale,18*scale);
-   }
-  }
   for(let i=0;i<74;i++){
    const x=(scatter(i,1)*width),y=(scatter(i,2)*height);
    const central=x>7*TILE&&x<19*TILE&&y>5*TILE&&y<13*TILE;
@@ -158,6 +144,7 @@ export class BriarHollowArt {
    unit(11.0,38),unit(13.6,30),unit(11.0,23.1),unit(11.9,20.8),
    unit(12.85,17.9),unit(12.45,16.1),unit(11.65,15.3),unit(12.65,12.95),
   ]).getPoints(84);
+  hollowCanopy(scene,path);
   // Paint the bed in layers so there is one edge and no seam around the bend.
   for(const [color,wide] of [[0x9b926b,37],[0xb3a079,32],[0xc9b888,28]] as const){
    ink.fillStyle(color,1);
@@ -200,6 +187,12 @@ export class BriarHollowArt {
     const offset=index%2===0?(i%2)*-3:(1-i%2)*-3;
     shrub.fillStyle(i%2?leaf:base,1).fillEllipse(cx,cy+offset,w,h);
     shrub.lineStyle(1.6,0x536a50,1).strokeEllipse(cx,cy+offset,w,h);
+    shrub.fillStyle(0x243e35,.32).fillEllipse(cx+1,cy+offset+4,w*.78,h*.48);
+    for(const k of [-1,0,1]){
+     const u=cx+k*w*.24,v=cy+offset-3+(k===0?-3:0);
+     shrub.fillStyle(i%2?leaf:base).fillEllipse(u,v,w*.43,h*.56);
+     shrub.fillStyle(light,.74).fillEllipse(u-1,v-2,5,3);
+    }
     shrub.lineStyle(1.35,light,.9).lineBetween(cx-5,cy+offset+2,cx+5,cy+offset-3);
     if(fruit&&i%2===1)shrub.fillStyle(fruit,1).fillCircle(cx+8,cy+offset+2,2.9).fillCircle(cx+11,cy+offset-2,2.2);
    }

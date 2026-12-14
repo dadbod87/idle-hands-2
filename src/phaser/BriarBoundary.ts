@@ -29,6 +29,14 @@ export function briarBoundary(ink:Ink){
    ink.fillStyle(0xf4c67b).fillEllipse(post,y-21,11,5);
    ink.fillStyle(0x97613e).fillEllipse(post,y-21,6,2);
    for(const k of [-14,-11])ink.lineStyle(2,0xf9da91).lineBetween(post-6,y+k,post+6,y+k-1);
+   if(!gap){
+    ink.fillStyle(0x393935).fillRoundedRect(post-7,y-39,14,18,3);
+    ink.fillTriangle(post-9,y-37,post+9,y-37,post,y-45);
+    ink.fillStyle(0xb27b41).fillTriangle(post-6,y-39,post+2,y-39,post,y-44);
+    ink.fillStyle(0xf7bd58).fillRect(post-5,y-35,10,11);
+    ink.fillStyle(0xffefa8).fillRect(post-4,y-34,6,8);
+    ink.fillStyle(0x72452c).fillRect(post,y-35,1,11);
+   }
    if(gap){
     ink.fillStyle(0x285646).fillTriangle(post-7,y-14,post+7,y-14,post,y-2);
     ink.fillStyle(0xf8cf68).fillCircle(post,y-10,2.2);

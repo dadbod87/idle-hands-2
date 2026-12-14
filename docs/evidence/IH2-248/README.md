@@ -883,3 +883,11 @@ A Chrome run with two synthetic residents in isolated PostgreSQL verified the fi
 ### December 14 · Keep Hit under the thumb
 
 At 320px and double text, Confirming broke in the middle of the word. Shortened the acknowledgement to Sent and gave the readout more room. The two-resident run passed, but comparing captures showed that a one-line acknowledgement moved Hit by 15px. Reserved two lines on narrow phones. The next run reached the paired counter with the warning and opening button centers within two pixels. Reviewed both captures. Build and eleven focused checks passed. Full rerun still in progress.
+
+### December 14 · Lanterns at the safe trail
+
+The full paired browser rerun on 55a1fae3 passed. At that revision the portable build, offline suite and buffered second tap also passed at 320, 667 and 1280.
+
+Briar Hollow now has a layered forest beyond the walkable ground, wildflowers, low turf, a worn trail, a carved print press and two lanterns on the outside posts. Reviewed the WorldScene change to the five signs. Only the route back to Inkwood uses gold. Kept the middle open for the bear, chalk and swing. The far trees share a single cached texture. Re-entering the clearing reuses the ridge, three crowns and ground cover. A draw probe verifies that no new trunks sit in walkable space and the ridge is drawn once.
+
+Two Chrome passes with fictional Briar Rowan and Briar Moss covered the 320px double-text rush, buffered hit positions, desktop keyboard counter, print and second opponent. The second pass included the cached ridge and final signs. No changes to encounter or save rules. Build, plan, design and 972 checks passed with 86 skips before adding the cache test. A further 27 focused checks passed including that test. Physical device and uncoached observations remain open.

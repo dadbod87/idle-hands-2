@@ -282,7 +282,7 @@
  margin:-57px 0 0 -72px;
  background:
   radial-gradient(ellipse 63px 51px at 50% 43%, rgba(255,218,141,.46), rgba(247,186,100,.15) 58%, transparent 100%),
-  radial-gradient(ellipse 67px 29px at 50% 79%, rgba(255,211,131,.24), transparent 100%);
+  radial-gradient(ellipse 72px 30px at 50% 77%, rgba(255,215,143,.31), rgba(252,191,95,.20) 52%, rgba(248,177,89,0) 100%);
 }
 
 /* Keep the folded chart and its bookmarks aligned when the dialog grows. */

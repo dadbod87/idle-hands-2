@@ -1,3 +1,7 @@
+## December 14 afternoon · First room and harvest
+
+Resume IH2-248 at e42f41b4 or a descendant on feat/stormhart-footwork. See the [first planter and harvest evidence](../evidence/IH2-248/README.md) and [Mac handoff](handoffs/2026-12-14-mac.md). Try moving an optimistic planter from the bench to the window in preview. While a radish grows, try Ada’s stake errand. Confirm the first harvest with the activity volume up or muted. The lantern and bed text work without audio.
+
 ## December 14 afternoon · Stormhart and the Collector
 
 Resume IH2-248 at 1bc37073 or a descendant. In the local company town, follow the thunder with two residents. On the first mark, try steering with the keyboard on one screen and tapping an arrow on the other. Watch the ward send lightning back. In the shared Lower Pumpworks, check the two-line reward at the wheelhouse, follow the Spillway and try the Collector on touch. These encounters need their respective local servers. See [Mac handoff](handoffs/2026-12-14-mac.md) and [evidence](../evidence/IH2-248/README.md).

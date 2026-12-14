@@ -321,7 +321,8 @@ export class BagView {
   const movableGear=[...Array.from(equipmentList.children) as HTMLElement[],...Array.from(this.headwearCards.values(),entry=>entry.card)];
   this.gearTray=new BagEquipmentTray(this.root,movableGear,owner,this.previews,equipment?.paperDoll,appearance);
   equipmentList.before(this.gearTray.root);
-  filters.after(bagFinder(()=>{
+  // A crowded pocket needs its filter above the expandable tools at large text.
+  filters.after(this.gearTray.filterControl,bagFinder(()=>{
    const results:BagResult[]=[];
    for(const [id,item] of this.items){
     if(item.group==='equipment')continue;

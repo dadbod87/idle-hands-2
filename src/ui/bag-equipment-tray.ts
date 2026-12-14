@@ -75,7 +75,7 @@ export class BagEquipmentTray {
  private readonly items:GearItem[]=[];
  private readonly unbind:(()=>void)[]=[];
  private readonly observer:MutationObserver;
- private readonly filterControl=document.createElement('label');
+ readonly filterControl=document.createElement('label');
  private readonly filterSelect=document.createElement('select');
  private filter:GearFilter='all';
  private readonly reorderButton=document.createElement('button');
@@ -128,7 +128,6 @@ export class BagEquipmentTray {
   };
   this.packedGrid.className='bag-gear-grid';
   this.packed.append(packedTop,this.reorderStatus,this.packedGrid);
-  this.root.append(this.filterControl);
   if(readDoll){
    this.doll=new BagPaperDoll(readDoll);
    this.returnButton.type='button';
@@ -254,6 +253,7 @@ export class BagEquipmentTray {
  open(active:boolean){
   this.active=active;
   this.root.hidden=!active;
+  if(!active)this.filterControl.hidden=true;
   if(!active){this.doll?.enlarge(false);this.returnButton.remove();this.source=undefined;this.setReorder(false);return;}
   this.paint();
   const visible=this.items.filter(item=>!item.card.hidden);
@@ -442,7 +442,7 @@ export class BagEquipmentTray {
   const confirmed=this.items.filter(item=>!item.card.hidden&&this.owned(item));
   const types=new Set(confirmed.filter(item=>this.isPacked(item)).map(item=>this.category(item)));
   const show=confirmed.length>=FILTER_MINIMUM_ITEMS&&types.size>1;
-  this.filterControl.hidden=!show;
+  this.filterControl.hidden=!this.active||!show;
   for(const option of this.filterSelect.options){
    option.disabled=option.value!=='all'&&!types.has(option.value as Exclude<GearFilter,'all'>);
   }

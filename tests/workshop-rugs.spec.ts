@@ -329,3 +329,50 @@ test('Biscuit witnesses · host both guests and reopen a ruling on a phone',asyn
   await page.screenshot({path:info.outputPath('filed-witnesses.png')});
  }finally{await page.close();}
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Table talk · meet a second guest and hear the pair after reload at '+width,async({page},info)=>{
+  await page.setViewportSize({width,height});
+  const save=furnishAllDesigns();
+  save.placements={...roomDesigns[0].layout};
+  await page.addInitScript(save=>{
+   if(localStorage.getItem('ih2:workshop:v2'))return;
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:9,y:10}}));
+  },save);
+  const panel=page.locator('.room-plans'),talk=panel.locator('.table-talk');
+  const act=(name:RegExp)=>panel.getByRole('button',{name}).click();
+  const open=async()=>{
+   await page.locator('#journal').click();
+   await panel.locator(':scope > summary').click();
+  };
+  await page.goto('/');
+  await open();
+  await expect(talk).toBeHidden();
+  await act(/^Plan a visit · Pip/);
+  await act(/^Invite Pip$/);
+  await talk.locator('summary').click();
+  await expect(talk.getByRole('status')).toBeEmpty();
+  await act(/^Plan a visit with The tenant$/);
+  await expect(panel.getByLabel('Furniture plan',{exact:true})).toBeFocused();
+  for(const move of arrangeRoom(save,roomDesigns[1].layout).moves)await act(/^Move /);
+  await act(/^Invite The tenant$/);
+  await page.reload();
+  await open();
+  await talk.locator('summary').click();
+  const room=()=>page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+  const before=await room();
+  await talk.getByLabel('First chair').selectOption('1');
+  await expect(talk.getByLabel('Second chair')).toHaveValue('0');
+  await talk.getByRole('button',{name:'Listen in'}).press('Enter');
+  await expect(talk.getByRole('status')).toContainText('children’s portion');
+  expect(await talk.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+  await expect(talk.getByRole('status').locator('p')).toHaveCount(2);
+  await expect(talk.getByRole('status')).toBeInViewport({ratio:.99});
+  await page.screenshot({path:info.outputPath('supper-'+width+'.png')});
+  await talk.getByLabel('Second chair').selectOption('5');
+  await expect(talk.getByRole('status')).toBeEmpty();
+  await expect(talk.getByRole('button',{name:'Plan a visit with The Bailiff'})).toBeVisible();
+  expect(await room()).toBe(before);
+ });
+}

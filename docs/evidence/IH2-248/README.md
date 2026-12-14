@@ -651,3 +651,9 @@ A wide SVG viewport exposed neighboring poses in the traveler sheet. The portrai
 When a corner has no safe counter, the Bailiff and Mossward still back away. Following into room for two chalk marks now lets the creature stop and turn. It pauses 320 ms and checks the current feet again before starting the full windup. A real retreat across the posts cannot turn back this way. The controls direct a resident still inside toward the center.
 
 A failing first test reproduced the unnecessary retreat. The new tests follow the Bailiff out of the west pocket on the second dodge, check that damage survives, and move during the Mossward's turn and again after its aim locks. All 102 Briar tests passed. Node 24 ran tools/briar/footwork-study.mjs with 100 91371 --fractional --cases --radius=.35 --step --finish-active --reenter. Across six orders there were no remaining timeouts in 4,200 simulated runs. At 300 through 800 ms all 2,400 earned full results. At 900, 1,000 and 1,100 ms the counts were 576, 537 and 152 of 600 respectively. These are scripted reactions, not a human playtest.
+
+### Supper with the neighbors
+
+![Pip and the tenant discussing the menu](supper-320.png)
+
+Table talk uses the existing local guest signatures. All 64 signature combinations were checked for all ordered seat choices. The fifteen distinct conversations require both signatures, including after a reload. Three Chrome sizes covered the first invitation, a second plan, moves, signing, reload, reversing seats and choosing a missing guest. The workshop snapshot was unchanged by listening. The earlier 2abb55ec package passed 904 offline checks, and the unit run passed 949 with 85 skipped.

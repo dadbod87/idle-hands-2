@@ -290,3 +290,7 @@ LEARN A TRADE
   Gathering and Making each earn a title at level 5. Gather 120 materials
   or collect 120 jobs. Review the title under Skills & town progress.
   Previous work counts. Nobody has to make the soup again.
+
+* After one signature, open Table talk in Furniture plans. Choose a
+  second guest to plan their visit. Once both have signed, Listen in.
+  Six guests make fifteen conversations. No furniture is spent.

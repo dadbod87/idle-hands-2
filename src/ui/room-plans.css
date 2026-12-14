@@ -19,3 +19,8 @@
 .biscuit-inquest .case-notes{border-top:1px dashed #906e46}
 .case-notes p{margin:.45rem 0}
 .case-notes li+li{border-top:1px dashed #b3935e;padding-top:.7rem}
+.table-talk {padding:0 .6rem;background:#eef1d9;border:1px solid #688165;border-radius:.4rem;color:#223b31;margin:.5rem 0}
+.table-talk p {margin:.35rem 0 .6rem;line-height:1.4}
+.table-talk [role=status]:empty {margin:0;border:0}
+.table-talk [role=status] {margin:.5rem 0;font:1rem/1.4 Georgia,serif}
+.table-talk [role=status] strong {display:block;color:#634025}

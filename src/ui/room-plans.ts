@@ -1,3 +1,4 @@
+import {supper} from './table-talk.ts';
 import {inquest} from './biscuit-inquest.ts';
 import {roomProject,benchLines,benchEstimate} from './bench-plan.ts';
 import {nextGuest,visitors} from '../game/open-house.ts';
@@ -58,7 +59,9 @@ export function roomPlans(host:Host){
   choosePage();
   select.focus();
  }
- const mystery=inquest(owner,()=>host.owner()===owner?signatures(owner,host.read()):undefined,visit);
+ const signedHere=()=>host.owner()===owner?signatures(owner,host.read()):undefined;
+ const mystery=inquest(owner,signedHere,visit);
+ const talk=supper(signedHere,visit);
  function paint(message=''){
   const state=host.read();
   const signed=signatures(owner,state);
@@ -142,7 +145,7 @@ export function roomPlans(host:Host){
    return false;
   };
   book.show(index-3,owner,state,inside,valid,paint);
-  mystery.paint();
+  mystery.paint();talk.paint();
   if(move){
    const prop=move.kind==='remove'?state.placements[move.slot]!:move.prop;
    const route=move.kind==='remove'?label(move.slot)+' → Bag':(move.fromSlot?label(move.fromSlot):'Bag')+' → '+label(move.slot);
@@ -189,6 +192,6 @@ export function roomPlans(host:Host){
  select.onchange=choosePage;
  swap.onclick=()=>{current=!current;paint();};
  cancel.onclick=()=>paint();
- root.append(heading,help,select,suggestion,preview,status,swap,apply,recipe,list,book.root,mystery.root,input,slot.rename,save,slot.remove,cancel);
+ root.append(heading,help,select,suggestion,preview,status,swap,apply,recipe,list,book.root,mystery.root,talk.root,input,slot.rename,save,slot.remove,cancel);
  return root;
 }

@@ -160,3 +160,7 @@ Gather 120 materials to become **Finder of Lost Things**, or collect 120 finishe
 ## When the Bailiff gives you room
 
 If you get wedged by the brush, head toward the center. Stay inside the posts. Your counter damage still counts, and the Bailiff can turn back as soon as there’s room to dodge on both sides. Wait for the fresh warning before you Step. The court has granted a short recess.
+
+## Two chairs, fifteen conversations
+
+After the first guest signs, open **Journal → Furniture plans → Table talk**. Pick a second guest. If they haven’t signed, the button takes you to their room plan. Host them, then choose **Listen in**. Try pairing Marlow with the Bailiff. Apparently a chair can get a parking ticket.

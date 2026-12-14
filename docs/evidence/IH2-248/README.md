@@ -919,3 +919,9 @@ The d3611879 offline browser pass had 53 successes and one desktop failure. The 
 Reproduced a second movement defect by stepping 0.03 tiles across the Hopper’s centerline on its last flight tick. The old landing calculation switched shoulders after a hit, exceeding the movement bound. Both the private and shared encounter now choose the rebound point once on contact and discard it on recovery. A dodge still lands at the locked target. No stored state, contact timing or damage change.
 
 The regression failed before the change and passed afterward on both sides at four tick rates, with and without a block. It checks one impact, the original shoulder, bounded travel, no stale destination and a reachable counter. All 82 focused movement, timing and combat checks passed.
+
+### The chase stride
+
+Three new authored frames extend the original Hopper sheet. Back feet push off, forelegs tuck at the apex, then toes stretch out for landing. Reviewed the WorldScene selection against the existing lift clock. Guard and open poses take priority. Reduced motion retains the original stable chase silhouette.
+
+Chrome sampled all four chase frames during a live pursuit. The three attack-signal captures and the muted reduced-motion swing, guard, counter and follow-up passed. The 09d3ce96 simulation revision passed 974 checks with 86 skips, plan and design. The earlier b56b770b isolated full browser run finished with 213, 122 and 142 passes across its three groups. That run predates the recent art and movement work.

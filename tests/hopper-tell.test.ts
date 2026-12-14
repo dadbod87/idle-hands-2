@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {freshHopper,HOPPER_MOVEMENT,SHARED_HOPPER_TIMING,type HopperMotion} from '../src/game/pumpworks-chase.ts';
-import {hopperTell} from '../src/phaser/HopperTell.ts';
+import {hopperStride,hopperTell} from '../src/phaser/HopperTell.ts';
 
 const base:HopperMotion={...freshHopper(),origin:{x:15,y:9},aim:{x:17,y:9},phase:'windup',pattern:'lunge'};
 test('the hopper coils toward the locked lane and releases over the charge on each clock',()=>{
@@ -72,4 +72,15 @@ test('opening brackets clear the resident without hiding the whole counter cue',
   assert.ok(visible>=2);
  }
  assert.equal(clearOpeningCorner(-43,-8,-1,1,-35,21),false);
+});
+
+test('chasing pushes off, tucks at the apex and reaches to land before the next bound',()=>{
+ const chase={...freshHopper(),phase:'chase' as const};
+ for(const cycle of [0,1,2])for(const [time,frame] of [[.05,0],[.24,3],[.5,4],[.8,5],[.95,0]]){
+  const m={...chase,elapsed:(time+cycle)*Math.PI/7.5};
+  assert.equal(hopperStride(m,false),frame);
+  assert.equal(hopperStride(m,true),0);
+  if(frame===4)assert.ok(hopperFlight(m,false).lift>6.99);
+  for(const phase of ['idle','windup','charge','recover'] as const)assert.equal(hopperStride({...m,phase},false),0);
+ }
 });

@@ -44,6 +44,14 @@ export function drawHopperTell(g:Phaser.GameObjects.Graphics,tell:ReturnType<typ
  }
 }
 
+// Keep the chase stride on the same clock as its shadow. The shell and
+// winded poses take over on the first frame of their respective phases.
+export function hopperStride(m:HopperMotion|undefined,reduced:boolean){
+ if(reduced||m?.phase!=='chase')return 0;
+ const phase=(m.elapsed*7.5%Math.PI)/Math.PI;
+ return phase<.12||phase>=.9?0:phase<.38?3:phase<.65?4:5;
+}
+
 // The shadow stays on the simulated feet. Take the jump and the soft landing
 // from the encounter clock so a pause or a repeated snapshot cannot replay it.
 export function hopperFlight(m:HopperMotion|undefined,reduced:boolean){

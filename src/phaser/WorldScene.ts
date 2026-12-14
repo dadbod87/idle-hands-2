@@ -3,7 +3,7 @@ import {homeItemArt,carpentryDirectory} from '../art/joinery.ts';
 import {squareFront} from './SquareFront.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';
-import {hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
+import {hopperStride,hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
 import {HopperFall,hopperContact} from './HopperFall.ts';
 import {SplashGuide,splashReturn,lungeReturn} from '../game/sluice-route.ts';
 import {splashSign} from './SplashSign.ts';
@@ -1374,7 +1374,7 @@ export class WorldScene extends Phaser.Scene {
     const open=!!motion&&hopperOpen(motion);
     const closed=motion?.phase==='windup'||motion?.phase==='charge';
     // Keep phase information legible when motion and audio are both off.
-    const pose=closed?1:open?2:0;
+    const pose=closed?1:open?2:hopperStride(motion,reduced);
     if(String(this.hopper.frame.name)!==String(pose))this.hopper.setFrame(pose);
     const recoil=closed?0:impactPose(encounter?.impact,performance.now(),reduced);
     // Hinge at the foot anchor. The hitbox, feet and warning geometry stay fixed.

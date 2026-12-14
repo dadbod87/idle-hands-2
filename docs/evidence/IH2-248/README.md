@@ -845,3 +845,7 @@ All 22 Stormhart checks passed. In a disposable two-browser hunt, one player saw
 ### December 14 · Turning away in the meadow
 
 A Chromium contact sheet of six outfits across four directions exposed forward-facing buckles and apron pockets on retreat. The shared wardrobe painter now draws the backs of cloaks, crossed apron ties and the rear helm, with directional shading for cloth and metal. Reviewed the revised 24 views using resident frames. Build and seven wardrobe checks passed, including texture reuse through turns and dye changes. No save schema or combat timing change.
+
+### December 14 · The Collector puts its best foot forward
+
+The leftward lunge slid the leading foot backwards. The step now mirrors the rightward lunge, with a regression for which foot reaches farther. Rolled copper edges, reflected light on vent fins, layered shutters and a glass dial make the boiler easier to read. The attack clock and warning bounds are unchanged. Checked five Phaser poses in Chromium, five pose tests and a build. The first scratch browser fixture lacked Cypress, so it was interrupted before the second case. With Cypress at the Pumpworks door on isolated PostgreSQL, the touch Collector outing passed through the keepsake and rematch. No new plate versus jerkin result claimed.

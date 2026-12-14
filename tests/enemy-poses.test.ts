@@ -7,9 +7,9 @@ import {paintMossward} from '../src/phaser/Mossward.ts';
 
 // Probe the original drawing commands, including the outer edges of ellipses
 // and strokes. A stationary player must still be able to distinguish poses.
-function outline(draw:(g:Phaser.GameObjects.Graphics)=>void){
+function outline(draw:(g:Phaser.GameObjects.Graphics)=>void,feet?:number[]){
  const x:number[]=[],y:number[]=[];
- const point=(u:number,v:number,rx=0,ry=rx)=>{x.push(u-rx,u+rx);y.push(v-ry,v+ry);return g;};
+ const point=(u:number,v:number,rx=0,ry=rx)=>{if(v>=0)feet?.push(u);x.push(u-rx,u+rx);y.push(v-ry,v+ry);return g;};
  let radius=0;
  const g={
   fillStyle(){return g;},lineStyle(width:number){radius=width/2;return g;},
@@ -79,5 +79,15 @@ test('the seven Mossward sweep poses keep a readable fan and planted feet until 
    assert.ok(fan.top>-48&&fan.top<rest.top&&fan.bottom===still.bottom);
    assert.ok(fan.left<rest.left&&fan.right>rest.right);
   }
+ }
+});
+
+test('the Collector plants its leading foot into either lunge',()=>{
+ for(const facing of [-1,1]){
+  const feet:number[]=[];
+  outline(g=>paintCollector(g,'lunge',facing),feet);
+  const forward=feet.map(u=>u*facing);
+  assert.ok(Math.max(...forward)>-Math.min(...forward)+4);
+  assert.ok(Math.min(...forward)<0);
  }
 });

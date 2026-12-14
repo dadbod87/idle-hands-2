@@ -10,14 +10,14 @@ const offset=(origin:Point,a:number,r:number)=>({x:origin.x+Math.cos(a)*r,y:orig
 
 // One deliberate escape, not a counter promise. Keep a whole tap target
 // beyond the water and within the chamber even at the bridge corners.
-export function splashExit(m:HopperMotion,player:Point){
+export function splashExit(m:HopperMotion,player:Point,margin=.36){
  if(m.pattern!=='splash'||!m.aim||!m.origin||m.contact||m.returning||!hopperLeash(player)||
   m.phase!=='windup'&&m.phase!=='charge'||clearOfHopper(m,player))return;
  const angle=Math.atan2(player.y-m.aim.y,player.x-m.aim.x);
  for(let i=0;i<=90;i++){
   for(const sign of [1,-1]){
    const spot=offset(m.aim,angle+sign*i*Math.PI/90,HOPPER_MOVEMENT.splashRadius+.44);
-   if(space(spot,.36)&&clearOfHopper(m,spot))return spot;
+   if(space(spot,margin)&&clearOfHopper(m,spot))return spot;
   }
  }
 }

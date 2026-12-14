@@ -15,6 +15,8 @@ assert.ok(isFieldWeapon(kit));
 const count=Number(process.argv[2]??100);
 assert.ok(Number.isInteger(count)&&count>=1&&count<=50000);
 const {west,east,north,south}=HOPPER_LEASH;
+const margin=Number(process.argv.find(arg=>arg.startsWith('--margin='))?.slice(9)??.36);
+assert.ok(margin>=.36&&margin<=.8);
 const triple=process.argv.includes('--double-time');
 const boosted=process.argv.includes('--second-step');
 const buffer=process.argv.includes('--buffer');
@@ -85,7 +87,7 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
     splashed=false;
     if(next.motion.secondRush){due=t+1000/hz+delay;where=undefined;}
     else{
-    where=splashExit(next.motion,p);
+    where=splashExit(next.motion,p,margin);
     due=t+1000/hz+splashDelay;
     if(!where)row.stuck++;
     }

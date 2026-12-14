@@ -41,3 +41,9 @@ Build one adventure people will tell friends about before multiplying regions. E
 ## Release evidence
 
 Capture real gameplay on desktop, narrow phone and short landscape, including the creator, clothing and dye combinations, gesture, exploration, treasure, dungeon, boss, home and visitor. Record staged conditions, controller status, performance method, reduced motion and sound-off checks. Distinguish automation from hardware and human play. Hand off screenshots, short demonstrations and the synchronized opening to Athena separately. No portfolio publishing or production changes.
+
+## December 14 · Solo court summons
+
+Resume IH2-248 on feat/stormhart-footwork at 6a8694fc or later. Start at Pip’s bridge parcel, inspect the Briar Hollow sign in Inkwood or follow the summons after the Echo Cleft plate. Choose to enter. Step past the posts, sidestep the charge and counter twice. Visit the woodland press for Officially Outdoors. Journal can find the press after a reload. A win never replaces a displayed print. The solo game records local marks. Shared sparring stays on the server.
+
+The latest touch checks passed, including a second visit without combat. The full ddedb106 browser run is older and still in progress. Check logs before rerunning. The cave remains a panel. Next try combining exploration, materials and earned crafting choices. Preserve saves and keep hosted work on hold.

@@ -848,6 +848,7 @@ const town=townMode?new TownClient({
  const headwear=snapshot.headwear,worn=headwear?.worn;
  scene.headwear=headwear&&isHeadwear(worn)&&ownsHeadwear(headwear,worn)?worn:null;
  fieldNoteOwner=snapshot.playerId;fieldNotes.read(fieldNoteOwner);briarScores.select(snapshot.playerId);witnessBook.select(snapshot.playerId);
+  scene.setTrailStamps(snapshot.trail?.stamps??[]);
   if(scene.setGlasshousePhase(snapshot.glasshouse?.project.phase??'overgrown'))refreshMenuFrame(2);
   if(!needResync&&!panel.open&&freshGlasshouseOpening(previous,snapshot)&&scene.playGlasshouseOpening())
    feedback.textContent='The Glasshouse is open. The vines have filed a complaint.';

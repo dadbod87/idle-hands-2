@@ -903,3 +903,9 @@ Compared before and after local Chrome views at 1440×900 and 320×640 with the 
 Extended the forest beyond both sides of the trail. Inkwood and the Hollow share tree textures, with independent cached ridges around their different playable boundaries. Added dappled shade, worn gravel, flowers, a lantern at the Hollow arch, reflections across the three Glasshouse states and hand-painted details on all three field stops. Reviewed the WorldScene additions for sign placement and the new arbor at the original gate. Retained the original ground and collision data.
 
 Captured before and after Chrome views at 1440×900 and 320×640 on an isolated town with an open bridge. Reduced the shadow strength after checking path contrast. The cache probe now walks both forests twice and checks the eight unique textures. The preceding Pumpworks revision also passed 973 checks with 86 skips, plan and design.
+
+### Visible discoveries
+
+Reviewed main and WorldScene for a one-way display of the current resident’s trail stamps. Three named signs replace the identical field labels. Each earns a red wax check only from the town snapshot. Rebuilt labels use the current stamps, including an empty list for a new explorer. No save format change.
+
+In Chrome, walked a fictional resident to the retired post through Places, inspected it, recorded the note and checked the disabled action and seal. Moved the labels lower after seeing the boots cover the post name. Repeated both viewport checks and the stamp interaction. The preceding shared Hollow fight passed. One concurrent allotment fingerprint check saw a mid-edit main file. After reviewing and registering both changes, all four focused checks passed.

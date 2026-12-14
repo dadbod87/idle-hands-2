@@ -147,6 +147,12 @@ export class WorldScene extends Phaser.Scene {
   outingState?:()=>OutingState;private outingPost?:Phaser.GameObjects.Image;private outingCrossing?:Phaser.GameObjects.Image;private outingKey='';
   refreshOuting(){this.outingKey='';}
   private drawOuting(){const s=this.outingState?.();if(!s||!this.outingPost)return;const key=JSON.stringify([s.revision]);if(key===this.outingKey)return;this.outingKey=key;const stage=s.active?.stage??(s.journal.length?4:0);this.outingPost.setTexture('outing-post-'+(stage>=4?'repaired':stage===3?'pinned':stage>=2?'aligned':'broken'));this.outingCrossing?.setTexture('outing-'+(s.active?.variant??'wind'));}
+  private trailStamps:readonly string[]=[];
+  private trailSeals=new Map<string,Phaser.GameObjects.Graphics>();
+  setTrailStamps(stamps:readonly string[]){
+    this.trailStamps=stamps;
+    for(const [id,seal] of this.trailSeals)seal.setVisible(stamps.includes(id));
+  }
   private glasshousePhase:GlasshousePhase='overgrown';
   private glasshouseView?:Phaser.GameObjects.Image;
   private glasshouseGlint?:Phaser.GameObjects.Graphics;
@@ -1842,6 +1848,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.room.startsWith('home'))finishIllustration(this,homeGround,paintRoom);
     if(this.room==='lodging')finishIllustration(this,'lodging-rented-room',paintRoom);
     this.briarArt=undefined;
+    this.trailSeals.clear();
     if(!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
     if(this.room==='square') {
@@ -1972,7 +1979,17 @@ export class WorldScene extends Phaser.Scene {
         trailSign(x-1.1,y+.83,'Road to Mossbank');
       }
       for(const [index,planting] of TRAIL_ART.treePlacements.entries()){const kind=planting.kind,meta=art('tree-'+kind+'-canopy'),foot=meta.foot!,footX=(planting.tileX+1)*TILE,footY=(planting.tileY+2)*TILE;for(const layer of ['trunk','canopy']){const tree=this.add.image(footX,footY,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(footY+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:tree,phase:index*1.7,baseX:footX});const bounds=meta.occlusion??{x:4,y:0,width:meta.width-8,height:foot.y};this.occluders.push({image:tree,x:footX-foot.x+bounds.x,y:footY-foot.y+bounds.y+bounds.height,width:bounds.width,height:bounds.height});}}}
-      for(const meta of Object.values(TRAIL_ART.landmarks)){const x=(meta.point.x+.5)*TILE,y=meta.point.y*TILE;this.add.image(x,y,meta.key).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(y);trailSign(meta.point.x+.5,meta.point.y+1.1,'Field note');}
+      const names={trailhead:'Inspection stump','old-sign':'Retired post',lookout:'Birdwatching'};
+      for(const id of Object.keys(names) as (keyof typeof names)[]){
+        const meta=TRAIL_ART.landmarks[id],x=(meta.point.x+.5)*TILE,y=meta.point.y*TILE;
+        this.add.image(x,y,meta.key).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(y);
+        const sign=trailSign(meta.point.x+.5,meta.point.y+1.93,names[id]);
+        const seal=this.add.graphics().setPosition(x+sign.width/2,sign.y-9).setDepth(sign.depth+.1);
+        seal.fillStyle(0x64342a).fillCircle(0,1,10).fillStyle(0xbb4936).fillCircle(0,0,9);
+        seal.lineStyle(1,0xffcf83).strokeCircle(0,0,8);
+        seal.lineStyle(2,0xfff1c4).beginPath().moveTo(-4,0).lineTo(-1,3).lineTo(5,-4).strokePath();
+        this.trailSeals.set(id,seal.setVisible(this.trailStamps.includes(id)));
+      }
       const glasshouse=INKWOOD_GLASSHOUSE.point;
       const threshold=(glasshouse.y-.75)*TILE;
       const texture=glasshouseTextures[this.glasshousePhase];

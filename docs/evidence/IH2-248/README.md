@@ -613,3 +613,11 @@ Three reduced-motion Chrome runs at 320, 667 and 1280 stepped too far, walked to
 The hopper leans toward its locked lane and flares two pointed fins. Its splash inflates round cheek sacs. In reduced motion the fins and cheeks each hold a distinct still pose. The enemy meter now clears the player’s face after crossing behind the hopper. Reloading a solo shift explains its actual sequence. No hit rules, targets or save format changed.
 
 The Hopper tells Chrome cases in tests/pumpworks.spec.ts captured both warnings and checked the rendered colors at 320, 667 and 1280 CSS pixels. Touch cases requested reduced motion. The desktop used the normal clock and keyboard. Both small sizes were also inspected visually. Separate unit checks cover local and shared timing, contact, retreat and face clearance. The reviewed current hashes for the scene and opening field note were refreshed without altering archived inputs. Human recognition remains untested.
+
+## December 14 · Read the reward
+
+![Rank two confirmation after a four-damage counter](rodwork-gain.png)
+
+Solo Pumpworks now explains newly earned bonuses and teaching titles in the field notes. This phone counter still dealt four. The next one benefits from the new rank. The sound button moved into the narrow header, and rising contact captions stay inside the camera. A short landscape run showed why the reward belongs first in the scrolling line.
+
+The three Confirmed skill gains Chrome cases start with synthetic progress near each threshold. They check damage, saved marks, visible benefit and no repeated award after reload. The focused unit run passed 56 checks. The earlier 44f92817 isolated Pumpworks run passed 36 of 39. Its three return tests spent much of the opening waiting for the next polling interval. Watching the visible cue each animation frame passed 15 consecutive repeats without lengthening the opening or changing the hit requirements.

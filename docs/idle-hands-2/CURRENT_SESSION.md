@@ -1,3 +1,7 @@
+## December 14 · A letter for a tree
+
+Resume IH2-248 on feat/stormhart-footwork at ddedb106 or later. The standing wave and the first solo mail route through Inkwood are playable. Read [the Mac handoff](handoffs/2026-12-14-mac.md) and [evidence](../evidence/IH2-248/README.md) before starting tests. Protect the original shared bridge and the separate local mail pass.
+
 ## December 14 · Ledgerwick and the next journey
 
 Continue from 8368da3d or later on feat/stormhart-footwork. Read [the adventure roadmap](INKWOOD_ADVENTURE.md) and [the Mac handoff](handoffs/2026-12-14-mac.md). Build on the post route, woods, combat and home systems. The animated glove belongs to a label. A physical actor gesture is still missing.

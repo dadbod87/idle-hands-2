@@ -168,7 +168,10 @@ export class BriarControls {
   const previous=this.lastView;
   const same=previous?.encounter===next.encounter;
   if(same&&next.sequence<=previous.sequence)return;
-  if(!same)this.playedWarning=0;
+  if(!same){
+   this.playedWarning=0;
+   this.status.textContent='';
+  }
   this.lastView=next;
   const {field}=next;
   const warning=field.foe.phase==='warning'&&field.health>0&&field.foe.until>this.playedWarning;
@@ -209,7 +212,7 @@ export class BriarControls {
    const result=await this.hooks.run({id:crypto.randomUUID(),encounter:view.encounter,action});
    if(this.hooks.active()&&this.hooks.view()?.encounter===view.encounter)this.status.textContent=result.message;
   }catch(error){
-   if(this.hooks.active())this.status.textContent=(error as Error).message;
+   if(this.hooks.active()&&this.hooks.view()?.encounter===view.encounter)this.status.textContent=(error as Error).message;
   }finally{this.busy=false;this.paint();}
  }
 }

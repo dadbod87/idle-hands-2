@@ -7,6 +7,8 @@ const open={...warning,sequence:2,warning:false,opening:true};
 
 test('confirmed rush outcomes distinguish hits, dodges, healing and counters',()=>{
  assert.equal(combatReadout(warning,open).player,'Dodge');
+ assert.equal(combatReadout(warning,open).dodge,true);
+ for(const hp of [4,7])assert.equal(combatReadout(warning,{...open,hp}).dodge,false);
  const hit={...open,hp:4};
  assert.equal(combatReadout(warning,hit).player,'−2 HP');
  assert.equal(combatReadout(hit,{...open,sequence:3}).player,'+2 HP');

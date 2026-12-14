@@ -31,6 +31,7 @@ export class BriarHollowArt {
  private readonly lane:Phaser.GameObjects.Graphics;
  private readonly dust:Phaser.GameObjects.Graphics;
  private dodgedAt=-Infinity;
+ private dodgeVisible=false;
  private readonly swing:Phaser.GameObjects.Graphics;
  private readonly pressMark:Phaser.GameObjects.Graphics;
  private readonly fireflies:Phaser.GameObjects.Graphics;
@@ -266,10 +267,16 @@ export class BriarHollowArt {
    value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
   if(!same||value.sequence>this.sequence){
    const first=!same||!this.view||this.view.variant!==foe.variant;
-   if(first){this.recoilAt=-Infinity;this.dodgedAt=-Infinity;this.residentHit.clear();this.enemyHit.clear();}
+   if(first){this.dodgeVisible=false;this.recoilAt=-Infinity;this.dodgedAt=-Infinity;this.residentHit.clear();this.enemyHit.clear();}
    const snapshot={encounter:value.encounter,sequence:value.sequence,hp:value.field.health,
     enemy:foe.health,warning:foe.phase==='warning',opening:foe.phase==='opening',
     pairStep:value.field.pairStep,chasing:foe.phase==='chase'};
+   // A fresh tell supersedes the previous dodge count. Keep actual damage,
+   // healing and counter feedback readable for their full lifetime.
+   if(this.dodgeVisible&&snapshot.warning&&!this.previous?.warning){
+    this.residentHit.clear();
+    this.dodgeVisible=false;
+   }
    const result=combatReadout(this.previous,snapshot);
    const freshSwing=value.field.effectUntil!==this.lastSwing&&value.field.effectUntil>now;
    const contact=freshSwing?confirmedSwing(this.previous,snapshot,briarStrikeInReach(value.field.player,foe.position),
@@ -285,12 +292,15 @@ export class BriarHollowArt {
    this.previous=snapshot;
    if(result.player||result.enemy||contact){
     const labels=contactLabels(pixel(value.field.player),pixel(foe.position));
-    if(result.player?.startsWith('Dodge')&&!reduced){
+    if(result.dodge&&!reduced){
      const point=pixel(value.field.player);
      this.dodgedAt=now;
      this.dust.setPosition(point.x,point.y).setDepth(point.y-.1);
     }
-    if(result.player)this.residentHit.show(now,labels.player,result.player,result.hurt?'#ff9580':'#96ffcf');
+    if(result.player){
+     this.dodgeVisible=!!result.dodge;
+     this.residentHit.show(now,labels.player,result.player,result.hurt?'#ff9580':'#96ffcf');
+    }
     if(result.enemy)this.enemyHit.show(now,labels.enemy,result.enemy,'#ffdf84');
     else if(contact==='miss'||contact==='guard')
      this.enemyHit.show(now,labels.enemy,contact==='miss'?'Miss':'Guarded','#fff1cf');

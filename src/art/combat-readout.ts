@@ -8,7 +8,7 @@ export function combatReadout(previous:Readout|undefined,now:Readout){
  const verdict=first?'Dodge 1/2':previous.pairStep===2?'Dodge 2/2':'Dodge';
  const player=health>0?'+'+health+' HP':health<0?'−'+Math.abs(health)+' HP':dodge?verdict:undefined;
  const enemy=damage>0?(previous.opening?'Counter −':'−')+damage:undefined;
- return {player,enemy,hurt:health<0};
+ return {player,enemy,hurt:health<0,dodge:!!dodge};
 }
 
 // Place simultaneous results on opposite sides, above the taller sprite.

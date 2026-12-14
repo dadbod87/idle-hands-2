@@ -545,3 +545,11 @@ After npm run build:briar, use node tools/briar/audit-browser.mjs 50. The runner
 [Recovered comparison](morning-court.json) covers 448,000 scripted Court Days. Five attempts needed a walk back from the posts and one active fight needed more than 45 seconds. With these continuations all finished. The original six timeouts remain part of the baseline. Of 110,913 appeals, 31,699 improved a score. A perfect day means 18 seals and 357,508 simulated days reached that score. The simulated aim, reaction and frame settings are deliberately varied and do not predict human results.
 
 Use the [Mac handoff](../../idle-hands-2/handoffs/2026-12-14-mac.md) replay command with --radius=.55, .48, .35 and .17, --step or --walk, --slow or --normal, and --manual or --center. Each of 32 combinations has seven reaction delays. Omit --reenter and --finish-active for the original. The comparison required identical unaffected rows, histogram totals of 2,000 per row, zero remaining timeouts and one recorded extension for each original timeout. The long fight needs no new time limit. Keep the return route available when a traveler slips past the posts.
+
+## December 14 · Read the new attack
+
+![Counter damage remains while the new rush starts](next-pair.png)
+
+On the previous 320-pixel capture, “Dodge 2/2” was still floating when the next pair said “1/2”. The next confirmed warning now retires the old dodge caption. Damage, healing and counter values keep their full display time. The hidden action announcement clears between encounters and ignores errors from an earlier bout.
+
+Reproduce with Step preview off in Acorn Audit. Dodge twice, hit immediately and watch the first tell of pair two. Two offline Chrome rounds at emulated 320 × 640 and 667 × 375 retained the confirmed counter without a second competing count. Node 24 passed 112 tests across tests/briar-*.test.ts, tests/briar-*.test.mjs and tests/combat-readout.test.ts. The standalone build passed. Test uncoached reading of the pair change next.

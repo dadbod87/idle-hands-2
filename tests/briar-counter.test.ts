@@ -45,14 +45,14 @@ test('two taps during one leap send one counter, and interruption clears a pendi
   setTimeout:(fn:()=>void)=>timers.push(fn)
  }});
  class Control {
-  isConnected=true;blur(){}
+  className='';textContent='';isConnected=true;blur(){}
   disabled=false;hidden=true;dataset={};style={setProperty(){}};
   append(){} replaceChildren(){} setAttribute(){} toggleAttribute(){} addEventListener(){}
   onclick?:()=>void;
  }
- const buttons:Control[]=[];
+ const buttons:Control[]=[],elements:Control[]=[];
  Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement(tag:string){
-  const element=new Control();
+  const element=new Control();elements.push(element);
   if(tag==='button')buttons.push(element);
   return element;
  }}});
@@ -75,6 +75,11 @@ test('two taps during one leap send one counter, and interruption clears a pendi
   current=open;controls.paint();controls.paint();
   await Promise.resolve();controls.paint();
   assert.equal(requests,1);
+  const announcement=elements.find(e=>e.className==='visually-hidden')!;
+  assert.equal(announcement.textContent,'Counter landed.');
+  current={...warning,encounter:'next bout'};
+  controls.paint();
+  assert.equal(announcement.textContent,'');
   current={...warning,serverAt:500,field:{...warning.field,rematch:true}};
   controls.paint();assert.equal(buttons[0].disabled,true);
   current={...current,serverAt:900};

@@ -745,3 +745,7 @@ Previously the bell, dry swing and practice chalk used a beginner’s reach at e
 The build, 51 focused checks, 21 disposable database cases and six Chromium scenarios passed. The shared HTTP case landed at 1.9 tiles with 22 marks and the sweep reached the bell without changing the saved state. At the same distance 21 marks left Strike unavailable on short landscape. Phone tap and desktop Space both rang it at 22. The first browser assertion selected both upper and lower control strips and was scoped to the active upper controls.
 
 The range screenshots also caught the resident’s head covering the bell label. A hanging placard now sits beside the bell. At the 1.9-tile test position the actual text bounds clear the resident in all three Chromium runs. Checked phone and short landscape images by eye. Build passed. The preceding local run passed 962 with 86 skipped, plus design, plan and pinned references.
+
+### December 14 · A suit of armor with pockets
+
+The shared Journal links each trade title to the Title office using the same deeds that decide eligibility. The two-resident Chromium rehearsal in a disposable PostgreSQL town collected gold edging, verified 1/5 Smithing and 2/5 Tailoring, focused Hem and Hammer by keyboard at 320 pixels, refused wearing the unearned title and tracked it. The trip continued to the forge and the second resident saw the worn brass finish and gold trim. Packing the vest removed its appearance. Build and the end-to-end case passed. This is a local signature on the Bag portrait, with no new account data.

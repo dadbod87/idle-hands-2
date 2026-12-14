@@ -1,7 +1,7 @@
 import {hearingDestination} from '../game/mouse-hearing.ts';
 import {roomPlans} from './room-plans.ts';
 import {mouseHearing,residentDeeds} from './mouse-hearing.ts';
-import {titleOffice,selectedTitle} from './title-office.ts';
+import {titleOffice,selectedTitle,reviewTitle} from './title-office.ts';
 import type {Fitting} from './fitting.ts';
 import {roomSample} from './workshop-plan.ts';
 import {journalRound} from './journal-round.ts';
@@ -1299,15 +1299,7 @@ export class WorkshopUI {
     gardening:garden&&{label:'Allotment',open:garden},
     carpentry:this.host.carpentry&&{label:'Pine workshop',open:this.host.carpentry},
     cooking:this.host.walkToCafe&&{label:'Café counter',open:this.host.walkToCafe},
-   },this.host.paperDoll?id=>{
-    const office=b.querySelector<HTMLDetailsElement>('.title-office');
-    const select=office?.querySelector('select');
-    if(!office||!select||!Array.from(select.options).some(o=>o.value===id))return;
-    office.open=true;select.value=id;
-    select.dispatchEvent(new Event('change'));
-    select.focus({preventScroll:true});
-    select.scrollIntoView({block:'center'});
-   }:undefined);
+   },this.host.paperDoll?id=>reviewTitle(b,id):undefined);
   }
   const supply=b.querySelector<HTMLElement>('[data-lesson-materials]');
   if(supply){

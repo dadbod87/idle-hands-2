@@ -1,3 +1,5 @@
+import {tradeDeeds} from '../game/title-office.ts';
+import {reviewTitle} from './title-office.ts';
 import {tradeLesson,type FieldTrade,type FieldTradePractice} from '../game/trade-practice.ts';
 
 export function tradePracticeGuide(trade:FieldTrade,state:FieldTradePractice|undefined,garments=0){
@@ -33,4 +35,26 @@ export function tradePracticeGuide(trade:FieldTrade,state:FieldTradePractice|und
   root.append(list);
  }
  return root;
+}
+
+export function tradeTitles(body:HTMLElement,practice:FieldTradePractice|undefined,garments=0){
+ const list=document.createElement('section');
+ list.className='trade-titles';
+ const heading=document.createElement('h3');
+ heading.textContent='Trade titles';
+ list.append(heading);
+ const rows=tradeDeeds({smithing:practice?.smithing??0,tailoring:(practice?.tailoring??0)+garments});
+ for(const row of rows){
+  const button=document.createElement('button');
+  button.type='button';
+  button.dataset.tradeTitle=row.id;
+  const name=document.createElement('strong');
+  name.textContent=row.name;
+  const progress=document.createElement('span');
+  progress.textContent=row.earned?'Ready to wear':row.goals.map(g=>g.label+' '+g.have+'/'+g.need).join(' · ');
+  button.append(name,progress);
+  button.onclick=()=>{if(button.isConnected)reviewTitle(body,row.id);};
+  list.append(button);
+ }
+ return list;
 }

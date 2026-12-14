@@ -1,5 +1,5 @@
 import {currentRug,saveRug,type Rug,type RugRights} from './game/workshop-rugs.ts';
-import {tradePracticeGuide} from './ui/trade-lesson.ts';
+import {tradePracticeGuide,tradeTitles} from './ui/trade-lesson.ts';
 import {BriarStatement} from './game/briar-statement.ts';
 import {caseJournal,witnessSection} from './ui/briar-statement.ts';
 import {BriarScorecard} from './game/briar-scorecard.ts';
@@ -1741,6 +1741,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
    paragraph(tradePracticeLabel('tailoring',practiced?.tradePractice,garmentPractice)),
    tradePracticeGuide('smithing',practiced?.tradePractice),
    tradePracticeGuide('tailoring',practiced?.tradePractice,garmentPractice));
+  if(practiced)notes.append(tradeTitles(body,practiced.tradePractice,garmentPractice));
   body.append(notes);
  }
  if(town&&session.room==='hidden-valley'){

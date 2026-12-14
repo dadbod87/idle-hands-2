@@ -89,3 +89,15 @@ export function titleOffice(owner:()=>string,read:()=>Deed[]){
  paint();
  return root;
 }
+
+
+export function reviewTitle(body:HTMLElement,id:string){
+ const office=body.querySelector<HTMLDetailsElement>('.title-office');
+ const select=office?.querySelector('select');
+ if(!office||!select||!Array.from(select.options).some(o=>o.value===id))return;
+ office.open=true;
+ select.value=id;
+ select.dispatchEvent(new Event('change'));
+ select.focus({preventScroll:true});
+ select.scrollIntoView({block:'center'});
+}

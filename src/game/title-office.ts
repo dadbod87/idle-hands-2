@@ -6,12 +6,26 @@ export type FieldDeeds={reported:boolean;stamps:number;bell?:'bell'|'silent';tim
 export type Requirement={label:string;have:number;need:number};
 export type Deed={id:string;name:string;story:string;goals:Requirement[];earned:boolean};
 
+const goal=(label:string,have:number,need=1)=>({label,have:Math.max(0,Math.min(have,need)),need});
+function deed(id:string,name:string,story:string,...goals:Requirement[]):Deed{
+ return {id,name,story,goals,earned:goals.every(g=>g.have===g.need)};
+}
+
+export function tradeDeeds({smithing,tailoring}:NonNullable<FieldDeeds['townTrades']>){
+ const master=TRADE_PRACTICE_LEVELS.at(-1)!;
+ return [
+  deed('two-trades','Hem and Hammer','Your first suit of armor has pockets. The waiting list is six years long.',
+   goal('Earn smithing marks',smithing,5),goal('Earn tailoring marks',tailoring,5)),
+  deed('anvil','First Chair, Anvil','Your encore was heard in two neighboring towns. One has written back.',
+   goal('Master smithing',smithing,master)),
+  deed('needle','Thread Count','Your family crest is a button. It has been in the family since Tuesday.',
+   goal('Master tailoring',tailoring,master)),
+ ];
+}
+
 export function titleDeeds(s:WorkshopState,field?:FieldDeeds):Deed[]{
  const jobs:Deed[]=[];
- const goal=(label:string,have:number,need=1)=>({label,have:Math.max(0,Math.min(have,need)),need});
- const add=(id:string,name:string,story:string,...goals:Requirement[])=>{
-  jobs.push({id,name,story,goals,earned:goals.every(g=>g.have===g.need)});
- };
+ const add=(id:string,name:string,story:string,...goals:Requirement[])=>jobs.push(deed(id,name,story,...goals));
  const planter=goal('Craft and place your first planter',Number(s.stats.planterPlacedAfterCraft));
  const flowers=goal('Harvest a marigold',s.garden.harvested.marigold);
  const letterbox=goal('Make Pip’s letterbox',s.commission.madeCount);
@@ -30,14 +44,7 @@ export function titleDeeds(s:WorkshopState,field?:FieldDeeds):Deed[]{
   }
  }
  if(field?.townTrades){
-  const {smithing,tailoring}=field.townTrades;
-  const master=TRADE_PRACTICE_LEVELS.at(-1)!;
-  add('two-trades','Hem and Hammer','Your first suit of armor has pockets. The waiting list is six years long.',
-   goal('Earn smithing marks',smithing,5),goal('Earn tailoring marks',tailoring,5));
-  add('anvil','First Chair, Anvil','Your encore was heard in two neighboring towns. One has written back.',
-   goal('Master smithing',smithing,master));
-  add('needle','Thread Count','Your family crest is a button. It has been in the family since Tuesday.',
-   goal('Master tailoring',tailoring,master));
+  jobs.push(...tradeDeeds(field.townTrades));
  }else if(field){
   const survey=goal('Report the Pumpworks inspection',Number(field.reported));
   add('inspector','Damp Inspector','Authorised to inspect dampness at extremely close range.',survey,planter);

@@ -1,0 +1,52 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {CAVE,CAVE_START,CAVE_EXIT,MOONPOOL,directions,lightKey,lit,postMoth,readMirrors,setPostMoth,turnMirror} from '../src/game/moonpool.ts';
+import {Session} from '../src/game/session.ts';
+import {canStand,routeTo} from '../src/game/world.ts';
+function storage(){
+ const values=new Map<string,string>();
+ return {values,getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>values.set(k,v)};
+}
+test('Every pair of dial settings has only one way to light the lock',()=>{
+ for(const west of directions)for(const east of directions){
+  const store=storage();
+  store.setItem(lightKey+'west',west);store.setItem(lightKey+'east',east);
+  const solved=west==='east'&&east==='north';
+  assert.equal(lit(readMirrors(store)),solved);
+  assert.equal(setPostMoth(store,true),solved);
+  assert.equal(postMoth(store),solved?'following':'waiting');
+ }
+});
+test('Stamp stays earned if the mirrors move again, and rest never clears the letter',()=>{
+ const store=storage();
+ for(let i=0;i<3;i++)for(const side of ['east','west'] as const)assert.ok(turnMirror(store,side));
+ assert.ok(setPostMoth(store,true));
+ assert.ok(turnMirror(store,'west'));
+ assert.equal(lit(readMirrors(store)),false);
+ assert.ok(setPostMoth(store,false));
+ assert.equal(postMoth(store),'resting');
+ assert.ok(setPostMoth(store,true));
+ assert.equal(postMoth(store),'following');
+});
+test('An unrecognized bearing and blocked storage do not erase a later save or grant Stamp',()=>{
+ const store=storage();
+ store.setItem(lightKey+'west','upstairs');
+ assert.equal(turnMirror(store,'west'),false);
+ assert.equal(store.getItem(lightKey+'west'),'upstairs');
+ const denied={...store,getItem(){throw Error('blocked');}};
+ assert.equal(turnMirror(denied,'west'),false);
+ assert.equal(setPostMoth(denied,true),false);
+ assert.equal(postMoth(denied),'waiting');
+});
+test('The moon pool is solid and every station connects around it to a safe exit, solo only',()=>{
+ assert.equal(canStand(MOONPOOL,{x:13,y:8},CAVE),false);
+ assert.equal(canStand(MOONPOOL,CAVE_START),false);
+ assert.throws(()=>new Session().enter(MOONPOOL));
+ const session=new Session(undefined,undefined,true);
+ session.enter(MOONPOOL);
+ for(const a of CAVE.stops)for(const b of CAVE.stops){
+  if(a!==b)assert.ok(routeTo(MOONPOOL,a.point,b.point,CAVE).length,a.id+' to '+b.id);
+ }
+ session.enter('trail',CAVE_EXIT.arrival);
+ assert.equal(session.nearby()?.id,'echo-cleft');
+});

@@ -19,7 +19,7 @@ export function scoreForRoom(room: Room): PlaceScore {
   if (room === 'lodging') return 'lodging';
   if (room === 'pumpworks-depths' || room === 'pumpworks-sluice') return 'pumpworks';
   if (room === 'mossbank' || room === 'pumpworks' || room === 'hidden-valley') return room;
-  if (room === 'trail' || room === 'glasshouse' || room === 'briar-hollow') return 'woodland';
+  if (room === 'moonpool' || room === 'trail' || room === 'glasshouse' || room === 'briar-hollow') return 'woodland';
   if (room === 'home' || room === 'home-expanded') return 'home';
   return 'town';
 }

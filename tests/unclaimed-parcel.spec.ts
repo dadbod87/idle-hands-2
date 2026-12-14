@@ -78,3 +78,58 @@ test('a solo letter crosses Inkwood, survives reload and returns to Pip without 
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('Moonpool redirects the beam and Stamp can travel home or rest',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:1120,height:800},hasTouch:true,reducedMotion:'reduce'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(r.url().includes('/api/'))errors.push(r.url());});
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:7500});
+ const game=()=>page.evaluate(()=>(window as any).__pilot?.snapshot());
+ const moth=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.postMoth);
+ const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
+ try{
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('cleft-test'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   sessionStorage.setItem('cleft-test','1');
+  });
+  await page.goto(baseURL+'/');
+  await expect.poll(async()=>(await game())?.room).toBe('trail');
+  await page.locator('#interact').tap();
+  await tap('Descend to Moonpool');
+  await expect.poll(async()=>(await game())?.room).toBe('moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await shot('entry');
+  const walk=async(id:string)=>{
+   await page.locator('#places').tap();
+   await (await revealPlace(page,'[data-destination='+id+']')).tap({timeout:4000});
+   await expect.poll(async()=>(await game())?.nearby,{timeout:10000}).toBe(id);
+  };
+  await walk('post-map');
+  await page.locator('#interact').tap();
+  await tap('Walk to West mirror');
+  for(let i=0;i<3;i++)await tap('Turn clockwise');
+  await tap('Walk to East mirror');
+  await expect(page.getByText(/Facing east/)).toBeVisible({timeout:9000});
+  await tap('Close panel');await shot('beam');
+  await page.setViewportSize({width:360,height:740});
+  await page.locator('#interact').tap();
+  for(let i=0;i<3;i++)await tap('Turn clockwise');
+  await tap('Walk to Dead letter office');
+  await tap('Invite Stamp to follow');
+  await tap('Close panel');
+  await expect.poll(moth).toBe(true);
+  await shot('stamp');
+  await page.reload();
+  await expect.poll(async()=>(await game())?.room).toBe('trail');
+  await expect.poll(moth).toBe(true);
+  await shot('trail');
+  await page.locator('#journal').tap();
+  await tap('Let Stamp rest at the office');
+  await tap('Close panel');
+  await expect.poll(moth).toBe(false);
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

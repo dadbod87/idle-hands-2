@@ -9,6 +9,7 @@ type Host={
  open:(name:string)=>void;
  walk:(room:'square'|'trail'|'workshop',id:string)=>void;
  sound:(cue:PondNote|'craft'|'gather')=>void;
+ descend:()=>void;
  earned:()=>void;
  display:()=>boolean;
 };
@@ -59,6 +60,8 @@ export class EchoCleft{
   if(marks.has('plate')){
    this.picture();
    this.line('The bat bows. A drawer in the rock has yielded a brass printing plate. It is still warm from the press.');
+   this.line('Behind the drawer a stair curls down to a pool of moonlight. Someone is rattling the mail slot.');
+   this.button('Descend to Moonpool',this.host.descend);
    if(!marks.has('print'))this.toBench();
    else this.line('Your copy of The night shift is in the workshop print collection.');
    this.line('A notice from Briar Hollow. “The court invites you to dodge the bear. Bring your own objection.”');

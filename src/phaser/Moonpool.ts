@@ -1,0 +1,226 @@
+import type Phaser from 'phaser';
+import {CAVE,lit,type Mirrors} from '../game/moonpool.ts';
+import {wayplate} from './Wayplate.ts';
+
+type Ink=Phaser.GameObjects.Graphics;
+const ink=0x172437;
+function halo(g:Ink,x:number,y:number,r:number,color:number){
+ for(let i=10;i>0;i--)g.fillStyle(color,.055).fillCircle(x,y,r*i/10);
+}
+function rock(g:Ink,x:number,y:number,w:number,h:number,bright=false){
+ g.fillStyle(0x0c192b,.55).fillEllipse(x+3,y+4,w+8,15);
+ g.fillStyle(ink).fillRoundedRect(x-w/2,y-h,w,h,8);
+ g.fillStyle(bright?0x475368:0x303b52).fillRoundedRect(x-w/2+2,y-h+2,w-4,h-5,7);
+ g.fillStyle(0x17273c,.58).fillTriangle(x+w/2-2,y-h+6,x+w/2-3,y-4,x-w*.19,y-3);
+ g.fillStyle(bright?0x71828a:0x475970).fillEllipse(x,y-h+8,w-5,13);
+ g.lineStyle(1.7,0x9ac1be,.46).lineBetween(x-w*.33,y-h+6,x-w*.1,y-h+3).lineBetween(x-w*.1,y-h+3,x+w*.24,y-h+5);
+}
+function lantern(g:Ink,x:number,y:number){
+ g.fillStyle(ink).fillEllipse(x+3,y+2,34,9).fillRoundedRect(x-5,y-30,10,32,2);
+ g.fillStyle(0xa36840).fillRect(x-3,y-29,5,29);
+ g.fillStyle(ink).fillRoundedRect(x-10,y-46,20,24,4).fillTriangle(x-13,y-44,x,y-56,x+13,y-44);
+ g.fillStyle(0xd09a54).fillTriangle(x-10,y-46,x,y-54,x-2,y-46);
+ g.fillStyle(0xffbf59).fillRect(x-7,y-42,14,16);
+ g.fillStyle(0xffefb2).fillRect(x-5,y-40,8,12);
+ g.lineStyle(2,0x916039).lineBetween(x,y-43,x,y-25);
+ halo(g,x,y-34,57,0xffbf57);
+}
+function prism(g:Ink,x:number,y:number,r:number){
+ halo(g,x,y-r,2*r,0x48d5cf);
+ g.fillStyle(ink).fillTriangle(x-r*.6,y,x,y-r*2,x+r*.6,y);
+ g.fillStyle(0x3f9fa0).fillTriangle(x-r*.49,y-2,x,y-r*1.8,x+r*.49,y-2);
+ g.fillStyle(0x94efce).fillTriangle(x-r*.44,y-3,x,y-r*1.73,x,y-r*.52);
+ g.lineStyle(1.4,0xeeffe4).lineBetween(x-r*.3,y-r*.65,x,y-r*1.7);
+}
+
+export class MoonpoolArt{
+ private light:Ink;
+ private shimmer:Ink;
+ private elapsed=0;
+ private phase=-1;
+ private previous='';
+ constructor(scene:Phaser.Scene){
+  const g=scene.add.graphics().setDepth(-4);
+  g.fillStyle(0x101c30).fillRect(-1600,-960,4100,2600);
+  g.fillStyle(0x314357).fillRoundedRect(30,32,804,542,76);
+  g.fillStyle(0x485965).fillRoundedRect(57,57,750,494,60);
+  // Overlapping flagstones. Reflect cool light across the path around the water.
+  for(let j=0;j<15;j++)for(let i=0;i<14;i++){
+   const x=64+i*51+(j%2)*21,y=65+j*32,k=(i*53+j*23+i*j)%13;
+   g.fillStyle(k<5?0x556574:0x65717a,.42).fillRoundedRect(x,y,49,30,5);
+   if(k%3===0)g.lineStyle(1.6,0xb0baa6,.3).lineBetween(x+5,y+3,x+19,y+3);
+   if(k===2)g.lineStyle(1.5,0x243447,.6).lineBetween(x+19,y,x+24,y+9).lineBetween(x+24,y+9,x+18,y+12);
+  }
+  for(const [x,y,w,h] of CAVE.blocked.slice(0,8)){
+   for(let i=0;i<w;i++)for(let j=0;j<h;j++){
+    const px=(x+i)*32+16,py=(y+j)*32+31,n=(x+i)*19+(y+j)*37;
+    rock(g,px,py,36+n%9,38+n%24,n%3===0);
+    if(n%5===0)prism(g,px,py-9,9+n%12);
+   }
+  }
+  // Chips, mica and tiny bracket fungi break up the courses at the edges.
+  for(let i=0;i<68;i++){
+   const x=i%2?68+i*31%67:726+i*47%71,y=131+i*71%296;
+   const w=2+i%6;
+   g.fillStyle(ink,.42).fillEllipse(x+1,y+2,w+2,w*.66);
+   g.fillStyle(i%3?0x788993:0x829787).fillEllipse(x,y,w,w*.61);
+  }
+  for(const [x,y] of [[96,328],[186,447],[691,464],[506,87],[747,153],[232,101]]){
+   for(const side of [-1,0,1]){
+    const h=side===0?18:side===1?10:13,u=x+side*10;
+    g.fillStyle(0x142237,.4).fillEllipse(u,y+1,14,5);
+    g.lineStyle(3,0xecd6a2).lineBetween(u,y,u+side*3,y-h);
+    g.fillStyle(ink).fillEllipse(u+side*3,y-h,16,10);
+    g.fillStyle(0xd27747).fillEllipse(u+side*3,y-h-1,14,7);
+    g.fillStyle(0xffd888).fillEllipse(u+side*3-2,y-h-2,5,2);
+   }
+  }
+  // A stepped basin with a broken lip, reflected moon and submerged shelves.
+  for(const [pad,color] of [[10,ink],[7,0x81989c],[3,0x344657],[0,0x142a43]] as const){
+   g.fillStyle(color).fillRoundedRect(288-pad,160-pad,288+pad*2,224+pad*2,34);
+   g.fillRoundedRect(352-pad,128-pad,160+pad*2,288+pad*2,27);
+  }
+  for(let i=0;i<8;i++)g.fillStyle(0x27979b,.13).fillEllipse(432,272,282-i*18,210-i*10);
+  for(let i=0;i<58;i++){
+   const x=320+i*71%206,y=174+i*43%193;
+   g.lineStyle(1.4,0x9ce5cc,.15+.08*(i%4)).lineBetween(x,y,x+8+i%23,y);
+  }
+  halo(g,432,235,85,0x80dfea);
+  g.fillStyle(0xbaf4e4,.75).fillCircle(432,235,32);
+  g.fillStyle(0x487e90).fillCircle(445,227,28);
+  for(let i=0;i<5;i++)g.lineStyle(2,0x346074).lineBetween(398+i*2,240+i*6,467-i*2,240+i*6);
+  for(const [x,y] of [[296,206],[548,367],[324,366],[532,193],[368,397],[484,150]]){
+   rock(g,x,y,41,20,true);prism(g,x,y-5,16);prism(g,x+11,y-4,10);
+  }
+  // A glowing seam feeds the west dial. The mount casts a shadow across its plinth.
+  rock(g,83,245,40,22,true);prism(g,89,243,19);
+  for(const x of [208,656]){
+   rock(g,x,286,91,42,true);
+   g.fillStyle(0x101d2e,.45).fillEllipse(x+4,250,45,11);
+   for(const dx of [-34,34]){
+    g.fillStyle(0x233448).fillRoundedRect(x+dx-5,247,10,32,3);
+    g.fillStyle(0xb67d45).fillRect(x+dx-3,248,6,29);
+    for(const y of [253,271])g.fillStyle(0xffd48b).fillCircle(x+dx,y,2);
+   }
+   g.fillStyle(ink).fillRoundedRect(x-7,207,14,53,4);
+   g.fillStyle(0xcd8542).fillRect(x-4,213,8,45);
+   g.fillStyle(ink).fillCircle(x,226,26).fillStyle(0xd8994d).fillCircle(x,226,23);
+   g.fillStyle(0xffde98).fillCircle(x,224,20).fillStyle(0x254660).fillCircle(x,225,17);
+  }
+  for(const [x,y] of [[83,215],[780,383],[297,476],[501,526],[162,125],[562,104]])lantern(g,x,y);
+  // Sorting house built into the far wall, with pigeonholes and a brass slot.
+  g.fillStyle(ink).fillRoundedRect(606,29,100,97,6);
+  g.fillStyle(0x875538).fillRect(610,38,92,84);
+  for(let i=0;i<5;i++)for(let j=0;j<2;j++){
+   const x=614+17*i,y=52+18*j;
+   g.fillStyle(0x412f35).fillRect(x,y,15,15);
+   if((i+j)%3)g.fillStyle(0xe5c79a).fillRect(x+2,y+6,11,8);
+  }
+  g.fillStyle(ink).fillTriangle(591,50,656,6,721,50);
+  g.fillStyle(0x347071).fillTriangle(602,46,656,11,710,46);
+  g.lineStyle(3,0xaacaba).lineBetween(596,48,656,9).lineBetween(656,9,716,48);
+  for(let i=0;i<3;i++){
+   const w=15+i*12;
+   g.lineStyle(2,0x163749).lineBetween(656-w,23+i*9,656+w,23+i*9);
+   g.lineStyle(1,0x638d80).lineBetween(656-w,25+i*9,656+w,25+i*9);
+  }
+  g.fillStyle(0x433533).fillCircle(656,33,10);
+  g.fillStyle(0xffca77).fillCircle(656,33,7);
+  g.fillStyle(0xfff1aa).fillCircle(654,31,3);
+  for(const x of [608,693]){
+   g.fillStyle(ink).fillRect(x,52,10,71);
+   g.fillStyle(0xb67a45).fillRect(x+2,52,6,69);
+   g.lineStyle(1,0xe3ac6c).lineBetween(x+3,55,x+3,117);
+   g.fillStyle(0xe1ac5d).fillRect(x-2,111,14,6);
+  }
+  g.fillStyle(ink).fillRoundedRect(630,93,52,24,3);
+  g.fillStyle(0xba824c).fillRoundedRect(633,95,46,20,3);
+  g.fillStyle(ink).fillRect(638,100,36,6);
+  g.lineStyle(3,0xeeca83).lineBetween(638,99,674,99);
+  for(let i=0;i<4;i++){
+   g.fillStyle(ink).fillRect(391,503+i*10,82,11);
+   g.fillStyle(0x98816a).fillRect(393,503+i*10,78,7);
+   g.fillStyle(0xe1c294).fillRect(393,503+i*10,78,2);
+  }
+  g.fillStyle(ink).fillRect(306,411,62,35).fillRect(333,434,7,23);
+  g.fillStyle(0xe8cf9a).fillRect(309,414,56,29);
+  g.lineStyle(2,0x805437).lineBetween(315,422,357,422).lineBetween(315,428,352,428).lineBetween(315,434,337,434);
+  wayplate(scene,208,183,'West mirror');wayplate(scene,656,183,'East mirror');
+  wayplate(scene,656,63,'Dead letter office');wayplate(scene,335,393,'Instructions');
+  wayplate(scene,375,559,'Inkwood ↓',true);
+  this.shimmer=scene.add.graphics().setDepth(-2);
+  this.light=scene.add.graphics().setDepth(-1);
+ }
+ paint(m:Mirrors,delta:number,reduced:boolean){
+  if(!reduced)this.elapsed+=Math.min(delta,64);
+  const frame=reduced?0:Math.floor(this.elapsed/110);
+  if(frame!==this.phase){
+   this.phase=frame;
+   const g=this.shimmer;
+   g.clear();
+   for(let i=0;i<17;i++){
+    const t=frame*.14+i*1.96;
+    const x=349+i*67%159+Math.sin(t)*6,y=186+i*59%159;
+    g.lineStyle(1.5,0xc1f2d8,.37+.2*Math.sin(t)).lineBetween(x,y,x+10+5*Math.cos(t),y);
+   }
+   for(const [x,y,d] of [[361,282,0],[510,324,14],[472,201,26]]){
+    const age=(frame+d)%42;
+    if(age<22)g.lineStyle(1.5,0x9cead6,.64-age*.028).strokeEllipse(x,y,4+age*1.85,2+age*.64);
+   }
+  }
+  const key=m.west+m.east;
+  if(this.previous===key)return;
+  this.previous=key;
+  const g=this.light;g.clear();
+  const ray=(x:number,y:number,u:number,v:number)=>{
+   for(const [size,a] of [[15,.11],[7,.26],[3,.88]] as const)g.lineStyle(size,0xffe89b,a).lineBetween(x,y,u,v);
+   halo(g,u,v,22,0xffd067);
+  };
+  ray(95,225,208,225);
+  for(const side of ['west','east'] as const){
+   const active=side==='west'||m.west==='east',x=side==='west'?208:656;
+   const [dx,dy]={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]}[m[side]];
+   if(active)ray(x,225,x+dx*(side==='west'&&dx===1?448:89),225+dy*(lit(m)&&side==='east'?118:74));
+   g.fillStyle(active?0xffeaa7:0xa1ccdd).fillCircle(x,225,13);
+   g.lineStyle(3,ink).lineBetween(x-dx*7,225-dy*7,x+dx*7,225+dy*7);
+   g.fillStyle(ink).fillTriangle(x+dx*10,225+dy*10,x+dx*2-dy*5,225+dy*2+dx*5,x+dx*2+dy*5,225+dy*2-dx*5);
+  }
+  if(lit(m)){halo(g,656,103,68,0xffc65d);g.fillStyle(0xffeba5).fillRect(638,100,36,6);}
+ }
+}
+
+// Stamp keeps a little distance from the resident. The wings hinge separately
+// so the satchel and antennae stay steady during each downstroke.
+export class PostMoth{
+ private body:Phaser.GameObjects.Container;
+ private wings:Ink;
+ private time=0;
+ constructor(scene:Phaser.Scene,x:number,y:number){
+  const glow=scene.add.graphics(),body=scene.add.graphics();
+  this.wings=scene.add.graphics();
+  this.body=scene.add.container(x,y,[glow,this.wings,body]);
+  halo(glow,0,0,23,0xffc858);
+  for(const side of [-1,1]){
+   const w=this.wings;
+   w.fillStyle(ink).fillEllipse(side*8,-3,13,14).fillEllipse(side*6,4,10,9);
+   w.fillStyle(0xe29b45).fillEllipse(side*8,-3,10,11).fillEllipse(side*6,4,8,7);
+   w.fillStyle(0xffea94).fillEllipse(side*9,-5,7,6);
+   w.fillStyle(0x633e3a).fillCircle(side*8,-2,1.7);
+   body.lineStyle(1.5,ink).lineBetween(0,-4,side*4,-10);
+   body.fillStyle(0xffdf81).fillCircle(side*4,-10,1.6);
+  }
+  body.fillStyle(ink).fillEllipse(0,0,7,16);
+  body.fillStyle(0xffd36b).fillEllipse(0,-4,5,5);
+  body.fillStyle(ink).fillRect(-6,3,12,9).fillStyle(0xffecc4).fillRect(-5,4,10,7);
+  body.lineStyle(1,0x8c543e).lineBetween(-5,4,0,8).lineBetween(0,8,5,4);
+ }
+ move(x:number,y:number,delta:number,reduced:boolean){
+  if(!reduced)this.time+=Math.min(delta,60);
+  const step=reduced?1:1-Math.exp(-Math.min(delta,75)/115);
+  const lift=reduced?0:Math.sin(this.time*.004)*3;
+  this.body.x+=(x-this.body.x)*step;this.body.y+=(y+lift-this.body.y)*step;
+  this.body.setDepth(y+53);
+  this.wings.setScale(reduced?1:.69+.31*Math.cos(this.time*.023),1);
+ }
+ destroy(){this.body.destroy();}
+}

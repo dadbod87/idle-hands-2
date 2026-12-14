@@ -1,3 +1,5 @@
+import {MOONPOOL,CAVE_EXIT,postMoth,readMirrors,setPostMoth,lightKey} from './game/moonpool.ts';
+import {visitMoonpool} from './ui/moonpool.ts';
 import {EchoCleft} from './ui/echo-cleft.ts';
 import {ECHO_CLEFT,readParcel} from './game/unclaimed-parcel.ts';
 import {SOLO_WARDROBE,readSoloWardrobe} from './game/solo-wardrobe.ts';
@@ -341,7 +343,21 @@ sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
 const localHollow=townMode?null:new SoloHollow(morningStorage);
+function refreshMoonpool(){
+ scene.moonpool=readMirrors(morningStorage);
+ scene.stampFollows=postMoth(morningStorage)==='following';
+}
+if(!townMode){
+ refreshMoonpool();
+ window.addEventListener('storage',event=>{if(!event.key||event.key.startsWith(lightKey)){refreshMoonpool();wakeRender();}});
+}
 const cleft=townMode?null:new EchoCleft({
+ descend:()=>{
+  if(session.room!=='trail'||!session.canInspect(ECHO_CLEFT)||!readParcel(morningStorage)?.has('plate'))return;
+  closePanel();session.enter(MOONPOOL);refreshMoonpool();
+  music.setLocation(MOONPOOL,session.position);confirmedDoor();save();focusWorld();
+  feedback.textContent='Read the instructions on the left, or follow the light to the west mirror.';
+ },
  storage:morningStorage,body,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue),
  earned:()=>refreshWorkshopPrint(),
  display:()=>{
@@ -611,7 +627,7 @@ window.setInterval(()=>refreshMenuFrame(),1000);
 function save() {
   if(townMode)return;
   // A reload should never put a resident inside an active charge.
-  const saved=session.room===BRIAR_HOLLOW?{version:1 as const,room:'trail' as const,position:{...HOLLOW_EXIT.arrival}}:session.save();
+  const saved=session.room===MOONPOOL?{version:1 as const,room:'trail' as const,position:{...ECHO_CLEFT.point}}:session.room===BRIAR_HOLLOW?{version:1 as const,room:'trail' as const,position:{...HOLLOW_EXIT.arrival}}:session.save();
   if(morning.record){
     if(morning.status!=='ready'||morning.record.phase!=='finished')return;
     const result=saveFirstMorning(morningStorage,morning.raw,{kind:'position',saved});
@@ -1593,6 +1609,16 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
 },parcelJournal:()=>{
  parcel?.link('journal');
  if(!localHollow)return;
+ if(postMoth(morningStorage)!=='waiting'){
+  const toggle=document.createElement('button');
+  toggle.type='button';toggle.className='destination';
+  const label=()=>toggle.textContent=scene.stampFollows?'Let Stamp rest at the office':'Invite Stamp to follow';
+  label();toggle.onclick=()=>{
+   if(!setPostMoth(morningStorage,!scene.stampFollows)){toggle.textContent='Could not save. Try again.';return;}
+   refreshMoonpool();wakeRender();label();music.cue('pond-mid');
+  };
+  body.append(paragraph('Stamp · postal moth. Available for quiet walks. Excused from combat.'),toggle);
+ }
  localHollow.refresh();
  if(!localHollow.victory)return;
  const entry=document.createElement('section');
@@ -2022,7 +2048,7 @@ function followNamedWalk(){
  if(namedWalk.owner!==(town?.snapshot?.playerId??'local')){namedWalk=null;return;}
  if(namedWalk.startedRoom===session.room)return;
  const target=namedWalk;
- const fromInkwoodSide=session.room==='glasshouse'||session.room===BRIAR_HOLLOW||(townMode&&session.room==='mossbank');
+ const fromInkwoodSide=session.room===MOONPOOL||session.room==='glasshouse'||session.room===BRIAR_HOLLOW||(townMode&&session.room==='mossbank');
  const toNursery=target.room==='glasshouse',toMossbank=townMode&&target.room==='mossbank',toBriar=townMode&&target.room===BRIAR_HOLLOW;
  const toPumpworks=target.room==='pumpworks'&&(!townMode||town?.snapshot?.sharedPumpworks===true);
  const toValley=target.room==='hidden-valley'&&mossbankSurvey?.finished===true;
@@ -3051,6 +3077,11 @@ function activate(stop: Stop) {
   if(session.room==='glasshouse'&&!stop.transition){
     openPanel(stop.name);body.append(paragraph(stop.text));return;
   }
+  if(cleft&&session.room===MOONPOOL&&!stop.transition){
+   visitMoonpool({body,open:openPanel,storage:morningStorage,sound:cue=>music.cue(cue),
+    walk:target=>goNamedDestination(MOONPOOL,target.id),refresh:()=>{refreshMoonpool();wakeRender();}},stop);
+   return;
+  }
   if(cleft&&session.room==='trail'&&stop.id===ECHO_CLEFT.id){cleft.cave();return;}
   if(parcel&&session.room==='trail'&&(stop.id==='trailhead'||stop.id==='lookout'||stop.id==='old-sign')){
     parcel.show(stop.id);return;
@@ -3226,8 +3257,8 @@ scene.onFrame = () => {
     lastContext = state;
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
     const cafeApproach=stop?.id==='cafe'&&session.room==='square';
-    const roomName=atMarket?MARKET_SHELTER.name:cafeApproach?'The café':lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room===BRIAR_HOLLOW?'Briar Hollow':session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
-    const hint=atMarket?'Makers’ board and town fair.':cafeApproach?'Tastings and the parcel shelf.':lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
+    const roomName=session.room===MOONPOOL?'Moonpool':atMarket?MARKET_SHELTER.name:cafeApproach?'The café':lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room===BRIAR_HOLLOW?'Briar Hollow':session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
+    const hint=session.room===MOONPOOL?'Guide the light to the brass slot.':atMarket?'Makers’ board and town fair.':cafeApproach?'Tastings and the parcel shelf.':lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
     if(district&&district.name!=='Town square'){
       const note=meadowNote??district.hint;
       const current=feedback.textContent;
@@ -3249,7 +3280,7 @@ scene.onFrame = () => {
     const claimLabel=claim?lowerChestAction(claim,!!chestClaimed):undefined;
     const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
     const homeAction=stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
-     stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':
+     stop?.id===CAVE_EXIT.id||stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':
      stop?.id===BRIAR_PRACTICE_POST.id?briarPostAction():
      stop?.id===MOSSWARD_POST.id?(mosswardReady?'Start Mossward drill':'Inspect Mossward post'):
      briarPress??homeReadingAction(stop);
@@ -3276,7 +3307,7 @@ scene.onFrame = () => {
   if (climate) {
     const hour = String(Math.floor(climate.minute / 60)).padStart(2, '0');
     const minute = String(climate.minute % 60).padStart(2, '0');
-    const label = (climate.fixture ? 'Lighting study · ' : '') + climate.label + ' · ' + hour + ':' + minute;
+    const label = session.room===MOONPOOL?'Below Inkwood':(climate.fixture ? 'Lighting study · ' : '') + climate.label + ' · ' + hour + ':' + minute;
     if (sky.textContent !== label) sky.textContent = label;
     if (!sky.isConnected) location.append(sky);
     if (panel.open) {

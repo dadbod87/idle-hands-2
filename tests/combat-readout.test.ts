@@ -85,3 +85,26 @@ test('paired attacks acknowledge each dodge without treating a reset or a hit as
  assert.equal(combatReadout(first,{...middle,hp:4}).player,'−2 HP');
  assert.equal(combatReadout({...warning,pairStep:2},{...open,pairStep:1}).player,'Dodge 2/2');
 });
+
+import {HitLabel} from '../src/phaser/HitLabel.ts';
+test('combat readouts stay in the camera during a rise and return to their original anchor after a resize',()=>{
+ const worldView={left:20,right:320,top:50,bottom:230};
+ const caption={
+  width:110,height:24,x:0,y:0,visible:false,
+  setVisible(value:boolean){this.visible=value;return this;},
+  setPosition(x:number,y:number){this.x=x;this.y=y;return this;},
+  setOrigin(){return this;},setDepth(){return this;},setText(){return this;},setColor(){return this;},setAlpha(){return this;},
+ };
+ const scene={cameras:{main:{worldView}},add:{text:()=>caption}};
+ const hit=new HitLabel(scene as unknown as ConstructorParameters<typeof HitLabel>[0]);
+ hit.show(100,{x:305,y:40},'Counter −4','#ffe294');
+ hit.paint(520,false);
+ assert.deepEqual([caption.x,caption.y],[261,66]);
+ worldView.top=0;worldView.right=480;
+ hit.paint(520,false);
+ assert.deepEqual([caption.x,caption.y],[305,30]);
+ hit.paint(520,true);
+ assert.equal(caption.y,40);
+ hit.paint(1200,false);
+ assert.equal(caption.visible,false);
+});

@@ -2982,9 +2982,8 @@ export class WorldScene extends Phaser.Scene {
     if(this.actor.depth!==y)this.actor.setDepth(y);
     if(this.caveArt&&this.moonpool)this.caveArt.paint(this.moonpool,delta,reduced||!this.ambientEnabled,this.micaTaken);
     if(this.stampFollows&&!isFieldRoute(this.room)&&this.room!==BRIAR_HOLLOW){
-      const px=x+(this.facing==='east'?-32:32);
-      this.stamp??=new PostMoth(this,px,y-44);
-      this.stamp.move(px,y-44,delta,reduced);
+      this.stamp??=new PostMoth(this,x,y);
+      this.stamp.move(x,y,this.facing,delta,reduced);
     }else if(this.stamp){this.stamp.destroy();this.stamp=undefined;}
     if(this.mill&&this.room==='square'){
       this.riverMill??=new RiverMill(this);

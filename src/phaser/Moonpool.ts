@@ -1,3 +1,4 @@
+import type {Facing} from '../art/kit.ts';
 import {crossing} from '../game/moon-mica.ts';
 import type Phaser from 'phaser';
 import {CAVE,lit,type Mirrors} from '../game/moonpool.ts';
@@ -198,10 +199,32 @@ export class MoonpoolArt{
 
 // Stamp keeps a little distance from the resident. The wings hinge separately
 // so the satchel and antennae stay steady during each downstroke.
+// Fly above trailing pets and swing over the hat rather than across the face.
+// East and west change shoulders. Keep the last side while walking vertically.
+export class MothFlight{
+ private side=1;
+ private target=1;
+ private time=0;
+ private started=false;
+ step(facing:Facing,delta:number,reduced:boolean){
+  if(facing==='east')this.target=-1;
+  if(facing==='west')this.target=1;
+  if(!this.started||reduced||delta>400)this.side=this.target;
+  else{
+   const travel=Math.min(delta,75)/180;
+   this.side+=Math.max(-travel,Math.min(travel,this.target-this.side));
+  }
+  this.started=true;
+  if(!reduced)this.time+=Math.min(delta,60);
+  const lift=reduced?0:Math.sin(this.time*.004)*3;
+  return {x:42*this.side,y:-68-30*(1-this.side*this.side)+lift,
+   wings:reduced?1:.69+.31*Math.cos(this.time*.023)};
+ }
+}
 export class PostMoth{
  private body:Phaser.GameObjects.Container;
  private wings:Ink;
- private time=0;
+ private flight=new MothFlight();
  constructor(scene:Phaser.Scene,x:number,y:number){
   const glow=scene.add.graphics(),body=scene.add.graphics();
   this.wings=scene.add.graphics();
@@ -221,13 +244,10 @@ export class PostMoth{
   body.fillStyle(ink).fillRect(-6,3,12,9).fillStyle(0xffecc4).fillRect(-5,4,10,7);
   body.lineStyle(1,0x8c543e).lineBetween(-5,4,0,8).lineBetween(0,8,5,4);
  }
- move(x:number,y:number,delta:number,reduced:boolean){
-  if(!reduced)this.time+=Math.min(delta,60);
-  const step=reduced?1:1-Math.exp(-Math.min(delta,75)/115);
-  const lift=reduced?0:Math.sin(this.time*.004)*3;
-  this.body.x+=(x-this.body.x)*step;this.body.y+=(y+lift-this.body.y)*step;
-  this.body.setDepth(y+53);
-  this.wings.setScale(reduced?1:.69+.31*Math.cos(this.time*.023),1);
+ move(x:number,y:number,facing:Facing,delta:number,reduced:boolean){
+  const pose=this.flight.step(facing,delta,reduced);
+  this.body.setPosition(x+pose.x,y+pose.y).setDepth(y+1);
+  this.wings.setScale(pose.wings,1);
  }
  destroy(){this.body.destroy();}
 }

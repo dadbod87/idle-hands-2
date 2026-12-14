@@ -70,3 +70,19 @@ test('Clockwork and moth cues use the activity mix and return quietly to silence
   assert.equal(lengths.size,CAVE_CUES.length);
  }
 });
+
+import {MothFlight} from '../src/phaser/Moonpool.ts';
+test('Stamp flies above the hat on a turn, keeps the side on stairs and settles without motion',()=>{
+ const flight=new MothFlight();
+ assert.equal(flight.step('east',16,false).x,-42);
+ for(let i=0;i<6;i++){
+  const p=flight.step('west',60,false);
+  if(Math.abs(p.x)<20)assert.ok(p.y<-85);
+  assert.ok(p.y<=-65);
+ }
+ assert.equal(flight.step('north',16,false).x,42);
+ const quiet={x:-42,y:-68,wings:1};
+ assert.deepEqual(flight.step('east',16,true),quiet);
+ assert.deepEqual(flight.step('south',50,true),quiet);
+ assert.equal(flight.step('west',800,false).x,42);
+});

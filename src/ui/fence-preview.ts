@@ -12,7 +12,7 @@ export function fencePreview(plot:TownPlot,owned:Readonly<Partial<Record<string,
  const intro=document.createElement('p');
  intro.textContent=plot.fenceFinish?'Pinned · Your fence stays when you move or put away a furnishing.':prop?'Your '+PROPS[prop].name+' at front '+side+' sets the fence.':'Both front spots are empty, so your street provides the fence.';
  const rule=document.createElement('p');
- rule.textContent='Pin either style from a furnishing you own. It’s free, and the item stays yours. Automatic follows the front left, then the right, then the street.';
+ rule.textContent='Pin a fence, path and trees for free. Keep the furnishing anywhere. Automatic follows the front left, then the right, then the street.';
  const option=(label:string,style:BorderFinish|null)=>{
   const b=document.createElement('button');
   b.type='button';b.className='destination';

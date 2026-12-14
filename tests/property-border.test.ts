@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import type Phaser from 'phaser';
 import {gardenFence,yardFinishes,gardenWalk,canChooseFence} from '../src/game/garden-fence.ts';
-import {propertyBorder} from '../src/phaser/PropertyBorder.ts';
+import {propertyBorder,frontWalk} from '../src/phaser/PropertyBorder.ts';
 import {PARCELS,plotAtAddress} from '../src/game/neighborhood.ts';
 
 test('each street has six stable boundary materials even at large addresses',()=>{
@@ -70,4 +70,30 @@ test('all eight pinned finishes follow earned designs independently of the firef
   assert.equal(first.finish,finish);
   assert.equal(gardenFence('2',yard,null).finish,'picket');
  }
+});
+
+test('eight gate, orchard and path sets swap in place without accumulating images',t=>{
+ const old=Object.getOwnPropertyDescriptor(globalThis,'Path2D');
+ Object.defineProperty(globalThis,'Path2D',{configurable:true,value:class{}});
+ t.after(()=>{if(old)Object.defineProperty(globalThis,'Path2D',old);else Reflect.deleteProperty(globalThis,'Path2D');});
+ const keys=new Set<string>();
+ const context=new Proxy({},{get:(_,key)=>key==='createRadialGradient'?()=>({addColorStop(){}}):()=>{}});
+ let adds=0;
+ const image={setOrigin(){return this},setDepth(){return this},setTexture(key:string){assert.ok(keys.has(key));return this}};
+ const scene={textures:{
+  exists:(key:string)=>keys.has(key),
+  createCanvas(key:string,w:number,h:number){
+   assert.ok(!keys.has(key)&&w<=288&&h<=308);
+   keys.add(key);
+   return {context,refresh(){}};
+  }
+ },add:{image(){adds++;return image}}} as unknown as Phaser.Scene;
+ const path=frontWalk(scene,2,0,0);
+ for(let repeat=0;repeat<3;repeat++)for(const {left,right} of yardFinishes)for(const finish of [left,right]){
+  assert.ok(propertyBorder(scene,finish,true));
+  assert.ok(propertyBorder(scene,finish,false));
+  assert.equal(frontWalk(scene,2,0,0,finish,path),path);
+ }
+ assert.equal(keys.size,24);
+ assert.equal(adds,1);
 });

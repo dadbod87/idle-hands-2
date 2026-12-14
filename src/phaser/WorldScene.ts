@@ -344,7 +344,7 @@ export class WorldScene extends Phaser.Scene {
   private residentialLife?:ResidentialLife;
   private streetPlotKey='';private streetWindows:Array<{x:number;y:number;width:number;height:number}>=[];
   private streetPlots:Array<{fenceFinish?:BorderFinish;id:string;ownerId:string|null;ownerName?:string;level:1|2;planId?:string|null;yard?:Record<string,string|null>;letterboxMotif?:string|null;birdBox?:true}>=[];private streetDirty=true;
-  private streetViews:Array<{slot:number;plotId:string|null;image:Phaser.GameObjects.Image;boundary:Phaser.GameObjects.Image;gate?:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text}>=[];
+  private streetViews:Array<{walk?:Phaser.GameObjects.Image;slot:number;plotId:string|null;image:Phaser.GameObjects.Image;boundary:Phaser.GameObjects.Image;gate?:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text}>=[];
   set neighborhoodPlots(value:typeof this.streetPlots){const key=JSON.stringify(value.map(p=>[p.id,p.ownerId,p.ownerName,p.level,p.planId,p.yard,p.fenceFinish,p.letterboxMotif,p.birdBox]));if(key===this.streetPlotKey)return;this.streetPlotKey=key;this.streetPlots=value;this.streetDirty=true;}
   homePlotId?:string;homeOwnerName='Resident';homeLevel=1;houseLevel=0;
   onSteer?:()=>void;
@@ -1952,7 +1952,7 @@ export class WorldScene extends Phaser.Scene {
       this.add.graphics().fillStyle(0xa6b48e).fillRect(-8192,-8192,18432,18432).setDepth(-2000);
       this.residentialLife=new ResidentialLife(this);
       for(const [x,y,variant]of [[3,12,'daisies'],[61,20,'lavender'],[5,60,'lavender'],[48,60,'daisies']]as const){const meta=residentialArt('residential-verge-'+variant);this.add.image(x*TILE,y*TILE,meta.id).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(-900);}
-      for(const p of PARCELS){const x=p.foot.x*TILE,y=p.foot.y*TILE;frontWalk(this,p.slot,x,y);const boundary=this.add.image(x,y,'home-site-boundary').setOrigin(.5,240/248).setDepth(y-.2).setVisible(false);const home=this.add.image(x,y,'future-home-site').setOrigin(.5,240/248).setDepth(y);this.occluders.push({image:home,x:x-104,y,width:208,height:240});const tag=this.add.text(x,(p.front.y+1.1)*TILE,'',{fontFamily:'Georgia',fontSize:12,fontStyle:'bold',color:'#fff1cd',backgroundColor:'#244239',padding:{x:7,y:4},align:'center',wordWrap:{width:210}}).setOrigin(.5,0).setDepth(y+2);this.streetViews.push({slot:p.slot,plotId:null,image:home,boundary,label:tag});}
+      for(const p of PARCELS){const x=p.foot.x*TILE,y=p.foot.y*TILE;const walk=frontWalk(this,p.slot,x,y);const boundary=this.add.image(x,y,'home-site-boundary').setOrigin(.5,240/248).setDepth(y-.2).setVisible(false);const home=this.add.image(x,y,'future-home-site').setOrigin(.5,240/248).setDepth(y);this.occluders.push({image:home,x:x-104,y,width:208,height:240});const tag=this.add.text(x,(p.front.y+1.1)*TILE,'',{fontFamily:'Georgia',fontSize:12,fontStyle:'bold',color:'#fff1cd',backgroundColor:'#244239',padding:{x:7,y:4},align:'center',wordWrap:{width:210}}).setOrigin(.5,0).setDepth(y+2);this.streetViews.push({walk,slot:p.slot,plotId:null,image:home,boundary,label:tag});}
       for(const[row,street]of STREETS.entries())label(31.5,18+row*13,street);
       const sign=gardenArt('garden-registry');const streetIndex=this.add.image(30*TILE,4.8*TILE,sign.id).setOrigin(sign.foot!.x/sign.width,sign.foot!.y/sign.height).setDepth(4.8*TILE);gardenTrim(this,streetIndex);label(29.5,5.25,'Street directory');label(31.5,1.1,'Town square ↑');
       for(const[index,[x,y,kind]]of NEIGHBORHOOD_TREES.entries()){const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;for(const layer of['trunk','canopy']){const view=this.add.image(x*TILE,y*TILE,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(y*TILE+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:view,phase:index*1.7,baseX:x*TILE});this.occluders.push({image:view,x:x*TILE-50,y:y*TILE,width:100,height:105});}}}
@@ -2580,10 +2580,12 @@ export class WorldScene extends Phaser.Scene {
     const chimneys:ChimneyAnchor[]=[],birds:BirdAnchor[]=[];
     for(const view of this.streetViews){
       const parcel=PARCELS[view.slot-1],plot=this.streetPlots.find(p=>{const a=addressForPlot(p.id);return a.block===this.districtId&&a.slot===view.slot;});
+      const style=plot?gardenFence(plot.id,plot.yard,plot.fenceFinish):undefined;
+      view.walk=frontWalk(this,view.slot,view.image.x,view.image.y,style?.finish,view.walk);
       view.plotId=plot?.id??null;view.boundary.setVisible(!!plot);view.gate?.setVisible(!!plot);
       if(plot){const meta=homeExteriorForPlot(plot.id,plot.level,plot.planId),left=parcel.foot.x*TILE-meta.foot.x,top=parcel.foot.y*TILE-meta.foot.y;
         finishHouse(this,meta);
-        const {finish,prop}=gardenFence(plot.id,plot.yard,plot.fenceFinish);
+        const {finish,prop}=style!;
         const rails=propertyBorder(this,finish,false),gate=propertyBorder(this,finish,true);
         if(rails&&gate){
           const footprint=plot.planId?contractPlan(plot.planId):parcel.building;

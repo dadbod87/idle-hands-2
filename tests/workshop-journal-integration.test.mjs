@@ -121,6 +121,30 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   third.button('Confirm forget').click();
   assert.equal(values.has(key),false);
   assert.equal(submissions,1);assert.equal(s.placements['north-west'],'stool');
+  let destination='';
+  const showroom=()=>roomPlans({...host,
+   garden:()=>destination='garden',cafe:()=>destination='cafe',
+   recipe:id=>destination=id,planter:()=>({label:'Find planter',open:()=>destination='planter'}),
+  });
+  const design=showroom();
+  const plans=design.querySelector('select');
+  const page=i=>{plans.value=String(i);plans.onchange();};
+  page(8);
+  design.button('Find planter').click();
+  assert.equal(destination,'planter');
+  assert.equal(design.button('Save current room').hidden,true);
+  const resume=showroom();resume.open=true;resume.ontoggle();
+  assert.equal(resume.querySelector('select').value,'8');
+  const staged=structuredClone(s);
+  s.stats.planterPlacedAfterCraft=true;
+  Object.assign(s.owned,{planter:1,'damp-boot-rack':1,'two-person-bench':1});
+  page(8);design.button('Walk to the garden').click();assert.equal(destination,'garden');
+  s.garden.produce.radish=1;
+  page(8);design.button('Walk to the café').click();assert.equal(destination,'cafe');
+  s.owned.teapot=1;
+  page(8);design.button('Check recipe').click();assert.equal(destination,'apothecary-cabinet');
+  assert.equal(submissions,1);
+  s=staged;page(0);
   const {titleOffice,selectedTitle}=await import('../src/ui/title-office.ts');
   const office=()=>titleOffice(host.owner,()=>residentDeeds(owner,s));
   const desk=office();

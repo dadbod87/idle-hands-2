@@ -703,6 +703,8 @@ export class WorkshopUI {
    b.append(folio);
    if(this.host.rugs)b.append(workshopRugs(this.host.rugs,this.host.walkToWorkshop,this.host.inside(),rug=>roomSample(this.state,rug,prints.selected())));
    if(!this.remote)b.append(roomPlans({
+    recipe:id=>this.showBench(id),planter:()=>this.hearingTrip(0),
+    garden:this.host.walkToAllotment,cafe:this.host.walkToCafe,home:this.host.walkToWorkshop,
     owner:()=>this.host.owner?.()??'local',inside:()=>this.host.inside(),read:()=>this.state,
     render:placements=>roomSample({...this.state,placements},this.host.rugs?.read()??'hearth',prints.selected()),
     submit:cmd=>this.remote?undefined:this.dispatch(cmd),

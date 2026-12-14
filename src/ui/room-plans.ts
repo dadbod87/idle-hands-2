@@ -1,23 +1,27 @@
 import {savedSlot} from './saved-slot.ts';
-import {arrangeRoom,parsePlan,planKey,type Layout} from '../game/room-plans.ts';
-import {PLACEMENT_SLOTS,PROPS,type SlotId,type WorkshopState} from '../game/live-workshop.ts';
+import {roomDesigns,designProgress,arrangeRoom,parsePlan,planKey,type Layout} from '../game/room-plans.ts';
+import {RECIPES,RECIPE_IDS,type RecipeId,PLACEMENT_SLOTS,PROPS,type SlotId,type WorkshopState} from '../game/live-workshop.ts';
 import './room-plans.css';
 
 type Host={
  owner:()=>string; inside:()=>boolean; read:()=>WorkshopState;
+ recipe?:(id:RecipeId)=>void;
+ planter?:()=>{label:string;open:()=>void}|undefined;
+ garden?:()=>void;cafe?:()=>void;home?:()=>void;
  render:(layout:Layout)=>HTMLElement;
  submit:(cmd:Record<string,unknown>)=>{ok:boolean;message:string}|undefined;
 };
 
 export function roomPlans(host:Host){
  const owner=host.owner();
+ const pageKey='ih2:design-page:v1:'+encodeURIComponent(owner);
  const slot=savedSlot('plan');
  const root=document.createElement('details');
  root.className='room-plans';
  const heading=document.createElement('summary');
  heading.textContent='Furniture plans';
  const help=document.createElement('p');
- help.textContent='Keep three arrangements on this browser. Move one piece at a time inside your workshop. Rugs and prints stay put.';
+ help.textContent='Keep three arrangements on this browser. Try a ready-made design below the three slots. Move one piece at a time inside your workshop. Rugs and prints stay put.';
  const select=document.createElement('select');
  select.setAttribute('aria-label','Furniture plan');
  const input=document.createElement('input');
@@ -27,21 +31,31 @@ export function roomPlans(host:Host){
  const button=(text:string)=>{
   const b=document.createElement('button');b.type='button';b.textContent=text;return b;
  };
+ const recipe=button('Check recipe');
  const swap=button('Show current room'),apply=button(''),save=button('Save current room'),cancel=button('Cancel');
  const label=(id:SlotId)=>PLACEMENT_SLOTS.find(s=>s.id===id)!.label;
  let index=0,current=false;
+ function firstPage(){
+  try{
+   const remembered=Number(localStorage.getItem(pageKey));
+   if(Number.isInteger(remembered)&&remembered>=3&&roomDesigns[remembered-3])index=remembered;
+  }catch{/* personal slots report unavailable storage separately */}
+ }
+ firstPage();
  function paint(message=''){
+  const design=roomDesigns[index-3];
+  heading.textContent=design?'Furniture plans · '+design.name:'Furniture plans';
   const key=planKey(owner,index);
   let raw:string|null;
   try{
-   raw=localStorage.getItem(key);
+   raw=design?null:localStorage.getItem(key);
    select.replaceChildren(...[0,1,2].map(i=>{
     const value=localStorage.getItem(planKey(owner,i));
     return new Option((i+1)+' · '+(parsePlan(value)?.name??(value?'Unreadable':'Blank plan')),String(i));
-   }));
+   }),...roomDesigns.map((r,i)=>new Option('Design · '+r.name,String(i+3))));
   }catch{root.replaceChildren(heading,'Room plans need browser storage.');return;}
   select.value=String(index);
-  const plan=parsePlan(raw),state=host.read();
+  const plan=design??parsePlan(raw),state=host.read();
   const expected=JSON.stringify(state.placements);
   const inside=host.inside();
   const {moves,missing}=arrangeRoom(state,plan?.layout??state.placements);
@@ -53,15 +67,31 @@ export function roomPlans(host:Host){
   const description=!plan?(raw?'Unreadable plan. You can replace it.':'Current room · Blank plan'):
    (current?'Current room':'Saved plan')+' · '+(missing.length?'Missing furniture · '+missing.map(p=>PROPS[p].name).join(', '):
     !move?'Everything in place. The furniture denies moving.':moves.length+' move'+(moves.length===1?'':'s')+' left'+(inside?'':' · Visit your workshop to begin.'));
-  status.textContent=[message,description].filter(Boolean).join(' · ');
+  const designNote=design?design.story+' · '+designProgress(state,design)+'/6 nooks match':'';
+  const next=RECIPE_IDS.find(id=>missing.some(prop=>prop===id));
+  const order=next&&state.job?.recipe===next;
+  const locked=next==='apothecary-cabinet'&&!state.owned.teapot;
+  const first=next&&!order&&!state.stats.planterPlacedAfterCraft&&host.planter?.();
+  const outing=state.garden.produce.radish?host.cafe:host.garden;
+  const go=first?first.open:locked?outing:next&&host.recipe?()=>host.recipe!(next):move&&!inside?host.home:undefined;
+  const extra=locked?'Serve three radish tastings for the Brave teapot · '+state.cafe.totalServes+'/3':'';
+  recipe.hidden=!go;
+  recipe.textContent=first?first.label:locked?(state.garden.produce.radish?'Walk to the café':'Walk to the garden beds'):
+   next?(order?'Check job · ':'Check recipe · ')+RECIPES[next].name:'Walk to the workshop';
+  recipe.onclick=()=>{
+   if(!go||!root.isConnected||host.owner()!==owner)return;
+   if(host.read().revision!==state.revision){paint('Check the updated list.');return;}
+   go();
+  };
+  status.textContent=[message,designNote,description,extra].filter(Boolean).join(' · ');
   apply.hidden=!move||!inside||current;
-  cancel.hidden=true;save.hidden=false;
+  cancel.hidden=true;input.hidden=save.hidden=!!design;
   save.textContent=raw?'Replace with current room':'Save current room';
-  save.disabled=!inside;
+  save.disabled=!!design||!inside;
   const valid=()=>{
    if(!root.isConnected||!host.inside()||owner!==host.owner())return false;
    try{
-    if(localStorage.getItem(key)===raw&&JSON.stringify(host.read().placements)===expected)return true;
+    if((design||localStorage.getItem(key)===raw)&&JSON.stringify(host.read().placements)===expected)return true;
    }catch{/* repaint reports storage failure */}
    paint('The room or plan changed. Check again.');
    return false;
@@ -82,7 +112,7 @@ export function roomPlans(host:Host){
   });
   let confirm=false;
   save.onclick=()=>{
-   if(!valid())return;
+   if(design||!valid())return;
    if(raw&&!confirm){
     slot.hide();input.oninput=null;confirm=true;save.textContent='Confirm replacement';cancel.hidden=false;apply.hidden=true;
     status.textContent='Replace plan '+(index+1)+' with the room as it stands now?';
@@ -100,9 +130,17 @@ export function roomPlans(host:Host){
   };
  }
  root.ontoggle=()=>{if(root.open){current=false;paint();}};
- select.onchange=()=>{index=Number(select.value);current=false;paint();};
+ select.onchange=()=>{
+  if(!root.isConnected||host.owner()!==owner)return;
+  index=Number(select.value);current=false;
+  try{
+   if(index>=3)localStorage.setItem(pageKey,String(index));
+   else localStorage.removeItem(pageKey);
+  }catch{paint('This page will not be remembered.');return;}
+  paint();
+ };
  swap.onclick=()=>{current=!current;paint();};
  cancel.onclick=()=>paint();
- root.append(heading,help,select,preview,status,swap,apply,input,slot.rename,save,slot.remove,cancel);
+ root.append(heading,help,select,preview,status,swap,apply,recipe,input,slot.rename,save,slot.remove,cancel);
  return root;
 }

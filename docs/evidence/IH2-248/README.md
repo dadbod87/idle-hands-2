@@ -462,3 +462,18 @@ At 74fa0fcc the two clean local builds agreed on every portable file. Both ran 8
 [Fourteen completed intervals](evening-watch.json) cover ten local clients at a time. The first interruption cut short interval three and the second cut short interval five after the restart. Neither partial result counts. The remaining run finished with a shorter 590 second interval. Across 239,706 ticks the local trials recorded 22,077 wins, 22,077 matching receipts, 640 deliberate pause cancellations and zero expired queued counters. The 1,887 test passes include repeated checks of the same cases.
 
 The simulation uses local scheduling, in-memory practice and duplicate action submission. It exercises no deployed services. A phone, controller, full browser rerun and independent uncoached player remain open. The next review should start from the game ZIP at 74fa0fcc, with the guide closed and sound muted. Check that a new player can recognize each warning, get clear, return and counter without help.
+
+### Final delivery checks
+
+[Six elapsed runs](delayed-counter-study.json) used ten local simulated clients for 1,750 seconds per run. Snapshot delivery varies, while actions use the local reducer. This is separate from the ordinary practice intervals. The interrupted loss run is excluded. The first jitter pair crossed a change to the chalk margin. Use the matched virtual pairs for controlled comparisons.
+
+| Delivery | Counter check | Queued | Expired | Wins | Receipts |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Jitter | ordinary | 4,750 | 267 | 3,165 | 3,165 |
+| Jitter | continuous | 4,746 | 0 | 3,163 | 3,163 |
+| Jitter and loss | ordinary | 4,718 | 568 | 3,147 | 3,147 |
+| Jitter and loss | continuous | 4,722 | 32 | 3,148 | 3,148 |
+| Jitter, loss and extra delay | ordinary | 4,558 | 2,639 | 3,042 | 3,042 |
+| Jitter, loss and extra delay | continuous | 4,561 | 99 | 3,044 | 3,044 |
+
+An expired queued input can still be followed by a fresh ordinary strike. The scripted clients intentionally do this. Matching wins and receipts therefore checks reward accounting only.

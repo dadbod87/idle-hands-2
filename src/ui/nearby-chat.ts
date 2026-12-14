@@ -1,3 +1,4 @@
+import {gestureLabels,otherGestures,type Gesture} from '../game/town-wave.ts';
 import {chatFind} from './chat-find.ts';
 import {ChatUnread} from './chat-unread.ts';
 import {meetingFor,chatDrafts,appendDraft,recentNames,addressDraft} from './chat-drafts.ts';
@@ -14,7 +15,7 @@ type ChatHost={
  room:()=>string;
  ready:()=>boolean;
  activity:()=>void;
- wave:()=>Promise<void>;
+ wave:(gesture:Gesture)=>Promise<void>;
  walkToMeeting:(id:string)=>boolean;
 };
 const ROOM_NAMES={square:'Town square',mossbank:'Mossbank', 'hidden-valley':'Hidden Valley'};
@@ -69,7 +70,7 @@ export class NearbyChatView {
  }
  private entries:NearbyMessage[]=[];
  private bubbles=new Map<string,NearbyMessage>();
- private view?:{wave:HTMLButtonElement;undo:HTMLButtonElement;count:HTMLElement;prior?:string;find:ReturnType<typeof chatFind>;names:HTMLElement;drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
+ private view?:{gestures:HTMLButtonElement[];undo:HTMLButtonElement;count:HTMLElement;prior?:string;find:ReturnType<typeof chatFind>;names:HTMLElement;drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
  private hiddenSpeech=false;
  private resident='';
  private muted=new Map<string,string>();
@@ -217,25 +218,33 @@ export class NearbyChatView {
   const count=element('span');
   count.id='nearby-remaining';
   input.setAttribute('aria-describedby',count.id);
-  const wave=element('button','Wave hello');
-  wave.type='button';
-  wave.title='Wave to the room without sending your draft';
-  wave.onclick=async()=>{
+  const perform=async(gesture:Gesture)=>{
    if(!root.isConnected||this.view?.root!==root||this.waving||this.retry||this.sending||
       !this.host.ready()||!chatRoom(this.host.room()))return;
    const identity=this.identity;
    this.waving=true;
    this.paintControls();
-   status.textContent='Waving to the room…';
-   try{await this.host.wave();}
+   status.textContent=gestureLabels[gesture].button+'…';
+   try{await this.host.wave(gesture);}
    catch(error){
     if(this.view?.root===root&&root.isConnected)
-     status.textContent=error instanceof Error?error.message:'Your wave could not be confirmed.';
+     status.textContent=error instanceof Error?error.message:'Your gesture could not be confirmed.';
    }finally{
     if(identity===this.identity){this.waving=false;this.paintControls();}
    }
   };
-  tools.append(wave,undo,count);
+  const gestures=(['wave',...otherGestures] as const).map(gesture=>{
+   const button=element('button',gestureLabels[gesture].button);
+   button.type='button';
+   button.title='Greet the room without sending your draft';
+   button.onclick=()=>perform(gesture);
+   return button;
+  });
+  const row=element('div',undefined,'chat-gestures');
+  row.setAttribute('role','group');
+  row.setAttribute('aria-label','Gestures · keeps your draft private');
+  row.append(...gestures);
+  tools.append(row,undo,count);
   composer.append(input,send);
   const activity=element('button','Activity journal','chat-activity');
   activity.type='button';
@@ -257,7 +266,7 @@ export class NearbyChatView {
   drafts.ontoggle=()=>{if(drafts.open)this.paintNames();};
   const find=chatFind(list,()=>this.client.serverNow());
   root.append(audience,find.root,list,jump,settings,this.speakerMutes(),drafts,label,composer,tools,status,activity);
-  this.view={wave,undo,count,find,names,drafts,jump,root,list,input,send,status,audience};
+  this.view={gestures,undo,count,find,names,drafts,jump,root,list,input,send,status,audience};
   this.host.body.append(root);
   this.paint();
   this.refresh();
@@ -379,8 +388,10 @@ export class NearbyChatView {
     view.drafts.append(add);
    }
   }
-  view.wave.hidden=!allowed;
-  view.wave.disabled=this.waving||this.sending||!!this.retry||!this.host.ready();
+  for(const button of view.gestures){
+   button.hidden=!allowed;
+   button.disabled=this.waving||this.sending||!!this.retry||!this.host.ready();
+  }
   view.send.disabled=this.waving||this.sending||!allowed||!this.draft.trim()||!this.host.ready();
   view.send.textContent=this.sending?'Sending…':this.retry?'Retry':'Send';
  }

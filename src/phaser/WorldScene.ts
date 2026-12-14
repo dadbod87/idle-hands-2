@@ -80,7 +80,7 @@ import {gardenFence} from '../game/garden-fence.ts';
 import {propertyBorder,frontWalk} from './PropertyBorder.ts';
 import {gestureFrame,poseGreeting} from './GesturePose.ts';
 import {TownGreetings} from './TownGreeting.ts';
-import {activeWave,waveRoom} from '../game/town-wave.ts';
+import {activeWave,waveRoom,gestureLabels,greeting,type Gesture} from '../game/town-wave.ts';
 import type {EarnedHeadwear} from '../game/earned-headwear.ts';
 import {glasshousePlantArt,type GlasshousePlant} from '../game/glasshouse-plants.ts';
 import {WINDOWSILL_ART} from '../game/home-windowsill.ts';
@@ -443,7 +443,7 @@ export class WorldScene extends Phaser.Scene {
   private ambientEnabled=false;
   private gestureOffset=0;
   private reducedMotion=gameMotion();
-  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopOuterwear;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;waveUntil?:number;position:{x:number;y:number}}>=[];
+  residents:Array<{id:string;name:string;room:string;homePlotId?:string;districtId?:string;headwear?:EarnedHeadwear;kerchief?:FieldKerchief;kerchiefTie?:KerchiefTie;kerchiefGoldEdge?:true;workshopCoat?:WorkshopOuterwear;rainCape?:CapeColor;marketShirt?:MarketShirtDye;workTrousers?:TrousersDye;copperworkGloves?:GloveDye;wornWeapon?:import('../game/field-weapons.ts').FieldWeapon;wornBuckler?:true;wornMosswalkBoots?:true;wornWaterlinePin?:true;wornArmor?:WornArmor;gesture?:Gesture;waveUntil?:number;position:{x:number;y:number}}>=[];
   outfits=new Map<string,Dress>();
   private styleLayers?:Outfit;
   private headClearance(id:string){
@@ -457,6 +457,7 @@ export class WorldScene extends Phaser.Scene {
   private footfalls?:Footfalls;
   private residentViews=new Map<string,{style?:Outfit;light?:TravelerLight;pack?:TravelPack;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image;gloves?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
+  localGesture:Gesture='wave';
   localWaveUntil=0;
   nearbySpeech?:()=>ReadonlyArray<NearbyMessage>;
   private speechLabels=new Map<string,{label:Phaser.GameObjects.Text;tail:Phaser.GameObjects.Triangle;sequence:number}>();
@@ -3034,7 +3035,7 @@ export class WorldScene extends Phaser.Scene {
     this.trousersLayer=this.paintTrousers(this.resting?undefined:this.workTrousers,this.trousersLayer,x,y,outfitFrame);
     this.gloveLayer=this.paintGloves(this.resting||actionFacing?undefined:this.copperworkGloves,
       this.gloveLayer,x,y,outfitFrame,this.residentId);
-    poseGreeting(this,this.actor,rig,localPose?this.localWaveUntil-waveNow:0,reduced,this.gloveLayer);
+    poseGreeting(this,this.actor,rig,localPose?this.localWaveUntil-waveNow:0,reduced,this.gloveLayer,this.localGesture);
     this.bootLayer=this.paintBoots(!this.resting&&this.mosswalkBoots,this.bootLayer,x,y,outfitFrame);
     this.drawGarden();this.drawCarpentry();this.drawOuting();
     this.updateAmbient(delta);
@@ -3075,8 +3076,10 @@ export class WorldScene extends Phaser.Scene {
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
       this.localWaveLabel??=this.add.text(0,0,'Wave hello!',{fontFamily:'Georgia',fontSize:12,fontStyle:'bold',color:'#253c34',backgroundColor:'#ffe6a3',padding:{left:26,right:6,top:5,bottom:5}}).setOrigin(.5,1);
       const label=this.localWaveLabel;
+      const title=gestureLabels[this.localGesture].local;
+      if(label.text!==title)label.setText(title).setPadding(this.localGesture==='wave'?26:6,5,6,5);
       names.push({id:'local:wave',label,x,y,clearance:this.headClearance(this.residentId),width:label.width,
-        height:label.height,wave:true,waveUntil:this.localWaveUntil,priority:3});
+        height:label.height,wave:true,waveUntil:this.localGesture==='wave'?this.localWaveUntil:undefined,priority:3});
     }else if(this.localWaveLabel?.visible)this.localWaveLabel.setVisible(false);
     if(!waveRoom(this.room))this.localWaveUntil=0;
     this.visiblePeerWalking=false;
@@ -3101,10 +3104,11 @@ export class WorldScene extends Phaser.Scene {
       }
       if(view.image.depth!==py)view.image.setDepth(py);
 
-      const label=waving?'Waves hello!\n'+peer.name:peer.name;
+      const action=greeting(peer.gesture);
+      const label=waving?gestureLabels[action].peer+'\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df')
-        .setPadding(waving?26:4,3,4,3);
-      names.push({label:view.label,id:peer.id,clearance:this.headClearance(peer.id),x:px,y:py,width:view.label.width,height:view.label.height,wave:waving,waveUntil:waving?peer.waveUntil:undefined});
+        .setPadding(waving&&action==='wave'?26:4,3,4,3);
+      names.push({label:view.label,id:peer.id,clearance:this.headClearance(peer.id),x:px,y:py,width:view.label.width,height:view.label.height,wave:waving,waveUntil:waving&&action==='wave'?peer.waveUntil:undefined});
       const light=this.room==='square'&&visible?this.peerLights.get(peer.id):undefined;
       if(light)view.light??=new TravelerLight(this);
       view.light?.paint(light,px,py,time,reduced,facing);
@@ -3127,7 +3131,7 @@ export class WorldScene extends Phaser.Scene {
         facing,px,py,peer.id,frame%7,peer.kerchiefTie==='wrap'?'wrap':'knot',peer.kerchiefGoldEdge===true);
       view.trousers=this.paintTrousers(validTrousersDye(peer.workTrousers)?peer.workTrousers:undefined,view.trousers,px,py,frame);
       view.gloves=this.paintGloves(validGloveDye(peer.copperworkGloves)?peer.copperworkGloves:undefined,view.gloves,px,py,frame,peer.id);
-      poseGreeting(this,view.image,residentArt(peer.id),gesture?peer.waveUntil!-waveNow:0,reduced,view.gloves);
+      poseGreeting(this,view.image,residentArt(peer.id),gesture?peer.waveUntil!-waveNow:0,reduced,view.gloves,action);
       view.boots=this.paintBoots(peer.wornMosswalkBoots===true,view.boots,px,py,frame);
       const dress=this.dressFor(peer.id);
       if(dress)view.style??=new Outfit();

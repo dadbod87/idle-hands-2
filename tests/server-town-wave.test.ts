@@ -32,7 +32,7 @@ test('the local HTTP wave is room-scoped, expires, and bypasses stored progressi
  app.store.snapshot=snapshot;
  app.store.savePosition=async(id,position)=>{checkpoints++;positions.set(id,position);};
  const base='http://127.0.0.1:'+await app.listen();
- type Peer={id:string;waveUntil?:number};
+ type Peer={id:string;waveUntil?:number;gesture?:string};
  type Watcher={frames:Peer[][];close:()=>Promise<void>};
  const watchers:Watcher[]=[];
  const headers={'X-IH2-Schema':TOWN_SCHEMA};
@@ -84,9 +84,10 @@ test('the local HTTP wave is room-scoped, expires, and bypasses stored progressi
   const readsBefore=reads;
   assert.equal(outfitReads,3,'One appearance read per cold resident.');
   await sendWave(a,{name:'A different resident'},400);
+  await sendWave(a,{gesture:'free text'},400);
   const wave=await sendWave(a,{},200);
   assert.equal(wave.waveUntil,clock+WAVE_VISIBLE_MS);
-  await sendWave(a,{},429);
+  await sendWave(a,{gesture:'salute'},429);
   await until(()=>bStream.frames.at(-1)?.some(w=>w.id==='aster'&&w.waveUntil===wave.waveUntil)??false);
   assert.ok(cStream.frames.every(frame=>frame.every(peer=>peer.id!=='aster')));
   assert.ok(aStream.frames.every(frame=>frame.every(peer=>peer.id!=='aster')));
@@ -100,7 +101,10 @@ test('the local HTTP wave is room-scoped, expires, and bypasses stored progressi
   await until(()=>Boolean(newcomer.frames.length));
   assert.ok(newcomer.frames.at(-1)?.some(peer=>peer.id==='aster'&&peer.waveUntil===undefined));
   clock+=WAVE_COOLDOWN_MS-WAVE_VISIBLE_MS;
-  await sendWave(a,{},200);
+  await sendWave(a,{gesture:'cheer'},200);
+  await until(()=>bStream.frames.at(-1)?.some(w=>w.id==='aster'&&w.gesture==='cheer'&&w.waveUntil===clock+WAVE_VISIBLE_MS)??false);
+  assert.equal(app.metrics.commands,0);
+  assert.equal(reads,readsBefore);
   const out=await post('movement',{room:'workshop',position:workshop.arrival},a);
   assert.equal(out.status,200);
   await out.text();

@@ -29,7 +29,7 @@ import{positionContextValid,exitForHome}from'../src/game/neighborhood.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {NearbyChat} from './nearby-chat.ts';
 import {canHearChat,chatInputSchema} from '../src/game/nearby-chat.ts';
-import {WAVE_VISIBLE_MS,WAVE_COOLDOWN_MS,waveRoom} from '../src/game/town-wave.ts';
+import {WAVE_VISIBLE_MS,WAVE_COOLDOWN_MS,waveRoom,otherGestures} from '../src/game/town-wave.ts';
 import {createServer,type IncomingMessage,type ServerResponse} from 'node:http';
 import {createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
 import type {Pool} from 'pg';
@@ -47,7 +47,7 @@ import {canStand,clearSegment,routeTo,SHARED_FIRST_AID_STOPS,worlds} from '../sr
 const DEFAULT_FIXTURES=[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'}];
 const positionSchema=z.object({room:z.enum(['square','workshop','home','home-expanded','trail','garden','neighborhood','glasshouse','mossbank','hidden-valley','pumpworks','lodging',BRIAR_HOLLOW,...LOWER_ROOMS]),districtId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),homePlotId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),position:z.object({x:z.number().finite(),y:z.number().finite()}).strict()}).strict().refine(positionContextValid);
 import {companyArrival,type Company} from './company.ts';
-const waveSchema=z.object({}).strict();
+const waveSchema=z.object({gesture:z.enum(otherGestures).optional()}).strict();
 function json(res:ServerResponse,status:number,data:unknown){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
 async function body(req:IncomingMessage){let text='';for await(const chunk of req){text+=chunk;if(Buffer.byteLength(text)>16384)throw new Error('Body too large');}return JSON.parse(text||'{}') as unknown;}
 export const MAX_FIXTURE_RESIDENTS=48;
@@ -93,7 +93,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
  type Connection={id:string;res:ServerResponse;stream:BoundedStream};
  const connections=new Set<Connection>();
  const interruptedFields=new Set<string>();
- const limits=new Map<string,number[]>(),waves=new Map<string,number>();let dirty=false;
+ const limits=new Map<string,number[]>(),waves=new Map<string,{waveUntil:number;gesture?:typeof otherGestures[number]}>();let dirty=false;
  let presenceGate=Promise.resolve();
  const pendingBodies=new Map<string,number>();
  const operations=new Map<string,Promise<void>>(),queued=new Map<string,number>();
@@ -160,12 +160,12 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     (entry.value.room!=='neighborhood'||entry.value.districtId===own.value.districtId))||
      isHome(entry.value.room)&&entry.value.room===own.value.room&&entry.value.homePlotId===own.value.homePlotId))
     .map(([id,entry])=>{
-     const waveUntil=waveRoom(entry.value.room)?waves.get(id):undefined;
+     const wave=waveRoom(entry.value.room)?waves.get(id):undefined;
      const near=Math.hypot(entry.value.position.x-own.value.position.x,entry.value.position.y-own.value.position.y)<=OUTFIT_INSPECTION_RADIUS;
      return {id,name:company?.member(id)?.name??fixtures.find(f=>f.id===id)!.name,...entry.value,
       ...(near&&entry.wornWeapon?{wornWeapon:entry.wornWeapon}:{}),
       ...(entry.headwear?{headwear:entry.headwear}:{}),...(entry.wornArmor?{wornArmor:entry.wornArmor}:{}),
-      ...(entry.wornBuckler?{wornBuckler:true}:{}),...(entry.wornMosswalkBoots?{wornMosswalkBoots:true}:{}),...(entry.wornWaterlinePin?{wornWaterlinePin:true}:{}),...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.rainCape?{rainCape:entry.rainCape}:{}),...(entry.marketShirt?{marketShirt:entry.marketShirt}:{}),...(entry.workTrousers?{workTrousers:entry.workTrousers}:{}),...(entry.copperworkGloves?{copperworkGloves:entry.copperworkGloves}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
+      ...(entry.wornBuckler?{wornBuckler:true}:{}),...(entry.wornMosswalkBoots?{wornMosswalkBoots:true}:{}),...(entry.wornWaterlinePin?{wornWaterlinePin:true}:{}),...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.rainCape?{rainCape:entry.rainCape}:{}),...(entry.marketShirt?{marketShirt:entry.marketShirt}:{}),...(entry.workTrousers?{workTrousers:entry.workTrousers}:{}),...(entry.copperworkGloves?{copperworkGloves:entry.copperworkGloves}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(wave&&wave.waveUntil>at?wave:{})};
     });
    if(send(item,'presence',others))metrics.presenceEvents++;
   }
@@ -547,7 +547,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     if(!admission.rate('wave',id))return throttled(res);
     const release=admission.acquire('wave',id);if(!release)return throttled(res);
     try{
-     waveSchema.parse(await payload);
+     const {gesture}=waveSchema.parse(await payload);
      const at=now();
      if(session.expires<=at)return json(res,401,{message:'Your practice session expired.'});
      const room=residents.get(id)?.value.room;
@@ -556,7 +556,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
       return json(res,409,{message:room==='mossbank'?'A wave needs another resident in Mossbank.':room==='hidden-valley'?'A wave needs another resident in Hidden Valley.':'A wave needs another resident in the square.'});
      if(!rate(id,'wave',1,WAVE_COOLDOWN_MS))return json(res,429,{message:'Give your waving arm a moment.'});
      const waveUntil=at+WAVE_VISIBLE_MS;
-     waves.set(id,waveUntil);dirty=true;
+     waves.set(id,gesture?{waveUntil,gesture}:{waveUntil});dirty=true;
      return json(res,200,{waveUntil});
     }finally{release();}
    }

@@ -24,7 +24,7 @@ import {sewingJob,tailoringSchema,type Tailoring,type TailoringAction} from '../
 import type {SurveyAction} from '../game/mossbank.ts';
 import {inkmintSchema,type Inkmint} from '../game/nursery-inkmint.ts';
 import {CHAT_HISTORY_LIMIT,nearbyChatMessageSchema,type ChatInput,type NearbyMessage} from '../game/nearby-chat.ts';
-import {activeWave} from '../game/town-wave.ts';
+import {activeWave,type Gesture} from '../game/town-wave.ts';
 import type {TownHeadwear} from '../game/earned-headwear.ts';
 import {glasshousePlantSchema,type GlasshousePlant} from '../game/glasshouse-plants.ts';
 import {glasshouseSnapshotSchema,type GlasshouseSnapshot} from '../game/glasshouse.ts';
@@ -559,7 +559,7 @@ export class TownClient {
    return send();
   }
  }
- async wave(){const {data}=await this.request('wave',{});if(!activeWave(data.waveUntil,this.serverNow()))throw new Error('The wave has already passed.');return data.waveUntil;}
+ async wave(gesture:Gesture='wave'){const {data}=await this.request('wave',gesture==='wave'?{}:{gesture});if(!activeWave(data.waveUntil,this.serverNow()))throw new Error('The wave has already passed.');return data.waveUntil;}
  async logout(){this.changeIdentity();await this.request('logout',{});this.close();this.snapshot=null;this.pending=null;}
  close(){this.closed=true;this.changeIdentity();}
  connect(){if(this.guestbookStream)this.revokeGuestbook();this.guestbookStream=false;this.cancelPublicRefresh();this.cancelStreamRetry();this.events?.close();this.events=null;if(this.closed||document.hidden)return;const generation=this.generation,epoch=this.bootEpoch;const source=new EventSource('/api/town/events?schema='+TOWN_SCHEMA,{withCredentials:true});this.events=source;const current=()=>generation===this.generation&&epoch===this.bootEpoch&&this.events===source;const reload=()=>{if(current())this.refreshFromEvent();};source.onopen=()=>{

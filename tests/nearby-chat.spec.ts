@@ -254,3 +254,49 @@ test('Wave hello keeps an unsent draft private and reaches the other resident',a
   expect(posts).toEqual([]);
  }finally{await phone.close();await desktop.close();}
 });
+
+test('Cheer and salute perform on both screens without sending a chat draft',async({browser,baseURL},info)=>{
+ const desktop=await browser.newContext({viewport:{width:1120,height:800}});
+ const phone=await browser.newContext({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
+ try{
+  const nell=await desktop.newPage(),box=await phone.newPage();
+  const errors:string[]=[],requests:unknown[]=[];
+  for(const page of [nell,box]){
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('request',r=>{
+    if(r.method()==='POST'&&/\/api\/town\/(chat|wave)$/.test(r.url()))requests.push(r.postDataJSON());
+   });
+  }
+  await login(nell,'Nell',baseURL);await login(box,'Box',baseURL,true);
+  await button(box,'Chat').tap();
+  const draft=box.getByRole('textbox',{name:'Say something nearby'});
+  await draft.fill('Practice only, no applause.');
+  await expect(button(box,'Cheer')).toBeEnabled();
+  expect(await box.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await box.screenshot({path:info.outputPath('gestures.png')});
+  await button(box,'Cheer').tap();
+  await expect(nell.locator('.town-wave-announcement')).toHaveText('Box cheers.');
+  await expect(button(nell,'Wave back')).toHaveCount(0);
+  const peer=(page:Page)=>page.evaluate(()=>(window as any).__pilot.metrics().visual.peerWaveFrames[0]??-1);
+  const local=(page:Page)=>page.evaluate(()=>(window as any).__pilot.metrics().visual.waveFrame);
+  await expect.poll(()=>peer(nell)).toBeGreaterThan(0);
+  const first=await peer(nell),still=await local(box);
+  expect(still).toBeGreaterThan(0);
+  await expect.poll(()=>peer(nell)).toBeGreaterThan(first);
+  expect(await local(box)).toBe(still);
+  await box.screenshot({path:info.outputPath('cheer.png')});
+  await button(nell,'Chat').click();
+  await button(nell,'Salute').click();
+  await expect(box.locator('.town-wave-announcement')).toHaveText('Nell salutes.');
+  await expect.poll(()=>local(nell)).toBeGreaterThan(13);
+  await expect.poll(()=>peer(box)).toBe(still);
+  await nell.screenshot({path:info.outputPath('salute.png')});
+  await box.screenshot({path:info.outputPath('salute-phone.png')});
+  await expect.poll(()=>peer(box)).toBe(-1);
+  await expect.poll(()=>local(nell)).toBe(-1);
+  await button(box,'Chat').tap();
+  await expect(draft).toHaveValue('Practice only, no applause.');
+  expect(requests).toEqual([{gesture:'cheer'},{gesture:'salute'}]);
+  expect(errors).toEqual([]);
+ }finally{await phone.close();await desktop.close();}
+});

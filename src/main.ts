@@ -94,7 +94,7 @@ import {earnedFieldCertificate} from './game/outing.ts';
 import {showRiverSurvey,type SharedRiverPort} from './ui/river-survey.ts';
 import {WORKSHOP_PRINT_KEY,WORKSHOP_PRINT_STOP,WORKSHOP_PRINTS,earnedWorkshopPrints,selectedWorkshopPrint,setWorkshopPrint,type WorkshopPrint} from './game/workshop-print.ts';
 import {RecentFieldNotes} from './game/recent-field-notes.ts';
-import {activeWave,waveRoom,WAVE_VISIBLE_MS,WAVE_COOLDOWN_MS} from './game/town-wave.ts';
+import {activeWave,waveRoom,greeting,gestureLabels,type Gesture,WAVE_VISIBLE_MS,WAVE_COOLDOWN_MS} from './game/town-wave.ts';
 import {INKWOOD_HOOD,BRASS_VISOR,VALVE_HELMET,ownsHeadwear} from './game/earned-headwear.ts';
 import {headwearName,isHeadwear} from './art/headwear.ts';
 import { WORKSHOP_LODGE_BOARD } from './game/home-lodge.ts';
@@ -1010,12 +1010,13 @@ const town=townMode?new TownClient({
    if(peer.room===session.room&&activeWave(peer.waveUntil,at)&&heardWaves.get(peer.id)!==peer.waveUntil){
     heardWaves.set(peer.id,peer.waveUntil);
     if(nearbyChat?.isMuted(peer.id))continue;
-    if(!waved.length)offerWaveReply(peer.id);
-    waved.push(peer.name);
+    const gesture=greeting(peer.gesture);
+    if(gesture==='wave')offerWaveReply(peer.id);
+    waved.push(peer.name+' '+gestureLabels[gesture].spoken+'.');
    }
   }
   checkWaveReply();
-  if(waved.length)waveAnnouncement.textContent=waved.join(', ')+(waved.length===1?' waves hello.':' wave hello.');
+  if(waved.length)waveAnnouncement.textContent=waved.join(' ');
  },
  onConnection:message=>{
   if(message==='Connected · practice town'){
@@ -2271,17 +2272,17 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
    const exit=worlds[session.room].stops.find(stop=>stop.transition==='square');if(exit)goNamedDestination(session.room,exit.id);
   });
 });
-async function waveHere(){
+async function waveHere(gesture:Gesture='wave'){
  const room=session.room,player=town?.snapshot?.playerId;
  if(!town||!player||needResync||!waveRoom(room))throw new Error('Enter the shared square, Mossbank or Hidden Valley to wave.');
  const source=body.querySelector('.places-map,.mossbank-map,.nearby-chat');
- const until=await town.wave();
+ const until=await town.wave(gesture);
  if(session.room!==room||town.snapshot?.playerId!==player||needResync)return;
- scene.localWaveUntil=until;
+ scene.localGesture=gesture;scene.localWaveUntil=until;
  clearWaveReply();
  if(source?.isConnected)closePanel();
  wakeRender();
- feedback.textContent='You waved hello. Informally, no paperwork required.';
+ feedback.textContent=gestureLabels[gesture].done;
 }
 function showPlaces(focusDestination?:string){
   openPanel(isLowerRoom(session.room)?'Route card':'Places to go');

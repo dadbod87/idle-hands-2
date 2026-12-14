@@ -104,3 +104,7 @@
  #wave-back svg{display:block;margin:auto}
  #wave-back span{display:none}
 }
+
+.chat-gestures{display:flex;flex:1 1 100%;gap:5px;flex-wrap:wrap}
+.chat-gestures:has(>button:first-child[hidden]){display:none}
+#panel-body .chat-gestures button{flex:1 1 auto;min-width:44px;min-height:44px;margin:0;padding:5px 6px;font-size:.9rem;overflow-wrap:anywhere}

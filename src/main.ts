@@ -2960,7 +2960,7 @@ function activate(stop: Stop) {
     openPanel(stop.name);
     const note=document.createElement('div');
     note.className='lodging-note';
-    const arrivalLine=localResident?.version===3?ARRIVAL_STORIES[localResident.story].note:null;
+    const arrivalLine=localResident&&'story' in localResident&&localResident.story?ARRIVAL_STORIES[localResident.story].note:null;
     note.append(paragraph(arrivalLine?arrivalLine+' Marlow at the clerk’s desk has your first job.':stop.text));
     const actions=document.createElement('div');
     actions.className='lodging-note-actions';

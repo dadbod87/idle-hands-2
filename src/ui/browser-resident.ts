@@ -115,7 +115,7 @@ export function mountBrowserResident(host:Host) {
   story.id=storyLabel.htmlFor;
   story.append(new Option('No story','none'));
   for(const [id,choice] of Object.entries(ARRIVAL_STORIES))story.append(new Option(choice.label,id));
-  story.value=current.resident?.version===3?current.resident.story:'none';
+  story.value=current.resident&&'story' in current.resident?current.resident.story??'none':'none';
   const storyPreview=document.createElement('p');
   storyPreview.id='arrival-story-preview';
   const previewStory=()=>{

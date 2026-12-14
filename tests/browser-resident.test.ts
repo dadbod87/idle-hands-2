@@ -95,3 +95,29 @@ test('unknown arrival stories are refused without modifying a saved resident',()
  assert.equal(saveBrowserResident(f.storage,bad,'Ada','aster',null,'maker').status,'unreadable');
  assert.equal(f.item.get(BROWSER_RESIDENT_KEY),bad);
 });
+
+import {firstPortrait} from '../src/game/portrait.ts';
+
+test('a custom portrait shares the atomic profile write and survives older callers',()=>{
+ const f=roomFixture();
+ const saved=saveBrowserResident(f.storage,null,'Ada','bea','clerk','maker',firstPortrait);
+ assert.equal(saved.status,'saved');
+ if(saved.status!=='saved')return;
+ assert.equal(saved.resident.version,4);
+ assert.deepEqual(readBrowserResident(f.storage).resident,saved.resident);
+ const edited=saveBrowserResident(f.storage,saved.raw,'Nell','casey',null);
+ if(edited.status!=='saved')assert.fail();
+ assert.deepEqual(edited.resident,{version:4,name:'Nell',look:'casey',headwear:null,story:'maker',portrait:firstPortrait});
+ const restore=saveBrowserResident(f.storage,edited.raw,'Nell','casey',null,undefined,null);
+ if(restore.status!=='saved')assert.fail();
+ assert.equal(restore.resident.version,3);
+});
+test('unknown features and invalid palette entries are never silently replaced',()=>{
+ for(const portrait of [{...firstPortrait,style:'unknown'},{...firstPortrait,shape:'constructor'},{...firstPortrait,other:1},null]){
+  const raw=JSON.stringify({version:4,name:'Lin',look:'aster',headwear:null,story:null,portrait});
+  const f=roomFixture(raw);
+  assert.equal(readBrowserResident(f.storage).status,'unreadable');
+  assert.equal(saveBrowserResident(f.storage,raw,'Lin','bea').status,'unreadable');
+  assert.equal(f.item.get(BROWSER_RESIDENT_KEY),raw);
+ }
+});

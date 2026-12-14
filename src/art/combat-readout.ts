@@ -64,3 +64,11 @@ export function hopperBar(x:number,y:number,px:number,py:number,top:number){
  if(high>=top+4)return {x,y:high};
  return {x:px+(x<px?-46:46),y:base};
 }
+
+// Reserve the traveler's full silhouette, including a hat and the three-pixel
+// outline of each bracket. Opposite corners span more than the reserved width.
+export function clearOpeningCorner(edge:number,top:number,side:number,row:number,px:number,py:number){
+ const innerX=edge-side*11,innerY=top-row*10;
+ return Math.max(edge,innerX)<px-24||Math.min(edge,innerX)>px+24||
+  Math.max(top,innerY)<py-65||Math.min(top,innerY)>py+5;
+}

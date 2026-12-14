@@ -32,7 +32,7 @@ test('still fin and cheek poses stay distinct until contact and never indicate a
  }
 });
 
-import {hopperBar} from '../src/art/combat-readout.ts';
+import {hopperBar,clearOpeningCorner} from '../src/art/combat-readout.ts';
 test('a sidestep behind the hopper cannot put its health meter across the traveler’s head',()=>{
  for(let x=90;x<=210;x+=2)for(let y=60;y<181;y+=2){
   const bar=hopperBar(150,180,x,y,0);
@@ -55,4 +55,21 @@ test('the hopper leaves its shadow on the floor, compresses on landing and yield
  for(const m of [leap,land,{...leap,phase:'chase' as const}])assert.deepEqual(hopperFlight(m,true),still);
  for(const m of [{...land,counterUsed:true},{...land,elapsed:.16},{...land,pattern:'splash' as const}])
   assert.deepEqual(hopperFlight(m,false),still);
+});
+
+test('opening brackets clear the resident without hiding the whole counter cue',()=>{
+ for(let px=-80;px<=80;px++)for(let py=-90;py<=90;py++){
+  let visible=0;
+  for(const side of [-1,1])for(const row of [-1,1]){
+   const x=side*43,y=-32+row*24;
+   if(!clearOpeningCorner(x,y,side,row,px,py))continue;
+   visible++;
+   for(let i=0;i<=11;i++){
+    assert.ok(Math.abs(x-i*side-px)>24||y<py-65||y>py+5);
+    assert.ok(Math.abs(x-px)>24||y-row*Math.min(i,10)<py-65||y-row*Math.min(i,10)>py+5);
+   }
+  }
+  assert.ok(visible>=2);
+ }
+ assert.equal(clearOpeningCorner(-43,-8,-1,1,-35,21),false);
 });

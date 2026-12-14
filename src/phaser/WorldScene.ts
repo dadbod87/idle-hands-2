@@ -12,7 +12,7 @@ import {gameMotion} from '../ui/motion-preference.ts';
 import {neighborMarkers,residentLabels,type LabelBounds} from '../art/resident-labels.ts';
 import {HitLabel} from './HitLabel.ts';
 import {contactText} from '../game/field-contact.ts';
-import {hopperLabels,hopperBar} from '../art/combat-readout.ts';
+import {hopperLabels,hopperBar,clearOpeningCorner} from '../art/combat-readout.ts';
 import {threadStitches} from '../art/blue-thread.ts';
 import {RiverMill,type MillView} from './RiverMill.ts';
 import {WickLight,TravelerLight} from './WickLight.ts';
@@ -1385,9 +1385,11 @@ export class WorldScene extends Phaser.Scene {
       ink.fillStyle(0xffedc2,1).fillRect(meterX-23,meterY+2,46*health/HOPPER_HEALTH,5);
     }
     if(open&&visible){
-      // Four stationary corners mark the opening even with motion disabled.
+      // Keep at least two stationary corners, even during a point-blank guard.
+      const px=(this.session.position.x+.5)*TILE,py=(this.session.position.y+.5)*TILE;
       for(const horizontal of [-1,1])for(const vertical of [-1,1]){
         const edge=x+horizontal*43,top=y-32+vertical*24;
+        if(!clearOpeningCorner(edge,top,horizontal,vertical,px,py))continue;
         ink.lineStyle(6,0x353a31,1).lineBetween(edge,top,edge-horizontal*11,top);
         ink.lineBetween(edge,top,edge,top-vertical*10);
         ink.lineStyle(2,0xffe5a3,1).lineBetween(edge,top,edge-horizontal*11,top);

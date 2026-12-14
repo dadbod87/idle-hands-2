@@ -39,7 +39,7 @@
       ],
       "exclusions": ["No automatic damage to passersby, paid services, hosted launch or changes to Idle Hands 1."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-12-footwork.md", "docs/evidence/IH2-248/README.md"],
-      "progress_note": "December 13 through e2b39b58 adds paired Overtime attacks, Skim refreshes, audible bell trophies, Paw court on one device, the mouse hearing, title deeds, room plans and nearby draft undo. Adds Step buffering, controller layouts, last safe frame, seated defeat, gear lists, mouse directions, directional previews and slot management. Complete browser rerun pending. Physical phone and uncoached review remain open."
+      "progress_note": "December 13 through 4adad9de adds paired Overtime attacks, Skim refreshes, audible bell trophies, Paw court on one device, the mouse hearing, title deeds, room plans and nearby draft undo. Adds Step buffering, controller layouts, last safe frame, seated defeat, gear lists, mouse directions, directional previews, slot management, a Footwork School quiz and earned combat and trade titles. Complete browser rerun pending. Physical phone and uncoached review remain open."
     },
     {
       "id": "IH2-244",

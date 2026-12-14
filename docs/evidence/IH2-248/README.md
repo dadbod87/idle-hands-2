@@ -419,13 +419,13 @@ At a1059fbb, chalk prefers a landing with a 0.42 tile margin at the fence. A nar
 
 At 8ab84b56, two independent local builds each passed 846 offline checks, the tracker, 40 pinned skill files and the design check. The three deliverables compared byte for byte. Node control tests exercise a draw and handover, return to solo, room previews and stale edits, and the three choices in the mouse hearing. A fresh workshop can earn the reward with any of the three actual café presentations. The illustrated witness changes exhibits with each page. Review the new screens in a browser before signoff.
 
-Portable build at e2b39b58, SHA-256
+Portable build at 4adad9de, SHA-256
 
 | File | Digest |
 | --- | --- |
-| Idle-Hands-2-Solo.zip | 64c4f6b86019e0a04506023ae7a7d530f054436842a055a33424034ad3bab51a |
-| Briar-Hollow.html | c0bd740b469c411993752377deb2d377c25a50434590bb0f9733578dee85ebde |
-| Field-Book.html | 936ee3ad5a998f97d4599ebc7e3b1f48044244ea7107364c027f704fc6a823c3 |
+| Idle-Hands-2-Solo.zip | e17bcf39a45424bb0b7152bddb45ccf7b8a77515e241a32ef3300e944edab7fb |
+| Briar-Hollow.html | bd8b440af213f50882216d073adf88ca88ba5b22b3145bb5dcb5772e44198ff7 |
+| Field-Book.html | 72d9f1738ce8c5a51d511a78adc7be2848bc2d5c16f713d4580849c76de751b2 |
 
 ### Reading the dodge
 
@@ -442,3 +442,7 @@ Run Node 24 with --experimental-strip-types. For tools/briar/footwork-study.mjs 
 At 9d6b9330, both builds passed 857 offline tests and the plan, pinned skill and design checks. All three portable outputs matched across worktrees. All 435 archive entries matched the local pack, including the standalone practice page. A physical controller, phone and uncoached player remain outstanding.
 
 At e2b39b58 both builds passed 859 offline checks. The packaged versions above agree byte for byte across two worktrees. The optional Step preview uses a ring for a clear endpoint, a cross for danger and bars for retreat. Scenery can stop a dash mid-path, so the guide brackets the path and hides ambiguous cases. It supplies no steering and predicts no impact time. Practice with the guide off as well, particularly in Bare paws and Paw court where it is unavailable.
+
+[Projected landings](step-preview.json) uses tools/briar/landing-study.mjs .02 at 20, 30, 60, 90 and 120 Hz, two attack shapes and 120 headings. Each of 228,302,220 shown symbols agreed with the simulated endpoint. The guide omitted 18,213,780 samples close to scenery. The sweep resumed at 90 Hz after an interruption. This checks endpoints with the entire burst available before contact. It cannot predict a hit along the way.
+
+At 4adad9de the two worktrees passed 861 offline tests each plus the tracker, pinned skills and design checks. The three downloadable files match across both worktrees. The checks include quiz speed records, recovering a parked bout, existing marks and title eligibility after a change of save. Visual review of these later additions remains open.

@@ -1,0 +1,111 @@
+{
+  "totals": {
+    "clear": 121728990,
+    "danger": 68218550,
+    "exit": 38354680,
+    "hidden": 18213780,
+    "wrong": 0
+  },
+  "records": [
+    {
+      "kind": "sweep",
+      "hz": 20,
+      "spacing": 0.02,
+      "clear": 9373776,
+      "danger": 9620978,
+      "exit": 3835468,
+      "wrong": 0,
+      "hidden": 1821378
+    },
+    {
+      "kind": "sweep",
+      "hz": 30,
+      "spacing": 0.02,
+      "clear": 9373776,
+      "danger": 9620978,
+      "exit": 3835468,
+      "wrong": 0,
+      "hidden": 1821378
+    },
+    {
+      "kind": "sweep",
+      "hz": 60,
+      "spacing": 0.02,
+      "clear": 9373776,
+      "danger": 9620978,
+      "exit": 3835468,
+      "wrong": 0,
+      "hidden": 1821378
+    },
+    {
+      "kind": "sweep",
+      "hz": 90,
+      "spacing": 0.02,
+      "clear": 9373776,
+      "danger": 9620978,
+      "exit": 3835468,
+      "wrong": 0,
+      "hidden": 1821378
+    },
+    {
+      "kind": "sweep",
+      "hz": 120,
+      "spacing": 0.02,
+      "clear": 9373776,
+      "danger": 9620978,
+      "exit": 3835468,
+      "wrong": 0,
+      "hidden": 1821378
+    },
+    {
+      "kind": "lunge",
+      "hz": 20,
+      "spacing": 0.02,
+      "clear": 14972022,
+      "danger": 4022732,
+      "exit": 3835468,
+      "wrong": 0,
+      "hidden": 1821378
+    },
+    {
+      "kind": "lunge",
+      "hz": 30,
+      "spacing": 0.02,
+      "clear": 14972022,
+      "danger": 4022732,
+      "exit": 3835468,
+      "wrong": 0,
+      "hidden": 1821378
+    },
+    {
+      "kind": "lunge",
+      "hz": 60,
+      "spacing": 0.02,
+      "clear": 14972022,
+      "danger": 4022732,
+      "exit": 3835468,
+      "wrong": 0,
+      "hidden": 1821378
+    },
+    {
+      "kind": "lunge",
+      "hz": 90,
+      "spacing": 0.02,
+      "clear": 14972022,
+      "danger": 4022732,
+      "exit": 3835468,
+      "wrong": 0,
+      "hidden": 1821378
+    },
+    {
+      "kind": "lunge",
+      "hz": 120,
+      "spacing": 0.02,
+      "clear": 14972022,
+      "danger": 4022732,
+      "exit": 3835468,
+      "wrong": 0,
+      "hidden": 1821378
+    }
+  ]
+}

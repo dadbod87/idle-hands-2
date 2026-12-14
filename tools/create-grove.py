@@ -49,11 +49,17 @@ outline = {
 
 
 def crown(kind, w, h):
-    palette = {'oak':('536f55','7d996c','a8bd8d','c6d599'),
-               'fruit':('405f50','638a60','91ac6b','cccf77'),
-               'birch':('607954','91a75e','bed078','e6df92')}
+    palette = {'oak':('32564d','7d996c','a8bd8d','cadc92'),
+               'fruit':('24483f','426f51','84a261','ced677'),
+               'birch':('456346','859f55','b9ce78','ece59c')}
     shadow,mid,sun,glint = palette[kind]
-    art = [shape(outline[kind],shadow,INK,2)]
+    # Oak has a broad, even crown. Concentrate shade along the outer rim.
+    light = ('.48','.44','.65','0','.74','.90') if kind == 'oak' else ('.32','.23','.8','.18','.46','.84')
+    cx,cy,r,glow,clear,edge = light
+    art = [f"""<defs><radialGradient id="light" cx="{cx}" cy="{cy}" r="{r}">
+      <stop stop-color="#fffbb7" stop-opacity="{glow}"/><stop offset="{clear}" stop-color="#f1efae" stop-opacity="0"/>
+      <stop offset="{edge}" stop-color="#103846" stop-opacity=".29"/><stop offset="1" stop-color="#0e2938" stop-opacity=".54"/>
+    </radialGradient></defs>""",shape(outline[kind],shadow,INK,2)]
     # Local coordinates use the oak's width.
     art.append(f'<g transform="translate({w//2} 0) scale({dict(oak=1,fruit=1.06,birch=.63)[kind]} 1) translate(-50 0)">')
     art += [shape('M11 53Q6 43 16 39Q11 30 23 28Q18 17 33 18Q35 10 44 13Q54 4 62 15L68 21Q80 18 82 29Q94 34 87 42Q98 52 84 56Q87 66 76 65Q72 75 63 68Q54 79 44 71Q31 79 27 68Q17 72 17 60Q7 61 11 53Z',mid),
@@ -70,6 +76,7 @@ def crown(kind, w, h):
                     shape('M0-3Q-2-9 5-9Q5-5 0-3','405342'),
                     shape('M-3 0l1-1','none','ffcf77',2),'</g>']
     art.append('</g>')
+    art.append(f'<path d="{outline[kind]}" fill="url(#light)" stroke="#2b443c" stroke-width="1.8"/>')
     write('tree-'+kind+'-canopy',w,h,kind.title()+' crown in afternoon light',art)
 
 

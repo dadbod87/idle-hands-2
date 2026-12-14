@@ -59,7 +59,7 @@ function trackDistanceSquared(px:number,py:number,{points}:Track){
 export function drawTownRoads(ground:Phaser.GameObjects.Graphics){
  // Paint the entire verge before any surface. Opaque interiors cover the verge
  // of adjoining lanes so the visible outline belongs only to the road network.
- for(const [inset,color] of [[0,0xb0a17e],[4,0xd5c29a]]){
+ for(const [inset,color] of [[0,0x918662],[2,0xb3a07b],[4,0xd2bf9a]]){
   ground.fillStyle(color);
   for(const [x,y,w,h] of broad)ground.fillRoundedRect(x+inset,y+inset,w-inset*2,h-inset*2,24-inset);
   for(const path of tracks)drawTrack(ground,path,inset,color);
@@ -74,8 +74,15 @@ export function drawTownRoads(ground:Phaser.GameObjects.Graphics){
     if(!inRoundedBox(x,y,paved[line],13))continue;
     const towardEnd=line===1?Math.min(1,(left+width-x)/320):1;
     if(seed>92*towardEnd)continue;
-    ground.fillStyle(seed%3===0?0xc0ac86:0xe6d4ad,.86)
-      .fillRoundedRect(x-9+seed%5,y-6+(seed*3)%5,15+seed%7,7+seed%3,2);
+    const sx=x-9+seed%5,sy=y-6+(seed*3)%5,w=15+seed%7,h=7+seed%3;
+    const tone=[0xb6a281,0xd3c19e,0xe9d6ae,0xc3b08e,0xe1cfaa][seed%5]!;
+    // A narrow lip on worn edges gives the sun a direction without
+    // turning every paving stone into an outlined obstacle.
+    ground.fillStyle(tone,.79).fillRoundedRect(sx,sy,w,h,2);
+    if(seed%3!==0){
+     ground.fillStyle(0xffecc0,.56).fillRect(sx+2,sy,w-5,1.3);
+     ground.fillStyle(0x84694c,.32).fillRect(sx+3,sy+h-1,w-4,1.6);
+    }
    }
   }
  }

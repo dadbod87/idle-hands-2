@@ -1195,12 +1195,12 @@
     {
       "id": "variety-town-terrain",
       "path": "public/art/variety/town-terrain.svg",
-      "sha256": "e3c5a2d07195b04cc41d96a5cdeae78364be884071072d75d5112aac48df54a9",
+      "sha256": "69125d0b2303ae59c843a9aab4c20e047ecedb8184cd3b2fbc754c2d2b193262",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-town-terrain.py",
-      "date": "2026-12-02",
-      "modifications": "Playable grass plate derived from the original town square. Current roads and water are drawn together with the town scenery."
+      "date": "2026-12-14",
+      "modifications": "Dappled grass, flowers and stones beneath the playable streets, drawn by tools/create-town-terrain.py."
     },
     {
       "id": "variety-ground-square",
@@ -3955,12 +3955,12 @@
     {
       "id": "grove-tree-birch-canopy",
       "path": "public/art/grove/tree-birch-canopy.svg",
-      "sha256": "817a66a2e36f5e0ab4ab5f682ee14508673b147fd4eeb577c41da61192493b4a",
+      "sha256": "dfce404ce114686ebf574bce1c0ea8f86725ce6e378d6863349b5bb7ca614765",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/grove/tree-birch-canopy.svg",
-      "date": "2026-12-11",
-      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+      "date": "2026-12-14",
+      "modifications": "Layered crown with directional light drawn by tools/create-grove.py."
     },
     {
       "id": "grove-tree-birch-trunk",
@@ -3975,12 +3975,12 @@
     {
       "id": "grove-tree-fruit-canopy",
       "path": "public/art/grove/tree-fruit-canopy.svg",
-      "sha256": "e9cec903f4446bdd8bad69a4a531c9b21c29a2992b87497751fef5ef98af128e",
+      "sha256": "ef50d85771500e273fea7b423069c61cef01ca2e8a36ec2f844010c56aef000a",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/grove/tree-fruit-canopy.svg",
-      "date": "2026-12-11",
-      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+      "date": "2026-12-14",
+      "modifications": "Layered crown with directional light drawn by tools/create-grove.py."
     },
     {
       "id": "grove-tree-fruit-trunk",
@@ -3995,12 +3995,12 @@
     {
       "id": "grove-tree-oak-canopy",
       "path": "public/art/grove/tree-oak-canopy.svg",
-      "sha256": "08472973f934b8c59045314358c3eec67c233235350b2130c7acac0c08bf6f3e",
+      "sha256": "962d9d5622b54905675c9589ffe3b7557dbfa0c223d91b6aa000b0a13db3a5bb",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/grove/tree-oak-canopy.svg",
-      "date": "2026-12-11",
-      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+      "date": "2026-12-14",
+      "modifications": "Layered crown with directional light drawn by tools/create-grove.py."
     },
     {
       "id": "grove-tree-oak-trunk",

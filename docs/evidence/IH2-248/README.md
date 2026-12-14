@@ -775,3 +775,9 @@ Opening brackets now leave the traveler’s hat and face clear. A grid sweep che
 Inspired by the owner's Bellwether Quay study, the workshop, café and boarding house now have hand-drawn dormers, tile courses, shaded eaves, timberwork, recessed glass and shadows on the street. The trim is drawn once per building texture at double resolution and shares its existing fade and door. The café retains its live progress plaque. Exterior lights pool around each window using the existing weather and time signal. No screenshots are loaded as scenery.
 
 Captured the square before and after at 320 and 1440 during day, dusk and night. After visual review the planters were moved clear of the workshop sign and doorway. Build, 965 local tests (86 skipped), design, plan, pin checks and ten Chromium regressions passed, including the two cold starts, day and night doors, camera zoom, enlarged text, and actual dawn and dusk foliage. No physical phone approval implied.
+
+### December 14 · The meadow edge
+
+The outdoor square now has locally drawn clusters of daisies, grass and fieldstones, with feathered changes in ground color. The tree crowns have a cooler rim, a broad sunlit center and separate directional shadows. Worn paving catches light along the upper edges. No new route blockers, gathering points or save data.
+
+The first two gradients pushed too far into the oak’s sunlit center. After restricting that shade to the rim, the original compositor checks passed without changing their thresholds. Three desktop samples showed 93.8–94.2% leaf coverage. All ten door, lighting, camera and outdoor loading checks passed. The synthetic 320-pixel and desktop screenshots used day, dusk and night.

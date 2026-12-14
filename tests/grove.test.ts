@@ -33,3 +33,22 @@ test('street tree layers and material depots reproduce from source at the origin
   }
  }finally{rmSync(temp,{recursive:true,force:true});}
 });
+
+test('the town meadow reproduces locally with the same extent as the original square',()=>{
+ const temp=mkdtempSync(join(tmpdir(),'ih2-meadow-'));
+ try{
+  mkdirSync(join(temp,'tools'));
+  mkdirSync(join(temp,'public/art/variety'),{recursive:true});
+  const generator='tools/create-town-terrain.py',terrain='public/art/variety/town-terrain.svg';
+  copyFileSync(generator,join(temp,generator));
+  execFileSync('python3',[generator],{cwd:temp});
+  const svg=readFileSync(terrain,'utf8');
+  assert.equal(readFileSync(join(temp,terrain),'utf8'),svg);
+  assert.match(svg,/width="1536" height="1536" viewBox="0 0 1536 1536"/);
+  assert.doesNotMatch(svg,/<script|<image|<foreignObject|href="(?!#)/i);
+  const manifest=JSON.parse(readFileSync('licenses/asset-provenance.json','utf8'));
+  const row=manifest.original.find((r:{path:string})=>r.path===terrain);
+  assert.equal(row.source,generator);
+  assert.equal(row.sha256,createHash('sha256').update(svg).digest('hex'));
+ }finally{rmSync(temp,{recursive:true,force:true});}
+});

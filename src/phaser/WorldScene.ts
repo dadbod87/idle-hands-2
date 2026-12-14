@@ -160,6 +160,7 @@ export class WorldScene extends Phaser.Scene {
   refreshOuting(){this.outingKey='';}
   private drawOuting(){const s=this.outingState?.();if(!s||!this.outingPost)return;const key=JSON.stringify([s.revision]);if(key===this.outingKey)return;this.outingKey=key;const stage=s.active?.stage??(s.journal.length?4:0);this.outingPost.setTexture('outing-post-'+(stage>=4?'repaired':stage===3?'pinned':stage>=2?'aligned':'broken'));this.outingCrossing?.setTexture('outing-'+(s.active?.variant??'wind'));}
   private trailStamps:readonly string[]=[];
+  private nightCourier?:Phaser.GameObjects.Image;
   private parcelNest?:Phaser.GameObjects.Image;
   private trailSeals=new Map<string,Phaser.GameObjects.Graphics>();
   setTrailStamps(stamps:readonly string[]){
@@ -1727,7 +1728,7 @@ export class WorldScene extends Phaser.Scene {
       for(const key of [bridge.collecting,bridge.building,bridge.ready,bridge.open])loadRoomArt(key,'/art/trail/'+key+'.svg');
     }
     if(room==='trail'){
-      if(this.session.hasLodging)loadRoomArt('echo-cleft','/art/inkwood/echo-cleft.svg');
+      if(this.session.hasLodging)for(const key of ['echo-cleft','night-courier'])loadRoomArt(key,'/art/inkwood/'+key+'.svg');
       const keys=[TRAIL_ART.ground,...Object.values(TRAIL_ART.landmarks).map(landmark=>landmark.key)];
       for(const key of keys)loadRoomArt(key,'/art/trail/'+key+'.svg');
     }
@@ -1902,7 +1903,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.room.startsWith('home'))finishIllustration(this,homeGround,paintRoom);
     if(this.room==='lodging')finishIllustration(this,'lodging-rented-room',paintRoom);
     this.briarArt=undefined;
-    this.trailSeals.clear();this.parcelNest=undefined;
+    this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;
     if(!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
     if(this.room==='square') {
@@ -2038,6 +2039,11 @@ export class WorldScene extends Phaser.Scene {
       if(this.session.hasLodging&&this.textures.exists('echo-cleft')){
         const foot=ECHO_CLEFT.point,x=(foot.x-.55)*TILE,y=foot.y*TILE;
         this.add.image(x,y,'echo-cleft').setOrigin(.5,.91).setScale(.79).setDepth(y);
+        if(this.textures.exists('night-courier')){
+          const sheet=this.textures.get('night-courier');
+          for(let i=0;i<4;i++)if(!sheet.has(String(i)))sheet.add(String(i),0,i*128,0,128,88);
+          this.nightCourier=this.add.image(x,y-95,'night-courier','0').setScale(.5).setDepth(y+.1);
+        }
         trailSign(foot.x-.52,foot.y+1.52,ECHO_CLEFT.name);
       }
       const names={trailhead:'Inspection stump','old-sign':'Retired post',lookout:'Birdwatching'};
@@ -2796,6 +2802,19 @@ export class WorldScene extends Phaser.Scene {
     this.riverCrewArt?.paint(this.riverCrewHold,this.skyNow());
     const minute=this.sky?.minuteOfDay()??720;
     this.paintPaperDuck();
+    const bat=this.nightCourier;
+    if(bat){
+      const x=(ECHO_CLEFT.point.x-.55)*TILE,y=ECHO_CLEFT.point.y*TILE-95;
+      const cycle=this.ambientMs%9600;
+      const flying=this.ambientEnabled&&(minute<360||minute>=1080)&&cycle<4200
+        &&this.cameras.main.worldView.contains(x,y);
+      // Ease out from the roost and settle on the same tuft, even after a long pause.
+      const t=flying?cycle/4200:0,lift=Math.sin(Math.PI*t)**2;
+      const pose=flying?['1','2','3','2'][Math.floor(cycle/110)%4]:'0';
+      if(bat.frame.name!==pose)bat.setFrame(pose);
+      const left=x-67*lift,top=y-lift*(3+9*Math.sin(2*Math.PI*t)+3*Math.sin(cycle*Math.PI/220));
+      if(bat.x!==left||bat.y!==top)bat.setPosition(left,top);
+    }
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood',
       this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140,this.session.position,this.sky?.gardenLights()??0);
     this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView,this.session.locked?undefined:this.session.position);

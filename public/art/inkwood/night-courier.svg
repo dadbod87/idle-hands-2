@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="88" viewBox="0 0 512 88">
+<title>Inkwood night courier · perched, lift, reach and downstroke</title>
+<defs>
+ <linearGradient id="fur" x2=".24" y2="1"><stop stop-color="#917068"/><stop offset=".55" stop-color="#604755"/><stop offset="1" stop-color="#30283d"/></linearGradient>
+ <linearGradient id="wing" x2=".4" y2="1"><stop stop-color="#a07371"/><stop offset="1" stop-color="#4b3855"/></linearGradient>
+ <g id="head">
+  <ellipse rx="15" ry="19" cy="11" fill="url(#fur)"/>
+  <path d="M-18 -5Q-26-9-24-29Q-12-28-9-17Q0-21 9-17Q12-28 24-29Q26-9 18-5Q19 11 0 15Q-19 11-18-5Z" fill="url(#fur)"/>
+  <path d="M-20-23L-14-15L-19-11ZM20-23L14-15L19-11Z" fill="#f6b489" stroke="none"/>
+  <path d="M-17-4Q-7-11 0-3Q7-11 17-4Q16 10 0 13Q-16 10-17-4Z" fill="#edc591" stroke="none"/>
+  <g fill="#201e2b" stroke="none"><ellipse cx="-9" rx="3" ry="4"/><ellipse cx="9" rx="3" ry="4"/><path d="M-4 3H4L0 7Z"/></g>
+  <path d="M-10-2h1M8-2h1" stroke="#fff5cb" stroke-width="2"/>
+  <path d="M-12 16H12V31H-12Z" fill="#fff0b7" stroke-width="2.5"/>
+  <path d="M-11 17L0 25L11 17" stroke="#bd753e" stroke-width="2" fill="none"/>
+  <circle cy="24" r="3.5" fill="#c35137" stroke="none"/>
+ </g>
+ <g id="lift"><path d="M-9 13Q-28-1-32-24L-59-39Q-45-24-56-11Q-37-15-38 1Q-25-4-22 15Z"/><path d="M-32-24L-38 1M-32-24L-52-13" fill="none" stroke="#d79877" stroke-width="2"/></g>
+ <g id="reach"><path d="M-7 18Q-37-27-61-13Q-51-2-59 12Q-44 6-39 21Q-23 9-18 23Z"/><path d="M-37-10L-39 17M-37-10L-56 9" fill="none" stroke="#d79877" stroke-width="2"/></g>
+ <g id="down"><path d="M-10 5Q-44-2-43 38Q-34 25-25 34Q-23 23-12 26Z"/><path d="M-28 9L-26 30M-28 9L-40 33" fill="none" stroke="#d79877" stroke-width="2"/></g>
+</defs>
+<g stroke="#242637" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="url(#wing)">
+ <g transform="translate(64 44)"><ellipse cy="31" rx="26" ry="6" fill="#192932" opacity=".32" stroke="none"/><path d="M-8 0Q-30-6-22 29L-8 20M8 0Q30-6 22 29L8 20"/><use href="#head"/></g>
+ <g transform="translate(192 44)"><use href="#lift"/><use href="#lift" transform="scale(-1 1)"/><use href="#head"/></g>
+ <g transform="translate(320 44)"><use href="#reach"/><use href="#reach" transform="scale(-1 1)"/><use href="#head"/></g>
+ <g transform="translate(448 44)"><use href="#down"/><use href="#down" transform="scale(-1 1)"/><use href="#head"/></g>
+</g></svg>

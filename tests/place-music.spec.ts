@@ -930,3 +930,33 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   expect(await page.evaluate(()=>(window as any).__pilot.workshop().skills.making)).toBe(120);
  });
 }
+
+test('garden effects wait for a saved planting or harvest, with silent previews and readiness',async({page})=>{
+  await instrument(page);
+  const past=Date.now()-3600000;
+  const seeded=applyWorkshop(createWorkshop(past),{
+    id:'garden-sound-plant',expectedRevision:0,kind:'garden',gardenAction:{action:'plant',bed:0,crop:'radish'}
+  },past);
+  expect(seeded.ok).toBe(true);
+  await page.addInitScript(save=>{
+    localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));
+  },seeded.state);
+  await ready(page);
+  await page.getByRole('button',{name:'Sound settings',exact:true}).click();
+  await page.getByRole('button',{name:'Turn on effects'}).click();
+  await expect(page.getByRole('button',{name:'Turn off effects'})).toBeVisible();
+  await page.getByRole('button',{name:'Close panel',exact:true}).click();
+  await page.locator('#interact').click();
+  await page.locator('[data-garden-bed="0"]').click();
+  expect((await evidence(page)).effects).toEqual([]);
+  await page.locator('[data-garden-action=harvest]').click();
+  const pick=Math.round(22050*.43),sow=Math.round(22050*.32);
+  const gardenEffects=async()=>((await evidence(page)).effects as number[]).filter(n=>n===pick||n===sow);
+  await expect.poll(gardenEffects).toEqual([pick]);
+  await page.locator('[data-garden-bed="1"]').click();
+  await page.locator('[data-garden-action=preview-plant]').click();
+  expect(await gardenEffects()).toEqual([pick]);
+  await page.locator('[data-garden-action=plant]').click();
+  await expect.poll(gardenEffects).toEqual([pick,sow]);
+});

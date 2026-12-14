@@ -50,6 +50,7 @@ test('combat warnings survive a swing, contact and an unrelated pickup',async t=
  sounds.setLevel('combat',0);
  await sounds.toggle();
  sounds.play('contact');
+ for(const cue of ['hart-echo','hart-dodge','hart-reflect'] as const)assert.equal(sounds.play(cue),undefined);
  assert.equal(active.size,0);
  sounds.play('door');
  assert.equal(active.size,1);
@@ -98,4 +99,12 @@ test('rank chimes leave the tool attack clear and mastery adds an octave',()=>{
  assert.deepEqual(rank.slice(0,.66*AUDIO_RATE),master.slice(0,.66*AUDIO_RATE));
  assert.ok(audioMetrics(master.slice(AUDIO_RATE)).rms>.003);
  assert.equal(cueLane('trade-rank'),cueLane('trade-mastery'));
+});
+
+test('Stormhart casting, dodging and returning lightning obey the combat slider independently of the pond',()=>{
+ for(const cue of ['hart-echo','hart-dodge','hart-reflect'] as const)assert.equal(effectChannel(cue),'combat');
+ assert.equal(effectChannel('pond-mid'),'activity');
+ assert.equal(cueLane('hart-dodge'),'impact');
+ assert.equal(cueLane('hart-reflect'),'impact');
+ assert.notEqual(cueLane('hart-echo'),cueLane('hart-dodge'));
 });

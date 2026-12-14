@@ -1,5 +1,7 @@
 // Run only with the local, disposable combat rehearsal.
 import assert from 'node:assert/strict';
+import {renderFieldCue} from '../src/audio/combat-cues.ts';
+import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {chromium} from 'playwright';
 import {mkdir} from 'node:fs/promises';
 const root='http://127.0.0.1:4396',folder='.local/meadow-pair';
@@ -9,9 +11,23 @@ async function enter(path,width,height){
  const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:width<1000?'reduce':'no-preference'});
  page.setDefaultTimeout(12000);
  page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{
+  window.notes=[];
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args){
+   if(this.buffer&&!this.loop)window.notes.push(this.buffer.length);
+   return start.apply(this,args);
+  };
+ });
  await page.goto(root+'/'+path);
  await page.waitForURL('**/play?**');
  await page.locator('#meadow-fight [data-move=spark]:enabled').waitFor();
+ const button=name=>page.getByRole('button',{name,exact:true});
+ await button('Sound settings').click();
+ await button('Turn on effects').click();
+ await button('Turn off effects').waitFor();
+ await button('Close panel').click();
+ await page.locator('#meadow-fight strong').first().click();
  return page;
 }
 async function cast(page,move='spark'){
@@ -86,6 +102,16 @@ try{
   assert.equal(counter.health,100);
   await b.locator('.meadow-outcome').filter({hasText:'Blocked · Counter −7'}).waitFor();
   await capture(b,'counter');
+  await cast(b,'echo');
+  const sounds=async(page,cue)=>{
+   const size=renderFieldCue(cue,AUDIO_RATE).length;
+   await page.waitForFunction(n=>window.notes.includes(n),size,{timeout:3000});
+   assert.equal(await page.evaluate(n=>window.notes.filter(l=>l===n).length,size),1,cue);
+  };
+  await sounds(a,'hart-dodge');
+  await sounds(b,'hart-reflect');
+  await sounds(b,'hart-echo');
+  console.log('Dodge, lightning return and Echo each scheduled once');
   assert.deepEqual(errors,[]);
   console.log('Separate marks, arrival, private step, dodge, Shelter and lightning counter passed');
  }catch(e){await Promise.all([capture(a,'failed-a'),capture(b,'failed-b')]);throw e;}

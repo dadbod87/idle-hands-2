@@ -5,7 +5,7 @@ import {showMeadowLoot,castInMeadow,currentCast,MARK_REVEAL_MS,meadowSignal} fro
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import './meadow-hud.css';
 
-export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,sound:(cue:'staff'|'block'|'pond-mid'|'counter'|'bell'|'thud')=>void){
+export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,sound:(cue:'staff'|'block'|'hart-echo'|'hart-dodge'|'hart-reflect'|'counter'|'bell'|'thud')=>void){
  const bar=document.createElement('section');
  bar.id='meadow-fight';bar.hidden=true;bar.setAttribute('aria-label','Stormhart');
  bar.innerHTML='<div><strong>Stormhart</strong><progress aria-label="Storm strength"></progress><span></span></div><div class="vitality"><strong>♥ You <small></small></strong><progress max="100" aria-label="Your hunt health"></progress><span></span></div><output></output><nav aria-label="Storm moves"></nav>';
@@ -56,10 +56,10 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
     const start=performance.now();
     priorHP=initial;
     castInMeadow({evaded:me?.evaded,mark:before?.you?.mark,crest:awakening(next.record)?.done,move,start,surge,won,dealt:me?.dealt??next.record.finisherDamage??before?.hp??0,change:me?.change??0});
-    sound(move==='spark'?'staff':move==='echo'?'pond-mid':'block');
+    sound(move==='spark'?'staff':move==='echo'?'hart-echo':'block');
     setTimeout(()=>{
      if(!visible||document.hidden||currentCast(performance.now())?.start!==start)return;
-     sound(won?'bell':me?.evaded?'pond-mid':move==='shelter'?'counter':'thud');
+     sound(won?'bell':me?.evaded?'hart-dodge':move==='shelter'?(surge?'hart-reflect':'counter'):'thud');
     },won?420:930);
    }
    if(!r.ok)flash('Missed beat · check footing',true);

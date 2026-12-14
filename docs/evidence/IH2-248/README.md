@@ -695,3 +695,9 @@ Run tools/check-meadow-pair.mjs against tools/combat-rehearsal.mjs with a fresh 
 On the phone the two nameplates covered most of “Blocked +12”. Combat captions now reserve space in the town name layout and sit above the crown or to its left on short screens. The [lightning counter](meadow-counter.png) reports the confirmed outgoing damage even when Shelter cannot heal another point. Name placement is the only WorldScene change in this pass. The reviewed source pin follows it.
 
 The paired rehearsal now stays for the third beat. The phone saw the lightning choice, guarded at full health and returned 7 damage without losing health. Checked the phone frames for ordinary healing and lightning. 33 focused tests passed including a still-frame overlap check in two camera heights and removal when the exchange ends. Build passed.
+
+### Hearing the difference
+
+Echo and a clean dodge both used the pond note, so the activity volume controlled them. Echo now plays two glass taps, the second quieter. A confirmed dodge gets a rising breath. Shelter against lightning adds a ringing return after the impact. All three use combat volume. Ordinary Shelter still has the short shield impact.
+
+With effects enabled inside each browser, the paired rehearsal observed the individual Web Audio clip lengths once each across a keyboard dodge, touch lightning counter and touch Echo. This measures scheduling, not speaker quality. The rehearsal moves focus back into the game after closing settings before using keyboard shortcuts. Build and 70 focused tests passed, including zero combat volume and bounded samples. The previous caption revision passed 954 unit checks, with 85 skipped, and the design, plan and pinned skill checks.

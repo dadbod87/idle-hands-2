@@ -1,7 +1,10 @@
-export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell','double-croak','pair-step'] as const;
+export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell','double-croak','pair-step','hart-echo','hart-dodge','hart-reflect'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
+ 'hart-echo':{body:440,tail:660,seconds:.177,noise:0,gain:.124},
+ 'hart-dodge':{body:740,tail:1480,seconds:.137,noise:.08,gain:.082},
+ 'hart-reflect':{body:196,tail:988,seconds:.173,noise:.18,gain:.128},
  'pair-step':{body:392,tail:784,seconds:.104,noise:.04,gain:.106},
  skim:{body:1350,tail:1770,seconds:.114,noise:0,gain:.046},
  'night-bell':{body:392,tail:393,seconds:.18,noise:0,gain:.102},
@@ -43,7 +46,21 @@ export function renderFieldCue(cue:FieldCue,rate:number){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   const grain=(seed/4294967296-.5)*2;
   let sample=fade*(Math.sin(phase)*(1-noise)+grain*noise);
-  if(cue==='double-croak'){
+  if(cue==='hart-echo'){
+   // The same struck glass answers from further away.
+   const t=i/rate;
+   const note=(time:number)=>time<=0||time>=.08?0:Math.sin(Math.PI*time/.08)**2*
+    (.74*Math.sin(2*Math.PI*body*time)+.26*Math.sin(2*Math.PI*tail*time));
+   sample=note(t)+.64*note(t-.093);
+  }else if(cue==='hart-dodge'){
+   // A short rising breath when the fork misses the player.
+   sample=Math.sin(Math.PI*part)**2*(.75*Math.sin(phase)+noise*grain);
+  }else if(cue==='hart-reflect'){
+   // A shield impact followed by a bright ring on the return stroke.
+   const t=i/rate,ring=Math.max(0,(part-.2)/.8);
+   sample=fade*(.78*Math.sin(2*Math.PI*body*t)+noise*grain)+
+    .5*Math.sin(Math.PI*ring)**2*Math.sin(2*Math.PI*tail*t);
+  }else if(cue==='double-croak'){
    // Two low calls, with a silent gap under the higher Skim sound.
    const t=i/rate;
    const reply=t>=.098;

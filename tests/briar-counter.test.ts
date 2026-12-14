@@ -138,7 +138,11 @@ test('two taps during one leap send one counter, and interruption clears a pendi
    current={...open,encounter:variant??'first'};
    controls.paint();
    sounds.length=0;
-   current={...current,sequence:3,field:{...open.field,foe:{...open.field.foe,phase:'cleared',health:0,variant}}};
+   current={...current,sequence:3,field:{...open.field,foe:{...open.field.foe,health:3,variant}}};
+   controls.paint();controls.paint();
+   assert.deepEqual(sounds,['swing','counter']);
+   sounds.length=0;
+   current={...current,sequence:4,field:{...open.field,foe:{...open.field.foe,phase:'cleared',health:0,variant}}};
    active=false;
    controls.paint();controls.paint();
    assert.deepEqual(sounds,['swing',variant?'seedpod':'stamp']);

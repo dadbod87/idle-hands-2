@@ -47,7 +47,42 @@ export function renderFieldCue(cue:FieldCue,rate:number){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   const grain=(seed/4294967296-.5)*2;
   let sample=fade*(Math.sin(phase)*(1-noise)+grain*noise);
-  if(cue==='field-rank'){
+  if(cue==='swing'||cue==='sweep'||cue==='briar-rustle'||cue==='splash'){
+   // The passing air peaks mid-stroke. A sweep has two distinct brushes,
+   // the rustle gathers into a rush and the splash trails off in droplets.
+   const band=cue==='splash'?3100:cue==='swing'?1250:1950;
+   rustle+=(1-Math.exp(-2*Math.PI*band/rate))*(grain-rustle);
+   const arc=Math.sin(Math.PI*part)**2;
+   if(cue==='swing')sample=arc*(1.12*rustle+.24*Math.sin(phase));
+   if(cue==='sweep')sample=fade*(.8*rustle+.46*Math.sin(phase));
+   if(cue==='briar-rustle'){
+    const paw=Math.sin(Math.PI*part*2)**2;
+    sample=arc*(.35*Math.sin(phase)+rustle*(.55+.63*paw));
+   }
+   if(cue==='splash'){
+    const drops=Math.sin(phase*3.2)*Math.sin(phase*.71);
+    sample=fade*(.89*rustle+.26*Math.sin(phase))+.34*arc*drops;
+   }
+  }else if(cue==='contact'||cue==='counter'||cue==='block'||cue==='thud'){
+   // Leave room for the swish. The dry knock comes first, a successful
+   // counter or block then rings out above the low body of the impact.
+   const t=i/rate;
+   const attack=Math.min(t/.0025,1);
+   const knock=attack*Math.exp(-t*92)*grain;
+   const weight=Math.sin(phase)*fade;
+   if(cue==='thud')sample=.77*weight+.34*knock+.14*fade*Math.sin(phase*2.08);
+   else if(cue==='contact')sample=.65*weight+.41*knock+.17*fade*Math.sin(phase*2.54);
+   else {
+    const block=cue==='block',pitch=block?1190:784;
+    const ring=Math.max(0,(part-.12)/.88);
+    const metal=.32*Math.sin(2*Math.PI*pitch*t)+.12*Math.sin(2*Math.PI*pitch*1.506*t);
+    sample=.61*weight+.31*knock+metal*Math.sin(Math.PI*ring)**2;
+   }
+  }else if(cue==='pressure'||cue==='lunge'){
+   // A hollow chamber resonating, versus a short run-up with a rising pitch.
+   const pulse=cue==='pressure'?Math.sin(Math.PI*part)**2:fade;
+   sample=pulse*(.71*Math.sin(phase)+.23*Math.sin(phase*2.03)+noise*grain);
+  }else if(cue==='field-rank'){
    // Leave the initial impact free. Two brass overtones bloom together
    // like a struck medal, distinct from the rising opening cue.
    const t=Math.max(0,i/rate-.047);

@@ -167,6 +167,10 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect(owner.locator('#briar-controls')).toContainText('Cleared');
   const swingFrames=renderFieldCue('swing',AUDIO_RATE).length;
   await expect.poll(async()=>(await played(owner)).filter(frames=>frames===swingFrames).length).toBe(2);
+  const counterFrames=renderFieldCue('counter',AUDIO_RATE).length;
+  // Lunge and counter have equal duration. The Hollow announces a rush
+  // with briar-rustle, so only the first hit may use this buffer here.
+  expect((await played(owner)).filter(frames=>frames===counterFrames)).toHaveLength(1);
   const fit=await owner.locator('#briar-controls button').evaluateAll(buttons=>buttons.every(button=>{
    const box=button.getBoundingClientRect();
    const wordsFit=[...button.childNodes].every(node=>{

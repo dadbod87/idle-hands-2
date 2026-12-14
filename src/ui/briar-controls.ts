@@ -186,7 +186,9 @@ export class BriarControls {
   else if(same&&field.health<previous.field.health)this.hooks.cue('thud');
   else if(same&&field.foe.health<previous.field.foe.health){
    this.hooks.cue('swing');
-   if(field.foe.phase==='cleared')this.hooks.cue(field.foe.variant?'seedpod':'stamp');
+   // A confirmed nonfinal blow gets its own impact. The finishing
+   // stamp or seedpod owns that channel when the bout ends.
+   this.hooks.cue(field.foe.phase==='cleared'?(field.foe.variant?'seedpod':'stamp'):'counter');
   }
   else if(same&&field.health>previous.field.health)this.hooks.cue('heal');
   else if(same&&previous.field.foe.phase==='warning'&&previous.field.pairStep===1&&

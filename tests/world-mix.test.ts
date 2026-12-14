@@ -120,3 +120,27 @@ test('combat promotion leaves the attack audible and takes no voice from the nex
  assert.ok(clip.slice(0,Math.floor(.047*rate)).every(n=>n===0));
  assert.ok(clip.some(n=>Math.abs(n)>.06));
 });
+
+test('a counter carries a short metallic answer after the swish, without masking the next warning',()=>{
+ for(const rate of [22050,44100,48000]){
+  const hit=renderFieldCue('counter',rate),swing=renderFieldCue('swing',rate);
+  const warning=renderFieldCue('briar-rustle',rate);
+  assert.equal(new Set((['counter','swing','briar-rustle'] as const).map(cueLane)).size,3);
+  assert.ok(warning.every((x,i)=>Math.abs(x+(hit[i]??0)+(swing[i]??0))<.4));
+  const band=(hz:number)=>{
+   let a=0,b=0;
+   const from=Math.round(.07*rate),to=Math.round(.135*rate);
+   for(let i=from;i<to;i++){
+    const phase=i*2*Math.PI*hz/rate;
+    a+=hit[i]*Math.cos(phase);b+=hit[i]*Math.sin(phase);
+   }
+   return Math.hypot(a,b)/(to-from);
+  };
+  assert.ok(band(784)>.012&&band(784)>band(640)*5);
+  const sweep=renderFieldCue('sweep',rate);
+  const energy=(from:number,to:number)=>sweep.slice(Math.floor(from*sweep.length),Math.floor(to*sweep.length))
+   .reduce((sum,n)=>sum+n*n,0);
+  const gap=energy(.44,.56);
+  assert.ok(energy(.19,.31)>gap*20&&energy(.69,.81)>gap*20);
+ }
+});

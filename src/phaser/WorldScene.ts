@@ -80,6 +80,7 @@ import {isHeadwear,type Headwear} from '../art/headwear.ts';
 import{OUTING_STOPS,type OutingState}from'../game/outing.ts';
 import {homeInterior,homeInteriorPath} from '../game/home-identity.ts';
 import{yardAnchors,contractPlan,residentialFrame,YARD_ART,isYardProp}from'../design/housing-contract.ts';
+import {finishHouse} from './HouseFront.ts';
 import {gardenTrim,planterRim} from './GardenTrim.ts';
 import {wayplate} from './Wayplate.ts';
 import {TownCommonsLife} from './TownCommonsLife.ts';
@@ -2560,6 +2561,7 @@ export class WorldScene extends Phaser.Scene {
       const parcel=PARCELS[view.slot-1],plot=this.streetPlots.find(p=>{const a=addressForPlot(p.id);return a.block===this.districtId&&a.slot===view.slot;});
       view.plotId=plot?.id??null;view.boundary.setVisible(!!plot);
       if(plot){const meta=homeExteriorForPlot(plot.id,plot.level,plot.planId),left=parcel.foot.x*TILE-meta.foot.x,top=parcel.foot.y*TILE-meta.foot.y;
+        finishHouse(this,meta);
         view.image.setTexture(meta.id).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height);const o=this.occluders.find(o=>o.image===view.image);if(o){o.x=parcel.foot.x*TILE-(plot.planId?contractPlan(plot.planId).width*TILE/2:104);o.y=parcel.foot.y*TILE;o.width=plot.planId?contractPlan(plot.planId).width*TILE:208;o.height=plot.planId?contractPlan(plot.planId).height*TILE+20:240;}for(const box of meta.lightingWindows)this.streetWindows.push({...box,x:left+box.x,y:top+box.y});
         chimneys.push({plotId:plot.id,slot:view.slot,x:left+meta.chimney.x,y:top+meta.chimney.y,depth:parcel.foot.y*TILE+.15});
       }else view.image.setTexture('future-home-site').setOrigin(.5,240/248);

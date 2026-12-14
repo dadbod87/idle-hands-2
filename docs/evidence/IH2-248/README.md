@@ -811,3 +811,9 @@ Verified the original grove reproduction checks, 966 active unit checks, plan an
 The registry gains a green tiled roof, recessed windows, edged sign, planted doorstep and a deep timber door. Both gates now carry flowering vines, the display board has pinned sprigs, and a wooden rim surrounds the welcome bed. The planter keeps its original live texture for switching from buds to blooms. Art is cached locally and no garden files load early.
 
 Passed the local build and inspected the new square, river and pond views. The three allotment runtime cases passed on the first version, before shifting two sign studs away from the lettering and adding the planter trim. Broader browser testing is in progress.
+
+### Residential streets · twelve house finishes
+
+All six legacy elevations and six construction plans now receive deferred painted lighting, pane reflections, chimney masonry and eave shadows when the neighborhood uses them. The garden studio has a tall bank of glass, the lodge a timber medallion and the cottages a round attic light. The door, window, smoke and yard coordinates still come from the existing catalog. Finishes are cached by texture key. No housing transaction, body or saved plan changed.
+
+The new Chromium gallery rendered all twelve original SVGs and the finished Phaser textures, then requested each finish a second time. All retained the original public keys, dimensions and cached texture objects. Reviewed the gallery, including the cottage chimneys and porch lamp clearance. The build, eleven housing and browser group checks and pinned guides passed. The gallery exercises the renderer separately from multiplayer plot visits. The ongoing complete browser run is on b56b770b, before this change.

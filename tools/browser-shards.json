@@ -48,6 +48,7 @@
     "gathering-study.spec.ts",
     "home-panel.spec.ts",
     "home-retry.spec.ts",
+    "house-front.spec.ts",
     "housing-clarity.spec.ts",
     "housing-contract.spec.ts",
     "lodging-room.spec.ts",

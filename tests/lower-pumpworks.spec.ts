@@ -1321,10 +1321,10 @@ test('Sew a field dressing and use it from the Bag in a quiet lower passage',asy
   await expect(collect).toBeDisabled();
   await expect.poll(async()=>(await snapshot())?.workshop.inventory.supplies).toBe(1);
   await button('Close panel').tap();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.sewingTable.phase)).toBe('working');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual?.sewingTable?.phase)).toBe('working');
   expect((await request.post('http://127.0.0.1:'+(port+1)+'/advance-field-dressing')).ok()).toBe(true);
   await page.reload();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.sewingTable.phase)).toBe('ready');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.sewingTable?.phase)).toBe('ready');
   await button('Journal').tap();
   const order=page.locator('[data-sewing-journal]');
   await expect(order).toContainText('Field dressing');

@@ -863,3 +863,7 @@ Reviewed the WorldScene loader changes and the single bench sign. It now switche
 ### December 14 · Light below the stairs
 
 Beveled plates, rivets, brick courses, lamp spill and shaded chest edges in the Lower Pumpworks retain the existing routes and attack overlays. Checked the kiln mouth and Wheelhouse turn during the touch outing. Build and 57 focused checks passed. The complete touch result is pending.
+
+### December 14 · The Wheelhouse turns
+
+The 0559ac69 touch outing and a second run with the turning wheel both passed on the disposable Cypress fixture through the Collector reward and rematch. Checked the turn on a 320px view. The fixed axle sits over a shaded rim and eight turning spokes. The planks have grain, nail heads and shadows under the rails. The wheel uses a retained graphic, stops at a fixed pose under reduced motion and skips rotation updates off camera. The dashed route and walkable bounds are unchanged. Build passed.

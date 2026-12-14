@@ -49,6 +49,7 @@ export class LowerWorksArt {
   private readonly floor:Phaser.GameObjects.Graphics;
   private annex?:Phaser.GameObjects.Graphics;
   private readonly waterLight:Phaser.GameObjects.Graphics;
+  private wheel?:Phaser.GameObjects.Graphics;
   private waterPhase:number|null=null;
   private readonly ward:Phaser.GameObjects.Graphics;
   private readonly ground:Phaser.GameObjects.Graphics;
@@ -259,8 +260,18 @@ export class LowerWorksArt {
     const ink=this.floor;
     for(const [x,y,w,h] of WHEELHOUSE_CATWALK){
       ink.fillStyle(0x8b7755,1).fillRect(x*TILE,y*TILE,w*TILE,h*TILE);
-      for(let row=0;row<h;row++)ink.lineStyle(1.5,outline,.38)
-        .lineBetween(x*TILE,(y+row+.18)*TILE,(x+w)*TILE,(y+row+.18)*TILE);
+      for(let row=0;row<h*2;row++){
+        const left=x*TILE,top=y*TILE+row*TILE/2,width=w*TILE;
+        ink.fillStyle(row%3===0?0xf7d28e:0x502c23,.10).fillRect(left,top,width,TILE/2);
+        ink.fillStyle(outline,.48).fillRect(left,top,width,2);
+        ink.fillStyle(0xfbe2ae,.33).fillRect(left+2,top+2,width-4,1);
+        for(let offset=9;offset<width-12;offset+=TILE*2){
+          const u=left+offset;
+          ink.fillStyle(0x4e3225,.35).fillRect(u,top+5+(row*3)%7,14+row%8,1);
+          ink.fillStyle(0x332b27,.62).fillCircle(u,top+8,1.5);
+          ink.fillStyle(0xffdb98,.58).fillCircle(u-.4,top+7.4,.8);
+        }
+      }
     }
     // Leave the inside of each turn and each mouth open at the rail.
     const rails=[
@@ -269,21 +280,40 @@ export class LowerWorksArt {
       [33.88,23.88,33.88,24.85],[36.88,20.88,36.88,24.85],
     ] as const;
     for(const [x,y,toX,toY] of rails){
+      ink.lineStyle(7,0x291b20,.33).lineBetween(x*TILE+3,y*TILE+4,toX*TILE+3,toY*TILE+4);
       ink.lineStyle(6,outline,1).lineBetween(x*TILE,y*TILE,toX*TILE,toY*TILE);
       ink.lineStyle(2,0xc59a68,1).lineBetween(x*TILE,y*TILE,toX*TILE,toY*TILE);
       ink.fillStyle(0xddb88a,1).fillCircle(x*TILE,y*TILE,3).fillCircle(toX*TILE,toY*TILE,3);
     }
     const x=pixel(33.1),y=pixel(19.35);
-    ink.fillStyle(0x396763,.75).fillEllipse(x,y+14,98,32);
-    ink.fillStyle(outline,1).fillCircle(x,y,43);
-    ink.fillStyle(0xb07d4f,1).fillCircle(x,y,38);
-    ink.fillStyle(0x3f625d,1).fillCircle(x,y,30);
+    // Axle and reflected light stay fixed while the slats turn behind them.
+    ink.fillStyle(0x142523,.62).fillEllipse(x+4,y+22,91,54);
+    ink.fillStyle(0x396763,.9).fillEllipse(x,y+28,96,25);
+    ink.fillStyle(outline,1).fillCircle(x,y+3,43);
+    ink.fillStyle(0x633e30,1).fillCircle(x,y+3,40);
+    ink.fillStyle(0x315951,1).fillCircle(x,y,33);
+    ink.fillStyle(0x152d32,.47).fillEllipse(x,y-6,63,49);
+    const wheel=this.wheel=this.scene.add.graphics().setPosition(x,y).setDepth(-998);
+    wheel.lineStyle(13,outline,1).strokeCircle(0,0,36);
+    wheel.lineStyle(8,0xb3794b,1).strokeCircle(0,0,36);
+    wheel.lineStyle(2,0xe4b575,1).strokeCircle(0,0,38);
     for(let spoke=0;spoke<8;spoke++){
-      const angle=spoke*Math.PI/4;
-      ink.lineStyle(4,0xcd9d66,1).lineBetween(x,y,x+Math.cos(angle)*38,y+Math.sin(angle)*38);
+      const angle=spoke*Math.PI/4,u=Math.cos(angle),v=Math.sin(angle);
+      wheel.lineStyle(8,outline,1).lineBetween(0,0,u*35,v*35);
+      wheel.lineStyle(5,0xbd8957,1).lineBetween(0,0,u*36,v*36);
+      wheel.lineStyle(1.5,0xf6c889,1).lineBetween(v,-u,u*35+v,v*35-u);
+      wheel.fillStyle(outline,1).fillCircle(u*36,v*36,3);
+      wheel.fillStyle(0xf5d18d,1).fillCircle(u*36,v*36,1.6);
     }
-    ink.fillStyle(outline,1).fillCircle(x,y,9);
-    ink.fillStyle(0xeace89,1).fillCircle(x,y,4);
+    const axle=this.scene.add.graphics().setDepth(-997);
+    axle.fillStyle(outline,1).fillCircle(x,y,12);
+    axle.fillStyle(0xb27c45,1).fillCircle(x,y,9);
+    axle.fillStyle(0xf2ca7f,1).fillCircle(x-1,y-2,7);
+    axle.fillStyle(outline,1).fillCircle(x,y,4);
+    axle.fillStyle(0xffedc4,1).fillCircle(x-4,y-5,2);
+    axle.lineStyle(2,0xffdaa1,.78).beginPath().arc(x,y,39,3.45,4.85).strokePath();
+    axle.lineStyle(2,0xaddacc,.68).lineBetween(x-44,y+29,x-30,y+29)
+      .lineBetween(x-35,y+34,x-26,y+34).lineBetween(x+26,y+33,x+40,y+33);
     this.paintRoute(WHEELHOUSE_GUIDE,0xf4d19e);
     this.drawSign({x:29.8,y:16.8},'Wheelhouse ↓');
     this.drawSign({x:37.2,y:24.55},'Spillway ↑');
@@ -345,6 +375,12 @@ export class LowerWorksArt {
   waterLightState(){return this.waterLight.visible?this.waterPhase:null;}
   paintWaterLight(now:number,reduced:boolean){
     const frame=this.scene.cameras.main.worldView;
+    if(this.wheel){
+      const wheel=this.wheel;
+      const visible=wheel.x+48>=frame.left&&wheel.x-48<=frame.right&&wheel.y+48>=frame.top&&wheel.y-48<=frame.bottom;
+      if(wheel.visible!==visible)wheel.setVisible(visible);
+      if(visible)wheel.setRotation(reduced?0:now*Math.PI/12000);
+    }
     const anchors=waterLights[this.room];
     const near=anchors.some(({x,y})=>frame.contains(pixel(x),pixel(y)));
     if(this.waterLight.visible!==near)this.waterLight.setVisible(near);

@@ -1,3 +1,5 @@
+import {meadowArrival} from './meadow-arrival.ts';
+import {MEADOW} from './stormhart.ts';
 import {LOWER_RECOVERY_STOP} from './lower-recovery.ts';
 import {BRIAR_HOLLOW,HOLLOW_START} from './briar-hollow-room.ts';
 import {DEPTHS_HATCH, START, LOWER_START, isLowerRoom} from './lower-pumpworks-room.ts';
@@ -171,10 +173,20 @@ export class Session {
     const needsClearSight=this.extraSquareStops?.includes(stop)||stop.id==='lodging-door';
     return !needsClearSight||clearSegment(this.room,this.position,stop.point,this.roomGeometry());
   }
+  shareMeadowApproach(id:string,peers:Parameters<typeof meadowArrival>[1]){
+    if(this.locked||this.room!=='square'||this.pendingStop!==MEADOW.id||this.path.length!==1)return;
+    const end=this.path[0],center=MEADOW.point;
+    if(end.x!==center.x||end.y!==center.y||Math.hypot(this.position.x-center.x,this.position.y-center.y)>4)return;
+    const spot=meadowArrival(id,peers);
+    if(spot&&clearSegment(this.room,this.position,spot,this.roomGeometry()))this.path[0]=spot;
+  }
   takeArrival(): Stop | undefined {
     if (this.locked || !this.pendingStop) return;
     const target = this.stops.find(stop => stop.id === this.pendingStop);
     if (!target || !this.canInspect(target)) return;
+    // Finish a shared approach even if the path crosses the inspection radius.
+    const end=this.path.at(-1);
+    if(target.id===MEADOW.id&&end&&(end.x!==target.point.x||end.y!==target.point.y))return;
     this.stop();
     return target;
   }

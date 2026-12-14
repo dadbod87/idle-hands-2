@@ -2968,6 +2968,7 @@ scene.onFrame = () => {
      pumpworks.show(session.room==='lodging'?'bed':'bench');
     }
   }
+  if(companyMode&&town?.snapshot&&scene.residents.length)session.shareMeadowApproach(town.snapshot.playerId,scene.residents);
   const arrival = session.takeArrival();
   if(arrival)finishNamedArrival(arrival);
   followNamedWalk();paintPlaceArrival();

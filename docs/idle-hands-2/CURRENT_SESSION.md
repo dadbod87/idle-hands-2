@@ -1,3 +1,7 @@
+## December 14 · Guest conversations and combat spacing
+
+IH2-248 is still active on feat/stormhart-footwork. Resume at af322e76 or a descendant. Read the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting any simulations or browser suites. See [Table talk](../evidence/IH2-248/README.md#supper-with-the-neighbors) for the guest flow. Physical handheld and uncoached combat reviews remain open.
+
 ## December 14 · Pumpworks counter practice
 
 IH2-248 remains active. Fetch feat/stormhart-footwork and resume at 44f92817 or a descendant. Check the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting tests. A clean dodge that carries you beyond the hopper’s reach now leaves a return mark. Try moving there and striking before the corners vanish. Check both [the phone view](../evidence/IH2-248/README.md#december-14--back-into-reach) and the timing without instructions. Physical phones, uncoached play, complete shared regression and both hosted gates remain open.

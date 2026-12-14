@@ -657,3 +657,9 @@ A failing first test reproduced the unnecessary retreat. The new tests follow th
 ![Pip and the tenant discussing the menu](supper-320.png)
 
 Table talk uses the existing local guest signatures. All 64 signature combinations were checked for all ordered seat choices. The fifteen distinct conversations require both signatures, including after a reload. Three Chrome sizes covered the first invitation, a second plan, moves, signing, reload, reversing seats and choosing a missing guest. The workshop snapshot was unchanged by listening. The earlier 2abb55ec package passed 904 offline checks, and the unit run passed 949 with 85 skipped.
+
+### Packed clothing at doubled text
+
+![Clothing filter above search and saved sets at 320 pixels](large-gear-filter.png)
+
+The old cb28ea60 suite finished with 176/182, 122/122 and 136/137. Five failures involved quick names in the gear and room slots. Tilly’s training comparison and the position of the crowded gear filter accounted for the other two. At af322e76 both focused disposable PostgreSQL Chrome cases passed separately. At 320 × 640 and 200% text the filter stays visible before and after choosing clothing. The test keeps worn items visible and checks the original workshop revision. A fresh complete suite is a separate check.

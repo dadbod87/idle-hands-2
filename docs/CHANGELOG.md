@@ -1,3 +1,11 @@
+## December 14 · A table for two
+
+In the solo Journal, choose two guests who have signed your guestbook and listen in. Fifteen conversations are available. Apparently the Bailiff gives parking tickets to chairs. If you’re missing a guest, Table talk can take you to the right room plan.
+
+The bench now shows how close your planned jobs will take you to the next Making level. Gathering and Making masters can wear their titles. The fitting mirror shows one traveler per outfit, and a crowded Gear pocket keeps its filter near the top.
+
+When the Bailiff or Mossward makes room near a corner, follow them into the clearing. Once both dodge lanes open, they can turn back and start a fresh warning without going all the way home.
+
 ## December 14 · The stool has an alibi
 
 Furniture plans can now suggest a guest based on the pieces you own. In the biscuit investigation, the Journal shows when both witnesses are ready and keeps their testimony with each ruling. Gear and furniture lists now finish loading before you can type a name.

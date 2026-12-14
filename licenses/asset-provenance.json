@@ -2625,12 +2625,12 @@
     {
       "id": "connected-streets",
       "path": "public/art/neighborhood/connected-streets.svg",
-      "sha256": "b6b84eee1abe11101dcb17f01f12f9485f26b0cc1d8016fc22d92e36e0afc40e",
+      "sha256": "865ec4126c6e4683776e55a4c6693271c2f10e7f0983b10456ab66f64b384b97",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-neighborhood-streets.ts",
-      "date": "2026-12-04",
-      "modifications": "Connected original neighborhood roads with worn setts, brick, gravel, dirt tracks and street-specific verge planting."
+      "date": "2026-12-14",
+      "modifications": "Connected original neighborhood roads, hand-drawn worn stone, broken edges, meadow turf and pooled shade across the lots."
     },
     {
       "id": "residential-brick-expanded",

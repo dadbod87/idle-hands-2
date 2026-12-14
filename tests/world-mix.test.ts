@@ -66,6 +66,8 @@ test('separate mix controls ignore invalid numbers and leave the master level al
  assert.equal(effectChannel('equip'),'activity');
  assert.equal(cueLane('briar-rustle'),'warning');
  assert.equal(cueLane('sweep'),'warning');
+ assert.equal(cueLane('double-croak'),'warning');
+ assert.notEqual(cueLane('double-croak'),cueLane('skim'));
  assert.equal(cueLane('pressure'),'warning');
  assert.equal(cueLane('counter'),'impact');
 });

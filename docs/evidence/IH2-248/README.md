@@ -897,3 +897,9 @@ Two Chrome passes with fictional Briar Rowan and Briar Moss covered the 320px do
 The hall now sits on a millpond. Riveted pipes, light across the floor, an iron practice bell and a lit dry forge give the stations distinct silhouettes. The locker, inspection desk and workbench have individual props. Reviewed the WorldScene switch to the hall painter and signs. The water is outside the existing walkable rectangle and shares one cached texture. No changes to movement, station ranges, experience or saved residents.
 
 Compared before and after local Chrome views at 1440×900 and 320×640 with the same starting point and dusk settings. All three confirmed skill gain browser cases passed at 320, 667 and 1280. These checks use disposable characters.
+
+### Inkwood approach
+
+Extended the forest beyond both sides of the trail. Inkwood and the Hollow share tree textures, with independent cached ridges around their different playable boundaries. Added dappled shade, worn gravel, flowers, a lantern at the Hollow arch, reflections across the three Glasshouse states and hand-painted details on all three field stops. Reviewed the WorldScene additions for sign placement and the new arbor at the original gate. Retained the original ground and collision data.
+
+Captured before and after Chrome views at 1440×900 and 320×640 on an isolated town with an open bridge. Reduced the shadow strength after checking path contrast. The cache probe now walks both forests twice and checks the eight unique textures. The preceding Pumpworks revision also passed 973 checks with 86 skips, plan and design.

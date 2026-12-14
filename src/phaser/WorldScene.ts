@@ -107,6 +107,7 @@ import {gardenWorldAssets} from '../art/garden-world-assets.ts';
 import {gardenArt,gardenActionFrame,type GardenAnimation} from '../art/garden.ts';
 import Phaser from 'phaser';
 import {CiderTrayArt,type CiderTrayState} from './CiderTrayArt.ts';
+import {inkwoodArt} from './InkwoodArt.ts';
 import {TRAIL_ART} from '../art/trail.ts';
 import {HOME_ART,HOME_CATALOG} from '../art/home.ts';
 import {TownSky} from './TownSky.ts';
@@ -1961,26 +1962,23 @@ export class WorldScene extends Phaser.Scene {
       this.add.rectangle(242,185,21,15,0xf1e1b6).setStrokeStyle(1,0x927e5b).setRotation(-.16).setDepth(183);
     } else if(this.room==='trail') {
       const hollow=INKWOOD_BRIAR_PATH.point;
-      const gate=this.add.graphics().setPosition((hollow.x+.5)*TILE,hollow.y*TILE).setDepth(hollow.y*TILE);
-      gate.lineStyle(6,0x6b5a40,1).beginPath().moveTo(-22,-4).lineTo(-22,-42).lineTo(0,-56)
-        .lineTo(22,-42).lineTo(22,-4).strokePath();
-      gate.lineStyle(2.5,0xbb9c63,1).beginPath().moveTo(-22,-10).lineTo(-22,-41).lineTo(0,-55)
-        .lineTo(22,-41).lineTo(22,-10).strokePath();
-      label(hollow.x+.5,hollow.y+.79,'Briar Hollow →').setFontSize(12);
+      inkwoodArt(this,(hollow.x+.5)*TILE,hollow.y*TILE,Object.values(glasshouseTextures));
+      const trailSign=(x:number,y:number,title:string)=>wayplate(this,x*TILE,y*TILE,title);
+      trailSign(hollow.x+.5,hollow.y+.79,'Briar Hollow →');
 
       if(!this.session.hasLodging){
         const {x,y}=INKWOOD_MOSSBANK_ROAD.point;
         this.add.image((x+.5)*TILE,y*TILE,'mossbank-road-sign').setOrigin(.5,.83).setScale(.58).setDepth(y*TILE);
-        label(x-.7,y+.83,'Road to Mossbank').setFontSize(11);
+        trailSign(x-1.1,y+.83,'Road to Mossbank');
       }
       for(const [index,planting] of TRAIL_ART.treePlacements.entries()){const kind=planting.kind,meta=art('tree-'+kind+'-canopy'),foot=meta.foot!,footX=(planting.tileX+1)*TILE,footY=(planting.tileY+2)*TILE;for(const layer of ['trunk','canopy']){const tree=this.add.image(footX,footY,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(footY+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:tree,phase:index*1.7,baseX:footX});const bounds=meta.occlusion??{x:4,y:0,width:meta.width-8,height:foot.y};this.occluders.push({image:tree,x:footX-foot.x+bounds.x,y:footY-foot.y+bounds.y+bounds.height,width:bounds.width,height:bounds.height});}}}
-      for(const meta of Object.values(TRAIL_ART.landmarks)){const x=(meta.point.x+.5)*TILE,y=meta.point.y*TILE;this.add.image(x,y,meta.key).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(y);label(meta.point.x+.5,meta.point.y+1.1,'Field note');}
+      for(const meta of Object.values(TRAIL_ART.landmarks)){const x=(meta.point.x+.5)*TILE,y=meta.point.y*TILE;this.add.image(x,y,meta.key).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(y);trailSign(meta.point.x+.5,meta.point.y+1.1,'Field note');}
       const glasshouse=INKWOOD_GLASSHOUSE.point;
       const threshold=(glasshouse.y-.75)*TILE;
       const texture=glasshouseTextures[this.glasshousePhase];
       if(this.textures.exists(texture))this.glasshouseView=this.add.image((glasshouse.x+.5)*TILE,threshold,texture).setOrigin(.5,1).setDepth(threshold);
-      label(glasshouse.x+.5,glasshouse.y+1.2,'Glasshouse');
-      label(9.5,24.4,'Town square ↓');
+      trailSign(glasshouse.x+.5,glasshouse.y+1.2,'Glasshouse');
+      wayplate(this,7.8*TILE,24.4*TILE,'Town square ↓',true);
     } else if(this.room==='mossbank') {
       const point=(id:string)=>MOSSBANK_STOPS.find(stop=>stop.id===id)!.point;
       for(const [index,{x,y,kind}] of MOSSBANK_TREES.entries()){

@@ -3,16 +3,19 @@ import assert from 'node:assert/strict';
 import type Phaser from 'phaser';
 import {HOLLOW_WORLD} from '../src/game/briar-hollow-room.ts';
 import {TILE} from '../src/game/world.ts';
+import {inkwoodArt} from '../src/phaser/InkwoodArt.ts';
+import {TRAIL_ART} from '../src/art/trail.ts';
 import {hollowCanopy} from '../src/phaser/HollowCanopy.ts';
 
-test('the distant trees share one ridge and re-entry reuses the same five textures',t=>{
+test('each woodland caches its own ridge and shares crowns without blocking the path',t=>{
  const old=Object.getOwnPropertyDescriptor(globalThis,'Path2D');
  Object.defineProperty(globalThis,'Path2D',{configurable:true,value:class{}});
  t.after(()=>{if(old)Object.defineProperty(globalThis,'Path2D',old);else Reflect.deleteProperty(globalThis,'Path2D');});
  const keys=new Set<string>();
  let painted=0;
- const context=new Proxy({},{get:(_,key)=>key==='createRadialGradient'?()=>({addColorStop(){}}):
+ const context=new Proxy({},{get:(_,key)=>key==='createRadialGradient'||key==='createLinearGradient'?()=>({addColorStop(){}}):
   key==='drawImage'?()=>{painted++;}:()=>{}});
+ let w=HOLLOW_WORLD.width*TILE,h=HOLLOW_WORLD.height*TILE;
  const sprites:string[]=[];
  const scene={
   textures:{
@@ -26,7 +29,7 @@ test('the distant trees share one ridge and re-entry reuses the same five textur
   },
   add:{image(x:number,y:number,key:string){
    assert.ok(keys.has(key));
-   if(key.startsWith('hollow-tree-'))assert.ok(x<0||x>HOLLOW_WORLD.width*TILE||y<0||y>HOLLOW_WORLD.height*TILE);
+   if(key.startsWith('hollow-tree-'))assert.ok(x<0||x>w||y<0||y>h);
    sprites.push([x,y,key].join('/'));
    const sprite={setOrigin:()=>sprite,setDepth:()=>sprite,setAlpha:()=>sprite,setScale:()=>sprite};
    return sprite;
@@ -39,4 +42,14 @@ test('the distant trees share one ridge and re-entry reuses the same five textur
  hollowCanopy(scene,[]);
  assert.deepEqual(sprites,first);
  assert.equal(painted,ridge);
+ sprites.length=0;
+ w=TRAIL_ART.size.width;h=TRAIL_ART.size.height;
+ inkwoodArt(scene,445,546,[]);
+ const trail=sprites.splice(0),second=painted;
+ assert.ok(second>ridge+500&&trail.length<200);
+ assert.equal(keys.size,8);
+ assert.ok(keys.has('inkwood-arbor')&&keys.has('inkwood-ridge'));
+ inkwoodArt(scene,445,546,[]);
+ assert.deepEqual(sprites,trail);
+ assert.equal(painted,second);
 });

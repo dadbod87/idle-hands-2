@@ -52,10 +52,9 @@ function tree(c:Brush,kind:number){
  }
 }
 
-export function hollowCanopy(scene:Phaser.Scene,path:readonly {x:number;y:number}[]){
+export function woodlandRidge(scene:Phaser.Scene,w:number,h:number,ridge:string){
  let seed=14637;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const w=HOLLOW_WORLD.width*TILE,h=HOLLOW_WORLD.height*TILE;
  for(let i=0;i<3;i++){
   const key='hollow-tree-'+i;
   if(scene.textures.exists(key))continue;
@@ -73,7 +72,7 @@ export function hollowCanopy(scene:Phaser.Scene,path:readonly {x:number;y:number
  }
  // Bake the far hillside once. Hundreds of off-screen tree sprites would
  // otherwise be in the scene's display list on even the narrowest phone.
- const ridge='hollow-ridge';
+
  const sorted=trees.sort((a,b)=>a.y-b.y);
  if(!scene.textures.exists(ridge)){
   const t=scene.textures.createCanvas(ridge,1408,896);
@@ -93,6 +92,13 @@ export function hollowCanopy(scene:Phaser.Scene,path:readonly {x:number;y:number
   if(fade<=.68)continue;
   scene.add.image(x,y,'hollow-tree-'+kind).setOrigin(.5,131/148).setScale(scale).setAlpha(Math.min(1,fade+.08)).setDepth(-2.6);
  }
+ return rand;
+}
+
+export function hollowCanopy(scene:Phaser.Scene,path:readonly {x:number;y:number}[]){
+ const w=HOLLOW_WORLD.width*TILE,h=HOLLOW_WORLD.height*TILE;
+ const rand=woodlandRidge(scene,w,h,'hollow-ridge');
+ if(!rand)return;
  const key='hollow-verge';
  if(!scene.textures.exists(key)){
   const t=scene.textures.createCanvas(key,w+256,h+256);

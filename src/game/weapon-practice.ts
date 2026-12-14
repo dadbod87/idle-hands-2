@@ -68,3 +68,32 @@ export function practiceStatus(marks:number){
  return remaining+' more '+(remaining===1?'mark':'marks')+' to rank '+(rank+1)+
   ' · '+counters+' Hopper '+(counters===1?'counter':'counters');
 }
+
+export function practiceHonors(marks:readonly number[]){
+ const ranks=marks.map(weaponRank);
+ return [
+  {id:'footwork',name:'Professor of Ducking',story:'The lecture begins with a practical demonstration. Kindly move.',
+   label:'Reach rank '+PUMPWORKS_TRAINING_RANK+' in one combat skill',have:Math.max(0,...ranks),need:PUMPWORKS_TRAINING_RANK},
+  {id:'versatile',name:'Visiting Instructor',story:'Three departments claim you. None has approved your travel expenses.',
+   label:'Reach rank 2 in three different combat skills',have:ranks.filter(rank=>rank>=2).length,need:3},
+ ] as const;
+}
+
+// Compare committed marks. A title is personal, even when several skills
+// have crossed its threshold. A bonus applies to subsequent hits only.
+export function practiceRewards(before:WeaponMarks={},after:WeaponMarks={}){
+ const rewards:string[]=[];
+ for(const skill of Object.keys(WEAPON_SKILL_NAMES) as WeaponSkill[]){
+  const from=before[skill]??0,to=after[skill]??0;
+  if(weaponRank(to)<=weaponRank(from))continue;
+  const counter=learnedCounter(to)-learnedCounter(from);
+  const reach=learnedReach(to)-learnedReach(from);
+  if(counter)rewards.push(WEAPON_SKILL_NAMES[skill]+' · +'+counter+' counter damage');
+  if(reach)rewards.push(WEAPON_SKILL_NAMES[skill]+' · +'+reach+' tiles of reach');
+ }
+ const prior=practiceHonors(Object.values(before));
+ for(const [i,honor] of practiceHonors(Object.values(after)).entries()){
+  if(prior[i].have<honor.need&&honor.have>=honor.need)rewards.push('Title office · '+honor.name);
+ }
+ return rewards;
+}

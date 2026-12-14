@@ -1538,3 +1538,30 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   }finally{await page.close();}
  });
 }
+
+for(const [width,marks,bonus] of [[320,10,'+1 counter damage'],[667,20,'+0.15 tiles of reach'],[1280,36,'Professor of Ducking']] as const){
+ test('Confirmed skill gains explain the next benefit · '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height:width===667?375:width===320?640:800},hasTouch:width<1000});
+  try{
+   await page.addInitScript(marks=>{
+    if(localStorage.getItem('ih2:pumpworks:v1'))return;
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:15,y:9}}));
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'equipped',
+     oatcake:'packed',satchel:'carried',fight:{health:5},weaponPractice:{rod:marks},recovering:false,cleared:false,reported:false,rematch:false}));
+   },marks);
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   await page.locator('[data-phase=windup][data-pattern=lunge]').waitFor();
+   await page.keyboard.press('q');
+   await page.locator('[data-counter-ready]').waitFor({timeout:2800});
+   await page.keyboard.press('Space');
+   await expect(page.locator('#feedback')).toContainText(bonus,{timeout:2000});
+   const earned=(await read(page))!.state;
+   expect(earned.weaponPractice?.rod).toBe(marks+2);
+   expect(earned.fight?.health??0).toBe(marks===10?1:0);
+   await page.screenshot({path:info.outputPath('promotion-'+width+'.png')});
+   await page.reload();
+   await expect.poll(async()=>(await read(page))?.state.weaponPractice?.rod).toBe(marks+2);
+   await expect(page.locator('#feedback')).not.toContainText(bonus);
+  }finally{await page.close();}
+ });
+}

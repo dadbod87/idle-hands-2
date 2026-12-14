@@ -23,7 +23,7 @@ import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition
 import {weaponRecovery,type TrainingAction,trainingHealth,trainingMana} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady,tradePracticeLabel} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
-import {learnedReach,practiceStatus,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
+import {practiceRewards,learnedReach,practiceStatus,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
 import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type FieldArmor,type VestFinish} from '../game/field-appearance.ts';
@@ -275,6 +275,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }
     return savePumpworks(storage,expected,action,place);
    });
+   const gains=result.ok&&onField&&(action==='strike'||action==='counter')?
+    practiceRewards(before.weaponPractice,result.state.weaponPractice):[];
+   // Put the new benefit on the first line of the compact, scrollable
+   // readout. The full encounter result stays in Recent field notes.
+   const report=(message:string)=>host.feedback(gains.length?gains.join(' · ')+'. '+message:message);
    const missed=result.ok&&!before.overtime?laundry.observe(before,action,result.state):undefined;
    if(result.ok&&(action==='collect-forge'||action==='collect-stamp'))host.reward();
    const equipped=result.ok?fieldEquipCue(action):undefined;
@@ -301,12 +306,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    refresh();
    if(result.ok&&before.overtime&&action==='begin')host.feedback(before.doubleTime?'Double Time · Two rushes, one splash, then counter.':'Overtime · Sidestep the rush, then run clear. Counter after the splash.');
    else if(result.ok&&before.overtime&&result.state.cleared&&action==='counter'){
-    host.cue(before.doubleTime?'stamp':result.state.shiftAward==='silent'?'silent-bell':'night-bell');host.feedback(result.message);
+    host.cue(before.doubleTime?'stamp':result.state.shiftAward==='silent'?'silent-bell':'night-bell');report(result.message);
    }
-   else if(missed)host.feedback('No stamp · '+missed);
-   else if(action==='begin'&&result.ok&&equippedFieldWeapon(result.state))host.feedback(result.state.fight?.dry?
+   else if(missed)report('No stamp · '+missed);
+   else if(action==='begin'&&result.ok&&equippedFieldWeapon(result.state))report(result.state.fight?.dry?
     'Stay dry · Dodge every hit and counter only.':'Step past the lunge, then strike.');
-   else if(result.message)host.feedback(result.message);
+   else if(result.message)report(result.message);
    if(result.ok&&result.returnToBed)host.moveToBed();
    return result.message;
   }catch{

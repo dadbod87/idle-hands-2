@@ -1,5 +1,5 @@
 import type {WorkshopState} from './live-workshop.ts';
-import {weaponRank,PUMPWORKS_TRAINING_RANK} from './weapon-practice.ts';
+import {practiceHonors} from './weapon-practice.ts';
 import {TRADE_PRACTICE_LEVELS} from './trade-practice.ts';
 export type FieldDeeds={reported:boolean;stamps:number;bell?:'bell'|'silent';timeCard?:'double'|'spotless';
  skills?:readonly number[];townTrades?:{smithing:number;tailoring:number}};
@@ -25,11 +25,9 @@ export function titleDeeds(s:WorkshopState,field?:FieldDeeds):Deed[]{
  add('gather','Baron of Bins','Your estate stretches from timber to scrap, with a disputed border at supplies.',
   goal('Gather 60 depot materials',s.stats.gathered,60),goal('Start three bridge kits',s.stats.bridgeJobsStarted,3));
  if(field?.skills){
-  const ranks=field.skills.map(weaponRank);
-  add('footwork','Professor of Ducking','The lecture begins with a practical demonstration. Kindly move.',
-   goal('Reach rank '+PUMPWORKS_TRAINING_RANK+' in one combat skill',Math.max(0,...ranks),PUMPWORKS_TRAINING_RANK));
-  add('versatile','Visiting Instructor','Three departments claim you. None has approved your travel expenses.',
-   goal('Reach rank 2 in three different combat skills',ranks.filter(rank=>rank>=2).length,3));
+  for(const honor of practiceHonors(field.skills)){
+   add(honor.id,honor.name,honor.story,goal(honor.label,honor.have,honor.need));
+  }
  }
  if(field?.townTrades){
   const {smithing,tailoring}=field.townTrades;

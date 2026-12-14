@@ -45,7 +45,33 @@ export function canSkim(m:HopperMotion,p:Point){
   hopperLeash(p)&&!clearOfHopper(m,p);
 }
 
+export const STEP_EARLY_MS=140;
 export class SluiceStep {
+ private pending?:{aim:Point;steer:Point;pattern:HopperMotion['pattern']};
+ get buffered(){return !!this.pending;}
+ discard(){this.pending=undefined;}
+ canBuffer(now:number,m:HopperMotion){
+  return !this.pending&&!this.remaining&&m.phase==='windup'&&!!m.aim&&!m.guard&&!m.contact&&!m.returning&&
+   this.readyAt>now&&this.readyAt-now<=STEP_EARLY_MS;
+ }
+ buffer(now:number,player:Point,m:HopperMotion,steer:Point){
+  if(!this.canBuffer(now,m)||!hopperLeash(player)||!stepHeading(player,m,steer))return false;
+  this.pending={aim:m.aim!,pattern:m.pattern,steer:{...steer}};
+  return true;
+ }
+ // A single deliberate press belongs to this warning. Do not carry it
+ // across focus loss, a second tell, a block, an impact or a stalled frame.
+ release(now:number,player:Point,m:HopperMotion,steer:Point){
+  const saved=this.pending;
+  if(!saved)return false;
+  if(m.phase!=='windup'||m.aim!==saved.aim||m.pattern!==saved.pattern||m.contact||m.returning||
+     m.guard||!hopperLeash(player)||now>this.readyAt+80){
+   this.discard();return false;
+  }
+  if(now<this.readyAt)return false;
+  this.discard();
+  return this.start(now,player,m,steer.x||steer.y?steer:saved.steer);
+ }
  private skim?:{aim:Point;pattern:HopperMotion['pattern']};
  flashUntil=0;
  resolve(previous:HopperMotion,next:HopperMotion,impact:boolean,player:Point,now:number){
@@ -65,9 +91,9 @@ export class SluiceStep {
  private remaining=0;
  private heading:Point={x:0,y:0};
  readyAt=0;
- cancel(){this.remaining=0;this.skim=undefined;this.flashUntil=0;}
+ cancel(){this.discard();this.remaining=0;this.skim=undefined;this.flashUntil=0;}
  start(now:number,player:Point,hopper:HopperMotion,steer:Point){
-  if(this.remaining||now<this.readyAt||hopper.guard>0||hopper.phase==='idle'||hopper.returning)return false;
+  if(this.pending||this.remaining||now<this.readyAt||hopper.guard>0||hopper.phase==='idle'||hopper.returning)return false;
   const heading=stepHeading(player,hopper,steer);
   if(!heading)return false;
   this.skim=canSkim(hopper,player)?{aim:hopper.aim!,pattern:hopper.pattern}:undefined;

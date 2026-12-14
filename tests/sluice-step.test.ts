@@ -125,3 +125,32 @@ test('An early, interrupted, braced, already safe or failed Step cannot earn a S
   assert.equal(step.readyAt,1750);
  }
 });
+
+test('An early Step is spent once at recovery with held steering taking precedence',()=>{
+ for(const ms of [1,60,140]){
+  const s=new SluiceStep();s.readyAt=1000;
+  assert.equal(s.buffer(1000-ms,player,windup,{x:1,y:0}),true);
+  assert.equal(s.buffer(1000-ms,player,windup,zero),false);
+  assert.equal(s.release(999,player,windup,zero),false);
+  assert.ok(s.release(1000,player,windup,{x:-1,y:0}));
+  assert.equal(s.consume(120)?.direction.x,-1);
+  assert.equal(s.release(1001,player,windup,zero),false);
+ }
+});
+test('A buffered Step cannot outlive its warning, a pause or a late frame',()=>{
+ for(const invalid of [{aim:{...windup.aim!}},{pattern:'splash' as const},{contact:true},{guard:.1},{phase:'charge' as const},{returning:true}]){
+  const s=new SluiceStep();s.readyAt=1000;
+  assert.equal(s.buffer(859,player,windup,zero),false);
+  assert.ok(s.buffer(870,player,windup,zero));
+  assert.equal(s.release(1005,player,{...windup,...invalid},zero),false);
+  assert.equal(s.buffered,false);
+  assert.equal(s.readyAt,1000);
+ }
+ const s=new SluiceStep();s.readyAt=1000;
+ assert.ok(s.buffer(910,player,windup,zero));
+ s.cancel();
+ assert.equal(s.buffered,false);
+ assert.ok(s.buffer(950,player,windup,zero));
+ assert.equal(s.release(1081,player,windup,zero),false);
+ assert.equal(s.consume(1),null);
+});

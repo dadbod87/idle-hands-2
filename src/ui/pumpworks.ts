@@ -164,18 +164,24 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  fieldReadout.append(fieldStatus,enemyMeter,armorAlert);
  const worldHud=host.hud.parentElement!;
  const strikeButton=button('Strike',()=>strike());
- const stepButton=button('Step',()=>{
-  const context=host.combat(),state=current();
-  if(remote||browserPaused||windowUnfocused||!context.able||busy||!state?.fight||state.recovering||!hopperLeash(context.position))return;
-  if(!stride.start(performance.now(),context.position,hopper,host.steering()))return;
+ function startStep(){
   draw=null;
   queued=null;
   host.stepStarted();
   host.cue('quickstep');
   host.wakeFrame();
+ }
+ const stepButton=button('Step',()=>{
+  const context=host.combat(),state=current();
+  if(remote||browserPaused||windowUnfocused||!context.able||busy||!state?.fight||state.recovering||!hopperLeash(context.position))return;
+  const now=performance.now(),steer=host.steering();
+  if(stride.buffer(now,context.position,hopper,steer)){
+   host.wakeFrame();return;
+  }
+  if(stride.start(now,context.position,hopper,steer))startStep();
  });
  stepButton.setAttribute('aria-keyshortcuts','Q');
- stepButton.title='Hold a direction to Step, or let go to sidestep a lunge. Keep running from splashes.';
+ stepButton.title='Hold a direction to Step, or let go to sidestep a lunge. Keep running from splashes. During a warning you can tap up to 140 ms early.';
  stepButton.hidden=true;
  const braceButton=button('Brace',()=>brace());
  const oatcakeButton=button('Eat',()=>eat());
@@ -452,6 +458,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     turn:view.nextTurn,action:actionType},()=>host.combat().able);
    return;
   }
+  stride.discard();
   if(action==='strike'){
    const weapon=equippedFieldWeapon(state);
    if(!weapon||draw||queued)return;
@@ -516,6 +523,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(pulse&&now>=pulse.until)pulse=null;
   if(remote){paintControls(state,context.position,now);return;}
   const running=context.able&&!browserPaused&&!windowUnfocused;
+  if(busy||!running||!state?.fight)stride.discard();
+  else if(stride.buffered&&stride.release(now,context.position,hopper,host.steering()))startStep();
   const dt=running&&priorAt?(now-priorAt)/1000:0;
   priorAt=running?now:0;
   if(!state||state.cleared||state.recovering){
@@ -569,7 +578,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const left=Math.max(0,Math.ceil(100*(stride.readyAt-now)/SLUICE_STEP.recoverMs))+'%';
    if(stepButton.style.getPropertyValue('--step-left')!==left)stepButton.style.setProperty('--step-left',left);
   }
-  const stepDisabled=disabled||hopper.guard>0||!!hopper.returning||now<stride.readyAt||!hopperLeash(position);
+  const stepDisabled=disabled||hopper.guard>0||!!hopper.returning||stride.buffered||now<stride.readyAt&&!stride.canBuffer(now,hopper)||!hopperLeash(position);
   const skim=offerStep&&!stepDisabled?(now<stride.flashUntil?'ready':canSkim(hopper,position)?'now':''):'';
   if(stepButton.dataset.skim!==skim)stepButton.dataset.skim=skim;
   const braceDisabled=disabled||hopper.braceCooldown>0;
@@ -597,7 +606,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(hint&&!host.controls.hasAttribute('data-counter-ready')&&host.combat().able&&!browserPaused&&!windowUnfocused)host.cue('opening');
   if(host.controls.hasAttribute('data-counter-ready')!==hint)host.controls.toggleAttribute('data-counter-ready',hint);
   const enemyHealth=hopper.phase!=='idle'?state?.fight?.health:null;
-  const key=[status,weapon,offerStep,stepDisabled,strikeDisabled,braceDisabled,eatDisabled,hopper.phase,enemyHealth,magazine?.rounds,loading,unavailable,busy].join(':');
+  const key=[status,weapon,offerStep,stride.buffered,stepDisabled,strikeDisabled,braceDisabled,eatDisabled,hopper.phase,enemyHealth,magazine?.rounds,loading,unavailable,busy].join(':');
   if(renderedControls===key)return;
   renderedControls=key;
   fieldStatus.textContent=status;
@@ -615,6 +624,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   strikeButton.firstChild!.textContent=attackLabel;
   strikeButton.setAttribute('aria-label',attackLabel);
   strikeButton.disabled=strikeDisabled;
+  stepButton.firstChild!.textContent=stride.buffered?'Queued':'Step';
+  stepButton.setAttribute('aria-label',stride.buffered?'Step queued':'Step');
   stepButton.hidden=!offerStep;
   stepButton.disabled=stepDisabled;
   host.controls.toggleAttribute('data-step',offerStep);

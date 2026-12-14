@@ -130,7 +130,7 @@ export class Session {
     if (!saved || typeof saved !== 'object') return;
     const s = saved as Partial<SavedPosition>;
     if (s.version !== 1 || !s.position) return;
-    if (s.room === 'square' || s.room === 'workshop' || s.room === 'garden' || (localLodging && s.room && (practiceRoom(s.room)||s.room==='mossbank'))) {
+    if (s.room === 'square' || s.room === 'workshop' || s.room === 'garden' || (localLodging && s.room && (practiceRoom(s.room)||s.room==='mossbank'||s.room==='trail'))) {
       if (canStand(s.room, s.position, this.roomGeometry(s.room))) {
         this.room = s.room; this.position = { ...s.position };
       } else if (localLodging && s.room === 'square' && canStand(s.room, s.position)) {

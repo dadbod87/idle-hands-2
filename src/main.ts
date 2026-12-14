@@ -123,6 +123,7 @@ import {OrchardUI} from './ui/orchard.ts';
 import {sharedOrchard} from './ui/town-orchard.ts';
 import {ORCHARD_BRANCHES,ORCHARD_STOPS,orchardBranchFromStop,type BranchId} from './game/orchard.ts';
 import {homeDisplay} from './game/live-home-layout.ts';
+import {UnclaimedParcel} from './ui/unclaimed-parcel.ts';
 import {CommissionUI} from './ui/commission.ts';
 import {commissionLocation,type RecipientId} from './game/commission.ts';
 import {CarpentryUI} from './ui/carpentry.ts';
@@ -331,6 +332,10 @@ const sky = document.createElement('small');
 sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
+const parcel=townMode?null:new UnclaimedParcel({
+ storage:morningStorage,body,open:openPanel,walk:goNamedDestination,chime:()=>music.cue('gather'),
+ update:(pass,seals)=>{scene.bridgeRestored=pass;scene.setTrailStamps(seals);},
+});
 if(!townMode&&document.querySelector('meta[name="ih2-coast"]')){
  refreshCompanion();scene.coastalFriend=currentCompanion;
 }
@@ -1820,6 +1825,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   if(practiced)notes.append(tradeTitles(body,practiced.tradePractice,garmentPractice));
   body.append(notes);
  }
+ parcel?.link('journal');
  if(town&&session.room==='hidden-valley'){
   refreshCiderJournal=showCiderJournal(body,ciderJournalState,()=>goNamedDestination('hidden-valley',VALLEY_PRINT_STOP_ID));
  }
@@ -1917,7 +1923,7 @@ function followNamedWalk(){
  const toNursery=target.room==='glasshouse',toMossbank=townMode&&target.room==='mossbank',toBriar=townMode&&target.room===BRIAR_HOLLOW;
  const toPumpworks=target.room==='pumpworks'&&(!townMode||town?.snapshot?.sharedPumpworks===true);
  const toValley=target.room==='hidden-valley'&&mossbankSurvey?.finished===true;
- const squarePortal=toValley?(townMode?'trail-gate':MOSSBANK_ROAD.id):toPumpworks?PUMPWORKS_DOOR.id:target.room==='garden'?'allotment':target.room==='workshop'?'workshop':toNursery||toMossbank||toBriar?'trail-gate':null;
+ const squarePortal=toValley?(townMode?'trail-gate':MOSSBANK_ROAD.id):toPumpworks?PUMPWORKS_DOOR.id:target.room==='garden'?'allotment':target.room==='workshop'?'workshop':toNursery||toMossbank||toBriar||target.room==='trail'?'trail-gate':null;
  const stop=session.room===target.room?session.stops.find(s=>s.id===target.stopId)
   :session.room.startsWith('home')?session.stops.find(s=>s.id==='home-door')
   :session.room==='neighborhood'?session.stops.find(s=>s.id==='neighborhood-exit')
@@ -2858,6 +2864,7 @@ function activate(stop: Stop) {
       depots.onclick=showMaterialDepots;
       body.append(depots);
     }
+    if(stop.id==='courier')parcel?.link('courier');
     if(['courier','clerk','caretaker'].includes(stop.id))commissionUI?.addNpcLink(stop.id as RecipientId|'courier');
     if(dialogue.action){const action=dialogue.action,button=document.createElement('button');button.type='button';button.className='destination';button.dataset.npcAction=action.destination;button.textContent=action.label;button.addEventListener('click',()=>{if(action.destination==='journal'){workshop.showJournal();return;}const target=worlds[session.room].stops.find(s=>s.id===action.destination||(action.destination==='workshop'&&s.id==='bench'));if(target)walkToPlace(target);});body.append(button);}
     if(stop.id==='caretaker'&&orchardAvailable()){
@@ -2891,7 +2898,10 @@ function activate(stop: Stop) {
   const study=stop.id.startsWith('survey-')?surveyId(stop.id.slice(7)):undefined;if(study){workshop.showSketchbook(study);return;}
   if (stop.id === 'bridge' || stop.id === 'trail-gate' && !scene.bridgeRestored) {
     if (town) townUI!.showBridge();
-    else openSharedTownChoice('Bridge committee', 'Help repair the bridge and explore Inkwood in shared practice. Your workshop in this browser has its own save.');
+    else{
+      openSharedTownChoice('Bridge committee','Help repair the shared bridge in practice town, or carry Pip’s parcel into Inkwood on the solo footbridge. Progress stays separate.');
+      parcel?.link('bridge');
+    }
     return;
   }
   if(stop.id===INKWOOD_GLASSHOUSE.id&&!stop.transition){
@@ -2915,6 +2925,9 @@ function activate(stop: Stop) {
   }
   if(session.room==='glasshouse'&&!stop.transition){
     openPanel(stop.name);body.append(paragraph(stop.text));return;
+  }
+  if(parcel&&session.room==='trail'&&(stop.id==='trailhead'||stop.id==='lookout'||stop.id==='old-sign')){
+    parcel.show(stop.id);return;
   }
   if(town&&session.room==='trail'&&(TRAIL_LANDMARK_IDS as readonly string[]).includes(stop.id)){townUI!.showTrail(stop.id);return;}
   if(!town&&(stop.id==='plot'||stop.id==='home-front')){openSharedTownChoice(stop.id==='plot'?'Housing Registry':'Home visits',stop.id==='plot'?stop.text:'Earned homes and their front doors are in shared practice. Your browser-only workshop stays saved separately.');return;}

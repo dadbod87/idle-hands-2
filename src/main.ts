@@ -1148,6 +1148,11 @@ const atFieldStation=(place:PumpworksPlace)=>session.stops.some(stop=>fieldStati
 let openRecovery=!!(fieldSave?.ok&&fieldSave.state.recovering);
 const pumpworks=createPumpworks({
  steering:()=>scene.travelDirection(),
+ stepStarted:()=>{
+  if(!placeWalk&&!namedWalk)return;
+  placeWalk=null;namedWalk=null;stopWalkButton.hidden=true;
+  feedback.textContent='Stepping clear. Watch where the water lands.';
+ },
  body,hud:document.querySelector('#pump-health')!,controls:document.querySelector('#pump-controls')!,
  open:openPanel,atStation:atFieldStation,wakeFrame:wakeRender,cue:music.cue,
  walkToBedExit:()=>{const exit=session.stops.find(stop=>stop.id==='lodging-exit');if(exit)walkToPlace(exit);},

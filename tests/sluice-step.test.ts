@@ -79,3 +79,49 @@ test('Only a clean approach into reach can hold one swing for the final 180ms',(
  for(const motion of [{...open,contact:true},{...open,counterUsed:true},{...open,guard:.1},{...open,strikeCooldown:.1}])
   assert.equal(resolveHopperQueue(pending,motion,feet,200,7,'rod'),'cancel');
 });
+
+import {canSkim} from '../src/game/sluice-step.ts';
+import {overtimeStep} from '../src/game/overtime.ts';
+test('Skim rewards a late step from real danger after clean contact resolution only',()=>{
+ for(const hz of [16,30,60,120,144])for(const overtime of [false,true]){
+  const step=new SluiceStep();
+  let m={...windup,elapsed:.8};
+  const p={...player};
+  assert.ok(canSkim(m,p));
+  assert.ok(step.start(100,m.aim!,m,zero));
+  let earned=0;
+  for(let f=1;f<=hz;f++){
+   const stride=step.consume(1000/hz);
+   if(stride){p.x+=stride.direction.x*stride.distance;p.y+=stride.direction.y*stride.distance;}
+   const {motion,impact}=(overtime?overtimeStep:stepHopper)(m,p,1/hz);
+   const now=100+1000*f/hz;
+   if(step.resolve(m,motion,!!impact,p,now)){
+    earned++;
+    assert.equal(m.phase,'charge');
+    assert.equal(motion.phase,overtime?'windup':'recover');
+    assert.equal(step.readyAt,now);
+    assert.ok(step.flashUntil>now);
+    assert.equal(step.resolve(m,motion,false,p,now),false);
+   }
+   m=motion;
+  }
+  assert.equal(earned,1);
+ }
+});
+test('An early, interrupted, braced, already safe or failed Step cannot earn a Skim',()=>{
+ const late={...windup,elapsed:.9};
+ const clear={x:15,y:10.26};
+ assert.equal(canSkim(windup,player),false);
+ assert.equal(canSkim(late,clear),false);
+ assert.equal(canSkim({...late,guard:1},player),false);
+ for(const reason of ['contact','guard','retreat','pause','impact','switch','same spot']){
+  const step=new SluiceStep();
+  step.start(100,player,late,zero);
+  step.consume(120);
+  const prev={...late,phase:'charge' as const,aim:reason==='switch'?{...player}:late.aim};
+  const next={...late,phase:'recover' as const,guard:reason==='guard'?1:0,contact:reason==='contact',returning:reason==='retreat'};
+  if(reason==='pause')step.cancel();
+  assert.equal(step.resolve(prev,next,reason==='impact',reason==='same spot'?player:clear,650),false,reason);
+  assert.equal(step.readyAt,1750);
+ }
+});

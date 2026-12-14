@@ -1262,6 +1262,7 @@ for(const width of [320,667,1280]){
     await press('Step');
     await expect(page.getByRole('button',{name:'Strike',exact:true})).toBeDisabled();
     await expect.poll(phase,{intervals:[16]}).toBe('windup/splash');
+    await expect(page.locator('#feedback')).not.toContainText('walk stopped before');
     const wave=(await read(page))!;
     const out=splashExit(wave.combat.hopper,wave.position)!;
     expect(out).toBeTruthy();
@@ -1289,6 +1290,32 @@ for(const width of [320,667,1280]){
    expect(await card.evaluate(c=>c.scrollWidth<=c.clientWidth)).toBe(true);
    await capture('prize');
    expect(errors).toEqual([]);
+  }finally{await page.close();}
+ });
+}
+
+for(const width of [320,667,1280]){
+ test('Skim resets Step on clean landing before a second splash · '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height:width===667?375:width===320?640:800},hasTouch:width<1000,reducedMotion:'reduce'});
+  try{
+   await page.addInitScript(()=>{
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:15,y:9}}));
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'equipped',
+     oatcake:'packed',satchel:'carried',fight:{health:9,dry:true},recovering:false,cleared:false,
+     reported:true,rematch:true,overtime:true}));
+   });
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   const step=page.getByRole('button',{name:'Step',exact:true});
+   await page.locator('[data-skim=now]').waitFor({timeout:8000});
+   if(width===1280)await page.keyboard.press('q');else await step.tap();
+   await expect(step).toBeDisabled();
+   await page.locator('[data-skim=ready]').waitFor({timeout:2500});
+   await expect(step).toBeEnabled();
+   await expect(page.locator('#feedback')).toContainText('Skim');
+   const dry=(await read(page))!;
+   expect(dry.state.health).toBe(8);
+   expect(dry.combat.hopper.pattern).toBe('splash');
+   await page.screenshot({path:info.outputPath('skim-'+width+'.png')});
   }finally{await page.close();}
  });
 }

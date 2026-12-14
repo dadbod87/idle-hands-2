@@ -2,7 +2,7 @@ import {paintShiftBell} from '../art/shift-bell.ts';
 import {overtimeStep,shiftTitle} from '../game/overtime.ts';
 import {SockReview} from '../game/sock-review.ts';
 import {drySocksCard} from './dry-socks.ts';
-import {SLUICE_STEP,SluiceStep} from '../game/sluice-step.ts';
+import {canSkim,SLUICE_STEP,SluiceStep} from '../game/sluice-step.ts';
 import {tradePracticeGuide} from './trade-lesson.ts';
 import {contactAmount} from '../game/field-contact.ts';
 import {fieldComparison,labelChange} from './field-comparison.ts';
@@ -68,6 +68,7 @@ const attackUnits=new Intl.NumberFormat('en',{maximumFractionDigits:2});
 
 type Host={
  steering:()=>Point;
+ stepStarted:()=>void;
  body:HTMLElement;
  hud:HTMLElement;
  controls:HTMLElement;
@@ -169,6 +170,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(!stride.start(performance.now(),context.position,hopper,host.steering()))return;
   draw=null;
   queued=null;
+  host.stepStarted();
   host.cue('quickstep');
   host.wakeFrame();
  });
@@ -531,6 +533,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const next=state.overtime?overtimeStep(previous,context.position,dt):stepHopper(previous,context.position,dt,state.fight.health);
     if(!next.impact||now>=retryAt){
      if(previous.phase!=='windup'&&next.motion.phase==='windup')host.cue(next.motion.pattern);
+     if(stride.resolve(previous,next.motion,!!next.impact,context.position,now)){
+      host.feedback(next.motion.phase==='windup'?'Skim · Step ready again. Run clear of the splash!':'Skim · Step ready again.');
+     }
      hopper=next.motion;
      if(next.impact)void combatAction(next.impact==='braced'?'guard':next.impact==='splash'?'splash-hit':'hit',previous);
     }
@@ -564,6 +569,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    if(stepButton.style.getPropertyValue('--step-left')!==left)stepButton.style.setProperty('--step-left',left);
   }
   const stepDisabled=disabled||hopper.guard>0||!!hopper.returning||now<stride.readyAt||!hopperLeash(position);
+  const skim=offerStep&&!stepDisabled?(now<stride.flashUntil?'ready':canSkim(hopper,position)?'now':''):'';
+  if(stepButton.dataset.skim!==skim)stepButton.dataset.skim=skim;
   const braceDisabled=disabled||hopper.braceCooldown>0;
   const eatDisabled=disabled||state?.oatcake!=='packed'||state?.satchel!=='carried'||state.health===trainingHealth(state.training);
   const windowCue=unavailable?null:hopperWindow(hopper,!!remote,position);
@@ -622,6 +629,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   title.textContent='Overtime · '+(state.overtime?'On shift':state.shiftAward?shiftTitle(state.shiftAward)+' earned':'Double trouble');
   card.append(title,paragraph('A second shift at the dry bench. Sidestep the rush, then run past the splash ring. Only counter after the water falls. If you leave the fight, clock out at the bench.'),
    paragraph('Win for the Night bell. Avoid every hit and block for the Silent bell. No laundry stamps on this shift. The union is looking into it.'));
+  card.append(paragraph('Skim · Step from danger as the gold edge appears. Clear the entire attack without bracing to get Step back immediately.'));
   if(state.shiftAward){
    const badge=document.createElement('canvas');
    badge.width=192;badge.height=224;

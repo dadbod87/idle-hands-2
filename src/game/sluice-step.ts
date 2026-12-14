@@ -1,5 +1,5 @@
 import {clearSegment,worlds,type Point} from './world.ts';
-import {clearOfHopper,hopperLeash,type HopperMotion} from './pumpworks-chase.ts';
+import {HOPPER_MOVEMENT,clearOfHopper,hopperLeash,type HopperMotion} from './pumpworks-chase.ts';
 
 // Inside the blade's counter reach, outside the lunge. A splash still needs a running start.
 export const SLUICE_STEP={distance:1.26,ms:120,recoverMs:1650} as const;
@@ -37,15 +37,41 @@ export function stepHeading(player:Point,hopper:HopperMotion,steer:Point):Point|
  return fallback;
 }
 
+// Last part of a live tell. An input alone cannot grant the reset.
+export const SKIM_SECONDS=.42;
+export function canSkim(m:HopperMotion,p:Point){
+ return m.phase==='windup'&&!!m.aim&&!!m.origin&&!m.returning&&!m.contact&&m.guard===0&&
+  m.elapsed>=HOPPER_MOVEMENT.windupSeconds-SKIM_SECONDS&&m.elapsed<HOPPER_MOVEMENT.windupSeconds&&
+  hopperLeash(p)&&!clearOfHopper(m,p);
+}
+
 export class SluiceStep {
+ private skim?:{aim:Point;pattern:HopperMotion['pattern']};
+ flashUntil=0;
+ resolve(previous:HopperMotion,next:HopperMotion,impact:boolean,player:Point,now:number){
+  if(!this.skim)return false;
+  if(impact||previous.aim!==this.skim.aim||previous.pattern!==this.skim.pattern||
+     previous.contact||previous.guard>0||next.contact||next.guard>0||!hopperLeash(player)||next.returning){
+   this.skim=undefined;return false;
+  }
+  if(previous.phase!=='charge'||next.phase==='charge')return false;
+  this.skim=undefined;
+  if(this.remaining||now>=this.readyAt||!clearOfHopper(previous,player)||
+     (next.phase!=='recover'&&!(next.phase==='windup'&&next.pattern==='splash')))return false;
+  this.readyAt=now;
+  this.flashUntil=now+850;
+  return true;
+ }
  private remaining=0;
  private heading:Point={x:0,y:0};
  readyAt=0;
- cancel(){this.remaining=0;}
+ cancel(){this.remaining=0;this.skim=undefined;this.flashUntil=0;}
  start(now:number,player:Point,hopper:HopperMotion,steer:Point){
   if(this.remaining||now<this.readyAt||hopper.guard>0||hopper.phase==='idle'||hopper.returning)return false;
   const heading=stepHeading(player,hopper,steer);
   if(!heading)return false;
+  this.skim=canSkim(hopper,player)?{aim:hopper.aim!,pattern:hopper.pattern}:undefined;
+  this.flashUntil=0;
   this.heading=heading;
   this.remaining=SLUICE_STEP.ms;
   this.readyAt=now+SLUICE_STEP.recoverMs;

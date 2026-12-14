@@ -1,7 +1,7 @@
 import {meadowRefusal} from '../game/meadow-tempo.ts';
 import {revealAtlasPage} from './atlas-index.ts';
 import {gameMotion} from '../ui/motion-preference.ts';
-import {AWAKEN,awakening,trials,stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,stormActionTime,stormPreview,stormCredit,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
+import {AWAKEN,awakening,sigilGuidance,stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,stormActionTime,stormPreview,stormCredit,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {stormArt} from './storm-art.ts';
 
@@ -78,8 +78,10 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
  const sockets=new Map<Sigil,HTMLButtonElement>();
  kit.append(kitTitle);
  const terms=document.createElement('p');
- terms.textContent='Bind one sigil at South meadow. Switch between owned sigils free before joining a hunt. Your choice stays equipped after victory.';
- kit.append(terms);
+ terms.textContent='Bind one sigil at South meadow. Switch between owned sigils free before joining a hunt. Your choice stays equipped after victory. Awakening adds a crest and 1 damage to the special move.';
+ const trial=document.createElement('p'),upgrade=document.createElement('button');
+ trial.className='storm-trial';
+ kit.append(trial,terms);
  for(const sigil of SIGILS){
   const card=document.createElement('p');
   card.textContent=STONES[sigil].name+' · '+STONES[sigil].description;
@@ -87,15 +89,14 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   button.onclick=()=>act(sigil);sockets.set(sigil,button);
   kit.append(card,button);
  }
- const trial=document.createElement('p'),upgrade=document.createElement('button');
  upgrade.type='button';upgrade.style.cssText='min-height:44px;white-space:normal';
  upgrade.onclick=()=>{if(view.record.kit)void act(view.record.kit.worn,true);};
- kit.append(trial,upgrade);
+ kit.append(upgrade);
  box.append(kit);
  const guide=document.createElement('details');
  const help=document.createElement('summary');help.textContent='How to calm the storm';
  const advice=document.createElement('p');
- advice.textContent='Act once every five seconds. Use Spark for 4 strength, or Echo for 2 and add 4 to the next successful Spark or Shelter from anyone. Every third beat brings lightning. Shelter counters it for 7. Spark during lightning leaves you stunned for the next beat. Antlers hit back for 12 HP after Spark or 6 after Echo. Lightning increases those hits to 36 or 22. Shelter blocks and heals 12 HP, or 20 in lightning. Early arrivals strengthen the storm. If everyone stops for 90 seconds it disperses.';
+ advice.textContent='Act once every five seconds. Use Spark for 4 strength, or Echo for 2 and add 4 to the next successful Spark or Shelter from anyone. Every third beat brings lightning. Shelter counters it for 7. Step outside your amber ring before a Spark or Echo to dodge the return hit. Stay inside the broken white line. Without a dodge, Spark during lightning stuns you for the next beat. Antlers hit back for 12 HP after Spark or 6 after Echo. Lightning increases those hits to 36 or 22. Shelter blocks and heals 12 HP, or 20 in lightning. Early arrivals strengthen the storm. If everyone stops for 90 seconds it disperses.';
  guide.append(help,advice);box.append(guide);
  function paint(){
   if(impact.textContent&&performance.now()>=impactUntil)impact.textContent='';
@@ -113,13 +114,11 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
   if(watchGoal.textContent!==honors)watchGoal.textContent=honors;
   const worn=r.kit?.worn;
   const mastery=awakening(r);
-  trial.hidden=!mastery;
+  const progress=sigilGuidance(r,me,now);
+  if(trial.textContent!==progress)trial.textContent=progress;
   upgrade.hidden=!mastery||mastery.done;
   if(mastery){
    const name=STONES[mastery.sigil].name;
-   const progress=mastery.done?name+' awakened · +1 damage on its special move.':
-    'To awaken '+name+', '+trials[mastery.sigil]+' and win with it equipped. '+mastery.wins+' / '+AWAKEN.wins+' wins. Gain +1 damage on its special move and a crest.';
-   if(trial.textContent!==progress)trial.textContent=progress;
    const cost='Awaken '+name+' · '+AWAKEN.shards+' shards + '+AWAKEN.prisms+' prism';
    if(upgrade.textContent!==cost)upgrade.textContent=cost;
    upgrade.disabled=!mastery.ready||pending||!local||!!me;

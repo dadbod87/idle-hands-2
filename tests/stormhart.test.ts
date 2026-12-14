@@ -365,3 +365,34 @@ test('refused casts distinguish a late move from a spent turn and competing Echo
  assert.match(meadowRefusal({...mine,restUntil:BEAT+REST,fight:undefined},BEAT,echo),/Hunt finished/);
  assert.match(meadowRefusal({...view,fight:{...view.fight!,crew:Array(10).fill(view.fight!.crew[0])}},0,echo),/Full party/);
 });
+
+import {sigilGuidance} from '../src/game/stormhart.ts';
+test('sigil guidance keeps the current deed separate from saved wins and counts only missing materials',()=>{
+ const id=names[0];
+ let s=emptyStorm();
+ const advice=(now=0)=>{
+  const v=stormView(s,id,now,String);
+  return sigilGuidance(v.record,v.fight?.you,now);
+ };
+ assert.match(advice(),/Earn 2 shards/);
+ s.records[id]={wins:1,shards:1,prisms:0,misses:1,lastHunt:1,lastRare:false};
+ assert.match(advice(),/1 more shard /);
+ s.records[id].shards++;
+ assert.match(advice(),/You can bind/);
+ s=attune(s,id,place,0,'dawn',0)!;
+ assert.match(advice(),/outside a lightning beat/);
+ s=play(s,id,0);
+ assert.match(advice(),/0 \/ 5 qualifying wins.*Move complete/);
+ assert.match(advice(GRACE+1),/Deal damage again/);
+ const record=s.records[id];
+ record.kit!.practice={dawn:5};
+ assert.match(advice(),/6 shards and 1 prism/);
+ record.shards=6;
+ assert.match(advice(),/· 1 prism\./);
+ record.prisms=1;
+ assert.match(advice(),/Finish the hunt/);
+ delete s.fight;
+ assert.match(advice(),/Ready to awaken/);
+ s=awaken(s,id,place,0,'dawn',1)!;
+ assert.match(advice(),/Dawn awakened/);
+});

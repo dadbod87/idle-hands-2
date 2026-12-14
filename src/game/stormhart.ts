@@ -32,7 +32,7 @@ export const WATCHES=[
 ];
 export const AWAKEN={wins:5,shards:6,prisms:1} as const;
 const disciplines={dawn:SPARK,chorus:RESOUND,aurora:COUNTER};
-export const trials={dawn:'land a clear Spark',chorus:'prime Echo',aurora:'block lightning'};
+export const trials={dawn:'land a Spark outside a lightning beat',chorus:'prime Echo',aurora:'block lightning'};
 export function awakening(record:Trophy){
  const sigil=record.kit?.worn;
  if(!sigil)return;
@@ -194,4 +194,26 @@ export function newStormReward(previous:StormView|undefined,next:StormView){
 export function stormReceipt(r:Trophy){
  if(!r.wins)return '';
  return 'Hunt '+r.lastHunt+' · 1 storm shard'+(r.lastRare?' · 1 rare prism!':'')+(r.lastSeal?' · 1 watch seal':'');
+}
+
+// Show the next attainable step from the resident's own confirmed record.
+// A qualifying move is only a promise until this hunt pays out.
+export function sigilGuidance(record:Trophy,member:Member|undefined,now:number){
+ const progress=awakening(record);
+ if(!progress){
+  const need=Math.max(0,STONES.dawn.cost-record.shards);
+  return need?'Earn '+need+(record.shards?' more':'')+' shard'+(need===1?'':'s')+' to bind Dawn or Chorus.':
+   member?'Finish this hunt to bind Dawn or Chorus.':'You can bind Dawn or Chorus at South meadow.';
+ }
+ const {sigil,wins,done,ready}=progress,name=STONES[sigil].name;
+ if(done)return name+' awakened · +1 damage on its special move and a crest.';
+ const tally=name+' · '+wins+' / '+AWAKEN.wins+' qualifying wins. ';
+ if(wins<AWAKEN.wins){
+  if(!((member?.deeds??0)&disciplines[sigil]))return tally+'To count this hunt, '+trials[sigil]+' and win.';
+  return tally+(stormCredit(member,now).eligible?'Move complete. Win while your roll is active.':'Move complete. Deal damage again to qualify for the win.');
+ }
+ if(ready)return tally+(member?'Finish the hunt to awaken '+name+'.':'Ready to awaken at South meadow.');
+ const shards=Math.max(0,AWAKEN.shards-record.shards),prisms=Math.max(0,AWAKEN.prisms-record.prisms);
+ const missing=[shards?shards+' shard'+(shards===1?'':'s'):'',prisms?prisms+' prism':''].filter(Boolean);
+ return tally+'Still needed for awakening · '+missing.join(' and ')+'.';
 }

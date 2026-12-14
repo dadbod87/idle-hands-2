@@ -176,3 +176,9 @@ Once Pip, Jun or Marlow signs your solo guestbook, find them in **Places** and a
 ## Share a hunt, keep your footing
 
 In the company’s South Meadow, the broken white circle marks the hunting ground. The solid amber ring belongs to you. Follow a small arrow out of that ring, stay inside the white line and wait for the clear check mark before attacking again. A teammate’s hit appears below your instructions. Prefer to stand your ground? Shelter can restore health and counter lightning. Even at full health, a guard on the lightning beat sends damage back. Look for the counter number below the next instruction. Echo sounds like two taps on glass. A clean dodge makes a rising whistle. Adjust both with combat volume.
+
+## A useful bit of weather
+
+In company play, open **Atlas → Stormhart → Sigils**. Two shards buy Dawn or Chorus. Dawn rewards an opening Spark. Chorus strengthens Echo. Aurora adds two points to a lightning counter with Shelter.
+
+Wear a sigil and check the trial before the next hunt. Dawn needs a Spark on a beat without lightning, Chorus needs Echo, and Aurora needs Shelter against lightning. The move alone earns no practice win. Help finish the hunt with a damaging move in the last 30 seconds. After five qualifying wins, awakening costs six shards and one prism. Your Atlas shows what remains. The hart accepts no personal checks.

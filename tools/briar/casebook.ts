@@ -23,9 +23,9 @@ export class Casebook{
  }
  get saveNote(){return this.warning||(this.keeping?'Seals saved on this browser.':'Seals last this visit unless you save them.');}
  get saved(){return this.keeping;}
+ earned(i:number,slot:number){return !!(this.marks[i]!&(1<<slot));}
  stamps(i:number){
-  const n=this.marks[i]!;
-  return ['Win','Untouched','4 acorns'].map((label,k)=>((n&(1<<k))?'✓ ':'○ ')+label).join(' · ');
+  return ['Win','Untouched','4 acorns'].map((label,k)=>label+(this.earned(i,k)?' earned':' pending')).join(' · ');
  }
  get next(){
   for(const bit of [1,2,4]){

@@ -49,7 +49,8 @@ function filePage(){
  get('case-rank').textContent=files.rank;
  get('file-title').textContent=(page+1)+'/6 · '+row[0];
  get('file-story').textContent=row[1];
- get('seals').textContent=files.stamps(page);
+ get('seals').setAttribute('aria-label',files.stamps(page));
+ for(let i=0;i<3;i++)get('stamp'+i).dataset.earned=String(files.earned(page,i));
  get('take-file').textContent='Start case '+(page+1)+' · Acorn audit';
  get('save-files').hidden=files.saved;
  get('filing').textContent=files.saveNote;
@@ -457,7 +458,7 @@ function pause(){
  album.open=false;
  if(!drillNote&&report&&bout.state.foe.phase==='cleared'){
   const canvas=field.querySelector('canvas');
-  if(canvas)press.keep(canvas,report.summary,bout.state.health,bout.auditing?bout.acorns+'/4 ACORNS':bout.challenge?bout.replayName:'');
+  if(canvas)press.keep(canvas,report.summary,bout.state.health,bout.file?'CASE '+(bout.file.index+1)+' · '+files.count+'/18 SEALS':bout.auditing?bout.acorns+'/4 ACORNS':bout.challenge?bout.replayName:'');
  }
  get('score').textContent=report&&bout.done?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();

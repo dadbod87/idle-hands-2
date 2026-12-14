@@ -621,3 +621,13 @@ The Hopper tells Chrome cases in tests/pumpworks.spec.ts captured both warnings 
 Solo Pumpworks now explains newly earned bonuses and teaching titles in the field notes. This phone counter still dealt four. The next one benefits from the new rank. The sound button moved into the narrow header, and rising contact captions stay inside the camera. A short landscape run showed why the reward belongs first in the scrolling line.
 
 The three Confirmed skill gains Chrome cases start with synthetic progress near each threshold. They check damage, saved marks, visible benefit and no repeated award after reload. The focused unit run passed 56 checks. The earlier 44f92817 isolated Pumpworks run passed 36 of 39. Its three return tests spent much of the opening waiting for the next polling interval. Watching the visible cue each animation frame passed 15 consecutive repeats without lengthening the opening or changing the hit requirements.
+
+## December 14 · From planning to practice
+
+![Two planters on a phone with the Making milestone and total cost](bench-return.png)
+
+The bench planner forecasts the next Making rank and distinguishes any promotion due on the current paid job from the new work. Choose a planned item to visit the recipe. Back to plan restores focus to that item. A recipe outside the search stays visible for review and drops out again on return. No items or XP are reserved.
+
+At fe34876a the focused Chrome run passed ten cases. The plan round trip covered 320, 667 and 1280 CSS pixels. The filter check also covered a phone at 200% text and verified unchanged workshop state. Three room plans and three guest invitations passed alongside it.
+
+Combat follow-up at 67de4b4c passed all 42 isolated solo Pumpworks browser cases, including the three timed returns. This excludes the three town equipment cases. The separate package at ddad2ddd passed 900 offline checks plus promotion, trade cards, cabinet, tracker, skill and design checks. Neither run covers later work.

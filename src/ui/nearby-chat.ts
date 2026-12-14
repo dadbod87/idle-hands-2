@@ -8,6 +8,7 @@ import {
 import type {TownClient} from './town-client.ts';
 
 type ChatHost={
+ muted?:()=>void;
  open:()=>void;
  body:HTMLElement;
  room:()=>string;
@@ -104,6 +105,7 @@ export class NearbyChatView {
    this.hiddenSpeech=false;
   }
  }
+ isMuted(id:string){return this.muted.has(id);}
  enabled(){this.sync();return !!this.identity;}
  liveSpeech(){
   this.sync();
@@ -287,6 +289,7 @@ export class NearbyChatView {
    }
    if(muted){
     this.muted.set(id,name);
+    this.host.muted?.();
     this.bubbles.delete(id);
    }else this.muted.delete(id);
    let saved=true;

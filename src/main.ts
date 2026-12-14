@@ -92,7 +92,7 @@ import {earnedFieldCertificate} from './game/outing.ts';
 import {showRiverSurvey,type SharedRiverPort} from './ui/river-survey.ts';
 import {WORKSHOP_PRINT_KEY,WORKSHOP_PRINT_STOP,WORKSHOP_PRINTS,earnedWorkshopPrints,selectedWorkshopPrint,setWorkshopPrint,type WorkshopPrint} from './game/workshop-print.ts';
 import {RecentFieldNotes} from './game/recent-field-notes.ts';
-import {activeWave,waveRoom} from './game/town-wave.ts';
+import {activeWave,waveRoom,WAVE_VISIBLE_MS,WAVE_COOLDOWN_MS} from './game/town-wave.ts';
 import {INKWOOD_HOOD,BRASS_VISOR,VALVE_HELMET,ownsHeadwear} from './game/earned-headwear.ts';
 import {headwearName,isHeadwear} from './art/headwear.ts';
 import { WORKSHOP_LODGE_BOARD } from './game/home-lodge.ts';
@@ -218,7 +218,7 @@ app.innerHTML = `
 <main class="shell ${townMode?'town-mode':''}">
  <header><div class="brand-mark" aria-hidden="true">II</div><div class="brand"><p class="eyebrow">THE PATRON GROUP · A NEW CHAPTER</p><h1>Idle Hands <span>2</span></h1></div><div class="pilot-tag">${companyMode?'COMPANY OF TEN':townMode?'NEIGHBORHOOD STUDY':'<strong id="local-resident-badge" dir="auto">NEIGHBORHOOD STUDY</strong>'}<span>Local workshop · saved here</span></div><div class="header-actions">${townMode?'<button id="resident" type="button" aria-label="Choose practice resident">Resident</button><button id="nearby-chat-toggle" type="button" hidden>Chat</button>':''}<button id="field-guide" aria-label="Open field guide" title="Town field guide"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></header>
  <section class="world-wrap" aria-label="Neighborhood playfield"><div id="world"></div><div id="door-light" aria-hidden="true"></div><div class="location-tag" id="location">Town square<span>Under new mismanagement.</span></div><button id="place-sound" class="sound-icon" type="button" aria-label="Sound settings"></button><button id="stop-assisted-walk" type="button" aria-keyshortcuts="Escape" hidden>Stop walking</button><button id="wake-resident" class="primary" type="button" hidden>Get up</button><aside class="pump-health" id="pump-health" aria-label="Field health" hidden></aside><p class="world-note" id="instructions">Tap the floor to walk.<span>WASD / arrows · E to interact</span></p><p class="boot" id="boot" role="status">Opening the town. Finding the keys.</p></section>
- <footer><div class="context"><span class="eyebrow">FIELD NOTES</span><p id="feedback" role="status" aria-live="polite" tabindex="0" data-ui-scroll="true" title="Scroll field notes to read longer messages.">${FIRST_DEPOT_HINT}</p></div><nav class="game-controls" aria-label="Game controls"><section class="pump-controls" id="pump-controls" aria-label="Combat controls" hidden></section><section class="pump-controls" id="depths-controls" aria-label="Lower Pumpworks combat" hidden></section><section class="pump-controls" id="briar-controls" aria-label="Woodland practice controls" hidden></section><button id="places"><span aria-hidden="true">⌖</span> Places</button><button id="bag" title="Bag (B) · Gear (C)" aria-keyshortcuts="B C"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l1 14H4ZM8 12h8v5H8Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Bag</button><button id="journal" title="Journal (J)" aria-keyshortcuts="J"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3h14v18H5ZM3 7h4m-4 5h4m-4 5h4m3-10h6m-6 5h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Journal<span class="journal-ready-mark" id="journal-ready-mark" aria-hidden="true" hidden></span></button><button id="interact" class="primary" data-size-label="Enter workshop" disabled><span id="interaction-label">Nothing nearby</span></button></nav><span id="journal-ready-description" hidden>Work is ready to check in the Journal.</span><span class="town-wave-announcement" role="status" aria-live="polite"></span>${townMode?'<span id="town-connection" class="visually-hidden" role="status" aria-label="Town connection"></span>':''}</footer>
+ <footer><div class="context"><span class="eyebrow">FIELD NOTES</span><p id="feedback" role="status" aria-live="polite" tabindex="0" data-ui-scroll="true" title="Scroll field notes to read longer messages.">${FIRST_DEPOT_HINT}</p>${townMode?'<button type="button" id="wave-back" aria-label="Wave back" title="Wave to everyone in this room" hidden><svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32"><path fill="#fff9db" stroke="#403927" stroke-width="1.8" stroke-linejoin="round" d="M12 25Q5 20 4 14Q4 11 7 13L10 16L7 7Q8 4 10 6L14 13L13 4Q15 1 17 4L18 13L20 5Q22 3 23 6L22 14L25 10Q29 9 28 13L24 23L22 25Z"/><path fill="#397164" stroke="#243c37" stroke-width="1.8" d="M10 24L24 22L25 28L11 30Z"/></svg><span>Wave back</span></button>':''}</div><nav class="game-controls" aria-label="Game controls"><section class="pump-controls" id="pump-controls" aria-label="Combat controls" hidden></section><section class="pump-controls" id="depths-controls" aria-label="Lower Pumpworks combat" hidden></section><section class="pump-controls" id="briar-controls" aria-label="Woodland practice controls" hidden></section><button id="places"><span aria-hidden="true">⌖</span> Places</button><button id="bag" title="Bag (B) · Gear (C)" aria-keyshortcuts="B C"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l1 14H4ZM8 12h8v5H8Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Bag</button><button id="journal" title="Journal (J)" aria-keyshortcuts="J"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3h14v18H5ZM3 7h4m-4 5h4m-4 5h4m3-10h6m-6 5h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Journal<span class="journal-ready-mark" id="journal-ready-mark" aria-hidden="true" hidden></span></button><button id="interact" class="primary" data-size-label="Enter workshop" disabled><span id="interaction-label">Nothing nearby</span></button></nav><span id="journal-ready-description" hidden>Work is ready to check in the Journal.</span><span class="town-wave-announcement" role="status" aria-live="polite"></span>${townMode?'<span id="town-connection" class="visually-hidden" role="status" aria-label="Town connection"></span>':''}</footer>
 </main>
 <dialog id="panel" aria-labelledby="panel-title"><form method="dialog"><header class="dialog-head"><div><p class="eyebrow">TOWN INFORMATION SERVICES</p><h2 id="panel-title">Places to go</h2></div><div class="dialog-actions"><button id="quick-music" class="sound-icon" type="button" hidden></button><button aria-label="Close panel" value="close">×</button></div></header><div id="panel-body"></div></form></dialog>`;
 const panel = document.querySelector<HTMLDialogElement>('#panel')!;
@@ -414,6 +414,19 @@ const worldResize=new ResizeObserver(entries=>{
  else wakeRender();
 });
 worldResize.observe(worldContainer);
+if(townMode){
+ // Cache the HUD rectangles only on changes. Nearby labels move with the
+ // camera, but they should never drift beneath the clock or sound button.
+ const cards=[document.getElementById('location')!,document.getElementById('place-sound')!];
+ const hudResize=new ResizeObserver(()=>{
+  const world=worldContainer.getBoundingClientRect();
+  if(!world.width||!world.height)return;
+  scene.townHud=cards.map(card=>card.getBoundingClientRect()).filter(rect=>rect.width&&rect.height)
+   .map(rect=>({left:(rect.left-world.left)/world.width,right:(rect.right-world.left)/world.width,
+    top:(rect.top-world.top)/world.height,bottom:(rect.bottom-world.top)/world.height}));
+ });
+ for(const element of [worldContainer,...cards])hudResize.observe(element);
+}
 let glasshouseUI:GlasshouseBoard|undefined;
 let cafeUI:CafeUI|undefined;let snackShelfUI:SnackShelfUI|undefined;let gardenUI:GardenUI|undefined;let carpentryUI:CarpentryUI|undefined;let commissionUI:CommissionUI|undefined;
 let namedWalk:{room:Room;stopId:string;startedRoom:string;legName?:string;owner:string;arrive?:()=>void}|null=null;
@@ -641,6 +654,46 @@ function closeSupplyFavorPanel(){supplyFavorPanel?.close();supplyFavorPanel=unde
 let refreshTraining:ReturnType<typeof mountFieldTraining>|undefined;
 const waveAnnouncement=document.querySelector<HTMLElement>('.town-wave-announcement')!;
 const heardWaves=new Map<string,number>();
+const waveBack=document.querySelector<HTMLButtonElement>('#wave-back');
+let replyToWave:{room:string;peer:string;until:number}|undefined;
+let replyTimer:number|undefined;
+function clearWaveReply(){
+ replyToWave=undefined;
+ window.clearTimeout(replyTimer);
+ if(!waveBack)return;
+ if(document.activeElement===waveBack&&!panel.open)focusWorld();
+ waveBack.hidden=true;
+}
+function checkWaveReply(){
+ const reply=replyToWave;
+ if(!reply)return;
+ if(reply.room!==session.room||needResync||nearbyChat?.isMuted(reply.peer)||
+  !scene.residents.some(p=>p.id===reply.peer&&p.room===reply.room)||
+  (performance.now()>=reply.until&&document.activeElement!==waveBack))clearWaveReply();
+}
+function offerWaveReply(peer:string){
+ if(!waveBack||!town?.snapshot||needResync||transitionBusy||document.hidden||
+    scene.localWaveUntil+WAVE_COOLDOWN_MS-WAVE_VISIBLE_MS>town.serverNow())return;
+ replyToWave={room:session.room,peer,until:performance.now()+15000};
+ waveBack.hidden=false;
+ window.clearTimeout(replyTimer);
+ replyTimer=window.setTimeout(checkWaveReply,15050);
+}
+if(waveBack){
+ waveBack.onblur=checkWaveReply;
+ waveBack.onclick=async()=>{
+  checkWaveReply();
+  if(!replyToWave||waveBack.disabled||panel.open||transitionBusy||session.locked||
+     confirmedContext!==contextKey(session.room,homePlotId))return;
+  const current=replyToWave;
+  waveBack.disabled=true;
+  try{await waveHere();}
+  catch(error){
+   if(current===replyToWave)feedback.textContent=error instanceof Error?error.message:'Your wave could not be confirmed.';
+  }finally{waveBack.disabled=false;}
+ };
+}
+
 function closePanel() { closeSupplyFavorPanel();refreshCiderJournal=undefined;refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close(); gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed(); if(panel.open)pendingExplicitPanelCloses++;panel.close();resumeMenuRender();unlockWorld(); restorePanelFocus(); }
 panel.addEventListener('submit', event => { event.preventDefault(); closePanel(); });
 panel.addEventListener('close', () => {const explicit=pendingExplicitPanelCloses>0;if(explicit)pendingExplicitPanelCloses--;if(panel.open)return;closeSupplyFavorPanel();refreshCiderJournal=undefined; refreshPlaces=undefined; refreshTraining=undefined; closeRiverSurvey(); closeGlasshouseDetail(); orchardUI?.closed();outingUI?.closed();cafeUI?.close();snackShelfUI?.close();gardenUI?.closed();carpentryUI?.closed();commissionUI?.closed();workshop.closed();resumeMenuRender();unlockWorld(); if(!explicit)restorePanelFocus(); });
@@ -686,7 +739,7 @@ function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
  music.setLocation(snapshot.position.room,snapshot.position.position);
  scene.resting=resting()||snapshot.position.room==='lodging'&&town?.fieldView?.state.recovering===true;
  namedWalk=null;placeWalk=null;
- portalIntent++;scene.residents=[];scene.localWaveUntil=0;heardWaves.clear();refreshPlaces?.(scene.residents);homePlotId=snapshot.position.homePlotId;districtId=snapshot.position.districtId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??'1');session.enter(snapshot.position.room,snapshot.position.position);walkedDistance=0;confirmedDistance=0;confirmedContext=contextKey(snapshot.position.room,homePlotId);movementEpoch++;residentId=snapshot.playerId;lastContext='';serverInstance=snapshot.serverInstance??serverInstance;needResync=false;lastSent=JSON.stringify(snapshot.position);scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);unlockWorld();
+ portalIntent++;scene.residents=[];scene.localWaveUntil=0;heardWaves.clear();clearWaveReply();refreshPlaces?.(scene.residents);homePlotId=snapshot.position.homePlotId;districtId=snapshot.position.districtId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??'1');session.enter(snapshot.position.room,snapshot.position.position);walkedDistance=0;confirmedDistance=0;confirmedContext=contextKey(snapshot.position.room,homePlotId);movementEpoch++;residentId=snapshot.playerId;lastContext='';serverInstance=snapshot.serverInstance??serverInstance;needResync=false;lastSent=JSON.stringify(snapshot.position);scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);unlockWorld();
  if(choosingResident)feedback.textContent=openingFieldNote(snapshot.workshop,snapshot.serverTime);
  if(entered)confirmedDoor();
 }
@@ -935,9 +988,12 @@ const town=townMode?new TownClient({
   if(waveRoom(session.room))for(const peer of scene.residents){
    if(peer.room===session.room&&activeWave(peer.waveUntil,at)&&heardWaves.get(peer.id)!==peer.waveUntil){
     heardWaves.set(peer.id,peer.waveUntil);
+    if(nearbyChat?.isMuted(peer.id))continue;
+    if(!waved.length)offerWaveReply(peer.id);
     waved.push(peer.name);
    }
   }
+  checkWaveReply();
   if(waved.length)waveAnnouncement.textContent=waved.join(', ')+(waved.length===1?' waves hello.':' wave hello.');
  },
  onConnection:message=>{
@@ -948,14 +1004,15 @@ const town=townMode?new TownClient({
   }
   if(townConnection&&message.startsWith('Connection interrupted.'))townConnection.textContent='';
   feedback.textContent=message;
-  if(message.includes('interrupted')){needResync=true;session.lock(true);scene.residents=[];scene.localWaveUntil=0;refreshPlaces?.(null);}
+  if(message.includes('interrupted')){needResync=true;session.lock(true);scene.residents=[];scene.localWaveUntil=0;clearWaveReply();refreshPlaces?.(null);}
  },
  beforeCommand:()=>flushMovement(true)
 }):null;
 if(town){
  scene.waveTime=town.serverNow;
+ scene.waveMuted=id=>nearbyChat?.isMuted(id)??false;
  scene.depthsView=()=>town.depthsView;
- nearbyChat=new NearbyChatView(town,{body,wave:waveHere,open:()=>openPanel('Nearby chat'),room:()=>session.room,
+ nearbyChat=new NearbyChatView(town,{body,muted:checkWaveReply,wave:waveHere,open:()=>openPanel('Nearby chat'),room:()=>session.room,
   walkToMeeting:id=>{
    const stop=session.stops.find(stop=>stop.id===id&&!stop.transition);
    if(!stop||!routeAvailable())return false;
@@ -2198,6 +2255,7 @@ async function waveHere(){
  const until=await town.wave();
  if(session.room!==room||town.snapshot?.playerId!==player||needResync)return;
  scene.localWaveUntil=until;
+ clearWaveReply();
  if(source?.isConnected)closePanel();
  wakeRender();
  feedback.textContent='You waved hello. Informally, no paperwork required.';
@@ -2937,6 +2995,7 @@ const paintMeadow=companyMode?meadowHud(document.querySelector<HTMLElement>('.wo
  await flushMovement(true);if(needResync||!nearStorm(session))throw Error('Position changed');
 },cue=>music.cue(cue)):null;
 scene.onFrame = () => {
+  if(replyToWave&&replyToWave.room!==session.room)clearWaveReply();
   const meadowNote=paintMeadow?.(ready&&!session.locked&&!panel.open&&!needResync&&!!town?.snapshot&&nearStorm(session),session.position);
   const now=performance.now();
   pumpworks?.tick(now);

@@ -483,7 +483,9 @@ export class WorldScene extends Phaser.Scene {
       this.speechLabels.delete(id);
     }
   }
+  townHud:LabelBounds[]=[];
   waveTime=Date.now;
+  waveMuted?:(id:string)=>boolean;
   peerLights=new Map<string,import('../game/lantern-look.ts').LanternLook>();
   pondCharms?:Set<string>;
   mill?:MillView;
@@ -3026,7 +3028,7 @@ export class WorldScene extends Phaser.Scene {
       }
       if(view.image.depth!==py)view.image.setDepth(py);
 
-      const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow);
+      const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow)&&!this.waveMuted?.(peer.id);
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df')
         .setPadding(waving?26:4,3,4,3);
@@ -3090,6 +3092,10 @@ export class WorldScene extends Phaser.Scene {
     }
     if(names.length){
       const bubbles:LabelBounds[]=Array.from(this.speechLabels.values(),s=>s.label.getBounds());
+      if(waveRoom(this.room))for(const rect of this.townHud){
+        bubbles.push({left:cameraView.left+rect.left*cameraView.width,right:cameraView.left+rect.right*cameraView.width,
+          top:cameraView.top+rect.top*cameraView.height,bottom:cameraView.top+rect.bottom*cameraView.height});
+      }
       this.commonsLife?.reserveCaptions(bubbles);
       const positions=residentLabels(cameraView,{x,y,clearance:this.headClearance(this.residentId)},names,[...bubbles,...markerBounds]);
       for(const item of names){

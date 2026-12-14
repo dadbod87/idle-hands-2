@@ -128,6 +128,12 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await input.press('Enter');
   await expect(journal(nell)).toContainText('This also stays hidden for Box.');
   expect(await bubble(box,'nearby-nell')).toBe(null);
+  await button(nell,'Wave hello').click();
+  await expect.poll(()=>nell.evaluate(()=>(window as any).__pilot.metrics().visual.waving)).toBe(true);
+  // Observe the full gesture while this speaker is muted, including expiry.
+  await expect.poll(()=>nell.evaluate(()=>(window as any).__pilot.metrics().visual.waving)).toBe(false);
+  await expect(button(box,'Wave back')).toHaveCount(0);
+  await expect(box.locator('.town-wave-announcement')).toBeEmpty();
   await box.bringToFront();
   await box.evaluate(()=>{
    sessionStorage.setItem('respect-browser-visibility','true');
@@ -193,10 +199,17 @@ test('Wave hello keeps an unsent draft private and reaches the other resident',a
   await button(box,'Chat').tap();
   await field.fill(draft);
   const wave=button(box,'Wave hello');
+  const answers:string[]=[];
+  nell.on('request',r=>{if(r.method()==='POST'&&/\/api\/town\/(chat|wave)$/.test(r.url()))answers.push(new URL(r.url()).pathname);});
+  await nell.setViewportSize({width:320,height:640});
+  const fieldHeight=await nell.locator('.world-wrap').evaluate(e=>e.clientHeight);
   await wave.tap();
   await expect(box.getByRole('dialog')).toBeHidden();
   await expect.poll(()=>nell.evaluate(()=>(window as any).__pilot.metrics().visual.peerWaves)).toContain('nearby-box');
   await expect(nell.locator('.town-wave-announcement')).toHaveText('Box waves hello.');
+  await expect(button(nell,'Wave back')).toBeVisible();
+  expect(await nell.locator('.world-wrap').evaluate(e=>e.clientHeight)).toBe(fieldHeight);
+  await nell.setViewportSize({width:1280,height:800});
   await Promise.all([
    nell.screenshot({path:info.outputPath('wave-by-the-square.png')}),
    box.screenshot({path:info.outputPath('wave-reduced.png')}),
@@ -207,6 +220,25 @@ test('Wave hello keeps an unsent draft private and reaches the other resident',a
   await expect(box.locator('.chat-status')).toHaveText('Give your waving arm a moment.');
   await expect(field).toHaveValue(draft);
   await expect(wave).toBeEnabled();
+  const reply=button(nell,'Wave back');
+  await expect(reply).toBeVisible();
+  for(const size of [{width:320,height:640},{width:844,height:390}]){
+   await nell.setViewportSize(size);
+   await expect(reply).toBeInViewport();
+   const bounds=(await reply.boundingBox())!;
+   expect(bounds.height).toBeGreaterThanOrEqual(44);
+   const journal=(await nell.locator('#journal').boundingBox())!;
+   expect(bounds.y+bounds.height<=journal.y||bounds.x+bounds.width<=journal.x).toBe(true);
+   await nell.screenshot({path:info.outputPath('reply-'+size.width+'.png')});
+  }
+  await button(box,'Close panel').tap();
+  await reply.focus();
+  await nell.keyboard.press('Enter');
+  await expect(reply).toBeHidden();
+  await expect(box.locator('.town-wave-announcement')).toHaveText('Nell waves hello.');
+  await expect(button(box,'Wave back')).toBeHidden();
+  await box.screenshot({path:info.outputPath('two-waves.png')});
+  expect(answers).toEqual(['/api/town/wave']);
   expect(posts).toEqual([]);
  }finally{await phone.close();await desktop.close();}
 });

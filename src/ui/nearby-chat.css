@@ -74,3 +74,33 @@
 .chat-writing button[hidden]{display:none}
 .chat-writing .chat-low{font-weight:bold;color:#8d3419}
 .chat-meeting{display:block;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;margin:.35rem 0;padding:.4rem .7rem}
+
+/* A wave must not resize the camera or shift the controls under a finger. */
+.context:has(> #wave-back:not([hidden])){
+ position:relative;
+ container-type:inline-size;
+}
+.context:has(> #wave-back:not([hidden])) #feedback{margin-inline-end:110px}
+#wave-back:not([hidden]){
+ position:absolute;
+ right:0;
+ top:50%;
+ transform:translateY(-50%);
+ width:102px;
+ height:44px;
+ padding:0;
+ color:#253e36;
+ background:#ffe5a1;
+ font:bold .875rem Georgia,serif;
+ box-shadow:none;
+}
+#wave-back svg{display:none}
+@media(max-width:650px){
+ #wave-back:not([hidden]){top:auto;bottom:-2px;transform:none}
+}
+@container (width < 15rem){
+ .context:has(> #wave-back:not([hidden])) #feedback{margin-inline-end:52px}
+ #wave-back:not([hidden]){width:44px}
+ #wave-back svg{display:block;margin:auto}
+ #wave-back span{display:none}
+}

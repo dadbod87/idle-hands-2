@@ -9,14 +9,15 @@ const cases=Number(process.argv[2]??40);
 const degrees=Number(process.argv[3]??10);
 assert.ok(Number.isInteger(cases)&&cases>0&&cases<=5000&&degrees>=0&&degrees<=45);
 const quick=process.argv.includes('--step'),slow=process.argv.includes('--slow');
+const audit=process.argv.includes('--audit');
 const swap=process.argv.includes('--swap'),shoulders=process.argv.includes('--bumpers');
 const strikeKey=shoulders?5:swap?1:0,stepKey=shoulders?4:swap?0:1;
 const still={x:0,y:0};
 for(const hz of [20,30,60,90,120])for(const reaction of [250,500,700,800,900,1000]){
- const row={degrees,hz,reaction,quick,slow,cases,clears:0,clean:0,defeats:0,outside:0,timeout:0,steps:0};
+ const row={...(audit?{full:0,perfect:0}:{}),degrees,hz,reaction,quick,slow,cases,clears:0,clean:0,defeats:0,outside:0,timeout:0,steps:0};
  for(let id=0;id<cases;id++){
   const pad=new ClearingPad(),bout=new SoloBout();
-  bout.startShuffle(id%6);
+  if(audit)bout.startCase(id%6);else bout.startShuffle(id%6);
   bout.setSlow(slow);
   const input={index:0,mapping:'standard',connected:true,axes:[0,0],buttons:Array.from({length:6},()=>({pressed:false}))};
   const list=[input];
@@ -35,7 +36,7 @@ for(const hz of [20,30,60,90,120])for(const reaction of [250,500,700,800,900,100
    if(foe.warning&&t>=when){
     const marks=counterSteps(foe.warning);
     assert.ok(marks.length);
-    target=marks[Math.floor(rand()*marks.length)];
+    target=bout.acorn??marks[Math.floor(rand()*marks.length)];
     when=Infinity;
     step=quick&&Math.hypot(target.x-player.x,target.y-player.y)>1.15;
    }
@@ -56,6 +57,10 @@ for(const hz of [20,30,60,90,120])for(const reaction of [250,500,700,800,900,100
    if(frame.action==='strike')bout.act('strike');
    if(frame.action==='step'&&bout.requestStep(frame.direction??still))row.steps++;
    bout.tick(1000/hz,frame.direction??still);
+  }
+  if(audit&&bout.courtResult?.win&&bout.acorns===4){
+   row.full++;
+   if(!bout.courtResult.hits)row.perfect++;
   }
   if(!bout.done){
    if(!inHollow(bout.state.player))row.outside++;else row.timeout++;

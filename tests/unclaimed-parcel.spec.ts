@@ -55,7 +55,12 @@ test('a solo letter crosses Inkwood, survives reload and returns to Pip without 
   await page.screenshot({path:info.outputPath('chimes.png')});
   await bell('Root');await bell('Wing');
   await expect(page.locator('#panel-body')).toContainText('brass printing plate');
-  await tap('Walk to the workshop bench');
+  await tap('Close panel');
+  await page.reload();await ready();
+  await page.locator('#journal').tap();
+  await page.locator('[data-activity-open=bench]').tap();
+  await tap('Take the brass plate to the bench');
+  await expect(page.getByRole('button',{name:'Print the bat’s night post'})).toBeInViewport({timeout:18000});
   await tap('Print the bat’s night post');
   await tap('Ink the plate');await tap('Pull the print');
   await expect(page.locator('.night-shift-art')).toBeVisible();

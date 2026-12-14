@@ -1251,6 +1251,11 @@ const fieldStations:Record<string,PumpworksPlace>={
  'pumpworks-locker':'locker','pumpworks-bench':'bench',[FORGE_STOP.id]:'forge',[SEWING_TABLE.id]:'sewing-table',
  'pumpworks-cache':'cache','pumpworks-report':'desk','lodging-note':'bed',
 };
+const atWorkshopBench=()=>{
+  if(session.room!=='workshop')return false;
+  const bench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
+  return Math.hypot(session.position.x-bench.point.x,session.position.y-bench.point.y)<=1.4;
+ };
 const atTrainingBench=()=>session.room==='workshop'&&session.nearby()?.id==='bench'&&!needResync&&!transitionBusy;
 const atFieldStation=(place:PumpworksPlace)=>place==='training'?atTrainingBench():session.stops.some(stop=>fieldStations[stop.id]===place&&session.canInspect(stop));
 let openRecovery=!!(fieldSave?.ok&&fieldSave.state.recovering);
@@ -1521,11 +1526,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   label:'Walk to claim your ribbon',
   walk:()=>walkToMarket(()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe))),
  }:undefined,orchardFirst:town?orchardFirst:undefined,benchAccess:town?{
- at:()=>{
-  if(session.room!=='workshop')return false;
-  const bench=worlds.workshop.stops.find(stop=>stop.id==='bench')!;
-  return Math.hypot(session.position.x-bench.point.x,session.position.y-bench.point.y)<=1.4;
- },
+ at:atWorkshopBench,
  directReturn:()=>session.room==='square'||session.room==='garden'||session.room==='workshop',
  label:()=>isLowerRoom(session.room)?'Open the route card':'Walk to the work bench',
  walk:()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('workshop','bench'),
@@ -1533,7 +1534,8 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  const field=pumpworks.gear()??[];
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town),sewingDyeRoute)??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
-},parcelJournal:()=>parcel?.link('journal'),fieldJournal:body=>{
+},parcelJournal:()=>parcel?.link('journal'),
+ parcelBench:()=>cleft?.bench(atWorkshopBench()),fieldJournal:body=>{
  mountHousingJournal(body);
  if(!townMode)coastalJournal(body);
  const briarAwards=town?.snapshot?.quest.awarded;
@@ -2950,7 +2952,7 @@ function activate(stop: Stop) {
   if(town&&stop.id==='plot'){townUI!.showPlots();return;}
   if(town&&stop.id==='home-front'){const target=pendingHomePlotId??town.snapshot?.plot?.id;pendingHomePlotId=undefined;if(target)void enterHome(target);else townUI!.showPlots();return;}
   if(['scrap','timber','supplies'].includes(stop.id)){workshop.showResource(stop.id as 'scrap'|'timber'|'supplies');return;}
-  if(stop.id==='bench'){workshop.showBench();cleft?.bench();return;}
+  if(stop.id==='bench'){workshop.showBench();return;}
   if(stop.id.startsWith('commons-')){
     openPanel(stop.name);
     const walkBack=()=>goNamedDestination('square','workshop');

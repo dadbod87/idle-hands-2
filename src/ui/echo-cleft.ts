@@ -102,9 +102,13 @@ export class EchoCleft{
   }
   this.button('Back to the stump',()=>walk('trail','trailhead'));
  }
- bench(){
+ bench(atBench:boolean){
   const marks=this.marks;
   if(!marks?.has('plate'))return;
+  if(!atBench){
+   if(!marks.has('print'))this.button('Take the brass plate to the bench',()=>this.host.walk('workshop','bench'));
+   return;
+  }
   const {open,storage,sound,earned,display,walk}=this.host;
   this.button(marks.has('print')?'Inspect The night shift':'Print the bat’s night post',()=>{
    open('The night shift');

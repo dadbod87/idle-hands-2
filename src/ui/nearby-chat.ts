@@ -9,6 +9,7 @@ import {
 import type {TownClient} from './town-client.ts';
 
 type ChatHost={
+ pickGesture:()=>void;
  muted?:()=>void;
  open:()=>void;
  body:HTMLElement;
@@ -244,7 +245,12 @@ export class NearbyChatView {
   row.setAttribute('role','group');
   row.setAttribute('aria-label','Gestures · keeps your draft private');
   row.append(...gestures);
-  tools.append(row,undo,count);
+  const pick=element('button','Gestures · G');
+  pick.type='button';
+  pick.onclick=this.host.pickGesture;
+  pick.setAttribute('aria-keyshortcuts','G');
+  pick.className='chat-picker';
+  tools.append(row,pick,undo,count);
   composer.append(input,send);
   const activity=element('button','Activity journal','chat-activity');
   activity.type='button';
@@ -266,7 +272,7 @@ export class NearbyChatView {
   drafts.ontoggle=()=>{if(drafts.open)this.paintNames();};
   const find=chatFind(list,()=>this.client.serverNow());
   root.append(audience,find.root,list,jump,settings,this.speakerMutes(),drafts,label,composer,tools,status,activity);
-  this.view={gestures,undo,count,find,names,drafts,jump,root,list,input,send,status,audience};
+  this.view={gestures:[...gestures,pick],undo,count,find,names,drafts,jump,root,list,input,send,status,audience};
   this.host.body.append(root);
   this.paint();
   this.refresh();

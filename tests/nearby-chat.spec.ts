@@ -300,3 +300,76 @@ test('Cheer and salute perform on both screens without sending a chat draft',asy
   expect(errors).toEqual([]);
  }finally{await phone.close();await desktop.close();}
 });
+
+test('Gesture picker remembers one resident’s favorite and requires a fresh controller press',async({browser,baseURL},info)=>{
+ const box=await browser.newPage({viewport:{width:320,height:640},hasTouch:true});
+ const nell=await browser.newPage({viewport:{width:1120,height:800}});
+ const posted:string[]=[],errors:string[]=[];
+ try{
+  box.on('request',r=>{
+   if(r.method()==='POST'&&/\/api\/town\/(chat|wave)$/.test(r.url()))posted.push(r.postData()??'');
+  });
+  box.on('pageerror',e=>errors.push(e.message));
+  await login(nell,'Nell',baseURL);
+  await login(box,'Box',baseURL,true);
+  await box.bringToFront();
+  const picker=box.locator('.gesture-picker');
+  const action=(name:string)=>picker.getByRole('button',{name,exact:true});
+  await button(box,'Chat').tap();
+  const draft=box.getByRole('textbox',{name:'Say something nearby'});
+  await draft.fill('Do not send this.');
+  await draft.press('g');
+  await expect(picker).toBeHidden();
+  await button(box,'Gestures · G').tap();
+  await action('Favorite Cheer').tap();
+  await expect(action('Favorite Cheer')).toHaveAttribute('aria-pressed','true');
+  await box.screenshot({path:info.outputPath('picker-touch.png')});
+  await box.keyboard.press('Escape');
+  await box.keyboard.press('g');
+  await expect(action('Cheer')).toBeFocused();
+  await box.keyboard.press('ArrowRight');
+  await expect(action('Salute')).toBeFocused();
+  await box.keyboard.press('Escape');
+  // Simulated standard pad. Wait for actual polls, not wall-clock delays.
+  await box.evaluate(()=>{
+   const w=window as any;
+   w.held=0;w.polled=0;
+   Object.defineProperty(navigator,'getGamepads',{value:()=>{
+    w.polled++;
+    return [{index:0,connected:true,mapping:'standard',buttons:Array.from({length:17},(_,i)=>({pressed:i===w.held}))}];
+   }});
+   window.dispatchEvent(new Event('gamepadconnected'));
+  });
+  const hold=async(index:number)=>{
+   await box.evaluate(value=>{(window as any).held=value;(window as any).polled=0;},index);
+   await box.waitForFunction(()=>(window as any).polled>=2);
+  };
+  const press=async(index:number)=>{await hold(index);await hold(-1);};
+  await hold(0);
+  await expect(picker).toBeHidden();
+  await press(3);
+  await expect(action('Cheer')).toBeFocused();
+  await press(15);
+  await expect(action('Salute')).toBeFocused();
+  await press(2);
+  await expect(action('Favorite Salute')).toHaveAttribute('aria-pressed','true');
+  await press(1);
+  await expect(picker).toBeHidden();
+  await press(3);
+  await expect(action('Salute')).toBeFocused();
+  await box.setViewportSize({width:844,height:390});
+  await box.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await expect(action('Salute')).toBeInViewport();
+  expect(await box.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await box.screenshot({path:info.outputPath('picker-short.png')});
+  expect(posted).toEqual([]);
+  await hold(0);
+  await expect(box.getByRole('dialog')).toBeHidden();
+  await expect(nell.locator('.town-wave-announcement')).toHaveText('Box salutes.');
+  await hold(-1);
+  await button(box,'Chat').tap();
+  await expect(draft).toHaveValue('Do not send this.g');
+  expect(posted).toEqual(['{"gesture":"salute"}']);
+  expect(errors).toEqual([]);
+ }finally{await box.close();await nell.close();}
+});

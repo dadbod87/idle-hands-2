@@ -57,17 +57,30 @@ function createPose(scene:Phaser.Scene,actor:Actor,rig:ResidentId){
 // A cheer mirrors the whole shoulder chain about the centre of the coat.
 function drawPose(scene:Phaser.Scene,pose:Pose,reduced:boolean){
  const {canvas,rig,frame,glove}=pose;
+ paintArms(scene,canvas.context,rig,pose.gesture,frame,reduced,glove);
+ canvas.refresh();
+}
+
+export function gesturePreview(scene:Phaser.Scene,rig:ResidentId,gesture:Gesture){
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=160;
+ canvas.setAttribute('aria-hidden','true');
+ const context=canvas.getContext('2d');
+ if(context&&scene.textures.exists('variety-resident-'+rig))paintArms(scene,context,rig,gesture,0,true);
+ return canvas;
+}
+
+function paintArms(scene:Phaser.Scene,c:CanvasRenderingContext2D,rig:ResidentId,gesture:Gesture,frame:number,reduced:boolean,glove?:string){
  const {sx,skin,coat,sleeve}=bodies[rig];
- const {upper,lower,palm}=wavePose(WAVE_VISIBLE_MS*(1-frame/steps),reduced,pose.gesture);
+ const {upper,lower,palm}=wavePose(WAVE_VISIBLE_MS*(1-frame/steps),reduced,gesture);
  const ex=sx-9*Math.sin(upper),ey=37+9*Math.cos(upper);
  const wx=ex-7*Math.sin(lower),wy=ey+7*Math.cos(lower);
- const c=canvas.context;
  c.save();
  c.clearRect(0,0,160,160);
  c.setTransform(2,0,0,2,16,0);
  const base=scene.textures.get('variety-resident-'+rig).getSourceImage() as HTMLImageElement;
  c.drawImage(base,0,0,base.width/28,base.height,0,0,64,80);
- for(const side of pose.gesture==='cheer'?[1,-1]:[1]){
+ for(const side of gesture==='cheer'?[1,-1]:[1]){
   c.save();
   if(side===-1){c.translate(64,0);c.scale(-1,1);}
   c.clearRect(0,35,sx+4,25);
@@ -97,7 +110,6 @@ function drawPose(scene:Phaser.Scene,pose:Pose,reduced:boolean){
   c.restore();
  }
  c.restore();
- canvas.refresh();
 }
 
 export function poseGreeting(scene:Phaser.Scene,actor:Actor,rig:ResidentId,remaining:number,reduced:boolean,gloves?:Actor,gesture:Gesture='wave'){

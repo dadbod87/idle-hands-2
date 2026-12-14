@@ -94,6 +94,9 @@ import {earnedFieldCertificate} from './game/outing.ts';
 import {showRiverSurvey,type SharedRiverPort} from './ui/river-survey.ts';
 import {WORKSHOP_PRINT_KEY,WORKSHOP_PRINT_STOP,WORKSHOP_PRINTS,earnedWorkshopPrints,selectedWorkshopPrint,setWorkshopPrint,type WorkshopPrint} from './game/workshop-print.ts';
 import {RecentFieldNotes} from './game/recent-field-notes.ts';
+import {gesturePicker} from './ui/gesture-picker.ts';
+import {gesturePreview} from './phaser/GesturePose.ts';
+import {residentArt} from './art/variety.ts';
 import {activeWave,waveRoom,greeting,gestureLabels,type Gesture,WAVE_VISIBLE_MS,WAVE_COOLDOWN_MS} from './game/town-wave.ts';
 import {INKWOOD_HOOD,BRASS_VISOR,VALVE_HELMET,ownsHeadwear} from './game/earned-headwear.ts';
 import {headwearName,isHeadwear} from './art/headwear.ts';
@@ -1034,7 +1037,14 @@ if(town){
  scene.waveTime=town.serverNow;
  scene.waveMuted=id=>nearbyChat?.isMuted(id)??false;
  scene.depthsView=()=>town.depthsView;
- nearbyChat=new NearbyChatView(town,{body,muted:checkWaveReply,wave:waveHere,open:()=>openPanel('Nearby chat'),room:()=>session.room,
+ const pickGesture=gesturePicker({
+  panel,body,open:()=>openPanel('Gestures'),close:closePanel,perform:waveHere,
+  preview:gesture=>gesturePreview(scene,residentArt(scene.residentId),gesture),
+  resident:()=>ready&&!transitionBusy&&!needResync&&waveRoom(session.room)&&
+   (!session.locked||panel.open)&&contextKey(session.room,homePlotId)===confirmedContext?
+   town?.snapshot?.playerId:undefined,
+ });
+ nearbyChat=new NearbyChatView(town,{body,pickGesture,muted:checkWaveReply,wave:waveHere,open:()=>openPanel('Nearby chat'),room:()=>session.room,
   walkToMeeting:id=>{
    const stop=session.stops.find(stop=>stop.id===id&&!stop.transition);
    if(!stop||!routeAvailable())return false;
@@ -2275,7 +2285,7 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
 async function waveHere(gesture:Gesture='wave'){
  const room=session.room,player=town?.snapshot?.playerId;
  if(!town||!player||needResync||!waveRoom(room))throw new Error('Enter the shared square, Mossbank or Hidden Valley to wave.');
- const source=body.querySelector('.places-map,.mossbank-map,.nearby-chat');
+ const source=body.querySelector('.places-map,.mossbank-map,.nearby-chat,.gesture-picker');
  const until=await town.wave(gesture);
  if(session.room!==room||town.snapshot?.playerId!==player||needResync)return;
  scene.localGesture=gesture;scene.localWaveUntil=until;

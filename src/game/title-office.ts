@@ -1,7 +1,7 @@
 import type {WorkshopState} from './live-workshop.ts';
 import {weaponRank,PUMPWORKS_TRAINING_RANK} from './weapon-practice.ts';
 import {TRADE_PRACTICE_LEVELS} from './trade-practice.ts';
-export type FieldDeeds={reported:boolean;stamps:number;bell?:'bell'|'silent';
+export type FieldDeeds={reported:boolean;stamps:number;bell?:'bell'|'silent';timeCard?:'double'|'spotless';
  skills?:readonly number[];townTrades?:{smithing:number;tailoring:number}};
 export type Requirement={label:string;have:number;need:number};
 export type Deed={id:string;name:string;story:string;goals:Requirement[];earned:boolean};
@@ -47,6 +47,8 @@ export function titleDeeds(s:WorkshopState,field?:FieldDeeds):Deed[]{
    goal('Earn all four Dry Socks stamps',field.stamps,4),flowers);
   add('shift','Night Watch','The night was watched. It behaved itself.',
    goal('Win an Overtime rematch',Number(!!field.bell)),harvest);
+  if(field.bell)add('foreman','Foreman of Puddles','You have been placed in charge of standing water. It refuses to sit.',
+   goal('Win Double Time without a hit or block',Number(field.timeCard==='spotless')));
   add('quiet','The Unsplashed','The only person ever to deliver the mail without disturbing a puddle.',
    goal('Earn the Silent bell in Overtime',Number(field.bell==='silent')),letterbox,flowers);
  }

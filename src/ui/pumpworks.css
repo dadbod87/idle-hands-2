@@ -418,3 +418,15 @@
   box-shadow:inset 0 0 0 2px #49d4ba;
   background:#144d44;color:#f2fff6;
 }
+
+.pump-shift .shift-slip {
+ display:grid; justify-items:center; text-align:center; padding:.7rem; gap:.45rem;
+ max-width:18rem; margin:.7rem auto; color:#47301e; background:#f6e4b8;
+ border:4px double #946133; box-shadow:0 .2rem 0 #1a2523; overflow-wrap:anywhere;
+}
+.shift-slip small { text-transform:uppercase; letter-spacing:.1em; font-weight:700; }
+.shift-slip span { width:100%; display:flex; justify-content:space-around; padding:.32rem 0; border-block:1px dashed #9a6842; }
+.shift-slip i { width:.72rem; height:.72rem; border-radius:50%; background:#213531; box-shadow:inset 1px 2px 2px #121815, 0 2px #fff4dc; }
+.shift-slip strong { font:bold 1.13rem Georgia,serif; color:#853622; border:2px solid currentColor; padding:.18rem .38rem; }
+.shift-slip[data-grade=spotless] strong { color:#155247; }
+.shift-slip em { font:italic .94rem/1.4 Georgia,serif; }

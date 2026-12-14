@@ -45,3 +45,10 @@ test('Cross-training and trade honors read current levels without exposing solo 
  assert.ok(approvedTitle(solo,'footwork'));
  assert.equal(solo.some(d=>d.id==='needle'),false);
 });
+test('The Foreman of Puddles title needs both a shift bell and a spotless timecard',()=>{
+ const state=createWorkshop(42);
+ const field={reported:true,stamps:0};
+ assert.equal(approvedTitle(titleDeeds(state,{...field,timeCard:'spotless'}),'foreman'),undefined);
+ assert.equal(approvedTitle(titleDeeds(state,{...field,bell:'silent',timeCard:'double'}),'foreman'),undefined);
+ assert.equal(approvedTitle(titleDeeds(state,{...field,bell:'silent',timeCard:'spotless'}),'foreman'),'Foreman of Puddles');
+});

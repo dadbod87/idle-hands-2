@@ -301,7 +301,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    refresh();
    if(result.ok&&before.overtime&&action==='begin')host.feedback(before.doubleTime?'Double Time · Two rushes, one splash, then counter.':'Overtime · Sidestep the rush, then run clear. Counter after the splash.');
    else if(result.ok&&before.overtime&&result.state.cleared&&action==='counter'){
-    host.cue(result.state.shiftAward==='silent'?'silent-bell':'night-bell');host.feedback(result.message);
+    host.cue(before.doubleTime?'stamp':result.state.shiftAward==='silent'?'silent-bell':'night-bell');host.feedback(result.message);
    }
    else if(missed)host.feedback('No stamp · '+missed);
    else if(action==='begin'&&result.ok&&equippedFieldWeapon(result.state))host.feedback(result.state.fight?.dry?
@@ -647,7 +647,19 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   card.append(paragraph('Skim · Step from danger as the gold edge appears. Clear the entire attack without bracing to get Step back immediately.'));
   if(state.shiftAward){
    card.append(paragraph('Double Time · Two rushes, one splash. Win for a punched timecard. Avoid every hit and block for a spotless one.'));
-   if(state.timeCard)card.append(paragraph(state.timeCard==='spotless'?'Spotless timecard · Even the ink stayed dry.':'Punched timecard · The clerk got carried away.'));
+   if(state.timeCard){
+    const slip=document.createElement('section');
+    slip.className='shift-slip';slip.dataset.grade=state.timeCard;
+    const label=document.createElement('small');label.textContent='Pumpworks · Double Time';
+    const holes=document.createElement('span');holes.setAttribute('aria-hidden','true');
+    for(let i=0;i<3;i++)holes.append(document.createElement('i'));
+    const grade=document.createElement('strong');
+    grade.textContent=state.timeCard==='spotless'?'Spotless timecard':'Punched timecard';
+    const remark=document.createElement('em');
+    remark.textContent=state.timeCard==='spotless'?'Even the ink stayed dry. See Title office for your promotion.':'Two rushes. One splash. Paid in full with three holes.';
+    slip.append(label,holes,grade,remark);
+    card.append(slip);
+   }
    const badge=document.createElement('canvas');
    badge.width=192;badge.height=224;
    badge.setAttribute('aria-hidden','true');

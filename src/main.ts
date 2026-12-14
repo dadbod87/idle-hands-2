@@ -1365,7 +1365,7 @@ function readPaperDoll():PaperDollView{
    reported:false,stamps:0,skills:Object.values(state?.weaponPractice??{}),
    townTrades:{smithing:state?.tradePractice?.smithing??0,
     tailoring:(state?.tradePractice?.tailoring??0)+(town.snapshot?.tailoring?.practiceMarks??0)},
-  }:state?{reported:state.reported,stamps:state.drySocks?.length??0,bell:state.shiftAward,
+  }:state?{reported:state.reported,stamps:state.drySocks?.length??0,bell:state.shiftAward,timeCard:state.timeCard,
    skills:Object.values(state.weaponPractice??{})}:undefined,
   outfit:scene.dressFor(scene.residentId),fieldOutfit:isFieldRoute(session.room)||session.room===BRIAR_HOLLOW,
   look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves},

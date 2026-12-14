@@ -1389,8 +1389,9 @@ function readPaperDoll():PaperDollView{
   marks:weapon&&state?state.weaponPractice?.[weapon]??0:undefined,
   training:state&&(town||soloTrainingPoints(state))?state.training??{strength:0,dexterity:0}:state?.training,
   stepMs:!townMode&&state&&soloTrainingPoints(state)?stepRecovery(state.training):undefined,
-  fieldTraining:(town?.snapshot?.sharedPumpworks||!townMode&&state&&soloTrainingPoints(state))?()=>{
+  fieldTraining:(town?.snapshot?.sharedPumpworks||!townMode&&state&&soloTrainingPoints(state))?goal=>{
    workshop.showJournal();
+   if(goal&&refreshTraining?.compare(goal))return;
    body.querySelector<HTMLElement>('[data-field-training] h3')?.focus();
   }:undefined,
  };

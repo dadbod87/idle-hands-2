@@ -1,5 +1,5 @@
 import {stepRecovery,previewTraining,planName,trainingPlans,trainingRoute} from '../game/training-preview.ts';
-import {TRAINING_TIER_CAP,allocatedPoints,attackRecoveryReduction,trainingHealth,trainingMana,trainingPoints,untrained,type TrainingAction} from '../game/adventurer-attributes.ts';
+import {TRAINING_TIER_CAP,allocatedPoints,attackRecoveryReduction,trainingHealth,trainingMana,trainingPoints,untrained,type TrainingAllocation,type TrainingAction} from '../game/adventurer-attributes.ts';
 import {soloTrainingPoints,type PumpworksState} from '../game/pumpworks.ts';
 
 type TrainingHost={
@@ -124,8 +124,8 @@ export function mountFieldTraining(host:TrainingHost){
       effect.textContent=effects[attribute];
       actions.hidden=!atBench;
       refund.hidden=!allocated;
-      refund.disabled=pending||cost.hidden;
-      action.disabled=pending||gain.hidden||free<=0||allocated>=TRAINING_TIER_CAP;
+      refund.disabled=pending||!!cost.hidden;
+      action.disabled=pending||!!gain.hidden||free<=0||allocated>=TRAINING_TIER_CAP;
     }
     if(key!==previewKey&&planner.open){
       if(earned!==budget){
@@ -185,5 +185,19 @@ export function mountFieldTraining(host:TrainingHost){
   const known=host.read();
   if(known)refresh();
   if(!known||known.training||known.reported||host.pipCompleted()||host.gaugeClaimed())void host.load().then(refresh).catch(()=>{});
-  return refresh;
+  function compare(goal:TrainingAllocation){
+    if(!marker.isConnected)return false;
+    planner.open=true;previewKey='';paint();
+    if(!planner.isConnected)return false;
+    const index=choices.findIndex(choice=>planName(choice)===planName(goal));
+    if(index<0){
+      // A set may predate another point. Show the saved allocation,
+      // without silently spending the point the player earned later.
+      explanation.textContent='Saved · '+planName(goal)+'. Choose a build for your current points.';
+      select.selectedIndex=0;
+    }else select.selectedIndex=index+1;
+    previewKey='';paint();select.focus();
+    return true;
+  }
+  return Object.assign(refresh,{compare});
 }

@@ -25,3 +25,12 @@ test('Rack preferences are per resident and ignore malformed copies',()=>{
  assert.notEqual(rackKey('a',0),rackKey('b',0));
  assert.notEqual(rackKey('a',0),rackKey('a',1));
 });
+
+test('old sets and damaged optional builds keep their pieces but cannot request illegal training',()=>{
+ const set={name:'The gardener',pieces:[{key:'gear:boots',name:'Boots'}]};
+ for(const training of [undefined,null,{strength:2,dexterity:2},{strength:-1,dexterity:2},{strength:0,dexterity:0},{strength:1,dexterity:0,xp:40}]){
+  assert.deepEqual(parseSet(JSON.stringify({...set,training})),set);
+ }
+ const training={strength:1,dexterity:0,intelligence:2};
+ assert.deepEqual(parseSet(JSON.stringify({...set,training})),{...set,training});
+});

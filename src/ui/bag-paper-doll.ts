@@ -43,7 +43,7 @@ export type PaperDollView={
   practiceMarks?:Partial<Record<FieldWeapon,number>>;
   training?:TrainingAllocation;
   stepMs?:number;
-  fieldTraining?:()=>void;
+  fieldTraining?:(goal?:TrainingAllocation)=>void;
 };
 
 export class BagPaperDoll{
@@ -135,7 +135,7 @@ export class BagPaperDoll{
     this.picker.hidden=!data.makerPocket;
     const pocket=data.makerPocket?readPocket():'plain';
     this.training.hidden=!data.fieldTraining;
-    this.training.onclick=data.fieldTraining??null;
+    this.training.onclick=data.fieldTraining?()=>data.fieldTraining?.():null;
     const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler}=data;
     const appearance=JSON.stringify([data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
     const changed=appearance!==this.appearance;

@@ -341,7 +341,7 @@ export class BagView {
    return results;
   },owner),gearSets(owner,()=>this.gearTray.findableGear().map(piece=>({
    ...piece,open:()=>{this.openPocket('equipment');piece.open();},
-  }))));
+  })),equipment?.paperDoll));
   this.note.className='bag-note';
   this.paintPocketNote('furniture');
   this.root.append(this.note,this.orderBar);

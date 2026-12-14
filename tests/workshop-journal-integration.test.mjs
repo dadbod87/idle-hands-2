@@ -40,12 +40,17 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   const {gearSets,rackKey}=await import('../src/ui/gear-sets.ts');
   let inspected=0;
   const gear=[{key:'gear:coat',name:'Coat',amount:'Worn',open:()=>inspected++}];
-  const rack=gearSets('ada',()=>gear);
+  let training={strength:1,dexterity:0},compared;
+  const rack=gearSets('ada',()=>gear,()=>({training,fieldTraining:goal=>{compared=goal;}}));
   rack.open=true;rack.ontoggle();
   rack.querySelector('input').value='Tea party';
   rack.button('Save worn').click();
   assert.equal(inspected,0);
+  training={strength:0,dexterity:1};
   gear[0].amount='Packed';rack.ontoggle();
+  rack.button('Preview saved training').click();
+  assert.deepEqual(compared,{strength:1,dexterity:0});
+  assert.equal(training.dexterity,1);
   assert.equal(rack.querySelector('input').value,'Tea party');
   assert.equal(rack.button('Replace').disabled,true);
   rack.querySelector('ul').children[0].button('Packed').click();
@@ -59,6 +64,7 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   const rackId=rackKey('ada',0);
   const renamed=values.get(rackId);
   assert.equal(JSON.parse(renamed).name,'Banquet');
+  assert.deepEqual(JSON.parse(renamed).training,compared);
   assert.equal(JSON.parse(renamed).pieces[0].name,'Coat');
   rack.button('Forget set').click();rack.button('Cancel').click();
   assert.equal(values.get(rackId),renamed);

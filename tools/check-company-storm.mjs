@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {nearStorm} from '../src/game/stormhart.ts';
 
@@ -44,9 +44,24 @@ async function enter(name,phone=false){
   await panel.locator('summary').first().click();
   await panel.getByRole('button',{name:/Follow the thunder/}).click();
  }
- else await p.keyboard.press('Escape');
- await p.locator('#meadow-fight').getByRole('button',{name:/^Spark/}).waitFor({timeout:90000});
- assert(nearStorm((await read(p)).location));
+ else await p.locator('#panel [aria-label="Close panel"]').click();
+ await p.locator('#panel').waitFor({state:'hidden'});
+ console.log(name,'at login',before.location, 'storm',before.storm.version);
+ // The local HUD can enter the circle before the movement checkpoint.
+ // After restart a resting hunt deliberately hides its move buttons.
+ try{await p.locator('#meadow-fight').waitFor({timeout:nearStorm(before.location)?10000:90000});}
+ catch(error){
+  console.log(name,'waiting for HUD',(await read(p)).location);
+  await p.screenshot({path:folder+'/arrival-failure-'+name+'.png'});
+  throw error;
+ }
+ let location=(await read(p)).location;
+ for(let retry=0;retry<12&&!nearStorm(location);retry++){
+  await p.waitForTimeout(300);
+  location=(await read(p)).location;
+ }
+ assert(nearStorm(location),'The server must confirm meadow arrival');
+ if(!process.argv.includes('--return'))await p.locator('#meadow-fight [data-move=spark]:enabled').waitFor();
  assert(await p.locator('#meadow-fight').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  return p;
 }
@@ -57,6 +72,17 @@ async function move(p,skill){
  const reply=await pending;
  assert.equal(reply.status(),200);
  return {view:await reply.json(),sent:reply.request().postDataJSON()};
+}
+const archive=folder+'/storm-victory.json';
+async function refuse(p,sent,expected){
+ const result=await p.request.post(base+'/api/town/storm',{headers,data:sent});
+ assert.equal(result.status(),409);
+ const view=await result.json();
+ assert.equal(view.version,expected.version);
+ assert.equal(view.hunt,expected.hunt);
+ assert.equal(view.restUntil,expected.restUntil);
+ assert.deepEqual(view.record,expected.record);
+ assert.deepEqual(view.fight,expected.fight);
 }
 try{
  await mkdir(folder,{recursive:true});
@@ -83,6 +109,7 @@ try{
    await a.waitForFunction(()=>document.querySelector('#meadow-fight output')?.textContent.includes('Clear ·'),null,{timeout:3500});
   } finally {await a.keyboard.up(key);}
   await a.locator('.world-wrap').screenshot({path:folder+'/storm-clear.png'});
+  let finish;
   for(let beat=1;beat<=6;beat++){
    const surge=beat%3===2;
    const one=await move(a,surge?'Shelter':'Echo');
@@ -90,16 +117,39 @@ try{
     assert.equal(one.view.fight.you.evaded,true);
     assert.equal(one.view.fight.you.health,first.view.fight.you.health);
     assert.equal(one.view.fight.you.change,0);
+    // Pippin has a legal move left this beat. A delayed beat-zero
+    // request must not spend it, advance the mark or consume Echo.
+    const waiting=(await read(b)).storm;
+    assert.equal(waiting.fight.echo,true);
+    await refuse(b,second.sent,waiting);
+    console.log('Late Spark left the new beat and primed Echo intact');
    }
-   if(!one.view.fight)break;
+   if(!one.view.fight){finish={seat:0,sent:one.sent};break;}
    const two=await move(b,surge?'Shelter':'Spark');
-   if(!two.view.fight)break;
+   if(!two.view.fight){finish={seat:1,sent:two.sent};break;}
   }
   await Promise.all([a,b].map(p=>p.waitForFunction(()=>window.storm?.record?.wins===1)));
+  assert.ok(finish);
+  const views=await Promise.all([a,b].map(async p=>(await read(p)).storm));
+  await writeFile(archive,JSON.stringify({finish,views})+'\n');
+  for(const p of [a,b]){
+   const hud=p.locator('#meadow-fight.resting');
+   await hud.waitFor();
+   assert.match(await hud.innerText(),/Storm calmed/);
+   assert.match(await hud.innerText(),/shard.*saved/);
+   assert.equal(await hud.locator('.vitality').isVisible(),false);
+   assert.doesNotMatch(await hud.innerText(),/Antlers|Stun|Lightning|HP/);
+  }
   await a.locator('.world-wrap').screenshot({path:folder+'/storm-win.png'});
+  await b.locator('.world-wrap').screenshot({path:folder+'/storm-win-phone.png'});
  }
- for(const p of [a,b]){
+ const {finish,views}=JSON.parse(await readFile(archive,'utf8'));
+ await refuse([a,b][finish.seat],finish.sent,views[finish.seat]);
+ for(const [index,p] of [a,b].entries()){
   const {storm}=await read(p);
+  assert.deepEqual(storm.record,views[index].record);
+  assert.equal(storm.version,views[index].version);
+  assert.equal(storm.restUntil,views[index].restUntil);
   assert.equal(storm.record.wins,1);assert.equal(storm.record.shards,1);
   assert.equal(storm.fight,undefined);
   assert(!('records' in storm));

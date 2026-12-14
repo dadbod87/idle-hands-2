@@ -29,3 +29,4 @@
 #panel-body .guest-recollection p {line-height:1.4;margin:.35rem 0 .6rem}
 #panel-body .guest-recollection p:first-of-type {font:italic 1rem/1.4 Georgia,serif;color:#204433}
 #panel-body .guest-recollection button {min-height:44px;width:100%;white-space:normal;margin:0 0 .6rem}
+.biscuit-ending:not([hidden]) {display:block;width:min(100%,320px);height:auto;margin:.6rem auto;border-radius:.5rem}

@@ -38,3 +38,11 @@ test('town guest stories require their own signature and only remember supported
  }
  assert.equal(guestRecollection('cafe',Array(6).fill(true),'102'),undefined);
 });
+
+import {biscuitNest} from '../src/art/biscuit-nest.ts';
+test('the final tin contains six sleepers and no external assets',()=>{
+ const art=biscuitNest();
+ assert.equal(art,biscuitNest());
+ assert.deepEqual(Array.from(art.matchAll(/data-sleeper="(\d+)"/g),m=>Number(m[1])),[0,1,2,3,4,5]);
+ assert.doesNotMatch(art,/NaN|undefined|<script|<image|href=|url\(/);
+});

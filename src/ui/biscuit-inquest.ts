@@ -1,3 +1,4 @@
+import {biscuitNest} from '../art/biscuit-nest.ts';
 import {biscuitKey,biscuitProgress,inquiries,testimony,guestRecollection} from '../game/biscuit-inquest.ts';
 import {visitors} from '../game/open-house.ts';
 import {roomDesigns} from '../game/room-plans.ts';
@@ -20,7 +21,9 @@ export function inquest(owner:string,read:()=>boolean[]|undefined,visit:(index:n
  const notes=document.createElement('summary');
  const record=document.createElement('ol');
  findings.append(notes,record);
- root.append(title,question,clues,actions,status,findings);
+ const ending=document.createElement('img');
+ ending.className='biscuit-ending';ending.hidden=true;ending.alt='Six sleeping mice tucked into the biscuit tin';
+ root.append(title,question,ending,clues,actions,status,findings);
  const button=(label:string,click:()=>void)=>{
   const control=document.createElement('button');
   control.type='button';control.textContent=label;control.onclick=click;
@@ -57,7 +60,9 @@ export function inquest(owner:string,read:()=>boolean[]|undefined,visit:(index:n
   status.textContent=message;
   clues.replaceChildren();actions.replaceChildren();
   question.textContent=q?.question??'Nine o’clock. Under the bench. One very small tenant.';
+  ending.hidden=!!q;
   if(!q){
+   if(!ending.src)ending.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(biscuitNest());
    status.textContent='The mouse opens the tin. Six baby mice are asleep inside on a bed of crumbs. “You did say furnished.” See Title office for Licensed Biscuit Inspector.';
    return;
   }

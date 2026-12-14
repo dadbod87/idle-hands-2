@@ -677,3 +677,7 @@ The six focused Chrome cases in tests/place-music.spec.ts checked the original g
 ![Jun remembers the flour trail in short landscape](jun-tin.png)
 
 After hosting Pip, Marlow or Jun in solo play, ask them about the missing biscuit tin. Each visitor remembers four stages, including the ending. The shortcut opens the supported question or the filed findings without granting a signature or choosing an answer. The three NPC routes used an isolated workshop and seeded guest signatures. Chrome checked a missing witness, a ready question and the completed case, with identical workshop and answer records before and after navigation. Four hosting and Table talk checks passed alongside them.
+
+### A quiet ending
+
+The final ruling reveals an [original illustration of the contents](biscuit-ending.png). The phone regression starts with six signatures and two supported rulings. It checks the hint and absence of an image source after a wrong answer, the full picture below the sticky header at 320 × 640 after the correct answer, and the saved ending after reopening. Three NPC routes passed with the illustration present, including the closed case from Marlow. Fifteen focused tests passed. The preceding 8145c493 build passed 952 unit checks with 85 skipped, plus design, plan and pinned skill checks.

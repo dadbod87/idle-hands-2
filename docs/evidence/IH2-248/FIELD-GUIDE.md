@@ -168,3 +168,7 @@ After the first guest signs, open **Journal → Furniture plans → Table talk**
 ## Listen for a new rank
 
 With effects on, a short rising chime follows a trade promotion. The fourth note means you’ve mastered the trade. Adjust it under **Sound settings → Fine-tune sound effects → Doors, crafting and equipment**. Making promotions also appear beside your finished job. Open the Journal to wear your new title.
+
+## Follow a biscuit lead into town
+
+Once Pip, Jun or Marlow signs your solo guestbook, find them in **Places** and ask about the tin. Their stories change after each ruling. **Open the biscuit case** goes straight to the current question. A wrong answer gives a hint and keeps all your signatures. After the final ruling, ask any of the three to read the findings.

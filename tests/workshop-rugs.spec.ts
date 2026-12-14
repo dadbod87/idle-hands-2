@@ -415,7 +415,46 @@ for(const [id,name,width,height,record,line] of [
   if(!record)await expect(file.getByRole('button',{name:/Find The tenant/})).toBeVisible();
   else if(record==='1')await expect(file).toContainText('Where did the flour trail end?');
   else await expect(file.locator('.case-notes li')).toHaveCount(3);
+  const picture=file.locator('.biscuit-ending');
+  if(record==='102'){
+   await expect(picture).toBeVisible();
+   await picture.evaluate((el:HTMLImageElement)=>el.decode());
+   await picture.screenshot({path:info.outputPath('nest.png')});
+  }else await expect(picture).toBeHidden();
   expect(await saved()).toEqual(before);
   await page.screenshot({path:info.outputPath('case-'+width+'.png')});
  });
 }
+
+test('Biscuit finale · a mistaken verdict keeps the lid shut until the last ruling on a phone',async({page},info)=>{
+ await page.setViewportSize({width:320,height:640});
+ const key=biscuitKey('local');
+ await page.addInitScript(({state,keys,key})=>{
+  if(localStorage.getItem(key))return;
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(state));
+  for(const k of keys)localStorage.setItem(k,'signed');
+  localStorage.setItem(key,'10');
+ },{state:furnishAllDesigns(),keys:roomDesigns.map((_,i)=>visitKey('local',i)),key});
+ const file=page.locator('.room-plans .biscuit-inquest');
+ const open=async()=>{
+  await page.locator('#journal').click();
+  await page.locator('.room-plans > summary').click();
+  await file.locator(':scope > summary').click();
+ };
+ await page.goto('/');
+ await open();
+ const picture=file.locator('.biscuit-ending');
+ await file.getByRole('button',{name:'Pip',exact:true}).click();
+ await expect(picture).not.toHaveAttribute('src',/.+/);
+ await expect(file).toContainText('Check the size');
+ await file.getByRole('button',{name:'The tenant',exact:true}).click();
+ await expect(file.locator('h4')).toBeFocused();
+ await expect(picture).toBeInViewport({ratio:.99});
+ const header=await page.locator('#panel .dialog-head').boundingBox();
+ expect((await picture.boundingBox())!.y).toBeGreaterThanOrEqual(header!.y+header!.height);
+ await page.screenshot({path:info.outputPath('verdict-320.png')});
+ await page.reload();
+ await open();
+ await expect(picture).toBeVisible();
+ await expect(file).toContainText('Licensed Biscuit Inspector');
+});

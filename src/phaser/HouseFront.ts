@@ -86,8 +86,28 @@ export function paintHouse(c:CanvasRenderingContext2D,m:ExteriorArt){
   box(a-6,b+3,12,end-b-5,fade(a-6,0,a+6,0,'#cd9368','#744634'));
   for(let i=b+8;i<end-2;i+=7)box(a-6,i,12,1,'#603a30');
   beam(a-11,b-1,22,6);
-  const pot=brick?66:timber?54:160;
+  // Frame the classic walls and carry a little roof shadow down each return.
+  for(const u of [left+1,right-8]){
+   beam(u,eave+4,7,y-eave-5);
+   box(u+6,eave+5,6,y-eave-7,fade(u+6,0,u+12,0,'#2f212442','#2f212400'));
+  }
+  if(!timber)beam(left+8,brick?147:115,right-left-16,5);
+  if(!brick&&!timber){
+   // A leaded attic light and a trailing rose on the cottage's blank return.
+   dot(93,79,14,ink);dot(93,79,12,'#b46e44');dot(93,79,9,'#294b50');
+   box(92,70,2,18,'#eab575');box(84,78,18,2,'#eab575');
+   for(let k=0;k<16;k++){
+    const u=142-Math.sin(k*1.6)*5-Math.max(0,6-k)*3,v=111+k*3;
+    dot(u+1,v+2,5,'#344931');dot(u,v,4,k%2?'#598458':'#6e9358');
+    dot(u-1,v-1,2,'#a7b75d');
+    if(k%4===0){dot(u-3,v,3,'#ba5943');dot(u-4,v-1,1.6,'#ffd38a');}
+   }
+  }
+  const pot=brick?66:timber?54:153;
   const soil=brick?211:210;
+  beam(pot-12,soil+2,24,18);
+  beam(pot-14,soil+1,28,5);
+  for(const i of [-7,0,7])box(pot+i,soil+6,1,12,'#4b322b');
   for(let j=-2;j<=2;j++){
    dot(pot+4*j,soil+Math.abs(j),5,'#355e43');
    dot(pot+4*j-1,soil-2+Math.abs(j),3,'#76945c');
@@ -152,6 +172,17 @@ export function paintHouse(c:CanvasRenderingContext2D,m:ExteriorArt){
  box(x-14,head+2,28,y-head-4,fade(x-14,0,x+14,0,'#182f36','#42695e','#24403a'));
  for(let i=-9;i<=9;i+=6)box(x+i,head+3,1,y-head-6,'#152c2e80');
  dot(x+9,y-13,3.5,ink);dot(x+9,y-14,2.3,'#ffc875');
+ if(classic){
+  // A shallow hood keeps rain off the threshold without masking a lit pane.
+  for(const u of [x-20,x+14])beam(u,head,6,y-head-1);
+  box(x-21,head+1,44,13,fade(0,head,0,head+14,'#251828ad','#25182800'));
+  const hood=new Path2D('M81 171L91 157H117L127 171V174H81Z');
+  c.fillStyle=fade(0,157,0,174,brick?'#78a49b':timber?'#ac9567':'#d8915a',brick?'#29484d':'#693d31');
+  c.fill(hood);c.strokeStyle=ink;c.lineWidth=2;c.stroke(hood);
+  box(90,160,28,1,'#ffe192');box(86,166,36,1,'#271f2a8c');
+  beam(80,170,48,5);
+  for(const u of [85,123])dot(u,172,1.4,'#ffcd78');
+ }
  const panes=[...m.lightingWindows];
  if(porch)panes.push({x:112,y:eave+14,width:32,height:28});
  if(studio)for(let j=0;j<3;j++)panes.push({x:84+j*31,y:158,width:26,height:62});

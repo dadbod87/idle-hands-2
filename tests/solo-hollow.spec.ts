@@ -1,0 +1,87 @@
+import {test,expect} from '@playwright/test';
+import {INKWOOD_BRIAR_PATH} from '../src/game/briar-hollow-room.ts';
+
+test('Solo Inkwood sparring earns one leaf and returns to the same workshop without a town',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:360,height:740},hasTouch:true,reducedMotion:'reduce'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(r.url().includes('/api/'))errors.push(r.url());});
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const pilot=()=>page.evaluate(()=>(window as any).__pilot?.snapshot());
+ const field=()=>page.evaluate(()=>(window as any).__pilot?.briarPractice()?.field);
+ const walk=async(x:number,y:number)=>{
+  const at=await page.evaluate(p=>(window as any).__pilot.screenPoint(p.x,p.y),{x,y});
+  await page.locator('canvas').first().tap({position:at});
+ };
+ try{
+  await page.addInitScript(position=>{
+   if(sessionStorage.getItem('trail-test'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
+   localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+   sessionStorage.setItem('trail-test','1');
+  },INKWOOD_BRIAR_PATH.point);
+  await page.goto(baseURL+'/');
+  const enter=async()=>{
+   await button('Inspect Briar Hollow').tap({timeout:7500});
+   await button('Enter the safe clearing').tap();
+   await expect(page.locator('.briar-phase')).toHaveText('Safe trail');
+  };
+  await enter();
+  await expect.poll(async()=>(await pilot())?.room).toBe('briar-hollow');
+  await page.reload();
+  await expect.poll(async()=>(await pilot())?.room).toBe('trail');
+  await enter();
+  await page.screenshot({path:info.outputPath('safe.png')});
+  await walk(12.5,13.35);
+  await expect.poll(async()=>(await pilot())?.position.y).toBeLessThan(13.6);
+  await walk(12.5,10.9);
+  const target=await page.waitForFunction(()=>{
+   const game=(window as any).__pilot;
+   const foe=game.briarPractice()?.field.foe;
+   if(foe?.phase!=='warning')return false;
+   const feet=game.snapshot().position;
+   const point=game.screenPoint(feet.x+1.17,feet.y);
+   const box=document.querySelector('canvas')!.getBoundingClientRect();
+   return {x:box.left+point.x,y:box.top+point.y};
+  },undefined,{timeout:6000});
+  const tap=await target.jsonValue();
+  await page.touchscreen.tap(tap.x,tap.y);
+  await page.screenshot({path:info.outputPath('dodge.png')});
+  for(let i=0;i<2;i++)await page.locator('[data-counter]:enabled').tap({timeout:3500});
+  await expect.poll(async()=>(await field())?.foe.phase).toBe('cleared');
+  expect((await field()).health).toBe(6);
+  await page.screenshot({path:info.outputPath('won.png')});
+  await button('Walk to the woodland print press').tap();
+  await button('Pull woodland print').tap({timeout:10000});
+  await expect(button('Display Officially Outdoors')).toBeVisible();
+  await page.screenshot({path:info.outputPath('press.png')});
+  await button('Display Officially Outdoors').tap();
+  await button('Walk home to the print stand').tap();
+  await expect(page.locator('.workshop-print-inspection')).toBeVisible({timeout:25000});
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.workshopPrint)).toBe('bailiff-leaf');
+  await page.screenshot({path:info.outputPath('home.png')});
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});
+
+test('A returning winner can find the press through the Journal without another bout',async({browser,baseURL})=>{
+ const page=await browser.newPage({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:10000});
+ try{
+  await page.addInitScript(position=>{
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
+   localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+   localStorage.setItem('ih2:solo:briar:v1:won','1');
+  },INKWOOD_BRIAR_PATH.point);
+  await page.goto(baseURL+'/');
+  await tap('Inspect Briar Hollow');
+  await tap('Enter the safe clearing');
+  await expect(page.locator('.briar-phase')).toHaveText('Safe trail');
+  await page.locator('#journal').tap();
+  await tap('Walk to the leaf press');
+  await tap('Pull woodland print');
+  await expect(page.getByText('Display Officially Outdoors',{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>(window as any).__pilot.briarPractice().field.foe.phase)).toBe('patrol');
+ }finally{await page.close();}
+});

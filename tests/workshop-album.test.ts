@@ -5,7 +5,7 @@ import {fieldAlbum} from '../src/ui/field-album.ts';
 
 test('Every combination of earned prints exposes only its own curator reports',()=>{
  const ids=Object.keys(WORKSHOP_PRINTS) as WorkshopPrint[];
- assert.equal(ids.length,11);
+ assert.equal(ids.length,12);
  for(let mask=0;mask<2**ids.length;mask++){
   const earned=ids.filter((_,i)=>mask&(1<<i));
   const groups=fieldAlbum(earned);

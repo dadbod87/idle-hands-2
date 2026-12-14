@@ -30,6 +30,7 @@ import {marketFairOpen} from './game/market-fair.ts';
 import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
 import {showMarketShelter} from './ui/market-shelter.ts';
 import {wornGloves} from './game/copperwork-gloves.ts';
+import {SoloHollow} from './game/solo-hollow.ts';
 import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout,wonMosswardDrill} from './game/briar-print.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH,MOSSWARD_POST} from './game/briar-hollow-room.ts';
 import {briarBoutFinished} from './game/briar-hollow.ts';
@@ -337,6 +338,7 @@ const sky = document.createElement('small');
 sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
+const localHollow=townMode?null:new SoloHollow(morningStorage);
 const cleft=townMode?null:new EchoCleft({
  storage:morningStorage,body,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue),
  earned:()=>refreshWorkshopPrint(),
@@ -466,7 +468,7 @@ const readMossbankSurvey=()=>townMode?null:readMossbank(morningStorage)?.state??
 let mossbankSurvey=readMossbankSurvey();
 session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
 scene.mossbankSurvey=()=>mossbankSurvey;
-const printRights={nightShift:!townMode&&!!readParcel(morningStorage)?.has('print'),marigold:false,woodland:false,pond:completePondWatch(readLocalPondWatch()),alder:mossbankSurvey?.finished===true,pumpworks:!!(fieldSave?.ok&&fieldSave.state.reported),drySocks:!!(fieldSave?.ok&&fieldSave.state.drySocks?.length),valley:!townMode&&earnedValleyPrint(morningStorage)};
+const printRights={bailiff:!!localHollow?.printed,nightShift:!townMode&&!!readParcel(morningStorage)?.has('print'),marigold:false,woodland:false,pond:completePondWatch(readLocalPondWatch()),alder:mossbankSurvey?.finished===true,pumpworks:!!(fieldSave?.ok&&fieldSave.state.reported),drySocks:!!(fieldSave?.ok&&fieldSave.state.drySocks?.length),valley:!townMode&&earnedValleyPrint(morningStorage)};
 function refreshValleyPrint(){
  printRights.valley=earnedValleyPrint(morningStorage);
  refreshWorkshopPrint();
@@ -565,6 +567,7 @@ function refreshPondPrint(){
  refreshWorkshopPrint();
 }
 function refreshWorkshopPrint(){
+ if(localHollow){localHollow.refresh();printRights.bailiff=localHollow.printed;}
  if(!townMode)printRights.nightShift=!!readParcel(morningStorage)?.has('print');
  try{workshopPrint=selectedWorkshopPrint(localStorage.getItem(WORKSHOP_PRINT_KEY),riverSurvey,printRights);}
  catch{workshopPrint=null;}
@@ -605,14 +608,16 @@ function refreshMenuFrame(frames=1){
 window.setInterval(()=>refreshMenuFrame(),1000);
 function save() {
   if(townMode)return;
+  // A reload should never put a resident inside an active charge.
+  const saved=session.room===BRIAR_HOLLOW?{version:1 as const,room:'trail' as const,position:{...HOLLOW_EXIT.arrival}}:session.save();
   if(morning.record){
     if(morning.status!=='ready'||morning.record.phase!=='finished')return;
-    const result=saveFirstMorning(morningStorage,morning.raw,{kind:'position',saved:session.save()});
+    const result=saveFirstMorning(morningStorage,morning.raw,{kind:'position',saved});
     if(result.status==='saved')morning={status:'ready',raw:result.raw,record:result.record};
     else feedback.textContent='Your position could not be saved in this browser.';
     return;
   }
-  try{localStorage.setItem(saveKey,JSON.stringify(session.save()));}
+  try{localStorage.setItem(saveKey,JSON.stringify(saved));}
   catch{feedback.textContent='Position could not be saved in this browser. The pilot remains playable.';}
 }
 async function changeMorning(kind:'start'|'wake'|'leave'){
@@ -1143,10 +1148,44 @@ function previewFieldPrint(id:'pond-print'|'briar-print'|'mossward-plaque'|'rive
  next.onclick=()=>plot?townUI?.showPlots(plot.id):goNamedDestination('square','plot');
  body.append(art,paragraph(print.story),next);
 }
+const briarView=()=>localHollow?.view??town?.activeBriar??null;
+const briarClock=()=>localHollow?.view?.serverAt??town?.serverNow()??Date.now();
+const hasLeaf=()=>localHollow?.printed??ownsBriarPrint(town?.snapshot?.quest.awarded);
 function briarPrintAvailable(){
+ if(localHollow)return localHollow.victory;
  return town?.activeBriar?.field.foe.phase==='cleared'||wonBriarBout(town?.snapshot?.quest.awarded);
 }
+function localBriarPress(){
+ if(!localHollow||session.room!==BRIAR_HOLLOW)return;
+ openPanel('Woodland print press');
+ localHollow.refresh();
+ if(!localHollow.victory){
+  body.append(paragraph('One win earns one official leaf. The Bailiff has already stamped his paw on the wrong side.'));
+  return;
+ }
+ if(!localHollow.press()){
+  body.append(paragraph('The press could not save your print. Check storage and try again.'));return;
+ }
+ refreshWorkshopPrint();
+ const art=document.createElement('img');
+ art.className='night-shift-art';art.src=BRIAR_PRINT.art;art.alt=BRIAR_PRINT.alt;
+ const display=document.createElement('button');
+ display.type='button';display.className='destination';display.textContent='Display Officially Outdoors';
+ const status=paragraph('Saved in Workshop prints. Your current display stays put until you choose.');
+ status.setAttribute('role','status');
+ display.onclick=()=>{
+  let saved=false;
+  try{saved=setWorkshopPrint(localStorage,'bailiff-leaf',printRights);}catch{/* storage blocked */}
+  if(!saved){status.textContent='Could not save that display. Your print is still in the Journal.';return;}
+  refreshWorkshopPrint();music.cue('craft');
+  status.textContent='On display at home. No leaves were harmed. One has been promoted.';
+  display.textContent='Walk home to the print stand';
+  display.onclick=()=>goNamedDestination('workshop','workshop-print');
+ };
+ body.append(art,paragraph(BRIAR_PRINT.story),status,display);
+}
 async function pullBriarPrint(){
+ if(localHollow){localBriarPress();return;}
  const snapshot=town?.snapshot,view=town?.activeBriar;
  if(!town||!snapshot||!view||session.room!==BRIAR_HOLLOW||briarPrintBusy)return;
  if(ownsBriarPrint(snapshot.quest.awarded)){previewFieldPrint('briar-print');return;}
@@ -1170,10 +1209,14 @@ async function pullBriarPrint(){
  finally{briarPrintBusy=false;}
 }
 function briarPostAction(){
- const view=town?.activeBriar;
+ const view=briarView();
  return view&&briarBoutFinished(view.field)?'Start another bout':'Check practice post';
 }
 async function useBriarPracticePost(mossward=false){
+ if(localHollow){
+  feedback.textContent=localHollow.restart(session.position,mossward);
+  wakeRender();return;
+ }
  const view=town?.activeBriar,owner=town?.snapshot?.playerId;
  if(!town||!view||!owner||briarRestartBusy||!routeAvailable())return;
  if(mossward&&!wonBriarBout(town.snapshot?.quest.awarded)){
@@ -1545,7 +1588,25 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  const field=pumpworks.gear()??[];
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town),sewingDyeRoute)??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
-},parcelJournal:()=>parcel?.link('journal'),
+},parcelJournal:()=>{
+ parcel?.link('journal');
+ if(!localHollow)return;
+ localHollow.refresh();
+ if(!localHollow.victory)return;
+ const entry=document.createElement('section');
+ const title=document.createElement('h3');title.textContent='Briar Hollow · Bailiff defeated';
+ const next=document.createElement('button');
+ next.type='button';next.className='destination';
+ const inside=session.room===BRIAR_HOLLOW;
+ const target=localHollow.printed?MOSSWARD_POST:BRIAR_PRINT_STOP;
+ next.textContent=inside?(localHollow.printed?'Walk to the wide-sweep post':'Walk to the leaf press'):'Walk to the Briar Hollow sign';
+ next.onclick=()=>inside?goNamedDestination(BRIAR_HOLLOW,target.id,()=>{
+  feedback.textContent=target===MOSSWARD_POST?'Choose Start Mossward drill when ready.':'Choose Pull woodland print when ready.';
+ }):goNamedDestination('trail',INKWOOD_BRIAR_PATH.id);
+ entry.append(title,paragraph(localHollow.printed?'Officially Outdoors · filed in Workshop prints.':'A leaf awaits your stamp at the woodland print press. No second duel required.'),
+  paragraph(localHollow.mossward?'Mossward drill passed. The hedge has applied for desk duty.':'Optional drill · visit the wide-sweep post and dodge the Mossward’s fan.'),next);
+ body.append(entry);
+},
  parcelBench:()=>cleft?.bench(atWorkshopBench()),fieldJournal:body=>{
  mountHousingJournal(body);
  if(!townMode)coastalJournal(body);
@@ -2142,7 +2203,7 @@ document.querySelector('#bag')!.addEventListener('click',()=>personalTool('bag')
 journalButton.addEventListener('click',()=>personalTool('journal'));
 window.addEventListener('keydown',event=>{if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey||panel.open||transitionBusy||!!town&&needResync)return;const target=event.target;if(target instanceof HTMLElement&&target.closest('input,textarea,select,button,summary,[contenteditable]'))return;const key=event.key.toLowerCase();if(key==='b'||key==='j'||key==='c'){event.preventDefault();personalTool(key==='c'?'equipment':key==='b'?'bag':'journal');}});
 const briarControls=new BriarControls(document.querySelector('#briar-controls')!,{
- printed:()=>ownsBriarPrint(town?.snapshot?.quest.awarded),
+ printed:hasLeaf,
  walk:target=>{
   const stop={post:BRIAR_PRACTICE_POST,press:BRIAR_PRINT_STOP,drill:MOSSWARD_POST,exit:HOLLOW_EXIT}[target];
   goNamedDestination(BRIAR_HOLLOW,stop.id,()=>{
@@ -2151,21 +2212,26 @@ const briarControls=new BriarControls(document.querySelector('#briar-controls')!
     target==='press'?'At the print press. Choose Pull woodland print.':'Choose Return to Inkwood to leave the clearing.';
   });
  },
- view:()=>town?.activeBriar??null,
- active:()=>session.room===BRIAR_HOLLOW&&!!town,
- now:()=>town?.serverNow()??Date.now(),
+ view:briarView,
+ active:()=>session.room===BRIAR_HOLLOW&&(townMode?!!town:!!localHollow?.view),
+ now:briarClock,
  cue:music.cue,
- canAct:()=>!panel.open&&!session.locked&&!transitionBusy&&!needResync&&!document.hidden,
+ canAct:()=>!panel.open&&!session.locked&&!transitionBusy&&(!townMode||!needResync)&&!document.hidden,
  run:async intent=>{
+  if(localHollow){
+   const result=localHollow.act(intent);
+   if(localHollow.view?.field.foe.phase==='cleared')feedback.textContent=result.message;
+   return result;
+  }
   if(!town)throw Error('Enter shared practice first.');
   await flushMovement(true);
   if(session.room!==BRIAR_HOLLOW||needResync||transitionBusy)throw Error('The clearing changed. Try again after arrival.');
   return town.briarPractice(intent);
  },
 });
-scene.briarView=()=>town?.activeBriar??null;
-scene.briarPrintReady=()=>briarPrintAvailable()&&!ownsBriarPrint(town?.snapshot?.quest.awarded);
-scene.briarNow=()=>town?.serverNow()??Date.now();
+scene.briarView=briarView;
+scene.briarPrintReady=()=>briarPrintAvailable()&&!hasLeaf();
+scene.briarNow=briarClock;
 window.addEventListener('keydown',event=>briarControls.keyPress(event));
 function currentObjective(){return town?.snapshot?sharedObjective(town.snapshot,town.serverNow()):questStep(workshop.state);}
 function workshopArrivalNote(state=workshop.state):string {
@@ -2615,7 +2681,19 @@ function activate(stop: Stop) {
   if(stop.id===BRIAR_PRACTICE_POST.id||stop.id===MOSSWARD_POST.id){void useBriarPracticePost(stop.id===MOSSWARD_POST.id);return;}
   if(stop.id===BRIAR_PRINT_STOP.id){void pullBriarPrint();return;}
   if(stop.id===INKWOOD_BRIAR_PATH.id&&!town){
-    openSharedTownChoice('Briar Hollow','The Bailiff’s clearing is open in shared practice. The Inkwood trail stays safe.');
+    openPanel('Briar Hollow');
+    body.append(paragraph('A bear with a brass badge has issued a summons. Attendance is entirely optional.'),
+     paragraph('Step past the posts to spar. Dodge toward the chalk footprints, then counter twice. A win earns a pressed leaf for your workshop.'));
+    const enter=document.createElement('button');
+    enter.type='button';enter.className='destination';enter.textContent='Enter the safe clearing';
+    enter.onclick=()=>{
+     if(!localHollow||session.room!=='trail'||!session.canInspect(INKWOOD_BRIAR_PATH))return;
+     closePanel();session.enter(BRIAR_HOLLOW,INKWOOD_BRIAR_PATH.arrival);
+     localHollow.enter(session.position);
+     music.setLocation(BRIAR_HOLLOW,session.position);confirmedDoor();save();focusWorld();
+     feedback.textContent='Cross the posts when ready. Return to Inkwood any time.';
+    };
+    body.append(enter,paragraph('Solo sparring uses a practice snack. Leave or reload to end the bout. Wins and prints stay in this browser.'));
     return;
   }
   if(session.room==='hidden-valley'&&!stop.transition){
@@ -3012,6 +3090,7 @@ function activate(stop: Stop) {
     if(stop.id==='lodging-exit'&&morning.record?.phase==='awake'){void changeMorning('leave');return;}
     if(town){void enterRemotePortal(stop);return;}
     if(stop.id===MOSSBANK_VALLEY_ROAD.id&&!mossbankSurvey?.finished)return;
+    if(session.room===BRIAR_HOLLOW)localHollow?.leave();
     session.enter(stop.transition, stop.arrival); music.setLocation(stop.transition,stop.arrival); confirmedDoor(); save(); focusWorld(); feedback.textContent = stop.transition==='trail'?'Inkwood trail. Check the stump for tracks or head uphill to the bird sign. Your Journal keeps the clues.':stop.id===MOSSBANK_VALLEY_ROAD.id?'Hidden Valley. Follow the road up to the orchard or down to the cider court.':stop.id==='valley-mossbank-road'?'Back above the Mossbank sawmill.':stop.id==='pumpworks-door'?'Gear up at the locker. The hopper guards the far bank.':stop.id==='mossbank-road'?'Mossbank outskirts. See Wren at the sawmill.':stop.id==='mossbank-return'?'Back by the Ledgerwick orchard.':stop.id==='pumpworks-exit'?'Back in Willow meadow.':stop.id==='lodging-exit'?'Follow the path east to Marlow.':stop.transition==='lodging'?'One room, two adequate blankets. Look for the note by the bed.':stop.transition==='garden'?'Your allotment. Inspect the beds or visit the attendant.':stop.transition === 'workshop' ? workshopArrivalNote() : (scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
   } else {
     openPanel(stop.name); body.append(paragraph(stop.text));
@@ -3041,16 +3120,19 @@ scene.onFrame = () => {
   const meadowNote=paintMeadow?.(ready&&!session.locked&&!panel.open&&!needResync&&!!town?.snapshot&&nearStorm(session),session.position);
   const now=performance.now();
   pumpworks?.tick(now);
+  if(localHollow&&session.room===BRIAR_HOLLOW){
+   localHollow.tick(now,session.position,panel.open||session.locked||document.hidden||!scene.roomReady);
+  }
   briarControls.paint();
   paintHomeOpening();
   if(town)paintJournalReady();
-  const briarPhase=session.room===BRIAR_HOLLOW?town?.activeBriar?.field.foe.phase:undefined;
+  const briarPhase=session.room===BRIAR_HOLLOW?briarView()?.field.foe.phase:undefined;
   const thunder=town&&nearStorm(session)?meadowCue(performance.now()):'none';
   music.battle(thunder==='clear'||thunder==='warning'||thunder==='surge'||
     session.room==='pumpworks'&&!!pumpworks?.encounterActive()||
     isLowerRoom(session.room)&&town?.depthsView?.room===session.room&&!!town.depthsView.enemy||
     !!briarPhase&&briarPhase!=='patrol'&&briarPhase!=='cleared',now);
-  frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!town?.activeBriar?.field.health&&town.activeBriar.field.foe.phase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
+  frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!briarView()?.field.health&&briarPhase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
   if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();paintHousingJournal();}}
   if(town&&!document.hidden)void flushMovement().catch(()=>{});
   else if(!town)music.setLocation(session.room,session.position);
@@ -3115,9 +3197,9 @@ scene.onFrame = () => {
    (trayChecking?'Checking salvage tray…':dialAction&&reserved?'Open salvage tray':dialAction??(reserved?'Collect 1 Scrap':trayClock?'Salvage in '+trayClock.short:'Inspect salvage tray')):undefined;
   const trayActionLabel=trayClock&&!dialAction?'Inspect salvage tray. Next salvage in about '+trayClock.spoken:trayAction;
   const briarPress=stop?.id===BRIAR_PRINT_STOP.id?
-   ownsBriarPrint(town?.snapshot?.quest.awarded)?'Preview woodland print':
+   hasLeaf()?'Preview woodland print':
    briarPrintAvailable()?'Pull woodland print':'Inspect woodland print press':undefined;
-  const mosswardReady=stop?.id===MOSSWARD_POST.id&&wonBriarBout(town?.snapshot?.quest.awarded);
+  const mosswardReady=stop?.id===MOSSWARD_POST.id&&(localHollow?.victory??wonBriarBout(town?.snapshot?.quest.awarded));
   const survey=session.room==='square'?currentSurvey():undefined;
   const compass=survey===undefined?'':surveyCompass(survey,session.position);
   const state = (meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
@@ -3197,7 +3279,7 @@ Object.defineProperty(window, '__pilot', { value: Object.freeze({
   pumpworksMotion:()=>pumpworks.encounter(),
   sharedField:()=>town?.fieldView??null,
   sharedDepths:()=>town?.depthsView??null,
-  briarPractice:()=>session.room===BRIAR_HOLLOW?town?.activeBriar??null:null,
+  briarPractice:()=>session.room===BRIAR_HOLLOW?briarView():null,
   briarAtmosphere:()=>scene.briarAtmosphere(),
   metrics: () => {
     // The probe can be polled before Phaser has installed the main camera.

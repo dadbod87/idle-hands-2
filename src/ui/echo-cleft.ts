@@ -61,6 +61,8 @@ export class EchoCleft{
    this.line('The bat bows. A drawer in the rock has yielded a brass printing plate. It is still warm from the press.');
    if(!marks.has('print'))this.toBench();
    else this.line('Your copy of The night shift is in the workshop print collection.');
+   this.line('A notice from Briar Hollow. “The court invites you to dodge the bear. Bring your own objection.”');
+   this.button('Walk to Briar Hollow',()=>walk('trail','inkwood-briar-path'));
    this.button('Return to the nest',()=>walk('trail','old-sign'));
    return;
   }

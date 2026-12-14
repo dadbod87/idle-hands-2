@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {SoloHollow} from '../src/game/solo-hollow.ts';
+import {HOLLOW_START} from '../src/game/briar-hollow-room.ts';
+
+function storage(){
+ const stamps=new Map<string,string>();
+ return {stamps,getItem:(k:string)=>stamps.get(k)??null,setItem:(k:string,v:string)=>{stamps.set(k,v);}};
+}
+test('Solo Hollow pauses without spending the warning, rejects retired controls and resets on exit',()=>{
+ const spar=new SoloHollow(storage());
+ spar.enter(HOLLOW_START);
+ const view=()=>spar.view!;
+ for(let at=0;at<=1800&&view().field.foe.phase!=='warning';at+=50){
+  spar.tick(at,{x:12.5,y:Math.max(9.4,HOLLOW_START.y-at*.00425)},false);
+ }
+ const rush=view();
+ assert.equal(rush.field.foe.phase,'warning');
+ spar.tick(2000,rush.field.player,true);
+ spar.tick(72000,rush.field.player,false);
+ assert.equal(view().serverAt,rush.serverAt);
+ assert.equal(view().field.foe.phase,'warning');
+ spar.tick(80000,rush.field.player,false);
+ assert.equal(view().serverAt,rush.serverAt+50);
+ assert.equal(spar.press(),false);
+ assert.match(spar.restart(HOLLOW_START,true),/Win a Bailiff/);
+ spar.leave();
+ assert.equal(spar.view,null);
+ spar.enter(HOLLOW_START);
+ assert.equal(spar.act({id:crypto.randomUUID(),encounter:rush.encounter,action:'strike'}).ok,false);
+ assert.equal(view().field.foe.phase,'patrol');
+});
+test('The press respects a victory from another tab, survives reentry and stores a single print',()=>{
+ const data=storage(),spar=new SoloHollow(data);
+ spar.enter(HOLLOW_START);
+ data.setItem('ih2:solo:briar:v1:won','1');
+ assert.equal(spar.press(),true);
+ assert.equal(spar.press(),true);
+ assert.equal(data.stamps.size,2);
+ const back=new SoloHollow(data);
+ assert.equal(back.printed,true);
+ assert.equal(back.press(),false);
+ back.enter(HOLLOW_START);
+ assert.match(back.restart(HOLLOW_START,true),/Mossward drill/);
+ assert.equal(back.view?.field.foe.variant,'mossward');
+});
+test('A broken stamp or denied storage cannot manufacture a trophy or erase the original',()=>{
+ const data=storage();
+ data.setItem('ih2:solo:briar:v1:print','1');
+ data.setItem('ih2:solo:briar:v1:won','future');
+ for(const store of [data,{...data,getItem:()=>{throw Error('unavailable');}}]){
+  const spar=new SoloHollow(store);
+  spar.enter(HOLLOW_START);
+  assert.equal(spar.printed,false);
+  assert.equal(spar.press(),false);
+ }
+ assert.equal(data.getItem('ih2:solo:briar:v1:won'),'future');
+});

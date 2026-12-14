@@ -4,9 +4,11 @@ const exhibits=[
  {name:'Lost and damp',items:['reeds','bridge','riffle'],note:'The perch identified the boot in a lineup. The pondweed has asked for a lawyer.'},
  {name:'Out of office',items:['marigold','pond','woodland-certificate','mossbank-swatch'],note:'Jun has certified this room as outdoors. The roof has lodged a formal objection.'},
  {name:'Industrial accidents',items:['pumpworks-seal','dry-socks','cider-press-print'],note:'Marlow found a sock in the cider press. Nobody has asked which vintage.'},
+ {name:'Court records',items:['bailiff-leaf'],note:'The verdict is pressed flat. The Bailiff is still appealing.'},
  {name:'After dark',items:['night-shift'],note:'Our newest member sleeps through every meeting. Attendance has never been better.'},
 ] as const;
 const clues:Record<WorkshopPrint,string>={
+ 'bailiff-leaf':'Follow the Inkwood trail to Briar Hollow. Win a bout and pull a leaf at the press below the posts.',
  'night-shift':'Deliver the wren’s parcel in Inkwood. Follow the receipt to Echo Cleft and pull a print at the workshop bench.',
  reeds:'Cast at the Reed bank on the Riverwalk. Come back to check the line.',
  bridge:'Try the Bridge shadow on the Riverwalk. Something down there has laces.',

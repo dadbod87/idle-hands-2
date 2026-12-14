@@ -1,0 +1,99 @@
+import {briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from './briar-hollow.ts';
+import type {BriarIntent,BriarPracticeView} from './briar-practice-protocol.ts';
+import type {Point} from './world.ts';
+
+type Local=Pick<Storage,'getItem'|'setItem'>;
+const won='ih2:solo:briar:v1:won',printed='ih2:solo:briar:v1:print',drill='ih2:solo:briar:v1:mossward';
+
+// Separate permanent stamps keep a second tab from rolling back a print. The
+// bout itself is transient. Reloading always puts the traveler outside the gate.
+export class SoloHollow{
+ private state:BriarState=startHollow();
+ private sequence=0;
+ private previous:number|null=null;
+ private encounter='';
+ view:BriarPracticeView|null=null;
+ victory=false;
+ printed=false;
+ mossward=false;
+ private readonly storage:Local;
+ constructor(storage:Local){this.storage=storage;this.refresh();}
+ private has(key:string){
+  try{return this.storage.getItem(key)==='1';}catch{return false;}
+ }
+ private stamp(key:string){
+  try{
+   if(this.storage.getItem(key)===null)this.storage.setItem(key,'1');
+   return this.has(key);
+  }catch{return false;}
+ }
+ refresh(){
+  this.victory=this.victory||this.has(won);
+  this.printed=this.printed||this.victory&&this.has(printed);
+  this.mossward=this.mossward||this.victory&&this.has(drill);
+ }
+ enter(point:Point){
+  this.refresh();
+  this.begin(point,startHollow());
+ }
+ leave(){this.view=null;this.previous=null;}
+ private begin(point:Point,state:BriarState){
+  this.encounter=crypto.randomUUID();
+  this.previous=null;
+  this.state={...state,player:{...point}};
+  this.publish();
+ }
+ private publish(){
+  const {at,player,health,snack,attackAt,message,effectUntil,foe,rematch,pairStep}=this.state;
+  const {position,phase,until,warning,variant}=foe;
+  this.view={encounter:this.encounter,serverAt:at,sequence:++this.sequence,
+   field:{player,health,snack,message,effectUntil,readyAt:attackAt,
+    ...(rematch?{rematch:true}:{}),...(pairStep?{pairStep}:{}),
+    foe:{position,phase,until,warning,health:foe.health,...(variant?{variant}:{})}}};
+ }
+ // Use simulation time for both the picture and the controls. Hidden tabs and
+ // open dialogs cannot spend a dodge window or retroactively land a blow.
+ tick(now:number,point:Point,paused:boolean){
+  if(!this.view)return;
+  if(paused){this.previous=null;return;}
+  const elapsed=this.previous===null?0:Math.max(0,Math.min(50,now-this.previous));
+  this.previous=now;
+  this.state=stepHollowAt(this.state,this.state.at+elapsed,{...point});
+  this.publish();
+ }
+ act(intent:BriarIntent){
+  if(!this.view||intent.encounter!==this.encounter||!['strike','eat'].includes(intent.action))
+   return {ok:false,message:'That bout has ended.'};
+  const before=this.state;
+  this.state=intent.action==='strike'?strikeHollow(before):snackHollow(before);
+  if(before.foe.phase!=='cleared'&&this.state.foe.phase==='cleared'){
+   const hedge=!!this.state.foe.variant;
+   if(hedge)this.mossward=true;
+   else this.victory=true;
+   if(!this.stamp(hedge?drill:won))this.state.message='Victory! Storage is unavailable. Visit the press before leaving.';
+  }
+  this.publish();
+  return {ok:true,message:this.state.message};
+ }
+ restart(point:Point,hedge:boolean){
+  if(!this.view)return 'Visit the clearing first.';
+  if(hedge&&!this.victory)return 'Win a Bailiff bout first. The hedge insists on references.';
+  const last=this.state;
+  if(!briarBoutFinished(last)&&!(hedge&&last.foe.phase==='patrol'))
+   return 'Cross the safe posts to spar. Follow the chalk steps when the bear charges.';
+  const next=startHollow(last.at,hedge?'mossward':undefined);
+  if(hedge)next.message='Mossward drill. Step outside the amber fan, then counter.';
+  else if(last.foe.phase==='cleared'&&!last.foe.variant){
+   next.rematch=last.rematch?'lunge':'sweep';
+   if(last.rematch)next.pairStep=1;
+   next.message=next.pairStep?'Final appeal. Dodge both moves before you counter.':'Appeal filed. Dodge the sweep, then the rush.';
+  }
+  this.begin(point,next);
+  return next.message;
+ }
+ press(){
+  this.refresh();
+  if(!this.view||!this.victory||!this.stamp(won)||!this.stamp(printed))return false;
+  this.printed=true;return true;
+ }
+}

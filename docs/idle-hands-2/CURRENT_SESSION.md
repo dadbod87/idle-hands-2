@@ -1,3 +1,7 @@
+## December 14 afternoon · Echo Cleft
+
+Resume IH2-248 from 97f75664 or later. The optional solo Inkwood receipt now leads to a three-bell puzzle, nocturnal bat courier, engraved plate and a printable workshop keepsake. See INKWOOD_ADVENTURE.md and docs/evidence/IH2-248/README.md. The entrance opens a panel. A playable cave, connected combat and shared visitor proof are still open. Inspect the frozen ddedb106 logs before starting another run. First group 208/213 with focused fixes, second group running. Do not overwrite saves or republish builds.
+
 ## December 14 · Portraits and counter timing
 
 Continue at 4525ee26 or later on feat/stormhart-footwork. The solo resident editor has an optional Face, hair & expression section. Test both unchanged and customized profiles. The Pumpworks brackets share the counter clock. Check the [new test notes](../evidence/IH2-248/README.md) and [Mac handoff](handoffs/2026-12-14-mac.md) before starting anything else.

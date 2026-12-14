@@ -426,3 +426,15 @@ Portable build at 8ab84b56, SHA-256
 | Idle-Hands-2-Solo.zip | 092db58069fa5c8c689c30ba8d2a55c21b6cf0279392b8140d2780f316f35589 |
 | Briar-Hollow.html | 89667424b6d1f87f16074c42c1869fe3ef244678d442cd93518c6c12a3a58694 |
 | Field-Book.html | cc97fafe05bfc3238e82495af5f29e2ecc7711dbd5c1d72e7050e6765b223c38 |
+
+### Reading the dodge
+
+The new Last hit button seeks the final sampled safe position, the first appreciable movement, or the original warning when stationary. Slow practice uses the same simulation time as the scrubber. The arrow of time is strictly one way as far as the Bailiff’s payroll department is concerned.
+
+[Tap results](aim-results.json), [paired taps](fence-comparison.json) and [paired sticks](pad-comparison.json) compare 0.42 and 0.62 units between the chalk target and the edge of the clearing. A narrower exit is still available when there is no wide exit. In 2,915 sampled warnings, 2,905 still show a mark. Two-sided suggestions drop from 2,382 to 2,113. In 3,584,000 bouts per margin, unplanned exits fall from 4,835 to 3 and clean finishes rise from 2,737,314 to 2,744,256. Defeats increase by 1,880. In 2,880,000 stick trials per margin, exits fall from 19,693 to 5,368 and clean finishes increase by 14,822. Defeats increase by 13. The pilots kept fighting after staying in bounds.
+
+Run Node 24 with --experimental-strip-types. For tools/briar/footwork-study.mjs use 2000 27331 --fractional with --radius=.17, .35, .48 and .55, standard, --shuffle or --audit and every combination of --step and --center. For tools/briar/controller-study.mjs use 4800 and each of 0, 10, 20, 30 and 40 degrees with every combination of --step and --slow. Repeat at a1059fbb and c1ea1029. Controller results use simulated standard input.
+
+[Early Step](early-step.json) runs tools/briar/shift-study.mjs 5000 with errors 0, .17 and .35 across all eight --kit choices, using --second-step --early with and without --buffer. An 80 ms slower second reaction puts non-Skim attempts near the end of cooldown. Of 4,800,000 paired runs, 2,760,000 buffered the second press and all released. Clean counters rose from 3,992,208 to 4,048,768. This pilot keeps walking toward the chalk.
+
+[Matched clocks](matched-clock.json) compares ordinary and continuous counter checks against the same synthetic delivery schedules. Run tools/briar/network-study.mjs 3600. Each side recorded 199,126 completed bouts and matching receipts. Among 298,488 queued counters per side, expirations fell from 103,971 to 13,666. The live client already uses continuous polling. These local simulations measure timing sensitivity only.

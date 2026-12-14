@@ -1,6 +1,6 @@
 ## December 13 · Second shift
 
-Step late for a Skim, take the optional Overtime shift at the dry bench and hang a bell in your workshop. The Title office in Journal recognizes past deeds. After placing a planter, hear a mouse’s claim to the soil and earn one of eight titles. In Briar Hollow, the chalk marks leave more room near the fence. Save three furniture layouts and restore them one move at a time. Pass the device to a friend for Paw court in Briar Hollow. In the practice town, undo a quick phrase before sending it.
+Step late for a Skim, take the optional Overtime shift at the dry bench and hang a bell in your workshop. The Title office in Journal recognizes past deeds. After placing a planter, hear a mouse’s claim to the soil and earn one of eight titles. In Briar Hollow, the chalk marks leave more room near the fence. Save three furniture layouts and restore them one move at a time. Pass the device to a friend for Paw court in Briar Hollow. In the practice town, undo a quick phrase before sending it. Practice now supports standard gamepads and can show your last safe position. Defeat gets a soft landing. In Pumpworks queue Step up to 140 ms early. Save three gear checklists in Bag and find the next mouse hearing from Journal.
 
 ## December 13 · School of hard paws
 

@@ -97,3 +97,11 @@ Open **Title office** in Journal to see your deeds. The Unsplashed also requires
 Inside the solo workshop, open **Furniture plans** in Journal. Save an arrangement, change it in Bag, then compare the saved room and the current room. Confirm each move you want to make. The plan remembers positions only. Keep the same browser profile. Your rug and framed print are separate choices.
 
 For a second player, open **Practice** in Briar Hollow and choose **Paw court**. Take turns on one device. Both players face the same four moves at the chosen speed. The court looks at victories, counters, hits taken and finally the oatcake. Return to solo when the hearing ends.
+
+## Put the Bailiff on the witness stand
+
+In Briar Hollow, open Practice after losing health. Expand Last hit and select the button above the map. It jumps to your last safe spot or shows how late you moved. Hold your ground outside the warning until impact. Try Practice last dodge to compare routes.
+
+For a standard gamepad enable Controller in Practice. Press and release a button. Move with the left stick or D-pad. The left bumper dodges and the right hits. Bottom hits and right dodges unless swapped. Top eats. Start opens Practice. D-pad moves through options, bottom selects and right resumes. If the controller disconnects the bout pauses.
+
+In the solo game try Saved gear sets in Bag. Save your worn pieces, change gear and check which pieces are still packed. Inspect a piece to equip it normally. The mouse hearing in Journal now offers walking directions. Harvest and serve the tasting yourself.

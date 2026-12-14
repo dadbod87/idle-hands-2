@@ -1,7 +1,10 @@
-export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening'] as const;
+export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
+ skim:{body:1350,tail:1770,seconds:.114,noise:0,gain:.046},
+ 'night-bell':{body:392,tail:393,seconds:.18,noise:0,gain:.102},
+ 'silent-bell':{body:1046.5,tail:1568,seconds:.18,noise:0,gain:.064},
  quickstep:{body:155,tail:78,seconds:.162,noise:.76,gain:.108},
  opening:{body:659.25,tail:987.77,seconds:.179,noise:0,gain:.075},
  stamp:{body:156,tail:51,seconds:.178,noise:.22,gain:.15},
@@ -38,7 +41,18 @@ export function renderFieldCue(cue:FieldCue,rate:number){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   const grain=(seed/4294967296-.5)*2;
   let sample=fade*(Math.sin(phase)*(1-noise)+grain*noise);
-  if(cue==='quickstep'){
+  if(cue==='skim'){
+   // A tiny skip across the surface. Leave the low end to the splash.
+   sample=Math.sin(phase)*Math.sin(Math.PI*part)**2*Math.exp(-2*part);
+  }else if(cue==='night-bell'){
+   // A heavy brass cup with a slightly sharp upper partial.
+   sample=fade*(.72*Math.sin(phase)+.42*Math.sin(2.71*phase)+.2*Math.sin(4.13*phase));
+  }else if(cue==='silent-bell'){
+   const t=i/rate;
+   const second=Math.max(0,t-.065);
+   sample=.73*Math.sin(2*Math.PI*body*t)*Math.sin(Math.PI*part)**2+
+    .56*Math.sin(2*Math.PI*tail*second)*Math.sin(Math.PI*second/(seconds-.065))**2;
+  }else if(cue==='quickstep'){
    // Filter the brush of dry leaves and give the boot a softer landing.
    rustle+=(1-Math.exp(-2*Math.PI*1600/rate))*(grain-rustle);
    const contact=Math.max(0,(part-.64)/.36);

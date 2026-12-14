@@ -69,3 +69,10 @@ test('separate mix controls ignore invalid numbers and leave the master level al
  assert.equal(cueLane('pressure'),'warning');
  assert.equal(cueLane('counter'),'impact');
 });
+
+test('Skim does not silence the incoming splash and a prize bell leaves the winning counter intact',()=>{
+ for(const sound of ['skim','night-bell','silent-bell'] as const){
+  assert.equal(effectChannel(sound),'combat');
+  for(const other of ['splash','opening','counter'] as const)assert.notEqual(cueLane(sound),cueLane(other));
+ }
+});

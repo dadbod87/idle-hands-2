@@ -31,7 +31,7 @@ for(const hz of [8000,16000,22050,24000,32000,44100,48000,88200,96000,192000,384
   assert.ok(p>.005&&p<.25&&Math.abs(clip[0])<.0001&&clip.at(-1)===0,String(id));
   return [id,p];
  }));
- const group=[['quickstep','briar-rustle'],['quickstep','sweep'],['swing','stamp'],['swing','seedpod'],
+ const group=[['skim','splash'],['skim','opening'],['night-bell','counter'],['silent-bell','counter'],['quickstep','briar-rustle'],['quickstep','sweep'],['swing','stamp'],['swing','seedpod'],
  ...[1,2,3,4].map(n=>[n,'opening','quickstep','swing','stamp'])];
  const bound=loudest+Math.max(...group.map(ids=>ids.reduce((v,k)=>v+peaks[k],0)));
  assert.ok(bound<1);

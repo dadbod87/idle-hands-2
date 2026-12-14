@@ -295,7 +295,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    refresh();
    if(result.ok&&before.overtime&&action==='begin')host.feedback('Overtime · Sidestep the rush, then run clear. Counter after the splash.');
    else if(result.ok&&before.overtime&&result.state.cleared&&action==='counter'){
-    host.cue('bell');host.feedback(result.message);
+    host.cue(result.state.shiftAward==='silent'?'silent-bell':'night-bell');host.feedback(result.message);
    }
    else if(missed)host.feedback('No stamp · '+missed);
    else if(action==='begin'&&result.ok&&equippedFieldWeapon(result.state))host.feedback(result.state.fight?.dry?
@@ -534,6 +534,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(!next.impact||now>=retryAt){
      if(previous.phase!=='windup'&&next.motion.phase==='windup')host.cue(next.motion.pattern);
      if(stride.resolve(previous,next.motion,!!next.impact,context.position,now)){
+      host.cue('skim');
       host.feedback(next.motion.phase==='windup'?'Skim · Step ready again. Run clear of the splash!':'Skim · Step ready again.');
      }
      hopper=next.motion;
@@ -639,7 +640,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    card.append(paragraph('Your bell hangs in the workshop above the floor.'),
     button('Ring '+shiftTitle(state.shiftAward),()=>{
      if(!card.isConnected)return;
-     host.cue(state.shiftAward==='silent'?'opening':'bell');
+     host.cue(state.shiftAward==='silent'?'silent-bell':'night-bell');
      const caption=card.querySelector('[role=status]')!;
      caption.textContent=state.shiftAward==='silent'?'Two soft notes. A mouse has lodged a noise complaint.':'Clang! Somewhere, a foreman wakes up on overtime.';
     }));

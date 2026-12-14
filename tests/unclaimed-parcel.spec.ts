@@ -149,3 +149,56 @@ test('Moonpool redirects the beam and Stamp can travel home or rest',async({brow
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('Moon mica crosses the trail into a reversible workshop lamp without spending bag supplies',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:360,height:740},hasTouch:true,reducedMotion:'reduce'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(r.url().includes('/api/'))errors.push(r.url());});
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:10000});
+ const lamp=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.moonLamp);
+ const bag=()=>page.evaluate(()=>(window as any).__pilot.workshop().inventory);
+ try{
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('mica-test'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   localStorage.setItem('ih2:solo:moonpool:v1:west','east');
+   localStorage.setItem('ih2:solo:moonpool:v1:east','north');
+   sessionStorage.setItem('mica-test','1');
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=night');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  const before=await bag();
+  await page.locator('#interact').tap();
+  await tap('Descend to Moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await page.locator('#places').tap();
+  await (await revealPlace(page,'[data-destination=east-mirror]')).tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:10000}).toBe('east-mirror');
+  await page.locator('#interact').tap();
+  for(let i=0;i<3;i++)await tap('Turn clockwise');
+  await tap('Walk to Moon mica');
+  await tap('Gather moon mica');
+  await tap('Take the mica to the work bench');
+  await page.getByRole('button',{name:'Make a Moonpool lamp',exact:true}).tap({timeout:30000});
+  await expect(page.getByRole('button',{name:/Violet opal/})).toBeDisabled();
+  await expect(page.getByRole('button',{name:/Brass vines/})).toBeDisabled();
+  await expect(page.getByText('Put the lamp away',{exact:true})).toBeHidden();
+  await tap('Honey');
+  await page.screenshot({path:info.outputPath('cut.png')});
+  await tap('Fit beside the work bench');
+  await tap('Close panel');
+  await expect.poll(lamp).toBe('moon-lamp-amber');
+  await page.reload();
+  await expect.poll(lamp).toBe('moon-lamp-amber');
+  await page.screenshot({path:info.outputPath('installed.png')});
+  await page.locator('#interact').tap();
+  await tap('Refit the Moonpool lamp');
+  await tap('Put the lamp away');
+  await tap('Close panel');
+  await expect.poll(lamp).toBeNull();
+  expect(await bag()).toEqual(before);
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

@@ -1,3 +1,4 @@
+import {crossing} from '../game/moon-mica.ts';
 import type Phaser from 'phaser';
 import {CAVE,lit,type Mirrors} from '../game/moonpool.ts';
 import {wayplate} from './Wayplate.ts';
@@ -145,13 +146,15 @@ export class MoonpoolArt{
   g.fillStyle(ink).fillRect(306,411,62,35).fillRect(333,434,7,23);
   g.fillStyle(0xe8cf9a).fillRect(309,414,56,29);
   g.lineStyle(2,0x805437).lineBetween(315,422,357,422).lineBetween(315,428,352,428).lineBetween(315,434,337,434);
+  rock(g,432,62,74,34,true);prism(g,432,62,25);prism(g,410,64,13);prism(g,452,64,16);
+  wayplate(scene,432,78,'Moon mica');
   wayplate(scene,208,183,'West mirror');wayplate(scene,656,183,'East mirror');
   wayplate(scene,656,63,'Dead letter office');wayplate(scene,335,393,'Instructions');
   wayplate(scene,375,559,'Inkwood ↓',true);
   this.shimmer=scene.add.graphics().setDepth(-2);
   this.light=scene.add.graphics().setDepth(-1);
  }
- paint(m:Mirrors,delta:number,reduced:boolean){
+ paint(m:Mirrors,delta:number,reduced:boolean,gathered:boolean){
   if(!reduced)this.elapsed+=Math.min(delta,64);
   const frame=reduced?0:Math.floor(this.elapsed/110);
   if(frame!==this.phase){
@@ -168,7 +171,7 @@ export class MoonpoolArt{
     if(age<22)g.lineStyle(1.5,0x9cead6,.64-age*.028).strokeEllipse(x,y,4+age*1.85,2+age*.64);
    }
   }
-  const key=m.west+m.east;
+  const key=m.west+m.east+gathered;
   if(this.previous===key)return;
   this.previous=key;
   const g=this.light;g.clear();
@@ -184,6 +187,10 @@ export class MoonpoolArt{
    g.fillStyle(active?0xffeaa7:0xa1ccdd).fillCircle(x,225,13);
    g.lineStyle(3,ink).lineBetween(x-dx*7,225-dy*7,x+dx*7,225+dy*7);
    g.fillStyle(ink).fillTriangle(x+dx*10,225+dy*10,x+dx*2-dy*5,225+dy*2+dx*5,x+dx*2+dy*5,225+dy*2-dx*5);
+  }
+  if(crossing(m)&&!gathered){
+   ray(432,225,432,47);halo(g,432,44,50,0x89ffdc);
+   g.fillStyle(0xffffc0).fillTriangle(424,46,436,25,440,46);
   }
   if(lit(m)){halo(g,656,103,68,0xffc65d);g.fillStyle(0xffeba5).fillRect(638,100,36,6);}
  }

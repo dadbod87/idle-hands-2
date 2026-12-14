@@ -1,3 +1,5 @@
+import {lampLink} from './ui/moon-lamp.ts';
+import {readLamp,hasMica} from './game/moon-mica.ts';
 import {MOONPOOL,CAVE_EXIT,postMoth,readMirrors,setPostMoth,lightKey} from './game/moonpool.ts';
 import {visitMoonpool} from './ui/moonpool.ts';
 import {EchoCleft} from './ui/echo-cleft.ts';
@@ -345,6 +347,8 @@ const scene = new WorldScene(session);
 const localHollow=townMode?null:new SoloHollow(morningStorage);
 function refreshMoonpool(){
  scene.moonpool=readMirrors(morningStorage);
+ scene.micaTaken=hasMica(morningStorage);
+ scene.setMoonLamp(readLamp(morningStorage));
  scene.stampFollows=postMoth(morningStorage)==='following';
 }
 if(!townMode){
@@ -1590,6 +1594,12 @@ const rugs={
   return true;
  },
 };
+function showLampLink(journal:boolean){
+ if(townMode)return;
+ lampLink({body,storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
+  walk:()=>goNamedDestination('workshop','bench'),skills:()=>workshop.state.skills,
+  changed:()=>{refreshMoonpool();wakeRender();music.cue('craft');}},journal);
+}
 const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined:rugs,
  alderBag:()=>town?.snapshot?.alderJoinery?{state:town.snapshot.alderJoinery,installed:town.snapshot.plot?.birdBox===true}:undefined,
  alderRack:walkToAlderRack,birdBox:arrangeAlderBirdBox,
@@ -1608,6 +1618,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },parcelJournal:()=>{
  parcel?.link('journal');
+ showLampLink(true);
  if(!localHollow)return;
  if(postMoth(morningStorage)!=='waiting'){
   const toggle=document.createElement('button');
@@ -1635,7 +1646,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   paragraph(localHollow.mossward?'Mossward drill passed. The hedge has applied for desk duty.':'Optional drill · visit the wide-sweep post and dodge the Mossward’s fan.'),next);
  body.append(entry);
 },
- parcelBench:()=>cleft?.bench(atWorkshopBench()),fieldJournal:body=>{
+ parcelBench:()=>{cleft?.bench(atWorkshopBench());showLampLink(false);},fieldJournal:body=>{
  mountHousingJournal(body);
  if(!townMode)coastalJournal(body);
  const briarAwards=town?.snapshot?.quest.awarded;
@@ -3078,7 +3089,7 @@ function activate(stop: Stop) {
     openPanel(stop.name);body.append(paragraph(stop.text));return;
   }
   if(cleft&&session.room===MOONPOOL&&!stop.transition){
-   visitMoonpool({body,open:openPanel,storage:morningStorage,sound:cue=>music.cue(cue),
+   visitMoonpool({body,open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
     walk:target=>goNamedDestination(MOONPOOL,target.id),refresh:()=>{refreshMoonpool();wakeRender();}},stop);
    return;
   }

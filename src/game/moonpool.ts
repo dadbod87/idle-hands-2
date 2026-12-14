@@ -7,13 +7,14 @@ export const CAVE_EXIT={id:'moonpool-exit',name:'Echo Cleft',point:{x:13,y:16},t
 export const WEST_MIRROR={id:'west-mirror',name:'West mirror',point:{x:6,y:9},text:'A shaft of moonlight catches in the glass.'};
 export const EAST_MIRROR={id:'east-mirror',name:'East mirror',point:{x:20,y:9},text:'A hinge squeaks in the dark.'};
 export const LOST_POST={id:'lost-post',name:'Dead letter office',point:{x:20,y:4},text:'Somewhere under the stone, a stamp is impatiently tapping.'};
+export const MICA_SEAM={id:'mica-seam',name:'Moon mica',point:{x:13,y:3},text:'Something glints above the north bank.'};
 export const POST_MAP={id:'post-map',name:'Sorting instructions',point:{x:10,y:14},text:'A waterlogged notice, dictated by a bat.'};
 export const CAVE:World={
  width:27,height:19,
  blocked:[[0,0,27,2],[0,2,2,17],[25,2,2,17],[2,17,23,2],
   [2,2,4,2],[22,2,3,2],[2,14,4,3],[21,14,4,3],
   [9,5,9,7],[11,4,5,1],[11,12,5,1],[5,7,3,2],[19,7,3,2],[19,2,3,2],[9,13,2,1]],
- stops:[CAVE_EXIT,WEST_MIRROR,EAST_MIRROR,LOST_POST,POST_MAP],
+ stops:[CAVE_EXIT,WEST_MIRROR,EAST_MIRROR,LOST_POST,POST_MAP,MICA_SEAM],
 };
 export const lightKey='ih2:solo:moonpool:v1:';
 export const directions=['north','east','south','west'] as const;

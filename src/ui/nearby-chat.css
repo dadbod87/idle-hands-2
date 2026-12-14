@@ -69,3 +69,7 @@
 .chat-find span{display:block;overflow-wrap:anywhere}
 .chat-find button{min-height:44px;margin-inline-end:4px}
 .chat-history [data-found]{background:#fff0b3;box-shadow:inset 4px 0 #79501d;padding-inline-start:8px}
+.chat-writing{display:flex;align-items:center;justify-content:flex-end;gap:.5em;flex-wrap:wrap;color:#435442;font-size:.88rem}
+.chat-writing button{margin-right:auto;min-height:44px}
+.chat-writing button[hidden]{display:none}
+.chat-writing .chat-low{font-weight:bold;color:#8d3419}

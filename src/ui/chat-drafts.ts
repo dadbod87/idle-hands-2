@@ -11,6 +11,10 @@ export function chatDrafts(room:ChatRoom){
   ['Need a hand','Anyone free to help with a quest?'],
   ['Find a crafter','Anyone here taking crafting orders?'],
   ['Briar Hollow','Who’s up for Briar Hollow? I owe the bear an apology.'],
+  ['Workshop visit','Want to compare workshop layouts? I need a second opinion on a suspicious chair.'],
+  ['Dodge practice','Anyone practicing dodges? The bear and I disagree about whose turn it was.'],
+  ['Bow politely','*bows so low the hat stays behind*'],
+  ['Applaud','*applauds with both idle hands*'],
   ['Thanks','Thanks! I’ll leave your name out of the incident report.'],
  ] as const;
 }

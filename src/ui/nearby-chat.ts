@@ -66,7 +66,7 @@ export class NearbyChatView {
  }
  private entries:NearbyMessage[]=[];
  private bubbles=new Map<string,NearbyMessage>();
- private view?:{find:ReturnType<typeof chatFind>;names:HTMLElement;drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
+ private view?:{undo:HTMLButtonElement;count:HTMLElement;prior?:string;find:ReturnType<typeof chatFind>;names:HTMLElement;drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
  private hiddenSpeech=false;
  private resident='';
  private muted=new Map<string,string>();
@@ -180,6 +180,7 @@ export class NearbyChatView {
   input.placeholder='Message';
   input.oninput=()=>{
    this.draft=input.value;
+   if(this.view)this.view.prior=undefined;
    if(this.retry&&this.retry.input.text!==this.draft.trim())this.retry=undefined;
    this.paintControls();
   };
@@ -194,6 +195,23 @@ export class NearbyChatView {
   send.onclick=()=>void this.post();
   const status=element('p','', 'chat-status');
   status.setAttribute('role','status');
+  const tools=element('div',undefined,'chat-writing');
+  const undo=element('button','Undo addition');
+  undo.type='button';
+  undo.onclick=()=>{
+   const view=this.view;
+   if(!view||view.input!==input||view.prior===undefined||this.sending||this.retry)return;
+   input.value=this.draft=view.prior;
+   view.prior=undefined;
+   this.paintControls();
+   status.textContent='Previous draft restored.';
+   input.focus();
+   input.setSelectionRange(input.value.length,input.value.length);
+  };
+  const count=element('span');
+  count.id='nearby-remaining';
+  input.setAttribute('aria-describedby',count.id);
+  tools.append(undo,count);
   composer.append(input,send);
   const activity=element('button','Activity journal','chat-activity');
   activity.type='button';
@@ -214,8 +232,8 @@ export class NearbyChatView {
   drafts.append(element('summary','Quick phrases'),element('p','Add to your draft. Edit before sending.'),names);
   drafts.ontoggle=()=>{if(drafts.open)this.paintNames();};
   const find=chatFind(list,()=>this.client.serverNow());
-  root.append(audience,find.root,list,jump,settings,this.speakerMutes(),drafts,label,composer,status,activity);
-  this.view={find,names,drafts,jump,root,list,input,send,status,audience};
+  root.append(audience,find.root,list,jump,settings,this.speakerMutes(),drafts,label,composer,tools,status,activity);
+  this.view={undo,count,find,names,drafts,jump,root,list,input,send,status,audience};
   this.host.body.append(root);
   this.paint();
   this.refresh();
@@ -292,6 +310,7 @@ export class NearbyChatView {
     if(!recent().includes(name)){this.paintNames();return;}
     const next=addressDraft(this.draft,name);
     if(next===null){view.status.textContent='That name won’t fit. Shorten your draft first.';return;}
+    if(next!==this.draft)view.prior=this.draft;
     view.input.value=this.draft=next;
     view.drafts.open=false;
     view.status.textContent='Nearby draft only. Everyone within earshot can hear it if you send.';
@@ -308,6 +327,12 @@ export class NearbyChatView {
   const room=this.host.room(),allowed=chatRoom(room);
   view.audience.textContent=allowed?ROOM_NAMES[room]+' · Residents within earshot.':'You can talk in the town square, Mossbank or Hidden Valley.';
   view.input.readOnly=this.sending;
+  if(!this.draft||this.sending||this.retry||!allowed||view.drafts.dataset.room!==room)view.prior=undefined;
+  view.undo.hidden=view.prior===undefined;
+  const remaining=CHAT_MAX_LENGTH-this.draft.length;
+  const caption=remaining+' characters left';
+  if(view.count.textContent!==caption)view.count.textContent=caption;
+  view.count.classList.toggle('chat-low',remaining<20);
   view.drafts.hidden=!allowed||this.sending||!!this.retry;
   if(allowed&&view.drafts.dataset.room!==room){
    view.drafts.dataset.room=room;
@@ -319,6 +344,7 @@ export class NearbyChatView {
      if(this.sending||this.retry||room!==this.host.room()||this.view!==view)return;
      const next=appendDraft(this.draft,line);
      if(next===null){view.status.textContent='That phrase won’t fit. Shorten your draft first.';return;}
+     if(next!==this.draft)view.prior=this.draft;
      view.input.value=this.draft=next;
      view.drafts.open=false;
      view.status.textContent='Draft updated. Press Send when ready.';

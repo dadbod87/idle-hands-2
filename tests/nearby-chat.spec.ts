@@ -44,7 +44,14 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
   await button(nell,'Briar Hollow').click();
   await expect(input).toHaveValue(/owe the bear/);
   expect(attempts).toBe(0);
+  await button(nell,'Undo addition').click();
+  await expect(input).toHaveValue('');
+  await nell.getByText('Quick phrases',{exact:true}).click();
+  await button(nell,'Applaud').click();
+  await expect(input).toHaveValue('*applauds with both idle hands*');
+  expect(attempts).toBe(0);
   await input.fill('');
+  await expect(button(nell,'Undo addition')).toBeHidden();
   await input.pressSequentially(reply);
   expect(await feet()).toEqual(before);
   await input.press('Enter');

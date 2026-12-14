@@ -1361,6 +1361,7 @@ function readPaperDoll():PaperDollView{
  const weapon=depths?depths.weapon:state?equippedFieldWeapon(state):null;
  const maxHealth=depths?.maxHealth??trainingHealth(state?.training);
  return {
+  deeds:!town&&state?{reported:state.reported,stamps:state.drySocks?.length??0,bell:state.shiftAward}:undefined,
   outfit:scene.dressFor(scene.residentId),fieldOutfit:isFieldRoute(session.room)||session.room===BRIAR_HOLLOW,
   look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves},
   coat:scene.workshopCoat,

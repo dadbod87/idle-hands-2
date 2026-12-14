@@ -1,0 +1,63 @@
+import {approvedTitle,titleKey,type Deed} from '../game/title-office.ts';
+import './title-office.css';
+
+export function selectedTitle(owner:string,deeds:Deed[]){
+ try{return approvedTitle(deeds,localStorage.getItem(titleKey(owner)));}catch{return undefined;}
+}
+export function titleOffice(owner:()=>string,read:()=>Deed[]){
+ const openedFor=owner();
+ const key=titleKey(openedFor);
+ const root=document.createElement('details');
+ root.className='title-office';
+ const heading=document.createElement('summary');
+ const introduction=document.createElement('p');
+ introduction.textContent='Deeds already done count. Choose one title for your Bag portrait on this browser. It changes no stats.';
+ const select=document.createElement('select');
+ select.setAttribute('aria-label','Review a title');
+ const panel=document.createElement('section');
+ const equip=document.createElement('button');
+ const retire=document.createElement('button');
+ equip.type=retire.type='button';retire.textContent='Use equipment honor';
+ const status=document.createElement('p');status.role='status';
+ const paint=(message='')=>{
+  const rows=read();
+  const current=selectedTitle(openedFor,rows);
+  const row=rows.find(d=>d.id===select.value)??rows.find(d=>d.name===current)??rows.find(d=>d.earned)??rows[0]!;
+  select.replaceChildren(...rows.map(d=>new Option((d.earned?'✓ ':'')+d.name,d.id)));
+  select.value=row.id;
+  heading.textContent='Title office · '+rows.filter(d=>d.earned).length+'/'+rows.length+(current?' · '+current:'');
+  const title=document.createElement('h3');title.textContent=row.name;
+  const story=document.createElement('p');
+  story.textContent=row.earned?row.story:'Application pending. The clerk has circled the following in red.';
+  const steps=document.createElement('ul');
+  for(const goal of row.goals){
+   const li=document.createElement('li');
+   li.dataset.done=String(goal.have===goal.need);
+   li.textContent=(goal.have===goal.need?'✓ ':'')+goal.label+' · '+goal.have+'/'+goal.need;
+   steps.append(li);
+  }
+  panel.replaceChildren(title,story,steps);
+  panel.dataset.earned=String(row.earned);
+  equip.textContent=current===row.name?'Wearing this title':'Wear this title';
+  equip.disabled=!row.earned||current===row.name;
+  retire.hidden=!current;
+  status.textContent=message;
+ };
+ const save=(value:string|null)=>{
+  if(!root.isConnected||openedFor!==owner())return;
+  if(value&&!approvedTitle(read(),value))return paint('That title is unavailable. Check the deeds again.');
+  try{
+   if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);
+   if(localStorage.getItem(key)!==value)throw Error();
+  }catch{return paint('Could not save your selection on this browser.');}
+  paint(value?'Title issued. Open Bag to see it.':'Your equipped honor can show again.');
+  select.focus({preventScroll:true});
+ };
+ equip.onclick=()=>save(select.value);
+ retire.onclick=()=>save(null);
+ select.onchange=()=>paint();
+ root.ontoggle=()=>{if(root.open&&owner()===openedFor)paint();};
+ root.append(heading,introduction,select,panel,equip,retire,status);
+ paint();
+ return root;
+}

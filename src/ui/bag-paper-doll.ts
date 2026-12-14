@@ -1,3 +1,4 @@
+import type {FieldDeeds} from '../game/title-office.ts';
 import {FittingMirror,type Fitting} from './fitting.ts';
 import {fieldHonor,milestoneStrip} from './field-milestones.ts';
 import {equippedPractice,skillHistory} from './equipped-practice.ts';
@@ -14,6 +15,8 @@ import {appendOutfitGear,kerchiefPreview,type OutfitLook} from './kerchief-previ
 import './bag-paper-doll.css';
 
 export type PaperDollView={
+  chosenTitle?:string;
+  deeds?:FieldDeeds;
   fitting?:Fitting;
   outfit?:Dress;
   fieldOutfit?:boolean;
@@ -166,11 +169,11 @@ export class BagPaperDoll{
     const skill=weapon&&data.marks!==undefined?equippedPractice(weapon,data.marks,data.training):null;
     if(skill)for(const row of skill.facts)list.push([row.label,row.value]);
     const history=skillHistory(data.practiceMarks??{},weapon);
-    const values=JSON.stringify([list,skill,history]);
+    const values=JSON.stringify([list,skill,history,data.chosenTitle]);
     if((changed||values!==this.values)&&this.figure.classList.contains('portrait-expanded'))this.mirror.paint(data);
     if(values===this.values)return;
     this.values=values;
-    const title=fieldHonor(weapon,data.marks??0);
+    const title=data.chosenTitle??fieldHonor(weapon,data.marks??0);
     this.honor.textContent=title?'✦ '+title:'';
     this.honor.hidden=!title;
     this.figure.toggleAttribute('data-honor',!!title);

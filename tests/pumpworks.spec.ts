@@ -1319,3 +1319,55 @@ for(const width of [320,667,1280]){
   }finally{await page.close();}
  });
 }
+
+import {createWorkshop} from '../src/game/live-workshop.ts';
+for(const width of [320,667,1280]){
+ test('Title office checks deeds and remembers a Bag honor without changing gear at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height:width===667?375:width===320?640:800},hasTouch:true});
+  try{
+   const save=createWorkshop(Date.now()-1000);
+   save.stats.plantersCrafted=save.stats.placed=save.stats.crafted=save.skills.making=1;
+   save.owned.planter=1;save.stats.planterPlacedAfterCraft=true;
+   save.placements['north-west']='planter';
+   await page.addInitScript(s=>{
+    if(localStorage.getItem('ih2:pumpworks:v1'))return;
+    localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+     version:1,revision:50,health:8,rod:'equipped',bow:'packed',oatcake:'packed',satchel:'carried',
+     weaponPractice:{rod:38},fight:null,recovering:false,cleared:true,reported:true,rematch:false,shiftAward:'silent',
+    }));
+   },save);
+   await page.goto('/');
+   const stored=()=>page.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
+   const original=await stored();
+   const office=page.locator('.title-office');
+   const choose=office.locator('select');
+   const open=async()=>{
+    await page.locator('#journal').tap();
+    await office.locator('summary').tap();
+   };
+   await open();
+   await choose.selectOption('quiet');
+   await expect(office.getByRole('button',{name:'Wear this title'})).toBeDisabled();
+   await choose.selectOption('inspector');
+   await office.getByRole('button',{name:'Wear this title'}).tap();
+   await expect(office).toContainText('Title issued');
+   await office.scrollIntoViewIfNeeded();
+   expect(await office.evaluate(c=>c.scrollWidth<=c.clientWidth)).toBe(true);
+   await page.screenshot({path:info.outputPath('title-'+width+'.png')});
+   await page.reload();
+   await page.locator('#bag').tap();
+   await bagPocket(page,'equipment').tap();
+   await page.getByRole('button',{name:'Enlarge equipped portrait'}).tap();
+   await expect(page.locator('.field-honor')).toContainText('Damp Inspector');
+   await close(page).click();
+   await open();
+   await office.getByRole('button',{name:'Use equipment honor'}).tap();
+   await close(page).click();
+   await page.locator('#bag').tap();
+   await bagPocket(page,'equipment').tap();
+   await expect(page.locator('.field-honor')).toContainText('Inspector of suspicious puddles');
+   expect(await stored()).toEqual(original);
+  }finally{await page.close();}
+ });
+}

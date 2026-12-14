@@ -1,3 +1,11 @@
+## December 14 · Inkwood wildlife and the garden catalog
+
+Resume IH2-248 at cb33f855 or later on feat/stormhart-footwork. After Pip hands over the signed receipt, open Journal → Inkwood sketchbook. Visit the birdwatching sign to start a trail. Day, night and drizzle favor different subjects. A missed approach or a reload keeps the sighting. Return to the sign between sketches. All three are optional and local.
+
+In the shared practice town open Housing registry → Arrange your yard → Fence. House, Garden and Gate preview all eight designs. The first uses your actual exterior, the second hides it to show the orchard and corners, and the third shows the hardware. Yard items are omitted in the preview. Pinning still requires the corresponding furnishing.
+
+4fb79eac passed 1,241 isolated checks and a database restart. At 269b7986 the first browser group passed 213 of 214. The clock test read the scene before it was ready. It reproduced alone and passed four focused runs with the guard in 5db33b4b. Inspect the other two groups and cb33f855 server logs before repeating. No hosted run, deployment or merge.
+
 ## December 14 · Moon mica and the portrait studio
 
 Resume IH2-248 at 4fb79eac or later on feat/stormhart-footwork. In solo Moonpool turn the west mirror east and the east mirror west. Inspect the seam on the north wall, then follow the Journal to the work bench. Try the reusable lamp, refit it and put it away. Gathering 2 unlocks violet opal and Making 2 unlocks brass vines. The other light route still opens the post office. Stamp now flies above the hat when turning.

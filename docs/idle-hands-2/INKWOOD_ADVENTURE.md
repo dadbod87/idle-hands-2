@@ -22,7 +22,11 @@ Build one adventure people will tell friends about before multiplying regions. E
 
 **Between the mirrors, ba8dba53.** Turn the mirrors toward each other for a different light path. Take one reusable moon mica flake from the north seam and fit it as a workshop lamp. Lagoon and Honey are available immediately. Gathering level 2 adds violet opal. Making level 2 adds brass vines. Refit or remove it without consuming bag items. This branch is independent of recruiting Stamp.
 
-**Remaining design work.** Consider a second route to the plate and a creature with its own readable behavior outside the safe cave. Preserve every existing receipt, plate and print. A shared visitor story will need server-owned proof.
+**Wildlife, 757e851e and 8d116853.** After the receipt, take a field sketchbook to the lookout. Clues lead to a fox, owl or snail. Watch the animal, choose how to approach and collect a page. The next track always leads to an unseen subject. A wrong answer costs nothing. Completing the book earns a local acknowledgment. The animals appear beside existing stops, with no new collisions.
+
+**Garden catalog, cb33f855.** A shared owner can compare each path, orchard and gate with their house, lift the house for a garden view or study the hardware. Cosmetic previews are free. The existing server checks still govern pinned designs.
+
+**Remaining design work.** Consider a second route to the plate and a more independent roaming encounter outside the safe cave. Preserve every existing receipt, plate and print. A shared visitor story will need server-owned proof.
 
 1. Let Pip or a tavern regular mention a parcel addressed to a tree that moved. Connect this lead to the existing post route. Reading a clue is free. Let players prepare at a bench, cook or fish without forcing a shopping list.
 2. Follow the bridge into Inkwood. Build the solo journey first, with a valid solo crossing that cannot grant shared restoration credit. Preserve existing shared bridge work. Provide a quiet gathering loop and an optional risky fork that reunite at a distinctive landmark.

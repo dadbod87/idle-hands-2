@@ -1,3 +1,4 @@
+import {roomPlans} from './room-plans.ts';
 import {titleDeeds} from '../game/title-office.ts';
 import {titleOffice,selectedTitle} from './title-office.ts';
 import type {Fitting} from './fitting.ts';
@@ -671,6 +672,11 @@ export class WorkshopUI {
    folio.append(heading,this.prints.root);
    b.append(folio);
    if(this.host.rugs)b.append(workshopRugs(this.host.rugs,this.host.walkToWorkshop,this.host.inside(),rug=>roomSample(this.state,rug,prints.selected())));
+   if(!this.remote)b.append(roomPlans({
+    owner:()=>this.host.owner?.()??'local',inside:()=>this.host.inside(),read:()=>this.state,
+    render:placements=>roomSample({...this.state,placements},this.host.rugs?.read()??'hearth',prints.selected()),
+    submit:cmd=>this.remote?undefined:this.dispatch(cmd),
+   }));
   }
   if(this.host.recentFieldNotes){
    const notes=document.createElement('details');notes.className='journal-recent-notes';

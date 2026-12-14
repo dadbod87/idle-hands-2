@@ -1,0 +1,6 @@
+.room-plans { padding:.3rem .6rem; border:1px solid #805b39; border-radius:.5rem; background:#f5e8c5; color:#2c392e; margin:.6em 0; overflow-wrap:anywhere; }
+.room-plans summary { min-height:44px; font-weight:bold; cursor:pointer; padding-block:.75em; }
+.room-plans :is(button,input,select) { width:100%; box-sizing:border-box; min-height:44px; margin:.25em 0; font:inherit; white-space:normal; }
+.room-plans :is(input,select) { padding:.35em; background:#fff9e8; border:1px solid #855d42; color:#2c392e; }
+.room-plans .room-plan-art { max-width:358px; margin:.6em auto; }
+.room-plans [role=status] { border-left:4px solid #32624b; padding-left:.5em; }

@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createWorkshop,PLACEMENT_SLOTS} from '../src/game/live-workshop.ts';
+import {arrangeRoom,parsePlan,planKey,type Layout} from '../src/game/room-plans.ts';
+
+test('Furniture plans reject corrupt or unknown objects and separate residents',()=>{
+ const layout=createWorkshop(0).placements;
+ const raw={name:'Seat tax',layout};
+ assert.deepEqual(parsePlan(JSON.stringify(raw)),raw);
+ for(const value of ['{','null',JSON.stringify({...raw,name:''}),JSON.stringify({...raw,layout:{}}),
+  JSON.stringify({...raw,layout:{...layout,'north-west':'unknown'}})])assert.equal(parsePlan(value),null);
+ assert.notEqual(planKey('town',1),planKey('town',2));
+ assert.notEqual(planKey('town',1),planKey('solo',1));
+});
+
+test('Every rearrangement preserves matched copies, frees cycles and fits actual ownership',()=>{
+ const state=createWorkshop(0);
+ const props=['stool','lamp','stool','crate','shelf',null] as const;
+ Object.assign(state.owned,{stool:2,lamp:1,crate:1,shelf:1});
+ const layout=(ids:readonly Layout[keyof Layout][])=>Object.fromEntries(PLACEMENT_SLOTS.map(({id},i)=>[id,ids[i]])) as Layout;
+ const visit=(chosen:typeof props[number][],left:typeof props[number][])=>{
+  if(left.length){
+   left.forEach((p,i)=>visit([...chosen,p],left.filter((_,j)=>i!==j)));
+   return;
+  }
+  const goal=layout(chosen);
+  for(const start of [layout(props),layout([...props].reverse()),state.placements]){
+   const room={...start};
+   const {moves,missing}=arrangeRoom({...state,placements:room},goal);
+   assert.deepEqual(missing,[]);
+   assert.ok(moves.length<=12);
+   for(const move of moves){
+    assert.notEqual(room[move.slot],goal[move.slot]);
+    if(move.kind==='remove')room[move.slot]=null;
+    else{
+     assert.equal(room[move.slot],null);
+     if(move.fromSlot){
+      assert.equal(room[move.fromSlot],move.prop);
+      assert.notEqual(goal[move.fromSlot],move.prop);
+      room[move.fromSlot]=null;
+     }
+     room[move.slot]=move.prop;
+     assert.ok(Object.values(room).filter(p=>p===move.prop).length<=(state.owned[move.prop]??0));
+    }
+   }
+   assert.deepEqual(room,goal);
+  }
+ };
+ visit([], [...props]);
+ state.owned.stool=1;
+ assert.deepEqual(arrangeRoom(state,layout(props)),{moves:[],missing:['stool']});
+});

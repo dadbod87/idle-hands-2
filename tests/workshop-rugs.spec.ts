@@ -154,3 +154,60 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   }finally{await page.close();}
  });
 }
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Furniture plans · save, move, restore and check the room after reload at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
+  const save=createWorkshop(Date.now());
+  save.owned.stool=1;
+  save.placements['north-east']='stool';
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await page.addInitScript(save=>{
+    if(localStorage.getItem('ih2:workshop:v2'))return;
+    localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:9,y:10}}));
+   },save);
+   await page.goto('/');
+   const panel=page.locator('.room-plans');
+   const open=async()=>{
+    await expect(page.locator('#location')).toHaveAttribute('data-room','workshop');
+    await page.locator('#journal').tap();
+    await panel.locator('summary').tap();
+   };
+   const press=(name:string|RegExp)=>panel.getByRole('button',{name}).tap();
+   await open();
+   await panel.getByLabel('Plan name').fill('Window seat');
+   await press('Save current room');
+   await expect(panel.getByRole('status')).toContainText('Plan saved');
+   await page.keyboard.press('Escape');
+   await page.locator('#bag').tap();
+   await page.getByRole('button',{name:'Arrange furniture',exact:true}).tap();
+   await page.getByLabel('Furniture to place').selectOption('stool');
+   await page.locator('[data-slot=south-west]').tap();
+   await page.locator('[data-placement-confirm]').tap();
+   await page.keyboard.press('Escape');
+   await open();
+   await expect(panel.getByRole('status')).toContainText('1 move left');
+   await press('Replace with current room');
+   await press('Cancel');
+   await press('Show current room');
+   await expect(panel.locator('[data-plan-slot=south-west]')).toHaveCount(1);
+   await press('Show saved plan');
+   await expect(panel.locator('[data-plan-slot=north-east]')).toHaveCount(1);
+   await panel.getByRole('status').scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('plans-'+width+'.png')});
+   await press(/^Move /);
+   await expect(panel.getByRole('status')).toContainText('Everything in place');
+   await page.reload();
+   await open();
+   await expect(panel.getByLabel('Plan name')).toHaveValue('Window seat');
+   await expect(panel.getByRole('status')).toContainText('Everything in place');
+   await press('Show current room');
+   await expect(panel.locator('[data-plan-slot=north-east]')).toHaveCount(1);
+   await expect(panel.locator('[data-plan-slot]')).toHaveCount(1);
+   expect(errors).toEqual([]);
+  }finally{await page.close();}
+ });
+}

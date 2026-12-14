@@ -1,0 +1,654 @@
+[
+ {
+  "name": "fixed",
+  "options": [],
+  "ordinary": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--jitter"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 613,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--loss"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 672,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 108,
+   "lateSnapshot": 19,
+   "other": 0
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--jitter",
+   "--loss"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 1323,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 64,
+   "lateSnapshot": 29,
+   "other": 0
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 5598,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--jitter",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 5627,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 50,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--loss",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 6092,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 493,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--jitter",
+   "--loss",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 6124,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 498,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "variation",
+  "options": [],
+  "ordinary": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--jitter"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 418,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--loss"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 529,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 55,
+   "lateSnapshot": 16,
+   "other": 0
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--jitter",
+   "--loss"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 996,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 43,
+   "lateSnapshot": 35,
+   "other": 0
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 4976,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--jitter",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 4898,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--loss",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 5498,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 286,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--jitter",
+   "--loss",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 5383,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 311,
+   "lateSnapshot": 3,
+   "other": 0
+  }
+ },
+ {
+  "name": "busy",
+  "options": [],
+  "ordinary": {
+   "ordinaryDeadline": 207,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--jitter"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 785,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--loss"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 906,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 63,
+   "lateSnapshot": 67,
+   "other": 0
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--jitter",
+   "--loss"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 1457,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 66,
+   "lateSnapshot": 125,
+   "other": 0
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 5196,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--jitter",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 5382,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 67,
+   "lateSnapshot": 1,
+   "other": 0
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--loss",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 5863,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 451,
+   "lateSnapshot": 10,
+   "other": 0
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--jitter",
+   "--loss",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 5817,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 0,
+   "oldInput": 516,
+   "lateSnapshot": 63,
+   "other": 0
+  }
+ },
+ {
+  "name": "stall",
+  "options": [],
+  "ordinary": {
+   "ordinaryDeadline": 614,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 442,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--jitter"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 1036,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 433,
+   "oldInput": 1,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--loss"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 1105,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 424,
+   "oldInput": 91,
+   "lateSnapshot": 21,
+   "other": 0
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--jitter",
+   "--loss"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 1657,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 557,
+   "oldInput": 56,
+   "lateSnapshot": 43,
+   "other": 0
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 6292,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 1576,
+   "oldInput": 108,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--jitter",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 6032,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 1709,
+   "oldInput": 172,
+   "lateSnapshot": 0,
+   "other": 0
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--loss",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 6478,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 1784,
+   "oldInput": 531,
+   "lateSnapshot": 1,
+   "other": 0
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--jitter",
+   "--loss",
+   "--late"
+  ],
+  "ordinary": {
+   "ordinaryDeadline": 6397,
+   "observationGap": 0,
+   "oldInput": 0,
+   "lateSnapshot": 0,
+   "other": 0
+  },
+  "continuous": {
+   "ordinaryDeadline": 0,
+   "observationGap": 1737,
+   "oldInput": 535,
+   "lateSnapshot": 6,
+   "other": 0
+  }
+ }
+]

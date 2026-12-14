@@ -18,7 +18,9 @@ for(const [name,schedule] of Object.entries(cadence))for(let mask=0;mask<8;mask+
    totals[key]=data.clients.reduce((s,c)=>s+c[key],0);
   }
   assert.equal(totals.wins,totals.receipts);
-  return {...totals,ticks:data.ticks,maxGap:data.maxGap,dropped:data.dropped??0,stale:data.stale??0};
+  const cancellations=data.cancellations;
+  assert.equal(Object.values(cancellations).reduce((sum,n)=>sum+n,0),totals.expired);
+  return {...totals,cancellations,ticks:data.ticks,maxGap:data.maxGap,dropped:data.dropped??0,stale:data.stale??0};
  };
  const ordinary=run(false),continuous=run(true);
  assert.equal(ordinary.ticks,continuous.ticks);

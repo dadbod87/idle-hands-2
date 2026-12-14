@@ -39,6 +39,15 @@ function delivery(c,sequence){
  const noise=jitter?((sequence*127+c.lag*31)%151)-75:0;
  return Math.max(0,c.lag+noise);
 }
+// Record the first failing delivery guard without weakening the actual poll.
+const cancellations={ordinaryDeadline:0,observationGap:0,oldInput:0,lateSnapshot:0,other:0};
+function classify(pending,view,now){
+ if(now<=pending.contact+260)return 'other';
+ if(decide===checkCounter)return 'ordinaryDeadline';
+ if(pending.lastPoll===undefined||now<pending.lastPoll||now-pending.lastPoll>100)return 'observationGap';
+ if(view.serverAt>pending.contact+260)return 'lateSnapshot';
+ return now>pending.contact+420?'oldInput':'other';
+}
 const clients=Array.from({length:10},(_,i)=>({id:'local-'+i,lag:high?150+i*15:i*20,wins:0,expired:0,fired:0,
  canceled:0,queued:0,receipts:0,round:0,mail:[]}));
 function reset(c,now){
@@ -107,7 +116,7 @@ async function tick(c,now){
   if(c.pending)c.queued++;
  }
  const decision=c.pending?decide(c.pending,c.view,now):null;
- if(decision==='cancel'){c.pending=null;c.expired++;}
+ if(decision==='cancel'){cancellations[classify(c.pending,c.view,now)]++;c.pending=null;c.expired++;}
  if(decision==='swing'){c.fired++;c.pending=null;}
  if(decision==='swing'||foe.phase==='opening'&&now>=(c.view.field.readyAt??0)&&!c.pending){
   const intent={id:randomUUID(),encounter:c.view.encounter,action:'strike'};
@@ -126,7 +135,7 @@ async function tick(c,now){
 }
 let ticks=0,last=start,maxGap=0,reportAt=start+60000;
 function report(){
- console.log(JSON.stringify({cleared,...(loss?{dropped}:{}),...(jitter||high?{jitter,high,delivered,stale}:{}),...(schedule?{virtual:true,schedule}:{}),elapsed:Math.round((time()-start)/1000),ticks,maxGap:Math.round(maxGap),
+ console.log(JSON.stringify({cleared,...(loss?{dropped}:{}),...(jitter||high?{jitter,high,delivered,stale}:{}),...(schedule?{virtual:true,schedule,cancellations}:{}),elapsed:Math.round((time()-start)/1000),ticks,maxGap:Math.round(maxGap),
   clients:clients.map(({lag,wins,fired,expired,canceled,queued,receipts})=>({lag,wins,fired,expired,canceled,queued,receipts}))}));
 }
 while(time()<deadline&&(!process.env.IH2_STOP_AT||Date.now()<Number(process.env.IH2_STOP_AT))){

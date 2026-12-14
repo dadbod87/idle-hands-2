@@ -539,3 +539,9 @@ Node 24 · npm test passed 933 with 85 skips. The focused review and Quickstep t
 A recovered offline Chrome run timed out reading the third target at 2/4. The captured cap was partly behind a traveler. Ten diagnostic rounds on the previous rendering also passed, so the exact cause remains uncertain. Keep the chalk ring underfoot and draw the small acorn separately above characters. No change to where a tap lands or how a receipt is earned.
 
 After npm run build:briar, use node tools/briar/audit-browser.mjs 50. The runner identifies visible kernels from canvas pixels and taps below them. The first five rounds passed, as did 104 focused Briar tests and a separate two-round capture on 320 and 667. Watch for the previous dodge text competing with the next warning. Physical phones remain open.
+
+## December 14 · Court Day replay complete
+
+[Recovered comparison](morning-court.json) covers 448,000 scripted Court Days. Five attempts needed a walk back from the posts and one active fight needed more than 45 seconds. With these continuations all finished. The original six timeouts remain part of the baseline. Of 110,913 appeals, 31,699 improved a score. A perfect day means 18 seals and 357,508 simulated days reached that score. The simulated aim, reaction and frame settings are deliberately varied and do not predict human results.
+
+Use the [Mac handoff](../../idle-hands-2/handoffs/2026-12-14-mac.md) replay command with --radius=.55, .48, .35 and .17, --step or --walk, --slow or --normal, and --manual or --center. Each of 32 combinations has seven reaction delays. Omit --reenter and --finish-active for the original. The comparison required identical unaffected rows, histogram totals of 2,000 per row, zero remaining timeouts and one recorded extension for each original timeout. The long fight needs no new time limit. Keep the return route available when a traveler slips past the posts.

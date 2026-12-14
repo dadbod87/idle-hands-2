@@ -73,3 +73,4 @@
 .chat-writing button{margin-right:auto;min-height:44px}
 .chat-writing button[hidden]{display:none}
 .chat-writing .chat-low{font-weight:bold;color:#8d3419}
+.chat-meeting{display:block;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;margin:.35rem 0;padding:.4rem .7rem}

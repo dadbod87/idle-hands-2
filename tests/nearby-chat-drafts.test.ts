@@ -24,3 +24,21 @@ test('addressing a nearby speaker respects room, recency, mute and the whole exi
  assert.equal(addressDraft('Jun, Need help?','Jun'),'Jun, Need help?');
  assert.equal(addressDraft('x'.repeat(178),'Jun'),null);
 });
+
+import {meetings,meetingFor} from '../src/ui/chat-drafts.ts';
+import {Session} from '../src/game/session.ts';
+
+test('nearby invitations offer only authored same-room walks to reachable non-door stops',()=>{
+ for(const room of CHAT_ROOMS)for(const meeting of meetings[room]){
+  const entry={room,text:meeting.line,id:crypto.randomUUID(),senderId:'pip',senderName:'Pip',sentAt:1,sequence:2};
+  assert.equal(meetingFor(entry,room,CHAT_HISTORY_MS)?.id,meeting.id);
+  assert.equal(meetingFor(entry,room,CHAT_HISTORY_MS+1),undefined);
+  assert.equal(meetingFor(entry,'elsewhere',1),undefined);
+  assert.equal(meetingFor({...entry,text:'No! '+entry.text},room,1),undefined);
+  const session=new Session(undefined,undefined,true);
+  session.enter(room);
+  const goal=session.stops.find(s=>s.id===meeting.id)!;
+  assert.ok(goal&&!goal.transition);
+  assert.ok(session.walk(goal.point),meeting.id);
+ }
+});

@@ -1,6 +1,6 @@
 import {chatFind} from './chat-find.ts';
 import {ChatUnread} from './chat-unread.ts';
-import {chatDrafts,appendDraft,recentNames,addressDraft} from './chat-drafts.ts';
+import {meetingFor,chatDrafts,appendDraft,recentNames,addressDraft} from './chat-drafts.ts';
 import {
  CHAT_BUBBLE_MS,CHAT_HISTORY_LIMIT,CHAT_HISTORY_MS,CHAT_MAX_LENGTH,chatInputSchema,chatRoom,
  type ChatInput,type NearbyMessage,
@@ -13,6 +13,7 @@ type ChatHost={
  room:()=>string;
  ready:()=>boolean;
  activity:()=>void;
+ walkToMeeting:(id:string)=>boolean;
 };
 const ROOM_NAMES={square:'Town square',mossbank:'Mossbank', 'hidden-valley':'Hidden Valley'};
 const MUTE_LIMIT=24;
@@ -229,7 +230,7 @@ export class NearbyChatView {
   };
   const drafts=element('details',undefined,'chat-drafts');
   const names=element('div',undefined,'chat-names');
-  drafts.append(element('summary','Quick phrases'),element('p','Add to your draft. Edit before sending.'),names);
+  drafts.append(element('summary','Quick phrases'),element('p','Add to your draft. Send a landmark invitation on its own to offer a walk.'),names);
   drafts.ontoggle=()=>{if(drafts.open)this.paintNames();};
   const find=chatFind(list,()=>this.client.serverNow());
   root.append(audience,find.root,list,jump,settings,this.speakerMutes(),drafts,label,composer,tools,status,activity);
@@ -379,6 +380,23 @@ export class NearbyChatView {
    message.dir='auto';
    label.append(name,stamp,element('span',ROOM_NAMES[entry.room]));
    row.append(label,message);
+   const meeting=meetingFor(entry,this.host.room(),this.client.serverNow());
+   if(meeting){
+    const walk=element('button','Walk to '+meeting.place,'chat-meeting');
+    walk.type='button';
+    walk.onclick=()=>{
+     if(this.view!==view||!walk.isConnected)return;
+     if(!this.entries.includes(entry)||this.muted.has(entry.senderId)||
+        !meetingFor(entry,this.host.room(),this.client.serverNow())){
+      view.status.textContent='That invitation is no longer available here.';return;
+     }
+     if(this.sending||this.retry||!this.host.ready()){
+      view.status.textContent='Finish sending and wait for the town before walking.';return;
+     }
+     if(!this.host.walkToMeeting(meeting.id))view.status.textContent='That walk is unavailable right now.';
+    };
+    row.append(walk);
+   }
    return row;
   });
   view.list.replaceChildren(...(rows.length?rows:[element('li',this.entries.length?

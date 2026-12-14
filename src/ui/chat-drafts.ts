@@ -1,5 +1,27 @@
 import {CHAT_MAX_LENGTH,CHAT_HISTORY_MS,type NearbyMessage,type ChatRoom} from '../game/nearby-chat.ts';
 
+// An invitation is ordinary editable chat. Only exact, locally authored
+// text can offer a trip, never an arbitrary player-supplied route.
+export const meetings={
+ square:[
+  {id:'cafe',place:'the café',line:'Meet me at the café? I’ve booked a table for two and a radish.'},
+  {id:'bridge',place:'the bridge committee',line:'Meet me at the bridge committee? We can cross that meeting when we get to it.'},
+ ],
+ mossbank:[
+  {id:'mossbank-mill',place:'the sawmill',line:'Meet me at the sawmill? I think Wren saw us coming.'},
+  {id:'mossbank-flume',place:'the flume landing',line:'Meet me at the flume landing? Bring your second-best socks.'},
+ ],
+ 'hidden-valley':[
+  {id:'valley-overlook',place:'the terrace overlook',line:'Meet me at the terrace overlook? The view has agreed to be spectacular.'},
+  {id:'valley-cider-court',place:'the cider court',line:'Meet me at the cider court? I have a pressing question.'},
+ ],
+} as const;
+
+export function meetingFor(entry:NearbyMessage,room:string,now:number){
+ if(entry.room!==room||entry.sentAt+CHAT_HISTORY_MS<=now)return;
+ return meetings[entry.room].find(stop=>entry.text===stop.line);
+}
+
 const meetingPlaces={
  square:'Meet me in the town square?',
  mossbank:'Meet me at Mossbank?',
@@ -8,6 +30,7 @@ const meetingPlaces={
 export function chatDrafts(room:ChatRoom){
  return [
   ['Meet up',meetingPlaces[room]],
+  ...meetings[room].map(stop=>['Meet at '+stop.place,stop.line] as const),
   ['Need a hand','Anyone free to help with a quest?'],
   ['Find a crafter','Anyone here taking crafting orders?'],
   ['Briar Hollow','Who’s up for Briar Hollow? I owe the bear an apology.'],

@@ -41,6 +41,12 @@ test('Nearby chat shows literal speech, one retried receipt and a journal after 
    await route.continue();
   });
   await nell.getByText('Quick phrases',{exact:true}).click();
+  await button(nell,'Meet at the café').click();
+  await expect(input).toHaveValue(/table for two and a radish/);
+  expect(attempts).toBe(0);
+  expect(await feet()).toEqual(before);
+  await button(nell,'Undo addition').click();
+  await nell.getByText('Quick phrases',{exact:true}).click();
   await button(nell,'Briar Hollow').click();
   await expect(input).toHaveValue(/owe the bear/);
   expect(attempts).toBe(0);

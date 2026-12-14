@@ -934,6 +934,12 @@ if(town){
  scene.waveTime=town.serverNow;
  scene.depthsView=()=>town.depthsView;
  nearbyChat=new NearbyChatView(town,{body,open:()=>openPanel('Nearby chat'),room:()=>session.room,
+  walkToMeeting:id=>{
+   const stop=session.stops.find(stop=>stop.id===id&&!stop.transition);
+   if(!stop||!routeAvailable())return false;
+   walkToPlace(stop);
+   return true;
+  },
   ready:()=>!needResync&&!transitionBusy&&contextKey(session.room,homePlotId)===confirmedContext,
   activity:()=>personalTool('journal'),
  });

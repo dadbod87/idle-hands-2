@@ -1,3 +1,5 @@
+import {sketchLink} from './ui/inkwood-wildlife.ts';
+import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
 import {lampLink} from './ui/moon-lamp.ts';
 import {readLamp,hasMica} from './game/moon-mica.ts';
 import {MOONPOOL,CAVE_EXIT,postMoth,readMirrors,setPostMoth,lightKey} from './game/moonpool.ts';
@@ -345,6 +347,20 @@ sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
 const localHollow=townMode?null:new SoloHollow(morningStorage);
+function refreshTracks(){
+ scene.trackedAnimal=readSketches(morningStorage)?.active??null;
+}
+function showSketchLink(place:Site|'journal'){
+ if(townMode)return;
+ sketchLink({body,storage:morningStorage,open:openPanel,sky:()=>scene.climateState(),
+  walk:(site,arrival)=>goNamedDestination('trail',site,()=>{
+   const stop=session.stops.find(s=>s.id===site);
+   if(stop)placeArrival(stop);
+   arrival();
+  }),
+  at:site=>session.room==='trail'&&session.stops.some(stop=>stop.id===site&&session.canInspect(stop)),
+  changed:()=>{refreshTracks();wakeRender();music.cue('gather');}},place);
+}
 function refreshMoonpool(){
  scene.moonpool=readMirrors(morningStorage);
  scene.micaTaken=hasMica(morningStorage);
@@ -352,7 +368,10 @@ function refreshMoonpool(){
  scene.stampFollows=postMoth(morningStorage)==='following';
 }
 if(!townMode){
- refreshMoonpool();
+ refreshMoonpool();refreshTracks();
+ window.addEventListener('storage',event=>{
+  if(!event.key||event.key===wildlifeKey||event.key.startsWith('ih2:solo:unclaimed:')){refreshTracks();wakeRender();}
+ });
  window.addEventListener('storage',event=>{if(!event.key||event.key.startsWith(lightKey)){refreshMoonpool();wakeRender();}});
 }
 const cleft=townMode?null:new EchoCleft({
@@ -1618,6 +1637,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },parcelJournal:()=>{
  parcel?.link('journal');
+ showSketchLink('journal');
  showLampLink(true);
  if(!localHollow)return;
  if(postMoth(morningStorage)!=='waiting'){
@@ -3095,7 +3115,7 @@ function activate(stop: Stop) {
   }
   if(cleft&&session.room==='trail'&&stop.id===ECHO_CLEFT.id){cleft.cave();return;}
   if(parcel&&session.room==='trail'&&(stop.id==='trailhead'||stop.id==='lookout'||stop.id==='old-sign')){
-    parcel.show(stop.id);return;
+    parcel.show(stop.id);showSketchLink(stop.id);return;
   }
   if(town&&session.room==='trail'&&(TRAIL_LANDMARK_IDS as readonly string[]).includes(stop.id)){townUI!.showTrail(stop.id);return;}
   if(!town&&(stop.id==='plot'||stop.id==='home-front')){openSharedTownChoice(stop.id==='plot'?'Housing Registry':'Home visits',stop.id==='plot'?stop.text:'Earned homes and their front doors are in shared practice. Your browser-only workshop stays saved separately.');return;}

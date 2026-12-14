@@ -1,3 +1,7 @@
+## December 14 · Garden walks and the illustrated first job
+
+Resume IH2-248 on feat/stormhart-footwork at 88cd88e5 or a descendant. Read the [updated Mac handoff](handoffs/2026-12-14-mac.md) and [quality backlog](PLAYABLE_QUALITY.md) first. Preserve the checkout and saves. The solo archive and shared practice town have different features. In solo, open Journal to see the first reward and travel to missing materials. In shared play, try the street directory at dusk and swap front displays at the Registry. Compare the same door as a visitor. Do not infer release acceptance from the local checks.
+
 ## December 14 · Reading the fight at dusk
 
 Resume IH2-248 at ecd17ff5 or newer on feat/stormhart-footwork. Inspect the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting any tests. Compare the direction of the light on the square, residents, gear and buildings. Try the Meadow with two residents and check that only the marked traveler gets the warning to step clear. See [evidence](../evidence/IH2-248/README.md). The visual review across the whole game is ongoing. Uncoached combat, handheld and listening checks remain open.

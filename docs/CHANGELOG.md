@@ -1,3 +1,7 @@
+## December 14 · The fish voted against a plaque
+
+Pin a fence from an owned furnishing at the Housing Registry. Open gates, weathered posts, orchard corners and eight approaches now distinguish Clover Court frontages. Leave the setting on Automatic to keep the street and display rules. In the solo coastal trip, return to the Old mooring through the Logbook after marking it. Release three fish for a sign and a star. Follow the evening reflections below the beacon and the sails.
+
 ## December 14 · The fireflies have declined to pay rent
 
 In the shared town, open the street directory and take a garden walk. Pick a fence you like and stop outside the gate. Inspect if you want to visit.

@@ -1,3 +1,7 @@
+## December 14 afternoon · At the garden gate and the Old mooring
+
+Continue IH2-248 on feat/stormhart-footwork at 79f039f6 or a descendant. See the [Mac handoff](handoffs/2026-12-14-mac.md) before starting any new checks. A favorite gate can follow a household's taste independently of where a planter sits. A new local catch-and-release lesson at Bellwether rewards observation with a sign that travels between estates. Keep the shared town and coastal saves separate.
+
 ## December 14 · Garden walks and the illustrated first job
 
 Resume IH2-248 on feat/stormhart-footwork at 0beae158 or a descendant. Read the [updated Mac handoff](handoffs/2026-12-14-mac.md) and [quality backlog](PLAYABLE_QUALITY.md) first. Preserve the checkout and saves. The solo archive and shared practice town have different features. In solo, open Journal to see the first reward and travel to missing materials. In shared play, try the street directory at dusk and swap front displays at the Registry. Compare the same door as a visitor. Do not infer release acceptance from the local checks.

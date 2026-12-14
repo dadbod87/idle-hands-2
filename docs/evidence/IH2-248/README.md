@@ -963,3 +963,9 @@ At bb6f8553 the disposable server suite passed 1,201 checks with zero skips and 
 ### Real elapsed garden return
 
 On Dec 14 the morning portable artifact's disposable offline Chrome profile completed the original five-minute radish, thirty-minute radish and four-hour marigold. After interruption of the watcher, reopened the original saved profile and resumed the pending deadlines. The last harvest occurred at 11:30:16 Pacific. A further independent browser restart read two radishes, one marigold and three empty beds. No clock adjustment. This is a persistence result for that morning build, separate from later accelerated browser fixtures.
+
+### Clear evenings · 04fc1355
+
+Public front displays now influence the fireflies above the verge. The display is cosmetic. One graphics layer per neighborhood updates at most once every 80 ms of ambient time. It culls off-screen lots and stops for reduced motion, hidden documents, daylight and wet or cloudy weather. Reviewed WorldScene's public anchor, current front prop and light-strength inputs. No additional position samples, messages or saved flags. Repositioned the first version after the ironwork obscured too many lights.
+
+Verified day, dusk and night in the same fictional block at 1440, 360 and 844 widths. At dusk and night 9, 2 and 6 lights respectively were in view, with changing animation frames. None in daylight or after enabling reduced motion. At all nine settings the stationary sample median was 16.7 ms and no interval exceeded 34 ms. Both residential browser checks passed with smoke, home visits, window alignment, night animation and reduced motion. The separate capture worker reported all three cases successful before slow browser teardown. No physical device claim.

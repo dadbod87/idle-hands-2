@@ -273,7 +273,7 @@ for(const device of [
       await act('Wear Valve-runner Helmet');
       await expect(hat).toContainText('Wearing');
       await screenshot('valve-runner-in-gear');
-      const texture=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.headwear?.texture);
+      const texture=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.headwear?.texture);
       await act('Close panel');
       await expect.poll(texture).toBe('headwear-valve');
       await page.reload();

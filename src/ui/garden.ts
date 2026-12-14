@@ -193,7 +193,7 @@ export class GardenUI{
    }
    setDisabled(reviewHarvest,this.isSaving);
    const previousNeutral=this.neutralFeedback;
-   this.neutralFeedback=bed&&s.produce[bed.crop]>=12?'The plant and seed stay safe. Review produce uses or choose another bed.':bed&&bed.readyAt>now?'Plants wait safely while you explore another activity.':bed?'A harvest is ready. Review its bed before collecting.':this.bedFeedback;
+   this.neutralFeedback=bed&&s.produce[bed.crop]>=12?'The plant and seed stay safe. Review produce uses or choose another bed.':bed&&bed.readyAt>now?'Plants wait safely. The trellis lantern lights at harvest time.':bed?'A harvest is ready. Review its bed before collecting.':this.bedFeedback;
    if(previousNeutral!==this.neutralFeedback&&this.status?.textContent===previousNeutral)this.status.textContent=this.neutralFeedback;
    const factsView=gardenBedView(s,this.selected!,this.crop,now),grow=factsView.durationMs;
    writeText(factsTitle,'Bed '+(this.selected!+1)+' · '+factsView.name);

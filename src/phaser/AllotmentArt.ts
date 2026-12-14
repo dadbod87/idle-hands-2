@@ -25,17 +25,105 @@ function grain(c:Brush,w:number,h:number){
  c.fillStyle=g;c.fillRect(0,0,w,h);c.restore();
 }
 
-function soil(c:Brush,_key:string,w:number,h:number){
+const glazes = [
+ {base:'#38716a',light:'#89b59b',flower:'#ffdf8c'},
+ {base:'#9a513c',light:'#ed9565',flower:'#fff3ca'},
+ {base:'#3b6072',light:'#88abc0',flower:'#ef8768'},
+];
+
+// The trellis feet sit on the rear rail. Leave the centre open so the
+// crop silhouette, bed number and walking lanes stay clear at minimum zoom.
+function trellis(c:Brush,index:number){
+ const {base,light,flower}=glazes[index];
+ c.save();
+ c.lineJoin='round';c.lineWidth=2;
+ shape(c,'M-37 0V-52Q0 -78 37 -52V0H30V-48Q0 -66 -30 -48V0Z',base,ink);
+ shape(c,'M-38 -52Q0 -80 38 -52L38 -46Q0 -67 -38 -46Z',light,ink);
+ shape(c,'M-37 -52Q0 -78 37 -52Q0 -73 -37 -50Z','#fff0bb');
+ for(const sign of [-1,1]){
+  c.save();c.scale(sign,1);
+  shape(c,'M30 -45H33V-2H30Z',light);
+  shape(c,'M28 -8H39V1H28Z','#9b7546',ink);
+  oval(c,33,-5,1.5,1.5,'#ffdd91');
+  // Honeysuckle runs over the arch in opposite directions.
+  const count=sign===(index===1?1:-1)?14:8;
+  for(let i=0;i<count;i++){
+   const x=34-Math.max(0,i-8)*6+Math.sin(i*1.7+index)*4;
+   const y=-8-Math.min(8,i)*5.4-Math.max(0,i-8)*2.2;
+   c.save();c.translate(x,y);c.rotate(i%2?.54:-.62);
+   shape(c,'M0 3Q-9 4 -10 -6Q-2 -7 0 0Q3 -8 9 -6Q9 2 0 3Z',i%3?'#44724c':'#71873e','#344b35');
+   shape(c,'M-8 -5Q-2 -6 -1 0Z M1 0Q3 -6 8 -5Z','#adbd64');
+   if((i+index)%3===1){
+    oval(c,1,1,5,5,'#59392d88');
+    for(let k=0;k<5;k++)oval(c,Math.cos(k*1.257)*3,Math.sin(k*1.257)*3,2.4,2.4,flower);
+    oval(c,0,0,2,2,'#ae6429');
+   }
+   c.restore();
+  }
+  c.restore();
+ }
+ c.restore();
+}
+
+function gardenerTrail(c:Brush){
+ // Flush flagstones and scuffed turf, entirely passable.
+ for(const offset of [0,128]){
+  for(let i=0;i<8;i++){
+   const x=240+offset+Math.sin(i*4)*3,y=363-i*18;
+   c.save();c.translate(x,y);c.rotate(.15*Math.sin(i*6+offset));
+   glow(c,0,0,26,'#a88549a3');
+   shape(c,'M-11 -3L-5 -7H7L11 -2L8 5L-4 7L-10 4Z','#57574687');
+   shape(c,'M-11 -5L-5 -8H7L11 -3L8 3L-4 5L-10 2Z',i%2?'#b8a77f':'#caba94');
+   shape(c,'M-11 -5L-5 -8H7L-4 -6L-10 1Z','#fff1bfaf');
+   c.restore();
+  }
+ }
+}
+
+function soil(c:Brush,key:string,w:number,h:number){
  grain(c,w,h);
+ const index=ALLOTMENT_LAYERS.findIndex(id=>id===key);
+ const {base,light}=glazes[index];
+ // Stained rails, bevelled inside edge and three hand-dug furrows.
+ c.fillStyle=base;c.fillRect(2,4,5,86);c.fillRect(89,4,5,86);
+ c.fillStyle=light;c.fillRect(2,4,2,79);c.fillRect(89,4,2,79);
+ for(let row=0;row<3;row++){
+  c.save();c.translate(11,29+row*18);
+  c.scale(row?1:.64,1);c.rotate(.02*Math.sin(row+index));
+  shape(c,'M0 1Q8 -8 27 -6T73 -5Q67 0 44 1T0 1Z','#503428b8');
+  shape(c,'M1 3Q15 -1 35 0T72 -3Q55 7 30 5T1 3Z','#c48c55a6');
+  shape(c,'M6 3Q25 0 36 2L17 4Z','#edb873a3');
+  c.restore();
+ }
  c.fillStyle='#432b255e';c.fillRect(8,8,54,6);c.fillRect(8,14,5,69);
  c.fillStyle='#ffe2a3';c.fillRect(6,2,84,1);
  for(const x of [4,92])for(const y of [5,88]){
   oval(c,x,y,2.1,2.1,ink);oval(c,x-.4,y-.6,1.3,1.3,'#daa755');
  }
  for(let i=0;i<24;i++){
-  const x=16+(i*53)%69,y=29+(i*i*31+i*13)%49;
+  const x=16+(i*53+index*19)%69,y=29+(i*i*31+i*13+index*7)%49;
   oval(c,x,y,1+i%3,1.4,'#442f29aa');oval(c,x-1,y-1,.9,.5,'#e5bc89');
  }
+}
+
+// A stamped wooden label identifies the crop even before its leaves appear.
+function cropStake(c:Brush,radish:boolean){
+ c.save();c.translate(19,17);c.rotate(-.14);
+ c.lineWidth=1.6;c.lineJoin='round';
+ oval(c,3,24,9,3,'#3b2b2966');
+ shape(c,'M-2 24V5H2V24Z','#b57741',ink);
+ shape(c,'M-11 -10H11V10H-11Z','#ffe4a9',ink);
+ shape(c,'M-10 7H10V9H-10Z','#c59856');
+ if(radish){
+  shape(c,'M0 -1Q-7 -4 -6 -8Q0 -8 0 -4Q2 -9 6 -8Q5 -3 0 -1Z','#427246');
+  shape(c,'M0 7Q-10 0 -4 -3Q0 -5 4 -3Q10 0 0 7Z','#ca5051','#6f352f');
+  oval(c,-2,0,1.4,1.4,'#ffbb87');
+ }else{
+  oval(c,0,0,7.5,7.5,'#a85b26');
+  for(let i=0;i<6;i++)oval(c,Math.sin(i*Math.PI/3)*4,Math.cos(i*Math.PI/3)*4,3,3,'#ffbd32');
+  oval(c,0,0,3,3,'#86381f');
+ }
+ c.restore();
 }
 
 export function finishPlant(scene:Phaser.Scene,id:string){
@@ -46,6 +134,15 @@ export function finishPlant(scene:Phaser.Scene,id:string){
   for(const x of [11,85]){
    c.fillStyle='#514234';c.fillRect(x-3,84,6,18);
    for(const y of [87,98])oval(c,x,y,1.6,1.6,'#deaf65');
+  }
+  if(key==='garden-bed-empty')return;
+  cropStake(c,key.includes('radish'));
+  if(key.endsWith('-sow')){
+   for(const x of [30,48,66]){
+    oval(c,x,62,7,3,'#442b25a3');
+    oval(c,x,60,3.4,2.2,'#e9c583');
+    oval(c,x-1,59,1.6,.9,'#fff3bf');
+   }
   }
   if(!key.endsWith('-ready'))return;
   c.lineWidth=1.6;c.lineJoin='round';
@@ -129,7 +226,12 @@ function borders(c:Brush,rand:()=>number,w:number,h:number){
   }
  }
  // The same space remains walkable between all three plots.
- for(const {x,y} of ALLOTMENT_BED_FEET){
+ gardenerTrail(c);
+ for(const [index,{x,y}] of ALLOTMENT_BED_FEET.entries()){
+  c.save();c.translate(x,y-94);
+  shape(c,'M-44 0L-28 17H60L42 -5Z','#2c393b52');
+  trellis(c,index);
+  c.restore();
   oval(c,x+5,y+6,58,9,'#343c354e');
   glow(c,x+10,y-24,64,'#37272c52');
  }
@@ -179,4 +281,26 @@ export function allotmentArt(scene:Phaser.Scene){
   borders(t.context,rand,w,h);t.refresh();
  }
  scene.add.image(-128,-128,key).setOrigin(0).setDepth(-985);
+}
+
+// One cached texture for the whole room. A lit lamp and a check-shaped
+// cutout mark a harvest, so hue isn't the only signal.
+export function harvestLamp(scene:Phaser.Scene,x:number,y:number){
+ const key='allotment-harvest-lamp';
+ if(!scene.textures.exists(key)){
+  const texture=scene.textures.createCanvas(key,104,104);
+  if(!texture)return;
+  const c=texture.context;
+  c.translate(52,52);c.lineJoin='round';c.lineWidth=2;
+  glow(c,0,0,52,'#ffbc31db');
+  glow(c,0,0,31,'#ffda63ff');
+  shape(c,'M-1 -35H1V-14H-1Z','#e3b163',ink);
+  shape(c,'M-14 -8L0 -19L14 -8L10 12L0 17L-10 12Z','#355853',ink);
+  shape(c,'M-10 -7H10L7 10L0 12L-7 10Z','#fff2a3','#976324');
+  shape(c,'M-7 1L-5 -1L-2 2L5 -5L7 -3L-2 7Z','#315343');
+  shape(c,'M-11 -10L0 -18L10 -10L0 -14Z','#f4b34e');
+  oval(c,0,17,2.8,2.8,'#ffde74');
+  texture.refresh();
+ }
+ return scene.add.image(x,y-121,key).setDepth(-978);
 }

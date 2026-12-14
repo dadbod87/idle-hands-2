@@ -187,7 +187,7 @@ will be in touch. Clock out at the bench to pursue laundry stamps again.
 DOUBLE TIME
 
 Earn either bell and take Double Time at the dry bench. The hopper
-has learned to count to three. Dodge the first rush, change direction
+has learned to count to three. Two croaks warn of the second rush. Dodge the first rush, change direction
 when the second locks, then run out of the splash. If Step is cooling
 down, walk across the lane. Wait for the water to fall before you
 counter. Check your punched card in the Journal. Avoid every hit and
@@ -217,6 +217,8 @@ PACK FOR COURT
 Wear your favorite gear, open Saved gear sets in Bag and name the set.
 Save up to three on this browser. Check the list to find packed or
 missing pieces. Select a piece to inspect it, then equip it yourself.
+New sets also remember your training. Choose Preview saved training
+to compare a different build. Nothing is equipped or spent for you.
 The court accepts formalwear, work boots and most plausible excuses.
 
 The Title office also honors combat training. Reach rank 4 in one
@@ -250,6 +252,9 @@ Open Furniture plans under Journal. Below the three personal slots
 are six furnished designs. Try The night reader with your starter
 pieces. Check the preview, then confirm one move at a time. A room
 can look empty halfway through a swap. The packed piece is in Bag.
+
+Open Materials to see the combined bill for missing furniture. The
+list skips what you already own and the job you already paid for.
 
 Match all six nooks inside your workshop to invite a guest. Collect
 all six signatures to unlock Keeper of Spare Keys in Title office.

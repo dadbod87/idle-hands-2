@@ -27,7 +27,7 @@ chapters = [
    'Follow the chalk mark out of the splash. Step from danger as the gold edge appears and clear the attack without bracing to get Step back immediately. This is called a Skim. During a warning, Step accepts presses up to 140 ms early. Look for Queued.'),
   ('socks-recap', 'Get a clean stamp', 'The rematch report records contacts and counters.',
    'After reporting, return to the dry bench. Win a rematch using counters alone and take no hits. Check the Journal for a stamp or the reason you missed it.',
-   'A braced hit still counts as wet socks. Check the report before reloading. Try Overtime at the dry bench for a bell instead. Sidestep the rush, run clear of the splash and come back for one counter. Stay untouched for a Silent bell. Either bell unlocks Double Time. Cross two rushes, run out of the splash, then counter. A spotless card earns Foreman of Puddles.'),
+   'A braced hit still counts as wet socks. Check the report before reloading. Try Overtime at the dry bench for a bell instead. Sidestep the rush, run clear of the splash and come back for one counter. Stay untouched for a Silent bell. Either bell unlocks Double Time. Two croaks warn of the second rush. Cross two rushes, run out of the splash, then counter. A spotless card earns Foreman of Puddles.'),
   ('dry-socks-room', 'Exhibit the evidence', 'The workshop displays a framed pair of socks.',
    'Your first stamp unlocks The last dry pair. Preview it under Dry Socks Society in Journal, then choose Display print. Find Under the bridge in Workshop rugs.',
    'Earn all four stamps for Royal laundry. Crown not included. The monarchy is going through a delicate spin cycle.')]),
@@ -37,11 +37,11 @@ chapters = [
    'Remove the entry when you finish a job. The list lasts this visit. A finished planter unlocks the Marigold field rug. Place the planter, harvest a radish and serve a tasting at the café. Then check the Journal for a mouse with a legal complaint. Follow the directions there for each hearing.'),
   ('room-comparison', 'Try the other corner', 'The room before and after a proposed change.',
    'Preview a pinned furniture recipe in an empty nook. Find the finished piece in Bag and compare the rooms before committing.',
-   'In your workshop, save up to three arrangements under Furniture plans in Journal. Compare a saved plan with the current room and confirm each move. Below your three plans, try The night reader. Match all six nooks and invite Pip. Six different guests sign the book for Keeper of Spare Keys. The chairs have requested advance notice.'),
+   'In your workshop, save up to three arrangements under Furniture plans in Journal. Compare a saved plan with the current room and confirm each move. Open Materials to see what you still need to gather. Below your three plans, try The night reader. Match all six nooks and invite Pip. Six different guests sign the book for Keeper of Spare Keys. The chairs have requested advance notice.'),
   ('museum', 'Curate a collection', 'Workshop prints groups the unlocked and missing pictures.',
    'Open Workshop prints in Journal after your first print. Browse three collections for clues. Preview an earned picture in the room before hanging it.',
    'Save up to three errands in Journal for quick return trips. The curator is paid by the frame.')]),
- ('Character', 'Court attire', 'Name up to three checklists under Saved gear sets in Bag. Save what you are wearing and check which pieces you still need. Inspect an item before changing your outfit. In Journal, open Title office to review your deeds and wear an earned title in Bag. Titles change no stats.', [
+ ('Character', 'Court attire', 'Name up to three checklists under Saved gear sets in Bag. Save what you are wearing and check which pieces you still need. Preview saved training compares your stats without spending points. Inspect an item before changing your outfit. In Journal, open Title office to review your deeds and wear an earned title in Bag. Titles change no stats.', [
   ('fitting', 'Compare two outfits', 'The fitting mirror compares kept and equipped gear.',
    'Enlarge your portrait and choose Keep outfit to compare. Change gear and come back to compare the portraits and the stats that changed.',
    'The mirror remembers the old look during this visit. It does not put the clothes back on you. This distinction has come up in court.'),

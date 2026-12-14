@@ -456,3 +456,9 @@ The 804ca958 downloads include navigation shortcuts, a mystery cue exercise and 
 [Counter cancellation reasons](counter-reasons.json) report the first guard that rejected the input. The rerun reproduced every count in all 32 virtual pairs. Of 13,666 continuous cancellations, 8,662 followed an observation gap, 4,565 exceeded 420 ms past contact and 439 had a server timestamp outside the original allowance. Keep the deadline. Automatically acting on an old tap after a pause would be surprising.
 
 At 74fa0fcc the two clean local builds agreed on every portable file. Both ran 861 offline checks, tracker verification, 40 pinned Game Studio file checks and 48 design entries across five regions. The ZIP matched the pack for all 435 entries. The controller and Journal tests simulate inputs and use DOM stand-ins. The title pin, quiz, listening exercise, directional preview and gear rack await browser and physical device review.
+
+### End of the December 13 practice run
+
+[Fourteen completed intervals](evening-watch.json) cover ten local clients at a time. The first interruption cut short interval three and the second cut short interval five after the restart. Neither partial result counts. The remaining run finished with a shorter 590 second interval. Across 239,706 ticks the local trials recorded 22,077 wins, 22,077 matching receipts, 640 deliberate pause cancellations and zero expired queued counters. The 1,887 test passes include repeated checks of the same cases.
+
+The simulation uses local scheduling, in-memory practice and duplicate action submission. It exercises no deployed services. A phone, controller, full browser rerun and independent uncoached player remain open. The next review should start from the game ZIP at 74fa0fcc, with the guide closed and sound muted. Check that a new player can recognize each warning, get clear, return and counter without help.

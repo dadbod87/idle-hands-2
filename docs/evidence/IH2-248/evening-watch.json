@@ -1,0 +1,307 @@
+{
+  "interruption": "First run ended during the third interval. Only completed intervals count. Restarts at 01:42 and 02:57 UTC. The second interruption cut short window five of the middle run.",
+  "combined": {
+    "wins": 22077,
+    "receipts": 22077,
+    "expired": 0,
+    "canceled": 640,
+    "passed": 1887,
+    "ticks": 239706
+  },
+  "windows": [
+    {
+      "start": "2026-12-14T00:54:37.179Z",
+      "revision": "4aa54693",
+      "files": 29,
+      "passed": 120,
+      "cleared": {
+        "bear": 407,
+        "appeal": 407,
+        "final": 402,
+        "moss": 401
+      },
+      "at": "2026-12-14T01:09:35.939Z",
+      "window": 1,
+      "wins": 1617,
+      "receipts": 1617,
+      "expired": 0,
+      "canceled": 46,
+      "elapsed": 895,
+      "ticks": 17599,
+      "maxGap": 65
+    },
+    {
+      "start": "2026-12-14T01:09:37.160Z",
+      "revision": "63cdc380",
+      "files": 29,
+      "passed": 120,
+      "cleared": {
+        "bear": 407,
+        "appeal": 407,
+        "final": 401,
+        "moss": 399
+      },
+      "at": "2026-12-14T01:24:35.686Z",
+      "window": 2,
+      "wins": 1614,
+      "receipts": 1614,
+      "expired": 0,
+      "canceled": 46,
+      "elapsed": 894,
+      "ticks": 17587,
+      "maxGap": 61
+    },
+    {
+      "start": "2026-12-14T01:42:32.473Z",
+      "revision": "2cec6f97",
+      "files": 30,
+      "passed": 126,
+      "cleared": {
+        "bear": 409,
+        "appeal": 407,
+        "final": 402,
+        "moss": 401
+      },
+      "at": "2026-12-14T01:57:31.384Z",
+      "window": 1,
+      "wins": 1619,
+      "receipts": 1619,
+      "expired": 0,
+      "canceled": 48,
+      "elapsed": 895,
+      "ticks": 17567,
+      "maxGap": 56
+    },
+    {
+      "start": "2026-12-14T01:57:32.491Z",
+      "revision": "9418105f",
+      "files": 30,
+      "passed": 128,
+      "cleared": {
+        "bear": 409,
+        "appeal": 407,
+        "final": 401,
+        "moss": 401
+      },
+      "at": "2026-12-14T02:12:30.583Z",
+      "window": 2,
+      "wins": 1618,
+      "receipts": 1618,
+      "expired": 0,
+      "canceled": 48,
+      "elapsed": 894,
+      "ticks": 17548,
+      "maxGap": 59
+    },
+    {
+      "start": "2026-12-14T02:12:32.500Z",
+      "revision": "e0a4b479",
+      "files": 31,
+      "passed": 130,
+      "cleared": {
+        "bear": 409,
+        "appeal": 407,
+        "final": 401,
+        "moss": 401
+      },
+      "at": "2026-12-14T02:27:31.440Z",
+      "window": 3,
+      "wins": 1618,
+      "receipts": 1618,
+      "expired": 0,
+      "canceled": 48,
+      "elapsed": 894,
+      "ticks": 17561,
+      "maxGap": 61
+    },
+    {
+      "start": "2026-12-14T02:27:32.498Z",
+      "revision": "99ea5379",
+      "files": 33,
+      "passed": 136,
+      "cleared": {
+        "bear": 407,
+        "appeal": 407,
+        "final": 401,
+        "moss": 401
+      },
+      "at": "2026-12-14T02:42:30.550Z",
+      "window": 4,
+      "wins": 1616,
+      "receipts": 1616,
+      "expired": 0,
+      "canceled": 46,
+      "elapsed": 893,
+      "ticks": 17519,
+      "maxGap": 105
+    },
+    {
+      "start": "2026-12-14T02:57:36.651Z",
+      "revision": "e2b39b58",
+      "files": 33,
+      "passed": 140,
+      "cleared": {
+        "bear": 407,
+        "appeal": 407,
+        "final": 401,
+        "moss": 399
+      },
+      "at": "2026-12-14T03:12:35.670Z",
+      "window": 1,
+      "wins": 1614,
+      "receipts": 1614,
+      "expired": 0,
+      "canceled": 46,
+      "elapsed": 892,
+      "ticks": 17495,
+      "maxGap": 59
+    },
+    {
+      "start": "2026-12-14T03:12:36.705Z",
+      "revision": "4adad9de",
+      "files": 33,
+      "passed": 141,
+      "cleared": {
+        "bear": 407,
+        "appeal": 407,
+        "final": 401,
+        "moss": 401
+      },
+      "at": "2026-12-14T03:27:35.529Z",
+      "window": 2,
+      "wins": 1616,
+      "receipts": 1616,
+      "expired": 0,
+      "canceled": 46,
+      "elapsed": 894,
+      "ticks": 17536,
+      "maxGap": 58
+    },
+    {
+      "start": "2026-12-14T03:27:36.711Z",
+      "revision": "73f713e6",
+      "files": 33,
+      "passed": 141,
+      "cleared": {
+        "bear": 409,
+        "appeal": 407,
+        "final": 401,
+        "moss": 401
+      },
+      "at": "2026-12-14T03:42:35.225Z",
+      "window": 3,
+      "wins": 1618,
+      "receipts": 1618,
+      "expired": 0,
+      "canceled": 46,
+      "elapsed": 894,
+      "ticks": 17548,
+      "maxGap": 56
+    },
+    {
+      "start": "2026-12-14T03:42:36.721Z",
+      "revision": "804ca958",
+      "files": 33,
+      "passed": 141,
+      "cleared": {
+        "bear": 409,
+        "appeal": 407,
+        "final": 401,
+        "moss": 401
+      },
+      "at": "2026-12-14T03:57:34.920Z",
+      "window": 4,
+      "wins": 1618,
+      "receipts": 1618,
+      "expired": 0,
+      "canceled": 48,
+      "elapsed": 894,
+      "ticks": 17565,
+      "maxGap": 59
+    },
+    {
+      "start": "2026-12-14T03:57:36.726Z",
+      "revision": "fb508497",
+      "files": 33,
+      "passed": 141,
+      "cleared": {
+        "bear": 409,
+        "appeal": 407,
+        "final": 401,
+        "moss": 401
+      },
+      "at": "2026-12-14T04:12:34.932Z",
+      "window": 5,
+      "wins": 1618,
+      "receipts": 1618,
+      "expired": 0,
+      "canceled": 48,
+      "elapsed": 894,
+      "ticks": 17565,
+      "maxGap": 62
+    },
+    {
+      "start": "2026-12-14T04:12:36.721Z",
+      "revision": "b3ab0d4e",
+      "files": 33,
+      "passed": 141,
+      "cleared": {
+        "bear": 409,
+        "appeal": 407,
+        "final": 401,
+        "moss": 401
+      },
+      "at": "2026-12-14T04:27:34.865Z",
+      "window": 6,
+      "wins": 1618,
+      "receipts": 1618,
+      "expired": 0,
+      "canceled": 46,
+      "elapsed": 894,
+      "ticks": 17568,
+      "maxGap": 52
+    },
+    {
+      "start": "2026-12-14T04:27:36.726Z",
+      "revision": "b3ab0d4e",
+      "files": 33,
+      "passed": 141,
+      "cleared": {
+        "bear": 409,
+        "appeal": 407,
+        "final": 401,
+        "moss": 401
+      },
+      "at": "2026-12-14T04:42:34.929Z",
+      "window": 7,
+      "wins": 1618,
+      "receipts": 1618,
+      "expired": 0,
+      "canceled": 48,
+      "elapsed": 894,
+      "ticks": 17570,
+      "maxGap": 55
+    },
+    {
+      "start": "2026-12-14T04:42:36.725Z",
+      "revision": "b3ab0d4e",
+      "files": 33,
+      "passed": 141,
+      "cleared": {
+        "bear": 269,
+        "appeal": 266,
+        "final": 261,
+        "moss": 259
+      },
+      "at": "2026-12-14T04:52:25.002Z",
+      "window": 8,
+      "wins": 1055,
+      "receipts": 1055,
+      "expired": 0,
+      "canceled": 30,
+      "elapsed": 584,
+      "ticks": 11478,
+      "maxGap": 53
+    }
+  ]
+}

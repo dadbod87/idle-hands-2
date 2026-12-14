@@ -7,7 +7,8 @@ import {RAIN_CAPE_MS} from '../src/game/rain-cape.ts';
 import {randomUUID} from 'node:crypto';
 import {migrate} from '../server/db.ts';import {createTownServer} from '../server/http.ts';
 import {DIAL_INTERVAL_MS} from '../src/game/collector-dial.ts';
-import {STORAGE_LIMIT} from '../src/game/live-workshop.ts';
+import {RECIPIENT_IDS} from '../src/game/commission.ts';
+import {STORAGE_LIMIT,applyWorkshop} from '../src/game/live-workshop.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {LANDING_BENCH} from '../src/game/lower-pumpworks-room.ts';
 import {newOrchard} from '../src/game/orchard.ts';
@@ -215,7 +216,16 @@ await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)'
  forgeResident.id,{...freshPumpworks(),revision:1,rod:'equipped',satchel:'carried',
   forge:{phase:'equipped',startedAt:readyAt-FORGE_ORDER_MS,readyAt},armorCondition:{riveted:{current:20,ceiling:100}}},
 ]);
-await app.store.ensurePlayer(statsResident.id,statsResident.name);
+// Tilly has spent two points. The survey earns one and Pip's route earns the other.
+const tilly=await app.store.ensurePlayer(statsResident.id,statsResident.name);
+let route=tilly.workshop;
+for(const commissionAction of [{action:'accept'},...RECIPIENT_IDS.map(parcel=>({action:'handover',parcel,recipient:parcel})),{action:'complete'}]){
+ const result=applyWorkshop(route,{id:'tilly-route-'+route.revision,expectedRevision:route.revision,
+  kind:'commission',commissionAction},route.observedAt);
+ if(!result.ok)throw Error(result.message);
+ route=result.state;
+}
+await pool.query('update ih2.players set workshop=$2 where id=$1',[statsResident.id,route]);
 await app.store.savePosition(statsResident.id,{room:'pumpworks',position:{x:4.4,y:9.2}});
 await pool.query('insert into ih2.field_outings (player_id,state) values($1,$2)',[
  statsResident.id,{...freshPumpworks(),revision:1,rod:'equipped',bow:'packed',staff:'packed',blade:'packed',satchel:'carried',

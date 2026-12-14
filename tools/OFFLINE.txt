@@ -246,6 +246,15 @@ Choose Race my trail to chase your best winning time on the same
 case and speed. Look for violet footprints after the first warning.
 Your trail lasts this visit and stays hidden with reduced motion.
 
+COURT DAY
+
+From Practice, open the Bailiff’s casebook and choose Start Court Day.
+You get six cases and one appeal. You can appeal the case you just
+played, even after the sixth verdict. Only your better score counts.
+Play a different solo challenge to leave the run. If you step out of
+the clearing, choose Practice then Back into the ring to walk back.
+A last-case win lets you print the six scores at the Woodland Press.
+
 OPEN HOUSE
 
 Open Furniture plans under Journal. Below the three personal slots
@@ -260,3 +269,10 @@ Match all six nooks inside your workshop to invite a guest. Collect
 all six signatures to unlock Keeper of Spare Keys in Title office.
 The designs remember your last page on this browser. Later rooms
 need a crafted planter, furniture orders and three café tastings.
+
+THE MISSING BISCUIT TIN
+
+Open the guestbook in Furniture plans after hosting your first guest.
+Interview six witnesses in pairs. Each missing name leads to the room
+they want to visit. Wrong answers give hints. Find the tin, then check
+Title office. The job involves a great deal of quality control.

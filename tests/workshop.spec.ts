@@ -329,6 +329,7 @@ test('a crafted workshop clock keeps town time and survives a reload',async({bro
   const page=await context.newPage(),control=(name:string)=>page.getByRole('button',{name,exact:true});
   const clockReading=()=>page.evaluate(()=>{
    const {visual,climate}=(window as any).__pilot.metrics();
+   if(!visual)return {count:0,drawn:null,minute:null};
    return {count:visual.timekeepers.length,drawn:visual.timekeepers[0]?.minute??null,
     minute:climate?.minute===undefined?null:Math.floor(climate.minute/5)*5};
   });

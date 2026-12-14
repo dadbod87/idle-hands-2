@@ -1,3 +1,4 @@
+import {homeItemIcon} from '../art/joinery.ts';
 import {BIRD_BOX,alderOffcuts,type AlderJoinery} from './alder-joinery.ts';
 import {BENCH_FURNISHING_IDS,BENCH_FURNISHING_PROPS,isYardOnlyFurnishing,type BenchFurnishing} from './bench-furnishings.ts';
 import type {OrchardPantry} from './orchard.ts';
@@ -16,7 +17,7 @@ export function bagStacks(state:WorkshopState,elsewhere:Partial<Record<PropId|Be
  const stacks:BagStack[]=PROP_IDS.map(id=>{
   const workshop=Object.values(state.placements).filter(prop=>prop===id).length,home=elsewhere[id]??0,owned=state.owned[id];
   const valid=Number.isSafeInteger(home)&&home>=0&&workshop+home<=owned;
-  return{id,group:'furniture',name:furnitureNames[id],icon:id==='letterbox'?'/art/commission/letterbox-'+state.commission.motif+'-closed.svg':'/art/homes/home-'+id+'-icon.svg',quantity:valid?owned-workshop-home:null,detail:valid?`${owned} owned\n${workshop+home} placed`:'Placement count unconfirmed'};
+  return{id,group:'furniture',name:furnitureNames[id],icon:id==='letterbox'?'/art/commission/letterbox-'+state.commission.motif+'-closed.svg':homeItemIcon(id),quantity:valid?owned-workshop-home:null,detail:valid?`${owned} owned\n${workshop+home} placed`:'Placement count unconfirmed'};
  });
  if(state.version===3){const used=Object.values(state.placements).filter(p=>p==='teapot').length,home=(elsewhere as Record<string,number>).teapot??0,owned=state.owned.teapot;stacks.push({id:'teapot',group:'furniture',name:'Brave teapot',icon:'/art/cafe/teapot-icon.svg',quantity:used+home<=owned?owned-used-home:null,detail:`${owned} owned\n${used+home} placed`});}
  if(state.version===3)for(const id of BENCH_FURNISHING_IDS){
@@ -25,13 +26,13 @@ export function bagStacks(state:WorkshopState,elsewhere:Partial<Record<PropId|Be
   const home=elsewhere[id]??0;
   const placed=Object.values(state.placements).filter(prop=>prop===id).length+home;
   const valid=Number.isSafeInteger(home)&&home>=0&&placed<=owned;
-  stacks.push({id,group:'furniture',name:BENCH_FURNISHING_PROPS[id].name,icon:'/art/homes/home-'+id+'-icon.svg',
+  stacks.push({id,group:'furniture',name:BENCH_FURNISHING_PROPS[id].name,icon:homeItemIcon(id),
    quantity:valid?owned-placed:null,detail:valid?`${owned} owned
 ${placed} placed${isYardOnlyFurnishing(id)?'\nPlace outdoors via Housing Registry → Arrange your yard.':''}`:'Placement count unconfirmed'});
  }
- for(const id of ['scrap','timber','supplies'] as const)stacks.push({id,group:'materials',name:id==='scrap'?'Scrap':id==='timber'?'Timber':'Supplies',icon:'/art/homes/home-'+id+'-icon.svg',quantity:state.inventory[id],detail:'Carried material'});
+ for(const id of ['scrap','timber','supplies'] as const)stacks.push({id,group:'materials',name:id==='scrap'?'Scrap':id==='timber'?'Timber':'Supplies',icon:homeItemIcon(id),quantity:state.inventory[id],detail:'Carried material'});
  stacks.push({id:'pine',group:'materials',name:'Pine bundles',icon:'/art/carpentry/pine-bundle-icon.svg',quantity:state.carpentry.pine.carried,detail:'Carried wood'},
- {id:'bridge-kit',group:'materials',name:'Bridge repair kits',icon:'/art/homes/home-crate-icon.svg',quantity:state.bridgeKits,detail:'Kept kits · projects & homes'});
+ {id:'bridge-kit',group:'materials',name:'Bridge repair kits',icon:homeItemIcon('crate'),quantity:state.bridgeKits,detail:'Kept kits · projects & homes'});
  for(const crop of ['radish','marigold'] as const){const name=crop==='radish'?'Radish':'Marigold';stacks.push({id:crop+'-seed',group:'garden',name:name+' seeds',icon:'/art/garden/garden-'+crop+'-seed.svg',quantity:state.garden.seeds[crop],detail:'Seeds ready to plant'},
  {id:crop+'-produce',group:'garden',name:crop==='radish'?'Harvested radishes':'Cut marigolds',icon:'/art/garden/garden-'+crop+'-produce.svg',quantity:state.garden.produce[crop],detail:'Harvested & kept'});}
  stacks.push({id:'saw',group:'equipment',name:'Bound hand saw',icon:'/art/carpentry/bound-saw-icon.svg',quantity:state.carpentry.saw.owned?1:0,detail:state.carpentry.saw.equipped?'Equipped':state.carpentry.saw.owned?'Put away':'Earn it from Nella’s free lesson.'});

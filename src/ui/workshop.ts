@@ -1,3 +1,4 @@
+import {homeItemIcon} from '../art/joinery.ts';
 import {hearingDestination} from '../game/mouse-hearing.ts';
 import {roomPlans} from './room-plans.ts';
 import {mouseHearing,residentDeeds} from './mouse-hearing.ts';
@@ -222,7 +223,7 @@ export class WorkshopUI {
   else{dialog.scrollTop+=origin.getBoundingClientRect().top-head.getBoundingClientRect().bottom-12;const h=head.getBoundingClientRect(),d=dialog.getBoundingClientRect();let b=target.getBoundingClientRect();if(b.y<h.bottom+8)dialog.scrollTop-=h.bottom+8-b.y;b=target.getBoundingClientRect();if(b.bottom>d.bottom-12)dialog.scrollTop+=b.bottom-(d.bottom-12);}
  }
  private disclosure(){return this.p(this.remote?'Shared practice town · fictional residents. Confirmed changes are saved here.':'Local practice save · this browser only. No account, trading or shared town progress.','disclosure');}
- private resources(){const list=document.createElement('dl');list.className='resource-list';for(const id of RESOURCE_IDS){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=names[id];const icon=document.createElement('img');icon.src='/art/homes/home-'+id+'-icon.svg';icon.alt='';icon.width=32;icon.height=32;icon.className='item-icon';dt.prepend(icon);dd.dataset.quantity=id;dd.textContent=String(this.state.inventory[id]);list.append(dt,dd);}return list;}
+ private resources(){const list=document.createElement('dl');list.className='resource-list';for(const id of RESOURCE_IDS){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=names[id];const icon=document.createElement('img');icon.src=homeItemIcon(id);icon.alt='';icon.width=32;icon.height=32;icon.className='item-icon';dt.prepend(icon);dd.dataset.quantity=id;dd.textContent=String(this.state.inventory[id]);list.append(dt,dd);}return list;}
  showSketchbook(station?:SurveyId){const render=()=>{
   const b=this.host.body;b.replaceChildren();
   b.append(this.p('The grounds committee needs three observations. Trees cannot fill out forms. Apparently that makes it your job. Explore the square in any order; looking is free, and your bench keeps working.'));
@@ -324,7 +325,7 @@ export class WorkshopUI {
    b.append(preview);
   }else b.append(this.p('One job at a time. The forms can wait.','bench-intro'));
   const materials=document.createElement('div');materials.className='bench-materials';materials.setAttribute('aria-label','Materials in your bag');
-  for(const id of RESOURCE_IDS){const card=document.createElement('div'),label=document.createElement('span'),icon=document.createElement('img'),quantity=document.createElement('strong');icon.src='/art/homes/home-'+id+'-icon.svg';icon.alt='';icon.width=20;icon.height=20;label.append(icon,names[id]);quantity.dataset.quantity=id;quantity.textContent=String(this.state.inventory[id]);card.append(label,quantity);materials.append(card);}b.append(materials);
+  for(const id of RESOURCE_IDS){const card=document.createElement('div'),label=document.createElement('span'),icon=document.createElement('img'),quantity=document.createElement('strong');icon.src=homeItemIcon(id);icon.alt='';icon.width=20;icon.height=20;label.append(icon,names[id]);quantity.dataset.quantity=id;quantity.textContent=String(this.state.inventory[id]);card.append(label,quantity);materials.append(card);}b.append(materials);
   const work=document.createElement('section');work.className='bench-work';work.dataset.benchWork='';work.dataset.seen=this.state.job?'1':'0';work.hidden=!this.state.job;
   const title=document.createElement('h3');title.dataset.benchTitle='';const job=this.p('','bench-clock');job.dataset.job='';job.tabIndex=0;const detail=this.p('','bench-output');detail.dataset.benchWorkDetail='';
   const claim=this.button('Collect finished work',()=>this.dispatch({kind:'claim'}),'destination');claim.dataset.claim='';claim.setAttribute('aria-describedby','bench-work-detail');detail.id='bench-work-detail';detail.tabIndex=0;const bag=this.button('Open bag',()=>{
@@ -346,7 +347,7 @@ export class WorkshopUI {
    if(id===KILN_SCREEN_ID&&!this.remote?.ownsKilnScreenPattern?.()&&!(this.state.owned[id]??0)&&this.state.job?.recipe!==id)continue;
    if(id===POND_CHIME_ID&&!this.remote?.ownsPondChimePattern?.()&&!(this.state.owned[id]??0)&&this.state.job?.recipe!==id)continue;
    const view=recipeView(this.state,id),section=document.createElement('section');section.className='recipe recipe-card';section.dataset.recipeCard=id;
-   const header=document.createElement('div');header.className='recipe-heading';const icon=document.createElement('img');icon.src='/art/homes/home-'+(id==='bridge-kit'?'crate':id)+'-icon.svg';icon.alt='';icon.width=40;icon.height=40;const name=document.createElement('h4');name.textContent='1 '+view.name;header.append(icon,name);
+   const header=document.createElement('div');header.className='recipe-heading';const icon=document.createElement('img');icon.src=homeItemIcon(id==='bridge-kit'?'crate':id);icon.alt='';icon.width=40;icon.height=40;const name=document.createElement('h4');name.textContent='1 '+view.name;header.append(icon,name);
    const output=this.p(isYardOnlyFurnishing(id)?YARD_ONLY_FURNISHING:'Bag · '+view.pocket+' pocket','recipe-output'),time=this.p('','recipe-time');time.dataset.recipeTime=id;const cost=this.p('Cost: '+(id===TRELLIS_ID?TRELLIS_COST:RESOURCE_IDS.filter(key=>view.cost[key]>0).map(key=>view.cost[key]+' '+key).join(' · ')),'recipe-cost'),reason=this.p('','recipe-reason');reason.dataset.recipeReason=id;reason.id='recipe-reason-'+id;reason.tabIndex=0;
    const craft=this.button('Make '+view.name,()=>this.dispatch({kind:'craft',recipe:id}),'destination');craft.dataset.craft=id;craft.setAttribute('aria-describedby',reason.id);section.append(header,output,time,cost,craft,reason);
    const route=this.host.materialRoute;

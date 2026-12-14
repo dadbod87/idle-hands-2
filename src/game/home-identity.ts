@@ -1,3 +1,4 @@
+import {homeItemIcon} from '../art/joinery.ts';
 /** Read-only presentation. A themed wall or an inspect card never grants an item. */
 import {PROPS, type PropId, type WorkshopState} from './live-workshop.ts';
 import {homeSlots, homeDisplay, type HomeLayout} from './live-home-layout.ts';
@@ -15,7 +16,7 @@ export function homeInteriorPath(interior:string){
 }
 
 export function furnishingIcon(prop:PropId,motif='leaf'){
- return prop==='teapot'?'/art/cafe/teapot-icon.svg':prop==='letterbox'?'/art/commission/letterbox-'+motif+'-closed.svg':'/art/homes/home-'+prop+'-icon.svg';
+ return prop==='teapot'?'/art/cafe/teapot-icon.svg':prop==='letterbox'?'/art/commission/letterbox-'+motif+'-closed.svg':homeItemIcon(prop);
 }
 
 const stories:Record<PropId,string>={

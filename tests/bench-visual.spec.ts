@@ -49,23 +49,23 @@ test('bench shows confirmed work and the finished piece before explicit collecti
   try{
    await installLocalBench(p);
    await p.evaluate(text=>document.documentElement.style.fontSize=text+'%',view.text);
-   await expect.poll(()=>scan(p)).toEqual({phase:'idle',recipe:null,piece:null});
+   await expect.poll(()=>scan(p)).toEqual({caption:'Work bench',phase:'idle',recipe:null,piece:null});
    await press(p.locator('#interact'));
    await press(p.locator('[data-craft=planter]'));
    const queued=(await state(p)).job;
    expect(queued.readyAt-queued.startedAt).toBe(5000);
    expect((await state(p)).owned.planter).toBe(0);
    await closeCurrent();
-   await expect.poll(()=>scan(p)).toEqual({phase:'working',recipe:'planter',piece:'home-timber-icon'});
+   await expect.poll(()=>scan(p)).toEqual({caption:'In progress',phase:'working',recipe:'planter',piece:'home-timber-icon'});
    await p.screenshot({path:destination+'/'+view.name+'-working.png'});
-   await expect.poll(()=>scan(p),{timeout:9000}).toEqual({phase:'finished',recipe:'planter',piece:'home-planter-world'});
+   await expect.poll(()=>scan(p),{timeout:9000}).toEqual({caption:'Finished',phase:'finished',recipe:'planter',piece:'home-planter-world'});
    await p.screenshot({path:destination+'/'+view.name+'-finished.png'});
    expect((await state(p)).job).toEqual(queued);
    expect((await state(p)).owned.planter).toBe(0);
    await press(p.locator('#interact'));
    await press(p.locator('[data-claim]'));
    await closeCurrent();
-   await expect.poll(()=>scan(p)).toEqual({phase:'idle',recipe:null,piece:null});
+   await expect.poll(()=>scan(p)).toEqual({caption:'Work bench',phase:'idle',recipe:null,piece:null});
    expect((await state(p)).owned.planter).toBe(1);
    expect(api).toEqual([]);expect(errors).toEqual([]);
   }finally{await c.close();}
@@ -80,6 +80,6 @@ test('an unconfirmed local craft never puts a piece on the bench',async({page})=
  await page.locator('[data-craft=planter]').click();
  await expect(page.getByRole('dialog').getByText('Local save failed. Keep this tab open; reloading will lose this work.',{exact:true})).toBeVisible();
  await close(page);
- await expect.poll(()=>scan(page)).toEqual({phase:'idle',recipe:null,piece:null});
+ await expect.poll(()=>scan(page)).toEqual({caption:'Work bench',phase:'idle',recipe:null,piece:null});
  expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(raw);
 });

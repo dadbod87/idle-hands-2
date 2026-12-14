@@ -853,3 +853,9 @@ The leftward lunge slid the leading foot backwards. The step now mirrors the rig
 ### December 14 · From bundle to furniture
 
 Three material bundles and seven furnishings now carry directional light, cast shadows and material details from the Bag to the matching placed objects. Checked ten icon pairs at 32 and 152 pixels in Chromium. The first unit run flagged three derived easel and rack illustrations. Regenerated them, verified 63 home and carpentry asset hashes and passed all three focused carpentry art tests and the build. A phone bench capture showed a separate overlap between the fixed bench name and the completion sign. Follow up on the two labels.
+
+### December 14 · One sign on the work bench
+
+The full run surfaced four historical artwork checks after 47f5e0c3. Restored the exact archived home and carpentry sources and vectors, leaving all four historical baselines intact. Twenty playable variants now live in public/art/joinery. Verified identical rendered source bytes to the new illustrations from 47f5e0c3 and added a clean regeneration, size and fingerprint check. Rechecked all four historical tests in a run with 970 passes and 86 skips. Plan and design checks passed. The browser request interception tests now target the playable paths.
+
+Reviewed the WorldScene loader changes and the single bench sign. It now switches among Work bench, In progress and Finished, returning to the name after collection. The 320px capture shows the whole status and the flower together. Four focused browser cases passed for Bag ownership, a full workshop, fallback icons and deferred workshop loads. Two bench checks passed before and after adding caption assertions. Shared home fixture coverage on this revision remains separate.

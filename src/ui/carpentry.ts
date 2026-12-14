@@ -1,3 +1,4 @@
+import {carpentryDirectory} from '../art/joinery.ts';
 import {workshopRank} from '../game/workshop-trades.ts';
 import {CLERK_CAP} from '../game/earned-headwear.ts';
 import type {GardenState} from '../game/live-garden.ts';
@@ -18,7 +19,7 @@ export class CarpentryUI{
  closed(){this.epoch++;this.active=null;this.status=null;this.selected=null;this.retryAction=null;}
  refresh(){if(this.active)this.active();}
  private el<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className=''){const e=document.createElement(tag);e.textContent=text;if(className)e.className=className;return e;}
- private image(key:string){const e=this.el('img');e.src='/art/carpentry/'+key+'.svg';e.alt='';e.width=72;e.height=88;return e;}
+ private image(key:string){const e=this.el('img');e.src='/art/'+carpentryDirectory(key)+'/'+key+'.svg';e.alt='';e.width=72;e.height=88;return e;}
  private button(label:string,fn:()=>void,id?:string){const b=this.el('button',label,'destination');b.type='button';b.onclick=fn;if(id)b.dataset.carpentryAction=id;return b;}
  private view():View{const raw=this.workshop.state.carpentry,now=this.workshop.gardenClock();return{state:settleCarpentry(raw,Math.max(now,raw.observedAt)),now:Math.max(now,raw.observedAt),clockOk:now>=raw.observedAt&&now>=this.workshop.state.garden.observedAt};}
  private blocked(a:CarpentryAction){const save=this.workshop.gardenSaveStatus();return this.owner!==this.host.owner()||this.busy||save.busy||save.canRetry||save.readOnly||!this.view().clockOk||!this.host.canUse(a);}

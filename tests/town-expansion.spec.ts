@@ -73,7 +73,7 @@ test('deferred workshop art loads on entry while a resized playfield keeps its p
  page.on('pageerror',error=>issues.push(error.message));
  page.on('console',message=>{if(/texture.*(?:not found|missing|does not exist)/i.test(message.text()))issues.push(message.text());});
  page.on('response',response=>{if(response.status()>=400)issues.push(String(response.status())+' '+new URL(response.url()).pathname);});
- const route='**/art/homes/home-stool-world.svg';
+ const route='**/art/joinery/home-stool-world.svg';
  const {promise:released,resolve:release}=Promise.withResolvers<void>();
  try{
   await page.goto('/?sky-study=1&phase=day&weather=clear');
@@ -81,7 +81,7 @@ test('deferred workshop art loads on entry while a resized playfield keeps its p
   const before=await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
   expect(artwork).toContain('/art/neighborhood/housing-registry.svg');
   expect(artwork).toContain('/art/trail/trail-bridge-collecting.svg');
-  expect(artwork).not.toContain('/art/homes/home-stool-world.svg');
+  expect(artwork).not.toContain('/art/joinery/home-stool-world.svg');
   expect(artwork).not.toContain('/art/trail/trail-ground.svg');
   expect(artwork).not.toContain('/art/homes/home-starter-interior.svg');
   expect(artwork).not.toContain('/art/neighborhood/neighborhood-ground.svg');

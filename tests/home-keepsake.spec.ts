@@ -1,3 +1,4 @@
+import {homeItemArt} from '../src/art/joinery.ts';
 import {addressForPlot,HOME_SITE_PREFIX} from '../src/game/neighborhood.ts';
 import {revealPlace} from './helpers/places.ts';
 import {HOME_GUESTBOOK_PROP,HOME_GUESTBOOK_STOP,HOME_NOTE_STAMPS} from '../src/game/home-guestbook.ts';
@@ -847,11 +848,11 @@ test('home views load only placed furniture and discard a late result at its old
  const mobile=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const [owner,guest]=await Promise.all([desktop.newPage(),mobile.newPage()]);
  const errors:string[]=[];
- const lampPath='/art/homes/home-lamp-world.svg';
+ const lampPath='/art/joinery/home-lamp-world.svg';
  const furniture=new Set(
   Object.entries(HOME_ART.furniture).flatMap(([id,item])=>id==='letterbox'?
    ['leaf','sun','moth'].map(motif=>'/art/commission/letterbox-'+motif+'-closed.svg'):
-   [id==='teapot'?'/art/cafe/teapot-world.svg':'/art/homes/'+item.world+'.svg']),
+   [id==='teapot'?'/art/cafe/teapot-world.svg':homeItemArt(item.world)]),
  );
  const traces=new Map<Page,string[]>([[owner,[]],[guest,[]]]);
  const ownerTextureRequests:string[]=[];
@@ -927,7 +928,7 @@ test('a returning connection retries only current home art and stops after one r
  const wide=await browser.newContext({viewport:{width:1440,height:900}});
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const [owner,guest]=await Promise.all([wide.newPage(),phone.newPage()]);
- const stoolArt='/art/homes/home-stool-world.svg';
+ const stoolArt='/art/joinery/home-stool-world.svg';
  const printArt=NATURALIST_KEEPSAKE.art;
  const seen={stool:0,print:0};
  const guestCommands:string[]=[];

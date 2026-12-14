@@ -1,3 +1,4 @@
+import {homeItemArt} from '../art/joinery.ts';
 import {WORKSHOP_PRINT_STAND,WORKSHOP_PRINTS,type WorkshopPrint} from '../game/workshop-print.ts';
 import {HOME_ART} from '../art/home.ts';
 import {INDOOR_PROPS,PLACEMENT_SLOTS,PROPS,type PropId,type SlotId,type WorkshopState} from '../game/live-workshop.ts';
@@ -91,7 +92,7 @@ function paintRoom(frame:HTMLElement,state:WorkshopState,room:WorkshopState['pla
    if(!item)continue;
    const art=HOME_ART.furniture[item];
    const src=item==='teapot'?'/art/cafe/teapot-world.svg':item==='letterbox'?
-    furnishingIcon(item,state.commission.motif):'/art/homes/'+art.world+'.svg';
+    furnishingIcon(item,state.commission.motif):homeItemArt(art.world);
    const image=layer(src,x-art.foot.x,y-art.foot.y,art.width,art.height);
    image.dataset.planSlot=slot.id;
    image.style.zIndex=item==='rug'||item===RIVER_RUNNER_ID?'1':String(5+slot.y);

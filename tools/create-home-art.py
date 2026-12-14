@@ -57,36 +57,7 @@ worlds['crate']=(64,64,{'x':32,'y':60},ellipse(32,60,28,4,'#53604724')+rect(5,12
 worlds['shelf']=(80,96,{'x':40,'y':91},ellipse(40,91,35,4,'#53604724')+rect(7,6,66,82,'#a68259',3)+rect(13,11,54,70,'#dec59b',1)+path('M9 37h62M9 63h62',stroke='#705a44',sw=5)+rect(17,15,10,18,'#688b80',1)+rect(29,17,11,16,'#ba8065',1)+rect(43,14,12,19,'#d5b26a',1)+rect(19,44,25,14,'#b5bd8c',3)+rect(49,45,12,13,'#83a1a1',2)+path('M20 76h38M20 71h29',stroke='#998363',sw=4))
 # Pine easel retains splayed legs, grain and its pressed-flower picture.
 worlds['easel']=(80,112,{'x':40,'y':106},ellipse(40,106,31,4,'#53604724')+path('M37 14l-17 89 7 2 16-83 15 83 7-2-19-89Z','#c49d68',INK,2)+path('M40 23l-4 73M46 41l9 51',stroke='#8f704e',sw=1.4)+rect(13,23,54,56,PAPER,2)+rect(18,28,44,46,'#e6d8b2',1)+path('M40 68V45M39 58l-11-6M41 61l10-5',stroke='#6e8a65',sw=2)+''.join(ellipse(40+dx,42+dy,4,7,'#d8ac54',INK,1) for dx,dy in [(-5,0),(5,0),(0,-5),(0,5)])+ellipse(40,42,3,3,'#8e7347')+path('M10 80h60',stroke='#ad8254',sw=6)+path('M13 78h54',stroke='#e2c18c',sw=2))
-# Highlights are separate from the recolorable faces. Share the same
-# details in the placed furniture and its scaled inventory illustration.
-shade='#2926374d';sun='#fff0bc';gold='#f1c66e'
-finish={
- 'stool':path('M13 37q17 9 38 0l-2-4q-16 7-35 0Z',shade,'none')+
-         path('M10 19q5-7 22-6M14 26l6 2M17 42l-1 4M47 42l1 4',stroke=sun,sw=2)+
-         path('M37 14q18 3 19 8-4 10-28 9 21-6 9-17Z',shade,'none'),
- 'planter':path('M16 54h32l-5 17H32l6-13H17Z',shade,'none')+
-           path('M15 48h20M20 58l2 8M19 24l7 6M39 24l8-4',stroke=sun,sw=2)+
-           path('M32 23q-9-5-4-11 3-4 6 0 8-4 6 4Z','#bd5342',INK,1.5)+ellipse(33,15,2,2,gold),
- 'lamp':path('M14 41l10-27h8l-3 27Z','#fff6c2','none')+
-        path('M38 15l12 26h-8Z',shade,'none')+ellipse(32,44,13,2.5,sun)+
-        path('M31 51v25M18 84q4-4 10-3',stroke=sun,sw=2)+
-        ellipse(32,61,5,7,gold,INK)+ellipse(31,59,2,3,sun),
- 'crate':path('M6 13l7-7h38l7 7Z','#d3ab76')+
-         path('M7 25h50v4H7ZM7 47h50v4H7ZM49 17h8v35h-8Z',shade,'none')+
-         path('M13 11h29M15 19l34 31M15 49l12-12M37 27l10-9',stroke=sun,sw=1.5),
- 'shelf':path('M14 12h52v6H14ZM14 39h52v5H14ZM14 65h52v4H14ZM60 12h6v67h-6Z',shade,'none')+
-         path('M10 9h47M10 13v29M11 35h55M11 61h55M19 20h6M31 23h7M45 18h8',stroke=sun,sw=2)+
-         rect(28,49,7,7,gold,1,sw=1.5)+ellipse(53,49,2,2,sun),
- 'rug':path('M7 55h82v5H7Z',shade,'none')+
-       path('M10 10h75M10 13v38M22 32l12-11 8 8M51 32l11-11 8 8',stroke=sun,sw=1.6)+
-       ''.join(path(f'M{x} 32l5-6 5 6-5 6Z','#38716b',INK,1.5)for x in (29,57)),
- 'easel':path('M14 25h50M15 27v31M27 88l-2 11M55 88l2 11',stroke=sun,sw=2)+
-         path('M19 29h42v5H19ZM56 34h5v39h-5ZM25 83h36v4H25Z',shade,'none')+
-         path('M37 59q-14 0-12-9 9 0 12 9M42 62q3-10 11-8 0 8-11 8','#749763',INK,1)+
-         ellipse(37,39,2,3,sun)
-}
 for name,(w,h,foot,body)in worlds.items():
- body+=finish[name]
  save('home-'+name+'-world',w,h,body,kind='owned-furniture-world',propId=name,foot=foot,materialPolicy='Preserve base outline, grain/diamond/brace/book motifs; recolor only intended material layers.')
  scale=min(54/w,54/h);dx=(64-w*scale)/2;dy=(64-h*scale)/2
  save('home-'+name+'-icon',64,64,f'<g transform="translate({dx:.4f} {dy:.4f}) scale({scale:.6f})">{body}</g>',kind='owned-furniture-icon',propId=name)
@@ -94,30 +65,6 @@ for name,(w,h,foot,body)in worlds.items():
 scrap=path('M7 30l22-13 20 8-4 24-22 6-16-12Z','#87999a')+path('M13 31l15-8 13 5-2 14-16 5-10-7Z','#b0bdb3')+ellipse(45,45,12,11,'#b9bc9f',INK)+ellipse(45,45,5,5,PAPER,INK)+rect(12,8,26,9,'#a7b3ad',2)+path('M18 10v5M31 10v5',stroke='#677f79',sw=2)
 timber=rect(8,15,46,11,'#bf9c6c',2)+rect(12,28,46,11,'#d7b887',2)+rect(6,41,46,11,'#b88f5f',2)+path('M14 20h31M18 33h31M12 46h31',stroke='#88694b',sw=1.5)+path('M24 13v41M41 13v41',stroke='#70816a',sw=5)+ellipse(14,21,1.2,1.2,INK)+ellipse(50,33,1.2,1.2,INK)
 supplies=rect(9,29,46,29,'#bc9969',2)+rect(15,9,19,27,PAPER,1)+path('M19 16h10M19 21h10M19 26h8',stroke='#748272',sw=1)+rect(39,13,11,24,'#839d91',2)+path('M39 16h11M39 32h11',stroke='#5c7d70',sw=2)+path('M9 29l-5-8 22 3 7 5M55 29l5-8-20 3-7 5','#d9ba88')+path('M25 36h15v17H25Z','#e2c894',stroke='#a18058',sw=1)
-# The same bundles appear in the Bag, on the bench and on receipts.
-# Keep the silhouettes broad at 32px and leave space for quantity badges.
-def bundle(body,detail):
- return ellipse(33,55,26,5,'#2e392f32')+body+detail
-scrap=bundle(scrap,
- path('M8 31l15 12 20-6-1 11-19 6-15-11Z','#25314468','none')+
- path('M15 32l13-8 10 4-13 8Z','#e5f4db','none')+
- path('M13 10h22M12 28l13-8M37 42q4-7 12-5',stroke='#fff4c9',sw=2.6)+
- path('M36 48q6 10 17 1M14 15h21',stroke='#53606a',sw=2)+
- ellipse(24,11,2,2,'#fff4c9'))
-timber=bundle(timber,
- ''.join(path(f'M{x} {y}h42v7h-7v-4h-35Z','#4a302942','none')+
-         path(f'M{x} {y+1}h12m5 0h10',stroke='#ffe0a3',sw=1.5)+
-         path(f'M{x+37} {y+2}q4 3 0 5',stroke='#664534',sw=1.5)
-         for x,y in [(10,16),(14,29),(8,42)])+
- ''.join(rect(x,11,6,44,'#426860',2,sw=1.5)+path(f'M{x+2} 14v30',stroke='#8cb295',sw=1.5)+
-         rect(x-1,30,8,6,'#efb75e',1,sw=1.5)+path(f'M{x+1} 32h3',stroke='#fff3bc',sw=1.5) for x in [21,38]))
-supplies=bundle(supplies,
- path('M10 30l12 4h26l6-4v27H10v-5h35V37H10Z','#5d382660','none')+
- path('M7 23l18 3 4 3M40 26l16-3M12 39v11M17 11v14',stroke='#ffe2ab',sw=2)+
- path('M43 16v14',stroke='#cde2b7',sw=2)+
- path('M27 45l-1 10 6-3 4 3 1-10Z','#a23c33',INK,1.5)+
- ellipse(32,43,7,7,'#b84a35',INK,1.5)+ellipse(32,43,4,4,'#e97e49')+
- path('M30 41v4M34 41v4',stroke='#ffedbc',sw=1.5))
 for name,body in [('scrap',scrap),('timber',timber),('supplies',supplies)]:save('home-'+name+'-icon',64,64,body,kind='material-icon',resourceId=name)
 (ROOT/'catalog.json').write_text(json.dumps({'version':1,'authoring':'Original deterministic SVGs; no imported media.','generator':'tools/create-home-art.py','assets':CAT},indent=2)+'\n')
 print('Authored',len(CAT),'home/item SVGs.')

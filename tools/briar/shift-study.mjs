@@ -1,0 +1,79 @@
+// Compare one real Overtime pair across chamber positions and render rates.
+// The pilot knows where to stand. No network, storage or aim assistance.
+import assert from 'node:assert/strict';
+import {WALK_SPEED} from '../../src/game/session.ts';
+import {advanceTowards} from '../../src/game/pursuit.ts';
+import {freshHopper,hopperLeash,hopperOpen,HOPPER_LEASH,swingFieldWeapon} from '../../src/game/pumpworks-chase.ts';
+import {SluiceStep} from '../../src/game/sluice-step.ts';
+import {splashExit,splashReturn} from '../../src/game/sluice-route.ts';
+import {overtimeStep} from '../../src/game/overtime.ts';
+
+const count=Number(process.argv[2]??100);
+assert.ok(Number.isInteger(count)&&count>=1&&count<=50000);
+const {west,east,north,south}=HOPPER_LEASH;
+const boosted=process.argv.includes('--second-step');
+const error=Number(process.argv[3]??0);
+assert.ok(error>=0&&error<=.35);
+for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,900,1000]){
+ const row={hz,delay,count,boosted,error,rush:0,splash:0,retreat:0,clear:0,counter:0,reset:0,second:0,stuck:0};
+ for(let id=0;id<count;id++){
+  let seed=(id+4619)*7919;
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};
+  let p={x:west+(east-west)*rand(),y:north+(south-north)*rand()};
+  const facing=rand()*Math.PI*2;
+  let feet={x:p.x+1.6*Math.cos(facing),y:p.y+1.6*Math.sin(facing)};
+  if(!hopperLeash(feet))feet={x:2*p.x-feet.x,y:2*p.y-feet.y};
+  if(!hopperLeash(feet))feet=p;
+  let m=overtimeStep({...freshHopper(),phase:'chase',feet},p,1/hz).motion;
+  const step=new SluiceStep();
+  const angle=rand()*Math.PI*2,gap=error*Math.sqrt(rand());
+  let due=delay,where,stepped=false,splashed=false,hit=false,out=false;
+  for(let t=0;t<6000;t+=1000/hz){
+   if(t>=due){
+    due=Infinity;
+    if(m.phase==='windup'&&m.pattern==='lunge'){
+     stepped=step.start(t,p,m,{x:0,y:0});
+    }else if(m.phase==='windup'&&m.pattern==='splash'&&where){
+     where={x:where.x+gap*Math.cos(angle),y:where.y+gap*Math.sin(angle)};
+     if(boosted&&Math.hypot(where.x-p.x,where.y-p.y)>=1.26&&step.start(t,p,m,{x:where.x-p.x,y:where.y-p.y}))row.second++;
+     splashed=true;
+    }else if(hopperOpen(m)){
+     const back=splashReturn(m,p,'rod');
+     if(back)where=back;
+     splashed=true;
+    }
+   }
+   const s=step.consume(1000/hz);
+   if(s)p={x:p.x+s.distance*s.direction.x,y:p.y+s.distance*s.direction.y};
+   else if(splashed&&where)p=advanceTowards(p,where,WALK_SPEED/hz);
+   if(!hopperLeash(p)){row.retreat++;out=true;break;}
+   const next=overtimeStep(m,p,1/hz);
+   if(next.impact){
+    if(m.pattern==='lunge')row.rush++;else row.splash++;
+    hit=true;
+   }
+   if(step.resolve(m,next.motion,!!next.impact,p,t)){
+    assert.ok(!next.impact&&stepped);
+    if(m.pattern==='lunge')row.reset++;
+   }
+   if(m.phase==='charge'&&next.motion.phase==='windup'){
+    where=splashExit(next.motion,p);
+    due=t+1000/hz+delay;
+    if(!where)row.stuck++;
+   }
+   if(m.phase==='charge'&&next.motion.phase==='recover'){
+    where=undefined;
+    due=t+1000/hz+delay;
+   }
+   m=next.motion;
+   if(hopperOpen(m)&&due===Infinity&&swingFieldWeapon(m,p,'rod')?.hit==='counter'){
+    if(!hit)row.counter++;
+    break;
+   }
+   if(m.phase==='chase')break;
+  }
+  if(!hit&&!out)row.clear++;
+ }
+ assert.ok(row.clear>=row.counter&&row.reset<=row.count);
+ console.log(JSON.stringify(row));
+}

@@ -133,6 +133,7 @@ import { PLACEMENT_SLOTS, type WorkshopState,type PropId,type ResourceId } from 
 import { ART, FACINGS, facingFor, walkFrame, type Facing } from '../art/kit.ts';
 import catalog from '../../public/art/variety/catalog.json';
 import {RESIDENT_IDS,TREE_KINDS,BUILDING_KINDS,residentArt,residentFrame,ambientPose,cosmeticStep} from '../art/variety.ts';
+import {printEasel,exitRunner} from './WorkshopJoinery.ts';
 import { WORKSHOP_PRINTS, WORKSHOP_PRINT_STAND, type WorkshopPrint } from '../game/workshop-print.ts';
 
 const glasshouseTextures={overgrown:'glasshouse-overgrown','under-repair':'glasshouse-under-repair',open:'glasshouse-restored'} as const;
@@ -2427,17 +2428,12 @@ export class WorldScene extends Phaser.Scene {
         this.paintSewingTable();
       }
       if(this.workshopPrintEnabled){
-        const backing=this.add.rectangle(0,0,87,71,0x7b543e).setStrokeStyle(2,0x303930);
-        const canvas=this.add.rectangle(0,0,78,62,0xf5e5bd).setStrokeStyle(1,0x957850);
         this.workshopPrintArt=this.add.image(0,0,'__WHITE');
-        const legs=this.add.graphics();
-        legs.lineStyle(5,0x4a3b31).lineBetween(-29,28,-37,48).lineBetween(26,28,34,48);
-        legs.lineStyle(3,0xa98962).lineBetween(-13,36,14,36);
         const stand=WORKSHOP_PRINT_STAND;
-        this.workshopPrintFrame=this.add.container(stand.x*TILE,stand.y*TILE,[legs,backing,canvas,this.workshopPrintArt]).setDepth((stand.y+1.5)*TILE);
+        this.workshopPrintFrame=this.add.container(stand.x*TILE,stand.y*TILE,[printEasel(this),this.workshopPrintArt]).setDepth((stand.y+1.5)*TILE);
         this.paintWorkshopPrint();
       }
-      this.add.rectangle(9.5*TILE,14*TILE,3*TILE,2*TILE,0x8c7757).setStrokeStyle(2,0x343c36).setDepth(0);
+      exitRunner(this,9.5*TILE,14*TILE);
       label(9.5,14,'Square ↓');
     }
     // A single static chalk mark. It follows the accepted world target, below the actor.

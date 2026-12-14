@@ -2115,7 +2115,7 @@
     {
       "id": "finishing-rack-empty",
       "path": "public/art/carpentry/finishing-rack-empty.svg",
-      "sha256": "27edfa15ee9480a2a4788f729796796ad8ea0cc5b053f85b1ddd75b7c0e24638",
+      "sha256": "6b71bbb4a111cd267c0bc760f7e5d079b224bd4dee4bc7d39ef68a91f3ff92d9",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-carpentry-art.py",
@@ -2125,7 +2125,7 @@
     {
       "id": "finishing-rack-ready",
       "path": "public/art/carpentry/finishing-rack-ready.svg",
-      "sha256": "44ecb9fd1592c86390e933e41349e26d3c09141d422677250981d7e4894e0f7f",
+      "sha256": "8f507b01777d654e522eef5e59f7e82441df18d77e80278bc24b43edaecfd875",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-carpentry-art.py",
@@ -2135,7 +2135,7 @@
     {
       "id": "finishing-rack-working",
       "path": "public/art/carpentry/finishing-rack-working.svg",
-      "sha256": "dae253b16647cdc60f8cb16c10df1c52ee92ad37ba4149580cafef80dc88e486",
+      "sha256": "59f173a6316e019d3420e27aa95b02b0fa3d5ee17a367f6fc44ce3e6a1fe42d2",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-carpentry-art.py",
@@ -4095,7 +4095,7 @@
     {
       "id": "joinery-finishing-rack-ready",
       "path": "public/art/joinery/finishing-rack-ready.svg",
-      "sha256": "2aa2da560b0cc42d9136f604b1e6977a1caad10aa89d276f133651d005d0ea7f",
+      "sha256": "c88edc17cc3d3753a575b8a9a14a5fc0151efc9cfe11dce6d4c3b3282d741d69",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-joinery-art.py",
@@ -4105,7 +4105,7 @@
     {
       "id": "joinery-finishing-rack-working",
       "path": "public/art/joinery/finishing-rack-working.svg",
-      "sha256": "ec8d6f5944245099859caf9263b19fdcf7871c4e9b3e695835f28be98689a487",
+      "sha256": "9be1e9bd9e4008f2c59fc1c720cb6c09ee9439d950942849965c433e8de5950d",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-joinery-art.py",

@@ -52,7 +52,8 @@ export function roomPreview(state:WorkshopState,target:SlotId,prop:PropId,rug:Ru
   const old=now[target];
   const route=old?goal+' → Bag':start+' → '+goal;
   caption.textContent=!next?'No copy available. Showing the current room.':
-   (preview?'Preview · ':'Current · ')+PROPS[old??prop].name+' · '+route;
+   preview?'Preview · '+PROPS[old??prop].name+' · '+route:
+   'Current · '+goal+' · '+(old?PROPS[old].name:'Empty');
   paintRoom(frame,state,room,rug,print,target,!old?from:undefined);
  }
  toggle.onclick=()=>{after=!after;paint();};

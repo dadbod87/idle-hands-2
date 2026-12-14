@@ -573,6 +573,8 @@
 
 #placement{container-type:inline-size}
 .placement-grid button img{width:32px;height:32px;float:left;margin:0 6px 2px 0;object-fit:contain}
+@container (max-width:22rem){.placement-grid button img{display:block;float:none;margin:0 auto 4px}}
+.workshop-plan select{width:100%;min-height:44px;margin-bottom:6px;font:inherit}
 .placement-grid button img.proposal{opacity:.6}
 .placement-grid button[data-moving-from]{outline:2px dashed #854225;outline-offset:-4px}
 .placement-grid button[data-moving-from]:focus-visible{outline:3px solid #19605d;outline-offset:2px}

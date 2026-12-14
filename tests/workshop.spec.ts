@@ -61,6 +61,18 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
   await expect(page.getByRole('button',{name:'Collect finished work'})).toBeEnabled({timeout:8000});await page.getByRole('button',{name:'Collect finished work'}).click();
   expect((await state(page)).owned.planter).toBe(1);await expect(page.locator('[data-claim]')).toBeDisabled();await expect(page.locator('[data-claim]')).toBeHidden();await expect(page.locator('[data-bench-bag]')).toBeVisible();await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Journal',exact:true}).click();await expect(page.locator('[data-quest]')).toContainText('Put down a very small root');
+  const firstLayout=(await state(page)).placements;
+  await page.getByRole('button',{name:'Preview your planter',exact:true}).click();
+  await expect(page.locator('#placement .workshop-plan[open]')).toContainText('Preview');
+  const picker=page.getByRole('combobox',{name:'Preview planter location'});
+  await picker.selectOption('north-east');
+  await expect(picker).toBeFocused();
+  await expect(page.locator('#placement .workshop-plan [data-plan-slot="north-east"]')).toBeVisible();
+  await page.getByRole('button',{name:'Show current room',exact:true}).click();
+  await expect(page.locator('#placement .workshop-plan')).toContainText('Current');
+  await page.keyboard.press('Escape');
+  expect((await state(page)).placements).toEqual(firstLayout);
+  await page.getByRole('button',{name:'Journal',exact:true}).click();
   await page.getByRole('button',{name:'Open bag',exact:true}).click();await page.getByRole('button',{name:'Arrange furniture',exact:true}).click();await page.getByRole('combobox',{name:'Furniture to place'}).selectOption('planter');const before=await state(page);await page.locator('[data-slot="north-east"]').click();await page.getByRole('button',{name:'Cancel preview',exact:true}).click();expect(await state(page)).toEqual(before);
   await page.locator('[data-slot="north-east"]').click();await page.getByRole('button',{name:'Place here',exact:true}).click();expect((await state(page)).placements['north-east']).toBe('planter');await page.getByRole('button',{name:'Open journal',exact:true}).click();await expect(page.locator('[data-quest]')).toContainText('committee requests a kit');await page.getByRole('button',{name:'Open bag',exact:true}).click();await page.getByRole('button',{name:'Arrange furniture',exact:true}).click();
   // Place other starter props, then move one without creating an extra copy.

@@ -2,6 +2,8 @@
 
 Updated 2026-11-10 after IH2-054 design. Agent-selected defaults remain distinct from Nick's direct requirements in [DECISIONS](DECISIONS.md) and [owner directions](design/OWNER_DIRECTIONS.md). The [expanded design package](design/README.md) extends the long-term direction without expanding the next implementation into a giant MMO. Its models and diagrams do not implement new game rules.
 
+For the December 14 visual direction, first-session review and proposed follow-ups, see [Playable quality review](PLAYABLE_QUALITY.md).
+
 ## Fantasy and audience
 
 You are an underqualified employee helping a deeply overmanaged company town become a place worth living. Your own workshop/home gradually reflects your taste; collective work changes the neighborhood for everyone. Start with an invited office-sized group of about 12 people; validate 20 concurrent synthetic clients before an invited trial. No public rollout or real identities are authorized by this brief. Fictional workplace absurdity, warm characters, no private coworker details or cruel targeted jokes.

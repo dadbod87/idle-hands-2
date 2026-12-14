@@ -4,7 +4,7 @@ import{gardenBedView,gardenGrowthLabel,plantingConfirmation,gardenSideActivity,n
 import {WorkshopUI,duration,type WorkshopCommandResult} from './workshop.ts';
 import './garden.css';
 type PublicGarden={credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};
-type GardenHost={open:(title:string)=>void;body:HTMLElement;feedback:(text:string)=>void;changed:()=>void;owner:()=>string;shared:boolean;publicState:()=>PublicGarden|undefined;canUse:(action:GardenAction)=>boolean;go:(room:'square'|'garden',stopId:string)=>void;accepted:(action:GardenAction)=>void;showFlowerPrint?:()=>void};
+type GardenHost={replacePlantReceipt:(previous:string,next:string)=>void;open:(title:string)=>void;body:HTMLElement;feedback:(text:string)=>void;changed:()=>void;owner:()=>string;shared:boolean;publicState:()=>PublicGarden|undefined;canUse:(action:GardenAction)=>boolean;go:(room:'square'|'garden',stopId:string)=>void;accepted:(action:GardenAction)=>void;showFlowerPrint?:()=>void};
 const choiceNames={'sound-end':'The firm, unbroken end','paint-mark':'The painted stripe','square-notch':'The square notch'};
 function writeText(element:HTMLElement,text:string){if(element.textContent!==text)element.textContent=text;}
 function setDisabled(element:HTMLButtonElement|HTMLInputElement|HTMLSelectElement,disabled:boolean){if(element.disabled!==disabled)element.disabled=disabled;}
@@ -17,7 +17,19 @@ export class GardenUI{
  get isSaving(){return this.busy||this.workshop.gardenSaveStatus().canRetry;}
  constructor(private host:GardenHost,private workshop:WorkshopUI){const timer=window.setInterval(()=>this.refresh(),1000);const visible=()=>{if(!document.hidden)this.refresh();};document.addEventListener('visibilitychange',visible);this.host.body.addEventListener('focusin',event=>{const target=event.target;if(target instanceof HTMLElement&&target.matches(':focus-visible')&&target.matches('button,input,select,summary,[tabindex="0"]')&&!target.classList.contains('garden-status'))requestAnimationFrame(()=>{if(this.active&&this.host.body.contains(target)&&document.activeElement===target)this.ensureVisible(target);});});window.addEventListener('pagehide',e=>{if(!e.persisted){clearInterval(timer);document.removeEventListener('visibilitychange',visible);this.layoutObserver?.disconnect();}});}
  closed(){this.active=null;this.status=null;this.notes=null;this.preview=false;this.layoutObserver?.disconnect();this.layoutObserver=null;const dialog=this.host.body.closest('dialog');if(dialog){dialog.classList.remove('garden-dialog');dialog.style.scrollPaddingTop='';dialog.style.scrollPaddingBottom='';}}
- refresh(){if(document.hidden||!this.active)return;if(this.owner!==this.host.owner()){this.preview=false;this.host.body.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>e.disabled=true);if(this.status)this.status.textContent='The resident changed. Reopen this panel to review the current resident’s garden.';return;}if(!this.workshop.state.garden){if(this.status)this.status.textContent='This local town service needs its garden update before these controls are available.';this.host.body.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>e.disabled=true);return;}this.active();}
+ private planted?:{bed:number;crop:CropId;deadline:number;receipt:string};
+ private refreshPlantReceipt(){
+  const last=this.planted;
+  if(!last||this.workshop.gardenClock()<last.deadline)return;
+  this.planted=undefined;
+  const bed=this.workshop.state.garden?.beds[last.bed];
+  if(bed?.readyAt!==last.deadline||bed.crop!==last.crop)return;
+  const name=last.crop==='radish'?'Radish':'Marigold';
+  this.host.replacePlantReceipt(last.receipt,'Bed '+(last.bed+1)+' · '+name+' ready. Inspect to harvest. It’ll wait for you.');
+ }
+ refresh(){if(document.hidden)return;
+  if(this.planted)this.refreshPlantReceipt();
+  if(!this.active)return;if(this.owner!==this.host.owner()){this.preview=false;this.host.body.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>e.disabled=true);if(this.status)this.status.textContent='The resident changed. Reopen this panel to review the current resident’s garden.';return;}if(!this.workshop.state.garden){if(this.status)this.status.textContent='This local town service needs its garden update before these controls are available.';this.host.body.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>e.disabled=true);return;}this.active();}
  private el<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className=''){const e=document.createElement(tag);e.textContent=text;if(className)e.className=className;return e;}
  private image(key:string,size=48){const image=this.el('img');image.src='/art/garden/'+key+'.svg';image.alt='';image.width=size;image.height=size;return image;}
  private button(text:string,fn:()=>void,kind=''){const b=this.el('button',text,'destination');b.type='button';b.onclick=fn;if(kind)b.dataset.gardenAction=kind;return b;}
@@ -58,6 +70,10 @@ export class GardenUI{
   const firstFlower=action.action==='harvest'&&!this.host.shared&&!this.workshop.cafeLocalStatus()?.state?.garden.harvested.marigold;
   try{
    const result=await this.workshop.runGarden(action);
+   if(!this.host.shared&&result.ok&&action.action==='plant'){
+    const bed=this.workshop.state.garden?.beds[action.bed];
+    if(bed)this.planted={bed:action.bed,crop:bed.crop,deadline:bed.readyAt,receipt:result.message};
+   }
    const print=firstFlower&&result.ok&&!!this.workshop.cafeLocalStatus()?.state?.garden.harvested.marigold;
    const message=result.message+(print?' A new flower print is in Journal → Workshop prints.':'');
    if(status===this.status&&owner===this.host.owner()&&this.active){if(status)status.textContent=message;if(result.ok)this.preview=false;}

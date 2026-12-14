@@ -92,3 +92,20 @@ test('selected bed announces harvest readiness once and keeps its growing contro
   await context.close();
  }
 });
+
+test('the solo planting receipt becomes a harvest reminder without picking the crop',async({page})=>{
+ await page.clock.setFixedTime(Date.now());
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}})));
+ await boot(page);
+ await page.locator('#interact').click();
+ await page.locator('[data-garden-bed="0"]').click();
+ await page.locator('[data-garden-action=preview-plant]').click();
+ await page.locator('[data-garden-action=plant]').click();
+ await page.getByRole('button',{name:'Close panel',exact:true}).click();
+ await expect(page.locator('#feedback')).toContainText('First radish planted');
+ const before=(await state(page)).garden;
+ await page.clock.setFixedTime(before.beds[0]!.readyAt);
+ await expect(page.locator('#feedback')).toContainText('Bed 1 · Radish ready');
+ expect((await state(page)).garden.beds).toEqual(before.beds);
+ expect((await state(page)).garden.produce).toEqual(before.produce);
+});

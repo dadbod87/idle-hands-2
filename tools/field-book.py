@@ -37,7 +37,7 @@ chapters = [
    'Remove the entry when you finish a job. The list lasts this visit. A finished planter unlocks the Marigold field rug. Place the planter, harvest a radish and serve a tasting at the café. Then check the Journal for a mouse with a legal complaint. Follow the directions there for each hearing.'),
   ('room-comparison', 'Try the other corner', 'The room before and after a proposed change.',
    'Preview a pinned furniture recipe in an empty nook. Find the finished piece in Bag and compare the rooms before committing.',
-   'In your workshop, save up to three arrangements under Furniture plans in Journal. Compare a saved plan with the current room and confirm each move. The chairs have requested advance notice.'),
+   'In your workshop, save up to three arrangements under Furniture plans in Journal. Compare a saved plan with the current room and confirm each move. Below your three plans, try The night reader. Match all six nooks and invite Pip. Six different guests sign the book for Keeper of Spare Keys. The chairs have requested advance notice.'),
   ('museum', 'Curate a collection', 'Workshop prints groups the unlocked and missing pictures.',
    'Open Workshop prints in Journal after your first print. Browse three collections for clues. Preview an earned picture in the room before hanging it.',
    'Save up to three errands in Journal for quick return trips. The curator is paid by the frame.')]),

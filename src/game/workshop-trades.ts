@@ -25,7 +25,7 @@ const lines={
   // still complete the personal teapot goal in a fully funded town.
   thresholds:[0,1,2,CAFE_RULES.personalGoal],
   ranks:['Pot Watcher','Radish Slicer','Sous Chef','Knight of the Round Ladle'],
-  lesson:'Serve a café tasting for 1 XP. The third earns your Brave teapot.',
+  lesson:'Serve a café tasting for 1 XP. Three earn the Brave teapot. Place your first planter too for the Apothecary Cabinet recipe.',
   story:'The soup has been knighted. The spoon is next in line.',
  },
 } as const;

@@ -135,3 +135,7 @@ Once you have either bell, go back to the dry bench. Dodge the first rush, then 
 In solo, file the survey, get one Dry Socks stamp and earn a bell for three training points. From **Bag → Training**, open **Compare builds**. Try Strength 1, Dexterity 1 and Intelligence 1 to see all three effects. At the workshop bench, **Show next move** focuses the next control. You decide whether to press it. Rest to fill new health. Returning Strength can reduce your current health.
 
 In Briar Hollow, choose **Race my trail** after winning a case. Chase the violet trail at the same speed. It disappears when you close the game and stays hidden with reduced motion.
+
+## Give the spoons some privacy
+
+Serve three café tastings to earn the Brave teapot. Make and place your first planter too. Either can come first. Open **Journal → Skills & town progress → Cooking → View cabinet recipe**. The Apothecary Cabinet takes 1 scrap, 2 timber, 2 supplies and 2 real hours. Only starting the job spends materials. Collect it at the bench and look in the Furniture pocket. The teapot gets to stay where you put it.

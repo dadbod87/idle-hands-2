@@ -12,13 +12,13 @@ import {RecipePin,nextIngredient} from './recipe-pin.ts';
 import {workshopSources} from './workshop-placement.ts';
 import {furnishingIcon} from '../game/home-identity.ts';
 import {matchesRecipe,recipeWords} from './recipe-search.ts';
-import {orientationMaterials,practiceDepot,paintSkills,tradePromotion} from './workshop-progress.ts';
+import {cookingPattern,orientationMaterials,practiceDepot,paintSkills,tradePromotion} from './workshop-progress.ts';
 import {pocketNote,pocketNames} from '../game/maker-pocket.ts';
 import {readPocket} from './maker-pocket.ts';
 import type {AlderBag} from '../game/bag.ts';
 import {KILN_SCREEN_ID} from '../game/kiln-screen.ts';
 import {RIVER_RUNNER_ID} from '../game/river-reed-runner.ts';
-import {isBenchFurnishing,TRELLIS_ID,TRELLIS_COST,POND_CHIME_ID,YARD_ONLY_FURNISHING,isYardOnlyFurnishing} from '../game/bench-furnishings.ts';
+import {CABINET_ID,isBenchFurnishing,TRELLIS_ID,TRELLIS_COST,POND_CHIME_ID,YARD_ONLY_FURNISHING,isYardOnlyFurnishing} from '../game/bench-furnishings.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
 import {INKMINT_FINISH,type Inkmint} from '../game/nursery-inkmint.ts';
 import {GLASSHOUSE_PLANTS,glasshousePlantArt,type GlasshousePlant} from '../game/glasshouse-plants.ts';
@@ -402,7 +402,17 @@ export class WorkshopUI {
  if(focusRecipe){
   const card=this.host.body.querySelector<HTMLElement>('[data-recipe-card="'+focusRecipe+'"]');
   const heading=card?.querySelector<HTMLElement>('h4');
-  if(heading){heading.tabIndex=-1;heading.focus();heading.scrollIntoView({block:'nearest'});}
+  if(heading&&card){
+   heading.tabIndex=-1;
+   heading.focus({preventScroll:true});
+   const dialog=card.closest('dialog'),header=dialog?.querySelector('header');
+   if(dialog&&header){
+    const top=header.getBoundingClientRect().bottom+6;
+    const room=dialog.getBoundingClientRect().bottom-top;
+    const box=card.getBoundingClientRect();
+    dialog.scrollTop+=box.top-top-Math.max(0,(room-box.height)/2);
+   }else heading.scrollIntoView({block:'center'});
+  }
  }
  }
  private switchPersonalTool(open:()=>void){
@@ -1231,7 +1241,12 @@ export class WorkshopUI {
    const owner=this.host.owner?.()??'local';
    const garden=this.host.walkToAllotment??this.host.garden;
    const bench={label:'Work bench',open:()=>this.showBench()};
+   const cabinet=cookingPattern(this.state);
+   const pattern=cabinet?.ready?{label:'View cabinet recipe',open:()=>{
+    if((this.host.owner?.()??'local')===owner&&cookingPattern(this.state)?.ready)this.showBench(CABINET_ID);
+   }}:cabinet?this.hearingTrip(0):undefined;
    paintSkills(skills,this.state,{
+    pattern,
     gathering:depot&&route?{label:'Walk to '+names[depot],open:()=>route.depot(depot,()=>{
      if((this.host.owner?.()??'local')===owner)this.showResource(depot,{label:'Walk back to the work bench',walk:route.bench});
     })}:undefined,

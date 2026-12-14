@@ -97,7 +97,7 @@ test('three paid tastings master cooking even after reload and preserve gardenin
  assert.equal(restored.state.owned.teapot,1);
 });
 
-import {practiceDepot} from '../src/ui/workshop-progress.ts';
+import {cookingPattern,practiceDepot} from '../src/ui/workshop-progress.ts';
 test('practice route skips empty depots and never walks to gather with a full bag',()=>{
  const s=createWorkshop(1);
  for(let mask=0;mask<8;mask++){
@@ -113,4 +113,25 @@ test('practice route skips empty depots and never walks to gather with a full ba
  assert.equal(practiceDepot(s),'timber');
  s.inventory={scrap:20,timber:20,supplies:20};
  assert.equal(practiceDepot(s),undefined);
+});
+
+
+test('the cabinet pattern needs the actual teapot and first placement in either order',()=>{
+ for(const planterFirst of [false,true]){
+  let s=cafeFixture();
+  s.stats.planterPlacedAfterCraft=planterFirst;
+  for(let i=0;i<3;i++){
+   assert.equal(cookingPattern(s),undefined);
+   const receipt=serveLocalCafeCandidate(s,{expectedRevision:s.revision,presentation:'slices'},CAFE_FIXTURE_AT+i*14400000);
+   assert.ok(receipt.ok,receipt.message);
+   s=receipt.state;
+  }
+  assert.equal(cookingPattern(s)?.ready,planterFirst);
+  if(!planterFirst)assert.match(cookingPattern(s)!.note,/Place your first planter/);
+  s.stats.planterPlacedAfterCraft=true;
+  const saved=JSON.stringify(s);
+  assert.equal(cookingPattern(s)?.ready,true);
+  assert.match(cookingPattern(s)!.note,/Apothecary Cabinet/);
+  assert.equal(JSON.stringify(s),saved);
+ }
 });

@@ -1,3 +1,4 @@
+import {CABINET_ID,furnishingRecipeLock} from '../game/bench-furnishings.ts';
 import {workshopTradesAt,type WorkshopTrade} from '../game/workshop-trades.ts';
 import {skillLevel,STORAGE_LIMIT,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
 
@@ -67,10 +68,21 @@ export function practiceDepot(s:LessonState){
 }
 
 export type TradeRoute={label:string;open:VoidFunction};
-type TradeRoutes=Partial<Record<Trade|WorkshopTrade,TradeRoute>>;
+type TradeRoutes=Partial<Record<Trade|WorkshopTrade|'pattern',TradeRoute>>;
+
+// The teapot and first placement are permanent milestones. A running job,
+// missing material or placing the teapot at home never revokes a pattern.
+export function cookingPattern(state:WorkshopState){
+ if(!state.owned.teapot)return;
+ const name=RECIPES[CABINET_ID].name;
+ const lock=furnishingRecipeLock(CABINET_ID,state);
+ return lock?{ready:false,note:name+' · '+lock}:
+  {ready:true,note:name+' pattern earned. The spoons have requested separate rooms.'};
+}
 export function paintSkills(host:HTMLElement,state:WorkshopState,routes:TradeRoutes={},honor?:(id:string)=>void){
  const {skills}=state;
- const key=[skills.gathering,skills.making,state.garden.practice,state.carpentry.practice,state.cafe.totalServes,routes.gathering?.label].join('-');
+ const pattern=cookingPattern(state);
+ const key=[pattern?.note,routes.pattern?.label,skills.gathering,skills.making,state.garden.practice,state.carpentry.practice,state.cafe.totalServes,routes.gathering?.label].join('-');
  if(host.dataset.values===key)return;
  host.dataset.values=key;
  host.replaceChildren();
@@ -98,8 +110,17 @@ export function paintSkills(host:HTMLElement,state:WorkshopState,routes:TradeRou
    note.textContent=left+' XP to level '+(level+1)+'. '+lesson;
    row.append(meter,note);
   }
-  const route=routes[id];
-  if(route){
+  if(id==='cooking'&&pattern){
+   const note=document.createElement('small');
+   note.dataset.cookingPattern=pattern.ready?'earned':'planter';
+   const art=document.createElement('img');
+   art.width=36;art.height=36;art.alt='';
+   art.src='/art/homes/home-'+CABINET_ID+'-icon.svg';
+   note.append(art,pattern.note);
+   row.append(note);
+  }
+  for(const route of [routes[id],id==='cooking'&&pattern?routes.pattern:undefined]){
+   if(!route)continue;
    const button=document.createElement('button');
    button.type='button';button.className='destination';button.textContent=route.label;
    button.onclick=route.open;

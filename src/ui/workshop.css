@@ -659,3 +659,7 @@
 [data-discipline] button {width:100%;min-height:44px;white-space:normal}
 [data-discipline] button:first-of-type {margin-top:auto}
 [data-discipline] progress {min-height:8px}
+[data-cooking-pattern]{padding-block:6px;border-top:1px solid var(--line)}
+[data-cooking-pattern] img{float:left;margin:1px 8px 2px 0}
+[data-cooking-pattern="earned"]{color:#2e563b}
+.recipe-card:has(h4:focus){border-color:#8a5325;box-shadow:inset 4px 0 #ae6f31;background:#fff6d9}

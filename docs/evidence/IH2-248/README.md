@@ -561,3 +561,13 @@ Reproduce with Step preview off in Acorn Audit. Dodge twice, hit immediately and
 The depot puts the confirmed quantity and save result first, then gives a new Gathering rank its own line. The old shared panel passed the unadorned reply to the receipt even when the HUD had the promotion. Both paths now keep rank feedback with matching saved work. Hovering a depleted bin no longer puts muted text on green.
 
 Run node tools/check-solo-promotion.mjs after node tools/portable-solo.mjs. The isolated fixture earns 24 XP through four gathering commands. Follow the Journal by keyboard, collect six timber, try collecting again and reload. At 320 × 640 and 1280 × 800 with reduced motion, the receipt fit, the rank appeared once, the saved total was 30 and reopening did not reannounce the promotion. The first check used a separate output folder while the earlier garden test retained its own files. The updated build and 13 focused tests passed. Verify this revision with shared clients separately. Keep earned recipe access independent of disposable inventory.
+
+## December 14 · A room for the spoons
+
+![The earned cabinet shortcut in the Journal](cooking-pattern.png)
+
+![The focused recipe in a short landscape window](cabinet-recipe.png)
+
+The Cooking card names the existing Apothecary Cabinet reward. The Brave teapot and the first planter placement are both required. If you have the teapot first, follow the next planter step. Once earned, choose **View cabinet recipe** to see the cost, time and current availability. Moving the teapot into the room does not take the pattern away. Recipe shortcuts frame the chosen card beneath the header without spending materials.
+
+Run node tools/check-solo-cabinet.mjs on the packaged build with Node 24. The offline browser check uses synthetic progress, reduced motion, touch at 320 × 640 and 667 × 375 and keyboard at 1280 × 800. The check followed a first planter home, opened arrangement and inspected the earned recipe at all three sizes. It verified no payment on inspection, one debit on starting, a disabled claim after reload one millisecond before the two-hour deadline, one cabinet on collection at the deadline, unchanged room placements and one cabinet after reloading. The clock was injected. The working copy used a separate build folder to preserve an existing garden run. Shared play and physical devices remain open.

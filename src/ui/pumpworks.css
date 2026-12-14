@@ -250,7 +250,7 @@
 }
 @media(max-width:400px) {
  .shell:has(#depths-controls:not([hidden])) > footer #feedback {
-  height:min(2em,42px);min-height:0;margin:0;overflow:auto;
+  line-height:1.15;height:2.3em;min-height:0;margin:0;overflow:auto;
  }
  .shell:has(:is(#depths-controls,#pump-controls:is([data-repeater-equipped],[data-step])):not([hidden])) .game-controls > button :is(svg,[aria-hidden=true]) {
   display:none;

@@ -1,3 +1,4 @@
+import {collectorFloor} from './CollectorFloor.ts';
 import {LowerFall} from './LowerFall.ts';
 import {paintCollector,type CollectorPose} from './Collector.ts';
 import {chargeLane} from './ChargeLane.ts';
@@ -19,7 +20,6 @@ const chamberFinishes:Partial<Record<string,{surface:'wood'|'brick'|'plates';ton
   'Silt kiln':{surface:'brick',tone:0xa77458},
   'Valve gallery':{surface:'plates',tone:0x7c8c81},
   'Flooded archive':{surface:'plates',tone:0x648b80},
-  'Collector chamber':{surface:'plates',tone:0x8a786a},
 };
 const pixel=(n:number)=>(n+.5)*TILE;
 const CHEST_REVEAL_MS=600;
@@ -205,6 +205,7 @@ export class LowerWorksArt {
     const brick=finish?.surface==='brick';
     const plates=finish?.surface==='plates';
     ink.fillStyle(outline,1).fillRoundedRect(x-5,y-5,w+10,h+10,6);
+    if(name==='Collector chamber')return collectorFloor(ink,x,y,w,h);
     ink.fillStyle(finish?.tone??stone[kind],1).fillRect(x,y,w,h);
     // Paint a shallow return at the wall. Keep the walking surface free of
     // bright bands that could read as warning rings or trail markings.

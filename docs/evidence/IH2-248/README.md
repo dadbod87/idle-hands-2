@@ -419,12 +419,12 @@ At a1059fbb, chalk prefers a landing with a 0.42 tile margin at the fence. A nar
 
 At 8ab84b56, two independent local builds each passed 846 offline checks, the tracker, 40 pinned skill files and the design check. The three deliverables compared byte for byte. Node control tests exercise a draw and handover, return to solo, room previews and stale edits, and the three choices in the mouse hearing. A fresh workshop can earn the reward with any of the three actual café presentations. The illustrated witness changes exhibits with each page. Review the new screens in a browser before signoff.
 
-Portable build at 4adad9de, SHA-256
+Portable build at 804ca958, SHA-256
 
 | File | Digest |
 | --- | --- |
-| Idle-Hands-2-Solo.zip | e17bcf39a45424bb0b7152bddb45ccf7b8a77515e241a32ef3300e944edab7fb |
-| Briar-Hollow.html | bd8b440af213f50882216d073adf88ca88ba5b22b3145bb5dcb5772e44198ff7 |
+| Idle-Hands-2-Solo.zip | 7d420fb766219de01ad3b6de31d0c8567e528fa556846ebc88e5475706249619 |
+| Briar-Hollow.html | 7d5f04a133cdba0460a275ba666d88d7ce3ae3b3dc427a7a15a82907ffdf0faf |
 | Field-Book.html | 72d9f1738ce8c5a51d511a78adc7be2848bc2d5c16f713d4580849c76de751b2 |
 
 ### Reading the dodge
@@ -450,3 +450,5 @@ At 4adad9de the two worktrees passed 861 offline tests each plus the tracker, pi
 [School timings](quiz-timing.json) record 1,000 trials per delay in 50 ms increments. Run tools/briar/school-study.mjs 1000. At full speed and 30 Hz all scripted players reached safety through a delay of 950 ms for a rush and 1,000 ms for a sweep by walking. Step lifted those observed limits to 1,050 and 1,100 ms. This uses the first practice warning and a known chalk target.
 
 [Controller layouts](controller-layouts.json) repeat the wider fence study with --swap, --bumpers and both options together. All 60 reports matched the original wider reference, byte for byte. That is 8,640,000 additional simulated bouts. A real controller and browser still need hands-on review.
+
+The 804ca958 downloads include navigation shortcuts, a mystery cue exercise and reduced motion. Both release runs passed 861 offline tests, plan, pinned skill and design checks. The archive, standalone and Field Book agree across builds. All 435 archive entries were compared with the unpacked files. The integration harness exercises focus changes and audio routing without rendering pixels or playing through hardware.

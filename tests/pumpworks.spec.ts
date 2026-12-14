@@ -1217,6 +1217,12 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
    await expect(mirror).toContainText('Sounding rod → Field bow');
    const equipped=await snapshot();
    await mirror.locator('.fitting-pair').scrollIntoViewIfNeeded();
+   const frames=mirror.locator('.fitting-pair div > svg');
+   await expect(frames).toHaveCount(2);
+   expect(await frames.evaluateAll(poses=>poses.every(el=>{
+    const box=el.getBoundingClientRect(),view=(el as SVGSVGElement).viewBox.baseVal;
+    return box.height>0&&box.width>0&&box.width<=box.height*view.width/view.height+1;
+   }))).toBe(true);
    await page.screenshot({path:info.outputPath('mirror-'+width+'.png')});
    await button('Clear comparison').click();
    await expect(button('Keep outfit to compare')).toBeFocused();
@@ -1592,6 +1598,15 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
   await bagPocket(page,'equipment').click();
   await page.getByRole('button',{name:'Enlarge equipped portrait'}).click();
   await expect(page.locator('.field-honor')).toContainText('Reason the Shed Stands');
+  await expect(page.locator('.field-honor')).toBeInViewport({ratio:0.99});
+  const figure=page.locator('.bag-paper-portrait > svg');
+  await expect(figure).toBeInViewport({ratio:0.99});
+  const header=await page.locator('#panel .dialog-head').boundingBox();
+  expect((await figure.boundingBox())!.y).toBeGreaterThanOrEqual(header!.y+header!.height);
+  expect(await figure.evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   return box.width/box.height;
+  })).toBeLessThanOrEqual(0.64);
   await page.screenshot({path:info.outputPath('honors-'+width+'.png')});
  });
 }

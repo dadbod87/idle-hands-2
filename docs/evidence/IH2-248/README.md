@@ -637,3 +637,11 @@ Combat follow-up at 67de4b4c passed all 42 isolated solo Pumpworks browser cases
 ![Making title on the enlarged Bag portrait at 320 CSS pixels](trade-honor.png)
 
 Gathering and Making now use their existing level 5 ranks in the title office. A disposable workshop built with accepted commands had 119 claims and one paid job. Only Gathering qualified until the last claim. The test checked a serialized reload and a fresh workshop. Six Chrome checks passed across 320, 667 and 1280, issuing both trade honors, reopening the portrait after reload and checking the existing Pumpworks honors. In short landscape the enlarged portrait still needed manual scrolling.
+
+### One resident per portrait
+
+![Landscape gear portrait and title below the sticky header](honor-landscape.png)
+
+![One rod and one bow in the comparison](mirror-landscape.png)
+
+A wide SVG viewport exposed neighboring poses in the traveler sheet. The portrait and comparison now fit the authored frame, and nested boot and cape layers keep their own size. Enlarging leaves room for the Bag heading and nameplate. Twelve Chrome cases passed across 320, 667 and 1280 CSS pixels, including checks on the visible frame width and position. The previous revision e2ae900e passed 947 unit checks with 85 skipped, plus design and plan checks.

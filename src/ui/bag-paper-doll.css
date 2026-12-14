@@ -37,9 +37,13 @@
   width:100%;
   height:clamp(66px,14vh,110px);
 }
-.bag-paper-portrait svg {
+/* Keep the SVG viewport on one pose, even on a wide landscape card.
+   Nested cape and boot frames need their own authored sizes. */
+.bag-paper-portrait > svg {
   display:block;
-  width:100%;
+  width:auto;
+  max-width:100%;
+  overflow:hidden;
   height:100%;
 }
 .bag-worn-layout ~ .bag-gear-packed { min-height:44px; }
@@ -150,7 +154,7 @@
   border-radius:6px;
 }
 #panel:not(:has(.canvas-bag[data-bag-pocket-view=equipment])) .bag-return {display:none}
-.bag-return-portrait,.bag-return-portrait svg {
+.bag-return-portrait,.bag-return-portrait > svg {
   display:block;
   width:37px;
   height:46px;
@@ -158,7 +162,7 @@
 }
 @media(max-width:375px),(max-height:450px){
   #panel .dialog-head .bag-return{height:44px;gap:0;padding:0 2px;font-size:15px}
-  .bag-return-portrait,.bag-return-portrait svg{width:32px;height:40px}
+  .bag-return-portrait,.bag-return-portrait > svg{width:32px;height:40px}
 }
 
 #panel-body .maker-pocket {
@@ -183,7 +187,7 @@
   padding:4px;
   box-sizing:border-box;
 }
-.bag-paper-portrait svg { min-height:0; filter:drop-shadow(0 2px 1px #172c2755); }
+.bag-paper-portrait > svg { min-height:0; filter:drop-shadow(0 2px 1px #172c2755); }
 .bag-paper-stats .equipped-practice {
   margin:0 0 8px;
   padding:8px;
@@ -200,7 +204,7 @@
   .bag-paper-portrait,.bag-paper-stats .equipped-practice {border:1px solid CanvasText;}
 }
 
-.bag-paper-doll {position:relative;grid-template-rows:auto auto;}
+.bag-paper-doll {isolation:isolate;position:relative;grid-template-rows:auto auto;}
 .bag-paper-doll .bag-paper-portrait,.bag-paper-doll .portrait-zoom {grid-column:1;grid-row:1;}
 #panel-body .bag-paper-doll .portrait-zoom {
   position:relative;display:flex;justify-content:flex-end;align-items:flex-end;
@@ -281,4 +285,7 @@
 #panel-body .fitting-mirror p:empty {display:none;}
 .fitting-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0;}
 .fitting-pair div {padding:.3rem;background:#faf1d5;border:1px solid #ac9063;border-radius:6px;}
-#panel-body .fitting-pair svg {display:block;width:100%;height:clamp(96px,18dvh,172px);}
+#panel-body .fitting-pair div > svg {
+ display:block;margin-inline:auto;overflow:hidden;
+ width:auto;max-width:100%;height:clamp(96px,18dvh,172px);
+}

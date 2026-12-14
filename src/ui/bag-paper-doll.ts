@@ -78,7 +78,15 @@ export class BagPaperDoll{
     this.caption.append(this.health,this.armor,this.honor);
     this.zoom.type='button';
     this.zoom.className='portrait-zoom';
-    this.zoom.onclick=()=>this.enlarge(this.zoom.getAttribute('aria-expanded')!=='true');
+    this.zoom.onclick=()=>{
+      const open=this.zoom.getAttribute('aria-expanded')!=='true';
+      this.enlarge(open);
+      // Anchor to the portrait, even when the worn list is taller than the screen.
+      const header=this.zoom.closest('dialog')?.querySelector('.dialog-head');
+      this.zoom.style.scrollMarginTop=((header?.getBoundingClientRect().height??0)+10)+'px';
+      this.zoom.style.scrollMarginBottom=(this.caption.getBoundingClientRect().height+14)+'px';
+      this.zoom.scrollIntoView({block:'nearest',behavior:'instant'});
+    };
     this.wardrobe.className='portrait-worn';
     this.wardrobe.setAttribute('role','group');
     this.wardrobe.setAttribute('aria-label','Currently worn items');

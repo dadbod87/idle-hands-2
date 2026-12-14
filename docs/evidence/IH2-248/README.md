@@ -499,3 +499,13 @@ Revision cca52878. Two local builds agreed byte for byte. SHA-256 digests follow
 | Idle-Hands-2-Solo.zip | 642b0d7c123f1d49678bad4c255ae71c98b5c905e61828db31320f3bfc6f8e81 |
 | Field-Book.html | 5ac3b343e9108207b0bbf94f8bc830cb082309dd1f42c23934e139e35c6e2759 |
 | Briar-Hollow.html | b13332491a73f2644f2470b7656ef0948e0e47e79fc0bcb4aeed6e4c9b2c0955 |
+
+### Morning portable build
+
+Revision 26a90fc1. Two local builds agreed byte for byte. SHA-256 digests follow.
+
+| File | Digest |
+| --- | --- |
+| Idle-Hands-2-Solo.zip | 72b03f79a525e8d5fd3a494639b125a7284a14067cea3d01cf41cde2d47b0dfc |
+| Field-Book.html | 276171cb1a55beec53bb11cdd5e068ac33f71a502ff5285db784acce2fcaaa96 |
+| Briar-Hollow.html | 41bebe86fe13dcfe27936840413aed503355675dcf89dcb23976ca66a11d16cc |

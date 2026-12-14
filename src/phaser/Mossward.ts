@@ -27,6 +27,8 @@ export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:n
   line(ink,10,side*17,y+7,toe,foot-3);
   line(moss,6,side*17,y+7,toe,foot-3);
   oval(ink,toe,foot-3,15,15);oval(sage,toe,foot-3,11,11);
+  oval(0x51733e,toe+1,foot-1,8,6);
+  oval(0xc2d673,toe-1,foot-5,6,3);
   for(const d of [-3,1])line(ivory,2,toe+d,foot,toe+d+side,foot+3);
   if(warning){
    // Hinge at the shoulder. The leading frond lifts while the trailing
@@ -37,6 +39,7 @@ export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:n
     side*tip,-14+lift,side*(tip-7),-5+lift*.5,side*19,-3);
    path(amber,side*20,-16,side*(tip-6),-23+lift,side*(tip-10),-11+lift*.6,
     side*(tip-4),-12+lift,side*(tip-9),-7+lift*.5,side*20,-5);
+   path(0xb86f2f,side*20,-9,side*(tip-4),-12+lift,side*(tip-9),-7+lift*.5,side*20,-5);
    line(ivory,2,side*24,-13,side*(tip-9),-17+lift);
    if(frame>=4){
     // Loose pollen marks the side in motion, never a second target.
@@ -48,20 +51,36 @@ export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:n
  }
  oval(ink,0,y+4,55,37);oval(warning?amber:bark,0,y+4,51,33);
  oval(ink,0,y,52,36);oval(open?moss:0x355b40,0,y,48,32);
+ oval(0x254434,2,y+4,43,22);
+ oval(0x507b45,-5,y-5,35,17);
  for(const s of [-1,1]){
   path(moss,3*s,y-11,12*s,y-13,21*s,y-6,23*s,y+2,13*s,y+7,3*s,y+2);
   path(sage,10*s,y-11,17*s,y-9,20*s,y-4,14*s,y-6);
+  path(s<0?0x73994c:0x345939,19*s,y-6,22*s,y+1,18*s,y+5,12*s,y+7,15*s,y+4);
+  line(s<0?lime:sage,1.3,12*s,y-10,16*s,y-8);
   path(ink,13*s,y-3,20*s,y-1,15*s,y+3,6*s,y+1);
   path(warning?amber:lime,12*s,y-1,17*s,y,14*s,y+1);
  }
  path(ink,0,y-18,12,y-10,10,y,0,y+5,-10,y,-12,y-10);
  path(open?sage:moss,0,y-16,9,y-9,7,y-1,0,y+2,-7,y-1,-9,y-9);
  path(warning?amber:lime,0,y-14,6,y-9,0,y-10,-6,y-9);
+ // Split the folded leaf down the central vein and nest berries
+ // in the outer plates. Keep the amber rim clear during the swing.
+ path(0x315939,0,y-10,8,y-8,6,y-2,0,y+1);
+ line(open?lime:sage,1.4,0,y-11,0,y);
+ for(const side of [-1,1]){
+  const bx=side*18,by=y+6+side*stride*.42;
+  oval(ink,bx,by,10,7);oval(0x5d8142,bx-1,by-1,8,5);
+  oval(0xf4e59a,bx-2,by-2,4,3);
+  oval(0xd47845,bx+2,by,3,3);
+ }
  // Three leaves sprout from a single stalk. Drooping leaves read even when muted.
  for(const s of [-1,1]){
-  const top=y-(open?11:warning?22:17),tip=s*(open?23:warning?18-tuck+wave*s:14);
+  const bend=warning||open?0:s*stride*.65;
+  const top=y-(open?11:warning?22:17)+bend,tip=s*(open?23:warning?18-tuck+wave*s:14);
   path(ink,0,y-12,s*7,top-2,tip,top-3,tip-s*3,top+4,s*6,y-11);
   path(warning?amber:sage,s*4,y-13,s*8,top,tip-s*3,top-1,tip-s*5,top+2);
+  line(warning?ivory:lime,1.2,s*5,y-13,tip-s*4,top);
  }
  const crown=y-(warning?25:open?17:23);
  path(ink,0,crown,-5,crown+5,-2,y-12,3,y-12,6,crown+5);
@@ -69,6 +88,7 @@ export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:n
  const chin=warning?-11+tuck*.45:open?0:-6;
  oval(ink,x,chin,warning?24:29,warning?12:19);
  oval(open?0xe1c277:0xb49b55,x,chin,warning?20:25,warning?8:15);
+ oval(open?0xf7dd96:0xd5b868,x-1,chin-1,warning?16:21,warning?6:11);
  for(const s of [-1,1]){
   if(open)line(ink,2,x+s*4,chin-1,x+s*9,chin);
   else{
@@ -95,6 +115,10 @@ export function paintFallenMossward(g:Phaser.GameObjects.Graphics){
  oval(0x80543b,0,-7,28,10);
  oval(0xcc965c,0,-7,23,7);
  oval(0x3e3027,0,-7,16,5);
+ for(const x of [-16,-10,10,16]){
+  g.lineStyle(1.3,0xffdfa1).lineBetween(x,-5,x*.86,-3);
+ }
+ oval(0x562f28,2,-6,11,2);
  for(const s of [-1,1]){
   oval(0x34563d,s*20,4,16,9);
   oval(0x8eaf5e,s*22,2,11,5);

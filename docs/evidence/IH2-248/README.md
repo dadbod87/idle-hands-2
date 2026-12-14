@@ -829,3 +829,9 @@ On a 390-pixel-high layout at double text, the first visual review showed the bo
 Stormhart now braces the hind feet in world space during recoil and reaches with staggered forelegs. The knees bend during the lift, the breast and haunch have distinct shaded planes and a little brass bell swings with the change of weight. Antler tips catch the cue color. There is no return lunge after a winning cast or under reduced motion. This changes no dodge window, cast deadline or damage calculation.
 
 Sampled the return step every 5 ms and checked the planted, still and victory poses. Inspected enlarged poses in Phaser. Two isolated Meadow rehearsals passed, covering paired marks, arrival, dodge, Shelter, lightning counter, competing Echo requests, late input and no replay.
+
+### Briar silhouettes and a real sidestep
+
+The Bailiff now rolls the shoulders against the stride and carries the badge through the motion. Lit fur tufts, a shaded muzzle and a stamped wax seal carry through the paperwork pose. Mossward’s layered plates have folded leaves, berry clusters, swaying tips and a ringed stump. No changes to reach, warnings or health.
+
+A desktop rehearsal stood in the opening lane and lost two health while waiting for a counter. The rehearsal now clicks to the safe side of the marked endpoint, away from the direction of approach, and checks for all six health before countering. It still requires two real hits, clearance and a rematch. The seven browser layouts reported passes, including the sweep and follow-up, Meadow dodge and Pumpworks opening. The local suite passed 967 active checks with 86 skips. Build, plan and design checks passed.

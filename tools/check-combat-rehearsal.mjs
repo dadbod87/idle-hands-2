@@ -29,7 +29,17 @@ try{
      finally{await page.keyboard.up('w');}
     };
     await approach();
+    // The Bailiff may approach diagonally. Step away from the marked
+    // origin while remaining within reach of the end of the rush.
+    const dodge=await page.evaluate(()=>{
+     const pilot=window.__pilot,lane=pilot.briarPractice().field.foe.warning;
+     if(!lane||lane.kind!=='lunge')throw Error('Expected the opening rush');
+     const side=lane.from.x>lane.target.x?-1:1;
+     return pilot.screenPoint(lane.target.x+side*1.17,lane.target.y);
+    });
+    await page.locator('canvas').click({position:dodge});
     await page.locator('#briar-controls [data-counter]:enabled').waitFor({timeout:4000});
+    assert.equal(await page.evaluate(()=>window.__pilot.briarPractice().field.health),6);
     await page.keyboard.press('Space');
     await page.waitForTimeout(630);
     await page.keyboard.press('Space');

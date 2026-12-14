@@ -5,7 +5,7 @@
     {
       "id": "square-garden-stake-forked",
       "path": "public/art/square/garden-stake-forked.svg",
-      "sha256": "c39700c7a12cd386a18a665f09f54c9c995601fed45518e0b15f3bd83e2dcf6e",
+      "sha256": "0f88015473c57c27143d57960a07279d2eb4263d2e95c71444634a28f91efa0c",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/square/garden-stake-forked.svg",
@@ -15,7 +15,7 @@
     {
       "id": "square-pine-crooked-available",
       "path": "public/art/square/pine-crooked-available.svg",
-      "sha256": "129b2542d64e7ccd0af75b325f82a891f9e351b62c225161b8dbdac768c27ef9",
+      "sha256": "ad234077059c236e8910e0a76af5b92bea84def678208b753a6b7dce4022e8a8",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/square/pine-crooked-available.svg",
@@ -25,7 +25,7 @@
     {
       "id": "square-pine-crooked-exhausted",
       "path": "public/art/square/pine-crooked-exhausted.svg",
-      "sha256": "5eca12abbfdc4f03b0118e2b6e5bc85177584e68cfd4364ffd42b42043850c6a",
+      "sha256": "847403e992a05b4ec38ffd6fad567f5234f58e7b031be4af2921f7fab7f93dbf",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/square/pine-crooked-exhausted.svg",
@@ -35,7 +35,7 @@
     {
       "id": "square-pine-forked-available",
       "path": "public/art/square/pine-forked-available.svg",
-      "sha256": "1a34e8b3c08a4f7086a00cd50f5ae8e79c0f5298e2c4009151bdecd550a6a633",
+      "sha256": "ac39ee8426bf44206b907260ed3de8e38ae6da0fca16a451d9b3e4453737deba",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/square/pine-forked-available.svg",
@@ -45,7 +45,7 @@
     {
       "id": "square-pine-forked-exhausted",
       "path": "public/art/square/pine-forked-exhausted.svg",
-      "sha256": "b98297eb32f65691863c1726832884ad74e641ffde3bcc3fe913ba8f7d195f91",
+      "sha256": "a973b58806fb8b0788d22ff24fb5db382819b7655edc328169bc49856958343b",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/square/pine-forked-exhausted.svg",
@@ -55,7 +55,7 @@
     {
       "id": "square-pine-sheltered-available",
       "path": "public/art/square/pine-sheltered-available.svg",
-      "sha256": "0e6c4a37bb76e719a971d1ae1b87a6daea8b6ad02eab18ee81e8dc4415a4349d",
+      "sha256": "77e8b53d9e8f4959a9037f7b69e297f4cbeb8abdfe36231300d7f69ef044e26c",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/square/pine-sheltered-available.svg",
@@ -65,7 +65,7 @@
     {
       "id": "square-pine-sheltered-exhausted",
       "path": "public/art/square/pine-sheltered-exhausted.svg",
-      "sha256": "e1738ed05080ca97232699f877054050f99c4add10a3e874fa00eb43c8e09f2e",
+      "sha256": "e00132751a83e93f76a464a61205528c62926249245a421198676bf5d833b30f",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/square/pine-sheltered-exhausted.svg",

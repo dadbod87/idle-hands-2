@@ -15,7 +15,7 @@ test('chalk soles clear the locked shape, allow a counter and stay on the playab
   if(!inHollow(target)||!clearSegment('trail',from,target,HOLLOW_WORLD))continue;
   const warning={from,target,kind},steps=counterSteps(warning);
   const hasRoom=(p:{x:number;y:number})=>[0,Math.PI/2,Math.PI,3*Math.PI/2].every(a=>
-   inHollow({x:p.x+.419*Math.cos(a),y:p.y+.419*Math.sin(a)}));
+   inHollow({x:p.x+.619*Math.cos(a),y:p.y+.619*Math.sin(a)}));
   if(steps.some(hasRoom))assert.ok(steps.every(hasRoom));
   const base=startHollow(0,kind==='sweep'?'mossward':undefined);
   const issued=stepHollowAt({...base,foe:{...base.foe,position:from}},1,target);

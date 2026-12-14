@@ -1,0 +1,1230 @@
+{
+  "margins": [
+    0.42,
+    0.62
+  ],
+  "original": {
+    "runs": 3584000,
+    "clean": 2737314,
+    "wounded": 256032,
+    "lost": 585814,
+    "timeout": 4840,
+    "outside": 4835,
+    "full": 1049596,
+    "missedRush": 2023939,
+    "missedSweep": 20280
+  },
+  "extra": {
+    "runs": 3584000,
+    "clean": 2744256,
+    "wounded": 252042,
+    "lost": 587694,
+    "timeout": 8,
+    "outside": 3,
+    "full": 1051197,
+    "missedRush": 2026019,
+    "missedSweep": 21036
+  },
+  "profiles": [
+    {
+      "profile": "audit-.17-center-step",
+      "original": {
+        "runs": 84000,
+        "clean": 69851,
+        "wounded": 6183,
+        "lost": 7966,
+        "timeout": 0,
+        "outside": 0,
+        "full": 74401,
+        "missedRush": 31356,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 69851,
+        "wounded": 6095,
+        "lost": 8054,
+        "timeout": 0,
+        "outside": 0,
+        "full": 74313,
+        "missedRush": 31587,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "audit-.17-center-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 54134,
+        "wounded": 6120,
+        "lost": 23746,
+        "timeout": 0,
+        "outside": 0,
+        "full": 58193,
+        "missedRush": 77009,
+        "missedSweep": 476
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 54134,
+        "wounded": 6104,
+        "lost": 23762,
+        "timeout": 0,
+        "outside": 0,
+        "full": 58177,
+        "missedRush": 77046,
+        "missedSweep": 475
+      }
+    },
+    {
+      "profile": "audit-.17-raw-step",
+      "original": {
+        "runs": 84000,
+        "clean": 69811,
+        "wounded": 6193,
+        "lost": 7996,
+        "timeout": 0,
+        "outside": 0,
+        "full": 74228,
+        "missedRush": 31469,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 69811,
+        "wounded": 6101,
+        "lost": 8088,
+        "timeout": 0,
+        "outside": 0,
+        "full": 74147,
+        "missedRush": 31702,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "audit-.17-raw-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 54089,
+        "wounded": 6148,
+        "lost": 23763,
+        "timeout": 0,
+        "outside": 0,
+        "full": 58104,
+        "missedRush": 77053,
+        "missedSweep": 504
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 54089,
+        "wounded": 6127,
+        "lost": 23784,
+        "timeout": 0,
+        "outside": 0,
+        "full": 58095,
+        "missedRush": 77092,
+        "missedSweep": 505
+      }
+    },
+    {
+      "profile": "audit-.35-center-step",
+      "original": {
+        "runs": 84000,
+        "clean": 69851,
+        "wounded": 6183,
+        "lost": 7966,
+        "timeout": 0,
+        "outside": 0,
+        "full": 74401,
+        "missedRush": 31356,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 69851,
+        "wounded": 6095,
+        "lost": 8054,
+        "timeout": 0,
+        "outside": 0,
+        "full": 74313,
+        "missedRush": 31587,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "audit-.35-center-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 54134,
+        "wounded": 6120,
+        "lost": 23746,
+        "timeout": 0,
+        "outside": 0,
+        "full": 58193,
+        "missedRush": 77009,
+        "missedSweep": 476
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 54134,
+        "wounded": 6104,
+        "lost": 23762,
+        "timeout": 0,
+        "outside": 0,
+        "full": 58177,
+        "missedRush": 77046,
+        "missedSweep": 475
+      }
+    },
+    {
+      "profile": "audit-.35-raw-step",
+      "original": {
+        "runs": 84000,
+        "clean": 69479,
+        "wounded": 6414,
+        "lost": 8107,
+        "timeout": 0,
+        "outside": 0,
+        "full": 73389,
+        "missedRush": 32005,
+        "missedSweep": 45
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 69588,
+        "wounded": 6231,
+        "lost": 8181,
+        "timeout": 0,
+        "outside": 0,
+        "full": 73343,
+        "missedRush": 32100,
+        "missedSweep": 54
+      }
+    },
+    {
+      "profile": "audit-.35-raw-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 53817,
+        "wounded": 6380,
+        "lost": 23803,
+        "timeout": 0,
+        "outside": 0,
+        "full": 57941,
+        "missedRush": 77292,
+        "missedSweep": 621
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 53869,
+        "wounded": 6324,
+        "lost": 23807,
+        "timeout": 0,
+        "outside": 0,
+        "full": 57936,
+        "missedRush": 77289,
+        "missedSweep": 638
+      }
+    },
+    {
+      "profile": "audit-.48-center-step",
+      "original": {
+        "runs": 84000,
+        "clean": 69851,
+        "wounded": 6183,
+        "lost": 7966,
+        "timeout": 0,
+        "outside": 0,
+        "full": 74401,
+        "missedRush": 31356,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 69851,
+        "wounded": 6095,
+        "lost": 8054,
+        "timeout": 0,
+        "outside": 0,
+        "full": 74313,
+        "missedRush": 31587,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "audit-.48-center-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 54134,
+        "wounded": 6120,
+        "lost": 23746,
+        "timeout": 0,
+        "outside": 0,
+        "full": 58193,
+        "missedRush": 77009,
+        "missedSweep": 476
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 54134,
+        "wounded": 6104,
+        "lost": 23762,
+        "timeout": 0,
+        "outside": 0,
+        "full": 58177,
+        "missedRush": 77046,
+        "missedSweep": 475
+      }
+    },
+    {
+      "profile": "audit-.48-raw-step",
+      "original": {
+        "runs": 84000,
+        "clean": 68611,
+        "wounded": 6981,
+        "lost": 8260,
+        "timeout": 148,
+        "outside": 148,
+        "full": 72235,
+        "missedRush": 32724,
+        "missedSweep": 520
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 68863,
+        "wounded": 6809,
+        "lost": 8328,
+        "timeout": 0,
+        "outside": 0,
+        "full": 72329,
+        "missedRush": 32798,
+        "missedSweep": 606
+      }
+    },
+    {
+      "profile": "audit-.48-raw-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 53198,
+        "wounded": 6868,
+        "lost": 23827,
+        "timeout": 107,
+        "outside": 107,
+        "full": 57655,
+        "missedRush": 77622,
+        "missedSweep": 1047
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 53401,
+        "wounded": 6748,
+        "lost": 23851,
+        "timeout": 0,
+        "outside": 0,
+        "full": 57737,
+        "missedRush": 77666,
+        "missedSweep": 1081
+      }
+    },
+    {
+      "profile": "audit-.55-center-step",
+      "original": {
+        "runs": 84000,
+        "clean": 68785,
+        "wounded": 6487,
+        "lost": 8173,
+        "timeout": 555,
+        "outside": 555,
+        "full": 72679,
+        "missedRush": 32135,
+        "missedSweep": 349
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 69160,
+        "wounded": 6578,
+        "lost": 8262,
+        "timeout": 0,
+        "outside": 0,
+        "full": 73143,
+        "missedRush": 32350,
+        "missedSweep": 493
+      }
+    },
+    {
+      "profile": "audit-.55-center-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 53330,
+        "wounded": 6453,
+        "lost": 23782,
+        "timeout": 435,
+        "outside": 435,
+        "full": 57366,
+        "missedRush": 77281,
+        "missedSweep": 842
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 53597,
+        "wounded": 6594,
+        "lost": 23808,
+        "timeout": 1,
+        "outside": 1,
+        "full": 57768,
+        "missedRush": 77371,
+        "missedSweep": 932
+      }
+    },
+    {
+      "profile": "audit-.55-raw-step",
+      "original": {
+        "runs": 84000,
+        "clean": 67783,
+        "wounded": 7152,
+        "lost": 8411,
+        "timeout": 654,
+        "outside": 654,
+        "full": 71185,
+        "missedRush": 33348,
+        "missedSweep": 704
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 68496,
+        "wounded": 7012,
+        "lost": 8490,
+        "timeout": 2,
+        "outside": 2,
+        "full": 71727,
+        "missedRush": 33434,
+        "missedSweep": 774
+      }
+    },
+    {
+      "profile": "audit-.55-raw-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 52552,
+        "wounded": 7055,
+        "lost": 23842,
+        "timeout": 551,
+        "outside": 551,
+        "full": 57032,
+        "missedRush": 77877,
+        "missedSweep": 1302
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 53069,
+        "wounded": 7059,
+        "lost": 23872,
+        "timeout": 0,
+        "outside": 0,
+        "full": 57502,
+        "missedRush": 77978,
+        "missedSweep": 1359
+      }
+    },
+    {
+      "profile": "route-.17-center-step",
+      "original": {
+        "runs": 56000,
+        "clean": 49866,
+        "wounded": 3775,
+        "lost": 2359,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11266,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 49875,
+        "wounded": 3750,
+        "lost": 2375,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11307,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "route-.17-center-walk",
+      "original": {
+        "runs": 56000,
+        "clean": 42379,
+        "wounded": 6390,
+        "lost": 7231,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27479,
+        "missedSweep": 784
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 42387,
+        "wounded": 6374,
+        "lost": 7239,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27508,
+        "missedSweep": 793
+      }
+    },
+    {
+      "profile": "route-.17-raw-step",
+      "original": {
+        "runs": 56000,
+        "clean": 49833,
+        "wounded": 3807,
+        "lost": 2360,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11316,
+        "missedSweep": 8
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 49852,
+        "wounded": 3766,
+        "lost": 2382,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11352,
+        "missedSweep": 8
+      }
+    },
+    {
+      "profile": "route-.17-raw-walk",
+      "original": {
+        "runs": 56000,
+        "clean": 42343,
+        "wounded": 6416,
+        "lost": 7241,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27511,
+        "missedSweep": 814
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 42361,
+        "wounded": 6379,
+        "lost": 7260,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27547,
+        "missedSweep": 826
+      }
+    },
+    {
+      "profile": "route-.35-center-step",
+      "original": {
+        "runs": 56000,
+        "clean": 49866,
+        "wounded": 3775,
+        "lost": 2359,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11266,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 49875,
+        "wounded": 3750,
+        "lost": 2375,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11307,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "route-.35-center-walk",
+      "original": {
+        "runs": 56000,
+        "clean": 42379,
+        "wounded": 6390,
+        "lost": 7231,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27479,
+        "missedSweep": 784
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 42387,
+        "wounded": 6374,
+        "lost": 7239,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27508,
+        "missedSweep": 793
+      }
+    },
+    {
+      "profile": "route-.35-raw-step",
+      "original": {
+        "runs": 56000,
+        "clean": 49703,
+        "wounded": 3898,
+        "lost": 2399,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11513,
+        "missedSweep": 36
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 49776,
+        "wounded": 3821,
+        "lost": 2403,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11466,
+        "missedSweep": 34
+      }
+    },
+    {
+      "profile": "route-.35-raw-walk",
+      "original": {
+        "runs": 56000,
+        "clean": 42162,
+        "wounded": 6513,
+        "lost": 7325,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27787,
+        "missedSweep": 945
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 42226,
+        "wounded": 6443,
+        "lost": 7331,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27739,
+        "missedSweep": 970
+      }
+    },
+    {
+      "profile": "route-.48-center-step",
+      "original": {
+        "runs": 56000,
+        "clean": 49866,
+        "wounded": 3775,
+        "lost": 2359,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11266,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 49875,
+        "wounded": 3750,
+        "lost": 2375,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11307,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "route-.48-center-walk",
+      "original": {
+        "runs": 56000,
+        "clean": 42379,
+        "wounded": 6390,
+        "lost": 7231,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27479,
+        "missedSweep": 784
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 42387,
+        "wounded": 6374,
+        "lost": 7239,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27508,
+        "missedSweep": 793
+      }
+    },
+    {
+      "profile": "route-.48-raw-step",
+      "original": {
+        "runs": 56000,
+        "clean": 49427,
+        "wounded": 4104,
+        "lost": 2438,
+        "timeout": 31,
+        "outside": 31,
+        "full": 0,
+        "missedRush": 11764,
+        "missedSweep": 134
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 49566,
+        "wounded": 3969,
+        "lost": 2465,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11689,
+        "missedSweep": 165
+      }
+    },
+    {
+      "profile": "route-.48-raw-walk",
+      "original": {
+        "runs": 56000,
+        "clean": 41958,
+        "wounded": 6658,
+        "lost": 7360,
+        "timeout": 24,
+        "outside": 24,
+        "full": 0,
+        "missedRush": 27944,
+        "missedSweep": 1109
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 42061,
+        "wounded": 6562,
+        "lost": 7377,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27857,
+        "missedSweep": 1167
+      }
+    },
+    {
+      "profile": "route-.55-center-step",
+      "original": {
+        "runs": 56000,
+        "clean": 49542,
+        "wounded": 3889,
+        "lost": 2431,
+        "timeout": 138,
+        "outside": 138,
+        "full": 0,
+        "missedRush": 11627,
+        "missedSweep": 73
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 49698,
+        "wounded": 3852,
+        "lost": 2450,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11641,
+        "missedSweep": 81
+      }
+    },
+    {
+      "profile": "route-.55-center-walk",
+      "original": {
+        "runs": 56000,
+        "clean": 42059,
+        "wounded": 6489,
+        "lost": 7307,
+        "timeout": 145,
+        "outside": 145,
+        "full": 0,
+        "missedRush": 27881,
+        "missedSweep": 963
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 42182,
+        "wounded": 6473,
+        "lost": 7345,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 27949,
+        "missedSweep": 977
+      }
+    },
+    {
+      "profile": "route-.55-raw-step",
+      "original": {
+        "runs": 56000,
+        "clean": 49145,
+        "wounded": 4225,
+        "lost": 2473,
+        "timeout": 157,
+        "outside": 157,
+        "full": 0,
+        "missedRush": 12025,
+        "missedSweep": 197
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 49394,
+        "wounded": 4097,
+        "lost": 2509,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 11959,
+        "missedSweep": 240
+      }
+    },
+    {
+      "profile": "route-.55-raw-walk",
+      "original": {
+        "runs": 56000,
+        "clean": 41674,
+        "wounded": 6759,
+        "lost": 7394,
+        "timeout": 173,
+        "outside": 173,
+        "full": 0,
+        "missedRush": 28288,
+        "missedSweep": 1224
+      },
+      "extra": {
+        "runs": 56000,
+        "clean": 41900,
+        "wounded": 6658,
+        "lost": 7442,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 28238,
+        "missedSweep": 1266
+      }
+    },
+    {
+      "profile": "shuffle-.17-center-step",
+      "original": {
+        "runs": 84000,
+        "clean": 71665,
+        "wounded": 4383,
+        "lost": 7952,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 29331,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 71693,
+        "wounded": 4312,
+        "lost": 7995,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 29401,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "shuffle-.17-center-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 56687,
+        "wounded": 3719,
+        "lost": 23594,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74372,
+        "missedSweep": 315
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 56713,
+        "wounded": 3672,
+        "lost": 23615,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74491,
+        "missedSweep": 311
+      }
+    },
+    {
+      "profile": "shuffle-.17-raw-step",
+      "original": {
+        "runs": 84000,
+        "clean": 71626,
+        "wounded": 4428,
+        "lost": 7946,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 29403,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 71656,
+        "wounded": 4339,
+        "lost": 8005,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 29494,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "shuffle-.17-raw-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 56627,
+        "wounded": 3771,
+        "lost": 23602,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74435,
+        "missedSweep": 339
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 56671,
+        "wounded": 3707,
+        "lost": 23622,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74545,
+        "missedSweep": 337
+      }
+    },
+    {
+      "profile": "shuffle-.35-center-step",
+      "original": {
+        "runs": 84000,
+        "clean": 71665,
+        "wounded": 4383,
+        "lost": 7952,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 29331,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 71693,
+        "wounded": 4312,
+        "lost": 7995,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 29401,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "shuffle-.35-center-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 56687,
+        "wounded": 3719,
+        "lost": 23594,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74372,
+        "missedSweep": 315
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 56713,
+        "wounded": 3672,
+        "lost": 23615,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74491,
+        "missedSweep": 311
+      }
+    },
+    {
+      "profile": "shuffle-.35-raw-step",
+      "original": {
+        "runs": 84000,
+        "clean": 71336,
+        "wounded": 4677,
+        "lost": 7987,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 29801,
+        "missedSweep": 21
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 71524,
+        "wounded": 4447,
+        "lost": 8029,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 29698,
+        "missedSweep": 20
+      }
+    },
+    {
+      "profile": "shuffle-.35-raw-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 56289,
+        "wounded": 4049,
+        "lost": 23662,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74848,
+        "missedSweep": 417
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 56463,
+        "wounded": 3855,
+        "lost": 23682,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74824,
+        "missedSweep": 417
+      }
+    },
+    {
+      "profile": "shuffle-.48-center-step",
+      "original": {
+        "runs": 84000,
+        "clean": 71665,
+        "wounded": 4383,
+        "lost": 7952,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 29331,
+        "missedSweep": 0
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 71693,
+        "wounded": 4312,
+        "lost": 7995,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 29401,
+        "missedSweep": 0
+      }
+    },
+    {
+      "profile": "shuffle-.48-center-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 56687,
+        "wounded": 3719,
+        "lost": 23594,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74372,
+        "missedSweep": 315
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 56713,
+        "wounded": 3672,
+        "lost": 23615,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74491,
+        "missedSweep": 311
+      }
+    },
+    {
+      "profile": "shuffle-.48-raw-step",
+      "original": {
+        "runs": 84000,
+        "clean": 70663,
+        "wounded": 5175,
+        "lost": 8073,
+        "timeout": 89,
+        "outside": 88,
+        "full": 0,
+        "missedRush": 30366,
+        "missedSweep": 304
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 71038,
+        "wounded": 4804,
+        "lost": 8157,
+        "timeout": 1,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 30235,
+        "missedSweep": 292
+      }
+    },
+    {
+      "profile": "shuffle-.48-raw-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 55778,
+        "wounded": 4453,
+        "lost": 23704,
+        "timeout": 65,
+        "outside": 65,
+        "full": 0,
+        "missedRush": 75152,
+        "missedSweep": 784
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 56078,
+        "wounded": 4187,
+        "lost": 23735,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 75013,
+        "missedSweep": 796
+      }
+    },
+    {
+      "profile": "shuffle-.55-center-step",
+      "original": {
+        "runs": 84000,
+        "clean": 70848,
+        "wounded": 4682,
+        "lost": 8084,
+        "timeout": 386,
+        "outside": 386,
+        "full": 0,
+        "missedRush": 29989,
+        "missedSweep": 191
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 71258,
+        "wounded": 4596,
+        "lost": 8146,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 30031,
+        "missedSweep": 189
+      }
+    },
+    {
+      "profile": "shuffle-.55-center-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 55961,
+        "wounded": 4075,
+        "lost": 23606,
+        "timeout": 358,
+        "outside": 358,
+        "full": 0,
+        "missedRush": 74669,
+        "missedSweep": 599
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 56297,
+        "wounded": 4011,
+        "lost": 23692,
+        "timeout": 0,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 74831,
+        "missedSweep": 590
+      }
+    },
+    {
+      "profile": "shuffle-.55-raw-step",
+      "original": {
+        "runs": 84000,
+        "clean": 69969,
+        "wounded": 5361,
+        "lost": 8235,
+        "timeout": 435,
+        "outside": 433,
+        "full": 0,
+        "missedRush": 30995,
+        "missedSweep": 463
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 70615,
+        "wounded": 5074,
+        "lost": 8309,
+        "timeout": 2,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 30819,
+        "missedSweep": 482
+      }
+    },
+    {
+      "profile": "shuffle-.55-raw-walk",
+      "original": {
+        "runs": 84000,
+        "clean": 55170,
+        "wounded": 4762,
+        "lost": 23679,
+        "timeout": 389,
+        "outside": 387,
+        "full": 0,
+        "missedRush": 75380,
+        "missedSweep": 1000
+      },
+      "extra": {
+        "runs": 84000,
+        "clean": 55738,
+        "wounded": 4498,
+        "lost": 23762,
+        "timeout": 2,
+        "outside": 0,
+        "full": 0,
+        "missedRush": 75292,
+        "missedSweep": 1000
+      }
+    }
+  ]
+}

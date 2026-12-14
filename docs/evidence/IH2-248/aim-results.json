@@ -1,0 +1,496 @@
+{
+  "checkpoint": "a1059fbb",
+  "trialsPerCondition": 2000,
+  "seed": 27331,
+  "responseMs": [
+    300,
+    500,
+    700,
+    800,
+    900,
+    1000,
+    1100
+  ],
+  "profiles": [
+    {
+      "profile": "audit-.17-center-step",
+      "runs": 84000,
+      "clean": 69851,
+      "wounded": 6183,
+      "lost": 7966,
+      "timeout": 0,
+      "outside": 0,
+      "full": 74401
+    },
+    {
+      "profile": "audit-.17-center-walk",
+      "runs": 84000,
+      "clean": 54134,
+      "wounded": 6120,
+      "lost": 23746,
+      "timeout": 0,
+      "outside": 0,
+      "full": 58193
+    },
+    {
+      "profile": "audit-.17-raw-step",
+      "runs": 84000,
+      "clean": 69811,
+      "wounded": 6193,
+      "lost": 7996,
+      "timeout": 0,
+      "outside": 0,
+      "full": 74228
+    },
+    {
+      "profile": "audit-.17-raw-walk",
+      "runs": 84000,
+      "clean": 54089,
+      "wounded": 6148,
+      "lost": 23763,
+      "timeout": 0,
+      "outside": 0,
+      "full": 58104
+    },
+    {
+      "profile": "audit-.35-center-step",
+      "runs": 84000,
+      "clean": 69851,
+      "wounded": 6183,
+      "lost": 7966,
+      "timeout": 0,
+      "outside": 0,
+      "full": 74401
+    },
+    {
+      "profile": "audit-.35-center-walk",
+      "runs": 84000,
+      "clean": 54134,
+      "wounded": 6120,
+      "lost": 23746,
+      "timeout": 0,
+      "outside": 0,
+      "full": 58193
+    },
+    {
+      "profile": "audit-.35-raw-step",
+      "runs": 84000,
+      "clean": 69479,
+      "wounded": 6414,
+      "lost": 8107,
+      "timeout": 0,
+      "outside": 0,
+      "full": 73389
+    },
+    {
+      "profile": "audit-.35-raw-walk",
+      "runs": 84000,
+      "clean": 53817,
+      "wounded": 6380,
+      "lost": 23803,
+      "timeout": 0,
+      "outside": 0,
+      "full": 57941
+    },
+    {
+      "profile": "audit-.48-center-step",
+      "runs": 84000,
+      "clean": 69851,
+      "wounded": 6183,
+      "lost": 7966,
+      "timeout": 0,
+      "outside": 0,
+      "full": 74401
+    },
+    {
+      "profile": "audit-.48-center-walk",
+      "runs": 84000,
+      "clean": 54134,
+      "wounded": 6120,
+      "lost": 23746,
+      "timeout": 0,
+      "outside": 0,
+      "full": 58193
+    },
+    {
+      "profile": "audit-.48-raw-step",
+      "runs": 84000,
+      "clean": 68611,
+      "wounded": 6981,
+      "lost": 8260,
+      "timeout": 148,
+      "outside": 148,
+      "full": 72235
+    },
+    {
+      "profile": "audit-.48-raw-walk",
+      "runs": 84000,
+      "clean": 53198,
+      "wounded": 6868,
+      "lost": 23827,
+      "timeout": 107,
+      "outside": 107,
+      "full": 57655
+    },
+    {
+      "profile": "audit-.55-center-step",
+      "runs": 84000,
+      "clean": 68785,
+      "wounded": 6487,
+      "lost": 8173,
+      "timeout": 555,
+      "outside": 555,
+      "full": 72679
+    },
+    {
+      "profile": "audit-.55-center-walk",
+      "runs": 84000,
+      "clean": 53330,
+      "wounded": 6453,
+      "lost": 23782,
+      "timeout": 435,
+      "outside": 435,
+      "full": 57366
+    },
+    {
+      "profile": "audit-.55-raw-step",
+      "runs": 84000,
+      "clean": 67783,
+      "wounded": 7152,
+      "lost": 8411,
+      "timeout": 654,
+      "outside": 654,
+      "full": 71185
+    },
+    {
+      "profile": "audit-.55-raw-walk",
+      "runs": 84000,
+      "clean": 52552,
+      "wounded": 7055,
+      "lost": 23842,
+      "timeout": 551,
+      "outside": 551,
+      "full": 57032
+    },
+    {
+      "profile": "route-.17-center-step",
+      "runs": 56000,
+      "clean": 49866,
+      "wounded": 3775,
+      "lost": 2359,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "route-.17-center-walk",
+      "runs": 56000,
+      "clean": 42379,
+      "wounded": 6390,
+      "lost": 7231,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "route-.17-raw-step",
+      "runs": 56000,
+      "clean": 49833,
+      "wounded": 3807,
+      "lost": 2360,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "route-.17-raw-walk",
+      "runs": 56000,
+      "clean": 42343,
+      "wounded": 6416,
+      "lost": 7241,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "route-.35-center-step",
+      "runs": 56000,
+      "clean": 49866,
+      "wounded": 3775,
+      "lost": 2359,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "route-.35-center-walk",
+      "runs": 56000,
+      "clean": 42379,
+      "wounded": 6390,
+      "lost": 7231,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "route-.35-raw-step",
+      "runs": 56000,
+      "clean": 49703,
+      "wounded": 3898,
+      "lost": 2399,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "route-.35-raw-walk",
+      "runs": 56000,
+      "clean": 42162,
+      "wounded": 6513,
+      "lost": 7325,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "route-.48-center-step",
+      "runs": 56000,
+      "clean": 49866,
+      "wounded": 3775,
+      "lost": 2359,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "route-.48-center-walk",
+      "runs": 56000,
+      "clean": 42379,
+      "wounded": 6390,
+      "lost": 7231,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "route-.48-raw-step",
+      "runs": 56000,
+      "clean": 49427,
+      "wounded": 4104,
+      "lost": 2438,
+      "timeout": 31,
+      "outside": 31,
+      "full": 0
+    },
+    {
+      "profile": "route-.48-raw-walk",
+      "runs": 56000,
+      "clean": 41958,
+      "wounded": 6658,
+      "lost": 7360,
+      "timeout": 24,
+      "outside": 24,
+      "full": 0
+    },
+    {
+      "profile": "route-.55-center-step",
+      "runs": 56000,
+      "clean": 49542,
+      "wounded": 3889,
+      "lost": 2431,
+      "timeout": 138,
+      "outside": 138,
+      "full": 0
+    },
+    {
+      "profile": "route-.55-center-walk",
+      "runs": 56000,
+      "clean": 42059,
+      "wounded": 6489,
+      "lost": 7307,
+      "timeout": 145,
+      "outside": 145,
+      "full": 0
+    },
+    {
+      "profile": "route-.55-raw-step",
+      "runs": 56000,
+      "clean": 49145,
+      "wounded": 4225,
+      "lost": 2473,
+      "timeout": 157,
+      "outside": 157,
+      "full": 0
+    },
+    {
+      "profile": "route-.55-raw-walk",
+      "runs": 56000,
+      "clean": 41674,
+      "wounded": 6759,
+      "lost": 7394,
+      "timeout": 173,
+      "outside": 173,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.17-center-step",
+      "runs": 84000,
+      "clean": 71665,
+      "wounded": 4383,
+      "lost": 7952,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.17-center-walk",
+      "runs": 84000,
+      "clean": 56687,
+      "wounded": 3719,
+      "lost": 23594,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.17-raw-step",
+      "runs": 84000,
+      "clean": 71626,
+      "wounded": 4428,
+      "lost": 7946,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.17-raw-walk",
+      "runs": 84000,
+      "clean": 56627,
+      "wounded": 3771,
+      "lost": 23602,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.35-center-step",
+      "runs": 84000,
+      "clean": 71665,
+      "wounded": 4383,
+      "lost": 7952,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.35-center-walk",
+      "runs": 84000,
+      "clean": 56687,
+      "wounded": 3719,
+      "lost": 23594,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.35-raw-step",
+      "runs": 84000,
+      "clean": 71336,
+      "wounded": 4677,
+      "lost": 7987,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.35-raw-walk",
+      "runs": 84000,
+      "clean": 56289,
+      "wounded": 4049,
+      "lost": 23662,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.48-center-step",
+      "runs": 84000,
+      "clean": 71665,
+      "wounded": 4383,
+      "lost": 7952,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.48-center-walk",
+      "runs": 84000,
+      "clean": 56687,
+      "wounded": 3719,
+      "lost": 23594,
+      "timeout": 0,
+      "outside": 0,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.48-raw-step",
+      "runs": 84000,
+      "clean": 70663,
+      "wounded": 5175,
+      "lost": 8073,
+      "timeout": 89,
+      "outside": 88,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.48-raw-walk",
+      "runs": 84000,
+      "clean": 55778,
+      "wounded": 4453,
+      "lost": 23704,
+      "timeout": 65,
+      "outside": 65,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.55-center-step",
+      "runs": 84000,
+      "clean": 70848,
+      "wounded": 4682,
+      "lost": 8084,
+      "timeout": 386,
+      "outside": 386,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.55-center-walk",
+      "runs": 84000,
+      "clean": 55961,
+      "wounded": 4075,
+      "lost": 23606,
+      "timeout": 358,
+      "outside": 358,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.55-raw-step",
+      "runs": 84000,
+      "clean": 69969,
+      "wounded": 5361,
+      "lost": 8235,
+      "timeout": 435,
+      "outside": 433,
+      "full": 0
+    },
+    {
+      "profile": "shuffle-.55-raw-walk",
+      "runs": 84000,
+      "clean": 55170,
+      "wounded": 4762,
+      "lost": 23679,
+      "timeout": 389,
+      "outside": 387,
+      "full": 0
+    }
+  ]
+}

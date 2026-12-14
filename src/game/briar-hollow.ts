@@ -218,7 +218,7 @@ export function counterSteps(warning:NonNullable<HollowFoe['warning']>){
     .every(q=>!briarThreat(q,warning)&&briarStrikeInReach(q,landing)&&clearSegment('trail',target,q,HOLLOW_WORLD)))continue;
    fallback??=p;
    const margin=Math.min(p.x-HOLLOW_POSTS.left,HOLLOW_POSTS.right-p.x,p.y-HOLLOW_NORTH,HOLLOW_POSTS.y-p.y);
-   if(margin<.42)continue;
+   if(margin<.62)continue;
    wide.push(p);fallback=p;break;
   }
   if(fallback)result.push(fallback);

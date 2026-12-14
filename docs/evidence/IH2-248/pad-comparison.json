@@ -1,0 +1,446 @@
+{
+  "margins": [
+    0.42,
+    0.62
+  ],
+  "original": {
+    "cases": 2880000,
+    "clears": 2741420,
+    "clean": 2739178,
+    "defeats": 118887,
+    "timeout": 0,
+    "outside": 19693,
+    "steps": 5740422
+  },
+  "extra": {
+    "cases": 2880000,
+    "clears": 2755732,
+    "clean": 2754000,
+    "defeats": 118900,
+    "timeout": 0,
+    "outside": 5368,
+    "steps": 5754674
+  },
+  "profiles": [
+    {
+      "profile": "0-step-slow",
+      "original": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576000
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576000
+      }
+    },
+    {
+      "profile": "0-step-standard",
+      "original": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576000
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576000
+      }
+    },
+    {
+      "profile": "0-walk-slow",
+      "original": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      }
+    },
+    {
+      "profile": "0-walk-standard",
+      "original": {
+        "cases": 144000,
+        "clears": 120206,
+        "clean": 120148,
+        "defeats": 23794,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 120206,
+        "clean": 120206,
+        "defeats": 23794,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      }
+    },
+    {
+      "profile": "10-step-slow",
+      "original": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576000
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576000
+      }
+    },
+    {
+      "profile": "10-step-standard",
+      "original": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576000
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576000
+      }
+    },
+    {
+      "profile": "10-walk-slow",
+      "original": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      }
+    },
+    {
+      "profile": "10-walk-standard",
+      "original": {
+        "cases": 144000,
+        "clears": 120187,
+        "clean": 120128,
+        "defeats": 23813,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 120187,
+        "clean": 120187,
+        "defeats": 23813,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      }
+    },
+    {
+      "profile": "20-step-slow",
+      "original": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576000
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576000
+      }
+    },
+    {
+      "profile": "20-step-standard",
+      "original": {
+        "cases": 144000,
+        "clears": 143994,
+        "clean": 143939,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 6,
+        "steps": 576085
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 143977,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 576030
+      }
+    },
+    {
+      "profile": "20-walk-slow",
+      "original": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 144000,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      }
+    },
+    {
+      "profile": "20-walk-standard",
+      "original": {
+        "cases": 144000,
+        "clears": 120204,
+        "clean": 120110,
+        "defeats": 23796,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 120204,
+        "clean": 120182,
+        "defeats": 23796,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      }
+    },
+    {
+      "profile": "30-step-slow",
+      "original": {
+        "cases": 144000,
+        "clears": 142134,
+        "clean": 141972,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 1866,
+        "steps": 574218
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 143988,
+        "clean": 143826,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 12,
+        "steps": 576384
+      }
+    },
+    {
+      "profile": "30-step-standard",
+      "original": {
+        "cases": 144000,
+        "clears": 141948,
+        "clean": 141701,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 2052,
+        "steps": 574127
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 143962,
+        "clean": 143781,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 38,
+        "steps": 576341
+      }
+    },
+    {
+      "profile": "30-walk-slow",
+      "original": {
+        "cases": 144000,
+        "clears": 143988,
+        "clean": 143898,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 12,
+        "steps": 0
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 144000,
+        "clean": 143910,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      }
+    },
+    {
+      "profile": "30-walk-standard",
+      "original": {
+        "cases": 144000,
+        "clears": 120177,
+        "clean": 119933,
+        "defeats": 23763,
+        "timeout": 0,
+        "outside": 60,
+        "steps": 0
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 120237,
+        "clean": 120079,
+        "defeats": 23763,
+        "timeout": 0,
+        "outside": 0,
+        "steps": 0
+      }
+    },
+    {
+      "profile": "40-step-slow",
+      "original": {
+        "cases": 144000,
+        "clears": 137382,
+        "clean": 137178,
+        "defeats": 18,
+        "timeout": 0,
+        "outside": 6600,
+        "steps": 567900
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 141384,
+        "clean": 141180,
+        "defeats": 18,
+        "timeout": 0,
+        "outside": 2598,
+        "steps": 572850
+      }
+    },
+    {
+      "profile": "40-step-standard",
+      "original": {
+        "cases": 144000,
+        "clears": 137276,
+        "clean": 136877,
+        "defeats": 22,
+        "timeout": 0,
+        "outside": 6702,
+        "steps": 568092
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 141384,
+        "clean": 141038,
+        "defeats": 22,
+        "timeout": 0,
+        "outside": 2594,
+        "steps": 573069
+      }
+    },
+    {
+      "profile": "40-walk-slow",
+      "original": {
+        "cases": 144000,
+        "clears": 142740,
+        "clean": 142572,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 1260,
+        "steps": 0
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 143934,
+        "clean": 143766,
+        "defeats": 0,
+        "timeout": 0,
+        "outside": 66,
+        "steps": 0
+      }
+    },
+    {
+      "profile": "40-walk-standard",
+      "original": {
+        "cases": 144000,
+        "clears": 119184,
+        "clean": 118722,
+        "defeats": 23681,
+        "timeout": 0,
+        "outside": 1135,
+        "steps": 0
+      },
+      "extra": {
+        "cases": 144000,
+        "clears": 120246,
+        "clean": 119868,
+        "defeats": 23694,
+        "timeout": 0,
+        "outside": 60,
+        "steps": 0
+      }
+    }
+  ]
+}

@@ -484,12 +484,18 @@ Play the [casebook and guestbook](FIELD-GUIDE.md#take-a-case). The standalone ga
 
 [Casebook input study](casebook-taps.json) runs tools/briar/footwork-study.mjs 2000 91371 --fractional --cases with --radius=.17, .35, .48 or .55, toggling --step, --slow and --center. Each profile has 84,000 simulated plays with seven reaction delays. Normal-speed four-acorn wins were 463,642 walking and 588,260 with Step. Only three of 2,688,000 attempts timed out. Counts cover 4e3cb13e logic including a fresh casebook per attempt and duplicate result checks. No human trial is implied.
 
+### Overnight play checks
+
+- [Room moves](night-designs.json) covers six designs with 665,280 starting layouts each. 34,313,616 single moves, each saved and parsed again. This checks the arrangement logic with the required furniture available.
+- [Casebook](casebook-taps.json) covers 32 profiles of 84,000 runs each. Repeating with `--trail` produced byte-identical results in every profile. The pilot does not follow its ghost. This does not measure whether people find it distracting.
+- Solo point costs derive from the latest locked survey record. Shared practice still uses its own server budget. Every legal build was reached from every legal partial allocation at each point budget. Verified the shortest number of changes, current health, Ward fallback, save failures and stale tabs. The planner uses native controls. Browser interaction coverage was authored but not run on this revision.
+
 ### Overnight portable build
 
-Revision 934c8169. Two local builds agreed byte for byte. SHA-256 digests follow.
+Revision 60c535fb. Two local builds agreed byte for byte. SHA-256 digests follow.
 
 | File | Digest |
 | --- | --- |
-| Idle-Hands-2-Solo.zip | 6578361b2d9b371af936ef6f803d74f6653b8acadc2bd86fc9f7a0e697fc1e86 |
-| Field-Book.html | b210b71f367ee9943635324aba6e29b5724726ba9a25d3de03e4850a9d5dc873 |
-| Briar-Hollow.html | 722d24bbaef948e6aeac65ab3066836f69878c5d5a64aa89d3103e4ce48a0576 |
+| Idle-Hands-2-Solo.zip | 808a11e4694ad7e89f1ac0f310a840b86b8b2addf8ce33db1884311112bb3da5 |
+| Field-Book.html | 35eacee03cc5ba03504d39acd6f496036a688e2eb365fba5a6cc2a9ac7d7fc75 |
+| Briar-Hollow.html | 3f67a4a7fd34ccb5ad43e613394cb16a35f5c5e7785ff5b80ccca1c7e45af2c9 |

@@ -1,3 +1,7 @@
+## December 13 · Double Time and field training
+
+Solo build 60c535fb. After an Overtime bell, take Double Time at the dry bench. Change direction on the second rush and save the counter for the splash. A spotless timecard unlocks Foreman of Puddles. Compare training builds in Bag. The workshop bench spends or returns points from the survey, first stamp and first bell. Intelligence speeds up solo Step. Company keeps its Mana and existing sources. Race my trail in Briar Hollow is optional, session only and separate by case and speed.
+
 ## December 13 · Overnight cases and open house
 
 Playable checkpoint 934c8169 adds six cases with 18 seals in standalone Briar Hollow and six furnished workshop designs in solo Journal. Start with The night reader, invite Pip and collect six signatures for Keeper of Spare Keys. Both independent local builds passed 864 offline tests, plan, pinned files and design checks. The three downloads match, including all 435 ZIP entries. Browser, physical device and uncoached play remain open under IH2-248.

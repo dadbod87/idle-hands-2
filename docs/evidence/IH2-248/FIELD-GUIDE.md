@@ -123,3 +123,13 @@ In standalone Practice, expand The Bailiff’s casebook. Start case one. Get cle
 ## Invite a visitor
 
 In solo Journal, expand Furniture plans. Pick The night reader below the three personal slots. Inside the workshop confirm each move and invite Pip. Try moving a piece away, opening the page again and selecting a different design. The signature should remain visible on the original design. Finish all six and select Keeper of Spare Keys in Title office. Recheck on a different character. The signatures are personal to this browser.
+
+## File for Double Time
+
+Once you have either bell, go back to the dry bench. Dodge the first rush, then watch the new line. If Step is still cooling down, walk across the line. Run clear of the splash and come back for the counter. If your punched timecard is spotless, collect your promotion to **Foreman of Puddles**. The salary remains one puddle.
+
+## Try a build on paper
+
+In solo, file the survey, get one Dry Socks stamp and earn a bell for three training points. From **Bag → Training**, open **Compare builds**. Try Strength 1, Dexterity 1 and Intelligence 1 to see all three effects. At the workshop bench, **Show next move** focuses the next control. You decide whether to press it. Rest to fill new health. Returning Strength can reduce your current health.
+
+In Briar Hollow, choose **Race my trail** after winning a case. Chase the violet trail at the same speed. It disappears when you close the game and stays hidden with reduced motion.

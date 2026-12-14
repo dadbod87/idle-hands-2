@@ -46,7 +46,7 @@ test('a fresh recorded opening celebrates at the bridge without replaying on rel
    await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
    await expect(p.getByRole('dialog')).toBeHidden();
    await p.evaluate(text=>document.documentElement.style.fontSize=text+'%',size.text);
-   const bridge=()=>p.evaluate(()=>(window as any).__pilot.metrics().visual.bridge);
+   const bridge=()=>p.evaluate(()=>(window as any).__pilot?.metrics().visual?.bridge);
    const invalidate=()=>p.evaluate(()=>(window as any).__fakeBridgeStream.dispatchEvent(new MessageEvent('invalidate',{data:'{}'})));
    await expect.poll(bridge).toMatchObject({phase:'building',ceremony:false});
    const previous=JSON.stringify(snapshot.workshop);

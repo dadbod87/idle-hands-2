@@ -343,7 +343,7 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
     await expect(page.getByText('On display · Pumpworks inspection seal')).toBeVisible();
     await press('See it in the workshop');
     await expect(page.locator('#location')).toHaveAttribute('data-room','workshop',{timeout:60000});
-    const display=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.workshopPrint);
+    const display=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual?.workshopPrint);
     await expect.poll(display).toBe('pumpworks-seal');
     await capture('workshop-seal');
     await page.reload();
@@ -1135,7 +1135,7 @@ for(const width of [320,1280]){
    await expect(page.getByText('On display · The last dry pair')).toBeVisible();
    await press('See it in the workshop');
    await expect(page.locator('#location')).toHaveAttribute('data-room','workshop',{timeout:60000});
-   const onWall=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.workshopPrint);
+   const onWall=()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual?.workshopPrint);
    await expect.poll(onWall).toBe('dry-socks');
    await page.screenshot({path:info.outputPath('display-'+width+'.png')});
    await page.reload();

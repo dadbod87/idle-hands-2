@@ -84,3 +84,25 @@ test('chasing pushes off, tucks at the apex and reaches to land before the next 
   for(const phase of ['idle','windup','charge','recover'] as const)assert.equal(hopperStride({...m,phase},false),0);
  }
 });
+
+import {hopperOpening,landingSpray} from '../src/phaser/HopperTell.ts';
+import {OVERTIME_TIMING} from '../src/game/overtime.ts';
+
+test('opening edges follow the actual solo, shared or overtime recovery',()=>{
+ for(const [shared,overtime,seconds] of [[false,false,HOPPER_MOVEMENT.restSeconds],[true,false,SHARED_HOPPER_TIMING.restSeconds],[false,true,OVERTIME_TIMING.restSeconds]] as const){
+  const m:HopperMotion={...base,phase:'recover',elapsed:seconds/2};
+  assert.deepEqual(hopperOpening(m,shared,overtime),{horizontal:5.5,vertical:5});
+  assert.equal(hopperOpening({...m,counterUsed:true},shared,overtime),undefined);
+  assert.equal(hopperOpening(base,shared,overtime),undefined);
+  assert.equal(hopperOpening({...m,returning:true},shared,overtime),undefined);
+ }
+});
+test('a landing sheds water after danger, never on a reduced-motion view or a new rush',()=>{
+ const m:HopperMotion={...base,phase:'recover',elapsed:.21};
+ assert.equal(landingSpray(m,true),undefined);
+ assert.equal(landingSpray({...m,elapsed:.42},false),undefined);
+ assert.equal(landingSpray({...m,phase:'charge'},false),undefined);
+ assert.equal(landingSpray({...base,secondRush:true},false),undefined);
+ assert.equal(landingSpray(m,false)?.lift,13);
+ assert.equal(landingSpray({...m,pattern:'splash'},false)?.lift,24);
+});

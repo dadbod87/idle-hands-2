@@ -9,7 +9,7 @@ import {homeItemArt,carpentryDirectory} from '../art/joinery.ts';
 import {squareFront} from './SquareFront.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';
-import {hopperStride,hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
+import {hopperOpening,drawLanding,hopperStride,hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
 import {HopperFall,hopperContact} from './HopperFall.ts';
 import {SplashGuide,splashReturn,lungeReturn} from '../game/sluice-route.ts';
 import {splashSign} from './SplashSign.ts';
@@ -1445,7 +1445,8 @@ export class WorldScene extends Phaser.Scene {
       ink.fillStyle(0x344239,1).fillRoundedRect(meterX-26,meterY,52,9,3);
       ink.fillStyle(0xffedc2,1).fillRect(meterX-23,meterY+2,46*health/HOPPER_HEALTH,5);
     }
-    if(open&&visible){
+    const bracket=open&&motion&&visible?hopperOpening(motion,!!this.session.sharedPumpworks,!!state?.overtime):undefined;
+    if(bracket){
       // Keep at least two stationary corners, even during a point-blank guard.
       const px=(this.session.position.x+.5)*TILE,py=(this.session.position.y+.5)*TILE;
       for(const horizontal of [-1,1])for(const vertical of [-1,1]){
@@ -1453,8 +1454,10 @@ export class WorldScene extends Phaser.Scene {
         if(!clearOpeningCorner(edge,top,horizontal,vertical,px,py))continue;
         ink.lineStyle(6,0x353a31,1).lineBetween(edge,top,edge-horizontal*11,top);
         ink.lineBetween(edge,top,edge,top-vertical*10);
-        ink.lineStyle(2,0xffe5a3,1).lineBetween(edge,top,edge-horizontal*11,top);
+        ink.lineStyle(1,0x99a899,1).lineBetween(edge,top,edge-horizontal*11,top);
         ink.lineBetween(edge,top,edge,top-vertical*10);
+        ink.lineStyle(3,0xffde79,1).lineBetween(edge,top,edge-horizontal*bracket.horizontal,top);
+        ink.lineBetween(edge,top,edge,top-vertical*bracket.vertical);
       }
     }
     const impact=encounter?.impact;
@@ -1594,6 +1597,7 @@ export class WorldScene extends Phaser.Scene {
     const danger=visible&&!motion?.contact&&motion?.aim&&motion.origin&&(motion.phase==='windup'||motion.phase==='charge');
     const warning=this.hopperWarning;
     warning.clear();
+    if(visible&&motion)drawLanding(warning,x,y,motion,reduced);
     const escape=this.splashGuide.exit(visible?motion:undefined,this.session.position);
     if(open&&motion&&state?.fight){
       const kit=equippedFieldWeapon(state);

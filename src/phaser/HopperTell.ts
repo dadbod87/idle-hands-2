@@ -1,5 +1,6 @@
+import {OVERTIME_TIMING} from '../game/overtime.ts';
 import type Phaser from 'phaser';
-import {HOPPER_MOVEMENT,SHARED_HOPPER_TIMING,type HopperMotion} from '../game/pumpworks-chase.ts';
+import {hopperWindow,HOPPER_MOVEMENT,SHARED_HOPPER_TIMING,type HopperMotion} from '../game/pumpworks-chase.ts';
 
 // Read the locked attack, never the player's current feet. The windup
 // compresses against the floor. Water drains as the splash lands.
@@ -61,4 +62,34 @@ export function hopperFlight(m:HopperMotion|undefined,reduced:boolean){
  const settle=!reduced&&leap&&m.phase==='recover'&&!m.counterUsed&&m.elapsed<.16?
   Math.sin(Math.PI*m.elapsed/.16)*(1-m.elapsed/.16):0;
  return {lift,settle,shade:1-lift/48};
+}
+
+// Read the same counter deadline as the action bar. The gold drains toward
+// the elbow of each bracket, leaving a stationary outline until it closes.
+export function hopperOpening(m:HopperMotion,shared:boolean,overtime:boolean){
+ const cue=hopperWindow(m,shared,undefined,overtime?OVERTIME_TIMING:undefined);
+ if(cue?.kind!=='counter')return;
+ return {horizontal:11*cue.fraction,vertical:10*cue.fraction};
+}
+
+// A short spray falls back under gravity close to the feet. It never reaches
+// the edge of the danger ring or plays while an attack can still hit.
+export function landingSpray(m:HopperMotion,reduced:boolean){
+ if(reduced||m.phase!=='recover'||m.returning||m.elapsed<0||m.elapsed>=.42)return;
+ const t=m.elapsed/.42;
+ return {drift:14*t,lift:4*t*(1-t)*(m.pattern==='splash'?24:13),opacity:1-t*t};
+}
+
+export function drawLanding(g:Phaser.GameObjects.Graphics,x:number,y:number,m:HopperMotion,reduced:boolean){
+ const spray=landingSpray(m,reduced);
+ if(!spray)return;
+ const {drift,lift,opacity}=spray;
+ for(const side of [-1,1]){
+  for(let i=0;i<3;i++){
+   const dx=side*(28+4*i+drift*(1+i*.35)),dy=-4+i*2-lift*(1-i*.19);
+   g.fillStyle(0x24423c,opacity).fillEllipse(x+dx,y+dy,6-i,8-i);
+   g.fillStyle(0x98d9cf,opacity).fillEllipse(x+dx,y+dy,4-i,5-i);
+   g.fillStyle(0xfff9da,opacity).fillCircle(x+dx-.6,y+dy-1,.85);
+  }
+ }
 }

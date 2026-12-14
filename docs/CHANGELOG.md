@@ -1,3 +1,7 @@
+## December 14 · A narrowly avoided bear
+
+Briar Hollow practice now shows a clock when a safe landing may come too late. The court keeps acorns visible above the crowd and clears the last dodge count for a new attack. A saved gathering promotion now shares the depot receipt with the materials you collected. Twig Inspectors can finally show their paperwork.
+
 ## December 14 · Trade schools
 
 Solo checkpoint 533743b1 on feat/stormhart-footwork. Journal → Skills & town progress now shows Gathering, Making, Gardening, Carpentry and Cooking. Walk to a stocked depot, open the relevant station or review a mastered title. Existing saved work counts. Harvesting, hamper deliveries, easel collections and café serves advance three independent lines. Three tastings suffice even if neighbors finish the public café. No save migration or changes to combat, prices or production times.

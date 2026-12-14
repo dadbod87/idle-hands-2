@@ -1,3 +1,7 @@
+## December 14 · Morning continuation
+
+IH2-248 remains active on feat/stormhart-footwork. Resume at c95509d5 or its descendants. See [the Mac handoff](handoffs/2026-12-14-mac.md) and [evidence](../evidence/IH2-248/README.md#december-14--step-preview). Step preview now accounts for travel time. A new tell clears the previous dodge count, the acorn stays visible up close, and a confirmed Gathering promotion appears on the receipt. Continue from the live branch and inspect unfinished tests. Physical phones, uncoached play, shared regression checks on the latest edits and release gates remain open.
+
 ## December 14 · Paused for Mac handoff
 
 Resume from [the Mac handoff](handoffs/2026-12-14-mac.md) on `feat/stormhart-footwork`. Fetch the feature branch explicitly. The default branch predates these changes.

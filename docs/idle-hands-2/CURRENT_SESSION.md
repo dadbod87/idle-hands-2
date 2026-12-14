@@ -1,3 +1,7 @@
+## December 14 afternoon · The crossing and fitting room
+
+Continue IH2-248 at 18a7323b or newer on feat/stormhart-footwork. Read the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting any tests. The optional solo prologue and shared arrival follow the recorded voice. Try pausing between words. In solo, open your character and choose Wardrobe to compare a profession outfit, mix pieces and save a dyed look. Check the outdoor silhouette after closing the panel. See [local evidence](../evidence/IH2-248/README.md).
+
 ## December 14 afternoon · At the garden gate and the Old mooring
 
 Continue IH2-248 on feat/stormhart-footwork at 79f039f6 or a descendant. See the [Mac handoff](handoffs/2026-12-14-mac.md) before starting any new checks. A favorite gate can follow a household's taste independently of where a planter sits. A new local catch-and-release lesson at Bellwether rewards observation with a sign that travels between estates. Keep the shared town and coastal saves separate.

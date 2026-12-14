@@ -17,3 +17,9 @@ Keep variation stable across visits. Prefer bounded reused textures, visible-onl
 3. **Read a profession in motion.** Check silhouettes from four sides, including the back of the hood, bag straps, tools, selected dyes and layered gear. Compare the same outfit on the fitting screen, in the world and on a second client. Check movement during a threat, first impact, recovery and a failed follow-up. Keep tells readable with the HUD, glow and sound off.
 4. **Give an errand a visible consequence.** Follow one trade from gathering to finished object, a visible repair or a visitor's reaction. Revisit after reload. Try a hidden route or observation clue before adding another fetch checklist. Audit the bridge, cave entrances, water edges, interiors and restored streets in all supported weather. Give every stop a recognizable landmark.
 5. **Protect the quiet route.** Keep visits voluntary, private data out of public projections and solo progression useful without other residents. Review trading, chat, menus, map and settings at narrow widths independently. Test old saves on disposable copies. Keep hosted checks, publication, release and player data outside local development.
+
+## Afternoon follow-up · December 14
+
+- Compare pausing on a sentence with reading the full page using reduced motion. Check the first line and final word on actual handheld speakers and headphones.
+- Follow a dyed Carpenter or Angler from the fitting room into the square and past another player. Check the hand prop at doorways, during a turn and on entering combat. Revisit any headwear that obscures an expression.
+- Try the short landscape wardrobe at enlarged text sizes. Test whether a first-time player discovers the lower pieces without prompting. The mirror and action should remain usable as the list grows.

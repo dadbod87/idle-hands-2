@@ -1,10 +1,17 @@
-import {WORKSHOP_RANK_XP,WORKSHOP_MAX_LEVEL,skillLevel,type WorkshopState} from './live-workshop.ts';
+import {skillLevel,type WorkshopState} from './live-workshop.ts';
 import type {Deed} from './title-office.ts';
 import {CAFE_RULES} from './cafe-candidate.ts';
 
+// Read each threshold once from the unchanged workshop skill curve.
+const rankStarts=[0];
+const lastLevel=skillLevel(1_000_000);
+for(let xp=1;rankStarts.length<lastLevel;xp++){
+ if(skillLevel(xp)>rankStarts.length)rankStarts.push(xp);
+}
+
 export function skillMilestone(xp:number){
  const level=skillLevel(xp);
- return {level,left:level===WORKSHOP_MAX_LEVEL?0:level*WORKSHOP_RANK_XP-xp};
+ return {level,left:level===lastLevel?0:rankStarts[level]-xp};
 }
 
 const tradeTitles={
@@ -16,13 +23,13 @@ export type Trade=keyof typeof tradeTitles;
 export function tradeProgress(id:Trade,xp:number){
  const {level,left}=skillMilestone(xp);
  const name=id==='gathering'?'Gathering':'Making';
- const floor=(level-1)*WORKSHOP_RANK_XP;
+ const floor=rankStarts[level-1];
  return {level,left,name,title:tradeTitles[id][level-1],next:tradeTitles[id][level],
-  bar:left?{value:xp-floor,max:WORKSHOP_RANK_XP}:null};
+  bar:left?{value:xp-floor,max:rankStarts[level]-floor}:null};
 }
 
 // Keep both honors on the same XP curve as the saved trades.
-const needXP=(WORKSHOP_MAX_LEVEL-1)*WORKSHOP_RANK_XP;
+const needXP=rankStarts.at(-1)!;
 const stories={
  gathering:'You found the missing crate. Inside was a reward poster for the missing crate.',
  making:'The inspector removed a load-bearing pencil. You put it back.',

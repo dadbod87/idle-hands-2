@@ -620,9 +620,15 @@ class Clearing extends Phaser.Scene{
   if(this.lastSymbol===aim.state)return;
   this.lastSymbol=aim.state;
   ink.clear();
+  if(aim.state==='late')ink.fillStyle(0x15251e).fillCircle(0,0,11);
   for(const rim of [true,false]){
-   ink.lineStyle(rim?5:2.5,rim?0x15251e:aim.state==='clear'?0x92ffda:aim.state==='exit'?0xffdf8e:0xff9670);
+   ink.lineStyle(rim?5:2.5,rim?0x15251e:aim.state==='clear'?0x92ffda:aim.state==='exit'||aim.state==='late'?0xffdf8e:0xff9670);
    if(aim.state==='clear')ink.strokeCircle(0,0,8);
+   else if(aim.state==='late'){
+    ink.strokeCircle(0,0,9);
+    ink.lineBetween(0,-6,0,0);
+    ink.lineBetween(0,0,5,3);
+   }
    else for(const side of [-1,1]){
     const x=side*(aim.state==='exit'?4:7);
     ink.lineBetween(x,-7,aim.state==='exit'?x:-x,7);

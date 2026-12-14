@@ -157,3 +157,26 @@ test('Pop quiz balances both tells, keeps interrupted questions and separates sp
   assert.equal(exam.active,false);
  }
 });
+
+test('Step preview warns when a clear landing comes after contact on either tell',()=>{
+ for(const kind of ['rush','sweep'] as const){
+  const start=warmup(kind,false)!.attempt.state;
+  const signs=new Set();
+  for(let angle=0;angle<360;angle+=10){
+   const a=angle*Math.PI/180;
+   const heading={x:Math.cos(a),y:Math.sin(a)};
+   if(landingGuide(start,heading)?.state!=='clear')continue;
+   for(const left of [1,10,33.5,65,90,120,159,179,180]){
+    const state={...start,at:start.foe.until-left};
+    const preview=landingGuide(state,heading)!;
+    const step=new Quickstep();
+    step.begin(state.at,heading);
+    let result=state;
+    while(result.at<start.foe.until)result=step.advance(result,Math.min(17,start.foe.until-result.at));
+    assert.equal(preview.state,result.health<start.health?'late':'clear');
+    signs.add(preview.state);
+   }
+  }
+  assert.deepEqual(signs,new Set(['late','clear']));
+ }
+});

@@ -7,9 +7,13 @@ const duration=180;
 const distance=1.36;
 const recovery=1250;
 
-// Only preview a deliberate heading. The endpoint says nothing about
-// whether the traveler will cross the warning before impact.
-export function landingGuide({foe,player}:BriarState,heading:Point){
+function burstDistance(elapsed:number){
+ return distance*(1-(1-elapsed/duration)**2);
+}
+
+// A clear endpoint alone can mislead during the last fraction of a tell.
+// Project a Step started now, without promising a confirmed dodge.
+export function landingGuide({foe,player,at}:BriarState,heading:Point){
  const length=Math.hypot(heading.x,heading.y);
  if(!foe.warning||foe.phase!=='warning'||!inHollow(player)||!Number.isFinite(length)||length<.001)return;
  const point=onCamera({x:player.x+distance*heading.x/length,y:player.y+distance*heading.y/length});
@@ -18,8 +22,13 @@ export function landingGuide({foe,player}:BriarState,heading:Point){
  for(const dx of [-.055,.055])for(const dy of [-.055,.055]){
   if(!clearSegment('trail',{x:player.x+dx,y:player.y+dy},{x:point.x+dx,y:point.y+dy},HOLLOW_WORLD))return;
  }
+ const remaining=foe.until-at;
+ const travel=burstDistance(Math.max(0,Math.min(duration,remaining)));
+ const late=remaining<duration&&briarThreat(onCamera({
+  x:player.x+travel*heading.x/length,y:player.y+travel*heading.y/length
+ }),foe.warning);
  const state=!inHollow(point)?'exit':
-  briarThreat(point,foe.warning)?'danger':'clear';
+  briarThreat(point,foe.warning)?'danger':late?'late':'clear';
  return {point,state} as const;
 }
 
@@ -42,7 +51,7 @@ export class Quickstep{
  advance(state:BriarState,dt:number){
   const {at,player}=state;
   const next=Math.min(at+dt,this.began+duration);
-  const travel=(time:number)=>Math.min(this.reach,distance*(1-(1-(time-this.began)/duration)**2));
+  const travel=(time:number)=>Math.min(this.reach,burstDistance(time-this.began));
   const delta=travel(next)-travel(at);
   const to=onCamera({x:player.x+delta*this.vector.x,y:player.y+delta*this.vector.y});
   const clear=clearSegment('trail',player,to,HOLLOW_WORLD);

@@ -8,6 +8,8 @@ Open **Briar-Hollow.html** directly or use **Dodging and countering** in the tow
 
 For one move at a time, open **Footwork school** under Practice. Try the rush and the sweep. Each lesson starts with Step ready. Choose **Resume** to return to your fight. The school counts successful dodges for the visit. It cannot issue ribbons since the bursar ate the stationery.
 
+Turn on **Step preview** in Practice and hold a direction. A ring marks a clear landing. An amber clock means the paw may get there before your boots. An X marks danger and two bars mark a retreat. The court does not accept postmarked dodges.
+
 ![A successful rush dodge in Footwork school.](school.png)
 
 ![The Bailiff lowers his shoulders over a marked rush lane. The two footprints sit outside it.](667-sidestep.png)

@@ -523,3 +523,11 @@ Revision 533743b1. Two local builds agreed byte for byte. SHA-256 digests follow
 [Archived profile totals](night-tiers.json) cover 144 completed profiles from the overnight shift study. Each has 40 distinct delay and frame-rate combinations of 50,000 synthetic runs. Of 288,000,000 trials, 254,319,328 cleared and countered, 33,680,672 took splash damage and none stuck. These are scripted policies, not player success rates. The independent replay is still underway. Keep ordinary play in the comparison so a second Step stays optional.
 
 Reproduce a profile with Node 24 using `node --experimental-strip-types tools/briar/shift-study.mjs 50000 .35 --kit=blade --double-time --intelligence=1 --second-step --buffer --early`. The file name records tier, kit, error and strategy. Drop --early for extra, then --second-step and --buffer for ordinary. Compare tiers 1 and 2, errors .35, .17 and 0, and blade, pike, rod, bow, maul, staff, stormglass and repeater. Original logs predate this morning's preview changes.
+
+## December 14 · Step preview
+
+![Clock at a clear landing that would arrive late](step-clock.png)
+
+In Solo, open Practice, turn on Step preview and try the Footwork school rush. Wait until the last instant to hold right. The destination can be clear while the traveler is still in the stripe at contact. A clock replaces the ring then. This is a projection at the attack deadline. It grants no dodge and does not predict future steering or browser frame delays. The image shows local offline Chrome at an emulated 667 × 375 with reduced motion. A controlled browser clock advanced the lesson by 1120 ms, then 19 ms with D held. Check uncoached recognition next.
+
+Node 24 · npm test passed 933 with 85 skips. The focused review and Quickstep tests passed 28, including a comparison against actual burst motion at nine timings across both warning shapes. npm run build, check:design, check:plan and the pinned skill checker passed. The town browser suite and physical phones remain separate checks.

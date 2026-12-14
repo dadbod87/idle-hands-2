@@ -80,6 +80,7 @@ import {isHeadwear,type Headwear} from '../art/headwear.ts';
 import{OUTING_STOPS,type OutingState}from'../game/outing.ts';
 import {homeInterior,homeInteriorPath} from '../game/home-identity.ts';
 import{yardAnchors,contractPlan,residentialFrame,YARD_ART,isYardProp}from'../design/housing-contract.ts';
+import {gardenTrim,planterRim} from './GardenTrim.ts';
 import {wayplate} from './Wayplate.ts';
 import {TownCommonsLife} from './TownCommonsLife.ts';
 import {commonsFrame,type CommonsSign} from '../art/commons-life.ts';
@@ -1852,11 +1853,15 @@ export class WorldScene extends Phaser.Scene {
       this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled));this.commonsLife=new TownCommonsLife(this);this.footfalls=new Footfalls(this);
       this.riverCrewArt=new RiverCrewArt(this);
       this.marketBunting=drawMarketBunting(this).setVisible(this.marketBuntingOpen);
-      for(const [key,x,y,labelText]of [['garden-gate',17.5,36.5,'Allotment'],['garden-registry',20.5,36.5,'Displays'],['garden-field',12.5,37.5,'Field clippings'],['garden-stake-forked',11.5,26.5,'Forked stake'],['garden-stake-striped',18.5,39.5,'Marked stake'],['garden-stake-notched',35.5,39.5,'Notched stake']] as const){const meta=gardenArt(key),foot=meta.foot!;this.add.image(x*TILE,y*TILE,key).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(y*TILE);waySign(x,y+.55,labelText);}
+      for(const [key,x,y,labelText]of [['garden-gate',17.5,36.5,'Allotment'],['garden-registry',20.5,36.5,'Displays'],['garden-field',12.5,37.5,'Field clippings'],['garden-stake-forked',11.5,26.5,'Forked stake'],['garden-stake-striped',18.5,39.5,'Marked stake'],['garden-stake-notched',35.5,39.5,'Notched stake']] as const){const meta=gardenArt(key),foot=meta.foot!;
+        const fixture=this.add.image(x*TILE,y*TILE,key).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(y*TILE);
+        gardenTrim(this,fixture);
+        waySign(x,y+.55,labelText);
+      }
       for(const stop of worlds.square.stops.filter(s=>s.id.startsWith('pine-'))){const station=stop.id.slice(5),meta=carpentryArt('pine-'+station+'-available'),foot=meta.foot!,px=(stop.point.x+.5)*TILE,py=(stop.point.y+.5)*TILE;const view=this.add.image(px,py,meta.id).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(py);this.pineViews.push({station,image:view});this.occluders.push({image:view,x:px-meta.width/2,y:py,width:meta.width,height:meta.height-12});waySign(stop.point.x+.5,stop.point.y+1.1,'Pine deadfall');}
       const desk=worlds.square.stops.find(s=>s.id==='carpentry-desk')!,dx=(desk.point.x+.5)*TILE,dy=(desk.point.y+.5)*TILE;this.add.image(dx,dy,'carpentry-attendant').setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(.9).setDepth(dy);waySign(desk.point.x+.5,desk.point.y+1.1,'Nella · carpentry');
       const notice=carpentryArt('noticeboard-collecting');this.noticeboardView=this.add.image(dx+96,dy,notice.id).setOrigin(notice.foot!.x/notice.width,notice.foot!.y/notice.height).setDepth(dy);waySign(desk.point.x+3.5,desk.point.y+1.1,'Noticeboard');
-      const welcome=gardenArt('garden-welcome-collecting');this.gardenWelcomeView=this.add.image(24.5*TILE,36.5*TILE,welcome.id).setOrigin(welcome.foot!.x/welcome.width,welcome.foot!.y/welcome.height).setDepth(36.5*TILE);waySign(24.5,37.1,'Welcome bed');
+      const welcome=gardenArt('garden-welcome-collecting');this.gardenWelcomeView=this.add.image(24.5*TILE,36.5*TILE,welcome.id).setOrigin(welcome.foot!.x/welcome.width,welcome.foot!.y/welcome.height).setDepth(36.5*TILE);planterRim(this,this.gardenWelcomeView);waySign(24.5,37.1,'Welcome bed');
       for(const stop of OUTING_STOPS){const texture=stop.id==='outing-desk'?'desk':stop.id==='outing-crossing'?'wind':stop.id==='outing-detour'?'detour':'post-broken';const image=this.add.image((stop.point.x+.5)*TILE,(stop.point.y+.5)*TILE,'outing-'+texture).setOrigin(.5,.92).setScale(.8).setDepth((stop.point.y+.5)*TILE);if(stop.id==='outing-post')this.outingPost=image;if(stop.id==='outing-crossing')this.outingCrossing=image;waySign(stop.point.x+.5,stop.point.y+1.1,stop.name);}
       if(this.session.hasLodging){
         const [x,y,width,height]=LODGING_FOOTPRINT;
@@ -1886,7 +1891,7 @@ export class WorldScene extends Phaser.Scene {
         marker.lineStyle(1.4,0x414432,1).strokeTriangle(-5,-3,5,-3,0,4);
         this.depotViews.push({resource,image:prop,label:plate,marker});
       }
-      const gateArt=gardenArt('garden-gate');this.add.image(42.5*TILE,32*TILE,gateArt.id).setOrigin(gateArt.foot!.x/gateArt.width,gateArt.foot!.y/gateArt.height).setDepth(32*TILE);waySign(42.5,33,'Homes & neighbors');
+      const gateArt=gardenArt('garden-gate');const neighborhoodGate=this.add.image(42.5*TILE,32*TILE,gateArt.id).setOrigin(gateArt.foot!.x/gateArt.width,gateArt.foot!.y/gateArt.height).setDepth(32*TILE);gardenTrim(this,neighborhoodGate);waySign(42.5,33,'Homes & neighbors');
       // A low foundation wall shows the width of the existing solid frontage.
       const foundation=this.add.graphics().setDepth(35*TILE);
       for(const [left,right] of [[27.05,29.2],[31.9,34.95]]){
@@ -1897,7 +1902,9 @@ export class WorldScene extends Phaser.Scene {
           foundation.lineStyle(1,0x68775a,.85).lineBetween(post,y-10,post,y-3);
         }
       }
-      this.houseView=image('housing-registry',30.5*TILE-HOME_ART.exteriorFoot.x,36*TILE-HOME_ART.exteriorFoot.y,36*TILE);this.occluders.push({image:this.houseView,x:30.5*TILE-HOME_ART.exteriorFoot.x,y:36*TILE,width:208,height:240});
+      this.houseView=image('housing-registry',30.5*TILE-HOME_ART.exteriorFoot.x,36*TILE-HOME_ART.exteriorFoot.y,36*TILE);
+      squareFront(this,this.houseView,'registry',HOME_ART.exteriorFoot.y);
+      this.occluders.push({image:this.houseView,x:30.5*TILE-HOME_ART.exteriorFoot.x,y:36*TILE,width:208,height:240});
       const registry=neighborhoodArt('housing-registry');for(const box of registry.lightingWindows??[])litWindows.push({...box,x:30.5*TILE-104+box.x,y:36*TILE-240+box.y});
       this.bridgeView=image(this.bridgeTexture(),26*TILE-TRAIL_ART.bridge.foot.x,12.75*TILE-TRAIL_ART.bridge.foot.y,12.7*TILE);
       waySign(24.5,13.7,'!  Bridge committee');
@@ -1928,7 +1935,7 @@ export class WorldScene extends Phaser.Scene {
       for(const [x,y,variant]of [[3,12,'daisies'],[61,20,'lavender'],[5,60,'lavender'],[48,60,'daisies']]as const){const meta=residentialArt('residential-verge-'+variant);this.add.image(x*TILE,y*TILE,meta.id).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(-900);}
       for(const p of PARCELS){const x=p.foot.x*TILE,y=p.foot.y*TILE;const boundary=this.add.image(x,y,'home-site-boundary').setOrigin(.5,240/248).setDepth(y-.2).setVisible(false);const home=this.add.image(x,y,'future-home-site').setOrigin(.5,240/248).setDepth(y);this.occluders.push({image:home,x:x-104,y,width:208,height:240});const tag=this.add.text(x,(p.front.y+1.1)*TILE,'',{fontFamily:'Georgia',fontSize:12,color:'#253c34',backgroundColor:'#f8f1df',padding:{x:5,y:4},align:'center',wordWrap:{width:210}}).setOrigin(.5,0).setDepth(y+2);this.streetViews.push({slot:p.slot,plotId:null,image:home,boundary,label:tag});}
       for(const[row,street]of STREETS.entries())label(31.5,18+row*13,street);
-      const sign=gardenArt('garden-registry');this.add.image(30*TILE,4.8*TILE,sign.id).setOrigin(sign.foot!.x/sign.width,sign.foot!.y/sign.height).setDepth(4.8*TILE);label(29.5,5.25,'Street directory');label(31.5,1.1,'Town square ↑');
+      const sign=gardenArt('garden-registry');const streetIndex=this.add.image(30*TILE,4.8*TILE,sign.id).setOrigin(sign.foot!.x/sign.width,sign.foot!.y/sign.height).setDepth(4.8*TILE);gardenTrim(this,streetIndex);label(29.5,5.25,'Street directory');label(31.5,1.1,'Town square ↑');
       for(const[index,[x,y,kind]]of NEIGHBORHOOD_TREES.entries()){const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;for(const layer of['trunk','canopy']){const view=this.add.image(x*TILE,y*TILE,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(y*TILE+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:view,phase:index*1.7,baseX:x*TILE});this.occluders.push({image:view,x:x*TILE-50,y:y*TILE,width:100,height:105});}}}
       this.drawNeighborhood();
     } else if(this.room==='garden') {

@@ -805,3 +805,9 @@ The deterministic check covers all 528 frames on 20 sheets, verifies light refer
 The two gauge stations and the signs across the commons share the town palette. The river has a dark channel and a pale waterline. Both ponds have layered shelves, broken reflections and faceted stones. Two cached, seeded meadow textures replace the repeated oval patches around the commons. The three supply depots now have separate glazes for metal, webbing, timber and canvas.
 
 Verified the original grove reproduction checks, 966 active unit checks, plan and design checks and all four commons cases, including phone travel, native 2K/4K and enlarged text. A screenshot review then caught an upside-down grass tuft. The tiles now flip only horizontally. No changes to the underlying river readings, stock, paths, site permissions or pond wildlife.
+
+### Registry and public gardens
+
+The registry gains a green tiled roof, recessed windows, edged sign, planted doorstep and a deep timber door. Both gates now carry flowering vines, the display board has pinned sprigs, and a wooden rim surrounds the welcome bed. The planter keeps its original live texture for switching from buds to blooms. Art is cached locally and no garden files load early.
+
+Passed the local build and inspected the new square, river and pond views. The three allotment runtime cases passed on the first version, before shifting two sign studs away from the lettering and adding the planter trim. Broader browser testing is in progress.

@@ -79,7 +79,14 @@ try{
   await mark(b,'inside').waitFor();
   await b.locator('.meadow-outcome').filter({hasText:'Blocked'}).waitFor();
   await capture(b,'guard');
+  await b.locator('#meadow-fight.surge [data-move=shelter]:enabled').waitFor();
+  assert.match(await mark(b,'inside').locator('.meadow-instruction').innerText(),/Lightning · dodge or Shelter/);
+  const counter=await cast(b,'shelter');
+  assert.equal(counter.dealt,7);
+  assert.equal(counter.health,100);
+  await b.locator('.meadow-outcome').filter({hasText:'Blocked · Counter −7'}).waitFor();
+  await capture(b,'counter');
   assert.deepEqual(errors,[]);
-  console.log('Separate marks, arrival, private step, dodge and Shelter passed');
+  console.log('Separate marks, arrival, private step, dodge, Shelter and lightning counter passed');
  }catch(e){await Promise.all([capture(a,'failed-a'),capture(b,'failed-b')]);throw e;}
 }finally{await browser.close();}

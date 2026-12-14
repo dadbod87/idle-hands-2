@@ -129,7 +129,9 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
     (self?.mark?(phase.surge&&!spent&&!clear?'Lightning · dodge or Shelter':step):phase.surge?'Lightning · Shelter':phase.beat%3===1?'Lightning next':f.echo?'Echo ready +4':'Clear')+' · '+left+'s';
   // The private mark and the party's last hit can change independently.
   // A late arrival must never cover the next dodge or lightning warning.
-  const response=cast&&!cast.won&&cast.age>=900?(cast.evaded?'Dodged · no damage':cast.move==='shelter'?'Blocked'+(cast.change?' · +'+cast.change+' HP':''):(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):'';
+  const guard=cast?.move==='shelter'?'Blocked'+(cast.change?' · +'+cast.change+' HP':'')+
+   (cast.surge&&cast.dealt?' · Counter −'+cast.dealt:''):'';
+  const response=cast&&!cast.won&&cast.age>=900?(cast.evaded?'Dodged · no damage':guard||(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):'';
   const activeMessage=performance.now()<until&&phase.ready?message:'';
   const detail=failed&&activeMessage?activeMessage:response||activeMessage;
   const waitingForMark=!!cast&&!cast.won&&cast.age<MARK_REVEAL_MS&&!stun&&!!self?.mark;

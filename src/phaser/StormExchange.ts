@@ -18,11 +18,34 @@ export class StormExchange{
   const number=()=>scene.add.text(0,0,'',{fontFamily:'Georgia',fontStyle:'bold',fontSize:'19px',stroke:'#12212a',strokeThickness:4}).setOrigin(.5).setDepth(center.y+145).setVisible(false);
   this.enemy=number();this.self=number();this.receipt=number();
  }
- draw(player:Point|undefined,motion:boolean,hartRest:Point,now=performance.now()){
+ // Nameplates are laid out after the exchange and normally draw over it.
+ reserveCaptions(bounds:Phaser.Geom.Rectangle[]){
+  for(const label of [this.self,this.enemy,this.receipt])if(label.visible)bounds.push(label.getBounds());
+ }
+ draw(player:Point|undefined,motion:boolean,hartRest:Point,now=performance.now(),camera?:Phaser.Geom.Rectangle){
   const cast=currentCast(now),g=this.effects;
   this.enemy.setVisible(false);this.self.setVisible(false);g.clear();
   this.receipt.setVisible(false);this.ground.clear();
   if(!player)return;
+  const feetX=(player.x+.5)*32,feetY=(player.y+.5)*32;
+  // Leave space for tall hats, the local name and a simultaneous hit on
+  // the hart. Use measured widths so a short screen can still fit both.
+  const place=(label:Phaser.GameObjects.Text,x:number,y:number)=>{
+   if(camera){
+    const edge=label.width/2+6;
+    x=Math.max(camera.left+edge,Math.min(camera.right-edge,x));
+    y=Math.max(camera.top+label.height/2+6,y);
+   }
+   label.setPosition(x,y).setVisible(true);
+  };
+  const personal=(label:Phaser.GameObjects.Text,rise=0)=>{
+   // The western tine reaches 81 px past the hart. Keep the placement
+   // steady when its damage number expires, including with motion off.
+   const above=Math.min(feetY-128,hartRest.y-149);
+   if(camera&&above-label.height/2<camera.top+12){
+    place(label,Math.min(feetX,hartRest.x-92-label.width/2),feetY-128-rise);
+   }else place(label,feetX,above-rise);
+  };
   const drops=meadowLoot(now);
   if(drops){
    const {age,rare,seal}=drops;
@@ -47,8 +70,8 @@ export class StormExchange{
      g.fillStyle(0x333274,.55*fade).fillTriangle(px-1,py+2,px+r,py,px,py+11);
     }
    });
-   this.receipt.setText(rare?'Rare prism saved':seal?'Watch seal saved':'Shard saved').setColor(rare?'#edd1ff':'#a6fffa')
-    .setPosition(x,y-99).setVisible(age>=900);
+   this.receipt.setText(rare?'Rare prism saved':seal?'Watch seal saved':'Shard saved').setColor(rare?'#edd1ff':'#a6fffa');
+   if(age>=900)personal(this.receipt);
   }
   const mark=counterMark(now);
   if(mark&&Math.hypot((player.x+.5)*32-center.x,(player.y+.5)*32-center.y)<=MEADOW_RADIUS*32&&(!cast||cast.age>=MARK_REVEAL_MS)){
@@ -82,11 +105,13 @@ export class StormExchange{
   const phase=Math.min(1,age/420),fade=Math.max(0,1-age/850);
   const block=move==='shelter';
   if(age>=300&&age<1260){
-   this.enemy.setText(dealt?'−'+dealt:'Miss').setColor('#fff0a8').setPosition(tx+30,ty-45-(motion?(age-300)/35:0)).setVisible(true);
+   this.enemy.setText(dealt?'−'+dealt:'Miss').setColor('#fff0a8');
+   place(this.enemy,tx+30,ty-45-(motion?(age-300)/35:0));
   }
   if(!won&&age>=900){
    const text=cast.evaded?'Dodge':block?change?'Blocked +'+change:'Blocked':'−'+Math.abs(change)+' HP';
-   this.self.setText(text).setColor(block||cast.evaded?'#8ff9d2':'#ff9b88').setPosition(sx-18,sy-51-(motion?(age-900)/36:0)).setVisible(true);
+   this.self.setText(text).setColor(block||cast.evaded?'#8ff9d2':'#ff9b88');
+   personal(this.self,motion?(age-900)/50:0);
   }
   if(cast.crest&&age<1150){
    const gold=0xffdf82,opacity=motion?Math.min(1,age/130,(1150-age)/240):1;

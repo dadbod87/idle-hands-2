@@ -51,6 +51,7 @@ export class TownCommonsLife{
  private showingCast=false;
  private hartY=0;
  private exchange?:StormExchange;
+ reserveCaptions(bounds:Phaser.Geom.Rectangle[]){this.exchange?.reserveCaptions(bounds);}
  private hart?:Phaser.GameObjects.Graphics;
  private cue:ReturnType<typeof meadowCue>='none';
  private readonly surface:Phaser.Scene;
@@ -113,7 +114,7 @@ export class TownCommonsLife{
    this.hartY=rest.y;
    drawHart(this.hart,ms,enabled,rest);
    this.exchange??=new StormExchange(this.surface);
-   this.exchange.draw(player,enabled,rest,now);
+   this.exchange.draw(player,enabled,rest,now,camera);
   }else {this.hart?.clear();this.exchange?.draw(undefined,false,rest);}
   if(cue!=='none')paintStorm(this.view,cue,enabled?ms:0);
   this.moorhen=visiblePondLife&1?moorhenPose(ms,enabled):null;

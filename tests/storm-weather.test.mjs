@@ -55,7 +55,7 @@ test('distinct meadow casts, incoming numbers, reduced motion and lethal strikes
  const trace=[],labels=[],player={x:5,y:9};
  const ink=new Proxy({}, {get:(_,key)=>()=>{trace.push(key);return ink}});
  const scene={add:{graphics:()=>ink,text(){
-  const label={setDepth(){return this},setOrigin(){return this},setColor(){return this},setPosition(){return this},
+  const label={width:100,height:26,setDepth(){return this},setOrigin(){return this},setColor(){return this},setPosition(x,y){assert(Number.isFinite(x)&&Number.isFinite(y));this.x=x;this.y=y;return this},
    setVisible(v){this.visible=v;return this},setText(t){this.text=t;return this}};
   labels.push(label);return label;
  }}};
@@ -87,7 +87,7 @@ test('personal drops wait for impact, display in reduced motion and clear automa
  const labels=[],trace=[];
  const ink=new Proxy({}, {get:(_,name)=>(...args)=>{assert(args.every(Number.isFinite));trace.push(name);return ink;}});
  const scene={add:{graphics:()=>ink,text(){
-  const label={setDepth(){return this},setOrigin(){return this},setColor(){return this},setPosition(){return this},
+  const label={width:100,height:26,setDepth(){return this},setOrigin(){return this},setColor(){return this},setPosition(x,y){assert(Number.isFinite(x)&&Number.isFinite(y));this.x=x;this.y=y;return this},
    setVisible(v){this.visible=v;return this},setText(t){this.text=t;return this}};
   labels.push(label);return label;
  }}};
@@ -101,4 +101,47 @@ test('personal drops wait for impact, display in reduced motion and clear automa
  assert.equal(labels[2].visible,true);
  effect.draw(player,false,hartAnchor(0),8350);
  assert.ok(labels.every(l=>!l.visible));
+});
+
+import {residentLabels} from '../src/art/resident-labels.ts';
+import {MEADOW} from '../src/game/stormhart.ts';
+test('a still Shelter counter leaves room for both nameplates and stays put when the hit expires',()=>{
+ const ink=new Proxy({}, {get:()=>()=>ink});
+ const labels=[];
+ const scene={add:{graphics:()=>ink,text(){
+  const label={width:0,height:26,setDepth(){return this},setOrigin(){return this},setColor(){return this},
+   setPosition(x,y){this.x=x;this.y=y;return this},setVisible(v){this.visible=v;return this},
+   setText(t){this.width=t.length*11;return this},
+   getBounds(){return {left:this.x-this.width/2,right:this.x+this.width/2,top:this.y-13,bottom:this.y+13}}};
+  labels.push(label);return label;
+ }}};
+ const effect=new StormExchange(scene);
+ const player={x:MEADOW.point.x+.65,y:MEADOW.point.y};
+ const x=(player.x+.5)*32,y=(player.y+.5)*32;
+ castInMeadow({move:'shelter',change:12,dealt:7,start:10000,won:false,surge:true});
+ for(const height of [200,640]){
+  const camera={left:x-160,right:x+160,top:y-height/2,bottom:y+height/2};
+  const hart=hartAnchor(camera.top);
+  let last;
+  for(const age of [1050,1460,1800]){
+   effect.draw(player,false,hart,10000+age,camera);
+   const boxes=[];
+   effect.reserveCaptions(boxes);
+   assert.equal(boxes.length,age===1050?2:age===1460?1:0);
+   if(!boxes.length)continue;
+   if(last)assert.deepEqual(boxes[0],last);
+   last=boxes[0];
+   if(height===200)assert.ok(last.right<=hart.x-86);
+   else{assert.equal((last.left+last.right)/2,x);assert.ok(last.bottom<hart.y-125);}
+   for(const box of boxes)assert.ok(box.left>=camera.left&&box.right<=camera.right&&box.top>=camera.top);
+   const names=[{id:'self',x,y,width:36,height:21,priority:2},{id:'Hazel',x:x-66,y,width:40,height:21}];
+   const placed=residentLabels(camera,{x,y},names,boxes);
+   for(const name of names){
+    const pos=placed.get(name.id);
+    assert.ok(pos);
+    for(const box of boxes)assert.ok(pos.y-name.height>=box.bottom+3||pos.y<=box.top-3||
+     pos.x+name.width/2<=box.left-3||pos.x-name.width/2>=box.right+3);
+   }
+  }
+ }
 });

@@ -2968,6 +2968,7 @@ export class WorldScene extends Phaser.Scene {
     if(names.length){
       const bubbles=Array.from(this.speechLabels.values(),s=>s.label.getBounds());
       if(this.localWaveLabel?.visible)bubbles.push(this.localWaveLabel.getBounds());
+      this.commonsLife?.reserveCaptions(bubbles);
       const positions=residentLabels(cameraView,{x,y,clearance:this.headClearance(this.residentId)},names,[...bubbles,...markerBounds]);
       for(const {id,label} of names){
         const position=positions.get(id);

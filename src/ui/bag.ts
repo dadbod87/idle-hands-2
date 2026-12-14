@@ -1,3 +1,4 @@
+import {gearSets} from './gear-sets.ts';
 import {bagFinder,type BagResult} from './bag-finder.ts';
 import {BIRD_BOX} from '../game/alder-joinery.ts';
 import {CROP_IDS,type CropId} from '../game/garden.ts';
@@ -338,7 +339,9 @@ export class BagView {
     ...gear,pocket:POCKET_LABELS.equipment,open:()=>{this.openPocket('equipment');gear.open();},
    });
    return results;
-  },owner));
+  },owner),gearSets(owner,()=>this.gearTray.findableGear().map(piece=>({
+   ...piece,open:()=>{this.openPocket('equipment');piece.open();},
+  }))));
   this.note.className='bag-note';
   this.paintPocketNote('furniture');
   this.root.append(this.note,this.orderBar);

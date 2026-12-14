@@ -37,6 +37,21 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
    previous.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
    Object.defineProperty(globalThis,key,{value,configurable:true});
   }
+  const {gearSets}=await import('../src/ui/gear-sets.ts');
+  let inspected=0;
+  const gear=[{key:'gear:coat',name:'Coat',amount:'Worn',open:()=>inspected++}];
+  const rack=gearSets('ada',()=>gear);
+  rack.open=true;rack.ontoggle();
+  rack.querySelector('input').value='Tea party';
+  rack.button('Save worn').click();
+  assert.equal(inspected,0);
+  gear[0].amount='Packed';rack.ontoggle();
+  assert.equal(rack.querySelector('input').value,'Tea party');
+  assert.equal(rack.button('Replace').disabled,true);
+  rack.querySelector('ul').children[0].button('Packed').click();
+  assert.equal(inspected,1);
+  assert.equal(rack.open,false);
+  assert.equal(gear[0].amount,'Packed');
   const {roomPlans}=await import('../src/ui/room-plans.ts');
   const {mouseHearing,residentDeeds}=await import('../src/ui/mouse-hearing.ts');
   let owner='ada',s=createWorkshop(10),submissions=0,preview;

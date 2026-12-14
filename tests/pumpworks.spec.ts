@@ -1371,3 +1371,47 @@ for(const width of [320,667,1280]){
   }finally{await page.close();}
  });
 }
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
+ test('Gear checklist remembers packed and extra items after a gear change at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000});
+  try{
+   await page.addInitScript(()=>{
+    if(localStorage.getItem('ih2:pumpworks:v1'))return;
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+     version:1,revision:50,health:8,rod:'equipped',bow:'packed',oatcake:'packed',satchel:'carried',
+     weaponPractice:{rod:38,bow:9},fight:null,recovering:false,cleared:true,reported:true,rematch:false,
+    }));
+   });
+   await page.goto('/');
+   const button=(name:string)=>page.getByRole('button',{name,exact:true});
+   const snapshot=()=>page.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
+   const before=await snapshot();
+   await page.locator('#bag').click();
+   await bagPocket(page,'equipment').click();
+   const rack=page.locator('.gear-sets');
+   await rack.locator('summary').click();
+   await rack.getByLabel('Gear set name').fill('River visit');
+   await rack.getByRole('button',{name:'Save worn gear'}).click();
+   await expect(rack).toContainText('Perfect fit');
+   expect(await snapshot()).toBe(before);
+   await rack.locator('summary').click();
+   await inspectBagItem(page,'Field bow',width<1000);
+   await button('Equip field bow').click();
+   await expect.poll(snapshot).not.toBe(before);
+   const equipped=await snapshot();
+   await page.reload();
+   await page.locator('#bag').click();
+   await bagPocket(page,'equipment').click();
+   await rack.locator('summary').click();
+   await expect(rack.getByLabel('Gear set name')).toHaveValue('River visit');
+   await expect(rack).toContainText('Extra · Field bow');
+   const rod=rack.getByRole('button',{name:/Packed · Sounding rod/});
+   await expect(rod).toBeVisible();
+   await rod.scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('gear-set-'+width+'.png')});
+   await rod.click();
+   expect(await snapshot()).toBe(equipped);
+  }finally{await page.close();}
+ });
+}

@@ -40,10 +40,17 @@ function glint(ground:Ground,x:number,y:number,length:number,color:number,alpha:
 
 function drawRiver(ground:Ground,width:number){
  riverRibbon(ground,width,8,0x9aa783);
- riverRibbon(ground,width,4,0xb0ad88);
- riverRibbon(ground,width,0,0x648e89);
- riverRibbon(ground,width,-5,0x80ada2);
- riverRibbon(ground,width,-12,0x78a79f);
+ riverRibbon(ground,width,5,0xbcaa7e);
+ riverRibbon(ground,width,2,0x624f43);
+ riverRibbon(ground,width,0,0x507e78);
+ riverRibbon(ground,width,-3,0xb1dacf);
+ riverRibbon(ground,width,-5,0x488988);
+ riverRibbon(ground,width,-9,0x387b80);
+ riverRibbon(ground,width,-16,0x2d6977);
+ for(let i=0;i<105;i++){
+  const x=11+37*i, y=riverCenter(x)+Math.sin(i*2)*9;
+  ground.fillStyle(i%3?0x9ac5ae:0x173d5b,.15).fillEllipse(x,y,21+i*13%58,4+i%7);
+ }
  for(let i=0;i<73;i++){
   const x=12+i*57+(i*11)%14;
   if(x>width-36)break;
@@ -69,11 +76,21 @@ function drawPond(ground:Ground,[tx,ty,tw,th]:(typeof COMMONS_PONDS)[number],ind
  const rim=pondEdge(x-9,y-9,w+18,h+18,0,wetland);
  const water=pondEdge(x,y,w,h,2,wetland);
  shape(ground,rim,wetland?0x8d9c72:0xa1aa87);
- shape(ground,water,wetland?0x668e82:0x72a09d);
- shape(ground,pondEdge(x,y,w,h,11,wetland),wetland?0x83ab9b:0x8bb8ad);
+ shape(ground,pondEdge(x-5,y-5,w+10,h+10,0,wetland),0xc3af81);
+ shape(ground,pondEdge(x-2,y-2,w+4,h+4,0,wetland),0x634f41);
+ shape(ground,water,wetland?0x437268:0x457b7c);
+ shape(ground,pondEdge(x,y,w,h,6,wetland),wetland?0x97be9d:0xa4d1c6);
+ shape(ground,pondEdge(x,y,w,h,11,wetland),wetland?0x538679:0x468887);
+ for(let i=0;i<7;i++){
+  shape(ground,pondEdge(x,y,w,h,14+i*4,wetland),wetland?0x144645:0x154965,.14);
+ }
  const deep=brushContour(x+w*(wetland?.46:.57),y+h*(wetland?.56:.53),w*(wetland?.32:.36),h*.29,index+3);
- shape(ground,deep,wetland?0x548277:0x6e9f9d,.78);
- shape(ground,brushContour(x+w*.35,y+h*.33,w*.23,h*.11,index+9),0xb3cdb0,.28);
+ shape(ground,deep,wetland?0x204d45:0x173e5c,.24);
+ shape(ground,brushContour(x+w*.35,y+h*.33,w*.23,h*.11,index+9),0xb3cdb0,.12);
+ for(let i=0;i<33;i++){
+  const u=x+w*(.15+(i*19%37)/53),v=y+h*(.18+(i*11%41)/63);
+  ground.fillStyle(i%3?0x95d4ca:0x0b3845,.12).fillEllipse(u,v,15+(i*7)%50,4+i%6);
+ }
  for(let i=0;i<28;i++){
   const {x:px,y:py}=rim[(i*13)%rim.length];
   if(i%2===0||wetland)reeds(ground,px,py,wetland?.7+(i%6)*.083:.54+(i%6)*.061,i);
@@ -90,8 +107,10 @@ function drawPond(ground:Ground,[tx,ty,tw,th]:(typeof COMMONS_PONDS)[number],ind
    const sx=px+Math.cos(seed+i*2.2)*i*5,sy=py+Math.sin(seed+i*2.2)*i*2.8;
    const r=11-i*1.5;
    ground.fillStyle(0x284e48,.32).fillEllipse(sx+1,sy+3,r*2,r);
-   ground.fillStyle(i%2?0x829584:0x667d72).fillEllipse(sx,sy,r*2,r*1.16);
-   ground.fillStyle(0xb6b997,.82).fillEllipse(sx-1,sy-2,r*1.55,r*.57);
+   const rock=[[-1,-.16],[-.4,-.6],[.5,-.53],[1,.1],[.56,.58],[-.6,.48]];
+   shape(ground,rock.map(([u,v])=>({x:sx+r*u,y:sy+r*v})),0x3b4e45);
+   shape(ground,rock.map(([u,v])=>({x:sx+r*u*.85,y:sy+r*v*.8-.6})),i%2?0x79867e:0x77746a);
+   shape(ground,rock.slice(0,4).map(([u,v])=>({x:sx+r*u*.84,y:sy+r*v*.8-.6})),0xb7b7a0);
   }
   reeds(ground,px+6,py-3,1.1,seed);
  }
@@ -100,7 +119,7 @@ function drawPond(ground:Ground,[tx,ty,tw,th]:(typeof COMMONS_PONDS)[number],ind
    const u=x+w*a,v=y+h*b;
    ground.fillStyle(0x355f58,.7).fillEllipse(u,v+2,26,12);
    ground.fillStyle(0x709953).fillEllipse(u,v,24,11);
-   ground.fillStyle(0x8bb8ad).fillTriangle(u,v,u+12,v-4,u+12,v);
+   ground.fillStyle(0x467a75).fillTriangle(u,v,u+12,v-4,u+12,v);
    for(const d of [-1,0,1])ground.fillStyle(d?0xffb9ab:0xffefe2).fillEllipse(u+d*4,v-5,6,d?6:10);
    ground.fillStyle(0xe5a638).fillCircle(u,v-3,2);
   }

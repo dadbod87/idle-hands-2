@@ -87,9 +87,30 @@ if __name__ == '__main__':
 
 
 def depot(kind, name, paths):
-    write('depot-'+kind,56,48,name,[
-        '<ellipse cx="28" cy="43" rx="25" ry="3" fill="#394536" opacity=".25"/>',
-        *[shape(*p) for p in paths]])
+    # Glaze the side faces individually so metal catches a tight glint
+    # while planed wood and waxed canvas have a broad band of light.
+    art = [
+        '<defs>',
+        '<radialGradient id="floor"><stop stop-color="#213a32" stop-opacity=".62"/><stop offset="1" stop-color="#213a32" stop-opacity="0"/></radialGradient>',
+        '<linearGradient id="grain" x2=".65" y2="1"><stop stop-color="#fff5c0" stop-opacity=".62"/><stop offset=".46" stop-color="#ffde94" stop-opacity="0"/><stop offset="1" stop-color="#3f1d1b" stop-opacity=".43"/></linearGradient>',
+        '<linearGradient id="glint" x2=".95" y2=".3"><stop stop-color="#31443e" stop-opacity=".19"/><stop offset=".29" stop-color="#ffffdf" stop-opacity=".67"/><stop offset=".48" stop-color="#fafff1" stop-opacity="0"/><stop offset="1" stop-color="#132e36" stop-opacity=".56"/></linearGradient>',
+        '</defs>',
+        '<ellipse cx="29" cy="42" rx="27" ry="6" fill="url(#floor)"/>',
+        '<ellipse cx="28" cy="43" rx="20" ry="2" fill="#21322b" opacity=".3"/>']
+    for part in paths:
+        art.append(shape(*part))
+        if part[1]=='none':
+            continue
+        sheen = 'glint' if kind=='scrap' or part[1]=='c6974e' else 'grain'
+        art.append(f'<path d="{part[0]}" fill="url(#{sheen})"/>')
+    detail = {
+        'timber': [('M6 18L14 15M20 13L30 9M36 7L40 6M28 29L31 28M44 23L47 22','none','ffefb9',1.3),
+                   ('M7 22Q13 24 14 29M8 34L12 37','none','b47649',1)],
+        'scrap': [('M7 22H31M40 22H48M22 12L26 11M40 7L43 8M11 11L16 9','none','fff2c7',1.3),
+                  ('M11 28H47','none','354942',1.5),('M12 37L16 39H28M33 31H42','none','ffe5a8',1)],
+        'supplies': [('M7 20H45M12 7L29 5M27 31L29 30','none','fff6c4',1.4),
+                     ('M8 25H48M12 39H16M40 39H44','none','684231',1.4)]}
+    write('depot-'+kind,56,48,name,art+[shape(*p) for p in detail[kind]])
 
 
 if __name__ == '__main__':

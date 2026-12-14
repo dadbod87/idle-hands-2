@@ -3995,32 +3995,32 @@
     {
       "id": "grove-depot-scrap",
       "path": "public/art/grove/depot-scrap.svg",
-      "sha256": "0454b8ec2cb5779672cb7d07184536b35d193bb0198f4c0750557db4921e48c7",
+      "sha256": "a7d90de6ee022af7f6e2549639d7e10ff71a90ef7ac8f13bd04f0078ee90d317",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/grove/depot-scrap.svg",
-      "date": "2026-12-11",
-      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+      "date": "2026-12-14",
+      "modifications": "Original shaded square depot with contact shadow, face-specific glazes and hand-drawn edge light."
     },
     {
       "id": "grove-depot-supplies",
       "path": "public/art/grove/depot-supplies.svg",
-      "sha256": "aac11c2d6790ce0618b595a97a14327f1127b03af4da23bf5f844afd6a4ec313",
+      "sha256": "738683c9889529c7c3925c8cd0d32f7dc315b43a6db39a39db9b0d8ebecb7550",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/grove/depot-supplies.svg",
-      "date": "2026-12-11",
-      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+      "date": "2026-12-14",
+      "modifications": "Original shaded square depot with contact shadow, face-specific glazes and hand-drawn edge light."
     },
     {
       "id": "grove-depot-timber",
       "path": "public/art/grove/depot-timber.svg",
-      "sha256": "48464541e0e2326a6a5557df6ef3b3f34f0847825eca26a96312e0f17c34b2c5",
+      "sha256": "6c39b9d7bbed512be4e1fa71f232ca3b9dff9cdd0b1e1d1a5faa77b87303d8d0",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/grove/depot-timber.svg",
-      "date": "2026-12-11",
-      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+      "date": "2026-12-14",
+      "modifications": "Original shaded square depot with contact shadow, face-specific glazes and hand-drawn edge light."
     },
     {
       "id": "grove-tree-birch-canopy",

@@ -799,3 +799,9 @@ The local build and ten focused Chromium checks passed, including enlarged text,
 All four live resident rigs share a soft foot shadow and directional shading for hair, face, sleeves, coat, cap and boots. West-facing frames reverse the light inside the mirrored drawing. The same rendering applies while carrying a saw, tending beds, working wood or picking fruit. Neither the action anchors nor the gait data changed.
 
 The deterministic check covers all 528 frames on 20 sheets, verifies light references and requires one contact shadow per frame. Compared the square on desktop and phone emulation under three sky phases. This does not cover every piece of wearable equipment.
+
+### Beyond the square · river, pond and wetland
+
+The two gauge stations and the signs across the commons share the town palette. The river has a dark channel and a pale waterline. Both ponds have layered shelves, broken reflections and faceted stones. Two cached, seeded meadow textures replace the repeated oval patches around the commons. The three supply depots now have separate glazes for metal, webbing, timber and canvas.
+
+Verified the original grove reproduction checks, 966 active unit checks, plan and design checks and all four commons cases, including phone travel, native 2K/4K and enlarged text. A screenshot review then caught an upside-down grass tuft. The tiles now flip only horizontally. No changes to the underlying river readings, stock, paths, site permissions or pond wildlife.

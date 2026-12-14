@@ -1,3 +1,4 @@
+import {commonsGrass} from './CommonsGrass.ts';
 import {wayplate} from './Wayplate.ts';
 import {meadowStones} from './StormScenery.ts';
 import {center} from '../art/storm-weather.ts';
@@ -17,13 +18,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  const occluders:Array<{image:Phaser.GameObjects.Graphics|Phaser.GameObjects.Image;x:number;y:number;width:number;height:number}>=[];
  const width=TOWN_SIZE.width*TILE,height=TOWN_SIZE.height*TILE;
  const base=scene.add.graphics().setDepth(-1100);base.fillStyle(0xaebc92).fillRect(0,0,width,height);
- for(let i=0;i<620;i++){
-  const x=20+(i*173)%(width-40),y=20+(i*251)%(height-40);
-  // Keep the accepted starter-plaza illustration intact.
-  if(x<1536&&y<1536)continue;
-  base.fillStyle(i%2?0xa3b487:0xb8c49c).fillEllipse(x,y,45+i%53,22+i%28);
-  base.lineStyle(1,0x97aa7e,.7).lineBetween(x+5,y+8,x+8,y+3).lineBetween(x+8,y+3,x+11,y+8);
- }
+ commonsGrass(scene,width,height);
  // Broad tonal islands group the existing trees; no extra blocking trunks.
  for(const [i,p]of COMMONS_MEADOWS.entries()){base.fillStyle(p.color,.8);brush(base,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,i);}
  for(const p of COMMONS_UNDERSTORY){base.fillStyle(p.color,.72);brush(base,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,p.seed);for(let i=0;i<7;i++)base.lineStyle(1,0x84936e,.55).lineBetween((p.x-.8+(i*17%47)/29)*TILE,(p.y-.25+(i%3)*.17)*TILE,(p.x-.8+(i*17%47)/29)*TILE+4,(p.y-.25+(i%3)*.17)*TILE-2);}
@@ -66,8 +61,8 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  for(const stop of pondWatch?[...COMMONS_STOPS,...POND_WATCH_STOPS]:COMMONS_STOPS){
   if(stop.id===MARKET_SHELTER.id)continue;
   const layout=commonsSignLayout(stop.id,stop.name,stop.id==='commons-meadow'?{x:stop.point.x-4.1,y:stop.point.y-.9}:stop.point),b=layout.board;signs.push(layout);
-  const sign=scene.add.graphics().setDepth(layout.baseY-36);sign.fillStyle(0x967b56).fillRect(layout.x-3,b.y+b.height-2,6,layout.baseY-b.y-b.height+2);sign.fillStyle(0xf3e6c5).fillRoundedRect(b.x,b.y,b.width,b.height,4).lineStyle(2,0x343c36).strokeRoundedRect(b.x,b.y,b.width,b.height,4);
-  scene.add.text(layout.x,b.y+b.height/2,layout.title,{fontFamily:'Georgia',fontSize:12,color:'#343c36',align:'center'}).setOrigin(.5).setDepth(layout.baseY-35);
+  const sign=scene.add.graphics().setDepth(layout.baseY-36);sign.fillStyle(0x967b56).fillRect(layout.x-3,b.y+b.height-2,6,layout.baseY-b.y-b.height+2);sign.fillStyle(0x193f37).fillRoundedRect(b.x,b.y,b.width,b.height,4).lineStyle(2,0xbd9559).strokeRoundedRect(b.x,b.y,b.width,b.height,4);
+  scene.add.text(layout.x,b.y+b.height/2,layout.title,{fontFamily:'Georgia',fontSize:12,color:'#fff2c7',align:'center'}).setOrigin(.5).setDepth(layout.baseY-35);
  }
  for(const [x,y,text]of [[40,25,'East Commons →'],[69,20,'Riverwalk ↑'],[71,46,'Orchard →'],[49,76,'Old square ↑']] as const)wayplate(scene,x*TILE,y*TILE+12,text,true);
  return occluders;

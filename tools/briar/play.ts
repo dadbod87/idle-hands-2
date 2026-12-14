@@ -1,3 +1,4 @@
+import {Tumble} from './sit-down.ts';
 import {ClearingPad,type PadAction} from './controller.ts';
 import {PawCourt} from './paw-court.ts';
 import {acornChime} from './acorn-chime.ts';
@@ -401,6 +402,7 @@ const down=(a:string,b:string)=>Number(keys.has(a)||keys.has(b));
 class Clearing extends Phaser.Scene{
  private art!:BriarHollowArt;
  private wake!:StepTrail;
+ private tumble!:Tumble;
  private player!:Phaser.GameObjects.Image;
  private nut!:Phaser.GameObjects.Graphics;
  private sparks!:Phaser.GameObjects.Graphics;
@@ -453,6 +455,7 @@ class Clearing extends Phaser.Scene{
   this.art=new BriarHollowArt(this);
   woodland(this);
   this.wake=new StepTrail(this);
+  this.tumble=new Tumble(this.add.graphics());
   // Leave the footprint visible. The cap points to the centre of the ring.
   this.sparks=this.add.graphics().setDepth(500);
   this.nut=this.add.graphics().setDepth(2).setVisible(false);
@@ -551,6 +554,9 @@ class Clearing extends Phaser.Scene{
   this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);
   this.player.setFrame(residentFrame(this.facing,walkFrame(this.walked,distance>.001,reduced.matches)))
    .setPosition((player.x+.5)*TILE,(player.y+.5)*TILE).setDepth((player.y+.5)*TILE+.01);
+  const down=!view.field.health;
+  this.player.setVisible(!down);
+  this.tumble.paint(down,bout.state.at,{x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},reduced.matches);
   this.art.paint(view,bout.state.at,delta,reduced.matches,press.ready&&!bout.done&&player.y>=HOLLOW_POSTS.y,!bout.suddenDeath);
   if(bout.done&&get('next').hidden){
    stopSteering();

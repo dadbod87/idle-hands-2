@@ -39,7 +39,7 @@ for(const [tag,name] of markup.matchAll(/<\w+ [^>]*?id="([^"]+)"[^>]*>/g)){
  controls.set(name,node);
 }
 const get=name=>{assert.ok(controls.has(name),name);return controls.get(name);};
-const actor={setOrigin(){return this;},setScale(){return this;},setFrame(){return this;},setPosition(){return this;},setDepth(){return this;}};
+const actor={visible:true,setVisible(v){this.visible=v;return this;},setOrigin(){return this;},setScale(){return this;},setFrame(){return this;},setPosition(){return this;},setDepth(){return this;}};
 let scene,snapshot,showSteps;
 const scenery=new Proxy({}, {get(){return ()=>scenery;}});
 let layer=0;
@@ -234,6 +234,7 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
    tap({x:12.5,y:10});
    for(let n=0;n<600&&get('next').hidden;n++)await tick();
    assert.equal(snapshot.field.health,0);
+   assert.equal(actor.visible,false);
    assert.equal(get('next').textContent,seat===1?'Pass to Player 2':'See verdict');
    get('next').click();
    assert.equal(get('court-sheet').hidden,false);
@@ -249,6 +250,7 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   get('court-leave').click();
   await tick();
   assert.deepEqual(snapshot.field.player,savedSolo.player);
+  assert.equal(actor.visible,true);
   assert.equal(snapshot.field.health,savedSolo.health);
   get('menu').click();
   assert.equal(get('court-sheet').hidden,true);

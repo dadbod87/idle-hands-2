@@ -1,3 +1,5 @@
+import {gardenWalk,fenceNames} from '../game/garden-fence.ts';
+import {HOME_SITE_PREFIX} from '../game/neighborhood.ts';
 import {homeFloor,furnitureSources,sourceKey} from './home-floor.ts';
 import {PAPER_DUCK_ART,PAPER_DUCK_MINUTES} from '../game/paper-duck.ts';
 import {ownsRiverCrewCard} from '../game/river-crew.ts';
@@ -27,7 +29,7 @@ export {TownClient} from './town-client.ts';
 export type {TownPosition,TownPlot,TownLesson,TownSnapshot,TownCommand,TownHooks} from './town-client.ts';
 import {itemOrigin,originLabel} from './item-origin.ts';
 import './town.css';
-type TownHost={atGuestbook?:()=>boolean;walkGuestbook?:()=>void;open:(title:string)=>void;body:HTMLElement;feedback:(message:string)=>void;changed?:()=>void;enterHome?:(plotId:string)=>Promise<void>;enterNeighborhood?:(districtId:string)=>Promise<void>;enterTrail?:()=>void;homeFinished?:(plotId:string)=>void;showEquipment?:()=>void;room?:()=>Room;go?:(room:Room,stop:string)=>void};
+type TownHost={atGuestbook?:()=>boolean;walkGuestbook?:()=>void;open:(title:string)=>void;body:HTMLElement;feedback:(message:string)=>void;changed?:()=>void;enterHome?:(plotId:string)=>Promise<void>;enterNeighborhood?:(districtId:string)=>Promise<void>;enterTrail?:()=>void;homeFinished?:(plotId:string)=>void;showEquipment?:()=>void;room?:()=>Room;go?:(room:Room,stop:string,arrive?:()=>void)=>void};
 type HomeChoices={prop:string;slot:string;details:boolean;keepsakeOpen:boolean;keepsakeSlot?:HomeDisplaySlot};
 
 export class TownUI {
@@ -135,11 +137,35 @@ export class TownUI {
  }
  showNeighborhoods(){
   const s=this.client.snapshot;if(!s){void this.showLogin();return;}this.start('Homes & neighbors');
-  this.host.body.append(this.p('Choose a neighborhood, then walk to a door. Visitors may look around; only owners can arrange their homes.'));
+  this.host.body.append(this.p('Choose a neighborhood, then walk to a door. Visitors can look around. Only owners can rearrange a home.'));
   const homes=homeRecords(this.client,s.playerId,id=>void this.host.enterHome?.(id));
   if(homes)this.host.body.append(homes.shortcuts,homes.status);
   const districts=[...new Set(['1',...s.plots.map(p=>addressForPlot(p.id).block)])].sort((a,b)=>BigInt(a)<BigInt(b)?-1:1);
-  for(const id of districts){const homes=s.plots.filter(p=>addressForPlot(p.id).block===id),own=homes.some(p=>p.ownerId===s.playerId),button=this.button((own?'Your street · ':'')+'Neighborhood '+id+' · '+homes.length+' homes',()=>void this.host.enterNeighborhood?.(id));button.dataset.neighborhoodEnter=id;this.host.body.append(button);}
+  for(const id of districts){const homes=s.plots.filter(p=>addressForPlot(p.id).block===id),own=homes.some(p=>p.ownerId===s.playerId),button=this.button((own?'Your street · ':'')+'Neighborhood '+id+' · '+homes.length+(homes.length===1?' home':' homes'),()=>void this.host.enterNeighborhood?.(id));button.dataset.neighborhoodEnter=id;this.host.body.append(button);}
+  const district=s.position.districtId;
+  if(district&&this.host.go&&s.position.room==='neighborhood'){
+   const stops=gardenWalk(s.plots,district);
+   if(stops.length){
+    const walk=document.createElement('details'),title=document.createElement('summary');
+    walk.className='housing-fences';
+    title.textContent='Take a garden walk';
+    walk.append(title,this.p('Stop outside a home on this block. On clear evenings, look for fireflies among the flowers. Please leave them where you found them.'));
+    for(const stop of stops){
+     const address=stop.number+' '+stop.street;
+     const style=fenceNames[stop.finish];
+     const clue=stop.prop?PROPS[stop.prop].name+' · front '+stop.side:'Street finish';
+     const walkTo=this.button('Walk to '+address+' · '+style,()=>{
+      if(this.client.snapshot?.position.districtId!==district)return;
+      this.host.go?.('neighborhood',HOME_SITE_PREFIX+stop.slot,()=>{
+       this.host.feedback(address+' · '+style+' · '+clue+'. Inspect to visit.');
+      });
+     });
+     walkTo.dataset.gardenWalk=String(stop.slot);
+     walk.append(walkTo);
+    }
+    this.host.body.append(walk);
+   }
+  }
   if(homes)this.host.body.append(homes.records);
   this.notice();
  }

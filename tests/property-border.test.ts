@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import type Phaser from 'phaser';
-import {gardenFence,yardFinishes} from '../src/game/garden-fence.ts';
+import {gardenFence,yardFinishes,gardenWalk} from '../src/game/garden-fence.ts';
 import {propertyBorder} from '../src/phaser/PropertyBorder.ts';
 import {PARCELS,plotAtAddress} from '../src/game/neighborhood.ts';
 
@@ -47,4 +47,13 @@ test('the same public placements choose eight finishes without consuming or muta
   styles.add(left);styles.add(right);
  }
  assert.equal(styles.size,8);
+});
+
+test('garden walk stays in the chosen block and favors distinctive front displays in address order',()=>{
+ const plots=[{id:'25'},{id:'4',yard:{'front-left':'planter'}},{id:'3'},{id:'2'},{id:'1'}];
+ const stops=gardenWalk(plots,'1');
+ assert.deepEqual(stops.map(s=>s.slot),[4,2,3]);
+ assert.deepEqual(gardenWalk([...plots].reverse(),'1'),stops);
+ assert.deepEqual(gardenWalk(plots,'2').map(s=>s.slot),[1]);
+ assert.deepEqual(gardenWalk(plots,'3'),[]);
 });

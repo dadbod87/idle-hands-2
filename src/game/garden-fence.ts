@@ -27,3 +27,22 @@ export function gardenFence(plotId:string,yard?:Readonly<Record<string,string|nu
  const finish=finishes[([0,3,2,5][row]+column*(row%2?5:1)+offset)%6];
  return {finish,side:null,prop:null};
 }
+
+// The directory samples public fronts only. Prefer player arrangements, then
+// pick different materials so a street with no decorations still has a walk.
+export function gardenWalk(plots:readonly {id:string;yard?:Readonly<Record<string,string|null>>}[],district:string){
+ const candidates=plots.flatMap(plot=>{
+  const address=addressForPlot(plot.id);
+  if(address.block!==district)return [];
+  return [{...address,...gardenFence(plot.id,plot.yard)}];
+ }).sort((a,b)=>Number(!!b.prop)-Number(!!a.prop)||a.slot-b.slot);
+ const seen=new Set<BorderFinish>();
+ const stops=[];
+ for(const candidate of candidates){
+  if(seen.has(candidate.finish))continue;
+  seen.add(candidate.finish);
+  stops.push(candidate);
+  if(stops.length===3)break;
+ }
+ return stops;
+}

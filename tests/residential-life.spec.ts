@@ -37,6 +37,19 @@ test('actual residential street: native visits preserve identity while occupied 
   // Cosmetic smoke resumes before the shared-town visibility refresh confirms position.
   await expect.poll(async()=>(await feet(p)).locked).toBe(false);
   await p.setViewportSize({width:360,height:640});for(const id of ['3','6','9']){await choose(p,'home-site-'+id);await room(p,'home-expanded');expect((await visual(p)).life).toBeNull();await inspect(p,'home-door');await room(p,'neighborhood');expect((await feet(p)).position).toEqual(frontForPlot(id).position);expect((await visual(p)).life.allocated).toBe(72);await p.screenshot({path:out+'/residential-phone-door-'+id+'.png'});}
+  await inspect(p,'neighborhood-directory');
+  await p.getByText('Take a garden walk',{exact:true}).click();
+  const stops=p.locator('[data-garden-walk]');
+  await expect(stops).toHaveCount(3);
+  await expect(p.locator('[data-neighborhood-enter="2"]')).toContainText('1 home');
+  await p.locator('.housing-fences').scrollIntoViewIfNeeded();
+  await p.locator('.housing-fences').screenshot({path:out+'/residential-garden-walk.png'});
+  const visits=commands.filter(kind=>kind==='enter-home').length;
+  await p.locator('[data-garden-walk="2"]').click();
+  await expect.poll(async()=>(await feet(p)).nearby,{timeout:wait}).toBe('home-site-2');
+  await expect.poll(async()=>(await feet(p)).walking).toBe(false);
+  expect((await feet(p)).room).toBe('neighborhood');
+  expect(commands.filter(kind=>kind==='enter-home')).toHaveLength(visits);
   await boot(p,'night');await expect.poll(()=>p.evaluate(()=>(window as any).__pilot.metrics().climate.lampStrength)).toBe(1);expect((await visual(p)).windows).toEqual(expectedWindows);
   await expect.poll(async()=>(await visual(p)).life.gardenLights).toBeGreaterThan(0);
   const frame=(await visual(p)).life.gardenFrame;

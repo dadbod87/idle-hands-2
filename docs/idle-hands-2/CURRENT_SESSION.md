@@ -1,3 +1,7 @@
+## December 14 · Ledgerwick and the next journey
+
+Continue from 8368da3d or later on feat/stormhart-footwork. Read [the adventure roadmap](INKWOOD_ADVENTURE.md) and [the Mac handoff](handoffs/2026-12-14-mac.md). Build on the post route, woods, combat and home systems. The animated glove belongs to a label. A physical actor gesture is still missing.
+
 ## December 14 afternoon · First room and harvest
 
 Resume IH2-248 at e42f41b4 or a descendant on feat/stormhart-footwork. See the [first planter and harvest evidence](../evidence/IH2-248/README.md) and [Mac handoff](handoffs/2026-12-14-mac.md). Try moving an optimistic planter from the bench to the window in preview. While a radish grows, try Ada’s stake errand. Confirm the first harvest with the activity volume up or muted. The lantern and bed text work without audio.

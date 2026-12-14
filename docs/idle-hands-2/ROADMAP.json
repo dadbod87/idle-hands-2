@@ -39,7 +39,7 @@
       ],
       "exclusions": ["No automatic damage to passersby, paid services, hosted launch or changes to Idle Hands 1."],
       "evidence": ["docs/idle-hands-2/handoffs/2026-12-12-footwork.md", "docs/evidence/IH2-248/README.md"],
-      "progress_note": "December 13 through 64f90cb5 adds paired Overtime attacks, Skim refreshes, audible bell trophies, Paw court on one device, title deeds, room plans and nearby draft undo. Complete browser rerun pending. Physical phone and uncoached review remain open."
+      "progress_note": "December 13 through 8ab84b56 adds paired Overtime attacks, Skim refreshes, audible bell trophies, Paw court on one device, the mouse hearing, title deeds, room plans and nearby draft undo. Complete browser rerun pending. Physical phone and uncoached review remain open."
     },
     {
       "id": "IH2-244",

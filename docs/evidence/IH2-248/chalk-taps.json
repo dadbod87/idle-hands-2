@@ -1,0 +1,84 @@
+{
+  "rawWalkBefore": {
+    "runs": 63000,
+    "clean": 41009,
+    "wounded": 3422,
+    "lost": 17684,
+    "timeout": 885,
+    "outside": 885
+  },
+  "rawWalkInward": {
+    "runs": 63000,
+    "clean": 41719,
+    "wounded": 3303,
+    "lost": 17786,
+    "timeout": 192,
+    "outside": 192
+  },
+  "profiles": {
+    "slow-center-step": {
+      "runs": 63000,
+      "clean": 63000,
+      "wounded": 0,
+      "lost": 0,
+      "timeout": 0,
+      "outside": 0
+    },
+    "slow-center-walk": {
+      "runs": 63000,
+      "clean": 62871,
+      "wounded": 129,
+      "lost": 0,
+      "timeout": 0,
+      "outside": 0
+    },
+    "slow-raw-step": {
+      "runs": 63000,
+      "clean": 62860,
+      "wounded": 140,
+      "lost": 0,
+      "timeout": 0,
+      "outside": 0
+    },
+    "slow-raw-walk": {
+      "runs": 63000,
+      "clean": 62645,
+      "wounded": 355,
+      "lost": 0,
+      "timeout": 0,
+      "outside": 0
+    },
+    "standard-center-step": {
+      "runs": 63000,
+      "clean": 53784,
+      "wounded": 3241,
+      "lost": 5975,
+      "timeout": 0,
+      "outside": 0
+    },
+    "standard-center-walk": {
+      "runs": 63000,
+      "clean": 42474,
+      "wounded": 2814,
+      "lost": 17712,
+      "timeout": 0,
+      "outside": 0
+    },
+    "standard-raw-step": {
+      "runs": 63000,
+      "clean": 53516,
+      "wounded": 3465,
+      "lost": 6019,
+      "timeout": 0,
+      "outside": 0
+    },
+    "standard-raw-walk": {
+      "runs": 63000,
+      "clean": 42233,
+      "wounded": 2994,
+      "lost": 17773,
+      "timeout": 0,
+      "outside": 0
+    }
+  }
+}

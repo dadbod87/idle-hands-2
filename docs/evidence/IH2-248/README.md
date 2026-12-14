@@ -415,10 +415,14 @@ The [kit and workshop checks](room-and-kit-results.json) use the same high error
 
 At 4a8e7420, 36 focused Chrome cases passed across two runs, including the shift, Skim and title selection. The disposable server suite passed 1,100 and the offline suite passed 835. On the earlier 83373965 baseline, the first two browser groups passed 164 and 122 cases. The interrupted run has no complete third group. These are separate checkpoints. The local device interrupted the later browser launch. Pending checks include the final build in Chrome, the touch handover, restoring a room via Journal, chat undo in town, listening on a phone and an uncoached first encounter. Do not treat the simulations as a player review.
 
-Portable build at 64f90cb5, SHA-256
+At a1059fbb, chalk prefers a landing with a 0.42 tile margin at the fence. A narrower suggestion remains available when neither side has that much room. [Tap trials](chalk-taps.json) use six deals and seven reaction delays at 1,500 attempts each. For the ordinary walk, 885 simulated players left the clearing on 64f90cb5, 192 left when the inward option remained alongside a narrow mark, and none left when only the roomier suggestions appeared. The latter change retained 2,905 of 2,915 sampled warnings with at least one hint. The player still chooses whether and where to move. Run `node --experimental-strip-types tools/briar/footwork-study.mjs 1500 8773 --shuffle --radius=.35 --fractional` with combinations of `--step`, `--slow` and `--center`.
+
+At 8ab84b56, two independent local builds each passed 846 offline checks, the tracker, 40 pinned skill files and the design check. The three deliverables compared byte for byte. Node control tests exercise a draw and handover, return to solo, room previews and stale edits, and the three choices in the mouse hearing. A fresh workshop can earn the reward with any of the three actual café presentations. The illustrated witness changes exhibits with each page. Review the new screens in a browser before signoff.
+
+Portable build at 8ab84b56, SHA-256
 
 | File | Digest |
 | --- | --- |
-| Idle-Hands-2-Solo.zip | 76a2ba3ddec22f4beac64ae3a919b66c1d6e4f00d35d4041976d946b12a28556 |
-| Briar-Hollow.html | 673a5939fe972dac267c010721c39ebf44317e832eb53ee9c62915397b1da018 |
-| Field-Book.html | 29dfb8e9240475787dfbbaaa47f7050be5805001ed7bfb82332c4b0a526578a2 |
+| Idle-Hands-2-Solo.zip | 092db58069fa5c8c689c30ba8d2a55c21b6cf0279392b8140d2780f316f35589 |
+| Briar-Hollow.html | 89667424b6d1f87f16074c42c1869fe3ef244678d442cd93518c6c12a3a58694 |
+| Field-Book.html | cc97fafe05bfc3238e82495af5f29e2ecc7711dbd5c1d72e7050e6765b223c38 |

@@ -17,7 +17,7 @@ test('a solo letter crosses Inkwood, survives reload and returns to Pip without 
   await expect(page.locator('#feedback')).toContainText('At Bridge committee',{timeout:15000});
   await page.locator('#interact').tap();
   await tap('Inkwood · a parcel for a tree');
-  await tap('Take the parcel and cross');
+  await tap('Take the parcel · track the cart');
   await expect(page.locator('#panel-body')).toContainText('A trail of sawdust',{timeout:18000});
   await page.reload();await ready();
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('trail');

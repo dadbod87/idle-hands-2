@@ -68,7 +68,9 @@ export class UnclaimedParcel{
    say('Inside is a knitted nest liner. The wren would like it delivered before her eggs hatch.');
    say('The footbridge is repaired for the solo mail run. No materials, timer or shared bridge credit.');
    if(place==='courier'||place==='bridge'){
-    this.button('Take the parcel and cross',()=>{if(save('pass'))walk('trail','trailhead');});
+    say('Follow the cart tracks to the stump, or take the long path to the bird sign first.');
+    this.button('Take the parcel · track the cart',()=>{if(save('pass'))walk('trail','trailhead');});
+    this.button('Take the parcel · follow birdsong',()=>{if(save('pass'))walk('trail','lookout');});
    }else pip();
   }else if(marks.has('receipt')){
    say('INKWOOD POST  ·  SPECIAL DELIVERY');

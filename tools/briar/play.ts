@@ -1,3 +1,4 @@
+import {PawCourt} from './paw-court.ts';
 import {acornChime} from './acorn-chime.ts';
 import {Rehearsal,warmup} from './rehearsal.ts';
 import {WoodlandPress} from './press.ts';
@@ -35,6 +36,38 @@ window.addEventListener('resize',()=>{bout.cancelStep();stopSteering();});
 const press=new WoodlandPress();
 const original=new SoloBout(score=>book.record('solo',score));
 let bout=original;
+let court:PawCourt|undefined;
+function enterCourt(rematch=false){
+ if(rematch&&court){
+  const next=(court.deal+1+Math.floor(Math.random()*5))%6;
+  court=new PawCourt(next,original.slow);
+ }else if(court){
+  if(!court.handOver())return;
+ }else court=new PawCourt(Math.floor(Math.random()*6),original.slow);
+ bout=court.bout;
+ view=bout.view();panel.close();hud.paint();
+}
+get('court').onclick=()=>enterCourt();
+get('court-next').onclick=()=>enterCourt(!!court?.finished);
+get('court-leave').onclick=()=>{
+ court=undefined;bout=original;view=bout.view();
+ get('next').hidden=true;
+ panel.close();hud.paint();
+};
+function courtBreak(match:PawCourt){
+ panel.dataset.court='';
+ get('court-sheet').hidden=false;
+ get('heading').textContent=match.finished?'The verdict':'Paw court · Player '+match.seat;
+ get('court-board').textContent=match.board;
+ get('court-note').textContent=match.finished?'New hearing, new deal. The furniture remains under oath.':
+  bout.done?'Pass the device. Player 2 gets the same four moves.':'Dodge twice before each counter. A miss repeats that pair.';
+ get('court-next').hidden=!bout.done;
+ get('court-next').textContent=match.finished?'New hearing · Player 1':'Player 2 ready';
+ get('resume').hidden=bout.done;
+ get('court-leave').textContent=match.finished?'Return to solo':'End match and return to solo';
+ panel.showModal();panel.scrollTop=0;mix();hud.paint();
+ get(bout.done?'court-next':'resume').focus({preventScroll:true});
+}
 let drill:Rehearsal|undefined;
 let lessonKind:'rush'|'sweep'|undefined;
 const passes={rush:0,sweep:0};
@@ -197,6 +230,9 @@ function beginDrill(attempt:Rehearsal,kind?:'rush'|'sweep'){
 function pause(){
  keys.clear();bout.cancelStep();bout.stop();stopSteering();
  if(panel.open||!ready)return;
+ if(court){courtBreak(court);return;}
+ delete panel.dataset.court;
+ get('court-sheet').hidden=true;
  const school=drill&&lessonKind;
  if(school&&drill?.outcome==='clear')passes[school]++;
  const comparison=school?undefined:drill?.comparison;
@@ -268,7 +304,7 @@ panel.onclose=()=>{
   feedback.textContent=bout.state.message;
   paintStep();
  }
- get('pace').textContent=(drill?'Dodge drill':bout.shuffled?bout.replayName:bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
+ get('pace').textContent=(court?'Player '+court.seat:drill?'Dodge drill':bout.shuffled?bout.replayName:bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
 let centerTaps=false;
 get('chalk').onclick=()=>{
  centerTaps=!centerTaps;
@@ -462,7 +498,7 @@ class Clearing extends Phaser.Scene{
   if(bout.done&&get('next').hidden){
    stopSteering();
    const score=bout.report;
-   get('next').textContent=score?score.summary+' · Next bout':'Next bout';
+   get('next').textContent=court?(court.finished?'See verdict':'Pass to Player 2'):score?score.summary+' · Next bout':'Next bout';
   }
   if(feedback.textContent!==message)feedback.textContent=message;
   get('next').hidden=!bout.done;

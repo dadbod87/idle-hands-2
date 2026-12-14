@@ -115,3 +115,37 @@ test('Optional centering respects the chosen side, outside taps and chalk-free r
   }
  }
 });
+
+import {PawCourt,verdict} from '../tools/briar/paw-court.ts';
+test('Paw court seats receive the same deal, pace and fresh resources on every handover',()=>{
+ for(let deal=0;deal<6;deal++)for(const slow of [true,false])for(const ms of [16,33,50,80]){
+  const court=new PawCourt(deal,slow);
+  assert.equal(court.handOver(),false);
+  const first=court.bout;
+  const order=play(first,ms);
+  assert.equal(order.length,4);
+  assert.equal(court.finished,false);
+  assert.equal(court.handOver(),true);
+  assert.notEqual(first,court.bout);
+  assert.equal(court.seat,2);
+  assert.equal(court.bout.slow,slow);
+  assert.equal(court.bout.newRibbons.length,0);
+  assert.equal(play(court.bout,ms),order);
+  assert.equal(court.finished,true);
+  assert.equal(court.handOver(),false);
+  assert.match(court.board,/^Draw/);
+  assert.match(court.board,/Player 2 · Won · 2 counters · 0 hits/);
+ }
+});
+test('Paw court resolves defeats, counters, damage and the disputed oatcake in order',()=>{
+ const match=new PawCourt(0,false);
+ play(match.bout,33,false);
+ assert.ok(match.handOver());
+ play(match.bout,33);
+ assert.match(match.board,/Player 2 wins on a clear/);
+ const a={win:true,counters:2,hits:1,snack:false};
+ assert.match(verdict(a,{...a,hits:2,snack:true}),/Player 1 wins on fewer hits/);
+ assert.match(verdict(a,{...a,snack:true}),/Player 2 wins on keeping/);
+ assert.match(verdict({...a,win:false,counters:1},{...a,win:false,counters:0}),/Player 1 wins on more counters/);
+ assert.throws(()=>new PawCourt(6,false));
+});

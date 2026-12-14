@@ -19,6 +19,10 @@ export class SoloBout{
  private lastDeal=-1;
  private bestDeal=0;
  private cleanDeals=0;
+ get courtResult(){
+  if(!this.deal||!this.done)return;
+  return {win:this.state.health>0,counters:this.counters,hits:this.roundHits,snack:!!this.state.snack};
+ }
  get shuffled(){return !!this.deal;}
  get auditing(){return !!this.deal?.audit;}
  get acorn(){return this.deal?.acorn(this.state);}

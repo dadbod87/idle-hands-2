@@ -69,13 +69,23 @@ body[data-rehearsing] #briar-controls .briar-actions{grid-template-columns:1fr}
 @media (max-height:480px){#souvenir{width:min(100%,48vh);width:min(100%,48dvh)}}
 #keepPrint{display:block;min-height:44px;text-align:center;color:#164137;padding:12px 0;font-weight:bold}
 #press p{font-size:.9rem}
+dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
+#court-sheet{background:#f2dfb3;border:1px solid #a98546;border-radius:10px;padding:12px;margin:8px 0}
+#court-board{white-space:pre-line;line-height:1.5;font-weight:650}
+#court-leave{background:#fff6de;color:#343726}
 </style></head><body>
 <header><h1><small id="pace">Idle Hands 2</small>Briar Hollow</h1><nav><button id="sound" aria-pressed="false">Sound</button><button id="menu">Practice</button></nav></header>
 <main id="field" aria-label="Practice clearing"><div class="field-touch-ring" aria-hidden="true" id="ring" hidden></div></main>
 <footer><p id="feedback" role="status">Opening the clearing…</p><div id="briar-controls"></div><button id="next" hidden>Next bout</button></footer>
 <dialog aria-labelledby="heading">
 <h2 id="heading">Briar Hollow</h2>
-<p id="verdict" role="status"></p>
+<section id="court-sheet" hidden>
+<p id="court-board" role="status"></p>
+<p id="court-note"></p>
+<button id="court-next"></button>
+<button id="court-leave">Return to solo</button>
+</section>
+<p id="verdict"  role="status"></p>
 <p id="result"></p>
 <p id="challenge" hidden></p>
 <button id="resume">Resume</button>
@@ -135,6 +145,8 @@ body[data-rehearsing] #briar-controls .briar-actions{grid-template-columns:1fr}
 <button id="slow" aria-pressed="false">Slow practice · 70%</button>
 <button id="audit">Acorn audit · Collect four</button>
 <p>Dodge onto the gold acorn as each blow lands. Two dodges, then hit. Leave the ring and the squirrels repossess everything.</p>
+<button id="court">Paw court · Two players</button>
+<p>Pass the device. Same deal, same speed. Win first, then compare counters, fewer hits taken and who kept their oatcake. Your solo bout waits here.</p>
 <button id="shuffle">Paw shuffle · Mixed pairs</button>
 <p>Two rushes, two sweeps, shuffled. Dodge twice before each counter. Miss a pair and the bear repeats it. Allegedly fair.</p>
 <button id="circuit">One oatcake · Four bouts</button>

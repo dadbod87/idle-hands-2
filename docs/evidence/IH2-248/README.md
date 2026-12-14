@@ -419,13 +419,13 @@ At a1059fbb, chalk prefers a landing with a 0.42 tile margin at the fence. A nar
 
 At 8ab84b56, two independent local builds each passed 846 offline checks, the tracker, 40 pinned skill files and the design check. The three deliverables compared byte for byte. Node control tests exercise a draw and handover, return to solo, room previews and stale edits, and the three choices in the mouse hearing. A fresh workshop can earn the reward with any of the three actual café presentations. The illustrated witness changes exhibits with each page. Review the new screens in a browser before signoff.
 
-Portable build at 9d6b9330, SHA-256
+Portable build at e2b39b58, SHA-256
 
 | File | Digest |
 | --- | --- |
-| Idle-Hands-2-Solo.zip | d02c0013c616d47d3f0512f4a53e39a650854b558d738b031e654d844b2b4da6 |
-| Briar-Hollow.html | 6f553016656f3783929123c12f437acb1e58e5ea3ed82a000f12e6a70d2bb5d6 |
-| Field-Book.html | 2990c54c8dd1aeca57197fcc3db0d2161a83654b3dac9e6c01e01708d29043f7 |
+| Idle-Hands-2-Solo.zip | 64c4f6b86019e0a04506023ae7a7d530f054436842a055a33424034ad3bab51a |
+| Briar-Hollow.html | c0bd740b469c411993752377deb2d377c25a50434590bb0f9733578dee85ebde |
+| Field-Book.html | 936ee3ad5a998f97d4599ebc7e3b1f48044244ea7107364c027f704fc6a823c3 |
 
 ### Reading the dodge
 
@@ -440,3 +440,5 @@ Run Node 24 with --experimental-strip-types. For tools/briar/footwork-study.mjs 
 [Matched clocks](matched-clock.json) compares ordinary and continuous counter checks against the same synthetic delivery schedules. Run tools/briar/network-study.mjs 3600. Each side recorded 199,126 completed bouts and matching receipts. Among 298,488 queued counters per side, expirations fell from 103,971 to 13,666. The live client already uses continuous polling. These local simulations measure timing sensitivity only.
 
 At 9d6b9330, both builds passed 857 offline tests and the plan, pinned skill and design checks. All three portable outputs matched across worktrees. All 435 archive entries matched the local pack, including the standalone practice page. A physical controller, phone and uncoached player remain outstanding.
+
+At e2b39b58 both builds passed 859 offline checks. The packaged versions above agree byte for byte across two worktrees. The optional Step preview uses a ring for a clear endpoint, a cross for danger and bars for retreat. Scenery can stop a dash mid-path, so the guide brackets the path and hides ambiguous cases. It supplies no steering and predicts no impact time. Practice with the guide off as well, particularly in Bare paws and Paw court where it is unavailable.

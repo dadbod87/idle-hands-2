@@ -1,3 +1,4 @@
+import {canPrepare,prepare,followUp,type FollowUp} from '../game/meadow-buffer.ts';
 import {meadowTempo,meadowRefusal,meadowAdvice} from '../game/meadow-tempo.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import {stormActionTime,clearMark,awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
@@ -47,7 +48,20 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   }
  };
  document.addEventListener('ih2-storm',e=>receive((e as CustomEvent<StormView>).detail));
- async function act(move:Move){
+ let pending:FollowUp|null=null;
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pending=null;});
+ function choose(move:Move){
+  if(!visible||!view||busy||document.hidden||currentCast(performance.now()))return;
+  const now=clock();
+  if(currentFeet&&canPrepare(view,now)){
+   pending=pending?.move===move?null:prepare(view,now,currentFeet,move);
+   paint(visible);
+   return;
+  }
+  if(stormActionTime(view,now)>now||pending)return;
+  void act(move);
+ }
+ async function act(move:Move,buffered?:FollowUp){
   if(!visible||!view||busy||currentCast(performance.now()))return;
   const {hunt,beat,surge,active}=stormPhase(view,clock());
   const before=active?view.fight:undefined;
@@ -56,7 +70,10 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   started=performance.now();busy=true;paint(visible);
   try{
    await confirmPosition();
-   if(!visible)return;
+   if(!visible||document.hidden)return;
+   if(buffered&&followUp(buffered,view,clock(),currentFeet)!=='cast'){
+    flash('Queue cleared · choose again',true);return;
+   }
    const r=await fetch('/api/town/storm',{method:'POST',headers:{'Content-Type':'application/json','X-IH2-Schema':TOWN_SCHEMA},body:JSON.stringify({hunt,beat,move})});
    if(!r.ok&&r.status!==409)throw Error();
    const next:StormView=await r.json();
@@ -85,7 +102,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   echo:'<path d="M9 6Q3 12 9 18M15 6q6 6 0 12M6 2Q-3 12 6 22M18 2q9 10 0 20"/><path d="m12 8 2 4-2 4-2-4z" fill="#d4b1ff"/>'
  };
  const buttons=MOVES.map((move,i)=>{
-  const b=document.createElement('button');b.type='button';b.onclick=()=>void act(move);
+  const b=document.createElement('button');b.type='button';b.onclick=()=>choose(move);
   allowSecondaryTouch(b);
   b.dataset.move=move;
   b.setAttribute('aria-keyshortcuts',String(i+1));
@@ -103,11 +120,20 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
  function paint(show:boolean,feet?:{x:number;y:number}){
   visible=show;
   currentFeet=show?feet??currentFeet:undefined;
-  if(!show||!view){if(!bar.hidden)bar.hidden=true;return;}
+  if(!show||!view){pending=null;if(!bar.hidden)bar.hidden=true;return;}
   if(bar.hidden)bar.hidden=false;
   const now=clock(),phase=stormPhase(view,now),f=phase.active?view.fight:undefined;
   const self=f?.you,spent=self?.last===phase.beat,stun=(self?.stun??0)>phase.beat;
   const cast=currentCast(performance.now());
+  if(pending){
+   const status=document.hidden||cast||busy?'cancel':followUp(pending,view,now,currentFeet);
+   if(status!=='wait'){
+    const input=pending;pending=null;
+    if(status==='cast'){void act(input.move,input);}
+    else if(phase.ready)flash('Queue cleared · choose again',true);
+   }
+  }
+  const buffering=!!spent&&!busy&&!cast&&canPrepare(view,now);
   const health=cast&&cast.age<900?priorHP:huntHealth(self,phase.beat);
   if(life.value!==health)life.value=health;
   const recent=self&&(spent||!!cast)&&!(self.health===0&&health===60)&&(!cast||cast.age>=900);
@@ -152,7 +178,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
    (cast.surge&&cast.dealt?' · Counter −'+cast.dealt:''):'';
   const response=cast&&!cast.won&&cast.age>=900?(cast.evaded?'Dodged · no damage':guard||(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):'';
   const activeMessage=performance.now()<until&&phase.ready?message:'';
-  const detail=!phase.ready?'Returns in '+left+'s':busy&&performance.now()-started>=250?'Confirming move…':
+  const detail=pending?labels[pending.move]+' queued · tap again to cancel':buffering?'Queue next move':!phase.ready?'Returns in '+left+'s':busy&&performance.now()-started>=250?'Confirming move…':
    failed&&activeMessage?activeMessage:response||activeMessage;
   const waitingForMark=!!cast&&!cast.won&&cast.age<MARK_REVEAL_MS&&!stun&&!!self?.mark;
   const prompt=waitingForMark?'Setting next ring':cue;
@@ -175,7 +201,9 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
    if(risk.textContent!==preview)risk.textContent=preview;
    const finish=!blocked&&!hit.remaining;
    if(finish!==b.hasAttribute('data-finish'))b.toggleAttribute('data-finish',finish);
-   const off=busy||!!cast||spent||stun||!phase.ready||blocked;
+   const queued=pending?.move===move;
+   if(queued!==b.hasAttribute('data-queued'))b.toggleAttribute('data-queued',queued);
+   const off=busy||!!cast||spent&&!buffering||stun||!phase.ready||blocked;
    if(b.disabled!==off)b.disabled=off;
   });
   if(!phase.ready)return earned?'Check Atlas for your hunt rewards.':'Stormhart is off duty. The grass is relieved.';

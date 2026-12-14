@@ -34,7 +34,7 @@ chapters = [
  ('Workshop', 'Measure twice', 'Begin with a planter. Find the material depots under Places and bring the supplies to the bench. Pin a recipe to get directions to the next ingredient.', [
   ('bench-plan', 'Price a project', 'The planner totals materials for several jobs.',
    'Add jobs to the bench plan. Check space and supplies before ordering. The plan spends nothing. Start and collect each job yourself.',
-   'Remove the entry when you finish a job. The list lasts this visit. A finished planter unlocks the Marigold field rug.'),
+   'Remove the entry when you finish a job. The list lasts this visit. A finished planter unlocks the Marigold field rug. Place the planter, harvest a radish and serve a tasting at the café. Then check the Journal for a mouse with a legal complaint.'),
   ('room-comparison', 'Try the other corner', 'The room before and after a proposed change.',
    'Preview a pinned furniture recipe in an empty nook. Find the finished piece in Bag and compare the rooms before committing.',
    'In your workshop, save up to three arrangements under Furniture plans in Journal. Compare a saved plan with the current room and confirm each move. The chairs have requested advance notice.'),

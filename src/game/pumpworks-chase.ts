@@ -152,8 +152,9 @@ export function pushHopper(state:HopperMotion,player:Point):HopperMotion{
 }
 
 // The rail follows confirmed movement time. It never predicts a hit while disconnected.
-export function hopperWindow(m:HopperMotion,connected:boolean,feet?:Point){
- const timing=connected?SHARED_HOPPER_TIMING:HOPPER_MOVEMENT;
+export function hopperWindow(m:HopperMotion,connected:boolean,feet?:Point,
+ soloTiming:{windupSeconds:number;restSeconds:number}=HOPPER_MOVEMENT){
+ const timing=connected?SHARED_HOPPER_TIMING:soloTiming;
  const left=(duration:number)=>clamp(1-m.elapsed/duration,0,1);
  if(m.returning||m.phase==='charge'&&m.contact)return null;
  if(m.phase==='windup'||m.phase==='charge'){

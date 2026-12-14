@@ -1,5 +1,5 @@
 import {paintShiftBell} from '../art/shift-bell.ts';
-import {overtimeStep,shiftTitle} from '../game/overtime.ts';
+import {OVERTIME_TIMING,overtimeStep,shiftTitle} from '../game/overtime.ts';
 import {SockReview} from '../game/sock-review.ts';
 import {drySocksCard} from './dry-socks.ts';
 import {canSkim,SLUICE_STEP,SluiceStep} from '../game/sluice-step.ts';
@@ -573,7 +573,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(stepButton.dataset.skim!==skim)stepButton.dataset.skim=skim;
   const braceDisabled=disabled||hopper.braceCooldown>0;
   const eatDisabled=disabled||state?.oatcake!=='packed'||state?.satchel!=='carried'||state.health===trainingHealth(state.training);
-  const windowCue=unavailable?null:hopperWindow(hopper,!!remote,position);
+  const windowCue=unavailable?null:hopperWindow(hopper,!!remote,position,state?.overtime?OVERTIME_TIMING:undefined);
   const mode=windowCue?.kind??'none';
   if(host.controls.dataset.window!==mode)host.controls.dataset.window=mode;
   const width=Math.round(100*(windowCue?.fraction??0))+'%';

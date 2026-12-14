@@ -51,8 +51,8 @@ test('Splash exits leave room for imprecise taps and counter chalk is in range a
  }
 });
 
-import {overtimeStep} from '../src/game/overtime.ts';
-import {hopperOpen} from '../src/game/pumpworks-chase.ts';
+import {overtimeStep,OVERTIME_TIMING} from '../src/game/overtime.ts';
+import {hopperOpen,hopperWindow,stepHopper} from '../src/game/pumpworks-chase.ts';
 test('Overtime has two distinct threats with no opening until the splash resolves',()=>{
  for(const hz of [16,30,60,90,144]){
   const stay={x:16,y:8};
@@ -69,4 +69,19 @@ test('Overtime has two distinct threats with no opening until the splash resolve
   assert.deepEqual(seen,['windup/lunge','charge/lunge','windup/splash','charge/splash','recover/splash']);
   assert.equal(swingFieldWeapon(m,stay,'rod')?.hit,'counter');
  }
+});
+
+test('Only the solo double attack gives extra return time and its meter matches the counter deadline',()=>{
+ const start:HopperMotion={...freshHopper(),feet:center,phase:'recover',pattern:'splash',elapsed:.85};
+ assert.equal(hopperWindow(start,false,center,OVERTIME_TIMING)?.fraction,.5);
+ assert.deepEqual(hopperWindow(start,true,center,OVERTIME_TIMING),hopperWindow(start,true,center));
+ const late={...start,elapsed:1.59};
+ assert.equal(stepHopper(late,center,.01).motion.phase,'chase');
+ const back=overtimeStep(late,center,.01).motion;
+ assert.equal(swingFieldWeapon(back,center,'rod')?.hit,'counter');
+ assert.ok(hopperWindow(back,false,center,OVERTIME_TIMING)!.fraction>0);
+ const expired=overtimeStep({...back,elapsed:1.699},center,.01).motion;
+ assert.equal(expired.phase,'chase');
+ assert.equal(hopperWindow(expired,false,center,OVERTIME_TIMING),null);
+ assert.equal(hopperOpen(expired),false);
 });

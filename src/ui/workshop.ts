@@ -1310,9 +1310,22 @@ export class WorkshopUI {
     supply.dataset.lessonMaterials=key;
     supply.replaceChildren();
     if(lesson){
+     const goal=document.createElement('div'),reward=document.createElement('img');
+     reward.src=homeItemIcon('planter');reward.alt='';reward.width=52;reward.height=52;
+     const caption=document.createElement('div'),name=document.createElement('strong');
+     name.textContent=RECIPES.planter.name;
+     caption.append(name,'Place it to unlock bridge kits.');
+     goal.className='lesson-reward';goal.append(reward,caption);supply.append(goal);
      for(const {id,required,held,missing} of lesson.needs){
-      const item=document.createElement('span');
-      item.textContent=names[id]+' '+held+'/'+required+(missing?' · need '+missing:' ✓');
+      const item=document.createElement('div'),icon=document.createElement('img');
+      icon.src=homeItemIcon(id);icon.alt='';icon.width=32;icon.height=32;
+      const label=document.createElement('strong');
+      label.textContent=names[id];
+      item.className='lesson-stock';
+      item.dataset.stocked=String(!missing);
+      item.setAttribute('role','group');
+      item.setAttribute('aria-label',names[id]+' · '+held+' held, '+required+' required. '+(missing?missing+' more needed.':'Ready.'));
+      item.append(icon,label,held+'/'+required+(missing?'':' ✓'));
       supply.append(item);
      }
      const target=lesson.target;

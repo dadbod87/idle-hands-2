@@ -37,10 +37,20 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
   await expect(page.locator('#feedback')).toHaveText('Tap a material depot to gather.');
   expect(await page.locator('#feedback').evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
   await page.screenshot({path:`${dir}/${shape.name}-material-depots.png`});
+  await page.locator('#journal').click();
+  const lesson=page.locator('[data-lesson-materials]');
+  await expect(lesson.locator('.lesson-reward')).toContainText('Optimistic planter');
+  await expect(lesson.locator('[data-stocked=false]')).toHaveCount(3);
+  await expect(lesson.getByRole('button',{name:'Find Scrap',exact:true})).toBeInViewport({ratio:1});
+  await page.keyboard.press('Escape');
   // No destination directory. Actual direct clicks/taps approach the resource and open its panel.
   for(const [resource,x] of [['scrap',21],['timber',23],['supplies',25]] as const){await walkVisible(page,x,shape.name==='narrow'?27.3:28);await expect.poll(async()=>{const s=await pos(page);return s.locked;},{timeout:process.env.CI?30000:10000}).toBe(true);await expect(page.locator('#panel-title')).toHaveText(resource[0].toUpperCase()+resource.slice(1)+' depot');await expect(page.getByRole('dialog')).toBeVisible();await page.getByRole('button',{name:'Collect available '+resource}).click();expect((await state(page)).inventory[resource]).toBe(6);await expect(page.locator('[data-collect]')).toBeDisabled();await expect(page.locator('.collection-receipt')).toHaveAttribute('data-collection-quantity','6');await expect(page.locator('.collection-receipt')).toHaveAttribute('data-collection-saved','true');if(resource==='scrap')await page.screenshot({path:`${dir}/${shape.name}-collection-receipt.png`});await page.keyboard.press('Escape');}
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.depots.every((item:any)=>!item.needed))).toBe(true);
   await page.screenshot({path:`${dir}/${shape.name}-workshop-resources.png`});
+  await page.locator('#journal').click();
+  await expect(lesson.locator('[data-stocked=true]')).toHaveCount(3);
+  await expect(lesson.getByRole('button',{name:'Go to the planter bench'})).toBeVisible();
+  await page.keyboard.press('Escape');
   // Reach a clear approach, then tap the workshop door and bench rather than HUD Inspect.
   await walkVisible(page,19,25);await expect.poll(async()=>(await pos(page)).walking).toBe(false);
   await walkVisible(page,19.5,20.5);await expect.poll(async()=>(await pos(page)).room).toBe('workshop');await page.waitForTimeout(150);

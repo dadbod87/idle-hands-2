@@ -584,6 +584,7 @@ class Clearing extends Phaser.Scene{
  private tumble!:Tumble;
  private player!:Phaser.GameObjects.Image;
  private nut!:Phaser.GameObjects.Graphics;
+ private cap!:Phaser.GameObjects.Graphics;
  private sparks!:Phaser.GameObjects.Graphics;
  private collectedAt=-Infinity;
  private paintAcorn(previous:number){
@@ -604,7 +605,11 @@ class Clearing extends Phaser.Scene{
 
   const mark=bout.acorn;
   this.nut.setVisible(!!mark);
-  if(mark)this.nut.setPosition((mark.x+.5)*TILE,(mark.y+.5)*TILE);
+  this.cap.setVisible(!!mark);
+  if(mark){
+   this.nut.setPosition((mark.x+.5)*TILE,(mark.y+.5)*TILE);
+   this.cap.setPosition(this.nut.x,this.nut.y);
+  }
   if(bout.auditing){
    const label='Acorns '+bout.acorns+'/4'+(bout.slow?' · 70%':'');
    if(get('pace').textContent!==label)get('pace').textContent=label;
@@ -676,9 +681,12 @@ class Clearing extends Phaser.Scene{
   this.sparks=this.add.graphics().setDepth(500);
   this.nut=this.add.graphics().setDepth(2).setVisible(false);
   this.nut.lineStyle(5,0x301a09).strokeCircle(0,0,16).lineStyle(2,0xffda57).strokeCircle(0,0,16);
-  this.nut.fillStyle(0x301a09).fillEllipse(0,-20,18,22).fillRoundedRect(-11,-29,22,10,4);
-  this.nut.fillStyle(0xffb432).fillEllipse(0,-19,13,15).fillStyle(0x874012).fillRoundedRect(-9,-27,18,6,3);
-  this.nut.lineStyle(3,0xffdc75).lineBetween(0,-27,3,-32).lineBetween(-4,-19,-3,-16);
+  // Keep the footprint on the ground, but don't let the next target
+  // disappear behind the traveler or the Bailiff at close range.
+  this.cap=this.add.graphics().setDepth(499).setVisible(false);
+  this.cap.fillStyle(0x301a09).fillEllipse(0,-20,18,22).fillRoundedRect(-11,-29,22,10,4);
+  this.cap.fillStyle(0xffb432).fillEllipse(0,-19,13,15).fillStyle(0x874012).fillRoundedRect(-9,-27,18,6,3);
+  this.cap.lineStyle(3,0xffdc75).lineBetween(0,-27,3,-32).lineBetween(-4,-19,-3,-16);
   this.landing=this.add.graphics().setDepth(3).setVisible(false);
   this.ghost=this.add.graphics().setDepth(1).setVisible(false);
   this.marker=this.add.graphics().setDepth(1).setVisible(false);

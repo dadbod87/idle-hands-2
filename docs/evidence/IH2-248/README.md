@@ -531,3 +531,11 @@ Reproduce a profile with Node 24 using `node --experimental-strip-types tools/br
 In Solo, open Practice, turn on Step preview and try the Footwork school rush. Wait until the last instant to hold right. The destination can be clear while the traveler is still in the stripe at contact. A clock replaces the ring then. This is a projection at the attack deadline. It grants no dodge and does not predict future steering or browser frame delays. The image shows local offline Chrome at an emulated 667 × 375 with reduced motion. A controlled browser clock advanced the lesson by 1120 ms, then 19 ms with D held. Check uncoached recognition next.
 
 Node 24 · npm test passed 933 with 85 skips. The focused review and Quickstep tests passed 28, including a comparison against actual burst motion at nine timings across both warning shapes. npm run build, check:design, check:plan and the pinned skill checker passed. The town browser suite and physical phones remain separate checks.
+
+## December 14 · Acorn visibility
+
+![Second pair on an emulated 320-pixel screen](acorn-close-range.png)
+
+A recovered offline Chrome run timed out reading the third target at 2/4. The captured cap was partly behind a traveler. Ten diagnostic rounds on the previous rendering also passed, so the exact cause remains uncertain. Keep the chalk ring underfoot and draw the small acorn separately above characters. No change to where a tap lands or how a receipt is earned.
+
+After npm run build:briar, use node tools/briar/audit-browser.mjs 50. The runner identifies visible kernels from canvas pixels and taps below them. The first five rounds passed, as did 104 focused Briar tests and a separate two-round capture on 320 and 667. Watch for the previous dodge text competing with the next warning. Physical phones remain open.

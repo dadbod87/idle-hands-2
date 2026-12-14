@@ -1,3 +1,4 @@
+import {soloWardrobe} from '../game/solo-wardrobe.ts';
 import {dyeTub} from './dye-tub.ts';
 import {isLooks,LOOK_LIMIT,recallLook,reviseLook,wardrobeChange,type Look} from '../game/saved-looks.ts';
 import {sameDress,visibleDress,DYES,dyeOf} from '../game/dye-tub.ts';
@@ -6,7 +7,7 @@ import {residentArt,residentFrame} from '../art/variety.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {dressSet,isDress,outfitName,SLOTS,STYLES,sets,type Dress} from '../game/traveler-style.ts';
 
-export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornChanged:boolean)=>void,openTub=false){
+export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornChanged:boolean)=>void,openTub=false,solo=false){
  const root=document.createElement('section');
  root.className='traveler-style';body.append(root);
  const status=document.createElement('p');
@@ -14,9 +15,10 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornCha
  const headers={'X-IH2-Schema':TOWN_SCHEMA,'Content-Type':'application/json'};
  const url='/api/town/wardrobe';
  try{
-  const reply=await fetch(url,{headers,cache:'no-store'});
-  if(!reply.ok)throw Error();
-  const saved=await reply.json();
+  const saved=solo?(await soloWardrobe()).state:await fetch(url,{headers,cache:'no-store'}).then(reply=>{
+   if(!reply.ok)throw Error();
+   return reply.json();
+  });
   if(!isLooks(saved.looks??[])||!isDress(saved.outfit)||!Number.isInteger(saved.revision))throw Error();
   if(!root.isConnected)return;
   let draft:Dress={...saved.outfit},pending=false;
@@ -42,8 +44,8 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornCha
    label.append(select);controls.append(label);selectors.set(slot,select);
   }
   const help=document.createElement('p');
-  help.textContent='Cosmetic only. Armor fits over clothing. Hand props stay packed during field combat.';
-  const tub=dyeTub(()=>draft,next=>{draft=next;refresh();},saved.pigments??[],saved.progress,()=>saved.outfit);
+  help.textContent=solo?'Saved in this browser. Choose Everyday to show your usual headwear. Clothes are cosmetic.':'Cosmetic only. Armor fits over clothing. Hand props stay packed during field combat.';
+  const tub=dyeTub(()=>draft,next=>{draft=next;refresh();},saved.pigments??[],saved.progress,()=>saved.outfit,solo);
   let looks:Look[]=saved.looks??[];
   const book=document.createElement('details');book.className='dye-tub saved-looks';
   const summary=document.createElement('summary');
@@ -131,9 +133,12 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornCha
    if(pending||comparing||editing>=0)return;
    pending=true;refresh();status.textContent='Saving…';
    try{
-    const result=await fetch(url,{method:'POST',headers,body:JSON.stringify(wardrobeChange(saved.revision,saved.outfit,draft,looks,wear))});
-    if(result.status!==409&&!result.ok)throw Error();
-    const state=await result.json();
+    const change=wardrobeChange(saved.revision,saved.outfit,draft,looks,wear);
+    const result=solo?await soloWardrobe(change):await fetch(url,{method:'POST',headers,body:JSON.stringify(change)}).then(async reply=>{
+     if(reply.status!==409&&!reply.ok)throw Error();
+     return {status:reply.status,state:await reply.json()};
+    });
+    const state=result.state;
     if(!isLooks(state.looks??[])||!isDress(state.outfit)||!Number.isInteger(state.revision))throw Error();
     if(!root.isConnected)return;
     if(result.status===409){
@@ -196,5 +201,5 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornCha
    if(draft.coat==='plain'&&draft.head==='plain')status.textContent='Choose a hat or coat first. We tried dyeing the traveler once.';
    else tub.root.open=true;
   }
- }catch{status.textContent='Could not load your outfit. Reopen Wardrobe to retry.';}
+ }catch{status.textContent=solo?'This wardrobe could not be read. Your saved items were left untouched.':'Could not load your outfit. Reopen Wardrobe to retry.';}
 }

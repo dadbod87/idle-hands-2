@@ -27,7 +27,7 @@ type BagActions={
  paperDoll?:()=>PaperDollView;
  openSawLesson?:()=>void;
  backToWork?:()=>void;
- wardrobe?:{clothes?:boolean;label:string;open:()=>void};
+ wardrobe?:{editResident?:()=>void;clothes?:boolean;label:string;open:()=>void};
  townHeadwear?:{wear:(item:TownHeadwear['worn'])=>void;trail?:()=>void;carpentry?:()=>void};
 };
 
@@ -278,6 +278,13 @@ export class BagView {
    const current=document.createElement('div');
    current.append(title,look);
    appearance.append(current,edit);
+   if(wardrobe.editResident){
+    const resident=document.createElement('button');
+    resident.type='button';
+    resident.textContent='Edit headwear';
+    resident.onclick=wardrobe.editResident;
+    appearance.append(resident);
+   }
   }
   if(equipment?.townHeadwear)for(const item of EARNED_HEADWEAR){
    const {wear,trail,carpentry}=equipment.townHeadwear;

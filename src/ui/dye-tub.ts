@@ -1,7 +1,7 @@
 import {DYE_GOALS,type DyeProgress,RARE_DYES,type RareDye,DYES,dip,dyeOf,type Dye,type Fabric} from '../game/dye-tub.ts';
 import {sets,type Dress} from '../game/traveler-style.ts';
 
-export function dyeTub(read:()=>Dress,change:(outfit:Dress)=>void,earned:RareDye[],progress:DyeProgress|undefined,original:()=>Dress){
+export function dyeTub(read:()=>Dress,change:(outfit:Dress)=>void,earned:RareDye[],progress:DyeProgress|undefined,original:()=>Dress,solo=false){
  const root=document.createElement('details');root.className='dye-tub';
  const summary=document.createElement('summary');summary.textContent='Dye tub';
  const row=document.createElement('div');row.className='dye-target';
@@ -22,7 +22,7 @@ export function dyeTub(read:()=>Dress,change:(outfit:Dress)=>void,earned:RareDye
  const hints=document.createElement('p');hints.setAttribute('role','status');
  const keys=Object.keys(DYES) as Dye[];
  const toggle=button(root,'',()=>{rare=!rare;render(pending);reveal();});
- toggle.style.width='100%';
+ toggle.style.width='100%';toggle.hidden=solo;
  const colors=keys.map(dye=>{
   const [name,shade,color,highlight]=DYES[dye];
   const b=button(swatches,name,()=>{

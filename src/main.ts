@@ -1,3 +1,4 @@
+import {SOLO_WARDROBE,readSoloWardrobe} from './game/solo-wardrobe.ts';
 import {currentRug,saveRug,type Rug,type RugRights} from './game/workshop-rugs.ts';
 import {tradePracticeGuide,tradeTitles} from './ui/trade-lesson.ts';
 import {BriarStatement} from './game/briar-statement.ts';
@@ -340,6 +341,22 @@ scene.pondWatchEnabled=!townMode;
 scene.resting=resting();
 const residentBadge=document.querySelector('#local-resident-badge');
 let localResident:BrowserResident|null=null;
+function soloOutfitLabel(){
+ const dress=scene.dressFor(scene.residentId)??dressSet('plain');
+ const usual=scene.headwear?headwearName[scene.headwear]:'Original look';
+ if(outfitName(dress)==='Everyday')return usual;
+ return outfitName(dress)+(dress.head==='plain'&&scene.headwear?' · '+usual:'');
+}
+function syncSoloClothes(){
+ if(townMode)return;
+ try{
+  const {outfit}=readSoloWardrobe(localStorage);
+  scene.outfits.set(scene.residentId,outfit);
+ }catch{/* Keep the last readable outfit without writing to storage. */}
+}
+if(!townMode)window.addEventListener('storage',event=>{
+ if(event.key===SOLO_WARDROBE||event.key===null)syncSoloClothes();
+});
 const showBrowserResident=townMode?null:mountBrowserResident({
  open:openPanel,body,
  firstMorning:{available:()=>morning.status==='ready'&&!morning.record&&!morningWriting,
@@ -347,6 +364,7 @@ const showBrowserResident=townMode?null:mountBrowserResident({
  appearance:profile=>{
  localResident=profile;
  scene.residentId=profile?.look??'devon';
+ syncSoloClothes();
  scene.headwear=profile&&profile.version!==1?profile.headwear:null;
  if(residentBadge)residentBadge.textContent=profile?.name??'NEIGHBORHOOD STUDY';
  if(scene.actor?.active)refreshMenuFrame(2);
@@ -1770,7 +1788,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
    refreshWorkshopPrint();
    return saved;
   }catch{return false;}
- }}:undefined,wardrobe:companyMode?()=>({clothes:true,label:outfitName(scene.outfits.get(scene.residentId)??dressSet('plain')),open:()=>openWardrobe()}):showBrowserResident?()=>({label:scene.headwear?headwearName[scene.headwear]:'Original look',open:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),walkToOrchardBranch:(id:BranchId)=>{const stop=ORCHARD_STOPS.find(site=>orchardBranchFromStop(site.id)===id);if(stop)goNamedDestination('square',stop.id);},cue:music.cue,outings:()=>outingUI.show(),pondWatch:townMode?undefined:()=>goNamedDestination('square','commons-pond'),pondTrip:resumePondWatchTrip,woodlandTrip:()=>outingUI.benchTrip(),walkToWorkshop:()=>goNamedDestination('square','workshop'),readyWork:paintJournalReady,materialRoute:{depot:(id,arrive)=>goNamedDestination('square',id,arrive),bench:()=>goNamedDestination('workshop','bench'),
+ }}:undefined,wardrobe:companyMode?()=>({clothes:true,label:outfitName(scene.outfits.get(scene.residentId)??dressSet('plain')),open:()=>openWardrobe()}):showBrowserResident?()=>({clothes:true,label:soloOutfitLabel(),open:()=>openWardrobe(),editResident:showBrowserResident}):undefined,orchard:()=>orchardAvailable()?orchardUI.state:undefined,orchardWalk:()=>goNamedDestination('square',orchardTable.id),walkToOrchardBranch:(id:BranchId)=>{const stop=ORCHARD_STOPS.find(site=>orchardBranchFromStop(site.id)===id);if(stop)goNamedDestination('square',stop.id);},cue:music.cue,outings:()=>outingUI.show(),pondWatch:townMode?undefined:()=>goNamedDestination('square','commons-pond'),pondTrip:resumePondWatchTrip,woodlandTrip:()=>outingUI.benchTrip(),walkToWorkshop:()=>goNamedDestination('square','workshop'),readyWork:paintJournalReady,materialRoute:{depot:(id,arrive)=>goNamedDestination('square',id,arrive),bench:()=>goNamedDestination('workshop','bench'),
  furnishing:(target,recipe)=>{
   const back=()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe));
   if(target==='cafe')goNamedDestination('square','cafe',()=>cafeUI?.show(back));
@@ -2004,14 +2022,14 @@ if(town){townUI=new TownUI({room:()=>session.room,
 scene.letterboxMotif=()=>session.room.startsWith('home')?town?.snapshot?.plots.find(plot=>plot.id===homePlotId)?.letterboxMotif??null:workshop.state.commission.motif;
 scene.decorations=()=>{if(!session.room.startsWith('home'))return workshop.state.placements;const plot=town?.snapshot?.plots.find(plot=>plot.id===homePlotId);return plot?homeDisplay(plot):{};};
 function openWardrobe(tub=false){
- const id=town?.snapshot?.playerId;
- if(!companyMode||!id)return;
+ const id=townMode?town?.snapshot?.playerId:scene.residentId;
+ if((townMode&&!companyMode)||!id)return;
  openPanel('Wardrobe');
  void wardrobe(body,id,(dress,wornChanged)=>{
-  if(town?.snapshot?.playerId!==id)return;
-  scene.outfits.set(id,dress);
+  if(townMode&&town?.snapshot?.playerId!==id)return;
+  scene.outfits.set(townMode?id:scene.residentId,dress);
   closePanel();focusWorld();feedback.textContent=wornChanged?outfitName(dress)+' · Outfit saved.':'Private looks saved. Still wearing '+outfitName(dress)+'.';
- },tub);
+ },tub,!townMode);
 }
 function personalTool(tool:'bag'|'journal'|'equipment'){
  if(town?.retryAvailable){showPendingRequest();return;}

@@ -713,3 +713,9 @@ The native suite on af322e76 caught an intermittent workshop lighting failure. T
 The workshop window used to show sunshine at one in the morning. The room now follows the town clock. Fixed sconces cast light beside the shelves. A crescent, cold light on the boards and pines frame the shop on clear nights. Clouds cover the stars in bad weather, and drizzle stays on the glass. The scene uses the existing lamp strength for dawn and dusk. The window redraws for weather changes and the forest palette changes in steps. The WorldScene review covered passing the workshop flag to TownSky. No furniture, save, placement or clock rules changed.
 
 The final build passed the lamp and window cases twice each. The pane test samples actual pixels at night, in drizzle and by day with motion reduced and compares workshop state on reload. The latest lamp run gained 24.12 points of warmth, with the same move, reload, enlarged phone and exit checks. A focused unit test checks that the scenery avoids redundant redraws and clears the stars in drizzle. The full af322e76 run predates these changes. Its first shard passed 201 of 202, with the lamp failure described above.
+
+### When two people call Echo
+
+The meadow and Atlas now explain a refused move using the active hunt, beat, crew and private status. A pending request shows a confirmation line after a quarter second. Nothing fires automatically on the next beat.
+
+Run tools/check-meadow-timing.mjs on a fresh local combat rehearsal. This holds two browser requests without editing their contents, server replies or time. A desktop player primed Echo while the 320-wide phone’s Echo was in transit. The phone saw the release choices, then landed an 8-point Spark. A second Spark arrived on the lightning beat. It was refused without changing the phone’s mark, health or turn. A deliberate Shelter sent back 7 and restored health to 100. Exactly five requests reached the fixture. The build and 28 focused tests passed.

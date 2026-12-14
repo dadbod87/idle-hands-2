@@ -1,4 +1,4 @@
-import {meadowTempo} from '../game/meadow-tempo.ts';
+import {meadowTempo,meadowRefusal} from '../game/meadow-tempo.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import {stormActionTime,clearMark,awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
 import {showMeadowLoot,castInMeadow,currentCast,MARK_REVEAL_MS,meadowSignal} from '../art/storm-weather.ts';
@@ -17,7 +17,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
  const life=bar.querySelector('.vitality progress') as HTMLProgressElement;
  const number=bar.querySelector('.vitality span')!;
  const delta=bar.querySelector('small')!;
- let priorHP=100;
+ let priorHP=100,started=0;
  let lastTempo=-1;
  let view:StormView|undefined,anchor=0,busy=false,message='',until=0,visible=false,failed=false;
  let currentFeet:{x:number;y:number}|undefined;
@@ -43,7 +43,8 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   const {hunt,beat,surge,active}=stormPhase(view,clock());
   const before=active?view.fight:undefined;
   const initial=huntHealth(before?.you,beat);
-  busy=true;paint(visible);
+  if(failed){failed=false;until=0;}
+  started=performance.now();busy=true;paint(visible);
   try{
    await confirmPosition();
    if(!visible)return;
@@ -62,7 +63,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
      sound(won?'bell':me?.evaded?'hart-dodge':move==='shelter'?(surge?'hart-reflect':'counter'):'thud');
     },won?420:930);
    }
-   if(!r.ok)flash('Missed beat · check footing',true);
+   if(!r.ok)flash(meadowRefusal(view,clock(),{hunt,beat,move}),true);
   }catch{flash('Lost contact · check Atlas',true);}
   finally{busy=false;paint(visible);}
  }
@@ -133,7 +134,8 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
    (cast.surge&&cast.dealt?' · Counter −'+cast.dealt:''):'';
   const response=cast&&!cast.won&&cast.age>=900?(cast.evaded?'Dodged · no damage':guard||(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):'';
   const activeMessage=performance.now()<until&&phase.ready?message:'';
-  const detail=failed&&activeMessage?activeMessage:response||activeMessage;
+  const detail=busy&&performance.now()-started>=250?'Confirming move…':
+   failed&&activeMessage?activeMessage:response||activeMessage;
   const waitingForMark=!!cast&&!cast.won&&cast.age<MARK_REVEAL_MS&&!stun&&!!self?.mark;
   const prompt=waitingForMark?'Setting next ring':cue;
   if(instruction.textContent!==prompt)instruction.textContent=prompt;

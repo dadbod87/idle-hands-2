@@ -345,3 +345,23 @@ test('the meadow recovery line follows personal stun, clears between hunts and n
  assert.deepEqual(meadowTempo(stagger,2*BEAT+ABANDON),{waiting:false,percent:0});
  assert.deepEqual(meadowTempo(stormView(hit,names[1],2*BEAT,String),2*BEAT),{waiting:false,percent:0});
 });
+
+import {meadowRefusal} from '../src/game/meadow-tempo.ts';
+test('refused casts distinguish a late move from a spent turn and competing Echo',()=>{
+ const [a,b]=names;
+ const first=play(emptyStorm(),a,0,'echo');
+ const echo={hunt:1,beat:0,move:'echo'};
+ const view=stormView(first,b,0,String);
+ assert.match(meadowRefusal(view,0,echo),/Spark or Shelter/);
+ assert.equal(meadowRefusal(view,2*BEAT,echo),'Echo ready · Shelter +4');
+ assert.match(meadowRefusal(stormView(first,a,0,String),0,echo),/Already acted/);
+ assert.match(meadowRefusal(view,0,{...echo,beat:1,move:'spark'}),/Early move/);
+ const next=play(first,b,0,'spark');
+ const mine=stormView(next,b,BEAT,String);
+ assert.equal(meadowRefusal(mine,BEAT,echo),'Late move · choose again');
+ assert.match(meadowRefusal(mine,ABANDON,echo),/New hunt/);
+ const hit=play(next,b,2*BEAT,'spark');
+ assert.match(meadowRefusal(stormView(hit,b,2*BEAT,String),2*BEAT,echo),/Recover/);
+ assert.match(meadowRefusal({...mine,restUntil:BEAT+REST,fight:undefined},BEAT,echo),/Hunt finished/);
+ assert.match(meadowRefusal({...view,fight:{...view.fight!,crew:Array(10).fill(view.fight!.crew[0])}},0,echo),/Full party/);
+});

@@ -11,3 +11,18 @@ export function meadowTempo(view:StormView,now:number){
  const fraction=(now-start)/(next-start);
  return {waiting:true,percent:Math.min(99,Math.max(0,Math.floor(100*fraction)))};
 }
+
+// A refused turn never carries over to a new beat. Describe the current
+// choice from the latest accepted view, including a teammate's Echo.
+export function meadowRefusal(view:StormView,now:number,attempt:{hunt:number;beat:number;move:string}){
+ const phase=stormPhase(view,now);
+ if(!phase.ready)return 'Hunt finished · no move spent';
+ if(phase.hunt!==attempt.hunt)return 'New hunt · choose again';
+ const party=phase.active?view.fight:undefined;
+ if(party?.you&&party.you.stun>phase.beat)return 'Recover before acting';
+ if(party?.you?.last===phase.beat)return 'Already acted this beat';
+ if(party&&!party.you&&party.crew.length>=10)return 'Full party · join next hunt';
+ if(attempt.move==='echo'&&party?.echo)return phase.surge?'Echo ready · Shelter +4':'Echo ready · Spark or Shelter +4';
+ if(phase.beat!==attempt.beat)return phase.beat>attempt.beat?'Late move · choose again':'Early move · check the beat';
+ return 'Move declined · check position';
+}

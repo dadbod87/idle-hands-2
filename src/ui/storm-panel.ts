@@ -1,3 +1,4 @@
+import {meadowRefusal} from '../game/meadow-tempo.ts';
 import {revealAtlasPage} from './atlas-index.ts';
 import {gameMotion} from '../ui/motion-preference.ts';
 import {AWAKEN,awakening,trials,stormReceipt,huntHealth,HUNT_HP,meadowWatch,watchTitle,SIGILS,STONES,stormActionTime,stormPreview,stormCredit,type Sigil,MOVES,nearStorm,stormPhase,type StormPlace,type StormView,type Move} from '../game/stormhart.ts';
@@ -56,7 +57,8 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
    const {ok,data}=await (channel?.submit??submitMove)(input);
    if(!Number.isInteger(data.version))throw Error();
    receive(data);
-   if(!ok)note.textContent='That beat passed or the move was unavailable. Check the next cue and your position.';
+   if(!ok)note.textContent=Object.hasOwn(STONES,move)?'Check your sigils and materials before trying again.':
+    meadowRefusal(view,clock(),{hunt,beat,move});
   }catch{note.textContent='Could not confirm the move. Reopen Atlas before retrying.';}
   finally{pending=false;paint();}
  }

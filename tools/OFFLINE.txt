@@ -184,6 +184,26 @@ warning. Avoid all hits and
 blocks for the Silent bell. Ring it from the Journal. The local mice
 will be in touch. Clock out at the bench to pursue laundry stamps again.
 
+DOUBLE TIME
+
+Earn either bell and take Double Time at the dry bench. The hopper
+has learned to count to three. Dodge the first rush, change direction
+when the second locks, then run out of the splash. If Step is cooling
+down, walk across the lane. Wait for the water to fall before you
+counter. Check your punched card in the Journal. Avoid every hit and
+block to wear Foreman of Puddles in Bag.
+
+TRAINING AT THE WORKSHOP
+
+Filing the survey, earning your first Dry Socks stamp and earning
+either bell are each worth one point. Open Bag, then Training. Try
+Compare builds before moving any points. Show next move takes you
+to a button. You choose whether to use it. Each tier of Strength
+adds one max Health. Rest to fill it. Dexterity takes 5% off attack
+recovery per tier. In solo, Intelligence makes Step ready 100 ms
+sooner per tier. Return a point at the workshop bench to try another
+build. Returning Strength may lower current Health.
+
 A SMALL CLAIM
 
 Open The mouse v. your workshop in Journal. Craft and place a planter,
@@ -219,6 +239,10 @@ acorns. The squirrels insist this is standard accounting practice.
 Choose Keep seals on this browser to save only the casebook progress
 in this file location. Otherwise it lasts this visit. These seals do
 not affect your character, your inventory or the practice town.
+
+Choose Race my trail to chase your best winning time on the same
+case and speed. Look for violet footprints after the first warning.
+Your trail lasts this visit and stays hidden with reduced motion.
 
 OPEN HOUSE
 

@@ -19,7 +19,7 @@ chapters = [
    'In Last hit, jump to the last safe spot or first movement. Choose Practice last dodge. Try a different way out. In Last hit, drag the slider to compare your white dot with the gold ring from your retry.',
    'Turn on Step preview for a held direction. Ring means clear, X means danger and two bars mean retreat. Try 70% speed in Practice. A tap on Step up to 140 milliseconds before it is ready can carry through. Picking another destination cancels the request.'),
   ('gold-mark', 'Qualify as a nut accountant', 'One footprint bears a gold acorn.',
-   'In Practice, open the Bailiff’s casebook for six fixed challenges. Choose Keep seals on this browser if you want to continue later. For a single random challenge, select Acorn audit. Be on the gold mark when the attack lands. Collect four and win. Check the Woodland press for a souvenir before your next victory.',
+   'In Practice, open the Bailiff’s casebook for six fixed challenges. Choose Keep seals on this browser if you want to continue later. After a win, Race my trail shows your fastest run at that pace. The violet trail lasts one visit and hides with reduced motion. For a single random challenge, select Acorn audit. Be on the gold mark when the attack lands. Collect four and win. Check the Woodland press for a souvenir before your next victory.',
    'Try Center footprint taps in Practice. It aims near misses inside a chalk circle at its center. You still have to arrive in time. Leaving the ring returns the acorns to their legal owners.')]),
  ('Pumpworks', 'The Dry Socks Society', 'Extract the entire solo ZIP and open Play.html in Chrome. Keep the same folder and browser profile for your save. Follow the field guide to the locker. Fit a sounding rod and test the bell on the safe bank.', [
   ('hopper-step', 'Cross the bridge', 'The traveler has stepped out of the Hopper’s lunge.',
@@ -27,7 +27,7 @@ chapters = [
    'Follow the chalk mark out of the splash. Step from danger as the gold edge appears and clear the attack without bracing to get Step back immediately. This is called a Skim. During a warning, Step accepts presses up to 140 ms early. Look for Queued.'),
   ('socks-recap', 'Get a clean stamp', 'The rematch report records contacts and counters.',
    'After reporting, return to the dry bench. Win a rematch using counters alone and take no hits. Check the Journal for a stamp or the reason you missed it.',
-   'A braced hit still counts as wet socks. Check the report before reloading. Try Overtime at the dry bench for a bell instead. Sidestep the rush, run clear of the splash and come back for one counter. Stay untouched for a Silent bell.'),
+   'A braced hit still counts as wet socks. Check the report before reloading. Try Overtime at the dry bench for a bell instead. Sidestep the rush, run clear of the splash and come back for one counter. Stay untouched for a Silent bell. Either bell unlocks Double Time. Cross two rushes, run out of the splash, then counter. A spotless card earns Foreman of Puddles.'),
   ('dry-socks-room', 'Exhibit the evidence', 'The workshop displays a framed pair of socks.',
    'Your first stamp unlocks The last dry pair. Preview it under Dry Socks Society in Journal, then choose Display print. Find Under the bridge in Workshop rugs.',
    'Earn all four stamps for Royal laundry. Crown not included. The monarchy is going through a delicate spin cycle.')]),
@@ -47,7 +47,7 @@ chapters = [
    'The mirror remembers the old look during this visit. It does not put the clothes back on you. This distinction has come up in court.'),
   ('field-honor', 'Check your progress', 'The character panel shows an earned field honor.',
    'Open Field skills. Check your current rank and the next milestone. Look for the honor on your equipped portrait when you reach rank four.',
-   'You can admire the portrait without changing gear. The Bailiff insists that posing is not a defensive stance.')])
+   'In solo, the survey, first stamp and first bell each earn a point. Open Training and Compare builds. At the workshop bench, choose Strength for health, Dexterity for faster attacks or Intelligence for faster Step recovery. The Bailiff insists that posing is not a defensive stance.')])
 ]
 
 def picture(key, alt):

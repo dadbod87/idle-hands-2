@@ -58,8 +58,18 @@ test('Solo Inkwood sparring earns one leaf and returns to the same workshop with
   await button('Display Officially Outdoors').tap();
   await button('Walk home to the print stand').tap();
   await expect(page.locator('.workshop-print-inspection')).toBeVisible({timeout:25000});
+  await page.locator('.print-frames summary').tap();
+  await expect(page.locator('[data-frame=midnight]')).toBeDisabled();
+  await expect(page.locator('[data-frame=guild]')).toBeDisabled();
+  await button('Laurel court').tap();
+  await expect(button('Laurel court')).toHaveAttribute('aria-pressed','true');
+  await page.screenshot({path:info.outputPath('choice.png')});
+  await button('Close panel').tap();
+  const frame=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.printTrim);
+  await expect.poll(frame).toBe('briar');
   await page.reload();
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.workshopPrint)).toBe('bailiff-leaf');
+  await expect.poll(frame).toBe('briar');
   await page.screenshot({path:info.outputPath('home.png')});
   expect(errors).toEqual([]);
  }finally{await page.close();}

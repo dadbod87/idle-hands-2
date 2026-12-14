@@ -142,7 +142,9 @@ import { Session } from './game/session.ts';
 import { worlds,INKWOOD_GLASSHOUSE,TRAIL_LANDMARK_IDS,type Point,type Stop,type Room } from './game/world.ts';
 import { WorldScene } from './phaser/WorldScene.ts';
 import './ui/style.css';
-import {questStep,RECIPES,type PropId,type WorkshopState} from './game/live-workshop.ts';
+import {framePicker} from './ui/print-frame.ts';
+import {FRAME_KEY,currentFrame,fitFrame} from './game/print-frame.ts';
+import {skillLevel,questStep,RECIPES,type PropId,type WorkshopState} from './game/live-workshop.ts';
 import {sharedObjective} from './game/shared-guidance.ts';
 import {PLOT_CLAIM_KITS,PLOT_UPGRADE_KITS} from './game/town-rules.ts';
 import {climateFixture} from './game/town-climate.ts';
@@ -1972,6 +1974,18 @@ gardenUI=new GardenUI({open:openPanel,body,
 scene.ordinaryJob=()=>workshop.confirmedBenchJob();
 scene.sewingDeadline=()=>fieldSewingOrder(town?.fieldView?.state)?.readyAt??sewingJob(town?.snapshot?.tailoring)?.readyAt;
 if(!townMode)scene.workshopRug=rugs.read;
+function frameRights(){
+ return {bailiff:printRights.bailiff,nightShift:printRights.nightShift,making:skillLevel(workshop.state.skills.making)};
+}
+function refreshFrame(){
+ scene.setPrintTrim(currentFrame(morningStorage,frameRights()));
+}
+if(!townMode){
+ refreshFrame();
+ window.addEventListener('storage',event=>{
+  if(event.key===FRAME_KEY||event.key===null){refreshWorkshopPrint();refreshFrame();wakeRender();}
+ });
+}
 scene.gardenState=()=>workshop.state.garden;scene.gardenNow=()=>workshop.gardenClock();scene.welcomeCredits=()=>town?.snapshot?.gardenTown?.credits??Math.min(6,workshop.state.garden?.requests??0);
 function currentNoticeboard():NoticeboardState|undefined{if(town)return town.snapshot?.noticeboard;const s=workshop.state.carpentry;return s.recorded<6?{...createNoticeboard(),credits:s.recorded}:settleNoticeboard({credits:6,phase:'installing',startedAt:s.sixthRecordAt,readyAt:s.sixthRecordAt!+24*3600_000,openedAt:null},Math.max(workshop.gardenClock(),s.sixthRecordAt!));}
 carpentryUI=new CarpentryUI({open:openPanel,body,feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:currentNoticeboard,changed:()=>{scene.refreshCarpentry();refreshMenuFrame(2);unlockWorld();},canUse:action=>carpentryActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='gather-pine')scene.playCarpentryAction('saw');else if(action.action==='start-easel'||action.action==='claim-easel')scene.playCarpentryAction('finish');else if(action.action==='deliver-hamper')scene.playCarpentryAction('deliver');for(const ms of [250,500])window.setTimeout(()=>refreshMenuFrame(2),ms);}},workshop);
@@ -2895,7 +2909,12 @@ function activate(stop: Stop) {
     artwork.width=108;
     artwork.height=90;
     inspection.append(artwork,paragraph(print.story));
-    body.append(inspection);
+    refreshWorkshopPrint();
+    body.append(inspection,framePicker(currentFrame(morningStorage,frameRights()),frameRights(),id=>{
+      refreshWorkshopPrint();
+      if(!fitFrame(morningStorage,frameRights(),id))return false;
+      refreshFrame();wakeRender();music.cue('craft');return true;
+    }));
     return;
   }
   if(stop.id===SUNROOM_NOTEBOOK.id||stop.id===WORKSHOP_LODGE_BOARD.id){readHomePlanNote(stop);return;}

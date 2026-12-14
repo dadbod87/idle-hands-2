@@ -728,3 +728,14 @@
   .placement-grid { grid-template-columns: 1fr; }
  }
 }
+
+.print-frames { margin-block:.7rem; }
+.print-frames summary { cursor:pointer; padding:.85rem .35rem; font-weight:bold; }
+.print-frames button[data-frame] { width:100%; display:flex; gap:.6rem; align-items:center; margin:.3rem 0; text-align:left; min-height:48px; }
+.print-frames button[data-frame]::before { content:""; flex:0 0 1.55rem; height:1.2rem; background:#f6e8c8; border:5px solid #844c34; outline:2px solid #c18c48; }
+.print-frames button[data-frame=briar]::before { border-color:#235642; background:#e8ca78; }
+.print-frames button[data-frame=midnight]::before { border-color:#31345c; background:#bad3de; }
+.print-frames button[data-frame=guild]::before { border-color:#a45724; background:#ffda75; }
+.print-frames button[aria-pressed=true] { box-shadow:inset 0 0 0 3px #c49448; }
+.print-frames button[aria-pressed=true]::after { content:""; margin-left:auto; width:.4em; height:.8em; transform:rotate(45deg); border:solid currentColor; border-width:0 3px 3px 0; }
+.print-frames button:disabled { opacity:1; color:#534e44; background:#e8e1cc; }

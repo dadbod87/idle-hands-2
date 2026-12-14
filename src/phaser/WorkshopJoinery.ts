@@ -49,3 +49,45 @@ export function exitRunner(scene:Phaser.Scene,x:number,y:number){
   }
  }
 }
+
+// Draw only on a finish change. The opening and the feet never move.
+export function finishEasel(g:Phaser.GameObjects.Graphics,id:import('../game/print-frame.ts').Frame){
+ g.clear();
+ if(id==='walnut')return;
+ const [edge,face,shine]={
+  briar:[0x173b33,0x35634b,0xb4d87c],
+  midnight:[0x252440,0x404570,0xa2d9e4],
+  guild:[0x643722,0xb76727,0xffdc6a],
+ }[id];
+ g.lineStyle(9,edge).strokeRect(-40,-33,80,66);
+ g.lineStyle(6,face).strokeRect(-40,-33,80,66);
+ g.lineStyle(1.5,shine).lineBetween(-42,32,-42,-35).lineBetween(-42,-35,42,-35);
+ g.lineStyle(1.5,0xeac578).strokeRect(-35,-29,70,58);
+ for(const side of [-1,1]){
+  for(const h of [-1,1]){
+   const x=side*40,y=h*33;
+   g.fillStyle(edge).fillCircle(x,y,6);
+   g.fillStyle(0xedb862).fillCircle(x,y,4);
+   g.fillStyle(0xffedbb).fillCircle(x-1,y-1,1.7);
+  }
+  for(let i=0;i<5;i++){
+   const x=side*40,y=i*10-20;
+   if(id==='briar'){
+    g.fillStyle(shine).fillTriangle(x-side*2,y+4,x-side*2,y-1,x+side*4,y-4);
+    g.fillStyle(0xf4b664).fillCircle(x+side*2,y+2,1.6);
+   }else if(id==='midnight'){
+    g.fillStyle(shine).fillCircle(x,y,i%2?1.4:2.5);
+    if(i%2===0)g.lineStyle(1,0xfff2cb).lineBetween(x,y-4,x,y+4);
+   }else{
+    g.lineStyle(1.6,shine).beginPath().moveTo(x-3,y-2).lineTo(x,y-4).lineTo(x+3,y-2)
+     .lineTo(x+3,y+2).lineTo(x,y+4).lineTo(x-3,y+2).closePath().strokePath();
+   }
+  }
+ }
+ g.fillStyle(edge).fillCircle(0,-36,10);
+ g.fillStyle(0xf7ca72).fillCircle(0,-36,7);
+ if(id==='midnight')g.fillStyle(edge).fillCircle(3,-38,6);
+ else if(id==='briar')g.fillStyle(face).fillTriangle(-5,-32,-2,-39,5,-41).fillTriangle(-5,-32,2,-33,5,-41);
+ else g.fillStyle(face).fillCircle(0,-36,4);
+ g.fillStyle(0xeeb758).fillRoundedRect(-10,33,20,6,1);
+}

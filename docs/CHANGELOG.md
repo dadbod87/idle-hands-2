@@ -1,3 +1,11 @@
+## December 14 · The fireflies have declined to pay rent
+
+In the shared town, open the street directory and take a garden walk. Pick a fence you like and stop outside the gate. Inspect if you want to visit.
+
+At the Housing Registry, **Arrange your yard** now includes an illustrated fence guide. A front planter, letterbox, trellis or wind chime sets the style. Moving it from left to right gives a different finish. If both spots are occupied, the left one wins. Clear both for the street's usual fence. On clear evenings, look for extra fireflies around planters and trellises. A chime turns them sea green.
+
+New to town? The Journal shows your first planter, the materials you have and where to find the rest. Place it to unlock bridge kits. A plant has once again been promoted ahead of you.
+
 ## December 14 · Dusk in the square
 
 Light catches the trees, shop windows, riverbanks and your gear as you head out. Turn north to see the new cloak backs and apron ties. In South Meadow, watch Stormhart’s hooves and check your own warning before dodging. The town has finally stopped suggesting a scenic walk during a stampede.

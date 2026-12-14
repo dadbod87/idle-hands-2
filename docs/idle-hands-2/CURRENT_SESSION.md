@@ -1,3 +1,9 @@
+## December 14 · The dead letter office
+
+Resume IH2-248 at a057a37c or later on feat/stormhart-footwork. Follow Pip’s parcel through the signed receipt, ring the Echo Cleft bells and choose Descend to Moonpool. The post map is left of the stairs. Guide light across the water, then north. Invite Stamp at the office and return to Inkwood. Use Journal to let the moth rest. The optional court summons and workshop plate are still available. Inspect a displayed workshop print for the four frame choices.
+
+Moonpool is solo. The earlier 269b7986 server checks passed 1,231 with a PostgreSQL restart. The separate browser run for that revision is in progress. Inspect its three logs and the later 19215b6b server results before repeating. The cave checks and accessibility limits are recorded under IH2-248. Preserve saves. No deployment.
+
 ## December 14 · Solo court summons
 
 Resume IH2-248 on feat/stormhart-footwork at 6a8694fc or later. Start at Pip’s bridge parcel, inspect the Briar Hollow sign in Inkwood or follow the summons after the Echo Cleft plate. Choose to enter. Step past the posts, sidestep the charge and counter twice. Visit the woodland press for Officially Outdoors. Journal can find the press after a reload. A win never replaces a displayed print. The solo game records local marks. Shared sparring stays on the server.

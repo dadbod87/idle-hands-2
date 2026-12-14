@@ -390,3 +390,17 @@ A second [set of three profiles](confirmation-profile.json) used the playable re
 The wait remains bounded. Missing confirmations can still expire. The [refreshed monitor](continuous-watch.json) ran four independent 885-second checks of the revised behavior. Each discovered 29 files, passed 120 focused tests and then ran the four-stop circuit. It reported 6,354 wins with matching callbacks and 0 expirations. This overlaps the main watch. Do not add the two durations.
 
 [Touch rotations](acorn-rotations.json) kept each of three tabs alive for 165 bouts at five rotating viewport sizes. Each group reached all six attack orders. The checks used sound with centering, sound without centering, and muted play with centering. The script checked acorn totals and prints. The page contained 142 elements at each five-bout checkpoint. This check cannot detect every kind of memory leak.
+
+### Afternoon combat watch
+
+[Sixteen sequential samples](afternoon.json) used the original fixed counter wait and ten simulated clients with view delays of 0 to 180 ms, deliberate cancellations and duplicate submissions. There were 25,622 wins, 25,622 victory callbacks, 2 expired counters and 732 deliberate pauses over 14,184 simulated seconds. The largest tick gap was 85 ms. The fourth check failed twice because it expected seven ribbons after the eighth had shipped locally. After correcting that expectation, a separate 840-second window passed. The totals include that replacement once. The original run reports a nonzero status for this interruption. Each window records the checkout at its start. Edits continued between samples. This measures the local practice loop, without HTTP or human input.
+
+| Starting revision | Windows | Wins | Callbacks | Expired |
+| --- | ---: | ---: | ---: | ---: |
+| 834c808b | 3 | 4,847 | 4,847 | 0 |
+| 3b7f6dbd | 1 | 1,506 | 1,506 | 2 |
+| 03c45153 | 1 | 1,614 | 1,614 | 0 |
+| 67a95e43 | 1 | 1,617 | 1,617 | 0 |
+| cf96e1c0 | 1 | 1,614 | 1,614 | 0 |
+| 92c89fb4 | 3 | 4,848 | 4,848 | 0 |
+| 9f426826 | 6 | 9,576 | 9,576 | 0 |

@@ -6,5 +6,5 @@ export function homeItemArt(key:string){
 }
 export function homeItemIcon(item:string){return homeItemArt('home-'+item+'-icon');}
 export function carpentryDirectory(key:string){
- return ['easel-preview','finishing-rack-ready','finishing-rack-working'].includes(key)?'joinery':'carpentry';
+ return ['easel-preview','finishing-rack-empty','finishing-rack-ready','finishing-rack-working'].includes(key)?'joinery':'carpentry';
 }

@@ -50,11 +50,50 @@ for name,extra in finish.items():
 
 def easel(folder):
  return re.sub(r'^<svg[^>]*>|</svg>\s*$|<title>.*?</title>','',(folder/'home-easel-world.svg').read_text())
-for name in ('easel-preview','finishing-rack-working','finishing-rack-ready'):
+for name in ('easel-preview',):
  file=name+'.svg'
  source=(ROOT/'carpentry'/file).read_text()
  assert easel(ROOT/'homes') in source
  (OUT/file).write_text(source.replace(easel(ROOT/'homes'),easel(OUT)))
+
+def drying_rack(state):
+ # Side braces, recessed shelf and brass shoes cast a shared floor shadow.
+ b=ellipse(65,115,60,9,'#44312849')+ellipse(67,115,46,5,'#412c2566')
+ b+=path('M18 76H108L117 110H10Z','#72513a')
+ b+=rect(24,81,80,23,'#493729')+path('M26 98H102L111 108H17Z','#af7548')
+ for x in [18,99]:
+  b+=rect(x,76,12,40,'#945033',2)+path(f'M{x+3} 81v30',stroke='#d99957',sw=2)
+  b+=rect(x-1,108,14,9,'#554439',2)+rect(x+2,110,8,3,'#e4ad61',1,'none')
+ # Two lengths of seasoned pine, with an end-grain knot.
+ for y in [91,98]:
+  b+=rect(34,y,45,6,'#c0834e',1,INK,1.3)+rect(35,y+1,10,4,'#edbf7d',1,'none')
+  b+=path(f'M49 {y+2}h25',stroke='#edbe7d',sw=1)
+ b+=path('M9 64L18 54H109L119 64V77L114 81H14L9 77Z','#8a5134')
+ b+=path('M9 64L18 54H109L119 64Z','#e2a861')
+ b+=rect(10,65,108,12,'#b77746',2)+path('M13 66H115M19 59H108',stroke='#ffd38a',sw=1.8)
+ for x in [16,102]:
+  b+=rect(x,65,10,13,'#51605b',2,INK,1.4)+ellipse(x+5,71,2,2,'#ffd37c')
+ b+=path('M32 73q14-5 25-2t35-1',stroke='#8e5436',sw=1.6)
+ if state=='empty':
+  # Pin the day's sheet to a raised rail beside the varnish and brush.
+  b+=rect(21,46,54,12,'#895238',2)+rect(24,39,42,21,'#e6bc7e',2)
+  b+=path('M32 37H59L56 61H28Z',PAPER,INK,1.3)
+  b+=path('M36 45H53M35 50H46M34 55H41',stroke='#806049',sw=1.4)
+  b+=ellipse(46,38,3,3,'#bd5341',INK,1)
+  b+=path('M91 51L101 31L106 33L98 54Z','#edb966')
+  b+=rect(82,44,20,16,'#41776c',3)+ellipse(92,44,10,3,'#443929','#d7aa65',2)
+  b+=path('M85 50V55M86 58H98',stroke='#bcd6af',sw=1.7)
+  b+=ellipse(92,52,3,3,'#f5bf5e',INK,1)
+ return b
+
+ease=easel(OUT)
+for state in ['empty','working','ready']:
+ b=drying_rack(state)
+ if state!='empty':b+='<g transform="translate(36 0) scale(.84)">'+ease+'</g>'
+ if state=='working':b+=rect(12,20,27,35,PAPER,2)+path('M18 30h15M18 36h15M18 42h8',stroke='#a48b61',sw=1.6)+ellipse(25,51,3,3,'#b77966',INK,1)
+ if state=='ready':b+=ellipse(20,33,13,13,'#d8b660',INK,1.5)+path('M13 33l5 5 10-11',stroke='#48685f',sw=3)
+ key='finishing-rack-'+state
+ (OUT/(key+'.svg')).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>{key.replace("-"," ")}</title>{b}</svg>\n')
 
 scrap=path('M7 30l22-13 20 8-4 24-22 6-16-12Z','#87999a')+path('M13 31l15-8 13 5-2 14-16 5-10-7Z','#b0bdb3')+ellipse(45,45,12,11,'#b9bc9f',INK)+ellipse(45,45,5,5,PAPER,INK)+rect(12,8,26,9,'#a7b3ad',2)+path('M18 10v5M31 10v5',stroke='#677f79',sw=2)
 timber=rect(8,15,46,11,'#bf9c6c',2)+rect(12,28,46,11,'#d7b887',2)+rect(6,41,46,11,'#b88f5f',2)+path('M14 20h31M18 33h31M12 46h31',stroke='#88694b',sw=1.5)+path('M24 13v41M41 13v41',stroke='#70816a',sw=5)+ellipse(14,21,1.2,1.2,INK)+ellipse(50,33,1.2,1.2,INK)

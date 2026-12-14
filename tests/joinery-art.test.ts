@@ -16,7 +16,7 @@ test('the playable Bag and workshop share reproducible art with the accepted ite
  execFileSync('python3',['tools/create-joinery-art.py'],{cwd:temp});
  const out='public/art/joinery';
  const files=readdirSync(out).sort();
- assert.equal(files.length,20);
+ assert.equal(files.length,21);
  assert.deepEqual(readdirSync(join(temp,out)).sort(),files);
  const provenance=JSON.parse(readFileSync('licenses/asset-provenance.json','utf8')).original;
  for(const file of files){
@@ -33,5 +33,5 @@ test('the playable Bag and workshop share reproducible art with the accepted ite
   assert.equal(provenance.find((a:{path:string})=>a.path===path)?.sha256,createHash('sha256').update(svg).digest('hex'));
  }
  assert.equal(homeItemArt('home-apothecary-cabinet-world'),'/art/homes/home-apothecary-cabinet-world.svg');
- assert.equal(carpentryDirectory('finishing-rack-empty'),'carpentry');
+ assert.equal(carpentryDirectory('finishing-rack-empty'),'joinery');
 });

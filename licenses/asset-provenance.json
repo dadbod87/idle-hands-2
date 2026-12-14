@@ -2115,7 +2115,7 @@
     {
       "id": "finishing-rack-empty",
       "path": "public/art/carpentry/finishing-rack-empty.svg",
-      "sha256": "6b71bbb4a111cd267c0bc760f7e5d079b224bd4dee4bc7d39ef68a91f3ff92d9",
+      "sha256": "27edfa15ee9480a2a4788f729796796ad8ea0cc5b053f85b1ddd75b7c0e24638",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-carpentry-art.py",
@@ -2125,7 +2125,7 @@
     {
       "id": "finishing-rack-ready",
       "path": "public/art/carpentry/finishing-rack-ready.svg",
-      "sha256": "8f507b01777d654e522eef5e59f7e82441df18d77e80278bc24b43edaecfd875",
+      "sha256": "44ecb9fd1592c86390e933e41349e26d3c09141d422677250981d7e4894e0f7f",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-carpentry-art.py",
@@ -2135,7 +2135,7 @@
     {
       "id": "finishing-rack-working",
       "path": "public/art/carpentry/finishing-rack-working.svg",
-      "sha256": "59f173a6316e019d3420e27aa95b02b0fa3d5ee17a367f6fc44ce3e6a1fe42d2",
+      "sha256": "dae253b16647cdc60f8cb16c10df1c52ee92ad37ba4149580cafef80dc88e486",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-carpentry-art.py",
@@ -4091,6 +4091,16 @@
       "source": "tools/create-joinery-art.py",
       "date": "2026-12-14",
       "modifications": "Illuminated playable variant of public/art/carpentry/easel-preview.svg"
+    },
+    {
+      "id": "joinery-finishing-rack-empty",
+      "path": "public/art/joinery/finishing-rack-empty.svg",
+      "sha256": "6b71bbb4a111cd267c0bc760f7e5d079b224bd4dee4bc7d39ef68a91f3ff92d9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Original pine drying rack with a pinned order, brush and varnish pot for the playable workshop."
     },
     {
       "id": "joinery-finishing-rack-ready",

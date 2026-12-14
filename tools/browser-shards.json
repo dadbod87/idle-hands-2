@@ -105,6 +105,7 @@
     "shared-trades.spec.ts",
     "serving-study.spec.ts",
     "stream-reconnect.spec.ts",
+    "solo-hollow.spec.ts",
     "unclaimed-parcel.spec.ts",
     "visual-kit.spec.ts",
     "walk-cue.spec.ts"

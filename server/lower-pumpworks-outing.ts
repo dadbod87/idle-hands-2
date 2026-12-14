@@ -25,7 +25,7 @@ const QUIET_VIEW_INTERVAL_MS=900;
 
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
-  progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number; idleFeet?:Point;
+  progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number; idleFeet?:Point; chaseFeet?:Point;
   weapon:FieldWeapon|null; buckler:boolean; armor:number; marks:number; fightPractice:number; oatcake:boolean; dressing:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation; preparedSpell?:'bind';
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
   magazine:RepeaterMagazine; reloadReceipt?:string;
@@ -162,6 +162,7 @@ export class LowerWorksOuting {
     if(id==='collector'&&outing.challenge.status==='armed')outing.challenge.status='fighting';
   }
   private end(outing:Outing){
+    outing.chaseFeet=undefined;
     outing.enemy=null;outing.encounter=null;outing.draw=null;outing.fightPractice=0;outing.braceUntil=0;outing.wardUntil=0;
     if(outing.challenge.status==='fighting')outing.challenge.status='ended';
   }
@@ -237,7 +238,8 @@ export class LowerWorksOuting {
   }
   async tick(playerId:string,position:TownPosition,now:number){
     const outing=await this.get(playerId,position,now),room=outing.room;
-    const dt=Math.min(.15,Math.max(0,(now-outing.at)/1000));
+    const elapsed=(now-outing.at)/1000;
+    const dt=Math.min(.15,Math.max(0,elapsed));
     outing.at=Math.max(outing.at,now);
     if(!room)return outing;
     const feet=position.position;
@@ -292,7 +294,9 @@ export class LowerWorksOuting {
       outing.enemy={...enemy,position:rest,phase:'opening',until:now+config.opening,warning:null};
       outing.beat++;outing.counterUsed=false;outing.braceUntil=0;
     }else{
-      outing.enemy=advanceLowerEnemy(enemy,feet,now,dt,outing.beat);
+      const previous=elapsed>0&&elapsed<=.15?outing.chaseFeet:undefined;
+      outing.enemy=advanceLowerEnemy(enemy,feet,now,dt,outing.beat,previous);
+      outing.chaseFeet=enemy.id==='collector'&&outing.enemy.phase==='chase'?{...feet}:undefined;
     }
     if(outing.draw){
       const draw=outing.draw;

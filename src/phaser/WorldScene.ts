@@ -91,6 +91,7 @@ import {commonsFrame,type CommonsSign} from '../art/commons-life.ts';
 import {drawMarketBunting,drawTownCommons} from './TownCommons.ts';
 import {ORCHARD_STOPS,orchardBranchFromStop,type OrchardPantry} from '../game/orchard.ts';
 import {COMMONS_STOPS,COMMONS_TREES,outdoorZoom} from '../game/town-expansion.ts';
+import {allotmentArt,finishPlant} from './AllotmentArt.ts';
 import {ALLOTMENT_LAYERS,ALLOTMENT_BED_FEET,allotmentCamera} from '../art/allotment.ts';
 import{HOUSING_ASSETS,RESIDENTIAL_ASSETS,residentialArt,homeExteriorForPlot}from'../art/residential.ts';
 import{ResidentialLife,type ChimneyAnchor}from'./ResidentialLife.ts';
@@ -944,7 +945,7 @@ export class WorldScene extends Phaser.Scene {
     const state=this.gardenState?.(),now=Math.floor(this.gardenNow());
     const stages=this.room==='garden'&&state?state.beds.map(b=>b?'garden-'+b.crop+'-'+gardenStage(b,now):'garden-bed-empty'):[];
     const credits=Math.max(0,Math.min(6,this.welcomeCredits?.()??0)),key=JSON.stringify([stages,credits]);if(key===this.gardenKey)return;this.gardenKey=key;
-    if(this.room==='garden'){for(const v of this.gardenViews)v.destroy();this.gardenViews=[];for(const [i,texture]of stages.entries()){const meta=gardenArt(texture),p=ALLOTMENT_BED_FEET[i];this.gardenViews.push(this.add.image(p.x,p.y,texture).setOrigin(meta.foot!.x/meta.width,meta.foot!.y/meta.height).setDepth(p.y));}}
+    if(this.room==='garden'){for(const v of this.gardenViews)v.destroy();this.gardenViews=[];for(const [i,texture]of stages.entries()){finishPlant(this,texture);const meta=gardenArt(texture),p=ALLOTMENT_BED_FEET[i];this.gardenViews.push(this.add.image(p.x,p.y,texture).setOrigin(meta.foot!.x/meta.width,meta.foot!.y/meta.height).setDepth(p.y));}}
     this.gardenWelcomeView?.setTexture(credits>=6?'garden-welcome-open':'garden-welcome-collecting');
   }
   constructor(public session: Session) { super('world'); }
@@ -1952,11 +1953,13 @@ export class WorldScene extends Phaser.Scene {
       for(const[index,[x,y,kind]]of NEIGHBORHOOD_TREES.entries()){const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;for(const layer of['trunk','canopy']){const view=this.add.image(x*TILE,y*TILE,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(y*TILE+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:view,phase:index*1.7,baseX:x*TILE});this.occluders.push({image:view,x:x*TILE-50,y:y*TILE,width:100,height:105});}}}
       this.drawNeighborhood();
     } else if(this.room==='garden') {
+      allotmentArt(this);
       image('study-meadow-detail',0,0,-990);
       for(const [i,p] of ALLOTMENT_BED_FEET.entries())this.add.image(p.x,p.y,ALLOTMENT_LAYERS[i]).setOrigin(.5,1).setDepth(-980);
       const meta=gardenArt('garden-attendant');this.add.image(5.5*TILE,14.1*TILE,meta.id).setOrigin(meta.foot!.x/meta.width,meta.foot!.y/meta.height).setScale(.9).setDepth(14.1*TILE);
       this.gardenLabels.push(label(13,12.55,'Your three beds'),label(5.5,14.9375,'Attendant'),label(9.5,16.6,'Square ↓'));
-      for(const text of this.gardenLabels)text.setFontSize(12).setPadding(4,3,4,3);
+      for(const [i,text] of this.gardenLabels.entries())text.setFontSize(12).setFontStyle('bold')
+        .setColor(i===2?'#3c281a':'#fff5d9').setBackgroundColor(i===2?'#ffdc8c':'#183c34').setPadding(5,4,5,4);
     } else if(this.room==='lodging') {
       this.bedPose=this.add.image(151,127,'variety-resident-'+residentArt(this.residentId),0)
         .setScale(.68/this.travelerDensity).setRotation(-Math.PI/2).setDepth(156).setVisible(this.resting);
@@ -2371,7 +2374,7 @@ export class WorldScene extends Phaser.Scene {
     this.walkMark.lineStyle(2, 0x50694d).lineBetween(-4, 0, 4, 0).lineBetween(0, -3, 0, 3);
     this.events.once('shutdown',()=>{this.follower=undefined});
     this.actor=this.add.image(0,0,'variety-resident-'+residentArt(this.residentId),0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale/this.travelerDensity);
-    this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : this.room==='trail'?'#87966f':this.room===BRIAR_HOLLOW?'#a6b58a':'#c5b28d');
+    this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : this.room==='trail'||this.room==='garden'?'#87966f':this.room===BRIAR_HOLLOW?'#a6b58a':'#c5b28d');
     this.cameras.main.setBounds(0, 0, w.width * TILE, w.height * TILE);
     // Small interiors and the bounded trail stay centred on large screens; phones retain follow-and-pan.
     const roomBounds=(size?:{width:number;height:number})=>{

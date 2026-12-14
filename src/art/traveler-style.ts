@@ -16,7 +16,7 @@ export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d
  c.scale((facing==='west'?-1:1)*KERCHIEF_RIG_WIDTH[residentArt(rig)],1);
  // Paint only inside each panel, including in the fitting mirror where
  // the resident and other garments already share this canvas.
- const metal=d[slot]==='warrior'||slot==='hand';
+ const metal=d[slot]==='warrior'||d[slot]==='smith'||slot==='hand';
  const half=slot==='hand'?10:15;
  const sun=facing==='west'?-1:1;
  const glaze=c.createLinearGradient(-half*sun,0,half*sun,metal?2:6);
@@ -40,7 +40,29 @@ export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d
   }
  }
  if(slot==='head'){
-  if(d.head==='sage'){
+  if(d.head==='angler'){
+   path('M-14 12 Q-14 -4 2 -3 Q14 -2 14 10 L20 14 Q9 18 -4 16 L-20 20Z',mid??'#dba038');
+   line('M-12 10 Q1 5 13 10',dark??'#835833',3.3);
+   line('M-16 16 Q1 10 16 14 M-9 4 Q-6 0 0 0',light??'#fff1a3',1.8);
+   dot(-9,10,2.4,'#dc5c38');
+  }else if(d.head==='ranger'){
+   path('M-15 16 Q-18 0 3 -4 L16 7 L10 13 Q-4 8 -15 16Z',mid??'#416447');
+   path('M-16 9 Q-7 13 16 6 L14 13 Q0 17 -15 16Z',dark??'#203d37');
+   path('M-11 10 Q-23 0 -16 -14 Q-7 -8 -11 10Z',light??'#d89745');
+   line('M-10 10 L-16 -9 M-15 -5 L-12 -7 M-14 0 L-18 -3','#fff2b8',1.2);
+   dot(-10,11,2.4,gold);
+  }else if(d.head==='smith'){
+   path('M-14 21 L-14 8 Q-12 -1 0 -1 Q14 -2 14 10 V22 L10 20 L9 13 H-10 L-10 22Z',dark??'#484252');
+   path('M-13 11 L-11 -5 H12 L14 11Z',mid??'#6a7585');
+   line('M-10 -3 H10 M-10 8 H11',light??steel,2);
+   if(!back)path('M-9 0 H10 V5 H-9Z','#ef9746');
+   for(const x of [-13,13])dot(x,12,2.5,'#d38543');
+  }else if(d.head==='carpenter'){
+   path('M-14 12 Q-16 1 -7 0 L9 -1 Q14 2 14 11Z',mid??'#3d7280');
+   line('M-10 5 L9 3 M-3 1 L-2 9',light??'#8dd2cf');
+   path(back?'M-14 10 H14 V14 H-14Z':side?'M-14 10 H17 L22 14 L7 15 H-14Z':'M-14 11 Q1 7 14 11 L13 15 Q0 12 -14 15Z',dark??'#294556');
+   line('M-12 17 L-16 0','#f5be48',3);line('M-16 0 L-16 -3','#ce5145',2);
+  }else if(d.head==='sage'){
    path('M-16 24 Q-18 2 -4 -3 L-1 -7 Q15 -1 16 16 L16 30 L10 34 L9 17 Q0 8 -10 18 L-10 35 L-17 29Z',mid??'#477457');
    line('M-13 29 Q-14 10 -2 11 Q12 11 13 28',light??'#bbd786',2);
    line('M-12 8 Q-9 1 -3 0 M-10 7 L-5 5','#f6edb97a',1.3);
@@ -84,7 +106,37 @@ export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d
  }
  if(slot==='coat'){
   if(side)c.scale(.79,1);
-  if(back&&d.coat==='crafter'){
+  if(d.coat==='angler'){
+   path('M-11 34 Q0 39 11 34 L15 52 L8 54 L6 45 H-6 L-8 54 L-15 52Z',mid??'#e3a240');
+   path('M-8 41 H8 L11 63 L3 65 L0 56 L-3 65 L-11 63Z',dark??'#284e50');
+   line(back?'M-8 35 L7 50 M8 35 L-7 50':'M-7 35 V43 M7 35 V43',leather,3);
+   if(!back){
+    line('M-6 45 H6 V51 H-6Z',light??'#a4cbc0');
+    for(const x of [-7,7])dot(x,41,1.5,gold);
+   }
+   line('M-10 60 H-4 M4 60 H10',light??'#a4cbc0',2);
+  }else if(d.coat==='ranger'){
+   path('M-12 34 L9 33 L13 43 L17 60 L5 58 L-4 66 L-15 62Z',dark??'#203e35');
+   path('M-12 34 Q-2 39 11 33 L16 45 L-8 56 L-16 46Z',mid??'#467347');
+   line('M-13 45 L-7 52 L13 44 M-11 60 L-5 62 L3 56',light??'#c5d572',1.8);
+   line('M-8 34 L6 52',leather,4);line('M-9 35 L5 52','#d99551');
+   path('M2 49 H12 V57 L8 59 H2Z','#a55331');dot(7,52,1.5,gold);
+   if(!back)dot(-4,40,2.1,gold);
+  }else if(d.coat==='smith'){
+   path('M-12 34 L0 39 L11 34 L15 48 L9 50 L12 63 H-12 L-9 50 L-15 48Z',dark??'#423c42');
+   path('M-7 35 L0 38 L7 35 L8 44 L12 62 L-11 62 L-8 44Z',mid??'#8a422b');
+   line(back?'M-8 35 L8 53 M8 35 L-8 53':'M-6 42 H6 V48 H-6Z',light??'#e49150',2);
+   line('M-10 51 H10',ink,4);
+   for(const x of [-7,7])for(const y of [38,58])dot(x,y,1.4,gold);
+   path('M-3 49 H3 V54 H-3Z',steel);
+  }else if(d.coat==='carpenter'){
+   path('M-12 34 Q0 37 12 34 L15 48 L9 47 L12 59 Q0 64 -12 59 L-9 46 L-15 48Z',mid??'#347083');
+   for(const x of [-6,-2,2,6])line('M'+x+' 37v21',light??'#bce5d9',1.2);
+   line('M-11 50 H11',dark??leather,4);
+   path('M-10 48 H1 L-1 58 H-10Z','#b86c30');
+   line('M-8 51 L-9 42 M-5 51 L-4 44',gold,2);
+   dot(-4,54,1.6,gold);
+  }else if(back&&d.coat==='crafter'){
    line('M-7 34 L8 52 M7 34 L-8 52',mid??leather,4);
    line('M-7 33 L8 51 M7 33 L-8 51',light??'#edb66c',1);
    path('M-10 49 H10 L11 54 H-11Z',mid??leather);
@@ -152,7 +204,27 @@ export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d
   if(back)c.scale(-1,1);
   const hand=side?6:12;
   c.translate(hand,53);
-  if(d.hand==='sage'){
+  if(d.hand==='angler'){
+   line('M-2 8 Q12 -38 20 -35',ink,3.5);
+   line('M-2 8 Q12 -38 20 -35','#deb479',1.6);
+   line('M20 -35 L22 -8','#ebfbd9',1);
+   dot(22,-6,2.5,'#ed6249');dot(1,-3,3,gold);
+  }else if(d.hand==='ranger'){
+   line('M0 0 Q5 -10 10 0',ink,2);
+   path('M-2 3 L5 -2 L12 3 L10 14 H0Z','#a76232');
+   path('M1 4 H9 L8 11 H2Z','#ffce55');
+   line('M4 6 L5 9','#fff5be',2);
+  }else if(d.hand==='smith'){
+   line('M-3 6 L11 -13 L9 -18 M3 6 L6 -13 L13 -17',ink,4);
+   line('M-3 6 L11 -13 L9 -18 M3 6 L6 -13 L13 -17',steel,1.8);
+   path('M7 -18 L11 -23 L16 -19 L13 -15Z','#ef7840');
+   dot(4,-5,2,gold);
+  }else if(d.hand==='carpenter'){
+   line('M0 5 L5 -13 H17',ink,6);
+   line('M0 5 L5 -13 H17','#e9a448',3.5);
+   line('M8 -14 V-12 M12 -14 V-12 M1 -4 H4 M2 -8 H5',ink,1);
+   dot(5,-13,2,gold);
+  }else if(d.hand==='sage'){
    line('M-1 15 L5 -24 C5 -39 19 -31 12 -25',ink,5);
    line('M-1 15 L5 -24 C5 -39 19 -31 12 -25','#c39158',2.4);
    path('M5 -19 Q15 -21 15 -14 Q8 -12 5 -19Z','#a1d463');

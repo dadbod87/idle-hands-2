@@ -1,5 +1,5 @@
 import {DYES,type DyeBook} from './dye-tub.ts';
-export const STYLES=['plain','wizard','warrior','crafter','sage','tide'] as const;
+export const STYLES=['plain','wizard','warrior','crafter','sage','tide','ranger','angler','smith','carpenter'] as const;
 export type Style=typeof STYLES[number];
 export const SLOTS=['head','coat','hand'] as const;
 export type Dress=Record<typeof SLOTS[number],Style>&{dyes?:DyeBook};
@@ -9,6 +9,10 @@ export const sets:Record<Style,Record<typeof SLOTS[number],string>&{name:string}
  warrior:{name:'Warrior',head:'Redcrest helm',coat:'Riveted mail',hand:'Sun guard'},
  sage:{name:'Sage',head:'Cowl of reeds',coat:'Split mantle',hand:'Willow crook'},
  tide:{name:'Tidecaller',head:'Tideweave brim',coat:'Wavecrest gown',hand:'Pearl scepter'},
+ ranger:{name:'Ranger',head:'Bramble cap',coat:'Pine cloak',hand:'Trail lantern'},
+ angler:{name:'Angler',head:'Sou’wester',coat:'Reed waders',hand:'Cork float rod'},
+ smith:{name:'Blacksmith',head:'Forge visor',coat:'Cinder bib',hand:'Forge tongs'},
+ carpenter:{name:'Carpenter',head:'Joiner’s cap',coat:'Pinstripe smock',hand:'Folding rule'},
  crafter:{name:'Crafter',head:'Copper goggles',coat:'Tool apron',hand:'Joiner’s mallet'}
 };
 export const dressSet=(style:Style):Dress=>({head:style,coat:style,hand:style});

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {STYLES,isDress,readOutfits,dressSet,outfitName} from '../src/game/traveler-style.ts';
 
-test('all 216 looks validate and mixed styles have no class restriction',()=>{
+test('all 1,000 looks validate and mixed styles have no class restriction',()=>{
  for(const head of STYLES)for(const coat of STYLES)for(const hand of STYLES){
   const look={head,coat,hand};
   assert.ok(isDress(look));

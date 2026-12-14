@@ -1,5 +1,6 @@
 // Deterministic tap study against actual solo movement. No rendering, wall clock,
 // network, real residents or saved state. The simulation is not a player survey.
+import {Casebook} from './casebook.ts';
 import {SoloBout} from './session.ts';
 import {inHollow,counterSteps,briarStrikeInReach} from '../../src/game/briar-hollow.ts';
 import assert from 'node:assert/strict';
@@ -8,7 +9,8 @@ const runs=Number(process.argv[2]??50);
 assert.ok(Number.isInteger(runs)&&runs>=1&&runs<=2000);
 const initial=Number(process.argv[3]??127);
 const center=process.argv.includes('--center');
-const audit=process.argv.includes('--audit');
+const cases=process.argv.includes('--cases');
+const audit=cases||process.argv.includes('--audit');
 const radius=Number(process.argv.find(a=>a.startsWith('--radius='))?.slice(9)??.17);
 assert.ok(Number.isFinite(radius)&&radius>=0&&radius<=1);
 const slow=process.argv.includes('--slow');
@@ -28,7 +30,8 @@ for(const mode of modes){
   for(let i=0;i<runs;i++){
    seed=initial+i*7919;
    const game=new SoloBout();
-   if(typeof mode==='number')game.startShuffle(mode,audit);
+   if(cases)game.startCase(mode);
+   else if(typeof mode==='number')game.startShuffle(mode,audit);
    else game.start(mode);
    game.setSlow(slow);
    game.walk({x:12.5+random()*2-1,y:9.8+random()*.6});
@@ -67,6 +70,14 @@ for(const mode of modes){
       hitAt=0;
      }
     }else hitAt=0;
+   }
+   if(cases){
+    const book=new Casebook();
+    book.record(game);
+    const won=!!game.courtResult?.win;
+    assert.equal(book.count,won?1+Number(!game.courtResult.hits)+Number(game.acorns===4):0);
+    assert.equal(book.record(game),undefined);
+    row.seals=(row.seals??0)+book.count;
    }
    if(audit){
     row.banked+=game.acorns;

@@ -17,6 +17,12 @@ export class SoloBout{
  constructor(onScore?:(score:BoutScore)=>void){this.onScore=onScore;}
  private deal?:Shuffle;
  private lastDeal=-1;
+ file?:{index:number};
+ startCase(index:number){
+  if(!Number.isInteger(index)||index<0||index>=6)return;
+  this.startShuffle(index,true);
+  this.file={index};
+ }
  private bestDeal=0;
  private cleanDeals=0;
  get courtResult(){
@@ -91,12 +97,14 @@ export class SoloBout{
  private dodges=0;
  private counters=0;
  get replayName(){
+  if(this.file)return 'Case '+(this.file.index+1);
   if(this.deal)return this.auditing?'Acorn audit':'Paw shuffle';
   return this.stage<0?opponents[this.mode]:this.barefoot?'Bare paws':'One oatcake';
  }
  replay(){
   if(!this.done||this.continuing)return false;
-  if(this.deal)this.startShuffle(this.lastDeal,this.auditing);
+  if(this.file)this.startCase(this.file.index);
+  else if(this.deal)this.startShuffle(this.lastDeal,this.auditing);
   else if(this.stage<0)this.start(this.mode);
   else this.startCircuit(this.barefoot);
   return true;
@@ -161,7 +169,7 @@ export class SoloBout{
  }
  get done(){return briarBoutFinished(this.state);}
  start(mode:Mode){
-  this.deal=undefined;
+  this.file=undefined;this.deal=undefined;
   this.footage=new Footage();
   this.step=new Quickstep();this.cancelStep();
   this.newRibbons=[];

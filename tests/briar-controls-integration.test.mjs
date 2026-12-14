@@ -309,6 +309,19 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   step.fire('pointerdown',{pointerType:'touch',isPrimary:false,pointerId:6});
   await tick();
   assert.ok(snapshot.field.player.x<right&&step.disabled);
+  get('menu').click();
+  get('prev-file').click();
+  assert.match(get('file-title').textContent,/6.6/);
+  get('next-file').click();
+  get('take-file').click();await tick();
+  tap({x:12.5,y:10});
+  for(let n=0;n<600&&get('next').hidden;n++)await tick();
+  get('next').click();
+  assert.match(get('result').textContent,/adjourned/);
+  assert.equal(get('casebook').open,true);
+  assert.equal(get('replay').textContent,'Retry case 1');
+  get('replay').click();await tick();
+  assert.equal(snapshot.field.health,6);
  }finally{
   hooks.deregister();
   for(const [key,value] of original)if(value)Object.defineProperty(globalThis,key,value);else delete globalThis[key];

@@ -75,6 +75,13 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 #jump-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr));gap:6px;margin:12px 0}
 #jump-list button,#to-list{color:#254337;background:#fff6de;border:1px solid #816e4c;min-height:44px;margin:0;padding:6px 3px;font-size:15px;overflow-wrap:anywhere}
 #jump-list button:hover,#to-list:hover{background:#f8e1ae}
+#casebook{background:#fff4d6;border:1px solid #a47e41;border-radius:9px;padding:0 10px;margin-block:10px;overflow-wrap:anywhere}
+#casebook summary{color:#244937}
+#casebook h3{font:700 20px Georgia,serif;margin:.35rem 0}
+#casebook .pages{display:flex;gap:6px}
+#casebook .pages button{margin:0;min-width:0}
+#seals{font-size:.93rem;font-weight:bold;color:#195843}
+#filing{font:14px/1.45 system-ui}
 #court-board{white-space:pre-line;line-height:1.5;font-weight:650}
 #court-leave{background:#fff6de;color:#343726}
 </style></head><body>
@@ -101,6 +108,18 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 <button id="to-input">Controls</button><button id="to-modes">Challenges</button>
 <button id="to-court">Two players</button><button id="to-solo">Solo bouts</button>
 </nav>
+<details id="casebook">
+<summary id="case-count">The Bailiff’s casebook · 0/18</summary>
+<p id="case-rank"></p>
+<div class="pages"><button id="prev-file">Previous</button><button id="next-file">Next</button></div>
+<section aria-live="polite">
+<h3 id="file-title"></h3><p id="file-story"></p><p id="seals"></p>
+</section>
+<p>Two dodges, then counter. Earn seals for winning, taking no hits and landing on all four gold acorns in a win. All cases are open.</p>
+<button id="take-file">Start case</button>
+<button id="save-files">Keep seals on this browser</button>
+<p id="filing"></p>
+</details>
 <details id="warm"><summary>Footwork school · One dodge</summary>
 <p>Try a real attack with Step ready. Your bout stays paused. Tuition waived after an incident with the bursar.</p>
 <button id="rush">Rush · Step sideways</button>
@@ -185,7 +204,7 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 <details id="incident" hidden><summary>Pip’s incident report</summary><div id="testimony"></div><div id="replies"></div></details>
 <p id="postscript" hidden></p>
 <button id="hearing" hidden>Try the challenge</button>
-<p>Solo practice. The clerk forgets everything when you close the page. Your town save stays separate.</p>
+<p>Solo practice. Only casebook seals can be saved here. Your town save stays separate.</p>
 <button id="to-list">Back to options</button>
 </dialog>
 <script>/*PLAY*/</script></body></html>

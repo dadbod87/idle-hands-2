@@ -1,3 +1,4 @@
+import {Casebook,cases} from './casebook.ts';
 import {FootworkQuiz} from './rehearsal.ts';
 import {landingGuide} from './quickstep.ts';
 import {Tumble} from './sit-down.ts';
@@ -38,6 +39,29 @@ function stopSteering(){
 }
 window.addEventListener('resize',()=>{bout.cancelStep();stopSteering();});
 const press=new WoodlandPress();
+const files=new Casebook();
+files.sync();
+let page=files.next;
+let ruling='';
+function filePage(){
+ const row=cases[page]!;
+ get('case-count').textContent='The Bailiff’s casebook · '+files.count+'/18';
+ get('case-rank').textContent=files.rank;
+ get('file-title').textContent=(page+1)+'/6 · '+row[0];
+ get('file-story').textContent=row[1];
+ get('seals').textContent=files.stamps(page);
+ get('take-file').textContent='Start case '+(page+1)+' · Acorn audit';
+ get('save-files').hidden=files.saved;
+ get('filing').textContent=files.saveNote;
+}
+get('next-file').onclick=()=>{page=(page+1)%cases.length;filePage();};
+get('prev-file').onclick=()=>{page=(page+cases.length-1)%cases.length;filePage();};
+get('save-files').onclick=()=>{files.sync(true);filePage();get('take-file').focus();};
+get('take-file').onclick=()=>{
+ if(court||!panel.open)return;
+ bout.startCase(page);ruling='';view=bout.view();panel.close();hud.paint();
+};
+filePage();
 const original=new SoloBout(score=>book.record('solo',score));
 let bout=original;
 let court:PawCourt|undefined;
@@ -308,7 +332,9 @@ const hud=new BriarControls(get('briar-controls'),{
  quickstep:dodge,printed:()=>false,walk:()=>{},view:()=>view,active:()=>!bout.done,now:()=>bout.state.at,canAct,cue,
  run:async intent=>{
   if(!drill&&canAct()&&intent.encounter===view.encounter&&(intent.action==='strike'||intent.action==='eat')){
-   bout.act(intent.action);view=bout.view();
+   bout.act(intent.action);
+   if(bout===original&&bout.file&&bout.done)ruling=files.record(bout)??ruling;
+   view=bout.view();
    if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
   }
   return {ok:true,message:view.field.message};
@@ -387,11 +413,17 @@ function pause(){
  reviewHit(bout.lastHit,comparison);
  get('resume').hidden=bout.done;
  get('heading').textContent=drillNote?'Dodge drill':bout.shuffled?bout.replayName:'Briar Hollow';
- get('redeal').hidden=!bout.shuffled||!bout.done;
+ get('redeal').hidden=!bout.shuffled||!bout.done||!!bout.file;
  get('shuffle').hidden=bout.shuffled&&!bout.auditing&&bout.done;
  get('audit').hidden=bout.auditing&&bout.done;
  const lesson=bout.lastHit?.warning.kind==='sweep'?'Circle behind the raised paw.':'Sidestep when his shoulders drop.';
  get('result').textContent=drillNote?(bout.done?'Original bout · '+bout.replayName+' · '+(bout.state.health?'Won':'Defeat'):'Original bout paused · '+bout.state.health+' HP'):bout.done&&!bout.state.health?'Down for the count. '+lesson:bout.done?bout.state.message:'The Bailiff is on a court-ordered tea break.';
+ if(bout.file&&bout.done&&!drillNote){
+  page=files.next;
+  (get('casebook') as HTMLDetailsElement).open=true;
+  get('result').textContent=ruling+' '+files.count+'/18 · '+files.rank;
+ }
+ filePage();
  get('replay').hidden=!bout.done||bout.continuing;
  get('replay').textContent=(bout.state.health?'Play again · ':'Retry · ')+bout.replayName;
  const report=bout.report;
@@ -406,7 +438,7 @@ function pause(){
  get('rounds').hidden=!bout.recap;
  get('recap').textContent=bout.recap;
  get('shuffle').textContent=bout.shuffled?'New deal · Paw shuffle':'Paw shuffle · Mixed pairs';
- if(bout.shuffled&&bout.done)get('replay').textContent='Replay this deal';
+ if(bout.shuffled&&bout.done)get('replay').textContent=bout.file?'Retry case '+(bout.file.index+1):'Replay this deal';
  get('bare').textContent=bout.suddenDeath?'Restart Bare paws':'Bare paws · One hit ends it';
  get('circuit').textContent=bout.challenge&&!bout.suddenDeath?'Restart circuit · Four bouts':'One oatcake · Four bouts';
  const ribbons=bout.ribbons;
@@ -642,6 +674,7 @@ class Clearing extends Phaser.Scene{
   const previous=bout.acorns;
   const queued=bout.stepQueued;
   bout.tick(delta,direction());
+  if(bout===original&&bout.file&&bout.done)ruling=files.record(bout)??ruling;
   drill?.sample();
   if(drill?.outcome){
    pause();

@@ -149,3 +149,52 @@ test('Paw court resolves defeats, counters, damage and the disputed oatcake in o
  assert.match(verdict({...a,win:false,counters:1},{...a,win:false,counters:0}),/Player 1 wins on more counters/);
  assert.throws(()=>new PawCourt(6,false));
 });
+
+import {Casebook} from '../tools/briar/casebook.ts';
+test('All six cases can be sealed, retried and resumed without credit from ordinary practice',()=>{
+ const book=new Casebook();
+ const bout=new SoloBout();
+ for(let i=0;i<6;i++){
+  assert.equal(book.next,i);
+  bout.startCase(i);
+  const hand=play(bout,33);
+  assert.match(book.record(bout)!,/New seals · 3/);
+  assert.equal(book.record(bout),undefined);
+  assert.equal(book.count,(i+1)*3);
+  assert.ok(bout.replay());
+  assert.equal(play(bout,25),hand);
+  assert.match(book.record(bout)!,/upheld/);
+  bout.startCase(i);
+  play(bout,33,false);
+  assert.match(book.record(bout)!,/adjourned/);
+  assert.equal(book.count,(i+1)*3);
+  bout.startShuffle(i,true);
+  play(bout,33);
+  assert.equal(book.record(bout),undefined);
+ }
+ assert.equal(book.rank,'Chief Justice of Snacks');
+});
+test('The casebook merges new seals, refuses bad saves and tolerates blocked writes',()=>{
+ const prior=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ let raw:string|null=null;
+ let blocked=false;
+ try{
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+   getItem:()=>raw,setItem:(_k:string,v:string)=>{if(blocked)throw Error();raw=v;},
+  }});
+  const book=new Casebook();
+  book.sync();
+  const b=new SoloBout();
+  b.startCase(2);play(b,25);book.record(b);
+  assert.equal(raw,null);
+  raw='100000';book.sync(true);assert.equal(raw,'107000');
+  const fresh=new Casebook();fresh.sync();assert.equal(fresh.count,4);
+  raw='222222';book.sync(true);assert.equal(raw,'222222');
+  assert.equal(book.saved,false);
+  raw=null;blocked=true;book.sync(true);assert.equal(book.count,4);
+  assert.match(book.saveNote,/unavailable/);
+ }finally{
+  if(prior)Object.defineProperty(globalThis,'localStorage',prior);
+  else Reflect.deleteProperty(globalThis,'localStorage');
+ }
+});

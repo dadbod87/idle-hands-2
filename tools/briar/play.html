@@ -72,6 +72,9 @@ body[data-rehearsing] #briar-controls .briar-actions{grid-template-columns:1fr}
 #press p{font-size:.9rem}
 dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 #court-sheet{background:#f2dfb3;border:1px solid #a98546;border-radius:10px;padding:12px;margin:8px 0}
+#jump-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr));gap:6px;margin:12px 0}
+#jump-list button,#to-list{color:#254337;background:#fff6de;border:1px solid #816e4c;min-height:44px;margin:0;padding:6px 3px;font-size:15px;overflow-wrap:anywhere}
+#jump-list button:hover,#to-list:hover{background:#f8e1ae}
 #court-board{white-space:pre-line;line-height:1.5;font-weight:650}
 #court-leave{background:#fff6de;color:#343726}
 </style></head><body>
@@ -93,6 +96,11 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 <button id="replay" hidden>Try again</button>
 <button id="redeal" hidden>New deal</button>
 <button id="continue" hidden>Continue circuit</button>
+<nav id="jump-list" aria-label="Jump to practice options">
+<button id="to-school">School</button><button id="to-audio">Sound cues</button>
+<button id="to-input">Controls</button><button id="to-modes">Challenges</button>
+<button id="to-court">Two players</button><button id="to-solo">Solo bouts</button>
+</nav>
 <details id="warm"><summary>Footwork school · One dodge</summary>
 <p>Try a real attack with Step ready. Your bout stays paused. Tuition waived after an incident with the bursar.</p>
 <button id="rush">Rush · Step sideways</button>
@@ -178,5 +186,6 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 <p id="postscript" hidden></p>
 <button id="hearing" hidden>Try the challenge</button>
 <p>Solo practice. The clerk forgets everything when you close the page. Your town save stays separate.</p>
+<button id="to-list">Back to options</button>
 </dialog>
 <script>/*PLAY*/</script></body></html>

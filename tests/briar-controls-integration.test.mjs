@@ -137,6 +137,13 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   volume('song',0);
   assert.equal(get('songLevel').textContent,'0%');
   document.body=new Element('body');
+  for(const [jump,dest] of [['to-school','rush'],['to-audio','master'],['to-input','pad-toggle'],
+    ['to-modes','audit'],['to-court','court'],['to-solo','bear'],['to-list','to-school']]){
+   get(dest).scrollIntoView=()=>{};
+   get(jump).click();
+   assert.equal(document.activeElement,get(dest));
+   assert.equal(panel.open,true);
+  }
   get('quiz').scrollIntoView=()=>{};
   const parked=structuredClone(snapshot.field);
   for(let q=0;q<4;q++){

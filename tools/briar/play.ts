@@ -314,6 +314,18 @@ const hud=new BriarControls(get('briar-controls'),{
   return {ok:true,message:view.field.message};
  },
 });
+// Jumping is navigation only. A second, explicit action starts a fight.
+for(const [id,target,section] of [
+ ['to-school','rush','warm'],['to-audio','master','mixer'],['to-input','pad-toggle'],
+ ['to-modes','audit'],['to-court','court'],['to-solo','bear'],['to-list','to-school']
+] as const){
+ get(id).onclick=()=>{
+  if(!panel.open||court)return;
+  if(section)(get(section) as HTMLDetailsElement).open=true;
+  get(target).focus({preventScroll:true});
+  get(target).scrollIntoView({block:'start'});
+ };
+}
 const quiz=new FootworkQuiz();
 let testing=false;
 get('quiz').onclick=()=>{

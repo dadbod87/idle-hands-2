@@ -1,3 +1,4 @@
+import {tradeBadge} from '../art/trade-badge.ts';
 import {tradeDeeds} from '../game/title-office.ts';
 import {reviewTitle} from './title-office.ts';
 import {tradeLesson,type FieldTrade,type FieldTradePractice} from '../game/trade-practice.ts';
@@ -52,6 +53,8 @@ export function tradeTitles(body:HTMLElement,practice:FieldTradePractice|undefin
   name.textContent=row.name;
   const progress=document.createElement('span');
   progress.textContent=row.earned?'Ready to wear':row.goals.map(g=>g.label+' '+g.have+'/'+g.need).join(' · ');
+  const badge=tradeBadge(row.id,row.earned);
+  if(badge)button.append(badge);
   button.append(name,progress);
   button.onclick=()=>{if(button.isConnected)reviewTitle(body,row.id);};
   list.append(button);

@@ -1,3 +1,4 @@
+import {tradeBadge} from '../art/trade-badge.ts';
 import {approvedTitle,titleKey,type Deed} from '../game/title-office.ts';
 import './title-office.css';
 
@@ -55,6 +56,8 @@ export function titleOffice(owner:()=>string,read:()=>Deed[]){
    select.focus({preventScroll:true});
   };
   const title=document.createElement('h3');title.textContent=row.name;
+  const badge=tradeBadge(row.id,row.earned);
+  if(badge)title.prepend(badge);
   const story=document.createElement('p');
   story.textContent=row.earned?row.story:'Application pending. The clerk has circled the following in red.';
   const steps=document.createElement('ul');

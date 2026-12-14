@@ -749,3 +749,9 @@ The range screenshots also caught the resident’s head covering the bell label.
 ### December 14 · A suit of armor with pockets
 
 The shared Journal links each trade title to the Title office using the same deeds that decide eligibility. The two-resident Chromium rehearsal in a disposable PostgreSQL town collected gold edging, verified 1/5 Smithing and 2/5 Tailoring, focused Hem and Hammer by keyboard at 320 pixels, refused wearing the unearned title and tracked it. The trip continued to the forge and the second resident saw the worn brass finish and gold trim. Packing the vest removed its appearance. Build and the end-to-end case passed. This is a local signature on the Bag portrait, with no new account data.
+
+### December 14 · The family button
+
+Three original miniature shields illustrate Hem and Hammer, First Chair, Anvil and Thread Count in the Journal and Title office. The two-client case now checks that tracking advances from 1/5 to 2/5 after a real forge collection, while Tailoring stays at 2/5. All three shield images decoded at 320 pixels.
+
+An additional isolated touch rehearsal seeded a fictional veteran with 27 Smithing marks, 26 field Tailoring marks and one collected garment mark. All three titles could be worn in turn. After reload the enlarged Bag portrait still showed Thread Count. Inspected the 320-pixel Journal, Title office and Bag images. Build, the shared case, 16 focused checks and solo title navigation at 320, 667 and 1280 passed. The previous logic run passed 962 with 86 skipped plus design, plan and pinned checks. The separate 31c32cc1 Pumpworks run passed 51 browser cases.

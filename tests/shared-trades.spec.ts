@@ -73,6 +73,8 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   await expect(owner.locator('[data-trade-title=needle]')).toContainText('Master tailoring 2/27');
   await expect(owner.locator('[data-trade-title=anvil]')).toContainText('Master smithing 1/27');
   await owner.setViewportSize({width:320,height:640});
+  await expect(owner.locator('.trade-titles img')).toHaveCount(3);
+  await owner.locator('.trade-titles img').evaluateAll(images=>Promise.all(images.map(image=>(image as HTMLImageElement).decode())));
   await joint.focus();
   await joint.evaluate(b=>b.scrollIntoView({block:'center'}));
   await expect(joint).toBeInViewport({ratio:.99});
@@ -82,6 +84,7 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   await expect(office.locator('select')).toHaveValue('two-trades');
   await expect(office.locator('select')).toBeFocused();
   await expect(office.locator('select')).toBeInViewport({ratio:.99});
+  await expect(office.locator('.trade-badge')).toBeVisible();
   await expect(office.getByText('Wear this title',{exact:true})).toBeDisabled();
   await button(owner,'Track this title').click();
   await expect(office.locator('.title-goal')).toContainText('Hem and Hammer · Earn smithing marks 1/5');
@@ -138,6 +141,12 @@ test('Earned finishes can layer and show to a nearby resident, then leave no pac
   await walk(owner,'pumpworks-exit');
   await button(owner,'Return to Willow meadow').click();
   await expect(owner.locator('#location')).toHaveAttribute('data-room','square');
+
+  await button(owner,'Journal').click();
+  await expect(office.locator('.title-goal')).toContainText('Hem and Hammer · Earn smithing marks 2/5');
+  await training.click();
+  await expect(joint).toContainText('Earn smithing marks 2/5 · Earn tailoring marks 2/5');
+  await button(owner,'Close panel').click();
 
   await peer.goto(baseURL+condition);
   await button(peer,'Linen').tap();

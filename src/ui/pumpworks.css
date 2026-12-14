@@ -430,3 +430,11 @@
 .shift-slip strong { font:bold 1.13rem Georgia,serif; color:#853622; border:2px solid currentColor; padding:.18rem .38rem; }
 .shift-slip[data-grade=spotless] strong { color:#155247; }
 .shift-slip em { font:italic .94rem/1.4 Georgia,serif; }
+
+/* On a phone the room plaque can cover the hopper's face and opening.
+   Keep the room name accessible and bring it back between fights. */
+@media(max-width:650px),(max-height:480px) {
+ .shell:has(#pump-controls:not([hidden]) .pump-enemy-meter:not([hidden])) #location[data-room=pumpworks] {
+  clip-path:inset(50%);pointer-events:none;
+ }
+}

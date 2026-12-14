@@ -595,3 +595,11 @@ In solo Pumpworks, queue Step during the Overtime splash after an early sidestep
 The focused Chrome test in tests/pumpworks.spec.ts dispatches the three keys together in the first eligible rendered frame. The earlier 48d33d0c build returned a zero cooldown without stepping. The changed build started the new cooldown and kept the oatcake. The timing test uses real frames and scripted input. Repeat with a physical keyboard.
 
 The isolated 48d33d0c package passed 892 offline checks, promotion, trades, cabinet, plan, skill and design checks. The subsequent host suggestion passed at 320, 667 and 1280. The 320-pixel investigation test hosted Pip and the tenant, checked a wrong answer and reopened the first ruling after reload. The test uses an isolated furnished workshop. Recheck later packages separately.
+
+## December 14 · Back into reach
+
+![The return footprints beside a player who dodged too far at 320 pixels](return-chalk.png)
+
+A clean Pumpworks lunge can now leave a return mark when the player is outside their equipped reach. A crowded pike gets a retreat when there is a clear route. Contact, a used counter, retreat and an already valid position suppress the suggestion. The mark gives a position, never extra time or automatic movement.
+
+Three reduced-motion Chrome runs at 320, 667 and 1280 stepped too far, walked to the projected chalk position and landed a four-damage counter without losing health. Inspection of the first frames showed the location tag covered the hopper on the phone and the short view cut off its head. The final frames use more headroom on small screens and clip the location plaque during combat. Camera framing depends only on canvas size. The reviewed current WorldScene hash changed in the study bridge. Its archived inputs stayed intact.

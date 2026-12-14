@@ -49,6 +49,7 @@ Follow the field guide to the Pumpworks locker. Fit a sounding rod. Try the bell
 ![The Hopper has committed to the orange lane. The player is clear and can wait for the opening.](hopper-step.png)
 
 - **Lunge** — Press **Q** or tap **Step** without steering for a sidestep. Hold a direction to choose your own path. When **Queue hit** appears, tap **Strike** once and stay in reach. **Hit queued** means your input registered.
+- **Too far?** After a clean sidestep, look for a fresh pair of chalk footprints. Walk there to get within reach. With a pike, you might need to back up instead. Strike before the corners around the hopper disappear.
 - **Splash** — Keep running until both feet are outside the circle. One Step may leave you inside it.
 - **Need a breather?** Retreat to the safe bank. Bracing helps you survive a normal fight. A braced hit still counts as wet socks.
 

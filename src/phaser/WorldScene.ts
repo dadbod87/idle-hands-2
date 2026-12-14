@@ -2319,9 +2319,10 @@ export class WorldScene extends Phaser.Scene {
       const lowerWorks=isLowerRoom(this.room);
       const compactHeight=246;
       const compactLower=lowerWorks&&height<compactHeight;
+      const compactPump=this.room==='pumpworks'&&height<260;
       const compactBriar=this.room===BRIAR_HOLLOW&&height<280;
       const followY=compactBriar?20:compactLower?Math.min(22,(compactHeight-height)/2):
-        this.room==='lodging'?this.lodgingFollow(height):this.room==='pumpworks'&&height<230?26:0;
+        this.room==='lodging'?this.lodgingFollow(height):this.room==='pumpworks'?Math.max(0,Math.min(34,(320-height)/2)):0;
       camera.setZoom(1).setFollowOffset(0,followY);if(this.room==='neighborhood'){const b=residentialFrame(width,height,1);camera.setBounds(b.x,b.y,b.width,b.height);return;}
       if(this.room==='square'||this.room==='mossbank'||this.room==='hidden-valley'){
         // Keep at least six tiles of vertical space on short screens.
@@ -2332,7 +2333,7 @@ export class WorldScene extends Phaser.Scene {
       const worldWidth=w.width*TILE,worldHeight=w.height*TILE;
       // Headroom fits tall figures and more of the warning in short playfields.
       // Only the canvas size controls framing, so phases never move the camera.
-      const zoom=compactBriar?Math.max(.72,height/280):compactLower?Math.max(.74,height/compactHeight):
+      const zoom=compactPump?Math.max(.76,height/260):compactBriar?Math.max(.72,height/280):compactLower?Math.max(.74,height/compactHeight):
         lowerWorks?Math.max(1,Math.min(1.7,width/worldWidth)):
         this.room==='pumpworks'?Math.max(1,Math.min(1.85,.87*Math.min(width/worldWidth,height/worldHeight))):1;
       const viewWidth=width/zoom,viewHeight=height/zoom;

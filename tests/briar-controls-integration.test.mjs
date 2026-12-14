@@ -322,6 +322,21 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.equal(get('replay').textContent,'Retry case 1');
   get('replay').click();await tick();
   assert.equal(snapshot.field.health,6);
+  get('menu').click();
+  get('day-start').click();await tick();
+  for(let i=0;i<7;i++){
+   tap({x:12.5,y:10});
+   for(let n=0;n<600&&get('next').hidden;n++)await tick();
+   get('next').click();
+   assert.equal(get('day-slip').hidden,false);
+   assert.equal(get('day-slots').children.length,6);
+   assert.equal(get('day-score').textContent,'Court Day · 0/18');
+   assert.equal(get('day-retry').hidden,i!==0);
+   if(i===6)break;
+   get(i===0?'day-retry':'day-next').click();await tick();
+  }
+  assert.equal(get('day-next').hidden,true);
+  assert.equal(get('day-start').hidden,false);
  }finally{
   hooks.deregister();
   for(const [key,value] of original)if(value)Object.defineProperty(globalThis,key,value);else delete globalThis[key];

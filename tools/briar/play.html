@@ -46,7 +46,7 @@ dialog button{width:100%;margin-top:6px}
 #ribbonList li[data-won=true]::before{background:#ffdf80;border:2px solid #83501a;box-shadow:inset 0 0 0 2px #fff1c5,0 5px 0 -1px #285448}
 #ribbonList p{margin:3px 0;font-size:14px}
 #earned{font-weight:700;color:#704619}
-#resume,#continue,#replay{background:#215543;color:white}
+#day-next,#resume,#continue,#replay{background:#215543;color:white}
 #challenge{white-space:pre-line;font-weight:600;color:#385243}
 #recap{white-space:pre-line;font-variant-numeric:tabular-nums}
 #score{font-size:14px;border-block:1px solid #987f50;padding:10px 0;white-space:pre-line}
@@ -91,6 +91,12 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 #filing{font:14px/1.45 system-ui}
 #court-board{white-space:pre-line;line-height:1.5;font-weight:650}
 #court-leave{background:#fff6de;color:#343726}
+#day-slip{margin:8px 0;padding:10px 12px;border:1px solid #81613b;border-radius:9px;background:#f6e5bd}
+#day-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#day-slots span{display:grid;justify-items:center;padding:4px 0;background:#fff7dc;border:1px dashed #af8960;border-radius:5px;font:700 1.1rem Georgia,serif}
+#day-slots span::before{content:attr(data-case);font:600 .7rem system-ui;color:#6e512e}
+#day-slots span[data-score="3"]{background:#275848;color:#fff6d1}
+#day-slots span[data-score="3"]::before{color:#f4d88e}
 </style></head><body>
 <header><h1><small id="pace">Idle Hands 2</small>Briar Hollow</h1><nav><button id="sound" aria-pressed="false">Sound</button><button id="menu">Practice</button></nav></header>
 <main id="field" aria-label="Practice clearing"><div class="field-touch-ring" aria-hidden="true" id="ring" hidden></div></main>
@@ -107,7 +113,14 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 <p id="result"></p>
 <p id="challenge" hidden></p>
 <button id="resume">Resume</button>
-<button id="replay" hidden>Try again</button>
+<section id="day-slip" hidden>
+<strong id="day-score"></strong>
+<div id="day-slots" role="img"></div>
+<p id="day-note"></p>
+<button id="day-next"></button>
+<button id="day-retry">Use my appeal</button>
+</section>
+<button id="replay"  hidden>Try again</button>
 <button id="redeal" hidden>New deal</button>
 <button id="continue" hidden>Continue circuit</button>
 <nav id="jump-list" aria-label="Jump to practice options">
@@ -124,6 +137,8 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 </section>
 <p>Two dodges, then counter. Earn seals for winning, taking no hits and landing on all four gold acorns in a win. All cases are open.</p>
 <button id="take-file">Start case</button>
+<button id="day-start">Start Court Day</button>
+<p>Six cases, one appeal. Score up to three seals per case this run. Starting a different solo challenge ends the run. Your casebook keeps its seals.</p>
 <p id="best-case"></p>
 <button id="ghost" aria-pressed="false">Race my trail · Off</button>
 <p>Violet dots show your fastest win this visit. Game time runs from the first warning. Keep one speed and finish within two minutes. Reduced motion hides the trail.</p>

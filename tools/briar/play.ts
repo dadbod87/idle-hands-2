@@ -1,4 +1,5 @@
 import {PaceTrail} from './pace-trail.ts';
+import {CourtDay} from './court-day.ts';
 import {Casebook,cases} from './casebook.ts';
 import {FootworkQuiz} from './rehearsal.ts';
 import {landingGuide} from './quickstep.ts';
@@ -40,6 +41,7 @@ function stopSteering(){
 }
 window.addEventListener('resize',()=>{bout.cancelStep();stopSteering();});
 const press=new WoodlandPress();
+let day:CourtDay|undefined;
 const files=new Casebook();
 files.sync();
 let page=files.next;
@@ -54,6 +56,8 @@ function trackCase(){
  if(bout!==original)return;
  const time=race.observe(bout);
  if(!bout.file||!bout.done)return;
+ const finish=bout.courtResult;
+ if(day&&finish)day.record(bout.file,{...finish,acorns:bout.acorns});
  const result=files.record(bout);
  if(result)ruling=[result,time].filter(Boolean).join(' ');
 }
@@ -78,6 +82,33 @@ get('take-file').onclick=()=>{
  if(court||!panel.open)return;
  bout.startCase(page);ruling='';view=bout.view();panel.close();hud.paint();
 };
+function playDayRound(action:'start'|'next'|'retry'){
+ if(!panel.open||court||bout!==original)return;
+ if(action==='start')day=new CourtDay();
+ if(!day?.begin(bout,action==='retry'))return;
+ ruling='';view=bout.view();panel.close();hud.paint();
+}
+get('day-start').onclick=()=>playDayRound('start');
+get('day-next').onclick=()=>playDayRound('next');
+get('day-retry').onclick=()=>playDayRound('retry');
+function dayReport(){
+ if(!day?.owns(bout.file))day=undefined;
+ const visible=!!day&&bout.done;
+ get('day-slip').hidden=!visible;
+ get('day-start').hidden=!!day&&!day.complete;
+ if(!day||!visible)return;
+ get('day-score').textContent='Court Day · '+day.total+'/18';
+ get('day-slots').setAttribute('aria-label',day.marks.map((n,i)=>'Case '+(i+1)+' · '+n).join(', '));
+ get('day-slots').replaceChildren(...day.marks.map((n,i)=>{
+  const cell=document.createElement('span');
+  cell.dataset.case='№ '+(i+1);cell.dataset.score=n;cell.textContent=n;return cell;
+ }));
+ get('day-note').textContent=day.report;
+ get('day-next').hidden=day.complete;
+ get('day-next').textContent='Continue to case '+(day.index+1);
+ get('day-retry').hidden=!day.canAppeal;
+ get('day-retry').textContent='Use my appeal · Case '+day.index;
+}
 filePage();
 const original=new SoloBout(score=>book.record('solo',score));
 let bout=original;
@@ -441,7 +472,8 @@ function pause(){
   get('result').textContent=ruling+' '+files.count+'/18 · '+files.rank;
  }
  filePage();
- get('replay').hidden=!bout.done||bout.continuing;
+ dayReport();
+ get('replay').hidden=!bout.done||bout.continuing||!!day&&!day.complete;
  get('replay').textContent=(bout.state.health?'Play again · ':'Retry · ')+bout.replayName;
  const report=bout.report;
  if(report&&!bout.shuffled&&get('incident').hidden){
@@ -474,11 +506,14 @@ function pause(){
  album.open=false;
  if(!drillNote&&report&&bout.state.foe.phase==='cleared'){
   const canvas=field.querySelector('canvas');
-  if(canvas)press.keep(canvas,report.summary,bout.state.health,bout.file?'CASE '+(bout.file.index+1)+' · '+files.count+'/18 SEALS':bout.auditing?bout.acorns+'/4 ACORNS':bout.challenge?bout.replayName:'');
+  const inscription=day?.complete?'COURT DAY · '+day.total+'/18 · '+day.marks.join(' '):
+   bout.file?'CASE '+(bout.file.index+1)+' · '+files.count+'/18 SEALS':
+   bout.auditing?bout.acorns+'/4 ACORNS':bout.challenge?bout.replayName:'';
+  if(canvas)press.keep(canvas,report.summary,bout.state.health,inscription);
  }
  get('score').textContent=report&&bout.done?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();
- get(quizReturn?'quiz':school??(drillNote?'rehearse':bout.continuing?'continue':bout.done?'replay':'resume')).focus({preventScroll:true});
+ get(quizReturn?'quiz':school??(drillNote?'rehearse':bout.continuing?'continue':bout.done?day&&!day.complete?'day-next':'replay':'resume')).focus({preventScroll:true});
  if(quizReturn)get('quiz').scrollIntoView({block:'nearest'});
  else if(drillNote)panel.scrollTop=0;
 }

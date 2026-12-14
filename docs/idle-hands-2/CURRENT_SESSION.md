@@ -1,3 +1,7 @@
+## December 14 · Reading the fight at dusk
+
+Resume IH2-248 at ecd17ff5 or newer on feat/stormhart-footwork. Inspect the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting any tests. Compare the direction of the light on the square, residents, gear and buildings. Try the Meadow with two residents and check that only the marked traveler gets the warning to step clear. See [evidence](../evidence/IH2-248/README.md). The visual review across the whole game is ongoing. Uncoached combat, handheld and listening checks remain open.
+
 ## December 14 · Field promotions and the practice bell
 
 Resume IH2-248 on feat/stormhart-footwork at 31c32cc1 or a descendant. See the [Mac handoff](handoffs/2026-12-14-mac.md) for active test runs. The Pumpworks practice bell now reflects earned reach. The shared Meadow keeps race feedback separate from victory rewards, with a replay check after a local host restart.

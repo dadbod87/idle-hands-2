@@ -1,3 +1,7 @@
+## December 14 · Dusk in the square
+
+Light catches the trees, shop windows, riverbanks and your gear as you head out. Turn north to see the new cloak backs and apron ties. In South Meadow, watch Stormhart’s hooves and check your own warning before dodging. The town has finally stopped suggesting a scenic walk during a stampede.
+
 ## December 14 · A noise complaint at 1.9 tiles
 
 A new weapon rank earns a little two-note salute. When you earn extra reach, try it on the practice bell before crossing the bridge. Back up until **Extra reach** appears, then swing. The bell insists you used to miss from there.

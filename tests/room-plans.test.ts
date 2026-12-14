@@ -50,3 +50,35 @@ test('Every rearrangement preserves matched copies, frees cycles and fits actual
  state.owned.stool=1;
  assert.deepEqual(arrangeRoom(state,layout(props)),{moves:[],missing:['stool']});
 });
+
+import {applyWorkshop,isCurrentWorkshop,loadWorkshop} from '../src/game/live-workshop.ts';
+test('A full-room swap survives a reload after every command and refuses a stale revision',()=>{
+ let state=createWorkshop(10);
+ const owned={stool:3,lamp:3};
+ Object.assign(state.owned,owned);
+ const goal={...state.placements};
+ PLACEMENT_SLOTS.forEach(({id},i)=>{
+  state.placements[id]=i%2?'stool':'lamp';
+  goal[id]=i%2?'lamp':'stool';
+ });
+ assert.ok(isCurrentWorkshop(state));
+ const original=structuredClone(state);
+ let steps=0;
+ while(steps<12){
+  const move=arrangeRoom(state,goal).moves[0];
+  if(!move)break;
+  const request={...move,id:'restore-layout-'+steps,expectedRevision:state.revision};
+  const result=applyWorkshop(state,request,10);
+  assert.ok(result.ok,result.message);
+  const stale=applyWorkshop(result.state,{...request,id:request.id+'-other'},10);
+  assert.equal(stale.ok,false);
+  const loaded=loadWorkshop(JSON.parse(JSON.stringify(result.state)),10);
+  assert.equal(loaded.recovered,false);
+  state=loaded.state;
+  assert.deepEqual(state.owned,original.owned);
+  assert.deepEqual(state.inventory,original.inventory);
+  steps++;
+ }
+ assert.deepEqual(state.placements,goal);
+ assert.ok(steps>=7&&steps<=12);
+});

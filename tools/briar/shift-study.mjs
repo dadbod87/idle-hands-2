@@ -8,6 +8,10 @@ import {SluiceStep} from '../../src/game/sluice-step.ts';
 import {splashExit,splashReturn} from '../../src/game/sluice-route.ts';
 import {overtimeStep} from '../../src/game/overtime.ts';
 
+import {isFieldWeapon} from '../../src/game/field-weapons.ts';
+
+const kit=process.argv.find(s=>s.startsWith('--kit='))?.slice(6)??'rod';
+assert.ok(isFieldWeapon(kit));
 const count=Number(process.argv[2]??100);
 assert.ok(Number.isInteger(count)&&count>=1&&count<=50000);
 const {west,east,north,south}=HOPPER_LEASH;
@@ -15,7 +19,7 @@ const boosted=process.argv.includes('--second-step');
 const error=Number(process.argv[3]??0);
 assert.ok(error>=0&&error<=.35);
 for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,900,1000]){
- const row={hz,delay,count,boosted,error,rush:0,splash:0,retreat:0,clear:0,counter:0,reset:0,second:0,stuck:0};
+ const row={kit,hz,delay,count,boosted,error,rush:0,splash:0,retreat:0,clear:0,counter:0,reset:0,second:0,stuck:0};
  for(let id=0;id<count;id++){
   let seed=(id+4619)*7919;
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};
@@ -38,7 +42,7 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
      if(boosted&&Math.hypot(where.x-p.x,where.y-p.y)>=1.26&&step.start(t,p,m,{x:where.x-p.x,y:where.y-p.y}))row.second++;
      splashed=true;
     }else if(hopperOpen(m)){
-     const back=splashReturn(m,p,'rod');
+     const back=splashReturn(m,p,kit);
      if(back)where=back;
      splashed=true;
     }
@@ -66,7 +70,7 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
     due=t+1000/hz+delay;
    }
    m=next.motion;
-   if(hopperOpen(m)&&due===Infinity&&swingFieldWeapon(m,p,'rod')?.hit==='counter'){
+   if(hopperOpen(m)&&due===Infinity&&swingFieldWeapon(m,p,kit)?.hit==='counter'){
     if(!hit)row.counter++;
     break;
    }

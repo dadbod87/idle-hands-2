@@ -3,6 +3,9 @@ import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 const dir=process.env.QA_EVIDENCE_DIR??'test-results/browser';fs.mkdirSync(dir,{recursive:true});
 const state=(page:Page)=>page.evaluate(()=>(window as any).__pilot.workshop());
+// A restored save may be available before Phaser has painted the room.
+const furnitureTextures=(page:Page)=>page.evaluate(()=>
+ (window as any).__pilot?.metrics().visual?.home?.furniture.map((item:any)=>item.texture)??[]);
 const pos=(page:Page)=>page.evaluate(()=>(window as any).__pilot.snapshot());
 async function tapWorld(page:Page,x:number,y:number){const screen=await page.evaluate(p=>(window as any).__pilot.screenPoint(p.x,p.y),{x,y});const box=(await page.locator('canvas').boundingBox())!;expect(screen.x).toBeGreaterThan(0);expect(screen.y).toBeGreaterThan(0);expect(screen.x).toBeLessThan(box.width);expect(screen.y).toBeLessThan(box.height);if(await page.evaluate(()=>navigator.maxTouchPoints>0))await page.touchscreen.tap(box.x+screen.x,box.y+screen.y);else await page.mouse.click(box.x+screen.x,box.y+screen.y);}
 async function walkVisible(page:Page,x:number,y:number){
@@ -180,7 +183,7 @@ test('craft and place a two-person bench with its own art at phone size',async({
   await control('Place here').tap();
   await expect.poll(async()=>(await state(page)).placements['south-middle']).toBe(BENCH_ID);
   await control('Close panel').tap();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+  await expect.poll(()=>furnitureTextures(page))
    .toContain('home-two-person-bench-world');
   await page.setViewportSize({width:1440,height:900});
   await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
@@ -229,7 +232,7 @@ test('craft and place a two-person bench with its own art at phone size',async({
   await control('Place here').click();
   await expect.poll(async()=>(await state(page)).placements['south-east']).toBe(BOOT_RACK_ID);
   await control('Close panel').click();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+  await expect.poll(()=>furnitureTextures(page))
    .toContain('home-damp-boot-rack-world');
   await page.screenshot({path:info.outputPath('desktop-damp-boot-rack.png')});
  }finally{await context.close();}
@@ -296,11 +299,11 @@ test('the café cabinet recipe names its unlock and appears in the furnished roo
   await control('Place here').tap();
   await expect.poll(async()=>(await state(page)).placements['south-east']).toBe(CABINET_ID);
   await control('Close panel').tap();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+  await expect.poll(()=>furnitureTextures(page))
    .toContain('home-apothecary-cabinet-world');
   await page.setViewportSize({width:1440,height:900});
   await page.reload();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+  await expect.poll(()=>furnitureTextures(page))
    .toContain('home-apothecary-cabinet-world');
   await page.screenshot({path:info.outputPath('desktop-apothecary-cabinet.png')});
  }finally{await context.close();}

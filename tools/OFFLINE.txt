@@ -1,4 +1,4 @@
-IDLE HANDS 2    /    December 13 neighborhood playtest
+IDLE HANDS 2    /    December 14 solo playtest
 
 Extract this whole folder to a permanent location. Open Play.html in a
 regular Chrome window. No install or connection is needed. Leave the art
@@ -9,6 +9,16 @@ folder, changing browsers, private browsing or clearing site data can
 leave you with a fresh game. Keep one tab open. For longer playtests,
 the separate Node kit provides a stable local address. Saves do not
 automatically follow you between editions. This edition is solo only.
+
+FIRST DAY IN TOWN
+
+  Open Journal to see your first planter. Find Scrap takes you to the
+  first bin. Gather the listed materials and follow the Journal to the
+  bench. Collect the planter, then open Bag to place it. You can now
+  make bridge kits. The planter has already been promoted.
+
+  Shared streets such as Clover Court, garden walks and live neighbors
+  belong to the separate shared town. They require a town server.
 
 Try these in any order from the square.
 

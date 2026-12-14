@@ -14,6 +14,7 @@ class Node {
   for(const node of this.children)if(typeof node==='object')node.isConnected=false;
   this.children=nodes;
  }
+ getAttribute(key){return this[key]??null;}
  setAttribute(key,value){this[key]=value;}
  focus(){this.focused=true;}
  querySelector(tag){return this.children.find(n=>n.tag===tag);}
@@ -76,6 +77,52 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   assert.equal(values.has(rackId),false);
   assert.equal(gear[0].amount,'Packed');
   assert.equal(rack.button('Rename set').hidden,true);
+  const {mountFieldTraining}=await import('../src/ui/field-training.ts');
+  const {freshPumpworks,applyPumpworks}=await import('../src/game/pumpworks.ts');
+  const body=new Node('body');
+  let section,edits=0,atBench=false;
+  const element=document.createElement;
+  document.createElement=tag=>{
+   const node=element(tag);
+   if(tag==='section')node.isConnected=false;
+   return node;
+  };
+  document.createComment=()=>({isConnected:true,before:node=>{section=node;node.isConnected=true;}});
+  let field={...freshPumpworks(),reported:true,cleared:true,training};
+  const deskTraining=mountFieldTraining({
+   body,read:()=>field,load:async()=>{},solo:true,atBench:()=>atBench,
+   pipCompleted:()=>false,gaugeClaimed:()=>false,walkLabel:'Walk',walk:()=>{},
+   change:async(action,revision)=>{
+    assert.equal(revision,field.revision);
+    const response=applyPumpworks(field,action,'training',10,{earnedTraining:1});
+    assert.ok(response.ok);
+    field=response.state;edits++;
+    return response;
+   },
+  });
+  document.createElement=element;
+  assert.ok(deskTraining.compare(compared));
+  const comparison=section.querySelector('details');
+  const locate=comparison.button('Show next move');
+  assert.equal(locate.hidden,true);
+  atBench=true;deskTraining();
+  const [power,agility]=section.querySelector('ul').children;
+  locate.click();
+  const refund=agility.querySelector('div').button('Return');
+  assert.equal(refund.focused,true);
+  assert.equal(edits,0);
+  refund.click();await Promise.resolve();
+  locate.click();
+  const train=power.querySelector('div').button('Train');
+  assert.equal(train.focused,true);
+  train.click();await Promise.resolve();
+  assert.equal(edits,2);
+  assert.equal(field.training.strength,1);
+  assert.equal(locate.hidden,true);
+  field={...field,shiftAward:'bell',revision:field.revision+1};
+  assert.ok(deskTraining.compare(compared));
+  assert.equal(comparison.querySelector('select').selectedIndex,0);
+  assert.equal(edits,2);
   const {roomPlans}=await import('../src/ui/room-plans.ts');
   const {mouseHearing,residentDeeds}=await import('../src/ui/mouse-hearing.ts');
   let owner='ada',s=createWorkshop(10),submissions=0,preview;

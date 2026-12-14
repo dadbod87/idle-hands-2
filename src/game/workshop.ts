@@ -151,7 +151,11 @@ export function migrateWorkshopCandidateInput(value:unknown,now:number):unknown{
 export function recipeDuration(state: Pick<WorkshopState,'stats'>, recipe: RecipeId): number {
   return recipe === 'planter' && state.stats.plantersCrafted === 0 ? RECIPES.planter.tutorialDurationMs : RECIPES[recipe].durationMs;
 }
-export function skillLevel(xp: number): number { return Math.min(5, 1 + Math.floor(Math.max(0, xp) / 30)); }
+export const WORKSHOP_RANK_XP = 30;
+export const WORKSHOP_MAX_LEVEL = 5;
+export function skillLevel(xp: number): number {
+ return Math.min(WORKSHOP_MAX_LEVEL, 1 + Math.floor(Math.max(0, xp) / WORKSHOP_RANK_XP));
+}
 export function questStep(state: Pick<WorkshopState,'stats'|'inventory'> & {job:Job|null}): { id: string; title: string; detail: string; complete: boolean } {
   if (!state.stats.plantersCrafted && !state.job && RESOURCE_IDS.some(id=>state.inventory[id]<RECIPES.planter.cost[id])) return { id: 'gather', title: 'Something from almost nothing', detail: 'Tap a material bin in the square. Gather scrap, timber and supplies for your first planter.', complete: false };
   if (!state.stats.plantersCrafted) return { id: 'craft', title: 'A remarkably short apprenticeship', detail: 'At the workshop bench, make and collect your first planter. This first lesson takes five seconds; later planters take eight hours.', complete: false };

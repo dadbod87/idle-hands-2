@@ -287,4 +287,6 @@ LEARN A TRADE
   Gardening. Rested harvests count twice. A hamper earns 1 Carpentry
   XP and a collected easel earns 3. Serve three café tastings to master
   Cooking. Choose a mastery title in Journal and see it in Bag.
+  Gathering and Making each earn a title at level 5. Gather 120 materials
+  or collect 120 jobs. Review the title under Skills & town progress.
   Previous work counts. Nobody has to make the soup again.

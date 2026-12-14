@@ -1327,7 +1327,7 @@ for(const width of [320,667,1280]){
  });
 }
 
-import {createWorkshop} from '../src/game/live-workshop.ts';
+import {applyWorkshop,createWorkshop} from '../src/game/live-workshop.ts';
 for(const width of [320,667,1280]){
  test('Title office checks deeds and remembers a Bag honor without changing gear at '+width,async({browser},info)=>{
   const page=await browser.newPage({viewport:{width,height:width===667?375:width===320?640:800},hasTouch:true});
@@ -1563,5 +1563,35 @@ for(const [width,marks,bonus] of [[320,10,'+1 counter damage'],[667,20,'+0.15 ti
    await expect.poll(async()=>(await read(page))?.state.weaponPractice?.rod).toBe(marks+2);
    await expect(page.locator('#feedback')).not.toContainText(bonus);
   }finally{await page.close();}
+ });
+}
+
+import {veteranWorkshop} from './helpers/trade-mastery.ts';
+for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
+ test('Trade mastery honors survive a trip from Skills to the Bag at '+width,async({page},info)=>{
+  await page.setViewportSize({width,height});
+  const save=veteranWorkshop();
+  const result=applyWorkshop(save,{kind:'claim',id:'mastery-finish',expectedRevision:save.revision},save.job!.readyAt);
+  expect(result.ok).toBe(true);
+  await page.addInitScript(s=>{
+   if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  },result.state);
+  await page.goto('/');
+  const office=page.locator('.title-office');
+  await page.locator('#journal').click();
+  await page.getByText('Skills & town progress',{exact:true}).click();
+  for(const id of ['gathering','making']){
+   await page.locator('[data-discipline="'+id+'"]').getByRole('button',{name:/Review .* title/}).click();
+   await expect(office.locator('select')).toHaveValue('master-'+id);
+   await expect(office.locator('select')).toBeFocused();
+   await office.getByRole('button',{name:'Wear this title',exact:true}).click();
+   await expect(office).toContainText('Title issued');
+  }
+  await page.reload();
+  await page.locator('#bag').click();
+  await bagPocket(page,'equipment').click();
+  await page.getByRole('button',{name:'Enlarge equipped portrait'}).click();
+  await expect(page.locator('.field-honor')).toContainText('Reason the Shed Stands');
+  await page.screenshot({path:info.outputPath('honors-'+width+'.png')});
  });
 }

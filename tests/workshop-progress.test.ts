@@ -135,3 +135,21 @@ test('the cabinet pattern needs the actual teapot and first placement in either 
   assert.equal(JSON.stringify(s),saved);
  }
 });
+
+import {veteranWorkshop} from './helpers/trade-mastery.ts';
+test('an older workshop can wear its Gathering title but must collect job 120 for Making',()=>{
+ const s=veteranWorkshop();
+ const notes=workshopHonors(s);
+ assert.equal(s.skills.making,119);
+ assert.equal(approvedTitle(notes,'master-gathering'),'Finder of Lost Things');
+ assert.equal(approvedTitle(notes,'master-making'),undefined);
+ assert.deepEqual(notes.find(d=>d.id==='master-making')?.goals,[{label:'Master Making · XP',have:119,need:120}]);
+ const result=applyWorkshop(s,{kind:'claim',id:'mastery-finish',expectedRevision:s.revision},s.job!.readyAt);
+ assert.ok(result.ok,result.message);
+ assert.match(tradePromotion(s,result.state,'claim'),/Reason the Shed Stands! Wear your title/);
+ const restored=loadWorkshop(JSON.parse(JSON.stringify(result.state)),s.job!.readyAt);
+ assert.equal(restored.recovered,false);
+ assert.equal(approvedTitle(workshopHonors(restored.state),'master-making'),'Reason the Shed Stands');
+ assert.equal(tradePromotion(restored.state,restored.state,'claim'),'');
+ assert.equal(approvedTitle(workshopHonors(createWorkshop(100)),'master-making'),undefined);
+});

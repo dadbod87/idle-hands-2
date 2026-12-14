@@ -1,6 +1,32 @@
-import type {WorkshopState} from './live-workshop.ts';
+import {WORKSHOP_RANK_XP,WORKSHOP_MAX_LEVEL,skillLevel,type WorkshopState} from './live-workshop.ts';
 import type {Deed} from './title-office.ts';
 import {CAFE_RULES} from './cafe-candidate.ts';
+
+export function skillMilestone(xp:number){
+ const level=skillLevel(xp);
+ return {level,left:level===WORKSHOP_MAX_LEVEL?0:level*WORKSHOP_RANK_XP-xp};
+}
+
+const tradeTitles={
+ gathering:['Pocket Lint Scout','Twig Inspector','Salvage Hound','Quartermaster','Finder of Lost Things'],
+ making:['Apprentice','Thumb Survivor','Bench Regular','Master Joiner','Reason the Shed Stands'],
+} as const;
+export type Trade=keyof typeof tradeTitles;
+
+export function tradeProgress(id:Trade,xp:number){
+ const {level,left}=skillMilestone(xp);
+ const name=id==='gathering'?'Gathering':'Making';
+ const floor=(level-1)*WORKSHOP_RANK_XP;
+ return {level,left,name,title:tradeTitles[id][level-1],next:tradeTitles[id][level],
+  bar:left?{value:xp-floor,max:WORKSHOP_RANK_XP}:null};
+}
+
+// Keep both honors on the same XP curve as the saved trades.
+const needXP=(WORKSHOP_MAX_LEVEL-1)*WORKSHOP_RANK_XP;
+const stories={
+ gathering:'You found the missing crate. Inside was a reward poster for the missing crate.',
+ making:'The inspector removed a load-bearing pencil. You put it back.',
+} as const;
 
 // All three counters are already conserved by the workshop ledger. Spending
 // produce, placing a finished easel and packing the teapot preserve the work.
@@ -45,10 +71,17 @@ export function workshopTradesAt(s:WorkshopState){
 }
 
 export function workshopHonors(s:WorkshopState):Deed[]{
- return workshopTrades.map(id=>{
+ const honors:Deed[]=workshopTrades.map(id=>{
   const {name,read,ranks,thresholds,story}=lines[id];
   const need=thresholds.at(-1)!,have=Math.min(need,read(s));
   return {id:'master-'+id,name:ranks.at(-1)!,story,earned:have===need,
    goals:[{label:'Master '+name+' · XP',have,need}]};
  });
+ for(const id of ['gathering','making'] as const){
+  const have=Math.min(needXP,s.skills[id]);
+  const {title,name}=tradeProgress(id,needXP);
+  honors.push({id:'master-'+id,name:title,story:stories[id],earned:have===needXP,
+   goals:[{label:'Master '+name+' · XP',have,need:needXP}]});
+ }
+ return honors;
 }

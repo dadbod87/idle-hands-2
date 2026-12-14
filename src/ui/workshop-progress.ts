@@ -1,5 +1,5 @@
 import {CABINET_ID,furnishingRecipeLock} from '../game/bench-furnishings.ts';
-import {workshopTradesAt,type WorkshopTrade} from '../game/workshop-trades.ts';
+import {workshopTradesAt,tradeProgress,type Trade,type WorkshopTrade} from '../game/workshop-trades.ts';
 import {skillLevel,STORAGE_LIMIT,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
 
 type LessonState=Pick<WorkshopState,'inventory'|'nodes'|'stats'|'job'>;
@@ -15,29 +15,7 @@ export function orientationMaterials(state:LessonState){
  return {needs,target};
 }
 
-export function skillMilestone(xp:number){
- const level=skillLevel(xp);
- // Derive thresholds from the same curve as the workshop.
- if(level===skillLevel(1_000_000))return {level,left:0};
- let left=1;
- while(skillLevel(xp+left)===level)left++;
- return {level,left};
-}
-
-const tradeTitles={
- gathering:['Pocket Lint Scout','Twig Inspector','Salvage Hound','Quartermaster','Finder of Lost Things'],
- making:['Apprentice','Thumb Survivor','Bench Regular','Master Joiner','Reason the Shed Stands'],
-} as const;
-type Trade=keyof typeof tradeTitles;
-
-export function tradeProgress(id:Trade,xp:number){
- const {level,left}=skillMilestone(xp);
- const name=id==='gathering'?'Gathering':'Making';
- let floor=xp;
- if(left)while(floor>0&&skillLevel(floor-1)===level)floor--;
- return {level,left,name,title:tradeTitles[id][level-1],next:tradeTitles[id][level],
-  bar:left?{value:xp-floor,max:xp-floor+left}:null};
-}
+export {skillMilestone,tradeProgress} from '../game/workshop-trades.ts';
 
 // Only compare confirmed actions with the state they were based on. Loading
 // a town or replaying an old receipt must never announce a new level.
@@ -54,8 +32,8 @@ export function tradePromotion(before:WorkshopState,after:WorkshopState,kind:unk
  if(!id)return '';
  const xp=after.skills[id];
  if(skillLevel(xp)<=skillLevel(before.skills[id]))return '';
- const {name,level,title}=tradeProgress(id,xp);
- return ' '+name+' level '+level+' · '+title+'!';
+ const {name,level,title,bar}=tradeProgress(id,xp);
+ return ' '+name+' level '+level+' · '+title+'!'+(bar?'':' Wear your title in the Journal.');
 }
 
 // Prefer a useful first planter ingredient, then replenish the leanest
@@ -126,7 +104,7 @@ export function paintSkills(host:HTMLElement,state:WorkshopState,routes:TradeRou
    button.onclick=route.open;
    row.append(button);
   }
-  if(honor&&!bar&&id!=='making'&&id!=='gathering'){
+  if(honor&&!bar){
    const review=document.createElement('button');
    review.type='button';review.textContent='Review '+name+' title';
    review.onclick=()=>honor('master-'+id);

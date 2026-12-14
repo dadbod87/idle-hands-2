@@ -631,3 +631,9 @@ The bench planner forecasts the next Making rank and distinguishes any promotion
 At fe34876a the focused Chrome run passed ten cases. The plan round trip covered 320, 667 and 1280 CSS pixels. The filter check also covered a phone at 200% text and verified unchanged workshop state. Three room plans and three guest invitations passed alongside it.
 
 Combat follow-up at 67de4b4c passed all 42 isolated solo Pumpworks browser cases, including the three timed returns. This excludes the three town equipment cases. The separate package at ddad2ddd passed 900 offline checks plus promotion, trade cards, cabinet, tracker, skill and design checks. Neither run covers later work.
+
+### A title for keeping the shed upright
+
+![Making title on the enlarged Bag portrait at 320 CSS pixels](trade-honor.png)
+
+Gathering and Making now use their existing level 5 ranks in the title office. A disposable workshop built with accepted commands had 119 claims and one paid job. Only Gathering qualified until the last claim. The test checked a serialized reload and a fresh workshop. Six Chrome checks passed across 320, 667 and 1280, issuing both trade honors, reopening the portrait after reload and checking the existing Pumpworks honors. In short landscape the enlarged portrait still needed manual scrolling.

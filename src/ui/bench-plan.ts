@@ -1,6 +1,6 @@
 import {RECIPE_IDS,PLACEMENT_SLOTS,ITEM_LIMIT,RECIPES,RESOURCE_IDS,STORAGE_LIMIT,type RecipeId,type WorkshopState} from '../game/live-workshop.ts';
 import {TRELLIS_ID,TRELLIS_RECIPE} from '../game/bench-furnishings.ts';
-import {tradeProgress} from './workshop-progress.ts';
+import {tradeProgress} from '../game/workshop-trades.ts';
 import {recipeView} from '../game/crafting-view.ts';
 
 export type Project=Map<RecipeId,number>;

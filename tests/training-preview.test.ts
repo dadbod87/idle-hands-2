@@ -75,3 +75,12 @@ test('solo Intelligence shortens Step recovery without offering town spells',()=
  assert.match(result.effects.join(' '),/Step recovery 1650 → 1450 ms/);
  assert.doesNotMatch(result.effects.join(' '),/Mana|Bind/);
 });
+
+test('solo players can compare before a shift without letting Company spend a solo award',()=>{
+ const waiting={...freshPumpworks(),reported:true,overtime:true as const,rematch:true};
+ const goal={strength:1,dexterity:0};
+ assert.deepEqual(trainingRoute(waiting,1,goal,true)?.actions,['train-strength']);
+ assert.equal(trainingRoute(waiting,1,goal),undefined);
+ assert.match(previewTraining(waiting,1,'train-strength',true)!,/Max Health 8 → 9/);
+ assert.equal(previewTraining({...waiting,fight:{health:4}},1,'train-strength',true),undefined);
+});

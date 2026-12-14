@@ -8,7 +8,7 @@ export const stepRecovery=(training?:TrainingAllocation)=>SLUICE_STEP.recoverMs-
 
 // Run the same pure transition as the bench. No write or projected reward.
 export function previewTraining(state:PumpworksState,earned:number,action:TrainingAction,solo=false){
- const result=applyPumpworks(state,action,'training',0,{earnedTraining:earned,connected:true});
+ const result=applyPumpworks(state,action,'training',0,{earnedTraining:earned,connected:solo?undefined:true});
  if(!result.ok)return;
  const before=state.training,after=result.state.training;
  const attribute=trainingAttribute(action);
@@ -61,7 +61,7 @@ export function trainingRoute(state:PumpworksState,earned:number,goal:TrainingAl
   const delta=(goal[key]??0)-(before[key]??0);
   for(let i=0;i<delta*direction;i++){
    const action:TrainingAction=direction<0?`untrain-${key}`:`train-${key}`;
-   const next=applyPumpworks(draft,action,'training',0,{earnedTraining:earned,connected:true});
+   const next=applyPumpworks(draft,action,'training',0,{earnedTraining:earned,connected:solo?undefined:true});
    if(!next.ok)return;
    draft=next.state;
    actions.push(action);

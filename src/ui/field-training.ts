@@ -124,8 +124,8 @@ export function mountFieldTraining(host:TrainingHost){
       effect.textContent=effects[attribute];
       actions.hidden=!atBench;
       refund.hidden=!allocated;
-      refund.disabled=pending;
-      action.disabled=pending||free<=0||allocated>=TRAINING_TIER_CAP;
+      refund.disabled=pending||cost.hidden;
+      action.disabled=pending||gain.hidden||free<=0||allocated>=TRAINING_TIER_CAP;
     }
     if(key!==previewKey&&planner.open){
       if(earned!==budget){

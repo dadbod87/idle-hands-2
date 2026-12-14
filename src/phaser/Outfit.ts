@@ -1,6 +1,6 @@
 import {dyeOf,type Dye} from '../game/dye-tub.ts';
 import type Phaser from 'phaser';
-import {paintStyle} from '../art/traveler-style.ts';
+import {grip,paintStyle} from '../art/traveler-style.ts';
 import {ART,type Facing} from '../art/kit.ts';
 import {residentArt} from '../art/variety.ts';
 import {SLOTS,type Dress,type Style} from '../game/traveler-style.ts';
@@ -17,6 +17,7 @@ export class Outfit{
  paint(scene:Phaser.Scene,d:Dress|undefined,id:string,facing:Facing,x:number,y:number,frame:number,busy:boolean,armored=false){
   const rig=residentArt(id);
   const phase=frame?(frame-1)*Math.PI/3:0;
+  const hand=grip(rig,facing);
   for(const slot of SLOTS){
    let layer=this.layers[slot];
    if(!d||d[slot]==='plain'||(slot==='hand'&&busy)){
@@ -41,13 +42,20 @@ export class Outfit{
     c.save();c.scale(2,2);c.translate(40,24);
     paintStyle(c,rig,facing,d,slot);
     c.restore();layer.texture.refresh();
+    if(slot==='hand')layer.image.setOrigin((40+hand.x)/80,(24+hand.y)/104);
     layer.style=d[slot];layer.dye=dye;layer.rig=rig;layer.facing=facing;
    }
    const {image}=layer;
    if(!image.visible)image.setVisible(true);
    const depth=y+(slot==='head'?.88:slot==='coat'?(armored?.44:.6):facing==='north'?-.1:.92);
-   const top=y-Math.abs(Math.sin(phase))*ART.actorScale;
-   const left=x+(slot==='hand'?Math.sin(phase)*1.6:0);
+   const swing=Math.sin(phase);
+   let top=y-Math.abs(swing)*ART.actorScale,left=x;
+   if(slot==='hand'){
+    left+=hand.x*ART.actorScale+hand.sign*swing*1.6;
+    top+=(hand.y-72)*ART.actorScale;
+    const tilt=hand.sign*swing*(d.hand==='ranger'?-.18:d.hand==='warrior'?.04:.085);
+    if(image.rotation!==tilt)image.setRotation(tilt);
+   }
    if(image.x!==left||image.y!==top)image.setPosition(left,top);
    if(image.depth!==depth)image.setDepth(depth);
   }

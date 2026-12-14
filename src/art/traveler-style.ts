@@ -4,6 +4,13 @@ import type {Facing} from './kit.ts';
 import {KERCHIEF_RIG_WIDTH} from './field-kerchief.ts';
 import {residentArt} from './variety.ts';
 
+// The grip stays fixed on the sleeve as carried objects swing around it.
+export function grip(rig:string,facing:Facing){
+ const sign=facing==='north'||facing==='west'?-1:1;
+ const reach=facing==='east'||facing==='west'?6:12;
+ return {reach,x:sign*reach*KERCHIEF_RIG_WIDTH[residentArt(rig)],y:53,sign};
+}
+
 // Native resident coordinates, relative to the vertical centerline. The
 // extended artboard leaves twenty-four pixels above the hair for tall hats.
 export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d:Dress,slot:typeof SLOTS[number]){
@@ -18,7 +25,7 @@ export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d
  // the resident and other garments already share this canvas.
  const metal=d[slot]==='warrior'||d[slot]==='smith'||slot==='hand';
  const half=slot==='hand'?10:15;
- const sun=facing==='west'?-1:1;
+ const sun=facing==='west'||(back&&slot==='hand')?-1:1;
  const glaze=c.createLinearGradient(-half*sun,0,half*sun,metal?2:6);
  glaze.addColorStop(0,metal?'#fff3bf25':'#fff2c30a');
  glaze.addColorStop(metal ? .24 : .28,metal?'#fff7d583':'#ffe9b946');
@@ -202,50 +209,70 @@ export function paintStyle(c:CanvasRenderingContext2D,rig:string,facing:Facing,d
  }
  if(slot==='hand'){
   if(back)c.scale(-1,1);
-  const hand=side?6:12;
-  c.translate(hand,53);
+  const anchor=grip(rig,facing);
+  c.translate(anchor.reach,anchor.y);
+  // Leave a clear outline on the broadest rig, including the float.
+  if(!side)c.scale(.89,1);
   if(d.hand==='angler'){
    line('M-2 8 Q12 -38 20 -35',ink,3.5);
    line('M-2 8 Q12 -38 20 -35','#deb479',1.6);
    line('M20 -35 L22 -8','#ebfbd9',1);
-   dot(22,-6,2.5,'#ed6249');dot(1,-3,3,gold);
+   dot(22,-6,2.5,'#ed6249');line('M20 -6 H24','#fff5cc',1.3);
+   dot(1,-3,3,gold);dot(1,-3,1,leather);
+   line('M6 -14 L8 -13 M11 -25 L13 -24',navy,1.4);
   }else if(d.hand==='ranger'){
+   dot(5,7,13,'#ffbe3e1c','#ffbe3e08');
+   dot(5,7,9,'#ffcb4830','#ffca5212');
    line('M0 0 Q5 -10 10 0',ink,2);
+   line('M1 -1 Q4 -7 7 -3',gold,1);
    path('M-2 3 L5 -2 L12 3 L10 14 H0Z','#a76232');
    path('M1 4 H9 L8 11 H2Z','#ffce55');
-   line('M4 6 L5 9','#fff5be',2);
+   line('M0 3 H10 M0 13 H10',gold,1.3);
+   path('M3 9 Q3 7 6 5 Q9 11 5 11 Q3 11 3 9Z','#fffde0',ink,0);
+   line('M8 5 V10','#c4662d',1);
   }else if(d.hand==='smith'){
    line('M-3 6 L11 -13 L9 -18 M3 6 L6 -13 L13 -17',ink,4);
    line('M-3 6 L11 -13 L9 -18 M3 6 L6 -13 L13 -17',steel,1.8);
    path('M7 -18 L11 -23 L16 -19 L13 -15Z','#ef7840');
+   line('M9 -18 L11 -21 L13 -19','#fff6a3',1.6);
    dot(4,-5,2,gold);
   }else if(d.hand==='carpenter'){
    line('M0 5 L5 -13 H17',ink,6);
    line('M0 5 L5 -13 H17','#e9a448',3.5);
    line('M8 -14 V-12 M12 -14 V-12 M1 -4 H4 M2 -8 H5',ink,1);
+   line('M6 -14 H15','#fff1a6',1);
    dot(5,-13,2,gold);
   }else if(d.hand==='sage'){
    line('M-1 15 L5 -24 C5 -39 19 -31 12 -25',ink,5);
    line('M-1 15 L5 -24 C5 -39 19 -31 12 -25','#c39158',2.4);
    path('M5 -19 Q15 -21 15 -14 Q8 -12 5 -19Z','#a1d463');
+   line('M6 -18 L12 -16','#37623b',1);
+   dot(9,-26,2.6,'#e56543');
   }else if(d.hand==='tide'){
+   dot(7,-25,10,'#6ffff927','#50fff609');
    line('M0 9 L7 -22',ink,5);line('M0 9 L7 -22',gold,2.3);
    path('M7 -17 L0 -24 L4 -30 L7 -24 L13 -28 L14 -22Z','#2b8398');
-   dot(7,-25,4,'#e3fffe');
+   dot(7,-25,4,'#81efeb');
+   line('M5 -25 L7 -27 L9 -25','#faffec',1.6);
+   line('M3 -13 L7 -12 M2 -10 L6 -9',navy,1.4);
   }else if(d.hand==='wizard'){
    if(side)c.rotate(.32);
    line('M-1 15 L3 -24 L0 -30 M3 -24 L8 -29',ink,4.5);
    line('M-1 15 L3 -24 L0 -30 M3 -24 L8 -29','#ba814e',2.1);
    dot(4,-31,7,'#88f4ee33','#94fff433');
    path('M4 -38 L9 -31 L4 -25 L-1 -31Z','#51cfcf');line('M2 -31 L4 -35','#ebffff',2);
-   line('M0 -8 L4 -8',gold,2);
+   path('M4 -37 L8 -31 L4 -26 L5 -31Z','#326687',ink,0);
+   line('M0 -8 L4 -8 M1 -12 L4 -12',gold,2);
   }else if(d.hand==='warrior'){
    path('M-8 -10 Q1 -14 10 -10 L9 2 Q7 10 1 13 Q-6 10 -7 2Z',gold);
    path('M-5 -8 Q1 -10 7 -8 L6 2 L1 9 L-4 2Z','#883c33');
+   line('M-6 -9 Q0 -12 8 -9','#fff4bc',1.3);
    line('M1 -7 V6 M-3 -2 H5',gold,1.6);dot(1,-2,3,steel);
   }else if(d.hand==='crafter'){
    c.rotate(.36);line('M0 6 V-15',ink,5);line('M0 6 V-15','#e1a562',2.5);
    path('M-7 -19 H7 V-10 H-7Z','#8f5331');line('M-5 -17 H5','#edb66c',2);
+   path('M-6 -19 L-3 -22 H9 L7 -19Z','#c78c50',ink,1);
+   path('M7 -19 L9 -22 V-13 L7 -10Z','#693a26',ink,1);
    line('M-5 -18 V-11 M5 -18 V-11','#58483c',2);
   }
  }

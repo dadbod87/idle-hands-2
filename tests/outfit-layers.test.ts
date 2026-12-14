@@ -9,6 +9,7 @@ test('ten wardrobes recycle surfaces through turns, dyes, idle frames and depart
  const prior=Object.getOwnPropertyDescriptor(globalThis,'Path2D');
  Object.defineProperty(globalThis,'Path2D',{configurable:true,value:class{}});
  t.after(()=>{if(prior)Object.defineProperty(globalThis,'Path2D',prior);else Reflect.deleteProperty(globalThis,'Path2D');});
+ const rotations:number[]=[];
  const keys=new Set<string>();
  let refreshes=0,created=0;
  const ctx=new Proxy({},{get:(_,key)=>key==='createLinearGradient'?()=>({
@@ -27,7 +28,7 @@ test('ten wardrobes recycle surfaces through turns, dyes, idle frames and depart
   },
   add:{image(){
    let release=()=>{};
-   const image={visible:true,setOrigin:()=>image,setScale:()=>image,setPosition(){},setDepth(){},
+   const image={visible:true,setOrigin:()=>image,setScale:()=>image,setPosition(){},setDepth(){},setRotation(value:number){rotations.push(value);},
     once:(event:string,fn:()=>void)=>{assert.equal(event,'destroy');release=fn;},
     setVisible:(visible:boolean)=>image.visible=visible,destroy:()=>release()};
    return image;
@@ -45,6 +46,17 @@ test('ten wardrobes recycle surfaces through turns, dyes, idle frames and depart
    view.paint(scene,undefined,id,facing,1,2,0,true);
   }
  }
+ const wearer=group[0]!;
+ const swings=(facing:'west'|'east',style:'ranger'|'warrior')=>{
+  rotations.length=0;
+  for(const frame of [2,5,0])wearer.paint(scene,dressSet(style),'crew-bea-1',facing,20,60,frame,false);
+  assert.ok(rotations[0]!*rotations[1]!<0);
+  assert.ok(rotations[2]===0);
+  return rotations[0]!;
+ };
+ const east=swings('east','ranger');
+ assert.equal(swings('west','ranger'),-east);
+ assert.ok(Math.abs(swings('east','warrior'))<Math.abs(east));
  assert.equal(created,30);assert.equal(keys.size,30);
  for(const view of group)view.destroy();
  assert.equal(keys.size,0);

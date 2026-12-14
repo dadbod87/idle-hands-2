@@ -43,3 +43,46 @@ test('Lunges settle inside the chamber and leave the player room to counter at e
   assert.equal(swingAtHopper(foe,player,true)?.hit,'counter');
  }
 });
+
+import {HOPPER_MOVEMENT,type HopperMotion} from '../src/game/pumpworks-chase.ts';
+import {rushLanding} from '../src/game/pursuit.ts';
+
+test('a spent lunge springs back to the same shoulder without a last-frame jump',()=>{
+ const aim={x:16,y:8};
+ const gap=(a:typeof aim,b:typeof aim)=>Math.hypot(a.x-b.x,a.y-b.y);
+ for(const guard of [0,1])for(const dt of [1/120,1/60,1/30,.05,.055,.065]){
+  for(const length of [0,.5,1.5,2.25])for(let i=0;i<16;i++){
+   const angle=i*Math.PI/8;
+   const origin={x:aim.x+length*Math.cos(angle),y:aim.y+length*Math.sin(angle)};
+   const landing=rushLanding(origin,aim,aim,hopperLeash,1.28);
+   let m:HopperMotion={...freshHopper(),phase:'charge',origin,aim,feet:origin,guard};
+   let hit=0,frames=0;
+   for(let tick=0;tick<40&&m.phase==='charge';tick++){
+    const result=stepHopper(m,aim,dt),next=result.motion;
+    assert.ok(gap(next.feet,m.feet)<=dt*17+1e-8);
+    if(result.impact){
+     assert.equal(result.impact,guard?'braced':'hit');
+     const reaches=length*(1-next.elapsed/HOPPER_MOVEMENT.chargeSeconds);
+     assert.ok(reaches<=HOPPER_MOVEMENT.impactRadius+1e-8);
+     if(tick)assert.ok(gap(m.feet,aim)>HOPPER_MOVEMENT.impactRadius-1e-8);
+     hit++;
+    }
+    if(m.contact){
+     assert.ok(gap(next.feet,landing)<=gap(m.feet,landing)+1e-8);
+     assert.ok(hopperLeash(next.feet));
+     if(next.phase==='charge'){
+      assert.deepEqual(next.aim,aim);
+      assert.ok(swingAtHopper(next,aim,true)?.deflected);
+      frames++;
+     }
+    }
+    m=next;
+   }
+   assert.equal(hit,1);
+   assert.ok(frames>0);
+   assert.deepEqual(m.feet,landing);
+   assert.equal(m.phase,'recover');
+   assert.equal(swingAtHopper(m,aim,true)?.hit,'counter');
+  }
+ }
+});

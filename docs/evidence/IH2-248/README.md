@@ -755,3 +755,9 @@ The shared Journal links each trade title to the Title office using the same dee
 Three original miniature shields illustrate Hem and Hammer, First Chair, Anvil and Thread Count in the Journal and Title office. The two-client case now checks that tracking advances from 1/5 to 2/5 after a real forge collection, while Tailoring stays at 2/5. All three shield images decoded at 320 pixels.
 
 An additional isolated touch rehearsal seeded a fictional veteran with 27 Smithing marks, 26 field Tailoring marks and one collected garment mark. All three titles could be worn in turn. After reload the enlarged Bag portrait still showed Thread Count. Inspected the 320-pixel Journal, Title office and Bag images. Build, the shared case, 16 focused checks and solo title navigation at 320, 667 and 1280 passed. The previous logic run passed 962 with 86 skipped plus design, plan and pinned checks. The separate 31c32cc1 Pumpworks run passed 51 browser cases.
+
+### December 14 · Spring away from contact
+
+The hopper used to pass through a stationary resident and shift to the shoulder on the last tick. On a confirmed lunge it now spends the remaining flight moving out to that shoulder. The segment still determines contact, including the first point inside the impact circle on a long frame. A dodge keeps its original landing. An early block still takes normal recovery.
+
+69 focused tests and 21 disposable database checks passed. The new movement sweep covers 768 stationary combinations across six frame lengths, four distances, 16 headings and both guard states. Each case verifies one impact, retained shell until recovery, a bounded step, the original shoulder and a reachable counter. A last-tick entry into danger still resolves immediately.

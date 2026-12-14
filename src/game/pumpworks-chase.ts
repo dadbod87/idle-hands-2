@@ -67,6 +67,15 @@ function segmentDistance(p:Point,a:Point,b:Point){
  const along=length>0?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/length,0,1):0;
  return distance(p,mix(a,b,along));
 }
+// Called only for a confirmed swept contact. Split that tick at the first
+// point on the contact circle, so slower frames still have time to rebound.
+function impactFraction(a:Point,b:Point,player:Point,radius:number){
+ const dx=b.x-a.x,dy=b.y-a.y,length=dx*dx+dy*dy;
+ const px=player.x-a.x,py=player.y-a.y,outside=px*px+py*py-radius*radius;
+ if(!length||outside<=0)return 0;
+ const dot=px*dx+py*dy;
+ return clamp((dot-Math.sqrt(Math.max(0,dot*dot-length*outside)))/length,0,1);
+}
 // Assess only the path still ahead. A player can cut behind a passing
 // lunge, but cannot erase contact that was confirmed on an earlier step.
 export function clearOfHopper(m:HopperMotion,feet:Point){
@@ -107,8 +116,20 @@ export function stepHopper(state:HopperMotion,player:Point,seconds:number,enemyH
    const meets=splash?distance(player,next)<=rules.splashRadius:segmentDistance(player,active.feet,next)<=rules.impactRadius;
    const landed=!active.contact&&meets;
    const contact=active.contact||landed;
-   const feet=active.elapsed>=rules.chargeSeconds&&contact&&!splash
-    ?rushLanding(active.origin!,next,player,inside,1.28):next;
+   // Once the hit is spent, spring back during the remaining flight instead
+   // of passing through the resident and snapping sideways on the last tick.
+   // Keep the contact tick, locked lane and final shoulder choice unchanged.
+   let feet=next;
+   if(contact&&!splash){
+    const landing=rushLanding(active.origin!,active.aim!,player,inside,1.28);
+    if(active.elapsed>=rules.chargeSeconds)feet=landing;
+    else{
+     const fraction=landed?impactFraction(active.feet,next,player,rules.impactRadius):0;
+     const from=landed?mix(active.feet,next,fraction):active.feet;
+     const remaining=rules.chargeSeconds-state.elapsed-dt*fraction;
+     feet=mix(from,landing,dt*(1-fraction)/remaining);
+    }
+   }
    const nextState={...active,feet,contact};
    return result(active.elapsed>=rules.chargeSeconds?setPhase(nextState,'recover',{
     aim:null,origin:null,counterUsed:false,

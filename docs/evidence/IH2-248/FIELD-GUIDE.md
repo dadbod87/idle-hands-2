@@ -109,3 +109,9 @@ In the solo game try Saved gear sets in Bag. Save your worn pieces, change gear 
 ## Sit for the exam
 
 From Footwork School try Pop quiz for two rushes and two sweeps in a surprise order. Your starting speed sets the pace for all four. Open Volume & attack sounds and turn Sound on to identify mystery cues. Replay the same cue as often as you like. Reduce motion in Practice suppresses the moving trail, acorn sparks and animated tumble. The device preference always takes priority.
+
+## Give the clerk a job
+
+Open Title office in Journal. Choose an unearned honor and Track this title. Close the entry and check the next requirement. Reopen Journal after making progress. For Professor of Ducking reach rank four in one combat skill. Visiting Instructor needs rank two in three combat skills. Company residents can also pursue Hem and Hammer, First Chair, Anvil and Thread Count.
+
+Wear an earned title and track a different goal. Tracking should leave your Bag portrait unchanged. When the new title is ready, wear it deliberately or keep the old one. The clerk does not accept a change of hat as evidence of a promotion.

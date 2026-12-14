@@ -315,7 +315,7 @@ export class WorkshopUI {
   const claim=this.button('Collect finished work',()=>this.dispatch({kind:'claim'}),'destination');claim.dataset.claim='';claim.setAttribute('aria-describedby','bench-work-detail');detail.id='bench-work-detail';detail.tabIndex=0;const bag=this.button('Open bag',()=>{
    const recipe=work.dataset.recipe;
    this.showInventory(false,RECIPE_IDS.includes(recipe as RecipeId)?recipe as RecipeId:undefined);
-  },'destination');const collected=document.createElement('span');collected.textContent='✓ Collected';collected.setAttribute('aria-hidden','true');collected.className='bench-bag-confirmation';bag.prepend(collected);bag.dataset.benchBag='';bag.setAttribute('aria-describedby','bench-work-detail');bag.hidden=true;work.append(title,job,detail,claim,bag);b.append(work);
+  },'destination');bag.dataset.benchBag='';bag.setAttribute('aria-describedby','bench-work-detail');bag.hidden=true;work.append(title,job,detail,claim,bag);b.append(work);
   const outing=document.createElement('section');
   outing.className='bench-outing';
   outing.dataset.benchOuting='';
@@ -1106,8 +1106,9 @@ export class WorkshopUI {
    if(!this.remote&&!this.saved)detail='Local save failed. Keep this tab open; reloading will lose this work.';
    else if(collected){
     if(firstPlanter)detail='Place it to unlock bridge kits.';
-    else if(workCard.dataset.recipe==='bridge-kit')detail='Collected. Open your bag to inspect the kit.';
-    else detail='Collected. Open your bag to inspect or place it.';
+    else if(workCard.dataset.recipe==='bridge-kit')detail='Find the kit in the Materials pocket.';
+    else if(isYardOnlyFurnishing(workCard.dataset.recipe))detail='Furniture pocket · '+YARD_ONLY_FURNISHING;
+    else detail='Furniture pocket · Inspect it or place it indoors.';
    }
    paintText(workCard.querySelector('[data-bench-work-detail]'),detail);
    const bag=workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!;

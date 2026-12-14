@@ -111,6 +111,11 @@ try{
     assert.deepEqual(done.placements,start.placements);
     assert.equal(done.revision,paid.revision+1);
     await snap('collected');
+    await open(page.locator('[data-bench-bag]'));
+    const item=page.locator('[data-bag-item=apothecary-cabinet]');
+    await item.waitFor();
+    assert.ok(await item.evaluate(el=>el.contains(document.activeElement)));
+    await snap('bag');
     await page.reload();
     await page.waitForFunction(()=>window.__pilot?.metrics().ready);
     assert.deepEqual(await kept(),done);

@@ -52,3 +52,40 @@ export function warmup(kind:'rush'|'sweep',slow:boolean){
  drill.attempt.state.message=kind==='rush'?'Step sideways out of the stripe.':'Back out of the fan or circle behind.';
  return drill;
 }
+
+// A shuffled pair of each tell. Only completed drills advance the paper.
+// Pausing keeps the current question and never rerolls a hard one.
+export class FootworkQuiz{
+ private paper:('rush'|'sweep')[]=[];
+ private index=0;
+ private passed=0;
+ private slow=false;
+ private best=[0,0];
+ get active(){return this.index<this.paper.length;}
+ get label(){return this.active?'Next question · '+(this.index+1)+'/4':'Pop quiz · Four dodges';}
+ get pace(){return this.slow;}
+ ask(slow:boolean,random=Math.random){
+  if(!this.active){
+   this.index=this.passed=0;
+   this.slow=slow;
+   this.paper=['rush','sweep','rush','sweep'];
+   for(let i=3;i>0;i--){
+    const j=Math.floor(random()*(i+1));
+    [this.paper[i],this.paper[j]]=[this.paper[j]!,this.paper[i]!];
+   }
+  }
+  return this.paper[this.index]!;
+ }
+ mark(result:Rehearsal['outcome']){
+  if(!this.active)return '';
+  if(!result)return 'Question paused. The examiner has not turned the page.';
+  if(result==='clear')this.passed++;
+  this.index++;
+  const count=this.passed+'/'+this.index+' clear';
+  if(this.active)return count+' · '+(this.slow?'70%':'Full speed')+' until the last question.';
+  const slot=this.slow?1:0;
+  this.best[slot]=Math.max(this.best[slot]!,this.passed);
+  return count+' · Best at '+(this.slow?'70%':'full speed')+' '+this.best[slot]+'/4. '+
+   (this.passed===4?'Diploma awarded. The signature is a muddy paw.':'The examiner recommends more fieldwork.');
+ }
+}

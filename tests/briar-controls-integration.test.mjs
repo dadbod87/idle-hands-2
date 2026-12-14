@@ -127,6 +127,20 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.equal(sources.length,6);
   volume('song',0);
   assert.equal(get('songLevel').textContent,'0%');
+  document.body=new Element('body');
+  get('quiz').scrollIntoView=()=>{};
+  const parked=structuredClone(snapshot.field);
+  for(let q=0;q<4;q++){
+   get('quiz').click();
+   for(let i=0;i<80&&!panel.open;i++)await tick();
+   assert.equal(panel.open,true);
+   assert.equal(document.activeElement,get('quiz'));
+   assert.match(get('marks').textContent,new RegExp('0/'+(q+1)+' clear'));
+  }
+  assert.match(get('marks').textContent,/Best at full speed/);
+  get('resume').click();await tick();
+  assert.equal(snapshot.field.health,parked.health);
+  get('menu').click();
   const before=snapshot.serverAt;
   await tick();
   assert.equal(snapshot.serverAt,before);

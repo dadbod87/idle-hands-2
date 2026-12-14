@@ -1,3 +1,4 @@
+import {FootworkQuiz} from './rehearsal.ts';
 import {landingGuide} from './quickstep.ts';
 import {Tumble} from './sit-down.ts';
 import {ClearingPad,type PadAction} from './controller.ts';
@@ -274,6 +275,17 @@ const hud=new BriarControls(get('briar-controls'),{
   return {ok:true,message:view.field.message};
  },
 });
+const quiz=new FootworkQuiz();
+let testing=false;
+get('quiz').onclick=()=>{
+ if(drill||court)return;
+ const kind=quiz.ask(original.slow);
+ const example=warmup(kind,quiz.pace);
+ if(!example)return;
+ testing=true;
+ example.attempt.state.message='Read the warning and dodge.';
+ beginDrill(example,kind);
+};
 get('rehearse').onclick=()=>{
  if(!original.lastHit||drill)return;
  beginDrill(new Rehearsal(original.lastHit,original.slow));
@@ -302,6 +314,12 @@ function pause(){
  get('court-sheet').hidden=true;
  const school=drill&&lessonKind;
  if(school&&drill?.outcome==='clear')passes[school]++;
+ const quizReturn=testing;
+ if(testing){
+  get('marks').textContent=quiz.mark(drill?.outcome);
+  get('quiz').textContent=quiz.label;
+  testing=false;
+ }
  const comparison=school?undefined:drill?.comparison;
  const drillNote=drill?.note;
  if(drill){
@@ -360,8 +378,9 @@ function pause(){
  }
  get('score').textContent=report&&bout.done?[report.summary,report.detail,report.streak,report.goal].join('\n'):'';
  panel.showModal();mix();panel.scrollTop=0;hud.paint();
- get(school??(drillNote?'rehearse':bout.continuing?'continue':bout.done?'replay':'resume')).focus({preventScroll:true});
- if(drillNote)panel.scrollTop=0;
+ get(quizReturn?'quiz':school??(drillNote?'rehearse':bout.continuing?'continue':bout.done?'replay':'resume')).focus({preventScroll:true});
+ if(quizReturn)get('quiz').scrollIntoView({block:'nearest'});
+ else if(drillNote)panel.scrollTop=0;
 }
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();

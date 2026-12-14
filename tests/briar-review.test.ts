@@ -1,5 +1,5 @@
 import {Quickstep,landingGuide} from '../tools/briar/quickstep.ts';
-import {Rehearsal,warmup} from '../tools/briar/rehearsal.ts';
+import {FootworkQuiz,Rehearsal,warmup} from '../tools/briar/rehearsal.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SoloBout} from '../tools/briar/session.ts';
@@ -137,4 +137,23 @@ test('Landing preview stays silent when a burst could catch the corner of scener
  const heading={x:Math.cos(angle),y:Math.sin(angle)};
  const player={x:8.27,y:8.06};
  assert.equal(landingGuide({...start,player},heading),undefined);
+});
+
+test('Pop quiz balances both tells, keeps interrupted questions and separates speed records',()=>{
+ const exam=new FootworkQuiz();
+ for(const slow of [false,true,false]){
+  const questions=[];
+  let note='';
+  for(let n=0;n<4;n++){
+   const kind=exam.ask(slow,()=>.2);
+   questions.push(kind);
+   assert.match(exam.mark(undefined),/paused/);
+   assert.equal(exam.ask(!slow),kind);
+   assert.equal(exam.pace,slow);
+   note=exam.mark(slow?'retreat':'clear');
+  }
+  assert.deepEqual(questions.sort(),['rush','rush','sweep','sweep']);
+  assert.match(note,slow?/70% 0\/4/:/full speed 4\/4.*muddy paw/);
+  assert.equal(exam.active,false);
+ }
 });

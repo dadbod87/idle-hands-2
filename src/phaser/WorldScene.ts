@@ -69,6 +69,7 @@ import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperSteps,hopperOpen,practiceReachHint
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD,MOSSBANK_STOPS,MOSSBANK_TREES} from '../game/mossbank-room.ts';
 import {FORGE_STOP,HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR} from '../game/pumpworks-room.ts';
 import {HOPPER_HEALTH,type PumpworksState} from '../game/pumpworks.ts';
+import {borderFinish,propertyBorder,frontWalk} from './PropertyBorder.ts';
 import {TownGreetings} from './TownGreeting.ts';
 import {activeWave,waveRoom} from '../game/town-wave.ts';
 import type {EarnedHeadwear} from '../game/earned-headwear.ts';
@@ -341,7 +342,7 @@ export class WorldScene extends Phaser.Scene {
   private residentialLife?:ResidentialLife;
   private streetPlotKey='';private streetWindows:Array<{x:number;y:number;width:number;height:number}>=[];
   private streetPlots:Array<{id:string;ownerId:string|null;ownerName?:string;level:1|2;planId?:string|null;yard?:Record<string,string|null>;letterboxMotif?:string|null;birdBox?:true}>=[];private streetDirty=true;
-  private streetViews:Array<{slot:number;plotId:string|null;image:Phaser.GameObjects.Image;boundary:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text}>=[];
+  private streetViews:Array<{slot:number;plotId:string|null;image:Phaser.GameObjects.Image;boundary:Phaser.GameObjects.Image;gate?:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text}>=[];
   set neighborhoodPlots(value:typeof this.streetPlots){const key=JSON.stringify(value.map(p=>[p.id,p.ownerId,p.ownerName,p.level,p.planId,p.yard,p.letterboxMotif,p.birdBox]));if(key===this.streetPlotKey)return;this.streetPlotKey=key;this.streetPlots=value;this.streetDirty=true;}
   homePlotId?:string;homeOwnerName='Resident';homeLevel=1;houseLevel=0;
   onSteer?:()=>void;
@@ -1949,7 +1950,7 @@ export class WorldScene extends Phaser.Scene {
       this.add.graphics().fillStyle(0xa6b48e).fillRect(-8192,-8192,18432,18432).setDepth(-2000);
       this.residentialLife=new ResidentialLife(this);
       for(const [x,y,variant]of [[3,12,'daisies'],[61,20,'lavender'],[5,60,'lavender'],[48,60,'daisies']]as const){const meta=residentialArt('residential-verge-'+variant);this.add.image(x*TILE,y*TILE,meta.id).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height).setDepth(-900);}
-      for(const p of PARCELS){const x=p.foot.x*TILE,y=p.foot.y*TILE;const boundary=this.add.image(x,y,'home-site-boundary').setOrigin(.5,240/248).setDepth(y-.2).setVisible(false);const home=this.add.image(x,y,'future-home-site').setOrigin(.5,240/248).setDepth(y);this.occluders.push({image:home,x:x-104,y,width:208,height:240});const tag=this.add.text(x,(p.front.y+1.1)*TILE,'',{fontFamily:'Georgia',fontSize:12,color:'#253c34',backgroundColor:'#f8f1df',padding:{x:5,y:4},align:'center',wordWrap:{width:210}}).setOrigin(.5,0).setDepth(y+2);this.streetViews.push({slot:p.slot,plotId:null,image:home,boundary,label:tag});}
+      for(const p of PARCELS){const x=p.foot.x*TILE,y=p.foot.y*TILE;frontWalk(this,p.slot,x,y);const boundary=this.add.image(x,y,'home-site-boundary').setOrigin(.5,240/248).setDepth(y-.2).setVisible(false);const home=this.add.image(x,y,'future-home-site').setOrigin(.5,240/248).setDepth(y);this.occluders.push({image:home,x:x-104,y,width:208,height:240});const tag=this.add.text(x,(p.front.y+1.1)*TILE,'',{fontFamily:'Georgia',fontSize:12,fontStyle:'bold',color:'#fff1cd',backgroundColor:'#244239',padding:{x:7,y:4},align:'center',wordWrap:{width:210}}).setOrigin(.5,0).setDepth(y+2);this.streetViews.push({slot:p.slot,plotId:null,image:home,boundary,label:tag});}
       for(const[row,street]of STREETS.entries())label(31.5,18+row*13,street);
       const sign=gardenArt('garden-registry');const streetIndex=this.add.image(30*TILE,4.8*TILE,sign.id).setOrigin(sign.foot!.x/sign.width,sign.foot!.y/sign.height).setDepth(4.8*TILE);gardenTrim(this,streetIndex);label(29.5,5.25,'Street directory');label(31.5,1.1,'Town square ↑');
       for(const[index,[x,y,kind]]of NEIGHBORHOOD_TREES.entries()){const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;for(const layer of['trunk','canopy']){const view=this.add.image(x*TILE,y*TILE,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(y*TILE+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:view,phase:index*1.7,baseX:x*TILE});this.occluders.push({image:view,x:x*TILE-50,y:y*TILE,width:100,height:105});}}}
@@ -2577,9 +2578,18 @@ export class WorldScene extends Phaser.Scene {
     const chimneys:ChimneyAnchor[]=[],birds:BirdAnchor[]=[];
     for(const view of this.streetViews){
       const parcel=PARCELS[view.slot-1],plot=this.streetPlots.find(p=>{const a=addressForPlot(p.id);return a.block===this.districtId&&a.slot===view.slot;});
-      view.plotId=plot?.id??null;view.boundary.setVisible(!!plot);
+      view.plotId=plot?.id??null;view.boundary.setVisible(!!plot);view.gate?.setVisible(!!plot);
       if(plot){const meta=homeExteriorForPlot(plot.id,plot.level,plot.planId),left=parcel.foot.x*TILE-meta.foot.x,top=parcel.foot.y*TILE-meta.foot.y;
         finishHouse(this,meta);
+        const finish=borderFinish(plot.id);
+        const rails=propertyBorder(this,finish,false),gate=propertyBorder(this,finish,true);
+        if(rails&&gate){
+          const footprint=plot.planId?contractPlan(plot.planId):parcel.building;
+          const sx=footprint.width/6.5,sy=footprint.height/7.5;
+          view.boundary.setTexture(rails).setOrigin(.5,260/308).setScale(sx,sy);
+          view.gate??=this.add.image(view.image.x,view.image.y,gate).setOrigin(.5,77/94).setDepth(view.image.y+.05);
+          view.gate.setTexture(gate).setScale(sx,1).setVisible(true);
+        }
         view.image.setTexture(meta.id).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height);const o=this.occluders.find(o=>o.image===view.image);if(o){o.x=parcel.foot.x*TILE-(plot.planId?contractPlan(plot.planId).width*TILE/2:104);o.y=parcel.foot.y*TILE;o.width=plot.planId?contractPlan(plot.planId).width*TILE:208;o.height=plot.planId?contractPlan(plot.planId).height*TILE+20:240;}for(const box of meta.lightingWindows)this.streetWindows.push({...box,x:left+box.x,y:top+box.y});
         chimneys.push({plotId:plot.id,slot:view.slot,x:left+meta.chimney.x,y:top+meta.chimney.y,depth:parcel.foot.y*TILE+.15});
       }else view.image.setTexture('future-home-site').setOrigin(.5,240/248);

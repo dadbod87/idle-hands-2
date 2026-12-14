@@ -1,0 +1,98 @@
+// Drive real Journal event handlers and the live workshop reducer. This
+// harness provides no rendering or layout; those checks belong in Chrome.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as modules from 'node:module';
+import {applyWorkshop,createWorkshop} from '../src/game/live-workshop.ts';
+import {planKey} from '../src/game/room-plans.ts';
+
+class Node {
+ constructor(tag){this.tag=tag;}
+ children=[];dataset={};isConnected=true;hidden=false;disabled=false;value='';textContent='';
+ append(...nodes){this.children.push(...nodes);}
+ replaceChildren(...nodes){
+  for(const node of this.children)if(typeof node==='object')node.isConnected=false;
+  this.children=nodes;
+ }
+ setAttribute(key,value){this[key]=value;}
+ focus(){this.focused=true;}
+ querySelector(tag){return this.children.find(n=>n.tag===tag);}
+ click(){assert.ok(this.isConnected&&!this.hidden&&!this.disabled,this.textContent);this.onclick();}
+ button(label){
+  const node=this.children.find(n=>n.tag==='button'&&n.textContent.startsWith(label));
+  assert.ok(node,label);return node;
+ }
+}
+test('Journal handles previews, competing edits, lost ownership and choices across reopens',{skip:!modules.registerHooks},async()=>{
+ const values=new Map();
+ const previous=new Map();
+ const hooks=modules.registerHooks({resolve(id,ctx,next){
+  return id.endsWith('.css')?{shortCircuit:true,url:'data:text/javascript,export default null'}:next(id,ctx);
+ }});
+ try{
+  for(const [key,value] of Object.entries({
+   document:{createElement:tag=>new Node(tag)},Option:class{constructor(text,value){Object.assign(this,{text,value});}},
+   localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},
+  })){
+   previous.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
+   Object.defineProperty(globalThis,key,{value,configurable:true});
+  }
+  const {roomPlans}=await import('../src/ui/room-plans.ts');
+  const {mouseHearing,residentDeeds}=await import('../src/ui/mouse-hearing.ts');
+  let owner='ada',s=createWorkshop(10),submissions=0,preview;
+  s.owned.stool=1;s.placements['north-west']='stool';
+  const host={read:()=>s,owner:()=>owner,inside:()=>true,
+   render:room=>{preview=room;return new Node('sample');},
+   submit:cmd=>{
+    const result=applyWorkshop(s,{...cmd,id:'restore-nook-'+(++submissions)},10);
+    assert.ok(result.ok,result.message);s=result.state;return result;
+   }};
+  const open=()=>{
+   const view=roomPlans(host);view.open=true;view.ontoggle();return view;
+  };
+  const first=open();
+  first.querySelector('input').value='Tea time';
+  first.button('Save current').click();
+  const key=planKey(owner,0),saved=values.get(key);
+  assert.ok(saved);
+  s=applyWorkshop(s,{kind:'place',prop:'stool',slot:'south-west',fromSlot:'north-west',id:'other-place',expectedRevision:0},10).state;
+  const second=open();
+  assert.equal(preview['north-west'],'stool');
+  second.button('Show current').click();
+  assert.equal(preview['south-west'],'stool');
+  second.button('Show saved').click();
+  second.button('Replace').click();second.button('Cancel').click();
+  assert.equal(values.get(key),saved);
+  owner='other';
+  second.button('Move').click();assert.equal(submissions,0);
+  owner='ada';
+  values.set(key,'{');
+  second.button('Move').click();assert.equal(submissions,0);
+  values.set(key,saved);
+  const third=open();
+  third.button('Move').click();
+  assert.equal(submissions,1);assert.equal(s.placements['north-west'],'stool');
+  assert.equal(s.owned.stool,1);
+  let changed=0;
+  const trial=()=>mouseHearing(host.owner,host.read,()=>changed++).querySelector('section');
+  assert.equal(trial().button('Ask for rent').disabled,true);
+  s.stats.planterPlacedAfterCraft=true;
+  trial().button('Ask for rent').click();
+  assert.equal(trial().button('Put it in writing').disabled,true);
+  s.garden.harvested.radish=1;
+  trial().button('Put it in writing').click();
+  s.cafe.totalServes=1;
+  const stale=trial();
+  trial().button('Demand a ruling').click();
+  stale.button('Settle over lunch').click();
+  assert.equal(changed,3);
+  assert.equal(residentDeeds(owner,s).at(-1).name,'Tenant of the Year');
+  assert.equal(residentDeeds('other',s).some(d=>d.id.startsWith('hearing-')),false);
+  trial().button('Reconsider').click();
+  trial().button('Settle over lunch').click();
+  assert.equal(residentDeeds(owner,s).at(-1).name,'Toll Collector');
+ }finally{
+  hooks.deregister();
+  for(const [key,old] of previous)if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key];
+ }
+});

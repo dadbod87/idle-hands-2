@@ -205,6 +205,36 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.equal(showSteps,true);
   assert.equal(snapshot.field.health,6);
   const step=get('briar-controls').children[1].children[2];
+  const savedSolo=structuredClone(snapshot.field);
+  get('menu').click();
+  get('court').click();
+  for(let seat=1;seat<=2;seat++){
+   await tick();
+   assert.match(get('pace').textContent,new RegExp('Player '+seat));
+   assert.equal(snapshot.field.health,6);
+   tap({x:12.5,y:10});
+   for(let n=0;n<600&&get('next').hidden;n++)await tick();
+   assert.equal(snapshot.field.health,0);
+   assert.equal(get('next').textContent,seat===1?'Pass to Player 2':'See verdict');
+   get('next').click();
+   assert.equal(get('court-sheet').hidden,false);
+   assert.equal(document.activeElement,get('court-next'));
+   if(seat===1)get('court-next').click();
+  }
+  assert.match(get('court-board').textContent,/^Draw/);
+  get('court-next').click();
+  await tick();
+  assert.match(get('pace').textContent,/Player 1/);
+  get('menu').click();
+  assert.equal(get('court-next').hidden,true);
+  get('court-leave').click();
+  await tick();
+  assert.deepEqual(snapshot.field.player,savedSolo.player);
+  assert.equal(snapshot.field.health,savedSolo.health);
+  get('menu').click();
+  assert.equal(get('court-sheet').hidden,true);
+  assert.match(get('ribbonCount').textContent,/4\/8/);
+  get('resume').click();
   const start=snapshot.field.player;
   window.fire('keydown',{code:'KeyQ',key:'q',target:canvas});
   await tick();

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {orientationMaterials,skillMilestone,tradeProgress,tradePromotion} from '../src/ui/workshop-progress.ts';
+import {orientationMaterials,skillMilestone,tradeProgress,tradePromotion,promotionReceipt} from '../src/ui/workshop-progress.ts';
 import {createWorkshop,RECIPES} from '../src/game/live-workshop.ts';
 
 test('the first planter route skips empty bins and never sends a working crafter back for materials',()=>{
@@ -34,6 +34,8 @@ test('confirmed work celebrates just the relevant level once',()=>{
  before.skills.gathering=29;
  after.skills.gathering=32;
  after.revision++;
+ assert.equal(promotionReceipt(before,after,'gather')?.cue,'trade-rank');
+ assert.equal(promotionReceipt(after,after,'gather'),undefined);
  assert.equal(tradePromotion(before,after,'gather'),' Gathering level 2 · Twig Inspector!');
  assert.equal(tradePromotion(before,after,'claim'),'');
  assert.equal(tradePromotion(after,after,'gather'),'');
@@ -146,6 +148,7 @@ test('an older workshop can wear its Gathering title but must collect job 120 fo
  assert.deepEqual(notes.find(d=>d.id==='master-making')?.goals,[{label:'Master Making · XP',have:119,need:120}]);
  const result=applyWorkshop(s,{kind:'claim',id:'mastery-finish',expectedRevision:s.revision},s.job!.readyAt);
  assert.ok(result.ok,result.message);
+ assert.equal(promotionReceipt(s,result.state,'claim')?.cue,'trade-mastery');
  assert.match(tradePromotion(s,result.state,'claim'),/Reason the Shed Stands! Wear your title/);
  const restored=loadWorkshop(JSON.parse(JSON.stringify(result.state)),s.job!.readyAt);
  assert.equal(restored.recovered,false);

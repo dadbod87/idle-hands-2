@@ -78,3 +78,24 @@ test('Skim does not silence the incoming splash and a prize bell leaves the winn
   for(const other of ['splash','opening','counter'] as const)assert.notEqual(cueLane(sound),cueLane(other));
  }
 });
+
+import {renderTradeChime} from '../src/audio/trade-chime.ts';
+import {AUDIO_RATE,audioMetrics} from '../src/design/audio-sketch.ts';
+test('rank chimes leave the tool attack clear and mastery adds an octave',()=>{
+ const rank=renderTradeChime('trade-rank',AUDIO_RATE);
+ const master=renderTradeChime('trade-mastery',AUDIO_RATE);
+ for(const [cue,clip] of [['trade-rank',rank],['trade-mastery',master]] as const){
+  const m=audioMetrics(clip);
+  assert.equal(effectChannel(cue),'activity');
+  assert.notEqual(cueLane(cue),cueLane('gather'));
+  assert.notEqual(cueLane(cue),cueLane('opening'));
+  assert.equal(m.first,0);
+  assert.equal(m.last,0);
+  assert.ok(m.peak<.18&&m.rms>.025&&m.maximumAdjacentDelta<.04);
+  assert.ok(clip.slice(0,.24*AUDIO_RATE).every(n=>n===0));
+  assert.deepEqual(renderTradeChime(cue,AUDIO_RATE),clip);
+ }
+ assert.deepEqual(rank.slice(0,.66*AUDIO_RATE),master.slice(0,.66*AUDIO_RATE));
+ assert.ok(audioMetrics(master.slice(AUDIO_RATE)).rms>.003);
+ assert.equal(cueLane('trade-rank'),cueLane('trade-mastery'));
+});

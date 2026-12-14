@@ -853,3 +853,46 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   expect((await evidence(page)).effects.length).toBe(before+9);
  });
 }
+
+import {applyWorkshop,REGEN_MS} from '../src/game/live-workshop.ts';
+for(const muted of [false,true]){
+ test('Saved trade rank answers the tool once with activity '+(muted?'muted':'audible'),async({page})=>{
+  const day=REGEN_MS*6,then=Date.now()-5*day;
+  let state=createWorkshop(then);
+  for(let i=0;i<4;i++){
+   const receipt=applyWorkshop(state,{kind:'gather',resource:'scrap',id:'trade-'+i,expectedRevision:state.revision},then+i*day);
+   expect(receipt.ok).toBe(true);
+   state=receipt.state;
+  }
+  expect(state.skills.gathering).toBe(24);
+  await instrument(page);
+  await page.addInitScript(s=>{
+   if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  },state);
+  await page.setViewportSize(muted?{width:320,height:640}:{width:1280,height:800});
+  await ready(page);
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await button('Sound settings').click();
+  await button('Turn on effects').click();
+  await expect(button('Turn off effects')).toBeVisible();
+  if(muted){
+   await page.getByText('Fine-tune sound effects',{exact:true}).click();
+   await page.locator('#mix-activity').press('Home');
+   await expect(page.locator('#mix-activity')).toHaveValue('0');
+  }
+  await button('Close panel').click();
+  await page.locator('#journal').click();
+  await page.getByText('Skills & town progress',{exact:true}).click();
+  await page.locator('[data-discipline="gathering"] button').press('Enter');
+  const collect=page.locator('[data-collect]');
+  await collect.waitFor({timeout:15000});
+  await collect.press('Enter');
+  await expect(page.locator('.collection-promotion')).toContainText('Twig Inspector');
+  await collect.press('Enter');
+  expect((await evidence(page)).effects).toEqual(muted?[]:[13451,21168]);
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  expect((await evidence(page)).effects).toEqual([]);
+  expect(await page.evaluate(()=>(window as any).__pilot.workshop().skills.gathering)).toBe(30);
+ });
+}

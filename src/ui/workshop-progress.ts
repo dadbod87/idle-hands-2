@@ -1,6 +1,7 @@
+import type {TradeCue} from '../audio/trade-chime.ts';
 import {CABINET_ID,furnishingRecipeLock} from '../game/bench-furnishings.ts';
 import {workshopTradesAt,tradeProgress,type Trade,type WorkshopTrade} from '../game/workshop-trades.ts';
-import {skillLevel,STORAGE_LIMIT,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
+import {STORAGE_LIMIT,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
 
 type LessonState=Pick<WorkshopState,'inventory'|'nodes'|'stats'|'job'>;
 
@@ -19,21 +20,20 @@ export {skillMilestone,tradeProgress} from '../game/workshop-trades.ts';
 
 // Only compare confirmed actions with the state they were based on. Loading
 // a town or replaying an old receipt must never announce a new level.
-export function tradePromotion(before:WorkshopState,after:WorkshopState,kind:unknown){
- if(after.revision!==before.revision+1)return '';
+export function promotionReceipt(before:WorkshopState,after:WorkshopState,kind:unknown):{message:string;cue:TradeCue}|undefined{
+ if(after.revision!==before.revision+1)return;
  const trade=kind==='carpentry'?'carpentry':kind==='garden'?'gardening':kind==='cafe-serve'?'cooking':null;
- if(trade){
-  const current=workshopTradesAt(after).find(row=>row.id===trade)!;
-  const previous=workshopTradesAt(before).find(row=>row.id===trade)!;
-  if(current.level<=previous.level)return '';
-  return ' '+current.name+' level '+current.level+' · '+current.title+'!'+(current.bar?'':' Wear your title in the Journal.');
- }
  const id=kind==='claim'?'making':kind==='gather'?'gathering':null;
- if(!id)return '';
- const xp=after.skills[id];
- if(skillLevel(xp)<=skillLevel(before.skills[id]))return '';
- const {name,level,title,bar}=tradeProgress(id,xp);
- return ' '+name+' level '+level+' · '+title+'!'+(bar?'':' Wear your title in the Journal.');
+ if(!trade&&!id)return;
+ const read=(state:WorkshopState)=>trade?workshopTradesAt(state).find(row=>row.id===trade)!:tradeProgress(id!,state.skills[id!]);
+ const {name,level,title,bar}=read(after);
+ if(level<=read(before).level)return;
+ return {message:' '+name+' level '+level+' · '+title+'!'+(bar?'':' Wear your title in the Journal.'),
+  cue:bar?'trade-rank':'trade-mastery'};
+}
+
+export function tradePromotion(before:WorkshopState,after:WorkshopState,kind:unknown){
+ return promotionReceipt(before,after,kind)?.message??'';
 }
 
 // Prefer a useful first planter ingredient, then replenish the leanest

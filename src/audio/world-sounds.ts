@@ -1,9 +1,10 @@
+import {renderTradeChime,type TradeCue} from './trade-chime.ts';
 import {POND_NOTES,renderPondBell,type PondNote} from './pond-bells.ts';
 import {FIELD_CUES,renderFieldCue,type FieldCue} from './combat-cues.ts';
 
 import {RIVER_CUES,renderRiverCue,type RiverCue} from './river-cues.ts';
 
-export type WorldCue = 'door' | 'gather' | 'craft' | FieldCue | RiverCue | PondNote;
+export type WorldCue = 'door' | 'gather' | 'craft' | TradeCue | FieldCue | RiverCue | PondNote;
 
 export const EFFECT_CHANNELS=['combat','activity','weather'] as const;
 export type EffectChannel=typeof EFFECT_CHANNELS[number];
@@ -11,6 +12,7 @@ export function effectChannel(cue:WorldCue):EffectChannel{
   return cue!=='equip'&&FIELD_CUES.some(c=>c===cue)?'combat':'activity';
 }
 export function cueLane(cue:WorldCue){
+  if(cue==='trade-rank'||cue==='trade-mastery')return 'promotion';
   if(cue==='opening')return 'opening';
   if(cue==='lunge'||cue==='double-croak'||cue==='splash'||cue==='briar-rustle'||cue==='sweep'||cue==='pressure')return 'warning';
   if(cue==='stamp'||cue==='seedpod'||cue==='contact'||cue==='block'||cue==='thud'||cue==='counter')return 'impact';
@@ -137,6 +139,7 @@ export class WorldSounds {
         this.clips.set(cue, buffer);
       };
       for(const cue of ['door','gather','craft'] as const)add(cue,renderAccent(cue));
+      for(const cue of ['trade-rank','trade-mastery'] as const)add(cue,renderTradeChime(cue,AUDIO_RATE));
       for(const cue of FIELD_CUES)add(cue,renderFieldCue(cue,AUDIO_RATE));
       for(const note of POND_NOTES)add(note,renderPondBell(note,AUDIO_RATE));
       for(const cue of RIVER_CUES)add(cue,renderRiverCue(cue,AUDIO_RATE));

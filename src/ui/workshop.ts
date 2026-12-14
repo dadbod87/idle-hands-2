@@ -12,7 +12,7 @@ import {RecipePin,nextIngredient} from './recipe-pin.ts';
 import {workshopSources} from './workshop-placement.ts';
 import {furnishingIcon} from '../game/home-identity.ts';
 import {matchesRecipe,recipeWords} from './recipe-search.ts';
-import {cookingPattern,orientationMaterials,practiceDepot,paintSkills,tradePromotion} from './workshop-progress.ts';
+import {cookingPattern,orientationMaterials,practiceDepot,paintSkills,promotionReceipt} from './workshop-progress.ts';
 import {pocketNote,pocketNames} from '../game/maker-pocket.ts';
 import {readPocket} from './maker-pocket.ts';
 import type {AlderBag} from '../game/bag.ts';
@@ -138,7 +138,9 @@ export class WorkshopUI {
    const receipt:RemoteOutcome=command?await this.remote.command(command,this.collectionView?()=>false:present):this.remote.canRetry()?await this.remote.retry(this.collectionView?()=>false:present):{state:await this.remote.load(),message:'Town state refreshed.',ok:false};
    if(!present()){this.finishCollection(receipt);return failed('The submitting panel changed. Confirmed state is kept.');}
    const matched=command?.kind!=='gather'||receipt.collection?.revision===receipt.state.revision;
-   const promotion=command&&receipt.ok&&matched?tradePromotion(prior,receipt.state,command.kind):'';
+   const rank=command&&receipt.ok&&matched?promotionReceipt(prior,receipt.state,command.kind):undefined;
+   const promotion=rank?.message??'';
+   if(rank)this.host.cue?.(rank.cue);
    const message=receipt.message+promotion;
    this.acceptRemote(receipt.state);const shown=this.finishCollection(receipt,true,promotion);if(this.collectionView&&!shown)this.collectionView.message(receipt.command?.kind==='gather'?'Original request resolved. '+receipt.message:receipt.message);this.host.feedback(message);this.remoteMessage=message;if(this.status&&!this.collectionView)this.status.textContent=message;this.preview=null;
    const placement=this.host.body.querySelector('#placement');
@@ -162,7 +164,9 @@ export class WorkshopUI {
  public async serveCafe(presentation:'slices'|'soup'|'formal',expectedRevision:number,present:()=>boolean):Promise<WorkshopCommandResult>{
   if(this.remote)return this.remoteDispatch({kind:'cafe-serve',presentation,expectedRevision},present);
   const before=this.state,r=this.localWriter?.serve({presentation,expectedRevision});if(!r)return{ok:false,message:'The save is unavailable.',state:this.state,retry:false};this.acceptLocal(r);
-  const message=r.message+(r.status==='saved'?tradePromotion(before,this.state,'cafe-serve'):'');
+  const rank=r.status==='saved'?promotionReceipt(before,this.state,'cafe-serve'):undefined;
+  if(rank)this.host.cue?.(rank.cue);
+  const message=r.message+(rank?.message??'');
   return{ok:r.status==='saved',message,state:this.state,retry:r.canRetry};
  }
  public async retryCafe(present:()=>boolean):Promise<WorkshopCommandResult>{if(this.remote)return this.remoteDispatch(null,present);const r=this.localWriter?.retry();if(!r)return{ok:false,message:'No request to retry.',state:this.state,retry:false};this.acceptLocal(r);return{ok:r.status==='saved',message:r.message,state:this.state,retry:r.canRetry};}
@@ -183,13 +187,15 @@ export class WorkshopUI {
   if(!this.ownsSave){const message=this.localReadOnlyReason||'Workshop open in another tab, or local-save coordination unavailable. Close other game tabs and reload this one to continue.';this.host.feedback(message);if(this.status)this.status.textContent=message;return{ok:false,message};}
   const benchOrigin=this.host.body.querySelector<HTMLElement>('[data-bench-work]');const before=this.state,id=typeof command.id==='string'?command.id:crypto.randomUUID();
   const receipt=this.localWriter!.command({...command,id,expectedRevision:typeof command.expectedRevision==='number'?command.expectedRevision:this.state.revision});this.acceptLocal(receipt);
-  const promotion=receipt.status==='saved'&&receipt.ordinaryAccepted?tradePromotion(before,this.state,command.kind):'';
+  const rank=receipt.status==='saved'&&receipt.ordinaryAccepted?promotionReceipt(before,this.state,command.kind):undefined;
+  const promotion=rank?.message??'';
   const message=receipt.message+promotion;this.host.feedback(message);this.host.changed();
   // Keep the action controls stable: update quantities/timers without rebuilding the form.
   const grant=receipt.ordinaryAccepted&&command.kind==='gather'?collectionGrant(id,this.host.owner?.()??'local',command.resource,before,this.state):undefined;
   if(receipt.status==='saved'&&receipt.ordinaryAccepted&&(command.kind!=='gather'||grant)){
    const cue=rewardCue(command);
    if(cue)this.host.cue?.(cue);
+   if(rank)this.host.cue?.(rank.cue);
   }
   this.finishCollection({state:this.state,message:receipt.message,ok:receipt.ordinaryAccepted,command:{...command,id},playerId:this.host.owner?.()??'local',collection:grant},this.saved,promotion);
   this.updateClocks();if(this.status&&!this.collectionView)this.status.textContent=message;

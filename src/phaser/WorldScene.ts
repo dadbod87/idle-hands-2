@@ -1694,7 +1694,10 @@ export class WorldScene extends Phaser.Scene {
       this.activityLoading.add('orchard-picking-'+rig);
       this.loadTraveler('orchard-picking-'+rig,rig+'-picking');
     }
-    for(const key of carpentryWorldAssets(room))loadRoomArt(key,'/art/carpentry/'+key+'.svg');
+    for(const key of carpentryWorldAssets(room)){
+      const directory=carpentryArt(key).kind==='pine'?'square':'carpentry';
+      loadRoomArt(key,`/art/${directory}/${key}.svg`);
+    }
     for(const prefix of ['saw-equipped-','carpentry-actions-']){
       const key=prefix+rig;
       if(this.textures.exists(key)||!this.carpentryArtNeeded(prefix))continue;
@@ -1706,7 +1709,10 @@ export class WorldScene extends Phaser.Scene {
       if(key.startsWith('garden-actions-')){
         this.activityLoading.add(key);
         this.loadTraveler(key,key);
-      }else this.load.svg(key,'/art/garden/'+key+'.svg');
+      }else{
+        const directory=key==='garden-stake-forked'?'square':'garden';
+        this.load.svg(key,`/art/${directory}/${key}.svg`);
+      }
     }
     if(this.loadingRoom==='glasshouse'&&!this.textures.exists('glasshouse-interior'))this.load.svg('glasshouse-interior','/art/glasshouse/interior.svg');
     if(this.loadingRoom==='trail'){

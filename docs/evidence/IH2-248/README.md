@@ -781,3 +781,9 @@ Captured the square before and after at 320 and 1440 during day, dusk and night.
 The outdoor square now has locally drawn clusters of daisies, grass and fieldstones, with feathered changes in ground color. The tree crowns have a cooler rim, a broad sunlit center and separate directional shadows. Worn paving catches light along the upper edges. No new route blockers, gathering points or save data.
 
 The first two gradients pushed too far into the oak’s sunlit center. After restricting that shade to the rim, the original compositor checks passed without changing their thresholds. Three desktop samples showed 93.8–94.2% leaf coverage. All ten door, lighting, camera and outdoor loading checks passed. The synthetic 320-pixel and desktop screenshots used day, dusk and night.
+
+### Square evergreens and the forked stake
+
+Seven original square illustrations layer light over the boughs, separate the forked crown and keep all three pines standing after collection. The stake has a ribbon and two small leaves. Only the scene’s source paths changed. Texture keys, feet, dimensions and saved availability are unchanged. The archived carpentry and gardening art remains intact.
+
+The local build, 966 active unit checks and ten browser checks passed. Captured day, dusk and night in Chromium at 320 and 1440 pixels. These are synthetic checks.

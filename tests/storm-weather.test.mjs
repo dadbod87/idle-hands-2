@@ -33,6 +33,11 @@ test('weather stays per scene and reflections stay inside each pond',()=>{
  trace.length=0;
  paintStorm(ink,'none',0);assert.equal(trace.length,0);
  paintStorm(ink,'surge',0);assert.equal(trace.filter(x=>x==='lineBetween').length,49); // 24 fork segments and 25 rain streaks
+ assert.equal(trace.filter(x=>x==='fillTriangle').length,5); // Five lit cairns
+ trace.length=0;
+ paintStorm(ink,'waiting',0);
+ assert.equal(trace.filter(x=>x==='fillTriangle').length,5);
+ assert.equal(trace.filter(x=>x==='lineBetween').length,0);
 });
 test('storm beacon warns one beat ahead, expires, and ignores older updates',()=>{
  const start=100_000;

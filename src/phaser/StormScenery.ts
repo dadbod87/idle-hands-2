@@ -17,12 +17,21 @@ export function paintWater(g:Ink,ms:number,mask:number,scene:object){
   }
  }
 }
+// One layout anchors the static slate and the changing inlay.
+const cairns=[[-180,-65,36],[-90,-79,48],[166,-72,43],[196,77,29],[-37,86,26]] as const;
 export function paintStorm(g:Ink,cue:ReturnType<typeof meadowCue>,ms:number){
  if(cue==='none')return;
  const {x,y}=center;
  const surge=cue==='surge',warning=cue==='warning',calm=cue==='calm';
  const color=surge?0xffab54:warning?0xffdf86:calm?0xc9ee96:0x96eee2;
 
+ for(const [dx,dy,h] of cairns){
+  const a=x+dx,b=y+dy-h+13;
+  const glow=.75+Math.sin(ms*.003+dx)*.14;
+  for(let i=1;i<=3;i++)g.fillStyle(color,(surge?.14:.07)*glow).fillCircle(a,b,5+i*5);
+  g.fillStyle(color,.95).fillTriangle(a-3,b-3,a+3,b-3,a,b+1);
+  if(surge||warning)g.fillStyle(color,.9).fillCircle(a,b-7,2);
+ }
  if(surge||warning||cue==='clear'){
   for(let r=0;r<5;r++)g.fillStyle(0x1b3650,.045).fillEllipse(x+36,y-20,490-60*r,305-37*r);
   for(let j=0;j<25;j++){
@@ -55,17 +64,23 @@ export function paintStorm(g:Ink,cue:ReturnType<typeof meadowCue>,ms:number){
 // Low cairns, split slate, and grassy verges frame the existing walking lane.
 export function meadowStones(g:Ink){
  const {x,y}=center;
- for(const [dx,dy,h] of [[-180,-65,36],[-90,-79,48],[166,-72,43],[196,77,29],[-37,86,26]]){
+ for(const [dx,dy,h] of cairns){
   const a=x+dx,b=y+dy;
-  g.fillStyle(0x40533c,.24).fillEllipse(a,b,60,13);
-  g.lineStyle(2,0x304841).fillStyle(0x6a8078).fillRoundedRect(a-12,b-h,24,h,7).strokeRoundedRect(a-12,b-h,24,h,7);
-  g.fillStyle(0xa0ada0).fillRoundedRect(a-9,b-h+2,14,h-6,5);
-  g.fillStyle(0x405953).fillTriangle(a-6,b-h+10,a+6,b-h+10,a,b-h+20);
-  g.lineStyle(2,0xdaf8d9).lineBetween(a-4,b-h+9,a,b-h+15).lineBetween(a,b-h+15,a+5,b-h+7);
+  for(let j=0;j<3;j++)g.fillStyle(0x283933,.13).fillEllipse(a+10-j*3,b+3,71-j*13,18-j*3);
+  g.fillStyle(0x364342).fillRoundedRect(a-17,b-9,35,12,3);
+  g.fillStyle(0x858977).fillRoundedRect(a-15,b-9,30,6,2);
+  g.fillStyle(0x293f42).fillRoundedRect(a-13,b-h,26,h-4,5);
+  g.fillStyle(0x546565).fillRoundedRect(a-10,b-h+2,21,h-9,4);
+  g.fillStyle(0x85988d).fillRoundedRect(a-11,b-h+3,16,h-12,3);
+  g.fillStyle(0xc5c6a3).fillTriangle(a-11,b-h+4,a+6,b-h+3,a-11,b-h+12);
+  g.lineStyle(2,0x455454,.8).lineBetween(a+4,b-12,a-1,b-15).lineBetween(a-1,b-15,a+2,b-18);
+  g.fillStyle(0x223c40).fillTriangle(a-8,b-h+8,a+8,b-h+8,a,b-h+21);
+  g.lineStyle(2,0xb7d6ba).lineBetween(a-5,b-h+10,a,b-h+17).lineBetween(a,b-h+17,a+5,b-h+10);
   for(let j=0;j<5;j++){
-   const px=a+j*9-18,py=b-j%2*3;
-   g.fillStyle(0x455f50).fillEllipse(px,py,12,8);
-   g.fillStyle(j%2?0x8d9d7c:0x718957).fillEllipse(px,py-2,10,5);
+   const px=a+j*9-18,py=b-j%2*3,r=4+(j*3+h)%4;
+   g.fillStyle(0x435145).fillEllipse(px,py,r*2+2,r+4);
+   g.fillStyle(j%2?0x8d9d7c:0x718957).fillEllipse(px,py-2,r*2,r+1);
+   g.fillStyle(0xd3c795,.7).fillEllipse(px-2,py-3,5,2);
   }
  }
  for(let j=0;j<60;j++){

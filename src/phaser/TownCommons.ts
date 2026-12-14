@@ -51,7 +51,22 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  for(const [x,y]of [[62,33],[99,49],[73,71],[97,84]]){
   ground.fillStyle(0xc4c593).fillEllipse(x*TILE,y*TILE,240,160);
   const bench=scene.add.graphics().setPosition((x===73?x-1.2:x)*TILE,y*TILE).setDepth(y*TILE);
-  bench.lineStyle(3,0x343c36).fillStyle(0xa78b62).fillRoundedRect(-45,-22,90,17,3).strokeRoundedRect(-45,-22,90,17,3).fillRoundedRect(-45,-42,90,12,3).strokeRoundedRect(-45,-42,90,12,3).lineBetween(-34,-5,-34,9).lineBetween(34,-5,34,9);
+  bench.fillStyle(0x3e4b3a,.26).fillEllipse(7,6,108,21);
+  for(const leg of [-37,32]){
+   bench.fillStyle(0x433c31).fillRoundedRect(leg,-40,7,50,2);
+   bench.fillStyle(0x91603e).fillRect(leg+1,-39,3,46);
+  }
+  for(const [top,h] of [[-43,10],[-31,9],[-18,9],[-10,8]]){
+   bench.fillStyle(0x4c4033).fillRoundedRect(-46,top,92,h+2,3);
+   bench.fillStyle(0xa76f42).fillRoundedRect(-44,top+1,88,h-2,2);
+   bench.fillStyle(0xe8b975).fillRect(-42,top+1,84,2);
+   bench.lineStyle(1,0x6c442d,.65).lineBetween(top,top+5,top+23,top+5);
+   for(const nail of [-34,35])bench.fillStyle(0x4d4230).fillCircle(nail,top+5,1.5);
+  }
+  for(const side of [-1,1]){
+   bench.fillStyle(0x403d31).fillRoundedRect(side*41-3,-23,6,21,2);
+   bench.fillStyle(0xc7965b).fillRoundedRect(side*41-4,-24,8,10,2);
+  }
  }
  const verge=scene.add.graphics().setDepth(-991);
  meadowStones(verge);

@@ -16,10 +16,15 @@ const count=Number(process.argv[2]??100);
 assert.ok(Number.isInteger(count)&&count>=1&&count<=50000);
 const {west,east,north,south}=HOPPER_LEASH;
 const boosted=process.argv.includes('--second-step');
+const buffer=process.argv.includes('--buffer');
+const early=process.argv.includes('--early');
+assert.ok(!buffer||boosted,'--buffer requires --second-step');
 const error=Number(process.argv[3]??0);
 assert.ok(error>=0&&error<=.35);
 for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,900,1000]){
- const row={kit,hz,delay,count,boosted,error,rush:0,splash:0,retreat:0,clear:0,counter:0,reset:0,second:0,stuck:0};
+ // A later response to the second tell puts the press near cooldown.
+ const splashDelay=early?delay+80:delay;
+ const row={...(early||buffer?{buffer,splashDelay,queued:0,released:0}:{}),kit,hz,delay,count,boosted,error,rush:0,splash:0,retreat:0,clear:0,counter:0,reset:0,second:0,stuck:0};
  for(let id=0;id<count;id++){
   let seed=(id+4619)*7919;
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};
@@ -39,13 +44,20 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
      stepped=step.start(t,p,m,{x:0,y:0});
     }else if(m.phase==='windup'&&m.pattern==='splash'&&where){
      where={x:where.x+gap*Math.cos(angle),y:where.y+gap*Math.sin(angle)};
-     if(boosted&&Math.hypot(where.x-p.x,where.y-p.y)>=1.26&&step.start(t,p,m,{x:where.x-p.x,y:where.y-p.y}))row.second++;
+     if(boosted&&Math.hypot(where.x-p.x,where.y-p.y)>=1.26){
+      const steer={x:where.x-p.x,y:where.y-p.y};
+      if(buffer&&step.buffer(t,p,m,steer))row.queued++;
+      else if(step.start(t,p,m,steer))row.second++;
+     }
      splashed=true;
     }else if(hopperOpen(m)){
      const back=splashReturn(m,p,kit);
      if(back)where=back;
      splashed=true;
     }
+   }
+   if(step.buffered&&step.release(t,p,m,{x:0,y:0})){
+    row.released++;row.second++;
    }
    const s=step.consume(1000/hz);
    if(s)p={x:p.x+s.distance*s.direction.x,y:p.y+s.distance*s.direction.y};
@@ -62,7 +74,7 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
    }
    if(m.phase==='charge'&&next.motion.phase==='windup'){
     where=splashExit(next.motion,p);
-    due=t+1000/hz+delay;
+    due=t+1000/hz+splashDelay;
     if(!where)row.stuck++;
    }
    if(m.phase==='charge'&&next.motion.phase==='recover'){
@@ -78,6 +90,7 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
   }
   if(!hit&&!out)row.clear++;
  }
+ if(buffer)assert.ok(row.released<=row.queued&&row.second<=count);
  assert.ok(row.clear>=row.counter&&row.reset<=row.count);
  console.log(JSON.stringify(row));
 }

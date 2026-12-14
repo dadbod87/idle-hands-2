@@ -20,6 +20,11 @@ Try these in any order from the square.
   counts down until your next step. Tap before Step to dash toward
   that spot, then finish the walk. An X on a destination means the
   attack covers it. You can still get hit mid-step.
+  For a standard controller, open Practice and turn Controller on.
+  Press a button and release. Move with the left stick or D-pad.
+  Left bumper steps and right bumper hits. Bottom hits and right
+  steps unless you swap them. Top eats. Start opens Practice.
+  In menus, use the D-pad and bottom to select. Right resumes.
   Cross the fence. Step sideways out of the lane, wait for the rush
   to pass, then press Space or tap Hit twice. R eats your oatcake.
 
@@ -168,7 +173,10 @@ At the dry bench after reporting, take Overtime to earn a Night bell.
 Step across the rush, then follow the chalk out of the splash. Once
 the water falls, move back in for a counter. For a Skim, Step out of
 danger when the gold edge appears and dodge the entire attack without
-bracing. Step immediately becomes available again. Avoid all hits and
+bracing. Step immediately becomes available again. During a warning,
+press Step up to 140 ms before it recovers and look for Queued.
+You can still steer before it fires. The request expires with the
+warning. Avoid all hits and
 blocks for the Silent bell. Ring it from the Journal. The local mice
 will be in touch. Clock out at the bench to pursue laundry stamps again.
 
@@ -176,5 +184,13 @@ A SMALL CLAIM
 
 Open The mouse v. your workshop in Journal. Craft and place a planter,
 harvest a radish and serve a café tasting. Choose your responses at
-each hearing. Eight different titles are possible. Reconsidering the
+each hearing. Follow the Journal directions to walk to the next stop. Eight different titles are possible. Reconsidering the
 ruling replaces the title, but keeps the work you did to earn it.
+
+
+PACK FOR COURT
+
+Wear your favorite gear, open Saved gear sets in Bag and name the set.
+Save up to three on this browser. Check the list to find packed or
+missing pieces. Select a piece to inspect it, then equip it yourself.
+The court accepts formalwear, work boots and most plausible excuses.

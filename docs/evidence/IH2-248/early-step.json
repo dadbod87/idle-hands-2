@@ -1,0 +1,753 @@
+{
+  "description": "Overtime pilot. Second reaction 80 ms later than first, walking to splash exit while waiting, continuing toward the same target after Step. No hit and a counter within the first pair.",
+  "totals": [
+    {
+      "count": 4800000,
+      "rush": 0,
+      "splash": 807792,
+      "retreat": 0,
+      "clear": 3992208,
+      "counter": 3992208,
+      "reset": 2040000,
+      "second": 2040000,
+      "stuck": 0,
+      "queued": 0,
+      "released": 0
+    },
+    {
+      "count": 4800000,
+      "rush": 0,
+      "splash": 751232,
+      "retreat": 0,
+      "clear": 4048768,
+      "counter": 4048768,
+      "reset": 2040000,
+      "second": 4800000,
+      "stuck": 0,
+      "queued": 2760000,
+      "released": 2760000
+    }
+  ],
+  "profiles": [
+    {
+      "kit": "blade",
+      "radius": 0.17,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33656,
+        "retreat": 0,
+        "clear": 166344,
+        "counter": 166344,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31310,
+        "retreat": 0,
+        "clear": 168690,
+        "counter": 168690,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "blade",
+      "radius": 0.35,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33698,
+        "retreat": 0,
+        "clear": 166302,
+        "counter": 166302,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31344,
+        "retreat": 0,
+        "clear": 168656,
+        "counter": 168656,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "blade",
+      "radius": 0,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33620,
+        "retreat": 0,
+        "clear": 166380,
+        "counter": 166380,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31250,
+        "retreat": 0,
+        "clear": 168750,
+        "counter": 168750,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "bow",
+      "radius": 0.17,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33656,
+        "retreat": 0,
+        "clear": 166344,
+        "counter": 166344,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31310,
+        "retreat": 0,
+        "clear": 168690,
+        "counter": 168690,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "bow",
+      "radius": 0.35,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33698,
+        "retreat": 0,
+        "clear": 166302,
+        "counter": 166302,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31344,
+        "retreat": 0,
+        "clear": 168656,
+        "counter": 168656,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "bow",
+      "radius": 0,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33620,
+        "retreat": 0,
+        "clear": 166380,
+        "counter": 166380,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31250,
+        "retreat": 0,
+        "clear": 168750,
+        "counter": 168750,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "maul",
+      "radius": 0.17,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33656,
+        "retreat": 0,
+        "clear": 166344,
+        "counter": 166344,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31310,
+        "retreat": 0,
+        "clear": 168690,
+        "counter": 168690,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "maul",
+      "radius": 0.35,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33698,
+        "retreat": 0,
+        "clear": 166302,
+        "counter": 166302,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31344,
+        "retreat": 0,
+        "clear": 168656,
+        "counter": 168656,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "maul",
+      "radius": 0,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33620,
+        "retreat": 0,
+        "clear": 166380,
+        "counter": 166380,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31250,
+        "retreat": 0,
+        "clear": 168750,
+        "counter": 168750,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "pike",
+      "radius": 0.17,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33656,
+        "retreat": 0,
+        "clear": 166344,
+        "counter": 166344,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31310,
+        "retreat": 0,
+        "clear": 168690,
+        "counter": 168690,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "pike",
+      "radius": 0.35,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33698,
+        "retreat": 0,
+        "clear": 166302,
+        "counter": 166302,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31344,
+        "retreat": 0,
+        "clear": 168656,
+        "counter": 168656,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "pike",
+      "radius": 0,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33620,
+        "retreat": 0,
+        "clear": 166380,
+        "counter": 166380,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31250,
+        "retreat": 0,
+        "clear": 168750,
+        "counter": 168750,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "repeater",
+      "radius": 0.17,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33656,
+        "retreat": 0,
+        "clear": 166344,
+        "counter": 166344,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31310,
+        "retreat": 0,
+        "clear": 168690,
+        "counter": 168690,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "repeater",
+      "radius": 0.35,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33698,
+        "retreat": 0,
+        "clear": 166302,
+        "counter": 166302,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31344,
+        "retreat": 0,
+        "clear": 168656,
+        "counter": 168656,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "repeater",
+      "radius": 0,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33620,
+        "retreat": 0,
+        "clear": 166380,
+        "counter": 166380,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31250,
+        "retreat": 0,
+        "clear": 168750,
+        "counter": 168750,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "rod",
+      "radius": 0.17,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33656,
+        "retreat": 0,
+        "clear": 166344,
+        "counter": 166344,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31310,
+        "retreat": 0,
+        "clear": 168690,
+        "counter": 168690,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "rod",
+      "radius": 0.35,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33698,
+        "retreat": 0,
+        "clear": 166302,
+        "counter": 166302,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31344,
+        "retreat": 0,
+        "clear": 168656,
+        "counter": 168656,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "rod",
+      "radius": 0,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33620,
+        "retreat": 0,
+        "clear": 166380,
+        "counter": 166380,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31250,
+        "retreat": 0,
+        "clear": 168750,
+        "counter": 168750,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "staff",
+      "radius": 0.17,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33656,
+        "retreat": 0,
+        "clear": 166344,
+        "counter": 166344,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31310,
+        "retreat": 0,
+        "clear": 168690,
+        "counter": 168690,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "staff",
+      "radius": 0.35,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33698,
+        "retreat": 0,
+        "clear": 166302,
+        "counter": 166302,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31344,
+        "retreat": 0,
+        "clear": 168656,
+        "counter": 168656,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "staff",
+      "radius": 0,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33620,
+        "retreat": 0,
+        "clear": 166380,
+        "counter": 166380,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31250,
+        "retreat": 0,
+        "clear": 168750,
+        "counter": 168750,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "stormglass",
+      "radius": 0.17,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33656,
+        "retreat": 0,
+        "clear": 166344,
+        "counter": 166344,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31310,
+        "retreat": 0,
+        "clear": 168690,
+        "counter": 168690,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "stormglass",
+      "radius": 0.35,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33698,
+        "retreat": 0,
+        "clear": 166302,
+        "counter": 166302,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31344,
+        "retreat": 0,
+        "clear": 168656,
+        "counter": 168656,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    },
+    {
+      "kit": "stormglass",
+      "radius": 0,
+      "plain": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 33620,
+        "retreat": 0,
+        "clear": 166380,
+        "counter": 166380,
+        "reset": 85000,
+        "second": 85000,
+        "stuck": 0,
+        "queued": 0,
+        "released": 0
+      },
+      "buffer": {
+        "count": 200000,
+        "rush": 0,
+        "splash": 31250,
+        "retreat": 0,
+        "clear": 168750,
+        "counter": 168750,
+        "reset": 85000,
+        "second": 200000,
+        "stuck": 0,
+        "queued": 115000,
+        "released": 115000
+      }
+    }
+  ]
+}

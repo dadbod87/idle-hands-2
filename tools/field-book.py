@@ -8,7 +8,7 @@ source = Path('docs/evidence/IH2-248')
 book = Path('.local/Field-Book.html')
 book.parent.mkdir(exist_ok=True)
 chapters = [
- ('Briar Hollow', 'Mind the paws', 'Open Briar-Hollow.html. Choose Practice for a pause. To learn just one move, open Footwork school. Each attempt starts with Step ready and leaves your real score alone. With a friend, try Paw court. Pass the device when the first bout ends. You both get the same attacks and speed. Fewer hits break a tie on counters, then the court checks your oatcake.', [
+ ('Briar Hollow', 'Mind the paws', 'Open Briar-Hollow.html. Choose Practice for a pause. For a standard controller, switch Controller on, press a button and release. Left bumper steps, right hits. Bottom hits and right steps. Swap them in Practice if you prefer. Start opens Practice. To learn just one move, open Footwork school. Each attempt starts with Step ready and leaves your real score alone. With a friend, try Paw court. Pass the device when the first bout ends. You both get the same attacks and speed. Fewer hits break a tie on counters, then the court checks your oatcake.', [
   ('667-sidestep', 'Read the shoulders', 'The Bailiff has lowered his shoulders. Two chalk marks flank the lane.',
    'Leaves rustle and the shoulders drop. Move across the stripe. Tap a footprint, then Step. On keyboard hold a direction and press Q. You can still get caught halfway.',
    'Running straight back keeps you in the lane. Turn sideways. For a raised paw and two swishes, circle behind or clear the whole fan.'),
@@ -24,7 +24,7 @@ chapters = [
  ('Pumpworks', 'The Dry Socks Society', 'Extract the entire solo ZIP and open Play.html in Chrome. Keep the same folder and browser profile for your save. Follow the field guide to the locker. Fit a sounding rod and test the bell on the safe bank.', [
   ('hopper-step', 'Cross the bridge', 'The traveler has stepped out of the Hopper’s lunge.',
    'Sidestep a lunge. When Queue hit appears, tap Strike once and stay in reach. The words Hit queued confirm the input. Against a splash, run beyond the circle.',
-   'Follow the chalk mark out of the splash. Step from danger as the gold edge appears and clear the attack without bracing to get Step back immediately. This is called a Skim.'),
+   'Follow the chalk mark out of the splash. Step from danger as the gold edge appears and clear the attack without bracing to get Step back immediately. This is called a Skim. During a warning, Step accepts presses up to 140 ms early. Look for Queued.'),
   ('socks-recap', 'Get a clean stamp', 'The rematch report records contacts and counters.',
    'After reporting, return to the dry bench. Win a rematch using counters alone and take no hits. Check the Journal for a stamp or the reason you missed it.',
    'A braced hit still counts as wet socks. Check the report before reloading. Try Overtime at the dry bench for a bell instead. Sidestep the rush, run clear of the splash and come back for one counter. Stay untouched for a Silent bell.'),
@@ -34,14 +34,14 @@ chapters = [
  ('Workshop', 'Measure twice', 'Begin with a planter. Find the material depots under Places and bring the supplies to the bench. Pin a recipe to get directions to the next ingredient.', [
   ('bench-plan', 'Price a project', 'The planner totals materials for several jobs.',
    'Add jobs to the bench plan. Check space and supplies before ordering. The plan spends nothing. Start and collect each job yourself.',
-   'Remove the entry when you finish a job. The list lasts this visit. A finished planter unlocks the Marigold field rug. Place the planter, harvest a radish and serve a tasting at the café. Then check the Journal for a mouse with a legal complaint.'),
+   'Remove the entry when you finish a job. The list lasts this visit. A finished planter unlocks the Marigold field rug. Place the planter, harvest a radish and serve a tasting at the café. Then check the Journal for a mouse with a legal complaint. Follow the directions there for each hearing.'),
   ('room-comparison', 'Try the other corner', 'The room before and after a proposed change.',
    'Preview a pinned furniture recipe in an empty nook. Find the finished piece in Bag and compare the rooms before committing.',
    'In your workshop, save up to three arrangements under Furniture plans in Journal. Compare a saved plan with the current room and confirm each move. The chairs have requested advance notice.'),
   ('museum', 'Curate a collection', 'Workshop prints groups the unlocked and missing pictures.',
    'Open Workshop prints in Journal after your first print. Browse three collections for clues. Preview an earned picture in the room before hanging it.',
    'Save up to three errands in Journal for quick return trips. The curator is paid by the frame.')]),
- ('Character', 'Court attire', 'Star favorites in Bag so you can find them again. Inspect an item before changing your outfit. In Journal, open Title office to review your deeds and wear an earned title in Bag. Titles change no stats.', [
+ ('Character', 'Court attire', 'Name up to three checklists under Saved gear sets in Bag. Save what you are wearing and check which pieces you still need. Inspect an item before changing your outfit. In Journal, open Title office to review your deeds and wear an earned title in Bag. Titles change no stats.', [
   ('fitting', 'Compare two outfits', 'The fitting mirror compares kept and equipped gear.',
    'Enlarge your portrait and choose Keep outfit to compare. Change gear and come back to compare the portraits and the stats that changed.',
    'The mirror remembers the old look during this visit. It does not put the clothes back on you. This distinction has come up in court.'),

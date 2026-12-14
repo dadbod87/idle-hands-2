@@ -1,0 +1,529 @@
+{
+  "command": "node tools/briar/check-windows.mjs 3540 885",
+  "passedPerWindow": 120,
+  "inputs": [
+    "tests/bag-finder.test.ts",
+    "tests/bag-fitting.test.ts",
+    "tests/briar-check-windows.test.mjs",
+    "tests/briar-controls-integration.test.mjs",
+    "tests/briar-count.test.ts",
+    "tests/briar-counter.test.ts",
+    "tests/briar-finish.test.ts",
+    "tests/briar-footwork.test.ts",
+    "tests/briar-hollow-practice.test.ts",
+    "tests/briar-motion.test.ts",
+    "tests/briar-music.test.ts",
+    "tests/briar-press.test.ts",
+    "tests/briar-quickstep.test.ts",
+    "tests/briar-review.test.ts",
+    "tests/briar-scorecard.test.ts",
+    "tests/briar-shuffle.test.ts",
+    "tests/briar-solo.test.ts",
+    "tests/briar-statement.test.ts",
+    "tests/briar-steps.test.ts",
+    "tests/monster-pursuit.test.ts",
+    "tests/nearby-chat-drafts.test.ts",
+    "tests/nearby-chat-find.test.ts",
+    "tests/nearby-chat-unread.test.ts",
+    "tests/nearby-chat.test.ts",
+    "tests/recipe-pin.test.ts",
+    "tests/sluice-step.test.ts",
+    "tests/workshop-album.test.ts",
+    "tests/workshop-placement.test.ts",
+    "tests/workshop-plan-jobs.test.ts"
+  ],
+  "windows": [
+    {
+      "start": {
+        "at": "2026-12-13T23:35:46.963Z",
+        "window": 1,
+        "commit": "ea4b1c93d707945ce2a5b4517f7be04f48563549",
+        "duration": 885,
+        "counter": "continuous"
+      },
+      "result": {
+        "at": "2026-12-13T23:50:30.010Z",
+        "window": 1,
+        "wins": 1584,
+        "receipts": 1584,
+        "expired": 0,
+        "canceled": 43,
+        "elapsed": 879,
+        "ticks": 17330,
+        "maxGap": 59
+      },
+      "trial": {
+        "cleared": {
+          "bear": 401,
+          "appeal": 399,
+          "final": 393,
+          "moss": 391
+        },
+        "elapsed": 879,
+        "ticks": 17330,
+        "maxGap": 59,
+        "clients": [
+          {
+            "lag": 0,
+            "wins": 163,
+            "fired": 245,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 245,
+            "receipts": 163
+          },
+          {
+            "lag": 20,
+            "wins": 162,
+            "fired": 243,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 243,
+            "receipts": 162
+          },
+          {
+            "lag": 40,
+            "wins": 162,
+            "fired": 243,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 243,
+            "receipts": 162
+          },
+          {
+            "lag": 60,
+            "wins": 158,
+            "fired": 238,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 158
+          },
+          {
+            "lag": 80,
+            "wins": 158,
+            "fired": 238,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 158
+          },
+          {
+            "lag": 100,
+            "wins": 159,
+            "fired": 239,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 159
+          },
+          {
+            "lag": 120,
+            "wins": 157,
+            "fired": 235,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 235,
+            "receipts": 157
+          },
+          {
+            "lag": 140,
+            "wins": 157,
+            "fired": 235,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 235,
+            "receipts": 157
+          },
+          {
+            "lag": 160,
+            "wins": 154,
+            "fired": 232,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 232,
+            "receipts": 154
+          },
+          {
+            "lag": 180,
+            "wins": 154,
+            "fired": 232,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 232,
+            "receipts": 154
+          }
+        ]
+      }
+    },
+    {
+      "start": {
+        "at": "2026-12-13T23:50:32.006Z",
+        "window": 2,
+        "commit": "ea4b1c93d707945ce2a5b4517f7be04f48563549",
+        "duration": 885,
+        "counter": "continuous"
+      },
+      "result": {
+        "at": "2026-12-14T00:05:15.360Z",
+        "window": 2,
+        "wins": 1587,
+        "receipts": 1587,
+        "expired": 0,
+        "canceled": 43,
+        "elapsed": 879,
+        "ticks": 17306,
+        "maxGap": 55
+      },
+      "trial": {
+        "cleared": {
+          "bear": 401,
+          "appeal": 399,
+          "final": 395,
+          "moss": 392
+        },
+        "elapsed": 879,
+        "ticks": 17306,
+        "maxGap": 55,
+        "clients": [
+          {
+            "lag": 0,
+            "wins": 164,
+            "fired": 246,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 246,
+            "receipts": 164
+          },
+          {
+            "lag": 20,
+            "wins": 162,
+            "fired": 243,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 243,
+            "receipts": 162
+          },
+          {
+            "lag": 40,
+            "wins": 162,
+            "fired": 243,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 243,
+            "receipts": 162
+          },
+          {
+            "lag": 60,
+            "wins": 159,
+            "fired": 239,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 159
+          },
+          {
+            "lag": 80,
+            "wins": 159,
+            "fired": 239,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 159
+          },
+          {
+            "lag": 100,
+            "wins": 159,
+            "fired": 239,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 159
+          },
+          {
+            "lag": 120,
+            "wins": 157,
+            "fired": 236,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 236,
+            "receipts": 157
+          },
+          {
+            "lag": 140,
+            "wins": 157,
+            "fired": 236,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 236,
+            "receipts": 157
+          },
+          {
+            "lag": 160,
+            "wins": 154,
+            "fired": 232,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 233,
+            "receipts": 154
+          },
+          {
+            "lag": 180,
+            "wins": 154,
+            "fired": 232,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 233,
+            "receipts": 154
+          }
+        ]
+      }
+    },
+    {
+      "start": {
+        "at": "2026-12-14T00:05:17.022Z",
+        "window": 3,
+        "commit": "55e68105e2edef8aa8705d682ecb84a7f4b19280",
+        "duration": 885,
+        "counter": "continuous"
+      },
+      "result": {
+        "at": "2026-12-14T00:20:00.844Z",
+        "window": 3,
+        "wins": 1591,
+        "receipts": 1591,
+        "expired": 0,
+        "canceled": 43,
+        "elapsed": 880,
+        "ticks": 17316,
+        "maxGap": 59
+      },
+      "trial": {
+        "cleared": {
+          "bear": 401,
+          "appeal": 401,
+          "final": 397,
+          "moss": 392
+        },
+        "elapsed": 880,
+        "ticks": 17316,
+        "maxGap": 59,
+        "clients": [
+          {
+            "lag": 0,
+            "wins": 164,
+            "fired": 246,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 246,
+            "receipts": 164
+          },
+          {
+            "lag": 20,
+            "wins": 162,
+            "fired": 243,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 243,
+            "receipts": 162
+          },
+          {
+            "lag": 40,
+            "wins": 162,
+            "fired": 243,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 243,
+            "receipts": 162
+          },
+          {
+            "lag": 60,
+            "wins": 159,
+            "fired": 239,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 159
+          },
+          {
+            "lag": 80,
+            "wins": 159,
+            "fired": 239,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 159
+          },
+          {
+            "lag": 100,
+            "wins": 159,
+            "fired": 239,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 159
+          },
+          {
+            "lag": 120,
+            "wins": 158,
+            "fired": 237,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 237,
+            "receipts": 158
+          },
+          {
+            "lag": 140,
+            "wins": 158,
+            "fired": 237,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 237,
+            "receipts": 158
+          },
+          {
+            "lag": 160,
+            "wins": 155,
+            "fired": 233,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 233,
+            "receipts": 155
+          },
+          {
+            "lag": 180,
+            "wins": 155,
+            "fired": 233,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 233,
+            "receipts": 155
+          }
+        ]
+      }
+    },
+    {
+      "start": {
+        "at": "2026-12-14T00:20:02.010Z",
+        "window": 4,
+        "commit": "66997967065f7a1a98a1e7277e5f69b2d675b90c",
+        "duration": 885,
+        "counter": "continuous"
+      },
+      "result": {
+        "at": "2026-12-14T00:34:45.741Z",
+        "window": 4,
+        "wins": 1592,
+        "receipts": 1592,
+        "expired": 0,
+        "canceled": 43,
+        "elapsed": 880,
+        "ticks": 17300,
+        "maxGap": 55
+      },
+      "trial": {
+        "cleared": {
+          "bear": 402,
+          "appeal": 401,
+          "final": 397,
+          "moss": 392
+        },
+        "elapsed": 880,
+        "ticks": 17300,
+        "maxGap": 55,
+        "clients": [
+          {
+            "lag": 0,
+            "wins": 165,
+            "fired": 247,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 247,
+            "receipts": 165
+          },
+          {
+            "lag": 20,
+            "wins": 162,
+            "fired": 243,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 243,
+            "receipts": 162
+          },
+          {
+            "lag": 40,
+            "wins": 162,
+            "fired": 243,
+            "expired": 0,
+            "canceled": 5,
+            "queued": 243,
+            "receipts": 162
+          },
+          {
+            "lag": 60,
+            "wins": 159,
+            "fired": 239,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 159
+          },
+          {
+            "lag": 80,
+            "wins": 159,
+            "fired": 239,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 159
+          },
+          {
+            "lag": 100,
+            "wins": 159,
+            "fired": 239,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 239,
+            "receipts": 159
+          },
+          {
+            "lag": 120,
+            "wins": 158,
+            "fired": 237,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 237,
+            "receipts": 158
+          },
+          {
+            "lag": 140,
+            "wins": 158,
+            "fired": 237,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 237,
+            "receipts": 158
+          },
+          {
+            "lag": 160,
+            "wins": 155,
+            "fired": 233,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 233,
+            "receipts": 155
+          },
+          {
+            "lag": 180,
+            "wins": 155,
+            "fired": 233,
+            "expired": 0,
+            "canceled": 4,
+            "queued": 233,
+            "receipts": 155
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -371,3 +371,22 @@ npm run check:plan
 python3 tools/verify-game-skills.py
 npm run check:design
 ```
+
+### Repeated runs on the candidate
+
+A second [set of three profiles](confirmation-profile.json) used the playable revision for 30 minutes per condition, each with ten synthetic clients. An additional [paired snapshot loss test](snapshot-loss.json) discarded every seventh snapshot, with an offset per client. The two paths ran side by side for 35 minutes per condition. Scheduling changes the number of opportunities, so compare expired inputs as a fraction of queued inputs. Client actions still arrived immediately.
+
+| Profile | Revised expired / queued | Wins and callbacks |
+| --- | ---: | ---: |
+| Ordinary with jitter | 0 / 4,874 | 3,247 |
+| Late | 0 / 4,709 | 3,139 |
+| Late with jitter | 0 / 4,716 | 3,143 |
+
+| Missing snapshots with jitter | Fixed expired / queued | Revised expired / queued |
+| --- | ---: | ---: |
+| Ordinary | 430 / 5,655 | 30 / 5,652 |
+| Late | 3,025 / 5,458 | 123 / 5,446 |
+
+The wait remains bounded. Missing confirmations can still expire. The [refreshed monitor](continuous-watch.json) ran four independent 885-second checks of the revised behavior. Each discovered 29 files, passed 120 focused tests and then ran the four-stop circuit. It reported 6,354 wins with matching callbacks and 0 expirations. This overlaps the main watch. Do not add the two durations.
+
+[Touch rotations](acorn-rotations.json) kept each of three tabs alive for 165 bouts at five rotating viewport sizes. Each group reached all six attack orders. The checks used sound with centering, sound without centering, and muted play with centering. The script checked acorn totals and prints. The page contained 142 elements at each five-bout checkpoint. This check cannot detect every kind of memory leak.

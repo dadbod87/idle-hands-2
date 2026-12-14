@@ -1,9 +1,10 @@
+import {Quickstep,landingGuide} from '../tools/briar/quickstep.ts';
 import {Rehearsal,warmup} from '../tools/briar/rehearsal.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SoloBout} from '../tools/briar/session.ts';
 import {shotDiagram,drillFeet,dodgeLesson} from '../tools/briar/review.ts';
-import {briarThreat,briarWindupMs,counterSteps} from '../src/game/briar-hollow.ts';
+import {inHollow,briarThreat,briarWindupMs,counterSteps} from '../src/game/briar-hollow.ts';
 
 for(const mode of ['bear','moss','appeal','final'] as const)for(const slow of [false,true]){
  test('Last hit starts at lock, ends on damage, and clears on restart · '+mode+' · '+slow,()=>{
@@ -103,4 +104,37 @@ test('Review can jump to the final safe sample, first movement or stationary war
   assert.equal(back.index,3);
   assert.match(back.text,/clear 100 ms/);
  }
+});
+
+test('Directional landing guide matches a complete burst on either tell and distinguishes retreats',()=>{
+ for(const kind of ['rush','sweep'] as const){
+  const start=warmup(kind,false)!.attempt.state;
+  const before=JSON.stringify(start);
+  const symbols=new Set();
+  for(let angle=0;angle<360;angle++){
+   const a=angle*Math.PI/180;
+   const d={x:Math.cos(a),y:Math.sin(a)};
+   const aim=landingGuide(start,d)!;
+   const step=new Quickstep();
+   step.begin(start.at,d);
+   let state=start;
+   for(let i=0;i<9;i++)state=step.advance(state,20);
+   assert.ok(Math.hypot(aim.point.x-state.player.x,aim.point.y-state.player.y)<1e-7);
+   assert.equal(aim.state,!inHollow(state.player)?'exit':briarThreat(state.player,start.foe.warning)?'danger':'clear');
+   symbols.add(aim.state);
+  }
+  assert.equal(landingGuide(start,{x:0,y:0}),undefined);
+  assert.equal(landingGuide(start,{x:NaN,y:1}),undefined);
+  assert.equal(landingGuide({...start,player:{x:12.5,y:12}},{x:0,y:1})?.state,'exit');
+  assert.ok(symbols.has('clear')&&symbols.has('danger'));
+  assert.equal(JSON.stringify(start),before);
+ }
+});
+
+test('Landing preview stays silent when a burst could catch the corner of scenery',()=>{
+ const start=warmup('sweep',false)!.attempt.state;
+ const angle=324*Math.PI/180;
+ const heading={x:Math.cos(angle),y:Math.sin(angle)};
+ const player={x:8.27,y:8.06};
+ assert.equal(landingGuide({...start,player},heading),undefined);
 });

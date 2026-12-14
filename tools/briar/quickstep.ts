@@ -1,11 +1,27 @@
 import {onCamera} from './clearing-bounds.ts';
 import {clearSegment,type Point} from '../../src/game/world.ts';
 import {HOLLOW_WORLD} from '../../src/game/briar-hollow-room.ts';
-import {stepHollowAt,type BriarState} from '../../src/game/briar-hollow.ts';
+import {briarThreat,inHollow,stepHollowAt,type BriarState} from '../../src/game/briar-hollow.ts';
 
 const duration=180;
 const distance=1.36;
 const recovery=1250;
+
+// Only preview a deliberate heading. The endpoint says nothing about
+// whether the traveler will cross the warning before impact.
+export function landingGuide({foe,player}:BriarState,heading:Point){
+ const length=Math.hypot(heading.x,heading.y);
+ if(!foe.warning||foe.phase!=='warning'||!inHollow(player)||!Number.isFinite(length)||length<.001)return;
+ const point=onCamera({x:player.x+distance*heading.x/length,y:player.y+distance*heading.y/length});
+ // The burst tests collision at frame boundaries. Omit ambiguous
+ // corners by bracketing the 0.1-unit segment samples on both axes.
+ for(const dx of [-.055,.055])for(const dy of [-.055,.055]){
+  if(!clearSegment('trail',{x:player.x+dx,y:player.y+dy},{x:point.x+dx,y:point.y+dy},HOLLOW_WORLD))return;
+ }
+ const state=!inHollow(point)?'exit':
+  briarThreat(point,foe.warning)?'danger':'clear';
+ return {point,state} as const;
+}
 
 // Solo only. Pick a direction once. The ordinary simulation still decides
 // collision, crossing the posts, damage and whether a counter is available.

@@ -216,6 +216,7 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   get('menu').click();
   get('pad-toggle').click();
   get('pad-swap').click();assert.equal(get('pad-swap').textContent,'Swap Hit and Step · On');
+  get('land').click();assert.equal(get('land').textContent,'Step preview · On');
   panel.querySelectorAll=()=>[get('resume'),get('bear')];
   get('resume').getClientRects=get('bear').getClientRects=()=>[{}];
   get('resume').scrollIntoView=get('bear').scrollIntoView=()=>{};

@@ -25,6 +25,10 @@ Try these in any order from the square.
   Left bumper steps and right bumper hits. Bottom hits and right
   steps unless you swap them. Top eats. Start opens Practice.
   In menus, use the D-pad and bottom to select. Right resumes.
+  Optional Step preview in Practice shows where a held direction
+  would take you. Ring means clear, X means danger and two bars mean
+  retreat. It hides near obstacles, in Paw court and in Bare paws.
+  After a hit, open Last hit to find your last safe spot.
   Cross the fence. Step sideways out of the lane, wait for the rush
   to pass, then press Space or tap Hit twice. R eats your oatcake.
 

@@ -1,3 +1,4 @@
+import {landingGuide} from './quickstep.ts';
 import {Tumble} from './sit-down.ts';
 import {ClearingPad,type PadAction} from './controller.ts';
 import {PawCourt} from './paw-court.ts';
@@ -372,6 +373,12 @@ panel.onclose=()=>{
   paintStep();
  }
  get('pace').textContent=(court?'Player '+court.seat:drill?'Dodge drill':bout.shuffled?bout.replayName:bout.suddenDeath?'Bare paws':'Idle Hands 2')+(bout.slow?' · 70%':'');mix();field.querySelector('canvas')?.focus({preventScroll:true});};
+let showLanding=false;
+get('land').onclick=()=>{
+ showLanding=!showLanding;
+ get('land').setAttribute('aria-pressed',String(showLanding));
+ get('land').textContent='Step preview · '+(showLanding?'On':'Off');
+};
 let centerTaps=false;
 get('chalk').onclick=()=>{
  centerTaps=!centerTaps;
@@ -441,6 +448,25 @@ class Clearing extends Phaser.Scene{
    if(get('pace').textContent!==label)get('pace').textContent=label;
   }
  }
+ private landing!:Phaser.GameObjects.Graphics;
+ private lastSymbol?:string;
+ private paintLanding(){
+  const aim=showLanding&&!court&&!bout.suddenDeath&&!bout.done&&!bout.stepWait&&landingGuide(bout.state,direction());
+  const ink=this.landing;
+  if(!aim){if(ink.visible)ink.setVisible(false);return;}
+  ink.setPosition((aim.point.x+.5)*TILE,(aim.point.y+.5)*TILE).setVisible(true);
+  if(this.lastSymbol===aim.state)return;
+  this.lastSymbol=aim.state;
+  ink.clear();
+  for(const rim of [true,false]){
+   ink.lineStyle(rim?5:2.5,rim?0x15251e:aim.state==='clear'?0x92ffda:aim.state==='exit'?0xffdf8e:0xff9670);
+   if(aim.state==='clear')ink.strokeCircle(0,0,8);
+   else for(const side of [-1,1]){
+    const x=side*(aim.state==='exit'?4:7);
+    ink.lineBetween(x,-7,aim.state==='exit'?x:-x,7);
+   }
+  }
+ }
  private marker!:Phaser.GameObjects.Graphics;
  private danger?:boolean;
  private paintDestination(){
@@ -473,6 +499,7 @@ class Clearing extends Phaser.Scene{
   this.nut.fillStyle(0x301a09).fillEllipse(0,-20,18,22).fillRoundedRect(-11,-29,22,10,4);
   this.nut.fillStyle(0xffb432).fillEllipse(0,-19,13,15).fillStyle(0x874012).fillRoundedRect(-9,-27,18,6,3);
   this.nut.lineStyle(3,0xffdc75).lineBetween(0,-27,3,-32).lineBetween(-4,-19,-3,-16);
+  this.landing=this.add.graphics().setDepth(3).setVisible(false);
   this.marker=this.add.graphics().setDepth(1).setVisible(false);
   this.textures.addSpriteSheet('traveler',hero,{frameWidth:64,frameHeight:80});
   this.player=this.add.image(0,0,'traveler',0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale);
@@ -558,7 +585,7 @@ class Clearing extends Phaser.Scene{
   const dx=player.x-before.x,dy=player.y-before.y;
   const distance=Math.hypot(dx,dy)*TILE;
   this.walked+=distance;
-  this.paintDestination();this.paintAcorn(previous);
+  this.paintDestination();this.paintLanding();this.paintAcorn(previous);
   this.wake.paint(bout.stepping,{x:(before.x+.5)*TILE,y:(before.y+.5)*TILE},
    {x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},reduced.matches);
   this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);

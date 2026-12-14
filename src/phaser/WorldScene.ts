@@ -2582,7 +2582,7 @@ export class WorldScene extends Phaser.Scene {
       view.plotId=plot?.id??null;view.boundary.setVisible(!!plot);view.gate?.setVisible(!!plot);
       if(plot){const meta=homeExteriorForPlot(plot.id,plot.level,plot.planId),left=parcel.foot.x*TILE-meta.foot.x,top=parcel.foot.y*TILE-meta.foot.y;
         finishHouse(this,meta);
-        const {finish}=gardenFence(plot.id,plot.yard);
+        const {finish,prop}=gardenFence(plot.id,plot.yard);
         const rails=propertyBorder(this,finish,false),gate=propertyBorder(this,finish,true);
         if(rails&&gate){
           const footprint=plot.planId?contractPlan(plot.planId):parcel.building;
@@ -2592,7 +2592,7 @@ export class WorldScene extends Phaser.Scene {
           view.gate.setTexture(gate).setScale(sx,1).setVisible(true);
         }
         view.image.setTexture(meta.id).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height);const o=this.occluders.find(o=>o.image===view.image);if(o){o.x=parcel.foot.x*TILE-(plot.planId?contractPlan(plot.planId).width*TILE/2:104);o.y=parcel.foot.y*TILE;o.width=plot.planId?contractPlan(plot.planId).width*TILE:208;o.height=plot.planId?contractPlan(plot.planId).height*TILE+20:240;}for(const box of meta.lightingWindows)this.streetWindows.push({...box,x:left+box.x,y:top+box.y});
-        chimneys.push({plotId:plot.id,slot:view.slot,x:left+meta.chimney.x,y:top+meta.chimney.y,depth:parcel.foot.y*TILE+.15});
+        chimneys.push({plotId:plot.id,slot:view.slot,garden:{x:view.image.x,y:view.image.y,prop},x:left+meta.chimney.x,y:top+meta.chimney.y,depth:parcel.foot.y*TILE+.15});
       }else view.image.setTexture('future-home-site').setOrigin(.5,240/248);
       if(plot?.yard){for(const a of yardAnchors(plot.planId??('legacy-'+homeExteriorForPlot(plot.id,plot.level).id))){const prop=plot.yard[a.slot];if(!prop||!isYardProp(prop))continue;const art=YARD_ART[prop],key=prop==='letterbox'?'letterbox-'+(plot.letterboxMotif??'leaf')+'-closed':art.art;const v=this.add.image((parcel.lot.x+a.x)*TILE,(parcel.lot.y+a.y)*TILE,key).setDisplaySize(art.width*TILE,art.height*TILE).setOrigin(.5,1).setDepth(Math.max((parcel.lot.y+a.y)*TILE,parcel.foot.y*TILE+.3));this.yardViews.push(v);}}
       if(plot?.birdBox){
@@ -2707,7 +2707,7 @@ export class WorldScene extends Phaser.Scene {
     const minute=this.sky?.minuteOfDay()??720;
     this.paintPaperDuck();
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood',
-      this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140,this.session.position);
+      this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140,this.session.position,this.sky?.gardenLights()??0);
     this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView,this.session.locked?undefined:this.session.position);
     this.commonsLife?.showRiverFloat(this.riverCast,this.cameras.main.worldView,this.ambientMs,this.ambientEnabled,this.riverCast?this.riverNow():0);
     if(this.room==='square'||this.room==='hidden-valley'){

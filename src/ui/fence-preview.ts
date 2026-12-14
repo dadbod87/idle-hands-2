@@ -13,7 +13,9 @@ export function fencePreview(plot:TownPlot){
  intro.textContent=prop?'Your '+PROPS[prop].name+' at front '+side+' sets the fence.':'Both front spots are empty, so your street provides the fence.';
  const rule=document.createElement('p');
  rule.textContent='The front left sets the style. Leave it empty to use the front right. Neighbors see the same fence.';
- details.append(summary,intro,rule);
+ const tip=document.createElement('p');
+ tip.textContent='On clear evenings, a front planter or trellis draws twice as many fireflies. A wind chime turns their light sea green. The committee is still deciding whether they owe rent.';
+ details.append(summary,intro,rule,tip);
  details.ontoggle=()=>{
   if(!details.open||details.querySelector('figure'))return;
   for(const {prop,left,right} of yardFinishes){

@@ -1,3 +1,4 @@
+import {gardenLightStrength} from '../art/garden-lights.ts';
 import {WorkshopLight} from './WorkshopLight.ts';
 import {townLight} from '../art/storm-weather.ts';
 import type Phaser from 'phaser';
@@ -122,6 +123,7 @@ export class TownSky {
   this.alignRain();
   if(!wasEnabled)this.rain.style.visibility='visible';
  }
+ gardenLights(){return gardenLightStrength(this.state);}
  minuteOfDay(){return this.state.minute;}
  lampStrength(){return this.state.lampStrength;}
  calmNight(){return this.state.phase==='night'&&this.state.weather==='clear';}

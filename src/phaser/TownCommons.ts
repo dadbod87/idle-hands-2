@@ -9,7 +9,8 @@ import {COMMONS_MEADOWS,COMMONS_UNDERSTORY,brushContour,commonsEdgeMarks,commons
 import type Phaser from 'phaser';
 import {COMMONS_STOPS,COMMONS_SHELTERS,TOWN_SIZE} from '../game/town-expansion.ts';
 import {TILE} from '../game/world.ts';
-import {drawTownRoads} from './TownRoads.ts';
+import {marketPaving} from './MarketPaving.ts';
+import {drawTownRoads,plaza} from './TownRoads.ts';
 import {drawTownWater} from './TownWater.ts';
 /** Original world-space scenery; no scaled-up town bitmap or viewport wash. */
 export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWatch=false){
@@ -24,7 +25,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  for(const p of COMMONS_UNDERSTORY){base.fillStyle(p.color,.72);brush(base,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,p.seed);for(let i=0;i<7;i++)base.lineStyle(1,0x84936e,.55).lineBetween((p.x-.8+(i*17%47)/29)*TILE,(p.y-.25+(i%3)*.17)*TILE,(p.x-.8+(i*17%47)/29)*TILE+4,(p.y-.25+(i%3)*.17)*TILE-2);}
  const ground=scene.add.graphics().setDepth(-990);
  for(const [i,p]of commonsEdgeMarks().entries()){ground.fillStyle(p.kind==='bank'?0x98a87f:i%3?0xb5bc8e:0xa4b48a,.8);brush(ground,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,i);}
- drawTownRoads(ground);
+ drawTownRoads(ground,marketPaving(scene,plaza));
  drawTownWater(ground,width);
  // Flower verges and civic shelters break up long lanes.
  for(const [x,y]of [[54,24],[77,24],[92,30],[96,42],[72,53],[43,65],[75,76],[100,73],[31,68]]){

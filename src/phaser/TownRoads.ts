@@ -16,7 +16,7 @@ function track(width:number,steps:readonly (readonly [number,number])[]):Track {
 }
 
 const [west,south,main,spine,orchard,orchardLink,,east,riverwalk]=COMMONS_PATHS;
-const plaza=[448,704,736,224] as const;
+export const plaza=[448,704,736,224] as const;
 const bridge=[736,384,96,704] as const;
 const street=box(main);
 const paved=[plaza,street];
@@ -56,7 +56,7 @@ function trackDistanceSquared(px:number,py:number,{points}:Track){
  return distance;
 }
 
-export function drawTownRoads(ground:Phaser.GameObjects.Graphics){
+export function drawTownRoads(ground:Phaser.GameObjects.Graphics,hasSeal=false){
  // Paint the entire verge before any surface. Opaque interiors cover the verge
  // of adjoining lanes so the visible outline belongs only to the road network.
  for(const [inset,color] of [[0,0x918662],[2,0xb3a07b],[4,0xd2bf9a]]){
@@ -67,6 +67,7 @@ export function drawTownRoads(ground:Phaser.GameObjects.Graphics){
  // Stone is individual worn setts over the same approach surface. Gaps between
  // them get wider toward the market turnoffs so there is no hard material edge.
  for(const [line,[left,top,width,height]] of paved.entries()){
+  if(line===0&&hasSeal)continue;
   for(let y=top+21,row=0;y<top+height-14;y+=16,row++){
    for(let x=left+20+(row%2)*12,col=0;x<left+width-12;x+=25,col++){
     if(line===1&&x<plaza[0]+plaza[2]+8)continue;

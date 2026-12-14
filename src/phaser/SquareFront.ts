@@ -23,6 +23,16 @@ export function squareFront(scene:Phaser.Scene,view:Phaser.GameObjects.Image,sho
   shadow.fillStyle(0x263c39,.031).fillEllipse(x+11+i*1.5,y-1,w+10+i*5,17+i*3);
  }
  shadow.fillStyle(0x253633,.19).fillRoundedRect(x-w/2+6,y-5,w-12,9,4);
+ const centre=view.x+(shop==='lodging'?96:104);
+ shadow.fillStyle(0x352a27,.23).fillEllipse(centre+4,y+12,80,11);
+ for(let i=0;i<2;i++){
+  const u=centre-34+i*5,v=y+6-i*7,span=68-i*10;
+  shadow.fillStyle(0x504439).fillRoundedRect(u,v,span,9,2);
+  shadow.fillStyle(0x9c8061).fillRect(u+2,v+3,span-4,4);
+  shadow.fillStyle(0xe2c695).fillRect(u+1,v,span-2,4);
+  shadow.fillStyle(0xffedbc).fillRect(u+3,v,span-6,1);
+ }
+
 }
 
 function trim(c:CanvasRenderingContext2D,shop:Shop){
@@ -58,6 +68,18 @@ function trim(c:CanvasRenderingContext2D,shop:Shop){
  const roof=registry?'M12 85L104 26L196 85V96H12Z':inn?'M2 85L35 31H149L182 85V94H2Z':cafe?'M5 67L104 7L203 67V80H5Z':'M8 89L82 29H184L200 88V100H8Z';
  const ridge=registry?26:inn?31:cafe?7:29;
  const slate=registry?['#76917c','#507369','#324f50']:cafe?['#537e82','#3d646d','#344e60']:inn?['#af664f','#924b40','#663940']:['#c78853','#995d45','#6d4343'];
+ // Brick stacks sit on the far roof plane. The cafe's steam still leaves
+ // the original opening at x=162.5.
+ if(shop==='workshop'||cafe){
+  c.save();c.translate(cafe?162.5:157,cafe?9:4);
+  draw('M-9 35V4H9V45Z',fade(-9,0,9,0,'#bb7650','#7b4136'),ink,2);
+  for(let i=0;i<4;i++){
+   box(-8,6+i*7,16,1,'#e8aa79');
+   box(i%2?2:-5,7+i*7,1,6,'#673e34');
+  }
+  wood(-13,0,26,7);box(-9,1,18,2,'#302e32');
+  c.restore();
+ }
  draw(roof,fade(36,ridge,49,top,...slate));
  c.save();c.clip(new Path2D(roof));
  for(let y=top-9,row=0;y>ridge;y-=9,row++){
@@ -136,4 +158,53 @@ function trim(c:CanvasRenderingContext2D,shop:Shop){
    dot(px,py-3,i%2?2:1.6,i%2?'#ffdfa3':'#ee8860');
   }
  }
+ // Sills and a pair of hooded brass lanterns sit forward of the walls.
+ function flowerBox(x:number,y:number){
+  c.save();c.translate(x,y);
+  draw('M-19 0H25L22 14H-14Z','#4b332a61');
+  draw('M-20 -2H20L17 9H-17Z',fade(-20,0,20,0,'#c47c4d','#924937'),ink,1.8);
+  box(-15,1,30,1.5,'#da9660');
+  wood(-22,-5,44,5);
+  for(let i=0;i<7;i++){
+   const u=i*6-18,v=-5-Math.sin(i*4)*3;
+   dot(u,v,5,'#284b3c');dot(u-1,v-2,3.8,'#638248');dot(u-2,v-3,1.8,'#9eb258');
+   if(i%2===0){
+    dot(u,v-3,3.6,'#733e34');
+    dot(u,v-4,3.1,i%4?'#ffe5a2':'#eb7750');dot(u,v-4,1.5,'#c37d3d');
+   }
+  }
+  c.restore();
+ }
+ function lantern(x:number,y:number){
+  c.save();c.translate(x,y);
+  draw('M-6 2L7 0L13 12V22L1 23Z','#3b263653');
+  draw('M0 -2V-7H7',null,ink,2.4);
+  const halo=c.createRadialGradient(0,8,0,0,8,26);
+  halo.addColorStop(0,'#ffcb51e6');halo.addColorStop(1,'#ffbf4400');
+  box(-26,-18,52,52,halo);
+  draw('M-8 3L0 -4L8 3L6 17L0 20L-6 17Z','#5b5546',ink,1.7);
+  draw('M-5 4H5L4 15H-4Z',fade(0,4,0,15,'#ffbf51','#fff5b3'));
+  draw('M-6 2L0 -3L6 2Z','#c09052');
+  dot(0,11,2.3,'#fffce3');
+  c.restore();
+ }
+ if(registry||inn){
+  for(const x of (registry?[53,155]:[43,142]))flowerBox(x,registry?184:136);
+ }else if(cafe){
+  for(const x of [51,156])flowerBox(x,133);
+  for(let i=0;i<13;i++){
+   const x=18+i*13;
+   draw('M'+x+' 178l-5 22h12l4 -22Z',fade(0,178,0,201,'#eed8ad44','#642b3144'));
+  }
+ }else{
+  flowerBox(163,174);
+  // Framed joinery samples and a warm strip under the lean-to roof.
+  wood(13,181,5,58);
+  box(18,182,50,26,fade(0,182,0,206,'#4b2929aa','#efd08b44'));
+  for(let i=0;i<3;i++){
+   const x=23+i*6;
+   wood(x,190+i*4,6,47-i*4);
+  }
+ }
+ for(const sign of [-1,1])lantern(door+dw/2+sign*34,head+(inn?3:8));
 }

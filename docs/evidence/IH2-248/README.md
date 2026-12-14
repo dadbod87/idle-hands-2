@@ -841,3 +841,7 @@ A desktop rehearsal stood in the opening lane and lost two health while waiting 
 A phone capture showed the district exit hint during an active private mark. The footer now explains how to leave a ring, when to stay clear and when Shelter will answer lightning. It leaves receipts, errors and specific quest messages alone. The combat panel continues to carry the live countdown, health and party events.
 
 All 22 Stormhart checks passed. In a disposable two-browser hunt, one player saw the clear hint while the other still saw the ring instruction. Tested a private dodge and lightning return, then ran the competing Echo and late-cast rehearsal successfully.
+
+### December 14 · Turning away in the meadow
+
+A Chromium contact sheet of six outfits across four directions exposed forward-facing buckles and apron pockets on retreat. The shared wardrobe painter now draws the backs of cloaks, crossed apron ties and the rear helm, with directional shading for cloth and metal. Reviewed the revised 24 views using resident frames. Build and seven wardrobe checks passed, including texture reuse through turns and dye changes. No save schema or combat timing change.

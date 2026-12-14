@@ -11,7 +11,12 @@ test('ten wardrobes recycle surfaces through turns, dyes, idle frames and depart
  t.after(()=>{if(prior)Object.defineProperty(globalThis,'Path2D',prior);else Reflect.deleteProperty(globalThis,'Path2D');});
  const keys=new Set<string>();
  let refreshes=0,created=0;
- const ctx=new Proxy({},{get:()=>()=>{}});
+ const ctx=new Proxy({},{get:(_,key)=>key==='createLinearGradient'?()=>({
+  addColorStop(offset:number,color:string){
+   assert.ok(offset>=0&&offset<=1);
+   assert.match(color,/^#[a-f0-9]{8}$/i);
+  }
+ }):()=>{}});
  const scene={
   textures:{
    createCanvas(key:string){

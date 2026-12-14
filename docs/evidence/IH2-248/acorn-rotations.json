@@ -1,0 +1,54 @@
+{
+  "revision": "9f426826",
+  "command": "node tools/briar/audit-browser.mjs 165",
+  "runs": [
+    {
+      "args": "--center --audio --print",
+      "samples": 33,
+      "last": {
+        "rounds": 165,
+        "kinds": [
+          "SRSR",
+          "SRRS",
+          "RRSS",
+          "RSSR",
+          "SSRR",
+          "RSRS"
+        ],
+        "nodes": 142
+      }
+    },
+    {
+      "args": "--audio --print",
+      "samples": 33,
+      "last": {
+        "rounds": 165,
+        "kinds": [
+          "SRRS",
+          "SRSR",
+          "SSRR",
+          "RRSS",
+          "RSSR",
+          "RSRS"
+        ],
+        "nodes": 142
+      }
+    },
+    {
+      "args": "--center --print",
+      "samples": 33,
+      "last": {
+        "rounds": 165,
+        "kinds": [
+          "RSSR",
+          "RSRS",
+          "SSRR",
+          "RRSS",
+          "SRSR",
+          "SRRS"
+        ],
+        "nodes": 142
+      }
+    }
+  ]
+}

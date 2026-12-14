@@ -333,3 +333,41 @@ python3 tools/field-book.py
 ```
 
 The files are written under .local. Keep the entire extracted directory together and use the same Chrome profile and path to revisit the town. The field book and standalone spar are independently usable.
+
+### Player review and next observation
+
+| Area | What the player gains | Friction removed | Next observation |
+| --- | --- | --- | --- |
+| Reading the bear | Shoulders, paw, chalk and sound describe one committed attack | A player can try either attack before risking health | On a phone, see if the player watches the creature or only the chevrons |
+| Moving to counter | Pick the shortest safe exit or aim for the optional acorn | One early Step can survive recovery and a valid swing can survive a late view | Ask what they expected after a clipped dodge. Check that the risk of a mid-step hit is clear |
+| Losing a bout | Compare two routes without giving up the actual result | Practice starts at the attack lock, without a walk back | See if the player finds the gold retry ring and can explain the previous hit |
+| Equipping gear | Compare a real kept look with a changed outfit | Favorites reduce searching, and the stat list isolates changes | Check whether players expect the mirror to equip a saved look |
+| Crafting and furnishing | Price several jobs, test a nook, compare the room and curate a collection | Previewing consumes no materials and the stamp report explains a missed reward | Observe whether someone expects the planner to order or remove a finished job automatically |
+| Returning to town | Three errands and a recent speaker filter shorten repeat visits | The current conversation draft survives searching | Observe which errands players keep and whether they discover muted names leave the results |
+
+For future combat changes record the number of explicit counter requests and expirations, separately from successful fights. For UI changes verify keyboard order from the panel close button each time a new disclosure precedes an existing action. A strong pointer result can hide a broken keyboard path. Re-run the affected phone case at enlarged text before a full local pass.
+
+### Local verification commands
+
+At 9f426826 the full local checks used the repository's disposable PostgreSQL 16 environment, a native Chrome installation and Node 24. Run from the sequel root. The browser runner starts all three partitions in order. Keep the database ports free. These results do not stand in for the hosted merge checks.
+
+```sh
+bash tools/check-server-disposable.sh
+npm run check:offline
+bash tools/check-browser-disposable.sh all
+node tools/briar/browser.mjs
+node tools/check-portable.mjs
+node tools/briar/audit-browser.mjs 165 --audio --center --print
+node tools/briar/audit-browser.mjs 165 --audio --print
+node tools/briar/audit-browser.mjs 165 --center --print
+```
+
+After the companion and monitor changes, run the following additional checks.
+
+```sh
+node tools/check-field-book.mjs
+node --experimental-strip-types --test tests/briar-check-windows.test.mjs
+npm run check:plan
+python3 tools/verify-game-skills.py
+npm run check:design
+```

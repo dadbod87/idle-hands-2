@@ -1,3 +1,4 @@
+import {ECHO_CLEFT} from '../game/unclaimed-parcel.ts';
 import type {Portrait} from '../game/portrait.ts';
 import {paintTravelerSheet} from '../art/portrait.ts';
 import {inkwoodNest} from '../art/inkwood-nest.ts';
@@ -1726,6 +1727,7 @@ export class WorldScene extends Phaser.Scene {
       for(const key of [bridge.collecting,bridge.building,bridge.ready,bridge.open])loadRoomArt(key,'/art/trail/'+key+'.svg');
     }
     if(room==='trail'){
+      if(this.session.hasLodging)loadRoomArt('echo-cleft','/art/inkwood/echo-cleft.svg');
       const keys=[TRAIL_ART.ground,...Object.values(TRAIL_ART.landmarks).map(landmark=>landmark.key)];
       for(const key of keys)loadRoomArt(key,'/art/trail/'+key+'.svg');
     }
@@ -2033,6 +2035,11 @@ export class WorldScene extends Phaser.Scene {
         trailSign(x-1.1,y+.83,'Road to Mossbank');
       }
       for(const [index,planting] of TRAIL_ART.treePlacements.entries()){const kind=planting.kind,meta=art('tree-'+kind+'-canopy'),foot=meta.foot!,footX=(planting.tileX+1)*TILE,footY=(planting.tileY+2)*TILE;for(const layer of ['trunk','canopy']){const tree=this.add.image(footX,footY,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(footY+(layer==='canopy'?.1:0));if(layer==='canopy'){this.canopies.push({key:kind,image:tree,phase:index*1.7,baseX:footX});const bounds=meta.occlusion??{x:4,y:0,width:meta.width-8,height:foot.y};this.occluders.push({image:tree,x:footX-foot.x+bounds.x,y:footY-foot.y+bounds.y+bounds.height,width:bounds.width,height:bounds.height});}}}
+      if(this.session.hasLodging&&this.textures.exists('echo-cleft')){
+        const foot=ECHO_CLEFT.point,x=(foot.x-.55)*TILE,y=foot.y*TILE;
+        this.add.image(x,y,'echo-cleft').setOrigin(.5,.91).setScale(.79).setDepth(y);
+        trailSign(foot.x-.52,foot.y+1.52,ECHO_CLEFT.name);
+      }
       const names={trailhead:'Inspection stump','old-sign':'Retired post',lookout:'Birdwatching'};
       for(const id of Object.keys(names) as (keyof typeof names)[]){
         const meta=TRAIL_ART.landmarks[id],x=(meta.point.x+.5)*TILE,y=meta.point.y*TILE;

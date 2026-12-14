@@ -1,3 +1,4 @@
+import {ECHO_CLEFT} from './unclaimed-parcel.ts';
 import {meadowArrival} from './meadow-arrival.ts';
 import {MEADOW} from './stormhart.ts';
 import {LOWER_RECOVERY_STOP} from './lower-recovery.ts';
@@ -91,7 +92,9 @@ export class Session {
     if(this.pendingStop===LOWER_RECOVERY_STOP)this.stop();
     return true;
   }
+  private readonly mailTrail=[...worlds.trail.stops,ECHO_CLEFT];
   get stops(): readonly Stop[] {
+    if(this.room==='trail'&&this.hasLodging)return this.mailTrail;
     if(this.room==='square')return this.squareStops;
     if(this.room==='workshop')return this.workshopStops;
     if(this.room==='mossbank')return this.mossbankValleyStops??(this.hasLodging?MOSSBANK_STOPS:worlds.mossbank.stops);

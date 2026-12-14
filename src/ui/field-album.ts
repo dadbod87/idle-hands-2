@@ -4,8 +4,10 @@ const exhibits=[
  {name:'Lost and damp',items:['reeds','bridge','riffle'],note:'The perch identified the boot in a lineup. The pondweed has asked for a lawyer.'},
  {name:'Out of office',items:['marigold','pond','woodland-certificate','mossbank-swatch'],note:'Jun has certified this room as outdoors. The roof has lodged a formal objection.'},
  {name:'Industrial accidents',items:['pumpworks-seal','dry-socks','cider-press-print'],note:'Marlow found a sock in the cider press. Nobody has asked which vintage.'},
+ {name:'After dark',items:['night-shift'],note:'Our newest member sleeps through every meeting. Attendance has never been better.'},
 ] as const;
 const clues:Record<WorkshopPrint,string>={
+ 'night-shift':'Deliver the wren’s parcel in Inkwood. Follow the receipt to Echo Cleft and pull a print at the workshop bench.',
  reeds:'Cast at the Reed bank on the Riverwalk. Come back to check the line.',
  bridge:'Try the Bridge shadow on the Riverwalk. Something down there has laces.',
  riffle:'Cast at the Shallow riffle and check the line when it’s ready.',
@@ -32,7 +34,7 @@ export function albumPages(recorded:readonly WorkshopPrint[],preview:(id:Worksho
  const groups=fieldAlbum(recorded);
  const line=document.createElement('p');
  const count=groups.reduce((sum,g)=>sum+g.count,0);
- line.textContent=count===10?'Honorary curator. You may now shush people in your own home.':
+ line.textContent=count>=10?'Honorary curator. You may now shush people in your own home.':
   'Find the missing prints. Finish each collection to read the curator’s report.';
  fragment.append(line);
  for(const group of groups){

@@ -1,0 +1,17 @@
+.echo-alcove{background:radial-gradient(ellipse at top,#40695d,#152c2c 80%);padding:0 8px 12px;border-radius:10px;border:3px solid #756249;margin:12px 0;box-shadow:inset 0 5px 0 #b38855}
+.echo-bells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:32px}
+#panel-body .echo-bells button{display:grid;position:relative;justify-items:center;align-content:end;min-width:0;gap:2px;padding:6px 0;border:1px solid #a48957;background:#23483f;color:#fff2ca;font:16px Georgia,serif}
+.echo-bells small{font:12px system-ui}
+.echo-bells span{width:40px;height:42px;background:linear-gradient(105deg,#ab6634,#ffe891 35%,#e3a74f 55%,#96512e);clip-path:polygon(40% 0,60% 0,65% 11%,79% 22%,85% 64%,100% 80%,100% 88%,60% 88%,55% 100%,45% 100%,40% 88%,0 88%,0 80%,15% 64%,21% 22%,35% 11%)}
+.echo-bells button:before{content:'';position:absolute;width:4px;height:34px;top:-29px;background:#c99759;left:calc(50% - 2px)}
+.echo-bells [data-bell=Wing] span{width:34px;height:36px}
+.echo-bells [data-bell=Star] span{width:28px;height:30px}
+#panel-body .echo-bells button[data-rung]{background:#6f4826;border:1px solid #ffdf87;box-shadow:0 0 12px #ffb55f80}
+.echo-bells button[data-rung]:after{position:absolute;content:'✓';right:2px;top:2px;color:#fff5ba}
+.echo-hint{margin-block:10px}
+.echo-hint summary{min-height:44px;padding:10px 0;font-weight:bold;cursor:pointer}
+.night-shift-art{display:block;margin:10px auto;width:min(100%,260px);height:auto;box-shadow:0 3px 6px #42291e55}
+@media(prefers-reduced-motion:no-preference){
+ .echo-bells button[data-rung] span{animation:echo-note .52s ease-out;transform-origin:50% 0}
+ @keyframes echo-note{20%{transform:rotate(18deg)}55%{transform:rotate(-12deg)}80%{transform:rotate(5deg)}}
+}

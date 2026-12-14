@@ -1,3 +1,5 @@
+import {EchoCleft} from './ui/echo-cleft.ts';
+import {ECHO_CLEFT,readParcel} from './game/unclaimed-parcel.ts';
 import {SOLO_WARDROBE,readSoloWardrobe} from './game/solo-wardrobe.ts';
 import {currentRug,saveRug,type Rug,type RugRights} from './game/workshop-rugs.ts';
 import {tradePracticeGuide,tradeTitles} from './ui/trade-lesson.ts';
@@ -332,7 +334,19 @@ const sky = document.createElement('small');
 sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
+const cleft=townMode?null:new EchoCleft({
+ storage:morningStorage,body,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue),
+ earned:()=>refreshWorkshopPrint(),
+ display:()=>{
+  try{
+   const saved=setWorkshopPrint(localStorage,'night-shift',printRights);
+   refreshWorkshopPrint();
+   return saved;
+  }catch{return false;}
+ },
+});
 const parcel=townMode?null:new UnclaimedParcel({
+ receipt:()=>cleft?.receipt(),
  storage:morningStorage,body,open:openPanel,walk:goNamedDestination,chime:()=>music.cue('gather'),
  update:(pass,seals)=>{scene.bridgeRestored=pass;scene.setTrailStamps(seals);},
 });
@@ -449,7 +463,7 @@ const readMossbankSurvey=()=>townMode?null:readMossbank(morningStorage)?.state??
 let mossbankSurvey=readMossbankSurvey();
 session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
 scene.mossbankSurvey=()=>mossbankSurvey;
-const printRights={marigold:false,woodland:false,pond:completePondWatch(readLocalPondWatch()),alder:mossbankSurvey?.finished===true,pumpworks:!!(fieldSave?.ok&&fieldSave.state.reported),drySocks:!!(fieldSave?.ok&&fieldSave.state.drySocks?.length),valley:!townMode&&earnedValleyPrint(morningStorage)};
+const printRights={nightShift:!townMode&&!!readParcel(morningStorage)?.has('print'),marigold:false,woodland:false,pond:completePondWatch(readLocalPondWatch()),alder:mossbankSurvey?.finished===true,pumpworks:!!(fieldSave?.ok&&fieldSave.state.reported),drySocks:!!(fieldSave?.ok&&fieldSave.state.drySocks?.length),valley:!townMode&&earnedValleyPrint(morningStorage)};
 function refreshValleyPrint(){
  printRights.valley=earnedValleyPrint(morningStorage);
  refreshWorkshopPrint();
@@ -548,6 +562,7 @@ function refreshPondPrint(){
  refreshWorkshopPrint();
 }
 function refreshWorkshopPrint(){
+ if(!townMode)printRights.nightShift=!!readParcel(morningStorage)?.has('print');
  try{workshopPrint=selectedWorkshopPrint(localStorage.getItem(WORKSHOP_PRINT_KEY),riverSurvey,printRights);}
  catch{workshopPrint=null;}
  session.setWorkshopPrint(workshopPrint!==null);
@@ -2927,6 +2942,7 @@ function activate(stop: Stop) {
   if(session.room==='glasshouse'&&!stop.transition){
     openPanel(stop.name);body.append(paragraph(stop.text));return;
   }
+  if(cleft&&session.room==='trail'&&stop.id===ECHO_CLEFT.id){cleft.cave();return;}
   if(parcel&&session.room==='trail'&&(stop.id==='trailhead'||stop.id==='lookout'||stop.id==='old-sign')){
     parcel.show(stop.id);return;
   }
@@ -2935,7 +2951,7 @@ function activate(stop: Stop) {
   if(town&&stop.id==='plot'){townUI!.showPlots();return;}
   if(town&&stop.id==='home-front'){const target=pendingHomePlotId??town.snapshot?.plot?.id;pendingHomePlotId=undefined;if(target)void enterHome(target);else townUI!.showPlots();return;}
   if(['scrap','timber','supplies'].includes(stop.id)){workshop.showResource(stop.id as 'scrap'|'timber'|'supplies');return;}
-  if(stop.id==='bench'){workshop.showBench();return;}
+  if(stop.id==='bench'){workshop.showBench();cleft?.bench();return;}
   if(stop.id.startsWith('commons-')){
     openPanel(stop.name);
     const walkBack=()=>goNamedDestination('square','workshop');

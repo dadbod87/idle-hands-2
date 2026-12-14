@@ -7,6 +7,7 @@ type Host={
  open:(title:string)=>void;
  walk:(room:'square'|'trail',id:string)=>void;
  update:(open:boolean,seals:string[])=>void;
+ receipt:()=>void;
  chime:()=>void;
 };
 type Place='courier'|'bridge'|'journal'|'trailhead'|'lookout'|'old-sign';
@@ -76,6 +77,7 @@ export class UnclaimedParcel{
    say('INKWOOD POST  ·  SPECIAL DELIVERY');
    say('One nest liner. Delivered to the retired wayfinding post, formerly the third pine. Signed with two tiny feet.');
    say('Pip has filed this under “Branch transfers.”');
+   this.host.receipt();
    if(place==='old-sign'){
     say('Three warm eggs. Two tiny signatures. One outstanding invoice for yarn.');
     pip();

@@ -104,7 +104,7 @@ export class WorkshopPrintControls {
     if (key !== this.earned) {
       this.earned = key;
       this.recorded = [...recorded];
-      this.caption.textContent='Museum of Questionable Finds · '+recorded.length+'/10';
+      this.caption.textContent='Museum of Questionable Finds · '+recorded.length+'/'+Object.keys(WORKSHOP_PRINTS).length;
       this.showAlbum();
       const current = this.select.value;
       this.select.replaceChildren(...recorded.map(spot => new Option(WORKSHOP_PRINTS[spot].name, spot)));

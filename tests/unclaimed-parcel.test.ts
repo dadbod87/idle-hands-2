@@ -41,3 +41,40 @@ test('valid solo Inkwood positions resume on foot, while shared play requires th
  assert.equal(new Session(saved).room,'square');
  assert.equal(new Session({...saved,position:{x:-1,y:0}},undefined,true).room,'square');
 });
+
+import {ECHO_CLEFT,ringCleft,bellOrder} from '../src/game/unclaimed-parcel.ts';
+import {earnedWorkshopPrints,setWorkshopPrint,WORKSHOP_PRINT_KEY} from '../src/game/workshop-print.ts';
+
+test('only the mail trail offers Echo Cleft, and every bell has exactly one place in the phrase',()=>{
+ const solo=new Session(null,undefined,true),shared=new Session();
+ solo.enter('trail');shared.enter('trail');
+ assert.ok(solo.stops.some(stop=>stop.id===ECHO_CLEFT.id));
+ assert.ok(!shared.stops.some(stop=>stop.id===ECHO_CLEFT.id));
+ assert.ok(solo.approach(ECHO_CLEFT.id));
+ for(const a of bellOrder)for(const b of bellOrder)for(const c of bellOrder){
+  const phrase=[a,b,c];
+  let index=0;
+  for(const note of phrase)index=ringCleft(index,note).next;
+  assert.equal(index===3,phrase.join()===bellOrder.join());
+ }
+ assert.deepEqual(ringCleft(1,'Star'),{matched:false,next:1,solved:false});
+});
+
+test('a plate needs the signed receipt, a print needs its plate, and a new print never replaces another automatically',()=>{
+ const storage=post();
+ storage.setItem(WORKSHOP_PRINT_KEY,'marigold');
+ const rights={marigold:true,woodland:false,pond:false};
+ const wall={...storage,removeItem:(key:string)=>{storage.map.delete(key);}};
+ assert.equal(recordParcel(storage,'plate'),false);
+ for(const step of ['pass','trailhead','lookout','delivered','receipt'] as const)assert.ok(recordParcel(storage,step));
+ assert.equal(recordParcel(storage,'print'),false);
+ assert.ok(recordParcel(storage,'plate'));
+ assert.equal(setWorkshopPrint(wall,'night-shift',rights),false);
+ assert.ok(recordParcel(storage,'print'));
+ const earned={...rights,nightShift:readParcel(storage)?.has('print')};
+ assert.deepEqual(earnedWorkshopPrints(null,earned),['marigold','night-shift']);
+ assert.equal(storage.getItem(WORKSHOP_PRINT_KEY),'marigold');
+ assert.ok(setWorkshopPrint(wall,'night-shift',earned));
+ assert.equal(storage.getItem(WORKSHOP_PRINT_KEY),'night-shift');
+ assert.ok(setWorkshopPrint(wall,'marigold',earned));
+});

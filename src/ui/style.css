@@ -313,7 +313,7 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
 .traveler-style{overflow-anchor:none}
 .traveler-style:has(.dye-tub[open]) canvas{max-height:20vh;object-fit:contain}
 @media(max-width:420px){.traveler-style:has(.dye-tub[open]){gap:5px}.traveler-style .dye-tub p{font-size:.88rem}}
-.traveler-style:has(.dye-tub[open]) > p:last-child{display:none}
+
 .dye-swatches button[hidden]{display:none}
 .dye-swatches.rare-dyes{grid-template-columns:repeat(4,minmax(0,1fr))}
 .dye-swatches.rare-dyes button:last-child{grid-column:1/-1}
@@ -368,3 +368,28 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
 }
 .shell>footer nav button.primary:enabled {color:#fff5d9;background:#20594e}
 .shell>footer nav button.primary:enabled:hover {background:#153e36}
+
+/* Keep the fitting mirror and actions in view while browsing the rack. */
+.outfit-rack{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.outfit-rack:has(.dye-tub[open])>p{display:none}
+.traveler-style>button[hidden]{display:none}
+@media(min-height:510px),(min-width:690px) and (min-height:340px){
+ .traveler-style:has(.outfit-rack){max-height:calc(100dvh - 154px);grid-template-rows:auto minmax(105px,1fr) auto auto auto}
+ .outfit-rack{overflow:auto;overscroll-behavior:contain;padding:4px;scroll-padding:5px;background:#ecdfc4;border-radius:9px;box-shadow:inset 0 2px 5px #59341129}
+ .outfit-rack .style-sets button{padding-inline:4px}
+ .traveler-style .compare-look canvas{max-height:min(180px,22dvh);object-fit:contain}
+ .traveler-style>p{font-size:.9rem;line-height:1.2}
+}
+@media(min-width:690px) and (min-height:340px){
+ dialog:has(.outfit-rack){width:min(800px,calc(100vw - 32px))}
+ .traveler-style:has(.outfit-rack){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:minmax(88px,1fr) auto auto auto;gap:7px 16px;align-items:center;max-height:min(385px,calc(100dvh - 154px))}
+ .outfit-rack{grid-column:2;grid-row:1/-1;align-self:stretch}
+ .traveler-style button.compare-look{align-self:stretch;min-height:0}
+ .traveler-style .compare-look canvas,.traveler-style:has(.dye-tub[open]) .compare-look canvas{height:100%;max-height:100%;object-fit:contain}
+ .traveler-style>p{text-align:center}
+}
+.outfit-tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px}
+.outfit-tools:has([open]){grid-template-columns:minmax(0,1fr)}
+.outfit-tools .dye-tub:not([open]){padding:0 5px;color:#fdf2d6;background:#325a50}
+.outfit-tools .dye-tub:not([open]) summary{font-size:.87rem;text-align:center;overflow-wrap:anywhere}
+.traveler-style .compare-look canvas{object-position:50% 89%;background:#264542 url('./fitting-room.svg?inline') center/100% 100% no-repeat}

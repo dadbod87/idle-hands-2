@@ -119,7 +119,13 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornCha
   compare.className='compare-look';
   const chip=document.createElement('span');
   compare.append(preview,chip);
-  root.replaceChildren(compare,row,controls,tub.root,book,status);
+  const rack=document.createElement('div');
+  rack.className='outfit-rack';
+  const tools=document.createElement('div');
+  tools.className='outfit-tools';
+  tools.append(tub.root,book);
+  rack.append(tools,row,controls);
+  root.replaceChildren(compare,rack,status);
   book.ontoggle=tub.root.ontoggle=()=>{
    if(!book.open&&editing>=0){
     editing=-1;name.value='';error.textContent='';replace.checked=false;refresh();
@@ -127,7 +133,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornCha
    book.hidden=tub.root.open;tub.root.hidden=book.open;
    row.hidden=controls.hidden=tub.root.open||book.open;
    const dialog=root.closest('dialog');
-   if(dialog)requestAnimationFrame(()=>{if(root.isConnected)dialog.scrollTop=0;});
+   if(dialog)requestAnimationFrame(()=>{if(root.isConnected){dialog.scrollTop=0;rack.scrollTop=0;}});
   };
   async function commit(wear:boolean){
    if(pending||comparing||editing>=0)return;
@@ -149,7 +155,7 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornCha
   }
   const keep=button(root,'Save looks only',()=>void commit(false));
   const save=button(root,'Wear outfit',()=>void commit(true));
-  save.className='primary';root.append(help);
+  save.className='primary';rack.append(help);
   function paint(){
    const shown:Dress=comparing?saved.outfit:draft;
    g.clearRect(0,0,480,208);

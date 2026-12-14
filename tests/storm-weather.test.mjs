@@ -82,6 +82,17 @@ test('distinct meadow casts, incoming numbers, reduced motion and lethal strikes
   effect.draw(player,false,hartAnchor(0),1800);
   assert.ok(labels.every(l=>!l.visible));
  }
+ castInMeadow({move:'shelter',change:12,dealt:7,start:0,won:false,surge:true});
+ trace.length=0;
+ effect.draw(player,true,hartAnchor(0),1050);
+ assert(trace.includes('fillCircle'));
+ assert.equal(labels[0].visible,false,'the return stroke is in flight');
+ assert.equal(labels[1].text,'Blocked +12');
+ trace.length=0;
+ effect.draw(player,true,hartAnchor(0),1200);
+ assert.equal(labels[0].visible,true);
+ assert.equal(labels[0].text,'−7');
+ assert.equal(trace.filter(item=>item==='lineBetween').length,8);
  castInMeadow({move:'spark',change:0,dealt:2,start:0,won:true,surge:false});
  effect.draw(player,true,hartAnchor(0),1000);
  assert.equal(labels[1].visible,false);

@@ -23,7 +23,8 @@ export function drawHart(g:Phaser.GameObjects.Graphics,ms:number,motion:boolean,
  const cast=currentCast(now);
  if(cue==='none'||cue==='calm'&&(!cast?.won||cast.age>510))return;
  const hit=stormStrike(now),t=motion?ms/1000:0;
- const recoil=!motion?0:cast?Math.sin(Math.PI*Math.max(0,Math.min(1,(cast.age-280)/340))):hit?Math.sin(hit.progress*Math.PI):0;
+ const reflected=cast?.move==='shelter'&&cast.surge&&cast.dealt>0&&!cast.won;
+ const recoil=!motion?0:cast?Math.sin(Math.PI*Math.max(0,Math.min(1,(cast.age-(reflected?1190:280))/340))):hit?Math.sin(hit.progress*Math.PI):0;
  const feet=hartFootwork(cast?.age??0,motion,cast?.won??false),lunge=feet.reach;
  const gold=cue==='surge',warn=cue==='warning';
  const light=gold?0xffc551:warn?0xffe490:0x83ffea;

@@ -109,9 +109,13 @@ export class StormExchange{
   const sx=(player.x+.5)*32,sy=(player.y+.5)*32-26,tx=hartRest.x,ty=hartRest.y-42;
   const phase=Math.min(1,age/420),fade=Math.max(0,1-age/850);
   const block=move==='shelter';
-  if(age>=300&&age<1260){
+  // Lightning reaches the ward at 950 ms. A reflected hit lands after the
+  // return flight. Still captions and the final blow keep their short timing.
+  const reflect=motion&&block&&cast.surge&&dealt>0&&!won;
+  const lands=reflect?1190:move==='spark'?420:300;
+  if(age>=lands&&age<(reflect?1770:1260)){
    this.enemy.setText(dealt?'−'+dealt:'Miss').setColor('#fff0a8');
-   place(this.enemy,tx+30,ty-45-(motion?(age-300)/35:0));
+   place(this.enemy,tx+30,ty-45-(motion?(age-lands)/35:0));
   }
   if(!won&&age>=900){
    const text=cast.evaded?'Dodge':block?change?'Blocked +'+change:'Blocked':'−'+Math.abs(change)+' HP';
@@ -157,6 +161,26 @@ export class StormExchange{
    for(let j=0;j<6;j++){
     const t=age/320+j*Math.PI/3;
     g.fillStyle(0xe6fff6,a).fillCircle(sx+40*Math.cos(t),sy+46*Math.sin(t),4);
+   }
+  }
+  if(reflect&&age>=950&&age<1570){
+   const u=Math.min(1,(age-950)/240);
+   const opacity=Math.min(1,(1570-age)/320);
+   // Start exactly on the eastern rim where the incoming flash stops.
+   for(let j=6;j>=0;j--){
+    const v=Math.max(0,u-j*.054);
+    const x=sx+33+(tx-sx-33)*v;
+    const y=sy-4+(ty-sy+4)*v-Math.sin(Math.PI*v)*25;
+    g.fillStyle(0x46eccf,.23*opacity).fillCircle(x,y,12-j);
+    g.fillStyle(j?0x99ffed:0xfffbd4,opacity*(1-j*.11)).fillCircle(x,y,5-j*.55);
+   }
+   if(u===1){
+    for(let i=0;i<8;i++){
+     const angle=i*Math.PI/4,dx=Math.cos(angle),dy=Math.sin(angle);
+     const radius=6+(age-1190)*.085;
+     g.lineStyle(2,i%2?0x9affed:0xffed9c,opacity)
+      .lineBetween(tx+dx*radius,ty+dy*radius,tx+dx*(radius+8),ty+dy*(radius+8));
+    }
    }
   }
   if(!won&&age>640&&age<1210){

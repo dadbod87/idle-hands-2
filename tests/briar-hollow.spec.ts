@@ -98,6 +98,14 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await owner.evaluate(()=>document.documentElement.style.fontSize='200%');
   await visit(owner,true,'Briar Rowan');
   await visit(peer,false,'Briar Moss');
+  const statusFits=await owner.locator('.briar-phase').evaluate(el=>{
+   const style=getComputedStyle(el);
+   const ctx=document.createElement('canvas').getContext('2d')!;
+   ctx.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+   const width=el.getBoundingClientRect().width;
+   return ['Sent','Joining','Recovering','sidestep','Mossward'].every(word=>ctx.measureText(word).width<=width);
+  });
+  expect(statusFits).toBe(true);
   const starting=await stock(owner);
   const opponent=(await get(owner))?.encounter;
   const guest=(await get(peer))?.encounter;
@@ -146,12 +154,14 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
    const canvas=document.querySelector('canvas')!,box=canvas.getBoundingClientRect();
    const x=box.left+at.x,y=box.top+at.y;
    if(document.elementFromPoint(x,y)!==canvas)throw Error('Dodge target is covered');
-   return {readyAt:foe.until,x,y};
+   const hit=document.querySelector('#briar-controls button')!.getBoundingClientRect();
+   return {readyAt:foe.until,x,y,hitCenter:hit.top+hit.height/2};
   },undefined,{timeout:7000});
-  const {readyAt,x,y}=await warning.jsonValue();
+  const {readyAt,x,y,hitCenter}=await warning.jsonValue();
   await owner.touchscreen.tap(x,y);
   await owner.screenshot({path:info.outputPath('phone-briar-200-warning.png')});
   const cue=await swingCue(owner);
+  expect(Math.abs(cue.y-hitCenter)).toBeLessThan(2);
   expect(cue.at).toBeGreaterThanOrEqual(readyAt);
   expect(cue.health).toBe(6);
   // Let the capture run alongside the input. Keep both taps on the

@@ -879,3 +879,7 @@ Eleven focused browser cases passed. Inspecting the first 667×375 capture showe
 The first confirmed Briar hit adds a ringing impact to its swish. A finishing blow uses the stamp or seedpod instead. The warning, opening and impact channels remain independent. Reworked ten existing cues with filtered air, a hollow pressure resonance, splash droplets, short knocks and metal overtones. Kept the original clip durations and controls.
 
 A Chrome run with two synthetic residents in isolated PostgreSQL verified the first hit and two swings on the phone, a silent neighboring resident, both opponents and the print. Added coverage for repeated snapshots and checked the counter tone and sweep gap at three sample rates. Build, plan, design and 972 unit checks passed with 86 skips. Automated playback of the separate comparison page checked 18 buttons and 36 completions with Chrome muted. Human listening and handheld acceptance remain open.
+
+### December 14 · Keep Hit under the thumb
+
+At 320px and double text, Confirming broke in the middle of the word. Shortened the acknowledgement to Sent and gave the readout more room. The two-resident run passed, but comparing captures showed that a one-line acknowledgement moved Hit by 15px. Reserved two lines on narrow phones. The next run reached the paired counter with the warning and opening button centers within two pixels. Reviewed both captures. Build and eleven focused checks passed. Full rerun still in progress.

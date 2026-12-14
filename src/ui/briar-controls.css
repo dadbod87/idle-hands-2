@@ -55,7 +55,9 @@
 @media(max-width:680px){
   #briar-controls {
     display:grid;
-    grid-template-columns:minmax(0,.78fr) minmax(120px,1.5fr);
+    /* At 320px and double text, reserve room for Recovering without
+       moving either action as the status changes during a quick pair. */
+    grid-template-columns:minmax(0,1fr) minmax(148px,1.16fr);
     padding:3px 5px;
   }
   .shell:has(#briar-controls:not([hidden])) #feedback {
@@ -79,4 +81,10 @@
     background:currentColor;
     pointer-events:none;
   }
+}
+
+/* The touch target must stay under a second tap when the two-line rush
+   warning changes to a one-line acknowledgement. */
+@media(max-width:420px){
+  .shell #briar-controls .briar-phase{min-height:2.36em}
 }

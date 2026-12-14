@@ -103,6 +103,16 @@ function letters(){
 let ready=false,view=bout.view(),sound:AudioContext|undefined,audible=false;
 const canAct=()=>ready&&!panel.open&&!document.hidden;
 const scoreMusic=new HollowMusic();
+let quiet=false;
+const lowMotion=()=>quiet||reduced.matches;
+function motionLabel(){
+ get('motion').setAttribute('aria-pressed',String(lowMotion()));
+ get('motion').textContent='Reduce motion · '+(reduced.matches?'Device setting':quiet?'On':'Off');
+ (get('motion') as HTMLButtonElement).disabled=reduced.matches;
+}
+get('motion').onclick=()=>{quiet=!quiet;motionLabel();};
+reduced.addEventListener?.('change',motionLabel);
+motionLabel();
 let musicEnabled=true;
 function mix(){
  const phase=bout.state.foe.phase;
@@ -133,10 +143,39 @@ for(const id of ['fx','song']){
   get('sampleStatus').textContent='';
  };
 }
-for(const [button,id,tip] of [['rushSample','briar-rustle','Rush · Step sideways.'],['sweepSample','sweep','Sweep · Circle out.'],['openSample','opening','Opening · Get close and counter.']] as const){
+const lessons=[['rushSample','briar-rustle','Rush · Step sideways.'],['sweepSample','sweep','Sweep · Circle out.'],['openSample','opening','Opening · Get close and counter.']] as const;
+for(const [button,id,tip] of lessons){
  get(button).onclick=()=>{
   get('sampleStatus').textContent=!audible?'Turn Sound on above to listen.':!effectsVolume?'Raise Effects to hear the cue.':tip;
   if(audible&&effectsVolume)cue(id);
+ };
+}
+let question:number|undefined;
+let streak=0;
+const listen=get('listen'),answers=get('answers'),ear=get('ear');
+listen.onclick=()=>{
+ if(!audible||!effectsVolume){
+  ear.textContent=!audible?'Turn Sound on to begin.':'Raise Effects to hear the mystery sound.';
+  return;
+ }
+ question??=Math.floor(Math.random()*lessons.length);
+ get('sampleStatus').textContent='';
+ answers.hidden=false;
+ listen.textContent='Replay mystery sound';
+ ear.textContent='What do you hear?';
+ cue(lessons[question]![1]);
+};
+for(const [index,id] of ['answerRush','answerSweep','answerOpen'].entries()){
+ get(id).onclick=()=>{
+  if(question===undefined)return;
+  const right=question===index;
+  streak=right?streak+1:0;
+  ear.textContent=(right?'Correct! ':'That was the ')+lessons[question]![2]+' Streak · '+streak+
+   (streak===3?' The court appoints you Chief Eavesdropper.':'');
+  question=undefined;
+  answers.hidden=true;
+  listen.textContent='Next mystery sound';
+  listen.focus();
  };
 }
 const clips=new Map<FieldCue|number,AudioBuffer>();
@@ -451,7 +490,7 @@ class Clearing extends Phaser.Scene{
    cue(bout.acorns);
   }
   const progress=(bout.state.at-this.collectedAt)/300;
-  if(bout.auditing&&progress>=0&&progress<1&&!reduced.matches){
+  if(bout.auditing&&progress>=0&&progress<1&&!lowMotion()){
    for(let i=0;i<7;i++){
     const a=i*Math.PI*2/7,r=16+24*progress;
     const x=r*Math.cos(a),y=r*Math.sin(a)-10*progress;
@@ -606,14 +645,14 @@ class Clearing extends Phaser.Scene{
   this.walked+=distance;
   this.paintDestination();this.paintLanding();this.paintAcorn(previous);
   this.wake.paint(bout.stepping,{x:(before.x+.5)*TILE,y:(before.y+.5)*TILE},
-   {x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},reduced.matches);
+   {x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},lowMotion());
   this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);
-  this.player.setFrame(residentFrame(this.facing,walkFrame(this.walked,distance>.001,reduced.matches)))
+  this.player.setFrame(residentFrame(this.facing,walkFrame(this.walked,distance>.001,lowMotion())))
    .setPosition((player.x+.5)*TILE,(player.y+.5)*TILE).setDepth((player.y+.5)*TILE+.01);
   const down=!view.field.health;
   this.player.setVisible(!down);
-  this.tumble.paint(down,bout.state.at,{x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},reduced.matches);
-  this.art.paint(view,bout.state.at,delta,reduced.matches,press.ready&&!bout.done&&player.y>=HOLLOW_POSTS.y,!bout.suddenDeath);
+  this.tumble.paint(down,bout.state.at,{x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},lowMotion());
+  this.art.paint(view,bout.state.at,delta,lowMotion(),press.ready&&!bout.done&&player.y>=HOLLOW_POSTS.y,!bout.suddenDeath);
   if(bout.done&&get('next').hidden){
    stopSteering();
    const score=bout.report;

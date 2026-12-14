@@ -133,6 +133,7 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 <details><summary id="ribbonCount">Ribbons this visit</summary><ul id="ribbonList"></ul></details>
 <p>Use WASD or arrows. Click or tap to walk. Drag to steer and release to stop. Cross the posts, step outside the attack (footprints suggest safe spots), then press Space or tap Hit. Press R to eat once.</p>
 <p>Hold a direction and press Q or tap Step for a short dodge. Tap a spot first and Step speeds you toward it. From rest you step to your right. Clear the whole danger zone before impact. Your shoes have no diplomatic immunity.</p>
+<button id="motion" aria-pressed="false">Reduce motion · Off</button>
 <button id="music" aria-pressed="true">Music on when Sound is on</button>
 <details id="mixer"><summary>Volume &amp; attack sounds</summary>
 <button id="master" aria-pressed="false">Sound off</button>
@@ -142,6 +143,13 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 <button id="rushSample">Hear rush · Step aside</button>
 <button id="sweepSample">Hear sweep · Circle out</button>
 <button id="openSample">Hear opening · Counter</button>
+<button id="listen">Play mystery sound</button>
+<div id="answers" hidden>
+<button id="answerRush">Rush · Step sideways</button>
+<button id="answerSweep">Sweep · Circle out</button>
+<button id="answerOpen">Opening · Counter</button>
+</div>
+<p id="ear" role="status"></p>
 <p id="sampleStatus" role="status"></p>
 </details>
 <button id="pad-toggle" aria-pressed="false">Controller · Off</button>

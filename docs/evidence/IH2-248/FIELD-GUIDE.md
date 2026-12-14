@@ -105,3 +105,7 @@ In Briar Hollow, open Practice after losing health. Expand Last hit and select t
 For a standard gamepad enable Controller in Practice. Press and release a button. Move with the left stick or D-pad. The left bumper dodges and the right hits. Bottom hits and right dodges unless swapped. Top eats. Start opens Practice. D-pad moves through options, bottom selects and right resumes. If the controller disconnects the bout pauses.
 
 In the solo game try Saved gear sets in Bag. Save your worn pieces, change gear and check which pieces are still packed. Inspect a piece to equip it normally. The mouse hearing in Journal now offers walking directions. Harvest and serve the tasting yourself.
+
+## Sit for the exam
+
+From Footwork School try Pop quiz for two rushes and two sweeps in a surprise order. Your starting speed sets the pace for all four. Open Volume & attack sounds and turn Sound on to identify mystery cues. Replay the same cue as often as you like. Reduce motion in Practice suppresses the moving trail, acorn sparks and animated tumble. The device preference always takes priority.

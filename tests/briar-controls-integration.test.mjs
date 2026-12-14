@@ -40,7 +40,7 @@ for(const [tag,name] of markup.matchAll(/<\w+ [^>]*?id="([^"]+)"[^>]*>/g)){
 }
 const get=name=>{assert.ok(controls.has(name),name);return controls.get(name);};
 const actor={visible:true,setVisible(v){this.visible=v;return this;},setOrigin(){return this;},setScale(){return this;},setFrame(){return this;},setPosition(){return this;},setDepth(){return this;}};
-let scene,snapshot,showSteps;
+let scene,snapshot,showSteps,motion;
 const scenery=new Proxy({}, {get(){return ()=>scenery;}});
 let layer=0;
 let wakeLines=0;
@@ -76,7 +76,7 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
  const original=new Map();
  for(const [key,value] of Object.entries({navigator,AudioContext,HTMLElement:Element,HTMLButtonElement:Button,window:new Element(),document:fakeDocument,
    matchMedia:()=>({matches:false}),TRAVELER:'fixture',ResizeObserver:class{observe(){}},Image:class{set src(_){this.onload();}},
-   testPhaser:phaser,testArt:class{paint(view,_at,_dt,_reduced,_print,steps){snapshot=view;showSteps=steps;}}})){
+   testPhaser:phaser,testArt:class{paint(view,_at,_dt,_reduced,_print,steps){snapshot=view;showSteps=steps;motion=_reduced;}}})){
   original.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
   Object.defineProperty(globalThis,key,{configurable:true,value});
  }
@@ -114,6 +114,8 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.deepEqual(volumes.slice(-2),[0,0]);
   const volume=(id,value)=>{const slider=get(id+'Volume');slider.valueAsNumber=value;slider.oninput();};
   volume('fx',0);
+  get('listen').click();
+  assert.match(get('ear').textContent,/Raise Effects/);
   get('sweepSample').click();
   assert.match(get('sampleStatus').textContent,/Raise Effects/);
   assert.equal(sources.length,3);
@@ -125,6 +127,13 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   get('openSample').click();
   assert.match(get('sampleStatus').textContent,/counter/);
   assert.equal(sources.length,6);
+  get('listen').click();get('listen').click();
+  assert.equal(sources.length,8);
+  get('answerRush').click();
+  assert.equal(get('answers').hidden,true);
+  assert.match(get('ear').textContent,/Streak/);
+  assert.equal(document.activeElement,get('listen'));
+  get('motion').click();
   volume('song',0);
   assert.equal(get('songLevel').textContent,'0%');
   document.body=new Element('body');
@@ -140,6 +149,8 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.match(get('marks').textContent,/Best at full speed/);
   get('resume').click();await tick();
   assert.equal(snapshot.field.health,parked.health);
+  assert.equal(motion,true);
+  get('motion').click();
   get('menu').click();
   const before=snapshot.serverAt;
   await tick();

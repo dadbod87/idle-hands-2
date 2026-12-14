@@ -108,6 +108,14 @@ test('two taps during one leap send one counter, and interruption clears a pendi
   current={...warning,encounter:'new'};controls.paint();buttons[5].onclick!();
   assert.deepEqual(walks,['post','drill'],'A previous victory cannot move a new character');
   assert.equal(requests,1);
+  for(const [delay,hp,expected] of [[0,6,['pair-step']],[190,6,[]],[0,4,['thud']]] as const){
+   current={...warning,encounter:'pair-'+delay+'-'+hp,field:{...warning.field,pairStep:1}};
+   controls.paint();sounds.length=0;
+   current={...current,sequence:2,serverAt:1000+delay,field:{...current.field,health:hp,pairStep:hp===6?2:1,
+    foe:{...current.field.foe,phase:'chase',warning:null,until:1310}}};
+   controls.paint();controls.paint();
+   assert.deepEqual(sounds,expected);
+  }
   for(const variant of [undefined,'mossward'] as const){
    active=true;
    current={...open,encounter:variant??'first'};

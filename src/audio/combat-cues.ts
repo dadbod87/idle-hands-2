@@ -1,7 +1,8 @@
-export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell','double-croak'] as const;
+export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell','double-croak','pair-step'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
+ 'pair-step':{body:392,tail:784,seconds:.104,noise:.04,gain:.106},
  skim:{body:1350,tail:1770,seconds:.114,noise:0,gain:.046},
  'night-bell':{body:392,tail:393,seconds:.18,noise:0,gain:.102},
  'silent-bell':{body:1046.5,tail:1568,seconds:.18,noise:0,gain:.064},
@@ -50,6 +51,12 @@ export function renderFieldCue(cue:FieldCue,rate:number){
    const f=reply?tail:body;
    const env=local<.078?Math.sin(Math.PI*local/.078)**2:0;
    sample=env*(.7*Math.sin(2*Math.PI*f*local)+.24*Math.sin(4*Math.PI*f*local)+grain*noise);
+  }else if(cue==='pair-step'){
+   // One dry tap, leaving space before the next tell. Reserve the rising
+   // two-note answer for a real opening.
+   const t=i/rate;
+   sample=fade*(.74*Math.sin(2*Math.PI*body*t)+
+    .21*Math.exp(-36*t)*Math.sin(2*Math.PI*tail*t)+grain*noise);
   }else if(cue==='skim'){
    // A tiny skip across the surface. Leave the low end to the splash.
    sample=Math.sin(phase)*Math.sin(Math.PI*part)**2*Math.exp(-2*part);

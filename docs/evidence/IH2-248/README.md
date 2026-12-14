@@ -573,3 +573,11 @@ The Cooking card names the existing Apothecary Cabinet reward. The Brave teapot 
 Run node tools/check-solo-cabinet.mjs on the packaged build with Node 24. The offline browser check uses synthetic progress, reduced motion, touch at 320 × 640 and 667 × 375 and keyboard at 1280 × 800. The check followed a first planter home, opened arrangement and inspected the earned recipe at all three sizes. It verified no payment on inspection, one debit on starting, a disabled claim after reload one millisecond before the two-hour deadline, one cabinet on collection at the deadline, unchanged room placements and one cabinet after reloading. The clock was injected. The working copy used a separate build folder to preserve an existing garden run. Shared play and physical devices remain open.
 
 [The collected cabinet in the Bag](cabinet-bag.png) reached the focused inventory slot at all three sizes. The bench now names the destination pocket instead of repeating the collection result on three lines. The extended check passed all five cases, the build and the tracker.
+
+## December 14 · Listen for the second paw
+
+![The sole sweep footprint stays visible in a close fight](visible-sweep.png)
+
+In Final appeal the first dodge now earns one short wooden tap. It leaves room for the second warning and differs from the two-note opening. The visual count remains available with sound off. The enemies now walk in time with actual movement and plant their feet during recovery. The initial 320-pixel browser check exposed a sweep whose only footprint was behind the bear. That mark now draws over the raised paw. Combat timing, targeting and hit detection remain unchanged.
+
+Use npm run build:briar followed by node tools/briar/pair-browser.mjs. The test follows visible chalk in offline Chrome and checks two clean dodges, the opening and the scheduled Web Audio clip durations in normal and muted play. This measures scheduling, not physical speaker output. The gait and sound unit run passed 936 with 85 skips before the last layer adjustment. The earlier five-size motion walkthrough passed. Check human recognition and physical devices separately.

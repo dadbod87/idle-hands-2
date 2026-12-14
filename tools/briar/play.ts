@@ -216,7 +216,7 @@ for(const id of ['fx','song']){
   get('sampleStatus').textContent='';
  };
 }
-const lessons=[['rushSample','briar-rustle','Rush · Step sideways.'],['sweepSample','sweep','Sweep · Circle out.'],['openSample','opening','Opening · Get close and counter.']] as const;
+const lessons=[['rushSample','briar-rustle','Rush · Step sideways.'],['sweepSample','sweep','Sweep · Circle out.'],['pairSample','pair-step','First dodge · Watch for the second attack.'],['openSample','opening','Opening · Get close and counter.']] as const;
 for(const [button,id,tip] of lessons){
  get(button).onclick=()=>{
   get('sampleStatus').textContent=!audible?'Turn Sound on above to listen.':!effectsVolume?'Raise Effects to hear the cue.':tip;
@@ -238,7 +238,7 @@ listen.onclick=()=>{
  ear.textContent='What do you hear?';
  cue(lessons[question]![1]);
 };
-for(const [index,id] of ['answerRush','answerSweep','answerOpen'].entries()){
+for(const [index,id] of ['answerRush','answerSweep','answerPair','answerOpen'].entries()){
  get(id).onclick=()=>{
   if(question===undefined)return;
   const right=question===index;
@@ -378,7 +378,10 @@ function quickstep(){
 }
 dodge.onclick=quickstep;
 const hud=new BriarControls(get('briar-controls'),{
- quickstep:dodge,printed:()=>false,walk:()=>{},view:()=>view,active:()=>!bout.done,now:()=>bout.state.at,canAct,cue,
+ quickstep:dodge,printed:()=>false,walk:()=>{},view:()=>view,active:()=>!bout.done,now:()=>bout.state.at,canAct,cue:id=>{
+  // In Acorn Audit the rising pickup chime already marks this same footfall.
+  if(id!=='pair-step'||!bout.auditing)cue(id);
+ },
  run:async intent=>{
   if(!drill&&canAct()&&intent.encounter===view.encounter&&(intent.action==='strike'||intent.action==='eat')){
    bout.act(intent.action);

@@ -139,3 +139,5 @@ In Briar Hollow, choose **Race my trail** after winning a case. Chase the violet
 ## Give the spoons some privacy
 
 Serve three café tastings to earn the Brave teapot. Make and place your first planter too. Either can come first. Open **Journal → Skills & town progress → Cooking → View cabinet recipe**. The Apothecary Cabinet takes 1 scrap, 2 timber, 2 supplies and 2 real hours. Only starting the job spends materials. Collect it at the bench and look in the Furniture pocket. The teapot gets to stay where you put it.
+
+In **Final appeal**, listen for one dry tap after your first clean dodge. Stay on your feet. The two rising notes mean the guard is open. You can rehearse both in **Practice → Volume & attack sounds**. With sound off, follow **One more!** and **Open · hit**. During an acorn challenge, listen for the pickup instead.

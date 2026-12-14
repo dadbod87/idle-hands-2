@@ -1,3 +1,4 @@
+import {hearingDestination} from '../game/mouse-hearing.ts';
 import {roomPlans} from './room-plans.ts';
 import {mouseHearing,residentDeeds} from './mouse-hearing.ts';
 import {titleOffice,selectedTitle} from './title-office.ts';
@@ -55,7 +56,7 @@ export type RemoteWorkshopAdapter={hasSnapshot?:()=>boolean;ownsFirstPressing?:(
 type StarterDestination=typeof RESOURCE_IDS[number]|'bench';
 type WorkshopTrip={text:string;label:string;walk:()=>void};
 type MaterialRoute={depot:(resource:typeof RESOURCE_IDS[number],arrive:VoidFunction)=>void;bench:VoidFunction;furnishing?:(target:FurnishingRoute,recipe:RecipeId)=>void};
-type PanelHost={rugs?:RugControls;orchardFirst?:{read:()=>boolean;set:(value:boolean)=>boolean};alderBag?:()=>AlderBag|undefined;alderRack?:()=>void;birdBox?:()=>void;marketTrip?:(recipe:RecipeId)=>WorkshopTrip|undefined;seedRoute?:(crop:CropId)=>{label:string;open:()=>void};benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction;directReturn?:()=>boolean};materialRoute?:MaterialRoute;supplyFavors?:()=>{open:VoidFunction;waiting:boolean}|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;pondTrip?:()=>WorkshopTrip|undefined;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>((id:PropId)=>void)|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
+type PanelHost={rugs?:RugControls;orchardFirst?:{read:()=>boolean;set:(value:boolean)=>boolean};alderBag?:()=>AlderBag|undefined;alderRack?:()=>void;birdBox?:()=>void;marketTrip?:(recipe:RecipeId)=>WorkshopTrip|undefined;seedRoute?:(crop:CropId)=>{label:string;open:()=>void};benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction;directReturn?:()=>boolean};materialRoute?:MaterialRoute;supplyFavors?:()=>{open:VoidFunction;waiting:boolean}|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;pondTrip?:()=>WorkshopTrip|undefined;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>((id:PropId)=>void)|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToCafe?:()=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
 export type WorkshopCommandResult={ok:boolean;message:string;state:WorkshopState;retry:boolean};
 export class WorkshopUI {
  state:WorkshopState;
@@ -505,6 +506,25 @@ export class WorkshopUI {
   return canRead&&!this.state.job&&this.state.stats.planterPlacedAfterCraft
    &&this.state.stats.bridgeJobsStarted===0&&!!river&&!river.cast&&!river.recorded.length;
  }
+ private hearingTrip(stage:number){
+  const target=hearingDestination(this.state,stage,this.host.inside());
+  switch(target){
+   case 'make':{
+    const stop=orientationMaterials(this.state)?.target;
+    const walk=this.host.walkToStarter;
+    if(walk&&stop&&stop!=='bench')return {label:'Walk to '+names[stop]+' depot',open:()=>walk(stop)};
+    if(walk&&!this.host.benchAccess?.at())return {label:'Walk to the work bench',open:()=>walk('bench')};
+    return {label:'Check the planter recipe',open:()=>this.showBench('planter')};
+   }
+   case 'arrange':return {label:'Arrange the planter',open:()=>{
+    this.selected='planter';this.preview=null;this.showInventory(true);
+   }};
+   case 'workshop':return this.host.walkToWorkshop&&{label:'Walk to the workshop',open:this.host.walkToWorkshop};
+   case 'beds':case 'restock':return this.host.walkToAllotment&&{
+    label:target==='restock'?'Grow another radish · Walk to beds':'Walk to the garden beds',open:this.host.walkToAllotment};
+   case 'cafe':return this.host.walkToCafe&&{label:'Walk to the café counter',open:this.host.walkToCafe};
+  }
+ }
  showJournal(print?:WorkshopPrint){const render=()=>{
   const b=this.host.body;b.replaceChildren();b.closest('dialog')?.classList.add('notebook-dialog');b.append(this.toolSwitch());
   const chat=this.host.nearbyChat?.(),favors=this.host.supplyFavors?.();
@@ -661,7 +681,7 @@ export class WorkshopUI {
     next.open=titles.open;
     titles.replaceWith(next);
     titles=next;
-   }));
+   },stage=>this.hearingTrip(stage)));
   }
   const prints=this.host.prints;
   if(prints&&this.host.walkToWorkshop){

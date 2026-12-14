@@ -64,3 +64,22 @@ test('The clerk recognizes a first planter and the same radish before and after 
   assert.equal(hearing(r.state,'110').award?.name,'Toll Collector');
  }
 });
+
+import {hearingDestination} from '../src/game/mouse-hearing.ts';
+test('The hearing sends an empty-handed visitor back to the beds and never spends a radish',()=>{
+ const s=createWorkshop(1);
+ assert.equal(hearingDestination(s,0,false),'make');
+ s.owned.planter=1;
+ assert.equal(hearingDestination(s,0,false),'workshop');
+ assert.equal(hearingDestination(s,0,true),'arrange');
+ s.stats.planterPlacedAfterCraft=true;
+ assert.equal(hearingDestination(s,0,true),undefined);
+ assert.equal(hearingDestination(s,1,true),'beds');
+ s.garden.harvested.radish=1;
+ assert.equal(hearingDestination(s,2,true),'restock');
+ s.garden.produce.radish=1;
+ assert.equal(hearingDestination(s,2,true),'cafe');
+ assert.equal(s.garden.produce.radish,1);
+ s.cafe.totalServes=1;
+ assert.equal(hearingDestination(s,2,true),undefined);
+});

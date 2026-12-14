@@ -47,3 +47,12 @@ export function hearing(s:WorkshopState,raw:string|null){
   goals:cases.map(c=>({label:c.name,have:1,need:1}))}:undefined;
  return {stage,record,award,item:cases[stage],answers:cases.slice(0,stage).map((c,i)=>c.options[Number(record[i])]!)};
 }
+
+export function hearingDestination(s:WorkshopState,stage:number,inside:boolean){
+ if(stage===0&&!s.stats.planterPlacedAfterCraft){
+  if(s.owned.planter)return inside?'arrange':'workshop';
+  return 'make';
+ }
+ if(stage===1&&!s.garden.harvested.radish)return 'beds';
+ if(stage===2&&!s.cafe.totalServes)return s.garden.produce.radish?'cafe':'restock';
+}

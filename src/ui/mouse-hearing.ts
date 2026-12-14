@@ -13,7 +13,8 @@ export function residentDeeds(owner:string,s:WorkshopState,field?:FieldDeeds){
  if(award)rows.push(award);
  return rows;
 }
-export function mouseHearing(owner:()=>string,state:()=>WorkshopState,changed:()=>void){
+export function mouseHearing(owner:()=>string,state:()=>WorkshopState,changed:()=>void,
+ next?:(stage:number)=>{label:string;open:()=>void}|undefined){
  const resident=owner();
  const root=document.createElement('details');root.className='mouse-hearing';
  const summary=document.createElement('summary');
@@ -52,6 +53,21 @@ export function mouseHearing(owner:()=>string,state:()=>WorkshopState,changed:()
    };
    panel.append(b);
   };
+  if(item&&!item.met){
+   const trip=next?.(stage);
+   if(trip){
+    const walk=document.createElement('button');walk.type='button';
+    walk.className='destination';walk.textContent=trip.label;
+    walk.onclick=()=>{
+     if(!walk.isConnected||owner()!==resident)return;
+     const live=hearing(state(),votes(resident));
+     const action=next?.(stage);
+     if(live.record!==record||live.item?.met||action?.label!==trip.label)return paint('The next stop changed. Check again.');
+     action.open();
+    };
+    panel.append(walk);
+   }
+  }
   if(item)item.options.forEach((label,i)=>choose(label,record+i,item.met));
   else{
    const note=document.createElement('p');

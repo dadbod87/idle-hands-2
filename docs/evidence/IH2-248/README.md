@@ -500,12 +500,20 @@ Revision cca52878. Two local builds agreed byte for byte. SHA-256 digests follow
 | Field-Book.html | 5ac3b343e9108207b0bbf94f8bc830cb082309dd1f42c23934e139e35c6e2759 |
 | Briar-Hollow.html | b13332491a73f2644f2470b7656ef0948e0e47e79fc0bcb4aeed6e4c9b2c0955 |
 
+## December 14 · Trade schools
+
+At 533743b1, two independent builds passed 887 offline checks each. Run `node tools/check-solo-trades.mjs` after packaging. Chromium opens the local Play.html in an isolated page with reduced motion, checks the five cards, then takes the keyboard route to the bench. A second pass seeds a conserved harvest fixture with three confirmed tastings. It reloads, focuses the title picker via Cooking, wears the earned title and checks the button state. [320px first visit](morning/trades-320.png) · [320px seeded title](morning/trades-title-320.png) · [390px](morning/trades-390.png) · [desktop](morning/trades-1280.png). The full selected name repeats in the title panel underneath the narrow native picker. These are simulated viewports.
+
+The earned ranks come from conserved work. Gardening uses 0, 2, 6, 14 and 27 practice. Carpentry uses 0, 1, 4, 9 and 18. Cooking uses 0, 1, 2 and 3 tastings. Rested harvesting, the hamper and the easel keep existing XP weights. A pending job never earns a title. Tests cover an early harvest, full storage, spent radishes, reloads and duplicate feedback. The three titles are local portrait choices.
+
+Controller study results in [night-pad.json](night-pad.json) show 16 matched profiles across three mappings. Each mapping ran 864,000 cases. The 2,202 exits per mapping are recorded separately from timeouts. No actual controller or phone was involved.
+
 ### Morning portable build
 
-Revision e9e1358b. Two local builds agreed byte for byte. SHA-256 digests follow.
+Revision 533743b1. Two local builds agreed byte for byte. SHA-256 digests follow.
 
 | File | Digest |
 | --- | --- |
-| Idle-Hands-2-Solo.zip | 4c05a018b207023fad097bdd8959b2fb9b7e154073e1c16f1a5d22485a8ad414 |
+| Idle-Hands-2-Solo.zip | 89757a5e7b6f13cb9916175fc27317c3d21216ba546f79ec66f32fa3fa6c0dbf |
 | Field-Book.html | 5933ea4dc646e727f94958b529d0be1d2329be0368675abdadd22052a2fcaf19 |
 | Briar-Hollow.html | 41bebe86fe13dcfe27936840413aed503355675dcf89dcb23976ca66a11d16cc |

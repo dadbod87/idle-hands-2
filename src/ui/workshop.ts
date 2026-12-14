@@ -137,8 +137,10 @@ export class WorkshopUI {
   try{
    const receipt:RemoteOutcome=command?await this.remote.command(command,this.collectionView?()=>false:present):this.remote.canRetry()?await this.remote.retry(this.collectionView?()=>false:present):{state:await this.remote.load(),message:'Town state refreshed.',ok:false};
    if(!present()){this.finishCollection(receipt);return failed('The submitting panel changed. Confirmed state is kept.');}
-   const message=receipt.message+(command&&receipt.ok?tradePromotion(prior,receipt.state,command.kind):'');
-   this.acceptRemote(receipt.state);const shown=this.finishCollection(receipt);if(this.collectionView&&!shown)this.collectionView.message(receipt.command?.kind==='gather'?'Original request resolved. '+receipt.message:receipt.message);this.host.feedback(message);this.remoteMessage=message;if(this.status&&!this.collectionView)this.status.textContent=message;this.preview=null;
+   const matched=command?.kind!=='gather'||receipt.collection?.revision===receipt.state.revision;
+   const promotion=command&&receipt.ok&&matched?tradePromotion(prior,receipt.state,command.kind):'';
+   const message=receipt.message+promotion;
+   this.acceptRemote(receipt.state);const shown=this.finishCollection(receipt,true,promotion);if(this.collectionView&&!shown)this.collectionView.message(receipt.command?.kind==='gather'?'Original request resolved. '+receipt.message:receipt.message);this.host.feedback(message);this.remoteMessage=message;if(this.status&&!this.collectionView)this.status.textContent=message;this.preview=null;
    const placement=this.host.body.querySelector('#placement');
    if(placement)this.renderPlacement(placement===placementFocus);
    reveal=()=>{if(present())this.revealBenchWork(benchOrigin,receipt.ok??receipt.state.revision>before,receipt.command??command,focusAnchor);};return{ok:receipt.ok??receipt.state.revision>before,state:this.state,message,retry:false};
@@ -181,14 +183,15 @@ export class WorkshopUI {
   if(!this.ownsSave){const message=this.localReadOnlyReason||'Workshop open in another tab, or local-save coordination unavailable. Close other game tabs and reload this one to continue.';this.host.feedback(message);if(this.status)this.status.textContent=message;return{ok:false,message};}
   const benchOrigin=this.host.body.querySelector<HTMLElement>('[data-bench-work]');const before=this.state,id=typeof command.id==='string'?command.id:crypto.randomUUID();
   const receipt=this.localWriter!.command({...command,id,expectedRevision:typeof command.expectedRevision==='number'?command.expectedRevision:this.state.revision});this.acceptLocal(receipt);
-  const message=receipt.message+(receipt.status==='saved'&&receipt.ordinaryAccepted?tradePromotion(before,this.state,command.kind):'');this.host.feedback(message);this.host.changed();
+  const promotion=receipt.status==='saved'&&receipt.ordinaryAccepted?tradePromotion(before,this.state,command.kind):'';
+  const message=receipt.message+promotion;this.host.feedback(message);this.host.changed();
   // Keep the action controls stable: update quantities/timers without rebuilding the form.
   const grant=receipt.ordinaryAccepted&&command.kind==='gather'?collectionGrant(id,this.host.owner?.()??'local',command.resource,before,this.state):undefined;
   if(receipt.status==='saved'&&receipt.ordinaryAccepted&&(command.kind!=='gather'||grant)){
    const cue=rewardCue(command);
    if(cue)this.host.cue?.(cue);
   }
-  this.finishCollection({state:this.state,message,ok:receipt.ordinaryAccepted,command:{...command,id},playerId:this.host.owner?.()??'local',collection:grant},this.saved);
+  this.finishCollection({state:this.state,message:receipt.message,ok:receipt.ordinaryAccepted,command:{...command,id},playerId:this.host.owner?.()??'local',collection:grant},this.saved,promotion);
   this.updateClocks();if(this.status&&!this.collectionView)this.status.textContent=message;
   this.host.body.querySelectorAll<HTMLElement>('[data-quantity]').forEach(el=>{el.textContent=String(this.state.inventory[el.dataset.quantity as typeof RESOURCE_IDS[number]]);});
   this.revealBenchWork(benchOrigin,receipt.ordinaryAccepted,command);return{ok:receipt.ordinaryAccepted,message};
@@ -230,14 +233,17 @@ export class WorkshopUI {
   const id=crypto.randomUUID();this.collectionIntent={id,owner,rig,view};view.begin(id);this.host.feedback('Confirming collection…');
   if(this.remote)void this.remoteDispatch({kind:'gather',resource,id},()=>this.collectionCurrent(view,owner,rig));else this.dispatch({kind:'gather',resource,id});
  }
- private finishCollection(receipt:RemoteOutcome,saved=true){
+ private finishCollection(receipt:RemoteOutcome,saved=true,promotion=''){
   const intent=this.collectionIntent;if(!intent)return false;
   if(receipt.command?.id!==intent.id){if(!this.remote?.canRetry())this.collectionIntent=null;return false;}
   this.collectionIntent=null;
   if(!this.collectionCurrent(intent.view,intent.owner,intent.rig))return false;
   const g=receipt.collection;
   if(receipt.ok&&g&&g.commandId===intent.id&&g.playerId===intent.owner&&g.resource===intent.view.resource){
-   const confirmed=intent.view.confirm(g,saved,receipt.message);
+   // A retried receipt may be older than the current snapshot. Never attach
+   // a level earned by a later action to that collection.
+   const earned=saved&&g.revision===receipt.state.revision?promotion:'';
+   const confirmed=intent.view.confirm(g,saved,receipt.message,earned);
    if(confirmed&&saved)this.offerStarterRoute(intent.view);
   }else intent.view.message(receipt.message);
   return true;

@@ -553,3 +553,11 @@ Use the [Mac handoff](../../idle-hands-2/handoffs/2026-12-14-mac.md) replay comm
 On the previous 320-pixel capture, “Dodge 2/2” was still floating when the next pair said “1/2”. The next confirmed warning now retires the old dodge caption. Damage, healing and counter values keep their full display time. The hidden action announcement clears between encounters and ignores errors from an earlier bout.
 
 Reproduce with Step preview off in Acorn Audit. Dodge twice, hit immediately and watch the first tell of pair two. Two offline Chrome rounds at emulated 320 × 640 and 667 × 375 retained the confirmed counter without a second competing count. Node 24 passed 112 tests across tests/briar-*.test.ts, tests/briar-*.test.mjs and tests/combat-readout.test.ts. The standalone build passed. Test uncoached reading of the pair change next.
+
+## December 14 · Twig Inspector
+
+![A saved timber collection promotes the traveler](gathering-promotion.png)
+
+The depot puts the confirmed quantity and save result first, then gives a new Gathering rank its own line. The old shared panel passed the unadorned reply to the receipt even when the HUD had the promotion. Both paths now keep rank feedback with matching saved work. Hovering a depleted bin no longer puts muted text on green.
+
+Run node tools/check-solo-promotion.mjs after node tools/portable-solo.mjs. The isolated fixture earns 24 XP through four gathering commands. Follow the Journal by keyboard, collect six timber, try collecting again and reload. At 320 × 640 and 1280 × 800 with reduced motion, the receipt fit, the rank appeared once, the saved total was 30 and reopening did not reannounce the promotion. The first check used a separate output folder while the earlier garden test retained its own files. The updated build and 13 focused tests passed. Verify this revision with shared clients separately. Keep earned recipe access independent of disposable inventory.

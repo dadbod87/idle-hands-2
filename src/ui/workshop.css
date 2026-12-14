@@ -32,7 +32,8 @@
 }
 #panel-body .collection-art-note{font-size:.8rem;line-height:1.4;height:2.8em;overflow:auto;margin:8px 0 12px}
 .collection-control[aria-disabled=true]{cursor:default;box-shadow:none}
-.collection-control.primary[aria-disabled=true]{background:#e1dbc8;color:#626955}
+.collection-action .collection-control.primary[aria-disabled=true]{background:#e1dbc8;color:#515946}
+.collection-promotion{display:block;border-inline-start:3px solid #987128;padding-inline-start:.45em;color:#27563b;font-size:.9em;line-height:1.25;text-wrap:balance}
 .collection-status-wrap:focus-visible{outline:3px solid #b8653e;outline-offset:2px}
 @media (max-width:400px) {
  .collection-action { gap:8px; }

@@ -85,3 +85,31 @@ test('Only the solo double attack gives extra return time and its meter matches 
  assert.equal(hopperWindow(expired,false,center,OVERTIME_TIMING),null);
  assert.equal(hopperOpen(expired),false);
 });
+
+test('Double Time locks a fresh second rush before the splash with a single opening after all three',()=>{
+ for(const hz of [20,30,60,90,120]){
+  let m:HopperMotion={...freshHopper(),feet:{x:14.5,y:8},phase:'chase'};
+  const p={...center};
+  const calls=[];
+  for(let i=0;i<7*hz;i++){
+   const {motion,impact}=overtimeStep(m,p,1/hz,true);
+   assert.equal(impact,null);
+   if(m.phase!=='windup'&&motion.phase==='windup'){
+    assert.equal(motion.elapsed,0);
+    calls.push(motion.pattern);
+    const lock={...motion.aim!};
+    if(calls.length===1)p.y+=1.2;
+    if(calls.length===2){assert.deepEqual(lock,{x:16,y:9.2});p.x+=1.2;}
+    if(calls.length===3){assert.deepEqual(lock,{x:16,y:9.2});p.x+=1.6;}
+    assert.deepEqual(motion.aim,lock);
+   }
+   m=motion;
+   if(m.phase==='recover')break;
+   assert.equal(swingFieldWeapon(m,p,'rod')?.hit==='counter',false);
+  }
+  assert.deepEqual(calls,['lunge','lunge','splash']);
+  assert.equal(m.phase,'recover');
+  assert.equal(m.secondRush,undefined);
+  assert.equal(swingFieldWeapon(m,{x:17,y:9.2},'rod')?.hit,'counter');
+ }
+});

@@ -299,7 +299,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(action==='eat')host.cue('heal');
    }
    refresh();
-   if(result.ok&&before.overtime&&action==='begin')host.feedback('Overtime · Sidestep the rush, then run clear. Counter after the splash.');
+   if(result.ok&&before.overtime&&action==='begin')host.feedback(before.doubleTime?'Double Time · Two rushes, one splash, then counter.':'Overtime · Sidestep the rush, then run clear. Counter after the splash.');
    else if(result.ok&&before.overtime&&result.state.cleared&&action==='counter'){
     host.cue(result.state.shiftAward==='silent'?'silent-bell':'night-bell');host.feedback(result.message);
    }
@@ -539,7 +539,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(now>=retryAt)void combatAction('retreat');
    }else{
     const previous=hopper;
-    const next=state.overtime?overtimeStep(previous,context.position,dt):stepHopper(previous,context.position,dt,state.fight.health);
+    const next=state.overtime?overtimeStep(previous,context.position,dt,state.doubleTime):stepHopper(previous,context.position,dt,state.fight.health);
     if(!next.impact||now>=retryAt){
      if(previous.phase!=='windup'&&next.motion.phase==='windup')host.cue(next.motion.pattern);
      if(stride.resolve(previous,next.motion,!!next.impact,context.position,now)){
@@ -596,8 +596,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const counter=!weapon?'Equip gear':reach==='too-close'?'Step back':reach==='out-of-range'?'Move closer':
    loading||magazine?.rounds===0?'Reload':hopper.strikeCooldown>0?'Recovering':'Counter now';
   const canQueue=!remote&&state?.fight&&weapon&&!strikeDisabled&&canQueueHopper(hopper,position,weapon,state.weaponPractice?.[weapon]);
+  const firstRush=state?.doubleTime&&hopper.pattern==='lunge'&&!hopper.secondRush;
+  const beat=state?.doubleTime?(hopper.pattern==='splash'?'3/3 · ':firstRush?'1/3 · ':'2/3 · '):
+   hopper.pattern==='lunge'?'1/2 · ':'2/2 · ';
   const pair=state?.overtime&&state.fight&&windowCue&&windowCue.kind!=='counter'?
-   (hopper.pattern==='lunge'?'1/2 · ':'2/2 · ')+(windowCue.kind==='clear'?(hopper.pattern==='lunge'?'Splash next':'Stay clear'):windowCue.kind==='guard'?'Braced':hopper.pattern==='lunge'?'Sidestep':'Run out'):null;
+   beat+(windowCue.kind==='clear'?(firstRush?'Rush next':hopper.pattern==='lunge'?'Splash next':'Stay clear'):windowCue.kind==='guard'?'Braced':hopper.pattern==='lunge'?'Sidestep':'Run out'):null;
   const status=unavailable?'Confirming field':queued?'Hit queued':pair?pair:canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
    draw?'Drawing bow':practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
    bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
@@ -639,10 +642,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   card.open=!!state.overtime;
   const title=document.createElement('summary');
   title.textContent='Overtime · '+(state.overtime?'On shift':state.shiftAward?shiftTitle(state.shiftAward)+' earned':'Double trouble');
-  card.append(title,paragraph('A second shift at the dry bench. Sidestep the rush, then run past the splash ring. Only counter after the water falls. If you leave the fight, clock out at the bench.'),
+  card.append(title,paragraph(state.doubleTime?'Double Time · Dodge across both rushes, then leave the splash ring. Only counter after the water falls.':'A second shift at the dry bench. Sidestep the rush, then run past the splash ring. Only counter after the water falls. If you leave the fight, clock out at the bench.'),
    paragraph('Win for the Night bell. Avoid every hit and block for the Silent bell. No laundry stamps on this shift. The union is looking into it.'));
   card.append(paragraph('Skim · Step from danger as the gold edge appears. Clear the entire attack without bracing to get Step back immediately.'));
   if(state.shiftAward){
+   card.append(paragraph('Double Time · Two rushes, one splash. Win for a punched timecard. Avoid every hit and block for a spotless one.'));
+   if(state.timeCard)card.append(paragraph(state.timeCard==='spotless'?'Spotless timecard · Even the ink stayed dry.':'Punched timecard · The clerk got carried away.'));
    const badge=document.createElement('canvas');
    badge.width=192;badge.height=224;
    badge.setAttribute('aria-hidden','true');
@@ -1133,6 +1138,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      if(!remote){
       panel.append(drySocksCard(state,state.overtime?undefined:laundry.last),shiftCard(state));
       add('Take the overtime shift','overtime');
+      if(state.shiftAward)add('Take Double Time','double-time');
      }
     }else if(place==='bench'&&state.overtime&&!remote&&!state.fight){
      panel.append(shiftCard(state));

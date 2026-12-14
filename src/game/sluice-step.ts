@@ -83,7 +83,7 @@ export class SluiceStep {
   if(previous.phase!=='charge'||next.phase==='charge')return false;
   this.skim=undefined;
   if(this.remaining||now>=this.readyAt||!clearOfHopper(previous,player)||
-     (next.phase!=='recover'&&!(next.phase==='windup'&&next.pattern==='splash')))return false;
+     (next.phase!=='recover'&&!(next.phase==='windup'&&(next.pattern==='splash'||next.secondRush))))return false;
   this.readyAt=now;
   this.flashUntil=now+850;
   return true;

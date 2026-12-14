@@ -16,6 +16,7 @@ export type FieldImpactKind='strike'|'counter'|'damage'|'blocked'|'bell'|'shell'
 export type FieldImpact={kind:FieldImpactKind;amount?:number;point:Point;until:number};
 export const FIELD_IMPACT_MS=450;
 export type HopperMotion={
+ secondRush?:true;
  returning?:boolean;feet:Point;phase:Phase;pattern:'lunge'|'splash';elapsed:number;aim:Point|null;origin:Point|null;
  contact:boolean;counterUsed:boolean;guard:number;braceCooldown:number;strikeCooldown:number;
 };

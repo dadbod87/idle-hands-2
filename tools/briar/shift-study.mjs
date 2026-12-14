@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {WALK_SPEED} from '../../src/game/session.ts';
 import {advanceTowards} from '../../src/game/pursuit.ts';
 import {freshHopper,hopperLeash,hopperOpen,HOPPER_LEASH,swingFieldWeapon} from '../../src/game/pumpworks-chase.ts';
-import {SluiceStep} from '../../src/game/sluice-step.ts';
+import {SluiceStep,stepHeading,SLUICE_STEP} from '../../src/game/sluice-step.ts';
 import {splashExit,splashReturn} from '../../src/game/sluice-route.ts';
 import {overtimeStep} from '../../src/game/overtime.ts';
 
@@ -15,6 +15,7 @@ assert.ok(isFieldWeapon(kit));
 const count=Number(process.argv[2]??100);
 assert.ok(Number.isInteger(count)&&count>=1&&count<=50000);
 const {west,east,north,south}=HOPPER_LEASH;
+const triple=process.argv.includes('--double-time');
 const boosted=process.argv.includes('--second-step');
 const buffer=process.argv.includes('--buffer');
 const early=process.argv.includes('--early');
@@ -24,7 +25,7 @@ assert.ok(error>=0&&error<=.35);
 for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,900,1000]){
  // A later response to the second tell puts the press near cooldown.
  const splashDelay=early?delay+80:delay;
- const row={...(early||buffer?{buffer,splashDelay,queued:0,released:0}:{}),kit,hz,delay,count,boosted,error,rush:0,splash:0,retreat:0,clear:0,counter:0,reset:0,second:0,stuck:0};
+ const row={...(triple?{walked:0,again:0}:{}),...(early||buffer?{buffer,splashDelay,queued:0,released:0}:{}),kit,hz,delay,count,boosted,error,rush:0,splash:0,retreat:0,clear:0,counter:0,reset:0,second:0,stuck:0};
  for(let id=0;id<count;id++){
   let seed=(id+4619)*7919;
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};
@@ -37,11 +38,19 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
   const step=new SluiceStep();
   const angle=rand()*Math.PI*2,gap=error*Math.sqrt(rand());
   let due=delay,where,stepped=false,splashed=false,hit=false,out=false;
-  for(let t=0;t<6000;t+=1000/hz){
+  for(let t=0;t<(triple?8000:6000);t+=1000/hz){
    if(t>=due){
     due=Infinity;
     if(m.phase==='windup'&&m.pattern==='lunge'){
-     stepped=step.start(t,p,m,{x:0,y:0});
+     if(m.secondRush){
+      const heading=stepHeading(p,m,{x:0,y:0});
+      if(step.start(t,p,m,{x:0,y:0})){stepped=true;row.again++;}
+      else if(heading){
+       row.walked++;
+       where={x:p.x+heading.x*SLUICE_STEP.distance,y:p.y+heading.y*SLUICE_STEP.distance};
+       splashed=true;
+      }
+     }else stepped=step.start(t,p,m,{x:0,y:0});
     }else if(m.phase==='windup'&&m.pattern==='splash'&&where){
      where={x:where.x+gap*Math.cos(angle),y:where.y+gap*Math.sin(angle)};
      if(boosted&&Math.hypot(where.x-p.x,where.y-p.y)>=1.26){
@@ -63,7 +72,7 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
    if(s)p={x:p.x+s.distance*s.direction.x,y:p.y+s.distance*s.direction.y};
    else if(splashed&&where)p=advanceTowards(p,where,WALK_SPEED/hz);
    if(!hopperLeash(p)){row.retreat++;out=true;break;}
-   const next=overtimeStep(m,p,1/hz);
+   const next=overtimeStep(m,p,1/hz,triple);
    if(next.impact){
     if(m.pattern==='lunge')row.rush++;else row.splash++;
     hit=true;
@@ -73,9 +82,13 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
     if(m.pattern==='lunge')row.reset++;
    }
    if(m.phase==='charge'&&next.motion.phase==='windup'){
+    splashed=false;
+    if(next.motion.secondRush){due=t+1000/hz+delay;where=undefined;}
+    else{
     where=splashExit(next.motion,p);
     due=t+1000/hz+splashDelay;
     if(!where)row.stuck++;
+    }
    }
    if(m.phase==='charge'&&next.motion.phase==='recover'){
     where=undefined;
@@ -91,6 +104,6 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
   if(!hit&&!out)row.clear++;
  }
  if(buffer)assert.ok(row.released<=row.queued&&row.second<=count);
- assert.ok(row.clear>=row.counter&&row.reset<=row.count);
+ assert.ok(row.clear>=row.counter&&row.reset<=row.count*(triple?2:1));
  console.log(JSON.stringify(row));
 }

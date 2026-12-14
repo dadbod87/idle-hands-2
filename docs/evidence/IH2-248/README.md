@@ -581,3 +581,9 @@ Run node tools/check-solo-cabinet.mjs on the packaged build with Node 24. The of
 In Final appeal the first dodge now earns one short wooden tap. It leaves room for the second warning and differs from the two-note opening. The visual count remains available with sound off. The enemies now walk in time with actual movement and plant their feet during recovery. The initial 320-pixel browser check exposed a sweep whose only footprint was behind the bear. That mark now draws over the raised paw. Combat timing, targeting and hit detection remain unchanged.
 
 Use npm run build:briar followed by node tools/briar/pair-browser.mjs. The test follows visible chalk in offline Chrome and checks two clean dodges, the opening and the scheduled Web Audio clip durations in normal and muted play. This measures scheduling, not physical speaker output. The gait and sound unit run passed 936 with 85 skips before the last layer adjustment. The earlier five-size motion walkthrough passed. Check human recognition and physical devices separately.
+
+## December 14 · A deliberate second hit
+
+In a regular Briar opening, the final 140 ms of attack recovery now accept one more press if the foe is still in reach and there is time to land it. The amber button changes to “Hit queued” in the readout. Damage waits for recovery. Leaving reach, a changed opening, lost focus or an interruption drops the request. Paired challenges keep their existing timing.
+
+After npm run build:briar, run node tools/briar/follow-up-browser.mjs. Offline Chrome followed the painted footprints at 320 and 667 with touch and reduced motion, then at 1280 with keys. All three finished untouched. The keyboard run also paused mid-queue and needed a fresh press. These are simulated inputs on a Mac.

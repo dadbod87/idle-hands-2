@@ -108,6 +108,23 @@ test('two taps during one leap send one counter, and interruption clears a pendi
   current={...warning,encounter:'new'};controls.paint();buttons[5].onclick!();
   assert.deepEqual(walks,['post','drill'],'A previous victory cannot move a new character');
   assert.equal(requests,1);
+  for(const stop of ['blur','menu','none']){
+   current={...open,encounter:'recovery-'+stop,serverAt:1390,field:{...open.field,readyAt:1480}};
+   controls.paint();
+   assert.equal(buttons[0].disabled,false);
+   controls.press('strike');controls.press('strike');
+   assert.equal(buttons[0].disabled,true);
+   assert.equal(requests,1);
+   if(stop==='blur')controls.cancelSwing();
+   if(stop==='menu'){available=false;controls.paint();available=true;}
+   current={...current,serverAt:1479};
+   controls.paint();
+   assert.equal(requests,1);
+   current={...current,serverAt:1480};
+   controls.paint();controls.paint();
+   await Promise.resolve();
+   assert.equal(requests,stop==='none'?2:1);
+  }
   for(const [delay,hp,expected] of [[0,6,['pair-step']],[190,6,[]],[0,4,['thud']]] as const){
    current={...warning,encounter:'pair-'+delay+'-'+hp,field:{...warning.field,pairStep:1}};
    controls.paint();sounds.length=0;
@@ -175,4 +192,30 @@ test('Only live observation carries a pending tap through late delivery of an ea
  const stopped=queueCounter(warning,950)!;
  assert.equal(pollCounter(stopped,warning,1200),'wait');
  assert.equal(pollCounter(stopped,open,1301),'cancel');
+});
+
+import {queueFollowUp} from '../src/game/briar-counter.ts';
+
+test('one late second press waits for recovery and never extends the opening',()=>{
+ const recovering={...open,field:{...open.field,readyAt:1470}};
+ assert.equal(queueFollowUp(recovering,1329),null);
+ assert.equal(queueFollowUp(recovering,1470),null);
+ assert.equal(queueFollowUp(recovering,NaN),null);
+ assert.equal(queueFollowUp(warning,940),null);
+ const queued=queueFollowUp(recovering,1330)!;
+ for(const t of [1330,1375.5,1469.99])assert.equal(pollCounter(queued,recovering,t),'wait');
+ for(const t of [1470,1486,1570])assert.equal(pollCounter(queued,recovering,t),'swing');
+ for(const t of [1329,1571,NaN])assert.equal(pollCounter(queued,recovering,t),'cancel');
+ const refreshed={...open,sequence:3,serverAt:1470};
+ assert.equal(pollCounter(queued,refreshed,1470),'swing');
+ for(const next of [null,open,{...refreshed,sequence:1},{...refreshed,encounter:'other'},
+  ...[{health:4},{readyAt:1930},{player:{x:19,y:10}},{rematch:true},{pairStep:1 as const},
+   {foe:{...open.field.foe,until:2670}},{foe:{...open.field.foe,health:2}}]
+   .map(change=>({...refreshed,field:{...refreshed.field,...change}}))]){
+  assert.equal(pollCounter(queued,next,1470),'cancel');
+ }
+ for(const change of [{readyAt:2650},{health:0},{rematch:true},{pairStep:2 as const},{player:{x:18,y:8}}]){
+  const state={...recovering,field:{...recovering.field,...change}};
+  assert.equal(queueFollowUp(state,state.field.readyAt-50),null);
+ }
 });

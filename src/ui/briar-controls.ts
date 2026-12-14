@@ -1,4 +1,4 @@
-import {queueCounter,pollCounter,type PendingCounter} from '../game/briar-counter.ts';
+import {queueCounter,queueFollowUp,pollCounter,type PendingCounter} from '../game/briar-counter.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {HOLLOW_HEALTH} from '../game/briar-hollow-room.ts';
@@ -51,6 +51,8 @@ export class BriarControls {
  private readonly hooks:BriarHooks;
  constructor(root:HTMLElement,hooks:BriarHooks){
   this.root=root;this.hooks=hooks;
+  globalThis.addEventListener?.('blur',()=>this.cancelSwing());
+  document.addEventListener?.('visibilitychange',()=>{if(document.hidden)this.cancelSwing();});
   this.state.className='briar-phase';this.state.role='status';
   this.health.className='briar-health';
   const healthLine=document.createElement('div');
@@ -80,6 +82,7 @@ export class BriarControls {
   if(hooks.quickstep)actions.append(hooks.quickstep);
   root.append(readout,actions,this.status);
  }
+ cancelSwing(){this.pending=null;}
  private paintWalks(view:BriarPracticeView|null){
   if(!this.routeKey&&(!view||view.field.health&&view.field.foe.phase!=='cleared'))return;
   const walks=view?boutWalks(view,this.hooks.printed()):[];
@@ -131,6 +134,7 @@ export class BriarControls {
   const now=this.hooks.now();
   const ready=now>=(view?.readyAt??0);
   const open=!!view&&phase==='opening'&&now<view.foe.until;
+  const follow=!!next&&open&&!ready&&!!queueFollowUp(next,now);
   const canQueue=!!next&&phase==='warning'&&!!queueCounter(next,now);
   const warning=view?.foe.warning;
   const dodge=warning?.kind==='sweep'
@@ -139,10 +143,10 @@ export class BriarControls {
   const pair=view?.pairStep;
   const step=pair?(warning?.kind==='sweep'?'Sweep':'Rush')+' · '+pair+'/2':dodge;
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
-  const swing=canAct&&ready&&!this.pending&&(phase==='opening'?open&&counter:canQueue);
+  const swing=canAct&&!this.pending&&(follow||ready&&(phase==='opening'?open&&counter:canQueue));
   const safe=pair===1?'Clear · hold':swing?'Queue hit':'Clear · wait';
-  const label=this.pending?'Hit queued':!view?'Connecting':!view.health?(mossward?'Retry at drill':'Retry at post'):
-   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?safe:step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':'Recovering'):
+  const label=this.pending?'Hit queued':this.busy?'Confirming':!view?'Connecting':!view.health?(mossward?'Retry at drill':'Retry at post'):
+   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?safe:step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':follow?'Queue hit':'Recovering'):
    phase==='returning'?'Heading home':phase==='chase'?(pair===2?'One more!':'Guard up'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const eat=canAct&&view.health<HOLLOW_HEALTH&&view.snack;
   const text=view?view.health+' / '+HOLLOW_HEALTH+' HP':'– HP';
@@ -158,7 +162,8 @@ export class BriarControls {
   this.root.dataset.phase=phase==='warning'?'windup':phase==='opening'?'recover':'';
   this.state.style.setProperty('--opening',remaining+'%');
   this.attack.disabled=!swing;
-  this.attack.toggleAttribute('data-counter',counter&&swing);
+  this.attack.toggleAttribute('data-counter',counter&&swing&&ready);
+  this.attack.toggleAttribute('data-follow-up',follow&&swing);
   this.attack.textContent=swing&&(counter||canQueue)?'Hit!':'Hit';
   this.snack.disabled=!eat;
   this.rationCount.textContent=view?.snack?'1':'0';
@@ -205,7 +210,8 @@ export class BriarControls {
      (!confirmed&&(action==='strike'?this.attack.disabled:this.snack.disabled)))return;
   if(!confirmed&&action==='strike'){
    if(this.pending)return;
-   this.pending=queueCounter(view,this.hooks.now());
+   const now=this.hooks.now();
+   this.pending=queueFollowUp(view,now)??queueCounter(view,now);
    if(this.pending){this.paint();return;}
   }
   this.pending=null;

@@ -22,6 +22,8 @@ Turn on **Step preview** in Practice and hold a direction. A ring marks a clear 
 
 Tap a safe spot and use **Step**. On a keyboard, hold a direction and press **Q**. You can still get hit along the way. In **Paw shuffle**, dodge **twice** before you hit. Miss a pair and the Bailiff repeats it. This is his idea of tutoring.
 
+In a regular bout, stay close after the first hit. If **Queue hit** appears again, press once more. **Hit queued** means your second swing will land when your arm catches up with your paperwork. Moving out of reach cancels it.
+
 To see what happened, open **Practice** and scrub **Last hit**. The white dot is you. The mint diamonds show places you could have gone. Try the same deal again before asking for a new one. A clean victory earns **Well dealt**. Your ribbons last until you close or reload this tab.
 
 ### Appeal a particularly rude paw

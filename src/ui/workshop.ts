@@ -1,5 +1,5 @@
 import {roomPlans} from './room-plans.ts';
-import {titleDeeds} from '../game/title-office.ts';
+import {mouseHearing,residentDeeds} from './mouse-hearing.ts';
 import {titleOffice,selectedTitle} from './title-office.ts';
 import type {Fitting} from './fitting.ts';
 import {roomSample} from './workshop-plan.ts';
@@ -429,7 +429,7 @@ export class WorkshopUI {
   const preference=this.host.orchardFirst;
   const paperDoll=this.host.paperDoll;
   const titleOwner=this.host.owner?.()??'local';
-  const chosenTitle=selectedTitle(titleOwner,titleDeeds(this.state,paperDoll?.().deeds));
+  const chosenTitle=selectedTitle(titleOwner,residentDeeds(titleOwner,this.state,paperDoll?.().deeds));
   if(this.fitting.owner!==owner)this.fitting={owner};
   const fitting=this.fitting;
   const bag=new BagView(this.state,this.host.orchard?.()!==undefined?()=>this.host.orchard?.()??null:undefined,chooseFurniture,owner,{
@@ -652,7 +652,17 @@ export class WorkshopUI {
    }else b.append(parcel);
   }
   if(notes.some(note=>note.phase==='ready'))b.insertBefore(this.notebook.root,guidance);
-  if(this.host.paperDoll)b.append(titleOffice(()=>this.host.owner?.()??'local',()=>titleDeeds(this.state,this.host.paperDoll?.().deeds)));
+  if(this.host.paperDoll){
+   const owner=()=>this.host.owner?.()??'local';
+   const office=()=>titleOffice(owner,()=>residentDeeds(owner(),this.state,this.host.paperDoll?.().deeds));
+   let titles=office();
+   b.append(titles,mouseHearing(owner,()=>this.state,()=>{
+    const next=office();
+    next.open=titles.open;
+    titles.replaceWith(next);
+    titles=next;
+   }));
+  }
   const prints=this.host.prints;
   if(prints&&this.host.walkToWorkshop){
    const folio=document.createElement('details');

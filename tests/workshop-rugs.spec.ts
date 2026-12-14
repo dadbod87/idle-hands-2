@@ -211,3 +211,46 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   }finally{await page.close();}
  });
 }
+
+import {tastingFixture} from './helpers/playable-cafe.ts';
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Mouse hearing · return for a ruling, wear a title and reconsider at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
+  const {state}=tastingFixture(Date.now(),1);
+  state.stats.planterPlacedAfterCraft=true;
+  state.owned.planter=state.stats.plantersCrafted=state.stats.crafted=1;
+  state.placements['north-west']='planter';
+  try{
+   await page.addInitScript(save=>{
+    if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+   },state);
+   await page.goto('/');
+   const hearing=page.locator('.mouse-hearing');
+   const open=async()=>{
+    await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+    await page.locator('#journal').tap();
+    await hearing.locator('summary').tap();
+   };
+   const press=(name:string)=>hearing.getByRole('button',{name,exact:true}).tap();
+   await open();
+   await press('Ask for rent');
+   await press('Put it in writing');
+   await page.reload();
+   await open();
+   await press('Demand a ruling');
+   await expect(hearing.locator('h3')).toHaveText('Tenant of the Year');
+   await expect(hearing).toContainText('sublets');
+   expect(await hearing.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+   await page.screenshot({path:info.outputPath('hearing-'+width+'.png')});
+   const office=page.locator('.title-office');
+   await office.locator('summary').tap();
+   await office.locator('select').selectOption('hearing-111');
+   await office.getByRole('button',{name:'Wear this title'}).tap();
+   await expect(office.locator('summary')).toContainText('Tenant of the Year');
+   await press('Reconsider the last ruling');
+   await press('Settle over lunch');
+   await expect(hearing.locator('h3')).toHaveText('Toll Collector');
+   await expect(office.locator('summary')).not.toContainText('Tenant of the Year');
+  }finally{await page.close();}
+ });
+}

@@ -1,0 +1,62 @@
+import {hearing,hearingKey} from '../game/mouse-hearing.ts';
+import type {WorkshopState} from '../game/live-workshop.ts';
+import {titleDeeds,type FieldDeeds} from '../game/title-office.ts';
+import './mouse-hearing.css';
+
+function votes(owner:string){
+ try{return localStorage.getItem(hearingKey(owner));}catch{return null;}
+}
+export function residentDeeds(owner:string,s:WorkshopState,field?:FieldDeeds){
+ const rows=titleDeeds(s,field);
+ const award=hearing(s,votes(owner)).award;
+ if(award)rows.push(award);
+ return rows;
+}
+export function mouseHearing(owner:()=>string,state:()=>WorkshopState,changed:()=>void){
+ const resident=owner();
+ const root=document.createElement('details');root.className='mouse-hearing';
+ const summary=document.createElement('summary');
+ const panel=document.createElement('section');
+ const status=document.createElement('p');status.role='status';
+ root.append(summary,panel,status);
+ const paint=(note='')=>{
+  const before=votes(resident);
+  const {stage,record,item,answers,award}=hearing(state(),before);
+  summary.textContent='The mouse v. your workshop · '+stage+'/3';
+  const heading=document.createElement('h3');heading.tabIndex=-1;
+  heading.textContent=item?.name??award!.name;
+  const story=document.createElement('p');story.textContent=item?.story??award!.story;
+  const task=document.createElement('p');
+  task.textContent=item?(item.met?'✓ ':'')+item.goal:'Your title is ready. Open Title office to wear it.';
+  task.className='mouse-goal';
+  const history=document.createElement('p');
+  history.textContent=answers.join(' → ');history.hidden=!answers.length;
+  panel.replaceChildren(history,heading,story,task);
+  status.textContent=note;
+  const choose=(label:string,next:string,enabled:boolean)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=!enabled;
+   b.onclick=()=>{
+    if(!b.isConnected||owner()!==resident)return;
+    const live=hearing(state(),votes(resident));
+    if(votes(resident)!==before||live.record!==record||item&&!live.item?.met)return paint('The file changed. Check the evidence again.');
+    try{
+     localStorage.setItem(hearingKey(resident),next);
+     if(votes(resident)!==next)throw Error();
+    }catch{status.textContent='Could not file your choice. Check browser storage.';return;}
+    changed();paint('Filed on this browser.');
+    panel.querySelector('h3')?.focus();
+   };
+   panel.append(b);
+  };
+  if(item)item.options.forEach((label,i)=>choose(label,record+i,item.met));
+  else{
+   const note=document.createElement('p');
+   note.textContent='Another ruling replaces this title. Your workshop and harvest stay as they are.';
+   panel.append(note);
+   choose('Reconsider the last ruling',record.slice(0,-1),true);
+  }
+  if(stage>0&&item?.met)choose('Go back one choice',record.slice(0,-1),true);
+ };
+ root.ontoggle=()=>{if(root.open&&owner()===resident)paint();};
+ paint();return root;
+}

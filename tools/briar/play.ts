@@ -1,3 +1,4 @@
+import {PaceTrail} from './pace-trail.ts';
 import {Casebook,cases} from './casebook.ts';
 import {FootworkQuiz} from './rehearsal.ts';
 import {landingGuide} from './quickstep.ts';
@@ -42,9 +43,24 @@ const press=new WoodlandPress();
 const files=new Casebook();
 files.sync();
 let page=files.next;
+const race=new PaceTrail();
+let showRace=false;
+get('ghost').onclick=()=>{
+ showRace=!showRace;
+ get('ghost').textContent='Race my trail · '+(showRace?'On':'Off');
+ get('ghost').setAttribute('aria-pressed',String(showRace));
+};
+function trackCase(){
+ if(bout!==original)return;
+ const time=race.observe(bout);
+ if(!bout.file||!bout.done)return;
+ const result=files.record(bout);
+ if(result)ruling=[result,time].filter(Boolean).join(' ');
+}
 let ruling='';
 function filePage(){
  const row=cases[page]!;
+ get('best-case').textContent=[race.best(page,false),race.best(page,true)].join(' / ');
  get('case-count').textContent='The Bailiff’s casebook · '+files.count+'/18';
  get('case-rank').textContent=files.rank;
  get('file-title').textContent=(page+1)+'/6 · '+row[0];
@@ -334,7 +350,7 @@ const hud=new BriarControls(get('briar-controls'),{
  run:async intent=>{
   if(!drill&&canAct()&&intent.encounter===view.encounter&&(intent.action==='strike'||intent.action==='eat')){
    bout.act(intent.action);
-   if(bout===original&&bout.file&&bout.done)ruling=files.record(bout)??ruling;
+   trackCase();
    view=bout.view();
    if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
   }
@@ -489,6 +505,7 @@ get('chalk').onclick=()=>{
  get('chalk').textContent='Center footprint taps · '+(centerTaps?'On':'Off');
 };
 get('slow').onclick=()=>{
+ race.changedSpeed(bout);
  bout.setSlow(!bout.slow);
  get('slow').setAttribute('aria-pressed',String(bout.slow));
  get('slow').textContent=bout.slow?'Slow practice on · Return to full speed':'Slow practice · 70%';
@@ -570,6 +587,18 @@ class Clearing extends Phaser.Scene{
    }
   }
  }
+ private ghost!:Phaser.GameObjects.Graphics;
+ private paintRace(){
+  const trail=showRace&&!lowMotion()?race.trace(bout):undefined;
+  if(!trail?.length){if(this.ghost.visible)this.ghost.setVisible(false);return;}
+  const ink=this.ghost.clear().setVisible(true);
+  for(const [i,p] of trail.entries()){
+   const x=(p.x+.5)*TILE,y=(p.y+.5)*TILE;
+   const weight=(i+1)/trail.length;
+   ink.fillStyle(0x2f224b,.8*weight).fillCircle(x,y,2+weight*4);
+   ink.fillStyle(0xe5bdff,.95*weight).fillCircle(x,y,1+weight*3);
+  }
+ }
  private marker!:Phaser.GameObjects.Graphics;
  private danger?:boolean;
  private paintDestination(){
@@ -603,6 +632,7 @@ class Clearing extends Phaser.Scene{
   this.nut.fillStyle(0xffb432).fillEllipse(0,-19,13,15).fillStyle(0x874012).fillRoundedRect(-9,-27,18,6,3);
   this.nut.lineStyle(3,0xffdc75).lineBetween(0,-27,3,-32).lineBetween(-4,-19,-3,-16);
   this.landing=this.add.graphics().setDepth(3).setVisible(false);
+  this.ghost=this.add.graphics().setDepth(1).setVisible(false);
   this.marker=this.add.graphics().setDepth(1).setVisible(false);
   this.textures.addSpriteSheet('traveler',hero,{frameWidth:64,frameHeight:80});
   this.player=this.add.image(0,0,'traveler',0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale);
@@ -675,7 +705,7 @@ class Clearing extends Phaser.Scene{
   const previous=bout.acorns;
   const queued=bout.stepQueued;
   bout.tick(delta,direction());
-  if(bout===original&&bout.file&&bout.done)ruling=files.record(bout)??ruling;
+  trackCase();
   drill?.sample();
   if(drill?.outcome){
    pause();
@@ -689,7 +719,7 @@ class Clearing extends Phaser.Scene{
   const dx=player.x-before.x,dy=player.y-before.y;
   const distance=Math.hypot(dx,dy)*TILE;
   this.walked+=distance;
-  this.paintDestination();this.paintLanding();this.paintAcorn(previous);
+  this.paintRace();this.paintDestination();this.paintLanding();this.paintAcorn(previous);
   this.wake.paint(bout.stepping,{x:(before.x+.5)*TILE,y:(before.y+.5)*TILE},
    {x:(player.x+.5)*TILE,y:(player.y+.5)*TILE},lowMotion());
   this.facing=effectUntil>bout.state.at?facingFor(foe.position.x-player.x,foe.position.y-player.y,this.facing):facingFor(dx,dy,this.facing);

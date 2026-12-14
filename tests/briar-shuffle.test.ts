@@ -1,14 +1,15 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {PaceTrail} from '../tools/briar/pace-trail.ts';
 import {SoloBout} from '../tools/briar/session.ts';
 import {briarStrikeInReach,counterSteps} from '../src/game/briar-hollow.ts';
 
 const idle={x:0,y:0};
-function play(bout:SoloBout,ms:number,avoid=true){
+function play(bout:SoloBout,ms:number,avoid=true,sample?:()=>void){
  bout.walk({x:12.5,y:10});
  let answered=0,seen=0,order='';
  for(let t=0;t<40000&&!bout.done;t+=ms){
-  bout.tick(ms,idle);
+  bout.tick(ms,idle);sample?.();
   const {field,serverAt}=bout.view(),{foe}=field;
   if(foe.warning&&foe.until!==answered){
    if(!seen)seen=serverAt;
@@ -196,5 +197,38 @@ test('The casebook merges new seals, refuses bad saves and tolerates blocked wri
  }finally{
   if(prior)Object.defineProperty(globalThis,'localStorage',prior);
   else Reflect.deleteProperty(globalThis,'localStorage');
+ }
+});
+
+test('Best trails compare the same case and speed, ignore mixed runs and never move the live traveler',()=>{
+ const race=new PaceTrail(),game=new SoloBout();
+ for(let i=0;i<6;i++)for(const slow of [false,true]){
+  game.setSlow(slow);
+  let saw=false;
+  const record=()=>{
+   race.observe(game);
+   const path=race.trace(game);
+   if(path?.length){
+    saw=true;
+    assert.ok(path.length<=5);
+    assert.notEqual(path.at(-1),game.state.player);
+   }
+  };
+  game.startCase(i);
+  play(game,25,true,record);
+  assert.equal(saw,false);
+  assert.match(race.observe(game)!,/First win/);
+  const best=race.best(i,slow);
+  assert.match(best,/4.4 acorns/);
+  assert.equal(race.observe(game),undefined);
+  game.replay();
+  play(game,25,true,record);
+  assert.ok(saw);assert.match(race.observe(game)!,/Best/);
+  game.replay();
+  play(game,25,true,()=>{race.observe(game);race.changedSpeed(game);});
+  assert.match(race.observe(game)!,/No time recorded/);
+  assert.equal(race.best(i,slow),best);
+  game.start('bear');
+  assert.equal(race.trace(game),undefined);
  }
 });

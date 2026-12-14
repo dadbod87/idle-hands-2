@@ -47,7 +47,7 @@ export function drySocksCard(state:PumpworksState,report?:SockReport){
   recap.append(heading,line,tip);
   title.after(recap);
  }
- if(state.fight&&state.rematch){
+ if(state.fight&&state.rematch&&!state.overtime){
   const live=document.createElement('p');
   live.textContent=state.fight.dry?'Still dry. Wait for the opening.':'No stamp this round. You can still win the rematch.';
   title.after(live);

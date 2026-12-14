@@ -875,3 +875,34 @@ test('the laundry records only confirmed rematches and explains the first broken
  review.observe(begun,'retreat',play(begun,'retreat','arena'));
  assert.equal(review.last,undefined);
 });
+
+test('Overtime is an optional solo shift with its own award, clean upgrade and a safe exit',()=>{
+ const win=(s:PumpworksState)=>{while(s.fight)s=play(s,'counter','arena');return s;};
+ const first=win(play(prepared(),'begin','arena'));
+ const permit=play(first,'report','desk');
+ assert.equal(applyPumpworks(first,'overtime','bench').ok,false);
+ assert.equal(applyPumpworks(permit,'overtime','arena').ok,false);
+ assert.equal(applyPumpworks(permit,'overtime','bench',1,{connected:true}).ok,false);
+ assert.equal(pumpworksRecordSchema.safeParse({...first,shiftAward:'silent'}).success,false);
+ assert.equal(pumpworksRecordSchema.safeParse({...permit,overtime:true}).success,false);
+ const reload=(s:PumpworksState)=>pumpworksRecordSchema.parse(JSON.parse(JSON.stringify(s)));
+ const shift=reload(play(permit,'overtime','bench'));
+ assert.ok(shift.overtime);
+ const ring=play(shift,'begin','arena');
+ assert.equal(applyPumpworks(ring,'strike','arena').ok,false);
+ assert.equal(applyPumpworks(ring,'clock-out','bench').ok,false);
+ const exit=reload(play(play(ring,'retreat','arena'),'clock-out','bench'));
+ assert.ok(exit.cleared&&!exit.overtime&&!exit.shiftAward);
+ assert.equal(exit.health,ring.health);
+ const wet=reload(win(reload(play(ring,'guard','arena'))));
+ assert.equal(wet.shiftAward,'bell');
+ assert.equal(wet.drySocks,undefined);
+ const enter=(s:PumpworksState)=>play(play(s,'overtime','bench'),'begin','arena');
+ const clean=reload(win(enter(wet)));
+ assert.equal(clean.shiftAward,'silent');
+ assert.equal(clean.drySocks,undefined);
+ assert.equal(reload(win(play(enter(clean),'splash-hit','arena'))).shiftAward,'silent');
+ const normal=win(play(play(clean,'rematch','bench'),'begin','arena'));
+ assert.deepEqual(normal.drySocks,['rod']);
+ assert.equal(normal.shiftAward,'silent');
+});

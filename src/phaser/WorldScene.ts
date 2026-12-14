@@ -1,3 +1,4 @@
+import {paintShiftBell} from '../art/shift-bell.ts';
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';
 import {HopperFall,hopperContact} from './HopperFall.ts';
 import {SplashGuide,splashReturn} from '../game/sluice-route.ts';
@@ -1519,7 +1520,7 @@ export class WorldScene extends Phaser.Scene {
     if(open&&motion&&state?.fight&&motion.pattern==='splash'){
       const kit=equippedFieldWeapon(state);
       const spot=kit&&splashReturn(motion,this.session.position,kit,state.weaponPractice?.[kit]);
-      if(spot)chalkSteps(warning,[spot]);
+      if(spot)chalkSteps(ink,[spot]);
     }
     if(danger&&motion?.aim&&motion.origin){
       const ax=(motion.aim.x+.5)*TILE,ay=(motion.aim.y+.5)*TILE;
@@ -1529,7 +1530,7 @@ export class WorldScene extends Phaser.Scene {
         warning.fillStyle(0xeaa651,motion.phase==='charge'?.48:.26).fillCircle(ax,ay,radius);
         warning.lineStyle(3,0x563e32,1).strokeCircle(ax,ay,radius).strokeCircle(ax,ay,radius-9);
         warning.lineStyle(2,0xffedbd,1).strokeCircle(ax,ay,radius-4);
-        if(escape)splashSign(warning,motion.aim,escape);
+        if(escape)splashSign(ink,motion.aim,escape);
       }else{
         chargeLane(warning,ox,oy,ax,ay,radius);
         const kit=state?.fight&&equippedFieldWeapon(state);
@@ -2238,6 +2239,15 @@ export class WorldScene extends Phaser.Scene {
       this.paintHomeKeepsake();
       this.pennantView=this.add.image(15*TILE,5.5*TILE,TRAIL_ART.pennant.world).setOrigin(TRAIL_ART.pennant.foot.x/TRAIL_ART.pennant.width,TRAIL_ART.pennant.foot.y/TRAIL_ART.pennant.height).setDepth(2*TILE).setVisible(this.homePennantOwned);
     } else {
+      const shiftBell=this.workshopRug&&this.pumpworksState?.()?.shiftAward;
+      if(shiftBell){
+        const key='workshop-shift-'+shiftBell;
+        if(!this.textures.exists(key)){
+          const texture=this.textures.createCanvas(key,192,224);
+          if(texture){paintShiftBell(texture.getContext(),shiftBell);texture.refresh();}
+        }
+        if(this.textures.exists(key))this.add.image(9.5*TILE,2.7*TILE,key).setDisplaySize(48,56).setDepth(3*TILE);
+      }
       if(this.workshopRug){
         this.rugView=image('__WHITE',177,229,-999);
         this.paintRug();

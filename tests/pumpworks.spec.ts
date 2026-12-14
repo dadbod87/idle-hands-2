@@ -1217,3 +1217,78 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
   }finally{await page.close();}
  });
 }
+
+for(const width of [320,667,1280]){
+ test('Overtime pairs the rush and splash before each counter · '+width,async({browser},info)=>{
+  test.setTimeout(40000);
+  const touch=width!==1280;
+  const page=await browser.newPage({viewport:{width,height:width===667?375:width===320?640:800},hasTouch:touch,reducedMotion:touch?'reduce':'no-preference'});
+  const errors:string[]=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  const press=async(name:string)=>{
+   const b=page.getByRole('button',{name,exact:true});
+   if(touch)await b.tap();else await b.click();
+  };
+  const tap=async(p:Point)=>{
+   const position=await page.evaluate(pt=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(pt.x,pt.y),p);
+   const canvas=page.locator('canvas').first();
+   if(touch)await canvas.tap({position});else await canvas.click({position});
+  };
+  const capture=async(name:string)=>page.screenshot({path:info.outputPath('shift-'+name+'-'+width+'.png')});
+  try{
+   await page.addInitScript(()=>{
+    if(localStorage.getItem('ih2:pumpworks:v1'))return;
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:4.7,y:5.1}}));
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+     version:1,revision:22,health:8,rod:'equipped',oatcake:'packed',satchel:'carried',weaponPractice:{rod:10},
+     fight:null,recovering:false,cleared:true,reported:true,rematch:false,
+    }));
+   });
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   await page.locator('#interact').click();
+   await press('Take the overtime shift');
+   await expect(page.getByRole('button',{name:'Clock out of overtime'})).toBeVisible();
+   await press('Clock out of overtime');
+   await press('Take the overtime shift');
+   await close(page).click();
+   await press('Places');
+   await page.locator('[data-destination=pumpworks-hopper]').click();
+   const phase=async()=>{
+    const h=(await read(page))?.combat.hopper;
+    return h?.phase+'/'+h?.pattern;
+   };
+   for(const health of [5,0]){
+    await expect.poll(phase,{intervals:[16],timeout:14000}).toBe('windup/lunge');
+    await press('Step');
+    await expect(page.getByRole('button',{name:'Strike',exact:true})).toBeDisabled();
+    await expect.poll(phase,{intervals:[16]}).toBe('windup/splash');
+    const wave=(await read(page))!;
+    const out=splashExit(wave.combat.hopper,wave.position)!;
+    expect(out).toBeTruthy();
+    if(health)await capture('escape');
+    await tap(out);
+    await expect.poll(phase,{intervals:[16]}).toBe('recover/splash');
+    const dry=(await read(page))!;
+    expect(dry.state.health).toBe(8);
+    const back=splashReturn(dry.combat.hopper,dry.position,'rod')!;
+    if(health)await capture('return');
+    await tap(back);
+    await expect(page.locator('#pump-controls')).toContainText('Counter now',{timeout:1000});
+    await press('Strike');
+    await expect.poll(async()=>(await read(page))?.state.fight?.health??0,{intervals:[20]}).toBe(health);
+   }
+   expect((await read(page))!.state.shiftAward).toBe('silent');
+   expect((await read(page))!.state.drySocks).toBeUndefined();
+   await page.reload();
+   await press('Journal');
+   const card=page.locator('[data-pump-journal] .pump-shift');
+   await card.locator('summary').click();
+   await press('Ring Silent bell');
+   await expect(card).toContainText('noise complaint');
+   await card.locator('summary').scrollIntoViewIfNeeded();
+   expect(await card.evaluate(c=>c.scrollWidth<=c.clientWidth)).toBe(true);
+   await capture('prize');
+   expect(errors).toEqual([]);
+  }finally{await page.close();}
+ });
+}

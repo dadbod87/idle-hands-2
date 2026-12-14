@@ -50,3 +50,23 @@ test('Splash exits leave room for imprecise taps and counter chalk is in range a
   }
  }
 });
+
+import {overtimeStep} from '../src/game/overtime.ts';
+import {hopperOpen} from '../src/game/pumpworks-chase.ts';
+test('Overtime has two distinct threats with no opening until the splash resolves',()=>{
+ for(const hz of [16,30,60,90,144]){
+  const stay={x:16,y:8};
+  let m:HopperMotion={...freshHopper(),feet:{x:16,y:6.5},phase:'chase'};
+  const seen:string[]=[];
+  const hits:string[]=[];
+  for(let i=0;i<4*hz&&!hopperOpen(m);i++){
+   const {motion,impact}=overtimeStep(m,stay,1/hz);
+   if(impact)hits.push(impact);
+   if(motion.phase!==m.phase)seen.push(motion.phase+'/'+motion.pattern);
+   m=motion;
+  }
+  assert.deepEqual(hits,['hit','splash']);
+  assert.deepEqual(seen,['windup/lunge','charge/lunge','windup/splash','charge/splash','recover/splash']);
+  assert.equal(swingFieldWeapon(m,stay,'rod')?.hit,'counter');
+ }
+});

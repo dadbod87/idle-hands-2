@@ -1,3 +1,5 @@
+import {paintShiftBell} from '../art/shift-bell.ts';
+import {overtimeStep,shiftTitle} from '../game/overtime.ts';
 import {SockReview} from '../game/sock-review.ts';
 import {drySocksCard} from './dry-socks.ts';
 import {SLUICE_STEP,SluiceStep} from '../game/sluice-step.ts';
@@ -29,7 +31,7 @@ import type {FieldCue} from '../audio/combat-cues.ts';
 import {fieldReach,isFieldWeapon,isTwoHandFit,twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
  armorContactOutcome,armorProtection,fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
- type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
+ type PumpworksState,type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
 import {
  canQueueHopper,resolveHopperQueue,type HopperQueue,braceForHopper,freshHopper,hopperLeash,hopperNotices,retreatHopper,hopperOpen,inPracticeReach,practiceReachHint,pushHopper,
  hopperWindow,stepHopper,swingFieldWeapon,patrolHopper,FIELD_IMPACT_MS,type FieldImpact,type HopperMotion,
@@ -265,7 +267,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }
     return savePumpworks(storage,expected,action,place);
    });
-   const missed=result.ok?laundry.observe(before,action,result.state):undefined;
+   const missed=result.ok&&!before.overtime?laundry.observe(before,action,result.state):undefined;
    if(result.ok&&(action==='collect-forge'||action==='collect-stamp'))host.reward();
    const equipped=result.ok?fieldEquipCue(action):undefined;
    if(equipped&&present())host.cue(equipped);
@@ -289,7 +291,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(action==='eat')host.cue('heal');
    }
    refresh();
-   if(missed)host.feedback('No stamp · '+missed);
+   if(result.ok&&before.overtime&&action==='begin')host.feedback('Overtime · Sidestep the rush, then run clear. Counter after the splash.');
+   else if(result.ok&&before.overtime&&result.state.cleared&&action==='counter'){
+    host.cue('bell');host.feedback(result.message);
+   }
+   else if(missed)host.feedback('No stamp · '+missed);
    else if(action==='begin'&&result.ok&&equippedFieldWeapon(result.state))host.feedback(result.state.fight?.dry?
     'Stay dry · Dodge every hit and counter only.':'Step past the lunge, then strike.');
    else if(result.message)host.feedback(result.message);
@@ -420,7 +426,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const previous=hopper;
   hopper=attack.motion;
   if(weapon==='rod'||weapon==='blade')host.cue('swing');
-  if(attack.hit)void combatAction(attack.hit,previous);
+  if(attack.hit==='strike'&&current()?.overtime){
+   host.feedback('The shell is shut. Wait for the splash to fall.');
+   host.cue('block');
+  }else if(attack.hit)void combatAction(attack.hit,previous);
   else if(attack.deflected){
    impact={kind:'shell',point:{...hopper.feet},until:now+FIELD_IMPACT_MS};
    host.cue('block');
@@ -447,6 +456,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const now=performance.now();
    const practice=!state.fight&&inPracticeReach(context.position,weapon)&&now>=practiceReadyAt;
    if(!practice&&(!state.fight||hopper.phase==='idle'||hopper.strikeCooldown>0||!hopperLeash(context.position)))return;
+   if(state.overtime&&state.fight&&!hopperOpen(hopper))return;
    if(state.fight&&canQueueHopper(hopper,context.position,weapon,state.weaponPractice?.[weapon])){
     queued={weapon,revision:state.revision,expires:now+300};
    }else if(weapon==='bow')draw={from:{...context.position},remaining:BOW_DRAW_SECONDS,practice};
@@ -518,7 +528,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(now>=retryAt)void combatAction('retreat');
    }else{
     const previous=hopper;
-    const next=stepHopper(previous,context.position,dt,state.fight.health);
+    const next=state.overtime?overtimeStep(previous,context.position,dt):stepHopper(previous,context.position,dt,state.fight.health);
     if(!next.impact||now>=retryAt){
      if(previous.phase!=='windup'&&next.motion.phase==='windup')host.cue(next.motion.pattern);
      hopper=next.motion;
@@ -547,7 +557,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const practice=!!state&&!state.fight&&!state.recovering&&!!weapon&&inPracticeReach(position,weapon);
   const magazine=weapon==='repeater'?remote?.view()?.magazine:undefined;
   const loading=magazine?.reloadAt!=null;
-  const strikeDisabled=unavailable||!!queued||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
+  const strikeDisabled=unavailable||!!state?.overtime&&!!state.fight&&!hopperOpen(hopper)||!!queued||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
   const offerStep=!remote&&!!state?.fight;
   if(offerStep){
    const left=Math.max(0,Math.ceil(100*(stride.readyAt-now)/SLUICE_STEP.recoverMs))+'%';
@@ -569,7 +579,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const counter=!weapon?'Equip gear':reach==='too-close'?'Step back':reach==='out-of-range'?'Move closer':
    loading||magazine?.rounds===0?'Reload':hopper.strikeCooldown>0?'Recovering':'Counter now';
   const canQueue=!remote&&state?.fight&&weapon&&!strikeDisabled&&canQueueHopper(hopper,position,weapon,state.weaponPractice?.[weapon]);
-  const status=unavailable?'Confirming field':queued?'Hit queued':canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
+  const pair=state?.overtime&&state.fight&&windowCue&&windowCue.kind!=='counter'?
+   (hopper.pattern==='lunge'?'1/2 · ':'2/2 · ')+(windowCue.kind==='clear'?(hopper.pattern==='lunge'?'Splash next':'Stay clear'):windowCue.kind==='guard'?'Braced':hopper.pattern==='lunge'?'Sidestep':'Run out'):null;
+  const status=unavailable?'Confirming field':queued?'Hit queued':pair?pair:canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
    draw?'Drawing bow':practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
    bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
    windowCue?.kind==='counter'?counter:hopper.guard>0?'Braced':text;
@@ -602,6 +614,33 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   oatcakeButton.disabled=eatDisabled;
  }
 
+ function shiftCard(state:PumpworksState){
+  const card=document.createElement('details');
+  card.className='pump-shift';
+  card.open=!!state.overtime;
+  const title=document.createElement('summary');
+  title.textContent='Overtime · '+(state.overtime?'On shift':state.shiftAward?shiftTitle(state.shiftAward)+' earned':'Double trouble');
+  card.append(title,paragraph('A second shift at the dry bench. Sidestep the rush, then run past the splash ring. Only counter after the water falls. If you leave the fight, clock out at the bench.'),
+   paragraph('Win for the Night bell. Avoid every hit and block for the Silent bell. No laundry stamps on this shift. The union is looking into it.'));
+  if(state.shiftAward){
+   const badge=document.createElement('canvas');
+   badge.width=192;badge.height=224;
+   badge.setAttribute('aria-hidden','true');
+   const ctx=badge.getContext('2d');
+   if(ctx){paintShiftBell(ctx,state.shiftAward);title.after(badge);}
+   card.append(paragraph('Your bell hangs in the workshop above the floor.'),
+    button('Ring '+shiftTitle(state.shiftAward),()=>{
+     if(!card.isConnected)return;
+     host.cue(state.shiftAward==='silent'?'opening':'bell');
+     const caption=card.querySelector('[role=status]')!;
+     caption.textContent=state.shiftAward==='silent'?'Two soft notes. A mouse has lodged a noise complaint.':'Clang! Somewhere, a foreman wakes up on overtime.';
+    }));
+   const output=paragraph('');
+   output.setAttribute('role','status');card.append(output);
+  }
+  if(state.shiftAward)card.append(paragraph(state.shiftAward==='silent'?'Silent bell · Perfect attendance. Even the water missed you.':'Night bell · Clocked in, wrung out, paid in noise.'));
+  return card;
+ }
  function show(place:PumpworksPlace,fieldDressing=false){
   const title=fieldDressing?FIELD_DRESSING_NAME:place==='bed'&&remote?'First-aid bed':titles[place];
   if(!title||!host.atStation(place))return;
@@ -1071,7 +1110,14 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }else if(place==='bench'&&state.reported&&state.cleared){
      panel.append(paragraph('Start at full health. Your inspection seal stays earned.'));
      add('Start a rematch','rematch');
-     if(!remote)panel.append(drySocksCard(state,laundry.last));
+     if(!remote){
+      panel.append(drySocksCard(state,state.overtime?undefined:laundry.last),shiftCard(state));
+      add('Take the overtime shift','overtime');
+     }
+    }else if(place==='bench'&&state.overtime&&!remote&&!state.fight){
+     panel.append(shiftCard(state));
+     if(state.health<trainingHealth(state.training))add('Rest and restore health','rest');
+     add('Clock out of overtime','clock-out');
     }else if(state.health<trainingHealth(state.training)||state.fight){
      panel.append(paragraph('Rest here to restore health and reset an unfinished encounter.'));
      add('Rest and restore health','rest');
@@ -1636,7 +1682,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }
   entry.append(title,description);
   if(state.reported&&!remote){
-   entry.append(button('Preview field seal',()=>previewPrint('pumpworks-seal')),drySocksCard(state,laundry.last));
+   entry.append(shiftCard(state));
+   entry.append(button('Preview field seal',()=>previewPrint('pumpworks-seal')),drySocksCard(state,state.overtime?undefined:laundry.last));
    if(state.drySocks?.length)entry.append(button('Preview The last dry pair',()=>previewPrint('dry-socks')));
   }
   const returnButton=button('Walk to the Pumpworks',walkToDoor);

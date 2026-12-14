@@ -391,3 +391,22 @@
  background:#f9edc9;color:#302b21;overflow-wrap:anywhere;
 }
 .dry-socks .sock-review p { margin:.3rem 0 0; }
+
+.pump-shift {
+  background: #182f37;
+  color: #fff2ca;
+  border: 2px solid #966a3b;
+  border-radius: .55rem;
+  padding: .35rem .65rem;
+  margin-block: .55rem;
+  overflow-wrap: anywhere;
+}
+.pump-shift > summary {
+  color: #ffdc94;
+  cursor: pointer;
+  font-weight: bold;
+  padding-block: .65rem;
+}
+.pump-shift > p { color: #fff2ca; }
+.pump-shift > canvas { display:block; width:6rem; max-width:80%; height:auto; margin:.2rem auto; }
+.pump-shift > button { color:#142f31; background:#ffe7b4; }

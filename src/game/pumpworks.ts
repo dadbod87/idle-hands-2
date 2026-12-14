@@ -62,6 +62,8 @@ export const pumpworksRecordSchema=z.object({
  oatcake:z.enum(['unissued','packed','used']).default('unissued'),
  satchel:z.enum(['none','carried','at-pump']),
  satchelRecoverBy:z.number().int().nonnegative().optional(),
+ overtime:z.literal(true).optional(),
+ shiftAward:z.enum(['bell','silent']).optional(),
  drySocks:z.array(z.enum(['rod','bow','staff','blade'])).min(1).max(4).optional(),
  fight:z.object({
   dry:z.literal(true).optional(),
@@ -74,6 +76,7 @@ export const pumpworksRecordSchema=z.object({
  rematch:z.boolean().default(false),
 }).strict().superRefine((state,ctx)=>{
  if(state.health>trainingHealth(state.training)||state.recovering!==(state.health===0)
+    ||state.overtime&&!state.rematch||state.shiftAward&&!state.reported
     ||state.fight?.dry&&!state.rematch
     ||state.drySocks&&(!state.reported||new Set(state.drySocks).size!==state.drySocks.length||state.drySocks.some(id=>state[id]==='unissued'))
     ||state.rematch!==(state.reported&&!state.cleared)
@@ -131,7 +134,7 @@ export function fieldSewingOrder(state:PumpworksState|undefined){
  if(jerkin?.phase==='working')return {name:JERKIN_NAME,readyAt:jerkin.readyAt};
  if(dressing?.phase==='working')return {name:FIELD_DRESSING_NAME,readyAt:dressing.readyAt};
 }
-export type PumpworksAction=JerkinAction|BreezePreparation|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksAction=JerkinAction|BreezePreparation|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'overtime'|'clock-out'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'sewing-table'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -210,6 +213,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   return {ok:true,state:{...state,...changes,...(tradePractice?{tradePractice}:{}),revision:state.revision+1},
    message,...(returnToBed?{returnToBed}:{})};
  };
+ if(options.connected&&(action==='overtime'||action==='clock-out'||state.overtime))return refuse('Overtime is a solo outing.');
  if(state.revision>=MAX_FIELD_REVISION)return refuse('The survey record cannot hold another entry.');
  if(state.recovering&&action!=='wake')return refuse('Recover at the boarding house first.');
  const packPlate=()=>state.plate?.phase==='equipped'?{plate:{...state.plate,phase:'packed' as const}}:{};
@@ -614,6 +618,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
   case 'counter': {
    const weapon=equippedFieldWeapon(state);
    if(place!=='arena'||!state.fight||!weapon)return refuse('Get within reach with a weapon equipped.');
+   if(state.overtime&&action!=='counter')return refuse('Overtime · Dodge the rush and splash. Counter after the water falls.');
    const profile=FIELD_WEAPONS[weapon];
    const practiced=state.weaponPractice?.[weapon]??0;
    const marks=practiceGain(practiced,action);
@@ -624,6 +629,11 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    const remaining=state.fight.health-damage;
    // Only a newly witnessed solo rematch can earn a stamp. Earlier saves have no contact history.
    const dry=state.fight.dry&&action==='counter'&&!options.connected;
+   if(remaining<=0&&state.overtime){
+    const shiftAward=dry||state.shiftAward==='silent'?'silent':'bell';
+    return accept({...progress,fight:null,cleared:true,rematch:false,overtime:undefined,shiftAward},
+     (dry?'Silent bell earned. Even the puddle missed you.':'Overtime complete. Night bell earned. The water has filed for damages.')+advance);
+   }
    if(remaining<=0&&dry&&(weapon==='rod'||weapon==='blade'||weapon==='staff'||weapon==='bow')&&!state.drySocks?.includes(weapon)){
     return accept({...progress,fight:null,cleared:true,rematch:false,drySocks:[...state.drySocks??[],weapon]},
      'Dry Socks Society · '+profile.name+' stamp earned. Check your Journal.'+advance);
@@ -680,6 +690,12 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    if(place!=='bench'&&place!=='bed')return refuse('Find the dry bench or your boarding-house bed.');
    if(state.health===maxHealth&&!state.fight)return refuse('Your health is already full.');
    return accept({health:maxHealth,fight:null},'Health restored.');
+  case 'clock-out':
+   if(place!=='bench'||!state.overtime||state.fight)return refuse('Leave the fight and return to the dry bench first.');
+   return accept({cleared:true,rematch:false,overtime:undefined},'Clocked out. The hopper is on its own time now.');
+  case 'overtime':
+   if(place!=='bench'||!state.reported||!state.cleared)return refuse('Finish the inspection and return to the dry bench first.');
+   return accept({cleared:false,rematch:true,overtime:true,health:maxHealth},'Overtime · Sidestep, run out of the splash, then counter.');
   case 'rematch':
    if(place!=='bench'||!state.reported||!state.cleared)return refuse('Finish the inspection and return to the dry bench first.');
    return accept({cleared:false,rematch:true,health:maxHealth},'The hopper is patrolling again. Your inspection seal is still earned.');

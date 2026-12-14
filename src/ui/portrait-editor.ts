@@ -6,7 +6,7 @@ import {isHeadwear} from '../art/headwear.ts';
 
 const labels:Record<keyof Portrait,string>={
  skin:'Skin tone',shape:'Face shape',style:'Hair style',hair:'Hair color',eyes:'Eyes',
- expression:'Expression',beard:'Facial hair',detail:'Markings',
+ expression:'Expression',beard:'Facial hair',beardColor:'Beard color',brows:'Eyebrows',detail:'Markings',
 };
 const turn=['Front','Right','Back','Left'];
 export function portraitEditor(initial:Portrait|null,rig:()=>ResidentId,headwear:HTMLSelectElement){
@@ -42,7 +42,7 @@ export function portraitEditor(initial:Portrait|null,rig:()=>ResidentId,headwear
   draft=next;update();
  }
  function roll(key:keyof Portrait,from:Portrait){
-  const choices=Object.keys(portraitOptions[key]).filter(value=>value!==from[key]);
+  const choices=Object.keys(portraitOptions[key]).filter(value=>value!==(from[key]??firstPortrait[key]));
   return {...from,[key]:choices[Math.floor(Math.random()*choices.length)]};
  }
  tools.append(button('Shuffle',()=>{
@@ -66,7 +66,9 @@ export function portraitEditor(initial:Portrait|null,rig:()=>ResidentId,headwear
   const dir=FACINGS[[0,2,1,3][angle]];
   facing.textContent=turn[angle];
   picture.setAttribute('aria-label',turn[angle]+' portrait and full figure · '+(draft?
-   [portraitOptions.skin[draft.skin],portraitOptions.hair[draft.hair],portraitOptions.style[draft.style],portraitOptions.expression[draft.expression]].join(', '):'Original look'));
+   [portraitOptions.skin[draft.skin],portraitOptions.hair[draft.hair],portraitOptions.style[draft.style],portraitOptions.expression[draft.expression],
+    portraitOptions.brows[draft.brows??'classic']+' brows',
+    draft.beard==='none'?'Clean shaven':portraitOptions.beard[draft.beard]+' · '+portraitOptions.beardColor[draft.beardColor??'match']].join(', '):'Original look'));
   brush.clearRect(0,0,picture.width,picture.height);
   if(!original.complete||!original.naturalWidth)return;
   const frame=residentFrame(dir,0);
@@ -76,7 +78,8 @@ export function portraitEditor(initial:Portrait|null,rig:()=>ResidentId,headwear
   brush.beginPath();brush.arc(95,94,81,0,Math.PI*2);brush.fillStyle='#ead09b';brush.fill();
   brush.strokeStyle='#ffefc2';brush.lineWidth=3;brush.stroke();
   brush.save();brush.clip();
-  brush.translate(-39,9);brush.scale(4.2,4.2);
+  // Keep the knot and forked beard inside the same circular crop on every turn.
+  brush.translate(-24,17);brush.scale(3.72,3.72);
   const draw=(body:boolean)=>{
    if(body)brush.drawImage(sheet,frame*128,0,128,160,0,0,64,80);
    if(isHeadwear(headwear.value)&&hat.complete&&hat.naturalWidth)brush.drawImage(hat,frame*64,0,64,80,0,0,64,80);
@@ -96,7 +99,7 @@ export function portraitEditor(initial:Portrait|null,rig:()=>ResidentId,headwear
   undo.disabled=!history.length;
   for(const [key,select] of fields){
    select.options[0].disabled=!!draft;
-   select.value=draft?.[key]??'';
+   select.value=draft?(draft[key]??firstPortrait[key]):'';
   }
   note.textContent=draft?'Save changes below to wear this look. Your old jacket is relieved.':'Pick a feature to start a custom portrait. Original brings back the whole preset.';
   bake();

@@ -11,6 +11,7 @@ type Brush=CanvasRenderingContext2D;
 // Head coordinates follow the 64 × 80 traveler frames, including walk bob.
 export function paintPortrait(c:Brush,p:Portrait,facing:Facing){
  const ink='#302c29',hair=hairColors[p.hair],skin=tones[p.skin];
+ const beard=p.beardColor&&p.beardColor!=='match'?hairColors[p.beardColor]:hair;
  const profile=facing==='east'||facing==='west',back=facing==='north';
  const line=(d:string,fill:string,stroke=ink,width=1.3)=>{
   const path=new Path2D(d);
@@ -44,7 +45,13 @@ export function paintPortrait(c:Brush,p:Portrait,facing:Facing){
    oval(x+(profile?.45:0),22,1.42,1.87,iris[p.eyes],ink,.5);
    oval(x+.1,22,.72,1.23,ink);oval(x-.43,21.2,.5,.5,'#fffde5');
    const y=p.expression==='wry'&&x>32?17.2:18.6;
-   line('M'+(x-2*dx)+' '+y+'q'+(2*dx)+' -1 '+(4*dx)+' '+(p.expression==='bold'?1.5:0),'',ink,1.1);
+   c.save();c.translate(x,y);c.scale(dx,1);
+   if(p.expression==='bold')c.rotate(.32);
+   if(p.brows==='fine')line('M-2.4 0 Q0 -2.2 2.4 0','',ink,.8);
+   else if(p.brows==='bushy')line('M-3 0L-2 -1L-1 -.6L0 -1.5L2.5 0L2 .6L-2 .4Z',hair,ink,.72);
+   else if(p.brows==='notch'&&x>32)line('M-2.5 0L-1.7 -.4M-.1 -.5L2.5 0','',ink,1.5);
+   else line('M-2 0Q0 -1 2 0','',ink,1.1);
+   c.restore();
    const cheek=x-1.6*dx;
    oval(cheek,25.6,2.65,1.35,'#dd694659');
    if(p.detail==='freckles')for(const [a,b] of [[-1,0],[0,1],[1,-.4]])oval(cheek+a,25.5+b,.44,.44,'#6a3528');
@@ -52,14 +59,17 @@ export function paintPortrait(c:Brush,p:Portrait,facing:Facing){
   }
   if(!profile)line('M32 23L31 25.5L33 26','','#6f3a2c99',.86);
   if(p.detail==='scar')line('M39 24L36 28','','#ffe4c8',1.15);
-  if(p.beard==='full'){
-   line(profile?'M26 24Q33 31 43 27L40 34L35 37Q24 34 26 24Z':'M21 24Q25 30 32 27Q39 30 43 24Q43 34 32 37Q21 34 21 24Z',hair,ink,1);
+  if(p.beard==='fork'){
+   line(profile?'M26 24Q35 31 44 26L42 39L39 36L36 40Q27 35 26 24Z':'M21 24Q26 30 32 27Q38 30 43 24Q43 35 35 40L32 36L29 40Q21 35 21 24Z',beard,ink,1);
+   line(profile?'M31 31L36 36M41 31V35':'M25 31L29 36M39 31L35 36','','#fff0ba80',1);
+  }else if(p.beard==='full'){
+   line(profile?'M26 24Q33 31 43 27L40 34L35 37Q24 34 26 24Z':'M21 24Q25 30 32 27Q39 30 43 24Q43 34 32 37Q21 34 21 24Z',beard,ink,1);
    line(profile?'M33 33L36 34':'M26 32L29 34M36 33L38 31','','#ffffff55',1);
   }
   const mouth=profile?40:32;
   c.save();c.translate(mouth,29);
-  line(p.expression==='bold'?'M-2 0H2':p.expression==='wry'?'M-2 1Q1 1 2 -1':'M-2 0Q0 2 2 0','',p.beard==='full'?'#ffdeb0':ink,1.1);
-  if(p.beard!=='none')line('M0 -2Q-3 -3 -5 0Q-2 1 0 -1Q2 1 4 0Q2 -3 0 -2Z',hair,ink,.65);
+  line(p.expression==='bold'?'M-2 0H2':p.expression==='wry'?'M-2 1Q1 1 2 -1':'M-2 0Q0 2 2 0','',(p.beard==='full'||p.beard==='fork')?'#ffdeb0':ink,1.1);
+  if(p.beard!=='none')line('M0 -2Q-3 -3 -5 0Q-2 1 0 -1Q2 1 4 0Q2 -3 0 -2Z',beard,ink,.65);
   c.restore();
  }
  if(p.style==='crop'){

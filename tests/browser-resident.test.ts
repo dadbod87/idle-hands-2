@@ -112,8 +112,18 @@ test('a custom portrait shares the atomic profile write and survives older calle
  if(restore.status!=='saved')assert.fail();
  assert.equal(restore.resident.version,3);
 });
+test('original eight-feature portraits survive a save and can grow a silver forked beard',()=>{
+ const {brows,beardColor,...old}=firstPortrait;
+ const raw=JSON.stringify({version:4,name:'Lin',look:'aster',headwear:null,story:null,portrait:old});
+ const f=roomFixture(raw);
+ assert.equal(readBrowserResident(f.storage).resident?.version,4);
+ assert.equal(f.item.get(BROWSER_RESIDENT_KEY),raw);
+ const edited=saveBrowserResident(f.storage,raw,'Lin','aster',null,undefined,{...old,brows:'notch',beard:'fork',beardColor:'silver'});
+ if(edited.status!=='saved')assert.fail();
+ assert.deepEqual(readBrowserResident(f.storage).resident,edited.resident);
+});
 test('unknown features and invalid palette entries are never silently replaced',()=>{
- for(const portrait of [{...firstPortrait,style:'unknown'},{...firstPortrait,shape:'constructor'},{...firstPortrait,other:1},null]){
+ for(const portrait of [{...firstPortrait,style:'unknown'},{...firstPortrait,shape:'constructor'},{...firstPortrait,other:1},{...firstPortrait,brows:'constructor'},{...firstPortrait,beardColor:null},null]){
   const raw=JSON.stringify({version:4,name:'Lin',look:'aster',headwear:null,story:null,portrait});
   const f=roomFixture(raw);
   assert.equal(readBrowserResident(f.storage).status,'unreadable');

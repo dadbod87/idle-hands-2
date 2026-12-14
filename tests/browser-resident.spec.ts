@@ -281,6 +281,9 @@ test('a custom face turns, undoes, walks and returns in the solo fitting room',a
    await page.getByLabel('Hair style',{exact:true}).selectOption('knot');
    await page.getByLabel('Hair color',{exact:true}).selectOption('silver');
    await page.getByLabel('Markings',{exact:true}).selectOption('freckles');
+   await page.getByLabel('Eyebrows',{exact:true}).selectOption('bushy');
+   await page.getByLabel('Facial hair',{exact:true}).selectOption('fork');
+   await page.getByLabel('Beard color',{exact:true}).selectOption('auburn');
    await button('Randomize hair color').click();
    await button('Undo').click();
    await expect(page.locator('#portrait-hair')).toHaveValue('silver');
@@ -307,6 +310,9 @@ test('a custom face turns, undoes, walks and returns in the solo fitting room',a
    await snap('wardrobe');
    await close(page);await edit(page);await page.locator('.portrait-editor summary').click();
    await expect(page.locator('#portrait-hair')).toHaveValue('silver');
+   await expect(page.locator('#portrait-brows')).toHaveValue('bushy');
+   await expect(page.locator('#portrait-beardColor')).toHaveValue('auburn');
+   await expect(page.locator('#portrait-beard')).toHaveValue('fork');
    await button('Original').click();
    await close(page);
    expect(JSON.parse((await preferences(page)).profile!).portrait.hair).toBe('silver');

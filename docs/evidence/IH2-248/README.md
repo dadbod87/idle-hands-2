@@ -823,3 +823,9 @@ The new Chromium gallery rendered all twelve original SVGs and the finished Phas
 Six home interiors and the rented room now have timber walls, reflected window light, contact shadows and patterned bedding. The boarding house has a shaded dresser, bound books and a woven rug. The player keeps the open center of the room for their own furnishings. The painter runs on the loaded texture and does not load new rooms.
 
 On a 390-pixel-high layout at double text, the first visual review showed the bottom of the bedside hint below the viewport. The added check reproduced it at 414.7 pixels. The boarding house now makes space for the action bar, uses a short bedside tag and names Marlow in a two-line hint. The same check passes on desktop, phone and enlarged landscape. All four focused gallery and boarding house tests, the build and 966 active unit checks passed. The six empty interiors were inspected separately from live furnished homes.
+
+### Stormhart footwork and material pass
+
+Stormhart now braces the hind feet in world space during recoil and reaches with staggered forelegs. The knees bend during the lift, the breast and haunch have distinct shaded planes and a little brass bell swings with the change of weight. Antler tips catch the cue color. There is no return lunge after a winning cast or under reduced motion. This changes no dodge window, cast deadline or damage calculation.
+
+Sampled the return step every 5 ms and checked the planted, still and victory poses. Inspected enlarged poses in Phaser. Two isolated Meadow rehearsals passed, covering paired marks, arrival, dodge, Shelter, lightning counter, competing Echo requests, late input and no replay.

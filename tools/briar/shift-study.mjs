@@ -10,6 +10,9 @@ import {overtimeStep} from '../../src/game/overtime.ts';
 
 import {isFieldWeapon} from '../../src/game/field-weapons.ts';
 
+const intelligence=Number(process.argv.find(arg=>arg.startsWith('--intelligence='))?.slice(15)??0);
+assert.ok([0,1,2].includes(intelligence));
+const training={strength:0,dexterity:0,intelligence};
 const kit=process.argv.find(s=>s.startsWith('--kit='))?.slice(6)??'rod';
 assert.ok(isFieldWeapon(kit));
 const count=Number(process.argv[2]??100);
@@ -37,7 +40,7 @@ for(const hz of [20,30,60,90,120])for(const delay of [250,450,550,650,750,810,90
   if(!hopperLeash(feet))feet={x:2*p.x-feet.x,y:2*p.y-feet.y};
   if(!hopperLeash(feet))feet=p;
   let m=overtimeStep({...freshHopper(),phase:'chase',feet},p,1/hz).motion;
-  const step=new SluiceStep();
+  const step=new SluiceStep(()=>training);
   const angle=rand()*Math.PI*2,gap=error*Math.sqrt(rand());
   let due=delay,where,stepped=false,splashed=false,hit=false,out=false;
   for(let t=0;t<(triple?8000:6000);t+=1000/hz){

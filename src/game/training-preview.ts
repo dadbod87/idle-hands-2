@@ -1,10 +1,10 @@
-import {SLUICE_STEP} from './sluice-step.ts';
+import {stepRecovery} from './sluice-step.ts';
+export {stepRecovery};
 import {applyPumpworks,type PumpworksState} from './pumpworks.ts';
 import {trainingAttribute,trainingHealth,trainingMana,weaponRecovery,attackRecoveryReduction,type TrainingAction} from './adventurer-attributes.ts';
 import {equippedFieldWeapon,FIELD_WEAPONS} from './field-weapons.ts';
 import {BIND_MANA} from './breeze-spells.ts';
 
-export const stepRecovery=(training?:TrainingAllocation)=>SLUICE_STEP.recoverMs-100*(training?.intelligence??0);
 
 // Run the same pure transition as the bench. No write or projected reward.
 export function previewTraining(state:PumpworksState,earned:number,action:TrainingAction,solo=false){

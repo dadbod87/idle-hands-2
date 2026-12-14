@@ -2,7 +2,7 @@ import {paintShiftBell} from '../art/shift-bell.ts';
 import {rushCue,skimHint,OVERTIME_TIMING,overtimeStep,shiftTitle} from '../game/overtime.ts';
 import {SockReview} from '../game/sock-review.ts';
 import {drySocksCard} from './dry-socks.ts';
-import {canSkim,SLUICE_STEP,SluiceStep} from '../game/sluice-step.ts';
+import {canSkim,stepRecovery,SluiceStep} from '../game/sluice-step.ts';
 import {tradePracticeGuide} from './trade-lesson.ts';
 import {contactAmount} from '../game/field-contact.ts';
 import {fieldComparison,labelChange} from './field-comparison.ts';
@@ -20,7 +20,6 @@ import {BUCKLER_ART,BUCKLER_COST,BUCKLER_NAME,BUCKLER_ORDER_MS} from '../game/wi
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady,NIGHT_LANTERN_NAME,NIGHT_LANTERN_ART,NIGHT_LANTERN_COST,NIGHT_LANTERN_MS,isNightLanternAction} from '../game/field-lantern.ts';
 import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition,isPlateCondition,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
-import {stepRecovery} from '../game/training-preview.ts';
 import {weaponRecovery,type TrainingAction,trainingHealth,trainingMana} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady,tradePracticeLabel} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
@@ -138,7 +137,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  }
  let busy=false;
  let hopper=freshHopper();
- const stride=new SluiceStep();
+ const stride=new SluiceStep(()=>current()?.training);
  const laundry=new SockReview();
  let queued:HopperQueue|null=null;
  let impact:FieldImpact|null=null;
@@ -166,7 +165,6 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  const worldHud=host.hud.parentElement!;
  const strikeButton=button('Strike',()=>strike());
  function startStep(){
-  stride.readyAt-=SLUICE_STEP.recoverMs-stepRecovery(current()?.training);
   draw=null;
   queued=null;
   host.stepStarted();

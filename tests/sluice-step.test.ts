@@ -154,3 +154,45 @@ test('A buffered Step cannot outlive its warning, a pause or a late frame',()=>{
  assert.equal(s.release(1081,player,windup,zero),false);
  assert.equal(s.consume(1),null);
 });
+
+import {HOPPER_LEASH,hopperLeash} from '../src/game/pumpworks-chase.ts';
+test('walking during a released buffered tap cannot turn a safe landing into a retreat',()=>{
+ const {west,east,north,south}=HOPPER_LEASH;
+ for(const [wall,dir] of [
+  [{x:west,y:8},{x:-1,y:0}],[{x:east,y:8},{x:1,y:0}],
+  [{x:16,y:north},{x:0,y:-1}],[{x:16,y:south},{x:0,y:1}],
+ ] as const){
+  const inside=(gap:number)=>({x:wall.x-dir.x*gap,y:wall.y-dir.y*gap});
+  for(const [gap,held,retreat] of [[1.5,false,false],[1.5,true,true],[1.21,false,true]] as const){
+   const step=new SluiceStep();
+   step.readyAt=100;
+   const start=inside(gap),end=inside(1.1);
+   assert.ok(step.buffer(0,start,windup,dir));
+   Object.assign(start,end);
+   assert.ok(step.release(100,end,windup,held?dir:zero));
+   let distance=0;
+   for(let i=0;i<8;i++){
+    const move=step.consume(16)!;
+    distance+=move.distance;
+    end.x+=move.distance*move.direction.x;
+    end.y+=move.distance*move.direction.y;
+   }
+   assert.equal(hopperLeash(end),!retreat);
+   assert.ok(distance>1.09);
+   assert.ok(step.start(step.readyAt,player,windup,dir));
+   assert.equal(step.consume(120)?.distance,SLUICE_STEP.distance);
+  }
+ }
+});
+
+test('Step samples the current training once per activation, including a buffered release',()=>{
+ let intelligence=1;
+ const step=new SluiceStep(()=>({strength:0,dexterity:0,intelligence}));
+ assert.ok(step.start(10,player,windup,zero));
+ step.consume(120);
+ intelligence=2;
+ assert.equal(step.readyAt,1560);
+ assert.ok(step.buffer(1500,player,windup,zero));
+ assert.ok(step.release(1560,player,windup,zero));
+ assert.equal(step.readyAt,3010);
+});

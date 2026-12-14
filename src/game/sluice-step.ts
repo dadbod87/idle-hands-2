@@ -1,8 +1,11 @@
+import type {TrainingAllocation} from './adventurer-attributes.ts';
 import {clearSegment,worlds,type Point} from './world.ts';
-import {HOPPER_MOVEMENT,clearOfHopper,hopperLeash,type HopperMotion} from './pumpworks-chase.ts';
+import {HOPPER_LEASH,HOPPER_MOVEMENT,clearOfHopper,hopperLeash,type HopperMotion} from './pumpworks-chase.ts';
 
 // Inside the blade's counter reach, outside the lunge. A splash still needs a running start.
 export const SLUICE_STEP={distance:1.26,ms:120,recoverMs:1650} as const;
+
+export const stepRecovery=(training?:TrainingAllocation)=>SLUICE_STEP.recoverMs-100*(training?.intelligence??0);
 
 export function stepHeading(player:Point,hopper:HopperMotion,steer:Point):Point|null{
  const from=hopper.origin??hopper.feet,to=hopper.aim??player;
@@ -47,7 +50,9 @@ export function canSkim(m:HopperMotion,p:Point){
 
 export const STEP_EARLY_MS=140;
 export class SluiceStep {
- private pending?:{aim:Point;steer:Point;pattern:HopperMotion['pattern']};
+ private readonly readTraining?:()=>TrainingAllocation|undefined;
+ constructor(readTraining?:()=>TrainingAllocation|undefined){this.readTraining=readTraining;}
+ private pending?:{from:Point;aim:Point;steer:Point;pattern:HopperMotion['pattern']};
  get buffered(){return !!this.pending;}
  discard(){this.pending=undefined;}
  canBuffer(now:number,m:HopperMotion){
@@ -56,7 +61,7 @@ export class SluiceStep {
  }
  buffer(now:number,player:Point,m:HopperMotion,steer:Point){
   if(!this.canBuffer(now,m)||!hopperLeash(player)||!stepHeading(player,m,steer))return false;
-  this.pending={aim:m.aim!,pattern:m.pattern,steer:{...steer}};
+  this.pending={from:{...player},aim:m.aim!,pattern:m.pattern,steer:{...steer}};
   return true;
  }
  // A single deliberate press belongs to this warning. Do not carry it
@@ -70,7 +75,21 @@ export class SluiceStep {
   }
   if(now<this.readyAt)return false;
   this.discard();
-  return this.start(now,player,m,steer.x||steer.y?steer:saved.steer);
+  if(steer.x||steer.y)return this.start(now,player,m,steer);
+  if(!this.start(now,player,m,saved.steer))return false;
+  // Walking during the buffer can turn a safe tap into a retreat. Trim
+  // only the overshoot. Held directions and deliberate exits stay free.
+  if(saved.steer.x||saved.steer.y){
+   const {x,y}=this.heading;
+   const landsInside=(p:Point)=>hopperLeash({x:p.x+x*this.reach,y:p.y+y*this.reach});
+   if(landsInside(saved.from)&&!landsInside(player)){
+    const {west,east,north,south}=HOPPER_LEASH;
+    const dx=x?((x>0?east:west)-player.x)/x:Infinity;
+    const dy=y?((y>0?south:north)-player.y)/y:Infinity;
+    this.reach=Math.max(0,Math.min(dx,dy)-.001);
+   }
+  }
+  return true;
  }
  private skim?:{aim:Point;pattern:HopperMotion['pattern']};
  flashUntil=0;
@@ -88,6 +107,7 @@ export class SluiceStep {
   this.flashUntil=now+850;
   return true;
  }
+ private reach:number=SLUICE_STEP.distance;
  private remaining=0;
  private heading:Point={x:0,y:0};
  readyAt=0;
@@ -99,14 +119,15 @@ export class SluiceStep {
   this.skim=canSkim(hopper,player)?{aim:hopper.aim!,pattern:hopper.pattern}:undefined;
   this.flashUntil=0;
   this.heading=heading;
+  this.reach=SLUICE_STEP.distance;
   this.remaining=SLUICE_STEP.ms;
-  this.readyAt=now+SLUICE_STEP.recoverMs;
+  this.readyAt=now+stepRecovery(this.readTraining?.());
   return true;
  }
  consume(ms:number){
   if(!this.remaining||ms<=0)return null;
   const used=Math.min(this.remaining,ms);
   this.remaining-=used;
-  return {direction:this.heading,ms:used,distance:SLUICE_STEP.distance*used/SLUICE_STEP.ms};
+  return {direction:this.heading,ms:used,distance:this.reach*used/SLUICE_STEP.ms};
  }
 }

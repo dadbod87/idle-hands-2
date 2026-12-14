@@ -1,4 +1,4 @@
-import {meadowTempo,meadowRefusal} from '../game/meadow-tempo.ts';
+import {meadowTempo,meadowRefusal,meadowAdvice} from '../game/meadow-tempo.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import {stormActionTime,clearMark,awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
 import {showMeadowLoot,castInMeadow,currentCast,MARK_REVEAL_MS,meadowSignal} from '../art/storm-weather.ts';
@@ -178,6 +178,11 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
    const off=busy||!!cast||spent||stun||!phase.ready||blocked;
    if(b.disabled!==off)b.disabled=off;
   });
+  if(!phase.ready)return earned?'Check Atlas for your hunt rewards.':'Stormhart is off duty. The grass is relieved.';
+  if(stun)return 'Recover first. Your next move can wait.';
+  if(f&&!self&&f.crew.length>=10)return 'Full party. Join the next hunt.';
+  if(waitingForMark)return 'Watch your feet for the next gold ring.';
+  return meadowAdvice(footing,lightning,!!f?.echo);
  }
  return paint;
 }

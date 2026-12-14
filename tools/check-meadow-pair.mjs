@@ -85,12 +85,15 @@ try{
   assert.notDeepEqual(first.mark,peer.mark);
   await a.locator('.meadow-outcome').filter({hasText:/Arrival|Hit/}).waitFor();
   assert.match(await mark(a,'inside').locator('output').innerText(),/Step out/);
+  assert.match(await a.locator('#feedback').innerText(),/gold ring/);
   await capture(a,'arrival');
   await a.keyboard.down('a');
   try{await mark(a,'clear').waitFor({timeout:2200});}
   finally{await a.keyboard.up('a');}
   await mark(b,'inside').waitFor();
   await checkRing(b);
+  assert.match(await a.locator('#feedback').innerText(),/Stay clear/);
+  assert.match(await b.locator('#feedback').innerText(),/gold ring/);
   await Promise.all([capture(a,'safe'),capture(b,'marked')]);
   const next=await cast(a);
   assert.equal(next.evaded,true);

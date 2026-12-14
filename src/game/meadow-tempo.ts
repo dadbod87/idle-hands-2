@@ -26,3 +26,15 @@ export function meadowRefusal(view:StormView,now:number,attempt:{hunt:number;bea
  if(phase.beat!==attempt.beat)return phase.beat>attempt.beat?'Late move · choose again':'Early move · check the beat';
  return 'Move declined · check position';
 }
+
+// Keep the footer about the next decision. The moving clock, damage and
+// individual ring appear on the combat panel itself.
+export function meadowAdvice(footing:'none'|'inside'|'clear',lightning:boolean,echo:boolean){
+ if(footing==='clear'){
+  if(lightning)return 'Stay clear for Spark, or counter with Shelter.';
+  return echo?'Stay clear. Spark can release the shared Echo.':'Stay clear until you cast. Spark hits safely.';
+ }
+ if(lightning)return 'Shelter turns lightning back on Stormhart.';
+ if(footing==='inside')return 'Move past the gold ring before you cast.';
+ return echo?'Spark or Shelter releases the shared Echo.':'Spark hits hard. Echo boosts the next hit.';
+}

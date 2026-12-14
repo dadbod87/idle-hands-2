@@ -835,3 +835,9 @@ Sampled the return step every 5 ms and checked the planted, still and victory po
 The Bailiff now rolls the shoulders against the stride and carries the badge through the motion. Lit fur tufts, a shaded muzzle and a stamped wax seal carry through the paperwork pose. Mossward’s layered plates have folded leaves, berry clusters, swaying tips and a ringed stump. No changes to reach, warnings or health.
 
 A desktop rehearsal stood in the opening lane and lost two health while waiting for a counter. The rehearsal now clicks to the safe side of the marked endpoint, away from the direction of approach, and checks for all six health before countering. It still requires two real hits, clearance and a rematch. The seven browser layouts reported passes, including the sweep and follow-up, Meadow dodge and Pumpworks opening. The local suite passed 967 active checks with 86 skips. Build, plan and design checks passed.
+
+### The meadow gives a fighting hint instead of directions out of town
+
+A phone capture showed the district exit hint during an active private mark. The footer now explains how to leave a ring, when to stay clear and when Shelter will answer lightning. It leaves receipts, errors and specific quest messages alone. The combat panel continues to carry the live countdown, health and party events.
+
+All 22 Stormhart checks passed. In a disposable two-browser hunt, one player saw the clear hint while the other still saw the ring instruction. Tested a private dodge and lightning return, then ran the competing Echo and late-cast rehearsal successfully.

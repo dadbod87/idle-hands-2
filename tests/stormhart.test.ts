@@ -329,7 +329,7 @@ test('a spent move previews lightning and a stun previews the next legal action,
  assert.equal(stormActionTime(stormView(stunned,names[1],next,String),next),next);
 });
 
-import {meadowTempo} from '../src/game/meadow-tempo.ts';
+import {meadowTempo,meadowAdvice} from '../src/game/meadow-tempo.ts';
 test('the meadow recovery line follows personal stun, clears between hunts and never signals ready early',()=>{
  const id=names[0];
  const begin=play(emptyStorm(),id,0);
@@ -395,4 +395,12 @@ test('sigil guidance keeps the current deed separate from saved wins and counts 
  assert.match(advice(),/Ready to awaken/);
  s=awaken(s,id,place,0,'dawn',1)!;
  assert.match(advice(),/Dawn awakened/);
+});
+
+test('the footwork hint describes the next legal move for each private mark',()=>{
+ assert.match(meadowAdvice('inside',false,false),/past the gold ring/);
+ assert.match(meadowAdvice('inside',true,true),/Shelter/);
+ assert.match(meadowAdvice('clear',true,false),/Stay clear.*Spark.*Shelter/);
+ assert.match(meadowAdvice('clear',false,true),/Spark.*Echo/);
+ assert.match(meadowAdvice('none',false,true),/Spark or Shelter/);
 });

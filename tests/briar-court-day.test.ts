@@ -47,3 +47,33 @@ test('the final case is appealable, even after the initial verdict',()=>{
  assert.match(day.report,/stunned silence/);
  assert.equal(day.canAppeal,false);
 });
+
+import {inHollow} from '../src/game/briar-hollow.ts';
+test('walk back after a south-post retreat without resetting health or starting a second case',()=>{
+ for(const exit of [{x:16.34577,y:12.54271},{x:15.59184,y:12.55887}]){
+  const bout=new SoloBout();
+  bout.startCase(0);
+  const file=bout.file;
+  const rest={x:0,y:0};
+  assert.ok(!bout.returnToRing());
+  bout.walk({x:12.5,y:11.9});
+  for(let n=0;n<60;n++)bout.tick(16,rest);
+  assert.ok(inHollow(bout.state.player));
+  bout.walk(exit);
+  for(let n=0;n<150;n++)bout.tick(16,rest);
+  assert.ok(bout.outsidePosts&&!bout.destination);
+  const {health,player}=bout.state;
+  assert.ok(bout.returnToRing());
+  assert.equal(bout.state.player,player);
+  bout.tick(20,{x:1,y:0});
+  assert.equal(bout.destination,undefined);
+  assert.ok(bout.returnToRing());
+  for(let n=0;n<80;n++)bout.tick(16,rest);
+  assert.ok(inHollow(bout.state.player)&&!bout.outsidePosts);
+  assert.equal(bout.file,file);
+  assert.equal(bout.state.health,health);
+  assert.ok(!bout.returnToRing());
+  bout.startCase(1);
+  assert.equal(bout.outsidePosts,false);
+ }
+});

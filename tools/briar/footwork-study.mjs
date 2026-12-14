@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 const runs=Number(process.argv[2]??50);
 assert.ok(Number.isInteger(runs)&&runs>=1&&runs<=2000);
 const initial=Number(process.argv[3]??127);
+const reenter=process.argv.includes('--reenter');
 const center=process.argv.includes('--center');
 const cases=process.argv.includes('--cases');
 const race=process.argv.includes('--trail')?new PaceTrail():undefined;
@@ -33,10 +34,16 @@ function pilot(game,reaction,i,row){
  game.walk({x:12.5+random()*2-1,y:9.8+random()*.6});
  let seen=0,answer=0,hitAt=0,real=0;
  const frame=[16,33,50,67][i%4];
- while(real<45000&&!game.done){
+ let resumed=false;
+ while(real<(resumed?90000:45000)&&!game.done){
   const prior=game.state;
   const dt=frame+(fractional?random()*8:Math.floor(random()*8));
   real+=dt;game.tick(dt,idle);
+  if(reenter&&!resumed&&real>=45000&&game.outsidePosts&&!game.destination){
+   assert.ok(game.returnToRing());
+   resumed=true;
+   row.returns=(row.returns??0)+1;
+  }
   if(race){
    race.observe(game);
    const trace=race.trace(game);

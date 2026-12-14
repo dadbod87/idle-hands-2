@@ -3,7 +3,7 @@ import {Footage} from './review.ts';
 import {onCamera} from './clearing-bounds.ts';
 import {Quickstep} from './quickstep.ts';
 import {RibbonBook} from './ribbons.ts';
-import {counterSteps,briarThreat,startHollow,stepHollow,snackHollow,strikeHollow,briarBoutFinished,HOLLOW_WORLD} from '../../src/game/briar-hollow.ts';
+import {inHollow,counterSteps,briarThreat,startHollow,stepHollow,snackHollow,strikeHollow,briarBoutFinished,HOLLOW_WORLD} from '../../src/game/briar-hollow.ts';
 import type {BriarPracticeView} from '../../src/game/briar-practice-protocol.ts';
 import {BriarScorecard,type BoutScore} from '../../src/game/briar-scorecard.ts';
 import {routeTo,type Point} from '../../src/game/world.ts';
@@ -70,6 +70,16 @@ export class SoloBout{
   // A tap is a destination. Finish walking to it after the burst, unless
   // the player actively steers away or taps somewhere else.
   if(!target)this.stop();
+  return true;
+ }
+ private entered=false;
+ get outsidePosts(){return this.entered&&!this.done&&!inHollow(this.state.player);}
+ returnToRing(){
+  if(!this.outsidePosts)return false;
+  const path=routeTo('trail',this.state.player,{x:12.5,y:10},HOLLOW_WORLD);
+  if(!path.length)return false;
+  this.cancelStep();
+  this.route=path;
   return true;
  }
  private stage=-1;
@@ -169,6 +179,7 @@ export class SoloBout{
  }
  get done(){return briarBoutFinished(this.state);}
  start(mode:Mode){
+  this.entered=false;
   this.file=undefined;this.deal=undefined;
   this.footage=new Footage();
   this.step=new Quickstep();this.cancelStep();
@@ -227,6 +238,7 @@ export class SoloBout{
    const before=this.state;
    this.state=dashing?this.step.advance(before,dt):stepHollow(before,at+dt,direction,onCamera);
    this.deal?.observe(before,this.state);
+   if(!this.entered&&inHollow(this.state.player))this.entered=true;
    this.footage.observe(before,this.state);
    if(this.state.health<before.health)this.cancelStep();
    if(before.foe.phase==='warning'&&before.foe.until<=this.state.at){

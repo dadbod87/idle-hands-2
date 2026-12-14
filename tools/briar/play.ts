@@ -140,6 +140,7 @@ function courtBreak(match:PawCourt){
  get('court-next').hidden=!bout.done;
  get('court-next').textContent=match.finished?'New hearing · Player 1':'Player 2 ready';
  get('resume').hidden=bout.done;
+ get('reenter').hidden=true;
  get('court-leave').textContent=match.finished?'Return to solo':'End match and return to solo';
  panel.showModal();panel.scrollTop=0;mix();hud.paint();
  get(bout.done?'court-next':'resume').focus({preventScroll:true});
@@ -460,6 +461,7 @@ function pause(){
  get('rehearse').textContent=drillNote&&!school?'Try that dodge again':'Practice last dodge';
  reviewHit(bout.lastHit,comparison);
  get('resume').hidden=bout.done;
+ get('reenter').hidden=!bout.outsidePosts;
  get('heading').textContent=drillNote?'Dodge drill':bout.shuffled?bout.replayName:'Briar Hollow';
  get('redeal').hidden=!bout.shuffled||!bout.done||!!bout.file;
  get('shuffle').hidden=bout.shuffled&&!bout.auditing&&bout.done;
@@ -548,6 +550,11 @@ get('slow').onclick=()=>{
 get('redeal').onclick=get('shuffle').onclick=get('audit').onclick=(event)=>{bout.startShuffle(undefined,event.currentTarget===get('audit')||event.currentTarget===get('redeal')&&bout.auditing);view=bout.view();panel.close();hud.paint();};
 get('bare').onclick=()=>{bout.startCircuit(true);view=bout.view();panel.close();hud.paint();};
 get('circuit').onclick=()=>{bout.startCircuit();view=bout.view();panel.close();hud.paint();};
+get('reenter').onclick=()=>{
+ if(panel.open&&!court&&bout===original&&bout.returnToRing()){
+  view=bout.view();panel.close();hud.paint();
+ }
+};
 get('replay').onclick=()=>{if(bout.replay()){view=bout.view();panel.close();hud.paint();}};
 get('continue').onclick=()=>{if(bout.advance()){view=bout.view();panel.close();hud.paint();}};
 for(const mode of ['bear','moss','appeal','final'] as Mode[])get(mode).onclick=()=>{
@@ -769,7 +776,9 @@ class Clearing extends Phaser.Scene{
    const score=bout.report;
    get('next').textContent=court?(court.finished?'See verdict':'Pass to Player 2'):score?score.summary+' · Next bout':'Next bout';
   }
-  if(feedback.textContent!==message)feedback.textContent=message;
+  const caption=bout.outsidePosts&&!court&&!drill&&!bout.destination?
+   'Outside the posts. Walk back in or choose Practice → Back into the ring.':message;
+  if(feedback.textContent!==caption)feedback.textContent=caption;
   get('next').hidden=!bout.done;
  }
 }

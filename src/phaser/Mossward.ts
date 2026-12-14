@@ -5,7 +5,7 @@ type Phase=BriarPracticeView['field']['foe']['phase'];
 
 // The traveling topiary folds its neck and fans its amber fronds before a sweep.
 // Its feet, unlike the shell rim and crest, always straddle the ground anchor.
-export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:number,look:number){
+export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:number,look:number,beat=0){
  const warning=phase==='warning',open=phase==='opening';
  const ink=0x233831,bark=0x634c36,moss=0x49754c,sage=0x88ae5b,lime=0xcee281;
  const amber=0xf2aa39,ivory=0xffebae;
@@ -16,7 +16,10 @@ export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:n
   g.closePath().fillPath();
  };
  const line=(c:number,width:number,x:number,y:number,u:number,v:number)=>g.lineStyle(width,c,1).lineBetween(x,y,u,v);
- const y=warning?-21:open?-12:-17+Math.abs(stride)*.5;
+ const frame=warning?beat:0;
+ const tuck=[0,5,3,1,0,0,2,4][frame]??0;
+ const wave=frame>=5?frame-6:0;
+ const y=warning?-21+tuck:open?-12:-17+Math.abs(stride)*.5;
  const x=look*(warning?1:4);
  for(const side of [-1,1]){
   const toe=side*(warning?23:open?22:18),foot=4+side*stride;
@@ -26,9 +29,21 @@ export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:n
   oval(ink,toe,foot-3,15,15);oval(sage,toe,foot-3,11,11);
   for(const d of [-3,1])line(ivory,2,toe+d,foot,toe+d+side,foot+3);
   if(warning){
-   path(ink,side*17,-17,side*37,-27,side*33,-13,side*40,-14,side*33,-5,side*19,-3);
-   path(amber,side*20,-16,side*34,-23,side*30,-11,side*36,-12,side*31,-7,side*20,-5);
-   line(ivory,2,side*24,-13,side*31,-17);
+   // Hinge at the shoulder. The leading frond lifts while the trailing
+   // frond drops. Both stay wider than the shell throughout the tell.
+   const tip=40-tuck+side*wave*2;
+   const lift=tuck-5*side*wave;
+   path(ink,side*17,-17,side*(tip-3),-27+lift,side*(tip-7),-13+lift*.6,
+    side*tip,-14+lift,side*(tip-7),-5+lift*.5,side*19,-3);
+   path(amber,side*20,-16,side*(tip-6),-23+lift,side*(tip-10),-11+lift*.6,
+    side*(tip-4),-12+lift,side*(tip-9),-7+lift*.5,side*20,-5);
+   line(ivory,2,side*24,-13,side*(tip-9),-17+lift);
+   if(frame>=4){
+    // Loose pollen marks the side in motion, never a second target.
+    const edge=side*(tip+3);
+    oval(ink,edge,-22+lift,5,5);oval(ivory,edge,-22+lift,3,3);
+    oval(amber,edge+side*4,-17+lift,3,3);
+   }
   }
  }
  oval(ink,0,y+4,55,37);oval(warning?amber:bark,0,y+4,51,33);
@@ -44,14 +59,14 @@ export function paintMossward(g:Phaser.GameObjects.Graphics,phase:Phase,stride:n
  path(warning?amber:lime,0,y-14,6,y-9,0,y-10,-6,y-9);
  // Three leaves sprout from a single stalk. Drooping leaves read even when muted.
  for(const s of [-1,1]){
-  const top=y-(open?11:warning?22:17),tip=s*(open?23:warning?18:14);
+  const top=y-(open?11:warning?22:17),tip=s*(open?23:warning?18-tuck+wave*s:14);
   path(ink,0,y-12,s*7,top-2,tip,top-3,tip-s*3,top+4,s*6,y-11);
   path(warning?amber:sage,s*4,y-13,s*8,top,tip-s*3,top-1,tip-s*5,top+2);
  }
  const crown=y-(warning?25:open?17:23);
  path(ink,0,crown,-5,crown+5,-2,y-12,3,y-12,6,crown+5);
  path(warning?ivory:lime,0,crown+2,-3,crown+6,1,y-14,4,crown+6);
- const chin=warning?-11:open?0:-6;
+ const chin=warning?-11+tuck*.45:open?0:-6;
  oval(ink,x,chin,warning?24:29,warning?12:19);
  oval(open?0xe1c277:0xb49b55,x,chin,warning?20:25,warning?8:15);
  for(const s of [-1,1]){

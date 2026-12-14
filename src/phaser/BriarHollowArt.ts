@@ -1,5 +1,5 @@
 import {hollowCount} from '../art/hollow-count.ts';
-import {bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
+import {mosswardBeat,bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
 import {briarBoundary} from './BriarBoundary.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
@@ -233,7 +233,7 @@ export class BriarHollowArt {
   }
   ink.fillStyle(0x4d6048,.32).fillEllipse(0,8,53,18);
   if(foe.variant==='mossward'){
-   paintMossward(ink,foe.phase,this.stride,this.look);
+   paintMossward(ink,foe.phase,this.stride,this.look,this.beat);
   }else{
    paintBailiff(ink,foe.phase,this.stride,this.look,foe.warning?.kind==='sweep',this.beat);
   }
@@ -256,7 +256,7 @@ export class BriarHollowArt {
    return;
   }
   const foe=value.field.foe;
-  const beat=foe.variant?0:bailiffBeat(foe.phase,now,foe.until-now,reduced);
+  const beat=foe.variant?mosswardBeat(foe.phase,foe.until-now,reduced):bailiffBeat(foe.phase,now,foe.until-now,reduced);
   const count=hollowCount(foe.warning?.kind,foe.until-now);
   const changed=beat!==this.beat||count!==this.beatsLeft;
   this.beatsLeft=count;

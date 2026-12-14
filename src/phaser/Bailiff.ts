@@ -16,6 +16,8 @@ export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],st
   g.closePath().fillPath();
  };
  const line=(color:number,w:number,x:number,y:number,u:number,v:number)=>g.lineStyle(w,color,1).lineBetween(x,y,u,v);
+ const penX=seated?([0,-5,-3,0,3][beat]??0):0;
+ const penY=seated?([0,-2,0,-1,1][beat]??0):0;
  const x=seated?0:look*5,y=-29+lift;
  for(const s of [-1,1]){
   oval(dark,s*18,-9,19,26);oval(umber,s*18,-9,15,22);
@@ -27,9 +29,20 @@ export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],st
  oval(umber,-look*4,-29+lift,37,28);
  shape(fur,-14,-38+lift,-6,-44+lift,-6,-41+lift,2,-45+lift,1,-42+lift,11,-44+lift,16,-36+lift);
  for(const s of [-1,1]){
+  oval(dark,x+s*14,y-10,15,15);oval(honey,x+s*14,y-10,11,11);oval(umber,x+s*14,y-10,7,7);
+  if(seated){
+   // Sit back on the haunches. The forepaws now hold the quill and paper.
+   oval(dark,s*20,2,16,17);oval(umber,s*20,2,13,14);
+   oval(0xbe7353,s*20,4,8,6);
+   for(const d of [-4,0,4])oval(honey,s*20+d,-1+Math.abs(d)*.3,3,3);
+   const wrist=s===1?11+penX:-15;
+   line(dark,11,s*20,-11,wrist,-5);
+   line(fur,7,s*20,-11,wrist,-5);
+   continue;
+  }
   const raised=sweep&&s===(look||1);
   // Gather weight over the rear paws, then reach past the shoulders.
-  const reach=raised?[29,27,31,33,34,32,28][beat]??29:low?18+load*.45:tired?19:seated?20:16;
+  const reach=raised?[29,27,31,33,34,32,28][beat]??29:low?18+load*.45:tired?19:16;
   const px=s*reach,py=raised?[-25,-22,-27,-31,-29,-20,-11][beat]??-25:4+stride*s;
   if(raised&&beat>=4){
    line(honey,1.6,px+s*6,py-14,px+s*9,py-10);
@@ -48,7 +61,6 @@ export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],st
    for(const d of [-5,0,5])line(cream,2.5,px+d,py-3,px+d+2*s,py-10);
    for(const d of [0,5])line(0xffdf94,2,px+9*s,py-9+d,px+13*s,py+d);
   }else for(const d of [-4,0,4])line(cream,1.6,px+d,py+1,px+d+s,py+4);
-  oval(dark,x+s*14,y-10,15,15);oval(honey,x+s*14,y-10,11,11);oval(umber,x+s*14,y-10,7,7);
  }
  shape(dark,-19,y+7,19,y+7,13,y+18,0,y+25,-13,y+18);
  shape(0x238078,-17,y+8,17,y+8,11,y+16,0,y+22,-11,y+16);
@@ -85,7 +97,7 @@ export function paintBailiff(g:Phaser.GameObjects.Graphics,phase:Foe['phase'],st
   oval(0xb64530,2,4,5,5);
   oval(dark,-15,-3,10,9);oval(fur,-15,-3,7,6);
   // The quill, writing paw and pen tip move together across the report.
-  const u=[0,-5,-3,0,3][beat]??0,v=[0,-2,0,-1,1][beat]??0;
+  const u=penX,v=penY;
   shape(dark,10+u,-3+v,15+u,-18+v,27+u,-26+v,25+u,-15+v,19+u,-8+v);
   shape(cream,13+u,-6+v,17+u,-17+v,25+u,-23+v,23+u,-16+v,19+u,-14+v,22+u,-14+v,18+u,-10+v);
   line(dark,1.8,3+u,v,21+u,-17+v);

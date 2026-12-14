@@ -31,3 +31,10 @@ export function bailiffBeat(phase:string,now:number,left:number,reduced:boolean)
  if(phase==='patrol'&&Math.floor(Math.max(0,now)/118)%31===0)return 1;
  return 0;
 }
+
+// The keeper braces early, opens the fronds, then whips their tips across
+// the final 210 ms of the sweep. Pose zero is the full stationary signal.
+export function mosswardBeat(phase:string,left:number,reduced:boolean){
+ if(reduced||!Number.isFinite(left)||phase!=='warning'||left<=0)return 0;
+ return left>1190?1:left>730?2:left>370?3:left>210?4:left>140?5:left>70?6:7;
+}

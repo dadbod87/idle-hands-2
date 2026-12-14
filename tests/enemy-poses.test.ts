@@ -60,3 +60,24 @@ test('Bailiff keeps a high paw and planted feet through the swing and paperwork'
   }
  }
 });
+
+import {mosswardBeat} from '../src/art/hollow-motion.ts';
+test('the seven Mossward sweep poses keep a readable fan and planted feet until impact',()=>{
+ const beats=new Set<number>();
+ for(let left=1620;left>0;left--){
+  beats.add(mosswardBeat('warning',left,false));
+  assert.equal(mosswardBeat('warning',left,true),0);
+  assert.equal(mosswardBeat('opening',left,false),0);
+ }
+ assert.deepEqual([...beats],[1,2,3,4,5,6,7]);
+ assert.equal(mosswardBeat('warning',0,false),0);
+ for(const look of [-1,0,1]){
+  const rest=outline(g=>paintMossward(g,'opening',0,look));
+  const still=outline(g=>paintMossward(g,'warning',0,look));
+  for(const beat of beats){
+   const fan=outline(g=>paintMossward(g,'warning',0,look,beat));
+   assert.ok(fan.top>-48&&fan.top<rest.top&&fan.bottom===still.bottom);
+   assert.ok(fan.left<rest.left&&fan.right>rest.right);
+  }
+ }
+});

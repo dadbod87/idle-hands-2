@@ -974,6 +974,13 @@ test('The Equipment Bag compares learned counter, reach and Dexterity on a phone
   await training.scrollIntoViewIfNeeded();
   await training.press('Enter');
   await expect(page.getByRole('heading',{name:'Training',exact:true})).toBeFocused();
+  const planner=page.locator('.training-planner');
+  await planner.locator('summary').tap();
+  const original=(await read(page))?.state;
+  await planner.getByRole('combobox').selectOption({label:'Strength 2'});
+  await expect(planner).toContainText('Max Health 8 → 10');
+  await expect(planner).toContainText('Return Dexterity point');
+  expect((await read(page))?.state).toEqual(original);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);
  }finally{await context.close();}

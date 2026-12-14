@@ -743,11 +743,14 @@ export function readPumpworks(storage:Pick<StorageAccess,'getItem'>):Read{
  }catch{/* A corrupt or inaccessible save remains untouched. */}
  return {ok:false,message:'The Pumpworks save could not be read. It has been kept unchanged.'};
 }
+// Solo awards come only from the record being written, never a caller budget.
+export const soloTrainingPoints=(s:PumpworksState)=>Number(s.reported)+Number(!!s.drySocks?.length)+Number(!!s.shiftAward);
+
 export function savePumpworks(storage:StorageAccess,expected:string|null,action:PumpworksAction,place:PumpworksPlace,now=Date.now()):Result{
  const current=readPumpworks(storage);
  if(!current.ok)return current;
  if(current.raw!==expected)return {ok:false,message:'This outing changed in another tab. Review the refreshed record.'};
- const result=applyPumpworks(current.state,action,place,now);
+ const result=applyPumpworks(current.state,action,place,now,{earnedTraining:soloTrainingPoints(current.state)});
  if(!result.ok)return result;
  const next=JSON.stringify(pumpworksRecordSchema.parse(result.state));
  try{

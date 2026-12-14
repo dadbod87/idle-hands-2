@@ -642,3 +642,9 @@
 #panel-body .gear-sets ul { margin:.35em 0; padding:0; list-style:none; max-height:36dvh; overflow:auto; overscroll-behavior:contain; }
 #panel-body .gear-sets p { margin:.5em 0; }
 #panel-body .gear-sets [role=status] { border-inline-start:4px solid #317267; padding-inline-start:.5em; }
+
+.training-planner{margin-block:.5rem;border:1px solid var(--line);padding:0 .6rem;background:#fff9e84d}
+.training-planner summary{padding:.75rem 0;cursor:pointer;font-weight:700;min-height:44px}
+.training-planner select{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;font:inherit;color:inherit;background:#fff9e8;border:1px solid var(--line)}
+.training-planner ul{padding-inline-start:1.2rem;font-variant-numeric:tabular-nums}
+.training-planner[open]{padding-bottom:.65rem}

@@ -921,3 +921,30 @@ test('Overtime is an optional solo shift with its own award, clean upgrade and a
  assert.deepEqual(normal.drySocks,['rod']);
  assert.equal(normal.shiftAward,'silent');
 });
+
+import {soloTrainingPoints} from '../src/game/pumpworks.ts';
+test('solo points survive save, refund and stale tab attempts and only count the first stamp and bell',()=>{
+ const win=(s:PumpworksState)=>{while(s.fight)s=play(s,'counter','arena');return s;};
+ const first=win(play(prepared(),'begin','arena'));
+ const survey=play(first,'report','desk');
+ const stamp=win(play(play(survey,'rematch','bench'),'begin','arena'));
+ const bell=win(play(play(stamp,'overtime','bench'),'begin','arena'));
+ assert.deepEqual([first,survey,stamp,bell].map(soloTrainingPoints),[0,1,2,3]);
+ assert.equal(soloTrainingPoints({...bell,drySocks:['rod','blade']}),3);
+ let raw=JSON.stringify(survey);
+ const storage={getItem:()=>raw,setItem:(_:string,v:string)=>{raw=v;}};
+ const move=(a:PumpworksAction)=>savePumpworks(storage,raw,a,'training');
+ const stale=raw;
+ assert.ok(move('train-strength').ok);
+ assert.equal(move('train-dexterity').ok,false);
+ assert.equal(savePumpworks(storage,stale,'untrain-strength','training').ok,false);
+ assert.ok(move('untrain-strength').ok);
+ assert.ok(move('train-dexterity').ok);
+ raw=JSON.stringify(bell);
+ for(const a of ['train-intelligence','train-intelligence','train-dexterity'] as const)assert.ok(move(a).ok);
+ assert.equal(move('train-strength').ok,false);
+ const reload=readPumpworks(storage);
+ assert.ok(reload.ok);
+ assert.deepEqual(reload.state.training,{strength:0,intelligence:2,dexterity:1});
+ assert.equal(reload.state.shiftAward,bell.shiftAward);
+});

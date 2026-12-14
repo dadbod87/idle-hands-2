@@ -42,6 +42,7 @@ export type PaperDollView={
   marks?:number;
   practiceMarks?:Partial<Record<FieldWeapon,number>>;
   training?:TrainingAllocation;
+  stepMs?:number;
   fieldTraining?:()=>void;
 };
 
@@ -166,6 +167,7 @@ export class BagPaperDoll{
       ['Dexterity',data.training.dexterity],
       ['Intelligence',data.training.intelligence??0],
     );
+    if(data.stepMs!==undefined)list.push(['Step recovery',(data.stepMs/1000).toFixed(2)+' s']);
     const skill=weapon&&data.marks!==undefined?equippedPractice(weapon,data.marks,data.training):null;
     if(skill)for(const row of skill.facts)list.push([row.label,row.value]);
     const history=skillHistory(data.practiceMarks??{},weapon);

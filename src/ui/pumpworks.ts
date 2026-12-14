@@ -20,7 +20,8 @@ import {BUCKLER_ART,BUCKLER_COST,BUCKLER_NAME,BUCKLER_ORDER_MS} from '../game/wi
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import {LANTERN_NAME,LANTERN_ICON,LANTERN_MS,LANTERN_MATERIALS,lanternReady,NIGHT_LANTERN_NAME,NIGHT_LANTERN_ART,NIGHT_LANTERN_COST,NIGHT_LANTERN_MS,isNightLanternAction} from '../game/field-lantern.ts';
 import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition,isPlateCondition,armorWearHint,fieldConditionReadout,fieldConditionWarning,armorRepairsRemaining,canReplaceArmor,nextRepair,LOAN_CONDITION,RIVETED_CONDITION,type ArmorCondition} from '../game/armor-condition.ts';
-import {trainingHealth,trainingMana} from '../game/adventurer-attributes.ts';
+import {stepRecovery} from '../game/training-preview.ts';
+import {weaponRecovery,type TrainingAction,trainingHealth,trainingMana} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady,tradePracticeLabel} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
 import {learnedReach,practiceStatus,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
@@ -165,6 +166,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  const worldHud=host.hud.parentElement!;
  const strikeButton=button('Strike',()=>strike());
  function startStep(){
+  stride.readyAt-=SLUICE_STEP.recoverMs-stepRecovery(current()?.training);
   draw=null;
   queued=null;
   host.stepStarted();
@@ -424,12 +426,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    }
   }
   if(practice){
-   practiceReadyAt=now+profile.cooldown*1000;
+   practiceReadyAt=now+weaponRecovery(profile.cooldown,current()?.training);
    impact={kind:'bell',point:PRACTICE_BELL,until:now+FIELD_IMPACT_MS};
    host.cue('bell');
    return;
   }
-  const attack=swingFieldWeapon(hopper,position,weapon,marks);
+  const attack=swingFieldWeapon(hopper,position,weapon,marks,current()?.training);
   if(!attack)return;
   const previous=hopper;
   hopper=attack.motion;
@@ -575,7 +577,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const strikeDisabled=unavailable||!!state?.overtime&&!!state.fight&&!hopperOpen(hopper)||!!queued||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
   const offerStep=!remote&&!!state?.fight;
   if(offerStep){
-   const left=Math.max(0,Math.ceil(100*(stride.readyAt-now)/SLUICE_STEP.recoverMs))+'%';
+   const left=Math.max(0,Math.ceil(100*(stride.readyAt-now)/stepRecovery(state?.training)))+'%';
    if(stepButton.style.getPropertyValue('--step-left')!==left)stepButton.style.setProperty('--step-left',left);
   }
   const stepDisabled=disabled||hopper.guard>0||!!hopper.returning||stride.buffered||now<stride.readyAt&&!stride.canBuffer(now,hopper)||!hopperLeash(position);
@@ -1812,6 +1814,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }
  }
 
- return {current,show,gear,journal,paintHealth,tick,encounter,encounterActive,strike,brace,eat,reload,syncRemote,
+ async function train(action:TrainingAction,revision:number){
+  if(remote||current()?.revision!==revision)return {message:'Review the current field record first.'};
+  const message=await change(action,'training',()=>host.atStation('training'),token());
+  return {message:message||'Return to the workshop bench when ready.'};
+ }
+ return {current,train,show,gear,journal,paintHealth,tick,encounter,encounterActive,strike,brace,eat,reload,syncRemote,
   step:()=>stepButton.click(),consumeStep:(ms:number)=>stride.consume(ms)};
 }

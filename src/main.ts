@@ -51,6 +51,7 @@ import {NearbyChatView} from './ui/nearby-chat.ts';
 import './ui/nearby-chat.css';
 import {valleyCourtPhase} from './game/valley-court.ts';
 import {showValleyCourt} from './ui/valley-court.ts';
+import {stepRecovery} from './game/training-preview.ts';
 import {trainingHealth} from './game/adventurer-attributes.ts';
 import {mountFieldTraining} from './ui/field-training.ts';
 import {armorCondition} from './game/armor-condition.ts';
@@ -72,7 +73,7 @@ import {createMossbank} from './ui/mossbank.ts';
 import {FORGE_STOP,LOST_PROPERTY_SHELF,PUMPWORKS_DOOR} from './game/pumpworks-room.ts';
 import {satchelShelfPath} from './game/pumpworks-satchel-route.ts';
 import {routeToLowerSluice} from './game/lower-sluice-route.ts';
-import {FIELD_HEALTH,fieldSewingOrder,equippedArmor,fieldArmor,readPumpworks,satchelExpired,type PumpworksPlace, fieldArmorFinish } from './game/pumpworks.ts';
+import {soloTrainingPoints,FIELD_HEALTH,fieldSewingOrder,equippedArmor,fieldArmor,readPumpworks,satchelExpired,type PumpworksPlace, fieldArmorFinish } from './game/pumpworks.ts';
 import {LODGING_BEDSIDE} from './game/lodging.ts';
 import {createPumpworks} from './ui/pumpworks.ts';
 import {INKMINT_STATIONS} from './game/nursery-inkmint.ts';
@@ -1144,7 +1145,8 @@ const fieldStations:Record<string,PumpworksPlace>={
  'pumpworks-locker':'locker','pumpworks-bench':'bench',[FORGE_STOP.id]:'forge',[SEWING_TABLE.id]:'sewing-table',
  'pumpworks-cache':'cache','pumpworks-report':'desk','lodging-note':'bed',
 };
-const atFieldStation=(place:PumpworksPlace)=>session.stops.some(stop=>fieldStations[stop.id]===place&&session.canInspect(stop));
+const atTrainingBench=()=>session.room==='workshop'&&session.nearby()?.id==='bench'&&!needResync&&!transitionBusy;
+const atFieldStation=(place:PumpworksPlace)=>place==='training'?atTrainingBench():session.stops.some(stop=>fieldStations[stop.id]===place&&session.canInspect(stop));
 let openRecovery=!!(fieldSave?.ok&&fieldSave.state.recovering);
 const pumpworks=createPumpworks({
  steering:()=>scene.travelDirection(),
@@ -1385,8 +1387,9 @@ function readPaperDoll():PaperDollView{
   damage:weapon?FIELD_WEAPONS[weapon].damage:undefined,
   practiceMarks:state?.weaponPractice,
   marks:weapon&&state?state.weaponPractice?.[weapon]??0:undefined,
-  training:town&&state?state.training??{strength:0,dexterity:0}:state?.training,
-  fieldTraining:town?.snapshot?.sharedPumpworks?()=>{
+  training:state&&(town||soloTrainingPoints(state))?state.training??{strength:0,dexterity:0}:state?.training,
+  stepMs:!townMode&&state&&soloTrainingPoints(state)?stepRecovery(state.training):undefined,
+  fieldTraining:(town?.snapshot?.sharedPumpworks||!townMode&&state&&soloTrainingPoints(state))?()=>{
    workshop.showJournal();
    body.querySelector<HTMLElement>('[data-field-training] h3')?.focus();
   }:undefined,
@@ -1497,23 +1500,28 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   }
   body.append(entry);
  }
- if(town?.snapshot?.sharedPumpworks){
+ if(town?.snapshot?.sharedPumpworks||!townMode){
   const directTrainingRoute=session.room==='square'||session.room==='workshop';
   refreshTraining=mountFieldTraining({
-   body,read:()=>town.fieldView?.state,load:()=>town.loadField(),
-   pipCompleted:()=>town.snapshot?.workshop.commission.completedAt!=null,
-   gaugeClaimed:()=>town.snapshot?.collectorGaugeOwned===true||town.depthsView?.progress.collectorClaim!=null,
-   atBench:()=>session.room==='workshop'&&session.nearby()?.id==='bench'&&!needResync&&!transitionBusy,
+   body,solo:!townMode,read:()=>townMode?town?.fieldView?.state:pumpworks.current()??undefined,
+   load:async()=>town?.loadField(),
+   pipCompleted:()=>town?.snapshot?.workshop.commission.completedAt!=null,
+   gaugeClaimed:()=>town?.snapshot?.collectorGaugeOwned===true||town?.depthsView?.progress.collectorClaim!=null,
+   atBench:atTrainingBench,
    walkLabel:directTrainingRoute?'Walk to the training bench':'Open Places',
    walk:()=>directTrainingRoute?goNamedDestination('workshop','bench',()=>{
     workshop.showJournal();
     body.querySelector<HTMLElement>('[data-field-training] h3')?.focus();
    }):showPlaces(),
    change:async(action,revision)=>{
+    if(!townMode)return pumpworks.train(action,revision);
+    if(!town)return {message:'Waiting for town.'};
     await flushMovement(true);
     return town.sendField({kind:'station',action,revision,id:crypto.randomUUID()});
    },
   });
+ }
+ if(town?.snapshot?.sharedPumpworks){
   const inside=isLowerRoom(session.room);
   const report=lowerPumpworksJournal({
    view:town.depthsView??null,now:()=>town.serverNow(),load:()=>town.loadDepths(),room:session.room,

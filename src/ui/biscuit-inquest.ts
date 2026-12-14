@@ -1,4 +1,4 @@
-import {biscuitKey,biscuitProgress,testimony} from '../game/biscuit-inquest.ts';
+import {biscuitKey,biscuitProgress,inquiries,testimony} from '../game/biscuit-inquest.ts';
 import {visitors} from '../game/open-house.ts';
 import {roomDesigns} from '../game/room-plans.ts';
 
@@ -15,7 +15,12 @@ export function inquest(owner:string,read:()=>boolean[]|undefined,visit:(index:n
  const actions=document.createElement('div');
  const status=document.createElement('p');
  status.role='status';
- root.append(title,question,clues,actions,status);
+ const findings=document.createElement('details');
+ findings.className='case-notes';
+ const notes=document.createElement('summary');
+ const record=document.createElement('ol');
+ findings.append(notes,record);
+ root.append(title,question,clues,actions,status,findings);
  const button=(label:string,click:()=>void)=>{
   const control=document.createElement('button');
   control.type='button';control.textContent=label;control.onclick=click;
@@ -28,7 +33,27 @@ export function inquest(owner:string,read:()=>boolean[]|undefined,visit:(index:n
   const raw=readInquest(owner);
   const progress=biscuitProgress(signed,raw);
   const q=progress.question;
+  const lead=progress.missing.length?'Witnesses · '+(2-progress.missing.length)+'/2':q?'Ready to rule':'Case closed';
   title.textContent='The missing biscuit tin · '+progress.solved+'/3';
+  const badge=document.createElement('small');
+  badge.textContent=lead;
+  title.append(badge);
+  findings.hidden=!progress.solved;
+  notes.textContent='Filed findings · '+progress.solved;
+  record.replaceChildren();
+  // Replay only verdicts still backed by both signatures on this save.
+  for(const [n,caseFile] of inquiries.slice(0,progress.solved).entries()){
+   const entry=document.createElement('li');
+   const outcome=document.createElement('strong');
+   outcome.textContent=caseFile.answers[caseFile.right];
+   entry.append(outcome);
+   for(const i of [2*n,2*n+1]){
+    const quote=document.createElement('p');
+    quote.textContent=visitors[i][0]+' · “'+testimony[i]+'”';
+    entry.append(quote);
+   }
+   record.append(entry);
+  }
   status.textContent=message;
   clues.replaceChildren();actions.replaceChildren();
   question.textContent=q?.question??'Nine o’clock. Under the bench. One very small tenant.';

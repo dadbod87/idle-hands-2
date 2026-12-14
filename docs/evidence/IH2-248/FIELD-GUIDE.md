@@ -126,7 +126,13 @@ In standalone Practice, expand The Bailiff’s casebook. Start case one. Get cle
 
 ## Invite a visitor
 
-In solo Journal, expand Furniture plans. Pick The night reader below the three personal slots. Inside the workshop confirm each move and invite Pip. Try moving a piece away, opening the page again and selecting a different design. The signature should remain visible on the original design. Finish all six and select Keeper of Spare Keys in Title office. Recheck on a different character. The signatures are personal to this browser.
+In the solo Journal, open **Furniture plans**. Choose **Plan a visit** to see who can drop by with the fewest new pieces and moves. The preview leaves your room alone. Your starter furniture is enough for Pip’s reading nook. Confirm each move inside your workshop, then **Invite Pip**. He may finish the menu before the first course.
+
+The signature stays on the design when you rearrange the room. Collect all six on this browser to earn **Keeper of Spare Keys** in the Title office.
+
+### Investigate the missing biscuit tin
+
+After the first visit, open **The missing biscuit tin**. Each missing witness has a button leading to their preferred room. When you see **Ready to rule**, compare both accounts. Wrong answers give hints. Open **Filed findings** to reread the evidence behind earlier rulings. Even the stool gets an alibi.
 
 ## File for Double Time
 

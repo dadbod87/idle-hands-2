@@ -280,3 +280,52 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   }finally{await page.close();}
  });
 }
+
+import {furnishAllDesigns} from './helpers/furnish.ts';
+import {roomDesigns,arrangeRoom} from '../src/game/room-plans.ts';
+
+test('Biscuit witnesses · host both guests and reopen a ruling on a phone',async({browser},info)=>{
+ const save=furnishAllDesigns();
+ save.placements={...roomDesigns[0].layout};
+ const moves=arrangeRoom(save,roomDesigns[1].layout).moves;
+ const page=await browser.newPage({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
+ try{
+  await page.addInitScript(save=>{
+   if(localStorage.getItem('ih2:workshop:v2'))return;
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:9,y:10}}));
+  },save);
+  const panel=page.locator('.room-plans');
+  const mystery=panel.locator('.biscuit-inquest');
+  const notes=mystery.locator('.case-notes');
+  const open=async()=>{
+   await expect(page.locator('#location')).toHaveAttribute('data-room','workshop');
+   await page.locator('#journal').tap();
+   await panel.locator(':scope > summary').tap();
+  };
+  const tap=(name:RegExp)=>panel.getByRole('button',{name}).tap();
+  await page.goto('/');
+  await open();
+  await tap(/^Plan a visit · Pip · Room ready/);
+  await tap(/^Invite Pip$/);
+  await expect(mystery).toContainText('Witnesses · 1/2');
+  await mystery.locator(':scope > summary').tap();
+  await tap(/^Find The tenant/);
+  for(const move of moves)await tap(/^Move /);
+  await tap(/^Invite The tenant$/);
+  await expect(mystery).toContainText('Ready to rule');
+  await tap(/^Eight$/);
+  await expect(mystery).toContainText('One witness saw');
+  await expect(notes).toBeHidden();
+  await tap(/^Nine$/);
+  await page.reload();
+  await open();
+  await mystery.locator(':scope > summary').tap();
+  await notes.locator('summary').tap();
+  await expect(notes.locator('strong')).toHaveText(['Nine']);
+  await expect(notes.locator('p')).toHaveCount(2);
+  await expect(notes).toContainText('still hungry at eleven');
+  await notes.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('filed-witnesses.png')});
+ }finally{await page.close();}
+});

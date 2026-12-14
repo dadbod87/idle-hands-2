@@ -33,3 +33,24 @@ test('A paid planter reserves space, never grants another tutorial and does not 
  assert.equal(r.multipleLoads,true);
  assert.equal(r.needs.find(n=>n.key==='scrap')?.total,4);
 });
+
+import {roomProject,benchLines} from '../src/ui/bench-plan.ts';
+import {roomDesigns} from '../src/game/room-plans.ts';
+import {PLACEMENT_SLOTS} from '../src/game/live-workshop.ts';
+
+test('the room estimate excludes placed, packed and paid copies without changing the bench',()=>{
+ const s=createWorkshop(100);
+ assert.equal(roomProject(s,roomDesigns[0].layout).size,0);
+ const goal={...s.placements};
+ for(const slot of PLACEMENT_SLOTS)goal[slot.id]='planter';
+ s.owned.planter=2;
+ s.placements['north-west']='planter';
+ s.job={recipe:'planter',startedAt:100,readyAt:5100};
+ const before=structuredClone(s);
+ const project=roomProject(s,goal);
+ assert.deepEqual([...project],[['planter',3]]);
+ const bill=benchEstimate(s,project);
+ assert.equal(bill.ms,3*RECIPES.planter.durationMs);
+ assert.match(benchLines(bill,true).join(' '),/3 Making XP.*current job/);
+ assert.deepEqual(s,before);
+});

@@ -1,3 +1,4 @@
+import {roomProject,benchLines,benchEstimate} from './bench-plan.ts';
 import {guestbook,signatures} from './open-house.ts';
 import {savedSlot} from './saved-slot.ts';
 import {roomDesigns,designProgress,arrangeRoom,parsePlan,planKey,type Layout} from '../game/room-plans.ts';
@@ -34,6 +35,11 @@ export function roomPlans(host:Host){
   const b=document.createElement('button');b.type='button';b.textContent=text;return b;
  };
  const recipe=button('Check recipe');
+ const list=document.createElement('details');
+ list.className='room-materials';
+ const bill=document.createElement('summary');
+ const contents=document.createElement('ul');
+ list.append(bill,contents);
  const swap=button('Show current room'),apply=button(''),save=button('Save current room'),cancel=button('Cancel');
  const label=(id:SlotId)=>PLACEMENT_SLOTS.find(s=>s.id===id)!.label;
  let index=0,current=false;
@@ -79,6 +85,16 @@ export function roomPlans(host:Host){
     !move?'Everything in place. The furniture denies moving.':moves.length+' move'+(moves.length===1?'':'s')+' left'+(inside?'':' · Visit your workshop to begin.'));
   const designNote=design?design.story+' · '+designProgress(state,design)+'/6 nooks match':'';
   const next=RECIPE_IDS.find(id=>missing.some(prop=>prop===id));
+  const project=plan&&missing.length?roomProject(state,plan.layout):new Map<RecipeId,number>();
+  list.hidden=!project.size||current;
+  if(!list.hidden){
+   const estimate=benchEstimate(state,project);
+   bill.textContent='Materials for '+estimate.jobs+' new job'+(estimate.jobs===1?'':'s');
+   const lines=[...[...project].map(([id,n])=>n+' × '+RECIPES[id].name),...benchLines(estimate,!!state.job)];
+   contents.replaceChildren(...lines.map(text=>{
+    const item=document.createElement('li');item.textContent=text;return item;
+   }));
+  }
   const order=next&&state.job?.recipe===next;
   const locked=next==='apothecary-cabinet'&&!state.owned.teapot;
   const first=next&&!order&&!state.stats.planterPlacedAfterCraft&&host.planter?.();
@@ -152,6 +168,6 @@ export function roomPlans(host:Host){
  };
  swap.onclick=()=>{current=!current;paint();};
  cancel.onclick=()=>paint();
- root.append(heading,help,select,preview,status,swap,apply,recipe,book.root,input,slot.rename,save,slot.remove,cancel);
+ root.append(heading,help,select,preview,status,swap,apply,recipe,list,book.root,input,slot.rename,save,slot.remove,cancel);
  return root;
 }

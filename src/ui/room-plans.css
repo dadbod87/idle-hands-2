@@ -7,3 +7,6 @@
 .room-plans .guestbook { background:#fff5d9; border:1px solid #b3935e; padding:.6rem; margin:.5rem 0; border-radius:.4rem; }
 .room-plans .guestbook h4 { margin:0; font-size:1rem; color:#74451e; }
 .room-plans .guestbook p { font:italic 1rem/1.45 Georgia,serif; color:#203f39; }
+.room-plans .room-materials{border-block:1px dashed #906e46;font-variant-numeric:tabular-nums}
+.room-materials ul{padding-inline-start:1.3rem;margin:0 0 .7rem}
+.room-materials li{margin-block:.3rem}

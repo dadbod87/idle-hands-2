@@ -130,6 +130,13 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   const plans=design.querySelector('select');
   const page=i=>{plans.value=String(i);plans.onchange();};
   page(8);
+  const list=design.querySelector('details');
+  assert.ok(!list.hidden);
+  assert.match(list.querySelector('summary').textContent,/4 new jobs/);
+  assert.match(list.querySelector('ul').children.map(el=>el.textContent).join(' '),/4 Making XP/);
+  page(3);
+  assert.ok(list.hidden);
+  page(8);
   design.button('Find planter').click();
   assert.equal(destination,'planter');
   assert.equal(design.button('Save current room').hidden,true);

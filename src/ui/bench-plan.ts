@@ -1,4 +1,4 @@
-import {ITEM_LIMIT,RECIPES,RESOURCE_IDS,STORAGE_LIMIT,skillLevel,type RecipeId,type WorkshopState} from '../game/live-workshop.ts';
+import {RECIPE_IDS,PLACEMENT_SLOTS,ITEM_LIMIT,RECIPES,RESOURCE_IDS,STORAGE_LIMIT,skillLevel,type RecipeId,type WorkshopState} from '../game/live-workshop.ts';
 import {TRELLIS_ID,TRELLIS_RECIPE} from '../game/bench-furnishings.ts';
 import {recipeView} from '../game/crafting-view.ts';
 
@@ -58,7 +58,7 @@ export function benchPlan(read:()=>WorkshopState,ids:RecipeId[],plan:Project){
  const render=()=>{
   const active=new Map([...plan].filter(([id])=>ids.includes(id)));
   const estimate=benchEstimate(read(),active);
-  const {jobs,ms,needs,multipleLoads,blocked,level,after}=estimate;
+  const {jobs}=estimate;
   const key=JSON.stringify([estimate,[...active],!!read().job]);
   if(previous===key)return;
   previous=key;
@@ -68,16 +68,7 @@ export function benchPlan(read:()=>WorkshopState,ids:RecipeId[],plan:Project){
   const line=(text:string)=>{
    const p=document.createElement('p');p.textContent=text;totals.append(p);
   };
-  if(!jobs)return;
-  line(duration(ms)+' at the bench · +'+jobs+' Making XP on collection'+(after>level?' · Level '+after:''));
-  if(read().job)line('After collecting the current job. Its time and cost are excluded.');
-  for(const row of needs){
-   const name=row.key==='pine'?'pine bundles':row.key==='marigold'?'cut marigolds':row.key;
-   const text=row.total+' '+name+' · '+row.held+' held';
-   line(text+(row.missing?' · Need '+row.missing:' · Ready'));
-  }
-  if(multipleLoads)line('Gather in stages. The material pocket holds '+STORAGE_LIMIT+'.');
-  if(blocked.length)line('Make room before collecting all copies of '+blocked.join(', ')+'.');
+  for(const text of benchLines(estimate,!!read().job))line(text);
  };
  const rows=new Map<RecipeId,{root:HTMLElement;count:HTMLElement;remove:HTMLButtonElement}>();
  const sync=()=>{
@@ -115,4 +106,35 @@ export function benchPlan(read:()=>WorkshopState,ids:RecipeId[],plan:Project){
  root.append(heading,note,pick,add,list,totals,clear);
  sync();
  return {root,render};
+}
+
+
+// Include only new jobs. Placed items count as owned and a paid job
+// supplies one matching copy, even when the plan calls for several.
+export function roomProject(state:WorkshopState,layout:WorkshopState['placements']){
+ const project:Project=new Map();
+ for(const id of RECIPE_IDS){
+  const needed=PLACEMENT_SLOTS.filter(slot=>layout[slot.id]===id).length;
+  if(!needed||id==='bridge-kit')continue;
+  const missing=needed-(state.owned[id]??0)-Number(state.job?.recipe===id);
+  if(missing>0)project.set(id,missing);
+ }
+ return project;
+}
+
+export function benchLines(estimate:ReturnType<typeof benchEstimate>,hasJob:boolean){
+  const {jobs,ms,needs,multipleLoads,blocked,level,after}=estimate;
+  const lines:string[]=[];
+  const line=(text:string)=>lines.push(text);
+  if(!jobs)return lines;
+  line(duration(ms)+' at the bench · +'+jobs+' Making XP on collection'+(after>level?' · Level '+after:''));
+  if(hasJob)line('After collecting the current job. Its time and cost are excluded.');
+  for(const row of needs){
+   const name=row.key==='pine'?'pine bundles':row.key==='marigold'?'cut marigolds':row.key;
+   const text=row.total+' '+name+' · '+row.held+' held';
+   line(text+(row.missing?' · Need '+row.missing:' · Ready'));
+  }
+  if(multipleLoads)line('Gather in stages. The material pocket holds '+STORAGE_LIMIT+'.');
+  if(blocked.length)line('Make room before collecting all copies of '+blocked.join(', ')+'.');
+  return lines;
 }

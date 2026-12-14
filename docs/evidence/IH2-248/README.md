@@ -448,3 +448,5 @@ At e2b39b58 both builds passed 859 offline checks. The packaged versions above a
 At 4adad9de the two worktrees passed 861 offline tests each plus the tracker, pinned skills and design checks. The three downloadable files match across both worktrees. The checks include quiz speed records, recovering a parked bout, existing marks and title eligibility after a change of save. Visual review of these later additions remains open.
 
 [School timings](quiz-timing.json) record 1,000 trials per delay in 50 ms increments. Run tools/briar/school-study.mjs 1000. At full speed and 30 Hz all scripted players reached safety through a delay of 950 ms for a rush and 1,000 ms for a sweep by walking. Step lifted those observed limits to 1,050 and 1,100 ms. This uses the first practice warning and a known chalk target.
+
+[Controller layouts](controller-layouts.json) repeat the wider fence study with --swap, --bumpers and both options together. All 60 reports matched the original wider reference, byte for byte. That is 8,640,000 additional simulated bouts. A real controller and browser still need hands-on review.

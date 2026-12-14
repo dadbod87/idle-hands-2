@@ -7,6 +7,9 @@ export function selectedTitle(owner:string,deeds:Deed[]){
 export function titleOffice(owner:()=>string,read:()=>Deed[]){
  const openedFor=owner();
  const key=titleKey(openedFor);
+ const watchKey='ih2:title-goal:v1:'+encodeURIComponent(openedFor);
+ const tracking=document.createElement('button');
+ tracking.type='button';
  const root=document.createElement('details');
  root.className='title-office';
  const heading=document.createElement('summary');
@@ -21,11 +24,36 @@ export function titleOffice(owner:()=>string,read:()=>Deed[]){
  const status=document.createElement('p');status.role='status';
  const paint=(message='')=>{
   const rows=read();
+  let pin:string|null=null;
+  try{pin=localStorage.getItem(watchKey);}catch{/* Reading deeds still works. */}
+  const watched=rows.find(d=>d.id===pin);
   const current=selectedTitle(openedFor,rows);
-  const row=rows.find(d=>d.id===select.value)??rows.find(d=>d.name===current)??rows.find(d=>d.earned)??rows[0]!;
+  const row=rows.find(d=>d.id===select.value)??watched??rows.find(d=>d.name===current)??rows.find(d=>d.earned)??rows[0]!;
   select.replaceChildren(...rows.map(d=>new Option((d.earned?'✓ ':'')+d.name,d.id)));
   select.value=row.id;
   heading.textContent='Title office · '+rows.filter(d=>d.earned).length+'/'+rows.length+(current?' · '+current:'');
+  if(watched){
+   const todo=watched.goals.find(g=>g.have<g.need);
+   const line=document.createElement('span');
+   line.className='title-goal';
+   line.textContent=watched.name+' · '+(todo?todo.label+' '+todo.have+'/'+todo.need:'Ready to wear');
+   heading.append(line);
+  }
+  const remove=watched?.id===row.id;
+  tracking.hidden=row.earned&&!remove;
+  tracking.textContent=remove?'Stop tracking':watched?'Track this title instead':'Track this title';
+  tracking.onclick=()=>{
+   if(!root.isConnected||openedFor!==owner())return;
+   const fresh=read().find(d=>d.id===row.id);
+   if(!fresh||(!remove&&fresh.earned))return paint('Your deeds changed. Check the list again.');
+   try{
+    if(localStorage.getItem(watchKey)!==pin)return paint('Tracked title changed. Check again.');
+    if(remove)localStorage.removeItem(watchKey);else localStorage.setItem(watchKey,row.id);
+    if(localStorage.getItem(watchKey)!==(remove?null:row.id))throw Error();
+   }catch{return paint('Could not save your goal on this browser.');}
+   paint(remove?'Goal removed.':'Goal pinned to the Title office heading.');
+   select.focus({preventScroll:true});
+  };
   const title=document.createElement('h3');title.textContent=row.name;
   const story=document.createElement('p');
   story.textContent=row.earned?row.story:'Application pending. The clerk has circled the following in red.';
@@ -57,7 +85,7 @@ export function titleOffice(owner:()=>string,read:()=>Deed[]){
  retire.onclick=()=>save(null);
  select.onchange=()=>paint();
  root.ontoggle=()=>{if(root.open&&owner()===openedFor)paint();};
- root.append(heading,introduction,select,panel,equip,retire,status);
+ root.append(heading,introduction,select,panel,tracking,equip,retire,status);
  paint();
  return root;
 }

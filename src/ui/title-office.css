@@ -8,3 +8,4 @@
 .title-office li { color:#823018; margin-block:.45rem; }
 .title-office li[data-done=true] { color:#1b5637; }
 .title-office > button { margin:.2em 0; min-height:44px; max-width:100%; }
+.title-office .title-goal { display:block; margin-top:.35em; padding:.4em .55em; font-size:.92em; line-height:1.35; background:#fff6df; border-left:3px solid #785829; color:#443820; }

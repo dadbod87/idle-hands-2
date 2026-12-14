@@ -202,3 +202,7 @@ The court accepts formalwear, work boots and most plausible excuses.
 The Title office also honors combat training. Reach rank 4 in one
 skill for Professor of Ducking or rank 2 in three different skills
 for Visiting Instructor. Prior practice counts. Tuition does not.
+
+In Journal, choose an unearned title and Track this title. The closed
+Title office shows your next requirement. Ready to wear means you can
+select it for your portrait. Tracking leaves your current title alone.

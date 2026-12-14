@@ -1348,6 +1348,8 @@ for(const width of [320,667,1280]){
    };
    await open();
    await choose.selectOption('quiet');
+   await office.getByRole('button',{name:'Track this title'}).tap();
+   await expect(office.locator('summary')).toContainText('The Unsplashed');
    await expect(office.getByRole('button',{name:'Wear this title'})).toBeDisabled();
    await choose.selectOption('inspector');
    await office.getByRole('button',{name:'Wear this title'}).tap();

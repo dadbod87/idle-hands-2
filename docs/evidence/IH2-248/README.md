@@ -909,3 +909,7 @@ Captured before and after Chrome views at 1440×900 and 320×640 on an isolated 
 Reviewed main and WorldScene for a one-way display of the current resident’s trail stamps. Three named signs replace the identical field labels. Each earns a red wax check only from the town snapshot. Rebuilt labels use the current stamps, including an empty list for a new explorer. No save format change.
 
 In Chrome, walked a fictional resident to the retired post through Places, inspected it, recorded the note and checked the disabled action and seal. Moved the labels lower after seeing the boots cover the post name. Repeated both viewport checks and the stamp interaction. The preceding shared Hollow fight passed. One concurrent allotment fingerprint check saw a mid-edit main file. After reviewing and registering both changes, all four focused checks passed.
+
+### Hopper signal contrast
+
+The d3611879 offline browser pass had 53 successes and one desktop failure. The splash frame contained 338 amber pixels where fewer than six are allowed. Pixel coordinates identified 67 on each of five new wall lanterns. Changed the static frames to copper, leaving the amber fins, mint cheeks and all thresholds untouched. The new desktop splash frame contains three amber pixels. All eight focused Chrome checks passed, including three windup views and five dodge-to-counter layouts. Separately the isolated 34bdf2fe run passed 973 checks with 86 skips, plan and design.

@@ -785,7 +785,7 @@
     {
       "id": "pumpworks-floor",
       "path": "public/art/pumpworks/floor.svg",
-      "sha256": "84007e32ab428669159d9fdfc33b97f3bba18d3b64cd4a90c2e5d73b5e928199",
+      "sha256": "cd25f37a4fed66ff5c83b30330ff823ffe563b8c64101a0edbb147d70ba2577f",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/pumpworks/floor.svg",

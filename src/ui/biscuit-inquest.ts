@@ -1,4 +1,4 @@
-import {biscuitKey,biscuitProgress,inquiries,testimony} from '../game/biscuit-inquest.ts';
+import {biscuitKey,biscuitProgress,inquiries,testimony,guestRecollection} from '../game/biscuit-inquest.ts';
 import {visitors} from '../game/open-house.ts';
 import {roomDesigns} from '../game/room-plans.ts';
 
@@ -94,4 +94,57 @@ export function inquest(owner:string,read:()=>boolean[]|undefined,visit:(index:n
  }
  root.ontoggle=()=>{if(root.open)paint();};
  return {root,paint};
+}
+
+import {signatures} from './open-house.ts';
+import type {WorkshopState} from '../game/live-workshop.ts';
+
+export function guestConversation(id:string,owner:string,read:()=>WorkshopState,openJournal:()=>HTMLElement){
+ const recall=()=>guestRecollection(id,signatures(owner,read()),readInquest(owner));
+ const guest=recall();
+ if(!guest)return;
+ const root=document.createElement('details');
+ root.className='biscuit-inquest guest-recollection';
+ const title=document.createElement('summary');
+ title.textContent='Ask '+visitors[guest.seat][0]+' about the biscuit tin';
+ const line=document.createElement('p'),lead=document.createElement('p');
+ const go=document.createElement('button');
+ go.type='button';go.className='destination';
+ root.append(title,line,lead,go);
+ function refresh(){
+  const story=recall();
+  root.hidden=!story;
+  if(!story)return;
+  line.textContent='“'+story.line+'”';
+  const names=story.missing.map(i=>visitors[i][0].replace(/^The /,'the '));
+  lead.textContent=story.closed?'Case closed.':names.length?
+   'You still need a statement from '+names.join(' and ')+'.':'Both witnesses have signed. You can rule now.';
+  go.textContent=story.closed?'Read the findings':'Open the biscuit case';
+  return story;
+ }
+ refresh();
+ root.ontoggle=()=>{
+  if(!root.open||!root.isConnected||!refresh())return;
+  const head=root.closest('dialog')?.querySelector('.dialog-head');
+  root.style.scrollMarginTop=((head?.getBoundingClientRect().height??0)+8)+'px';
+  root.scrollIntoView({block:'nearest',behavior:'instant'});
+ };
+ go.onclick=()=>{
+  if(!root.isConnected||!root.open||!refresh())return;
+  const plans=openJournal().querySelector<HTMLDetailsElement>('.room-plans');
+  if(!plans)return;
+  // Plans read the latest signatures on their native toggle event.
+  plans.addEventListener('toggle',()=>{
+   const file=plans.querySelector<HTMLDetailsElement>('.biscuit-inquest');
+   if(!plans.isConnected||!plans.open||!file||file.hidden)return;
+   file.open=true;
+   const notes=file.querySelector<HTMLDetailsElement>('.case-notes');
+   if(notes&&recall()?.closed)notes.open=true;
+   const heading=file.querySelector('h4');
+   heading?.focus({preventScroll:true});
+   heading?.scrollIntoView({block:'center'});
+  },{once:true});
+  plans.open=true;
+ };
+ return root;
 }

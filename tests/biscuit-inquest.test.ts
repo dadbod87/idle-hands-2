@@ -20,3 +20,21 @@ test('the biscuit tin needs all six actual signatures and all three findings for
   }
  }
 });
+
+import {guestRecollection} from '../src/game/biscuit-inquest.ts';
+test('town guest stories require their own signature and only remember supported rulings',()=>{
+ for(const [id,seat] of [['courier',0],['caretaker',2],['clerk',3]] as const){
+  const all=Array<boolean>(6).fill(true);
+  assert.equal(guestRecollection(id,all.map((_,i)=>i!==seat),'102'),undefined);
+  const stories=['','1','10','102'].map(raw=>guestRecollection(id,all,raw)!);
+  assert.equal(new Set(stories.map(s=>s.line)).size,4);
+  assert.deepEqual(stories.map(s=>s.closed),[false,false,false,true]);
+  assert.deepEqual(guestRecollection(id,all,'999'),stories[0]);
+  all[1]=false;
+  const prior=guestRecollection(id,all,'102')!;
+  assert.equal(prior.line,stories[0].line);
+  assert.deepEqual(prior.missing,[1]);
+  assert.equal(prior.closed,false);
+ }
+ assert.equal(guestRecollection('cafe',Array(6).fill(true),'102'),undefined);
+});

@@ -115,8 +115,8 @@ export function dialogueFor(id: string, context: DialogueContext): TownDialogue 
     lines: [shiftGreeting(context.phase), context.trailStamps?'The Bailiff sent my envelope back. I will spare you the details.':'I once delivered a summons to the bear in Briar Hollow. He ate the envelope and signed my arm.',
       context.shared
         ? 'Weekly scores start fresh, but your inventory, queued job and decoration stay with you.'
-        : 'Browser practice and the shared town have separate saves; your practice work stays in this browser.',
-      context.shared?'Your earned home and workroom can be visited. Trail discoveries add a pennant. My optional addressed route and letterbox plan are available now; wider shops are not.':'Housing belongs to the separate shared town; the sample house in the art study is not ready to visit. Here, your browser keeps your workshop, allotment, pine work and my optional addressed route. Shops are not open.'],
+        : 'Browser practice and the shared town have separate saves. Your workshop stays in this browser.',
+      context.shared?'Your earned home and workroom can be visited. Trail discoveries add a pennant. My optional addressed route and letterbox plan are available now; wider shops are not.':'Homes are in the shared town. The sample house is not ready to visit. I tried posting a letter through the painted door. Try my optional addressed route here. Shops are not open.'],
     action: context.questStage === 'place' ? journal() : bench(context)
   };
   return undefined;

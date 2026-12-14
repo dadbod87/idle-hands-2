@@ -376,3 +376,46 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   expect(await room()).toBe(before);
  });
 }
+
+import {visitKey} from '../src/game/open-house.ts';
+import {biscuitKey} from '../src/game/biscuit-inquest.ts';
+import {revealPlace} from './helpers/places.ts';
+for(const [id,name,width,height,record,line] of [
+ ['courier','Pip',320,640,'','menu fell open'],
+ ['caretaker','Jun',667,375,'1','flour went in'],
+ ['clerk','Marlow',1280,800,'102','six very small forms'],
+] as const){
+ test('Town guests · '+name+' remembers supper and returns to the current biscuit question',async({page},info)=>{
+  await page.setViewportSize({width,height});
+  const state=furnishAllDesigns();
+  const keys=roomDesigns.map((_,i)=>visitKey('local',i)).slice(0,record?6:1);
+  await page.addInitScript(({state,keys,key,record})=>{
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(state));
+   for(const k of keys)localStorage.setItem(k,'signed');
+   if(record)localStorage.setItem(key,record);
+  },{state,keys,key:biscuitKey('local'),record});
+  await page.goto('/');
+  await page.locator('#places').click();
+  await (await revealPlace(page,'[data-destination="'+id+'"]')).click();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe(id);
+  await page.locator('#interact').press('Enter');
+  const memory=page.locator('.guest-recollection');
+  const saved=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem('ih2:workshop:v2')],biscuitKey('local'));
+  const before=await saved();
+  await memory.locator('summary').click();
+  await expect(memory).toContainText(line);
+  await expect(memory).toContainText(!record?'the tenant':record==='1'?'Both witnesses':'Case closed');
+  await expect(memory.getByRole('button')).toBeInViewport({ratio:.99});
+  expect((await memory.locator('summary').boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.screenshot({path:info.outputPath('guest-'+width+'.png')});
+  await memory.getByRole('button').press('Enter');
+  const file=page.locator('.room-plans .biscuit-inquest');
+  await expect(file.locator('h4')).toBeFocused();
+  await expect(file.locator('h4')).toBeInViewport();
+  if(!record)await expect(file.getByRole('button',{name:/Find The tenant/})).toBeVisible();
+  else if(record==='1')await expect(file).toContainText('Where did the flour trail end?');
+  else await expect(file.locator('.case-notes li')).toHaveCount(3);
+  expect(await saved()).toEqual(before);
+  await page.screenshot({path:info.outputPath('case-'+width+'.png')});
+ });
+}

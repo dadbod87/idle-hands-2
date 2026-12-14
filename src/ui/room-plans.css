@@ -24,3 +24,8 @@
 .table-talk [role=status]:empty {margin:0;border:0}
 .table-talk [role=status] {margin:.5rem 0;font:1rem/1.4 Georgia,serif}
 .table-talk [role=status] strong {display:block;color:#634025}
+
+.guest-recollection summary {min-height:44px;padding:.7rem 0;cursor:pointer;font-weight:bold}
+#panel-body .guest-recollection p {line-height:1.4;margin:.35rem 0 .6rem}
+#panel-body .guest-recollection p:first-of-type {font:italic 1rem/1.4 Georgia,serif;color:#204433}
+#panel-body .guest-recollection button {min-height:44px;width:100%;white-space:normal;margin:0 0 .6rem}

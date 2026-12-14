@@ -671,3 +671,9 @@ The old cb28ea60 suite finished with 176/182, 122/122 and 136/137. Five failures
 The workshop plays three struck notes for a confirmed promotion, with an extra octave note at mastery. A separate voice begins its first note 240 ms into the clip. It follows the activity slider and leaves both the tool hit and any combat warning alone. At 22,050 Hz both original clips peak below 0.152 with silent endpoints. A Making promotion stays on the bench after collection. Only the finished promotion card collapses unused timer space in landscape.
 
 The six focused Chrome cases in tests/place-music.spec.ts checked the original gather and door clips, a saved rank with sound enabled or muted, and job 120 on 320, 667 and 1280 CSS pixel screens. They observed Web Audio starts and frame counts, clear receipt placement and no repeat upon reload. They do not measure speaker quality or shared-town audio.
+
+### Ask around the square
+
+![Jun remembers the flour trail in short landscape](jun-tin.png)
+
+After hosting Pip, Marlow or Jun in solo play, ask them about the missing biscuit tin. Each visitor remembers four stages, including the ending. The shortcut opens the supported question or the filed findings without granting a signature or choosing an answer. The three NPC routes used an isolated workshop and seeded guest signatures. Chrome checked a missing witness, a ready question and the completed case, with identical workshop and answer records before and after navigation. Four hosting and Table talk checks passed alongside them.

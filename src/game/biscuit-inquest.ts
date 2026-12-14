@@ -31,3 +31,34 @@ export function biscuitDeed(signed:boolean[],raw:string|null):Deed{
   story:'By order of the court, every batch must be sampled twice. The first sample might be a fluke.',
   goals:[{label:'Solve the missing tin in Furniture plans',have:solved,need:inquiries.length}]};
 }
+
+// Solo visitors remember their stay. Their asides follow the last supported
+// finding, never a later answer from a different workshop.
+const supperStories={
+ courier:{seat:0,lines:[
+  'I remember the shelf. I was standing under it when the menu fell open at desserts.',
+  'Nine it is. My route book says I was delivering a parcel marked THIS WAY UP. Underneath.',
+  'Under the bench? I’d better check under my seat for missing post.',
+  'I’ve added six names to the route. Smallest letterbox I’ve ever had to fold a letter into.',
+ ]},
+ caretaker:{seat:2,lines:[
+  'I was outside drying three boots. I heard bells, but I was busy counting feet.',
+  'I swept that floor myself. One trail of flour went in and no trail came back.',
+  'I thought the bench was squeaking. Then it sneezed.',
+  'I left six little pairs of boots by the door. By morning there were thirteen boots.',
+ ]},
+ clerk:{seat:3,lines:[
+  'I can account for every chair that evening. The minutes are a little less certain.',
+  'I put my ear to the seat. Something underneath asked if I’d mind getting up.',
+  'The bench has been cleared of wrongdoing. I’m still taking statements from the legs.',
+  'Six new residents. I’ve issued one address and six very small forms.',
+ ]},
+} as const;
+
+export function guestRecollection(id:string,signed:boolean[],raw:string|null){
+ if(id!=='courier'&&id!=='caretaker'&&id!=='clerk')return;
+ const {seat,lines}=supperStories[id];
+ if(!signed[seat])return;
+ const {solved,missing,question}=biscuitProgress(signed,raw);
+ return {seat,line:lines[solved],missing,closed:!question};
+}

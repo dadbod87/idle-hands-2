@@ -138,6 +138,7 @@ import {questStep,RECIPES,type PropId,type WorkshopState} from './game/live-work
 import {sharedObjective} from './game/shared-guidance.ts';
 import {PLOT_CLAIM_KITS,PLOT_UPGRADE_KITS} from './game/town-rules.ts';
 import {climateFixture} from './game/town-climate.ts';
+import {guestConversation} from './ui/biscuit-inquest.ts';
 import {dialogueFor,type DialogueContext} from './game/town-people.ts';
 import {visitBaseline,parseVisit,type VisitBaseline} from './game/return-summary.ts';
 import {TownClient,TownUI,type TownSnapshot} from './ui/town.ts';
@@ -2788,6 +2789,10 @@ function activate(stop: Stop) {
         }
         body.querySelector('p')?.after(card);
       }
+    }
+    if(!townMode&&['courier','clerk','caretaker'].includes(stop.id)){
+      const memory=guestConversation(stop.id,'local',()=>workshop.state,()=>{workshop.showJournal();return body;});
+      if(memory)body.append(memory);
     }
     const witness=town?.snapshot?.playerId;
     if(witness&&briarScores.report(witness))witnessSection(body,stop.id,witnessBook,witness);

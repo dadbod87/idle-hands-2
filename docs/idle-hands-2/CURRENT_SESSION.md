@@ -1,3 +1,7 @@
+## December 14 · Portraits and counter timing
+
+Continue at 4525ee26 or later on feat/stormhart-footwork. The solo resident editor has an optional Face, hair & expression section. Test both unchanged and customized profiles. The Pumpworks brackets share the counter clock. Check the [new test notes](../evidence/IH2-248/README.md) and [Mac handoff](handoffs/2026-12-14-mac.md) before starting anything else.
+
 ## December 14 · A letter for a tree
 
 Resume IH2-248 on feat/stormhart-footwork at ddedb106 or later. The standing wave and the first solo mail route through Inkwood are playable. Read [the Mac handoff](handoffs/2026-12-14-mac.md) and [evidence](../evidence/IH2-248/README.md) before starting tests. Protect the original shared bridge and the separate local mail pass.

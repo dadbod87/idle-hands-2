@@ -517,3 +517,9 @@ Revision 533743b1. Two local builds agreed byte for byte. SHA-256 digests follow
 | Idle-Hands-2-Solo.zip | 89757a5e7b6f13cb9916175fc27317c3d21216ba546f79ec66f32fa3fa6c0dbf |
 | Field-Book.html | 5933ea4dc646e727f94958b529d0be1d2329be0368675abdadd22052a2fcaf19 |
 | Briar-Hollow.html | 41bebe86fe13dcfe27936840413aed503355675dcf89dcb23976ca66a11d16cc |
+
+## December 14 · Double Time recovery
+
+[Archived profile totals](night-tiers.json) cover 144 completed profiles from the overnight shift study. Each has 40 distinct delay and frame-rate combinations of 50,000 synthetic runs. Of 288,000,000 trials, 254,319,328 cleared and countered, 33,680,672 took splash damage and none stuck. These are scripted policies, not player success rates. The independent replay is still underway. Keep ordinary play in the comparison so a second Step stays optional.
+
+Reproduce a profile with Node 24 using `node --experimental-strip-types tools/briar/shift-study.mjs 50000 .35 --kit=blade --double-time --intelligence=1 --second-step --buffer --early`. The file name records tier, kit, error and strategy. Drop --early for extra, then --second-step and --buffer for ordinary. Compare tiers 1 and 2, errors .35, .17 and 0, and blade, pike, rod, bow, maul, staff, stormglass and repeater. Original logs predate this morning's preview changes.

@@ -28,7 +28,7 @@ export class TownSky {
  private cameraZoom=NaN;
  setWindows(windows:Array<{x:number;y:number;width:number;height:number}>){this.windowLights.replaceChildren();
   for(const box of windows){
-   const fill=document.createElement('div');fill.style.cssText=`position:absolute;left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;background:var(--lamp-fill);`;
+   const fill=document.createElement('div');fill.style.cssText=`position:absolute;left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;background:radial-gradient(ellipse at 48% 60%,var(--lamp-heart),var(--lamp-fill));box-shadow:0 0 12px 3px var(--lamp-rim),0 2px 29px 12px var(--lamp-spill);`;
    const edge=document.createElement('div');edge.style.cssText=`position:absolute;left:${box.x-2.5}px;top:${box.y-2.5}px;width:${box.width+5}px;height:${box.height+5}px;border:3px solid var(--lamp-edge);box-sizing:border-box;`;
    this.windowLights.append(fill,edge);
   }
@@ -92,7 +92,11 @@ export class TownSky {
    this.windowLights.hidden=interior||this.state.lampStrength<=0;
    this.furnitureLights.hidden=!interior||this.state.lampStrength<=0;
    this.furnitureLights.style.opacity=String(this.state.lampStrength);
-   this.lamps.style.setProperty('--lamp-fill',`rgba(248,216,137,${this.state.lampStrength*.5})`);
+   const warmth=Math.sqrt(this.state.lampStrength);
+   this.lamps.style.setProperty('--lamp-heart',`rgba(255,241,163,${warmth*.94})`);
+   this.lamps.style.setProperty('--lamp-fill',`rgba(255,197,91,${warmth*.46})`);
+   this.lamps.style.setProperty('--lamp-rim',`rgba(255,200,88,${warmth*.54})`);
+   this.lamps.style.setProperty('--lamp-spill',`rgba(255,174,75,${warmth*.31})`);
    this.lamps.style.setProperty('--lamp-edge',`rgba(242,197,104,${this.state.lampStrength*.18})`);
   }
   this.alignCamera();this.motion(delta,motion);

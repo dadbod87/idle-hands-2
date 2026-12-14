@@ -1,3 +1,4 @@
+import {squareFront} from './SquareFront.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';
 import {hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
@@ -1853,12 +1854,14 @@ export class WorldScene extends Phaser.Scene {
         const [x,y,width,height]=LODGING_FOOTPRINT;
         const left=x*TILE-4,footY=(y+height)*TILE,top=footY-188;
         const boardingHouse=image('lodging-boarding-front',left,top,footY);
+        squareFront(this,boardingHouse,'lodging',188);
         this.occluders.push({image:boardingHouse,x:x*TILE,y:footY,width:width*TILE,height:height*TILE});
         litWindows.push({x:left+22,y:top+105,width:42,height:29},{x:left+124,y:top+105,width:37,height:29});
       }
       for(const [key,x] of [['workshop',17],['cafe',28]] as const){
         const meta=art('building-'+key),foot=meta.foot!,left=x*TILE-8,top=22*TILE-foot.y;
         const building=image('variety-building-'+key,left,top,22*TILE);
+        squareFront(this,building,key,foot.y);
         for(const box of meta.lightingWindows??[])litWindows.push({...box,x:left+box.x,y:top+box.y});
         const bounds=meta.occlusion??{x:0,y:foot.y-180,width:meta.width,height:180};
         this.occluders.push({image:building,x:left+bounds.x,y:top+bounds.y+bounds.height,width:bounds.width,height:bounds.height});

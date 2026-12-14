@@ -769,3 +769,9 @@ The original three poses now share one ground shadow in Phaser. As the hopper ri
 Build and ten Chromium cases passed. At 320 and 1280 the flight samples saw lift, a smaller shadow, recoil from the guard and a soft landing. At 667 with reduced motion the same contact moved back along the floor. The shadow anchor stayed within 0.01 world pixels at all three sizes. Each guard cost one health and the rod counter removed four. The landing captures also showed a near-side opening bracket across the traveler’s face.
 
 Opening brackets now leave the traveler’s hat and face clear. A grid sweep checked 29,141 relative positions, leaving at least two corners visible throughout. Build and three reruns passed, and the new 320-pixel landing image shows the near-side bracket clear of the face. The preceding flight change passed 964 local checks with 86 skipped plus design, plan and pin validation.
+
+### December 14 · Evening on the square
+
+Inspired by the owner's Bellwether Quay study, the workshop, café and boarding house now have hand-drawn dormers, tile courses, shaded eaves, timberwork, recessed glass and shadows on the street. The trim is drawn once per building texture at double resolution and shares its existing fade and door. The café retains its live progress plaque. Exterior lights pool around each window using the existing weather and time signal. No screenshots are loaded as scenery.
+
+Captured the square before and after at 320 and 1440 during day, dusk and night. After visual review the planters were moved clear of the workshop sign and doorway. Build, 965 local tests (86 skipped), design, plan, pin checks and ten Chromium regressions passed, including the two cold starts, day and night doors, camera zoom, enlarged text, and actual dawn and dusk foliage. No physical phone approval implied.

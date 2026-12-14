@@ -15,7 +15,7 @@ import {lowerProgressSchema} from '../src/game/lower-pumpworks.ts';
 import {applyPumpworks,fieldMaterialCost,MAX_FIELD_REVISION,equippedArmor,fieldArmor,resolveArmorContact,freshPumpworks,pumpworksRecordSchema,type PumpworksAction,type PumpworksPlace,type PumpworksState} from '../src/game/pumpworks.ts';
 import {FIRST_AID_CHECKPOINT} from '../src/game/shared-field.ts';
 import {equippedFieldWeapon,type FieldWeapon} from '../src/game/field-weapons.ts';
-import {advanceWeaponPractice} from '../src/game/weapon-practice.ts';
+import {advanceWeaponPractice,practiceReport,practiceRewards} from '../src/game/weapon-practice.ts';
 
 const receiptSchema=z.object({id:z.uuid(),request:z.string().max(350),message:z.string().max(500)}).strict();
 export type FieldReceipt=z.infer<typeof receiptSchema>;
@@ -40,7 +40,8 @@ export async function recordDungeonPractice(
   });
   await db.query('update ih2.field_outings set state=$2 where player_id=$1',[id,next]);
  }
- return {marks,gained:marks-before};
+ const rewards=marks>before?practiceRewards(state.weaponPractice,{...state.weaponPractice,[weapon]:marks}):[];
+ return {marks,gained:marks-before,rewards};
 }
 
 export async function consumeDungeonOatcake(db:PoolClient,id:string){
@@ -194,7 +195,9 @@ export class FieldStore {
     if(client)await client.query('rollback');
     return applied;
    }
-   const {state,message}=applied;
+   const {state}=applied;
+   const message=action==='strike'||action==='counter'?
+    practiceReport(applied.message,practiceRewards(current.state.weaponPractice,state.weaponPractice)):applied.message;
    const receipts=receipt?[...current.receipts,{...receipt,message}].slice(-24):current.receipts;
    const encoded=JSON.stringify(pumpworksRecordSchema.parse(state));
    const save=current.saved
@@ -227,7 +230,7 @@ export class FieldStore {
     }
    }
    if(client)await client.query('commit');
-   return {...applied,record:{state,receipts,saved:true}};
+   return {...applied,message,record:{state,receipts,saved:true}};
   }catch(error){
    if(client)await client.query('rollback');
    throw error;

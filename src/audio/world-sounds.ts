@@ -12,6 +12,7 @@ export function effectChannel(cue:WorldCue):EffectChannel{
   return cue!=='equip'&&FIELD_CUES.some(c=>c===cue)?'combat':'activity';
 }
 export function cueLane(cue:WorldCue){
+  if(cue==='field-rank')return 'field-promotion';
   if(cue==='trade-rank'||cue==='trade-mastery')return 'promotion';
   if(cue==='opening')return 'opening';
   if(cue==='lunge'||cue==='double-croak'||cue==='splash'||cue==='briar-rustle'||cue==='sweep'||cue==='pressure')return 'warning';

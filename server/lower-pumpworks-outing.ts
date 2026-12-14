@@ -16,7 +16,7 @@ import {advanceLowerEnemy, collectorSalvageRemaining, clearedField, distance, en
   lowerStrikeContact, resolveLowerStrike, orchardSnackRemaining, ORCHARD_SNACK_HEAL, validDraw, lowerThreat, type LowerClaim, type LowerEnemy, type LowerEnemyId,
   type LowerInput, type LowerProgress, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {clearSegment, type Point, type Stop} from '../src/game/world.ts';
-import {lowerContactPractice, WEAPON_SKILL_NAMES, weaponRank} from '../src/game/weapon-practice.ts';
+import {practiceReport,lowerContactPractice, WEAPON_SKILL_NAMES, weaponRank} from '../src/game/weapon-practice.ts';
 import type {TownPosition} from './live-store.ts';
 import type {FieldStore} from './field-store.ts';
 import {LowerSalvageBlocked,type LowerWorksStore} from './lower-pumpworks-store.ts';
@@ -227,7 +227,7 @@ export class LowerWorksOuting {
       outing.impact={kind:'clear',point:enemy.position,from:feet,weapon,until:now+570};
       const cleared=enemy.id==='collector'?'The Collector is quiet. Its chest is unlocked.':
         enemy.id==='crawler'?'Valve crawler down. The Archive chest is unlocked.':'Filter mite down.';
-      return {ok:true,message:cleared+advance};
+      return {ok:true,message:practiceReport(cleared+advance,skill?.rewards??[])};
     }
     if(enemy.id==='collector')outing.counterUsed=true;
     if(outing.challenge.status!=='fighting')outing.fightPractice=earned;

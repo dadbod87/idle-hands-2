@@ -1,7 +1,8 @@
-export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell','double-croak','pair-step','hart-echo','hart-dodge','hart-reflect'] as const;
+export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell','double-croak','pair-step','hart-echo','hart-dodge','hart-reflect','field-rank'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
+ 'field-rank':{body:587.33,tail:880,seconds:.172,noise:0,gain:.112},
  'hart-echo':{body:440,tail:660,seconds:.177,noise:0,gain:.124},
  'hart-dodge':{body:740,tail:1480,seconds:.137,noise:.08,gain:.082},
  'hart-reflect':{body:196,tail:988,seconds:.173,noise:.18,gain:.128},
@@ -46,7 +47,14 @@ export function renderFieldCue(cue:FieldCue,rate:number){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   const grain=(seed/4294967296-.5)*2;
   let sample=fade*(Math.sin(phase)*(1-noise)+grain*noise);
-  if(cue==='hart-echo'){
+  if(cue==='field-rank'){
+   // Leave the initial impact free. Two brass overtones bloom together
+   // like a struck medal, distinct from the rising opening cue.
+   const t=Math.max(0,i/rate-.047);
+   const env=Math.sin(Math.PI*t/(seconds-.047))**2;
+   sample=env*(.63*Math.sin(2*Math.PI*body*t)+.34*Math.sin(2*Math.PI*tail*t)+
+    .12*Math.sin(2*Math.PI*body*2.02*t));
+  }else if(cue==='hart-echo'){
    // The same struck glass answers from further away.
    const t=i/rate;
    const note=(time:number)=>time<=0||time>=.08?0:Math.sin(Math.PI*time/.08)**2*

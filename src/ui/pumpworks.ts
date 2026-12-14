@@ -23,7 +23,7 @@ import {ARMOR_MATERIAL_COST,armorCondition,armorConditionLabel,isJerkinCondition
 import {weaponRecovery,type TrainingAction,trainingHealth,trainingMana} from '../game/adventurer-attributes.ts';
 import {FINISHING_MS,finishingReady,tradePracticeLabel} from '../game/trade-practice.ts';
 import {sharedFieldInputSchema,type SharedFieldInput,type SharedFieldReply,type SharedFieldView} from '../game/shared-field.ts';
-import {practiceRewards,learnedReach,practiceStatus,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
+import {weaponRankNotes,practiceReport,practiceRewards,learnedReach,practiceStatus,nextPumpworksPracticeBonus,PUMPWORKS_TRAINING_RANK,WEAPON_RANK_MARKS,WEAPON_SKILL_NAMES,weaponRank} from '../game/weapon-practice.ts';
 import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type FieldArmor,type VestFinish} from '../game/field-appearance.ts';
@@ -275,11 +275,12 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     }
     return savePumpworks(storage,expected,action,place);
    });
-   const gains=result.ok&&onField&&(action==='strike'||action==='counter')?
-    practiceRewards(before.weaponPractice,result.state.weaponPractice):[];
+   const contact=result.ok&&onField&&(action==='strike'||action==='counter');
+   const gains=contact?practiceRewards(before.weaponPractice,result.state.weaponPractice):[];
+   if(contact&&weaponRankNotes(before.weaponPractice,result.state.weaponPractice).length)host.cue('field-rank');
    // Put the new benefit on the first line of the compact, scrollable
    // readout. The full encounter result stays in Recent field notes.
-   const report=(message:string)=>host.feedback(gains.length?gains.join(' · ')+'. '+message:message);
+   const report=(message:string)=>host.feedback(practiceReport(message,gains));
    const missed=result.ok&&!before.overtime?laundry.observe(before,action,result.state):undefined;
    if(result.ok&&(action==='collect-forge'||action==='collect-stamp'))host.reward();
    const equipped=result.ok?fieldEquipCue(action):undefined;

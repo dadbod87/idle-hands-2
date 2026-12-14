@@ -97,3 +97,9 @@ export function practiceRewards(before:WeaponMarks={},after:WeaponMarks={}){
  }
  return rewards;
 }
+
+// Keep a new benefit on the first line even on a narrow field readout.
+// Replay uses the saved line rather than recalculating from a later rank.
+export function practiceReport(message:string,rewards:readonly string[]){
+ return rewards.length?rewards.join(' · ')+'. '+message:message;
+}

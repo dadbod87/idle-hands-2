@@ -1,3 +1,5 @@
+import {renderFieldCue} from '../src/audio/combat-cues.ts';
+import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {splashExit,splashReturn,lungeReturn} from '../src/game/sluice-route.ts';
 import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
@@ -1549,7 +1551,16 @@ for(const [width,marks,bonus] of [[320,10,'+1 counter damage'],[667,20,'+0.15 ti
  test('Confirmed skill gains explain the next benefit · '+width,async({browser},info)=>{
   const page=await browser.newPage({viewport:{width,height:width===667?375:width===320?640:800},hasTouch:width<1000});
   try{
+   const sounded=()=>page.evaluate(()=>(window as any).__rankAudio as number[]);
    await page.addInitScript(marks=>{
+    localStorage.setItem('ih2:world-effects','on');
+    const heard:number[]=[];
+    Object.defineProperty(window,'__rankAudio',{get:()=>heard});
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+     if(this.buffer&&!this.loop)heard.push(this.buffer.length);
+     start.apply(this,args);
+    };
     if(localStorage.getItem('ih2:pumpworks:v1'))return;
     localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:15,y:9}}));
     localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'equipped',
@@ -1561,6 +1572,9 @@ for(const [width,marks,bonus] of [[320,10,'+1 counter damage'],[667,20,'+0.15 ti
    await page.locator('[data-counter-ready]').waitFor({timeout:2800});
    await page.keyboard.press('Space');
    await expect(page.locator('#feedback')).toContainText(bonus,{timeout:2000});
+   const notes=await sounded();
+   expect(notes.filter(n=>n===renderFieldCue('field-rank',AUDIO_RATE).length)).toHaveLength(1);
+   expect(notes).toContain(renderFieldCue('counter',AUDIO_RATE).length);
    const earned=(await read(page))!.state;
    expect(earned.weaponPractice?.rod).toBe(marks+2);
    expect(earned.fight?.health??0).toBe(marks===10?1:0);
@@ -1568,6 +1582,7 @@ for(const [width,marks,bonus] of [[320,10,'+1 counter damage'],[667,20,'+0.15 ti
    await page.reload();
    await expect.poll(async()=>(await read(page))?.state.weaponPractice?.rod).toBe(marks+2);
    await expect(page.locator('#feedback')).not.toContainText(bonus);
+   expect(await sounded()).not.toContain(renderFieldCue('field-rank',AUDIO_RATE).length);
   }finally{await page.close();}
  });
 }

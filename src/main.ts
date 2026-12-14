@@ -766,7 +766,9 @@ const town=townMode?new TownClient({
   if(!previous||previous.playerId!==view.playerId||previous.state.revision!==view.state.revision)refreshSewingJournal(body,town);
   if(previous?.playerId===view.playerId&&previous.serverInstance===view.serverInstance&&
      view.state.revision>previous.state.revision){
-   for(const note of weaponRankNotes(previous.state.weaponPractice,view.state.weaponPractice))
+   const promotions=weaponRankNotes(previous.state.weaponPractice,view.state.weaponPractice);
+   if(promotions.length&&(session.room==='pumpworks'||isLowerRoom(session.room)))music.cue('field-rank');
+   for(const note of promotions)
     fieldNotes.record(view.playerId,note,view.serverAt);
   }
   if(session.room==='pumpworks'&&view.state.fight&&panel.open){

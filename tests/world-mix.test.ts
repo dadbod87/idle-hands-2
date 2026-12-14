@@ -52,6 +52,8 @@ test('combat warnings survive a swing, contact and an unrelated pickup',async t=
  sounds.play('contact');
  for(const cue of ['hart-echo','hart-dodge','hart-reflect'] as const)assert.equal(sounds.play(cue),undefined);
  assert.equal(active.size,0);
+ sounds.play('field-rank');
+ assert.equal(active.size,0);
  sounds.play('door');
  assert.equal(active.size,1);
  sounds.disable();
@@ -107,4 +109,14 @@ test('Stormhart casting, dodging and returning lightning obey the combat slider 
  assert.equal(cueLane('hart-dodge'),'impact');
  assert.equal(cueLane('hart-reflect'),'impact');
  assert.notEqual(cueLane('hart-echo'),cueLane('hart-dodge'));
+});
+
+import {renderFieldCue} from '../src/audio/combat-cues.ts';
+test('combat promotion leaves the attack audible and takes no voice from the next warning',()=>{
+ const rate=22050,clip=renderFieldCue('field-rank',rate);
+ assert.equal(effectChannel('field-rank'),'combat');
+ for(const voice of ['counter','lunge','opening','stamp','swing','trade-rank'] as const)
+  assert.notEqual(cueLane('field-rank'),cueLane(voice));
+ assert.ok(clip.slice(0,Math.floor(.047*rate)).every(n=>n===0));
+ assert.ok(clip.some(n=>Math.abs(n)>.06));
 });

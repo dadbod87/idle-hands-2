@@ -681,3 +681,11 @@ After hosting Pip, Marlow or Jun in solo play, ask them about the missing biscui
 ### A quiet ending
 
 The final ruling reveals an [original illustration of the contents](biscuit-ending.png). The phone regression starts with six signatures and two supported rulings. It checks the hint and absence of an image source after a wrong answer, the full picture below the sticky header at 320 × 640 after the correct answer, and the saved ending after reopening. Three NPC routes passed with the illustration present, including the closed case from Marlow. Fifteen focused tests passed. The preceding 8145c493 build passed 952 unit checks with 85 skipped, plus design, plan and pinned skill checks.
+
+### Two feet, two forecasts
+
+![Private amber counter target on the reduced-motion phone](private-meadow-ring.png)
+
+A second browser entering the fight could replace the first player's dodge instructions with a party damage message. On a reduced-motion phone the instructions advanced while the private ring was missing. The scene cached the initial attack frame against the paused ambient clock. The exchange now redraws from its own elapsed time with static poses. The next ring and instruction share a reveal time, and [party feedback has its own line](meadow-arrival.png).
+
+Run tools/check-meadow-pair.mjs against tools/combat-rehearsal.mjs with a fresh disposable rehearsal cluster and built web assets. This uses two fictional residents at distinct starting positions, keyboard Spark at 1280 and touch Spark and Shelter at 390 with reduced motion. The second arrival and the first resident’s step prompt were visible together. The phone screenshot contained 381 amber ring pixels near the character. The desktop player moved clear, attacked and kept health. The other held position and healed with Shelter. The cluster was stopped after the run. This checks real local commands and a rendered browser frame. Physical hardware and uncoached feedback remain open.

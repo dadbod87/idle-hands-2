@@ -89,11 +89,14 @@ export class TownCommonsLife{
   const visibleWings=enabled?visibleMask(camera,wingAreas):0;
   const riverVisible=enabled&&camera.top<385&&camera.bottom>=319;
   const visible=!document.hidden&&camera.left<center.x+176&&camera.right>center.x-100&&camera.top<center.y+60&&camera.bottom>center.y-140;
-  const cue=visible?meadowCue(performance.now()):'none';
+  const now=performance.now();
+  const cue=visible?meadowCue(now):'none';
   const dynamic=enabled&&(cue!=='none'||visiblePondLife!==0||visibleRings!==0||visibleWings!==0||riverVisible);
   // Static damage labels still have to appear and expire with motion off.
-  const showingCast=visible&&!!(currentCast(performance.now())||meadowLoot(performance.now()));
-  const bucket=dynamic||showingCast||visible&&counterMark(performance.now())?Math.floor(ms/100):0;
+  const showingCast=visible&&!!(currentCast(now)||meadowLoot(now));
+  // Ambient time stops under reduced motion. Damage, private marks and
+  // clearing the ring still follow the exchange clock on a still screen.
+  const bucket=showingCast||visible&&counterMark(now)?Math.floor(now/100):dynamic?Math.floor(ms/100):0;
   const rest=hartAnchor(camera.top);
   if((cue==='none'||this.hartY===rest.y)&&showingCast===this.showingCast&&cue===this.cue&&bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
      visibleRings===this.visibleRings&&visibleWings===this.visibleWings&&riverVisible===this.riverVisible)return;
@@ -110,7 +113,7 @@ export class TownCommonsLife{
    this.hartY=rest.y;
    drawHart(this.hart,ms,enabled,rest);
    this.exchange??=new StormExchange(this.surface);
-   this.exchange.draw(player,enabled,rest);
+   this.exchange.draw(player,enabled,rest,now);
   }else {this.hart?.clear();this.exchange?.draw(undefined,false,rest);}
   if(cue!=='none')paintStorm(this.view,cue,enabled?ms:0);
   this.moorhen=visiblePondLife&1?moorhenPose(ms,enabled):null;

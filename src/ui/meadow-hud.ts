@@ -1,7 +1,7 @@
 import {meadowTempo} from '../game/meadow-tempo.ts';
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import {stormActionTime,clearMark,awakening,newStormReward,stormPreview,huntHealth,HUNT_HP,MOVES,stormPhase,type Move,type StormView} from '../game/stormhart.ts';
-import {showMeadowLoot,castInMeadow,currentCast,meadowSignal} from '../art/storm-weather.ts';
+import {showMeadowLoot,castInMeadow,currentCast,MARK_REVEAL_MS,meadowSignal} from '../art/storm-weather.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import './meadow-hud.css';
 
@@ -11,15 +11,21 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
  bar.innerHTML='<div><strong>Stormhart</strong><progress aria-label="Storm strength"></progress><span></span></div><div class="vitality"><strong>♥ You <small></small></strong><progress max="100" aria-label="Your hunt health"></progress><span></span></div><output></output><nav aria-label="Storm moves"></nav>';
  parent.append(bar);
  const hp=bar.querySelector('progress')!,strength=bar.querySelector('span')!,hint=bar.querySelector('output')!;
+ const instruction=document.createElement('span'),outcome=document.createElement('span');
+ instruction.className='meadow-instruction';outcome.className='meadow-outcome';
+ hint.append(instruction,outcome);
  const life=bar.querySelector('.vitality progress') as HTMLProgressElement;
  const number=bar.querySelector('.vitality span')!;
  const delta=bar.querySelector('small')!;
  let priorHP=100;
  let lastTempo=-1;
- let view:StormView|undefined,anchor=0,busy=false,message='',until=0,visible=false;
+ let view:StormView|undefined,anchor=0,busy=false,message='',until=0,visible=false,failed=false;
  let currentFeet:{x:number;y:number}|undefined;
  const clock=()=>view!.clock+performance.now()-anchor;
- const flash=(text:string)=>{message=text;until=performance.now()+1700};
+ const flash=(text:string,error=false)=>{
+  if(!error&&failed&&performance.now()<until)return;
+  message=text;failed=error;until=performance.now()+1700;
+ };
  const receive=(next:StormView)=>{
   if(!Number.isInteger(next.version)||view&&(view.version>next.version||view.version===next.version&&view.clock>=next.clock))return;
   const f=next.fight,prev=view?.fight;
@@ -56,8 +62,8 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
      sound(won?'bell':me?.evaded?'pond-mid':move==='shelter'?'counter':'thud');
     },won?420:930);
    }
-   if(!r.ok)flash('Check your footing and the next beat.');
-  }catch{flash('Lost contact · check Atlas before retrying.');}
+   if(!r.ok)flash('Missed beat · check footing',true);
+  }catch{flash('Lost contact · check Atlas',true);}
   finally{busy=false;paint(visible);}
  }
  const labels={spark:'Spark',shelter:'Shelter',echo:'Echo'};
@@ -121,8 +127,17 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   const cue=!phase.ready?(r.lastHunt===view.hunt?'+1 shard'+(r.lastRare?' · +1 prism':'')+(r.lastSeal?' · +1 seal':''):'Calm')+' · Returns in '+left+'s':
     !f?'Strike, guard, or prime the next hit':stun?(health?'Stunned':'Down · recover at 60 HP')+' · '+(left+5*(self!.stun-phase.beat-1))+'s':
     (self?.mark?(phase.surge&&!spent&&!clear?'Lightning · dodge or Shelter':step):phase.surge?'Lightning · Shelter':phase.beat%3===1?'Lightning next':f.echo?'Echo ready +4':'Clear')+' · '+left+'s';
-  const text=cast&&!cast.won&&cast.age>=900?(cast.evaded?'Dodged · no damage':cast.move==='shelter'?'Blocked'+(cast.change?' · +'+cast.change+' HP':''):(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):phase.ready&&!phase.surge&&performance.now()<until?message:cue;
-  if(hint.textContent!==text)hint.textContent=text;
+  // The private mark and the party's last hit can change independently.
+  // A late arrival must never cover the next dodge or lightning warning.
+  const response=cast&&!cast.won&&cast.age>=900?(cast.evaded?'Dodged · no damage':cast.move==='shelter'?'Blocked'+(cast.change?' · +'+cast.change+' HP':''):(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):'';
+  const activeMessage=performance.now()<until&&phase.ready?message:'';
+  const detail=failed&&activeMessage?activeMessage:response||activeMessage;
+  const waitingForMark=!!cast&&!cast.won&&cast.age<MARK_REVEAL_MS&&!stun&&!!self?.mark;
+  const prompt=waitingForMark?'Setting next ring':cue;
+  if(instruction.textContent!==prompt)instruction.textContent=prompt;
+  if(outcome.textContent!==detail)outcome.textContent=detail;
+  const footing=!self?.mark||stun||waitingForMark?'none':clear?'clear':'inside';
+  if(bar.dataset.footing!==footing)bar.dataset.footing=footing;
   bar.classList.toggle('surge',lightning);
   if(bar.querySelector('nav')!.hidden===phase.ready)bar.querySelector('nav')!.hidden=!phase.ready;
   buttons.forEach(({b,name,risk},i)=>{

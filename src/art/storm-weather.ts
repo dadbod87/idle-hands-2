@@ -57,6 +57,7 @@ export function stormStrike(elapsed:number){
 // Only an accepted local command may originate a cast from this traveler.
 type Exchange={mark?:Mark;evaded?:boolean;crest?:boolean;move:Move;start:number;dealt:number;change:number;won:boolean;surge:boolean};
 let exchange:Exchange|undefined;
+export const MARK_REVEAL_MS=1150;
 export function castInMeadow(event:Exchange){exchange=event}
 export function currentCast(now:number){
  if(!exchange||now<exchange.start||now-exchange.start>=1800)return;

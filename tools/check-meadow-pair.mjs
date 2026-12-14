@@ -1,0 +1,85 @@
+// Run only with the local, disposable combat rehearsal.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+const root='http://127.0.0.1:4396',folder='.local/meadow-pair';
+const browser=await chromium.launch({channel:'chrome'});
+const errors=[];
+async function enter(path,width,height){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:width<1000?'reduce':'no-preference'});
+ page.setDefaultTimeout(12000);
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(root+'/'+path);
+ await page.waitForURL('**/play?**');
+ await page.locator('#meadow-fight [data-move=spark]:enabled').waitFor();
+ return page;
+}
+async function cast(page,move='spark'){
+ const control=page.locator('#meadow-fight [data-move='+move+']:enabled');
+ await control.waitFor();
+ const request=page.waitForResponse(r=>r.url()===root+'/api/town/storm'&&r.request().method()==='POST');
+ if(page.viewportSize().width<1000)await control.tap();
+ else await page.keyboard.press(move==='spark'?'1':'2');
+ const reply=await request;
+ assert.equal(reply.status(),200);
+ return (await reply.json()).fight.you;
+}
+const capture=(page,name)=>page.screenshot({path:folder+'/'+name+'.png'});
+// Sample the composited canvas under the phone player's feet. The HUD can
+// advance while a reduced-motion scene is still showing a stale frame.
+async function checkRing(page){
+ const cutoff=Date.now()+1000;
+ let gold=0;
+ do{
+  const png=await page.screenshot({clip:{x:145,y:360,width:100,height:86}});
+  gold=await page.evaluate(async data=>{
+   const image=new Image();
+   image.src='data:image/png;base64,'+data;
+   await image.decode();
+   const canvas=document.createElement('canvas');
+   canvas.width=image.width;canvas.height=image.height;
+   const ctx=canvas.getContext('2d');
+   ctx.drawImage(image,0,0);
+   const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+   let count=0;
+   for(let i=0;i<pixels.length;i+=4){
+    if(pixels[i]>=250&&Math.abs(pixels[i+1]-207)<5&&Math.abs(pixels[i+2]-117)<5)count++;
+   }
+   return count;
+  },png.toString('base64'));
+ }while(gold<110&&Date.now()<cutoff);
+ console.log('Private ring pixels',gold);
+ assert.ok(gold>=110,'The amber ring must appear while motion is reduced');
+}
+try{
+ await mkdir(folder,{recursive:true});
+ const [a,b]=await Promise.all([enter('hart',1280,800),enter('hart-peer',390,844)]);
+ try{
+  const mark=(p,state)=>p.locator('#meadow-fight[data-footing='+state+']');
+  const first=await cast(a);
+  await mark(a,'inside').waitFor();
+  await a.locator('.meadow-outcome:empty').waitFor({state:'attached'});
+  const peer=await cast(b);
+  assert.notDeepEqual(first.mark,peer.mark);
+  await a.locator('.meadow-outcome').filter({hasText:/Arrival|Hit/}).waitFor();
+  assert.match(await mark(a,'inside').locator('output').innerText(),/Step out/);
+  await capture(a,'arrival');
+  await a.keyboard.down('a');
+  try{await mark(a,'clear').waitFor({timeout:2200});}
+  finally{await a.keyboard.up('a');}
+  await mark(b,'inside').waitFor();
+  await checkRing(b);
+  await Promise.all([capture(a,'safe'),capture(b,'marked')]);
+  const next=await cast(a);
+  assert.equal(next.evaded,true);
+  assert.equal(next.health,first.health);
+  const guarded=await cast(b,'shelter');
+  assert.equal(guarded.evaded,false);
+  assert.ok(guarded.health>peer.health);
+  await mark(b,'inside').waitFor();
+  await b.locator('.meadow-outcome').filter({hasText:'Blocked'}).waitFor();
+  await capture(b,'guard');
+  assert.deepEqual(errors,[]);
+  console.log('Separate marks, arrival, private step, dodge and Shelter passed');
+ }catch(e){await Promise.all([capture(a,'failed-a'),capture(b,'failed-b')]);throw e;}
+}finally{await browser.close();}

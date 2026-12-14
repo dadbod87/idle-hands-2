@@ -25,6 +25,7 @@ const types={'.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jp
 const seats=[
  {name:'Fern',path:'/hopper',room:'pumpworks',position:{x:12.42,y:11.85}},
  {name:'Rowan',path:'/bear',room:BRIAR_HOLLOW,position:HOLLOW_START},
+ {name:'Lark',path:'/hart-peer',room:'square',position:{x:MEADOW.point.x+.65,y:MEADOW.point.y}},
  {name:'Hazel',path:'/hart',room:'square',position:MEADOW.point}
 ];
 let app;

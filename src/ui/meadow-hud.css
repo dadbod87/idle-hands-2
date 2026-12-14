@@ -80,3 +80,9 @@ html[data-reduce-motion] #meadow-fight.waiting output::after{display:none}
  #meadow-fight button[data-move]{flex:1 1 0;font-size:11px}
  #meadow-fight button em{font-size:10px}
 }
+/* Fit party receipts in the two lines already reserved for the next move. */
+#meadow-fight .meadow-outcome {font-size:.9em;color:#fff1d3;font-variant-numeric:tabular-nums}
+#meadow-fight .meadow-outcome:empty {display:none}
+#meadow-fight[data-footing=clear] .meadow-instruction {color:#96ffdc}
+#meadow-fight[data-footing=inside] .meadow-instruction {color:#ffdc8c}
+#meadow-fight[data-footing=clear] .meadow-instruction::before {content:"✓ ";font-weight:bold}

@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import {dodgeSteps} from '../art/meadow-steps.ts';
 import {clearMark,STORM_RADIUS,MEADOW_RADIUS} from '../game/stormhart.ts';
-import {center,counterMark,currentCast,meadowLoot} from '../art/storm-weather.ts';
+import {center,counterMark,currentCast,MARK_REVEAL_MS,meadowLoot} from '../art/storm-weather.ts';
 import type {Point} from '../game/world.ts';
 
 export class StormExchange{
@@ -51,7 +51,7 @@ export class StormExchange{
     .setPosition(x,y-99).setVisible(age>=900);
   }
   const mark=counterMark(now);
-  if(mark&&Math.hypot((player.x+.5)*32-center.x,(player.y+.5)*32-center.y)<=MEADOW_RADIUS*32&&(!cast||cast.age>=1150)){
+  if(mark&&Math.hypot((player.x+.5)*32-center.x,(player.y+.5)*32-center.y)<=MEADOW_RADIUS*32&&(!cast||cast.age>=MARK_REVEAL_MS)){
    const x=(mark.x+.5)*32,y=(mark.y+.5)*32,r=STORM_RADIUS*32;
    const safe=clearMark(mark,player),tone=safe?0x95ffe2:0xffcf75;
    this.ground.fillStyle(0xc84626,safe?.10:.23).fillCircle(x,y,r);

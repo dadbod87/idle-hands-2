@@ -172,3 +172,7 @@ With effects on, a short rising chime follows a trade promotion. The fourth note
 ## Follow a biscuit lead into town
 
 Once Pip, Jun or Marlow signs your solo guestbook, find them in **Places** and ask about the tin. Their stories change after each ruling. **Open the biscuit case** goes straight to the current question. A wrong answer gives a hint and keeps all your signatures. After the final ruling, ask any of the three to read the findings.
+
+## Share a hunt, keep your footing
+
+In the company’s South Meadow, the broken white circle marks the hunting ground. The solid amber ring belongs to you. Follow a small arrow out of that ring, stay inside the white line and wait for the clear check mark before attacking again. A teammate’s hit appears below your instructions. Prefer to stand your ground? Shelter can restore health and counter lightning.

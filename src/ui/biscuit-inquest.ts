@@ -1,3 +1,4 @@
+import {guestMark} from '../art/guest-seals.ts';
 import {biscuitNest} from '../art/biscuit-nest.ts';
 import {biscuitKey,biscuitProgress,inquiries,testimony,guestRecollection} from '../game/biscuit-inquest.ts';
 import {visitors} from '../game/open-house.ts';
@@ -53,6 +54,7 @@ export function inquest(owner:string,read:()=>boolean[]|undefined,visit:(index:n
    for(const i of [2*n,2*n+1]){
     const quote=document.createElement('p');
     quote.textContent=visitors[i][0]+' · “'+testimony[i]+'”';
+    quote.prepend(guestMark(i));
     entry.append(quote);
    }
    record.append(entry);
@@ -75,6 +77,7 @@ export function inquest(owner:string,read:()=>boolean[]|undefined,visit:(index:n
    }
    const quote=document.createElement('li');
    quote.textContent=visitors[index][0]+' · “'+testimony[index]+'”';
+   quote.prepend(guestMark(index));
    clues.append(quote);
   }
   if(progress.missing.length){
@@ -121,6 +124,7 @@ export function guestConversation(id:string,owner:string,read:()=>WorkshopState,
   root.hidden=!story;
   if(!story)return;
   line.textContent='“'+story.line+'”';
+  line.prepend(guestMark(story.seat));
   const names=story.missing.map(i=>visitors[i][0].replace(/^The /,'the '));
   lead.textContent=story.closed?'Case closed.':names.length?
    'You still need a statement from '+names.join(' and ')+'.':'Both witnesses have signed. You can rule now.';

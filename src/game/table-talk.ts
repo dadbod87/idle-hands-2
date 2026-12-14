@@ -1,6 +1,6 @@
 import {visitors} from './open-house.ts';
 
-// Each pair has a single conversation. Seating order never changes the punchline.
+// Each pair has two courses. Seating order never changes the punchline.
 const exchanges:Record<string,readonly [string,string]>={
  '0-1':['I brought the menu back. Somebody ate the corner.','That was the children’s portion.'],
  '0-2':['There’s a boot in my book bag.','Keep it. I’ve got a spare foot coming on Thursday.'],
@@ -19,10 +19,29 @@ const exchanges:Record<string,readonly [string,string]>={
  '4-5':['The fine doubles for every hour you’re late.','I’ve seen your clock. I’ll risk it.'],
 };
 
-export function tableTalk(signed:readonly boolean[],first:number,second:number){
+// A second round follows the first joke without spending food or recording a visit.
+const seconds:typeof exchanges={
+ '0-1':['The children sent me a thank-you note.','They signed it in crumbs. Please keep it flat.'],
+ '0-2':['It’s Thursday. Where do I deliver this foot?','Leave it on the step. It knows the way from there.'],
+ '0-3':['I brought a letter of apology from the chair.','In pencil. It knows how I feel about permanent markers.'],
+ '0-4':['My parcel says NEXT DAY.','That’s a lovely theory.'],
+ '0-5':['Your paw print went through to the next parcel.','Then I’ll have that one too, thank you.'],
+ '1-2':['I’ve put curtains up in the boot.','Lovely. Could you open them? I’m trying to find my toes.'],
+ '1-3':['The waltz is coming along nicely.','We’ve entered the pairs competition. It’s bringing a stool.'],
+ '1-4':['Could I pay last month’s rent tomorrow?','You already did. I’ll give you yesterday’s receipt.'],
+ '1-5':['Where did you find my lease?','Under L. We’ve had a word with the clerk.'],
+ '2-3':['Did the footstool like the sock?','Very much. It’s asked for three more.'],
+ '2-4':['You woke the whole street.','You asked for a call at six. I didn’t catch the house number.'],
+ '2-5':['There are five wet paw prints on my floor.','I went back to check.'],
+ '3-4':['The chair would like a cushion.','Of course. Has it mentioned any allergies?'],
+ '3-5':['The chair has decided to pay the fine.','Excellent. We accept loose change from between the cushions.'],
+ '4-5':['Your fine is now a hundred and twenty years overdue.','It was nine when I sat down.'],
+};
+
+export function tableTalk(signed:readonly boolean[],first:number,second:number,course:1|2=1){
  if(first===second||!Number.isInteger(first)||!Number.isInteger(second)||!signed[first]||!signed[second])return;
  const a=Math.min(first,second),b=Math.max(first,second);
- const lines=exchanges[a+'-'+b];
+ const lines=(course===2?seconds:exchanges)[a+'-'+b];
  if(!lines)return;
- return [{name:visitors[a][0],line:lines[0]},{name:visitors[b][0],line:lines[1]}];
+ return [{seat:a,name:visitors[a][0],line:lines[0]},{seat:b,name:visitors[b][0],line:lines[1]}];
 }

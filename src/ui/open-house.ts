@@ -1,3 +1,4 @@
+import {guestMark} from '../art/guest-seals.ts';
 import {acceptsGuest,signedRooms,visitors,visitKey} from '../game/open-house.ts';
 import type {WorkshopState} from '../game/live-workshop.ts';
 import {roomDesigns} from '../game/room-plans.ts';
@@ -22,6 +23,7 @@ export function guestbook(){
   note.textContent=signed[i]?'“'+visitor[1]+'” — '+visitor[0]:
    !ready?'Match all six nooks to invite '+visitor[0]+'.':
    !inside?'Return to your workshop to host '+visitor[0]+'.':'Your guest is at the door.';
+  note.prepend(guestMark(i));
   invite.hidden=!!signed[i]||!inside||!ready;
   invite.textContent='Invite '+visitor[0];
   invite.onclick=()=>{

@@ -40,18 +40,28 @@ test('all six furnished rooms offer the ready visit first and skip recorded gues
 });
 
 import {tableTalk} from '../src/game/table-talk.ts';
-test('the fifteen table conversations need both signatures, in either seating order',()=>{
+test('both courses of the fifteen table conversations need both signatures, in either seating order',()=>{
  const lines=new Set<string>();
  for(let mask=0;mask<64;mask++){
   const signed=visitors.map((_,i)=>!!(mask&(1<<i)));
   for(let a=0;a<visitors.length;a++)for(let b=0;b<visitors.length;b++){
-   const talk=tableTalk(signed,a,b);
-   if(a===b||!signed[a]||!signed[b]){assert.equal(talk,undefined);continue;}
-   assert.ok(talk);
-   assert.deepEqual(talk,tableTalk(signed,b,a));
-   assert.deepEqual(talk.map(t=>t.name),[visitors[Math.min(a,b)][0],visitors[Math.max(a,b)][0]]);
-   lines.add(talk[1].line);
+   for(const course of [1,2] as const){
+    const talk=tableTalk(signed,a,b,course);
+    if(a===b||!signed[a]||!signed[b]){assert.equal(talk,undefined);continue;}
+    assert.ok(talk);
+    assert.deepEqual(talk,tableTalk(signed,b,a,course));
+    assert.deepEqual(talk.map(t=>t.name),[visitors[Math.min(a,b)][0],visitors[Math.max(a,b)][0]]);
+    lines.add(talk[1].line);
+   }
   }
  }
- assert.equal(lines.size,15);
+ assert.equal(lines.size,30);
+});
+
+import {guestSeal} from '../src/art/guest-seals.ts';
+test('each supper guest has their own self-contained seal',()=>{
+ const seals=visitors.map((_,seat)=>guestSeal(seat));
+ assert.equal(new Set(seals).size,visitors.length);
+ for(const svg of seals)assert.doesNotMatch(svg,/<image|<script|href=|foreignObject/i);
+ assert.throws(()=>guestSeal(visitors.length),RangeError);
 });

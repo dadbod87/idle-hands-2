@@ -10,6 +10,7 @@ class Node {
  constructor(tag){this.tag=tag;}
  children=[];dataset={};isConnected=true;hidden=false;disabled=false;value='';textContent='';
  append(...nodes){this.children.push(...nodes);}
+ prepend(...nodes){this.children.unshift(...nodes);}
  replaceChildren(...nodes){
   for(const node of this.children)if(typeof node==='object')node.isConnected=false;
   this.children=nodes;

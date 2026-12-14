@@ -30,3 +30,8 @@
 #panel-body .guest-recollection p:first-of-type {font:italic 1rem/1.4 Georgia,serif;color:#204433}
 #panel-body .guest-recollection button {min-height:44px;width:100%;white-space:normal;margin:0 0 .6rem}
 .biscuit-ending:not([hidden]) {display:block;width:min(100%,320px);height:auto;margin:.6rem auto;border-radius:.5rem}
+
+.guest-seal{float:left;margin:.08rem .5rem .15rem 0;width:2.25rem;max-width:36px;height:auto;filter:drop-shadow(0 2px 0 #573b2138)}
+.guestbook p,.table-talk [role=status] p,.case-notes p,.guest-recollection p,.biscuit-inquest>ol>li{display:flow-root}
+.table-talk [role=status] p{background:#fff6da;border:1px solid #b99b64;border-radius:.5rem;padding:.42rem .6rem;box-shadow:0 2px 0 #5135251c}
+.table-talk [role=status] p+p{background:#def0df;border-color:#779e84}

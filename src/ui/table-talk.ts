@@ -1,3 +1,4 @@
+import {guestMark} from '../art/guest-seals.ts';
 import {visitors} from '../game/open-house.ts';
 import {tableTalk} from '../game/table-talk.ts';
 
@@ -34,21 +35,28 @@ export function supper(read:()=>boolean[]|undefined,visit:(i:number)=>void){
   options(first,-1);
   options(second,Number(first.value));
   const b=Number(second.value);
+  let course:1|2=1;
   hear.textContent=signed[b]?'Listen in':'Plan a visit with '+visitors[b][0];
   hear.onclick=()=>{
    if(!root.isConnected)return;
    const fresh=read();
    if(!fresh||fresh.some((s,i)=>s!==signed[i])){paint();return;}
    if(!fresh[b]){visit(b);return;}
-   const exchange=tableTalk(fresh,Number(first.value),b);
+   const exchange=tableTalk(fresh,Number(first.value),b,course);
    if(!exchange)return;
-   lines.replaceChildren(...exchange.map(({name,line})=>{
+   lines.replaceChildren(...exchange.map(({seat,name,line})=>{
     const p=document.createElement('p'),speaker=document.createElement('strong');
     speaker.textContent=name;
-    p.append(speaker,' “'+line+'”');
+    p.append(guestMark(seat),speaker,' “'+line+'”');
     return p;
    }));
-   lines.scrollIntoView({block:'center'});
+   course=course===1?2:1;
+   hear.textContent=course===2?'Stay for seconds':'Listen again';
+   // Keep the focused replay control below the sticky Journal header,
+   // even when a landscape phone has room for only two lines per guest.
+   const head=root.closest('dialog')?.querySelector('.dialog-head');
+   hear.style.scrollMarginTop=((head?.getBoundingClientRect().height??0)+7)+'px';
+   hear.scrollIntoView({block:'start'});
   };
  }
  first.onchange=second.onchange=()=>paint();

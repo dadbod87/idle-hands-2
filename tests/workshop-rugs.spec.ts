@@ -369,7 +369,20 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   expect(await talk.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
   await expect(talk.getByRole('status').locator('p')).toHaveCount(2);
   await expect(talk.getByRole('status')).toBeInViewport({ratio:.99});
+  await expect(talk.locator('.guest-seal')).toHaveCount(2);
+  await talk.locator('.guest-seal').evaluateAll(images=>Promise.all(images.map(i=>(i as HTMLImageElement).decode())));
+  const aboveFold=()=>talk.getByRole('button').evaluate(el=>
+   el.getBoundingClientRect().top>=el.closest('dialog')!.querySelector('.dialog-head')!.getBoundingClientRect().bottom);
+  await expect(talk.getByRole('button',{name:'Stay for seconds'})).toBeInViewport({ratio:.99});
+  expect(await aboveFold()).toBe(true);
   await page.screenshot({path:info.outputPath('supper-'+width+'.png')});
+  await talk.getByRole('button',{name:'Stay for seconds'}).press('Enter');
+  await expect(talk.getByRole('status')).toContainText('signed it in crumbs');
+  await expect(talk.getByRole('status')).toBeInViewport({ratio:.99});
+  await expect(talk.getByRole('button',{name:'Listen again'})).toBeInViewport({ratio:.99});
+  expect(await aboveFold()).toBe(true);
+  await talk.getByRole('button',{name:'Listen again'}).press('Enter');
+  await expect(talk.getByRole('status')).toContainText('children’s portion');
   await talk.getByLabel('Second chair').selectOption('5');
   await expect(talk.getByRole('status')).toBeEmpty();
   await expect(talk.getByRole('button',{name:'Plan a visit with The Bailiff'})).toBeVisible();

@@ -867,3 +867,9 @@ Beveled plates, rivets, brick courses, lamp spill and shaded chest edges in the 
 ### December 14 · The Wheelhouse turns
 
 The 0559ac69 touch outing and a second run with the turning wheel both passed on the disposable Cypress fixture through the Collector reward and rematch. Checked the turn on a 320px view. The fixed axle sits over a shaded rim and eight turning spokes. The planks have grain, nail heads and shadows under the rails. The wheel uses a retained graphic, stops at a fixed pose under reduced motion and skips rotation updates off camera. The dashed route and walkable bounds are unchanged. Build passed.
+
+### December 14 · Stay for seconds
+
+In solo Table talk, all fifteen pairs can now carry on the conversation. A guest’s seal follows them from the guestbook to the table, town recollections and the statements in the biscuit case. The second course spends no food, grants no rewards and adds no save fields. Changing either chair clears both the conversation and the replay choice.
+
+Eleven focused browser cases passed. Inspecting the first 667×375 capture showed that centering the dialogue hid the replay control under the Journal header. Scrolling to the control with room for the header fixed this. Three reruns checked the button position explicitly. A separate Chrome pass exercised every pair and both courses at 320×640 and 667×375, confirming that the controls and last lines fit. The first unit run exposed a missing prepend method on the Journal’s simulated DOM. Fixed the harness and passed eight focused tests, including all 64 guest signature combinations. The full rerun is separate.

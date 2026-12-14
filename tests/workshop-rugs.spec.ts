@@ -254,3 +254,29 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   }finally{await page.close();}
  });
 }
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Plan a visit · follow the first invitation from a blank plan at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
+  try{
+   await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:9,y:10}})));
+   await page.goto('/');
+   await expect(page.locator('#location')).toHaveAttribute('data-room','workshop');
+   await page.locator('#journal').tap();
+   const panel=page.locator('.room-plans');
+   await panel.locator(':scope > summary').tap();
+   const visit=panel.getByRole('button',{name:/Plan a visit · Pip · 5 moves/});
+   const room=()=>page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+   const before=await room();
+   await visit.tap();
+   await expect(panel.getByLabel('Furniture plan',{exact:true})).toHaveValue('3');
+   expect(await room()).toBe(before);
+   for(let i=0;i<5;i++)await panel.getByRole('button',{name:/^Move /}).tap();
+   await panel.getByRole('button',{name:'Invite Pip'}).tap();
+   await expect(panel.locator('.guestbook')).toContainText('Finished a book');
+   await expect(panel.getByRole('button',{name:/Plan a visit · The tenant/})).toBeVisible();
+   await panel.locator('.guestbook').scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('first-guest.png')});
+  }finally{await page.close();}
+ });
+}

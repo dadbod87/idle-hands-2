@@ -1,5 +1,6 @@
 import {inquest} from './biscuit-inquest.ts';
 import {roomProject,benchLines,benchEstimate} from './bench-plan.ts';
+import {nextGuest,visitors} from '../game/open-house.ts';
 import {guestbook,signatures} from './open-house.ts';
 import {savedSlot,loadSlotOnOpen} from './saved-slot.ts';
 import {roomDesigns,designProgress,arrangeRoom,parsePlan,planKey,type Layout} from '../game/room-plans.ts';
@@ -35,6 +36,7 @@ export function roomPlans(host:Host){
  const button=(text:string)=>{
   const b=document.createElement('button');b.type='button';b.textContent=text;return b;
  };
+ const suggestion=button('');
  const recipe=button('Check recipe');
  const list=document.createElement('details');
  list.className='room-materials';
@@ -51,11 +53,12 @@ export function roomPlans(host:Host){
   }catch{/* personal slots report unavailable storage separately */}
  }
  firstPage();
- const mystery=inquest(owner,()=>host.owner()===owner?signatures(owner,host.read()):undefined,i=>{
+ function visit(i:number){
   select.value=String(i+3);
   choosePage();
   select.focus();
- });
+ }
+ const mystery=inquest(owner,()=>host.owner()===owner?signatures(owner,host.read()):undefined,visit);
  function paint(message=''){
   const state=host.read();
   const signed=signatures(owner,state);
@@ -73,6 +76,16 @@ export function roomPlans(host:Host){
    message='Browser storage unavailable. You can still try the designs.';
   }
   const design=roomDesigns[index-3];
+  const guest=(!design||signed[index-3])?nextGuest(state,signed):undefined;
+  suggestion.hidden=!guest;
+  if(guest){
+   const effort=guest.craft?guest.craft+' to craft':guest.moves?guest.moves+' move'+(guest.moves===1?'':'s'):'Room ready';
+   suggestion.textContent='Plan a visit · '+visitors[guest.index][0]+' · '+effort;
+   suggestion.onclick=()=>{
+    if(!root.isConnected||host.owner()!==owner)return;
+    visit(guest.index);
+   };
+  }
   const key=planKey(owner,index);
   heading.textContent=design?'Furniture plans · '+design.name:'Furniture plans';
   select.replaceChildren(...slots,...roomDesigns.map((r,i)=>new Option((signed[i]?'✓ ':'')+'Design · '+r.name,String(i+3))));
@@ -176,6 +189,6 @@ export function roomPlans(host:Host){
  select.onchange=choosePage;
  swap.onclick=()=>{current=!current;paint();};
  cancel.onclick=()=>paint();
- root.append(heading,help,select,preview,status,swap,apply,recipe,list,book.root,mystery.root,input,slot.rename,save,slot.remove,cancel);
+ root.append(heading,help,select,suggestion,preview,status,swap,apply,recipe,list,book.root,mystery.root,input,slot.rename,save,slot.remove,cancel);
  return root;
 }

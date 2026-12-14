@@ -74,6 +74,7 @@ import {FORGE_STOP,HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR}
 import {HOPPER_HEALTH,type PumpworksState} from '../game/pumpworks.ts';
 import {gardenFence} from '../game/garden-fence.ts';
 import {propertyBorder,frontWalk} from './PropertyBorder.ts';
+import {gestureFrame,poseGreeting} from './GesturePose.ts';
 import {TownGreetings} from './TownGreeting.ts';
 import {activeWave,waveRoom} from '../game/town-wave.ts';
 import type {EarnedHeadwear} from '../game/earned-headwear.ts';
@@ -2725,7 +2726,9 @@ export class WorldScene extends Phaser.Scene {
     wornCloth:{own:this.peerLocalKerchief?.ink.visible?this.peerLocalKerchief.key:null,
       peers:[...this.residentViews].filter(([,view])=>view.kerchief?.ink.visible).map(([id,view])=>({id,appearance:view.kerchief!.key}))},
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
-    steering:!!this.fieldSteering,waving:this.localWaveLabel?.visible===true,peerWaves:[...this.residentViews].filter(([,view])=>view.label.text.startsWith('Waves hello!\n')).map(([id])=>id),peerMotion:[...this.residentViews].map(([id,{motion,headwear}])=>({id,position:{...motion.position},facing:motion.facing,frame:motion.frame,hat:headwear?.visible?Number(headwear.frame.name):null,walking:motion.walking})),peerHeadwear:[...this.residentViews].filter(([,view])=>view.headwear?.visible).map(([id,view])=>({id,texture:view.headwear!.texture.key})),resting:!!this.bedPose?.visible,headwear:this.headwearLayer?.visible?{texture:this.headwearLayer.texture.key,frame:this.headwearLayer.frame.name,x:this.headwearLayer.x,y:this.headwearLayer.y}:null,canopyTransformWrites:this.canopyTransformWrites,glasshouse:this.glasshouseView?.texture.key??null,glasshouseOpening:{active:this.glasshouseGlint?.visible??false,count:this.glasshouseOpeningCount},workshopPrint:this.workshopPrintFrame?.visible?this.workshopPrint:null,sewingTable:{phase:this.sewingPhase,caption:this.sewingTableTag?.text??null},ordinaryBench:{caption:this.benchCard?.text??null,phase:this.benchPhase,recipe:this.benchRecipe,piece:this.benchPiece?.visible?this.benchPiece.texture.key:null},walkTarget:this.walkMark?.visible?{x:this.walkMark.x/TILE-.5,y:this.walkMark.y/TILE-.5}:null,commons:{signs:this.commonsSigns,life:this.commonsLife?.snapshot()??null,framing:this.room==='square'?commonsFrame(this.session.position,camera.width/camera.zoom,camera.height/camera.zoom):null,shelters:this.occluders.filter(o=>o.image instanceof Phaser.GameObjects.Graphics||o.image.texture.key==='market-hall-v1').map(o=>({alpha:o.image.alpha,x:o.x,y:o.y,width:o.width,height:o.height}))},camera:{zoom:camera.zoom,scrollX:camera.scrollX,scrollY:camera.scrollY,worldView:{x:camera.worldView.x,y:camera.worldView.y,width:camera.worldView.width,height:camera.worldView.height},matrix:Array.from(camera.matrixCombined.matrix).slice(0,6)},neighborhood:{yardItems:this.yardViews.map(v=>({texture:v.texture.key,depth:v.depth,bounds:v.getBounds()})),districtId:this.districtId??null,life:this.residentialLife?.snapshot()??null,windows:this.streetWindows.map(w=>({...w})),sites:this.streetViews.map(v=>({slot:v.slot,plotId:v.plotId,texture:v.image.texture.key,label:v.label.text,bounds:v.image.getBounds(),labelBounds:v.label.getBounds()}))},depots:this.depotViews.map(d=>({resource:d.resource,key:d.image.texture.key,depth:d.image.depth,bounds:d.image.getBounds(),labelBounds:d.label.getBounds(),label:d.label.text,needed:d.marker.visible})),letterboxes:this.decorationViews.filter((v):v is Phaser.GameObjects.Image=>v instanceof Phaser.GameObjects.Image&&v.texture.key.startsWith('letterbox-')).map(v=>v.texture.key),carpentry:{pineTextures:this.pineViews.map(v=>v.image.texture.key),rackTexture:this.rackView?.texture.key??null,noticeboardTexture:this.noticeboardView?.texture.key??null,equipped:this.carpentryState?.()?.saw.equipped??false,lastAction:this.lastCarpentryAction,action:this.carpentryMotion?.action??null},garden:{room:this.room,lastAction:this.lastGardenAction,harvestLampX:this.harvestLamps.map(v=>v.x),bedTextures:this.gardenViews.map(v=>v.texture.key),bedFeet:this.gardenViews.map(v=>({x:v.x,y:v.y})),labels:this.gardenLabels.map((v,i)=>({text:v.text,target:this.gardenLabelTargets[i],bounds:v.getBounds(),hitBounds:this.gardenLabelHit(v)})),action:this.gardenMotion?.action??null,actorTexture:this.actor?.texture.key??null,welcomeTexture:this.gardenWelcomeView?.texture.key??null},bridge:{ceremony:!!this.bridgeRibbon?.visible,phase:this.bridgePhase??(this.bridgeRestored?'open':'collecting'),texture:this.bridgeView?.texture.key??null,readyAt:this.bridgeReadyAt},home:{windowsillPlant:this.windowsillView?.visible?this.windowsillPlant:null,windowsillStriped:this.windowsillView?.visible&&this.windowsillStriped,keepsakeVisible:!!this.keepsakeFrames.entry?.root.visible,keepsakeTexture:this.keepsakeFrames.entry?.root.visible?this.keepsakeFrames.entry.art.texture.key:null,workroomKeepsakeTexture:this.keepsakeFrames.workroom?.root.visible?this.keepsakeFrames.workroom.art.texture.key:null,pennantVisible:this.pennantView?.visible??false,pennantTexture:this.pennantView?.texture.key??null,pennantPosition:this.pennantView?{x:this.pennantView.x,y:this.pennantView.y}:null,room:this.room,plotId:this.loadedHomePlotId??null,ownerName:this.homeOwnerName,level:this.homeLevel,decorations:this.room.startsWith('home')&&this.decorations?this.decorations():null,interiorTexture:this.room.startsWith('home')?this.loadedInteriorKey:null,furniture:this.decorationViews.map(view=>({texture:view.texture.key,x:view.x,y:view.y,alpha:view.alpha}))},facing:this.facing,frame:this.frame,anchor:ART.actorAnchor,scale:ART.actorScale,variety:{actorId:residentArt(this.residentId),actorTexture:this.actor?.texture?.key??null,actorFrame:this.actor?.frame?.name??null,actorDensity:this.travelerDensity,actorSize:{width:(this.actor?.width??0)/this.travelerDensity,height:(this.actor?.height??0)/this.travelerDensity},residentFramesReady:!!this.actor&&RESIDENT_IDS.every(id=>this.textures.get('variety-resident-'+id).has('27')),treeKinds:(this.room==='square'||this.room==='neighborhood')?[...TREE_KINDS]:[],buildingKinds:this.room==='square'?[...BUILDING_KINDS]:[],ambient:{enabled:this.ambientEnabled,canopies:this.canopies.map(c=>({key:c.key,rotation:c.image.rotation,offsetX:c.image.x-c.baseX})),steam:{alpha:this.steam?.alpha??0,y:this.steam?this.steam.y-this.steamBaseY:0},gestureOffset:this.gestureOffset}}};}
+    steering:!!this.fieldSteering,waveFrame:gestureFrame(this.actor),
+    peerWaveFrames:[...this.residentViews.values()].map(view=>gestureFrame(view.image)).filter(frame=>frame>=0),
+    waving:this.localWaveLabel?.visible===true,peerWaves:[...this.residentViews].filter(([,view])=>view.label.text.startsWith('Waves hello!\n')).map(([id])=>id),peerMotion:[...this.residentViews].map(([id,{motion,headwear}])=>({id,position:{...motion.position},facing:motion.facing,frame:motion.frame,hat:headwear?.visible?Number(headwear.frame.name):null,walking:motion.walking})),peerHeadwear:[...this.residentViews].filter(([,view])=>view.headwear?.visible).map(([id,view])=>({id,texture:view.headwear!.texture.key})),resting:!!this.bedPose?.visible,headwear:this.headwearLayer?.visible?{texture:this.headwearLayer.texture.key,frame:this.headwearLayer.frame.name,x:this.headwearLayer.x,y:this.headwearLayer.y}:null,canopyTransformWrites:this.canopyTransformWrites,glasshouse:this.glasshouseView?.texture.key??null,glasshouseOpening:{active:this.glasshouseGlint?.visible??false,count:this.glasshouseOpeningCount},workshopPrint:this.workshopPrintFrame?.visible?this.workshopPrint:null,sewingTable:{phase:this.sewingPhase,caption:this.sewingTableTag?.text??null},ordinaryBench:{caption:this.benchCard?.text??null,phase:this.benchPhase,recipe:this.benchRecipe,piece:this.benchPiece?.visible?this.benchPiece.texture.key:null},walkTarget:this.walkMark?.visible?{x:this.walkMark.x/TILE-.5,y:this.walkMark.y/TILE-.5}:null,commons:{signs:this.commonsSigns,life:this.commonsLife?.snapshot()??null,framing:this.room==='square'?commonsFrame(this.session.position,camera.width/camera.zoom,camera.height/camera.zoom):null,shelters:this.occluders.filter(o=>o.image instanceof Phaser.GameObjects.Graphics||o.image.texture.key==='market-hall-v1').map(o=>({alpha:o.image.alpha,x:o.x,y:o.y,width:o.width,height:o.height}))},camera:{zoom:camera.zoom,scrollX:camera.scrollX,scrollY:camera.scrollY,worldView:{x:camera.worldView.x,y:camera.worldView.y,width:camera.worldView.width,height:camera.worldView.height},matrix:Array.from(camera.matrixCombined.matrix).slice(0,6)},neighborhood:{yardItems:this.yardViews.map(v=>({texture:v.texture.key,depth:v.depth,bounds:v.getBounds()})),districtId:this.districtId??null,life:this.residentialLife?.snapshot()??null,windows:this.streetWindows.map(w=>({...w})),sites:this.streetViews.map(v=>({slot:v.slot,plotId:v.plotId,texture:v.image.texture.key,label:v.label.text,bounds:v.image.getBounds(),labelBounds:v.label.getBounds()}))},depots:this.depotViews.map(d=>({resource:d.resource,key:d.image.texture.key,depth:d.image.depth,bounds:d.image.getBounds(),labelBounds:d.label.getBounds(),label:d.label.text,needed:d.marker.visible})),letterboxes:this.decorationViews.filter((v):v is Phaser.GameObjects.Image=>v instanceof Phaser.GameObjects.Image&&v.texture.key.startsWith('letterbox-')).map(v=>v.texture.key),carpentry:{pineTextures:this.pineViews.map(v=>v.image.texture.key),rackTexture:this.rackView?.texture.key??null,noticeboardTexture:this.noticeboardView?.texture.key??null,equipped:this.carpentryState?.()?.saw.equipped??false,lastAction:this.lastCarpentryAction,action:this.carpentryMotion?.action??null},garden:{room:this.room,lastAction:this.lastGardenAction,harvestLampX:this.harvestLamps.map(v=>v.x),bedTextures:this.gardenViews.map(v=>v.texture.key),bedFeet:this.gardenViews.map(v=>({x:v.x,y:v.y})),labels:this.gardenLabels.map((v,i)=>({text:v.text,target:this.gardenLabelTargets[i],bounds:v.getBounds(),hitBounds:this.gardenLabelHit(v)})),action:this.gardenMotion?.action??null,actorTexture:this.actor?.texture.key??null,welcomeTexture:this.gardenWelcomeView?.texture.key??null},bridge:{ceremony:!!this.bridgeRibbon?.visible,phase:this.bridgePhase??(this.bridgeRestored?'open':'collecting'),texture:this.bridgeView?.texture.key??null,readyAt:this.bridgeReadyAt},home:{windowsillPlant:this.windowsillView?.visible?this.windowsillPlant:null,windowsillStriped:this.windowsillView?.visible&&this.windowsillStriped,keepsakeVisible:!!this.keepsakeFrames.entry?.root.visible,keepsakeTexture:this.keepsakeFrames.entry?.root.visible?this.keepsakeFrames.entry.art.texture.key:null,workroomKeepsakeTexture:this.keepsakeFrames.workroom?.root.visible?this.keepsakeFrames.workroom.art.texture.key:null,pennantVisible:this.pennantView?.visible??false,pennantTexture:this.pennantView?.texture.key??null,pennantPosition:this.pennantView?{x:this.pennantView.x,y:this.pennantView.y}:null,room:this.room,plotId:this.loadedHomePlotId??null,ownerName:this.homeOwnerName,level:this.homeLevel,decorations:this.room.startsWith('home')&&this.decorations?this.decorations():null,interiorTexture:this.room.startsWith('home')?this.loadedInteriorKey:null,furniture:this.decorationViews.map(view=>({texture:view.texture.key,x:view.x,y:view.y,alpha:view.alpha}))},facing:this.facing,frame:this.frame,anchor:ART.actorAnchor,scale:ART.actorScale,variety:{actorId:residentArt(this.residentId),actorTexture:this.actor?.texture?.key??null,actorFrame:this.actor?.frame?.name??null,actorDensity:this.travelerDensity,actorSize:{width:(this.actor?.width??0)/this.travelerDensity,height:(this.actor?.height??0)/this.travelerDensity},residentFramesReady:!!this.actor&&RESIDENT_IDS.every(id=>this.textures.get('variety-resident-'+id).has('27')),treeKinds:(this.room==='square'||this.room==='neighborhood')?[...TREE_KINDS]:[],buildingKinds:this.room==='square'?[...BUILDING_KINDS]:[],ambient:{enabled:this.ambientEnabled,canopies:this.canopies.map(c=>({key:c.key,rotation:c.image.rotation,offsetX:c.image.x-c.baseX})),steam:{alpha:this.steam?.alpha??0,y:this.steam?this.steam.y-this.steamBaseY:0},gestureOffset:this.gestureOffset}}};}
   private paintOrchardKeeper(){
     const keeper=this.orchardKeeper;
     if(!keeper)return;
@@ -2869,6 +2872,9 @@ export class WorldScene extends Phaser.Scene {
     const orchardAge=this.orchardMotion?performance.now()-this.orchardMotion.started:0;
     if(moving||document.hidden||this.session.locked||orchardAge>=615)this.orchardMotion=null;
     const orchard=this.orchardMotion;
+    const waveNow=this.waveTime();
+    const localPose=!moving&&!orchard&&!gardenMotion&&!motion&&!this.resting&&waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow);
+    if(localPose)this.facing='south';
     const texture=orchard?'orchard-picking-':motion?'carpentry-actions-':gardenMotion?'garden-actions-':saw?'saw-equipped-':'variety-resident-';
     this.warmActivityArt();
     const rig=residentArt(this.residentId);
@@ -2963,6 +2969,7 @@ export class WorldScene extends Phaser.Scene {
     this.trousersLayer=this.paintTrousers(this.resting?undefined:this.workTrousers,this.trousersLayer,x,y,outfitFrame);
     this.gloveLayer=this.paintGloves(this.resting||actionFacing?undefined:this.copperworkGloves,
       this.gloveLayer,x,y,outfitFrame,this.residentId);
+    poseGreeting(this,this.actor,rig,localPose?this.localWaveUntil-waveNow:0,reduced,this.gloveLayer);
     this.bootLayer=this.paintBoots(!this.resting&&this.mosswalkBoots,this.bootLayer,x,y,outfitFrame);
     this.drawGarden();this.drawCarpentry();this.drawOuting();
     this.updateAmbient(delta);
@@ -2999,7 +3006,6 @@ export class WorldScene extends Phaser.Scene {
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
       view.style?.destroy();view.light?.destroy();view.pack?.destroy();view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
     }
-    const waveNow=this.waveTime();
     const names=[];
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
       this.localWaveLabel??=this.add.text(0,0,'Wave hello!',{fontFamily:'Georgia',fontSize:12,fontStyle:'bold',color:'#253c34',backgroundColor:'#ffe6a3',padding:{left:26,right:6,top:5,bottom:5}}).setOrigin(.5,1);
@@ -3020,7 +3026,9 @@ export class WorldScene extends Phaser.Scene {
       const visible=cameraView.contains((peer.position.x+.5)*TILE,(peer.position.y+.5)*TILE);
       view.motion.sample(peer.position,time,visible&&!reduced&&!document.hidden,this.clearPeerStep);
       if(view.motion.walking)this.visiblePeerWalking=true;
-      const {position,frame}=view.motion;
+      const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow)&&!this.waveMuted?.(peer.id);
+      const gesture=waving&&visible&&!view.motion.walking;
+      const position=view.motion.position,frame=gesture?0:view.motion.frame,facing=gesture?'south':view.motion.facing;
       const px=(position.x+.5)*TILE,py=(position.y+.5)*TILE;
       if(String(view.image.frame.name)!==String(frame))view.image.setFrame(frame);
       if(view.image.x!==px||view.image.y!==py){
@@ -3028,37 +3036,37 @@ export class WorldScene extends Phaser.Scene {
       }
       if(view.image.depth!==py)view.image.setDepth(py);
 
-      const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow)&&!this.waveMuted?.(peer.id);
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df')
         .setPadding(waving?26:4,3,4,3);
       names.push({label:view.label,id:peer.id,clearance:this.headClearance(peer.id),x:px,y:py,width:view.label.width,height:view.label.height,wave:waving,waveUntil:waving?peer.waveUntil:undefined});
       const light=this.room==='square'&&visible?this.peerLights.get(peer.id):undefined;
       if(light)view.light??=new TravelerLight(this);
-      view.light?.paint(light,px,py,time,reduced,view.motion.facing);
+      view.light?.paint(light,px,py,time,reduced,facing);
       view.pack??=new TravelPack(this);
-      view.pack.update(px,py,peer.id,view.motion.facing,frame%7,!validCapeColor(peer.rainCape),this.mill?.pins?.[peer.id],this.pondCharms?.has(peer.id));
-      view.shirt=this.paintMarketShirt(validMarketShirtDye(peer.marketShirt)?peer.marketShirt:undefined,view.shirt,px,py,view.motion.facing,peer.id,frame%7);
+      view.pack.update(px,py,peer.id,facing,frame%7,!validCapeColor(peer.rainCape),this.mill?.pins?.[peer.id],this.pondCharms?.has(peer.id));
+      view.shirt=this.paintMarketShirt(validMarketShirtDye(peer.marketShirt)?peer.marketShirt:undefined,view.shirt,px,py,facing,peer.id,frame%7);
       view.coat=this.drawWorkshopCoat(view.coat,validWorkshopOuterwear(peer.workshopCoat)?peer.workshopCoat:undefined,
-        view.motion.facing,px,py,peer.id,frame%7);
+        facing,px,py,peer.id,frame%7);
       view.cape=this.drawRainCape(view.cape,validCapeColor(peer.rainCape)?peer.rainCape:undefined,
-        view.motion.facing,px,py,peer.id,frame%7);
-      view.buckler=this.paintBuckler(view.buckler,peer.wornBuckler===true,view.motion.facing,px,py);
-      view.maul=this.paintForgedWeapon(view.maul,peer.wornWeapon==='maul',view.motion.facing,px,py,0,'maul');
-      view.pike=this.paintForgedWeapon(view.pike,peer.wornWeapon==='pike',view.motion.facing,px,py,0,'pike');
-      view.repeater=this.paintForgedWeapon(view.repeater,peer.wornWeapon==='repeater',view.motion.facing,px,py,0,'repeater');
-      view.stormglass=this.paintForgedWeapon(view.stormglass,peer.wornWeapon==='stormglass',view.motion.facing,px,py,0,'stormglass');
-      view.pin=this.paintWaterlinePin(view.pin,peer.wornWaterlinePin===true,view.motion.facing,px,py,view.motion.frame);
+        facing,px,py,peer.id,frame%7);
+      view.buckler=this.paintBuckler(view.buckler,peer.wornBuckler===true,facing,px,py);
+      view.maul=this.paintForgedWeapon(view.maul,peer.wornWeapon==='maul',facing,px,py,0,'maul');
+      view.pike=this.paintForgedWeapon(view.pike,peer.wornWeapon==='pike',facing,px,py,0,'pike');
+      view.repeater=this.paintForgedWeapon(view.repeater,peer.wornWeapon==='repeater',facing,px,py,0,'repeater');
+      view.stormglass=this.paintForgedWeapon(view.stormglass,peer.wornWeapon==='stormglass',facing,px,py,0,'stormglass');
+      view.pin=this.paintWaterlinePin(view.pin,peer.wornWaterlinePin===true,facing,px,py,frame);
       const vest=validWornArmor(peer.wornArmor)?peer.wornArmor:null;
-      view.armor=this.drawFieldArmor(view.armor,vest?.armor??null,vest?.finish,view.motion.facing,px,py,peer.id,frame%7);
+      view.armor=this.drawFieldArmor(view.armor,vest?.armor??null,vest?.finish,facing,px,py,peer.id,frame%7);
       view.kerchief=this.drawKerchief(view.kerchief,validKerchief(peer.kerchief)?peer.kerchief:'none',
-        view.motion.facing,px,py,peer.id,frame%7,peer.kerchiefTie==='wrap'?'wrap':'knot',peer.kerchiefGoldEdge===true);
+        facing,px,py,peer.id,frame%7,peer.kerchiefTie==='wrap'?'wrap':'knot',peer.kerchiefGoldEdge===true);
       view.trousers=this.paintTrousers(validTrousersDye(peer.workTrousers)?peer.workTrousers:undefined,view.trousers,px,py,frame);
       view.gloves=this.paintGloves(validGloveDye(peer.copperworkGloves)?peer.copperworkGloves:undefined,view.gloves,px,py,frame,peer.id);
+      poseGreeting(this,view.image,residentArt(peer.id),gesture?peer.waveUntil!-waveNow:0,reduced,view.gloves);
       view.boots=this.paintBoots(peer.wornMosswalkBoots===true,view.boots,px,py,frame);
       const dress=this.dressFor(peer.id);
       if(dress)view.style??=new Outfit();
-      view.style?.paint(this,dress,peer.id,view.motion.facing,px,py,frame%7,
+      view.style?.paint(this,dress,peer.id,facing,px,py,frame%7,
        isFieldRoute(this.room)||this.room===BRIAR_HOLLOW||!!peer.wornBuckler||!!peer.wornWeapon&&['maul','pike','repeater','stormglass'].includes(peer.wornWeapon),!!vest);
       view.headwear=this.paintHeadwear((!dress||dress.head==='plain')&&isHeadwear(peer.headwear)?peer.headwear:null,view.headwear,px,py,frame);
     }

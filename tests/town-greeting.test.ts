@@ -16,3 +16,18 @@ test('a short greeting follows the room clock and holds still with reduced motio
   assert.ok(Math.abs(wristAngle(ms,false)-start)<=.34001);
  }
 });
+
+import {wavePose} from '../src/phaser/GesturePose.ts';
+
+test('a wave lifts and settles the arm, with the hand leading the turn',()=>{
+ const rest={upper:0,lower:0,palm:0};
+ assert.deepEqual(wavePose(WAVE_VISIBLE_MS,false),rest);
+ assert.deepEqual(wavePose(0,false),rest);
+ const held=wavePose(100,true);
+ for(let ms=0;ms<=WAVE_VISIBLE_MS;ms+=125)assert.deepEqual(wavePose(ms,true),held);
+ assert.ok(held.upper>Math.PI/2&&held.lower>2.9);
+ const out=wavePose(1750,false),back=wavePose(1250,false);
+ assert.ok(out.palm-back.palm>out.lower-back.lower);
+ assert.ok(out.lower-back.lower>out.upper-back.upper);
+ assert.ok(out.upper>back.upper);
+});

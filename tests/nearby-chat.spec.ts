@@ -210,6 +210,14 @@ test('Wave hello keeps an unsent draft private and reaches the other resident',a
   await expect(button(nell,'Wave back')).toBeVisible();
   expect(await nell.locator('.world-wrap').evaluate(e=>e.clientHeight)).toBe(fieldHeight);
   await nell.setViewportSize({width:1280,height:800});
+  const heldFrame=()=>box.evaluate(()=>(window as any).__pilot.metrics().visual.waveFrame);
+  const peerFrame=()=>nell.evaluate(()=>(window as any).__pilot.metrics().visual.peerWaveFrames[0]??-1);
+  await expect.poll(heldFrame).toBeGreaterThan(0);
+  const held=await heldFrame();
+  await expect.poll(peerFrame).toBeGreaterThan(10);
+  const first=await peerFrame();
+  await expect.poll(peerFrame).toBeGreaterThan(first);
+  expect(await heldFrame()).toBe(held);
   await Promise.all([
    nell.screenshot({path:info.outputPath('wave-by-the-square.png')}),
    box.screenshot({path:info.outputPath('wave-reduced.png')}),
@@ -238,6 +246,10 @@ test('Wave hello keeps an unsent draft private and reaches the other resident',a
   await expect(box.locator('.town-wave-announcement')).toHaveText('Nell waves hello.');
   await expect(button(box,'Wave back')).toBeHidden();
   await box.screenshot({path:info.outputPath('two-waves.png')});
+  await expect.poll(()=>nell.evaluate(()=>(window as any).__pilot.metrics().visual.waveFrame)).toBeGreaterThanOrEqual(0);
+  await expect.poll(heldFrame).toBe(-1);
+  await expect.poll(peerFrame).toBe(-1);
+  await expect.poll(()=>nell.evaluate(()=>(window as any).__pilot.metrics().visual.waveFrame)).toBe(-1);
   expect(answers).toEqual(['/api/town/wave']);
   expect(posts).toEqual([]);
  }finally{await phone.close();await desktop.close();}

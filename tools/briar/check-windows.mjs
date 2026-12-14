@@ -51,7 +51,7 @@ export function retry(attempt,record){
 // Refresh discovery for each window. New files and renames can arrive
 // between samples when a detached worktree is advanced to a new commit.
 export function focusedTests(names){
- const group=/^(briar-|monster-pursuit|bag-|nearby-chat|recipe-pin|workshop-(placement|album|plan-jobs)|field-training|weapon-practice|sluice-step)/;
+ const group=/^(briar-|monster-pursuit|bag-|nearby-chat|recipe-pin|workshop-(placement|album|plan-jobs)|field-training|weapon-practice|sluice-(step|route))/;
  return names.filter(f=>group.test(f)&&/^[a-z0-9-]+\.test\.(ts|mjs)$/.test(f))
   .sort().map(f=>'tests/'+f);
 }

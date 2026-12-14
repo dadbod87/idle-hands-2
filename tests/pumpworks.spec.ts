@@ -1,3 +1,4 @@
+import {splashExit,splashReturn} from '../src/game/sluice-route.ts';
 import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {expect,test,type Page} from '@playwright/test';
@@ -294,18 +295,16 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
      return motion?.phase==='windup'?motion.pattern:null;
     },{timeout:7500,intervals:[40]}).toBe('splash');
     const start=(await read(page))!;
-    const center=start.combat.hopper.aim!;
-    const radius=HOPPER_MOVEMENT.splashRadius+.4;
-    const target=Array.from({length:8},(_,index)=>({
-     x:center.x+Math.cos(index*Math.PI/4)*radius,
-     y:center.y+Math.sin(index*Math.PI/4)*radius,
-    })).filter(p=>p.x>13&&p.x<18.9&&p.y>4.7&&p.y<12.3).sort((a,b)=>
-     Math.hypot(a.x-start.position.x,a.y-start.position.y)-Math.hypot(b.x-start.position.x,b.y-start.position.y)
-    )[0];
+    const target=splashExit(start.combat.hopper,start.position)!;
+    expect(target).toBeTruthy();
     await capture('splash');
     await drag(target);
     await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{timeout:4500,intervals:[35]}).toBe('recover');
-    expect((await read(page))!.state.health).toBe(start.state.health);
+    const dry=(await read(page))!;
+    expect(dry.state.health).toBe(start.state.health);
+    const back=splashReturn(dry.combat.hopper,dry.position,'rod');
+    expect(back).toBeTruthy();
+    await capture('splash-return');
    }
    await fight();
    const earned=(await read(page))!.state.weaponPractice;

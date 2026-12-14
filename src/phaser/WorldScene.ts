@@ -1,5 +1,7 @@
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';
 import {HopperFall,hopperContact} from './HopperFall.ts';
+import {SplashGuide,splashReturn} from '../game/sluice-route.ts';
+import {splashSign} from './SplashSign.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
 import {Outfit} from './Outfit.ts';
@@ -1331,6 +1333,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
   }
+  private readonly splashGuide=new SplashGuide();
   paintPumpworks(){
     if(!this.hopper||!this.hopperWarning||!this.hopperName||!this.combatInk)return;
     const state=this.pumpworksState?.(),encounter=this.pumpworksEncounter?.(),motion=encounter?.hopper;
@@ -1512,6 +1515,12 @@ export class WorldScene extends Phaser.Scene {
     const danger=visible&&!motion?.contact&&motion?.aim&&motion.origin&&(motion.phase==='windup'||motion.phase==='charge');
     const warning=this.hopperWarning;
     warning.clear();
+    const escape=this.splashGuide.exit(visible?motion:undefined,this.session.position);
+    if(open&&motion&&state?.fight&&motion.pattern==='splash'){
+      const kit=equippedFieldWeapon(state);
+      const spot=kit&&splashReturn(motion,this.session.position,kit,state.weaponPractice?.[kit]);
+      if(spot)chalkSteps(warning,[spot]);
+    }
     if(danger&&motion?.aim&&motion.origin){
       const ax=(motion.aim.x+.5)*TILE,ay=(motion.aim.y+.5)*TILE;
       const ox=(motion.feet.x+.5)*TILE,oy=(motion.feet.y+.5)*TILE;
@@ -1520,6 +1529,7 @@ export class WorldScene extends Phaser.Scene {
         warning.fillStyle(0xeaa651,motion.phase==='charge'?.48:.26).fillCircle(ax,ay,radius);
         warning.lineStyle(3,0x563e32,1).strokeCircle(ax,ay,radius).strokeCircle(ax,ay,radius-9);
         warning.lineStyle(2,0xffedbd,1).strokeCircle(ax,ay,radius-4);
+        if(escape)splashSign(warning,motion.aim,escape);
       }else{
         chargeLane(warning,ox,oy,ax,ay,radius);
         const kit=state?.fight&&equippedFieldWeapon(state);

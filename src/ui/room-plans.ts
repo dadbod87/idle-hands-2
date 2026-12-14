@@ -1,7 +1,7 @@
 import {inquest} from './biscuit-inquest.ts';
 import {roomProject,benchLines,benchEstimate} from './bench-plan.ts';
 import {guestbook,signatures} from './open-house.ts';
-import {savedSlot} from './saved-slot.ts';
+import {savedSlot,loadSlotOnOpen} from './saved-slot.ts';
 import {roomDesigns,designProgress,arrangeRoom,parsePlan,planKey,type Layout} from '../game/room-plans.ts';
 import {RECIPES,RECIPE_IDS,type RecipeId,PLACEMENT_SLOTS,PROPS,type SlotId,type WorkshopState} from '../game/live-workshop.ts';
 import './room-plans.css';
@@ -163,7 +163,7 @@ export function roomPlans(host:Host){
    current=false;paint('Plan saved');
   };
  }
- root.ontoggle=()=>{if(root.open){current=false;paint();}};
+ loadSlotOnOpen(root,input,select,()=>{current=false;paint();});
  function choosePage(){
   if(!root.isConnected||host.owner()!==owner)return;
   index=Number(select.value);current=false;

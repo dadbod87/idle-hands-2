@@ -45,3 +45,13 @@ export function savedSlot(noun:'set'|'plan'){
  }
  return {rename,remove,hide,bind};
 }
+
+// Native details becomes visible before its queued toggle event. Don't let
+// the first keystrokes get erased by a late read of the browser's saved name.
+export function loadSlotOnOpen(root:HTMLDetailsElement,input:HTMLInputElement,select:HTMLSelectElement,load:()=>void){
+ input.disabled=select.disabled=true;
+ root.ontoggle=()=>{
+  if(root.open)load();
+  input.disabled=select.disabled=!root.open;
+ };
+}

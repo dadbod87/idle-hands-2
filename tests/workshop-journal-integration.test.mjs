@@ -63,7 +63,12 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   const gear=[{key:'gear:coat',name:'Coat',amount:'Worn',open:()=>inspected++}];
   let training={strength:1,dexterity:0},compared;
   const rack=gearSets('ada',()=>gear,()=>({training,fieldTraining:goal=>{compared=goal;}}));
-  rack.open=true;rack.ontoggle();
+  rack.open=true;
+  assert.equal(rack.querySelector('input').disabled,true);
+  assert.equal(rack.querySelector('select').disabled,true);
+  rack.ontoggle();
+  assert.equal(rack.querySelector('input').disabled,false);
+  assert.equal(rack.querySelector('select').disabled,false);
   rack.querySelector('input').value='Tea party';
   rack.button('Save worn').click();
   assert.equal(inspected,0);

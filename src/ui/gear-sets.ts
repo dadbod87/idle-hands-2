@@ -1,6 +1,6 @@
 import {trainingAllocationSchema,allocatedPoints,type TrainingAllocation} from '../game/adventurer-attributes.ts';
 import {planName} from '../game/training-preview.ts';
-import {savedSlot} from './saved-slot.ts';
+import {savedSlot,loadSlotOnOpen} from './saved-slot.ts';
 export type Piece={key:string;name:string;amount:string;open:()=>void};
 type Entry=Pick<Piece,'key'|'name'>;
 type GearSet={name:string;pieces:Entry[];training?:TrainingAllocation};
@@ -144,7 +144,7 @@ export function gearSets(owner:string,read:()=>Piece[],view?:()=>TrainingView){
    refresh('Set saved');
   };
  }
- root.ontoggle=()=>{if(root.open)refresh();};
+ loadSlotOnOpen(root,name,select,refresh);
  select.onchange=()=>{index=Number(select.value);refresh();};
  cancel.onclick=()=>refresh();
  root.append(heading,help,select,note,compare,list,name,slot.rename,save,slot.remove,cancel);

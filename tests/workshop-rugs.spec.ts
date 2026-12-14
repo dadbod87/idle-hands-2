@@ -174,7 +174,7 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    const open=async()=>{
     await expect(page.locator('#location')).toHaveAttribute('data-room','workshop');
     await page.locator('#journal').tap();
-    await panel.locator('summary').tap();
+    await panel.locator(':scope > summary').tap();
    };
    const press=(name:string|RegExp)=>panel.getByRole('button',{name}).tap();
    await open();

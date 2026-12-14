@@ -444,7 +444,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    host.feedback('The shell deflected it.');
   }else{
    impact={kind:'miss',point:to,until:now+FIELD_IMPACT_MS};
-   host.feedback('Out of reach. Get closer after it lands.');
+   host.feedback(attack.tooClose?'Too close for the pike. Step back.':'Out of reach. Get closer after it lands.');
   }
  }
  function input(action:'strike'|'brace'|'eat'|'reload'){
@@ -458,7 +458,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     turn:view.nextTurn,action:actionType},()=>host.combat().able);
    return;
   }
-  stride.discard();
+  // A rejected keyboard shortcut must not consume a pending dodge.
   if(action==='strike'){
    const weapon=equippedFieldWeapon(state);
    if(!weapon||draw||queued)return;
@@ -466,6 +466,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const practice=!state.fight&&inPracticeReach(context.position,weapon)&&now>=practiceReadyAt;
    if(!practice&&(!state.fight||hopper.phase==='idle'||hopper.strikeCooldown>0||!hopperLeash(context.position)))return;
    if(state.overtime&&state.fight&&!hopperOpen(hopper))return;
+   stride.discard();
    if(state.fight&&canQueueHopper(hopper,context.position,weapon,state.weaponPractice?.[weapon])){
     queued={weapon,revision:state.revision,expires:now+300};
    }else if(weapon==='bow')draw={from:{...context.position},remaining:BOW_DRAW_SECONDS,practice};
@@ -478,7 +479,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    hopper=next;
   }else if(state.fight&&action==='eat'&&state.oatcake==='packed'&&state.satchel==='carried'&&state.health<trainingHealth(state.training)&&hopperLeash(context.position)){
    draw=null;
-   queued=null;
+   queued=null;stride.discard();
    void combatAction('eat');
   }
   host.wakeFrame();

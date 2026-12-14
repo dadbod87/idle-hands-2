@@ -1424,3 +1424,27 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
   }finally{await page.close();}
  });
 }
+
+test('Overtime · rejected shortcuts leave a buffered Step intact',async({page})=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:15,y:9}}));
+  localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'equipped',
+   oatcake:'packed',satchel:'carried',fight:{health:9,dry:true},recovering:false,cleared:false,
+   reported:true,rematch:true,overtime:true}));
+ });
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ const step=page.locator('button[aria-keyshortcuts=Q][data-skim]:visible');
+ await page.locator('[data-phase=windup][data-pattern=lunge]').waitFor();
+ await page.keyboard.press('q');
+ await expect(step).toBeDisabled();
+ // Send the inputs together on the first eligible splash frame, inside 140 ms.
+ await page.waitForFunction(()=>{
+  const step=document.querySelector<HTMLButtonElement>('[data-pattern=splash][data-phase=windup] button[aria-keyshortcuts=Q]:enabled');
+  if(!step||parseFloat(step.style.getPropertyValue('--step-left'))<=0)return false;
+  for(const [key,code] of [['q','KeyQ'],[' ','Space'],['f','KeyF']])
+   window.dispatchEvent(new KeyboardEvent('keydown',{key,code,bubbles:true}));
+  return true;
+ },undefined,{timeout:4500});
+ await expect.poll(()=>step.evaluate(el=>parseFloat(el.style.getPropertyValue('--step-left'))),{timeout:850,intervals:[16]}).toBeGreaterThan(60);
+ expect((await read(page))?.state.oatcake).toBe('packed');
+});

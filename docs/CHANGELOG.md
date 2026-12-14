@@ -1,3 +1,9 @@
+## December 14 · The stool has an alibi
+
+Furniture plans can now suggest a guest based on the pieces you own. In the biscuit investigation, the Journal shows when both witnesses are ready and keeps their testimony with each ruling. Gear and furniture lists now finish loading before you can type a name.
+
+In Briar Hollow, press Hit a second time near the end of recovery to queue a follow-up. A short wooden knock marks the first clean dodge of a pair. In Pumpworks, an unavailable attack or a snack you cannot eat no longer steals a queued Step.
+
 ## December 14 · A narrowly avoided bear
 
 Briar Hollow practice now shows a clock when a safe landing may come too late. The court keeps acorns visible above the crowd and clears the last dodge count for a new attack. A saved gathering promotion now shares the depot receipt with the materials you collected. Twig Inspectors can finally show their paperwork.

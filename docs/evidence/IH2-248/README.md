@@ -587,3 +587,11 @@ Use npm run build:briar followed by node tools/briar/pair-browser.mjs. The test 
 In a regular Briar opening, the final 140 ms of attack recovery now accept one more press if the foe is still in reach and there is time to land it. The amber button changes to “Hit queued” in the readout. Damage waits for recovery. Leaving reach, a changed opening, lost focus or an interruption drops the request. Paired challenges keep their existing timing.
 
 After npm run build:briar, run node tools/briar/follow-up-browser.mjs. Offline Chrome followed the painted footprints at 320 and 667 with touch and reduced motion, then at 1280 with keys. All three finished untouched. The keyboard run also paused mid-queue and needed a fresh press. These are simulated inputs on a Mac.
+
+## December 14 · Step survives rejected shortcuts
+
+In solo Pumpworks, queue Step during the Overtime splash after an early sidestep. Space cannot strike while the shell is closed. F cannot eat at full health. These rejected shortcuts used to discard the queued Step even though the corresponding buttons were disabled. Accepted actions still interrupt as before.
+
+The focused Chrome test in tests/pumpworks.spec.ts dispatches the three keys together in the first eligible rendered frame. The earlier 48d33d0c build returned a zero cooldown without stepping. The changed build started the new cooldown and kept the oatcake. The timing test uses real frames and scripted input. Repeat with a physical keyboard.
+
+The isolated 48d33d0c package passed 892 offline checks, promotion, trades, cabinet, plan, skill and design checks. The subsequent host suggestion passed at 320, 667 and 1280. The 320-pixel investigation test hosted Pip and the tenant, checked a wrong answer and reopened the first ruling after reload. The test uses an isolated furnished workshop. Recheck later packages separately.

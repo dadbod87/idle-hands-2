@@ -14,7 +14,14 @@ import {briarPracticeViewSchema} from '../../src/game/briar-practice-protocol.ts
 const decide=process.argv.includes('--continuous')?pollCounter:checkCounter;
 const seconds=Number(process.argv[2]??15);
 assert.ok(seconds>=5&&seconds<=3600);
-const start=performance.now(),deadline=start+seconds*1000;
+// Opt-in deterministic time lets two counter policies face exactly the same
+// tick sequence. Keep those results separate from elapsed wall-clock checks.
+const clockFlag=process.argv.find(arg=>arg.startsWith('--ticks='));
+const schedule=clockFlag?.slice(8).split(',').map(Number);
+if(schedule)assert.ok(schedule.length<=64&&schedule.every(ms=>Number.isInteger(ms)&&ms>=20&&ms<=250));
+let simulated=1000;
+const time=schedule?()=>simulated:()=>performance.now();
+const start=time(),deadline=start+seconds*1000;
 const practice=new BriarHollowPractice();
 // Longer checks exercise each post. Short smoke checks can isolate the first rush.
 const circuit=process.argv.includes('--circuit')||seconds>=60&&!process.argv.includes('--bear-only');
@@ -119,14 +126,15 @@ async function tick(c,now){
 }
 let ticks=0,last=start,maxGap=0,reportAt=start+60000;
 function report(){
- console.log(JSON.stringify({cleared,...(loss?{dropped}:{}),...(jitter||high?{jitter,high,delivered,stale}:{}),elapsed:Math.round((performance.now()-start)/1000),ticks,maxGap:Math.round(maxGap),
+ console.log(JSON.stringify({cleared,...(loss?{dropped}:{}),...(jitter||high?{jitter,high,delivered,stale}:{}),...(schedule?{virtual:true,schedule}:{}),elapsed:Math.round((time()-start)/1000),ticks,maxGap:Math.round(maxGap),
   clients:clients.map(({lag,wins,fired,expired,canceled,queued,receipts})=>({lag,wins,fired,expired,canceled,queued,receipts}))}));
 }
-while(performance.now()<deadline&&(!process.env.IH2_STOP_AT||Date.now()<Number(process.env.IH2_STOP_AT))){
- const now=performance.now();ticks++;maxGap=Math.max(maxGap,now-last);last=now;
+while(time()<deadline&&(!process.env.IH2_STOP_AT||Date.now()<Number(process.env.IH2_STOP_AT))){
+ const now=time();ticks++;maxGap=Math.max(maxGap,now-last);last=now;
  for(const client of clients)await tick(client,Math.round(now));
  if(now>=reportAt){report();reportAt=now+60000;}
- await delay(Math.max(1,50-(performance.now()-now)));
+ if(schedule)simulated+=schedule[(ticks-1)%schedule.length];
+ else await delay(Math.max(1,50-(performance.now()-now)));
 }
 report();
 if(circuit&&ticks>1000)for(const mode of modes)assert.ok(cleared[mode]>0,mode);

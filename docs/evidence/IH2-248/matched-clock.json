@@ -1,0 +1,1006 @@
+[
+ {
+  "name": "fixed",
+  "options": [],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6504,
+   "receipts": 6504,
+   "queued": 9760,
+   "expired": 0,
+   "fired": 9760,
+   "canceled": 198,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 0,
+   "stale": 0
+  },
+  "continuous": {
+   "wins": 6504,
+   "receipts": 6504,
+   "queued": 9760,
+   "expired": 0,
+   "fired": 9760,
+   "canceled": 198,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 0,
+   "stale": 0
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--jitter"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6495,
+   "receipts": 6495,
+   "queued": 9747,
+   "expired": 613,
+   "fired": 9132,
+   "canceled": 198,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 0,
+   "stale": 15388
+  },
+  "continuous": {
+   "wins": 6495,
+   "receipts": 6495,
+   "queued": 9747,
+   "expired": 0,
+   "fired": 9745,
+   "canceled": 198,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 0,
+   "stale": 15388
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--loss"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6464,
+   "receipts": 6464,
+   "queued": 9683,
+   "expired": 672,
+   "fired": 9011,
+   "canceled": 196,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 43408,
+   "stale": 0
+  },
+  "continuous": {
+   "wins": 6464,
+   "receipts": 6464,
+   "queued": 9683,
+   "expired": 127,
+   "fired": 9556,
+   "canceled": 196,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 43408,
+   "stale": 0
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--jitter",
+   "--loss"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6459,
+   "receipts": 6459,
+   "queued": 9690,
+   "expired": 1323,
+   "fired": 8366,
+   "canceled": 197,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 42737,
+   "stale": 11736
+  },
+  "continuous": {
+   "wins": 6459,
+   "receipts": 6459,
+   "queued": 9690,
+   "expired": 93,
+   "fired": 9596,
+   "canceled": 197,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 42737,
+   "stale": 11736
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6277,
+   "receipts": 6277,
+   "queued": 9419,
+   "expired": 5598,
+   "fired": 3821,
+   "canceled": 191,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 0,
+   "stale": 13771
+  },
+  "continuous": {
+   "wins": 6277,
+   "receipts": 6277,
+   "queued": 9419,
+   "expired": 0,
+   "fired": 9419,
+   "canceled": 191,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 0,
+   "stale": 13771
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--jitter",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6276,
+   "receipts": 6276,
+   "queued": 9417,
+   "expired": 5627,
+   "fired": 3790,
+   "canceled": 190,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 0,
+   "stale": 25669
+  },
+  "continuous": {
+   "wins": 6276,
+   "receipts": 6276,
+   "queued": 9417,
+   "expired": 50,
+   "fired": 9366,
+   "canceled": 190,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 0,
+   "stale": 25669
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--loss",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6244,
+   "receipts": 6244,
+   "queued": 9362,
+   "expired": 6092,
+   "fired": 3268,
+   "canceled": 191,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 42850,
+   "stale": 11775
+  },
+  "continuous": {
+   "wins": 6244,
+   "receipts": 6244,
+   "queued": 9362,
+   "expired": 493,
+   "fired": 8867,
+   "canceled": 191,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 42850,
+   "stale": 11775
+  }
+ },
+ {
+  "name": "fixed",
+  "options": [
+   "--jitter",
+   "--loss",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6248,
+   "receipts": 6248,
+   "queued": 9363,
+   "expired": 6124,
+   "fired": 3239,
+   "canceled": 190,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 42807,
+   "stale": 19738
+  },
+  "continuous": {
+   "wins": 6248,
+   "receipts": 6248,
+   "queued": 9363,
+   "expired": 498,
+   "fired": 8865,
+   "canceled": 190,
+   "ticks": 72000,
+   "maxGap": 50,
+   "dropped": 42807,
+   "stale": 19738
+  }
+ },
+ {
+  "name": "variation",
+  "options": [],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6468,
+   "receipts": 6468,
+   "queued": 9707,
+   "expired": 0,
+   "fired": 9705,
+   "canceled": 196,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 0,
+   "stale": 0
+  },
+  "continuous": {
+   "wins": 6468,
+   "receipts": 6468,
+   "queued": 9707,
+   "expired": 0,
+   "fired": 9705,
+   "canceled": 196,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 0,
+   "stale": 0
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--jitter"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6458,
+   "receipts": 6458,
+   "queued": 9690,
+   "expired": 418,
+   "fired": 9271,
+   "canceled": 197,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 0,
+   "stale": 12514
+  },
+  "continuous": {
+   "wins": 6458,
+   "receipts": 6458,
+   "queued": 9690,
+   "expired": 0,
+   "fired": 9689,
+   "canceled": 197,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 0,
+   "stale": 12514
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--loss"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6436,
+   "receipts": 6436,
+   "queued": 9638,
+   "expired": 529,
+   "fired": 9109,
+   "canceled": 196,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 39978,
+   "stale": 0
+  },
+  "continuous": {
+   "wins": 6436,
+   "receipts": 6436,
+   "queued": 9638,
+   "expired": 71,
+   "fired": 9567,
+   "canceled": 196,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 39978,
+   "stale": 0
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--jitter",
+   "--loss"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6428,
+   "receipts": 6428,
+   "queued": 9639,
+   "expired": 996,
+   "fired": 8642,
+   "canceled": 196,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 40318,
+   "stale": 9679
+  },
+  "continuous": {
+   "wins": 6428,
+   "receipts": 6428,
+   "queued": 9639,
+   "expired": 78,
+   "fired": 9560,
+   "canceled": 196,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 40318,
+   "stale": 9679
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6241,
+   "receipts": 6241,
+   "queued": 9362,
+   "expired": 4976,
+   "fired": 4386,
+   "canceled": 190,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 0,
+   "stale": 13101
+  },
+  "continuous": {
+   "wins": 6241,
+   "receipts": 6241,
+   "queued": 9362,
+   "expired": 0,
+   "fired": 9362,
+   "canceled": 190,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 0,
+   "stale": 13101
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--jitter",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6239,
+   "receipts": 6239,
+   "queued": 9364,
+   "expired": 4898,
+   "fired": 4464,
+   "canceled": 190,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 0,
+   "stale": 21406
+  },
+  "continuous": {
+   "wins": 6239,
+   "receipts": 6239,
+   "queued": 9364,
+   "expired": 0,
+   "fired": 9362,
+   "canceled": 190,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 0,
+   "stale": 21406
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--loss",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6208,
+   "receipts": 6208,
+   "queued": 9299,
+   "expired": 5498,
+   "fired": 3799,
+   "canceled": 190,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 40516,
+   "stale": 11106
+  },
+  "continuous": {
+   "wins": 6208,
+   "receipts": 6208,
+   "queued": 9299,
+   "expired": 286,
+   "fired": 9011,
+   "canceled": 190,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 40516,
+   "stale": 11106
+  }
+ },
+ {
+  "name": "variation",
+  "options": [
+   "--jitter",
+   "--loss",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6212,
+   "receipts": 6212,
+   "queued": 9288,
+   "expired": 5383,
+   "fired": 3905,
+   "canceled": 190,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 40343,
+   "stale": 16880
+  },
+  "continuous": {
+   "wins": 6212,
+   "receipts": 6212,
+   "queued": 9288,
+   "expired": 314,
+   "fired": 8974,
+   "canceled": 190,
+   "ticks": 68355,
+   "maxGap": 63,
+   "dropped": 40343,
+   "stale": 16880
+  }
+ },
+ {
+  "name": "busy",
+  "options": [],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6195,
+   "receipts": 6195,
+   "queued": 9296,
+   "expired": 207,
+   "fired": 9088,
+   "canceled": 188,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 0,
+   "stale": 0
+  },
+  "continuous": {
+   "wins": 6195,
+   "receipts": 6195,
+   "queued": 9296,
+   "expired": 0,
+   "fired": 9295,
+   "canceled": 188,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 0,
+   "stale": 0
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--jitter"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6188,
+   "receipts": 6188,
+   "queued": 9289,
+   "expired": 785,
+   "fired": 8502,
+   "canceled": 188,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 0,
+   "stale": 10546
+  },
+  "continuous": {
+   "wins": 6188,
+   "receipts": 6188,
+   "queued": 9289,
+   "expired": 0,
+   "fired": 9287,
+   "canceled": 188,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 0,
+   "stale": 10546
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--loss"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6162,
+   "receipts": 6162,
+   "queued": 9234,
+   "expired": 906,
+   "fired": 8328,
+   "canceled": 187,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 36614,
+   "stale": 0
+  },
+  "continuous": {
+   "wins": 6162,
+   "receipts": 6162,
+   "queued": 9234,
+   "expired": 130,
+   "fired": 9104,
+   "canceled": 187,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 36614,
+   "stale": 0
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--jitter",
+   "--loss"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6157,
+   "receipts": 6157,
+   "queued": 9227,
+   "expired": 1457,
+   "fired": 7769,
+   "canceled": 187,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 37295,
+   "stale": 8068
+  },
+  "continuous": {
+   "wins": 6157,
+   "receipts": 6157,
+   "queued": 9227,
+   "expired": 191,
+   "fired": 9035,
+   "canceled": 187,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 37295,
+   "stale": 8068
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 5993,
+   "receipts": 5993,
+   "queued": 8992,
+   "expired": 5196,
+   "fired": 3796,
+   "canceled": 181,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 0,
+   "stale": 11540
+  },
+  "continuous": {
+   "wins": 5993,
+   "receipts": 5993,
+   "queued": 8992,
+   "expired": 0,
+   "fired": 8992,
+   "canceled": 181,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 0,
+   "stale": 11540
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--jitter",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 5992,
+   "receipts": 5992,
+   "queued": 8991,
+   "expired": 5382,
+   "fired": 3609,
+   "canceled": 181,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 0,
+   "stale": 18335
+  },
+  "continuous": {
+   "wins": 5992,
+   "receipts": 5992,
+   "queued": 8991,
+   "expired": 68,
+   "fired": 8923,
+   "canceled": 181,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 0,
+   "stale": 18335
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--loss",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 5960,
+   "receipts": 5960,
+   "queued": 8915,
+   "expired": 5863,
+   "fired": 3051,
+   "canceled": 180,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 36685,
+   "stale": 9551
+  },
+  "continuous": {
+   "wins": 5960,
+   "receipts": 5960,
+   "queued": 8915,
+   "expired": 461,
+   "fired": 8453,
+   "canceled": 180,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 36685,
+   "stale": 9551
+  }
+ },
+ {
+  "name": "busy",
+  "options": [
+   "--jitter",
+   "--loss",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 5957,
+   "receipts": 5957,
+   "queued": 8896,
+   "expired": 5817,
+   "fired": 3077,
+   "canceled": 180,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 37087,
+   "stale": 14724
+  },
+  "continuous": {
+   "wins": 5957,
+   "receipts": 5957,
+   "queued": 8896,
+   "expired": 579,
+   "fired": 8315,
+   "canceled": 180,
+   "ticks": 63020,
+   "maxGap": 83,
+   "dropped": 37087,
+   "stale": 14724
+  }
+ },
+ {
+  "name": "stall",
+  "options": [],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6225,
+   "receipts": 6225,
+   "queued": 9343,
+   "expired": 614,
+   "fired": 8729,
+   "canceled": 189,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 0,
+   "stale": 0
+  },
+  "continuous": {
+   "wins": 6225,
+   "receipts": 6225,
+   "queued": 9343,
+   "expired": 442,
+   "fired": 8901,
+   "canceled": 189,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 0,
+   "stale": 0
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--jitter"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6218,
+   "receipts": 6218,
+   "queued": 9332,
+   "expired": 1036,
+   "fired": 8295,
+   "canceled": 189,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 0,
+   "stale": 12662
+  },
+  "continuous": {
+   "wins": 6218,
+   "receipts": 6218,
+   "queued": 9332,
+   "expired": 434,
+   "fired": 8897,
+   "canceled": 189,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 0,
+   "stale": 12662
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--loss"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6195,
+   "receipts": 6195,
+   "queued": 9270,
+   "expired": 1105,
+   "fired": 8165,
+   "canceled": 188,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 39494,
+   "stale": 0
+  },
+  "continuous": {
+   "wins": 6195,
+   "receipts": 6195,
+   "queued": 9270,
+   "expired": 536,
+   "fired": 8734,
+   "canceled": 188,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 39494,
+   "stale": 0
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--jitter",
+   "--loss"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6190,
+   "receipts": 6190,
+   "queued": 9286,
+   "expired": 1657,
+   "fired": 7628,
+   "canceled": 189,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 39261,
+   "stale": 9825
+  },
+  "continuous": {
+   "wins": 6190,
+   "receipts": 6190,
+   "queued": 9286,
+   "expired": 656,
+   "fired": 8629,
+   "canceled": 189,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 39261,
+   "stale": 9825
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6028,
+   "receipts": 6028,
+   "queued": 9042,
+   "expired": 6292,
+   "fired": 2750,
+   "canceled": 181,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 0,
+   "stale": 12311
+  },
+  "continuous": {
+   "wins": 6028,
+   "receipts": 6028,
+   "queued": 9042,
+   "expired": 1684,
+   "fired": 7358,
+   "canceled": 181,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 0,
+   "stale": 12311
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--jitter",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 6019,
+   "receipts": 6019,
+   "queued": 9028,
+   "expired": 6032,
+   "fired": 2996,
+   "canceled": 182,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 0,
+   "stale": 21709
+  },
+  "continuous": {
+   "wins": 6019,
+   "receipts": 6019,
+   "queued": 9028,
+   "expired": 1881,
+   "fired": 7147,
+   "canceled": 182,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 0,
+   "stale": 21709
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--loss",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 5998,
+   "receipts": 5998,
+   "queued": 8976,
+   "expired": 6478,
+   "fired": 2496,
+   "canceled": 181,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 39306,
+   "stale": 10604
+  },
+  "continuous": {
+   "wins": 5998,
+   "receipts": 5998,
+   "queued": 8976,
+   "expired": 2316,
+   "fired": 6658,
+   "canceled": 181,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 39306,
+   "stale": 10604
+  }
+ },
+ {
+  "name": "stall",
+  "options": [
+   "--jitter",
+   "--loss",
+   "--late"
+  ],
+  "seconds": 3600,
+  "ordinary": {
+   "wins": 5992,
+   "receipts": 5992,
+   "queued": 8943,
+   "expired": 6397,
+   "fired": 2544,
+   "canceled": 181,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 39038,
+   "stale": 17287
+  },
+  "continuous": {
+   "wins": 5992,
+   "receipts": 5992,
+   "queued": 8943,
+   "expired": 2278,
+   "fired": 6663,
+   "canceled": 181,
+   "ticks": 64800,
+   "maxGap": 145,
+   "dropped": 39038,
+   "stale": 17287
+  }
+ }
+]

@@ -10,6 +10,9 @@ import assert from 'node:assert/strict';
 const runs=Number(process.argv[2]??50);
 assert.ok(Number.isInteger(runs)&&runs>=1&&runs<=2000);
 const initial=Number(process.argv[3]??127);
+// Separate a slow fight from leaving the posts. Keep the original
+// 45-second limit for the historical comparisons unless explicitly extended.
+const extend=process.argv.includes('--finish-active');
 const reenter=process.argv.includes('--reenter');
 const center=process.argv.includes('--center');
 const cases=process.argv.includes('--cases');
@@ -34,11 +37,15 @@ function pilot(game,reaction,i,row){
  game.walk({x:12.5+random()*2-1,y:9.8+random()*.6});
  let seen=0,answer=0,hitAt=0,real=0;
  const frame=[16,33,50,67][i%4];
- let resumed=false;
- while(real<(resumed?90000:45000)&&!game.done){
+ let resumed=false,continued=false;
+ while(real<(resumed||continued?90000:45000)&&!game.done){
   const prior=game.state;
   const dt=frame+(fractional?random()*8:Math.floor(random()*8));
   real+=dt;game.tick(dt,idle);
+  if(extend&&!continued&&!resumed&&!game.done&&real>=45000&&inHollow(game.state.player)){
+   continued=true;
+   row.longFights=(row.longFights??0)+1;
+  }
   if(reenter&&!resumed&&real>=45000&&game.outsidePosts&&!game.destination){
    assert.ok(game.returnToRing());
    resumed=true;

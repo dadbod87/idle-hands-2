@@ -96,3 +96,21 @@ test('three paid tastings master cooking even after reload and preserve gardenin
  assert.equal(approvedTitle(workshopHonors(restored.state),'master-cooking'),'Knight of the Round Ladle');
  assert.equal(restored.state.owned.teapot,1);
 });
+
+import {practiceDepot} from '../src/ui/workshop-progress.ts';
+test('practice route skips empty depots and never walks to gather with a full bag',()=>{
+ const s=createWorkshop(1);
+ for(let mask=0;mask<8;mask++){
+  s.nodes.scrap.stock=mask&1;
+  s.nodes.timber.stock=mask&2;
+  s.nodes.supplies.stock=mask&4;
+  const target=practiceDepot(s);
+  if(!mask)assert.equal(target,undefined);
+  else assert.ok(target&&s.nodes[target].stock);
+ }
+ s.stats.plantersCrafted=1;
+ s.inventory={scrap:5,timber:3,supplies:6};
+ assert.equal(practiceDepot(s),'timber');
+ s.inventory={scrap:20,timber:20,supplies:20};
+ assert.equal(practiceDepot(s),undefined);
+});

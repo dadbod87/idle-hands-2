@@ -12,7 +12,7 @@ import {RecipePin,nextIngredient} from './recipe-pin.ts';
 import {workshopSources} from './workshop-placement.ts';
 import {furnishingIcon} from '../game/home-identity.ts';
 import {matchesRecipe,recipeWords} from './recipe-search.ts';
-import {orientationMaterials,paintSkills,tradePromotion} from './workshop-progress.ts';
+import {orientationMaterials,practiceDepot,paintSkills,tradePromotion} from './workshop-progress.ts';
 import {pocketNote,pocketNames} from '../game/maker-pocket.ts';
 import {readPocket} from './maker-pocket.ts';
 import type {AlderBag} from '../game/bag.ts';
@@ -742,13 +742,7 @@ export class WorkshopUI {
   ]);
   if(round.querySelector('li'))b.firstElementChild?.after(round);else other.before(round);
   const progress=document.createElement('details');progress.className='journal-progress';const title=document.createElement('summary');title.textContent='Skills & town progress';const skill=document.createElement('div');skill.dataset.skills='';const kits=this.p('');kits.dataset.kits='';progress.append(title,skill);
-  const stations=document.createElement('div');stations.className='skill-stations';
-  const station=(label:string,open?:VoidFunction)=>{if(open)stations.append(this.button(label,open,'destination'));};
-  station('Work bench',()=>this.showBench());
-  station('Allotment',this.host.walkToAllotment??this.host.garden);
-  station('Pine workshop',this.host.carpentry);
-  station('Café counter',this.host.walkToCafe);
-  progress.append(stations,kits);if(this.host.orchard){const tasting=this.p('');tasting.dataset.orchardTasting='';progress.append(tasting);}if(this.host.returns)progress.append(this.button('Since your last visit',()=>this.host.returns?.(),'destination'));b.append(progress);this.notice();b.append(this.disclosure());this.updateClocks();
+  progress.append(kits);if(this.host.orchard){const tasting=this.p('');tasting.dataset.orchardTasting='';progress.append(tasting);}if(this.host.returns)progress.append(this.button('Since your last visit',()=>this.host.returns?.(),'destination'));b.append(progress);this.notice();b.append(this.disclosure());this.updateClocks();
  };this.begin('Journal',render);
   if(print&&this.host.prints?.earned().includes(print)){
    const folio=this.host.body.querySelector<HTMLDetailsElement>('[data-workshop-prints]');
@@ -1226,7 +1220,29 @@ export class WorkshopUI {
    }
   }
   const skills=b.querySelector<HTMLElement>('[data-skills]');
-  if(skills)paintSkills(skills,this.state);
+  if(skills){
+   const depot=practiceDepot(this.state),route=this.host.materialRoute;
+   const owner=this.host.owner?.()??'local';
+   const garden=this.host.walkToAllotment??this.host.garden;
+   const bench={label:'Work bench',open:()=>this.showBench()};
+   paintSkills(skills,this.state,{
+    gathering:depot&&route?{label:'Walk to '+names[depot],open:()=>route.depot(depot,()=>{
+     if((this.host.owner?.()??'local')===owner)this.showResource(depot,{label:'Walk back to the work bench',walk:route.bench});
+    })}:undefined,
+    making:bench,
+    gardening:garden&&{label:'Allotment',open:garden},
+    carpentry:this.host.carpentry&&{label:'Pine workshop',open:this.host.carpentry},
+    cooking:this.host.walkToCafe&&{label:'Café counter',open:this.host.walkToCafe},
+   },this.host.paperDoll?id=>{
+    const office=b.querySelector<HTMLDetailsElement>('.title-office');
+    const select=office?.querySelector('select');
+    if(!office||!select||!Array.from(select.options).some(o=>o.value===id))return;
+    office.open=true;select.value=id;
+    select.dispatchEvent(new Event('change'));
+    select.focus({preventScroll:true});
+    select.scrollIntoView({block:'center'});
+   }:undefined);
+  }
   const supply=b.querySelector<HTMLElement>('[data-lesson-materials]');
   if(supply){
    const lesson=orientationMaterials(this.state);

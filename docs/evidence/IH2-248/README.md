@@ -502,10 +502,10 @@ Revision cca52878. Two local builds agreed byte for byte. SHA-256 digests follow
 
 ### Morning portable build
 
-Revision 26a90fc1. Two local builds agreed byte for byte. SHA-256 digests follow.
+Revision e9e1358b. Two local builds agreed byte for byte. SHA-256 digests follow.
 
 | File | Digest |
 | --- | --- |
-| Idle-Hands-2-Solo.zip | 72b03f79a525e8d5fd3a494639b125a7284a14067cea3d01cf41cde2d47b0dfc |
-| Field-Book.html | 276171cb1a55beec53bb11cdd5e068ac33f71a502ff5285db784acce2fcaaa96 |
+| Idle-Hands-2-Solo.zip | 4c05a018b207023fad097bdd8959b2fb9b7e154073e1c16f1a5d22485a8ad414 |
+| Field-Book.html | 5933ea4dc646e727f94958b529d0be1d2329be0368675abdadd22052a2fcaf19 |
 | Briar-Hollow.html | 41bebe86fe13dcfe27936840413aed503355675dcf89dcb23976ca66a11d16cc |

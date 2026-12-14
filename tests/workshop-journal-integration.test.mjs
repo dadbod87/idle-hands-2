@@ -48,7 +48,12 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   student.garden.practice=3;
   student.carpentry.practice=18;
   student.cafe.totalServes=3;
-  paintSkills(skills,student);
+  let reviewed='';
+  paintSkills(skills,student,{cooking:{label:'Café counter',open:()=>reviewed='café'}},id=>reviewed=id);
+  skills.children[4].button('Café counter').click();
+  assert.equal(reviewed,'café');
+  skills.children[4].button('Review Cooking title').click();
+  assert.equal(reviewed,'master-cooking');
   assert.equal(skills.children[2].querySelector('progress').value,1);
   assert.equal(skills.children[2].querySelector('progress').max,4);
   assert.equal(skills.children[3].querySelector('progress'),undefined);

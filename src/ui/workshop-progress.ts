@@ -1,5 +1,5 @@
-import {workshopTradesAt} from '../game/workshop-trades.ts';
-import {skillLevel,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
+import {workshopTradesAt,type WorkshopTrade} from '../game/workshop-trades.ts';
+import {skillLevel,STORAGE_LIMIT,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
 
 type LessonState=Pick<WorkshopState,'inventory'|'nodes'|'stats'|'job'>;
 
@@ -57,9 +57,20 @@ export function tradePromotion(before:WorkshopState,after:WorkshopState,kind:unk
  return ' '+name+' level '+level+' · '+title+'!';
 }
 
-export function paintSkills(host:HTMLElement,state:WorkshopState){
+// Prefer a useful first planter ingredient, then replenish the leanest
+// stocked material. Do not send a full bag to an uncollectible bin.
+export function practiceDepot(s:LessonState){
+ if(RESOURCE_IDS.reduce((n,id)=>n+s.inventory[id],0)>=STORAGE_LIMIT)return;
+ const lesson=orientationMaterials(s);
+ if(lesson?.target&&lesson.target!=='bench')return lesson.target;
+ return RESOURCE_IDS.filter(id=>s.nodes[id].stock>0).sort((a,b)=>s.inventory[a]-s.inventory[b])[0];
+}
+
+export type TradeRoute={label:string;open:VoidFunction};
+type TradeRoutes=Partial<Record<Trade|WorkshopTrade,TradeRoute>>;
+export function paintSkills(host:HTMLElement,state:WorkshopState,routes:TradeRoutes={},honor?:(id:string)=>void){
  const {skills}=state;
- const key=[skills.gathering,skills.making,state.garden.practice,state.carpentry.practice,state.cafe.totalServes].join('-');
+ const key=[skills.gathering,skills.making,state.garden.practice,state.carpentry.practice,state.cafe.totalServes,routes.gathering?.label].join('-');
  if(host.dataset.values===key)return;
  host.dataset.values=key;
  host.replaceChildren();
@@ -86,6 +97,19 @@ export function paintSkills(host:HTMLElement,state:WorkshopState){
    const note=document.createElement('small');
    note.textContent=left+' XP to level '+(level+1)+'. '+lesson;
    row.append(meter,note);
+  }
+  const route=routes[id];
+  if(route){
+   const button=document.createElement('button');
+   button.type='button';button.className='destination';button.textContent=route.label;
+   button.onclick=route.open;
+   row.append(button);
+  }
+  if(honor&&!bar&&id!=='making'&&id!=='gathering'){
+   const review=document.createElement('button');
+   review.type='button';review.textContent='Review '+name+' title';
+   review.onclick=()=>honor('master-'+id);
+   row.append(review);
   }
   host.append(row);
  }

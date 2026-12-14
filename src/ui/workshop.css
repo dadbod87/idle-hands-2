@@ -654,5 +654,7 @@
 [data-discipline="gardening"],[data-discipline="gathering"] {border-inline-start-color:#386554}
 [data-discipline="cooking"] {border-inline-start-color:#a24c38}
 [data-discipline] small {line-height:1.4}
-.skill-stations {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px}
-.skill-stations button {min-height:44px}
+[data-discipline] {display:flex;flex-direction:column;gap:4px}
+[data-discipline] button {width:100%;min-height:44px;white-space:normal}
+[data-discipline] button:first-of-type {margin-top:auto}
+[data-discipline] progress {min-height:8px}

@@ -168,3 +168,21 @@ test('a private counter ring keeps nearby names off the dodge boundary until it 
  exchange.reserveCaptions(after);
  assert.deepEqual(after,[]);
 });
+
+import {currentCast} from '../src/art/storm-weather.ts';
+test('a teammate’s victory retires the unfinished counter while a finishing strike survives a duplicate',()=>{
+ const now=270000;
+ const view={version:21,hunt:2,clock:now,restUntil:now+60000};
+ meadowSignal({...view,version:20,restUntil:0,fight:{hp:5,max:41,start:now-15000,last:now}},now);
+ const last={move:'echo',start:now,change:-6,dealt:2,won:false,surge:false};
+ castInMeadow(last);
+ assert.equal(currentCast(now+250).change,-6);
+ meadowSignal({...view,version:19},now+300);
+ assert.ok(currentCast(now+301));
+ meadowSignal(view,now+350);
+ assert.equal(currentCast(now+900),undefined);
+ castInMeadow({...last,move:'spark',won:true,change:0,dealt:5,start:now+400});
+ meadowSignal({...view,clock:now+410},now+410);
+ assert.equal(currentCast(now+820).dealt,5);
+ assert.equal(currentCast(now+2250),undefined);
+});

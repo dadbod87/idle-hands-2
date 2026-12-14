@@ -14,6 +14,9 @@ type Mark={x:number;y:number};
 let signal:{mark?:Mark;strength:number;version:number;offset:number;start:number;last:number;rest:number;active:boolean}|undefined;
 export function meadowSignal(view:StormView,elapsed:number){
  if(signal&&view.version<signal.version)return;
+ // A teammate can finish before our earlier counter animation lands.
+ // Retire that exchange without cutting off our own finishing strike.
+ if(!view.fight&&!exchange?.won)exchange=undefined;
  const strength=view.fight?view.fight.max-view.fight.hp:0;
  if(signal&&view.version>signal.version&&strength>signal.strength)strikeAt=elapsed;
  signal={mark:view.fight?.you?.mark,strength,version:view.version,offset:view.clock-elapsed,start:view.fight?.start??0,

@@ -14,6 +14,9 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
  const instruction=document.createElement('span'),outcome=document.createElement('span');
  instruction.className='meadow-instruction';outcome.className='meadow-outcome';
  hint.append(instruction,outcome);
+ const victory=document.createElement('strong');
+ victory.className='meadow-victory';victory.hidden=true;
+ hint.before(victory);
  const life=bar.querySelector('.vitality progress') as HTMLProgressElement;
  const number=bar.querySelector('.vitality span')!;
  const delta=bar.querySelector('small')!;
@@ -35,7 +38,13 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   }
   const reward=newStormReward(view,next);
   view=next;anchor=performance.now();meadowSignal(next,anchor);
-  if(reward&&visible&&!document.hidden)showMeadowLoot({...reward,start:anchor});
+  if(reward&&visible&&!document.hidden){
+   showMeadowLoot({...reward,start:anchor});
+   const hunt=next.hunt;
+   setTimeout(()=>{
+    if(visible&&!document.hidden&&view?.hunt===hunt&&!view.fight)sound('bell');
+   },420);
+  }
  };
  document.addEventListener('ih2-storm',e=>receive((e as CustomEvent<StormView>).detail));
  async function act(move:Move){
@@ -52,16 +61,18 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
    if(!r.ok&&r.status!==409)throw Error();
    const next:StormView=await r.json();
    receive(next);
-   if(r.ok&&visible){
+   // A slower HTTP reply must not bring back a counter after the
+   // victory stream has already settled a teammate’s finishing blow.
+   if(r.ok&&visible&&view.hunt===next.hunt&&(view.fight||!next.fight)){
     const me=next.fight?.you,won=!next.fight;
     const start=performance.now();
     priorHP=initial;
     castInMeadow({evaded:me?.evaded,mark:before?.you?.mark,crest:awakening(next.record)?.done,move,start,surge,won,dealt:me?.dealt??next.record.finisherDamage??before?.hp??0,change:me?.change??0});
     sound(move==='spark'?'staff':move==='echo'?'hart-echo':'block');
-    setTimeout(()=>{
+    if(!won)setTimeout(()=>{
      if(!visible||document.hidden||currentCast(performance.now())?.start!==start)return;
-     sound(won?'bell':me?.evaded?'hart-dodge':move==='shelter'?(surge?'hart-reflect':'counter'):'thud');
-    },won?420:930);
+     sound(me?.evaded?'hart-dodge':move==='shelter'?(surge?'hart-reflect':'counter'):'thud');
+    },930);
    }
    if(!r.ok)flash(meadowRefusal(view,clock(),{hunt,beat,move}),true);
   }catch{flash('Lost contact · check Atlas',true);}
@@ -109,6 +120,13 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   bar.classList.toggle('low',health<=30);
   bar.classList.toggle('hurt',!!cast&&cast.change<0&&cast.age>=900&&cast.age<1380);
   const left=Math.max(0,Math.ceil((phase.until-now)/1000)),r=view.record;
+  if(victory.hidden!==phase.ready){
+   victory.hidden=phase.ready;
+   bar.classList.toggle('resting',!phase.ready);
+  }
+  const earned=r.lastHunt===view.hunt&&r.wins>0;
+  const heading=earned?'Storm calmed · Hunt '+r.lastHunt:'Stormhart is resting';
+  if(!phase.ready&&victory.textContent!==heading)victory.textContent=heading;
   const max=f?.max??32,value=f?.hp??(phase.ready?32:0);
   if(hp.max!==max)hp.max=max;
   if(hp.value!==value)hp.value=value;
@@ -125,7 +143,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   const clear=clearMark(self?.mark,currentFeet);
   const step=clear?(spent?(lightning?'Clear · lightning next':'Clear · ready next beat'):'Clear · attack safely'):
    spent&&lightning?'Lightning next · step out':'Step out of the ring';
-  const cue=!phase.ready?(r.lastHunt===view.hunt?'+1 shard'+(r.lastRare?' · +1 prism':'')+(r.lastSeal?' · +1 seal':''):'Calm')+' · Returns in '+left+'s':
+  const cue=!phase.ready?(earned?'+1 shard'+(r.lastRare?' · +1 prism':'')+(r.lastSeal?' · +1 seal':'')+' saved':'The antlers are off duty'):
     !f?'Strike, guard, or prime the next hit':stun?(health?'Stunned':'Down · recover at 60 HP')+' · '+(left+5*(self!.stun-phase.beat-1))+'s':
     (self?.mark?(phase.surge&&!spent&&!clear?'Lightning · dodge or Shelter':step):phase.surge?'Lightning · Shelter':phase.beat%3===1?'Lightning next':f.echo?'Echo ready +4':'Clear')+' · '+left+'s';
   // The private mark and the party's last hit can change independently.
@@ -134,7 +152,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
    (cast.surge&&cast.dealt?' · Counter −'+cast.dealt:''):'';
   const response=cast&&!cast.won&&cast.age>=900?(cast.evaded?'Dodged · no damage':guard||(cast.surge?'Lightning':'Antlers')+' · −'+Math.abs(cast.change)+' HP'):'';
   const activeMessage=performance.now()<until&&phase.ready?message:'';
-  const detail=busy&&performance.now()-started>=250?'Confirming move…':
+  const detail=!phase.ready?'Returns in '+left+'s':busy&&performance.now()-started>=250?'Confirming move…':
    failed&&activeMessage?activeMessage:response||activeMessage;
   const waitingForMark=!!cast&&!cast.won&&cast.age<MARK_REVEAL_MS&&!stun&&!!self?.mark;
   const prompt=waitingForMark?'Setting next ring':cue;

@@ -92,3 +92,8 @@ html[data-reduce-motion] #meadow-fight.waiting output::after{display:none}
  .world-wrap:has(#meadow-fight:not([hidden])) #location{top:5px;left:8px;font-size:12px;padding:4px 7px}
  .world-wrap:has(#meadow-fight:not([hidden])) #location > :is(span,small){display:none}
 }
+
+#meadow-fight.resting > div {display:none}
+#meadow-fight.resting {text-align:center}
+#meadow-fight.resting .meadow-victory {color:#ffe0a1}
+#meadow-fight.resting .meadow-instruction {color:#a4ffe3}

@@ -57,9 +57,15 @@ async function checkRing(page){
    const ctx=canvas.getContext('2d');
    ctx.drawImage(image,0,0);
    const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+   // The sky tint sits above the Phaser canvas. Match the composed
+   // amber at the current time of day without changing the town clock.
+   const shade=document.querySelector('.town-sky-overlay')?.firstElementChild;
+   if(!shade)throw Error('Missing town sky');
+   const [r,g,b,a=1]=getComputedStyle(shade).backgroundColor.match(/[\d.]+/g).map(Number);
+   const [red,green,blue]=[255,207,117].map((n,i)=>Math.round(n*(1-a)+[r,g,b][i]*a));
    let count=0;
    for(let i=0;i<pixels.length;i+=4){
-    if(pixels[i]>=250&&Math.abs(pixels[i+1]-207)<5&&Math.abs(pixels[i+2]-117)<5)count++;
+    if(Math.abs(pixels[i]-red)<5&&Math.abs(pixels[i+1]-green)<5&&Math.abs(pixels[i+2]-blue)<5)count++;
    }
    return count;
   },png.toString('base64'));

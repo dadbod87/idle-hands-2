@@ -1,0 +1,43 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {freshHopper,HOPPER_MOVEMENT,SHARED_HOPPER_TIMING,type HopperMotion} from '../src/game/pumpworks-chase.ts';
+import {hopperTell} from '../src/phaser/HopperTell.ts';
+
+const base:HopperMotion={...freshHopper(),origin:{x:15,y:9},aim:{x:17,y:9},phase:'windup',pattern:'lunge'};
+test('the hopper coils toward the locked lane and releases over the charge on each clock',()=>{
+ for(const shared of [false,true]){
+  const end=(shared?SHARED_HOPPER_TIMING:HOPPER_MOVEMENT).windupSeconds;
+  const pose=(elapsed:number)=>hopperTell({...base,elapsed},false,shared)!;
+  assert.equal(pose(0).height,1);
+  assert.equal(pose(end/2).pressure,.5);
+  assert.equal(pose(end).pressure,1);
+  assert.ok(pose(end).height<pose(end/2).height);
+  assert.equal(pose(end).angle,.13);
+  assert.equal(hopperTell({...base,aim:{x:14,y:9},elapsed:end},false,shared)?.angle,-.13);
+  const rush={...base,phase:'charge' as const};
+  assert.deepEqual(hopperTell(rush,false,shared),pose(end));
+  assert.equal(hopperTell({...rush,elapsed:HOPPER_MOVEMENT.chargeSeconds},false,shared)?.pressure,0);
+ }
+});
+
+test('still fin and cheek poses stay distinct until contact and never indicate a retreat or an opening',()=>{
+ for(const pattern of ['lunge','splash'] as const){
+  const m={...base,pattern};
+  const still={pattern,pressure:1,angle:0,height:1};
+  assert.deepEqual(hopperTell(m,true,false),still);
+  assert.deepEqual(hopperTell({...m,phase:'charge',elapsed:.2},true,true),still);
+  for(const change of [{origin:null},{aim:null},{phase:'recover' as const},{returning:true},{contact:true}]){
+   assert.equal(hopperTell({...m,...change},false,false),undefined);
+  }
+ }
+});
+
+import {hopperBar} from '../src/art/combat-readout.ts';
+test('a sidestep behind the hopper cannot put its health meter across the traveler’s head',()=>{
+ for(let x=90;x<=210;x+=2)for(let y=60;y<181;y+=2){
+  const bar=hopperBar(150,180,x,y,0);
+  assert.ok(bar.y>=0);
+  assert.ok(bar.y+9<=y-62||bar.y>=y+3||Math.abs(bar.x-x)>=46);
+ }
+ assert.deepEqual(hopperBar(150,180,150,180,0),{x:150,y:100});
+});

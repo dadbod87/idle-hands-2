@@ -1479,3 +1479,57 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   }finally{await page.close();}
  });
 }
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Hopper tells · lunge fins and splash cheeks at '+width,async({browser},info)=>{
+  const touch=width<1000;
+  const page=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:touch?'reduce':'no-preference'});
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await page.addInitScript(()=>{
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:15,y:9}}));
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'equipped',
+     oatcake:'packed',satchel:'carried',fight:{health:9,dry:true},recovering:false,cleared:false,
+     reported:true,rematch:true,overtime:true}));
+   });
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   const capture=async(pattern:string)=>{
+    await page.waitForFunction(pattern=>{
+     const m=(window as Window&{__pilot?:Pilot}).__pilot?.pumpworksMotion()?.hopper;
+     return m?.phase==='windup'&&m.pattern===pattern&&m.elapsed>.55;
+    },pattern,{timeout:4500});
+    const frame=await page.screenshot({path:info.outputPath(pattern+'-'+width+'.png')});
+    return frame.toString('base64');
+   };
+   const fins=await capture('lunge');
+   if(touch)await page.getByRole('button',{name:'Step',exact:true}).tap();else await page.keyboard.press('q');
+   const cheeks=await capture('splash');
+   expect((await read(page))!.state.health).toBe(8);
+   // Decode only after the timed dodge. Check both silhouettes in actual
+   // frame pixels, including when WebGL does not preserve its drawing buffer.
+   for(const [png,water] of [[fins,false],[cheeks,true]] as const){
+    const counts=await page.evaluate(async data=>{
+     const image=new Image();
+     image.src='data:image/png;base64,'+data;
+     await image.decode();
+     const canvas=document.createElement('canvas');
+     canvas.width=image.width;canvas.height=image.height;
+     const ctx=canvas.getContext('2d')!;
+     ctx.drawImage(image,0,0);
+     const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+     let amber=0,mint=0;
+     for(let i=0;i<pixels.length;i+=4){
+      const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+      if(Math.abs(r-247)<5&&Math.abs(g-190)<5&&Math.abs(b-87)<5)amber++;
+      if(Math.abs(r-119)<5&&Math.abs(g-199)<5&&Math.abs(b-176)<5)mint++;
+     }
+     return {amber,mint};
+    },png);
+    expect(water?counts.mint:counts.amber).toBeGreaterThan(water?55:6);
+    expect(water?counts.amber:counts.mint).toBeLessThan(6);
+   }
+   expect(errors).toEqual([]);
+  }finally{await page.close();}
+ });
+}

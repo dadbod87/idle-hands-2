@@ -2055,7 +2055,13 @@ function openingFieldNote(state:WorkshopState,now:number):string{
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
   if(isLowerRoom(room))return 'Map in Places.';
   if(room===BRIAR_HOLLOW)return 'Cross the posts if you want to spar.';
-  if(room==='pumpworks')return !townMode&&pumpworks.current()?.fight?'Step past the lunge, then strike.':'Check your field gear in Bag.';
+  if(room==='pumpworks'){
+    const outing=!townMode&&pumpworks.current();
+    if(!outing||!outing.fight)return 'Check your field gear in Bag.';
+    if(outing.doubleTime)return 'Dodge two rushes. Run clear of the splash, then counter.';
+    if(outing.overtime)return 'Sidestep the rush. Run clear of the splash, then counter.';
+    return 'Sidestep pointed fins. Run from puffed cheeks.';
+  }
   if(room!=='square'&&room!=='workshop')return 'Open Places to find nearby stops.';
   if(state.job&&state.job.readyAt<=now)return 'Work ready. Open Journal.';
   if(room==='workshop')return workshopArrivalNote(state);

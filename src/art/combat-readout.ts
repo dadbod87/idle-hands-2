@@ -53,3 +53,14 @@ export function confirmedSwing(previous:Readout|undefined,next:Readout,reach:boo
  if(!reach)return 'miss';
  return guarded?'guard':undefined;
 }
+
+// When a dodge finishes behind the hopper, keep the health bar off the
+// traveler's face. Lift it over both heads if it fits, otherwise tuck it
+// beside the head on the hopper's side. Positions are world pixels.
+export function hopperBar(x:number,y:number,px:number,py:number,top:number){
+ const base=y-80;
+ if(Math.abs(px-x)>=46||base>=py+3||base+9<=py-62)return {x,y:base};
+ const high=py-72;
+ if(high>=top+4)return {x,y:high};
+ return {x:px+(x<px?-46:46),y:base};
+}

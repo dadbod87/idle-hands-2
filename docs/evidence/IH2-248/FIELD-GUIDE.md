@@ -46,6 +46,8 @@ Extract the entire solo ZIP. Open **Play.html** in a regular Chrome window. Keep
 
 Follow the field guide to the Pumpworks locker. Fit a sounding rod. Try the bell on the safe bank, then cross the bridge.
 
+Watch the hopper’s face. Pointed fins mean a lunge. Puffy cheeks mean a splash. The inspection desk calls those cheeks “temporary water storage.”
+
 ![The Hopper has committed to the orange lane. The player is clear and can wait for the opening.](hopper-step.png)
 
 - **Lunge** — Press **Q** or tap **Step** without steering for a sidestep. Hold a direction to choose your own path. When **Queue hit** appears, tap **Strike** once and stay in reach. **Hit queued** means your input registered.

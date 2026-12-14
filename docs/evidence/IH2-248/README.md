@@ -603,3 +603,13 @@ The isolated 48d33d0c package passed 892 offline checks, promotion, trades, cabi
 A clean Pumpworks lunge can now leave a return mark when the player is outside their equipped reach. A crowded pike gets a retreat when there is a clear route. Contact, a used counter, retreat and an already valid position suppress the suggestion. The mark gives a position, never extra time or automatic movement.
 
 Three reduced-motion Chrome runs at 320, 667 and 1280 stepped too far, walked to the projected chalk position and landed a four-damage counter without losing health. Inspection of the first frames showed the location tag covered the hopper on the phone and the short view cut off its head. The final frames use more headroom on small screens and clip the location plaque during combat. Camera framing depends only on canvas size. The reviewed current WorldScene hash changed in the study bridge. Its archived inputs stayed intact.
+
+## December 14 · Read the hopper’s face
+
+| Sidestep the fins | Run from the cheeks |
+| --- | --- |
+| ![Lunge on a phone](hopper-fins.png) | ![Splash on a phone](hopper-cheeks.png) |
+
+The hopper leans toward its locked lane and flares two pointed fins. Its splash inflates round cheek sacs. In reduced motion the fins and cheeks each hold a distinct still pose. The enemy meter now clears the player’s face after crossing behind the hopper. Reloading a solo shift explains its actual sequence. No hit rules, targets or save format changed.
+
+The Hopper tells Chrome cases in tests/pumpworks.spec.ts captured both warnings and checked the rendered colors at 320, 667 and 1280 CSS pixels. Touch cases requested reduced motion. The desktop used the normal clock and keyboard. Both small sizes were also inspected visually. Separate unit checks cover local and shared timing, contact, retreat and face clearance. The reviewed current hashes for the scene and opening field note were refreshed without altering archived inputs. Human recognition remains untested.

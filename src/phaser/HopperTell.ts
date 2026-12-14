@@ -1,0 +1,45 @@
+import type Phaser from 'phaser';
+import {HOPPER_MOVEMENT,SHARED_HOPPER_TIMING,type HopperMotion} from '../game/pumpworks-chase.ts';
+
+// Read the locked attack, never the player's current feet. The windup
+// compresses against the floor. Water drains as the splash lands.
+export function hopperTell(m:HopperMotion|undefined,reduced:boolean,shared:boolean){
+ if(!m?.origin||!m.aim||m.returning||m.contact||m.phase!=='windup'&&m.phase!=='charge')return;
+ const span=m.phase==='charge'?HOPPER_MOVEMENT.chargeSeconds:
+  shared?SHARED_HOPPER_TIMING.windupSeconds:HOPPER_MOVEMENT.windupSeconds;
+ const t=Math.min(1,Math.max(0,m.elapsed/span));
+ const ease=t*t*(3-2*t);
+ const pressure=reduced?1:m.phase==='windup'?ease:1-ease;
+ const dx=m.aim.x-m.origin.x,dy=m.aim.y-m.origin.y;
+ const lean=m.pattern==='lunge'?dx/Math.max(.001,Math.hypot(dx,dy)):0;
+ return {pattern:m.pattern,pressure,angle:reduced?0:lean*pressure*.13,
+  height:reduced?1:1-pressure*(m.pattern==='lunge'?.18:.1)};
+}
+
+// At rest the fluted fins fold under the shell. A lunge flares two
+// pointed reeds. The round cheek sacs are exclusive to a splash.
+export function drawHopperTell(g:Phaser.GameObjects.Graphics,tell:ReturnType<typeof hopperTell>){
+ g.clear().setVisible(!!tell);
+ if(!tell)return;
+ const p=tell.pressure;
+ for(const side of [-1,1]){
+  const x=side*32;
+  if(tell.pattern==='splash'){
+   const r=8+6*p;
+   g.fillStyle(0x223f39).fillCircle(x,-23,r+2);
+   g.fillStyle(0x397877).fillCircle(x,-23,r);
+   g.fillStyle(0x77c7b0).fillEllipse(x,-25,r*1.85,r*1.58);
+   g.fillStyle(0xc7f4d1).fillEllipse(x-side*r*.32,-23-r*.54,r*.64,r*.44);
+   g.fillStyle(0xfff6c2).fillCircle(x+side*r*.28,-23-r*.43,1.5);
+   g.lineStyle(2,0x285850,1).lineBetween(x-side*3,-23+r*.51,x+side*4,-23+r*.28);
+  }else{
+   for(let n=1;n>=0;n--){
+    const y=-23-n*9;
+    const tip=x+side*(10+p*6-n*3);
+    g.fillStyle(0x243d35).fillTriangle(x-side*7,y-5,tip,y-16-p*4,x+side*2,y+7);
+    g.fillStyle(n?0xef9d50:0xf7be57).fillTriangle(x-side*4,y-4,tip-side*5,y-11-p*4,x+side*2,y+3);
+    g.lineStyle(1.5,0xffecad,1).lineBetween(x,y-3,tip-side*6,y-10-p*4);
+   }
+  }
+ }
+}

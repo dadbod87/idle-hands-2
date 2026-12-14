@@ -419,13 +419,13 @@ At a1059fbb, chalk prefers a landing with a 0.42 tile margin at the fence. A nar
 
 At 8ab84b56, two independent local builds each passed 846 offline checks, the tracker, 40 pinned skill files and the design check. The three deliverables compared byte for byte. Node control tests exercise a draw and handover, return to solo, room previews and stale edits, and the three choices in the mouse hearing. A fresh workshop can earn the reward with any of the three actual café presentations. The illustrated witness changes exhibits with each page. Review the new screens in a browser before signoff.
 
-Portable build at 8ab84b56, SHA-256
+Portable build at 9d6b9330, SHA-256
 
 | File | Digest |
 | --- | --- |
-| Idle-Hands-2-Solo.zip | 092db58069fa5c8c689c30ba8d2a55c21b6cf0279392b8140d2780f316f35589 |
-| Briar-Hollow.html | 89667424b6d1f87f16074c42c1869fe3ef244678d442cd93518c6c12a3a58694 |
-| Field-Book.html | cc97fafe05bfc3238e82495af5f29e2ecc7711dbd5c1d72e7050e6765b223c38 |
+| Idle-Hands-2-Solo.zip | d02c0013c616d47d3f0512f4a53e39a650854b558d738b031e654d844b2b4da6 |
+| Briar-Hollow.html | 6f553016656f3783929123c12f437acb1e58e5ea3ed82a000f12e6a70d2bb5d6 |
+| Field-Book.html | 2990c54c8dd1aeca57197fcc3db0d2161a83654b3dac9e6c01e01708d29043f7 |
 
 ### Reading the dodge
 
@@ -438,3 +438,5 @@ Run Node 24 with --experimental-strip-types. For tools/briar/footwork-study.mjs 
 [Early Step](early-step.json) runs tools/briar/shift-study.mjs 5000 with errors 0, .17 and .35 across all eight --kit choices, using --second-step --early with and without --buffer. An 80 ms slower second reaction puts non-Skim attempts near the end of cooldown. Of 4,800,000 paired runs, 2,760,000 buffered the second press and all released. Clean counters rose from 3,992,208 to 4,048,768. This pilot keeps walking toward the chalk.
 
 [Matched clocks](matched-clock.json) compares ordinary and continuous counter checks against the same synthetic delivery schedules. Run tools/briar/network-study.mjs 3600. Each side recorded 199,126 completed bouts and matching receipts. Among 298,488 queued counters per side, expirations fell from 103,971 to 13,666. The live client already uses continuous polling. These local simulations measure timing sensitivity only.
+
+At 9d6b9330, both builds passed 857 offline tests and the plan, pinned skill and design checks. All three portable outputs matched across worktrees. All 435 archive entries matched the local pack, including the standalone practice page. A physical controller, phone and uncoached player remain outstanding.

@@ -1533,7 +1533,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  const field=pumpworks.gear()??[];
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town),sewingDyeRoute)??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
-},fieldJournal:body=>{
+},parcelJournal:()=>parcel?.link('journal'),fieldJournal:body=>{
  mountHousingJournal(body);
  if(!townMode)coastalJournal(body);
  const briarAwards=town?.snapshot?.quest.awarded;
@@ -1841,7 +1841,6 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   if(practiced)notes.append(tradeTitles(body,practiced.tradePractice,garmentPractice));
   body.append(notes);
  }
- parcel?.link('journal');
  if(town&&session.room==='hidden-valley'){
   refreshCiderJournal=showCiderJournal(body,ciderJournalState,()=>goNamedDestination('hidden-valley',VALLEY_PRINT_STOP_ID));
  }

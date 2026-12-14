@@ -721,3 +721,10 @@
  #panel-body [data-journal-guidance] .lesson-stock img{height:24px;width:24px}
  #panel-body [data-journal-guidance] .quest-card{align-self:start}
 }
+
+/* Leave a complete first nook below the full-room hint at large text sizes. */
+@media (max-height: 500px) {
+ @container (max-width: 16rem) {
+  .placement-grid { grid-template-columns: 1fr; }
+ }
+}

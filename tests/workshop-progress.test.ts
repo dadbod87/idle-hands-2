@@ -40,3 +40,59 @@ test('confirmed work celebrates just the relevant level once',()=>{
  after.revision++;
  assert.equal(tradePromotion(before,after,'gather'),'');
 });
+
+import {workshopHonors,workshopRank,workshopTradesAt,workshopTrades} from '../src/game/workshop-trades.ts';
+import {applyWorkshop,loadWorkshop} from '../src/game/live-workshop.ts';
+import {serveLocalCafeCandidate} from '../src/game/cafe-candidate.ts';
+import {cafeFixture,CAFE_FIXTURE_AT} from './helpers/cafe.ts';
+import {approvedTitle} from '../src/game/title-office.ts';
+
+test('trade ranks have consistent next steps, one terminal title and no shared XP',()=>{
+ const s=createWorkshop(1);
+ for(const id of workshopTrades){
+  for(let xp=0;xp<=128;xp++){
+   const rank=workshopRank(id,xp);
+   if(rank.bar){
+    assert.equal(rank.bar.max-rank.bar.value,rank.left);
+    assert.equal(workshopRank(id,xp+rank.left).title,rank.next);
+    assert.equal(workshopRank(id,xp+rank.left-1).level,rank.level);
+   }else assert.equal(rank.left,0);
+  }
+ }
+ s.carpentry.practice=18;
+ assert.deepEqual(workshopTradesAt(s).map(t=>t.level),[1,5,1]);
+ assert.equal(approvedTitle(workshopHonors(s),'master-carpentry'),'Grandmaster of Splinters');
+ assert.equal(approvedTitle(workshopHonors(s),'master-gardening'),undefined);
+});
+
+test('only a settled harvest earns the first rested promotion',()=>{
+ const s=createWorkshop(1);
+ const planted=applyWorkshop(s,{id:'practice-plant',expectedRevision:0,kind:'garden',gardenAction:{action:'plant',bed:0,crop:'radish'}},1);
+ assert.ok(planted.ok,planted.message);
+ assert.equal(tradePromotion(s,planted.state,'garden'),'');
+ const command={id:'practice-harvest',expectedRevision:1,kind:'garden',gardenAction:{action:'harvest',bed:0}};
+ const early=applyWorkshop(planted.state,command,2);
+ assert.equal(early.ok,false);
+ const done=applyWorkshop(planted.state,command,300001);
+ assert.ok(done.ok,done.message);
+ assert.equal(tradePromotion(planted.state,done.state,'garden'),' Gardening level 2 · Sprout Scout!');
+ assert.equal(tradePromotion(planted.state,done.state,'carpentry'),'');
+ assert.equal(tradePromotion(done.state,done.state,'garden'),'');
+});
+
+test('three paid tastings master cooking even after reload and preserve gardening XP',()=>{
+ let s=cafeFixture();
+ const saved=s.garden.practice;
+ for(let i=0;i<3;i++){
+  const r=serveLocalCafeCandidate(s,{expectedRevision:s.revision,presentation:'slices'},CAFE_FIXTURE_AT+i*14400000);
+  assert.ok(r.ok,r.message);
+  assert.match(tradePromotion(s,r.state,'cafe-serve'),/Cooking level/);
+  assert.equal(tradePromotion(s,r.state,'garden'),'');
+  s=r.state;
+ }
+ const restored=loadWorkshop(JSON.parse(JSON.stringify(s)),s.observedAt);
+ assert.equal(restored.recovered,false);
+ assert.equal(restored.state.garden.practice,saved);
+ assert.equal(approvedTitle(workshopHonors(restored.state),'master-cooking'),'Knight of the Round Ladle');
+ assert.equal(restored.state.owned.teapot,1);
+});

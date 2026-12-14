@@ -1,3 +1,4 @@
+import {workshopTradesAt} from '../game/workshop-trades.ts';
 import {skillLevel,RESOURCE_IDS,RECIPES,type WorkshopState} from '../game/live-workshop.ts';
 
 type LessonState=Pick<WorkshopState,'inventory'|'nodes'|'stats'|'job'>;
@@ -40,34 +41,52 @@ export function tradeProgress(id:Trade,xp:number){
 // Only compare confirmed actions with the state they were based on. Loading
 // a town or replaying an old receipt must never announce a new level.
 export function tradePromotion(before:WorkshopState,after:WorkshopState,kind:unknown){
+ if(after.revision!==before.revision+1)return '';
+ const trade=kind==='carpentry'?'carpentry':kind==='garden'?'gardening':kind==='cafe-serve'?'cooking':null;
+ if(trade){
+  const current=workshopTradesAt(after).find(row=>row.id===trade)!;
+  const previous=workshopTradesAt(before).find(row=>row.id===trade)!;
+  if(current.level<=previous.level)return '';
+  return ' '+current.name+' level '+current.level+' · '+current.title+'!'+(current.bar?'':' Wear your title in the Journal.');
+ }
  const id=kind==='claim'?'making':kind==='gather'?'gathering':null;
- if(!id||after.revision!==before.revision+1)return '';
+ if(!id)return '';
  const xp=after.skills[id];
  if(skillLevel(xp)<=skillLevel(before.skills[id]))return '';
  const {name,level,title}=tradeProgress(id,xp);
  return ' '+name+' level '+level+' · '+title+'!';
 }
 
-export function paintSkills(host:HTMLElement,skills:WorkshopState['skills']){
- const key=skills.gathering+'-'+skills.making;
+export function paintSkills(host:HTMLElement,state:WorkshopState){
+ const {skills}=state;
+ const key=[skills.gathering,skills.making,state.garden.practice,state.carpentry.practice,state.cafe.totalServes].join('-');
  if(host.dataset.values===key)return;
  host.dataset.values=key;
  host.replaceChildren();
- for(const id of ['gathering','making'] as const){
-  const xp=skills[id],{level,left,name,title,next,bar:progress}=tradeProgress(id,xp);
-  const row=document.createElement('span');
-  row.textContent=name+' L'+level+' ('+xp+' XP) · '+(left?left+' XP to level '+(level+1):'Mastered');
+ const rows=[
+  ...(['gathering','making'] as const).map(id=>({
+   id,xp:skills[id],...tradeProgress(id,skills[id]),
+   lesson:id==='making'?'Collect a finished bench job for 1 XP.':'Gather materials for 1 XP each.',
+  })),
+  ...workshopTradesAt(state),
+ ];
+ for(const {id,xp,name,level,left,title,next,bar,lesson} of rows){
+  const row=document.createElement('section');
+  row.dataset.discipline=id;
+  const heading=document.createElement('strong');
+  heading.textContent=name+' L'+level+' ('+xp+' XP)';
   const rank=document.createElement('small');
-  rank.textContent=title+(next?' → '+next:'');
-  row.append(rank);
-  if(progress){
-   const bar=document.createElement('progress');
-   bar.max=progress.max;
-   bar.value=progress.value;
-   bar.setAttribute('aria-label',name+' XP toward level '+(level+1));
-   row.append(bar);
+  rank.textContent=title+(next?' → '+next:' · Mastered');
+  row.append(heading,rank);
+  if(bar){
+   const meter=document.createElement('progress');
+   meter.max=bar.max;
+   meter.value=bar.value;
+   meter.setAttribute('aria-label',name+' XP toward level '+(level+1));
+   const note=document.createElement('small');
+   note.textContent=left+' XP to level '+(level+1)+'. '+lesson;
+   row.append(meter,note);
   }
   host.append(row);
  }
- host.append('Gather materials for 1 XP each. Collect finished bench jobs for 1 Making XP each. Work times stay the same.');
 }

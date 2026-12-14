@@ -1,3 +1,4 @@
+import {workshopHonors} from '../game/workshop-trades.ts';
 import {biscuitDeed} from '../game/biscuit-inquest.ts';
 import {readInquest} from './biscuit-inquest.ts';
 import {hostDeed} from '../game/open-house.ts';
@@ -13,6 +14,7 @@ function votes(owner:string){
 }
 export function residentDeeds(owner:string,s:WorkshopState,field?:FieldDeeds,solo=false){
  const rows=titleDeeds(s,field);
+ rows.push(...workshopHonors(s));
  if(solo){
   const signed=signatures(owner,s);
   rows.push(hostDeed(signed),biscuitDeed(signed,readInquest(owner)));

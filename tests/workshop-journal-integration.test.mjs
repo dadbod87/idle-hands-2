@@ -38,6 +38,21 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
    previous.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
    Object.defineProperty(globalThis,key,{value,configurable:true});
   }
+  const {paintSkills}=await import('../src/ui/workshop-progress.ts');
+  const skills=new Node('div'),student=createWorkshop(1);
+  paintSkills(skills,student);
+  assert.deepEqual(skills.children.map(n=>n.dataset.discipline),['gathering','making','gardening','carpentry','cooking']);
+  const start=skills.children[0];
+  paintSkills(skills,student);
+  assert.equal(skills.children[0],start);
+  student.garden.practice=3;
+  student.carpentry.practice=18;
+  student.cafe.totalServes=3;
+  paintSkills(skills,student);
+  assert.equal(skills.children[2].querySelector('progress').value,1);
+  assert.equal(skills.children[2].querySelector('progress').max,4);
+  assert.equal(skills.children[3].querySelector('progress'),undefined);
+  assert.match(skills.children[4].querySelector('small').textContent,/Knight of the Round Ladle · Mastered/);
   const {gearSets,rackKey}=await import('../src/ui/gear-sets.ts');
   let inspected=0;
   const gear=[{key:'gear:coat',name:'Coat',amount:'Worn',open:()=>inspected++}];

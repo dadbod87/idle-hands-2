@@ -141,7 +141,7 @@ export class WorkshopUI {
    this.acceptRemote(receipt.state);const shown=this.finishCollection(receipt);if(this.collectionView&&!shown)this.collectionView.message(receipt.command?.kind==='gather'?'Original request resolved. '+receipt.message:receipt.message);this.host.feedback(message);this.remoteMessage=message;if(this.status&&!this.collectionView)this.status.textContent=message;this.preview=null;
    const placement=this.host.body.querySelector('#placement');
    if(placement)this.renderPlacement(placement===placementFocus);
-   reveal=()=>{if(present())this.revealBenchWork(benchOrigin,receipt.ok??receipt.state.revision>before,receipt.command??command,focusAnchor);};return{ok:receipt.ok??receipt.state.revision>before,state:this.state,message:receipt.message,retry:false};
+   reveal=()=>{if(present())this.revealBenchWork(benchOrigin,receipt.ok??receipt.state.revision>before,receipt.command??command,focusAnchor);};return{ok:receipt.ok??receipt.state.revision>before,state:this.state,message,retry:false};
   }catch(error){if(!this.remote.canRetry())this.collectionIntent=null;if(!present())return failed('The submitting panel changed. Confirmed state is kept.');this.remoteError=(error as Error).message;this.host.feedback(this.remoteError+(this.collectionView&&this.remote.canRetry()?' The request may have saved. Retry the same request.':''));return failed(this.remoteError);}
   finally{this.remoteBusy=false;this.updateClocks();if(this.remoteError)this.remoteNotice();reveal?.();}
  }
@@ -159,7 +159,9 @@ export class WorkshopUI {
  public async retryGarden():Promise<WorkshopCommandResult>{return this.remote?this.remoteDispatch(null):{ok:false,message:'There is no shared request to retry.',state:this.state,retry:false};}
  public async serveCafe(presentation:'slices'|'soup'|'formal',expectedRevision:number,present:()=>boolean):Promise<WorkshopCommandResult>{
   if(this.remote)return this.remoteDispatch({kind:'cafe-serve',presentation,expectedRevision},present);
-  const r=this.localWriter?.serve({presentation,expectedRevision});if(!r)return{ok:false,message:'The save is unavailable.',state:this.state,retry:false};this.acceptLocal(r);return{ok:r.status==='saved',message:r.message,state:this.state,retry:r.canRetry};
+  const before=this.state,r=this.localWriter?.serve({presentation,expectedRevision});if(!r)return{ok:false,message:'The save is unavailable.',state:this.state,retry:false};this.acceptLocal(r);
+  const message=r.message+(r.status==='saved'?tradePromotion(before,this.state,'cafe-serve'):'');
+  return{ok:r.status==='saved',message,state:this.state,retry:r.canRetry};
  }
  public async retryCafe(present:()=>boolean):Promise<WorkshopCommandResult>{if(this.remote)return this.remoteDispatch(null,present);const r=this.localWriter?.retry();if(!r)return{ok:false,message:'No request to retry.',state:this.state,retry:false};this.acceptLocal(r);return{ok:r.status==='saved',message:r.message,state:this.state,retry:r.canRetry};}
  public cafeTeapotAvailable(){return this.state.owned.teapot-Object.values(this.state.placements).filter(p=>p==='teapot').length-(this.remote?.allocatedElsewhere?.('teapot')??0);}
@@ -739,7 +741,14 @@ export class WorkshopUI {
    {id:'trail',name:'Trail notebook',open:this.host.discoveries},
   ]);
   if(round.querySelector('li'))b.firstElementChild?.after(round);else other.before(round);
-  const progress=document.createElement('details');progress.className='journal-progress';const title=document.createElement('summary');title.textContent='Skills & town progress';const skill=this.p('');skill.dataset.skills='';const kits=this.p('');kits.dataset.kits='';progress.append(title,skill,kits);if(this.host.orchard){const tasting=this.p('');tasting.dataset.orchardTasting='';progress.append(tasting);}if(this.host.returns)progress.append(this.button('Since your last visit',()=>this.host.returns?.(),'destination'));b.append(progress);this.notice();b.append(this.disclosure());this.updateClocks();
+  const progress=document.createElement('details');progress.className='journal-progress';const title=document.createElement('summary');title.textContent='Skills & town progress';const skill=document.createElement('div');skill.dataset.skills='';const kits=this.p('');kits.dataset.kits='';progress.append(title,skill);
+  const stations=document.createElement('div');stations.className='skill-stations';
+  const station=(label:string,open?:VoidFunction)=>{if(open)stations.append(this.button(label,open,'destination'));};
+  station('Work bench',()=>this.showBench());
+  station('Allotment',this.host.walkToAllotment??this.host.garden);
+  station('Pine workshop',this.host.carpentry);
+  station('Café counter',this.host.walkToCafe);
+  progress.append(stations,kits);if(this.host.orchard){const tasting=this.p('');tasting.dataset.orchardTasting='';progress.append(tasting);}if(this.host.returns)progress.append(this.button('Since your last visit',()=>this.host.returns?.(),'destination'));b.append(progress);this.notice();b.append(this.disclosure());this.updateClocks();
  };this.begin('Journal',render);
   if(print&&this.host.prints?.earned().includes(print)){
    const folio=this.host.body.querySelector<HTMLDetailsElement>('[data-workshop-prints]');
@@ -1217,7 +1226,7 @@ export class WorkshopUI {
    }
   }
   const skills=b.querySelector<HTMLElement>('[data-skills]');
-  if(skills)paintSkills(skills,this.state.skills);
+  if(skills)paintSkills(skills,this.state);
   const supply=b.querySelector<HTMLElement>('[data-lesson-materials]');
   if(supply){
    const lesson=orientationMaterials(this.state);

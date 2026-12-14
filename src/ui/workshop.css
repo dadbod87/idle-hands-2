@@ -648,3 +648,11 @@
 .training-planner select{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;font:inherit;color:inherit;background:#fff9e8;border:1px solid var(--line)}
 .training-planner ul{padding-inline-start:1.2rem;font-variant-numeric:tabular-nums}
 .training-planner[open]{padding-bottom:.65rem}
+
+[data-skills] {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-block:10px}
+[data-discipline] {padding:10px 12px;border:1px solid var(--line);border-inline-start:4px solid #94642f;border-radius:8px;background:#fff8e44d;overflow-wrap:anywhere}
+[data-discipline="gardening"],[data-discipline="gathering"] {border-inline-start-color:#386554}
+[data-discipline="cooking"] {border-inline-start-color:#a24c38}
+[data-discipline] small {line-height:1.4}
+.skill-stations {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px}
+.skill-stations button {min-height:44px}

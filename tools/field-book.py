@@ -31,7 +31,7 @@ chapters = [
   ('dry-socks-room', 'Exhibit the evidence', 'The workshop displays a framed pair of socks.',
    'Your first stamp unlocks The last dry pair. Preview it under Dry Socks Society in Journal, then choose Display print. Find Under the bridge in Workshop rugs.',
    'Earn all four stamps for Royal laundry. Crown not included. The monarchy is going through a delicate spin cycle.')]),
- ('Workshop', 'Measure twice', 'Begin with a planter. Find the material depots under Places and bring the supplies to the bench. Pin a recipe to get directions to the next ingredient.', [
+ ('Workshop', 'Measure twice', 'Begin with a planter. Find the material depots under Places and bring the supplies to the bench. Pin a recipe to get directions to the next ingredient. In Journal, open Skills & town progress. Harvest rested crops for double Gardening XP. Deliver hampers or collect easels for Carpentry. Serve three café tastings to become Knight of the Round Ladle. Wear a mastered trade title on your portrait.', [
   ('bench-plan', 'Price a project', 'The planner totals materials for several jobs.',
    'Add jobs to the bench plan. Check space and supplies before ordering. The plan spends nothing. Start and collect each job yourself.',
    'Remove the entry when you finish a job. The list lasts this visit. A finished planter unlocks the Marigold field rug. Place the planter, harvest a radish and serve a tasting at the café. Then check the Journal for a mouse with a legal complaint. Follow the directions there for each hearing.'),

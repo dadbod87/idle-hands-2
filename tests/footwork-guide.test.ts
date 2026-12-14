@@ -38,3 +38,14 @@ test('destinations are reachable and stop short of combat, payment and reward ac
   if(id==='commons-meadow')assert.ok(nearStorm({room,position:stop.point}));
  }
 });
+
+test('solo practice routes to the sign for consent after Pip opens Inkwood',()=>{
+ const solo={...access,shared:false,company:false,pumpworks:false};
+ assert.deepEqual(footworkEntries({...solo,bridge:false}),[]);
+ const [entry]=footworkEntries(solo);
+ assert.equal(entry.walk?.room,'trail');
+ assert.equal(entry.walk?.id,INKWOOD_BRIAR_PATH.id);
+ const [appeal]=footworkEntries({...solo,room:'briar-hollow',won:true});
+ assert.match(appeal.tip,/rematch/);
+ assert.equal(appeal.walk,undefined);
+});

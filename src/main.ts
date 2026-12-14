@@ -185,7 +185,7 @@ function confirmSurvey(room:Room,position:Point){
 function practiceGuide(){
  return footworkGuide({
   room:session.room,shared:townMode,company:companyMode,bridge:scene.bridgeRestored,
-  pumpworks:!townMode||town?.snapshot?.sharedPumpworks===true,won:wonBriarBout(town?.snapshot?.quest.awarded),
+  pumpworks:!townMode||town?.snapshot?.sharedPumpworks===true,won:localHollow?.victory??wonBriarBout(town?.snapshot?.quest.awarded),
  },walk=>goNamedDestination(walk.room,walk.id,()=>{feedback.textContent=walk.arrival;}));
 }
 function atlas(gardenFocus=false,millFocus=false,postFocus=false,letter=false){

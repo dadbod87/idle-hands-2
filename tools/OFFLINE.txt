@@ -25,6 +25,12 @@ FIRST DAY IN TOWN
 
 Try these in any order from the square.
 
+* For a bout that earns a workshop print, take Pip's parcel at the bridge.
+  Inspect the Briar Hollow sign on the Inkwood trail. Enter when ready.
+  Walk past the posts, step sideways out of the charge, then counter twice.
+  Take the leaf to the woodland print press. Your Journal remembers a win
+  even if you go home first. Reloading leaves you safely outside the gate.
+
 * Open the field guide, then Dodging and countering. Spar in Briar Hollow
   opens a separate tab. You can also open Briar-Hollow.html directly.
   Move with WASD or arrows, tap or click to walk, or drag to steer.

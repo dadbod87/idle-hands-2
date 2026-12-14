@@ -1,4 +1,4 @@
-import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST} from '../game/briar-hollow-room.ts';
+import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
 import type {Room} from '../game/world.ts';
 
 type Access={room:Room;shared:boolean;company:boolean;bridge:boolean;pumpworks:boolean;won:boolean};
@@ -9,13 +9,14 @@ export function footworkEntries(access:Access):Entry[]{
  const {room,shared,company,bridge,pumpworks,won}=access;
  const fromTown=room==='square'||room==='workshop'||room==='trail';
  const entries:Entry[]=[];
- if(shared){
+ if(shared||bridge||room===BRIAR_HOLLOW){
   if(bridge||room===BRIAR_HOLLOW){
    entries.push({
     title:won?'Briar Hollow · The appeal':'Briar Hollow · The Bailiff',
     tip:won?'Win a bout and use the practice post for a rematch. Circle the raised paw, then sidestep the rush. One counter per dodge. Win again for the final appeal, where you dodge twice per counter. The judge is also the defendant.':
      'Cross the posts when ready. When the bear lowers his shoulders, sidestep and wait for the rush to pass. Move close and hit. The safe side is exempt from jury duty.',
-    walk:fromTown?{room:BRIAR_HOLLOW,id:BRIAR_PRACTICE_POST.id,label:'Walk to the safe posts',
+    walk:fromTown&&!shared?{room:'trail',id:INKWOOD_BRIAR_PATH.id,label:'Walk to the Briar Hollow sign',
+     arrival:'Inspect the sign to enter. Your first win earns a leaf for the workshop.'}:fromTown?{room:BRIAR_HOLLOW,id:BRIAR_PRACTICE_POST.id,label:'Walk to the safe posts',
      arrival:'You’re on the safe side. Cross the posts to spar with the Bailiff.'}:undefined
    });
   }else entries.push({title:'Briar Hollow · Across the bridge',

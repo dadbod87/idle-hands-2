@@ -50,3 +50,23 @@ test('The moon pool is solid and every station connects around it to a safe exit
  session.enter('trail',CAVE_EXIT.arrival);
  assert.equal(session.nearby()?.id,'echo-cleft');
 });
+
+import {CAVE_CUES,caveSound} from '../src/audio/moonpool.ts';
+import {scoreForRoom} from '../src/audio/score.ts';
+import {effectChannel} from '../src/audio/world-sounds.ts';
+test('Clockwork and moth cues use the activity mix and return quietly to silence',()=>{
+ assert.equal(scoreForRoom(MOONPOOL),'woodland');
+ for(const rate of [22050,44100,48000]){
+  const lengths=new Set<number>();
+  for(const cue of CAVE_CUES){
+   assert.equal(effectChannel(cue),'activity');
+   const wave=caveSound(cue,rate);
+   assert.ok(wave.every(Number.isFinite));
+   assert.ok(wave.every(value=>Math.abs(value)<.21));
+   assert.ok(wave.some(value=>Math.abs(value)>.035));
+   assert.ok(wave[0]===0&&wave.at(-1)===0);
+   lengths.add(wave.length);
+  }
+  assert.equal(lengths.size,CAVE_CUES.length);
+ }
+});

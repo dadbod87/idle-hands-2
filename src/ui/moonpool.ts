@@ -1,11 +1,11 @@
 import {CAVE_EXIT,EAST_MIRROR,LOST_POST,POST_MAP,WEST_MIRROR,lit,postMoth,readMirrors,setPostMoth,turnMirror} from '../game/moonpool.ts';
 import type {Stop} from '../game/world.ts';
-import type {PondNote} from '../audio/pond-bells.ts';
+import type {CaveCue} from '../audio/moonpool.ts';
 
 type Host={
  storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;
  open:(title:string)=>void;walk:(stop:Stop)=>void;
- sound:(cue:PondNote|'craft')=>void;refresh:()=>void;
+ sound:(cue:CaveCue)=>void;refresh:()=>void;
 };
 export function visitMoonpool(h:Host,stop:Stop){
  const {storage,body}=h;
@@ -40,7 +40,7 @@ export function visitMoonpool(h:Host,stop:Stop){
   const choose=button('',()=>{
    const follow=postMoth(storage)!=='following';
    if(!setPostMoth(storage,follow)){status.textContent=lost;return;}
-   h.refresh();h.sound(follow?'craft':'pond-low');paint();
+   h.refresh();h.sound(follow?'paper-wings':'glass-west');paint();
   });
   function paint(){
    const state=postMoth(storage);
@@ -53,9 +53,9 @@ export function visitMoonpool(h:Host,stop:Stop){
  const side=stop.id===WEST_MIRROR.id?'west':'east';
  line(side==='west'?'The other mirror glints across the water to the east.':'The brass letter slot is north of this mirror.');
  const status=line('');status.setAttribute('role','status');
- const turn=button('Turn clockwise',()=>{
+ button('Turn clockwise',()=>{
   if(!turnMirror(storage,side)){status.textContent=lost;return;}
-  h.refresh();h.sound(lit(readMirrors(storage))?'craft':side==='west'?'pond-low':'pond-high');paint();
+  h.refresh();h.sound(lit(readMirrors(storage))?'letter-lock':side==='west'?'glass-west':'glass-east');paint();
  });
  const proceed=button('',()=>h.walk(next()));
  function paint(){
@@ -65,7 +65,6 @@ export function visitMoonpool(h:Host,stop:Stop){
    side==='east'?'No light reaches this mirror yet.':'The beam falls short of the far bank.');
   proceed.hidden=target.id===stop.id;
   proceed.textContent='Walk to '+target.name;
-  turn.textContent='Turn clockwise';
  }
  paint();
 }

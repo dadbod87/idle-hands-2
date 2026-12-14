@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+import {CAVE_CUES,caveSound} from '../src/audio/moonpool.ts';
+import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {revealPlace} from './helpers/places.ts';
 
 test('a solo letter crosses Inkwood, survives reload and returns to Pip without changing supplies',async({browser,baseURL},info)=>{
@@ -90,6 +92,13 @@ test('Moonpool redirects the beam and Stamp can travel home or rest',async({brow
  const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
  try{
   await page.addInitScript(()=>{
+   const played:number[]=[];
+   (window as any).__caveAudio=played;
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+    if(!this.loop&&this.buffer)played.push(this.buffer.length);
+    start.apply(this,args);
+   };
    if(sessionStorage.getItem('cleft-test'))return;
    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
    for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
@@ -102,6 +111,11 @@ test('Moonpool redirects the beam and Stamp can travel home or rest',async({brow
   await expect.poll(async()=>(await game())?.room).toBe('moonpool');
   await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
   await shot('entry');
+  const audio=()=>page.evaluate(()=>(window as any).__caveAudio as number[]);
+  expect(await audio()).toEqual([]);
+  await tap('Sound settings');await tap('Turn on effects');
+  await expect(page.getByRole('button',{name:'Turn off effects',exact:true})).toBeVisible();
+  await tap('Close panel');
   const walk=async(id:string)=>{
    await page.locator('#places').tap();
    await (await revealPlace(page,'[data-destination='+id+']')).tap({timeout:4000});
@@ -122,6 +136,8 @@ test('Moonpool redirects the beam and Stamp can travel home or rest',async({brow
   await tap('Close panel');
   await expect.poll(moth).toBe(true);
   await shot('stamp');
+  const played=await audio();
+  for(const cue of CAVE_CUES)expect(played).toContain(caveSound(cue,AUDIO_RATE).length);
   await page.reload();
   await expect.poll(async()=>(await game())?.room).toBe('trail');
   await expect.poll(moth).toBe(true);

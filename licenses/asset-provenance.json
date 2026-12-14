@@ -1385,7 +1385,7 @@
     {
       "id": "home-crate-icon",
       "path": "public/art/homes/home-crate-icon.svg",
-      "sha256": "78eb27662af14424c94b3fd8369771010a4faa6136d1881d7710171ad13a9b2e",
+      "sha256": "232c5a0c9df3c2845279ffc550eda467dede3703529f5637e139c91ad60481b7",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1395,7 +1395,7 @@
     {
       "id": "home-crate-world",
       "path": "public/art/homes/home-crate-world.svg",
-      "sha256": "364211cd0a744b88ac1176d8eb3d18dae34acfe7728281d0bf2dfb6ceef9c5c7",
+      "sha256": "d3871067ca79cf7a5fc94a78310cada95a4443df18de9b144666c01e76f5a0d1",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1405,7 +1405,7 @@
     {
       "id": "home-easel-icon",
       "path": "public/art/homes/home-easel-icon.svg",
-      "sha256": "bba49f165130f7bea9527a312c89950f146c32b34ea5c307e8952441c7e3ebb6",
+      "sha256": "380d9c64d737d93323692a2bd335104eb4c2c2a90ca833a4d021d179ebcc8003",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1415,7 +1415,7 @@
     {
       "id": "home-easel-world",
       "path": "public/art/homes/home-easel-world.svg",
-      "sha256": "8cd704be15293ad4bfcf423d2d7782072950c29b69a51242d8b783e9b05aeb5e",
+      "sha256": "0aa7f5d083a829121edb5ce36cfab5aead29a27e6ff6f1c2e1551d9c089c563c",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1445,7 +1445,7 @@
     {
       "id": "home-lamp-icon",
       "path": "public/art/homes/home-lamp-icon.svg",
-      "sha256": "619102550525abe32d7527d8494b0ac8a2825c2b31ff6fc3e3512996e0c95a90",
+      "sha256": "2b36cba09ae72bf8720189015aee4ec35145c0f2f158dbc8942dff5456f26e37",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1455,7 +1455,7 @@
     {
       "id": "home-lamp-world",
       "path": "public/art/homes/home-lamp-world.svg",
-      "sha256": "c2546e5883b4b9acbddedf86cd39166ed4202d010e0757a7cd975c39601cdd7c",
+      "sha256": "c3db5b1264013af7467f4a7166400e7692801ea607b3a85b9dcb5c2d4642804f",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1465,7 +1465,7 @@
     {
       "id": "home-planter-icon",
       "path": "public/art/homes/home-planter-icon.svg",
-      "sha256": "73a6a10d0fd1cd60b82ef5ac5b0838872f6742b91b1318bebee9f58aa3f81ce5",
+      "sha256": "1d6dde98275d5db65bdf95435c117866fcfe647c568562189dabfc784a7cece7",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1475,7 +1475,7 @@
     {
       "id": "home-planter-world",
       "path": "public/art/homes/home-planter-world.svg",
-      "sha256": "a26294a02081db0e6dfa964524e33f3fd724c5a4b2fd357a24dba61a810221fe",
+      "sha256": "3b7f2b447fe8ccd82af48f7b5f8b06c7955f75ab69d28bf68e0ddff66782a7be",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1485,7 +1485,7 @@
     {
       "id": "home-rug-icon",
       "path": "public/art/homes/home-rug-icon.svg",
-      "sha256": "cf71261e7af1973150732628e695577ebb38f51e3838a51a78053556711ce524",
+      "sha256": "d8d77ca658ebd72ff39bcf583e95eaf1796018326841f1bd5bcb255463b97c60",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1495,7 +1495,7 @@
     {
       "id": "home-rug-world",
       "path": "public/art/homes/home-rug-world.svg",
-      "sha256": "eea8ae3010514b58793f684ecf729ebcbc3d631a11d87620e92fe86147469144",
+      "sha256": "982f51d1d45bedc8d58f844adc224894243318b6440baad8f15b1acec4c7bd95",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1505,7 +1505,7 @@
     {
       "id": "home-scrap-icon",
       "path": "public/art/homes/home-scrap-icon.svg",
-      "sha256": "8ba2be589e6819fa8ae52d9a80f1d83e372fee5a635b1a2086977d900ac4705e",
+      "sha256": "0734f09aa967b9b974361e4079becec8964addd87d6b0cc1d5dcb45363b692da",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1515,7 +1515,7 @@
     {
       "id": "home-shelf-icon",
       "path": "public/art/homes/home-shelf-icon.svg",
-      "sha256": "a06748ae499a06bee4e3f2b49619819c9d24a71c2f4f54d29b8817734125ae99",
+      "sha256": "3e35b167998e8395efd4496c3f058ab86b69e0cd475dd30ee2d4fe29d0129bbe",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1525,7 +1525,7 @@
     {
       "id": "home-shelf-world",
       "path": "public/art/homes/home-shelf-world.svg",
-      "sha256": "cce4f6767f60b27e9294934df050f03513befd59ff26abc0f34c3d8fb48805b9",
+      "sha256": "3e6b0de1211f06e69da8b235e81e29c93b7430f24c58243f1628dd84e4c8f474",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1555,7 +1555,7 @@
     {
       "id": "home-stool-icon",
       "path": "public/art/homes/home-stool-icon.svg",
-      "sha256": "216b5cbf46c828eb8e1d523bd6af8c0713d362909b3877f8f7ea7b4ebcbe1f88",
+      "sha256": "5ee9e0bda9d5b36c51f3ff0448f94c35b651f1218dc75000df9a1e402b39a606",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1565,7 +1565,7 @@
     {
       "id": "home-stool-world",
       "path": "public/art/homes/home-stool-world.svg",
-      "sha256": "c926d0984e244ac2f141e9e2f68dfa053168d65f122bc898719bc3234dbac4ad",
+      "sha256": "bbe9c9c8e3ec4800203bcb128aba61e44fa8f159d443bc44e1c2f49b607525ba",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1575,7 +1575,7 @@
     {
       "id": "home-supplies-icon",
       "path": "public/art/homes/home-supplies-icon.svg",
-      "sha256": "e8df6885386f5b5f622323f0a24943f332d3911101a03ef51c5472a75db4e76e",
+      "sha256": "07277e1fd486e1ccd1df687198de2d27fe6f9eaaada831b87d52973bf07e0ac0",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -1585,7 +1585,7 @@
     {
       "id": "home-timber-icon",
       "path": "public/art/homes/home-timber-icon.svg",
-      "sha256": "624730d90ab789bbac86bdebc4c72ff1e280c966948c3831a40c0adda67a36de",
+      "sha256": "40842d7eae8c4feb14ce898aa0d3a243e07224cd1dd401488db7a5c89c2cfca4",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-home-art.py",
@@ -2105,7 +2105,7 @@
     {
       "id": "easel-preview",
       "path": "public/art/carpentry/easel-preview.svg",
-      "sha256": "517d2627e8654f6e40f395513e916ba8fdb30660ff9118024a9390ae7f4d1d4f",
+      "sha256": "615c8d7f803493019dcc2e0e3affa121993acd8df13c23c670e1ddd3a4c7ae6a",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-carpentry-art.py",
@@ -2125,7 +2125,7 @@
     {
       "id": "finishing-rack-ready",
       "path": "public/art/carpentry/finishing-rack-ready.svg",
-      "sha256": "44ecb9fd1592c86390e933e41349e26d3c09141d422677250981d7e4894e0f7f",
+      "sha256": "2aa2da560b0cc42d9136f604b1e6977a1caad10aa89d276f133651d005d0ea7f",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-carpentry-art.py",
@@ -2135,7 +2135,7 @@
     {
       "id": "finishing-rack-working",
       "path": "public/art/carpentry/finishing-rack-working.svg",
-      "sha256": "dae253b16647cdc60f8cb16c10df1c52ee92ad37ba4149580cafef80dc88e486",
+      "sha256": "ec8d6f5944245099859caf9263b19fdcf7871c4e9b3e695835f28be98689a487",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-carpentry-art.py",

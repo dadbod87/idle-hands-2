@@ -849,3 +849,7 @@ A Chromium contact sheet of six outfits across four directions exposed forward-f
 ### December 14 · The Collector puts its best foot forward
 
 The leftward lunge slid the leading foot backwards. The step now mirrors the rightward lunge, with a regression for which foot reaches farther. Rolled copper edges, reflected light on vent fins, layered shutters and a glass dial make the boiler easier to read. The attack clock and warning bounds are unchanged. Checked five Phaser poses in Chromium, five pose tests and a build. The first scratch browser fixture lacked Cypress, so it was interrupted before the second case. With Cypress at the Pumpworks door on isolated PostgreSQL, the touch Collector outing passed through the keepsake and rematch. No new plate versus jerkin result claimed.
+
+### December 14 · From bundle to furniture
+
+Three material bundles and seven furnishings now carry directional light, cast shadows and material details from the Bag to the matching placed objects. Checked ten icon pairs at 32 and 152 pixels in Chromium. The first unit run flagged three derived easel and rack illustrations. Regenerated them, verified 63 home and carpentry asset hashes and passed all three focused carpentry art tests and the build. A phone bench capture showed a separate overlap between the fixed bench name and the completion sign. Follow up on the two labels.

@@ -1,3 +1,4 @@
+import {witnessCard} from '../art/mouse-witness.ts';
 import {hearing,hearingKey} from '../game/mouse-hearing.ts';
 import type {WorkshopState} from '../game/live-workshop.ts';
 import {titleDeeds,type FieldDeeds} from '../game/title-office.ts';
@@ -31,7 +32,10 @@ export function mouseHearing(owner:()=>string,state:()=>WorkshopState,changed:()
   task.className='mouse-goal';
   const history=document.createElement('p');
   history.textContent=answers.join(' → ');history.hidden=!answers.length;
-  panel.replaceChildren(history,heading,story,task);
+  const picture=document.createElement('img');
+  picture.alt='';picture.width=224;picture.height=112;
+  picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(witnessCard(stage));
+  panel.replaceChildren(history,heading,picture,story,task);
   status.textContent=note;
   const choose=(label:string,next:string,enabled:boolean)=>{
    const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=!enabled;

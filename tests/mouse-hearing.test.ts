@@ -36,3 +36,31 @@ test('Eight verdicts, each with a separate title, and no entitlement from malfor
  for(const raw of [null,'','012','1111','x','00 ','constructor'])assert.equal(readVotes(raw),'');
  assert.notEqual(hearingKey('one'),hearingKey('two'));
 });
+
+import {applyWorkshop,loadWorkshop,RESOURCE_IDS} from '../src/game/live-workshop.ts';
+import {createCafeProject,serveCafeCandidate} from '../src/game/cafe-candidate.ts';
+test('The clerk recognizes a first planter and the same radish before and after the café takes it',()=>{
+ const start=1_700_000_000_000;
+ let s=createWorkshop(start);
+ const act=(command:Record<string,unknown>,when=start)=>{
+  const r=applyWorkshop(s,{...command,id:'hearing-'+s.revision,expectedRevision:s.revision},when);
+  assert.ok(r.ok,r.message);
+  const loaded=loadWorkshop(JSON.parse(JSON.stringify(r.state)),when);
+  assert.equal(loaded.recovered,false);s=loaded.state;
+ };
+ for(const resource of RESOURCE_IDS)act({kind:'gather',resource});
+ act({kind:'craft',recipe:'planter'});
+ act({kind:'claim'},start+5000);
+ act({kind:'place',prop:'planter',slot:'north-west'},start+5000);
+ assert.equal(hearing(s,'1').stage,1);
+ act({kind:'garden',gardenAction:{action:'plant',bed:0,crop:'radish'}},start+5000);
+ const now=s.garden.beds[0]!.readyAt;
+ act({kind:'garden',gardenAction:{action:'harvest',bed:0}},now);
+ assert.equal(hearing(s,'110').stage,2);
+ for(const presentation of ['slices','formal','soup']){
+  const r=serveCafeCandidate(s,createCafeProject(start),{presentation,expectedRevision:s.revision},now);
+  assert.ok(r.ok,r.message);
+  assert.equal(r.state.garden.produce.radish,0);
+  assert.equal(hearing(r.state,'110').award?.name,'Toll Collector');
+ }
+});

@@ -492,10 +492,10 @@ Play the [casebook and guestbook](FIELD-GUIDE.md#take-a-case). The standalone ga
 
 ### Overnight portable build
 
-Revision 60c535fb. Two local builds agreed byte for byte. SHA-256 digests follow.
+Revision cca52878. Two local builds agreed byte for byte. SHA-256 digests follow.
 
 | File | Digest |
 | --- | --- |
-| Idle-Hands-2-Solo.zip | 808a11e4694ad7e89f1ac0f310a840b86b8b2addf8ce33db1884311112bb3da5 |
-| Field-Book.html | 35eacee03cc5ba03504d39acd6f496036a688e2eb365fba5a6cc2a9ac7d7fc75 |
-| Briar-Hollow.html | 3f67a4a7fd34ccb5ad43e613394cb16a35f5c5e7785ff5b80ccca1c7e45af2c9 |
+| Idle-Hands-2-Solo.zip | 642b0d7c123f1d49678bad4c255ae71c98b5c905e61828db31320f3bfc6f8e81 |
+| Field-Book.html | 5ac3b343e9108207b0bbf94f8bc830cb082309dd1f42c23934e139e35c6e2759 |
+| Briar-Hollow.html | b13332491a73f2644f2470b7656ef0948e0e47e79fc0bcb4aeed6e4c9b2c0955 |

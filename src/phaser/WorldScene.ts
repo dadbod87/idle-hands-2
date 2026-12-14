@@ -1001,6 +1001,7 @@ export class WorldScene extends Phaser.Scene {
   private fieldNumbers?:{player:HitLabel;enemy:HitLabel;last:number};
   private combatInk?:Phaser.GameObjects.Graphics;
   private hopperName?:Phaser.GameObjects.Text;
+  private practiceSign?:Phaser.GameObjects.Text;
   private lostPropertySign?:Phaser.GameObjects.Text;
   private soundingRod?:Phaser.GameObjects.Image;
   private fieldBow?:Phaser.GameObjects.Image;
@@ -1805,7 +1806,7 @@ export class WorldScene extends Phaser.Scene {
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
-    this.hopperFall=undefined;this.hopper=undefined;this.hopperGills=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
+    this.hopperFall=undefined;this.hopper=undefined;this.hopperGills=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;
     this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.practiceBandReach=0;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
@@ -2141,7 +2142,15 @@ export class WorldScene extends Phaser.Scene {
       const bellX=(PRACTICE_BELL.x+.5)*TILE,bellY=(PRACTICE_BELL.y+.5)*TILE;
       this.practiceBand=this.add.graphics().setDepth(1).setVisible(false);
       this.add.image(bellX,bellY,'pumpworks-practice-bell').setOrigin(.5,.95).setDepth(bellY);
-      label(PRACTICE_BELL.x+.5,PRACTICE_BELL.y+.9,'Practice bell').setDepth(bellY+1);
+      // Hang the sign over the channel, clear of the chalk and the trainee's head.
+      const plaqueX=bellX+72,plaqueY=bellY-32;
+      const bracket=this.add.graphics().setDepth(bellY);
+      bracket.fillStyle(0x4b4032).fillRoundedRect(bellX+21,plaqueY-25,83,6,2);
+      bracket.fillStyle(0xb69562).fillRect(bellX+25,plaqueY-24,76,2);
+      for(const hook of [-22,22])bracket.fillStyle(0x4b4032).fillRect(plaqueX+hook,plaqueY-20,3,8);
+      bracket.fillStyle(0x4b4032).fillRoundedRect(plaqueX-33,plaqueY-16,66,42,3);
+      this.practiceSign=label(plaqueX/TILE,(plaqueY+5)/TILE,'Practice\nbell')
+       .setFontSize(13).setAlign('center').setPadding(6,3).setDepth(bellY+1);
       // Mark the turn on the floor, then mount the sign above the shelf so
       // the resident and the sign stay readable together at inspection range.
       const shelfX=(LOST_PROPERTY_SHELF.point.x+.5)*TILE,shelfY=(LOST_PROPERTY_SHELF.point.y-.2)*TILE;
@@ -2570,6 +2579,9 @@ export class WorldScene extends Phaser.Scene {
     depthsMitePose:this.depthsArt?.miteAppearance()??null,
     depthsStrikeMark:this.depthsArt?.strikeMarkVisible()??false,
     depthsWaterLight:this.depthsArt?.waterLightState()??null,
+    practiceSign:this.practiceSign&&this.actor?{
+      sign:this.practiceSign.getBounds(),resident:this.actor.getBounds(),
+    }:null,
     lostPropertySign:this.lostPropertySign&&this.actor?{
       sign:this.lostPropertySign.getBounds(),resident:this.actor.getBounds(),
     }:null,

@@ -1639,6 +1639,8 @@ for(const [width,height,marks] of [[320,640,22],[667,375,21],[1280,800,22]] as c
    const ready=marks===22;
    await expect(page.locator('#pump-controls .pump-control-status')).toHaveText(ready?'Extra reach · +0.15':'Practice bell · move closer');
    await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceBandReach)).toBeCloseTo(ready?1.95:1.8);
+   const {sign,resident}=await page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceSign);
+   expect(sign.x).toBeGreaterThan(resident.x+resident.width);
    const strike=page.getByRole('button',{name:'Strike',exact:true});
    await expect(strike).toBeEnabled({enabled:ready});
    const before=(await read(page))!.state;

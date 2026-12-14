@@ -53,6 +53,27 @@ export function shotDiagram({warning,frames}:Incident,trial:Sample[]=[]){
  return {area,arc,safe,viewBox:[left,top,right-left,bottom-top].join(' '),path:frames.map(f=>pair(f.feet)).join(' ')};
 }
 
+// Measure the recorded route, not the player's intentions. At 70% pace
+// these times, like the scrubber, are in simulation milliseconds.
+export function dodgeLesson({warning,frames}:Incident){
+ const start=frames[0]!.feet;
+ const end=frames.at(-1)!;
+ const arc=warning.kind==='sweep';
+ const tip=arc?'Circle past the edge of the fan.':'Step across the lane. The round end counts too.';
+ for(let i=frames.length-2;i>=0;i--){
+  const frame=frames[i]!;
+  if(!briarThreat(frame.feet,warning)){
+   return {index:i,button:'Show last safe position',
+    text:'You were clear '+Math.round(end.at-frame.at)+' ms before impact. Hold that ground until the '+(arc?'paw falls.':'rush ends.')};
+  }
+ }
+ const first=frames.findIndex(({feet})=>Math.hypot(feet.x-start.x,feet.y-start.y)>.08);
+ if(first<0)return {index:0,button:'Show the warning',text:'The court found no evidence of a getaway. '+tip};
+ const left=Math.round(end.at-frames[first]!.at);
+ return {index:first,button:'Show first movement',
+  text:'You started moving with '+left+' ms left and stayed in danger. '+tip};
+}
+
 export function reviewHit(hit?:Incident,trial?:Sample[]){
  const get=(id:string)=>document.getElementById(id)!;
  const panel=get('review') as HTMLDetailsElement;
@@ -76,9 +97,11 @@ export function reviewHit(hit?:Incident,trial?:Sample[]){
   get(id).setAttribute('visibility',p?'visible':'hidden');
   if(p)move(id,p);
  }
- const tip=arc?'Circle past the edge of the fan.':'Step across the lane. The round end counts too.';
- get('lesson').textContent=tip+' Try a mint diamond. The white dot is you.';
- if(trial)get('lesson').textContent='White dot · original hit. Gold ring · practice dodge. Drag to compare both routes.';
+ const advice=dodgeLesson(hit);
+ const jump=get('jump-frame');
+ jump.textContent=advice.button;
+ get('lesson').textContent=advice.text+(safe.length?' Try a mint diamond.':'')+' The white dot is you.';
+ if(trial)get('lesson').textContent=advice.text+' White dot · original hit. Gold ring · practice dodge. Drag to compare both routes.';
  get('reviewTitle').textContent=(trial?'Compare dodges · ':'Last hit · ')+(arc?'Sweep':'Rush');
  const slider=get('scrub') as HTMLInputElement;
  slider.max=String(frames.length-1);
@@ -93,6 +116,11 @@ export function reviewHit(hit?:Incident,trial?:Sample[]){
   if(retry)label+=' · Drill '+(briarThreat(retry,warning)?'in danger':'clear');
   get('instant').textContent=label;
   slider.setAttribute('aria-valuetext',label);
+ };
+ jump.onclick=()=>{
+  slider.value=String(advice.index);
+  draw();
+  slider.focus();
  };
  slider.oninput=draw;
  draw();

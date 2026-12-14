@@ -196,6 +196,11 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.equal(get('continue').hidden,true);
   assert.equal(document.activeElement,get('replay'));
   assert.equal(get('replay').textContent,'Retry · Bare paws');
+  assert.match(get('instant').textContent,/Impact/);
+  get('jump-frame').click();
+  assert.equal(document.activeElement,get('scrub'));
+  assert.match(get('instant').textContent,/ms to impact/);
+  assert.equal(snapshot.field.health,0);
   get('replay').click();
   await tick();
   assert.equal(snapshot.field.health,2);

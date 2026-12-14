@@ -2,7 +2,7 @@ import {Rehearsal,warmup} from '../tools/briar/rehearsal.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SoloBout} from '../tools/briar/session.ts';
-import {shotDiagram,drillFeet} from '../tools/briar/review.ts';
+import {shotDiagram,drillFeet,dodgeLesson} from '../tools/briar/review.ts';
 import {briarThreat,briarWindupMs,counterSteps} from '../src/game/briar-hollow.ts';
 
 for(const mode of ['bear','moss','appeal','final'] as const)for(const slow of [false,true]){
@@ -85,3 +85,22 @@ for(const kind of ['rush','sweep'] as const)for(const slow of [true,false]){
   assert.equal(again.outcome,'caught');
  });
 }
+
+test('Review can jump to the final safe sample, first movement or stationary warning',()=>{
+ for(const kind of ['rush','sweep'] as const){
+  const lock=warmup(kind,false)!.attempt.state;
+  const hit={lock,warning:lock.foe.warning!};
+  const start=hit.warning.target;
+  const safe=counterSteps(hit.warning)[0]!;
+  const near={x:start.x+.11,y:start.y};
+  assert.ok(briarThreat(near,hit.warning));
+  const lesson=(...points:typeof start[])=>dodgeLesson({...hit,frames:points.map((feet,i)=>({at:i*50,feet}))});
+  assert.equal(lesson(start,start).index,0);
+  assert.match(lesson(start,start).text,/court/);
+  assert.equal(lesson(start,start,near,start).index,2);
+  assert.match(lesson(start,start,near,start).text,/50 ms/);
+  const back=lesson(start,safe,near,safe,start,start);
+  assert.equal(back.index,3);
+  assert.match(back.text,/clear 100 ms/);
+ }
+});

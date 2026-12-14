@@ -186,11 +186,21 @@ allowSecondaryTouch(dodge);
 const pad=new ClearingPad();
 let padEnabled=false,padDirection:{x:number;y:number}|undefined;
 const padToggle=get('pad-toggle'),padNote=get('pad-note');
-const instructions=padNote.textContent;
+const instructions=padNote.textContent??'';
+const padSwap=get('pad-swap');
+let swapped=false;
+padSwap.onclick=()=>{
+ swapped=!swapped;
+ pad.reset();padDirection=undefined;padStatus();
+};
 function padStatus(){
  padToggle.setAttribute('aria-pressed',String(padEnabled));
  padToggle.textContent='Controller · '+(!padEnabled?'Off':pad.connected?'Connected':'Waiting');
- padNote.textContent=(padEnabled&&!pad.connected?'Press a button, then release all controls. ':'')+instructions;
+ padSwap.hidden=!padEnabled;
+ padSwap.setAttribute('aria-pressed',String(swapped));
+ padSwap.textContent='Swap Hit and Step · '+(swapped?'On':'Off');
+ const help=swapped?instructions.replace('Bottom button hits, right button steps','Bottom button steps, right button hits'):instructions;
+ padNote.textContent=(padEnabled&&!pad.connected?'Press a button, then release all controls. ' :'')+help;
  panel.toggleAttribute('data-pad',padEnabled);
 }
 padToggle.onclick=()=>{
@@ -225,7 +235,7 @@ function readPad(){
   if(!panel.open)pause();
   return;
  }
- const frame=pad.read(pads);
+ const frame=pad.read(pads,swapped&&!panel.open&&!bout.done);
  if(pad.connected!==connected)padStatus();
  padDirection=panel.open?undefined:frame.direction;
  if(frame.lost&&!panel.open){pause();return;}

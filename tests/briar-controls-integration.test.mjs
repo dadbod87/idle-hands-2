@@ -210,6 +210,7 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   const step=get('briar-controls').children[1].children[2];
   get('menu').click();
   get('pad-toggle').click();
+  get('pad-swap').click();assert.equal(get('pad-swap').textContent,'Swap Hit and Step · On');
   panel.querySelectorAll=()=>[get('resume'),get('bear')];
   get('resume').getClientRects=get('bear').getClientRects=()=>[{}];
   get('resume').scrollIntoView=get('bear').scrollIntoView=()=>{};

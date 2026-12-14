@@ -1,7 +1,7 @@
 type Sample=Pick<Gamepad,'index'|'mapping'|'connected'|'axes'|'buttons'>;
 export type PadAction='strike'|'step'|'eat'|'menu'|'previous'|'next'|'less'|'more';
 type PadFrame={action?:PadAction;direction?:{x:number;y:number};lost?:boolean};
-const commands=[[9,'menu'],[1,'step'],[0,'strike'],[3,'eat'],[12,'previous'],[13,'next'],[14,'less'],[15,'more']] as const;
+const commands=[[9,'menu'],[4,'step'],[1,'step'],[5,'strike'],[0,'strike'],[3,'eat'],[12,'previous'],[13,'next'],[14,'less'],[15,'more']] as const;
 export class ClearingPad{
  private slot?:number;
  private held=0;
@@ -12,7 +12,7 @@ export class ClearingPad{
   this.held=0;this.armed=false;this.stick=false;
  }
  disconnect(){this.slot=undefined;this.reset();}
- read(pads:readonly (Sample|null)[]):PadFrame{
+ read(pads:readonly (Sample|null)[],swap=false):PadFrame{
   const valid=(p:Sample|null):p is Sample=>!!p?.connected&&p.mapping==='standard';
   const pad=pads.find(p=>valid(p)&&(this.slot===undefined||p.index===this.slot));
   if(!pad){
@@ -34,7 +34,10 @@ export class ClearingPad{
   }
   const edge=held&~this.held;
   this.held=held;
-  const action=commands.find(([i])=>edge&(1<<i))?.[1];
+  // Remap the two face edges before resolving simultaneous presses.
+  // The bumpers stay fixed, and Step wins over Hit.
+  const edges=swap?(edge&~3)|((edge&1)<<1)|((edge&2)>>1):edge;
+  const action=commands.find(([i])=>edges&(1<<i))?.[1];
   this.stick=length>=(this.stick ? .19 : .28);
   const down=(i:number)=>Number(!!(held&(1<<i)));
   const dx=down(15)-down(14),dy=down(13)-down(12);

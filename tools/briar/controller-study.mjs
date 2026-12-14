@@ -9,6 +9,8 @@ const cases=Number(process.argv[2]??40);
 const degrees=Number(process.argv[3]??10);
 assert.ok(Number.isInteger(cases)&&cases>0&&cases<=5000&&degrees>=0&&degrees<=45);
 const quick=process.argv.includes('--step'),slow=process.argv.includes('--slow');
+const swap=process.argv.includes('--swap'),shoulders=process.argv.includes('--bumpers');
+const strikeKey=shoulders?5:swap?1:0,stepKey=shoulders?4:swap?0:1;
 const still={x:0,y:0};
 for(const hz of [20,30,60,90,120])for(const reaction of [250,500,700,800,900,1000]){
  const row={degrees,hz,reaction,quick,slow,cases,clears:0,clean:0,defeats:0,outside:0,timeout:0,steps:0};
@@ -16,9 +18,9 @@ for(const hz of [20,30,60,90,120])for(const reaction of [250,500,700,800,900,100
   const pad=new ClearingPad(),bout=new SoloBout();
   bout.startShuffle(id%6);
   bout.setSlow(slow);
-  const input={index:0,mapping:'standard',connected:true,axes:[0,0],buttons:[{pressed:false},{pressed:false}]};
+  const input={index:0,mapping:'standard',connected:true,axes:[0,0],buttons:Array.from({length:6},()=>({pressed:false}))};
   const list=[input];
-  pad.read(list);
+  pad.read(list,swap);
   let seed=731+10973*id;
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};
   const error=(rand()*2-1)*degrees*Math.PI/180;
@@ -49,8 +51,8 @@ for(const hz of [20,30,60,90,120])for(const reaction of [250,500,700,800,900,100
    const a=target?Math.atan2(target.y-player.y,target.x-player.x)+error:0;
    input.axes[0]=target ? .85*Math.cos(a):0;
    input.axes[1]=target ? .85*Math.sin(a):0;
-   input.buttons[0].pressed=hit;input.buttons[1].pressed=step;
-   const frame=pad.read(list);
+   input.buttons[strikeKey].pressed=hit;input.buttons[stepKey].pressed=step;
+   const frame=pad.read(list,swap);
    if(frame.action==='strike')bout.act('strike');
    if(frame.action==='step'&&bout.requestStep(frame.direction??still))row.steps++;
    bout.tick(1000/hz,frame.direction??still);

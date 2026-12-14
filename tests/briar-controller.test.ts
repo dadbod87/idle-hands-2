@@ -43,3 +43,20 @@ test('Stick drift stays below the dead zone and D-pad takes priority over an ana
   assert.ok(Math.abs(Math.hypot(d.x,d.y)-1)<1e-6);
  }
 });
+test('Swapping face buttons keeps the bumpers, menu and simultaneous dodge priority',()=>{
+ const pad=new ClearingPad();
+ for(const swap of [false,true]){
+  pad.reset();
+  const read=(...indices:number[])=>pad.read([sample(indices)],swap).action;
+  assert.equal(read(4),undefined);
+  read();
+  for(const [buttons,expected] of [
+   [[4],'step'],[[5],'strike'],[[swap?0:1],'step'],[[swap?1:0],'strike'],
+   [[0,1],'step'],[[swap?0:1,5],'step'],[[4,5,9],'menu'],[[3],'eat']
+  ] as const){
+   assert.equal(read(...buttons),expected);
+   assert.equal(read(...buttons),undefined);
+   read();
+  }
+ }
+});

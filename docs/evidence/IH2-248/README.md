@@ -663,3 +663,11 @@ Table talk uses the existing local guest signatures. All 64 signature combinatio
 ![Clothing filter above search and saved sets at 320 pixels](large-gear-filter.png)
 
 The old cb28ea60 suite finished with 176/182, 122/122 and 136/137. Five failures involved quick names in the gear and room slots. Tilly’s training comparison and the position of the crowded gear filter accounted for the other two. At af322e76 both focused disposable PostgreSQL Chrome cases passed separately. At 320 × 640 and 200% text the filter stays visible before and after choosing clothing. The test keeps worn items visible and checks the original workshop revision. A fresh complete suite is a separate check.
+
+### The bench answers back
+
+![Making level 5, the finished kit and Open bag in short landscape](bench-mastery.png)
+
+The workshop plays three struck notes for a confirmed promotion, with an extra octave note at mastery. A separate voice begins its first note 240 ms into the clip. It follows the activity slider and leaves both the tool hit and any combat warning alone. At 22,050 Hz both original clips peak below 0.152 with silent endpoints. A Making promotion stays on the bench after collection. Only the finished promotion card collapses unused timer space in landscape.
+
+The six focused Chrome cases in tests/place-music.spec.ts checked the original gather and door clips, a saved rank with sound enabled or muted, and job 120 on 320, 667 and 1280 CSS pixel screens. They observed Web Audio starts and frame counts, clear receipt placement and no repeat upon reload. They do not measure speaker quality or shared-town audio.

@@ -668,3 +668,14 @@
  color:#254635;text-decoration:underline;text-underline-offset:.16em;
 }
 #panel-body .recipe-card .plan-return {grid-column:1/-1;min-height:44px}
+#panel-body .bench-promotion {
+ margin:.3rem 0 .5rem;padding:.45rem .6rem;border-inline-start:4px solid #946423;
+ background:#fff1c7;color:#264635;font-weight:bold;line-height:1.3;overflow-wrap:anywhere;
+}
+/* Collapse reserved countdown space only after an explicit collection.
+   The Collect button must not shift as the job becomes ready. */
+@media(max-height:480px){
+ #panel-body .bench-work[data-collected="1"]:has(.bench-promotion:not([hidden])) :is(h3,.bench-clock,.bench-output){
+  height:auto;min-height:0;margin:2px 0;
+ }
+}

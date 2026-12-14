@@ -142,7 +142,9 @@ export class WorkshopUI {
    const promotion=rank?.message??'';
    if(rank)this.host.cue?.(rank.cue);
    const message=receipt.message+promotion;
-   this.acceptRemote(receipt.state);const shown=this.finishCollection(receipt,true,promotion);if(this.collectionView&&!shown)this.collectionView.message(receipt.command?.kind==='gather'?'Original request resolved. '+receipt.message:receipt.message);this.host.feedback(message);this.remoteMessage=message;if(this.status&&!this.collectionView)this.status.textContent=message;this.preview=null;
+   this.acceptRemote(receipt.state);
+   if(command?.kind==='claim'&&rank)this.showBenchPromotion(benchOrigin,rank.message);
+   const shown=this.finishCollection(receipt,true,promotion);if(this.collectionView&&!shown)this.collectionView.message(receipt.command?.kind==='gather'?'Original request resolved. '+receipt.message:receipt.message);this.host.feedback(message);this.remoteMessage=message;if(this.status&&!this.collectionView)this.status.textContent=message;this.preview=null;
    const placement=this.host.body.querySelector('#placement');
    if(placement)this.renderPlacement(placement===placementFocus);
    reveal=()=>{if(present())this.revealBenchWork(benchOrigin,receipt.ok??receipt.state.revision>before,receipt.command??command,focusAnchor);};return{ok:receipt.ok??receipt.state.revision>before,state:this.state,message,retry:false};
@@ -200,8 +202,15 @@ export class WorkshopUI {
   this.finishCollection({state:this.state,message:receipt.message,ok:receipt.ordinaryAccepted,command:{...command,id},playerId:this.host.owner?.()??'local',collection:grant},this.saved,promotion);
   this.updateClocks();if(this.status&&!this.collectionView)this.status.textContent=message;
   this.host.body.querySelectorAll<HTMLElement>('[data-quantity]').forEach(el=>{el.textContent=String(this.state.inventory[el.dataset.quantity as typeof RESOURCE_IDS[number]]);});
+  if(command.kind==='claim'&&rank)this.showBenchPromotion(benchOrigin,rank.message);
   this.revealBenchWork(benchOrigin,receipt.ordinaryAccepted,command);return{ok:receipt.ordinaryAccepted,message};
  }
+ private showBenchPromotion(origin:HTMLElement|null,message:string){
+  if(!origin||this.host.body.querySelector('[data-bench-work]')!==origin||this.state.job)return;
+  const banner=origin.querySelector<HTMLElement>('.bench-promotion');
+  if(banner){banner.textContent=message.trim();banner.hidden=false;}
+ }
+
  private revealBenchWork(origin:HTMLElement|null,ok:boolean,command:Record<string,unknown>|null|undefined,focusAnchor?:Element|null){
   if(!ok||!['craft','claim'].includes(String(command?.kind))||!origin||document.hidden||this.host.body.querySelector('[data-bench-work]')!==origin)return;
   const dialog=origin.closest('dialog'),head=dialog?.querySelector('header');if(!dialog?.open||!head)return;
@@ -321,7 +330,9 @@ export class WorkshopUI {
   const claim=this.button('Collect finished work',()=>this.dispatch({kind:'claim'}),'destination');claim.dataset.claim='';claim.setAttribute('aria-describedby','bench-work-detail');detail.id='bench-work-detail';detail.tabIndex=0;const bag=this.button('Open bag',()=>{
    const recipe=work.dataset.recipe;
    this.showInventory(false,RECIPE_IDS.includes(recipe as RecipeId)?recipe as RecipeId:undefined);
-  },'destination');bag.dataset.benchBag='';bag.setAttribute('aria-describedby','bench-work-detail');bag.hidden=true;work.append(title,job,detail,claim,bag);b.append(work);
+  },'destination');bag.dataset.benchBag='';bag.setAttribute('aria-describedby','bench-work-detail bench-promotion');bag.hidden=true;
+  const rank=this.p('','bench-promotion');rank.id='bench-promotion';rank.hidden=true;
+  work.append(title,job,detail,claim,rank,bag);b.append(work);
   const outing=document.createElement('section');
   outing.className='bench-outing';
   outing.dataset.benchOuting='';
@@ -1118,6 +1129,8 @@ export class WorkshopUI {
   if(workCard){
    const job=this.state.job;
    if(job){
+    const banner=workCard.querySelector<HTMLElement>('.bench-promotion');
+    if(banner&&!banner.hidden){banner.hidden=true;banner.textContent='';}
     const jobDetails={
      seen:'1',recipe:job.recipe,output:RECIPES[job.recipe].name,
      beforeCrafted:String(this.state.stats.crafted),collected:'0',

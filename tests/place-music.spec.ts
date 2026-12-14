@@ -896,3 +896,37 @@ for(const muted of [false,true]){
   expect(await page.evaluate(()=>(window as any).__pilot.workshop().skills.gathering)).toBe(30);
  });
 }
+
+import {veteranWorkshop} from './helpers/trade-mastery.ts';
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Making mastery rings once and stays with the collected kit at '+width,async({page},info)=>{
+  await page.setViewportSize({width,height});
+  await instrument(page);
+  await page.addInitScript(s=>{
+   if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  },veteranWorkshop());
+  await ready(page);
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await button('Sound settings').click();
+  await button('Turn on effects').click();
+  await expect(button('Turn off effects')).toBeVisible();
+  await button('Close panel').click();
+  await page.locator('#journal').click();
+  await page.getByText('Skills & town progress',{exact:true}).click();
+  await page.locator('[data-discipline="making"]').getByRole('button',{name:'Work bench'}).click();
+  await page.locator('[data-claim]').press('Enter');
+  const banner=page.locator('.bench-promotion');
+  await expect(banner).toContainText('Reason the Shed Stands');
+  await expect(banner).toBeInViewport({ratio:.99});
+  await expect(page.locator('[data-bench-bag]')).toBeFocused();
+  const heading=await page.locator('[data-bench-title]').boundingBox();
+  const header=await page.locator('#panel .dialog-head').boundingBox();
+  expect(heading!.y).toBeGreaterThanOrEqual(header!.y+header!.height);
+  await page.screenshot({path:info.outputPath('mastery-'+width+'.png')});
+  expect((await evidence(page)).effects).toEqual([19625,29106]);
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  expect((await evidence(page)).effects).toEqual([]);
+  expect(await page.evaluate(()=>(window as any).__pilot.workshop().skills.making)).toBe(120);
+ });
+}

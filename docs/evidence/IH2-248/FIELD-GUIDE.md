@@ -164,3 +164,7 @@ If you get wedged by the brush, head toward the center. Stay inside the posts. Y
 ## Two chairs, fifteen conversations
 
 After the first guest signs, open **Journal → Furniture plans → Table talk**. Pick a second guest. If they haven’t signed, the button takes you to their room plan. Host them, then choose **Listen in**. Try pairing Marlow with the Bailiff. Apparently a chair can get a parking ticket.
+
+## Listen for a new rank
+
+With effects on, a short rising chime follows a trade promotion. The fourth note means you’ve mastered the trade. Adjust it under **Sound settings → Fine-tune sound effects → Doors, crafting and equipment**. Making promotions also appear beside your finished job. Open the Journal to wear your new title.

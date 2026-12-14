@@ -3785,202 +3785,202 @@
     {
       "id": "traveler-aster-picking",
       "path": "public/art/travelers/aster-picking.svg",
-      "sha256": "7da673c39ef6fbe16c6e2183527a962edd3da6cdc30e4d638dcb46f0778b86e3",
+      "sha256": "525a8948ceb174c4d2a09d91ae1a09724ed9539a3498d3075bd9b5f3aa16ec26",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-bea-picking",
       "path": "public/art/travelers/bea-picking.svg",
-      "sha256": "3cf225a008ae969e3dd279b09c8204086a092bbad5b2cc4f4460c6a4d14cf76b",
+      "sha256": "d0a7e54367c9a4fc9b8b23f4ff1874e59805a4ab2ce297f34e31c2007efaa4a1",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-carpentry-actions-aster",
       "path": "public/art/travelers/carpentry-actions-aster.svg",
-      "sha256": "d06281e0e0aa87ee2b5896ec03fc14198399ecd5d15cb2b8f5707aa7f8036250",
+      "sha256": "32eb7cc533d5c5282321a0c25a232378e6443cc170ae5cf30477da4e383695e0",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-carpentry-actions-bea",
       "path": "public/art/travelers/carpentry-actions-bea.svg",
-      "sha256": "28ecd8acc148bf9a2783c93c87fd157a3cddffaad6c3f78b2d551f344d6cec17",
+      "sha256": "83110839875093c418b6bff682867165bb7897235098a9c18201323c9251d0ef",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-carpentry-actions-casey",
       "path": "public/art/travelers/carpentry-actions-casey.svg",
-      "sha256": "a7b61e6dca870a6fd1453029b8ce5daa7d727e688c8e47ceeaa1c2507f35805a",
+      "sha256": "5a9dd8b45af7cd315571195b00ca5454064c7ec1d0022594891fea9a1e0f90cb",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-carpentry-actions-devon",
       "path": "public/art/travelers/carpentry-actions-devon.svg",
-      "sha256": "67f5824a966215d87fc5847e2a6362d2bf1378589d76b53e741975636f56958c",
+      "sha256": "85a98ceb49c5ccbb23d11b2f62ac89582bbc326594fa5c972f448ee2e49a9029",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-casey-picking",
       "path": "public/art/travelers/casey-picking.svg",
-      "sha256": "3e8f2d17f646c0ee431d3583ec7ed62dd89e33cd138842de63035e8503ab2e0e",
+      "sha256": "964f441320f9a4e53e1e8c0f3904f81f713c265ce5d343f53bf4a55b1d7f20af",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-devon-picking",
       "path": "public/art/travelers/devon-picking.svg",
-      "sha256": "ed78af0b9bd8796393fc0640eda7ebf955168b21e7ff4fad44fd63c17a03b57f",
+      "sha256": "aa0e253215a75d886a520a2a76539f065be363a80790882ae98ed4111cc644fb",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-garden-actions-aster",
       "path": "public/art/travelers/garden-actions-aster.svg",
-      "sha256": "eb6162e39ac018ea02218189dd160e10175df858905c84a9f2bb37065052c6a8",
+      "sha256": "5cb665519ce6d025a8ce6a408161755808a66d27188849ba673bd0086ad078b0",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-garden-actions-bea",
       "path": "public/art/travelers/garden-actions-bea.svg",
-      "sha256": "b550192dbdab7cb4f9aa0be509f8de8782b17d048cec192e67f78310b02fc306",
+      "sha256": "7f98748be7c49253f5a8a5e809b6344fe67d4dd491f34c6f8c7bcc62717eb2f0",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-garden-actions-casey",
       "path": "public/art/travelers/garden-actions-casey.svg",
-      "sha256": "5e759a879f6979b4412889db6f761bc573c1f62e31082156baac6a06e4d1c2ca",
+      "sha256": "45d15ddc4d172e1f954f082044600a946628d16d8f1be5dd0c3eded4a9d0f24d",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-garden-actions-devon",
       "path": "public/art/travelers/garden-actions-devon.svg",
-      "sha256": "2ef3d9f93d4ca886ac807d38adab259a3022c235e8ca808d4da19bd48a4f3645",
+      "sha256": "885ce5a82c729e3a29b10daa8d0ce8120764b20480458f4b7194917b4eaf2d04",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-resident-aster",
       "path": "public/art/travelers/resident-aster.svg",
-      "sha256": "6e6a4738198854c53801dd846cc01b9d670d63a06cde262953417601d6fcc31f",
+      "sha256": "af3ea8b3ff530119940e928bbaa6fa46cec78996015ef2ae876238b8494a3313",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-resident-bea",
       "path": "public/art/travelers/resident-bea.svg",
-      "sha256": "e61b7b7dfca686f0a2189e7cbb62bf9d8638e6b574e906853b46be76659c6dc3",
+      "sha256": "656c951a7716cb8e21a0b0c6108200397afec8ac0d8574000c8add81c1d5771c",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-resident-casey",
       "path": "public/art/travelers/resident-casey.svg",
-      "sha256": "1e6b9fd3590c65b3e371567db708f25e584abdda6cf633bf79f1bc47a4ed07af",
+      "sha256": "12c37bb259593b43793492d04eb9b4c36a55aa1e4677d95ebdba629eabcfa5e9",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-resident-devon",
       "path": "public/art/travelers/resident-devon.svg",
-      "sha256": "3ce43598cacb2732fe3cc398550e1e9d35ea172235008851c6a9a62efaa1d0a3",
+      "sha256": "a8e26c08b85b9d4542a04e165b31068f1f98fb02e3a0e9e469ab3eeb8b3ac3e7",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-saw-equipped-aster",
       "path": "public/art/travelers/saw-equipped-aster.svg",
-      "sha256": "11e536106020354c2ae320cc4ffbabadbc0cdaaab9849db443cc9ba9d46f2f5c",
+      "sha256": "7f4f5f722cdc11e370795f6cd14b125f1828bbffbcc0c9d629f41e7b40929575",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-saw-equipped-bea",
       "path": "public/art/travelers/saw-equipped-bea.svg",
-      "sha256": "caa13800cec8fc00d5d5d9acf58bd75761f8ff8e4ac915568c57206930f574e7",
+      "sha256": "e188cab7dc14f2627790d692bf00fe1776ae910449b1c5e5ce92143463e3bd1c",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-saw-equipped-casey",
       "path": "public/art/travelers/saw-equipped-casey.svg",
-      "sha256": "0380a78cc043b18e8a065313ae8ecc0e97873b9b5d1848c5d94fd3a53b4b860c",
+      "sha256": "dac4f459db22889e567bbbdb9fc56e2e0817582e5906cc54307d48c473f3a6f9",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "traveler-saw-equipped-devon",
       "path": "public/art/travelers/saw-equipped-devon.svg",
-      "sha256": "acd078156858e56f5f1c9c87eea21f36f55a60d3c7e985c4289bcb9ec351865d",
+      "sha256": "060ae9b3776828f60833a8eb17cb52e4bdc698e641cca6c4fbc6ebe98b0a88d9",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-travelers.py",
-      "date": "2026-12-11",
-      "modifications": "Live traveler layered over project-owned rig and action artwork. The original study sheets are preserved."
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
     },
     {
       "id": "pumpworks-silt-hopper-poses",

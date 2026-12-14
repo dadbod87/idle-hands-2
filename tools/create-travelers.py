@@ -24,7 +24,7 @@ GAIT = json.loads(Path(__file__).with_name('traveler-gait.json').read_text())
 def walking_legs(c, side, pose):
     feet = GAIT['side' if side else 'front'][pose]
     hips = (30,36) if side else (27,37)
-    b = ellipse(32,73,15,3.1,'#23332b38')
+    b = ellipse(32,72,22,5,'url(#contact)') + ellipse(32,73,14,2,'#23332b38')
     for i,(x,y) in enumerate(feet):
         hip = hips[i]
         knee = (x+hip)/2 + (1.6 if side and y<70 else 0)
@@ -111,6 +111,25 @@ def shapes(body):
     return list(ET.fromstring(f'<g xmlns="{NS}">{body}</g>'))
 
 
+def sunlit(root, palette):
+    """Give each resident consistent key light even on mirrored west frames."""
+    defs = ET.SubElement(root, 'defs')
+    shadow = ET.SubElement(defs, 'radialGradient', id='contact')
+    for offset,opacity in [('0','0.60'),('0.65','0.33'),('1','0')]:
+        ET.SubElement(shadow,'stop',offset=offset,**{'stop-color':'#122824','stop-opacity':opacity})
+
+    def blend(base, target, amount):
+        channels = [round(a*(1-amount)+b*amount) for a,b in zip(bytes.fromhex(base[1:]),target)]
+        return '#'+bytes(channels).hex()
+
+    for key,base in palette.items():
+        for suffix,x in [('', '27%'), ('-west','73%')]:
+            gradient = ET.SubElement(defs,'radialGradient',id=key+suffix,cx=x,cy='31%',r='78%')
+            for offset,color in [('0',blend(base,(255,229,163),.19)),('.52',base),
+                                 ('1',blend(base,(17,30,42),.39))]:
+                ET.SubElement(gradient,'stop',offset=offset,**{'stop-color':color})
+
+
 def render(source, c, columns, walking):
     """Replace only the original five lower shapes, jacket and head.
 
@@ -121,6 +140,10 @@ def render(source, c, columns, walking):
     title,*frames = root
     assert len(frames) == 4*columns and title.tag == f'{{{NS}}}title'
     title.text = title.text.replace(' study','')+' · traveler'
+    palette = {key:c[key] for key in ('coat','hair','skin','sleeve')}
+    palette.update(cap='#3c5f55', boot='#684739')
+    sunlit(root,palette)
+    materials = {value:key for key,value in palette.items()}
     for i,frame in enumerate(frames):
         facing = ('south','north','east','west')[i//columns]
         pose = i%columns if walking else 0
@@ -138,6 +161,11 @@ def render(source, c, columns, walking):
         body[:5] = shapes(walking_legs(c,side,pose))
         top[head:] = shapes(traveler_head(c,facing))
         top[:2] = shapes(walking_jacket(c,32-width/2,32+width/2,facing))
+        suffix = '-west' if facing=='west' else ''
+        for part in body.iter():
+            material = materials.get(part.get('fill'))
+            if material:
+                part.set('fill',f'url(#{material}{suffix})')
     return ET.tostring(root,encoding='unicode')+'\n'
 
 

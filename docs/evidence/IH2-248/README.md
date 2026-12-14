@@ -793,3 +793,9 @@ The local build, 966 active unit checks and ten browser checks passed. Captured 
 The header and action tray now share the deep teal, cream and brass palette of the supplied quay study. Dark signs mark local destinations, gold signs point to other districts, and the starter supplies retain their pointers. Dynamic survey tags and hidden prompts have no detached frames. No new interaction region or authority.
 
 The local build and ten focused Chromium checks passed, including enlarged text, zoom and tight screens. Compared the same viewpoint at day, dusk and night on 1440 and 320 pixel layouts. The visual comparison is a square sample. Other districts, gear and actors still need their own review.
+
+### Traveler light across the full gait
+
+All four live resident rigs share a soft foot shadow and directional shading for hair, face, sleeves, coat, cap and boots. West-facing frames reverse the light inside the mirrored drawing. The same rendering applies while carrying a saw, tending beds, working wood or picking fruit. Neither the action anchors nor the gait data changed.
+
+The deterministic check covers all 528 frames on 20 sheets, verifies light references and requires one contact shadow per frame. Compared the square on desktop and phone emulation under three sky phases. This does not cover every piece of wearable equipment.

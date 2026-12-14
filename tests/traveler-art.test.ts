@@ -19,6 +19,11 @@ test('All 528 live traveler frames and their earned layers reproduce from the sa
   assert.equal(width%64,0);
   assert.equal(height%80,0);
   assert.doesNotMatch(svg,/<(?:script|image|foreignObject)\b/i);
+  const definitions=new Set(Array.from(svg.matchAll(/<radialGradient id="([^"]+)"/g),match=>match[1]));
+  for(const [,key] of svg.matchAll(/fill="url\(#([^)]+)\)"/g))
+   assert.ok(definitions.has(key),sheet+' is missing '+key);
+  assert.ok(svg.includes('fill="url(#coat-west)"')&&svg.includes('fill="url(#coat)"'),sheet);
+  assert.equal(svg.match(/fill="url\(#contact\)"/g)?.length,(width/64)*(height/80),sheet);
   frames+=(width/64)*(height/80);
  }
  assert.equal(frames,528);

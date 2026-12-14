@@ -1,3 +1,4 @@
+import {homeInteriorPath} from '../src/game/home-identity.ts';
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
@@ -53,4 +54,37 @@ test('street finishes keep all twelve facades at their original sizes and reuse 
  }),plans);
  expect(result).toEqual(plans.map(m=>[m.id,m.width,m.height,true,true]));
  await page.screenshot({path:info.outputPath('street-finishes.png')});
+});
+
+test('six home interiors retain the open central floor and receive window and bed detail',async({page},info)=>{
+ const keys=['home-starter-interior','cottage-starter-interior','home-expanded-interior',
+  'cottage-expanded-interior','garden-studio-interior','workshop-lodge-interior'];
+ await page.setViewportSize({width:1536,height:1536});
+ await page.goto('/art/housing/catalog.json');
+ await page.setContent('<body style="margin:0;background:#263b3a"><canvas width="1536" height="1536"></canvas></body>');
+ const painter=stripTypeScriptTypes(readFileSync('src/phaser/HomeLight.ts','utf8'));
+ await page.addScriptTag({content:painter.replaceAll('export function','function')});
+ const samples=await page.evaluate(async items=>{
+  const {paintRoom}=window as unknown as {paintRoom:typeof import('../src/phaser/HomeLight.ts').paintRoom};
+  const c=document.querySelector('canvas')!.getContext('2d',{willReadFrequently:true})!;
+  const result=[];
+  for(const [i,{key,path}] of items.entries()){
+   const image=new Image();image.src=path;await image.decode();
+   const x=i%2*768+384-image.width/2,y=Math.floor(i/2)*512;
+   c.save();c.translate(x,y);c.drawImage(image,0,0);
+   const pixel=(u:number,v:number)=>Array.from(c.getImageData(x+u,y+v,1,1).data);
+   const before=[pixel(148,100),pixel(405,33)];
+   paintRoom(c,key,image.width,image.height);
+   result.push({key,before,after:[pixel(148,100),pixel(405,33)],floor:pixel(295,258)});
+   c.restore();
+  }
+  return result;
+ },keys.map(key=>({key,path:homeInteriorPath(key)})));
+ for(const {key,before,after,floor} of samples){
+  expect(after[0],key).not.toEqual(before[0]);
+  expect(after[1],key).not.toEqual(before[1]);
+  expect(floor[3],key).toBe(255);
+  expect(floor[0],key).toBeGreaterThan(145);
+ }
+ await page.screenshot({path:info.outputPath('home-interiors.png')});
 });

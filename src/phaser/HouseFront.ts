@@ -4,17 +4,22 @@ import type {ExteriorArt} from '../art/residential.ts';
 /** Finish a facade once, before any plot uses it. Keep the public texture key
  * and the original logical size for parcel bounds, lighting and hit tests. */
 export function finishHouse(scene:Phaser.Scene,meta:ExteriorArt){
- const textures=scene.textures,source='house-source-'+meta.id;
- if(textures.exists(source)||!textures.exists(meta.id))return;
- const original=textures.get(meta.id).getSourceImage() as HTMLImageElement;
+ finishIllustration(scene,meta.id,c=>paintHouse(c,meta));
+}
+
+export function finishIllustration(scene:Phaser.Scene,key:string,
+ paint:(c:CanvasRenderingContext2D,key:string,w:number,h:number)=>void){
+ const textures=scene.textures,source='house-source-'+key;
+ if(textures.exists(source)||!textures.exists(key))return;
+ const original=textures.get(key).getSourceImage() as HTMLImageElement;
  const canvas=document.createElement('canvas');
- canvas.width=meta.width;canvas.height=meta.height;
+ canvas.width=original.width;canvas.height=original.height;
  const c=canvas.getContext('2d');
  if(!c)return;
  c.drawImage(original,0,0);
- paintHouse(c,meta);
- textures.renameTexture(meta.id,source);
- if(!textures.addCanvas(meta.id,canvas))textures.renameTexture(source,meta.id);
+ paint(c,key,canvas.width,canvas.height);
+ textures.renameTexture(key,source);
+ if(!textures.addCanvas(key,canvas))textures.renameTexture(source,key);
 }
 
 export function paintHouse(c:CanvasRenderingContext2D,m:ExteriorArt){

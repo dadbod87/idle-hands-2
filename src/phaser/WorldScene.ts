@@ -80,7 +80,8 @@ import {isHeadwear,type Headwear} from '../art/headwear.ts';
 import{OUTING_STOPS,type OutingState}from'../game/outing.ts';
 import {homeInterior,homeInteriorPath} from '../game/home-identity.ts';
 import{yardAnchors,contractPlan,residentialFrame,YARD_ART,isYardProp}from'../design/housing-contract.ts';
-import {finishHouse} from './HouseFront.ts';
+import {paintRoom} from './HomeLight.ts';
+import {finishHouse,finishIllustration} from './HouseFront.ts';
 import {gardenTrim,planterRim} from './GardenTrim.ts';
 import {wayplate} from './Wayplate.ts';
 import {TownCommonsLife} from './TownCommonsLife.ts';
@@ -1836,6 +1837,8 @@ export class WorldScene extends Phaser.Scene {
     const image=(key:string,x:number,y:number,depth:number)=>this.add.image(x,y,key).setOrigin(0).setDepth(depth);
     this.loadedInteriorKey=this.room.startsWith('home')?this.interiorKey():'';
     const homeGround=this.textures.exists(this.loadedInteriorKey)?this.loadedInteriorKey:homeInterior(this.session.room==='home-expanded'?2:1);
+    if(this.room.startsWith('home'))finishIllustration(this,homeGround,paintRoom);
+    if(this.room==='lodging')finishIllustration(this,'lodging-rented-room',paintRoom);
     this.briarArt=undefined;
     if(!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
@@ -1951,7 +1954,7 @@ export class WorldScene extends Phaser.Scene {
       this.bedQuilt=this.add.rectangle(187,127,61,42,0x8d7661)
         .setStrokeStyle(2,0x745f4c).setDepth(157).setVisible(this.resting);
       this.lodgingLabels=[
-        label(10.15,5.6,'A note by the bed').setVisible(!this.resting),
+        label(9.85,5.6,'Bedside note').setVisible(!this.resting),
         label(10.02,11.65,'Step outside ↓').setVisible(!this.resting),
       ];
       this.add.rectangle(242,185,21,15,0xf1e1b6).setStrokeStyle(1,0x927e5b).setRotation(-.16).setDepth(183);

@@ -679,3 +679,17 @@
   height:auto;min-height:0;margin:2px 0;
  }
 }
+
+/* Leave the bedside instruction and action row visible at double text in landscape. */
+@media (max-height:480px) and (min-width:651px) {
+ .shell.large-text:has(#location[data-room="lodging"]) {
+  height:100dvh;
+  grid-template-rows:auto minmax(140px,1fr) auto;
+ }
+ .shell.large-text:has(#location[data-room="lodging"]) > header {
+  padding-block:3px;
+ }
+ .shell.large-text:has(#location[data-room="lodging"]) > header .brand-mark {
+  height:44px;
+ }
+}

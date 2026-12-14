@@ -817,3 +817,9 @@ Passed the local build and inspected the new square, river and pond views. The t
 All six legacy elevations and six construction plans now receive deferred painted lighting, pane reflections, chimney masonry and eave shadows when the neighborhood uses them. The garden studio has a tall bank of glass, the lodge a timber medallion and the cottages a round attic light. The door, window, smoke and yard coordinates still come from the existing catalog. Finishes are cached by texture key. No housing transaction, body or saved plan changed.
 
 The new Chromium gallery rendered all twelve original SVGs and the finished Phaser textures, then requested each finish a second time. All retained the original public keys, dimensions and cached texture objects. Reviewed the gallery, including the cottage chimneys and porch lamp clearance. The build, eleven housing and browser group checks and pinned guides passed. The gallery exercises the renderer separately from multiplayer plot visits. The ongoing complete browser run is on b56b770b, before this change.
+
+### Warm rooms and the bedside note
+
+Six home interiors and the rented room now have timber walls, reflected window light, contact shadows and patterned bedding. The boarding house has a shaded dresser, bound books and a woven rug. The player keeps the open center of the room for their own furnishings. The painter runs on the loaded texture and does not load new rooms.
+
+On a 390-pixel-high layout at double text, the first visual review showed the bottom of the bedside hint below the viewport. The added check reproduced it at 414.7 pixels. The boarding house now makes space for the action bar, uses a short bedside tag and names Marlow in a two-line hint. The same check passes on desktop, phone and enlarged landscape. All four focused gallery and boarding house tests, the build and 966 active unit checks passed. The six empty interiors were inspected separately from live furnished homes.

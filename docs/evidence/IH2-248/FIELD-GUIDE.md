@@ -77,7 +77,7 @@ Star an item in **Find in all pockets** and switch to **Favorites** to find it a
 
 ## Furnish a museum on a planter budget
 
-Open the bench plan and add a few jobs. Check the combined ingredients and space before you start one. Planning costs nothing. Remove a finished job from your list yourself, especially if the bench is about to produce your seventh identical planter.
+Open the bench plan and add a few jobs. Check the combined ingredients and space before you start one. The plan shows how many collections you need for your next Making rank. Pick an item to review its recipe and use **Back to plan** to keep your place. Planning costs nothing. Remove a finished job from your list yourself, especially if the bench is about to produce your seventh identical planter.
 
 ![A bench plan before placing an order.](bench-plan.png)
 

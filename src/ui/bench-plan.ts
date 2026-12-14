@@ -1,5 +1,6 @@
-import {RECIPE_IDS,PLACEMENT_SLOTS,ITEM_LIMIT,RECIPES,RESOURCE_IDS,STORAGE_LIMIT,skillLevel,type RecipeId,type WorkshopState} from '../game/live-workshop.ts';
+import {RECIPE_IDS,PLACEMENT_SLOTS,ITEM_LIMIT,RECIPES,RESOURCE_IDS,STORAGE_LIMIT,type RecipeId,type WorkshopState} from '../game/live-workshop.ts';
 import {TRELLIS_ID,TRELLIS_RECIPE} from '../game/bench-furnishings.ts';
+import {tradeProgress} from './workshop-progress.ts';
 import {recipeView} from '../game/crafting-view.ts';
 
 export type Project=Map<RecipeId,number>;
@@ -30,7 +31,12 @@ export function benchEstimate(state:WorkshopState,plan:Project){
  }));
  const multipleLoads=RESOURCE_IDS.reduce((sum,key)=>sum+Math.max(totals[key],state.inventory[key]),0)>STORAGE_LIMIT;
  const before=state.skills.making+Number(!!state.job);
- return {jobs,ms,needs,blocked,multipleLoads,level:skillLevel(before),after:skillLevel(before+jobs)};
+ const start=tradeProgress('making',before);
+ const pending=state.job&&start.level>tradeProgress('making',state.skills.making).level?start.title:'';
+ const end=tradeProgress('making',before+jobs);
+ const next=!jobs?'':start.left&&start.left<=jobs?'Collect planned job '+start.left+' to reach '+start.next+'.':
+  end.left?end.left+' more '+(end.left===1?'collection':'collections')+' after this plan to reach '+end.next+'.':'';
+ return {jobs,ms,needs,blocked,multipleLoads,level:start.level,after:end.level,next,pending};
 }
 
 function duration(ms:number){
@@ -38,12 +44,12 @@ function duration(ms:number){
  return [Math.floor(seconds/3600)+'h',Math.floor(seconds%3600/60)+'m',seconds%60+'s'].filter(t=>!t.startsWith('0')).join(' ');
 }
 
-export function benchPlan(read:()=>WorkshopState,ids:RecipeId[],plan:Project){
+export function benchPlan(read:()=>WorkshopState,ids:RecipeId[],plan:Project,review:(id:RecipeId,source:HTMLButtonElement)=>void){
  const root=document.createElement('details');
  root.className='bench-plan';
  const heading=document.createElement('summary');
  const note=document.createElement('p');
- note.textContent='Plan new jobs together. Nothing is ordered or reserved. Edit the list as you go. It lasts this visit.';
+ note.textContent='Choose a planned item to review its recipe. Nothing is ordered or reserved. The list lasts this visit.';
  const pick=document.createElement('select');
  pick.setAttribute('aria-label','Recipe to plan');
  for(const id of ids)pick.add(new Option(RECIPES[id].name,id));
@@ -76,13 +82,16 @@ export function benchPlan(read:()=>WorkshopState,ids:RecipeId[],plan:Project){
    const quantity=plan.get(id)??0;
    row.root.hidden=!quantity;
    row.count.textContent=quantity+' × '+RECIPES[id].name;
+   row.count.setAttribute('aria-label','Review '+RECIPES[id].name+' recipe · '+quantity+' planned');
   }
   const full=(plan.get(pick.value as RecipeId)??0)>=9;
   add.disabled=full;add.textContent=full?'Limit of nine':'Add to plan';
   render();
  };
  for(const id of ids){
-  const row=document.createElement('div'),count=document.createElement('span'),remove=document.createElement('button');
+  const row=document.createElement('div'),count=document.createElement('button'),remove=document.createElement('button');
+  count.type='button';count.className='planned-recipe';
+  count.onclick=()=>{if(root.isConnected&&plan.has(id))review(id,count);};
   row.className='bench-plan-row';
   remove.type='button';remove.textContent='−1';
   remove.setAttribute('aria-label','Remove one '+RECIPES[id].name);
@@ -128,7 +137,9 @@ export function benchLines(estimate:ReturnType<typeof benchEstimate>,hasJob:bool
   const line=(text:string)=>lines.push(text);
   if(!jobs)return lines;
   line(duration(ms)+' at the bench · +'+jobs+' Making XP on collection'+(after>level?' · Level '+after:''));
-  if(hasJob)line('After collecting the current job. Its time and cost are excluded.');
+  if(hasJob)line(estimate.pending?'Collect the current job first to reach '+estimate.pending+'. Its time and cost are excluded.':
+   'After collecting the current job. Its time and cost are excluded.');
+  if(estimate.next)line(estimate.next);
   for(const row of needs){
    const name=row.key==='pine'?'pine bundles':row.key==='marigold'?'cut marigolds':row.key;
    const text=row.total+' '+name+' · '+row.held+' held';

@@ -663,3 +663,8 @@
 [data-cooking-pattern] img{float:left;margin:1px 8px 2px 0}
 [data-cooking-pattern="earned"]{color:#2e563b}
 .recipe-card:has(h4:focus){border-color:#8a5325;box-shadow:inset 4px 0 #ae6f31;background:#fff6d9}
+#panel-body .bench-plan .bench-plan-row .planned-recipe {
+ padding:.4rem .5rem;white-space:normal;overflow-wrap:anywhere;text-align:left;
+ color:#254635;text-decoration:underline;text-underline-offset:.16em;
+}
+#panel-body .recipe-card .plan-return {grid-column:1/-1;min-height:44px}

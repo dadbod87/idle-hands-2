@@ -240,6 +240,17 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    await expect(plan).toContainText('4 scrap · 2 held · Need 2');
    await plan.locator('[role=status]').scrollIntoViewIfNeeded();
    await page.screenshot({path:info.outputPath('plan-'+width+'.png')});
+   await expect(plan).toContainText('28 more collections after this plan to reach Thumb Survivor.');
+   const review=plan.getByRole('button',{name:/Review .* recipe/});
+   await review.tap();
+   const recipe=page.locator('[data-recipe-card=planter]');
+   await expect(recipe.locator('h4')).toBeFocused();
+   const back=recipe.getByRole('button',{name:'Back to plan'});
+   await back.scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('planned-recipe-'+width+'.png')});
+   await back.tap();
+   await expect(review).toBeFocused();
+   await expect(plan).toContainText('2 × ');
    await plan.getByRole('button',{name:/Remove one/}).tap();
    await expect(plan).toContainText('2 scrap · 2 held · Ready');
    await plan.getByRole('button',{name:'Clear plan'}).tap();

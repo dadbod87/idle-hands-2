@@ -344,7 +344,27 @@ export class WorkshopUI {
    cards.push({name:recipeWords(view),section,heading:name,action:craft});
    b.append(section);
   }
-  this.planner=benchPlan(()=>this.state,cards.map(c=>c.section.dataset.recipeCard as RecipeId),this.project);
+  let reviewing:HTMLElement|undefined;
+  let applyFilter:(()=>void)|undefined;
+  const endReview=()=>{reviewing=undefined;back.remove();applyFilter?.();};
+  const back=document.createElement('button');
+  back.type='button';back.className='destination plan-return';back.textContent='Back to plan';
+  const review=(id:RecipeId,source:HTMLButtonElement)=>{
+   const card=cards.find(c=>c.section.dataset.recipeCard===id);
+   if(!card||!card.section.isConnected)return;
+   reviewing=card.section;applyFilter?.();
+   card.section.append(back);
+   back.onclick=()=>{
+    endReview();
+    const plan=source.closest('details');
+    if(plan)plan.open=true;
+    const target=source.closest('[hidden]')?plan?.querySelector('summary'):source;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center'});
+   };
+   this.focusBenchRecipe(id);
+  };
+  this.planner=benchPlan(()=>this.state,cards.map(c=>c.section.dataset.recipeCard as RecipeId),this.project,review);
   recipeHeading.before(this.planner.root);
   if(this.state.stats.planterPlacedAfterCraft&&cards.length>=6){
    const label=document.createElement('label');label.className='bench-find-recipe';label.textContent='Find a recipe';
@@ -359,22 +379,26 @@ export class WorkshopUI {
    const filter=()=>{
     const query=search.value.toLowerCase().trim();
 
-    let matches=0;
+    let matches=0,extra=false;
     for(const {name,section} of cards){
-     const visible=matchesRecipe(name,query,stock.value,section.dataset.missing==='yes');
+     const match=matchesRecipe(name,query,stock.value,section.dataset.missing==='yes');
+     const visible=match||section===reviewing;
+     if(visible&&!match)extra=true;
      if(section.hidden===visible)section.hidden=!visible;
-     if(!section.hidden)matches++;
+     if(match)matches++;
     }
-    const message=!query&&stock.value==='all'?'':matches?matches+' '+(matches===1?'recipe':'recipes')+' found.':'No recipes match.';
+    const message=extra?'Showing a planned recipe outside your filters.':!query&&stock.value==='all'?'':matches?matches+' '+(matches===1?'recipe':'recipes')+' found.':'No recipes match.';
     if(result.textContent!==message)result.textContent=message;
    };
-   search.oninput=filter;
-   stock.onchange=filter;
+   applyFilter=filter;
+   search.oninput=endReview;
+   stock.onchange=endReview;
    stock.addEventListener('stockchange',filter);
    search.onkeydown=event=>{
     if(event.isComposing)return;
     if(event.key==='Enter'){
      event.preventDefault();
+     endReview();
      const first=cards.find(card=>!card.section.hidden);
      if(first){
       const target=first.action.disabled?first.heading:first.action;
@@ -385,7 +409,7 @@ export class WorkshopUI {
     }else if(event.key==='Escape'&&(search.value||stock.value!=='all')){
      event.preventDefault();
      event.stopPropagation();
-     search.value='';stock.value='all';filter();
+     search.value='';stock.value='all';endReview();
     }
    };
   }
@@ -399,7 +423,9 @@ export class WorkshopUI {
   activities.append(this.button('While work runs · town sketchbook',()=>this.showSketchbook(),'destination'));if(this.host.carpentry)activities.append(this.button('Pine workshop · tools, easels & hampers',()=>this.host.carpentry!()));if(this.host.garden)activities.append(this.button('While work runs · your allotment',()=>this.host.garden?.(),'destination'));b.append(activities);
   const rules=document.createElement('details'),rulesTitle=document.createElement('summary');rules.className='bench-rules';rulesTitle.textContent='How crafting works';rules.append(rulesTitle,this.p('Materials are spent when a job starts. Time is real, even while you are away. Finished work waits for you to collect it into your bag. Jobs never repeat automatically. Your first planter takes five seconds; later ones take eight hours.'),this.p('This bench is extremely optimistic.'));b.append(rules);this.notice();b.append(this.disclosure());this.updateClocks();
  };this.begin('Your work bench',render);
- if(focusRecipe){
+ if(focusRecipe)this.focusBenchRecipe(focusRecipe);
+ }
+ private focusBenchRecipe(focusRecipe:RecipeId){
   const card=this.host.body.querySelector<HTMLElement>('[data-recipe-card="'+focusRecipe+'"]');
   const heading=card?.querySelector<HTMLElement>('h4');
   if(heading&&card){
@@ -413,7 +439,6 @@ export class WorkshopUI {
     dialog.scrollTop+=box.top-top-Math.max(0,(room-box.height)/2);
    }else heading.scrollIntoView({block:'center'});
   }
- }
  }
  private switchPersonalTool(open:()=>void){
   open();

@@ -54,3 +54,21 @@ test('the room estimate excludes placed, packed and paid copies without changing
  assert.match(benchLines(bill,true).join(' '),/3 Making XP.*current job/);
  assert.deepEqual(s,before);
 });
+
+test('Making preview counts only new collections after the paid job and stops at mastery',()=>{
+ const s=createWorkshop(100);
+ const two:Project=new Map([['planter',2]]);
+ s.skills.making=27;
+ assert.equal(benchEstimate(s,two).next,'1 more collection after this plan to reach Thumb Survivor.');
+ s.job={recipe:'planter',startedAt:100,readyAt:5100};
+ assert.equal(benchEstimate(s,two).next,'Collect planned job 2 to reach Thumb Survivor.');
+ s.skills.making=29;
+ assert.equal(benchEstimate(s,two).pending,'Thumb Survivor');
+ assert.match(benchLines(benchEstimate(s,two),true).join(' '),/current job first to reach Thumb Survivor/);
+ assert.equal(benchEstimate(s,two).next,'28 more collections after this plan to reach Bench Regular.');
+ s.skills.making=118;
+ assert.equal(benchEstimate(s,two).next,'Collect planned job 1 to reach Reason the Shed Stands.');
+ s.skills.making=119;
+ assert.equal(benchEstimate(s,two).next,'');
+ assert.equal(benchLines(benchEstimate(s,new Map()),true).length,0);
+});

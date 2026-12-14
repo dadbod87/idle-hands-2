@@ -158,7 +158,10 @@ the floor. Hearth star is always available.
 WORKSHOP TIPS
 
 * Use the bench planner to total materials and check bag space before
-  ordering anything. Pin a recipe and try it in an empty nook first.
+  ordering anything. Check which collection earns your next Making
+  title. Choose a planned item to inspect it. Back to plan returns
+  you to your list and keeps the search filters you set.
+* Pin a recipe and try it in an empty nook first.
 * In Journal, save up to three errands. Look under Workshop prints
   after your first print to see your museum sets and clues for missing
   pictures. Try a print in your room before hanging it.

@@ -81,8 +81,30 @@ test('a spent lunge springs back to the same shoulder without a last-frame jump'
    assert.equal(hit,1);
    assert.ok(frames>0);
    assert.deepEqual(m.feet,landing);
+   assert.equal(m.rebound,undefined);
    assert.equal(m.phase,'recover');
    assert.equal(swingAtHopper(m,aim,true)?.hit,'counter');
   }
+ }
+});
+
+test('crossing the centerline after contact cannot flip the Hopper to the other shoulder',()=>{
+ const origin={x:16,y:6},aim={x:16,y:8};
+ for(const guard of [0,1])for(const dt of [1/120,1/60,1/30,.05])for(const side of [-1,1]){
+  const near={x:aim.x+side*.015,y:aim.y},far={x:aim.x-side*.015,y:aim.y};
+  const landing=rushLanding(origin,aim,near,hopperLeash,1.28);
+  let m:HopperMotion={...freshHopper(),phase:'charge',origin,aim,feet:origin,guard};
+  let hits=0;
+  for(let frame=0;frame<40&&m.phase==='charge';frame++){
+   const player=m.elapsed+dt>=HOPPER_MOVEMENT.chargeSeconds?far:near;
+   const {motion,impact}=stepHopper(m,player,dt);
+   if(impact)hits++;
+   assert.ok(Math.hypot(motion.feet.x-m.feet.x,motion.feet.y-m.feet.y)<17*dt,'overshot the rebound');
+   m=motion;
+  }
+  assert.equal(hits,1);
+  assert.deepEqual(m.feet,landing);
+  assert.equal(m.rebound,undefined);
+  assert.equal(swingAtHopper(m,far,true)?.hit,'counter');
  }
 });

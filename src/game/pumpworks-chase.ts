@@ -16,7 +16,7 @@ export type FieldImpactKind='strike'|'counter'|'damage'|'blocked'|'bell'|'shell'
 export type FieldImpact={kind:FieldImpactKind;amount?:number;point:Point;until:number};
 export const FIELD_IMPACT_MS=450;
 export type HopperMotion={
- secondRush?:true;
+ secondRush?:true;rebound?:Point;
  returning?:boolean;feet:Point;phase:Phase;pattern:'lunge'|'splash';elapsed:number;aim:Point|null;origin:Point|null;
  contact:boolean;counterUsed:boolean;guard:number;braceCooldown:number;strikeCooldown:number;
 };
@@ -118,10 +118,12 @@ export function stepHopper(state:HopperMotion,player:Point,seconds:number,enemyH
    const contact=active.contact||landed;
    // Once the hit is spent, spring back during the remaining flight instead
    // of passing through the resident and snapping sideways on the last tick.
-   // Keep the contact tick, locked lane and final shoulder choice unchanged.
+   // Choose the landing once on contact. A tiny sidestep across the lane
+   // after impact must not send it across both shoulders on the last tick.
    let feet=next;
    if(contact&&!splash){
-    const landing=rushLanding(active.origin!,active.aim!,player,inside,1.28);
+    const landing=active.rebound??rushLanding(active.origin!,active.aim!,player,inside,1.28);
+    active.rebound=landing;
     if(active.elapsed>=rules.chargeSeconds)feet=landing;
     else{
      const fraction=landed?impactFraction(active.feet,next,player,rules.impactRadius):0;
@@ -132,7 +134,7 @@ export function stepHopper(state:HopperMotion,player:Point,seconds:number,enemyH
    }
    const nextState={...active,feet,contact};
    return result(active.elapsed>=rules.chargeSeconds?setPhase(nextState,'recover',{
-    aim:null,origin:null,counterUsed:false,
+    aim:null,origin:null,rebound:undefined,counterUsed:false,
     // Completing a clean dodge cancels the tail of a missed swing.
     // Contact, including a block, keeps its ordinary recovery.
     strikeCooldown:contact?active.strikeCooldown:0,

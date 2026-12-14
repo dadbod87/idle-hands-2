@@ -913,3 +913,9 @@ In Chrome, walked a fictional resident to the retired post through Places, inspe
 ### Hopper signal contrast
 
 The d3611879 offline browser pass had 53 successes and one desktop failure. The splash frame contained 338 amber pixels where fewer than six are allowed. Pixel coordinates identified 67 on each of five new wall lanterns. Changed the static frames to copper, leaving the amber fins, mint cheeks and all thresholds untouched. The new desktop splash frame contains three amber pixels. All eight focused Chrome checks passed, including three windup views and five dodge-to-counter layouts. Separately the isolated 34bdf2fe run passed 973 checks with 86 skips, plan and design.
+
+### A committed rebound
+
+Reproduced a second movement defect by stepping 0.03 tiles across the Hopper’s centerline on its last flight tick. The old landing calculation switched shoulders after a hit, exceeding the movement bound. Both the private and shared encounter now choose the rebound point once on contact and discard it on recovery. A dodge still lands at the locked target. No stored state, contact timing or damage change.
+
+The regression failed before the change and passed afterward on both sides at four tick rates, with and without a block. It checks one impact, the original shoulder, bounded travel, no stale destination and a reachable counter. All 82 focused movement, timing and combat checks passed.

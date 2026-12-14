@@ -28,3 +28,20 @@ test('The final title requires the clean bell, letterbox and flower, even after 
   assert.equal(approvedTitle(titleDeeds(s),'quiet'),undefined);
  }
 });
+test('Cross-training and trade honors read current levels without exposing solo bell goals to town',()=>{
+ const s=createWorkshop(7);
+ const town={reported:false,stamps:0,skills:[38,11,11],townTrades:{smithing:27,tailoring:5}};
+ const jobs=titleDeeds(s,town);
+ assert.equal(approvedTitle(jobs,'footwork'),'Professor of Ducking');
+ assert.equal(approvedTitle(jobs,'versatile'),'Visiting Instructor');
+ assert.equal(approvedTitle(jobs,'two-trades'),'Hem and Hammer');
+ assert.equal(approvedTitle(jobs,'anvil'),'First Chair, Anvil');
+ assert.equal(approvedTitle(jobs,'needle'),undefined);
+ assert.equal(jobs.some(d=>d.id==='shift'),false);
+ const changed=titleDeeds(s,{...town,skills:[37,11,10],townTrades:{smithing:4,tailoring:27}});
+ for(const id of ['footwork','versatile','two-trades','anvil'])assert.equal(approvedTitle(changed,id),undefined);
+ assert.equal(approvedTitle(changed,'needle'),'Thread Count');
+ const solo=titleDeeds(s,{reported:true,stamps:0,skills:[38]});
+ assert.ok(approvedTitle(solo,'footwork'));
+ assert.equal(solo.some(d=>d.id==='needle'),false);
+});

@@ -1,5 +1,8 @@
 import type {WorkshopState} from './live-workshop.ts';
-export type FieldDeeds={reported:boolean;stamps:number;bell?:'bell'|'silent'};
+import {weaponRank,PUMPWORKS_TRAINING_RANK} from './weapon-practice.ts';
+import {TRADE_PRACTICE_LEVELS} from './trade-practice.ts';
+export type FieldDeeds={reported:boolean;stamps:number;bell?:'bell'|'silent';
+ skills?:readonly number[];townTrades?:{smithing:number;tailoring:number}};
 export type Requirement={label:string;have:number;need:number};
 export type Deed={id:string;name:string;story:string;goals:Requirement[];earned:boolean};
 
@@ -21,7 +24,23 @@ export function titleDeeds(s:WorkshopState,field?:FieldDeeds):Deed[]{
   goal('Collect ten finished bench jobs',s.stats.crafted,10),goal('Make an easel at the pine workshop',s.carpentry.produced));
  add('gather','Baron of Bins','Your estate stretches from timber to scrap, with a disputed border at supplies.',
   goal('Gather 60 depot materials',s.stats.gathered,60),goal('Start three bridge kits',s.stats.bridgeJobsStarted,3));
- if(field){
+ if(field?.skills){
+  const ranks=field.skills.map(weaponRank);
+  add('footwork','Professor of Ducking','The lecture begins with a practical demonstration. Kindly move.',
+   goal('Reach rank '+PUMPWORKS_TRAINING_RANK+' in one combat skill',Math.max(0,...ranks),PUMPWORKS_TRAINING_RANK));
+  add('versatile','Visiting Instructor','Three departments claim you. None has approved your travel expenses.',
+   goal('Reach rank 2 in three different combat skills',ranks.filter(rank=>rank>=2).length,3));
+ }
+ if(field?.townTrades){
+  const {smithing,tailoring}=field.townTrades;
+  const master=TRADE_PRACTICE_LEVELS.at(-1)!;
+  add('two-trades','Hem and Hammer','Your first suit of armor has pockets. The waiting list is six years long.',
+   goal('Earn smithing marks',smithing,5),goal('Earn tailoring marks',tailoring,5));
+  add('anvil','First Chair, Anvil','Your encore was heard in two neighboring towns. One has written back.',
+   goal('Master smithing',smithing,master));
+  add('needle','Thread Count','Your family crest is a button. It has been in the family since Tuesday.',
+   goal('Master tailoring',tailoring,master));
+ }else if(field){
   const survey=goal('Report the Pumpworks inspection',Number(field.reported));
   add('inspector','Damp Inspector','Authorised to inspect dampness at extremely close range.',survey,planter);
   add('laundry','Lord of the Rinse','Four sock stamps, one marigold and an ironclad alibi.',

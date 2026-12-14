@@ -198,3 +198,7 @@ Wear your favorite gear, open Saved gear sets in Bag and name the set.
 Save up to three on this browser. Check the list to find packed or
 missing pieces. Select a piece to inspect it, then equip it yourself.
 The court accepts formalwear, work boots and most plausible excuses.
+
+The Title office also honors combat training. Reach rank 4 in one
+skill for Professor of Ducking or rank 2 in three different skills
+for Visiting Instructor. Prior practice counts. Tuition does not.

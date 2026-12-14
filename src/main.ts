@@ -1361,7 +1361,12 @@ function readPaperDoll():PaperDollView{
  const weapon=depths?depths.weapon:state?equippedFieldWeapon(state):null;
  const maxHealth=depths?.maxHealth??trainingHealth(state?.training);
  return {
-  deeds:!town&&state?{reported:state.reported,stamps:state.drySocks?.length??0,bell:state.shiftAward}:undefined,
+  deeds:town?{
+   reported:false,stamps:0,skills:Object.values(state?.weaponPractice??{}),
+   townTrades:{smithing:state?.tradePractice?.smithing??0,
+    tailoring:(state?.tradePractice?.tailoring??0)+(town.snapshot?.tailoring?.practiceMarks??0)},
+  }:state?{reported:state.reported,stamps:state.drySocks?.length??0,bell:state.shiftAward,
+   skills:Object.values(state.weaponPractice??{})}:undefined,
   outfit:scene.dressFor(scene.residentId),fieldOutfit:isFieldRoute(session.room)||session.room===BRIAR_HOLLOW,
   look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves},
   coat:scene.workshopCoat,

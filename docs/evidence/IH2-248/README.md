@@ -925,3 +925,11 @@ The regression failed before the change and passed afterward on both sides at fo
 Three new authored frames extend the original Hopper sheet. Back feet push off, forelegs tuck at the apex, then toes stretch out for landing. Reviewed the WorldScene selection against the existing lift clock. Guard and open poses take priority. Reduced motion retains the original stable chase silhouette.
 
 Chrome sampled all four chase frames during a live pursuit. The three attack-signal captures and the muted reduced-motion swing, guard, counter and follow-up passed. The 09d3ce96 simulation revision passed 974 checks with 86 skips, plan and design. The earlier b56b770b isolated full browser run finished with 213, 122 and 142 passes across its three groups. That run predates the recent art and movement work.
+
+### The allotment and gardening ranks
+
+The garden sits among flowering hedges and woodland, with a new path between the lamps. Reviewed the WorldScene integration for the three bed finishes, attendant, sign treatment and grass beyond the original fence. The authored ground and crop sources remain unchanged. Cached artwork follows each existing stage. Ready plants get distinctive root or petal details and a check with its own contrasting background.
+
+Compared dusk views at 1440, 320 and 667 using a disposable clock fixture with one ready radish, one ready marigold and an empty bed. Seven browser cases reported passes including native touch emulation, rain, deferred loading, old saves and full produce storage. Separately, three live UI runs at the same widths saw the rested reward, harvested one radish for two practice points, then saw the correct remaining distance to Bed Fellow. The hint reads the settled bank and existing rank curve, including mastery. It grants nothing and cannot change a harvest timer. Eleven focused progression checks passed. These fixture observations are separate from the long return trial.
+
+The isolated 09d3ce96 Pumpworks suite completed 54/54. The 7e4f4c45 server suite passed 1,196 checks with no skips. After a disposable PostgreSQL restart the property, decorations and job remained intact and the service reconnected.

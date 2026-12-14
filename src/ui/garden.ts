@@ -1,4 +1,4 @@
-import {workshopRank} from '../game/workshop-trades.ts';
+import {harvestPracticeHint,workshopRank} from '../game/workshop-trades.ts';
 import {CROP_IDS,CROP_DEFS,CLIPPING_MARKERS,MARKER_IDS,MARKER_DEFS,STAKE_IDS,STAKE_CHOICES,STAKE_STUDIES,settleGarden,gardenStage,type GardenState,type GardenAction,type CropId,type MarkerId,type StakeId} from '../game/live-garden.ts';
 import{gardenBedView,gardenGrowthLabel,plantingConfirmation,gardenSideActivity,nextCropBed}from'../game/garden-view.ts';
 import {WorkshopUI,duration,type WorkshopCommandResult} from './workshop.ts';
@@ -213,7 +213,7 @@ export class GardenUI{
    setDisabled(cancel,this.busy||hideQuote);
    writeText(cancel,showingReceipt?'Close planting receipt':'Cancel preview · free');
    writeText(bedNotice,!bed?(s.seeds[this.crop]>0?'Empty · choose a seed and preview planting.':'No selected seed in hand. Growing plants return theirs at harvest; the attendant replaces missing starter supply.'):
-    s.produce[bed.crop]>=12?'This produce space is full. The plant and seed wait safely; use produce or tend another bed.':bed.readyAt>now?'Growing · '+duration(bed.readyAt-now)+' left. Ready plants wait safely.':'Ready · harvest one produce, one seed and at least one practice point.');
+    s.produce[bed.crop]>=12?'This produce space is full. The plant and seed wait safely; use produce or tend another bed.':bed.readyAt>now?'Growing · '+duration(bed.readyAt-now)+' left. Ready plants wait safely.':'Ready · 1 produce + 1 seed. '+harvestPracticeHint(s.practice,s.rested.available)+'.');
    if(flowerPrint){
     const earned=!!this.workshop.cafeLocalStatus()?.state?.garden.harvested.marigold;
     if(flowerPrint.hidden===earned)flowerPrint.hidden=!earned;

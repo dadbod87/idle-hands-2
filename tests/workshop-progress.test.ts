@@ -43,7 +43,7 @@ test('confirmed work celebrates just the relevant level once',()=>{
  assert.equal(tradePromotion(before,after,'gather'),'');
 });
 
-import {workshopHonors,workshopRank,workshopTradesAt,workshopTrades} from '../src/game/workshop-trades.ts';
+import {harvestPracticeHint,workshopHonors,workshopRank,workshopTradesAt,workshopTrades} from '../src/game/workshop-trades.ts';
 import {applyWorkshop,loadWorkshop} from '../src/game/live-workshop.ts';
 import {serveLocalCafeCandidate} from '../src/game/cafe-candidate.ts';
 import {cafeFixture,CAFE_FIXTURE_AT} from './helpers/cafe.ts';
@@ -155,4 +155,12 @@ test('an older workshop can wear its Gathering title but must collect job 120 fo
  assert.equal(approvedTitle(workshopHonors(restored.state),'master-making'),'Reason the Shed Stands');
  assert.equal(tradePromotion(restored.state,restored.state,'claim'),'');
  assert.equal(approvedTitle(workshopHonors(createWorkshop(100)),'master-making'),undefined);
+});
+
+test('a ready bed previews the next rank with the current rested bank and stops at mastery',()=>{
+ assert.equal(harvestPracticeHint(0,2),'+2 Gardening XP (rested) → Sprout Scout');
+ assert.equal(harvestPracticeHint(0,0),'+1 Gardening XP · then 1 XP to Sprout Scout');
+ assert.equal(harvestPracticeHint(5,1),'+2 Gardening XP (rested) → Bed Fellow');
+ assert.equal(harvestPracticeHint(25,1),'+2 Gardening XP (rested) → Root of All Evil');
+ assert.equal(harvestPracticeHint(27,0),'+1 Gardening XP · Root of All Evil');
 });

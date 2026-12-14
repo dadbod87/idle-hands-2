@@ -73,6 +73,15 @@ export function workshopRank(id:WorkshopTrade,xp:number){
   bar:target===undefined?null:{value:xp-floor,max:target-floor},left:target===undefined?0:target-xp};
 }
 
+// Preview one ready bed against the settled bank. Nothing is reserved here.
+export function harvestPracticeHint(practice:number,rested:number){
+ const gain=rested>0?2:1;
+ const before=workshopRank('gardening',practice),after=workshopRank('gardening',practice+gain);
+ const reward=gain===2?'+2 Gardening XP (rested)':'+1 Gardening XP';
+ if(after.level>before.level)return reward+' → '+after.title;
+ return after.next?reward+' · then '+after.left+' XP to '+after.next:reward+' · '+after.title;
+}
+
 export function workshopTradesAt(s:WorkshopState){
  return workshopTrades.map(id=>({id,...workshopRank(id,lines[id].read(s))}));
 }

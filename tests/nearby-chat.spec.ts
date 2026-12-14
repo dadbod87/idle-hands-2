@@ -178,3 +178,35 @@ test('Another room sees no earlier message, and the enlarged short composer stay
   expect(await bubble(away,'nearby-nell')).toBe(null);
  }finally{await context.close();await awayContext.close();}
 });
+
+test('Wave hello keeps an unsent draft private and reaches the other resident',async({browser,baseURL},info)=>{
+ const desktop=await browser.newContext({viewport:{width:1280,height:800}});
+ const phone=await browser.newContext({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
+ try{
+  const nell=await desktop.newPage(),box=await phone.newPage();
+  await login(nell,'Nell',baseURL);
+  await login(box,'Box',baseURL,true);
+  const draft='The radish is under oath.';
+  const field=box.getByRole('textbox',{name:'Say something nearby'});
+  const posts:string[]=[];
+  box.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/town/chat'))posts.push(r.url());});
+  await button(box,'Chat').tap();
+  await field.fill(draft);
+  const wave=button(box,'Wave hello');
+  await wave.tap();
+  await expect(box.getByRole('dialog')).toBeHidden();
+  await expect.poll(()=>nell.evaluate(()=>(window as any).__pilot.metrics().visual.peerWaves)).toContain('nearby-box');
+  await expect(nell.locator('.town-wave-announcement')).toHaveText('Box waves hello.');
+  await Promise.all([
+   nell.screenshot({path:info.outputPath('wave-by-the-square.png')}),
+   box.screenshot({path:info.outputPath('wave-reduced.png')}),
+  ]);
+  await button(box,'Chat').tap();
+  await expect(field).toHaveValue(draft);
+  await wave.tap();
+  await expect(box.locator('.chat-status')).toHaveText('Give your waving arm a moment.');
+  await expect(field).toHaveValue(draft);
+  await expect(wave).toBeEnabled();
+  expect(posts).toEqual([]);
+ }finally{await phone.close();await desktop.close();}
+});

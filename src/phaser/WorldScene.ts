@@ -69,6 +69,7 @@ import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperSteps,hopperOpen,practiceReachHint
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD,MOSSBANK_STOPS,MOSSBANK_TREES} from '../game/mossbank-room.ts';
 import {FORGE_STOP,HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR} from '../game/pumpworks-room.ts';
 import {HOPPER_HEALTH,type PumpworksState} from '../game/pumpworks.ts';
+import {TownGreetings} from './TownGreeting.ts';
 import {activeWave,waveRoom} from '../game/town-wave.ts';
 import type {EarnedHeadwear} from '../game/earned-headwear.ts';
 import {glasshousePlantArt,type GlasshousePlant} from '../game/glasshouse-plants.ts';
@@ -487,6 +488,7 @@ export class WorldScene extends Phaser.Scene {
   private neighborInk?:Phaser.GameObjects.Graphics;
   private ownName?:Phaser.GameObjects.Text;
   private playerRing?:Phaser.GameObjects.Ellipse;
+  private greetings?:TownGreetings;
   private localWaveLabel?:Phaser.GameObjects.Text;
   private clearPeerStep=(from:{x:number;y:number},to:{x:number;y:number})=>clearSegment(this.session.room,from,to,this.session.room==='neighborhood'?this.session.geometry:undefined);
   private bridgeView?:Phaser.GameObjects.Image;
@@ -1837,7 +1839,7 @@ export class WorldScene extends Phaser.Scene {
     this.furnitureOccluders=[];
     this.decorationsDirty=true;
     this.styleLayers=undefined;this.pack=undefined;this.footfalls=undefined;
-    this.residentViews=new Map();this.visiblePeerWalking=false;this.localWaveLabel=undefined;this.neighborInk=undefined;this.ownName=undefined;this.playerRing=undefined;this.wickLight=undefined;this.riverMill=undefined;this.speechLabels.clear();
+    this.residentViews=new Map();this.visiblePeerWalking=false;this.greetings=undefined;this.localWaveLabel=undefined;this.neighborInk=undefined;this.ownName=undefined;this.playerRing=undefined;this.wickLight=undefined;this.riverMill=undefined;this.speechLabels.clear();
     this.bridgeView=undefined;
     this.occluders = [];this.commonsLife=undefined;this.commonsSigns=[];
     this.frame = 0; this.facing = 'south'; this.travelled = 0;
@@ -2943,16 +2945,15 @@ export class WorldScene extends Phaser.Scene {
       view.style?.destroy();view.light?.destroy();view.pack?.destroy();view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
     }
     const waveNow=this.waveTime();
+    const names=[];
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
-      this.localWaveLabel??=this.add.text(0,0,'Wave hello!',{fontFamily:'Georgia',fontSize:12,color:'#253c34',backgroundColor:'#ffe6a3',padding:{x:4,y:3}}).setOrigin(.5,1);
-      const waveY=Math.max(this.cameras.main.worldView.top+22,y-94);
-      if(this.localWaveLabel.x!==x||this.localWaveLabel.y!==waveY)this.localWaveLabel.setPosition(x,waveY);
-      if(this.localWaveLabel.depth!==y+1)this.localWaveLabel.setDepth(y+1);
-      if(!this.localWaveLabel.visible)this.localWaveLabel.setVisible(true);
+      this.localWaveLabel??=this.add.text(0,0,'Wave hello!',{fontFamily:'Georgia',fontSize:12,fontStyle:'bold',color:'#253c34',backgroundColor:'#ffe6a3',padding:{left:26,right:6,top:5,bottom:5}}).setOrigin(.5,1);
+      const label=this.localWaveLabel;
+      names.push({id:'local:wave',label,x,y,clearance:this.headClearance(this.residentId),width:label.width,
+        height:label.height,wave:true,waveUntil:this.localWaveUntil,priority:3});
     }else if(this.localWaveLabel?.visible)this.localWaveLabel.setVisible(false);
     if(!waveRoom(this.room))this.localWaveUntil=0;
     this.visiblePeerWalking=false;
-    const names=[];
     for(const peer of peers){
       let view=this.residentViews.get(peer.id);
       if(!view){
@@ -2974,8 +2975,9 @@ export class WorldScene extends Phaser.Scene {
 
       const waving=waveRoom(this.room)&&activeWave(peer.waveUntil,waveNow);
       const label=waving?'Waves hello!\n'+peer.name:peer.name;
-      if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df');
-      names.push({label:view.label,id:peer.id,clearance:this.headClearance(peer.id),x:px,y:py,width:view.label.width,height:view.label.height,wave:waving});
+      if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df')
+        .setPadding(waving?26:4,3,4,3);
+      names.push({label:view.label,id:peer.id,clearance:this.headClearance(peer.id),x:px,y:py,width:view.label.width,height:view.label.height,wave:waving,waveUntil:waving?peer.waveUntil:undefined});
       const light=this.room==='square'&&visible?this.peerLights.get(peer.id):undefined;
       if(light)view.light??=new TravelerLight(this);
       view.light?.paint(light,px,py,time,reduced,view.motion.facing);
@@ -3021,7 +3023,7 @@ export class WorldScene extends Phaser.Scene {
         }
       }
     }
-    const crowd=this.residentId.startsWith('crew-')&&this.room==='square'&&!this.localWaveLabel?.visible&&
+    const crowd=this.residentId.startsWith('crew-')&&this.room==='square'&&!activeWave(this.localWaveUntil,waveNow)&&
       names.some(peer=>Math.hypot(peer.x-x,peer.y-y)<155);
     if(crowd){
       const label=this.ownName??=this.add.text(0,0,'You',{fontFamily:'Georgia',fontStyle:'bold',fontSize:12,
@@ -3035,16 +3037,19 @@ export class WorldScene extends Phaser.Scene {
     }
     if(names.length){
       const bubbles:LabelBounds[]=Array.from(this.speechLabels.values(),s=>s.label.getBounds());
-      if(this.localWaveLabel?.visible)bubbles.push(this.localWaveLabel.getBounds());
       this.commonsLife?.reserveCaptions(bubbles);
       const positions=residentLabels(cameraView,{x,y,clearance:this.headClearance(this.residentId)},names,[...bubbles,...markerBounds]);
-      for(const {id,label} of names){
+      for(const item of names){
+        const {id,label}=item;
         const position=positions.get(id);
         if(label.visible!==!!position)label.setVisible(!!position);
         if(label.depth!==90000)label.setDepth(90000);
         if(position&&(label.x!==position.x||label.y!==position.y))label.setPosition(position.x,position.y);
+        if(position&&'waveUntil' in item&&item.waveUntil)
+          (this.greetings??=new TownGreetings(this)).paint(label,item.waveUntil-waveNow,reduced);
       }
     }
+    this.greetings?.finish();
     this.onFrame?.();
     if(this.room==='pumpworks')this.paintPumpworks();
     if(this.depthsArt){

@@ -937,7 +937,7 @@ const town=townMode?new TownClient({
 if(town){
  scene.waveTime=town.serverNow;
  scene.depthsView=()=>town.depthsView;
- nearbyChat=new NearbyChatView(town,{body,open:()=>openPanel('Nearby chat'),room:()=>session.room,
+ nearbyChat=new NearbyChatView(town,{body,wave:waveHere,open:()=>openPanel('Nearby chat'),room:()=>session.room,
   walkToMeeting:id=>{
    const stop=session.stops.find(stop=>stop.id===id&&!stop.transition);
    if(!stop||!routeAvailable())return false;
@@ -2165,12 +2165,12 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
 });
 async function waveHere(){
  const room=session.room,player=town?.snapshot?.playerId;
- if(!town||!player||needResync||!waveRoom(room))throw new Error('Enter the shared square or Mossbank to wave.');
- const map=body.querySelector('.places-map,.mossbank-map');
+ if(!town||!player||needResync||!waveRoom(room))throw new Error('Enter the shared square, Mossbank or Hidden Valley to wave.');
+ const source=body.querySelector('.places-map,.mossbank-map,.nearby-chat');
  const until=await town.wave();
  if(session.room!==room||town.snapshot?.playerId!==player||needResync)return;
  scene.localWaveUntil=until;
- if(map?.isConnected)closePanel();
+ if(source?.isConnected)closePanel();
  wakeRender();
  feedback.textContent='You waved hello. Informally, no paperwork required.';
 }

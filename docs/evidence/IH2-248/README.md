@@ -933,3 +933,9 @@ The garden sits among flowering hedges and woodland, with a new path between the
 Compared dusk views at 1440, 320 and 667 using a disposable clock fixture with one ready radish, one ready marigold and an empty bed. Seven browser cases reported passes including native touch emulation, rain, deferred loading, old saves and full produce storage. Separately, three live UI runs at the same widths saw the rested reward, harvested one radish for two practice points, then saw the correct remaining distance to Bed Fellow. The hint reads the settled bank and existing rank curve, including mastery. It grants nothing and cannot change a harvest timer. Eleven focused progression checks passed. These fixture observations are separate from the long return trial.
 
 The isolated 09d3ce96 Pumpworks suite completed 54/54. The 7e4f4c45 server suite passed 1,196 checks with no skips. After a disposable PostgreSQL restart the property, decorations and job remained intact and the service reconnected.
+
+### A greeting without a message
+
+Chat can send a room wave through the existing wave action. The composer preserves unsent text and prevents a simultaneous send. A rejected wave keeps the panel open. Reviewed the main hook and WorldScene placement. Local and remote greetings share the collision-aware name layout and a cached glove texture. The wrist follows the confirmed wave deadline and stays still under reduced motion.
+
+Two rounds of live chat tests used fictional residents on disposable PostgreSQL. Each passed all three cases, including a phone wave, an observed greeting, a rejected repeat, zero chat posts from the draft and two hundred percent text. A phone capture prompted moving the greeting clear of the area caption. Fourteen focused tests passed. The synthetic town map reconnect test missed a presence event once and passed unchanged on retry across four layouts. Retain this as a timing risk. The isolated allotment runner also finished cleanly at 7/7.

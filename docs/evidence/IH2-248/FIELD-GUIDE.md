@@ -65,6 +65,8 @@ Open **Journal** and expand **Dry Socks Society**. After your first stamp, choos
 
 ## Prefer gardening?
 
+At the allotment, look for a green check on a bed. Select it to see the produce, returned seed and Gardening XP before you harvest. A rested harvest gives two points. Your first two points make you a **Sprout Scout**. The radish has asked to see your credentials.
+
 Pin the planter recipe and follow the next stocked depot as you collect supplies. Return to the work bench to make the planter. Finish it to unlock **Marigold field**. Find your planter again in **Bag → Find in all pockets → Furniture**. Inspecting it leaves it in the bag. Your plants now have a rug. Whether they appreciate it is between you and the plants.
 
 ## Give those socks a proper home

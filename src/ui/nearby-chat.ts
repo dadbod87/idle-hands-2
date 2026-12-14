@@ -13,6 +13,7 @@ type ChatHost={
  room:()=>string;
  ready:()=>boolean;
  activity:()=>void;
+ wave:()=>Promise<void>;
  walkToMeeting:(id:string)=>boolean;
 };
 const ROOM_NAMES={square:'Town square',mossbank:'Mossbank', 'hidden-valley':'Hidden Valley'};
@@ -67,7 +68,7 @@ export class NearbyChatView {
  }
  private entries:NearbyMessage[]=[];
  private bubbles=new Map<string,NearbyMessage>();
- private view?:{undo:HTMLButtonElement;count:HTMLElement;prior?:string;find:ReturnType<typeof chatFind>;names:HTMLElement;drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
+ private view?:{wave:HTMLButtonElement;undo:HTMLButtonElement;count:HTMLElement;prior?:string;find:ReturnType<typeof chatFind>;names:HTMLElement;drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
  private hiddenSpeech=false;
  private resident='';
  private muted=new Map<string,string>();
@@ -76,6 +77,7 @@ export class NearbyChatView {
  private retry?:{input:ChatInput;until:number};
  private loading?:Promise<void>;
  private sending=false;
+ private waving=false;
  constructor(private client:TownClient,private host:ChatHost){}
 
  sync(){
@@ -98,6 +100,7 @@ export class NearbyChatView {
    this.view=undefined;
    this.loading=undefined;
    this.sending=false;
+   this.waving=false;
    this.hiddenSpeech=false;
   }
  }
@@ -212,7 +215,25 @@ export class NearbyChatView {
   const count=element('span');
   count.id='nearby-remaining';
   input.setAttribute('aria-describedby',count.id);
-  tools.append(undo,count);
+  const wave=element('button','Wave hello');
+  wave.type='button';
+  wave.title='Wave to the room without sending your draft';
+  wave.onclick=async()=>{
+   if(!root.isConnected||this.view?.root!==root||this.waving||this.retry||this.sending||
+      !this.host.ready()||!chatRoom(this.host.room()))return;
+   const identity=this.identity;
+   this.waving=true;
+   this.paintControls();
+   status.textContent='Waving to the room…';
+   try{await this.host.wave();}
+   catch(error){
+    if(this.view?.root===root&&root.isConnected)
+     status.textContent=error instanceof Error?error.message:'Your wave could not be confirmed.';
+   }finally{
+    if(identity===this.identity){this.waving=false;this.paintControls();}
+   }
+  };
+  tools.append(wave,undo,count);
   composer.append(input,send);
   const activity=element('button','Activity journal','chat-activity');
   activity.type='button';
@@ -234,7 +255,7 @@ export class NearbyChatView {
   drafts.ontoggle=()=>{if(drafts.open)this.paintNames();};
   const find=chatFind(list,()=>this.client.serverNow());
   root.append(audience,find.root,list,jump,settings,this.speakerMutes(),drafts,label,composer,tools,status,activity);
-  this.view={undo,count,find,names,drafts,jump,root,list,input,send,status,audience};
+  this.view={wave,undo,count,find,names,drafts,jump,root,list,input,send,status,audience};
   this.host.body.append(root);
   this.paint();
   this.refresh();
@@ -355,7 +376,9 @@ export class NearbyChatView {
     view.drafts.append(add);
    }
   }
-  view.send.disabled=this.sending||!allowed||!this.draft.trim()||!this.host.ready();
+  view.wave.hidden=!allowed;
+  view.wave.disabled=this.waving||this.sending||!!this.retry||!this.host.ready();
+  view.send.disabled=this.waving||this.sending||!allowed||!this.draft.trim()||!this.host.ready();
   view.send.textContent=this.sending?'Sending…':this.retry?'Retry':'Send';
  }
  private paint(){
@@ -414,7 +437,7 @@ export class NearbyChatView {
  }
  private async post(){
   const view=this.view,room=this.host.room(),snapshot=this.client.snapshot;
-  if(this.sending||!view?.root.isConnected||!chatRoom(room)||!snapshot?.serverInstance||!this.host.ready())return;
+  if(this.waving||this.sending||!view?.root.isConnected||!chatRoom(room)||!snapshot?.serverInstance||!this.host.ready())return;
   const identity=this.identity,now=this.client.serverNow();
   const raw=this.draft.trim();
   if(!raw)return;

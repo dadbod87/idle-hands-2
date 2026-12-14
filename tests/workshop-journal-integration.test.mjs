@@ -208,6 +208,8 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   const {roomDesigns}=await import('../src/game/room-plans.ts');
   const {furnishAllDesigns}=await import('./helpers/furnish.ts');
   const furnished=furnishAllDesigns();
+  const mystery=design.children.find(child=>child.className==='biscuit-inquest');
+  assert.equal(mystery.hidden,true);
   const priorRoom=s;
   s=furnished;
   for(const [index,room] of roomDesigns.entries()){
@@ -220,11 +222,30 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
    seat.click();
    assert.ok(seat.hidden);
    assert.match(guest.querySelector('p').textContent,/—/);
+   if(index===0){
+    assert.equal(mystery.hidden,false);
+    mystery.querySelector('div').button('Find The tenant').click();
+    assert.equal(plans.value,'4');
+   }
   }
   assert.ok(residentDeeds(owner,s,undefined,true).find(d=>d.id==='open-house').earned);
   assert.ok(!residentDeeds('other',s,undefined,true).find(d=>d.id==='open-house').earned);
   assert.ok(!residentDeeds(owner,s).some(d=>d.id==='open-house'));
+  const award=()=>residentDeeds(owner,s,undefined,true).find(d=>d.id==='biscuits').earned;
+  const answer=label=>mystery.querySelector('div').button(label).click();
+  assert.ok(!award());
+  answer('Eight');
+  assert.match(mystery.querySelector('p').textContent,/bell/);
+  owner='other';answer('Nine');owner='ada';
+  answer('Nine');
+  page(8);
+  answer('Under the bench');
+  answer('The tenant');
+  assert.ok(award());
+  assert.match(mystery.querySelector('p').textContent,/Six baby mice/);
+  owner='other';assert.ok(!award());owner='ada';
   s=priorRoom;page(0);
+  assert.ok(!award());
   assert.ok(!residentDeeds(owner,s,undefined,true).find(d=>d.id==='open-house').earned);
   const {titleOffice,selectedTitle}=await import('../src/ui/title-office.ts');
   const office=()=>titleOffice(host.owner,()=>residentDeeds(owner,s));

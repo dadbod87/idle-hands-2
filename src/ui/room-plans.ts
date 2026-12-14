@@ -1,3 +1,4 @@
+import {inquest} from './biscuit-inquest.ts';
 import {roomProject,benchLines,benchEstimate} from './bench-plan.ts';
 import {guestbook,signatures} from './open-house.ts';
 import {savedSlot} from './saved-slot.ts';
@@ -50,6 +51,11 @@ export function roomPlans(host:Host){
   }catch{/* personal slots report unavailable storage separately */}
  }
  firstPage();
+ const mystery=inquest(owner,()=>host.owner()===owner?signatures(owner,host.read()):undefined,i=>{
+  select.value=String(i+3);
+  choosePage();
+  select.focus();
+ });
  function paint(message=''){
   const state=host.read();
   const signed=signatures(owner,state);
@@ -123,6 +129,7 @@ export function roomPlans(host:Host){
    return false;
   };
   book.show(index-3,owner,state,inside,valid,paint);
+  mystery.paint();
   if(move){
    const prop=move.kind==='remove'?state.placements[move.slot]!:move.prop;
    const route=move.kind==='remove'?label(move.slot)+' → Bag':(move.fromSlot?label(move.fromSlot):'Bag')+' → '+label(move.slot);
@@ -157,7 +164,7 @@ export function roomPlans(host:Host){
   };
  }
  root.ontoggle=()=>{if(root.open){current=false;paint();}};
- select.onchange=()=>{
+ function choosePage(){
   if(!root.isConnected||host.owner()!==owner)return;
   index=Number(select.value);current=false;
   try{
@@ -166,8 +173,9 @@ export function roomPlans(host:Host){
   }catch{paint('This page will not be remembered.');return;}
   paint();
  };
+ select.onchange=choosePage;
  swap.onclick=()=>{current=!current;paint();};
  cancel.onclick=()=>paint();
- root.append(heading,help,select,preview,status,swap,apply,recipe,list,book.root,input,slot.rename,save,slot.remove,cancel);
+ root.append(heading,help,select,preview,status,swap,apply,recipe,list,book.root,mystery.root,input,slot.rename,save,slot.remove,cancel);
  return root;
 }

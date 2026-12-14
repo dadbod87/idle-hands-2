@@ -1,3 +1,5 @@
+import {biscuitDeed} from '../game/biscuit-inquest.ts';
+import {readInquest} from './biscuit-inquest.ts';
 import {hostDeed} from '../game/open-house.ts';
 import {signatures} from './open-house.ts';
 import {witnessCard} from '../art/mouse-witness.ts';
@@ -11,7 +13,10 @@ function votes(owner:string){
 }
 export function residentDeeds(owner:string,s:WorkshopState,field?:FieldDeeds,solo=false){
  const rows=titleDeeds(s,field);
- if(solo)rows.push(hostDeed(signatures(owner,s)));
+ if(solo){
+  const signed=signatures(owner,s);
+  rows.push(hostDeed(signed),biscuitDeed(signed,readInquest(owner)));
+ }
  const award=hearing(s,votes(owner)).award;
  if(award)rows.push(award);
  return rows;

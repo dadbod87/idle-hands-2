@@ -1,14 +1,5 @@
 import type Phaser from 'phaser';
-import {addressForPlot} from '../game/neighborhood.ts';
-
-const finishes=['picket','brick','rose','rail','iron','moss'] as const;
-export type BorderFinish=typeof finishes[number];
-export function borderFinish(plotId:string):BorderFinish{
- const {slot,block}=addressForPlot(plotId);
- const row=Math.floor((slot-1)/6),column=(slot-1)%6;
- const offset=Number((BigInt(block)-1n)%6n);
- return finishes[([0,3,2,5][row]+column*(row%2?5:1)+offset)%6];
-}
+import {fenceNames,type BorderFinish} from '../game/garden-fence.ts';
 
 // One connected U behind the house, with a separate pair of foreground
 // returns. The open gate straddles the door. The original collision footprint,
@@ -32,10 +23,10 @@ function light(c:Brush,x:number,y:number,r:number,color:string){
 }
 
 function paint(c:Brush,finish:BorderFinish,front:boolean){
- const index=finishes.indexOf(finish);
- const stone=finish==='brick'||finish==='moss',iron=finish==='iron',hedge=finish==='rose';
- const timber=finish==='picket'?'#e4cea3':iron?'#385654':'#a46740';
- const shine=finish==='picket'?'#fff4cc':iron?'#84a295':'#e0a963';
+ const index=Object.keys(fenceNames).indexOf(finish);
+ const stone=finish==='brick'||finish==='moss',iron=finish==='iron'||finish==='brass'||finish==='tide',hedge=finish==='rose';
+ const timber=finish==='brass'?'#b87540':finish==='tide'?'#326e78':finish==='picket'?'#e4cea3':iron?'#385654':'#a46740';
+ const shine=finish==='brass'?'#ffe294':finish==='tide'?'#9cdcd1':finish==='picket'?'#fff4cc':iron?'#84a295':'#e0a963';
  let seed=4121+index*771+(front?113:0);
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  c.translate(128,front?77:260);c.lineWidth=1.6;c.lineJoin='round';
@@ -66,8 +57,8 @@ function paint(c:Brush,finish:BorderFinish,front:boolean){
    if(iron||finish==='brick'||hedge){
     c.translate(0,-5);c.scale(.9,.81);
     draw(c,'M-6 -29L-8 -43L0 -51L8 -43L6 -29Z','#294642',ink);
-    rect(c,-5,-42,10,10,'#ecaa4d');
-    light(c,0,-36,29,'#ffcb63a0');rect(c,-3,-41,6,8,'#fff2ad');
+    rect(c,-5,-42,10,10,finish==='tide'?'#82d5cc':'#ecaa4d');
+    light(c,0,-36,29,finish==='tide'?'#78ededc2':'#ffcb63a0');rect(c,-3,-41,6,8,'#fff2ad');
     oval(c,0,-51,2,2,'#d3a04f');
    }else{
     oval(c,0,-32,4,4,ink);oval(c,-.5,-33,3,3,'#d69e46');oval(c,-1,-34,1.5,1.2,'#ffe399');
@@ -108,7 +99,12 @@ function paint(c:Brush,finish:BorderFinish,front:boolean){
      c.save();c.translate(pitch*(n+.5),vertical?6:0);
      if(vertical)c.rotate(-Math.PI/2);
      if(iron){
-      rect(c,-1.5,-22,3,22,'#233c39');draw(c,'M0 -29L3 -23L0 -20L-3 -23Z','#b4914b',ink);
+      rect(c,-1.5,-22,3,22,finish==='brass'?'#874d30':'#233c39');
+      if(finish==='brass'){
+       draw(c,'M-4 -19L-3 -25Q0 -31 3 -25L4 -19Z','#f3bd56',ink);oval(c,0,-18,1.7,1.7,'#ffe38c');
+      }else if(finish==='tide'){
+       draw(c,'M0 -30Q9 -20 0 -18Q-9 -20 0 -30Z','#69c0bb',ink);oval(c,-1,-23,1.1,1.8,'#dcffef');
+      }else draw(c,'M0 -29L3 -23L0 -20L-3 -23Z','#b4914b',ink);
      }else{
       draw(c,'M-3 0V-18L0 -23L3 -18V0Z',timber,ink);rect(c,-2,-17,1.6,15,shine);
       oval(c,0,-14,1,1,'#7c6251');
@@ -161,6 +157,14 @@ function paint(c:Brush,finish:BorderFinish,front:boolean){
    }
   }
  }
+}
+
+export function fenceSample(finish:BorderFinish){
+ const canvas=document.createElement('canvas');
+ canvas.width=256;canvas.height=94;canvas.setAttribute('aria-hidden','true');
+ const c=canvas.getContext('2d');
+ if(c)paint(c,finish,true);
+ return canvas;
 }
 
 export function propertyBorder(scene:Phaser.Scene,style:BorderFinish,front:boolean){

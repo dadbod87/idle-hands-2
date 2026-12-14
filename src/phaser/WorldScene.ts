@@ -69,7 +69,8 @@ import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperSteps,hopperOpen,practiceReachHint
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD,MOSSBANK_STOPS,MOSSBANK_TREES} from '../game/mossbank-room.ts';
 import {FORGE_STOP,HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR} from '../game/pumpworks-room.ts';
 import {HOPPER_HEALTH,type PumpworksState} from '../game/pumpworks.ts';
-import {borderFinish,propertyBorder,frontWalk} from './PropertyBorder.ts';
+import {gardenFence} from '../game/garden-fence.ts';
+import {propertyBorder,frontWalk} from './PropertyBorder.ts';
 import {TownGreetings} from './TownGreeting.ts';
 import {activeWave,waveRoom} from '../game/town-wave.ts';
 import type {EarnedHeadwear} from '../game/earned-headwear.ts';
@@ -2581,7 +2582,7 @@ export class WorldScene extends Phaser.Scene {
       view.plotId=plot?.id??null;view.boundary.setVisible(!!plot);view.gate?.setVisible(!!plot);
       if(plot){const meta=homeExteriorForPlot(plot.id,plot.level,plot.planId),left=parcel.foot.x*TILE-meta.foot.x,top=parcel.foot.y*TILE-meta.foot.y;
         finishHouse(this,meta);
-        const finish=borderFinish(plot.id);
+        const {finish}=gardenFence(plot.id,plot.yard);
         const rails=propertyBorder(this,finish,false),gate=propertyBorder(this,finish,true);
         if(rails&&gate){
           const footprint=plot.planId?contractPlan(plot.planId):parcel.building;

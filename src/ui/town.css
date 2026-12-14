@@ -219,3 +219,12 @@
 .home-floor select{width:100%;margin-bottom:8px}
 #panel-body .home-floor button[data-origin]{outline:2px dashed #bf591b;outline-offset:-5px}
 #panel-body .home-floor button:focus-visible{outline:3px solid #1585b3;outline-offset:1px}
+
+.housing-fences{background:#f8edcd;border:1px solid #917447;border-radius:7px;padding:.55rem;color:#263d34;overflow-wrap:anywhere}
+.housing-fences summary{font-weight:bold;cursor:pointer;min-height:44px;padding:.6rem .25rem}
+.housing-fences h4{margin:1rem 0 .25rem}
+.housing-fences>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.4rem}
+.housing-fences figure{margin:0;background:#e6ddbd;border:2px solid transparent;border-radius:5px;overflow:hidden}
+.housing-fences figure.current{background:#21473c;color:#fff3d6;border-color:#966a2a}
+.housing-fences canvas{position:static;display:block;width:100%;height:auto;max-width:256px;margin:auto;background:linear-gradient(#b2c597,#92a177)}
+.housing-fences figcaption{padding:.25rem .4rem;font-weight:bold}

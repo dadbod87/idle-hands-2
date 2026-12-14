@@ -1,12 +1,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import type Phaser from 'phaser';
-import {borderFinish,propertyBorder} from '../src/phaser/PropertyBorder.ts';
+import {gardenFence,yardFinishes} from '../src/game/garden-fence.ts';
+import {propertyBorder} from '../src/phaser/PropertyBorder.ts';
 import {PARCELS,plotAtAddress} from '../src/game/neighborhood.ts';
 
 test('each street has six stable boundary materials even at large addresses',()=>{
  for(const district of ['1','2','3920040000000000']){
-  const row=PARCELS.map(p=>borderFinish(plotAtAddress(district,p.slot)));
+  const row=PARCELS.map(p=>gardenFence(plotAtAddress(district,p.slot)).finish);
   for(let start=0;start<24;start+=6)assert.equal(new Set(row.slice(start,start+6)).size,6);
   for(let i=6;i<24;i++)assert.notEqual(row[i],row[i-6]);
  }
@@ -27,8 +28,23 @@ test('a full block and a repeat visit share twelve bounded fence textures',t=>{
   }
  }} as unknown as Phaser.Scene;
  for(const block of ['1','1','2'])for(const p of PARCELS)for(const front of [true,false]){
-  const style=borderFinish(plotAtAddress(block,p.slot));
+  const style=gardenFence(plotAtAddress(block,p.slot)).finish;
   assert.ok(propertyBorder(scene,style,front));
  }
  assert.equal(keys.size,12);
+});
+
+test('the same public placements choose eight finishes without consuming or mutating any item',()=>{
+ const styles=new Set<string>();
+ for(const {prop,left,right} of yardFinishes){
+  const placed=Object.freeze({'front-left':prop,'front-right':'planter'});
+  for(const id of ['1','25','9007199254740993']){
+   assert.equal(gardenFence(id,placed).finish,left);
+   assert.equal(gardenFence(id,{'front-right':prop}).finish,right);
+   assert.deepEqual(gardenFence(id,{'side-right':prop}),gardenFence(id));
+   assert.deepEqual(gardenFence(id,{'front-left':null,'front-right':null}),gardenFence(id));
+  }
+  styles.add(left);styles.add(right);
+ }
+ assert.equal(styles.size,8);
 });

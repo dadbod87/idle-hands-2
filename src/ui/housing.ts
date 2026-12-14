@@ -1,3 +1,4 @@
+import {fencePreview} from './fence-preview.ts';
 import{HOUSING_V1,HOUSING_V1_PLANS}from'../design/housing-catalog-v1.ts';
 import{contractPlan,yardAnchors,HOUSING_CATALOG_VERSION,YARD_PROPS,type HousingBuild,type HousingQuote,type YardSlot}from'../design/housing-contract.ts';
 import{homeAllocation}from'../game/live-home-layout.ts';
@@ -55,6 +56,7 @@ export function housingPanel(body:HTMLElement,client:TownClient,view:HousingView
   heading.dataset.yardHeading='';
   heading.tabIndex=-1;
   body.append(heading,p('Place an item from your Bag, or move one to an empty spot. Arranging is free.'));
+  body.append(fencePreview(own));
   const anchors=yardAnchors(own.planId??'legacy-'+(own.level===2?'home-expanded-exterior':'home-starter-exterior'));
   const empty=anchors.filter(({slot})=>!own.yard?.[slot]);
   const placeable=YARD_PROPS.map(prop=>({

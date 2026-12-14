@@ -28,7 +28,7 @@ import {FORGE_ORDER_MS,forgeReady} from '../game/forge-order.ts';
 import {kerchiefDyePicker,kerchiefIcon,kerchiefPreview,type OutfitLook} from './kerchief-preview.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_TIE_NAMES,VEST_FINISH_NAMES,VEST_FINISHES,type FieldArmor,type VestFinish} from '../game/field-appearance.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
-import {fieldReach,isFieldWeapon,isTwoHandFit,twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
+import {fieldReach,fieldReachLimit,isFieldWeapon,isTwoHandFit,twoHandedWeapon,BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,equippedFieldWeapon,FIELD_WEAPONS,type BowDraw,type BowTrace,type FieldWeapon,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import {
  armorContactOutcome,armorProtection,fieldArmor,equippedArmor,pendingForgeWork,satchelExpired,smithingRank,HOPPER_HEALTH,OATCAKE_HEAL,PADDED_VEST_ARMOR,PUMPWORKS_KEY,readPumpworks,savePumpworks,
  type PumpworksState,type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
@@ -413,9 +413,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  function attackWith(weapon:FieldWeapon,position:Point,practice:boolean,now:number){
   const profile=FIELD_WEAPONS[weapon];
   const target=practice?PRACTICE_BELL:hopper.feet;
-  const marks=practice?0:current()?.weaponPractice?.[weapon]??0;
+  const marks=current()?.weaponPractice?.[weapon]??0;
   const range=Math.hypot(target.x-position.x,target.y-position.y);
-  const reach=profile.reach+learnedReach(marks);
+  const reach=fieldReachLimit(weapon,marks);
   const scale=range>reach?reach/range:1;
   const to={x:position.x+(target.x-position.x)*scale,y:position.y+(target.y-position.y)*scale};
   if(weapon==='rod'||weapon==='blade'){
@@ -469,7 +469,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const weapon=equippedFieldWeapon(state);
    if(!weapon||draw||queued)return;
    const now=performance.now();
-   const practice=!state.fight&&inPracticeReach(context.position,weapon)&&now>=practiceReadyAt;
+   const practice=!state.fight&&inPracticeReach(context.position,weapon,state.weaponPractice?.[weapon])&&now>=practiceReadyAt;
    if(!practice&&(!state.fight||hopper.phase==='idle'||hopper.strikeCooldown>0||!hopperLeash(context.position)))return;
    if(state.overtime&&state.fight&&!hopperOpen(hopper))return;
    stride.discard();
@@ -494,7 +494,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(!draw)return;
   const state=current();
   const {from,practice}=draw;
-  const placeStillValid=practice?!state?.fight&&inPracticeReach(position,'bow'):!!state?.fight&&hopperLeash(position);
+  const placeStillValid=practice?!state?.fight&&inPracticeReach(position,'bow',state?.weaponPractice?.bow):!!state?.fight&&hopperLeash(position);
   if(!state||state.recovering||equippedFieldWeapon(state)!=='bow'||!placeStillValid||
      Math.hypot(position.x-from.x,position.y-from.y)>BOW_STILL_RADIUS){
    draw=null;
@@ -576,9 +576,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const unavailable=!!remote&&!remote.ready();
   const disabled=unavailable||!state?.fight||hopper.phase==='idle'||busy;
   const weapon=state?equippedFieldWeapon(state):null;
-  const practice=!!state&&!state.fight&&!state.recovering&&!!weapon&&inPracticeReach(position,weapon);
+  const practice=!!state&&!state.fight&&!state.recovering&&!!weapon&&inPracticeReach(position,weapon,state.weaponPractice?.[weapon]);
   const magazine=weapon==='repeater'?remote?.view()?.magazine:undefined;
   const loading=magazine?.reloadAt!=null;
+  const bonusBand=practice&&weapon&&!inPracticeReach(position,weapon)?learnedReach(state.weaponPractice?.[weapon]??0):0;
   const strikeDisabled=unavailable||!!state?.overtime&&!!state.fight&&!hopperOpen(hopper)||!!queued||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
   const offerStep=!remote&&!!state?.fight;
   if(offerStep){
@@ -597,7 +598,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(fieldReadout.style.getPropertyValue('--window-left')!==width)fieldReadout.style.setProperty('--window-left',width);
   const text=state?.cleared?'Cleared':hopper.returning?'Heading home':
    hopper.phase==='charge'&&hopper.contact?'Impact':hopper.phase==='recover'?'Recovering':hopper.phase==='chase'?'Chasing':'Cross the bridge';
-  const bellReach=weapon&&state&&!state.fight&&!state.recovering?practiceReachHint(position,weapon):null;
+  const bellReach=weapon&&state&&!state.fight&&!state.recovering?practiceReachHint(position,weapon,state.weaponPractice?.[weapon]):null;
   const reach=weapon&&state?.fight&&hopperOpen(hopper)?
    fieldReach(weapon,Math.hypot(position.x-hopper.feet.x,position.y-hopper.feet.y),state.weaponPractice?.[weapon]):null;
   const counter=!weapon?'Equip gear':reach==='too-close'?'Step back':reach==='out-of-range'?'Move closer':
@@ -609,7 +610,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const pair=state?.overtime&&state.fight&&windowCue&&windowCue.kind!=='counter'?
    beat+(windowCue.kind==='clear'?(firstRush?'Rush next':hopper.pattern==='lunge'?'Splash next':'Stay clear'):windowCue.kind==='guard'?'Braced':hopper.pattern==='lunge'?'Sidestep':'Run out'):null;
   const status=unavailable?'Confirming field':queued?'Hit queued':pair?pair:canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
-   draw?'Drawing bow':practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
+   draw?'Drawing bow':bonusBand?'Extra reach · +'+bonusBand:practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
    bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
    windowCue?.kind==='counter'?counter:hopper.guard>0?'Braced':text;
   const hint=!!canQueue||!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;

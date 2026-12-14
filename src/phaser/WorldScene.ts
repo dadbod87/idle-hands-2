@@ -60,7 +60,7 @@ import {KERCHIEF_COLORS,validKerchief,type FieldKerchief,type KerchiefTie} from 
 import {SEWING_TABLE} from '../game/tailoring.ts';
 import {KERCHIEF_RIG_WIDTH,KERCHIEF_INK,KERCHIEF_OUTLINES,KERCHIEF_TRIM,KERCHIEF_GOLD_TRIM} from '../art/field-kerchief.ts';
 import {armorArtName,validWornArmor,type FieldArmor,type VestFinish,type WornArmor} from '../game/field-appearance.ts';
-import {BOW_DRAW_SECONDS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,FIELD_WEAPONS,equippedFieldWeapon,type FieldWeapon,type BowDraw,type BowTrace,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
+import {BOW_DRAW_SECONDS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,FIELD_WEAPONS,fieldReachLimit,equippedFieldWeapon,type FieldWeapon,type BowDraw,type BowTrace,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import type {MossbankSurvey} from '../game/mossbank.ts';
 import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperSteps,hopperOpen,practiceReachHint,type FieldImpact,type HopperMotion} from '../game/pumpworks-chase.ts';
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD,MOSSBANK_STOPS,MOSSBANK_TREES} from '../game/mossbank-room.ts';
@@ -1154,6 +1154,7 @@ export class WorldScene extends Phaser.Scene {
   briarNow=Date.now;
   briarAtmosphere(){return this.briarArt?.atmosphere()??null;}
   private practiceBand?:Phaser.GameObjects.Graphics;
+  private practiceBandReach=0;
   private practiceBandWeapon:FieldWeapon|null=null;
   sharedKerchief:FieldKerchief='none';
   sharedKerchiefTie:KerchiefTie='knot';
@@ -1319,14 +1320,16 @@ export class WorldScene extends Phaser.Scene {
     if(!image.visible)image.setVisible(true);
     return image;
   }
-  private paintPracticeRange(weapon:FieldWeapon|null){
+  private paintPracticeRange(weapon:FieldWeapon|null,marks=0){
+    const limit=weapon?fieldReachLimit(weapon,marks):0;
     const band=this.practiceBand;
-    if(!band||this.practiceBandWeapon===weapon)return;
+    if(!band||(this.practiceBandWeapon===weapon&&this.practiceBandReach===limit))return;
+    this.practiceBandReach=limit;
     this.practiceBandWeapon=weapon;
     band.clear().setVisible(!!weapon);
     if(!weapon)return;
     const bellX=(PRACTICE_BELL.x+.5)*TILE,bellY=(PRACTICE_BELL.y+.5)*TILE;
-    const reaches:Array<readonly [number,number]>=[[FIELD_WEAPONS[weapon].reach,0xb5d6ca]];
+    const reaches:Array<readonly [number,number]>=[[limit,limit>FIELD_WEAPONS[weapon].reach?0xa0f8fa:0xb5d6ca]];
     if(weapon==='pike')reaches.unshift([PIKE_PROFILE.minimumReach,0xf4cb8e]);
     for(const [reach,ink] of reaches){
       for(const offset of [-.43,-.14,.15]){
@@ -1341,7 +1344,8 @@ export class WorldScene extends Phaser.Scene {
     if(!this.hopper||!this.hopperWarning||!this.hopperName||!this.combatInk)return;
     const state=this.pumpworksState?.(),encounter=this.pumpworksEncounter?.(),motion=encounter?.hopper;
     const weapon=state&&!state.fight&&!state.recovering?equippedFieldWeapon(state):null;
-    this.paintPracticeRange(weapon&&practiceReachHint(this.session.position,weapon)?weapon:null);
+    const marks=weapon?state?.weaponPractice?.[weapon]:0;
+    this.paintPracticeRange(weapon&&practiceReachHint(this.session.position,weapon,marks)?weapon:null,marks);
     // The shelf is behind the last safe sidestep on the bridge.
     // Its label can obscure a moving resident, but is needed after recovery.
     this.lostPropertySign?.setVisible(!state?.fight);
@@ -1802,7 +1806,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
     this.hopperFall=undefined;this.hopper=undefined;this.hopperGills=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;
-    this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
+    this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.practiceBandReach=0;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.timekeepers=[];
@@ -2586,6 +2590,7 @@ export class WorldScene extends Phaser.Scene {
     residentHeights:{player:this.actor?.displayHeight,locals:this.townfolk.map(({image})=>image.displayHeight)},
     hopperPose:this.hopper?.visible?Number(this.hopper.frame.name):null,
     practiceBandWeapon:this.practiceBandWeapon,
+    practiceBandReach:this.practiceBandReach,
     wornWaterlinePins:{own:this.localPin?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.pin?.visible?[id]:[])},
     wornStormglass:{own:this.localStormglass?.visible===true,peers:[...this.residentViews].flatMap(([id,view])=>view.stormglass?.visible?[id]:[])},
     timekeepers:this.timekeepers.map(({hands,minute})=>({x:hands.x,y:hands.y,minute})),

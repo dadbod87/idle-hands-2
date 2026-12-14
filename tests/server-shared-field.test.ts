@@ -615,6 +615,22 @@ test('Training earns one point per saved milestone and changes both field health
    assert.deepEqual(rung.view.state.weaponPractice,undefined,'The safe bell gives no practice marks');
   }finally{stream.abort();}
   await stop();
+  // The bell must accept the same extra reach as a real fight, without awarding marks.
+  await pool.query('update ih2.field_outings set state=state||$2::jsonb where player_id=$1',[resident.id,{weaponPractice:{rod:22}}]);
+  await start({room:'pumpworks',position:{x:PRACTICE_BELL.x,y:PRACTICE_BELL.y+1.9}});
+  const trainedStream=new AbortController();
+  try{
+   const events=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:trainedStream.signal});
+   assert.equal(events.status,200);
+   const practice=(await (await send('field')).json()).view as SharedFieldView;
+   const hit=await request({kind:'combat',id:randomUUID(),action:'attack',encounter:practice.encounter!,
+    turn:practice.nextTurn,revision:practice.state.revision});
+   assert.equal(hit.ok,true,hit.message);
+   assert.equal(hit.view.impact?.kind,'bell');
+   assert.deepEqual(hit.view.sweep?.to,PRACTICE_BELL);
+   assert.deepEqual(hit.view.state,practice.state);
+  }finally{trainedStream.abort();}
+  await stop();
   // Start both exercises one hit from defeat; each hit and recovery runs through ordinary HTTP.
   await pool.query('update ih2.field_outings set state=state||$2::jsonb where player_id=$1',[resident.id,{health:1,cleared:false,rematch:true}]);
   await pool.query('update ih2.lower_pumpworks_outings set progress=progress||$2::jsonb where player_id=$1',[resident.id,{health:1}]);

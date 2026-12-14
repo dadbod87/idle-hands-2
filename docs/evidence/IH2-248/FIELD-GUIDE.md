@@ -44,7 +44,7 @@ Collect four and win for **Nut accountant**. Look for a seal and your total on t
 
 Extract the entire solo ZIP. Open **Play.html** in a regular Chrome window. Keep the same folder and browser profile for your save. Open **Sound settings** and try **Learn combat sounds** if you want to hear the difference between a lunge and a splash. Each cue also has a written explanation.
 
-Follow the field guide to the Pumpworks locker. Fit a sounding rod. Try the bell on the safe bank, then cross the bridge.
+Follow the field guide to the Pumpworks locker. Fit a sounding rod. Try the bell on the safe bank, then cross the bridge. At weapon rank 3, step back from the bell until you see **Extra reach**. Ring it from there to feel the extra 0.15 tiles before trying a longer counter. The bell awards no marks. It has requested a transfer.
 
 Watch the hopper’s face. Pointed fins mean a lunge. Puffy cheeks mean a splash. The inspection desk calls those cheeks “temporary water storage.”
 

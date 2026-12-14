@@ -1,6 +1,6 @@
 import {advanceTowards,pursuitIntent,rushLanding} from './pursuit.ts';
 import {weaponRecovery,type TrainingAllocation} from './adventurer-attributes.ts';
-import {fieldReach,FIELD_WEAPONS,STAFF_PUSH,type FieldWeapon} from './field-weapons.ts';
+import {fieldReach,fieldReachLimit,FIELD_WEAPONS,STAFF_PUSH,type FieldWeapon} from './field-weapons.ts';
 import {HOPPER_FEET,PRACTICE_BELL} from './pumpworks-room.ts';
 import type {Point} from './world.ts';
 
@@ -35,10 +35,10 @@ const bounded=(p:Point):Point=>({x:clamp(p.x,HOPPER_LEASH.west,HOPPER_LEASH.east
 const mix=(a:Point,b:Point,t:number):Point=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 
 export const hopperLeash=inside;
-export const inPracticeReach=(player:Point,weapon:FieldWeapon='rod')=>fieldReach(weapon,distance(player,PRACTICE_BELL))==='ready';
-export function practiceReachHint(player:Point,weapon:FieldWeapon){
+export const inPracticeReach=(player:Point,weapon:FieldWeapon='rod',marks=0)=>fieldReach(weapon,distance(player,PRACTICE_BELL),marks)==='ready';
+export function practiceReachHint(player:Point,weapon:FieldWeapon,marks=0){
  const gap=distance(player,PRACTICE_BELL);
- return gap<FIELD_WEAPONS[weapon].reach+.9?fieldReach(weapon,gap):null;
+ return gap<fieldReachLimit(weapon,marks)+.9?fieldReach(weapon,gap,marks):null;
 }
 export const hopperNotices=(player:Point,hopperFeet:Point=HOPPER_FEET)=>
  pursuitIntent(hopperFeet,player,HOPPER_MOVEMENT.awareness,inside(player),false)==='follow';

@@ -1,7 +1,6 @@
 import {clearSegment,worlds,type Point} from './world.ts';
 import {clearOfHopper,hopperLeash,hopperOpen,HOPPER_MOVEMENT,type HopperMotion} from './pumpworks-chase.ts';
-import {FIELD_WEAPONS,fieldReach,type FieldWeapon} from './field-weapons.ts';
-import {learnedReach} from './weapon-practice.ts';
+import {FIELD_WEAPONS,fieldReachLimit,fieldReach,type FieldWeapon} from './field-weapons.ts';
 
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 const space=(point:Point,pad:number)=>[-1,1].every(sign=>
@@ -28,7 +27,7 @@ export function splashReturn(m:HopperMotion,player:Point,kit:FieldWeapon,marks=0
  if(!hopperOpen(m)||m.pattern!=='splash'||m.returning||!hopperLeash(player)||m.contact)return;
  const gap=distance(player,m.feet);
  if(fieldReach(kit,gap,marks)!=='out-of-range')return;
- const reach=FIELD_WEAPONS[kit].reach+learnedReach(marks);
+ const reach=fieldReachLimit(kit,marks);
  const angle=Math.atan2(player.y-m.feet.y,player.x-m.feet.x);
  for(let i=0;i<=18;i++){
   for(const sign of [1,-1]){
@@ -46,7 +45,7 @@ export function lungeReturn(m:HopperMotion,player:Point,kit:FieldWeapon,marks=0)
  const reach=fieldReach(kit,gap,marks);
  if(reach==='ready')return;
  const back=reach==='too-close';
- const radius=back?FIELD_WEAPONS.pike.minimumReach+.4:FIELD_WEAPONS[kit].reach+learnedReach(marks)-.32;
+ const radius=back?FIELD_WEAPONS.pike.minimumReach+.4:fieldReachLimit(kit,marks)-.32;
  const angle=Math.atan2(player.y-m.feet.y,player.x-m.feet.x);
  for(let i=0;i<=36;i++){
   for(const sign of [1,-1]){

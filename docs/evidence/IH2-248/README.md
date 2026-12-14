@@ -737,3 +737,9 @@ The real-clock browser pair also repeated the exact finishing request before and
 Solo and shared Pumpworks receipts now explain what the earned rank changes. Shared field and Lower Pumpworks persistence checks cover the counter that earns the rank, subsequent benefits, replay and rollback. The opening hit retains its original damage. A short two-note medal accompanies a confirmed promotion. The shared client checks player, server instance, revision and room before sounding it.
 
 Local build, 50 focused checks, 21 disposable PostgreSQL checks and three Chromium promotion runs at 320, 667 and 1280 passed. Web Audio scheduling included the counter and one medal, with no second medal on reload. Physical listening and handheld play remain open. The local suite passed 961 with 86 skipped. Design, plan and 40 pinned files passed.
+
+### December 14 · Feel the longer counter on the safe bank
+
+Previously the bell, dry swing and practice chalk used a beginner’s reach at every rank. The bell now uses the same learned limit as contact, the fitting comparison, skill milestones and counter return marks. Only the extra strip says **Extra reach**. The pike still needs its original inside clearance. No practice swing earns marks.
+
+The build, 51 focused checks, 21 disposable database cases and six Chromium scenarios passed. The shared HTTP case landed at 1.9 tiles with 22 marks and the sweep reached the bell without changing the saved state. At the same distance 21 marks left Strike unavailable on short landscape. Phone tap and desktop Space both rang it at 22. The first browser assertion selected both upper and lower control strips and was scoped to the active upper controls.

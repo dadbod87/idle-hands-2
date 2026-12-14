@@ -1,4 +1,4 @@
-import {FIELD_WEAPONS,type FieldWeapon} from '../game/field-weapons.ts';
+import {FIELD_WEAPONS,fieldReachLimit,type FieldWeapon} from '../game/field-weapons.ts';
 import {WEAPON_RANK_MARKS,PUMPWORKS_TRAINING_RANK,WEAPON_SKILL_NAMES,contactPracticeMarks,
  learnedReach,learnedCounter,weaponRank} from '../game/weapon-practice.ts';
 
@@ -19,7 +19,7 @@ export function fieldMilestones(id:FieldWeapon,marks:number){
   const effect=title?'Portrait honor · '+title:counterGain?'+'+counterGain+' counter damage':
    reachGain?'+'+reachGain+' tiles of reach':'First rank · The bell declines to press charges.';
   return {rank,limit,needed,title,effect,earned:marks>=limit,counters:Math.ceil(needed/contactPracticeMarks('counter')),
-   counter:gear.counter+counter,reach:Number((gear.reach+reach).toFixed(2))};
+   counter:gear.counter+counter,reach:Number(fieldReachLimit(id,limit).toFixed(2))};
  });
 }
 

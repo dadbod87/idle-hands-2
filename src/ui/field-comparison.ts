@@ -1,5 +1,5 @@
-import {FIELD_WEAPONS,type FieldWeapon} from '../game/field-weapons.ts';
-import {learnedCounter,learnedReach} from '../game/weapon-practice.ts';
+import {FIELD_WEAPONS,fieldReachLimit,type FieldWeapon} from '../game/field-weapons.ts';
+import {learnedCounter} from '../game/weapon-practice.ts';
 import {weaponRecovery,type TrainingAllocation} from '../game/adventurer-attributes.ts';
 
 const units=new Intl.NumberFormat('en',{maximumFractionDigits:2});
@@ -10,7 +10,7 @@ function stats(id:FieldWeapon,marks:number,training?:TrainingAllocation){
  return {
   damage:profile.damage,
   counter:profile.counter+learnedCounter(marks),
-  reach:profile.reach+learnedReach(marks),
+  reach:fieldReachLimit(id,marks),
   minimum:'minimumReach' in profile?profile.minimumReach:0,
   recovery:weaponRecovery(profile.cooldown,training),
  };

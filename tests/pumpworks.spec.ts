@@ -1625,3 +1625,29 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
   await page.screenshot({path:info.outputPath('honors-'+width+'.png')});
  });
 }
+
+for(const [width,height,marks] of [[320,640,22],[667,375,21],[1280,800,22]] as const){
+ test('Earned range at the practice bell · '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000});
+  try{
+   await page.addInitScript(({marks,position})=>{
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position}));
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'equipped',
+     oatcake:'packed',satchel:'carried',fight:null,weaponPractice:{rod:marks},recovering:false,cleared:false,reported:false,rematch:false}));
+   },{marks,position:{x:PRACTICE_BELL.x,y:PRACTICE_BELL.y+1.9}});
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   const ready=marks===22;
+   await expect(page.locator('#pump-controls .pump-control-status')).toHaveText(ready?'Extra reach · +0.15':'Practice bell · move closer');
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceBandReach)).toBeCloseTo(ready?1.95:1.8);
+   const strike=page.getByRole('button',{name:'Strike',exact:true});
+   await expect(strike).toBeEnabled({enabled:ready});
+   const before=(await read(page))!.state;
+   await page.screenshot({path:info.outputPath('range-'+width+'.png')});
+   if(ready&&width<1000)await strike.tap();
+   else await page.keyboard.press('Space');
+   if(ready)await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[20]}).toBe('bell');
+   else expect((await read(page))!.combat.impact).toBeNull();
+   expect((await read(page))!.state).toEqual(before);
+  }finally{await page.close();}
+ });
+}

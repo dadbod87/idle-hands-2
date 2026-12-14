@@ -1,3 +1,4 @@
+import {FIELD_WEAPONS,fieldReach} from '../src/game/field-weapons.ts';
 import {SockReview} from '../src/game/sock-review.ts';
 import {selectedFieldRation} from '../src/ui/lower-pumpworks.ts';
 import {orchardFirstPreference} from '../src/ui/ration-preference.ts';
@@ -947,4 +948,18 @@ test('solo points survive save, refund and stale tab attempts and only count the
  assert.ok(reload.ok);
  assert.deepEqual(reload.state.training,{strength:0,intelligence:2,dexterity:1});
  assert.equal(reload.state.shiftAward,bell.shiftAward);
+});
+
+test('the safe bell rehearses earned reach without shrinking the pike blind spot',()=>{
+ const below=(tiles:number)=>({x:PRACTICE_BELL.x,y:PRACTICE_BELL.y+tiles});
+ for(const weapon of ['rod','bow','staff','blade','maul','pike','repeater','stormglass'] as const){
+  const base=FIELD_WEAPONS[weapon].reach;
+  assert.equal(inPracticeReach(below(base+.1),weapon,21),false);
+  assert.equal(inPracticeReach(below(base+.1),weapon,22),true);
+  assert.equal(inPracticeReach(below(base+.16),weapon,22),false);
+  for(const gap of [.1,base-.01,base+.1,base+.16,base+.95]){
+   assert.equal(practiceReachHint(below(gap),weapon,22),fieldReach(weapon,gap,22));
+  }
+ }
+ assert.equal(practiceReachHint(below(.5),'pike',22),'too-close');
 });

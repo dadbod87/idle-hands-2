@@ -12,9 +12,8 @@ import {FIRST_AID_CHECKPOINT,type FieldRecoveryCheckpoint,type SharedFieldAction
 import {type PumpworksAction,type PumpworksPlace} from '../src/game/pumpworks.ts';
 import {FORGE_STOP,PRACTICE_BELL,PUMPWORKS_ROOM,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
 import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,equippedFieldWeapon,FIELD_WEAPONS,ROD_SWEEP_MS,STAFF_PULSE_MS,
- type BowDraw,type FieldWeapon} from '../src/game/field-weapons.ts';
+ fieldReachLimit,type BowDraw,type FieldWeapon} from '../src/game/field-weapons.ts';
 import {SHARED_HOPPER_TIMING,braceForHopper,FIELD_IMPACT_MS,freshHopper,hopperLeash,hopperNotices,retreatHopper,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingFieldWeapon} from '../src/game/pumpworks-chase.ts';
-import {learnedReach} from '../src/game/weapon-practice.ts';
 import {clearSegment,worlds,type Point} from '../src/game/world.ts';
 
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -199,12 +198,12 @@ export class SharedField {
   return run;
  }
  private practiceOrFight(run:Run,point:Point,weapon:FieldWeapon){
-  return run.record.state.fight?hopperLeash(point):inPracticeReach(point,weapon);
+  return run.record.state.fight?hopperLeash(point):inPracticeReach(point,weapon,run.record.state.weaponPractice?.[weapon]);
  }
  private async attack(id:string,run:Run,point:Point,weapon:FieldWeapon,practice:boolean,now:number,receipt:Omit<FieldReceipt,'message'>){
   const profile=FIELD_WEAPONS[weapon],marks=run.record.state.weaponPractice?.[weapon]??0;
   const target=practice?PRACTICE_BELL:run.hopper.feet;
-  const reach=profile.reach+(practice?0:learnedReach(marks));
+  const reach=fieldReachLimit(weapon,marks);
   const scale=Math.min(1,reach/Math.max(.001,distance(point,target)));
   const to={x:point.x+(target.x-point.x)*scale,y:point.y+(target.y-point.y)*scale};
   if(practice){

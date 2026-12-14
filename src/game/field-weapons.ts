@@ -20,9 +20,10 @@ export type FieldWeapon=typeof FIELD_WEAPON_IDS[number];
 export function isFieldWeapon(value:unknown):value is FieldWeapon{
  return FIELD_WEAPON_IDS.some(weapon=>weapon===value);
 }
+export const fieldReachLimit=(weapon:FieldWeapon,marks=0)=>FIELD_WEAPONS[weapon].reach+learnedReach(marks);
 export function fieldReach(weapon:FieldWeapon,distance:number,marks=0){
  if(weapon==='pike'&&distance<PIKE_PROFILE.minimumReach)return 'too-close';
- return distance<=FIELD_WEAPONS[weapon].reach+learnedReach(marks)?'ready':'out-of-range';
+ return distance<=fieldReachLimit(weapon,marks)?'ready':'out-of-range';
 }
 
 export const TWO_HAND_FITS={'fit-bow':'bow','fit-staff':'staff','fit-maul':'maul','fit-pike':'pike','fit-repeater':'repeater','fit-stormglass':'stormglass'} as const;

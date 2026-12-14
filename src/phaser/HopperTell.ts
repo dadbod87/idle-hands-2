@@ -43,3 +43,14 @@ export function drawHopperTell(g:Phaser.GameObjects.Graphics,tell:ReturnType<typ
   }
  }
 }
+
+// The shadow stays on the simulated feet. Take the jump and the soft landing
+// from the encounter clock so a pause or a repeated snapshot cannot replay it.
+export function hopperFlight(m:HopperMotion|undefined,reduced:boolean){
+ const leap=m?.pattern==='lunge';
+ const lift=reduced?0:m?.phase==='chase'?Math.abs(Math.sin(m.elapsed*7.5))*7:
+  leap&&m.phase==='charge'?Math.sin(Math.PI*Math.min(1,m.elapsed/HOPPER_MOVEMENT.chargeSeconds))*16:0;
+ const settle=!reduced&&leap&&m.phase==='recover'&&!m.counterUsed&&m.elapsed<.16?
+  Math.sin(Math.PI*m.elapsed/.16)*(1-m.elapsed/.16):0;
+ return {lift,settle,shade:1-lift/48};
+}

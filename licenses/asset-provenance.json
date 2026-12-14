@@ -3915,12 +3915,12 @@
     {
       "id": "pumpworks-silt-hopper-poses",
       "path": "public/art/pumpworks/silt-hopper-poses.svg",
-      "sha256": "c4ad59628c0cb98b800f6c46e1e58a8e06dea0a17f2da9512094c80a64b45d9c",
+      "sha256": "698d7353d7c62a3a9389b81a790d74ff6ad5e3e201d5762f00d68d3f37bd0c78",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/pumpworks/silt-hopper-poses.svg",
-      "date": "2026-12-11",
-      "modifications": "Hand-drawn vector poses for watching, guarding and a brief opening."
+      "date": "2026-12-14",
+      "modifications": "Original watching, guarding and open poses. Ground shadow now drawn separately by WorldScene."
     },
     {
       "id": "grove-depot-scrap",

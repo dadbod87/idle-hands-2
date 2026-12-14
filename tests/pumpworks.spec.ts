@@ -1653,3 +1653,48 @@ for(const [width,height,marks] of [[320,640,22],[667,375,21],[1280,800,22]] as c
   }finally{await page.close();}
  });
 }
+
+for(const [width,height,reduce] of [[320,640,false],[667,375,true],[1280,800,false]] as const){
+ test('Hopper flight keeps the shadow on the simulated feet · '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},reducedMotion:reduce?'reduce':'no-preference'});
+  try{
+   await page.addInitScript(()=>{
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:15,y:9}}));
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'equipped',
+     oatcake:'packed',satchel:'carried',fight:{health:9},recovering:false,cleared:false,reported:false,rematch:false}));
+   });
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   await page.locator('[data-phase=windup][data-pattern=lunge]').waitFor();
+   await page.keyboard.press('Shift');
+   const track=await page.evaluate(()=>new Promise<{lift:number;shade:number;offset:number;pressed:boolean;rebound:boolean}>((resolve,reject)=>{
+    const pilot=(window as any).__pilot;
+    const start=performance.now();
+    const result={lift:0,shade:1,offset:0,pressed:false,rebound:false};
+    const sample=()=>{
+     const m=pilot.pumpworksMotion().hopper;
+     const v=pilot.metrics().visual.hopperFlight;
+     if(m.phase==='charge'||m.phase==='recover'){
+      result.offset=Math.max(result.offset,Math.hypot(v.floorX-(m.feet.x+.5)*32,v.floorY-(m.feet.y+.5)*32));
+      result.lift=Math.max(result.lift,v.lift);
+      result.shade=Math.min(result.shade,v.shade);
+      if(m.phase==='charge'&&m.contact&&Math.hypot(m.feet.x-15,m.feet.y-9)>.9)result.rebound=true;
+      if(m.phase==='recover'&&v.bodyHeight<.99)result.pressed=true;
+      if(m.phase==='recover'&&m.elapsed>.2)return resolve(result);
+     }
+     if(performance.now()-start>5000)return reject(Error('No guarded landing'));
+     requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+   }));
+   expect(track.offset).toBeLessThan(.01);
+   expect(track.rebound).toBe(true);
+   expect(track.pressed).toBe(!reduce);
+   if(reduce){expect(track.lift).toBe(0);expect(track.shade).toBe(1);}
+   else{expect(track.lift).toBeGreaterThan(13);expect(track.shade).toBeLessThan(.75);}
+   expect((await read(page))?.state.health).toBe(7);
+   await page.screenshot({path:info.outputPath('land-'+width+'.png')});
+   await page.keyboard.press('Space');
+   await expect.poll(async()=>(await read(page))?.combat.enemyHealth).toBe(5);
+  }finally{await page.close();}
+ });
+}

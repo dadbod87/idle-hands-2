@@ -11,7 +11,6 @@
    <stop stop-color="#608978"/><stop offset=".65" stop-color="#3b6461"/><stop offset="1" stop-color="#254445"/>
   </linearGradient>
   <g id="legs" stroke="#293f35" stroke-width="2.5" stroke-linejoin="round">
-   <ellipse cx="47" cy="68" rx="40" ry="5" opacity=".25" stroke="none" fill="#30392d"/>
    <path d="M29 60Q1 65 7 48T29 39L43 61M65 60Q93 65 87 48T65 39L51 61" fill="url(#moss)"/>
    <path d="M10 48Q14 39 21 42M84 48Q80 39 73 42" stroke="#b6c577" stroke-linecap="round" fill="none" stroke-width="2"/>
    <path d="M29 59L8 62L12 65L8 68L27 67L37 60M65 59L86 62L82 65L86 68L67 67L57 60" fill="#ba924c"/>

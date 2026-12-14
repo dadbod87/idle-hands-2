@@ -41,3 +41,18 @@ test('a sidestep behind the hopper cannot put its health meter across the travel
  }
  assert.deepEqual(hopperBar(150,180,150,180,0),{x:150,y:100});
 });
+
+import {hopperFlight} from '../src/phaser/HopperTell.ts';
+test('the hopper leaves its shadow on the floor, compresses on landing and yields to a counter',()=>{
+ const leap:HopperMotion={...base,phase:'charge',elapsed:HOPPER_MOVEMENT.chargeSeconds/2};
+ const land:HopperMotion={...base,phase:'recover',elapsed:.06};
+ const still={lift:0,settle:0,shade:1};
+ const apex=hopperFlight(leap,false);
+ assert.equal(apex.lift,16);
+ assert.ok(apex.shade<.7);
+ assert.deepEqual(hopperFlight({...leap,pattern:'splash'},false),still);
+ assert.ok(hopperFlight(land,false).settle>.5);
+ for(const m of [leap,land,{...leap,phase:'chase' as const}])assert.deepEqual(hopperFlight(m,true),still);
+ for(const m of [{...land,counterUsed:true},{...land,elapsed:.16},{...land,pattern:'splash' as const}])
+  assert.deepEqual(hopperFlight(m,false),still);
+});

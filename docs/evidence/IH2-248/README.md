@@ -761,3 +761,9 @@ An additional isolated touch rehearsal seeded a fictional veteran with 27 Smithi
 The hopper used to pass through a stationary resident and shift to the shoulder on the last tick. On a confirmed lunge it now spends the remaining flight moving out to that shoulder. The segment still determines contact, including the first point inside the impact circle on a long frame. A dodge keeps its original landing. An early block still takes normal recovery.
 
 69 focused tests and 21 disposable database checks passed. The new movement sweep covers 768 stationary combinations across six frame lengths, four distances, 16 headings and both guard states. Each case verifies one impact, retained shell until recovery, a bounded step, the original shoulder and a reachable counter. A last-tick entry into danger still resolves immediately.
+
+### December 14 · Feet on the floor
+
+The original three poses now share one ground shadow in Phaser. As the hopper rises, the shadow narrows and fades at its simulated feet. On landing the pose compresses for 160 milliseconds at most and yields to a counter. Reduced motion keeps the sprite grounded without changing the attack.
+
+Build and ten Chromium cases passed. At 320 and 1280 the flight samples saw lift, a smaller shadow, recoil from the guard and a soft landing. At 667 with reduced motion the same contact moved back along the floor. The shadow anchor stayed within 0.01 world pixels at all three sizes. Each guard cost one health and the rod counter removed four. The landing captures also showed a near-side opening bracket across the traveler’s face.

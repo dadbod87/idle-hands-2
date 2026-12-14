@@ -1,6 +1,6 @@
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';
-import {hopperTell,drawHopperTell} from './HopperTell.ts';
+import {hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
 import {HopperFall,hopperContact} from './HopperFall.ts';
 import {SplashGuide,splashReturn,lungeReturn} from '../game/sluice-route.ts';
 import {splashSign} from './SplashSign.ts';
@@ -996,6 +996,7 @@ export class WorldScene extends Phaser.Scene {
   pumpworksEncounter?:()=>{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null;recovering:boolean};
   private hopperFall?:HopperFall;
   private hopper?:Phaser.GameObjects.Image;
+  private hopperShadow?:Phaser.GameObjects.Ellipse;
   private hopperGills?:Phaser.GameObjects.Graphics;
   private hopperWarning?:Phaser.GameObjects.Graphics;
   private fieldNumbers?:{player:HitLabel;enemy:HitLabel;last:number};
@@ -1354,9 +1355,9 @@ export class WorldScene extends Phaser.Scene {
     const x=(feet.x+.5)*TILE,y=(feet.y+.5)*TILE;
     const visible=!state?.cleared;
     const reduced=this.reducedMotion.matches;
-    const hop=motion?.phase==='chase'?Math.abs(Math.sin(motion.elapsed*7.5))*7:
-      motion?.phase==='charge'&&motion.pattern==='lunge'?Math.sin(Math.PI*Math.min(1,motion.elapsed/HOPPER_MOVEMENT.chargeSeconds))*16:0;
-    this.hopper.setPosition(x,y-(reduced?0:hop)).setDepth(y).setVisible(visible);
+    const {lift,settle,shade}=hopperFlight(motion,reduced);
+    this.hopperShadow?.setPosition(x,y-3).setScale(shade).setAlpha(shade).setVisible(visible);
+    this.hopper.setPosition(x,y-lift).setDepth(y).setVisible(visible);
     const open=!!motion&&hopperOpen(motion);
     const closed=motion?.phase==='windup'||motion?.phase==='charge';
     // Keep phase information legible when motion and audio are both off.
@@ -1365,7 +1366,7 @@ export class WorldScene extends Phaser.Scene {
     const recoil=closed?0:impactPose(encounter?.impact,performance.now(),reduced);
     // Hinge at the foot anchor. The hitbox, feet and warning geometry stay fixed.
     const tell=hopperTell(visible?motion:undefined,reduced,!!this.session.sharedPumpworks);
-    this.hopper.setScale(1+recoil*.14,tell?.height??1-recoil*.2);
+    this.hopper.setScale(1+recoil*.14+settle*.1,tell?.height??1-recoil*.2-settle*.14);
     this.hopper.setRotation(tell?.angle??recoil*.15*(feet.x<this.session.position.x?-1:1));
     const gills=this.hopperGills;
     if(gills&&(tell||gills.visible)){
@@ -1806,7 +1807,7 @@ export class WorldScene extends Phaser.Scene {
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
-    this.hopperFall=undefined;this.hopper=undefined;this.hopperGills=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;
+    this.hopperFall=undefined;this.hopper=undefined;this.hopperGills=undefined;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;
     this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.practiceBandReach=0;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
@@ -2180,6 +2181,7 @@ export class WorldScene extends Phaser.Scene {
       this.hopper=this.add.image(hx,hy,poses,0).setOrigin(.5,.94).setDepth(hy);
       this.hopperName=label(HOPPER_FEET.x+.5,HOPPER_FEET.y+.82,'Silt hopper').setDepth(hy+1);
       this.hopperFall=new HopperFall();
+      this.hopperShadow=this.add.ellipse(hx,hy-3,80,10,0x30392d,.25).setDepth(1.5);
       this.hopperGills=this.add.graphics();
       this.hopperWarning=this.add.graphics().setDepth(2);
       this.fieldNumbers={player:new HitLabel(this),enemy:new HitLabel(this),last:-Infinity};
@@ -2600,6 +2602,10 @@ export class WorldScene extends Phaser.Scene {
       peers:[...this.residentViews].flatMap(([id,view])=>view.shirt?.visible?[{id,frame:view.shirt.frame.name}]:[])},
     pikePracticeBand:this.practiceBandWeapon==='pike',
     residentHeights:{player:this.actor?.displayHeight,locals:this.townfolk.map(({image})=>image.displayHeight)},
+    hopperFlight:this.hopper?.visible&&this.hopperShadow?.visible?{
+      lift:this.hopperShadow.y+3-this.hopper.y,shade:this.hopperShadow.scaleX,
+      floorX:this.hopperShadow.x,floorY:this.hopperShadow.y+3,bodyHeight:this.hopper.scaleY,
+    }:null,
     hopperPose:this.hopper?.visible?Number(this.hopper.frame.name):null,
     practiceBandWeapon:this.practiceBandWeapon,
     practiceBandReach:this.practiceBandReach,

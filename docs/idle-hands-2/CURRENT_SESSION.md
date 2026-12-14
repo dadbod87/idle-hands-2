@@ -1,3 +1,7 @@
+## December 14 · Paused for Mac handoff
+
+Resume from [the Mac handoff](handoffs/2026-12-14-mac.md) on `feat/stormhart-footwork`. Fetch the feature branch explicitly. The default branch predates these changes.
+
 ## December 14 · Trade schools
 
 Solo checkpoint 533743b1 on feat/stormhart-footwork. Journal → Skills & town progress now shows Gathering, Making, Gardening, Carpentry and Cooking. Walk to a stocked depot, open the relevant station or review a mastered title. Existing saved work counts. Harvesting, hamper deliveries, easel collections and café serves advance three independent lines. Three tastings suffice even if neighbors finish the public café. No save migration or changes to combat, prices or production times.

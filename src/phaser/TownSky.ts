@@ -1,3 +1,4 @@
+import {WorkshopLight} from './WorkshopLight.ts';
 import {townLight} from '../art/storm-weather.ts';
 import type Phaser from 'phaser';
 import {rainLayer} from '../art/rain.ts';
@@ -6,6 +7,7 @@ import {climateAt,type TownClimate} from '../game/town-climate.ts';
 
 /** Disposable compositor layers. No progress, commands, clocks or network writes. */
 export class TownSky {
+ private workshop?:WorkshopLight;
  private overlay:HTMLDivElement;
  private shade:HTMLDivElement;
  private lamps:HTMLDivElement;
@@ -41,7 +43,8 @@ export class TownSky {
   });
   this.furnitureLights.replaceChildren(...glows);
  }
- constructor(private scene:Phaser.Scene,windows:Array<{x:number;y:number;width:number;height:number}>){
+ constructor(private scene:Phaser.Scene,windows:Array<{x:number;y:number;width:number;height:number}>,workshop=false){
+  if(workshop)this.workshop=new WorkshopLight(scene);
   this.overlay=document.createElement('div');this.overlay.className='town-sky-overlay';this.overlay.setAttribute('aria-hidden','true');
   // Keep this stacking context inside #world, beneath later location/guide DOM.
   // CSS compositing avoids a full-viewport alpha pass in each WebGL context.
@@ -82,6 +85,7 @@ export class TownSky {
   const second=Math.floor(now/1000);
   if(second!==this.lastSecond||interior!==this.interior||!!fixture!==this.fixture){
    this.lastSecond=second;this.interior=interior;this.fixture=!!fixture;this.state=fixture??climateAt(now);
+   this.workshop?.update(this.state);
    townLight(this.scene,this.state.lampStrength,this.state.weather==='drizzle');
    this.effectiveAlpha=this.state.tint.alpha*(interior?.25:1);
    const color=this.state.tint.color;this.shade.style.backgroundColor=`rgba(${(color>>16)&255},${(color>>8)&255},${color&255},${this.effectiveAlpha})`;

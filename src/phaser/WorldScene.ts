@@ -2361,7 +2361,7 @@ export class WorldScene extends Phaser.Scene {
       this.refreshView=undefined;
     });
     this.cameras.main.startFollow(this.actor, true, 1, 1);roomBounds();
-    this.sky=new TownSky(this,this.room==='neighborhood'?this.streetWindows:litWindows);this.sky.update(this.skyNow(),0,this.room==='workshop'||this.room==='lodging'||this.room==='glasshouse'||isFieldRoute(this.room)||this.room.startsWith('home'),!document.hidden&&!this.reducedMotion.matches,this.skyFixture);
+    this.sky=new TownSky(this,this.room==='neighborhood'?this.streetWindows:litWindows,this.room==='workshop');this.sky.update(this.skyNow(),0,this.room==='workshop'||this.room==='lodging'||this.room==='glasshouse'||isFieldRoute(this.room)||this.room.startsWith('home'),!document.hidden&&!this.reducedMotion.matches,this.skyFixture);
     const onDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && e.target.closest('button,input,select,dialog,[data-ui-scroll]')&&!e.target.closest('.pump-controls,#meadow-fight,#briar-controls')) return;
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;

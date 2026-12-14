@@ -1,0 +1,40 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {WorkshopLight} from '../src/phaser/WorkshopLight.ts';
+
+test('the joinery sky paints once per weather change and scales dusk without rebuilding every second',()=>{
+ const layers=new Map();
+ const scene={add:{graphics(){
+  const record={clears:0,alpha:1};
+  const g=new Proxy({}, {get:(_,op)=>(...args)=>{
+   assert(args.every(Number.isFinite));
+   if(op==='setDepth')layers.set(args[0],record);
+   if(op==='clear')record.clears++;
+   if(op==='setAlpha')record.alpha=args[0];
+   return g;
+  }});
+  return g;
+ }}};
+ const sky=new WorkshopLight(scene);
+ const window=layers.get(-999),forest=layers.get(-1001),stars=layers.get(-1000.5);
+ const paint=(lampStrength,weather='clear')=>sky.update({lampStrength,weather});
+ paint(0);
+ assert.equal(window.alpha,0);
+ assert.equal(window.clears,0);
+ paint(.5);
+ assert.equal(window.alpha,.5);
+ assert.equal(stars.alpha,.5);
+ const first=forest.clears;
+ for(let i=0;i<20;i++)paint(.501);
+ assert.equal(forest.clears,first);
+ paint(1);
+ assert.equal(forest.clears,first+1);
+ assert.equal(window.clears,1);
+ paint(1,'drizzle');
+ assert.equal(stars.alpha,0);
+ assert.equal(window.clears,2);
+ paint(0);
+ paint(1);
+ assert.equal(window.clears,3);
+ assert.equal(stars.alpha,1);
+});

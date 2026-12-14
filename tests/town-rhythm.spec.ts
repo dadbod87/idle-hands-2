@@ -281,3 +281,49 @@ test('placed indoor lamps warm the actual floor and follow furniture moves, relo
   },null,2));
  }finally{await context.close();}
 });
+
+test('workshop panes show the moon only on a clear night and keep drizzle outdoors',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await openSky(page,'night');
+ await page.getByRole('button',{name:'Open field guide'}).click();
+ await page.locator('#guide-workshop').click();
+ const observe=async(name:string)=>{
+  await expect.poll(async()=>(await snapshot(page)).room).toBe('workshop');
+  await expect.poll(async()=>(await climate(page)).interior).toBe(true);
+  expect((await climate(page)).precipitation.enabled).toBe(false);
+  const canvas=(await page.locator('canvas').boundingBox())!;
+  const clip={x:Math.round(canvas.x+canvas.width/2)-40,y:Math.round(canvas.y+canvas.height/2)-222,width:80,height:44};
+  await page.screenshot({path:evidence+'/joinery-'+name+'.png'});
+  const png=await page.screenshot({clip});
+  return page.evaluate(async data=>{
+   const image=new Image();
+   image.src='data:image/png;base64,'+data;
+   await image.decode();
+   const canvas=document.createElement('canvas');
+   canvas.width=image.width;canvas.height=image.height;
+   const ctx=canvas.getContext('2d')!;
+   ctx.drawImage(image,0,0);
+   const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+   let moon=0,blue=0;
+   for(let i=0;i<pixels.length;i+=4){
+    const [r,g,b]=pixels.subarray(i,i+3);
+    if(r>218&&g>195&&b<190)moon++;
+    if(b-r>24&&r<80)blue++;
+   }
+   return {moon,blue};
+  },png.toString('base64'));
+ };
+ const before=await economy(page);
+ const night=await observe('moon');
+ expect(night.moon).toBeGreaterThan(25);
+ expect(night.blue).toBeGreaterThan(1300);
+ await openSky(page,'night','drizzle');
+ const rain=await observe('rain');
+ expect(rain.moon).toBe(0);
+ expect(rain.blue).toBeGreaterThan(900);
+ await openSky(page,'day');
+ const day=await observe('day');
+ expect(day.blue).toBeLessThan(100);
+ expect(await economy(page)).toEqual(before);
+});

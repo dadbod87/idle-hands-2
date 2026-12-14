@@ -705,3 +705,11 @@ With effects enabled inside each browser, the paired rehearsal observed the indi
 ### The Bright idea lamp reaches the boards
 
 The native suite on af322e76 caught an intermittent workshop lighting failure. The night floor sample gained only 2.75 points of red minus blue against the required increase above 4. This repeated once in four local runs. The lamp now casts a wider amber pool under its shade with a softer outer edge. Eight consecutive browser runs passed with the original pixel threshold, including the move to another slot, daylight reload, dusk at 320 and 200% text with reduced motion, and exit. The last sample gained 25.94 points. No furniture rules changed. The preceding 29dae9b8 passed 955 unit tests with 85 skipped, plus design and plan checks.
+
+### After the shop shuts
+
+![Night workshop with warm sconces, a crescent and blue pine silhouettes](workshop-moon.png)
+
+The workshop window used to show sunshine at one in the morning. The room now follows the town clock. Fixed sconces cast light beside the shelves. A crescent, cold light on the boards and pines frame the shop on clear nights. Clouds cover the stars in bad weather, and drizzle stays on the glass. The scene uses the existing lamp strength for dawn and dusk. The window redraws for weather changes and the forest palette changes in steps. The WorldScene review covered passing the workshop flag to TownSky. No furniture, save, placement or clock rules changed.
+
+The final build passed the lamp and window cases twice each. The pane test samples actual pixels at night, in drizzle and by day with motion reduced and compares workshop state on reload. The latest lamp run gained 24.12 points of warmth, with the same move, reload, enlarged phone and exit checks. A focused unit test checks that the scenery avoids redundant redraws and clears the stars in drizzle. The full af322e76 run predates these changes. Its first shard passed 201 of 202, with the lamp failure described above.

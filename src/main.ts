@@ -369,6 +369,7 @@ const showBrowserResident=townMode?null:mountBrowserResident({
  appearance:profile=>{
  localResident=profile;
  scene.residentId=profile?.look??'devon';
+ scene.portrait=profile?.version===4?profile.portrait:null;
  syncSoloClothes();
  scene.headwear=profile&&profile.version!==1?profile.headwear:null;
  if(residentBadge)residentBadge.textContent=profile?.name??'NEIGHBORHOOD STUDY';
@@ -2102,7 +2103,7 @@ function openWardrobe(tub=false){
   if(townMode&&town?.snapshot?.playerId!==id)return;
   scene.outfits.set(townMode?id:scene.residentId,dress);
   closePanel();focusWorld();feedback.textContent=wornChanged?outfitName(dress)+' · Outfit saved.':'Private looks saved. Still wearing '+outfitName(dress)+'.';
- },tub,!townMode);
+ },tub,!townMode,scene.portrait);
 }
 function personalTool(tool:'bag'|'journal'|'equipment'){
  if(town?.retryAvailable){showPendingRequest();return;}

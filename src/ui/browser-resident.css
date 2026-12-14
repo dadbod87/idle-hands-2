@@ -80,3 +80,32 @@
 }
 
 #panel-body #arrival-story-preview { margin:0; font-size:.9rem; overflow-wrap:anywhere; }
+
+.portrait-editor { border:1px solid #907950; border-radius:6px; background:#fff6dd; min-width:0; }
+.portrait-editor summary { cursor:pointer; font-weight:bold; padding:12px; min-height:44px; box-sizing:border-box; }
+.portrait-layout { display:grid; gap:12px; padding:0 10px 12px; grid-template-columns:minmax(0,1fr); }
+.portrait-stage canvas { display:block; width:100%; max-width:340px; height:auto; margin:auto; border-radius:6px; }
+.portrait-tools { display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap; margin-top:6px; }
+.portrait-editor :is(button,select) { min-width:44px; min-height:44px; border:1px solid #937e57; background:#fffaf0; color:#223d33; border-radius:5px; font: bold 15px Georgia,serif; }
+.portrait-editor button:disabled { opacity:.6; }
+.portrait-tools button:first-child { background:#22594e; color:#fff2d8; }
+.portrait-selectors { display:grid; gap:6px; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); }
+.portrait-selectors > div { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:4px; }
+.portrait-selectors label { grid-column:1 / -1; font-weight:bold; font-size:.9rem; }
+.portrait-selectors button { font-size:24px; }
+#panel-body .portrait-stage p { margin:6px 0; font-size:.9rem; }
+@media (min-width:760px) {
+ #panel:has(.portrait-editor[open]) { width:min(820px,calc(100vw - 40px)); }
+ .portrait-layout { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); }
+}
+.portrait-editor { scroll-margin-top:var(--portrait-top,84px); }
+.portrait-stage > div:first-of-type button { font:24px system-ui; padding:0 10px; }
+.portrait-tools button { font-size:.95rem; padding-inline:7px; }
+@media(max-width:759px) and (min-height:560px) {
+ .portrait-stage { display:contents; }
+ .portrait-stage canvas { position:sticky; top:var(--portrait-top,84px); z-index:1; max-height:26vh; object-fit:contain; background:#234d40; }
+ .portrait-layout { gap:6px; }
+ .portrait-selectors select,.portrait-selectors button { scroll-margin-top:calc(28vh + var(--portrait-top,84px)); }
+}
+.resident-profile > .destination { scroll-margin-block:10px; }
+.portrait-editor .portrait-tools button { padding-inline:8px; }

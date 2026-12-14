@@ -1,3 +1,5 @@
+import type {Portrait} from '../game/portrait.ts';
+import {paintTravelerSheet} from '../art/portrait.ts';
 import {inkwoodNest} from '../art/inkwood-nest.ts';
 import {meadowTap} from '../art/meadow-steps.ts';
 import {counterMark,currentCast,MARK_REVEAL_MS} from '../art/storm-weather.ts';
@@ -359,6 +361,24 @@ export class WorldScene extends Phaser.Scene {
   private loadingInteriorKey='';
   private interiorKey(){return homeInterior(this.session.room==='home-expanded'?2:1,this.streetPlots.find(p=>p.id===this.homePlotId)?.planId);}
   residentId='devon';
+  portrait:Portrait|null=null;
+  private portraitSheets=new Map<string,{portrait:Portrait,source:string}>();
+  private travelerKey(source:string){
+    if(!this.portrait||!this.session.hasLodging)return source;
+    const rig=residentArt(this.residentId);
+    // One reusable local texture per activity. Shared actors keep the source atlas.
+    const key='portrait-'+source.slice(0,-rig.length);
+    const entry=this.portraitSheets.get(key);
+    if(entry?.portrait===this.portrait&&entry.source===source&&this.textures.exists(key))return key;
+    const image=this.textures.get(source).getSourceImage() as HTMLImageElement;
+    const sheet=this.textures.exists(key)?this.textures.get(key) as Phaser.Textures.CanvasTexture:
+      this.textures.createCanvas(key,image.width,image.height);
+    if(!sheet)return source;
+    paintTravelerSheet(sheet.context,image,rig,this.portrait,this.travelerDensity);
+    sheet.refresh();this.parseRig(key,this.travelerDensity);
+    this.portraitSheets.set(key,{portrait:this.portrait,source});
+    return key;
+  }
   showTownfolk=true;
   skyNow:()=>number=Date.now;
   skyFixture:TownClimate|null=null;
@@ -1988,7 +2008,7 @@ export class WorldScene extends Phaser.Scene {
       for(const [i,text] of this.gardenLabels.entries())text.setFontSize(12).setFontStyle('bold')
         .setColor(i===2?'#3c281a':'#fff5d9').setBackgroundColor(i===2?'#ffdc8c':'#183c34').setPadding(5,4,5,4);
     } else if(this.room==='lodging') {
-      this.bedPose=this.add.image(151,127,'variety-resident-'+residentArt(this.residentId),0)
+      this.bedPose=this.add.image(151,127,this.travelerKey('variety-resident-'+residentArt(this.residentId)),0)
         .setScale(.68/this.travelerDensity).setRotation(-Math.PI/2).setDepth(156).setVisible(this.resting);
       this.bedQuilt=this.add.rectangle(187,127,61,42,0x8d7661)
         .setStrokeStyle(2,0x745f4c).setDepth(157).setVisible(this.resting);
@@ -2409,7 +2429,7 @@ export class WorldScene extends Phaser.Scene {
     this.walkMark.fillEllipse(0, 0, 21, 14).strokeEllipse(0, 0, 21, 14);
     this.walkMark.lineStyle(2, 0x50694d).lineBetween(-4, 0, 4, 0).lineBetween(0, -3, 0, 3);
     this.events.once('shutdown',()=>{this.follower=undefined});
-    this.actor=this.add.image(0,0,'variety-resident-'+residentArt(this.residentId),0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale/this.travelerDensity);
+    this.actor=this.add.image(0,0,this.travelerKey('variety-resident-'+residentArt(this.residentId)),0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale/this.travelerDensity);
     this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : this.room==='trail'||this.room==='garden'?'#87966f':this.room===BRIAR_HOLLOW?'#a6b58a':'#c5b28d');
     this.cameras.main.setBounds(0, 0, w.width * TILE, w.height * TILE);
     // Small interiors and the bounded trail stay centred on large screens; phones retain follow-and-pan.
@@ -2890,7 +2910,7 @@ export class WorldScene extends Phaser.Scene {
     const texture=orchard?'orchard-picking-':motion?'carpentry-actions-':gardenMotion?'garden-actions-':saw?'saw-equipped-':'variety-resident-';
     this.warmActivityArt();
     const rig=residentArt(this.residentId);
-    const desiredKey=texture+rig,available=this.textures.exists(desiredKey),actorKey=available?desiredKey:'variety-resident-'+rig;
+    const desiredKey=texture+rig,available=this.textures.exists(desiredKey),actorKey=this.travelerKey(available?desiredKey:'variety-resident-'+rig);
     const orchardFrame=orchard?['south','north','east','west'].indexOf(orchard.facing)*4+(reduced?2:orchardAge<190?1:orchardAge<345?2:3):0;
     const actorFrame=available&&orchard?orchardFrame:available&&motion?carpentryActionFrame(motion.facing,motion.action,performance.now()-motion.started,reduced):available&&gardenMotion?gardenActionFrame(gardenMotion.facing,gardenMotion.action,performance.now()-gardenMotion.started,reduced):residentFrame(this.facing,this.frame);
     if(this.actor.texture.key!==actorKey||String(this.actor.frame.name)!==String(actorFrame))this.actor.setTexture(actorKey,actorFrame);
@@ -2966,7 +2986,10 @@ export class WorldScene extends Phaser.Scene {
         for(const label of this.lodgingLabels)label.setVisible(!this.resting);
         this.cameras.main.setFollowOffset(0,this.lodgingFollow(this.scale.gameSize.height));
       }
-      if(this.resting&&this.bedPose.texture.key!=='variety-resident-'+rig)this.bedPose.setTexture('variety-resident-'+rig,0);
+      if(this.resting){
+        const sleeping=this.travelerKey('variety-resident-'+rig);
+        if(this.bedPose.texture.key!==sleeping)this.bedPose.setTexture(sleeping,0);
+      }
       if(this.actor.visible===this.resting)this.actor.setVisible(!this.resting);
     }
     this.peerLocalKerchief=this.drawKerchief(this.peerLocalKerchief,this.resting?'none':this.sharedKerchief,

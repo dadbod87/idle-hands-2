@@ -41,6 +41,14 @@ try{
     }));
    },urls);
    await snap('editor');
+   await page.locator('.portrait-editor summary').click();
+   await page.locator('#portrait-hair').selectOption('auburn');
+   await page.locator('#portrait-style').selectOption('curls');
+   await page.waitForFunction(()=>{
+    const canvas=document.querySelector('.portrait-stage canvas');
+    return canvas?.getContext('2d').getImageData(30,30,1,1).data[3]===255;
+   });
+   await snap('portrait');
    await page.reload();
    await page.waitForFunction(()=>window.__pilot?.metrics().ready);
    await page.click('#places');

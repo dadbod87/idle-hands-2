@@ -1,3 +1,5 @@
+import type {Portrait} from '../game/portrait.ts';
+import {paintTravelerSheet} from '../art/portrait.ts';
 import {soloWardrobe} from '../game/solo-wardrobe.ts';
 import {dyeTub} from './dye-tub.ts';
 import {isLooks,LOOK_LIMIT,recallLook,reviseLook,wardrobeChange,type Look} from '../game/saved-looks.ts';
@@ -7,7 +9,7 @@ import {residentArt,residentFrame} from '../art/variety.ts';
 import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import {dressSet,isDress,outfitName,SLOTS,STYLES,sets,type Dress} from '../game/traveler-style.ts';
 
-export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornChanged:boolean)=>void,openTub=false,solo=false){
+export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornChanged:boolean)=>void,openTub=false,solo=false,portrait:Portrait|null=null){
  const root=document.createElement('section');
  root.className='traveler-style';body.append(root);
  const status=document.createElement('p');
@@ -156,13 +158,15 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornCha
   const keep=button(root,'Save looks only',()=>void commit(false));
   const save=button(root,'Wear outfit',()=>void commit(true));
   save.className='primary';rack.append(help);
+  let custom:HTMLCanvasElement|undefined;
   function paint(){
    const shown:Dress=comparing?saved.outfit:draft;
    g.clearRect(0,0,480,208);
    if(!base.naturalWidth)return;
    for(const [i,direction] of (['south','east','north'] as const).entries()){
     g.save();g.scale(2,2);g.translate(40+80*i,24);
-    const draw=()=>g.drawImage(base,64*residentFrame(direction,0),0,64,80,-32,0,64,80);
+    const draw=()=>custom?g.drawImage(custom,128*residentFrame(direction,0),0,128,160,-32,0,64,80)
+     :g.drawImage(base,64*residentFrame(direction,0),0,64,80,-32,0,64,80);
     if(direction==='north')paintStyle(g,rig,direction,shown,'hand');
     draw();
     for(const slot of SLOTS)if(slot!=='hand'||direction!=='north')paintStyle(g,rig,direction,shown,slot);
@@ -201,7 +205,14 @@ export async function wardrobe(body:HTMLElement,id:string,apply:(d:Dress,wornCha
    status.textContent=outfitName(shown)+(comparing||sameDress(draft,saved.outfit)?' · Wearing':' · Preview')+(changed?' · Unsaved looks':'');
    paint();
   }
-  base.onload=paint;base.onerror=()=>{status.textContent='Preview unavailable. Reopen Wardrobe to retry.';};
+  base.onload=()=>{
+   if(solo&&portrait){
+    custom=document.createElement('canvas');custom.width=3584;custom.height=160;
+    paintTravelerSheet(custom.getContext('2d')!,base,rig,portrait,2);
+   }
+   paint();
+  };
+  base.onerror=()=>{status.textContent='Preview unavailable. Reopen Wardrobe to retry.';};
   base.src='/art/travelers/resident-'+rig+'.svg';refresh();
   if(openTub){
    if(draft.coat==='plain'&&draft.head==='plain')status.textContent='Choose a hat or coat first. We tried dyeing the traveler once.';

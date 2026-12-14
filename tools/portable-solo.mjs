@@ -38,6 +38,14 @@ const transform={
  transform(code,id){
   if(!id.startsWith(resolve('src')+'/')||!id.endsWith('.ts'))return;
   if(id.endsWith('/phaser/WorldScene.ts'))code=resolveSvg(code,id);
+  // File URLs have distinct opaque origins. Read pixels only from embedded art.
+  if(id.endsWith('/ui/portrait-editor.ts')){
+   code=adapt(code,"'/art/travelers/resident-'+rig()+'.svg'","sheets['./art/travelers/resident-'+rig()+'.svg']");
+   code=adapt(code,"'/art/headwear/'+headwear.value+'.svg'","sheets['./art/headwear/'+headwear.value+'.svg']");
+  }
+  if(id.endsWith('/ui/traveler-style.ts')){
+   code=adapt(code,"'/art/travelers/resident-'+rig+'.svg'","sheets['./art/travelers/resident-'+rig+'.svg']");
+  }
   if(id.endsWith('/main.ts')){
    code=adapt(code,"const townMode=launchParams.has('town');","const townMode=false;");
    code=adapt(code,"enter.textContent='Open shared practice town';","enter.disabled=true;enter.textContent='Shared practice needs a local server';");

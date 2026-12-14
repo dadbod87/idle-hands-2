@@ -22,3 +22,18 @@ test('every suggested meadow step clears the previous mark without leaving the h
   }
  }
 });
+
+import {meadowTap} from '../src/art/meadow-steps.ts';
+test('a thumb tap can choose a visible step even over the meadow door hot spot',()=>{
+ const mark={x:101,y:78.85};
+ const step=dodgeSteps(mark)[0];
+ const thumb={x:101,y:79.75};
+ assert(!clearMark(mark,thumb));
+ assert.deepEqual(meadowTap(mark,mark,thumb,true),step);
+ assert(clearMark(mark,step));
+ assert.equal(meadowTap(mark,mark,thumb,false),thumb);
+ assert.equal(meadowTap(mark,step,thumb,true),thumb);
+ assert.equal(meadowTap(undefined,mark,thumb,true),undefined);
+ assert.equal(meadowTap(mark,{x:104,y:80},thumb,true),undefined);
+ assert.equal(meadowTap(mark,mark,{x:96,y:80},true),undefined);
+});

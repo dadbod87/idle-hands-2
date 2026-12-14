@@ -2,6 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
+import {dodgeSteps} from '../src/art/meadow-steps.ts';
 import {nearStorm} from '../src/game/stormhart.ts';
 
 const base='http://127.0.0.1:4298',folder='.local/company-proof';
@@ -15,7 +16,7 @@ const read=async p=>{
  return reply.json();
 };
 async function enter(name,phone=false){
- const p=await browser.newPage({viewport:phone?{width:390,height:840}:{width:1280,height:820},reducedMotion:phone?'reduce':'no-preference'});
+ const p=await browser.newPage({hasTouch:phone,viewport:phone?{width:390,height:840}:{width:1280,height:820},reducedMotion:phone?'reduce':'no-preference'});
  p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(()=>{
   const Stream=window.EventSource;
@@ -99,7 +100,7 @@ try{
   assert.equal((await replay.json()).version,2);
   await b.locator('.world-wrap').screenshot({path:folder+'/storm-phone.png'});
   // Move away from the last cast with actual steering and wait for the
-  // server response before checking health. The other player stays put.
+  // server response before checking health. The second player uses touch.
   await a.waitForFunction(()=>document.querySelector('#meadow-fight output')?.textContent.includes('Step out'));
   await a.locator('.world-wrap').screenshot({path:folder+'/storm-locked.png'});
   const mark=first.view.fight.you.mark;
@@ -109,6 +110,18 @@ try{
    await a.waitForFunction(()=>document.querySelector('#meadow-fight output')?.textContent.includes('Clear ·'),null,{timeout:3500});
   } finally {await a.keyboard.up(key);}
   await a.locator('.world-wrap').screenshot({path:folder+'/storm-clear.png'});
+  // Aim inside the thumb-sized target, short of the actual dodge radius.
+  // The walk must finish outdoors before the server can credit the step.
+  await b.waitForFunction(()=>document.querySelector('#meadow-fight')?.dataset.footing==='inside');
+  const origin=second.view.fight.you.mark;
+  const step=dodgeSteps(origin)[0];
+  const at=await b.evaluate(({origin,step})=>window.__pilot.screenPoint(
+    origin.x+(step.x-origin.x)*.65,origin.y+(step.y-origin.y)*.65),{origin,step});
+  const box=await b.locator('#world canvas').first().boundingBox();
+  await b.touchscreen.tap(box.x+at.x,box.y+at.y);
+  await b.waitForFunction(()=>document.querySelector('#meadow-fight')?.dataset.footing==='clear',null,{timeout:3500});
+  assert.equal(await b.locator('dialog[open]').count(),0);
+  await b.locator('.world-wrap').screenshot({path:folder+'/storm-touch.png'});
   let finish;
   for(let beat=1;beat<=6;beat++){
    const surge=beat%3===2;
@@ -126,6 +139,11 @@ try{
    }
    if(!one.view.fight){finish={seat:0,sent:one.sent};break;}
    const two=await move(b,surge?'Shelter':'Spark');
+   if(beat===1){
+    assert.equal(two.view.fight.you.evaded,true);
+    assert.equal(two.view.fight.you.health,second.view.fight.you.health);
+    console.log('Both keyboard and touch steps confirmed');
+   }
    if(!two.view.fight){finish={seat:1,sent:two.sent};break;}
   }
   await Promise.all([a,b].map(p=>p.waitForFunction(()=>window.storm?.record?.wins===1)));

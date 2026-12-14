@@ -35,6 +35,6 @@ export function meadowAdvice(footing:'none'|'inside'|'clear',lightning:boolean,e
   return echo?'Stay clear. Spark can release the shared Echo.':'Stay clear until you cast. Spark hits safely.';
  }
  if(lightning)return 'Shelter turns lightning back on Stormhart.';
- if(footing==='inside')return 'Move past the gold ring before you cast.';
+ if(footing==='inside')return 'Tap an arrow or walk past the gold ring.';
  return echo?'Spark or Shelter releases the shared Echo.':'Spark hits hard. Echo boosts the next hit.';
 }

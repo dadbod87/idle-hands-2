@@ -1,3 +1,5 @@
+import {meadowTap} from '../art/meadow-steps.ts';
+import {counterMark,currentCast,MARK_REVEAL_MS} from '../art/storm-weather.ts';
 import type {BorderFinish} from '../game/garden-fence.ts';
 import {hallStation,pumpworksHall} from './PumpworksHall.ts';
 import {homeItemArt,carpentryDirectory} from '../art/joinery.ts';
@@ -2464,6 +2466,14 @@ export class WorldScene extends Phaser.Scene {
         if(this.room==='pumpworks'&&(this.pumpworksEncounter?.().hopper.phase??'idle')!=='idle'||isLowerRoom(this.room)&&!!this.depthsView?.()?.enemy){
           if(!this.session.walk(to))this.onWalkFailure?.();
           return;
+        }
+        if(this.room==='square'){
+          const now=performance.now(),cast=currentCast(now);
+          const step=meadowTap(counterMark(now),this.session.position,to,!cast||cast.age>=MARK_REVEAL_MS);
+          if(step){
+            if(!this.session.walk(step))this.onWalkFailure?.();
+            return;
+          }
         }
         const label=this.room==='garden'?this.gardenLabels.findIndex(text=>this.gardenLabelHit(text).contains(pos.x,pos.y)):-1;
         // Caption taps use the same approach/arrival validation as a body tap.

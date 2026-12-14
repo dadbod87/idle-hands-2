@@ -16,6 +16,8 @@ test('a party can arrive in either order and inspect from three distinct positio
   for(const other of positions.slice(i+1))assert(clearMark(position,other));
  }
  assert.equal(meadowArrival('jun',[approaching('jun'),approaching('elm',20),{...approaching('p'),room:'workshop'}]),undefined);
+ assert.equal(meadowArrival('visitor',crew),undefined);
+ assert.equal(meadowArrival('visitor',positions.map((position,i)=>({...crew[i],position}))),undefined);
  const late=meadowArrival('late',[approaching('a',positions[0].x,positions[0].y)])!;
  assert(clearMark(positions[0],late));
 });

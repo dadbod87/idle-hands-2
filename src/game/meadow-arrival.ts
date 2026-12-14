@@ -15,6 +15,7 @@ export function meadowArrival(id:string,peers:readonly Neighbor[]):Point|undefin
  const rank=nearby.filter(p=>p.id<id&&!standing.includes(p)).length;
  const options=places.map(point=>({point,space:standing.reduce((min,p)=>Math.min(min,distance(p.position,point)),Infinity)}))
   .filter(p=>p.space>=1.12).sort((a,b)=>b.space-a.space);
- const spot=options[rank%options.length];
+ // If all three spots are in use, retain the ordinary approach.
+ const spot=options[rank];
  return spot&&{...spot.point};
 }

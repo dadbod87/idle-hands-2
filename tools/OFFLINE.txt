@@ -35,6 +35,12 @@ Try these in any order from the square.
   Press Step just before it is ready and the game holds that one input
   for up to 140 ms. A new destination cancels it.
 
+  In Practice choose Controller for a standard gamepad. Press a button
+  and let go. Steer with the left stick or D-pad. Bottom hits, right
+  steps and top eats. Start opens Practice. Use D-pad up/down and the
+  bottom button for menus. Release controls between players. Disconnecting
+  pauses a live bout. Use touch or keyboard to switch Controller off.
+
   With a friend, choose Paw court in Practice. Play one after the
   other on the same device. Pass it when the first bout ends.
   The court compares victories, counters, fewer hits taken and finally

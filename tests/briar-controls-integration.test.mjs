@@ -66,12 +66,15 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   createGain(){return {context:this,connect(){},gain:{cancelScheduledValues(){},setTargetAtTime(level){volumes.push(level);}}};}
   createBufferSource(){return {connect(){},start(){sources.push(!!this.loop);}};}
  }
- const fakeDocument=Object.assign(new Element(),{getElementById:get,querySelector:()=>panel,
+ let connected=true,buttons=[],axes=[0,0];
+ const navigator={getGamepads:()=>connected?[{connected:true,index:0,mapping:'standard',axes,
+  buttons:Array.from({length:16},(_,i)=>({pressed:buttons.includes(i)}))}]:[]};
+ const fakeDocument=Object.assign(new Element(),{hasFocus:()=>true,getElementById:get,querySelector:()=>panel,
   elementFromPoint:()=>canvas,createElement:tag=>tag==='button'?new Button():tag==='canvas'?{
    getContext:()=>new Proxy({},{get:()=>()=>{}}),toDataURL:()=>'data:image/png;base64,fixture',
   }:new Element()});
  const original=new Map();
- for(const [key,value] of Object.entries({AudioContext,HTMLElement:Element,HTMLButtonElement:Button,window:new Element(),document:fakeDocument,
+ for(const [key,value] of Object.entries({navigator,AudioContext,HTMLElement:Element,HTMLButtonElement:Button,window:new Element(),document:fakeDocument,
    matchMedia:()=>({matches:false}),TRAVELER:'fixture',ResizeObserver:class{observe(){}},Image:class{set src(_){this.onload();}},
    testPhaser:phaser,testArt:class{paint(view,_at,_dt,_reduced,_print,steps){snapshot=view;showSteps=steps;}}})){
   original.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
@@ -205,6 +208,22 @@ test('Solo controls complete four rounds across pause, slow motion, healing and 
   assert.equal(showSteps,true);
   assert.equal(snapshot.field.health,6);
   const step=get('briar-controls').children[1].children[2];
+  get('menu').click();
+  get('pad-toggle').click();
+  panel.querySelectorAll=()=>[get('resume'),get('bear')];
+  get('resume').getClientRects=get('bear').getClientRects=()=>[{}];
+  get('resume').scrollIntoView=get('bear').scrollIntoView=()=>{};
+  buttons=[0];await tick();assert.equal(panel.open,true);
+  buttons=[];await tick();
+  buttons=[13];await tick();
+  assert.equal(document.activeElement,get('bear'));
+  buttons=[0];await tick();assert.equal(panel.open,false);
+  buttons=[];await tick();
+  const initial=snapshot.field.player.x;
+  axes=[-.7,0];await tick();assert.ok(snapshot.field.player.x<initial);
+  connected=false;await tick();assert.equal(panel.open,true);
+  assert.equal(get('pad-toggle').textContent,'Controller · Waiting');
+  get('pad-toggle').click();get('bear').click();await tick();
   const savedSolo=structuredClone(snapshot.field);
   get('menu').click();
   get('court').click();

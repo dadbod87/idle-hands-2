@@ -192,6 +192,7 @@ export class BriarControls {
   event.preventDefault();
   void this.act(action);
  }
+ press(action:'strike'|'eat'){void this.act(action);}
  private async act(action:'strike'|'eat',confirmed=false){
   const view=this.hooks.view();
   if(!view||this.routeKey||this.busy||!this.hooks.canAct()||!this.hooks.active()||

@@ -38,6 +38,7 @@ summary{cursor:pointer;padding-block:12px;font-weight:bold}
 #incident{margin-top:8px;border-top:1px solid #987f50}
 dialog h2{font:700 25px Georgia,serif;margin:0 0 10px}
 dialog p{margin:10px 0}
+dialog[data-pad] :focus{outline:3px solid #c35a1a;outline-offset:2px}
 dialog button{width:100%;margin-top:6px}
 #ribbonList{padding:0;margin:0;list-style:none}
 #ribbonList li{border-top:1px solid #b59966;padding:9px 4px 7px 26px;position:relative;overflow-wrap:anywhere}
@@ -140,7 +141,9 @@ dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
 <button id="openSample">Hear opening · Counter</button>
 <p id="sampleStatus" role="status"></p>
 </details>
-<button id="chalk" aria-pressed="false">Center footprint taps · Off</button>
+<button id="pad-toggle" aria-pressed="false">Controller · Off</button>
+<p id="pad-note" role="status">Standard controller · Left stick or D-pad to move. Bottom button hits, right button steps, top button eats. Start opens Practice. In the menu use the D-pad and bottom button.</p>
+<button id="chalk"  aria-pressed="false">Center footprint taps · Off</button>
 <p>Tap inside a chalk circle to aim at its center. You still have to get there in time. No chalk in Bare paws.</p>
 <button id="slow" aria-pressed="false">Slow practice · 70%</button>
 <button id="audit">Acorn audit · Collect four</button>

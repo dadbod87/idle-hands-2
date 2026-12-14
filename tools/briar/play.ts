@@ -1,3 +1,4 @@
+import {ClearingPad,type PadAction} from './controller.ts';
 import {PawCourt} from './paw-court.ts';
 import {acornChime} from './acorn-chime.ts';
 import {Rehearsal,warmup} from './rehearsal.ts';
@@ -181,8 +182,61 @@ dodge.setAttribute('aria-label','Quickstep');
 dodge.setAttribute('aria-keyshortcuts','Q');
 dodge.title='Q · Dash in your movement direction or sidestep right from rest';
 allowSecondaryTouch(dodge);
+const pad=new ClearingPad();
+let padEnabled=false,padDirection:{x:number;y:number}|undefined;
+const padToggle=get('pad-toggle'),padNote=get('pad-note');
+const instructions=padNote.textContent;
+function padStatus(){
+ padToggle.setAttribute('aria-pressed',String(padEnabled));
+ padToggle.textContent='Controller · '+(!padEnabled?'Off':pad.connected?'Connected':'Waiting');
+ padNote.textContent=(padEnabled&&!pad.connected?'Press a button, then release all controls. ':'')+instructions;
+ panel.toggleAttribute('data-pad',padEnabled);
+}
+padToggle.onclick=()=>{
+ padEnabled=!padEnabled;padDirection=undefined;pad.disconnect();padStatus();
+};
+function navigate(action:PadAction){
+ const controls=Array.from(panel.querySelectorAll<HTMLElement>('button:not(:disabled),summary,input:not(:disabled)'))
+  .filter(el=>el.getClientRects().length>0);
+ const current=controls.indexOf(document.activeElement as HTMLElement);
+ const item=controls[current];
+ if(action==='strike')item?.click();
+ else if(action==='step'||action==='menu'){
+  if(!bout.done)panel.close();
+ }else if((action==='previous'||action==='next')&&controls.length){
+  const i=action==='next'?current+1:current<=0?controls.length-1:current-1;
+  const focus=controls[i%controls.length]!;
+  focus.focus({preventScroll:true});focus.scrollIntoView({block:'nearest'});
+ }else if(item instanceof HTMLInputElement&&item.type==='range'&&(action==='less'||action==='more')){
+  if(action==='less')item.stepDown();else item.stepUp();
+  item.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+}
+function readPad(){
+ if(!padEnabled||!ready)return;
+ if(document.hidden||!document.hasFocus()){pad.reset();padDirection=undefined;return;}
+ const connected=pad.connected;
+ let pads;
+ try{pads=navigator.getGamepads();}
+ catch{
+  padEnabled=false;pad.disconnect();padDirection=undefined;padStatus();
+  padNote.textContent='This browser cannot read the controller. Keyboard and touch still work.';
+  if(!panel.open)pause();
+  return;
+ }
+ const frame=pad.read(pads);
+ if(pad.connected!==connected)padStatus();
+ padDirection=panel.open?undefined:frame.direction;
+ if(frame.lost&&!panel.open){pause();return;}
+ const action=frame.action;
+ if(!action)return;
+ if(panel.open){navigate(action);return;}
+ if(action==='menu'||bout.done&&action==='strike')pause();
+ else if(action==='step')quickstep();
+ else if(!drill&&(action==='strike'||action==='eat'))hud.press(action);
+}
 function direction(){
- return steering.direction??{x:down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),y:down('KeyS','ArrowDown')-down('KeyW','ArrowUp')};
+ return steering.direction??padDirection??{x:down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),y:down('KeyS','ArrowDown')-down('KeyW','ArrowUp')};
 }
 function paintStep(){
  const wait=bout.stepWait;
@@ -228,6 +282,7 @@ function beginDrill(attempt:Rehearsal,kind?:'rush'|'sweep'){
  hud.paint();
 }
 function pause(){
+ pad.reset();padDirection=undefined;
  keys.clear();bout.cancelStep();bout.stop();stopSteering();
  if(panel.open||!ready)return;
  if(court){courtBreak(court);return;}
@@ -299,6 +354,7 @@ function pause(){
 get('next').onclick=get('menu').onclick=pause;
 get('resume').onclick=()=>panel.close();
 panel.onclose=()=>{
+ pad.reset();padDirection=undefined;
  if(!bout.done){
   get('next').hidden=true;
   feedback.textContent=bout.state.message;
@@ -469,6 +525,7 @@ class Clearing extends Phaser.Scene{
   ready=true;
  }
  update(_time:number,delta:number){
+  readPad();
   mix();
   if(!canAct())return;
   const before=bout.state.player;

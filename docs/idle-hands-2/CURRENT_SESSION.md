@@ -1,3 +1,11 @@
+## December 14 · Moon mica and the portrait studio
+
+Resume IH2-248 at 4fb79eac or later on feat/stormhart-footwork. In solo Moonpool turn the west mirror east and the east mirror west. Inspect the seam on the north wall, then follow the Journal to the work bench. Try the reusable lamp, refit it and put it away. Gathering 2 unlocks violet opal and Making 2 unlocks brass vines. The other light route still opens the post office. Stamp now flies above the hat when turning.
+
+Try Edit your resident → Face, hair & expression. A silver knot, bushy eyebrows and auburn forked beard fit in the same preview. Turn, save, reload and try the ranger in the wardrobe. The hand prop yields to occupied hands. Older portraits keep their original eight fields until edited.
+
+ba8dba53 passed 1,239 server checks with a database restart. Check the separate 269b7986 browser logs and the 4fb79eac server run before restarting anything. The next wilderness opportunity is a readable, optional incident on an existing trail. Keep the way home open and preserve all saves.
+
 ## December 14 · The dead letter office
 
 Resume IH2-248 at a057a37c or later on feat/stormhart-footwork. Follow Pip’s parcel through the signed receipt, ring the Echo Cleft bells and choose Descend to Moonpool. The post map is left of the stairs. Guide light across the water, then north. Invite Stamp at the office and return to Inkwood. Use Journal to let the moth rest. The optional court summons and workshop plate are still available. Inspect a displayed workshop print for the four frame choices.

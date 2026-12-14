@@ -477,3 +477,19 @@ The simulation uses local scheduling, in-memory practice and duplicate action su
 | Jitter, loss and extra delay | continuous | 4,561 | 99 | 3,044 | 3,044 |
 
 An expired queued input can still be followed by a fresh ordinary strike. The scripted clients intentionally do this. Matching wins and receipts therefore checks reward accounting only.
+
+## December 13 · Overnight cases and open house
+
+Play the [casebook and guestbook](FIELD-GUIDE.md#take-a-case). The standalone game saves only the six seal masks on explicit opt-in. Its case numbers correspond to the six fixed four-card deals. The Journal offers six solo room designs alongside three personal plans. Signing the guestbook requires the real room to match. The local title checks the furniture is still owned.
+
+[Casebook input study](casebook-taps.json) runs tools/briar/footwork-study.mjs 2000 91371 --fractional --cases with --radius=.17, .35, .48 or .55, toggling --step, --slow and --center. Each profile has 84,000 simulated plays with seven reaction delays. Normal-speed four-acorn wins were 463,642 walking and 588,260 with Step. Only three of 2,688,000 attempts timed out. Counts cover 4e3cb13e logic including a fresh casebook per attempt and duplicate result checks. No human trial is implied.
+
+### Overnight portable build
+
+Revision 934c8169. Two local builds agreed byte for byte. SHA-256 digests follow.
+
+| File | Digest |
+| --- | --- |
+| Idle-Hands-2-Solo.zip | 6578361b2d9b371af936ef6f803d74f6653b8acadc2bd86fc9f7a0e697fc1e86 |
+| Field-Book.html | b210b71f367ee9943635324aba6e29b5724726ba9a25d3de03e4850a9d5dc873 |
+| Briar-Hollow.html | 722d24bbaef948e6aeac65ab3066836f69878c5d5a64aa89d3103e4ce48a0576 |

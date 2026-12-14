@@ -115,3 +115,11 @@ From Footwork School try Pop quiz for two rushes and two sweeps in a surprise or
 Open Title office in Journal. Choose an unearned honor and Track this title. Close the entry and check the next requirement. Reopen Journal after making progress. For Professor of Ducking reach rank four in one combat skill. Visiting Instructor needs rank two in three combat skills. Company residents can also pursue Hem and Hammer, First Chair, Anvil and Thread Count.
 
 Wear an earned title and track a different goal. Tracking should leave your Bag portrait unchanged. When the new title is ready, wear it deliberately or keep the old one. The clerk does not accept a change of hat as evidence of a promotion.
+
+## Take a case
+
+In standalone Practice, expand The Bailiff’s casebook. Start case one. Get clear twice before countering. Victory earns a paw, a clean win adds a star and a win with four acorns earns an acorn. Keep seals on this browser is optional. Try reopening the same file after saving, then start a different case. Verify that town progress is unaffected. Try switching to a Paw court match and returning midway through a case.
+
+## Invite a visitor
+
+In solo Journal, expand Furniture plans. Pick The night reader below the three personal slots. Inside the workshop confirm each move and invite Pip. Try moving a piece away, opening the page again and selecting a different design. The signature should remain visible on the original design. Finish all six and select Keeper of Spare Keys in Title office. Recheck on a different character. The signatures are personal to this browser.

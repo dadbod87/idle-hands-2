@@ -471,3 +471,38 @@ test('Biscuit finale · a mistaken verdict keeps the lid shut until the last rul
  await expect(picture).toBeVisible();
  await expect(file).toContainText('Licensed Biscuit Inspector');
 });
+
+test('A maker can reframe an Inkwood print, keep it after reload and restore walnut without spending',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
+ const save=createWorkshop(Date.now());
+ save.skills.making=30;
+ const visual=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual);
+ const inspect=async()=>{
+  await page.locator('#interact').tap();
+  await page.locator('.print-frames summary').tap();
+ };
+ try{
+  await page.addInitScript(save=>{
+   if(sessionStorage.getItem('frame-test'))return;
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:11.85,y:11.55}}));
+   for(const name of ['pass','trailhead','lookout','delivered','receipt','plate','print'])localStorage.setItem('ih2:solo:unclaimed:v1:'+name,'1');
+   localStorage.setItem('ih2:river-print:v1','night-shift');
+   sessionStorage.setItem('frame-test','1');
+  },save);
+  await page.goto(baseURL+'/?sky-study=1&phase=night');
+  await expect.poll(async()=>(await visual())?.workshopPrint).toBe('night-shift');
+  for(const id of ['midnight','guild','walnut']){
+   await inspect();
+   await expect(page.locator('[data-frame=briar]')).toBeDisabled();
+   await page.locator('[data-frame='+id+']').tap({timeout:4000});
+   await expect.poll(async()=>(await visual())?.printTrim).toBe(id);
+   await page.getByRole('button',{name:'Close panel'}).tap();
+   await page.reload();
+   await expect.poll(async()=>(await visual())?.workshopPrint).toBe('night-shift');
+   await expect.poll(async()=>(await visual())?.printTrim).toBe(id);
+   await page.screenshot({path:info.outputPath(id+'.png')});
+  }
+  expect(await page.evaluate(()=>(window as any).__pilot.workshop().inventory)).toEqual(save.inventory);
+ }finally{await page.close();}
+});

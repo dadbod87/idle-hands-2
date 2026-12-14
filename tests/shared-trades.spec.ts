@@ -1468,7 +1468,7 @@ test('Night Shift refit keeps the old light usable and saves the rare lens in Ge
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const page=await phone.newPage();
  const own=(name:string)=>button(page,name);
- const world=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.fieldLanternTexture);
+ const world=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.fieldLanternTexture);
  const gears=()=>page.evaluate(()=>(window as any).__pilot.pumpworks());
  const inventory=()=>page.evaluate(()=>(window as any).__pilot.town().workshop.inventory);
  const errors:string[]=[];

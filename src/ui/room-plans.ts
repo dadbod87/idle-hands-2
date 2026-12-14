@@ -1,3 +1,4 @@
+import {savedSlot} from './saved-slot.ts';
 import {arrangeRoom,parsePlan,planKey,type Layout} from '../game/room-plans.ts';
 import {PLACEMENT_SLOTS,PROPS,type SlotId,type WorkshopState} from '../game/live-workshop.ts';
 import './room-plans.css';
@@ -10,6 +11,7 @@ type Host={
 
 export function roomPlans(host:Host){
  const owner=host.owner();
+ const slot=savedSlot('plan');
  const root=document.createElement('details');
  root.className='room-plans';
  const heading=document.createElement('summary');
@@ -40,6 +42,7 @@ export function roomPlans(host:Host){
   }catch{root.replaceChildren(heading,'Room plans need browser storage.');return;}
   select.value=String(index);
   const plan=parsePlan(raw),state=host.read();
+  const expected=JSON.stringify(state.placements);
   const inside=host.inside();
   const {moves,missing}=arrangeRoom(state,plan?.layout??state.placements);
   const move=moves[0];
@@ -52,13 +55,13 @@ export function roomPlans(host:Host){
     !move?'Everything in place. The furniture denies moving.':moves.length+' move'+(moves.length===1?'':'s')+' left'+(inside?'':' · Visit your workshop to begin.'));
   status.textContent=[message,description].filter(Boolean).join(' · ');
   apply.hidden=!move||!inside||current;
-  cancel.hidden=true;
+  cancel.hidden=true;save.hidden=false;
   save.textContent=raw?'Replace with current room':'Save current room';
   save.disabled=!inside;
   const valid=()=>{
    if(!root.isConnected||!host.inside()||owner!==host.owner())return false;
    try{
-    if(localStorage.getItem(key)===raw&&JSON.stringify(host.read().placements)===JSON.stringify(state.placements))return true;
+    if(localStorage.getItem(key)===raw&&JSON.stringify(host.read().placements)===expected)return true;
    }catch{/* repaint reports storage failure */}
    paint('The room or plan changed. Check again.');
    return false;
@@ -74,16 +77,24 @@ export function roomPlans(host:Host){
     (apply.hidden?swap:apply).focus();
    };
   }else apply.onclick=null;
+  slot.bind(key,raw,plan,input,status,()=>root.isConnected&&owner===host.owner(),paint,()=>{
+   apply.hidden=swap.hidden=save.hidden=true;cancel.hidden=false;
+  });
   let confirm=false;
   save.onclick=()=>{
    if(!valid())return;
    if(raw&&!confirm){
-    confirm=true;save.textContent='Confirm replacement';cancel.hidden=false;apply.hidden=true;
+    slot.hide();input.oninput=null;confirm=true;save.textContent='Confirm replacement';cancel.hidden=false;apply.hidden=true;
     status.textContent='Replace plan '+(index+1)+' with the room as it stands now?';
     preview.replaceChildren(host.render(state.placements));swap.hidden=true;return;
    }
    const name=input.value.trim()||'Room '+(index+1);
-   try{localStorage.setItem(key,JSON.stringify({name,layout:state.placements}));}
+   const next=JSON.stringify({name,layout:state.placements});
+   if(!parsePlan(next)){status.textContent='Check the plan name and furniture.';return;}
+   try{
+    localStorage.setItem(key,next);
+    if(localStorage.getItem(key)!==next)throw Error();
+   }
    catch{status.textContent='Could not save this plan. Check browser storage.';return;}
    current=false;paint('Plan saved');
   };
@@ -92,6 +103,6 @@ export function roomPlans(host:Host){
  select.onchange=()=>{index=Number(select.value);current=false;paint();};
  swap.onclick=()=>{current=!current;paint();};
  cancel.onclick=()=>paint();
- root.append(heading,help,select,preview,status,swap,apply,input,save,cancel);
+ root.append(heading,help,select,preview,status,swap,apply,input,slot.rename,save,slot.remove,cancel);
  return root;
 }

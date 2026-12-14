@@ -1,3 +1,4 @@
+import {savedSlot} from './saved-slot.ts';
 export type Piece={key:string;name:string;amount:string;open:()=>void};
 type Entry=Pick<Piece,'key'|'name'>;
 type GearSet={name:string;pieces:Entry[]};
@@ -33,6 +34,7 @@ export function compareSet(saved:GearSet,items:Piece[]){
 }
 
 export function gearSets(owner:string,read:()=>Piece[]){
+ const slot=savedSlot('set');
  const root=document.createElement('details');
  root.className='gear-sets';
  const heading=document.createElement('summary');heading.textContent='Saved gear sets';
@@ -85,9 +87,12 @@ export function gearSets(owner:string,read:()=>Piece[]){
    for(const p of worn)add(p.key,'Worn · '+p.name);
   }
   note.textContent=[message,detail].filter(Boolean).join(' · ');
-  cancel.hidden=true;
+  cancel.hidden=true;save.hidden=false;
   save.textContent=raw?'Replace with worn gear':'Save worn gear';
   save.disabled=!worn.length;
+  slot.bind(key,raw,set,name,note,()=>root.isConnected,refresh,()=>{
+   save.hidden=true;cancel.hidden=false;
+  });
   let replace=false;
   save.onclick=()=>{
    if(!root.isConnected||!worn.length)return;
@@ -98,7 +103,7 @@ export function gearSets(owner:string,read:()=>Piece[]){
      refresh('Your outfit or list changed. Check it again.');return;
     }
     if(raw&&!replace){
-     replace=true;cancel.hidden=false;save.textContent='Confirm replacement';
+     slot.hide();name.oninput=null;replace=true;cancel.hidden=false;save.textContent='Confirm replacement';
      note.textContent='Replace set '+(index+1)+' with the gear below?';
      list.replaceChildren();
      for(const p of worn){const li=document.createElement('li');li.textContent=p.name;list.append(li);}
@@ -113,6 +118,6 @@ export function gearSets(owner:string,read:()=>Piece[]){
  root.ontoggle=()=>{if(root.open)refresh();};
  select.onchange=()=>{index=Number(select.value);refresh();};
  cancel.onclick=()=>refresh();
- root.append(heading,help,select,note,list,name,save,cancel);
+ root.append(heading,help,select,note,list,name,slot.rename,save,slot.remove,cancel);
  return root;
 }

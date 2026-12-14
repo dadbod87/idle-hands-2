@@ -32,12 +32,12 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
  try{
   for(const [key,value] of Object.entries({
    document:{createElement:tag=>new Node(tag)},Option:class{constructor(text,value){Object.assign(this,{text,value});}},
-   localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},
+   localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)},
   })){
    previous.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
    Object.defineProperty(globalThis,key,{value,configurable:true});
   }
-  const {gearSets}=await import('../src/ui/gear-sets.ts');
+  const {gearSets,rackKey}=await import('../src/ui/gear-sets.ts');
   let inspected=0;
   const gear=[{key:'gear:coat',name:'Coat',amount:'Worn',open:()=>inspected++}];
   const rack=gearSets('ada',()=>gear);
@@ -52,6 +52,24 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   assert.equal(inspected,1);
   assert.equal(rack.open,false);
   assert.equal(gear[0].amount,'Packed');
+  rack.open=true;rack.ontoggle();
+  const gearName=rack.querySelector('input');
+  gearName.value='Banquet';gearName.oninput();
+  rack.button('Rename set').click();
+  const rackId=rackKey('ada',0);
+  const renamed=values.get(rackId);
+  assert.equal(JSON.parse(renamed).name,'Banquet');
+  assert.equal(JSON.parse(renamed).pieces[0].name,'Coat');
+  rack.button('Forget set').click();rack.button('Cancel').click();
+  assert.equal(values.get(rackId),renamed);
+  rack.button('Forget set').click();
+  values.set(rackId,renamed.replace('Banquet','Brunch'));
+  rack.button('Confirm forget').click();
+  assert.equal(gearName.value,'Brunch');
+  rack.button('Forget set').click();rack.button('Confirm forget').click();
+  assert.equal(values.has(rackId),false);
+  assert.equal(gear[0].amount,'Packed');
+  assert.equal(rack.button('Rename set').hidden,true);
   const {roomPlans}=await import('../src/ui/room-plans.ts');
   const {mouseHearing,residentDeeds}=await import('../src/ui/mouse-hearing.ts');
   let owner='ada',s=createWorkshop(10),submissions=0,preview;
@@ -84,10 +102,25 @@ test('Journal handles previews, competing edits, lost ownership and choices acro
   values.set(key,'{');
   second.button('Move').click();assert.equal(submissions,0);
   values.set(key,saved);
+  const stalePlan=open();
+  s.placements['south-west']=null;
+  stalePlan.button('Move').click();
+  assert.equal(submissions,0);
+  s.placements['south-west']='stool';
   const third=open();
   third.button('Move').click();
   assert.equal(submissions,1);assert.equal(s.placements['north-west'],'stool');
   assert.equal(s.owned.stool,1);
+  const planName=third.querySelector('input');
+  planName.value='Teatime';planName.oninput();
+  third.button('Rename plan').click();
+  assert.equal(JSON.parse(values.get(key)).name,'Teatime');
+  third.button('Forget plan').click();
+  owner='other';third.button('Confirm forget').click();
+  assert.ok(values.has(key));owner='ada';
+  third.button('Confirm forget').click();
+  assert.equal(values.has(key),false);
+  assert.equal(submissions,1);assert.equal(s.placements['north-west'],'stool');
   let changed=0;
   const trial=()=>mouseHearing(host.owner,host.read,()=>changed++).querySelector('section');
   assert.equal(trial().button('Ask for rent').disabled,true);

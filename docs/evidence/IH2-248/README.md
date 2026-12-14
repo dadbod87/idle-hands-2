@@ -891,3 +891,9 @@ The full paired browser rerun on 55a1fae3 passed. At that revision the portable 
 Briar Hollow now has a layered forest beyond the walkable ground, wildflowers, low turf, a worn trail, a carved print press and two lanterns on the outside posts. Reviewed the WorldScene change to the five signs. Only the route back to Inkwood uses gold. Kept the middle open for the bear, chalk and swing. The far trees share a single cached texture. Re-entering the clearing reuses the ridge, three crowns and ground cover. A draw probe verifies that no new trunks sit in walkable space and the ridge is drawn once.
 
 Two Chrome passes with fictional Briar Rowan and Briar Moss covered the 320px double-text rush, buffered hit positions, desktop keyboard counter, print and second opponent. The second pass included the cached ridge and final signs. No changes to encounter or save rules. Build, plan, design and 972 checks passed with 86 skips before adding the cache test. A further 27 focused checks passed including that test. Physical device and uncoached observations remain open.
+
+### Upper Pumpworks at the waterline
+
+The hall now sits on a millpond. Riveted pipes, light across the floor, an iron practice bell and a lit dry forge give the stations distinct silhouettes. The locker, inspection desk and workbench have individual props. Reviewed the WorldScene switch to the hall painter and signs. The water is outside the existing walkable rectangle and shares one cached texture. No changes to movement, station ranges, experience or saved residents.
+
+Compared before and after local Chrome views at 1440×900 and 320×640 with the same starting point and dusk settings. All three confirmed skill gain browser cases passed at 320, 667 and 1280. These checks use disposable characters.

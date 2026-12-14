@@ -1,3 +1,4 @@
+import {hallStation,pumpworksHall} from './PumpworksHall.ts';
 import {homeItemArt,carpentryDirectory} from '../art/joinery.ts';
 import {squareFront} from './SquareFront.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
@@ -2158,19 +2159,13 @@ export class WorldScene extends Phaser.Scene {
         for(let slat=0;slat<4;slat++)hatch.lineStyle(2,0x524c3d,1).lineBetween(px-19,py-35+slat*6,px+19,py-35+slat*6);
         label(x+.5,y+.7,'Lower Pumpworks ↓');
       }
-      const station=(x:number,y:number,width:number,height:number,color:number,title:string)=>{
-        const px=(x+.5)*TILE,py=(y+.5)*TILE;
-        this.add.ellipse(px,py,width+9,10,0x35453a,.24).setDepth(py-2);
-        this.add.rectangle(px,py-height/2,width,height,color).setStrokeStyle(3,0x394b42).setDepth(py);
-        this.add.rectangle(px,py-height+10,width-8,7,0xf0d192,.7).setDepth(py+1);
-        label(x+.5,y+.84,title).setFontSize(12).setDepth(py+2);
-      };
-      station(3,8.6,51,74,0x778c73,'Survey locker');
-      station(3,4.6,60,26,0x8d744f,'Dry bench');
+      pumpworksHall(this);
+      hallStation(this,'locker',3,8.6,'Survey locker');
+      hallStation(this,'bench',3,4.6,'Dry bench');
       const fx=FORGE_STOP.point.x*TILE,fy=5.3*TILE;
       this.add.image(fx,fy,'pumpworks-dry-forge').setOrigin(.5,.93).setScale(.83).setDepth(fy);
       this.forgeGlow=this.add.ellipse(fx+10,fy-15,22,14,0xf6bd70,.22).setBlendMode(Phaser.BlendModes.ADD).setDepth(fy+.1).setVisible(false);
-      label(FORGE_STOP.point.x,3.03,FORGE_STOP.name).setFontSize(12).setDepth(fy+1);
+      wayplate(this,fx,3.03*TILE,FORGE_STOP.name);
       const bellX=(PRACTICE_BELL.x+.5)*TILE,bellY=(PRACTICE_BELL.y+.5)*TILE;
       this.practiceBand=this.add.graphics().setDepth(1).setVisible(false);
       this.add.image(bellX,bellY,'pumpworks-practice-bell').setOrigin(.5,.95).setDepth(bellY);
@@ -2204,8 +2199,8 @@ export class WorldScene extends Phaser.Scene {
             .lineBetween(x+dx*8,y+dy*8,x+dx*2+dy*5,y+dy*2-dx*5);
         }
       }
-      station(21.7,5.95,83,36,0x9a7959,'Inspection desk');
-      label(4.25,17.05,'Willow meadow ↓');
+      hallStation(this,'desk',21.7,5.95,'Inspection desk');
+      wayplate(this,2.4*TILE,17.05*TILE,'Willow meadow ↓',true);
       const hx=(HOPPER_FEET.x+.5)*TILE,hy=(HOPPER_FEET.y+.5)*TILE;
       const poses=this.textures.get('pumpworks-silt-hopper-poses');
       if(!poses.has('0'))this.textures.addSpriteSheet('',poses,{frameWidth:94,frameHeight:76});

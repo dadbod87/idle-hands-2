@@ -19,7 +19,7 @@ chapters = [
    'In Last hit, jump to the last safe spot or first movement. Choose Practice last dodge. Try a different way out. In Last hit, drag the slider to compare your white dot with the gold ring from your retry.',
    'Turn on Step preview for a held direction. Ring means clear, X means danger and two bars mean retreat. Try 70% speed in Practice. A tap on Step up to 140 milliseconds before it is ready can carry through. Picking another destination cancels the request.'),
   ('gold-mark', 'Qualify as a nut accountant', 'One footprint bears a gold acorn.',
-   'Select Acorn audit. Be on the gold mark when the attack lands. Collect four and win. Check the Woodland press for a souvenir before your next victory.',
+   'In Practice, open the Bailiff’s casebook for six fixed challenges. Choose Keep seals on this browser if you want to continue later. For a single random challenge, select Acorn audit. Be on the gold mark when the attack lands. Collect four and win. Check the Woodland press for a souvenir before your next victory.',
    'Try Center footprint taps in Practice. It aims near misses inside a chalk circle at its center. You still have to arrive in time. Leaving the ring returns the acorns to their legal owners.')]),
  ('Pumpworks', 'The Dry Socks Society', 'Extract the entire solo ZIP and open Play.html in Chrome. Keep the same folder and browser profile for your save. Follow the field guide to the locker. Fit a sounding rod and test the bell on the safe bank.', [
   ('hopper-step', 'Cross the bridge', 'The traveler has stepped out of the Hopper’s lunge.',

@@ -1,3 +1,4 @@
+import {collectorSteps} from '../art/collector-steps.ts';
 import {collectorFloor} from './CollectorFloor.ts';
 import {LowerFall} from './LowerFall.ts';
 import {paintCollector,type CollectorPose} from './Collector.ts';
@@ -31,6 +32,19 @@ const waterLights={
 type MitePose='still'|'scuttle-left'|'scuttle-right'|'coiled'|'open';
 type ChestAppearance='closed'|'locked'|'open';
 type FoeArt={ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;appearance?:string};
+
+function escapeArrow(cue:Phaser.GameObjects.Graphics,feet:Point,step:Point){
+ const x=pixel(step.x),y=pixel(step.y),a=Math.atan2(step.y-feet.y,step.x-feet.x);
+ const u=Math.cos(a),v=Math.sin(a);
+ cue.fillStyle(0x173839,.92).fillCircle(x,y,13);
+ cue.lineStyle(1.75,0x9bffdf,.95).strokeCircle(x,y,13);
+ for(const d of [0,6]){
+  cue.lineStyle(2.6,0xa4ffdf,1).beginPath()
+   .moveTo(x+(d-5)*u+5*v,y+(d-5)*v-5*u)
+   .lineTo(x+d*u,y+d*v)
+   .lineTo(x+(d-5)*u-5*v,y+(d-5)*v+5*u).strokePath();
+ }
+}
 
 function hardware(brush:Phaser.GameObjects.Graphics,x:number,y:number,w:number,h:number,fill:number){
   brush.fillStyle(outline,1).fillRoundedRect(x-3,y-3,w+6,h+6,3);
@@ -645,6 +659,9 @@ export class LowerWorksArt {
       cue.fillStyle(0xe6a458,.40).fillCircle(x,y,radius);
       cue.lineStyle(5,0x652e27,1).strokeCircle(x,y,radius);
       cue.lineStyle(2,0xffe9b3,1).strokeCircle(x,y,radius-6).strokeCircle(x,y,radius-13);
+    }
+    if(engaged?.id==='collector'&&warning&&!current?.clearOfWarning){
+      for(const step of collectorSteps(warning,feet))escapeArrow(cue,feet,step);
     }
     if(engaged){
       const x=pixel(engaged.position.x),y=pixel(engaged.position.y),collector=engaged.id==='collector';

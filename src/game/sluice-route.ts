@@ -1,4 +1,4 @@
-import type {Point} from './world.ts';
+import {clearSegment,worlds,type Point} from './world.ts';
 import {clearOfHopper,hopperLeash,hopperOpen,HOPPER_MOVEMENT,type HopperMotion} from './pumpworks-chase.ts';
 import {FIELD_WEAPONS,fieldReach,type FieldWeapon} from './field-weapons.ts';
 import {learnedReach} from './weapon-practice.ts';
@@ -34,6 +34,28 @@ export function splashReturn(m:HopperMotion,player:Point,kit:FieldWeapon,marks=0
   for(const sign of [1,-1]){
    const spot=offset(m.feet,angle+sign*i*Math.PI/36,reach-.32);
    if(space(spot,.24)&&distance(spot,player)<gap&&fieldReach(kit,distance(m.feet,spot),marks)==='ready')return spot;
+  }
+ }
+}
+
+// A sidestep can overshoot the opening. Show one reachable pair of soles
+// after a clean landing. A crowded pike needs room in the opposite direction.
+export function lungeReturn(m:HopperMotion,player:Point,kit:FieldWeapon,marks=0){
+ if(!hopperOpen(m)||m.pattern!=='lunge'||m.returning||m.contact||!hopperLeash(player))return;
+ const gap=distance(player,m.feet);
+ const reach=fieldReach(kit,gap,marks);
+ if(reach==='ready')return;
+ const back=reach==='too-close';
+ const radius=back?FIELD_WEAPONS.pike.minimumReach+.4:FIELD_WEAPONS[kit].reach+learnedReach(marks)-.32;
+ const angle=Math.atan2(player.y-m.feet.y,player.x-m.feet.x);
+ for(let i=0;i<=36;i++){
+  for(const sign of [1,-1]){
+   const spot=offset(m.feet,angle+sign*i*Math.PI/36,radius);
+   if(!space(spot,.24)||!clearSegment('pumpworks',player,spot,worlds.pumpworks))continue;
+   // Never send someone through the hopper to gain distance.
+   const travel=distance(player,spot);
+   if(back?travel*travel>radius*radius-gap*gap+1e-8:travel>=gap)continue;
+   if(fieldReach(kit,distance(spot,m.feet),marks)==='ready')return spot;
   }
  }
 }

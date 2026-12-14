@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {splashExit,splashReturn,SplashGuide} from '../src/game/sluice-route.ts';
+import {splashExit,splashReturn,SplashGuide,lungeReturn} from '../src/game/sluice-route.ts';
 import {freshHopper,clearOfHopper,hopperLeash,swingFieldWeapon,HOPPER_LEASH,type HopperMotion} from '../src/game/pumpworks-chase.ts';
 import {clearSegment,worlds,type Point} from '../src/game/world.ts';
 import {FIELD_WEAPON_IDS,fieldReach} from '../src/game/field-weapons.ts';
@@ -131,5 +131,35 @@ test('the first Double Time Skim calls a second rush before any splash instructi
   assert.ok(range(.01,.07).some(x=>Math.abs(x)>.05));
   assert.ok(range(.08,.097).every(x=>x===0));
   assert.ok(range(.11,.17).some(x=>Math.abs(x)>.05));
+ }
+});
+
+test('after a clean lunge, return chalk respects learned reach and leaves a whole tap inside counter range',()=>{
+ const open:HopperMotion={...freshHopper(),phase:'recover',pattern:'lunge',feet:center};
+ const at={x:14.1,y:8};
+ assert.ok(lungeReturn(open,at,'rod'));
+ assert.equal(lungeReturn(open,at,'rod',22),undefined);
+ for(const change of [{contact:true},{counterUsed:true},{returning:true},{phase:'charge' as const},{pattern:'splash' as const}]){
+  assert.equal(lungeReturn({...open,...change},at,'rod'),undefined);
+ }
+ assert.equal(lungeReturn(open,{x:12,y:8},'rod'),undefined);
+ for(const kit of FIELD_WEAPON_IDS)for(const marks of [0,22,200]){
+  for(const feet of [center,{x:12.8,y:4.4},{x:19.1,y:12.5}]){
+   const m={...open,feet};
+   for(let n=0;n<24;n++)for(const r of [0,.8,1.3,1.9,2.2,3.3,4.3]){
+    const start={x:feet.x+Math.cos(n*Math.PI/12)*r,y:feet.y+Math.sin(n*Math.PI/12)*r};
+    if(!hopperLeash(start))continue;
+    const mark=lungeReturn(m,start,kit,marks);
+    if(!mark){
+     if(feet===center)assert.equal(fieldReach(kit,Math.hypot(start.x-feet.x,start.y-feet.y),marks),'ready');
+     continue;
+    }
+    for(let k=0;k<8;k++){
+     const p={x:mark.x+.23*Math.cos(k*Math.PI/4),y:mark.y+.23*Math.sin(k*Math.PI/4)};
+     assert.ok(hopperLeash(p)&&clearSegment('pumpworks',start,p,worlds.pumpworks));
+     assert.equal(swingFieldWeapon(m,p,kit,marks)?.hit,'counter');
+    }
+   }
+  }
  }
 });

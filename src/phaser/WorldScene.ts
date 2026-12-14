@@ -1,7 +1,7 @@
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';
 import {HopperFall,hopperContact} from './HopperFall.ts';
-import {SplashGuide,splashReturn} from '../game/sluice-route.ts';
+import {SplashGuide,splashReturn,lungeReturn} from '../game/sluice-route.ts';
 import {splashSign} from './SplashSign.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
@@ -1517,9 +1517,10 @@ export class WorldScene extends Phaser.Scene {
     const warning=this.hopperWarning;
     warning.clear();
     const escape=this.splashGuide.exit(visible?motion:undefined,this.session.position);
-    if(open&&motion&&state?.fight&&motion.pattern==='splash'){
+    if(open&&motion&&state?.fight){
       const kit=equippedFieldWeapon(state);
-      const spot=kit&&splashReturn(motion,this.session.position,kit,state.weaponPractice?.[kit]);
+      const guide=motion.pattern==='splash'?splashReturn:lungeReturn;
+      const spot=kit&&guide(motion,this.session.position,kit,state.weaponPractice?.[kit]);
       if(spot)chalkSteps(ink,[spot]);
     }
     if(danger&&motion?.aim&&motion.origin){

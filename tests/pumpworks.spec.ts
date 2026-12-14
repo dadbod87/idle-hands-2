@@ -1,4 +1,4 @@
-import {splashExit,splashReturn} from '../src/game/sluice-route.ts';
+import {splashExit,splashReturn,lungeReturn} from '../src/game/sluice-route.ts';
 import {bagPocket,inspectBagItem} from './bag-ui.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {expect,test,type Page} from '@playwright/test';
@@ -1448,3 +1448,34 @@ test('Overtime · rejected shortcuts leave a buffered Step intact',async({page})
  await expect.poll(()=>step.evaluate(el=>parseFloat(el.style.getPropertyValue('--step-left'))),{timeout:850,intervals:[16]}).toBeGreaterThan(60);
  expect((await read(page))?.state.oatcake).toBe('packed');
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Overstep the lunge and return on the chalk · '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:'reduce'});
+  try{
+   await page.addInitScript(()=>{
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:15,y:9}}));
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'equipped',
+     oatcake:'packed',satchel:'carried',fight:{health:9},recovering:false,cleared:false,reported:false,rematch:false}));
+   });
+   await page.goto('/?sky-study=1&phase=day&weather=clear');
+   const canvas=page.locator('canvas');
+   const walk=async(point:Point)=>{
+    const position=await page.evaluate(p=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(p.x,p.y),point);
+    if(width<1000)await canvas.tap({position});else await canvas.click({position});
+   };
+   await page.locator('[data-phase=windup][data-pattern=lunge]').waitFor();
+   await walk({x:16.25,y:11.15});
+   await expect(page.locator('.pump-control-status:visible')).toHaveText('Move closer',{timeout:3000});
+   const open=(await read(page))!;
+   const spot=lungeReturn(open.combat.hopper,open.position,'rod');
+   expect(spot).toBeTruthy();
+   await page.screenshot({path:info.outputPath('return-'+width+'.png')});
+   await walk(spot!);
+   await expect(page.locator('.pump-control-status:visible')).toHaveText('Counter now',{timeout:1200});
+   if(width<1000)await page.getByRole('button',{name:'Strike',exact:true}).tap();else await page.keyboard.press('Space');
+   await expect.poll(async()=>(await read(page))?.combat.enemyHealth,{timeout:900,intervals:[16]}).toBe(5);
+   expect((await read(page))?.state.health).toBe(8);
+  }finally{await page.close();}
+ });
+}

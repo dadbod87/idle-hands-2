@@ -1,3 +1,7 @@
+## December 14 · A noise complaint at 1.9 tiles
+
+A new weapon rank earns a little two-note salute. When you earn extra reach, try it on the practice bell before crossing the bridge. Back up until **Extra reach** appears, then swing. The bell insists you used to miss from there.
+
 ## December 14 · The night shift
 
 The workshop has a moonlit window, warm sconces and a view of the pines. Rain stays on the far side of the glass. The Bright idea lamp has finally worked out where the floor is.

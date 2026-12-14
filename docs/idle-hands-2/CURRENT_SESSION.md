@@ -1,3 +1,7 @@
+## December 14 · Field promotions and the practice bell
+
+Resume IH2-248 on feat/stormhart-footwork at 31c32cc1 or a descendant. See the [Mac handoff](handoffs/2026-12-14-mac.md) for active test runs. The Pumpworks practice bell now reflects earned reach. The shared Meadow keeps race feedback separate from victory rewards, with a replay check after a local host restart.
+
 ## December 14 · Shelter and the night workshop
 
 Resume on feat/stormhart-footwork at 803aa62e or its descendant. IH2-248 remains active. Check the [Mac handoff](handoffs/2026-12-14-mac.md) before starting any tests. In company play, take two residents to [South Meadow](../evidence/IH2-248/README.md#two-feet-two-forecasts). Compare stepping clear on desktop with a reduced-motion phone using Shelter. In solo play, try a late shift under [the workshop window](../evidence/IH2-248/README.md#after-the-shop-shuts). The full browser runs, handheld review, uncoached combat sessions and hosted checks remain separate from these focused results.

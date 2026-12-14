@@ -673,7 +673,19 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect.poll(async()=>(await read(page))?.nearby,{timeout:20000}).toBe('depths-exit');
     await button('Return to Upper Pumpworks').tap();
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+    // Both floors keep Sound clear of the fight at phone widths. On a
+    // wider playfield the same focused button moves back beside the map.
+    const audio=page.locator('#place-sound');
+    await expect(page.locator('.header-actions > #place-sound')).toBeVisible();
+    expect(await audio.evaluate(el=>el.getBoundingClientRect().bottom<=
+      document.querySelector('#world')!.getBoundingClientRect().top)).toBe(true);
+    await audio.focus();
+    await page.setViewportSize({width:800,height:700});
     await expect(page.locator('.world-wrap > #place-sound')).toBeVisible();
+    await expect(audio).toBeFocused();
+    await page.setViewportSize({width:320,height:640});
+    await expect(page.locator('.header-actions > #place-sound')).toBeVisible();
+    await expect(audio).toBeFocused();
     await page.reload();
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
     await button('Journal').tap();

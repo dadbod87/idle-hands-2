@@ -404,3 +404,21 @@ The wait remains bounded. Missing confirmations can still expire. The [refreshed
 | cf96e1c0 | 1 | 1,614 | 1,614 | 0 |
 | 92c89fb4 | 3 | 4,848 | 4,848 | 0 |
 | 9f426826 | 6 | 9,576 | 9,576 | 0 |
+
+## December 13 · Second shift
+
+Playable local checkpoint 64f90cb5. IH2-248 stays open. See the [field guide](FIELD-GUIDE.md#take-the-second-shift). The optional shift pairs two telegraphs and delays the counter until water falls. Highlights from a Chrome run of 4a8e7420 at 320 CSS pixels include a [Skim during the second warning](skim-320.png), the [Silent bell](shift-prize-320.png) and [a title on the Journal page](title-320.png). The later build extends only the solo shift recovery from 1.18 to 1.70 seconds and adds separate synthesized reward sounds.
+
+A scripted player sometimes got clear but could not reach the target in time. [Matched returns](shift-study.json) compare 7,200,000 pairs across frame rates, response delays and tap error. With a second Step and maximum tested error, 1,151,568 clean dodges gave 985,103 counters before and 1,151,568 after. Repeat with Node 24, running `node --experimental-strip-types tools/briar/shift-study.mjs 30000 .35 --second-step` on both revisions, also with 0 and .18 and without the second step. This measures movement and reach with a known route. It cannot show how quickly a person understands the cue.
+
+The [kit and workshop checks](room-and-kit-results.json) use the same high error profile with `--kit=` and each of the eight field kits. They check the approach and counter opportunity, excluding ammo and casting decisions. The room check runs `node --experimental-strip-types tools/briar/room-study.mjs 12`. It walks 187,500 start and goal pairs with repeated copies and empty nooks, reloading after all 1,201,220 individual moves. Inventory and ownership stayed constant. This exercises the live solo reducer without browser storage or a remote connection.
+
+At 4a8e7420, 36 focused Chrome cases passed across two runs, including the shift, Skim and title selection. The disposable server suite passed 1,100 and the offline suite passed 835. On the earlier 83373965 baseline, the first two browser groups passed 164 and 122 cases. The interrupted run has no complete third group. These are separate checkpoints. The local device interrupted the later browser launch. Pending checks include the final build in Chrome, the touch handover, restoring a room via Journal, chat undo in town, listening on a phone and an uncoached first encounter. Do not treat the simulations as a player review.
+
+Portable build at 64f90cb5, SHA-256
+
+| File | Digest |
+| --- | --- |
+| Idle-Hands-2-Solo.zip | 76a2ba3ddec22f4beac64ae3a919b66c1d6e4f00d35d4041976d946b12a28556 |
+| Briar-Hollow.html | 673a5939fe972dac267c010721c39ebf44317e832eb53ee9c62915397b1da018 |
+| Field-Book.html | 29dfb8e9240475787dfbbaaa47f7050be5805001ed7bfb82332c4b0a526578a2 |

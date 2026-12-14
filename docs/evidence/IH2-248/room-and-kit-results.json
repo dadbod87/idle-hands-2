@@ -1,0 +1,79 @@
+{
+  "rooms": {
+    "cases": 187500,
+    "moves": 1201220,
+    "histogram": [
+      12,
+      172,
+      1222,
+      5612,
+      16233,
+      32199,
+      43113,
+      40981,
+      28267,
+      13944,
+      4630,
+      1016,
+      99
+    ]
+  },
+  "kits": {
+    "blade": {
+      "count": 1200000,
+      "clear": 1151568,
+      "counter": 1151568,
+      "retreat": 0,
+      "stuck": 0
+    },
+    "bow": {
+      "count": 1200000,
+      "clear": 1151568,
+      "counter": 1151568,
+      "retreat": 0,
+      "stuck": 0
+    },
+    "maul": {
+      "count": 1200000,
+      "clear": 1151568,
+      "counter": 1151568,
+      "retreat": 0,
+      "stuck": 0
+    },
+    "pike": {
+      "count": 1200000,
+      "clear": 1151568,
+      "counter": 1151568,
+      "retreat": 0,
+      "stuck": 0
+    },
+    "repeater": {
+      "count": 1200000,
+      "clear": 1151568,
+      "counter": 1151568,
+      "retreat": 0,
+      "stuck": 0
+    },
+    "rod": {
+      "count": 1200000,
+      "clear": 1151568,
+      "counter": 1151568,
+      "retreat": 0,
+      "stuck": 0
+    },
+    "staff": {
+      "count": 1200000,
+      "clear": 1151568,
+      "counter": 1151568,
+      "retreat": 0,
+      "stuck": 0
+    },
+    "stormglass": {
+      "count": 1200000,
+      "clear": 1151568,
+      "counter": 1151568,
+      "retreat": 0,
+      "stuck": 0
+    }
+  }
+}

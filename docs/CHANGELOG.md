@@ -1,3 +1,7 @@
+## December 13 · Second shift
+
+Step late for a Skim, take the optional Overtime shift at the dry bench and hang a bell in your workshop. The Title office in Journal recognizes past deeds. Save three furniture layouts and restore them one move at a time. Pass the device to a friend for Paw court in Briar Hollow. In the practice town, undo a quick phrase before sending it.
+
 ## December 13 · School of hard paws
 
 The Bailiff now ducks his shoulders for a rush, raises a paw for a sweep and signs his own defeat. In Briar Hollow, open Practice and try either move in Footwork school. After a hit you can replay the exact dodge and compare your route before resuming. Try Acorn audit to earn Nut accountant. The squirrels insist this counts as a trade.

@@ -83,3 +83,17 @@ Keep up to three errands in **Journal**. Once you earn your first print, look fo
 Star your regular gear in **Bag**. Open the enlarged character portrait and choose **Keep outfit to compare**. Try different gear, return to the portrait and check the changes. The mirror remembers what you wore this visit. You still have to put it back on yourself.
 
 ![Comparing the kept outfit with the one currently equipped.](fitting.png)
+
+## Take the second shift
+
+Report your inspection before returning to the dry bench. Choose **Take the overtime shift**. The Hopper rushes and then splashes where it lands. Dodge the first, follow the chalk away from the second, then close the gap for a counter. The gold edge is an invitation to try a late Step. Start in danger, get clear and stay clear through impact without bracing. A successful **Skim** refreshes Step immediately.
+
+Win for the Night bell. Win untouched without blocking for the Silent bell. Look in Journal to ring it. The workshop mouse would prefer that you did this elsewhere. For a normal laundry stamp, leave the fight and clock out at the dry bench.
+
+Open **Title office** in Journal to see your deeds. The Unsplashed also requires a marigold harvest and Pip’s letterbox. Choose an earned title and look at the Bag portrait. Your gear stays equipped.
+
+## Make room for the witnesses
+
+Inside the solo workshop, open **Furniture plans** in Journal. Save an arrangement, change it in Bag, then compare the saved room and the current room. Confirm each move you want to make. The plan remembers positions only. Keep the same browser profile. Your rug and framed print are separate choices.
+
+For a second player, open **Practice** in Briar Hollow and choose **Paw court**. Take turns on one device. Both players face the same four moves at the chosen speed. The court looks at victories, counters, hits taken and finally the oatcake. Return to solo when the hearing ends.

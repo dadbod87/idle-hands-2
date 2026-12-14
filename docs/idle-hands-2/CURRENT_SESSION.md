@@ -1,3 +1,9 @@
+## December 13 · Second shift
+
+Step late for a Skim, take the optional Overtime shift at the dry bench and hang a bell in your workshop. The Title office in Journal recognizes past deeds. Save three furniture layouts and restore them one move at a time. Pass the device to a friend for Paw court in Briar Hollow. In the practice town, undo a quick phrase before sending it.
+
+Resume IH2-248 on local feat/stormhart-footwork. Playable checkpoint 64f90cb5. See [checks and remaining playtests](../evidence/IH2-248/README.md#december-13--second-shift). Preserve local changes. Physical phone and uncoached review remain open.
+
 ## December 13 · Footwork school and the fitting mirror
 
 Continue IH2-248 on local feat/stormhart-footwork. Playable checkpoint 9f426826 includes detached practice before the first hit, Acorn audit, delayed opening handling, outfit comparisons and workshop planning. See [checks and local downloads](../evidence/IH2-248/README.md#december-13--footwork-school-and-the-fitting-mirror). The newer sparring file offers eight ribbons. Test an uncoached first encounter on a physical phone before closing this task. Keep shared chat separate from the portable edition.

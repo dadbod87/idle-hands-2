@@ -1,5 +1,6 @@
 // Deterministic tap study against actual solo movement. No rendering, wall clock,
 // network, real residents or saved state. The simulation is not a player survey.
+import {PaceTrail} from './pace-trail.ts';
 import {Casebook} from './casebook.ts';
 import {SoloBout} from './session.ts';
 import {inHollow,counterSteps,briarStrikeInReach} from '../../src/game/briar-hollow.ts';
@@ -10,6 +11,8 @@ assert.ok(Number.isInteger(runs)&&runs>=1&&runs<=2000);
 const initial=Number(process.argv[3]??127);
 const center=process.argv.includes('--center');
 const cases=process.argv.includes('--cases');
+const race=process.argv.includes('--trail')?new PaceTrail():undefined;
+assert.ok(!race||cases);
 const audit=cases||process.argv.includes('--audit');
 const radius=Number(process.argv.find(a=>a.startsWith('--radius='))?.slice(9)??.17);
 assert.ok(Number.isFinite(radius)&&radius>=0&&radius<=1);
@@ -41,6 +44,11 @@ for(const mode of modes){
     const prior=game.state;
     const dt=frame+(fractional?random()*8:Math.floor(random()*8));
     real+=dt;game.tick(dt,idle);
+    if(race){
+     race.observe(game);
+     const trace=race.trace(game);
+     if(trace?.length)assert.ok(trace.length<=5&&trace.at(-1)!==game.state.player);
+    }
     const {foe,at,player,attackAt,health}=game.state;
     if(health<prior.health){
      if(prior.foe.warning?.kind==='sweep')row.missedSweep++;
@@ -70,6 +78,10 @@ for(const mode of modes){
       hitAt=0;
      }
     }else hitAt=0;
+   }
+   if(race&&game.courtResult?.win){
+    assert.ok(race.observe(game));
+    assert.equal(race.observe(game),undefined);
    }
    if(cases){
     const book=new Casebook();

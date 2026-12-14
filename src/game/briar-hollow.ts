@@ -203,8 +203,11 @@ export function counterSteps(warning:NonNullable<HollowFoe['warning']>){
  const {from,target,kind}=warning;
  const landing=kind==='sweep'?from:target;
  const heading=sweepHeading(from,target);
- const result:Point[]=[];
+ const result:Point[]=[],wide:Point[]=[];
  for(const side of [-1,1]){
+  // Give a thumb room to miss the center without leaving the ring.
+  // Only offer narrower marks when neither side has a wider option.
+  let fallback:Point|undefined;
   for(const degrees of [90,105,75,120,135,60,45,150,165,30,15]){
    const a=heading+side*degrees*Math.PI/180;
    const p={x:landing.x+1.32*Math.cos(a),y:landing.y+1.32*Math.sin(a)};
@@ -213,8 +216,12 @@ export function counterSteps(warning:NonNullable<HollowFoe['warning']>){
    if(!clearSegment('trail',target,p,HOLLOW_WORLD))continue;
    if(![p,{x:p.x+.2,y:p.y},{x:p.x-.2,y:p.y},{x:p.x,y:p.y+.2},{x:p.x,y:p.y-.2}]
     .every(q=>!briarThreat(q,warning)&&briarStrikeInReach(q,landing)&&clearSegment('trail',target,q,HOLLOW_WORLD)))continue;
-   result.push(p);break;
+   fallback??=p;
+   const margin=Math.min(p.x-HOLLOW_POSTS.left,HOLLOW_POSTS.right-p.x,p.y-HOLLOW_NORTH,HOLLOW_POSTS.y-p.y);
+   if(margin<.42)continue;
+   wide.push(p);fallback=p;break;
   }
+  if(fallback)result.push(fallback);
  }
- return result;
+ return wide.length?wide:result;
 }

@@ -1,7 +1,7 @@
 // Deterministic tap study against actual solo movement. No rendering, wall clock,
 // network, real residents or saved state. The simulation is not a player survey.
 import {SoloBout} from './session.ts';
-import {counterSteps,briarStrikeInReach} from '../../src/game/briar-hollow.ts';
+import {inHollow,counterSteps,briarStrikeInReach} from '../../src/game/briar-hollow.ts';
 import assert from 'node:assert/strict';
 
 const runs=Number(process.argv[2]??50);
@@ -73,7 +73,11 @@ for(const mode of modes){
     if(game.done&&game.state.health&&game.acorns===4)row.full++;
     assert.equal(game.newRibbons.includes('Nut accountant'),!!(game.done&&game.state.health&&game.acorns===4));
    }
-   if(!game.done)row.timeout++;
+   if(!game.done){
+    row.timeout++;
+    const reason=!inHollow(game.state.player)?'outside':game.state.foe.phase;
+    row[reason]=(row[reason]??0)+1;
+   }
    else if(!game.state.health)row.lost++;
    else if(game.state.health===6)row.clean++;
    else row.wounded++;

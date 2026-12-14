@@ -1916,6 +1916,10 @@ function placeArrival(stop:Stop){
  stop=resolvedStop(stop);if(stop.id==='home-door'&&stop.transition==='neighborhood'){feedback.textContent='At the front door. Choose Enter street.';return;}
  if(stop.id==='lodging-door'){feedback.textContent='At the boarding house. Choose Enter lodging.';return;}
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
+ if(stop.id==='depths-spillway'&&town?.depthsView&&!town.depthsView.progress.collectorCleared){
+  feedback.textContent='Collector ahead. Brace lunges. Step out of pressure rings.';
+  return;
+ }
  if(stop.id==='pumpworks-exit'){feedback.textContent='You’re at the exit to Willow meadow.';return;}
  if(stop.id===BRIAR_PRACTICE_POST.id){
   feedback.textContent='At the practice post. Choose '+briarPostAction()+'.';

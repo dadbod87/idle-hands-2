@@ -375,6 +375,8 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await shot('wheelhouse-spillway-mouth');
     await page.setViewportSize({width:390,height:844});
     await go('depths-spillway');
+    await expect(page.locator('#feedback')).toContainText('Brace lunges. Step out of pressure rings.');
+    await expect.poll(()=>page.locator('#feedback').evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
     for(const x of [25.5,30,34.5,39])await walk({x,y:14});
     expect((await view(page))?.progress.collectorClaim).toBeNull();
     const actionTops=()=>page.locator('#depths-controls .pump-action-row button:not([hidden])')

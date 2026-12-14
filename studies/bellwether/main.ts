@@ -1,3 +1,4 @@
+import {fishPanel,readCast,shoals} from './angling.ts';
 import {marketPanel,bedText} from './market-ui.ts';
 import {ripe,type Trade} from './market.ts';
 import {woodlandPanel} from './moss-ui.ts';
@@ -129,6 +130,13 @@ function percent(){
  return cell[0]%100;
 }
 const homes=['A pear orchard on the west bank, sheltered by a stream.','A timber lodge beside a lily pond, sheltered by the pines.','A lantern tower and a high garden above the beacon road.'];
+function fishing(last:number|null=null){
+ screen='fishing';
+ panel('Old mooring · '+s.released+' / 3 released','Read the tide',fishPanel(s.released,last)+
+  (s.released===shoals.length?go(s.home===null?hint():s.home+3):''));
+ if(last!==null)el('body').querySelector<HTMLButtonElement>('[data-action=cast][data-id="'+last+'"]')?.focus();
+ else modal.scrollTop=0;
+}
 function show(page:string){
  leaveVista();
  if(screen!==page){modal.scrollTop=0;path=[]}
@@ -145,6 +153,7 @@ function show(page:string){
    (s.friend===null?'':btn('Walk alone','companion',-1))+btn('Back to logbook','log'));
  }
  if(page==='log')return panel('Offline study · '+storage,'Harbor log',`<p id="sky-label" class="muted">${sky.report()}</p>
+ ${s.dive||!s.survey.includes(1)?'':btn('Fish at Old mooring · '+s.released+'/3 released','travel',1)}
  ${s.dive?'':btn('Guild orders · '+guildJobs(s).filter(j=>j.ready).length+' ready','guild')}
  ${s.dive?'':btn('Companions · '+(s.friend===null?unlocked(s).filter(Boolean).length+' met':friends[s.friend][0]),'friends')}
  ${s.dive?'':btn(s.book?'Mossbank · Woodland trail':'Mossbank · Bind a ledger to travel','moss',-1,s.book>0)}
@@ -166,6 +175,7 @@ function show(page:string){
  }
  if(page==='rack')return rack();
  if(page==='kiln')return panel('Glassworks · Panel '+(s.glass.completed+1),order(s.glass.completed).name,kiln.form(s));
+ if(at===1&&s.survey.includes(1))return fishing();
  if(at<3)return panel('Survey · '+(at+1)+'/3',labels[at],`<p class="sign">${['A pale line of ground glass catches the sun.','The mooring ring hums as the tide slips away.','A scrap of sailcloth points across the sound.'][at]}</p>`+(s.survey.includes(at)?'Charted. Supplies collected.':btn(icon(materials[at])+' Mark the tide · +2 '+materials[at],'survey',at,true,true)));
  if(s.survey.length<3)return panel('Uncharted',labels[at],'Finish your low-water chart first.'+go(hint()));
  if(at<=5){
@@ -225,8 +235,18 @@ function commit(move:Move){
   }catch{storage='Session only · could not save';notice(storage)}
  }
  history.push(move);s=next;refresh();path=[];
+ if(move.type==='cast'){
+  const fish=shoals[move.round];
+  panel('Catch & release · '+s.released+' / 3',fish.name,
+   '<p class="sign">'+fish.note+'</p>'+(s.released===shoals.length?
+    '<p>+1 star · Shoal sign earned. It follows you to any coastal home.</p>'+go(s.home===null?hint():s.home+3):
+    btn('Read the next tide','fish',-1,true,true)));
+  modal.scrollTop=0;
+  el('body').querySelector<HTMLButtonElement>('button')?.focus();
+  return;
+ }
  if(['home','survey','choose','restore','leave','abort'].includes(move.type)){
-  modal.close();notice(({home:'Welcome to '+labels[at],survey:s.survey.length===3?'Chart complete · Meet Pipkin in Logbook':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:(bonus||'Surfaced · Supplies stored')+(charterWon?' · Charter earned ★':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
+  modal.close();notice(({home:'Welcome to '+labels[at],survey:at===1&&s.survey.length!==3?'Tide marked · +2 Brass · Return here to fish':s.survey.length===3?'Chart complete · Meet Pipkin in Logbook':'Tide marked · +2 '+materials[at],choose:'Design unlocked · Visit your estate',restore:works[s.restored-1]+' restored',leave:(bonus||'Surfaced · Supplies stored')+(charterWon?' · Charter earned ★':''),abort:'Retreated safely'} as Record<string,string>)[move.type]);return;
  }
  if(move.type==='market'){
   const top=modal.scrollTop;
@@ -288,6 +308,12 @@ el('body').onclick=e=>{
  const button=(e.target as Element).closest('button');
  if(!button||button.disabled)return;
  const id=Number(button.dataset.id),type=button.dataset.action!;
+ if(type==='fish')return fishing();
+ if(type==='cast'){
+  if(at!==1||screen!=='fishing')return;
+  if(!readCast(s.released,id)?.caught)return fishing(id);
+  return commit({type,round:s.released,id});
+ }
  if(type==='shop')return show('shop');
  if(type==='market')return commit({type,job:button.dataset.job as Trade['job'],id,quote:Number(button.dataset.quote),time:Date.now()});
  if(type==='owl')return commit({type,show:id===1});

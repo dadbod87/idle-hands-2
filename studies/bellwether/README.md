@@ -85,3 +85,9 @@ Run the isolated checks from the repository root with Node 24. Use `node studies
 ### Tide vault loadouts
 
 Open Dive gear before entering the vault. The default Harbor issue kit preserves old runs. The first escape or two guild seals opens Kelp bellows, with more air but shallow caches. Two charters or four seals open Reef fins, which save air on waves but refill less at vents. Two Spring surge escapes or seven seals open the Wrecker’s satchel, a larger first cache in exchange for one starting air. Issued charter checks use the equipped movement and vent costs. Equipment stays fixed until escape or retreat. The individual pearl roll stays unchanged.
+
+## December 14 afternoon · Old mooring
+
+Survey the Old mooring and return through the Logbook. Pick one of five numbered floats. Read the fish movement and the tide separately. The float drifts in the direction of the tide. There is no timer, bait cost or penalty for missing. Release three fish for one star and a shoal sign on your coastal home. The sign moves with the estate. The local log stores only successful casts. Earlier logs start with zero releases. A previous build cannot replay new cast records, so keep old packages separate.
+
+Run `node studies/bellwether/build.mjs`, then `node studies/bellwether/check-angling.mjs`. In addition to the local study tests, check the actual solo package through Places. Fish, rod, shoal sign and broken reflections are original SVG geometry authored for this game. The coastal activity and reward are local to Bellwether.

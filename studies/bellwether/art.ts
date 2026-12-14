@@ -1,3 +1,4 @@
+import {fishMark,shoals} from './angling.ts';
 import {stall} from './market-ui.ts';
 import {owl} from './field-notes.ts';
 import {sapling} from './moss-art.ts';
@@ -139,6 +140,17 @@ const post=(x:number,y:number)=>g(x,y,rect(-7,-33,14,40,'#916340',2,ink)+ellipse
 function pier(n:number){
  return g(620,680,rect(-44,0,90,n*12,'#66492f',3,ink)+many(n,i=>rect(-44+(i%2)*2,i*12,88,11,i%3?'#af7c4b':'#c7965c',1,'#70482d',1))+many(3,i=>post(-40,10+i*54)+post(42,10+i*54))+flag(42,116,'#bd5735'));
 }
+// Paint broken slivers below the waterline, with the sail colors fading
+// first. The hull moves independently so its reflection stays in the water.
+function reflectedSail(x:number,y:number,size:number){
+ return g(x,y,ellipse(4,1,71,10,'#14364d60')+
+  '<g class="wake">'+many(10,i=>{
+   const v=7+i*6,u=5*Math.sin(i*2.35),w=39-i*3.8;
+   return line('M'+u+' '+v+'h-'+w,'#f6d8a0'+(85-i*8).toString(16).padStart(2,'0'),3)+
+    line('M'+(u+4)+' '+(v+2)+'h'+w*.84,'#df7852'+(94-i*9).toString(16).padStart(2,'0'),4)+
+    line('M'+(u-2)+' '+(v+1)+'h5','#152e4388',3);
+  })+line('M-69 2q10 -3 20 0t19 0M28 6q14 3 25 -1t18 0','#aad9ce99',2)+'</g>',size);
+}
 function skiff(){
  return shadow(56)+path('M-60-7Q-18-34 61-11Q39 26-27 18Z','#6b4734',ink)+path('M-60-7Q-10-42 61-11Q10 12-60-7Z','#c18a52',ink)+
  path('M-43-10Q-7-33 48-12Q10 4-43-10Z','#315b5b',ink)+line('M-15-20v13M12-20v12','#e3b46e',6)+
@@ -147,15 +159,23 @@ function skiff(){
 export function scenery(){
  return definitions()+water()+garden()+[0,1,2].map(yard).join('')+
  use('house3',570,413,1.07)+flag(491,401,'#da7541')+
- g(1124,619,lighthouse())+g(1233,244,vault())+pier(12)+
+ g(1124,619,lighthouse())+g(1233,244,vault())+
+ g(629,712,path('M-45 0L54 8L50 23L59 39L51 57L57 66L52 82L57 104L41 113L23 111L9 115L-45 112Z','#12344362')+
+  many(3,i=>line('M-72 '+(i*41+10)+'q10 6 26 1M37 '+(i*41+14)+'q20 5 29 -1','#a0d4bd99',2)))+pier(12)+
  g(338,637,many(6,i=>rect(i*22,-i%2*5,23,19,'#ada688',4,'#635f53'))+post(7,3)+line('M10-18H104','#dce6b2',4))+
  g(795,681,rect(-30,-57,60,41,'#b98b4f',2,ink)+line('M-23-15V1M23-15V1',ink,6)+rect(-21,-49,29,24,'#fae7b5')+line('M-16-43H2M-16-36H-2','#936c40'))+
+ reflectedSail(987,824,1.2)+reflectedSail(246,815,.9)+
  '<g class="boat">'+g(987,803,skiff(),1.2,6)+'</g>'+g(246,797,skiff(),.9,-8)+
  many(12,i=>use('stone',1245+i*15,770+Math.sin(i*.32)*35,.5+(i%5)*.16))+
  many(10,i=>use('stone',i*17,520-Math.sin(i*.38)*24,1+i%3*.3));
 }
 export function additions(s:State){
  let svg='';
+ if(s.survey.includes(1)){
+  svg+=g(686,744,line('M-28 8Q12 -67 52 -12',ink,4)+line('M-28 8Q12 -67 52 -12','#edbf74',1.6)+
+   line('M52 -12L59 38','#faf2c3',1.4)+ellipse(59,39,15,4,'#bfeedd55')+ellipse(59,37,5,7,'#ff9b57')+rect(54,35,10,3,'#fff2bf'));
+  svg+=many(s.released,i=>g(711+i*25,752+(i%2)*14,fishMark(i),.55));
+ }
  if(s.fleet.moored!==null)svg+='<g class="boat" data-procession="'+s.fleet.moored+'">'+g(456,807,vessel(s.fleet.moored),1.22)+'</g>';
  if(s.restored>0)svg+=g(685,795,rect(0,0,178,37,'#654633',2,ink)+many(16,i=>rect(i*11,1,10,35,'#c2925b'))+post(164,1)+post(164,34)+flag(164,35,'#34776a'))+g(774,854,skiff(),.71);
  if(s.glass.front)svg+=g(769,625,pane(s.glass.front),.79);
@@ -163,6 +183,9 @@ export function additions(s:State){
  if(s.restored>2)svg+=many(34,i=>use('bush',682+i*9,686+Math.sin(i*.4)*12,.73)+g(682+i*9,681+Math.sin(i*.4)*12,'<g color="#fce491">'+use('flower',0,0)+'</g>'));
  if(s.home!==null){
   const [x,y]=points[s.home+3];
+  if(s.released===shoals.length)svg+=g(x+82,y-3,'<g data-shoal-sign="">'+
+   shadow(20)+rect(-3,-48,6,48,'#a57447',1,ink)+rect(-26,-43,52,28,'#204c48',6,ink)+
+   rect(-23,-40,46,22,'none',4,'#f0ce80',1)+g(3,-29,fishMark(2),.82)+'</g>');
   if(s.moss.market.level>=3)svg+=g(x-102,y+95,stall(s.moss.market.level),.76);
   if(s.moss.planted!==null)svg+=g(x-103,y+18,'<g data-nursery="'+s.moss.planted+'">'+sapling(s.moss.planted)+'</g>',1.12);
   if(s.livery)svg+=g(x+121,y-12,line('M0 0V-122',ink,5)+line('M0 0V-122','#daae76',2)+g(0,-81,banner(s.livery),1.05));

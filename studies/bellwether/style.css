@@ -157,3 +157,9 @@ dialog:has(.wood){max-width:min(710px,95vw)}
 .market summary{cursor:pointer;padding:10px 0}
 .market p,.market strong{font-size:14px;line-height:1.35}
 @media(max-width:430px){.market .counter{grid-template-columns:1fr}.market article{display:grid;grid-template-columns:48px 1fr 1fr;align-items:center;gap:4px}.market article strong{grid-column:1/3;grid-row:2}.market article p{grid-row:3;grid-column:1/-1}.market article b{font-size:14px}.market .bed{font-size:14px}}
+.cast-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.cast-row button{padding:6px 0;min-width:0}
+@media(prefers-reduced-motion:no-preference){
+ .wake{animation:harbor-wake 3.8s ease-in-out infinite alternate}
+ @keyframes harbor-wake{from{transform:translateX(-3px);opacity:.74}to{transform:translateX(4px);opacity:1}}
+}

@@ -908,7 +908,9 @@ test('Shared Pond Watch earns a print and a craftable Committee Wind Chime',asyn
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('home-door');
   await page.locator('#interact').tap();
   await expect.poll(async()=>(await town())?.position?.room,{timeout:15000}).toBe('neighborhood');
-  const chime=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.neighborhood.yardItems.some(
+  // The server can acknowledge the door before the street has rendered.
+  // On reload even the pilot may still be mounting. Wait for the actual item.
+  const chime=()=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.neighborhood?.yardItems?.some(
    (item:any)=>item.texture==='home-committee-wind-chime-world'));
   await expect.poll(chime).toBe(true);
   await page.screenshot({path:info.outputPath('phone-pond-chime-yard.png')});
@@ -930,7 +932,7 @@ test('Completed Riverwalk opens a River Reed Runner that can be crafted and plac
   throw Error('Use the assigned disposable river furnishing ports.');
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const town=()=>page.evaluate(()=>(window as any).__pilot.town());
- const placed=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture);
+ const placed=()=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.home?.furniture);
  const errors:string[]=[];
  try{
   page.on('pageerror',error=>errors.push(error.message));

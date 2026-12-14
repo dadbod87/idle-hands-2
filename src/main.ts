@@ -2900,7 +2900,7 @@ function activate(stop: Stop) {
   if (stop.id === 'bridge' || stop.id === 'trail-gate' && !scene.bridgeRestored) {
     if (town) townUI!.showBridge();
     else{
-      openSharedTownChoice('Bridge committee','Help repair the shared bridge in practice town, or carry Pip’s parcel into Inkwood on the solo footbridge. Progress stays separate.');
+      openSharedTownChoice('Bridge committee','Repair the shared bridge in practice town, or carry Pip’s parcel across the solo footbridge. Your workshop in this browser has its own save.');
       parcel?.link('bridge');
     }
     return;

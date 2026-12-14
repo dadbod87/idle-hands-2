@@ -2594,7 +2594,22 @@ export class WorldScene extends Phaser.Scene {
         view.image.setTexture(meta.id).setOrigin(meta.foot.x/meta.width,meta.foot.y/meta.height);const o=this.occluders.find(o=>o.image===view.image);if(o){o.x=parcel.foot.x*TILE-(plot.planId?contractPlan(plot.planId).width*TILE/2:104);o.y=parcel.foot.y*TILE;o.width=plot.planId?contractPlan(plot.planId).width*TILE:208;o.height=plot.planId?contractPlan(plot.planId).height*TILE+20:240;}for(const box of meta.lightingWindows)this.streetWindows.push({...box,x:left+box.x,y:top+box.y});
         chimneys.push({plotId:plot.id,slot:view.slot,garden:{x:view.image.x,y:view.image.y,prop},x:left+meta.chimney.x,y:top+meta.chimney.y,depth:parcel.foot.y*TILE+.15});
       }else view.image.setTexture('future-home-site').setOrigin(.5,240/248);
-      if(plot?.yard){for(const a of yardAnchors(plot.planId??('legacy-'+homeExteriorForPlot(plot.id,plot.level).id))){const prop=plot.yard[a.slot];if(!prop||!isYardProp(prop))continue;const art=YARD_ART[prop],key=prop==='letterbox'?'letterbox-'+(plot.letterboxMotif??'leaf')+'-closed':art.art;const v=this.add.image((parcel.lot.x+a.x)*TILE,(parcel.lot.y+a.y)*TILE,key).setDisplaySize(art.width*TILE,art.height*TILE).setOrigin(.5,1).setDepth(Math.max((parcel.lot.y+a.y)*TILE,parcel.foot.y*TILE+.3));this.yardViews.push(v);}}
+      if(plot?.yard){
+        const plan=plot.planId??('legacy-'+homeExteriorForPlot(plot.id,plot.level).id);
+        for(const a of yardAnchors(plan)){
+          const prop=plot.yard[a.slot];
+          if(!prop||!isYardProp(prop))continue;
+          const art=YARD_ART[prop],key=prop==='letterbox'?'letterbox-'+(plot.letterboxMotif??'leaf')+'-closed':art.art;
+          // Front planters and post boxes were smaller than the surrounding
+          // flowers. Keep the foot fixed and leave the tighter side slots alone.
+          const size=a.slot.startsWith('front-')?(prop==='planter'?1.8:prop==='letterbox'?1.4:1):1;
+          const y=(parcel.lot.y+a.y)*TILE;
+          const v=this.add.image((parcel.lot.x+a.x)*TILE,y,key)
+            .setDisplaySize(art.width*TILE*size,art.height*TILE*size)
+            .setOrigin(.5,1).setDepth(Math.max(y,parcel.foot.y*TILE+.3));
+          this.yardViews.push(v);
+        }
+      }
       if(plot?.birdBox){
         const x=(parcel.foot.x+1.7)*TILE,y=(parcel.foot.y+.16)*TILE;
         const birdBox=this.add.image(x,y,'yard-alder-bird-box').setOrigin(.5,1).setDisplaySize(32,37).setDepth(y+.2);

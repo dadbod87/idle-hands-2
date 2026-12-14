@@ -147,7 +147,7 @@ export class BriarControls {
   const safe=pair===1?'Clear · hold':swing?'Queue hit':'Clear · wait';
   const label=this.pending?'Hit queued':this.busy?'Confirming':!view?'Connecting':!view.health?(mossward?'Retry at drill':'Retry at post'):
    phase==='warning'?(!briarThreat(view.player,view.foe.warning)?safe:step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':follow?'Queue hit':'Recovering'):
-   phase==='returning'?'Heading home':phase==='chase'?(pair===2?'One more!':'Guard up'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
+   phase==='returning'?(inHollow(view.player)?'Move to center':'Heading home'):phase==='chase'?(pair===2?'One more!':'Guard up'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const eat=canAct&&view.health<HOLLOW_HEALTH&&view.snack;
   const text=view?view.health+' / '+HOLLOW_HEALTH+' HP':'– HP';
   // Use the same windup as the simulation. A shared maximum scales the two openings.

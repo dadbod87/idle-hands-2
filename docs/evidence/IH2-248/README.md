@@ -645,3 +645,9 @@ Gathering and Making now use their existing level 5 ranks in the title office. A
 ![One rod and one bow in the comparison](mirror-landscape.png)
 
 A wide SVG viewport exposed neighboring poses in the traveler sheet. The portrait and comparison now fit the authored frame, and nested boot and cape layers keep their own size. Enlarging leaves room for the Bag heading and nameplate. Twelve Chrome cases passed across 320, 667 and 1280 CSS pixels, including checks on the visible frame width and position. The previous revision e2ae900e passed 947 unit checks with 85 skipped, plus design and plan checks.
+
+### Resume a tight bout before the long walk home
+
+When a corner has no safe counter, the Bailiff and Mossward still back away. Following into room for two chalk marks now lets the creature stop and turn. It pauses 320 ms and checks the current feet again before starting the full windup. A real retreat across the posts cannot turn back this way. The controls direct a resident still inside toward the center.
+
+A failing first test reproduced the unnecessary retreat. The new tests follow the Bailiff out of the west pocket on the second dodge, check that damage survives, and move during the Mossward's turn and again after its aim locks. All 102 Briar tests passed. Node 24 ran tools/briar/footwork-study.mjs with 100 91371 --fractional --cases --radius=.35 --step --finish-active --reenter. Across six orders there were no remaining timeouts in 4,200 simulated runs. At 300 through 800 ms all 2,400 earned full results. At 900, 1,000 and 1,100 ms the counts were 576, 537 and 152 of 600 respectively. These are scripted reactions, not a human playtest.

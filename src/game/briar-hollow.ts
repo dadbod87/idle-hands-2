@@ -88,6 +88,8 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
  const foe=state.foe;
  if(foe.phase==='cleared'||!state.health)return view;
  const clear=clearSegment('trail',foe.position,player,HOLLOW_WORLD);
+ const mossward=foe.variant==='mossward',wide=mossward||state.rematch==='sweep';
+ const attackRange=wide?2.9:trigger;
  // Finish an already committed swing even when the player dodges behind cover.
  const intent=pursuitIntent(foe.position,player,notice,inHollow(player),foe.phase!=='patrol',
   clear||foe.phase==='warning'||foe.phase==='opening'&&at<foe.until);
@@ -98,6 +100,16 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
   const position=advanceTowards(foe.position,next,elapsed*4.5);
   if(foe.yieldSpace&&inHollow(player)){
    // A courtesy retreat is not an abandoned bout. Preserve damage and the next attack.
+   // Turn back only when both dodge lanes have reopened. Give the player
+   // a beat to see the turn, then check the new target before locking aim.
+   const gap=distance(position,player);
+   const margin=Math.min(player.x-HOLLOW_POSTS.left,HOLLOW_POSTS.right-player.x,
+    player.y-HOLLOW_NORTH,HOLLOW_POSTS.y-player.y);
+   if(margin>=.8&&gap>=1.35&&gap<=attackRange&&clearSegment('trail',position,player,HOLLOW_WORLD)&&
+      counterSteps({kind:wide?'sweep':'lunge',from:position,target:player}).length===2){
+    return {...view,foe:{...foe,phase:'chase',position,until:at+320,yieldSpace:undefined},
+     message:wide?'Room to spar. Watch for the sweep.':'Room to spar. Watch for the rush.'};
+   }
    if(distance(position,home)<.001)return {...view,foe:{...readyFoe(foe.variant),health:foe.health}};
    return {...view,foe:{...foe,position}};
   }
@@ -141,8 +153,7 @@ export function stepHollowAt(state:BriarState,at:number,player:Point,facing=stat
  }
  if((foe.phase==='opening'||foe.phase==='chase')&&at<foe.until)return view;
  const gap=distance(foe.position,player);
- const mossward=foe.variant==='mossward',wide=mossward||state.rematch==='sweep';
- if(inHollow(player)&&clear&&gap<=(wide?2.9:trigger)+1e-9){
+ if(inHollow(player)&&clear&&gap<=attackRange+1e-9){
   const warning:NonNullable<HollowFoe['warning']>={kind:wide?'sweep':'lunge',from:foe.position,target:player};
   if(!counterSteps(warning).length){
    // Never issue a locked attack in a pinch point with no safe return.

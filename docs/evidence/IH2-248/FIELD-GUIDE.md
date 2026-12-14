@@ -156,3 +156,7 @@ In **Final appeal**, listen for one dry tap after your first clean dodge. Stay o
 ## Put your trade on your nameplate
 
 Gather 120 materials to become **Finder of Lost Things**, or collect 120 finished jobs to become **Reason the Shed Stands**. Old work counts. Choose **Journal → Skills & town progress**, review your level 5 title and press **Wear this title**. Open the Bag and enlarge your portrait to admire it. The building inspector would like his load-bearing pencil back.
+
+## When the Bailiff gives you room
+
+If you get wedged by the brush, head toward the center. Stay inside the posts. Your counter damage still counts, and the Bailiff can turn back as soon as there’s room to dodge on both sides. Wait for the fresh warning before you Step. The court has granted a short recess.

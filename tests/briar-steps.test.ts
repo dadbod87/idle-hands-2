@@ -59,3 +59,54 @@ test('making room preserves a landed counter, but actually leaving abandons it',
   assert.equal(state.rematch,'lunge');
  }
 });
+
+test('following a yielding Bailiff into space resumes the pair before it reaches home',()=>{
+ const base=startHollow();
+ const trapped={x:7.5,y:5.2};
+ let state=stepHollowAt({...base,rematch:'lunge',pairStep:2,
+  foe:{...base.foe,health:3,position:{x:10,y:5.2}}},50,trapped);
+ assert.equal(state.foe.phase,'returning');
+ for(let i=1;i<=10&&state.foe.phase==='returning';i++){
+  state=stepHollowAt(state,state.at+50,{x:trapped.x+i*.21,y:trapped.y});
+ }
+ assert.equal(state.foe.phase,'chase');
+ assert.equal(state.foe.health,3);
+ assert.equal(state.foe.warning,null);
+ assert.equal(state.foe.yieldSpace,undefined);
+ assert.equal(state.pairStep,2);
+ const resume=state.foe.until;
+ assert.ok(resume-state.at>=300);
+ const held=stepHollowAt(state,resume-1,state.player);
+ assert.deepEqual(held.foe,state.foe);
+ const windup=stepHollowAt(held,resume,held.player);
+ assert.equal(windup.foe.warning?.kind,'lunge');
+ assert.equal(counterSteps(windup.foe.warning!).length,2);
+ assert.equal(windup.foe.until-resume,1160);
+ const dodge=counterSteps(windup.foe.warning!)[0];
+ const clear=stepHollowAt(windup,windup.foe.until,dodge);
+ assert.equal(clear.foe.phase,'opening');
+ assert.equal(clear.health,base.health);
+ assert.equal(clear.foe.health,3);
+ assert.equal(clear.pairStep,1);
+});
+
+test('the Mossward checks the current feet after making room and never follows over the posts',()=>{
+ const base=startHollow(0,'mossward');
+ const player={x:12.5,y:10.7};
+ const returning={...base,foe:{...base.foe,position:{x:12.5,y:8.5},phase:'returning' as const,yieldSpace:true as const}};
+ const turn=stepHollowAt(returning,50,player);
+ assert.equal(turn.foe.phase,'chase');
+ assert.equal(turn.foe.warning,null);
+ assert.match(turn.message,/sweep/);
+ const newFeet={x:13.3,y:10.65};
+ const lock=stepHollowAt(turn,turn.foe.until,newFeet);
+ assert.deepEqual(lock.foe.warning,{kind:'sweep',target:newFeet,from:turn.foe.position});
+ assert.equal(lock.foe.until-turn.foe.until,1620);
+ const moving=stepHollowAt(lock,lock.at+50,player);
+ assert.deepEqual(moving.foe.warning,lock.foe.warning);
+ const left=stepHollowAt(turn,turn.foe.until,base.player);
+ assert.equal(left.foe.warning,null);
+ assert.equal(left.foe.yieldSpace,undefined);
+ const abandoned=stepHollowAt({...returning,foe:{...returning.foe,yieldSpace:undefined}},50,player);
+ assert.equal(abandoned.foe.phase,'returning');
+});

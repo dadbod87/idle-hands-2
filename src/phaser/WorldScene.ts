@@ -2316,12 +2316,12 @@ export class WorldScene extends Phaser.Scene {
       const {x:postX,y:postY}=BRIAR_PRACTICE_SIGN;
       const post=this.add.graphics().setPosition((postX+.5)*TILE,(postY+.5)*TILE).setDepth((postY+.5)*TILE-1);
       practiceMarker(post,false);
-      const hollowSign=(x:number,y:number,title:string)=>wayplate(this,x*TILE,y*TILE,title);
-      hollowSign(postX+.35,postY+.92,'Rematch');
+      const hollowSign=(x:number,y:number,title:string,fit=false)=>wayplate(this,x*TILE,y*TILE,title,false,fit);
+      hollowSign(postX+.35,postY+.92,'Rematch',true);
       const mossward=this.add.graphics({x:(MOSSWARD_POST.point.x+.5)*TILE,y:(MOSSWARD_POST.point.y+.5)*TILE})
        .setDepth((MOSSWARD_POST.point.y+.5)*TILE-1);
       practiceMarker(mossward,true);
-      hollowSign(MOSSWARD_POST.point.x+.82,MOSSWARD_POST.point.y+1.86,'Wide sweep');
+      hollowSign(MOSSWARD_POST.point.x+.5,MOSSWARD_POST.point.y+1.86,'Wide sweep',true);
       hollowSign(BRIAR_PRINT_STOP.point.x+.36,BRIAR_PRINT_STOP.point.y+1.03,'Print press');
       for(const [x,y,kind] of [[7.3,6.8,'birch'],[18.5,6.9,'oak'],[5.3,14.25,'oak'],[20.5,14.3,'fruit']] as const){
         const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!;

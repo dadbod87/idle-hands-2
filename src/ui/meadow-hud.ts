@@ -99,7 +99,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   const cast=currentCast(performance.now());
   const health=cast&&cast.age<900?priorHP:huntHealth(self,phase.beat);
   if(life.value!==health)life.value=health;
-  const recent=self&&!(self.health===0&&health===60)&&(!cast||cast.age>=900);
+  const recent=self&&(spent||!!cast)&&!(self.health===0&&health===60)&&(!cast||cast.age>=900);
   const change=recent?self.change:undefined;
   const result=change?change>0?'+'+change:'−'+Math.abs(change):recent&&self.move==='shelter'?'✓':'';
   if(delta.textContent!==result)delta.textContent=result;

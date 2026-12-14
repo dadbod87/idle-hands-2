@@ -50,6 +50,7 @@ try{
   assert.equal(spark.fight.you.dealt,8);
   assert.equal(spark.fight.echo,false);
   await move(b,'spark').waitFor();
+  assert.equal(await b.locator('#meadow-fight .vitality small').innerText(),'');
   const late=await hold(b,'spark',async()=>{
    await b.locator('.meadow-instruction').filter({hasText:'Lightning · dodge or Shelter'}).waitFor();
    await shot(b,'pending');

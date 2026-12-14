@@ -1,3 +1,4 @@
+import type {LabelBounds} from '../art/resident-labels.ts';
 import type Phaser from 'phaser';
 import {dodgeSteps} from '../art/meadow-steps.ts';
 import {clearMark,STORM_RADIUS,MEADOW_RADIUS} from '../game/stormhart.ts';
@@ -6,6 +7,7 @@ import type {Point} from '../game/world.ts';
 
 export class StormExchange{
  private lastMark?:Point;
+ private ring?:LabelBounds;
  private steps:Point[]=[];
  private ground:Phaser.GameObjects.Graphics;
  private effects:Phaser.GameObjects.Graphics;
@@ -19,13 +21,15 @@ export class StormExchange{
   this.enemy=number();this.self=number();this.receipt=number();
  }
  // Nameplates are laid out after the exchange and normally draw over it.
- reserveCaptions(bounds:Phaser.Geom.Rectangle[]){
+ reserveCaptions(bounds:LabelBounds[]){
+  if(this.ring)bounds.push(this.ring);
   for(const label of [this.self,this.enemy,this.receipt])if(label.visible)bounds.push(label.getBounds());
  }
  draw(player:Point|undefined,motion:boolean,hartRest:Point,now=performance.now(),camera?:Phaser.Geom.Rectangle){
   const cast=currentCast(now),g=this.effects;
   this.enemy.setVisible(false);this.self.setVisible(false);g.clear();
   this.receipt.setVisible(false);this.ground.clear();
+  this.ring=undefined;
   if(!player)return;
   const feetX=(player.x+.5)*32,feetY=(player.y+.5)*32;
   // Leave space for tall hats, the local name and a simultaneous hit on
@@ -76,6 +80,7 @@ export class StormExchange{
   const mark=counterMark(now);
   if(mark&&Math.hypot((player.x+.5)*32-center.x,(player.y+.5)*32-center.y)<=MEADOW_RADIUS*32&&(!cast||cast.age>=MARK_REVEAL_MS)){
    const x=(mark.x+.5)*32,y=(mark.y+.5)*32,r=STORM_RADIUS*32;
+   this.ring={left:x-r,right:x+r,top:y-r,bottom:y+r};
    const safe=clearMark(mark,player),tone=safe?0x95ffe2:0xffcf75;
    this.ground.fillStyle(0xc84626,safe?.10:.23).fillCircle(x,y,r);
    this.ground.lineStyle(4,0x312637,.72).strokeCircle(x,y,r);

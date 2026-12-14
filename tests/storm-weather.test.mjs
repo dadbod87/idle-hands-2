@@ -145,3 +145,26 @@ test('a still Shelter counter leaves room for both nameplates and stays put when
   }
  }
 });
+
+test('a private counter ring keeps nearby names off the dodge boundary until it clears',()=>{
+ const ink=new Proxy({}, {get:()=>()=>ink});
+ const label={visible:false,setOrigin(){return this},setDepth(){return this},setVisible(v){this.visible=v;return this}};
+ const exchange=new StormExchange({add:{graphics:()=>ink,text:()=>({...label})}});
+ const mark=MEADOW.point,now=150000,x=(mark.x+.5)*32,y=(mark.y+.5)*32;
+ meadowSignal({clock:now,version:10,fight:{start:now,last:now,hp:28,max:32,you:{mark}},restUntil:0},now);
+ const boxes=[];
+ exchange.draw(mark,false,hartAnchor(0),now);
+ exchange.reserveCaptions(boxes);
+ assert.equal(boxes.length,1);
+ const [ring]=boxes;
+ assert.ok(ring.left<x-32&&ring.right>x+32&&ring.top<y-32&&ring.bottom>y+32);
+ const camera={left:x-160,right:x+160,top:y-195,bottom:y+195};
+ const names=[{id:'self',x,y,width:36,height:21,priority:2},{id:'Hazel',x:x-20,y,width:40,height:21}];
+ const placed=residentLabels(camera,{x,y},names,boxes);
+ assert.equal(placed.size,2);
+ for(const pos of placed.values())assert.ok(pos.y<ring.top||pos.y-21>ring.bottom);
+ exchange.draw(mark,false,hartAnchor(0),now+ABANDON);
+ const after=[];
+ exchange.reserveCaptions(after);
+ assert.deepEqual(after,[]);
+});

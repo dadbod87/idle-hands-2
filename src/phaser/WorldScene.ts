@@ -9,7 +9,7 @@ import {chargeLane} from './ChargeLane.ts';
 import {Outfit} from './Outfit.ts';
 import type {Dress} from '../game/traveler-style.ts';
 import {gameMotion} from '../ui/motion-preference.ts';
-import {neighborMarkers,residentLabels} from '../art/resident-labels.ts';
+import {neighborMarkers,residentLabels,type LabelBounds} from '../art/resident-labels.ts';
 import {HitLabel} from './HitLabel.ts';
 import {contactText} from '../game/field-contact.ts';
 import {hopperLabels,hopperBar} from '../art/combat-readout.ts';
@@ -2966,7 +2966,7 @@ export class WorldScene extends Phaser.Scene {
       names.push({id:'town:'+id,label,x:image.x,y:image.y,width:label.width,height:label.height,wave:false,hidden,priority:-1});
     }
     if(names.length){
-      const bubbles=Array.from(this.speechLabels.values(),s=>s.label.getBounds());
+      const bubbles:LabelBounds[]=Array.from(this.speechLabels.values(),s=>s.label.getBounds());
       if(this.localWaveLabel?.visible)bubbles.push(this.localWaveLabel.getBounds());
       this.commonsLife?.reserveCaptions(bubbles);
       const positions=residentLabels(cameraView,{x,y,clearance:this.headClearance(this.residentId)},names,[...bubbles,...markerBounds]);

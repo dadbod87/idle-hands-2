@@ -51,7 +51,7 @@ export class TownCommonsLife{
  private showingCast=false;
  private hartY=0;
  private exchange?:StormExchange;
- reserveCaptions(bounds:Phaser.Geom.Rectangle[]){this.exchange?.reserveCaptions(bounds);}
+ reserveCaptions(bounds:ViewBounds[]){this.exchange?.reserveCaptions(bounds);}
  private hart?:Phaser.GameObjects.Graphics;
  private cue:ReturnType<typeof meadowCue>='none';
  private readonly surface:Phaser.Scene;

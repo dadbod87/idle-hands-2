@@ -18,7 +18,13 @@ for(const shape of[{name:'2k',width:2560,height:1440,player:'Aster'},{name:'phon
  await expect(fence.locator('.current')).toContainText('Left · Painted pickets');
  expect(await fence.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  await fence.screenshot({path:out+'/housing-game-'+shape.name+'-finishes.png'});
+ const yardBeforePin=(await state(page)).plot.yard;
+ await fence.locator('[data-fence-choice=rail]').click();
+ await expect(fence.locator('summary')).toHaveText('Fence · Split rails');
+ expect((await state(page)).plot.yard).toEqual(yardBeforePin);
  await fence.locator('summary').click();
+ await fence.locator('[data-fence-choice=auto]').click();
+ await expect(fence.locator('summary')).toHaveText('Fence · Painted pickets');
  const original=side==='side-left'?'side-right':'side-left';
  await page.locator('[data-yard-slot="'+original+'"][data-yard-prop=planter]').click();
  await expect.poll(async()=>(await state(page)).plot.yard[original]).toBe('planter');

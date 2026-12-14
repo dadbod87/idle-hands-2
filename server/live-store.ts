@@ -1,3 +1,4 @@
+import type {BorderFinish} from '../src/game/garden-fence.ts';
 import {lowerRecoverySchema,type LowerRecovery} from '../src/game/lower-recovery.ts';
 import type {BriarVariant} from '../src/game/briar-hollow.ts';
 import {KILN_SCREEN_ID,KILN_SCREEN_UNLOCK} from '../src/game/kiln-screen.ts';
@@ -71,7 +72,7 @@ import {clearSegment, canStand, worlds, INKWOOD_GLASSHOUSE, TRAIL_LANDMARK_IDS, 
 import { PLOT_CLAIM_KITS, PLOT_UPGRADE_KITS, MAINTENANCE_MS, MAINTENANCE_COST, BRIDGE_BUILD_MS, TRAIL_PENNANT_AWARD } from '../src/game/town-rules.ts';
 
 export type TownPosition = { room: Room; position: Point; homePlotId?: string; districtId?:string };
-export type TownPlot = { birdBox?:true; id: string; ownerId: string; ownerName: string; level: 1 | 2; placements: WorkshopState['placements'];workroomPlacements:HomeLayout['workroomPlacements']; pennantOwned:boolean;letterboxMotif:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;construction?:string|null;housingRevision?:number;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true };
+export type TownPlot = { fenceFinish?:BorderFinish; birdBox?:true; id: string; ownerId: string; ownerName: string; level: 1 | 2; placements: WorkshopState['placements'];workroomPlacements:HomeLayout['workroomPlacements']; pennantOwned:boolean;letterboxMotif:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;construction?:string|null;housingRevision?:number;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true };
 export type MaintenanceLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
 export type TownSnapshot = {
   collectorGaugeOwned?:true;
@@ -292,7 +293,7 @@ export class TownStore {
   }
   private snapshotFromRows(data:SnapshotRows,now:number,confirmedPosition?:()=>TownPosition|undefined):TownSnapshot {
     const player=data.player,id=player.id,key=seasonKey(now);
-    const plots:TownPlot[] = data.plots.map(p => ({ ...(p.mounted_bird_box?{birdBox:true as const}:{}),id:p.id,ownerId:p.owner_id,ownerName:p.name,level:p.level as 1|2,placements:p.placements,workroomPlacements:p.workroom_placements,pennantOwned:p.pennant_owned,planId:p.plan_id,yard:p.yard,housingRevision:p.housing_revision,letterboxMotif:(MOTIFS as readonly unknown[]).includes(p.letterbox_motif)?p.letterbox_motif as LetterboxMotif:null }));
+    const plots:TownPlot[] = data.plots.map(p => ({ ...(p.fence_finish?{fenceFinish:p.fence_finish}:{}), ...(p.mounted_bird_box?{birdBox:true as const}:{}),id:p.id,ownerId:p.owner_id,ownerName:p.name,level:p.level as 1|2,placements:p.placements,workroomPlacements:p.workroom_placements,pennantOwned:p.pennant_owned,planId:p.plan_id,yard:p.yard,housingRevision:p.housing_revision,letterboxMotif:(MOTIFS as readonly unknown[]).includes(p.letterbox_motif)?p.letterbox_motif as LetterboxMotif:null }));
     const position=canonicalHomePosition(confirmedPosition?.()??player.position,plots,{allowFirstAidRoom:true});
     const visited=isHome(position.room)?plots.find(p=>p.id===position.homePlotId):undefined;
     const projection=data.plots.find(p=>p.id===visited?.id);

@@ -1,3 +1,4 @@
+import type {BorderFinish} from '../game/garden-fence.ts';
 import {hallStation,pumpworksHall} from './PumpworksHall.ts';
 import {homeItemArt,carpentryDirectory} from '../art/joinery.ts';
 import {squareFront} from './SquareFront.ts';
@@ -342,9 +343,9 @@ export class WorldScene extends Phaser.Scene {
   districtId?:string;private loadedDistrictId?:string;
   private residentialLife?:ResidentialLife;
   private streetPlotKey='';private streetWindows:Array<{x:number;y:number;width:number;height:number}>=[];
-  private streetPlots:Array<{id:string;ownerId:string|null;ownerName?:string;level:1|2;planId?:string|null;yard?:Record<string,string|null>;letterboxMotif?:string|null;birdBox?:true}>=[];private streetDirty=true;
+  private streetPlots:Array<{fenceFinish?:BorderFinish;id:string;ownerId:string|null;ownerName?:string;level:1|2;planId?:string|null;yard?:Record<string,string|null>;letterboxMotif?:string|null;birdBox?:true}>=[];private streetDirty=true;
   private streetViews:Array<{slot:number;plotId:string|null;image:Phaser.GameObjects.Image;boundary:Phaser.GameObjects.Image;gate?:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text}>=[];
-  set neighborhoodPlots(value:typeof this.streetPlots){const key=JSON.stringify(value.map(p=>[p.id,p.ownerId,p.ownerName,p.level,p.planId,p.yard,p.letterboxMotif,p.birdBox]));if(key===this.streetPlotKey)return;this.streetPlotKey=key;this.streetPlots=value;this.streetDirty=true;}
+  set neighborhoodPlots(value:typeof this.streetPlots){const key=JSON.stringify(value.map(p=>[p.id,p.ownerId,p.ownerName,p.level,p.planId,p.yard,p.fenceFinish,p.letterboxMotif,p.birdBox]));if(key===this.streetPlotKey)return;this.streetPlotKey=key;this.streetPlots=value;this.streetDirty=true;}
   homePlotId?:string;homeOwnerName='Resident';homeLevel=1;houseLevel=0;
   onSteer?:()=>void;
   private loadedHomePlotId?:string;private houseView?:Phaser.GameObjects.Image;
@@ -2582,7 +2583,7 @@ export class WorldScene extends Phaser.Scene {
       view.plotId=plot?.id??null;view.boundary.setVisible(!!plot);view.gate?.setVisible(!!plot);
       if(plot){const meta=homeExteriorForPlot(plot.id,plot.level,plot.planId),left=parcel.foot.x*TILE-meta.foot.x,top=parcel.foot.y*TILE-meta.foot.y;
         finishHouse(this,meta);
-        const {finish,prop}=gardenFence(plot.id,plot.yard);
+        const {finish,prop}=gardenFence(plot.id,plot.yard,plot.fenceFinish);
         const rails=propertyBorder(this,finish,false),gate=propertyBorder(this,finish,true);
         if(rails&&gate){
           const footprint=plot.planId?contractPlan(plot.planId):parcel.building;

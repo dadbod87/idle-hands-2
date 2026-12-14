@@ -15,6 +15,29 @@ test('playable housing current inventory and durable construction',{skip:!url},a
  const confirm=async(id='aster',target='pocket-cottage-1')=>{const q=await quote(id,target);const raw={kind:'housing-confirm',quoteId:q.id,id:randomUUID(),expectedRevision:q.revision};const r=await store.execute(id,raw,registry);assert.ok(r.ok,r.message);return{r,raw};};
  const finish=async()=>{now+=6*H;const r=await act('aster',{kind:'housing-finish'});assert.ok(r.ok,r.message);return r;};
  try{
+ await t.test('pin an earned fence without moving the planter, reject forged or stale edits and resume automatic',async()=>{
+  await confirm();await finish();
+  const before=await store.snapshot('aster'),plotId=before.plot!.id;
+  const raw={kind:'housing-fence',plotId,finish:'rail',expectedRevision:before.workshop.revision,id:randomUUID()};
+  assert.equal(before.plot!.fenceFinish,undefined);
+  for(const finish of ['brass','unlisted','toString']){
+   assert.equal((await act('aster',{kind:'housing-fence',plotId,finish})).ok,false);
+  }
+  assert.equal((await act('bea',{kind:'housing-fence',plotId,finish:'rail'})).ok,false);
+  assert.equal((await act('aster',{kind:'housing-fence',plotId,finish:'rail'},rental)).ok,false);
+  const result=await store.execute('aster',raw,registry);
+  assert.ok(result.ok,result.message);
+  assert.equal((await store.execute('aster',raw,registry)).replayed,true);
+  assert.equal((await store.execute('aster',{...raw,id:randomUUID(),finish:null},registry)).ok,false);
+  const visitor=new TownStore(pool,{now:()=>now});
+  assert.equal((await visitor.snapshot('bea')).plots.find(p=>p.id===plotId)?.fenceFinish,'rail');
+  const pinned=await store.snapshot('aster');
+  assert.equal(pinned.workshop.revision,before.workshop.revision+1);
+  assert.deepEqual(pinned.workshop.owned,before.workshop.owned);
+  assert.deepEqual(pinned.plot!.yard,before.plot!.yard);
+  assert.ok((await act('aster',{kind:'housing-fence',plotId,finish:null})).ok);
+  assert.equal((await visitor.snapshot('bea')).plots.find(p=>p.id===plotId)?.fenceFinish,undefined);
+ });
  await t.test('review is free, old shortcuts refuse, fixed paid deadline and late finish preserve rental/ordinary work',async()=>{const before=await store.snapshot('aster');assert.equal((await act('aster',{kind:'claim-plot'})).ok,false);const q=await quote();assert.equal(q.totalKits,12);assert.deepEqual((await store.snapshot('aster')).workshop,before.workshop);const {r,raw}=await confirm();assert.equal(r.snapshot.plot,null);assert.equal(r.snapshot.workshop.bridgeKits,36);const ready=r.snapshot.housing.build.readyAt;assert.equal((await act('aster',{kind:'housing-finish'})).ok,false);const replay=await store.execute('aster',raw,registry);assert.ok(replay.replayed);assert.equal(replay.snapshot.workshop.bridgeKits,36);now+=7*24*H;const done=await act('aster',{kind:'housing-finish'});assert.ok(done.ok,done.message);assert.equal(done.snapshot.plot!.planId,'pocket-cottage-1');assert.equal(done.snapshot.plot!.level,1);assert.equal(done.snapshot.housing.build,null);assert.equal((await pool.query('select (build->>\'readyAt\')::bigint as at from ih2.housing_builds')).rows[0].at,String(ready));});
  await t.test('expired, foreign, forged and stale quotes never spend; latest review is exact even at identical clock',async()=>{const q=await quote();const second=await quote('aster','garden-studio-2');assert.equal(second.target,'garden-studio-2');assert.equal((await act('bea',{kind:'housing-confirm',quoteId:q.id})).ok,false);assert.equal((await act('aster',{kind:'housing-confirm',quoteId:q.id,price:0})).ok,false);now+=120000;assert.equal((await act('aster',{kind:'housing-confirm',quoteId:q.id})).ok,false);const fresh=await quote();await act('aster',{kind:'place',slot:'north-west',prop:'planter'},rental);assert.equal((await act('aster',{kind:'housing-confirm',quoteId:fresh.id})).ok,false);assert.equal((await store.snapshot('aster')).workshop.bridgeKits,48);});
  await t.test('two owners reserve one reviewed address once, loser keeps all kits',async()=>{const a=await quote('aster','pocket-cottage-1','1'),b=await quote('bea','porch-house-1','1');const rows=await Promise.all([act('aster',{kind:'housing-confirm',quoteId:a.id}),act('bea',{kind:'housing-confirm',quoteId:b.id})]);assert.equal(rows.filter(r=>r.ok).length,1);assert.deepEqual(rows.map(r=>r.snapshot.workshop.bridgeKits).sort(),[36,48]);assert.equal((await pool.query('select count(*)::int n from ih2.housing_builds')).rows[0].n,1);});

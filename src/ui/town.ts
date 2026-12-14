@@ -153,7 +153,7 @@ export class TownUI {
     for(const stop of stops){
      const address=stop.number+' '+stop.street;
      const style=fenceNames[stop.finish];
-     const clue=stop.prop?PROPS[stop.prop].name+' · front '+stop.side:'Street finish';
+     const clue=stop.chosen?'Owner’s choice':stop.prop?PROPS[stop.prop].name+' · front '+stop.side:'Street finish';
      const walkTo=this.button('Walk to '+address+' · '+style,()=>{
       if(this.client.snapshot?.position.districtId!==district)return;
       this.host.go?.('neighborhood',HOME_SITE_PREFIX+stop.slot,()=>{

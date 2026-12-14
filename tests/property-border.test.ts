@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import type Phaser from 'phaser';
-import {gardenFence,yardFinishes,gardenWalk} from '../src/game/garden-fence.ts';
+import {gardenFence,yardFinishes,gardenWalk,canChooseFence} from '../src/game/garden-fence.ts';
 import {propertyBorder} from '../src/phaser/PropertyBorder.ts';
 import {PARCELS,plotAtAddress} from '../src/game/neighborhood.ts';
 
@@ -56,4 +56,18 @@ test('garden walk stays in the chosen block and favors distinctive front display
  assert.deepEqual(gardenWalk([...plots].reverse(),'1'),stops);
  assert.deepEqual(gardenWalk(plots,'2').map(s=>s.slot),[1]);
  assert.deepEqual(gardenWalk(plots,'3'),[]);
+});
+
+test('all eight pinned finishes follow earned designs independently of the firefly habitat',()=>{
+ for(const {prop,left,right} of yardFinishes)for(const finish of [left,right]){
+  assert.equal(canChooseFence(finish,{[prop]:0}),false);
+  assert.equal(canChooseFence(finish,{[prop]:1}),true);
+  const yard={'front-left':'planter'};
+  assert.deepEqual(gardenFence('2',yard,finish),{finish,prop:'planter',side:'left'});
+  assert.deepEqual(gardenFence('2',undefined,finish),{finish,prop:null,side:null});
+  const [first]=gardenWalk([{id:'1'},{id:'2',fenceFinish:finish}],'1');
+  assert.equal(first.slot,2);
+  assert.equal(first.finish,finish);
+  assert.equal(gardenFence('2',yard,null).finish,'picket');
+ }
 });

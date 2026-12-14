@@ -56,7 +56,9 @@ export function housingPanel(body:HTMLElement,client:TownClient,view:HousingView
   heading.dataset.yardHeading='';
   heading.tabIndex=-1;
   body.append(heading,p('Place an item from your Bag, or move one to an empty spot. Arranging is free.'));
-  body.append(fencePreview(own));
+  body.append(fencePreview(own,s.workshop.owned,finish=>{
+   if(!client.isSaving)act({kind:'housing-fence',plotId:own.id,finish,expectedRevision:s.workshop.revision});
+  }));
   const anchors=yardAnchors(own.planId??'legacy-'+(own.level===2?'home-expanded-exterior':'home-starter-exterior'));
   const empty=anchors.filter(({slot})=>!own.yard?.[slot]);
   const placeable=YARD_PROPS.map(prop=>({

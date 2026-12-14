@@ -343,3 +343,28 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
 .saved-looks .look-editor [role=alert]:empty{display:none}
 .saved-looks .look-editor [role=alert]{color:#7a3025}
 .saved-looks .look-editor[hidden],.saved-looks .look-editor label[hidden],.traveler-style>button[hidden]{display:none}
+
+/* Brass edges and a deep green binding frame the playable map. */
+.shell>header {
+  color:#fff4d7;
+  background:linear-gradient(110deg,#173832,#224d43 70%,#1d413c);
+  border-bottom-color:#dcba74;
+  box-shadow:inset 0 -1px #836238;
+}
+.shell>header .brand-mark {
+  color:#1b3934;
+  border-color:#24362e;
+  background:linear-gradient(125deg,#f5d99a,#d9ad61);
+  box-shadow:0 0 0 1px #dbb971,2px 3px 0 #0b231d;
+}
+.shell>header :is(.brand .eyebrow,h1 span,.pilot-tag) {color:#f3d397}
+.shell>header .pilot-tag span {color:#fff4d7}
+.shell>header button:focus-visible {outline-color:#ffdb83}
+.shell>footer {
+  color:#253e38;
+  background:linear-gradient(#fff5d9,#f0e1bf);
+  border-top-color:#82663e;
+  box-shadow:inset 0 2px #ffeac0;
+}
+.shell>footer nav button.primary:enabled {color:#fff5d9;background:#20594e}
+.shell>footer nav button.primary:enabled:hover {background:#153e36}

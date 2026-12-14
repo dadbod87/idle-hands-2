@@ -787,3 +787,9 @@ The first two gradients pushed too far into the oak’s sunlit center. After res
 Seven original square illustrations layer light over the boughs, separate the forked crown and keep all three pines standing after collection. The stake has a ribbon and two small leaves. Only the scene’s source paths changed. Texture keys, feet, dimensions and saved availability are unchanged. The archived carpentry and gardening art remains intact.
 
 The local build, 966 active unit checks and ten browser checks passed. Captured day, dusk and night in Chromium at 320 and 1440 pixels. These are synthetic checks.
+
+### Ink and brass wayfinding
+
+The header and action tray now share the deep teal, cream and brass palette of the supplied quay study. Dark signs mark local destinations, gold signs point to other districts, and the starter supplies retain their pointers. Dynamic survey tags and hidden prompts have no detached frames. No new interaction region or authority.
+
+The local build and ten focused Chromium checks passed, including enlarged text, zoom and tight screens. Compared the same viewpoint at day, dusk and night on 1440 and 320 pixel layouts. The visual comparison is a square sample. Other districts, gear and actors still need their own review.

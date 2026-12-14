@@ -175,4 +175,4 @@ Once Pip, Jun or Marlow signs your solo guestbook, find them in **Places** and a
 
 ## Share a hunt, keep your footing
 
-In the company’s South Meadow, the broken white circle marks the hunting ground. The solid amber ring belongs to you. Follow a small arrow out of that ring, stay inside the white line and wait for the clear check mark before attacking again. A teammate’s hit appears below your instructions. Prefer to stand your ground? Shelter can restore health and counter lightning.
+In the company’s South Meadow, the broken white circle marks the hunting ground. The solid amber ring belongs to you. Follow a small arrow out of that ring, stay inside the white line and wait for the clear check mark before attacking again. A teammate’s hit appears below your instructions. Prefer to stand your ground? Shelter can restore health and counter lightning. Even at full health, a guard on the lightning beat sends damage back. Look for the counter number below the next instruction. Echo sounds like two taps on glass. A clean dodge makes a rising whistle. Adjust both with combat volume.

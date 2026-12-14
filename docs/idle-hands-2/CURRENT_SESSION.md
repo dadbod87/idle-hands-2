@@ -1,3 +1,7 @@
+## December 14 · Shelter and the night workshop
+
+Resume on feat/stormhart-footwork at 803aa62e or its descendant. IH2-248 remains active. Check the [Mac handoff](handoffs/2026-12-14-mac.md) before starting any tests. In company play, take two residents to [South Meadow](../evidence/IH2-248/README.md#two-feet-two-forecasts). Compare stepping clear on desktop with a reduced-motion phone using Shelter. In solo play, try a late shift under [the workshop window](../evidence/IH2-248/README.md#after-the-shop-shuts). The full browser runs, handheld review, uncoached combat sessions and hosted checks remain separate from these focused results.
+
 ## December 14 · Guest conversations and combat spacing
 
 IH2-248 is still active on feat/stormhart-footwork. Resume at af322e76 or a descendant. Read the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting any simulations or browser suites. See [Table talk](../evidence/IH2-248/README.md#supper-with-the-neighbors) for the guest flow. Physical handheld and uncoached combat reviews remain open.

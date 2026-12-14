@@ -1,3 +1,11 @@
+## December 14 · The night shift
+
+The workshop has a moonlit window, warm sconces and a view of the pines. Rain stays on the far side of the glass. The Bright idea lamp has finally worked out where the floor is.
+
+In the company’s South Meadow, your own dodge ring stays visible with reduced motion. Other players’ hits leave room for your next move. Listen for Echo’s two glass taps, the rising sound of a dodge and the ring of a lightning counter. Shelter reports how much damage it sends back, even at full health.
+
+Back in town, your guests remember the biscuit inquiry. The last ruling comes with a picture. Trade promotions have their own chime and the bench keeps your new Making rank with your finished order.
+
 ## December 14 · A table for two
 
 In the solo Journal, choose two guests who have signed your guestbook and listen in. Fifteen conversations are available. Apparently the Bailiff gives parking tickets to chairs. If you’re missing a guest, Table talk can take you to the right room plan.

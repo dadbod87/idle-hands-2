@@ -15,6 +15,18 @@ for(const shape of[{name:'2k',width:2560,height:1440,player:'Aster'},{name:'phon
  await expect(fence.locator('summary')).toHaveText('Fence · Painted pickets');
  await fence.locator('summary').click();
  await expect(fence.locator('figure')).toHaveCount(8);
+ const frontage=()=>fence.locator('canvas[height="404"]');
+ await expect(frontage()).toHaveCount(8);
+ const previewBefore=(await state(page)).plot;
+ const views=fence.getByRole('navigation',{name:'Preview fence finishes'});
+ await views.getByRole('button',{name:'Garden'}).click();
+ await expect(views.getByRole('button',{name:'Garden'})).toHaveAttribute('aria-pressed','true');
+ await views.getByRole('button',{name:'Gate'}).click();
+ await expect(fence.locator('canvas[height="94"]')).toHaveCount(8);
+ await views.getByRole('button',{name:'House'}).click();
+ await expect(frontage()).toHaveCount(8);
+ expect((await state(page)).plot).toEqual(previewBefore);
+ await expect(fence.locator('[data-fence-choice=tide]')).toHaveCount(0);
  await expect(fence.locator('.current')).toContainText('Left · Painted pickets');
  expect(await fence.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  await fence.screenshot({path:out+'/housing-game-'+shape.name+'-finishes.png'});

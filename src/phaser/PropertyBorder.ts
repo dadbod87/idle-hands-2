@@ -246,7 +246,16 @@ export function frontWalk(scene:Phaser.Scene,slot:number,x:number,y:number,finis
  if(!scene.textures.exists(key)){
   const tile=scene.textures.createCanvas(key,288,128);
   if(!tile)return;
-  const c=tile.context;c.translate(144,42);c.lineJoin='round';
+  paintWalk(tile.context,variant);
+  tile.refresh();
+ }
+ if(existing)return existing.setTexture(key);
+ return scene.add.image(x,y-42,key).setOrigin(.5,0).setDepth(-850);
+}
+
+// Preview the same layers, scale and door anchor as the shared street.
+function paintWalk(c:Brush,variant:number){
+  c.translate(144,42);c.lineJoin='round';
   let seed=1903+variant*59;
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   for(const sign of [-1,1]){
@@ -296,8 +305,17 @@ export function frontWalk(scene:Phaser.Scene,slot:number,x:number,y:number,finis
    }
    c.restore();
   }
-  tile.refresh();
- }
- if(existing)return existing.setTexture(key);
- return scene.add.image(x,y-42,key).setOrigin(.5,0).setDepth(-850);
+}
+export function frontageSample(style:BorderFinish,house:HTMLCanvasElement|null,foot:{x:number;y:number},sx:number,sy:number){
+ const canvas=document.createElement('canvas');
+ canvas.width=352;canvas.height=404;canvas.setAttribute('aria-hidden','true');
+ const c=canvas.getContext('2d')!;
+ c.translate(176,313);
+ const zoom=Math.min(1.1,1.32/sx,1.18/sy,300/foot.y);
+ c.scale(zoom,zoom);
+ c.save();c.translate(-144,-42);paintWalk(c,Object.keys(fenceNames).indexOf(style));c.restore();
+ c.save();c.scale(sx,sy);c.translate(-128,-260);paint(c,style,false);c.restore();
+ if(house)c.drawImage(house,-foot.x,-foot.y);
+ c.save();c.scale(sx,1);c.translate(-128,-77);paint(c,style,true);c.restore();
+ return canvas;
 }

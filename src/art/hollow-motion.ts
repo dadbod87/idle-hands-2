@@ -1,3 +1,4 @@
+import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 import {SWEEP_HALF_ANGLE} from '../game/lower-pumpworks.ts';
 
 // Travel through the marked sector during the last beat. This is a warning
@@ -37,4 +38,21 @@ export function bailiffBeat(phase:string,now:number,left:number,reduced:boolean)
 export function mosswardBeat(phase:string,left:number,reduced:boolean){
  if(reduced||!Number.isFinite(left)||phase!=='warning'||left<=0)return 0;
  return left>1190?1:left>730?2:left>370?3:left>210?4:left>140?5:left>70?6:7;
+}
+
+
+type Actor=BriarPracticeView['field']['foe'];
+type Footing=Pick<Actor,'phase'|'position'>;
+
+// Travel is in world tiles. The server also uses 'chase' for the pause after
+// a blow. Plant both feet there and never count a rush landing as a walk.
+export function hollowGait(previous:Footing|null,next:Footing,cycle:number,reduced:boolean){
+ const walking=next.phase==='patrol'||next.phase==='returning'||next.phase==='chase';
+ if(!previous||!walking||previous.phase==='warning')return {cycle:0,stride:0,look:0};
+ const dx=next.position.x-previous.position.x,dy=next.position.y-previous.position.y;
+ const distance=Math.hypot(dx,dy);
+ if(!Number.isFinite(distance)||distance<1e-6||distance>1)return {cycle:0,stride:0,look:0};
+ const progress=(cycle+distance/(next.phase==='returning'?1.4:1))%1;
+ return {cycle:progress,stride:reduced?0:Math.round(2*Math.sin(2*Math.PI*progress)),
+  look:Math.abs(dx)<distance*.22?0:Math.sign(dx)};
 }

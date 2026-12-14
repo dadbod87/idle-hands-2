@@ -1,5 +1,5 @@
 import {hollowCount} from '../art/hollow-count.ts';
-import {mosswardBeat,bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
+import {hollowGait,mosswardBeat,bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
 import {briarBoundary} from './BriarBoundary.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
@@ -28,6 +28,7 @@ export class BriarHollowArt {
  private readonly sweep:Phaser.GameObjects.Graphics;
  private recoilAt=-Infinity;
  private recoilSide=0;
+ private readonly highChalk:Phaser.GameObjects.Graphics;
  private readonly lane:Phaser.GameObjects.Graphics;
  private readonly dust:Phaser.GameObjects.Graphics;
  private dodgedAt=-Infinity;
@@ -38,6 +39,7 @@ export class BriarHollowArt {
  private fireflyElapsed=0;
  private lastFireflyFrame=-1;
  private view:Foe|null=null;
+ private gaitCycle=0;
  private phase:Foe['phase']|null=null;
  private health=0;
  private previous?:Parameters<typeof combatReadout>[1];
@@ -71,6 +73,7 @@ export class BriarHollowArt {
   this.pressMark=scene.add.graphics().setPosition(press.x,press.y-43).setDepth(press.y+1).setVisible(false);
   this.pressMark.fillStyle(0xf2cb7d,1).fillTriangle(-7,-7,7,-7,0,0);
   this.pressMark.lineStyle(2,0x705435,1).strokeTriangle(-7,-7,7,-7,0,0);
+  this.highChalk=scene.add.graphics().setDepth(495);
   this.lane=scene.add.graphics().setDepth(0);
   this.sweep=scene.add.graphics().setDepth(.1).setVisible(false);
   this.enemy=scene.add.graphics().setVisible(false);
@@ -253,7 +256,7 @@ export class BriarHollowArt {
   if(this.pressMark.visible!==printReady)this.pressMark.setVisible(printReady);
   if(!value){
    if(this.sweep.visible)this.sweep.setVisible(false);
-   if(this.view){this.previous=undefined;this.enemyHit.clear();this.residentHit.clear();this.enemy.setVisible(false);this.dust.setVisible(false);this.swing.setVisible(false);this.lane.clear();this.view=null;this.sequence=0;this.warningKey='';}
+   if(this.view){this.previous=undefined;this.enemyHit.clear();this.residentHit.clear();this.enemy.setVisible(false);this.dust.setVisible(false);this.swing.setVisible(false);this.lane.clear();this.highChalk.clear();this.view=null;this.sequence=0;this.warningKey='';}
    return;
   }
   const foe=value.field.foe;
@@ -305,14 +308,16 @@ export class BriarHollowArt {
     else if(contact==='miss'||contact==='guard')
      this.enemyHit.show(now,labels.enemy,contact==='miss'?'Miss':'Guarded','#fff1cf');
    }
+   const gait=hollowGait(first?null:this.view,foe,this.gaitCycle,reduced);
+   this.gaitCycle=gait.cycle;
    this.view=foe;this.sequence=value.sequence;
    const overlap=foe.phase==='cleared'&&
     Math.abs(value.field.player.x-foe.position.x)*TILE<40&&Math.abs(value.field.player.y-foe.position.y)*TILE<48;
    this.enemy.setAlpha(overlap ? .42 : 1);
-   const moving=['patrol','chase','returning'].includes(foe.phase);
-   const stride=reduced||!moving?0:Math.round(2*Math.sin(now/(foe.phase==='chase'?72:124)));
+   const stride=gait.stride;
    const dx=(foe.warning?.target??value.field.player).x-foe.position.x;
-   const look=foe.phase==='cleared'||Math.abs(dx)<.6?0:Math.sign(dx);
+   const look=foe.phase==='returning'||foe.phase==='patrol'?gait.look:
+    foe.phase==='cleared'||Math.abs(dx)<.6?0:Math.sign(dx);
    const pose=stride!==this.stride||look!==this.look;
    this.stride=stride;this.look=look;
    if(first||changed||pose||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){
@@ -325,7 +330,7 @@ export class BriarHollowArt {
    this.enemy.setVisible(true);
    const key=foe.warning?String(showSteps)+JSON.stringify(foe.warning):'';
    if(this.warningKey!==key){
-    this.warningKey=key;this.lane.clear();
+    this.warningKey=key;this.lane.clear();this.highChalk.clear();
     if(foe.warning){
      const source=pixel(foe.warning.from),target=pixel(foe.warning.target);
      if(foe.warning.kind==='sweep'){
@@ -347,7 +352,14 @@ export class BriarHollowArt {
         source.x+(target.x-source.x)*(d+.07),source.y+(target.y-source.y)*(d+.07));
       }
      }
-     if(showSteps)chalkSteps(this.lane,counterSteps(foe.warning));
+     if(showSteps){
+      // A close sweep can offer just one mark, directly behind the raised
+      // paw. Keep the floor fan below the actors and lift that mark alone.
+      const marks=counterSteps(foe.warning);
+      const behind=foe.warning.kind==='sweep'&&marks.length===1&&
+       marks[0]!.y<foe.warning.from.y&&Math.abs(marks[0]!.x-foe.warning.from.x)<1;
+      chalkSteps(behind?this.highChalk:this.lane,marks);
+     }
     }
    }
    if(first||this.lastSwing!==value.field.effectUntil){

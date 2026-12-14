@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {bailiffBeat,counterRecoil,sweepTrail} from '../src/art/hollow-motion.ts';
+import {hollowGait,bailiffBeat,counterRecoil,sweepTrail} from '../src/art/hollow-motion.ts';
 import {SWEEP_HALF_ANGLE} from '../src/game/lower-pumpworks.ts';
 
 test('the moving sweep stays inside the locked fan and disappears by impact',()=>{
@@ -30,4 +30,25 @@ test('six distinct warning beats lead into a quieter signing loop with static al
  assert.equal(beats('warning').size,6);
  assert.equal(beats('cleared').size,5);
  for(const phase of ['patrol','chase','warning','opening','cleared'])assert.deepEqual([...beats(phase,true)],[0]);
+});
+
+
+test('the pursuit gait follows distance across frame rates and stops during a planted recovery',()=>{
+ const foot=(x:number)=>({phase:'chase' as const,position:{x,y:10}});
+ const still={stride:0,cycle:0,look:0};
+ for(const n of [1,2,5,10,16,25]){
+  let gait=still;
+  for(let i=1;i<=n;i++)gait=hollowGait(foot((i-1)*.25/n),foot(i*.25/n),gait.cycle,false);
+  assert.equal(gait.stride,2);
+  assert.equal(gait.look,1);
+  assert.deepEqual(hollowGait(foot(.25),foot(.25),gait.cycle,false),still);
+ }
+ assert.deepEqual(hollowGait(null,foot(1),.6,false),still);
+ assert.deepEqual(hollowGait(foot(1),foot(4),.6,false),still);
+ assert.deepEqual(hollowGait({...foot(1),phase:'warning'},foot(1.4),.6,false),still);
+ assert.deepEqual(hollowGait(foot(1),{...foot(1.1),phase:'opening'},.6,false),still);
+ const retreat=hollowGait(foot(1),{...foot(.65),phase:'returning'},0,false);
+ assert.equal(retreat.look,-1);
+ assert.equal(retreat.stride,2);
+ assert.equal(hollowGait(foot(1),foot(.75),0,true).stride,0);
 });

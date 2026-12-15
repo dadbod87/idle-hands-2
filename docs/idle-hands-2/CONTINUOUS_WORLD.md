@@ -50,3 +50,11 @@ After an interrupted shared journey, reconcile the player, server and location b
 ### Reusable lessons from the Inkwood crossing
 
 Use one deterministic painter for speculative and direct scenery. Keep worker messages limited to visual inputs, close transferred bitmaps promptly and cap preview lifetimes. Display a complete existing view while an accepted crossing finishes. Capture releases during gaps between scene handlers, including blur and tab changes. A held direction can continue through a confirmed, open path. A person who releases during loading must stop at the correct landing. Avoid triggering travel from a sideways approach, an ordinary stop or an interrupted assisted walk. Preserve deliberate entry with touch and keyboard. Verify controller behavior separately. Compare worst frames and approach costs alongside overall entry time. See [Inkwood evidence](../evidence/IH2-248/ROUTES.md).
+
+### Direction, retention and foreground detail
+
+Predict upcoming scenery from real displacement. The first implementation estimates whether the player will reach a north-facing entrance in the next 1.5 seconds. Supply the actual travel speed when adding mounts. Prediction may warm a view. It cannot open a door, trigger an interaction, move anyone or change a receipt. Check heading, distance and whether a destination is available before launching work.
+
+Group disposable paintings by the scene that displays them. In the current one-scene client the Inkwood ridge and verge stay pinned on the trail, the garden painting inside the workshop. Allow a wider return radius than the preload radius and keep paintings for six seconds after leaving it. Release only when the destination is inactive, the current view is stable and the worker can no longer install a late result. Never apply this shortcut to shared textures. Simultaneously rendered regions will need explicit ownership counts. Measure actual memory after repeated reversals before choosing final budgets.
+
+Use the same shoreline for painted banks, terrain sounds and reactions underfoot. Keep moving light out of the footpath, soften obstructions, stop drawing distant effects and leave a complete still scene under reduced motion. Preserve collision, player coordinates and saved discoveries across visual improvements.

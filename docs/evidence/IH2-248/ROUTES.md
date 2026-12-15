@@ -67,3 +67,18 @@ The first comparison coincided with heavy host activity. Approach p95 worsened u
 In 55b7f116 hold north through the centre of the unlocked solo bridge and continue walking into Inkwood. Hold south through the matching lamps to return. A lateral pass, a stop at the sign or a closed bridge cannot trigger this path. Tap and explicit entry still work. Key releases during the loading gap stop the walker at the safe landing. Shared travel still uses its existing confirmed path. This remains a scene crossing, separate from the continuous terrain study.
 
 In c3ca25fc offline Chromium confirmed both prepared layers, crossed and returned at 360 and 1180 × 760. Entry took 40.0 and 39.9 ms, return 61.2 and 60.9 ms. The local 540 × 840 capture shows held steering in both directions from a saved solo pass. The recording and in-game audio both decoded to 8.7 seconds.
+
+### Returning to the bank · e0a5a570
+
+7940cc82 added distance and time limits for three destination-specific paintings. 53e9c0be prepares the bridge, workshop and lodging from the travel heading. 942ca509 added Inkwood planks, reflective shallows, stone banks and surface sounds. e0a5a570 animates the current and foot ripples and softens both sets of ferry lamps. These are playable changes to the existing scene crossing. The isolated terrain window remains separate.
+
+| Chromium observation | Into Inkwood | Back to square | Worst frame out / back |
+| --- | ---: | ---: | ---: |
+| Offline 360 × 760, after 850 ms at bridge | 25.4 ms | 56.9 ms | unrecorded |
+| Offline 1180 × 760, same wait | 29.6 ms | 60.7 ms | unrecorded |
+| Served 1100 × 760, normal motion | 136.0 ms | 62.7 ms | 50.0 / 46.9 ms |
+| Served 360 × 760, reduced motion | 109.4 ms | 51.2 ms | 83.3 / 36.9 ms |
+
+Individual samples during concurrent tests, with different preparation times. These are neither device measurements nor an improvement claim. Profile the early crossing and the return to town separately. Both can still exceed a frame budget.
+
+The 390px checks walk away, observe retention, wait for release, walk back and enter. Two Inkwood textures and one garden texture were removed and rebuilt. Their dimensions imply about 8.27 and 6.91 MiB respectively at four bytes per pixel. Those are raw pixel estimates. No heap or GPU savings measured. Test sustained travel and real memory pressure before increasing coverage. An early test stopped outside interaction range and timed out. It now walks to the actual entrance and verifies that the action is available.

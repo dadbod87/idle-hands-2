@@ -12,6 +12,8 @@ At c3ca25fc follow the curved street north from the workshop. Hold a direction a
 
 ## The weaver’s route · dceab42b and c1afd3bd
 
+Walk toward the bridge, back away, then return. In Inkwood, skirt the left lamp to hear the shallows and leave ripples. Walk onto the boards for the change underfoot. Look for the glow and leaves on the current. Reduced motion keeps a still painting. The workshop garden and Inkwood paintings now release after time away. Profile early crossings and return-to-town frame stalls before scaling this up.
+
 In solo play, sign Pip’s receipt, find Rootglass at the Inspection stump and bring planter experience to Nell. Use the new walking route from the dig to Nell. Finish Buried light in eight moves. Fit the rug at home and wear the sash into Moonpool. Stand still through one claw, then dodge and return three stamps. Compare both rewards in Bag → Gear. Earlier weavers already own their matching sash. The fine weave guards one heart per run, never a free counter. Keep shared rewards separate until server validation and reconnect tests exist.
 
 Listen as the brook grows louder on the approach to Pip’s bridge, carries across both banks and recedes on the trail. Its level follows the Rain and running water slider. Outdoor rain remains optional. Test on real phones before tuning the mix further.

@@ -440,7 +440,9 @@
 }
 
 /* Keep a reconnect action inside the short field notes row on narrow screens. */
+.shell:has(:is(#depths-controls,#pump-controls):not([hidden])) > footer #feedback:has([data-resume-place]),
 .shell > footer #feedback:has([data-resume-place]) {
+  height:auto;
   min-height:44px;
 }
 #feedback [data-resume-place].resume-thread {

@@ -420,3 +420,51 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
 }
 #world > .room-wait button {min-height:44px;padding:5px 12px}
 #world > .room-wait button[hidden] {display:none}
+
+/* Ledgerwick's heading leaves the street clear of the location card. */
+.shell > header .brand:has(> #location) {
+  display:grid;
+  grid-template-columns:auto minmax(0, 1fr);
+  align-items:center;
+  min-width:0;
+}
+.brand > #location {
+  grid-column:2;
+  grid-row:1 / span 2;
+  position:static;
+  transform:none;
+  padding:0 0 0 16px;
+  margin-left:18px;
+  background:none;
+  box-shadow:none;
+  border:0;
+  border-left:1px solid #ebca8780;
+  text-shadow:none;
+  color:#fff4d7;
+  max-width:24vw;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.brand > #location > :is(span,small) { display:none }
+@media(min-width:1000px) {
+  .brand > #location #town-sky {
+    display:block;
+    max-width:none;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    color:#f3d397;
+  }
+}
+@media(max-width:850px) {
+  .shell > header .brand:has(> #location) { display:block }
+  .brand:has(> #location) .eyebrow { display:none }
+  .brand > #location {
+    margin:0;
+    padding:0;
+    max-width:100%;
+    border:0;
+    font: bold .75rem/1.15 Georgia,serif;
+    color:#f3d397;
+  }
+}

@@ -365,6 +365,9 @@ function showRestingControl(){
 showRestingControl();
 const interactLabel = document.querySelector<HTMLElement>('#interaction-label')!;
 const location = document.querySelector<HTMLElement>('#location')!;
+const townHeading = document.querySelector<HTMLElement>('.shell > header .brand')!;
+const locationAnchor = document.createComment('playfield location');
+location.before(locationAnchor);
 const locationTitle = location.firstChild as Text;
 const locationHint = location.querySelector('span')!;
 const practiceLabel = townMode ? document.createElement('small') : null;
@@ -3842,7 +3845,12 @@ scene.onFrame = () => {
         lastDistrictHint=note;
       }
     }
-    if(location.dataset.room!==session.room)location.dataset.room=session.room;
+    if(location.dataset.room!==session.room){
+      // Keep the live weather and practice label together, outside square sight lines.
+      location.dataset.room=session.room;
+      if(session.room==='square')townHeading.append(location);
+      else if(location.parentElement===townHeading)locationAnchor.after(location);
+    }
     location.toggleAttribute('data-compact-landmark',atMarket||cafeApproach||session.room===BRIAR_HOLLOW||session.room.startsWith('home'));
     const label=compass||roomName;
     if (locationTitle.data !== label) locationTitle.data = label;

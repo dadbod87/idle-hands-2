@@ -76,7 +76,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
   const sign=scene.add.graphics().setDepth(layout.baseY-36);sign.fillStyle(0x967b56).fillRect(layout.x-3,b.y+b.height-2,6,layout.baseY-b.y-b.height+2);sign.fillStyle(0x193f37).fillRoundedRect(b.x,b.y,b.width,b.height,4).lineStyle(2,0xbd9559).strokeRoundedRect(b.x,b.y,b.width,b.height,4);
   scene.add.text(layout.x,b.y+b.height/2,layout.title,{fontFamily:'Georgia',fontSize:12,color:'#fff2c7',align:'center'}).setOrigin(.5).setDepth(layout.baseY-35);
  }
- for(const [x,y,text]of [[40,25,'East Commons →'],[69,20,'Riverwalk ↑'],[71,46,'Orchard →'],[49,76,'Old square ↑']] as const)wayplate(scene,x*TILE,y*TILE+12,text,true);
+ for(const [x,y,text]of [[40,25,'East Commons →'],[69,20,'Riverwalk ↑'],[71,46,'Orchard →'],[49,76,'Old square ↑']] as const)wayplate(scene,x*TILE,y*TILE+12,text,true,true);
  return occluders;
 }
 

@@ -31,10 +31,17 @@ export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route
   plate.lineStyle(1,0xffebbc,.35).lineBetween(left+4,top+1,w/2-4,top+1);
   plate.beginPath().moveTo(0,h/2-4).lineTo(5,h/2+1).lineTo(0,h/2+6).lineTo(-5,h/2+1).closePath();
   plate.fillStyle(0xffdd92).fillPath().lineStyle(1,0x77582d).strokePath();
-  if(resident&&!keepInView){
+  if((resident&&!keepInView)||(route&&keepInView)){
     const clear=()=>{
-      const actor=resident();
-      const alpha=signVisibility(actor.x-plate.x,actor.y-y,w,h);
+      const view=scene.cameras.main.worldView;
+      const anchor=x+(route?w/2:0);
+      const {center,alpha:edge}=fitTrailSign(anchor,w,view.left,view.right,false);
+      const actor=resident?.();
+      const alpha=edge*(actor?signVisibility(actor.x-center,actor.y-y,w,h):1);
+      if(alpha>0&&plate.x!==center){
+        plate.setX(center);
+        text.setX(route?center-w/2:center);
+      }
       if(alpha!==text.alpha){text.setAlpha(alpha);plate.setAlpha(alpha);}
     };
     scene.events.on('postupdate',clear);

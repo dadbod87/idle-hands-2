@@ -328,3 +328,18 @@ test('workshop panes show the moon only on a clear night and keep drizzle outdoo
  expect(day.blue).toBeLessThan(100);
  expect(await economy(page)).toEqual(before);
 });
+
+test('square heading stays clear of Marlow, the boarding house and street on rotation',async({page})=>{
+ await page.setViewportSize({width:667,height:375});
+ await openSky(page,'day');
+ for(const [width,height] of [[667,375],[1280,800],[320,640],[390,844],[667,375]]){
+  await page.setViewportSize({width,height});
+  await expect(page.locator('#location')).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>{
+   const card=document.querySelector('#location')!.getBoundingClientRect();
+   const canvas=document.querySelector('canvas')!.getBoundingClientRect();
+   return card.bottom<=canvas.top&&card.left>=0&&card.right<=innerWidth&&document.documentElement.scrollWidth===innerWidth;
+  })).toBe(true);
+  await expect(page.locator('#location')).toContainText('Town square');
+ }
+});

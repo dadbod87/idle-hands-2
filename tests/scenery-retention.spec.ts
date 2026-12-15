@@ -79,3 +79,31 @@ test('Inkwood shallows follow walking feet, clear offscreen and respect reduced 
  await expect.poll(activity).toEqual({frame:-1,rings:0,wet:false});
  expect(errors).toEqual([]);
 });
+
+test('a northward turn prepares the far bank before the approach zone without entering',async({page})=>{
+ let loads=0;
+ page.on('request',r=>{if(r.url().endsWith('/art/trail/trail-ground.svg'))loads++;});
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:25.5,y:18.8}}));
+ });
+ await page.goto('/?sky-study=1&phase=dusk&weather=clear');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ await page.locator('canvas').focus();
+ for(const key of ['ArrowDown','ArrowUp']){
+  await page.keyboard.down(key);
+  try{
+   await page.waitForFunction(key=>{
+    const y=(window as any).__pilot.snapshot().position.y;
+    return key==='ArrowDown'?y>20:y<19.25;
+   },key,{timeout:4000});
+  }finally{await page.keyboard.up(key);}
+  if(key==='ArrowDown')expect(loads).toBe(0);
+ }
+ await expect.poll(()=>loads).toBe(1);
+ const state=await page.evaluate(()=>(window as any).__pilot.snapshot());
+ expect(state.position.y).toBeGreaterThan(17.25);
+ expect(state.room).toBe('square');
+ expect(state.walking).toBe(false);
+ await expect(page.locator('#panel')).not.toBeVisible();
+});

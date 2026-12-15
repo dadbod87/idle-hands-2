@@ -14,14 +14,17 @@ for(const speed of [5,15]){
  assert.equal(failed.length,0);assert(w.peak<12);assert(w.releases>45);
  console.log({speed,peak:w.peak,released:w.releases});
 }
-const walking=process.argv.includes('--walk');
+const walking=process.argv.includes('--walk'),slow=process.argv.includes('--slow');
 const root=new URL('./',import.meta.url);
 const html=readFileSync(new URL('index.html',root),'utf8').replace(/^import .*window.mjs';/m,readFileSync(new URL('window.mjs',root),'utf8'));
 const browser=await chromium.launch();
 try{
  const p=await browser.newPage({offline:true,viewport:{width:390,height:740}});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.setContent(html);
+ if(slow){
+  await p.route('https://study.invalid/**',route=>route.fulfill({body:html,contentType:'text/html'}));
+  await p.goto('https://study.invalid/?slow');
+ }else await p.setContent(html);
  await p.evaluate(()=>{
   window.samples=[];let previous=0;
   const sample=t=>{
@@ -32,7 +35,19 @@ try{
  });
  const at=async zone=>{await p.waitForFunction(zone=>document.querySelector('#place').textContent===zone,zone,{timeout:walking?240000:85000});console.log(zone,await p.locator('#metrics').innerText())};
  if(!walking)await p.locator('#speed').click();
- await p.keyboard.down('ArrowRight');await at(region(40));await p.keyboard.up('ArrowRight');
+ await p.keyboard.down('ArrowRight');
+ if(slow&&!walking){
+  await p.waitForFunction(()=>window.routeStats.waits>0);
+  const threshold=await p.locator('#metrics').innerText();
+  assert.match(await p.locator('#story').innerText(),/turn back/);
+  await p.keyboard.up('ArrowRight');
+  await p.keyboard.down('ArrowLeft');
+  await p.waitForFunction(x=>parseInt(document.querySelector('#metrics').innerText)<x-2,parseInt(threshold));
+  await p.keyboard.up('ArrowLeft');
+  console.log('Retreat while loading',threshold);
+  await p.keyboard.down('ArrowRight');
+ }
+ await at(region(40));await p.keyboard.up('ArrowRight');
  await p.keyboard.down('ArrowLeft');await at(region(0));await p.keyboard.up('ArrowLeft');
  await p.keyboard.down('ArrowLeft');
  await p.waitForFunction(()=>document.querySelector('#metrics').innerText.startsWith('0 /'));
@@ -48,7 +63,10 @@ try{
   return {frames:a.length,p50:a[Math.floor(a.length*.5)],p95:a[Math.floor(a.length*.95)],worst:a.at(-1),over50:a.filter(v=>v>50).length,...window.routeStats};
  });
  console.log({walking,elapsed,...result});
- assert.equal(result.waits,0);
+ if(slow){
+  assert.equal(result.failures,1);
+  if(!walking)assert(result.waits>0);
+ }else assert.equal(result.waits,0);
  assert(result.released>=24&&result.peak<10&&result.regions===6);
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}

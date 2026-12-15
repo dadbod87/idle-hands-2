@@ -24,7 +24,17 @@ export class TerrainWindow{
  peak=0;
  retryAt=new Map();
  failures=0;
+ pending=new Map();
+ canceled=0;
+ discarded=0;
+ cancel(key,request){
+  this.pending.delete(key);
+  request.controller.abort();
+  if(request.value!=null){request.release(request.value);this.discarded++;}
+  this.canceled++;
+ }
  clear(release){
+  for(const [key,request] of this.pending)this.cancel(key,request);
   for(const cell of this.cells.values()){release(cell.value);this.releases++;}
   this.cells.clear();this.retryAt.clear();
  }
@@ -39,14 +49,41 @@ export class TerrainWindow{
   }
   // Only one new terrain surface per frame. Active cells remain pinned.
   for(const key of this.retryAt.keys())if(!need.includes(key))this.retryAt.delete(key);
-  const next=need.find(k=>!this.cells.has(k)&&(this.retryAt.get(k)??0)<=now);
-  if(next!==undefined){
+  // Accept at most one decoded surface per frame, in current view order.
+  // Identity protects a second visit to the same key from old completions.
+  for(const [key,request] of this.pending){
+   if(!need.includes(key)){this.cancel(key,request);continue;}
+   if(request.failed||(!request.done&&now>=request.deadline)){
+    this.cancel(key,request);
+    this.retryAt.set(key,now+1000);this.failures++;
+   }
+  }
+  const install=(key,value)=>{
+   this.retryAt.delete(key);
+   this.cells.set(key,{value,until:now+2400});this.builds++;
+  };
+  const ready=need.find(k=>this.pending.get(k)?.done);
+  const next=need.find(k=>!this.cells.has(k)&&!this.pending.has(k)&&(this.retryAt.get(k)??0)<=now);
+  if(ready!==undefined){
+   install(ready,this.pending.get(ready).value);
+   this.pending.delete(ready);
+  }else if(next!==undefined&&this.pending.size<3){
+   const controller=new AbortController();
    try{
-    const value=build(next);
-    if(value!=null){
-     this.retryAt.delete(next);
-     this.cells.set(next,{value,until:now+2400});this.builds++;
-    }else this.retryAt.set(next,now+125);
+    const value=build(next,controller.signal);
+    if(typeof value?.then==='function'){
+     const request={controller,release,deadline:now+3000};
+     this.pending.set(next,request);
+     Promise.resolve(value).then(surface=>{
+      if(this.pending.get(next)!==request){
+       if(surface!=null){release(surface);this.discarded++;}
+       return;
+      }
+      if(surface==null){request.failed=true;return;}
+      request.value=surface;request.done=true;
+     },()=>{request.failed=true;});
+    }else if(value!=null)install(next,value);
+    else this.retryAt.set(next,now+125);
    }catch{
     this.failures++;
     this.retryAt.set(next,now+1000);

@@ -17,6 +17,19 @@ window.routeStats={waits:0,peak:0,released:0,regions:0};
 let x=0,dir=0,rate=5,last=0,paused=false;
 const release=t=>{t.width=t.height=0};
 addEventListener('pagehide',()=>{cache.clear(release);dir=0;last=0;});
+// Optional latency and one interrupted orchard request for offline testing.
+const slow=new URLSearchParams(location.search).has('slow');
+let interrupted=false;
+function load(key,signal){
+ if(!slow||key<=0)return paint(key);
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{
+   if(key===1&&!interrupted){interrupted=true;reject(Error('Toll road closed'));return;}
+   resolve(paint(key));
+  },650);
+  signal.addEventListener('abort',()=>{clearTimeout(timer);reject(signal.reason);},{once:true});
+ });
+}
 function paint(key){
  const tile=document.createElement('canvas');tile.width=side*step;tile.height=360;
  const g=tile.getContext('2d'),start=key*side,zone=region(start);
@@ -50,7 +63,8 @@ function frame(now){
  const stick=pad?.axes[0]??0;
  const steering=pad?.buttons[15]?.pressed?1:pad?.buttons[14]?.pressed?-1:Math.abs(stick)>.2?stick:0;
  const v=(dir||steering)*rate,to=Math.max(0,Math.min(end,x+dt*v));
- const ready=cache.update(to,v,width/(2*step),now,paint,release);
+ const ready=cache.update(to,v,width/(2*step),now,load,release);
+ Object.assign(window.routeStats,{pending:cache.pending.size,failures:cache.failures,canceled:cache.canceled});
  if(ready)x=to;
  else if(seen.size)window.routeStats.waits++;
  window.routeStats.peak=cache.peak;window.routeStats.released=cache.releases;

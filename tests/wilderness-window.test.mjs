@@ -40,3 +40,56 @@ test('rapid reversal reuses an already painted surface before the return cache e
  cache.update(80,15,6,5000,build,release);
  assert(!cache.cells.has(0));
 });
+
+test('a delayed response cannot overwrite a second visit or resurrect a discarded region',async()=>{
+ const cache=new TerrainWindow(),pending=[],disposed=[];
+ const release=x=>disposed.push(x);
+ const build=(key,signal)=>new Promise(resolve=>pending.push({key,signal,resolve}));
+ const travel=(x,t)=>cache.update(x,5,6,t,build,release);
+ assert(!travel(15,0));
+ assert(!travel(90,50));
+ assert(pending[0].signal.aborted);
+ assert(!travel(15,100));
+ assert.equal(pending[0].key,pending[2].key);
+ pending[2].resolve('second');
+ pending[0].resolve('first');
+ await Promise.resolve();
+ assert(travel(15,120));
+ assert.equal(cache.cells.get(0).value,'second');
+ assert.deepEqual(disposed,['first']);
+ cache.clear(release);
+ pending[1].resolve('late');
+ await Promise.resolve();
+ assert.equal(cache.pending.size,0);
+ assert.equal(cache.cells.size,0);
+ assert.deepEqual(disposed,['first','second','late']);
+});
+test('a hung load times out, a failed retry backs off and a recovered surface is installed once',async()=>{
+ const cache=new TerrainWindow(),attempts=[],disposed=[];
+ const load=(key,signal)=>{
+  if(key!==1)return key;
+  attempts.push(signal);
+  if(attempts.length===1)return new Promise(()=>{});
+  if(attempts.length===2)return Promise.reject(Error('interruption'));
+  return Promise.resolve(key);
+ };
+ const travel=t=>cache.update(30,15,6,t,load,v=>disposed.push(v));
+ assert(!travel(0));assert(!travel(10));assert(!travel(3010));
+ assert(attempts[0].aborted);
+ assert(!travel(4009));assert.equal(attempts.length,1);
+ assert(!travel(4010));await Promise.resolve();assert(!travel(4020));
+ assert.equal(cache.failures,2);
+ assert(!travel(5019));assert.equal(attempts.length,2);
+ assert(!travel(5020));await Promise.resolve();assert(travel(5040));
+ assert.equal(cache.cells.get(1).value,1);
+ assert.equal(attempts.length,3);
+});
+test('clearing while a decoded surface awaits installation frees it once',async()=>{
+ const cache=new TerrainWindow(),released=[];
+ const release=x=>released.push(x);
+ cache.update(16,5,6,0,async key=>key,release);
+ await Promise.resolve();
+ cache.clear(release);cache.clear(release);
+ assert.deepEqual(released,[0]);
+ assert.equal(cache.discarded,1);
+});

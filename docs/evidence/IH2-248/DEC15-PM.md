@@ -19,3 +19,9 @@ Times show median / nearest-rank p95 milliseconds. Each row combines two passes.
 | Arrival 2 | 597.0 / 757.6 | 8.5 / 52.9 | 56.8 / 65.2 | 21.6 / 35.1 | 16.8 / 22.4 | 42.4 / 52.9 | 17.6 / 29.9 | 46.4 / 60.0 |
 | Grain 1 | 860.4 / 1328.8 | 8.8 / 335.0 | 56.4 / 85.2 | 22.0 / 34.9 | 21.5 / 33.9 | 41.8 / 70.3 | 22.0 / 55.4 | 44.8 / 72.4 |
 | Grain 2 | 616.5 / 805.3 | 8.5 / 55.0 | 49.2 / 59.9 | 16.1 / 21.4 | 17.6 / 22.6 | 34.7 / 45.1 | 16.8 / 30.8 | 42.2 / 52.0 |
+
+## The post boat
+
+Follow the brass compass tiles north from the square. The post boat sits west of the crossing, in frame from the south landing at 390 CSS pixels. Its lamp glints on the water as the hull rocks. The first trial was too far downstream for phones. Low flowers mark the approaches without adding a collision boundary. Static art adds five small shared textures. Boat and wake belong to the scene. Movement uses the existing ambient clock and camera bounds. There are no new timers.
+
+The build and 18 focused browser cases passed for town life, scenery retention and town rhythm. One unit check verifies boat movement, distant frames and reduced motion. Matched local screenshots include the square, lane and landing at fixed positions and lighting. These comparison positions were prepared. A separate fresh eight-minute 360 × 740 offline run at 3c7862b1 played the narrated opening, made a planter, planted a radish, signed Pip’s delivery, solved Echo Cleft, met Stamp, won the hearing and fitted the pearl lamp. Both lamp and harvest survived reload. The longest measured wait between a travel choice and the next action was ten seconds from court to bench. After reload the lamp lost out to a generic planter hint. Address the return journey next.

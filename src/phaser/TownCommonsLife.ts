@@ -1,3 +1,4 @@
+import {moorSkiff} from './FerrySkiff.ts';
 import {PondSchool} from '../art/pond-shoal.ts';
 import {drawFish} from './PondFish.ts';
 import {StormExchange} from './StormExchange.ts';
@@ -54,9 +55,11 @@ export class TownCommonsLife{
  reserveCaptions(bounds:ViewBounds[]){this.exchange?.reserveCaptions(bounds);}
  private hart?:Phaser.GameObjects.Graphics;
  private cue:ReturnType<typeof meadowCue>='none';
+ private readonly skiff:ReturnType<typeof moorSkiff>;
  private readonly surface:Phaser.Scene;
  constructor(scene:Phaser.Scene){
   this.surface=scene;
+  this.skiff=moorSkiff(scene);
   this.view=scene.add.graphics().setDepth(-980);
   this.workers=new CommonsWorkers(scene);
  }
@@ -84,6 +87,7 @@ export class TownCommonsLife{
   this.riverFloat={spot:cast.spot,...point,ready,motion,offset};
  }
  update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle,player?:Point){
+  this.skiff?.(ms,enabled,camera);
   this.workers.update(ms,enabled,camera,player);
   const visiblePondLife=document.hidden?0:visibleMask(camera,pondLifeAreas);
   const visibleRings=document.hidden?0:visibleMask(camera,pondRingAreas);

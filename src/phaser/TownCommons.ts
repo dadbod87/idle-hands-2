@@ -1,3 +1,4 @@
+import {postRoad} from './PostRoad.ts';
 import {picnicShelter} from './PondPavilion.ts';
 import {commonsGrass} from './CommonsGrass.ts';
 import {wayplate} from './Wayplate.ts';
@@ -28,6 +29,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  for(const [i,p]of commonsEdgeMarks().entries()){ground.fillStyle(p.kind==='bank'?0x98a87f:i%3?0xb5bc8e:0xa4b48a,.8);brush(ground,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,i);}
  drawTownRoads(ground,marketPaving(scene,plaza));
  drawTownWater(ground,width);
+ postRoad(scene);
  // Flower verges and civic shelters break up long lanes.
  for(const [x,y]of [[54,24],[77,24],[92,30],[96,42],[72,53],[43,65],[75,76],[100,73],[31,68]]){
   wildflowers(scene,x*TILE,y*TILE,(x+y)%3);

@@ -4,7 +4,7 @@ import{gardenBedView,gardenGrowthLabel,plantingConfirmation,gardenSideActivity,n
 import {WorkshopUI,duration,type WorkshopCommandResult} from './workshop.ts';
 import './garden.css';
 type PublicGarden={credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};
-type GardenHost={replacePlantReceipt:(previous:string,next:string)=>void;open:(title:string)=>void;body:HTMLElement;feedback:(text:string)=>void;changed:()=>void;owner:()=>string;shared:boolean;publicState:()=>PublicGarden|undefined;canUse:(action:GardenAction)=>boolean;go:(room:'square'|'garden',stopId:string)=>void;accepted:(action:GardenAction)=>void;showFlowerPrint?:()=>void};
+type GardenHost={wren:()=>boolean;replacePlantReceipt:(previous:string,next:string)=>void;open:(title:string)=>void;body:HTMLElement;feedback:(text:string)=>void;changed:()=>void;owner:()=>string;shared:boolean;publicState:()=>PublicGarden|undefined;canUse:(action:GardenAction)=>boolean;go:(room:'square'|'garden',stopId:string)=>void;accepted:(action:GardenAction)=>void;showFlowerPrint?:()=>void};
 const choiceNames={'sound-end':'The firm, unbroken end','paint-mark':'The painted stripe','square-notch':'The square notch'};
 function writeText(element:HTMLElement,text:string){if(element.textContent!==text)element.textContent=text;}
 function setDisabled(element:HTMLButtonElement|HTMLInputElement|HTMLSelectElement,disabled:boolean){if(element.disabled!==disabled)element.disabled=disabled;}
@@ -78,7 +78,8 @@ export class GardenUI{
     if(bed)this.watchBed(action.bed,bed.crop,bed.readyAt,result.message);
    }
    const print=firstFlower&&result.ok&&!!this.workshop.cafeLocalStatus()?.state?.garden.harvested.marigold;
-   const message=result.message+(print?' A new flower print is in Journal → Workshop prints.':'');
+   const chirp=result.ok&&action.action==='observe'&&this.host.wren();
+   const message=chirp?'The Inkwood wren signs your soil report with two tiny feet. “No worms missing,” she claims. Growth and yield unchanged.':result.message+(print?' A new flower print is in Journal → Workshop prints.':'');
    if(status===this.status&&owner===this.host.owner()&&this.active){if(status)status.textContent=message;if(result.ok)this.preview=false;}
    if(owner===this.host.owner()){this.host.feedback(message);if(result.ok)this.host.accepted(action);}
    return result.ok;
@@ -160,6 +161,8 @@ export class GardenUI{
    this.preview=false;receiptBed=null;this.refresh();const target=preview.disabled?rows[this.selected??0].button:preview;
    target.focus({preventScroll:true});this.ensureVisible(target);
   },'cancel-preview');previewBox.append(previewText,confirm,cancel);body.append(previewBox);
+  const visitor=this.el('p','A red thread from your nest liner! The Inkwood wren has come to inspect the beds.','garden-visitor');
+  visitor.hidden=true;body.append(visitor);
   const inspect=this.button('Inspect soil & leaves · no production bonus',()=>void this.perform({action:'observe',bed:this.selected??0}),'observe');body.append(inspect);
   const practice=this.el('p','','garden-practice');
   const swap=this.el('select');swap.setAttribute('aria-label','Other bed to swap with');
@@ -248,6 +251,7 @@ export class GardenUI{
    setDisabled(harvest,this.blocked({action:'harvest',bed:this.selected!})||!bed||bed.readyAt>now||s.produce[bed.crop]>=12);
    const harvestTitle=bed&&s.produce[bed.crop]>=12?'This produce space is full. The ready plant and seed will wait.':'Use a ready bed with output space.';
    if(harvest.title!==harvestTitle)harvest.title=harvestTitle;
+   visitor.hidden=!this.host.wren()||!bed||bed.cared;
    setDisabled(inspect,this.blocked({action:'observe',bed:this.selected!})||!bed||bed.cared);
    setDisabled(swap,this.busy);
    setDisabled(swapButton,this.blocked({action:'swap-beds',from:this.selected!,to:Number(swap.value)})||Number(swap.value)===this.selected);

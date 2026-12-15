@@ -1,8 +1,20 @@
 // Original mono accents. Render once when the player enables effects.
-export const GARDEN_CUES=['garden-sow','garden-pick'] as const;
+export const GARDEN_CUES=['garden-sow','garden-pick','garden-wren'] as const;
 export type GardenCue=typeof GARDEN_CUES[number];
 
 export function renderGardenCue(cue:GardenCue,rate:number){
+ if(cue==='garden-wren'){
+  const out=new Float32Array(Math.round(rate*.64));
+  // The two signatures and a quiet descending trill.
+  for(const [start,span,hz,slide] of [[.01,.105,1420,730],[.155,.1,1690,650],[.31,.26,2170,-890]]){
+   for(let i=Math.ceil(start*rate);i<(start+span)*rate;i++){
+    const time=i/rate-start,u=time/span;
+    const phase=2*Math.PI*time*(hz+.5*u*slide)+.65*Math.sin(time*142);
+    out[i]=.065*Math.sin(Math.PI*u)**2*(Math.sin(phase)+.16*Math.sin(2*phase));
+   }
+  }
+  return out;
+ }
  const sow=cue==='garden-sow';
  const samples=new Float32Array(Math.round(rate*(sow ? .32 : .43)));
  const taps=[[.063,392],[.147,494]];

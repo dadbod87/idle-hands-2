@@ -367,6 +367,7 @@ const scene = new WorldScene(session);
 const localHollow=townMode?null:new SoloHollow(morningStorage);
 function refreshTracks(){
  scene.moleAtStump=!!readParcel(morningStorage)?.has('receipt');
+ scene.gardenVisitor=!townMode&&scene.moleAtStump;
  scene.setInkwoodClock(readClock(morningStorage));
  scene.trackedAnimal=readSketches(morningStorage)?.active??null;
 }
@@ -2117,10 +2118,14 @@ function openSupplyFavorPanel(){
 if(town)snackShelfUI=new SnackShelfUI({open:openPanel,body,canUse:atCafe,counter:()=>cafeUI?.show(),materials:openSupplyFavorPanel},town);
 cafeUI=new CafeUI({open:openPanel,body,owner:()=>town?.snapshot?.playerId??'local',rig:()=>scene.residentId,headwear:()=>scene.headwear,canUse:atCafe,parcelShelf:snackShelfUI?()=>snackShelfUI?.show():undefined,project:()=>town?.snapshot?.cafe,shared:townMode,bag:received=>workshop.showInventory(false,received?'teapot':undefined),garden:()=>goNamedDestination('square','allotment'),feedback:message=>feedback.textContent=message},workshop);
 gardenUI=new GardenUI({open:openPanel,body,
+ wren:()=>scene.gardenVisitor,
  replacePlantReceipt:(previous,next)=>{
   if(session.room==='garden'&&!panel.open&&feedback.textContent===previous)feedback.textContent=next;
  },
- showFlowerPrint:townMode?undefined:()=>workshop.showJournal('marigold'),feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:()=>town?.snapshot?.gardenTown,changed:()=>{scene.refreshGarden();refreshMenuFrame(2);unlockWorld();},canUse:action=>gardenActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='plant')scene.playGardenAction('sow');else if(action.action==='harvest')scene.playGardenAction('harvest');else if(action.action==='observe')scene.playGardenAction('inspect');}},workshop);
+ showFlowerPrint:townMode?undefined:()=>workshop.showJournal('marigold'),feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:()=>town?.snapshot?.gardenTown,changed:()=>{scene.refreshGarden();refreshMenuFrame(2);unlockWorld();},canUse:action=>gardenActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='plant')scene.playGardenAction('sow');else if(action.action==='harvest')scene.playGardenAction('harvest');else if(action.action==='observe'){
+   scene.playGardenAction('inspect');
+   if(scene.gardenVisitor)music.cue('garden-wren');
+  }}},workshop);
 scene.ordinaryJob=()=>workshop.confirmedBenchJob();
 scene.sewingDeadline=()=>fieldSewingOrder(town?.fieldView?.state)?.readyAt??sewingJob(town?.snapshot?.tailoring)?.readyAt;
 if(!townMode){

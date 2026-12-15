@@ -147,3 +147,53 @@ test('returning to the garden restores a growing reminder, then a harvest and ca
  await expect(note).toContainText('Pip’s letterbox or visit the café');
  expect((await state(page)).garden.produce.radish).toBe(1);
 });
+
+for(const width of [360,1160])test('signed Inkwood receipt brings a garden visitor · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:740},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const now=Date.now();
+ await page.clock.setFixedTime(now);
+ const first=applyWorkshop(createWorkshop(now),{
+  id:'wren-garden-marigold',expectedRevision:0,kind:'garden',
+  gardenAction:{action:'plant',bed:0,crop:'marigold'},
+ },now);
+ const second=applyWorkshop(first.state,{
+  id:'wren-garden-radish',expectedRevision:first.state.revision,kind:'garden',
+  gardenAction:{action:'plant',bed:2,crop:'radish'},
+ },now);
+ if(!first.ok||!second.ok)throw Error(first.message+second.message);
+ try{
+  await page.addInitScript(fixture=>{
+   if(sessionStorage.getItem('wren-visit'))return;
+   sessionStorage.setItem('wren-visit','1');
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(fixture));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+  },second.state);
+  await boot(page,baseURL+'/?sky-study=1&phase=dusk&weather=clear');
+  const perch=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.wrenBed);
+  await expect.poll(perch).toBe(0);
+  await page.screenshot({path:info.outputPath('visit.png')});
+  await page.locator('#interact').tap();
+  await page.locator('[data-garden-bed="0"]').tap();
+  await expect(page.locator('.garden-visitor')).toBeVisible();
+  await page.locator('[data-garden-action=observe]').tap();
+  await expect(page.locator('.garden-status')).toContainText('two tiny feet');
+  await expect(page.locator('[data-garden-action=observe]')).toBeDisabled();
+  await page.getByRole('button',{name:'Close panel',exact:true}).tap();
+  await page.clock.setFixedTime(second.state.garden.beds[2]!.readyAt);
+  await expect.poll(perch).toBe(2);
+  await page.waitForTimeout(1100);
+  await page.screenshot({path:info.outputPath('ripe.png')});
+  const garden=(await state(page)).garden;
+  expect(garden.beds[0]).toEqual({...second.state.garden.beds[0],cared:true});
+  expect(garden.beds[2]).toEqual(second.state.garden.beds[2]);
+  expect(garden.practice).toBe(second.state.garden.practice);
+  expect(garden.produce).toEqual(second.state.garden.produce);
+  await page.evaluate(()=>localStorage.removeItem('ih2:solo:unclaimed:v1:receipt'));
+  await page.reload();await page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+  expect(await perch()).toBeNull();
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

@@ -31,3 +31,15 @@ test('Inkwood keeps the missing clue after either approach and points a signed r
  marks.add('plate');
  assert.match(inkwoodNote(marks),/Moonpool/);
 });
+
+test('the wren points to available harvests before admired plants and leaves full stacks alone',async()=>{
+ const {wrenPerch}=await import('../src/game/garden-visitor.ts');
+ const g=createGarden(0);
+ assert.deepEqual(wrenPerch(g,1),{bed:1,ready:false});
+ g.beds[0]={plantedAt:0,crop:'radish',readyAt:300000,cared:false};
+ g.beds[2]={plantedAt:0,crop:'marigold',readyAt:14400000,cared:true};
+ assert.deepEqual(wrenPerch(g,100),{bed:2,ready:false});
+ assert.deepEqual(wrenPerch(g,300000),{bed:0,ready:true});
+ g.produce.radish=12;
+ assert.deepEqual(wrenPerch(g,300000),{bed:2,ready:false});
+});

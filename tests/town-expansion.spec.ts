@@ -270,3 +270,64 @@ test('boarding house threshold warms once and returns a guest to the same street
  expect(requests).toHaveLength(1);
  expect(errors).toEqual([]);
 });
+
+for(const [width,height] of [[360,740],[960,720],[667,375]])test('Pavilion · walk through the opening, play the boards and bring a visitor home at '+width,async({browser,baseURL},info)=>{
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
+ p.setDefaultTimeout(10000);
+ const errors:string[]=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ const shot=(id:string)=>p.screenshot({path:info.outputPath(id+'.png')});
+ const visit=async(id:string)=>{
+  await p.locator('#places').tap();
+  await (await revealPlace(p,'[data-destination="'+id+'"]')).tap();
+ };
+ const tap=(name:string)=>p.getByRole('button',{name,exact:true}).tap({timeout:10000});
+ const visual=()=>p.evaluate(()=>(window as any).__pilot.metrics().visual);
+ const roof=async()=>(await visual()).commons.shelters[1].alpha;
+ const step=async(x:number,y:number)=>{
+  const pt=await p.evaluate(([x,y])=>(window as any).__pilot.screenPoint(x,y),[x,y]);
+  await p.locator('canvas').first().tap({position:pt,timeout:4000});
+ };
+ try{
+  await p.addInitScript(()=>{
+   if(sessionStorage.getItem('pavilion'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:64.5,y:63.5}}));
+   localStorage.setItem('ih2:pond-watch:v1',JSON.stringify({version:1,recorded:['pond-reeds','pond-water','pond-bank']}));
+   localStorage.setItem('ih2:river-print:v1','pond');
+   sessionStorage.setItem('pavilion','1');
+  });
+  await p.goto(baseURL+'/?sky-study=1&phase=dusk&weather=clear');
+  await ready(p);await expect.poll(roof).toBe(1);await shot('front');
+  const bag=()=>p.evaluate(()=>(window as any).__pilot.workshop().inventory);
+  const before=await bag();
+  await visit('picnic-pavilion');
+  await expect.poll(roof).toBe(0);
+  await expect.poll(async()=>(await state(p)).nearby).toBe('picnic-pavilion');
+  await expect.poll(async()=>(await state(p)).position.y).toBeCloseTo(59.32,1);
+  expect((await state(p)).room).toBe('square');
+  await shot('inside');
+  for(const [i,x] of [64.72,63.5,62.28,63.5,64.72].entries()){
+   await step(x,58.4);
+   await expect.poll(async()=>(await visual()).pavilion.played).toBe(i+1);
+   if(i===1)await shot('playing');
+  }
+  await expect(p.locator('#feedback')).toContainText('Encore');
+  await expect.poll(async()=>(await state(p)).nearby).toBe('picnic-pavilion');
+  await shot('encore');
+  await p.locator('#interact').tap({timeout:4500});
+  await expect(p.getByRole('dialog',{name:'Picnic pavilion'})).toContainText('requested crumbs');
+  await tap('Close panel');
+  await step(63.5,61.3);
+  await expect.poll(roof).toBe(1);await expect(p.getByRole('dialog')).toHaveCount(0);await shot('outside');
+  await visit('workshop');
+  await p.getByRole('button',{name:'Enter workshop',exact:true}).tap({timeout:35000});
+  await expect.poll(async()=>(await state(p)).room,{timeout:35000}).toBe('workshop');
+  await p.reload();await ready(p);
+  await expect.poll(async()=>(await visual()).pavilion.perched).toBe(true);
+  await visit('workshop-print');
+  await expect.poll(async()=>(await state(p)).nearby).toBe('workshop-print');
+  await shot('guest');
+  expect(await bag()).toEqual(before);
+  expect(errors).toEqual([]);
+ }finally{await p.close();}
+});

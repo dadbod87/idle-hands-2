@@ -162,7 +162,7 @@ export function drawClerk(c:Brush,x:number,y:number,slam:number,target:Stone,she
    path('M-13 3Q29 -22 53 5L68 40L48 18L-9 22Z','#ab4650');
    path('M5 3Q38 -8 50 10','','#f88d57',5);c.restore();
   }
-  if(raised===sign){c.restore();continue;}
+  if(raised===2||raised===sign){c.restore();continue;}
   const attack=claws.includes(sign<0?0:2);
   const middle=claws.includes(1)&&(!attack);
   const reach=attack?174:middle?89-46*slam:126;

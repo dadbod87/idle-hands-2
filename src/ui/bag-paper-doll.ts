@@ -154,7 +154,7 @@ export class BagPaperDoll{
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining?()=>data.fieldTraining?.():null;
     const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler}=data;
-    const appearance=JSON.stringify([data.sash?.state,data.sash?.quality,data.tidePin?.state,data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
+    const appearance=JSON.stringify([data.sash?.state,data.sash?.quality,data.tidePin?.state,data.tidePin?.star,data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
     const changed=appearance!==this.appearance;
     if(changed){
       this.appearance=appearance;
@@ -167,7 +167,7 @@ export class BagPaperDoll{
       if(!cape)portraitStraps(avatar.element,look.rig);
       drawPocket(avatar.element,pocket);
       if(data.sash?.state==='worn')sashPortrait(avatar.element,data.sash);
-      if(data.tidePin?.state==='worn')pinPortrait(avatar.element);
+      if(data.tidePin?.state==='worn')pinPortrait(avatar.element,data.tidePin.star);
       this.display.replaceChildren(avatar.element);
       // Reuse the confirmed outfit, never the selected item's proposed gear.
       const current=avatar.element.cloneNode(true) as SVGSVGElement;
@@ -179,7 +179,7 @@ export class BagPaperDoll{
     const list:Array<[string,string|number]>=[];
     if(data.sash?.state==='worn'&&data.sash.quality===2)list.push(['Bank run','1 claw guard']);
     if(data.bankGrip)list.push(['Bank run',gripLabel]);
-    if(data.tidePin?.state==='worn')list.push(['Bank run','+0.35 s per seal']);
+    if(data.tidePin?.state==='worn')list.push(['Bank run',data.tidePin.star?'+0.35 s per seal, +0.60 s on third':'+0.35 s per seal']);
     if(data.health!==undefined)list.push(['Health',data.health]);
     if(data.mana!==undefined)list.push(['Mana',data.mana]);
     if(data.armor!==undefined)list.push(['Armor',data.armor]);

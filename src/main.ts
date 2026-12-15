@@ -1,7 +1,7 @@
 import {readSash,wearSash,type Sash} from './game/rootglass-sash.ts';
 import {bridgeCrossing} from './game/door-approach.ts';
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
-import {advanceRun,awardSeal,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
+import {advanceRun,awardSeal,awardStar,starEarned,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
 import {weavingDesk} from './ui/loom.ts';
 import {threadQuality,weaving,weaves} from './game/loom.ts';
 import {hasRootglass,rootglassKey} from './game/toll-mole.ts';
@@ -411,6 +411,7 @@ function refreshMoonpool(){
  scene.micaTaken=hasMica(morningStorage);
  scene.deputyCap=capState(morningStorage)==='worn';
  scene.tidePin=sealState(morningStorage)==='worn';
+ scene.starPin=scene.tidePin&&starEarned(morningStorage);
  scene.clerkStatus=!qualified(morningStorage)?'away':pearlEarned(morningStorage)?'approved':'waiting';
  scene.setMoonLamp(readLamp(morningStorage));
  scene.stampFollows=postMoth(morningStorage)==='following';
@@ -1736,7 +1737,7 @@ function readPaperDoll():PaperDollView{
   boots:scene.mosswalkBoots,bankGrip:!townMode&&scene.mosswalkBoots,
   pin:scene.waterlinePin,
   sash:sash?{...sash,change:()=>changeSash(sash)}:undefined,
-  tidePin:tide?{state:tide,change:changeTidePin}:undefined,
+  tidePin:tide?{state:tide,star:starEarned(morningStorage),change:changeTidePin}:undefined,
   vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
   nightLantern:state?.lantern?.finish==='night-shift',
   finish:vest?fieldArmorFinish(state,vest):undefined,
@@ -3422,7 +3423,7 @@ function activate(stop: Stop) {
     openPanel(stop.name);body.append(paragraph(stop.text));return;
   }
   if(cleft&&session.room===MOONPOOL&&!stop.transition){
-   visitMoonpool({body,guard:scene.sash===2,boots:scene.mosswalkBoots,bank:beginBank,running:!!scene.bankRun,actor:()=>scene.encounterActor(),open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
+   visitMoonpool({body,guard:scene.sash===2,boots:scene.mosswalkBoots,bank:beginBank,rematch:()=>launchBank(true),running:!!scene.bankRun,actor:()=>scene.encounterActor(),open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
     walk:target=>goNamedDestination(MOONPOOL,target.id),refresh:()=>{refreshMoonpool();wakeRender();}},stop);
    return;
   }
@@ -3529,7 +3530,9 @@ function changeTidePin(expected:'stored'|'worn'){
 function tidePinControl(){
  let state=sealState(morningStorage);
  if(!state)return;
- body.append(paragraph('Tide pin · Wear it for 0.35 seconds longer on each gold seal in Bank run.'));
+ body.append(paragraph(starEarned(morningStorage)?
+  'Tide pin · Star enamel. Wear it for 0.35 seconds more on every seal and another 0.25 on the third.':
+  'Tide pin · Wear it for 0.35 seconds longer on each gold seal in Bank run.'));
  const label=()=>state==='stored'?'Wear the Tide pin':'Store the Tide pin';
  const toggle=stallButton(label(),()=>{
   if(!state||!changeTidePin(state)){
@@ -3538,15 +3541,18 @@ function tidePinControl(){
   state=sealState(morningStorage);toggle.textContent=label();
  });
 }
-function beginBank(){
+function beginBank(){launchBank(false);}
+function launchBank(double:boolean){
  if(scene.bankRun){
   scene.bankRun=undefined;closePanel();feedback.textContent='Appeal withdrawn. No fees. Yet.';return;
  }
  if(townMode||session.room!==MOONPOOL||!qualified(morningStorage))return;
+ const pin=sealState(morningStorage);
+ if(double&&!pin){feedback.textContent='Earn a Tide pin in Bank run first.';return;}
  if(!onBank(session.position)){goNamedDestination(MOONPOOL,MICA_SEAM.id);return;}
  closePanel();session.stop();focusWorld();wakeRender();
  refreshSash();
- scene.bankRun=startRun(session.position,sealState(morningStorage)==='worn',scene.mosswalkBoots,scene.sash===2);
+ scene.bankRun=startRun(session.position,pin==='worn',scene.mosswalkBoots,scene.sash===2,{double,star:starEarned(morningStorage)});
  bankTime=performance.now();music.cue('tunnel-roll');
 }
 function finishBank(run:BankRun){
@@ -3555,18 +3561,30 @@ function finishBank(run:BankRun){
  session.stop();
  const won=run.phase==='won';
  openPanel(won?'Return to sender':'Overdrawn');
- body.append(paragraph(won?'“You cannot stamp a civil servant.” The clerk checks the bylaws. “Apparently you can.”':
+ if(run.double&&won&&!run.answered){
+  body.append(paragraph('Three singles. The clerk insists on at least one double. Bait both claws near the middle of the bank.'));
+  stallButton('Retry Double entry',()=>launchBank(true));return;
+ }
+ body.append(paragraph(run.double?(won?
+   '“I counted twice,” says the clerk. “That was my mistake.”':
+   'The clerk remembers which way you dodged. Leave both circles, then step on the gold seal.') :
+   won?'“You cannot stamp a civil servant.” The clerk checks the bylaws. “Apparently you can.”':
    'The clerk files your appeal under Lunch. Move sideways when the ring turns red. Wait for gold before running back.'));
  if(won){
   music.cue('appeal-upheld');
   const claim=()=>{
-   if(!awardSeal(morningStorage,run))return false;
+   if(run.double){
+    if(!awardStar(morningStorage,run))return false;
+    refreshMoonpool();wakeRender();
+   }else if(!awardSeal(morningStorage,run))return false;
    tidePinControl();return true;
   };
   if(!claim()){
    const retry=stallButton('Check storage and retry saving the Tide pin',()=>{if(claim())retry.remove();});
   }
  }
+ if(run.double)stallButton('Retry Double entry',()=>launchBank(true));
+ else if(won&&sealState(morningStorage))stallButton('Double entry · Face both claws',()=>launchBank(true));
  stallButton('Try another bank run',beginBank);
 }
 function tickBank(now:number){
@@ -3580,7 +3598,7 @@ function tickBank(now:number){
  if(next.phase==='won'||next.phase==='lost'||next.phase==='left'){finishBank(next);return;}
  scene.bankRun=next;
  if(next.phase!==run.phase){
-  if(next.phase==='tell')music.cue('tunnel-roll');
+  if(next.phase==='tell')music.cue(next.second?'double-knock':'tunnel-roll');
   if(next.phase==='impact')music.cue(next.guard==='caught'?'warp-set':next.dodged?'stone-step':'claw-snap');
   if(next.phase==='return')music.cue(closeShave(next)?'root-chord':'glass-east');
   if(next.phase==='counter')music.cue('paper-wings');

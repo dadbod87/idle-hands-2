@@ -12,11 +12,12 @@ export class BankAction{
  private front:Phaser.GameObjects.Graphics;
  private crab:Phaser.GameObjects.Image;
  private pincer:Phaser.GameObjects.Image;
+ private other:Phaser.GameObjects.Image;
  private lastX=0;
  private locked?:Point;
  private landings:Point[]=[];
  constructor(scene:Phaser.Scene){
-  for(const side of [-1,1]){
+  for(const side of [-1,1,2]){
    const key='clerk-lift-'+side;
    if(scene.textures.exists(key))continue;
    const tex=scene.textures.createCanvas(key,360,184);
@@ -32,13 +33,14 @@ export class BankAction{
    }
   }
   this.pincer=scene.add.image(0,0,'clerk-pincer').setDepth(221).setVisible(false);
+  this.other=scene.add.image(0,0,'clerk-pincer').setDepth(221).setVisible(false);
   this.ground=scene.add.graphics().setDepth(1);
   this.front=scene.add.graphics().setDepth(220);
   this.crab=scene.add.image(0,0,'clerk-waiting').setScale(.41).setDepth(2).setVisible(false);
  }
  paint(r:BankRun|undefined,p:Point,reduced:boolean,delta:number){
   if(!r){
-   if(this.crab.visible){this.pincer.setVisible(false);this.crab.setVisible(false);this.front.clear();this.ground.clear();}
+   if(this.crab.visible){this.pincer.setVisible(false);this.other.setVisible(false);this.crab.setVisible(false);this.front.clear();this.ground.clear();}
    return;
   }
   const g=this.ground.clear(),f=this.front.clear();
@@ -52,7 +54,9 @@ export class BankAction{
   const x=(pt.x+.5)*TILE,y=(pt.y+.5)*TILE,reach=(counter?radius({...r,counters:r.counters-1}):radius(r))*TILE;
   if(!this.crab.visible||reduced)this.lastX=x;
   this.lastX+=(x-this.lastX)*clamp(delta/115);
-  const side=r.strikes%2===Number(impact)?1:-1;
+  const extra=(tell||impact)?r.second:undefined;
+  const side=extra?(extra.x>r.target.x?-1:1):(r.strikes%2===Number(impact)?1:-1);
+  const secondX=extra?(extra.x+.5)*TILE:x,secondY=extra?(extra.y+.5)*TILE:y;
   const wind=tell?clamp(t/.8):0;
   const thrust=reduced?Number(impact):impact?1-clamp((t-.2)/.8)**2:tell?clamp((t-.81)/.19)**3:0;
   const hit=counter?clamp((r.age-stampFlightMs)/(duration(r)-stampFlightMs)):0;
@@ -119,24 +123,24 @@ export class BankAction{
     }
    }
   }
-  const texture=tell||impact?'clerk-lift-'+side:'clerk-waiting';
+  if(extra){
+   // The X stays visible against the orange rim even without colour.
+   g.fillStyle(red,.32).fillCircle(secondX,secondY,reach);
+   g.lineStyle(5,ink).strokeCircle(secondX,secondY,reach).lineStyle(2.5,red).strokeCircle(secondX,secondY,reach);
+   for(const d of [-1,1]){
+    g.lineStyle(7,ink).lineBetween(secondX-11,secondY-11*d,secondX+11,secondY+11*d);
+    g.lineStyle(3,white).lineBetween(secondX-11,secondY-11*d,secondX+11,secondY+11*d);
+   }
+   if(tell)g.lineStyle(5,white).beginPath().arc(secondX,secondY,reach+4,-Math.PI/2,2*Math.PI*t-Math.PI/2,false).strokePath();
+   if(impact&&!reduced)f.lineStyle(4,foam,1-t).strokeCircle(secondX,secondY,9+t*reach);
+  }
+  const texture=extra?'clerk-lift-2':tell||impact?'clerk-lift-'+side:'clerk-waiting';
   if(this.crab.texture.key!==texture)this.crab.setTexture(texture);
   this.pincer.setVisible(tell||impact);
+  this.other.setVisible(!!extra);
   if(tell||impact){
-   const lifted=reduced?1:wind;
-   const tx=cx+side*(54+lifted*16)*(1-thrust)+(x-cx)*thrust;
-   const ty=cy-(5+lifted*34)*(1-thrust)+(y-cy)*thrust;
-   // Two linked shells bend outward during the wind-up, then straighten.
-   const sx=cx+side*29,sy=cy;
-   const ex=(sx+tx)*.5+side*(22-13*thrust),ey=(sy+ty)*.5+10*(1-thrust);
-   for(const [width,color] of [[18,ink],[13,0xa9393e],[8,0xe46038]]){
-    f.lineStyle(width,color).lineBetween(sx,sy,ex,ey).lineBetween(ex,ey,tx,ty);
-    f.fillStyle(color).fillCircle(ex,ey,width*.61);
-   }
-   f.lineStyle(2,0xffbd64).lineBetween(sx,sy-4,ex,ey-4).lineBetween(ex-3,ey,tx-3,ty);
-   f.fillStyle(ink).fillCircle(ex,ey,6).fillStyle(gold).fillCircle(ex,ey,3);
-   const size=.44+.12*thrust;
-   this.pincer.setScale(side*size,size).setPosition(tx,ty).setRotation(side*(.32-.32*thrust));
+   this.reach(this.pincer,side,cx,cy,x,y,thrust,reduced,wind);
+   if(extra)this.reach(this.other,-side,cx,cy,secondX,secondY,thrust,reduced,wind);
   }
   if(r.guard==='caught'&&(impact||r.phase==='recover')){
    const px=(p.x+.5)*TILE,py=(p.y+.5)*TILE-24;
@@ -202,5 +206,22 @@ export class BankAction{
    const sx=cx+(i-1)*17;
    f.fillStyle(ink).fillCircle(sx,cy+25,7).fillStyle(i<r.counters?gold:0x646e85).fillCircle(sx,cy+25,4.5);
   }
+ }
+ private reach(claw:Phaser.GameObjects.Image,side:number,cx:number,cy:number,x:number,y:number,thrust:number,reduced:boolean,wind:number){
+  const f=this.front;
+   const lifted=reduced?1:wind;
+   const tx=cx+side*(54+lifted*16)*(1-thrust)+(x-cx)*thrust;
+   const ty=cy-(5+lifted*34)*(1-thrust)+(y-cy)*thrust;
+   // Two linked shells bend outward during the wind-up, then straighten.
+   const sx=cx+side*29,sy=cy;
+   const ex=(sx+tx)*.5+side*(22-13*thrust),ey=(sy+ty)*.5+10*(1-thrust);
+   for(const [width,color] of [[18,ink],[13,0xa9393e],[8,0xe46038]]){
+    f.lineStyle(width,color).lineBetween(sx,sy,ex,ey).lineBetween(ex,ey,tx,ty);
+    f.fillStyle(color).fillCircle(ex,ey,width*.61);
+   }
+   f.lineStyle(2,0xffbd64).lineBetween(sx,sy-4,ex,ey-4).lineBetween(ex-3,ey,tx-3,ty);
+   f.fillStyle(ink).fillCircle(ex,ey,6).fillStyle(gold).fillCircle(ex,ey,3);
+   const size=.44+.12*thrust;
+   claw.setScale(side*size,size).setPosition(tx,ty).setRotation(side*(.32-.32*thrust));
  }
 }

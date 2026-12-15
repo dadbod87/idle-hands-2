@@ -1,4 +1,4 @@
-import {gripLabel} from '../game/bank-run.ts';
+import {gripLabel,sealState,starEarned} from '../game/bank-run.ts';
 import {qualified} from '../game/counterclerk.ts';
 import type {EncounterActor} from '../phaser/EncounterActor.ts';
 import {crossing,hasMica,liftMica} from '../game/moon-mica.ts';
@@ -7,7 +7,7 @@ import type {Stop} from '../game/world.ts';
 import {clerkInvite} from './counterclerk.ts';
 import type {CaveCue} from '../audio/moonpool.ts';
 
-type Host={guard:boolean;boots:boolean;bank:()=>void;running:boolean;actor:()=>EncounterActor;
+type Host={guard:boolean;boots:boolean;bank:()=>void;rematch:()=>void;running:boolean;actor:()=>EncounterActor;
  storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;
  bench:()=>void;open:(title:string)=>void;walk:(stop:Stop)=>void;
  sound:(cue:CaveCue)=>void;refresh:()=>void;
@@ -40,6 +40,11 @@ export function visitMoonpool(h:Host,stop:Stop){
     if(h.guard)line('Fine Rootglass sash · Blocks the first pinch. You still need to dodge to return a stamp.');
     if(h.boots)line('Mosswalk Boots · '+gripLabel+'. The clerk has filed a complaint about traction.');
     button('Bank run · Dodge the stamp',h.bank);
+    if(sealState(storage)){
+     line('Double entry · The clerk remembers your last dodge. Leave both rings, then return to gold. Three returns, including one double.'+
+      (starEarned(storage)?' Your pin already has its star.':' Win star enamel for your Tide pin.'));
+     button('Double entry · Face both claws',h.rematch);
+    }
    }
    button('Take the mica to the work bench',h.bench);
   }else if(!crossing(readMirrors(storage))){

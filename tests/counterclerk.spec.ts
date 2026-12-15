@@ -312,3 +312,73 @@ test('Rootglass sash catches only the first missed step at Moonpool',async({page
   await page.screenshot({path:info.outputPath('claw.png')});
   expect(await impact(2)).toMatchObject({hearts:1,guard:'spent',counters:0});
 });
+
+for(const width of [360,960])test('Double entry · outwit two claws and return wearing star enamel · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:760},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:15000});
+ const visual=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual);
+ const phase=(name:string)=>page.waitForFunction(key=>(window as any).__pilot.metrics().visual.bankRun?.phase===key,name,{timeout:6500});
+ const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
+ try{
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('double-entry'))return;
+   sessionStorage.setItem('double-entry','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
+   for(const key of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+key,'1');
+   for(const key of ['letter','mica'])localStorage.setItem('ih2:solo:moonpool:v1:'+key,'1');
+   localStorage.setItem('ih2:solo:moonpool:v1:bank-seal','worn');
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=night');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  await page.locator('#interact').tap();await tap('Descend to Moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await page.locator('#places').tap();
+  await (await revealPlace(page,'[data-destination=mica-seam]')).tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe('mica-seam');
+  await page.locator('#interact').tap();
+  await tap('Double entry · Face both claws');
+  const step=async(dx:number)=>{
+   const at=await page.evaluate(x=>{
+    const p=(window as any).__pilot,t=p.metrics().visual.bankRun.target;
+    return p.screenPoint(t.x+x,t.y);
+   },dx);
+   const rect=(await page.locator('canvas').boundingBox())!;
+   await page.touchscreen.tap(rect.x+at.x,rect.y+at.y);
+  };
+  for(const i of [0,1,2]){
+   await phase('tell');
+   const lock=(await visual()).bankRun;
+   const direction=i===1?-1:1;
+   if(i){
+    expect(Math.sign(lock.second.x-lock.target.x)).toBe(-direction);
+    await expect(page.locator('#feedback')).toContainText(i===1?'Dodge left':'Dodge right');
+    await shot('warning'+i);
+   }else expect(lock.second).toBeUndefined();
+   await step(direction*2.45);
+   await phase('impact');
+   if(i===1)await shot('both');
+   await phase('return');
+   await step(0);await phase('counter');
+   expect((await visual()).bankRun.answered).toBe(i);
+  }
+  await expect(page.locator('#panel-body')).toContainText('Star enamel');
+  await shot('star');
+  await tap('Close panel');
+  await expect.poll(async()=>(await visual()).starPin).toBe(true);
+  await page.reload();await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  await expect.poll(async()=>(await visual()).starPin).toBe(true);
+  await page.locator('#bag').tap();
+  await page.locator('[data-bag-pocket=equipment]').tap();
+  const card=page.locator('.tide-card');
+  await expect(card).toContainText('2.14 s → 1.54 s');
+  await expect(page.locator('.bag-paper-portrait [data-finish=star]')).toBeVisible();
+  await card.scrollIntoViewIfNeeded();await shot('enamel');
+  await tap('Store the Tide pin');
+  await expect(card).toContainText('1.54 s → 2.14 s');
+  await tap('Close panel');
+  await expect.poll(async()=>(await visual()).starPin).toBe(false);
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

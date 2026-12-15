@@ -1,6 +1,6 @@
 // Small original canopy studies for the forest outside the play area.
 // One stable texture per silhouette, independent of the gameplay RNG.
-type Brush=CanvasRenderingContext2D;
+export type Brush=CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D;
 type Shade=string|CanvasGradient;
 const outline='#243940';
 export const crownCount=12;

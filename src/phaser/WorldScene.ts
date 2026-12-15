@@ -1,3 +1,4 @@
+import {inkwoodPreview} from './InkwoodPreview.ts';
 import {prepareCrowns} from './HollowCanopy.ts';
 import {woodlandDesk,woodlandFloor,woodlandMarker,woodlandPost} from './WoodlandVerge.ts';
 import {bankTap} from '../game/bank-footwork.ts';
@@ -1110,6 +1111,7 @@ export class WorldScene extends Phaser.Scene {
   // so a late SVG decode cannot compete with the destination's required art.
   private readonly warming=new Map<string,HTMLImageElement>();
   private trailReady=false;
+  private cancelInkwoodPreview?:()=>void;
   private trailQueue?:ReturnType<typeof approachArt>;
   private warmInterior(door:ThresholdDoor){
     if(door.warmed)return;
@@ -2126,6 +2128,7 @@ export class WorldScene extends Phaser.Scene {
         preview.removeAttribute('src');
       }
       this.warming.clear();
+      this.cancelInkwoodPreview?.();this.cancelInkwoodPreview=undefined;
       this.trailReady=false;
       this.trailQueue=undefined;
       this.load.off('filecomplete',activityLoaded);
@@ -3081,6 +3084,7 @@ export class WorldScene extends Phaser.Scene {
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     workDial:this.workOwl?.progress??-1,
     gardenReady:this.textures.exists('joinery-garden'),
+    trailPaint:['inkwood-ridge','inkwood-verge'].filter(key=>this.textures.exists(key)).length,
     benchMark:this.benchTray?.visibleMark??0,landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
     gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,bankRun:this.bankRun??null,tidePin:!!this.tideBrooch?.visible,
     fineRug:!!this.rugTrim?.visible,steering:!!this.fieldSteering,waveFrame:gestureFrame(this.actor),
@@ -3251,6 +3255,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if(this.room==='square'&&this.bridgeRestored&&!this.trailReady&&!document.hidden&&
        nearBridge(this.session.position)){
+      if(!this.trailQueue)this.cancelInkwoodPreview=inkwoodPreview(this);
       const queue=this.trailQueue??=approachArt(this.session.hasLodging);
       // Prioritize the ground, then landmarks and buildings. Limit the
       // speculative queue, even if a poor connection stalls every request.

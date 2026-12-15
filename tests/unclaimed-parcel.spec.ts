@@ -382,3 +382,46 @@ test('a dropped Inkwood preview retries on entry without changing the parcel or 
  await page.screenshot({path:info.outputPath('recovered.png')});
  expect(errors).toEqual([]);
 });
+
+for(const mode of ['prepared','interrupted','unsupported'] as const)test('Inkwood bank painting · '+mode,async({page},info)=>{
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.setViewportSize({width:390,height:760});
+ await page.addInitScript(mode=>{
+  localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:25.5,y:12.6}}));
+  // Stall only the optional forest painter. Leave music workers alone.
+  const painters=new WeakSet<Worker>();
+  const counters=(window as any).painting={started:0,stopped:0};
+  const send=Worker.prototype.postMessage;
+  const stop=Worker.prototype.terminate;
+  Worker.prototype.postMessage=function(data,options?:any){
+   if(data?.ridge&&data?.bank){
+    painters.add(this);counters.started++;
+    if(mode==='interrupted')return;
+    if(mode==='unsupported')throw new Error('Simulated worker startup failure');
+   }
+   return send.call(this,data,options);
+  };
+  Worker.prototype.terminate=function(){
+   if(painters.delete(this))counters.stopped++;
+   return stop.call(this);
+  };
+ },mode);
+ await page.goto('/?sky-study=1&phase=dusk&weather=clear');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const visual=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual);
+ const counts=()=>page.evaluate(()=>(window as any).painting);
+ await expect.poll(async()=>(await counts()).started).toBe(1);
+ if(mode==='prepared'){
+  await expect.poll(async()=>(await visual()).trailPaint).toBe(2);
+  expect((await counts()).stopped).toBe(1);
+ }else expect((await visual()).trailPaint).toBe(0);
+ await page.locator('#interact').click();
+ await expect.poll(async()=>(await visual())?.crossing?.to).toBe('trail');
+ expect((await counts()).stopped).toBe(1);
+ expect((await visual()).trailPaint).toBe(2);
+ await expect.poll(async()=>(await visual()).landingOffset).toBe(0);
+ await page.screenshot({path:info.outputPath('forest.png')});
+ expect(errors).toEqual([]);
+});

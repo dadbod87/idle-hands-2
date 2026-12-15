@@ -30,3 +30,21 @@ The isolated road samples world coordinates for tree roots and blends turf over 
 Local desktop Chromium, offline at 390 × 740. The first delayed trial without a cap crossed all six regions in 59.967 seconds after the blocked approach and reversal. Peak five installed surfaces, 27 released. On 3fdb08f6, `node tools/wilderness/check.mjs --tight` crossed in 59.961 seconds with zero waits, four surfaces including pending work, 29 releases and p95 16.7 ms. This is a synthetic 3× travel speed. The harness times the 900-tile trip after returning to the start. Wait counts include the initial crossing. A surface count excludes GPU copies, decoder overhead and other assets. No physical phone, battery or production capacity result.
 
 On the same revision, `node tools/wilderness/check.mjs --tight --slow` injected 650 ms loads and one failed orchard request. The player turned west at tile 22 and recrossed. The run recorded 18 wait frames, two cancellations, six discoveries, 28 releases, a peak of four reserved surfaces and no requests left. The timed ride took 59.961 seconds with 3,598 sampled frames, p95 16.7 ms and worst 16.8 ms. These are browser animation callback intervals, not physical display measurements.
+
+### Ledgerwick to Inkwood over the footbridge · December 15
+
+In the playable game, 15716a9b prepares the ground and landmarks on approach, keeps the last view until the destination paints and continues the final stride without writing a second position. Moving immediately cancels the follow-through. Reduced motion skips it. A plank step replaces the indoor latch. 0cc16749 pairs the bank lamps, adds depth to all four bridge stages and gives Pip credit on the solo return. dd9383d9 includes the correct nursery and route textures for each mode and prepares one missing crown per frame. An approach submits at most one speculative trail image per frame with at most three previews in flight. Scene shutdown detaches remaining previews. Existing room validation, saved coordinates and reward rules remain in force. The crossing still restarts a scene. The separate terrain streaming study has not replaced this route.
+
+On the first two earlier checks entry took 149 and 189 ms. A subsequent six-run stress sample during heavy concurrent work included a 694 ms entry. This prompted a controlled comparison. Build 0cc16749 and dd9383d9 separately with Vite. Alternate the two previews in ABBA order four times with a fresh local Chromium context per run at 390 × 760, touch enabled, day and clear weather. Start with the solo pass at (25.5, 12.6) in the square. Sample animation frames for 850 ms after ready, then tap Interact. This observation interval applies only to the test. Record the existing crossing timer through the first rendered destination frame. All values below are medians across eight entries per version in milliseconds.
+
+| Measurement | 0cc16749 | dd9383d9 |
+| --- | ---: | ---: |
+| Entry | 165.2 | 92.8 |
+| Loader | 69.1 | 0.0 |
+| Scene creation | 81.5 | 80.2 |
+| Worst crossing frame | 79.7 | 88.6 |
+| Approach frame p95 | 16.8 | 16.8 |
+
+Entry shortened but the largest frame still misses budget and got worse in this sample. Profile canopy baking and scene creation separately next. The loader value rounds to zero after preparation. Cold starts, rushed entries, memory pressure and physical phones need separate samples.
+
+At f9408aa9 the standalone file included 444 embedded scene sources. Local Chromium offline, fresh profiles, dusk, same approach, 360 and 1180 CSS pixels wide. Out and back took 99.8 / 50.7 and 100.1 / 57.7 ms respectively. Both landed at (9, 22) then (25.5, 12.6) with no HTTP requests or page exceptions. In a separate served trial the first ground request failed, a reversal left the quest untouched, then entry retried the artwork once and succeeded. See tests/unclaimed-parcel.spec.ts. This is desktop emulation.

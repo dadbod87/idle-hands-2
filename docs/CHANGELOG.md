@@ -1,3 +1,7 @@
+## December 15 · The clerk objects to traction
+
+Earn Mosswalk Boots on the woodland rounds and wear them to Moonpool. Each claw gives you another quarter-second to get clear in solo Bank run. Look for brass tacks on the ring. Follow the lanterns across Pip’s bridge and listen for the boards underfoot.
+
 ## December 15 · The owl is on break
 
 Watch the little brass dial beside the workshop door. When your order is ready, the owl opens its wings. Listen for the chime if you’re nearby. Collect your work at the bench. The workshop and boarding house now open as you approach, and the mill garden starts drawing while you walk.

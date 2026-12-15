@@ -1340,3 +1340,12 @@ At 0be58163 two different conditions unlock the existing cosmetic Mosswalk Boots
 - Local captures use staged starting progress and actual play. The last frame of the first full equipment take still showed a walking note. Check field feedback after sign-off and after changing footwear.
 - The earlier full 5bc02a8d run ended its second browser group at 130/132. Journal and boarding house arrivals passed focused checks after the solo fix. Full regression on the eventual candidate, device checks and owner review remain open.
 At 9cbb2704 three focused Chromium checks passed for motion, reduced motion and solo footwear with the updated field notes.
+
+### Mosswalk grip and the crossing · December 15
+
+30b9ac29 connects the solo woodland certificate to Moonpool Bank run. Compare the Gear card and character stats before and after equipping. The tacks on the closing ring show 250 ms of extra dodge time. Earlier close shaves retain their bonus. No speed or damage change and no shared combat advantage. No new save key. The test with a stray wear choice and no qualifying journal stayed unboosted.
+
+- 15 checks across bank-run, counterclerk and solo-boots passed. Local Chromium completed the three counters on touch at 390 with boots and keyboard at 1120 without them. The 320 Gear test initially looked inside the portrait for the stat. After targeting Character stats it passed through equip, reload and pack.
+- Seven workshop and Market Shelter checks passed after the crossing change. The six repeated Inkwood crossings and dropped preview passed on the later staged loader. Ten focused canopy, trail, doorway and walk-in checks passed. See [timings and limitations](ROUTES.md).
+- On 5bc02a8d the shared phone test required 1× zoom despite a 207 px playfield. e893bf9d checks that the scaled camera keeps 260 world pixels visible and preserves the attack controls at 200% text. Fresh disposable shared Milo run passed through training and the encounter. The pinned suite remains a separate earlier result.
+- The older solo letter route stopped at “Walking to Bridge committee”. The complete parcel, return, reload and unchanged supplies test passed separately on f9408aa9 in 33 s.

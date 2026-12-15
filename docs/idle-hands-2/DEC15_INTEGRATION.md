@@ -4,6 +4,10 @@ Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, explor
 
 The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.
 
+## A playable link between two pillars
+
+Finish both woodland repairs and wear Mosswalk Boots. In solo play, cross the lit bridge and test the extra quarter-second against the Counterclerk on the Moonpool bank. Packing the boots removes the effect on the next attempt. The Tide pin extends the return instead. Keep the shared reward cosmetic until an authoritative shared encounter supports this equipment. Make the next profession upgrade equally visible at the bench, in Gear and out in the field. See [crossing measurements](../evidence/IH2-248/ROUTES.md).
+
 ## Test a complete journey
 
 1. Record thirty real minutes on a fresh profile. Time the first meaningful choice, first movement, first material, first crafted object, first safe combat recovery, first persistent reward and first reason to return. Count detours and menu changes. Fix an observed obstacle and repeat the affected stretch. A scripted path cannot settle whether a new player understands it.

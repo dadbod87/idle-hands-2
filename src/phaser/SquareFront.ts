@@ -1,3 +1,4 @@
+import {streetTrim} from '../art/shopfront.ts';
 import type Phaser from 'phaser';
 
 type Shop='workshop'|'cafe'|'lodging'|'registry';
@@ -122,9 +123,7 @@ function trim(c:CanvasRenderingContext2D,shop:Shop){
   for(const x of [34,139])pane(x,92,35,39);
   for(const x of [26,146])pane(x,214,36,33);
   box(17,204,174,16,fade(0,204,0,220,'#34233493','#34233400'));
-  for(let x=8,i=0;x<197;x+=13,i++){
-   draw('M'+x+' 201v4q6.5 9 13 0v-4',i%2?'#a7513d':'#ffe5b4','#633f36',1);
-  }
+
  }else if(inn){
   pane(22,105,42,29);pane(124,105,37,29);
   // Move the name above the glass and clear both window frames.
@@ -192,10 +191,7 @@ function trim(c:CanvasRenderingContext2D,shop:Shop){
   for(const x of (registry?[53,155]:[43,142]))flowerBox(x,registry?184:136);
  }else if(cafe){
   for(const x of [51,156])flowerBox(x,133);
-  for(let i=0;i<13;i++){
-   const x=18+i*13;
-   draw('M'+x+' 178l-5 22h12l4 -22Z',fade(0,178,0,201,'#eed8ad44','#642b3144'));
-  }
+
  }else{
   flowerBox(163,174);
   // Framed joinery samples and a warm strip under the lean-to roof.
@@ -206,5 +202,6 @@ function trim(c:CanvasRenderingContext2D,shop:Shop){
    wood(x,190+i*4,6,47-i*4);
   }
  }
+ streetTrim(c,shop,left,right,top,base);
  for(const sign of [-1,1])lantern(door+dw/2+sign*34,head+(inn?3:8));
 }
